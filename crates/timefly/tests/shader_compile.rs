@@ -267,3 +267,44 @@ fn a_broken_shader_fails_the_compile_check() {
         );
     }
 }
+
+/// The plants' shader (M4 Task 7) is checked with the pipelines it really has: the plants'
+/// vertex layout (UVs and colours), Bevy's LOD crossfade (`VISIBILITY_RANGE_DITHER`, every plant
+/// pool's range is dithered), and both surfaces, the opaque trunks and the alpha-masked foliage
+/// (`MAY_DISCARD`).
+#[test]
+fn the_plant_shader_has_variant_lines() {
+    let has = |defs: &[ShaderDefVal], name: &str| {
+        defs.iter()
+            .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == name))
+    };
+    let plants: Vec<Vec<ShaderDefVal>> = pipeline_defs()
+        .into_iter()
+        .filter(|(f, _)| f == "plants.wesl")
+        .map(|(_, d)| d)
+        .collect();
+    assert!(
+        !plants.is_empty(),
+        "no plants.wesl lines in fixtures/shader_defs.txt"
+    );
+    for defs in &plants {
+        for name in [
+            "VISIBILITY_RANGE_DITHER",
+            "VERTEX_UVS",
+            "VERTEX_UVS_A",
+            "VERTEX_COLORS",
+            "VERTEX_NORMALS",
+        ] {
+            assert!(
+                has(defs, name),
+                "a plants.wesl variant without {name}: {defs:?}"
+            );
+        }
+    }
+    let masked = plants.iter().filter(|d| has(d, "MAY_DISCARD")).count();
+    assert_eq!(
+        (masked, plants.len() - masked),
+        (1, 1),
+        "one foliage and one trunk variant"
+    );
+}

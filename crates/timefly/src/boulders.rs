@@ -60,8 +60,9 @@ use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::water::Boulder;
 
 use crate::scatter::{
-    ScatterAnchor, ScatterInstance, ScatterKind, ScatterLook, ScatterMaterial, ScatterPool,
-    ScatterSet, ScatterWater, scatter_material,
+    SCATTER_MODE_FOAM, SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance, ScatterKind,
+    ScatterLook, ScatterMaterial, ScatterPool, ScatterRange, ScatterSet, ScatterWater,
+    scatter_material,
 };
 use crate::terrain::material::{PaletteKind, palette_image};
 use crate::terrain::view::full_sun_illumination;
@@ -311,7 +312,7 @@ pub fn boulder_look(grid: &RegionGrid) -> ScatterLook {
         texel: UVec4::new(
             biome as u32 * 3 + PaletteKind::Rock as u32,
             era as u32,
-            ScatterKind::Boulders.shader_mode(),
+            SCATTER_MODE_SOLID,
             0,
         ),
         colour: Vec4::new(
@@ -583,7 +584,7 @@ pub fn foam_collar_look() -> ScatterLook {
     let white = WHITE_WATER.to_linear();
     let max = timefly_core::terrain::drawn::COLLAR_WAKE_MAX_RADII as f32;
     ScatterLook {
-        texel: UVec4::new(0, 0, ScatterKind::FoamCollar.shader_mode(), 0),
+        texel: UVec4::new(0, 0, SCATTER_MODE_FOAM, 0),
         colour: Vec4::new(white.red, white.green, white.blue, max),
         pull: Vec4::new(
             WATER_PULL_M,
@@ -675,7 +676,11 @@ fn spawn_boulder_set(
             ScatterSet::empty(ScatterKind::Boulders),
             // The instances are region-local positions: hung off the region centre.
             ScatterAnchor::default(),
-            ScatterPool::new(shapes, material.clone(), BOULDER_VISIBLE_M),
+            ScatterPool::new(
+                shapes,
+                material.clone(),
+                ScatterRange::Abrupt(BOULDER_VISIBLE_M),
+            ),
         ))
         .id();
     // The collars' look is the same in every region: one material for good, its water rebound
@@ -689,7 +694,7 @@ fn spawn_boulder_set(
             ScatterPool::new(
                 vec![meshes.add(foam_collar_mesh())],
                 collar_material.clone(),
-                FOAM_COLLAR_VISIBLE_M,
+                ScatterRange::Abrupt(FOAM_COLLAR_VISIBLE_M),
             ),
         ))
         .id();

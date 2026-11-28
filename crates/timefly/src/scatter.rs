@@ -1,14 +1,20 @@
 //! Instanced scatter in region worlds (rivers and lakes design §4.4, "Rocks"): many copies of a
-//! few small meshes, drawn as instanced batches. Boulders are the first kind
-//! ([`crate::boulders`]); vegetation will be the next, so nothing here knows about rocks.
+//! few small meshes, drawn as instanced batches. Boulders and their foam collars
+//! ([`crate::boulders`]) draw with this module's [`ScatterMaterial`]; plants (M4,
+//! [`crate::plants`]) with their own `PlantMaterial`. The pool is generic over the material, so
+//! nothing here knows about rocks or plants.
 //!
 //! - **The set.** An owner (a plugin per kind) spawns one entity with a [`ScatterSet`], the
 //!   instances it wants drawn, and a [`ScatterPool`] holding the kind's meshes (one per shape)
-//!   and its one material. To change what is drawn the owner inserts a new `ScatterSet`; an
-//!   empty set draws nothing.
+//!   and its one material (any [`Material`]: `ScatterPool<M>`, [`ScatterMaterial`] by default).
+//!   To change what is drawn the owner inserts a new `ScatterSet`; an empty set draws nothing.
+//!   Each material's pools are stepped by its own [`update_scatter_pools`]
+//!   ([`add_scatter_pool_systems`]).
 //! - **The pool.** Slot `i` draws instance `i`: a child entity of the set's, with the shape's
 //!   mesh, the kind's material, the instance's transform and its [`MeshTag`] (the shader's
-//!   per-instance data), and an abrupt [`VisibilityRange`] out to the pool's range. Every slot
+//!   per-instance data), and the pool's [`VisibilityRange`] ([`ScatterRange`]): abrupt for the
+//!   boulders and collars (no dithered pipeline), dithered in and out over a margin for the
+//!   plants' LODs (Bevy's crossfade, `VISIBILITY_RANGE_DITHER` in their pipeline). Every slot
 //!   shares one mesh per shape and one material, so Bevy draws each shape as one instanced batch.
 //!   The pool grows in chunks of [`SCATTER_POOL_CHUNK`] and never shrinks while the set has
 //!   instances: spare slots are hidden, and a new set rewrites the same entities, so a region
@@ -115,19 +121,13 @@ pub enum ScatterKind {
     /// The white water around rocks at the surface (Task 11c, `crate::boulders`): flat rings at
     /// the water level with a wake downstream, alpha-masked.
     FoamCollar,
+    /// Plants (M4, `crate::plants`): drawn with their own material (`plants.wesl`), not
+    /// `scatter.wesl`.
+    Plants,
 }
 
-impl ScatterKind {
-    /// The kind's shading mode in `scatter.wesl` (`ScatterLook::texel.z`).
-    pub fn shader_mode(self) -> u32 {
-        match self {
-            ScatterKind::Boulders => SCATTER_MODE_SOLID,
-            ScatterKind::FoamCollar => SCATTER_MODE_FOAM,
-        }
-    }
-}
-
-/// `scatter.wesl`'s mode for solid, palette-coloured instances (boulders).
+/// `scatter.wesl`'s mode (`ScatterLook::texel.z`) for solid, palette-coloured instances
+/// (boulders).
 pub const SCATTER_MODE_SOLID: u32 = 0;
 /// `scatter.wesl`'s mode for foam collars.
 pub const SCATTER_MODE_FOAM: u32 = 1;
@@ -164,13 +164,64 @@ pub struct ScatterSlot {
     pub slot: u32,
 }
 
+/// How far from the camera a pool's slots draw: their [`VisibilityRange`].
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum ScatterRange {
+    /// From the camera out to this distance (m), cut off there: no dithered pipeline.
+    Abrupt(f32),
+    /// From `start_m` to `end_m` (m), fading in and out by Bevy's dither over `margin_m`
+    /// centred on each, so two LODs whose end and start meet share one crossfade band. A start
+    /// of 0 draws from the camera, with no fade in. A dithered range compiles the pipeline with
+    /// `VISIBILITY_RANGE_DITHER`, which the material's shader must apply (`plants.wesl`).
+    Dithered {
+        start_m: f32,
+        end_m: f32,
+        margin_m: f32,
+    },
+}
+
+impl ScatterRange {
+    /// Bevy's range: for `Dithered`, margins `start_m ± margin_m / 2` (floored at 0) and
+    /// `end_m ± margin_m / 2`.
+    pub fn visibility_range(self) -> VisibilityRange {
+        match self {
+            ScatterRange::Abrupt(end_m) => VisibilityRange::abrupt(0.0, end_m),
+            ScatterRange::Dithered {
+                start_m,
+                end_m,
+                margin_m,
+            } => {
+                assert!(
+                    margin_m > 0.0 && start_m < end_m,
+                    "a dithered range needs a margin and a start before its end: {self:?}"
+                );
+                let half = 0.5 * margin_m;
+                let start = if start_m <= 0.0 {
+                    0.0..0.0
+                } else {
+                    (start_m - half).max(0.0)..start_m + half
+                };
+                let range = VisibilityRange {
+                    start_margin: start,
+                    end_margin: end_m - half..end_m + half,
+                    use_aabb: false,
+                };
+                // An end so far out that the margin rounds away would make it abrupt, and the
+                // pipeline would lose the dither its shader expects.
+                assert!(!range.is_abrupt(), "{self:?} rounds to an abrupt range");
+                range
+            }
+        }
+    }
+}
+
 /// One kind's slot entities, its meshes and material, and how far it has got toward its set.
 #[derive(Component, Debug)]
 #[require(Transform, Visibility, ScatterAnchor)]
-pub struct ScatterPool {
+pub struct ScatterPool<M: Material = ScatterMaterial> {
     meshes: Vec<Handle<Mesh>>,
-    material: Handle<ScatterMaterial>,
-    visible_m: f32,
+    material: Handle<M>,
+    range: ScatterRange,
     /// Slot entities, by slot.
     slots: Vec<Entity>,
     /// The instances the slots are being rewritten to.
@@ -182,19 +233,17 @@ pub struct ScatterPool {
     shown: usize,
 }
 
-impl ScatterPool {
+impl<M: Material> ScatterPool<M> {
     /// A pool drawing each instance with `meshes[instance.shape(meshes.len())]` and `material`,
-    /// out to `visible_m` from the camera.
-    pub fn new(
-        meshes: Vec<Handle<Mesh>>,
-        material: Handle<ScatterMaterial>,
-        visible_m: f32,
-    ) -> Self {
+    /// over `range` from the camera.
+    pub fn new(meshes: Vec<Handle<Mesh>>, material: Handle<M>, range: ScatterRange) -> Self {
         assert!(!meshes.is_empty(), "a scatter pool needs a mesh");
+        // Checked here, not first when a slot spawns.
+        let _ = range.visibility_range();
         ScatterPool {
             meshes,
             material,
-            visible_m,
+            range,
             slots: Vec::new(),
             target: Arc::from([]),
             cursor: 0,
@@ -213,8 +262,13 @@ impl ScatterPool {
         &self.meshes
     }
 
-    pub fn material(&self) -> &Handle<ScatterMaterial> {
+    pub fn material(&self) -> &Handle<M> {
         &self.material
+    }
+
+    /// How far from the camera its slots draw.
+    pub fn range(&self) -> ScatterRange {
+        self.range
     }
 
     /// Whether every slot shows its set's instance (or is hidden past the set's end).
@@ -259,6 +313,7 @@ impl ScatterPool {
     /// `writing` (this frame's slots), hidden otherwise.
     fn grow(&mut self, commands: &mut Commands, parent: Entity, writing: &std::ops::Range<usize>) {
         let start = self.slots.len();
+        let range = self.range.visibility_range();
         for slot in start..start + SCATTER_POOL_CHUNK {
             let instance = writing.contains(&slot).then(|| self.wanted(slot)).flatten();
             let entity = commands
@@ -267,7 +322,7 @@ impl ScatterPool {
                     ScatterSlot { slot: slot as u32 },
                     self.drawn(instance),
                     MeshMaterial3d(self.material.clone()),
-                    VisibilityRange::abrupt(0.0, self.visible_m),
+                    range.clone(),
                     NotShadowCaster,
                     RenderLayers::layer(TERRAIN_LAYER),
                     ChildOf(parent),
@@ -293,7 +348,7 @@ pub type ScatterMaterial = ExtendedMaterial<StandardMaterial, ScatterExtension>;
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
 pub struct ScatterLook {
     /// `xy`: the palette texel holding the kind's colour; `z`: the shading mode
-    /// ([`ScatterKind::shader_mode`]); `w`: unused.
+    /// (`SCATTER_MODE_*`); `w`: unused.
     pub texel: UVec4,
     /// Solid: `x`: the hue jitter (± radians about the grey axis); `y`: the value jitter (±
     /// share); `z`: how much a wet surface darkens (share); `w`: the wet band above the
@@ -442,27 +497,33 @@ impl Plugin for ScatterPlugin {
     }
 }
 
-/// The systems without the render plugin and shader, for headless tests.
-/// The rewrite runs before transform propagation, so a slot written (or spawned: the commands
-/// apply at the sync point before it) in the frame its set shows is drawn at its new place, and
-/// before visibility propagation, so the set's hidden state applies that frame too.
+/// The systems without the render plugin and shader, for headless tests: the anchors' placing
+/// (every set's, whatever its material) and the [`ScatterMaterial`] pools' steps.
 pub(crate) fn add_scatter_systems(app: &mut App) {
     add_render_origin(app);
+    app.add_systems(PostUpdate, place_scatter_sets.in_set(RenderOriginSystems));
+    add_scatter_pool_systems::<ScatterMaterial>(app);
+}
+
+/// Steps the pools of material `M` ([`update_scatter_pools`]): once per material, by the
+/// plugin that owns it. The rewrite runs before transform propagation, so a slot written (or
+/// spawned: the commands apply at the sync point before it) in the frame its set shows is drawn
+/// at its new place, and before visibility propagation, so the set's hidden state applies that
+/// frame too.
+pub fn add_scatter_pool_systems<M: Material>(app: &mut App) {
     app.add_systems(
         PostUpdate,
-        (
-            update_scatter_pools
-                .before(TransformSystems::Propagate)
-                .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
-            place_scatter_sets.in_set(RenderOriginSystems),
-        ),
+        update_scatter_pools::<M>
+            .before(TransformSystems::Propagate)
+            .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
     );
 }
 
-/// Places each set's entity at its anchor in render space (only when that changes).
+/// Places each set's entity at its anchor in render space (only when that changes): every
+/// set's, whatever its pool's material (only set entities carry an anchor).
 fn place_scatter_sets(
     origin: Res<RenderOrigin>,
-    mut sets: Query<(&ScatterAnchor, &mut Transform), With<ScatterPool>>,
+    mut sets: Query<(&ScatterAnchor, &mut Transform)>,
 ) {
     for (anchor, mut transform) in &mut sets {
         let at = origin.to_render(anchor.local_m);
@@ -472,13 +533,13 @@ fn place_scatter_sets(
     }
 }
 
-/// Each pool's step toward its set: retargets on a new set, rewrites up to
-/// [`SCATTER_UPDATE_PER_FRAME`] slots (spawning chunks as they are reached), and hides the set's
-/// entity until it has settled. An empty set despawns the slots at once.
-fn update_scatter_pools(
+/// Each pool's step toward its set (the pools of material `M`): retargets on a new set,
+/// rewrites up to [`SCATTER_UPDATE_PER_FRAME`] slots (spawning chunks as they are reached), and
+/// hides the set's entity until it has settled. An empty set despawns the slots at once.
+pub fn update_scatter_pools<M: Material>(
     mut commands: Commands,
     mut pools: Query<
-        (Entity, &ScatterSet, &mut ScatterPool, &mut Visibility),
+        (Entity, &ScatterSet, &mut ScatterPool<M>, &mut Visibility),
         Without<ScatterSlot>,
     >,
     mut slots: Query<
@@ -571,7 +632,7 @@ mod tests {
         let set = world
             .spawn((
                 ScatterSet::empty(ScatterKind::Boulders),
-                ScatterPool::new(meshes, material, 6_000.0),
+                ScatterPool::new(meshes, material, ScatterRange::Abrupt(6_000.0)),
             ))
             .id();
         (app, set)
@@ -829,6 +890,205 @@ mod tests {
                 Visibility::Inherited
             );
             check(&mut app, &want);
+        }
+    }
+
+    /// The pool works for any material: a `StandardMaterial` pool, stepped by its own system
+    /// beside the scatter material's, reuses its slots across sets and releases them when its
+    /// set empties, its slots drawing with its material and its dithered range.
+    #[test]
+    fn a_generic_pool_reuses_slots_for_any_material() {
+        let (mut app, boulders) = scatter_app();
+        app.init_asset::<StandardMaterial>();
+        add_scatter_pool_systems::<StandardMaterial>(&mut app);
+        let range = ScatterRange::Dithered {
+            start_m: 0.0,
+            end_m: 150.0,
+            margin_m: 20.0,
+        };
+        let world = app.world_mut();
+        let meshes: Vec<_> = (0..3)
+            .map(|_| world.resource_mut::<Assets<Mesh>>().add(Sphere::default()))
+            .collect();
+        let material = world
+            .resource_mut::<Assets<StandardMaterial>>()
+            .add(StandardMaterial::default());
+        let set = world
+            .spawn((
+                ScatterSet::empty(ScatterKind::Plants),
+                ScatterPool::new(meshes.clone(), material.clone(), range),
+            ))
+            .id();
+        let show_plants = |app: &mut App, instances: &Arc<[ScatterInstance]>| {
+            app.world_mut().entity_mut(set).insert(ScatterSet {
+                kind: ScatterKind::Plants,
+                instances: instances.clone(),
+            });
+        };
+        let settle_plants = |app: &mut App| {
+            for _ in 0..8 {
+                app.update();
+                if app
+                    .world()
+                    .get::<ScatterPool<StandardMaterial>>(set)
+                    .unwrap()
+                    .settled()
+                {
+                    return;
+                }
+            }
+            panic!("not settled");
+        };
+        let (a, b) = (instances(3_000, 31), instances(1_000, 32));
+        show_plants(&mut app, &a);
+        // The boulders' pool, stepped by the scatter material's system, draws its own set.
+        show(&mut app, boulders, &instances(500, 33));
+        settle_plants(&mut app);
+        let pool = app
+            .world()
+            .get::<ScatterPool<StandardMaterial>>(set)
+            .unwrap();
+        assert_eq!(pool.range(), range);
+        let slots = pool.slots().to_vec();
+        assert_eq!(slots.len(), 3_072, "whole chunks of 1,024");
+        let boulder_slots = app
+            .world()
+            .get::<ScatterPool>(boulders)
+            .unwrap()
+            .slots()
+            .len();
+        assert_eq!(boulder_slots, 1_024);
+        let check = |app: &mut App, want: &Arc<[ScatterInstance]>| {
+            for (i, &e) in slots.iter().enumerate() {
+                let entity = app.world().entity(e);
+                assert_eq!(entity.get::<ChildOf>().unwrap().parent(), set);
+                assert_eq!(
+                    entity.get::<MeshMaterial3d<StandardMaterial>>().unwrap().0,
+                    material
+                );
+                assert!(!entity.contains::<MeshMaterial3d<ScatterMaterial>>());
+                assert!(*entity.get::<VisibilityRange>().unwrap() == range.visibility_range());
+                let vis = *entity.get::<Visibility>().unwrap();
+                match want.get(i) {
+                    Some(instance) => {
+                        assert_eq!(vis, Visibility::Inherited, "slot {i}");
+                        assert_eq!(*entity.get::<Transform>().unwrap(), instance.transform());
+                        assert_eq!(entity.get::<MeshTag>().unwrap().value, instance.tag);
+                        assert_eq!(
+                            entity.get::<Mesh3d>().unwrap().0,
+                            meshes[instance.shape(meshes.len())]
+                        );
+                    }
+                    None => assert_eq!(vis, Visibility::Hidden, "slot {i}"),
+                }
+            }
+        };
+        check(&mut app, &a);
+        // Fewer: the same slot entities, the rest hidden.
+        show_plants(&mut app, &b);
+        settle_plants(&mut app);
+        assert_eq!(
+            app.world()
+                .get::<ScatterPool<StandardMaterial>>(set)
+                .unwrap()
+                .slots(),
+            &slots[..]
+        );
+        check(&mut app, &b);
+        // An empty set releases them; the boulders' pool is untouched.
+        show_plants(&mut app, &Arc::from([]));
+        app.update();
+        app.update();
+        let pool = app
+            .world()
+            .get::<ScatterPool<StandardMaterial>>(set)
+            .unwrap();
+        assert!(pool.slots().is_empty());
+        for e in slots {
+            assert!(app.world().get_entity(e).is_err());
+        }
+        assert_eq!(
+            app.world()
+                .get::<ScatterPool>(boulders)
+                .unwrap()
+                .slots()
+                .len(),
+            1_024
+        );
+    }
+
+    /// A dithered range sets Bevy's margins centred on its start and end (no fade in from the
+    /// camera), so neighbouring LODs share one crossfade band; an abrupt one is Bevy's abrupt
+    /// range, as before.
+    #[test]
+    fn dithered_ranges_set_bevy_margins() {
+        let full = ScatterRange::Dithered {
+            start_m: 0.0,
+            end_m: 150.0,
+            margin_m: 20.0,
+        };
+        let low = ScatterRange::Dithered {
+            start_m: 150.0,
+            end_m: 1_200.0,
+            margin_m: 20.0,
+        };
+        let (f, l) = (full.visibility_range(), low.visibility_range());
+        assert_eq!(f.start_margin, 0.0..0.0);
+        assert_eq!(f.end_margin, 140.0..160.0);
+        assert_eq!(l.start_margin, 140.0..160.0);
+        assert_eq!(l.end_margin, 1_190.0..1_210.0);
+        assert_eq!(f.end_margin, l.start_margin, "one crossfade band");
+        assert!(!f.is_abrupt() && !l.is_abrupt(), "the dithered pipeline");
+        assert!(!f.use_aabb && !l.use_aabb);
+        // Drawn from the camera; gone past the far margin.
+        assert!(f.is_visible_at_all(0.0) && f.is_culled(160.0));
+        assert!(l.is_culled(139.9) && l.is_visible_at_all(1_209.0));
+        // A start margin never reaches behind the camera.
+        let near = ScatterRange::Dithered {
+            start_m: 4.0,
+            end_m: 35.0,
+            margin_m: 10.0,
+        };
+        assert_eq!(near.visibility_range().start_margin, 0.0..9.0);
+        // Abrupt is Bevy's abrupt range from the camera.
+        assert!(
+            ScatterRange::Abrupt(400.0).visibility_range() == VisibilityRange::abrupt(0.0, 400.0)
+        );
+        // No margin, or one lost to rounding, would silently drop the dither.
+        let no_margin = ScatterRange::Dithered {
+            start_m: 0.0,
+            end_m: 100.0,
+            margin_m: 0.0,
+        };
+        assert!(std::panic::catch_unwind(|| no_margin.visibility_range()).is_err());
+        let rounded = ScatterRange::Dithered {
+            start_m: 0.0,
+            end_m: 1.0e12,
+            margin_m: 1.0,
+        };
+        assert!(std::panic::catch_unwind(|| rounded.visibility_range()).is_err());
+        // A pool's slots carry it.
+        let (mut app, _) = scatter_app();
+        let world = app.world_mut();
+        let mesh = world.resource_mut::<Assets<Mesh>>().add(Cuboid::default());
+        let material = world
+            .resource_mut::<Assets<ScatterMaterial>>()
+            .add(scatter_material(
+                &Handle::default(),
+                test_look(),
+                &ScatterWater::default(),
+            ));
+        let set = world
+            .spawn((
+                ScatterSet::empty(ScatterKind::Boulders),
+                ScatterPool::new(vec![mesh], material, low),
+            ))
+            .id();
+        show(&mut app, set, &instances(10, 41));
+        settle(&mut app, set, 2);
+        let pool = app.world().get::<ScatterPool>(set).unwrap();
+        for &e in pool.slots() {
+            assert!(*app.world().get::<VisibilityRange>(e).unwrap() == l);
         }
     }
 

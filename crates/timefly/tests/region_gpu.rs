@@ -3885,3 +3885,140 @@ fn wesl_riparian_matches_rust() {
     }
     println!("{} riparian reads match, worst {worst:e}", queries.len());
 }
+
+const PLANTS: &str = include_str!("../assets/shaders/plants.wesl");
+
+const SWAY_ENTRY: &str = r#"
+const TAU: f32 = 6.2831855;
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&out)) {
+        return;
+    }
+    // (time s, seed (24 bits, exact in an f32), sway weight, amplitude)
+    let q = queries[n];
+    let o = sway_offset(q.x, u32(q.y), q.z, q.w);
+    out[n] = vec4<f32>(o, 0.0, 0.0);
+}
+"#;
+
+/// `plants.wesl`'s `sway_offset` (with its hash) agrees with `plants::material::sway_offset`
+/// over 16,384 random (time, seed, weight, amplitude), times across the whole 3,600 s wrap.
+///
+/// The tolerance: the phase is `fract(t / period + phase)`, and a GPU's division may be off by
+/// 2.5 ulps of `t / period` (up to 1,500: 2.5 × 1.2e-4 turns), so the sine's angle by up to
+/// 1.9e-3 rad, the offset by that times `weight² × amplitude`; sin, cos and the rest add a few
+/// 1e-6 of it. Measured on an M4 (Metal): 1.53e-3 of `weight² × amplitude`.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_sway_matches_rust() {
+    use timefly::plants::material::{SWAY_PERIODS_S, sway_offset};
+    let mut src = String::new();
+    src += &format!("{}\n", wesl_const(PLANTS, "SWAY_SALT"));
+    for f in ["pcg", "sway_offset"] {
+        src += &format!("{}\n", wesl_fn(PLANTS, f));
+    }
+    src += SWAY_ENTRY;
+    let mut rng = SplitMix(0x5A7_0FF5);
+    let queries: Vec<[f32; 4]> = (0..16_384)
+        .map(|k| {
+            // A quarter near the wrap's ends and the periods' multiples, the rest anywhere.
+            let t = match k % 4 {
+                0 => 3_600.0 * rng.unit(),
+                1 => (3_600.0 - 1e-2 * rng.unit()).max(0.0),
+                2 => SWAY_PERIODS_S[rng.below(3) as usize] * rng.below(1_500) as f32,
+                _ => 60.0 * rng.unit(),
+            };
+            // An instance seed: the tag's low 24 bits.
+            let seed = rng.next() as u32 & 0xFF_FFFF;
+            [t, seed as f32, rng.unit(), 0.01 + 2.0 * rng.unit()]
+        })
+        .collect();
+
+    let (device, queue) = gpu();
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("sway parity"),
+        source: wgpu::ShaderSource::Wgsl(src.into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("sway parity"),
+        layout: None,
+        module: &module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let query_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("queries"),
+        contents: bytemuck::cast_slice(&queries),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let bytes = (queries.len() * 16) as u64;
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("out"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: query_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: out_buf.as_entire_binding(),
+            },
+        ],
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    read_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    let got: Vec<[f32; 4]> =
+        bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
+            .to_vec();
+
+    let (mut worst, mut swaying) = (0.0f32, 0);
+    for (q, g) in queries.iter().zip(&got) {
+        let (t, seed, weight, amplitude) = (q[0], q[1] as u32, q[2], q[3]);
+        let want = sway_offset(t, seed, weight, amplitude);
+        let scale = weight * weight * amplitude;
+        let error = (bevy::math::Vec2::new(g[0], g[1]) - want).length();
+        let tolerance = 2.5e-3 * scale + 1e-6;
+        assert!(
+            error <= tolerance,
+            "t {t} seed {seed:#x} weight {weight} amplitude {amplitude}: gpu {:?}, cpu {want}",
+            [g[0], g[1]]
+        );
+        worst = worst.max(error / scale.max(1e-6));
+        swaying += usize::from(want.length() > 0.5 * scale);
+    }
+    println!("sway: worst error {worst:.2e} of weight² × amplitude");
+    // Not vacuous: most samples sway well away from rest.
+    assert!(swaying > queries.len() / 3, "{swaying}");
+}

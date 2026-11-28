@@ -42,6 +42,12 @@
 //!   key, while a range could cull the stand-in from this camera. A stand-in foam collar
 //!   (Task 11c: `foam_collar_mesh`, `foam_collar_material`, alpha-masked, so its own key) warms
 //!   the collars' pipeline the same way.
+//! - **The plants.** The region camera draws plants (`crate::plants`, M4 Task 7) with two
+//!   pipelines, the trunks' (opaque) and the foliage's (alpha-masked), so two stand-ins warm
+//!   them: `plant_card_mesh` (the plants' vertex layout) with each of `plant_material`'s
+//!   surfaces over the warm-up's palette, a `MeshTag`, and a dithered `VisibilityRange`
+//!   ([`PLANT_WARMUP_RANGE`]): every plant pool's range is dithered, which is a key bit
+//!   (`VISIBILITY_RANGE_DITHER`), and this one draws them from the warm-up camera.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
@@ -66,14 +72,22 @@ use crate::boulders::{boulder_look, boulder_meshes, foam_collar_material, foam_c
 use crate::cloud::{CloudMaterial, CloudParams};
 use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_material};
 use crate::globe::{GlobeRenderStatus, RenderProbe};
-use crate::scatter::{ScatterMaterial, scatter_material};
+use crate::plants::material::{PlantMaterial, PlantSurface, plant_card_mesh, plant_material};
+use crate::scatter::{ScatterMaterial, ScatterRange, scatter_material};
 use crate::sky::{SkyMaterial, distance_fog, region_look, sky_params};
 use crate::water::{WaterMaterial, water_look, water_material};
 use tracing::instrument;
 
-/// The warm-up's render layer: its camera, sun, patch, sea, sky, cloud, dragonfly and boulder
-/// only.
+/// The warm-up's render layer: its camera, sun, patch, sea, sky, cloud, dragonfly, boulder and
+/// plants only.
 pub const WARMUP_LAYER: usize = 5;
+/// The stand-in plants' range: dithered (as every plant pool's is) and out far enough to draw
+/// them from the warm-up camera, kilometres above.
+pub const PLANT_WARMUP_RANGE: ScatterRange = ScatterRange::Dithered {
+    start_m: 0.0,
+    end_m: 1.0e6,
+    margin_m: 1.0e3,
+};
 /// Its camera's order: below every other camera (no other camera shares it).
 pub const WARMUP_CAMERA_ORDER: isize = -10;
 
@@ -209,6 +223,7 @@ struct WarmupAssets<'w> {
     cloud: ResMut<'w, Assets<CloudMaterial>>,
     fly: ResMut<'w, Assets<DragonflyMaterial>>,
     scatter: ResMut<'w, Assets<ScatterMaterial>>,
+    plant: ResMut<'w, Assets<PlantMaterial>>,
 }
 
 /// Gathers the globe's status and the render probe, decides with [`warmup_action`], and
@@ -281,6 +296,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         cloud: cloud_m,
         fly: fly_m,
         scatter: scatter_m,
+        plant: plant_m,
     } = assets;
     let grid = warmup_grid();
     let settings = LodSettings::region();
@@ -376,6 +392,25 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         NotShadowCaster,
         layer.clone(),
     );
+    // The plants' vertex layout, with the trunks' and the foliage's materials.
+    let card = meshes.add(plant_card_mesh());
+    let mut plant = |name: &'static str, surface: PlantSurface| {
+        (
+            Name::new(name),
+            Mesh3d(card.clone()),
+            MeshMaterial3d(plant_m.add(plant_material(&palette, surface))),
+            MeshTag::new(0),
+            PLANT_WARMUP_RANGE.visibility_range(),
+            Transform::IDENTITY,
+            NoFrustumCulling,
+            NotShadowCaster,
+            layer.clone(),
+        )
+    };
+    let plants = [
+        plant("Warm-up plant trunk", PlantSurface::Solid),
+        plant("Warm-up plant foliage", PlantSurface::Foliage),
+    ];
     let camera = commands
         .spawn((
             Name::new("Warm-up camera"),
@@ -399,7 +434,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
             ..region_sun()
         })
         .id();
-    let entities = vec![
+    let mut entities = vec![
         commands
             .spawn((
                 drawn("Warm-up terrain patch"),
@@ -424,9 +459,9 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
             .id(),
         commands.spawn(boulder).id(),
         commands.spawn(collar).id(),
-        camera,
-        sun,
     ];
+    entities.extend(plants.map(|p| commands.spawn(p).id()));
+    entities.extend([camera, sun]);
     RegionWarmup {
         entities,
         camera,
@@ -442,7 +477,9 @@ mod tests {
     use super::*;
     use crate::cloud::CloudMaterial;
     use crate::creature::{ATTRIBUTE_WING, DragonflyMaterial};
+    use crate::plants::PlantMaterial;
     use crate::terrain::view::RegionCamera;
+    use bevy::mesh::PrimitiveTopology;
 
     #[test]
     fn the_warm_up_runs_once_and_takes_shadows_after_the_globe() {
@@ -528,12 +565,13 @@ mod tests {
             .init_asset::<CloudMaterial>()
             .init_asset::<DragonflyMaterial>()
             .init_asset::<ScatterMaterial>()
+            .init_asset::<PlantMaterial>()
             .insert_resource(GlobeRenderStatus::LoadingData)
             .add_plugins(RegionWarmupPlugin);
         app
     }
 
-    fn asset_counts(app: &App) -> [usize; 9] {
+    fn asset_counts(app: &App) -> [usize; 10] {
         let w = app.world();
         [
             w.resource::<Assets<Image>>().len(),
@@ -545,6 +583,7 @@ mod tests {
             w.resource::<Assets<CloudMaterial>>().len(),
             w.resource::<Assets<DragonflyMaterial>>().len(),
             w.resource::<Assets<ScatterMaterial>>().len(),
+            w.resource::<Assets<PlantMaterial>>().len(),
         ]
     }
 
@@ -554,20 +593,21 @@ mod tests {
         let mut app = warmup_app();
         app.update();
         assert!(app.world().get_resource::<RegionWarmup>().is_none());
-        assert_eq!(asset_counts(&app), [0; 9]);
+        assert_eq!(asset_counts(&app), [0; 10]);
 
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 10);
+        assert_eq!(entities.len(), 12);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Ten textures (six height, surface and ecology fields, the two water fields the sea
-        // binds, the palette, the 1 x 1 target), four meshes (the quad, the dragonfly, a
-        // boulder and a foam collar), one buffer, one of each material, the transition cloud's
-        // included (M3 Task 5), the dragonfly's body and wing materials (final review), and the
-        // boulders' and the collars' (Tasks 9 and 11c), over the same palette.
-        assert_eq!(asset_counts(&app), [10, 4, 1, 1, 1, 1, 1, 2, 2]);
+        // binds, the palette, the 1 x 1 target), five meshes (the quad, the dragonfly, a
+        // boulder, a foam collar and a plant card), one buffer, one of each material, the
+        // transition cloud's included (M3 Task 5), the dragonfly's body and wing materials
+        // (final review), the boulders' and the collars' (Tasks 9 and 11c), and the plants'
+        // trunk and foliage materials (M4 Task 7), over the same palette.
+        assert_eq!(asset_counts(&app), [10, 5, 1, 1, 1, 1, 1, 2, 2, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -631,7 +671,7 @@ mod tests {
         for e in entities {
             assert!(app.world().get_entity(e).is_err());
         }
-        assert_eq!(asset_counts(&app), [0; 9]);
+        assert_eq!(asset_counts(&app), [0; 10]);
         // Never again.
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
@@ -786,6 +826,89 @@ mod tests {
             .get(&material.extension.palette)
             .expect("a palette held by the warm-up boulder");
         assert_eq!(palette.data, palette_image().data);
+    }
+
+    /// The region camera draws plants (M4 Task 7): two stand-ins warm both plant pipelines
+    /// with the real keys: the plants' vertex layout, the opaque and the foliage material from
+    /// the same constructor over a palette the warm-up holds, a `MeshTag`, and a dithered
+    /// visibility range (every plant pool's is, so their pipelines have
+    /// `VISIBILITY_RANGE_DITHER`) that draws them from the warm-up camera.
+    #[test]
+    fn the_warm_up_draws_a_plant() {
+        use crate::plants::material::{PLANT_VERTEX_ATTRIBUTES, PlantSurface, plant_material};
+        use bevy::camera::visibility::VisibilityRange;
+        let mut app = warmup_app();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        let warmup = app.world().resource::<RegionWarmup>();
+        let (entities, camera) = (warmup.entities.clone(), warmup.camera);
+        let world = app.world_mut();
+        let eye = world.get::<Transform>(camera).unwrap().translation;
+        let mut plants = world.query::<(
+            Entity,
+            &Mesh3d,
+            &MeshMaterial3d<PlantMaterial>,
+            &Transform,
+            Has<MeshTag>,
+            Option<&VisibilityRange>,
+        )>();
+        let plants: Vec<_> = plants
+            .iter(world)
+            .map(|(e, m, mat, t, tag, range)| {
+                (e, m.0.clone(), mat.0.clone(), *t, tag, range.cloned())
+            })
+            .collect();
+        assert_eq!(plants.len(), 2, "a trunk and foliage");
+        let materials = world.resource::<Assets<PlantMaterial>>();
+        let mut modes: Vec<_> = plants
+            .iter()
+            .map(|p| materials.get(&p.2).unwrap().base.alpha_mode)
+            .collect();
+        modes.sort_by_key(|m| format!("{m:?}"));
+        assert_eq!(modes, [AlphaMode::Mask(0.5), AlphaMode::Opaque]);
+        for (e, mesh, material, transform, tagged, range) in plants {
+            assert!(entities.contains(&e));
+            assert!(tagged, "a MeshTag, as every pooled plant has");
+            assert_eq!(
+                *world.get::<RenderLayers>(e).unwrap(),
+                RenderLayers::layer(WARMUP_LAYER)
+            );
+            let range = range.expect("a visibility range");
+            assert!(!range.is_abrupt(), "the dithered pipeline");
+            let distance = (eye - transform.translation).length();
+            assert!(
+                range.is_visible_at_all(distance),
+                "{distance} m: {:?}",
+                (&range.start_margin, &range.end_margin)
+            );
+            // The plants' vertex layout.
+            let mesh = world.resource::<Assets<Mesh>>().get(&mesh).unwrap();
+            let ids: Vec<_> = mesh.attributes().map(|(a, _)| a.id).collect();
+            let want: Vec<_> = PLANT_VERTEX_ATTRIBUTES.iter().map(|(a, _)| a.id).collect();
+            assert_eq!(ids, want);
+            assert_eq!(mesh.primitive_topology(), PrimitiveTopology::TriangleList);
+            // The real constructor, over a palette the warm-up holds.
+            let got = world
+                .resource::<Assets<PlantMaterial>>()
+                .get(&material)
+                .unwrap()
+                .clone();
+            let surface = if got.base.alpha_mode == AlphaMode::Opaque {
+                PlantSurface::Solid
+            } else {
+                PlantSurface::Foliage
+            };
+            let want = plant_material(&got.extension.palette, surface);
+            assert_eq!(got.base.alpha_mode, want.base.alpha_mode);
+            assert_eq!(got.base.cull_mode, want.base.cull_mode);
+            assert_eq!(got.base.double_sided, want.base.double_sided);
+            assert_eq!(got.extension.look, want.extension.look);
+            let palette = world
+                .resource::<Assets<Image>>()
+                .get(&got.extension.palette)
+                .expect("a palette held by the warm-up plant");
+            assert_eq!(palette.data, palette_image().data);
+        }
     }
 
     /// The warm-up cloud's depth is positive, so its plane never projects to an infinite clip
