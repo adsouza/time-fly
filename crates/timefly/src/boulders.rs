@@ -5,7 +5,9 @@
 //!   each a direction, the channel bed's point height under it, a radius, a seed and the share
 //!   of its height under the water. [`BoulderPlugin`] turns them into one [`ScatterSet`] of
 //!   [`ScatterInstance`]s whenever the terrain scene takes a new grid (a build, a replace once
-//!   any held swap is released), and empties it when the scene goes.
+//!   any held swap is released), and empties it when the scene goes. The instances are
+//!   region-local positions, so both sets hang off the region centre (their
+//!   [`ScatterAnchor`]): a recentre of the render origin moves the sets, not their slots.
 //! - **Where.** The bed height is a point value that regions share, but the terrain draws
 //!   293 m texels, where a channel tens of metres wide isn't carved at all, so a boulder at its
 //!   bed height could float or vanish underground. So each boulder is placed against what is
@@ -52,8 +54,8 @@ use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::water::Boulder;
 
 use crate::scatter::{
-    ScatterInstance, ScatterKind, ScatterLook, ScatterMaterial, ScatterPool, ScatterSet,
-    ScatterWater, scatter_material,
+    ScatterAnchor, ScatterInstance, ScatterKind, ScatterLook, ScatterMaterial, ScatterPool,
+    ScatterSet, ScatterWater, scatter_material,
 };
 use crate::terrain::material::{PaletteKind, palette_image};
 use crate::terrain::view::full_sun_illumination;
@@ -686,6 +688,8 @@ fn spawn_boulder_set(
         .spawn((
             Name::new("Region boulders"),
             ScatterSet::empty(ScatterKind::Boulders),
+            // The instances are region-local positions: hung off the region centre.
+            ScatterAnchor::default(),
             ScatterPool::new(shapes, material.clone(), BOULDER_VISIBLE_M),
         ))
         .id();
@@ -696,6 +700,7 @@ fn spawn_boulder_set(
         .spawn((
             Name::new("Region foam collars"),
             ScatterSet::empty(ScatterKind::FoamCollar),
+            ScatterAnchor::default(),
             ScatterPool::new(
                 vec![meshes.add(foam_collar_mesh())],
                 collar_material.clone(),
@@ -1754,6 +1759,58 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         app.update();
         assert!(drawn_collars(&app).is_empty());
         assert!(collar_slots(&app).is_empty());
+    }
+
+    /// The sets hang off the region centre: a recentre moves each set's transform by the
+    /// origin's step and rewrites none of their slots.
+    #[test]
+    fn boulders_follow_a_recentre() {
+        use crate::render_origin::RenderOrigin;
+        use bevy::math::{DVec2, DVec3};
+
+        let mut app = boulder_app();
+        enter(&mut app, &rapids_grid(5, 0.0));
+        for _ in 0..4 {
+            app.update();
+        }
+        let boulders = app.world().resource::<RegionBoulders>();
+        let sets = [boulders.set, boulders.collars];
+        let slots: Vec<Entity> = sets
+            .iter()
+            .flat_map(|&s| app.world().get::<ScatterPool>(s).unwrap().slots().to_vec())
+            .collect();
+        assert!(slots.len() >= 10, "{} slots", slots.len());
+        let placed = |app: &App| -> Vec<Vec3> {
+            sets.map(|s| app.world().get::<Transform>(s).unwrap().translation)
+                .to_vec()
+        };
+        let slot_state = |app: &App| -> Vec<(Transform, bevy::ecs::change_detection::Tick)> {
+            slots
+                .iter()
+                .map(|&e| {
+                    let t = app.world().entity(e).get_ref::<Transform>().unwrap();
+                    (*t, t.last_changed())
+                })
+                .collect()
+        };
+        for &s in &sets {
+            assert_eq!(
+                app.world().get::<ScatterAnchor>(s).unwrap().local_m,
+                DVec3::ZERO,
+                "anchored at the region centre"
+            );
+        }
+        assert_eq!(placed(&app), vec![Vec3::ZERO; 2]);
+        let before = slot_state(&app);
+
+        let mut origin = app.world_mut().resource_mut::<RenderOrigin>();
+        assert!(origin.recentre(DVec2::new(-9_400.0, 4_000.0)));
+        let step = origin.origin_m;
+        assert_eq!(step, DVec2::new(-9_375.0, 4_687.5));
+        app.update();
+        let want = Vec3::new(-step.x as f32, 0.0, -step.y as f32);
+        assert_eq!(placed(&app), vec![want; 2]);
+        assert_eq!(slot_state(&app), before, "a slot was rewritten");
     }
 
     #[test]

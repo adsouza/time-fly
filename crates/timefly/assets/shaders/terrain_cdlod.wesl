@@ -9,14 +9,20 @@
 // Heights are R32Float, which baseline WebGPU cannot filter, so they are read with textureLoad
 // and interpolated by hand, as the Rust reference does.
 //
-// Units: region local metres, +x east, -z north, +y up, sea level at y = 0. Texture texel
-// (col, row) holds field column col (west to east) and row row (north to south).
+// Units: metres, +x east, -z north, +y up, sea level at y = 0. Two horizontal frames (M4 Task
+// 1): positions drawn (vertices, the camera, fragments' world positions) are in render space,
+// region-local space less the render origin (`crate::render_origin`); the field lookups
+// (`blended_height`, `blended_water`, `terrain_normal`) take region-local xz (`to_local`). A
+// vertex's own height is read at texel coordinates made from its whole cells
+// (`vertex_height`), never from its render position plus the origin, so it does not depend on
+// the origin. Texture texel (col, row) holds field column col (west to east) and row row
+// (north to south).
 
 // The buffer header, written once per frame (`TerrainParams` in terrain/material.rs).
 struct TerrainParams {
-    // xyz: the main camera (local m); w: sea level (0, heights are effective elevation).
-    // The camera comes from here, never from the view, so the shadow passes morph and drop
-    // vertices exactly as the main pass does.
+    // xyz: the main camera (render space, m); w: sea level (0, heights are effective
+    // elevation). The camera comes from here, never from the view, so the shadow passes morph
+    // and drop vertices exactly as the main pass does.
     camera: vec4<f32>,
     // x: finest quad (m); y: the root's minimum corner (m); z: Earth radius (m); w: quads per
     // patch side.
@@ -25,9 +31,9 @@ struct TerrainParams {
     inner: vec4<f32>,
     // x: size (m); y: texel spacing (m); z: resolution; w: blend end e1 (m).
     apron: vec4<f32>,
-    // Reserved for M4's voxel-window clip (centre xz, inner clip radius, outer blend radius).
-    // Unused: the draft's clipping is removed for now.
-    voxel_window: vec4<f32>,
+    // xy: the render origin in finest-grid cells from the root's minimum corner (u32 bits,
+    // `origin_cells`); z: the ground under the camera (m, M4 Task 2); w: reserved.
+    origin: vec4<f32>,
     // x > 0.5: wireframe view; y: fog start (m); z: fog scale (`ViewRanges` in
     // terrain/view.rs, see `fog_position`); w reserved.
     shading: vec4<f32>,
@@ -47,8 +53,13 @@ struct TerrainBuffer {
 }
 
 struct Morphed {
+    // Render space.
     xz: vec2<f32>,
     k: f32,
+    // The vertex's whole cells from the root's minimum corner, and how far (in cells) its odd
+    // indices slid toward the even ones: the morphed position is `cell - slide`.
+    cell: vec2<u32>,
+    slide: vec2<f32>,
 }
 
 struct CdlodVertex {
@@ -60,19 +71,35 @@ struct CdlodVertex {
     k: f32,
 }
 
+// The render origin's cells from the root's minimum corner (`RenderOrigin::cells`).
+fn origin_cells(params: TerrainParams) -> vec2<u32> {
+    return bitcast<vec2<u32>>(params.origin.xy);
+}
+
+// The render origin in region-local metres: exact, since its cells are whole multiples of the
+// origin's step and the quad and root are exact.
+fn origin_local(params: TerrainParams) -> vec2<f32> {
+    return vec2<f32>(origin_cells(params)) * params.lattice.x + params.lattice.y;
+}
+
+// A render-space position's region-local xz, for the field lookups.
+fn to_local(params: TerrainParams, render_xz: vec2<f32>) -> vec2<f32> {
+    return render_xz + origin_local(params);
+}
+
 // The whole-number patch grid index of a mesh vertex, whose position is (i, 0, j) / quads.
 // Snapping by index (spec §7.2), never by rounding world positions.
 fn grid_index_of(position: vec3<f32>, params: TerrainParams) -> vec2<u32> {
     return vec2<u32>(round(position.xz * params.lattice.w));
 }
 
-// `morph_vertex`: cells are exact integers; odd indices slide toward the even index below
-// (ruling R12) by the morph factor, in index space.
+// `morph_vertex`: cells are exact integers, drawn from the render origin's cell; odd indices
+// slide toward the even index below (ruling R12) by the morph factor, in index space.
 fn cdlod_morph(grid_index: vec2<u32>, inst: PatchInstance, params: TerrainParams) -> Morphed {
     let quad = params.lattice.x;
-    let root = params.lattice.y;
-    let cell = vec2<f32>(inst.cells.xy + grid_index * inst.cells.w);
-    let p = cell * quad + root;
+    let cell = inst.cells.xy + grid_index * inst.cells.w;
+    let rel = vec2<f32>(vec2<i32>(cell) - vec2<i32>(origin_cells(params)));
+    let p = rel * quad;
     let cam = params.camera.xyz;
     let dx = p.x - cam.x;
     let dz = p.y - cam.z;
@@ -80,15 +107,37 @@ fn cdlod_morph(grid_index: vec2<u32>, inst: PatchInstance, params: TerrainParams
     let d = sqrt((dx * dx + cy * cy) + dz * dz);
     let k = clamp((d - inst.morph.x) / (inst.morph.y - inst.morph.x), 0.0, 1.0);
     let odd = vec2<f32>(grid_index & vec2<u32>(1u));
-    let xz = (cell - odd * k * f32(inst.cells.w)) * quad + root;
-    return Morphed(xz, k);
+    let slide = odd * k * f32(inst.cells.w);
+    let xz = (rel - slide) * quad;
+    return Morphed(xz, k, cell, slide);
 }
 
-// Bilinear height of one field with the texel coordinate clamped to it (`sample_clamped`).
-// field: (size m, spacing m, resolution, unused).
-fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
+// A field's texel coordinate at region-local xz. field: (size m, spacing m, resolution, unused).
+fn field_uv(field: vec4<f32>, xz: vec2<f32>) -> vec2<f32> {
+    return (xz + vec2<f32>(field.x * 0.5)) / field.y;
+}
+
+// `LodSettings::field_cells`: a field's first texel in finest cells from the root's minimum
+// corner, and its texel spacing in cells. Whole numbers for every region field, recovered
+// exactly by rounding.
+fn field_cells(params: TerrainParams, field: vec4<f32>) -> vec2<i32> {
+    let quad = params.lattice.x;
+    let start = (-params.lattice.y - field.x * 0.5) / quad;
+    return vec2<i32>(i32(round(start)), i32(round(field.y / quad)));
+}
+
+// The texel coordinate of the morphed position `cell - slide` in one field, from whole cells:
+// the same from every render origin.
+fn cell_uv(params: TerrainParams, field: vec4<f32>, cell: vec2<u32>, slide: vec2<f32>) -> vec2<f32> {
+    let f = field_cells(params, field);
+    return (vec2<f32>(vec2<i32>(cell) - f.x) - slide) / f32(f.y);
+}
+
+// Bilinear height of one field at texel coordinate `at`, clamped to the field
+// (`sample_clamped`). field: (size m, spacing m, resolution, unused).
+fn field_height_at(tex: texture_2d<f32>, field: vec4<f32>, at: vec2<f32>) -> f32 {
     let last = field.z - 1.0;
-    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let uv = clamp(at, vec2<f32>(0.0), vec2<f32>(last));
     let c0 = min(floor(uv), vec2<f32>(last - 1.0));
     let f = uv - c0;
     let i = vec2<i32>(c0);
@@ -101,25 +150,63 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
     return top + (bottom - top) * f.y;
 }
 
-// `blended_height_m`: the inner field, the apron, and a smoothstep on max(|x|, |z|) between
-// e0 and e1. Each side is skipped where its weight is zero.
+// Bilinear height of one field at region-local xz.
+fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
+    return field_height_at(tex, field, field_uv(field, xz));
+}
+
+// `blended_height_m`'s blend at region-local xz, of the fields read at `inner_uv` and
+// `apron_uv`: a smoothstep on max(|x|, |z|) between e0 and e1. Each side is skipped where its
+// weight is zero.
+fn blend_fields(
+    inner: texture_2d<f32>,
+    apron: texture_2d<f32>,
+    params: TerrainParams,
+    xz: vec2<f32>,
+    inner_uv: vec2<f32>,
+    apron_uv: vec2<f32>,
+) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    if s <= 0.0 {
+        return field_height_at(inner, params.inner, inner_uv);
+    }
+    let ha = field_height_at(apron, params.apron, apron_uv);
+    if s >= 1.0 {
+        return ha;
+    }
+    let hi = field_height_at(inner, params.inner, inner_uv);
+    return hi + (ha - hi) * s;
+}
+
+// `blended_height_m`: the inner field, the apron, and the blend between them, at region-local
+// xz.
 fn blended_height(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
     params: TerrainParams,
     xz: vec2<f32>,
 ) -> f32 {
-    let a = max(abs(xz.x), abs(xz.y));
-    let s = smoothstep(params.inner.w, params.apron.w, a);
-    if s <= 0.0 {
-        return field_height(inner, params.inner, xz);
-    }
-    let ha = field_height(apron, params.apron, xz);
-    if s >= 1.0 {
-        return ha;
-    }
-    let hi = field_height(inner, params.inner, xz);
-    return hi + (ha - hi) * s;
+    return blend_fields(inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz));
+}
+
+// `blended_height_m` at a morphed vertex, from its whole cells alone: its region-local xz (for
+// the blend) and both texel coordinates count from the root's corner, so the height is the same
+// from every render origin.
+fn vertex_height(
+    inner: texture_2d<f32>,
+    apron: texture_2d<f32>,
+    params: TerrainParams,
+    cell: vec2<u32>,
+    slide: vec2<f32>,
+) -> f32 {
+    let centre = i32(round(-params.lattice.y / params.lattice.x));
+    let xz = (vec2<f32>(vec2<i32>(cell) - centre) - slide) * params.lattice.x;
+    return blend_fields(
+        inner, apron, params, xz,
+        cell_uv(params, params.inner, cell, slide),
+        cell_uv(params, params.apron, cell, slide),
+    );
 }
 
 // `WaterSample` in timefly_core::terrain: the water at a point, as drawn.
@@ -283,10 +370,10 @@ fn texel_step(params: TerrainParams, xz: vec2<f32>) -> f32 {
     return select(params.apron.y, params.inner.y, a < params.apron.w);
 }
 
-// `surface_normal`: the normal of the drawn surface, the blended height minus the curvature
-// drop, by central differences over one texel. The drop's slope is -d/R along the line from the
-// camera, so far terrain tilts away from it (9 degrees at 1,000 km) and is lit as the curved
-// surface it is drawn as.
+// `surface_normal` at region-local xz: the normal of the drawn surface, the blended height minus
+// the curvature drop, by central differences over one texel. The drop's slope is -d/R along the
+// line from the camera, so far terrain tilts away from it (9 degrees at 1,000 km) and is lit as
+// the curved surface it is drawn as.
 fn terrain_normal(
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
@@ -298,7 +385,7 @@ fn terrain_normal(
     let east = blended_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
     let north = blended_height(inner, apron, params, xz - vec2<f32>(0.0, e));
     let south = blended_height(inner, apron, params, xz + vec2<f32>(0.0, e));
-    let d = xz - params.camera.xz;
+    let d = xz - to_local(params, params.camera.xz);
     let r = params.lattice.z;
     return normalize(vec3<f32>(
         west - east + 2.0 * e * d.x / r,
@@ -307,8 +394,9 @@ fn terrain_normal(
     ));
 }
 
-// The displaced vertex: morph, then the blended height at the morphed xz, then the curvature
-// drop d² / 2R for the horizontal distance d from the camera (the region itself is flat).
+// The displaced vertex (render space): morph, then the blended height at the morphed position
+// (from its cells, `vertex_height`), then the curvature drop d² / 2R for the horizontal
+// distance d from the camera (the region itself is flat).
 fn cdlod_vertex(
     grid_index: vec2<u32>,
     inst: PatchInstance,
@@ -317,7 +405,7 @@ fn cdlod_vertex(
     apron: texture_2d<f32>,
 ) -> CdlodVertex {
     let m = cdlod_morph(grid_index, inst, params);
-    let h = blended_height(inner, apron, params, m.xz);
+    let h = vertex_height(inner, apron, params, m.cell, m.slide);
     let d = m.xz - params.camera.xz;
     let drop = dot(d, d) / (2.0 * params.lattice.z);
     return CdlodVertex(vec3<f32>(m.xz.x, h - drop, m.xz.y), h, m.k);

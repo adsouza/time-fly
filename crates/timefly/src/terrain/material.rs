@@ -266,8 +266,9 @@ pub struct PatchInstance {
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Pod, Zeroable)]
 pub struct TerrainParams {
-    /// `[x, y, z, sea level]`: the main camera in local metres. Every pass morphs and drops
-    /// vertices from this camera, never from its own view, so shadows match the main pass.
+    /// `[x, y, z, sea level]`: the main camera in render space (`crate::render_origin`). Every
+    /// pass morphs and drops vertices from this camera, never from its own view, so shadows
+    /// match the main pass.
     pub camera: [f32; 4],
     /// `[finest quad m, root corner m, Earth radius m, quads per patch side]`.
     pub lattice: [f32; 4],
@@ -275,8 +276,11 @@ pub struct TerrainParams {
     pub inner: [f32; 4],
     /// `[size m, spacing m, resolution, blend end e1 m]`.
     pub apron: [f32; 4],
-    /// Reserved for M4's voxel-window clip (the draft's clipping is removed for now): zero.
-    pub voxel_window: [f32; 4],
+    /// `[origin x cells, origin z cells, ground under the camera m, reserved]`: the render origin
+    /// in finest cells from the root's minimum corner (`RenderOrigin::cells`, as `u32` bits),
+    /// from which the shader draws each vertex, and the ground's height under the camera (zero
+    /// until M4 Task 2 selects by height above it).
+    pub origin: [f32; 4],
     /// `[wireframe (0 or 1), fog start m, fog scale, reserved]`: the fog reads a fragment's
     /// distance `d` as `max(d − start, 1 m) × scale` ([`super::view::ViewRanges`]); `[0, 1]`, the
     /// identity, at M2's heights.
@@ -284,8 +288,22 @@ pub struct TerrainParams {
 }
 
 impl TerrainParams {
-    /// The header for a region grid and LOD settings, with the camera at the origin.
+    /// The header for a region grid and LOD settings, with the render origin at the region's
+    /// centre and the camera on it. The shader reads vertex heights at texel coordinates made
+    /// from whole cells, so each field's texels must be whole finest cells
+    /// ([`LodSettings::field_cells`]; every region grid's are): a warning says when not.
     pub fn new(grid: &RegionGrid, settings: &LodSettings) -> TerrainParams {
+        for (name, f) in [("inner", &grid.inner), ("apron", &grid.apron)] {
+            if settings.field_cells(f.size_m, f.spacing_m()).is_none() {
+                warn!(
+                    field = name,
+                    size_m = f.size_m,
+                    res = f.res,
+                    "a terrain field's texels are not whole finest cells; its vertex heights \
+                     will be read off the grid"
+                );
+            }
+        }
         let field = |f: &Field, edge: f64| {
             [
                 f.size_m as f32,
@@ -307,12 +325,33 @@ impl TerrainParams {
             ],
             inner: field(&grid.inner, e0),
             apron: field(&grid.apron, e1),
-            voxel_window: [0.0; 4],
+            origin: [0.0; 4],
             shading: [0.0, 0.0, 1.0, 0.0],
+        }
+        .with_origin([settings.centre_cells(); 2])
+    }
+
+    /// The same header with the render origin at `cells` (finest cells from the root's minimum
+    /// corner, `RenderOrigin::cells`).
+    pub fn with_origin(self, cells: [u32; 2]) -> TerrainParams {
+        let [_, _, ground, reserved] = self.origin;
+        TerrainParams {
+            origin: [
+                f32::from_bits(cells[0]),
+                f32::from_bits(cells[1]),
+                ground,
+                reserved,
+            ],
+            ..self
         }
     }
 
-    /// The same header with the main camera at `camera` (local metres).
+    /// The render origin's cells, as [`TerrainParams::with_origin`] set them.
+    pub fn origin_cells(&self) -> [u32; 2] {
+        [self.origin[0].to_bits(), self.origin[1].to_bits()]
+    }
+
+    /// The same header with the main camera at `camera` (render space).
     pub fn with_camera(self, camera: Vec3) -> TerrainParams {
         TerrainParams {
             camera: [camera.x, camera.y, camera.z, 0.0],
@@ -944,7 +983,7 @@ mod tests {
             (offset_of!(TerrainParams, lattice), "lattice"),
             (offset_of!(TerrainParams, inner), "inner"),
             (offset_of!(TerrainParams, apron), "apron"),
-            (offset_of!(TerrainParams, voxel_window), "voxel_window"),
+            (offset_of!(TerrainParams, origin), "origin"),
             (offset_of!(TerrainParams, shading), "shading"),
         ];
         // The shader declares the same fields, in the same order, as 16-byte vectors.
@@ -1024,7 +1063,15 @@ mod tests {
         assert_eq!(p.lattice, [9_375.0 / 64.0, -1_200_000.0, 6_371_000.0, 32.0]);
         assert_eq!(p.inner, [300_000.0, 292.96875, 1025.0, 131_250.0]);
         assert_eq!(p.apron, [2_400_000.0, 4_687.5, 513.0, 150_000.0]);
-        assert_eq!(p.voxel_window, [0.0; 4]);
+        // The render origin starts at the centre: 8,192 cells from the root's corner.
+        assert_eq!(p.origin_cells(), [8_192, 8_192]);
+        assert_eq!(p.origin[2..], [0.0, 0.0]);
+        let shifted = p.with_origin([8_192 - 13 * 32, 8_192 + 32 * 32]);
+        assert_eq!(shifted.origin_cells(), [7_776, 9_216]);
+        assert_eq!(
+            (shifted.camera, shifted.inner, shifted.shading),
+            (p.camera, p.inner, p.shading)
+        );
         assert_eq!(p.shading, [0.0, 0.0, 1.0, 0.0]);
         let moved = p
             .with_camera(Vec3::new(1.0, 2.0, -3.0))

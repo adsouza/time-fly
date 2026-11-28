@@ -26,13 +26,14 @@
 //!   passes with the game's `GpuTimer` (pass timestamps): positive, close to linear in the
 //!   passes, and not inflated when frames run back to back (rivers and lakes Task 10).
 
-use bevy::math::{DVec3, Vec3};
+use bevy::math::{DVec2, DVec3, Vec3};
 use bevy::tasks::block_on;
+use timefly::render_origin::RenderOrigin;
 use timefly::terrain::material::{TerrainParams, patch_instances, terrain_buffer_bytes};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::terrain::{
-    LodSettings, blended_height_m, curvature_drop_m, morph_factor, morph_vertex, select_patches,
+    LodSettings, Patch, blended_height_m, curvature_drop_m, morph_vertex, select_patches,
     surface_normal,
 };
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
@@ -188,11 +189,15 @@ fn wesl_noise_matches_golden() {
 // CDLOD morph and heights
 
 const CDLOD: &str = include_str!("../assets/shaders/terrain_cdlod.wesl");
-/// The floor of the xz tolerance (ruling R13).
-const XZ_TOLERANCE_M: f32 = 1e-3;
+/// The floor of the xz tolerance (ruling R13). Positions are in render space (M4 Task 1), so
+/// near the camera they are small and round to a fraction of a millimetre.
+const XZ_TOLERANCE_M: f32 = 1e-4;
+/// Vertices of patches whose footprint comes this close to the camera (horizontally) match
+/// `morph_vertex` bit for bit.
+const EXACT_WITHIN_M: f64 = 2_000.0;
 /// The height: the Rust reference takes a few f64 steps that f32 can only follow to rounding.
 const HEIGHT_TOLERANCE_M: f32 = 0.5;
-/// Vertices checked, over [`MORPH_CAMERAS`] cameras (a multiple of their count).
+/// Vertices checked per origin, over [`MORPH_CAMERAS`] cameras (a multiple of their count).
 const MORPH_VERTICES: usize = 520;
 
 /// Cameras: low over the centre, over the blend edge, high and far out, at M2's 60 km ceiling,
@@ -205,17 +210,33 @@ const MORPH_CAMERAS: [[f32; 3]; 5] = [
     [90_000.0, 351_300.0, 140_900.0],
 ];
 
+/// Render origins, as a camera at each point recentres one: the region centre, the whole step
+/// nearest (149 km, −149 km) and a whole step west and south of the centre.
+const MORPH_ORIGINS: [[f64; 2]; 3] = [
+    [0.0, 0.0],
+    [149_000.0, -149_000.0],
+    [-60_937.5, 4_687.5],
+];
+
+/// The origin a camera at `at` recentres the region's to.
+fn render_origin(at: [f64; 2]) -> RenderOrigin {
+    let mut origin = RenderOrigin::default();
+    origin.recentre(DVec2::from(at));
+    origin
+}
+
 const MORPH_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> terrain: TerrainBuffer;
 @group(0) @binding(1) var inner_height: texture_2d<f32>;
 @group(0) @binding(2) var apron_height: texture_2d<f32>;
 @group(0) @binding(3) var<storage, read> queries: array<vec4<u32>>;   // (i, j, slot, 0)
-@group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>; // (x, z, height, y)
+// Two per query: (x, z, height, y), then (k, 0, 0, 0).
+@group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let n = id.x;
-    if (n >= arrayLength(&out)) {
+    if (2u * n + 1u >= arrayLength(&out)) {
         return;
     }
     let q = queries[n];
@@ -223,7 +244,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     // The grid mesh's own vertex position, through the vertex shader's snap.
     let position = vec3<f32>(f32(q.x), 0.0, f32(q.y)) / params.lattice.w;
     let v = cdlod_vertex(grid_index_of(position, params), terrain.patches[q.z], params, inner_height, apron_height);
-    out[n] = vec4<f32>(v.world.x, v.world.z, v.height, v.world.y);
+    out[2u * n] = vec4<f32>(v.world.x, v.world.z, v.height, v.world.y);
+    out[2u * n + 1u] = vec4<f32>(v.k, 0.0, 0.0, 0.0);
 }
 "#;
 
@@ -289,17 +311,17 @@ fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgp
     texture.create_view(&Default::default())
 }
 
-/// How far the shader's morphed coordinate may sit from `morph_vertex`'s: max(1 mm, two f32 ulps
-/// of the position measured from the root corner, `coordinate − root`).
+/// How far the shader's morphed coordinate may sit from `morph_vertex`'s: max(0.1 mm, two f32
+/// ulps of the render-space coordinate).
 ///
-/// Ruling R13 allows one ulp "at the coordinate" because the GPU may fuse `… × quad + root` into
-/// one rounding. But the rounding Rust does there is of the product, `(cell − odd·k·2^lod) ×
-/// quad`, which is the position from the root corner at −1,200 km, up to 2,400 km: one ulp of it
-/// is 1/8 m even where the coordinate itself is small. Metal does fuse it (the test counts how
-/// many differences match the fused sequence exactly). The second ulp covers the morph factor:
-/// WGSL allows division and `sqrt` a few ulps of error, and `k × 2^lod × quad` magnifies that.
-fn xz_tolerance_m(coordinate: f32, root: f32) -> f32 {
-    XZ_TOLERANCE_M.max(2.0 * ulp(coordinate - root))
+/// Ruling R13 allows one ulp at the coordinate because the GPU may fuse a multiply and an add
+/// into one rounding (Metal does). Since Task 1 the coordinate is `(rel − odd·k·2^lod) × quad`,
+/// `rel` the vertex's whole cells from the render origin, so the ulp is of the render-space
+/// position itself: tiny near the camera, an eighth of a metre a thousand kilometres out. The
+/// second ulp covers the morph factor: WGSL allows division and `sqrt` a few ulps of error, and
+/// `k × 2^lod × quad` magnifies that. Unmorphed (`k` 0 or 1) the sequence is exact.
+fn xz_tolerance_m(coordinate: f32) -> f32 {
+    XZ_TOLERANCE_M.max(2.0 * ulp(coordinate))
 }
 
 /// One f32 ulp at `v`.
@@ -308,73 +330,55 @@ fn ulp(v: f32) -> f32 {
     f32::from_bits(v.to_bits() + 1) - v
 }
 
-#[test]
-#[ignore = "needs a GPU adapter; run with --ignored"]
-fn wesl_morph_matches_rust() {
-    let center = geo_to_render(latlon_to_geo(46.5, 10.0));
-    let grid = RegionGrid {
-        spec: RegionSpec::new(center, YearsBp(0.0), 1),
-        inner: rough_field(REGION_RES, REGION_SIZE_M, 1),
-        apron: rough_field(APRON_RES, APRON_SIZE_M, 2),
-        boulders: Vec::new(),
-    };
-    let settings = LodSettings::region();
+/// A headless device with `terrain_cdlod.wesl`'s morph entry point and a grid's height textures.
+struct MorphRig {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    pipeline: wgpu::ComputePipeline,
+    inner: wgpu::TextureView,
+    apron: wgpu::TextureView,
+}
 
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-    let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-        power_preference: wgpu::PowerPreference::HighPerformance,
-        compatible_surface: None,
-        force_fallback_adapter: false,
-        apply_limit_buckets: false,
-    }))
-    .expect("a GPU adapter");
-    println!("adapter: {:?}", adapter.get_info());
-    let (device, queue) =
-        block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
-    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-        label: Some("cdlod parity"),
-        source: wgpu::ShaderSource::Wgsl(format!("{CDLOD}\n{MORPH_ENTRY}").into()),
-    });
-    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-        label: Some("cdlod parity"),
-        layout: None,
-        module: &module,
-        entry_point: Some("main"),
-        compilation_options: Default::default(),
-        cache: None,
-    });
-    let inner = r32_texture(&device, &queue, &grid.inner);
-    let apron = r32_texture(&device, &queue, &grid.apron);
+impl MorphRig {
+    fn new(grid: &RegionGrid) -> MorphRig {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+        let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            compatible_surface: None,
+            force_fallback_adapter: false,
+            apply_limit_buckets: false,
+        }))
+        .expect("a GPU adapter");
+        println!("adapter: {:?}", adapter.get_info());
+        let (device, queue) =
+            block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("cdlod parity"),
+            source: wgpu::ShaderSource::Wgsl(format!("{CDLOD}\n{MORPH_ENTRY}").into()),
+        });
+        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("cdlod parity"),
+            layout: None,
+            module: &module,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        let inner = r32_texture(&device, &queue, &grid.inner);
+        let apron = r32_texture(&device, &queue, &grid.apron);
+        MorphRig {
+            device,
+            queue,
+            pipeline,
+            inner,
+            apron,
+        }
+    }
 
-    let mut rng = SplitMix(0x7F1E_0007);
-    let per_camera = MORPH_VERTICES / MORPH_CAMERAS.len();
-    let (mut worst_xz, mut worst_xz_ulps, mut worst_h, mut worst_y) =
-        (0.0f32, 0.0f32, 0.0f32, 0.0f32);
-    let (mut partial, mut odd, mut apron_far, mut checked) = (0, 0, 0, 0);
-    let (mut differing, mut fused_matches) = (0, 0);
-    let quad = settings.finest_quad_m() as f32;
-    let root = (-settings.extent_m() / 2.0) as f32;
-    for camera in MORPH_CAMERAS {
-        let patches = select_patches(DVec3::from(Vec3::from(camera)), &settings);
-        let instances = patch_instances(&patches, &settings);
-        let params = TerrainParams::new(&grid, &settings).with_camera(Vec3::from(camera));
-        let buffer_bytes = terrain_buffer_bytes(&params, &instances, instances.len());
-        // Random vertices, half of them on a patch edge (where neighbours must agree).
-        let queries: Vec<[u32; 4]> = (0..per_camera)
-            .map(|k| {
-                let slot = rng.below(instances.len() as u32);
-                let (mut i, mut j) = (rng.below(33), rng.below(33));
-                if k % 2 == 0 {
-                    if rng.below(2) == 0 {
-                        i = [0, 32][rng.below(2) as usize];
-                    } else {
-                        j = [0, 32][rng.below(2) as usize];
-                    }
-                }
-                [i, j, slot, 0]
-            })
-            .collect();
-
+    /// `cdlod_vertex` for each query over the terrain buffer `buffer_bytes`: `(x, z, height,
+    /// y)` and the morph factor.
+    fn run(&self, buffer_bytes: &[u8], queries: &[[u32; 4]]) -> Vec<([f32; 4], f32)> {
+        let device = &self.device;
         let storage = |label, data: &[u8]| {
             device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some(label),
@@ -382,9 +386,9 @@ fn wesl_morph_matches_rust() {
                 usage: wgpu::BufferUsages::STORAGE,
             })
         };
-        let terrain_buf = storage("terrain", &buffer_bytes);
-        let query_buf = storage("queries", bytemuck::cast_slice(&queries));
-        let bytes = (queries.len() * 16) as u64;
+        let terrain_buf = storage("terrain", buffer_bytes);
+        let query_buf = storage("queries", bytemuck::cast_slice(queries));
+        let bytes = (queries.len() * 32) as u64;
         let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("out"),
             size: bytes,
@@ -399,7 +403,7 @@ fn wesl_morph_matches_rust() {
         });
         let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: None,
-            layout: &pipeline.get_bind_group_layout(0),
+            layout: &self.pipeline.get_bind_group_layout(0),
             entries: &[
                 wgpu::BindGroupEntry {
                     binding: 0,
@@ -407,11 +411,11 @@ fn wesl_morph_matches_rust() {
                 },
                 wgpu::BindGroupEntry {
                     binding: 1,
-                    resource: wgpu::BindingResource::TextureView(&inner),
+                    resource: wgpu::BindingResource::TextureView(&self.inner),
                 },
                 wgpu::BindGroupEntry {
                     binding: 2,
-                    resource: wgpu::BindingResource::TextureView(&apron),
+                    resource: wgpu::BindingResource::TextureView(&self.apron),
                 },
                 wgpu::BindGroupEntry {
                     binding: 3,
@@ -426,12 +430,12 @@ fn wesl_morph_matches_rust() {
         let mut encoder = device.create_command_encoder(&Default::default());
         {
             let mut pass = encoder.begin_compute_pass(&Default::default());
-            pass.set_pipeline(&pipeline);
+            pass.set_pipeline(&self.pipeline);
             pass.set_bind_group(0, &bind_group, &[]);
             pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
         }
         encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
-        queue.submit([encoder.finish()]);
+        self.queue.submit([encoder.finish()]);
         read_buf
             .slice(..)
             .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
@@ -441,76 +445,222 @@ fn wesl_morph_matches_rust() {
         let got: Vec<[f32; 4]> =
             bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
                 .to_vec();
+        got.chunks(2).map(|c| (c[0], c[1][0])).collect()
+    }
+}
 
-        for (q, g) in queries.iter().zip(&got) {
-            let patch = &patches[q[2] as usize];
-            let [x, z] = morph_vertex([q[0], q[1]], patch, camera, &settings);
-            // The morph factor and cells, as `morph_vertex` computes them.
-            let cell = patch.origin_cells(&settings);
-            let step = 1u32 << patch.lod;
-            let p = |axis: usize| (cell[axis] + q[axis] * step) as f32 * quad + root;
-            let (px, pz) = (p(0) - camera[0], p(1) - camera[2]);
-            let k = morph_factor(
-                (px * px + camera[1] * camera[1] + pz * pz).sqrt(),
-                patch.morph_range_m,
-            );
-            for (axis, (gpu, rust)) in [(g[0], x), (g[1], z)].into_iter().enumerate() {
+/// The rough test grid both morph tests draw.
+fn morph_grid() -> RegionGrid {
+    let center = geo_to_render(latlon_to_geo(46.5, 10.0));
+    RegionGrid {
+        spec: RegionSpec::new(center, YearsBp(0.0), 1),
+        inner: rough_field(REGION_RES, REGION_SIZE_M, 1),
+        apron: rough_field(APRON_RES, APRON_SIZE_M, 2),
+        boulders: Vec::new(),
+    }
+}
+
+/// One camera seen from one render origin: its patches, the queries and the GPU's answers.
+struct MorphCase {
+    camera: [f32; 3],
+    origin: RenderOrigin,
+    patches: Vec<Patch>,
+    queries: Vec<[u32; 4]>,
+    got: Vec<([f32; 4], f32)>,
+}
+
+impl MorphCase {
+    /// The camera in render space, as the terrain's buffer holds it.
+    fn camera_render(&self) -> Vec3 {
+        self.origin.to_render(Vec3::from(self.camera).as_dvec3())
+    }
+}
+
+/// Every camera from every origin, with the same random vertices for a camera whatever the
+/// origin (half of them on a patch edge, where neighbours must agree).
+fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec<MorphCase> {
+    let mut rng = SplitMix(0x7F1E_0007);
+    let per_camera = MORPH_VERTICES / MORPH_CAMERAS.len();
+    let mut cases = Vec::new();
+    for camera in MORPH_CAMERAS {
+        // Selection is region-local (ruling R-P1): the same patches from every origin.
+        let patches = select_patches(Vec3::from(camera).as_dvec3(), settings);
+        let queries: Vec<[u32; 4]> = (0..per_camera)
+            .map(|k| {
+                let slot = rng.below(patches.len() as u32);
+                let (mut i, mut j) = (rng.below(33), rng.below(33));
+                if k % 2 == 0 {
+                    if rng.below(2) == 0 {
+                        i = [0, 32][rng.below(2) as usize];
+                    } else {
+                        j = [0, 32][rng.below(2) as usize];
+                    }
+                }
+                [i, j, slot, 0]
+            })
+            .collect();
+        for at in MORPH_ORIGINS {
+            let origin = render_origin(at);
+            let mut case = MorphCase {
+                camera,
+                origin,
+                patches: patches.clone(),
+                queries: queries.clone(),
+                got: Vec::new(),
+            };
+            let instances = patch_instances(&patches, settings);
+            let params = TerrainParams::new(grid, settings)
+                .with_origin(origin.cells(settings))
+                .with_camera(case.camera_render());
+            let buffer_bytes = terrain_buffer_bytes(&params, &instances, instances.len());
+            case.got = rig.run(&buffer_bytes, &case.queries);
+            cases.push(case);
+        }
+    }
+    cases
+}
+
+/// The horizontal distance from the camera (local metres) to a patch's footprint.
+fn footprint_distance_m(camera: [f32; 3], patch: &Patch) -> f64 {
+    let gap = |c: f32, lo: f64| {
+        let c = f64::from(c);
+        (lo - c).max(c - (lo + patch.size_m)).max(0.0)
+    };
+    gap(camera[0], patch.origin_m[0]).hypot(gap(camera[2], patch.origin_m[1]))
+}
+
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_morph_matches_rust() {
+    let grid = morph_grid();
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let cases = morph_cases(&grid, &settings, &rig);
+
+    let (mut worst_xz, mut worst_xz_ulps, mut worst_h, mut worst_y) =
+        (0.0f32, 0.0f32, 0.0f32, 0.0f32);
+    let (mut partial, mut odd, mut apron_far, mut checked) = (0, 0, 0, 0);
+    let (mut exact, mut differing) = (0, 0);
+    for case in &cases {
+        let camera = case.camera_render();
+        let origin_cells = case.origin.cells(&settings);
+        for (q, (g, k)) in case.queries.iter().zip(&case.got) {
+            let patch = &case.patches[q[2] as usize];
+            let [x, z] = morph_vertex([q[0], q[1]], patch, camera.to_array(), origin_cells, &settings);
+            let near = footprint_distance_m(case.camera, patch) <= EXACT_WITHIN_M;
+            for (gpu, rust) in [(g[0], x), (g[1], z)] {
                 let d = (gpu - rust).abs();
-                let tolerance = xz_tolerance_m(rust, root);
+                if near {
+                    assert_eq!(
+                        gpu.to_bits(),
+                        rust.to_bits(),
+                        "xz near the camera: gpu {gpu} vs rust {rust} at {q:?} of {patch:?}, \
+                         camera {:?} from origin {:?}",
+                        case.camera,
+                        case.origin
+                    );
+                    exact += 1;
+                }
+                let tolerance = xz_tolerance_m(rust);
                 assert!(
                     d <= tolerance,
-                    "xz: gpu {gpu} vs rust {rust} (diff {d} > {tolerance}) at {q:?} of {patch:?}, camera {camera:?}"
+                    "xz: gpu {gpu} vs rust {rust} (diff {d} > {tolerance}) at {q:?} of {patch:?}, \
+                     camera {:?} from origin {:?}",
+                    case.camera,
+                    case.origin
                 );
                 worst_xz = worst_xz.max(d);
-                worst_xz_ulps = worst_xz_ulps.max(d / ulp(rust - root));
-                if d > 0.0 {
-                    differing += 1;
-                    // The Rust steps with only the last `× quad + root` fused into one rounding.
-                    let c = (cell[axis] + q[axis] * step) as f32;
-                    let slid = c - (q[axis] & 1) as f32 * k * step as f32;
-                    let fused = (f64::from(slid) * f64::from(quad) + f64::from(root)) as f32;
-                    fused_matches += usize::from(gpu == fused);
-                }
+                worst_xz_ulps = worst_xz_ulps.max(d / ulp(rust));
+                differing += usize::from(d > 0.0);
             }
-            // Heights at the GPU's own xz, so an ulp of xz on a steep slope is not counted
-            // against the height function.
-            let (gx, gz) = (f64::from(g[0]), f64::from(g[1]));
-            let h = blended_height_m(&grid, gx, gz);
+            // Heights at the GPU's own xz (in region-local metres), so an ulp of xz on a steep
+            // slope is not counted against the height function.
+            let local = case.origin.to_local(Vec3::new(g[0], 0.0, g[1]));
+            let h = blended_height_m(&grid, local.x, local.z);
             let dh = (g[2] - h).abs();
             assert!(
                 dh <= HEIGHT_TOLERANCE_M,
-                "height: gpu {} vs rust {h} at ({gx}, {gz})",
-                g[2]
+                "height: gpu {} vs rust {h} at ({}, {})",
+                g[2],
+                local.x,
+                local.z
             );
             worst_h = worst_h.max(dh);
-            let horizontal =
-                ((gx - f64::from(camera[0])).powi(2) + (gz - f64::from(camera[2])).powi(2)).sqrt();
+            let horizontal = (f64::from(g[0]) - f64::from(camera.x))
+                .hypot(f64::from(g[1]) - f64::from(camera.z));
             let y = h - curvature_drop_m(horizontal) as f32;
             let dy = (g[3] - y).abs();
             assert!(
                 dy <= HEIGHT_TOLERANCE_M,
-                "y: gpu {} vs rust {y} at ({gx}, {gz})",
-                g[3]
+                "y: gpu {} vs rust {y} at ({}, {})",
+                g[3],
+                local.x,
+                local.z
             );
             worst_y = worst_y.max(dy);
 
             // Coverage of the cases that matter.
-            partial += usize::from(k > 0.0 && k < 1.0);
+            partial += usize::from(*k > 0.0 && *k < 1.0);
             odd += usize::from(q[0] % 2 == 1 || q[1] % 2 == 1);
-            apron_far += usize::from(x.abs().max(z.abs()) > 524_288.0);
+            apron_far += usize::from(local.x.abs().max(local.z.abs()) > 524_288.0);
             checked += 1;
         }
     }
     println!(
-        "{checked} vertices ({partial} partly morphed, {odd} with an odd index, {apron_far} beyond 524 km): \
-         worst xz {worst_xz:e} m ({worst_xz_ulps} ulp of the position from the root corner), \
-         height {worst_h:e} m, displaced y {worst_y:e} m; {differing} coordinates differ, \
-         {fused_matches} of them exactly as a fused `× quad + root`"
+        "{checked} vertices over {} origins ({partial} partly morphed, {odd} with an odd index, \
+         {apron_far} beyond 524 km; {exact} coordinates near the camera, all exact): worst xz \
+         {worst_xz:e} m ({worst_xz_ulps} ulp of the render position), height {worst_h:e} m, \
+         displaced y {worst_y:e} m; {differing} coordinates differ",
+        MORPH_ORIGINS.len()
     );
-    assert_eq!(checked, MORPH_VERTICES);
-    assert!(partial >= 10, "only {partial} partly morphed vertices");
-    assert!(odd >= MORPH_VERTICES / 2, "only {odd} odd vertices");
-    assert!(apron_far >= 10, "only {apron_far} far apron vertices");
+    let origins = MORPH_ORIGINS.len();
+    assert_eq!(checked, MORPH_VERTICES * origins);
+    assert!(partial >= 10 * origins, "only {partial} partly morphed vertices");
+    assert!(odd >= MORPH_VERTICES * origins / 2, "only {odd} odd vertices");
+    assert!(apron_far >= 10 * origins, "only {apron_far} far apron vertices");
+    assert!(exact >= 100, "only {exact} coordinates near the camera");
+}
+
+/// The vertex heights come from whole cells (M4 Task 1), never from render positions plus the
+/// origin: wherever a vertex's morph factor is the same from every origin, its height is
+/// bit-identical.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn heights_do_not_depend_on_the_origin() {
+    let grid = morph_grid();
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let cases = morph_cases(&grid, &settings, &rig);
+    let (mut compared, mut partial, mut total) = (0, 0, 0);
+    for camera in cases.chunks(MORPH_ORIGINS.len()) {
+        let first = &camera[0];
+        for n in 0..first.queries.len() {
+            total += 1;
+            let (g, k) = first.got[n];
+            if camera.iter().any(|c| c.got[n].1.to_bits() != k.to_bits()) {
+                continue;
+            }
+            for other in &camera[1..] {
+                assert_eq!(
+                    other.got[n].0[2].to_bits(),
+                    g[2].to_bits(),
+                    "the height at {:?} of {:?}, camera {:?}: {} from origin {:?}, {} from {:?}",
+                    first.queries[n],
+                    first.patches[first.queries[n][2] as usize],
+                    first.camera,
+                    g[2],
+                    first.origin,
+                    other.got[n].0[2],
+                    other.origin
+                );
+            }
+            compared += 1;
+            partial += usize::from(k > 0.0 && k < 1.0);
+        }
+    }
+    println!("{compared} of {total} vertices compared across the origins, {partial} partly morphed");
+    assert!(compared * 10 >= total * 9, "only {compared} of {total} compared");
+    assert!(partial >= 10, "only {partial} partly morphed vertices compared");
 }
 
 const NORMAL_ENTRY: &str = r#"

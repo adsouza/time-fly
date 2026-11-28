@@ -21,7 +21,7 @@
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, fog_position, grid_index_of,
-    terrain_normal,
+    terrain_normal, to_local,
 };
 import package::noise::{gradient_noise3, hash3};
 import package::planet::planet_position_m;
@@ -602,13 +602,16 @@ fn lod_tint(lod: u32) -> vec3<f32> {
 @fragment
 fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
-    let xz = in.world_position.xz;
+    // The fragment is drawn in render space; the fields and the paint are read at its
+    // region-local position, so they stay put when the render origin moves.
+    let render_xz = in.world_position.xz;
+    let xz = to_local(params, render_xz);
     // Per-pixel normals (with the curvature tilt), so the lighting does not depend on the
     // patch's LOD. The vertex stage computes none.
     let normal = terrain_normal(inner_height, apron_height, params, xz);
 
     // The terrain's own gradient (the normal's, less the curvature's d/R) and its slope.
-    let d = xz - params.camera.xz;
+    let d = render_xz - params.camera.xz;
     let curve = d / params.lattice.z;
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
@@ -617,7 +620,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // gradient exaggerated, the curvature tilt kept. The drop moves the surface below the blended
     // height; colour by the terrain's own height.
     let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z);
-    let painted = paint(params, xz, height, slope, length(fwidth(xz)));
+    let painted = paint(params, xz, height, slope, length(fwidth(render_xz)));
     // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by
     // its own slope (which face is lit depends on where the sun stands against the wind). It is
     // bounded so a slip face turned from the sun stays in soft shade.

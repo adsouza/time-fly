@@ -13,7 +13,10 @@
 //!   ([`REPLACE_EXTRA_HELD_FRAMES`]).
 //!   A removed one despawns everything and drops every handle, so the GPU memory goes back to
 //!   where it was.
-//! - **Patches.** Every frame, [`select_patches`] runs for the region camera. Patch `i` goes into
+//! - **Patches.** Every frame, [`select_patches`] runs for the region camera, in region-local
+//!   f64 (ruling R-P1); the patches are drawn in render space (`crate::render_origin`): the
+//!   buffer carries the render origin's cells and the render-space camera, and the patches'
+//!   bounds are render-space. Patch `i` goes into
 //!   buffer slot `i`, drawn by the pool entity whose [`MeshTag`] is `i`. The pool only grows, in
 //!   chunks of [`PATCH_POOL_CHUNK`] up to [`MAX_TERRAIN_PATCHES`]; spare entities are hidden,
 //!   never despawned, while the region lasts.
@@ -43,6 +46,7 @@ use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
 use crate::region::ActiveRegion;
+use crate::render_origin::{RenderOrigin, add_render_origin};
 use material::{
     PatchInstance, TerrainExtension, TerrainLook, TerrainMaterial, TerrainParams,
     add_terrain_shaders, height_image, palette_image, patch_instances, surface_image,
@@ -247,14 +251,21 @@ pub fn pool_len(current: usize, needed: usize) -> usize {
     current.max(chunked).min(MAX_TERRAIN_PATCHES)
 }
 
-/// World bounds of a patch's displaced surface: its footprint, from the lowest height minus the
-/// curvature drop at its corner farthest from the camera up to the highest height. Morphing
-/// keeps vertices inside the footprint, and the drop only lowers them. A metre of slack (and a
-/// thousandth of the drop) covers the shader's f32 rounding.
-pub fn patch_bounds(patch: &Patch, height_range_m: [f32; 2], camera: Vec3) -> Aabb {
-    let min_xz = Vec2::new(patch.origin_m[0] as f32, patch.origin_m[1] as f32);
+/// Render-space bounds of a patch's displaced surface: its footprint, from the lowest height
+/// minus the curvature drop at its corner farthest from the camera up to the highest height.
+/// Morphing keeps vertices inside the footprint, and the drop only lowers them. A metre of slack
+/// (and a thousandth of the drop) covers the shader's f32 rounding. `camera_m` is region-local.
+pub fn patch_bounds(
+    patch: &Patch,
+    height_range_m: [f32; 2],
+    camera_m: DVec3,
+    origin: &RenderOrigin,
+) -> Aabb {
+    let min_xz = origin
+        .to_render(DVec3::new(patch.origin_m[0], 0.0, patch.origin_m[1]))
+        .xz();
     let max_xz = min_xz + Vec2::splat(patch.size_m as f32);
-    let cam = Vec2::new(camera.x, camera.z);
+    let cam = origin.to_render(camera_m).xz();
     let far = (min_xz - cam).abs().max((max_xz - cam).abs());
     let drop = far.length_squared() / (2.0 * EARTH_RADIUS_M);
     Aabb::from_min_max(
@@ -263,14 +274,17 @@ pub fn patch_bounds(patch: &Patch, height_range_m: [f32; 2], camera: Vec3) -> Aa
     )
 }
 
-/// Selection, packing and pool sizing for one frame, for a camera at local metres `camera`.
+/// Selection, packing and pool sizing for one frame, for a camera at region-local metres
+/// `camera_m` (selection is region-local, ruling R-P1), with the bounds in render space from
+/// `origin`.
 pub fn plan_patches(
-    camera: Vec3,
+    camera_m: DVec3,
+    origin: &RenderOrigin,
     settings: &LodSettings,
     height_range_m: [f32; 2],
     current_pool: usize,
 ) -> PatchPlan {
-    let mut patches = select_patches(camera.as_dvec3(), settings);
+    let mut patches = select_patches(camera_m, settings);
     let dropped = patches.len().saturating_sub(MAX_TERRAIN_PATCHES);
     if dropped > 0 {
         // Keep the nearest: the farthest patches matter least.
@@ -280,7 +294,7 @@ pub fn plan_patches(
                 0.0,
                 p.origin_m[1] + p.size_m / 2.0,
             );
-            centre.distance_squared(camera.as_dvec3())
+            centre.distance_squared(DVec3::new(camera_m.x, 0.0, camera_m.z))
         };
         patches.sort_by(|a, b| distance(a).total_cmp(&distance(b)));
         patches.truncate(MAX_TERRAIN_PATCHES);
@@ -289,7 +303,7 @@ pub fn plan_patches(
         instances: patch_instances(&patches, settings),
         bounds: patches
             .iter()
-            .map(|p| patch_bounds(p, height_range_m, camera))
+            .map(|p| patch_bounds(p, height_range_m, camera_m, origin))
             .collect(),
         pool_len: pool_len(current_pool, patches.len()),
         dropped,
@@ -349,6 +363,7 @@ impl Plugin for TerrainCdlodPlugin {
 
 /// Everything but the render plugin and the shaders, so the pool runs in headless tests.
 pub(crate) fn add_terrain_systems(app: &mut App) {
+    add_render_origin(app);
     app.init_resource::<TerrainSettings>()
         .add_systems(
             Update,
@@ -481,6 +496,7 @@ fn sync_terrain_scene(
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut materials: ResMut<Assets<TerrainMaterial>>,
     options: Option<Res<TerrainOptions>>,
+    mut origin: ResMut<RenderOrigin>,
 ) {
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
@@ -496,6 +512,8 @@ fn sync_terrain_scene(
     };
     match (action, region, scene) {
         (SceneAction::Build, Some(mut region), _) => {
+            // A new region starts drawn from its centre (the camera spawns there).
+            origin.set_if_neq(RenderOrigin::default());
             // Freeing the rivers changes no value anything watches the region for.
             let scene = build_scene(
                 &mut commands,
@@ -702,11 +720,13 @@ fn finish_replace(
 
 /// Gathers the region camera, plans the frame's patches, then writes the buffer and updates the
 /// pool: grows it if needed, shows the used slots with their bounds and hides the rest.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn update_patches(
     mut commands: Commands,
     scene: Option<ResMut<TerrainScene>>,
     settings: Res<TerrainSettings>,
     fly: Option<Res<crate::fly_camera::FlyState>>,
+    origin: Res<RenderOrigin>,
     cameras: Query<&Transform, With<RegionCamera>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut patches: Query<(&TerrainPatch, &mut Visibility, &mut Aabb)>,
@@ -717,9 +737,11 @@ fn update_patches(
     let Ok(camera) = cameras.get(scene.camera) else {
         return;
     };
+    // The camera's transform is in render space; selection is region-local.
     let camera = camera.translation;
     let plan = plan_patches(
-        camera,
+        origin.to_local(camera),
+        &origin,
         &scene.settings,
         scene.height_range_m,
         scene.pool.len(),
@@ -735,6 +757,7 @@ fn update_patches(
 
     let params = scene
         .params
+        .with_origin(origin.cells(&scene.settings))
         .with_camera(camera)
         .with_wireframe(settings.wireframe)
         .with_fog(&fly_view_ranges(fly.as_deref()));

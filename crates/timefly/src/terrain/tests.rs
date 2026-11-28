@@ -87,15 +87,16 @@ fn pool_capacity_covers_every_camera() {
 fn plan_packs_the_selection_with_bounds() {
     let settings = LodSettings::region();
     let range = [-500.0, 2_500.0];
-    let camera = Vec3::new(12_000.0, 1_500.0, -40_000.0);
-    let plan = plan_patches(camera, &settings, range, 0);
-    let patches = select_patches(camera.as_dvec3(), &settings);
+    let camera = DVec3::new(12_000.0, 1_500.0, -40_000.0);
+    let origin = RenderOrigin::default();
+    let plan = plan_patches(camera, &origin, &settings, range, 0);
+    let patches = select_patches(camera, &settings);
     assert_eq!(plan.instances, patch_instances(&patches, &settings));
     assert_eq!(plan.bounds.len(), patches.len());
     assert_eq!(plan.pool_len, pool_len(0, patches.len()));
     assert_eq!(plan.dropped, 0);
     // An oversized pool is kept.
-    let kept = plan_patches(camera, &settings, range, MAX_TERRAIN_PATCHES);
+    let kept = plan_patches(camera, &origin, &settings, range, MAX_TERRAIN_PATCHES);
     assert_eq!(kept.pool_len, MAX_TERRAIN_PATCHES);
 }
 
@@ -104,17 +105,24 @@ fn bounds_hold_every_displaced_vertex() {
     let settings = LodSettings::region();
     let range = [-500.0f32, 2_500.0f32];
     for camera in [
-        Vec3::new(0.0, 150.0, 0.0),
-        Vec3::new(140_000.0, 8_000.0, -90_000.0),
-        Vec3::new(-73_210.0, 60_000.0, 41_007.0),
+        DVec3::new(0.0, 150.0, 0.0),
+        DVec3::new(140_000.0, 8_000.0, -90_000.0),
+        DVec3::new(-73_210.0, 60_000.0, 41_007.0),
     ] {
-        for patch in select_patches(camera.as_dvec3(), &settings) {
-            let aabb = patch_bounds(&patch, range, camera);
+        // Bounds and vertices both in render space, from the centre and from an origin
+        // recentred on the camera.
+        let mut near = RenderOrigin::default();
+        near.recentre(camera.xz());
+        for origin in [RenderOrigin::default(), near] {
+            let cells = origin.cells(&settings);
+            let render = origin.to_render(camera);
+            for patch in select_patches(camera, &settings) {
+            let aabb = patch_bounds(&patch, range, camera, &origin);
             let (lo, hi) = (aabb.min(), aabb.max());
             let n = settings.patch_quads;
             for (i, j) in [(0, 0), (n, n), (1, n - 1), (n - 1, 1), (n / 2, n / 2 + 1)] {
-                let [x, z] = morph_vertex([i, j], &patch, camera.to_array(), &settings);
-                let d = Vec2::new(x - camera.x, z - camera.z).length();
+                let [x, z] = morph_vertex([i, j], &patch, render.to_array(), cells, &settings);
+                let d = Vec2::new(x - render.x, z - render.z).length();
                 let drop = curvature_drop_m(f64::from(d)) as f32;
                 for h in range {
                     let p = Vec3::new(x, h - drop, z);
@@ -122,6 +130,7 @@ fn bounds_hold_every_displaced_vertex() {
                         && p.cmple(Vec3::from(hi) + 1e-3).all();
                     assert!(inside, "{p} outside {lo:?}..{hi:?} for {patch:?}");
                 }
+            }
             }
         }
     }
@@ -1017,7 +1026,7 @@ const R_M: f64 = timefly_core::worldgen::frame::EARTH_RADIUS_M;
 /// The chase camera's eye for a fly at `(x, h, z)` heading `yaw` over sea-level ground.
 fn chase_eye(x: f32, h: f32, z: f32, yaw: f32) -> DVec3 {
     let fly = FlyState {
-        pos_m: Vec3::new(x, h, z),
+        pos_m: Vec3::new(x, h, z).as_dvec3(),
         yaw,
         pitch: -crate::fly_camera::START_PITCH_DEG.to_radians(),
     };
@@ -1221,7 +1230,7 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
             let y = (surface + agl).min(CAMERA_CEILING_M);
             for yaw in [0.0f32, 1.0, 2.5, 4.0] {
                 let fly = FlyState {
-                    pos_m: Vec3::new(x, y, z),
+                    pos_m: Vec3::new(x, y, z).as_dvec3(),
                     yaw,
                     pitch: -0.3,
                 };

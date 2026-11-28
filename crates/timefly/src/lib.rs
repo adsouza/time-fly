@@ -24,6 +24,7 @@ pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
 pub mod region;
+pub mod render_origin;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ridged_bake;
 pub mod scatter;

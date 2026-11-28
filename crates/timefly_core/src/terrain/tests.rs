@@ -44,6 +44,11 @@ fn f32_camera(c: DVec3) -> [f32; 3] {
     [c.x as f32, c.y as f32, c.z as f32]
 }
 
+/// The render origin at the region centre, so render space is region-local space.
+fn centre(s: &LodSettings) -> [u32; 2] {
+    [s.centre_cells(); 2]
+}
+
 fn quad_m(p: &Patch, s: &LodSettings) -> f64 {
     p.size_m / f64::from(s.patch_quads)
 }
@@ -54,7 +59,7 @@ fn quad_m(p: &Patch, s: &LodSettings) -> f64 {
 fn edge_points(
     p: &Patch,
     s: &LodSettings,
-    cam: [f32; 3],
+    (cam, origin): ([f32; 3], [u32; 2]),
     vertical: bool,
     fixed: u32,
     lo: f64,
@@ -71,7 +76,7 @@ fn edge_points(
     let mut out: Vec<(u32, u32)> = Vec::new();
     for k in first..=last {
         let idx = if vertical { [fixed, k] } else { [k, fixed] };
-        let [x, z] = morph_vertex(idx, p, cam, s);
+        let [x, z] = morph_vertex(idx, p, cam, origin, s);
         let key = (x.to_bits(), z.to_bits());
         if out.last() != Some(&key) {
             out.push(key);
@@ -272,6 +277,40 @@ fn morph_is_continuous_across_rings() {
     }
 }
 
+/// The shader reads heights at texel coordinates made from whole cells (M4 Task 1): each
+/// field's first texel and its spacing are exact numbers of finest cells, today (10 levels) and
+/// at Task 2's 19, where an inner texel is 1,024 cells, the inner field starts 3,670,016 cells
+/// from the root and an apron texel is 16,384 cells.
+#[test]
+fn field_texels_are_whole_finest_cells() {
+    let inner = (REGION_SIZE_M, REGION_SIZE_M / f64::from(REGION_RES - 1));
+    let apron = (APRON_SIZE_M, APRON_SIZE_M / f64::from(APRON_RES - 1));
+    let ten = LodSettings::region();
+    let nineteen = LodSettings {
+        levels: 19,
+        finest_patch_m: APRON_SIZE_M / f64::from(1u32 << 18),
+        ..ten
+    };
+    for (s, centre, inner_cells, apron_cells) in [
+        (ten, 8_192, [7_168, 2], [0, 32]),
+        (nineteen, 1 << 22, [3_670_016, 1_024], [0, 16_384]),
+    ] {
+        assert_eq!(s.centre_cells(), centre);
+        for ((size, spacing), [start, per_texel]) in [(inner, inner_cells), (apron, apron_cells)]
+        {
+            assert_eq!(
+                s.field_cells(size, spacing),
+                Some(FieldCells { start, per_texel }),
+                "{} levels, a {size} m field",
+                s.levels
+            );
+        }
+    }
+    // A field off the finest grid has no such numbers.
+    assert_eq!(ten.field_cells(REGION_SIZE_M, 500.0), None);
+    assert_eq!(ten.field_cells(1.0, 0.5), None);
+}
+
 #[test]
 fn unmorphed_vertices_sit_on_their_grid() {
     let s = LodSettings::region();
@@ -281,7 +320,7 @@ fn unmorphed_vertices_sit_on_their_grid() {
     let root = select_patches(far, &s)[0];
     let quad = quad_m(&root, &s);
     for idx in [[0, 0], [1, 0], [17, 31], [32, 32]] {
-        let [x, z] = morph_vertex(idx, &root, cam, &s);
+        let [x, z] = morph_vertex(idx, &root, cam, centre(&s), &s);
         assert_eq!(f64::from(x), root.origin_m[0] + f64::from(idx[0]) * quad);
         assert_eq!(f64::from(z), root.origin_m[1] + f64::from(idx[1]) * quad);
     }
@@ -302,13 +341,13 @@ fn fully_morphed_odd_vertices_snap_to_the_even_neighbour() {
     let cam = [0.0, (s.range_m(lod) * 4.0) as f32, 0.0];
     for i in 0..=s.patch_quads {
         for j in [0, 1, 2, 31, 32] {
-            let got = morph_vertex([i, j], &patch, cam, &s);
-            let want = morph_vertex([i & !1, j & !1], &patch, cam, &s);
+            let got = morph_vertex([i, j], &patch, cam, centre(&s), &s);
+            let want = morph_vertex([i & !1, j & !1], &patch, cam, centre(&s), &s);
             assert_eq!(got, want, "index ({i}, {j})");
         }
     }
     // Even vertices never move.
-    let [x, z] = morph_vertex([4, 6], &patch, cam, &s);
+    let [x, z] = morph_vertex([4, 6], &patch, cam, centre(&s), &s);
     let q = quad_m(&patch, &s);
     assert_eq!(f64::from(x), patch.origin_m[0] + 4.0 * q);
     assert_eq!(f64::from(z), patch.origin_m[1] + 6.0 * q);
@@ -329,7 +368,7 @@ fn partial_morph_moves_odd_vertices_toward_the_even_neighbour() {
     // Camera straight above the patch origin at the middle of the morph range: vertices near
     // the origin are at about that distance.
     let cam = [0.0, (start + end) / 2.0, 0.0];
-    let [x, z] = morph_vertex([1, 0], &patch, cam, &s);
+    let [x, z] = morph_vertex([1, 0], &patch, cam, centre(&s), &s);
     let q = quad_m(&patch, &s) as f32;
     assert_eq!(z, 0.0);
     assert!(x > 0.0 && x < q, "x = {x}");
@@ -337,10 +376,14 @@ fn partial_morph_moves_odd_vertices_toward_the_even_neighbour() {
 }
 
 /// Every pair of selected patches sharing an edge differs by at most one LOD, and both give
-/// the same morphed vertices along the edge, bit for bit.
-fn check_shared_edges(cam: DVec3, s: &LodSettings) -> Result<(), TestCaseError> {
+/// the same morphed vertices along the edge, bit for bit, drawn from the render origin
+/// `origin_m` (region-local metres, on the finest grid).
+fn check_shared_edges(cam: DVec3, s: &LodSettings, origin_m: [f64; 2]) -> Result<(), TestCaseError> {
     let patches = select_patches(cam, s);
-    let c = f32_camera(cam);
+    let quad = s.finest_quad_m();
+    let origin = origin_m.map(|o| (o / quad).round() as i64 + i64::from(s.centre_cells()));
+    let origin = origin.map(|o| o as u32);
+    let c = f32_camera(cam - DVec3::new(origin_m[0], 0.0, origin_m[1]));
     let n = s.patch_quads;
     for (i, j, vertical, lo, hi) in shared_edges(&patches) {
         let (a, b) = (&patches[i], &patches[j]);
@@ -348,8 +391,8 @@ fn check_shared_edges(cam: DVec3, s: &LodSettings) -> Result<(), TestCaseError> 
             a.lod.abs_diff(b.lod) <= 1,
             "T-junction: {a:?} next to {b:?}"
         );
-        let pa = edge_points(a, s, c, vertical, n, lo, hi);
-        let pb = edge_points(b, s, c, vertical, 0, lo, hi);
+        let pa = edge_points(a, s, (c, origin), vertical, n, lo, hi);
+        let pb = edge_points(b, s, (c, origin), vertical, 0, lo, hi);
         prop_assert_eq!(&pa, &pb, "crack between {:?} and {:?}", a, b);
     }
     Ok(())
@@ -360,7 +403,16 @@ proptest! {
 
     #[test]
     fn shared_edges_match_after_morph(cam in camera()) {
-        check_shared_edges(cam, &LodSettings::region())?;
+        check_shared_edges(cam, &LodSettings::region(), [0.0, 0.0])?;
+    }
+
+    /// The same from a render origin near the camera (M4 Task 1): a whole number of 4,687.5 m
+    /// steps, as the shell recentres it.
+    #[test]
+    fn shared_edges_match_from_a_recentred_origin(cam in camera()) {
+        let step = 4_687.5;
+        let origin = [(cam.x / step).round() * step, (cam.z / step).round() * step];
+        check_shared_edges(cam, &LodSettings::region(), origin)?;
     }
 
     /// The region's sizes are dyadic, so even patch-relative f32 positions happen to round
@@ -373,7 +425,7 @@ proptest! {
             base_range_m: 4.25 * finest_patch_m,
             ..LodSettings::region()
         };
-        check_shared_edges(cam, &s)?;
+        check_shared_edges(cam, &s, [0.0, 0.0])?;
     }
 
     #[test]
@@ -392,8 +444,8 @@ proptest! {
             let range = s.range_m(p.lod);
             for idx in [[0, 1], [1, 0], [1, 1], [31, 32], [32, 31], [15, 17]] {
                 if vertex_distance_m(&p, &s, idx, cam) >= range {
-                    let got = morph_vertex(idx, &p, c, &s);
-                    let want = morph_vertex([idx[0] & !1, idx[1] & !1], &p, c, &s);
+                    let got = morph_vertex(idx, &p, c, centre(&s), &s);
+                    let want = morph_vertex([idx[0] & !1, idx[1] & !1], &p, c, centre(&s), &s);
                     prop_assert_eq!(got, want, "{:?} at {:?}", p, idx);
                 }
             }

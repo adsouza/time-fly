@@ -42,6 +42,11 @@
 //! so the camera never enters a hill. The same set writes the dragonfly's `FlyPose` (scaled by `fly_scale` to
 //! hold its size on screen, banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
+//!
+//! **Two spaces (M4 Task 1).** [`FlyState`] and the chase pose are region-local f64 metres, so
+//! a 3 cm step 149 km out is exact. The camera's and the fly's transforms are drawn in render
+//! space ([`crate::render_origin`]): [`apply_fly`] recentres the [`RenderOrigin`] on the chase
+//! eye, then writes both transforms against it.
 
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::math::{DQuat, DVec3};
@@ -59,6 +64,7 @@ use timefly_core::flight::chase::{ChasePose, chase_pose, fly_scale, lift_above_g
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::region::navigate::{Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
+use crate::render_origin::{RenderOrigin, add_render_origin};
 use crate::terrain::view::REGION_FOV_DEG;
 use crate::terrain::{RegionViewSystems, TerrainScene, TerrainSceneSystems};
 use crate::ui::PointerOverUi;
@@ -161,7 +167,7 @@ pub fn critically_damped(
 /// [`chase_look_pitch_deg`], then lifted to [`CAMERA_CLEARANCE_M`] over `ground_m(x, z)` (the
 /// drawn surface, [`blended_surface_m`]: the higher of the terrain and the water).
 pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> ChasePose {
-    let p = fly.pos_m.as_dvec3();
+    let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
     let pose = chase_pose(
@@ -179,13 +185,14 @@ pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> 
 pub use timefly_core::flight::hop::EDGE_M;
 
 /// Where the fly is and how the view looks: local metres in the region's frame (`+x` east, `−z`
-/// north, `+y` up from sea level), `yaw` (the fly's heading) about `+y` from north (positive
-/// turns west, as Bevy's rotations go) and `pitch`, the view's tilt (negative looks down; the
-/// chase camera reads it through [`chase_look_pitch_deg`]). [`FlyState::transform`] is the M2
-/// free-camera pose at that position, kept for scripted drivers and tests.
+/// north, `+y` up from sea level) in f64, so it moves exactly anywhere in the field (M4 Task 1),
+/// `yaw` (the fly's heading) about `+y` from north (positive turns west, as Bevy's rotations go)
+/// and `pitch`, the view's tilt (negative looks down; the chase camera reads it through
+/// [`chase_look_pitch_deg`]). [`FlyState::transform`] is the M2 free-camera pose at that
+/// position, kept for scripted drivers and tests.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct FlyState {
-    pub pos_m: Vec3,
+    pub pos_m: DVec3,
     pub yaw: f32,
     pub pitch: f32,
 }
@@ -193,7 +200,7 @@ pub struct FlyState {
 impl Default for FlyState {
     fn default() -> Self {
         FlyState {
-            pos_m: Vec3::new(0.0, CAMERA_START_ALTITUDE_M, 0.0),
+            pos_m: DVec3::new(0.0, f64::from(CAMERA_START_ALTITUDE_M), 0.0),
             yaw: 0.0,
             pitch: -START_PITCH_DEG.to_radians(),
         }
@@ -207,7 +214,7 @@ impl FlyState {
     pub fn start(grid: &RegionGrid) -> FlyState {
         let ground = blended_surface_m(grid, 0.0, 0.0);
         FlyState {
-            pos_m: Vec3::new(0.0, ground + CAMERA_START_ALTITUDE_M, 0.0),
+            pos_m: DVec3::new(0.0, f64::from(ground + CAMERA_START_ALTITUDE_M), 0.0),
             ..default()
         }
     }
@@ -217,9 +224,9 @@ impl FlyState {
         Quat::from_rotation_y(self.yaw) * Quat::from_rotation_x(self.pitch)
     }
 
-    /// The camera's transform.
+    /// The camera's transform, in region-local metres (cast to f32).
     pub fn transform(&self) -> Transform {
-        Transform::from_translation(self.pos_m).with_rotation(self.rotation())
+        Transform::from_translation(self.pos_m.as_vec3()).with_rotation(self.rotation())
     }
 }
 
@@ -247,8 +254,9 @@ pub fn fly_speed(agl_m: f32) -> f32 {
 
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
 /// floor: the region's [`blended_surface_m`] (the ground, or the water standing over it; sea
-/// level is `y = 0`). See the module docs for the rules.
-pub fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f32, f32) -> f32) -> FlyState {
+/// level is `y = 0`). See the module docs for the rules. The position moves in f64; the
+/// direction and speed are worked out in f32.
+pub fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f64, f64) -> f64) -> FlyState {
     let dt = if input.dt_s.is_finite() {
         input.dt_s.clamp(0.0, MAX_STEP_S)
     } else {
@@ -273,28 +281,38 @@ pub fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f32, f32) -
         wish
     };
     let boost = if input.boost { BOOST } else { 1.0 };
-    let mut velocity = wish * fly_speed(p.y - surface_m(p.x, p.z)) * boost;
+    let speed = fly_speed((p.y - surface_m(p.x, p.z)) as f32) * boost;
+    let mut velocity = wish.as_dvec3() * f64::from(speed);
     if velocity.y > 0.0 {
-        velocity.y *= ((CAMERA_CEILING_M - p.y) / CEILING_EASE_M).clamp(CEILING_MIN_EASE, 1.0);
+        let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
+            .clamp(f64::from(CEILING_MIN_EASE), 1.0);
+        velocity.y *= ease;
     }
 
     // Substeps, each ending on or above the floor and under the ceiling.
-    let mut delta = velocity * dt;
+    let mut delta = velocity * f64::from(dt);
     if input.confined {
-        let from = Vec2::new(p.x, p.z);
-        let to = timefly_core::flight::hop::confine(from, from + Vec2::new(delta.x, delta.z));
-        delta.x = to.x - from.x;
-        delta.z = to.y - from.y;
+        // The edge rule runs in f32 (navigation's precision); an axis it stops ends exactly on
+        // its limit, and one it leaves alone keeps the f64 move.
+        let from = Vec2::new(p.x as f32, p.z as f32);
+        let wanted = from + Vec2::new(delta.x as f32, delta.z as f32);
+        let to = timefly_core::flight::hop::confine(from, wanted);
+        if to.x != wanted.x {
+            delta.x = f64::from(to.x) - p.x;
+        }
+        if to.y != wanted.y {
+            delta.z = f64::from(to.y) - p.z;
+        }
     }
-    let substeps = (Vec2::new(delta.x, delta.z).length() / MAX_SUBSTEP_M)
+    let substeps = (delta.xz().length() / f64::from(MAX_SUBSTEP_M))
         .ceil()
         .clamp(1.0, 1_024.0);
     let step = delta / substeps;
     let mut pos = p;
     for _ in 0..substeps as u32 {
         pos += step;
-        let floor = surface_m(pos.x, pos.z) + CAMERA_CLEARANCE_M;
-        pos.y = pos.y.min(CAMERA_CEILING_M).max(floor);
+        let floor = surface_m(pos.x, pos.z) + f64::from(CAMERA_CLEARANCE_M);
+        pos.y = pos.y.min(f64::from(CAMERA_CEILING_M)).max(floor);
     }
     FlyState {
         pos_m: pos,
@@ -320,6 +338,7 @@ pub struct FlyCameraPlugin;
 
 impl Plugin for FlyCameraPlugin {
     fn build(&self, app: &mut App) {
+        add_render_origin(app);
         app.init_resource::<FlyState>()
             .init_resource::<LookDrag>()
             .init_resource::<FlyChase>()
@@ -465,7 +484,7 @@ fn step_fly(
         confined: controls.confined,
     };
     let grid = &region.grid;
-    let ground = |x: f32, z: f32| blended_surface_m(grid, f64::from(x), f64::from(z));
+    let ground = |x: f64, z: f64| f64::from(blended_surface_m(grid, x, z));
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
     let next = fly_step(*fly, input, ground);
     if next != *fly {
@@ -589,11 +608,15 @@ impl FlyChase {
 }
 
 /// Places the region camera behind and above [`FlyState`] (smoothed, and always clear of the
-/// ground) and writes the dragonfly's [`FlyPose`] and the overlay's [`FlyAltitude`].
+/// ground) and writes the dragonfly's [`FlyPose`] and the overlay's [`FlyAltitude`]. The pose is
+/// worked out in region-local f64; the [`RenderOrigin`] recentres on the eye, and the camera's
+/// and the fly's transforms are written in render space against it.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn apply_fly(
     fly: Res<FlyState>,
     scene: Option<Res<TerrainScene>>,
     time: Res<Time>,
+    mut origin: ResMut<RenderOrigin>,
     mut chase: ResMut<FlyChase>,
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
@@ -617,7 +640,7 @@ pub(crate) fn apply_fly(
 
     // Smooth in the fly's frame (`ChaseGlide`); the result is lifted again, so the glide never
     // dips into the ground.
-    let fly_m = fly.pos_m.as_dvec3();
+    let fly_m = fly.pos_m;
     let chase_distance =
         CHASE_MIN_DISTANCE_M.max(CHASE_DISTANCE_PER_AGL * (fly_m.y - ground(fly_m.x, fly_m.z)));
     let (eye, target) = chase
@@ -632,8 +655,14 @@ pub(crate) fn apply_fly(
         |e| ground(e.x, e.z),
         f64::from(CAMERA_CLEARANCE_M),
     );
-    let want_camera = Transform::from_translation(shown.eye.as_vec3())
-        .looking_at(shown.target.as_vec3(), Vec3::Y);
+    // Render space, recentred on the eye first, so everything drawn this frame shares one
+    // origin. Only the region's own camera moves it: a region held off screen (a preload)
+    // still follows its fly.
+    if origin.recentre(shown.eye.xz()) {
+        debug!(origin_m = ?origin.origin_m, "render origin recentred");
+    }
+    let want_camera = Transform::from_translation(origin.to_render(shown.eye))
+        .looking_at(origin.to_render(shown.target), Vec3::Y);
     if *camera != want_camera {
         *camera = want_camera;
     }
@@ -645,12 +674,10 @@ pub(crate) fn apply_fly(
     let turn = match chase.last {
         Some(last) if dt_s > 0.0 => {
             // Against the speed the climb keys flew at from last frame's height.
-            let full = fly_speed(
-                last.pos_m.y - ground(f64::from(last.pos_m.x), f64::from(last.pos_m.z)) as f32,
-            );
+            let full = fly_speed((last.pos_m.y - ground(last.pos_m.x, last.pos_m.z)) as f32);
             FlyTurn {
                 yaw_rate: (fly.yaw - last.yaw) / dt_s,
-                climb: (fly.pos_m.y - last.pos_m.y) / dt_s / full,
+                climb: (fly.pos_m.y - last.pos_m.y) as f32 / dt_s / full,
                 idle: last == *fly,
             }
         }
@@ -670,7 +697,7 @@ pub(crate) fn apply_fly(
     ) as f32;
     let (bank_rad, pitch_rad, bob) = chase.flourish.step(turn, dt_s, time.elapsed_secs(), scale);
     let next = FlyPose {
-        translation: fly.pos_m + Vec3::Y * bob,
+        translation: origin.to_render(fly_m + DVec3::Y * f64::from(bob)),
         rotation: Quat::from_rotation_y(fly.yaw),
         scale,
         bank_rad,
@@ -684,7 +711,7 @@ pub(crate) fn apply_fly(
 
     // The overlay shows the fly's altitude while the region is on screen.
     let reading = if camera_settings.is_active {
-        Some(Altitude::Metres(fly.pos_m.y))
+        Some(Altitude::Metres(fly.pos_m.y as f32))
     } else if matches!(altitude.0, Some(Altitude::Metres(_))) {
         None
     } else {
@@ -788,6 +815,41 @@ mod tests {
                 prop_assert!((MIN_PITCH_DEG - 1e-3..=MAX_PITCH_DEG + 1e-3).contains(&deg));
             }
         }
+    }
+
+    /// Review Focus 1: grass height at the field's edge. A 2 m/s step of one 60 Hz frame
+    /// (3.3 cm) at 149 km out moves the fly exactly, though f32 positions there are 1.6 cm
+    /// apart, and the camera's render translation moves with it.
+    #[test]
+    fn a_slow_step_at_the_field_edge_moves_exactly() {
+        // The ground 150 m under the fly, so the clearance holds it at 2.5 m.
+        let ground = flat(2.5 - f64::from(CAMERA_CLEARANCE_M));
+        let start = FlyState {
+            pos_m: DVec3::new(149_000.0, 2.5, -149_000.0),
+            // Facing south: the chase eye sits north of the fly, nearer the render origin.
+            yaw: std::f32::consts::PI,
+            pitch: -START_PITCH_DEG.to_radians(),
+        };
+        let dt = 1.0 / 60.0;
+        let throttle = 2.0 / fly_speed(CAMERA_CLEARANCE_M);
+        let next = fly_step(start, input(Vec3::new(0.0, 0.0, -throttle), false, dt), &ground);
+        let moved = next.pos_m - start.pos_m;
+        assert!(
+            (moved.length() - 2.0 / 60.0).abs() < 1e-6,
+            "moved {moved} ({} m)",
+            moved.length()
+        );
+        assert_eq!(next.pos_m.y, 2.5);
+
+        let eye = |s: &FlyState| region_chase_pose(s, |x, z| ground(x, z)).eye;
+        let mut origin = crate::render_origin::RenderOrigin::default();
+        assert!(origin.recentre(eye(&start).xz()));
+        assert_eq!(origin.origin_m, bevy::math::DVec2::new(150_000.0, -150_000.0));
+        let shift = origin.to_render(eye(&next)) - origin.to_render(eye(&start));
+        assert!(
+            (shift.as_dvec3() - moved).length() < 1e-4,
+            "the camera moved {shift}, the fly {moved}"
+        );
     }
 
     #[test]
@@ -1364,12 +1426,22 @@ mod tests {
             app
         }
 
-        fn camera(app: &mut App) -> Transform {
+        /// The region camera's transform as drawn: in render space.
+        fn render_camera(app: &mut App) -> Transform {
             let world = app.world_mut();
             *world
                 .query_filtered::<&Transform, With<RegionCamera>>()
                 .single(world)
                 .expect("one region camera")
+        }
+
+        /// The region camera's transform with its translation in region-local metres.
+        fn camera(app: &mut App) -> Transform {
+            let render = render_camera(app);
+            let origin = *app
+                .world()
+                .resource::<crate::render_origin::RenderOrigin>();
+            render.with_translation(origin.to_local(render.translation).as_vec3())
         }
 
         fn ground(grid: &RegionGrid, p: Vec3) -> f32 {
@@ -1454,8 +1526,46 @@ mod tests {
             // The overlay reads the fly's altitude.
             assert_eq!(
                 app.world().resource::<FlyAltitude>().0,
-                Some(Altitude::Metres(fly.pos_m.y))
+                Some(Altitude::Metres(fly.pos_m.y as f32))
             );
+        }
+
+        /// A scripted 150 km flight from one corner of the field toward the other: every frame
+        /// the camera's render translation stays within the recentre distance of the origin on
+        /// both axes, while its region-local position follows the fly.
+        #[test]
+        fn render_space_keeps_the_camera_near_zero() {
+            use crate::render_origin::{RENDER_ORIGIN_RECENTRE_M, RenderOrigin};
+            let grid = grid(|_, _| 0.0);
+            let heading = DVec3::new(1.0, 0.0, -1.0).normalize();
+            let mut state = FlyState {
+                pos_m: DVec3::new(-74_000.0, 2_000.0, 74_000.0),
+                // North-east, along `heading`.
+                yaw: -std::f32::consts::FRAC_PI_4,
+                pitch: -START_PITCH_DEG.to_radians(),
+            };
+            let mut app = app(&grid, state);
+            app.update();
+            let frames = 1_500;
+            let mut recentres = 0;
+            let mut last = *app.world().resource::<RenderOrigin>();
+            for frame in 0..frames {
+                state.pos_m += heading * (150_000.0 / f64::from(frames));
+                app.world_mut().insert_resource(state);
+                app.update();
+                let render = render_camera(&mut app).translation;
+                let reach = render.x.abs().max(render.z.abs());
+                assert!(
+                    f64::from(reach) <= RENDER_ORIGIN_RECENTRE_M + 1.0,
+                    "frame {frame}: the camera is {render} from the origin"
+                );
+                let origin = *app.world().resource::<RenderOrigin>();
+                recentres += usize::from(origin != last);
+                last = origin;
+                let behind = (origin.to_local(render) - state.pos_m).xz().length();
+                assert!(behind < 2_000.0, "frame {frame}: the camera is {behind} m away");
+            }
+            assert!(recentres >= 10, "only {recentres} recentres over 150 km");
         }
 
         /// The bearing (radians, as `yaw`) of the camera from the fly: `rot_y(yaw) · +z` is behind.
@@ -1763,7 +1873,7 @@ mod tests {
             for _ in 0..3 {
                 app.update();
             }
-            let shown = Some(Altitude::Metres(fly.pos_m.y));
+            let shown = Some(Altitude::Metres(fly.pos_m.y as f32));
             assert_eq!(app.world().resource::<FlyAltitude>().0, shown);
             // A region held off screen (the globe drawing, a preload, a swap) writes neither
             // the fly's pose nor its altitude: the active world owns them.

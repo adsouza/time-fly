@@ -96,7 +96,7 @@ pub const HOVER_EASE_S: f32 = 0.5;
 pub struct Dragonfly;
 
 /// Where the dragonfly is drawn, written by whichever world is active: its position (the idle
-/// bob included), its heading frame (`−z` forward, `+y` up, no bank), its uniform scale (the
+/// bob included; in a region, in render space, `crate::render_origin`), its heading frame (`−z` forward, `+y` up, no bank), its uniform scale (the
 /// body length, from `fly_scale`), its pitch (nose up positive) about its right axis and its
 /// bank about the body axis. The drawn rotation is `rotation × Rx(pitch_rad) × Rz(bank_rad)`.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]

@@ -6,7 +6,9 @@
 // surface (the water level, or the ground where that is higher, `blended_surface_m`), adds the
 // camera's xz and the curvature drop d² / 2R (as cdlod_vertex does), then pulls the vertex toward
 // the camera along its view ray: depth changes, the pixel does not, so the water wins depth ties
-// with the terrain at its shore. The fragment stage reads the water at its surface point
+// with the terrain at its shore. Positions are drawn in render space (M4 Task 1); the water,
+// the waves and the noise are read at region-local positions (`to_local`), so they stay put when
+// the render origin moves. The fragment stage reads the water at its surface point
 // (blended_water, the WESL copy of timefly_core::terrain::blended_water) and discards it where
 // the water's thickness over the ground is not positive, or outside a river's true width (its
 // ribbon below 0), so the shoreline is the fields' own zero contour at rest.
@@ -41,7 +43,7 @@
 //   wins depth ties with the terrain there.
 
 import package::terrain_cdlod::{
-    TerrainBuffer, TerrainParams, WaterSample, blended_water, fog_position, texel_step,
+    TerrainBuffer, TerrainParams, WaterSample, blended_water, fog_position, texel_step, to_local,
 };
 import package::noise::{gradient_noise3, hash3};
 import package::waves::{
@@ -212,13 +214,14 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let reach = max(look.mesh.w, sqrt(h * (2.0 * params.lattice.z + h)) * (1.0 + WATER_HORIZON_MARGIN));
     let rel = in.position.xz * (reach / look.mesh.w);
     let xz = params.camera.xz + rel;
+    let local = to_local(params, xz);
     let drop = dot(rel, rel) / (2.0 * params.lattice.z);
     // The surface: the water's level, or DRY_SINK_M under the ground where that is higher. Dry
     // vertices then sit just under the ground, not at their texels' level (NO_WATER_DROP_M below
     // it), so the terrain hides the mesh over dry land (the water draws after the terrain, and
     // its fragments there are rejected before they shade), while between a river's vertex and a
     // bank's the mesh never dips under the river's level.
-    let w = water_at(params, xz);
+    let w = water_at(params, local);
     let level = max(w.level, w.level - w.thickness - DRY_SINK_M);
     // How much of the depth pull applies: all of it on water, none on dry ground.
     let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);
@@ -235,11 +238,11 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
         var sum = 0.0;
         for (var i = 0u; i < 3u; i++) {
             let w = look.waves[i];
-            sum += swell_spacing_weight(spacing, w.z, look.swell.w) * sin(wave_phase(w, xz, globals.time));
+            sum += swell_spacing_weight(spacing, w.z, look.swell.w) * sin(wave_phase(w, local, globals.time));
         }
         swell = look.swell.x * height_fade * smoothstep(look.bands.z, look.bands.w, depth) * sum;
         if depth > -SWASH_LIFT_LAND_M && depth < look.swash.z {
-            lift = height_fade * swash_amplitude_m(length(floor_gradient(params, xz)));
+            lift = height_fade * swash_amplitude_m(length(floor_gradient(params, local)));
         }
     }
     let surface = vec3<f32>(xz.x, level + swell - drop, xz.y);
@@ -393,9 +396,10 @@ fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {
 @fragment
 fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
-    let xz = in.world_position.xz;
+    let render_xz = in.world_position.xz;
+    let xz = to_local(params, render_xz);
     // Derivatives first, while every invocation of the quad is still running.
-    let footprint = length(fwidth(xz));
+    let footprint = length(fwidth(render_xz));
     if max(abs(xz.x), abs(xz.y)) > params.apron.x * 0.5 {
         discard;
     }
@@ -443,7 +447,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // Normal: the curvature tilt (as the terrain's), a slow, faint ripple, and the waves: the
     // swell (the slope of the displaced height) and the long bands, calmed toward the shore and
     // faded where a wave shrinks below a couple of pixels.
-    let rel = xz - params.camera.xz;
+    let rel = render_xz - params.camera.xz;
     let w30 = octave_weight(footprint, 30.0);
     let w200 = octave_weight(footprint, 200.0);
     let ripple = vec2<f32>(

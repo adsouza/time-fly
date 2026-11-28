@@ -19,6 +19,13 @@
 //! morph the surface over the odd vertex's original position is the midpoint of the coarse
 //! edge, as in standard CDLOD. Positions are computed from cells with one f32 operation
 //! sequence, so a vertex shared by two patches is bit-identical in both.
+//!
+//! **Render space (M4 Task 1).** The morphed position is drawn relative to the floating render
+//! origin (`timefly::render_origin`): a vertex's whole cells from the origin's cell, converted
+//! to f32 exactly and scaled by the quad, so positions near the camera keep full f32 precision
+//! anywhere in the field. Selection stays in region-local f64 (ruling R-P1). The shader reads
+//! heights at texel coordinates made from whole cells too ([`LodSettings::field_cells`]), never
+//! from render positions plus the origin, so a vertex's height does not depend on the origin.
 //! This replaces the draft's `floor(world / parent + 0.5)` world-space snap (spec §7.2), which is
 //! ambiguous at exactly .5 in floating point.
 //!
@@ -109,10 +116,43 @@ impl LodSettings {
         [at(self.morph_start), at(self.morph_end)]
     }
 
+    /// The cells of the region centre (local `(0, 0)`) from the root's minimum corner, on each
+    /// axis: half the root's side in finest quads, a whole number at any patch size.
+    pub fn centre_cells(&self) -> u32 {
+        (self.patch_quads << (self.levels.max(1) - 1)) / 2
+    }
+
+    /// Where a centred square field of side `size_m` with texels `spacing_m` apart lies on the
+    /// finest grid: its first texel's cell from the root's minimum corner and its spacing in
+    /// cells, when both are whole numbers (`None` otherwise). Every region field is: the inner
+    /// field starts 7,168 cells in and its texels are 2 cells apart at 10 levels (3,670,016 and
+    /// 1,024 at 19), and the apron starts at the corner with texels 32 cells apart (16,384 at
+    /// 19). The terrain shader recovers the same numbers from the field's size and spacing.
+    pub fn field_cells(&self, size_m: f64, spacing_m: f64) -> Option<FieldCells> {
+        let quad = self.finest_quad_m();
+        let whole = |v: f64| {
+            let r = v.round();
+            (r == v && (0.0..=f64::from(u32::MAX)).contains(&r)).then_some(r as u32)
+        };
+        Some(FieldCells {
+            start: whole((self.extent_m() - size_m) / 2.0 / quad)?,
+            per_texel: whole(spacing_m / quad).filter(|&n| n > 0)?,
+        })
+    }
+
     /// The camera-relative distance below which a node at `lod` is split.
     fn split_range_m(&self, lod: u32) -> f64 {
         self.range_m(lod - 1)
     }
+}
+
+/// A field's place on the finest grid ([`LodSettings::field_cells`]).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct FieldCells {
+    /// Its first texel's cell, from the root's minimum corner.
+    pub start: u32,
+    /// Cells per texel.
+    pub per_texel: u32,
 }
 
 fn pow2(n: u32) -> f64 {
@@ -195,48 +235,50 @@ pub fn morph_factor(distance_m: f32, morph_range_m: [f32; 2]) -> f32 {
     ((distance_m - start) / (end - start)).clamp(0.0, 1.0)
 }
 
-/// A patch vertex's morphed world `(x, z)` (local metres), for `grid_index` in
-/// `0..=patch_quads` on each axis and a camera at `camera_m` (local metres, `y` above sea
-/// level). The terrain shader mirrors this exactly; every step is f32 unless noted:
+/// A patch vertex's morphed `(x, z)` in render space (metres from the render origin), for
+/// `grid_index` in `0..=patch_quads` on each axis, a camera at `camera_render_m` (render space,
+/// `y` above sea level) and the render origin at `origin_cells` (finest cells from the root's
+/// minimum corner, as `RenderOrigin::cells` gives them). The terrain shader mirrors this
+/// exactly; every step is f32 unless noted:
 ///
 /// ```text
-/// cell   = origin_cells + grid_index × 2^lod                  (u32, exact)
-/// p      = f32(cell) × quad + root                            (quad = finest_quad_m,
-///                                                              root = −extent_m / 2)
+/// cell   = patch_origin_cells + grid_index × 2^lod            (u32, exact)
+/// rel    = f32(i32(cell) − i32(origin_cells))                 (exact below 2^24 cells)
+/// p      = rel × quad                                         (quad = finest_quad_m)
 /// d      = sqrt((dx·dx + cy·cy) + dz·dz),  dx = p.x − cx, dz = p.z − cz
 /// k      = morph_factor(d, morph_range_m)
 /// odd    = f32(grid_index & 1)                                (per axis)
-/// result = (f32(cell) − odd × k × f32(2^lod)) × quad + root   (per axis)
+/// result = (rel − odd × k × f32(2^lod)) × quad                (per axis)
 /// ```
 ///
-/// Operations run in this order with no fused multiply-add. With [`LodSettings::region`],
-/// `quad` (146.484375) and `root` (−1,200,000) are exact in f32; shared vertices agree whether
-/// or not they are, because each depends only on its cell. The camera's `y` enters only the
-/// distance: see the module docs.
+/// Operations run in this order with no fused multiply-add. Shared vertices agree because each
+/// depends only on its cell and the origin. Unmorphed (`k` 0 or 1), the result is one correctly
+/// rounded product of whole numbers, so near the camera it is exact to a fraction of a
+/// millimetre anywhere in the field. The camera's `y` enters only the distance: see the module
+/// docs.
 pub fn morph_vertex(
     grid_index: [u32; 2],
     patch: &Patch,
-    camera_m: [f32; 3],
+    camera_render_m: [f32; 3],
+    origin_cells: [u32; 2],
     settings: &LodSettings,
 ) -> [f32; 2] {
-    let origin = patch.origin_cells(settings);
+    let first = patch.origin_cells(settings);
     let step = 1u32 << patch.lod;
     let quad = settings.finest_quad_m() as f32;
-    let root = (-settings.extent_m() / 2.0) as f32;
-    let cell = [
-        (origin[0] + grid_index[0] * step) as f32,
-        (origin[1] + grid_index[1] * step) as f32,
-    ];
-    let x = cell[0] * quad + root;
-    let z = cell[1] * quad + root;
-    let dx = x - camera_m[0];
-    let dz = z - camera_m[2];
-    let cy = camera_m[1];
+    let rel = |axis: usize| {
+        let cell = first[axis] + grid_index[axis] * step;
+        (cell as i32).wrapping_sub(origin_cells[axis] as i32) as f32
+    };
+    let rel = [rel(0), rel(1)];
+    let dx = rel[0] * quad - camera_render_m[0];
+    let dz = rel[1] * quad - camera_render_m[2];
+    let cy = camera_render_m[1];
     let d = (dx * dx + cy * cy + dz * dz).sqrt();
     let k = morph_factor(d, patch.morph_range_m);
     let morph = |axis: usize| {
         let odd = (grid_index[axis] & 1) as f32;
-        (cell[axis] - odd * k * step as f32) * quad + root
+        (rel[axis] - odd * k * step as f32) * quad
     };
     [morph(0), morph(1)]
 }

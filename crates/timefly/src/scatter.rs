@@ -17,6 +17,11 @@
 //! - **Spread over frames.** A new set rewrites at most [`SCATTER_UPDATE_PER_FRAME`] slots a
 //!   frame (16,384 boulders take 8 frames). Until it has settled the set's entity is hidden, so
 //!   its children never show a mix of the old and new sets (the old in the new region's frame).
+//! - **Anchored in render space** (M4 Task 1). A set's instances stand relative to its
+//!   [`ScatterAnchor`], a region-local point; the set entity's own transform is the anchor's
+//!   place in render space (`crate::render_origin`), rewritten in
+//!   [`RenderOriginSystems`](crate::render_origin::RenderOriginSystems) whenever the origin
+//!   moves. A recentre moves that one transform and rewrites no slot.
 //!
 //! `scatter.wesl` draws a [`ScatterMaterial`]: the kind's colour from the terrain palette
 //! ([`ScatterLook::texel`]) with a per-instance hue and value jitter from the tag's seed,
@@ -40,6 +45,7 @@ use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 
+use crate::render_origin::{RenderOrigin, RenderOriginSystems, add_render_origin};
 use crate::terrain::TERRAIN_LAYER;
 
 /// `scatter.wesl`: the scatter's vertex and fragment shaders.
@@ -50,8 +56,9 @@ pub const SCATTER_POOL_CHUNK: usize = 1_024;
 /// The most slots a pool rewrites in one frame.
 pub const SCATTER_UPDATE_PER_FRAME: usize = 2_048;
 
-/// One drawn copy: where it stands (region-local metres; the mesh's origin), its uniform scale,
-/// its turn about `+y` (radians) and its [`MeshTag`] ([`ScatterInstance::tag_of`]).
+/// One drawn copy: where it stands (metres from its set's [`ScatterAnchor`], along the region's
+/// axes; the mesh's origin), its uniform scale, its turn about `+y` (radians) and its
+/// [`MeshTag`] ([`ScatterInstance::tag_of`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ScatterInstance {
     pub translation: Vec3,
@@ -143,6 +150,14 @@ impl ScatterSet {
     }
 }
 
+/// The region-local point (metres) a set's instances stand relative to. The set entity's
+/// `Transform` is its place in render space, `RenderOrigin::to_render(local_m)`, rewritten
+/// whenever the origin moves. The region centre (zero) unless the owner says otherwise.
+#[derive(Component, Copy, Clone, Debug, Default, PartialEq)]
+pub struct ScatterAnchor {
+    pub local_m: bevy::math::DVec3,
+}
+
 /// A pooled slot entity, drawing instance `slot` of its set.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct ScatterSlot {
@@ -151,7 +166,7 @@ pub struct ScatterSlot {
 
 /// One kind's slot entities, its meshes and material, and how far it has got toward its set.
 #[derive(Component, Debug)]
-#[require(Transform, Visibility)]
+#[require(Transform, Visibility, ScatterAnchor)]
 pub struct ScatterPool {
     meshes: Vec<Handle<Mesh>>,
     material: Handle<ScatterMaterial>,
@@ -432,12 +447,29 @@ impl Plugin for ScatterPlugin {
 /// apply at the sync point before it) in the frame its set shows is drawn at its new place, and
 /// before visibility propagation, so the set's hidden state applies that frame too.
 pub(crate) fn add_scatter_systems(app: &mut App) {
+    add_render_origin(app);
     app.add_systems(
         PostUpdate,
-        update_scatter_pools
-            .before(TransformSystems::Propagate)
-            .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+        (
+            update_scatter_pools
+                .before(TransformSystems::Propagate)
+                .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+            place_scatter_sets.in_set(RenderOriginSystems),
+        ),
     );
+}
+
+/// Places each set's entity at its anchor in render space (only when that changes).
+fn place_scatter_sets(
+    origin: Res<RenderOrigin>,
+    mut sets: Query<(&ScatterAnchor, &mut Transform), With<ScatterPool>>,
+) {
+    for (anchor, mut transform) in &mut sets {
+        let at = origin.to_render(anchor.local_m);
+        if transform.translation != at {
+            transform.translation = at;
+        }
+    }
 }
 
 /// Each pool's step toward its set: retargets on a new set, rewrites up to

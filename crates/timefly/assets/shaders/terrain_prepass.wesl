@@ -4,7 +4,9 @@
 // the drawn surface. It writes Bevy's prepass VertexOutput, so StandardMaterial's prepass
 // fragment shader runs unchanged after it when a pass needs one.
 
-import package::terrain_cdlod::{TerrainBuffer, cdlod_vertex, grid_index_of, terrain_normal};
+import package::terrain_cdlod::{
+    TerrainBuffer, cdlod_vertex, grid_index_of, terrain_normal, to_local,
+};
 import bevy_pbr::render::mesh_functions::get_tag;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::prepass::io::VertexOutput;
@@ -36,7 +38,7 @@ fn vertex(in: Vertex) -> VertexOutput {
     @if(VERTEX_UVS_B)
     out.uv_b = vec2<f32>(grid_index) / params.lattice.w;
     @if(NORMAL_PREPASS_OR_DEFERRED_PREPASS)
-    out.world_normal = terrain_normal(inner_height, apron_height, params, v.world.xz);
+    out.world_normal = terrain_normal(inner_height, apron_height, params, to_local(params, v.world.xz));
     @if(NORMAL_PREPASS_OR_DEFERRED_PREPASS && VERTEX_TANGENTS)
     out.world_tangent = vec4<f32>(1.0, 0.0, 0.0, 1.0);
     @if(VERTEX_COLORS)

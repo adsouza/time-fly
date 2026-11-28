@@ -6,8 +6,9 @@
 // with `wet` the share of the instance's height under the water (0 at the bottom, 1 at the top:
 // meshes span y in [-1, 1]).
 //
-// Vertex: the instance's transform, then the curvature drop d² / 2R for the horizontal distance
-// d from the camera (as cdlod_vertex drops the terrain); the part above the waterline is pulled
+// Vertex: the instance's transform (render space: a set's transform is its anchor's place from
+// the render origin, scatter.rs's `ScatterAnchor`), then the curvature drop d² / 2R for the
+// horizontal distance d from the camera (as cdlod_vertex drops the terrain); the part above the waterline is pulled
 // toward the camera along the view ray by the water's own pull (water.wesl), depth only, so the
 // water, which wins ties by that pull, never hides a rock top standing above it. The scatter
 // draws only in the main pass (no shadows, no prepass), so the view is the region camera.
@@ -38,7 +39,7 @@
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
 import package::noise::gradient_noise3;
-import package::terrain_cdlod::{TerrainBuffer, blended_water};
+import package::terrain_cdlod::{TerrainBuffer, blended_water, to_local};
 import package::waves::TAU;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -261,8 +262,10 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     if shape <= 0.12 {
         discard;
     }
-    // Only where the region's own water is drawn (the water shader's discard).
-    let water = blended_water(inner_water, apron_water, terrain.params, in.world_position.xz);
+    // Only where the region's own water is drawn (the water shader's discard), read at the
+    // fragment's region-local position (it is drawn in render space).
+    let local = to_local(terrain.params, in.world_position.xz);
+    let water = blended_water(inner_water, apron_water, terrain.params, local);
     if !(water.thickness > 0.0 && water.ribbon >= 0.0) {
         discard;
     }

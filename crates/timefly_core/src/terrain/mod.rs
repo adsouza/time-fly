@@ -10,7 +10,7 @@
 mod cdlod;
 pub mod drawn;
 
-pub use cdlod::{LodSettings, Patch, morph_factor, morph_vertex, select_patches};
+pub use cdlod::{FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches};
 
 use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};
 use crate::worldgen::frame::EARTH_RADIUS_M;
