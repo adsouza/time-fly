@@ -56,9 +56,17 @@
 //! **Levels (M4 Task 2).** Nineteen levels: the root covers the apron (2,400 km) and LOD 0's
 //! quads are `2,400,000 / 2^23 = 0.286102294921875` m, exact in f32, so the region's fields
 //! still sit on whole cells (an inner texel is 1,024 cells). M3's finest level, 4,687.5 m
-//! patches, is LOD 9 with the same range; above LOD 8's range (9,960.9375 m above the ground) the
-//! selection is M3's. The finest level a camera gets is the one whose ring reaches down to its
-//! height above the ground: LOD 0 within 38.9 m of it, LOD 2 at 150 m.
+//! patches, is LOD 9 with the same range. The finest level a camera gets is the one whose ring
+//! reaches down to its height above the ground: LOD 0 within 38.9 m of it, LOD 2 at 150 m.
+//!
+//! Two limits on "the same as M3" (ruling R2-2):
+//! - **The selection** is exactly M3's only above LOD 8's range (9,960.9375 m, about 10 km above
+//!   the ground; with any crack-free base range LOD 8 appears below about 9.5–10 km). It holds
+//!   only over sea-level ground: M3 measured the camera's height from sea level, so over a plateau
+//!   it coarsened further than this selection does.
+//! - **The morph** differs even there: LOD 9 is no longer the finest level, so its morph band is
+//!   `[0.85, 0.99]` of its ring (LOD 8's range to its own), not M3's LOD 0 band of `[0.70, 0.98]`
+//!   of `[0, range]`.
 
 use bevy_math::{DVec2, DVec3};
 

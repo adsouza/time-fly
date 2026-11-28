@@ -668,4 +668,29 @@ Planning rulings (2026-11-27):
 
 ### Rulings made while building (copied from the SDD ledger)
 
-*(filled in by Task 14)*
+*(filled in by Task 14; Task 2's rulings were copied in during its fix round.)*
+
+- **Ruling R2-1** (Task 2, Important 1, high-flight bench conflict):
+  - **Ruling.** The design's own gate wording is "their benches are the gate" (§6), and G1 says
+    the region sharpens below a few km. So "high flight must not regress" is read as: the existing
+    region-bench and journey-bench gates still pass (R14 frame rate, R11, generation, memory cycles,
+    hop memory, holds, swap worst frame). GPU frame time is reported against the rivers baseline,
+    not gated.
+  - **Accepted cost.** Extra terrain detail at 300 m–10 km AGL is accepted under G1.
+  - **Condition.** This depends on measurement. Fix round 1 runs the native region bench and
+    journey bench on this head. If any native gate fails, the fine levels' cost is cut before Task 3
+    (first candidate: fewer quads per patch below M3's finest level).
+  - **Web.** The web check rides Task 13's owner Chrome run, with the same contingency for the web
+    tier.
+  - **Why.** The spec names the benches as the gate and intends sharpening below a few km. Matching
+    M3 exactly at bench heights would need a height cap that pops levels in.
+  - **Cost if wrong.** If the owner reads §5.1 strictly: a later height cap or patch-quad change,
+    plus a re-bench.
+- **Ruling R2-2** (Task 2, Important 2, deviations in the high-flight test and the LOD 9 morph band):
+  - **Ruling.** Accepted.
+    - With crack-free ranges (≥ 4.04 patches), LOD 8 appears below about 9.5–10 km AGL, so M3's
+      exact selection holds only above that, and only over sea-level ground (M3 measured from sea
+      level).
+    - LOD 9's morph band is [0.85, 0.99] now that it is not the finest level.
+    - Fix round 1 states both limits in cdlod.rs's "Levels" docs and in this appendix.
+  - **Cost if wrong.** Docs only.
