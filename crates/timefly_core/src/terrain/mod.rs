@@ -10,6 +10,7 @@
 //! space less the render origin's `x` and `z`, M4 Task 1).
 
 mod cdlod;
+pub mod detail;
 pub mod drawn;
 
 pub use cdlod::{FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches};

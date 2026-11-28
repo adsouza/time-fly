@@ -2149,6 +2149,7 @@ mod water {
                 size_m: t,
                 elevation_m: corners.iter().map(|x| x.h).collect(),
                 surface: vec![[0; 4]; 4],
+                ecology: vec![[0; 4]; 4],
                 water_level_m: corners.iter().map(|x| x.water_level_m).collect(),
                 river: corners.iter().map(|x| x.river).collect(),
                 river_mask: Vec::new(),
@@ -3975,4 +3976,218 @@ mod water {
                 &walls[..walls.len().min(5)]);
         }
     }
+}
+
+/// The continents of the probes inside both squares, which must agree bit for bit (the byte is
+/// a function of the texel's lattice key), with each region's grid holding its texels' own.
+fn shared_continents<F: CoarseField>(
+    ga: &RegionGenerator<'_, F>,
+    gb: &RegionGenerator<'_, F>,
+    label: &str,
+) -> Vec<Continent> {
+    let (fa, fb) = (ga.spec().frame(), gb.spec().frame());
+    let half = REGION_SIZE_M / 2.0;
+    let mut seen = Vec::new();
+    for i in 0..60 {
+        for j in -3..=3 {
+            let p = fa.local_to_dir(90_000.0 + 1_000.0 * f64::from(i), 40_000.0 * f64::from(j));
+            let inside_b = fb
+                .dir_to_local(p)
+                .is_some_and(|(x, z)| x.abs() <= half && z.abs() <= half);
+            if !inside_b {
+                continue;
+            }
+            for kind in [FieldKind::Inner, FieldKind::Apron] {
+                let a = ga.sample_texel_in(kind, p).continent;
+                let b = gb.sample_texel_in(kind, p).continent;
+                assert_eq!(a, b, "{label} {kind:?} probe ({i}, {j})");
+                seen.push(a);
+            }
+        }
+    }
+    assert!(seen.len() > 300, "{label}: {} probes", seen.len());
+    for g in [ga, gb] {
+        let frame = g.spec().frame();
+        let grid = RegionGenerator::new(*g.spec(), g.field, None).finish();
+        let res = grid.inner.res;
+        for row in (0..res).step_by(4) {
+            for col in (0..res).step_by(4) {
+                let (x, z) = grid.inner.local_of(row, col);
+                let want = g
+                    .sample_texel_in(FieldKind::Inner, frame.local_to_dir(x, z))
+                    .continent;
+                let i = (row * res + col) as usize;
+                assert_eq!(
+                    grid.inner.ecology[i][ecology::ECOLOGY_CONTINENT],
+                    want as u8,
+                    "{label} texel ({row}, {col})"
+                );
+            }
+        }
+    }
+    seen
+}
+
+/// A field-sized window `(row0, col0, res)` of `big`, every per-texel value copied.
+fn window(big: &Field, row0: u32, col0: u32, res: u32) -> Field {
+    let spacing = big.spacing_m();
+    let n = (res * res) as usize;
+    let mut f = Field::dry(
+        res,
+        spacing * f64::from(res - 1),
+        vec![0.0; n],
+        vec![[0; 4]; n],
+    );
+    for r in 0..res {
+        for c in 0..res {
+            let (i, j) = (
+                (r * res + c) as usize,
+                ((row0 + r) * big.res + col0 + c) as usize,
+            );
+            f.elevation_m[i] = big.elevation_m[j];
+            f.surface[i] = big.surface[j];
+            f.ecology[i] = big.ecology[j];
+            f.water_level_m[i] = big.water_level_m[j];
+            f.river[i] = big.river[j];
+        }
+    }
+    f
+}
+
+/// Overlapping regions (two squares 250 km apart, a 50 km overlap) write bit-identical
+/// continent bytes, for geographic keys across the Americas' box edge at 30° W and for tracked
+/// keys at 100 Ma.
+///
+/// The distance-derived bytes come from each region's own field. Two regions' texel lattices
+/// never coincide on the sphere (each is its own centre's azimuthal projection), so the pass is
+/// checked on what it sees: two windows of one field's texel lattice, overlapping as two regions
+/// do. Wherever the nearest water lies inside both (the texel's chamfer distance in each is no
+/// more than its distance to the overlap's edge, so its nearest source and the whole chamfer
+/// path to it are in both windows) the riparian and water-fade bytes agree within one step;
+/// roughness agrees away from the windows' edges (a one-sided slope there). Not vacuous: near
+/// the lake that only one window holds, they differ.
+#[test]
+fn the_ecology_field_agrees_between_overlapping_regions() {
+    use crate::worldgen::generate::water::encode_river;
+    let field = FnField {
+        f: hilly,
+        spacing_m: 111_000.0,
+        koppen: None,
+    };
+    let a = dir(10.0, -31.2);
+    let b = RegionFrame { center: a }.local_to_dir(250_000.0, 0.0);
+    let ga = RegionGenerator::new(spec_at(a, 0.0, 33, 17), &field, None);
+    let gb = RegionGenerator::new(spec_at(b, 0.0, 33, 17), &field, None);
+    let seen = shared_continents(&ga, &gb, "geographic");
+    assert!(seen.contains(&Continent::Americas) && seen.contains(&Continent::Eurasia));
+
+    let crust = rift(0);
+    let frames = rift_frames(|d| (hilly(d) as f32, true));
+    let tiles = TileSet::new();
+    let deep = rift_deep(&crust, &frames, &tiles, 100.0);
+    // At 100 Ma plate 101 (today about 90° W) has turned onto plate 202's side, about 0° E.
+    let c = dir(10.0, 0.0);
+    let d = RegionFrame { center: c }.local_to_dir(250_000.0, 0.0);
+    let ga = RegionGenerator::new(spec_at(c, 100.0, 33, 17), &deep, None);
+    let gb = RegionGenerator::new(spec_at(d, 100.0, 33, 17), &deep, None);
+    let probe = RegionFrame { center: c }.local_to_dir(120_000.0, 0.0);
+    // Not vacuous: the overlap's crust is on a tracked plate.
+    let kind = ga.coarse_and_corners(FieldKind::Inner, probe).0.kind;
+    println!("tracked probe: {kind:?}");
+    assert!(matches!(kind, KeyKind::Tracked(_)), "{kind:?}");
+    let seen = shared_continents(&ga, &gb, "tracked");
+    // Placed where the crust is today, not where it stood: the era frame puts it in Africa's box.
+    let (lat, lon) = latlon(probe);
+    assert_eq!(
+        crate::vegetation::continent::continent_of_present(lat, lon),
+        Continent::Africa
+    );
+    assert!(seen.iter().all(|&k| k == Continent::Americas), "{seen:?}");
+
+    // The windows: a desert field of 300 m texels with a winding river through the overlap and
+    // a lake just east of the first window.
+    let (res, spacing) = (161u32, 300.0);
+    let n = (res * res) as usize;
+    let mut big = Field::dry(
+        res,
+        spacing * f64::from(res - 1),
+        (0..n).map(|i| 200.0 + 40.0 * ((i % 7) as f32)).collect(),
+        vec![
+            [
+                BiomeClass::HotDesert as u8,
+                VegetationEra::Modern as u8,
+                0,
+                0
+            ];
+            n
+        ],
+    );
+    let hw = 30.0;
+    for r in 0..res {
+        let centre = 70.0 + 8.0 * (f64::from(r) / 15.0).sin();
+        for c in 0..res {
+            let i = (r * res + c) as usize;
+            let offset = (f64::from(c) - centre) * spacing;
+            if offset.abs() <= hw + 3.0 * spacing {
+                let ribbon = hw - offset.abs();
+                big.river[i] = encode_river(ribbon as f32, 0.4, 0.0, offset as f32);
+                if ribbon > 0.0 {
+                    big.water_level_m[i] = big.elevation_m[i] + 1.0;
+                }
+            }
+            if (f64::from(r) - 80.0).hypot(f64::from(c) - 105.0) <= 4.0 {
+                big.water_level_m[i] = big.elevation_m[i] + 3.0;
+            }
+        }
+    }
+    let (row0, wres) = (30u32, 101u32);
+    let (ca, cb) = (0u32, 60u32);
+    let mut wa = window(&big, row0, ca, wres);
+    let mut wb = window(&big, row0, cb, wres);
+    let (da, db) = (
+        ecology::water_distances_m(&wa),
+        ecology::water_distances_m(&wb),
+    );
+    ecology::ecology_pass(&mut wa);
+    ecology::ecology_pass(&mut wb);
+    // The overlap, in the big field's columns: cb..ca + wres.
+    let (mut checked, mut tinted, mut differ) = (0, 0, 0);
+    for r in 0..wres {
+        for c in cb..ca + wres {
+            let (ia, ib) = ((r * wres + c - ca) as usize, (r * wres + c - cb) as usize);
+            let edge = r.min(wres - 1 - r).min(c - cb).min(ca + wres - 1 - c);
+            let e_m = f64::from(edge) * spacing;
+            let (ea, eb) = (wa.ecology[ia], wb.ecology[ib]);
+            if ea != eb {
+                differ += 1;
+            }
+            if da[ia] > e_m || db[ib] > e_m {
+                continue;
+            }
+            checked += 1;
+            for k in [ecology::ECOLOGY_RIPARIAN, ecology::ECOLOGY_WATER_FADE] {
+                assert!(
+                    ea[k].abs_diff(eb[k]) <= 1,
+                    "byte {k} at ({r}, {c}): {} vs {}",
+                    ea[k],
+                    eb[k]
+                );
+            }
+            if edge > 0 {
+                assert_eq!(
+                    ea[ecology::ECOLOGY_ROUGHNESS],
+                    eb[ecology::ECOLOGY_ROUGHNESS]
+                );
+            }
+            if ea[0] > 0 && ea[0] < 255 {
+                tinted += 1;
+            }
+        }
+    }
+    println!("{checked} texels checked, {tinted} on a band's slope, {differ} differ");
+    assert!(
+        checked > 1_000 && tinted > 200,
+        "{checked} checked, {tinted} tinted"
+    );
+    assert!(differ > 0, "the lake should show in one window only");
 }

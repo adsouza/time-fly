@@ -13,6 +13,7 @@
 //! | 103, 104 | inner and apron surface codes, `Rgba8Unorm` (`Field::surface`), `textureLoad` |
 //! | 105 | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
 //! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
+//! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
 //! material; the terrain does not bind them.
@@ -22,7 +23,8 @@
 //!
 //! The fragment (M2 design §6.4) blends the palette colours of the four surrounding surface
 //! texels in colour space, breaks them up with `noise.wesl` at 400 m, 60 m and 9 m, adds rock on
-//! slopes, snow from the ice byte and the snowline, and Barren-era microbial mats at the shore,
+//! slopes, snow from the ice byte and the snowline, Barren-era microbial mats at the shore, and
+//! green river banks in dry land (the ecology field's riparian byte, M4 Task 3),
 //! then lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
 //! era-tinted hue shift in shadow (snow keeps more light and less of the hue, so shaded snow
 //! stays pale blue).
@@ -445,6 +447,19 @@ pub fn surface_image(field: &Field) -> Image {
     )
 }
 
+/// A field's ecology bytes (`[riparian, continent, roughness, water fade]`, M4 Task 3) as an
+/// `Rgba8Unorm` texture, laid out like [`height_image`].
+pub fn ecology_image(field: &Field) -> Image {
+    let bytes: Vec<u8> = field.ecology.iter().flatten().copied().collect();
+    Image::new(
+        field_extent(field),
+        TextureDimension::D2,
+        bytes,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+}
+
 /// Bytes per texel of [`water_image`].
 pub const WATER_TEXEL_BYTES: usize = 16;
 
@@ -631,6 +646,10 @@ pub struct TerrainExtension {
     pub palette: Handle<Image>,
     #[uniform(106)]
     pub look: TerrainLook,
+    #[texture(107, sample_type = "float", filterable = false)]
+    pub inner_ecology: Handle<Image>,
+    #[texture(108, sample_type = "float", filterable = false)]
+    pub apron_ecology: Handle<Image>,
 }
 
 impl MaterialExtension for TerrainExtension {
@@ -1224,6 +1243,15 @@ mod tests {
         let s = surface_image(&f);
         assert_eq!(s.texture_descriptor.format, TextureFormat::Rgba8Unorm);
         assert_eq!(&s.data.as_ref().unwrap()[13 * 4..14 * 4], &f.surface[13]);
+        let mut f = f;
+        for (i, e) in f.ecology.iter_mut().enumerate() {
+            *e = [i as u8, 2, 3 * i as u8, 255 - i as u8];
+        }
+        let e = ecology_image(&f);
+        assert_eq!(e.texture_descriptor.format, TextureFormat::Rgba8Unorm);
+        assert_eq!(e.size(), UVec2::new(5, 5));
+        assert_eq!(&e.data.as_ref().unwrap()[13 * 4..14 * 4], &f.ecology[13]);
+        assert_eq!(e.asset_usage, RenderAssetUsages::RENDER_WORLD);
         assert_eq!(h.asset_usage, RenderAssetUsages::RENDER_WORLD);
     }
 }

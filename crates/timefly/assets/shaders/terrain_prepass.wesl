@@ -3,6 +3,10 @@
 // from the main camera in the patch buffer (not this pass's view), so depth and shadows sit on
 // the drawn surface. It writes Bevy's prepass VertexOutput, so StandardMaterial's prepass
 // fragment shader runs unchanged after it when a pass needs one.
+//
+// It declares the material's ecology textures (bindings 107 and 108, M4 Task 3) beside the
+// heights, as the main pass does: the same bind group serves both, and detail relief (Task 5)
+// reads their roughness and water fade in both vertex stages.
 
 import package::terrain_cdlod::{
     TerrainBuffer, cdlod_vertex, grid_index_of, terrain_normal, to_local,
@@ -14,6 +18,8 @@ import bevy_pbr::prepass::io::VertexOutput;
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var inner_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var apron_height: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(108) var apron_ecology: texture_2d<f32>;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,

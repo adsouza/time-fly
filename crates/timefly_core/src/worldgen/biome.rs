@@ -24,6 +24,29 @@ pub enum BiomeClass {
     Alpine,
 }
 
+impl BiomeClass {
+    /// Every class, in discriminant order (`ALL[i] as usize == i`).
+    pub const ALL: [BiomeClass; 12] = [
+        BiomeClass::TropicalRainforest,
+        BiomeClass::MonsoonSavanna,
+        BiomeClass::HotDesert,
+        BiomeClass::ColdDesert,
+        BiomeClass::Steppe,
+        BiomeClass::Mediterranean,
+        BiomeClass::TemperateBroadleaf,
+        BiomeClass::TemperateRainforest,
+        BiomeClass::Boreal,
+        BiomeClass::Tundra,
+        BiomeClass::IceCap,
+        BiomeClass::Alpine,
+    ];
+
+    /// The class a surface byte 0 holds (`None` past the last class).
+    pub fn from_u8(code: u8) -> Option<BiomeClass> {
+        BiomeClass::ALL.get(usize::from(code)).copied()
+    }
+}
+
 /// Collapses a Beck et al. (2018) Köppen-Geiger code (1 = Af ... 30 = EF) to a biome class.
 /// Code 0 (ocean or no data) and anything above 30 give `None`.
 pub fn biome_from_koppen(code: u8) -> Option<BiomeClass> {
@@ -170,6 +193,23 @@ pub enum VegetationEra {
     Modern,
 }
 
+impl VegetationEra {
+    /// Every era, in discriminant order (`ALL[i] as usize == i`).
+    pub const ALL: [VegetationEra; 6] = [
+        VegetationEra::Barren,
+        VegetationEra::EarlyPlants,
+        VegetationEra::FirstForests,
+        VegetationEra::ConiferAge,
+        VegetationEra::FloweringPlants,
+        VegetationEra::Modern,
+    ];
+
+    /// The era a surface byte 1 holds (`None` past the last era).
+    pub fn from_u8(code: u8) -> Option<VegetationEra> {
+        VegetationEra::ALL.get(usize::from(code)).copied()
+    }
+}
+
 /// The era whose half-open age range `[young, old)` (Ma) contains `age`.
 pub fn vegetation_era(age: YearsBp) -> VegetationEra {
     let ma = age.myr();
@@ -252,8 +292,9 @@ const BARREN: [(Srgb, Srgb); 12] = [
 
 /// How much of the vegetated palette an era shows (0 = bare sediment) and a multiplicative tint
 /// on its canopy: swampy dark green for the first forests, cool blue-green conifers, warm modern
-/// greens.
-fn era_vegetation(era: VegetationEra) -> (f32, [f32; 3]) {
+/// greens. The amount also scales the riparian tint (the ecology field, M4 Task 3) and, from
+/// Task 6, plant density.
+pub fn era_vegetation(era: VegetationEra) -> (f32, [f32; 3]) {
     match era {
         VegetationEra::Barren => (0.0, [1.0, 1.0, 1.0]),
         VegetationEra::EarlyPlants => (0.25, [0.9, 1.0, 0.85]),
@@ -300,6 +341,25 @@ pub fn sand_sea_weight(biome: BiomeClass) -> f32 {
     match biome {
         BiomeClass::HotDesert | BiomeClass::ColdDesert => 1.0,
         _ => 0.0,
+    }
+}
+
+/// How dry a biome is, for the riparian tint (M4 Task 3): how much greener the ground near water
+/// is than the land around it. 0 in wet biomes, where the banks look like everywhere else.
+pub fn dryness(biome: BiomeClass) -> f32 {
+    match biome {
+        BiomeClass::HotDesert => 1.0,
+        BiomeClass::ColdDesert => 0.9,
+        BiomeClass::Steppe => 0.8,
+        BiomeClass::Mediterranean => 0.6,
+        BiomeClass::MonsoonSavanna => 0.5,
+        BiomeClass::Alpine => 0.3,
+        BiomeClass::Tundra => 0.2,
+        BiomeClass::TropicalRainforest
+        | BiomeClass::TemperateBroadleaf
+        | BiomeClass::TemperateRainforest
+        | BiomeClass::Boreal
+        | BiomeClass::IceCap => 0.0,
     }
 }
 
@@ -666,5 +726,43 @@ mod tests {
             }
         }
         assert_eq!(rock_exposure(VegetationEra::Modern, Boreal), 0.0);
+    }
+
+    /// The Global Constraints' dryness table (M4 Task 3).
+    #[test]
+    fn dryness_of_every_biome() {
+        use BiomeClass::*;
+        let table = [
+            (HotDesert, 1.0),
+            (ColdDesert, 0.9),
+            (Steppe, 0.8),
+            (Mediterranean, 0.6),
+            (MonsoonSavanna, 0.5),
+            (Alpine, 0.3),
+            (Tundra, 0.2),
+            (TropicalRainforest, 0.0),
+            (TemperateBroadleaf, 0.0),
+            (TemperateRainforest, 0.0),
+            (Boreal, 0.0),
+            (IceCap, 0.0),
+        ];
+        assert_eq!(table.len(), ALL_BIOMES.len());
+        for (b, want) in table {
+            assert_eq!(dryness(b), want, "{b:?}");
+        }
+    }
+
+    #[test]
+    fn surface_bytes_decode_to_their_classes() {
+        assert_eq!(BiomeClass::ALL, ALL_BIOMES);
+        assert_eq!(VegetationEra::ALL, ALL_ERAS);
+        for b in ALL_BIOMES {
+            assert_eq!(BiomeClass::from_u8(b as u8), Some(b));
+        }
+        for e in ALL_ERAS {
+            assert_eq!(VegetationEra::from_u8(e as u8), Some(e));
+        }
+        assert_eq!(BiomeClass::from_u8(12), None);
+        assert_eq!(VegetationEra::from_u8(6), None);
     }
 }

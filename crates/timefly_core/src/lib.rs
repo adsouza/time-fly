@@ -11,4 +11,5 @@ pub mod hydrology;
 pub mod sha256;
 pub mod surface;
 pub mod terrain;
+pub mod vegetation;
 pub mod worldgen;

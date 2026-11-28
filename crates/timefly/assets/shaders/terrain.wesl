@@ -18,6 +18,10 @@
 //   at 400 m, 60 m and 9 m world scales, each faded out as it shrinks below a couple of pixels.
 // - light: Bevy PBR, then a soft three-band ramp on the diffuse illumination and a hue shift of
 //   shadowed light toward the sky's cool, era-tinted zenith (TerrainLook, binding 106).
+// - river banks in dry land (M4 Task 3): ground and canopy tinted toward the era's
+//   TemperateBroadleaf canopy green by 0.8 x the ecology field's riparian byte (bindings 107 and
+//   108), read bilinearly at the pixel's own position (not through the class warp, so the band
+//   stays on its river).
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, fog_position, grid_index_of,
@@ -69,6 +73,8 @@ struct TerrainLook {
 @group(constants::MATERIAL_BIND_GROUP) @binding(104) var apron_surface: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(105) var palette: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var<uniform> look: TerrainLook;
+@group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(108) var apron_ecology: texture_2d<f32>;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 // Linear colours.
@@ -77,6 +83,10 @@ const MICROBIAL_MAT: vec3<f32> = vec3<f32>(0.16, 0.19, 0.13);
 const BEACH_SAND: vec3<f32> = vec3<f32>(0.46, 0.38, 0.24);
 // Metres per degree of latitude.
 const METRES_PER_DEGREE: f32 = 111195.0;
+// BiomeClass::TemperateBroadleaf, whose canopy colour is the riparian green.
+const RIPARIAN_BIOME: u32 = 6u;
+// How far the riparian byte tints ground and canopy toward that green.
+const RIPARIAN_TINT: f32 = 0.8;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -121,6 +131,8 @@ struct Surface {
     // Sand weight at the sea (ground texel alpha) and rock exposure (rock texel alpha), 0..1.
     sand: f32,
     exposure: f32,
+    // The riparian green: TemperateBroadleaf's canopy in the texel's era.
+    lush: vec3<f32>,
 }
 
 fn texel_surface(code: vec4<f32>) -> Surface {
@@ -141,6 +153,7 @@ fn texel_surface(code: vec4<f32>) -> Surface {
     let shore = select(0.0, 1.0, byte3 >= 128u);
     s.flags = vec4<f32>(canopy.a, code.z, shore, select(0.0, 1.0, era == 0u));
     s.snow_raise = snowline_raise_from_byte(byte3);
+    s.lush = textureLoad(palette, vec2<i32>(i32(RIPARIAN_BIOME * 3u + 1u), i32(era)), 0).rgb;
     return s;
 }
 
@@ -153,6 +166,7 @@ fn mix_surface(a: Surface, b: Surface, t: f32) -> Surface {
     s.snow_raise = mix(a.snow_raise, b.snow_raise, t);
     s.sand = mix(a.sand, b.sand, t);
     s.exposure = mix(a.exposure, b.exposure, t);
+    s.lush = mix(a.lush, b.lush, t);
     return s;
 }
 
@@ -183,6 +197,35 @@ fn surface_at(params: TerrainParams, xz: vec2<f32>) -> Surface {
         return outer;
     }
     return mix_surface(field_surface(inner_surface, params.inner, xz), outer, s);
+}
+
+// The riparian weight (ecology byte 0, 0..1) of one field at xz, bilinear over its four
+// surrounding texels like field_surface.
+fn field_riparian(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
+    let last = field.z - 1.0;
+    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
+    let r00 = textureLoad(tex, i, 0).x;
+    let r10 = textureLoad(tex, i + vec2<i32>(1, 0), 0).x;
+    let r01 = textureLoad(tex, i + vec2<i32>(0, 1), 0).x;
+    let r11 = textureLoad(tex, i + vec2<i32>(1, 1), 0).x;
+    return mix(mix(r00, r10, f.x), mix(r01, r11, f.x), f.y);
+}
+
+// The riparian weight at xz, blended between the fields exactly as surface_at blends surfaces.
+fn riparian_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    if s <= 0.0 {
+        return field_riparian(inner_ecology, params.inner, xz);
+    }
+    let outer = field_riparian(apron_ecology, params.apron, xz);
+    if s >= 1.0 {
+        return outer;
+    }
+    return mix(field_riparian(inner_ecology, params.inner, xz), outer, s);
 }
 
 // Gradient noise at a world-space scale. noise.wesl wants an integer cell plus a fraction
@@ -421,7 +464,12 @@ fn paint(params: TerrainParams, xz: vec2<f32>, height: f32, slope: f32, footprin
     let warp = vec2<f32>(brush(xz, 3000.0, 101u), brush(xz, 3000.0, 103u)) * 1100.0
         + vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
             * octave_weight(footprint, 600.0);
-    let surf = surface_at(params, xz + warp);
+    var surf = surface_at(params, xz + warp);
+    // Green banks in dry land: toward the era's broadleaf canopy, by the unwarped riparian
+    // weight (the ecology field's distance to the river is the river's own).
+    let lush = RIPARIAN_TINT * riparian_at(params, xz);
+    surf.ground = mix(surf.ground, surf.lush, lush);
+    surf.canopy = mix(surf.canopy, surf.lush, lush);
     let cover = surf.flags.x;
     let ice = surf.flags.y;
     let shore = surf.flags.z;

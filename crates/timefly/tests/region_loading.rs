@@ -1265,6 +1265,61 @@ fn a_region_with_rivers_generates_the_same_on_the_web_budget() {
     assert_eq!(grid, expected);
 }
 
+/// M4 Task 3: the web's run steps the ecology post-pass in row strips after joining the rows,
+/// and writes the same ecology bytes as the native run, whose assembly runs it whole; with the
+/// era's rivers, so the water distances have rivers, lakes and the sea to reach.
+#[test]
+fn a_budgeted_region_writes_the_same_ecology_as_a_parallel_one() {
+    let mut app = hydro_app(&tiny_root(), None, |_| {});
+    update_until(&mut app, "the 0 ka pass", |app| {
+        !hydro_seen(app).finished().is_empty()
+    });
+    let hydro = app
+        .world_mut()
+        .resource_mut::<HydroCache>()
+        .get(YearsBp(0.0))
+        .expect("the 0 ka pass");
+    let spec = RegionSpec {
+        inner_res: 257,
+        apron_res: 129,
+        // South of the equator, where the fixture's Köppen is Am (monsoon savanna: dry enough
+        // for a riparian tint, rocky enough for roughness), on the coast.
+        ..RegionSpec::new(dir(-0.6, 1.0), YearsBp(0.0), 7)
+    };
+    let inputs = inputs_with(&app, spec, Some(hydro));
+    let expected = generate_parallel(&inputs).unwrap();
+    // Not vacuous: the pass wrote every byte it owns, with water near and far. (At these
+    // resolutions, 1.2 and 19 km texels, the 600 m fade and the bands mostly fall within a texel.)
+    for f in [&expected.inner, &expected.apron] {
+        let bytes = |k: usize| f.ecology.iter().map(move |e| e[k]);
+        assert!(
+            bytes(3).any(|v| v == 0) && bytes(3).any(|v| v == 255),
+            "water near and far"
+        );
+        assert!(bytes(2).any(|v| v > 0), "some roughness");
+        assert!(bytes(0).any(|v| v > 0), "some riparian tint");
+    }
+    let mut run = BudgetedRun::new(inputs, Duration::from_millis(6), Duration::ZERO);
+    let grid = loop {
+        if let Some(result) = run.poll_slice() {
+            break result.unwrap();
+        }
+    };
+    for (kind, got, want) in [
+        ("inner", &grid.inner, &expected.inner),
+        ("apron", &grid.apron, &expected.apron),
+    ] {
+        let differ = got
+            .ecology
+            .iter()
+            .zip(&want.ecology)
+            .filter(|(a, b)| a != b)
+            .count();
+        assert_eq!(differ, 0, "{kind}: {differ} texels differ");
+    }
+    assert_eq!(grid, expected);
+}
+
 /// The last "region tiles ready" log line's `bytes` and `needed` fields.
 fn last_tile_stats() -> (u64, u64) {
     let logs = logs();

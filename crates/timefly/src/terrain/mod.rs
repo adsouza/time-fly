@@ -1,13 +1,13 @@
 //! CDLOD terrain in the shell (design spec §4.2, §6.3): the region's grid drawn as pooled patch
 //! entities with Bevy's PBR lighting and shadows.
 //!
-//! - **Scene.** When an [`ActiveRegion`] appears, the plugin uploads its fields as six textures
-//!   (heights, surface codes and water, inner and apron), builds one grid mesh, one
+//! - **Scene.** When an [`ActiveRegion`] appears, the plugin uploads its fields as eight
+//!   textures (heights, surface codes, ecology and water, inner and apron), builds one grid mesh, one
 //!   [`TerrainMaterial`] and one patch buffer, and spawns the [`RegionCamera`] and the
 //!   [`TerrainSun`], then compacts the grid's river footprint for flight. A replaced
 //!   region (a snapshot change, a hop) swaps the textures in place over four frames: the old
 //!   water released on the swap frame, the new water on the next, nothing on the third while
-//!   its staging drains, the heights and surface codes on the fourth
+//!   its staging drains, the heights, surface codes and ecology on the fourth
 //!   ([`TerrainScene::steps_remaining`]), so the upload's memory never peaks with both water
 //!   sets or both uploads' staging; navigation holds the cloud opaque meanwhile
 //!   ([`REPLACE_EXTRA_HELD_FRAMES`]).
@@ -50,8 +50,8 @@ use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
 use material::{
     PatchInstance, TerrainExtension, TerrainLook, TerrainMaterial, TerrainParams,
-    add_terrain_shaders, height_image, palette_image, patch_instances, surface_image,
-    terrain_buffer_bytes, terrain_look, water_image,
+    add_terrain_shaders, ecology_image, height_image, palette_image, patch_instances,
+    surface_image, terrain_buffer_bytes, terrain_look, water_image,
 };
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
@@ -157,6 +157,9 @@ pub struct TerrainScene {
     pub apron_height: Handle<Image>,
     pub inner_surface: Handle<Image>,
     pub apron_surface: Handle<Image>,
+    /// The fields' ecology bytes ([`material::ecology_image`]).
+    pub inner_ecology: Handle<Image>,
+    pub apron_ecology: Handle<Image>,
     /// The fields' water ([`material::water_image`]), which the water's material binds. Empty
     /// (`Handle::default()`) on a replace's swap frame, before the new water is made.
     pub inner_water: Handle<Image>,
@@ -193,7 +196,7 @@ enum Staged {
     /// A frame with no upload, while the water's staging drains (the GPU still holds it for the
     /// frames in flight).
     Drain,
-    /// The new grid's heights and surface codes.
+    /// The new grid's heights, surface codes and ecology.
     Heights,
 }
 
@@ -210,7 +213,7 @@ impl std::fmt::Debug for Staged {
 
 impl TerrainScene {
     /// The frames a replace still has to step through: 3 after its swap frame (the water, a
-    /// frame for its staging to drain, then the heights and surface codes), 2 and 1 after the
+    /// frame for its staging to drain, then the heights, surface codes and ecology), 2 and 1 after the
     /// next two, 0 once the fields are the grid's.
     pub fn steps_remaining(&self) -> u32 {
         match self.staged {
@@ -428,6 +431,8 @@ struct FieldImages {
     apron_height: Handle<Image>,
     inner_surface: Handle<Image>,
     apron_surface: Handle<Image>,
+    inner_ecology: Handle<Image>,
+    apron_ecology: Handle<Image>,
     inner_water: Handle<Image>,
     apron_water: Handle<Image>,
 }
@@ -436,14 +441,21 @@ struct FieldImages {
 /// more through the queue's staging), and the GPU textures it allocates.
 pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     let texels = |f: &timefly_core::worldgen::generate::Field| (f.res as usize).pow(2);
-    let per_texel = 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, water
+    let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
     (texels(&grid.inner) + texels(&grid.apron)) * per_texel
 }
 
 #[instrument(level = "debug", skip_all, fields(inner = grid.inner.res, apron = grid.apron.res))]
 fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
     let [inner_water, apron_water] = upload_water(grid, images);
-    let [inner_height, apron_height, inner_surface, apron_surface] = upload_heights(grid, images);
+    let [
+        inner_height,
+        apron_height,
+        inner_surface,
+        apron_surface,
+        inner_ecology,
+        apron_ecology,
+    ] = upload_heights(grid, images);
     debug!(
         mib = format!("{:.1}", field_texture_bytes(grid) as f64 / 1_048_576.0),
         "terrain field textures uploaded"
@@ -453,6 +465,8 @@ fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
         apron_height,
         inner_surface,
         apron_surface,
+        inner_ecology,
+        apron_ecology,
         inner_water,
         apron_water,
     }
@@ -463,14 +477,16 @@ fn upload_water(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>
     [&grid.inner, &grid.apron].map(|f| images.add(water_image(f)))
 }
 
-/// The height and surface textures: inner and apron heights, then inner and apron surfaces
-/// (8 B a texel).
-fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 4] {
+/// The height, surface and ecology textures: inner and apron heights, inner and apron surfaces,
+/// then inner and apron ecology (12 B a texel).
+fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 6] {
     [
         images.add(height_image(&grid.inner)),
         images.add(height_image(&grid.apron)),
         images.add(surface_image(&grid.inner)),
         images.add(surface_image(&grid.apron)),
+        images.add(ecology_image(&grid.inner)),
+        images.add(ecology_image(&grid.apron)),
     ]
 }
 
@@ -594,6 +610,8 @@ fn build_scene(
         apron_height: fields.apron_height,
         inner_surface: fields.inner_surface,
         apron_surface: fields.apron_surface,
+        inner_ecology: fields.inner_ecology,
+        apron_ecology: fields.apron_ecology,
         inner_water: fields.inner_water,
         apron_water: fields.apron_water,
         palette,
@@ -641,6 +659,8 @@ fn terrain_material(
             apron_surface: fields.apron_surface.clone(),
             palette: palette.clone(),
             look,
+            inner_ecology: fields.inner_ecology.clone(),
+            apron_ecology: fields.apron_ecology.clone(),
         },
     }
 }
@@ -651,7 +671,8 @@ fn terrain_material(
 /// images are removed, the scene takes the new grid, and the new water is built while the
 /// region alone holds the grid, so its rivers can be freed; nothing binds water this frame. The
 /// next three ([`advance_replace`]): the new water, once the render world has freed the old; a
-/// frame without uploads while the water's staging drains; then the heights and surface codes,
+/// frame without uploads while the water's staging drains; then the heights, surface codes and
+/// ecology,
 /// with the patches' header, the bounds and the look. The terrain draws the old heights until
 /// then; the same material and pool throughout.
 fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &mut Assets<Image>) {
@@ -694,8 +715,8 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
     images.remove(&old);
 }
 
-/// The last frame of a replace ([`begin_replace`]): the scene grid's heights and surface
-/// codes, the old ones released first.
+/// The last frame of a replace ([`begin_replace`]): the scene grid's heights, surface codes and
+/// ecology, the old ones released first.
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
@@ -708,21 +729,34 @@ fn finish_replace(
         &mut scene.apron_height,
         &mut scene.inner_surface,
         &mut scene.apron_surface,
+        &mut scene.inner_ecology,
+        &mut scene.apron_ecology,
     ] {
         release(images, h);
     }
-    let [inner_height, apron_height, inner_surface, apron_surface] = upload_heights(&grid, images);
+    let [
+        inner_height,
+        apron_height,
+        inner_surface,
+        apron_surface,
+        inner_ecology,
+        apron_ecology,
+    ] = upload_heights(&grid, images);
     if let Some(mut m) = materials.get_mut(&scene.material) {
         m.extension.inner_height = inner_height.clone();
         m.extension.apron_height = apron_height.clone();
         m.extension.inner_surface = inner_surface.clone();
         m.extension.apron_surface = apron_surface.clone();
+        m.extension.inner_ecology = inner_ecology.clone();
+        m.extension.apron_ecology = apron_ecology.clone();
         m.extension.look = look_for(&grid, options);
     }
     scene.inner_height = inner_height;
     scene.apron_height = apron_height;
     scene.inner_surface = inner_surface;
     scene.apron_surface = apron_surface;
+    scene.inner_ecology = inner_ecology;
+    scene.apron_ecology = apron_ecology;
     scene.params = TerrainParams::new(&grid, &scene.settings);
     scene.height_range_m = height_range_m(&grid);
     info!("terrain fields replaced");

@@ -423,13 +423,14 @@ fn leaving_frees_the_terrain() {
         app.update();
     }
     assert!(!patch_entities(&mut app).is_empty());
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 7);
-    // A replaced region (a snapshot change) swaps the six field textures.
+    // Six field textures (heights, surfaces, ecology), two water textures and the palette.
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
+    // A replaced region (a snapshot change) swaps the eight field textures.
     let replaced = Arc::new((*grid).clone());
     enter(&mut app, &replaced);
     app.update();
     app.update();
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 7);
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
     assert!(Arc::ptr_eq(
         &app.world().resource::<TerrainScene>().grid,
         &replaced
@@ -626,11 +627,12 @@ fn the_water_texture_rebuilds_blended_water() {
     assert_eq!(checked, 5);
 }
 
-/// What one upload costs: the six field textures' bytes, as `field_texture_bytes` reports them
-/// (and the scene logs at `debug`). At the standard resolutions that is 24 B a texel over
-/// 1,025² + 513² texels, 30.1 MiB, of which the water is 20.0 MiB (M3: 10.0 MiB in all).
+/// What one upload costs: the eight field textures' bytes, as `field_texture_bytes` reports them
+/// (and the scene logs at `debug`). At the standard resolutions that is 28 B a texel over
+/// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
+/// 5.0 MiB (M3: 10.0 MiB in all).
 #[test]
-fn the_field_textures_cost_24_bytes_a_texel() {
+fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::worldgen::{APRON_RES, REGION_RES};
     let grid = grid();
     let mut images = Assets::<Image>::default();
@@ -640,6 +642,8 @@ fn the_field_textures_cost_24_bytes_a_texel() {
         &fields.apron_height,
         &fields.inner_surface,
         &fields.apron_surface,
+        &fields.inner_ecology,
+        &fields.apron_ecology,
         &fields.inner_water,
         &fields.apron_water,
     ]
@@ -647,11 +651,77 @@ fn the_field_textures_cost_24_bytes_a_texel() {
     .map(|h| images.get(*h).unwrap().data.as_ref().unwrap().len())
     .sum();
     assert_eq!(uploaded, field_texture_bytes(&grid));
-    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 24);
+    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 28);
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);
     assert_eq!(texels * material::WATER_TEXEL_BYTES, 21_020_704);
-    assert_eq!(texels * 24, 31_531_056);
+    assert_eq!(texels * 28, 36_786_232);
+}
+
+/// The ecology textures (M4 Task 3) carry the grid's ecology bytes and bind at 107 and 108 for
+/// the main pass and the prepass (one bind group serves both), on entry and after a replace.
+#[test]
+fn the_ecology_textures_bind_for_terrain_and_prepass() {
+    let decl = |name: &str, binding: u32| {
+        format!(
+            "@group(constants::MATERIAL_BIND_GROUP) @binding({binding}) var {name}: texture_2d<f32>;"
+        )
+    };
+    for (shader, src) in [
+        (
+            "terrain.wesl",
+            include_str!("../../assets/shaders/terrain.wesl"),
+        ),
+        (
+            "terrain_prepass.wesl",
+            include_str!("../../assets/shaders/terrain_prepass.wesl"),
+        ),
+    ] {
+        for (name, binding) in [("inner_ecology", 107), ("apron_ecology", 108)] {
+            assert!(src.contains(&decl(name, binding)), "{shader}: {name}");
+        }
+    }
+    let marked = |lift: f32| {
+        let mut g = wet_grid(lift);
+        for f in [&mut g.inner, &mut g.apron] {
+            for (i, e) in f.ecology.iter_mut().enumerate() {
+                *e = [(i % 251) as u8, 3, (i % 7) as u8, lift as u8];
+            }
+        }
+        g
+    };
+    let mut app = pool_app();
+    let check = |app: &App, grid: &RegionGrid| {
+        let world = app.world();
+        let s = world.resource::<TerrainScene>();
+        let m = world
+            .resource::<Assets<TerrainMaterial>>()
+            .get(&s.material)
+            .unwrap();
+        assert_eq!(m.extension.inner_ecology, s.inner_ecology);
+        assert_eq!(m.extension.apron_ecology, s.apron_ecology);
+        let images = world.resource::<Assets<Image>>();
+        for (handle, field) in [
+            (&s.inner_ecology, &grid.inner),
+            (&s.apron_ecology, &grid.apron),
+        ] {
+            let image = images.get(handle).unwrap();
+            let format = bevy::render::render_resource::TextureFormat::Rgba8Unorm;
+            assert_eq!(image.texture_descriptor.format, format);
+            let want: Vec<u8> = field.ecology.iter().flatten().copied().collect();
+            assert_eq!(image.data.as_deref(), Some(&want[..]));
+        }
+    };
+    enter_owned(&mut app, marked(10.0));
+    for _ in 0..3 {
+        app.update();
+    }
+    check(&app, &marked(10.0));
+    enter_owned(&mut app, marked(200.0));
+    for _ in 0..5 {
+        app.update();
+    }
+    check(&app, &marked(200.0));
 }
 
 /// A grid for the swap tests: [`wet_field`]s raised by `lift_m`, so two of them tell apart.
@@ -736,8 +806,8 @@ fn the_active_grid_frees_its_rivers_once_uploaded() {
 /// The hop's memory (third and fourth stages, the owner's rulings of 2026-11-25): a replace
 /// spreads its uploads over four frames. The swap frame removes the old water (the render world
 /// frees it a frame later); the next makes the new water, when the old is gone; the third
-/// uploads nothing, so the water's staging drains; the fourth replaces the heights and surface
-/// codes. Navigation keeps the cloud opaque for the frames that end incomplete (`holds_cloud`):
+/// uploads nothing, so the water's staging drains; the fourth replaces the heights, surface
+/// codes and ecology. Navigation keeps the cloud opaque for the frames that end incomplete (`holds_cloud`):
 /// the swap frame and [`REPLACE_EXTRA_HELD_FRAMES`] more.
 #[test]
 fn a_replace_frees_the_old_water_before_making_the_new() {
@@ -766,6 +836,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             s.apron_height.id(),
             s.inner_surface.id(),
             s.apron_surface.id(),
+            s.inner_ecology.id(),
+            s.apron_ecology.id(),
             s.inner_water.id(),
             s.apron_water.id(),
         ]
@@ -787,7 +859,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         let images = app.world().resource::<Assets<Image>>();
         assert!(images.get(&s.inner_water).is_none() && images.get(&s.apron_water).is_none());
         assert!(
-            images.get(old[4]).is_none() && images.get(old[5]).is_none(),
+            images.get(old[6]).is_none() && images.get(old[7]).is_none(),
             "old water kept"
         );
         assert_eq!(s.inner_height.id(), old[0]);
@@ -800,7 +872,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             s.grid.inner.river.is_empty(),
             "the rivers freed on the swap frame"
         );
-        assert_eq!(images.len(), 5, "no water set at all");
+        assert_eq!(images.len(), 7, "no water set at all");
     }
     // The next frame: the new water, still the old heights; then a frame that uploads nothing.
     for (k, left) in [(1, 2), (2, 1)] {
@@ -814,9 +886,9 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         assert_eq!(first_f32(&app, s.inner_water.id()), new_w);
         assert_eq!(first_f32(&app, s.inner_height.id()), old_h);
         assert_eq!(s.inner_height.id(), old[0], "swap + {k}: heights untouched");
-        assert_eq!(app.world().resource::<Assets<Image>>().len(), 7);
+        assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
     }
-    // The fourth: the new heights and surfaces; the old ones go.
+    // The fourth: the new heights, surfaces and ecology; the old ones go.
     app.update();
     let world = app.world();
     let s = world.resource::<TerrainScene>();
@@ -831,6 +903,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         .unwrap();
     assert_eq!(m.extension.inner_height, s.inner_height);
     assert_eq!(m.extension.apron_surface, s.apron_surface);
+    assert_eq!(m.extension.inner_ecology, s.inner_ecology);
+    assert_eq!(m.extension.apron_ecology, s.apron_ecology);
     assert_eq!(s.height_range_m, height_range_m(&s.grid));
     // The water binds the new water (it reads no heights).
     let water = world.resource::<RegionWater>();
@@ -842,10 +916,10 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
     assert_eq!(wm.extension.apron_water, s.apron_water);
     let images = world.resource::<Assets<Image>>();
     assert!(
-        old[..4].iter().all(|&id| images.get(id).is_none()),
+        old[..6].iter().all(|&id| images.get(id).is_none()),
         "old fields kept"
     );
-    assert_eq!(images.len(), 7);
+    assert_eq!(images.len(), 9);
 }
 
 /// The swap frame binds no water (Task 7's stages), so the water draws nothing until the new
@@ -979,8 +1053,8 @@ fn a_replaced_region_rebinds_the_water_textures() {
         images.get(inner).is_none() && images.get(apron).is_none(),
         "old water kept"
     );
-    // Four field textures, two water textures and the palette.
-    assert_eq!(images.len(), 7);
+    // Six field textures, two water textures and the palette.
+    assert_eq!(images.len(), 9);
 }
 
 #[test]

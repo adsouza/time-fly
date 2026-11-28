@@ -27,6 +27,9 @@
 //!   sampler, with its crossing guard) against `timefly_core::terrain::blended_water`, over
 //!   random water fields with rivers read through the shell's own `water_image` textures, the
 //!   region's from three render origins through `to_local`.
+//! - `wesl_riparian_matches_rust` runs `terrain.wesl`'s `field_riparian` (the riparian byte
+//!   of the ecology texture, bilinear and clamped) against a Rust bilinear of the field's
+//!   `ecology` bytes, read through the shell's own `ecology_image` (M4 Task 3).
 //! - `the_cloud_veils_geometry_nearer_than_its_plane` draws `cloud.wesl` (its Bevy and package
 //!   imports stood in for) over an opaque quad nearer than 1.2 × the eye-to-fly distance, with
 //!   the game's blend and reverse-Z depth test, and checks the quad comes out veiled exactly as
@@ -2949,4 +2952,186 @@ fn wesl_white_water_matches_rust() {
         shaped > 600 && foamed > 15,
         "{shaped} shaped, {foamed} foamed"
     );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The ecology texture (M4 Task 3), as the terrain's fragment reads its riparian byte
+
+const TERRAIN: &str = include_str!("../assets/shaders/terrain.wesl");
+
+const ECOLOGY_ENTRY: &str = r#"
+@group(0) @binding(0) var ecology: texture_2d<f32>;
+@group(0) @binding(1) var<storage, read> field: vec4<f32>;          // (size, spacing, res, 0)
+@group(0) @binding(2) var<storage, read> queries: array<vec4<f32>>;  // (local x, z, 0, 0)
+@group(0) @binding(3) var<storage, read_write> out: array<f32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&queries)) {
+        return;
+    }
+    out[n] = field_riparian(ecology, field, queries[n].xy);
+}
+"#;
+
+/// `terrain.wesl`'s `field_riparian`, cut from the shipped shader, reads the shell's
+/// `ecology_image` (`Rgba8Unorm`, `textureLoad`) as the Rust bilinear of byte 0 / 255 at random
+/// points over the field and past its edges (clamped like the surface codes).
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_riparian_matches_rust() {
+    use timefly::terrain::material::ecology_image;
+    let res = 41u32;
+    let size_m = REGION_SIZE_M;
+    let mut field = rough_field(res, size_m, 3);
+    let mut rng = SplitMix(17);
+    for e in field.ecology.iter_mut() {
+        *e = [(rng.unit() * 255.0) as u8, 2, (rng.unit() * 255.0) as u8, 9];
+    }
+    let spacing = size_m / f64::from(res - 1);
+    let rust = |x: f32, z: f32| -> f32 {
+        let last = (res - 1) as f32;
+        let u = ((x + size_m as f32 * 0.5) / spacing as f32).clamp(0.0, last);
+        let v = ((z + size_m as f32 * 0.5) / spacing as f32).clamp(0.0, last);
+        let (c0, r0) = (u.floor().min(last - 1.0), v.floor().min(last - 1.0));
+        let (fu, fv) = (u - c0, v - r0);
+        let at = |r: f32, c: f32| {
+            f32::from(field.ecology[(r as u32 * res + c as u32) as usize][0]) / 255.0
+        };
+        let top = at(r0, c0) + (at(r0, c0 + 1.0) - at(r0, c0)) * fu;
+        let bottom = at(r0 + 1.0, c0) + (at(r0 + 1.0, c0 + 1.0) - at(r0 + 1.0, c0)) * fu;
+        top + (bottom - top) * fv
+    };
+    let queries: Vec<[f32; 4]> = (0..4096)
+        .map(|_| {
+            let span = size_m as f32 * 1.1;
+            [
+                (rng.unit() - 0.5) * span,
+                (rng.unit() - 0.5) * span,
+                0.0,
+                0.0,
+            ]
+        })
+        .collect();
+
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+        apply_limit_buckets: false,
+    }))
+    .expect("a GPU adapter");
+    let (device, queue) =
+        block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
+    let image = ecology_image(&field);
+    let texture = device.create_texture_with_data(
+        &queue,
+        &wgpu::TextureDescriptor {
+            label: Some("ecology"),
+            size: wgpu::Extent3d {
+                width: res,
+                height: res,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        },
+        wgpu::util::TextureDataOrder::LayerMajor,
+        image.data.as_ref().expect("image data"),
+    );
+    let view = texture.create_view(&Default::default());
+    let src = format!("{}\n{ECOLOGY_ENTRY}", wesl_fn(TERRAIN, "field_riparian"));
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("riparian"),
+        source: wgpu::ShaderSource::Wgsl(src.into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("riparian"),
+        layout: None,
+        module: &module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let field_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("field"),
+        contents: bytemuck::cast_slice(&[size_m as f32, spacing as f32, res as f32, 0.0]),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let query_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("queries"),
+        contents: bytemuck::cast_slice(&queries),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let bytes = (queries.len() * 4) as u64;
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("out"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: field_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: query_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 3,
+                resource: out_buf.as_entire_binding(),
+            },
+        ],
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.dispatch_workgroups((queries.len() as u32).div_ceil(64), 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    read_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    let got: Vec<f32> =
+        bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
+            .to_vec();
+    let mut worst = 0.0f32;
+    for (q, g) in queries.iter().zip(&got) {
+        let want = rust(q[0], q[1]);
+        worst = worst.max((g - want).abs());
+        assert!(
+            (g - want).abs() <= 1e-5,
+            "({}, {}): gpu {g}, rust {want}",
+            q[0],
+            q[1]
+        );
+    }
+    println!("{} riparian reads match, worst {worst:e}", queries.len());
 }

@@ -1,0 +1,151 @@
+//! The continent a point's crust belongs to (M4 design §5.2, "Continents"; plan Task 3): cacti
+//! grow only in the Americas, spurges in Africa and Asia, eucalypts in Australia.
+//!
+//! The rule is a handful of boxes over present-day latitude and longitude
+//! ([`continent_of_present`]), applied to the crust's present-day position: a texel keyed to a
+//! tracked plate ([`LatticeKey::Tracked`]) is placed by its plate-fixed direction, which is where
+//! that crust lies today, so a Cretaceous Sahara is still Africa. Recent eras' texels are
+//! [`LatticeKey::Geographic`], already present-day; crust with no valid plate
+//! ([`LatticeKey::EraFixed`]) is [`Continent::Unknown`]. The boxes are coarse: near a boundary a
+//! plate's edge lands on whichever box holds it today, and drifted crust far from its continent
+//! (a Pangaean interior at 250 Ma) still takes its present-day box.
+
+use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use crate::worldgen::coarse::LatticeKey;
+
+/// A continent, as the ecology field's byte 1 stores it (`Continent as u8`).
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Continent {
+    Unknown,
+    Americas,
+    Africa,
+    Eurasia,
+    Australia,
+    Antarctica,
+}
+
+impl Continent {
+    /// Every continent, in discriminant order (`ALL[i] as usize == i`).
+    pub const ALL: [Continent; 6] = [
+        Continent::Unknown,
+        Continent::Americas,
+        Continent::Africa,
+        Continent::Eurasia,
+        Continent::Australia,
+        Continent::Antarctica,
+    ];
+
+    /// The continent an ecology byte 1 holds (`None` past the last).
+    pub fn from_u8(code: u8) -> Option<Continent> {
+        Continent::ALL.get(usize::from(code)).copied()
+    }
+}
+
+/// The continent at a present-day latitude and longitude (degrees, longitude in −180..=180).
+/// Boxes, the first that holds the point wins:
+/// 1. Antarctica: latitude below −60;
+/// 2. the Americas: longitude in [−170, −30];
+/// 3. Australia: latitude in [−50, −10] and longitude in [110, 180];
+/// 4. Eurasia (Arabia): latitude above 12 and longitude in [35, 60];
+/// 5. Africa: longitude in [−20, 52] and latitude in [−36, 37];
+/// 6. Eurasia: everything else.
+pub fn continent_of_present(lat_deg: f64, lon_deg: f64) -> Continent {
+    let (lat, lon) = (lat_deg, lon_deg);
+    if lat < -60.0 {
+        Continent::Antarctica
+    } else if (-170.0..=-30.0).contains(&lon) {
+        Continent::Americas
+    } else if (-50.0..=-10.0).contains(&lat) && (110.0..=180.0).contains(&lon) {
+        Continent::Australia
+    } else if lat > 12.0 && (35.0..=60.0).contains(&lon) {
+        Continent::Eurasia
+    } else if (-20.0..=52.0).contains(&lon) && (-36.0..=37.0).contains(&lat) {
+        Continent::Africa
+    } else {
+        Continent::Eurasia
+    }
+}
+
+/// The continent of a texel's crust, from its lattice key (module docs).
+pub fn continent_of_key(key: &LatticeKey) -> Continent {
+    let present = match *key {
+        LatticeKey::Geographic(d) => d,
+        LatticeKey::Tracked { plate_fixed, .. } => plate_fixed,
+        LatticeKey::EraFixed(_) => return Continent::Unknown,
+    };
+    let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(present)));
+    continent_of_present(lat, lon)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+    use crate::geodynamics::PlateId;
+
+    #[test]
+    fn continents_of_known_places() {
+        for (place, lat, lon, want) in [
+            ("Tucson", 32.2, -110.9, Continent::Americas),
+            ("the Sahara", 23.0, 12.0, Continent::Africa),
+            ("the Gobi", 43.0, 105.0, Continent::Eurasia),
+            ("Alice Springs", -23.7, 133.9, Continent::Australia),
+            ("Riyadh", 24.7, 46.7, Continent::Eurasia),
+            ("Vostok", -78.5, 106.8, Continent::Antarctica),
+        ] {
+            assert_eq!(continent_of_present(lat, lon), want, "{place}");
+        }
+    }
+
+    /// The boxes' edges and their order: each box's corner points, and the ones just outside.
+    #[test]
+    fn the_boxes_apply_in_order() {
+        use Continent::*;
+        for (lat, lon, want) in [
+            (-60.5, -70.0, Antarctica), // below −60 wins over the Americas
+            (-59.5, -70.0, Americas),
+            (10.0, -170.0, Americas),
+            (10.0, -170.5, Eurasia), // the Bering side of the Pacific
+            (10.0, -30.0, Americas),
+            (10.0, -29.5, Eurasia), // the mid-Atlantic, west of Africa's box
+            (-10.0, 110.0, Australia),
+            (-9.5, 120.0, Eurasia), // Indonesia
+            (-50.0, 180.0, Australia),
+            (12.5, 40.0, Eurasia), // Arabia wins over Africa's box
+            (11.5, 40.0, Africa),  // the Horn of Africa
+            (37.0, -20.0, Africa),
+            (37.5, 10.0, Eurasia), // Sicily
+            (-36.0, 52.0, Africa),
+            (-36.5, 20.0, Eurasia),
+        ] {
+            assert_eq!(continent_of_present(lat, lon), want, "({lat}, {lon})");
+        }
+    }
+
+    /// A tracked key is placed by its plate-fixed (present-day) direction, not where the crust
+    /// stood in the era; a geographic key by its own; an era-fixed key nowhere.
+    #[test]
+    fn keys_place_the_crust_where_it_is_today() {
+        let at = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon)).0;
+        assert_eq!(
+            continent_of_key(&LatticeKey::Geographic(at(32.2, -110.9))),
+            Continent::Americas
+        );
+        assert_eq!(
+            continent_of_key(&LatticeKey::Tracked {
+                plate_id: PlateId(701),
+                plate_fixed: at(23.0, 12.0),
+            }),
+            Continent::Africa
+        );
+        assert_eq!(
+            continent_of_key(&LatticeKey::EraFixed(at(23.0, 12.0))),
+            Continent::Unknown
+        );
+        for c in Continent::ALL {
+            assert_eq!(Continent::from_u8(c as u8), Some(c));
+        }
+        assert_eq!(Continent::from_u8(6), None);
+    }
+}
