@@ -200,3 +200,66 @@ in place of 2,048).
   would have left 22.
 - **Triangles drawn at 2 m.** About 1,240 × 512 = 0.63 M, against 1,165 × 2,048 = 2.4 M at
   32 quads.
+
+### The benches at 16 quads and 20 levels (fix round 2, `f9348bd`)
+
+- **Build.** `release`, label `f9348bd`, byte-identical to the release build of the clean tree at
+  that commit.
+- **Launch.** As in round 1: the scratch `.app` with `open -n -W`, 2560 × 1440 on the 4K monitor
+  at 1×, a fresh `TIMEFLY_LOG_DIR` each, `--keep-going --target-fps 60 --window 2560x1440`.
+- **Load.** The 1-minute load averages at the starts were 9.3 (region run 1, right after the
+  build), 3.2, 1.7 and 2.4. Run 2 of each bench is the one judged.
+
+**Region bench.**
+
+| | Run 1 | Run 2 (judged) | Round 1 run 2 (`e663a68`, 32 quads) |
+|---|---|---|---|
+| Exit, result | FAIL: Sundaland's R14, uncapped p95 17.19 ms (+0.52 ms); its GPU p95 was 11.06 ms | **PASS**, every gate | FAIL: Beringia's R14, p95 17.11 ms |
+| Pacing | uncapped through Sundaland, then display-paced with GPU 1.6 ms (window covered: no main pass) | display-paced with no main pass for Pangaea and the Red Sea (GPU 1.6 ms), then uncapped from the Himalayas on | uncapped through Beringia, then covered |
+| R14, gated regions | six PASS, Sundaland FAIL | all seven PASS | six PASS, Beringia FAIL |
+| Pangaea and Red Sea (reported only) | PASS | PASS | FAIL |
+| R11 (native: reported) | 31.37 ms | 35.99 ms | 28.71 ms |
+| Warm generation (≤ 3,000 ms) | median 866, max 882 ms | median 926, max 942 ms | median 882, max 899 ms |
+| Memory cycles (≤ +10%) | +0.1% | +0.1% | +0.1% |
+
+**Region bench flights** (median / p95 ms) **and GPU frame time** (median / p95 ms):
+
+| Region | Run 2 flight | Run 2 GPU | Round 1 run 2 GPU (32 quads) |
+|---|---|---|---|
+| Himalayas | 9.14 / 11.97 | 8.84 / 11.15 | 12.44 / 14.91 |
+| Indus tributaries | 10.39 / 12.68 | 10.21 / 12.22 | 14.78 / 16.53 |
+| Sundaland | 10.02 / 11.67 | 10.04 / 11.12 | 12.85 / 15.00 |
+| Japan | 9.30 / 11.12 | 9.44 / 10.29 | 11.27 / 14.58 |
+| Beringia | 9.97 / 11.50 | 10.03 / 10.93 | 12.39 / 14.94 |
+| Rockies ice margin | 9.60 / 11.96 | 9.45 / 11.45 | (covered) |
+| Panama | 9.07 / 10.89 | 8.84 / 10.35 | (covered) |
+| Pangaea, run 1 | 13.71 / 15.59 | 13.85 / 15.45 | 19.81 / 21.51 |
+| Red Sea, run 1 | 9.91 / 13.43 | 9.53 / 13.04 | 11.06 / 18.57 |
+
+The GPU medians fell by 19–31% from round 1 to round 2 (Himalayas −29%, Indus −31%, Beringia
+−19%), and every gated flight's p95 is 10.9–12.7 ms against the 16.67 ms rule.
+
+**Journey bench.**
+
+| Gate | Run 1 | Run 2 (judged) |
+|---|---|---|
+| Exit, result | 0, PASS | **0, PASS** |
+| Pacing | uncapped, median 9.90 ms | uncapped, median 9.98 ms |
+| Holds (≤ 3,000 ms) | dives 409–738, hops 41–67, climbs 24–33 ms: PASS | dives 412–727, hops 42–59, climbs 24–33 ms: PASS |
+| Flight per route (uncapped p95 ≤ 16.67 ms) | Andes 10.29 / 14.09, Grand Canyon 9.84 / 12.00, Mt Fuji 8.44 / 14.55: PASS; Pangaea 12.82 / 16.76, FAIL reported only | Andes 10.25 / 14.35, Grand Canyon 9.83 / 14.59, Mt Fuji 8.70 / 10.60: **PASS**; Pangaea 13.06 / 14.67, PASS reported only |
+| GPU frame time per route (median / p95) | Andes 9.77 / 12.11, Pangaea 12.78 / 14.19, Grand Canyon 9.92 / 11.45, Mt Fuji 7.88 / 9.78 | Andes 9.97 / 12.70, Pangaea 13.36 / 14.24, Grand Canyon 9.71 / 11.51, Mt Fuji 8.36 / 9.76 |
+| Swap worst frame (≤ 100 ms) | 18.40 ms | 18.68 ms |
+| Hop memory (≤ +64 MiB over the leg's flight) | worst +51.8 MiB | **worst +29.5 MiB** |
+| Route checks | PASS | PASS |
+| Journey memory cycles (≤ +10%) | Andes −8.5% | Andes +7.4% |
+| Continental pass, 0 ka / 250 Ma (wall ms, reported) | 1,141 / 648 | 1,158 / 651 |
+
+**Against the rivers baseline** (`385bdfc`'s journey runs on the same 4K monitor, uncapped):
+
+- Rivers read Andes 12.85–12.89 / p95 15.52–16.81 ms; R2-3 reads 10.25–10.29 / 14.09–14.35 ms.
+- Rivers' swap worst frames were 20.20–23.01 ms; here they are 18.40–18.68 ms.
+- Rivers' worst hop memory was +30.5 to +41.5 MiB; here it is +29.5 to +51.8 MiB.
+- Holds are within a few milliseconds of rivers'.
+
+**Native verdict under R2-1:** every native region-bench and journey-bench gate passes on the
+judged runs. The web check stays with Task 13's owner Chrome run.
