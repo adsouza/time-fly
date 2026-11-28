@@ -19,8 +19,10 @@
 //!    point's paleolatitude, the era's sea-level anomaly and the picked texel's dryness raise),
 //!    the riparian byte and the effective biome. The continuous bytes are read bilinearly and
 //!    blended between the fields as the heights are.
-//! 3. **The kind** by its share, from another seed stream, and its height uniformly in the
-//!    kind's range from a third; the yaw from a fourth.
+//! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
+//!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
+//!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
+//!    [`variant_height_m`], by the variant the plant draws); the yaw from a fourth.
 //! 4. **Water.** A point in drawn water (`blended_surface_m > blended_height_m + 0.05`) grows
 //!    nothing. Microbial mats and the early stalked plants grow only within [`SHORE_REACH_M`] of
 //!    drawn water ([`near_drawn_water`]).
@@ -47,10 +49,11 @@ use crate::terrain::{
     LodSettings, blend_weight, blended_height_m, blended_surface_m, drawn_ground_m, taps,
 };
 use crate::vegetation::continent::Continent;
+use crate::vegetation::kinds::plant_variant;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
-use crate::vegetation::mix::{ground_factor, plant_mix};
-use crate::vegetation::params::RIPARIAN_GAIN;
+use crate::vegetation::mix::{ground_factor, oasis_trees, plant_mix, variant_height_m};
+use crate::vegetation::params::{OASIS_RIPARIAN, RIPARIAN_GAIN};
 use crate::worldgen::biome::{
     BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
 };
@@ -291,17 +294,20 @@ pub(crate) fn decide_cell(
     if d.keep >= d.p {
         return d;
     }
-    // The kind, by its share.
+    // The kind, by its share (an oasis's own trees where they differ, ruling R9-2).
+    let entries = match oasis_trees(era, biome, continent) {
+        Some(oasis) if class == SizeClass::Tree && riparian >= OASIS_RIPARIAN => oasis,
+        _ => mix.entries,
+    };
     let pick = seed_unit(seed, STREAM_KIND) as f32;
     let mut acc = 0.0;
-    let entry = mix
-        .entries
+    let entry = entries
         .iter()
         .find(|e| {
             acc += e.share;
             pick < acc
         })
-        .or(mix.entries.last())
+        .or(entries.last())
         .expect("a mix that grows has entries");
     d.kind = Some(entry.kind);
     // Water.
@@ -317,7 +323,7 @@ pub(crate) fn decide_cell(
         }
     }
     // Height, turn and seat.
-    let [lo, hi] = entry.height_m;
+    let [lo, hi] = variant_height_m(entry, plant_variant(seed));
     let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
     let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
     let ground = drawn_ground_m(grid, &field.settings, x, z, 0);

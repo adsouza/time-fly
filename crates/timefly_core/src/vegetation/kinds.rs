@@ -38,6 +38,19 @@ pub enum PlantKind {
     Boulder,
 }
 
+/// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
+/// [`plant_variant`] of its kind.
+pub const PLANT_VARIANTS: usize = 3;
+/// The cactus mesh's barrel variant (`plants::meshes::understorey::cactus`), which stands only
+/// [`BARREL_CACTUS_HEIGHT_M`](super::params::BARREL_CACTUS_HEIGHT_M) high (ruling R9-2).
+pub const BARREL_CACTUS_VARIANT: usize = 1;
+
+/// The mesh variant a plant of cell seed `seed` draws: its 24-bit instance seed's high bits, as
+/// the shell's `ScatterInstance::shape(PLANT_VARIANTS)` picks it.
+pub fn plant_variant(seed: u32) -> usize {
+    ((seed & 0xFF_FFFF) >> 12) as usize % PLANT_VARIANTS
+}
+
 /// The four size classes: each has its own lattice, tile size, ranges and caps (plan Global
 /// Constraints).
 #[repr(u8)]

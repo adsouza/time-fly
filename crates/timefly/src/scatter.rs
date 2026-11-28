@@ -241,6 +241,9 @@ pub struct ScatterPool<M: Material = ScatterMaterial> {
     end: usize,
     /// Slots `[0, shown)` may be visible.
     shown: usize,
+    /// The set keeps drawing while being rewritten: the new target extends or truncates the
+    /// one written, so the slots before the cursor already draw it.
+    in_place: bool,
 }
 
 impl<M: Material> ScatterPool<M> {
@@ -260,6 +263,7 @@ impl<M: Material> ScatterPool<M> {
             cursor: 0,
             end: 0,
             shown: 0,
+            in_place: false,
         }
     }
 
@@ -298,10 +302,21 @@ impl<M: Material> ScatterPool<M> {
         self.cursor >= self.end
     }
 
-    /// Starts rewriting the slots to `target`: every slot that may be showing, or will.
+    /// Starts rewriting the slots to `target`: every slot that may be showing, or will. Where
+    /// one set is a prefix of the other (the plants' distance thinning grows and shrinks a set
+    /// that way), the slots they share are not rewritten, and a set that was drawing keeps
+    /// drawing while the rest are written.
     fn retarget(&mut self, target: Arc<[ScatterInstance]>) {
+        let common = self.target.len().min(target.len());
+        let prefix = common > 0 && self.target[..common] == target[..common];
+        if prefix {
+            self.in_place = self.settled() || self.in_place;
+            self.cursor = self.cursor.min(common);
+        } else {
+            self.in_place = false;
+            self.cursor = 0;
+        }
         self.end = self.shown.max(target.len());
-        self.cursor = 0;
         self.target = target;
     }
 
@@ -360,6 +375,7 @@ impl<M: Material> ScatterPool<M> {
             commands.entity(e).despawn();
         }
         (self.cursor, self.end, self.shown) = (0, 0, 0);
+        self.in_place = false;
     }
 }
 
@@ -601,8 +617,9 @@ pub fn update_scatter_pools<M: Material>(
         pool.cursor = writing.end;
         if pool.settled() {
             pool.shown = pool.target.len();
+            pool.in_place = false;
         }
-        visibility.set_if_neq(if pool.settled() {
+        visibility.set_if_neq(if pool.settled() || pool.in_place {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -1164,6 +1181,42 @@ mod tests {
             128
         );
         assert_draws(&mut app, set, &want);
+    }
+
+    /// A set that grows or shrinks as a prefix of the one drawn (the plants' distance thinning,
+    /// M4 Task 9 fix round 1) keeps drawing while its new slots are written: the instances it
+    /// shares with the old set never leave the screen, even when the change takes frames.
+    #[test]
+    fn a_prefix_change_keeps_the_set_shown() {
+        let (mut app, set) = scatter_app();
+        let all = instances(6_000, 9);
+        let first: Arc<[ScatterInstance]> = all[..3_000].into();
+        show(&mut app, set, &first);
+        settle(&mut app, set, 4);
+        let visible = |app: &App| *app.world().get::<Visibility>(set).unwrap();
+        // Grow by 3,000 (two frames of writes): shown every frame.
+        show(&mut app, set, &all);
+        let mut frames = 0;
+        loop {
+            app.update();
+            frames += 1;
+            assert_eq!(visible(&app), Visibility::Inherited, "frame {frames}");
+            if app.world().get::<ScatterPool>(set).unwrap().settled() {
+                break;
+            }
+        }
+        assert!(frames >= 2, "the growth took {frames} frames");
+        assert_draws(&mut app, set, &all);
+        // Shrink to a prefix: shown throughout, the rest hidden.
+        let few: Arc<[ScatterInstance]> = all[..100].into();
+        show(&mut app, set, &few);
+        settle(&mut app, set, 4);
+        assert_eq!(visible(&app), Visibility::Inherited);
+        assert_draws(&mut app, set, &few);
+        // A set that is no prefix is still hidden until written.
+        show(&mut app, set, &instances(3_000, 10));
+        app.update();
+        assert_eq!(visible(&app), Visibility::Hidden);
     }
 
     #[test]

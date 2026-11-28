@@ -6,10 +6,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use bevy::asset::AssetPlugin;
+use bevy::math::Vec4;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly::plants::tiles::{PlantTiles, PlantView, TileKey, needed_tiles};
-use timefly::plants::{PlantMaterial, PlantSettings, PlantTier, add_headless_plant_systems};
+use timefly::plants::thinning::{NO_CAP_M, class_end_m, plant_fade};
+use timefly::plants::tiles::{PlantAssets, PlantTiles, PlantView, TileKey, needed_tiles};
+use timefly::plants::{
+    PlantMaterial, PlantSettings, PlantSurface, PlantTier, add_headless_plant_systems,
+};
 use timefly::region::GenMode;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
@@ -132,69 +136,132 @@ fn tiles_fill_nearest_first() {
     assert!(at(4, -2) < at(0, -2), "east (ahead) before west (behind)");
 }
 
-/// Over a class's cap the nearest tiles show and the farthest are hidden: every shown tile is
-/// nearer than every hidden needed one, the shown instances stay under the cap, and one
-/// warning is logged however long the camera stays.
+/// The trees drawn (fade above 0) in the shown tiles, as `(distance, fade)`, and the trees'
+/// thinning and cap uniform.
+fn drawn_trees(app: &App, camera: DVec3) -> (Vec<(f32, f32)>, Vec4) {
+    let world = app.world();
+    let assets = world.resource::<PlantAssets>();
+    let thin = world
+        .resource::<Assets<PlantMaterial>>()
+        .get(assets.material(SizeClass::Tree, PlantSurface::Foliage))
+        .unwrap()
+        .extension
+        .look
+        .thin;
+    let tier = world.resource::<PlantSettings>().tier;
+    let end = class_end_m(tier, SizeClass::Tree);
+    let mut out = Vec::new();
+    for t in world.resource::<PlantTiles>().placed() {
+        if t.key.class != SizeClass::Tree || !t.shown {
+            continue;
+        }
+        for p in t.plants.iter() {
+            let d = DVec2::new(p.local_m.x - camera.x, p.local_m.z - camera.z).length() as f32;
+            let f = plant_fade(p.seed, d, thin);
+            if f > 0.0 && d < end {
+                out.push((d, f));
+            }
+        }
+    }
+    (out, thin)
+}
+
+/// Ruling R9-1: thinning keeps the densest forest table (rainforest, 400 trees per hectare)
+/// within the native tree cap out to the full 1.2 km range: the cap never binds, every needed
+/// tree tile is placed and shown, and far trees are still drawn.
 #[test]
-fn the_cap_hides_the_farthest_tiles() {
+fn thinning_keeps_the_densest_forest_within_the_cap() {
+    let mut app = plant_app(PlantSettings {
+        tier: PlantTier::Native,
+        mode: GenMode::Parallel,
+        caps: PlantTier::Native.caps(),
+    });
+    let grid = rainforest();
+    let v = view(&grid, 10.0, 10.0, 5.0, DVec2::X);
+    let camera = v.camera_local_m;
+    app.insert_resource(v);
+    settle(&mut app, 4_000);
+    let (drawn, thin) = drawn_trees(&app, camera);
+    let tiles = app.world().resource::<PlantTiles>();
+    let needed = needed_tiles(SizeClass::Tree, 1_200.0, camera, 300.0, DVec2::X).len();
+    let placed = tiles
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Tree && t.shown)
+        .count();
+    let far = drawn.iter().filter(|(d, _)| *d > 1_000.0).count();
+    println!(
+        "{} trees drawn of cap {}, {placed} of {needed} tiles, {far} beyond 1 km, start {} m",
+        drawn.len(),
+        PlantTier::Native.cap(SizeClass::Tree),
+        thin.x
+    );
+    assert!(!tiles.cap_reached(SizeClass::Tree));
+    assert_eq!(tiles.cap_m(SizeClass::Tree), NO_CAP_M);
+    assert!(drawn.len() <= PlantTier::Native.cap(SizeClass::Tree));
+    assert!(drawn.len() > 8_000, "{}", drawn.len());
+    assert_eq!(tiles.drawn(SizeClass::Tree), drawn.len());
+    assert_eq!(placed, needed);
+    assert!(far > 300, "{far} trees beyond 1 km");
+}
+
+/// Where the cap still binds (a cap of 3,000 trees), it fades the farthest instances out by
+/// distance: no drawn tree at or beyond the cap distance, at most the cap drawn, every needed
+/// tile within it shown (no tile hidden), and the edge a circle: trees drawn near it in every
+/// direction. One warning however long the camera stays.
+#[test]
+fn the_cap_fades_the_farthest_instances() {
     let mut caps = PlantTier::Native.caps();
-    caps[SizeClass::Tree as usize] = 9_000;
+    caps[SizeClass::Tree as usize] = 3_000;
     let mut app = plant_app(PlantSettings {
         tier: PlantTier::Native,
         mode: GenMode::Parallel,
         caps,
     });
     let grid = rainforest();
-    app.insert_resource(view(&grid, 10.0, 10.0, 5.0, DVec2::X));
+    let v = view(&grid, 10.0, 10.0, 5.0, DVec2::X);
+    let camera = v.camera_local_m;
+    app.insert_resource(v);
     settle(&mut app, 2_000);
     let warnings = app.world().resource::<PlantTiles>().cap_warnings();
     for _ in 0..10 {
         app.update();
     }
+    let (drawn, thin) = drawn_trees(&app, camera);
     let tiles = app.world().resource::<PlantTiles>();
-    let trees: Vec<_> = tiles
-        .placed()
-        .filter(|t| t.key.class == SizeClass::Tree)
-        .collect();
-    let shown: Vec<_> = trees.iter().filter(|t| t.shown).collect();
-    let hidden: Vec<_> = trees.iter().filter(|t| !t.shown).collect();
-    let count: usize = shown.iter().map(|t| t.plants.len()).sum();
-    println!(
-        "{} tree tiles shown ({count} trees), {} hidden",
-        shown.len(),
-        hidden.len()
-    );
-    assert!(count <= 9_000 && count > 4_000, "{count} trees shown");
-    assert!(!hidden.is_empty(), "the cap should bite");
-    let far_shown = shown.iter().map(|t| t.distance_m).fold(0.0, f64::max);
-    let near_hidden = hidden.iter().map(|t| t.distance_m).fold(f64::MAX, f64::min);
-    assert!(far_shown <= near_hidden, "{far_shown} vs {near_hidden}");
-    // One warning per capped class (the rainforest's shrubs reach theirs too), not one a frame.
-    assert!(tiles.cap_reached(SizeClass::Tree) && !tiles.cap_reached(SizeClass::Ground));
-    let capped = [SizeClass::Tree, SizeClass::Shrub]
-        .iter()
-        .filter(|&&c| tiles.cap_reached(c))
-        .count() as u32;
-    assert_eq!((warnings, tiles.cap_warnings()), (capped, capped));
-    // Tiles beyond the cap's reach are not placed at all: far fewer than the class needs.
-    let needed = needed_tiles(
-        SizeClass::Tree,
-        1_200.0,
-        DVec3::new(10.0, 305.0, 10.0),
-        300.0,
-        DVec2::X,
-    )
-    .len();
+    let cap_m = tiles.cap_m(SizeClass::Tree);
+    println!("{} trees drawn, cap distance {cap_m:.1} m", drawn.len());
+    assert_eq!(thin.z, cap_m);
+    assert!(tiles.cap_reached(SizeClass::Tree) && cap_m < NO_CAP_M);
     assert!(
-        trees.len() < needed / 2,
-        "{} placed of {needed}",
-        trees.len()
+        drawn.len() <= 3_000 && drawn.len() > 2_000,
+        "{}",
+        drawn.len()
     );
-    // The ground plants are under their cap: all shown.
+    assert!(drawn.iter().all(|(d, _)| *d < cap_m));
+    // No tile is hidden for the cap: every placed tree tile the camera needs is shown.
     assert!(
         tiles
             .placed()
-            .filter(|t| t.key.class == SizeClass::Ground)
+            .filter(|t| t.key.class == SizeClass::Tree)
             .all(|t| t.shown)
     );
+    // A circle: in each of 8 directions, a tree drawn beyond 85% of the cap distance.
+    let world = app.world();
+    let mut sectors = [false; 8];
+    for t in world.resource::<PlantTiles>().placed() {
+        if t.key.class != SizeClass::Tree {
+            continue;
+        }
+        for p in t.plants.iter() {
+            let to = DVec2::new(p.local_m.x - camera.x, p.local_m.z - camera.z);
+            let d = to.length() as f32;
+            if plant_fade(p.seed, d, thin) > 0.0 && d > 0.85 * cap_m {
+                let a = to.y.atan2(to.x) + std::f64::consts::PI;
+                sectors[((a / std::f64::consts::TAU * 8.0) as usize).min(7)] = true;
+            }
+        }
+    }
+    assert_eq!(sectors, [true; 8]);
+    assert_eq!(warnings, tiles.cap_warnings());
+    assert_eq!(warnings, 1);
 }

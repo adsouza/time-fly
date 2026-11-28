@@ -695,3 +695,91 @@ fn overlapping_regions_grow_the_same_plants() {
         "{sloped} cells on a ramp, {wet} in drawn water"
     );
 }
+
+/// Ruling R9-2: barrel cacti (the cactus mesh's barrel variant, picked by the seed as the shell
+/// picks it) stand 0.3–1.5 m, while saguaros keep the kind's full range.
+#[test]
+fn barrel_cacti_stand_low() {
+    use crate::vegetation::kinds::{BARREL_CACTUS_VARIANT, plant_variant};
+    let g = grid_with(
+        dir(32.0, -112.5),
+        YearsBp(0.0),
+        BiomeClass::HotDesert,
+        Continent::Americas,
+        60,
+        rolling,
+    );
+    let f = field_of(&g);
+    let (mut barrels, mut tall_saguaros) = (0, 0);
+    for k in 0..40 {
+        let t = tile(64.0 * f64::from(k), 0.0, SizeClass::Shrub);
+        for p in place_tile(&f, SizeClass::Shrub, t) {
+            if p.kind != PlantKind::Cactus {
+                continue;
+            }
+            if plant_variant(p.seed) == BARREL_CACTUS_VARIANT {
+                barrels += 1;
+                assert!((0.3..=1.5).contains(&p.height_m), "{p:?}");
+            } else if p.height_m > 1.5 {
+                tall_saguaros += 1;
+            }
+        }
+    }
+    println!("{barrels} barrels, {tall_saguaros} tall columns");
+    assert!(
+        barrels > 10 && tall_saguaros > 10,
+        "{barrels}, {tall_saguaros}"
+    );
+}
+
+/// Ruling R9-2: in the Americas' hot deserts palms grow only on riparian bands (fan-palm
+/// oases); the open desert's trees are small broadleaf trees (palo verde, mesquite). The Old
+/// World's hot deserts keep their date palms.
+#[test]
+fn american_desert_palms_need_water() {
+    let trees = |continent: Continent, riparian: u8| {
+        let mut g = grid_with(
+            dir(32.0, -112.5),
+            YearsBp(0.0),
+            BiomeClass::HotDesert,
+            continent,
+            60,
+            rolling,
+        );
+        for f in [&mut g.inner, &mut g.apron] {
+            for e in f.ecology.iter_mut() {
+                e[ECOLOGY_RIPARIAN] = riparian;
+            }
+        }
+        let f = field_of(&g);
+        let mut v = Vec::new();
+        for k in 0..30 {
+            let t = tile(256.0 * f64::from(k), 0.0, SizeClass::Tree);
+            v.extend(place_tile(&f, SizeClass::Tree, t));
+        }
+        v
+    };
+    let palms = |v: &[Plant]| v.iter().filter(|p| p.kind == PlantKind::Palm).count();
+    let open = trees(Continent::Americas, 0);
+    assert!(open.len() > 50, "{} trees", open.len());
+    assert_eq!(palms(&open), 0);
+    assert!(
+        open.iter()
+            .all(|p| p.kind == PlantKind::BroadleafTree && p.height_m <= 6.0),
+        "open-desert trees are small broadleaf"
+    );
+    let oasis = trees(Continent::Americas, 255);
+    assert!(
+        palms(&oasis) * 3 > oasis.len(),
+        "{} of {}",
+        palms(&oasis),
+        oasis.len()
+    );
+    let sahara = trees(Continent::Africa, 0);
+    assert!(
+        palms(&sahara) * 5 > sahara.len(),
+        "{} of {}",
+        palms(&sahara),
+        sahara.len()
+    );
+}

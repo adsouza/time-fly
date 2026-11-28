@@ -205,6 +205,14 @@ pub struct PlantLook {
     /// floors its shade; `y`: the hue jitter (± radians); `z`: the value jitter (± share); `w`:
     /// unused.
     pub light: Vec4,
+    /// The distance thinning and the cap (ruling R9-1,
+    /// [`thin_look`](crate::plants::thinning::thin_look)): `x` the thinning start (m; 0 for
+    /// none), `y` its band, `z` the cap distance (m), `w` the cap's band share.
+    pub thin: Vec4,
+    /// The far colour ([`far_look`](crate::plants::thinning::far_look)): `xy` the distances (m)
+    /// over which albedo and normal blend toward the flat canopy colour, `z` the blend at the
+    /// far end (0 for none); `w` unused.
+    pub far: Vec4,
 }
 
 /// The plants' look: the same in every region (each instance's tag carries its biome and era).
@@ -218,6 +226,8 @@ pub fn plant_look() -> PlantLook {
             PLANT_VALUE_JITTER,
             0.0,
         ),
+        thin: crate::plants::thinning::thin_look(0.0, crate::plants::thinning::NO_CAP_M),
+        far: Vec4::new(0.0, 1.0, 0.0, 0.0),
     }
 }
 
@@ -488,7 +498,7 @@ mod tests {
             .into_iter()
             .map(|(n, _)| n)
             .collect();
-        assert_eq!(names, ["sway", "fade", "light"]);
+        assert_eq!(names, ["sway", "fade", "light", "thin", "far"]);
         for part in PlantPart::ALL {
             let name = format!("{part:?}").to_uppercase();
             let line = format!("const PART_{name}: u32 = {}u;", part as u8);

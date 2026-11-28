@@ -127,3 +127,11 @@ pub const GROUND_SNOW_FADE_M: f64 = 150.0;
 /// In dry biomes, trees and shrubs near rivers and lakes gain `× (1 + RIPARIAN_GAIN ·
 /// riparian)`.
 pub const RIPARIAN_GAIN: f32 = 2.0;
+
+/// Barrel cacti stand this high (m), whatever the cactus entry's range (ruling R9-2: drawn at
+/// saguaro height they read as giant eggs); an entry whose range is lower keeps it.
+pub const BARREL_CACTUS_HEIGHT_M: [f32; 2] = [0.3, 1.5];
+
+/// In the Americas' hot deserts, palms grow only where the riparian byte reaches this (fan-palm
+/// oases, ruling R9-2); elsewhere their trees are small broadleaf (palo verde, mesquite).
+pub const OASIS_RIPARIAN: f32 = 0.3;

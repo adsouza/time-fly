@@ -268,12 +268,15 @@ fn a_kinds_pools_draw_the_same_variant_in_both_materials() {
     let tiles = world.resource::<PlantTiles>();
     let mut checked = 0;
     for t in tiles.placed() {
-        for &(key, pool) in &t.pools {
+        for placed in &t.pools {
+            let (key, pool) = (placed.key, placed.entity);
             let set = world.get::<ScatterSet>(pool).unwrap();
             let p = world.get::<ScatterPool<PlantMaterial>>(pool).unwrap();
             let (handles, present) = assets.pool_meshes(&key).unwrap();
             assert_eq!(p.meshes(), handles);
-            assert_eq!(p.material(), assets.material(key.surface));
+            assert_eq!(p.material(), assets.material(t.key.class, key.surface));
+            // The set is a prefix of the pool's thinning-ordered instances.
+            assert_eq!(&set.instances[..], &placed.instances[..placed.shown]);
             let variants = &built[&(key.kind, key.lod)];
             for (v, &has) in present.iter().enumerate() {
                 let part = match key.surface {
@@ -285,7 +288,8 @@ fn a_kinds_pools_draw_the_same_variant_in_both_materials() {
             for i in set.instances.iter() {
                 assert!(present[i.shape(PLANT_VARIANTS)], "{key:?}");
             }
-            sets.insert((t.entity, key), set.instances.clone());
+            // Every instance the pool can draw (its set is the prefix thinning leaves).
+            sets.insert((t.entity, key), placed.instances.clone());
         }
         // Both materials of a kind and LOD hold every instance whose variant has that part.
         for p in t.plants.iter() {
@@ -432,7 +436,7 @@ fn a_hop_clears_the_old_region_plants() {
         .world()
         .resource::<PlantTiles>()
         .placed()
-        .flat_map(|t| t.pools.iter().map(|p| p.1).chain([t.entity]))
+        .flat_map(|t| t.pools.iter().map(|p| p.entity).chain([t.entity]))
         .collect();
     assert!(!old.is_empty());
     enter(&mut app, &b);
@@ -496,19 +500,23 @@ fn placement_never_blocks_a_frame_on_the_web() {
         });
         enter(&mut app, &grid);
         place_camera(&mut app, 0.0, 0.0, 2.0, DVec2::X);
-        let (mut worst, mut busy, mut frames) = (0.0f64, 0, 0);
+        let (mut worst, mut busy, mut frames, mut stream) = (0.0f64, 0, 0, 0.0f64);
         loop {
             app.update();
             frames += 1;
             let tiles = app.world().resource::<PlantTiles>();
             worst = worst.max(tiles.place_ms());
+            stream = stream.max(tiles.stream_ms() - tiles.place_ms());
             busy += usize::from(tiles.place_ms() > 0.5 * WEB_PLANT_BUDGET_MS);
             if tiles.settled() {
                 break;
             }
             assert!(frames < 20_000, "not settled");
         }
-        println!("{frames} frames, {busy} busy, worst {worst:.3} ms");
+        println!(
+            "{frames} frames, {busy} busy, worst {worst:.3} ms placing, \
+             {stream:.3} ms most bookkeeping"
+        );
         // Not vacuous: the work took many frames of the budget.
         assert!(busy > 10, "{busy} busy frames");
         assert_tiles_from(&app, &grid);
@@ -539,7 +547,7 @@ fn recentring_moves_tile_anchors_only() {
             let t = world.resource::<PlantTiles>();
             let mut v: Vec<_> = t
                 .placed()
-                .map(|p| (p.key, p.order, p.pools.iter().map(|x| x.1).collect()))
+                .map(|p| (p.key, p.order, p.pools.iter().map(|x| x.entity).collect()))
                 .collect();
             v.sort_by_key(|x| x.1);
             v
@@ -608,4 +616,117 @@ fn the_canopy_floor_ends_where_the_shrubs_do() {
         assert!(TERRAIN_WESL.contains(line), "{line}");
     }
     assert!(!TERRAIN_WESL.contains("CANOPY_FLOOR_FOOTPRINT_M"));
+}
+
+/// Each drawn plant's fade and whether its pool holds it, for the trees and shrubs of the shown
+/// tiles within 95% of their class's end: `(fade, held, distance)` by seed.
+fn drawn_state(app: &mut App) -> HashMap<u32, (f32, bool)> {
+    use crate::plants::thinning::plant_fade;
+    let camera = app.world().resource::<PlantView>().camera_local_m;
+    let tier = app.world().resource::<PlantSettings>().tier;
+    let world = app.world_mut();
+    let mut held: HashSet<(Entity, u32)> = HashSet::new();
+    {
+        let mut q = world.query::<(&ScatterSet, &ChildOf)>();
+        for (s, parent) in q.iter(world) {
+            for i in s.instances.iter() {
+                held.insert((parent.parent(), i.tag));
+            }
+        }
+    }
+    let assets = world.resource::<PlantAssets>();
+    let materials = world.resource::<Assets<PlantMaterial>>();
+    let mut out = HashMap::new();
+    for t in world.resource::<PlantTiles>().placed().filter(|t| t.shown) {
+        let class = t.key.class;
+        if class == SizeClass::Ground {
+            continue;
+        }
+        let thin = materials
+            .get(assets.material(class, PlantSurface::Solid))
+            .unwrap()
+            .extension
+            .look
+            .thin;
+        let end = crate::plants::thinning::class_end_m(tier, class);
+        for p in t.plants.iter() {
+            let d = DVec2::new(p.local_m.x - camera.x, p.local_m.z - camera.z).length() as f32;
+            if d > 0.95 * end {
+                continue;
+            }
+            let tag = plant_tag(p.biome, p.era, p.seed);
+            out.insert(
+                p.seed,
+                (plant_fade(p.seed, d, thin), held.contains(&(t.entity, tag))),
+            );
+        }
+    }
+    out
+}
+
+/// Ruling R9-1: as the camera moves 0.1 m a frame, every plant whose fade is above 0 is in its
+/// pool's set, and a plant appears or disappears only inside its dither band (its fade then
+/// at most 0.05): no popping, however the prefixes grow and shrink. Placement stays the
+/// camera-independent placement.
+#[test]
+fn instances_fade_continuously_as_the_camera_moves() {
+    let mut app = plant_app(GenMode::Parallel);
+    let grid = finland(YearsBp(0.0), BiomeClass::Boreal);
+    enter(&mut app, &grid);
+    place_camera(&mut app, 0.0, 0.0, 30.0, DVec2::X);
+    settle(&mut app, 2_000);
+    let mut before = drawn_state(&mut app);
+    let (mut toggles, mut banded, mut checked) = (0, 0, 0);
+    for step in 1..=60 {
+        place_camera(&mut app, 0.1 * f64::from(step), 0.0, 30.0, DVec2::X);
+        app.update();
+        let now = drawn_state(&mut app);
+        for (seed, &(fade, held)) in &now {
+            checked += 1;
+            assert!(
+                fade <= 0.0 || held,
+                "step {step}: seed {seed:#x} fades {fade} unheld"
+            );
+            if fade > 0.0 && fade < 1.0 {
+                banded += 1;
+            }
+            if let Some(&(was, was_held)) = before.get(seed) {
+                let (shown, was_shown) = (fade > 0.0 && held, was > 0.0 && was_held);
+                if shown != was_shown {
+                    toggles += 1;
+                    assert!(
+                        was.max(fade) <= 0.05,
+                        "step {step}: seed {seed:#x} popped ({was} -> {fade})"
+                    );
+                }
+            }
+        }
+        before = now;
+    }
+    println!("{checked} checks, {banded} in a band, {toggles} toggles");
+    assert!(banded > 1_000, "{banded} instances in their dither band");
+    assert!(toggles > 0, "nothing crossed its band in 6 m");
+    // Farther, in 5 m strides: the pools' prefixes grow ahead of the camera, so every plant
+    // that shows is still held (past the prefixes' slack, a tenth of each tile's distance).
+    let mut regrown = 0;
+    for stride in 1..=40 {
+        let x = 6.0 + 5.0 * f64::from(stride);
+        place_camera(&mut app, x, 0.0, 30.0, DVec2::X);
+        app.update();
+        for (seed, &(fade, held)) in &drawn_state(&mut app) {
+            assert!(
+                fade <= 0.0 || held,
+                "at {x} m: seed {seed:#x} fades {fade} unheld"
+            );
+        }
+        regrown += app
+            .world()
+            .resource::<PlantTiles>()
+            .placed()
+            .flat_map(|t| t.pools.iter())
+            .filter(|p| p.shown > 0 && p.shown < p.instances.len())
+            .count();
+    }
+    assert!(regrown > 0);
+    assert_tiles_from(&app, &grid);
 }

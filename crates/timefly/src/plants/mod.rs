@@ -7,6 +7,8 @@
 //!   the camera, Bevy's dithered LOD crossfade, palette tinting and base darkening.
 //! - [`meshes`]: every kind's meshes, generated in code: three variants, a full and a low LOD
 //!   (ground kinds one), each split into an opaque and a foliage mesh.
+//! - [`thinning`]: draw-time distance thinning, the per-instance cap fade and the far colour
+//!   blend, so the caps and the ranges agree (ruling R9-1).
 //! - [`tiles`]: the tiles of plants streamed around the camera (placement itself is
 //!   `timefly_core::vegetation::place`, pure), one pool per (kind, LOD, material) a tile holds.
 //!
@@ -15,6 +17,7 @@
 
 pub mod material;
 pub mod meshes;
+pub mod thinning;
 pub mod tiles;
 
 use bevy::prelude::*;

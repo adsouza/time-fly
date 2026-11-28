@@ -24,9 +24,15 @@
 //! - **Ranges.** Each pool's range is dithered ([`plant_range`]): trees and shrubs draw their
 //!   full meshes out to the class's full-mesh range and their low LOD (cards) from there to the
 //!   class's range, sharing one crossfade band; ground plants one LOD out to their range.
-//! - **Caps** ([`PlantTier::cap`]): per class, the nearest tiles show until the next would take
-//!   the class over its cap; it and every farther tile are hidden, with one warning per region,
-//!   and tiles past that distance are not placed until the camera comes nearer.
+//! - **Thinning and caps** (ruling R9-1, [`crate::plants::thinning`]): each class's material
+//!   thins its instances with distance beyond its thinning start, per instance and dithered, so
+//!   the densest forest keeps within the cap ([`PlantTier::cap`]) out to the full range. Each
+//!   pool holds its instances in thinning order and its set is the prefix that can show from
+//!   the tile's nearest point, grown and cut as the camera moves (the scatter pool keeps a set
+//!   drawing across such prefix changes). Where the drawn instances still outnumber the cap, the
+//!   class's cap distance fades the farthest out, per instance and in a circle, with one warning
+//!   per region, and tiles at or beyond it are not placed until the camera comes nearer.
+//!   Whole tiles are never hidden by the cap.
 //! - **Cache.** Placed tiles stay in an LRU of [`CACHE_FACTOR`] × the class's needed set; tiles no
 //!   longer needed are hidden until evicted, their pools returned to the free list.
 //! - **Clearing.** A new grid (`Arc::ptr_eq` fails: a snapshot change or a hop), a
@@ -53,6 +59,9 @@ use timefly_core::worldgen::generate::RegionGrid;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_material, plant_tag};
 use crate::plants::meshes::{PLANT_VARIANTS, PlantLod, plant_lods, plant_meshes};
+use crate::plants::thinning::{
+    NO_CAP_M, class_end_m, drawn_reach_m, far_look, thin_look, thin_start_m,
+};
 use crate::region::{GenMode, RegionSnapshotChanged};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scatter::{
@@ -224,8 +233,8 @@ pub struct PlantView {
     pub heading: DVec2,
 }
 
-/// Domain event: the plant tiles settled after a change, showing `tiles` tiles and `instances`
-/// plants (the benches read it).
+/// Domain event: the plant tiles settled after a change, showing `tiles` tiles and drawing
+/// `instances` plants (thinning and the caps applied; the benches read it).
 #[derive(Message, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct PlantsChanged {
     pub tiles: u32,
@@ -264,6 +273,8 @@ pub struct NeededTile {
     pub key: TileKey,
     pub distance_m: f64,
     pub priority_m: f64,
+    /// How far its nearest point is (m, along the ground).
+    pub near_m: f64,
 }
 
 /// The tiles of `class` within `range_m` plus one tile of the camera, at `camera` (region-local
@@ -297,7 +308,8 @@ pub fn needed_tiles(
                 c.x.clamp(r.min_m[0], r.min_m[0] + size),
                 c.y.clamp(r.min_m[1], r.min_m[1] + size),
             );
-            if nearest.distance(c) > reach {
+            let near_m = nearest.distance(c);
+            if near_m > reach {
                 continue;
             }
             let to = key.centre() - c;
@@ -312,6 +324,7 @@ pub fn needed_tiles(
                 key,
                 distance_m,
                 priority_m,
+                near_m,
             });
         }
     }
@@ -344,17 +357,15 @@ struct VariantHandles {
 #[derive(Resource, Debug)]
 pub struct PlantAssets {
     meshes: HashMap<PoolKey, VariantHandles>,
-    solid: Handle<PlantMaterial>,
-    foliage: Handle<PlantMaterial>,
+    /// One material per class and surface: each class has its own thinning, cap and far colour
+    /// (`PlantLook::thin`, `PlantLook::far`; ruling R9-1).
+    materials: HashMap<(SizeClass, PlantSurface), Handle<PlantMaterial>>,
 }
 
 impl PlantAssets {
-    /// The material of a surface.
-    pub fn material(&self, surface: PlantSurface) -> &Handle<PlantMaterial> {
-        match surface {
-            PlantSurface::Solid => &self.solid,
-            PlantSurface::Foliage => &self.foliage,
-        }
+    /// The material of a class's surface.
+    pub fn material(&self, class: SizeClass, surface: PlantSurface) -> &Handle<PlantMaterial> {
+        &self.materials[&(class, surface)]
     }
 
     /// The mesh list of a pool (one per variant, in variant order) and which variants it draws.
@@ -368,6 +379,7 @@ impl PlantAssets {
 /// Builds every kind's meshes (Task 8) and the opaque and foliage materials over the palette.
 fn load_plant_assets(
     mut commands: Commands,
+    settings: Res<PlantSettings>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<PlantMaterial>>,
@@ -407,8 +419,15 @@ fn load_plant_assets(
             }
         }
     }
-    let solid = materials.add(plant_material(&palette, PlantSurface::Solid));
-    let foliage = materials.add(plant_material(&palette, PlantSurface::Foliage));
+    let mut by_class = HashMap::new();
+    for class in STREAMED_CLASSES {
+        for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
+            let mut m = plant_material(&palette, surface);
+            m.extension.look.thin = thin_look(thin_start_m(settings.tier, class), NO_CAP_M);
+            m.extension.look.far = far_look(settings.tier, class);
+            by_class.insert((class, surface), materials.add(m));
+        }
+    }
     debug!(
         pools = handles.len(),
         ms = format!("{:.1}", start.elapsed().as_secs_f64() * 1e3),
@@ -416,8 +435,7 @@ fn load_plant_assets(
     );
     commands.insert_resource(PlantAssets {
         meshes: handles,
-        solid,
-        foliage,
+        materials: by_class,
     });
 }
 
@@ -436,7 +454,10 @@ pub struct PlacedTile {
     pub plants: Arc<[Plant]>,
     /// The tile's entity (its pools are its children).
     pub entity: Entity,
-    pub pools: Vec<(PoolKey, Entity)>,
+    pub pools: Vec<PlacedPool>,
+    /// Every plant's reach ([`drawn_reach_m`]), region-local `(x, z)` and seed, farthest reach
+    /// first: the plants that can show from a distance are a prefix.
+    pub reach: Vec<(f32, DVec2, u32)>,
     /// The frame it was last needed in.
     pub last_needed: u64,
     pub shown: bool,
@@ -447,8 +468,34 @@ pub struct PlacedTile {
     pub order: u64,
 }
 
+/// One pool of a placed tile: its instances in thinning order (farthest reach first) and their
+/// reaches, and how many of them its set holds now (a prefix: those that can show from the
+/// tile's nearest point, with some slack).
+#[derive(Debug)]
+pub struct PlacedPool {
+    pub key: PoolKey,
+    pub entity: Entity,
+    pub instances: Arc<[ScatterInstance]>,
+    pub reach: Vec<f32>,
+    pub shown: usize,
+}
+
+impl PlacedPool {
+    /// How many instances the set should hold for a camera `near_m` from the tile's nearest
+    /// point, if that differs from what it holds: every instance that can show (reach beyond
+    /// `near_m`) and those that soon may (beyond `0.9 near_m`); and it is cut back only once it
+    /// holds more than those that can show from `1.25 near_m` plus 32.
+    fn wanted(&self, near_m: f32) -> Option<usize> {
+        let count = |d: f32| self.reach.partition_point(|&r| r > d);
+        let need = count(near_m);
+        let roomy = count(1.25 * near_m) + 32;
+        let target = count(0.9 * near_m).max(need);
+        (target != self.shown && (need > self.shown || self.shown > roomy)).then_some(target)
+    }
+}
+
 /// The streamed plant tiles (module docs).
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct PlantTiles {
     grid: Option<Arc<RegionGrid>>,
     tiles: HashMap<TileKey, PlacedTile>,
@@ -459,11 +506,40 @@ pub struct PlantTiles {
     placed_count: u64,
     cap_warned: [bool; 4],
     cap_warnings: u32,
+    /// Each class's cap distance (m; [`NO_CAP_M`] while it does not bind), as its materials
+    /// hold it; NaN until written for this region, so the first frame writes it.
+    cap_m: [f32; 4],
+    /// Each class's instances drawn last frame (their fade above 0, the cap's included).
+    drawn: [usize; 4],
     /// After a snapshot change, the spec of the grid placement waits for.
     awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
     dirty: bool,
     settled: bool,
     place_ms: f64,
+    stream_ms: f64,
+}
+
+impl Default for PlantTiles {
+    fn default() -> Self {
+        PlantTiles {
+            grid: None,
+            tiles: HashMap::new(),
+            placing: HashMap::new(),
+            free: HashMap::new(),
+            free_root: None,
+            frame: 0,
+            placed_count: 0,
+            cap_warned: [false; 4],
+            cap_warnings: 0,
+            cap_m: [f32::NAN; 4],
+            drawn: [0; 4],
+            awaiting: None,
+            dirty: false,
+            settled: false,
+            place_ms: 0.0,
+            stream_ms: 0.0,
+        }
+    }
 }
 
 impl PlantTiles {
@@ -483,9 +559,16 @@ impl PlantTiles {
         self.settled
     }
 
-    /// How long the last frame spent placing on the main thread (ms).
+    /// How long the last frame spent placing on the main thread (ms): stepping and installing
+    /// placements and starting new ones, not the tiles' bookkeeping.
     pub fn place_ms(&self) -> f64 {
         self.place_ms
+    }
+
+    /// How long the last frame's streaming took in all (ms): placing, plus the needed tiles,
+    /// the thinning prefixes, the cap and the cache.
+    pub fn stream_ms(&self) -> f64 {
+        self.stream_ms
     }
 
     /// Cap warnings logged (one per class per region).
@@ -496,6 +579,17 @@ impl PlantTiles {
     /// Whether `class` reached its cap in this region.
     pub fn cap_reached(&self, class: SizeClass) -> bool {
         self.cap_warned[class as usize]
+    }
+
+    /// The cap distance of `class` its materials hold (m; [`NO_CAP_M`] while it does not
+    /// bind): no instance at or beyond it shows.
+    pub fn cap_m(&self, class: SizeClass) -> f32 {
+        self.cap_m[class as usize]
+    }
+
+    /// The instances of `class` drawn last frame (fade above 0).
+    pub fn drawn(&self, class: SizeClass) -> usize {
+        self.drawn[class as usize]
     }
 
     /// The grid the tiles come from.
@@ -579,6 +673,7 @@ fn stream_plant_tiles(
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut changed: MessageWriter<PlantsChanged>,
     pools: Query<&ScatterPool<PlantMaterial>>,
+    mut materials: ResMut<Assets<PlantMaterial>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
@@ -662,7 +757,8 @@ fn stream_plant_tiles(
                 Placing::Steps(_) => true,
             });
             for (key, plants) in finished {
-                tiles.install(&mut commands, &assets, &settings, key, plants);
+                let near = near_of(&needed, key);
+                tiles.install(&mut commands, &assets, &settings, key, plants, near);
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -688,9 +784,17 @@ fn stream_plant_tiles(
         ),
     }
 
-    // Who shows (the caps), and how far each class may be placed.
-    let cutoff = tiles.update_visibility(&mut commands, &settings.caps);
-    let within = |t: &NeededTile| cutoff[t.key.class as usize].is_none_or(|d| t.distance_m < d);
+    // Who shows; each shown tile's pools thinned to what can show from its nearest point; the
+    // drawn instances counted, and each class's cap distance set (ruling R9-1). Tiles at or
+    // beyond the cap distance are not placed.
+    // The placement's own time so far: the frame's time box counts placing, not the
+    // bookkeeping below.
+    let placed_for = start.elapsed();
+    tiles.show_needed(&mut commands);
+    let camera_xz = DVec2::new(camera.x, camera.z);
+    tiles.thin_and_cap(&mut commands, &assets, &settings, &mut materials, camera_xz);
+    let cap_m = tiles.cap_m;
+    let within = |t: &NeededTile| t.near_m < f64::from(cap_m[t.key.class as usize]);
     let wanted: HashMap<TileKey, NeededTile> = needed
         .iter()
         .filter(|t| within(t))
@@ -699,6 +803,7 @@ fn stream_plant_tiles(
     // Placements no longer wanted are dropped (a task is cancelled with it).
     tiles.placing.retain(|k, _| wanted.contains_key(k));
     // New placements, by priority.
+    let creating = Instant::now();
     for t in needed.iter().filter(|t| within(t)) {
         if tiles.placing.len() >= MAX_TILES_IN_FLIGHT {
             break;
@@ -718,7 +823,7 @@ fn stream_plant_tiles(
             // Time-boxed: a new placer (its tile's boundary projected) only within the budget,
             // or when none is in flight.
             GenMode::Budgeted { budget }
-                if !tiles.placing.is_empty() && start.elapsed() >= budget =>
+                if !tiles.placing.is_empty() && placed_for + creating.elapsed() >= budget =>
             {
                 break;
             }
@@ -729,8 +834,9 @@ fn stream_plant_tiles(
         };
         tiles.placing.insert(t.key, placing);
     }
+    tiles.place_ms = (placed_for + creating.elapsed()).as_secs_f64() * 1e3;
     tiles.evict(&mut commands, &needed_per_class);
-    tiles.place_ms = start.elapsed().as_secs_f64() * 1e3;
+    tiles.stream_ms = start.elapsed().as_secs_f64() * 1e3;
 
     // Settled: nothing placing, every wanted tile placed, every shown pool settled.
     let settled = tiles.placing.is_empty()
@@ -738,19 +844,28 @@ fn stream_plant_tiles(
         && tiles.tiles.values().filter(|t| t.shown).all(|t| {
             t.pools
                 .iter()
-                .all(|(_, e)| pools.get(*e).is_ok_and(|p| p.settled()))
+                .all(|p| pools.get(p.entity).is_ok_and(|p| p.settled()))
         });
     tiles.settled = settled;
     if settled && tiles.dirty {
         tiles.dirty = false;
-        let shown = tiles.tiles.values().filter(|t| t.shown);
-        let (n, instances) =
-            shown.fold((0u32, 0u32), |(n, i), t| (n + 1, i + t.plants.len() as u32));
+        // The instances drawn (thinning and the caps applied), not those placed.
+        let n = tiles.tiles.values().filter(|t| t.shown).count() as u32;
+        let instances = tiles.drawn.iter().sum::<usize>() as u32;
         changed.write(PlantsChanged {
             tiles: n,
             instances,
         });
     }
+}
+
+/// How far a needed tile's nearest point is (m; far for one no longer needed).
+#[cfg(not(target_arch = "wasm32"))]
+fn near_of(needed: &[NeededTile], key: TileKey) -> f32 {
+    needed
+        .iter()
+        .find(|t| t.key == key)
+        .map_or(f32::MAX, |t| t.near_m as f32)
 }
 
 /// Steps the time-boxed placers nearest (by priority) first, and installs each as it finishes,
@@ -789,7 +904,14 @@ fn place_budgeted(
             && let Some(Placing::Steps(placer)) = tiles.placing.remove(&t.key)
         {
             worked = true;
-            tiles.install(commands, assets, settings, t.key, placer.finish());
+            tiles.install(
+                commands,
+                assets,
+                settings,
+                t.key,
+                placer.finish(),
+                t.near_m as f32,
+            );
         }
     }
 }
@@ -808,6 +930,8 @@ impl PlantTiles {
         self.grid = None;
         self.placed_count = 0;
         self.cap_warned = [false; 4];
+        self.cap_m = [f32::NAN; 4];
+        self.drawn = [0; 4];
         self.dirty = true;
         self.settled = false;
     }
@@ -833,9 +957,11 @@ impl PlantTiles {
         settings: &PlantSettings,
         key: TileKey,
         plants: Vec<Plant>,
+        near_m: f32,
     ) {
         let rect = key.rect();
         let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);
+        let start = thin_start_m(settings.tier, key.class);
         let entity = commands
             .spawn((
                 Name::new("Plant tile"),
@@ -843,6 +969,15 @@ impl PlantTiles {
                 Visibility::Hidden,
             ))
             .id();
+        // Every plant's reach, farthest first: thinning drops them from the end.
+        let mut reach: Vec<(f32, DVec2, u32)> = plants
+            .iter()
+            .map(|p| {
+                let at = DVec2::new(p.local_m.x, p.local_m.z);
+                (drawn_reach_m(p.seed, start), at, p.seed)
+            })
+            .collect();
+        reach.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.2.cmp(&b.2)));
         let mut by_kind: BTreeMap<u8, Vec<&Plant>> = BTreeMap::new();
         for p in &plants {
             by_kind.entry(p.kind as u8).or_default().push(p);
@@ -850,35 +985,47 @@ impl PlantTiles {
         let mut pools = Vec::new();
         for (kind, group) in &by_kind {
             let kind = PlantKind::ALL[usize::from(*kind)];
-            let drawn: Vec<ScatterInstance> = group
+            let mut drawn: Vec<(f32, ScatterInstance)> = group
                 .iter()
-                .map(|p| ScatterInstance {
-                    translation: (p.local_m - anchor).as_vec3(),
-                    scale: p.height_m,
-                    yaw: p.yaw,
-                    tag: plant_tag(p.biome, p.era, p.seed),
+                .map(|p| {
+                    let i = ScatterInstance {
+                        translation: (p.local_m - anchor).as_vec3(),
+                        scale: p.height_m,
+                        yaw: p.yaw,
+                        tag: plant_tag(p.biome, p.era, p.seed),
+                    };
+                    (drawn_reach_m(p.seed, start), i)
                 })
                 .collect();
+            drawn.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.tag.cmp(&b.1.tag)));
             for &lod in plant_lods(kind) {
                 for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
                     let pool_key = PoolKey { kind, lod, surface };
                     let Some(v) = assets.meshes.get(&pool_key) else {
                         continue;
                     };
-                    let instances: Arc<[ScatterInstance]> = drawn
+                    let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) = drawn
                         .iter()
-                        .filter(|i| v.present[i.shape(PLANT_VARIANTS)])
+                        .filter(|(_, i)| v.present[i.shape(PLANT_VARIANTS)])
                         .copied()
-                        .collect();
+                        .unzip();
                     if instances.is_empty() {
                         continue;
                     }
+                    let mut placed = PlacedPool {
+                        key: pool_key,
+                        entity: Entity::PLACEHOLDER,
+                        instances: instances.into(),
+                        reach,
+                        shown: usize::MAX,
+                    };
+                    placed.shown = placed.wanted(near_m).unwrap_or(0);
                     let set = ScatterSet {
                         kind: ScatterKind::Plants,
-                        instances,
+                        instances: placed.instances[..placed.shown].into(),
                     };
                     let at = ScatterAnchor { local_m: anchor };
-                    let pool = match self.free.get_mut(&pool_key).and_then(Vec::pop) {
+                    placed.entity = match self.free.get_mut(&pool_key).and_then(Vec::pop) {
                         Some(e) => {
                             commands.entity(e).insert((set, at, ChildOf(entity)));
                             e
@@ -890,7 +1037,7 @@ impl PlantTiles {
                                 at,
                                 ScatterPool::new(
                                     v.handles.clone(),
-                                    assets.material(surface).clone(),
+                                    assets.material(key.class, surface).clone(),
                                     plant_range(settings.tier, key.class, lod),
                                 )
                                 .with_chunk(PLANT_POOL_CHUNK),
@@ -898,7 +1045,7 @@ impl PlantTiles {
                             ))
                             .id(),
                     };
-                    pools.push((pool_key, pool));
+                    pools.push(placed);
                 }
             }
         }
@@ -911,6 +1058,7 @@ impl PlantTiles {
                 plants: plants.into(),
                 entity,
                 pools,
+                reach,
                 last_needed: self.frame,
                 shown: false,
                 distance_m: f64::MAX,
@@ -921,53 +1069,10 @@ impl PlantTiles {
         self.dirty = true;
     }
 
-    /// Shows the needed tiles of each class nearest first while the class stays within its
-    /// cap; hides the rest, and every tile not needed this frame. Returns, per class, the
-    /// distance from which the cap hides tiles (`None` where it does not bite).
-    fn update_visibility(
-        &mut self,
-        commands: &mut Commands,
-        caps: &[usize; 4],
-    ) -> [Option<f64>; 4] {
-        let mut cutoff = [None; 4];
-        let mut by_class: [Vec<TileKey>; 4] = Default::default();
-        for t in self.tiles.values() {
-            if t.last_needed == self.frame {
-                by_class[t.key.class as usize].push(t.key);
-            }
-        }
-        let mut want: HashMap<TileKey, bool> = HashMap::new();
-        for (c, keys) in by_class.iter_mut().enumerate() {
-            keys.sort_by(|a, b| {
-                let (ta, tb) = (&self.tiles[a], &self.tiles[b]);
-                ta.distance_m
-                    .total_cmp(&tb.distance_m)
-                    .then((a.ix, a.iz).cmp(&(b.ix, b.iz)))
-            });
-            let mut count = 0usize;
-            for k in keys.iter() {
-                let t = &self.tiles[k];
-                let fits = cutoff[c].is_none() && count + t.plants.len() <= caps[c];
-                if fits {
-                    count += t.plants.len();
-                } else if cutoff[c].is_none() {
-                    cutoff[c] = Some(t.distance_m);
-                    if !self.cap_warned[c] {
-                        self.cap_warned[c] = true;
-                        self.cap_warnings += 1;
-                        warn!(
-                            class = ?SizeClass::ALL[c],
-                            cap = caps[c],
-                            from_m = format!("{:.0}", t.distance_m),
-                            "plant cap reached; the farthest tiles are hidden"
-                        );
-                    }
-                }
-                want.insert(*k, fits);
-            }
-        }
+    /// Shows the tiles needed this frame and hides the rest (cached, or no longer needed).
+    fn show_needed(&mut self, commands: &mut Commands) {
         for t in self.tiles.values_mut() {
-            let show = want.get(&t.key).copied().unwrap_or(false);
+            let show = t.last_needed == self.frame;
             if show != t.shown {
                 t.shown = show;
                 self.dirty = true;
@@ -978,7 +1083,84 @@ impl PlantTiles {
                 });
             }
         }
-        cutoff
+    }
+
+    /// Distance thinning and the cap (ruling R9-1). Each shown tile's pools hold the prefix of
+    /// their instances that can show from the tile's nearest point ([`PlacedPool::wanted`]).
+    /// Each class's drawn instances (fade above 0 at their distance from `camera`, within the
+    /// class's end) are counted; where they outnumber the cap, the cap distance is the
+    /// cap-plus-first nearest one's, so no more than the cap are nearer, and the class's
+    /// materials fade instances out inside it. The materials' value shrinks at once and grows
+    /// only by more than 2 m, so a moving camera rarely rewrites them.
+    fn thin_and_cap(
+        &mut self,
+        commands: &mut Commands,
+        assets: &PlantAssets,
+        settings: &PlantSettings,
+        materials: &mut Assets<PlantMaterial>,
+        camera: DVec2,
+    ) {
+        let mut distances: [Vec<f32>; 4] = Default::default();
+        for t in self.tiles.values_mut().filter(|t| t.shown) {
+            let c = t.key.class as usize;
+            let r = t.key.rect();
+            let nearest = DVec2::new(
+                camera.x.clamp(r.min_m[0], r.min_m[0] + r.size_m),
+                camera.y.clamp(r.min_m[1], r.min_m[1] + r.size_m),
+            );
+            let near = nearest.distance(camera) as f32;
+            for pool in &mut t.pools {
+                if let Some(n) = pool.wanted(near) {
+                    pool.shown = n;
+                    commands.entity(pool.entity).insert(ScatterSet {
+                        kind: ScatterKind::Plants,
+                        instances: pool.instances[..n].into(),
+                    });
+                }
+            }
+            let end = class_end_m(settings.tier, t.key.class);
+            for &(reach, at, _) in t.reach.iter().take_while(|r| r.0 > near) {
+                let d = at.distance(camera) as f32;
+                if d < reach.min(end) {
+                    distances[c].push(d);
+                }
+            }
+        }
+        for class in STREAMED_CLASSES {
+            let c = class as usize;
+            let cap = settings.caps[c];
+            let d = &mut distances[c];
+            let desired = if d.len() > cap {
+                *d.select_nth_unstable_by(cap, f32::total_cmp).1
+            } else {
+                NO_CAP_M
+            };
+            let current = self.cap_m[c];
+            let next = if current.is_nan() || desired < current || desired > current + 2.0 {
+                desired
+            } else {
+                current
+            };
+            if next.to_bits() != current.to_bits() {
+                self.cap_m[c] = next;
+                for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
+                    if let Some(mut m) = materials.get_mut(assets.material(class, surface)) {
+                        m.extension.look.thin.z = next;
+                    }
+                }
+            }
+            if desired < NO_CAP_M && !self.cap_warned[c] {
+                self.cap_warned[c] = true;
+                self.cap_warnings += 1;
+                warn!(
+                    ?class,
+                    cap,
+                    from_m = format!("{desired:.0}"),
+                    "plant cap reached; the farthest instances fade out"
+                );
+            }
+            self.drawn[c] = d.iter().filter(|&&x| x < self.cap_m[c]).count();
+        }
     }
 
     /// Keeps each class's placed tiles within [`CACHE_FACTOR`] × its needed set: the tiles least
@@ -1005,9 +1187,9 @@ impl PlantTiles {
                     continue;
                 };
                 let root = self.free_root(commands);
-                for (pool_key, pool) in t.pools {
-                    commands.entity(pool).insert(ChildOf(root));
-                    self.free.entry(pool_key).or_default().push(pool);
+                for pool in t.pools {
+                    commands.entity(pool.entity).insert(ChildOf(root));
+                    self.free.entry(pool.key).or_default().push(pool.entity);
                 }
                 commands.entity(t.entity).despawn();
                 self.dirty = true;

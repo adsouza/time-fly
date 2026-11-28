@@ -46,6 +46,13 @@ struct PlantLook {
     // x: the least light (exposure applied) a surface shows; y: hue jitter (± radians);
     // z: value jitter (± share).
     light: vec4<f32>,
+    // Distance thinning and the cap (ruling R9-1, plants/thinning.rs): x the thinning start (m;
+    // 0 for none), y its band (± share of an instance's threshold), z the cap distance (m), w
+    // the cap's band (share of it, inside it).
+    thin: vec4<f32>,
+    // The far colour: albedo and normal blend toward the flat canopy colour over x..y (m), z at
+    // the far end (0 for none).
+    far: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var palette: texture_2d<f32>;
@@ -73,6 +80,9 @@ const BASE_SHADE_HEIGHT: f32 = 0.15;
 
 // `SWAY_SALT` in plants/material.rs.
 const SWAY_SALT: u32 = 0x5a170b1du;
+
+// `THIN_SALT` in plants/thinning.rs.
+const THIN_SALT: u32 = 0x7a1c3e95u;
 
 // `PLANT_SAMPLES` in plants/material.rs: foliage coverage is dithered over this many samples
 // (the region camera's MSAA; with fewer, the extra bits are ignored).
@@ -106,6 +116,10 @@ struct PlantVertexOutput {
     @location(6) card: f32,
     @if(VISIBILITY_RANGE_DITHER)
     @location(7) @interpolate(flat) visibility_range_dither: i32,
+    // How much of the instance shows (its distance thinning and the cap), and its horizontal
+    // distance from the camera (m).
+    @location(8) @interpolate(flat) fade: f32,
+    @location(9) @interpolate(flat) distance: f32,
 }
 
 // The fragment's output: the colour, and the samples it covers (foliage's coverage).
@@ -141,6 +155,23 @@ fn sway_offset(t: f32, seed: u32, weight: f32, amplitude: f32) -> vec2<f32> {
     return vec2<f32>(cos(turn), sin(turn)) * (weight * weight * amplitude * s);
 }
 
+// `thin_unit` in plants/thinning.rs: an instance's thinning fraction in (0, 1).
+fn thin_unit(seed: u32) -> f32 {
+    return (f32(pcg(seed ^ THIN_SALT) >> 8u) + 0.5) / 16777216.0;
+}
+
+// `plant_fade` in plants/thinning.rs: how much of the instance of `seed` shows at horizontal
+// distance `d` (m): whole until its own threshold `start / sqrt(u)`, fading over ± the band,
+// times the cap's fade (inside the cap distance).
+fn plant_fade(seed: u32, d: f32) -> f32 {
+    var f = 1.0;
+    if look.thin.x > 0.0 {
+        let t = look.thin.x / sqrt(thin_unit(seed));
+        f = 1.0 - smoothstep(t * (1.0 - look.thin.y), t * (1.0 + look.thin.y), d);
+    }
+    return f * (1.0 - smoothstep(look.thin.z * (1.0 - look.thin.w), look.thin.z, d));
+}
+
 @vertex
 fn vertex(in: Vertex) -> PlantVertexOutput {
     let world_from_local = get_world_from_local(in.instance_index);
@@ -160,6 +191,10 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     out.instance_index = in.instance_index;
     out.part = u32(round(in.color.r * 255.0));
     out.card = in.color.b;
+    // The instance's distance and fade, at its origin, so the whole plant fades as one.
+    let origin = world_from_local[3].xz - view.world_position.xz;
+    out.distance = length(origin);
+    out.fade = plant_fade(seed, out.distance);
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
@@ -224,10 +259,14 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let era = min((tag >> 24u) & 7u, 5u);
     let seed = tag & 0xFFFFFFu;
     var mask = 0xFFFFFFFFu;
+    // Thinned or capped out: dithered away whole (foliage through its coverage below).
+    if !(MASKED && is_foliage(in.part)) && pixel_dither(in.position.xy) >= in.fade {
+        discard;
+    }
     if MASKED && is_foliage(in.part) {
         let distance = length(in.world_position.xyz - view.world_position);
         let shape = select(1.0, card_coverage(in.uv, seed), in.card > 0.5);
-        let coverage = shape * smoothstep(look.fade.x, look.fade.y, distance);
+        let coverage = shape * smoothstep(look.fade.x, look.fade.y, distance) * in.fade;
         let n = u32(floor(coverage * f32(PLANT_SAMPLES) + pixel_dither(in.position.xy)));
         if n == 0u {
             discard;
@@ -239,7 +278,11 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let grounded = in.part == PART_BARK || in.part == PART_ROCK || in.part == PART_GRASS;
     let shade = select(1.0, base_shade(in.height), grounded);
     let base = part_colour(in.part, biome, era);
-    let albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
+    // Far away the plant takes the terrain's painted canopy look: the flat canopy colour, lit
+    // as level ground (ruling R9-1), so thinning forest melts into the paint.
+    let far = smoothstep(look.far.x, look.far.y, in.distance) * look.far.z;
+    let near_albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
+    let albedo = mix(near_albedo, part_colour(PART_LEAF, biome, era), far);
 
     var mesh: VertexOutput;
     mesh.position = in.position;
@@ -260,6 +303,9 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
+    // After the double-sided flip, so a card's back face turns up too.
+    pbr_input.N = normalize(mix(pbr_input.N, vec3<f32>(0.0, 1.0, 0.0), far));
+    pbr_input.world_normal = normalize(mix(pbr_input.world_normal, vec3<f32>(0.0, 1.0, 0.0), far));
     var color = apply_pbr_lighting(pbr_input);
     color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);
     var out: PlantFragmentOutput;

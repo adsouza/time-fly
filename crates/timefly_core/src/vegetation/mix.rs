@@ -131,10 +131,12 @@ pub fn plant_mix(
             } else {
                 1.0
             };
-            ClassMix::of(
-                tree_per_ha(biome) * share * thinning,
-                tables::trees(era, biome, ma),
-            )
+            let entries = if american_desert(era, biome, continent) {
+                tables::AMERICAN_DESERT_TREES
+            } else {
+                tables::trees(era, biome, ma)
+            };
+            ClassMix::of(tree_per_ha(biome) * share * thinning, entries)
         }
         SizeClass::Shrub => ClassMix::of(
             shrub_per_ha(biome) * share,
@@ -152,6 +154,42 @@ pub fn plant_mix(
         SizeClass::Boulder => {
             ClassMix::of(BOULDER_PER_HA * rock_exposure(era, biome), tables::BOULDERS)
         }
+    }
+}
+
+/// A Modern hot desert in the Americas (ruling R9-2): open-desert trees are small broadleaf,
+/// palms grow only in oases ([`oasis_trees`]).
+fn american_desert(era: VegetationEra, biome: BiomeClass, continent: Continent) -> bool {
+    era == VegetationEra::Modern
+        && effective_biome(era, biome) == BiomeClass::HotDesert
+        && continent == Continent::Americas
+}
+
+/// The tree entries where the riparian byte reaches
+/// [`OASIS_RIPARIAN`](super::params::OASIS_RIPARIAN), where they differ from [`plant_mix`]'s:
+/// the Americas' hot-desert oases, fan palms among broadleaf trees (ruling R9-2). Same density.
+pub fn oasis_trees(
+    era: VegetationEra,
+    biome: BiomeClass,
+    continent: Continent,
+) -> Option<&'static [MixEntry]> {
+    american_desert(era, biome, continent).then_some(tables::AMERICAN_OASIS_TREES)
+}
+
+/// The height range a plant of `entry` drawing mesh `variant` takes: the entry's, but barrel
+/// cacti ([`BARREL_CACTUS_VARIANT`](super::kinds::BARREL_CACTUS_VARIANT)) at most
+/// [`BARREL_CACTUS_HEIGHT_M`](super::params::BARREL_CACTUS_HEIGHT_M) (ruling R9-2).
+pub fn variant_height_m(entry: &MixEntry, variant: usize) -> [f32; 2] {
+    use crate::vegetation::kinds::BARREL_CACTUS_VARIANT;
+    use crate::vegetation::params::BARREL_CACTUS_HEIGHT_M;
+    if entry.kind == PlantKind::Cactus && variant == BARREL_CACTUS_VARIANT {
+        let [lo, hi] = entry.height_m;
+        [
+            lo.min(BARREL_CACTUS_HEIGHT_M[0]),
+            hi.min(BARREL_CACTUS_HEIGHT_M[1]),
+        ]
+    } else {
+        entry.height_m
     }
 }
 
@@ -227,6 +265,13 @@ mod tables {
     }
 
     pub(super) const BOULDERS: &[MixEntry] = &[e(Boulder, 1.0, 0.3, 2.5)];
+
+    /// The Americas' open hot desert (ruling R9-2): palo verde and mesquite, as small
+    /// broadleaf trees.
+    pub(super) const AMERICAN_DESERT_TREES: &[MixEntry] = &[e(BroadleafTree, 1.0, 2.0, 6.0)];
+    /// Its oases: fan palms among the broadleaf trees.
+    pub(super) const AMERICAN_OASIS_TREES: &[MixEntry] =
+        &[e(Palm, 0.6, 6.0, 15.0), e(BroadleafTree, 0.4, 3.0, 8.0)];
 
     // Shared ground covers before grass.
     const MOSS_WET: &[MixEntry] = &[e(Moss, 1.0, 0.02, 0.12)];
@@ -714,6 +759,65 @@ mod tests {
             assert!(share_of(&shrubs, PlantKind::Fern) > 0.0);
             assert!(share_of(&shrubs, PlantKind::SeedFern) > 0.0);
         }
+    }
+
+    /// Ruling R9-2's tables: the Americas' open hot desert grows small broadleaf trees, its
+    /// oases fan palms with them; no other place has oasis trees; barrel cacti stand low.
+    #[test]
+    fn american_deserts_have_oases() {
+        use crate::vegetation::kinds::{BARREL_CACTUS_VARIANT, kind_allowed};
+        let open = mix(
+            0.0,
+            BiomeClass::HotDesert,
+            Continent::Americas,
+            SizeClass::Tree,
+        );
+        assert_eq!(share_of(&open, PlantKind::Palm), 0.0);
+        assert!(open.entries.iter().all(|e| e.height_m[1] <= 6.0));
+        let (era, age) = at_ma(0.0);
+        let oasis = oasis_trees(era, BiomeClass::HotDesert, Continent::Americas).unwrap();
+        let total: f32 = oasis.iter().map(|e| e.share).sum();
+        assert!((total - 1.0).abs() < 1e-6);
+        for e in oasis {
+            assert!(kind_allowed(e.kind, era, Continent::Americas, age), "{e:?}");
+        }
+        assert!(oasis.iter().any(|e| e.kind == PlantKind::Palm));
+        for c in Continent::ALL {
+            for b in BiomeClass::ALL {
+                for ma in [0.0, 50.0, 200.0] {
+                    let (era, _) = at_ma(ma);
+                    let american = c == Continent::Americas
+                        && b == BiomeClass::HotDesert
+                        && era == VegetationEra::Modern;
+                    assert_eq!(
+                        oasis_trees(era, b, c).is_some(),
+                        american,
+                        "{c:?} {b:?} {ma}"
+                    );
+                }
+            }
+        }
+        // The Sahara keeps its date palms.
+        let sahara = mix(
+            0.0,
+            BiomeClass::HotDesert,
+            Continent::Africa,
+            SizeClass::Tree,
+        );
+        assert!(share_of(&sahara, PlantKind::Palm) > 0.0);
+        // Barrels: 0.3-1.5 m from a saguaro-high entry, a lower entry kept.
+        let tall = MixEntry {
+            kind: PlantKind::Cactus,
+            share: 1.0,
+            height_m: [0.5, 8.0],
+        };
+        assert_eq!(variant_height_m(&tall, BARREL_CACTUS_VARIANT), [0.3, 1.5]);
+        assert_eq!(variant_height_m(&tall, 0), [0.5, 8.0]);
+        let small = MixEntry {
+            height_m: [0.2, 0.8],
+            ..tall
+        };
+        assert_eq!(variant_height_m(&small, BARREL_CACTUS_VARIANT), [0.2, 0.8]);
     }
 
     #[test]

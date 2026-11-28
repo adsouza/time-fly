@@ -383,3 +383,43 @@ fn plant_meshes_are_deterministic() {
     }
     assert!(compared > 60, "{compared} parts");
 }
+
+/// Core's placement and the scatter pools agree on which variant a plant draws (core sizes
+/// barrel cacti by it, ruling R9-2), and the cactus's barrel variant is the barrel: as wide as
+/// it is high, where the saguaro and organ pipe are columns.
+#[test]
+fn core_and_pools_agree_on_the_variant() {
+    use timefly_core::vegetation::kinds::{BARREL_CACTUS_VARIANT, plant_variant};
+    for k in 0..20_000u32 {
+        let seed = k.wrapping_mul(2_654_435_761);
+        let i = crate::scatter::ScatterInstance {
+            translation: Vec3::ZERO,
+            scale: 1.0,
+            yaw: 0.0,
+            tag: crate::plants::plant_tag(
+                timefly_core::worldgen::biome::BiomeClass::HotDesert,
+                timefly_core::worldgen::biome::VegetationEra::Modern,
+                seed,
+            ),
+        };
+        assert_eq!(i.shape(PLANT_VARIANTS), plant_variant(seed), "{seed:#x}");
+    }
+    let aspect = |v: &PlantVariantMeshes| {
+        let ps: Vec<Vec3> = parts(v)
+            .iter()
+            .flat_map(|(p, _)| p.positions.clone())
+            .collect();
+        let width = ps.iter().map(|p| p.xz().length()).fold(0.0f32, f32::max) * 2.0;
+        let height = ps.iter().map(|p| p.y).fold(0.0f32, f32::max);
+        width / height
+    };
+    let cacti = plant_meshes(PlantKind::Cactus, PlantLod::Full);
+    for (v, m) in cacti.iter().enumerate() {
+        let a = aspect(m);
+        if v == BARREL_CACTUS_VARIANT {
+            assert!(a > 0.8, "variant {v}: {a}");
+        } else {
+            assert!(a < 0.8, "variant {v}: {a}");
+        }
+    }
+}

@@ -35,8 +35,9 @@ mod understorey;
 use bevy::prelude::*;
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 
-/// Variants per kind: an instance draws `plant_meshes(..)[instance.shape(PLANT_VARIANTS)]`.
-pub const PLANT_VARIANTS: usize = 3;
+/// Variants per kind: an instance draws `plant_meshes(..)[instance.shape(PLANT_VARIANTS)]`,
+/// the variant core's placement knows as `plant_variant(seed)` (a barrel cactus's height).
+pub const PLANT_VARIANTS: usize = timefly_core::vegetation::kinds::PLANT_VARIANTS;
 
 /// A plant's level of detail: the full mesh near the fly, the low one (cards) further out.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
