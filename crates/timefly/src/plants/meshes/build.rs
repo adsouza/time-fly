@@ -1,0 +1,626 @@
+//! The toolkit every plant builder shares: a two-part mesh builder that routes each part to its
+//! material's mesh, and the shapes plants are made of (tubes, leaf cards, ribbons and upright
+//! cards), plus a small seeded random source.
+
+use bevy::asset::RenderAssetUsages;
+use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::prelude::*;
+use timefly_core::vegetation::kinds::PlantKind;
+
+use super::PlantVariantMeshes;
+use crate::plants::material::{PlantPart, pcg, plant_vertex_colour};
+
+/// A seeded random source: PCG over a counter, so a kind's variant is the same every run.
+pub(super) struct Rng(u32);
+
+impl Rng {
+    pub fn new(kind: PlantKind, variant: usize) -> Rng {
+        Rng(pcg((kind as u32) << 8 ^ variant as u32 ^ 0x7A11_5EED))
+    }
+
+    fn next(&mut self) -> u32 {
+        self.0 = pcg(self.0.wrapping_add(0x9E37_79B9));
+        self.0
+    }
+
+    /// A value in [0, 1).
+    pub fn unit(&mut self) -> f32 {
+        (self.next() >> 8) as f32 / 16_777_216.0
+    }
+
+    /// A value in [a, b).
+    pub fn range(&mut self, a: f32, b: f32) -> f32 {
+        a + (b - a) * self.unit()
+    }
+
+    /// A value in [−1, 1).
+    pub fn signed(&mut self) -> f32 {
+        2.0 * self.unit() - 1.0
+    }
+
+    /// A unit direction, uniform on the sphere.
+    pub fn direction(&mut self) -> Vec3 {
+        let y = self.signed();
+        let a = std::f32::consts::TAU * self.unit();
+        let r = (1.0 - y * y).max(0.0).sqrt();
+        Vec3::new(r * a.cos(), y, r * a.sin())
+    }
+}
+
+/// The horizontal direction at `angle` radians from `+x` toward `+z`.
+pub(super) fn heading(angle: f32) -> Vec3 {
+    Vec3::new(angle.cos(), 0.0, angle.sin())
+}
+
+/// The unit horizontal direction from the plant's axis to `p` (`None` on the axis).
+fn out_of_axis(p: Vec3) -> Option<Vec3> {
+    let d = Vec3::new(p.x, 0.0, p.z);
+    (d.length_squared() > 1e-12).then(|| d.normalize())
+}
+
+/// How a builder writes normals.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(super) enum Normals {
+    /// As each shape gives them (the full meshes: soft, painterly normals).
+    AsGiven,
+    /// Facing out of the plant's axis and up, keeping only the given normal's part across the
+    /// direction out (a two-sided card's side): a low LOD's cards shade like the volume they
+    /// stand for.
+    OutOfAxis,
+}
+
+#[derive(Default)]
+struct Buffers {
+    positions: Vec<Vec3>,
+    normals: Vec<Vec3>,
+    /// Each vertex's geometric normal hint: triangles face it.
+    facing: Vec<Vec3>,
+    uvs: Vec<[f32; 2]>,
+    colours: Vec<[f32; 4]>,
+    indices: Vec<u32>,
+}
+
+impl Buffers {
+    fn mesh(self, scale: f32) -> Option<Mesh> {
+        if self.indices.is_empty() {
+            return None;
+        }
+        let positions: Vec<[f32; 3]> = self
+            .positions
+            .iter()
+            .map(|p| (*p * scale).to_array())
+            .collect();
+        let normals: Vec<[f32; 3]> = self.normals.iter().map(|n| n.to_array()).collect();
+        // Kept in the main world too (the default usages), so pooled slots get their bounds.
+        Some(
+            Mesh::new(
+                PrimitiveTopology::TriangleList,
+                RenderAssetUsages::default(),
+            )
+            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uvs)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colours)
+            .with_inserted_indices(Indices::U32(self.indices)),
+        )
+    }
+}
+
+/// A plant's two meshes being built: parts that [`PlantPart::is_foliage`] go to the
+/// alpha-masked foliage mesh, the rest to the opaque one.
+pub(super) struct PlantBuilder {
+    opaque: Buffers,
+    foliage: Buffers,
+    normals: Normals,
+}
+
+/// A vertex in a builder: which mesh it is in, and its index there.
+#[derive(Copy, Clone, Debug)]
+pub(super) struct Vx {
+    foliage: bool,
+    i: u32,
+}
+
+impl PlantBuilder {
+    pub fn new(normals: Normals) -> PlantBuilder {
+        PlantBuilder {
+            opaque: Buffers::default(),
+            foliage: Buffers::default(),
+            normals,
+        }
+    }
+
+    fn buffers(&mut self, foliage: bool) -> &mut Buffers {
+        if foliage {
+            &mut self.foliage
+        } else {
+            &mut self.opaque
+        }
+    }
+
+    /// One vertex: `p` (set on the ground if below it), normal `n` (also the facing its
+    /// triangles take), `uv` (clamped to the card), sway weight `sway` (none on the ground:
+    /// what touches it is anchored), leaf card or not.
+    pub fn vertex(
+        &mut self,
+        part: PlantPart,
+        card: bool,
+        p: Vec3,
+        n: Vec3,
+        uv: Vec2,
+        sway: f32,
+    ) -> Vx {
+        let p = Vec3::new(p.x, p.y.max(0.0), p.z);
+        let sway = if p.y <= 0.0 { 0.0 } else { sway };
+        let facing = n.normalize_or(Vec3::Y);
+        let n = match self.normals {
+            Normals::AsGiven => facing,
+            Normals::OutOfAxis => match out_of_axis(p) {
+                Some(d) => {
+                    let across = facing - facing.dot(d) * d - facing.y * Vec3::Y;
+                    (d * 0.8 + Vec3::Y * 0.45 + across * 0.6).normalize()
+                }
+                None => Vec3::Y,
+            },
+        };
+        let foliage = part.is_foliage();
+        let b = self.buffers(foliage);
+        b.positions.push(p);
+        b.normals.push(n);
+        b.facing.push(facing);
+        b.uvs.push(uv.clamp(Vec2::ZERO, Vec2::ONE).to_array());
+        b.colours
+            .push(plant_vertex_colour(part, sway.clamp(0.0, 1.0), card));
+        Vx {
+            foliage,
+            i: b.positions.len() as u32 - 1,
+        }
+    }
+
+    /// A triangle of three vertices of one mesh, wound to face its vertices' facing (so the
+    /// front of an opaque face is the outside, and a foliage face's front its lit side).
+    /// Degenerate triangles are dropped.
+    pub fn triangle(&mut self, a: Vx, b: Vx, c: Vx) {
+        assert!(
+            a.foliage == b.foliage && b.foliage == c.foliage,
+            "a triangle across meshes"
+        );
+        let buf = self.buffers(a.foliage);
+        let [pa, pb, pc] = [a, b, c].map(|v| buf.positions[v.i as usize]);
+        let g = (pb - pa).cross(pc - pa);
+        if g.length_squared() < 1e-14 {
+            return;
+        }
+        let want: Vec3 = [a, b, c].iter().map(|v| buf.facing[v.i as usize]).sum();
+        if g.dot(want) >= 0.0 {
+            buf.indices.extend([a.i, b.i, c.i]);
+        } else {
+            buf.indices.extend([a.i, c.i, b.i]);
+        }
+    }
+
+    pub fn quad(&mut self, a: Vx, b: Vx, c: Vx, d: Vx) {
+        self.triangle(a, b, c);
+        self.triangle(a, c, d);
+    }
+
+    /// The finished meshes, scaled about the base so the top is at `y = 1` (the base is on the
+    /// ground, `y = 0`: every shape starts there).
+    pub fn finish(self) -> PlantVariantMeshes {
+        let top = self
+            .opaque
+            .positions
+            .iter()
+            .chain(&self.foliage.positions)
+            .map(|p| p.y)
+            .fold(0.0f32, f32::max);
+        assert!(top > 0.0, "a plant with no height");
+        let scale = 1.0 / top;
+        PlantVariantMeshes {
+            opaque: self.opaque.mesh(scale),
+            foliage: self.foliage.mesh(scale),
+        }
+    }
+
+    /// A generalised cylinder along `t.spine`: a ring of `t.sides` vertices at each spine
+    /// point, `t.radius` across (a radius of 0 at either end closes it to a point), its sway
+    /// `t.sway`, each ring vertex's radius times `shape(ring, side)` (ribs, teeth, lumps).
+    /// Normals are radial, tilted by the radius's slope along the spine (soft, as a lathe's);
+    /// `top` closes the last ring with a fan to a point `top` radii further along.
+    pub fn tube(&mut self, part: PlantPart, t: &Tube, shape: impl Fn(usize, usize) -> f32) {
+        let n = t.spine.len();
+        assert!(n >= 2 && t.radius.len() == n && t.sway.len() == n && t.sides >= 3);
+        let mut rings: Vec<Vec<Vx>> = Vec::with_capacity(n);
+        for i in 0..n {
+            let (prev, next) = (t.spine[i.saturating_sub(1)], t.spine[(i + 1).min(n - 1)]);
+            let tangent = (next - prev).normalize_or(Vec3::Y);
+            let length = (next - prev).length().max(1e-6);
+            let slope = (t.radius[(i + 1).min(n - 1)] - t.radius[i.saturating_sub(1)]) / length;
+            let turn = Quat::from_rotation_arc(Vec3::Y, tangent);
+            let (x, z) = (turn * Vec3::X, turn * Vec3::Z);
+            let v = i as f32 / (n - 1) as f32;
+            if t.radius[i] <= 1e-6 {
+                let vx = self.vertex(
+                    part,
+                    false,
+                    t.spine[i],
+                    tangent * if i == 0 { -1.0 } else { 1.0 },
+                    Vec2::new(0.5, v),
+                    t.sway[i],
+                );
+                rings.push(vec![vx]);
+                continue;
+            }
+            let ring = (0..t.sides)
+                .map(|j| {
+                    let a = t.phase + std::f32::consts::TAU * j as f32 / t.sides as f32;
+                    let radial = x * a.cos() + z * a.sin();
+                    let r = t.radius[i] * shape(i, j);
+                    let normal = radial - tangent * slope;
+                    self.vertex(
+                        part,
+                        false,
+                        t.spine[i] + radial * r,
+                        normal,
+                        Vec2::new(j as f32 / t.sides as f32, v),
+                        t.sway[i],
+                    )
+                })
+                .collect();
+            rings.push(ring);
+        }
+        for i in 0..n - 1 {
+            let (a, b) = (rings[i].clone(), rings[i + 1].clone());
+            match (a.len(), b.len()) {
+                (1, 1) => {}
+                (1, _) => {
+                    for j in 0..b.len() {
+                        self.triangle(a[0], b[j], b[(j + 1) % b.len()]);
+                    }
+                }
+                (_, 1) => {
+                    for j in 0..a.len() {
+                        self.triangle(a[j], a[(j + 1) % a.len()], b[0]);
+                    }
+                }
+                _ => {
+                    for j in 0..a.len() {
+                        let k = (j + 1) % a.len();
+                        self.quad(a[j], a[k], b[k], b[j]);
+                    }
+                }
+            }
+        }
+        if let Some(bulge) = t.top {
+            let last = rings[n - 1].clone();
+            if last.len() > 1 {
+                let tangent = (t.spine[n - 1] - t.spine[n - 2]).normalize_or(Vec3::Y);
+                let tip = t.spine[n - 1] + tangent * t.radius[n - 1] * bulge;
+                let apex = self.vertex(
+                    part,
+                    false,
+                    tip,
+                    tangent,
+                    Vec2::new(0.5, 1.0),
+                    t.sway[n - 1],
+                );
+                for j in 0..last.len() {
+                    self.triangle(last[j], last[(j + 1) % last.len()], apex);
+                }
+            }
+        }
+    }
+
+    /// A leaf card: a square of half-size `half` at `centre`, its plane facing `facing`
+    /// (turned by `spin` radians about it), its UVs spanning the card (the shader paints the
+    /// clump's silhouette from them), shaded with `normal`, swaying by `sway`.
+    pub fn leaf_card(
+        &mut self,
+        centre: Vec3,
+        facing: Vec3,
+        spin: f32,
+        half: Vec2,
+        normal: Vec3,
+        sway: f32,
+    ) {
+        let f = facing.normalize_or(Vec3::Z);
+        let helper = if f.y.abs() > 0.9 { Vec3::X } else { Vec3::Y };
+        let right = Quat::from_axis_angle(f, spin) * helper.cross(f).normalize();
+        let up = f.cross(right);
+        // Wind the card toward its shading normal's side.
+        let n = if normal.dot(f) >= 0.0 {
+            normal
+        } else {
+            normal - 2.0 * normal.dot(f) * f
+        };
+        let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)];
+        let v: Vec<Vx> = corners
+            .iter()
+            .map(|&(s, t)| {
+                let p = centre + right * (s * half.x) + up * (t * half.y);
+                let uv = Vec2::new((s + 1.0) / 2.0, (1.0 - t) / 2.0);
+                self.vertex(PlantPart::Leaf, true, p, n, uv, sway)
+            })
+            .collect();
+        self.quad(v[0], v[1], v[2], v[3]);
+    }
+
+    /// A strip along `r.spine`: `r.half_width` either side of it along `r.side`, each edge
+    /// dropped `r.fold × half-width` along `−r.normal` (a V-folded frond; 0 folds nothing and
+    /// skips the midrib's vertices). Normals are `r.normal`'s, tilted out across the strip.
+    pub fn ribbon(&mut self, part: PlantPart, r: &Ribbon) {
+        let n = r.spine.len();
+        assert!(n >= 2 && r.half_width.len() == n && r.side.len() == n);
+        assert!(r.normal.len() == n && r.sway.len() == n);
+        let folded = r.fold != 0.0;
+        let mut stations: Vec<Vec<Vx>> = Vec::with_capacity(n);
+        for i in 0..n {
+            let (c, s, nn, w) = (r.spine[i], r.side[i], r.normal[i], r.half_width[i]);
+            let v = i as f32 / (n - 1) as f32;
+            let drop = nn * (r.fold * w);
+            let mut station = Vec::with_capacity(3);
+            station.push(self.vertex(
+                part,
+                false,
+                c - s * w - drop,
+                nn - s * 0.35,
+                Vec2::new(0.0, v),
+                r.sway[i],
+            ));
+            if folded {
+                station.push(self.vertex(part, false, c, nn, Vec2::new(0.5, v), r.sway[i]));
+            }
+            station.push(self.vertex(
+                part,
+                false,
+                c + s * w - drop,
+                nn + s * 0.35,
+                Vec2::new(1.0, v),
+                r.sway[i],
+            ));
+            stations.push(station);
+        }
+        for i in 0..n - 1 {
+            let (a, b) = (stations[i].clone(), stations[i + 1].clone());
+            for k in 0..a.len() - 1 {
+                self.quad(a[k], a[k + 1], b[k + 1], b[k]);
+            }
+        }
+    }
+
+    /// An upright card standing on the plant's axis line through `base` along `right`
+    /// (horizontal): its outline `levels` of `(height above base, half-width)`, a level of
+    /// width 0 a point. `card` maps its UVs over the whole card as a leaf card's (the shader
+    /// paints a clump in it); otherwise the outline is the silhouette. Two-sided: built twice,
+    /// a hair apart, each side facing out, so both sides shade as lit (the foliage material
+    /// draws both faces, and flips a back face's normal). Sway follows `sway(height)`.
+    pub fn upright_card(
+        &mut self,
+        part: PlantPart,
+        card: bool,
+        base: Vec3,
+        right: Vec3,
+        levels: &[(f32, f32)],
+        sway: impl Fn(f32) -> f32,
+    ) {
+        let right = right.normalize();
+        let forward = right.cross(Vec3::Y);
+        let (y0, y1) = (levels[0].0, levels[levels.len() - 1].0);
+        let wide = levels.iter().map(|l| l.1).fold(1e-6f32, f32::max);
+        for side in [1.0f32, -1.0] {
+            let f = forward * side;
+            let shift = f * (CARD_SIDE_GAP * wide);
+            let mut rows: Vec<Vec<Vx>> = Vec::with_capacity(levels.len());
+            for &(y, w) in levels {
+                let v = 1.0 - (y - y0) / (y1 - y0);
+                let mut row = Vec::with_capacity(2);
+                for s in if w > 1e-6 {
+                    &[-1.0f32, 1.0][..]
+                } else {
+                    &[0.0f32][..]
+                } {
+                    let p = base + shift + right * (s * w) + Vec3::Y * y;
+                    let u = 0.5 + s * w / (2.0 * wide);
+                    let normal = f + right * (s * 0.8) + Vec3::Y * 0.5;
+                    row.push(self.vertex(part, card, p, normal, Vec2::new(u, v), sway(y)));
+                }
+                rows.push(row);
+            }
+            for i in 0..rows.len() - 1 {
+                let (a, b) = (rows[i].clone(), rows[i + 1].clone());
+                match (a.len(), b.len()) {
+                    (2, 2) => self.quad(a[0], a[1], b[1], b[0]),
+                    (2, 1) => self.triangle(a[0], a[1], b[0]),
+                    (1, 2) => self.triangle(a[0], b[1], b[0]),
+                    _ => {}
+                }
+            }
+        }
+    }
+
+    /// A grass blade through `spine` (base, bend, tip), `width` across at the base, leaning
+    /// toward `lean` (horizontal), swaying `sway` at each point: two-sided (3 triangles a
+    /// side), each side lit as if facing up, so no blade turns dark from behind.
+    pub fn blade(
+        &mut self,
+        part: PlantPart,
+        spine: [Vec3; 3],
+        lean: Vec3,
+        width: f32,
+        sway: [f32; 3],
+    ) {
+        let side = Vec3::new(-lean.z, 0.0, lean.x).normalize_or(Vec3::X);
+        let face = (spine[2] - spine[0]).cross(side).normalize_or(lean);
+        for s in [1.0f32, -1.0] {
+            let f = face * s;
+            let shift = f * (CARD_SIDE_GAP * width);
+            let n = Vec3::Y * 0.8 + f * 0.5;
+            let mut row = |c: Vec3, w: f32, v: f32, sway: f32| -> [Vx; 2] {
+                [-1.0f32, 1.0].map(|k| {
+                    self.vertex(
+                        part,
+                        false,
+                        c + shift + side * (k * w),
+                        n,
+                        Vec2::new((k + 1.0) / 2.0, v),
+                        sway,
+                    )
+                })
+            };
+            let a = row(spine[0], width, 1.0, sway[0]);
+            let b = row(spine[1], width * 0.7, 0.45, sway[1]);
+            let tip = self.vertex(
+                part,
+                false,
+                spine[2] + shift,
+                n,
+                Vec2::new(0.5, 0.0),
+                sway[2],
+            );
+            self.quad(a[0], a[1], b[1], b[0]);
+            self.triangle(b[0], b[1], tip);
+        }
+    }
+
+    /// A horizontal leaf card (a crown seen from above) at height `y`, half-size `half`,
+    /// facing up.
+    pub fn flat_card(&mut self, centre: Vec3, half: f32, spin: f32, sway: f32) {
+        let (r, f) = (heading(spin), heading(spin + std::f32::consts::FRAC_PI_2));
+        let corners = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)];
+        let v: Vec<Vx> = corners
+            .iter()
+            .map(|&(s, t)| {
+                let p = centre + r * (s * half) + f * (t * half);
+                let uv = Vec2::new((s + 1.0) / 2.0, (1.0 - t) / 2.0);
+                self.vertex(PlantPart::Leaf, true, p, Vec3::Y, uv, sway)
+            })
+            .collect();
+        self.quad(v[0], v[1], v[2], v[3]);
+    }
+}
+
+/// A two-sided card's sides stand this share of its width apart, so the side facing the
+/// camera is always the nearer and wins the depth test.
+pub(super) const CARD_SIDE_GAP: f32 = 0.01;
+
+/// A [`PlantBuilder::tube`]'s path and profile.
+pub(super) struct Tube {
+    pub spine: Vec<Vec3>,
+    pub radius: Vec<f32>,
+    pub sway: Vec<f32>,
+    pub sides: usize,
+    /// The first side's angle (radians).
+    pub phase: f32,
+    /// Closes the last ring with a fan to a point this many radii further on.
+    pub top: Option<f32>,
+}
+
+impl Tube {
+    /// A tube along `spine` with radii `radius`, sway weights from `sway(point)`.
+    pub fn along(
+        spine: Vec<Vec3>,
+        radius: Vec<f32>,
+        sides: usize,
+        sway: impl Fn(Vec3) -> f32,
+    ) -> Tube {
+        let sway = spine.iter().map(|p| sway(*p)).collect();
+        Tube {
+            spine,
+            radius,
+            sway,
+            sides,
+            phase: 0.0,
+            top: None,
+        }
+    }
+
+    pub fn phase(mut self, phase: f32) -> Tube {
+        self.phase = phase;
+        self
+    }
+
+    pub fn top(mut self, bulge: f32) -> Tube {
+        self.top = Some(bulge);
+        self
+    }
+}
+
+/// A [`PlantBuilder::ribbon`]'s path and profile.
+pub(super) struct Ribbon {
+    pub spine: Vec<Vec3>,
+    pub half_width: Vec<f32>,
+    pub side: Vec<Vec3>,
+    pub normal: Vec<Vec3>,
+    pub sway: Vec<f32>,
+    pub fold: f32,
+}
+
+/// `n + 1` points along a frond, a blade or a branch from `base`: leaving along horizontal
+/// `dir` at `rise` radians above the horizontal, `length` long, bending down by `droop`
+/// (radians over its length, so 0 is straight).
+pub(super) fn arc(
+    base: Vec3,
+    dir: Vec3,
+    length: f32,
+    rise: f32,
+    droop: f32,
+    n: usize,
+) -> Vec<Vec3> {
+    let dir = Vec3::new(dir.x, 0.0, dir.z).normalize_or(Vec3::X);
+    let step = length / n as f32;
+    let mut p = base;
+    let mut out = vec![p];
+    for i in 0..n {
+        let a = rise - droop * (i as f32 + 0.5) / n as f32;
+        p += (dir * a.cos() + Vec3::Y * a.sin()) * step;
+        out.push(p);
+    }
+    out
+}
+
+/// A frond (or blade) along `spine`: the strip's side is across the spine and level, its
+/// normal the side × the spine's tangent turned up, its half-width `width(i, t)` at station
+/// `i`, the share `t` of its length, and its sway rising from `sway.0` at the base to `sway.1` at the tip.
+pub(super) fn frond(
+    spine: Vec<Vec3>,
+    width: impl Fn(usize, f32) -> f32,
+    sway: (f32, f32),
+    fold: f32,
+) -> Ribbon {
+    let n = spine.len();
+    let mut side = Vec::with_capacity(n);
+    let mut normal = Vec::with_capacity(n);
+    for i in 0..n {
+        let tangent =
+            (spine[(i + 1).min(n - 1)] - spine[i.saturating_sub(1)]).normalize_or(Vec3::X);
+        let flat = Vec3::new(tangent.x, 0.0, tangent.z).normalize_or(Vec3::X);
+        let s = Vec3::new(-flat.z, 0.0, flat.x);
+        let mut up = tangent.cross(s);
+        if up.y < 0.0 {
+            up = -up;
+        }
+        side.push(s);
+        normal.push(up.normalize_or(Vec3::Y));
+    }
+    let t = |i: usize| i as f32 / (n - 1) as f32;
+    Ribbon {
+        half_width: (0..n).map(|i| width(i, t(i))).collect(),
+        sway: (0..n).map(|i| sway.0 + (sway.1 - sway.0) * t(i)).collect(),
+        spine,
+        side,
+        normal,
+        fold,
+    }
+}
+
+/// A leaflet edge: the half-width of a pinnate frond at share `t` of its length, `w` at its
+/// widest, alternating between leaflet tips and the gaps between them at every other station
+/// (`i` the station), so a strip's outline reads as a comb of leaflets.
+pub(super) fn pinnate(t: f32, i: usize, w: f32, gap: f32) -> f32 {
+    let body = (std::f32::consts::PI * t.clamp(0.0, 1.0).powf(0.8))
+        .sin()
+        .max(0.0)
+        .powf(0.7);
+    let comb = if i % 2 == 1 { 1.0 } else { gap };
+    w * body * comb
+}

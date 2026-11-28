@@ -26,9 +26,10 @@
 //!   the drawn water, so the waterline the shader darkens is where the water meets it.
 //! - **How it looks.** [`boulder_meshes`]: four jittered icospheres, one subdivision (80
 //!   triangles), flat-shaded, spanning `y ∈ [−1, 1]`; each boulder is one of them scaled by its
-//!   radius and turned by its seed. Its colour is the terrain palette's rock for the region's
-//!   look ([`boulder_look`]), jittered in hue and value by the seed, and wet-dark at and above
-//!   the waterline.
+//!   radius and turned by its seed. [`boulder_meshes_fine`] subdivides the same shapes once
+//!   more (320 triangles) for the plants' boulders near the fly (M4 Task 8). Its colour is the
+//!   terrain palette's rock for the region's look ([`boulder_look`]), jittered in hue and value
+//!   by the seed, and wet-dark at and above the waterline.
 //! - **Foam collars** (Task 11c). Every boulder at a foam site (`Boulder::foam_site`: standing
 //!   in the water, its top less than half a metre under it or above it) gets a collar, the
 //!   second scatter kind ([`ScatterKind::FoamCollar`]): one flat quad ([`foam_collar_mesh`]) at
@@ -113,45 +114,89 @@ pub const FOAM_COLLAR_PULL_M: f32 = 0.3;
 /// normals, positions and normals only, spanning `y ∈ [−1, 1]` exactly (so a tag's wetness is a
 /// share of the drawn height), wound to face outward.
 pub fn boulder_meshes() -> [Mesh; BOULDER_SHAPES] {
-    let (sphere, faces) = icosphere();
     std::array::from_fn(|k| {
-        // Per shape: a stretch along x and z and a squash in y, then a radius per vertex.
-        let stretch = [
-            Vec3::new(1.0, 0.85, 1.15),
-            Vec3::new(1.2, 0.8, 1.0),
-            Vec3::new(1.05, 0.9, 1.1),
-            Vec3::new(1.25, 0.75, 1.2),
-        ][k];
-        let mut points: Vec<Vec3> = sphere
-            .iter()
-            .enumerate()
-            .map(|(i, p)| {
-                let h = jitter_hash(k as u32, i as u32);
-                *p * stretch * (1.0 + BOULDER_JITTER * (h - 0.5))
-            })
-            .collect();
-        // Span y in [-1, 1] exactly: centre the height, then scale every axis alike.
-        let (lo, hi) = points.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
-            (lo.min(p.y), hi.max(p.y))
-        });
-        let (mid, scale) = ((lo + hi) / 2.0, 2.0 / (hi - lo));
-        for p in &mut points {
-            *p = Vec3::new(p.x, p.y - mid, p.z) * scale;
-            // The extremes land on ±1 exactly (no rounding drift).
-            if (p.y - 1.0).abs() < 1e-5 {
-                p.y = 1.0;
-            } else if (p.y + 1.0).abs() < 1e-5 {
-                p.y = -1.0;
-            }
-        }
+        let (points, faces) = boulder_shape(k, 1);
         flat_mesh(&points, &faces)
     })
 }
 
-/// A unit icosahedron subdivided once (42 vertices, 80 faces), each face wound to face outward.
-fn icosphere() -> (Vec<Vec3>, Vec<[u32; 3]>) {
+/// The same four shapes subdivided once more (320 triangles), for the plants' Full LOD near the
+/// fly (M4 Task 8): every vertex of [`boulder_meshes`]' shape `k` keeps its direction and
+/// jittered radius, and each new vertex sits between its two parents with a little jitter of
+/// its own ([`BOULDER_FINE_JITTER`]), so the finer rock has the coarse one's outline (the
+/// `y ∈ [−1, 1]` rescale may differ slightly between the two). Flat, outward,
+/// `y ∈ [−1, 1]` exactly; the origin is the centre, as the coarse ones'.
+pub fn boulder_meshes_fine() -> [Mesh; BOULDER_SHAPES] {
+    std::array::from_fn(|k| {
+        let (points, faces) = boulder_shape(k, 2);
+        flat_mesh(&points, &faces)
+    })
+}
+
+/// A fine boulder's new vertices vary their radius by this share (±half of it) about their
+/// parents' mean: a third of [`BOULDER_JITTER`], so the second subdivision adds chips, not lumps.
+pub const BOULDER_FINE_JITTER: f32 = BOULDER_JITTER / 3.0;
+
+/// Boulder shape `k` subdivided `levels` times (1: 42 vertices, 80 faces; 2: 162 and 320),
+/// stretched and jittered, spanning `y ∈ [−1, 1]` exactly.
+fn boulder_shape(k: usize, levels: u32) -> (Vec<Vec3>, Vec<[u32; 3]>) {
+    // Per shape: a stretch along x and z and a squash in y, then a radius per vertex.
+    let stretch = [
+        Vec3::new(1.0, 0.85, 1.15),
+        Vec3::new(1.2, 0.8, 1.0),
+        Vec3::new(1.05, 0.9, 1.1),
+        Vec3::new(1.25, 0.75, 1.2),
+    ][k];
+    let (mut dirs, mut faces) = icosahedron();
+    // Each vertex's radius: the first subdivision's from the shape's hash, as M3 drew them.
+    let mut radii: Vec<f32> = Vec::new();
+    for level in 0..levels {
+        let parents;
+        (dirs, faces, parents) = subdivide(&dirs, &faces);
+        if level == 0 {
+            radii = (0..dirs.len())
+                .map(|i| 1.0 + BOULDER_JITTER * (jitter_hash(k as u32, i as u32) - 0.5))
+                .collect();
+        } else {
+            for (i, [a, b]) in parents.iter().enumerate().skip(radii.len()) {
+                let mean = (radii[*a as usize] + radii[*b as usize]) / 2.0;
+                let h = jitter_hash(k as u32 + 0x51, i as u32);
+                radii.push(mean * (1.0 + BOULDER_FINE_JITTER * (h - 0.5)));
+            }
+        }
+    }
+    let mut points: Vec<Vec3> = dirs
+        .iter()
+        .zip(&radii)
+        .map(|(d, r)| *d * stretch * *r)
+        .collect();
+    // Span y in [-1, 1] exactly: centre the height, then scale every axis alike.
+    let (lo, hi) = points.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
+        (lo.min(p.y), hi.max(p.y))
+    });
+    let (mid, scale) = ((lo + hi) / 2.0, 2.0 / (hi - lo));
+    for p in &mut points {
+        *p = Vec3::new(p.x, p.y - mid, p.z) * scale;
+        // The extremes land on ±1 exactly (no rounding drift).
+        if (p.y - 1.0).abs() < 1e-5 {
+            p.y = 1.0;
+        } else if (p.y + 1.0).abs() < 1e-5 {
+            p.y = -1.0;
+        }
+    }
+    for f in &mut faces {
+        let [a, b, c] = f.map(|i| points[i as usize]);
+        if (b - a).cross(c - a).dot(a + b + c) < 0.0 {
+            f.swap(1, 2);
+        }
+    }
+    (points, faces)
+}
+
+/// A unit icosahedron (12 vertices, 20 faces).
+fn icosahedron() -> (Vec<Vec3>, Vec<[u32; 3]>) {
     let t = (1.0 + 5.0f32.sqrt()) / 2.0;
-    let mut points: Vec<Vec3> = [
+    let points: Vec<Vec3> = [
         (-1.0, t, 0.0),
         (1.0, t, 0.0),
         (-1.0, -t, 0.0),
@@ -168,7 +213,7 @@ fn icosphere() -> (Vec<Vec3>, Vec<[u32; 3]>) {
     .iter()
     .map(|&(x, y, z)| Vec3::new(x, y, z).normalize())
     .collect();
-    let base: [[u32; 3]; 20] = [
+    let faces = vec![
         [0, 11, 5],
         [0, 5, 1],
         [0, 1, 7],
@@ -190,29 +235,33 @@ fn icosphere() -> (Vec<Vec3>, Vec<[u32; 3]>) {
         [8, 6, 7],
         [9, 8, 1],
     ];
+    (points, faces)
+}
+
+/// Each face split in four at its edges' midpoints (pushed out to the unit sphere). The old
+/// vertices keep their indices; new ones follow in face order. Returns the points, the faces
+/// and each point's parents (`[i, i]` for an old vertex).
+fn subdivide(points: &[Vec3], faces: &[[u32; 3]]) -> (Vec<Vec3>, Vec<[u32; 3]>, Vec<[u32; 2]>) {
+    let mut points = points.to_vec();
+    let mut parents: Vec<[u32; 2]> = (0..points.len() as u32).map(|i| [i, i]).collect();
     let mut midpoints = std::collections::HashMap::new();
-    let mut mid = |a: u32, b: u32, points: &mut Vec<Vec3>| -> u32 {
+    let mut mid = |a: u32, b: u32, points: &mut Vec<Vec3>, parents: &mut Vec<[u32; 2]>| -> u32 {
         *midpoints.entry((a.min(b), a.max(b))).or_insert_with(|| {
             points.push(((points[a as usize] + points[b as usize]) / 2.0).normalize());
+            parents.push([a, b]);
             points.len() as u32 - 1
         })
     };
-    let mut faces = Vec::with_capacity(80);
-    for [a, b, c] in base {
+    let mut out = Vec::with_capacity(faces.len() * 4);
+    for &[a, b, c] in faces {
         let (ab, bc, ca) = (
-            mid(a, b, &mut points),
-            mid(b, c, &mut points),
-            mid(c, a, &mut points),
+            mid(a, b, &mut points, &mut parents),
+            mid(b, c, &mut points, &mut parents),
+            mid(c, a, &mut points, &mut parents),
         );
-        faces.extend([[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]);
+        out.extend([[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]);
     }
-    for f in &mut faces {
-        let [a, b, c] = f.map(|i| points[i as usize]);
-        if (b - a).cross(c - a).dot(a + b + c) < 0.0 {
-            f.swap(1, 2);
-        }
-    }
-    (points, faces)
+    (points, out, parents)
 }
 
 /// A hash of `(shape, vertex)` as a fraction in [0, 1).
@@ -885,6 +934,85 @@ mod tests {
             shapes.insert(sorted);
         }
         assert_eq!(shapes.len(), BOULDER_SHAPES, "four different shapes");
+    }
+
+    /// The fine boulders (the Full LOD near the fly) are the coarse ones subdivided once more:
+    /// 320 triangles, closed, flat, outward, spanning `y ∈ [−1, 1]`, and every coarse vertex
+    /// has a fine one close by, so the LOD swap keeps the rock's shape.
+    #[test]
+    fn the_fine_boulders_refine_the_coarse_ones() {
+        let coarse = boulder_meshes();
+        let fine = boulder_meshes_fine();
+        assert_eq!(fine.len(), BOULDER_SHAPES);
+        let float3 = |m: &Mesh| -> Vec<Vec3> {
+            m.attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap()
+                .iter()
+                .map(|p| Vec3::from_array(*p))
+                .collect()
+        };
+        for (k, (c, f)) in coarse.iter().zip(&fine).enumerate() {
+            let attributes: Vec<_> = f.attributes().map(|(a, _)| a.id).collect();
+            assert_eq!(
+                attributes,
+                [Mesh::ATTRIBUTE_POSITION.id, Mesh::ATTRIBUTE_NORMAL.id]
+            );
+            let (cp, fp) = (float3(c), float3(f));
+            assert_eq!(fp.len(), 3 * 320, "shape {k}: 320 flat triangles");
+            assert_closed_outward_flat(f, k);
+            let (lo, hi) = fp.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
+                (lo.min(p.y), hi.max(p.y))
+            });
+            assert!(
+                (lo + 1.0).abs() < 1e-6 && (hi - 1.0).abs() < 1e-6,
+                "shape {k}: {lo}..{hi}"
+            );
+            for p in &cp {
+                let near = fp.iter().map(|q| q.distance(*p)).fold(f32::MAX, f32::min);
+                assert!(
+                    near < 0.12,
+                    "shape {k}: coarse vertex {p} is {near} from the fine"
+                );
+            }
+        }
+    }
+
+    /// Closed (each directed edge used once, its reverse once), every face wound outward, and
+    /// every corner's normal its face's.
+    fn assert_closed_outward_flat(mesh: &Mesh, k: usize) {
+        let positions = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|a| a.as_float3())
+            .unwrap();
+        let normals = mesh
+            .attribute(Mesh::ATTRIBUTE_NORMAL)
+            .and_then(|a| a.as_float3())
+            .unwrap();
+        let corners: Vec<usize> = match mesh.indices() {
+            Some(i) => i.iter().collect(),
+            None => (0..positions.len()).collect(),
+        };
+        let mut edges: HashMap<([u32; 3], [u32; 3]), usize> = HashMap::new();
+        for t in corners.chunks(3) {
+            let p = [positions[t[0]], positions[t[1]], positions[t[2]]];
+            for e in 0..3 {
+                *edges.entry((key(p[e]), key(p[(e + 1) % 3]))).or_default() += 1;
+            }
+            let [a, b, c] = p.map(Vec3::from_array);
+            let face = (b - a).cross(c - a).normalize();
+            assert!(
+                face.dot((a + b + c) / 3.0) > 0.0,
+                "shape {k}: an inward face"
+            );
+            for &i in t {
+                assert!(Vec3::from_array(normals[i]).dot(face) > 0.9999, "shape {k}");
+            }
+        }
+        for (&(a, b), &n) in &edges {
+            assert_eq!(n, 1, "shape {k}: a directed edge used {n} times");
+            assert_eq!(edges.get(&(b, a)), Some(&1), "shape {k}: an open edge");
+        }
     }
 
     /// A region of plane ground `h = 1000 + 0.01 x − 0.02 z` (m), dry, or under standing water

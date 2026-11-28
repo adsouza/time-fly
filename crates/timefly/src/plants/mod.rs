@@ -5,8 +5,11 @@
 //! - [`material`]: the plants' material and shader (`plants.wesl`): their vertex layout and part
 //!   codes, the instance tag (biome, era and seed), painterly sway, foliage that dithers out near
 //!   the camera, Bevy's dithered LOD crossfade, palette tinting and base darkening.
+//! - [`meshes`]: every kind's meshes, generated in code: three variants, a full and a low LOD
+//!   (ground kinds one), each split into an opaque and a foliage mesh.
 
 pub mod material;
+pub mod meshes;
 
 pub use material::{
     PlantExtension, PlantLook, PlantMaterial, PlantMaterialPlugin, PlantPart, PlantSurface,
