@@ -14,9 +14,10 @@
 //!   A removed one despawns everything and drops every handle, so the GPU memory goes back to
 //!   where it was.
 //! - **Patches.** Every frame, [`select_patches`] runs for the region camera, in region-local
-//!   f64 (ruling R-P1); the patches are drawn in render space (`crate::render_origin`): the
-//!   buffer carries the render origin's cells and the render-space camera, and the patches'
-//!   bounds are render-space. Patch `i` goes into
+//!   f64 (ruling R-P1), by its height above the ground under it ([`ground_under_m`], also the
+//!   shader's morph term, `TerrainParams.origin.z`); the patches are drawn in render space
+//!   (`crate::render_origin`): the buffer carries the render origin's cells and the
+//!   render-space camera, and the patches' bounds are render-space. Patch `i` goes into
 //!   buffer slot `i`, drawn by the pool entity whose [`MeshTag`] is `i`. The pool only grows, in
 //!   chunks of [`PATCH_POOL_CHUNK`] up to [`MAX_TERRAIN_PATCHES`]; spare entities are hidden,
 //!   never despawned, while the region lasts.
@@ -41,7 +42,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::BufferUsages;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::globe::EARTH_RADIUS_KM;
-use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, select_patches};
+use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, blended_height_m, select_patches};
 use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
@@ -58,9 +59,10 @@ use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, 
 /// layers 0–3).
 pub const TERRAIN_LAYER: usize = 4;
 /// The most patches drawn at once: the patch buffer's slots and the pool's ceiling. Above
-/// [`select_patches`]' worst case for any camera over the region at the camera's clearance
-/// (`pool_capacity_covers_every_camera`).
-pub const MAX_TERRAIN_PATCHES: usize = 640;
+/// [`select_patches`]' worst case for any camera over the region from half a metre above the
+/// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's nineteen levels, was 640 at
+/// ten).
+pub const MAX_TERRAIN_PATCHES: usize = 1_280;
 /// The pool grows by this many entities at a time.
 pub const PATCH_POOL_CHUNK: usize = 64;
 /// The wireframe toggle.
@@ -275,16 +277,17 @@ pub fn patch_bounds(
 }
 
 /// Selection, packing and pool sizing for one frame, for a camera at region-local metres
-/// `camera_m` (selection is region-local, ruling R-P1), with the bounds in render space from
-/// `origin`.
+/// `camera_m` (selection is region-local, ruling R-P1) over ground at `ground_m`
+/// ([`ground_under_m`]), with the bounds in render space from `origin`.
 pub fn plan_patches(
     camera_m: DVec3,
+    ground_m: f64,
     origin: &RenderOrigin,
     settings: &LodSettings,
     height_range_m: [f32; 2],
     current_pool: usize,
 ) -> PatchPlan {
-    let mut patches = select_patches(camera_m, settings);
+    let mut patches = select_patches(camera_m, ground_m, settings);
     let dropped = patches.len().saturating_sub(MAX_TERRAIN_PATCHES);
     if dropped > 0 {
         // Keep the nearest: the farthest patches matter least.
@@ -308,6 +311,13 @@ pub fn plan_patches(
         pool_len: pool_len(current_pool, patches.len()),
         dropped,
     }
+}
+
+/// The ground under a camera at region-local `camera_m`, which the terrain selects and morphs by
+/// the camera's height above: [`blended_height_m`], the drawn surface's own height function. (M4
+/// Task 5 moves the drawn ground, with its detail relief, to the core.)
+pub fn ground_under_m(grid: &RegionGrid, camera_m: DVec3) -> f64 {
+    f64::from(blended_height_m(grid, camera_m.x, camera_m.z))
 }
 
 /// The shared patch mesh: `(quads + 1)²` vertices at `(i, 0, j) / quads`, each quad split on its
@@ -739,8 +749,11 @@ fn update_patches(
     };
     // The camera's transform is in render space; selection is region-local.
     let camera = camera.translation;
+    let local = origin.to_local(camera);
+    let ground_m = ground_under_m(&scene.grid, local);
     let plan = plan_patches(
-        origin.to_local(camera),
+        local,
+        ground_m,
         &origin,
         &scene.settings,
         scene.height_range_m,
@@ -759,6 +772,7 @@ fn update_patches(
         .params
         .with_origin(origin.cells(&scene.settings))
         .with_camera(camera)
+        .with_ground(ground_m as f32)
         .with_wireframe(settings.wireframe)
         .with_fog(&fly_view_ranges(fly.as_deref()));
     if let Some(mut buffer) = buffers.get_mut(&scene.buffer)

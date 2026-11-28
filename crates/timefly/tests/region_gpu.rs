@@ -8,11 +8,16 @@
 //! - `wesl_morph_matches_rust` does the same with `assets/shaders/terrain_cdlod.wesl`, the vertex
 //!   math every terrain pass runs, against `timefly_core::terrain`'s `morph_vertex`,
 //!   `blended_height_m` and `curvature_drop_m`, fed through the shell's own buffer packing, from
-//!   three render origins (M4 Task 1): bit for bit near the camera.
+//!   three render origins (M4 Task 1), for cameras high up and just above the ground (Task 2's
+//!   fine levels): bit for bit near the camera, but for partly morphed odd coordinates, which
+//!   must equal a fused model of the morph (Metal fuses the slide into one rounding).
+//! - `wesl_shared_edges_agree_on_the_gpu`: every vertex two selected patches share comes out of
+//!   the shader bit-identical in both (the crack-free condition, whatever the GPU fuses).
 //! - `heights_do_not_depend_on_the_origin`: the same vertices from the three origins have
 //!   bit-identical heights wherever their morph factor is the same.
 //! - `wesl_normal_matches_rust` runs `terrain_normal` (the per-pixel lighting normal, with the
-//!   curvature tilt) against `timefly_core::terrain::surface_normal`.
+//!   curvature tilt) against `timefly_core::terrain::surface_normal`, from three render
+//!   origins through `to_local`.
 //! - `wesl_snowline_matches_rust` runs `snowline.wesl` (with ruling R18's glacial lowering and
 //!   ruling R27's dryness raise decoded from the surface byte) against
 //!   `timefly_core::worldgen::biome::snowline_with_raise_m`.
@@ -20,7 +25,8 @@
 //!   `EARTH_RADIUS_M * FrameBasis::local_to_dir`.
 //! - `wesl_water_matches_rust` runs `terrain_cdlod.wesl`'s `blended_water` (the water shader's
 //!   sampler, with its crossing guard) against `timefly_core::terrain::blended_water`, over
-//!   random water fields with rivers read through the shell's own `water_image` textures.
+//!   random water fields with rivers read through the shell's own `water_image` textures, the
+//!   region's from three render origins through `to_local`.
 //! - `the_cloud_veils_geometry_nearer_than_its_plane` draws `cloud.wesl` (its Bevy and package
 //!   imports stood in for) over an opaque quad nearer than 1.2 × the eye-to-fly distance, with
 //!   the game's blend and reverse-Z depth test, and checks the quad comes out veiled exactly as
@@ -36,8 +42,8 @@ use timefly::terrain::material::{TerrainParams, patch_instances, terrain_buffer_
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::terrain::{
-    LodSettings, Patch, blended_height_m, curvature_drop_m, morph_vertex, select_patches,
-    surface_normal,
+    LodSettings, Patch, blended_height_m, curvature_drop_m, morph_factor, morph_vertex,
+    select_patches, surface_normal,
 };
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
 use timefly_core::worldgen::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
@@ -196,15 +202,20 @@ const CDLOD: &str = include_str!("../assets/shaders/terrain_cdlod.wesl");
 /// near the camera they are small and round to a fraction of a millimetre.
 const XZ_TOLERANCE_M: f32 = 1e-4;
 /// Vertices of patches whose footprint comes this close to the camera (horizontally) match
-/// `morph_vertex` bit for bit.
+/// `morph_vertex` bit for bit, except partly morphed odd coordinates: Metal fuses
+/// `rel − odd·k·2^lod` into one rounding, so those must equal that fused model with the GPU's
+/// own morph factor, itself within its error bound of Rust's (M4 Task 2: at nineteen levels
+/// vertices near a low camera morph, so this case is covered).
 const EXACT_WITHIN_M: f64 = 2_000.0;
 /// The height: the Rust reference takes a few f64 steps that f32 can only follow to rounding.
 const HEIGHT_TOLERANCE_M: f32 = 0.5;
-/// Vertices checked per origin, over [`MORPH_CAMERAS`] cameras (a multiple of their count).
-const MORPH_VERTICES: usize = 520;
+/// Vertices checked per origin, over [`MORPH_CAMERAS`] and [`LOW_CAMERAS`] (a multiple of
+/// their count).
+const MORPH_VERTICES: usize = 832;
 
 /// Cameras: low over the centre, over the blend edge, high and far out, at M2's 60 km ceiling,
-/// and the chase camera over a fly at the cloud base (M3: about 350 km up).
+/// and the chase camera over a fly at the cloud base (M3: about 350 km up). Heights above sea
+/// level; the terrain measures them from the ground under them (M4 Task 2).
 const MORPH_CAMERAS: [[f32; 3]; 5] = [
     [1_234.5, 150.0, -2_345.25],
     [-131_000.0, 2_000.0, 140_500.0],
@@ -212,6 +223,29 @@ const MORPH_CAMERAS: [[f32; 3]; 5] = [
     [-60_000.0, 60_000.0, 20_000.0],
     [90_000.0, 351_300.0, 140_900.0],
 ];
+
+/// Cameras just above the ground (`y` is the height above it), where the fine levels are
+/// selected and vertices within a few hundred metres morph (M4 Task 2): near the centre, near
+/// the field's corner (the render origin far from the centre) and west of the centre.
+const LOW_CAMERAS: [[f32; 3]; 3] = [
+    [1_234.5, 2.0, -2_345.25],
+    [148_700.0, 20.0, -148_900.0],
+    [-60_123.0, 0.5, 4_321.0],
+];
+
+/// Every camera, at its height above sea level over `grid`, and the ground under it (what
+/// `crate::terrain::ground_under_m` gives the terrain).
+fn morph_cameras(grid: &RegionGrid) -> Vec<([f32; 3], f32)> {
+    let ground = |c: [f32; 3]| blended_height_m(grid, f64::from(c[0]), f64::from(c[2]));
+    MORPH_CAMERAS
+        .iter()
+        .map(|&c| (c, ground(c)))
+        .chain(LOW_CAMERAS.iter().map(|&c| {
+            let g = ground(c);
+            ([c[0], g + c[1], c[2]], g)
+        }))
+        .collect()
+}
 
 /// Render origins, as a camera at each point recentres one: the region centre, the whole step
 /// nearest (149 km, −149 km) and a whole step west and south of the centre.
@@ -316,10 +350,11 @@ fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgp
 /// from the render origin. Ruling R13 allows rounding at the coordinate because the GPU may fuse
 /// a multiply and a subtraction into one rounding (Metal does): two ulps of the larger of the
 /// unmorphed position `rel × quad` and the result, at least [`XZ_TOLERANCE_M`]. A partly morphed
-/// odd vertex also carries the morph factor's error: WGSL allows `sqrt` and division a few ulps,
-/// so `k` may be off by about `4 ulp(d) / (end − start)`, which the slide `k × 2^lod × quad`
-/// magnifies. Unmorphed (`k` 0 or 1) none of that applies, and near the camera the sequence is
-/// exact (`EXACT_WITHIN_M`).
+/// odd vertex also carries the morph factor's error: the GPU may fuse `rel × quad − camera`
+/// (half an ulp of the product) and WGSL allows `sqrt` and division a few ulps, so `k` may be
+/// off by about `(ulp(rel × quad) + 4 ulp(d)) / (end − start)`, which the slide
+/// `k × 2^lod × quad` magnifies. Unmorphed (`k` 0 or 1) none of that applies, and near the
+/// camera the sequence is exact or the fused model (`EXACT_WITHIN_M`).
 fn xz_tolerance_m(unmorphed: f32, coordinate: f32, slide_per_k_m: f32, k_error: f32) -> f32 {
     XZ_TOLERANCE_M.max(2.0 * ulp(unmorphed.abs().max(coordinate.abs()))) + slide_per_k_m * k_error
 }
@@ -463,6 +498,8 @@ fn morph_grid() -> RegionGrid {
 /// One camera seen from one render origin: its patches, the queries and the GPU's answers.
 struct MorphCase {
     camera: [f32; 3],
+    /// The ground under the camera (`TerrainParams.origin.z`).
+    ground: f32,
     origin: RenderOrigin,
     patches: Vec<Patch>,
     queries: Vec<[u32; 4]>,
@@ -481,11 +518,13 @@ impl MorphCase {
 /// within [`EXACT_WITHIN_M`] of the camera).
 fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec<MorphCase> {
     let mut rng = SplitMix(0x7F1E_0007);
-    let per_camera = MORPH_VERTICES / MORPH_CAMERAS.len();
+    let cameras = morph_cameras(grid);
+    let per_camera = MORPH_VERTICES / cameras.len();
+    assert_eq!(per_camera * cameras.len(), MORPH_VERTICES);
     let mut cases = Vec::new();
-    for camera in MORPH_CAMERAS {
+    for (camera, ground) in cameras {
         // Selection is region-local (ruling R-P1): the same patches from every origin.
-        let patches = select_patches(Vec3::from(camera).as_dvec3(), settings);
+        let patches = select_patches(Vec3::from(camera).as_dvec3(), ground.into(), settings);
         let near: Vec<u32> = (0..patches.len() as u32)
             .filter(|&i| footprint_distance_m(camera, &patches[i as usize]) <= EXACT_WITHIN_M)
             .collect();
@@ -512,6 +551,7 @@ fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec
             let origin = render_origin(at);
             let mut case = MorphCase {
                 camera,
+                ground,
                 origin,
                 patches: patches.clone(),
                 queries: queries.clone(),
@@ -520,7 +560,8 @@ fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec
             let instances = patch_instances(&patches, settings);
             let params = TerrainParams::new(grid, settings)
                 .with_origin(origin.cells(settings))
-                .with_camera(case.camera_render());
+                .with_camera(case.camera_render())
+                .with_ground(ground);
             let buffer_bytes = terrain_buffer_bytes(&params, &instances, instances.len());
             case.got = rig.run(&buffer_bytes, &case.queries);
             cases.push(case);
@@ -549,7 +590,9 @@ fn wesl_morph_matches_rust() {
     let (mut worst_xz, mut worst_xz_ulps, mut worst_h, mut worst_y) =
         (0.0f32, 0.0f32, 0.0f32, 0.0f32);
     let (mut partial, mut odd, mut apron_far, mut checked) = (0, 0, 0, 0);
-    let (mut exact, mut differing) = (0, 0);
+    let (mut exact, mut differing, mut near_partial) = (0, 0, 0);
+    let (mut near_modelled, mut near_fused) = (0, 0);
+    let mut near_mismatches: Vec<String> = Vec::new();
     let quad = settings.finest_quad_m() as f32;
     for case in &cases {
         let camera = case.camera_render();
@@ -560,23 +603,32 @@ fn wesl_morph_matches_rust() {
                 [q[0], q[1]],
                 patch,
                 camera.to_array(),
+                case.ground,
                 origin_cells,
                 &settings,
             );
             let near = footprint_distance_m(case.camera, patch) <= EXACT_WITHIN_M;
+            near_partial += usize::from(near && *k > 0.0 && *k < 1.0);
             // The unmorphed position, the distance and the morph factor's error bound, as
             // `morph_vertex` computes them.
             let first = patch.origin_cells(&settings);
             let step = 1u32 << patch.lod;
-            let unmorphed = |axis: usize| {
+            let rel = |axis: usize| {
                 let cell = first[axis] + q[axis] * step;
-                (cell as i32 - origin_cells[axis] as i32) as f32 * quad
+                (cell as i32 - origin_cells[axis] as i32) as f32
             };
+            let unmorphed = |axis: usize| rel(axis) * quad;
             let (px, pz) = (unmorphed(0) - camera.x, unmorphed(1) - camera.z);
-            let distance = (px * px + camera.y * camera.y + pz * pz).sqrt();
+            let cy = (camera.y - case.ground).max(0.0);
+            let distance = (px * px + cy * cy + pz * pz).sqrt();
             let [start, end] = patch.morph_range_m;
-            let k_error = if *k > 0.0 && *k < 1.0 {
-                4.0 * ulp(distance) / (end - start)
+            let partly = *k > 0.0 && *k < 1.0;
+            // The GPU may fuse `rel × quad − camera` (half an ulp of the product off) and the
+            // squares' sum, and its sqrt and division are a few ulps: the distance is within an
+            // ulp of the product plus four of itself.
+            let product = unmorphed(0).abs().max(unmorphed(1).abs());
+            let k_error = if partly {
+                (ulp(product) + 4.0 * ulp(distance)) / (end - start)
             } else {
                 0.0
             };
@@ -584,15 +636,31 @@ fn wesl_morph_matches_rust() {
                 let slide_per_k_m = (q[axis] & 1) as f32 * step as f32 * quad;
                 let d = (gpu - rust).abs();
                 if near {
-                    assert_eq!(
-                        gpu.to_bits(),
-                        rust.to_bits(),
-                        "xz near the camera: gpu {gpu} vs rust {rust} at {q:?} of {patch:?}, \
-                         camera {:?} from origin {:?}",
-                        case.camera,
-                        case.origin
-                    );
-                    exact += 1;
+                    // The fused model: `(rel − odd·k·2^lod) × quad` with the GPU's own k, the
+                    // subtraction rounded on its own or fused with the slide's product.
+                    let odd_k = (q[axis] & 1) as f32 * *k;
+                    let w = step as f32;
+                    let unfused = (rel(axis) - odd_k * w) * quad;
+                    let fused = (-odd_k).mul_add(w, rel(axis)) * quad;
+                    let rust_k = morph_factor(distance, patch.morph_range_m);
+                    if gpu.to_bits() == rust.to_bits() {
+                        exact += 1;
+                    } else if partly
+                        && slide_per_k_m > 0.0
+                        && (*k - rust_k).abs() <= k_error
+                        && (gpu.to_bits() == unfused.to_bits() || gpu.to_bits() == fused.to_bits())
+                    {
+                        near_modelled += 1;
+                        near_fused += usize::from(gpu.to_bits() == fused.to_bits());
+                    } else {
+                        near_mismatches.push(format!(
+                            "gpu {gpu} vs rust {rust} ({} ulp, k {k} vs {rust_k}, model {unfused} \
+                             / fused {fused}) at {q:?} of {patch:?}, camera {:?} from origin {:?}",
+                            d / ulp(rust),
+                            case.camera,
+                            case.origin
+                        ));
+                    }
                 }
                 let tolerance = xz_tolerance_m(unmorphed(axis), rust, slide_per_k_m, k_error);
                 assert!(
@@ -641,7 +709,8 @@ fn wesl_morph_matches_rust() {
     }
     println!(
         "{checked} vertices over {} origins ({partial} partly morphed, {odd} with an odd index, \
-         {apron_far} beyond 524 km; {exact} coordinates near the camera, all exact): worst xz \
+         {apron_far} beyond 524 km; {exact} coordinates near the camera exact, \
+         {near_partial} near vertices partly morphed): worst xz \
          {worst_xz:e} m ({worst_xz_ulps} ulp of the render position), height {worst_h:e} m, \
          displaced y {worst_y:e} m; {differing} coordinates differ",
         MORPH_ORIGINS.len()
@@ -661,6 +730,22 @@ fn wesl_morph_matches_rust() {
         "only {apron_far} far apron vertices"
     );
     assert!(exact >= 100, "only {exact} coordinates near the camera");
+    println!(
+        "near the camera: {near_modelled} partly morphed odd coordinates off Rust's, every one \
+         the GPU's own morph factor through the morph ({near_fused} with the slide fused)"
+    );
+    assert!(
+        near_mismatches.is_empty(),
+        "{} coordinates near the camera differ beyond the fused model: {:#?}",
+        near_mismatches.len(),
+        &near_mismatches[..near_mismatches.len().min(8)]
+    );
+    // M4 Task 2: at nineteen levels vertices within 2 km of a low camera morph, so the
+    // bit-exact check covers partly morphed vertices too.
+    assert!(
+        near_partial >= 30,
+        "only {near_partial} partly morphed vertices near the camera"
+    );
 }
 
 /// The vertex heights come from whole cells (M4 Task 1), never from render positions plus the
@@ -713,21 +798,137 @@ fn heights_do_not_depend_on_the_origin() {
     );
 }
 
+/// Every pair of patches sharing an edge of positive length: `(a, b, vertical, lo, hi)` with
+/// `a` west of (or north of) `b`, the shared part `[lo, hi]` along the edge.
+fn shared_edges(patches: &[Patch]) -> Vec<(usize, usize, bool, f64, f64)> {
+    let mut out = Vec::new();
+    for (i, a) in patches.iter().enumerate() {
+        let (ax1, az1) = (a.origin_m[0] + a.size_m, a.origin_m[1] + a.size_m);
+        for (j, b) in patches.iter().enumerate() {
+            let (bx1, bz1) = (b.origin_m[0] + b.size_m, b.origin_m[1] + b.size_m);
+            if ax1 == b.origin_m[0] {
+                let (lo, hi) = (a.origin_m[1].max(b.origin_m[1]), az1.min(bz1));
+                if hi > lo {
+                    out.push((i, j, true, lo, hi));
+                }
+            }
+            if az1 == b.origin_m[1] {
+                let (lo, hi) = (a.origin_m[0].max(b.origin_m[0]), ax1.min(bx1));
+                if hi > lo {
+                    out.push((i, j, false, lo, hi));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The crack-free condition on the GPU itself (M4 Task 2): for the low cameras, where the fine
+/// levels are selected and vertices near the camera morph, every vertex two selected patches
+/// share comes out of `cdlod_vertex` at the same displaced position, bit for bit, in both, from
+/// every render origin. Along each shared edge, both patches' vertices (consecutive duplicates
+/// removed: a fine patch's fully morphed odd vertex lands on its even neighbour) must match.
+/// This holds whatever the GPU fuses, because both patches run one operation sequence on the
+/// same numbers.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_shared_edges_agree_on_the_gpu() {
+    let grid = morph_grid();
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let n = settings.patch_quads;
+    let (mut compared, mut vertices, mut partial, mut finest) = (0, 0, 0, 0);
+    for (camera, ground) in morph_cameras(&grid).into_iter().skip(MORPH_CAMERAS.len()) {
+        let patches = select_patches(Vec3::from(camera).as_dvec3(), ground.into(), &settings);
+        finest += patches.iter().filter(|p| p.lod == 0).count();
+        let instances = patch_instances(&patches, &settings);
+        // Per shared edge, the queries of each side's vertices along the shared part.
+        let mut queries: Vec<[u32; 4]> = Vec::new();
+        let mut spans = Vec::new();
+        for (i, j, vertical, lo, hi) in shared_edges(&patches) {
+            let mut along = |slot: usize, fixed: u32| {
+                let p = &patches[slot];
+                let q = p.size_m / f64::from(n);
+                let start = if vertical {
+                    p.origin_m[1]
+                } else {
+                    p.origin_m[0]
+                };
+                let (first, last) = (((lo - start) / q).round(), ((hi - start) / q).round());
+                let from = queries.len();
+                for k in first as u32..=last as u32 {
+                    let (gi, gj) = if vertical { (fixed, k) } else { (k, fixed) };
+                    queries.push([gi, gj, slot as u32, 0]);
+                }
+                from..queries.len()
+            };
+            let a = along(i, n);
+            let b = along(j, 0);
+            spans.push((i, j, a, b));
+        }
+        for at in MORPH_ORIGINS {
+            let origin = render_origin(at);
+            let params = TerrainParams::new(&grid, &settings)
+                .with_origin(origin.cells(&settings))
+                .with_camera(origin.to_render(Vec3::from(camera).as_dvec3()))
+                .with_ground(ground);
+            let bytes = terrain_buffer_bytes(&params, &instances, instances.len());
+            let got = rig.run(&bytes, &queries);
+            let along = |r: &std::ops::Range<usize>| {
+                let mut out: Vec<[u32; 3]> = Vec::new();
+                for (g, _) in &got[r.clone()] {
+                    let key = [g[0].to_bits(), g[1].to_bits(), g[3].to_bits()];
+                    if out.last() != Some(&key) {
+                        out.push(key);
+                    }
+                }
+                out
+            };
+            for (i, j, a, b) in &spans {
+                assert_eq!(
+                    along(a),
+                    along(b),
+                    "a crack on the GPU between {:?} and {:?}, camera {camera:?} over {ground} \
+                     m, origin {at:?}",
+                    patches[*i],
+                    patches[*j]
+                );
+                compared += 1;
+            }
+            vertices += queries.len();
+            partial += got.iter().filter(|(_, k)| *k > 0.0 && *k < 1.0).count();
+        }
+    }
+    println!(
+        "{compared} shared edges compared ({vertices} vertices, {partial} partly morphed, \
+         {finest} LOD 0 patches selected)"
+    );
+    assert!(compared > 3_000, "only {compared} shared edges");
+    assert!(
+        partial > 1_000,
+        "only {partial} partly morphed edge vertices"
+    );
+    assert!(finest > 0, "no LOD 0 patch selected");
+}
+
 const NORMAL_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> terrain: TerrainBuffer;
 @group(0) @binding(1) var inner_height: texture_2d<f32>;
 @group(0) @binding(2) var apron_height: texture_2d<f32>;
-@group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;   // (x, z, 0, 0)
-@group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>; // normal, 0
+@group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;   // (render x, z, 0, 0)
+// Two per query: (normal, 0), then (the local xz looked up, 0, 0).
+@group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let n = id.x;
-    if (n >= arrayLength(&out)) {
+    if (2u * n + 1u >= arrayLength(&out)) {
         return;
     }
-    let q = queries[n];
-    out[n] = vec4<f32>(terrain_normal(inner_height, apron_height, terrain.params, q.xy), 0.0);
+    // As terrain.wesl's fragment does: a render-space position, lit at its region-local xz.
+    let local = to_local(terrain.params, queries[n].xy);
+    out[2u * n] = vec4<f32>(terrain_normal(inner_height, apron_height, terrain.params, local), 0.0);
+    out[2u * n + 1u] = vec4<f32>(local, 0.0, 0.0);
 }
 "#;
 
@@ -748,8 +949,6 @@ fn wesl_normal_matches_rust() {
     };
     let settings = LodSettings::region();
     let camera = Vec3::new(-20_000.0, 3_000.0, 35_000.0);
-    let params = TerrainParams::new(&grid, &settings).with_camera(camera);
-    let buffer_bytes = terrain_buffer_bytes(&params, &[], 1);
 
     // Points near the camera, across the blend, and far out in the apron (up to 1,600 km).
     let mut rng = SplitMix(0x7F1E_0008);
@@ -793,94 +992,132 @@ fn wesl_normal_matches_rust() {
             usage: wgpu::BufferUsages::STORAGE,
         })
     };
-    let terrain_buf = storage("terrain", &buffer_bytes);
-    let query_buf = storage("queries", bytemuck::cast_slice(&queries));
-    let bytes = (queries.len() * 16) as u64;
-    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("out"),
-        size: bytes,
-        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
-        mapped_at_creation: false,
-    });
-    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("readback"),
-        size: bytes,
-        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
-        mapped_at_creation: false,
-    });
-    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-        label: None,
-        layout: &pipeline.get_bind_group_layout(0),
-        entries: &[
-            wgpu::BindGroupEntry {
-                binding: 0,
-                resource: terrain_buf.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 1,
-                resource: wgpu::BindingResource::TextureView(&inner),
-            },
-            wgpu::BindGroupEntry {
-                binding: 2,
-                resource: wgpu::BindingResource::TextureView(&apron),
-            },
-            wgpu::BindGroupEntry {
-                binding: 3,
-                resource: query_buf.as_entire_binding(),
-            },
-            wgpu::BindGroupEntry {
-                binding: 4,
-                resource: out_buf.as_entire_binding(),
-            },
-        ],
-    });
-    let mut encoder = device.create_command_encoder(&Default::default());
-    {
-        let mut pass = encoder.begin_compute_pass(&Default::default());
-        pass.set_pipeline(&pipeline);
-        pass.set_bind_group(0, &bind_group, &[]);
-        pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
-    }
-    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
-    queue.submit([encoder.finish()]);
-    read_buf
-        .slice(..)
-        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
-    device
-        .poll(wgpu::PollType::wait_indefinitely())
-        .expect("poll");
-    let got: Vec<[f32; 4]> =
-        bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
-            .to_vec();
-
-    let (mut worst, mut worst_tilt_deg) = (0.0f32, 0.0f64);
-    for (q, g) in queries.iter().zip(&got) {
-        let want = surface_normal(
-            &grid,
-            [f64::from(camera.x), f64::from(camera.z)],
-            f64::from(q[0]),
-            f64::from(q[1]),
-        );
-        for c in 0..3 {
-            let diff = (g[c] - want[c]).abs();
-            worst = worst.max(diff);
-            assert!(
-                diff <= NORMAL_TOLERANCE,
-                "({}, {}) component {c}: gpu {:?} vs rust {want:?} (diff {diff})",
-                q[0],
-                q[1],
-                &g[..3]
-            );
+    // `terrain_normal` from the render origin `origin`, at the render-space image of each
+    // query: per query the normal and the local xz the shader looked up.
+    let run = |origin: &RenderOrigin| -> Vec<([f32; 3], [f32; 2])> {
+        let params = TerrainParams::new(&grid, &settings)
+            .with_origin(origin.cells(&settings))
+            .with_camera(origin.to_render(camera.as_dvec3()));
+        let buffer_bytes = terrain_buffer_bytes(&params, &[], 1);
+        let render: Vec<[f32; 4]> = queries
+            .iter()
+            .map(|q| {
+                let r = origin.to_render(DVec3::new(q[0].into(), 0.0, q[1].into()));
+                [r.x, r.z, 0.0, 0.0]
+            })
+            .collect();
+        let terrain_buf = storage("terrain", &buffer_bytes);
+        let query_buf = storage("queries", bytemuck::cast_slice(&render));
+        let bytes = (queries.len() * 32) as u64;
+        let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("out"),
+            size: bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("readback"),
+            size: bytes,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: None,
+            layout: &pipeline.get_bind_group_layout(0),
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: terrain_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&inner),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: wgpu::BindingResource::TextureView(&apron),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 3,
+                    resource: query_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 4,
+                    resource: out_buf.as_entire_binding(),
+                },
+            ],
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        {
+            let mut pass = encoder.begin_compute_pass(&Default::default());
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
         }
-        // The far points carry the curvature tilt: a flat-terrain normal would be off by d/R.
-        let d = f64::from((q[0] - camera.x).hypot(q[1] - camera.z));
-        worst_tilt_deg = worst_tilt_deg.max((d / 6_371_000.0).atan().to_degrees());
+        encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+        queue.submit([encoder.finish()]);
+        read_buf
+            .slice(..)
+            .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+        device
+            .poll(wgpu::PollType::wait_indefinitely())
+            .expect("poll");
+        let got: Vec<[f32; 4]> =
+            bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
+                .to_vec();
+        got.chunks(2)
+            .map(|g| ([g[0][0], g[0][1], g[0][2]], [g[1][0], g[1][1]]))
+            .collect()
+    };
+
+    // From the centre and from two recentred origins (M4 Task 1's `to_local`, carried into Task
+    // 2): the reference runs at the local xz the shader reconstructed.
+    for at in MORPH_ORIGINS {
+        let origin = render_origin(at);
+        let got = run(&origin);
+        let (mut worst, mut worst_tilt_deg, mut moved) = (0.0f32, 0.0f64, 0);
+        for (q, (g, local)) in queries.iter().zip(&got) {
+            if at == [0.0, 0.0] {
+                assert_eq!(*local, [q[0], q[1]]);
+            }
+            moved += usize::from(*local != [q[0], q[1]]);
+            for c in 0..2 {
+                // An ulp of the larger of the render and local coordinates: each rounds once.
+                let scale = q[c].abs().max((q[c] - at[c] as f32).abs());
+                assert!(
+                    (local[c] - q[c]).abs() <= ulp(scale.max(1.0)),
+                    "to_local gave {local:?} for {q:?} from {at:?}"
+                );
+            }
+            let want = surface_normal(
+                &grid,
+                [f64::from(camera.x), f64::from(camera.z)],
+                f64::from(local[0]),
+                f64::from(local[1]),
+            );
+            for c in 0..3 {
+                let diff = (g[c] - want[c]).abs();
+                worst = worst.max(diff);
+                assert!(
+                    diff <= NORMAL_TOLERANCE,
+                    "({}, {}) from origin {at:?}, component {c}: gpu {g:?} vs rust {want:?} \
+                     (diff {diff})",
+                    local[0],
+                    local[1],
+                );
+            }
+            // The far points carry the curvature tilt: a flat-terrain normal would be off by
+            // d/R.
+            let d = f64::from((local[0] - camera.x).hypot(local[1] - camera.z));
+            worst_tilt_deg = worst_tilt_deg.max((d / 6_371_000.0).atan().to_degrees());
+        }
+        println!(
+            "{} normals from origin {at:?}: worst component diff {worst:.2e}; largest curvature \
+             tilt checked {worst_tilt_deg:.1} deg; {moved} looked up an ulp off the query",
+            queries.len()
+        );
+        assert!(worst_tilt_deg > 10.0);
     }
-    println!(
-        "{} normals: worst component diff {worst:.2e}; largest curvature tilt checked {worst_tilt_deg:.1} deg",
-        queries.len()
-    );
-    assert!(worst_tilt_deg > 10.0);
 }
 
 const SNOWLINE: &str = include_str!("../assets/shaders/snowline.wesl");
@@ -1735,8 +1972,9 @@ const WATER_PARITY_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> terrain: TerrainBuffer;
 @group(0) @binding(1) var inner_water: texture_2d<u32>;
 @group(0) @binding(2) var apron_water: texture_2d<u32>;
-@group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;   // (x, z, 0, 0)
-@group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>; // two per query
+@group(0) @binding(3) var<storage, read> queries: array<vec4<f32>>;   // (render x, z, 0, 0)
+// Two per query: (level, thickness, ribbon, 0), then (flow, the local xz looked up).
+@group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -1744,9 +1982,11 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     if (n >= arrayLength(&queries)) {
         return;
     }
-    let w = blended_water(inner_water, apron_water, terrain.params, queries[n].xy);
+    // As water.wesl does: a render-space position, looked up at its region-local xz.
+    let local = to_local(terrain.params, queries[n].xy);
+    let w = blended_water(inner_water, apron_water, terrain.params, local);
     out[2u * n] = vec4<f32>(w.level, w.thickness, w.ribbon, 0.0);
-    out[2u * n + 1u] = vec4<f32>(w.flow, 0.0, 0.0);
+    out[2u * n + 1u] = vec4<f32>(w.flow, local);
 }
 "#;
 
@@ -1892,9 +2132,14 @@ fn tap_range(
     (lo.abs().max(hi.abs()), hi - lo)
 }
 
-/// Runs `blended_water` on the GPU at `points` over `grid`'s water textures: per point
-/// `[level, thickness, ribbon, flow.x, flow.y]`.
-fn gpu_blended_water(grid: &RegionGrid, points: &[[f32; 4]]) -> Vec<[f32; 5]> {
+/// Runs `blended_water` on the GPU at render-space `points` over `grid`'s water textures, with
+/// the render origin at `origin`: per point `[level, thickness, ribbon, flow.x, flow.y]` and
+/// the region-local xz the shader looked up (`to_local`).
+fn gpu_blended_water(
+    grid: &RegionGrid,
+    points: &[[f32; 4]],
+    origin: &RenderOrigin,
+) -> Vec<([f32; 5], [f32; 2])> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
     let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
@@ -1920,7 +2165,7 @@ fn gpu_blended_water(grid: &RegionGrid, points: &[[f32; 4]]) -> Vec<[f32; 5]> {
     let inner = water_texture(&device, &queue, &grid.inner);
     let apron = water_texture(&device, &queue, &grid.apron);
     let settings = LodSettings::region();
-    let params = TerrainParams::new(grid, &settings);
+    let params = TerrainParams::new(grid, &settings).with_origin(origin.cells(&settings));
     let buffer_bytes = terrain_buffer_bytes(&params, &[], 1);
     let storage = |label, data: &[u8]| {
         device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -1988,7 +2233,9 @@ fn gpu_blended_water(grid: &RegionGrid, points: &[[f32; 4]]) -> Vec<[f32; 5]> {
     let got: Vec<[f32; 8]> =
         bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
             .to_vec();
-    got.iter().map(|g| [g[0], g[1], g[2], g[4], g[5]]).collect()
+    got.iter()
+        .map(|g| ([g[0], g[1], g[2], g[4], g[5]], [g[6], g[7]]))
+        .collect()
 }
 
 /// Worst differences of one case: (level in ulps of its taps, thickness, ribbon, flow in m or
@@ -2006,20 +2253,49 @@ struct WaterParity {
     shore: usize,
 }
 
-/// Compares the GPU's `blended_water` with the Rust reference at `points`. `weight_error` bounds
-/// how far the GPU's f32 bilinear weights may sit from the reference's (0 where the field sizes
-/// make them exact); each quantity's tolerance is `ulps` ulps of its taps' largest magnitude,
-/// plus the weight error and the blend weight's f32 rounding (1e-6) times its taps' spread.
-fn check_water_parity(grid: &RegionGrid, points: &[[f32; 4]], weight_error: f32) -> WaterParity {
+/// Compares the GPU's `blended_water` with the Rust reference at region-local `points`, drawn
+/// from the render origin `origin` (the shader takes render-space xz and looks the water up at
+/// `to_local` of it, as water.wesl does; the reference runs at the local xz the shader used).
+/// `weight_error` bounds how far the GPU's f32 bilinear weights may sit from the reference's (0
+/// where the field sizes make them exact); each quantity's tolerance is `ulps` ulps of its
+/// taps' largest magnitude, plus the weight error and the blend weight's f32 rounding (1e-6)
+/// times its taps' spread.
+fn check_water_parity(
+    grid: &RegionGrid,
+    points: &[[f32; 4]],
+    weight_error: f32,
+    origin: &RenderOrigin,
+) -> WaterParity {
     use timefly_core::terrain::{CROSSING_REACH_TEXELS, blended_water};
     use timefly_core::worldgen::generate::water::decode_river;
-    let got = gpu_blended_water(grid, points);
+    let render: Vec<[f32; 4]> = points
+        .iter()
+        .map(|q| {
+            let r = origin.to_render(DVec3::new(q[0].into(), 0.0, q[1].into()));
+            [r.x, r.z, 0.0, 0.0]
+        })
+        .collect();
+    let got = gpu_blended_water(grid, &render, origin);
     let mut parity = WaterParity::default();
     let river = |f: &Field, i: usize| decode_river(f.river[i]);
     let e1 = grid.inner.size_m / 2.0;
     let e0 = e1 - 4.0 * grid.apron.spacing_m();
-    for (q, g) in points.iter().zip(&got) {
-        let (x, z) = (f64::from(q[0]), f64::from(q[1]));
+    for (q, (g, local)) in points.iter().zip(&got) {
+        // From the centre, render space is local space and the shader looks up `q` itself;
+        // from elsewhere `to_local` gives it back to an ulp of the larger of the render and
+        // local coordinates (each rounds once), so the reference is not simply run wherever the
+        // shader looked.
+        if origin.origin_m == DVec2::ZERO {
+            assert_eq!(*local, [q[0], q[1]]);
+        }
+        for c in 0..2 {
+            let scale = q[c].abs().max((q[c] - origin.origin_m[c] as f32).abs());
+            assert!(
+                (local[c] - q[c]).abs() <= ulp(scale.max(1.0)),
+                "to_local gave {local:?} for {q:?} from {origin:?}"
+            );
+        }
+        let (x, z) = (f64::from(local[0]), f64::from(local[1]));
         let r = blended_water(grid, x, z);
         let slack = weight_error + 1e-6;
         let tol = |ulps: f32, (scale, spread): (f32, f32)| ulps * ulp(scale) + slack * spread;
@@ -2150,7 +2426,7 @@ fn wesl_water_matches_rust() {
         boulders: Vec::new(),
     };
     let points = water_points(&dyadic, 0xD1AD, 0.125);
-    let exact = check_water_parity(&dyadic, &points, 0.0);
+    let exact = check_water_parity(&dyadic, &points, 0.0, &RenderOrigin::default());
     println!("dyadic fields: {exact:?}");
 
     let standard = RegionGrid {
@@ -2162,10 +2438,18 @@ fn wesl_water_matches_rust() {
     let points = water_points(&standard, 0x57A2, 1.0 / 64.0);
     // Three ulps of a texel coordinate below 1,025 for each weight.
     let weight_error = 2.0 * 3.0 * ulp(1024.0);
-    let region = check_water_parity(&standard, &points, weight_error);
-    println!("region fields: {region:?}");
+    let mut cases = vec![("dyadic".to_string(), exact)];
+    // The region's fields from the centre and from two recentred origins (M4 Task 1's
+    // `to_local`, carried into Task 2): the same tolerances hold at the local xz the shader
+    // reconstructs.
+    for at in MORPH_ORIGINS {
+        let origin = render_origin(at);
+        let region = check_water_parity(&standard, &points, weight_error, &origin);
+        println!("region fields from origin {at:?}: {region:?}");
+        cases.push((format!("region from {at:?}"), region));
+    }
 
-    for (name, p) in [("dyadic", &exact), ("region", &region)] {
+    for (name, p) in &cases {
         assert!(
             p.guarded >= 50,
             "{name}: only {} points through the guard",

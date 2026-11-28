@@ -278,8 +278,9 @@ pub struct TerrainParams {
     pub apron: [f32; 4],
     /// `[origin x cells, origin z cells, ground under the camera m, reserved]`: the render origin
     /// in finest cells from the root's minimum corner (`RenderOrigin::cells`, as `u32` bits),
-    /// from which the shader draws each vertex, and the ground's height under the camera (zero
-    /// until M4 Task 2 selects by height above it).
+    /// from which the shader draws each vertex, and the ground's height under the camera
+    /// (`super::ground_under_m`): the morph measures the camera's height above it, as the
+    /// selection does (M4 Task 2).
     pub origin: [f32; 4],
     /// `[wireframe (0 or 1), fog start m, fog scale, reserved]`: the fog reads a fragment's
     /// distance `d` as `max(d − start, 1 m) × scale` ([`super::view::ViewRanges`]); `[0, 1]`, the
@@ -349,6 +350,16 @@ impl TerrainParams {
     /// The render origin's cells, as [`TerrainParams::with_origin`] set them.
     pub fn origin_cells(&self) -> [u32; 2] {
         [self.origin[0].to_bits(), self.origin[1].to_bits()]
+    }
+
+    /// The same header with the ground under the main camera at `ground_m` (m), the morph
+    /// distance's vertical term `max(camera y − ground, 0)`.
+    pub fn with_ground(self, ground_m: f32) -> TerrainParams {
+        let [x, z, _, reserved] = self.origin;
+        TerrainParams {
+            origin: [x, z, ground_m, reserved],
+            ..self
+        }
     }
 
     /// The same header with the main camera at `camera` (render space).
@@ -1010,7 +1021,9 @@ mod tests {
 
         // The values: cells, LOD and 2^LOD; the morph range and size.
         let settings = LodSettings::region();
-        let patches = select_patches(DVec3::new(-73_210.0, 1_500.0, 41_007.0), &settings);
+        // Two metres above the ground, so LOD 0 is among them.
+        let camera = DVec3::new(-73_210.0, 1_500.0, 41_007.0);
+        let patches = select_patches(camera, 1_498.0, &settings);
         let instances = patch_instances(&patches, &settings);
         assert_eq!(instances.len(), patches.len());
         for (p, inst) in patches.iter().zip(&instances) {
@@ -1060,14 +1073,29 @@ mod tests {
         let grid = grid(REGION_RES, APRON_RES);
         let p = TerrainParams::new(&grid, &settings);
         assert_eq!(p.camera, [0.0; 4]);
-        assert_eq!(p.lattice, [9_375.0 / 64.0, -1_200_000.0, 6_371_000.0, 32.0]);
+        // A 0.286102294921875 m quad (M4 Task 2's nineteen levels).
+        assert_eq!(
+            p.lattice,
+            [9_375.0 / 32_768.0, -1_200_000.0, 6_371_000.0, 32.0]
+        );
         assert_eq!(p.inner, [300_000.0, 292.96875, 1025.0, 131_250.0]);
         assert_eq!(p.apron, [2_400_000.0, 4_687.5, 513.0, 150_000.0]);
-        // The render origin starts at the centre: 8,192 cells from the root's corner.
-        assert_eq!(p.origin_cells(), [8_192, 8_192]);
+        // The render origin starts at the centre: 2^22 cells from the root's corner.
+        let centre = 4_194_304;
+        assert_eq!(p.origin_cells(), [centre, centre]);
         assert_eq!(p.origin[2..], [0.0, 0.0]);
-        let shifted = p.with_origin([8_192 - 13 * 32, 8_192 + 32 * 32]);
-        assert_eq!(shifted.origin_cells(), [7_776, 9_216]);
+        // The ground under the camera and the origin's cells are set independently.
+        let step = 16_384;
+        let shifted = p
+            .with_ground(4_321.5)
+            .with_origin([centre - 13 * step, centre + 32 * step]);
+        assert_eq!(shifted.origin_cells(), [centre - 212_992, centre + 524_288]);
+        assert_eq!(shifted.origin[2..], [4_321.5, 0.0]);
+        assert_eq!(
+            shifted.with_ground(-12.0).origin_cells(),
+            shifted.origin_cells()
+        );
+        let shifted = p.with_origin([centre - 13 * step, centre + 32 * step]);
         assert_eq!(
             (shifted.camera, shifted.inner, shifted.shading),
             (p.camera, p.inner, p.shading)

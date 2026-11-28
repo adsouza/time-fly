@@ -32,7 +32,8 @@ struct TerrainParams {
     // x: size (m); y: texel spacing (m); z: resolution; w: blend end e1 (m).
     apron: vec4<f32>,
     // xy: the render origin in finest-grid cells from the root's minimum corner (u32 bits,
-    // `origin_cells`); z: the ground under the camera (m, M4 Task 2); w: reserved.
+    // `origin_cells`); z: the ground under the camera (m): the morph distance's vertical term is
+    // the camera's height above it, as the selection's is (M4 Task 2); w: reserved.
     origin: vec4<f32>,
     // x > 0.5: wireframe view; y: fog start (m); z: fog scale (`ViewRanges` in
     // terrain/view.rs, see `fog_position`); w reserved.
@@ -94,7 +95,9 @@ fn grid_index_of(position: vec3<f32>, params: TerrainParams) -> vec2<u32> {
 }
 
 // `morph_vertex`: cells are exact integers, drawn from the render origin's cell; odd indices
-// slide toward the even index below (ruling R12) by the morph factor, in index space.
+// slide toward the even index below (ruling R12) by the morph factor, in index space. The
+// distance's vertical term is the camera's height above the ground under it, never below zero:
+// one number per frame, so a shared vertex morphs alike in every patch.
 fn cdlod_morph(grid_index: vec2<u32>, inst: PatchInstance, params: TerrainParams) -> Morphed {
     let quad = params.lattice.x;
     let cell = inst.cells.xy + grid_index * inst.cells.w;
@@ -103,7 +106,7 @@ fn cdlod_morph(grid_index: vec2<u32>, inst: PatchInstance, params: TerrainParams
     let cam = params.camera.xyz;
     let dx = p.x - cam.x;
     let dz = p.y - cam.z;
-    let cy = cam.y;
+    let cy = max(cam.y - params.origin.z, 0.0);
     let d = sqrt((dx * dx + cy * cy) + dz * dz);
     let k = clamp((d - inst.morph.x) / (inst.morph.y - inst.morph.x), 0.0, 1.0);
     let odd = vec2<f32>(grid_index & vec2<u32>(1u));

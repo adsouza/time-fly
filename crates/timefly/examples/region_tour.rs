@@ -127,7 +127,9 @@
 //! median, p95 and worst), then exits. Run the same pose over two scenes to read a cost as a
 //! difference. Where the device has timestamp queries it also logs a `region tour gpu frame
 //! times` line from the game's pass timestamps (rivers and lakes Task 10), the frames' GPU time,
-//! which reads a cost even when the display paces the frames.
+//! which reads a cost even when the display paces the frames. A `region tour terrain patches`
+//! line gives the fewest and most terrain patches drawn while timing and the region camera's
+//! height above the ground, which selects them (M4 Task 2).
 //!
 //! Scene switches for those differences (rivers and lakes Task 10), anywhere among the
 //! arguments: `--no-rivers` turns the continental pass off, so the region has no rivers or lakes
@@ -164,7 +166,7 @@ use timefly::region::{
 };
 use timefly::render_origin::RenderOrigin;
 use timefly::terrain::view::RegionCamera;
-use timefly::terrain::{TerrainScene, WIREFRAME_KEY};
+use timefly::terrain::{TerrainPatch, TerrainScene, WIREFRAME_KEY, ground_under_m};
 use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
     HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotRestore, ShotTarget, load_shot,
@@ -340,6 +342,10 @@ struct Tour {
     frame_ms: Vec<f32>,
     /// GPU frame times read while timing (`time` mode), milliseconds.
     gpu_ms: Vec<f32>,
+    /// Terrain patches drawn per frame while timing, and the region camera's height above the
+    /// ground under it, which selects them (`time` mode; M4 Task 2).
+    patches: Vec<usize>,
+    camera_agl_m: f32,
     /// The density the cloud is held at, if any (`cloud`, `cloudtime`).
     pin: Option<f32>,
     /// `time` renders into the offscreen image too (`--offscreen`).
@@ -881,6 +887,21 @@ fn tour(
                     "region tour gpu frame times: {gpu_line}"
                 );
                 println!("region tour gpu frame times: {gpu_line}, mean {gpu_mean:.2} ms");
+                let (lo, hi) = tour
+                    .patches
+                    .iter()
+                    .fold((usize::MAX, 0), |(lo, hi), &n| (lo.min(n), hi.max(n)));
+                info!(
+                    patches_min = lo,
+                    patches_max = hi,
+                    camera_agl_m = tour.camera_agl_m,
+                    "region tour terrain patches"
+                );
+                println!(
+                    "region tour terrain patches: {lo}..{hi} drawn, the region camera {:.1} m \
+                     above the ground",
+                    tour.camera_agl_m
+                );
                 exit.write(AppExit::Success);
             }
         }
@@ -1485,6 +1506,29 @@ fn record_gpu_frames(mut tour: ResMut<Tour>, mut frames: MessageReader<GpuFrameM
     }
 }
 
+/// `time` mode: the terrain patches drawn each frame while timing, and the region camera's
+/// height above the ground under it (what the terrain selects by).
+fn record_patches(
+    mut tour: ResMut<Tour>,
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    cameras: Query<&Transform, With<RegionCamera>>,
+    patches: Query<&Visibility, With<TerrainPatch>>,
+) {
+    if tour.step != Step::Timing {
+        return;
+    }
+    let Some(scene) = scene else {
+        return;
+    };
+    if let Ok(camera) = cameras.single() {
+        let local = origin.to_local(camera.translation);
+        tour.camera_agl_m = (local.y - ground_under_m(&scene.grid, local)) as f32;
+    }
+    let shown = patches.iter().filter(|v| **v != Visibility::Hidden).count();
+    tour.patches.push(shown);
+}
+
 /// `--no-water`: keeps the region's water hidden, so a scene without it can be timed.
 fn hide_water(water: Option<Res<RegionWater>>, mut visibility: Query<&mut Visibility>) {
     if let Some(drawn) = water.as_ref().and_then(|w| w.drawn.as_ref())
@@ -1711,10 +1755,15 @@ fn main() -> AppExit {
         left_generating: false,
         frame_ms: Vec::new(),
         gpu_ms: Vec::new(),
+        patches: Vec::new(),
+        camera_agl_m: 0.0,
         pin: timed_cloud,
         offscreen,
     })
-    .add_systems(Update, (render_offscreen, record_gpu_frames))
+    .add_systems(
+        Update,
+        (render_offscreen, record_gpu_frames, record_patches),
+    )
     .add_systems(Update, pin_cloud.after(NavigationSystems));
     let exit = app.run();
     session.finish(&exit);
@@ -1776,6 +1825,8 @@ mod tests {
                 left_generating: false,
                 frame_ms: Vec::new(),
                 gpu_ms: Vec::new(),
+                patches: Vec::new(),
+                camera_agl_m: 0.0,
                 pin: None,
                 offscreen: false,
             })

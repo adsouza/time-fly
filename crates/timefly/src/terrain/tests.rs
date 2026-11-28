@@ -57,24 +57,75 @@ fn pool_grows_in_chunks_and_never_shrinks() {
     assert_eq!(MAX_TERRAIN_PATCHES % PATCH_POOL_CHUNK, 0);
 }
 
-/// Every camera Task 9 can reach over the region (±150 km, from the clearance to the ceiling)
-/// selects at most [`MAX_TERRAIN_PATCHES`], so no frame drops a patch.
+/// A camera 2 m over a 5,000 m plateau selects the finest level, within the budget; the same
+/// camera measured from sea level (M3's metric) would not.
 #[test]
-fn pool_capacity_covers_every_camera() {
+fn low_flight_over_a_plateau_selects_the_finest_level() {
     let settings = LodSettings::region();
-    let mut worst = (0usize, DVec3::ZERO);
-    for altitude in [150.0, 400.0, 1_000.0, 2_000.0, 8_000.0, 20_000.0, 60_000.0] {
-        for i in -30..=30 {
-            for j in -30..=30 {
-                let camera = DVec3::new(f64::from(i) * 5_000.0, altitude, f64::from(j) * 5_000.0);
-                let n = select_patches(camera, &settings).len();
+    let camera = DVec3::new(31_234.5, 5_002.0, -12_345.25);
+    let patches = select_patches(camera, 5_000.0, &settings);
+    assert!(patches.iter().any(|p| p.lod == 0), "no LOD 0 patch");
+    assert!(
+        patches.len() <= MAX_TERRAIN_PATCHES,
+        "{} patches",
+        patches.len()
+    );
+    let from_sea_level = select_patches(camera, 0.0, &settings);
+    assert!(from_sea_level.iter().all(|p| p.lod > 0));
+    let plan = plan_patches(
+        camera,
+        5_000.0,
+        &RenderOrigin::default(),
+        &settings,
+        [4_000.0, 6_000.0],
+        0,
+    );
+    assert_eq!(plan.instances, patch_instances(&patches, &settings));
+    assert_eq!(plan.dropped, 0);
+}
+
+/// Every camera the fly can reach over the region (±150 km; from half a metre above the
+/// ground, M4's clearance, to 50 km), over sea-level ground and a 5,000 m plateau, selects at
+/// most [`MAX_TERRAIN_PATCHES`], so no frame drops a patch. A quarter of the positions sit on
+/// the coarse levels' corners, where a selection splits the most nodes.
+#[test]
+fn the_patch_budget_holds_over_a_sweep() {
+    let settings = LodSettings::region();
+    let mut rng = 0x7F1E_0002_u64;
+    let mut unit = move || {
+        // SplitMix64.
+        rng = rng.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = rng;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let mut worst = (0usize, DVec3::ZERO, 0.0);
+    for ground in [0.0, 5_000.0] {
+        for height in [0.5, 2.0, 20.0, 300.0, 2_000.0, 50_000.0] {
+            let (mut fewest, mut most) = (usize::MAX, 0);
+            for k in 0..200 {
+                let mut at = || (unit() * 2.0 - 1.0) * 150_000.0;
+                let (mut x, mut z) = (at(), at());
+                if k % 4 == 0 {
+                    let corner = settings.patch_size_m(9 + k % 3);
+                    x = (x / corner).round() * corner + unit() - 0.5;
+                    z = (z / corner).round() * corner + unit() - 0.5;
+                }
+                let camera = DVec3::new(x, ground + height, z);
+                let n = select_patches(camera, ground, &settings).len();
+                (fewest, most) = (fewest.min(n), most.max(n));
                 if n > worst.0 {
-                    worst = (n, camera);
+                    worst = (n, camera, ground);
                 }
             }
+            println!("{height} m above ground at {ground} m: {fewest}..{most} patches");
         }
     }
-    println!("worst selection: {} patches at {}", worst.0, worst.1);
+    println!(
+        "worst selection: {} patches at {} over ground at {} m",
+        worst.0, worst.1, worst.2
+    );
     assert!(worst.0 <= MAX_TERRAIN_PATCHES, "{worst:?}");
     // The ceiling is not wildly oversized either: within two chunks of the worst case.
     assert!(
@@ -89,14 +140,21 @@ fn plan_packs_the_selection_with_bounds() {
     let range = [-500.0, 2_500.0];
     let camera = DVec3::new(12_000.0, 1_500.0, -40_000.0);
     let origin = RenderOrigin::default();
-    let plan = plan_patches(camera, &origin, &settings, range, 0);
-    let patches = select_patches(camera, &settings);
+    let plan = plan_patches(camera, 300.0, &origin, &settings, range, 0);
+    let patches = select_patches(camera, 300.0, &settings);
     assert_eq!(plan.instances, patch_instances(&patches, &settings));
     assert_eq!(plan.bounds.len(), patches.len());
     assert_eq!(plan.pool_len, pool_len(0, patches.len()));
     assert_eq!(plan.dropped, 0);
     // An oversized pool is kept.
-    let kept = plan_patches(camera, &origin, &settings, range, MAX_TERRAIN_PATCHES);
+    let kept = plan_patches(
+        camera,
+        300.0,
+        &origin,
+        &settings,
+        range,
+        MAX_TERRAIN_PATCHES,
+    );
     assert_eq!(kept.pool_len, MAX_TERRAIN_PATCHES);
 }
 
@@ -104,10 +162,11 @@ fn plan_packs_the_selection_with_bounds() {
 fn bounds_hold_every_displaced_vertex() {
     let settings = LodSettings::region();
     let range = [-500.0f32, 2_500.0f32];
-    for camera in [
-        DVec3::new(0.0, 150.0, 0.0),
-        DVec3::new(140_000.0, 8_000.0, -90_000.0),
-        DVec3::new(-73_210.0, 60_000.0, 41_007.0),
+    for (camera, ground) in [
+        (DVec3::new(0.0, 150.0, 0.0), 0.0),
+        (DVec3::new(1_234.5, 2_002.0, -987.25), 2_000.0),
+        (DVec3::new(140_000.0, 8_000.0, -90_000.0), 0.0),
+        (DVec3::new(-73_210.0, 60_000.0, 41_007.0), 0.0),
     ] {
         // Bounds and vertices both in render space, from the centre and from an origin
         // recentred on the camera.
@@ -116,12 +175,19 @@ fn bounds_hold_every_displaced_vertex() {
         for origin in [RenderOrigin::default(), near] {
             let cells = origin.cells(&settings);
             let render = origin.to_render(camera);
-            for patch in select_patches(camera, &settings) {
+            for patch in select_patches(camera, ground, &settings) {
                 let aabb = patch_bounds(&patch, range, camera, &origin);
                 let (lo, hi) = (aabb.min(), aabb.max());
                 let n = settings.patch_quads;
                 for (i, j) in [(0, 0), (n, n), (1, n - 1), (n - 1, 1), (n / 2, n / 2 + 1)] {
-                    let [x, z] = morph_vertex([i, j], &patch, render.to_array(), cells, &settings);
+                    let [x, z] = morph_vertex(
+                        [i, j],
+                        &patch,
+                        render.to_array(),
+                        ground as f32,
+                        cells,
+                        &settings,
+                    );
                     let d = Vec2::new(x - render.x, z - render.z).length();
                     let drop = curvature_drop_m(f64::from(d)) as f32;
                     for h in range {
@@ -275,7 +341,9 @@ fn patch_pool_reuses_entities() {
             "a patch entity was despawned at {at}"
         );
         assert_eq!(now.len() % PATCH_POOL_CHUNK, 0);
-        let selected = select_patches(at.as_dvec3(), &settings).len();
+        // The terrain selects by the camera's height above the ground under it.
+        let ground = timefly_core::terrain::blended_height_m(&grid, at.x.into(), at.z.into());
+        let selected = select_patches(at.as_dvec3(), ground.into(), &settings).len();
         let want: BTreeSet<u32> = (0..selected as u32).collect();
         assert_eq!(shown_slots(&mut app), want, "at {at}");
         largest = largest.max(now.len());
@@ -307,6 +375,10 @@ fn patch_pool_reuses_entities() {
         Vec3::from_slice(&params.camera).distance(last) < 1.0,
         "{params:?}"
     );
+    // ...and the ground under the camera, the morph's vertical term (M4 Task 2).
+    let ground = timefly_core::terrain::blended_height_m(&grid, 140_000.0, 0.0);
+    assert!(ground > 150.0, "the path's last point is above the ground");
+    assert_eq!(params.origin[2], ground, "{params:?}");
     assert_eq!(
         bytes.len(),
         material::TERRAIN_PARAMS_BYTES + MAX_TERRAIN_PATCHES * material::PATCH_INSTANCE_BYTES

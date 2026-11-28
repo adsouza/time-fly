@@ -13,9 +13,12 @@
 //!   bed height could float or vanish underground. So each boulder is placed against what is
 //!   drawn ([`boulder_instance`]): in drawn water, as deep under the drawn level as under its
 //!   own; elsewhere, set [`BOULDER_EMBED`] of its height into the drawn ground
-//!   ([`drawn_ground_m`], the terrain's finest triangles, unmorphed, which draw every boulder
-//!   within [`BOULDER_VISIBLE_M`] below [`BOULDER_MAX_ELEVATION_M`]; higher ones aren't
-//!   drawn); never more than half under the drawn ground. Its tag's wetness is
+//!   ([`drawn_ground_m`], the terrain's finest triangles, unmorphed; boulders above
+//!   [`BOULDER_MAX_ELEVATION_M`] aren't drawn); never more than half under the drawn ground.
+//!   Since M4 Task 2 the finest LOD is 9.2 m across, so a boulder away from the camera lies on
+//!   a coarser, morphed LOD; those quads are at most tens of metres over a 293 m bilinear
+//!   texel, so they sit within centimetres of the finest triangles. Task 5 moves the drawn
+//!   ground to the core with its detail relief. Its tag's wetness is
 //!   the share under the drawn water, so the waterline the shader darkens is where the water
 //!   meets it.
 //! - **How it looks.** [`boulder_meshes`]: four jittered icospheres, one subdivision (80
@@ -79,11 +82,11 @@ pub const BOULDER_VALUE_JITTER: f32 = 0.15;
 pub const BOULDER_WET_DARKEN: f32 = 0.45;
 /// ...fading out over this share of its height above it (the splash).
 pub const BOULDER_WET_BAND: f32 = 0.2;
-/// Boulders farther than this from sea level (m) aren't drawn: within it, every drawn
-/// boulder lies in the terrain's finest LOD, unmorphed, which [`drawn_ground_m`] assumes (the
-/// CDLOD measures distance as `√(h² + camera_y²)`, so a high boulder seen from
-/// [`BOULDER_VISIBLE_M`] away can reach LOD 0's morph at 13,945 m). No river has rapids this
-/// high on today's Earth.
+/// Boulders farther than this from sea level (m) aren't drawn. At M3's ten levels this kept
+/// every drawn boulder in the terrain's finest LOD, unmorphed, which [`drawn_ground_m`]
+/// assumed; since M4 Task 2 (a 9.2 m LOD 0, selected by height above the ground) that no
+/// longer holds, and Task 5 replaces the assumption. No river has rapids this high on today's
+/// Earth.
 pub const BOULDER_MAX_ELEVATION_M: f32 = 7_500.0;
 /// The least light a boulder's face shows, as a share of full sun: the terrain light ramp's
 /// shade band, so a face turned from the sun reads as the terrain's shade, never black.
@@ -239,8 +242,9 @@ fn flat_mesh(points: &[Vec3], faces: &[[u32; 3]]) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
 }
 
-/// The drawn ground at local `(x, z)` metres within the terrain's finest LOD (everything within
-/// [`BOULDER_VISIBLE_M`] of the camera, unmorphed): the triangles of the finest grid
+/// The drawn ground at local `(x, z)` metres within the terrain's finest LOD, unmorphed (near
+/// the camera; farther out the coarser LODs draw within centimetres of it): the triangles of
+/// the finest grid
 /// ([`LodSettings::finest_quad_m`] quads from the root's corner, each split on its
 /// `(i, j)–(i + 1, j + 1)` diagonal as `grid_mesh` splits it) over [`blended_height_m`] at
 /// their corners.
@@ -1477,8 +1481,23 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     fn boulders_rest_on_the_drawn_surface() {
         // The drawn ground: the finest triangles over the bilinear heights, exact at their
         // corners. A checkerboard of ±1,000 m texels twists the bilinear surface, so the
-        // triangles differ from it inside a quad.
+        // triangles differ from it inside a quad: by about a millimetre over M4's 0.286 m quads
+        // (0.95 mm at a quad's centre; it was metres over M3's 146 m), so the triangles are
+        // checked to 0.3 mm, about two f32 ulps at these heights.
+        // Both fields at full resolution (293 m inner texels) around 0 m: over the plane's
+        // 9,375 m texels a 0.286 m quad's twist would be under an f32 ulp of its heights, and
+        // the plane's 17-texel apron starts the blend before the centre.
         let mut checker = plane_grid(0.0, Vec::new());
+        let flat = |res: u32, size_m: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size_m, vec![0.0; n], vec![[6, 0, 0, 0]; n])
+        };
+        use timefly_core::worldgen::{APRON_RES, REGION_RES};
+        let (inner_res, apron_res) = (REGION_RES, APRON_RES);
+        checker.spec.inner_res = inner_res;
+        checker.spec.apron_res = apron_res;
+        checker.inner = flat(inner_res, REGION_SIZE_M);
+        checker.apron = flat(apron_res, APRON_SIZE_M);
         for f in [&mut checker.inner, &mut checker.apron] {
             let res = f.res as usize;
             for (k, h) in f.elevation_m.iter_mut().enumerate() {
@@ -1493,7 +1512,9 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let quad = settings.finest_quad_m();
         let root = -settings.extent_m() / 2.0;
         let mut twisted = 0;
-        for (i, j) in [(8_190.0, 8_190.0), (8_000.0, 8_300.0), (8_211.0, 8_170.0)] {
+        let centre = f64::from(settings.centre_cells());
+        for (di, dj) in [(-2.0, -2.0), (-192.0, 108.0), (19.0, -22.0)] {
+            let (i, j) = (centre + di, centre + dj);
             let (x, z) = (root + i * quad, root + j * quad);
             let h = |dx: f64, dz: f64| blended_height_m(&checker, x + dx * quad, z + dz * quad);
             let drawn = |dx: f64, dz: f64| drawn_ground_m(&checker, x + dx * quad, z + dz * quad);
@@ -1501,16 +1522,16 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             let (a, b, c, d) = (h(0.0, 0.0), h(1.0, 0.0), h(0.0, 1.0), h(1.0, 1.0));
             let mid = drawn(0.5, 0.5);
             assert!(
-                (mid - (a + d) / 2.0).abs() < 1e-3,
+                (mid - (a + d) / 2.0).abs() < 3e-4,
                 "{mid} vs the diagonal's {}",
                 (a + d) / 2.0
             );
             // Below the diagonal the triangle (a, b, d); above it (a, c, d).
             let lower = drawn(0.75, 0.25);
-            assert!((lower - (a + 0.75 * (b - a) + 0.25 * (d - b))).abs() < 1e-3);
+            assert!((lower - (a + 0.75 * (b - a) + 0.25 * (d - b))).abs() < 3e-4);
             let upper = drawn(0.25, 0.75);
-            assert!((upper - (a + 0.75 * (c - a) + 0.25 * (d - c))).abs() < 1e-3);
-            if (mid - h(0.5, 0.5)).abs() > 0.01 {
+            assert!((upper - (a + 0.75 * (c - a) + 0.25 * (d - c))).abs() < 3e-4);
+            if (mid - h(0.5, 0.5)).abs() > 5e-4 {
                 twisted += 1;
             }
         }
@@ -1580,7 +1601,12 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     /// plane. A boulder at elevation `e` is drawn within BOULDER_VISIBLE_M of the camera, so
     /// the corners of its quad lie within `D ≤ BOULDER_VISIBLE_M + |e| + r + quad·√2`, which
     /// must stay under LOD 0's morph start; boulders above BOULDER_MAX_ELEVATION_M aren't drawn.
+    ///
+    /// No longer true since M4 Task 2: LOD 0 is 9.2 m across and selected by the camera's
+    /// height above the ground, so boulders within [`BOULDER_VISIBLE_M`] lie on coarser, morphed
+    /// LODs. Task 5 replaces this with a test against its drawn-ground function in core.
     #[test]
+    #[ignore = "replaced in Task 5"]
     fn boulders_draw_inside_the_unmorphed_finest_lod() {
         use timefly_core::terrain::{morph_factor, select_patches};
         let settings = LodSettings::region();
@@ -1609,7 +1635,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
                 let a = (k as f64 / 12.0 - 0.5) * std::f64::consts::PI;
                 let r = f64::from(BOULDER_VISIBLE_M);
                 let camera = bevy::math::DVec3::new(bx + r * a.cos(), e + r * a.sin(), bz);
-                let patches = select_patches(camera, &settings);
+                let patches = select_patches(camera, 0.0, &settings);
                 let covering = patches
                     .iter()
                     .find(|p| {

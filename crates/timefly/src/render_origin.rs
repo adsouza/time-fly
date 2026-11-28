@@ -9,8 +9,8 @@
 //!   fly's transforms, the terrain patches, the water, the scatter sets). Heights are the same in
 //!   both. [`RenderOrigin::to_render`] subtracts in f64 and then casts.
 //! - **Whole steps.** The origin is always a whole number of [`RENDER_ORIGIN_STEP_M`]
-//!   (4,687.5 m, a whole number of finest terrain cells at every LOD depth: 32 at 10 levels,
-//!   16,384 at 19), so it sits on the terrain's cell grid ([`RenderOrigin::cells`]) and the
+//!   (4,687.5 m, a whole number of finest terrain cells at every LOD depth: 16,384 at the
+//!   region's 19 levels, 32 at M3's 10), so it sits on the terrain's cell grid ([`RenderOrigin::cells`]) and the
 //!   terrain shader can draw a vertex from its whole cells relative to it, exactly.
 //! - **Recentring.** The chase camera (`crate::fly_camera::apply_fly`, which holds its eye in
 //!   f64) calls [`RenderOrigin::recentre`] before it writes the camera's and the fly's
@@ -31,8 +31,8 @@ use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::terrain::LodSettings;
 
-/// The render origin moves in whole steps of this many metres: 32 finest cells today, 16,384
-/// at Task 2's 19 levels, so it always lies on the terrain's cell grid.
+/// The render origin moves in whole steps of this many metres: 16,384 finest cells at the
+/// region's 19 levels (32 at M3's 10), so it always lies on the terrain's cell grid.
 pub const RENDER_ORIGIN_STEP_M: f64 = 4_687.5;
 /// The origin recentres once the camera is more than this far from it on either axis.
 pub const RENDER_ORIGIN_RECENTRE_M: f64 = 9_375.0;
@@ -162,12 +162,12 @@ mod tests {
 
     #[test]
     fn the_step_is_whole_finest_cells_at_every_depth() {
-        // Ten levels today (146.484375 m quads) and the nineteen of Task 2 (0.286 m).
-        let ten = LodSettings::region();
-        let nineteen = LodSettings {
-            levels: 19,
-            finest_patch_m: APRON_SIZE_M / f64::from(1u32 << 18),
-            ..ten
+        // The region's nineteen levels (Task 2, 0.286 m quads) and M3's ten (146.484375 m).
+        let nineteen = LodSettings::region();
+        let ten = LodSettings {
+            levels: 10,
+            finest_patch_m: APRON_SIZE_M / f64::from(1u32 << 9),
+            ..nineteen
         };
         assert_eq!(nineteen.finest_quad_m(), 0.286_102_294_921_875);
         for (settings, cells) in [(ten, 32.0), (nineteen, 16_384.0)] {
