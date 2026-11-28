@@ -15,7 +15,6 @@ use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
 
-use bevy::asset::LoadState;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
@@ -23,9 +22,7 @@ use bevy::tasks::Task;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::geodynamics::CrustModel;
-use timefly_core::hydrology::climate::{
-    BeyerClimate, ClimateSource, ClimateTable, ZonalClimate, is_climate_grid,
-};
+use timefly_core::hydrology::climate::{BeyerClimate, ClimateSource, ClimateTable, ZonalClimate};
 use timefly_core::hydrology::{
     CubeLattice, EraHydrology, HydroGraph, HydroPrep, LatticeSizes, NodeSource, SnapshotSource,
     SourceMode, hydro_lattice_for,
@@ -36,17 +33,17 @@ use timefly_core::worldgen::coarse::{
 };
 use timefly_core::worldgen::tiles::TileSet;
 
-use super::climate::{ClimateIndex, climate_table, load_grid};
+use super::climate::{ClimateFile, ClimateGridCache, ClimateIndex, GridFetch, climate_table};
 use super::{
     Admit, HydroCache, HydroPassFailed, HydroPassFinished, HydroPurpose, HydroRequested,
     HydroSettings, RunningPass, WEB_HYDRO_BUDGET_MS, admit,
 };
 use crate::clock::LoadClock;
-use crate::data::{GlobeData, describe_load_error};
-use crate::region::frames::{CpuGrid, FrameCache, FrameLoads, take_grid};
+use crate::data::GlobeData;
+use crate::region::frames::{CpuGrid, FrameCache, FrameLoads};
 use crate::region::generate::{SharedBudget, Slice};
 use crate::region::tiles::TileCache;
-use crate::region::{LOAD_TIMEOUT_S, LargeGenBudget, TileIndex, gen_budget, load_timed_out};
+use crate::region::{LargeGenBudget, TileIndex, gen_budget};
 
 /// Nodes per parallel sampling block on native.
 pub const SAMPLE_BLOCK_NODES: u32 = 4096;
@@ -597,21 +594,12 @@ impl HydroTasks {
     }
 }
 
-/// A climate grid loading.
-struct PendingGrid {
-    /// `[younger, older]` slots it fills.
-    slots: Vec<usize>,
-    path: String,
-    bytes: u64,
-    handle: Handle<CpuGrid>,
-    started_s: f64,
-}
-
 enum ClimateLoads {
     /// For the climate manifest to settle.
     Manifest,
+    /// Through the session's [`ClimateGridCache`]: `[younger, older]` and each grid once in.
     Grids {
-        pending: Vec<PendingGrid>,
+        files: [ClimateFile; 2],
         grids: [Option<Arc<Grid>>; 2],
         weight: f64,
     },
@@ -779,6 +767,7 @@ fn advance_climate(
     loads: &mut ClimateLoads,
     age: YearsBp,
     index: &mut ClimateIndex,
+    cache: &mut ClimateGridCache,
     server: &AssetServer,
     grids: &mut Assets<CpuGrid>,
     now_s: f64,
@@ -789,69 +778,37 @@ fn advance_climate(
         }
         *loads = match index.manifest().and_then(|m| m.bracket(age)) {
             None => ClimateLoads::Ready(None),
-            Some((files, weight)) => {
-                let mut pending: Vec<PendingGrid> = Vec::new();
-                for (slot, file) in files.into_iter().enumerate() {
-                    match pending.iter_mut().find(|p| p.path == file.path()) {
-                        Some(p) => p.slots.push(slot),
-                        None => pending.push(PendingGrid {
-                            slots: vec![slot],
-                            path: file.path(),
-                            bytes: file.bytes,
-                            handle: load_grid(server, file),
-                            started_s: now_s,
-                        }),
-                    }
-                }
-                ClimateLoads::Grids {
-                    pending,
-                    grids: [None, None],
-                    weight,
-                }
-            }
+            Some(([younger, older], weight)) => ClimateLoads::Grids {
+                files: [younger.clone(), older.clone()],
+                grids: [None, None],
+                weight,
+            },
         };
     }
     let ClimateLoads::Grids {
-        pending,
+        files,
         grids: got,
         weight,
     } = loads
     else {
         return;
     };
-    let mut failure = None;
-    pending.retain(|p| {
-        let problem = match server.load_state(&p.handle) {
-            LoadState::Loaded => match take_grid(grids, &p.handle) {
-                Some(grid) if is_climate_grid(&grid) => {
-                    for &s in &p.slots {
-                        got[s] = Some(grid.clone());
-                    }
-                    return false;
-                }
-                Some(_) => "not a 1-degree, two-channel climate grid".to_string(),
-                None => "the grid vanished after loading".to_string(),
-            },
-            LoadState::Failed(e) => describe_load_error(&p.path, &e).trim_end().to_string(),
-            _ if load_timed_out(p.started_s, now_s, Some(p.bytes)) => {
-                format!("the load timed out after {LOAD_TIMEOUT_S:.0} s")
+    for (slot, file) in files.iter().enumerate() {
+        if got[slot].is_some() {
+            continue;
+        }
+        match cache.fetch(server, grids, file, now_s) {
+            GridFetch::Ready(grid) => got[slot] = Some(grid),
+            GridFetch::Pending => {}
+            GridFetch::Failed(why) => {
+                index.fail(&file.path(), &why);
+                *loads = ClimateLoads::Ready(None);
+                return;
             }
-            _ => return true,
-        };
-        failure.get_or_insert((p.path.clone(), problem));
-        false
-    });
-    if let Some((path, why)) = failure {
-        index.fail(&path, &why);
-        *loads = ClimateLoads::Ready(None);
-        return;
+        }
     }
-    let ready = match (pending.is_empty(), &*got) {
-        (true, [Some(young), Some(old)]) => Some(([young.clone(), old.clone()], *weight)),
-        _ => None,
-    };
-    if let Some(ready) = ready {
-        *loads = ClimateLoads::Ready(Some(ready));
+    if let [Some(young), Some(old)] = &*got {
+        *loads = ClimateLoads::Ready(Some(([young.clone(), old.clone()], *weight)));
     }
 }
 
@@ -867,6 +824,7 @@ pub(super) fn advance_hydro_job(
     mut tile_cache: ResMut<TileCache>,
     index: Res<TileIndex>,
     mut climate_index: ResMut<ClimateIndex>,
+    mut climate_grids: ResMut<ClimateGridCache>,
     globe: Option<Res<GlobeData>>,
     settings: Res<HydroSettings>,
     mut cache: ResMut<HydroCache>,
@@ -892,7 +850,15 @@ pub(super) fn advance_hydro_job(
             Some(Err(why)) => return fail(&mut commands, &mut cache, &mut failed, age, &why),
         }
     }
-    advance_climate(climate, age, &mut climate_index, &server, &mut grids, now_s);
+    advance_climate(
+        climate,
+        age,
+        &mut climate_index,
+        &mut climate_grids,
+        &server,
+        &mut grids,
+        now_s,
+    );
     let ClimateLoads::Ready(beyer) = climate else {
         return;
     };

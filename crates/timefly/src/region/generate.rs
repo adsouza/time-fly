@@ -17,6 +17,9 @@ use std::time::Duration;
 use bevy::platform::time::Instant;
 use timefly_core::formats::Grid;
 use timefly_core::geodynamics::CrustModel;
+use timefly_core::hydrology::climate::RegionClimate;
+#[cfg(doc)]
+use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 use timefly_core::hydrology::params::MAX_BOULDERS;
 use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for, river_tile_margin_m};
 use timefly_core::surface::Timeline;
@@ -77,6 +80,10 @@ pub struct GenInputs {
     /// The generator refines its rivers and lakes on the region's terrain (`RegionPrep::new`'s
     /// `hydro`); with `None` the region has M3's heights and only the sea for water.
     pub hydro: Option<Arc<EraHydrology>>,
+    /// The climate grids the region's biome reads (M4 Task 4): `None` at the present, beyond
+    /// [`CLIMATE_MAX_KA`] or when the climate is unavailable, and then the biome is today's
+    /// Köppen or zonal one, as before.
+    pub climate: Option<RegionClimate>,
 }
 
 fn field<'a>(
@@ -186,7 +193,13 @@ pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
 
     let started = Instant::now();
     let field = inputs.field()?;
-    let owned = RegionPrep::new(inputs.spec, &field, inputs.hydro.as_deref()).finish();
+    let owned = RegionPrep::new(
+        inputs.spec,
+        &field,
+        inputs.hydro.as_deref(),
+        inputs.climate.as_ref(),
+    )
+    .finish();
     let prep_ms = started.elapsed().as_secs_f64() * 1e3;
     warn_dropped_boulders(&owned);
     trace_generation("prep done: lattice and coast field", || {
@@ -327,7 +340,12 @@ async fn run_budgeted(
     slice.longest = earlier;
     let field = inputs.field()?;
     slice.yield_if_spent().await;
-    let mut prep = RegionPrep::new(inputs.spec, &field, inputs.hydro.as_deref());
+    let mut prep = RegionPrep::new(
+        inputs.spec,
+        &field,
+        inputs.hydro.as_deref(),
+        inputs.climate.as_ref(),
+    );
     while !prep.step(WEB_PREP_STEP) {
         slice.yield_if_spent().await;
     }

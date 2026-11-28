@@ -42,6 +42,12 @@
 //! fade from a post-pass over the assembled field ([`ecology::EcologyPass`]), which
 //! [`RegionGenerator::assemble`] runs whole and the web's time-boxed run steps in row strips
 //! after [`RegionGenerator::join_rows`].
+//!
+//! **Climate biome (M4 Task 4).** Given the era's climate grids ([`RegionClimate`]), a texel's
+//! biome is [`era_biome`] of today's Köppen (or zonal) biome and its 1° climate today and in
+//! the era, for `0 < age <=` [`CLIMATE_MAX_KA`] only. Surface byte 0 is then the one biome the
+//! paint, the ecology pass and the plants all read. The snowline, ice and cap rules follow
+//! unchanged, and the shoreline and ice still come from the coarse field (ICE-6G).
 
 use std::ops::Range;
 
@@ -49,14 +55,15 @@ use tracing::instrument;
 
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
+use crate::hydrology::climate::RegionClimate;
 use crate::hydrology::params::{
-    APRON_RIVER_MIN_DISCHARGE_M3S, MAX_BOULDERS, NO_WATER_DROP_M, RIVER_MIN_DISCHARGE_M3S,
-    SUBPOINT_M,
+    APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, NO_WATER_DROP_M,
+    RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M,
 };
 use crate::hydrology::{EraHydrology, LakeTap};
 use crate::vegetation::continent::{Continent, continent_of_key};
 use crate::worldgen::biome::{
-    BiomeClass, VegetationEra, biome_from_koppen, effective_biome, snowline_raise_m,
+    BiomeClass, VegetationEra, biome_from_koppen, effective_biome, era_biome, snowline_raise_m,
     snowline_with_raise_m, vegetation_era, zonal_biome,
 };
 use crate::worldgen::coarse::{CoarseField, KeyKind};
@@ -430,6 +437,7 @@ pub struct RegionPrep<'a, F: CoarseField> {
     spec: RegionSpec,
     field: &'a F,
     hydro: Option<&'a EraHydrology>,
+    climate: Option<&'a RegionClimate>,
     basis: FrameBasis,
     spacing_m: f64,
     lattices: Vec<Lattice>,
@@ -453,11 +461,15 @@ pub struct RegionPrep<'a, F: CoarseField> {
 
 impl<'a, F: CoarseField> RegionPrep<'a, F> {
     /// Sizes the lattices. Cheap: no field samples. `hydro` is the era's continental pass; with
-    /// `None` the region has no rivers, lakes or boulders, and its heights are M3's.
+    /// `None` the region has no rivers, lakes or boulders, and its heights are M3's. `climate` is
+    /// today's and the era's climate grids (M4 Task 4), read only for `0 < age <=`
+    /// [`CLIMATE_MAX_KA`]: with it the biome follows [`era_biome`]; without it (or at the
+    /// present) the surface codes are bit for bit as before.
     pub fn new(
         spec: RegionSpec,
         field: &'a F,
         hydro: Option<&'a EraHydrology>,
+        climate: Option<&'a RegionClimate>,
     ) -> RegionPrep<'a, F> {
         let spec = RegionSpec {
             inner_res: spec.inner_res.max(2),
@@ -513,10 +525,15 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 APRON_RIVER_MIN_DISCHARGE_M3S,
             ),
         ];
+        // The present snapshot paints exactly as before, and beyond the baked climate the deep
+        // rule is unchanged (design §5.6).
+        let ka = spec.snapshot.0 / 1000.0;
+        let climate = climate.filter(|_| ka > 0.0 && ka <= CLIMATE_MAX_KA);
         RegionPrep {
             spec,
             field,
             hydro,
+            climate,
             basis,
             spacing_m,
             lattices,
@@ -763,6 +780,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             spec,
             field: self.field,
             hydro: self.hydro,
+            climate: self.climate,
             basis: self.basis,
             spacing_m: self.spacing_m,
             lattices: self.lattices,
@@ -790,6 +808,7 @@ pub struct RegionGenerator<'a, F: CoarseField> {
     spec: RegionSpec,
     field: &'a F,
     hydro: Option<&'a EraHydrology>,
+    climate: Option<&'a RegionClimate>,
     basis: FrameBasis,
     spacing_m: f64,
     lattices: Vec<Lattice>,
@@ -812,7 +831,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         field: &'a F,
         hydro: Option<&'a EraHydrology>,
     ) -> RegionGenerator<'a, F> {
-        RegionPrep::new(spec, field, hydro).finish()
+        RegionPrep::new(spec, field, hydro, None).finish()
     }
 
     fn sampler(&self) -> Sampler<'_, F> {
@@ -1043,6 +1062,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let biome = match coarse.koppen.and_then(biome_from_koppen) {
             Some(b) => b,
             None => zonal_biome(lat, h, coast_km, self.spec.sea_level_anomaly_m),
+        };
+        let biome = match self.climate {
+            Some(climate) => {
+                let (today, era) = climate.climates(dir);
+                era_biome(biome, today, era)
+            }
+            None => biome,
         };
         let biome = effective_biome(self.era, biome);
         let snow = if h > 0.0 {

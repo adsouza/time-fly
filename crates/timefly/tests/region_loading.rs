@@ -41,7 +41,8 @@ use timefly_core::formats::{Grid, read_tfgrid};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes, river_tile_margin_m};
 use timefly_core::sha256::sha256_hex;
-use timefly_core::worldgen::generate::RegionSpec;
+use timefly_core::worldgen::biome::BiomeClass;
+use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 use timefly_core::worldgen::tiles::{TILE_MARGIN_M, TILE_SAMPLES, TileSet};
 
 /// Generation must finish within this (the brief's bound).
@@ -1190,6 +1191,7 @@ fn inputs_with(app: &App, spec: RegionSpec, hydro: Option<Arc<EraHydrology>>) ->
         tiles,
         frames,
         hydro,
+        climate: None,
     }
 }
 
@@ -2061,12 +2063,12 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
     request(&mut app, 0.0, 0.0, 10.0e3);
     app.world_mut().resource_mut::<Seen>().states.clear();
     run_until(&mut app, RegionState::InRegion);
-    let warnings = warnings_naming("climate data unavailable");
+    // Tests run in parallel and the log is global: another test fails a grid, not the manifest.
+    let warnings: Vec<String> = warnings_naming("climate data unavailable")
+        .into_iter()
+        .filter(|w| w.contains("data/climate/manifest.json"))
+        .collect();
     assert_eq!(warnings.len(), 1, "{warnings:?}");
-    assert!(
-        warnings[0].contains("data/climate/manifest.json"),
-        "{warnings:?}"
-    );
     let seen = hydro_seen(&app);
     let ages: Vec<YearsBp> = seen.finished().iter().map(|f| f.age).collect();
     assert!(
@@ -2088,6 +2090,101 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
         })
         .count();
     assert!(zonal >= 1, "the 21 ka pass used the zonal rule");
+}
+
+// ---------------------------------------------------------------------------------------------
+// M4 Task 4: the ice-age climate decides the biome up to 120 ka
+
+/// The (0°, 0°) region `app` generates at `years`.
+fn region_at(app: &mut App, years: f64) -> RegionGrid {
+    app.world_mut().resource_mut::<Seen>().states.clear();
+    request(app, 0.0, 0.0, years);
+    run_until(app, RegionState::InRegion);
+    (*active(app).grid).clone()
+}
+
+/// An app with the climate (the pass's plugin, the pass itself off so only the biome reads the
+/// grids).
+fn climate_app(root: &Path, settings: RegionSettings) -> App {
+    region_app_with(root, settings, None, |app| add_hydro(app, false))
+}
+
+/// Review Focus 4: a climate grid that will not load (a failed fetch, an older bake) leaves paint
+/// and plants on the same path as no climate at all, with one `warn` for the session. The
+/// fixture's grids do repaint the region at 21 ka (its synthetic temperature drops 5.25 °C:
+/// boreal to tundra), and a time-boxed run paints the same.
+#[test]
+fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
+    // No climate at all: regions without the pass's plugin.
+    let none = |years: f64| region_at(&mut region_app(&tiny_root(), SMALL), years);
+    let (none_21, none_10) = (none(21.0e3), none(10.0e3));
+    let era = region_at(&mut climate_app(&tiny_root(), SMALL), 21.0e3);
+    let changed = era
+        .inner
+        .surface
+        .iter()
+        .zip(&none_21.inner.surface)
+        .filter(|(a, b)| a[0] != b[0])
+        .count();
+    assert!(changed > 0, "the hazard: the grids repaint 21 ka");
+    let web = RegionSettings {
+        mode: GenMode::web(),
+        ..SMALL
+    };
+    assert!(
+        region_at(&mut climate_app(&tiny_root(), web), 21.0e3) == era,
+        "the time-boxed run paints another ice age"
+    );
+
+    let root = tiny_copy("bad-climate-grid");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("data/climate/manifest.json")).unwrap())
+            .unwrap();
+    let present = manifest["files"][0]["file"].as_str().unwrap().to_string();
+    assert!(present.starts_with("bio_0ka"));
+    fs::write(root.join("data/climate").join(&present), b"not a grid").unwrap();
+    let mut app = climate_app(&root, SMALL);
+    assert!(
+        region_at(&mut app, 21.0e3) == none_21,
+        "21 ka took another path"
+    );
+    app.world_mut().write_message(RegionLeft);
+    assert!(
+        region_at(&mut app, 10.0e3) == none_10,
+        "10 ka took another path"
+    );
+    let warnings: Vec<String> = warnings_naming("climate data unavailable")
+        .into_iter()
+        .filter(|w| w.contains(&present))
+        .collect();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// The region reads the grids the era's pass loaded (and today's) through the session's grid
+/// cache: neither takes the other's load away.
+#[test]
+fn a_region_shares_its_eras_climate_grids_with_the_pass() {
+    use timefly::hydro::climate::ClimateGridCache;
+    let mut app = hydro_app(&tiny_root(), None, |_| {});
+    let era = region_at(&mut app, 21.0e3);
+    let seen = hydro_seen(&app);
+    assert!(seen.generated()[0].hydrology);
+    let cache = app.world().resource::<ClimateGridCache>();
+    let held: Vec<&str> = cache.paths().collect();
+    assert!(
+        held.iter().any(|p| p.contains("bio_0ka")) && held.iter().any(|p| p.contains("bio_21ka")),
+        "{held:?}"
+    );
+    assert!(warnings_naming("vanished").is_empty());
+    // Painted with the era's climate: today's rainforest is the fixture's tundra.
+    assert!(
+        era.inner
+            .surface
+            .iter()
+            .any(|s| s[0] == BiomeClass::Tundra as u8),
+        "the region kept today's biomes"
+    );
 }
 
 /// Review Focus 2: the slider dragged through ten snapshots, one per frame, then held: one pass
@@ -2148,6 +2245,14 @@ fn a_region_request_preempts_a_prefetch() {
         app.world().resource::<HydroCache>().status(YearsBp(0.0)) == HydroStatus::Running
     });
     request(&mut app, 0.0, 0.0, 21.0e3);
+    // The region's own climate stage reads today's grid too (M4 Task 4): released once the
+    // prefetch has been replaced by the region's pass, so the region does not wait on it.
+    update_until(
+        &mut app,
+        "the region's pass replacing the prefetch",
+        |app| app.world().resource::<HydroCache>().status(ka(21.0)) != HydroStatus::Absent,
+    );
+    stalls.lock().unwrap().clear();
     run_until(&mut app, RegionState::InRegion);
     settle(&mut app, 300);
     let seen = hydro_seen(&app);

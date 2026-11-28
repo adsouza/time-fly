@@ -1,6 +1,6 @@
 //! The request in flight and the systems that move it through its stages (frames → tiles →
-//! generation), plus the session-wide tile manifest and overview loads, which live in
-//! [`TileIndex`] so that cancelling a job never cancels them.
+//! the era's pass → its climate grids → generation), plus the session-wide tile manifest and
+//! overview loads, which live in [`TileIndex`] so that cancelling a job never cancels them.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -37,6 +37,7 @@ use crate::clock::LoadClock;
 #[cfg(test)]
 use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
+use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 
 /// A load that has not finished after this long is abandoned, so a stalled fetch (not a 404,
@@ -151,6 +152,16 @@ enum Stage {
         /// The wait for the era's continental pass, once the tiles are in.
         hydro: HydroWait,
     },
+    /// The era's climate grids for its biome (M4 Task 4), once the pass is in: today's and the
+    /// era's two, through the session's grid cache.
+    Climate {
+        inputs: GenInputs,
+        probe: Duration,
+        tiles_fetched: u32,
+        bytes_fetched: u64,
+        hydro_wait: Duration,
+        wait: ClimateWait,
+    },
     Running {
         run: Running,
         tiles_fetched: u32,
@@ -186,14 +197,17 @@ impl RegionJob {
             (Enter, Stage::Frames(_)) => "enter/frames",
             (Enter, Stage::Tiles { .. }) if waiting => "enter/hydro",
             (Enter, Stage::Tiles { .. }) => "enter/tiles",
+            (Enter, Stage::Climate { .. }) => "enter/climate",
             (Enter, Stage::Running { .. }) => "enter/running",
             (Snapshot, Stage::Frames(_)) => "snapshot/frames",
             (Snapshot, Stage::Tiles { .. }) if waiting => "snapshot/hydro",
             (Snapshot, Stage::Tiles { .. }) => "snapshot/tiles",
+            (Snapshot, Stage::Climate { .. }) => "snapshot/climate",
             (Snapshot, Stage::Running { .. }) => "snapshot/running",
             (Neighbour, Stage::Frames(_)) => "neighbour/frames",
             (Neighbour, Stage::Tiles { .. }) if waiting => "neighbour/hydro",
             (Neighbour, Stage::Tiles { .. }) => "neighbour/tiles",
+            (Neighbour, Stage::Climate { .. }) => "neighbour/climate",
             (Neighbour, Stage::Running { .. }) => "neighbour/running",
         }
     }
@@ -678,7 +692,6 @@ pub(super) fn advance_tiles(
     mut cache: ResMut<TileCache>,
     index: Res<TileIndex>,
     globe: Option<Res<GlobeData>>,
-    settings: Res<RegionSettings>,
     mut commands: Commands,
     mut next: ResMut<NextState<RegionState>>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
@@ -766,8 +779,51 @@ pub(super) fn advance_tiles(
         frames: std::mem::take(frames),
         fallback,
         hydro: hydrology,
+        climate: None,
     };
-    let hydrology = inputs.hydro.is_some();
+    job.stage = Stage::Climate {
+        inputs,
+        probe: *probe,
+        tiles_fetched: *fetched,
+        bytes_fetched: *bytes,
+        hydro_wait,
+        wait: ClimateWait::default(),
+    };
+}
+
+/// The climate stage (M4 Task 4): once the era's climate grids are in (or the region has none:
+/// the present, beyond 120 ka, or the climate unavailable), starts the run. It waits only on
+/// asset loads, each bounded by its timeout, and never blocks a frame.
+pub(super) fn advance_climate(
+    job: Option<ResMut<RegionJob>>,
+    settings: Res<RegionSettings>,
+    clock: Res<LoadClock>,
+    mut gate: ClimateGate,
+) {
+    let Some(mut job) = job else { return };
+    let spec = job.spec;
+    let Stage::Climate {
+        inputs,
+        probe,
+        tiles_fetched,
+        bytes_fetched,
+        hydro_wait,
+        wait,
+    } = &mut job.stage
+    else {
+        return;
+    };
+    let Some(climate) = gate.region_climate(spec.snapshot, wait, clock.elapsed_s) else {
+        return;
+    };
+    debug!(
+        age_years = spec.snapshot.0,
+        climate = if climate.is_some() { "era" } else { "today" },
+        "region climate ready"
+    );
+    let mut inputs = inputs.clone();
+    inputs.climate = climate;
+    let (probe, fallback, hydrology) = (*probe, inputs.fallback, inputs.hydro.is_some());
     let run = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => Running::Task(
@@ -775,15 +831,15 @@ pub(super) fn advance_tiles(
                 .spawn(async move { generate::generate_parallel(&inputs) }),
         ),
         #[cfg(target_arch = "wasm32")]
-        GenMode::Parallel => Running::Budgeted(BudgetedRun::new(inputs, web_budget(), *probe)),
-        GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, *probe)),
+        GenMode::Parallel => Running::Budgeted(BudgetedRun::new(inputs, web_budget(), probe)),
+        GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),
     };
     job.stage = Stage::Running {
         run,
-        tiles_fetched: *fetched,
-        bytes_fetched: *bytes,
+        tiles_fetched: *tiles_fetched,
+        bytes_fetched: *bytes_fetched,
         fallback,
-        hydro_wait,
+        hydro_wait: *hydro_wait,
         hydrology,
     };
 }

@@ -1276,3 +1276,130 @@ fn todays_lakes_on_the_real_overview() {
     }
     assert!(failures.is_empty(), "failed: {failures:?}");
 }
+
+/// The baked climate grid for `age_ka` (`data/climate/manifest.json`).
+fn climate_grid_at(age_ka: f64) -> Grid {
+    let dir = data().join("climate");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("manifest.json")).unwrap()).unwrap();
+    let file = manifest["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["age_ka"].as_f64() == Some(age_ka))
+        .unwrap_or_else(|| panic!("no {age_ka} ka climate grid"));
+    read_tfgrid(&fs::read(dir.join(file["file"].as_str().unwrap())).unwrap()).unwrap()
+}
+
+/// M4 Task 4 (design §5.6): at the Last Glacial Maximum, ice-free central Europe between the
+/// ice sheets and the Alps reads tundra or steppe from Beyer's 21 ka climate, not today's forest.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn ice_age_central_europe_is_tundra_or_steppe() {
+    use std::sync::Arc;
+    use timefly_core::hydrology::climate::RegionClimate;
+    use timefly_core::worldgen::biome::BiomeClass;
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let years = 21_000.0;
+    let age = years / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let centre = geo_to_render(latlon_to_geo(50.0, 15.0));
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 0x7F1E_0002,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
+        ..RegionSpec::new(centre, YearsBp(years), 0)
+    };
+    let lgm = Arc::new(climate_grid_at(21.0));
+    let climate = RegionClimate {
+        today: Arc::new(climate_grid_at(0.0)),
+        bracket: [lgm.clone(), lgm],
+        older_weight: 0.0,
+    };
+    // The region's climates today and at 21 ka (every 8th texel), as percentiles.
+    {
+        let n = 1025u32;
+        let half = 150_000.0;
+        let (mut tt, mut tp, mut et, mut ep) = (vec![], vec![], vec![], vec![]);
+        for row in (0..n).step_by(8) {
+            for col in (0..n).step_by(8) {
+                let (x, z) = (
+                    -half + 2.0 * half * f64::from(col) / f64::from(n - 1),
+                    -half + 2.0 * half * f64::from(row) / f64::from(n - 1),
+                );
+                if let (Some(t), Some(e)) = climate.climates(frame.local_to_dir(x, z)) {
+                    tt.push(t.temp_c);
+                    tp.push(t.precip_mm);
+                    et.push(e.temp_c);
+                    ep.push(e.precip_mm);
+                }
+            }
+        }
+        for v in [&mut tt, &mut tp, &mut et, &mut ep] {
+            v.sort_by(f32::total_cmp);
+        }
+        let pc =
+            |v: &[f32]| [0.0, 0.1, 0.5, 0.9, 1.0].map(|q| v[((v.len() - 1) as f64 * q) as usize]);
+        println!("today T {:?} P {:?}", pc(&tt), pc(&tp));
+        println!("21 ka T {:?} P {:?}", pc(&et), pc(&ep));
+    }
+    let open = [
+        BiomeClass::Tundra,
+        BiomeClass::Steppe,
+        BiomeClass::ColdDesert,
+    ];
+    let share = |climate: Option<&RegionClimate>| {
+        let inner = RegionPrep::new(spec, &field, None, climate)
+            .finish()
+            .finish()
+            .inner;
+        let mut counts = [0usize; 12];
+        for (i, s) in inner.surface.iter().enumerate() {
+            let h = inner.elevation_m[i];
+            if h > 0.0 && inner.water_level_m[i] <= h && s[2] < 128 {
+                counts[usize::from(s[0])] += 1;
+            }
+        }
+        let land: usize = counts.iter().sum();
+        let hits: usize = open.iter().map(|&b| counts[b as usize]).sum();
+        let listed: Vec<String> = BiomeClass::ALL
+            .iter()
+            .zip(counts)
+            .filter(|(_, n)| *n > 0)
+            .map(|(b, n)| format!("{b:?} {:.1}%", n as f64 / land as f64 * 100.0))
+            .collect();
+        println!(
+            "{}: {land} ice-free land texels: {}",
+            if climate.is_some() {
+                "era climate"
+            } else {
+                "today's biomes"
+            },
+            listed.join(", ")
+        );
+        hits as f64 / land as f64
+    };
+    let before = share(None);
+    let after = share(Some(&climate));
+    assert!(
+        before < 0.5,
+        "the hazard: today's biomes are {before} open land"
+    );
+    assert!(after >= 0.7, "{after}");
+}

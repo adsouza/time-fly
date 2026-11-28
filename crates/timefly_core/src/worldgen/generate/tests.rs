@@ -750,7 +750,7 @@ fn prep_in_steps_matches_new() {
         let spec = spec_at(dir(-33.0, 151.0), 100.0, 33, 17);
         let whole = bits(&RegionGenerator::new(spec, &field, None).finish());
         for max_nodes in [1, 97, u32::MAX] {
-            let mut prep = RegionPrep::new(spec, &field, None);
+            let mut prep = RegionPrep::new(spec, &field, None, None);
             let mut steps = 0u64;
             loop {
                 let before = prep.units_done();
@@ -773,7 +773,7 @@ fn prep_in_steps_matches_new() {
             );
         }
         // finish() completes a part-built prep.
-        let mut prep = RegionPrep::new(spec, &field, None);
+        let mut prep = RegionPrep::new(spec, &field, None, None);
         prep.step(500);
         assert_eq!(bits(&prep.finish().finish()), whole);
     }
@@ -987,7 +987,7 @@ fn tiles_needed_covers_every_river_read() {
 /// Steps a prep through with `max_nodes` per step; returns (slowest step before the last,
 /// the last step (the coast-distance transform), number of steps), in seconds.
 fn prep_profile<F: CoarseField>(spec: RegionSpec, field: &F, max_nodes: u32) -> (f64, f64, u64) {
-    let mut prep = RegionPrep::new(spec, field, None);
+    let mut prep = RegionPrep::new(spec, field, None, None);
     let (mut worst, mut steps) = (0.0f64, 0u64);
     loop {
         let t = std::time::Instant::now();
@@ -1005,7 +1005,7 @@ fn prep_profile<F: CoarseField>(spec: RegionSpec, field: &F, max_nodes: u32) -> 
 fn print_profile<F: CoarseField>(label: &str, spec: RegionSpec, make: impl Fn() -> F) {
     let field = make();
     let t = std::time::Instant::now();
-    let _ = RegionPrep::new(spec, &field, None);
+    let _ = RegionPrep::new(spec, &field, None, None);
     println!(
         "  {label}: RegionPrep::new {:.3} ms",
         t.elapsed().as_secs_f64() * 1e3
@@ -3426,7 +3426,7 @@ mod water {
         let whole = all_bits(&generator.finish());
         assert!(whole.2.iter().any(|&r| r != RIVER_NONE), "river texels");
         for max_nodes in [1, 97, 4096, u32::MAX] {
-            let mut prep = RegionPrep::new(spec, &field, Some(&hydro));
+            let mut prep = RegionPrep::new(spec, &field, Some(&hydro), None);
             let mut steps = 0u64;
             loop {
                 let before = prep.units_done();
@@ -3444,7 +3444,7 @@ mod water {
                 "steps of {max_nodes} ({steps} steps)"
             );
         }
-        let mut prep = RegionPrep::new(spec, &field, Some(&hydro));
+        let mut prep = RegionPrep::new(spec, &field, Some(&hydro), None);
         prep.step(5000);
         assert_eq!(all_bits(&prep.finish().finish()), whole);
     }
@@ -3660,7 +3660,7 @@ mod water {
         // The web: RegionPrep stepped at WEB_PREP_STEP (256) units; the slowest step with rivers.
         for budget in [64u32, 256, 1024] {
             for (label, h) in [("no pass", None), ("pass", Some(&hydro))] {
-                let mut prep = RegionPrep::new(spec, &base, h);
+                let mut prep = RegionPrep::new(spec, &base, h, None);
                 let (mut worst, mut steps, mut total) = (0.0f64, 0u32, 0.0f64);
                 loop {
                     let t = Instant::now();
@@ -4197,4 +4197,181 @@ fn the_ecology_field_agrees_between_overlapping_regions() {
         "{checked} checked, {tinted} tinted"
     );
     assert!(differ > 0, "the lake should show in one window only");
+}
+
+// ---------------------------------------------------------------------------------------------
+// M4 Task 4: the era's climate decides the biome up to 120 ka.
+
+/// The region bench's centres (`timefly::bench::region::BENCH_REGIONS`), whatever their ages.
+const BENCH_CENTRES: [(f64, f64); 9] = [
+    (-22.0, -18.0),
+    (20.0, 37.5),
+    (28.0, 86.9),
+    (32.5, 74.5),
+    (5.0, 107.0),
+    (36.0, 138.5),
+    (62.0, -175.0),
+    (48.5, -113.5),
+    (9.0, -79.5),
+];
+
+/// Today mild and wet everywhere (broadleaf); the era frozen and dry (tundra).
+fn ice_age_climate() -> RegionClimate {
+    use crate::hydrology::climate::tests::climate_grid;
+    use std::sync::Arc;
+    RegionClimate {
+        today: Arc::new(climate_grid(|_, _| (10.0, 700.0))),
+        bracket: [
+            Arc::new(climate_grid(|_, _| (-8.0, 200.0))),
+            Arc::new(climate_grid(|_, _| (-12.0, 150.0))),
+        ],
+        older_weight: 0.5,
+    }
+}
+
+fn tiny_spec(centre: RenderDir, years: f64) -> RegionSpec {
+    RegionSpec {
+        center: centre,
+        snapshot: YearsBp(years),
+        seed: 7,
+        inner_res: 33,
+        apron_res: 17,
+        sea_level_anomaly_m: 0.0,
+    }
+}
+
+fn generate_with<F: CoarseField>(
+    spec: RegionSpec,
+    field: &F,
+    climate: Option<&RegionClimate>,
+) -> RegionGrid {
+    RegionPrep::new(spec, field, None, climate)
+        .finish()
+        .finish()
+}
+
+/// Texels (both fields) whose biome byte differs; panics if any other byte or height does.
+fn biome_changes(a: &RegionGrid, b: &RegionGrid, label: &str) -> usize {
+    let (ha, _, hb, _) = bits(a);
+    let (ha2, _, hb2, _) = bits(b);
+    assert!(ha == ha2 && hb == hb2, "{label}: heights changed");
+    let mut changed = 0;
+    for (fa, fb) in [(&a.inner, &b.inner), (&a.apron, &b.apron)] {
+        for (sa, sb) in fa.surface.iter().zip(&fb.surface) {
+            assert_eq!(
+                sa[1..],
+                sb[1..],
+                "{label}: a byte other than the biome changed"
+            );
+            changed += usize::from(sa[0] != sb[0]);
+        }
+    }
+    changed
+}
+
+/// Design §5.6: the present snapshot looks exactly as it does today, grids or no grids. The same
+/// grids repaint every bench region at 10 ka (the hazard the present must not meet).
+#[test]
+fn the_present_snapshot_paints_exactly_as_before() {
+    let climate = ice_age_climate();
+    let koppen = FnField {
+        f: hilly,
+        spacing_m: 111_000.0,
+        koppen: Some(26), // Dfb: TemperateBroadleaf
+    };
+    let zonal = FnField {
+        f: hilly,
+        spacing_m: 111_000.0,
+        koppen: None,
+    };
+    for (lat, lon) in BENCH_CENTRES {
+        for (name, field) in [("koppen", &koppen), ("zonal", &zonal)] {
+            let label = format!("{name} {lat},{lon}");
+            let present = tiny_spec(dir(lat, lon), 0.0);
+            assert_eq!(
+                bits(&generate_with(present, field, None)),
+                bits(&generate_with(present, field, Some(&climate))),
+                "{label}: the present changed"
+            );
+            let ice = tiny_spec(dir(lat, lon), 10_000.0);
+            let changed = biome_changes(
+                &generate_with(ice, field, None),
+                &generate_with(ice, field, Some(&climate)),
+                &label,
+            );
+            assert!(changed > 0, "{label}: the grids did not repaint 10 ka");
+        }
+    }
+}
+
+/// The climate biome applies for `0 < age <= 120 ka` only: beyond, the deep rule is unchanged.
+#[test]
+fn the_climate_biome_ends_at_120_ka() {
+    let climate = ice_age_climate();
+    let field = FnField {
+        f: hilly,
+        spacing_m: 111_000.0,
+        koppen: Some(26),
+    };
+    let at = |years: f64| {
+        let spec = tiny_spec(dir(48.5, -113.5), years);
+        biome_changes(
+            &generate_with(spec, &field, None),
+            &generate_with(spec, &field, Some(&climate)),
+            &format!("{years} years"),
+        )
+    };
+    assert!(at(1.0) > 0, "one year ago is an era");
+    assert!(at(120_000.0) > 0, "120 ka is the last baked age");
+    assert_eq!(at(120_001.0), 0);
+    assert_eq!(at(1.0e6), 0);
+}
+
+/// Where the era's class equals today's, today's (Köppen) biome stays; where it changed, the
+/// era's class paints, and ice keeps its cap.
+#[test]
+fn the_climate_biome_paints_the_eras_class() {
+    use crate::hydrology::climate::tests::climate_grid;
+    use std::sync::Arc;
+    let field = FnField {
+        f: |_: RenderDir| 300.0,
+        spacing_m: 111_000.0,
+        koppen: Some(8), // Csa: Mediterranean
+    };
+    let spec = tiny_spec(dir(40.0, 15.0), 21_000.0);
+    // Today a Whittaker steppe; the era another steppe, then a tundra.
+    let today = Arc::new(climate_grid(|_, _| (14.0, 400.0)));
+    let steppe = Arc::new(climate_grid(|_, _| (13.0, 300.0)));
+    let tundra = Arc::new(climate_grid(|_, _| (-3.0, 350.0)));
+    let biomes = |era: &Arc<Grid>| {
+        let climate = RegionClimate {
+            today: today.clone(),
+            bracket: [era.clone(), era.clone()],
+            older_weight: 0.0,
+        };
+        let grid = generate_with(spec, &field, Some(&climate));
+        let mut seen: Vec<u8> = grid.inner.surface.iter().map(|s| s[0]).collect();
+        seen.sort_unstable();
+        seen.dedup();
+        seen
+    };
+    assert_eq!(biomes(&steppe), [BiomeClass::Mediterranean as u8]);
+    assert_eq!(biomes(&tundra), [BiomeClass::Tundra as u8]);
+    let ice = FnField {
+        f: |_: RenderDir| 300.0,
+        spacing_m: 111_000.0,
+        koppen: Some(30), // EF: IceCap
+    };
+    let climate = RegionClimate {
+        today: today.clone(),
+        bracket: [tundra.clone(), tundra.clone()],
+        older_weight: 0.0,
+    };
+    let grid = generate_with(spec, &ice, Some(&climate));
+    assert!(
+        grid.inner
+            .surface
+            .iter()
+            .all(|s| s[0] == BiomeClass::IceCap as u8 && s[2] == 255)
+    );
 }

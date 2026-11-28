@@ -45,7 +45,7 @@ use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::{LOAD_TIMEOUT_S, RegionState, RegionSystems};
 use crate::time::{GlobeTime, nearest_snapshot};
-use climate::{ClimateIndex, ClimateManifest, ClimateManifestLoader};
+use climate::{ClimateGridCache, ClimateIndex, ClimateManifest, ClimateManifestLoader};
 
 /// The web's slice budget per frame for the continental pass on the globe. While
 /// [`LargeGenBudget`](crate::region::LargeGenBudget) is true (an opaque cloud, no region on
@@ -415,6 +415,7 @@ impl Plugin for HydroPlugin {
             .init_resource::<HydroSettings>()
             .init_resource::<HydroCache>()
             .init_resource::<ClimateIndex>()
+            .init_resource::<ClimateGridCache>()
             .init_resource::<Settle>()
             .init_resource::<job::HydroTasks>()
             .add_domain_event::<HydroRequested>()

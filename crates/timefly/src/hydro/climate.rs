@@ -1,27 +1,35 @@
-//! The climate the continental pass reads (rivers and lakes design §4.1, "Input"): the owner's
-//! compiled-in table ([`climate_table`]) and the baked Beyer et al. 2020 grids
-//! (`data/climate/`, Task 1), listed by a [`ClimateManifest`] that loads once the globe data is
-//! ready.
+//! The climate the continental pass and the region biome read (rivers and lakes design §4.1,
+//! "Input"; M4 design §5.6): the owner's compiled-in table ([`climate_table`]) and the baked
+//! Beyer et al. 2020 grids (`data/climate/`, Task 1), listed by a [`ClimateManifest`] that loads
+//! once the globe data is ready, whether or not the pass is enabled.
+//!
+//! Every grid load goes through the session's [`ClimateGridCache`], shared by the pass and the
+//! region jobs' climate stage ([`ClimateGate`]), which reads today's grid and the era's two.
 //!
 //! A missing or corrupt manifest, or a grid that will not load, means the zonal climate for
-//! every age for the rest of the session, with one `warn` ([`ClimateIndex::fail`]): an older
-//! bake or a failed fetch on the web still gets rivers, from the deep biome rule.
+//! the pass and today's biomes for the regions, for every age for the rest of the session, with
+//! one `warn` ([`ClimateIndex::fail`]): an older bake or a failed fetch on the web still gets
+//! rivers, from the deep biome rule, and paint and plants that agree.
 
 use std::fmt;
 use std::sync::Arc;
 
 use bevy::asset::io::Reader;
 use bevy::asset::{AssetLoader, LoadContext, LoadState};
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
+use timefly_core::formats::Grid;
 use timefly_core::hydrology::climate::{
-    BIOME_ORDER, CLIMATE_GRID_COLS, CLIMATE_GRID_ROWS, Climate, ClimateTable, climate_bracket,
+    BIOME_ORDER, CLIMATE_GRID_COLS, CLIMATE_GRID_ROWS, Climate, ClimateTable, RegionClimate,
+    climate_bracket, is_climate_grid,
 };
+use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 
 use crate::clock::LoadClock;
 use crate::data::{GlobeData, describe_load_error};
-use crate::region::frames::{CpuGrid, CpuGridSettings};
+use crate::region::frames::{CpuGrid, CpuGridSettings, take_grid};
 use crate::region::{LOAD_TIMEOUT_S, load_timed_out};
 
 /// The climate manifest, relative to the asset root.
@@ -257,7 +265,8 @@ impl ClimateIndex {
     }
 
     /// The climate is unavailable for the rest of the session: every pass from now on uses the
-    /// zonal rule. Warns once per session, naming the first reason.
+    /// zonal rule, and every region today's biomes. Warns once per session, naming the first
+    /// reason.
     pub fn fail(&mut self, path: &str, why: &str) {
         self.state = ManifestState::Failed;
         if !self.warned {
@@ -265,26 +274,26 @@ impl ClimateIndex {
             warn!(
                 path,
                 error = why,
-                "climate data unavailable; the continental pass uses the zonal climate for every \
-                 age"
+                "climate data unavailable; the continental pass uses the zonal climate and regions \
+                 keep today's biomes for every age"
             );
         }
     }
 }
 
 /// Starts the climate manifest's load once the globe data is ready and takes it in. A failure or
-/// a timeout ([`LOAD_TIMEOUT_S`]) is the session's one climate `warn`.
+/// a timeout ([`LOAD_TIMEOUT_S`]) is the session's one climate `warn`. It loads with the pass
+/// disabled too: the regions' biome reads the climate (M4 Task 4).
 pub(super) fn poll_climate_manifest(
     mut index: ResMut<ClimateIndex>,
     server: Res<AssetServer>,
     mut manifests: ResMut<Assets<ClimateManifest>>,
     globe: Option<Res<GlobeData>>,
-    settings: Res<super::HydroSettings>,
     clock: Res<LoadClock>,
 ) {
     let now_s = clock.elapsed_s;
     match &index.state {
-        ManifestState::Idle if globe.is_some() && settings.enabled => {
+        ManifestState::Idle if globe.is_some() => {
             index.state = ManifestState::Loading {
                 handle: server.load(CLIMATE_MANIFEST_PATH),
                 started_s: now_s,
@@ -312,8 +321,173 @@ pub(super) fn poll_climate_manifest(
     }
 }
 
-/// Loads a climate grid checked against its manifest entry.
-pub(super) fn load_grid(server: &AssetServer, file: &ClimateFile) -> Handle<CpuGrid> {
+/// Grids [`ClimateGridCache`] keeps loaded: an era's two baked ages and today's (M4 Task 4).
+pub const CLIMATE_CACHE_GRIDS: usize = 3;
+
+/// A climate grid as [`ClimateGridCache::fetch`] finds it.
+pub(crate) enum GridFetch {
+    Ready(Arc<Grid>),
+    Pending,
+    /// The load failed or timed out, with why.
+    Failed(String),
+}
+
+/// A climate grid loading for the cache.
+struct CacheLoad {
+    path: String,
+    bytes: u64,
+    handle: Handle<CpuGrid>,
+    started_s: f64,
+}
+
+/// The session's climate grids, shared by the continental pass and the region jobs (M4 Task 4):
+/// the last [`CLIMATE_CACHE_GRIDS`] loaded (least recently fetched dropped first) and the loads
+/// in flight. Every climate grid load goes through it, so two jobs reading one file share its
+/// load instead of taking it from each other ([`take_grid`] removes the asset).
+#[derive(Resource, Default)]
+pub struct ClimateGridCache {
+    /// Most recently fetched last.
+    ready: Vec<(String, Arc<Grid>)>,
+    loading: Vec<CacheLoad>,
+}
+
+impl ClimateGridCache {
+    /// The asset paths of the grids it holds.
+    pub fn paths(&self) -> impl Iterator<Item = &str> {
+        self.ready.iter().map(|(p, _)| p.as_str())
+    }
+
+    /// The grid of `file`: held, or its load (started on the first fetch) finished now, still in
+    /// flight, or failed. A load that fails or outlasts [`load_timed_out`] is forgotten, so a
+    /// later fetch would start it again.
+    pub(crate) fn fetch(
+        &mut self,
+        server: &AssetServer,
+        grids: &mut Assets<CpuGrid>,
+        file: &ClimateFile,
+        now_s: f64,
+    ) -> GridFetch {
+        let path = file.path();
+        if let Some(k) = self.ready.iter().position(|(p, _)| *p == path) {
+            let entry = self.ready.remove(k);
+            let grid = entry.1.clone();
+            self.ready.push(entry);
+            return GridFetch::Ready(grid);
+        }
+        let k = match self.loading.iter().position(|l| l.path == path) {
+            Some(k) => k,
+            None => {
+                self.loading.push(CacheLoad {
+                    handle: load_grid(server, file),
+                    path,
+                    bytes: file.bytes,
+                    started_s: now_s,
+                });
+                self.loading.len() - 1
+            }
+        };
+        let load = &self.loading[k];
+        let problem = match server.load_state(&load.handle) {
+            LoadState::Loaded => match take_grid(grids, &load.handle) {
+                Some(grid) if is_climate_grid(&grid) => {
+                    let load = self.loading.remove(k);
+                    if self.ready.len() >= CLIMATE_CACHE_GRIDS {
+                        self.ready.remove(0);
+                    }
+                    self.ready.push((load.path, grid.clone()));
+                    return GridFetch::Ready(grid);
+                }
+                Some(_) => "not a 1-degree, two-channel climate grid".to_string(),
+                None => "the grid vanished after loading".to_string(),
+            },
+            LoadState::Failed(e) => describe_load_error(&load.path, &e).trim_end().to_string(),
+            _ if load_timed_out(load.started_s, now_s, Some(load.bytes)) => {
+                format!("the load timed out after {LOAD_TIMEOUT_S:.0} s")
+            }
+            _ => return GridFetch::Pending,
+        };
+        self.loading.remove(k);
+        GridFetch::Failed(problem)
+    }
+}
+
+/// A region job's climate grids as they arrive ([`ClimateGate::region_climate`]): today's, then
+/// the era's younger and older ages. Each is kept once fetched, so the cache may drop it.
+#[derive(Debug, Default)]
+pub struct ClimateWait {
+    got: [Option<Arc<Grid>>; 3],
+}
+
+/// What a region job needs for its climate stage (M4 Task 4). Works without the
+/// [`HydroPlugin`](super::HydroPlugin): then a region never waits and has no climate.
+#[derive(SystemParam)]
+pub struct ClimateGate<'w> {
+    index: Option<ResMut<'w, ClimateIndex>>,
+    cache: Option<ResMut<'w, ClimateGridCache>>,
+    server: Res<'w, AssetServer>,
+    grids: ResMut<'w, Assets<CpuGrid>>,
+}
+
+impl ClimateGate<'_> {
+    /// `Some(climate)` once the job may generate: today's grid and the era's bracket, or `None`
+    /// at the present, beyond [`CLIMATE_MAX_KA`], or when the climate is unavailable for the
+    /// session (a grid that fails here makes it so, with the session's one `warn`). `None`
+    /// while the manifest or a grid is loading; every load is bounded by its timeout.
+    pub fn region_climate(
+        &mut self,
+        age: YearsBp,
+        wait: &mut ClimateWait,
+        now_s: f64,
+    ) -> Option<Option<RegionClimate>> {
+        let ka = age.0 / 1000.0;
+        let (Some(index), Some(cache)) = (self.index.as_mut(), self.cache.as_mut()) else {
+            return Some(None);
+        };
+        if !(ka > 0.0 && ka <= CLIMATE_MAX_KA) {
+            return Some(None);
+        }
+        if !index.settled() {
+            return None;
+        }
+        let Some(manifest) = index.manifest().cloned() else {
+            return Some(None);
+        };
+        let Some(([younger, older], older_weight)) = manifest.bracket(age) else {
+            return Some(None);
+        };
+        let Some(today) = manifest.files.iter().find(|f| f.age_ka == 0.0) else {
+            index.fail(
+                CLIMATE_MANIFEST_PATH,
+                "the climate manifest has no present-day grid",
+            );
+            return Some(None);
+        };
+        for (slot, file) in [today, younger, older].into_iter().enumerate() {
+            if wait.got[slot].is_some() {
+                continue;
+            }
+            match cache.fetch(&self.server, &mut self.grids, file, now_s) {
+                GridFetch::Ready(grid) => wait.got[slot] = Some(grid),
+                GridFetch::Pending => {}
+                GridFetch::Failed(why) => {
+                    index.fail(&file.path(), &why);
+                    return Some(None);
+                }
+            }
+        }
+        match &wait.got {
+            [Some(today), Some(young), Some(old)] => Some(Some(RegionClimate {
+                today: today.clone(),
+                bracket: [young.clone(), old.clone()],
+                older_weight,
+            })),
+            _ => None,
+        }
+    }
+}
+
+/// Loads a climate grid checked against its manifest entry. Only [`ClimateGridCache`] calls it.
+fn load_grid(server: &AssetServer, file: &ClimateFile) -> Handle<CpuGrid> {
     let settings = file.settings();
     server
         .load_builder()

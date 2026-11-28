@@ -15,6 +15,10 @@
 //!    cancels them. A missing or corrupt tile is a `warn` and makes the region fall back
 //!    (`fallback == true`), never a failure. With the tiles in, the job waits for its era's
 //!    continental pass ([`crate::hydro::HydroGate`]; [`RegionGenerated::hydro_wait_ms`]).
+//!    Then, for `0 < age <= 120 ka`, it reads today's and the era's climate grids for its
+//!    biome ([`crate::hydro::climate::ClimateGate`], M4 Task 4), shared with the pass through
+//!    the session's grid cache. A grid that will not load is the session's one climate `warn`,
+//!    and the region keeps today's biomes.
 //! 3. **Generation.** Native: the prep on an
 //!    [`AsyncComputeTaskPool`](bevy::tasks::AsyncComputeTaskPool) task, then the rows
 //!    across the pool. Web: time-boxed slices of [`WEB_GEN_BUDGET_MS`] per frame, or
@@ -56,8 +60,8 @@ use frames::{CpuGrid, CpuGridLoader, FrameCache};
 pub use job::LOAD_TIMEOUT_S;
 pub(crate) use job::{RegionJob, TileIndex, load_timed_out};
 use job::{
-    advance_frames, advance_tiles, cancel_preload, leave_region, poll_generation, poll_overview,
-    poll_tile_manifest, start_region_request, swap_region,
+    advance_climate, advance_frames, advance_tiles, cancel_preload, leave_region, poll_generation,
+    poll_overview, poll_tile_manifest, start_region_request, swap_region,
 };
 use tiles::{TileCache, TileManifest, TileManifestLoader};
 
@@ -329,6 +333,7 @@ impl Plugin for RegionPlugin {
                     poll_overview,
                     advance_frames,
                     advance_tiles,
+                    advance_climate,
                     poll_generation,
                 )
                     .chain()

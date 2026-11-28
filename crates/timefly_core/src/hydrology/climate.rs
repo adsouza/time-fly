@@ -9,6 +9,8 @@
 //! The table lives in `data/hydrology/climate_table.json`; the shell parses it into a
 //! [`ClimateTable`] (`biome_climate` is keyed by the [`BiomeClass`] names in [`BIOME_ORDER`]).
 
+use std::sync::Arc;
+
 use super::params::CLIMATE_MAX_KA;
 use crate::deep_time::YearsBp;
 use crate::formats::{Grid, GridKind};
@@ -262,6 +264,68 @@ impl ClimateSource for BeyerClimate<'_> {
     }
 }
 
+/// The climate grids a region's biome reads (M4 Task 4): today's (0 ka) and the era's two baked
+/// ages around it, with the older one's weight ([`climate_bracket`]).
+#[derive(Clone, Debug)]
+pub struct RegionClimate {
+    pub today: Arc<Grid>,
+    /// `[younger, older]`.
+    pub bracket: [Arc<Grid>; 2],
+    pub older_weight: f64,
+}
+
+impl RegionClimate {
+    /// Today's and the era's climate at `dir` (geographic up to [`CLIMATE_MAX_KA`], when plates
+    /// have not moved measurably): bilinear over the taps with a value, then linear in age.
+    /// `None` where no tap has a value (the sea, an era's sea over today's land): the region then
+    /// keeps today's biome. Unlike [`BeyerClimate`], no zonal fallback: a made-up climate would
+    /// repaint coasts that the real grids do not.
+    pub fn climates(&self, dir: RenderDir) -> (Option<Climate>, Option<Climate>) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        let taps = climate_taps(lat, lon);
+        let today = grid_climate(&self.today, &taps);
+        let young = grid_climate(&self.bracket[0], &taps);
+        let w = self.older_weight;
+        let era = if w == 0.0 {
+            young
+        } else {
+            match (young, grid_climate(&self.bracket[1], &taps)) {
+                (Some(y), Some(o)) => Some(Climate {
+                    precip_mm: (f64::from(y.precip_mm)
+                        + (f64::from(o.precip_mm) - f64::from(y.precip_mm)) * w)
+                        as f32,
+                    temp_c: (f64::from(y.temp_c) + (f64::from(o.temp_c) - f64::from(y.temp_c)) * w)
+                        as f32,
+                }),
+                _ => None,
+            }
+        };
+        (today, era)
+    }
+}
+
+/// A grid's climate over `taps`, renormalised over the taps with a value (`None` if none has).
+fn grid_climate(grid: &Grid, taps: &[(u32, u32, f64); 4]) -> Option<Climate> {
+    let (mut p, mut t, mut sum) = (0.0f64, 0.0f64, 0.0f64);
+    for &(row, col, w) in taps {
+        if w == 0.0 {
+            continue;
+        }
+        let tc = grid.texel_f32(0, row, col, 0);
+        let pm = grid.texel_f32(0, row, col, 1);
+        if tc.is_nan() || pm.is_nan() {
+            continue;
+        }
+        t += w * f64::from(tc);
+        p += w * f64::from(pm);
+        sum += w;
+    }
+    (sum > 0.0).then(|| Climate {
+        precip_mm: (p / sum).max(0.0) as f32,
+        temp_c: (t / sum) as f32,
+    })
+}
+
 /// The baked ages around `age` (`ages_ka` ascending): `(younger, older, older weight)`, clamped
 /// at the ends, or `None` past [`CLIMATE_MAX_KA`] (or for a NaN age), where the zonal rule
 /// applies.
@@ -470,6 +534,69 @@ pub(crate) mod tests {
             "{got:?} vs {want}"
         );
         assert!(got.precip_mm.is_finite() && got.temp_c.is_finite());
+    }
+
+    /// M4 Task 4: a region reads today's grid and the era's bracket as they are, bilinear over
+    /// the taps that have a value, never the zonal rule; `None` where no tap has one.
+    #[test]
+    fn region_climate_reads_today_and_the_era_without_the_zonal_rule() {
+        use std::sync::Arc;
+        let today = climate_grid(|r, col| (r as f32, (10 * col + r) as f32));
+        let young = climate_grid(|_, _| (0.0, 100.0));
+        let old = climate_grid(|_, _| (10.0, 300.0));
+        let rc = RegionClimate {
+            today: Arc::new(today),
+            bracket: [Arc::new(young), Arc::new(old)],
+            older_weight: 0.25,
+        };
+        let (lat, lon) = (12.3, -71.9);
+        let (t, e) = rc.climates(dir(lat, lon));
+        let (t, e) = (t.unwrap(), e.unwrap());
+        let (y, x) = (89.5 - lat, lon + 179.5);
+        assert!((f64::from(t.temp_c) - y).abs() < 0.05, "{t:?}");
+        assert!(
+            (f64::from(t.precip_mm) - (10.0 * x + y)).abs() < 0.5,
+            "{t:?}"
+        );
+        assert!(
+            (e.temp_c - 2.5).abs() < 1e-5 && (e.precip_mm - 150.0).abs() < 1e-3,
+            "{e:?}"
+        );
+
+        // A no-value cell: at its centre the climate is unknown; halfway to the next row, the
+        // valid row alone.
+        let (row, col) = (77u32, 108u32);
+        let holed = |v: (f32, f32)| {
+            climate_grid(move |r, cc| {
+                if (r, cc) == (row, col) {
+                    (f32::NAN, f32::NAN)
+                } else if r == row + 1 {
+                    v
+                } else {
+                    (99.0, 9_999.0)
+                }
+            })
+        };
+        let rc = RegionClimate {
+            today: Arc::new(holed((5.0, 500.0))),
+            bracket: [
+                Arc::new(holed((-5.0, 200.0))),
+                Arc::new(holed((-7.0, 100.0))),
+            ],
+            older_weight: 0.5,
+        };
+        let centre = (89.5 - f64::from(row), f64::from(col) - 179.5);
+        assert_eq!(rc.climates(dir(centre.0, centre.1)), (None, None));
+        let (t, e) = rc.climates(dir(centre.0 - 0.5, centre.1));
+        let (t, e) = (t.unwrap(), e.unwrap());
+        assert!(
+            (t.temp_c - 5.0).abs() < 1e-3 && (t.precip_mm - 500.0).abs() < 0.5,
+            "{t:?}"
+        );
+        assert!(
+            (e.temp_c + 6.0).abs() < 1e-3 && (e.precip_mm - 150.0).abs() < 0.5,
+            "{e:?}"
+        );
     }
 
     #[test]
