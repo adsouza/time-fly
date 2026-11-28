@@ -621,6 +621,33 @@
 - [ ] **Step 6: Build the web package and hand the Chrome runs to the owner** (a controller step). They run `?low-flight-bench`, `?region-bench` and the journey bench and paste the logs. Pass: the same gates, the web tier active (`plants:` line shows web caps), and the owner's visual check of the web tier (design §8 A4).
 - [ ] **Step 7: Run the gate and commit** `feat: a low-flight bench through six biomes and eras`.
 
+### Task 13b: A centred line during long cloud holds
+
+Owner decision, design §8 A7 (2026-11-28).
+
+**Files:**
+- Modify: `crates/timefly/src/region/navigate/mod.rs` (the caption: `CAPTION_TEXT`, `CAPTION_DELAY_S`, its system), and wherever the caption node is drawn.
+- Test: inline in `region/navigate/` tests; `tests/journey_bench.rs` if a hold there shows it.
+
+**Interfaces:**
+- Consumes: `timefly_core::deep_time::format_years_bp`, `NavPhase` (the dive, `ChangingSnapshot` and hop holds, `hop_hold_s`), the existing caption's style and fade.
+- Produces:
+  - `pub const RECONSTRUCT_DELAY_S: f64 = 1.5`: the line shows only once a hold inside the opaque cloud has lasted this long (a dive generating, a snapshot change waiting for its region, a hop holding for its neighbour).
+  - `pub fn reconstruct_text(age: YearsBp) -> String`: `"Reconstructing the world as it was {format_years_bp(age)}…"`, and `"Reconstructing the world as it is today…"` for the present snapshot. The age is the snapshot being built.
+  - The line is centred in the window, in the "Descending..." caption's style and fade, and replaces that caption while shown (one line at a time). It hides, with the same fade, as soon as the hold ends. No spinner, no progress bar.
+
+- [ ] **Step 1: Write the failing tests:**
+  - `a_quick_hold_shows_no_line`: a hold that ends after 1.4 s never shows it.
+  - `a_long_hold_names_the_age`: a dive into a 21 ka region that holds 3 s shows `reconstruct_text(YearsBp(21_000.0))` from 1.5 s; the text matches the slider's label for that age.
+  - `the_present_reads_today`.
+  - `the_line_hides_when_the_hold_ends`: it fades out within the caption's fade once the region shows.
+  - `a_hop_hold_shows_the_line_too`, and `a_snapshot_change_hold_shows_the_new_age`.
+- [ ] **Step 2: Run them to check they fail.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run the tests to check they pass.**
+- [ ] **Step 5: Check the delay against Task 13's web hold times** (the owner's Chrome logs). Pass: on a quick native dive the line never appears; on the web's longer holds it does. Record the hold-time distribution and the decision in `docs/testing/m4/performance.md`. If most web holds sit just above 1.5 s, the controller may move the delay within 1–2 s.
+- [ ] **Step 6: Run the gate and commit** `feat: a centred line during long cloud holds`.
+
 ### Task 14: Verification, documentation and the spec update
 
 **Files:**

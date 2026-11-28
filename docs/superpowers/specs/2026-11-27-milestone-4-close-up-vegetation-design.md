@@ -152,6 +152,7 @@ The owner accepted every proposed answer ("Your picks all sound good"):
 - **A3. Obstacles:** stop and slide, never an automatic dodge; a hand-rolled swept test instead of avian3d (§5.5). *(The stop became a bounce: A6.)*
 - **A4. Web tier:** the web may show fewer or nearer plants, with its own visual check by the owner (G8).
 - **A5. Riparian paint:** yes, a riparian tint in the region painting, visible from altitude (§5.2).
+- **A7. A centred line during long cloud holds** (owner, 2026-11-28, decided in a side conversation and relayed to this one): when a hold inside the cloud (a dive, a snapshot change or a hop) lasts more than about 1–2 s, one line shows centred in the window, in the same style and fade as the existing "Descending..." caption, for example "Reconstructing the world as it was 21,000 years ago…", with the age formatted as the slider formats it. It never flashes on quick dives. No spinner or progress bar: the parent spec's "never a loading screen" rule still holds. The real waits are web region generation (up to ~8 s) and the continental pass (2–4 s), so the wording covers the whole reconstruction, not just the climate.
 - **A6. Bounce off obstacles** (owner, 2026-11-28, during implementation): flown into a trunk or boulder, the fly bounces back instead of stopping; glancing touches still slide. A bump sound (a soft tock for wood, a click for rock) comes with the sound milestone, triggered by the `FlyBumped` event M4 sends; M4 adds no audio.
 
 ## 9. Left to the builder
