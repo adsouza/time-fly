@@ -4061,9 +4061,10 @@ fn window(big: &Field, row0: u32, col0: u32, res: u32) -> Field {
 /// The distance-derived bytes come from each region's own field. Two regions' texel lattices
 /// never coincide on the sphere (each is its own centre's azimuthal projection), so the pass is
 /// checked on what it sees: two windows of one field's texel lattice, overlapping as two regions
-/// do. Wherever the nearest water lies inside both (the texel's chamfer distance in each is no
-/// more than its distance to the overlap's edge, so its nearest source and the whole chamfer
-/// path to it are in both windows) the riparian and water-fade bytes agree within one step;
+/// do. Wherever the nearest water, and the river or lake whose band governs the riparian value,
+/// lie inside both (each one's chamfer path length in each window is no more than the texel's
+/// distance to the overlap's edge, so the source and the whole path to it are in both windows)
+/// the riparian and water-fade bytes agree within one step;
 /// roughness agrees away from the windows' edges (a one-sided slope there). Not vacuous: near
 /// the lake that only one window holds, they differ.
 #[test]
@@ -4144,10 +4145,16 @@ fn the_ecology_field_agrees_between_overlapping_regions() {
     let (ca, cb) = (0u32, 60u32);
     let mut wa = window(&big, row0, ca, wres);
     let mut wb = window(&big, row0, cb, wres);
-    let (da, db) = (
-        ecology::water_distances_m(&wa),
-        ecology::water_distances_m(&wb),
-    );
+    // The farther of the nearest water and the source governing the riparian value: both must
+    // lie inside both windows.
+    let reach = |w: &Field| {
+        let (d, r) = (ecology::water_distances_m(w), ecology::riparian_reach_m(w));
+        d.iter()
+            .zip(&r)
+            .map(|(a, b)| a.max(*b))
+            .collect::<Vec<f64>>()
+    };
+    let (da, db) = (reach(&wa), reach(&wb));
     ecology::ecology_pass(&mut wa);
     ecology::ecology_pass(&mut wb);
     // The overlap, in the big field's columns: cb..ca + wres.

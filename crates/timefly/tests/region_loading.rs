@@ -1282,14 +1282,14 @@ fn a_budgeted_region_writes_the_same_ecology_as_a_parallel_one() {
     let spec = RegionSpec {
         inner_res: 257,
         apron_res: 129,
-        // South of the equator, where the fixture's Köppen is Am (monsoon savanna: dry enough
-        // for a riparian tint, rocky enough for roughness), on the coast.
+        // South of the equator, where the fixture's Köppen is Am (monsoon savanna: rocky enough
+        // for roughness), on the coast.
         ..RegionSpec::new(dir(-0.6, 1.0), YearsBp(0.0), 7)
     };
     let inputs = inputs_with(&app, spec, Some(hydro));
     let expected = generate_parallel(&inputs).unwrap();
-    // Not vacuous: the pass wrote every byte it owns, with water near and far. (At these
-    // resolutions, 1.2 and 19 km texels, the 600 m fade and the bands mostly fall within a texel.)
+    // Not vacuous: the pass wrote the water fade and the roughness, with water near and far. (At
+    // these resolutions, 1.2 and 19 km texels, the 600 m fade mostly falls within a texel.)
     for f in [&expected.inner, &expected.apron] {
         let bytes = |k: usize| f.ecology.iter().map(move |e| e[k]);
         assert!(
@@ -1297,8 +1297,11 @@ fn a_budgeted_region_writes_the_same_ecology_as_a_parallel_one() {
             "water near and far"
         );
         assert!(bytes(2).any(|v| v > 0), "some roughness");
-        assert!(bytes(0).any(|v| v > 0), "some riparian tint");
     }
+    // No riparian check: with the sea no source (ruling R3-1) this fixture has none to show (no
+    // inner river; the apron's rivers lie on 19 km texels, beyond any band). The same pass writes
+    // all three bytes, and strip sizes leave its riparian unchanged
+    // (`strips_are_invisible_and_keep_the_continent` in timefly_core).
     let mut run = BudgetedRun::new(inputs, Duration::from_millis(6), Duration::ZERO);
     let grid = loop {
         if let Some(result) = run.poll_slice() {

@@ -21,7 +21,7 @@
 // - river banks in dry land (M4 Task 3): ground and canopy tinted toward the era's
 //   TemperateBroadleaf canopy green by 0.8 x the ecology field's riparian byte (bindings 107 and
 //   108), read bilinearly at the pixel's own position (not through the class warp, so the band
-//   stays on its river).
+//   stays on its river); the strata, rock bands and desert overlays fade out by the same byte.
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, fog_position, grid_index_of,
@@ -466,8 +466,11 @@ fn paint(params: TerrainParams, xz: vec2<f32>, height: f32, slope: f32, footprin
             * octave_weight(footprint, 600.0);
     var surf = surface_at(params, xz + warp);
     // Green banks in dry land: toward the era's broadleaf canopy, by the unwarped riparian
-    // weight (the ecology field's distance to the river is the river's own).
-    let lush = RIPARIAN_TINT * riparian_at(params, xz);
+    // weight (the ecology field's distance to the river is the river's own). The overlays painted
+    // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
+    // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
+    let riparian = riparian_at(params, xz);
+    let lush = RIPARIAN_TINT * riparian;
     surf.ground = mix(surf.ground, surf.lush, lush);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     let cover = surf.flags.x;
@@ -514,14 +517,15 @@ fn paint(params: TerrainParams, xz: vec2<f32>, height: f32, slope: f32, footprin
     let vertical_m = slope * footprint;
     let visible = octave_weight(vertical_m, 1.7 * look.patterns.y);
     let band_ground = surf.exposure * max(rock, moderate) * (1.0 - min(canopy / 0.9, 1.0))
-        * (1.0 - beach) * (1.0 - mats) * visible;
+        * (1.0 - beach) * (1.0 - mats) * visible * (1.0 - riparian);
 
     // Deserts (spec §5.3): sand seas with creeping dunes, and stony plain elsewhere. The sand
     // weight blends like every other surface value, so desert edges stay soft. No dunes under
     // the sea (the water plane covers height < 0) or on beaches; rock and snow are masked below.
     var dune_sea = 0.0;
     var dune_gradient = vec2<f32>(0.0);
-    let desert_ground = surf.sand * (1.0 - canopy) * (1.0 - beach) * smoothstep(0.0, 2.0, height);
+    let desert_ground = surf.sand * (1.0 - canopy) * (1.0 - beach) * smoothstep(0.0, 2.0, height)
+        * (1.0 - riparian);
     // The planet position, once, for the desert and the strata (pixels needing neither skip it).
     var pp = vec3<f32>(0.0);
     if desert_ground > 0.0 || band_ground > 0.0 {

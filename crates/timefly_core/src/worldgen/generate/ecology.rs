@@ -5,18 +5,28 @@
 //! - **Continent** (byte 1) is set at texel time, from the texel's lattice key
 //!   ([`continent_of_key`](crate::vegetation::continent::continent_of_key)): a function of the
 //!   direction, so overlapping regions agree bit for bit.
-//! - The other three come from [`EcologyPass`], a post-pass over an assembled field:
-//!   - a two-pass chamfer distance transform (steps of one texel and √2 texels, in whole
-//!     centimetres, so it is exact integer arithmetic) from the water sources, each carrying its
-//!     river's half-width (0 for lakes and the sea). A source is a texel with drawn water
-//!     (`water_level_m > elevation_m`), at distance 0, or a river texel
-//!     ([`Field::is_river`]), at `max(0, −ribbon)`: its own distance to the water's edge, so a
-//!     river narrower than a texel, whose water covers no texel centre, still counts. Ties go to
-//!     the wider river;
-//!   - `riparian = round(255 · dryness(biome) · era_vegetation(era) · (1 − smoothstep(0, band,
-//!     d)))`, with `band = clamp(RIPARIAN_BAND_PER_WIDTH · width, RIPARIAN_MIN_BAND_M,
-//!     RIPARIAN_MAX_BAND_M)` and `width` twice the nearest source's half-width;
-//!   - `water_fade = round(255 · smoothstep(0, DETAIL_WATER_MARGIN_M, d))`;
+//! - The other three come from [`EcologyPass`], a post-pass over an assembled field, by two
+//!   two-pass chamfer transforms (steps of one texel and √2 texels, in whole centimetres, so they
+//!   are exact integer arithmetic):
+//!   - **Water distance** `d`, from every water source: a texel with drawn standing water
+//!     (`water_level_m > elevation_m`), at 0, or a river texel ([`Field::is_river`]), at
+//!     `max(0, −ribbon)`, its own distance to the water's edge, so a river narrower than a texel,
+//!     whose water covers no texel centre, still counts (a river texel outside its ribbon is
+//!     land, as the water shader draws it, even where the carved ground lies below the river's
+//!     level). `water_fade = round(255 ·
+//!     smoothstep(0, DETAIL_WATER_MARGIN_M, d))`.
+//!   - **Riparian reach**, from rivers and lakes only (ruling R3-1): the sea, standing water at
+//!     level 0 (the generator's sea level; a lake whose level is exactly 0 counts as sea), is no
+//!     source. Each source carries its own band, `clamp(RIPARIAN_BAND_PER_WIDTH · width,
+//!     RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M)` (`width` twice a river's half-width, 0 for a
+//!     lake), and the transform keeps the least *normalised* distance `d / band` (ruling R3-3),
+//!     compared exactly as `d₁ · band₂ < d₂ · band₁`; ties go to the wider band. So a narrow
+//!     tributary nearer than a wide river never cuts the wide river's band short.
+//!     `riparian = round(255 · dryness(biome) · era_vegetation(era) · (1 − smoothstep(0, 1,
+//!     d / band)))` on land (and on dry river texels). Ruling R3-2: a sea texel writes 0, and a
+//!     texel under any other drawn water writes the highest riparian of its land neighbours (0
+//!     with none), so the shader's bilinear read never ramps the water's own full value out over
+//!     the bank.
 //!   - `roughness = round(255 · (0.6 · rock_exposure(era, biome) + 0.4 · smoothstep(0.1, 0.6,
 //!     slope)) · mix(1, 0.2, ice))`, the slope from central differences of `elevation_m`
 //!     (one-sided at the field's edge).
@@ -37,7 +47,7 @@ use crate::worldgen::biome::{BiomeClass, VegetationEra, dryness, era_vegetation,
 
 /// The riparian band is this many river widths wide (M4 Global Constraints).
 pub const RIPARIAN_BAND_PER_WIDTH: f64 = 20.0;
-/// The narrowest riparian band (m): lakes, the sea and small rivers.
+/// The narrowest riparian band (m): lakes and small rivers.
 pub const RIPARIAN_MIN_BAND_M: f64 = 300.0;
 /// The widest riparian band (m).
 pub const RIPARIAN_MAX_BAND_M: f64 = 3_000.0;
@@ -56,7 +66,7 @@ const FAR: u32 = u32::MAX;
 /// Where an [`EcologyPass`] is.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 enum Phase {
-    /// The chamfer's forward sweep (north-west to south-east), seeding each row's sources as it
+    /// The chamfers' forward sweep (north-west to south-east), seeding each row's sources as it
     /// reaches them.
     Forward,
     /// The backward sweep (south-east to north-west).
@@ -67,8 +77,8 @@ enum Phase {
 }
 
 /// The ecology post-pass over one field, in row strips: each [`step`](Self::step) sweeps at most
-/// `max_rows` rows of the chamfer's two passes and the bytes (three sweeps a field in all). The
-/// result does not depend on the strip sizes.
+/// `max_rows` rows of the chamfers' two passes (both transforms together) and the bytes (three
+/// sweeps a field in all). The result does not depend on the strip sizes.
 pub struct EcologyPass {
     phase: Phase,
     /// The next row of the current phase (counting down in the backward sweep).
@@ -77,9 +87,12 @@ pub struct EcologyPass {
     /// One texel's step and a diagonal's, in centimetres.
     straight: u32,
     diagonal: u32,
-    /// The distance (cm) to the nearest source so far, and that source's half-width (m).
+    /// The distance (cm) to the nearest water source so far, the sea included.
     dist: Vec<u32>,
-    half_width_m: Vec<f32>,
+    /// The riparian transform: the distance (cm) along the best label's path so far and that
+    /// label's band (cm; 0 where no river or lake has reached).
+    reach: Vec<u32>,
+    band: Vec<u32>,
 }
 
 impl EcologyPass {
@@ -99,7 +112,8 @@ impl EcologyPass {
             straight: (spacing * UNITS_PER_M).round() as u32,
             diagonal: (spacing * std::f64::consts::SQRT_2 * UNITS_PER_M).round() as u32,
             dist: vec![FAR; n],
-            half_width_m: vec![0.0; n],
+            reach: vec![FAR; n],
+            band: vec![0; n],
         }
     }
 
@@ -127,7 +141,8 @@ impl EcologyPass {
                         self.phase = Phase::Done;
                         // The distances are only the pass's scratch.
                         self.dist = Vec::new();
-                        self.half_width_m = Vec::new();
+                        self.reach = Vec::new();
+                        self.band = Vec::new();
                     } else {
                         self.row += 1;
                     }
@@ -149,19 +164,36 @@ impl EcologyPass {
         }
     }
 
-    /// Takes `(d, half-width)` at texel `i` where it is nearer, or as near and from a wider
-    /// river (so the result does not depend on the order sources arrive in).
-    fn relax(&mut self, i: usize, d: u32, half_width_m: f32) {
-        if d < self.dist[i] || (d == self.dist[i] && half_width_m > self.half_width_m[i]) {
-            self.dist[i] = d;
-            self.half_width_m[i] = half_width_m;
+    /// Takes distance `d` (cm) at texel `i` where it is nearer.
+    fn relax(&mut self, i: usize, d: u32) {
+        self.dist[i] = self.dist[i].min(d);
+    }
+
+    /// Takes the riparian label `(d, band)` (cm) at texel `i` where its normalised distance
+    /// `d / band` is less, or equal from a wider band (so the result does not depend on the order
+    /// labels arrive in). Exact: `d₁ · band₂ < d₂ · band₁` in 64 bits.
+    fn relax_reach(&mut self, i: usize, d: u32, band: u32) {
+        let (d0, b0) = (self.reach[i], self.band[i]);
+        let take = b0 == 0 || {
+            let (lhs, rhs) = (
+                u64::from(d) * u64::from(b0),
+                u64::from(d0) * u64::from(band),
+            );
+            lhs < rhs || (lhs == rhs && band > b0)
+        };
+        if take {
+            self.reach[i] = d;
+            self.band[i] = band;
         }
     }
 
-    /// Relaxes texel `i` from its neighbour `j`, a step of `w` away.
+    /// Relaxes texel `i` from its neighbour `j`, a step of `w` away, in both transforms.
     fn relax_from(&mut self, i: usize, j: usize, w: u32) {
         if self.dist[j] != FAR {
-            self.relax(i, self.dist[j].saturating_add(w), self.half_width_m[j]);
+            self.relax(i, self.dist[j].saturating_add(w));
+        }
+        if self.band[j] != 0 {
+            self.relax_reach(i, self.reach[j].saturating_add(w), self.band[j]);
         }
     }
 
@@ -172,8 +204,12 @@ impl EcologyPass {
         let (r, (a, b)) = (r as usize, (self.straight, self.diagonal));
         for c in 0..n {
             let i = r * n + c;
-            if let Some((d0_m, half_width_m)) = source(field, i) {
-                self.relax(i, (d0_m * UNITS_PER_M).round() as u32, half_width_m);
+            if let Some(src) = source(field, i) {
+                let d0 = (src.d0_m * UNITS_PER_M).round() as u32;
+                self.relax(i, d0);
+                if let Some(band_m) = src.band_m {
+                    self.relax_reach(i, d0, (band_m * UNITS_PER_M).round() as u32);
+                }
             }
         }
         for c in 0..n {
@@ -215,31 +251,61 @@ impl EcologyPass {
         }
     }
 
+    /// The riparian value (0..1) the transform gives texel `i`, before ruling R3-2's water rule.
+    fn reach_riparian(&self, field: &Field, i: usize) -> f64 {
+        if self.band[i] == 0 {
+            return 0.0;
+        }
+        let normalised = f64::from(self.reach[i]) / f64::from(self.band[i]);
+        green(field.surface[i]) * (1.0 - smoothstep(0.0, 1.0, normalised))
+    }
+
+    /// Texel `(r, c)`'s riparian value: 0 at sea; under other drawn water, the highest of its
+    /// land neighbours' (ruling R3-2); on land, its own.
+    fn riparian(&self, field: &Field, r: usize, c: usize) -> f64 {
+        let n = self.res as usize;
+        let i = r * n + c;
+        match water_kind(field, i) {
+            WaterKind::Sea => 0.0,
+            WaterKind::Land => self.reach_riparian(field, i),
+            WaterKind::Drawn => {
+                let mut best = 0.0f64;
+                for rr in r.saturating_sub(1)..=(r + 1).min(n - 1) {
+                    for cc in c.saturating_sub(1)..=(c + 1).min(n - 1) {
+                        let j = rr * n + cc;
+                        if j != i && water_kind(field, j) == WaterKind::Land {
+                            best = best.max(self.reach_riparian(field, j));
+                        }
+                    }
+                }
+                best
+            }
+        }
+    }
+
     /// Row `r`'s riparian, roughness and water-fade bytes (the continent byte is kept).
     fn bytes(&self, field: &mut Field, r: u32) {
         let n = self.res as usize;
         let r = r as usize;
         let spacing = field.spacing_m();
         let h = |row: usize, col: usize| f64::from(field.elevation_m[row * n + col]);
-        // Central differences, one-sided at the field's edge.
-        let diff = |lo: usize, hi: usize, at: &dyn Fn(usize) -> f64| {
-            (at(hi) - at(lo)) / (spacing * (hi - lo) as f64)
-        };
         let mut out = Vec::with_capacity(n);
         for c in 0..n {
             let i = r * n + c;
-            let gx = diff(c.saturating_sub(1), (c + 1).min(n - 1), &|k| h(r, k));
-            let gz = diff(r.saturating_sub(1), (r + 1).min(n - 1), &|k| h(k, c));
+            // Central differences, one-sided at the field's edge.
+            let (c0, c1) = (c.saturating_sub(1), (c + 1).min(n - 1));
+            let (r0, r1) = (r.saturating_sub(1), (r + 1).min(n - 1));
+            let gx = (h(r, c1) - h(r, c0)) / (spacing * (c1 - c0) as f64);
+            let gz = (h(r1, c) - h(r0, c)) / (spacing * (r1 - r0) as f64);
             let d_m = match self.dist[i] {
                 FAR => f64::INFINITY,
                 d => f64::from(d) / UNITS_PER_M,
             };
-            let width_m = 2.0 * f64::from(self.half_width_m[i]);
             out.push(texel_bytes(
                 field.surface[i],
                 field.ecology[i][ECOLOGY_CONTINENT],
+                self.riparian(field, r, c),
                 d_m,
-                width_m,
                 gx.hypot(gz),
             ));
         }
@@ -258,17 +324,20 @@ pub fn ecology_pass(field: &mut Field) {
     while !pass.step(field, u32::MAX) {}
 }
 
-/// Each texel's chamfer distance (m) to the nearest water source, ∞ where there is none: the
-/// pass's two sweeps alone.
+/// The pass's two sweeps alone, over a copy of `field`.
 #[cfg(test)]
-pub(crate) fn water_distances_m(field: &Field) -> Vec<f64> {
+fn swept(field: &Field) -> EcologyPass {
     let mut f = field.clone();
     let mut pass = EcologyPass::new(&f);
     while pass.phase != Phase::Bytes && !pass.done() {
         pass.step(&mut f, 1);
     }
-    pass.dist
-        .iter()
+    pass
+}
+
+#[cfg(test)]
+fn metres(d: &[u32]) -> Vec<f64> {
+    d.iter()
         .map(|&d| match d {
             FAR => f64::INFINITY,
             d => f64::from(d) / UNITS_PER_M,
@@ -276,36 +345,105 @@ pub(crate) fn water_distances_m(field: &Field) -> Vec<f64> {
         .collect()
 }
 
-/// Texel `i`'s water source, if it is one: its distance (m) to the water's edge and its river's
-/// half-width (m; 0 for standing water).
-fn source(field: &Field, i: usize) -> Option<(f64, f32)> {
-    let drawn = field.water_level_m[i] > field.elevation_m[i];
-    if field.is_river(i) {
-        let [ribbon, _, _, offset] = decode_river(field.sampled_river(i));
-        let half_width_m = (ribbon + offset.abs()).max(0.0);
-        let d0_m = if drawn {
-            0.0
-        } else {
-            f64::from(-ribbon).max(0.0)
-        };
-        return (d0_m.is_finite() && half_width_m.is_finite()).then_some((d0_m, half_width_m));
-    }
-    drawn.then_some((0.0, 0.0))
+/// Each texel's chamfer distance (m) to the nearest water source, ∞ where there is none.
+#[cfg(test)]
+pub(crate) fn water_distances_m(field: &Field) -> Vec<f64> {
+    metres(&swept(field).dist)
 }
 
-/// The ecology bytes of a texel with surface bytes `surface` and continent byte `continent`, at
-/// `d_m` from the nearest water, whose river is `width_m` wide, on ground of slope `slope`
+/// Each texel's path length (m) to the river or lake whose band governs its riparian value, ∞
+/// where none reaches.
+#[cfg(test)]
+pub(crate) fn riparian_reach_m(field: &Field) -> Vec<f64> {
+    metres(&swept(field).reach)
+}
+
+/// What stands at a texel, for the riparian water rule (ruling R3-2).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum WaterKind {
+    /// No drawn water over its centre. A river texel outside its ribbon is land even where the
+    /// river's level stands above the carved ground: the water shader draws a river only inside
+    /// its ribbon.
+    Land,
+    /// The sea: drawn standing water at level 0.
+    Sea,
+    /// Any other drawn water: a lake, or a river whose ribbon covers the texel's centre.
+    Drawn,
+}
+
+fn water_kind(field: &Field, i: usize) -> WaterKind {
+    let level = field.water_level_m[i];
+    if field.is_river(i) {
+        let ribbon = decode_river(field.sampled_river(i))[0];
+        return if level > field.elevation_m[i] && ribbon > 0.0 {
+            WaterKind::Drawn
+        } else {
+            WaterKind::Land
+        };
+    }
+    if level <= field.elevation_m[i] {
+        WaterKind::Land
+    } else if level == 0.0 {
+        WaterKind::Sea
+    } else {
+        WaterKind::Drawn
+    }
+}
+
+/// A water source at a texel.
+struct Source {
+    /// Its distance (m) to the water's edge: 0 under drawn water.
+    d0_m: f64,
+    /// Its riparian band (m), `None` for the sea (ruling R3-1).
+    band_m: Option<f64>,
+}
+
+/// Texel `i`'s water source, if it is one.
+fn source(field: &Field, i: usize) -> Option<Source> {
+    let band = |width_m: f64| {
+        (RIPARIAN_BAND_PER_WIDTH * width_m).clamp(RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M)
+    };
+    if field.is_river(i) {
+        let [ribbon, _, _, offset] = decode_river(field.sampled_river(i));
+        let half_width_m = f64::from((ribbon + offset.abs()).max(0.0));
+        // Its own distance to the water's edge: 0 inside the ribbon.
+        let d0_m = f64::from(-ribbon).max(0.0);
+        return (d0_m.is_finite() && half_width_m.is_finite()).then(|| Source {
+            d0_m,
+            band_m: Some(band(2.0 * half_width_m)),
+        });
+    }
+    match water_kind(field, i) {
+        WaterKind::Land => None,
+        WaterKind::Sea => Some(Source {
+            d0_m: 0.0,
+            band_m: None,
+        }),
+        WaterKind::Drawn => Some(Source {
+            d0_m: 0.0,
+            band_m: Some(band(0.0)),
+        }),
+    }
+}
+
+/// How green the banks of a texel with surface bytes `surface` grow: `dryness · era_vegetation`.
+fn green(surface: [u8; 4]) -> f64 {
+    match (
+        BiomeClass::from_u8(surface[0]),
+        VegetationEra::from_u8(surface[1]),
+    ) {
+        (Some(b), Some(e)) => f64::from(dryness(b)) * f64::from(era_vegetation(e).0),
+        _ => 0.0,
+    }
+}
+
+/// The ecology bytes of a texel with surface bytes `surface`, continent byte `continent` and
+/// riparian value `riparian` (0..1), at `d_m` from the nearest water, on ground of slope `slope`
 /// (rise over run): the module's rules.
-fn texel_bytes(surface: [u8; 4], continent: u8, d_m: f64, width_m: f64, slope: f64) -> [u8; 4] {
+fn texel_bytes(surface: [u8; 4], continent: u8, riparian: f64, d_m: f64, slope: f64) -> [u8; 4] {
     let biome = BiomeClass::from_u8(surface[0]);
     let era = VegetationEra::from_u8(surface[1]);
     let ice = f64::from(surface[2]) / 255.0;
-    let green = match (biome, era) {
-        (Some(b), Some(e)) => f64::from(dryness(b)) * f64::from(era_vegetation(e).0),
-        _ => 0.0,
-    };
-    let band = (RIPARIAN_BAND_PER_WIDTH * width_m).clamp(RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M);
-    let riparian = green * (1.0 - smoothstep(0.0, band, d_m));
     let water_fade = smoothstep(0.0, DETAIL_WATER_MARGIN_M, d_m);
     let rock = match (biome, era) {
         (Some(b), Some(e)) => f64::from(rock_exposure(e, b)),
@@ -449,9 +587,11 @@ mod tests {
             }
         }
         ecology_pass(&mut f);
+        // On land; the lake's own texels follow the water rule
+        // (`water_texels_do_not_bleed_riparian`).
         let profile = across(&f, ECOLOGY_RIPARIAN, radius_m);
-        for (d, v) in profile {
-            let want = 255.0 * 0.8 * (1.0 - smoothstep(0.0, RIPARIAN_MIN_BAND_M, d.max(0.0)));
+        for (d, v) in profile.into_iter().filter(|&(d, _)| d > 0.0) {
+            let want = 255.0 * 0.8 * (1.0 - smoothstep(0.0, RIPARIAN_MIN_BAND_M, d));
             assert_eq!(v, want.round() as u8, "{d} m");
         }
     }
@@ -604,6 +744,264 @@ mod tests {
             ecology_pass(&mut f);
             assert_eq!(f.ecology[centre][ECOLOGY_RIPARIAN], want, "flip {flip}");
         }
+    }
+
+    /// The 8 neighbours of texel `(r, c)` inside a `res`-square field.
+    fn neighbours(res: u32, r: u32, c: u32) -> Vec<usize> {
+        let mut out = Vec::new();
+        for dr in -1i64..=1 {
+            for dc in -1i64..=1 {
+                let (rr, cc) = (i64::from(r) + dr, i64::from(c) + dc);
+                if (dr, dc) != (0, 0)
+                    && (0..i64::from(res)).contains(&rr)
+                    && (0..i64::from(res)).contains(&cc)
+                {
+                    out.push((rr as u32 * res + cc as u32) as usize);
+                }
+            }
+        }
+        out
+    }
+
+    /// Ruling R3-1: the sea is no riparian source (a dry coast stays dry), though it still fades
+    /// the detail out (water fade).
+    #[test]
+    fn a_dry_coast_gets_no_riparian_band() {
+        let mut f = flat(BiomeClass::HotDesert, VegetationEra::Modern, 0);
+        for r in 0..RES {
+            for c in 0..RES {
+                let i = (r * RES + c) as usize;
+                if x_of(c) < 0.0 {
+                    f.elevation_m[i] = -20.0;
+                    f.water_level_m[i] = 0.0;
+                } else {
+                    f.elevation_m[i] = 10.0;
+                    f.water_level_m[i] = 10.0 - 64.0;
+                }
+            }
+        }
+        ecology_pass(&mut f);
+        assert!(
+            f.ecology.iter().all(|e| e[ECOLOGY_RIPARIAN] == 0),
+            "most {}",
+            f.ecology.iter().map(|e| e[ECOLOGY_RIPARIAN]).max().unwrap()
+        );
+        let row = (RES / 2 * RES) as usize;
+        let fade = |c: u32| f.ecology[row + c as usize][ECOLOGY_WATER_FADE];
+        assert!((0..RES).filter(|&c| x_of(c) < 0.0).all(|c| fade(c) == 0));
+        // The coast's land texels fade in from the sea's edge as before.
+        for c in (0..RES).filter(|&c| x_of(c) >= 0.0) {
+            let want = byte(smoothstep(0.0, DETAIL_WATER_MARGIN_M, x_of(c) + SPACING_M));
+            assert_eq!(fade(c), want, "x = {}", x_of(c));
+        }
+    }
+
+    /// Ruling R3-2: a texel under drawn standing water (a lake) writes the highest riparian of its
+    /// land neighbours, so the shader's bilinear read never ramps the water's own value out over
+    /// the bank; one with no land neighbour writes 0. On coarse texels (the apron's 4.7 km) a
+    /// lake's 300 m band reaches no land texel, so nothing is green at all.
+    #[test]
+    fn water_texels_do_not_bleed_riparian() {
+        let lake = |res: u32, spacing: f64, radius_texels: f64| {
+            let n = (res * res) as usize;
+            let mut f = Field::dry(
+                res,
+                spacing * f64::from(res - 1),
+                vec![100.0; n],
+                vec![
+                    [
+                        BiomeClass::HotDesert as u8,
+                        VegetationEra::Modern as u8,
+                        0,
+                        0
+                    ];
+                    n
+                ],
+            );
+            let r0 = f64::from(res / 2);
+            for r in 0..res {
+                for c in 0..res {
+                    if (f64::from(r) - r0).hypot(f64::from(c) - r0) <= radius_texels {
+                        f.water_level_m[(r * res + c) as usize] = 104.0;
+                    }
+                }
+            }
+            ecology_pass(&mut f);
+            f
+        };
+        let f = lake(RES, SPACING_M, 12.0);
+        let drawn = |f: &Field, i: usize| f.water_level_m[i] > f.elevation_m[i];
+        let (mut shore, mut inner) = (0, 0);
+        for r in 0..RES {
+            for c in 0..RES {
+                let i = (r * RES + c) as usize;
+                if !drawn(&f, i) {
+                    continue;
+                }
+                let land: Vec<u8> = neighbours(RES, r, c)
+                    .into_iter()
+                    .filter(|&j| !drawn(&f, j))
+                    .map(|j| f.ecology[j][ECOLOGY_RIPARIAN])
+                    .collect();
+                let want = land.iter().copied().max().unwrap_or(0);
+                assert_eq!(f.ecology[i][ECOLOGY_RIPARIAN], want, "({r}, {c})");
+                if land.is_empty() {
+                    inner += 1;
+                } else {
+                    shore += 1;
+                }
+            }
+        }
+        assert!(shore > 20 && inner > 100, "{shore} shore, {inner} inner");
+        let coarse = lake(33, 4687.5, 3.0);
+        assert!(coarse.ecology.iter().all(|e| e[ECOLOGY_RIPARIAN] == 0));
+    }
+
+    /// A river texel whose level stands above its (carved) ground but whose ribbon is negative
+    /// draws no water (the water shader draws a river only inside its ribbon): it is land for the
+    /// water rule, with its own value, so a floodplain carved below the river's surface stays
+    /// green rather than taking the 0 of a texel with no land neighbour (the fix round's Nile
+    /// render showed such stripes).
+    #[test]
+    fn a_floodplain_below_the_river_level_stays_green() {
+        let mut f = river_field(BiomeClass::HotDesert, VegetationEra::Modern, 100.0);
+        for (i, r) in f.river.clone().iter().enumerate() {
+            if *r != crate::worldgen::generate::RIVER_NONE {
+                f.elevation_m[i] = 90.0;
+                f.water_level_m[i] = 95.0;
+            }
+        }
+        ecology_pass(&mut f);
+        let profile = across(&f, ECOLOGY_RIPARIAN, 50.0);
+        for &(d, v) in &profile {
+            let want = byte(1.0 - smoothstep(0.0, 2000.0, d.max(0.0)));
+            assert!(v.abs_diff(want) <= 1, "{v} against {want} at {d} m");
+        }
+    }
+
+    /// Ruling R3-3: each source's band is its own, so a narrow tributary nearer than a wide river
+    /// never notches the wide river's band: 500 m from a 20 m stream (band 400 m) and 900 m from
+    /// a 200 m river (band 3,000 m), the bank is as green as the wide river alone makes it.
+    #[test]
+    fn a_narrow_tributary_does_not_notch_a_wide_rivers_band() {
+        let mut f = flat(BiomeClass::HotDesert, VegetationEra::Modern, 0);
+        for r in 0..RES {
+            for c in 0..RES {
+                let x = x_of(c);
+                let i = (r * RES + c) as usize;
+                for (centre, hw) in [(-1000.0, 100.0), (510.0, 10.0)] {
+                    let offset = x - centre;
+                    if offset.abs() <= hw + 150.0 {
+                        let ribbon = hw - offset.abs();
+                        f.river[i] = encode_river(ribbon as f32, 0.0, 0.0, offset as f32);
+                        if ribbon > 0.0 {
+                            f.water_level_m[i] = f.elevation_m[i] + 1.0;
+                        }
+                    }
+                }
+            }
+        }
+        ecology_pass(&mut f);
+        let centre = (RES / 2 * RES + RES / 2) as usize;
+        let want = byte(1.0 - smoothstep(0.0, 3000.0, 900.0));
+        assert_eq!(want, 200);
+        let got = f.ecology[centre][ECOLOGY_RIPARIAN];
+        assert!(got.abs_diff(want) <= 1, "{got} against {want}");
+    }
+
+    /// The pass does not depend on which way the sweeps run: a field mirrored east to west gives
+    /// the mirrored bytes.
+    #[test]
+    fn a_mirrored_field_gives_mirrored_bytes() {
+        let build = |flip: bool| {
+            let mut f = flat(BiomeClass::Steppe, VegetationEra::Modern, 0);
+            for r in 0..RES {
+                for c in 0..RES {
+                    let x = if flip { -x_of(c) } else { x_of(c) };
+                    let i = (r * RES + c) as usize;
+                    for (centre, hw) in [(-1300.0, 60.0), (700.0, 10.0)] {
+                        let offset = x - centre;
+                        if offset.abs() <= hw + 150.0 {
+                            let ribbon = hw - offset.abs();
+                            f.river[i] = encode_river(ribbon as f32, 0.0, 0.0, offset as f32);
+                        }
+                    }
+                    if (x - 2500.0).abs() < 200.0 && r % 40 < 20 {
+                        f.water_level_m[i] = f.elevation_m[i] + 2.0;
+                    }
+                }
+            }
+            ecology_pass(&mut f);
+            f
+        };
+        let (a, b) = (build(false), build(true));
+        for r in 0..RES {
+            for c in 0..RES {
+                let (i, j) = ((r * RES + c) as usize, (r * RES + RES - 1 - c) as usize);
+                assert_eq!(a.ecology[i], b.ecology[j], "({r}, {c})");
+            }
+        }
+    }
+
+    /// The web's slice bound (fix round 1, finding 5): the longest step of 16 rows (the shell's
+    /// `WEB_ECOLOGY_ROWS`) over a full-resolution inner field (1,025-texel rows) with a river, a
+    /// lake and the sea, per phase. Timing only; run it optimised:
+    /// `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo test -p timefly_core --lib -- --ignored ecology_strip_timing --nocapture`.
+    #[test]
+    #[ignore = "timing; run optimised with --nocapture"]
+    fn ecology_strip_timing() {
+        let res = 1025u32;
+        let n = (res * res) as usize;
+        let spacing = 300_000.0 / f64::from(res - 1);
+        let mut f = Field::dry(
+            res,
+            spacing * f64::from(res - 1),
+            (0..n).map(|i| (i % 97) as f32 * 3.0).collect(),
+            vec![
+                [
+                    BiomeClass::HotDesert as u8,
+                    VegetationEra::Modern as u8,
+                    0,
+                    0
+                ];
+                n
+            ],
+        );
+        for r in 0..res {
+            let centre = 500.0 + 40.0 * (f64::from(r) / 60.0).sin();
+            for c in 0..res {
+                let i = (r * res + c) as usize;
+                let offset = (f64::from(c) - centre) * spacing;
+                if offset.abs() <= 60.0 + 3.0 * spacing {
+                    f.river[i] =
+                        encode_river((60.0 - offset.abs()) as f32, 0.5, 0.0, offset as f32);
+                }
+                if c < 40 {
+                    f.water_level_m[i] = 0.0;
+                    f.elevation_m[i] = -10.0;
+                }
+                if (f64::from(r) - 300.0).hypot(f64::from(c) - 800.0) < 30.0 {
+                    f.water_level_m[i] = f.elevation_m[i] + 2.0;
+                }
+            }
+        }
+        let mut pass = EcologyPass::new(&f);
+        let mut longest = [std::time::Duration::ZERO; 3];
+        loop {
+            let phase = match pass.phase {
+                Phase::Forward => 0,
+                Phase::Backward => 1,
+                Phase::Bytes => 2,
+                Phase::Done => break,
+            };
+            let t = std::time::Instant::now();
+            pass.step(&mut f, 16);
+            longest[phase] = longest[phase].max(t.elapsed());
+        }
+        println!(
+            "16-row strips of 1,025 texels, longest: forward {:?}, backward {:?}, bytes {:?}",
+            longest[0], longest[1], longest[2]
+        );
     }
 
     /// The pass keeps the continent byte (set at texel time) and gives the same bytes for any
