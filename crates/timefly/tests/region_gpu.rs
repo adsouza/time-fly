@@ -204,7 +204,7 @@ const XZ_TOLERANCE_M: f32 = 1e-4;
 /// Vertices of patches whose footprint comes this close to the camera (horizontally) match
 /// `morph_vertex` bit for bit, except partly morphed odd coordinates: Metal fuses
 /// `rel − odd·k·2^lod` into one rounding, so those must equal that fused model with the GPU's
-/// own morph factor, itself within its error bound of Rust's (M4 Task 2: at nineteen levels
+/// own morph factor, itself within its error bound of Rust's (M4 Task 2: at twenty levels
 /// vertices near a low camera morph, so this case is covered).
 const EXACT_WITHIN_M: f64 = 2_000.0;
 /// The height: the Rust reference takes a few f64 steps that f32 can only follow to rounding.
@@ -536,12 +536,13 @@ fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec
                 } else {
                     rng.below(patches.len() as u32)
                 };
-                let (mut i, mut j) = (rng.below(33), rng.below(33));
+                let n = settings.patch_quads;
+                let (mut i, mut j) = (rng.below(n + 1), rng.below(n + 1));
                 if k % 2 == 0 {
                     if rng.below(2) == 0 {
-                        i = [0, 32][rng.below(2) as usize];
+                        i = [0, n][rng.below(2) as usize];
                     } else {
-                        j = [0, 32][rng.below(2) as usize];
+                        j = [0, n][rng.below(2) as usize];
                     }
                 }
                 [i, j, slot, 0]
@@ -740,7 +741,7 @@ fn wesl_morph_matches_rust() {
         near_mismatches.len(),
         &near_mismatches[..near_mismatches.len().min(8)]
     );
-    // M4 Task 2: at nineteen levels vertices within 2 km of a low camera morph, so the
+    // M4 Task 2: at twenty levels vertices within 2 km of a low camera morph, so the
     // bit-exact check covers partly morphed vertices too.
     assert!(
         near_partial >= 30,

@@ -1073,10 +1073,10 @@ mod tests {
         let grid = grid(REGION_RES, APRON_RES);
         let p = TerrainParams::new(&grid, &settings);
         assert_eq!(p.camera, [0.0; 4]);
-        // A 0.286102294921875 m quad (M4 Task 2's nineteen levels).
+        // A 0.286102294921875 m quad (M4 Task 2's twenty levels of 16 quads).
         assert_eq!(
             p.lattice,
-            [9_375.0 / 32_768.0, -1_200_000.0, 6_371_000.0, 32.0]
+            [9_375.0 / 32_768.0, -1_200_000.0, 6_371_000.0, 16.0]
         );
         assert_eq!(p.inner, [300_000.0, 292.96875, 1025.0, 131_250.0]);
         assert_eq!(p.apron, [2_400_000.0, 4_687.5, 513.0, 150_000.0]);

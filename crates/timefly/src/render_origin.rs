@@ -10,7 +10,7 @@
 //!   both. [`RenderOrigin::to_render`] subtracts in f64 and then casts.
 //! - **Whole steps.** The origin is always a whole number of [`RENDER_ORIGIN_STEP_M`]
 //!   (4,687.5 m, a whole number of finest terrain cells at every LOD depth: 16,384 at the
-//!   region's 19 levels, 32 at M3's 10), so it sits on the terrain's cell grid ([`RenderOrigin::cells`]) and the
+//!   region's 20 levels of 16 quads, 32 at M3's 10 of 32), so it sits on the terrain's cell grid ([`RenderOrigin::cells`]) and the
 //!   terrain shader can draw a vertex from its whole cells relative to it, exactly.
 //! - **Recentring.** The chase camera (`crate::fly_camera::apply_fly`, which holds its eye in
 //!   f64) calls [`RenderOrigin::recentre`] before it writes the camera's and the fly's
@@ -32,7 +32,8 @@ use bevy::transform::TransformSystems;
 use timefly_core::terrain::LodSettings;
 
 /// The render origin moves in whole steps of this many metres: 16,384 finest cells at the
-/// region's 19 levels (32 at M3's 10), so it always lies on the terrain's cell grid.
+/// region's 20 levels of 16 quads (32 at M3's 10 of 32), so it always lies on the terrain's cell
+/// grid.
 pub const RENDER_ORIGIN_STEP_M: f64 = 4_687.5;
 /// The origin recentres once the camera is more than this far from it on either axis.
 pub const RENDER_ORIGIN_RECENTRE_M: f64 = 9_375.0;
@@ -162,26 +163,28 @@ mod tests {
 
     #[test]
     fn the_step_is_whole_finest_cells_at_every_depth() {
-        // The region's nineteen levels (Task 2, 0.286 m quads) and M3's ten (146.484375 m).
-        let nineteen = LodSettings::region();
+        // The region's twenty levels of 16 quads (Task 2, ruling R2-3, 0.286 m quads) and M3's ten
+        // of 32 (146.484375 m).
+        let twenty = LodSettings::region();
         let ten = LodSettings {
             levels: 10,
             finest_patch_m: APRON_SIZE_M / f64::from(1u32 << 9),
-            ..nineteen
+            patch_quads: 32,
+            ..twenty
         };
-        assert_eq!(nineteen.finest_quad_m(), 0.286_102_294_921_875);
-        for (settings, cells) in [(ten, 32.0), (nineteen, 16_384.0)] {
+        assert_eq!(twenty.finest_quad_m(), 0.286_102_294_921_875);
+        for (settings, cells) in [(ten, 32.0), (twenty, 16_384.0)] {
             assert_eq!(RENDER_ORIGIN_STEP_M / settings.finest_quad_m(), cells);
         }
         assert_eq!(RENDER_ORIGIN_RECENTRE_M, 2.0 * RENDER_ORIGIN_STEP_M);
         // The origin's cells count from the root's corner.
         let mut origin = RenderOrigin::default();
         assert_eq!(origin.cells(&ten), [8_192, 8_192]);
-        assert_eq!(origin.cells(&nineteen), [1 << 22, 1 << 22]);
+        assert_eq!(origin.cells(&twenty), [1 << 22, 1 << 22]);
         origin.recentre(DVec2::new(-60_000.0, 149_000.0));
         assert_eq!(origin.cells(&ten), [8_192 - 13 * 32, 8_192 + 32 * 32]);
         assert_eq!(
-            origin.cells(&nineteen),
+            origin.cells(&twenty),
             [(1 << 22) - 13 * 16_384, (1 << 22) + 32 * 16_384]
         );
     }

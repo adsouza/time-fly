@@ -28,9 +28,9 @@
   - Detail relief is anchored to the region's own finest-cell lattice, so it does not agree across regions. Only one region is ever drawn (Ruling R1).
 - **Region grid** (unchanged): `REGION_RES` = 1025 over `REGION_SIZE_M` = 300,000 m, and `APRON_RES` = 513 over `APRON_SIZE_M` = 2,400,000 m.
 - **CDLOD** (Task 2):
-  - `REGION_LEVELS` = 19, which gives a finest quad of `2_400_000 / 2^23` = 0.286102294921875 m and a finest patch of 9.1552734375 m (`PATCH_QUADS` 32).
+  - `REGION_LEVELS` = 20 and `PATCH_QUADS` = 16 (ruling R2-3; Task 2 first built 19 levels of 32), which gives a finest quad of `2_400_000 / (16 × 2^19)` = 0.286102294921875 m and a finest patch of 4.57763671875 m.
   - `REGION_BASE_RANGE_PATCHES` stays 4.25.
-  - `MAX_TERRAIN_PATCHES` = 1,280.
+  - `MAX_TERRAIN_PATCHES` = 1,344 (ruling R2-3; the worst sweep selects 1,258; 1,280 at 19 levels of 32).
   - Exact ratios: an inner texel is 1,024 finest cells, an apron texel is 16,384, and the inner field starts 3,670,016 cells from the root.
 - **Render origin** (Task 1): `RENDER_ORIGIN_STEP_M` = 4,687.5 (16,384 finest cells) and `RENDER_ORIGIN_RECENTRE_M` = 9,375.0.
 - **Detail relief** (Task 5):
@@ -659,7 +659,7 @@ Planning rulings (2026-11-27):
 - **R2. Plants are anchored to the era frame, not plate-fixed.**
   - *What:* they use the era frame's cube-face lattice, so overlapping regions in one era agree exactly.
   - *Cost:* on a snapshot change the same crust grows different individual plants. The region regrows under the 1 s fade anyway.
-- **R3. The design's patch figure is corrected.** §5.1 says the finest patch is 19,921.875 m. That's the finest LOD's range; the patch is 4,687.5 m. Nine added levels reach 0.286 m quads (the design asked for 0.25–0.5 m).
+- **R3. The design's patch figure is corrected.** §5.1 says the finest patch is 19,921.875 m. That's the finest LOD's range; the patch is 4,687.5 m. Nine added levels reach 0.286 m quads (the design asked for 0.25–0.5 m). *(Note, Task 2 fix round 2: ruling R2-3 later made it ten added levels of 16-quad patches. The finest quad is unchanged, and the finest patch is 4.57763671875 m. See R2-3 below.)*
 - **R4. A render origin is added** (Task 1). The design asked the builder to verify precision. f32 positions resolve only to 1.6 cm at the field's edge, against a 3.3 cm-per-frame grass-height step. That stutters, so a floating origin and f64 fly positions are required.
 - **R5. Selection uses height above the ground.** Without it, a fly 0.5 m over a 5,000 m plateau would select no fine level. High flight over sea-level ground selects as M3 did.
 - **R6. The ecology field is a new per-texel texture.** The surface texel's four bytes are all used.
@@ -694,3 +694,19 @@ Planning rulings (2026-11-27):
     - LOD 9's morph band is [0.85, 0.99] now that it is not the finest level.
     - Fix round 1 states both limits in cdlod.rs's "Levels" docs and in this appendix.
   - **Cost if wrong.** Docs only.
+- **Ruling R2-3** (Task 2, fix round 2: R2-1's contingency, triggered by round 1's Beringia R14 failure):
+  - **Ruling.** Cut the fine levels' vertex cost before Task 3 with `PATCH_QUADS` = 16 and
+    `REGION_LEVELS` = 20, keeping the finest quad at exactly 0.286102294921875 m.
+    - Every finest-cell ratio is unchanged: 1,024, 3,670,016 and 16,384, and `RENDER_ORIGIN_STEP_M`
+      is still 16,384 cells.
+    - Task 5's octave scheme is unchanged.
+  - **New numbers.**
+    - The finest patch is 4.57763671875 m.
+    - `REGION_BASE_RANGE_PATCHES` stays 4.25 (the crack-free bound needs ≥ 4.04 patches, whatever
+      the quads per patch).
+    - `MAX_TERRAIN_PATCHES` is re-sized from the patch-budget sweep: 1,344 against a worst case of
+      1,258.
+  - **Measured.** The A/B over the Himalayas and Beringia saved 27–32% of the GPU frame
+    (`docs/testing/m4/performance.md`).
+  - **Consequence.** Above about 20 m AGL the patches are the 32-quad tree's squares, so at a given
+    distance the quads are twice as wide.

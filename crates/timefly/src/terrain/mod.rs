@@ -60,9 +60,9 @@ use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, 
 pub const TERRAIN_LAYER: usize = 4;
 /// The most patches drawn at once: the patch buffer's slots and the pool's ceiling. Above
 /// [`select_patches`]' worst case for any camera over the region from half a metre above the
-/// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's nineteen levels, was 640 at
-/// ten).
-pub const MAX_TERRAIN_PATCHES: usize = 1_280;
+/// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's twenty levels of 16 quads,
+/// ruling R2-3; the worst sweep selects 1,258; was 640 at M3's ten levels).
+pub const MAX_TERRAIN_PATCHES: usize = 1_344;
 /// The pool grows by this many entities at a time.
 pub const PATCH_POOL_CHUNK: usize = 64;
 /// The wireframe toggle.

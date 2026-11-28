@@ -15,7 +15,7 @@
 //!   own; elsewhere, set [`BOULDER_EMBED`] of its height into the drawn ground
 //!   ([`drawn_ground_m`], the terrain's finest triangles, unmorphed; boulders above
 //!   [`BOULDER_MAX_ELEVATION_M`] aren't drawn); never more than half under the drawn ground.
-//!   Since M4 Task 2 the finest LOD is 9.2 m across, so a boulder away from the camera lies on
+//!   Since M4 Task 2 the finest LOD is 4.6 m across, so a boulder away from the camera lies on
 //!   a coarser, morphed LOD; those quads are at most tens of metres over a 293 m bilinear
 //!   texel, so they sit within centimetres of the finest triangles. Task 5 moves the drawn
 //!   ground to the core with its detail relief. Its tag's wetness is
@@ -84,7 +84,7 @@ pub const BOULDER_WET_DARKEN: f32 = 0.45;
 pub const BOULDER_WET_BAND: f32 = 0.2;
 /// Boulders farther than this from sea level (m) aren't drawn. At M3's ten levels this kept
 /// every drawn boulder in the terrain's finest LOD, unmorphed, which [`drawn_ground_m`]
-/// assumed; since M4 Task 2 (a 9.2 m LOD 0, selected by height above the ground) that no
+/// assumed; since M4 Task 2 (a 4.6 m LOD 0, selected by height above the ground) that no
 /// longer holds, and Task 5 replaces the assumption. No river has rapids this high on today's
 /// Earth.
 pub const BOULDER_MAX_ELEVATION_M: f32 = 7_500.0;
@@ -1602,7 +1602,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     /// the corners of its quad lie within `D ≤ BOULDER_VISIBLE_M + |e| + r + quad·√2`, which
     /// must stay under LOD 0's morph start; boulders above BOULDER_MAX_ELEVATION_M aren't drawn.
     ///
-    /// No longer true since M4 Task 2: LOD 0 is 9.2 m across and selected by the camera's
+    /// No longer true since M4 Task 2: LOD 0 is 4.6 m across and selected by the camera's
     /// height above the ground, so boulders within [`BOULDER_VISIBLE_M`] lie on coarser, morphed
     /// LODs. Task 5 replaces this with a test against its drawn-ground function in core.
     #[test]

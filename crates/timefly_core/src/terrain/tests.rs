@@ -145,11 +145,12 @@ fn vertex_distance_m(p: &Patch, s: &LodSettings, idx: [u32; 2], cam: DVec3, grou
 fn region_settings_match_the_plan() {
     let s = LodSettings::region();
     assert_eq!(s.patch_quads, PATCH_QUADS);
-    assert_eq!(s.levels, 19);
+    assert_eq!((s.levels, s.patch_quads), (20, 16));
     assert_eq!(s.morph_start, MORPH_START);
     assert_eq!(s.morph_end, MORPH_END);
-    // 2,400,000 / 2^18 m (M4 Task 2), so nineteen levels tile the apron exactly.
-    assert_eq!(s.finest_patch_m, 9.155_273_437_5);
+    // 2,400,000 / 2^19 m (M4 Task 2, ruling R2-3: 20 levels of 16 quads), so the levels tile
+    // the apron exactly.
+    assert_eq!(s.finest_patch_m, 4.577_636_718_75);
     assert_eq!(s.finest_quad_m(), 0.286_102_294_921_875);
     assert_eq!(s.extent_m(), APRON_SIZE_M);
     assert!(s.base_range_m > 0.0);
@@ -187,12 +188,12 @@ fn far_camera_selects_only_the_root() {
 }
 
 /// The patch under the camera is the finest whose ring reaches down to the camera's height
-/// above the ground: LOD 0 (38.9 m) at half a metre, LOD 2 (155.6 m) at M3's 150 m clearance,
-/// over the sea or over a plateau alike.
+/// above the ground: LOD 0 (19.5 m) at half a metre, LOD 1 (38.9 m) at 20 m, LOD 3 (155.6 m) at
+/// M3's 150 m clearance, over the sea or over a plateau alike.
 #[test]
 fn ground_camera_gets_the_finest_lod_underfoot() {
     let s = LodSettings::region();
-    for (height, lod) in [(0.5, 0), (20.0, 0), (CLEARANCE_M, 2)] {
+    for (height, lod) in [(0.5, 0), (20.0, 1), (CLEARANCE_M, 3)] {
         for ground in [0.0, 4_321.0] {
             let cam = DVec3::new(1_234.0, ground + height, -5_678.0);
             let patches = select_patches(cam, ground, &s);
@@ -266,7 +267,7 @@ fn patch_count_is_bounded() {
         }
     }
     // The shell's patch budget (`MAX_TERRAIN_PATCHES`, M4 Task 2).
-    assert!(worst.0 <= 1_280, "{} patches at {:?}", worst.0, worst.1);
+    assert!(worst.0 <= 1_344, "{} patches at {:?}", worst.0, worst.1);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -314,16 +315,18 @@ fn morph_is_continuous_across_rings() {
 fn field_texels_are_whole_finest_cells() {
     let inner = (REGION_SIZE_M, REGION_SIZE_M / f64::from(REGION_RES - 1));
     let apron = (APRON_SIZE_M, APRON_SIZE_M / f64::from(APRON_RES - 1));
-    let nineteen = LodSettings::region();
-    assert_eq!(nineteen.levels, 19);
+    let twenty = LodSettings::region();
+    assert_eq!(twenty.levels, 20);
+    // M3's: ten levels of 32-quad patches.
     let ten = LodSettings {
+        patch_quads: 32,
         levels: 10,
         finest_patch_m: APRON_SIZE_M / f64::from(1u32 << 9),
-        ..nineteen
+        ..twenty
     };
     for (s, centre, inner_cells, apron_cells) in [
         (ten, 8_192, [7_168, 2], [0, 32]),
-        (nineteen, 1 << 22, [3_670_016, 1_024], [0, 16_384]),
+        (twenty, 1 << 22, [3_670_016, 1_024], [0, 16_384]),
     ] {
         assert_eq!(s.centre_cells(), centre);
         for ((size, spacing), [start, per_texel]) in [(inner, inner_cells), (apron, apron_cells)] {
@@ -348,7 +351,8 @@ fn unmorphed_vertices_sit_on_their_grid() {
     let cam = [0.0, 1.0e3, 0.0];
     let root = select_patches(far, 0.0, &s)[0];
     let quad = quad_m(&root, &s);
-    for idx in [[0, 0], [1, 0], [17, 31], [32, 32]] {
+    let n = s.patch_quads;
+    for idx in [[0, 0], [1, 0], [n / 2 + 1, n - 1], [n, n]] {
         let [x, z] = morph_vertex(idx, &root, cam, 0.0, centre(&s), &s);
         assert_eq!(f64::from(x), root.origin_m[0] + f64::from(idx[0]) * quad);
         assert_eq!(f64::from(z), root.origin_m[1] + f64::from(idx[1]) * quad);
@@ -369,7 +373,7 @@ fn fully_morphed_odd_vertices_snap_to_the_even_neighbour() {
     // A camera well beyond the morph end: factor 1 everywhere on the patch.
     let cam = [0.0, (s.range_m(lod) * 4.0) as f32, 0.0];
     for i in 0..=s.patch_quads {
-        for j in [0, 1, 2, 31, 32] {
+        for j in [0, 1, 2, s.patch_quads - 1, s.patch_quads] {
             let got = morph_vertex([i, j], &patch, cam, 0.0, centre(&s), &s);
             let want = morph_vertex([i & !1, j & !1], &patch, cam, 0.0, centre(&s), &s);
             assert_eq!(got, want, "index ({i}, {j})");
@@ -500,8 +504,9 @@ proptest! {
             .iter()
             .map(|p| p.size_m)
             .fold(f64::INFINITY, f64::min);
-        // LOD 2 or finer: four 9.155 m finest patches at most.
-        prop_assert!(finest <= 36.621_093_75, "finest patch {finest} m at {cam}");
+        // LOD 1 or finer: two 4.578 m finest patches at most (20 m above the ground is just
+        // beyond LOD 0's 19.5 m range).
+        prop_assert!(finest <= 9.155_273_437_5, "finest patch {finest} m at {cam}");
         let edges = check_shared_edges(cam, ground, &s, origin)?;
         prop_assert!(edges > 1_000, "only {edges} shared edges");
     }
@@ -516,9 +521,10 @@ proptest! {
     fn vertices_beyond_their_range_are_fully_morphed(cam in camera()) {
         let s = LodSettings::region();
         let c = f32_camera(cam);
+        let n = s.patch_quads;
         for p in select_patches(cam, 0.0, &s) {
             let range = s.range_m(p.lod);
-            for idx in [[0, 1], [1, 0], [1, 1], [31, 32], [32, 31], [15, 17]] {
+            for idx in [[0, 1], [1, 0], [1, 1], [n - 1, n], [n, n - 1], [n / 2 - 1, n / 2 + 1]] {
                 if vertex_distance_m(&p, &s, idx, cam, 0.0) >= range {
                     let got = morph_vertex(idx, &p, c, 0.0, centre(&s), &s);
                     let want = morph_vertex([idx[0] & !1, idx[1] & !1], &p, c, 0.0, centre(&s), &s);

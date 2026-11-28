@@ -19,8 +19,9 @@ use crate::worldgen::frame::EARTH_RADIUS_M;
 use crate::worldgen::generate::water::decode_river;
 use crate::worldgen::generate::{Field, RegionGrid};
 
-/// Quads per patch side (33 × 33 vertices).
-pub const PATCH_QUADS: u32 = 32;
+/// Quads per patch side (17 × 17 vertices; 32 until M4 Task 2's ruling R2-3 halved it to cut
+/// the fine levels' vertex cost, with one more level keeping the finest quad).
+pub const PATCH_QUADS: u32 = 16;
 /// Where a ring's morph starts, as a fraction of the ring (see [`LodSettings::morph_range_m`]).
 pub const MORPH_START: f32 = 0.70;
 /// Where a ring's morph ends, as a fraction of the ring.

@@ -45,27 +45,32 @@
 //! `2√2 / 0.7 ≈ 4.04 ×` the finest patch: the fine patch's parent comes within `range(L)` and
 //! spans a diagonal of `2√2 ×` the fine patch). Both then sit on the coarse grid. The same
 //! bound keeps neighbouring LODs within one of each other. The bound is in multiples of the
-//! patch, so it holds at every one of the 19 levels, from LOD 0's 9.155 m patches up; the 2%
-//! margin is 0.8 m at LOD 0, far above the f32 rounding of the morph's distances (a few
+//! patch, whatever the quads per patch, so it holds at every one of the 20 levels, from LOD 0's
+//! 4.578 m patches up; the 2% margin is 0.4 m at LOD 0, far above the f32 rounding of the morph's distances (a few
 //! millimetres: render coordinates stay within about 9.4 km of the origin, where an f32 ulp is
 //! under a millimetre). On the GPU the morph may fuse a multiply into the next step (Metal
 //! does), which moves a partly morphed vertex by an ulp; both patches run the same operations on
 //! the same numbers, so a shared vertex still agrees bit for bit (`region_gpu`'s
 //! `wesl_shared_edges_agree_on_the_gpu`).
 //!
-//! **Levels (M4 Task 2).** Nineteen levels: the root covers the apron (2,400 km) and LOD 0's
-//! quads are `2,400,000 / 2^23 = 0.286102294921875` m, exact in f32, so the region's fields
-//! still sit on whole cells (an inner texel is 1,024 cells). M3's finest level, 4,687.5 m
-//! patches, is LOD 9 with the same range. The finest level a camera gets is the one whose ring
-//! reaches down to its height above the ground: LOD 0 within 38.9 m of it, LOD 2 at 150 m.
+//! **Levels (M4 Task 2, ruling R2-3).** Twenty levels of 16-quad patches: the root covers the
+//! apron (2,400 km) and LOD 0's quads are `2,400,000 / (16 × 2^19) = 0.286102294921875` m, exact
+//! in f32, so the region's fields still sit on whole cells (an inner texel is 1,024 cells). Task 2
+//! first used 19 levels of 32 quads, which reach the same finest quad; R2-3 halved the quads per
+//! patch to cut the vertex cost (each patch draws a quarter of the triangles) and added a level.
+//! Patches and ranges are then the 32-quad tree's with one finer level under it: a 16-quad LOD
+//! `L + 1` is the same square, with the same range, as a 32-quad LOD `L`, so at a given distance
+//! the quads are twice as wide as with 32. M3's finest level, 4,687.5 m patches, is LOD 10 with
+//! the same range. The finest level a camera gets is the one whose ring reaches down to its height
+//! above the ground: LOD 0 within 19.5 m of it, LOD 1 at 20 m, LOD 3 at 150 m.
 //!
 //! Two limits on "the same as M3" (ruling R2-2):
-//! - **The selection** is exactly M3's only above LOD 8's range (9,960.9375 m, about 10 km above
-//!   the ground; with any crack-free base range LOD 8 appears below about 9.5–10 km). It holds
-//!   only over sea-level ground: M3 measured the camera's height from sea level, so over a plateau
-//!   it coarsened further than this selection does.
-//! - **The morph** differs even there: LOD 9 is no longer the finest level, so its morph band is
-//!   `[0.85, 0.99]` of its ring (LOD 8's range to its own), not M3's LOD 0 band of `[0.70, 0.98]`
+//! - **The selection** is exactly M3's only above LOD 9's range (9,960.9375 m, about 10 km above
+//!   the ground; with any crack-free base range the level under M3's finest appears below about
+//!   9.5–10 km). It holds only over sea-level ground: M3 measured the camera's height from sea
+//!   level, so over a plateau it coarsened further than this selection does.
+//! - **The morph** differs even there: LOD 10 is no longer the finest level, so its morph band is
+//!   `[0.85, 0.99]` of its ring (LOD 9's range to its own), not M3's LOD 0 band of `[0.70, 0.98]`
 //!   of `[0, range]`.
 
 use bevy_math::{DVec2, DVec3};
@@ -74,16 +79,17 @@ use super::{MORPH_END, MORPH_START, PATCH_QUADS};
 use crate::worldgen::APRON_SIZE_M;
 
 /// LOD levels in a region: the coarsest patch covers the whole apron, the finest is
-/// 9.1552734375 m (0.286102294921875 m quads; M4 Task 2, was 10 levels down to 4,687.5 m).
-const REGION_LEVELS: u32 = 19;
-/// The finest LOD's outer range, in multiples of the finest patch (38.909912109375 m; M3's
-/// finest level, now LOD 9, keeps its 19,921.875 m).
+/// 4.57763671875 m (0.286102294921875 m quads; M4 Task 2 and ruling R2-3, was 10 levels of 32
+/// quads down to 4,687.5 m).
+const REGION_LEVELS: u32 = 20;
+/// The finest LOD's outer range, in multiples of the finest patch (19.4549560546875 m; M3's
+/// finest level, now LOD 10, keeps its 19,921.875 m).
 ///
 /// Shared edges need at least `2√2 / MORPH_START ≈ 4.04` (see the module docs), and the bound
 /// is nearly tight: at 4.04 a sweep put coarse shared-edge vertices at 0.9996 of their morph
-/// start. 4.25 leaves 2% (0.8 m at LOD 0, 700 m at LOD 9). At M3's ten levels it selected at
+/// start. 4.25 leaves 2% (0.4 m at LOD 0, 700 m at LOD 10). At M3's ten levels it selected at
 /// most 532 patches over a dense sweep of the inner field at 150 m and 2 km (4.5 selected 622);
-/// the nineteen levels' worst case is in `MAX_TERRAIN_PATCHES` (the shell).
+/// the twenty levels' worst case is in `MAX_TERRAIN_PATCHES` (the shell).
 const REGION_BASE_RANGE_PATCHES: f64 = 4.25;
 
 /// The quadtree's shape and the LOD ranges.
@@ -104,9 +110,9 @@ pub struct LodSettings {
 }
 
 impl LodSettings {
-    /// The region's settings: [`PATCH_QUADS`] quads, 19 levels, a 9.1552734375 m finest patch
-    /// (0.286102294921875 m quads; nineteen levels then tile [`APRON_SIZE_M`] exactly), a
-    /// 38.909912109375 m base range, and morph fractions [`MORPH_START`] / [`MORPH_END`].
+    /// The region's settings: [`PATCH_QUADS`] (16) quads, 20 levels, a 4.57763671875 m finest
+    /// patch (0.286102294921875 m quads; twenty levels then tile [`APRON_SIZE_M`] exactly), a
+    /// 19.4549560546875 m base range, and morph fractions [`MORPH_START`] / [`MORPH_END`].
     pub fn region() -> LodSettings {
         let finest_patch_m = APRON_SIZE_M / f64::from(1u32 << (REGION_LEVELS - 1));
         LodSettings {
@@ -335,11 +341,12 @@ pub fn morph_vertex(
 mod tests {
     use super::*;
 
-    /// M3's settings: ten levels over the apron, a 4,687.5 m finest patch, the same base range
-    /// in patches.
+    /// M3's settings: ten levels of 32-quad patches over the apron, a 4,687.5 m finest patch,
+    /// the same base range in patches.
     fn m3_settings() -> LodSettings {
         let finest_patch_m = APRON_SIZE_M / 512.0;
         LodSettings {
+            patch_quads: 32,
             levels: 10,
             finest_patch_m,
             base_range_m: REGION_BASE_RANGE_PATCHES * finest_patch_m,
@@ -350,17 +357,17 @@ mod tests {
     #[test]
     fn region_lods_reach_a_third_of_a_metre() {
         let s = LodSettings::region();
-        assert_eq!(s.levels, 19);
+        assert_eq!((s.levels, s.patch_quads), (20, 16));
         assert_eq!(s.finest_quad_m(), 0.286_102_294_921_875);
-        assert_eq!(s.finest_patch_m, 9.155_273_437_5);
+        assert_eq!(s.finest_patch_m, 4.577_636_718_75);
         assert_eq!(s.extent_m(), 2_400_000.0);
-        // M3's finest level is LOD 9 now, with the same range and morph above it.
+        // M3's finest level is LOD 10 now, with the same range and morph above it.
         let m3 = m3_settings();
-        assert_eq!(s.patch_size_m(9), m3.patch_size_m(0));
-        assert_eq!(s.range_m(9), m3.range_m(0));
+        assert_eq!(s.patch_size_m(10), m3.patch_size_m(0));
+        assert_eq!(s.range_m(10), m3.range_m(0));
         for lod in 1..m3.levels {
             assert_eq!(
-                s.morph_range_m(lod + 9),
+                s.morph_range_m(lod + 10),
                 m3.morph_range_m(lod),
                 "M3 LOD {lod}"
             );
@@ -380,15 +387,15 @@ mod tests {
         (origin, size.to_bits(), lod)
     }
 
-    /// High up, the fine levels change nothing coarser than M3's finest patch. Above LOD 8's
+    /// High up, the fine levels change nothing coarser than M3's finest patch. Above LOD 9's
     /// range (9,960.9375 m) over sea-level ground the selection is exactly M3's, LOD for LOD
-    /// (M3's LOD `L` is LOD `L + 9`). At 8,000 m it is M3's with only M3's finest patches
-    /// split: LOD 8 comes within its range under the camera, LOD 7 (4,980 m) does not.
+    /// (M3's LOD `L` is LOD `L + 10`). At 8,000 m it is M3's with only M3's finest patches
+    /// split: LOD 9 comes within its range under the camera, LOD 8 (4,980 m) does not.
     #[test]
     fn high_flight_selects_what_m3_did() {
         let s = LodSettings::region();
         let m3 = m3_settings();
-        assert_eq!(s.range_m(8), 9_960.937_5);
+        assert_eq!(s.range_m(9), 9_960.937_5);
         let mut split = 0;
         for k in 0..60 {
             let t = f64::from(k) / 59.0;
@@ -396,25 +403,25 @@ mod tests {
             let old = |y: f64| -> Vec<_> {
                 select_patches(DVec3::new(x, y, z), 0.0, &m3)
                     .iter()
-                    .map(|p| (p.origin_m.map(f64::to_bits), p.size_m.to_bits(), p.lod + 9))
+                    .map(|p| (p.origin_m.map(f64::to_bits), p.size_m.to_bits(), p.lod + 10))
                     .collect()
             };
-            // Exactly M3's above LOD 8's range.
+            // Exactly M3's above LOD 9's range.
             let y = 10_000.0;
             let now: Vec<_> = select_patches(DVec3::new(x, y, z), 0.0, &s)
                 .iter()
                 .map(|p| (p.origin_m.map(f64::to_bits), p.size_m.to_bits(), p.lod))
                 .collect();
             assert_eq!(now, old(y), "camera ({x}, {y}, {z})");
-            // At 8,000 m: M3's, once coarsened to LOD 9, and nothing finer than LOD 8.
+            // At 8,000 m: M3's, once coarsened to LOD 10, and nothing finer than LOD 9.
             let y = 8_000.0;
             let now = select_patches(DVec3::new(x, y, z), 0.0, &s);
-            assert!(now.iter().all(|p| p.lod >= 8), "camera ({x}, {y}, {z})");
-            split += now.iter().filter(|p| p.lod == 8).count();
-            let mut coarse: Vec<_> = now.iter().map(|p| at_or_above(p, 9, &s)).collect();
+            assert!(now.iter().all(|p| p.lod >= 9), "camera ({x}, {y}, {z})");
+            split += now.iter().filter(|p| p.lod == 9).count();
+            let mut coarse: Vec<_> = now.iter().map(|p| at_or_above(p, 10, &s)).collect();
             coarse.dedup();
             assert_eq!(coarse, old(y), "camera ({x}, {y}, {z})");
         }
-        assert!(split > 0, "8,000 m never selected LOD 8");
+        assert!(split > 0, "8,000 m never selected LOD 9");
     }
 }

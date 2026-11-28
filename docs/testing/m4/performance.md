@@ -148,3 +148,55 @@ Run 2's Beringia, segment by segment:
   3,000 ms gate. Generation runs on the CPU while the uncapped render runs too. The likely cause is
   the CPU side of about 900 drawn patches (selection, the buffer write, visibility and bounds for
   each pooled entity, extraction). That cause was not measured here.
+
+### Ruling R2-3's A/B: 16 quads per patch and 20 levels against 32 and 19 (fix round 2)
+
+Round 1's measurement triggered ruling R2-1's contingency, so R2-3 halves the quads per patch to
+16 and adds a level (20), keeping the finest quad at 0.286102294921875 m. Below the finest level
+the patches are the same squares with the same ranges; each draws a quarter of the triangles (512
+in place of 2,048).
+
+- **Builds.** Two `release` builds of `examples/region_tour`, from one tree differing only in
+  `PATCH_QUADS` and `REGION_LEVELS`:
+  - A: 32 quads, 19 levels (`e663a68`'s constants).
+  - B: 16 quads, 20 levels.
+- **Launch.** Each build ran in a scratch `.app` through `open -n -W`, window in front, at
+  2560 × 1440 on the 4K monitor at 1×, with a fresh `TIMEFLY_LOG_DIR` per run.
+- **Order.** The runs were interleaved A, B, A, B: `region_tour <out> 2560x1440 <place> <prefix> time <AGL>`.
+- **Discarded runs.** The first Himalayan pair ran display-paced at GPU 1.8–2.3 ms, with no main
+  pass drawn because the window was covered. They are left out; the pair was re-run.
+
+| Place | Camera above the ground | Patches | A GPU median / p95 (ms) | B GPU median / p95 (ms) | Saved (median) |
+|---|---|---|---|---|---|
+| Himalayas (28, 86.9, 0 ka), fly at 150 m | 150–199 m | 886–931 (both) | 16.27 / 16.38, 17.30 / 18.18 | 11.50 / 11.91, 11.79 / 11.96 | **29%, 32%** |
+| Beringia (62, −175, 21 ka), fly at 300 m | 351.3 m | 826 (both) | 15.51 / 15.65, 15.94 / 16.29 | 11.18 / 11.31, 11.67 / 12.09 | **28%, 27%** |
+
+- **Pacing.** Every kept run was uncapped. Frame medians were A 15.5–17.2 ms and B 11.2–11.8 ms,
+  each within 0.3 ms of its GPU median, so these frames are GPU-bound.
+- **Himalayas.** The camera there moved between runs (150–199 m above the ground, 886–931 patches);
+  the A and B ranges overlap.
+- **Patch counts.** They match between A and B because the squares are the same; the extra level
+  only appears below about 20 m above the ground.
+- **Decision.** B saves 27–32% of the whole GPU frame, above the 25% bar, so R2-3 is adopted.
+  At 2560 × 1440 the A frame (16–17 ms) is about twice the 1280 × 720 figure (8.3 ms) above, so a
+  large share of the frame scales with pixels.
+
+**Patch counts at 20 levels of 16 quads** (the same sweep as above,
+`terrain::tests::the_patch_budget_holds_over_a_sweep`):
+
+| Height above the ground | Over 0 m ground | Over a 5,000 m plateau |
+|---|---|---|
+| 0.5 m | 1,165–1,249 | 1,162–1,258 |
+| 2 m | 1,162–1,234 | 1,147–1,240 |
+| 20 m | 1,081–1,144 | 1,081–1,159 |
+| 300 m | 805–874 | 799–883 |
+| 2,000 m | 619–691 | 628–682 |
+| 50,000 m | 304–334 | 307–331 |
+
+- **Below 20 m** the extra level adds about 70–80 patches, each of 512 triangles.
+- **From 20 m up** the counts match the 19-level tree's.
+- **The budget.** `MAX_TERRAIN_PATCHES` is now **1,344** (21 pool chunks) against a worst case of
+  1,258: a margin of 86 (6.8%), within two chunks of the worst case as the test requires. 1,280
+  would have left 22.
+- **Triangles drawn at 2 m.** About 1,240 × 512 = 0.63 M, against 1,165 × 2,048 = 2.4 M at
+  32 quads.
