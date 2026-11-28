@@ -721,3 +721,164 @@ proptest! {
         prop_assert!(!err.to_string().is_empty());
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Vegetation: what grows where and when (M4 Task 6)
+// ---------------------------------------------------------------------------------------------
+
+mod vegetation {
+    use proptest::prelude::*;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::vegetation::continent::Continent;
+    use timefly_core::vegetation::kinds::{PlantKind, SizeClass, kind_allowed};
+    use timefly_core::vegetation::mix::{ClassMix, plant_mix};
+    use timefly_core::worldgen::biome::{
+        BiomeClass, VegetationEra, dryness, effective_biome, vegetation_era,
+    };
+
+    /// An age (Ma) that often sits on an era or kind boundary.
+    fn age_ma() -> impl Strategy<Value = f64> {
+        prop_oneof![
+            4 => 0.0f64..600.0,
+            2 => 0.0f64..0.2,
+            2 => prop::sample::select(vec![
+                0.0, 19.999, 20.0, 79.999, 80.0, 129.999, 130.0, 299.999, 300.0, 369.999,
+                370.0, 384.999, 385.0, 420.0, 420.001, 469.999, 470.0, 541.0,
+            ]),
+        ]
+    }
+
+    fn biome() -> impl Strategy<Value = BiomeClass> {
+        prop::sample::select(BiomeClass::ALL.to_vec())
+    }
+
+    fn continent() -> impl Strategy<Value = Continent> {
+        prop::sample::select(Continent::ALL.to_vec())
+    }
+
+    /// Every class's mix at an age, in the age's own era.
+    fn mixes(ma: f64, b: BiomeClass, c: Continent) -> Vec<(SizeClass, ClassMix)> {
+        let age = YearsBp::from_myr(ma);
+        SizeClass::ALL
+            .iter()
+            .map(|&class| (class, plant_mix(vegetation_era(age), b, c, age, class)))
+            .collect()
+    }
+
+    fn kinds_at(ma: f64, b: BiomeClass, c: Continent) -> Vec<PlantKind> {
+        mixes(ma, b, c)
+            .into_iter()
+            .flat_map(|(_, m)| m.entries.iter().map(|e| e.kind))
+            .collect()
+    }
+
+    proptest! {
+        #[test]
+        fn no_grass_before_twenty_million_years(ma in age_ma(), b in biome(), c in continent()) {
+            let kinds = kinds_at(ma, b, c);
+            if ma >= 20.0 {
+                prop_assert!(!kinds.contains(&PlantKind::GrassTuft), "{ma} Ma {b:?}: {kinds:?}");
+            }
+            // The rule is not vacuous: grassland is grass.
+            prop_assert!(kinds_at(ma.min(19.9), BiomeClass::Steppe, c).contains(&PlantKind::GrassTuft));
+        }
+
+        #[test]
+        fn no_flowering_plants_before_130_ma(ma in age_ma(), b in biome(), c in continent()) {
+            let kinds = kinds_at(ma, b, c);
+            if ma >= 130.0 {
+                for k in [PlantKind::BroadleafTree, PlantKind::Palm, PlantKind::Mushroom] {
+                    prop_assert!(!kinds.contains(&k), "{ma} Ma {b:?}: {k:?}");
+                }
+            }
+            if ma >= 80.0 {
+                prop_assert!(!kinds.contains(&PlantKind::Palm), "{ma} Ma {b:?}: a palm");
+            }
+            let young = kinds_at(ma.min(129.9), BiomeClass::TemperateBroadleaf, c);
+            prop_assert!(young.contains(&PlantKind::BroadleafTree));
+            prop_assert!(young.contains(&PlantKind::Mushroom));
+            prop_assert!(kinds_at(ma.min(79.9), BiomeClass::TropicalRainforest, c).contains(&PlantKind::Palm));
+        }
+
+        #[test]
+        fn cacti_only_in_the_americas(ma in age_ma(), b in biome(), c in continent()) {
+            let kinds = kinds_at(ma, b, c);
+            if c != Continent::Americas || ma >= 20.0 {
+                prop_assert!(!kinds.contains(&PlantKind::Cactus), "{ma} Ma {b:?} {c:?}");
+            }
+            if !matches!(c, Continent::Africa | Continent::Eurasia) || ma >= 20.0 {
+                prop_assert!(!kinds.contains(&PlantKind::Succulent), "{ma} Ma {b:?} {c:?}");
+            }
+            let desert = |c| kinds_at(ma.min(19.9), BiomeClass::HotDesert, c);
+            prop_assert!(desert(Continent::Americas).contains(&PlantKind::Cactus));
+            prop_assert!(desert(Continent::Africa).contains(&PlantKind::Succulent));
+            prop_assert!(desert(Continent::Eurasia).contains(&PlantKind::Succulent));
+        }
+
+        #[test]
+        fn no_land_plants_in_the_barren_era(ma in 470.0f64..4_000.0, b in biome(), c in continent()) {
+            for (class, m) in mixes(ma, b, c) {
+                let only_mats = m.entries.iter().all(|e| e.kind == PlantKind::MicrobialMat);
+                prop_assert!(
+                    m.per_ha == 0.0 || class == SizeClass::Boulder || only_mats,
+                    "{ma} Ma {b:?} {class:?}: {m:?}"
+                );
+            }
+            // Boulders and mats are there (but on the ice).
+            let ground = plant_mix(VegetationEra::Barren, BiomeClass::HotDesert, c, YearsBp::from_myr(ma), SizeClass::Ground);
+            prop_assert!(ground.per_ha > 0.0 && ground.entries[0].kind == PlantKind::MicrobialMat);
+            let rocks = plant_mix(VegetationEra::Barren, BiomeClass::HotDesert, c, YearsBp::from_myr(ma), SizeClass::Boulder);
+            prop_assert!(rocks.per_ha > 0.0);
+        }
+
+        #[test]
+        fn every_mix_is_well_formed_and_era_true(ma in age_ma(), b in biome(), c in continent()) {
+            let age = YearsBp::from_myr(ma);
+            let era = vegetation_era(age);
+            for (class, m) in mixes(ma, b, c) {
+                prop_assert_eq!(m.per_ha == 0.0, m.entries.is_empty(), "{:?} {:?}", class, m);
+                prop_assert!(m.per_ha >= 0.0 && m.per_ha.is_finite());
+                if m.entries.is_empty() {
+                    continue;
+                }
+                let total: f32 = m.entries.iter().map(|e| e.share).sum();
+                prop_assert!((total - 1.0).abs() < 1e-5, "{class:?} shares sum to {total}");
+                // The densest the ground rules allow (a dry bank) still fits one per cell of
+                // the lattice at a face centre, where cells are largest.
+                let cell_ha = class.cell_m().powi(2) / 10_000.0;
+                // The surface byte holds the effective biome (no steppe or savanna before grass),
+                // and the riparian byte is at most its dryness.
+                let gain = if matches!(class, SizeClass::Tree | SizeClass::Shrub) {
+                    1.0 + 2.0 * dryness(effective_biome(era, b))
+                } else {
+                    1.0
+                };
+                prop_assert!(f64::from(m.per_ha * gain) * cell_ha <= 1.0, "{class:?} {b:?}: {}", m.per_ha);
+                for e in m.entries {
+                    prop_assert!(e.share > 0.0);
+                    prop_assert_eq!(e.kind.class(), class);
+                    prop_assert!(kind_allowed(e.kind, era, c, age), "{ma} Ma {b:?} {c:?}: {:?}", e.kind);
+                    let [lo, hi] = e.height_m;
+                    let tallest = match class {
+                        SizeClass::Tree => 70.0,
+                        SizeClass::Shrub => 15.0,
+                        SizeClass::Ground => 2.0,
+                        SizeClass::Boulder => 3.0,
+                    };
+                    prop_assert!(0.0 < lo && lo < hi && hi <= tallest, "{:?}: {lo}..{hi}", e.kind);
+                }
+            }
+        }
+
+        #[test]
+        fn prototaxites_stands_only_from_420_to_370_ma(ma in age_ma(), b in biome(), c in continent()) {
+            let kinds = kinds_at(ma, b, c);
+            if !(370.0..=420.0).contains(&ma) {
+                prop_assert!(!kinds.contains(&PlantKind::Prototaxites), "{ma} Ma {b:?}");
+            }
+            if (370.0..=420.0).contains(&ma) {
+                prop_assert!(kinds_at(ma, BiomeClass::TropicalRainforest, c).contains(&PlantKind::Prototaxites));
+            }
+        }
+    }
+}

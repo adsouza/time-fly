@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 4f43114c0cfcae0359eda65b92d574c8ce7266580826e90d466b780c48068d35 # shrinks to y = 42498528.87752517
+cc 35b93ac79cccbacba986c9214ea824625d1e6b8d7c21eb12613ec02077f429e1 # shrinks to ma = 90.14755845829468, b = MonsoonSavanna, c = Unknown
