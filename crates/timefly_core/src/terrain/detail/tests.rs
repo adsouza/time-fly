@@ -39,6 +39,34 @@ fn the_finest_quad_is_the_regions() {
     assert!((sum - DETAIL_MAX_AMPLITUDE_M).abs() < 1e-6, "{sum}");
 }
 
+/// Ruling R5-2: the water fade below one half (within about a texel of drawn water) draws no
+/// relief; from there it ramps to full at 1.
+#[test]
+fn half_a_fade_or_less_draws_no_relief() {
+    let mut rng = Rng(9);
+    let mut moved = 0;
+    for _ in 0..2_000 {
+        let (cell, offset) = (rng.cell(), [rng.unit(), rng.unit()]);
+        let fade = rng.unit();
+        let d = detail_relief_m(cell, offset, 1.0, fade, lod_quad(0));
+        if fade <= 0.5 {
+            assert_eq!(d, 0.0, "fade {fade}");
+        } else {
+            moved += usize::from(d.abs() > 1e-3);
+        }
+    }
+    assert!(
+        moved > 800,
+        "the relief stays flat above half a fade ({moved})"
+    );
+    let full = detail_relief_m([1234, 5678], [0.3, 0.6], 1.0, 1.0, lod_quad(0));
+    let three_quarters = detail_relief_m([1234, 5678], [0.3, 0.6], 1.0, 0.75, lod_quad(0));
+    assert!(
+        (three_quarters - 0.5 * full).abs() < 1e-6,
+        "{three_quarters} vs {full}"
+    );
+}
+
 #[test]
 fn detail_is_zero_in_water() {
     let mut rng = Rng(1);
@@ -124,12 +152,13 @@ fn coarse_lods_fade_the_fine_octaves() {
     let mut moved = 0;
     for _ in 0..500 {
         let (cell, offset) = (rng.cell(), [rng.unit(), rng.unit()]);
-        let (r, f) = (rng.unit(), rng.unit());
+        // Fades above one half, where the relief is drawn.
+        let (r, f) = (rng.unit(), 0.5 + 0.5 * rng.unit());
         let coarse: f32 = (0..2)
             .map(|k| {
                 let soft = DETAIL_SOFT_M[k];
                 (soft + (DETAIL_ROUGH_M[k] - soft) * r)
-                    * f
+                    * smoothstep_f32(DETAIL_FADE_EDGE[0], DETAIL_FADE_EDGE[1], f)
                     * cell_octave_noise(
                         cell,
                         offset,
@@ -191,9 +220,10 @@ fn detail_is_continuous_across_octave_cells() {
             last = d;
         }
     }
-    // The steepest octave: 0.08 m over a 4-cell cell, the noise's slope under about 2.5 per
-    // cell, so under 0.05 m per cell all told; 1/64 of a cell moves under 1 mm.
-    assert!(worst < 1e-3, "a jump of {worst} m in a 1/64-cell step");
+    // The relief's slope is under the octaves' amplitude over their cells times the noise's
+    // steepest slope (under 3 per cell): 0.08/4 + 0.25/16 + 0.6/64 + 1.5/256 ≈ 0.051, times 3,
+    // about 0.15 m per finest cell, so a 1/64-cell step moves it under 2.5 mm.
+    assert!(worst < 2.5e-3, "a jump of {worst} m in a 1/64-cell step");
 }
 
 /// The close-range colour keeps a texel's mean: its factor, averaged over 64 × 64 samples
@@ -245,6 +275,11 @@ fn the_close_range_colour_keeps_the_texel_mean() {
         close_range_tint([1000, 2000], [0.5, 0.5], 0.05, cover, 0.0, 0.0, 0.0, relief).shade
     };
     assert_eq!(shade(1.0, 1.0), CANOPY_FLOOR_SHADE);
+    // Only very close (ruling R5-5): at half a metre a pixel keeps its colour variation but the
+    // canopy floor's shade is gone.
+    let half_metre = close_range_tint([1000, 2000], [0.3, 0.7], 0.5, 1.0, 0.0, 0.0, 0.0, 1.0);
+    assert_eq!(half_metre.shade, 0.0);
+    assert_ne!(half_metre.factor, [1.0; 3]);
     assert_eq!(shade(0.0, 1.0), 0.0);
     assert_eq!(shade(1.0, 0.0), 0.0);
 }

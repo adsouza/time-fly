@@ -13,11 +13,17 @@
 //! and from any render origin. Positions in metres (region-local or render space) are never used:
 //! at the field's edge they resolve only 1.6 cm and move by an ulp when the origin recentres.
 //!
-//! **The relief.** Four octaves of [`gradient_noise3`] (73.2, 18.3, 4.58 and 1.14 m cells),
-//! each `mix(soft, rough, roughness) × water_fade` high ([`DETAIL_SOFT_M`], [`DETAIL_ROUGH_M`]),
-//! from the ecology field's roughness and water-fade bytes (Task 3): gentle hummocks on soft
-//! ground, scree and steps on rocky slopes, nothing in water and fading in over
-//! [`DETAIL_WATER_MARGIN_M`] from it, near-flat on ice (the roughness byte scales down there).
+//! **The relief.** Four octaves of [`gradient_noise2`] (73.2, 18.3, 4.58 and 1.14 m cells; 2D
+//! noise, half the 3D noise's work, since the relief runs per pixel near the fly: fix round 1,
+//! ruling R5-4),
+//! each `mix(soft, rough, roughness) × smoothstep(0.5, 1, water_fade)` high ([`DETAIL_SOFT_M`],
+//! [`DETAIL_ROUGH_M`], [`DETAIL_FADE_EDGE`]), from the ecology field's roughness and water-fade
+//! bytes (Task 3): gentle hummocks on soft ground, scree and steps on rocky slopes, near-flat on
+//! ice (the roughness byte scales down there), and nothing in or beside drawn water. The byte
+//! is `smoothstep(0, 600 m, d)` at texel centres, read bilinearly: at a shoreline or a sub-texel
+//! river it is a blend of the water texel's 0 and its neighbours' (about 0.48 a texel out), so
+//! it stays under 0.5 at the drawn waterline, and the remap keeps the relief at zero there and
+//! fading in from about a texel inland (fix round 1, ruling R5-2).
 //! The noise stays within ±0.88, so the relief stays within ±0.88 × the amplitudes' sum, under
 //! [`DETAIL_MAX_AMPLITUDE_M`] (2.43 m rough, 1.23 m soft).
 //!
@@ -37,7 +43,7 @@
 //! term is linear in the noise, whose mean over a texel is about zero, so the texel's mean colour
 //! is kept (within 1%); the canopy floor's shade is the one deliberate darkening.
 
-use crate::worldgen::noise::gradient_noise3;
+use crate::worldgen::noise::gradient_noise2;
 
 /// How far from drawn water (m) detail relief fades in: the ecology field's water-fade byte is
 /// `smoothstep(0, DETAIL_WATER_MARGIN_M, d)` of the distance `d` to the nearest water.
@@ -49,10 +55,11 @@ pub const DETAIL_OCTAVE_SHIFTS: [u32; 4] = [8, 6, 4, 2];
 pub const DETAIL_SOFT_M: [f32; 4] = [0.8, 0.3, 0.1, 0.03];
 /// ...and on rough ground (roughness 1).
 pub const DETAIL_ROUGH_M: [f32; 4] = [1.5, 0.6, 0.25, 0.08];
+/// The water fade is remapped by `smoothstep(DETAIL_FADE_EDGE[0], DETAIL_FADE_EDGE[1], fade)`
+/// before it scales the relief (the module docs).
+pub const DETAIL_FADE_EDGE: [f32; 2] = [0.5, 1.0];
 /// Octave `k` uses the noise seed `DETAIL_SEED + k`.
 pub const DETAIL_SEED: u32 = 0x7F1E_0D01;
-/// The noise's fixed third coordinate: the relief is a slice of 3D noise.
-pub const DETAIL_NOISE_Z: f32 = 0.37;
 /// The rough amplitudes' sum (m): the relief never reaches it (the noise stays within ±0.88), so
 /// the patch bounds grow by this much on both sides.
 pub const DETAIL_MAX_AMPLITUDE_M: f32 = 2.43;
@@ -61,25 +68,21 @@ pub const DETAIL_MAX_AMPLITUDE_M: f32 = 2.43;
 /// shader reads it from the buffer header (`TerrainParams.lattice.x`).
 pub const FINEST_QUAD_M: f32 = 9_375.0 / 32_768.0;
 
-/// [`gradient_noise3`] at a point of the finest-cell lattice, in an octave of `2^shift`-cell
+/// [`gradient_noise2`] at a point of the finest-cell lattice, in an octave of `2^shift`-cell
 /// cells (the module docs' scheme): `cell` whole cells from the root's minimum corner plus
 /// `offset_cells`. In f32, as the shader does:
 ///
 /// ```text
 /// index    = cell >> shift                                   (u32, per axis)
 /// fraction = (f32(cell & (2^shift − 1)) + offset) × 2^−shift (per axis)
-/// noise    = gradient_noise3([index.x, index.z, 0], [fraction.x, fraction.z, DETAIL_NOISE_Z], seed)
+/// noise    = gradient_noise2([index.x, index.z], [fraction.x, fraction.z], seed)
 /// ```
 pub fn cell_octave_noise(cell: [u32; 2], offset_cells: [f32; 2], shift: u32, seed: u32) -> f32 {
     let mask = (1u32 << shift) - 1;
     let inv = 1.0 / (1u32 << shift) as f32;
     let index = cell.map(|c| (c >> shift) as i32);
     let fraction = [0, 1].map(|a| ((cell[a] & mask) as f32 + offset_cells[a]) * inv);
-    gradient_noise3(
-        [index[0], index[1], 0],
-        [fraction[0], fraction[1], DETAIL_NOISE_Z],
-        seed,
-    )
+    gradient_noise2(index, fraction, seed)
 }
 
 /// WGSL's `smoothstep(e0, e1, x)` in f32, step for step: `t = clamp((x − e0) / (e1 − e0), 0, 1)`,
@@ -102,9 +105,10 @@ pub fn octave_weight(k: usize, lod_quad_m: f32) -> f32 {
 /// quads `lod_quad_m` wide. The shader's `detail_relief` mirrors it; every step is f32:
 ///
 /// ```text
+/// fade = smoothstep(0.5, 1, water_fade)
 /// sum = 0
-/// for k in 0..4, where w = octave_weight(k, lod_quad_m) > 0 and water_fade > 0:
-///     amp = (soft[k] + (rough[k] − soft[k]) × roughness) × water_fade
+/// for k in 0..4, where w = octave_weight(k, lod_quad_m) > 0 and fade > 0:
+///     amp = (soft[k] + (rough[k] − soft[k]) × roughness) × fade
 ///     sum = sum + amp × w × cell_octave_noise(cell, offset, shift[k], DETAIL_SEED + k)
 /// ```
 ///
@@ -117,13 +121,14 @@ pub fn detail_relief_m(
     water_fade: f32,
     lod_quad_m: f32,
 ) -> f32 {
+    let fade = smoothstep_f32(DETAIL_FADE_EDGE[0], DETAIL_FADE_EDGE[1], water_fade);
     let mut sum = 0.0f32;
     for k in 0..DETAIL_OCTAVE_SHIFTS.len() {
         let w = octave_weight(k, lod_quad_m);
-        // No water fade, no term (its amplitude is zero): skipping it changes nothing.
-        if w > 0.0 && water_fade > 0.0 {
+        // No fade, no term (its amplitude is zero): skipping it changes nothing.
+        if w > 0.0 && fade > 0.0 {
             let soft = DETAIL_SOFT_M[k];
-            let amp = (soft + (DETAIL_ROUGH_M[k] - soft) * roughness) * water_fade;
+            let amp = (soft + (DETAIL_ROUGH_M[k] - soft) * roughness) * fade;
             let n = cell_octave_noise(
                 cell,
                 offset_cells,
@@ -154,8 +159,12 @@ pub const CLOSE_SPECKLE: f32 = 0.16;
 /// ...and a little brush everywhere (value, per unit noise).
 pub const CLOSE_BRUSH: f32 = 0.04;
 /// The canopy floor (design §5.3): the close-range ground darkens by up to this share times the
-/// canopy cover, the cheap stand-in for the shade under trees.
+/// canopy cover, the cheap stand-in for the shade under trees...
 pub const CANOPY_FLOOR_SHADE: f32 = 0.25;
+/// ...only very close: it fades out as the pixel footprint (m) grows from the first value to the
+/// second (fix round 1, ruling R5-5: with the 2 m footprint alone, a 2560-pixel view from 500 m
+/// up darkened the forest nearest the camera, a darker zone moving with it).
+pub const CANOPY_FLOOR_FOOTPRINT_M: [f32; 2] = [0.25, 0.5];
 
 /// What the close-range colour does to a pixel's colour ([`close_range_tint`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -184,7 +193,7 @@ pub struct CloseRange {
 ///          + CLOSE_BRUSH × n16
 /// k      = fade × (1 − snow)
 /// factor = 1 + k × (litter × CLOSE_LITTER + value)         (per channel)
-/// shade  = CANOPY_FLOOR_SHADE × cover × fade
+/// shade  = CANOPY_FLOOR_SHADE × cover × fade × (1 − smoothstep(0.25, 0.5, footprint))
 /// ```
 #[allow(clippy::too_many_arguments)]
 pub fn close_range_tint(
@@ -229,7 +238,15 @@ pub fn close_range_tint(
     let k = fade * (1.0 - snow);
     CloseRange {
         factor: CLOSE_LITTER.map(|l| 1.0 + k * (litter * l + value)),
-        shade: CANOPY_FLOOR_SHADE * cover * fade,
+        shade: CANOPY_FLOOR_SHADE
+            * cover
+            * fade
+            * (1.0
+                - smoothstep_f32(
+                    CANOPY_FLOOR_FOOTPRINT_M[0],
+                    CANOPY_FLOOR_FOOTPRINT_M[1],
+                    footprint_m,
+                )),
     }
 }
 

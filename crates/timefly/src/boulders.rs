@@ -18,11 +18,11 @@
 //!   [`BOULDER_MAX_ELEVATION_M`] aren't drawn); never more than half under the drawn ground.
 //!   A boulder away from the camera lies on a coarser, morphed LOD, which draws the relief
 //!   without the octaves it cannot resolve (M4 Task 5): there the ground can sit up to about
-//!   the dropped octaves' amplitude, times the water fade, above or below LOD 0's (on rough
+//!   the dropped octaves' amplitude, times the remapped water fade, above or below LOD 0's (on rough
 //!   ground: 0.3 m on LOD 4, from about 160 m off; 0.9 m on LOD 6, from about 620 m; the whole
 //!   relief, up to 2.1 m, on LOD 8, from about 2.5 km), so a rock can float or sink by that much
-//!   seen from afar. Rapids rocks stand in or by drawn water, where the water fade (zero in the
-//!   water, rising over 600 m from it) keeps that small. Its tag's wetness is the share under
+//!   seen from afar. Rapids rocks stand in or by drawn water, where the water fade (zero within
+//!   about a texel of drawn water, then rising) keeps that small. Its tag's wetness is the share under
 //!   the drawn water, so the waterline the shader darkens is where the water meets it.
 //! - **How it looks.** [`boulder_meshes`]: four jittered icospheres, one subdivision (80
 //!   triangles), flat-shaded, spanning `y ∈ [−1, 1]`; each boulder is one of them scaled by its

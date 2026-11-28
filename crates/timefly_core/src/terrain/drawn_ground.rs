@@ -20,7 +20,8 @@
 //! the bilinear heights its larger triangles sag by at most millimetres (tens of metres over a
 //! 293 m texel). So the ground drawn at LOD `L` sits within the dropped octaves' amplitudes of
 //! LOD 0's: up to 0.33 m on rough ground by LOD 4 (the 4.58 m and 1.14 m octaves gone), 0.93 m
-//! by LOD 6 and the whole relief by LOD 8, each times the water fade. Something seated on LOD 0
+//! by LOD 6 and the whole relief by LOD 8, each times the remapped water fade (zero within about
+//! a texel of drawn water). Something seated on LOD 0
 //! may float or sink by that much when seen from far enough away for a coarser LOD to draw it.
 
 use super::cdlod::LodSettings;
@@ -215,9 +216,10 @@ mod tests {
     }
 
     /// LOD 4 draws without the 4.58 m and 1.14 m octaves: at its vertices it differs from LOD 0
-    /// by exactly those octaves (the relief is a slice of 3D noise at `z = 0.37`, so they do not
-    /// vanish on their own lattices), and between them its triangles also straighten the coarse
-    /// ones, within about the fine octaves' amplitude (the module docs' tolerance at range).
+    /// by exactly those octaves (zero there, since a LOD 4 vertex sits on their lattices, where 2D
+    /// gradient noise vanishes), and between them its triangles miss the fine octaves and
+    /// straighten the coarse ones, within about the fine octaves' amplitude (the module docs'
+    /// tolerance at range).
     #[test]
     fn coarser_lods_leave_out_the_fine_octaves() {
         let s = LodSettings::region();
@@ -258,5 +260,154 @@ mod tests {
         );
         assert!(worst > 0.05, "the fine octaves never show ({worst})");
         assert!(worst < 0.45, "LOD 4 strays {worst} m from LOD 0");
+    }
+
+    /// A region at the ecology field's real spacing (293 m inner texels) around water, its
+    /// ecology from the real post-pass and every texel's roughness then set to full: `lake`
+    /// slopes east at 1% with standing water west of x = 50 m; otherwise flat ground with a
+    /// 60 m river whose centreline runs at x = 117 m, between texel centres (a sub-texel river:
+    /// no texel centre lies in its water), its valley's river texels perched 1 m.
+    fn water_grid(lake: bool) -> RegionGrid {
+        use crate::worldgen::generate::ecology::{ECOLOGY_ROUGHNESS, ecology_pass};
+        use crate::worldgen::generate::water::encode_river;
+        let res = 161u32;
+        let spacing = REGION_SIZE_M / 1024.0;
+        let size = spacing * f64::from(res - 1);
+        let x_of = |c: u32| -size / 2.0 + f64::from(c) * spacing;
+        let n = (res * res) as usize;
+        let elevation = (0..n)
+            .map(|k| {
+                if lake {
+                    100.0 + 0.01 * x_of(k as u32 % res) as f32
+                } else {
+                    100.0
+                }
+            })
+            .collect();
+        let mut inner = Field::dry(res, size, elevation, vec![[6, 0, 0, 0]; n]);
+        for k in 0..n {
+            let x = x_of(k as u32 % res);
+            if lake {
+                if x < 50.0 {
+                    inner.water_level_m[k] = 100.5;
+                }
+            } else {
+                let (centre, hw) = (117.0, 30.0);
+                let offset = x - centre;
+                if offset.abs() <= 1.5 * spacing {
+                    inner.river[k] =
+                        encode_river((hw - offset.abs()) as f32, 0.5, 0.0, offset as f32);
+                    inner.water_level_m[k] = inner.elevation_m[k] + 1.0;
+                }
+            }
+        }
+        ecology_pass(&mut inner);
+        for e in inner.ecology.iter_mut() {
+            e[ECOLOGY_ROUGHNESS] = 255;
+        }
+        // A fine enough apron that the blend toward it starts 13 km out.
+        let apron_res = 961u32;
+        let apron = Field::dry(
+            apron_res,
+            APRON_SIZE_M,
+            vec![100.0; (apron_res * apron_res) as usize],
+            vec![[6, 0, 0, 0]; (apron_res * apron_res) as usize],
+        );
+        RegionGrid {
+            spec: RegionSpec {
+                inner_res: res,
+                apron_res,
+                ..RegionSpec::new(geo_to_render(latlon_to_geo(61.3, 28.3)), YearsBp(0.0), 1)
+            },
+            inner,
+            apron,
+            boulders: Vec::new(),
+        }
+    }
+
+    /// Where the drawn water ends along `z` between `x0` and `x1` (bisection on `wet`).
+    fn waterline(x0: f64, x1: f64, wet: impl Fn(f64) -> bool) -> f64 {
+        let (mut a, mut b) = (x0, x1);
+        assert_ne!(wet(a), wet(b), "no waterline between {a} and {b}");
+        for _ in 0..60 {
+            let m = 0.5 * (a + b);
+            if wet(m) == wet(a) { a = m } else { b = m }
+        }
+        0.5 * (a + b)
+    }
+
+    /// The relief at the corners of the LOD 0 quad holding `(x, z)`: the drawn corners less the
+    /// bilinear heights there.
+    fn corner_relief(g: &RegionGrid, s: &LodSettings, x: f64, z: f64) -> f32 {
+        let q = s.finest_quad_m();
+        let root = -s.extent_m() / 2.0;
+        let (i, j) = (
+            ((x - root) / q).floor() as u32,
+            ((z - root) / q).floor() as u32,
+        );
+        [(0, 0), (1, 0), (0, 1), (1, 1)]
+            .iter()
+            .map(|&(di, dj)| {
+                let cell = [i + di, j + dj];
+                let (cx, cz) = local(s, cell);
+                (vertex_ground_m(g, s, cell, 0) - blended_height_m(g, cx, cz)).abs()
+            })
+            .fold(0.0, f32::max)
+    }
+
+    /// Ruling R5-2: no relief at a lake's drawn shoreline, though the bilinear water-fade byte
+    /// there is above zero (so the fade alone would bump the shore); the relief is back at
+    /// full strength a couple of texels inland.
+    #[test]
+    fn no_relief_at_a_drawn_shoreline() {
+        let s = LodSettings::region();
+        let g = water_grid(true);
+        let spacing = REGION_SIZE_M / 1024.0;
+        let (mut fade_seen, mut inland) = (0.0f32, 0.0f32);
+        for k in 0..80 {
+            let z = -2_000.0 + 51.7 * f64::from(k);
+            let x = waterline(-spacing, spacing, |x| {
+                crate::terrain::blended_water(&g, x, z).thickness_m > 0.0
+            });
+            assert!((x - 50.0).abs() < 30.0, "the shore at {x}");
+            fade_seen = fade_seen.max(detail_ecology(&g, x, z)[1]);
+            let r = corner_relief(&g, &s, x, z);
+            assert_eq!(r, 0.0, "relief {r} m at the shoreline ({x}, {z})");
+            inland = inland.max(corner_relief(&g, &s, x + 3.0 * spacing, z));
+        }
+        assert!(
+            fade_seen > 0.02,
+            "the fade byte is already zero at the shore ({fade_seen})"
+        );
+        assert!(inland > 0.2, "no relief inland either ({inland} m)");
+    }
+
+    /// Ruling R5-2: no relief at either bank of a river narrower than a texel, nor in its water,
+    /// though its texels' water-fade bytes are above zero.
+    #[test]
+    fn no_relief_in_or_at_a_sub_texel_river() {
+        let s = LodSettings::region();
+        let g = water_grid(false);
+        let spacing = REGION_SIZE_M / 1024.0;
+        let drawn = |x: f64, z: f64| crate::terrain::drawn::drawn_wet(&g, x, z);
+        let (mut fade_seen, mut inland) = (0.0f32, 0.0f32);
+        for k in 0..80 {
+            let z = -2_000.0 + 51.7 * f64::from(k);
+            assert!(drawn(117.0, z) && !drawn(0.0, z) && !drawn(250.0, z));
+            let west = waterline(0.0, 117.0, |x| drawn(x, z));
+            let east = waterline(117.0, 250.0, |x| drawn(x, z));
+            assert!((east - west - 60.0).abs() < 5.0, "banks {west}..{east}");
+            for x in [west, 117.0, east] {
+                fade_seen = fade_seen.max(detail_ecology(&g, x, z)[1]);
+                let r = corner_relief(&g, &s, x, z);
+                assert_eq!(r, 0.0, "relief {r} m at ({x}, {z})");
+            }
+            inland = inland.max(corner_relief(&g, &s, 117.0 + 4.0 * spacing, z));
+        }
+        assert!(
+            fade_seen > 0.02,
+            "the fade byte is already zero at the river ({fade_seen})"
+        );
+        assert!(inland > 0.2, "no relief inland either ({inland} m)");
     }
 }

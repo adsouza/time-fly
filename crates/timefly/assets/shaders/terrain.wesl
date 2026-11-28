@@ -23,9 +23,9 @@
 //   108), read bilinearly at the pixel's own position (not through the class warp, so the band
 //   stays on its river); the strata, rock bands and desert overlays fade out by the same byte.
 // - close up (M4 Task 5): the vertex stage adds the detail relief (terrain_cdlod.wesl), and the
-//   fragment tilts its shading normal by the relief's own gradient at the pixel: the relief read
-//   at the pixel's whole finest cells and fraction (rebuilt from the vertex's cells, never from
-//   its position in metres), differentiated in screen space. The paint keeps reading the terrain's own height (the drawn height less
+//   fragment tilts its shading normal by the relief's own analytic gradient at the pixel, read at
+//   the pixel's whole finest cells and fraction (rebuilt from the vertex's cells, never from its
+//   position in metres). The paint keeps reading the terrain's own height (the drawn height less
 //   the relief), so the relief never moves a beach, a desert's edge or the snowline. Within a
 //   couple of metres per pixel, `close_range` adds litter and soil under canopy, grain on sand
 //   and speckle on rock (mean-preserving, `timefly_core::terrain::detail::close_range_tint`),
@@ -33,7 +33,7 @@
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, cell_octave_noise,
-    detail_coarse_weight, detail_relief, fog_position, gradient_from_derivatives, grid_index_of,
+    detail_coarse_weight, detail_relief_gradient, fog_position, grid_index_of,
     origin_cells,
     terrain_normal, to_local,
 };
@@ -116,6 +116,8 @@ struct TerrainVertexOutput {
     // The ecology's roughness and water fade, and the detail relief in the drawn height.
     @location(6) ecology: vec2<f32>,
     @location(7) relief: f32,
+    // Where `cells` counts from (`CdlodVertex.anchor`).
+    @location(8) @interpolate(flat) anchor: vec2<i32>,
 }
 
 @vertex
@@ -124,7 +126,7 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
     let inst = terrain.patches[get_tag(in.instance_index)];
     let grid_index = grid_index_of(in.position, params);
     let v = cdlod_vertex(
-        grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology,
+        grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology, true,
     );
     var out: TerrainVertexOutput;
     out.world_position = vec4<f32>(v.world, 1.0);
@@ -134,6 +136,7 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
     out.morph = v.k;
     out.instance_index = in.instance_index;
     out.cells = v.cells;
+    out.anchor = v.anchor;
     out.ecology = v.ecology;
     out.relief = v.relief;
     return out;
@@ -477,8 +480,11 @@ const CLOSE_GRAIN: f32 = 0.1;
 const CLOSE_SPECKLE: f32 = 0.16;
 const CLOSE_BRUSH: f32 = 0.04;
 // The canopy floor (design §5.3): up to this much darker times the canopy cover, inside the same
-// fade, the cheap stand-in for the shade under trees; from a kilometre or more up it is gone.
+// fade, the cheap stand-in for the shade under trees.
 const CANOPY_FLOOR_SHADE: f32 = 0.25;
+// ...only very close: it fades out as the footprint grows over these (m), so a high camera's
+// nearest forest does not darken into a disc that follows it (fix round 1, ruling R5-5).
+const CANOPY_FLOOR_FOOTPRINT_M = vec2<f32>(0.25, 0.5);
 
 struct CloseRange {
     // The colour's per-channel factor (mean about 1 over a texel).
@@ -517,7 +523,8 @@ fn close_range(
     let k = fade * (1.0 - snow);
     return CloseRange(
         vec3<f32>(1.0) + k * (litter * CLOSE_LITTER + vec3<f32>(value)),
-        CANOPY_FLOOR_SHADE * cover * fade,
+        CANOPY_FLOOR_SHADE * cover * fade
+            * (1.0 - smoothstep(CANOPY_FLOOR_FOOTPRINT_M.x, CANOPY_FLOOR_FOOTPRINT_M.y, footprint)),
     );
 }
 
@@ -765,23 +772,25 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let slope = length(gradient);
 
     // The pixel on the finest-cell lattice: whole cells from the root's corner and a fraction,
-    // from its cells off the render origin's (exact at the vertices, interpolated between).
+    // from its cells off the camera's anchor (exact at the vertices, interpolated between).
     let quad = params.lattice.x;
     let cell_floor = floor(in.cells);
-    let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + vec2<i32>(cell_floor));
+    let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + in.anchor + vec2<i32>(cell_floor));
     let offset = in.cells - cell_floor;
-    // The relief at this pixel, its octaves weighted at the pixel's quad as its vertices weighted
-    // them, and its gradient (rise over run) from the screen-space derivatives.
+    // The relief's gradient (rise over run) at this pixel, its octaves weighted at the pixel's
+    // quad as its vertices weighted them and faded by the pixel's footprint.
     let lod_quad = quad * f32(1u << in.lod) * (1.0 + in.morph);
-    let relief_here = detail_relief(cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad);
-    let relief_gradient = gradient_from_derivatives(relief_here, in.cells) / quad;
+    let footprint = length(fwidth(in.cells)) * quad;
+    let relief_gradient = detail_relief_gradient(
+        cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad, footprint,
+    ) / quad;
 
     // The paint first (it also says how much snow lies here), then the shading normal: the
     // gradient exaggerated, the curvature tilt kept. The drop moves the surface below the blended
     // height; colour by the terrain's own height, without the relief.
     let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief;
     let painted = paint(
-        params, xz, height, slope, length(fwidth(render_xz)), cell, offset,
+        params, xz, height, slope, footprint, cell, offset,
         detail_coarse_weight(lod_quad, quad),
     );
     // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by

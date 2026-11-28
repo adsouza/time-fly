@@ -286,9 +286,11 @@ pub struct TerrainParams {
     /// (`super::ground_under_m`): the morph measures the camera's height above it, as the
     /// selection does (M4 Task 2).
     pub origin: [f32; 4],
-    /// `[wireframe (0 or 1), fog start m, fog scale, reserved]`: the fog reads a fragment's
+    /// `[wireframe (0 or 1), fog start m, fog scale, first cascade m]`: the fog reads a fragment's
     /// distance `d` as `max(d − start, 1 m) × scale` ([`super::view::ViewRanges`]); `[0, 1]`, the
-    /// identity, at M2's heights.
+    /// identity, at M2's heights. The last is the first shadow cascade's far bound
+    /// ([`ViewRanges::first_cascade_m`]): the prepass draws the detail relief into that cascade
+    /// only (M4 Task 5, ruling R5-4); 0 until the ranges are set, which draws it into none.
     pub shading: [f32; 4],
 }
 
@@ -383,11 +385,17 @@ impl TerrainParams {
         }
     }
 
-    /// The same header with the fog's start and scale from `ranges`.
+    /// The same header with the fog's start and scale and the first shadow cascade's far bound
+    /// from `ranges`.
     pub fn with_fog(self, ranges: &ViewRanges) -> TerrainParams {
-        let [wireframe, _, _, reserved] = self.shading;
+        let [wireframe, ..] = self.shading;
         TerrainParams {
-            shading: [wireframe, ranges.fog_start_m, ranges.fog_scale(), reserved],
+            shading: [
+                wireframe,
+                ranges.fog_start_m,
+                ranges.fog_scale(),
+                ranges.first_cascade_m(),
+            ],
             ..self
         }
     }
@@ -916,16 +924,16 @@ mod tests {
                 "const DETAIL_ROUGH_M = array<f32, 4>({});",
                 f32s(&DETAIL_ROUGH_M)
             ),
+            format!(
+                "const DETAIL_FADE_EDGE = vec2<f32>({});",
+                f32s(&DETAIL_FADE_EDGE)
+            ),
         ] {
             assert!(
                 CDLOD_WESL.contains(&line),
                 "terrain_cdlod.wesl lacks `{line}`"
             );
         }
-        assert_eq!(
-            crate::art::wesl_const_f32(CDLOD_WESL, "DETAIL_NOISE_Z"),
-            DETAIL_NOISE_Z
-        );
         for line in [
             format!(
                 "const CLOSE_RANGE_SHIFTS = vec2<u32>({});",
@@ -940,6 +948,10 @@ mod tests {
                 f32s(&CLOSE_RANGE_FOOTPRINT_M)
             ),
             format!("const CLOSE_LITTER = vec3<f32>({});", f32s(&CLOSE_LITTER)),
+            format!(
+                "const CANOPY_FLOOR_FOOTPRINT_M = vec2<f32>({});",
+                f32s(&CANOPY_FLOOR_FOOTPRINT_M)
+            ),
         ] {
             assert!(TERRAIN_WESL.contains(&line), "terrain.wesl lacks `{line}`");
         }
@@ -1197,18 +1209,23 @@ mod tests {
         let fogged = moved.with_fog(&high);
         assert_eq!(
             fogged.shading,
-            [1.0, high.fog_start_m, high.fog_scale(), 0.0]
+            [
+                1.0,
+                high.fog_start_m,
+                high.fog_scale(),
+                high.first_cascade_m()
+            ]
         );
         assert_eq!(
             fogged.with_wireframe(false).shading[1..3],
             fogged.shading[1..3]
         );
+        let low = super::super::view::view_ranges(0.0);
         assert_eq!(
-            moved
-                .with_fog(&super::super::view::view_ranges(0.0))
-                .shading,
-            moved.shading
+            moved.with_fog(&low).shading,
+            [1.0, 0.0, 1.0, low.first_cascade_m()]
         );
+        assert_eq!(low.first_cascade_m(), 2_500.0);
         assert_eq!(moved.inner, p.inner);
     }
 

@@ -298,3 +298,50 @@ no relief is drawn); its offscreen numbers are the first table. **Reading it:** 
 and close range cost about 4–5 ms of a 2560 × 1440 frame on the M4, which puts the frame near the
 16.67 ms line. Levers left for Task 13's low-flight bench: no relief in the shadow cascades past the
 first, analytic noise derivatives in the fragment, fewer octaves per pixel.
+
+### Fix round 1 (ruling R5-4): the cost split and the cut
+
+The method is the same as above: debug `region_tour` builds in scratch `.app` wrappers,
+`--offscreen`, 2560 × 1440, the Himalayas, interleaved runs. **Variants** are the same tree with one
+stage switched off in the shader, used only to split the cost:
+
+- no fragment relief: the shading gradient multiplied by zero;
+- no close-range colour;
+- no relief in the prepass: every shadow cascade drawn without relief (an earlier split only).
+
+**The split at 2 m, before the cut** (the commit `9fa6583` design with the round's fade and footprint
+changes; GPU medians, two rounds):
+
+| Build | Run 1 | Run 2 | Its stage's cost |
+|---|---|---|---|
+| Before Task 5 | 11.68 | 11.91 | — |
+| Task 5 as reviewed | 15.30 | 16.15 | +3.9 ms all told |
+| …relief in no shadow cascade at all | 15.79 | 16.25 | shadows: about 0 |
+| …no fragment relief (screen-space gradient) | 13.05 | 13.28 | fragment relief: 2.5 ms |
+| …no close-range colour | 14.36 | 14.72 | close range: 1.2 ms |
+
+So the vertex relief (main pass and shadows) costs about 0.2 ms, and almost all of the cost is
+per pixel. The shadow cascades past the first now skip the relief (`draws_relief`, by cascade
+width), but that saves nothing measurable here.
+
+**The cut.** The relief's noise is now 2D gradient noise: `gradient_noise2`, with 4 corners, a
+2D PCG hash and a new golden table `noise2_golden.json`, which the ruling allowed. The relief's
+shading gradient is now analytic (`gradient_noise2_grad`, value and gradient in one pass). That
+replaces the screen-space derivatives, which also drew round 0's sparkle (see the fix report).
+
+**Result at 2 m** (the final tree; five interleaved pairs over two rounds):
+
+| Pair | Before | After | Cost |
+|---|---|---|---|
+| 1 | 11.78 | 13.33 | +1.55 |
+| 2 | 11.41 | 13.73 | +2.32 |
+| 3 | 11.96 | 13.75 | +1.79 |
+| 4 | 11.97 | 13.60 | +1.63 |
+| 5 | 12.11 | 13.89 | +1.78 |
+| **Mean** | 11.85 | 13.66 | **+1.81 ms** (median +1.78) |
+
+- **The final split** (rounds 1–2): no fragment relief gives 12.04 and 11.93; no close range
+  gives 12.87 and 12.91. The fragment gradient now costs about 1.5 ms (analytic, all four octaves
+  close up) and the close range about 0.6 ms.
+- **At the Task 2 point** (camera 167.5 m up): before 11.96 and 12.02, after 12.66 and 13.15, a
+  cost of about +0.9 ms.

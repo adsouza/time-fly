@@ -6,14 +6,15 @@
 //
 // It declares the material's ecology textures (bindings 107 and 108, M4 Task 3) beside the
 // heights, as the main pass does: the same bind group serves both, and the detail relief (Task
-// 5) reads their roughness and water fade in both vertex stages, so depth and shadows carry the
-// relief too. The normal it writes for a normal prepass is the texel-scale `terrain_normal`
+// 5) reads their roughness and water fade in both vertex stages, so depth and the first shadow
+// cascade carry the relief too (`draws_relief`). The normal it writes for a normal prepass is the texel-scale `terrain_normal`
 // without the relief's (the terrain's cameras run no normal prepass).
 
 import package::terrain_cdlod::{
-    TerrainBuffer, cdlod_vertex, grid_index_of, terrain_normal, to_local,
+    TerrainBuffer, TerrainParams, cdlod_vertex, grid_index_of, terrain_normal, to_local,
 };
 import bevy_pbr::render::mesh_functions::get_tag;
+import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::prepass::io::VertexOutput;
 
@@ -22,6 +23,19 @@ import bevy_pbr::prepass::io::VertexOutput;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var apron_height: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(108) var apron_ecology: texture_2d<f32>;
+
+// Whether this pass draws the detail relief (ruling R5-4): every perspective pass, and of the
+// directional shadow cascades (orthographic) only the first. A cascade's square spans its
+// bounding sphere, so the first, out to `shading.w` (2.5 km low down), is under about 7 km wide
+// and the second (out to about 8 km) over 15 km: the line between them is 4 x `shading.w`.
+// Beyond the first cascade a shadow texel is metres across and a 0.3 m bump's shadow is lost in
+// it, while every cascade would otherwise run the relief's noise for every vertex near the fly.
+fn draws_relief(params: TerrainParams) -> bool {
+    let projection = view.clip_from_view;
+    let orthographic = projection[3][3] > 0.5;
+    let width = 2.0 / projection[0][0];
+    return !orthographic || width <= 4.0 * params.shading.w;
+}
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -35,6 +49,7 @@ fn vertex(in: Vertex) -> VertexOutput {
     let grid_index = grid_index_of(in.position, params);
     let v = cdlod_vertex(
         grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology,
+        draws_relief(params),
     );
     var out: VertexOutput;
     out.world_position = vec4<f32>(v.world, 1.0);
