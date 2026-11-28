@@ -1423,6 +1423,22 @@ fn climate_region(
     years: f64,
     climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
 ) -> (timefly_core::worldgen::generate::Field, RegionFrame) {
+    let (field, frame, _) = climate_region_timed(lat, lon, years, climate);
+    (field, frame)
+}
+
+/// [`climate_region`] with how long the generation took (prep and every row of both fields,
+/// one thread), the data reads excluded.
+fn climate_region_timed(
+    lat: f64,
+    lon: f64,
+    years: f64,
+    climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
+) -> (
+    timefly_core::worldgen::generate::Field,
+    RegionFrame,
+    std::time::Duration,
+) {
     use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::RegionPrep;
     let globe = data().join("globe");
@@ -1449,11 +1465,13 @@ fn climate_region(
         sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
         ..RegionSpec::new(centre, YearsBp(years), 0)
     };
+    let t0 = std::time::Instant::now();
     let inner = RegionPrep::new(spec, &field, None, climate)
         .finish()
         .finish()
         .inner;
-    (inner, frame)
+    let took = t0.elapsed();
+    (inner, frame, took)
 }
 
 /// Whether texel `i` is dry land (above the era's sea and any drawn water).
@@ -1606,5 +1624,48 @@ fn holocene_cooling_against_today() {
             })
             .collect();
         println!("  by latitude band and hemisphere: {}", listed.join(", "));
+    }
+}
+
+/// Fix round 2: what the climate biome costs a sea-heavy region (the Celtic Sea and the Bay of
+/// Biscay, much of it exposed shelf at 21 ka): the generation (prep and every row, one thread,
+/// this profile) with the climate off and on, three runs each, and the share of texels over the
+/// era's sea.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/; a timing"]
+fn climate_cost_over_the_sea() {
+    let (lat, lon) = (47.0, -8.0);
+    let climate = baked_region_climate(21.0);
+    let (field, frame) = climate_region(lat, lon, 21_000.0, None);
+    let sea = field
+        .surface
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| !dry_land(&field, i))
+        .count() as f64
+        / field.surface.len() as f64;
+    let mut era_sea = 0usize;
+    for row in (0..field.res).step_by(4) {
+        for col in (0..field.res).step_by(4) {
+            let (x, z) = field.local_of(row, col);
+            era_sea += usize::from(climate.climates(frame.local_to_dir(x, z)).1.is_none());
+        }
+    }
+    let samples = (field.res.div_ceil(4) * field.res.div_ceil(4)) as f64;
+    println!(
+        "Celtic Sea 21 ka: {:.1}% of inner texels wet, {:.1}% over the era's sea in the grid",
+        sea * 100.0,
+        era_sea as f64 / samples * 100.0
+    );
+    for label in ["off", "on", "off", "on", "off", "on"] {
+        let (_, _, took) =
+            climate_region_timed(lat, lon, 21_000.0, (label == "on").then_some(&climate));
+        println!("climate {label}: {:.0} ms", took.as_secs_f64() * 1e3);
+    }
+    // For scale, a land region (central Europe at 21 ka).
+    for label in ["off", "on", "off", "on", "off", "on"] {
+        let (_, _, took) =
+            climate_region_timed(50.0, 15.0, 21_000.0, (label == "on").then_some(&climate));
+        println!("land, climate {label}: {:.0} ms", took.as_secs_f64() * 1e3);
     }
 }
