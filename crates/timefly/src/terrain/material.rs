@@ -191,6 +191,10 @@ pub struct TerrainLook {
     /// direction the sun entity's transform gives its light), for `bound_dune_tilt`; `w`: 0.
     /// Passed here rather than read from Bevy's light list, whose order is not guaranteed.
     pub sun: Vec4,
+    /// `x`: how far from the camera the canopy floor darkens (m) and `y`: the band it fades out
+    /// over ([`canopy_floor_range`](crate::plants::tiles::canopy_floor_range): the shrubs' range
+    /// and crossfade band in this build's tier, ruling R5-6); `zw`: unused.
+    pub plants: Vec4,
 }
 
 impl Default for TerrainLook {
@@ -243,6 +247,11 @@ pub fn terrain_look(
         ),
         patterns: Vec4::new(SAND_SEA_SCALE_M, BAND_SCALE_M, BAND_WARP_M, BAND_MIN_SLOPE),
         sun: REGION_SUN_DIRECTION.normalize().extend(0.0),
+        plants: {
+            let (range, band) =
+                crate::plants::tiles::canopy_floor_range(crate::plants::PlantTier::current());
+            Vec4::new(range, band, 0.0, 0.0)
+        },
     }
 }
 
@@ -812,7 +821,8 @@ mod tests {
                 "wind",
                 "dunes",
                 "patterns",
-                "sun"
+                "sun",
+                "plants"
             ]
         );
     }
@@ -948,10 +958,6 @@ mod tests {
                 f32s(&CLOSE_RANGE_FOOTPRINT_M)
             ),
             format!("const CLOSE_LITTER = vec3<f32>({});", f32s(&CLOSE_LITTER)),
-            format!(
-                "const CANOPY_FLOOR_FOOTPRINT_M = vec2<f32>({});",
-                f32s(&CANOPY_FLOOR_FOOTPRINT_M)
-            ),
         ] {
             assert!(TERRAIN_WESL.contains(&line), "terrain.wesl lacks `{line}`");
         }

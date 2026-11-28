@@ -245,7 +245,7 @@ fn the_close_range_colour_keeps_the_texel_mean() {
                 ];
                 let cell = [origin[0] + at[0] as u32, origin[1] + at[1] as u32];
                 let offset = [at[0].fract(), at[1].fract()];
-                let c = close_range_tint(cell, offset, 0.05, 1.0, 1.0, 1.0, 0.0, 1.0);
+                let c = close_range_tint(cell, offset, 0.05, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0);
                 for ch in 0..3 {
                     sum[ch] += f64::from(c.factor[ch]);
                 }
@@ -263,23 +263,68 @@ fn the_close_range_colour_keeps_the_texel_mean() {
         let sd = (sum_sq / count).sqrt();
         assert!(sd > 0.05, "texel {texel}: the factor barely varies ({sd})");
     }
-    let far = close_range_tint([1000, 2000], [0.5, 0.5], 2.0, 1.0, 1.0, 1.0, 0.0, 1.0);
+    let far = close_range_tint([1000, 2000], [0.5, 0.5], 2.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0);
     assert_eq!(far.factor, [1.0; 3]);
     assert_eq!(far.shade, 0.0);
     // Nor where the relief is no longer drawn (a coarse LOD), however close the pixel.
-    let coarse = close_range_tint([1000, 2000], [0.5, 0.5], 0.05, 1.0, 1.0, 1.0, 0.0, 0.0);
+    let coarse = close_range_tint([1000, 2000], [0.5, 0.5], 0.05, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0);
     assert_eq!(coarse.factor, [1.0; 3]);
     // The canopy floor: a quarter darker under full cover close up, none in the open or once the
     // relief has faded.
     let shade = |cover: f32, relief: f32| {
-        close_range_tint([1000, 2000], [0.5, 0.5], 0.05, cover, 0.0, 0.0, 0.0, relief).shade
+        close_range_tint(
+            [1000, 2000],
+            [0.5, 0.5],
+            0.05,
+            cover,
+            0.0,
+            0.0,
+            0.0,
+            relief,
+            1.0,
+        )
+        .shade
     };
     assert_eq!(shade(1.0, 1.0), CANOPY_FLOOR_SHADE);
-    // Only very close (ruling R5-5): at half a metre a pixel keeps its colour variation but the
-    // canopy floor's shade is gone.
-    let half_metre = close_range_tint([1000, 2000], [0.3, 0.7], 0.5, 1.0, 0.0, 0.0, 0.0, 1.0);
-    assert_eq!(half_metre.shade, 0.0);
-    assert_ne!(half_metre.factor, [1.0; 3]);
+    // Only where the plants are drawn (ruling R5-6): past the range's band the shade is gone, and
+    // the colour variation stays.
+    let fade = |d: f32| canopy_floor_fade(d, 250.0, 12.0);
+    assert_eq!(
+        (fade(0.0), fade(244.0), fade(256.0), fade(400.0)),
+        (1.0, 1.0, 0.0, 0.0)
+    );
+    assert!(fade(250.0) > 0.4 && fade(250.0) < 0.6);
+    let beyond = close_range_tint(
+        [1000, 2000],
+        [0.3, 0.7],
+        0.5,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        fade(300.0),
+    );
+    assert_eq!(beyond.shade, 0.0);
+    assert_ne!(beyond.factor, [1.0; 3]);
+    let within = close_range_tint(
+        [1000, 2000],
+        [0.3, 0.7],
+        0.5,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        fade(200.0),
+    );
+    assert_eq!(within.shade, CANOPY_FLOOR_SHADE);
+    // No footprint gate of its own: a 0.9 m pixel (a camera a few hundred metres up) within the
+    // range keeps the full shade, where ruling R5-5's 0.25–0.5 m gate dropped it.
+    assert_eq!(
+        close_range_tint([1000, 2000], [0.3, 0.7], 0.9, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0).shade,
+        CANOPY_FLOOR_SHADE
+    );
     assert_eq!(shade(0.0, 1.0), 0.0);
     assert_eq!(shade(1.0, 0.0), 0.0);
 }

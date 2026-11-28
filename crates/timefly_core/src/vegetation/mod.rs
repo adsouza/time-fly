@@ -8,10 +8,13 @@
 //! - [`params`]: the constants.
 //! - [`continent`]: the continent a point's crust belongs to (Task 3, for the ecology field).
 //!
-//! Task 9 places plants from these rules; Task 8 builds their meshes.
+//! - [`place`]: the plants of a tile, as a pure function of the region grid (Task 9).
+//!
+//! Task 8 builds their meshes; the shell streams tiles around the fly (`timefly::plants`).
 
 pub mod continent;
 pub mod kinds;
 pub mod lattice;
 pub mod mix;
 pub mod params;
+pub mod place;

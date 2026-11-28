@@ -124,7 +124,7 @@ pub fn lattice_cells(
     basis: &FrameBasis,
     tile: TileRect,
     cell_m: f64,
-) -> impl Iterator<Item = LatticeCell> {
+) -> impl Iterator<Item = LatticeCell> + Send + Sync + use<> {
     let n = cells_per_face(cell_m);
     assert!(
         (1..i64::from(i32::MAX)).contains(&n) && tile.size_m.is_finite() && tile.size_m >= 0.0,

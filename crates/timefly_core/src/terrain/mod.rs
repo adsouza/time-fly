@@ -66,7 +66,7 @@ pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
 }
 
 /// The apron's weight `s` in [`blended_height_m`]'s blend.
-fn blend_weight(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
+pub(crate) fn blend_weight(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     let e1 = grid.inner.size_m / 2.0;
     let e0 = e1 - BLEND_APRON_TEXELS * grid.apron.spacing_m();
     smoothstep(e0, e1, x_m.abs().max(z_m.abs())) as f32
@@ -346,7 +346,7 @@ fn sample_field(field: &Field, x_m: f64, z_m: f64, at: impl Fn(usize) -> f32) ->
 
 /// [`sample_clamped`]'s four texel indices, `(r0, c0)`, `(r0, c0 + 1)`, `(r0 + 1, c0)` and
 /// `(r0 + 1, c0 + 1)`, and its weights `fu`, `fv`.
-fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
+pub(crate) fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
     let last = f64::from(field.res - 1);
     let spacing = field.spacing_m();
     let u = ((x_m + field.size_m / 2.0) / spacing).clamp(0.0, last);

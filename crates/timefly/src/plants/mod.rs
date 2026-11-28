@@ -1,5 +1,5 @@
-//! Plants in region worlds (M4 design §5.3): kinds generated in code, placed around the fly and
-//! drawn through instanced scatter pools ([`crate::scatter::ScatterPool`]) with their own
+//! Plants in region worlds (M4 design §5.3–§5.4): kinds generated in code, placed around the fly
+//! and drawn through instanced scatter pools ([`crate::scatter::ScatterPool`]) with their own
 //! material.
 //!
 //! - [`material`]: the plants' material and shader (`plants.wesl`): their vertex layout and part
@@ -7,11 +7,45 @@
 //!   the camera, Bevy's dithered LOD crossfade, palette tinting and base darkening.
 //! - [`meshes`]: every kind's meshes, generated in code: three variants, a full and a low LOD
 //!   (ground kinds one), each split into an opaque and a foliage mesh.
+//! - [`tiles`]: the tiles of plants streamed around the camera (placement itself is
+//!   `timefly_core::vegetation::place`, pure), one pool per (kind, LOD, material) a tile holds.
+//!
+//! [`PlantPlugin`] is all of it; [`add_headless_plant_systems`] the same without the renderer,
+//! for tests that set [`tiles::PlantView`] themselves.
 
 pub mod material;
 pub mod meshes;
+pub mod tiles;
+
+use bevy::prelude::*;
 
 pub use material::{
     PlantExtension, PlantLook, PlantMaterial, PlantMaterialPlugin, PlantPart, PlantSurface,
     plant_material, plant_tag, plant_tag_parts,
 };
+pub use tiles::{PlantSettings, PlantTier, PlantTiles, PlantView, PlantsChanged};
+
+/// The plants: their material, meshes and tile streaming, following the terrain scene and its
+/// camera.
+pub struct PlantPlugin;
+
+impl Plugin for PlantPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_plugins(PlantMaterialPlugin);
+        tiles::add_plant_tile_systems(app);
+        app.add_systems(
+            PostUpdate,
+            tiles::sync_plant_view.before(tiles::PlantTileSystems),
+        );
+    }
+}
+
+/// Everything but the renderer and the terrain (headless tests): the render origin, the scatter
+/// pools' steps and anchors (the scatter material's and the plants'), and the tile streaming
+/// from a [`tiles::PlantView`] the test writes. The app needs `Assets<Mesh>`, `Assets<Image>`
+/// and `Assets<PlantMaterial>`.
+pub fn add_headless_plant_systems(app: &mut App) {
+    crate::scatter::add_scatter_systems(app);
+    material::add_plant_material_systems(app);
+    tiles::add_plant_tile_systems(app);
+}

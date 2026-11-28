@@ -16,7 +16,8 @@
 //!   boulders and collars (no dithered pipeline), dithered in and out over a margin for the
 //!   plants' LODs (Bevy's crossfade, `VISIBILITY_RANGE_DITHER` in their pipeline). Every slot
 //!   shares one mesh per shape and one material, so Bevy draws each shape as one instanced batch.
-//!   The pool grows in chunks of [`SCATTER_POOL_CHUNK`] and never shrinks while the set has
+//!   The pool grows in chunks of [`SCATTER_POOL_CHUNK`] (or its own, [`ScatterPool::with_chunk`]:
+//!   the plants' per-tile pools hold tens) and never shrinks while the set has
 //!   instances: spare slots are hidden, and a new set rewrites the same entities, so a region
 //!   swap never holds two sets' worth of instance buffers. An empty set (leaving region worlds)
 //!   despawns the slots, so their memory goes back to where it was.
@@ -181,8 +182,10 @@ pub enum ScatterRange {
 }
 
 impl ScatterRange {
-    /// Bevy's range: for `Dithered`, margins `start_m ± margin_m / 2` (floored at 0) and
-    /// `end_m ± margin_m / 2`.
+    /// Bevy's range: for `Dithered`, margins `start_m ± margin_m / 2` and `end_m ± margin_m /
+    /// 2`. A start band may not reach behind the camera (start 0, or at least half the margin:
+    /// cut at 0 it would no longer be the band the nearer LOD's end shares) or into the end
+    /// band.
     pub fn visibility_range(self) -> VisibilityRange {
         match self {
             ScatterRange::Abrupt(end_m) => VisibilityRange::abrupt(0.0, end_m),
@@ -196,10 +199,15 @@ impl ScatterRange {
                     "a dithered range needs a margin and a start before its end: {self:?}"
                 );
                 let half = 0.5 * margin_m;
+                assert!(
+                    start_m <= 0.0 || (start_m - half >= 0.0 && start_m + half <= end_m - half),
+                    "a dithered range's start band must lie between the camera and its end band: \
+                     {self:?}"
+                );
                 let start = if start_m <= 0.0 {
                     0.0..0.0
                 } else {
-                    (start_m - half).max(0.0)..start_m + half
+                    start_m - half..start_m + half
                 };
                 let range = VisibilityRange {
                     start_margin: start,
@@ -222,6 +230,8 @@ pub struct ScatterPool<M: Material = ScatterMaterial> {
     meshes: Vec<Handle<Mesh>>,
     material: Handle<M>,
     range: ScatterRange,
+    /// Slots spawned at a time ([`SCATTER_POOL_CHUNK`] unless [`with_chunk`](Self::with_chunk)).
+    chunk: usize,
     /// Slot entities, by slot.
     slots: Vec<Entity>,
     /// The instances the slots are being rewritten to.
@@ -244,12 +254,24 @@ impl<M: Material> ScatterPool<M> {
             meshes,
             material,
             range,
+            chunk: SCATTER_POOL_CHUNK,
             slots: Vec::new(),
             target: Arc::from([]),
             cursor: 0,
             end: 0,
             shown: 0,
         }
+    }
+
+    /// The pool growing `chunk` slots at a time (at least 1): smaller pools for small sets.
+    pub fn with_chunk(mut self, chunk: usize) -> Self {
+        self.chunk = chunk.max(1);
+        self
+    }
+
+    /// Slots spawned at a time.
+    pub fn chunk(&self) -> usize {
+        self.chunk
     }
 
     /// Its slot entities, by slot.
@@ -314,7 +336,7 @@ impl<M: Material> ScatterPool<M> {
     fn grow(&mut self, commands: &mut Commands, parent: Entity, writing: &std::ops::Range<usize>) {
         let start = self.slots.len();
         let range = self.range.visibility_range();
-        for slot in start..start + SCATTER_POOL_CHUNK {
+        for slot in start..start + self.chunk {
             let instance = writing.contains(&slot).then(|| self.wanted(slot)).flatten();
             let entity = commands
                 .spawn((
@@ -499,7 +521,7 @@ impl Plugin for ScatterPlugin {
 
 /// The systems without the render plugin and shader, for headless tests: the anchors' placing
 /// (every set's, whatever its material) and the [`ScatterMaterial`] pools' steps.
-pub(crate) fn add_scatter_systems(app: &mut App) {
+pub fn add_scatter_systems(app: &mut App) {
     add_render_origin(app);
     app.add_systems(PostUpdate, place_scatter_sets.in_set(RenderOriginSystems));
     add_scatter_pool_systems::<ScatterMaterial>(app);
@@ -1043,13 +1065,33 @@ mod tests {
         // Drawn from the camera; gone past the far margin.
         assert!(f.is_visible_at_all(0.0) && f.is_culled(160.0));
         assert!(l.is_culled(139.9) && l.is_visible_at_all(1_209.0));
-        // A start margin never reaches behind the camera.
+        // A start band reaching behind the camera would be cut at 0 and no longer the band the
+        // nearer LOD's end shares (Task 7 review): refused, as are a start band and an end band
+        // that overlap.
         let near = ScatterRange::Dithered {
             start_m: 4.0,
             end_m: 35.0,
             margin_m: 10.0,
         };
-        assert_eq!(near.visibility_range().start_margin, 0.0..9.0);
+        assert!(std::panic::catch_unwind(|| near.visibility_range()).is_err());
+        let overlapping = ScatterRange::Dithered {
+            start_m: 30.0,
+            end_m: 35.0,
+            margin_m: 10.0,
+        };
+        assert!(std::panic::catch_unwind(|| overlapping.visibility_range()).is_err());
+        // At the limits they hold: a start band ending where the end band begins, and one
+        // starting at the camera.
+        let tight = ScatterRange::Dithered {
+            start_m: 5.0,
+            end_m: 15.0,
+            margin_m: 10.0,
+        }
+        .visibility_range();
+        assert_eq!(
+            (tight.start_margin, tight.end_margin),
+            (0.0..10.0, 10.0..20.0)
+        );
         // Abrupt is Bevy's abrupt range from the camera.
         assert!(
             ScatterRange::Abrupt(400.0).visibility_range() == VisibilityRange::abrupt(0.0, 400.0)
@@ -1090,6 +1132,38 @@ mod tests {
         for &e in pool.slots() {
             assert!(*app.world().get::<VisibilityRange>(e).unwrap() == l);
         }
+    }
+
+    /// A pool may grow in smaller chunks (a plant tile holds tens of plants, not thousands):
+    /// 100 instances in chunks of 64 take two, and the default stays 1,024.
+    #[test]
+    fn a_pool_grows_in_its_own_chunks() {
+        let (mut app, _) = scatter_app();
+        let world = app.world_mut();
+        let mesh = world.resource_mut::<Assets<Mesh>>().add(Cuboid::default());
+        let material = world
+            .resource_mut::<Assets<ScatterMaterial>>()
+            .add(scatter_material(
+                &Handle::default(),
+                test_look(),
+                &ScatterWater::default(),
+            ));
+        let pool = ScatterPool::new(vec![mesh], material, ScatterRange::Abrupt(100.0));
+        assert_eq!(pool.chunk(), SCATTER_POOL_CHUNK);
+        let set = world
+            .spawn((
+                ScatterSet::empty(ScatterKind::Boulders),
+                pool.with_chunk(64),
+            ))
+            .id();
+        let want = instances(100, 7);
+        show(&mut app, set, &want);
+        settle(&mut app, set, 2);
+        assert_eq!(
+            app.world().get::<ScatterPool>(set).unwrap().slots().len(),
+            128
+        );
+        assert_draws(&mut app, set, &want);
     }
 
     #[test]

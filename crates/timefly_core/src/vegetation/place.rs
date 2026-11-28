@@ -1,0 +1,413 @@
+//! The plants of a tile (M4 design §5.2–§5.4, plan Task 9): a pure function of the lattice
+//! cells, the era, the region grid's fields at each point and the seed.
+//!
+//! [`place_tile`] walks a class's lattice cells in a region-local [`TileRect`]
+//! ([`lattice_cells`]) and decides each one ([`TilePlacer`] does the same in bounded steps, for
+//! the web's time box):
+//!
+//! 1. **The texel's categories.** The biome (surface byte 0, already the era's effective
+//!    climate biome where Task 4 applies) and the continent (ecology byte 1) are categories, so
+//!    they are not interpolated: the cell picks one of the four bilinear taps with probability
+//!    its bilinear weight (and the inner or apron field by the blend weight), from its own seed.
+//!    A biome edge then dithers across its texel as the painted colour blends across it, and the
+//!    plants' aggregate follows the paint (design §5.2).
+//! 2. **The keep test.** `seed_unit(seed, KEEP) < per_ha × area_ha × factor`: `per_ha` from
+//!    [`plant_mix`], `area_ha` the cell's own ground area ([`LatticeCell::area_m2`]; a cube-face
+//!    corner's cells are a fifth of a centre's, so the nominal cell area would grow five times
+//!    the plants there), and `factor` [`ground_factor`] of the slope (central differences of
+//!    [`blended_height_m`] a metre either side), the ice byte, the height, the snowline (from the
+//!    point's paleolatitude, the era's sea-level anomaly and the picked texel's dryness raise),
+//!    the riparian byte and the effective biome. The continuous bytes are read bilinearly and
+//!    blended between the fields as the heights are.
+//! 3. **The kind** by its share, from another seed stream, and its height uniformly in the
+//!    kind's range from a third; the yaw from a fourth.
+//! 4. **Water.** A point in drawn water (`blended_surface_m > blended_height_m + 0.05`) grows
+//!    nothing. Microbial mats and the early stalked plants grow only within [`SHORE_REACH_M`] of
+//!    drawn water ([`near_drawn_water`]).
+//! 5. **Seating.** The base stands on the full-detail drawn ground (`drawn_ground_m(.., 0)`), set
+//!    [`PLANT_EMBED`] of its height into it. Up close, where it matters, the drawn ground
+//!    converges to it; further out a coarser ring drops the relief octaves it cannot resolve, so
+//!    a plant may float or sink by at most their amplitude there (the
+//!    `plants_seat_within_tolerance_on_every_ring` test bounds it).
+//!
+//! **Determinism.** Every input is a function of the cell (its direction and seed), the era and
+//! the grid's fields at the point; nothing depends on the order tiles are placed in, frame
+//! timing or the render origin. Two overlapping regions list the same cells with the same seeds
+//! and directions bit for bit (ruling R2), and read fields that agree to their interpolation:
+//! their texel lattices never coincide on the sphere, so a cell whose keep value lies between
+//! the two regions' probabilities, or on a category edge, may differ between them
+//! (`overlapping_regions_grow_the_same_plants` checks that every difference is such a cell).
+//! The heights differ by the detail relief, which is anchored to each region's own lattice
+//! (ruling R1).
+
+use bevy_math::DVec3;
+
+use crate::deep_time::YearsBp;
+use crate::terrain::{
+    LodSettings, blend_weight, blended_height_m, blended_surface_m, drawn_ground_m, taps,
+};
+use crate::vegetation::continent::Continent;
+use crate::vegetation::kinds::{PlantKind, SizeClass};
+use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
+use crate::vegetation::mix::{ground_factor, plant_mix};
+use crate::vegetation::params::RIPARIAN_GAIN;
+use crate::worldgen::biome::{
+    BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
+};
+use crate::worldgen::frame::FrameBasis;
+use crate::worldgen::generate::ecology::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
+use crate::worldgen::generate::{Field, RegionGrid, decode_snowline_raise};
+
+/// A plant's base is set this share of its height into the drawn ground.
+pub const PLANT_EMBED: f32 = 0.03;
+/// A point whose drawn surface stands more than this above its ground is in drawn water (m).
+pub const DRAWN_WATER_M: f32 = 0.05;
+/// Microbial mats and early stalked plants grow only this near drawn water (m).
+pub const SHORE_REACH_M: f64 = 20.0;
+
+/// The seed streams of a cell's decisions ([`seed_unit`]; the jitter uses 0 and 1).
+pub const STREAM_KEEP: u32 = 2;
+pub const STREAM_KIND: u32 = 3;
+pub const STREAM_HEIGHT: u32 = 4;
+pub const STREAM_YAW: u32 = 5;
+/// Which field (inner or apron) the categories come from, by the blend weight...
+pub const STREAM_FIELD: u32 = 6;
+/// ...and which of its four bilinear taps, by their weights.
+pub const STREAM_TAP: u32 = 7;
+
+/// A class's tile side (m): tiles are squares aligned to multiples of it in region-local
+/// metres (plan Global Constraints).
+pub fn class_tile_m(class: SizeClass) -> f64 {
+    match class {
+        SizeClass::Tree => 256.0,
+        SizeClass::Shrub => 64.0,
+        SizeClass::Ground => 16.0,
+        SizeClass::Boulder => 128.0,
+    }
+}
+
+/// What placement reads: the region grid, its frame, the terrain's LOD lattice (for the drawn
+/// ground) and the era's age.
+#[derive(Copy, Clone, Debug)]
+pub struct PlantField<'a> {
+    pub grid: &'a RegionGrid,
+    pub basis: FrameBasis,
+    pub settings: LodSettings,
+    pub age: YearsBp,
+}
+
+impl<'a> PlantField<'a> {
+    /// The field of `grid` at its own snapshot, drawn on `settings`.
+    pub fn new(grid: &'a RegionGrid, settings: LodSettings) -> PlantField<'a> {
+        PlantField {
+            grid,
+            basis: grid.spec.frame().basis(),
+            settings,
+            age: grid.spec.snapshot,
+        }
+    }
+}
+
+/// One placed plant: its kind, its base (region-local metres; `y` the seated height), its
+/// height (m; a boulder's radius), its turn about `+y` (radians), its cell's seed, and the
+/// biome and era its colours come from.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Plant {
+    pub kind: PlantKind,
+    pub local_m: DVec3,
+    pub height_m: f32,
+    pub yaw: f32,
+    pub seed: u32,
+    pub biome: BiomeClass,
+    pub era: VegetationEra,
+}
+
+/// The plants of `class` whose lattice points fall in `tile` (module docs), in lattice order.
+pub fn place_tile(field: &PlantField, class: SizeClass, tile: TileRect) -> Vec<Plant> {
+    let mut placer = TilePlacer::new(field, class, tile);
+    while !placer.step(field, usize::MAX) {}
+    placer.finish()
+}
+
+/// [`place_tile`] in bounded steps: [`step`](Self::step) decides at most a given number of
+/// cells, so the web's time-boxed placement never spends more than a few cells past its budget.
+/// The same tile gives the same plants however it is stepped.
+pub struct TilePlacer {
+    class: SizeClass,
+    cells: Box<dyn Iterator<Item = LatticeCell> + Send + Sync>,
+    plants: Vec<Plant>,
+    done: bool,
+}
+
+impl std::fmt::Debug for TilePlacer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TilePlacer")
+            .field("class", &self.class)
+            .field("plants", &self.plants.len())
+            .field("done", &self.done)
+            .finish()
+    }
+}
+
+impl TilePlacer {
+    /// Starts placing `class` in `tile`.
+    pub fn new(field: &PlantField, class: SizeClass, tile: TileRect) -> TilePlacer {
+        TilePlacer {
+            class,
+            cells: Box::new(lattice_cells(&field.basis, tile, class.cell_m())),
+            plants: Vec::new(),
+            done: false,
+        }
+    }
+
+    /// Decides up to `max_cells` more cells; true once every cell is decided.
+    pub fn step(&mut self, field: &PlantField, max_cells: usize) -> bool {
+        if self.done {
+            return true;
+        }
+        for _ in 0..max_cells {
+            let Some(cell) = self.cells.next() else {
+                self.done = true;
+                break;
+            };
+            if let Some(p) = decide(field, self.class, &cell).plant {
+                self.plants.push(p);
+            }
+        }
+        self.done
+    }
+
+    /// Whether every cell is decided.
+    pub fn done(&self) -> bool {
+        self.done
+    }
+
+    /// The plants so far (all of them once [`done`](Self::done)).
+    pub fn finish(self) -> Vec<Plant> {
+        self.plants
+    }
+}
+
+/// What a cell's decision rests on, for the tests that explain a difference between regions.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(crate) struct Decision {
+    pub biome: BiomeClass,
+    pub continent: Continent,
+    /// The keep test's probability (`per_ha × area_ha × factor`; 0 where nothing grows; its
+    /// upper bound where the keep value already exceeds that, unless asked for exactly).
+    pub p: f64,
+    /// The cell's keep value: it grows where `keep < p`.
+    pub keep: f64,
+    pub kind: Option<PlantKind>,
+    pub in_water: bool,
+    /// Whether the point is near drawn water (only asked for shore kinds).
+    pub near_water: Option<bool>,
+    pub plant: Option<Plant>,
+}
+
+/// Decides one cell (module docs).
+pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -> Decision {
+    decide_cell(field, class, cell, false)
+}
+
+/// [`decide`], with `exact_p` reading the ground rules even where the keep value already
+/// exceeds the largest probability they allow (the tests sum the exact probabilities).
+pub(crate) fn decide_cell(
+    field: &PlantField,
+    class: SizeClass,
+    cell: &LatticeCell,
+    exact_p: bool,
+) -> Decision {
+    let grid = field.grid;
+    let seed = cell.seed;
+    let mut d = Decision {
+        biome: BiomeClass::IceCap,
+        continent: Continent::Unknown,
+        p: 0.0,
+        keep: seed_unit(seed, STREAM_KEEP),
+        kind: None,
+        in_water: false,
+        near_water: None,
+        plant: None,
+    };
+    let Some((x, z)) = field.basis.dir_to_local(cell.dir) else {
+        return d;
+    };
+    // The texel's categories.
+    let (f, i) = pick_texel(grid, x, z, seed);
+    let era = vegetation_era(field.age);
+    let Some(biome) = BiomeClass::from_u8(f.surface[i][0]) else {
+        return d;
+    };
+    let biome = effective_biome(era, biome);
+    let continent =
+        Continent::from_u8(f.ecology[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+    (d.biome, d.continent) = (biome, continent);
+    let mix = plant_mix(era, biome, continent, field.age, class);
+    if mix.per_ha <= 0.0 {
+        return d;
+    }
+    let expected = f64::from(mix.per_ha) * cell.area_m2(class.cell_m()) / 1e4;
+    // The ground factor is at most the riparian gain's `1 + RIPARIAN_GAIN`: most cells of a
+    // sparse mix are decided before reading anything more.
+    if !exact_p && d.keep >= expected * f64::from(1.0 + RIPARIAN_GAIN) {
+        // `p` is then only bounded: at most this.
+        d.p = expected * f64::from(1.0 + RIPARIAN_GAIN);
+        return d;
+    }
+    // The ground rules.
+    let height = blended_height_m(grid, x, z);
+    let slope = {
+        const E: f64 = 1.0;
+        let dx = blended_height_m(grid, x + E, z) - blended_height_m(grid, x - E, z);
+        let dz = blended_height_m(grid, x, z + E) - blended_height_m(grid, x, z - E);
+        dx.hypot(dz) / (2.0 * E as f32)
+    };
+    let ice = blended_byte(grid, x, z, |f, i| f.surface[i][2]);
+    let riparian = blended_byte(grid, x, z, |f, i| f.ecology[i][ECOLOGY_RIPARIAN]);
+    let paleolat = cell
+        .dir
+        .0
+        .normalize()
+        .y
+        .clamp(-1.0, 1.0)
+        .asin()
+        .to_degrees();
+    let snowline = snowline_with_raise_m(
+        paleolat,
+        grid.spec.sea_level_anomaly_m,
+        decode_snowline_raise(f.surface[i][3]),
+    );
+    let factor = ground_factor(
+        class,
+        slope,
+        ice,
+        f64::from(height),
+        snowline,
+        riparian,
+        biome,
+    );
+    d.p = expected * f64::from(factor);
+    if d.keep >= d.p {
+        return d;
+    }
+    // The kind, by its share.
+    let pick = seed_unit(seed, STREAM_KIND) as f32;
+    let mut acc = 0.0;
+    let entry = mix
+        .entries
+        .iter()
+        .find(|e| {
+            acc += e.share;
+            pick < acc
+        })
+        .or(mix.entries.last())
+        .expect("a mix that grows has entries");
+    d.kind = Some(entry.kind);
+    // Water.
+    if blended_surface_m(grid, x, z) > height + DRAWN_WATER_M {
+        d.in_water = true;
+        return d;
+    }
+    if matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk) {
+        let near = near_drawn_water(grid, x, z);
+        d.near_water = Some(near);
+        if !near {
+            return d;
+        }
+    }
+    // Height, turn and seat.
+    let [lo, hi] = entry.height_m;
+    let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
+    let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
+    let ground = drawn_ground_m(grid, &field.settings, x, z, 0);
+    d.plant = Some(Plant {
+        kind: entry.kind,
+        local_m: DVec3::new(x, f64::from(ground) - f64::from(PLANT_EMBED * height_m), z),
+        height_m,
+        yaw,
+        seed,
+        biome,
+        era,
+    });
+    d
+}
+
+/// The texel a cell's categories come from: the inner or apron field by the blend weight, then
+/// one of its four bilinear taps with probability its weight, both from the cell's seed.
+fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
+    let s = f64::from(blend_weight(grid, x, z));
+    let f = if seed_unit(seed, STREAM_FIELD) < s {
+        &grid.apron
+    } else {
+        &grid.inner
+    };
+    let (idx, fu, fv) = taps(f, x, z);
+    let (fu, fv) = (f64::from(fu), f64::from(fv));
+    let w = [
+        (1.0 - fu) * (1.0 - fv),
+        fu * (1.0 - fv),
+        (1.0 - fu) * fv,
+        fu * fv,
+    ];
+    let u = seed_unit(seed, STREAM_TAP);
+    let mut acc = 0.0;
+    for k in 0..3 {
+        acc += w[k];
+        if u < acc {
+            return (f, idx[k]);
+        }
+    }
+    (f, idx[3])
+}
+
+/// A byte of every texel (`byte(field, index)`, over 255) read bilinearly in each field and
+/// blended between them as [`blended_height_m`] blends heights.
+fn blended_byte(grid: &RegionGrid, x: f64, z: f64, byte: impl Fn(&Field, usize) -> u8) -> f32 {
+    let read = |f: &Field| {
+        let ([i00, i10, i01, i11], fu, fv) = taps(f, x, z);
+        let at = |i: usize| f32::from(byte(f, i)) / 255.0;
+        let top = at(i00) + (at(i10) - at(i00)) * fu;
+        let bottom = at(i01) + (at(i11) - at(i01)) * fu;
+        top + (bottom - top) * fv
+    };
+    let s = blend_weight(grid, x, z);
+    let (hi, ha) = (read(&grid.inner), read(&grid.apron));
+    hi + (ha - hi) * s
+}
+
+/// Probe directions around a point for [`near_drawn_water`].
+const SHORE_PROBES: usize = 16;
+
+/// Whether drawn water lies within [`SHORE_REACH_M`] of local `(x, z)`: the point itself or a
+/// probe on rings at a quarter, half, three quarters and all of the reach, 16 directions each
+/// (the outer ring's probes are under 8 m apart, finer than any drawn river that matters for a
+/// shore plant). A cell whose four taps in each field carry the full water fade (the nearest
+/// water at least 600 m from each texel, so more than the reach from any point between them,
+/// at texels no wider than 1.1 km) is answered without probing.
+pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let far = |f: &Field| {
+        let (idx, _, _) = taps(f, x, z);
+        f.spacing_m() <= 1_150.0 && idx.iter().all(|&i| f.ecology[i][ECOLOGY_WATER_FADE] == 255)
+    };
+    let s = blend_weight(grid, x, z);
+    if far(&grid.inner) && (s == 0.0 || far(&grid.apron)) {
+        return false;
+    }
+    let wet = |px: f64, pz: f64| {
+        blended_surface_m(grid, px, pz) > blended_height_m(grid, px, pz) + DRAWN_WATER_M
+    };
+    if wet(x, z) {
+        return true;
+    }
+    (1..=4).any(|ring| {
+        let r = SHORE_REACH_M * f64::from(ring) / 4.0;
+        (0..SHORE_PROBES).any(|k| {
+            let a = std::f64::consts::TAU * k as f64 / SHORE_PROBES as f64;
+            wet(x + r * a.cos(), z + r * a.sin())
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests;

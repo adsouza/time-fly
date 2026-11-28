@@ -343,3 +343,43 @@ fn cacti_are_ribbed_columns() {
         assert!(hi > 1.08 * lo, "cactus {i}: ribs {lo}..{hi}");
     }
 }
+
+/// A part's every vertex attribute and index as exact bits.
+fn part_bits(p: &Part) -> Vec<u32> {
+    let mut bits = Vec::new();
+    for v in p.positions.iter().chain(&p.normals) {
+        bits.extend(v.to_array().map(f32::to_bits));
+    }
+    for uv in &p.uvs {
+        bits.extend(uv.map(f32::to_bits));
+    }
+    for c in &p.colours {
+        bits.extend(c.map(f32::to_bits));
+    }
+    bits.extend(p.indices.iter().map(|&i| i as u32));
+    bits
+}
+
+/// Building a kind's meshes twice gives the same meshes, bit for bit: positions, normals, UVs,
+/// colours and indices of every part of every variant, for every kind and LOD (Task 8 review).
+/// A variant's layout comes from a seeded generator, never from a global or the clock.
+#[test]
+fn plant_meshes_are_deterministic() {
+    let (first, second) = (every_plant_mesh(), every_plant_mesh());
+    assert_eq!(first.len(), second.len());
+    let mut compared = 0;
+    for ((kind, lod, a), (kind_b, lod_b, b)) in first.iter().zip(&second) {
+        assert_eq!((kind, lod), (kind_b, lod_b));
+        assert_eq!(a.len(), b.len());
+        for (v, (va, vb)) in a.iter().zip(b).enumerate() {
+            let (pa, pb) = (parts(va), parts(vb));
+            assert_eq!(pa.len(), pb.len(), "{kind:?} {lod:?} variant {v}");
+            for ((x, fx), (y, fy)) in pa.iter().zip(&pb) {
+                assert_eq!(fx, fy);
+                assert_eq!(part_bits(x), part_bits(y), "{kind:?} {lod:?} variant {v}");
+                compared += 1;
+            }
+        }
+    }
+    assert!(compared > 60, "{compared} parts");
+}

@@ -161,10 +161,15 @@ pub const CLOSE_BRUSH: f32 = 0.04;
 /// The canopy floor (design §5.3): the close-range ground darkens by up to this share times the
 /// canopy cover, the cheap stand-in for the shade under trees...
 pub const CANOPY_FLOOR_SHADE: f32 = 0.25;
-/// ...only very close: it fades out as the pixel footprint (m) grows from the first value to the
-/// second (fix round 1, ruling R5-5: with the 2 m footprint alone, a 2560-pixel view from 500 m
-/// up darkened the forest nearest the camera, a darker zone moving with it).
-pub const CANOPY_FLOOR_FOOTPRINT_M: [f32; 2] = [0.25, 0.5];
+
+/// ...only where the plants are drawn: the shade fades out with the distance from the camera
+/// over `range_m ± band_m / 2`, the shrubs' range and its crossfade band (ruling R5-6; the shell
+/// passes them, `crate::plants::tiles::canopy_floor_range` in `timefly`), so its edge is where
+/// the understorey's is. A footprint gate (ruling R5-5's first fix) still drew a darker band that
+/// followed a camera 150–300 m up.
+pub fn canopy_floor_fade(distance_m: f32, range_m: f32, band_m: f32) -> f32 {
+    1.0 - smoothstep_f32(range_m - 0.5 * band_m, range_m + 0.5 * band_m, distance_m)
+}
 
 /// What the close-range colour does to a pixel's colour ([`close_range_tint`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -193,8 +198,10 @@ pub struct CloseRange {
 ///          + CLOSE_BRUSH × n16
 /// k      = fade × (1 − snow)
 /// factor = 1 + k × (litter × CLOSE_LITTER + value)         (per channel)
-/// shade  = CANOPY_FLOOR_SHADE × cover × fade × (1 − smoothstep(0.25, 0.5, footprint))
+/// shade  = CANOPY_FLOOR_SHADE × cover × fade × canopy
 /// ```
+///
+/// `canopy` is [`canopy_floor_fade`] of the pixel's distance from the camera.
 #[allow(clippy::too_many_arguments)]
 pub fn close_range_tint(
     cell: [u32; 2],
@@ -205,6 +212,7 @@ pub fn close_range_tint(
     rock: f32,
     snow: f32,
     relief: f32,
+    canopy: f32,
 ) -> CloseRange {
     let fade =
         (1.0 - smoothstep_f32(
@@ -238,15 +246,7 @@ pub fn close_range_tint(
     let k = fade * (1.0 - snow);
     CloseRange {
         factor: CLOSE_LITTER.map(|l| 1.0 + k * (litter * l + value)),
-        shade: CANOPY_FLOOR_SHADE
-            * cover
-            * fade
-            * (1.0
-                - smoothstep_f32(
-                    CANOPY_FLOOR_FOOTPRINT_M[0],
-                    CANOPY_FLOOR_FOOTPRINT_M[1],
-                    footprint_m,
-                )),
+        shade: CANOPY_FLOOR_SHADE * cover * fade * canopy,
     }
 }
 

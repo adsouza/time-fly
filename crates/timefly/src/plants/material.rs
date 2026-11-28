@@ -341,7 +341,7 @@ impl Plugin for PlantMaterialPlugin {
 }
 
 /// The systems without the render plugin and shader, for headless tests.
-pub(crate) fn add_plant_material_systems(app: &mut App) {
+pub fn add_plant_material_systems(app: &mut App) {
     add_scatter_pool_systems::<PlantMaterial>(app);
 }
 
@@ -372,13 +372,21 @@ mod tests {
         assert!((BiomeClass::ALL.len() as u32) <= 16 && (VegetationEra::ALL.len() as u32) <= 8);
         assert_eq!(plant_tag_parts(15 << 27), None);
         assert_eq!(plant_tag_parts(7 << 24), None);
-        // The shader reads it the same way, and the shape (seed bits 12..23) is the seed's.
+        // The shader reads it the same way, clamping to the last biome and era (so a new biome
+        // or era fails here until the shader's clamp follows), and the shape (seed bits 12..23)
+        // is the seed's.
         for line in [
-            "let biome = min(tag >> 27u, 11u);",
-            "let era = min((tag >> 24u) & 7u, 5u);",
-            "let seed = tag & 0xFFFFFFu;",
+            format!(
+                "let biome = min(tag >> 27u, {}u);",
+                BiomeClass::ALL.len() - 1
+            ),
+            format!(
+                "let era = min((tag >> 24u) & 7u, {}u);",
+                VegetationEra::ALL.len() - 1
+            ),
+            "let seed = tag & 0xFFFFFFu;".to_string(),
         ] {
-            assert!(PLANTS_WESL.contains(line), "{line}");
+            assert!(PLANTS_WESL.contains(&line), "{line}");
         }
         let i = crate::scatter::ScatterInstance {
             translation: Vec3::ZERO,

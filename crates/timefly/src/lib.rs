@@ -206,7 +206,7 @@ pub fn app(session: &Session) -> App {
             water::WaterPlugin,
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
-            plants::PlantMaterialPlugin,
+            plants::PlantPlugin,
         ),
         terrain::warmup::RegionWarmupPlugin,
         GlobeFlightPlugin,

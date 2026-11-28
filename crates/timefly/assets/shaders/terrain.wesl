@@ -74,6 +74,9 @@ struct TerrainLook {
     // xyz: the unit direction toward the region's sun (REGION_SUN_DIRECTION), for
     // bound_dune_tilt; w: 0.
     sun: vec4<f32>,
+    // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
+    // it fades out over (m: their crossfade band). zw: unused.
+    plants: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
@@ -480,11 +483,18 @@ const CLOSE_GRAIN: f32 = 0.1;
 const CLOSE_SPECKLE: f32 = 0.16;
 const CLOSE_BRUSH: f32 = 0.04;
 // The canopy floor (design §5.3): up to this much darker times the canopy cover, inside the same
-// fade, the cheap stand-in for the shade under trees.
+// fade, the cheap stand-in for the shade under trees...
 const CANOPY_FLOOR_SHADE: f32 = 0.25;
-// ...only very close: it fades out as the footprint grows over these (m), so a high camera's
-// nearest forest does not darken into a disc that follows it (fix round 1, ruling R5-5).
-const CANOPY_FLOOR_FOOTPRINT_M = vec2<f32>(0.25, 0.5);
+
+// ...only where the plants are drawn: it fades out with the distance from the camera over the
+// shrubs' range and crossfade band (look.plants.xy), so its edge is where the understorey's is
+// (ruling R5-6; a footprint gate drew a darker band following a camera 150-300 m up).
+// `timefly_core::terrain::detail::canopy_floor_fade`.
+fn canopy_floor_fade(distance: f32) -> f32 {
+    return 1.0 - smoothstep(
+        look.plants.x - 0.5 * look.plants.y, look.plants.x + 0.5 * look.plants.y, distance,
+    );
+}
 
 struct CloseRange {
     // The colour's per-channel factor (mean about 1 over a texel).
@@ -504,6 +514,7 @@ fn close_range(
     rock: f32,
     snow: f32,
     relief: f32,
+    canopy: f32,
 ) -> CloseRange {
     // Fading in with the pixel's footprint and, like the relief, with its LOD: only where some
     // relief is drawn (within about a kilometre of a low camera), which also bounds its cost.
@@ -523,8 +534,7 @@ fn close_range(
     let k = fade * (1.0 - snow);
     return CloseRange(
         vec3<f32>(1.0) + k * (litter * CLOSE_LITTER + vec3<f32>(value)),
-        CANOPY_FLOOR_SHADE * cover * fade
-            * (1.0 - smoothstep(CANOPY_FLOOR_FOOTPRINT_M.x, CANOPY_FLOOR_FOOTPRINT_M.y, footprint)),
+        CANOPY_FLOOR_SHADE * cover * fade * canopy,
     );
 }
 
@@ -541,8 +551,8 @@ struct Paint {
 // The painted albedo (linear) at xz for the height of the drawn surface without its detail
 // relief (the morphing mesh, as the beach, mat, snow and desert thresholds have used since M2;
 // the strata read the true surface), the flat-terrain slope (rise over run), the pixel footprint
-// (m), the pixel's whole finest cells and fraction (for the close-range colour) and the relief's
-// coarsest octave weight there.
+// (m), the pixel's whole finest cells and fraction (for the close-range colour), the relief's
+// coarsest octave weight there and the pixel's distance from the camera (m).
 fn paint(
     params: TerrainParams,
     xz: vec2<f32>,
@@ -552,6 +562,7 @@ fn paint(
     cell: vec2<u32>,
     offset: vec2<f32>,
     relief: f32,
+    camera_distance: f32,
 ) -> Paint {
     // The class boundaries come from 1.85 km climate data and read as stair-steps; warping the
     // lookup with two noise scales turns them into ragged, brushy edges (the heights are not
@@ -675,7 +686,7 @@ fn paint(
     // and beaches), speckle on rock (slopes and strata), less under snow; the canopy floor's shade.
     let close = close_range(
         cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach),
-        max(rock, band_weight), snow, relief,
+        max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance),
     );
     c = c * close.factor * (1.0 - close.shade);
     var p: Paint;
@@ -791,7 +802,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief;
     let painted = paint(
         params, xz, height, slope, footprint, cell, offset,
-        detail_coarse_weight(lod_quad, quad),
+        detail_coarse_weight(lod_quad, quad), length(in.world_position.xyz - params.camera.xyz),
     );
     // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by
     // its own slope (which face is lit depends on where the sun stands against the wind). It is
