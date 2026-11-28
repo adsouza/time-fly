@@ -656,9 +656,11 @@ pub(crate) fn apply_fly(
         f64::from(CAMERA_CLEARANCE_M),
     );
     // Render space, recentred on the eye first, so everything drawn this frame shares one
-    // origin. Only the region's own camera moves it: a region held off screen (a preload)
-    // still follows its fly.
-    if origin.recentre(shown.eye.xz()) {
+    // origin (on screen or held off it, the region is drawn around its own camera). Changed
+    // only when it moves.
+    let mut recentred = *origin;
+    if recentred.recentre(shown.eye.xz()) {
+        *origin = recentred;
         debug!(origin_m = ?origin.origin_m, "render origin recentred");
     }
     let want_camera = Transform::from_translation(origin.to_render(shown.eye))
@@ -728,7 +730,7 @@ mod tests {
 
     use super::*;
 
-    fn flat(h: f32) -> impl Fn(f32, f32) -> f32 {
+    fn flat(h: f64) -> impl Fn(f64, f64) -> f64 {
         move |_, _| h
     }
 
@@ -751,18 +753,26 @@ mod tests {
         keys_to_input(&keys)
     }
 
-    fn floor(surface: &impl Fn(f32, f32) -> f32, p: Vec3) -> f32 {
-        surface(p.x, p.z) + CAMERA_CLEARANCE_M
+    /// The clearance and the ceiling in f64, as the fly's height is.
+    const CLEARANCE: f64 = CAMERA_CLEARANCE_M as f64;
+    const CEILING: f64 = CAMERA_CEILING_M as f64;
+    const EDGE: f64 = EDGE_M as f64;
+
+    fn floor(surface: &impl Fn(f64, f64) -> f64, p: DVec3) -> f64 {
+        surface(p.x, p.z) + f64::from(CAMERA_CLEARANCE_M)
     }
 
     /// Steep, rough terrain spanning −5,000 to +8,000 m: two crossed ridgelines, a short-wave
     /// ripple and a cliff, with the parameters from the strategy.
-    fn terrain(a: f32, b: f32, k: f32, cliff: f32) -> impl Fn(f32, f32) -> f32 {
-        move |x: f32, z: f32| {
+    fn terrain(a: f32, b: f32, k: f32, cliff: f32) -> impl Fn(f64, f64) -> f64 {
+        move |x: f64, z: f64| {
+            let (x, z) = (x as f32, z as f32);
             let ridges = (x * k).sin() * (z * k * 1.3 + a).cos();
             let ripple = (x * 0.01 + z * 0.013 + b).sin();
             let step = if x > cliff { 4_000.0 } else { 0.0 };
-            (1_500.0 + 4_500.0 * ridges + 1_500.0 * ripple + step).clamp(-5_000.0, 8_000.0)
+            f64::from(
+                (1_500.0 + 4_500.0 * ridges + 1_500.0 * ripple + step).clamp(-5_000.0, 8_000.0),
+            )
         }
     }
 
@@ -777,9 +787,9 @@ mod tests {
             b in -3.0f32..3.0,
             k in 1e-5f32..2e-3,
             cliff in -200_000.0f32..200_000.0,
-            x in -200_000.0f32..200_000.0,
-            z in -200_000.0f32..200_000.0,
-            above in 0.0f32..60_000.0,
+            x in -200_000.0f64..200_000.0,
+            z in -200_000.0f64..200_000.0,
+            above in 0.0f64..60_000.0,
             yaw in -4.0f32..4.0,
             pitch in -1.5f32..1.5,
             steps in prop::collection::vec(
@@ -793,9 +803,9 @@ mod tests {
             ),
         ) {
             let ground = terrain(a, b, k, cliff);
-            let start = Vec3::new(x, 0.0, z);
-            let y = (floor(&ground, start) + above).min(CAMERA_CEILING_M);
-            let mut state = FlyState { pos_m: Vec3::new(x, y, z), yaw, pitch };
+            let start = DVec3::new(x, 0.0, z);
+            let y = (floor(&ground, start) + above).min(CEILING);
+            let mut state = FlyState { pos_m: DVec3::new(x, y, z), yaw, pitch };
             for ((mx, my, mz), (lx, ly), dt_s, boost) in steps {
                 let step = FlyInput {
                     move_local: Vec3::new(mx, my, mz),
@@ -810,7 +820,7 @@ mod tests {
                 let p = state.pos_m;
                 prop_assert!(p.is_finite(), "{state:?}");
                 prop_assert!(p.y >= floor(&ground, p), "{p} under {}", floor(&ground, p));
-                prop_assert!(p.y <= CAMERA_CEILING_M, "{p} over the ceiling");
+                prop_assert!(p.y <= CEILING, "{p} over the ceiling");
                 let deg = state.pitch.to_degrees();
                 prop_assert!((MIN_PITCH_DEG - 1e-3..=MAX_PITCH_DEG + 1e-3).contains(&deg));
             }
@@ -832,7 +842,11 @@ mod tests {
         };
         let dt = 1.0 / 60.0;
         let throttle = 2.0 / fly_speed(CAMERA_CLEARANCE_M);
-        let next = fly_step(start, input(Vec3::new(0.0, 0.0, -throttle), false, dt), &ground);
+        let next = fly_step(
+            start,
+            input(Vec3::new(0.0, 0.0, -throttle), false, dt),
+            &ground,
+        );
         let moved = next.pos_m - start.pos_m;
         assert!(
             (moved.length() - 2.0 / 60.0).abs() < 1e-6,
@@ -841,10 +855,13 @@ mod tests {
         );
         assert_eq!(next.pos_m.y, 2.5);
 
-        let eye = |s: &FlyState| region_chase_pose(s, |x, z| ground(x, z)).eye;
+        let eye = |s: &FlyState| region_chase_pose(s, &ground).eye;
         let mut origin = crate::render_origin::RenderOrigin::default();
         assert!(origin.recentre(eye(&start).xz()));
-        assert_eq!(origin.origin_m, bevy::math::DVec2::new(150_000.0, -150_000.0));
+        assert_eq!(
+            origin.origin_m,
+            bevy::math::DVec2::new(150_000.0, -150_000.0)
+        );
         let shift = origin.to_render(eye(&next)) - origin.to_render(eye(&start));
         assert!(
             (shift.as_dvec3() - moved).length() < 1e-4,
@@ -857,15 +874,15 @@ mod tests {
         // Level flight north over flat land: the distance covered per second grows with the
         // height, within the cruise limits; the boost multiplies it.
         let forward = Vec3::new(0.0, 0.0, -1.0);
-        let level = |y: f32, boost: bool| {
+        let level = |y: f64, boost: bool| {
             let s = FlyState {
-                pos_m: Vec3::new(0.0, y, 0.0),
+                pos_m: DVec3::new(0.0, y, 0.0),
                 yaw: 0.0,
                 pitch: 0.0,
             };
             let next = fly_step(s, input(forward, boost, 0.1), flat(500.0));
             assert!((next.pos_m.y - y).abs() < 1e-3, "level flight stays level");
-            -(next.pos_m.z - s.pos_m.z) / 0.1
+            (-(next.pos_m.z - s.pos_m.z) / 0.1) as f32
         };
         let low = level(500.0 + 400.0, false);
         let high = level(500.0 + 8_000.0, false);
@@ -877,14 +894,14 @@ mod tests {
         // its floor.
         let basin = fly_step(
             FlyState {
-                pos_m: Vec3::new(0.0, 1_000.0, 0.0),
+                pos_m: DVec3::new(0.0, 1_000.0, 0.0),
                 yaw: 0.0,
                 pitch: 0.0,
             },
             input(forward, false, 0.1),
             flat(-300.0),
         );
-        assert!((-basin.pos_m.z / 0.1 - fly_speed(1_300.0)).abs() < 0.5);
+        assert!((-basin.pos_m.z as f32 / 0.1 - fly_speed(1_300.0)).abs() < 0.5);
         // The limits.
         assert_eq!(fly_speed(0.0), MIN_SPEED_MPS);
         assert_eq!(fly_speed(1.0e6), MAX_SPEED_MPS);
@@ -893,9 +910,9 @@ mod tests {
     #[test]
     fn a_confined_step_stops_at_the_edge_and_climbs_nothing_beyond_it() {
         // Flat inside; a 20 km wall just past the east edge, which a confined fly never reaches.
-        let ground = |x: f32, _z: f32| if x > EDGE_M + 100.0 { 20_000.0 } else { 100.0 };
+        let ground = |x: f64, _z: f64| if x > EDGE + 100.0 { 20_000.0 } else { 100.0 };
         let s = FlyState {
-            pos_m: Vec3::new(EDGE_M - 100.0, 5_000.0, 0.0),
+            pos_m: DVec3::new(EDGE - 100.0, 5_000.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2, // facing east
             pitch: 0.0,
         };
@@ -904,7 +921,7 @@ mod tests {
             ..input(Vec3::new(0.0, 0.0, -1.0), true, 0.1)
         };
         let next = fly_step(s, step, ground);
-        assert_eq!(next.pos_m.x, EDGE_M, "{next:?}");
+        assert_eq!(next.pos_m.x, EDGE, "{next:?}");
         assert_eq!(
             next.pos_m.y, 5_000.0,
             "lifted over ground it never reached: {next:?}"
@@ -912,7 +929,7 @@ mod tests {
         // Unconfined, the same step flies out over the wall.
         let free = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), true, 0.1), ground);
         assert!(
-            free.pos_m.x > EDGE_M + 1_000.0 && free.pos_m.y > 20_000.0,
+            free.pos_m.x > EDGE + 1_000.0 && free.pos_m.y > 20_000.0,
             "{free:?}"
         );
     }
@@ -923,25 +940,26 @@ mod tests {
         // shell keeps the fly inside it (`FlyControls::confined`) except under a hop's cloud.
         let ground = flat(100.0);
         let out = FlyState {
-            pos_m: Vec3::new(EDGE_M + 10_000.0, 5_000.0, -EDGE_M - 4_000.0),
+            pos_m: DVec3::new(EDGE + 10_000.0, 5_000.0, -EDGE - 4_000.0),
             yaw: 0.0,
             pitch: 0.0,
         };
         assert_eq!(fly_step(out, input(Vec3::ZERO, false, 0.1), &ground), out);
         let mut s = FlyState {
-            pos_m: Vec3::new(EDGE_M - 1_000.0, 8_000.0, 0.0),
+            pos_m: DVec3::new(EDGE - 1_000.0, 8_000.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2, // facing east
             pitch: 0.0,
         };
         for _ in 0..20 {
             let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), false, 0.1), &ground);
             assert!(
-                (next.pos_m.x - s.pos_m.x - fly_speed(8_000.0 - 100.0) * 0.1).abs() < 1.0,
+                (next.pos_m.x - s.pos_m.x - f64::from(fly_speed(8_000.0 - 100.0)) * 0.1).abs()
+                    < 1.0,
                 "{next:?}"
             );
             s = next;
         }
-        assert!(s.pos_m.x > EDGE_M + 10_000.0, "{s:?}");
+        assert!(s.pos_m.x > EDGE + 10_000.0, "{s:?}");
     }
 
     #[test]
@@ -973,7 +991,7 @@ mod tests {
         // flies level along the heading even while the view looks down. (M2 flew along the
         // pitched view.)
         let s = FlyState {
-            pos_m: Vec3::new(0.0, 5_000.0, 0.0),
+            pos_m: DVec3::new(0.0, 5_000.0, 0.0),
             yaw: 0.0,
             pitch: -START_PITCH_DEG.to_radians(),
         };
@@ -999,7 +1017,7 @@ mod tests {
     #[test]
     fn forward_flight_is_level_whatever_the_view_pitch() {
         let level = FlyState {
-            pos_m: Vec3::new(0.0, 5_000.0, 0.0),
+            pos_m: DVec3::new(0.0, 5_000.0, 0.0),
             yaw: 0.7,
             pitch: 0.0,
         };
@@ -1020,7 +1038,7 @@ mod tests {
             ] {
                 let moved = fly_step(s, input(m, true, 0.1), flat(0.0)).pos_m - s.pos_m;
                 assert!(moved.y.abs() < 1e-3, "pitch {deg}: {m} moved {moved}");
-                assert!(Vec2::new(moved.x, moved.z).length() > 1.0, "{deg}: {moved}");
+                assert!(moved.xz().length() > 1.0, "{deg}: {moved}");
             }
             // The same ground covered as with a level view.
             let w = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), false, 0.1), flat(0.0));
@@ -1080,8 +1098,8 @@ mod tests {
         let pose = region_chase_pose(&s, |_, _| 0.0);
         // The target sits above the fly on its vertical, so the fly shows below the centre:
         // by the elevation less the look, 5°.
-        assert!(pose.target.y > f64::from(s.pos_m.y), "{pose:?}");
-        let to_fly = (s.pos_m.as_dvec3() - pose.eye).normalize();
+        assert!(pose.target.y > s.pos_m.y, "{pose:?}");
+        let to_fly = (s.pos_m - pose.eye).normalize();
         let to_target = (pose.target - pose.eye).normalize();
         let below = to_fly.angle_between(to_target).to_degrees();
         assert!((below - 5.0).abs() < 1e-3, "{below}");
@@ -1093,25 +1111,26 @@ mod tests {
 
     #[test]
     fn climbing_slows_near_the_ceiling() {
-        let near = |y: f32| FlyState {
-            pos_m: Vec3::new(0.0, y, 0.0),
+        let near = |y: f64| FlyState {
+            pos_m: DVec3::new(0.0, y, 0.0),
             yaw: 0.0,
             pitch: 0.0,
         };
-        let climb = |y: f32| {
+        let climb = |y: f64| {
             fly_step(near(y), input(Vec3::Y, true, 0.1), flat(0.0))
                 .pos_m
                 .y
                 - y
         };
-        let mid = climb(CAMERA_CEILING_M - 2.0 * CEILING_EASE_M);
-        let top = climb(CAMERA_CEILING_M - 0.2 * CEILING_EASE_M);
+        let ease = f64::from(CEILING_EASE_M);
+        let mid = climb(CEILING - 2.0 * ease);
+        let top = climb(CEILING - 0.2 * ease);
         assert!(top < 0.5 * mid, "{top} vs {mid}");
         assert_eq!(
-            fly_step(near(CAMERA_CEILING_M), input(Vec3::Y, true, 0.5), flat(0.0))
+            fly_step(near(CEILING), input(Vec3::Y, true, 0.5), flat(0.0))
                 .pos_m
                 .y,
-            CAMERA_CEILING_M
+            CEILING
         );
     }
 
@@ -1122,9 +1141,9 @@ mod tests {
         use timefly_core::flight::altitudes::{REGION_CLOUD_BAND_M, REGION_CLOUD_BASE_M};
         assert_eq!(CAMERA_CEILING_M, REGION_CLOUD_BASE_M as f32);
         assert_eq!(CEILING_EASE_M, REGION_CLOUD_BAND_M as f32);
-        let trigger = (REGION_CLOUD_BASE_M - 1_000.0) as f32;
+        let trigger = REGION_CLOUD_BASE_M - 1_000.0;
         let mut s = FlyState {
-            pos_m: Vec3::new(0.0, CAMERA_CEILING_M - CEILING_EASE_M, 0.0),
+            pos_m: DVec3::new(0.0, CEILING - f64::from(CEILING_EASE_M), 0.0),
             yaw: 0.0,
             pitch: 0.0,
         };
@@ -1132,28 +1151,28 @@ mod tests {
         let mut reached = None;
         for frame in 0..60 * 30 {
             s = fly_step(s, input(Vec3::Y, false, 1.0 / 60.0), flat(0.0));
-            assert!(s.pos_m.y <= CAMERA_CEILING_M, "{}", s.pos_m);
+            assert!(s.pos_m.y <= CEILING, "{}", s.pos_m);
             if s.pos_m.y >= trigger && reached.is_none() {
                 reached = Some(frame);
             }
         }
         assert!(reached.is_some(), "stuck at {} m", s.pos_m.y);
-        assert_eq!(s.pos_m.y, CAMERA_CEILING_M, "held at the base");
+        assert_eq!(s.pos_m.y, CEILING, "held at the base");
     }
 
     #[test]
     fn a_long_boosted_step_ends_above_a_wall() {
         // A 4 km wall within one boosted half-second step (2.4 km): the camera ends past the
         // wall and above it.
-        let wall = |x: f32, _z: f32| if x > 2_000.0 { 4_000.0 } else { 0.0 };
+        let wall = |x: f64, _z: f64| if x > 2_000.0 { 4_000.0 } else { 0.0 };
         let s = FlyState {
-            pos_m: Vec3::new(0.0, 1_500.0, 0.0),
+            pos_m: DVec3::new(0.0, 1_500.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2,
             pitch: 0.0,
         };
         let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), true, 0.5), wall);
         assert!(next.pos_m.x > 2_000.0, "{next:?}");
-        assert!(next.pos_m.y >= 4_000.0 + CAMERA_CLEARANCE_M, "{next:?}");
+        assert!(next.pos_m.y >= 4_000.0 + CLEARANCE, "{next:?}");
     }
 
     #[test]
@@ -1438,9 +1457,7 @@ mod tests {
         /// The region camera's transform with its translation in region-local metres.
         fn camera(app: &mut App) -> Transform {
             let render = render_camera(app);
-            let origin = *app
-                .world()
-                .resource::<crate::render_origin::RenderOrigin>();
+            let origin = *app.world().resource::<crate::render_origin::RenderOrigin>();
             render.with_translation(origin.to_local(render.translation).as_vec3())
         }
 
@@ -1464,7 +1481,7 @@ mod tests {
             let grid = grid(|_, _| 500.0);
             let agl = 4_000.0;
             let fly = FlyState {
-                pos_m: Vec3::new(1_000.0, 500.0 + agl, -2_000.0),
+                pos_m: DVec3::new(1_000.0, 500.0 + agl, -2_000.0),
                 yaw: 0.3,
                 pitch: -START_PITCH_DEG.to_radians(),
             };
@@ -1474,19 +1491,22 @@ mod tests {
             }
             let cam = camera(&mut app);
             let heading = Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z;
-            let to_fly = fly.pos_m - cam.translation;
+            let to_fly = fly.pos_m.as_vec3() - cam.translation;
             // Behind (along the heading), above, and at the chase distance.
             assert!(to_fly.dot(heading) > 0.0, "{cam:?} is not behind {fly:?}");
-            assert!(cam.translation.y > fly.pos_m.y, "{cam:?} is not above");
+            assert!(
+                cam.translation.y > fly.pos_m.y as f32,
+                "{cam:?} is not above"
+            );
             let d = to_fly.length();
-            let want = CHASE_DISTANCE_PER_AGL as f32 * agl;
+            let want = (CHASE_DISTANCE_PER_AGL * agl) as f32;
             assert!((d - want).abs() < 1e-3 * want, "distance {d} vs {want}");
             let rise = (-to_fly.y).atan2(to_fly.dot(heading)).to_degrees();
             assert!((rise - CHASE_ELEVATION_DEG as f32).abs() < 0.05, "{rise}");
             // No roll, and the fly is in view: on the view's vertical centre line, below the
             // centre by the elevation less the look-down pitch.
             assert!(cam.right().y.abs() < 1e-5, "the camera rolled: {cam:?}");
-            let (below, side) = seen(&cam, fly.pos_m);
+            let (below, side) = seen(&cam, fly.pos_m.as_vec3());
             let look = chase_look_pitch_deg(fly.pitch) as f32;
             assert!(side.abs() < 1e-4, "{side}");
             assert!(
@@ -1500,13 +1520,13 @@ mod tests {
             for _ in 0..180 {
                 app.update();
             }
-            let (below, side) = seen(&camera(&mut app), fly.pos_m);
+            let (below, side) = seen(&camera(&mut app), fly.pos_m.as_vec3());
             assert!(below.abs() < 0.05 && side.abs() < 1e-4, "{below} {side}");
             // The fly is drawn where it is, at the scale that holds its size on screen.
             let cam = camera(&mut app);
             let pose = *app.world().resource::<FlyPose>();
             let scale = fly_scale(
-                f64::from((fly.pos_m - cam.translation).length()),
+                (fly.pos_m - cam.translation.as_dvec3()).length(),
                 f64::from(REGION_FOV_DEG.to_radians()),
             ) as f32;
             assert!(
@@ -1515,7 +1535,7 @@ mod tests {
             );
             let bob = crate::creature::HOVER_AMPLITUDE * scale;
             assert!(
-                (pose.translation - fly.pos_m).length() <= bob + 1e-2,
+                (pose.translation - fly.pos_m.as_vec3()).length() <= bob + 1e-2,
                 "{pose:?}"
             );
             let heading_of = |q: Quat| q * Vec3::NEG_Z;
@@ -1563,7 +1583,10 @@ mod tests {
                 recentres += usize::from(origin != last);
                 last = origin;
                 let behind = (origin.to_local(render) - state.pos_m).xz().length();
-                assert!(behind < 2_000.0, "frame {frame}: the camera is {behind} m away");
+                assert!(
+                    behind < 2_000.0,
+                    "frame {frame}: the camera is {behind} m away"
+                );
             }
             assert!(recentres >= 10, "only {recentres} recentres over 150 km");
         }
@@ -1578,7 +1601,7 @@ mod tests {
         fn the_chase_camera_follows_moves_rigidly_and_turns_smoothly() {
             let grid = grid(|_, _| 0.0);
             let fly = FlyState {
-                pos_m: Vec3::new(0.0, 2_000.0, 0.0),
+                pos_m: DVec3::new(0.0, 2_000.0, 0.0),
                 yaw: 0.0,
                 pitch: -START_PITCH_DEG.to_radians(),
             };
@@ -1586,23 +1609,23 @@ mod tests {
             for _ in 0..10 {
                 app.update();
             }
-            let offset = camera(&mut app).translation - fly.pos_m;
+            let offset = camera(&mut app).translation - fly.pos_m.as_vec3();
             // A move is followed in the same frame: the camera keeps its place behind the fly.
             app.world_mut().resource_mut::<FlyState>().pos_m.z -= 100.0;
             app.update();
             let moved = *app.world().resource::<FlyState>();
-            let now = camera(&mut app).translation - moved.pos_m;
+            let now = camera(&mut app).translation - moved.pos_m.as_vec3();
             assert!((now - offset).length() < 1e-2, "{now} vs {offset}");
             // A turn glides: the camera swings round behind the fly over a few frames, never
             // past the new heading.
             app.world_mut().resource_mut::<FlyState>().yaw = 0.5;
             app.update();
-            let first = bearing(&camera(&mut app), moved.pos_m);
+            let first = bearing(&camera(&mut app), moved.pos_m.as_vec3());
             assert!(first > 0.0 && first < 0.25, "{first}");
             let mut last = first;
             for _ in 0..150 {
                 app.update();
-                let b = bearing(&camera(&mut app), moved.pos_m);
+                let b = bearing(&camera(&mut app), moved.pos_m.as_vec3());
                 assert!(b >= last - 1e-5 && b <= 0.5 + 1e-4, "{b} after {last}");
                 last = b;
             }
@@ -1612,7 +1635,7 @@ mod tests {
             app.update();
             let fly = *app.world().resource::<FlyState>();
             let cam = camera(&mut app);
-            let (below, side) = seen(&cam, fly.pos_m);
+            let (below, side) = seen(&cam, fly.pos_m.as_vec3());
             assert!(
                 (below - 5.0).abs() < 0.05 && side.abs() < 1e-3,
                 "{below} {side}"
@@ -1630,7 +1653,7 @@ mod tests {
             for pitch_deg in [MIN_PITCH_DEG, -START_PITCH_DEG, MAX_PITCH_DEG] {
                 for boost in [false, true] {
                     let mut state = FlyState {
-                        pos_m: Vec3::new(0.0, agl, 60_000.0),
+                        pos_m: DVec3::new(0.0, agl, 60_000.0),
                         yaw: 0.0,
                         pitch: pitch_deg.to_radians(),
                     };
@@ -1638,14 +1661,14 @@ mod tests {
                     for _ in 0..5 {
                         app.update();
                     }
-                    let speed = fly_speed(agl) * if boost { BOOST } else { 1.0 };
+                    let speed = fly_speed(agl as f32) * if boost { BOOST } else { 1.0 };
                     let at_rest =
                         CHASE_ELEVATION_DEG as f32 - chase_look_pitch_deg(state.pitch) as f32;
                     for frame in 0..120 {
-                        state.pos_m.z -= speed * dt;
+                        state.pos_m.z -= f64::from(speed * dt);
                         app.world_mut().insert_resource(state);
                         app.update();
-                        let (below, side) = seen(&camera(&mut app), state.pos_m);
+                        let (below, side) = seen(&camera(&mut app), state.pos_m.as_vec3());
                         let what = format!("pitch {pitch_deg}, boost {boost}, frame {frame}");
                         assert!(
                             below.abs() <= REGION_FOV_DEG / 2.0 - 4.0,
@@ -1671,7 +1694,7 @@ mod tests {
             let slope = |_: f64, z: f64| ((z - 2_000.0) * 4.0).clamp(0.0, 40_000.0) as f32;
             let grid = grid(slope);
             let fly = FlyState {
-                pos_m: Vec3::new(0.0, 20_000.0, 0.0),
+                pos_m: DVec3::new(0.0, 20_000.0, 0.0),
                 yaw: 0.0,
                 pitch: -START_PITCH_DEG.to_radians(),
             };
@@ -1697,7 +1720,7 @@ mod tests {
                 let floor = ground(&grid, cam) + CAMERA_CLEARANCE_M;
                 assert!(cam.y >= floor - 1e-2, "frame {frame}: {cam} under {floor}");
                 // Still a chase camera: back from the fly and above it.
-                let back = cam - state.pos_m;
+                let back = cam - state.pos_m.as_vec3();
                 assert!(
                     back.length() >= CHASE_MIN_DISTANCE_M as f32 && back.y > 0.0,
                     "frame {frame}: {cam} is not chasing {:?}",
@@ -1705,7 +1728,7 @@ mod tests {
                 );
                 // Nothing between the camera and the fly.
                 for k in 1..64 {
-                    let p = cam.lerp(state.pos_m, k as f32 / 64.0);
+                    let p = cam.lerp(state.pos_m.as_vec3(), k as f32 / 64.0);
                     assert!(
                         p.y > ground(&grid, p),
                         "frame {frame}: the slope hides the fly"
@@ -1755,9 +1778,9 @@ mod tests {
             for _ in 0..3_000 {
                 app.update();
                 let p = app.world().resource::<FlyState>().pos_m;
-                frames.push((p, camera(app).translation));
+                frames.push((p.as_vec3(), camera(app).translation));
                 let n = frames.len();
-                if n > 60 && frames[n - 60].0.y == p.y {
+                if n > 60 && frames[n - 60].0.y == p.y as f32 {
                     break;
                 }
             }
@@ -1780,7 +1803,7 @@ mod tests {
                 assert!(h + CAMERA_CLEARANCE_M < floor - 100.0);
             }
             let start = FlyState {
-                pos_m: Vec3::new(0.0, LAKE_M + 2_000.0, 0.0),
+                pos_m: DVec3::new(0.0, f64::from(LAKE_M + 2_000.0), 0.0),
                 yaw: 0.0,
                 pitch: -START_PITCH_DEG.to_radians(),
             };
@@ -1812,7 +1835,7 @@ mod tests {
             assert_eq!(blended_surface_m(&grid, 0.0, 0.0), BASIN_M);
             assert!(blended_water(&grid, 0.0, 0.0).thickness_m < 0.0);
             let start = FlyState::start(&grid);
-            assert_eq!(start.pos_m.y, BASIN_M + CAMERA_START_ALTITUDE_M);
+            assert_eq!(start.pos_m.y, f64::from(BASIN_M + CAMERA_START_ALTITUDE_M));
             let mut app = app(&grid, start);
             let frames = descend(&mut app);
             let floor = BASIN_M + CAMERA_CLEARANCE_M;
@@ -1843,7 +1866,7 @@ mod tests {
                 for _ in 0..90 {
                     let mut f = app.world_mut().resource_mut::<FlyState>();
                     // Straight up or down at the climb keys' full speed.
-                    f.pos_m.y += sign * fly_speed(f.pos_m.y) * dt;
+                    f.pos_m.y += f64::from(sign * fly_speed(f.pos_m.y as f32) * dt);
                     app.update();
                 }
                 app.world().resource::<FlyPose>().pitch_rad

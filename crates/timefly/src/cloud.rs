@@ -43,8 +43,8 @@ use timefly_core::flight::chase::fly_scale;
 use timefly_core::worldgen::biome::{BiomeClass, vegetation_era};
 
 use crate::creature::FlyPose;
-use crate::render_origin::RenderOrigin;
 use crate::globe::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
+use crate::render_origin::RenderOrigin;
 use crate::sky::{RegionSky, sky_tint};
 use crate::terrain::view::{REGION_SUN_COLOR, REGION_SUN_DIRECTION, RegionCamera, TerrainSun};
 use crate::time::GlobeTime;
@@ -889,7 +889,7 @@ mod tests {
                     2_000.0 + 1.5 * (-z - ahead).max(0.0).max(x - beside).max(0.0)
                 };
                 let fly = FlyState {
-                    pos_m: Vec3::new(0.0, 2_000.0 + agl, 0.0),
+                    pos_m: bevy::math::DVec3::new(0.0, f64::from(2_000.0 + agl), 0.0),
                     ..default()
                 };
                 let pose = region_chase_pose(&fly, |x, z| f64::from(ground(x as f32, z as f32)));
@@ -905,7 +905,7 @@ mod tests {
                     format!("region {agl} m, ridge {ahead}, wall {beside}"),
                     t,
                     p,
-                    fly.pos_m,
+                    fly.pos_m.as_vec3(),
                     &ground,
                 );
             }

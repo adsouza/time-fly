@@ -54,6 +54,7 @@ use crate::globe_flight::{
 };
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
+use crate::render_origin::RenderOrigin;
 use crate::terrain::TerrainScene;
 use crate::time::GlobeTime;
 
@@ -232,7 +233,7 @@ impl RegionShot {
     pub fn fly(&self) -> FlyState {
         let [x, y, z] = self.fly_pos_m;
         FlyState {
-            pos_m: Vec3::new(x as f32, y as f32, z as f32),
+            pos_m: DVec3::new(x, y, z),
             yaw: self.yaw_rad as f32,
             pitch: self.pitch_rad as f32,
         }
@@ -240,7 +241,7 @@ impl RegionShot {
 }
 
 /// The camera on screen, in its world's frame (globe: km from the centre, render frame;
-/// region: local metres): the eye, a target one unit ahead along the view, the up vector and
+/// region: local metres, not the render space it is drawn in, `crate::render_origin`): the eye, a target one unit ahead along the view, the up vector and
 /// the rotation itself (`[x, y, z, w]`), so a repro restores it exactly.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CameraShot {
@@ -352,7 +353,7 @@ pub struct ShotInputs<'a> {
 pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
     let place = inputs.place;
     let fly_position = match (place.world, &inputs.region) {
-        (ShotWorld::Region, Some((_, fly))) => fly.pos_m.as_dvec3(),
+        (ShotWorld::Region, Some((_, fly))) => fly.pos_m,
         _ => inputs.globe.position_km(),
     };
     let base = shot_name(&ShotName::of(&place, inputs.utc));
@@ -383,7 +384,7 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
             inner_res: spec.inner_res,
             apron_res: spec.apron_res,
             sea_level_anomaly_m: spec.sea_level_anomaly_m,
-            fly_pos_m: fly.pos_m.as_dvec3().to_array(),
+            fly_pos_m: fly.pos_m.to_array(),
             yaw_rad: f64::from(fly.yaw),
             pitch_rad: f64::from(fly.pitch),
         }),
@@ -679,6 +680,7 @@ struct ShotSources<'w, 's> {
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
     globe_cameras: Query<'w, 's, &'static Transform, With<GlobeCamera>>,
     transforms: Query<'w, 's, &'static Transform>,
+    origin: Option<Res<'w, RenderOrigin>>,
 }
 
 impl ShotSources<'_, '_> {
@@ -686,8 +688,13 @@ impl ShotSources<'_, '_> {
     fn pose(&self, utc: UtcTime) -> Option<ShotPose> {
         let place = self.place.0?;
         let camera = match place.world {
-            ShotWorld::Region => self.transforms.get(self.scene.as_ref()?.camera).ok()?,
-            ShotWorld::Globe => self.globe_cameras.single().ok()?,
+            ShotWorld::Region => {
+                // Drawn in render space; saved in region-local metres.
+                let drawn = self.transforms.get(self.scene.as_ref()?.camera).ok()?;
+                let origin = self.origin.as_deref().copied().unwrap_or_default();
+                drawn.with_translation(origin.to_local(drawn.translation).as_vec3())
+            }
+            ShotWorld::Globe => *self.globe_cameras.single().ok()?,
         };
         let window = self.windows.single().map_or(
             WindowShot {
@@ -709,7 +716,7 @@ impl ShotSources<'_, '_> {
             globe: self.flight.0,
             look_offset_deg: self.look.offset_deg,
             region: self.scene.as_ref().map(|s| (&s.grid.spec, *self.fly)),
-            camera,
+            camera: &camera,
             utc,
             build,
             session_id,
@@ -1040,9 +1047,12 @@ fn restore_shot(
     }
 }
 
+/// Holds the region camera at the shot's pose (saved in region-local metres, drawn in render
+/// space).
 fn hold_region_camera(
     held: Res<HeldCamera>,
     scene: Option<Res<TerrainScene>>,
+    origin: Option<Res<RenderOrigin>>,
     mut transforms: Query<&mut Transform>,
 ) {
     if held.world != ShotWorld::Region {
@@ -1051,7 +1061,9 @@ fn hold_region_camera(
     if let Some(scene) = scene
         && let Ok(mut camera) = transforms.get_mut(scene.camera)
     {
-        camera.set_if_neq(held.transform);
+        let origin = origin.as_deref().copied().unwrap_or_default();
+        let at = origin.to_render(held.transform.translation.as_dvec3());
+        camera.set_if_neq(held.transform.with_translation(at));
     }
 }
 
@@ -1175,7 +1187,7 @@ mod tests {
             )
         };
         let fly = FlyState {
-            pos_m: Vec3::new(12_345.678, 8_100.25, -98_765.43),
+            pos_m: DVec3::new(12_345.678, 8_100.25, -98_765.43),
             yaw: 0.123_456_7,
             pitch: -0.333_333_3,
         };
@@ -1222,7 +1234,7 @@ mod tests {
         assert_eq!(region.spec().sea_level_anomaly_m, -120.123_456_789_012_34);
         assert_eq!(
             region.fly().pos_m,
-            Vec3::new(12_345.678, 8_100.25, -98_765.43)
+            DVec3::new(12_345.678, 8_100.25, -98_765.43)
         );
         assert_eq!(back.fly_position, region.fly_pos_m);
         assert_eq!(back.globe.look_offset_deg, -std::f64::consts::PI);

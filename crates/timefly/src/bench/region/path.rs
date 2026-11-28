@@ -486,7 +486,7 @@ impl BenchPath {
         };
         let y = y.max(follow(pos, MIN_AGL_M));
         FlyState {
-            pos_m: Vec3::new(pos.x, y, pos.y),
+            pos_m: Vec3::new(pos.x, y, pos.y).as_dvec3(),
             yaw,
             pitch,
         }
@@ -587,7 +587,7 @@ mod tests {
             let path = plan(ground);
             let frames = samples(&path, ground);
             for (i, f) in frames.iter().enumerate() {
-                let p = f.pos_m;
+                let p = f.pos_m.as_vec3();
                 assert!(p.is_finite() && f.yaw.is_finite() && f.pitch.is_finite());
                 assert!(
                     p.x.abs() <= FIELD_LIMIT_M && p.z.abs() <= FIELD_LIMIT_M,
@@ -600,7 +600,7 @@ mod tests {
                 assert!((MIN_PITCH_DEG..=MAX_PITCH_DEG).contains(&f.pitch.to_degrees()));
             }
             for (i, w) in frames.windows(2).enumerate() {
-                let (a, b) = (w[0].pos_m, w[1].pos_m);
+                let (a, b) = (w[0].pos_m.as_vec3(), w[1].pos_m.as_vec3());
                 let horizontal = Vec2::new(b.x - a.x, b.z - a.z).length();
                 assert!(horizontal <= 1_500.0, "{i}: {horizontal} m in a frame");
                 assert!((b.y - a.y).abs() <= 1_000.0, "{i}: {a} -> {b}");
@@ -613,7 +613,7 @@ mod tests {
         let path = plan(coastal);
         let start = path.at(0.0, sea(coastal));
         let pose = FlyState {
-            pos_m: Vec3::new(0.0, coastal(0.0, 0.0) + CAMERA_START_ALTITUDE_M, 0.0),
+            pos_m: Vec3::new(0.0, coastal(0.0, 0.0) + CAMERA_START_ALTITUDE_M, 0.0).as_dvec3(),
             ..default()
         };
         assert!(start.pos_m.abs_diff_eq(pose.pos_m, 1e-3), "{start:?}");
@@ -621,21 +621,22 @@ mod tests {
         // The low pass holds 300 m over the highest ground around it.
         for t in [4.0, 8.0, 14.9] {
             let f = path.at(t, sea(coastal));
-            let around = surface_around(&sea(coastal), Vec2::new(f.pos_m.x, f.pos_m.z));
-            assert!(
-                (f.pos_m.y - around - LOW_PASS_AGL_M).abs() < 1e-2,
-                "{t}: {f:?}"
-            );
+            let p = f.pos_m.as_vec3();
+            let around = surface_around(&sea(coastal), Vec2::new(p.x, p.z));
+            assert!((p.y - around - LOW_PASS_AGL_M).abs() < 1e-2, "{t}: {f:?}");
         }
         // The climb tops out at 30 km.
-        assert!((path.at(29.999, sea(coastal)).pos_m.y - CLIMB_TOP_M).abs() < 1.0);
+        assert!((path.at(29.999, sea(coastal)).pos_m.y as f32 - CLIMB_TOP_M).abs() < 1.0);
         // The run follows the coast: the ground under it stays near sea level.
         for t in [37.0, 40.0, 44.9] {
-            let p = path.at(t, sea(coastal)).pos_m;
+            let p = path.at(t, sea(coastal)).pos_m.as_vec3();
             assert!(coastal(p.x, p.z).abs() < 400.0, "{t}: {p}");
         }
         // The sweep ends at the field's edge in the coast's direction (east).
-        let end = path.at(4.0 * SEGMENT_SECS - 1e-3, sea(coastal)).pos_m;
+        let end = path
+            .at(4.0 * SEGMENT_SECS - 1e-3, sea(coastal))
+            .pos_m
+            .as_vec3();
         assert!((end.x - FIELD_LIMIT_M).abs() < 1.0, "{end}");
         assert_eq!(Segment::at(0.0), Segment::LowPass);
         assert_eq!(Segment::at(15.0), Segment::Climb);
@@ -690,10 +691,13 @@ mod tests {
                 .filter(|(i, _)| Segment::at(*i as f32 / 60.0) == Segment::HighPass)
                 .map(|(_, f)| f)
                 .collect();
-            let top = high.iter().map(|f| f.pos_m.y).fold(f32::MIN, f32::max);
+            let top = high
+                .iter()
+                .map(|f| f.pos_m.y as f32)
+                .fold(f32::MIN, f32::max);
             assert!(top >= 250_000.0, "the high pass tops out at {top} m");
             assert!(
-                high.iter().all(|f| f.pos_m.y < trigger),
+                high.iter().all(|f| (f.pos_m.y as f32) < trigger),
                 "{top} m reaches the climb-out trigger"
             );
         }
@@ -703,7 +707,7 @@ mod tests {
     fn yaw_looks_along_the_direction() {
         for dir in [Vec2::NEG_Y, Vec2::X, Vec2::new(-1.0, 1.0).normalize()] {
             let state = FlyState {
-                pos_m: Vec3::ZERO,
+                pos_m: bevy::math::DVec3::ZERO,
                 yaw: yaw_of(dir),
                 pitch: 0.0,
             };

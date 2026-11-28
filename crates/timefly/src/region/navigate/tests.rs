@@ -1950,7 +1950,7 @@ fn snapshot_change_to_missing_crust_climbs_out() {
     enter(&mut app, &grid(centre, YearsBp(0.0), 500.0));
     assert_eq!(region_state(&app), RegionState::InRegion);
     let start = *app.world().resource::<FlyState>();
-    assert_eq!(start.pos_m, Vec3::new(0.0, 500.0 + 8_000.0, 0.0));
+    assert_eq!(start.pos_m, DVec3::new(0.0, 500.0 + 8_000.0, 0.0));
 
     // 250 Ma: plate 101's crust under the camera no longer exists.
     set_time(&mut app, 250e6);
@@ -1988,7 +1988,7 @@ fn snapshot_change_regenerates_around_the_carried_position() {
     let first = grid(centre, YearsBp(0.0), 500.0);
     enter(&mut app, &first);
     // The camera flies 30 km east and drops to 2,000 m above the 500 m ground.
-    let camera = Vec3::new(30_000.0, 2_500.0, 0.0);
+    let camera = DVec3::new(30_000.0, 2_500.0, 0.0);
     app.world_mut().resource_mut::<FlyState>().pos_m = camera;
 
     set_time(&mut app, 100e6);
@@ -2041,7 +2041,7 @@ fn snapshot_change_regenerates_around_the_carried_position() {
     assert_eq!(phase(&app), NavPhase::Flying);
     // Over the new centre, the same 2,000 m above the (new) ground, the same heading.
     let fly = *app.world().resource::<FlyState>();
-    assert_eq!(fly.pos_m, Vec3::new(0.0, 1_100.0 + 2_000.0, 0.0));
+    assert_eq!(fly.pos_m, DVec3::new(0.0, 1_100.0 + 2_000.0, 0.0));
     assert_eq!(fly.pitch, FlyState::default().pitch);
     assert_eq!(app.world().resource::<Seen>().requests.len(), 1);
 }
@@ -2054,7 +2054,7 @@ fn backspace_climbs_out_over_the_fly() {
     // 20 km east, 35 km north, turned 0.7 rad west of north.
     {
         let mut fly = app.world_mut().resource_mut::<FlyState>();
-        fly.pos_m = Vec3::new(20_000.0, 8_000.0, -35_000.0);
+        fly.pos_m = DVec3::new(20_000.0, 8_000.0, -35_000.0);
         fly.yaw = 0.7;
     }
     let (dir, heading) = fly_on_globe(&RegionFrame { center: centre }, 20_000.0, -35_000.0, 0.7);
@@ -2337,7 +2337,7 @@ fn the_camera_clears_the_terrain_shown_through_a_snapshot_change() {
         ));
         enter(&mut app, &grid(RenderDir(ON_PLATE), YearsBp(0.0), 288.0));
         // 274 m above the ground, 5 km north.
-        app.world_mut().resource_mut::<FlyState>().pos_m = Vec3::new(0.0, 562.0, -5_000.0);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 562.0, -5_000.0);
         app.update();
         set_time(&mut app, 100e6);
         for _ in 0..40 {
@@ -2347,7 +2347,7 @@ fn the_camera_clears_the_terrain_shown_through_a_snapshot_change() {
         let fly = *app.world().resource::<FlyState>();
         assert_eq!(
             fly.pos_m,
-            Vec3::new(0.0, 2_150.0 + 274.0, 0.0),
+            DVec3::new(0.0, 2_150.0 + 274.0, 0.0),
             "after {after}"
         );
         let seen = app.world().resource::<Clearance>();
@@ -2467,7 +2467,7 @@ fn a_snapshot_change_replaces_the_fields_under_the_opaque_cloud() {
             IsDefaultUiCamera,
         ));
         enter(&mut app, &grid(RenderDir(ON_PLATE), YearsBp(0.0), 288.0));
-        app.world_mut().resource_mut::<FlyState>().pos_m = Vec3::new(0.0, 562.0, -5_000.0);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 562.0, -5_000.0);
         app.update();
         set_time(&mut app, 100e6);
         for _ in 0..40 {
@@ -2489,7 +2489,9 @@ struct Drawn {
     phase: NavPhase,
     density: f32,
     region_camera: bool,
+    /// The active camera as drawn (a region's in render space, from `origin`).
     eye: Transform,
+    origin: crate::render_origin::RenderOrigin,
     fov: f32,
     near: f32,
     pose: crate::creature::FlyPose,
@@ -2512,6 +2514,7 @@ fn record_drawn(
     flight: Res<GlobeFlightState>,
     look: Res<GlobeLook>,
     scene: Option<Res<crate::terrain::TerrainScene>>,
+    origin: Option<Res<crate::render_origin::RenderOrigin>>,
     cameras: Query<(
         &Camera,
         &Transform,
@@ -2532,6 +2535,7 @@ fn record_drawn(
         density: density.0,
         region_camera,
         eye: *eye,
+        origin: origin.as_deref().copied().unwrap_or_default(),
         fov,
         near,
         pose: *pose,
@@ -2627,7 +2631,7 @@ fn dive(app: &mut App) -> usize {
     };
     // A stale region pose, which the chase camera glides toward while the region is held.
     *app.world_mut().resource_mut::<FlyState>() = FlyState {
-        pos_m: Vec3::new(5_000.0, 9_000.0, -3_000.0),
+        pos_m: DVec3::new(5_000.0, 9_000.0, -3_000.0),
         yaw: 1.0,
         ..default()
     };
@@ -2666,15 +2670,12 @@ fn the_dive_swaps_worlds_under_the_cloud() {
     assert_pose_follows_the_camera(&frames);
     // The fly at the cloud base, heading north as it did over the globe, at the start pitch;
     // the chase camera exactly at its wanted pose (no glide from the stale one).
-    assert_eq!(
-        at.fly.pos_m,
-        Vec3::new(0.0, REGION_CLOUD_BASE_M as f32, 0.0)
-    );
+    assert_eq!(at.fly.pos_m, DVec3::new(0.0, REGION_CLOUD_BASE_M, 0.0));
     assert!(at.fly.yaw.abs() < 1e-6, "{}", at.fly.yaw);
     assert_eq!(at.fly.pitch, FlyState::default().pitch);
     let want = crate::fly_camera::region_chase_pose(&at.fly, |_, _| 500.0);
-    let want =
-        Transform::from_translation(want.eye.as_vec3()).looking_at(want.target.as_vec3(), Vec3::Y);
+    let want = Transform::from_translation(at.origin.to_render(want.eye))
+        .looking_at(at.origin.to_render(want.target), Vec3::Y);
     assert_transform_near(&at.eye, &want, "the region camera on the swap frame");
     // Then the cloud thins as the fly emerges.
     let flying = first(&frames, swap, |p| *p == NavPhase::Flying);
@@ -2694,7 +2695,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
     app.world_mut().resource_mut::<GlobeLook>().offset_deg = 20.0;
     {
         let mut fly = app.world_mut().resource_mut::<FlyState>();
-        fly.pos_m = Vec3::new(20_000.0, 8_000.0, -35_000.0);
+        fly.pos_m = DVec3::new(20_000.0, 8_000.0, -35_000.0);
         fly.yaw = 0.7;
     }
     for _ in 0..5 {
@@ -2796,15 +2797,15 @@ fn no_ground_is_nearer_than_the_cloud_across_the_swaps() {
     for h in heights {
         let ground = if h >= 100_000.0 { everest_m } else { 0.0 };
         let fly = FlyState {
-            pos_m: Vec3::new(
+            pos_m: DVec3::new(
                 0.0,
-                ground as f32 + h.min(CAMERA_CEILING_M - ground as f32),
+                f64::from(ground as f32 + h.min(CAMERA_CEILING_M - ground as f32)),
                 0.0,
             ),
             ..default()
         };
         let pose = region_chase_pose(&fly, |_, _| ground);
-        let reach = f64::from(DEPTH_PAST_FLY) * (pose.eye - fly.pos_m.as_dvec3()).length();
+        let reach = f64::from(DEPTH_PAST_FLY) * (pose.eye - fly.pos_m).length();
         // Flat ground at `ground`: the nearest point is straight below the eye.
         assert!(
             pose.eye.y - ground > reach,
@@ -2826,7 +2827,7 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
         let old = app.world().resource::<ActiveRegion>().frame;
         {
             let mut fly = app.world_mut().resource_mut::<FlyState>();
-            fly.pos_m = Vec3::new(20_000.0, 8_000.0, -35_000.0);
+            fly.pos_m = DVec3::new(20_000.0, 8_000.0, -35_000.0);
             fly.yaw = 0.7;
         }
         for _ in 0..3 {

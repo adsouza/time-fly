@@ -115,13 +115,13 @@ pub fn region_place(fly: &FlyState, spec: &RegionSpec) -> Place {
         center: spec.center,
     }
     .basis();
-    let (x, z) = (f64::from(fly.pos_m.x), f64::from(fly.pos_m.z));
+    let (x, z) = (fly.pos_m.x, fly.pos_m.z);
     let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
     Place {
         world: ShotWorld::Region,
         lat_deg,
         lon_deg,
-        altitude_m: f64::from(fly.pos_m.y),
+        altitude_m: fly.pos_m.y,
         heading_deg: region_bearing_deg(&frame, x, z, f64::from(fly.yaw)),
         look_pitch_deg: chase_look_pitch_deg(fly.pitch),
         era_years: spec.snapshot.0,
@@ -536,7 +536,7 @@ mod tests {
             1,
         );
         let fly = FlyState {
-            pos_m: Vec3::new(0.0, 8_100.0, 0.0),
+            pos_m: bevy::math::DVec3::new(0.0, 8_100.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2,
             pitch: -20f32.to_radians(),
         };

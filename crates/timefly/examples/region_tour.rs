@@ -137,6 +137,7 @@
 use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
+use bevy::math::DVec3;
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
@@ -161,6 +162,7 @@ use timefly::region::navigate::{NavPhase, Navigation, NavigationSystems, same_re
 use timefly::region::{
     ActiveRegion, CAMERA_START_ALTITUDE_M, RegionEntered, RegionRequested, RegionState,
 };
+use timefly::render_origin::RenderOrigin;
 use timefly::terrain::view::RegionCamera;
 use timefly::terrain::{TerrainScene, WIREFRAME_KEY};
 use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
@@ -400,11 +402,7 @@ fn render_offscreen(
 /// Logs where the scripted flight is, for the report.
 fn log_flight(label: &str, fly: &FlyState, region: Option<&ActiveRegion>, time: &GlobeTime) {
     let ground = region.map_or(0.0, |r| {
-        timefly_core::terrain::blended_height_m(
-            &r.grid,
-            f64::from(fly.pos_m.x),
-            f64::from(fly.pos_m.z),
-        )
+        timefly_core::terrain::blended_height_m(&r.grid, fly.pos_m.x, fly.pos_m.z)
     });
     info!(
         label,
@@ -443,9 +441,10 @@ fn log_wings(label: &str, pose: &FlyPose, camera: &Transform, up: Vec3) {
 }
 
 /// Logs where the fly sits in the chase camera's view: degrees below the view's centre
-/// (negative is above) and sideways.
-fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState) {
-    let to = (fly.pos_m - camera.translation).normalize();
+/// (negative is above) and sideways. The camera is drawn in render space.
+fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState, origin: &RenderOrigin) {
+    let fly_render = origin.to_render(fly.pos_m);
+    let to = (fly_render - camera.translation).normalize();
     let forward = camera.forward().as_vec3();
     let below_deg = (-to.dot(camera.up().as_vec3()))
         .atan2(to.dot(forward))
@@ -455,7 +454,7 @@ fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState) {
         label,
         below_deg,
         side_deg,
-        distance_m = (fly.pos_m - camera.translation).length(),
+        distance_m = (fly_render - camera.translation).length(),
         "region tour chase view"
     );
 }
@@ -474,6 +473,7 @@ fn tour(
         Option<Res<ActiveRegion>>,
         Res<GlobeTime>,
     ),
+    origin: Option<Res<RenderOrigin>>,
     pose: Res<FlyPose>,
     cameras: Query<&Transform, With<RegionCamera>>,
     last_shot: Res<LastShot>,
@@ -482,6 +482,7 @@ fn tour(
     gpu: Option<Res<GpuFrameTime>>,
 ) {
     let (nav, mut fly, region, time) = flight;
+    let origin = origin.as_deref().copied().unwrap_or_default();
     let now = real.elapsed_secs();
     tour.frames += 1;
     if *state.get() == RegionState::Generating {
@@ -517,7 +518,7 @@ fn tour(
                 exit.write(AppExit::error());
                 return;
             }
-            fly.pos_m = Vec3::new(0.0, surface + tour.agl_m, 0.0);
+            fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
                 fly.yaw = -(BUG_HEADING_DEG.to_radians() as f32);
@@ -653,7 +654,7 @@ fn tour(
             let wings = |label: &str| {
                 if let Ok(camera) = cameras.single() {
                     log_wings(label, &pose, camera, Vec3::Y);
-                    log_chase_view(label, camera, &fly);
+                    log_chase_view(label, camera, &fly, &origin);
                 }
             };
             if !tour.shot_taken {
@@ -720,7 +721,7 @@ fn tour(
             if !tour.shot_taken && now - tour.since >= FLIGHT_SHOT_SECS {
                 log_flight(name, &fly, region.as_deref(), &time);
                 if let Ok(camera) = cameras.single() {
-                    log_chase_view(name, camera, &fly);
+                    log_chase_view(name, camera, &fly, &origin);
                 }
                 shoot(&mut commands, &tour, name);
                 tour.shot_taken = true;
@@ -935,11 +936,7 @@ fn log_hop(label: &str, hop: u32, nav: &Navigation, fly: &FlyState, region: Opti
         timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(r.frame.center))
     });
     let ground = region.map_or(0.0, |r| {
-        timefly_core::terrain::blended_height_m(
-            &r.grid,
-            f64::from(fly.pos_m.x),
-            f64::from(fly.pos_m.z),
-        )
+        timefly_core::terrain::blended_height_m(&r.grid, fly.pos_m.x, fly.pos_m.z)
     });
     info!(
         label,
@@ -991,7 +988,7 @@ fn hop_tour(
             };
             let x = timefly_core::flight::hop::EDGE_M - HOP_START_M;
             *fly = FlyState {
-                pos_m: Vec3::new(x, ground(r, x, 0.0) + tour.agl_m, 0.0),
+                pos_m: Vec3::new(x, ground(r, x, 0.0) + tour.agl_m, 0.0).as_dvec3(),
                 yaw: -std::f32::consts::FRAC_PI_2,
                 ..default()
             };
@@ -1060,12 +1057,12 @@ fn hop_tour(
                 let (q, yaw) = timefly_core::flight::hop::carry_pose(
                     &from,
                     &r.frame,
-                    before.pos_m.as_dvec3(),
+                    before.pos_m,
                     before.yaw,
                 );
                 let (x, z) = (q.x as f32, q.z as f32);
                 *fly = FlyState {
-                    pos_m: Vec3::new(x, ground(r, x, z) + tour.agl_m, z),
+                    pos_m: Vec3::new(x, ground(r, x, z) + tour.agl_m, z).as_dvec3(),
                     yaw,
                     pitch: before.pitch,
                 };
@@ -1830,7 +1827,7 @@ mod tests {
             app.update();
             if let Some(y) = expected_y {
                 assert_eq!(app.should_exit(), None);
-                assert_eq!(app.world().resource::<FlyState>().pos_m.y, y);
+                assert_eq!(app.world().resource::<FlyState>().pos_m.y, f64::from(y));
             } else {
                 assert_eq!(app.should_exit(), Some(AppExit::error()));
                 assert!(app.world().resource::<Tour>().frame_ms.is_empty());

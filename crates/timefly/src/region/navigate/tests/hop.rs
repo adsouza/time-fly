@@ -625,7 +625,7 @@ fn the_region_bench_path_never_triggers_a_hop() {
             .map(|k| path.at(k as f32 * dt, surface))
             .collect();
         for (k, w) in samples.windows(2).enumerate() {
-            let xz = |f: &FlyState| Vec2::new(f.pos_m.x, f.pos_m.z);
+            let xz = |f: &FlyState| f.pos_m.xz().as_vec2();
             let p = xz(&w[1]);
             let v = (p - xz(&w[0])) / dt;
             // Native and web (minor 2: the web's `?region-bench` must not preload either).
@@ -818,7 +818,7 @@ fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid
     enter(&mut app, &g);
     drop(g);
     *app.world_mut().resource_mut::<FlyState>() = FlyState {
-        pos_m: Vec3::new(x_m, HOP_GROUND_M + HOP_AGL_M, 0.0),
+        pos_m: DVec3::new(f64::from(x_m), f64::from(HOP_GROUND_M + HOP_AGL_M), 0.0),
         yaw: -std::f32::consts::FRAC_PI_2,
         ..default()
     };
@@ -854,14 +854,14 @@ fn the_hop_swaps_worlds_under_the_cloud() {
     // the player's again).
     let place = |centre: RenderDir, f: &FlyState| {
         RegionFrame { center: centre }
-            .local_to_dir(f64::from(f.pos_m.x), f64::from(f.pos_m.z))
+            .local_to_dir(f.pos_m.x, f.pos_m.z)
             .0
     };
     let moved = place(alps(), &before.fly).angle_between(place(new, &at.fly)) * 6.371e6;
     let flown = crate::fly_camera::MAX_SPEED_MPS * STEP.as_secs_f32();
     assert!(moved <= f64::from(flown) + 1.0, "{moved} m");
     assert!(
-        (at.fly.pos_m.x + NEIGHBOUR_PAST_EDGE_M as f32).abs() < 2.0 * flown,
+        (at.fly.pos_m.x as f32 + NEIGHBOUR_PAST_EDGE_M as f32).abs() < 2.0 * flown,
         "{:?}",
         at.fly
     );
@@ -869,8 +869,8 @@ fn the_hop_swaps_worlds_under_the_cloud() {
     assert!((at.fly.pos_m.y - before.fly.pos_m.y).abs() < 1.0);
     // The chase camera at its wanted pose: no glide from the old region's.
     let want = crate::fly_camera::region_chase_pose(&at.fly, |_, _| f64::from(HOP_GROUND_M));
-    let want =
-        Transform::from_translation(want.eye.as_vec3()).looking_at(want.target.as_vec3(), Vec3::Y);
+    let want = Transform::from_translation(at.origin.to_render(want.eye))
+        .looking_at(at.origin.to_render(want.target), Vec3::Y);
     assert_transform_near(&at.eye, &want, "the region camera on the swap frame");
     // The old grid is gone; the new one is the region's and the scene's.
     assert!(old.upgrade().is_none(), "the old grid is still held");
@@ -907,7 +907,8 @@ fn a_hops_staged_swap_draws_mixed_fields_only_under_the_opaque_cloud() {
             .resource::<crate::terrain::TerrainScene>()
             .fields_pending()
     });
-    app.world_mut().resource_mut::<FlyState>().pos_m.y = HOP_GROUND_M + 300.0 + HOP_AGL_M;
+    app.world_mut().resource_mut::<FlyState>().pos_m.y =
+        f64::from(HOP_GROUND_M + 300.0 + HOP_AGL_M);
     app.init_resource::<FieldFrames>()
         .add_systems(Last, record_fields);
     run_until(&mut app, 600, |a| swapped(&phase(a)));
@@ -1143,7 +1144,7 @@ fn a_failed_hop_turns_the_fly_round_in_its_region() {
     // Facing west now, 10 km inside the east edge (less the frame's flight back in).
     let yaw = (at.fly.yaw - before.fly.yaw).rem_euclid(std::f32::consts::TAU);
     assert!((yaw - std::f32::consts::PI).abs() < 1e-4, "{yaw}");
-    let x = at.fly.pos_m.x;
+    let x = at.fly.pos_m.x as f32;
     assert!(
         x <= EDGE_M - TURN_BACK_INSIDE_M && x > EDGE_M - TURN_BACK_INSIDE_M - 1_100.0,
         "{x}"
@@ -1155,7 +1156,7 @@ fn a_failed_hop_turns_the_fly_round_in_its_region() {
     assert_eq!(app.world().resource::<Seen>().left, 0);
     let end = frames.last().unwrap();
     assert_eq!(end.density, 0.0);
-    assert!(end.fly.pos_m.x < x);
+    assert!((end.fly.pos_m.x as f32) < x);
 }
 
 /// Point 5: a slider change mid-hop. During the lift it waits: the neighbour, generated at the
@@ -1479,7 +1480,9 @@ fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
     let frames = drawn(&app);
     let out: Vec<_> = frames
         .iter()
-        .filter(|f| f.fly.pos_m.x.abs().max(f.fly.pos_m.z.abs()) > EDGE_M && f.density < 1.0)
+        .filter(|f| {
+            f.fly.pos_m.x.abs().max(f.fly.pos_m.z.abs()) > f64::from(EDGE_M) && f.density < 1.0
+        })
         .map(|f| format!("{:?} at {}", f.fly.pos_m, f.density))
         .collect();
     assert!(
@@ -1709,7 +1712,9 @@ fn angled_approaches_hop_in_the_shell() {
     let clear_air = |frames: &[Drawn]| -> Vec<String> {
         frames
             .iter()
-            .filter(|f| f.fly.pos_m.x.abs().max(f.fly.pos_m.z.abs()) > EDGE_M && f.density < 1.0)
+            .filter(|f| {
+                f.fly.pos_m.x.abs().max(f.fly.pos_m.z.abs()) > f64::from(EDGE_M) && f.density < 1.0
+            })
             .map(|f| format!("{:?} at {}", f.fly.pos_m, f.density))
             .collect()
     };
@@ -2210,7 +2215,7 @@ fn a_moment_turned_back_in_the_hold_never_strands_the_fly_in_the_shell() {
     let (mut app, _) = hop_app(100_000, false, EDGE_M - 10_000.0);
     let east = -std::f32::consts::FRAC_PI_2;
     // Far enough out that a frame back in at full speed leaves it out.
-    let out = |a: &App| a.world().resource::<FlyState>().pos_m.x > EDGE_M + 3_000.0;
+    let out = |a: &App| a.world().resource::<FlyState>().pos_m.x > f64::from(EDGE_M + 3_000.0);
     run_until(&mut app, 2_000, out);
     assert!(out(&app));
     let asked = |a: &App| {
@@ -2240,11 +2245,16 @@ fn a_moment_turned_back_in_the_hold_never_strands_the_fly_in_the_shell() {
         app.world().resource::<FlyState>().pos_m,
         app.world().resource::<CloudDensity>().0
     );
-    assert!(turned.x <= EDGE_M, "still out after the turn: {turned:?}");
+    assert!(
+        turned.x <= f64::from(EDGE_M),
+        "still out after the turn: {turned:?}"
+    );
     let frames = drawn(&app);
     let bad: Vec<_> = frames
         .iter()
-        .filter(|f| f.fly.pos_m.x.abs().max(f.fly.pos_m.z.abs()) > EDGE_M && f.density < 1.0)
+        .filter(|f| {
+            f.fly.pos_m.x.abs().max(f.fly.pos_m.z.abs()) > f64::from(EDGE_M) && f.density < 1.0
+        })
         .map(|f| format!("{:?} at {}", f.fly.pos_m, f.density))
         .collect();
     assert!(bad.is_empty(), "{:?}", &bad[..bad.len().min(3)]);

@@ -7,7 +7,10 @@
 //!   and compares the values.
 //! - `wesl_morph_matches_rust` does the same with `assets/shaders/terrain_cdlod.wesl`, the vertex
 //!   math every terrain pass runs, against `timefly_core::terrain`'s `morph_vertex`,
-//!   `blended_height_m` and `curvature_drop_m`, fed through the shell's own buffer packing.
+//!   `blended_height_m` and `curvature_drop_m`, fed through the shell's own buffer packing, from
+//!   three render origins (M4 Task 1): bit for bit near the camera.
+//! - `heights_do_not_depend_on_the_origin`: the same vertices from the three origins have
+//!   bit-identical heights wherever their morph factor is the same.
 //! - `wesl_normal_matches_rust` runs `terrain_normal` (the per-pixel lighting normal, with the
 //!   curvature tilt) against `timefly_core::terrain::surface_normal`.
 //! - `wesl_snowline_matches_rust` runs `snowline.wesl` (with ruling R18's glacial lowering and
@@ -212,11 +215,7 @@ const MORPH_CAMERAS: [[f32; 3]; 5] = [
 
 /// Render origins, as a camera at each point recentres one: the region centre, the whole step
 /// nearest (149 km, −149 km) and a whole step west and south of the centre.
-const MORPH_ORIGINS: [[f64; 2]; 3] = [
-    [0.0, 0.0],
-    [149_000.0, -149_000.0],
-    [-60_937.5, 4_687.5],
-];
+const MORPH_ORIGINS: [[f64; 2]; 3] = [[0.0, 0.0], [149_000.0, -149_000.0], [-60_937.5, 4_687.5]];
 
 /// The origin a camera at `at` recentres the region's to.
 fn render_origin(at: [f64; 2]) -> RenderOrigin {
@@ -311,17 +310,18 @@ fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgp
     texture.create_view(&Default::default())
 }
 
-/// How far the shader's morphed coordinate may sit from `morph_vertex`'s: max(0.1 mm, two f32
-/// ulps of the render-space coordinate).
+/// How far the shader's morphed coordinate may sit from `morph_vertex`'s.
 ///
-/// Ruling R13 allows one ulp at the coordinate because the GPU may fuse a multiply and an add
-/// into one rounding (Metal does). Since Task 1 the coordinate is `(rel − odd·k·2^lod) × quad`,
-/// `rel` the vertex's whole cells from the render origin, so the ulp is of the render-space
-/// position itself: tiny near the camera, an eighth of a metre a thousand kilometres out. The
-/// second ulp covers the morph factor: WGSL allows division and `sqrt` a few ulps of error, and
-/// `k × 2^lod × quad` magnifies that. Unmorphed (`k` 0 or 1) the sequence is exact.
-fn xz_tolerance_m(coordinate: f32) -> f32 {
-    XZ_TOLERANCE_M.max(2.0 * ulp(coordinate))
+/// Since Task 1 the coordinate is `(rel − odd·k·2^lod) × quad`, `rel` the vertex's whole cells
+/// from the render origin. Ruling R13 allows rounding at the coordinate because the GPU may fuse
+/// a multiply and a subtraction into one rounding (Metal does): two ulps of the larger of the
+/// unmorphed position `rel × quad` and the result, at least [`XZ_TOLERANCE_M`]. A partly morphed
+/// odd vertex also carries the morph factor's error: WGSL allows `sqrt` and division a few ulps,
+/// so `k` may be off by about `4 ulp(d) / (end − start)`, which the slide `k × 2^lod × quad`
+/// magnifies. Unmorphed (`k` 0 or 1) none of that applies, and near the camera the sequence is
+/// exact (`EXACT_WITHIN_M`).
+fn xz_tolerance_m(unmorphed: f32, coordinate: f32, slide_per_k_m: f32, k_error: f32) -> f32 {
+    XZ_TOLERANCE_M.max(2.0 * ulp(unmorphed.abs().max(coordinate.abs()))) + slide_per_k_m * k_error
 }
 
 /// One f32 ulp at `v`.
@@ -477,7 +477,8 @@ impl MorphCase {
 }
 
 /// Every camera from every origin, with the same random vertices for a camera whatever the
-/// origin (half of them on a patch edge, where neighbours must agree).
+/// origin (half of them on a patch edge, where neighbours must agree, and a quarter on patches
+/// within [`EXACT_WITHIN_M`] of the camera).
 fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec<MorphCase> {
     let mut rng = SplitMix(0x7F1E_0007);
     let per_camera = MORPH_VERTICES / MORPH_CAMERAS.len();
@@ -485,9 +486,17 @@ fn morph_cases(grid: &RegionGrid, settings: &LodSettings, rig: &MorphRig) -> Vec
     for camera in MORPH_CAMERAS {
         // Selection is region-local (ruling R-P1): the same patches from every origin.
         let patches = select_patches(Vec3::from(camera).as_dvec3(), settings);
+        let near: Vec<u32> = (0..patches.len() as u32)
+            .filter(|&i| footprint_distance_m(camera, &patches[i as usize]) <= EXACT_WITHIN_M)
+            .collect();
+        assert!(!near.is_empty(), "no patch under the camera {camera:?}");
         let queries: Vec<[u32; 4]> = (0..per_camera)
             .map(|k| {
-                let slot = rng.below(patches.len() as u32);
+                let slot = if k % 4 == 3 {
+                    near[rng.below(near.len() as u32) as usize]
+                } else {
+                    rng.below(patches.len() as u32)
+                };
                 let (mut i, mut j) = (rng.below(33), rng.below(33));
                 if k % 2 == 0 {
                     if rng.below(2) == 0 {
@@ -541,14 +550,38 @@ fn wesl_morph_matches_rust() {
         (0.0f32, 0.0f32, 0.0f32, 0.0f32);
     let (mut partial, mut odd, mut apron_far, mut checked) = (0, 0, 0, 0);
     let (mut exact, mut differing) = (0, 0);
+    let quad = settings.finest_quad_m() as f32;
     for case in &cases {
         let camera = case.camera_render();
         let origin_cells = case.origin.cells(&settings);
         for (q, (g, k)) in case.queries.iter().zip(&case.got) {
             let patch = &case.patches[q[2] as usize];
-            let [x, z] = morph_vertex([q[0], q[1]], patch, camera.to_array(), origin_cells, &settings);
+            let [x, z] = morph_vertex(
+                [q[0], q[1]],
+                patch,
+                camera.to_array(),
+                origin_cells,
+                &settings,
+            );
             let near = footprint_distance_m(case.camera, patch) <= EXACT_WITHIN_M;
-            for (gpu, rust) in [(g[0], x), (g[1], z)] {
+            // The unmorphed position, the distance and the morph factor's error bound, as
+            // `morph_vertex` computes them.
+            let first = patch.origin_cells(&settings);
+            let step = 1u32 << patch.lod;
+            let unmorphed = |axis: usize| {
+                let cell = first[axis] + q[axis] * step;
+                (cell as i32 - origin_cells[axis] as i32) as f32 * quad
+            };
+            let (px, pz) = (unmorphed(0) - camera.x, unmorphed(1) - camera.z);
+            let distance = (px * px + camera.y * camera.y + pz * pz).sqrt();
+            let [start, end] = patch.morph_range_m;
+            let k_error = if *k > 0.0 && *k < 1.0 {
+                4.0 * ulp(distance) / (end - start)
+            } else {
+                0.0
+            };
+            for (axis, (gpu, rust)) in [(g[0], x), (g[1], z)].into_iter().enumerate() {
+                let slide_per_k_m = (q[axis] & 1) as f32 * step as f32 * quad;
                 let d = (gpu - rust).abs();
                 if near {
                     assert_eq!(
@@ -561,7 +594,7 @@ fn wesl_morph_matches_rust() {
                     );
                     exact += 1;
                 }
-                let tolerance = xz_tolerance_m(rust);
+                let tolerance = xz_tolerance_m(unmorphed(axis), rust, slide_per_k_m, k_error);
                 assert!(
                     d <= tolerance,
                     "xz: gpu {gpu} vs rust {rust} (diff {d} > {tolerance}) at {q:?} of {patch:?}, \
@@ -615,9 +648,18 @@ fn wesl_morph_matches_rust() {
     );
     let origins = MORPH_ORIGINS.len();
     assert_eq!(checked, MORPH_VERTICES * origins);
-    assert!(partial >= 10 * origins, "only {partial} partly morphed vertices");
-    assert!(odd >= MORPH_VERTICES * origins / 2, "only {odd} odd vertices");
-    assert!(apron_far >= 10 * origins, "only {apron_far} far apron vertices");
+    assert!(
+        partial >= 10 * origins,
+        "only {partial} partly morphed vertices"
+    );
+    assert!(
+        odd >= MORPH_VERTICES * origins / 2,
+        "only {odd} odd vertices"
+    );
+    assert!(
+        apron_far >= 10 * origins,
+        "only {apron_far} far apron vertices"
+    );
     assert!(exact >= 100, "only {exact} coordinates near the camera");
 }
 
@@ -658,9 +700,17 @@ fn heights_do_not_depend_on_the_origin() {
             partial += usize::from(k > 0.0 && k < 1.0);
         }
     }
-    println!("{compared} of {total} vertices compared across the origins, {partial} partly morphed");
-    assert!(compared * 10 >= total * 9, "only {compared} of {total} compared");
-    assert!(partial >= 10, "only {partial} partly morphed vertices compared");
+    println!(
+        "{compared} of {total} vertices compared across the origins, {partial} partly morphed"
+    );
+    assert!(
+        compared * 10 >= total * 9,
+        "only {compared} of {total} compared"
+    );
+    assert!(
+        partial >= 10,
+        "only {partial} partly morphed vertices compared"
+    );
 }
 
 const NORMAL_ENTRY: &str = r#"

@@ -5,7 +5,9 @@
 //! [`surface_normal`] are the Rust reference for the terrain shaders (`terrain_cdlod.wesl`),
 //! which mirror them operation for operation; their doc comments give the exact formulas.
 //!
-//! Units: region local metres, `+x` east, `−z` north, `+y` up, sea level at `y = 0`.
+//! Units: region local metres, `+x` east, `−z` north, `+y` up, sea level at `y = 0`, except
+//! [`morph_vertex`]'s result and camera, which are in the shell's render space (region-local
+//! space less the render origin's `x` and `z`, M4 Task 1).
 
 mod cdlod;
 pub mod drawn;

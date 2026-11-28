@@ -117,20 +117,20 @@ fn bounds_hold_every_displaced_vertex() {
             let cells = origin.cells(&settings);
             let render = origin.to_render(camera);
             for patch in select_patches(camera, &settings) {
-            let aabb = patch_bounds(&patch, range, camera, &origin);
-            let (lo, hi) = (aabb.min(), aabb.max());
-            let n = settings.patch_quads;
-            for (i, j) in [(0, 0), (n, n), (1, n - 1), (n - 1, 1), (n / 2, n / 2 + 1)] {
-                let [x, z] = morph_vertex([i, j], &patch, render.to_array(), cells, &settings);
-                let d = Vec2::new(x - render.x, z - render.z).length();
-                let drop = curvature_drop_m(f64::from(d)) as f32;
-                for h in range {
-                    let p = Vec3::new(x, h - drop, z);
-                    let inside = p.cmpge(Vec3::from(lo) - 1e-3).all()
-                        && p.cmple(Vec3::from(hi) + 1e-3).all();
-                    assert!(inside, "{p} outside {lo:?}..{hi:?} for {patch:?}");
+                let aabb = patch_bounds(&patch, range, camera, &origin);
+                let (lo, hi) = (aabb.min(), aabb.max());
+                let n = settings.patch_quads;
+                for (i, j) in [(0, 0), (n, n), (1, n - 1), (n - 1, 1), (n / 2, n / 2 + 1)] {
+                    let [x, z] = morph_vertex([i, j], &patch, render.to_array(), cells, &settings);
+                    let d = Vec2::new(x - render.x, z - render.z).length();
+                    let drop = curvature_drop_m(f64::from(d)) as f32;
+                    for h in range {
+                        let p = Vec3::new(x, h - drop, z);
+                        let inside = p.cmpge(Vec3::from(lo) - 1e-3).all()
+                            && p.cmple(Vec3::from(hi) + 1e-3).all();
+                        assert!(inside, "{p} outside {lo:?}..{hi:?} for {patch:?}");
+                    }
                 }
-            }
             }
         }
     }

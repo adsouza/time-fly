@@ -296,8 +296,7 @@ fn field_texels_are_whole_finest_cells() {
         (nineteen, 1 << 22, [3_670_016, 1_024], [0, 16_384]),
     ] {
         assert_eq!(s.centre_cells(), centre);
-        for ((size, spacing), [start, per_texel]) in [(inner, inner_cells), (apron, apron_cells)]
-        {
+        for ((size, spacing), [start, per_texel]) in [(inner, inner_cells), (apron, apron_cells)] {
             assert_eq!(
                 s.field_cells(size, spacing),
                 Some(FieldCells { start, per_texel }),
@@ -378,7 +377,11 @@ fn partial_morph_moves_odd_vertices_toward_the_even_neighbour() {
 /// Every pair of selected patches sharing an edge differs by at most one LOD, and both give
 /// the same morphed vertices along the edge, bit for bit, drawn from the render origin
 /// `origin_m` (region-local metres, on the finest grid).
-fn check_shared_edges(cam: DVec3, s: &LodSettings, origin_m: [f64; 2]) -> Result<(), TestCaseError> {
+fn check_shared_edges(
+    cam: DVec3,
+    s: &LodSettings,
+    origin_m: [f64; 2],
+) -> Result<(), TestCaseError> {
     let patches = select_patches(cam, s);
     let quad = s.finest_quad_m();
     let origin = origin_m.map(|o| (o / quad).round() as i64 + i64::from(s.centre_cells()));

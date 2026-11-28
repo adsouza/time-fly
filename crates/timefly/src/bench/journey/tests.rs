@@ -1,4 +1,4 @@
-use bevy::math::{DVec3, Vec2, Vec3};
+use bevy::math::{DVec3, Vec2};
 use timefly_core::flight::altitudes::{DIVE_ALTITUDE_KM, HOP_ALTITUDE_M, REGION_EMERGE_TO_M};
 use timefly_core::flight::globe::{GlobeFlight, globe_fly_step};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
@@ -245,12 +245,12 @@ fn the_globe_keys_fly_to_the_region_and_descend_to_the_dive() {
 
 #[test]
 fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
-    let flat = |_: f32, _: f32| 0.0;
+    let flat = |_: f64, _: f64| 0.0;
     for fps in [60.0_f32, 30.0] {
         for yaw in [0.0, 1.0, std::f32::consts::PI, -2.5, EAST_YAW] {
             // Where the fly emerges: the region's centre at `REGION_EMERGE_TO_M`.
             let mut fly = FlyState {
-                pos_m: Vec3::new(0.0, REGION_EMERGE_TO_M as f32, 0.0),
+                pos_m: DVec3::new(0.0, REGION_EMERGE_TO_M, 0.0),
                 yaw,
                 ..default()
             };
@@ -258,7 +258,7 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
             let mut cruising = false;
             let mut cruise_at = None;
             for frame in 0..(fps as usize * 45) {
-                cruising |= fly.pos_m.y <= CRUISE_AGL_M;
+                cruising |= fly.pos_m.y as f32 <= CRUISE_AGL_M;
                 if cruising && cruise_at.is_none() {
                     cruise_at = Some(frame as f32 / fps);
                 }
@@ -266,7 +266,13 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
                     // The descent is straight down: no travel toward the edge yet.
                     assert_eq!((fly.pos_m.x, fly.pos_m.z), (0.0, 0.0), "{yaw} at {fps} fps");
                 }
-                let keys = region_keys(&NavPhase::Flying, fly.yaw, fly.pos_m.y, cruising, EAST_YAW);
+                let keys = region_keys(
+                    &NavPhase::Flying,
+                    fly.yaw,
+                    fly.pos_m.y as f32,
+                    cruising,
+                    EAST_YAW,
+                );
                 let k = keys_to_input(&held(&keys));
                 let input = FlyInput {
                     move_local: k.move_local,
@@ -283,7 +289,7 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
             assert!(cruise_at < 23.0, "{yaw} at {fps} fps: {cruise_at} s");
             // At the east edge, near the middle of it, facing east, at the cruise height: under
             // the hop's lift, and still at the speed cap.
-            let p = fly.pos_m;
+            let p = fly.pos_m.as_vec3();
             assert!(p.x >= 149_000.0, "{yaw} at {fps} fps: {p}");
             assert!(
                 (CRUISE_AGL_M - 500.0..=CRUISE_AGL_M).contains(&p.y),

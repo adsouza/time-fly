@@ -1712,7 +1712,7 @@ mod hops {
     pub(super) fn fly_east(app: &mut App, speed: f32, step: Duration, done: impl Fn(&App) -> bool) {
         {
             let mut fly = app.world_mut().resource_mut::<FlyState>();
-            fly.pos_m = Vec3::new(EDGE_M - 25_000.0, 3_000.0, 0.0);
+            fly.pos_m = bevy::math::DVec3::new(f64::from(EDGE_M - 25_000.0), 3_000.0, 0.0);
             fly.yaw = -std::f32::consts::FRAC_PI_2;
         }
         app.update();
@@ -1720,7 +1720,7 @@ mod hops {
         while !done(app) {
             let share = phase(app).fly_controls().map_or(0.0, |c| c.horizontal);
             let dx = speed * share * step.as_secs_f32();
-            app.world_mut().resource_mut::<FlyState>().pos_m.x += dx;
+            app.world_mut().resource_mut::<FlyState>().pos_m.x += f64::from(dx);
             app.update();
             assert!(Instant::now() < deadline, "still {:?}", phase(app));
             std::thread::sleep(Duration::from_millis(1));
@@ -1783,7 +1783,7 @@ mod hops {
         );
         assert!(Arc::ptr_eq(&active(&app).grid, &before.grid));
         let fly = *app.world().resource::<FlyState>();
-        assert_eq!(fly.pos_m.x, EDGE_M - 10_000.0);
+        assert_eq!(fly.pos_m.x, f64::from(EDGE_M - 10_000.0));
         assert!(
             (fly.yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-5,
             "{}",

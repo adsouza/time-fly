@@ -39,6 +39,7 @@
 use std::sync::Arc;
 
 use bevy::ecs::system::SystemParam;
+use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
@@ -388,7 +389,7 @@ fn gather_time_change(
     if time == expected {
         return None;
     }
-    let (x, z) = (f64::from(fly.pos_m.x), f64::from(fly.pos_m.z));
+    let (x, z) = (fly.pos_m.x, fly.pos_m.z);
     let ground = blended_surface_m(&region.grid, x, z);
     let camera_dir = region.frame.local_to_dir(x, z);
     let carried = globe.and_then(|g| {
@@ -410,7 +411,7 @@ fn gather_time_change(
     Some(TimeChange {
         to: time,
         carried,
-        agl_m: fly.pos_m.y - ground,
+        agl_m: fly.pos_m.y as f32 - ground,
     })
 }
 
@@ -514,9 +515,7 @@ fn navigate(
         .or(region.map(|r| &r.grid));
     let shown_frame = shown_grid.map(|g| g.spec.frame());
     let p = flies.fly.pos_m;
-    let ground_m = shown_grid.map_or(0.0, |g| {
-        blended_surface_m(g, f64::from(p.x), f64::from(p.z))
-    });
+    let ground_m = shown_grid.map_or(0.0, |g| blended_surface_m(g, p.x, p.z));
 
     // The slider waits during a transition: a change since last frame is queued and put back.
     let (held, slider) = hold_slider(nav.phase.holds_time(), time.years, nav.slider);
@@ -531,7 +530,8 @@ fn navigate(
     let changed = events.2.read().count() > 0;
     let flight = flies.flight.0;
     let pending = world.pending.as_deref().and_then(|p| p.region.as_ref());
-    let xz = Vec2::new(p.x, p.z);
+    // Navigation's rules run in f32: hops and fades need no finer than centimetres.
+    let xz = p.xz().as_vec2();
     let measured = match nav.last_fly_m {
         Some(last) if dt_s > 0.0 => Some((xz - last) / dt_s),
         _ => None,
@@ -542,7 +542,7 @@ fn navigate(
     // the player asks for counts there on that axis, so pressing out of the edge, straight or at
     // an angle (sliding along it), still starts a hop.
     let wish = world.keys.as_deref().map_or(Vec2::ZERO, |k| {
-        wish_mps(&keys_to_input(k), flies.fly.yaw, p.y - ground_m)
+        wish_mps(&keys_to_input(k), flies.fly.yaw, p.y as f32 - ground_m)
     });
     let velocity = velocity_at_edges(xz, measured, wish);
     let inputs = NavInputs {
@@ -570,7 +570,7 @@ fn navigate(
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
         globe_heading: flight.heading,
-        region_height_m: flies.fly.pos_m.y,
+        region_height_m: flies.fly.pos_m.y as f32,
         shown_density: nav.density,
         region_ground_m: ground_m,
         region_pos_m: xz,
@@ -586,14 +586,8 @@ fn navigate(
             .scene
             .as_deref()
             .is_some_and(crate::terrain::TerrainScene::holds_cloud),
-        region_fly: shown_frame.map(|frame| {
-            fly_on_globe(
-                &frame,
-                f64::from(flies.fly.pos_m.x),
-                f64::from(flies.fly.pos_m.z),
-                flies.fly.yaw,
-            )
-        }),
+        region_fly: shown_frame
+            .map(|frame| fly_on_globe(&frame, flies.fly.pos_m.x, flies.fly.pos_m.z, flies.fly.yaw)),
     };
     nav.generating_since = match (state, nav.generating_since) {
         (RegionState::Generating, None) => Some(now_s),
@@ -658,12 +652,12 @@ fn navigate(
     // The cloud from the state after the actions: a swap frame is judged in the new world.
     let after = NavInputs {
         globe_altitude_km: flies.flight.0.altitude_km,
-        region_height_m: flies.fly.pos_m.y,
+        region_height_m: flies.fly.pos_m.y as f32,
         ..inputs
     };
     let density = phase.cloud_density(&after);
     out.cloud.raise(density);
-    let fly_xz = Vec2::new(flies.fly.pos_m.x, flies.fly.pos_m.z);
+    let fly_xz = flies.fly.pos_m.xz().as_vec2();
     if nav.last_fly_m != Some(fly_xz) {
         nav.last_fly_m = Some(fly_xz);
     }
@@ -735,12 +729,12 @@ fn apply_action(
                 let y = (ground + agl_m)
                     .min(CAMERA_CEILING_M)
                     .max(ground + CAMERA_CLEARANCE_M);
-                flies.fly.pos_m = Vec3::new(0.0, y, 0.0);
+                flies.fly.pos_m = DVec3::new(0.0, f64::from(y), 0.0);
             }
         }
         NavAction::PlaceInRegion { yaw, height_m } => {
             *flies.fly = FlyState {
-                pos_m: Vec3::new(0.0, height_m, 0.0),
+                pos_m: DVec3::new(0.0, f64::from(height_m), 0.0),
                 yaw,
                 ..default()
             };
@@ -772,9 +766,9 @@ fn apply_action(
             let dy = vertical_mps * ease.dt_s;
             if ease.region_shown {
                 let p = flies.fly.pos_m;
-                let y = (p.y + dy)
-                    .min(CAMERA_CEILING_M)
-                    .max(ease.ground_m + CAMERA_CLEARANCE_M);
+                let y = (p.y + f64::from(dy))
+                    .min(f64::from(CAMERA_CEILING_M))
+                    .max(f64::from(ease.ground_m + CAMERA_CLEARANCE_M));
                 if y != p.y {
                     flies.fly.pos_m.y = y;
                 }
@@ -800,9 +794,11 @@ fn apply_action(
             out.cancels.write(RegionPreloadCancelled);
         }
         NavAction::LiftTo { height_m } => {
-            let y = height_m
-                .min(CAMERA_CEILING_M)
-                .max(ease.ground_m + CAMERA_CLEARANCE_M);
+            let y = f64::from(
+                height_m
+                    .min(CAMERA_CEILING_M)
+                    .max(ease.ground_m + CAMERA_CLEARANCE_M),
+            );
             if y != flies.fly.pos_m.y {
                 flies.fly.pos_m.y = y;
             }
@@ -813,12 +809,12 @@ fn apply_action(
                 return;
             };
             let p = flies.fly.pos_m;
-            let (q, yaw) = carry_pose(&old.frame, &new.frame, p.as_dvec3(), flies.fly.yaw);
+            let (q, yaw) = carry_pose(&old.frame, &new.frame, p, flies.fly.yaw);
             let ground = blended_surface_m(&new.grid, q.x, q.z);
-            let y = (ground + (p.y - ease.ground_m))
-                .min(CAMERA_CEILING_M)
-                .max(ground + CAMERA_CLEARANCE_M);
-            flies.fly.pos_m = Vec3::new(q.x as f32, y, q.z as f32);
+            let y = (f64::from(ground) + (p.y - f64::from(ease.ground_m)))
+                .min(f64::from(CAMERA_CEILING_M))
+                .max(f64::from(ground + CAMERA_CLEARANCE_M));
+            flies.fly.pos_m = DVec3::new(q.x, y, q.z);
             flies.fly.yaw = yaw;
             reset_fly_chase(flies);
             out.swaps.write(RegionSwapRequested);
@@ -832,26 +828,26 @@ fn apply_action(
         }
         NavAction::ReturnToAgl { agl_m } => {
             let y = flies.fly.pos_m.y;
-            let agl = y - ease.ground_m;
+            let agl = (y - f64::from(ease.ground_m)) as f32;
             let step = fly_speed(agl) * ease.dt_s;
-            let to = (y + (agl_m - agl).clamp(-step, step))
-                .min(CAMERA_CEILING_M)
-                .max(ease.ground_m + CAMERA_CLEARANCE_M);
+            let to = (y + f64::from((agl_m - agl).clamp(-step, step)))
+                .min(f64::from(CAMERA_CEILING_M))
+                .max(f64::from(ease.ground_m + CAMERA_CLEARANCE_M));
             if to != y {
                 flies.fly.pos_m.y = to;
             }
         }
         NavAction::TurnBack { pos_m, yaw } => {
             let fly = &mut flies.fly;
-            fly.pos_m.x = pos_m.x;
-            fly.pos_m.z = pos_m.y;
+            fly.pos_m.x = f64::from(pos_m.x);
+            fly.pos_m.z = f64::from(pos_m.y);
             // Facing into the field along the hop's axis (not `yaw + π`: a fly already facing in,
             // or along the edge, would face out).
             fly.yaw = yaw;
             if let Some(region) = region {
                 let ground =
                     blended_surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
-                fly.pos_m.y = fly.pos_m.y.max(ground + CAMERA_CLEARANCE_M);
+                fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + CAMERA_CLEARANCE_M));
             }
             reset_fly_chase(flies);
             info!(
@@ -862,12 +858,12 @@ fn apply_action(
         }
         NavAction::PlaceInside { pos_m } => {
             let fly = &mut flies.fly;
-            fly.pos_m.x = pos_m.x;
-            fly.pos_m.z = pos_m.y;
+            fly.pos_m.x = f64::from(pos_m.x);
+            fly.pos_m.z = f64::from(pos_m.y);
             if let Some(region) = region {
                 let ground =
                     blended_surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
-                fly.pos_m.y = fly.pos_m.y.max(ground + CAMERA_CLEARANCE_M);
+                fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + CAMERA_CLEARANCE_M));
             }
             reset_fly_chase(flies);
             info!(

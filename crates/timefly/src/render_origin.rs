@@ -151,7 +151,10 @@ mod tests {
         assert!(origin.recentre(camera));
         assert_eq!(origin.origin_m, DVec2::new(-60_937.5, 150_000.0));
         let off = camera - origin.origin_m;
-        assert!(off.abs().max_element() <= RENDER_ORIGIN_STEP_M / 2.0, "{off}");
+        assert!(
+            off.abs().max_element() <= RENDER_ORIGIN_STEP_M / 2.0,
+            "{off}"
+        );
         // A camera that is not a number moves nothing.
         assert!(!origin.recentre(DVec2::new(f64::NAN, 1.0e9)));
         assert_eq!(origin.origin_m, DVec2::new(-60_937.5, 150_000.0));
