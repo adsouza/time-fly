@@ -39,6 +39,7 @@ use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
+use crate::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
 
 /// A load that has not finished after this long is abandoned, so a stalled fetch (not a 404,
 /// which fails at once) never leaves "Descending..." up: a tile or the overview counts as
@@ -151,6 +152,8 @@ enum Stage {
         bytes: u64,
         /// The wait for the era's continental pass, once the tiles are in.
         hydro: HydroWait,
+        /// The era's climate grids, loading from the start of this stage (ruling R4-3).
+        climate: ClimateWait,
     },
     /// The era's climate grids for its biome (M4 Task 4), once the pass is in: today's and the
     /// era's two, through the session's grid cache.
@@ -161,6 +164,10 @@ enum Stage {
         bytes_fetched: u64,
         hydro_wait: Duration,
         wait: ClimateWait,
+        /// When this stage began and how long it may last ([`LoadClock`] seconds,
+        /// [`climate_wait_max_s`]).
+        since_s: f64,
+        max_s: f64,
     },
     Running {
         run: Running,
@@ -648,6 +655,7 @@ pub(super) fn advance_frames(
         fetched: 0,
         bytes: 0,
         hydro: HydroWait::default(),
+        climate: ClimateWait::default(),
     };
 }
 
@@ -697,6 +705,7 @@ pub(super) fn advance_tiles(
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     clock: Res<LoadClock>,
     mut hydro_gate: HydroGate,
+    mut climate_gate: ClimateGate,
 ) {
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
@@ -710,10 +719,13 @@ pub(super) fn advance_tiles(
         fetched,
         bytes,
         hydro,
+        climate,
     } = &mut job.stage
     else {
         return;
     };
+    // The climate grids load alongside the tiles and the era's pass (ruling R4-3).
+    let _ = climate_gate.region_climate(spec.snapshot, climate, &server, &mut grids, now_s);
     let mut failure = None;
     pending.retain(|tile| {
         let state = server.load_state(&tile.handle);
@@ -748,7 +760,7 @@ pub(super) fn advance_tiles(
     let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s) else {
         return;
     };
-    let hydro_wait = hydro.waited();
+    let (hydro_wait, hydro_wait_s) = (hydro.waited(), hydro.waited_s());
     let Some(globe) = globe else {
         return fail(
             &mut commands,
@@ -787,17 +799,30 @@ pub(super) fn advance_tiles(
         tiles_fetched: *fetched,
         bytes_fetched: *bytes,
         hydro_wait,
-        wait: ClimateWait::default(),
+        wait: std::mem::take(climate),
+        since_s: now_s,
+        max_s: climate_wait_max_s(hydro_wait_s),
     };
+}
+
+/// The longest a job waits for its climate grids once the era's pass is in (ruling R4-3): what
+/// the hop's hold ([`HOLD_MAX_S`]) leaves after the pass wait (`hydro_wait_s`, on the
+/// [`LoadClock`]) and the platform's expected generation ([`EXPECTED_GEN_S`]), never negative.
+/// The grids have been loading since the tiles stage began, so this only bounds the rest.
+pub(crate) fn climate_wait_max_s(hydro_wait_s: f64) -> f64 {
+    (f64::from(HOLD_MAX_S) - hydro_wait_s - f64::from(EXPECTED_GEN_S)).max(0.0)
 }
 
 /// The climate stage (M4 Task 4): once the era's climate grids are in (or the region has none:
 /// the present, beyond 120 ka, or the climate unavailable), starts the run. It waits only on
-/// asset loads, each bounded by its timeout, and never blocks a frame.
+/// asset loads, each bounded by its timeout and the whole wait by [`climate_wait_max_s`], and
+/// never blocks a frame.
 pub(super) fn advance_climate(
     job: Option<ResMut<RegionJob>>,
     settings: Res<RegionSettings>,
     clock: Res<LoadClock>,
+    server: Res<AssetServer>,
+    mut grids: ResMut<Assets<CpuGrid>>,
     mut gate: ClimateGate,
 ) {
     let Some(mut job) = job else { return };
@@ -809,12 +834,26 @@ pub(super) fn advance_climate(
         bytes_fetched,
         hydro_wait,
         wait,
+        since_s,
+        max_s,
     } = &mut job.stage
     else {
         return;
     };
-    let Some(climate) = gate.region_climate(spec.snapshot, wait, clock.elapsed_s) else {
-        return;
+    let now_s = clock.elapsed_s;
+    let climate = match gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s) {
+        Some(climate) => climate,
+        None if now_s - *since_s >= *max_s => {
+            gate.give_up(
+                wait,
+                &format!(
+                    "the climate grids did not load within the {max_s:.1} s the hop's hold \
+                     leaves after the era's pass"
+                ),
+            );
+            None
+        }
+        None => return,
     };
     debug!(
         age_years = spec.snapshot.0,

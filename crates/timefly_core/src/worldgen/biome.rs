@@ -316,9 +316,14 @@ pub const GLACIAL_COOLING_C: f32 = 4.0;
 pub const GLACIAL_TUNDRA_BELOW_C: f32 = 3.0;
 
 /// The biome of an era with a baked climate (design §5.6, M4 Task 4): `today_biome` (today's
-/// Köppen biome, or the zonal one where Köppen has no code) unless both climates are known and
-/// the era's [`whittaker_biome`] differs from today's; then the era's class. So today's Köppen
-/// detail stays wherever the era's climate class agrees with today's.
+/// Köppen biome, or the zonal one where Köppen has no code) unless the era's
+/// [`whittaker_biome`] differs from today's; then the era's class. So today's Köppen detail
+/// stays wherever the era's climate class agrees with today's. Without an era climate (the
+/// era's sea) it is `today_biome`; with an era climate but no today's one (an exposed shelf
+/// farther than [`TODAY_LAND_RING_CELLS`] cells from today's land, ruling R4-2) it is the era's
+/// class, with no glacial adjustment.
+///
+/// [`TODAY_LAND_RING_CELLS`]: crate::hydrology::climate::TODAY_LAND_RING_CELLS
 ///
 /// **Glacial forest loss (ruling R4-1).** Where the era is at least [`GLACIAL_COOLING_C`] colder
 /// than today at the point, a temperate or boreal forest (`Boreal`, `TemperateBroadleaf`,
@@ -326,7 +331,13 @@ pub const GLACIAL_TUNDRA_BELOW_C: f32 = 3.0;
 /// Annual temperature and precipitation under-read what cleared the glacial forests: cold
 /// winters, permafrost and low CO2. Beyer's 21 ka central Europe is about 0 °C and 550 mm, which
 /// the table calls boreal, while the pollen record shows steppe-tundra. Tropical forest and
-/// savanna are untouched. No Holocene era cools that much, so the rule never fires there.
+/// savanna are untouched. The rule is not glacial-only: measured on Beyer's grids (fix round 1,
+/// `holocene_cooling_against_today`), land cells cool by at least 4 °C against today at 2,105
+/// cells at 11 ka, 1,083 at 10 ka, 824 at 9 ka, 37 at 8 ka and 23 at 6 ka. They lie mostly
+/// beside the ice sheets' remnants north of 50° N in North America and Greenland (the most is
+/// 22.6 °C at 79.5° N 68.5° W at 11 ka), plus Scandinavia and Arctic Eurasia at 10–11 ka and a
+/// few cells at 20–50° N. There it fires too, but only where the biome is a temperate or boreal
+/// forest.
 ///
 /// `IceCap` and `Alpine` stay as they are: they come from the snowline and Köppen's ice, which a
 /// 1° climate grid does not resolve (the snowline, ice and cap rules then apply as before).
@@ -338,8 +349,12 @@ pub fn era_biome(
     if matches!(today_biome, BiomeClass::IceCap | BiomeClass::Alpine) {
         return today_biome;
     }
-    let (Some(today), Some(era)) = (today, era) else {
+    let Some(era) = era else {
         return today_biome;
+    };
+    // An era's land with no today's land within reach (ruling R4-2): the era's own class.
+    let Some(today) = today else {
+        return whittaker_biome(era);
     };
     let then = whittaker_biome(era);
     let biome = if whittaker_biome(today) == then {
@@ -952,7 +967,7 @@ mod tests {
             Mediterranean
         );
         let cold = climate(-10.0, 200.0);
-        for (t, e) in [(None, Some(cold)), (Some(today), None), (None, None)] {
+        for (t, e) in [(Some(today), None), (None, None)] {
             assert_eq!(era_biome(Mediterranean, t, e), Mediterranean, "{t:?} {e:?}");
         }
         // Ice and the mountains' snow class are the snowline's and the ice data's, not the 1°
@@ -960,6 +975,22 @@ mod tests {
         for b in [IceCap, Alpine] {
             assert_eq!(era_biome(b, Some(today), Some(cold)), b);
         }
+    }
+
+    /// Ruling R4-2: an era's land with no today's climate within 5° (an exposed shelf far out)
+    /// paints the era's own class, with no glacial adjustment.
+    #[test]
+    fn an_era_without_todays_climate_paints_the_eras_class() {
+        use BiomeClass::*;
+        for (era, want) in [
+            (climate(-10.0, 200.0), Tundra),
+            (climate(2.0, 600.0), Boreal),
+            (climate(9.0, 900.0), TemperateBroadleaf),
+        ] {
+            assert_eq!(era_biome(Mediterranean, None, Some(era)), want, "{era:?}");
+        }
+        // Ice and alpine still stay.
+        assert_eq!(era_biome(IceCap, None, Some(climate(9.0, 900.0))), IceCap);
     }
 
     /// Ruling R4-1: an era at least [`GLACIAL_COOLING_C`] colder than today loses its temperate

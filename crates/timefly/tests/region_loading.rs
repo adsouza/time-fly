@@ -2155,10 +2155,82 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
     );
     let warnings: Vec<String> = warnings_naming("climate data unavailable")
         .into_iter()
-        .filter(|w| w.contains(&present))
+        // The log is global: the stalled-grid test's timeout names the same file.
+        .filter(|w| w.contains(&present) && !w.contains("timed out"))
         .collect();
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     fs::remove_dir_all(root).unwrap();
+}
+
+/// Drops every [`HydroRequested`]: the era's pass never comes, so a region waits its whole
+/// [`timefly::hydro::HYDRO_WAIT_MAX_S`].
+fn drop_hydro_requests(mut requests: ResMut<bevy::ecs::message::Messages<HydroRequested>>) {
+    requests.clear();
+}
+
+/// Fix round 1, ruling R4-3: a stalled climate grid never pushes a region past the hop's hold.
+/// The era's pass never comes (the region waits its full 20 s for it) and today's grid stalls:
+/// the climate fetch, started with the tiles, has timed out by the time the pass wait ends, so
+/// generation starts within `HOLD_MAX_S - EXPECTED_GEN_S` of the request. Before the fix the
+/// fetch started after the pass wait and added its own 20 s.
+#[test]
+fn a_stalled_climate_grid_fits_in_the_hops_hold() {
+    use timefly::hydro::{HYDRO_WAIT_MAX_S, HydroSystems};
+    use timefly::region::RegionSystems;
+    use timefly::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
+    use timefly::time::GlobeTime;
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(tiny_root().join("data/climate/manifest.json")).unwrap())
+            .unwrap();
+    let present = format!(
+        "data/climate/{}",
+        manifest["files"][0]["file"].as_str().unwrap()
+    );
+    assert!(present.contains("bio_0ka"));
+    let stalls = Stalls::default();
+    stalls.lock().unwrap().push(present.clone().into());
+    let step = Duration::from_millis(50);
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |app| {
+        add_hydro(app, true);
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(step))
+            .add_systems(
+                Update,
+                drop_hydro_requests
+                    .after(RegionSystems)
+                    .before(HydroSystems),
+            );
+    });
+    // The globe's own prefetch is for a deep era, which reads no climate grid.
+    app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(1.0e6);
+    let clock = |app: &App| app.world().resource::<LoadClock>().elapsed_s;
+    let start = clock(&app);
+    request(&mut app, 0.0, 0.0, 21.0e3);
+    let deadline = Instant::now() + Duration::from_secs(60);
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(
+            Instant::now() < deadline,
+            "no region after a minute of wall time"
+        );
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let took = clock(&app) - start;
+    let region = generated(&app);
+    println!("entered after {took:.1} s on the load clock: {region:?}");
+    assert!(
+        !region.hydrology && took >= HYDRO_WAIT_MAX_S,
+        "the hazard: the region waited its whole pass wait"
+    );
+    assert!(
+        took <= f64::from(HOLD_MAX_S - EXPECTED_GEN_S),
+        "{took} s from the request to the region"
+    );
+    let warnings: Vec<String> = warnings_naming("climate data unavailable")
+        .into_iter()
+        .filter(|w| w.contains(&present) && w.contains("timed out"))
+        .collect();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    stalls.lock().unwrap().clear();
 }
 
 /// The region reads the grids the era's pass loaded (and today's) through the session's grid

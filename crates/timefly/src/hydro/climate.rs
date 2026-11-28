@@ -412,31 +412,60 @@ impl ClimateGridCache {
 }
 
 /// A region job's climate grids as they arrive ([`ClimateGate::region_climate`]): today's, then
-/// the era's younger and older ages. Each is kept once fetched, so the cache may drop it.
+/// the era's younger and older ages, and the result once settled. Each grid is kept once
+/// fetched, so the cache may drop it.
 #[derive(Debug, Default)]
 pub struct ClimateWait {
     got: [Option<Arc<Grid>>; 3],
+    settled: Option<Option<RegionClimate>>,
 }
 
-/// What a region job needs for its climate stage (M4 Task 4). Works without the
+/// What a region job needs for its climate (M4 Task 4). Works without the
 /// [`HydroPlugin`](super::HydroPlugin): then a region never waits and has no climate.
 #[derive(SystemParam)]
 pub struct ClimateGate<'w> {
     index: Option<ResMut<'w, ClimateIndex>>,
     cache: Option<ResMut<'w, ClimateGridCache>>,
-    server: Res<'w, AssetServer>,
-    grids: ResMut<'w, Assets<CpuGrid>>,
 }
 
 impl ClimateGate<'_> {
     /// `Some(climate)` once the job may generate: today's grid and the era's bracket, or `None`
     /// at the present, beyond [`CLIMATE_MAX_KA`], or when the climate is unavailable for the
     /// session (a grid that fails here makes it so, with the session's one `warn`). `None`
-    /// while the manifest or a grid is loading; every load is bounded by its timeout.
+    /// while the manifest or a grid is loading; every load is bounded by its timeout. The job
+    /// polls it from its tiles stage on (ruling R4-3), so the loads overlap the tiles and the
+    /// era's pass; once settled, the result stays in `wait`.
     pub fn region_climate(
         &mut self,
         age: YearsBp,
         wait: &mut ClimateWait,
+        server: &AssetServer,
+        grids: &mut Assets<CpuGrid>,
+        now_s: f64,
+    ) -> Option<Option<RegionClimate>> {
+        if let Some(settled) = &wait.settled {
+            return Some(settled.clone());
+        }
+        let settled = self.poll(age, wait, server, grids, now_s)?;
+        wait.settled = Some(settled.clone());
+        Some(settled)
+    }
+
+    /// Gives up on the climate for the session (the session's one `warn`, `why`): the job
+    /// generates with today's biomes.
+    pub fn give_up(&mut self, wait: &mut ClimateWait, why: &str) {
+        if let Some(index) = self.index.as_mut() {
+            index.fail("data/climate", why);
+        }
+        wait.settled = Some(None);
+    }
+
+    fn poll(
+        &mut self,
+        age: YearsBp,
+        wait: &mut ClimateWait,
+        server: &AssetServer,
+        grids: &mut Assets<CpuGrid>,
         now_s: f64,
     ) -> Option<Option<RegionClimate>> {
         let ka = age.0 / 1000.0;
@@ -466,7 +495,7 @@ impl ClimateGate<'_> {
             if wait.got[slot].is_some() {
                 continue;
             }
-            match cache.fetch(&self.server, &mut self.grids, file, now_s) {
+            match cache.fetch(server, grids, file, now_s) {
                 GridFetch::Ready(grid) => wait.got[slot] = Some(grid),
                 GridFetch::Pending => {}
                 GridFetch::Failed(why) => {
