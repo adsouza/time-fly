@@ -10,7 +10,7 @@
 - **Detail relief.** The terrain shader adds sub-texel relief from the shared noise, in exact integer-cell arithmetic, with a bit-matching Rust twin. That twin is the "drawn ground" for collision and seating.
 - **Ecology.** The region generator writes a new per-texel ecology field: riparian weight, continent, roughness and water fade. Up to 120 ka, the biome comes from the era's climate.
 - **Placement.** A pure core module decides what grows where, on a cube-face lattice anchored to the era frame. The shell streams tiles of plants around the fly, nearest first, and draws them through the scatter pools, generalised to a plant material with sway and dithered LOD.
-- **Flight.** The fly stops and slides on trunk and boulder colliders kept near it.
+- **Flight.** The fly bounces off, or slides along, trunk and boulder colliders kept near it.
 
 **Tech Stack:** Rust, Bevy 0.20.1, WESL, `timefly_core` (pure, f64 geography), wasm32 WebGPU and native Metal and Vulkan.
 
@@ -53,7 +53,7 @@
   | Boulder | 5.0 m | 400 / 250 m | 80 m | 128 m | 6,000 / 3,000 |
 
   Over its cap, the nearest instances win and one warning is logged. Plant placement on the web gets its own `WEB_PLANT_BUDGET_MS` = 1.5 per frame. Natively it runs on the async compute pool.
-- **Flight** (Task 11):
+- **Flight** (Task 11; bounce per design §8 A6: `BOUNCE_MIN_MPS` = 0.5, `BOUNCE_RESTITUTION` = 0.4, `BOUNCE_DECAY_S` = 0.3, `BOUNCE_COOLDOWN_S` = 0.4):
   - `FLY_CLEARANCE_M` = 0.5, `FLY_RADIUS_M` = 0.1, `MIN_SPEED_MPS` = 2.0 (was 60), `LOW_SUBSTEP_M` = 0.1 below 20 m AGL.
   - `CHASE_CLEARANCE_M` = 0.3, `CHASE_NEAR_M` = 1.0, `CHASE_NEAR_PER_AGL` = 0.5.
   - `FLY_TRUE_LENGTH_M` = 0.08, `TRUE_SIZE_FULL_AGL_M` = 10.0, `TRUE_SIZE_START_AGL_M` = 30.0.
@@ -506,7 +506,7 @@
 - [ ] **Step 5: Render the Alps scree and the Sonoran outcrops at 2 m and 20 m.** Pass: 3D boulders seated on the ground, never floating.
 - [ ] **Step 6: Run the gate and commit** `feat: boulder fields on rocky ground`.
 
-### Task 11: Low flight: clearance, speed, stop-and-slide, the close chase and true size
+### Task 11: Low flight: clearance, speed, bounce-and-slide, the close chase and true size
 
 **Files:**
 - Modify:
@@ -527,15 +527,20 @@
     1. Move.
     2. Floor at `surface + FLY_CLEARANCE_M`.
     3. For each penetrated obstacle (fly sphere radius `FLY_RADIUS_M`), push out along the contact normal (horizontal for capsules) and remove the velocity's component into it for the rest of the step.
+    4. **Bounce** (design §8 A6): if the speed into the obstacle was above `BOUNCE_MIN_MPS` = 0.5 and no bounce happened in the last `BOUNCE_COOLDOWN_S` = 0.4, start a bounce: a velocity `BOUNCE_RESTITUTION` = 0.4 × the speed into it, along the contact normal, held in `FlyState` and decaying to zero over `BOUNCE_DECAY_S` = 0.3, added to the player's motion. Otherwise (glancing, or within the cooldown) it only slides.
 
-    The yaw and pitch are never changed by a contact. Below 20 m AGL the substep is `LOW_SUBSTEP_M` = 0.1 m instead of `MAX_SUBSTEP_M`, so the fly cannot tunnel through a thin trunk.
+    The yaw and pitch are never changed by a contact. `FlyState` gains `bounce: Vec3` (m/s, region-local) and `since_bounce_s: f32`.
+  - `FlyBumped { surface: BumpSurface, speed_mps: f32 }` (a domain event, `enum BumpSurface { Wood, Rock }`; capsules are wood, spheres rock) is sent once per bounce. Nothing plays a sound in M4 (the sound milestone does). Below 20 m AGL the substep is `LOW_SUBSTEP_M` = 0.1 m instead of `MAX_SUBSTEP_M`, so the fly cannot tunnel through a thin trunk.
   - `pub fn chase_distance_m(agl_m: f64) -> f64 = (CHASE_NEAR_M + CHASE_NEAR_PER_AGL × agl).min(CHASE_MIN_DISTANCE_M.max(CHASE_DISTANCE_PER_AGL × agl))`. It's continuous, and equals M3's distance at 118 m AGL and above. The camera is swept against the same obstacles with radius 0.05 m and lifted to `CHASE_CLEARANCE_M`.
   - `pub fn region_fly_scale(view_depth: f64, vfov_rad: f64, agl_m: f64) -> f64 = mix(fly_scale(view_depth, vfov_rad), FLY_TRUE_LENGTH_M, 1 − smoothstep(TRUE_SIZE_FULL_AGL_M, TRUE_SIZE_START_AGL_M, agl))`. Only `apply_fly` uses it; the globe and cloud keep `fly_scale`.
   - The near plane is `clamp(0.05 × eye-to-fly distance, 0.02, REGION_NEAR_M)`, written to both `near` and `near_clip_plane.w`.
   - After a snapshot change or hop placement, the fly is lifted until it is clear of `NearObstacles`, once the new tiles near it have settled.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `flying_into_a_trunk_stops_and_slides`: heading straight at a capsule 10 m ahead for 10 s ends tangent to it, never inside, with the yaw unchanged.
+  - `flying_into_a_trunk_bounces_back`: heading straight at a capsule at 2 m/s, the fly reverses at 0.8 m/s ± 0.05 along the normal, the bounce fades to under 0.05 m/s within 0.3 s, it never ends inside, and the yaw is unchanged.
+  - `holding_forward_does_not_bounce_twice`: held forward into the capsule for 2 s, there is one bounce per `BOUNCE_COOLDOWN_S` at most, and between bounces the fly rests against or slides along the trunk.
+  - `a_bounce_sends_one_bump_event`: one `FlyBumped { surface: Wood, speed_mps ≈ 2.0 }` for a trunk, `Rock` for a boulder.
+  - `slow_contacts_only_slide`: at 0.3 m/s into the capsule there is no bounce.
   - `a_glancing_contact_slides_along`: at 30° to the capsule, the speed along it is ≥ 80% of the speed in.
   - `the_fly_never_ends_inside_an_obstacle` (proptest, 400 cases, extending `clearance_holds_for_large_steps` with random capsules and spheres): it is never inside any of them, and never below the surface + `FLY_CLEARANCE_M`.
   - `grass_height_is_slow`: `fly_speed(0.5)` = 2.0.
@@ -547,8 +552,8 @@
 - [ ] **Step 2: Run them to check they fail.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the tests to check they pass.**
-- [ ] **Step 5: Fly it by hand** (a windowed run): skim the boreal forest and steer into trunks. Pass: stops and slides, no jitter, foliage dithers away from the camera, and the dragonfly at true size close behind it. Record a short screen capture for the owner.
-- [ ] **Step 6: Run the gate and commit** `feat: low flight with stop-and-slide, a close chase and a true-size dragonfly`.
+- [ ] **Step 5: Fly it by hand** (a windowed run): skim the boreal forest and steer into trunks. Pass: bounces off on a real hit and slides on a glancing one, no jitter, foliage dithers away from the camera, and the dragonfly at true size close behind it. Record a short screen capture for the owner.
+- [ ] **Step 6: Run the gate and commit** `feat: low flight with bounce-and-slide, a close chase and a true-size dragonfly`.
 
 ### Task 12: A better dragonfly
 
