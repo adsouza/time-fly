@@ -11,6 +11,13 @@
 //!   three render origins (M4 Task 1), for cameras high up and just above the ground (Task 2's
 //!   fine levels): bit for bit near the camera, but for partly morphed odd coordinates, which
 //!   must equal a fused model of the morph (Metal fuses the slide into one rounding).
+//! - `wesl_detail_matches_rust` runs `terrain_cdlod.wesl`'s `detail_relief` (M4 Task 5's
+//!   sub-texel relief, in exact integer-cell arithmetic) against
+//!   `timefly_core::terrain::detail::detail_relief_m` over random cells, morph offsets, ecology
+//!   and LOD quads; `wesl_drawn_ground_matches_rust` runs `cdlod_vertex` at every vertex of
+//!   unmorphed LOD 0 and LOD 3 patches over rough fields with random ecology bytes, read
+//!   through the shell's own `ecology_image`, against `timefly_core::terrain::drawn_ground_m`
+//!   (the ground collision and seating use).
 //! - `wesl_shared_edges_agree_on_the_gpu`: every vertex two selected patches share comes out of
 //!   the shader bit-identical in both (the crack-free condition, whatever the GPU fuses).
 //! - `heights_do_not_depend_on_the_origin`: the same vertices from the three origins have
@@ -201,6 +208,18 @@ fn wesl_noise_matches_golden() {
 // CDLOD morph and heights
 
 const CDLOD: &str = include_str!("../assets/shaders/terrain_cdlod.wesl");
+
+/// `terrain_cdlod.wesl` as plain WGSL: its one import (the shared noise, for the detail relief)
+/// replaced by `noise.wesl` itself.
+fn cdlod_wgsl() -> String {
+    let import = "import package::noise::gradient_noise3;\n";
+    assert_eq!(
+        CDLOD.matches(import).count(),
+        1,
+        "terrain_cdlod.wesl's noise import"
+    );
+    format!("{NOISE}\n{}", CDLOD.replace(import, ""))
+}
 /// The floor of the xz tolerance (ruling R13). Positions are in render space (M4 Task 1), so
 /// near the camera they are small and round to a fraction of a millimetre.
 const XZ_TOLERANCE_M: f32 = 1e-4;
@@ -268,6 +287,8 @@ const MORPH_ENTRY: &str = r#"
 @group(0) @binding(3) var<storage, read> queries: array<vec4<u32>>;   // (i, j, slot, 0)
 // Two per query: (x, z, height, y), then (k, 0, 0, 0).
 @group(0) @binding(4) var<storage, read_write> out: array<vec4<f32>>;
+@group(0) @binding(5) var inner_ecology: texture_2d<f32>;
+@group(0) @binding(6) var apron_ecology: texture_2d<f32>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -279,7 +300,10 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let params = terrain.params;
     // The grid mesh's own vertex position, through the vertex shader's snap.
     let position = vec3<f32>(f32(q.x), 0.0, f32(q.y)) / params.lattice.w;
-    let v = cdlod_vertex(grid_index_of(position, params), terrain.patches[q.z], params, inner_height, apron_height);
+    let v = cdlod_vertex(
+        grid_index_of(position, params), terrain.patches[q.z], params,
+        inner_height, apron_height, inner_ecology, apron_ecology,
+    );
     out[2u * n] = vec4<f32>(v.world.x, v.world.z, v.height, v.world.y);
     out[2u * n + 1u] = vec4<f32>(v.k, 0.0, 0.0, 0.0);
 }
@@ -322,6 +346,31 @@ fn rough_field(res: u32, size_m: f64, seed: u64) -> Field {
         }
     }
     Field::dry(res, size_m, elevation_m, vec![[0; 4]; (res * res) as usize])
+}
+
+/// A field's ecology bytes as the shell uploads them (`ecology_image`, `Rgba8Unorm`).
+fn ecology_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgpu::TextureView {
+    let image = timefly::terrain::material::ecology_image(field);
+    let texture = device.create_texture_with_data(
+        queue,
+        &wgpu::TextureDescriptor {
+            label: Some("ecology"),
+            size: wgpu::Extent3d {
+                width: field.res,
+                height: field.res,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        },
+        wgpu::util::TextureDataOrder::LayerMajor,
+        image.data.as_ref().expect("image data"),
+    );
+    texture.create_view(&Default::default())
 }
 
 fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgpu::TextureView {
@@ -375,6 +424,8 @@ struct MorphRig {
     pipeline: wgpu::ComputePipeline,
     inner: wgpu::TextureView,
     apron: wgpu::TextureView,
+    inner_ecology: wgpu::TextureView,
+    apron_ecology: wgpu::TextureView,
 }
 
 impl MorphRig {
@@ -392,7 +443,7 @@ impl MorphRig {
             block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("cdlod parity"),
-            source: wgpu::ShaderSource::Wgsl(format!("{CDLOD}\n{MORPH_ENTRY}").into()),
+            source: wgpu::ShaderSource::Wgsl(format!("{}\n{MORPH_ENTRY}", cdlod_wgsl()).into()),
         });
         let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
             label: Some("cdlod parity"),
@@ -404,12 +455,16 @@ impl MorphRig {
         });
         let inner = r32_texture(&device, &queue, &grid.inner);
         let apron = r32_texture(&device, &queue, &grid.apron);
+        let inner_ecology = ecology_texture(&device, &queue, &grid.inner);
+        let apron_ecology = ecology_texture(&device, &queue, &grid.apron);
         MorphRig {
             device,
             queue,
             pipeline,
             inner,
             apron,
+            inner_ecology,
+            apron_ecology,
         }
     }
 
@@ -462,6 +517,14 @@ impl MorphRig {
                 wgpu::BindGroupEntry {
                     binding: 4,
                     resource: out_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 5,
+                    resource: wgpu::BindingResource::TextureView(&self.inner_ecology),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 6,
+                    resource: wgpu::BindingResource::TextureView(&self.apron_ecology),
                 },
             ],
         });
@@ -915,6 +978,293 @@ fn wesl_shared_edges_agree_on_the_gpu() {
     assert!(finest > 0, "no LOD 0 patch selected");
 }
 
+// ---------------------------------------------------------------------------------------------
+// Detail relief and the drawn ground (M4 Task 5)
+
+const DETAIL_ENTRY: &str = r#"
+@group(0) @binding(0) var<storage, read> cells: array<vec4<u32>>;     // (cell x, z, 0, 0)
+@group(0) @binding(1) var<storage, read> inputs: array<vec4<f32>>;    // (offset x, z, roughness, fade)
+@group(0) @binding(2) var<storage, read> quads: array<vec4<f32>>;     // (lod quad, finest quad, 0, 0)
+@group(0) @binding(3) var<storage, read_write> out: array<f32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&out)) {
+        return;
+    }
+    let c = cells[n];
+    let q = inputs[n];
+    out[n] = detail_relief(c.xy, q.xy, q.z, q.w, quads[n].x, quads[n].y);
+}
+"#;
+
+/// How far the shader's relief may sit from `detail_relief_m` (m): the brief's 1e-6. The op
+/// orders match; Metal fuses multiplies into the next additions (the amplitude's mix, the sum,
+/// inside the noise's lerps), a few ulps of a metre (1.2e-7 each) all told: on the M4 the worst
+/// of 4,096 is 8.8e-7 m, so the bound holds with little room to spare.
+const DETAIL_TOLERANCE_M: f32 = 1e-6;
+
+/// A headless device and queue.
+fn gpu() -> (wgpu::Device, wgpu::Queue) {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
+    let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+        apply_limit_buckets: false,
+    }))
+    .expect("a GPU adapter");
+    println!("adapter: {:?}", adapter.get_info());
+    block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device")
+}
+
+/// `terrain_cdlod.wesl`'s `detail_relief` (with `cell_octave_noise` and the shared noise) agrees
+/// with `detail_relief_m` over 4,096 random points anywhere in the root square, as the shader
+/// meets them: half are vertices of LOD 0 to 8 with morph factor `k` (a whole multiple of
+/// `2^lod` cells, an odd index sliding back by `k × 2^lod` cells, quads `quad × 2^lod × (1 + k)`),
+/// half are fragments (any cell, a fraction under 1, a LOD's quad grown by a random morph), with
+/// random roughness and water fade.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_detail_matches_rust() {
+    use timefly_core::terrain::detail::{FINEST_QUAD_M, detail_relief_m};
+    let mut rng = SplitMix(0x7F1E_0D05);
+    let n = 4_096usize;
+    let mut cells = Vec::with_capacity(n);
+    let mut inputs = Vec::with_capacity(n);
+    let mut quads = Vec::with_capacity(n);
+    for k in 0..n {
+        let lod = rng.below(9);
+        let step = 1u32 << lod;
+        let morph = if k % 4 < 2 { 0.0 } else { rng.unit() };
+        let (cell, offset) = if k % 2 == 0 {
+            // A vertex: its index on each axis, odd ones sliding back by k × 2^lod cells.
+            let index = [rng.below((1 << 23) / step), rng.below((1 << 23) / step)];
+            let slide = index.map(|i| (i & 1) as f32 * morph * step as f32);
+            (index.map(|i| i * step), [-slide[0], -slide[1]])
+        } else {
+            (
+                [rng.below(1 << 23), rng.below(1 << 23)],
+                [rng.unit(), rng.unit()],
+            )
+        };
+        cells.push([cell[0], cell[1], 0, 0]);
+        inputs.push([offset[0], offset[1], rng.unit(), rng.unit()]);
+        let lod_quad = FINEST_QUAD_M * step as f32 * (1.0 + morph);
+        quads.push([lod_quad, FINEST_QUAD_M, 0.0, 0.0]);
+    }
+
+    let (device, queue) = gpu();
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("detail parity"),
+        source: wgpu::ShaderSource::Wgsl(format!("{}\n{DETAIL_ENTRY}", cdlod_wgsl()).into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("detail parity"),
+        layout: None,
+        module: &module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let storage = |label, data: &[u8]| {
+        device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: Some(label),
+            contents: data,
+            usage: wgpu::BufferUsages::STORAGE,
+        })
+    };
+    let cell_buf = storage("cells", bytemuck::cast_slice(&cells));
+    let input_buf = storage("inputs", bytemuck::cast_slice(&inputs));
+    let quad_buf = storage("quads", bytemuck::cast_slice(&quads));
+    let bytes = (n * 4) as u64;
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("out"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let buffers = [&cell_buf, &input_buf, &quad_buf, &out_buf];
+    let entries: Vec<wgpu::BindGroupEntry> = buffers
+        .iter()
+        .enumerate()
+        .map(|(binding, buffer)| wgpu::BindGroupEntry {
+            binding: binding as u32,
+            resource: buffer.as_entire_binding(),
+        })
+        .collect();
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &entries,
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.dispatch_workgroups((n as u32).div_ceil(64), 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    read_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    let got: Vec<f32> =
+        bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
+            .to_vec();
+
+    let (mut worst, mut worst_ulps, mut exact, mut nonzero) = (0.0f32, 0.0f32, 0, 0);
+    let mut failures = Vec::new();
+    for k in 0..n {
+        let c = [cells[k][0], cells[k][1]];
+        let i = inputs[k];
+        let want = detail_relief_m(c, [i[0], i[1]], i[2], i[3], quads[k][0]);
+        let d = (got[k] - want).abs();
+        worst = worst.max(d);
+        // In ulps of a metre (the relief's scale; its values reach about 2 m).
+        worst_ulps = worst_ulps.max(d / ulp(want.abs().max(1.0)));
+        exact += usize::from(got[k].to_bits() == want.to_bits());
+        nonzero += usize::from(want.abs() > 0.01);
+        if d > DETAIL_TOLERANCE_M {
+            failures.push(format!(
+                "cell {c:?} offset ({}, {}) roughness {} fade {} quad {}: gpu {} rust {want} ({d:e})",
+                i[0], i[1], i[2], i[3], quads[k][0], got[k]
+            ));
+        }
+    }
+    println!(
+        "{n} reliefs: {exact} bit-exact, worst {worst:e} m ({worst_ulps} ulp), {nonzero} over 1 cm"
+    );
+    assert!(nonzero > n / 2, "only {nonzero} reliefs over a centimetre");
+    assert!(
+        failures.is_empty(),
+        "{} of {n} beyond {DETAIL_TOLERANCE_M} m: {:#?}",
+        failures.len(),
+        &failures[..failures.len().min(8)]
+    );
+}
+
+/// Rough fields with random ecology bytes: every texel's roughness random and its water fade
+/// random, a fifth of them zero (as in water).
+fn ecology_grid() -> RegionGrid {
+    let mut grid = morph_grid();
+    let mut rng = SplitMix(0x7F1E_0D06);
+    for f in [&mut grid.inner, &mut grid.apron] {
+        for e in f.ecology.iter_mut() {
+            let fade = if rng.below(5) == 0 {
+                0
+            } else {
+                rng.below(256) as u8
+            };
+            *e = [0, 0, rng.below(256) as u8, fade];
+        }
+    }
+    grid
+}
+
+/// The vertex stage's height (`cdlod_vertex`, before the curvature drop) at every vertex of
+/// unmorphed LOD 0 and LOD 3 patches equals `drawn_ground_m` at that vertex, over rough fields
+/// with random ecology read through the shell's `ecology_image`, from two render origins.
+/// The brief's bound is 1e-4 m; the heights here reach 4 km, where an f32 ulp is 4.9e-4 m, so
+/// the bound is 1e-4 m or two ulps of the height, whichever is larger (the bilinear reads may
+/// fuse a multiply into their additions on the GPU, half an ulp each).
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_drawn_ground_matches_rust() {
+    use timefly_core::terrain::drawn_ground::vertex_ground_m;
+    use timefly_core::terrain::drawn_ground_m;
+    let grid = ecology_grid();
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let centre = settings.centre_cells();
+    // Patches of LOD 0 and LOD 3 around four places in the inner field (outside the blend
+    // band), unmorphed: their morph starts far beyond any camera.
+    let mut patches = Vec::new();
+    for lod in [0u32, 3] {
+        let size_cells = settings.patch_quads << lod;
+        for (dx, dz) in [
+            (0i64, 0i64),
+            (12_345, -6_789),
+            (-300_001, 250_003),
+            (350_000, 380_000),
+        ] {
+            for (px, pz) in [(0, 0), (1, 0), (0, 1)] {
+                let at = |c: i64, p: i64| {
+                    let cell = (i64::from(centre) + c) as u32 / size_cells * size_cells;
+                    cell + p as u32 * size_cells
+                };
+                let cells = [at(dx, px), at(dz, pz)];
+                let root = -settings.extent_m() / 2.0;
+                let quad = settings.finest_quad_m();
+                patches.push(Patch {
+                    origin_m: cells.map(|c| root + f64::from(c) * quad),
+                    size_m: settings.patch_size_m(lod),
+                    lod,
+                    morph_range_m: [1.0e9, 2.0e9],
+                });
+            }
+        }
+    }
+    let n = settings.patch_quads + 1;
+    let queries: Vec<[u32; 4]> = (0..patches.len() as u32)
+        .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
+        .collect();
+    let (mut worst, mut worst_ulps, mut checked, mut relief) = (0.0f32, 0.0f32, 0, 0.0f32);
+    for at in [[0.0, 0.0], [-60_937.5, 4_687.5]] {
+        let origin = render_origin(at);
+        let camera = origin.to_render(DVec3::new(at[0], 3_000.0, at[1]));
+        let instances = patch_instances(&patches, &settings);
+        let params = TerrainParams::new(&grid, &settings)
+            .with_origin(origin.cells(&settings))
+            .with_camera(camera)
+            .with_ground(0.0);
+        let bytes = terrain_buffer_bytes(&params, &instances, instances.len());
+        let got = rig.run(&bytes, &queries);
+        for (q, (g, k)) in queries.iter().zip(&got) {
+            let patch = &patches[q[2] as usize];
+            assert_eq!(*k, 0.0, "unmorphed");
+            let first = patch.origin_cells(&settings);
+            let step = 1u32 << patch.lod;
+            let cell = [first[0] + q[0] * step, first[1] + q[1] * step];
+            let root = -settings.extent_m() / 2.0;
+            let quad = settings.finest_quad_m();
+            let (x, z) = (
+                root + f64::from(cell[0]) * quad,
+                root + f64::from(cell[1]) * quad,
+            );
+            let want = drawn_ground_m(&grid, &settings, x, z, patch.lod);
+            assert_eq!(want, vertex_ground_m(&grid, &settings, cell, patch.lod));
+            let d = (g[2] - want).abs();
+            let tolerance = 1e-4f32.max(2.0 * ulp(want));
+            assert!(
+                d <= tolerance,
+                "LOD {} cell {cell:?}: gpu {} vs drawn {want} ({d:e} > {tolerance:e})",
+                patch.lod,
+                g[2]
+            );
+            worst = worst.max(d);
+            worst_ulps = worst_ulps.max(d / ulp(want));
+            relief = relief.max((want - blended_height_m(&grid, x, z)).abs());
+            checked += 1;
+        }
+    }
+    println!(
+        "{checked} vertices: worst {worst:e} m ({worst_ulps} ulp of the height), relief up to {relief} m"
+    );
+    assert!(relief > 0.5, "the relief barely shows ({relief} m)");
+}
+
 const NORMAL_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> terrain: TerrainBuffer;
 @group(0) @binding(1) var inner_height: texture_2d<f32>;
@@ -977,7 +1327,7 @@ fn wesl_normal_matches_rust() {
         block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("normal parity"),
-        source: wgpu::ShaderSource::Wgsl(format!("{CDLOD}\n{NORMAL_ENTRY}").into()),
+        source: wgpu::ShaderSource::Wgsl(format!("{}\n{NORMAL_ENTRY}", cdlod_wgsl()).into()),
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
         label: Some("normal parity"),
@@ -2156,7 +2506,7 @@ fn gpu_blended_water(
         block_on(adapter.request_device(&wgpu::DeviceDescriptor::default())).expect("device");
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("water parity"),
-        source: wgpu::ShaderSource::Wgsl(format!("{CDLOD}\n{WATER_PARITY_ENTRY}").into()),
+        source: wgpu::ShaderSource::Wgsl(format!("{}\n{WATER_PARITY_ENTRY}", cdlod_wgsl()).into()),
     });
     let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
         label: Some("water parity"),

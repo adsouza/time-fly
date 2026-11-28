@@ -190,7 +190,10 @@ fn bounds_hold_every_displaced_vertex() {
                     );
                     let d = Vec2::new(x - render.x, z - render.z).length();
                     let drop = curvature_drop_m(f64::from(d)) as f32;
-                    for h in range {
+                    // The detail relief (M4 Task 5) reaches up to its amplitude above and
+                    // below the fields' heights.
+                    let relief = timefly_core::terrain::detail::DETAIL_MAX_AMPLITUDE_M;
+                    for h in [range[0] - relief, range[1] + relief] {
                         let p = Vec3::new(x, h - drop, z);
                         let inside = p.cmpge(Vec3::from(lo) - 1e-3).all()
                             && p.cmple(Vec3::from(hi) + 1e-3).all();
@@ -200,6 +203,41 @@ fn bounds_hold_every_displaced_vertex() {
             }
         }
     }
+}
+
+/// The terrain selects and morphs by the camera's height above the drawn ground: LOD 0's
+/// triangles with their detail relief (M4 Task 5), the ground collision uses, not the bare
+/// bilinear heights.
+#[test]
+fn the_ground_under_the_camera_is_the_drawn_ground() {
+    let mut g = (*grid()).clone();
+    for f in [&mut g.inner, &mut g.apron] {
+        for e in f.ecology.iter_mut() {
+            *e = [0, 0, 255, 255];
+        }
+    }
+    let settings = LodSettings::region();
+    let mut moved = 0.0f64;
+    for k in 0..40 {
+        let camera = DVec3::new(
+            123.4 + 97.0 * f64::from(k),
+            300.0,
+            -55.5 + 41.0 * f64::from(k),
+        );
+        let drawn = timefly_core::terrain::drawn_ground_m(&g, &settings, camera.x, camera.z, 0);
+        assert_eq!(ground_under_m(&g, camera), f64::from(drawn));
+        moved = moved.max(
+            (f64::from(drawn)
+                - f64::from(timefly_core::terrain::blended_height_m(
+                    &g, camera.x, camera.z,
+                )))
+            .abs(),
+        );
+    }
+    assert!(
+        moved > 0.3,
+        "the relief never moved the ground under the camera ({moved} m)"
+    );
 }
 
 #[test]

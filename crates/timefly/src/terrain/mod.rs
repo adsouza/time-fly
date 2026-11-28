@@ -42,7 +42,8 @@ use bevy::prelude::*;
 use bevy::render::render_resource::BufferUsages;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::globe::EARTH_RADIUS_KM;
-use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, blended_height_m, select_patches};
+use timefly_core::terrain::detail::DETAIL_MAX_AMPLITUDE_M;
+use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, select_patches};
 use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
@@ -257,9 +258,11 @@ pub fn pool_len(current: usize, needed: usize) -> usize {
 }
 
 /// Render-space bounds of a patch's displaced surface: its footprint, from the lowest height
-/// minus the curvature drop at its corner farthest from the camera up to the highest height.
-/// Morphing keeps vertices inside the footprint, and the drop only lowers them. A metre of slack
-/// (and a thousandth of the drop) covers the shader's f32 rounding. `camera_m` is region-local.
+/// minus the curvature drop at its corner farthest from the camera up to the highest height,
+/// each widened by the detail relief's largest amplitude ([`DETAIL_MAX_AMPLITUDE_M`], M4 Task 5:
+/// the relief moves a vertex up or down by less). Morphing keeps vertices inside the footprint,
+/// and the drop only lowers them. A metre of slack (and a thousandth of the drop) covers the
+/// shader's f32 rounding. `camera_m` is region-local.
 pub fn patch_bounds(
     patch: &Patch,
     height_range_m: [f32; 2],
@@ -273,9 +276,14 @@ pub fn patch_bounds(
     let cam = origin.to_render(camera_m).xz();
     let far = (min_xz - cam).abs().max((max_xz - cam).abs());
     let drop = far.length_squared() / (2.0 * EARTH_RADIUS_M);
+    let relief = DETAIL_MAX_AMPLITUDE_M;
     Aabb::from_min_max(
-        Vec3::new(min_xz.x, height_range_m[0] - drop * 1.001 - 1.0, min_xz.y),
-        Vec3::new(max_xz.x, height_range_m[1] + 1.0, max_xz.y),
+        Vec3::new(
+            min_xz.x,
+            height_range_m[0] - relief - drop * 1.001 - 1.0,
+            min_xz.y,
+        ),
+        Vec3::new(max_xz.x, height_range_m[1] + relief + 1.0, max_xz.y),
     )
 }
 
@@ -317,10 +325,17 @@ pub fn plan_patches(
 }
 
 /// The ground under a camera at region-local `camera_m`, which the terrain selects and morphs by
-/// the camera's height above: [`blended_height_m`], the drawn surface's own height function. (M4
-/// Task 5 moves the drawn ground, with its detail relief, to the core.)
+/// the camera's height above: the drawn ground at LOD 0 with its detail relief
+/// ([`drawn_ground_m`], M4 Task 5), the ground collision uses, so a camera a metre or two up
+/// measures its height from the bumps it sees.
 pub fn ground_under_m(grid: &RegionGrid, camera_m: DVec3) -> f64 {
-    f64::from(blended_height_m(grid, camera_m.x, camera_m.z))
+    f64::from(drawn_ground_m(
+        grid,
+        &LodSettings::region(),
+        camera_m.x,
+        camera_m.z,
+        0,
+    ))
 }
 
 /// The shared patch mesh: `(quads + 1)²` vertices at `(i, 0, j) / quads`, each quad split on its

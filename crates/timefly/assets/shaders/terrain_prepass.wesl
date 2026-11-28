@@ -5,8 +5,10 @@
 // fragment shader runs unchanged after it when a pass needs one.
 //
 // It declares the material's ecology textures (bindings 107 and 108, M4 Task 3) beside the
-// heights, as the main pass does: the same bind group serves both, and detail relief (Task 5)
-// reads their roughness and water fade in both vertex stages.
+// heights, as the main pass does: the same bind group serves both, and the detail relief (Task
+// 5) reads their roughness and water fade in both vertex stages, so depth and shadows carry the
+// relief too. The normal it writes for a normal prepass is the texel-scale `terrain_normal`
+// without the relief's (the terrain's cameras run no normal prepass).
 
 import package::terrain_cdlod::{
     TerrainBuffer, cdlod_vertex, grid_index_of, terrain_normal, to_local,
@@ -31,7 +33,9 @@ fn vertex(in: Vertex) -> VertexOutput {
     let params = terrain.params;
     let inst = terrain.patches[get_tag(in.instance_index)];
     let grid_index = grid_index_of(in.position, params);
-    let v = cdlod_vertex(grid_index, inst, params, inner_height, apron_height);
+    let v = cdlod_vertex(
+        grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology,
+    );
     var out: VertexOutput;
     out.world_position = vec4<f32>(v.world, 1.0);
     out.position = position_world_to_clip(v.world);

@@ -18,6 +18,12 @@
 //! region's centre instead of [`CAMERA_START_ALTITUDE_M`]. Heights outside the flight clearance
 //! and absolute ceiling at that centre cause the tour to exit with an error.
 //!
+//! `--eye-agl=M`, anywhere among the arguments, lowers the region camera (not the fly) to `M`
+//! metres above the drawn ground (or the drawn water) under it every frame, after the chase camera places it, looking
+//! along its heading [`EYE_PITCH_DEG`] down: close-ups of the ground below the fly's
+//! 150 m clearance, until Task 11 lets the fly itself go that low (M4 Task 5's detail relief).
+//! The terrain selects its patches by this camera, so the finest levels come in under it.
+//!
 //! A seventh argument `LATER_S` (with `shaded`) saves a second shot, `<prefix>-later.png`, that
 //! many seconds after the first, for motion such as the swash (each screenshot resolves a few
 //! frames after its request, so the gap between the captured frames is about `LATER_S`).
@@ -1539,6 +1545,39 @@ fn hide_water(water: Option<Res<RegionWater>>, mut visibility: Query<&mut Visibi
     }
 }
 
+/// How far `--eye-agl` looks down (degrees).
+const EYE_PITCH_DEG: f32 = 20.0;
+
+/// `--eye-agl=M`: the region camera held `M` metres above the drawn ground under it, looking
+/// along its heading [`EYE_PITCH_DEG`] down. Runs after the chase camera, before the terrain
+/// selects its patches (PostUpdate), so the selection and every pass see the lowered eye.
+#[derive(Resource, Copy, Clone)]
+struct EyeAgl(f32);
+
+fn lower_eye(
+    eye: Res<EyeAgl>,
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    mut cameras: Query<&mut Transform, With<RegionCamera>>,
+) {
+    let Some(scene) = scene else {
+        return;
+    };
+    let Ok(mut camera) = cameras.single_mut() else {
+        return;
+    };
+    let mut local = origin.to_local(camera.translation);
+    // Over water, above its surface.
+    let water = timefly_core::terrain::blended_surface_m(&scene.grid, local.x, local.z);
+    local.y = ground_under_m(&scene.grid, local).max(f64::from(water)) + f64::from(eye.0);
+    let translation = origin.to_render(local);
+    let forward = camera.forward().as_vec3();
+    let heading = Vec3::new(forward.x, 0.0, forward.z).normalize_or(Vec3::NEG_Z);
+    let pitch = EYE_PITCH_DEG.to_radians();
+    let look = heading * pitch.cos() - Vec3::Y * pitch.sin();
+    *camera = Transform::from_translation(translation).looking_to(look, Vec3::Y);
+}
+
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
 fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     for mut window in &mut windows {
@@ -1551,6 +1590,17 @@ fn main() -> AppExit {
     const FLAGS: [&str; 4] = ["--no-dunes", "--offscreen", "--no-rivers", "--no-water"];
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
     let mut from_shot = None;
+    let mut eye_agl = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--eye-agl=")) {
+        let flag = argv.remove(i);
+        match flag["--eye-agl=".len()..].parse::<f32>() {
+            Ok(v) if v.is_finite() && v > 0.0 => eye_agl = Some(EyeAgl(v)),
+            _ => {
+                eprintln!("bad {flag:?}: want --eye-agl=<positive metres>");
+                return AppExit::error();
+            }
+        }
+    }
     if let Some(i) = argv.iter().position(|a| a.starts_with("--from-shot")) {
         let flag = argv.remove(i);
         from_shot = match flag.strip_prefix("--from-shot=") {
@@ -1581,7 +1631,7 @@ fn main() -> AppExit {
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--no-dunes] [--offscreen] [--no-rivers] [--no-water] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+            "usage: region_tour [--no-dunes] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
              [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
@@ -1731,6 +1781,10 @@ fn main() -> AppExit {
         .add_systems(PreUpdate, shot_tour.after(bevy::input::InputSystems));
     } else {
         app.add_systems(PreUpdate, tour.after(bevy::input::InputSystems));
+    }
+    if let Some(eye) = eye_agl {
+        app.insert_resource(eye)
+            .add_systems(Update, lower_eye.after(FlySystems::Apply));
     }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.

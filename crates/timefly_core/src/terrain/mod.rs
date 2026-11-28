@@ -1,5 +1,7 @@
 //! Region terrain geometry (design spec §6.3): CDLOD patch selection, the vertex morph, the
-//! inner/apron height blend and the curvature drop.
+//! inner/apron height blend and the curvature drop; since M4 Task 5 also the detail relief
+//! below the texels ([`detail`]) and the drawn ground with it ([`drawn_ground`], what collision
+//! and seating use).
 //!
 //! Pure functions only. [`morph_vertex`], [`blended_height_m`], [`curvature_drop_m`] and
 //! [`surface_normal`] are the Rust reference for the terrain shaders (`terrain_cdlod.wesl`),
@@ -12,8 +14,10 @@
 mod cdlod;
 pub mod detail;
 pub mod drawn;
+pub mod drawn_ground;
 
 pub use cdlod::{FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches};
+pub use drawn_ground::drawn_ground_m;
 
 use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};
 use crate::worldgen::frame::EARTH_RADIUS_M;

@@ -13,14 +13,17 @@
 //!   bed height could float or vanish underground. So each boulder is placed against what is
 //!   drawn ([`boulder_instance`]): in drawn water, as deep under the drawn level as under its
 //!   own; elsewhere, set [`BOULDER_EMBED`] of its height into the drawn ground
-//!   ([`drawn_ground_m`], the terrain's finest triangles, unmorphed; boulders above
+//!   ([`drawn_ground_m`] at LOD 0: the terrain's finest triangles, unmorphed, with every octave
+//!   of the detail relief, the ground collision uses; boulders above
 //!   [`BOULDER_MAX_ELEVATION_M`] aren't drawn); never more than half under the drawn ground.
-//!   Since M4 Task 2 the finest LOD is 4.6 m across, so a boulder away from the camera lies on
-//!   a coarser, morphed LOD; those quads are at most tens of metres over a 293 m bilinear
-//!   texel, so they sit within centimetres of the finest triangles. Task 5 moves the drawn
-//!   ground to the core with its detail relief. Its tag's wetness is
-//!   the share under the drawn water, so the waterline the shader darkens is where the water
-//!   meets it.
+//!   A boulder away from the camera lies on a coarser, morphed LOD, which draws the relief
+//!   without the octaves it cannot resolve (M4 Task 5): there the ground can sit up to about
+//!   the dropped octaves' amplitude, times the water fade, above or below LOD 0's (on rough
+//!   ground: 0.3 m on LOD 4, from about 160 m off; 0.9 m on LOD 6, from about 620 m; the whole
+//!   relief, up to 2.1 m, on LOD 8, from about 2.5 km), so a rock can float or sink by that much
+//!   seen from afar. Rapids rocks stand in or by drawn water, where the water fade (zero in the
+//!   water, rising over 600 m from it) keeps that small. Its tag's wetness is the share under
+//!   the drawn water, so the waterline the shader darkens is where the water meets it.
 //! - **How it looks.** [`boulder_meshes`]: four jittered icospheres, one subdivision (80
 //!   triangles), flat-shaded, spanning `y ∈ [−1, 1]`; each boulder is one of them scaled by its
 //!   radius and turned by its seed. Its colour is the terrain palette's rock for the region's
@@ -51,7 +54,7 @@ use bevy::mesh::PrimitiveTopology;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::geo::RenderDir;
-use timefly_core::terrain::{LodSettings, blended_height_m, blended_surface_m};
+use timefly_core::terrain::{LodSettings, blended_height_m, blended_surface_m, drawn_ground_m};
 use timefly_core::worldgen::frame::FrameBasis;
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::water::Boulder;
@@ -83,10 +86,10 @@ pub const BOULDER_WET_DARKEN: f32 = 0.45;
 /// ...fading out over this share of its height above it (the splash).
 pub const BOULDER_WET_BAND: f32 = 0.2;
 /// Boulders farther than this from sea level (m) aren't drawn. At M3's ten levels this kept
-/// every drawn boulder in the terrain's finest LOD, unmorphed, which [`drawn_ground_m`]
-/// assumed; since M4 Task 2 (a 4.6 m LOD 0, selected by height above the ground) that no
-/// longer holds, and Task 5 replaces the assumption. No river has rapids this high on today's
-/// Earth.
+/// every drawn boulder in the terrain's finest LOD, unmorphed; since M4 Task 2 (a 4.6 m LOD 0,
+/// selected by height above the ground) that no longer holds, and boulders seat on LOD 0's
+/// full-detail ground whatever LOD draws them (the module docs give the tolerance at range).
+/// No river has rapids this high on today's Earth.
 pub const BOULDER_MAX_ELEVATION_M: f32 = 7_500.0;
 /// The least light a boulder's face shows, as a share of full sun: the terrain light ramp's
 /// shade band, so a face turned from the sun reads as the terrain's shade, never black.
@@ -242,29 +245,6 @@ fn flat_mesh(points: &[Vec3], faces: &[[u32; 3]]) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
 }
 
-/// The drawn ground at local `(x, z)` metres within the terrain's finest LOD, unmorphed (near
-/// the camera; farther out the coarser LODs draw within centimetres of it): the triangles of
-/// the finest grid
-/// ([`LodSettings::finest_quad_m`] quads from the root's corner, each split on its
-/// `(i, j)–(i + 1, j + 1)` diagonal as `grid_mesh` splits it) over [`blended_height_m`] at
-/// their corners.
-pub fn drawn_ground_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
-    let settings = LodSettings::region();
-    let quad = settings.finest_quad_m();
-    let root = -settings.extent_m() / 2.0;
-    let (u, v) = ((x_m - root) / quad, (z_m - root) / quad);
-    let (i, j) = (u.floor(), v.floor());
-    let (fu, fv) = ((u - i) as f32, (v - j) as f32);
-    let at =
-        |di: f64, dj: f64| blended_height_m(grid, root + (i + di) * quad, root + (j + dj) * quad);
-    let (a, b, c, d) = (at(0.0, 0.0), at(1.0, 0.0), at(0.0, 1.0), at(1.0, 1.0));
-    if fu >= fv {
-        a + fu * (b - a) + fv * (d - b)
-    } else {
-        a + fv * (c - a) + fu * (d - c)
-    }
-}
-
 /// Where boulder `b` is drawn in a region with `basis` and fields `grid` (see the module docs):
 /// its mesh's centre, radius, yaw and tag; `None` at the region's antipode, or with its centre
 /// farther than [`BOULDER_MAX_ELEVATION_M`] from sea level.
@@ -276,7 +256,8 @@ pub fn boulder_instance(
     let (x, z) = basis.dir_to_local(RenderDir(b.dir))?;
     let r = b.radius_m;
     let height = 2.0 * r;
-    let ground = drawn_ground_m(grid, x, z);
+    let settings = LodSettings::region();
+    let ground = drawn_ground_m(grid, &settings, x, z, 0);
     // The water is drawn where its level stands over the bilinear ground (`blended_water`'s
     // thickness), at that level.
     let level = blended_surface_m(grid, x, z);
@@ -287,7 +268,7 @@ pub fn boulder_instance(
         let rd = f64::from(r);
         [(rd, 0.0), (-rd, 0.0), (0.0, rd), (0.0, -rd)]
             .iter()
-            .map(|&(dx, dz)| drawn_ground_m(grid, x + dx, z + dz))
+            .map(|&(dx, dz)| drawn_ground_m(grid, &settings, x + dx, z + dz, 0))
             .fold(ground, f32::min)
             - BOULDER_EMBED * height
     }
@@ -1517,7 +1498,9 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             let (i, j) = (centre + di, centre + dj);
             let (x, z) = (root + i * quad, root + j * quad);
             let h = |dx: f64, dz: f64| blended_height_m(&checker, x + dx * quad, z + dz * quad);
-            let drawn = |dx: f64, dz: f64| drawn_ground_m(&checker, x + dx * quad, z + dz * quad);
+            let drawn = |dx: f64, dz: f64| {
+                drawn_ground_m(&checker, &settings, x + dx * quad, z + dz * quad, 0)
+            };
             assert_eq!(drawn(0.0, 0.0), h(0.0, 0.0));
             let (a, b, c, d) = (h(0.0, 0.0), h(1.0, 0.0), h(0.0, 1.0), h(1.0, 1.0));
             let mid = drawn(0.5, 0.5);
@@ -1542,7 +1525,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let dry = plane_grid(0.0, Vec::new());
         let basis = dry.spec.frame().basis();
         let (x, z) = (1_234.0, -2_345.0);
-        let ground = drawn_ground_m(&dry, x, z);
+        let ground = drawn_ground_m(&dry, &settings, x, z, 0);
         // Dry ground: set BOULDER_EMBED of its height in, below the lowest ground under it;
         // dry, whatever its own wetness said (no water is drawn there).
         for wet in [0.0, 0.6] {
@@ -1556,7 +1539,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             );
             let lowest = [(2.0, 0.0), (-2.0, 0.0), (0.0, 2.0), (0.0, -2.0)]
                 .iter()
-                .map(|&(dx, dz)| drawn_ground_m(&dry, x + dx, z + dz))
+                .map(|&(dx, dz)| drawn_ground_m(&dry, &settings, x + dx, z + dz, 0))
                 .fold(ground, f32::min);
             assert!((bottom - (lowest - BOULDER_EMBED * 4.0)).abs() < 1e-3);
             assert_eq!(i.wet(), 0.0);
@@ -1578,7 +1561,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         // ...but never more than half under the drawn ground: in water 1 m deep a boulder 90 %
         // under rises to half buried, and its waterline with it.
         let shallow = plane_grid(1.0, Vec::new());
-        let ground = drawn_ground_m(&shallow, x, z);
+        let ground = drawn_ground_m(&shallow, &settings, x, z, 0);
         let level = blended_surface_m(&shallow, x, z);
         let b = boulder_at(&shallow, x, z, 1.5, 0.9, 5);
         let i = boulder_instance(&shallow, &basis, &b).unwrap();
@@ -1596,63 +1579,71 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         assert!((0.0..std::f32::consts::TAU).contains(&i.yaw));
     }
 
-    /// `drawn_ground_m` is the finest grid, unmorphed: true wherever a boulder can be drawn.
-    /// The CDLOD's selection and morph both measure `D = √(h² + camera_y²)` on the sea-level
-    /// plane. A boulder at elevation `e` is drawn within BOULDER_VISIBLE_M of the camera, so
-    /// the corners of its quad lie within `D ≤ BOULDER_VISIBLE_M + |e| + r + quad·√2`, which
-    /// must stay under LOD 0's morph start; boulders above BOULDER_MAX_ELEVATION_M aren't drawn.
-    ///
-    /// No longer true since M4 Task 2: LOD 0 is 4.6 m across and selected by the camera's
-    /// height above the ground, so boulders within [`BOULDER_VISIBLE_M`] lie on coarser, morphed
-    /// LODs. Task 5 replaces this with a test against its drawn-ground function in core.
+    /// Rapids boulders seat on the full-detail drawn ground (M4 Task 5): the core's
+    /// `drawn_ground_m` at LOD 0, LOD 0's triangles with every octave of detail relief, which
+    /// collision also uses. On rough, dry ground beside the water (the relief at full weight)
+    /// each rock not in drawn water has its bottom `BOULDER_EMBED` of its height under the lowest
+    /// of the drawn ground at its centre and its rim, and none is ever more than half under the
+    /// drawn ground; in drawn water the same floor holds. The relief must move the ground here,
+    /// or the check would pass on the bare bilinear heights.
     #[test]
-    #[ignore = "replaced in Task 5"]
-    fn boulders_draw_inside_the_unmorphed_finest_lod() {
-        use timefly_core::terrain::{morph_factor, select_patches};
+    fn rapids_boulders_seat_on_the_full_detail_ground() {
         let settings = LodSettings::region();
-        let quad = settings.finest_quad_m();
-        let morph = settings.morph_range_m(0);
-        let reach = f64::from(BOULDER_VISIBLE_M)
-            + f64::from(BOULDER_MAX_ELEVATION_M)
-            + timefly_core::hydrology::params::BOULDER_MAX_RADIUS_M
-            + quad * std::f64::consts::SQRT_2;
-        assert!(
-            reach < f64::from(morph[0]),
-            "boulders reach D = {reach} m; LOD 0 morphs from {} m",
-            morph[0]
-        );
-        // The real selection and morph at the extreme cameras: on the visibility sphere around
-        // a boulder at the lowest and highest drawn elevations.
-        let (bx, bz) = (123.4, -56.7);
-        let root = -settings.extent_m() / 2.0;
-        let (i, j) = (((bx - root) / quad).floor(), ((bz - root) / quad).floor());
-        for e in [
-            -f64::from(BOULDER_MAX_ELEVATION_M),
-            0.0,
-            f64::from(BOULDER_MAX_ELEVATION_M),
-        ] {
-            for k in 0..=12 {
-                let a = (k as f64 / 12.0 - 0.5) * std::f64::consts::PI;
-                let r = f64::from(BOULDER_VISIBLE_M);
-                let camera = bevy::math::DVec3::new(bx + r * a.cos(), e + r * a.sin(), bz);
-                let patches = select_patches(camera, 0.0, &settings);
-                let covering = patches
-                    .iter()
-                    .find(|p| {
-                        (p.origin_m[0]..p.origin_m[0] + p.size_m).contains(&bx)
-                            && (p.origin_m[1]..p.origin_m[1] + p.size_m).contains(&bz)
-                    })
-                    .expect("a patch over the boulder");
-                assert_eq!(covering.lod, 0, "camera {camera}");
-                for (di, dj) in [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)] {
-                    let (x, z) = (root + (i + di) * quad, root + (j + dj) * quad);
-                    let d =
-                        ((x - camera.x).powi(2) + camera.y.powi(2) + (z - camera.z).powi(2)).sqrt();
-                    assert_eq!(morph_factor(d as f32, morph), 0.0, "camera {camera}, d {d}");
+        let rough = |depth_m: f32, fade: u8| {
+            let mut g = plane_grid(depth_m, Vec::new());
+            for f in [&mut g.inner, &mut g.apron] {
+                for e in f.ecology.iter_mut() {
+                    *e = [0, 0, 255, fade];
                 }
             }
+            g
+        };
+        let (dry, wet) = (rough(0.0, 255), rough(1.0, 128));
+        let basis = dry.spec.frame().basis();
+        let mut moved = 0.0f32;
+        let mut checked = 0;
+        for k in 0..60u32 {
+            let (x, z) = (
+                -2_000.0 + 71.3 * f64::from(k),
+                1_500.0 - 53.9 * f64::from(k),
+            );
+            let r = 0.6 + 0.05 * (k % 20) as f32;
+            for (grid, wetness) in [(&dry, 0.0), (&dry, 0.7), (&wet, 0.4), (&wet, 0.95)] {
+                let b = boulder_at(grid, x, z, r, wetness, k);
+                let i = boulder_instance(grid, &basis, &b).expect("drawn");
+                let bottom = i.translation.y - r;
+                let ground = drawn_ground_m(grid, &settings, x, z, 0);
+                assert!(
+                    bottom >= ground - r - 1e-3,
+                    "more than half under the drawn ground: bottom {bottom}, ground {ground}"
+                );
+                let in_water = blended_surface_m(grid, x, z) > blended_height_m(grid, x, z);
+                if !in_water {
+                    let rd = f64::from(r);
+                    let lowest = [(rd, 0.0), (-rd, 0.0), (0.0, rd), (0.0, -rd)]
+                        .iter()
+                        .map(|&(dx, dz)| drawn_ground_m(grid, &settings, x + dx, z + dz, 0))
+                        .fold(ground, f32::min);
+                    let embedded = (lowest - BOULDER_EMBED * 2.0 * r).max(ground - r);
+                    assert!(
+                        (bottom - embedded).abs() < 1e-3,
+                        "bottom {bottom}, want {embedded} (ground {ground}, lowest {lowest})"
+                    );
+                    moved = moved.max((ground - blended_height_m(grid, x, z)).abs());
+                }
+                checked += 1;
+            }
         }
-        // A boulder above the highest drawn elevation isn't drawn; one just below it is.
+        assert_eq!(checked, 240);
+        assert!(
+            moved > 0.3,
+            "the relief never moved the ground under a rock ({moved} m)"
+        );
+    }
+
+    /// A boulder above the highest drawn elevation isn't drawn; one just below it is.
+    #[test]
+    fn boulders_above_the_drawn_ceiling_are_not_drawn() {
         let lifted = |lift: f32| {
             let mut g = plane_grid(0.0, Vec::new());
             for f in [&mut g.inner, &mut g.apron] {

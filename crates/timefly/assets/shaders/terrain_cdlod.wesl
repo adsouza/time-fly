@@ -1,11 +1,14 @@
 // CDLOD vertex math for the region terrain (M2 design §6.3), shared by terrain.wesl (the main
 // pass) and terrain_prepass.wesl (depth, normal and shadow passes), so every pass displaces a
-// vertex identically. Plain WGSL with no imports and no bindings: the GPU parity test
-// (tests/region_gpu.rs) compiles it on its own with a compute entry point.
+// vertex identically. Plain WGSL with no bindings and one import, the shared noise (for the
+// detail relief): the GPU parity test (tests/region_gpu.rs) compiles it on its own, with
+// noise.wesl in place of the import, and a compute entry point.
 //
 // It mirrors timefly_core::terrain operation for operation: `cdlod_morph` is `morph_vertex`,
 // `blended_height` is `blended_height_m`, the drop in `cdlod_vertex` is `curvature_drop_m`,
-// `terrain_normal` is `surface_normal` and `blended_water` is `blended_water`.
+// `terrain_normal` is `surface_normal`, `blended_water` is `blended_water`, `detail_relief` is
+// `detail::detail_relief_m`, `blend_ecology` is `drawn_ground::detail_ecology`, and an
+// unmorphed vertex's height is `drawn_ground::vertex_ground_m` (M4 Task 5).
 // Heights are R32Float, which baseline WebGPU cannot filter, so they are read with textureLoad
 // and interpolated by hand, as the Rust reference does.
 //
@@ -17,6 +20,14 @@
 // (`vertex_height`), never from its render position plus the origin, so it does not depend on
 // the origin. Texture texel (col, row) holds field column col (west to east) and row row
 // (north to south).
+//
+// Detail relief (M4 Task 5): below the 293 m texels the vertex adds sub-texel relief from the
+// shared noise, anchored to the finest-cell lattice in exact integer arithmetic (the vertex's
+// whole cells and its morph offset, never a position in metres; see
+// timefly_core::terrain::detail), with octaves weighted by the vertex's quad, its LOD's grown
+// by its morph factor so a fully morphed vertex matches the coarser patch beside it.
+
+import package::noise::gradient_noise3;
 
 // The buffer header, written once per frame (`TerrainParams` in terrain/material.rs).
 struct TerrainParams {
@@ -56,6 +67,8 @@ struct TerrainBuffer {
 struct Morphed {
     // Render space.
     xz: vec2<f32>,
+    // The same in finest cells: xz is this times the quad.
+    at: vec2<f32>,
     k: f32,
     // The vertex's whole cells from the root's minimum corner, and how far (in cells) its odd
     // indices slid toward the even ones: the morphed position is `cell - slide`.
@@ -64,12 +77,21 @@ struct Morphed {
 }
 
 struct CdlodVertex {
-    // The displaced position: morphed xz, blended height minus the curvature drop.
+    // The displaced position: morphed xz, drawn height minus the curvature drop.
     world: vec3<f32>,
-    // The blended terrain height at the morphed xz, before the drop.
+    // The drawn height at the morphed xz, before the drop: the blended height plus the relief.
     height: f32,
     // The morph factor.
     k: f32,
+    // The morphed position in finest cells from the render origin's cell (`cell - slide` less
+    // the origin): exact at vertices; the fragment rebuilds whole cells and a fraction from it.
+    cells: vec2<f32>,
+    // The ecology field's roughness and water fade at the vertex (`blend_ecology`).
+    ecology: vec2<f32>,
+    // The detail relief in `height`.
+    relief: f32,
+    // The quad the relief's octaves were weighted by: quad × 2^lod × (1 + k).
+    lod_quad: f32,
 }
 
 // The render origin's cells from the root's minimum corner (`RenderOrigin::cells`).
@@ -111,8 +133,9 @@ fn cdlod_morph(grid_index: vec2<u32>, inst: PatchInstance, params: TerrainParams
     let k = clamp((d - inst.morph.x) / (inst.morph.y - inst.morph.x), 0.0, 1.0);
     let odd = vec2<f32>(grid_index & vec2<u32>(1u));
     let slide = odd * k * f32(inst.cells.w);
-    let xz = (rel - slide) * quad;
-    return Morphed(xz, k, cell, slide);
+    let at = rel - slide;
+    let xz = at * quad;
+    return Morphed(xz, at, k, cell, slide);
 }
 
 // A field's texel coordinate at region-local xz. field: (size m, spacing m, resolution, unused).
@@ -210,6 +233,120 @@ fn vertex_height(
         cell_uv(params, params.inner, cell, slide),
         cell_uv(params, params.apron, cell, slide),
     );
+}
+
+// The ecology field's roughness and water fade (bytes 2 and 3) of one field at texel coordinate
+// `at`, bilinear and clamped as `field_height_at` reads heights.
+fn field_ecology_at(tex: texture_2d<f32>, field: vec4<f32>, at: vec2<f32>) -> vec2<f32> {
+    let last = field.z - 1.0;
+    let uv = clamp(at, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
+    let e00 = textureLoad(tex, i, 0).zw;
+    let e10 = textureLoad(tex, i + vec2<i32>(1, 0), 0).zw;
+    let e01 = textureLoad(tex, i + vec2<i32>(0, 1), 0).zw;
+    let e11 = textureLoad(tex, i + vec2<i32>(1, 1), 0).zw;
+    let top = e00 + (e10 - e00) * f.x;
+    let bottom = e01 + (e11 - e01) * f.x;
+    return top + (bottom - top) * f.y;
+}
+
+// `drawn_ground::detail_ecology` at a morphed vertex: each field's (roughness, water fade) at its
+// whole-cell texel coordinates, blended as `vertex_height` blends heights.
+fn vertex_ecology(
+    inner: texture_2d<f32>,
+    apron: texture_2d<f32>,
+    params: TerrainParams,
+    cell: vec2<u32>,
+    slide: vec2<f32>,
+) -> vec2<f32> {
+    let centre = i32(round(-params.lattice.y / params.lattice.x));
+    let xz = (vec2<f32>(vec2<i32>(cell) - centre) - slide) * params.lattice.x;
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    let inner_uv = cell_uv(params, params.inner, cell, slide);
+    if s <= 0.0 {
+        return field_ecology_at(inner, params.inner, inner_uv);
+    }
+    let ea = field_ecology_at(apron, params.apron, cell_uv(params, params.apron, cell, slide));
+    if s >= 1.0 {
+        return ea;
+    }
+    let ei = field_ecology_at(inner, params.inner, inner_uv);
+    return ei + (ea - ei) * s;
+}
+
+// `detail::DETAIL_*`: octave k's cell is 2^DETAIL_SHIFTS[k] finest cells, its height
+// mix(DETAIL_SOFT_M[k], DETAIL_ROUGH_M[k], roughness) x water fade, its seed DETAIL_SEED + k.
+const DETAIL_SEED: u32 = 0x7f1e0d01u;
+const DETAIL_NOISE_Z: f32 = 0.37;
+const DETAIL_SHIFTS = array<u32, 4>(8u, 6u, 4u, 2u);
+const DETAIL_SOFT_M = array<f32, 4>(0.8, 0.3, 0.1, 0.03);
+const DETAIL_ROUGH_M = array<f32, 4>(1.5, 0.6, 0.25, 0.08);
+
+// `detail::cell_octave_noise`: the shared noise at `cell + offset` (finest cells from the root's
+// corner) in an octave of 2^shift-cell cells: index cell >> shift, fraction
+// ((cell & mask) + offset) x 2^-shift, exact in f32.
+fn cell_octave_noise(cell: vec2<u32>, offset: vec2<f32>, shift: u32, seed: u32) -> f32 {
+    let mask = (1u << shift) - 1u;
+    let inv = ldexp(1.0, -i32(shift));
+    let index = vec2<i32>(cell >> vec2<u32>(shift));
+    let fraction = (vec2<f32>(cell & vec2<u32>(mask)) + offset) * inv;
+    return gradient_noise3(vec3<i32>(index, 0), vec3<f32>(fraction, DETAIL_NOISE_Z), seed);
+}
+
+// `detail::octave_weight`: 1 - smoothstep(c / 4, c / 2, lod_quad) for the octave's cell c (m),
+// spelled out so its operations are the Rust ones.
+fn detail_octave_weight(shift: u32, lod_quad: f32, quad: f32) -> f32 {
+    let c = f32(1u << shift) * quad;
+    let lo = c * 0.25;
+    let hi = c * 0.5;
+    let t = clamp((lod_quad - lo) / (hi - lo), 0.0, 1.0);
+    return 1.0 - t * t * (3.0 - 2.0 * t);
+}
+
+// `detail::detail_relief_m`: the relief (m) at `cell + offset` on ground of `roughness` and
+// `water_fade`, drawn with quads `lod_quad` wide; `quad` is the finest quad.
+fn detail_relief(
+    cell: vec2<u32>,
+    offset: vec2<f32>,
+    roughness: f32,
+    water_fade: f32,
+    lod_quad: f32,
+    quad: f32,
+) -> f32 {
+    var sum = 0.0;
+    for (var k = 0u; k < 4u; k = k + 1u) {
+        let shift = DETAIL_SHIFTS[k];
+        let w = detail_octave_weight(shift, lod_quad, quad);
+        if w > 0.0 && water_fade > 0.0 {
+            let soft = DETAIL_SOFT_M[k];
+            let amp = (soft + (DETAIL_ROUGH_M[k] - soft) * roughness) * water_fade;
+            sum = sum + amp * w * cell_octave_noise(cell, offset, shift, DETAIL_SEED + k);
+        }
+    }
+    return sum;
+}
+
+// The coarsest octave's weight at quads `lod_quad` wide: above zero while any relief is drawn.
+fn detail_coarse_weight(lod_quad: f32, quad: f32) -> f32 {
+    return detail_octave_weight(DETAIL_SHIFTS[0], lod_quad, quad);
+}
+
+// The gradient (per cell, x and z) of a value `v` given at the fragment's position `at` in
+// cells, from the screen-space derivatives of both: d(v)/d(screen) = J^T g, J the cells' own
+// derivatives. One evaluation of the relief per pixel, where forward differences took three.
+// Fragment stage only, in uniform control flow. Zero where the pixel sees the ground edge-on.
+fn gradient_from_derivatives(v: f32, at: vec2<f32>) -> vec2<f32> {
+    let dv = vec2<f32>(dpdxFine(v), dpdyFine(v));
+    let ax = dpdxFine(at);
+    let ay = dpdyFine(at);
+    let det = ax.x * ay.y - ax.y * ay.x;
+    if abs(det) < 1e-12 {
+        return vec2<f32>(0.0);
+    }
+    return vec2<f32>(dv.x * ay.y - dv.y * ax.y, ax.x * dv.y - ay.x * dv.x) / det;
 }
 
 // `WaterSample` in timefly_core::terrain: the water at a point, as drawn.
@@ -398,20 +535,34 @@ fn terrain_normal(
 }
 
 // The displaced vertex (render space): morph, then the blended height at the morphed position
-// (from its cells, `vertex_height`), then the curvature drop d² / 2R for the horizontal
-// distance d from the camera (the region itself is flat).
+// (from its cells, `vertex_height`) plus the detail relief there (`detail_relief`, at offset
+// -slide, on the ecology read like the heights, with octaves weighted by the LOD's quad grown
+// by the morph factor), then the curvature drop d² / 2R for the horizontal distance d from the
+// camera (the region itself is flat). Unmorphed, the height is
+// `drawn_ground::vertex_ground_m`.
 fn cdlod_vertex(
     grid_index: vec2<u32>,
     inst: PatchInstance,
     params: TerrainParams,
     inner: texture_2d<f32>,
     apron: texture_2d<f32>,
+    inner_ecology: texture_2d<f32>,
+    apron_ecology: texture_2d<f32>,
 ) -> CdlodVertex {
     let m = cdlod_morph(grid_index, inst, params);
-    let h = vertex_height(inner, apron, params, m.cell, m.slide);
+    let quad = params.lattice.x;
+    let lod_quad = quad * f32(inst.cells.w) * (1.0 + m.k);
+    // Coarse vertices draw no relief: they skip the ecology reads (their relief is 0 either way).
+    var ecology = vec2<f32>(0.0);
+    var relief = 0.0;
+    if detail_coarse_weight(lod_quad, quad) > 0.0 {
+        ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
+        relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
+    }
+    let h = vertex_height(inner, apron, params, m.cell, m.slide) + relief;
     let d = m.xz - params.camera.xz;
     let drop = dot(d, d) / (2.0 * params.lattice.z);
-    return CdlodVertex(vec3<f32>(m.xz.x, h - drop, m.xz.y), h, m.k);
+    return CdlodVertex(vec3<f32>(m.xz.x, h - drop, m.xz.y), h, m.k, m.at, ecology, relief, lod_quad);
 }
 
 // Where Bevy's distance fog should read a fragment at `world`: pulled toward the main camera so

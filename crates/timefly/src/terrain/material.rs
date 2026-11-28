@@ -24,7 +24,9 @@
 //! The fragment (M2 design §6.4) blends the palette colours of the four surrounding surface
 //! texels in colour space, breaks them up with `noise.wesl` at 400 m, 60 m and 9 m, adds rock on
 //! slopes, snow from the ice byte and the snowline, Barren-era microbial mats at the shore, and
-//! green river banks in dry land (the ecology field's riparian byte, M4 Task 3),
+//! green river banks in dry land (the ecology field's riparian byte, M4 Task 3), and close up
+//! (M4 Task 5) litter, grain and speckle with a darker canopy floor, its shading normal tilted
+//! by the vertex stage's detail relief (read from the ecology's roughness and water fade),
 //! then lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
 //! era-tinted hue shift in shadow (snow keeps more light and less of the hue, so shaded snow
 //! stays pale blue).
@@ -890,6 +892,70 @@ mod tests {
 
     const CDLOD_WESL: &str = include_str!("../../assets/shaders/terrain_cdlod.wesl");
     const TERRAIN_WESL: &str = include_str!("../../assets/shaders/terrain.wesl");
+
+    /// The detail relief's and the close-range colour's constants in the shaders are the core's
+    /// (M4 Task 5): `terrain_cdlod.wesl` mirrors `detail_relief_m`, `terrain.wesl` mirrors
+    /// `close_range_tint`.
+    #[test]
+    fn detail_constants_mirror_the_core() {
+        use timefly_core::terrain::detail::*;
+        let list = |v: &[String]| v.join(", ");
+        let f32s = |v: &[f32]| list(&v.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>());
+        let u32s = |v: &[u32]| list(&v.iter().map(|x| format!("{x}u")).collect::<Vec<_>>());
+        for line in [
+            format!("const DETAIL_SEED: u32 = {DETAIL_SEED:#x}u;"),
+            format!(
+                "const DETAIL_SHIFTS = array<u32, 4>({});",
+                u32s(&DETAIL_OCTAVE_SHIFTS)
+            ),
+            format!(
+                "const DETAIL_SOFT_M = array<f32, 4>({});",
+                f32s(&DETAIL_SOFT_M)
+            ),
+            format!(
+                "const DETAIL_ROUGH_M = array<f32, 4>({});",
+                f32s(&DETAIL_ROUGH_M)
+            ),
+        ] {
+            assert!(
+                CDLOD_WESL.contains(&line),
+                "terrain_cdlod.wesl lacks `{line}`"
+            );
+        }
+        assert_eq!(
+            crate::art::wesl_const_f32(CDLOD_WESL, "DETAIL_NOISE_Z"),
+            DETAIL_NOISE_Z
+        );
+        for line in [
+            format!(
+                "const CLOSE_RANGE_SHIFTS = vec2<u32>({});",
+                u32s(&CLOSE_RANGE_SHIFTS)
+            ),
+            format!(
+                "const CLOSE_RANGE_SEEDS = vec2<u32>({:#x}u, {:#x}u);",
+                CLOSE_RANGE_SEEDS[0], CLOSE_RANGE_SEEDS[1]
+            ),
+            format!(
+                "const CLOSE_RANGE_FOOTPRINT_M = vec2<f32>({});",
+                f32s(&CLOSE_RANGE_FOOTPRINT_M)
+            ),
+            format!("const CLOSE_LITTER = vec3<f32>({});", f32s(&CLOSE_LITTER)),
+        ] {
+            assert!(TERRAIN_WESL.contains(&line), "terrain.wesl lacks `{line}`");
+        }
+        for (name, value) in [
+            ("CLOSE_GRAIN", CLOSE_GRAIN),
+            ("CLOSE_SPECKLE", CLOSE_SPECKLE),
+            ("CLOSE_BRUSH", CLOSE_BRUSH),
+            ("CANOPY_FLOOR_SHADE", CANOPY_FLOOR_SHADE),
+        ] {
+            assert_eq!(
+                crate::art::wesl_const_f32(TERRAIN_WESL, name),
+                value,
+                "{name}"
+            );
+        }
+    }
 
     /// `name: type` fields of a struct declared in `terrain_cdlod.wesl`, in order.
     /// The block a `{` at `open` opens, up to its matching `}` (exclusive), as byte offsets.

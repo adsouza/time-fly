@@ -263,3 +263,38 @@ The GPU medians fell by 19–31% from round 1 to round 2 (Himalayas −29%, Indu
 
 **Native verdict under R2-1:** every native region-bench and journey-bench gate passes on the
 judged runs. The web check stays with Task 13's owner Chrome run.
+
+## Task 5: detail relief and the close-range colour
+
+Branch `m4-close-up-vegetation`, the working tree that became the Task 5 commit, on 2026-11-28.
+
+- **Builds.** Two debug builds of `examples/region_tour` (dev profile), each copied into a
+  scratch `.app` and launched with `open -n -W`, with a fresh `TIMEFLY_LOG_DIR` per run and the m4
+  scratch asset root:
+  - Before: HEAD `48bf83d` plus only the tour's new `--eye-agl` override (no relief).
+  - After: this task's tree (`grep -a -c gradient_from_derivatives` = 3; 0 in the before build).
+- **Pose.** The Task 2 point, `region_tour <out> 2560x1440 28,86.9,0 <prefix> time 150`: the
+  region camera 167.5 m above the ground (904 patches). Then the same with `--eye-agl=2`, which
+  lowers the region camera to 2 m above the drawn ground (1,222 patches, every octave drawn).
+- **`--offscreen`.** The judged runs render into the offscreen image, so the main pass always
+  draws. A windowed round was discarded: its window was covered (GPU 1.6–1.9 ms, no main pass).
+- **Order.** Interleaved before, after, before, after.
+
+| Pose | Before GPU median / p95 (ms) | After GPU median / p95 (ms) | Cost |
+|---|---|---|---|
+| 167.5 m (Task 2 point) | 11.94 / 12.40, 12.06 / 12.70 | 12.97 / 13.95, 13.59 / 14.04 | +1.0–1.5 ms (+8–13%) |
+| 2 m (`--eye-agl=2`) | 11.88 / 12.70, 11.71 / 12.67 | 15.77 / 16.66, 16.66 / 17.22 | +3.9–5.0 ms (+33–42%) |
+
+How it got there (windowed rounds, same pose, before ≈ 11.6–12.2 ms throughout):
+
+| Build | 167.5 m | 2 m |
+|---|---|---|
+| First cut: the fragment's relief gradient by forward differences (three reliefs per pixel), close range wherever the footprint is under 2 m | 14.42, 15.00 | 20.78, 20.90 |
+| The gradient from screen-space derivatives of one relief per pixel; coarse vertices skip the ecology reads | 13.68, 13.92 | 16.23, 16.22 |
+| …and the close-range colour off (attribution only) | 12.68 | 14.87 |
+
+The shipped build also gates the close-range colour by the relief's LOD weight (it is gone where
+no relief is drawn); its offscreen numbers are the first table. **Reading it:** at 2 m the relief
+and close range cost about 4–5 ms of a 2560 × 1440 frame on the M4, which puts the frame near the
+16.67 ms line. Levers left for Task 13's low-flight bench: no relief in the shadow cascades past the
+first, analytic noise derivatives in the fragment, fewer octaves per pixel.

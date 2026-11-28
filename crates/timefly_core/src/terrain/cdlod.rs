@@ -51,7 +51,10 @@
 //! under a millimetre). On the GPU the morph may fuse a multiply into the next step (Metal
 //! does), which moves a partly morphed vertex by an ulp; both patches run the same operations on
 //! the same numbers, so a shared vertex still agrees bit for bit (`region_gpu`'s
-//! `wesl_shared_edges_agree_on_the_gpu`).
+//! `wesl_shared_edges_agree_on_the_gpu`). The detail relief (M4 Task 5) keeps this: its octaves
+//! are weighted by the quad `2^L × (1 + k)` cells wide, so a fully morphed vertex of LOD `L`
+//! weighs them as the unmorphed coarse vertex it sits on does
+//! ([`detail`](super::detail)'s module docs).
 //!
 //! **Levels (M4 Task 2, ruling R2-3).** Twenty levels of 16-quad patches: the root covers the
 //! apron (2,400 km) and LOD 0's quads are `2,400,000 / (16 × 2^19) = 0.286102294921875` m, exact
