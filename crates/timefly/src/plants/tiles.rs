@@ -14,7 +14,11 @@
 //!   [`WEB_PLANT_BUDGET_MS`] is spent. A plant is a pure function of its cell, so the order and
 //!   the timing never change what grows.
 //! - **Drawing.** A placed tile gets one entity, and under it one
-//!   [`ScatterPool<PlantMaterial>`] per (kind, LOD, material) present in it ([`PoolKey`]),
+//!   [`ScatterPool<PlantMaterial>`] per (kind, LOD, material) present in it ([`PoolKey`]) — for
+//!   boulders (M4 Task 10) a [`ScatterPool<ScatterMaterial>`] per LOD, the fine
+//!   [`boulder_meshes_fine`] near and [`boulder_meshes`] beyond, with one field-boulder material
+//!   ([`field_boulder_material`]) that binds the scene's terrain buffer and water as the rapids'
+//!   boulders' does ([`bind_boulder_water`]) —
 //!   anchored at the tile's corner ([`ScatterAnchor`]), so a recentre of the render origin moves
 //!   the pools and rewrites no slot. A kind's opaque (wood) and foliage pools hold the same three
 //!   variants' meshes in the same order, so an instance's shape (its seed's high bits) picks the
@@ -26,10 +30,13 @@
 //!   class's range, sharing one crossfade band; ground plants one LOD out to their range.
 //! - **Thinning and caps** (ruling R9-1, [`crate::plants::thinning`]): each class's material
 //!   thins its instances with distance beyond its thinning start, per instance and dithered, so
-//!   the densest forest keeps within the cap ([`PlantTier::cap`]) out to the full range. Each
-//!   pool holds its instances in thinning order and its set is the prefix that can show from
-//!   the tile's nearest point, grown and cut as the camera moves (the scatter pool keeps a set
-//!   drawing across such prefix changes). Where the drawn instances still outnumber the cap, the
+//!   the densest forest keeps within the cap ([`PlantTier::cap`]) out to the full range. Boulders
+//!   are not thinned (40 per hectare out to 400 m is about 2,000, a third of their cap); each
+//!   fades out instead where the terrain draws it on a LOD that cannot seat it
+//!   ([`field_fade`](crate::boulders::field_fade)), and its reach (`boulder_reach_m`) bounds its
+//!   sets as a thinned plant's reach bounds its. Each pool holds its instances in thinning
+//!   order and its set is the prefix that can show from the tile's nearest point, grown and cut
+//!   as the camera moves (the scatter pool keeps a set drawing across such prefix changes). Where the drawn instances still outnumber the cap, the
 //!   class's cap distance fades the farthest out, per instance and in a circle, with one warning
 //!   per region, and tiles at or beyond it are not placed until the camera comes nearer.
 //!   Whole tiles are never hidden by the cap.
@@ -53,24 +60,31 @@ use bevy::tasks::Task;
 use timefly_core::terrain::{LodSettings, blended_height_m};
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 use timefly_core::vegetation::lattice::TileRect;
+use timefly_core::vegetation::place::boulders::boulder_reach_m;
 use timefly_core::vegetation::place::{Plant, PlantField, TilePlacer, class_tile_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
+use crate::boulders::{
+    boulder_meshes, boulder_meshes_fine, field_boulder_material, scene_scatter_water,
+};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::plants::material::{PlantMaterial, PlantSurface, plant_material, plant_tag};
 use crate::plants::meshes::{PLANT_VARIANTS, PlantLod, plant_lods, plant_meshes};
 use crate::plants::thinning::{
     NO_CAP_M, class_end_m, drawn_reach_m, far_look, thin_look, thin_start_m,
 };
+pub use crate::plants::tier::{
+    PLANT_FADE_SHARE, PlantTier, canopy_floor_range, full_mesh_range_m, plant_range,
+};
 use crate::region::{GenMode, RegionSnapshotChanged};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scatter::{
-    ScatterAnchor, ScatterInstance, ScatterKind, ScatterPool, ScatterRange, ScatterSet,
-    update_scatter_pools,
+    ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterSet,
+    ScatterWater, update_scatter_pools,
 };
-use crate::terrain::TerrainScene;
 use crate::terrain::material::palette_image;
 use crate::terrain::view::RegionCamera;
+use crate::terrain::{TerrainScene, TerrainSceneSystems};
 
 /// The web's plant placement budget per frame (ms; plan R8).
 pub const WEB_PLANT_BUDGET_MS: f64 = 1.5;
@@ -82,112 +96,13 @@ pub const AHEAD_PRIORITY: f64 = 1.5;
 pub const PLANT_POOL_CHUNK: usize = 64;
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
-/// The classes streamed here (boulders are Task 10's).
-pub const STREAMED_CLASSES: [SizeClass; 3] = [SizeClass::Tree, SizeClass::Shrub, SizeClass::Ground];
+/// The classes streamed here: every one (boulders since M4 Task 10).
+pub const STREAMED_CLASSES: [SizeClass; 4] = SizeClass::ALL;
+/// The classes drawn with the plant material (boulders draw with the scatter material).
+pub const PLANT_MATERIAL_CLASSES: [SizeClass; 3] =
+    [SizeClass::Tree, SizeClass::Shrub, SizeClass::Ground];
 /// Cells a time-boxed placer decides between looks at the clock.
 const CELLS_PER_STEP: usize = 4;
-
-/// The plant tier, chosen at build time: the web draws fewer and nearer plants (design §8 A4).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub enum PlantTier {
-    Native,
-    Web,
-}
-
-impl PlantTier {
-    /// This build's tier.
-    pub const fn current() -> PlantTier {
-        if cfg!(target_arch = "wasm32") {
-            PlantTier::Web
-        } else {
-            PlantTier::Native
-        }
-    }
-
-    /// How far from the camera a class draws (m; plan Global Constraints).
-    pub fn range_m(self, class: SizeClass) -> f32 {
-        let web = self == PlantTier::Web;
-        match class {
-            SizeClass::Tree if web => 700.0,
-            SizeClass::Tree => 1_200.0,
-            SizeClass::Shrub if web => 150.0,
-            SizeClass::Shrub => 250.0,
-            SizeClass::Ground if web => 20.0,
-            SizeClass::Ground => 35.0,
-            SizeClass::Boulder if web => 250.0,
-            SizeClass::Boulder => 400.0,
-        }
-    }
-
-    /// The most instances a class shows (plan Global Constraints).
-    pub fn cap(self, class: SizeClass) -> usize {
-        let web = self == PlantTier::Web;
-        match class {
-            SizeClass::Tree | SizeClass::Shrub if web => 6_000,
-            SizeClass::Tree | SizeClass::Shrub => 12_000,
-            SizeClass::Ground if web => 12_000,
-            SizeClass::Ground => 30_000,
-            SizeClass::Boulder if web => 3_000,
-            SizeClass::Boulder => 6_000,
-        }
-    }
-
-    /// Every class's cap, by `SizeClass as usize`.
-    pub fn caps(self) -> [usize; 4] {
-        SizeClass::ALL.map(|c| self.cap(c))
-    }
-}
-
-/// How far a class's full meshes draw (m) before its low LOD takes over; `None` for the ground
-/// plants' single LOD.
-pub fn full_mesh_range_m(class: SizeClass) -> Option<f32> {
-    match class {
-        SizeClass::Tree => Some(150.0),
-        SizeClass::Shrub => Some(60.0),
-        SizeClass::Ground => None,
-        SizeClass::Boulder => Some(80.0),
-    }
-}
-
-/// A pool's crossfade margins are this share of the class's full-mesh range (its range for a
-/// one-LOD class), at both ends of a LOD's range, so adjacent LODs share one band.
-pub const PLANT_FADE_SHARE: f32 = 0.2;
-
-/// The dithered range a class's `lod` draws over in `tier`: the full mesh from the camera to the
-/// full-mesh range, the low LOD from there to the class's range, sharing one crossfade band;
-/// a one-LOD class from the camera to its range.
-pub fn plant_range(tier: PlantTier, class: SizeClass, lod: PlantLod) -> ScatterRange {
-    let end = tier.range_m(class);
-    match (full_mesh_range_m(class), lod) {
-        (None, _) => ScatterRange::Dithered {
-            start_m: 0.0,
-            end_m: end,
-            margin_m: PLANT_FADE_SHARE * end,
-        },
-        (Some(full), PlantLod::Full) => ScatterRange::Dithered {
-            start_m: 0.0,
-            end_m: full,
-            margin_m: PLANT_FADE_SHARE * full,
-        },
-        (Some(full), PlantLod::Low) => ScatterRange::Dithered {
-            start_m: full,
-            end_m: end,
-            margin_m: PLANT_FADE_SHARE * full,
-        },
-    }
-}
-
-/// How far from the camera the terrain's canopy floor darkens, and the band it fades out over
-/// (m): the shrubs' low LOD's end and crossfade band in `tier` (ruling R5-6), so the shade under
-/// the trees ends where the understorey does.
-pub fn canopy_floor_range(tier: PlantTier) -> (f32, f32) {
-    match plant_range(tier, SizeClass::Shrub, PlantLod::Low) {
-        ScatterRange::Dithered {
-            end_m, margin_m, ..
-        } => (end_m, margin_m),
-        ScatterRange::Abrupt(end_m) => (end_m, 0.0),
-    }
-}
 
 /// How plants are placed and how many show.
 #[derive(Resource, Clone, Debug, PartialEq)]
@@ -353,16 +268,35 @@ struct VariantHandles {
     present: [bool; PLANT_VARIANTS],
 }
 
-/// Every plant kind's meshes and the two plant materials, built once at startup.
+/// Every plant kind's meshes and the two plant materials, built once at startup, and the field
+/// boulders' meshes and material.
 #[derive(Resource, Debug)]
 pub struct PlantAssets {
     meshes: HashMap<PoolKey, VariantHandles>,
     /// One material per class and surface: each class has its own thinning, cap and far colour
     /// (`PlantLook::thin`, `PlantLook::far`; ruling R9-1).
     materials: HashMap<(SizeClass, PlantSurface), Handle<PlantMaterial>>,
+    /// The boulders' shapes by [`PlantLod`] (`as usize`): [`boulder_meshes_fine`] for the full
+    /// LOD, [`boulder_meshes`] for the low.
+    boulder_meshes: [Vec<Handle<Mesh>>; 2],
+    boulder_material: Handle<ScatterMaterial>,
+    /// Dry stand-in water while the scene has none ready (a `u_int` binding can't take the
+    /// default image), and the water the material binds now.
+    boulder_stand_in: ScatterWater,
+    boulder_bound: ScatterWater,
 }
 
 impl PlantAssets {
+    /// The field boulders' material (one for every boulder pool).
+    pub fn boulder_material(&self) -> &Handle<ScatterMaterial> {
+        &self.boulder_material
+    }
+
+    /// The field boulders' meshes for `lod`, by shape.
+    pub fn boulder_meshes(&self, lod: PlantLod) -> &[Handle<Mesh>] {
+        &self.boulder_meshes[lod as usize]
+    }
+
     /// The material of a class's surface.
     pub fn material(&self, class: SizeClass, surface: PlantSurface) -> &Handle<PlantMaterial> {
         &self.materials[&(class, surface)]
@@ -376,13 +310,16 @@ impl PlantAssets {
     }
 }
 
-/// Builds every kind's meshes (Task 8) and the opaque and foliage materials over the palette.
+/// Builds every kind's meshes (Task 8) and the opaque and foliage materials over the palette,
+/// and the field boulders' meshes and material.
 fn load_plant_assets(
     mut commands: Commands,
     settings: Res<PlantSettings>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<PlantMaterial>>,
+    mut scatter_materials: ResMut<Assets<ScatterMaterial>>,
+    mut buffers: Option<ResMut<Assets<bevy::render::storage::ShaderBuffer>>>,
 ) {
     let start = Instant::now();
     let palette = images.add(palette_image());
@@ -420,7 +357,7 @@ fn load_plant_assets(
         }
     }
     let mut by_class = HashMap::new();
-    for class in STREAMED_CLASSES {
+    for class in PLANT_MATERIAL_CLASSES {
         for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
             let mut m = plant_material(&palette, surface);
             m.extension.look.thin = thin_look(thin_start_m(settings.tier, class), NO_CAP_M);
@@ -433,9 +370,19 @@ fn load_plant_assets(
         ms = format!("{:.1}", start.elapsed().as_secs_f64() * 1e3),
         "plant meshes built"
     );
+    let stand_in = ScatterWater::placeholder(&mut images, buffers.as_deref_mut());
+    let boulder_material = scatter_materials.add(field_boulder_material(&palette, &stand_in));
+    let boulder_meshes = [
+        boulder_meshes_fine().map(|m| meshes.add(m)).to_vec(),
+        boulder_meshes().map(|m| meshes.add(m)).to_vec(),
+    ];
     commands.insert_resource(PlantAssets {
         meshes: handles,
         materials: by_class,
+        boulder_meshes,
+        boulder_material,
+        boulder_stand_in: stand_in.clone(),
+        boulder_bound: stand_in,
     });
 }
 
@@ -509,6 +456,26 @@ pub struct PlacedPool {
 
 /// An instance in no slot.
 const NO_SLOT: u32 = u32::MAX;
+
+/// How far along the ground a placed plant of `class` can show at all (m): a thinned class's
+/// [`drawn_reach_m`] from its thinning start `start_m`; a boulder's [`boulder_reach_m`] (on the
+/// region's LOD lattice, as `field_boulder_look` bakes it), by its radius.
+pub fn plant_reach_m(class: SizeClass, p: &Plant, start_m: f32) -> f32 {
+    if class == SizeClass::Boulder {
+        boulder_reach_m(&LodSettings::region(), p.height_m)
+    } else {
+        drawn_reach_m(p.seed, start_m)
+    }
+}
+
+/// The scatter kind a pool's sets are (only logged): boulders' or plants'.
+fn pool_scatter_kind(key: &PoolKey) -> ScatterKind {
+    if key.kind == PlantKind::Boulder {
+        ScatterKind::Boulders
+    } else {
+        ScatterKind::Plants
+    }
+}
 
 impl PlacedPool {
     fn new(
@@ -702,12 +669,14 @@ pub fn add_plant_tile_systems(app: &mut App) {
         .init_resource::<PlantTiles>()
         .add_domain_event::<PlantsChanged>()
         .add_systems(Startup, load_plant_assets)
+        .add_systems(Update, bind_boulder_water.after(TerrainSceneSystems))
         .add_systems(
             PostUpdate,
             stream_plant_tiles
                 .in_set(PlantTileSystems)
                 .before(RenderOriginSystems)
-                .before(update_scatter_pools::<PlantMaterial>),
+                .before(update_scatter_pools::<PlantMaterial>)
+                .before(update_scatter_pools::<ScatterMaterial>),
         );
 }
 
@@ -715,6 +684,25 @@ pub fn add_plant_tile_systems(app: &mut App) {
 /// step): [`sync_plant_view`] runs before it.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct PlantTileSystems;
+
+/// The field boulders' material binds the scene's terrain buffer and water once its water is
+/// ready, the dry stand-in otherwise ([`scene_scatter_water`], the rapids' boulders' rule): the
+/// fade reads the camera and the ground under it from the buffer.
+pub fn bind_boulder_water(
+    scene: Option<Res<TerrainScene>>,
+    assets: Option<ResMut<PlantAssets>>,
+    images: Res<Assets<Image>>,
+    mut materials: ResMut<Assets<ScatterMaterial>>,
+) {
+    let Some(mut assets) = assets else { return };
+    let water = scene_scatter_water(scene.as_deref(), &images, &assets.boulder_stand_in);
+    if water != assets.boulder_bound {
+        if let Some(mut m) = materials.get_mut(&assets.boulder_material) {
+            water.bind(&mut m.extension);
+        }
+        assets.boulder_bound = water;
+    }
+}
 
 /// Writes [`PlantView`] from the terrain scene and its camera, and removes it with no scene.
 pub fn sync_plant_view(
@@ -767,7 +755,9 @@ fn stream_plant_tiles(
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut changed: MessageWriter<PlantsChanged>,
     pools: Query<&ScatterPool<PlantMaterial>>,
+    boulder_pools: Query<&ScatterPool<ScatterMaterial>>,
     mut materials: ResMut<Assets<PlantMaterial>>,
+    mut scatter_materials: ResMut<Assets<ScatterMaterial>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
@@ -884,7 +874,13 @@ fn stream_plant_tiles(
     // bookkeeping below.
     let placed_for = start.elapsed();
     tiles.show_needed(&mut commands);
-    tiles.thin_and_cap(&mut commands, &assets, &settings, &mut materials, camera);
+    tiles.thin_and_cap(
+        &mut commands,
+        &assets,
+        &settings,
+        (&mut materials, &mut scatter_materials),
+        camera,
+    );
     let cap_m = tiles.cap_m;
     let within = |t: &NeededTile| t.near_m < f64::from(cap_m[t.key.class as usize]);
     let wanted: HashMap<TileKey, NeededTile> = needed
@@ -934,9 +930,10 @@ fn stream_plant_tiles(
     let settled = tiles.placing.is_empty()
         && wanted.keys().all(|k| tiles.tiles.contains_key(k))
         && tiles.tiles.values().filter(|t| t.shown).all(|t| {
-            t.pools
-                .iter()
-                .all(|p| pools.get(p.entity).is_ok_and(|p| p.settled()))
+            t.pools.iter().all(|p| {
+                pools.get(p.entity).is_ok_and(|p| p.settled())
+                    || boulder_pools.get(p.entity).is_ok_and(|p| p.settled())
+            })
         });
     tiles.settled = settled;
     if settled && tiles.dirty {
@@ -1058,11 +1055,12 @@ impl PlantTiles {
             ))
             .id();
         // Every plant's reach, farthest first: thinning drops them from the end.
+        let reach_of = |p: &Plant| plant_reach_m(key.class, p, start);
         let mut reach: Vec<(f32, DVec2, u32)> = plants
             .iter()
             .map(|p| {
                 let at = DVec2::new(p.local_m.x, p.local_m.z);
-                (drawn_reach_m(p.seed, start), at, p.seed)
+                (reach_of(p), at, p.seed)
             })
             .collect();
         reach.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.2.cmp(&b.2)));
@@ -1082,10 +1080,58 @@ impl PlantTiles {
                         yaw: p.yaw,
                         tag: plant_tag(p.biome, p.era, p.seed),
                     };
-                    (drawn_reach_m(p.seed, start), i)
+                    (reach_of(p), i)
                 })
                 .collect();
             drawn.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.tag.cmp(&b.1.tag)));
+            if kind == PlantKind::Boulder {
+                for lod in [PlantLod::Full, PlantLod::Low] {
+                    let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) =
+                        drawn.iter().copied().unzip();
+                    let range = plant_range(settings.tier, key.class, lod);
+                    let bevy_range = range.visibility_range();
+                    let pool_key = PoolKey {
+                        kind,
+                        lod,
+                        surface: PlantSurface::Solid,
+                    };
+                    let mut placed = PlacedPool::new(
+                        pool_key,
+                        instances.into(),
+                        reach,
+                        [bevy_range.start_margin.start, bevy_range.end_margin.end],
+                    );
+                    placed.refresh((camera - anchor).as_vec3(), cap_m, near_m);
+                    let set = ScatterSet {
+                        kind: pool_scatter_kind(&pool_key),
+                        instances: placed.set.clone(),
+                    };
+                    let at = ScatterAnchor { local_m: anchor };
+                    placed.entity = match self.free.get_mut(&pool_key).and_then(Vec::pop) {
+                        Some(e) => {
+                            commands.entity(e).insert((set, at, ChildOf(entity)));
+                            e
+                        }
+                        None => commands
+                            .spawn((
+                                Name::new("Boulder pool"),
+                                set,
+                                at,
+                                ScatterPool::new(
+                                    assets.boulder_meshes(lod).to_vec(),
+                                    assets.boulder_material.clone(),
+                                    range,
+                                )
+                                .with_chunk(PLANT_POOL_CHUNK)
+                                .with_sparse_updates(),
+                                ChildOf(entity),
+                            ))
+                            .id(),
+                    };
+                    pools.push(placed);
+                }
+                continue;
+            }
             for &lod in plant_lods(kind) {
                 for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
                     let pool_key = PoolKey { kind, lod, surface };
@@ -1188,7 +1234,7 @@ impl PlantTiles {
         commands: &mut Commands,
         assets: &PlantAssets,
         settings: &PlantSettings,
-        materials: &mut Assets<PlantMaterial>,
+        (materials, scatter_materials): (&mut Assets<PlantMaterial>, &mut Assets<ScatterMaterial>),
         camera3: DVec3,
     ) {
         let camera = DVec2::new(camera3.x, camera3.z);
@@ -1226,9 +1272,15 @@ impl PlantTiles {
             };
             if next.to_bits() != current.to_bits() {
                 self.cap_m[c] = next;
-                for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
-                    if let Some(mut m) = materials.get_mut(assets.material(class, surface)) {
-                        m.extension.look.thin.z = next;
+                if class == SizeClass::Boulder {
+                    if let Some(mut m) = scatter_materials.get_mut(&assets.boulder_material) {
+                        m.extension.look.field.y = next;
+                    }
+                } else {
+                    for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
+                        if let Some(mut m) = materials.get_mut(assets.material(class, surface)) {
+                            m.extension.look.thin.z = next;
+                        }
                     }
                 }
             }
@@ -1281,7 +1333,7 @@ impl PlantTiles {
                 work += pool.reach.partition_point(|&r| r + SET_SLACK_M > near);
                 if pool.refresh(at, cap, near) {
                     commands.entity(pool.entity).insert(ScatterSet {
-                        kind: ScatterKind::Plants,
+                        kind: pool_scatter_kind(&pool.key),
                         instances: pool.set.clone(),
                     });
                 }

@@ -15,7 +15,9 @@
 //!   8,000, desert 300), and a barer moss-only table before it, × the era's share. In the Barren
 //!   era, microbial mats at 4,000 per hectare everywhere but the ice (Task 9 keeps only those
 //!   on wet shores).
-//! - **Boulders:** 40 × `rock_exposure(era, biome)` (Task 10 replaces this with roughness).
+//! - **Boulders:** 40 at full roughness: placement reads the ecology field's roughness at the
+//!   point and grows `40 × roughness²` ([`boulder_per_ha`]), so scree and outcrops (rough rock,
+//!   steep slopes) get boulder fields and meadows few or none (Task 10).
 //!
 //! Deep eras' biomes are first mapped through `effective_biome` (no steppe or savanna before
 //! grass), so the tables below need only the ten remaining biomes there.
@@ -71,9 +73,7 @@ use crate::vegetation::params::{
     SHRUB_SLOPE_FADE, SHRUB_SNOW_FADE_M, TREE_SLOPE_FADE, TREELINE_FADE_M,
     ground_per_ha_before_grass, ground_per_ha_modern, shrub_per_ha, tree_per_ha,
 };
-use crate::worldgen::biome::{
-    BiomeClass, VegetationEra, dryness, effective_biome, era_vegetation, rock_exposure,
-};
+use crate::worldgen::biome::{BiomeClass, VegetationEra, dryness, effective_biome, era_vegetation};
 
 /// One kind in a class's mix: its share of the class's plants and its height range (m; a
 /// boulder's radius).
@@ -151,10 +151,21 @@ pub fn plant_mix(
             };
             ClassMix::of(per_ha, tables::ground(era, biome))
         }
-        SizeClass::Boulder => {
-            ClassMix::of(BOULDER_PER_HA * rock_exposure(era, biome), tables::BOULDERS)
-        }
+        // The ceiling: the roughness at the point scales it ([`boulder_per_ha`]).
+        SizeClass::Boulder => ClassMix::of(BOULDER_PER_HA, tables::BOULDERS),
     }
+}
+
+/// The Boulder class's density (per hectare) on ground of `roughness` (the ecology field's
+/// byte 2 over 255; clamped to 0..1): `40 × roughness²` (Task 10). [`plant_mix`] gives its
+/// ceiling, the density at roughness 1.
+pub fn boulder_per_ha(roughness: f32) -> f32 {
+    let r = if roughness.is_nan() {
+        0.0
+    } else {
+        roughness.clamp(0.0, 1.0)
+    };
+    BOULDER_PER_HA * r * r
 }
 
 /// A Modern hot desert in the Americas (ruling R9-2): open-desert trees are small broadleaf,

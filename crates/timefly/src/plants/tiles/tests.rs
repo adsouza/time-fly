@@ -19,10 +19,21 @@ use crate::render_origin::RENDER_ORIGIN_STEP_M;
 use crate::scatter::{ScatterMaterial, ScatterSlot, add_scatter_systems};
 use crate::terrain::add_terrain_systems;
 use crate::terrain::material::TerrainMaterial;
+use timefly_core::vegetation::kinds::PlantKind;
 
 /// A region of `biome` at `centre` and `age`: gentle ground about 300 m up, the ecology bytes
 /// `[0, continent, 60, 255]`. Inner 257 texels, apron 129.
 fn region(centre: RenderDir, age: YearsBp, biome: BiomeClass) -> Arc<RegionGrid> {
+    region_with(centre, age, biome, 60)
+}
+
+/// [`region`] with the roughness byte `roughness`.
+fn region_with(
+    centre: RenderDir,
+    age: YearsBp,
+    biome: BiomeClass,
+    roughness: u8,
+) -> Arc<RegionGrid> {
     let era = vegetation_era(age);
     let field = |res: u32, size_m: f64| {
         let n = (res * res) as usize;
@@ -39,7 +50,7 @@ fn region(centre: RenderDir, age: YearsBp, biome: BiomeClass) -> Arc<RegionGrid>
             vec![[biome as u8, era as u8, 0, 0]; n],
         );
         for e in f.ecology.iter_mut() {
-            *e = [0, Continent::Eurasia as u8, 60, 255];
+            *e = [0, Continent::Eurasia as u8, roughness, 255];
         }
         f
     };
@@ -267,7 +278,7 @@ fn a_kinds_pools_draw_the_same_variant_in_both_materials() {
     let mut sets: HashMap<(Entity, PoolKey), Arc<[ScatterInstance]>> = HashMap::new();
     let tiles = world.resource::<PlantTiles>();
     let mut checked = 0;
-    for t in tiles.placed() {
+    for t in tiles.placed().filter(|t| t.key.class != SizeClass::Boulder) {
         for placed in &t.pools {
             let (key, pool) = (placed.key, placed.entity);
             let set = world.get::<ScatterSet>(pool).unwrap();
@@ -638,7 +649,9 @@ fn drawn_state(app: &mut App) -> HashMap<u32, (f32, bool)> {
     let mut out = HashMap::new();
     for t in world.resource::<PlantTiles>().placed().filter(|t| t.shown) {
         let class = t.key.class;
-        if class == SizeClass::Ground {
+        // Ground plants have one LOD and no thinning; boulders fade by their own rule
+        // (`boulder_sets_hold_every_drawn_boulder`).
+        if matches!(class, SizeClass::Ground | SizeClass::Boulder) {
             continue;
         }
         let thin = materials
@@ -841,4 +854,255 @@ fn instances_fade_continuously_as_the_camera_moves() {
          changes), {cruise_ms:.3} ms"
     );
     assert_tiles_from(&app, &grid);
+}
+
+/// A Sonoran outcrop: rough hot desert (roughness 1, 40 boulders per hectare).
+fn outcrops() -> Arc<RegionGrid> {
+    region_with(
+        geo_to_render(latlon_to_geo(32.0, -112.5)),
+        YearsBp(0.0),
+        BiomeClass::HotDesert,
+        255,
+    )
+}
+
+/// M4 Task 10: boulder tiles stream like the plants' but draw with the scatter material: one
+/// `ScatterPool<ScatterMaterial>` per LOD (the fine meshes near, the coarse beyond), every pool
+/// sharing the field boulders' material ([`SCATTER_MODE_FIELD`]), its slots on the class's
+/// dithered ranges; each instance is its boulder (centre, radius, turn) with the plant tag of
+/// its biome and era; and the material binds real (`u_int`) water textures, never the default
+/// image.
+#[test]
+fn boulders_stream_with_the_scatter_material() {
+    use crate::scatter::SCATTER_MODE_FIELD;
+    use bevy::camera::visibility::VisibilityRange;
+    let mut app = plant_app(GenMode::Parallel);
+    let grid = outcrops();
+    enter(&mut app, &grid);
+    place_camera(&mut app, 40.0, -20.0, 2.0, DVec2::X);
+    settle(&mut app, 2_000);
+    let world = app.world_mut();
+    let assets = world.resource::<PlantAssets>();
+    let material = assets.boulder_material().clone();
+    let look = world
+        .resource::<Assets<ScatterMaterial>>()
+        .get(&material)
+        .unwrap()
+        .extension
+        .clone();
+    assert_eq!(look.look.texel.z, SCATTER_MODE_FIELD);
+    for h in [&look.inner_water, &look.apron_water] {
+        assert_ne!(h.id(), Handle::<Image>::default().id());
+    }
+    let (fine, coarse) = (
+        assets.boulder_meshes(PlantLod::Full).to_vec(),
+        assets.boulder_meshes(PlantLod::Low).to_vec(),
+    );
+    assert_ne!(fine, coarse);
+    let tiles = world.resource::<PlantTiles>();
+    let boulder_tiles: Vec<&PlacedTile> = tiles
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Boulder)
+        .collect();
+    let needed = needed_tiles(
+        SizeClass::Boulder,
+        400.0,
+        world.resource::<PlantView>().camera_local_m,
+        f64::from(blended_height_m(&grid, 40.0, -20.0)),
+        DVec2::X,
+    )
+    .len();
+    assert_eq!(boulder_tiles.len(), needed);
+    let mut instances = 0;
+    let mut slots_checked = 0;
+    for t in &boulder_tiles {
+        let anchor = DVec3::new(t.key.rect().min_m[0], 0.0, t.key.rect().min_m[1]);
+        let by_tag: HashMap<u32, &Plant> = t
+            .plants
+            .iter()
+            .map(|p| (plant_tag(p.biome, p.era, p.seed), p))
+            .collect();
+        assert_eq!(t.pools.len(), 2 * usize::from(!t.plants.is_empty()));
+        for placed in &t.pools {
+            assert_eq!(placed.key.kind, PlantKind::Boulder);
+            let pool = world
+                .get::<ScatterPool<ScatterMaterial>>(placed.entity)
+                .expect("a scatter-material pool");
+            assert!(
+                world
+                    .get::<ScatterPool<PlantMaterial>>(placed.entity)
+                    .is_none()
+            );
+            assert_eq!(pool.material(), &material);
+            let want = if placed.key.lod == PlantLod::Full {
+                &fine
+            } else {
+                &coarse
+            };
+            assert_eq!(pool.meshes(), &want[..]);
+            let range = plant_range(PlantTier::Native, SizeClass::Boulder, placed.key.lod);
+            assert_eq!(pool.range(), range);
+            assert_eq!(placed.instances.len(), t.plants.len());
+            for i in placed.instances.iter() {
+                let p = by_tag[&i.tag];
+                assert_eq!(i.translation, (p.local_m - anchor).as_vec3());
+                assert_eq!((i.scale, i.yaw), (p.height_m, p.yaw));
+                let (biome, era, seed) = plant_tag_parts(i.tag).unwrap();
+                assert_eq!((biome, era, seed), (p.biome, p.era, p.seed & 0xFF_FFFF));
+            }
+            instances += placed.instances.len();
+            for &slot in pool.slots().iter().take(3) {
+                let r = world.get::<VisibilityRange>(slot).unwrap();
+                assert!(r == &range.visibility_range(), "a slot's range");
+                slots_checked += 1;
+            }
+        }
+    }
+    println!(
+        "{} boulder tiles, {instances} instances",
+        boulder_tiles.len()
+    );
+    assert!(instances > 1_000 && slots_checked > 0, "{instances}");
+    assert_tiles_from(&app, &grid);
+}
+
+/// Every field boulder whose fade ([`field_fade`], at the camera over the ground the terrain
+/// measures from) is above 0 and whose 3D distance its pool's LOD range covers is in that pool's
+/// set, as the camera moves at 2 m, 20 m and 150 m: sets change only where nothing shows. And a
+/// boulder's fade is 0 at and beyond its reach.
+#[test]
+fn boulder_sets_hold_every_drawn_boulder() {
+    use crate::boulders::field_fade;
+    use crate::terrain::ground_under_m;
+    let mut app = plant_app(GenMode::Parallel);
+    let grid = outcrops();
+    enter(&mut app, &grid);
+    let (mut checked, mut fading, mut hidden) = (0usize, 0usize, 0usize);
+    for agl in [2.0, 20.0, 150.0] {
+        place_camera(&mut app, 0.0, 0.0, agl, DVec2::X);
+        settle(&mut app, 2_000);
+        for step in 0..30 {
+            place_camera(
+                &mut app,
+                1.3 * f64::from(step),
+                0.4 * f64::from(step),
+                agl,
+                DVec2::X,
+            );
+            app.update();
+            let world = app.world_mut();
+            let camera = world.resource::<PlantView>().camera_local_m;
+            let ground = ground_under_m(&grid, camera) as f32;
+            let assets = world.resource::<PlantAssets>();
+            let look = world
+                .resource::<Assets<ScatterMaterial>>()
+                .get(assets.boulder_material())
+                .unwrap()
+                .extension
+                .look;
+            for t in world.resource::<PlantTiles>().placed() {
+                if t.key.class != SizeClass::Boulder {
+                    continue;
+                }
+                for placed in &t.pools {
+                    let set: HashSet<u32> = world
+                        .get::<ScatterSet>(placed.entity)
+                        .unwrap()
+                        .instances
+                        .iter()
+                        .map(|i| i.tag)
+                        .collect();
+                    let [lo, hi] = placed.lod_m;
+                    for p in t.plants.iter() {
+                        let fade = field_fade(
+                            &look,
+                            p.local_m.as_vec3(),
+                            camera.as_vec3(),
+                            ground,
+                            p.height_m,
+                        );
+                        let d3 = (p.local_m - camera).length() as f32;
+                        let along = (p.local_m - camera).xz().length() as f32;
+                        let reach = plant_reach_m(SizeClass::Boulder, p, 0.0);
+                        assert!(along < reach || fade == 0.0, "{p:?}: {fade} past its reach");
+                        if !(t.shown && fade > 0.0 && d3 > lo && d3 < hi) {
+                            hidden += usize::from(fade == 0.0);
+                            continue;
+                        }
+                        checked += 1;
+                        fading += usize::from(fade < 1.0);
+                        let tag = plant_tag(p.biome, p.era, p.seed);
+                        assert!(
+                            set.contains(&tag),
+                            "{agl} m, step {step}: {p:?} shows unheld"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    println!("{checked} drawn boulders held, {fading} of them fading, {hidden} faded out");
+    assert!(
+        checked > 10_000 && fading > 500 && hidden > 1_000,
+        "{checked} {fading} {hidden}"
+    );
+}
+
+/// M4 Task 10 (Task 9's retarget change, pinned for the field boulders): a field boulder pool
+/// is sparse, as the plants' are: a new set, prefix or not, keeps drawing and rewrites only the
+/// slots whose instance changed, all in the frame it arrives (a swap-remove: two slots; a
+/// removal that shifts every later slot: those slots, still in one frame).
+#[test]
+fn field_boulder_pools_rewrite_only_changed_slots_and_keep_drawing() {
+    use crate::scatter::ScatterPoolStats;
+    let mut app = plant_app(GenMode::Parallel);
+    let grid = outcrops();
+    enter(&mut app, &grid);
+    place_camera(&mut app, 0.0, 0.0, 2.0, DVec2::X);
+    settle(&mut app, 2_000);
+    let pool = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Boulder && t.shown)
+        .flat_map(|t| t.pools.iter())
+        .max_by_key(|p| p.set.len())
+        .filter(|p| p.set.len() >= 20)
+        .map(|p| p.entity)
+        .expect("a boulder pool drawing 20 or more");
+    let drawn = app
+        .world()
+        .get::<ScatterSet>(pool)
+        .unwrap()
+        .instances
+        .clone();
+    let visible = |app: &App| *app.world().get::<Visibility>(pool).unwrap();
+    let show = |app: &mut App, v: Vec<ScatterInstance>| {
+        app.world_mut().entity_mut(pool).insert(ScatterSet {
+            kind: ScatterKind::Boulders,
+            instances: v.into(),
+        });
+        app.update();
+    };
+    let visited = |app: &App| {
+        app.world()
+            .resource::<ScatterPoolStats<ScatterMaterial>>()
+            .slots_visited
+    };
+    let mut swapped = drawn.to_vec();
+    swapped.swap_remove(10);
+    show(&mut app, swapped);
+    assert_eq!(visible(&app), Visibility::Inherited);
+    assert_eq!(visited(&app), 2, "slot 10 and the last");
+    let shifted = drawn[1..].to_vec();
+    let n = shifted.len();
+    show(&mut app, shifted.clone());
+    assert_eq!(visible(&app), Visibility::Inherited);
+    // As long as the set it replaces (the swap-removed one): every slot differs, none hides.
+    assert_eq!(visited(&app), n, "every slot from the first");
+    let p = app
+        .world()
+        .get::<ScatterPool<ScatterMaterial>>(pool)
+        .unwrap();
+    assert!(p.settled());
 }

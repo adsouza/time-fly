@@ -35,8 +35,20 @@
 // no water (the water's own `blended_water` over the same textures), and thins out where a
 // radius shrinks to a few pixels. Its colour is the water's white water (look.colour.rgb), lit
 // as the water's foam is (rough, the water's reflectance), with the boulders' shade floor.
+//
+// Field boulders (look.texel.z == SCATTER_MODE_FIELD, M4 Task 10): solid and never wet; the tag
+// is `plant_tag`'s (biome << 27 | era << 24 | seed), and the colour the palette's rock texel
+// (biome × 3 + look.texel.x, era). The vertex stage takes the instance's fade at its origin
+// (`field_fade`): it dithers out before the terrain's distance metric (cdlod's, the camera's
+// height above the ground under it as the vertical term) reaches a LOD whose ground may lie
+// lower than the boulder is seated for, and inside the cap distance. Their pools crossfade their
+// LODs by Bevy's visibility-range dither (VISIBILITY_RANGE_DITHER), applied first.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
+@if(VISIBILITY_RANGE_DITHER)
+import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
+@if(VISIBILITY_RANGE_DITHER)
+import bevy_pbr::render::pbr_functions::visibility_range_dither;
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
 import package::noise::gradient_noise3;
 import package::terrain_cdlod::{TerrainBuffer, blended_water, to_local};
@@ -60,10 +72,18 @@ struct ScatterLook {
     // x: the least light (exposure applied) a surface shows: the terrain ramp's shade floor;
     // y: foam only, a boil's shade.
     light: vec4<f32>,
+    // Field boulders only: x the share of a reach the fade spans (inside it); y the cap
+    // distance (m, along the ground); z the cap's band (share, inside it).
+    field: vec4<f32>,
+    // Field boulders: the radii (m) from which a boulder is drawn out to LOD 2, 4 and 6 (xyz)...
+    reach_radius: vec4<f32>,
+    // ...and the morph starts (m) of LODs 0, 2, 4 and 6.
+    reach_m: vec4<f32>,
 }
 
-// `SCATTER_MODE_FOAM` in scatter.rs.
+// `SCATTER_MODE_FOAM` and `SCATTER_MODE_FIELD` in scatter.rs.
 const SCATTER_MODE_FOAM: u32 = 1u;
+const SCATTER_MODE_FIELD: u32 = 2u;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var palette: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var<uniform> look: ScatterLook;
@@ -103,6 +123,10 @@ struct ScatterVertexOutput {
     @location(4) local: vec2<f32>,
     // The instance's scale (a collar's: its boulder's radius, m).
     @location(5) @interpolate(flat) scale: f32,
+    // How much of the instance shows (1 but for field boulders, `field_fade`).
+    @location(6) @interpolate(flat) fade: f32,
+    @if(VISIBILITY_RANGE_DITHER)
+    @location(7) @interpolate(flat) visibility_range_dither: i32,
 }
 
 // A 32-bit integer hash (PCG's output permutation), for the seed's jitter.
@@ -117,6 +141,40 @@ fn signed_unit(seed: u32) -> f32 {
     return f32(pcg(seed) >> 8u) / 8388607.5 - 1.0;
 }
 
+// `field_fade` in boulders.rs: how much of a field boulder of radius `radius` (m) whose origin
+// is at `origin` shows, for the camera at `camera` over ground `ground` (render space, m):
+// whole until its reach's band, `reach × (1 - field.x)`, out to its reach in the terrain's
+// distance metric (the LOD it may be drawn to, by its radius, less the radius), times the cap's
+// fade along the ground.
+fn field_fade(
+    field: vec4<f32>,
+    reach_radius: vec4<f32>,
+    reach_m: vec4<f32>,
+    origin: vec3<f32>,
+    camera: vec3<f32>,
+    ground: f32,
+    radius: f32,
+) -> f32 {
+    var lod_reach = reach_m.x;
+    if radius >= reach_radius.x {
+        lod_reach = reach_m.y;
+    }
+    if radius >= reach_radius.y {
+        lod_reach = reach_m.z;
+    }
+    if radius >= reach_radius.z {
+        lod_reach = reach_m.w;
+    }
+    let reach = lod_reach - radius;
+    let dx = origin.x - camera.x;
+    let dz = origin.z - camera.z;
+    let cy = max(camera.y - ground, 0.0);
+    let metric = sqrt((dx * dx + cy * cy) + dz * dz);
+    let along = sqrt(dx * dx + dz * dz);
+    let seat = 1.0 - smoothstep(reach * (1.0 - field.x), reach, metric);
+    return seat * (1.0 - smoothstep(field.y * (1.0 - field.z), field.y, along));
+}
+
 @vertex
 fn vertex(in: Vertex) -> ScatterVertexOutput {
     let world_from_local = get_world_from_local(in.instance_index);
@@ -125,7 +183,9 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     let d = world.xz - camera.xz;
     world.y -= dot(d, d) / (2.0 * look.pull.z);
     let tag = get_tag(in.instance_index);
-    let wet = f32(tag >> 24u) / 255.0;
+    let field = look.texel.z == SCATTER_MODE_FIELD;
+    // A field boulder's top byte is its biome and era, never wet.
+    let wet = select(f32(tag >> 24u) / 255.0, 0.0, field);
     let height = (in.position.y + 1.0) * 0.5;
     // Above the waterline of a wet instance: the water's pull, so its depth matches the water's.
     // A foam collar, at the water's level, takes it everywhere, plus look.pull.w.
@@ -143,6 +203,23 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     out.instance_index = in.instance_index;
     out.local = in.position.xz;
     out.scale = length(world_from_local[0].xyz);
+    out.fade = 1.0;
+    if field {
+        out.fade = field_fade(
+            look.field,
+            look.reach_radius,
+            look.reach_m,
+            world_from_local[3].xyz,
+            terrain.params.camera.xyz,
+            terrain.params.origin.z,
+            out.scale,
+        );
+    }
+    @if(VISIBILITY_RANGE_DITHER)
+    out.visibility_range_dither = get_visibility_range_dither_level(
+        in.instance_index,
+        world_from_local[3],
+    );
     return out;
 }
 
@@ -230,8 +307,14 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
 
 @fragment
 fn fragment(in: ScatterVertexOutput, @builtin(front_facing) is_front: bool) -> ScatterFragmentOutput {
+    @if(VISIBILITY_RANGE_DITHER)
+    visibility_range_dither(in.position, in.visibility_range_dither);
     if look.texel.z == SCATTER_MODE_FOAM {
         return foam_fragment(in, is_front);
+    }
+    // A field boulder faded out, dithered away whole.
+    if pixel_dither(in.position.xy) >= in.fade {
+        discard;
     }
     var out: ScatterFragmentOutput;
     out.color = solid_fragment(in, is_front).color;
@@ -294,7 +377,7 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     mesh.instance_index = in.instance_index;
     @if(VISIBILITY_RANGE_DITHER)
-    mesh.visibility_range_dither = 0;
+    mesh.visibility_range_dither = in.visibility_range_dither;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0);
@@ -314,12 +397,21 @@ fn turn_hue(colour: vec3<f32>, angle: f32) -> vec3<f32> {
     return colour * c + cross(k, colour) * s + k * dot(k, colour) * (1.0 - c);
 }
 
-// A solid instance's fragment (boulders).
+// A solid instance's fragment (the rapids' boulders; field boulders, their colour by their tag).
 fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
     let tag = get_tag(in.instance_index);
-    let wet = f32(tag >> 24u) / 255.0;
+    let field = look.texel.z == SCATTER_MODE_FIELD;
+    let wet = select(f32(tag >> 24u) / 255.0, 0.0, field);
     let seed = tag & 0xFFFFFFu;
-    let base = textureLoad(palette, vec2<i32>(look.texel.xy), 0).rgb;
+    // `plant_tag`'s biome and era, clamped as plants.wesl clamps them.
+    let biome = min(tag >> 27u, 11u);
+    let era = min((tag >> 24u) & 7u, 5u);
+    let texel = select(
+        vec2<i32>(look.texel.xy),
+        vec2<i32>(i32(biome * 3u + look.texel.x), i32(era)),
+        field,
+    );
+    let base = textureLoad(palette, texel, 0).rgb;
     let hue = signed_unit(seed) * look.colour.x;
     let value = 1.0 + signed_unit(seed ^ 0x9E3779u) * look.colour.y;
     // Wet: dark under the waterline, fading out over the band above it; a dry instance not at all.
@@ -342,7 +434,7 @@ fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
     @if(VERTEX_OUTPUT_INSTANCE_INDEX)
     mesh.instance_index = in.instance_index;
     @if(VISIBILITY_RANGE_DITHER)
-    mesh.visibility_range_dither = 0;
+    mesh.visibility_range_dither = in.visibility_range_dither;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;

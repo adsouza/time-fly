@@ -107,9 +107,30 @@ pub fn ground_per_ha_before_grass(biome: BiomeClass) -> f32 {
 /// everywhere but the ice. Task 9 keeps them only on wet shores.
 pub const MICROBIAL_MAT_PER_HA: f32 = 4_000.0;
 
-/// Boulders per hectare on fully exposed rock: the Boulder class's density is this ×
-/// `rock_exposure(era, biome)` until Task 10 replaces it with the roughness rule.
+/// Boulders per hectare on the roughest ground: the Boulder class's density is this ×
+/// roughness² ([`boulder_per_ha`](super::mix::boulder_per_ha); the roughness is the ecology
+/// field's byte 2, Task 3).
 pub const BOULDER_PER_HA: f32 = 40.0;
+/// The boulders' size classes, as `(radius range (m), share of the count)`: small, mid-size
+/// (in clusters of [`BOULDER_CLUSTER_SIZE`]) and large (Task 10 brief).
+pub const BOULDER_SMALL: ([f32; 2], f32) = ([0.3, 0.8], 0.70);
+pub const BOULDER_MID: ([f32; 2], f32) = ([0.8, 1.6], 0.25);
+pub const BOULDER_LARGE: ([f32; 2], f32) = ([1.6, 2.5], 0.05);
+/// A cluster of mid-size boulders holds this many (inclusive), around its seed cell.
+pub const BOULDER_CLUSTER_SIZE: [u32; 2] = [3, 7];
+/// A field boulder's bottom lies this share of its height below the lowest drawn ground under
+/// it (the rapids rocks' `BOULDER_EMBED`).
+pub const BOULDER_FIELD_EMBED: f32 = 0.2;
+/// A coarser terrain LOD may draw a boulder only while its ground's worst drop below LOD 0's
+/// (the relief octaves it cannot resolve, plus [`BOULDER_SAG_M`]) is at most this share of the
+/// boulder's radius: the boulder is seated under every LOD that may draw it, so that is all the
+/// deeper it can sit at LOD 0 (at most 70% of its height under the lowest ground round it, with
+/// [`BOULDER_FIELD_EMBED`]; the worst measured is under half that). At 0.5 the small boulders
+/// (70% of them) faded out from 66 m, a ring of thinning round the camera at cruise height.
+pub const BOULDER_SEAT_SHARE: f32 = 1.0;
+/// A coarser LOD's triangles sag this far (m) below the heights at their vertices (Task 9's
+/// seating tolerance).
+pub const BOULDER_SAG_M: f32 = 0.05;
 
 /// Ground rules ([`ground_factor`](super::mix::ground_factor)): nothing grows on more ice than
 /// this.

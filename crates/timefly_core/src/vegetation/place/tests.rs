@@ -24,7 +24,7 @@ const PLANT_CLASSES: [SizeClass; 3] = [SizeClass::Tree, SizeClass::Shrub, SizeCl
 /// `h(x, z)`, the ecology bytes `[0, continent, roughness, 255]` (no water, no riparian), no
 /// ice. Inner 257 texels (1.17 km), apron 129 (18.75 km: its blend band, four apron texels
 /// inside the inner field's edge, starts at 75 km).
-fn grid_with(
+pub(super) fn grid_with(
     centre: RenderDir,
     age: YearsBp,
     biome: BiomeClass,
@@ -74,11 +74,11 @@ fn rolling(x: f64, z: f64) -> f32 {
     (400.0 + 60.0 * (x / 7_000.0).sin() * (z / 9_000.0).cos()) as f32
 }
 
-fn field_of(grid: &RegionGrid) -> PlantField<'_> {
+pub(super) fn field_of(grid: &RegionGrid) -> PlantField<'_> {
     PlantField::new(grid, LodSettings::region())
 }
 
-fn tile(x: f64, z: f64, class: SizeClass) -> TileRect {
+pub(super) fn tile(x: f64, z: f64, class: SizeClass) -> TileRect {
     TileRect {
         min_m: [x, z],
         size_m: class_tile_m(class),
@@ -172,7 +172,7 @@ fn expected_plants_per_hectare_are_uniform_across_a_cube_face() {
         for k in 0..6 {
             let t = tile(-768.0 + 256.0 * f64::from(k), 512.0, class);
             for cell in lattice_cells(&f.basis, t, class.cell_m()) {
-                let d = decide_cell(&f, class, &cell, true);
+                let d = decide_cell(&f, class, &cell, &[], true);
                 expected += d.p;
                 grown += usize::from(d.plant.is_some());
             }
@@ -306,7 +306,7 @@ fn modern_water_grid() -> &'static RegionGrid {
 }
 
 /// Whether the point is in drawn water, as placement's rule reads it.
-fn in_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
+pub(super) fn in_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
     blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + DRAWN_WATER_M
 }
 
@@ -457,7 +457,7 @@ fn shore_kinds_grow_only_near_drawn_water() {
 
 /// The relief amplitude (m) LOD `lod` drops against LOD 0 on ground of `roughness` and
 /// `water_fade` (0..1): each octave's amplitude times the weight it loses at that LOD's quad.
-fn dropped_relief_m(lod: u32, roughness: f32, water_fade: f32) -> f32 {
+pub(super) fn dropped_relief_m(lod: u32, roughness: f32, water_fade: f32) -> f32 {
     let fade = {
         let t = ((water_fade - 0.5) / 0.5).clamp(0.0, 1.0);
         t * t * (3.0 - 2.0 * t)

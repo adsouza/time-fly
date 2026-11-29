@@ -308,3 +308,28 @@ fn the_plant_shader_has_variant_lines() {
         "one foliage and one trunk variant"
     );
 }
+
+/// The scatter shader is checked with the field boulders' pipeline too (M4 Task 10): their
+/// pools' ranges are dithered, so one `scatter.wesl` variant compiles `VISIBILITY_RANGE_DITHER`,
+/// beside the rapids' boulders' (opaque) and the collars' (`MAY_DISCARD`), which do not.
+#[test]
+fn the_scatter_shader_has_a_dithered_variant_line() {
+    let has = |defs: &[ShaderDefVal], name: &str| {
+        defs.iter()
+            .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == name))
+    };
+    let scatter: Vec<Vec<ShaderDefVal>> = pipeline_defs()
+        .into_iter()
+        .filter(|(f, _)| f == "scatter.wesl")
+        .map(|(_, d)| d)
+        .collect();
+    let dithered = scatter
+        .iter()
+        .filter(|d| has(d, "VISIBILITY_RANGE_DITHER"))
+        .count();
+    assert_eq!(
+        (dithered, scatter.len() - dithered),
+        (1, 2),
+        "one field boulder variant, and the rapids' boulders' and the collars'"
+    );
+}

@@ -1,5 +1,6 @@
 //! The boulders in a region's rapids (rivers and lakes design §4.2, §4.4; Task 9), drawn as the
-//! first instanced scatter ([`crate::scatter`]).
+//! first instanced scatter ([`crate::scatter`]), and the look the field boulders on rocky ground
+//! share with them (M4 Task 10).
 //!
 //! - **What.** The region generator lists the inner field's boulders (`RegionGrid::boulders`):
 //!   each a direction, the channel bed's point height under it, a radius, a seed and the share
@@ -30,6 +31,14 @@
 //!   more (320 triangles) for the plants' boulders near the fly (M4 Task 8). Its colour is the
 //!   terrain palette's rock for the region's look ([`boulder_look`]), jittered in hue and value
 //!   by the seed, and wet-dark at and above the waterline.
+//! - **Field boulders** (M4 Task 10). Placed by `timefly_core::vegetation::place::boulders` and
+//!   streamed in tiles by [`crate::plants::tiles`], they draw with the same meshes (the fine ones
+//!   near) and the scatter material in its field mode ([`field_boulder_look`],
+//!   [`SCATTER_MODE_FIELD`]): the rapids rocks' jitters and shade, but each rock's colour is the
+//!   palette's rock of its own texel's biome and era (from its tag, as the plants carry them)
+//!   rather than the region's, and each fades out ([`field_fade`]) before the terrain's distance
+//!   metric reaches a LOD that could draw the ground below it. The rapids' rocks are unchanged,
+//!   and no field boulder overlaps one.
 //! - **Foam collars** (Task 11c). Every boulder at a foam site (`Boulder::foam_site`: standing
 //!   in the water, its top less than half a metre under it or above it) gets a collar, the
 //!   second scatter kind ([`ScatterKind::FoamCollar`]): one flat quad ([`foam_collar_mesh`]) at
@@ -61,8 +70,8 @@ use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::water::Boulder;
 
 use crate::scatter::{
-    SCATTER_MODE_FOAM, SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance, ScatterKind,
-    ScatterLook, ScatterMaterial, ScatterPool, ScatterRange, ScatterSet, ScatterWater,
+    SCATTER_MODE_FIELD, SCATTER_MODE_FOAM, SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance,
+    ScatterKind, ScatterLook, ScatterMaterial, ScatterPool, ScatterRange, ScatterSet, ScatterWater,
     scatter_material,
 };
 use crate::terrain::material::{PaletteKind, palette_image};
@@ -372,7 +381,85 @@ pub fn boulder_look(grid: &RegionGrid) -> ScatterLook {
         ),
         pull: Vec4::new(WATER_PULL_M, WATER_DEPTH_PULL, EARTH_RADIUS_M, 0.0),
         light: Vec4::new(BOULDER_SHADE_FLOOR * full_sun_illumination(), 0.0, 0.0, 0.0),
+        ..ScatterLook::ZERO
     }
+}
+
+/// The field boulders (M4 Task 10, `crate::plants::tiles`) dither out over this share of their
+/// reach, inside it ([`field_fade`]).
+pub const FIELD_FADE_SHARE: f32 = 0.25;
+
+/// The field boulders' look ([`SCATTER_MODE_FIELD`]): the rapids boulders' jitters, shade floor
+/// and curvature drop; their colour the palette's rock column (`texel.x`) of the biome and era
+/// each instance's tag carries ([`boulder_look`]'s rule, per texel rather than per region); and
+/// their fade ([`field_fade`]): the reaches of `timefly_core`'s seating rule
+/// ([`boulder_lod_radius_m`], the region lattice's morph starts), with the cap distance `cap_m`
+/// (`NO_CAP_M` while the cap does not bind).
+///
+/// [`boulder_lod_radius_m`]: timefly_core::vegetation::place::boulders::boulder_lod_radius_m
+pub fn field_boulder_look(cap_m: f32) -> ScatterLook {
+    use crate::plants::thinning::CAP_BAND_SHARE;
+    use timefly_core::vegetation::place::boulders::boulder_lod_radius_m;
+    let lattice = LodSettings::region();
+    let start = |lod: u32| lattice.morph_range_m(lod)[0];
+    ScatterLook {
+        texel: UVec4::new(PaletteKind::Rock as u32, 0, SCATTER_MODE_FIELD, 0),
+        colour: Vec4::new(BOULDER_HUE_JITTER_RAD, BOULDER_VALUE_JITTER, 0.0, 0.0),
+        pull: Vec4::new(WATER_PULL_M, WATER_DEPTH_PULL, EARTH_RADIUS_M, 0.0),
+        light: Vec4::new(BOULDER_SHADE_FLOOR * full_sun_illumination(), 0.0, 0.0, 0.0),
+        field: Vec4::new(FIELD_FADE_SHARE, cap_m, CAP_BAND_SHARE, 0.0),
+        reach_radius: Vec4::new(
+            boulder_lod_radius_m(2),
+            boulder_lod_radius_m(4),
+            boulder_lod_radius_m(6),
+            0.0,
+        ),
+        reach_m: Vec4::new(start(0), start(2), start(4), start(6)),
+    }
+}
+
+/// The field boulders' material over `palette`, binding `water` (its terrain buffer gives the
+/// fade the camera and the ground under it).
+pub fn field_boulder_material(palette: &Handle<Image>, water: &ScatterWater) -> ScatterMaterial {
+    scatter_material(
+        palette,
+        field_boulder_look(crate::plants::thinning::NO_CAP_M),
+        water,
+    )
+}
+
+/// How much of a field boulder of radius `radius_m` with its origin at `origin` shows, for the
+/// camera at `camera` over ground `ground_m` (render space, m) under `look`
+/// ([`field_boulder_look`]): whole until the last [`FIELD_FADE_SHARE`] of its reach in the
+/// terrain's distance metric (`√(dx² + cy² + dz²)`, `cy` the camera's height above the ground
+/// under it), 0 from it, times the cap's fade along the ground. Mirrored by `field_fade` in
+/// `scatter.wesl`, step for step; its reach is `timefly_core`'s `boulder_reach_m`.
+pub fn field_fade(
+    look: &ScatterLook,
+    origin: Vec3,
+    camera: Vec3,
+    ground_m: f32,
+    radius_m: f32,
+) -> f32 {
+    let (field, radii, reach) = (look.field, look.reach_radius, look.reach_m);
+    let mut lod_reach = reach.x;
+    if radius_m >= radii.x {
+        lod_reach = reach.y;
+    }
+    if radius_m >= radii.y {
+        lod_reach = reach.z;
+    }
+    if radius_m >= radii.z {
+        lod_reach = reach.w;
+    }
+    let end = lod_reach - radius_m;
+    let dx = origin.x - camera.x;
+    let dz = origin.z - camera.z;
+    let cy = (camera.y - ground_m).max(0.0);
+    let metric = ((dx * dx + cy * cy) + dz * dz).sqrt();
+    let along = (dx * dx + dz * dz).sqrt();
+    let seat = 1.0 - smooth(end * (1.0 - field.x), end, metric);
+    seat * (1.0 - smooth(field.y * (1.0 - field.z), field.y, along))
 }
 
 /// The foam collar's quad: `x ∈ ±FOAM_COLLAR_EXTENT[0]` across, `z` from
@@ -647,6 +734,7 @@ pub fn foam_collar_look() -> ScatterLook {
             0.0,
             0.0,
         ),
+        ..ScatterLook::ZERO
     }
 }
 
@@ -711,12 +799,7 @@ fn spawn_boulder_set(
     // Stand-ins until the first region's scene, and whenever it has no water ready.
     let water = ScatterWater::placeholder(&mut images, buffers.as_deref_mut());
     // The look is a stand-in until the first region's.
-    let look = ScatterLook {
-        texel: UVec4::ZERO,
-        colour: Vec4::ZERO,
-        pull: Vec4::ZERO,
-        light: Vec4::ZERO,
-    };
+    let look = ScatterLook::ZERO;
     let material = materials.add(scatter_material(&palette, look, &water));
     let shapes = boulder_meshes().map(|m| meshes.add(m)).to_vec();
     let set = commands
@@ -758,6 +841,20 @@ fn spawn_boulder_set(
     });
 }
 
+/// The water and terrain buffer a scatter material binds for `scene`: the scene's once its water
+/// is ready, `stand_in` otherwise (and with no scene), by [`sync_boulders`]' rule.
+pub fn scene_scatter_water(
+    scene: Option<&TerrainScene>,
+    images: &Assets<Image>,
+    stand_in: &ScatterWater,
+) -> ScatterWater {
+    scene
+        .and_then(|s| {
+            scene_water(s, images).map(|[inner, apron]| ScatterWater::of(&s.buffer, &inner, &apron))
+        })
+        .unwrap_or_else(|| stand_in.clone())
+}
+
 /// Follows the terrain scene: both materials bind its water once it is ready and the dry
 /// stand-in otherwise, and a new grid's boulders and collars replace the sets (and the
 /// boulders' look); no scene empties them.
@@ -776,13 +873,7 @@ fn sync_boulders(
     mut materials: ResMut<Assets<ScatterMaterial>>,
 ) {
     let Some(mut boulders) = boulders else { return };
-    let water = scene
-        .as_ref()
-        .and_then(|s| {
-            scene_water(s, &images)
-                .map(|[inner, apron]| ScatterWater::of(&s.buffer, &inner, &apron))
-        })
-        .unwrap_or_else(|| boulders.stand_in.clone());
+    let water = scene_scatter_water(scene.as_deref(), &images, &boulders.stand_in);
     if water != boulders.bound {
         for handle in [&boulders.material, &boulders.collar_material] {
             if let Some(mut m) = materials.get_mut(handle) {
@@ -1961,6 +2052,138 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let want = Vec3::new(-step.x as f32, 0.0, -step.y as f32);
         assert_eq!(placed(&app), vec![want; 2]);
         assert_eq!(slot_state(&app), before, "a slot was rewritten");
+    }
+
+    /// M4 Task 10 (Task 9's retarget change, pinned for the rapids' rocks): the region's
+    /// boulder pool is not sparse, so a new set rewrites its slots from the first difference.
+    /// A change needing at most `SCATTER_UPDATE_PER_FRAME` (2,048) writes keeps the set drawing
+    /// (it is all written that frame); a bigger one hides it until written, so no frame shows a
+    /// mix of the two sets.
+    #[test]
+    fn rapids_boulder_changes_keep_drawing_within_a_frame_of_writes() {
+        use crate::scatter::SCATTER_UPDATE_PER_FRAME;
+        let mut app = boulder_app();
+        enter(&mut app, &rapids_grid(1_500, 0.0));
+        for _ in 0..8 {
+            app.update();
+        }
+        let set = app.world().resource::<RegionBoulders>().set;
+        let drawn = drawn_set(&app);
+        assert_eq!(drawn.len(), 3_000);
+        let visible = |app: &App| *app.world().get::<Visibility>(set).unwrap();
+        assert_eq!(visible(&app), Visibility::Inherited);
+        let changed = |from: usize| -> Arc<[ScatterInstance]> {
+            let mut v = drawn.to_vec();
+            v.remove(from);
+            v.into()
+        };
+        // From slot 1,000 on: 2,000 writes, one frame's.
+        let small = changed(1_000);
+        assert!(drawn.len() - 1_000 <= SCATTER_UPDATE_PER_FRAME);
+        app.world_mut().entity_mut(set).insert(ScatterSet {
+            kind: ScatterKind::Boulders,
+            instances: small.clone(),
+        });
+        app.update();
+        assert_eq!(
+            visible(&app),
+            Visibility::Inherited,
+            "a one-frame change hid the set"
+        );
+        assert!(app.world().get::<ScatterPool>(set).unwrap().settled());
+        // From slot 10 on: 2,990 writes, two frames' — hidden until written.
+        let big = changed(10);
+        app.world_mut().entity_mut(set).insert(ScatterSet {
+            kind: ScatterKind::Boulders,
+            instances: big,
+        });
+        app.update();
+        assert_eq!(visible(&app), Visibility::Hidden);
+        app.update();
+        assert_eq!(visible(&app), Visibility::Inherited);
+        assert!(app.world().get::<ScatterPool>(set).unwrap().settled());
+    }
+
+    const SCATTER_WESL: &str = include_str!("../assets/shaders/scatter.wesl");
+
+    /// `scatter.wesl` mirrors [`field_fade`] step for step, and decodes a field boulder's tag
+    /// and colour as the plants' shader does.
+    #[test]
+    fn the_field_fade_mirrors_scatter_wesl() {
+        for line in [
+            "    let reach = lod_reach - radius;",
+            "    let cy = max(camera.y - ground, 0.0);",
+            "    let metric = sqrt((dx * dx + cy * cy) + dz * dz);",
+            "    let along = sqrt(dx * dx + dz * dz);",
+            "    let seat = 1.0 - smoothstep(reach * (1.0 - field.x), reach, metric);",
+            "    return seat * (1.0 - smoothstep(field.y * (1.0 - field.z), field.y, along));",
+            "    if radius >= reach_radius.z {\n        lod_reach = reach_m.w;",
+            "            terrain.params.camera.xyz,\n            terrain.params.origin.z,",
+            "    let biome = min(tag >> 27u, 11u);",
+            "    let era = min((tag >> 24u) & 7u, 5u);",
+            "        vec2<i32>(i32(biome * 3u + look.texel.x), i32(era)),",
+            "    if pixel_dither(in.position.xy) >= in.fade {",
+            "const SCATTER_MODE_FIELD: u32 = 2u;",
+        ] {
+            assert!(SCATTER_WESL.contains(line), "scatter.wesl lacks `{line}`");
+        }
+        assert_eq!(SCATTER_MODE_FIELD, 2);
+        // The plants' tag layout, as the shader decodes it.
+        use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+        let tag = crate::plants::plant_tag(BiomeClass::Alpine, VegetationEra::Modern, 0xABC_DEF1);
+        assert_eq!(tag >> 27, BiomeClass::Alpine as u32);
+        assert_eq!((tag >> 24) & 7, VegetationEra::Modern as u32);
+        assert_eq!(tag & 0xFF_FFFF, 0xBC_DEF1);
+    }
+
+    /// The field fade agrees with `timefly_core`'s seating rule: for every radius, whole nearer
+    /// than the last quarter of its reach and 0 from its reach on, in the terrain's distance
+    /// metric (the camera's height above the ground under it as the vertical term), falling
+    /// with distance; the cap fades it along the ground inside the cap distance.
+    #[test]
+    fn the_field_fade_follows_the_seating_reach() {
+        use crate::plants::thinning::NO_CAP_M;
+        use timefly_core::vegetation::place::boulders::boulder_reach_m;
+        let look = field_boulder_look(NO_CAP_M);
+        let lattice = LodSettings::region();
+        for k in 0..=440 {
+            let r = 0.3 + 0.005 * k as f32;
+            let reach = boulder_reach_m(&lattice, r);
+            for agl in [0.0f32, 2.0, 20.0, 150.0, 300.0] {
+                let camera = Vec3::new(12.0, 950.0 + agl, -7.0);
+                // Along +x, so the metric is √(dx² + agl²).
+                let at = |metric: f32| {
+                    let dx = (metric * metric - agl * agl).max(0.0).sqrt();
+                    Vec3::new(camera.x + dx, 950.0, camera.z)
+                };
+                let f = |metric: f32| field_fade(&look, at(metric), camera, 950.0, r);
+                if reach * (1.0 - FIELD_FADE_SHARE) > agl + 0.01 {
+                    assert_eq!(f(reach * (1.0 - FIELD_FADE_SHARE) - 0.01), 1.0, "{r} {agl}");
+                }
+                if reach > agl {
+                    assert_eq!(f(reach), 0.0, "{r} at {agl} m");
+                    assert_eq!(f(reach + 5.0), 0.0);
+                }
+                let mut last = 1.0f32;
+                for d in 0..120 {
+                    let m = agl.max(reach * d as f32 / 100.0);
+                    let v = f(m);
+                    assert!(v <= last + 1e-6, "{r} {agl}: rises at {m}");
+                    last = v;
+                }
+            }
+        }
+        // The cap: whole inside its band, gone at it.
+        let capped = field_boulder_look(100.0);
+        let camera = Vec3::new(0.0, 1.0, 0.0);
+        let at = |d: f32| Vec3::new(d, 0.0, 0.0);
+        assert_eq!(field_fade(&capped, at(89.0), camera, 0.0, 2.5), 1.0);
+        assert!(field_fade(&capped, at(95.0), camera, 0.0, 2.5) < 1.0);
+        assert_eq!(field_fade(&capped, at(100.0), camera, 0.0, 2.5), 0.0);
+        // The look: the rock column, the field mode, the reaches' LODs 0, 2, 4, 6.
+        assert_eq!(look.texel.x, PaletteKind::Rock as u32);
+        assert_eq!(look.texel.z, SCATTER_MODE_FIELD);
+        assert_eq!(look.reach_m.y, lattice.morph_range_m(2)[0]);
     }
 
     #[test]

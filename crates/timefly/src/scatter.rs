@@ -13,8 +13,9 @@
 //! - **The pool.** Slot `i` draws instance `i`: a child entity of the set's, with the shape's
 //!   mesh, the kind's material, the instance's transform and its [`MeshTag`] (the shader's
 //!   per-instance data), and the pool's [`VisibilityRange`] ([`ScatterRange`]): abrupt for the
-//!   boulders and collars (no dithered pipeline), dithered in and out over a margin for the
-//!   plants' LODs (Bevy's crossfade, `VISIBILITY_RANGE_DITHER` in their pipeline). Every slot
+//!   rapids' boulders and collars (no dithered pipeline), dithered in and out over a margin for
+//!   the plants' and the field boulders' LODs (Bevy's crossfade, `VISIBILITY_RANGE_DITHER` in
+//!   their pipeline, which `plants.wesl` and `scatter.wesl` apply). Every slot
 //!   shares one mesh per shape and one material, so Bevy draws each shape as one instanced batch.
 //!   The pool grows in chunks of [`SCATTER_POOL_CHUNK`] (or its own, [`ScatterPool::with_chunk`]:
 //!   the plants' per-tile pools hold tens) and never shrinks while the set has
@@ -132,6 +133,11 @@ pub enum ScatterKind {
 pub const SCATTER_MODE_SOLID: u32 = 0;
 /// `scatter.wesl`'s mode for foam collars.
 pub const SCATTER_MODE_FOAM: u32 = 1;
+/// `scatter.wesl`'s mode for the field boulders (M4 Task 10): solid, never wet, their colour
+/// the palette's rock texel of the biome and era in their tag (`plant_tag`'s layout), faded out
+/// where the terrain draws them on a LOD that cannot seat them and beyond the cap
+/// ([`ScatterLook::field`]).
+pub const SCATTER_MODE_FIELD: u32 = 2;
 
 /// The instances of one kind to draw, on the entity that holds the kind's [`ScatterPool`]. The
 /// owner replaces it to change what is drawn.
@@ -173,7 +179,8 @@ pub enum ScatterRange {
     /// From `start_m` to `end_m` (m), fading in and out by Bevy's dither over `margin_m`
     /// centred on each, so two LODs whose end and start meet share one crossfade band. A start
     /// of 0 draws from the camera, with no fade in. A dithered range compiles the pipeline with
-    /// `VISIBILITY_RANGE_DITHER`, which the material's shader must apply (`plants.wesl`).
+    /// `VISIBILITY_RANGE_DITHER`, which the material's shader must apply (`plants.wesl`,
+    /// `scatter.wesl`).
     Dithered {
         start_m: f32,
         end_m: f32,
@@ -443,6 +450,30 @@ pub struct ScatterLook {
     /// floors its shade, so faces turned from the sun read as soft shade, never black; `yzw`:
     /// unused.
     pub light: Vec4,
+    /// Field boulders only ([`SCATTER_MODE_FIELD`], M4 Task 10; zero otherwise), their fade
+    /// (`crate::boulders::field_fade`): `x` the share of each boulder's reach it fades out over
+    /// (inside it); `y` the cap distance (m, along the ground; `NO_CAP_M` while the cap does not
+    /// bind); `z` the cap's band (share of it, inside it); `w` unused.
+    pub field: Vec4,
+    /// Field boulders: the radii (m) from which a boulder is drawn out to LOD 2, 4 and 6 (`xyz`;
+    /// `w` unused; `timefly_core::vegetation::place::boulders::boulder_lod_radius_m`)...
+    pub reach_radius: Vec4,
+    /// ...and the morph starts (m, the terrain's distance metric) of LODs 0, 2, 4 and 6: a
+    /// boulder's reach is its LOD's, less its radius (`boulder_reach_m`).
+    pub reach_m: Vec4,
+}
+
+impl ScatterLook {
+    /// A look of zeros: a stand-in until a region's look is known.
+    pub const ZERO: ScatterLook = ScatterLook {
+        texel: UVec4::ZERO,
+        colour: Vec4::ZERO,
+        pull: Vec4::ZERO,
+        light: Vec4::ZERO,
+        field: Vec4::ZERO,
+        reach_radius: Vec4::ZERO,
+        reach_m: Vec4::ZERO,
+    };
 }
 
 /// The scatter's extension of `StandardMaterial`: the terrain palette, the look, and the
@@ -778,12 +809,7 @@ mod tests {
     }
 
     fn test_look() -> ScatterLook {
-        ScatterLook {
-            texel: UVec4::ZERO,
-            colour: Vec4::ZERO,
-            pull: Vec4::ZERO,
-            light: Vec4::ZERO,
-        }
+        ScatterLook::ZERO
     }
 
     fn show(app: &mut App, set: Entity, instances: &Arc<[ScatterInstance]>) {
@@ -1429,7 +1455,13 @@ mod tests {
         assert_eq!(tag(1.0), 0xFF00_0005);
         assert_eq!(tag(0.0), 5);
         // The shader reads it the same way.
-        assert!(SCATTER_WESL.contains("let wet = f32(tag >> 24u) / 255.0;"));
+        // (A field boulder's top byte is its biome and era instead: never wet.)
+        assert_eq!(
+            SCATTER_WESL
+                .matches("let wet = select(f32(tag >> 24u) / 255.0, 0.0, field);")
+                .count(),
+            2
+        );
         assert!(SCATTER_WESL.contains("let seed = tag & 0xFFFFFFu;"));
     }
 
@@ -1442,7 +1474,18 @@ mod tests {
             .into_iter()
             .map(|(n, _)| n)
             .collect();
-        assert_eq!(names, ["texel", "colour", "pull", "light"]);
+        assert_eq!(
+            names,
+            [
+                "texel",
+                "colour",
+                "pull",
+                "light",
+                "field",
+                "reach_radius",
+                "reach_m"
+            ]
+        );
         // The shade floor applies after the lighting, to the jittered and wet-darkened colour.
         assert!(
             SCATTER_WESL

@@ -4022,3 +4022,159 @@ fn wesl_sway_matches_rust() {
     // Not vacuous: most samples sway well away from rest.
     assert!(swaying > queries.len() / 3, "{swaying}");
 }
+
+/// Runs a compute shader `src` (its entry `main` reading `queries` at binding 0 and writing one
+/// `vec4<f32>` per output to `out` at binding 1) over `queries`, `outputs` results.
+fn run_compute(src: String, queries: &[[f32; 4]], outputs: usize) -> Vec<[f32; 4]> {
+    let (device, queue) = gpu();
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("parity"),
+        source: wgpu::ShaderSource::Wgsl(src.into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("parity"),
+        layout: None,
+        module: &module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let query_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("queries"),
+        contents: bytemuck::cast_slice(queries),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let bytes = (outputs * 16) as u64;
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("out"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: query_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: out_buf.as_entire_binding(),
+            },
+        ],
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.dispatch_workgroups(outputs.div_ceil(64) as u32, 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    read_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range")).to_vec()
+}
+
+/// M4 Task 10: `scatter.wesl`'s `field_fade` agrees with `boulders::field_fade` on the GPU over
+/// 16,384 random boulders and cameras (2 m to 500 m up, out past every reach), under the look
+/// the field boulders draw with, with and without a binding cap: within 2e-4 (a sqrt's ulps
+/// through the smoothstep's slope, at most 6 per 100 m of band), and exactly 0 past each
+/// boulder's reach and the cap, where the CPU's sets may drop it.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_field_fade_matches_rust() {
+    use bevy::math::Vec4;
+    use timefly::boulders::{field_boulder_look, field_fade};
+    use timefly::plants::thinning::NO_CAP_M;
+    for cap in [NO_CAP_M, 180.0] {
+        let look = field_boulder_look(cap);
+        let v = |a: Vec4| format!("vec4<f32>({:?}, {:?}, {:?}, {:?})", a.x, a.y, a.z, a.w);
+        let mut src = wesl_fn(SCATTER, "field_fade");
+        src += &format!(
+            r#"
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {{
+    let n = id.x;
+    if (n >= arrayLength(&out)) {{
+        return;
+    }}
+    // (origin xyz, radius), (camera xyz, ground)
+    let a = queries[2u * n];
+    let b = queries[2u * n + 1u];
+    let f = field_fade({}, {}, {}, a.xyz, b.xyz, b.w, a.w);
+    out[n] = vec4<f32>(f, 0.0, 0.0, 0.0);
+}}
+"#,
+            v(look.field),
+            v(look.reach_radius),
+            v(look.reach_m)
+        );
+        let mut rng = SplitMix(0xB0_1D3A + cap as u64);
+        let mut queries: Vec<[f32; 4]> = Vec::new();
+        for _ in 0..16_384 {
+            let radius = 0.3 + 2.2 * rng.unit();
+            let ground = 300.0 + 2_000.0 * rng.unit();
+            let camera = [
+                4_000.0 * rng.unit() - 2_000.0,
+                ground + 2.0 + 500.0 * rng.unit() * rng.unit(),
+                4_000.0 * rng.unit() - 2_000.0,
+            ];
+            let d = 1_200.0 * rng.unit() * rng.unit();
+            let a = std::f32::consts::TAU * rng.unit();
+            let origin = [
+                camera[0] + d * a.cos(),
+                ground + 80.0 * rng.unit() - 40.0,
+                camera[2] + d * a.sin(),
+            ];
+            queries.push([origin[0], origin[1], origin[2], radius]);
+            queries.push([camera[0], camera[1], camera[2], ground]);
+        }
+        let got = run_compute(src, &queries, queries.len() / 2);
+        let (mut worst, mut fading, mut gone) = (0.0f32, 0, 0);
+        for (k, g) in got.iter().enumerate() {
+            let (a, b) = (queries[2 * k], queries[2 * k + 1]);
+            let want = field_fade(
+                &look,
+                Vec3::new(a[0], a[1], a[2]),
+                Vec3::new(b[0], b[1], b[2]),
+                b[3],
+                a[3],
+            );
+            worst = worst.max((g[0] - want).abs());
+            assert!(
+                (g[0] - want).abs() <= 2e-4,
+                "{a:?} {b:?}: gpu {}, rust {want}",
+                g[0]
+            );
+            if want == 0.0 {
+                gone += 1;
+                assert_eq!(
+                    g[0], 0.0,
+                    "{a:?} {b:?}: past the reach, the gpu shows {}",
+                    g[0]
+                );
+            } else if want < 1.0 {
+                fading += 1;
+            }
+        }
+        println!("cap {cap}: worst {worst:e}, {fading} fading, {gone} gone");
+        assert!(fading > 300 && gone > 3_000, "{fading} {gone}");
+    }
+}

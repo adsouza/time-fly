@@ -84,6 +84,22 @@ impl LatticeCell {
     }
 }
 
+/// Cell `ij` of `face` on a lattice of `n` cells per face side hashed with `salt`
+/// ([`lattice_salt`]): its seed, and its point jittered within it from the seed. A pure function
+/// of its arguments, so a cell's neighbours (Task 10's boulder clusters) are found by index.
+pub fn cell_at(face: CubeFace, ij: [i64; 2], n: i64, salt: u32) -> LatticeCell {
+    let [i, j] = ij;
+    let seed = hash3([face as i32, i as i32, j as i32], salt);
+    let s = 2.0 * (i as f64 + seed_unit(seed, STREAM_JITTER_S)) / n as f64 - 1.0;
+    let t = 2.0 * (j as f64 + seed_unit(seed, STREAM_JITTER_T)) / n as f64 - 1.0;
+    LatticeCell {
+        face: face as u8,
+        ij,
+        dir: face_coords_dir(face, s, t),
+        seed,
+    }
+}
+
 /// Below this component along a face's axis, a tile's boundary point is too far round the
 /// sphere for that face to hold any of the tile (a point on a face has at least `1/√3`).
 const MIN_AXIS_COMPONENT: f64 = 0.1;
@@ -156,17 +172,9 @@ pub fn lattice_cells(
         .flat_map(move |(face, [i0, i1, j0, j1])| {
             (j0..=j1).flat_map(move |j| {
                 (i0..=i1).filter_map(move |i| {
-                    let seed = hash3([face as i32, i as i32, j as i32], salt);
-                    let s = 2.0 * (i as f64 + seed_unit(seed, STREAM_JITTER_S)) / n as f64 - 1.0;
-                    let t = 2.0 * (j as f64 + seed_unit(seed, STREAM_JITTER_T)) / n as f64 - 1.0;
-                    let dir = face_coords_dir(face, s, t);
-                    let (x, z) = basis.dir_to_local(dir)?;
-                    tile.contains(x, z).then_some(LatticeCell {
-                        face: face as u8,
-                        ij: [i, j],
-                        dir,
-                        seed,
-                    })
+                    let cell = cell_at(face, [i, j], n, salt);
+                    let (x, z) = basis.dir_to_local(cell.dir)?;
+                    tile.contains(x, z).then_some(cell)
                 })
             })
         })

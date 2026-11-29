@@ -32,6 +32,10 @@
 //!    a plant may float or sink by at most their amplitude there (the
 //!    `plants_seat_within_tolerance_on_every_ring` test bounds it).
 //!
+//! Boulders (Task 10) are decided by [`boulders`]: their density follows the roughness, the
+//! mid-size ones come in clusters, they keep clear of drawn water and the rapids' rocks, and each
+//! is seated under every terrain LOD that may draw it.
+//!
 //! **Determinism.** Every input is a function of the cell (its direction and seed), the era and
 //! the grid's fields at the point; nothing depends on the order tiles are placed in, frame
 //! timing or the render origin. Two overlapping regions list the same cells with the same seeds
@@ -111,9 +115,9 @@ impl<'a> PlantField<'a> {
     }
 }
 
-/// One placed plant: its kind, its base (region-local metres; `y` the seated height), its
-/// height (m; a boulder's radius), its turn about `+y` (radians), its cell's seed, and the
-/// biome and era its colours come from.
+/// One placed plant: its kind, its base (region-local metres; `y` the seated height; a boulder's
+/// centre, its meshes being centred), its height (m; a boulder's radius), its turn about `+y`
+/// (radians), its cell's seed, and the biome and era its colours come from.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Plant {
     pub kind: PlantKind,
@@ -138,6 +142,8 @@ pub fn place_tile(field: &PlantField, class: SizeClass, tile: TileRect) -> Vec<P
 pub struct TilePlacer {
     class: SizeClass,
     cells: Box<dyn Iterator<Item = LatticeCell> + Send + Sync>,
+    /// The rapids' rocks near the tile (boulder tiles only; [`boulders::rapids_near`]).
+    rapids: Vec<boulders::RapidsRock>,
     plants: Vec<Plant>,
     done: bool,
 }
@@ -155,9 +161,15 @@ impl std::fmt::Debug for TilePlacer {
 impl TilePlacer {
     /// Starts placing `class` in `tile`.
     pub fn new(field: &PlantField, class: SizeClass, tile: TileRect) -> TilePlacer {
+        let rapids = if class == SizeClass::Boulder {
+            boulders::rapids_near(field, tile)
+        } else {
+            Vec::new()
+        };
         TilePlacer {
             class,
             cells: Box::new(lattice_cells(&field.basis, tile, class.cell_m())),
+            rapids,
             plants: Vec::new(),
             done: false,
         }
@@ -173,7 +185,7 @@ impl TilePlacer {
                 self.done = true;
                 break;
             };
-            if let Some(p) = decide(field, self.class, &cell).plant {
+            if let Some(p) = decide_cell(field, self.class, &cell, &self.rapids, false).plant {
                 self.plants.push(p);
             }
         }
@@ -205,34 +217,51 @@ pub(crate) struct Decision {
     pub in_water: bool,
     /// Whether the point is near drawn water (only asked for shore kinds).
     pub near_water: Option<bool>,
+    /// A boulder turned away for a rapids rock it would overlap.
+    pub near_rapids: bool,
     pub plant: Option<Plant>,
 }
 
-/// Decides one cell (module docs).
-pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -> Decision {
-    decide_cell(field, class, cell, false)
+impl Decision {
+    /// Nothing decided yet, for a cell whose keep value is `keep`.
+    pub(crate) fn undecided(keep: f64) -> Decision {
+        Decision {
+            biome: BiomeClass::IceCap,
+            continent: Continent::Unknown,
+            p: 0.0,
+            keep,
+            kind: None,
+            in_water: false,
+            near_water: None,
+            near_rapids: false,
+            plant: None,
+        }
+    }
 }
 
-/// [`decide`], with `exact_p` reading the ground rules even where the keep value already
-/// exceeds the largest probability they allow (the tests sum the exact probabilities).
+/// Decides one cell of a plant class (module docs; boulders need their rapids rocks,
+/// [`decide_cell`]).
+#[cfg(test)]
+pub(crate) fn decide(field: &PlantField, class: SizeClass, cell: &LatticeCell) -> Decision {
+    decide_cell(field, class, cell, &[], false)
+}
+
+/// Decides one cell, the rapids' rocks near it `rapids` (read for boulders only), with `exact_p`
+/// reading the ground rules even where the keep value already exceeds the largest probability
+/// they allow (the tests sum the exact probabilities).
 pub(crate) fn decide_cell(
     field: &PlantField,
     class: SizeClass,
     cell: &LatticeCell,
+    rapids: &[boulders::RapidsRock],
     exact_p: bool,
 ) -> Decision {
+    if class == SizeClass::Boulder {
+        return boulders::decide_boulder(field, cell, rapids, exact_p);
+    }
     let grid = field.grid;
     let seed = cell.seed;
-    let mut d = Decision {
-        biome: BiomeClass::IceCap,
-        continent: Continent::Unknown,
-        p: 0.0,
-        keep: seed_unit(seed, STREAM_KEEP),
-        kind: None,
-        in_water: false,
-        near_water: None,
-        plant: None,
-    };
+    let mut d = Decision::undecided(seed_unit(seed, STREAM_KEEP));
     let Some((x, z)) = field.basis.dir_to_local(cell.dir) else {
         return d;
     };
@@ -341,7 +370,7 @@ pub(crate) fn decide_cell(
 
 /// The texel a cell's categories come from: the inner or apron field by the blend weight, then
 /// one of its four bilinear taps with probability its weight, both from the cell's seed.
-fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
+pub(super) fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
     let s = f64::from(blend_weight(grid, x, z));
     let f = if seed_unit(seed, STREAM_FIELD) < s {
         &grid.apron
@@ -369,7 +398,12 @@ fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
 
 /// A byte of every texel (`byte(field, index)`, over 255) read bilinearly in each field and
 /// blended between them as [`blended_height_m`] blends heights.
-fn blended_byte(grid: &RegionGrid, x: f64, z: f64, byte: impl Fn(&Field, usize) -> u8) -> f32 {
+pub(super) fn blended_byte(
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+    byte: impl Fn(&Field, usize) -> u8,
+) -> f32 {
     let read = |f: &Field| {
         let ([i00, i10, i01, i11], fu, fv) = taps(f, x, z);
         let at = |i: usize| f32::from(byte(f, i)) / 255.0;
@@ -414,6 +448,8 @@ pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
         })
     })
 }
+
+pub mod boulders;
 
 #[cfg(test)]
 mod tests;

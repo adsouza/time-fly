@@ -9,8 +9,10 @@
 //!   (ground kinds one), each split into an opaque and a foliage mesh.
 //! - [`thinning`]: draw-time distance thinning, the per-instance cap fade and the far colour
 //!   blend, so the caps and the ranges agree (ruling R9-1).
+//! - [`tier`]: the plant tiers (native, web) and each size class's ranges and cap.
 //! - [`tiles`]: the tiles of plants streamed around the camera (placement itself is
-//!   `timefly_core::vegetation::place`, pure), one pool per (kind, LOD, material) a tile holds.
+//!   `timefly_core::vegetation::place`, pure), one pool per (kind, LOD, material) a tile holds;
+//!   the boulder fields' tiles too (M4 Task 10), their pools drawn with the scatter material.
 //!
 //! [`PlantPlugin`] is all of it; [`add_headless_plant_systems`] the same without the renderer,
 //! for tests that set [`tiles::PlantView`] themselves.
@@ -18,6 +20,7 @@
 pub mod material;
 pub mod meshes;
 pub mod thinning;
+pub mod tier;
 pub mod tiles;
 
 use bevy::prelude::*;

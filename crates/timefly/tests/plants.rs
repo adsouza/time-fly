@@ -16,7 +16,7 @@ use timefly::plants::{
     PlantMaterial, PlantSettings, PlantSurface, PlantTier, add_headless_plant_systems,
 };
 use timefly::region::GenMode;
-use timefly::scatter::ScatterSet;
+use timefly::scatter::{ScatterMaterial, ScatterSet};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::terrain::LodSettings;
@@ -28,24 +28,41 @@ use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 /// Flat rainforest 300 m up: inner 257 texels, apron 129.
 fn rainforest() -> Arc<RegionGrid> {
+    flat_region(
+        BiomeClass::TropicalRainforest,
+        Continent::Americas,
+        40,
+        (-3.5, -62.0),
+    )
+}
+
+/// Flat rough hot desert 300 m up (roughness 1: the densest boulder fields, 40 per hectare).
+fn outcrops() -> Arc<RegionGrid> {
+    flat_region(
+        BiomeClass::HotDesert,
+        Continent::Americas,
+        255,
+        (32.0, -112.5),
+    )
+}
+
+/// Flat `biome` 300 m up on `continent`, the roughness byte `roughness`, at `(lat, lon)`.
+fn flat_region(
+    biome: BiomeClass,
+    continent: Continent,
+    roughness: u8,
+    (lat, lon): (f64, f64),
+) -> Arc<RegionGrid> {
     let field = |res: u32, size_m: f64| {
         let n = (res * res) as usize;
         let mut f = Field::dry(
             res,
             size_m,
             vec![300.0; n],
-            vec![
-                [
-                    BiomeClass::TropicalRainforest as u8,
-                    VegetationEra::Modern as u8,
-                    0,
-                    0
-                ];
-                n
-            ],
+            vec![[biome as u8, VegetationEra::Modern as u8, 0, 0]; n],
         );
         for e in f.ecology.iter_mut() {
-            *e = [0, Continent::Americas as u8, 40, 255];
+            *e = [0, continent as u8, roughness, 255];
         }
         f
     };
@@ -53,7 +70,7 @@ fn rainforest() -> Arc<RegionGrid> {
         spec: RegionSpec {
             inner_res: 257,
             apron_res: 129,
-            ..RegionSpec::new(geo_to_render(latlon_to_geo(-3.5, -62.0)), YearsBp(0.0), 1)
+            ..RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(0.0), 1)
         },
         inner: field(257, REGION_SIZE_M),
         apron: field(129, APRON_SIZE_M),
@@ -66,7 +83,8 @@ fn plant_app(settings: PlantSettings) -> App {
     app.add_plugins((MinimalPlugins, AssetPlugin::default()))
         .init_asset::<Image>()
         .init_asset::<Mesh>()
-        .init_asset::<PlantMaterial>();
+        .init_asset::<PlantMaterial>()
+        .init_asset::<ScatterMaterial>();
     add_headless_plant_systems(&mut app);
     app.insert_resource(settings);
     app
@@ -168,14 +186,14 @@ fn drawn_trees(app: &App, camera: DVec3) -> (Vec<(f32, f32)>, Vec4) {
     (out, thin)
 }
 
-/// What is submitted for drawing: the instances in the trees' scatter sets, summed over the
+/// What is submitted for drawing: the instances in `class`'s scatter sets, summed over the
 /// placed tiles' pools of each (LOD, surface).
-fn submitted_trees(app: &mut App) -> Vec<((PlantLod, PlantSurface), usize)> {
+fn submitted(app: &mut App, class: SizeClass) -> Vec<((PlantLod, PlantSurface), usize)> {
     let pools: Vec<(PoolKey, Entity)> = app
         .world()
         .resource::<PlantTiles>()
         .placed()
-        .filter(|t| t.key.class == SizeClass::Tree && t.shown)
+        .filter(|t| t.key.class == class && t.shown)
         .flat_map(|t| t.pools.iter().map(|p| (p.key, p.entity)))
         .collect();
     let mut sums: std::collections::BTreeMap<(u8, u8), usize> = Default::default();
@@ -195,10 +213,10 @@ fn submitted_trees(app: &mut App) -> Vec<((PlantLod, PlantSurface), usize)> {
         .collect()
 }
 
-/// Every (LOD, surface) of the trees submits at most 1.2 times the cap.
-fn assert_submitted_within(app: &mut App, cap: usize) {
-    let sums = submitted_trees(app);
-    println!("submitted tree instances by (LOD, surface): {sums:?}");
+/// Every (LOD, surface) of `class` submits at most 1.2 times the cap.
+fn assert_submitted_within(app: &mut App, class: SizeClass, cap: usize) {
+    let sums = submitted(app, class);
+    println!("submitted {class:?} instances by (LOD, surface): {sums:?}");
     assert!(!sums.is_empty());
     for (key, n) in sums {
         assert!(
@@ -245,7 +263,11 @@ fn thinning_keeps_the_densest_forest_within_the_cap() {
     assert_eq!(placed, needed);
     assert!(far > 300, "{far} trees beyond 1 km");
     // What is submitted, not only the model of what shows (task review, Important 1).
-    assert_submitted_within(&mut app, PlantTier::Native.cap(SizeClass::Tree));
+    assert_submitted_within(
+        &mut app,
+        SizeClass::Tree,
+        PlantTier::Native.cap(SizeClass::Tree),
+    );
 }
 
 /// Where the cap still binds (a cap of 1,500 trees, about 110 m in rainforest: inside the full
@@ -310,7 +332,7 @@ fn the_cap_fades_the_farthest_instances() {
     assert_eq!(warnings, tiles.cap_warnings());
     assert_eq!(warnings, 1);
     // What is submitted: the sets drop the instances beyond the cap distance too...
-    assert_submitted_within(&mut app, 1_500);
+    assert_submitted_within(&mut app, SizeClass::Tree, 1_500);
     // ...and never one that shows: every drawn tree is in the set of each pool of its kind
     // that can draw it at its distance.
     let held = drawn_trees_unheld(&mut app, camera, thin);
@@ -355,4 +377,130 @@ fn drawn_trees_unheld(app: &mut App, camera: DVec3, thin: Vec4) -> usize {
         }
     }
     missing
+}
+
+/// The boulders drawn (fade above 0) in the shown tiles, as `(distance along the ground, fade)`,
+/// and the boulder material's look.
+fn drawn_boulders(app: &App, camera: DVec3) -> (Vec<(f32, f32)>, timefly::scatter::ScatterLook) {
+    use timefly::boulders::field_fade;
+    let world = app.world();
+    let assets = world.resource::<PlantAssets>();
+    let look = world
+        .resource::<Assets<ScatterMaterial>>()
+        .get(assets.boulder_material())
+        .unwrap()
+        .extension
+        .look;
+    let tiles = world.resource::<PlantTiles>();
+    let grid = tiles.grid().unwrap().clone();
+    let ground = timefly::terrain::ground_under_m(&grid, camera) as f32;
+    let mut out = Vec::new();
+    for t in tiles.placed() {
+        if t.key.class != SizeClass::Boulder || !t.shown {
+            continue;
+        }
+        for p in t.plants.iter() {
+            let f = field_fade(
+                &look,
+                p.local_m.as_vec3(),
+                camera.as_vec3(),
+                ground,
+                p.height_m,
+            );
+            if f > 0.0 {
+                let d = DVec2::new(p.local_m.x - camera.x, p.local_m.z - camera.z).length();
+                out.push((d as f32, f));
+            }
+        }
+    }
+    (out, look)
+}
+
+/// M4 Task 10: the densest boulder field (40 per hectare) never reaches the boulder cap, natively
+/// or on the web: each boulder fades out where the terrain can no longer seat it, so far fewer
+/// than the cap are drawn, every needed tile is placed, and what is submitted stays within it.
+#[test]
+fn the_densest_boulder_field_stays_within_its_cap() {
+    for tier in [PlantTier::Native, PlantTier::Web] {
+        let mut app = plant_app(PlantSettings {
+            tier,
+            mode: GenMode::Parallel,
+            caps: tier.caps(),
+        });
+        let grid = outcrops();
+        let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
+        let camera = v.camera_local_m;
+        app.insert_resource(v);
+        settle(&mut app, 4_000);
+        let (drawn, look) = drawn_boulders(&app, camera);
+        let cap = tier.cap(SizeClass::Boulder);
+        let tiles = app.world().resource::<PlantTiles>();
+        let needed = needed_tiles(
+            SizeClass::Boulder,
+            f64::from(tier.range_m(SizeClass::Boulder)),
+            camera,
+            300.0,
+            DVec2::X,
+        )
+        .len();
+        let placed = tiles
+            .placed()
+            .filter(|t| t.key.class == SizeClass::Boulder && t.shown)
+            .count();
+        let far = drawn.iter().filter(|(d, _)| *d > 200.0).count();
+        println!(
+            "{tier:?}: {} boulders drawn of cap {cap}, {placed} of {needed} tiles, {far} beyond \
+             200 m",
+            drawn.len()
+        );
+        assert!(!tiles.cap_reached(SizeClass::Boulder));
+        assert_eq!(tiles.cap_m(SizeClass::Boulder), NO_CAP_M);
+        assert_eq!(look.field.y, NO_CAP_M);
+        assert_eq!(placed, needed);
+        assert!(
+            drawn.len() > 300 && drawn.len() < cap / 2,
+            "{}",
+            drawn.len()
+        );
+        assert!(far > 20, "{far} boulders beyond 200 m");
+        assert_submitted_within(&mut app, SizeClass::Boulder, cap);
+    }
+}
+
+/// Where the boulder cap still binds (300), the farthest boulders fade out by distance, in a
+/// circle: the material holds the cap distance, no drawn boulder lies at or beyond it, at most
+/// the cap are drawn, every needed tile within it is shown, and one warning is logged.
+#[test]
+fn the_boulder_cap_fades_the_farthest() {
+    let mut caps = PlantTier::Native.caps();
+    caps[SizeClass::Boulder as usize] = 300;
+    let mut app = plant_app(PlantSettings {
+        tier: PlantTier::Native,
+        mode: GenMode::Parallel,
+        caps,
+    });
+    let grid = outcrops();
+    let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
+    let camera = v.camera_local_m;
+    app.insert_resource(v);
+    settle(&mut app, 2_000);
+    for _ in 0..10 {
+        app.update();
+    }
+    let (drawn, look) = drawn_boulders(&app, camera);
+    let tiles = app.world().resource::<PlantTiles>();
+    let cap_m = tiles.cap_m(SizeClass::Boulder);
+    println!("{} boulders drawn, cap distance {cap_m:.1} m", drawn.len());
+    assert!(tiles.cap_reached(SizeClass::Boulder) && cap_m < NO_CAP_M);
+    assert_eq!(look.field.y, cap_m);
+    assert!(drawn.len() <= 300 && drawn.len() > 200, "{}", drawn.len());
+    assert!(drawn.iter().all(|(d, _)| *d < cap_m));
+    assert!(
+        tiles
+            .placed()
+            .filter(|t| t.key.class == SizeClass::Boulder)
+            .all(|t| t.shown)
+    );
+    assert_eq!(tiles.cap_warnings(), 1);
+    assert_submitted_within(&mut app, SizeClass::Boulder, 300);
 }

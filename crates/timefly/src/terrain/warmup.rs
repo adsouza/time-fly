@@ -41,7 +41,9 @@
 //!   It carries no `VisibilityRange`: the boulders' range is abrupt, which adds nothing to the
 //!   key, while a range could cull the stand-in from this camera. A stand-in foam collar
 //!   (Task 11c: `foam_collar_mesh`, `foam_collar_material`, alpha-masked, so its own key) warms
-//!   the collars' pipeline the same way.
+//!   the collars' pipeline the same way, and a stand-in field boulder (M4 Task 10:
+//!   `field_boulder_material` with the plants' dithered [`PLANT_WARMUP_RANGE`], as every field
+//!   boulder pool's range is dithered) the field boulders'.
 //! - **The plants.** The region camera draws plants (`crate::plants`, M4 Task 7) with two
 //!   pipelines, the trunks' (opaque) and the foliage's (alpha-masked), so two stand-ins warm
 //!   them: `plant_card_mesh` (the plants' vertex layout) with each of `plant_material`'s
@@ -68,7 +70,10 @@ use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 use super::material::{TerrainMaterial, TerrainParams, palette_image, patch_instances};
 use super::view::{REGION_SKY, region_camera_parts, region_sun, region_sun_parts};
 use super::{TerrainOptions, grid_mesh, look_for, patch_buffer, terrain_material, upload_fields};
-use crate::boulders::{boulder_look, boulder_meshes, foam_collar_material, foam_collar_mesh};
+use crate::boulders::{
+    boulder_look, boulder_meshes, boulder_meshes_fine, field_boulder_material,
+    foam_collar_material, foam_collar_mesh,
+};
 use crate::cloud::{CloudMaterial, CloudParams};
 use crate::creature::{DragonflyMaterial, body_material, dragonfly_mesh, wing_material};
 use crate::globe::{GlobeRenderStatus, RenderProbe};
@@ -382,6 +387,17 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         NotShadowCaster,
         layer.clone(),
     );
+    let field_boulder = (
+        Name::new("Warm-up field boulder"),
+        Mesh3d(meshes.add(boulder_meshes_fine()[0].clone())),
+        MeshMaterial3d(scatter_m.add(field_boulder_material(&palette, &scatter_water))),
+        MeshTag::new(0),
+        PLANT_WARMUP_RANGE.visibility_range(),
+        Transform::IDENTITY,
+        NoFrustumCulling,
+        NotShadowCaster,
+        layer.clone(),
+    );
     let collar = (
         Name::new("Warm-up foam collar"),
         Mesh3d(meshes.add(foam_collar_mesh())),
@@ -458,6 +474,7 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
             .spawn(fly("Warm-up dragonfly wings", fly_m.add(wing_material())))
             .id(),
         commands.spawn(boulder).id(),
+        commands.spawn(field_boulder).id(),
         commands.spawn(collar).id(),
     ];
     entities.extend(plants.map(|p| commands.spawn(p).id()));
@@ -598,16 +615,17 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
         app.update();
         let entities = app.world().resource::<RegionWarmup>().entities.clone();
-        assert_eq!(entities.len(), 12);
+        assert_eq!(entities.len(), 13);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
         // Ten textures (six height, surface and ecology fields, the two water fields the sea
-        // binds, the palette, the 1 x 1 target), five meshes (the quad, the dragonfly, a
-        // boulder, a foam collar and a plant card), one buffer, one of each material, the
-        // transition cloud's included (M3 Task 5), the dragonfly's body and wing materials
-        // (final review), the boulders' and the collars' (Tasks 9 and 11c), and the plants'
-        // trunk and foliage materials (M4 Task 7), over the same palette.
-        assert_eq!(asset_counts(&app), [10, 5, 1, 1, 1, 1, 1, 2, 2, 2]);
+        // binds, the palette, the 1 x 1 target), six meshes (the quad, the dragonfly, a
+        // boulder, a fine field boulder, a foam collar and a plant card), one buffer, one of
+        // each material, the transition cloud's included (M3 Task 5), the dragonfly's body and
+        // wing materials (final review), the boulders', the field boulders' and the collars'
+        // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
+        // 7), over the same palette.
+        assert_eq!(asset_counts(&app), [10, 6, 1, 1, 1, 1, 1, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.
@@ -752,6 +770,7 @@ mod tests {
     /// The region camera draws the boulders (Task 9): a stand-in boulder warms their pipeline
     /// with the real key: a boulder mesh (positions and normals), the boulders' material from
     /// the same constructor over a live palette, a `MeshTag`, and no dithered visibility range.
+    /// A stand-in field boulder (M4 Task 10) warms theirs: the field material, a dithered range.
     #[test]
     fn the_warm_up_draws_the_boulders() {
         use crate::boulders::{boulder_look, boulder_meshes};
@@ -773,13 +792,32 @@ mod tests {
             .iter(world)
             .map(|(e, m, mat, tag, range)| (e, m.0.clone(), mat.0.clone(), tag, range.cloned()))
             .collect();
-        assert_eq!(rocks.len(), 2, "one stand-in boulder and one foam collar");
+        assert_eq!(
+            rocks.len(),
+            3,
+            "a boulder, a field boulder and a foam collar"
+        );
         // The collar: the real collar mesh and material, alpha-masked, tagged.
         let materials = world.resource::<Assets<ScatterMaterial>>();
-        let (collar, boulder): (Vec<_>, Vec<_>) = rocks
+        let (collar, solid): (Vec<_>, Vec<_>) = rocks
             .iter()
             .cloned()
             .partition(|r| materials.get(&r.2).unwrap().base.alpha_mode != AlphaMode::Opaque);
+        // The field boulder: its material's look and a dithered range, tagged.
+        let (field, boulder): (Vec<_>, Vec<_>) = solid
+            .into_iter()
+            .partition(|r| r.4.as_ref().is_some_and(|range| !range.is_abrupt()));
+        assert_eq!((field.len(), boulder.len()), (1, 1));
+        let (fe, _, fmat, ftag, _) = field[0].clone();
+        assert!(entities.contains(&fe) && ftag);
+        let want = crate::boulders::field_boulder_material(
+            &Handle::default(),
+            &crate::scatter::ScatterWater::default(),
+        );
+        assert_eq!(
+            materials.get(&fmat).unwrap().extension.look,
+            want.extension.look
+        );
         let (ce, cmesh, cmat, ctag, crange) = collar[0].clone();
         assert!(entities.contains(&ce) && ctag && crange.is_none());
         let want = crate::boulders::foam_collar_material(
