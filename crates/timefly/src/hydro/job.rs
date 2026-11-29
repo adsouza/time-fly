@@ -610,7 +610,7 @@ enum Stage {
     Loading {
         frames: FrameLoads,
         ready: Option<Vec<Option<Arc<Grid>>>>,
-        climate: ClimateLoads,
+        climate: Box<ClimateLoads>,
     },
     Running(Run),
     /// Its run moved to [`HydroTasks`] to stop; the job is being replaced.
@@ -701,7 +701,7 @@ pub(super) fn start_hydro_requests(
         stage: Stage::Loading {
             frames,
             ready: None,
-            climate: ClimateLoads::Manifest,
+            climate: Box::new(ClimateLoads::Manifest),
         },
     });
 }
@@ -859,7 +859,7 @@ pub(super) fn advance_hydro_job(
         &mut grids,
         now_s,
     );
-    let ClimateLoads::Ready(beyer) = climate else {
+    let ClimateLoads::Ready(beyer) = &mut **climate else {
         return;
     };
     // Never two passes at once: a replaced task must have stopped first.
