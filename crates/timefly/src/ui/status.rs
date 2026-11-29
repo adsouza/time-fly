@@ -21,7 +21,9 @@ pub fn status_message(status: &GlobeRenderStatus) -> Option<String> {
     match status {
         GlobeRenderStatus::LoadingData => Some(LOADING_TEXT.to_string()),
         GlobeRenderStatus::SettingUpScene => Some("Setting up the globe scene...".to_string()),
-        GlobeRenderStatus::PreparingGpu => Some("Preparing graphics...".to_string()),
+        GlobeRenderStatus::WaitingForGraphics | GlobeRenderStatus::PreparingGpu => {
+            Some("Preparing graphics...".to_string())
+        }
         GlobeRenderStatus::Interactive { .. } => None,
         GlobeRenderStatus::Failed(error) => Some(format!(
             "Time Fly could not show the globe.\n\n{error}\n\nThe session log has the details."

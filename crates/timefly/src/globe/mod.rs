@@ -19,6 +19,7 @@ use std::sync::{Arc, Mutex};
 use bevy::camera::RenderTarget;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::diagnostic::FrameCount;
+use bevy::ecs::world::CommandQueue;
 use bevy::light::cluster::ClusterConfig;
 use bevy::pbr::MaterialPlugin;
 use bevy::platform::time::Instant;
@@ -185,6 +186,8 @@ pub enum GlobeRenderStatus {
     LoadingData,
     /// The plate geometry is ready and the scene is being assembled.
     SettingUpScene,
+    /// The scene is staged while the loading UI draws the graphics message.
+    WaitingForGraphics,
     /// The scene is ready; GPU assets and pipelines are being prepared.
     PreparingGpu,
     /// The first interactive globe frame has been drawn (at this frame count).
@@ -348,6 +351,10 @@ struct GlobeScene {
 #[derive(Resource)]
 struct GlobePlateGeometry(PlatePieces);
 
+/// Scene assets and entities to publish after the graphics status has had a frame to draw.
+#[derive(Resource)]
+struct PendingGlobeScene(CommandQueue);
+
 /// GPU preparation since the globe spawned: inserted with the [`GlobeScene`] and read by
 /// [`track_render_status`] until the globe is interactive or has failed.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
@@ -383,10 +390,15 @@ impl Plugin for GlobePlugin {
         .add_systems(Startup, spawn_globe_camera)
         .add_systems(OnEnter(GlobeLoadState::Ready), build_globe_geometry)
         .add_systems(OnEnter(GlobeLoadState::Failed), report_load_failure)
+        // Publish after the previous frame drew the graphics status, before asset processing.
+        .add_systems(
+            First,
+            activate_globe.run_if(resource_exists::<PendingGlobeScene>),
+        )
         // PreUpdate runs before OnEnter, giving the loading UI a frame between these stages.
         .add_systems(
             PreUpdate,
-            spawn_globe.run_if(resource_exists::<GlobePlateGeometry>),
+            assemble_globe.run_if(resource_exists::<GlobePlateGeometry>),
         )
         .add_systems(
             Update,
@@ -502,24 +514,24 @@ fn build_globe_geometry(
 
 #[instrument(level = "debug", skip_all, fields(cube_size = data.cube_size))]
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
-fn spawn_globe(
+fn assemble_globe(
     mut commands: Commands,
     data: Res<GlobeData>,
     mut geometry: ResMut<GlobePlateGeometry>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut images: ResMut<Assets<Image>>,
-    mut buffers: ResMut<Assets<ShaderBuffer>>,
-    mut plates_m: ResMut<Assets<PlateMaterial>>,
-    mut oceans_m: ResMut<Assets<OceanMaterial>>,
-    mut recents_m: ResMut<Assets<RecentGlobeMaterial>>,
-    mut composites_m: ResMut<Assets<CompositeMaterial>>,
-    mut atmospheres_m: ResMut<Assets<AtmosphereMaterial>>,
+    meshes: Res<Assets<Mesh>>,
+    images: Res<Assets<Image>>,
+    buffers: Res<Assets<ShaderBuffer>>,
+    plates_m: Res<Assets<PlateMaterial>>,
+    oceans_m: Res<Assets<OceanMaterial>>,
+    recents_m: Res<Assets<RecentGlobeMaterial>>,
+    composites_m: Res<Assets<CompositeMaterial>>,
+    atmospheres_m: Res<Assets<AtmosphereMaterial>>,
     mut status: ResMut<GlobeRenderStatus>,
-    probe: Res<RenderProbe>,
-    clock: Res<LoadClock>,
     camera: Query<&Camera, With<GlobeCamera>>,
 ) {
     let started_at = Instant::now();
+    let mut pending = CommandQueue::default();
+    let mut scene = commands.rebound_to(&mut pending);
     let crust = &data.crust;
     let pieces = &mut geometry.0;
     let sun = SUN_DIRECTION.normalize();
@@ -528,51 +540,89 @@ fn spawn_globe(
     let deep = view.deep.unwrap_or_else(|| {
         DeepSampling::single_frame(&data.timeline, data.timeline.bridge_frame_index(), 0.0, 0.0)
     });
-    let plates_buffer = buffers.add(ShaderBuffer::from(plate_gpu_data(crust, &deep)));
+    let plates_buffer = queue_scene_asset(
+        &mut scene,
+        &buffers,
+        ShaderBuffer::from(plate_gpu_data(crust, &deep)),
+    );
     let ages = [
         deep.age_myr,
         deep.source_ages_myr()[0],
         deep.source_ages_myr()[1],
     ];
-    let list_buffer = buffers.add(ShaderBuffer::from(list_flags(&pieces.lists, ages)));
+    let list_buffer = queue_scene_asset(
+        &mut scene,
+        &buffers,
+        ShaderBuffer::from(list_flags(&pieces.lists, ages)),
+    );
     let deep_image = data.frame_image(deep.endpoints[0].frame).clone();
     let size = camera
         .single()
         .ok()
         .and_then(Camera::physical_target_size)
         .unwrap_or(UVec2::new(1280, 720));
-    let recent_target = images.add(bridge_target(size));
-    let deep_target = images.add(bridge_target(size));
+    let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
+    let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
 
-    let plate = plates_m.add(PlateMaterial {
-        params: GlobeParams::deep(&deep, data.cube_size, sun),
-        younger: deep_image.clone(),
-        older: deep_image.clone(),
-        plates: plates_buffer.clone(),
-        list_flags: list_buffer.clone(),
-    });
-    let ocean = oceans_m.add(OceanMaterial {
-        params: GlobeParams::deep(&deep, data.cube_size, sun),
-        younger: deep_image.clone(),
-        older: deep_image,
-    });
-    let recent = recents_m.add(RecentGlobeMaterial {
-        params: GlobeParams::recent(0.0, data.cube_size, sun),
-        younger: first.clone(),
-        older: first,
-    });
-    let composite = composites_m.add(CompositeMaterial {
-        params: GlobeParams::composite(0.0, sun),
-        recent_view: recent_target.clone(),
-        deep_view: deep_target.clone(),
-    });
-    let atmosphere = atmospheres_m.add(AtmosphereMaterial {
-        params: GlobeParams::atmosphere(sun),
-    });
+    let plate = queue_scene_asset(
+        &mut scene,
+        &plates_m,
+        PlateMaterial {
+            params: GlobeParams::deep(&deep, data.cube_size, sun),
+            younger: deep_image.clone(),
+            older: deep_image.clone(),
+            plates: plates_buffer.clone(),
+            list_flags: list_buffer.clone(),
+        },
+    );
+    let ocean = queue_scene_asset(
+        &mut scene,
+        &oceans_m,
+        OceanMaterial {
+            params: GlobeParams::deep(&deep, data.cube_size, sun),
+            younger: deep_image.clone(),
+            older: deep_image,
+        },
+    );
+    let recent = queue_scene_asset(
+        &mut scene,
+        &recents_m,
+        RecentGlobeMaterial {
+            params: GlobeParams::recent(0.0, data.cube_size, sun),
+            younger: first.clone(),
+            older: first,
+        },
+    );
+    let composite = queue_scene_asset(
+        &mut scene,
+        &composites_m,
+        CompositeMaterial {
+            params: GlobeParams::composite(0.0, sun),
+            recent_view: recent_target.clone(),
+            deep_view: deep_target.clone(),
+        },
+    );
+    let atmosphere = queue_scene_asset(
+        &mut scene,
+        &atmospheres_m,
+        AtmosphereMaterial {
+            params: GlobeParams::atmosphere(sun),
+        },
+    );
 
-    let recent_sphere = meshes.add(cube_sphere(data.cube_size.max(16)).to_mesh());
-    let shell = meshes.add(cube_sphere(SHELL_SUBDIVISIONS).to_mesh());
-    commands.spawn((
+    let recent_sphere = queue_scene_asset(
+        &mut scene,
+        &meshes,
+        cube_sphere(data.cube_size.max(16)).to_mesh(),
+    );
+    let shell = queue_scene_asset(
+        &mut scene,
+        &meshes,
+        cube_sphere(SHELL_SUBDIVISIONS).to_mesh(),
+    );
+    let plate_mesh = queue_scene_asset(&mut scene, &meshes, pieces.to_mesh());
+    let composite_mesh = queue_scene_asset(&mut scene, &meshes, fullscreen_triangle());
+    scene.spawn((
         Name::new("Recent globe"),
         Mesh3d(recent_sphere),
         MeshMaterial3d(recent.clone()),
@@ -580,7 +630,7 @@ fn spawn_globe(
         NoFrustumCulling,
         RenderLayers::layer(RECENT_LAYER),
     ));
-    commands.spawn((
+    scene.spawn((
         Name::new("Ocean shell"),
         Mesh3d(shell.clone()),
         MeshMaterial3d(ocean.clone()),
@@ -588,23 +638,23 @@ fn spawn_globe(
         NoFrustumCulling,
         RenderLayers::layer(DEEP_LAYER),
     ));
-    commands.spawn((
+    scene.spawn((
         Name::new("Plate pieces"),
-        Mesh3d(meshes.add(pieces.to_mesh())),
+        Mesh3d(plate_mesh),
         MeshMaterial3d(plate.clone()),
         Transform::IDENTITY,
         NoFrustumCulling,
         RenderLayers::layer(DEEP_LAYER),
     ));
-    commands.spawn((
+    scene.spawn((
         Name::new("Bridge composite"),
-        Mesh3d(meshes.add(fullscreen_triangle())),
+        Mesh3d(composite_mesh),
         MeshMaterial3d(composite.clone()),
         Transform::IDENTITY,
         NoFrustumCulling,
         RenderLayers::layer(COMPOSITE_LAYER),
     ));
-    commands.spawn((
+    scene.spawn((
         Name::new("Atmosphere"),
         Mesh3d(shell),
         MeshMaterial3d(atmosphere.clone()),
@@ -612,7 +662,7 @@ fn spawn_globe(
         NoFrustumCulling,
         RenderLayers::layer(ATMOSPHERE_LAYER),
     ));
-    commands.spawn((
+    scene.spawn((
         Name::new("Sun"),
         GlobeSun,
         DirectionalLight {
@@ -627,7 +677,7 @@ fn spawn_globe(
         (-2, RECENT_LAYER, recent_target.clone()),
         (-1, DEEP_LAYER, deep_target.clone()),
     ] {
-        commands.spawn((
+        scene.spawn((
             Name::new("Bridge camera"),
             BridgeCamera { layer },
             Camera3d::default(),
@@ -646,7 +696,7 @@ fn spawn_globe(
             RenderLayers::layer(layer),
         ));
     }
-    commands.insert_resource(GlobeScene {
+    scene.insert_resource(GlobeScene {
         plate,
         ocean,
         recent,
@@ -663,6 +713,37 @@ fn spawn_globe(
         applied_debug: false,
         view: None,
     });
+    commands.remove_resource::<GlobePlateGeometry>();
+    commands.insert_resource(PendingGlobeScene(pending));
+    *status = GlobeRenderStatus::WaitingForGraphics;
+    info!(
+        startup_stage = "scene setup",
+        elapsed_ms = started_at.elapsed().as_millis(),
+        "globe scene assembled"
+    );
+}
+
+fn queue_scene_asset<A: Asset>(commands: &mut Commands, assets: &Assets<A>, asset: A) -> Handle<A> {
+    let handle = assets.reserve_handle();
+    let reserved = handle.clone();
+    commands.queue(move |world: &mut World| {
+        world
+            .resource_mut::<Assets<A>>()
+            .insert(reserved.id(), asset)
+            .expect("the scene still holds the reserved asset handle");
+    });
+    handle
+}
+
+fn activate_globe(
+    mut commands: Commands,
+    mut pending: ResMut<PendingGlobeScene>,
+    probe: Res<RenderProbe>,
+    clock: Res<LoadClock>,
+    mut status: ResMut<GlobeRenderStatus>,
+) {
+    commands.append(&mut pending.0);
+    commands.remove_resource::<PendingGlobeScene>();
     commands.insert_resource(GlobePrepare {
         spawned_at: probe.report().frames,
         started_at: Instant::now(),
@@ -671,13 +752,7 @@ fn spawn_globe(
             last_progress_secs: clock.elapsed_s,
         },
     });
-    commands.remove_resource::<GlobePlateGeometry>();
     *status = GlobeRenderStatus::PreparingGpu;
-    info!(
-        startup_stage = "scene setup",
-        elapsed_ms = started_at.elapsed().as_millis(),
-        "globe scene assembled"
-    );
 }
 
 fn report_load_failure(error: Option<Res<GlobeLoadError>>, mut status: ResMut<GlobeRenderStatus>) {

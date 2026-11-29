@@ -13,7 +13,7 @@ use bevy::render::render_resource::{TextureFormat, TextureViewDimension};
 use bevy::render::storage::ShaderBuffer;
 use bevy::state::app::StatesPlugin;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadError, GlobeLoadState};
-use timefly::globe::GlobePlugin;
+use timefly::globe::{GlobePlugin, GlobeRenderStatus};
 use timefly::time::GlobeTime;
 use timefly::ui::status::{StatusText, StatusUiPlugin};
 use timefly_core::deep_time::slider_to_years;
@@ -112,6 +112,21 @@ fn announces_each_stage_before_the_next_globe_build_step() {
     assert_text(&mut app, "Setting up the globe scene...");
     app.update();
     assert_text(&mut app, "Preparing graphics...");
+    assert_eq!(
+        *app.world().resource::<GlobeRenderStatus>(),
+        GlobeRenderStatus::WaitingForGraphics
+    );
+    assert!(app.world().resource::<Assets<Mesh>>().is_empty());
+    assert!(app.world().resource::<Assets<ShaderBuffer>>().is_empty());
+
+    app.update();
+    assert_text(&mut app, "Preparing graphics...");
+    assert_eq!(
+        *app.world().resource::<GlobeRenderStatus>(),
+        GlobeRenderStatus::PreparingGpu
+    );
+    assert!(!app.world().resource::<Assets<Mesh>>().is_empty());
+    assert!(!app.world().resource::<Assets<ShaderBuffer>>().is_empty());
 }
 
 /// A copy of the tiny bake in a fresh asset root, to break on purpose.
