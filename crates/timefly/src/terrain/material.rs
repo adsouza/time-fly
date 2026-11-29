@@ -14,6 +14,7 @@
 //! | 105 | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
 //! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
 //! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
+//! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
 //! material; the terrain does not bind them.
@@ -691,6 +692,8 @@ pub struct TerrainExtension {
     pub inner_ecology: Handle<Image>,
     #[texture(108, sample_type = "float", filterable = false)]
     pub apron_ecology: Handle<Image>,
+    #[storage(109, read_only, visibility(fragment))]
+    pub coarse_paint_noise: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for TerrainExtension {

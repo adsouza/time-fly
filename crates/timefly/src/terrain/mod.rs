@@ -27,6 +27,7 @@
 //!
 //! `F2` toggles the wireframe view ([`TerrainSettings::wireframe`]).
 
+mod coarse_paint;
 pub mod material;
 mod noise_quality;
 pub mod view;
@@ -51,6 +52,7 @@ use tracing::instrument;
 
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
+use coarse_paint::{COARSE_PAINT_NOISE, gradient_cache};
 use material::{
     PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension, TerrainLook, TerrainMaterial,
     TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
@@ -456,6 +458,17 @@ pub struct TerrainCdlodPlugin;
 impl Plugin for TerrainCdlodPlugin {
     fn build(&self, app: &mut App) {
         add_terrain_shaders(&mut app.world_mut().resource_mut::<Assets<Shader>>());
+        let started = bevy::platform::time::Instant::now();
+        let cache = gradient_cache();
+        info!(
+            ms = started.elapsed().as_secs_f64() * 1000.0,
+            bytes = cache.cast_slice::<u8>().map_or(0, <[u8]>::len),
+            "coarse terrain paint cache built"
+        );
+        app.world_mut()
+            .resource_mut::<Assets<ShaderBuffer>>()
+            .insert(COARSE_PAINT_NOISE.id(), cache)
+            .expect("the coarse paint cache has a fixed asset ID");
         app.add_plugins(MaterialPlugin::<TerrainMaterial>::default());
         add_terrain_systems(app);
         debug!(
@@ -756,6 +769,7 @@ fn terrain_material(
             look,
             inner_ecology: fields.inner_ecology.clone(),
             apron_ecology: fields.apron_ecology.clone(),
+            coarse_paint_noise: COARSE_PAINT_NOISE,
         },
     }
 }

@@ -37,7 +37,7 @@ import package::terrain_cdlod::{
     origin_cells,
     terrain_normal, to_local,
 };
-import package::noise::{gradient_noise3, hash3};
+import package::noise::{fade, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
 import package::snowline::{snowline_m, snowline_raise_from_byte};
 import bevy_pbr::render::mesh_functions::get_tag;
@@ -94,6 +94,13 @@ struct TerrainLook {
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var<uniform> look: TerrainLook;
 @group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(108) var apron_ecology: texture_2d<f32>;
+struct CoarsePaintNoise {
+    width: u32,
+    cells: array<u32>,
+}
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(109)
+var<storage, read> coarse_paint_noise: CoarsePaintNoise;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 // Linear colours.
@@ -268,6 +275,47 @@ fn brush(xz: vec2<f32>, scale_m: f32, seed: u32) -> f32 {
     let q = xz / scale_m;
     let c = floor(q);
     return gradient_noise3(vec3<i32>(i32(c.x), i32(c.y), 0), vec3<f32>(q - c, 0.37), seed);
+}
+
+fn cached_brush_corner(
+    packed: u32, shift: vec2<u32>, offset: vec3<f32>,
+) -> vec2<f32> {
+    let ids = (vec2<u32>(packed) >> shift) & vec2<u32>(15u);
+    return vec2<f32>(dot(GRADIENTS[ids.x], offset), dot(GRADIENTS[ids.y], offset));
+}
+
+fn cached_brush_slice(
+    corners: vec4<u32>, shift: vec2<u32>, frac: vec2<f32>, uv: vec2<f32>, z: f32,
+) -> vec2<f32> {
+    let a = cached_brush_corner(corners.x, shift, vec3<f32>(frac, z));
+    let b = cached_brush_corner(corners.y, shift, vec3<f32>(frac - vec2<f32>(1.0, 0.0), z));
+    let c = cached_brush_corner(corners.z, shift, vec3<f32>(frac - vec2<f32>(0.0, 1.0), z));
+    let d = cached_brush_corner(corners.w, shift, vec3<f32>(frac - vec2<f32>(1.0), z));
+    let row_a = a + (b - a) * uv.x;
+    let row_b = c + (d - c) * uv.x;
+    return row_a + (row_b - row_a) * uv.y;
+}
+
+// The same slice of gradient_noise3 as brush(), with the lattice gradient indices read
+// from a shared buffer. Each channel selects one seed's packed byte. The climate warp
+// reads both seeds together, and repeated shifts let the compiler keep one channel.
+fn cached_brush(xz: vec2<f32>, scale_m: f32, shift: vec2<u32>) -> vec2<f32> {
+    let q = xz / scale_m;
+    let base = floor(q);
+    let frac = q - base;
+    let width = coarse_paint_noise.width;
+    let cell = vec2<u32>(vec2<i32>(base) + vec2<i32>(i32(width / 2u)));
+    let i = cell.y * width + cell.x;
+    let corners = vec4<u32>(
+        coarse_paint_noise.cells[i],
+        coarse_paint_noise.cells[i + 1u],
+        coarse_paint_noise.cells[i + width],
+        coarse_paint_noise.cells[i + width + 1u],
+    );
+    let uv = vec2<f32>(fade(frac.x), fade(frac.y));
+    let lower = cached_brush_slice(corners, shift, frac, uv, 0.37);
+    let upper = cached_brush_slice(corners, shift + vec2<u32>(4u), frac, uv, 0.37 - 1.0);
+    return (lower + (upper - lower) * fade(0.37)) * NOISE_SCALE;
 }
 
 // Fades a noise octave out as it shrinks below a couple of pixels, so it never aliases.
@@ -598,7 +646,7 @@ fn paint(
     // The class boundaries come from 1.85 km climate data and read as stair-steps; warping the
     // lookup with two noise scales turns them into ragged, brushy edges (the heights are not
     // warped, so the land and sea stay where the data put them).
-    var warp = vec2<f32>(brush(xz, 3000.0, 101u), brush(xz, 3000.0, 103u)) * 1100.0;
+    var warp = cached_brush(xz, 3000.0, vec2<u32>(0u, 8u)) * 1100.0;
     let fine_warp_weight = octave_weight(footprint, 600.0) * medium_detail;
     if fine_warp_weight > 0.0 {
         warp += vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
@@ -618,7 +666,11 @@ fn paint(
     let shore = surf.flags.z;
     let barren = surf.flags.w;
 
-    let n2k = weighted_brush(xz, 2500.0, 5u, footprint, 1.0);
+    let coarse_brush_weight = octave_weight(footprint, 2500.0);
+    var n2k = 0.0;
+    if coarse_brush_weight > 0.0 {
+        n2k = cached_brush(xz, 2500.0, vec2<u32>(16u)).x * coarse_brush_weight;
+    }
     let n400 = weighted_brush(xz, 400.0, 11u, footprint, medium_detail);
     let n60 = weighted_brush(xz, 60.0, 23u, footprint, fine_detail);
     let n9 = weighted_brush(xz, 9.0, 37u, footprint, fine_detail);
