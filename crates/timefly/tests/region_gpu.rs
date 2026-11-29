@@ -43,6 +43,9 @@
 //!   imports stood in for) over an opaque quad nearer than 1.2 × the eye-to-fly distance, with
 //!   the game's blend and reverse-Z depth test, and checks the quad comes out veiled exactly as
 //!   far ground does (M3 Task 7's near-plane depth rule).
+//! - `wesl_view_capsule_matches_rust` runs `view_capsule.wesl`'s `view_capsule_fade` (the
+//!   plants' foliage fade along the line from the camera toward the fly, M4 Task 11 ruling R7-1)
+//!   against `plants::material::view_capsule_fade` over points round chase lines of every length.
 //! - `the_gpu_frame_time_is_measured_on_this_gpu` times frames of 0, 1, 4 and 16 busy full-screen
 //!   passes with the game's `GpuTimer` (pass timestamps): positive, close to linear in the
 //!   passes, and not inflated when frames run back to back (rivers and lakes Task 10).
@@ -4177,4 +4180,171 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {{
         println!("cap {cap}: worst {worst:e}, {fading} fading, {gone} gone");
         assert!(fading > 300 && gone > 3_000, "{fading} {gone}");
     }
+}
+
+const VIEW_CAPSULE: &str = include_str!("../assets/shaders/view_capsule.wesl");
+
+const VIEW_CAPSULE_ENTRY: &str = r#"
+struct Query {
+    p: vec4<f32>,
+    eye: vec4<f32>,
+    fly: vec4<f32>,      // w: short of the fly (m)
+    radius: vec4<f32>,   // xy: the radii
+}
+@group(0) @binding(0) var<storage, read> queries: array<Query>;
+@group(0) @binding(1) var<storage, read_write> out: array<f32>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&out)) {
+        return;
+    }
+    let q = queries[n];
+    out[n] = view_capsule_fade(q.p.xyz, q.eye.xyz, q.fly.xyz, q.radius.xy, q.fly.w);
+}
+"#;
+
+/// `view_capsule.wesl` agrees with `view_capsule_fade` over 8,192 points round chase lines from
+/// 0.2 to 60 m long (render-space positions up to the recentre distance), with and without the
+/// capsule, a share of them in the fade band between its radii.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_view_capsule_matches_rust() {
+    use timefly::plants::material::{VIEW_CAPSULE_M, VIEW_CAPSULE_SHORT_M, view_capsule_fade};
+    // A small LCG: the points need only be spread, and the same each run.
+    let mut state = 0x9E37_79B9_7F4A_7C15u64;
+    let mut unit = move || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (state >> 40) as f32 / (1u64 << 24) as f32
+    };
+    let mut queries: Vec<[f32; 16]> = Vec::new();
+    for k in 0..8_192 {
+        let at = Vec3::new(unit() - 0.5, unit() * 0.1, unit() - 0.5) * 18_000.0;
+        let length = 0.2 + 60.0 * unit() * unit();
+        let dir = Vec3::new(unit() - 0.5, unit() - 0.7, unit() - 0.5).normalize();
+        let eye = at;
+        let fly = at + dir * length;
+        // Along the line, before and past its ends, and up to 1.5 m off it.
+        let t = unit() * 1.4 - 0.2;
+        let off = Vec3::new(unit() - 0.5, unit() - 0.5, unit() - 0.5).normalize() * 1.5 * unit();
+        let p = eye + (fly - eye) * t + off;
+        let short = if k % 16 == 0 {
+            -1.0
+        } else {
+            VIEW_CAPSULE_SHORT_M
+        };
+        queries.push([
+            p.x,
+            p.y,
+            p.z,
+            0.0,
+            eye.x,
+            eye.y,
+            eye.z,
+            0.0,
+            fly.x,
+            fly.y,
+            fly.z,
+            short,
+            VIEW_CAPSULE_M[0],
+            VIEW_CAPSULE_M[1],
+            0.0,
+            0.0,
+        ]);
+    }
+    let (device, queue) = gpu();
+    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("view capsule parity"),
+        source: wgpu::ShaderSource::Wgsl(format!("{VIEW_CAPSULE}\n{VIEW_CAPSULE_ENTRY}").into()),
+    });
+    let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("view capsule parity"),
+        layout: None,
+        module: &module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let query_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("queries"),
+        contents: bytemuck::cast_slice(&queries),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let bytes = (queries.len() * 4) as u64;
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("out"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let read_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: query_buf.as_entire_binding(),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: out_buf.as_entire_binding(),
+            },
+        ],
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&pipeline);
+        pass.set_bind_group(0, &bind_group, &[]);
+        pass.dispatch_workgroups(queries.len().div_ceil(64) as u32, 1, 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &read_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    read_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    let got: Vec<f32> =
+        bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
+            .to_vec();
+    let v = |q: &[f32; 16], i: usize| Vec3::new(q[i], q[i + 1], q[i + 2]);
+    let (mut worst, mut gone, mut whole, mut band) = (0.0f32, 0, 0, 0);
+    for (q, g) in queries.iter().zip(&got) {
+        let want = view_capsule_fade(
+            v(q, 0),
+            v(q, 4),
+            v(q, 8),
+            bevy::math::Vec2::new(q[12], q[13]),
+            q[11],
+        );
+        // Positions up to 9 km out: an f32 ulp there is 1 mm, so the distance to the line
+        // (and the smoothstep over the 0.3 m band) may differ by a few of them.
+        let diff = (g - want).abs();
+        worst = worst.max(diff);
+        assert!(diff < 0.05, "{q:?}: gpu {g} vs rust {want}");
+        match want {
+            0.0 => gone += 1,
+            1.0 => whole += 1,
+            _ => band += 1,
+        }
+    }
+    println!(
+        "{} capsule fades: worst diff {worst:.2e}; {gone} gone, {whole} whole, {band} in the band",
+        queries.len()
+    );
+    assert!(
+        gone > 500 && whole > 500 && band > 100,
+        "{gone} {whole} {band}"
+    );
 }

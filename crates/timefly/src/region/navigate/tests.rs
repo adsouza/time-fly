@@ -24,7 +24,7 @@ use super::*;
 use crate::cloud::CloudDensity;
 use crate::data::BakeRevision;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::fly_camera::{CAMERA_CEILING_M, CAMERA_CLEARANCE_M, fly_speed};
+use crate::fly_camera::{CAMERA_CEILING_M, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
 use crate::time::TimePlugin;
@@ -2298,10 +2298,10 @@ fn check_clearance(
     let p = t.translation;
     let ground = blended_surface_m(&scene.grid, f64::from(p.x), f64::from(p.z));
     seen.checked += 1;
-    if p.y < ground + CAMERA_CLEARANCE_M - 1e-3 {
+    if p.y < ground + NAV_FLOOR_M - 1e-3 {
         seen.violations.push(format!(
             "camera {p} under {} over the {} m grid ({:?})",
-            ground + CAMERA_CLEARANCE_M,
+            ground + NAV_FLOOR_M,
             scene.grid.spec.snapshot.0,
             nav.phase
         ));
@@ -2793,7 +2793,7 @@ fn no_ground_is_nearer_than_the_cloud_across_the_swaps() {
     );
     // The region side: at the base, at the climb trigger, and from the clearance up.
     let mut heights = vec![REGION_CLOUD_BASE_M as f32, CLIMB_OUT_M];
-    heights.extend((0..200).map(|k| CAMERA_CLEARANCE_M + 1_500.0 * k as f32));
+    heights.extend((0..200).map(|k| NAV_FLOOR_M + 1_500.0 * k as f32));
     for h in heights {
         let ground = if h >= 100_000.0 { everest_m } else { 0.0 };
         let fly = FlyState {
@@ -2884,3 +2884,137 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
 }
 
 mod hop;
+
+// ---------------------------------------------------------------------------------------------
+// M4 Task 11: placement clear of trunks and boulders
+
+/// Flat boreal forest at 300 m in Finland (62 N, 27 E), the present.
+fn boreal() -> Arc<RegionGrid> {
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::vegetation::continent::Continent;
+    use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+    let field = |res: u32, size_m: f64| {
+        let n = (res * res) as usize;
+        let mut f = Field::dry(
+            res,
+            size_m,
+            vec![300.0; n],
+            vec![[BiomeClass::Boreal as u8, VegetationEra::Modern as u8, 0, 0]; n],
+        );
+        for e in f.ecology.iter_mut() {
+            *e = [0, Continent::Eurasia as u8, 0, 255];
+        }
+        f
+    };
+    Arc::new(RegionGrid {
+        spec: RegionSpec {
+            inner_res: 257,
+            apron_res: 129,
+            ..RegionSpec::new(geo_to_render(latlon_to_geo(62.0, 27.0)), YearsBp(0.0), 1)
+        },
+        inner: field(257, REGION_SIZE_M),
+        apron: field(129, APRON_SIZE_M),
+        boulders: Vec::new(),
+    })
+}
+
+/// Review Focus 3: after a placement (here a snapshot change's, the fly put down 2 m up where a
+/// trunk stands), once the new tiles near it have settled the fly is lifted clear of every
+/// trunk and boulder, and not before.
+#[test]
+fn placement_after_a_change_is_clear_of_obstacles() {
+    use crate::fly_camera::FLY_RADIUS_M;
+    use crate::plants::tiles::PlantView;
+    use crate::plants::{PlantMaterial, PlantSettings, add_headless_plant_systems};
+    use crate::scatter::ScatterMaterial;
+    use timefly_core::terrain::LodSettings;
+    let grid = boreal();
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<PlantMaterial>()
+        .init_asset::<ScatterMaterial>();
+    add_headless_plant_systems(&mut app);
+    add_placement_clearance(&mut app);
+    app.insert_resource(PlantSettings::default())
+        .insert_resource(ActiveRegion {
+            grid: grid.clone(),
+            frame: RegionFrame {
+                center: grid.spec.center,
+            },
+        })
+        .insert_resource(PlantView {
+            grid: grid.clone(),
+            settings: LodSettings::region(),
+            camera_local_m: DVec3::new(0.0, 304.0, 4.0),
+            heading: bevy::math::DVec2::new(0.0, -1.0),
+        })
+        .insert_resource(FlyState {
+            pos_m: DVec3::new(0.0, 302.0, 0.0),
+            ..default()
+        });
+    // Settle once to find a trunk near the fly (placement is a pure function of the cell, so
+    // the same trunks grow after the change).
+    let settle = |app: &mut App| {
+        for _ in 0..4_000 {
+            app.update();
+            if app.world().resource::<PlantTiles>().settled() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        panic!("the plant tiles did not settle");
+    };
+    settle(&mut app);
+    let near = app.world().resource::<NearObstacles>().0.clone();
+    let trunk = *near
+        .iter()
+        .find(|o| matches!(o, Obstacle::Capsule { height_m, .. } if *height_m > 4.0))
+        .expect("boreal forest grows trunks near the fly");
+    // The placement: onto that trunk's axis, 2 m up, with the tiles cleared as a snapshot
+    // change clears them (a new grid, the same era's plants).
+    let inside = DVec3::new(trunk.xz().x, 302.0, trunk.xz().y);
+    let r = f64::from(FLY_RADIUS_M);
+    assert!(
+        trunk.holds(inside, r),
+        "the fixture puts the fly in the trunk"
+    );
+    let regrown = Arc::new((*grid).clone());
+    app.insert_resource(ActiveRegion {
+        grid: regrown.clone(),
+        frame: RegionFrame {
+            center: regrown.spec.center,
+        },
+    })
+    .insert_resource(PlantView {
+        grid: regrown.clone(),
+        settings: LodSettings::region(),
+        camera_local_m: inside + DVec3::new(0.0, 2.0, 4.0),
+        heading: bevy::math::DVec2::new(0.0, -1.0),
+    });
+    app.world_mut().resource_mut::<FlyState>().pos_m = inside;
+    app.world_mut().resource_mut::<PlacementClearance>().pending = true;
+    // Not lifted before the new tiles settle.
+    app.update();
+    let tiles = app.world().resource::<PlantTiles>();
+    assert!(!tiles.settled() || !tiles.grid().is_some_and(|g| Arc::ptr_eq(g, &regrown)));
+    assert_eq!(
+        app.world().resource::<FlyState>().pos_m,
+        inside,
+        "lifted too early"
+    );
+    settle(&mut app);
+    app.update();
+    let fly = app.world().resource::<FlyState>().pos_m;
+    let near = app.world().resource::<NearObstacles>().0.clone();
+    assert!(
+        near.contains(&trunk),
+        "the regrown tiles hold the same trunk"
+    );
+    for o in &near {
+        assert!(!o.holds(fly, r), "{fly} is inside {o:?}");
+    }
+    assert!(fly.y > trunk.top_m(), "lifted over the trunk: {fly}");
+    assert!(!app.world().resource::<PlacementClearance>().pending);
+}

@@ -22,6 +22,18 @@ pub const GLOBE_MAX_TURN_DEG_PER_S: f64 = 30.0;
 pub const CHASE_DISTANCE_PER_AGL: f64 = 0.5;
 pub const CHASE_MIN_DISTANCE_M: f64 = 60.0;
 pub const CHASE_ELEVATION_DEG: f64 = 20.0;
+/// Low down (M4 Task 11) the chase closes in: `CHASE_NEAR_M + CHASE_NEAR_PER_AGL × agl` (m),
+/// until that reaches M3's distance at 118 m ([`crate::flight::chase::chase_distance_m`]).
+pub const CHASE_NEAR_M: f64 = 1.0;
+pub const CHASE_NEAR_PER_AGL: f64 = 0.5;
+/// The region chase camera's own clearance over the drawn surface (m, M4 Task 11).
+pub const CHASE_CLEARANCE_M: f64 = 0.3;
+/// The dragonfly's true length (m): what it is drawn at low down (M4 design §5.5, §8 A1).
+pub const FLY_TRUE_LENGTH_M: f64 = 0.08;
+/// At and below this height above the ground the dragonfly is drawn at its true size...
+pub const TRUE_SIZE_FULL_AGL_M: f64 = 10.0;
+/// ...and from this height up at M3's screen share ([`FLY_SCREEN_FRACTION`]), smooth between.
+pub const TRUE_SIZE_START_AGL_M: f64 = 30.0;
 /// The globe chase's look-down pitch at `GLOBE_MAX_ALTITUDE_KM` (M3 Task 14, owner's "A: globe
 /// centred": with the eye 70° up behind the fly, 83.8° puts the globe's centre just below the
 /// view's centre and its whole outline in a 16:9 or 9:16 view, the fly over its upper part).

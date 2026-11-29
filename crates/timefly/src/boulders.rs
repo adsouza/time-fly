@@ -771,6 +771,9 @@ pub struct RegionBoulders {
     pub stand_in: ScatterWater,
     /// The water both materials bind now.
     pub bound: ScatterWater,
+    /// The rocks the set draws (region-local), for the fly's obstacles
+    /// ([`crate::plants::obstacles`]).
+    pub rocks: Arc<[ScatterInstance]>,
 }
 
 pub struct BoulderPlugin;
@@ -838,6 +841,7 @@ fn spawn_boulder_set(
         grid: None,
         stand_in: water.clone(),
         bound: water,
+        rocks: Arc::from([]),
     });
 }
 
@@ -923,6 +927,7 @@ fn sync_boulders(
             )
         }
     };
+    boulders.rocks = set.instances.clone();
     commands.entity(boulders.set).insert(set);
     commands.entity(boulders.collars).insert(collars);
     boulders.grid = grid;

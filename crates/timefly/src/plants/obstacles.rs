@@ -1,0 +1,352 @@
+//! What the fly collides with low down (M4 design §5.5, plan Task 11): [`NearObstacles`], the
+//! trunks and boulders drawn near it, gathered from the placed plant tiles
+//! ([`crate::plants::tiles`]) and the region's rapids rocks ([`crate::boulders`]).
+//!
+//! **Only what is drawn and placed.** A tile still being placed, or placed but hidden (no
+//! longer needed, waiting in the cache), contributes nothing; nor does a plant past its class's
+//! cap distance. Within [`OBSTACLE_REACH_M`] of the fly nothing is thinned (thinning starts at
+//! 82–111 m) and every kind draws its full mesh, so every trunk and boulder there is drawn.
+//!
+//! **Which plants** ([`plant_obstacle`]): the tree class's trunks, and the two shrub-class
+//! kinds with a solid body, cycads (a woody trunk) and cacti (a solid column or barrel), as
+//! upright capsules. Leafy shrubs, ferns, seed ferns and succulents are foliage, and the ground
+//! class (grass, moss, mushrooms, early stalks, mats) lies under the fly's 0.5 m clearance:
+//! neither has a collider (design §5.5, "leaves, fronds and grass have no collider"). Each
+//! trunk's radius and height are shares of the plant's height read from its mesh's layout
+//! ([`trunk_shares`]), so the fly stops at the bark it sees. Boulders, the fields' and the
+//! rapids', are spheres of [`BOULDER_COLLIDER_SHARE`] of their drawn radius (their meshes span
+//! ±1 radius in height and up to 1.25 across).
+//!
+//! **Rebuilt** when the fly has moved [`OBSTACLE_REBUILD_M`] since the last build or the tiles
+//! near it (or the region's rocks) change, keeping those within [`OBSTACLE_REACH_M`] of the fly,
+//! nearest first, at most [`MAX_OBSTACLES`]. Rebuilt within 5 m, a list out to 50 m holds every
+//! obstacle within 45 m of the fly, far more than a step reaches.
+
+use std::hash::{Hash, Hasher};
+use std::sync::Arc;
+
+use bevy::math::{DVec2, DVec3};
+use bevy::prelude::*;
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::vegetation::kinds::{PlantKind, SizeClass, plant_variant};
+use timefly_core::vegetation::place::{Plant, class_tile_m};
+
+use crate::boulders::RegionBoulders;
+use crate::fly_camera::{FlyState, FlySystems};
+use crate::plants::tiles::{PlacedTile, PlantTiles};
+use crate::scatter::ScatterInstance;
+
+/// Obstacles are kept within this far of the fly, along the ground (m).
+pub const OBSTACLE_REACH_M: f64 = 50.0;
+/// At most this many, the nearest.
+pub const MAX_OBSTACLES: usize = 512;
+/// The list is rebuilt once the fly has moved this far (m, in 3D) since the last build.
+pub const OBSTACLE_REBUILD_M: f64 = 5.0;
+/// A boulder's collision sphere, as a share of its drawn radius (module docs).
+pub const BOULDER_COLLIDER_SHARE: f32 = 1.15;
+
+/// The trunks and boulders near the fly (module docs), nearest first.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct NearObstacles(pub Vec<Obstacle>);
+
+/// When [`NearObstacles`] was last built: where the fly was and what the tiles near it were.
+#[derive(Resource, Clone, Debug, Default)]
+struct ObstacleBuild {
+    at: Option<DVec3>,
+    fingerprint: u64,
+}
+
+/// A trunk's `(radius, height)` as shares of its plant's height, for `kind`'s mesh `variant`,
+/// or `None` for a kind with no collider. From the mesh builders' layouts
+/// (`plants::meshes::trees` and `understorey`): the trunk's radius a little above its flare
+/// (broadleaf 0.045 at the base tapering to 0.025, conifer 0.032, ...), up to where the crown or
+/// the fronds begin (above that is foliage).
+pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
+    use PlantKind::*;
+    let v = variant.min(2);
+    Some(match kind {
+        BroadleafTree => (0.04, [0.42, 0.38, 0.42][v]),
+        ConiferTree => (0.026, 0.9),
+        Palm => [(0.03, 0.6), (0.034, 0.84), (0.05, 0.6)][v],
+        TreeFern => (0.04, [0.72, 0.66, 0.55][v]),
+        Ginkgo => (0.032, [0.92, 0.62, 0.7][v]),
+        GiantClubmoss => (0.042, [0.9, 0.74, 0.78][v]),
+        GiantHorsetail => ([0.03, 0.03, 0.035][v], 0.95),
+        Prototaxites => ([0.1, 0.09, 0.11][v], 0.95),
+        Cycad => [(0.09, 0.26), (0.07, 0.48), (0.08, 0.1)][v],
+        // A saguaro's column, a barrel, an organ pipe's clump of columns.
+        Cactus => [(0.075, 0.9), (0.33, 0.75), (0.12, 1.0)][v],
+        _ => return None,
+    })
+}
+
+/// The obstacle `p` is, if any (module docs).
+pub fn plant_obstacle(p: &Plant) -> Option<Obstacle> {
+    if p.kind == PlantKind::Boulder {
+        return Some(Obstacle::Sphere {
+            centre_m: p.local_m,
+            radius_m: p.height_m * BOULDER_COLLIDER_SHARE,
+        });
+    }
+    let (radius, height) = trunk_shares(p.kind, plant_variant(p.seed))?;
+    Some(Obstacle::Capsule {
+        base_m: p.local_m,
+        height_m: p.height_m * height,
+        radius_m: p.height_m * radius,
+    })
+}
+
+/// A rapids rock's obstacle: its drawn instance (centre and radius, region-local).
+pub fn rock_obstacle(rock: &ScatterInstance) -> Obstacle {
+    Obstacle::Sphere {
+        centre_m: rock.translation.as_dvec3(),
+        radius_m: rock.scale * BOULDER_COLLIDER_SHARE,
+    }
+}
+
+/// Whether `tile` may hold an obstacle within [`OBSTACLE_REACH_M`] of `at`.
+fn tile_near(tile: &PlacedTile, at: DVec2) -> bool {
+    let half = class_tile_m(tile.key.class) / 2.0;
+    let d = (tile.key.centre() - at).abs() - DVec2::splat(half);
+    d.max(DVec2::ZERO).length() <= OBSTACLE_REACH_M
+}
+
+/// The obstacles within [`OBSTACLE_REACH_M`] of `fly` (along the ground) among the shown
+/// tiles of `tiles` (under each class's cap distance `cap_m`) and the rapids `rocks`, nearest
+/// first, at most [`MAX_OBSTACLES`].
+pub fn near_obstacles<'a>(
+    tiles: impl Iterator<Item = &'a PlacedTile>,
+    cap_m: impl Fn(SizeClass) -> f32,
+    rocks: &[ScatterInstance],
+    fly: DVec3,
+) -> Vec<Obstacle> {
+    let at = fly.xz();
+    let mut found: Vec<(f64, Obstacle)> = Vec::new();
+    for tile in tiles.filter(|t| t.shown && tile_near(t, at)) {
+        let cap = f64::from(cap_m(tile.key.class));
+        for p in tile.plants.iter() {
+            let d = (p.local_m.xz() - at).length();
+            if d <= OBSTACLE_REACH_M
+                && d < cap
+                && let Some(o) = plant_obstacle(p)
+            {
+                found.push((d, o));
+            }
+        }
+    }
+    for rock in rocks {
+        let o = rock_obstacle(rock);
+        let d = (o.xz() - at).length();
+        if d <= OBSTACLE_REACH_M {
+            found.push((d, o));
+        }
+    }
+    found.sort_by(|a, b| a.0.total_cmp(&b.0));
+    found.truncate(MAX_OBSTACLES);
+    found.into_iter().map(|(_, o)| o).collect()
+}
+
+/// What the tiles near `at` are: each shown tile within reach's key and placement order, the
+/// grid, and the rapids' rocks (by pointer).
+fn fingerprint<'a>(
+    tiles: impl Iterator<Item = &'a PlacedTile>,
+    grid: Option<*const ()>,
+    rocks: Option<*const ()>,
+    at: DVec2,
+) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    grid.hash(&mut h);
+    rocks.hash(&mut h);
+    let mut near: Vec<(u64, i64, i64, u8)> = tiles
+        .filter(|t| t.shown && tile_near(t, at))
+        .map(|t| (t.order, t.key.ix, t.key.iz, t.key.class as u8))
+        .collect();
+    near.sort_unstable();
+    near.hash(&mut h);
+    h.finish()
+}
+
+/// Rebuilds [`NearObstacles`] when the fly has moved [`OBSTACLE_REBUILD_M`] or the tiles near it
+/// changed (module docs); empties it with no fly or no tiles.
+fn update_near_obstacles(
+    fly: Option<Res<FlyState>>,
+    tiles: Option<Res<PlantTiles>>,
+    rocks: Option<Res<RegionBoulders>>,
+    mut build: ResMut<ObstacleBuild>,
+    mut near: ResMut<NearObstacles>,
+) {
+    let (Some(fly), Some(tiles)) = (fly, tiles) else {
+        if !near.0.is_empty() {
+            near.0.clear();
+        }
+        *build = ObstacleBuild::default();
+        return;
+    };
+    let p = fly.pos_m;
+    let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
+    let print = fingerprint(
+        tiles.placed(),
+        tiles.grid().map(|g| Arc::as_ptr(g).cast::<()>()),
+        rocks.as_deref().map(|r| Arc::as_ptr(&r.rocks).cast::<()>()),
+        p.xz(),
+    );
+    let moved = build
+        .at
+        .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);
+    if !moved && print == build.fingerprint {
+        return;
+    }
+    let list = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, p);
+    if near.0 != list {
+        near.0 = list;
+    }
+    *build = ObstacleBuild {
+        at: Some(p),
+        fingerprint: print,
+    };
+}
+
+/// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
+/// the fly steps.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ObstacleSystems;
+
+/// [`NearObstacles`] and its system: in `Update`, before the fly steps.
+pub fn add_obstacle_systems(app: &mut App) {
+    app.init_resource::<NearObstacles>()
+        .init_resource::<ObstacleBuild>()
+        .configure_sets(
+            Update,
+            ObstacleSystems
+                .after(crate::region::navigate::NavigationSystems)
+                .before(FlySystems::Step),
+        )
+        .add_systems(Update, update_near_obstacles.in_set(ObstacleSystems));
+}
+
+#[cfg(test)]
+mod tests {
+    use bevy::math::DVec3;
+    use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+
+    use super::*;
+    use crate::plants::tiles::TileKey;
+
+    fn plant(kind: PlantKind, x: f64, z: f64, height_m: f32) -> Plant {
+        Plant {
+            kind,
+            local_m: DVec3::new(x, 10.0, z),
+            height_m,
+            yaw: 0.0,
+            seed: 0,
+            biome: BiomeClass::Boreal,
+            era: VegetationEra::Modern,
+        }
+    }
+
+    fn tile(class: SizeClass, plants: Vec<Plant>, shown: bool) -> PlacedTile {
+        PlacedTile {
+            key: TileKey {
+                class,
+                ix: 0,
+                iz: 0,
+            },
+            plants: plants.into(),
+            entity: Entity::PLACEHOLDER,
+            pools: Vec::new(),
+            reach: Vec::new(),
+            refreshed_at: DVec3::ZERO,
+            refreshed_cap_m: f32::INFINITY,
+            last_needed: 0,
+            shown,
+            distance_m: 0.0,
+            priority_m: 0.0,
+            order: 0,
+        }
+    }
+
+    #[test]
+    fn trees_cycads_cacti_and_boulders_collide_and_the_rest_do_not() {
+        use PlantKind::*;
+        for kind in PlantKind::ALL {
+            let o = plant_obstacle(&plant(kind, 0.0, 0.0, 10.0));
+            let wanted = matches!(kind.class(), SizeClass::Tree | SizeClass::Boulder)
+                || matches!(kind, Cycad | Cactus);
+            assert_eq!(o.is_some(), wanted, "{kind:?}");
+            match (kind, o) {
+                (Boulder, Some(Obstacle::Sphere { radius_m, .. })) => {
+                    assert_eq!(radius_m, 10.0 * BOULDER_COLLIDER_SHARE);
+                }
+                (
+                    _,
+                    Some(Obstacle::Capsule {
+                        radius_m,
+                        height_m,
+                        base_m,
+                    }),
+                ) => {
+                    assert_eq!(base_m, DVec3::new(0.0, 10.0, 0.0));
+                    assert!(radius_m > 0.0 && radius_m < 4.0, "{kind:?}: {radius_m}");
+                    assert!(height_m > 0.0 && height_m <= 10.0, "{kind:?}: {height_m}");
+                }
+                (_, None) => {}
+                other => panic!("{other:?}"),
+            }
+        }
+        // The ground class never collides, whatever its size.
+        for kind in [GrassTuft, Moss, Mushroom, EarlyStalk, MicrobialMat] {
+            assert_eq!(kind.class(), SizeClass::Ground);
+            assert!(plant_obstacle(&plant(kind, 0.0, 0.0, 2.0)).is_none());
+        }
+    }
+
+    #[test]
+    fn only_shown_tiles_within_reach_and_the_cap_give_obstacles() {
+        let trees = vec![
+            plant(PlantKind::ConiferTree, 3.0, 0.0, 20.0),
+            plant(PlantKind::ConiferTree, 30.0, 0.0, 20.0),
+            plant(PlantKind::ConiferTree, 70.0, 0.0, 20.0),
+            plant(PlantKind::Fern, 1.0, 0.0, 1.0),
+        ];
+        let shown = tile(SizeClass::Tree, trees.clone(), true);
+        let hidden = tile(SizeClass::Tree, trees, false);
+        let fly = DVec3::new(0.0, 12.0, 0.0);
+        let rock = ScatterInstance {
+            translation: Vec3::new(-2.0, 10.0, 0.0),
+            scale: 0.5,
+            yaw: 0.0,
+            tag: 0,
+        };
+        let all = near_obstacles([&shown].into_iter(), |_| f32::INFINITY, &[rock], fly);
+        // The rock (2 m), the trunks at 3 and 30 m; not the fern nor the tree 70 m off.
+        assert_eq!(all.len(), 3, "{all:?}");
+        assert!(matches!(all[0], Obstacle::Sphere { .. }));
+        assert_eq!(all[1].xz(), DVec2::new(3.0, 0.0));
+        // A hidden tile (cached, not drawn) gives none.
+        assert!(near_obstacles([&hidden].into_iter(), |_| f32::INFINITY, &[], fly).is_empty());
+        // Nor does a tree past its class's cap distance.
+        let capped = near_obstacles([&shown].into_iter(), |_| 10.0, &[], fly);
+        assert_eq!(capped.len(), 1, "{capped:?}");
+    }
+
+    #[test]
+    fn the_list_keeps_the_nearest_up_to_the_cap() {
+        let trees: Vec<Plant> = (0..2_000)
+            .map(|k| {
+                let a = k as f64 * 2.399;
+                let r = 1.0 + 48.0 * (k as f64 / 2_000.0).sqrt();
+                plant(PlantKind::BroadleafTree, r * a.cos(), r * a.sin(), 15.0)
+            })
+            .collect();
+        let t = tile(SizeClass::Tree, trees, true);
+        let list = near_obstacles([&t].into_iter(), |_| f32::INFINITY, &[], DVec3::ZERO);
+        assert_eq!(list.len(), MAX_OBSTACLES);
+        let d: Vec<f64> = list.iter().map(|o| o.xz().length()).collect();
+        assert!(d.windows(2).all(|w| w[0] <= w[1]), "nearest first");
+        assert!(
+            d[MAX_OBSTACLES - 1] < 30.0,
+            "the nearest kept: {}",
+            d[MAX_OBSTACLES - 1]
+        );
+    }
+}

@@ -1980,7 +1980,7 @@ fn a_hops_end_is_bounded_when_the_return_never_arrives() {
 /// to the lowest the fly flies (its clearance over the ground), arrives before it.
 #[test]
 fn a_return_over_flat_ground_arrives_before_the_cap() {
-    let low = crate::fly_camera::CAMERA_CLEARANCE_M;
+    let low = crate::fly_camera::FLY_CLEARANCE_M;
     let (mut phase, mut i) = hop_end(HOP_ALTITUDE_M as f32, low);
     let mut t = 0.0;
     while phase != NavPhase::Flying {

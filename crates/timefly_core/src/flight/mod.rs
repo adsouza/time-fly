@@ -6,4 +6,5 @@ pub mod chase;
 pub mod cloud;
 pub mod globe;
 pub mod hop;
+pub mod obstacles;
 pub mod position;

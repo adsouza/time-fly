@@ -504,3 +504,59 @@ fn the_boulder_cap_fades_the_farthest() {
     assert_eq!(tiles.cap_warnings(), 1);
     assert_submitted_within(&mut app, SizeClass::Boulder, 300);
 }
+
+/// M4 Task 11: the fly collides only with what is placed and drawn. Before the tiles round it
+/// are placed it has no obstacles (though the forest grows trees there); once they are, it has
+/// their trunks, every one a placed tree's within reach, and no ground plant's.
+#[test]
+fn an_unplaced_tile_gives_no_obstacles() {
+    use timefly::fly_camera::{FlyState, Obstacle};
+    use timefly::plants::obstacles::{NearObstacles, OBSTACLE_REACH_M, plant_obstacle};
+    let mut app = plant_app(PlantSettings::default());
+    let grid = rainforest();
+    let v = view(&grid, 0.0, 0.0, 3.0, DVec2::new(0.0, -1.0));
+    let fly = v.camera_local_m - DVec3::new(0.0, 1.0, 3.0);
+    app.insert_resource(v).insert_resource(FlyState {
+        pos_m: fly,
+        ..default()
+    });
+    app.update();
+    let tiles = app.world().resource::<PlantTiles>();
+    assert!(tiles.in_flight() > 0, "tiles are being placed");
+    assert_eq!(tiles.placed().count(), 0);
+    assert!(app.world().resource::<NearObstacles>().0.is_empty());
+    settle(&mut app, 4_000);
+    app.update();
+    let near = app.world().resource::<NearObstacles>().0.clone();
+    assert!(near.len() > 10, "{} obstacles", near.len());
+    let placed: Vec<Obstacle> = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.shown)
+        .flat_map(|t| {
+            t.plants
+                .iter()
+                .filter_map(plant_obstacle)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    for o in &near {
+        assert!(placed.contains(o), "{o:?} is no placed plant's");
+        assert!((o.xz() - fly.xz()).length() <= OBSTACLE_REACH_M);
+    }
+    // The ground class (and the foliage shrubs) give none, though they grow here.
+    let ground = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Ground)
+        .map(|t| t.plants.len())
+        .sum::<usize>();
+    assert!(ground > 0, "ground plants grow here");
+    for t in app.world().resource::<PlantTiles>().placed() {
+        if t.key.class == SizeClass::Ground {
+            assert!(t.plants.iter().all(|p| plant_obstacle(p).is_none()));
+        }
+    }
+}

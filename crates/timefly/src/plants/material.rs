@@ -17,7 +17,10 @@
 //! - **Surfaces** ([`PlantSurface`]): opaque for trunks; alpha-masked for leaves and cards, their
 //!   coverage written as a dithered `@builtin(sample_mask)` over [`PLANT_SAMPLES`] samples, as
 //!   the foam collars do. Foliage within [`FOLIAGE_FADE_M`] of the camera dithers out
-//!   ([`foliage_fade`]), so the fly never flies into a screen of leaves.
+//!   ([`foliage_fade`]), so the fly never flies into a screen of leaves; and foliage near the
+//!   line from the camera toward the fly dithers out too ([`view_capsule_fade`], ruling R7-1),
+//!   so the chase never looks at the fly through leaves. The fly's place rides in the look
+//!   ([`PlantLook::view`]), written every frame ([`update_plant_view`]).
 //! - **LOD crossfade**: a pool with a dithered [`crate::scatter::ScatterRange`] compiles with
 //!   Bevy's `VISIBILITY_RANGE_DITHER`, and the shader applies Bevy's own dither
 //!   (`visibility_range_dither`), as `StandardMaterial`'s fragment does.
@@ -53,6 +56,11 @@ pub const PLANT_VERTEX_ATTRIBUTES: [(MeshVertexAttribute, u32); 4] = [
     (Mesh::ATTRIBUTE_COLOR, 5),
 ];
 
+/// `view_capsule.wesl`: the view capsule's fade ([`view_capsule_fade`]), imported as
+/// `package::view_capsule`.
+pub const VIEW_CAPSULE_SHADER: Handle<Shader> =
+    uuid_handle!("f83b5589-c4cb-44c8-94bf-744313ee1ef3");
+
 /// The sway's periods (s); the seed picks one. Each divides the 3,600 s `globals.time` wrap.
 pub const SWAY_PERIODS_S: [f32; 3] = [2.4, 3.6, 4.8];
 /// The sway's amplitude at weight 1, a share of the plant's height.
@@ -64,6 +72,16 @@ pub const SWAY_SALT: u32 = 0x5A17_0B1D;
 /// Foliage is gone at or nearer than the first distance (m) from the camera and whole from the
 /// second.
 pub const FOLIAGE_FADE_M: [f32; 2] = [0.3, 1.5];
+/// Foliage within the first distance (m) of the line from the camera toward the fly is gone,
+/// and whole from the second (ruling R7-1, [`view_capsule_fade`]): the chase sits up to about
+/// 10 m behind the fly low down, and leaves on that line would hide it.
+pub const VIEW_CAPSULE_M: [f32; 2] = [0.6, 0.9];
+/// The view capsule ends this far (m) short of the fly, so leaves right round it stay *(builder
+/// tunes; ruling R7-1 said about 0.3 m)*: at 0.3 m, the scripted skim through boreal spruce
+/// showed the 8 cm fly hidden behind the skirt it was flying through in about a third of the
+/// frames near a trunk; 0.15 m clears the fly's own length and collision radius.
+pub const VIEW_CAPSULE_SHORT_M: f32 = 0.15;
+
 /// Bark, rock and grass are this much of their colour at their base...
 pub const BASE_SHADE: f32 = 0.6;
 /// ...rising to all of it by this share of the plant's height.
@@ -186,6 +204,27 @@ pub fn foliage_fade(distance_m: f32) -> f32 {
     smoothstep(FOLIAGE_FADE_M[0], FOLIAGE_FADE_M[1], distance_m)
 }
 
+/// How much of foliage at `p` shows for the eye at `eye` chasing the fly at `fly` (one space),
+/// with the look's capsule (`fade.zw` the radii, `view.w` how short of the fly it ends, negative
+/// for none): `view_capsule.wesl`'s `view_capsule_fade`, step for step. Gone within the first
+/// radius of the segment from the eye toward the fly, whole from the second; the segment stops
+/// [`VIEW_CAPSULE_SHORT_M`] before the fly, cut flat (no round cap past it).
+pub fn view_capsule_fade(p: Vec3, eye: Vec3, fly: Vec3, radius: Vec2, short_m: f32) -> f32 {
+    let to_fly = fly - eye;
+    let len = to_fly.length();
+    let reach = len - short_m;
+    if short_m < 0.0 || reach <= 0.0 {
+        return 1.0;
+    }
+    let dir = to_fly / len;
+    let t = (p - eye).dot(dir);
+    if t > reach {
+        return 1.0;
+    }
+    let d = (p - (eye + dir * t.max(0.0))).length();
+    smoothstep(radius.x, radius.y, d)
+}
+
 /// The share of its colour bark, rock or grass shows at mesh height `y` (0 at the base, 1 at
 /// the top): `mix(BASE_SHADE, 1, smoothstep(0, BASE_SHADE_HEIGHT, y))`.
 pub fn base_shade(y: f32) -> f32 {
@@ -199,7 +238,7 @@ pub struct PlantLook {
     /// `x`: the sway's amplitude at weight 1 ([`SWAY_AMPLITUDE`]); `y`: the Earth's radius (m)
     /// for the curvature drop; `zw`: unused.
     pub sway: Vec4,
-    /// `xy`: [`FOLIAGE_FADE_M`]; `zw`: unused.
+    /// `xy`: [`FOLIAGE_FADE_M`]; `zw`: [`VIEW_CAPSULE_M`].
     pub fade: Vec4,
     /// `x`: the least light (exposure applied) a surface shows, as the terrain's light ramp
     /// floors its shade; `y`: the hue jitter (± radians); `z`: the value jitter (± share); `w`:
@@ -213,13 +252,21 @@ pub struct PlantLook {
     /// over which albedo and normal blend toward the flat canopy colour, `z` the blend at the
     /// far end (0 for none); `w` unused.
     pub far: Vec4,
+    /// The view capsule (ruling R7-1, [`view_capsule_fade`]), written every frame: `xyz` the
+    /// fly's place (render space), `w` [`VIEW_CAPSULE_SHORT_M`], or −1 with no fly to see.
+    pub view: Vec4,
 }
 
 /// The plants' look: the same in every region (each instance's tag carries its biome and era).
 pub fn plant_look() -> PlantLook {
     PlantLook {
         sway: Vec4::new(SWAY_AMPLITUDE, EARTH_RADIUS_M, 0.0, 0.0),
-        fade: Vec4::new(FOLIAGE_FADE_M[0], FOLIAGE_FADE_M[1], 0.0, 0.0),
+        fade: Vec4::new(
+            FOLIAGE_FADE_M[0],
+            FOLIAGE_FADE_M[1],
+            VIEW_CAPSULE_M[0],
+            VIEW_CAPSULE_M[1],
+        ),
         light: Vec4::new(
             PLANT_SHADE_FLOOR * full_sun_illumination(),
             PLANT_HUE_JITTER_RAD,
@@ -228,6 +275,7 @@ pub fn plant_look() -> PlantLook {
         ),
         thin: crate::plants::thinning::thin_look(0.0, crate::plants::thinning::NO_CAP_M),
         far: Vec4::new(0.0, 1.0, 0.0, 0.0),
+        view: Vec4::new(0.0, 0.0, 0.0, -1.0),
     }
 }
 
@@ -341,10 +389,13 @@ impl Plugin for PlantMaterialPlugin {
             include_str!("../../assets/shaders/plants.wesl"),
             "embedded://timefly/plants.wesl",
         );
-        let _ = app
-            .world_mut()
-            .resource_mut::<Assets<Shader>>()
-            .insert(PLANT_SHADER.id(), shader);
+        let capsule = Shader::from_wesl(
+            include_str!("../../assets/shaders/view_capsule.wesl"),
+            "embedded://timefly/view_capsule.wesl",
+        );
+        let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
+        let _ = shaders.insert(VIEW_CAPSULE_SHADER.id(), capsule);
+        let _ = shaders.insert(PLANT_SHADER.id(), shader);
         app.add_plugins(MaterialPlugin::<PlantMaterial>::default());
         add_plant_material_systems(app);
     }
@@ -353,6 +404,43 @@ impl Plugin for PlantMaterialPlugin {
 /// The systems without the render plugin and shader, for headless tests.
 pub fn add_plant_material_systems(app: &mut App) {
     add_scatter_pool_systems::<PlantMaterial>(app);
+    app.add_systems(
+        Update,
+        update_plant_view.after(crate::fly_camera::FlySystems::Apply),
+    );
+}
+
+/// The look's view capsule for `fly` (render space; `None` with no fly to see).
+pub fn plant_view_look(fly: Option<Vec3>) -> Vec4 {
+    match fly {
+        Some(f) => f.extend(VIEW_CAPSULE_SHORT_M),
+        None => Vec4::new(0.0, 0.0, 0.0, -1.0),
+    }
+}
+
+/// Writes the fly's drawn place into the foliage materials' looks (ruling R7-1), once it has
+/// moved: the region's fly while the region camera draws, none otherwise.
+fn update_plant_view(
+    pose: Option<Res<crate::creature::FlyPose>>,
+    assets: Option<Res<crate::plants::tiles::PlantAssets>>,
+    scene: Option<Res<crate::terrain::TerrainScene>>,
+    cameras: Query<&Camera>,
+    mut materials: ResMut<Assets<PlantMaterial>>,
+) {
+    let Some(assets) = assets else { return };
+    let shown = scene
+        .and_then(|s| cameras.get(s.camera).ok().map(|c| c.is_active))
+        .unwrap_or(false);
+    let view = plant_view_look(pose.filter(|_| shown).map(|p| p.translation));
+    for class in crate::plants::tiles::PLANT_MATERIAL_CLASSES {
+        let handle = assets.material(class, PlantSurface::Foliage);
+        let stale = materials
+            .get(handle)
+            .is_some_and(|m| m.extension.look.view != view);
+        if stale && let Some(mut m) = materials.get_mut(handle) {
+            m.extension.look.view = view;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -439,6 +527,54 @@ mod tests {
         assert!(most > 0.99 * amplitude, "{most}");
     }
 
+    /// Ruling R7-1: at 6 m up the chase sits about 3 m back; foliage 2 m in front of the camera
+    /// on the line to the fly dithers out, foliage off the line does not.
+    #[test]
+    fn foliage_between_the_camera_and_the_fly_dithers_out() {
+        use crate::fly_camera::{FlyState, region_chase_pose};
+        let fly = FlyState {
+            pos_m: bevy::math::DVec3::new(0.0, 6.0, 0.0),
+            ..default()
+        };
+        let pose = region_chase_pose(&fly, |_, _| 0.0);
+        let (eye, f) = (pose.eye.as_vec3(), fly.pos_m.as_vec3());
+        let back = (eye - f).length();
+        assert!((3.0..=4.5).contains(&back), "the chase is {back} m back");
+        let look = plant_look();
+        let radius = look.fade.zw();
+        let short = plant_view_look(Some(f)).w;
+        let dir = (f - eye).normalize();
+        let on = eye + dir * 2.0;
+        assert_eq!(view_capsule_fade(on, eye, f, radius, short), 0.0);
+        // A little off the line, still in the capsule.
+        let side = dir.cross(Vec3::Y).normalize();
+        assert_eq!(
+            view_capsule_fade(on + side * 0.5, eye, f, radius, short),
+            0.0
+        );
+        // Off it: whole.
+        assert_eq!(
+            view_capsule_fade(on + side * 1.0, eye, f, radius, short),
+            1.0
+        );
+        assert_eq!(
+            view_capsule_fade(on + Vec3::Y * 1.2, eye, f, radius, short),
+            1.0
+        );
+        // Beside the fly (within the capsule's last 0.15 m), and past it: whole.
+        assert_eq!(view_capsule_fade(f - dir * 0.1, eye, f, radius, short), 1.0);
+        assert_eq!(view_capsule_fade(f + dir * 0.3, eye, f, radius, short), 1.0);
+        // Between the radii, part shows, rising with the distance from the line.
+        let mid = view_capsule_fade(on + side * 0.75, eye, f, radius, short);
+        assert!(mid > 0.0 && mid < 1.0, "{mid}");
+        // With no fly, nothing fades.
+        let none = plant_view_look(None).w;
+        assert_eq!(view_capsule_fade(on, eye, f, radius, none), 1.0);
+        // The shader takes the line's fade into the foliage's coverage.
+        assert!(PLANTS_WESL.contains("let coverage = shape * near * line * in.fade;"));
+        assert_eq!(look.fade.zw(), Vec2::from(VIEW_CAPSULE_M));
+    }
+
     #[test]
     fn foliage_near_the_camera_dithers_out() {
         assert_eq!(FOLIAGE_FADE_M, [0.3, 1.5]);
@@ -498,7 +634,7 @@ mod tests {
             .into_iter()
             .map(|(n, _)| n)
             .collect();
-        assert_eq!(names, ["sway", "fade", "light", "thin", "far"]);
+        assert_eq!(names, ["sway", "fade", "light", "thin", "far", "view"]);
         for part in PlantPart::ALL {
             let name = format!("{part:?}").to_uppercase();
             let line = format!("const PART_{name}: u32 = {}u;", part as u8);

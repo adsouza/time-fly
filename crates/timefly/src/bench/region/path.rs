@@ -489,6 +489,7 @@ impl BenchPath {
             pos_m: Vec3::new(pos.x, y, pos.y).as_dvec3(),
             yaw,
             pitch,
+            ..Default::default()
         }
     }
 }
@@ -496,7 +497,8 @@ impl BenchPath {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fly_camera::{CAMERA_CEILING_M, CAMERA_CLEARANCE_M, MAX_PITCH_DEG, MIN_PITCH_DEG};
+    use crate::fly_camera::{CAMERA_CEILING_M, MAX_PITCH_DEG, MIN_PITCH_DEG};
+    use crate::region::navigate::NAV_FLOOR_M;
 
     /// Hills over a plane that falls to the east: the coast runs north-south near x = 20 km.
     fn coastal(x: f32, z: f32) -> f32 {
@@ -595,7 +597,7 @@ mod tests {
                 );
                 let floor = sea(ground)(p.x, p.z);
                 assert!(p.y >= floor + MIN_AGL_M - 1e-3, "{i}: {p} over {floor}");
-                assert!(p.y >= floor + CAMERA_CLEARANCE_M);
+                assert!(p.y >= floor + NAV_FLOOR_M);
                 assert!(p.y <= CAMERA_CEILING_M);
                 assert!((MIN_PITCH_DEG..=MAX_PITCH_DEG).contains(&f.pitch.to_degrees()));
             }
@@ -710,6 +712,7 @@ mod tests {
                 pos_m: bevy::math::DVec3::ZERO,
                 yaw: yaw_of(dir),
                 pitch: 0.0,
+                ..Default::default()
             };
             let forward = state.rotation() * Vec3::NEG_Z;
             assert!(

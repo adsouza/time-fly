@@ -122,18 +122,29 @@ fn place_camera(app: &mut App, x: f64, z: f64, agl_m: f64, heading: DVec2) {
     }
 }
 
-/// Updates until the tiles settle (at most `frames`), returning the frames it took.
+/// Updates until the tiles settle, returning the frames it took: at most `frames`, or longer
+/// while the placement tasks (wall-time jobs on the shared pool, which other tests load) have
+/// had under [`SETTLE_WALL_S`] (Task 11: one more system per frame tipped four of these over
+/// a bare frame count under the parallel test run).
 fn settle(app: &mut App, frames: usize) -> usize {
-    for frame in 1..=frames {
+    let start = std::time::Instant::now();
+    let mut frame = 0;
+    loop {
+        frame += 1;
         app.update();
         if app.world().resource::<PlantTiles>().settled() {
             return frame;
         }
+        if frame >= frames && start.elapsed().as_secs_f64() > SETTLE_WALL_S {
+            panic!("the plant tiles did not settle within {frame} frames");
+        }
         // Native tasks run on the pool's threads: give them a moment.
         std::thread::sleep(Duration::from_millis(1));
     }
-    panic!("the plant tiles did not settle within {frames} frames");
 }
+
+/// [`settle`]'s wall-time allowance (s).
+const SETTLE_WALL_S: f64 = 30.0;
 
 /// Every placed tile holds exactly what placement gives for it on `grid`.
 fn assert_tiles_from(app: &App, grid: &RegionGrid) {

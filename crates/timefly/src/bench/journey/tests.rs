@@ -282,7 +282,7 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
                     confined: true,
                     ..default()
                 };
-                fly = fly_step(fly, input, flat);
+                fly = fly_step(fly, input, flat, &[]);
             }
             // Down from 230 km in about 21 s, at the 10 km/s cap all the way.
             let cruise_at = cruise_at.unwrap_or_else(|| panic!("{yaw} at {fps} fps never cruised"));

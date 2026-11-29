@@ -1205,7 +1205,7 @@ fn sky_and_water_follow_the_scene() {
 // ---------------------------------------------------------------------------------------------
 // Seen from higher up (M3 Task 6)
 
-use crate::fly_camera::{CAMERA_CEILING_M, CAMERA_CLEARANCE_M, FlyState, region_chase_pose};
+use crate::fly_camera::{CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyState, region_chase_pose};
 use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use view::{FOG_END_M, M2_CEILING_M, REGION_FAR_M, SHADOW_DISTANCE_M, ViewRanges, view_ranges};
 
@@ -1217,6 +1217,7 @@ fn chase_eye(x: f32, h: f32, z: f32, yaw: f32) -> DVec3 {
         pos_m: Vec3::new(x, h, z).as_dvec3(),
         yaw,
         pitch: -crate::fly_camera::START_PITCH_DEG.to_radians(),
+        ..Default::default()
     };
     region_chase_pose(&fly, |_, _| 0.0).eye
 }
@@ -1414,13 +1415,14 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
         |x: f64, z: f64| f64::from(timefly_core::terrain::blended_surface_m(&grid, x, z));
     for (x, z) in [(0.0, 0.0), (90_000.0, -40_000.0), (-149_000.0, 149_000.0)] {
         let surface = surface_at(f64::from(x), f64::from(z)) as f32;
-        for agl in [CAMERA_CLEARANCE_M, 1_000.0, 8_000.0, 60_000.0, 150_000.0] {
+        for agl in [FLY_CLEARANCE_M, 1_000.0, 8_000.0, 60_000.0, 150_000.0] {
             let y = (surface + agl).min(CAMERA_CEILING_M);
             for yaw in [0.0f32, 1.0, 2.5, 4.0] {
                 let fly = FlyState {
                     pos_m: Vec3::new(x, y, z).as_dvec3(),
                     yaw,
                     pitch: -0.3,
+                    ..Default::default()
                 };
                 let eye = region_chase_pose(&fly, surface_at).eye;
                 let offset = (eye.x - f64::from(x)).hypot(eye.z - f64::from(z));
@@ -1429,7 +1431,7 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
                 let gap = clearance - drawn;
                 let height = f64::from(y) - f64::from(surface);
                 assert!(gap >= 0.0, "the drawn ground is above the clearance's");
-                let allowed = if agl <= CAMERA_CLEARANCE_M {
+                let allowed = if agl <= FLY_CLEARANCE_M {
                     0.01
                 } else {
                     0.006 * height

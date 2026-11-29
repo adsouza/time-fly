@@ -236,6 +236,7 @@ impl RegionShot {
             pos_m: DVec3::new(x, y, z),
             yaw: self.yaw_rad as f32,
             pitch: self.pitch_rad as f32,
+            ..Default::default()
         }
     }
 }
@@ -1190,6 +1191,7 @@ mod tests {
             pos_m: DVec3::new(12_345.678, 8_100.25, -98_765.43),
             yaw: 0.123_456_7,
             pitch: -0.333_333_3,
+            ..Default::default()
         };
         let place = super::super::position::region_place(&fly, &spec);
         let camera = Transform::from_xyz(12_000.1, 9_000.2, -97_000.3)

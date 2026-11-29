@@ -17,7 +17,9 @@
 // Fragment: Bevy's LOD dither first (as StandardMaterial's fragment applies it). Then, in the
 // alpha-masked (foliage) pipeline only, foliage's coverage: a leaf card's soft painted silhouette
 // (`card_coverage`), all of it for other foliage, times the fade near the camera (look.fade:
-// fragments within 0.3 m are gone, whole from 1.5 m), written as a dithered sample mask over
+// fragments within 0.3 m are gone, whole from 1.5 m) and along the line from the camera toward
+// the fly (ruling R7-1, `view_capsule_fade`: within 0.6 m of it gone, whole from 0.9 m, ending
+// 0.15 m short of the fly), written as a dithered sample mask over
 // PLANT_SAMPLES (the foam collars' alpha-to-coverage by hand: no sorting). The colour: bark and
 // caps fixed, rock from the palette's rock texel, everything else its canopy texel, at
 // (biome × 3 + kind, era); turned about the grey axis and brightened or darkened by the seed
@@ -29,6 +31,7 @@ import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_no
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
+import package::view_capsule::view_capsule_fade;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 @if(VISIBILITY_RANGE_DITHER)
@@ -41,7 +44,8 @@ const TAU: f32 = 6.2831855;
 struct PlantLook {
     // x: the sway's amplitude at weight 1 (a share of the height); y: Earth radius (m).
     sway: vec4<f32>,
-    // xy: foliage is gone at or nearer than x (m) from the camera, whole from y.
+    // xy: foliage is gone at or nearer than x (m) from the camera, whole from y; zw: gone within
+    // z (m) of the line from the camera toward the fly, whole from w.
     fade: vec4<f32>,
     // x: the least light (exposure applied) a surface shows; y: hue jitter (± radians);
     // z: value jitter (± share).
@@ -53,6 +57,9 @@ struct PlantLook {
     // The far colour: albedo and normal blend toward the flat canopy colour over x..y (m), z at
     // the far end (0 for none).
     far: vec4<f32>,
+    // The view capsule (ruling R7-1, view_capsule.wesl): xyz the fly (render space), w how far
+    // short of it the capsule ends (negative: none). Its radii are fade.zw.
+    view: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var palette: texture_2d<f32>;
@@ -266,7 +273,15 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     if MASKED && is_foliage(in.part) {
         let distance = length(in.world_position.xyz - view.world_position);
         let shape = select(1.0, card_coverage(in.uv, seed), in.card > 0.5);
-        let coverage = shape * smoothstep(look.fade.x, look.fade.y, distance) * in.fade;
+        let near = smoothstep(look.fade.x, look.fade.y, distance);
+        let line = view_capsule_fade(
+            in.world_position.xyz,
+            view.world_position,
+            look.view.xyz,
+            look.fade.zw,
+            look.view.w,
+        );
+        let coverage = shape * near * line * in.fade;
         let n = u32(floor(coverage * f32(PLANT_SAMPLES) + pixel_dither(in.position.xy)));
         if n == 0u {
             discard;

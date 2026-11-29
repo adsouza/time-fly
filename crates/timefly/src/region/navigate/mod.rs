@@ -66,13 +66,16 @@ use crate::clock::LoadClock;
 use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
 use crate::fly_camera::{
-    BOOST, CAMERA_CEILING_M, CAMERA_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
+    BOOST, CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
     fly_speed, keys_to_input,
 };
 use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook};
+use crate::plants::PlantTiles;
+use crate::plants::obstacles::NearObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 use crate::ui::TEXT_COLOR;
+use timefly_core::flight::obstacles::clear_height_m;
 
 mod phase;
 
@@ -83,6 +86,69 @@ pub use phase::{
     emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe, gather_density,
     gather_elapsed_for, hold_slider, region_yaw, same_region, step_nav,
 };
+
+/// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
+/// in the cloud (the swap, a turn back, a place inside): M2/M3's 150 m camera clearance, kept
+/// at its value (M4 plan ruling R7). The moves that carry the player's own height (a lift's
+/// start, an ease, the return after a hop, the place after a snapshot change) floor at the fly's
+/// own [`FLY_CLEARANCE_M`] instead, so a change or a hop while skimming neither pops the fly up
+/// to 150 m nor leaves it there (M4 Task 11). The benches' scripted paths keep this floor.
+pub const NAV_FLOOR_M: f32 = 150.0;
+
+/// A placement of the region's fly (a snapshot change, a hop's swap, a region entered) waiting
+/// to be lifted clear of the trunks and boulders round it once the plant tiles there have
+/// settled ([`clear_placement`]; M4 Task 11).
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct PlacementClearance {
+    pub pending: bool,
+}
+
+/// Lifts the fly placed by navigation clear of [`NearObstacles`] once the tiles near it have
+/// settled for the region's grid (each obstacle it is in lifts it just over its top,
+/// [`clear_height_m`]); the placement then stops waiting.
+pub fn clear_placement(
+    mut clearance: ResMut<PlacementClearance>,
+    tiles: Option<Res<PlantTiles>>,
+    region: Option<Res<ActiveRegion>>,
+    near: Option<Res<NearObstacles>>,
+    mut fly: ResMut<FlyState>,
+) {
+    if !clearance.pending {
+        return;
+    }
+    let (Some(tiles), Some(region)) = (tiles, region) else {
+        // No region or no plants: nothing to be clear of.
+        clearance.pending = false;
+        return;
+    };
+    let ready = tiles.settled() && tiles.grid().is_some_and(|g| Arc::ptr_eq(g, &region.grid));
+    if !ready {
+        return;
+    }
+    let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
+    let p = fly.pos_m;
+    let y = clear_height_m(p, f64::from(crate::fly_camera::FLY_RADIUS_M), obstacles);
+    if y != p.y {
+        info!(
+            from_m = p.y,
+            to_m = y,
+            "placement lifted clear of a trunk or boulder"
+        );
+        fly.pos_m.y = y;
+    }
+    clearance.pending = false;
+}
+
+/// [`PlacementClearance`] and [`clear_placement`]: after the obstacles are rebuilt for this
+/// frame's placement, before the fly steps.
+pub fn add_placement_clearance(app: &mut App) {
+    app.init_resource::<PlacementClearance>().add_systems(
+        Update,
+        clear_placement
+            .after(crate::plants::obstacles::ObstacleSystems)
+            .before(FlySystems::Step),
+    );
+}
 
 /// "Descending..." shows only once a region has been generating this long (design §6.1).
 pub const CAPTION_DELAY_S: f64 = 1.0;
@@ -229,6 +295,7 @@ impl Plugin for RegionNavigationPlugin {
     fn build(&self, app: &mut App) {
         crate::clock::add_load_clock(app);
         add_cloud_density(app);
+        add_placement_clearance(app);
         app.init_resource::<Navigation>()
             .init_resource::<TerrainSettings>()
             .init_resource::<GlobeFlightState>()
@@ -438,6 +505,7 @@ struct Flies<'w> {
     look: ResMut<'w, GlobeLook>,
     fly_chase: Option<ResMut<'w, FlyChase>>,
     globe_chase: Option<ResMut<'w, GlobeChase>>,
+    clearance: ResMut<'w, PlacementClearance>,
 }
 
 /// What navigation writes.
@@ -721,6 +789,7 @@ fn apply_action(
             if let Some(region) = region {
                 *flies.fly = FlyState::start(&region.grid);
             }
+            flies.clearance.pending = true;
             reset_fly_chase(flies);
         }
         NavAction::PlaceAfterChange { agl_m } => {
@@ -728,9 +797,10 @@ fn apply_action(
                 let ground = blended_surface_m(&region.grid, 0.0, 0.0);
                 let y = (ground + agl_m)
                     .min(CAMERA_CEILING_M)
-                    .max(ground + CAMERA_CLEARANCE_M);
+                    .max(ground + FLY_CLEARANCE_M);
                 flies.fly.pos_m = DVec3::new(0.0, f64::from(y), 0.0);
             }
+            flies.clearance.pending = true;
         }
         NavAction::PlaceInRegion { yaw, height_m } => {
             *flies.fly = FlyState {
@@ -738,6 +808,7 @@ fn apply_action(
                 yaw,
                 ..default()
             };
+            flies.clearance.pending = true;
             reset_fly_chase(flies);
         }
         NavAction::PlaceOnGlobe {
@@ -768,7 +839,7 @@ fn apply_action(
                 let p = flies.fly.pos_m;
                 let y = (p.y + f64::from(dy))
                     .min(f64::from(CAMERA_CEILING_M))
-                    .max(f64::from(ease.ground_m + CAMERA_CLEARANCE_M));
+                    .max(f64::from(ease.ground_m + FLY_CLEARANCE_M));
                 if y != p.y {
                     flies.fly.pos_m.y = y;
                 }
@@ -797,7 +868,7 @@ fn apply_action(
             let y = f64::from(
                 height_m
                     .min(CAMERA_CEILING_M)
-                    .max(ease.ground_m + CAMERA_CLEARANCE_M),
+                    .max(ease.ground_m + FLY_CLEARANCE_M),
             );
             if y != flies.fly.pos_m.y {
                 flies.fly.pos_m.y = y;
@@ -813,9 +884,10 @@ fn apply_action(
             let ground = blended_surface_m(&new.grid, q.x, q.z);
             let y = (f64::from(ground) + (p.y - f64::from(ease.ground_m)))
                 .min(f64::from(CAMERA_CEILING_M))
-                .max(f64::from(ground + CAMERA_CLEARANCE_M));
+                .max(f64::from(ground + NAV_FLOOR_M));
             flies.fly.pos_m = DVec3::new(q.x, y, q.z);
             flies.fly.yaw = yaw;
+            flies.clearance.pending = true;
             reset_fly_chase(flies);
             out.swaps.write(RegionSwapRequested);
             info!(
@@ -832,7 +904,7 @@ fn apply_action(
             let step = fly_speed(agl) * ease.dt_s;
             let to = (y + f64::from((agl_m - agl).clamp(-step, step)))
                 .min(f64::from(CAMERA_CEILING_M))
-                .max(f64::from(ease.ground_m + CAMERA_CLEARANCE_M));
+                .max(f64::from(ease.ground_m + FLY_CLEARANCE_M));
             if to != y {
                 flies.fly.pos_m.y = to;
             }
@@ -847,8 +919,9 @@ fn apply_action(
             if let Some(region) = region {
                 let ground =
                     blended_surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
-                fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + CAMERA_CLEARANCE_M));
+                fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
+            flies.clearance.pending = true;
             reset_fly_chase(flies);
             info!(
                 x_m = pos_m.x,
@@ -863,8 +936,9 @@ fn apply_action(
             if let Some(region) = region {
                 let ground =
                     blended_surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
-                fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + CAMERA_CLEARANCE_M));
+                fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
+            flies.clearance.pending = true;
             reset_fly_chase(flies);
             info!(
                 x_m = pos_m.x,

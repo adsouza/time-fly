@@ -539,6 +539,7 @@ mod tests {
             pos_m: bevy::math::DVec3::new(0.0, 8_100.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2,
             pitch: -20f32.to_radians(),
+            ..Default::default()
         };
         let place = region_place(&fly, &spec);
         assert!((place.lat_deg + 22.0).abs() < 1e-9 && (place.lon_deg + 18.0).abs() < 1e-9);
