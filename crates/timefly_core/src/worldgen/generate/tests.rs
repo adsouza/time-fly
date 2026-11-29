@@ -2676,6 +2676,78 @@ mod water {
     }
 
     #[test]
+    fn a_river_draws_no_water_over_the_open_sea() {
+        // The 3 Ma Panama bug shots: on a coarse lattice (n = 180, about 55 km) a river's
+        // ocean node lies tens of km offshore, and its bed only reaches 0 m there, so between
+        // the drawn coast and that node its level stands above the sea over deep sea floor.
+        // A wet coastal plain 2° north of the equator, sloping 4e-4 south to a straight coast,
+        // folded into a broad V (2e-3) so one large river runs down its axis into a sea floor
+        // falling 2% offshore.
+        let coast = dir(2.0, 10.0);
+        let basis = RegionFrame { center: coast }.basis();
+        let terrain = move |d: RenderDir| {
+            let (x, z) = basis.dir_to_local(d).unwrap_or((0.0, 1e7));
+            let north = -z;
+            if north >= 0.0 {
+                3.0 + 4e-4 * north + 2e-3 * x.abs()
+            } else {
+                -5.0 + 0.02 * north
+            }
+        };
+        let hydro = pass_over(180, terrain);
+        let field = FnField {
+            f: terrain,
+            spacing_m: 1852.0,
+            koppen: Some(26),
+        };
+        let spec = spec_at(coast, 0.0, 513, 129);
+        let g = RegionGenerator::new(spec, &field, Some(&hydro));
+        // The hazard: refined river water standing above the sea over sea floor.
+        let rivers = g.rivers(FieldKind::Inner).expect("a pass");
+        let over_sea = rivers
+            .sub_segments()
+            .filter(|(a, _)| a.coarse_m < -20.0 && a.level_m > 0.5)
+            .count();
+        assert!(
+            over_sea > 5,
+            "{over_sea} sub-points stand above the sea over its floor"
+        );
+        let deepest = rivers
+            .sub_segments()
+            .map(|(a, _)| a.depth_m)
+            .fold(0.0f32, f32::max);
+        let grid = RegionGenerator::new(spec, &field, Some(&hydro)).finish();
+        let f = &grid.inner;
+        let n = f.res as usize;
+        let is_river = |i: usize| f.river[i] != RIVER_NONE;
+        let is_sea = |i: usize| f.water_level_m[i] == 0.0 && !is_river(i) && f.elevation_m[i] < 0.0;
+        let mut drawn = Vec::new();
+        let mut at_coast = 0;
+        for r in 1..n - 1 {
+            for c in 1..n - 1 {
+                let i = r * n + c;
+                if !is_river(i) {
+                    continue;
+                }
+                // Deeper than any channel: the open sea's floor.
+                if f.elevation_m[i] < -deepest - 10.0 {
+                    drawn.push((r, c, f.elevation_m[i], f.water_level_m[i]));
+                }
+                let near_sea = [i - 1, i + 1, i - n, i + n].into_iter().any(is_sea);
+                at_coast += usize::from(near_sea && f.elevation_m[i] > -deepest - 10.0);
+            }
+        }
+        assert!(
+            drawn.is_empty(),
+            "{} river texels over the open sea, e.g. (row, col, h, level) {:?}",
+            drawn.len(),
+            &drawn[..drawn.len().min(5)]
+        );
+        // The rivers still meet the sea.
+        assert!(at_coast > 0, "no river texel beside the sea");
+    }
+
+    #[test]
     fn an_inland_basin_below_sea_level_is_not_sea() {
         // A -28 m bowl 40 km across in the dry subtropics (22° N) on a 500 m dome 1,900 km in
         // radius, over 1,100 km from the ocean: a terminal basin (a wet climate would fill it to

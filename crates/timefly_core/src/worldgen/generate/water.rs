@@ -19,11 +19,20 @@
 //!   sea   if any corner < 0 and (no pass, or an ocean node among the hydro taps, or a tap's
 //!         neighbour within OCEAN_STRAIT_M of dir):        (0, RIVER_NONE)
 //!   lake  if lake:                                       (L, RIVER_NONE)
-//!   river if rt.hit with fade > 0:                       (hit.level, [ribbon, flow_e, flow_n, offset])
+//!   river if rt.hit with fade > 0, unless the sea is a candidate and h1 < 0 (the river has
+//!         reached the open sea):                         (hit.level, [ribbon, flow_e, flow_n, offset])
 //! water = the highest level (ties: lake, sea, river), except that a river whose ribbon is ≤ 0
 //!   at the texel (its water is not over the texel's centre) yields to the highest lake or sea
 //!   standing above h; no candidate: (h − NO_WATER_DROP_M, RIVER_NONE).
 //! ```
+//!
+//! Why a river ends where its uncarved ground meets the sea: a river's bed reaches 0 m only at
+//! its ocean node, which on a coarse lattice (about 55 km in deep time) can lie tens of km
+//! offshore, so past the drawn coast its level can still stand metres above the sea. There the
+//! highest-water rule kept it only where its ribbon was positive, at the texel centres its
+//! course passes within a half-width of: a row of short dashes on the sea (the 3 Ma Panama bug
+//! shots). The test uses h1, the ground before the river's carve, so a channel cut below 0 m on
+//! land near its mouth keeps its river.
 //!
 //! The river texel is stored as f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps,
 //! offset_m]`, with [`RIVER_NONE`] = `[RIBBON_NONE_M, 0, 0, 0]` where the water is not a river.
@@ -227,9 +236,11 @@ pub(super) struct Water {
     pub river: [u16; 4],
 }
 
-/// The module's water rule at a texel of height `h`.
+/// The module's water rule at a texel of height `h` whose ground before any river's carve is
+/// `ground` (`h1`).
 pub(super) fn choose_water(
     h: f32,
+    ground: f32,
     sea: bool,
     lake: Option<&LakeTap>,
     hit: Option<&RiverHit>,
@@ -241,7 +252,8 @@ pub(super) fn choose_water(
         (None, true) => Some(0.0),
         (None, false) => None,
     };
-    let river = hit.filter(|h| h.fade > 0.0);
+    // Past the coast a river's water is the sea's: no candidate over sea floor.
+    let river = hit.filter(|r| r.fade > 0.0 && !(sea && ground < 0.0));
     let river_wins = match (river, standing) {
         (Some(r), Some(s)) => r.level_m > s && (r.ribbon_m > 0.0 || s <= h),
         (Some(_), None) => true,
@@ -1002,35 +1014,67 @@ mod tests {
     fn the_highest_water_wins_with_the_stated_ties() {
         let lake = tap(10.0, LakeKind::Open, 2.0);
         // Nothing: the dry level.
-        assert_eq!(choose_water(5.0, false, None, None).level_m, 5.0 - 64.0);
-        assert_eq!(choose_water(5.0, false, None, None).river, RIVER_NONE);
+        assert_eq!(
+            choose_water(5.0, 5.0, false, None, None).level_m,
+            5.0 - 64.0
+        );
+        assert_eq!(choose_water(5.0, 5.0, false, None, None).river, RIVER_NONE);
         // The sea and a lake: the higher, ties the lake.
-        assert_eq!(choose_water(-3.0, true, None, None).level_m, 0.0);
-        assert_eq!(choose_water(-3.0, true, Some(&lake), None).level_m, 10.0);
+        assert_eq!(choose_water(-3.0, -3.0, true, None, None).level_m, 0.0);
+        assert_eq!(
+            choose_water(-3.0, -3.0, true, Some(&lake), None).level_m,
+            10.0
+        );
         let low = tap(-28.0, LakeKind::Terminal, 1.0);
-        assert_eq!(choose_water(-40.0, true, Some(&low), None).level_m, 0.0);
+        assert_eq!(
+            choose_water(-40.0, -40.0, true, Some(&low), None).level_m,
+            0.0
+        );
         // A river over its channel beats lower standing water; its texel is encoded.
         let r = hit(12.0, 3.0, 1.0);
-        let w = choose_water(4.0, true, Some(&lake), Some(&r));
+        let w = choose_water(4.0, 4.0, true, Some(&lake), Some(&r));
         assert_eq!(w.level_m, 12.0);
         assert_eq!(decode_river(w.river), [3.0, 1.5, -0.25, 8.0]);
         // Ties go to the lake, then the sea, before the river.
         assert_eq!(
-            choose_water(4.0, false, Some(&lake), Some(&hit(10.0, 3.0, 1.0))).river,
+            choose_water(4.0, 4.0, false, Some(&lake), Some(&hit(10.0, 3.0, 1.0))).river,
             RIVER_NONE
         );
         assert_eq!(
-            choose_water(-4.0, true, None, Some(&hit(0.0, 3.0, 1.0))).river,
+            choose_water(-4.0, 1.0, true, None, Some(&hit(0.0, 3.0, 1.0))).river,
             RIVER_NONE
         );
         // A river away from its channel yields to standing water over the texel (no hole in the
         // sea at a river mouth), but not to standing water below the ground.
         let off = hit(2.0, -150.0, 1.0);
-        assert_eq!(choose_water(-3.0, true, None, Some(&off)).level_m, 0.0);
-        assert_eq!(choose_water(1.0, true, None, Some(&off)).level_m, 2.0);
+        assert_eq!(
+            choose_water(-3.0, -3.0, true, None, Some(&off)).level_m,
+            0.0
+        );
+        assert_eq!(choose_water(1.0, 1.0, true, None, Some(&off)).level_m, 2.0);
+        // Past the coast the sea takes a river standing above it over sea floor, even inside
+        // its ribbon; a channel carved below 0 m into land keeps its river, and so does sea
+        // floor with no sea (an inland depression).
+        let above = hit(6.0, 20.0, 1.0);
+        assert_eq!(
+            choose_water(-50.0, -50.0, true, None, Some(&above)).river,
+            RIVER_NONE
+        );
+        assert_eq!(
+            choose_water(-50.0, -50.0, true, None, Some(&above)).level_m,
+            0.0
+        );
+        assert_eq!(
+            choose_water(-2.0, 1.0, true, None, Some(&above)).level_m,
+            6.0
+        );
+        assert_eq!(
+            choose_water(-50.0, -50.0, false, None, Some(&above)).level_m,
+            6.0
+        );
         // A river with no fade is no candidate.
         assert_eq!(
-            choose_water(1.0, false, None, Some(&hit(2.0, 1.0, 0.0))).level_m,
+            choose_water(1.0, 1.0, false, None, Some(&hit(2.0, 1.0, 0.0))).level_m,
             1.0 - 64.0
         );
     }

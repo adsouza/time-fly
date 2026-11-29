@@ -1669,3 +1669,113 @@ fn climate_cost_over_the_sea() {
         println!("land, climate {label}: {:.0} ms", took.as_secs_f64() * 1e3);
     }
 }
+
+/// The owner's Panama bug shots (3 Ma, region centre and seed from the sidecars): dumps the
+/// river sub-points standing over the sea and the texels they draw there. Diagnosis only.
+#[test]
+#[ignore = "reads the real bake; diagnosis"]
+fn panama_sea_dashes_dump() {
+    use timefly_core::hydrology::climate::ZonalClimate;
+    use timefly_core::hydrology::{
+        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+    };
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::water::decode_river as decode_river_bits;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let age = 3.0;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview.clone()).unwrap();
+    let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let (lattice, mode) = hydro_lattice_for(&b.timeline, age, LatticeSizes::default());
+    let source = SnapshotSource::new(&field0, &tiles, &b.timeline, age, mode);
+    let table = climate_table();
+    let anomaly = snapshot_sea_level_anomaly_m(&b.timeline, age);
+    let zonal = ZonalClimate {
+        table: &table,
+        sea_level_anomaly_m: anomaly,
+    };
+    let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
+    while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    let h = prep.finish();
+    println!("lattice n {} anomaly {anomaly}", lattice.n);
+    let centre = RenderDir(bevy_math::DVec3::new(
+        -0.971149408033868,
+        0.15643446504023087,
+        0.17999190377082203,
+    ));
+    let frame = RegionFrame { center: centre };
+    let needed = field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    for (r, c) in needed {
+        let path = tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"));
+        tiles
+            .insert(r, c, read_tfgrid(&fs::read(path).unwrap()).unwrap())
+            .unwrap();
+    }
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: -12.243031284254627,
+        ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
+    };
+    let g = RegionGenerator::new(spec, &field, Some(&h));
+    let rivers = g.rivers(FieldKind::Inner).expect("a pass");
+    let nodes = h.rivers.nodes();
+    let mut last = u32::MAX;
+    for (a, _) in rivers.sub_segments() {
+        if a.coarse_m < 0.0 && a.level_m > 0.0 {
+            let n = &nodes[a.river as usize];
+            let (x, z) = frame.dir_to_local(RenderDir(a.dir)).unwrap();
+            if a.river != last {
+                println!(
+                    "river {} node {} down {:?} bed {} down_bed {}",
+                    a.river,
+                    n.node,
+                    n.down,
+                    n.bed_m,
+                    h.rivers.down_bed_m(a.river)
+                );
+                last = a.river;
+            }
+            println!(
+                "  k {:3} x {:8.0} z {:8.0} floor {:7.1} bed {:6.2} level {:6.2} hw {:5.1} depth {:4.2}",
+                a.k, x, z, a.coarse_m, a.bed_m, a.level_m, a.half_width_m, a.depth_m
+            );
+        }
+    }
+    let grid = g.finish();
+    let f = &grid.inner;
+    let n = f.res as usize;
+    // Texels where a river's water is drawn over the sea floor (h < -2 m): the dashes.
+    let mut count = 0;
+    for r in 0..n {
+        for c in 0..n {
+            let i = r * n + c;
+            let [ribbon, fe, fnn, off] = decode_river_bits(f.river[i]);
+            let hh = f.elevation_m[i];
+            if ribbon < 999.0 && ribbon > -999.0 && hh < -2.0 && f.water_level_m[i] > hh {
+                count += 1;
+                if count <= 400 {
+                    let (x, z) = f.local_of(r as u32, c as u32);
+                    println!(
+                        "texel r {r} c {c} x {x:8.0} z {z:8.0} h {hh:8.2} level {:6.2} ribbon {ribbon:7.1} off {off:7.1} flow {fe:.2},{fnn:.2}",
+                        f.water_level_m[i]
+                    );
+                }
+            }
+        }
+    }
+    println!("river texels over sea floor: {count}");
+}
