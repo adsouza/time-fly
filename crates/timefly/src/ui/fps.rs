@@ -1,9 +1,10 @@
-//! Small translucent frame-rate and polygon-count readouts in the top-right corner.
+//! Small translucent frame-rate, window-size and polygon-count readouts in the top-right corner.
 //!
 //! The rate is frames over real seconds, refreshed every [`FPS_REFRESH_S`]: steady enough to
 //! read, and the text is re-laid out twice a second rather than every frame.
 
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 
 use super::polygons::{PolygonCount, add_polygon_count};
 use super::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, TEXT_COLOR};
@@ -12,6 +13,7 @@ use super::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, TEXT_COLOR};
 pub const FPS_REFRESH_S: f32 = 0.5;
 /// The readout's panel: lighter than the UI panels, so it stays out of the way.
 pub const FPS_PANEL_COLOR: Color = Color::srgba(0.0, 0.0, 0.0, 0.45);
+const READOUT_GAP_PX: f32 = 4.0;
 
 /// Frames per second for `frames` frames over `secs` real seconds (0 before any time passes).
 pub fn fps_over(frames: u32, secs: f32) -> f32 {
@@ -32,6 +34,9 @@ pub fn fps_label(fps: f32) -> String {
 pub struct FpsText;
 
 #[derive(Component)]
+struct WindowSizeText;
+
+#[derive(Component)]
 struct PolygonText;
 
 /// Frames and real seconds counted since the last refresh.
@@ -48,30 +53,39 @@ impl Plugin for FpsOverlayPlugin {
     fn build(&self, app: &mut App) {
         add_polygon_count(app);
         app.add_systems(Startup, spawn_fps_overlay)
-            .add_systems(Update, (update_fps, update_polygons));
+            .add_systems(Update, (update_fps, update_window_size, update_polygons));
     }
 }
 
 fn spawn_fps_overlay(mut commands: Commands) {
-    commands.spawn((Name::new("FPS readout"), FpsText, corner_readout(GUTTER_PX)));
+    let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
+    commands.spawn((
+        Name::new("FPS readout"),
+        FpsText,
+        corner_readout(GUTTER_PX, GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX),
+    ));
+    commands.spawn((
+        Name::new("Window size readout"),
+        WindowSizeText,
+        corner_readout(GUTTER_PX + row_step, GUTTER_PX),
+    ));
     commands.spawn((
         Name::new("Polygon count readout"),
         PolygonText,
-        corner_readout(GUTTER_PX + CORNER_BUTTON_PX.y + 4.0),
+        corner_readout(GUTTER_PX + 2.0 * row_step, GUTTER_PX),
     ));
 }
 
-fn corner_readout(top: f32) -> impl Bundle {
+fn corner_readout(top: f32, right: f32) -> impl Bundle {
     (
         Text::new(""),
         TextFont::from_font_size(14.0),
         TextColor(TEXT_COLOR),
-        // Just left of the bug-shot button in the corner, on its row: the button's height,
-        // the 14 px text (about 17 px a line) centred in it.
+        // Each row matches the bug-shot button's height and centers its text.
         Node {
             position_type: PositionType::Absolute,
             top: px(top),
-            right: px(GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX),
+            right: px(right),
             height: px(CORNER_BUTTON_PX.y),
             padding: UiRect::axes(px(8), px(1.5)),
             border_radius: BorderRadius::all(px(6)),
@@ -82,6 +96,25 @@ fn corner_readout(top: f32) -> impl Bundle {
         GlobalZIndex(10),
         Pickable::IGNORE,
     )
+}
+
+fn update_window_size(
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut shown: Local<Option<UVec2>>,
+    mut text: Query<&mut Text, With<WindowSizeText>>,
+) {
+    let Ok(window) = windows.single() else {
+        return;
+    };
+    let size = UVec2::new(window.physical_width(), window.physical_height());
+    if *shown == Some(size) {
+        return;
+    }
+    *shown = Some(size);
+    let label = format!("{} x {}", size.x, size.y);
+    for mut t in &mut text {
+        t.0.clone_from(&label);
+    }
 }
 
 fn update_fps(
@@ -194,21 +227,47 @@ mod tests {
     }
 
     #[test]
-    fn the_polygon_count_appears_below_fps() {
+    fn the_window_size_and_polygon_count_align_with_the_screenshot_button() {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, FpsOverlayPlugin));
+        let window = app
+            .world_mut()
+            .spawn((
+                PrimaryWindow,
+                Window {
+                    resolution: bevy::window::WindowResolution::new(1600, 900)
+                        .with_scale_factor_override(2.0),
+                    ..default()
+                },
+            ))
+            .id();
         app.update();
         let world = app.world_mut();
+        let mut dimensions = world.query_filtered::<(&Node, &Text), With<WindowSizeText>>();
+        let (node, text) = dimensions.single(world).unwrap();
+        let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
+        assert_eq!(
+            (node.top, node.right),
+            (px(GUTTER_PX + row_step), px(GUTTER_PX))
+        );
+        assert_eq!(text.0, "1600 x 900");
+
         let mut polygons = world.query_filtered::<(&Node, &Text), With<PolygonText>>();
         let (node, text) = polygons.single(world).unwrap();
-        let (top, right) = (node.top, node.right);
+        assert_eq!(
+            (node.top, node.right),
+            (px(GUTTER_PX + 2.0 * row_step), px(GUTTER_PX))
+        );
         assert!(text.0.is_empty());
-        let mut fps = world.query_filtered::<&Node, With<FpsText>>();
-        assert_eq!(right, fps.single(world).unwrap().right);
-        assert_eq!(top, px(GUTTER_PX + CORNER_BUTTON_PX.y + 4.0));
 
+        world
+            .get_mut::<Window>(window)
+            .unwrap()
+            .resolution
+            .set_physical_resolution(1280, 720);
         world.resource::<PolygonCount>().publish(1_234_567);
         app.update();
+        assert_eq!(dimensions.single(app.world()).unwrap().1.0, "1280 x 720");
         assert_eq!(polygons.single(app.world()).unwrap().1.0, "1,234,567 polys");
     }
 }

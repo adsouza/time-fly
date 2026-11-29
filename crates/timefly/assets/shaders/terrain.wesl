@@ -46,6 +46,12 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+@if(DISTANCE_FOG)
+import bevy_pbr::render::mesh_view_bindings::{fog, view};
+@if(DISTANCE_FOG)
+import bevy_pbr::render::mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED;
+@if(DISTANCE_FOG)
+import bevy_pbr::render::pbr_types::{pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT};
 
 struct TerrainLook {
     // rgb: the hue shadowed light shifts toward (luminance 1); a: strength.
@@ -269,6 +275,15 @@ fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {
     return 1.0 - smoothstep(0.25, 0.6, footprint_m / scale_m);
 }
 
+// An octave that has fully faded out contributes zero without evaluating gradient noise.
+fn weighted_brush(xz: vec2<f32>, scale_m: f32, seed: u32, footprint_m: f32) -> f32 {
+    let weight = octave_weight(footprint_m, scale_m);
+    if weight <= 0.0 {
+        return 0.0;
+    }
+    return brush(xz, scale_m, seed) * weight;
+}
+
 // Gradient noise at a planet-fixed position p (m, from planet_position_m), so the pattern stays
 // put whichever region centre the place is entered from (the sand-sea mask, the dune warp, the
 // stony plain and the band warp; not the dunes' crest phase, see desert_at). |p| is about
@@ -278,6 +293,16 @@ fn planet_noise(p: vec3<f32>, scale_m: f32, seed: u32) -> f32 {
     let q = p / scale_m;
     let c = floor(q);
     return gradient_noise3(vec3<i32>(c), q - c, seed);
+}
+
+fn weighted_planet_noise(
+    p: vec3<f32>, scale_m: f32, seed: u32, footprint_m: f32, amplitude: f32,
+) -> f32 {
+    let weight = octave_weight(footprint_m, scale_m);
+    if weight <= 0.0 {
+        return 0.0;
+    }
+    return amplitude * planet_noise(p, scale_m, seed) * weight;
 }
 
 // The slope at which bands on dry, bare ground reach full weight (BAND_FULL_SLOPE in material.rs);
@@ -461,11 +486,11 @@ fn desert_at(xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32) -> Desert 
     // The stony plain: darker gravel patches (desert pavement) at 2.5 km and 700 m, and a
     // mottling at 150 m and 35 m.
     if d.sea < 1.0 {
-        let g = planet_noise(p, 2500.0, 239u) * octave_weight(footprint, 2500.0)
-            + 0.35 * planet_noise(p, 700.0, 241u) * octave_weight(footprint, 700.0);
+        let g = weighted_planet_noise(p, 2500.0, 239u, footprint, 1.0)
+            + weighted_planet_noise(p, 700.0, 241u, footprint, 0.35);
         d.gravel = smoothstep(-0.25, 0.45, g);
-        d.mottle = planet_noise(p, 150.0, 251u) * octave_weight(footprint, 150.0)
-            + 0.6 * planet_noise(p, 35.0, 257u) * octave_weight(footprint, 35.0);
+        d.mottle = weighted_planet_noise(p, 150.0, 251u, footprint, 1.0)
+            + weighted_planet_noise(p, 35.0, 257u, footprint, 0.6);
     }
     return d;
 }
@@ -567,9 +592,12 @@ fn paint(
     // The class boundaries come from 1.85 km climate data and read as stair-steps; warping the
     // lookup with two noise scales turns them into ragged, brushy edges (the heights are not
     // warped, so the land and sea stay where the data put them).
-    let warp = vec2<f32>(brush(xz, 3000.0, 101u), brush(xz, 3000.0, 103u)) * 1100.0
-        + vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
-            * octave_weight(footprint, 600.0);
+    var warp = vec2<f32>(brush(xz, 3000.0, 101u), brush(xz, 3000.0, 103u)) * 1100.0;
+    let fine_warp_weight = octave_weight(footprint, 600.0);
+    if fine_warp_weight > 0.0 {
+        warp += vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
+            * fine_warp_weight;
+    }
     var surf = surface_at(params, xz + warp);
     // Green banks in dry land: toward the era's broadleaf canopy, by the unwarped riparian
     // weight (the ecology field's distance to the river is the river's own). The overlays painted
@@ -584,10 +612,10 @@ fn paint(
     let shore = surf.flags.z;
     let barren = surf.flags.w;
 
-    let n2k = brush(xz, 2500.0, 5u) * octave_weight(footprint, 2500.0);
-    let n400 = brush(xz, 400.0, 11u) * octave_weight(footprint, 400.0);
-    let n60 = brush(xz, 60.0, 23u) * octave_weight(footprint, 60.0);
-    let n9 = brush(xz, 9.0, 37u) * octave_weight(footprint, 9.0);
+    let n2k = weighted_brush(xz, 2500.0, 5u, footprint);
+    let n400 = weighted_brush(xz, 400.0, 11u, footprint);
+    let n60 = weighted_brush(xz, 60.0, 23u, footprint);
+    let n9 = weighted_brush(xz, 9.0, 37u, footprint);
 
     // Canopy over ground in brushy patches: where the patch noise falls under the cover.
     // The mask stays soft and never quite closes, so forests keep a few glades and light.
@@ -765,9 +793,38 @@ fn lod_tint(lod: u32) -> vec3<f32> {
     return vec3<f32>(0.5) + 0.4 * cos(6.2831853 * (vec3<f32>(h) + vec3<f32>(0.0, 0.33, 0.67)));
 }
 
+@if(DISTANCE_FOG)
+fn use_fog_only(fog_world: vec3<f32>) -> bool {
+    // Exponential-squared fog leaves at most exp(-8) of the terrain lighting (0.034%).
+    // Use the same remapped position and density as Bevy, including at high altitudes.
+    let scaled_ray = (fog_world - view.world_position.xyz) * fog.be.x;
+    return fog.mode == FOG_MODE_EXPONENTIAL_SQUARED && fog.base_color.a >= 1.0
+        && dot(scaled_ray, scaled_ray) >= 8.0;
+}
+
 @fragment
 fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
+    let wireframe = params.shading.x > 0.0;
+    let fog_world = fog_position(params, in.world_position.xyz);
+    // Take derivatives before the per-pixel branch so all lanes in a quad participate.
+    let quad = params.lattice.x;
+    let footprint = length(fwidth(in.cells)) * quad;
+    @if(DISTANCE_FOG)
+    if !wireframe && use_fog_only(fog_world) {
+        // Reuse the main pass's fog (including sun scattering and its shadows) and tonemapping.
+        // The opaque terrain still writes its real depth and covers the same pixels.
+        var fog_input = pbr_input_new();
+        fog_input.material.flags = STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT;
+        fog_input.world_position = vec4<f32>(fog_world, 1.0);
+        fog_input.frag_coord = in.position;
+        var out: FragmentOutput;
+        out.color = main_pass_post_lighting_processing(
+            fog_input, vec4<f32>(fog.base_color.rgb, 1.0),
+        );
+        return out;
+    }
+
     // The fragment is drawn in render space; the fields and the paint are read at its
     // region-local position, so they stay put when the render origin moves.
     let render_xz = in.world_position.xz;
@@ -784,14 +841,12 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
 
     // The pixel on the finest-cell lattice: whole cells from the root's corner and a fraction,
     // from its cells off the camera's anchor (exact at the vertices, interpolated between).
-    let quad = params.lattice.x;
     let cell_floor = floor(in.cells);
     let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + in.anchor + vec2<i32>(cell_floor));
     let offset = in.cells - cell_floor;
     // The relief's gradient (rise over run) at this pixel, its octaves weighted at the pixel's
     // quad as its vertices weighted them and faded by the pixel's footprint.
     let lod_quad = quad * f32(1u << in.lod) * (1.0 + in.morph);
-    let footprint = length(fwidth(in.cells)) * quad;
     let relief_gradient = detail_relief_gradient(
         cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad, footprint,
     ) / quad;
@@ -829,7 +884,6 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     var albedo = painted.albedo;
-    let wireframe = params.shading.x > 0.5;
     if wireframe {
         albedo = mix(albedo, lod_tint(in.lod), 0.55);
     }
@@ -838,7 +892,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     var out: FragmentOutput;
     let lit = apply_pbr_lighting(pbr_input);
     out.color = vec4<f32>(paint_light(lit.rgb, pbr_input.material.base_color.rgb, painted.snow), lit.a);
-    pbr_input.world_position = vec4<f32>(fog_position(params, pbr_input.world_position.xyz), 1.0);
+    pbr_input.world_position = vec4<f32>(fog_world, 1.0);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     if wireframe {
         let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid));
