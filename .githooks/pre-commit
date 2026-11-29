@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs the water shader's source tests when a .wesl shader is staged.
+#
+# water.rs pins parts of water.wesl by exact text, so editing a shader can break a Rust test
+# without touching any Rust file. Enable once per checkout with:
+#   git config core.hooksPath .githooks
+# Skip for one commit with `git commit --no-verify`.
+set -euo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.wesl')
+[ -z "$staged" ] && exit 0
+
+echo "pre-commit: shader staged, running water:: tests"
+printf '  %s\n' $staged
+# Tests read the working tree, so unstaged edits to these files are tested too.
+if ! cargo test -p timefly --lib water:: --quiet; then
+    echo "pre-commit: water:: tests failed; commit aborted (--no-verify to skip)" >&2
+    exit 1
+fi
