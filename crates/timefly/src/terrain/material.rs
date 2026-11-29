@@ -1026,10 +1026,11 @@ mod tests {
             .split_once("d.sea = raw_sea * (1.0 - smoothstep(DUNE_SLOPE.x, DUNE_SLOPE.y, slope));")
             .unwrap();
         assert!(adjusted.contains("if d.sea > 0.0 && main_w > 0.0"));
-        let (_, stony) = adjusted.split_once("if d.sea < 1.0 {").unwrap();
-        assert!(
-            stony.contains("d.gravel = smoothstep") && stony.contains("d.mottle = planet_noise")
-        );
+        let stony_gate = adjusted.find("if d.sea < 1.0 {").unwrap();
+        let (open, close) = block_after(adjusted, stony_gate + "if d.sea < 1.0 ".len());
+        let stony = &adjusted[open..close];
+        assert!(stony.contains("d.gravel = smoothstep"));
+        assert!(stony.contains("d.mottle = weighted_planet_noise("));
         assert!(paint.contains("let sea = desert.sea;"));
         assert!(paint.contains("let plain = desert_ground * (1.0 - sea);"));
     }

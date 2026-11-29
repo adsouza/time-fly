@@ -755,11 +755,15 @@ fn the_canopy_floor_ends_where_the_shrubs_do() {
     const TERRAIN_WESL: &str = include_str!("../../../assets/shaders/terrain.wesl");
     for line in [
         "look.plants.x - 0.5 * look.plants.y, look.plants.x + 0.5 * look.plants.y, distance,",
-        "CANOPY_FLOOR_SHADE * cover * fade * canopy,",
+        "let shade = CANOPY_FLOOR_SHADE * cover * fade * canopy;",
         "length(in.world_position.xyz - params.camera.xyz)",
     ] {
         assert!(TERRAIN_WESL.contains(line), "{line}");
     }
+    // The shade still applies when adaptive quality skips the close-range noise.
+    let (_, without_noise) = TERRAIN_WESL.split_once("if noise_fade <= 0.0 {").unwrap();
+    let (without_noise, _) = without_noise.split_once('}').unwrap();
+    assert!(without_noise.contains("return CloseRange(vec3<f32>(1.0), shade);"));
     assert!(!TERRAIN_WESL.contains("CANOPY_FLOOR_FOOTPRINT_M"));
 }
 
