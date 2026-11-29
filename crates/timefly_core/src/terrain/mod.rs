@@ -65,6 +65,38 @@ pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     hi + (ha - hi) * s
 }
 
+/// Upper bound on bilinear terrain height within a square centred on (x, z).
+/// Include every interpolation tap touched, and the apron where its blend contributes.
+pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> f32 {
+    let bound = |field: &Field| {
+        let first = taps(field, x - radius, z - radius).0[0];
+        let last = taps(field, x + radius, z + radius).0[3];
+        let n = field.res as usize;
+        (first / n..=last / n)
+            .map(|row| {
+                field.elevation_m[row * n + first % n..=row * n + last % n]
+                    .iter()
+                    .copied()
+                    .fold(f32::NEG_INFINITY, f32::max)
+            })
+            .fold(f32::NEG_INFINITY, f32::max)
+    };
+    if blend_weight(
+        grid,
+        (x.abs() - radius).max(0.0),
+        (z.abs() - radius).max(0.0),
+    ) >= 1.0
+    {
+        return bound(&grid.apron);
+    }
+    let inner = bound(&grid.inner);
+    if blend_weight(grid, x.abs() + radius, z.abs() + radius) > 0.0 {
+        inner.max(bound(&grid.apron))
+    } else {
+        inner
+    }
+}
+
 /// The apron's weight `s` in [`blended_height_m`]'s blend.
 pub(crate) fn blend_weight(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     let e1 = grid.inner.size_m / 2.0;

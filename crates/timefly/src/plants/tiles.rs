@@ -60,7 +60,7 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::tasks::Task;
-use timefly_core::terrain::{LodSettings, blended_height_m};
+use timefly_core::terrain::{LodSettings, nearby_height_bound_m};
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 use timefly_core::vegetation::lattice::TileRect;
 use timefly_core::vegetation::place::boulders::boulder_reach_m;
@@ -253,6 +253,27 @@ pub fn needed_tiles(
             .then((a.key.ix, a.key.iz).cmp(&(b.key.ix, b.key.iz)))
     });
     out
+}
+
+/// A ledge within horizontal draw range may be much higher than the ground under the eye.
+fn needed_on_terrain(
+    grid: &RegionGrid,
+    class: SizeClass,
+    range: f64,
+    camera: DVec3,
+    heading: DVec2,
+) -> Vec<NeededTile> {
+    use timefly_core::terrain::detail::{DETAIL_MAX_AMPLITUDE_M, FINEST_QUAD_M};
+    use timefly_core::vegetation::place::boulders::BOULDER_MAX_RADIUS;
+    let rock = if class == SizeClass::Boulder {
+        BOULDER_MAX_RADIUS
+    } else {
+        0.0
+    };
+    let radius = range + class_tile_m(class) + f64::from(rock + FINEST_QUAD_M);
+    let upper =
+        nearby_height_bound_m(grid, camera.x, camera.z, radius) + DETAIL_MAX_AMPLITUDE_M + rock;
+    needed_tiles(class, range, camera, f64::from(upper), heading)
 }
 
 /// One pool's place in a tile: its kind, LOD and material.
@@ -831,12 +852,11 @@ fn stream_plant_tiles(
 
     // What the camera needs, every class in one priority order.
     let camera = view.camera_local_m;
-    let ground = f64::from(blended_height_m(&view.grid, camera.x, camera.z));
     let mut needed: Vec<NeededTile> = Vec::new();
     let mut needed_per_class = [0usize; 4];
     for class in STREAMED_CLASSES {
         let range = f64::from(settings.tier.range_m(class));
-        let n = needed_tiles(class, range, camera, ground, view.heading);
+        let n = needed_on_terrain(&view.grid, class, range, camera, view.heading);
         needed_per_class[class as usize] = n.len();
         needed.extend(n);
     }

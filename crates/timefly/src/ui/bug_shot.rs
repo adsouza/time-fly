@@ -246,7 +246,7 @@ impl RegionShot {
 /// The camera on screen, in its world's frame (globe: km from the centre, render frame;
 /// region: local metres, not the render space it is drawn in, `crate::render_origin`): the eye, a target one unit ahead along the view, the up vector and
 /// the rotation itself (`[x, y, z, w]`), so a repro restores it exactly.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CameraShot {
     pub eye: [f64; 3],
     pub target: [f64; 3],
@@ -257,7 +257,11 @@ pub struct CameraShot {
 impl CameraShot {
     /// The camera's pose from its transform.
     pub fn of(transform: &Transform) -> CameraShot {
-        let eye = transform.translation.as_dvec3();
+        Self::from_render(transform, RenderOrigin::default())
+    }
+
+    fn from_render(transform: &Transform, origin: RenderOrigin) -> Self {
+        let eye = origin.to_local(transform.translation);
         let rotation = transform.rotation.as_dquat();
         CameraShot {
             eye: eye.to_array(),
@@ -269,9 +273,13 @@ impl CameraShot {
 
     /// The camera's transform, exactly as it was saved.
     pub fn transform(&self) -> Transform {
+        self.at_origin(RenderOrigin::default())
+    }
+
+    fn at_origin(&self, origin: RenderOrigin) -> Transform {
         let [x, y, z, w] = self.rotation;
         Transform {
-            translation: DVec3::from_array(self.eye).as_vec3(),
+            translation: origin.to_render(DVec3::from_array(self.eye)),
             rotation: DQuat::from_xyzw(x, y, z, w).as_quat(),
             scale: Vec3::ONE,
         }
@@ -345,7 +353,7 @@ pub struct ShotInputs<'a> {
     pub look_offset_deg: f64,
     /// The region on screen and its fly.
     pub region: Option<(&'a RegionSpec, FlyState)>,
-    pub camera: &'a Transform,
+    pub camera: CameraShot,
     pub utc: UtcTime,
     pub build: &'a str,
     pub session_id: &'a str,
@@ -391,7 +399,7 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
             yaw_rad: f64::from(fly.yaw),
             pitch_rad: f64::from(fly.pitch),
         }),
-        camera: CameraShot::of(inputs.camera),
+        camera: inputs.camera,
         build_sha: env!("TIMEFLY_GIT_SHA").to_string(),
         build: inputs.build.to_string(),
         session_id: inputs.session_id.to_string(),
@@ -695,9 +703,9 @@ impl ShotSources<'_, '_> {
                 // Drawn in render space; saved in region-local metres.
                 let drawn = self.transforms.get(self.scene.as_ref()?.camera).ok()?;
                 let origin = self.origin.as_deref().copied().unwrap_or_default();
-                drawn.with_translation(origin.to_local(drawn.translation).as_vec3())
+                CameraShot::from_render(drawn, origin)
             }
-            ShotWorld::Globe => *self.globe_cameras.single().ok()?,
+            ShotWorld::Globe => CameraShot::of(self.globe_cameras.single().ok()?),
         };
         let window = self.windows.single().map_or(
             WindowShot {
@@ -719,7 +727,7 @@ impl ShotSources<'_, '_> {
             globe: self.flight.0,
             look_offset_deg: self.look.offset_deg,
             region: self.scene.as_ref().map(|s| (&s.grid.spec, *self.fly)),
-            camera: &camera,
+            camera,
             utc,
             build,
             session_id,
@@ -923,7 +931,7 @@ impl ShotRestore {
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct HeldCamera {
     pub world: ShotWorld,
-    pub transform: Transform,
+    pub camera: CameraShot,
 }
 
 /// The worlds a repro writes.
@@ -955,7 +963,7 @@ fn restore_shot(
     let pose = &restore.pose;
     let mut held = HeldCamera {
         world: pose.world,
-        transform: pose.camera.transform(),
+        camera: pose.camera,
     };
     match restore.stage {
         RestoreStage::WaitGlobe => {
@@ -989,8 +997,10 @@ fn restore_shot(
                     worlds.look.offset_deg = g.look_offset_deg;
                     if g.altitude_km < GLOBE_MIN_ALTITUDE_KM {
                         let chase = globe_chase_pose(&worlds.flight.0, g.look_offset_deg);
-                        held.transform = Transform::from_translation(chase.eye.as_vec3())
-                            .looking_at(chase.target.as_vec3(), chase.up.as_vec3());
+                        held.camera = CameraShot::of(
+                            &Transform::from_translation(chase.eye.as_vec3())
+                                .looking_at(chase.target.as_vec3(), chase.up.as_vec3()),
+                        );
                     }
                     worlds.globe_chase.reset();
                     commands.insert_resource(held);
@@ -1070,8 +1080,7 @@ fn hold_region_camera(
         && let Ok(mut camera) = transforms.get_mut(scene.camera)
     {
         let origin = origin.as_deref().copied().unwrap_or_default();
-        let at = origin.to_render(held.transform.translation.as_dvec3());
-        camera.set_if_neq(held.transform.with_translation(at));
+        camera.set_if_neq(held.camera.at_origin(origin));
     }
 }
 
@@ -1080,7 +1089,7 @@ fn hold_globe_camera(held: Res<HeldCamera>, mut cameras: Query<&mut Transform, W
         return;
     }
     for mut camera in &mut cameras {
-        camera.set_if_neq(held.transform);
+        camera.set_if_neq(held.camera.transform());
     }
 }
 
@@ -1212,7 +1221,7 @@ mod tests {
             globe,
             look_offset_deg: -std::f64::consts::PI,
             region: Some((&spec, fly)),
-            camera: &camera,
+            camera: CameraShot::of(&camera),
             utc: UtcTime::from_unix_millis(1_795_703_405_123),
             build: "0.1.0 (abc1234, release, aarch64-apple-darwin; system-spans)",
             session_id: "0123abcd",
@@ -1222,6 +1231,25 @@ mod tests {
                 scale_factor: 2.0,
             },
         })
+    }
+
+    #[test]
+    fn region_camera_round_trip_preserves_millimetres_after_recentring() {
+        let origin = RenderOrigin {
+            origin_m: bevy::math::DVec2::new(150_000.0, -150_000.0),
+        };
+        let draw = Transform::from_xyz(0.006, 9.0, -0.004);
+        let shot = CameraShot::from_render(&draw, origin);
+        let saved: CameraShot =
+            serde_json::from_str(&serde_json::to_string(&shot).unwrap()).unwrap();
+        assert_eq!(saved.at_origin(origin), draw);
+        let other = RenderOrigin {
+            origin_m: origin.origin_m + bevy::math::DVec2::splat(100.0),
+        };
+        assert_eq!(
+            saved.at_origin(other).translation,
+            origin.to_render(origin.to_local(draw.translation)) - Vec3::new(100.0, 0.0, 100.0)
+        );
     }
 
     #[test]
@@ -1584,7 +1612,7 @@ mod tests {
                 globe: app.world().resource::<GlobeFlightState>().0,
                 look_offset_deg: app.world().resource::<GlobeLook>().offset_deg,
                 region: None,
-                camera: &shot_camera,
+                camera: CameraShot::of(&shot_camera),
                 utc: UtcTime::from_unix_millis(0),
                 build: "test",
                 session_id: "test",
@@ -1712,7 +1740,7 @@ mod tests {
             );
             let held = *app.world().resource::<HeldCamera>();
             assert_eq!(held.world, ShotWorld::Region);
-            assert_eq!(held.transform, pose.camera.transform());
+            assert_eq!(held.camera, pose.camera);
         }
 
         #[test]

@@ -187,6 +187,33 @@ impl EcologyPass {
         }
     }
 
+    /// A wide source can win again beyond a narrower source, where propagating only
+    /// the local winner would lose it. Visit its finite band using the sweep's metric.
+    /// Minimum-width sources cannot regain a lead along a path after losing it.
+    fn seed_band(&mut self, r: usize, c: usize, d0: u32, band: u32) {
+        let n = self.res as usize;
+        self.relax_reach(r * n + c, d0, band);
+        if band <= (RIPARIAN_MIN_BAND_M * UNITS_PER_M) as u32 || d0 >= band {
+            return;
+        }
+        let radius = (band - d0)
+            .checked_div(self.straight)
+            .map_or(n, |v| v as usize)
+            .min(n);
+        for row in r.saturating_sub(radius)..=(r + radius).min(n - 1) {
+            let dy = r.abs_diff(row) as u64;
+            for col in c.saturating_sub(radius)..=(c + radius).min(n - 1) {
+                let dx = c.abs_diff(col) as u64;
+                let distance = u64::from(d0)
+                    + dx.min(dy) * u64::from(self.diagonal)
+                    + dx.abs_diff(dy) * u64::from(self.straight);
+                if distance < u64::from(band) {
+                    self.relax_reach(row * n + col, distance as u32, band);
+                }
+            }
+        }
+    }
+
     /// Relaxes texel `i` from its neighbour `j`, a step of `w` away, in both transforms.
     fn relax_from(&mut self, i: usize, j: usize, w: u32) {
         if self.dist[j] != FAR {
@@ -208,7 +235,7 @@ impl EcologyPass {
                 let d0 = (src.d0_m * UNITS_PER_M).round() as u32;
                 self.relax(i, d0);
                 if let Some(band_m) = src.band_m {
-                    self.relax_reach(i, d0, (band_m * UNITS_PER_M).round() as u32);
+                    self.seed_band(r, c, d0, (band_m * UNITS_PER_M).round() as u32);
                 }
             }
         }
@@ -907,6 +934,24 @@ mod tests {
         assert_eq!(want, 200);
         let got = f.ecology[centre][ECOLOGY_RIPARIAN];
         assert!(got.abs_diff(want) <= 1, "{got} against {want}");
+    }
+
+    #[test]
+    fn a_wide_river_reaches_land_on_the_far_side_of_a_stream() {
+        let mut f = flat(BiomeClass::HotDesert, VegetationEra::Modern, 0);
+        for r in 0..RES {
+            for (offset, half_width) in [(0, 100.0), (12, 7.5)] {
+                let i = (r * RES + RES / 2 + offset) as usize;
+                f.river[i] = encode_river(half_width, 0.0, 0.0, 0.0);
+                f.water_level_m[i] = f.elevation_m[i] + 1.0;
+            }
+        }
+        ecology_pass(&mut f);
+        let far_bank = (RES / 2 * RES + RES / 2 + 18) as usize;
+        assert_eq!(
+            f.ecology[far_bank][ECOLOGY_RIPARIAN],
+            byte(1.0 - smoothstep(0.0, 3000.0, 900.0))
+        );
     }
 
     /// The pass does not depend on which way the sweeps run: a field mirrored east to west gives

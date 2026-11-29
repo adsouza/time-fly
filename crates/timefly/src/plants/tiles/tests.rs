@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use timefly_core::terrain::blended_height_m;
 
 use bevy::asset::AssetPlugin;
 use bevy::render::storage::ShaderBuffer;
@@ -171,6 +172,38 @@ fn drawn_tags(app: &mut App) -> Vec<u32> {
         .filter(|(s, parent)| s.kind == ScatterKind::Plants && tiles.contains(&parent.parent()))
         .flat_map(|(s, _)| s.instances.iter().map(|i| i.tag).collect::<Vec<_>>())
         .collect()
+}
+
+#[test]
+fn a_high_camera_over_a_valley_still_needs_the_adjacent_ledge() {
+    let mut grid = region(
+        geo_to_render(latlon_to_geo(0.0, 0.0)),
+        YearsBp(0.0),
+        BiomeClass::Steppe,
+    );
+    let terrain = Arc::get_mut(&mut grid).unwrap();
+    terrain.apron.size_m = 51_200.0;
+    let field = &mut terrain.inner;
+    field.size_m = 25_600.0;
+    field.elevation_m.fill(0.0);
+    let camera = DVec3::new(0.0, 1000.0, 0.0);
+    let n = field.res as usize;
+    field.elevation_m[n / 2 * n + n / 2 + 1] = 1000.0;
+    assert_eq!(blended_height_m(&grid, 0.0, 0.0), 0.0);
+    assert_eq!(blended_height_m(&grid, 100.0, 0.0), 1000.0);
+    let tiles = needed_on_terrain(&grid, SizeClass::Shrub, 250.0, camera, DVec2::X);
+    let ix = (100.0 / class_tile_m(SizeClass::Shrub)).floor() as i64;
+    assert!(tiles.iter().any(|t| t.key.ix == ix && t.key.iz == 0));
+    assert!(
+        needed_on_terrain(
+            &grid,
+            SizeClass::Shrub,
+            250.0,
+            camera + DVec3::X * 2000.0,
+            DVec2::X
+        )
+        .is_empty()
+    );
 }
 
 #[test]

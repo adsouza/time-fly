@@ -451,12 +451,9 @@ impl ClimateGate<'_> {
         Some(settled)
     }
 
-    /// Gives up on the climate for the session (the session's one `warn`, `why`): the job
-    /// generates with today's biomes.
-    pub fn give_up(&mut self, wait: &mut ClimateWait, why: &str) {
-        if let Some(index) = self.index.as_mut() {
-            index.fail("data/climate", why);
-        }
+    /// The hop exhausted its own hold budget. Other jobs can still use these loads.
+    pub fn give_up(&self, wait: &mut ClimateWait, why: &str) {
+        warn!(reason = why, "region entered with today's biomes");
         wait.settled = Some(None);
     }
 
@@ -567,6 +564,51 @@ mod tests {
         .unwrap();
         edit(&mut v);
         serde_json::to_vec(&v).unwrap()
+    }
+
+    #[test]
+    fn a_hop_deadline_allows_the_next_region_to_use_climate() {
+        let manifest = Arc::new(ClimateManifest::parse(&manifest_json(|_| {})).unwrap());
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
+            .init_asset::<CpuGrid>()
+            .init_resource::<ClimateGridCache>()
+            .insert_resource(ClimateIndex {
+                state: ManifestState::Ready(manifest.clone()),
+                warned: false,
+            });
+        let server = app.world().resource::<AssetServer>().clone();
+        let mut grids = Assets::default();
+        let world = app.world_mut();
+        let mut params = bevy::ecs::system::SystemState::<ClimateGate>::new(world);
+        let mut first = ClimateWait::default();
+        let age = YearsBp(21_000.0);
+        params
+            .get_mut(world)
+            .unwrap()
+            .give_up(&mut first, "hop deadline");
+
+        // The session's grid loads complete after the first hop's deadline.
+        for file in &manifest.files {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/assets")
+                .join(file.path());
+            let bytes = std::fs::read(path).unwrap();
+            let grid = timefly_core::formats::read_tfgrid(&bytes).unwrap();
+            world
+                .resource_mut::<ClimateGridCache>()
+                .ready
+                .push((file.path(), Arc::new(grid)));
+        }
+        let mut gate = params.get_mut(world).unwrap();
+        assert!(matches!(
+            gate.region_climate(age, &mut first, &server, &mut grids, 1.0),
+            Some(None)
+        ));
+        assert!(matches!(
+            gate.region_climate(age, &mut ClimateWait::default(), &server, &mut grids, 1.0),
+            Some(Some(_))
+        ));
     }
 
     #[test]

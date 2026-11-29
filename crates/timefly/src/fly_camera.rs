@@ -73,7 +73,7 @@
 
 use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
-use timefly_core::terrain::{LodSettings, blended_surface_m};
+use timefly_core::terrain::LodSettings;
 use timefly_core::worldgen::generate::RegionGrid;
 
 use timefly_core::flight::altitudes::{
@@ -350,9 +350,9 @@ impl FlyState {
     /// surface at the centre (the higher of the ground and the water), looking north and pitched
     /// down [`START_PITCH_DEG`].
     pub fn start(grid: &RegionGrid) -> FlyState {
-        let ground = blended_surface_m(grid, 0.0, 0.0);
+        let ground = flight_surface_m(grid, &LodSettings::region(), 0.0, 0.0);
         FlyState {
-            pos_m: DVec3::new(0.0, f64::from(ground + CAMERA_START_ALTITUDE_M), 0.0),
+            pos_m: DVec3::new(0.0, ground + f64::from(CAMERA_START_ALTITUDE_M), 0.0),
             ..default()
         }
     }
@@ -445,10 +445,11 @@ pub fn fly_step_reporting(
     // is never stepped over; else long, each still floored.
     let mut bounce = state.bounce.as_dvec3();
     let mut since = state.since_bounce_s;
+    let descent = (velocity.y.min(0.0) + bounce.y.min(0.0)) * f64::from(dt);
     let among = obstacles
         .iter()
-        .any(|o| o.top_m() + f64::from(FLY_RADIUS_M) >= p.y);
-    let low = agl < LOW_SUBSTEP_AGL_M || among;
+        .any(|o| o.top_m() + f64::from(FLY_RADIUS_M) >= p.y + descent);
+    let low = f64::from(agl) + descent < f64::from(LOW_SUBSTEP_AGL_M) || among;
     let reach = (velocity.length() + bounce.length()) * f64::from(dt);
     let reach = if low {
         reach
@@ -691,10 +692,15 @@ fn step_fly(
 /// The surface the fly flies over and its camera keeps clear of (m): the higher of the drawn
 /// ground (LOD 0's triangles with every octave of detail relief,
 /// [`drawn_ground_m`](timefly_core::terrain::drawn_ground_m), "what the fly hits is what is
-/// drawn") and the drawn water ([`blended_surface_m`]).
+/// drawn") and any drawn water covering that point.
 pub fn flight_surface_m(grid: &RegionGrid, settings: &LodSettings, x_m: f64, z_m: f64) -> f64 {
     let ground = timefly_core::terrain::drawn_ground_m(grid, settings, x_m, z_m, 0);
-    f64::from(blended_surface_m(grid, x_m, z_m).max(ground))
+    let water = timefly_core::terrain::blended_water(grid, x_m, z_m);
+    if water.ribbon_m >= 0.0 && water.thickness_m > 0.0 {
+        f64::from(ground.max(water.level_m))
+    } else {
+        f64::from(ground)
+    }
 }
 
 /// The chase camera's glide, shared by the region and the globe: the eye's and the target's
@@ -1280,6 +1286,27 @@ mod tests {
         for along in &sliding {
             assert!(*along >= 0.8 * 2.0, "slid at {along} m/s of 2: {sliding:?}");
         }
+    }
+
+    #[test]
+    fn descending_across_a_trunk_top_bounces_before_passing_it() {
+        let state = FlyState {
+            pos_m: DVec3::new(0.0, 21.0, 2.0),
+            ..low(0.0, 2.0, 0.0)
+        };
+        let trunk = Obstacle::Capsule {
+            base_m: DVec3::ZERO,
+            height_m: 20.0,
+            radius_m: 0.25,
+        };
+        let (next, hit) = super::fly_step_reporting(
+            state,
+            input(Vec3::new(0.0, -1.0, -1.0), true, 0.1),
+            flat(0.0),
+            &[trunk],
+        );
+        assert!(hit.is_some());
+        assert!(next.pos_m.z > 0.0);
     }
 
     #[test]
@@ -2118,7 +2145,7 @@ mod tests {
         use crate::terrain::material::TerrainMaterial;
         use crate::terrain::view::{REGION_FOV_DEG, RegionCamera};
         use crate::ui::altitude::{Altitude, FlyAltitude};
-        use timefly_core::terrain::{blended_height_m, blended_water};
+        use timefly_core::terrain::{blended_height_m, blended_surface_m, blended_water};
 
         const STEP: std::time::Duration = std::time::Duration::from_micros(16_667);
 
@@ -2154,6 +2181,31 @@ mod tests {
                 apron: field(257, APRON_SIZE_M, height),
                 boulders: Vec::new(),
             })
+        }
+
+        #[test]
+        fn dry_flight_floor_follows_negative_detail_relief() {
+            let mut grid = grid(|_, _| 100.0);
+            Arc::get_mut(&mut grid)
+                .unwrap()
+                .inner
+                .ecology
+                .fill([0, 0, 255, 255]);
+            let settings = LodSettings::region();
+            let (x, ground) = (0..256)
+                .map(|i| {
+                    let x = f64::from(i);
+                    (
+                        x,
+                        timefly_core::terrain::drawn_ground_m(&grid, &settings, x, 0.0, 0),
+                    )
+                })
+                .find(|(_, h)| *h < 99.95)
+                .unwrap();
+            assert_eq!(
+                flight_surface_m(&grid, &settings, x, 0.0),
+                f64::from(ground)
+            );
         }
 
         fn app(grid: &Arc<RegionGrid>, fly: FlyState) -> App {
