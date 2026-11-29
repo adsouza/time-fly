@@ -2,6 +2,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::window::{PresentMode, WindowResolution};
+use timefly_core::deep_time::YearsBp;
 
 pub mod args;
 pub mod art;
@@ -56,6 +57,8 @@ use ui::bug_shot::{ShotPose, ShotRestore, ShotRestorePlugin};
 
 /// Reverse-DNS application ID, shared with `packaging/linux` and `packaging/flatpak`.
 pub const APP_ID: &str = "io.github.adsouza.TimeFly";
+
+const OPENING_AGE: YearsBp = YearsBp(65_000_000.0);
 
 /// The primary window for the launch arguments: `--window WxH` sets its size in logical pixels
 /// (bevy_winit creates a `LogicalSize`; the OS multiplies it by the display's scale factor),
@@ -232,9 +235,17 @@ pub fn app(session: &Session) -> App {
     app.insert_resource(terrain::TerrainOptions {
         dunes: !args.no_dunes,
     });
+    let bench = chosen_bench(&args, target_fps, exit_when_done);
+    let uses_default_opening = match &shot {
+        Some(shot) => shot.is_err(),
+        None => args.region.is_none(),
+    };
+    if bench.is_none() && uses_default_opening {
+        app.insert_resource(time::GlobeTime { years: OPENING_AGE });
+    }
     // The benches enter their own regions; a `--region` launch region is play or the scrub
     // bench's start.
-    match chosen_bench(&args, target_fps, exit_when_done) {
+    match bench {
         Some(ChosenBench::Region(config)) => {
             app.add_plugins(RegionBenchPlugin(config));
         }
