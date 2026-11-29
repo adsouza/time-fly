@@ -66,6 +66,9 @@ jobs:
       - name: No trace spans on wasm (ruling R29)
         run: tools/dev/test-check-wasm-spans.sh
 
+      - name: Test WebGPU shader diagnostics
+        run: node --test tools/dev/test-webgpu-capture.mjs
+
       - name: Build the WebGPU app
         run: cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 

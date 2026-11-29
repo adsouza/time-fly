@@ -161,6 +161,25 @@ pub fn save_log(shared: &Shared) -> Result<(), String> {
     set(&log_key(&id), newest_bytes(&text, MAX_LOG_BYTES))
 }
 
+/// Records browser shader diagnostics even if the renderer stops updating the app.
+pub(crate) fn install_webgpu_capture(shared: Arc<Shared>) {
+    #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/diagnostics/webgpu.js")]
+    extern "C" {
+        #[wasm_bindgen::prelude::wasm_bindgen(js_name = installWebGpuCapture)]
+        fn install_capture(report: &js_sys::Function);
+    }
+
+    let report = Closure::<dyn FnMut(String)>::new(move |details: String| {
+        error!(target: "timefly::diagnostics::webgpu", "{details}");
+        // A device error may already have triggered the recorder's flush and stopped rendering.
+        if let Err(e) = save_log(&shared) {
+            shared.eprint(&format!("Time Fly: could not save WebGPU diagnostics: {e}"));
+        }
+    })
+    .into_js_value();
+    install_capture(report.unchecked_ref());
+}
+
 /// Every 2 s while running.
 pub fn save_log_periodically(
     handle: Res<DiagnosticsHandle>,

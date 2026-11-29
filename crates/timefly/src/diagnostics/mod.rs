@@ -645,7 +645,10 @@ impl Plugin for DiagnosticsPlugin {
         }
         probe::add_windowed_probe(app, self.shared.args.diagnostics_probe);
         #[cfg(target_arch = "wasm32")]
-        app.add_systems(Update, session::web::save_log_periodically);
+        {
+            session::web::install_webgpu_capture(self.shared.clone());
+            app.add_systems(Update, session::web::save_log_periodically);
+        }
     }
 }
 
