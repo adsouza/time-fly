@@ -16,8 +16,9 @@
 // Rivers (ribbon below RIBBON_NONE_M): their ripples and white water scroll downstream along
 // the flow, two phases half a period apart (`flow_phase_weights`), so the water moves and never
 // pulses; rapids (`rapid_from_speed`) scroll faster, ripple harder and break white. Their tint
-// is silty brown when slow, clear when fast (`river_tint`). Lakes and the sea (ribbon at least
-// RIBBON_NONE_M) keep the swell, the swash and the shore's foam below.
+// is silty brown when slow, clear when fast (`river_tint`). A longer flow cycle carries surface
+// highlights downstream at two scales for low and high views. Lakes and the sea (ribbon at
+// least RIBBON_NONE_M) keep the swell, the swash and the shore's foam below.
 //
 // White water in rapids (Task 11c), only where `rapid` > 0:
 // - Standing waves: a normal-only pattern that holds still while the foam runs through it, its
@@ -45,7 +46,7 @@
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, WaterSample, blended_water, fog_position, texel_step, to_local,
 };
-import package::noise::{gradient_noise3, hash3};
+import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
     TAU, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, swash_amplitude_m, swash_level_m, swash_reach_factor,
     wave_phase, swell_spacing_weight,
@@ -130,6 +131,10 @@ const WHITE_WATER: vec3<f32> = vec3<f32>(0.8276, 0.8689, 0.8481);
 const RIVER_SPEED_MPS: vec2<f32> = vec2<f32>(0.05, 0.3);
 // A river's ripples' largest slope (before the rapids' gain).
 const RIVER_RIPPLE_SLOPE: f32 = 0.06;
+// The surface highlights have time to travel before fading into the next pattern. The period
+// divides the render clock's hourly wrap. The coarse pattern stays visible from higher up.
+const CURRENT_PERIOD_S: f32 = 8.0;
+const CURRENT_COARSE_SCALE_M: f32 = 40.0;
 // `GRAVITY_MPS2` in water.rs: the standing waves' wavelength is 2π v² / g.
 const GRAVITY_MPS2: f32 = 9.81;
 // `STANDING_WAVE_SLOPE` in water.rs: the standing waves' largest slope in a full rapid.
@@ -275,6 +280,35 @@ fn brush(xz: vec2<f32>, scale_m: f32, z: f32, seed: u32) -> f32 {
     let c = floor(q);
     let zc = floor(z);
     return gradient_noise3(vec3<i32>(i32(c.x), i32(c.y), i32(zc)), vec3<f32>(q - c, z - zc), seed);
+}
+
+// Blend two independently seeded patterns in noise-cell units. On a slow reach, blending nearby
+// samples of the same pattern would mostly hold it in place, since the weights counter its travel.
+fn current_pattern(xz: vec2<f32>, travel: vec2<f32>, phases: vec2<f32>, weights: vec2<f32>) -> f32 {
+    let a = xz - travel * phases.x;
+    let b = xz - travel * phases.y;
+    return dot(weights, vec2<f32>(
+        gradient_noise2(vec2<i32>(floor(a)), fract(a), 353u),
+        gradient_noise2(vec2<i32>(floor(b)), fract(b), 359u),
+    ));
+}
+
+fn current_highlights(xz: vec2<f32>, flow: vec2<f32>, speed: f32, footprint: f32, t: f32, jitter: f32) -> f32 {
+    let coarse = octave_weight(footprint, CURRENT_COARSE_SCALE_M);
+    if coarse <= 0.0 {
+        return 0.0;
+    }
+    let phases = fract(vec2<f32>(0.0, 0.5) + fract(t / CURRENT_PERIOD_S + jitter));
+    let weights = normalize(smoothstep(vec2<f32>(0.0), vec2<f32>(1.0), 1.0 - abs(2.0 * phases - 1.0)));
+    // Exaggerate surface motion for flight, with the greatest boost on slow lowland reaches.
+    let travel = flow * ((2.0 + 9.0 / (1.0 + speed)) * CURRENT_PERIOD_S);
+    var pattern = current_pattern(xz / CURRENT_COARSE_SCALE_M, travel / CURRENT_COARSE_SCALE_M, phases, weights);
+    let fine = octave_weight(footprint, look.flow.y);
+    if fine > 0.0 {
+        let detail = current_pattern(xz / look.flow.y, 0.4 * travel / look.flow.y, phases, weights);
+        pattern = mix(pattern, detail, 0.65 * fine);
+    }
+    return 0.20 * coarse * smoothstep(-0.12, 0.50, pattern);
 }
 
 // Standing waves at xz in water flowing along unit `dir`, wavelength `lambda` (m), their phase
@@ -478,10 +512,13 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // at xz - flow × phase × period for each of the two phases, faster in rapids. The phase is
     // jittered over 400 m so the restarts don't sweep the river in step.
     var flow_tilt = vec2<f32>(0.0);
+    var current = 0.0;
     var white = 0.0;
     if river {
-        let rapid = rapid_from_speed(length(w.flow));
+        let speed = length(w.flow);
+        let rapid = rapid_from_speed(speed);
         let jitter = brush(xz, 400.0, 0.0, 139u);
+        current = current_highlights(xz, w.flow, speed, footprint, t, jitter) * river_w * (1.0 - 0.65 * rapid);
         let weights = flow_phase_weights(t, jitter);
         let p = fract(t / look.flow.x + jitter);
         let q = fract(p + 0.5);
@@ -502,7 +539,6 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         flow_tilt = (weights.x * r0 + weights.y * r1) * RIVER_RIPPLE_SLOPE
             * (1.0 + RAPID_NORMAL_GAIN * rapid) * river_w;
         if rapid > 0.0 {
-            let speed = length(w.flow);
             let lambda = TAU * speed * speed / GRAVITY_MPS2;
             let ww = octave_weight(footprint, lambda);
             if ww > 0.0 {
@@ -583,7 +619,8 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let fresnel = f0 + (1.0 - f0) * pow(1.0 - cos_theta, 5.0);
     let r = reflect(-v, normal);
     let sky = mix(look.sky_horizon.rgb, look.sky_zenith.rgb, 1.0 - pow(1.0 - clamp(r.y, 0.0, 1.0), 3.0));
-    color = vec4<f32>(mix(color.rgb, sky, fresnel * (1.0 - foam)), 1.0);
+    let reflection = mix(fresnel, 1.0, current);
+    color = vec4<f32>(mix(color.rgb, sky, reflection * (1.0 - foam)), 1.0);
 
     var out: FragmentOutput;
     pbr_input.world_position = vec4<f32>(fog_position(params, pbr_input.world_position.xyz), 1.0);
