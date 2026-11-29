@@ -247,6 +247,11 @@ pub struct ScatterPool<M: Material = ScatterMaterial> {
     /// The set keeps drawing while being rewritten: the new target extends or truncates the
     /// one written, so the slots before the cursor already draw it.
     in_place: bool,
+    /// Sparse updates ([`with_sparse_updates`](Self::with_sparse_updates)): a new set rewrites
+    /// only the slots whose instance changed, all in the frame it arrives.
+    sparse: bool,
+    /// The slots a sparse retarget left to write.
+    dirty: Vec<usize>,
 }
 
 impl<M: Material> ScatterPool<M> {
@@ -268,6 +273,8 @@ impl<M: Material> ScatterPool<M> {
             end: 0,
             shown: 0,
             in_place: false,
+            sparse: false,
+            dirty: Vec::new(),
         }
     }
 
@@ -282,6 +289,15 @@ impl<M: Material> ScatterPool<M> {
     /// the plants' pools, whose sets change as the camera moves.
     pub fn with_update_limit(mut self, limit: usize) -> Self {
         self.update_limit = limit.max(1);
+        self
+    }
+
+    /// The pool rewriting, on a new set, only the slots whose instance changed, every one of them
+    /// in the frame the set arrives, so the set keeps drawing throughout: for sets whose owner
+    /// keeps instances in their slots (the plants', M4 Task 9), a change costs its changed slots,
+    /// not every slot after the first change.
+    pub fn with_sparse_updates(mut self) -> Self {
+        self.sparse = true;
         self
     }
 
@@ -320,6 +336,17 @@ impl<M: Material> ScatterPool<M> {
     /// two: one set is a prefix of the other (the slots past the shorter one only appear or
     /// hide), or every slot to rewrite fits in this frame's writes.
     fn retarget(&mut self, target: Arc<[ScatterInstance]>) {
+        if self.sparse {
+            // Every slot drawing an instance that differs, or that the new set no longer has.
+            let n = self.shown.max(target.len());
+            let drawn = |i: usize| (i < self.shown).then(|| self.target.get(i)).flatten();
+            self.dirty = (0..n).filter(|&i| drawn(i) != target.get(i)).collect();
+            self.end = n;
+            self.cursor = n;
+            self.in_place = true;
+            self.target = target;
+            return;
+        }
         let drawing = self.settled() || self.in_place;
         let common = self
             .target
@@ -564,12 +591,33 @@ pub fn add_scatter_systems(app: &mut App) {
 /// at its new place, and before visibility propagation, so the set's hidden state applies that
 /// frame too.
 pub fn add_scatter_pool_systems<M: Material>(app: &mut App) {
-    app.add_systems(
+    app.init_resource::<ScatterPoolStats<M>>().add_systems(
         PostUpdate,
         update_scatter_pools::<M>
             .before(TransformSystems::Propagate)
             .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
     );
+}
+
+/// What the last frame's [`update_scatter_pools`] of material `M` did: the slots it visited to
+/// write (spawned or rewritten), the slots whose drawn parts it changed, and how long it took.
+#[derive(Resource, Debug)]
+pub struct ScatterPoolStats<M: Material> {
+    pub slots_visited: usize,
+    pub slots_changed: usize,
+    pub ms: f64,
+    _material: std::marker::PhantomData<fn() -> M>,
+}
+
+impl<M: Material> Default for ScatterPoolStats<M> {
+    fn default() -> Self {
+        ScatterPoolStats {
+            slots_visited: 0,
+            slots_changed: 0,
+            ms: 0.0,
+            _material: std::marker::PhantomData,
+        }
+    }
 }
 
 /// Places each set's entity at its anchor in render space (only when that changes): every
@@ -599,7 +647,10 @@ pub fn update_scatter_pools<M: Material>(
         (&mut Transform, &mut MeshTag, &mut Mesh3d, &mut Visibility),
         With<ScatterSlot>,
     >,
+    mut stats: ResMut<ScatterPoolStats<M>>,
 ) {
+    let start = bevy::platform::time::Instant::now();
+    let (mut visited, mut changed) = (0usize, 0usize);
     for (entity, set, mut pool, mut visibility) in &mut pools {
         if !Arc::ptr_eq(&set.instances, &pool.target) {
             pool.retarget(set.instances.clone());
@@ -608,6 +659,34 @@ pub fn update_scatter_pools<M: Material>(
         if pool.target.is_empty() && !pool.slots.is_empty() {
             debug!(kind = ?set.kind, slots = pool.slots.len(), "scatter pool released");
             pool.release(&mut commands);
+        }
+        if pool.sparse {
+            let dirty = std::mem::take(&mut pool.dirty);
+            let existing = pool.slots.len();
+            if pool.target.len() > existing {
+                let writing = existing..pool.target.len();
+                while pool.slots.len() < pool.target.len() {
+                    pool.grow(&mut commands, entity, &writing);
+                }
+                visited += writing.len();
+                changed += writing.len();
+            }
+            for &slot in dirty.iter().filter(|&&i| i < existing) {
+                visited += 1;
+                let (t, tag, mesh, vis) = pool.drawn(pool.wanted(slot));
+                if let Ok((mut ct, mut ctag, mut cmesh, mut cvis)) = slots.get_mut(pool.slots[slot])
+                {
+                    let a = ct.set_if_neq(t);
+                    let b = ctag.set_if_neq(tag);
+                    let c = cmesh.set_if_neq(mesh);
+                    let d = cvis.set_if_neq(vis);
+                    changed += usize::from(a || b || c || d);
+                }
+            }
+            pool.shown = pool.target.len();
+            pool.in_place = false;
+            visibility.set_if_neq(Visibility::Inherited);
+            continue;
         }
         let writing = pool.cursor..(pool.cursor + pool.update_limit).min(pool.end);
         // Slots past the target's end only need hiding, and those were shown, so they exist.
@@ -619,13 +698,16 @@ pub fn update_scatter_pools<M: Material>(
         if pool.slots.len() > existing {
             debug!(kind = ?set.kind, from = existing, to = pool.slots.len(), "scatter pool grown");
         }
+        visited += writing.len();
+        changed += pool.slots.len().saturating_sub(existing).min(writing.len());
         for slot in writing.start..writing.end.min(existing) {
             let (t, tag, mesh, vis) = pool.drawn(pool.wanted(slot));
             if let Ok((mut ct, mut ctag, mut cmesh, mut cvis)) = slots.get_mut(pool.slots[slot]) {
-                ct.set_if_neq(t);
-                ctag.set_if_neq(tag);
-                cmesh.set_if_neq(mesh);
-                cvis.set_if_neq(vis);
+                let a = ct.set_if_neq(t);
+                let b = ctag.set_if_neq(tag);
+                let c = cmesh.set_if_neq(mesh);
+                let d = cvis.set_if_neq(vis);
+                changed += usize::from(a || b || c || d);
             }
         }
         pool.shown = pool.shown.max(needed);
@@ -640,6 +722,9 @@ pub fn update_scatter_pools<M: Material>(
             Visibility::Hidden
         });
     }
+    stats.slots_visited = visited;
+    stats.slots_changed = changed;
+    stats.ms = start.elapsed().as_secs_f64() * 1e3;
 }
 
 #[cfg(test)]
@@ -1266,6 +1351,54 @@ mod tests {
         );
         assert!(app.world().get::<ScatterPool>(set).unwrap().settled());
         assert_draws(&mut app, set, &fewer);
+    }
+
+    /// A sparse pool rewrites only the slots whose instance changed, in the frame the set
+    /// arrives, and keeps drawing: a swap-remove (one instance's slot takes the last one's) and an
+    /// append touch three slots of 6,000.
+    #[test]
+    fn a_sparse_pool_rewrites_only_changed_slots() {
+        let (mut app, set) = scatter_app();
+        let mut pool = app.world_mut().get_mut::<ScatterPool>(set).unwrap();
+        *pool = std::mem::replace(
+            &mut *pool,
+            ScatterPool::new(
+                vec![Handle::default()],
+                Handle::default(),
+                ScatterRange::Abrupt(1.0),
+            ),
+        )
+        .with_sparse_updates();
+        let all = instances(6_001, 12);
+        let first: Arc<[ScatterInstance]> = all[..6_000].into();
+        show(&mut app, set, &first);
+        app.update();
+        assert_draws(&mut app, set, &first);
+        // Instance 10 leaves (the last takes its slot), and instance 6,000 enters.
+        let mut next = first.to_vec();
+        next.swap_remove(10);
+        next.push(all[6_000]);
+        let next: Arc<[ScatterInstance]> = next.into();
+        show(&mut app, set, &next);
+        app.update();
+        let stats = app.world().resource::<ScatterPoolStats<ScatterMaterial>>();
+        assert_eq!(stats.slots_visited, 2, "slot 10 and slot 5,999");
+        assert_eq!(
+            *app.world().get::<Visibility>(set).unwrap(),
+            Visibility::Inherited
+        );
+        assert_draws(&mut app, set, &next);
+        // Shrinking hides the slots past the end; growing past the slots spawns.
+        let few: Arc<[ScatterInstance]> = next[..100].into();
+        show(&mut app, set, &few);
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<ScatterPoolStats<ScatterMaterial>>()
+                .slots_visited,
+            5_900
+        );
+        assert_draws(&mut app, set, &few);
     }
 
     #[test]

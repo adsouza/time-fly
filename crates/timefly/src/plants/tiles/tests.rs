@@ -680,6 +680,44 @@ fn drawn_state(app: &mut App) -> HashMap<u32, (f32, bool)> {
     out
 }
 
+/// Every plant pool's set, as its instances' tags.
+fn plant_sets(app: &mut App) -> HashMap<Entity, HashSet<u32>> {
+    let world = app.world_mut();
+    let mut q = world.query::<(Entity, &ScatterSet, &ScatterPool<PlantMaterial>)>();
+    q.iter(world)
+        .map(|(e, s, _)| (e, s.instances.iter().map(|i| i.tag).collect()))
+        .collect()
+}
+
+/// The instances that entered or left a plant pool's set between two frames' [`plant_sets`].
+fn membership_changes(
+    before: &HashMap<Entity, HashSet<u32>>,
+    after: &HashMap<Entity, HashSet<u32>>,
+) -> usize {
+    let empty = HashSet::new();
+    after
+        .keys()
+        .chain(before.keys())
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .map(|e| {
+            let (a, b) = (
+                before.get(e).unwrap_or(&empty),
+                after.get(e).unwrap_or(&empty),
+            );
+            a.symmetric_difference(b).count()
+        })
+        .sum()
+}
+
+/// The slots the plant pools visited in the last frame, and the time they took.
+fn pool_writes(app: &App) -> (usize, usize, f64) {
+    let s = app
+        .world()
+        .resource::<crate::scatter::ScatterPoolStats<PlantMaterial>>();
+    (s.slots_visited, s.slots_changed, s.ms)
+}
+
 /// Ruling R9-1: as the camera moves 0.1 m a frame, every plant whose fade is above 0 is in its
 /// pool's set, and a plant appears or disappears only inside its dither band (its fade then
 /// at most 0.05): no popping, however the prefixes grow and shrink. Placement stays the
@@ -725,10 +763,24 @@ fn instances_fade_continuously_as_the_camera_moves() {
     // Farther, in 5 m strides: the pools' prefixes grow ahead of the camera, so every plant
     // that shows is still held (past the prefixes' slack, a tenth of each tile's distance).
     let (mut regrown, mut bookkeeping) = (0, 0.0f64);
+    // Task re-review: a set change touches the slots of the instances that changed, not every
+    // slot after the first change.
+    let mut sets = plant_sets(&mut app);
+    let (mut stride_visits, mut stride_changes, mut stride_ms) = (0usize, 0usize, 0.0f64);
     for stride in 1..=40 {
         let x = 6.0 + 5.0 * f64::from(stride);
         place_camera(&mut app, x, 0.0, 30.0, DVec2::X);
         app.update();
+        let now = plant_sets(&mut app);
+        let changes = membership_changes(&sets, &now);
+        let (visited, _, ms) = pool_writes(&app);
+        assert!(
+            visited <= 2 * changes + 64,
+            "stride {stride}: {visited} slots visited for {changes} membership changes"
+        );
+        (stride_visits, stride_changes) = (stride_visits.max(visited), stride_changes.max(changes));
+        stride_ms = stride_ms.max(ms);
+        sets = now;
         let tiles = app.world().resource::<PlantTiles>();
         bookkeeping = bookkeeping.max(tiles.stream_ms() - tiles.place_ms());
         for (seed, &(fade, held)) in &drawn_state(&mut app) {
@@ -752,10 +804,25 @@ fn instances_fade_continuously_as_the_camera_moves() {
     // Cruising at 0.4 m a frame (24 m/s at 60 Hz, the speed 30 m up): the refreshes spread over
     // the frames, and everything that shows stays held.
     let mut cruising = 0.0f64;
+    let (mut cruise_visits, mut cruise_changes, mut cruise_ms) = (0usize, 0usize, 0.0f64);
+    let mut sets = plant_sets(&mut app);
     for frame in 1..=120 {
         let x = 206.0 + 0.4 * f64::from(frame);
         place_camera(&mut app, x, 0.0, 30.0, DVec2::X);
         app.update();
+        let now = plant_sets(&mut app);
+        let changes = membership_changes(&sets, &now);
+        let (visited, _, ms) = pool_writes(&app);
+        assert!(
+            visited <= 2 * changes + 64,
+            "cruising {frame}: {visited} slots visited for {changes} membership changes"
+        );
+        if frame > 10 {
+            (cruise_visits, cruise_changes) =
+                (cruise_visits.max(visited), cruise_changes.max(changes));
+            cruise_ms = cruise_ms.max(ms);
+        }
+        sets = now;
         let tiles = app.world().resource::<PlantTiles>();
         if frame > 10 {
             cruising = cruising.max(tiles.stream_ms() - tiles.place_ms());
@@ -768,5 +835,10 @@ fn instances_fade_continuously_as_the_camera_moves() {
         }
     }
     println!("worst bookkeeping cruising at 0.4 m a frame: {cruising:.3} ms");
+    println!(
+        "plant pool writes: strides worst {stride_visits} slots ({stride_changes} membership \
+         changes), {stride_ms:.3} ms; cruising worst {cruise_visits} slots ({cruise_changes} \
+         changes), {cruise_ms:.3} ms"
+    );
     assert_tiles_from(&app, &grid);
 }

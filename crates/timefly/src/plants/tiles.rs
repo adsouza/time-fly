@@ -80,9 +80,6 @@ pub const MAX_TILES_IN_FLIGHT: usize = 8;
 pub const AHEAD_PRIORITY: f64 = 1.5;
 /// Plant pools grow this many slots at a time (a tile holds tens to a few thousand plants).
 pub const PLANT_POOL_CHUNK: usize = 64;
-/// Plant pools rewrite every changed slot in the frame the set changes (sets change as the
-/// camera moves; a set never shows half-written, so it keeps drawing: no popping).
-pub const PLANT_POOL_UPDATE_LIMIT: usize = 1 << 20;
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here (boulders are Task 10's).
@@ -494,7 +491,7 @@ pub const CAP_REFRESH_M: f32 = 2.0;
 
 /// One pool of a placed tile: all its instances in thinning order (farthest reach first), their
 /// reaches, the distances its LOD draws over (3D, Bevy's range with its margins), and the set
-/// it draws now ([`PlacedPool::set_for`]).
+/// it draws now ([`PlacedPool::refresh`]), each member in a slot it keeps while it stays.
 #[derive(Debug)]
 pub struct PlacedPool {
     pub key: PoolKey,
@@ -504,31 +501,90 @@ pub struct PlacedPool {
     /// `[near, far]` (m): Bevy's visibility range of the pool's LOD, margins included.
     pub lod_m: [f32; 2],
     pub set: Arc<[ScatterInstance]>,
+    /// Each slot's instance (an index into `instances`)...
+    slots: Vec<u32>,
+    /// ...and each instance's slot ([`NO_SLOT`] when not in the set).
+    slot_of: Vec<u32>,
 }
 
+/// An instance in no slot.
+const NO_SLOT: u32 = u32::MAX;
+
 impl PlacedPool {
-    /// The instances that can show, within [`SET_SLACK_M`], for a camera at `camera` (relative
-    /// to the pool's anchor, m) under the cap distance `cap_m` (ruling R9-1, task review): along
-    /// the ground nearer than their reach and the cap, in 3D within the LOD's range. Instances
-    /// keep their thinning order. Only the reach-sorted prefix that can reach the tile at all
-    /// (`near_m`, the tile's nearest point along the ground) is looked at.
-    fn set_for(&self, camera: Vec3, cap_m: f32, near_m: f32) -> Vec<ScatterInstance> {
-        let candidates = self.reach.partition_point(|&r| r + SET_SLACK_M > near_m);
+    fn new(
+        key: PoolKey,
+        instances: Arc<[ScatterInstance]>,
+        reach: Vec<f32>,
+        lod_m: [f32; 2],
+    ) -> Self {
+        let n = instances.len();
+        PlacedPool {
+            key,
+            entity: Entity::PLACEHOLDER,
+            instances,
+            reach,
+            lod_m,
+            set: Arc::from([]),
+            slots: Vec::new(),
+            slot_of: vec![NO_SLOT; n],
+        }
+    }
+
+    /// Whether instance `k` can show, within [`SET_SLACK_M`], for a camera at `camera`
+    /// (relative to the pool's anchor, m) under the cap distance `cap_m` (ruling R9-1, task
+    /// review): along the ground nearer than its reach and the cap, in 3D within the LOD's
+    /// range.
+    fn can_show(&self, k: usize, camera: Vec3, cap_m: f32) -> bool {
+        let to = self.instances[k].translation - camera;
+        let along = to.xz().length();
+        let d3 = to.length();
         let [lo, hi] = self.lod_m;
-        self.instances[..candidates]
+        along < self.reach[k] + SET_SLACK_M
+            && along < cap_m + SET_SLACK_M
+            && d3 < hi + SET_SLACK_M
+            && d3 > lo - SET_SLACK_M
+    }
+
+    /// Updates the set to the instances that [can show](Self::can_show) for a camera at
+    /// `camera` (relative to the anchor), `near_m` along the ground from the tile's nearest
+    /// point (only the reach-sorted prefix that can reach the tile is looked at); true if it
+    /// changed. Members keep their slots: a leaving instance's slot takes the last slot's
+    /// instance and an entering one is appended, so a change rewrites at most two slots per
+    /// instance that enters or leaves (task re-review), with a sparse scatter pool.
+    fn refresh(&mut self, camera: Vec3, cap_m: f32, near_m: f32) -> bool {
+        let candidates = self.reach.partition_point(|&r| r + SET_SLACK_M > near_m);
+        let leaving: Vec<u32> = self
+            .slots
             .iter()
-            .zip(&self.reach)
-            .filter(|(i, reach)| {
-                let to = i.translation - camera;
-                let along = to.xz().length();
-                let d3 = to.length();
-                along < **reach + SET_SLACK_M
-                    && along < cap_m + SET_SLACK_M
-                    && d3 < hi + SET_SLACK_M
-                    && d3 > lo - SET_SLACK_M
-            })
-            .map(|(i, _)| *i)
-            .collect()
+            .copied()
+            .filter(|&k| (k as usize) >= candidates || !self.can_show(k as usize, camera, cap_m))
+            .collect();
+        for k in &leaving {
+            let slot = self.slot_of[*k as usize] as usize;
+            let last = self.slots.pop().expect("a member has a slot");
+            if slot < self.slots.len() {
+                self.slots[slot] = last;
+                self.slot_of[last as usize] = slot as u32;
+            }
+            self.slot_of[*k as usize] = NO_SLOT;
+        }
+        let mut entered = false;
+        for k in 0..candidates {
+            if self.slot_of[k] == NO_SLOT && self.can_show(k, camera, cap_m) {
+                self.slot_of[k] = self.slots.len() as u32;
+                self.slots.push(k as u32);
+                entered = true;
+            }
+        }
+        if leaving.is_empty() && !entered {
+            return false;
+        }
+        self.set = self
+            .slots
+            .iter()
+            .map(|&k| self.instances[k as usize])
+            .collect();
+        true
     }
 }
 
@@ -1045,17 +1101,13 @@ impl PlantTiles {
                         continue;
                     }
                     let range = plant_range(settings.tier, key.class, lod).visibility_range();
-                    let mut placed = PlacedPool {
-                        key: pool_key,
-                        entity: Entity::PLACEHOLDER,
-                        instances: instances.into(),
+                    let mut placed = PlacedPool::new(
+                        pool_key,
+                        instances.into(),
                         reach,
-                        lod_m: [range.start_margin.start, range.end_margin.end],
-                        set: Arc::from([]),
-                    };
-                    placed.set = placed
-                        .set_for((camera - anchor).as_vec3(), cap_m, near_m)
-                        .into();
+                        [range.start_margin.start, range.end_margin.end],
+                    );
+                    placed.refresh((camera - anchor).as_vec3(), cap_m, near_m);
                     let set = ScatterSet {
                         kind: ScatterKind::Plants,
                         instances: placed.set.clone(),
@@ -1077,7 +1129,7 @@ impl PlantTiles {
                                     plant_range(settings.tier, key.class, lod),
                                 )
                                 .with_chunk(PLANT_POOL_CHUNK)
-                                .with_update_limit(PLANT_POOL_UPDATE_LIMIT),
+                                .with_sparse_updates(),
                                 ChildOf(entity),
                             ))
                             .id(),
@@ -1227,9 +1279,7 @@ impl PlantTiles {
             let at = (camera3 - anchor).as_vec3();
             for pool in &mut t.pools {
                 work += pool.reach.partition_point(|&r| r + SET_SLACK_M > near);
-                let set = pool.set_for(at, cap, near);
-                if set[..] != pool.set[..] {
-                    pool.set = set.into();
+                if pool.refresh(at, cap, near) {
                     commands.entity(pool.entity).insert(ScatterSet {
                         kind: ScatterKind::Plants,
                         instances: pool.set.clone(),
