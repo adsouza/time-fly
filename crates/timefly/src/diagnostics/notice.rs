@@ -120,9 +120,8 @@ impl PendingNotice {
     }
 }
 
-/// Runs in `diagnostics::start`, before the `App` exists. Prints the notice to stderr, shows
-/// the system dialog (native, crash before the first frame) or the HTML overlay (web), and
-/// returns how it was shown plus the notice still to show in game, if any.
+/// Prints the notice to stderr and shows the native startup dialog when available.
+/// Returns the notice to show in game or on the web if it still needs to be displayed.
 pub(crate) fn before_app(shared: &Arc<Shared>) -> (NoticeRoute, Option<PendingNotice>) {
     let Some(previous) = shared.findings.previous.as_ref() else {
         return (NoticeRoute::None, None);
@@ -147,10 +146,12 @@ pub(crate) fn before_app(shared: &Arc<Shared>) -> (NoticeRoute, Option<PendingNo
     #[cfg(target_arch = "wasm32")]
     {
         let _ = during_startup;
-        web::show_overlay(shared, pending);
-        (NoticeRoute::WebOverlay, None)
+        (NoticeRoute::WebOverlay, Some(pending))
     }
 }
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) use web::show_web_notice;
 
 /// The system dialog. Returns whether the player answered it; `false` means it couldn't open
 /// and the in-game notice should be shown instead.
@@ -373,7 +374,8 @@ mod web {
     const PANEL_STYLE: &str = "max-width:560px;margin:16px;padding:20px;border-radius:8px;background:#1f1f24;color:#ebebeb";
     const ROW_STYLE: &str =
         "display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap";
-    const BUTTON_STYLE: &str = "padding:8px 14px;border:0;border-radius:6px;background:#3d3d47;color:#ebebeb;font:inherit;cursor:pointer";
+    const BUTTON_STYLE: &str = "padding:8px 14px;border:0;border-radius:6px;background:#3d3d47;color:#ebebeb;\
+        font:inherit;cursor:pointer;touch-action:manipulation";
 
     fn element(document: &Document, tag: &str, style: &str) -> Option<Element> {
         let element = document.create_element(tag).ok()?;
@@ -421,11 +423,26 @@ mod web {
         Some(button)
     }
 
-    /// Runs before the log subscriber exists, so a failure goes to [`Shared::problem`].
-    pub(super) fn show_overlay(shared: &Arc<Shared>, pending: PendingNotice) {
-        if build(shared, pending).is_none() {
+    /// Keep the page free to handle taps until the notice is dismissed. If the overlay cannot
+    /// be shown, let startup proceed without waiting for an action the player cannot take.
+    pub(crate) fn show_web_notice(
+        shared: Arc<Shared>,
+        pending: PendingNotice,
+        on_dismiss: impl FnOnce() + 'static,
+    ) {
+        let Some((overlay, dismiss)) = build(&shared, &pending) else {
             shared.problem("could not show the crash notice overlay".to_string());
-        }
+            on_dismiss();
+            return;
+        };
+        let button = dismiss.clone();
+        let callback = Closure::once_into_js(move || {
+            button.set_onclick(None);
+            overlay.remove();
+            pending.acknowledge(&shared);
+            on_dismiss();
+        });
+        dismiss.set_onclick(Some(callback.unchecked_ref()));
     }
 
     /// A panel with `text` only.
@@ -441,7 +458,7 @@ mod web {
         Some(())
     }
 
-    fn build(shared: &Arc<Shared>, pending: PendingNotice) -> Option<()> {
+    fn build(shared: &Arc<Shared>, pending: &PendingNotice) -> Option<(Element, HtmlElement)> {
         let document = web_sys::window()?.document()?;
         let overlay = element(&document, "div", OVERLAY_STYLE)?;
         let panel = element(&document, "div", PANEL_STYLE)?;
@@ -463,13 +480,11 @@ mod web {
             p.acknowledge(&sh);
             open_report_page(&sh, &p.report_url());
         })?;
-        let (p, sh) = (pending, shared.clone());
-        let o = overlay.clone();
-        let dismiss = button(&document, "Dismiss", move || {
-            p.acknowledge(&sh);
-            o.remove();
-        })?;
-        for b in [&download_log, &report, &dismiss] {
+        let dismiss: HtmlElement = element(&document, "button", BUTTON_STYLE)?
+            .dyn_into()
+            .ok()?;
+        dismiss.set_text_content(Some("Dismiss"));
+        for b in [&download_log, &report, dismiss.as_ref()] {
             row.append_child(b).ok()?;
         }
 
@@ -477,7 +492,7 @@ mod web {
         panel.append_child(&row).ok()?;
         overlay.append_child(&panel).ok()?;
         document.body()?.append_child(&overlay).ok()?;
-        Some(())
+        Some((overlay, dismiss))
     }
 }
 

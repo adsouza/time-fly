@@ -343,16 +343,24 @@ fn home() -> Home {
 /// Opens this session's diagnostics. Runs before the Bevy `App` exists; see the module docs.
 pub fn start(args: LaunchArgs) -> Session {
     let now = now_unix_millis();
-    start_session(
-        args,
-        now,
-        short_id(now),
-        #[cfg(target_arch = "wasm32")]
-        None,
-    )
+    let id = short_id(now);
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        start_session(args, now, id)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let session = start_session(args, now, id, None);
+        let pending = lock(&session.shared.pending_notice).take();
+        if let Some(pending) = pending {
+            notice::show_web_notice(session.shared.clone(), pending, || {});
+        }
+        session
+    }
 }
 
 /// Register this document's live lock before publishing its record to other tabs.
+/// Wait for any crash notice to close before running the browser app.
 #[cfg(target_arch = "wasm32")]
 pub fn start_web(args: LaunchArgs, run: impl FnOnce(Session) + 'static) {
     use wasm_bindgen::{JsCast, JsValue, closure::Closure, prelude::wasm_bindgen};
@@ -368,7 +376,13 @@ pub fn start_web(args: LaunchArgs, run: impl FnOnce(Session) + 'static) {
     let session_id = id.clone();
     let register = Closure::once_into_js(move |held: JsValue| {
         let held = held.dyn_into::<js_sys::Array>().ok();
-        run(start_session(args, now, session_id, held));
+        let session = start_session(args, now, session_id, held);
+        let pending = lock(&session.shared.pending_notice).take();
+        if let Some(pending) = pending {
+            notice::show_web_notice(session.shared.clone(), pending, move || run(session));
+        } else {
+            run(session);
+        }
     });
     with_session_locks(&id, register.unchecked_ref());
 }
