@@ -28,6 +28,7 @@
 //! `F2` toggles the wireframe view ([`TerrainSettings::wireframe`]).
 
 pub mod material;
+mod noise_quality;
 pub mod view;
 pub mod warmup;
 
@@ -55,6 +56,8 @@ use material::{
     TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
     surface_image, terrain_buffer_bytes, terrain_look, water_image, write_patch_slots,
 };
+pub(crate) use noise_quality::NoiseQuality;
+use noise_quality::update_noise_quality;
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
 /// The render layer of the terrain, the region camera and the region's sun (the globe uses
@@ -467,12 +470,14 @@ impl Plugin for TerrainCdlodPlugin {
 pub(crate) fn add_terrain_systems(app: &mut App) {
     add_render_origin(app);
     app.init_resource::<TerrainSettings>()
+        .init_resource::<NoiseQuality>()
         .add_systems(
             Update,
             (
                 sync_terrain_scene.in_set(TerrainSceneSystems),
                 toggle_wireframe,
                 sync_region_view.in_set(RegionViewSystems),
+                update_noise_quality,
             )
                 .chain(),
         )
@@ -866,6 +871,7 @@ fn update_patches(
     cameras: Query<&Transform, With<RegionCamera>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut patches: Query<(&TerrainPatch, &mut Visibility, &mut Aabb)>,
+    noise_quality: Res<NoiseQuality>,
 ) {
     let Some(mut scene) = scene else {
         return;
@@ -896,7 +902,8 @@ fn update_patches(
         .with_camera(camera)
         .with_ground(ground_m as f32)
         .with_wireframe(settings.wireframe)
-        .with_fog(&fly_view_ranges(fly.as_deref()));
+        .with_fog(&fly_view_ranges(fly.as_deref()))
+        .with_noise_reduction(noise_quality.reduction);
     let header_changed = cached.header != Some(params);
     let visibility_changed = cached.visible != Some(settings.visible);
     if !geometry_changed && !header_changed && !visibility_changed {

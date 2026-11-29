@@ -289,7 +289,7 @@ pub struct TerrainParams {
     pub inner: [f32; 4],
     /// `[size m, spacing m, resolution, blend end e1 m]`.
     pub apron: [f32; 4],
-    /// `[origin x cells, origin z cells, ground under the camera m, reserved]`: the render origin
+    /// `[origin x cells, origin z cells, ground under the camera m, noise reduction]`: the render origin
     /// in finest cells from the root's minimum corner (`RenderOrigin::cells`, as `u32` bits),
     /// from which the shader draws each vertex, and the ground's height under the camera
     /// (`super::ground_under_m`): the morph measures the camera's height above it, as the
@@ -350,13 +350,13 @@ impl TerrainParams {
     /// The same header with the render origin at `cells` (finest cells from the root's minimum
     /// corner, `RenderOrigin::cells`).
     pub fn with_origin(self, cells: [u32; 2]) -> TerrainParams {
-        let [_, _, ground, reserved] = self.origin;
+        let [_, _, ground, noise_reduction] = self.origin;
         TerrainParams {
             origin: [
                 f32::from_bits(cells[0]),
                 f32::from_bits(cells[1]),
                 ground,
-                reserved,
+                noise_reduction,
             ],
             ..self
         }
@@ -370,11 +370,17 @@ impl TerrainParams {
     /// The same header with the ground under the main camera at `ground_m` (m), the morph
     /// distance's vertical term `max(camera y − ground, 0)`.
     pub fn with_ground(self, ground_m: f32) -> TerrainParams {
-        let [x, z, _, reserved] = self.origin;
+        let [x, z, _, noise_reduction] = self.origin;
         TerrainParams {
-            origin: [x, z, ground_m, reserved],
+            origin: [x, z, ground_m, noise_reduction],
             ..self
         }
+    }
+
+    /// How far to fade out optional paint noise (0 for full detail, 1 to skip it).
+    pub(super) fn with_noise_reduction(mut self, reduction: f32) -> TerrainParams {
+        self.origin[3] = reduction;
+        self
     }
 
     /// The same header with the main camera at `camera` (render space).

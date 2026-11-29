@@ -276,8 +276,8 @@ fn octave_weight(footprint_m: f32, scale_m: f32) -> f32 {
 }
 
 // An octave that has fully faded out contributes zero without evaluating gradient noise.
-fn weighted_brush(xz: vec2<f32>, scale_m: f32, seed: u32, footprint_m: f32) -> f32 {
-    let weight = octave_weight(footprint_m, scale_m);
+fn weighted_brush(xz: vec2<f32>, scale_m: f32, seed: u32, footprint_m: f32, detail: f32) -> f32 {
+    let weight = octave_weight(footprint_m, scale_m) * detail;
     if weight <= 0.0 {
         return 0.0;
     }
@@ -296,9 +296,9 @@ fn planet_noise(p: vec3<f32>, scale_m: f32, seed: u32) -> f32 {
 }
 
 fn weighted_planet_noise(
-    p: vec3<f32>, scale_m: f32, seed: u32, footprint_m: f32, amplitude: f32,
+    p: vec3<f32>, scale_m: f32, seed: u32, footprint_m: f32, amplitude: f32, detail: f32,
 ) -> f32 {
-    let weight = octave_weight(footprint_m, scale_m);
+    let weight = octave_weight(footprint_m, scale_m) * detail;
     if weight <= 0.0 {
         return 0.0;
     }
@@ -412,7 +412,9 @@ struct Desert {
 }
 
 // xz is the region-local position, p its planet position; footprint the pixel's size (m).
-fn desert_at(xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32) -> Desert {
+fn desert_at(
+    xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32, fine_detail: f32, medium_detail: f32,
+) -> Desert {
     var d: Desert;
     let mask = planet_noise(p, look.patterns.x, 213u)
         + SAND_SEA_DETAIL * planet_noise(p, look.patterns.x / 3.0, 225u);
@@ -486,11 +488,11 @@ fn desert_at(xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32) -> Desert 
     // The stony plain: darker gravel patches (desert pavement) at 2.5 km and 700 m, and a
     // mottling at 150 m and 35 m.
     if d.sea < 1.0 {
-        let g = weighted_planet_noise(p, 2500.0, 239u, footprint, 1.0)
-            + weighted_planet_noise(p, 700.0, 241u, footprint, 0.35);
+        let g = weighted_planet_noise(p, 2500.0, 239u, footprint, 1.0, 1.0)
+            + weighted_planet_noise(p, 700.0, 241u, footprint, 0.35, medium_detail);
         d.gravel = smoothstep(-0.25, 0.45, g);
-        d.mottle = weighted_planet_noise(p, 150.0, 251u, footprint, 1.0)
-            + weighted_planet_noise(p, 35.0, 257u, footprint, 0.6);
+        d.mottle = weighted_planet_noise(p, 150.0, 251u, footprint, 1.0, fine_detail)
+            + weighted_planet_noise(p, 35.0, 257u, footprint, 0.6, fine_detail);
     }
     return d;
 }
@@ -540,13 +542,16 @@ fn close_range(
     snow: f32,
     relief: f32,
     canopy: f32,
+    noise_detail: f32,
 ) -> CloseRange {
     // Fading in with the pixel's footprint and, like the relief, with its LOD: only where some
     // relief is drawn (within about a kilometre of a low camera), which also bounds its cost.
     let fade = (1.0 - smoothstep(CLOSE_RANGE_FOOTPRINT_M.x, CLOSE_RANGE_FOOTPRINT_M.y, footprint))
         * relief;
-    if fade <= 0.0 {
-        return CloseRange(vec3<f32>(1.0), 0.0);
+    let shade = CANOPY_FLOOR_SHADE * cover * fade * canopy;
+    let noise_fade = fade * noise_detail;
+    if noise_fade <= 0.0 {
+        return CloseRange(vec3<f32>(1.0), shade);
     }
     let n64 = cell_octave_noise(cell, offset, CLOSE_RANGE_SHIFTS.x, CLOSE_RANGE_SEEDS.x);
     let fine_cell = f32(1u << CLOSE_RANGE_SHIFTS.y) * quad;
@@ -556,11 +561,8 @@ fn close_range(
     let value = sand * CLOSE_GRAIN * (0.35 * n64 + 0.65 * n16)
         + rock * CLOSE_SPECKLE * (0.3 * n64 + 0.7 * n16)
         + CLOSE_BRUSH * n16;
-    let k = fade * (1.0 - snow);
-    return CloseRange(
-        vec3<f32>(1.0) + k * (litter * CLOSE_LITTER + vec3<f32>(value)),
-        CANOPY_FLOOR_SHADE * cover * fade * canopy,
-    );
+    let k = noise_fade * (1.0 - snow);
+    return CloseRange(vec3<f32>(1.0) + k * (litter * CLOSE_LITTER + vec3<f32>(value)), shade);
 }
 
 // What `paint` returns: the albedo (linear), the snow cover (0..1, which lights differently),
@@ -589,11 +591,15 @@ fn paint(
     relief: f32,
     camera_distance: f32,
 ) -> Paint {
+    // Keep the large patterns in place. Fade the finer octaves first, then the medium ones.
+    let reduction = params.origin.w;
+    let fine_detail = 1.0 - smoothstep(0.0, 0.65, reduction);
+    let medium_detail = 1.0 - smoothstep(0.35, 1.0, reduction);
     // The class boundaries come from 1.85 km climate data and read as stair-steps; warping the
     // lookup with two noise scales turns them into ragged, brushy edges (the heights are not
     // warped, so the land and sea stay where the data put them).
     var warp = vec2<f32>(brush(xz, 3000.0, 101u), brush(xz, 3000.0, 103u)) * 1100.0;
-    let fine_warp_weight = octave_weight(footprint, 600.0);
+    let fine_warp_weight = octave_weight(footprint, 600.0) * medium_detail;
     if fine_warp_weight > 0.0 {
         warp += vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
             * fine_warp_weight;
@@ -612,10 +618,10 @@ fn paint(
     let shore = surf.flags.z;
     let barren = surf.flags.w;
 
-    let n2k = weighted_brush(xz, 2500.0, 5u, footprint);
-    let n400 = weighted_brush(xz, 400.0, 11u, footprint);
-    let n60 = weighted_brush(xz, 60.0, 23u, footprint);
-    let n9 = weighted_brush(xz, 9.0, 37u, footprint);
+    let n2k = weighted_brush(xz, 2500.0, 5u, footprint, 1.0);
+    let n400 = weighted_brush(xz, 400.0, 11u, footprint, medium_detail);
+    let n60 = weighted_brush(xz, 60.0, 23u, footprint, fine_detail);
+    let n9 = weighted_brush(xz, 9.0, 37u, footprint, fine_detail);
 
     // Canopy over ground in brushy patches: where the patch noise falls under the cover.
     // The mask stays soft and never quite closes, so forests keep a few glades and light.
@@ -668,7 +674,7 @@ fn paint(
         );
     }
     if desert_ground > 0.0 {
-        let desert = desert_at(xz, pp, footprint, slope);
+        let desert = desert_at(xz, pp, footprint, slope, fine_detail, medium_detail);
         let sea = desert.sea;
         dune_sea = desert_ground * sea;
         dune_gradient = desert.gradient;
@@ -714,7 +720,7 @@ fn paint(
     // and beaches), speckle on rock (slopes and strata), less under snow; the canopy floor's shade.
     let close = close_range(
         cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach),
-        max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance),
+        max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance), fine_detail,
     );
     c = c * close.factor * (1.0 - close.shade);
     var p: Paint;

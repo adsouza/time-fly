@@ -44,7 +44,7 @@ struct TerrainParams {
     apron: vec4<f32>,
     // xy: the render origin in finest-grid cells from the root's minimum corner (u32 bits,
     // `origin_cells`); z: the ground under the camera (m): the morph distance's vertical term is
-    // the camera's height above it, as the selection's is (M4 Task 2); w: reserved.
+    // the camera's height above it, as the selection's is (M4 Task 2); w: paint noise reduction.
     origin: vec4<f32>,
     // x > 0.5: wireframe view; y: fog start (m); z: fog scale (`ViewRanges` in
     // terrain/view.rs, see `fog_position`); w: the first shadow cascade's far bound (m), which

@@ -1,10 +1,13 @@
-//! Small translucent frame-rate, window-size and polygon-count readouts in the top-right corner.
+//! Top-right readouts for frame rate, window size, polygon count and adaptive noise reduction.
 //!
 //! The rate is frames over real seconds, refreshed every [`FPS_REFRESH_S`]: steady enough to
 //! read, and the text is re-laid out twice a second rather than every frame.
 
+use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+
+use crate::terrain::NoiseQuality;
 
 use super::polygons::{PolygonCount, add_polygon_count};
 use super::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, TEXT_COLOR};
@@ -39,6 +42,9 @@ struct WindowSizeText;
 #[derive(Component)]
 struct PolygonText;
 
+#[derive(Component)]
+struct SimplifiedNoiseStatus;
+
 /// Frames and real seconds counted since the last refresh.
 #[derive(Default)]
 struct FpsWindow {
@@ -53,7 +59,11 @@ impl Plugin for FpsOverlayPlugin {
     fn build(&self, app: &mut App) {
         add_polygon_count(app);
         app.add_systems(Startup, spawn_fps_overlay)
-            .add_systems(Update, (update_fps, update_window_size, update_polygons));
+            .add_systems(Update, (update_fps, update_window_size, update_polygons))
+            .add_systems(
+                PostUpdate,
+                update_noise_status.before(VisibilitySystems::VisibilityPropagate),
+            );
     }
 }
 
@@ -62,23 +72,33 @@ fn spawn_fps_overlay(mut commands: Commands) {
     commands.spawn((
         Name::new("FPS readout"),
         FpsText,
-        corner_readout(GUTTER_PX, GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX),
+        corner_readout(
+            "",
+            GUTTER_PX,
+            GUTTER_PX + CORNER_BUTTON_PX.x + CORNER_GAP_PX,
+        ),
     ));
     commands.spawn((
         Name::new("Window size readout"),
         WindowSizeText,
-        corner_readout(GUTTER_PX + row_step, GUTTER_PX),
+        corner_readout("", GUTTER_PX + row_step, GUTTER_PX),
     ));
     commands.spawn((
         Name::new("Polygon count readout"),
         PolygonText,
-        corner_readout(GUTTER_PX + 2.0 * row_step, GUTTER_PX),
+        corner_readout("", GUTTER_PX + 2.0 * row_step, GUTTER_PX),
+    ));
+    commands.spawn((
+        Name::new("Simplified noise status"),
+        SimplifiedNoiseStatus,
+        Visibility::Hidden,
+        corner_readout("Simplified noise", GUTTER_PX + 3.0 * row_step, GUTTER_PX),
     ));
 }
 
-fn corner_readout(top: f32, right: f32) -> impl Bundle {
+fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
     (
-        Text::new(""),
+        Text::new(label),
         TextFont::from_font_size(14.0),
         TextColor(TEXT_COLOR),
         // Each row matches the bug-shot button's height and centers its text.
@@ -96,6 +116,20 @@ fn corner_readout(top: f32, right: f32) -> impl Bundle {
         GlobalZIndex(10),
         Pickable::IGNORE,
     )
+}
+
+fn update_noise_status(
+    quality: Option<Res<NoiseQuality>>,
+    mut status: Query<&mut Visibility, With<SimplifiedNoiseStatus>>,
+) {
+    let visibility = if quality.is_some_and(|quality| quality.reduction > 0.0) {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    for mut status in &mut status {
+        status.set_if_neq(visibility);
+    }
 }
 
 fn update_window_size(
@@ -269,5 +303,37 @@ mod tests {
         app.update();
         assert_eq!(dimensions.single(app.world()).unwrap().1.0, "1280 x 720");
         assert_eq!(polygons.single(app.world()).unwrap().1.0, "1,234,567 polys");
+    }
+
+    #[test]
+    fn the_noise_status_appears_below_polygons_during_both_fades() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .init_resource::<NoiseQuality>();
+        app.update();
+        let world = app.world_mut();
+        let mut status =
+            world.query_filtered::<(&Node, &Text, &Visibility), With<SimplifiedNoiseStatus>>();
+        let mut polygons = world.query_filtered::<&Node, With<PolygonText>>();
+        let (node, text, visibility) = status.single(world).unwrap();
+        let polygons = polygons.single(world).unwrap();
+        assert_eq!(node.right, polygons.right);
+        assert_eq!(
+            node.top,
+            px(GUTTER_PX + 3.0 * (CORNER_BUTTON_PX.y + READOUT_GAP_PX))
+        );
+        assert_eq!(text.0, "Simplified noise");
+        assert_eq!(*visibility, Visibility::Hidden);
+
+        for (reduction, expected) in [
+            (0.1, Visibility::Inherited),
+            (1.0, Visibility::Inherited),
+            (0.1, Visibility::Inherited),
+            (0.0, Visibility::Hidden),
+        ] {
+            app.world_mut().resource_mut::<NoiseQuality>().reduction = reduction;
+            app.update();
+            assert_eq!(*status.single(app.world()).unwrap().2, expected);
+        }
     }
 }
