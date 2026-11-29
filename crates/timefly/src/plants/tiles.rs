@@ -598,6 +598,10 @@ pub struct PlantTiles {
     settled: bool,
     place_ms: f64,
     stream_ms: f64,
+    /// Test hook (ruling M-3): the time-boxed placement's work (each step and install) runs
+    /// this many times as long, as on a slower runner ([`slowed`]). 1 outside tests.
+    #[cfg(test)]
+    pub(crate) slowdown: u32,
 }
 
 impl Default for PlantTiles {
@@ -619,6 +623,8 @@ impl Default for PlantTiles {
             settled: false,
             place_ms: 0.0,
             stream_ms: 0.0,
+            #[cfg(test)]
+            slowdown: 1,
         }
     }
 }
@@ -988,6 +994,10 @@ fn place_budgeted(
 ) {
     let field = PlantField::new(&view.grid, view.settings);
     let mut worked = false;
+    #[cfg(test)]
+    let slowdown = tiles.slowdown;
+    #[cfg(not(test))]
+    let slowdown = 1;
     for t in needed {
         if worked && start.elapsed() >= budget {
             break;
@@ -997,7 +1007,9 @@ fn place_budgeted(
         };
         if !placer.done() {
             worked = true;
-            while !placer.step(&field, CELLS_PER_STEP) && start.elapsed() < budget {}
+            while !slowed(slowdown, || placer.step(&field, CELLS_PER_STEP))
+                && start.elapsed() < budget
+            {}
         }
         if placer.done()
             && (!worked || start.elapsed() < budget)
@@ -1005,9 +1017,26 @@ fn place_budgeted(
         {
             worked = true;
             let camera = view.camera_local_m;
-            tiles.install(commands, assets, settings, t.key, placer.finish(), camera);
+            slowed(slowdown, || {
+                tiles.install(commands, assets, settings, t.key, placer.finish(), camera);
+            });
         }
     }
+}
+
+/// Runs `work`, then, with a `slowdown` over 1 (a test hook, ruling M-3), spins for
+/// `slowdown − 1` times as long again: the work as a slower machine would take it.
+#[inline]
+fn slowed<T>(slowdown: u32, work: impl FnOnce() -> T) -> T {
+    let start = Instant::now();
+    let out = work();
+    if slowdown > 1 {
+        let until = Instant::now() + start.elapsed() * (slowdown - 1);
+        while Instant::now() < until {
+            std::hint::spin_loop();
+        }
+    }
+    out
 }
 
 impl PlantTiles {
