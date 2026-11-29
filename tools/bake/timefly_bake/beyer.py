@@ -248,6 +248,10 @@ def open_h5(rf: RangeFile):
         if rf.failure is not None and err is not rf.failure:
             raise rf.failure from err
         raise
+    finally:
+        # A failed read's traceback can retain h5py's file-access properties, which in turn
+        # retain the reader. Break that cycle so HDF5 can clean up before Python exits.
+        rf.failure = None
 
 
 def _get_json(url, opener):

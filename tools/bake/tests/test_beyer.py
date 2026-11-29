@@ -8,6 +8,7 @@ token is good for exactly one request.
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import threading
@@ -155,8 +156,19 @@ def beyer_server(tmp_path_factory):
     path = tmp_path_factory.mktemp("beyer") / "LateQuaternary_Environment.nc"
     beyer.write_synthetic_beyer(path, AGES)
     server = Figshare(path)
-    yield server
-    server.close()
+    # A server thread collecting an h5py object can wait on the lock held by the
+    # reader waiting for its HTTP response. Collect on the test thread after shutdown.
+    gc_was_enabled = gc.isenabled()
+    gc.disable()
+    try:
+        yield server
+    finally:
+        try:
+            server.close()
+        finally:
+            if gc_was_enabled:
+                gc.enable()
+                gc.collect()
 
 
 @pytest.fixture
@@ -192,6 +204,7 @@ def test_reader_refuses_past_the_fetch_cap(server):
     with pytest.raises(beyer.FetchCapError):
         with beyer.open_h5(rf) as h5:
             beyer.read_bio(h5, [0.0])
+    assert rf.failure is None
     assert beyer.MAX_FETCH_BYTES == 100_000_000
 
 

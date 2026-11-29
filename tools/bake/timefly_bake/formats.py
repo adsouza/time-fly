@@ -40,6 +40,7 @@ def write_tfgrid(path, kind: str, data: np.ndarray) -> None:
     Path(path).write_bytes(encode_tfgrid(kind, data))
 
 
+@traced
 def encode_tfgrid(kind: str, data: np.ndarray) -> bytes:
     """Encode a grid as its header and compressed payload."""
     if kind not in _KINDS:

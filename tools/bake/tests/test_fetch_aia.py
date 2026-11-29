@@ -171,6 +171,8 @@ def setup(tmp_path, monkeypatch):
     )
     monkeypatch.setitem(fetch._ISSUER_URLS, ("127.0.0.1", https.server_address[1]), aia_url)
     server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    # The certificate probe closes after the handshake without reading session tickets.
+    server_ctx.num_tickets = 0
     server_ctx.load_cert_chain(tmp_path / "leaf.pem", tmp_path / "leaf.key")  # leaf only
     https.socket = server_ctx.wrap_socket(https.socket, server_side=True)
     threads = [_serve(aia_httpd), _serve(https)]
