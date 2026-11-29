@@ -67,7 +67,7 @@ use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
 use crate::fly_camera::{
     BOOST, CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
-    fly_speed, keys_to_input,
+    flight_surface_m, fly_speed, keys_to_input,
 };
 use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook};
 use crate::plants::PlantTiles;
@@ -795,10 +795,13 @@ fn apply_action(
         NavAction::PlaceAfterChange { agl_m } => {
             if let Some(region) = region {
                 let ground = blended_surface_m(&region.grid, 0.0, 0.0);
-                let y = (ground + agl_m)
-                    .min(CAMERA_CEILING_M)
-                    .max(ground + FLY_CLEARANCE_M);
-                flies.fly.pos_m = DVec3::new(0.0, f64::from(y), 0.0);
+                let y = f64::from((ground + agl_m).min(CAMERA_CEILING_M)).max(fly_floor_m(
+                    Some(region),
+                    0.0,
+                    0.0,
+                    ground,
+                ));
+                flies.fly.pos_m = DVec3::new(0.0, y, 0.0);
             }
             flies.clearance.pending = true;
         }
@@ -839,7 +842,7 @@ fn apply_action(
                 let p = flies.fly.pos_m;
                 let y = (p.y + f64::from(dy))
                     .min(f64::from(CAMERA_CEILING_M))
-                    .max(f64::from(ease.ground_m + FLY_CLEARANCE_M));
+                    .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
                 if y != p.y {
                     flies.fly.pos_m.y = y;
                 }
@@ -865,11 +868,13 @@ fn apply_action(
             out.cancels.write(RegionPreloadCancelled);
         }
         NavAction::LiftTo { height_m } => {
-            let y = f64::from(
-                height_m
-                    .min(CAMERA_CEILING_M)
-                    .max(ease.ground_m + FLY_CLEARANCE_M),
-            );
+            let p = flies.fly.pos_m;
+            let y = f64::from(height_m.min(CAMERA_CEILING_M)).max(fly_floor_m(
+                region,
+                p.x,
+                p.z,
+                ease.ground_m,
+            ));
             if y != flies.fly.pos_m.y {
                 flies.fly.pos_m.y = y;
             }
@@ -902,9 +907,10 @@ fn apply_action(
             let y = flies.fly.pos_m.y;
             let agl = (y - f64::from(ease.ground_m)) as f32;
             let step = fly_speed(agl) * ease.dt_s;
+            let p = flies.fly.pos_m;
             let to = (y + f64::from((agl_m - agl).clamp(-step, step)))
                 .min(f64::from(CAMERA_CEILING_M))
-                .max(f64::from(ease.ground_m + FLY_CLEARANCE_M));
+                .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
             if to != y {
                 flies.fly.pos_m.y = to;
             }
@@ -962,6 +968,17 @@ fn wish_mps(keys: &crate::fly_camera::KeyInput, yaw: f32, agl_m: f32) -> Vec2 {
     };
     let boost = if keys.boost { BOOST } else { 1.0 };
     dir * fly_speed(agl_m) * boost
+}
+
+/// The fly's own floor at region-local `(x, z)` for navigation's moves of it (review fix
+/// round 1): the drawn surface the fly steps over ([`flight_surface_m`]: the drawn ground with
+/// its detail relief, or the water) plus [`FLY_CLEARANCE_M`]; over `ground_m` (the blended
+/// surface) with no region.
+fn fly_floor_m(region: Option<&ActiveRegion>, x: f64, z: f64, ground_m: f32) -> f64 {
+    let surface = region.map_or(f64::from(ground_m), |r| {
+        flight_surface_m(&r.grid, &timefly_core::terrain::LodSettings::region(), x, z)
+    });
+    surface + f64::from(FLY_CLEARANCE_M)
 }
 
 /// Resets the region chase camera's smoothing, so it starts at the new pose.

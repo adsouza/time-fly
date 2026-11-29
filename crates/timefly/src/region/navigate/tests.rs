@@ -3018,3 +3018,164 @@ fn placement_after_a_change_is_clear_of_obstacles() {
     assert!(fly.y > trunk.top_m(), "lifted over the trunk: {fly}");
     assert!(!app.world().resource::<PlacementClearance>().pending);
 }
+
+/// [`grid`] on rough ground (roughness and water fade 1): the drawn ground carries its whole
+/// detail relief, up to about ±2.4 m about the blended surface.
+fn rough_grid(center: RenderDir, snapshot: YearsBp, ground_m: f32) -> Arc<RegionGrid> {
+    let mut g = (*grid(center, snapshot, ground_m)).clone();
+    for f in [&mut g.inner, &mut g.apron] {
+        for e in f.ecology.iter_mut() {
+            *e = [0, 0, 255, 255];
+        }
+    }
+    Arc::new(g)
+}
+
+/// Review fix round 1 (Important 1): a snapshot change while skimming places the fly over the
+/// new centre at its old height above the ground, on rough ground, and on every frame of the
+/// fade (when the keys have no control, so nothing else floors it) the fly is above the drawn
+/// ground plus the clearance. (The centre is a corner of every relief octave's lattice, where
+/// the gradient noise is zero, so the drawn ground there is the blended one: this guards the
+/// placement and the fade, and `navigation_moves_floor_on_the_drawn_ground` the relief.)
+#[test]
+fn a_low_snapshot_change_keeps_the_fly_above_the_drawn_ground() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let centre = RenderDir(ON_PLATE);
+    let first = grid(centre, YearsBp(0.0), 500.0);
+    enter(&mut app, &first);
+    // Skimming 0.5 m up.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 500.5, 0.0);
+    set_time(&mut app, 100e6);
+    app.update();
+    let requests = app.world().resource::<Seen>().requests.clone();
+    assert_eq!(requests.len(), 1, "{requests:?}");
+    app.world_mut()
+        .resource_mut::<NextState<RegionState>>()
+        .set(RegionState::Generating);
+    for _ in 0..15 {
+        app.update();
+    }
+    let second = rough_grid(requests[0].era_dir, YearsBp(100e6), 1_100.0);
+    let settings = LodSettings::region();
+    let floor =
+        |p: DVec3| flight_surface_m(&second, &settings, p.x, p.z) + f64::from(FLY_CLEARANCE_M);
+    app.insert_resource(ActiveRegion {
+        grid: second.clone(),
+        frame: RegionFrame {
+            center: second.spec.center,
+        },
+    });
+    app.world_mut()
+        .resource_mut::<NextState<RegionState>>()
+        .set(RegionState::InRegion);
+    app.world_mut().write_message(RegionGenerated {
+        spec: second.spec,
+        millis: 1,
+        tiles_fetched: 0,
+        bytes_fetched: 0,
+        frames_fetched: 0,
+        fallback: false,
+        hydro_wait_ms: 0,
+        hydrology: false,
+    });
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: YearsBp(0.0),
+        to: YearsBp(100e6),
+        spec: second.spec,
+    });
+    let mut faded = 0;
+    for frame in 0..400 {
+        app.update();
+        let placed = matches!(phase(&app), NavPhase::ChangingSnapshot { placed: true, .. });
+        let fly = app.world().resource::<FlyState>().pos_m;
+        if placed || phase(&app) == NavPhase::Flying {
+            assert!(
+                fly.y >= floor(fly) - 1e-6,
+                "frame {frame}: the fly at {fly} is under the drawn floor {}",
+                floor(fly)
+            );
+            faded += usize::from(placed);
+        }
+        if phase(&app) == NavPhase::Flying {
+            break;
+        }
+    }
+    assert_eq!(phase(&app), NavPhase::Flying);
+    // The fade's placed frames at the tests' 0.1 s step.
+    assert!(faded >= 4, "the fade was checked on {faded} frames");
+}
+
+/// The first point on a line east from the centre of `grid` where its drawn ground stands
+/// more than `above` over the blended surface.
+fn relief_above(grid: &RegionGrid, above: f64) -> DVec3 {
+    use crate::fly_camera::flight_surface_m;
+    use timefly_core::terrain::LodSettings;
+    let settings = LodSettings::region();
+    (1..20_000)
+        .map(|k| DVec3::new(0.37 * f64::from(k), 0.0, 0.13 * f64::from(k)))
+        .find(|p| {
+            flight_surface_m(grid, &settings, p.x, p.z)
+                > f64::from(blended_surface_m(grid, p.x, p.z)) + above
+        })
+        .expect("rough ground has relief above its blended surface somewhere")
+}
+
+/// Review fix round 1 (Important 1): navigation's moves of the region's fly (an ease, a lift,
+/// a hop's return to its height) floor it on the drawn ground (its detail relief included)
+/// plus the clearance, not on the blended surface, which the relief can stand 0.5 m and more
+/// above.
+#[test]
+fn navigation_moves_floor_on_the_drawn_ground() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use bevy::ecs::system::RunSystemOnce;
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let g = rough_grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    let at = relief_above(&g, f64::from(FLY_CLEARANCE_M) + 0.2);
+    let floor =
+        flight_surface_m(&g, &LodSettings::region(), at.x, at.z) + f64::from(FLY_CLEARANCE_M);
+    let blended = f64::from(blended_surface_m(&g, at.x, at.z));
+    assert!(
+        floor > blended + f64::from(FLY_CLEARANCE_M) + 0.2,
+        "the hazard"
+    );
+    for action in [
+        NavAction::EaseFly {
+            vertical_mps: -1_000.0,
+        },
+        NavAction::LiftTo { height_m: 0.0 },
+        NavAction::ReturnToAgl { agl_m: 0.0 },
+    ] {
+        // Just over the blended surface's floor, inside the drawn bump.
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(at.x, blended + f64::from(FLY_CLEARANCE_M) + 0.01, at.z);
+        let ease = Ease {
+            region_shown: true,
+            dt_s: 0.1,
+            ground_m: blended as f32,
+        };
+        app.world_mut()
+            .run_system_once(
+                move |mut flies: Flies,
+                      mut out: NavWriters,
+                      mut time: ResMut<GlobeTime>,
+                      region: Option<Res<ActiveRegion>>| {
+                    apply_action(
+                        action,
+                        ease,
+                        region.as_deref(),
+                        None,
+                        &mut time,
+                        &mut flies,
+                        &mut out,
+                    );
+                },
+            )
+            .expect("the action runs");
+        let y = app.world().resource::<FlyState>().pos_m.y;
+        assert!(y >= floor - 1e-6, "{action:?}: {y} under {floor}");
+    }
+}

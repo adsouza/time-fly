@@ -29,7 +29,9 @@
 //!   into it, and with no bounce in the last [`BOUNCE_COOLDOWN_S`], it also bounces: a velocity
 //!   of [`BOUNCE_RESTITUTION`] times the speed in, along the normal, held in
 //!   [`FlyState::bounce`] and fading to nothing over [`BOUNCE_DECAY_S`] ([`bounce_share`]),
-//!   added to the player's motion; each bounce is reported ([`fly_step_reporting`]) and the shell
+//!   added to the player's motion, once per push (ruling R11-2: a further bounce off the same
+//!   obstacle waits until the keys stop pushing into it, [`FlyState::pushing`]); each bounce is
+//!   reported ([`fly_step_reporting`]) and the shell
 //!   sends it as [`FlyBumped`]. A substep the push-outs cannot resolve (wedged between two
 //!   obstacles) is undone, so the fly never ends inside one. Contacts never turn the fly. The
 //!   obstacles are the drawn trunks and boulders near it, [`NearObstacles`].
@@ -321,6 +323,11 @@ pub struct FlyState {
     /// Seconds since the last bounce began, held at [`BOUNCE_COOLDOWN_S`] once the cooldown is
     /// over (so a fly left alone settles to a fixed state).
     pub since_bounce_s: f32,
+    /// The obstacle the last bounce came off and its contact normal, while the player keeps
+    /// pushing into it (ruling R11-2, one bounce per push): it cannot bounce the fly again until
+    /// the keys' wish into that normal drops under [`BOUNCE_MIN_MPS`] (released or turned
+    /// away); until then a contact with it only slides or rests.
+    pub pushing: Option<(Obstacle, Vec3)>,
 }
 
 impl Default for FlyState {
@@ -331,6 +338,7 @@ impl Default for FlyState {
             pitch: -START_PITCH_DEG.to_radians(),
             bounce: Vec3::ZERO,
             since_bounce_s: BOUNCE_COOLDOWN_S,
+            pushing: None,
         }
     }
 }
@@ -415,38 +423,21 @@ pub fn fly_step_reporting(
     surface_m: impl Fn(f64, f64) -> f64,
     obstacles: &[Obstacle],
 ) -> (FlyState, Option<FlyBumped>) {
-    let dt = if input.dt_s.is_finite() {
-        input.dt_s.clamp(0.0, MAX_STEP_S)
-    } else {
-        0.0
-    };
-    let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * dt;
-    let yaw = state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn;
-    let pitch = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX)
-        .clamp(MIN_PITCH_DEG.to_radians(), MAX_PITCH_DEG.to_radians());
+    let dt = step_dt(&input);
+    let FlyWish {
+        yaw,
+        pitch,
+        velocity,
+        agl,
+    } = fly_wish(&state, &input, &surface_m);
+    let mut velocity = velocity;
     let p = state.pos_m;
 
-    // The direction asked for, in world axes: forward along the heading and strafing, both
-    // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
-    // Diagonals are no faster than a single key.
-    let m = input.move_local.clamp(Vec3::splat(-1.0), Vec3::ONE);
-    let heading = Quat::from_rotation_y(yaw);
-    let forward = heading * Vec3::NEG_Z;
-    let wish = heading * Vec3::X * m.x + Vec3::Y * m.y + forward * -m.z;
-    let wish = if wish.length_squared() > 1.0 {
-        wish.normalize()
-    } else {
-        wish
-    };
-    let boost = if input.boost { BOOST } else { 1.0 };
-    let agl = (p.y - surface_m(p.x, p.z)) as f32;
-    let speed = fly_speed(agl) * boost;
-    let mut velocity = wish.as_dvec3() * f64::from(speed);
-    if velocity.y > 0.0 {
-        let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
-            .clamp(f64::from(CEILING_MIN_EASE), 1.0);
-        velocity.y *= ease;
-    }
+    // One bounce per push (ruling R11-2): re-armed once the keys stop pushing into the last
+    // bounce's normal.
+    let mut pushing = state
+        .pushing
+        .filter(|(_, n)| -velocity.dot(n.as_dvec3()) >= f64::from(BOUNCE_MIN_MPS));
 
     // Substeps: short low down or among obstacles that reach the fly's height, so a thin trunk
     // is never stepped over; else long, each still floored.
@@ -501,9 +492,11 @@ pub fn fly_step_reporting(
                 velocity -= c.normal * velocity.dot(c.normal).min(0.0);
                 bounce -= c.normal * bounce.dot(c.normal).min(0.0);
                 let fast = into as f32 > BOUNCE_MIN_MPS;
-                if fast && since >= BOUNCE_COOLDOWN_S && bumped.is_none() {
+                let pushed = pushing.is_some_and(|(held, _)| held == *o);
+                if fast && since >= BOUNCE_COOLDOWN_S && bumped.is_none() && !pushed {
                     bounce = c.normal * into * f64::from(BOUNCE_RESTITUTION);
                     since = 0.0;
+                    pushing = Some((*o, c.normal.as_vec3()));
                     bumped = Some(FlyBumped {
                         surface: match o {
                             Obstacle::Capsule { .. } => BumpSurface::Wood,
@@ -535,9 +528,70 @@ pub fn fly_step_reporting(
             pitch,
             bounce: bounce.as_vec3(),
             since_bounce_s: since.min(BOUNCE_COOLDOWN_S),
+            pushing,
         },
         bumped,
     )
+}
+
+/// A step's frame time: `input.dt_s` within `0..=MAX_STEP_S` (0 when not finite).
+fn step_dt(input: &FlyInput) -> f32 {
+    if input.dt_s.is_finite() {
+        input.dt_s.clamp(0.0, MAX_STEP_S)
+    } else {
+        0.0
+    }
+}
+
+/// What a step's keys and drag ask for, before any contact: the new heading and view pitch,
+/// the velocity (region-local m/s) and the height above the surface it was reckoned at.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct FlyWish {
+    pub yaw: f32,
+    pub pitch: f32,
+    pub velocity: DVec3,
+    pub agl: f32,
+}
+
+/// [`FlyWish`] for `state` under `input` over `surface_m` (the start of [`fly_step`]).
+pub fn fly_wish(
+    state: &FlyState,
+    input: &FlyInput,
+    surface_m: &impl Fn(f64, f64) -> f64,
+) -> FlyWish {
+    let dt = step_dt(input);
+    let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * dt;
+    let yaw = state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn;
+    let pitch = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX)
+        .clamp(MIN_PITCH_DEG.to_radians(), MAX_PITCH_DEG.to_radians());
+    let p = state.pos_m;
+    // The direction asked for, in world axes: forward along the heading and strafing, both
+    // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
+    // Diagonals are no faster than a single key.
+    let m = input.move_local.clamp(Vec3::splat(-1.0), Vec3::ONE);
+    let heading = Quat::from_rotation_y(yaw);
+    let forward = heading * Vec3::NEG_Z;
+    let wish = heading * Vec3::X * m.x + Vec3::Y * m.y + forward * -m.z;
+    let wish = if wish.length_squared() > 1.0 {
+        wish.normalize()
+    } else {
+        wish
+    };
+    let boost = if input.boost { BOOST } else { 1.0 };
+    let agl = (p.y - surface_m(p.x, p.z)) as f32;
+    let speed = fly_speed(agl) * boost;
+    let mut velocity = wish.as_dvec3() * f64::from(speed);
+    if velocity.y > 0.0 {
+        let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
+            .clamp(f64::from(CEILING_MIN_EASE), 1.0);
+        velocity.y *= ease;
+    }
+    FlyWish {
+        yaw,
+        pitch,
+        velocity,
+        agl,
+    }
 }
 
 /// The share of a bounce's starting velocity it still adds, on average, from `t0` to `t1`
@@ -1216,21 +1270,41 @@ mod tests {
                 );
             }
         }
+        // Ruling R11-2: one bounce per push. Held forward against the trunk for 2 s (five
+        // cooldowns), it bounces once and then rests.
+        assert_eq!(bumps.len(), 1, "{bumps:?}");
         assert!(
-            bumps.len() >= 2,
-            "the fixture bounces more than once: {bumps:?}"
+            touching.is_some_and(|f| f < 40),
+            "the fixture reaches the trunk"
         );
-        for w in bumps.windows(2) {
-            let gap = (w[1] - w[0]) as f32 * DT;
-            assert!(
-                gap >= BOUNCE_COOLDOWN_S - 1e-3,
-                "bounces {gap} s apart: {bumps:?}"
-            );
+    }
+
+    /// Ruling R11-2: letting go (or turning away) re-arms the bounce, so pushing in again bounces
+    /// again.
+    #[test]
+    fn releasing_and_pressing_again_bounces_again() {
+        let t = trunk(0.0, -1.0, 0.2);
+        let mut s = low(0.0, 0.0, 0.0);
+        let mut bumps = Vec::new();
+        // In until the first bump; let go for half a second (the bounce carries it off); in
+        // again for a second.
+        let mut released_at = None;
+        for frame in 0..240 {
+            let throttle = match released_at {
+                None => 1.0,
+                Some(at) if frame < at + 30 => 0.0,
+                Some(_) => 1.0,
+            };
+            let (next, bump) = fly_step_reporting(s, forward(throttle), flat(0.0), &[t]);
+            s = next;
+            if bump.is_some() {
+                bumps.push(frame);
+                released_at.get_or_insert(frame + 1);
+            }
+            assert!(!t.holds(s.pos_m, R), "frame {frame}: inside");
         }
-        assert!(
-            bumps.len() as f32 <= 2.0 / BOUNCE_COOLDOWN_S + 1.0,
-            "{bumps:?}"
-        );
+        assert_eq!(bumps.len(), 2, "{bumps:?}");
+        assert!(bumps[1] > bumps[0] + 30, "{bumps:?}");
     }
 
     #[test]
@@ -1380,14 +1454,15 @@ mod tests {
     }
 
     /// One case of [`the_fly_never_ends_inside_an_obstacle`]: returns how many steps ended
-    /// touching an obstacle.
+    /// touching an obstacle and how many bounced. Every step it checks the step's state machine
+    /// (the bounce, its cooldown and its fade) as well as the geometry.
     #[expect(clippy::type_complexity, reason = "a proptest case's raw draws")]
     fn obstacle_case(
         (a, b, above, yaw): (f64, f64, f64, f32),
         trunks: Vec<(f64, f64, f32, f32)>,
         rocks: Vec<(f64, f64, f32, f64)>,
         steps: Vec<((f32, f32, f32), f32, f32, bool)>,
-    ) -> Result<usize, TestCaseError> {
+    ) -> Result<(usize, usize), TestCaseError> {
         let ground = hills(a, b);
         let mut obstacles = Vec::new();
         for (dx, dz, height, radius) in trunks {
@@ -1412,6 +1487,9 @@ mod tests {
             ..default()
         };
         let mut touching = 0;
+        let mut bounced = 0;
+        // Seconds since the last bounce, counted from the end of its step (`None` before one).
+        let mut since_bump: Option<f32> = None;
         for ((mx, my, mz), turn, dt_s, boost) in steps {
             let step = FlyInput {
                 move_local: Vec3::new(mx, my, mz),
@@ -1421,7 +1499,62 @@ mod tests {
                 dt_s,
                 confined: false,
             };
-            state = super::fly_step(state, step, &ground, &obstacles);
+            let before = state;
+            let (next, bump) = fly_step_reporting(before, step, &ground, &obstacles);
+            state = next;
+            // A contact never turns the fly: the heading and view are the obstacle-free step's.
+            let free = super::fly_step(before, step, &ground, &[]);
+            prop_assert_eq!((state.yaw, state.pitch), (free.yaw, free.pitch));
+            // The bounce's clock stops at the cooldown, and a faded bounce is gone.
+            prop_assert!(state.since_bounce_s <= BOUNCE_COOLDOWN_S, "{state:?}");
+            if state.since_bounce_s >= BOUNCE_DECAY_S {
+                prop_assert_eq!(state.bounce, Vec3::ZERO, "{:?}", state);
+            }
+            let dt = step.dt_s.clamp(0.0, MAX_STEP_S);
+            if let Some(bump) = bump {
+                bounced += 1;
+                // One bounce per push (ruling R11-2): never off the obstacle the last bounce
+                // came off while the keys still push into it.
+                let wish = fly_wish(&before, &step, &ground).velocity;
+                if let (Some((held, n)), Some((now, _))) = (before.pushing, state.pushing) {
+                    prop_assert!(
+                        held != now || -wish.dot(n.as_dvec3()) < f64::from(BOUNCE_MIN_MPS),
+                        "bounced again off {now:?} while pushing into it"
+                    );
+                }
+                // Bounces are a cooldown apart: the rest of the last bounce's step, the steps
+                // since and this one's time cover it.
+                if let Some(since) = since_bump {
+                    prop_assert!(
+                        since + dt >= BOUNCE_COOLDOWN_S - 1e-5,
+                        "bounces {} s apart",
+                        since + dt
+                    );
+                }
+                since_bump = Some(state.since_bounce_s);
+                // At most the restitution of the fastest it could have come in: the keys'
+                // speed (a faded bounce adds nothing once the cooldown is over).
+                let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
+                let fastest = fly_speed(agl) * if boost { BOOST } else { 1.0 };
+                prop_assert!(
+                    bump.speed_mps <= fastest * (1.0 + 1e-5),
+                    "{bump:?} vs {fastest}"
+                );
+                prop_assert!(
+                    state.bounce.length() <= BOUNCE_RESTITUTION * fastest * (1.0 + 1e-4),
+                    "{:?} from {fastest} m/s",
+                    state.bounce
+                );
+            } else {
+                // Between bounces it only fades (or loses what pushes into an obstacle).
+                prop_assert!(
+                    state.bounce.length() <= before.bounce.length() + 1e-6,
+                    "{:?} grew from {:?}",
+                    state.bounce,
+                    before.bounce
+                );
+                since_bump = since_bump.map(|s| s + dt);
+            }
             let p = state.pos_m;
             prop_assert!(p.is_finite(), "{state:?}");
             prop_assert!(
@@ -1434,7 +1567,30 @@ mod tests {
             }
             touching += usize::from(obstacles.iter().any(|o| o.contact(p, R + 1e-2).is_some()));
         }
-        Ok(touching)
+        Ok((touching, bounced))
+    }
+
+    /// The mutation check's shrunk case (review fix round 1): wedged between two overlapping
+    /// boulders, where the push-outs disagree, the substep is undone and the fly never ends
+    /// inside either (without the undo it ended 0.17 m inside the first).
+    #[test]
+    fn wedged_between_two_boulders_the_step_is_undone() {
+        let case = obstacle_case(
+            (-1.8317337051345801, 1.802816105327648, 0.0, -2.9510663),
+            vec![],
+            vec![
+                (0.0, 0.798836339664461, 1.9194275, -0.45021643758923735),
+                (0.0, 2.1533625677820343, 1.8928336, 0.0),
+            ],
+            vec![
+                ((0.0, 0.0, -0.6797439), 0.0, 0.08276266, true),
+                ((0.13866763, 0.0, -0.3362775), 0.0, 0.1050667, true),
+                ((0.0, 0.0, -0.8640012), 0.0, 0.046199564, false),
+                ((0.0, -0.5388592, -0.4286418), 0.0, 0.08990151, false),
+            ],
+        );
+        let (touching, _) = case.expect("never inside, never under the floor");
+        assert!(touching > 0, "the fly reaches the boulders");
     }
 
     /// The fly is never inside a trunk or a boulder and never below the floor, over random
@@ -1466,16 +1622,27 @@ mod tests {
             ),
         );
         let touching = std::sync::atomic::AtomicUsize::new(0);
-        let mut runner = TestRunner::new(Config::with_cases(400));
+        let bounced = std::sync::atomic::AtomicUsize::new(0);
+        // `source_file` so a failing case's seed is saved to `proptest-regressions` and replayed.
+        let mut runner = TestRunner::new(Config {
+            source_file: Some(file!()),
+            ..Config::with_cases(400)
+        });
         runner
             .run(&strategy, |(terrain, trunks, rocks, steps)| {
-                let n = obstacle_case(terrain, trunks, rocks, steps)?;
+                let (n, b) = obstacle_case(terrain, trunks, rocks, steps)?;
                 touching.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
+                bounced.fetch_add(b, std::sync::atomic::Ordering::Relaxed);
                 Ok(())
             })
             .unwrap();
         let touching = touching.into_inner();
-        println!("{touching} steps ended touching an obstacle");
+        let bounced = bounced.into_inner();
+        println!("{touching} steps ended touching an obstacle; {bounced} bounced");
+        assert!(
+            bounced > 100,
+            "only {bounced} bounces: the bounce rules are vacuous"
+        );
         assert!(
             touching > 1_000,
             "only {touching} contacts: the property is vacuous"

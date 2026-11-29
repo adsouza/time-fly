@@ -249,6 +249,9 @@ pub fn fly_scale(view_depth: f64, vfov_rad: f64) -> f64 {
 /// the fly climbs, until it meets M3's `max(CHASE_MIN_DISTANCE_M, CHASE_DISTANCE_PER_AGL × agl)`
 /// at 118 m and follows it above. Continuous.
 pub fn chase_distance_m(agl_m: f64) -> f64 {
+    // Never closer than `CHASE_NEAR_M`, whatever the height says (a fly a moment under the drawn
+    // ground, a NaN): review fix round 1.
+    let agl_m = if agl_m > 0.0 { agl_m } else { 0.0 };
     (CHASE_NEAR_M + CHASE_NEAR_PER_AGL * agl_m)
         .min(CHASE_MIN_DISTANCE_M.max(CHASE_DISTANCE_PER_AGL * agl_m))
 }
@@ -284,6 +287,16 @@ mod tests {
             assert!(d >= last && d - last < 0.01, "{agl}: {last} -> {d}");
             last = d;
         }
+    }
+
+    #[test]
+    fn the_chase_never_closes_below_its_near_distance() {
+        // Review fix round 1: a fly under the drawn ground (a negative height above it) must
+        // not bring the eye to the fly or past it.
+        for agl in [-0.5, -1.9, -2.0, -3.0, -100.0] {
+            assert_eq!(chase_distance_m(agl), CHASE_NEAR_M, "{agl}");
+        }
+        assert_eq!(chase_distance_m(f64::NAN), CHASE_NEAR_M);
     }
 
     #[test]
