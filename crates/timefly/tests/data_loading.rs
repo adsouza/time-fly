@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{TextureFormat, TextureViewDimension};
 use bevy::state::app::StatesPlugin;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadError, GlobeLoadState};
+use timefly::ui::status::{StatusText, StatusUiPlugin};
 use timefly_core::deep_time::slider_to_years;
 use timefly_core::geodynamics::PlateIndex;
 use timefly_core::surface::{FrameSelection, FrameSource};
@@ -79,6 +80,19 @@ fn load_failure(asset_root: &Path) -> String {
         .expect("a failed load records its error")
         .0
         .clone()
+}
+
+#[test]
+fn announces_preparation_before_globe_construction() {
+    let mut app = test_app(&tiny_root());
+    app.add_plugins(StatusUiPlugin).add_systems(
+        OnEnter(GlobeLoadState::Ready),
+        |text: Single<&Text, With<StatusText>>| {
+            assert_eq!(text.0, "Preparing the globe...");
+        },
+    );
+
+    assert_eq!(settle(&mut app), GlobeLoadState::Ready);
 }
 
 /// A copy of the tiny bake in a fresh asset root, to break on purpose.

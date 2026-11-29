@@ -44,7 +44,7 @@ pub enum GlobeLoadState {
     Failed,
 }
 
-/// The loaded globe data, inserted on entering [`GlobeLoadState::Ready`].
+/// The validated globe data, published before the transition to [`GlobeLoadState::Ready`].
 #[derive(Resource)]
 pub struct GlobeData {
     /// Which bake this is: manifest version and `manifest.json` hash.

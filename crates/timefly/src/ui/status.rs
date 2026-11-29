@@ -4,12 +4,14 @@
 //! Bevy's built-in font has ASCII glyphs only, so UI text uses three dots, not an ellipsis.
 
 use bevy::prelude::*;
+use bevy::ui::UiSystems;
 
 use super::{PANEL_COLOR, TEXT_COLOR};
-use crate::data::GlobeFrameLoadProgress;
+use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
 
 pub const LOADING_TEXT: &str = "Loading Earth's history...";
+const PREPARING_TEXT: &str = "Preparing the globe...";
 
 const BACKDROP: Color = Color::srgb(0.035, 0.04, 0.07);
 const FAILED_COLOR: Color = Color::srgb(1.0, 0.72, 0.62);
@@ -18,7 +20,7 @@ const FAILED_COLOR: Color = Color::srgb(1.0, 0.72, 0.62);
 pub fn status_message(status: &GlobeRenderStatus) -> Option<String> {
     match status {
         GlobeRenderStatus::LoadingData => Some(LOADING_TEXT.to_string()),
-        GlobeRenderStatus::PreparingGpu => Some("Preparing the globe...".to_string()),
+        GlobeRenderStatus::PreparingGpu => Some(PREPARING_TEXT.to_string()),
         GlobeRenderStatus::Interactive { .. } => None,
         GlobeRenderStatus::Failed(error) => Some(format!(
             "Time Fly could not show the globe.\n\n{error}\n\nThe session log has the details."
@@ -40,7 +42,8 @@ impl Plugin for StatusUiPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<GlobeRenderStatus>()
             .add_systems(Startup, spawn_status)
-            .add_systems(Update, show_status);
+            // Render the new message after the load poll, before scene construction next frame.
+            .add_systems(PostUpdate, show_status.before(UiSystems::Prepare));
     }
 }
 
@@ -86,15 +89,20 @@ fn spawn_status(mut commands: Commands) {
 
 fn show_status(
     status: Res<GlobeRenderStatus>,
+    data: Option<Res<GlobeData>>,
     progress: Option<Res<GlobeFrameLoadProgress>>,
     mut overlays: Query<&mut Node, With<StatusOverlay>>,
     mut texts: Query<(&mut Text, &mut TextColor), With<StatusText>>,
 ) {
-    if !status.is_changed() && !progress.as_ref().is_some_and(|p| p.is_changed()) {
+    if !status.is_changed()
+        && !data.as_ref().is_some_and(|data| data.is_added())
+        && !progress.as_ref().is_some_and(|p| p.is_changed())
+    {
         return;
     }
-    let message = match progress.as_deref() {
-        Some(p) if *status == GlobeRenderStatus::LoadingData && p.total > 0 => Some(format!(
+    let message = match (&*status, data.is_some(), progress.as_deref()) {
+        (GlobeRenderStatus::LoadingData, true, _) => Some(PREPARING_TEXT.to_string()),
+        (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => Some(format!(
             "{LOADING_TEXT}\n{} of {} globe files loaded",
             p.loaded, p.total
         )),
