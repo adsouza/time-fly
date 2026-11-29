@@ -24,7 +24,9 @@
 //!   variants' meshes in the same order, so an instance's shape (its seed's high bits) picks the
 //!   same variant in both; where a variant has no mesh of a material, its instances are left out
 //!   of that material's pool (the slot in its mesh list holds another variant's mesh, never
-//!   drawn). Pools come from a free list and grow [`PLANT_POOL_CHUNK`] slots at a time.
+//!   drawn). Every pool, the plants' and the boulders', is made by one helper
+//!   (`spawn_or_reuse_pool`): it comes from a free list keyed by its key and its material type,
+//!   and grows [`PLANT_POOL_CHUNK`] slots at a time.
 //! - **Ranges.** Each pool's range is dithered ([`plant_range`]): trees and shrubs draw their
 //!   full meshes out to the class's full-mesh range and their low LOD (cards) from there to the
 //!   class's range, sharing one crossfade band; ground plants one LOD out to their range.
@@ -48,6 +50,7 @@
 //! - **Reporting.** [`PlantsChanged`] once each time the tiles settle after a change: every
 //!   needed tile within its cap placed and every shown pool settled (for the benches).
 
+use std::any::TypeId;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use std::time::Duration;
@@ -79,8 +82,8 @@ pub use crate::plants::tier::{
 use crate::region::{GenMode, RegionSnapshotChanged};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::scatter::{
-    ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterSet,
-    ScatterWater, update_scatter_pools,
+    ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterRange,
+    ScatterSet, ScatterWater, update_scatter_pools,
 };
 use crate::terrain::material::palette_image;
 use crate::terrain::view::RegionCamera;
@@ -442,6 +445,9 @@ pub const CAP_REFRESH_M: f32 = 2.0;
 #[derive(Debug)]
 pub struct PlacedPool {
     pub key: PoolKey,
+    /// The type of its pool's material (`ScatterPool<M>`'s `M`): the free list hands a pool
+    /// back only to a pool of the same key and material type.
+    pub material: TypeId,
     pub entity: Entity,
     pub instances: Arc<[ScatterInstance]>,
     pub reach: Vec<f32>,
@@ -456,6 +462,17 @@ pub struct PlacedPool {
 
 /// An instance in no slot.
 const NO_SLOT: u32 = u32::MAX;
+
+/// Where a tile's new pools go ([`PlantTiles::spawn_or_reuse_pool`]): the tile's entity and
+/// anchor, and the camera (relative to the anchor), the class's cap distance and the tile's
+/// nearest point's distance their sets are first refreshed for.
+struct PoolSite {
+    tile: Entity,
+    anchor: DVec3,
+    camera: Vec3,
+    cap_m: f32,
+    near_m: f32,
+}
 
 /// How far along the ground a placed plant of `class` can show at all (m): a thinned class's
 /// [`drawn_reach_m`] from its thinning start `start_m`; a boulder's [`boulder_reach_m`] (on the
@@ -480,6 +497,7 @@ fn pool_scatter_kind(key: &PoolKey) -> ScatterKind {
 impl PlacedPool {
     fn new(
         key: PoolKey,
+        material: TypeId,
         instances: Arc<[ScatterInstance]>,
         reach: Vec<f32>,
         lod_m: [f32; 2],
@@ -487,6 +505,7 @@ impl PlacedPool {
         let n = instances.len();
         PlacedPool {
             key,
+            material,
             entity: Entity::PLACEHOLDER,
             instances,
             reach,
@@ -561,7 +580,8 @@ pub struct PlantTiles {
     grid: Option<Arc<RegionGrid>>,
     tiles: HashMap<TileKey, PlacedTile>,
     placing: HashMap<TileKey, Placing>,
-    free: HashMap<PoolKey, Vec<Entity>>,
+    /// Evicted pools by key and material type ([`PlacedPool::material`]).
+    free: HashMap<(PoolKey, TypeId), Vec<Entity>>,
     free_root: Option<Entity>,
     frame: u64,
     placed_count: u64,
@@ -1034,6 +1054,7 @@ impl PlantTiles {
         camera: DVec3,
     ) {
         let rect = key.rect();
+        let key_class = key.class;
         let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);
         let start = thin_start_m(settings.tier, key.class);
         let cap_m = match self.cap_m[key.class as usize] {
@@ -1084,51 +1105,31 @@ impl PlantTiles {
                 })
                 .collect();
             drawn.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.tag.cmp(&b.1.tag)));
+            let site = PoolSite {
+                tile: entity,
+                anchor,
+                camera: (camera - anchor).as_vec3(),
+                cap_m,
+                near_m,
+            };
             if kind == PlantKind::Boulder {
                 for lod in [PlantLod::Full, PlantLod::Low] {
-                    let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) =
-                        drawn.iter().copied().unzip();
-                    let range = plant_range(settings.tier, key.class, lod);
-                    let bevy_range = range.visibility_range();
-                    let pool_key = PoolKey {
+                    let key = PoolKey {
                         kind,
                         lod,
                         surface: PlantSurface::Solid,
                     };
-                    let mut placed = PlacedPool::new(
-                        pool_key,
-                        instances.into(),
-                        reach,
-                        [bevy_range.start_margin.start, bevy_range.end_margin.end],
-                    );
-                    placed.refresh((camera - anchor).as_vec3(), cap_m, near_m);
-                    let set = ScatterSet {
-                        kind: pool_scatter_kind(&pool_key),
-                        instances: placed.set.clone(),
-                    };
-                    let at = ScatterAnchor { local_m: anchor };
-                    placed.entity = match self.free.get_mut(&pool_key).and_then(Vec::pop) {
-                        Some(e) => {
-                            commands.entity(e).insert((set, at, ChildOf(entity)));
-                            e
-                        }
-                        None => commands
-                            .spawn((
-                                Name::new("Boulder pool"),
-                                set,
-                                at,
-                                ScatterPool::new(
-                                    assets.boulder_meshes(lod).to_vec(),
-                                    assets.boulder_material.clone(),
-                                    range,
-                                )
-                                .with_chunk(PLANT_POOL_CHUNK)
-                                .with_sparse_updates(),
-                                ChildOf(entity),
-                            ))
-                            .id(),
-                    };
-                    pools.push(placed);
+                    let range = plant_range(settings.tier, key_class, lod);
+                    let meshes = assets.boulder_meshes(lod).to_vec();
+                    let material = assets.boulder_material.clone();
+                    pools.push(self.spawn_or_reuse_pool(
+                        commands,
+                        &site,
+                        key,
+                        drawn.clone(),
+                        range,
+                        move || ScatterPool::new(meshes, material, range),
+                    ));
                 }
                 continue;
             }
@@ -1138,49 +1139,25 @@ impl PlantTiles {
                     let Some(v) = assets.meshes.get(&pool_key) else {
                         continue;
                     };
-                    let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) = drawn
+                    let shown: Vec<(f32, ScatterInstance)> = drawn
                         .iter()
                         .filter(|(_, i)| v.present[i.shape(PLANT_VARIANTS)])
                         .copied()
-                        .unzip();
-                    if instances.is_empty() {
+                        .collect();
+                    if shown.is_empty() {
                         continue;
                     }
-                    let range = plant_range(settings.tier, key.class, lod).visibility_range();
-                    let mut placed = PlacedPool::new(
+                    let range = plant_range(settings.tier, key_class, lod);
+                    let meshes = v.handles.clone();
+                    let material = assets.material(key_class, surface).clone();
+                    pools.push(self.spawn_or_reuse_pool(
+                        commands,
+                        &site,
                         pool_key,
-                        instances.into(),
-                        reach,
-                        [range.start_margin.start, range.end_margin.end],
-                    );
-                    placed.refresh((camera - anchor).as_vec3(), cap_m, near_m);
-                    let set = ScatterSet {
-                        kind: ScatterKind::Plants,
-                        instances: placed.set.clone(),
-                    };
-                    let at = ScatterAnchor { local_m: anchor };
-                    placed.entity = match self.free.get_mut(&pool_key).and_then(Vec::pop) {
-                        Some(e) => {
-                            commands.entity(e).insert((set, at, ChildOf(entity)));
-                            e
-                        }
-                        None => commands
-                            .spawn((
-                                Name::new("Plant pool"),
-                                set,
-                                at,
-                                ScatterPool::new(
-                                    v.handles.clone(),
-                                    assets.material(key.class, surface).clone(),
-                                    plant_range(settings.tier, key.class, lod),
-                                )
-                                .with_chunk(PLANT_POOL_CHUNK)
-                                .with_sparse_updates(),
-                                ChildOf(entity),
-                            ))
-                            .id(),
-                    };
-                    pools.push(placed);
+                        shown,
+                        range,
+                        move || ScatterPool::new(meshes, material, range),
+                    ));
                 }
             }
         }
@@ -1204,6 +1181,62 @@ impl PlantTiles {
             },
         );
         self.dirty = true;
+    }
+
+    /// One pool of a placed tile (the plants' and the boulders' alike): its instances `drawn`
+    /// (reach and instance, in thinning order) and the dithered `range` of its LOD, its set
+    /// refreshed for `site`'s camera, drawn by an evicted pool of the same key and material
+    /// type from the free list, or else by a new one from `new_pool` (grown
+    /// [`PLANT_POOL_CHUNK`] slots at a time, sparse updates), under the tile at its anchor.
+    fn spawn_or_reuse_pool<M: Material>(
+        &mut self,
+        commands: &mut Commands,
+        site: &PoolSite,
+        key: PoolKey,
+        drawn: Vec<(f32, ScatterInstance)>,
+        range: ScatterRange,
+        new_pool: impl FnOnce() -> ScatterPool<M>,
+    ) -> PlacedPool {
+        let (reach, instances): (Vec<f32>, Vec<ScatterInstance>) = drawn.into_iter().unzip();
+        let bevy_range = range.visibility_range();
+        let material = TypeId::of::<M>();
+        let mut placed = PlacedPool::new(
+            key,
+            material,
+            instances.into(),
+            reach,
+            [bevy_range.start_margin.start, bevy_range.end_margin.end],
+        );
+        placed.refresh(site.camera, site.cap_m, site.near_m);
+        let set = ScatterSet {
+            kind: pool_scatter_kind(&key),
+            instances: placed.set.clone(),
+        };
+        let at = ScatterAnchor {
+            local_m: site.anchor,
+        };
+        placed.entity = match self.free.get_mut(&(key, material)).and_then(Vec::pop) {
+            Some(e) => {
+                commands.entity(e).insert((set, at, ChildOf(site.tile)));
+                e
+            }
+            None => commands
+                .spawn((
+                    Name::new(if key.kind == PlantKind::Boulder {
+                        "Boulder pool"
+                    } else {
+                        "Plant pool"
+                    }),
+                    set,
+                    at,
+                    new_pool()
+                        .with_chunk(PLANT_POOL_CHUNK)
+                        .with_sparse_updates(),
+                    ChildOf(site.tile),
+                ))
+                .id(),
+        };
+        placed
     }
 
     /// Shows the tiles needed this frame and hides the rest (cached, or no longer needed).
@@ -1369,7 +1402,10 @@ impl PlantTiles {
                 let root = self.free_root(commands);
                 for pool in t.pools {
                     commands.entity(pool.entity).insert(ChildOf(root));
-                    self.free.entry(pool.key).or_default().push(pool.entity);
+                    self.free
+                        .entry((pool.key, pool.material))
+                        .or_default()
+                        .push(pool.entity);
                 }
                 commands.entity(t.entity).despawn();
                 self.dirty = true;

@@ -1106,3 +1106,57 @@ fn field_boulder_pools_rewrite_only_changed_slots_and_keep_drawing() {
         .unwrap();
     assert!(p.settled());
 }
+
+/// Evicted pools are reused (review fix, Task 10): as the camera moves on, new tiles take pools
+/// from the free list, the plants' and the boulders' alike, and every pool, new or reused, is of
+/// its key's material type, with its key's meshes and material: a boulder pool is never handed a
+/// plant-material pool, nor the reverse.
+#[test]
+fn evicted_pools_are_reused_only_for_their_own_key_and_material() {
+    let mut app = plant_app(GenMode::Parallel);
+    let grid = outcrops();
+    enter(&mut app, &grid);
+    // Pool entity -> the tile it last served.
+    let mut served: HashMap<Entity, TileKey> = HashMap::new();
+    let (mut boulder_reuses, mut plant_reuses) = (0, 0);
+    for step in 0..5 {
+        place_camera(&mut app, 1_500.0 * f64::from(step), 0.0, 2.0, DVec2::X);
+        settle(&mut app, 4_000);
+        let world = app.world();
+        let assets = world.resource::<PlantAssets>();
+        for t in world.resource::<PlantTiles>().placed() {
+            for p in &t.pools {
+                let plant = world.get::<ScatterPool<PlantMaterial>>(p.entity);
+                let rock = world.get::<ScatterPool<ScatterMaterial>>(p.entity);
+                if p.key.kind == PlantKind::Boulder {
+                    assert!(plant.is_none(), "{:?} on a plant-material pool", p.key);
+                    let pool = rock.expect("a scatter-material pool");
+                    assert_eq!(p.material, std::any::TypeId::of::<ScatterMaterial>());
+                    assert_eq!(pool.meshes(), assets.boulder_meshes(p.key.lod));
+                    assert_eq!(pool.material(), assets.boulder_material());
+                } else {
+                    assert!(rock.is_none(), "{:?} on a scatter-material pool", p.key);
+                    let pool = plant.expect("a plant-material pool");
+                    assert_eq!(p.material, std::any::TypeId::of::<PlantMaterial>());
+                    assert_eq!(pool.meshes(), assets.pool_meshes(&p.key).unwrap().0);
+                    assert_eq!(pool.material(), assets.material(t.key.class, p.key.surface));
+                }
+                if let Some(old) = served.insert(p.entity, t.key)
+                    && old != t.key
+                {
+                    if p.key.kind == PlantKind::Boulder {
+                        boulder_reuses += 1;
+                    } else {
+                        plant_reuses += 1;
+                    }
+                }
+            }
+        }
+    }
+    println!("pools reused: {boulder_reuses} boulder, {plant_reuses} plant");
+    assert!(
+        boulder_reuses > 10 && plant_reuses > 10,
+        "{boulder_reuses} {plant_reuses}"
+    );
+    assert_tiles_from(&app, &grid);
+}
