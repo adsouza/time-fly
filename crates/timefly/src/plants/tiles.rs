@@ -80,6 +80,9 @@ pub const MAX_TILES_IN_FLIGHT: usize = 8;
 pub const AHEAD_PRIORITY: f64 = 1.5;
 /// Plant pools grow this many slots at a time (a tile holds tens to a few thousand plants).
 pub const PLANT_POOL_CHUNK: usize = 64;
+/// Plant pools rewrite every changed slot in the frame the set changes (sets change as the
+/// camera moves; a set never shows half-written, so it keeps drawing: no popping).
+pub const PLANT_POOL_UPDATE_LIMIT: usize = 1 << 20;
 /// Placed tiles kept per class: this many times the class's needed set.
 pub const CACHE_FACTOR: usize = 2;
 /// The classes streamed here (boulders are Task 10's).
@@ -458,6 +461,10 @@ pub struct PlacedTile {
     /// Every plant's reach ([`drawn_reach_m`]), region-local `(x, z)` and seed, farthest reach
     /// first: the plants that can show from a distance are a prefix.
     pub reach: Vec<(f32, DVec2, u32)>,
+    /// Where the camera was (region-local, m) and the class's cap distance when the pools' sets
+    /// were last refreshed.
+    pub refreshed_at: DVec3,
+    pub refreshed_cap_m: f32,
     /// The frame it was last needed in.
     pub last_needed: u64,
     pub shown: bool,
@@ -468,29 +475,60 @@ pub struct PlacedTile {
     pub order: u64,
 }
 
-/// One pool of a placed tile: its instances in thinning order (farthest reach first) and their
-/// reaches, and how many of them its set holds now (a prefix: those that can show from the
-/// tile's nearest point, with some slack).
+/// A pool's set holds every instance within this slack (m) of showing from the camera's place
+/// at its tile's last refresh, so it holds whatever shows until the camera has moved this far
+/// (less any growth of the cap distance), and an instance leaves it only far past its fade.
+pub const SET_SLACK_M: f32 = 8.0;
+/// A tile's sets are refreshed, within the frame's [`REFRESH_WORK`], once the camera has moved
+/// this far (m, in 3D) since the tile's last refresh...
+pub const REFRESH_M: f64 = 2.0;
+/// ...and in the frame it has moved this far, whatever the work: with [`CAP_REFRESH_M`], still
+/// inside [`SET_SLACK_M`] (no instance that shows is ever missing from its set).
+pub const REFRESH_DEADLINE_M: f64 = 5.0;
+/// The instances a frame's soft refreshes may look at (deadline refreshes and cap changes are
+/// not counted against it), so the work spreads over the frames as the camera moves.
+pub const REFRESH_WORK: usize = 8_192;
+/// A cap distance changed by more than this (m) refreshes the class's sets: grown, so what now
+/// shows is held; shrunk, so what the cap fades out leaves the sets (task review).
+pub const CAP_REFRESH_M: f32 = 2.0;
+
+/// One pool of a placed tile: all its instances in thinning order (farthest reach first), their
+/// reaches, the distances its LOD draws over (3D, Bevy's range with its margins), and the set
+/// it draws now ([`PlacedPool::set_for`]).
 #[derive(Debug)]
 pub struct PlacedPool {
     pub key: PoolKey,
     pub entity: Entity,
     pub instances: Arc<[ScatterInstance]>,
     pub reach: Vec<f32>,
-    pub shown: usize,
+    /// `[near, far]` (m): Bevy's visibility range of the pool's LOD, margins included.
+    pub lod_m: [f32; 2],
+    pub set: Arc<[ScatterInstance]>,
 }
 
 impl PlacedPool {
-    /// How many instances the set should hold for a camera `near_m` from the tile's nearest
-    /// point, if that differs from what it holds: every instance that can show (reach beyond
-    /// `near_m`) and those that soon may (beyond `0.9 near_m`); and it is cut back only once it
-    /// holds more than those that can show from `1.25 near_m` plus 32.
-    fn wanted(&self, near_m: f32) -> Option<usize> {
-        let count = |d: f32| self.reach.partition_point(|&r| r > d);
-        let need = count(near_m);
-        let roomy = count(1.25 * near_m) + 32;
-        let target = count(0.9 * near_m).max(need);
-        (target != self.shown && (need > self.shown || self.shown > roomy)).then_some(target)
+    /// The instances that can show, within [`SET_SLACK_M`], for a camera at `camera` (relative
+    /// to the pool's anchor, m) under the cap distance `cap_m` (ruling R9-1, task review): along
+    /// the ground nearer than their reach and the cap, in 3D within the LOD's range. Instances
+    /// keep their thinning order. Only the reach-sorted prefix that can reach the tile at all
+    /// (`near_m`, the tile's nearest point along the ground) is looked at.
+    fn set_for(&self, camera: Vec3, cap_m: f32, near_m: f32) -> Vec<ScatterInstance> {
+        let candidates = self.reach.partition_point(|&r| r + SET_SLACK_M > near_m);
+        let [lo, hi] = self.lod_m;
+        self.instances[..candidates]
+            .iter()
+            .zip(&self.reach)
+            .filter(|(i, reach)| {
+                let to = i.translation - camera;
+                let along = to.xz().length();
+                let d3 = to.length();
+                along < **reach + SET_SLACK_M
+                    && along < cap_m + SET_SLACK_M
+                    && d3 < hi + SET_SLACK_M
+                    && d3 > lo - SET_SLACK_M
+            })
+            .map(|(i, _)| *i)
+            .collect()
     }
 }
 
@@ -757,8 +795,7 @@ fn stream_plant_tiles(
                 Placing::Steps(_) => true,
             });
             for (key, plants) in finished {
-                let near = near_of(&needed, key);
-                tiles.install(&mut commands, &assets, &settings, key, plants, near);
+                tiles.install(&mut commands, &assets, &settings, key, plants, camera);
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -791,8 +828,7 @@ fn stream_plant_tiles(
     // bookkeeping below.
     let placed_for = start.elapsed();
     tiles.show_needed(&mut commands);
-    let camera_xz = DVec2::new(camera.x, camera.z);
-    tiles.thin_and_cap(&mut commands, &assets, &settings, &mut materials, camera_xz);
+    tiles.thin_and_cap(&mut commands, &assets, &settings, &mut materials, camera);
     let cap_m = tiles.cap_m;
     let within = |t: &NeededTile| t.near_m < f64::from(cap_m[t.key.class as usize]);
     let wanted: HashMap<TileKey, NeededTile> = needed
@@ -859,15 +895,6 @@ fn stream_plant_tiles(
     }
 }
 
-/// How far a needed tile's nearest point is (m; far for one no longer needed).
-#[cfg(not(target_arch = "wasm32"))]
-fn near_of(needed: &[NeededTile], key: TileKey) -> f32 {
-    needed
-        .iter()
-        .find(|t| t.key == key)
-        .map_or(f32::MAX, |t| t.near_m as f32)
-}
-
 /// Steps the time-boxed placers nearest (by priority) first, and installs each as it finishes,
 /// until `budget` from `start` is spent. The first piece of work of a frame always runs, so
 /// even a tiny budget makes progress; a placer that finishes after the budget is spent is
@@ -904,14 +931,8 @@ fn place_budgeted(
             && let Some(Placing::Steps(placer)) = tiles.placing.remove(&t.key)
         {
             worked = true;
-            tiles.install(
-                commands,
-                assets,
-                settings,
-                t.key,
-                placer.finish(),
-                t.near_m as f32,
-            );
+            let camera = view.camera_local_m;
+            tiles.install(commands, assets, settings, t.key, placer.finish(), camera);
         }
     }
 }
@@ -957,11 +978,22 @@ impl PlantTiles {
         settings: &PlantSettings,
         key: TileKey,
         plants: Vec<Plant>,
-        near_m: f32,
+        camera: DVec3,
     ) {
         let rect = key.rect();
         let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);
         let start = thin_start_m(settings.tier, key.class);
+        let cap_m = match self.cap_m[key.class as usize] {
+            c if c.is_nan() => NO_CAP_M,
+            c => c,
+        };
+        let near_m = {
+            let nearest = DVec2::new(
+                camera.x.clamp(rect.min_m[0], rect.min_m[0] + rect.size_m),
+                camera.z.clamp(rect.min_m[1], rect.min_m[1] + rect.size_m),
+            );
+            nearest.distance(DVec2::new(camera.x, camera.z)) as f32
+        };
         let entity = commands
             .spawn((
                 Name::new("Plant tile"),
@@ -1012,17 +1044,21 @@ impl PlantTiles {
                     if instances.is_empty() {
                         continue;
                     }
+                    let range = plant_range(settings.tier, key.class, lod).visibility_range();
                     let mut placed = PlacedPool {
                         key: pool_key,
                         entity: Entity::PLACEHOLDER,
                         instances: instances.into(),
                         reach,
-                        shown: usize::MAX,
+                        lod_m: [range.start_margin.start, range.end_margin.end],
+                        set: Arc::from([]),
                     };
-                    placed.shown = placed.wanted(near_m).unwrap_or(0);
+                    placed.set = placed
+                        .set_for((camera - anchor).as_vec3(), cap_m, near_m)
+                        .into();
                     let set = ScatterSet {
                         kind: ScatterKind::Plants,
-                        instances: placed.instances[..placed.shown].into(),
+                        instances: placed.set.clone(),
                     };
                     let at = ScatterAnchor { local_m: anchor };
                     placed.entity = match self.free.get_mut(&pool_key).and_then(Vec::pop) {
@@ -1040,7 +1076,8 @@ impl PlantTiles {
                                     assets.material(key.class, surface).clone(),
                                     plant_range(settings.tier, key.class, lod),
                                 )
-                                .with_chunk(PLANT_POOL_CHUNK),
+                                .with_chunk(PLANT_POOL_CHUNK)
+                                .with_update_limit(PLANT_POOL_UPDATE_LIMIT),
                                 ChildOf(entity),
                             ))
                             .id(),
@@ -1059,6 +1096,8 @@ impl PlantTiles {
                 entity,
                 pools,
                 reach,
+                refreshed_at: camera,
+                refreshed_cap_m: cap_m,
                 last_needed: self.frame,
                 shown: false,
                 distance_m: f64::MAX,
@@ -1098,8 +1137,9 @@ impl PlantTiles {
         assets: &PlantAssets,
         settings: &PlantSettings,
         materials: &mut Assets<PlantMaterial>,
-        camera: DVec2,
+        camera3: DVec3,
     ) {
+        let camera = DVec2::new(camera3.x, camera3.z);
         let mut distances: [Vec<f32>; 4] = Default::default();
         for t in self.tiles.values_mut().filter(|t| t.shown) {
             let c = t.key.class as usize;
@@ -1109,15 +1149,6 @@ impl PlantTiles {
                 camera.y.clamp(r.min_m[1], r.min_m[1] + r.size_m),
             );
             let near = nearest.distance(camera) as f32;
-            for pool in &mut t.pools {
-                if let Some(n) = pool.wanted(near) {
-                    pool.shown = n;
-                    commands.entity(pool.entity).insert(ScatterSet {
-                        kind: ScatterKind::Plants,
-                        instances: pool.instances[..n].into(),
-                    });
-                }
-            }
             let end = class_end_m(settings.tier, t.key.class);
             for &(reach, at, _) in t.reach.iter().take_while(|r| r.0 > near) {
                 let d = at.distance(camera) as f32;
@@ -1160,6 +1191,53 @@ impl PlantTiles {
                 );
             }
             self.drawn[c] = d.iter().filter(|&&x| x < self.cap_m[c]).count();
+        }
+        // The sets, under the cap now in the materials: refreshed where the cap distance has
+        // changed or the camera has moved past the deadline since the tile's last refresh, then
+        // the farthest moved past [`REFRESH_M`] while the frame's work lasts.
+        let mut due: Vec<(TileKey, f64, bool)> = self
+            .tiles
+            .values()
+            .filter(|t| t.shown)
+            .filter_map(|t| {
+                let moved = t.refreshed_at.distance(camera3);
+                let cap = self.cap_m[t.key.class as usize];
+                let forced =
+                    moved > REFRESH_DEADLINE_M || (cap - t.refreshed_cap_m).abs() > CAP_REFRESH_M;
+                (forced || moved > REFRESH_M).then_some((t.key, moved, forced))
+            })
+            .collect();
+        due.sort_by(|a, b| b.2.cmp(&a.2).then(b.1.total_cmp(&a.1)));
+        let mut work = 0usize;
+        for (key, _, forced) in due {
+            if !forced && work >= REFRESH_WORK {
+                break;
+            }
+            let Some(t) = self.tiles.get_mut(&key) else {
+                continue;
+            };
+            let cap = self.cap_m[t.key.class as usize];
+            let r = t.key.rect();
+            let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
+            let nearest = DVec2::new(
+                camera.x.clamp(r.min_m[0], r.min_m[0] + r.size_m),
+                camera.y.clamp(r.min_m[1], r.min_m[1] + r.size_m),
+            );
+            let near = nearest.distance(camera) as f32;
+            let at = (camera3 - anchor).as_vec3();
+            for pool in &mut t.pools {
+                work += pool.reach.partition_point(|&r| r + SET_SLACK_M > near);
+                let set = pool.set_for(at, cap, near);
+                if set[..] != pool.set[..] {
+                    pool.set = set.into();
+                    commands.entity(pool.entity).insert(ScatterSet {
+                        kind: ScatterKind::Plants,
+                        instances: pool.set.clone(),
+                    });
+                }
+            }
+            t.refreshed_at = camera3;
+            t.refreshed_cap_m = cap;
         }
     }
 

@@ -232,6 +232,9 @@ pub struct ScatterPool<M: Material = ScatterMaterial> {
     range: ScatterRange,
     /// Slots spawned at a time ([`SCATTER_POOL_CHUNK`] unless [`with_chunk`](Self::with_chunk)).
     chunk: usize,
+    /// Slots rewritten at most in a frame ([`SCATTER_UPDATE_PER_FRAME`] unless
+    /// [`with_update_limit`](Self::with_update_limit)).
+    update_limit: usize,
     /// Slot entities, by slot.
     slots: Vec<Entity>,
     /// The instances the slots are being rewritten to.
@@ -258,6 +261,7 @@ impl<M: Material> ScatterPool<M> {
             material,
             range,
             chunk: SCATTER_POOL_CHUNK,
+            update_limit: SCATTER_UPDATE_PER_FRAME,
             slots: Vec::new(),
             target: Arc::from([]),
             cursor: 0,
@@ -270,6 +274,14 @@ impl<M: Material> ScatterPool<M> {
     /// The pool growing `chunk` slots at a time (at least 1): smaller pools for small sets.
     pub fn with_chunk(mut self, chunk: usize) -> Self {
         self.chunk = chunk.max(1);
+        self
+    }
+
+    /// The pool rewriting up to `limit` slots a frame (at least 1). A pool whose every change
+    /// fits in a frame keeps its set shown across any change ([`ScatterPool::retarget`]'s rule):
+    /// the plants' pools, whose sets change as the camera moves.
+    pub fn with_update_limit(mut self, limit: usize) -> Self {
+        self.update_limit = limit.max(1);
         self
     }
 
@@ -302,21 +314,24 @@ impl<M: Material> ScatterPool<M> {
         self.cursor >= self.end
     }
 
-    /// Starts rewriting the slots to `target`: every slot that may be showing, or will. Where
-    /// one set is a prefix of the other (the plants' distance thinning grows and shrinks a set
-    /// that way), the slots they share are not rewritten, and a set that was drawing keeps
-    /// drawing while the rest are written.
+    /// Starts rewriting the slots to `target`: every slot that may be showing, or will, from
+    /// the first that differs (the slots before it already draw the new set). A set that was
+    /// drawing keeps drawing while the rest are written where no frame can show a mix of the
+    /// two: one set is a prefix of the other (the slots past the shorter one only appear or
+    /// hide), or every slot to rewrite fits in this frame's writes.
     fn retarget(&mut self, target: Arc<[ScatterInstance]>) {
-        let common = self.target.len().min(target.len());
-        let prefix = common > 0 && self.target[..common] == target[..common];
-        if prefix {
-            self.in_place = self.settled() || self.in_place;
-            self.cursor = self.cursor.min(common);
-        } else {
-            self.in_place = false;
-            self.cursor = 0;
-        }
+        let drawing = self.settled() || self.in_place;
+        let common = self
+            .target
+            .iter()
+            .zip(target.iter())
+            .take_while(|(a, b)| a == b)
+            .count();
+        let prefix = common > 0 && common == self.target.len().min(target.len());
+        self.cursor = self.cursor.min(common);
         self.end = self.shown.max(target.len());
+        let one_frame = self.end - self.cursor <= self.update_limit;
+        self.in_place = drawing && (prefix || one_frame);
         self.target = target;
     }
 
@@ -594,7 +609,7 @@ pub fn update_scatter_pools<M: Material>(
             debug!(kind = ?set.kind, slots = pool.slots.len(), "scatter pool released");
             pool.release(&mut commands);
         }
-        let writing = pool.cursor..(pool.cursor + SCATTER_UPDATE_PER_FRAME).min(pool.end);
+        let writing = pool.cursor..(pool.cursor + pool.update_limit).min(pool.end);
         // Slots past the target's end only need hiding, and those were shown, so they exist.
         let needed = writing.end.min(pool.target.len());
         let existing = pool.slots.len();
@@ -1217,6 +1232,40 @@ mod tests {
         show(&mut app, set, &instances(3_000, 10));
         app.update();
         assert_eq!(visible(&app), Visibility::Hidden);
+    }
+
+    /// A pool that writes every changed slot in one frame (the plants', `with_update_limit`)
+    /// keeps its set shown across any change, not only a prefix one: there is never a frame
+    /// with a mix of the old and new sets. Only the slots from the first difference on are
+    /// rewritten.
+    #[test]
+    fn a_change_written_in_one_frame_keeps_the_set_shown() {
+        let (mut app, set) = scatter_app();
+        let mut pool = app.world_mut().get_mut::<ScatterPool>(set).unwrap();
+        *pool = std::mem::replace(
+            &mut *pool,
+            ScatterPool::new(
+                vec![Handle::default()],
+                Handle::default(),
+                ScatterRange::Abrupt(1.0),
+            ),
+        )
+        .with_update_limit(1 << 20);
+        let all = instances(6_000, 11);
+        show(&mut app, set, &all);
+        settle(&mut app, set, 2);
+        // Drop instances in the middle: every later slot shifts.
+        let mut fewer: Vec<ScatterInstance> = all[..2_000].to_vec();
+        fewer.extend_from_slice(&all[2_500..]);
+        let fewer: Arc<[ScatterInstance]> = fewer.into();
+        show(&mut app, set, &fewer);
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(set).unwrap(),
+            Visibility::Inherited
+        );
+        assert!(app.world().get::<ScatterPool>(set).unwrap().settled());
+        assert_draws(&mut app, set, &fewer);
     }
 
     #[test]

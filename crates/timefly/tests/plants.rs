@@ -9,12 +9,14 @@ use bevy::asset::AssetPlugin;
 use bevy::math::Vec4;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
+use timefly::plants::meshes::PlantLod;
 use timefly::plants::thinning::{NO_CAP_M, class_end_m, plant_fade};
-use timefly::plants::tiles::{PlantAssets, PlantTiles, PlantView, TileKey, needed_tiles};
+use timefly::plants::tiles::{PlantAssets, PlantTiles, PlantView, PoolKey, TileKey, needed_tiles};
 use timefly::plants::{
     PlantMaterial, PlantSettings, PlantSurface, PlantTier, add_headless_plant_systems,
 };
 use timefly::region::GenMode;
+use timefly::scatter::ScatterSet;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::terrain::LodSettings;
@@ -166,6 +168,46 @@ fn drawn_trees(app: &App, camera: DVec3) -> (Vec<(f32, f32)>, Vec4) {
     (out, thin)
 }
 
+/// What is submitted for drawing: the instances in the trees' scatter sets, summed over the
+/// placed tiles' pools of each (LOD, surface).
+fn submitted_trees(app: &mut App) -> Vec<((PlantLod, PlantSurface), usize)> {
+    let pools: Vec<(PoolKey, Entity)> = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Tree && t.shown)
+        .flat_map(|t| t.pools.iter().map(|p| (p.key, p.entity)))
+        .collect();
+    let mut sums: std::collections::BTreeMap<(u8, u8), usize> = Default::default();
+    for (key, e) in pools {
+        let n = app
+            .world()
+            .get::<ScatterSet>(e)
+            .map_or(0, |s| s.instances.len());
+        *sums.entry((key.lod as u8, key.surface as u8)).or_default() += n;
+    }
+    sums.into_iter()
+        .map(|((l, s), n)| {
+            let lod = [PlantLod::Full, PlantLod::Low][usize::from(l)];
+            let surface = [PlantSurface::Solid, PlantSurface::Foliage][usize::from(s)];
+            ((lod, surface), n)
+        })
+        .collect()
+}
+
+/// Every (LOD, surface) of the trees submits at most 1.2 times the cap.
+fn assert_submitted_within(app: &mut App, cap: usize) {
+    let sums = submitted_trees(app);
+    println!("submitted tree instances by (LOD, surface): {sums:?}");
+    assert!(!sums.is_empty());
+    for (key, n) in sums {
+        assert!(
+            n as f64 <= 1.2 * cap as f64,
+            "{key:?}: {n} instances submitted, cap {cap}"
+        );
+    }
+}
+
 /// Ruling R9-1: thinning keeps the densest forest table (rainforest, 400 trees per hectare)
 /// within the native tree cap out to the full 1.2 km range: the cap never binds, every needed
 /// tree tile is placed and shown, and far trees are still drawn.
@@ -202,16 +244,19 @@ fn thinning_keeps_the_densest_forest_within_the_cap() {
     assert_eq!(tiles.drawn(SizeClass::Tree), drawn.len());
     assert_eq!(placed, needed);
     assert!(far > 300, "{far} trees beyond 1 km");
+    // What is submitted, not only the model of what shows (task review, Important 1).
+    assert_submitted_within(&mut app, PlantTier::Native.cap(SizeClass::Tree));
 }
 
-/// Where the cap still binds (a cap of 3,000 trees), it fades the farthest instances out by
+/// Where the cap still binds (a cap of 1,500 trees, about 110 m in rainforest: inside the full
+/// meshes' range, so only the cap bounds their sets), it fades the farthest instances out by
 /// distance: no drawn tree at or beyond the cap distance, at most the cap drawn, every needed
 /// tile within it shown (no tile hidden), and the edge a circle: trees drawn near it in every
 /// direction. One warning however long the camera stays.
 #[test]
 fn the_cap_fades_the_farthest_instances() {
     let mut caps = PlantTier::Native.caps();
-    caps[SizeClass::Tree as usize] = 3_000;
+    caps[SizeClass::Tree as usize] = 1_500;
     let mut app = plant_app(PlantSettings {
         tier: PlantTier::Native,
         mode: GenMode::Parallel,
@@ -233,7 +278,7 @@ fn the_cap_fades_the_farthest_instances() {
     assert_eq!(thin.z, cap_m);
     assert!(tiles.cap_reached(SizeClass::Tree) && cap_m < NO_CAP_M);
     assert!(
-        drawn.len() <= 3_000 && drawn.len() > 2_000,
+        drawn.len() <= 1_500 && drawn.len() > 1_000,
         "{}",
         drawn.len()
     );
@@ -264,4 +309,50 @@ fn the_cap_fades_the_farthest_instances() {
     assert_eq!(sectors, [true; 8]);
     assert_eq!(warnings, tiles.cap_warnings());
     assert_eq!(warnings, 1);
+    // What is submitted: the sets drop the instances beyond the cap distance too...
+    assert_submitted_within(&mut app, 1_500);
+    // ...and never one that shows: every drawn tree is in the set of each pool of its kind
+    // that can draw it at its distance.
+    let held = drawn_trees_unheld(&mut app, camera, thin);
+    assert_eq!(held, 0, "{held} drawn trees missing from their pools' sets");
+}
+
+/// How many trees whose fade is above 0 are missing from the set of a pool of their kind that
+/// can draw them (their variant has the pool's part, the pool's LOD range covers their 3D
+/// distance).
+fn drawn_trees_unheld(app: &mut App, camera: DVec3, thin: Vec4) -> usize {
+    use std::collections::{HashMap, HashSet};
+    use timefly::plants::plant_tag;
+    let mut sets: HashMap<Entity, HashSet<u32>> = HashMap::new();
+    let world = app.world_mut();
+    let mut q = world.query::<(Entity, &ScatterSet)>();
+    for (e, s) in q.iter(world) {
+        sets.insert(e, s.instances.iter().map(|i| i.tag).collect());
+    }
+    let mut missing = 0;
+    for t in world.resource::<PlantTiles>().placed() {
+        if t.key.class != SizeClass::Tree || !t.shown {
+            continue;
+        }
+        for p in t.plants.iter() {
+            let to = p.local_m - camera;
+            let d = DVec2::new(to.x, to.z).length() as f32;
+            if plant_fade(p.seed, d, thin) <= 0.0 {
+                continue;
+            }
+            let d3 = to.length() as f32;
+            let tag = plant_tag(p.biome, p.era, p.seed);
+            for pool in &t.pools {
+                let [lo, hi] = pool.lod_m;
+                let can = pool.key.kind == p.kind
+                    && d3 > lo
+                    && d3 < hi
+                    && pool.instances.iter().any(|i| i.tag == tag);
+                if can && !sets.get(&pool.entity).is_some_and(|s| s.contains(&tag)) {
+                    missing += 1;
+                }
+            }
+        }
+    }
+    missing
 }
