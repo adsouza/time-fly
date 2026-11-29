@@ -11,7 +11,7 @@ use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
 
 pub const LOADING_TEXT: &str = "Loading Earth's history...";
-const PREPARING_TEXT: &str = "Preparing the globe...";
+const BUILDING_PLATES_TEXT: &str = "Building plate meshes...";
 
 const BACKDROP: Color = Color::srgb(0.035, 0.04, 0.07);
 const FAILED_COLOR: Color = Color::srgb(1.0, 0.72, 0.62);
@@ -20,7 +20,8 @@ const FAILED_COLOR: Color = Color::srgb(1.0, 0.72, 0.62);
 pub fn status_message(status: &GlobeRenderStatus) -> Option<String> {
     match status {
         GlobeRenderStatus::LoadingData => Some(LOADING_TEXT.to_string()),
-        GlobeRenderStatus::PreparingGpu => Some(PREPARING_TEXT.to_string()),
+        GlobeRenderStatus::SettingUpScene => Some("Setting up the globe scene...".to_string()),
+        GlobeRenderStatus::PreparingGpu => Some("Preparing graphics...".to_string()),
         GlobeRenderStatus::Interactive { .. } => None,
         GlobeRenderStatus::Failed(error) => Some(format!(
             "Time Fly could not show the globe.\n\n{error}\n\nThe session log has the details."
@@ -101,7 +102,7 @@ fn show_status(
         return;
     }
     let message = match (&*status, data.is_some(), progress.as_deref()) {
-        (GlobeRenderStatus::LoadingData, true, _) => Some(PREPARING_TEXT.to_string()),
+        (GlobeRenderStatus::LoadingData, true, _) => Some(BUILDING_PLATES_TEXT.to_string()),
         (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => Some(format!(
             "{LOADING_TEXT}\n{} of {} globe files loaded",
             p.loaded, p.total
@@ -140,8 +141,12 @@ mod tests {
             Some(LOADING_TEXT)
         );
         assert_eq!(
+            status_message(&GlobeRenderStatus::SettingUpScene).as_deref(),
+            Some("Setting up the globe scene...")
+        );
+        assert_eq!(
             status_message(&GlobeRenderStatus::PreparingGpu).as_deref(),
-            Some("Preparing the globe...")
+            Some("Preparing graphics...")
         );
         assert_eq!(
             status_message(&GlobeRenderStatus::Interactive { first_frame: 9 }),

@@ -16,6 +16,7 @@ use bevy::asset::{
     RecursiveDependencyLoadState, RenderAssetUsages,
 };
 use bevy::image::ImageSampler;
+use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
@@ -554,6 +555,7 @@ pub fn load_progress(own: &LoadState, deps: &RecursiveDependencyLoadState) -> Lo
 #[derive(Resource)]
 struct GlobeLoad {
     manifest: Handle<GlobeManifest>,
+    started_at: Instant,
 }
 
 /// Progress through the manifest's unique globe frame files, once the manifest is loaded.
@@ -603,6 +605,7 @@ fn start_globe_load(
     context: Option<ResMut<DiagnosticsContext>>,
 ) {
     commands.insert_resource(GlobeLoad {
+        started_at: Instant::now(),
         manifest: server.load(path.0.clone()),
     });
     if let Some(mut context) = context {
@@ -681,6 +684,8 @@ fn poll_globe_load(
                 .remove(&load.manifest)
                 .expect("checked present above");
             info!(
+                startup_stage = "globe data loading",
+                elapsed_ms = load.started_at.elapsed().as_millis(),
                 frames = manifest.timeline.frames().len(),
                 images = manifest.images.len(),
                 plates = manifest.crust.rotations().plate_ids.len(),
@@ -702,7 +707,12 @@ fn poll_globe_load(
         Err(error) => {
             // `BevyError` (loader errors) ends its message with a newline.
             let error = error.trim_end().to_string();
-            error!(%error, "globe data failed to load");
+            error!(
+                startup_stage = "globe data loading",
+                elapsed_ms = load.started_at.elapsed().as_millis(),
+                %error,
+                "globe data failed to load"
+            );
             commands.insert_resource(GlobeLoadError(error));
             GlobeLoadState::Failed
         }

@@ -21,6 +21,7 @@ use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::diagnostic::FrameCount;
 use bevy::light::cluster::ClusterConfig;
 use bevy::pbr::MaterialPlugin;
+use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use bevy::render::render_resource::{PipelineCache, TextureFormat};
 use bevy::render::storage::ShaderBuffer;
@@ -46,7 +47,8 @@ use material::{
     RecentGlobeMaterial, add_globe_shaders, list_flags, plate_gpu_data,
 };
 use mesh::{
-    IntervalList, build_plate_pieces, cube_sphere, fullscreen_triangle, plate_subdivisions,
+    IntervalList, PlatePieces, build_plate_pieces, cube_sphere, fullscreen_triangle,
+    plate_subdivisions,
 };
 
 pub use timefly_core::globe::{EARTH_RADIUS_KM, ELEVATION_EXAGGERATION};
@@ -178,10 +180,12 @@ pub fn selection_change(
 /// How far the globe is from being interactive, for the loading UI (Task 10) and diagnostics.
 #[derive(Resource, Clone, Debug, PartialEq, Default)]
 pub enum GlobeRenderStatus {
-    /// The globe data is still loading.
+    /// The globe data is loading or its plate geometry is being built.
     #[default]
     LoadingData,
-    /// The data is ready; GPU assets and pipelines are being prepared.
+    /// The plate geometry is ready and the scene is being assembled.
+    SettingUpScene,
+    /// The scene is ready; GPU assets and pipelines are being prepared.
     PreparingGpu,
     /// The first interactive globe frame has been drawn (at this frame count).
     Interactive { first_frame: u32 },
@@ -340,12 +344,18 @@ struct GlobeScene {
     view: Option<GlobeView>,
 }
 
+/// Plate geometry ready to attach to the scene on the next frame.
+#[derive(Resource)]
+struct GlobePlateGeometry(PlatePieces);
+
 /// GPU preparation since the globe spawned: inserted with the [`GlobeScene`] and read by
 /// [`track_render_status`] until the globe is interactive or has failed.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 struct GlobePrepare {
     /// The render-probe frame count at the spawn.
     spawned_at: u64,
+    /// Wall time for startup logging, independent of the stall timeout.
+    started_at: Instant,
     progress: PrepareProgress,
 }
 
@@ -371,8 +381,13 @@ impl Plugin for GlobePlugin {
         .init_resource::<GlobeLook>()
         .insert_resource(probe.clone())
         .add_systems(Startup, spawn_globe_camera)
-        .add_systems(OnEnter(GlobeLoadState::Ready), spawn_globe)
+        .add_systems(OnEnter(GlobeLoadState::Ready), build_globe_geometry)
         .add_systems(OnEnter(GlobeLoadState::Failed), report_load_failure)
+        // PreUpdate runs before OnEnter, giving the loading UI a frame between these stages.
+        .add_systems(
+            PreUpdate,
+            spawn_globe.run_if(resource_exists::<GlobePlateGeometry>),
+        )
         .add_systems(
             Update,
             (
@@ -460,10 +475,37 @@ fn bridge_target(size: UVec2) -> Image {
 }
 
 #[instrument(level = "debug", skip_all, fields(cube_size = data.cube_size))]
+fn build_globe_geometry(
+    mut commands: Commands,
+    data: Res<GlobeData>,
+    mut status: ResMut<GlobeRenderStatus>,
+) {
+    let started_at = Instant::now();
+    let crust = &data.crust;
+    let ranks = source_id_ranks(crust.rotations());
+    let pieces = build_plate_pieces(
+        crust.footprints(),
+        &ranks,
+        plate_subdivisions(data.cube_size),
+    );
+    info!(
+        startup_stage = "plate mesh construction",
+        elapsed_ms = started_at.elapsed().as_millis(),
+        triangles = pieces.triangle_count(),
+        vertices = pieces.positions.len(),
+        interval_lists = pieces.lists.len(),
+        "plate pieces built"
+    );
+    commands.insert_resource(GlobePlateGeometry(pieces));
+    *status = GlobeRenderStatus::SettingUpScene;
+}
+
+#[instrument(level = "debug", skip_all, fields(cube_size = data.cube_size))]
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn spawn_globe(
     mut commands: Commands,
     data: Res<GlobeData>,
+    mut geometry: ResMut<GlobePlateGeometry>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
@@ -477,19 +519,9 @@ fn spawn_globe(
     clock: Res<LoadClock>,
     camera: Query<&Camera, With<GlobeCamera>>,
 ) {
+    let started_at = Instant::now();
     let crust = &data.crust;
-    let ranks = source_id_ranks(crust.rotations());
-    let pieces = build_plate_pieces(
-        crust.footprints(),
-        &ranks,
-        plate_subdivisions(data.cube_size),
-    );
-    info!(
-        triangles = pieces.triangle_count(),
-        vertices = pieces.positions.len(),
-        interval_lists = pieces.lists.len(),
-        "plate pieces built"
-    );
+    let pieces = &mut geometry.0;
     let sun = SUN_DIRECTION.normalize();
     let first = data.frame_image(0).clone();
     let view = globe_view(&data.timeline, 0.0);
@@ -622,7 +654,7 @@ fn spawn_globe(
         atmosphere,
         plates_buffer,
         list_buffer,
-        lists: pieces.lists,
+        lists: std::mem::take(&mut pieces.lists),
         recent_target,
         deep_target,
         target_size: size,
@@ -633,12 +665,19 @@ fn spawn_globe(
     });
     commands.insert_resource(GlobePrepare {
         spawned_at: probe.report().frames,
+        started_at: Instant::now(),
         progress: PrepareProgress {
             fewest_pending: None,
             last_progress_secs: clock.elapsed_s,
         },
     });
+    commands.remove_resource::<GlobePlateGeometry>();
     *status = GlobeRenderStatus::PreparingGpu;
+    info!(
+        startup_stage = "scene setup",
+        elapsed_ms = started_at.elapsed().as_millis(),
+        "globe scene assembled"
+    );
 }
 
 fn report_load_failure(error: Option<Res<GlobeLoadError>>, mut status: ResMut<GlobeRenderStatus>) {
@@ -955,7 +994,12 @@ fn track_render_status(
     }
     match &next {
         GlobeRenderStatus::Interactive { first_frame: f } => {
-            info!(frame = f, "first interactive globe frame");
+            info!(
+                startup_stage = "graphics warm-up",
+                elapsed_ms = prepare.started_at.elapsed().as_millis(),
+                frame = f,
+                "first interactive globe frame"
+            );
             if let Some(mut messages) = first_frame {
                 messages.write(FirstInteractiveFrame { frame: *f });
             }
@@ -1035,6 +1079,7 @@ mod tests {
             }))))
             .insert_resource(GlobePrepare {
                 spawned_at: 0,
+                started_at: Instant::now(),
                 progress: PrepareProgress::default(),
             })
             .add_systems(Update, track_render_status);
