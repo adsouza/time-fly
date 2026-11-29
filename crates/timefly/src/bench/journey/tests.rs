@@ -7,7 +7,7 @@ use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 use super::*;
 use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, fly_speed, fly_step, keys_to_input};
-use crate::globe_flight::{descent_ease, globe_input};
+use crate::globe_flight::globe_input;
 use crate::region::navigate::{HopEdge, World};
 
 fn dir(lat: f64, lon: f64) -> DVec3 {
@@ -189,10 +189,7 @@ fn swaps_are_read_from_the_phase_change() {
 
 /// Steps the globe's fly as the shell does for held `keys` over `dt_s`.
 fn globe_frame(f: GlobeFlight, keys: &[KeyCode], dt_s: f64) -> GlobeFlight {
-    let (mut input, _) = globe_input(keys_to_input(&held(keys)), Vec2::ZERO, 0.0, dt_s);
-    if input.climb < 0.0 {
-        input.climb *= descent_ease(f.altitude_km);
-    }
+    let (input, _) = globe_input(keys_to_input(&held(keys)), Vec2::ZERO, 0.0, dt_s);
     globe_fly_step(f, input)
 }
 
@@ -222,7 +219,7 @@ fn the_globe_keys_fly_to_the_region_and_descend_to_the_dive() {
             for frame in 0..(fps as usize * 30) {
                 let keys = globe_keys(&f, target);
                 f = globe_frame(f, &keys, 1.0 / fps);
-                if f.altitude_km < DIVE_ALTITUDE_KM {
+                if f.altitude_km <= DIVE_ALTITUDE_KM {
                     dived = Some(frame);
                     break;
                 }

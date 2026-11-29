@@ -41,8 +41,7 @@ use std::sync::Arc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
-use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
+use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::hop::{carry_pose, velocity_at_edges};
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
@@ -77,11 +76,11 @@ use crate::ui::TEXT_COLOR;
 mod phase;
 
 pub use phase::{
-    CLIMB_OUT_M, DIVE_DRIFT_S, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT,
-    HOLD_MAX_S, HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, SNAPSHOT_FADE_S,
-    START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, World, dive_drift_mps,
-    emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe, gather_density,
-    gather_elapsed_for, hold_slider, region_yaw, same_region, step_nav,
+    CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
+    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, SNAPSHOT_FADE_S, START_TIMEOUT_S,
+    SliderHold, TURN_BACK_INSIDE_M, TimeChange, World, emerge_altitude_km, emerge_density,
+    emerge_height_m, fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider,
+    region_yaw, same_region, step_nav,
 };
 
 /// "Descending..." shows only once a region has been generating this long (design §6.1).
@@ -611,11 +610,7 @@ fn navigate(
     };
 
     // Apply.
-    let ease = Ease {
-        region_shown: phase.region_shown(),
-        dt_s,
-        ground_m,
-    };
+    let ease = Ease { dt_s, ground_m };
     for action in actions {
         apply_action(
             action, ease, region, pending, &mut time, &mut flies, &mut out,
@@ -687,11 +682,9 @@ fn navigate(
     }
 }
 
-/// What [`NavAction::EaseFly`] moves: the world on screen after this frame's decision, over the
-/// frame time, above the ground drawn under the region's fly.
+/// Frame time and the ground below the region fly for [`NavAction::EaseFly`].
 #[derive(Copy, Clone, Debug)]
 struct Ease {
-    region_shown: bool,
     dt_s: f32,
     ground_m: f32,
 }
@@ -763,22 +756,12 @@ fn apply_action(
             }
         }
         NavAction::EaseFly { vertical_mps } => {
-            let dy = vertical_mps * ease.dt_s;
-            if ease.region_shown {
-                let p = flies.fly.pos_m;
-                let y = (p.y + dy)
-                    .min(CAMERA_CEILING_M)
-                    .max(ease.ground_m + CAMERA_CLEARANCE_M);
-                if y != p.y {
-                    flies.fly.pos_m.y = y;
-                }
-            } else {
-                let a = flies.flight.0.altitude_km;
-                let to = (a + f64::from(dy) / 1000.0)
-                    .clamp(GLOBE_MIN_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM.max(a));
-                if to != a {
-                    flies.flight.0.altitude_km = to;
-                }
+            let p = flies.fly.pos_m;
+            let y = (p.y + vertical_mps * ease.dt_s)
+                .min(CAMERA_CEILING_M)
+                .max(ease.ground_m + CAMERA_CLEARANCE_M);
+            if y != p.y {
+                flies.fly.pos_m.y = y;
             }
         }
         NavAction::SetGlobeAltitude { altitude_km } => {

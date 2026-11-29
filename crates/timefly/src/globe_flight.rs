@@ -7,8 +7,7 @@
 //! - **Input** ([`GlobeFlightSystems::Step`]), on the globe and while a dive waits in the cloud
 //!   (the player can climb back out to cancel it): the region's keys ([`crate::fly_camera::keys_to_input`]), the
 //!   drag and scroll momentum (up descends, down climbs, M1's zoom habit), mapped by
-//!   [`globe_input`] and stepped by `globe_fly_step`. Below the dive altitude a descent eases
-//!   into the floor inside the cloud ([`descent_ease`]).
+//!   [`globe_input`] and stepped by `globe_fly_step`. The dive altitude is the flight floor.
 //!   A drag turns the fly and tilts the view (dragging down looks further down, as in a
 //!   region); the tilt is an offset added to both the chase look and the eye's elevation, and
 //!   the stored offset is clamped to [`globe_look_offset_range`], so a drag back never has a
@@ -16,9 +15,9 @@
 //! - **Chase** ([`GlobeFlightSystems::Apply`], after the camera switch
 //!   (`crate::terrain::RegionViewSystems`) and before the bridge cameras copy the globe camera,
 //!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, the look pitch rising with altitude
-//!   (`globe_look_pitch_deg`: 50° at the dive, so the ground fills the lower two-thirds of the
+//!   (`globe_look_pitch_deg`: 58° at the dive, so the ground fills the lower two-thirds of the
 //!   frame, to 85° at the top, where the whole globe is centred) and the eye behind the fly,
-//!   rising from 55° at the dive (the fly 5° below the view's centre, as in a region) to 70° at
+//!   rising from 63° at the dive (the fly 5° below the view's centre, as in a region) to 70° at
 //!   the top (`globe_chase_elevation_deg`: never overhead, the fly over the globe's upper part;
 //!   owner's "A: globe centred", M3 Task 14). The glide is the region's ([`ChaseGlide`]); the held offsets are carried
 //!   by the turn of the local up as the fly travels, so travel is followed rigidly and only
@@ -35,14 +34,13 @@
 
 use bevy::math::{DMat3, DQuat, DVec3};
 use bevy::prelude::*;
-use timefly_core::flight::altitudes::{DIVE_ALTITUDE_KM, GLOBE_MAX_CAMERA_DISTANCE_KM};
+use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
 use timefly_core::flight::chase::{
     fly_scale, globe_chase_distance_km, globe_chase_pose, globe_look_offset_range,
 };
 use timefly_core::flight::cloud::globe_exaggeration;
 use timefly_core::flight::globe::{
-    BOOST, GLOBE_MIN_ALTITUDE_KM, GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step,
-    globe_speed_km_s,
+    BOOST, GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step, globe_speed_km_s,
 };
 
 use crate::creature::FlyPose;
@@ -88,12 +86,15 @@ pub struct GlobeLook {
     pub offset_deg: f64,
 }
 
-/// Opening chase pose calibrated to a camera at 2.75 Earth radii with Hainan Island
-/// (19.2° N, 109.7° E) at screen centre. The northbound fly starts a little north of the island.
+/// Opening chase pose calibrated to a camera at two Earth radii and a centre ray through
+/// 19.2° N, 109.7° E, the present-day coordinates of Hainan Island.
 pub(crate) fn opening_globe_flight() -> (GlobeFlightState, GlobeLook) {
     (
-        GlobeFlightState(GlobeFlight::start(22.075_932, 109.7)),
-        GlobeLook::default(),
+        GlobeFlightState(GlobeFlight {
+            altitude_km: 4_289.223,
+            ..GlobeFlight::start(16.198_330, 109.7)
+        }),
+        GlobeLook { offset_deg: 7.5 },
     )
 }
 
@@ -213,15 +214,6 @@ pub fn globe_input(
     (input, (f64::from(look_delta.y) * px).to_degrees())
 }
 
-/// How much of a descent the fly keeps at `altitude_km` (design §7.1, Task 7): all of it down
-/// to [`DIVE_ALTITUDE_KM`], then less and less toward the floor inside the cloud
-/// ([`GLOBE_MIN_ALTITUDE_KM`], half the dive altitude), none at it, so the floor is eased rather
-/// than hit.
-pub fn descent_ease(altitude_km: f64) -> f64 {
-    ((altitude_km - GLOBE_MIN_ALTITUDE_KM) / (DIVE_ALTITUDE_KM - GLOBE_MIN_ALTITUDE_KM))
-        .clamp(0.0, 1.0)
-}
-
 /// A fly waiting in the cloud drifts at no more than this share of the M2 speed at its height
 /// (design §6: "eases to a gentle drift"; the waiting test's bound).
 pub const DIVE_DRIFT_SHARE: f64 = 0.05;
@@ -251,9 +243,6 @@ fn step_globe_flight(
         intent.scroll_lines,
         intent.dt_s,
     );
-    if input.climb < 0.0 {
-        input.climb *= descent_ease(flight.0.altitude_km);
-    }
     // Waiting in the opaque cloud, the fly drifts over the dive point rather than flying off
     // it; climbed back above it, it flies freely (flying off calls the dive off).
     if nav
@@ -697,12 +686,12 @@ mod tests {
 
     #[test]
     fn the_ground_fills_the_lower_two_thirds_at_the_dive() {
-        // Framing target (fix round 1): at the dive altitude and at 1,250 km the ray through
+        // Framing target: near the dive altitude the ray through
         // the frame's vertical centre line, a third of the way down from its top, meets the
         // globe, landscape and portrait; so does every ray below it on that line.
         for aspect in [16.0 / 9.0, 600.0 / 1000.0] {
             let (mut app, cam) = app(aspect);
-            for alt in [DIVE_ALTITUDE_KM, 1_250.0] {
+            for alt in [DIVE_ALTITUDE_KM, DIVE_ALTITUDE_KM + 50.0] {
                 set_flight(&mut app, at(alt));
                 run(&mut app, 180);
                 let t = camera(&app, cam);
@@ -726,7 +715,7 @@ mod tests {
     }
 
     #[test]
-    fn the_opening_view_centres_hainan_at_two_and_three_quarter_radii() {
+    fn the_opening_view_centres_hainan_at_two_radii() {
         for aspect in [16.0 / 9.0, 9.0 / 16.0] {
             let (mut app, cam) = app(aspect);
             let (flight, look) = opening_globe_flight();
@@ -736,16 +725,10 @@ mod tests {
             let t = camera(&app, cam);
             let p = perspective(&app, cam);
             let eye = t.translation.as_dvec3();
-            assert!((eye.length() / EARTH_RADIUS_KM - 2.75).abs() < 1e-6);
+            assert!((eye.length() / EARTH_RADIUS_KM - 2.0).abs() < 1e-6);
             let hainan = geo_to_render(latlon_to_geo(19.2, 109.7)).0 * EARTH_RADIUS_KM;
             let (point, ahead) = ndc(&t, &p, hainan);
             assert!(ahead && point.truncate().length() < 1e-5, "{point}");
-
-            let forward = t.forward().as_vec3().as_dvec3();
-            let centre_angle = forward.angle_between(-eye);
-            let globe_radius = (EARTH_RADIUS_KM / eye.length()).asin();
-            let short_axis_half_fov = f64::from(PerspectiveProjection::default().fov) / 2.0;
-            assert!(centre_angle + globe_radius < short_axis_half_fov);
         }
     }
 
@@ -928,21 +911,25 @@ mod tests {
     }
 
     #[test]
-    fn scrolling_can_reach_one_point_one_five_radii_before_the_cloud() {
-        let (mut app, cam) = app(16.0 / 9.0);
+    fn scrolling_and_descent_keys_stop_at_the_globe_flight_floor() {
+        let (mut app, _) = app(16.0 / 9.0);
         app.init_resource::<AccumulatedMouseScroll>();
-        set_flight(&mut app, at(745.0));
+        set_flight(&mut app, at(CLOUD_TOP_KM));
         app.update();
-        let close_distance_km = 1.15 * EARTH_RADIUS_KM;
-        assert!(f64::from(camera(&app, cam).translation.length()) > close_distance_km);
+        assert_eq!(globe_density(flight(&app).altitude_km), 0.0);
 
-        scroll_once(&mut app, MouseScrollUnit::Line, 1.0);
-        run(&mut app, 60);
+        scroll_once(&mut app, MouseScrollUnit::Line, 4.0);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyQ);
+        for _ in 0..60 {
+            assert!(flight(&app).altitude_km >= 2_000.0);
+            app.update();
+        }
 
         let altitude_km = flight(&app).altitude_km;
-        assert!(altitude_km >= CLOUD_TOP_KM);
-        assert_eq!(globe_density(altitude_km), 0.0);
-        assert!(f64::from(camera(&app, cam).translation.length()) <= close_distance_km);
+        assert_eq!(altitude_km, 2_000.0);
+        assert_eq!(globe_density(altitude_km), 1.0);
     }
 
     #[test]
@@ -1112,10 +1099,10 @@ mod tests {
     fn the_chase_follows_travel_rigidly_over_the_globe() {
         // Steady forward flight at the speed cap: the fly holds its place in the view on every
         // frame (a world-space follower would lag behind the turning frame).
-        let (mut app, cam) = app(16.0 / 9.0);
         for alt in [GLOBE_MAX_ALTITUDE_KM, DIVE_ALTITUDE_KM] {
+            let (mut app, cam) = app(16.0 / 9.0);
             set_flight(&mut app, at(alt));
-            run(&mut app, 30);
+            app.update();
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
                 .press(KeyCode::KeyW);
@@ -1128,9 +1115,6 @@ mod tests {
                     "{alt} km, frame {frame}: {below} {side}"
                 );
             }
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .release(KeyCode::KeyW);
         }
     }
 
@@ -1241,50 +1225,13 @@ mod tests {
         assert_ne!(flight(&app), before);
     }
 
-    #[test]
-    fn descending_eases_into_the_floor_inside_the_cloud() {
-        assert_eq!(descent_ease(GLOBE_MAX_ALTITUDE_KM), 1.0);
-        assert_eq!(descent_ease(DIVE_ALTITUDE_KM), 1.0);
-        assert_eq!(descent_ease(GLOBE_MIN_ALTITUDE_KM), 0.0);
-        let mid = descent_ease((DIVE_ALTITUDE_KM + GLOBE_MIN_ALTITUDE_KM) / 2.0);
-        assert!((mid - 0.5).abs() < 1e-12, "{mid}");
-        // Held down inside the cloud, the fly slows into the floor rather than hitting it.
-        use bevy::state::app::StatesPlugin;
-        let (mut app, _) = app(16.0 / 9.0);
-        app.add_plugins(StatesPlugin)
-            .init_state::<RegionState>()
-            .init_resource::<Navigation>();
-        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Diving {
-            target: timefly_core::geo::RenderDir(DVec3::Z),
-            snapshot: timefly_core::deep_time::YearsBp(0.0),
-            since_s: 0.0,
-            started: true,
-        };
-        set_flight(&mut app, at(DIVE_ALTITUDE_KM - 1.0));
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyQ);
-        app.update();
-        let mut last = flight(&app).altitude_km;
-        let mut step = f64::INFINITY;
-        for frame in 0..600 {
-            app.update();
-            let a = flight(&app).altitude_km;
-            assert!(a <= last && a > GLOBE_MIN_ALTITUDE_KM, "frame {frame}: {a}");
-            assert!(last - a <= step + 1e-9, "frame {frame}: sped up");
-            step = last - a;
-            last = a;
-        }
-        assert!(step < 1.0, "still {step} km a frame");
-    }
-
     /// Fix round 1, minor 2: held forward and boosted through a 3 s (native) generation, a fly
     /// waiting in the cloud drifts at most 5 % of the M2 speed at its height.
     #[test]
     fn diving_holds_the_fly_over_the_dive_point() {
         use crate::fly_camera::fly_speed;
         use bevy::state::app::StatesPlugin;
-        for alt in [GLOBE_MIN_ALTITUDE_KM, DIVE_ALTITUDE_KM, CLOUD_TOP_KM] {
+        for alt in [DIVE_ALTITUDE_KM, CLOUD_TOP_KM] {
             for boost in [false, true] {
                 let full = SPEED_PER_ALTITUDE
                     * alt
@@ -1313,7 +1260,7 @@ mod tests {
             since_s: 0.0,
             started: true,
         };
-        let start = at(DIVE_ALTITUDE_KM - 100.0);
+        let start = at(DIVE_ALTITUDE_KM);
         set_flight(&mut app, start);
         app.update();
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
@@ -1372,7 +1319,7 @@ mod tests {
         app.add_plugins(StatesPlugin)
             .init_state::<RegionState>()
             .init_resource::<Navigation>();
-        set_flight(&mut app, at(DIVE_ALTITUDE_KM - 100.0));
+        set_flight(&mut app, at(DIVE_ALTITUDE_KM));
         app.update();
         app.world_mut()
             .resource_mut::<NextState<RegionState>>()

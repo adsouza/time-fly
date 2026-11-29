@@ -6,9 +6,10 @@ pub const GLOBE_MAX_CAMERA_DISTANCE_KM: f64 = 2.75 * EARTH_RADIUS_KM;
 /// The neutral chase eye reaches the camera limit here at 70° elevation.
 pub const GLOBE_MAX_ALTITUDE_KM: f64 = 7_552.881;
 pub const GLOBE_START_ALTITUDE_KM: f64 = GLOBE_MAX_ALTITUDE_KM;
-/// The globe stays clear through a camera distance of 1.15 Earth radii, at every chase angle.
-pub const CLOUD_TOP_KM: f64 = 630.0;
-pub const DIVE_ALTITUDE_KM: f64 = 300.0;
+/// The cloud starts to gather above the altitude where the globe hands off to terrain.
+pub const CLOUD_TOP_KM: f64 = 2_500.0;
+/// The lowest globe flight altitude and the altitude where a dive commits.
+pub const DIVE_ALTITUDE_KM: f64 = 2_000.0;
 pub const GLOBE_EXAGGERATION_FULL_KM: f64 = 6_000.0;
 pub const GLOBE_EXAGGERATION_AT_CLOUD: f64 = 2.0;
 pub const REGION_CLOUD_BASE_M: f64 = 300_000.0;

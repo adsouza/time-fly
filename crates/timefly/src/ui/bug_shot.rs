@@ -36,7 +36,8 @@ use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured, save_to_dis
 use bevy::window::PrimaryWindow;
 use serde::{Deserialize, Serialize};
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::globe::GlobeFlight;
+use timefly_core::flight::chase::globe_chase_pose;
+use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 use timefly_core::flight::position::{
     compact_latitude, compact_longitude, parse_coordinate, whole_degrees,
 };
@@ -944,7 +945,7 @@ fn restore_shot(
     mut commands: Commands,
 ) {
     let pose = &restore.pose;
-    let held = HeldCamera {
+    let mut held = HeldCamera {
         world: pose.world,
         transform: pose.camera.transform(),
     };
@@ -975,9 +976,14 @@ fn restore_shot(
                     worlds.flight.0 = GlobeFlight {
                         dir: DVec3::from_array(g.dir),
                         heading: DVec3::from_array(g.heading),
-                        altitude_km: g.altitude_km,
+                        altitude_km: g.altitude_km.max(GLOBE_MIN_ALTITUDE_KM),
                     };
                     worlds.look.offset_deg = g.look_offset_deg;
+                    if g.altitude_km < GLOBE_MIN_ALTITUDE_KM {
+                        let chase = globe_chase_pose(&worlds.flight.0, g.look_offset_deg);
+                        held.transform = Transform::from_translation(chase.eye.as_vec3())
+                            .looking_at(chase.target.as_vec3(), chase.up.as_vec3());
+                    }
                     worlds.globe_chase.reset();
                     commands.insert_resource(held);
                     info!(file = pose.file, "from shot: over the globe");
@@ -1481,7 +1487,7 @@ mod tests {
         }
 
         #[test]
-        fn a_globe_shot_below_the_dive_threshold_waits_for_input() {
+        fn a_legacy_globe_shot_below_the_floor_restores_at_the_floor_and_waits_for_input() {
             use crate::region::{RegionPlugin, navigate::RegionNavigationPlugin};
             use bevy::{asset::AssetPlugin, state::app::StatesPlugin};
 
@@ -1503,6 +1509,10 @@ mod tests {
                 app.update();
                 assert!(app.world().resource::<ShotRestore>().placed());
                 assert_eq!(app.world().resource::<Navigation>().phase, NavPhase::Globe);
+                assert_eq!(
+                    app.world().resource::<GlobeFlightState>().0.altitude_km,
+                    GLOBE_MIN_ALTITUDE_KM
+                );
             }
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()

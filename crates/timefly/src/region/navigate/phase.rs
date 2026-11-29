@@ -2,10 +2,10 @@
 //! frame's [`NavInputs`] that returns the next [`NavPhase`] and the [`NavAction`]s for the shell.
 //!
 //! - **The dive** (§7.1). Flying down over the globe, the cloud gathers below
-//!   [`CLOUD_TOP_KM`] ([`globe_density`]). Below [`DIVE_ALTITUDE_KM`] the dive commits once: the
+//!   [`CLOUD_TOP_KM`] ([`globe_density`]). At [`DIVE_ALTITUDE_KM`] the dive commits once: the
 //!   time snaps to the nearest snapshot and the region under the fly is requested
-//!   ([`NavPhase::Diving`]). Inside the cloud the fly keeps descending, easing toward
-//!   [`GLOBE_MIN_ALTITUDE_KM`] ([`dive_drift_mps`]). When the region is active and the cloud is
+//!   ([`NavPhase::Diving`]). The fly holds at the floor inside the cloud.
+//!   When the region is active and the cloud is
 //!   exactly opaque, the views swap: the fly appears at the region's cloud base over the dive
 //!   point with its heading carried ([`NavAction::PlaceInRegion`]), then
 //!   [`NavPhase::Emerging`] eases it down to [`REGION_EMERGE_TO_M`] over [`EMERGE_S`] as the
@@ -53,7 +53,7 @@ use timefly_core::flight::altitudes::{
     LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M, REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
 };
 use timefly_core::flight::cloud::{globe_density, region_density};
-use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, heading_to_region_yaw};
+use timefly_core::flight::globe::heading_to_region_yaw;
 use timefly_core::flight::hop::{
     EDGE_M, carry_pose, into_field, neighbour_centre, preload_distance_m, should_preload,
 };
@@ -74,10 +74,8 @@ pub const START_TIMEOUT_S: f64 = 2.0;
 /// The climb out of a region triggers at this height above sea level (ruling P3): 1 km under the
 /// cloud base, which the eased ceiling always reaches.
 pub const CLIMB_OUT_M: f32 = (REGION_CLOUD_BASE_M - 1_000.0) as f32;
-/// The time constant (s) of the descent inside the cloud while a dive waits for its region
-/// ([`dive_drift_mps`]) *(call)*: it eases toward [`GLOBE_MIN_ALTITUDE_KM`], so the fly keeps
-/// descending and slows to a drift.
-pub const DIVE_DRIFT_S: f64 = 1.5;
+/// Seconds to descend through the cloud band if a pending dive resumes after a climb.
+const RESUME_DIVE_S: f64 = 1.5;
 
 /// A dive is called off once the fly, out of the opaque cloud (above [`DIVE_ALTITUDE_KM`]), is
 /// this far from its target along the ground (km) *(call)*: the swap puts the fly over the
@@ -203,12 +201,6 @@ pub fn emerge_height_m(elapsed_s: f32) -> f32 {
 pub fn emerge_altitude_km(elapsed_s: f32) -> f64 {
     DIVE_ALTITUDE_KM
         + (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(ease01(elapsed_s / EMERGE_S as f32))
-}
-
-/// The vertical speed (m/s, negative descends) of the fly inside the cloud while a dive waits:
-/// an exponential ease toward [`GLOBE_MIN_ALTITUDE_KM`] with time constant [`DIVE_DRIFT_S`].
-pub fn dive_drift_mps(altitude_km: f64) -> f32 {
-    (-(altitude_km - GLOBE_MIN_ALTITUDE_KM).max(0.0) * 1000.0 / DIVE_DRIFT_S) as f32
 }
 
 /// The world a fly emerges into.
@@ -635,12 +627,11 @@ pub enum NavAction {
         heading: DVec3,
         altitude_km: f64,
     },
-    /// Move the fly on screen vertically at this speed (m/s) this frame: the descent inside the
-    /// cloud, the region emergence, the climb.
+    /// Move the region fly vertically at this speed (m/s) for its emergence or climb.
     EaseFly {
         vertical_mps: f32,
     },
-    /// Set the globe fly's altitude along the emergence path to the cloud top.
+    /// Set the globe fly's altitude during a terrain transition.
     SetGlobeAltitude {
         altitude_km: f64,
     },
@@ -858,7 +849,8 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     world: World::Region,
                     elapsed_s: 0.0,
                 }
-            } else if i.region_state == RegionState::Globe && i.globe_altitude_km < DIVE_ALTITUDE_KM
+            } else if i.region_state == RegionState::Globe
+                && i.globe_altitude_km <= DIVE_ALTITUDE_KM
             {
                 let snapshot = nearest_snapshot(i.time);
                 if snapshot != i.time {
@@ -927,9 +919,13 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                 }
                 out_over_globe
             } else {
-                actions.push(NavAction::EaseFly {
-                    vertical_mps: dive_drift_mps(i.globe_altitude_km),
-                });
+                if i.globe_altitude_km > DIVE_ALTITUDE_KM && i.dt_s > 0.0 {
+                    let step_km =
+                        (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(i.dt_s) / RESUME_DIVE_S;
+                    actions.push(NavAction::SetGlobeAltitude {
+                        altitude_km: (i.globe_altitude_km - step_km).max(DIVE_ALTITUDE_KM),
+                    });
+                }
                 NavPhase::Diving {
                     target,
                     snapshot,

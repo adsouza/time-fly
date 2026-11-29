@@ -170,7 +170,7 @@ use timefly::ui::bug_shot::{
 use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
-use timefly_core::flight::globe::GlobeFlight;
+use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
 use timefly_core::worldgen::frame::RegionFrame;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
@@ -1379,7 +1379,7 @@ fn shot_tour(
                         let (time, flight, look) = &mut globe;
                         time.years = YearsBp(years);
                         let mut f = GlobeFlight::start(lat, lon);
-                        f.altitude_km = km;
+                        f.altitude_km = km.max(GLOBE_MIN_ALTITUDE_KM);
                         let east = f.heading.cross(f.dir).normalize();
                         let h = BUG_HEADING_DEG.to_radians();
                         f.heading = (f.heading * h.cos() + east * h.sin()).normalize();

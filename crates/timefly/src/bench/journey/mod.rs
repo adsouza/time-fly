@@ -9,7 +9,7 @@
 //!
 //! 1. **Flies the globe** to above the route's region (within [`ARRIVE_DEG`]) with the turn keys
 //!    and `W` ([`globe_keys`]), then descends with `Q`, still steering in to within
-//!    [`SETTLE_DEG`], until the dive commits below `DIVE_ALTITUDE_KM`. It lets go while the dive
+//!    [`SETTLE_DEG`], until the dive commits at `DIVE_ALTITUDE_KM`. It lets go while the dive
 //!    waits in the cloud and the fly emerges.
 //! 2. **Descends, then flies out** along the route's heading in the region ([`region_keys`]:
 //!    north for the Andes, Pangaea and the Grand Canyon, west for Mt Fuji, east for the headless

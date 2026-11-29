@@ -321,7 +321,7 @@ fn a_lost_region_comes_out_over_the_flys_place() {
     let (next, actions) = step_nav(
         diving,
         &NavInputs {
-            globe_altitude_km: DIVE_ALTITUDE_KM - 100.0,
+            globe_altitude_km: DIVE_ALTITUDE_KM,
             ..lost
         },
     );
@@ -361,7 +361,7 @@ fn only_an_opaque_cloud_covers_the_view() {
         started: true,
     };
     let in_cloud = NavInputs {
-        globe_altitude_km: DIVE_ALTITUDE_KM - 100.0,
+        globe_altitude_km: DIVE_ALTITUDE_KM,
         ..i
     };
     assert!(diving.covers_view(&in_cloud));
@@ -542,13 +542,8 @@ fn frame(phase: NavPhase, i: &mut NavInputs) -> (NavPhase, Vec<NavAction>, f32, 
                 i.globe_altitude_km = altitude_km;
             }
             NavAction::EaseFly { vertical_mps } => {
-                let dy = vertical_mps * i.dt_s;
-                if next.region_shown() {
-                    i.region_height_m = (i.region_height_m + dy).min(CAMERA_CEILING_M);
-                } else {
-                    i.globe_altitude_km = (i.globe_altitude_km + f64::from(dy) / 1000.0)
-                        .max(timefly_core::flight::globe::GLOBE_MIN_ALTITUDE_KM);
-                }
+                i.region_height_m =
+                    (i.region_height_m + vertical_mps * i.dt_s).min(CAMERA_CEILING_M);
             }
             NavAction::SetGlobeAltitude { altitude_km } => i.globe_altitude_km = altitude_km,
             NavAction::LiftTo { height_m } => i.region_height_m = height_m,
@@ -629,18 +624,18 @@ fn ready(target: RenderDir, i: NavInputs) -> NavInputs {
 }
 
 #[test]
-fn descending_below_the_dive_altitude_commits_once() {
+fn reaching_the_globe_floor_commits_once() {
     let target = everest();
     let east = DVec3::Y.cross(target.0).normalize();
     let mut i = NavInputs {
         globe_dir: target,
         globe_heading: east,
-        globe_altitude_km: DIVE_ALTITUDE_KM,
+        globe_altitude_km: DIVE_ALTITUDE_KM + 1.0,
         ..inputs()
     };
-    // At the dive altitude itself: not yet.
+    // The dive starts once the fly reaches the floor.
     assert_eq!(step_nav(NavPhase::Globe, &i), (NavPhase::Globe, vec![]));
-    i.globe_altitude_km = DIVE_ALTITUDE_KM - 1.0;
+    i.globe_altitude_km = DIVE_ALTITUDE_KM;
     // Not while a region is still up (the climb's `RegionLeft` not yet handled).
     let up = NavInputs {
         region_state: RegionState::InRegion,
@@ -665,7 +660,7 @@ fn descending_below_the_dive_altitude_commits_once() {
             if t == target && s == snapshot),
         "{phase:?}"
     );
-    // Exactly once: the dive goes on below the dive altitude, generating, asking nothing more.
+    // Exactly once: the dive goes on at the floor, generating, asking nothing more.
     i.time = snapshot;
     let mut asked = 0;
     for k in 0..50 {
@@ -678,7 +673,7 @@ fn descending_below_the_dive_altitude_commits_once() {
             phase,
             &NavInputs {
                 region_state: state,
-                globe_altitude_km: DIVE_ALTITUDE_KM - 1.0 - 5.0 * f64::from(k),
+                globe_altitude_km: DIVE_ALTITUDE_KM,
                 load_s: 10.0 + 0.1 * f64::from(k),
                 ..i
             },
@@ -708,7 +703,7 @@ fn descending_below_the_dive_altitude_commits_once() {
 fn a_failed_dive_climbs_back_out() {
     let target = everest();
     let i = NavInputs {
-        globe_altitude_km: DIVE_ALTITUDE_KM - 50.0,
+        globe_altitude_km: DIVE_ALTITUDE_KM,
         ..inputs()
     };
     let unstarted = NavPhase::Diving {
@@ -750,40 +745,27 @@ fn a_failed_dive_climbs_back_out() {
 }
 
 #[test]
-fn waiting_holds_in_the_cloud() {
+fn a_pending_dive_returns_to_the_floor_and_holds_there() {
     let target = everest();
     let mut i = NavInputs {
         region_state: RegionState::Generating,
-        globe_altitude_km: DIVE_ALTITUDE_KM - 1.0,
+        globe_dir: target,
+        globe_altitude_km: CLOUD_TOP_KM,
         ..inputs()
     };
     let mut phase = diving(target);
-    let mut last = f32::NEG_INFINITY;
-    let mut speed = 0.0;
-    // Fifteen seconds without the region: held in the cloud, descending ever more gently.
-    for k in 0..150 {
-        let (next, actions, before, after) = frame(phase, &mut i);
-        assert_eq!((before, after), (1.0, 1.0), "frame {k}");
-        assert!(
-            matches!(next, NavPhase::Diving { .. }),
-            "frame {k}: {next:?}"
-        );
-        speed = ease(&actions).expect("the fly keeps descending");
-        assert!(speed <= 0.0, "frame {k}: {speed}");
-        assert!(speed >= last, "frame {k}: speeds up {last} -> {speed}");
-        last = speed;
-        phase = next;
-        i.load_s += f64::from(i.dt_s);
-        i.now_s += f64::from(i.dt_s);
+    for _ in 0..30 {
+        let previous = i.globe_altitude_km;
+        phase = frame(phase, &mut i).0;
+        assert!(matches!(phase, NavPhase::Diving { .. }));
+        assert!((DIVE_ALTITUDE_KM..=previous).contains(&i.globe_altitude_km));
     }
-    // A drift: no more than 5 % of the M2 speed at that height (capped at MAX_SPEED_MPS).
-    let height_m = (i.globe_altitude_km * 1000.0) as f32;
-    assert!(
-        speed.abs() <= 0.05 * fly_speed(height_m),
-        "{speed} m/s at {height_m} m"
-    );
-    assert!(i.globe_altitude_km < DIVE_ALTITUDE_KM);
-    assert!(i.globe_altitude_km > timefly_core::flight::globe::GLOBE_MIN_ALTITUDE_KM);
+
+    assert_eq!(i.globe_altitude_km, DIVE_ALTITUDE_KM);
+    let (next, actions, before, after) = frame(phase, &mut i);
+    assert_eq!(next, phase);
+    assert!(actions.is_empty());
+    assert_eq!((before, after), (1.0, 1.0));
 }
 
 #[test]
@@ -797,7 +779,7 @@ fn entering_places_the_fly_below_the_cloud_base_with_its_heading() {
             entered: true,
             globe_dir: target,
             globe_heading: basis.east,
-            globe_altitude_km: DIVE_ALTITUDE_KM - 50.0,
+            globe_altitude_km: DIVE_ALTITUDE_KM,
             time: YearsBp(21_000.0),
             shown_density: 1.0,
             ..inputs()
@@ -910,10 +892,9 @@ fn a_dive_damps_the_drift_only_in_the_opaque_cloud() {
     let target = everest();
     let d = diving(target);
     assert!(d.damps_dive_drift(DIVE_ALTITUDE_KM));
-    assert!(d.damps_dive_drift(DIVE_ALTITUDE_KM - 100.0));
     assert!(!d.damps_dive_drift(DIVE_ALTITUDE_KM + 1.0));
     assert!(!d.damps_dive_drift(CLOUD_TOP_KM));
-    assert!(!NavPhase::Globe.damps_dive_drift(DIVE_ALTITUDE_KM - 100.0));
+    assert!(!NavPhase::Globe.damps_dive_drift(DIVE_ALTITUDE_KM));
     // `off` km from the target along the ground, at `alt` km.
     let east = DVec3::Y.cross(target.0).normalize();
     let away = |off_km: f64, alt: f64| {
@@ -933,7 +914,7 @@ fn a_dive_damps_the_drift_only_in_the_opaque_cloud() {
     // Still over it (a climb straight up), or waiting in the opaque cloud: the dive goes on.
     let (next, _) = step_nav(d, &away(DIVE_LEAVE_KM - 1.0, in_thin_cloud));
     assert!(matches!(next, NavPhase::Diving { .. }), "{next:?}");
-    let (next, _) = step_nav(d, &away(DIVE_LEAVE_KM + 1.0, DIVE_ALTITUDE_KM - 100.0));
+    let (next, _) = step_nav(d, &away(DIVE_LEAVE_KM + 1.0, DIVE_ALTITUDE_KM));
     assert!(matches!(next, NavPhase::Diving { .. }), "{next:?}");
 }
 
@@ -991,7 +972,7 @@ fn region_fly(centre: RenderDir, height_m: f32) -> NavInputs {
             region_height_m: height_m,
             region_fly: Some(fly),
             // The globe's fly where the dive left it, inside the cloud.
-            globe_altitude_km: DIVE_ALTITUDE_KM - 100.0,
+            globe_altitude_km: DIVE_ALTITUDE_KM,
             time: YearsBp(21_000.0),
             ..inputs()
         },
@@ -1177,7 +1158,7 @@ fn a_boosted_crossing_waits_for_a_frame_drawn_opaque() {
         "{}",
         i.shown_density
     );
-    i.globe_altitude_km = DIVE_ALTITUDE_KM - 10.0;
+    i.globe_altitude_km = DIVE_ALTITUDE_KM;
     let (next, actions, _, _) = frame(phase, &mut i);
     assert!(!actions.iter().any(is_swap), "{actions:?}");
     assert!(matches!(next, NavPhase::Diving { .. }));
@@ -1351,7 +1332,7 @@ fn no_swap_before_the_cloud_is_opaque() {
         let mut i = NavInputs {
             dt_s: dt,
             region_state: RegionState::Generating,
-            globe_altitude_km: DIVE_ALTITUDE_KM - 1.0,
+            globe_altitude_km: DIVE_ALTITUDE_KM,
             globe_dir: target,
             time: YearsBp(21_000.0),
             ..inputs()
@@ -1361,7 +1342,7 @@ fn no_swap_before_the_cloud_is_opaque() {
                 *i = ready(target, *i);
             }
             if (20..23).contains(&k) {
-                i.globe_altitude_km = 1.25 * DIVE_ALTITUDE_KM;
+                i.globe_altitude_km = DIVE_ALTITUDE_KM + 0.1 * (CLOUD_TOP_KM - DIVE_ALTITUDE_KM);
             }
         });
         assert_eq!(end, NavPhase::Flying, "dt {dt}");
@@ -1906,7 +1887,7 @@ fn a_frame_stall_does_not_cancel_a_dive() {
     app.world_mut()
         .resource_mut::<GlobeFlightState>()
         .0
-        .altitude_km = DIVE_ALTITUDE_KM - 100.0;
+        .altitude_km = DIVE_ALTITUDE_KM;
     let diving = NavPhase::Diving {
         target: RenderDir(ON_PLATE),
         snapshot: YearsBp(0.0),
@@ -2091,7 +2072,7 @@ fn a_slider_change_during_a_dive_waits_for_flying() {
     app.world_mut().resource_mut::<GlobeFlightState>().0 = GlobeFlight {
         dir: ON_PLATE,
         heading: north,
-        altitude_km: DIVE_ALTITUDE_KM - 1.0,
+        altitude_km: DIVE_ALTITUDE_KM,
     };
     app.update();
     assert!(
@@ -2639,7 +2620,7 @@ fn dive(app: &mut App) -> usize {
     app.world_mut()
         .resource_mut::<GlobeFlightState>()
         .0
-        .altitude_km = DIVE_ALTITUDE_KM - 1.0;
+        .altitude_km = DIVE_ALTITUDE_KM;
     run_until(app, 60, |a| phase(a) == NavPhase::Flying);
     let frames = &app.world().resource::<DrawnFrames>().0;
     first(frames, 0, |p| {
@@ -2765,7 +2746,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
         "RegionLeft at the swap"
     );
     // Over the fly's place at the dive altitude, heading as it did, the drag offset gone; the
-    // globe camera exactly at its wanted pose, at the dive's 50° look (55° eye).
+    // globe camera exactly at its wanted pose, at the dive's default look.
     let (dir, heading) = fly_on_globe(
         &RegionFrame {
             center: RenderDir(ON_PLATE),
@@ -2792,7 +2773,6 @@ fn the_climb_swaps_worlds_under_the_cloud() {
         .asin()
         .to_degrees();
     let look = timefly_core::flight::chase::globe_look_pitch_deg(DIVE_ALTITUDE_KM);
-    assert!((look - 50.0).abs() < 1e-9);
     assert!((down - look).abs() < 0.05, "{down}");
     // Then the cloud thins as the fly climbs out.
     let globe = first(&frames, swap, |p| *p == NavPhase::Globe);
@@ -2806,7 +2786,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
 
 /// At full density the cloud covers only what lies beyond 1.2 × the eye-to-fly distance
 /// (`crate::cloud::DEPTH_PAST_FLY`). Across both swaps' camera jumps (the globe chase at the
-/// dive, look 50° / eye 55°; the region chase at the cloud base or the climb trigger, look 15°
+/// dive; the region chase at the cloud base or the climb trigger, look 15°
 /// / eye 20°) no ground is that near the eye, even under Everest everywhere and the globe's
 /// relief exaggerated; nor over flat ground at any height a `Backspace` climb starts from.
 #[test]
