@@ -22,7 +22,10 @@
 // - Colour: display colour in both worlds, never tone-mapped (the globe camera does not tone
 //   map; the region's materials tone-map themselves), so the cloud looks the same in each.
 
+@if(!CLOUD_SCREEN_PIPELINE)
 import bevy_pbr::render::mesh_view_bindings::view;
+@if(CLOUD_SCREEN_PIPELINE)
+import bevy_render::view::View;
 import package::noise::gradient_noise3;
 
 struct CloudParams {
@@ -43,7 +46,16 @@ struct CloudParams {
     horizon: vec4<f32>,
 }
 
+@if(!CLOUD_SCREEN_PIPELINE)
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> cloud: CloudParams;
+@if(CLOUD_SCREEN_PIPELINE) {
+    @group(0) @binding(0) var<uniform> view: View;
+    @group(0) @binding(1) var<uniform> cloud: CloudParams;
+}
+@if(CLOUD_COMPOSITE) {
+    @group(0) @binding(2) var cloud_image: texture_2d<f32>;
+    @group(0) @binding(3) var cloud_sampler: sampler;
+}
 
 const OCTAVES: u32 = 4u;
 // `OPAQUE_FROM` in cloud.rs: from this density every pixel is opaque (alpha only).
@@ -84,6 +96,7 @@ fn clip_depth(view_depth: f32) -> f32 {
     return at.z / at.w;
 }
 
+@if(!CLOUD_SCREEN_PIPELINE)
 @vertex
 fn vertex(v: CloudVertex) -> CloudOut {
     var out: CloudOut;
@@ -92,6 +105,13 @@ fn vertex(v: CloudVertex) -> CloudOut {
     out.clip = vec4<f32>(v.position.xy, at.z / at.w, 1.0);
     out.ndc = v.position.xy;
     return out;
+}
+
+@if(CLOUD_SCREEN_PIPELINE)
+@vertex
+fn vertex(@builtin(vertex_index) i: u32) -> CloudOut {
+    let xy = array(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0));
+    return CloudOut(vec4<f32>(xy[i], 1.0, 1.0), xy[i]);
 }
 
 fn srgb(r: f32, g: f32, b: f32) -> vec3<f32> {
@@ -118,17 +138,33 @@ fn shape(dir: vec3<f32>) -> f32 {
     return s;
 }
 
+fn cloud_depth(ndc: vec2<f32>, raster_depth: f32) -> f32 {
+    if cloud.state.x <= 0.0 {
+        return raster_depth;
+    }
+    // The near plane (reverse-Z 1): over everything but the fly's hole.
+    let in_hole = cloud.fly.z > 0.0 && length((ndc - cloud.fly.xy) * vec2<f32>(cloud.state.w, 1.0)) <= cloud.fly.z;
+    return select(1.0, clip_depth(cloud.fly.w), in_hole);
+}
+
+@if(!CLOUD_SCREEN_PIPELINE)
 @fragment
 fn fragment(in: CloudOut) -> CloudFragment {
-    var out: CloudFragment;
-    out.color = cloud_color(in);
-    out.depth = in.clip.z;
-    if cloud.state.x > 0.0 {
-        // The near plane (reverse-Z 1): over everything but the fly's hole.
-        let in_hole = cloud.fly.z > 0.0 && length((in.ndc - cloud.fly.xy) * vec2<f32>(cloud.state.w, 1.0)) <= cloud.fly.z;
-        out.depth = select(1.0, clip_depth(cloud.fly.w), in_hole);
-    }
-    return out;
+    return CloudFragment(cloud_color(in), cloud_depth(in.ndc, in.clip.z));
+}
+
+@if(CLOUD_SCREEN_PIPELINE && !CLOUD_COMPOSITE)
+@fragment
+fn fragment(in: CloudOut) -> @location(0) vec4<f32> {
+    let color = cloud_color(in);
+    return vec4<f32>(color.rgb * color.a, color.a);
+}
+
+@if(CLOUD_COMPOSITE)
+@fragment
+fn fragment(in: CloudOut) -> CloudFragment {
+    let uv = in.ndc * vec2<f32>(0.5, -0.5) + vec2<f32>(0.5);
+    return CloudFragment(textureSample(cloud_image, cloud_sampler, uv), cloud_depth(in.ndc, in.clip.z));
 }
 
 fn cloud_color(in: CloudOut) -> vec4<f32> {

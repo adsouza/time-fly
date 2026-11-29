@@ -5,11 +5,10 @@
 //!   `Update` ([`CloudDensity::raise`]: the frame takes the largest of its sources); it is
 //!   cleared at the start of each frame, so a frame with no source is clear. The views swap only
 //!   on frames at exactly 1.
-//! - **One pass** ([`CloudMaterial`], `cloud.wesl`): the clip-space full-screen triangle
-//!   (`crate::globe::mesh::fullscreen_triangle`) on [`CLOUD_LAYER`], which both the region and
-//!   the globe cameras see. Blended, depth-tested, never writing depth, at the clip depth of
-//!   [`DEPTH_PAST_FLY`] × the eye-to-fly distance ([`fly_view_depth`]): the fly, nearer, draws
-//!   over it and the world behind is covered. Hidden (no cost) while clear.
+//! - **Rendering.** The cloud shades into a half-resolution texture and composites at the
+//!   [`CloudMaterial`] triangle's full-resolution depth and sort position on [`CLOUD_LAYER`].
+//!   The dragonfly draws in front of the blended cloud, which tests depth and leaves it intact.
+//!   The inline material also handles pipeline warm-up. The cloud is hidden while clear.
 //! - **Sorting.** The entity sits at that depth along the view, so the fly's blended wings,
 //!   nearer, sort after the cloud and blend over it.
 //! - **Look.** [`CLOUD_OCTAVES`] octaves of the shared gradient noise (`noise.wesl`)
@@ -21,11 +20,13 @@
 //!   does not tone map and the region's tone-maps in each material, so the cloud does neither and
 //!   looks the same in each.
 //! - **Tilt-shift** ([`tilt_shift`], design §6): between densities 0.05 and 0.95 the top and
-//!   bottom bands of the cloud lose their fine octaves and soften, in the same pass.
+//!   bottom bands of the cloud lose their fine octaves and soften.
 //! - **Warm pipelines.** It draws (at density 0, invisibly) while the globe prepares its GPU
 //!   assets behind the loading screen, and the region warm-up draws one too
 //!   (`crate::terrain::warmup`), so the first transition never waits for a pipeline in either
 //!   camera.
+
+mod render;
 
 use bevy::asset::uuid_handle;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
@@ -207,6 +208,7 @@ impl Plugin for CloudPlugin {
         );
         let _ = shaders.insert(CLOUD_SHADER.id(), cloud);
         app.add_plugins(MaterialPlugin::<CloudMaterial>::default());
+        render::add_render_systems(app);
         add_cloud_systems(app);
     }
 }
@@ -1028,14 +1030,17 @@ mod tests {
         assert!(wesl.contains("vec4<f32>(0.0, 0.0, -cloud.state.y, 1.0)"));
         // At any density, it draws over everything (the near plane) but the fly's hole
         // (`cloud_covers`).
-        assert!(wesl.contains("if cloud.state.x > 0.0 {"));
+        assert!(wesl.contains("if cloud.state.x <= 0.0 {\n        return raster_depth;"));
         assert!(wesl.contains("@builtin(frag_depth) depth: f32"));
         assert!(wesl.contains("const OPAQUE_FROM: f32 = 0.999;"));
         assert_eq!(OPAQUE_FROM, 0.999);
         assert!(wesl.contains(
-            "let in_hole = cloud.fly.z > 0.0 && length((in.ndc - cloud.fly.xy) * vec2<f32>(cloud.state.w, 1.0)) <= cloud.fly.z;"
+            "let in_hole = cloud.fly.z > 0.0 && length((ndc - cloud.fly.xy) * vec2<f32>(cloud.state.w, 1.0)) <= cloud.fly.z;"
         ));
-        assert!(wesl.contains("out.depth = select(1.0, clip_depth(cloud.fly.w), in_hole);"));
+        assert!(wesl.contains("return select(1.0, clip_depth(cloud.fly.w), in_hole);"));
+        assert!(wesl.contains(
+            "textureSample(cloud_image, cloud_sampler, uv), cloud_depth(in.ndc, in.clip.z)"
+        ));
         assert!(wesl.contains("import package::noise::gradient_noise3;"));
         assert!(wesl.contains(&format!("const OCTAVES: u32 = {CLOUD_OCTAVES}u;")));
         assert!((3..=4).contains(&CLOUD_OCTAVES), "design: 3-4 octaves");
