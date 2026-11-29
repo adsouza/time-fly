@@ -25,7 +25,9 @@ pub mod gpu;
 pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
+pub mod plants;
 pub mod region;
+pub mod render_origin;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ridged_bake;
 pub mod scatter;
@@ -210,6 +212,7 @@ pub fn app(session: &Session) -> App {
             water::WaterPlugin,
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
+            plants::PlantPlugin,
         ),
         terrain::warmup::RegionWarmupPlugin,
         GlobeFlightPlugin,

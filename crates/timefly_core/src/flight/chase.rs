@@ -90,9 +90,22 @@ pub fn chase_pose_with_elevation(
     look_pitch_deg: f64,
     min_distance: f64,
 ) -> ChasePose {
+    let d = min_distance.max(CHASE_DISTANCE_PER_AGL * agl);
+    chase_pose_at(fly, forward, up, d, elevation_deg, look_pitch_deg)
+}
+
+/// [`chase_pose_with_elevation`] with the eye `d` from the fly (in the caller's units): the
+/// region passes [`chase_distance_m`] (M4 Task 11).
+pub fn chase_pose_at(
+    fly: DVec3,
+    forward: DVec3,
+    up: DVec3,
+    d: f64,
+    elevation_deg: f64,
+    look_pitch_deg: f64,
+) -> ChasePose {
     let up = up.normalize();
     let fwd = (forward - up * forward.dot(up)).normalize();
-    let d = min_distance.max(CHASE_DISTANCE_PER_AGL * agl);
     let elev = elevation_deg.to_radians();
     let eye = fly - fwd * (d * elev.cos()) + up * (d * elev.sin());
     // The target is on the fly's vertical line while the eye is well back from it; nearer
@@ -231,10 +244,85 @@ pub fn fly_scale(view_depth: f64, vfov_rad: f64) -> f64 {
     2.0 * view_depth * (vfov_rad / 2.0).tan() * FLY_SCREEN_FRACTION
 }
 
+/// The region chase distance (m) at `agl_m` above the ground (M4 Task 11): close behind low
+/// down, `CHASE_NEAR_M + CHASE_NEAR_PER_AGL × agl` (1.25 m at grass height), pulling back as
+/// the fly climbs, until it meets M3's `max(CHASE_MIN_DISTANCE_M, CHASE_DISTANCE_PER_AGL × agl)`
+/// at 118 m and follows it above. Continuous.
+pub fn chase_distance_m(agl_m: f64) -> f64 {
+    // Never closer than `CHASE_NEAR_M`, whatever the height says (a fly a moment under the drawn
+    // ground, a NaN): review fix round 1.
+    let agl_m = if agl_m > 0.0 { agl_m } else { 0.0 };
+    (CHASE_NEAR_M + CHASE_NEAR_PER_AGL * agl_m)
+        .min(CHASE_MIN_DISTANCE_M.max(CHASE_DISTANCE_PER_AGL * agl_m))
+}
+
+/// The region dragonfly's scale (M4 design §5.5, §8 A1): [`fly_scale`]'s screen share from
+/// [`TRUE_SIZE_START_AGL_M`] up, its true length [`FLY_TRUE_LENGTH_M`] at and below
+/// [`TRUE_SIZE_FULL_AGL_M`], mixed by a smoothstep between. The globe and the cloud keep
+/// [`fly_scale`].
+pub fn region_fly_scale(view_depth: f64, vfov_rad: f64, agl_m: f64) -> f64 {
+    let screen = fly_scale(view_depth, vfov_rad);
+    let t = 1.0 - smoothstep(TRUE_SIZE_FULL_AGL_M, TRUE_SIZE_START_AGL_M, agl_m);
+    screen + (FLY_TRUE_LENGTH_M - screen) * t
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::flight::globe::GLOBE_MIN_ALTITUDE_KM;
+
+    #[test]
+    fn the_chase_closes_in_and_matches_m3_high() {
+        let m3 = |agl: f64| CHASE_MIN_DISTANCE_M.max(CHASE_DISTANCE_PER_AGL * agl);
+        assert!((chase_distance_m(0.5) - 1.25).abs() < 1e-12);
+        assert!((chase_distance_m(20.0) - 11.0).abs() < 1e-12);
+        for agl in [118.0, 500.0, 5_000.0] {
+            assert_eq!(chase_distance_m(agl), m3(agl), "{agl}");
+        }
+        // Continuous and never decreasing with height.
+        let mut last = chase_distance_m(0.0);
+        for k in 1..=20_000 {
+            let agl = f64::from(k) * 0.01;
+            let d = chase_distance_m(agl);
+            assert!(d >= last && d - last < 0.01, "{agl}: {last} -> {d}");
+            last = d;
+        }
+    }
+
+    #[test]
+    fn the_chase_never_closes_below_its_near_distance() {
+        // Review fix round 1: a fly under the drawn ground (a negative height above it) must
+        // not bring the eye to the fly or past it.
+        for agl in [-0.5, -1.9, -2.0, -3.0, -100.0] {
+            assert_eq!(chase_distance_m(agl), CHASE_NEAR_M, "{agl}");
+        }
+        assert_eq!(chase_distance_m(f64::NAN), CHASE_NEAR_M);
+    }
+
+    #[test]
+    fn the_dragonfly_reaches_true_size_low() {
+        let vfov = 60f64.to_radians();
+        for agl in [0.0, 0.5, 5.0, TRUE_SIZE_FULL_AGL_M] {
+            let d = chase_distance_m(agl);
+            assert!(
+                (region_fly_scale(d, vfov, agl) - FLY_TRUE_LENGTH_M).abs() < 1e-12,
+                "{agl}"
+            );
+        }
+        for agl in [TRUE_SIZE_START_AGL_M, 100.0, 8_000.0] {
+            let d = chase_distance_m(agl);
+            assert_eq!(region_fly_scale(d, vfov, agl), fly_scale(d, vfov), "{agl}");
+        }
+        // Monotone between, along the chase.
+        let mut last = 0.0;
+        for k in 0..=400 {
+            let agl = TRUE_SIZE_FULL_AGL_M
+                + (TRUE_SIZE_START_AGL_M - TRUE_SIZE_FULL_AGL_M) * f64::from(k) / 400.0;
+            let s = region_fly_scale(chase_distance_m(agl), vfov, agl);
+            assert!(s >= last, "{agl}: {s} < {last}");
+            last = s;
+        }
+    }
 
     const UP: DVec3 = DVec3::Y;
     const FWD: DVec3 = DVec3::NEG_Z;

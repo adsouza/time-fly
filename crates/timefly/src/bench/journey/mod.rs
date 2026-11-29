@@ -1207,10 +1207,10 @@ fn drive_journey_keys(
             since,
             cruising,
         } => fly.map_or(Vec::new(), |f| {
-            let ground = region.as_deref().map_or(0.0, |r| {
-                blended_surface_m(&r.grid, f64::from(f.pos_m.x), f64::from(f.pos_m.z))
-            });
-            let agl_m = f.pos_m.y - ground;
+            let ground = region
+                .as_deref()
+                .map_or(0.0, |r| blended_surface_m(&r.grid, f.pos_m.x, f.pos_m.z));
+            let agl_m = f.pos_m.y as f32 - ground;
             // Down at the cruise once (while flying): cruising from then on.
             let cruising = cruising || (phase == NavPhase::Flying && agl_m <= CRUISE_AGL_M);
             bench.stage = Stage::Region {
@@ -1316,7 +1316,7 @@ fn measure_journey(
             frame_ms,
             now,
             swapped,
-            height_m: game.fly.as_ref().map_or(0.0, |f| f.pos_m.y),
+            height_m: game.fly.as_ref().map_or(0.0, |f| f.pos_m.y as f32),
             // Sampled only where the gates read it: flying in a region and through a hop.
             memory: matches!(phase, NavPhase::Flying | NavPhase::Hopping { .. })
                 .then(cycle_memory)

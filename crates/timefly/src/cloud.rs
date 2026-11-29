@@ -44,6 +44,7 @@ use timefly_core::worldgen::biome::{BiomeClass, vegetation_era};
 
 use crate::creature::FlyPose;
 use crate::globe::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};
+use crate::render_origin::RenderOrigin;
 use crate::sky::{RegionSky, sky_tint};
 use crate::terrain::view::{REGION_SUN_COLOR, REGION_SUN_DIRECTION, RegionCamera, TerrainSun};
 use crate::time::GlobeTime;
@@ -390,6 +391,9 @@ struct CloudWorld<'w, 's> {
     sky: Option<Res<'w, RegionSky>>,
     time: Option<Res<'w, GlobeTime>>,
     status: Option<Res<'w, GlobeRenderStatus>>,
+    /// The region's render origin: its camera's travel is measured in region-local space, so
+    /// a recentre (`crate::render_origin`) is not motion.
+    origin: Option<Res<'w, RenderOrigin>>,
 }
 
 fn linear(c: Color) -> Vec4 {
@@ -444,10 +448,14 @@ fn update_cloud(
     let depth = fly_view_depth(eye.translation, &pose, fov, near);
     let hole = fly_hole(eye, projection.get_clip_from_view(), &pose, fov, near);
     if d > 0.0 {
-        let offset = carry_motion(motion.last, camera, eye.translation, depth, motion.offset)
+        let travelled = match (&world.origin, in_region) {
+            (Some(origin), true) => origin.to_local(eye.translation).as_vec3(),
+            _ => eye.translation,
+        };
+        let offset = carry_motion(motion.last, camera, travelled, depth, motion.offset)
             + CLOUD_WIND * real.delta_secs();
         motion.offset = offset;
-        motion.last = Some((camera, eye.translation));
+        motion.last = Some((camera, travelled));
     }
     let forward = eye.forward().as_vec3();
     // The triangle's bounds centre is (1, 1, 0): sort it at the cloud's depth along the view.
@@ -882,7 +890,7 @@ mod tests {
                     2_000.0 + 1.5 * (-z - ahead).max(0.0).max(x - beside).max(0.0)
                 };
                 let fly = FlyState {
-                    pos_m: Vec3::new(0.0, 2_000.0 + agl, 0.0),
+                    pos_m: bevy::math::DVec3::new(0.0, f64::from(2_000.0 + agl), 0.0),
                     ..default()
                 };
                 let pose = region_chase_pose(&fly, |x, z| f64::from(ground(x as f32, z as f32)));
@@ -898,7 +906,7 @@ mod tests {
                     format!("region {agl} m, ridge {ahead}, wall {beside}"),
                     t,
                     p,
-                    fly.pos_m,
+                    fly.pos_m.as_vec3(),
                     &ground,
                 );
             }

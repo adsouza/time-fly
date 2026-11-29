@@ -57,24 +57,75 @@ fn pool_grows_in_chunks_and_never_shrinks() {
     assert_eq!(MAX_TERRAIN_PATCHES % PATCH_POOL_CHUNK, 0);
 }
 
-/// Every camera Task 9 can reach over the region (±150 km, from the clearance to the ceiling)
-/// selects at most [`MAX_TERRAIN_PATCHES`], so no frame drops a patch.
+/// A camera 2 m over a 5,000 m plateau selects the finest level, within the budget; the same
+/// camera measured from sea level (M3's metric) would not.
 #[test]
-fn pool_capacity_covers_every_camera() {
+fn low_flight_over_a_plateau_selects_the_finest_level() {
     let settings = LodSettings::region();
-    let mut worst = (0usize, DVec3::ZERO);
-    for altitude in [150.0, 400.0, 1_000.0, 2_000.0, 8_000.0, 20_000.0, 60_000.0] {
-        for i in -30..=30 {
-            for j in -30..=30 {
-                let camera = DVec3::new(f64::from(i) * 5_000.0, altitude, f64::from(j) * 5_000.0);
-                let n = select_patches(camera, &settings).len();
+    let camera = DVec3::new(31_234.5, 5_002.0, -12_345.25);
+    let patches = select_patches(camera, 5_000.0, &settings);
+    assert!(patches.iter().any(|p| p.lod == 0), "no LOD 0 patch");
+    assert!(
+        patches.len() <= MAX_TERRAIN_PATCHES,
+        "{} patches",
+        patches.len()
+    );
+    let from_sea_level = select_patches(camera, 0.0, &settings);
+    assert!(from_sea_level.iter().all(|p| p.lod > 0));
+    let plan = plan_patches(
+        camera,
+        5_000.0,
+        &RenderOrigin::default(),
+        &settings,
+        [4_000.0, 6_000.0],
+        0,
+    );
+    assert_eq!(plan.instances, patch_instances(&patches, &settings));
+    assert_eq!(plan.dropped, 0);
+}
+
+/// Every camera the fly can reach over the region (±150 km; from half a metre above the
+/// ground, M4's clearance, to 50 km), over sea-level ground and a 5,000 m plateau, selects at
+/// most [`MAX_TERRAIN_PATCHES`], so no frame drops a patch. A quarter of the positions sit on
+/// the coarse levels' corners, where a selection splits the most nodes.
+#[test]
+fn the_patch_budget_holds_over_a_sweep() {
+    let settings = LodSettings::region();
+    let mut rng = 0x7F1E_0002_u64;
+    let mut unit = move || {
+        // SplitMix64.
+        rng = rng.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = rng;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let mut worst = (0usize, DVec3::ZERO, 0.0);
+    for ground in [0.0, 5_000.0] {
+        for height in [0.5, 2.0, 20.0, 300.0, 2_000.0, 50_000.0] {
+            let (mut fewest, mut most) = (usize::MAX, 0);
+            for k in 0..200 {
+                let mut at = || (unit() * 2.0 - 1.0) * 150_000.0;
+                let (mut x, mut z) = (at(), at());
+                if k % 4 == 0 {
+                    let corner = settings.patch_size_m(9 + k % 3);
+                    x = (x / corner).round() * corner + unit() - 0.5;
+                    z = (z / corner).round() * corner + unit() - 0.5;
+                }
+                let camera = DVec3::new(x, ground + height, z);
+                let n = select_patches(camera, ground, &settings).len();
+                (fewest, most) = (fewest.min(n), most.max(n));
                 if n > worst.0 {
-                    worst = (n, camera);
+                    worst = (n, camera, ground);
                 }
             }
+            println!("{height} m above ground at {ground} m: {fewest}..{most} patches");
         }
     }
-    println!("worst selection: {} patches at {}", worst.0, worst.1);
+    println!(
+        "worst selection: {} patches at {} over ground at {} m",
+        worst.0, worst.1, worst.2
+    );
     assert!(worst.0 <= MAX_TERRAIN_PATCHES, "{worst:?}");
     // The ceiling is not wildly oversized either: within two chunks of the worst case.
     assert!(
@@ -87,15 +138,23 @@ fn pool_capacity_covers_every_camera() {
 fn plan_packs_the_selection_with_bounds() {
     let settings = LodSettings::region();
     let range = [-500.0, 2_500.0];
-    let camera = Vec3::new(12_000.0, 1_500.0, -40_000.0);
-    let plan = plan_patches(camera, &settings, range, 0);
-    let patches = select_patches(camera.as_dvec3(), &settings);
+    let camera = DVec3::new(12_000.0, 1_500.0, -40_000.0);
+    let origin = RenderOrigin::default();
+    let plan = plan_patches(camera, 300.0, &origin, &settings, range, 0);
+    let patches = select_patches(camera, 300.0, &settings);
     assert_eq!(plan.instances, patch_instances(&patches, &settings));
     assert_eq!(plan.bounds.len(), patches.len());
     assert_eq!(plan.pool_len, pool_len(0, patches.len()));
     assert_eq!(plan.dropped, 0);
     // An oversized pool is kept.
-    let kept = plan_patches(camera, &settings, range, MAX_TERRAIN_PATCHES);
+    let kept = plan_patches(
+        camera,
+        300.0,
+        &origin,
+        &settings,
+        range,
+        MAX_TERRAIN_PATCHES,
+    );
     assert_eq!(kept.pool_len, MAX_TERRAIN_PATCHES);
 }
 
@@ -103,28 +162,82 @@ fn plan_packs_the_selection_with_bounds() {
 fn bounds_hold_every_displaced_vertex() {
     let settings = LodSettings::region();
     let range = [-500.0f32, 2_500.0f32];
-    for camera in [
-        Vec3::new(0.0, 150.0, 0.0),
-        Vec3::new(140_000.0, 8_000.0, -90_000.0),
-        Vec3::new(-73_210.0, 60_000.0, 41_007.0),
+    for (camera, ground) in [
+        (DVec3::new(0.0, 150.0, 0.0), 0.0),
+        (DVec3::new(1_234.5, 2_002.0, -987.25), 2_000.0),
+        (DVec3::new(140_000.0, 8_000.0, -90_000.0), 0.0),
+        (DVec3::new(-73_210.0, 60_000.0, 41_007.0), 0.0),
     ] {
-        for patch in select_patches(camera.as_dvec3(), &settings) {
-            let aabb = patch_bounds(&patch, range, camera);
-            let (lo, hi) = (aabb.min(), aabb.max());
-            let n = settings.patch_quads;
-            for (i, j) in [(0, 0), (n, n), (1, n - 1), (n - 1, 1), (n / 2, n / 2 + 1)] {
-                let [x, z] = morph_vertex([i, j], &patch, camera.to_array(), &settings);
-                let d = Vec2::new(x - camera.x, z - camera.z).length();
-                let drop = curvature_drop_m(f64::from(d)) as f32;
-                for h in range {
-                    let p = Vec3::new(x, h - drop, z);
-                    let inside = p.cmpge(Vec3::from(lo) - 1e-3).all()
-                        && p.cmple(Vec3::from(hi) + 1e-3).all();
-                    assert!(inside, "{p} outside {lo:?}..{hi:?} for {patch:?}");
+        // Bounds and vertices both in render space, from the centre and from an origin
+        // recentred on the camera.
+        let mut near = RenderOrigin::default();
+        near.recentre(camera.xz());
+        for origin in [RenderOrigin::default(), near] {
+            let cells = origin.cells(&settings);
+            let render = origin.to_render(camera);
+            for patch in select_patches(camera, ground, &settings) {
+                let aabb = patch_bounds(&patch, range, camera, &origin);
+                let (lo, hi) = (aabb.min(), aabb.max());
+                let n = settings.patch_quads;
+                for (i, j) in [(0, 0), (n, n), (1, n - 1), (n - 1, 1), (n / 2, n / 2 + 1)] {
+                    let [x, z] = morph_vertex(
+                        [i, j],
+                        &patch,
+                        render.to_array(),
+                        ground as f32,
+                        cells,
+                        &settings,
+                    );
+                    let d = Vec2::new(x - render.x, z - render.z).length();
+                    let drop = curvature_drop_m(f64::from(d)) as f32;
+                    // The detail relief (M4 Task 5) reaches up to its amplitude above and
+                    // below the fields' heights.
+                    let relief = timefly_core::terrain::detail::DETAIL_MAX_AMPLITUDE_M;
+                    for h in [range[0] - relief, range[1] + relief] {
+                        let p = Vec3::new(x, h - drop, z);
+                        let inside = p.cmpge(Vec3::from(lo) - 1e-3).all()
+                            && p.cmple(Vec3::from(hi) + 1e-3).all();
+                        assert!(inside, "{p} outside {lo:?}..{hi:?} for {patch:?}");
+                    }
                 }
             }
         }
     }
+}
+
+/// The terrain selects and morphs by the camera's height above the drawn ground: LOD 0's
+/// triangles with their detail relief (M4 Task 5), the ground collision uses, not the bare
+/// bilinear heights.
+#[test]
+fn the_ground_under_the_camera_is_the_drawn_ground() {
+    let mut g = (*grid()).clone();
+    for f in [&mut g.inner, &mut g.apron] {
+        for e in f.ecology.iter_mut() {
+            *e = [0, 0, 255, 255];
+        }
+    }
+    let settings = LodSettings::region();
+    let mut moved = 0.0f64;
+    for k in 0..40 {
+        let camera = DVec3::new(
+            123.4 + 97.0 * f64::from(k),
+            300.0,
+            -55.5 + 41.0 * f64::from(k),
+        );
+        let drawn = timefly_core::terrain::drawn_ground_m(&g, &settings, camera.x, camera.z, 0);
+        assert_eq!(ground_under_m(&g, camera), f64::from(drawn));
+        moved = moved.max(
+            (f64::from(drawn)
+                - f64::from(timefly_core::terrain::blended_height_m(
+                    &g, camera.x, camera.z,
+                )))
+            .abs(),
+        );
+    }
+    assert!(
+        moved > 0.3,
+        "the relief never moved the ground under the camera ({moved} m)"
+    );
 }
 
 #[test]
@@ -266,7 +379,9 @@ fn patch_pool_reuses_entities() {
             "a patch entity was despawned at {at}"
         );
         assert_eq!(now.len() % PATCH_POOL_CHUNK, 0);
-        let selected = select_patches(at.as_dvec3(), &settings).len();
+        // The terrain selects by the camera's height above the ground under it.
+        let ground = timefly_core::terrain::blended_height_m(&grid, at.x.into(), at.z.into());
+        let selected = select_patches(at.as_dvec3(), ground.into(), &settings).len();
         let want: BTreeSet<u32> = (0..selected as u32).collect();
         assert_eq!(shown_slots(&mut app), want, "at {at}");
         largest = largest.max(now.len());
@@ -298,6 +413,10 @@ fn patch_pool_reuses_entities() {
         Vec3::from_slice(&params.camera).distance(last) < 1.0,
         "{params:?}"
     );
+    // ...and the ground under the camera, the morph's vertical term (M4 Task 2).
+    let ground = timefly_core::terrain::blended_height_m(&grid, 140_000.0, 0.0);
+    assert!(ground > 150.0, "the path's last point is above the ground");
+    assert_eq!(params.origin[2], ground, "{params:?}");
     assert_eq!(
         bytes.len(),
         material::TERRAIN_PARAMS_BYTES + MAX_TERRAIN_PATCHES * material::PATCH_INSTANCE_BYTES
@@ -342,13 +461,14 @@ fn leaving_frees_the_terrain() {
         app.update();
     }
     assert!(!patch_entities(&mut app).is_empty());
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 7);
-    // A replaced region (a snapshot change) swaps the six field textures.
+    // Six field textures (heights, surfaces, ecology), two water textures and the palette.
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
+    // A replaced region (a snapshot change) swaps the eight field textures.
     let replaced = Arc::new((*grid).clone());
     enter(&mut app, &replaced);
     app.update();
     app.update();
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 7);
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
     assert!(Arc::ptr_eq(
         &app.world().resource::<TerrainScene>().grid,
         &replaced
@@ -545,11 +665,12 @@ fn the_water_texture_rebuilds_blended_water() {
     assert_eq!(checked, 5);
 }
 
-/// What one upload costs: the six field textures' bytes, as `field_texture_bytes` reports them
-/// (and the scene logs at `debug`). At the standard resolutions that is 24 B a texel over
-/// 1,025² + 513² texels, 30.1 MiB, of which the water is 20.0 MiB (M3: 10.0 MiB in all).
+/// What one upload costs: the eight field textures' bytes, as `field_texture_bytes` reports them
+/// (and the scene logs at `debug`). At the standard resolutions that is 28 B a texel over
+/// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
+/// 5.0 MiB (M3: 10.0 MiB in all).
 #[test]
-fn the_field_textures_cost_24_bytes_a_texel() {
+fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::worldgen::{APRON_RES, REGION_RES};
     let grid = grid();
     let mut images = Assets::<Image>::default();
@@ -559,6 +680,8 @@ fn the_field_textures_cost_24_bytes_a_texel() {
         &fields.apron_height,
         &fields.inner_surface,
         &fields.apron_surface,
+        &fields.inner_ecology,
+        &fields.apron_ecology,
         &fields.inner_water,
         &fields.apron_water,
     ]
@@ -566,11 +689,77 @@ fn the_field_textures_cost_24_bytes_a_texel() {
     .map(|h| images.get(*h).unwrap().data.as_ref().unwrap().len())
     .sum();
     assert_eq!(uploaded, field_texture_bytes(&grid));
-    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 24);
+    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 28);
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);
     assert_eq!(texels * material::WATER_TEXEL_BYTES, 21_020_704);
-    assert_eq!(texels * 24, 31_531_056);
+    assert_eq!(texels * 28, 36_786_232);
+}
+
+/// The ecology textures (M4 Task 3) carry the grid's ecology bytes and bind at 107 and 108 for
+/// the main pass and the prepass (one bind group serves both), on entry and after a replace.
+#[test]
+fn the_ecology_textures_bind_for_terrain_and_prepass() {
+    let decl = |name: &str, binding: u32| {
+        format!(
+            "@group(constants::MATERIAL_BIND_GROUP) @binding({binding}) var {name}: texture_2d<f32>;"
+        )
+    };
+    for (shader, src) in [
+        (
+            "terrain.wesl",
+            include_str!("../../assets/shaders/terrain.wesl"),
+        ),
+        (
+            "terrain_prepass.wesl",
+            include_str!("../../assets/shaders/terrain_prepass.wesl"),
+        ),
+    ] {
+        for (name, binding) in [("inner_ecology", 107), ("apron_ecology", 108)] {
+            assert!(src.contains(&decl(name, binding)), "{shader}: {name}");
+        }
+    }
+    let marked = |lift: f32| {
+        let mut g = wet_grid(lift);
+        for f in [&mut g.inner, &mut g.apron] {
+            for (i, e) in f.ecology.iter_mut().enumerate() {
+                *e = [(i % 251) as u8, 3, (i % 7) as u8, lift as u8];
+            }
+        }
+        g
+    };
+    let mut app = pool_app();
+    let check = |app: &App, grid: &RegionGrid| {
+        let world = app.world();
+        let s = world.resource::<TerrainScene>();
+        let m = world
+            .resource::<Assets<TerrainMaterial>>()
+            .get(&s.material)
+            .unwrap();
+        assert_eq!(m.extension.inner_ecology, s.inner_ecology);
+        assert_eq!(m.extension.apron_ecology, s.apron_ecology);
+        let images = world.resource::<Assets<Image>>();
+        for (handle, field) in [
+            (&s.inner_ecology, &grid.inner),
+            (&s.apron_ecology, &grid.apron),
+        ] {
+            let image = images.get(handle).unwrap();
+            let format = bevy::render::render_resource::TextureFormat::Rgba8Unorm;
+            assert_eq!(image.texture_descriptor.format, format);
+            let want: Vec<u8> = field.ecology.iter().flatten().copied().collect();
+            assert_eq!(image.data.as_deref(), Some(&want[..]));
+        }
+    };
+    enter_owned(&mut app, marked(10.0));
+    for _ in 0..3 {
+        app.update();
+    }
+    check(&app, &marked(10.0));
+    enter_owned(&mut app, marked(200.0));
+    for _ in 0..5 {
+        app.update();
+    }
+    check(&app, &marked(200.0));
 }
 
 /// A grid for the swap tests: [`wet_field`]s raised by `lift_m`, so two of them tell apart.
@@ -655,8 +844,8 @@ fn the_active_grid_frees_its_rivers_once_uploaded() {
 /// The hop's memory (third and fourth stages, the owner's rulings of 2026-11-25): a replace
 /// spreads its uploads over four frames. The swap frame removes the old water (the render world
 /// frees it a frame later); the next makes the new water, when the old is gone; the third
-/// uploads nothing, so the water's staging drains; the fourth replaces the heights and surface
-/// codes. Navigation keeps the cloud opaque for the frames that end incomplete (`holds_cloud`):
+/// uploads nothing, so the water's staging drains; the fourth replaces the heights, surface
+/// codes and ecology. Navigation keeps the cloud opaque for the frames that end incomplete (`holds_cloud`):
 /// the swap frame and [`REPLACE_EXTRA_HELD_FRAMES`] more.
 #[test]
 fn a_replace_frees_the_old_water_before_making_the_new() {
@@ -685,6 +874,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             s.apron_height.id(),
             s.inner_surface.id(),
             s.apron_surface.id(),
+            s.inner_ecology.id(),
+            s.apron_ecology.id(),
             s.inner_water.id(),
             s.apron_water.id(),
         ]
@@ -706,7 +897,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         let images = app.world().resource::<Assets<Image>>();
         assert!(images.get(&s.inner_water).is_none() && images.get(&s.apron_water).is_none());
         assert!(
-            images.get(old[4]).is_none() && images.get(old[5]).is_none(),
+            images.get(old[6]).is_none() && images.get(old[7]).is_none(),
             "old water kept"
         );
         assert_eq!(s.inner_height.id(), old[0]);
@@ -719,7 +910,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             s.grid.inner.river.is_empty(),
             "the rivers freed on the swap frame"
         );
-        assert_eq!(images.len(), 5, "no water set at all");
+        assert_eq!(images.len(), 7, "no water set at all");
     }
     // The next frame: the new water, still the old heights; then a frame that uploads nothing.
     for (k, left) in [(1, 2), (2, 1)] {
@@ -733,9 +924,9 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         assert_eq!(first_f32(&app, s.inner_water.id()), new_w);
         assert_eq!(first_f32(&app, s.inner_height.id()), old_h);
         assert_eq!(s.inner_height.id(), old[0], "swap + {k}: heights untouched");
-        assert_eq!(app.world().resource::<Assets<Image>>().len(), 7);
+        assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
     }
-    // The fourth: the new heights and surfaces; the old ones go.
+    // The fourth: the new heights, surfaces and ecology; the old ones go.
     app.update();
     let world = app.world();
     let s = world.resource::<TerrainScene>();
@@ -750,6 +941,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         .unwrap();
     assert_eq!(m.extension.inner_height, s.inner_height);
     assert_eq!(m.extension.apron_surface, s.apron_surface);
+    assert_eq!(m.extension.inner_ecology, s.inner_ecology);
+    assert_eq!(m.extension.apron_ecology, s.apron_ecology);
     assert_eq!(s.height_range_m, height_range_m(&s.grid));
     // The water binds the new water (it reads no heights).
     let water = world.resource::<RegionWater>();
@@ -761,10 +954,10 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
     assert_eq!(wm.extension.apron_water, s.apron_water);
     let images = world.resource::<Assets<Image>>();
     assert!(
-        old[..4].iter().all(|&id| images.get(id).is_none()),
+        old[..6].iter().all(|&id| images.get(id).is_none()),
         "old fields kept"
     );
-    assert_eq!(images.len(), 7);
+    assert_eq!(images.len(), 9);
 }
 
 /// The swap frame binds no water (Task 7's stages), so the water draws nothing until the new
@@ -898,8 +1091,8 @@ fn a_replaced_region_rebinds_the_water_textures() {
         images.get(inner).is_none() && images.get(apron).is_none(),
         "old water kept"
     );
-    // Four field textures, two water textures and the palette.
-    assert_eq!(images.len(), 7);
+    // Six field textures, two water textures and the palette.
+    assert_eq!(images.len(), 9);
 }
 
 #[test]
@@ -1012,7 +1205,7 @@ fn sky_and_water_follow_the_scene() {
 // ---------------------------------------------------------------------------------------------
 // Seen from higher up (M3 Task 6)
 
-use crate::fly_camera::{CAMERA_CEILING_M, CAMERA_CLEARANCE_M, FlyState, region_chase_pose};
+use crate::fly_camera::{CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyState, region_chase_pose};
 use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use view::{FOG_END_M, M2_CEILING_M, REGION_FAR_M, SHADOW_DISTANCE_M, ViewRanges, view_ranges};
 
@@ -1021,9 +1214,10 @@ const R_M: f64 = timefly_core::worldgen::frame::EARTH_RADIUS_M;
 /// The chase camera's eye for a fly at `(x, h, z)` heading `yaw` over sea-level ground.
 fn chase_eye(x: f32, h: f32, z: f32, yaw: f32) -> DVec3 {
     let fly = FlyState {
-        pos_m: Vec3::new(x, h, z),
+        pos_m: Vec3::new(x, h, z).as_dvec3(),
         yaw,
         pitch: -crate::fly_camera::START_PITCH_DEG.to_radians(),
+        ..Default::default()
     };
     region_chase_pose(&fly, |_, _| 0.0).eye
 }
@@ -1221,13 +1415,14 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
         |x: f64, z: f64| f64::from(timefly_core::terrain::blended_surface_m(&grid, x, z));
     for (x, z) in [(0.0, 0.0), (90_000.0, -40_000.0), (-149_000.0, 149_000.0)] {
         let surface = surface_at(f64::from(x), f64::from(z)) as f32;
-        for agl in [CAMERA_CLEARANCE_M, 1_000.0, 8_000.0, 60_000.0, 150_000.0] {
+        for agl in [FLY_CLEARANCE_M, 1_000.0, 8_000.0, 60_000.0, 150_000.0] {
             let y = (surface + agl).min(CAMERA_CEILING_M);
             for yaw in [0.0f32, 1.0, 2.5, 4.0] {
                 let fly = FlyState {
-                    pos_m: Vec3::new(x, y, z),
+                    pos_m: Vec3::new(x, y, z).as_dvec3(),
                     yaw,
                     pitch: -0.3,
+                    ..Default::default()
                 };
                 let eye = region_chase_pose(&fly, surface_at).eye;
                 let offset = (eye.x - f64::from(x)).hypot(eye.z - f64::from(z));
@@ -1236,7 +1431,7 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
                 let gap = clearance - drawn;
                 let height = f64::from(y) - f64::from(surface);
                 assert!(gap >= 0.0, "the drawn ground is above the clearance's");
-                let allowed = if agl <= CAMERA_CLEARANCE_M {
+                let allowed = if agl <= FLY_CLEARANCE_M {
                     0.01
                 } else {
                     0.006 * height

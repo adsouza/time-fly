@@ -1276,3 +1276,396 @@ fn todays_lakes_on_the_real_overview() {
     }
     assert!(failures.is_empty(), "failed: {failures:?}");
 }
+
+/// The baked climate grid for `age_ka` (`data/climate/manifest.json`).
+fn climate_grid_at(age_ka: f64) -> Grid {
+    let dir = data().join("climate");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.join("manifest.json")).unwrap()).unwrap();
+    let file = manifest["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["age_ka"].as_f64() == Some(age_ka))
+        .unwrap_or_else(|| panic!("no {age_ka} ka climate grid"));
+    read_tfgrid(&fs::read(dir.join(file["file"].as_str().unwrap())).unwrap()).unwrap()
+}
+
+/// M4 Task 4 (design §5.6): at the Last Glacial Maximum, ice-free central Europe between the
+/// ice sheets and the Alps reads tundra or steppe from Beyer's 21 ka climate, not today's forest.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn ice_age_central_europe_is_tundra_or_steppe() {
+    use std::sync::Arc;
+    use timefly_core::hydrology::climate::RegionClimate;
+    use timefly_core::worldgen::biome::BiomeClass;
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let years = 21_000.0;
+    let age = years / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let centre = geo_to_render(latlon_to_geo(50.0, 15.0));
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 0x7F1E_0002,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
+        ..RegionSpec::new(centre, YearsBp(years), 0)
+    };
+    let lgm = Arc::new(climate_grid_at(21.0));
+    let climate = RegionClimate {
+        today: Arc::new(climate_grid_at(0.0)),
+        bracket: [lgm.clone(), lgm],
+        older_weight: 0.0,
+    };
+    // The region's climates today and at 21 ka (every 8th texel), as percentiles.
+    {
+        let n = 1025u32;
+        let half = 150_000.0;
+        let (mut tt, mut tp, mut et, mut ep) = (vec![], vec![], vec![], vec![]);
+        for row in (0..n).step_by(8) {
+            for col in (0..n).step_by(8) {
+                let (x, z) = (
+                    -half + 2.0 * half * f64::from(col) / f64::from(n - 1),
+                    -half + 2.0 * half * f64::from(row) / f64::from(n - 1),
+                );
+                if let (Some(t), Some(e)) = climate.climates(frame.local_to_dir(x, z)) {
+                    tt.push(t.temp_c);
+                    tp.push(t.precip_mm);
+                    et.push(e.temp_c);
+                    ep.push(e.precip_mm);
+                }
+            }
+        }
+        for v in [&mut tt, &mut tp, &mut et, &mut ep] {
+            v.sort_by(f32::total_cmp);
+        }
+        let pc =
+            |v: &[f32]| [0.0, 0.1, 0.5, 0.9, 1.0].map(|q| v[((v.len() - 1) as f64 * q) as usize]);
+        println!("today T {:?} P {:?}", pc(&tt), pc(&tp));
+        println!("21 ka T {:?} P {:?}", pc(&et), pc(&ep));
+    }
+    let open = [
+        BiomeClass::Tundra,
+        BiomeClass::Steppe,
+        BiomeClass::ColdDesert,
+    ];
+    let share = |climate: Option<&RegionClimate>| {
+        let inner = RegionPrep::new(spec, &field, None, climate)
+            .finish()
+            .finish()
+            .inner;
+        let mut counts = [0usize; 12];
+        for (i, s) in inner.surface.iter().enumerate() {
+            let h = inner.elevation_m[i];
+            if h > 0.0 && inner.water_level_m[i] <= h && s[2] < 128 {
+                counts[usize::from(s[0])] += 1;
+            }
+        }
+        let land: usize = counts.iter().sum();
+        let hits: usize = open.iter().map(|&b| counts[b as usize]).sum();
+        let listed: Vec<String> = BiomeClass::ALL
+            .iter()
+            .zip(counts)
+            .filter(|(_, n)| *n > 0)
+            .map(|(b, n)| format!("{b:?} {:.1}%", n as f64 / land as f64 * 100.0))
+            .collect();
+        println!(
+            "{}: {land} ice-free land texels: {}",
+            if climate.is_some() {
+                "era climate"
+            } else {
+                "today's biomes"
+            },
+            listed.join(", ")
+        );
+        hits as f64 / land as f64
+    };
+    let before = share(None);
+    let after = share(Some(&climate));
+    assert!(
+        before < 0.5,
+        "the hazard: today's biomes are {before} open land"
+    );
+    assert!(after >= 0.7, "{after}");
+}
+
+/// Today's grid and the baked grid at exactly `age_ka`, as a region reads them.
+fn baked_region_climate(age_ka: f64) -> timefly_core::hydrology::climate::RegionClimate {
+    use std::sync::Arc;
+    let era = Arc::new(climate_grid_at(age_ka));
+    timefly_core::hydrology::climate::RegionClimate {
+        today: Arc::new(climate_grid_at(0.0)),
+        bracket: [era.clone(), era],
+        older_weight: 0.0,
+    }
+}
+
+/// The inner field of the region at `lat, lon` and `years` over the real bake (frames and the
+/// probe's tiles), generated with `climate`, and its frame.
+fn climate_region(
+    lat: f64,
+    lon: f64,
+    years: f64,
+    climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
+) -> (timefly_core::worldgen::generate::Field, RegionFrame) {
+    let (field, frame, _) = climate_region_timed(lat, lon, years, climate);
+    (field, frame)
+}
+
+/// [`climate_region`] with how long the generation took (prep and every row of both fields,
+/// one thread), the data reads excluded.
+fn climate_region_timed(
+    lat: f64,
+    lon: f64,
+    years: f64,
+    climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
+) -> (
+    timefly_core::worldgen::generate::Field,
+    RegionFrame,
+    std::time::Duration,
+) {
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let age = years / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let centre = geo_to_render(latlon_to_geo(lat, lon));
+    let frame = RegionFrame { center: centre };
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 0x7F1E_0002,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
+        ..RegionSpec::new(centre, YearsBp(years), 0)
+    };
+    let t0 = std::time::Instant::now();
+    let inner = RegionPrep::new(spec, &field, None, climate)
+        .finish()
+        .finish()
+        .inner;
+    let took = t0.elapsed();
+    (inner, frame, took)
+}
+
+/// Whether texel `i` is dry land (above the era's sea and any drawn water).
+fn dry_land(f: &timefly_core::worldgen::generate::Field, i: usize) -> bool {
+    let h = f.elevation_m[i];
+    h > 0.0 && f.water_level_m[i] <= h
+}
+
+/// Fix round 1, ruling R4-2: the North Sea floor exposed at 21 ka (Doggerland) reads today's
+/// climate from the nearest ring of today's land, so it paints the same ice-age tundra or steppe
+/// as the land beside it, not the zonal forest.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn ice_age_shelf_is_tundra_or_steppe() {
+    use timefly_core::worldgen::biome::BiomeClass;
+    let (lat, lon) = (54.5, 3.0);
+    let climate = baked_region_climate(21.0);
+    let (today, _) = climate_region(lat, lon, 0.0, None);
+    let (lgm, _) = climate_region(lat, lon, 21_000.0, Some(&climate));
+    let (zonal, _) = climate_region(lat, lon, 21_000.0, None);
+    let open = [
+        BiomeClass::Tundra as u8,
+        BiomeClass::Steppe as u8,
+        BiomeClass::ColdDesert as u8,
+    ];
+    let share = |f: &timefly_core::worldgen::generate::Field, label: &str| {
+        let mut counts = [0usize; 12];
+        for i in 0..f.surface.len() {
+            let shelf = !dry_land(&today, i) && dry_land(&lgm, i) && f.surface[i][2] < 128;
+            if shelf {
+                counts[usize::from(f.surface[i][0])] += 1;
+            }
+        }
+        let n: usize = counts.iter().sum();
+        let hits: usize = open.iter().map(|&b| counts[usize::from(b)]).sum();
+        let listed: Vec<String> = BiomeClass::ALL
+            .iter()
+            .zip(counts)
+            .filter(|(_, c)| *c > 0)
+            .map(|(b, c)| format!("{b:?} {:.1}%", c as f64 / n as f64 * 100.0))
+            .collect();
+        println!("{label}: {n} exposed shelf texels: {}", listed.join(", "));
+        (n, hits as f64 / n.max(1) as f64)
+    };
+    let (n, before) = share(&zonal, "21 ka without climate");
+    let (_, after) = share(&lgm, "21 ka with climate");
+    assert!(n > 10_000, "the hazard: only {n} exposed shelf texels");
+    assert!(
+        before < 0.5,
+        "the hazard: {before} already open without climate"
+    );
+    assert!(after >= 0.7, "{after}");
+}
+
+/// Fix round 1, design §5.6: the Sahara at 10 ka (the African Humid Period) reads greener than
+/// today if Beyer's grids show it wetter. Records the mean precipitation change over the
+/// region's land and the non-desert share at each age.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn sahara_at_10_ka_is_greener_where_the_grids_are_wetter() {
+    use timefly_core::worldgen::biome::BiomeClass;
+    let (lat, lon) = (23.0, 12.0);
+    let climate = baked_region_climate(10.0);
+    let (now, _) = climate_region(lat, lon, 0.0, None);
+    let (humid, frame) = climate_region(lat, lon, 10_000.0, Some(&climate));
+    let desert = [BiomeClass::HotDesert as u8, BiomeClass::ColdDesert as u8];
+    let green = |f: &timefly_core::worldgen::generate::Field| {
+        let (mut land, mut green) = (0usize, 0usize);
+        for i in 0..f.surface.len() {
+            if dry_land(f, i) {
+                land += 1;
+                green += usize::from(!desert.contains(&f.surface[i][0]));
+            }
+        }
+        green as f64 / land as f64
+    };
+    let (mut sum_today, mut sum_era, mut n) = (0.0f64, 0.0f64, 0usize);
+    for row in (0..humid.res).step_by(8) {
+        for col in (0..humid.res).step_by(8) {
+            if !dry_land(&humid, (row * humid.res + col) as usize) {
+                continue;
+            }
+            let (x, z) = humid.local_of(row, col);
+            if let (Some(t), Some(e)) = climate.climates(frame.local_to_dir(x, z)) {
+                sum_today += f64::from(t.precip_mm);
+                sum_era += f64::from(e.precip_mm);
+                n += 1;
+            }
+        }
+    }
+    let (p_today, p_era) = (sum_today / n as f64, sum_era / n as f64);
+    let (g_now, g_humid) = (green(&now), green(&humid));
+    println!(
+        "Sahara (23, 12): mean land P today {p_today:.0} mm, 10 ka {p_era:.0} mm \
+         ({:+.0} mm over {n} samples); non-desert land today {:.1}%, 10 ka {:.1}%",
+        p_era - p_today,
+        g_now * 100.0,
+        g_humid * 100.0
+    );
+    if p_era - p_today > 100.0 {
+        assert!(g_humid > g_now, "{g_humid} vs {g_now}");
+    }
+}
+
+/// Fix round 1: how much colder than today the land is at 10 and 11 ka (the end of the
+/// deglaciation), against ruling R4-1's 4 °C: the largest cooling, where, and how many cells
+/// reach it.
+#[test]
+#[ignore = "needs the climate grids under assets/"]
+fn holocene_cooling_against_today() {
+    let today = climate_grid_at(0.0);
+    for ka in [6.0, 8.0, 9.0, 10.0, 11.0] {
+        let era = climate_grid_at(ka);
+        let (mut most, mut at, mut glacial) = (f32::MIN, (0.0, 0.0), 0usize);
+        // Glacial cells by 10° latitude band and by hemisphere of longitude (west, east).
+        let mut bands = std::collections::BTreeMap::<(i32, bool), usize>::new();
+        for row in 0..today.height {
+            for col in 0..today.width {
+                let (t0, t1) = (
+                    today.texel_f32(0, row, col, 0),
+                    era.texel_f32(0, row, col, 0),
+                );
+                if t0.is_nan() || t1.is_nan() {
+                    continue;
+                }
+                let cooling = t0 - t1;
+                if cooling >= 4.0 {
+                    glacial += 1;
+                    let band = ((89.5 - f64::from(row)) / 10.0).floor() as i32 * 10;
+                    *bands.entry((band, col >= 180)).or_default() += 1;
+                }
+                if cooling > most {
+                    most = cooling;
+                    at = (89.5 - f64::from(row), f64::from(col) - 179.5);
+                }
+            }
+        }
+        println!(
+            "{ka} ka: largest land cooling {most:.2} C at ({:.1}, {:.1}); {glacial} cells cool >= 4 C",
+            at.0, at.1
+        );
+        let listed: Vec<String> = bands
+            .iter()
+            .map(|((band, east), n)| {
+                format!(
+                    "{band}..{} {}: {n}",
+                    band + 10,
+                    if *east { "E" } else { "W" }
+                )
+            })
+            .collect();
+        println!("  by latitude band and hemisphere: {}", listed.join(", "));
+    }
+}
+
+/// Fix round 2: what the climate biome costs a sea-heavy region (the Celtic Sea and the Bay of
+/// Biscay, much of it exposed shelf at 21 ka): the generation (prep and every row, one thread,
+/// this profile) with the climate off and on, three runs each, and the share of texels over the
+/// era's sea.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/; a timing"]
+fn climate_cost_over_the_sea() {
+    let (lat, lon) = (47.0, -8.0);
+    let climate = baked_region_climate(21.0);
+    let (field, frame) = climate_region(lat, lon, 21_000.0, None);
+    let sea = field
+        .surface
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| !dry_land(&field, i))
+        .count() as f64
+        / field.surface.len() as f64;
+    let mut era_sea = 0usize;
+    for row in (0..field.res).step_by(4) {
+        for col in (0..field.res).step_by(4) {
+            let (x, z) = field.local_of(row, col);
+            era_sea += usize::from(climate.climates(frame.local_to_dir(x, z)).1.is_none());
+        }
+    }
+    let samples = (field.res.div_ceil(4) * field.res.div_ceil(4)) as f64;
+    println!(
+        "Celtic Sea 21 ka: {:.1}% of inner texels wet, {:.1}% over the era's sea in the grid",
+        sea * 100.0,
+        era_sea as f64 / samples * 100.0
+    );
+    for label in ["off", "on", "off", "on", "off", "on"] {
+        let (_, _, took) =
+            climate_region_timed(lat, lon, 21_000.0, (label == "on").then_some(&climate));
+        println!("climate {label}: {:.0} ms", took.as_secs_f64() * 1e3);
+    }
+    // For scale, a land region (central Europe at 21 ka).
+    for label in ["off", "on", "off", "on", "off", "on"] {
+        let (_, _, took) =
+            climate_region_timed(50.0, 15.0, 21_000.0, (label == "on").then_some(&climate));
+        println!("land, climate {label}: {:.0} ms", took.as_secs_f64() * 1e3);
+    }
+}

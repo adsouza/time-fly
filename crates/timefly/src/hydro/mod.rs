@@ -45,7 +45,7 @@ use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::{LOAD_TIMEOUT_S, RegionState, RegionSystems};
 use crate::time::{GlobeTime, nearest_snapshot};
-use climate::{ClimateIndex, ClimateManifest, ClimateManifestLoader};
+use climate::{ClimateGridCache, ClimateIndex, ClimateManifest, ClimateManifestLoader};
 
 /// The web's slice budget per frame for the continental pass on the globe. While
 /// [`LargeGenBudget`](crate::region::LargeGenBudget) is true (an opaque cloud, no region on
@@ -271,6 +271,7 @@ pub struct HydroWait {
     since: Option<(Instant, f64)>,
     requested: bool,
     waited: Duration,
+    waited_s: f64,
 }
 
 impl HydroWait {
@@ -284,9 +285,19 @@ impl HydroWait {
         self.waited
     }
 
-    fn finish(&mut self, hydro: Option<Arc<EraHydrology>>) -> Option<Arc<EraHydrology>> {
-        if let Some((since, _)) = self.since.take() {
+    /// How long the finished wait took on the [`LoadClock`] (the clock the hop's hold counts).
+    pub fn waited_s(&self) -> f64 {
+        self.waited_s
+    }
+
+    fn finish(
+        &mut self,
+        hydro: Option<Arc<EraHydrology>>,
+        now_s: f64,
+    ) -> Option<Arc<EraHydrology>> {
+        if let Some((since, since_s)) = self.since.take() {
             self.waited = since.elapsed();
+            self.waited_s = now_s - since_s;
         }
         hydro
     }
@@ -313,12 +324,12 @@ impl HydroGate<'_> {
     ) -> Option<Option<Arc<EraHydrology>>> {
         let enabled = self.settings.as_ref().is_some_and(|s| s.enabled);
         let Some(cache) = self.cache.as_mut().filter(|_| enabled) else {
-            return Some(wait.finish(None));
+            return Some(wait.finish(None, now_s));
         };
         match cache.status(age) {
             HydroStatus::Ready(_) => {
                 let hydro = cache.get(age);
-                Some(wait.finish(hydro))
+                Some(wait.finish(hydro, now_s))
             }
             HydroStatus::Failed => {
                 warn!(
@@ -326,7 +337,7 @@ impl HydroGate<'_> {
                     "the era's continental pass failed; the region generates without its rivers \
                      and lakes"
                 );
-                Some(wait.finish(None))
+                Some(wait.finish(None, now_s))
             }
             status => {
                 let (_, since_s) = *wait.since.get_or_insert((Instant::now(), now_s));
@@ -347,7 +358,7 @@ impl HydroGate<'_> {
                         "the era's continental pass is taking too long; the region generates \
                          without its rivers and lakes"
                     );
-                    return Some(wait.finish(None));
+                    return Some(wait.finish(None, now_s));
                 }
                 None
             }
@@ -415,6 +426,7 @@ impl Plugin for HydroPlugin {
             .init_resource::<HydroSettings>()
             .init_resource::<HydroCache>()
             .init_resource::<ClimateIndex>()
+            .init_resource::<ClimateGridCache>()
             .init_resource::<Settle>()
             .init_resource::<job::HydroTasks>()
             .add_domain_event::<HydroRequested>()

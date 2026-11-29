@@ -5,12 +5,15 @@ use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::flight::globe::globe_speed_km_s;
 use timefly_core::globe::EARTH_RADIUS_KM;
-use timefly_core::terrain::blended_surface_m;
+use timefly_core::terrain::LodSettings;
 
-use crate::fly_camera::{BOOST, EDGE_M, FlyState, LOOK_RADIANS_PER_PX, fly_speed};
+use crate::fly_camera::{
+    BOOST, EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed,
+};
 use crate::globe::GlobeCamera;
 use crate::globe_flight::GlobeFlightState;
 use crate::region::ActiveRegion;
+use crate::render_origin::RenderOrigin;
 use crate::terrain::view::RegionCamera;
 
 use super::{FlightIntent, FlightView};
@@ -29,6 +32,9 @@ pub(super) struct TargetWorld<'w, 's> {
     globe: Option<Res<'w, GlobeFlightState>>,
     fly: Option<Res<'w, FlyState>>,
     region: Option<Res<'w, ActiveRegion>>,
+    /// The region camera draws in render space (M4 Task 1): its rays are taken back to
+    /// region-local metres through the origin.
+    origin: Option<Res<'w, RenderOrigin>>,
     globe_camera: Query<'w, 's, (&'static Camera, &'static GlobalTransform), With<GlobeCamera>>,
     region_camera: Query<'w, 's, (&'static Camera, &'static GlobalTransform), With<RegionCamera>>,
 }
@@ -42,9 +48,18 @@ impl TargetWorld<'_, '_> {
             }
             FlightView::Region => {
                 let ray = viewport_ray(self.region_camera.single().ok()?, position)?;
+                let origin = self.origin.as_deref().copied().unwrap_or_default();
+                let ray = Ray3d {
+                    origin: origin.to_local(ray.origin).as_vec3(),
+                    direction: ray.direction,
+                };
                 let grid = &self.region.as_ref()?.grid;
-                region_target(ray, |x, z| blended_surface_m(grid, x.into(), z.into()))
-                    .map(Destination::Region)
+                let settings = LodSettings::region();
+                // The drawn surface the fly flies over (M4 Task 11).
+                region_target(ray, |x, z| {
+                    flight_surface_m(grid, &settings, x.into(), z.into()) as f32
+                })
+                .map(Destination::Region)
             }
             FlightView::Uncontrolled => None,
         }
@@ -63,7 +78,7 @@ impl TargetWorld<'_, '_> {
                     return false;
                 };
                 let p = fly.pos_m;
-                let offset = target - Vec2::new(p.x, p.z);
+                let offset = (target.as_dvec2() - p.xz()).as_vec2();
                 let distance = offset.length();
                 if distance <= 2.0 {
                     return false;
@@ -71,8 +86,8 @@ impl TargetWorld<'_, '_> {
                 let heading = Vec2::from_angle(fly.yaw);
                 let desired = Vec2::new(-offset.y, -offset.x);
                 let turn = f64::from(heading.perp_dot(desired).atan2(heading.dot(desired)));
-                let ground = blended_surface_m(&region.grid, p.x.into(), p.z.into());
-                let speed = fly_speed(p.y - ground) * BOOST;
+                let ground = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
+                let speed = fly_speed((p.y - ground) as f32) * BOOST;
                 steer(intent, turn, f64::from(distance), f64::from(speed));
                 true
             }

@@ -17,12 +17,16 @@ use std::time::Duration;
 use bevy::platform::time::Instant;
 use timefly_core::formats::Grid;
 use timefly_core::geodynamics::CrustModel;
+use timefly_core::hydrology::climate::RegionClimate;
+#[cfg(doc)]
+use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 use timefly_core::hydrology::params::MAX_BOULDERS;
 use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for, river_tile_margin_m};
 use timefly_core::surface::Timeline;
 use timefly_core::worldgen::coarse::{
     CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
 };
+use timefly_core::worldgen::generate::ecology::EcologyPass;
 use timefly_core::worldgen::generate::{
     FieldKind, FieldRows, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
 };
@@ -34,6 +38,11 @@ pub const NATIVE_BLOCK_ROWS: u32 = 16;
 /// Lattice units per [`RegionPrep::step`] in a time-boxed slice. The largest measured step is
 /// about 0.45 ms on an M4 (Task 4).
 pub const WEB_PREP_STEP: u32 = 256;
+/// Rows of the ecology post-pass per step in a time-boxed slice (M4 Task 3): a strip of the
+/// chamfer's sweeps or of the bytes, a few integer or float operations a texel, against a
+/// generated row's full texel sampling, so a strip costs no more than the one-row steps the
+/// rows already take.
+pub const WEB_ECOLOGY_ROWS: u32 = 16;
 
 /// Why a region could not be generated.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -71,6 +80,10 @@ pub struct GenInputs {
     /// The generator refines its rivers and lakes on the region's terrain (`RegionPrep::new`'s
     /// `hydro`); with `None` the region has M3's heights and only the sea for water.
     pub hydro: Option<Arc<EraHydrology>>,
+    /// The climate grids the region's biome reads (M4 Task 4): `None` at the present, beyond
+    /// [`CLIMATE_MAX_KA`] or when the climate is unavailable, and then the biome is today's
+    /// Köppen or zonal one, as before.
+    pub climate: Option<RegionClimate>,
 }
 
 fn field<'a>(
@@ -180,7 +193,13 @@ pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
 
     let started = Instant::now();
     let field = inputs.field()?;
-    let owned = RegionPrep::new(inputs.spec, &field, inputs.hydro.as_deref()).finish();
+    let owned = RegionPrep::new(
+        inputs.spec,
+        &field,
+        inputs.hydro.as_deref(),
+        inputs.climate.as_ref(),
+    )
+    .finish();
     let prep_ms = started.elapsed().as_secs_f64() * 1e3;
     warn_dropped_boulders(&owned);
     trace_generation("prep done: lattice and coast field", || {
@@ -321,7 +340,12 @@ async fn run_budgeted(
     slice.longest = earlier;
     let field = inputs.field()?;
     slice.yield_if_spent().await;
-    let mut prep = RegionPrep::new(inputs.spec, &field, inputs.hydro.as_deref());
+    let mut prep = RegionPrep::new(
+        inputs.spec,
+        &field,
+        inputs.hydro.as_deref(),
+        inputs.climate.as_ref(),
+    );
     while !prep.step(WEB_PREP_STEP) {
         slice.yield_if_spent().await;
     }
@@ -338,7 +362,15 @@ async fn run_budgeted(
         }
     }
     let [inner, apron] = done;
-    let grid = generator.assemble(inner, apron);
+    let mut grid = generator.join_rows(inner, apron);
+    slice.yield_if_spent().await;
+    // The ecology post-pass in row strips (`assemble` runs it whole on native).
+    for field in [&mut grid.inner, &mut grid.apron] {
+        let mut pass = EcologyPass::new(field);
+        while !pass.step(field, WEB_ECOLOGY_ROWS) {
+            slice.yield_if_spent().await;
+        }
+    }
     slice.record();
     info!(
         slices = slice.count,
@@ -352,11 +384,13 @@ async fn run_budgeted(
 type RunFuture = Pin<Box<dyn Future<Output = Result<RegionGrid, GenError>> + Send>>;
 
 /// A time-boxed run: each [`poll_slice`](Self::poll_slice) works until about its budget has
-/// passed (plus at most one prep step, one row, or the final assembly), then returns. The budget
+/// passed (plus at most one prep step, one row, joining the rows, or one strip of
+/// [`WEB_ECOLOGY_ROWS`] of the ecology post-pass), then returns. The budget
 /// can change between slices ([`set_budget`](Self::set_budget)). Built for
 /// the web, where it is polled once per frame; it runs the same on native (and is tested
 /// there). Its closing log line's `longest_ms` covers every slice, the field build,
-/// `prep.finish()`, `assemble` and the tile probe that preceded the run.
+/// `prep.finish()`, joining the rows, the ecology strips and the tile probe that preceded the
+/// run.
 pub struct BudgetedRun {
     // A `Mutex` only to make the run `Sync` for a Bevy resource; it is never contended.
     future: Mutex<RunFuture>,

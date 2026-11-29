@@ -1,24 +1,32 @@
 //! Region terrain geometry (design spec §6.3): CDLOD patch selection, the vertex morph, the
-//! inner/apron height blend and the curvature drop.
+//! inner/apron height blend and the curvature drop; since M4 Task 5 also the detail relief
+//! below the texels ([`detail`]) and the drawn ground with it ([`drawn_ground`], what collision
+//! and seating use).
 //!
 //! Pure functions only. [`morph_vertex`], [`blended_height_m`], [`curvature_drop_m`] and
 //! [`surface_normal`] are the Rust reference for the terrain shaders (`terrain_cdlod.wesl`),
 //! which mirror them operation for operation; their doc comments give the exact formulas.
 //!
-//! Units: region local metres, `+x` east, `−z` north, `+y` up, sea level at `y = 0`.
+//! Units: region local metres, `+x` east, `−z` north, `+y` up, sea level at `y = 0`, except
+//! [`morph_vertex`]'s result and camera, which are in the shell's render space (region-local
+//! space less the render origin's `x` and `z`, M4 Task 1).
 
 mod cdlod;
+pub mod detail;
 pub mod drawn;
+pub mod drawn_ground;
 
-pub use cdlod::{LodSettings, Patch, morph_factor, morph_vertex, select_patches};
+pub use cdlod::{FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches};
+pub use drawn_ground::drawn_ground_m;
 
 use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};
 use crate::worldgen::frame::EARTH_RADIUS_M;
 use crate::worldgen::generate::water::decode_river;
 use crate::worldgen::generate::{Field, RegionGrid};
 
-/// Quads per patch side (33 × 33 vertices).
-pub const PATCH_QUADS: u32 = 32;
+/// Quads per patch side (17 × 17 vertices; 32 until M4 Task 2's ruling R2-3 halved it to cut
+/// the fine levels' vertex cost, with one more level keeping the finest quad).
+pub const PATCH_QUADS: u32 = 16;
 /// Where a ring's morph starts, as a fraction of the ring (see [`LodSettings::morph_range_m`]).
 pub const MORPH_START: f32 = 0.70;
 /// Where a ring's morph ends, as a fraction of the ring.
@@ -58,7 +66,7 @@ pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
 }
 
 /// The apron's weight `s` in [`blended_height_m`]'s blend.
-fn blend_weight(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
+pub(crate) fn blend_weight(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     let e1 = grid.inner.size_m / 2.0;
     let e0 = e1 - BLEND_APRON_TEXELS * grid.apron.spacing_m();
     smoothstep(e0, e1, x_m.abs().max(z_m.abs())) as f32
@@ -338,7 +346,7 @@ fn sample_field(field: &Field, x_m: f64, z_m: f64, at: impl Fn(usize) -> f32) ->
 
 /// [`sample_clamped`]'s four texel indices, `(r0, c0)`, `(r0, c0 + 1)`, `(r0 + 1, c0)` and
 /// `(r0 + 1, c0 + 1)`, and its weights `fu`, `fv`.
-fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
+pub(crate) fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
     let last = f64::from(field.res - 1);
     let spacing = field.spacing_m();
     let u = ((x_m + field.size_m / 2.0) / spacing).clamp(0.0, last);

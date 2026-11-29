@@ -13,6 +13,7 @@
 //! | 103, 104 | inner and apron surface codes, `Rgba8Unorm` (`Field::surface`), `textureLoad` |
 //! | 105 | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
 //! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
+//! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
 //! material; the terrain does not bind them.
@@ -22,7 +23,10 @@
 //!
 //! The fragment (M2 design §6.4) blends the palette colours of the four surrounding surface
 //! texels in colour space, breaks them up with `noise.wesl` at 400 m, 60 m and 9 m, adds rock on
-//! slopes, snow from the ice byte and the snowline, and Barren-era microbial mats at the shore,
+//! slopes, snow from the ice byte and the snowline, Barren-era microbial mats at the shore, and
+//! green river banks in dry land (the ecology field's riparian byte, M4 Task 3), and close up
+//! (M4 Task 5) litter, grain and speckle with a darker canopy floor, its shading normal tilted
+//! by the vertex stage's detail relief (read from the ecology's roughness and water fade),
 //! then lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
 //! era-tinted hue shift in shadow (snow keeps more light and less of the hue, so shaded snow
 //! stays pale blue).
@@ -187,6 +191,10 @@ pub struct TerrainLook {
     /// direction the sun entity's transform gives its light), for `bound_dune_tilt`; `w`: 0.
     /// Passed here rather than read from Bevy's light list, whose order is not guaranteed.
     pub sun: Vec4,
+    /// `x`: how far from the camera the canopy floor darkens (m) and `y`: the band it fades out
+    /// over ([`canopy_floor_range`](crate::plants::tiles::canopy_floor_range): the shrubs' range
+    /// and crossfade band in this build's tier, ruling R5-6); `zw`: unused.
+    pub plants: Vec4,
 }
 
 impl Default for TerrainLook {
@@ -239,6 +247,11 @@ pub fn terrain_look(
         ),
         patterns: Vec4::new(SAND_SEA_SCALE_M, BAND_SCALE_M, BAND_WARP_M, BAND_MIN_SLOPE),
         sun: REGION_SUN_DIRECTION.normalize().extend(0.0),
+        plants: {
+            let (range, band) =
+                crate::plants::tiles::canopy_floor_range(crate::plants::PlantTier::current());
+            Vec4::new(range, band, 0.0, 0.0)
+        },
     }
 }
 
@@ -266,8 +279,9 @@ pub struct PatchInstance {
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Pod, Zeroable)]
 pub struct TerrainParams {
-    /// `[x, y, z, sea level]`: the main camera in local metres. Every pass morphs and drops
-    /// vertices from this camera, never from its own view, so shadows match the main pass.
+    /// `[x, y, z, sea level]`: the main camera in render space (`crate::render_origin`). Every
+    /// pass morphs and drops vertices from this camera, never from its own view, so shadows
+    /// match the main pass.
     pub camera: [f32; 4],
     /// `[finest quad m, root corner m, Earth radius m, quads per patch side]`.
     pub lattice: [f32; 4],
@@ -275,17 +289,37 @@ pub struct TerrainParams {
     pub inner: [f32; 4],
     /// `[size m, spacing m, resolution, blend end e1 m]`.
     pub apron: [f32; 4],
-    /// Reserved for M4's voxel-window clip (the draft's clipping is removed for now): zero.
-    pub voxel_window: [f32; 4],
-    /// `[wireframe (0 or 1), fog start m, fog scale, reserved]`: the fog reads a fragment's
+    /// `[origin x cells, origin z cells, ground under the camera m, reserved]`: the render origin
+    /// in finest cells from the root's minimum corner (`RenderOrigin::cells`, as `u32` bits),
+    /// from which the shader draws each vertex, and the ground's height under the camera
+    /// (`super::ground_under_m`): the morph measures the camera's height above it, as the
+    /// selection does (M4 Task 2).
+    pub origin: [f32; 4],
+    /// `[wireframe (0 or 1), fog start m, fog scale, first cascade m]`: the fog reads a fragment's
     /// distance `d` as `max(d − start, 1 m) × scale` ([`super::view::ViewRanges`]); `[0, 1]`, the
-    /// identity, at M2's heights.
+    /// identity, at M2's heights. The last is the first shadow cascade's far bound
+    /// ([`ViewRanges::first_cascade_m`]): the prepass draws the detail relief into that cascade
+    /// only (M4 Task 5, ruling R5-4); 0 until the ranges are set, which draws it into none.
     pub shading: [f32; 4],
 }
 
 impl TerrainParams {
-    /// The header for a region grid and LOD settings, with the camera at the origin.
+    /// The header for a region grid and LOD settings, with the render origin at the region's
+    /// centre and the camera on it. The shader reads vertex heights at texel coordinates made
+    /// from whole cells, so each field's texels must be whole finest cells
+    /// ([`LodSettings::field_cells`]; every region grid's are): a warning says when not.
     pub fn new(grid: &RegionGrid, settings: &LodSettings) -> TerrainParams {
+        for (name, f) in [("inner", &grid.inner), ("apron", &grid.apron)] {
+            if settings.field_cells(f.size_m, f.spacing_m()).is_none() {
+                warn!(
+                    field = name,
+                    size_m = f.size_m,
+                    res = f.res,
+                    "a terrain field's texels are not whole finest cells; its vertex heights \
+                     will be read off the grid"
+                );
+            }
+        }
         let field = |f: &Field, edge: f64| {
             [
                 f.size_m as f32,
@@ -307,12 +341,43 @@ impl TerrainParams {
             ],
             inner: field(&grid.inner, e0),
             apron: field(&grid.apron, e1),
-            voxel_window: [0.0; 4],
+            origin: [0.0; 4],
             shading: [0.0, 0.0, 1.0, 0.0],
+        }
+        .with_origin([settings.centre_cells(); 2])
+    }
+
+    /// The same header with the render origin at `cells` (finest cells from the root's minimum
+    /// corner, `RenderOrigin::cells`).
+    pub fn with_origin(self, cells: [u32; 2]) -> TerrainParams {
+        let [_, _, ground, reserved] = self.origin;
+        TerrainParams {
+            origin: [
+                f32::from_bits(cells[0]),
+                f32::from_bits(cells[1]),
+                ground,
+                reserved,
+            ],
+            ..self
         }
     }
 
-    /// The same header with the main camera at `camera` (local metres).
+    /// The render origin's cells, as [`TerrainParams::with_origin`] set them.
+    pub fn origin_cells(&self) -> [u32; 2] {
+        [self.origin[0].to_bits(), self.origin[1].to_bits()]
+    }
+
+    /// The same header with the ground under the main camera at `ground_m` (m), the morph
+    /// distance's vertical term `max(camera y − ground, 0)`.
+    pub fn with_ground(self, ground_m: f32) -> TerrainParams {
+        let [x, z, _, reserved] = self.origin;
+        TerrainParams {
+            origin: [x, z, ground_m, reserved],
+            ..self
+        }
+    }
+
+    /// The same header with the main camera at `camera` (render space).
     pub fn with_camera(self, camera: Vec3) -> TerrainParams {
         TerrainParams {
             camera: [camera.x, camera.y, camera.z, 0.0],
@@ -329,11 +394,17 @@ impl TerrainParams {
         }
     }
 
-    /// The same header with the fog's start and scale from `ranges`.
+    /// The same header with the fog's start and scale and the first shadow cascade's far bound
+    /// from `ranges`.
     pub fn with_fog(self, ranges: &ViewRanges) -> TerrainParams {
-        let [wireframe, _, _, reserved] = self.shading;
+        let [wireframe, ..] = self.shading;
         TerrainParams {
-            shading: [wireframe, ranges.fog_start_m, ranges.fog_scale(), reserved],
+            shading: [
+                wireframe,
+                ranges.fog_start_m,
+                ranges.fog_scale(),
+                ranges.first_cascade_m(),
+            ],
             ..self
         }
     }
@@ -386,6 +457,19 @@ pub fn height_image(field: &Field) -> Image {
 /// laid out like [`height_image`].
 pub fn surface_image(field: &Field) -> Image {
     let bytes: Vec<u8> = field.surface.iter().flatten().copied().collect();
+    Image::new(
+        field_extent(field),
+        TextureDimension::D2,
+        bytes,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+}
+
+/// A field's ecology bytes (`[riparian, continent, roughness, water fade]`, M4 Task 3) as an
+/// `Rgba8Unorm` texture, laid out like [`height_image`].
+pub fn ecology_image(field: &Field) -> Image {
+    let bytes: Vec<u8> = field.ecology.iter().flatten().copied().collect();
     Image::new(
         field_extent(field),
         TextureDimension::D2,
@@ -581,6 +665,10 @@ pub struct TerrainExtension {
     pub palette: Handle<Image>,
     #[uniform(106)]
     pub look: TerrainLook,
+    #[texture(107, sample_type = "float", filterable = false)]
+    pub inner_ecology: Handle<Image>,
+    #[texture(108, sample_type = "float", filterable = false)]
+    pub apron_ecology: Handle<Image>,
 }
 
 impl MaterialExtension for TerrainExtension {
@@ -733,7 +821,8 @@ mod tests {
                 "wind",
                 "dunes",
                 "patterns",
-                "sun"
+                "sun",
+                "plants"
             ]
         );
     }
@@ -821,6 +910,70 @@ mod tests {
 
     const CDLOD_WESL: &str = include_str!("../../assets/shaders/terrain_cdlod.wesl");
     const TERRAIN_WESL: &str = include_str!("../../assets/shaders/terrain.wesl");
+
+    /// The detail relief's and the close-range colour's constants in the shaders are the core's
+    /// (M4 Task 5): `terrain_cdlod.wesl` mirrors `detail_relief_m`, `terrain.wesl` mirrors
+    /// `close_range_tint`.
+    #[test]
+    fn detail_constants_mirror_the_core() {
+        use timefly_core::terrain::detail::*;
+        let list = |v: &[String]| v.join(", ");
+        let f32s = |v: &[f32]| list(&v.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>());
+        let u32s = |v: &[u32]| list(&v.iter().map(|x| format!("{x}u")).collect::<Vec<_>>());
+        for line in [
+            format!("const DETAIL_SEED: u32 = {DETAIL_SEED:#x}u;"),
+            format!(
+                "const DETAIL_SHIFTS = array<u32, 4>({});",
+                u32s(&DETAIL_OCTAVE_SHIFTS)
+            ),
+            format!(
+                "const DETAIL_SOFT_M = array<f32, 4>({});",
+                f32s(&DETAIL_SOFT_M)
+            ),
+            format!(
+                "const DETAIL_ROUGH_M = array<f32, 4>({});",
+                f32s(&DETAIL_ROUGH_M)
+            ),
+            format!(
+                "const DETAIL_FADE_EDGE = vec2<f32>({});",
+                f32s(&DETAIL_FADE_EDGE)
+            ),
+        ] {
+            assert!(
+                CDLOD_WESL.contains(&line),
+                "terrain_cdlod.wesl lacks `{line}`"
+            );
+        }
+        for line in [
+            format!(
+                "const CLOSE_RANGE_SHIFTS = vec2<u32>({});",
+                u32s(&CLOSE_RANGE_SHIFTS)
+            ),
+            format!(
+                "const CLOSE_RANGE_SEEDS = vec2<u32>({:#x}u, {:#x}u);",
+                CLOSE_RANGE_SEEDS[0], CLOSE_RANGE_SEEDS[1]
+            ),
+            format!(
+                "const CLOSE_RANGE_FOOTPRINT_M = vec2<f32>({});",
+                f32s(&CLOSE_RANGE_FOOTPRINT_M)
+            ),
+            format!("const CLOSE_LITTER = vec3<f32>({});", f32s(&CLOSE_LITTER)),
+        ] {
+            assert!(TERRAIN_WESL.contains(&line), "terrain.wesl lacks `{line}`");
+        }
+        for (name, value) in [
+            ("CLOSE_GRAIN", CLOSE_GRAIN),
+            ("CLOSE_SPECKLE", CLOSE_SPECKLE),
+            ("CLOSE_BRUSH", CLOSE_BRUSH),
+            ("CANOPY_FLOOR_SHADE", CANOPY_FLOOR_SHADE),
+        ] {
+            assert_eq!(
+                crate::art::wesl_const_f32(TERRAIN_WESL, name),
+                value,
+                "{name}"
+            );
+        }
+    }
 
     /// `name: type` fields of a struct declared in `terrain_cdlod.wesl`, in order.
     /// The block a `{` at `open` opens, up to its matching `}` (exclusive), as byte offsets.
@@ -944,7 +1097,7 @@ mod tests {
             (offset_of!(TerrainParams, lattice), "lattice"),
             (offset_of!(TerrainParams, inner), "inner"),
             (offset_of!(TerrainParams, apron), "apron"),
-            (offset_of!(TerrainParams, voxel_window), "voxel_window"),
+            (offset_of!(TerrainParams, origin), "origin"),
             (offset_of!(TerrainParams, shading), "shading"),
         ];
         // The shader declares the same fields, in the same order, as 16-byte vectors.
@@ -971,7 +1124,9 @@ mod tests {
 
         // The values: cells, LOD and 2^LOD; the morph range and size.
         let settings = LodSettings::region();
-        let patches = select_patches(DVec3::new(-73_210.0, 1_500.0, 41_007.0), &settings);
+        // Two metres above the ground, so LOD 0 is among them.
+        let camera = DVec3::new(-73_210.0, 1_500.0, 41_007.0);
+        let patches = select_patches(camera, 1_498.0, &settings);
         let instances = patch_instances(&patches, &settings);
         assert_eq!(instances.len(), patches.len());
         for (p, inst) in patches.iter().zip(&instances) {
@@ -1021,10 +1176,33 @@ mod tests {
         let grid = grid(REGION_RES, APRON_RES);
         let p = TerrainParams::new(&grid, &settings);
         assert_eq!(p.camera, [0.0; 4]);
-        assert_eq!(p.lattice, [9_375.0 / 64.0, -1_200_000.0, 6_371_000.0, 32.0]);
+        // A 0.286102294921875 m quad (M4 Task 2's twenty levels of 16 quads).
+        assert_eq!(
+            p.lattice,
+            [9_375.0 / 32_768.0, -1_200_000.0, 6_371_000.0, 16.0]
+        );
         assert_eq!(p.inner, [300_000.0, 292.96875, 1025.0, 131_250.0]);
         assert_eq!(p.apron, [2_400_000.0, 4_687.5, 513.0, 150_000.0]);
-        assert_eq!(p.voxel_window, [0.0; 4]);
+        // The render origin starts at the centre: 2^22 cells from the root's corner.
+        let centre = 4_194_304;
+        assert_eq!(p.origin_cells(), [centre, centre]);
+        assert_eq!(p.origin[2..], [0.0, 0.0]);
+        // The ground under the camera and the origin's cells are set independently.
+        let step = 16_384;
+        let shifted = p
+            .with_ground(4_321.5)
+            .with_origin([centre - 13 * step, centre + 32 * step]);
+        assert_eq!(shifted.origin_cells(), [centre - 212_992, centre + 524_288]);
+        assert_eq!(shifted.origin[2..], [4_321.5, 0.0]);
+        assert_eq!(
+            shifted.with_ground(-12.0).origin_cells(),
+            shifted.origin_cells()
+        );
+        let shifted = p.with_origin([centre - 13 * step, centre + 32 * step]);
+        assert_eq!(
+            (shifted.camera, shifted.inner, shifted.shading),
+            (p.camera, p.inner, p.shading)
+        );
         assert_eq!(p.shading, [0.0, 0.0, 1.0, 0.0]);
         let moved = p
             .with_camera(Vec3::new(1.0, 2.0, -3.0))
@@ -1037,18 +1215,23 @@ mod tests {
         let fogged = moved.with_fog(&high);
         assert_eq!(
             fogged.shading,
-            [1.0, high.fog_start_m, high.fog_scale(), 0.0]
+            [
+                1.0,
+                high.fog_start_m,
+                high.fog_scale(),
+                high.first_cascade_m()
+            ]
         );
         assert_eq!(
             fogged.with_wireframe(false).shading[1..3],
             fogged.shading[1..3]
         );
+        let low = super::super::view::view_ranges(0.0);
         assert_eq!(
-            moved
-                .with_fog(&super::super::view::view_ranges(0.0))
-                .shading,
-            moved.shading
+            moved.with_fog(&low).shading,
+            [1.0, 0.0, 1.0, low.first_cascade_m()]
         );
+        assert_eq!(low.first_cascade_m(), 2_500.0);
         assert_eq!(moved.inner, p.inner);
     }
 
@@ -1149,6 +1332,15 @@ mod tests {
         let s = surface_image(&f);
         assert_eq!(s.texture_descriptor.format, TextureFormat::Rgba8Unorm);
         assert_eq!(&s.data.as_ref().unwrap()[13 * 4..14 * 4], &f.surface[13]);
+        let mut f = f;
+        for (i, e) in f.ecology.iter_mut().enumerate() {
+            *e = [i as u8, 2, 3 * i as u8, 255 - i as u8];
+        }
+        let e = ecology_image(&f);
+        assert_eq!(e.texture_descriptor.format, TextureFormat::Rgba8Unorm);
+        assert_eq!(e.size(), UVec2::new(5, 5));
+        assert_eq!(&e.data.as_ref().unwrap()[13 * 4..14 * 4], &f.ecology[13]);
+        assert_eq!(e.asset_usage, RenderAssetUsages::RENDER_WORLD);
         assert_eq!(h.asset_usage, RenderAssetUsages::RENDER_WORLD);
     }
 }

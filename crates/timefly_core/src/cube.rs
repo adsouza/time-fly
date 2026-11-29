@@ -38,6 +38,29 @@ fn face_point(face: CubeFace, sc: f64, tc: f64) -> DVec3 {
     }
 }
 
+/// Unit direction through face coordinates `(sc, tc)` of `face` (each `-1..1` on the face): the
+/// gnomonic projection [`texel_center_dir`] samples at texel centres, at any point of the face.
+pub fn face_coords_dir(face: CubeFace, sc: f64, tc: f64) -> RenderDir {
+    RenderDir(face_point(face, sc, tc).normalize())
+}
+
+/// Face coordinates `(sc, tc)` of `dir` on `face`'s plane, the inverse of [`face_coords_dir`]:
+/// the point where the ray along `dir` meets the plane. `None` when `dir` does not point toward
+/// the face (its component along the face's axis is not positive). A direction on a neighbouring
+/// face gives coordinates outside `-1..1`.
+pub fn coords_on_face(face: CubeFace, dir: RenderDir) -> Option<(f64, f64)> {
+    let DVec3 { x, y, z } = dir.0;
+    let (axis, sc, tc) = match face {
+        CubeFace::PosX => (x, -z, -y),
+        CubeFace::NegX => (-x, z, -y),
+        CubeFace::PosY => (y, x, z),
+        CubeFace::NegY => (-y, x, -z),
+        CubeFace::PosZ => (z, x, -y),
+        CubeFace::NegZ => (-z, -x, -y),
+    };
+    (axis > 0.0).then(|| (sc / axis, tc / axis))
+}
+
 /// Unit direction through the centre of texel `(col, row)` on an `n x n` face.
 pub fn texel_center_dir(face: CubeFace, col: u32, row: u32, n: u32) -> RenderDir {
     let sc = 2.0 * (f64::from(col) + 0.5) / f64::from(n) - 1.0;
@@ -156,6 +179,34 @@ mod tests {
         let faces: std::collections::HashSet<_> =
             taps.iter().filter(|t| t.1 > 0.1).map(|t| t.0.0).collect();
         assert!(faces.contains(&CubeFace::PosZ) && faces.contains(&CubeFace::PosX));
+    }
+
+    #[test]
+    fn coords_on_face_inverts_the_face_projection() {
+        for f in CubeFace::ALL {
+            for (sc, tc) in [
+                (0.0, 0.0),
+                (0.3, -0.7),
+                (-0.99, 0.99),
+                (1.0, -1.0),
+                (1.4, 0.2),
+            ] {
+                let d = face_coords_dir(f, sc, tc);
+                let (s, t) = coords_on_face(f, d).expect("points toward its own face");
+                assert!(
+                    (s - sc).abs() < 1e-12 && (t - tc).abs() < 1e-12,
+                    "{f:?} {sc} {tc}"
+                );
+                if sc.abs() < 1.0 && tc.abs() < 1.0 {
+                    // Inside the face, the dominant face's coordinates are these.
+                    let (g, gs, gt) = face_coords(d);
+                    assert_eq!(g, f);
+                    assert!((gs - s).abs() < 1e-12 && (gt - t).abs() < 1e-12);
+                }
+            }
+            // The opposite direction does not meet the face's plane.
+            assert!(coords_on_face(f, RenderDir(-face_coords_dir(f, 0.2, 0.1).0)).is_none());
+        }
     }
 
     #[test]

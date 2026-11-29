@@ -12,63 +12,98 @@
 //! The step is a pure function ([`fly_step`]), like M1's orbit camera. Its rules:
 //!
 //! - **Speed scales with height above the surface** ([`fly_speed`]): one [`SPEED_PER_M_AGL`] of
-//!   the height per second, so every height feels as quick to cross.
-//! - **Clearance.** The camera never ends a step below `surface + CAMERA_CLEARANCE_M`, the
-//!   surface being the drawn one ([`blended_surface_m`]): the higher of the ground and the
+//!   the height per second, so every height feels as quick to cross, never under
+//!   [`MIN_SPEED_MPS`] (2 m/s since M4: grass height is slow enough to look at).
+//! - **Clearance.** The fly never ends a step below `surface + FLY_CLEARANCE_M` (0.5 m since M4
+//!   Task 11; M3's 150 m is navigation's `NAV_FLOOR_M`), the surface being the drawn one
+//!   ([`flight_surface_m`]): the higher of LOD 0's drawn ground (with its detail relief) and the
 //!   water (the sea at `y = 0`, a lake, a river). A dry basin below sea level is ground like any
-//!   other. A step is split into horizontal substeps of at most
-//!   [`MAX_SUBSTEP_M`] and the floor is applied after each, so a long boosted step follows the
-//!   terrain instead of tunnelling through a ridge.
+//!   other. A step is split into substeps of at most [`MAX_SUBSTEP_M`], or [`LOW_SUBSTEP_M`]
+//!   below [`LOW_SUBSTEP_AGL_M`] or among obstacles reaching the fly's height, and the floor is
+//!   applied after each, so a long boosted step follows the terrain instead of tunnelling
+//!   through a ridge, and a low one never steps over a thin trunk.
+//! - **Obstacles: bounce, or slide** (M4 design §5.5, §8 A6). After each substep the fly (a
+//!   [`FLY_RADIUS_M`] sphere) is pushed out of every trunk ([`Obstacle::Capsule`], horizontally)
+//!   and boulder ([`Obstacle::Sphere`]) it is in, along the contact normal, and its motion into
+//!   the obstacle is removed for the rest of the step: it slides. Faster than [`BOUNCE_MIN_MPS`]
+//!   into it, and with no bounce in the last [`BOUNCE_COOLDOWN_S`], it also bounces: a velocity
+//!   of [`BOUNCE_RESTITUTION`] times the speed in, along the normal, held in
+//!   [`FlyState::bounce`] and fading to nothing over [`BOUNCE_DECAY_S`] ([`bounce_share`]),
+//!   added to the player's motion, once per push (ruling R11-2: a further bounce off the same
+//!   obstacle waits until the keys stop pushing into it, [`FlyState::pushing`]); each bounce is
+//!   reported ([`fly_step_reporting`]) and the shell
+//!   sends it as [`FlyBumped`]. A substep the push-outs cannot resolve (wedged between two
+//!   obstacles) is undone, so the fly never ends inside one. Contacts never turn the fly. The
+//!   obstacles are the drawn trunks and boulders near it, [`NearObstacles`].
 //! - **A soft ceiling** at [`CAMERA_CEILING_M`], the region's cloud base: climbing slows over
 //!   the last [`CEILING_EASE_M`] (to no less than [`CEILING_MIN_EASE`] of its speed) and stops
 //!   at the ceiling.
 //! - **No edge here:** the inner field's edge ([`EDGE_M`]) is crossed by a hop to the
 //!   neighbouring region (M3 Task 9, `crate::region::navigate`), which replaced M2's soft edge.
 //!   Navigation also decides when the keys fly at all ([`crate::region::navigate::NavPhase::fly_controls`]): during a
-//!   hop's lift the height is the lift's, and while it holds in the cloud the fly drifts.
+//!   hop's lift the height is the lift's, and while it holds in the cloud the fly drifts. A
+//!   confined step stops on the edge exactly (in f64, `confine_m`).
 //!
-//! (The clearance and ceiling hold the fly; the chase camera keeps its own clearance.)
+//! (The clearance and ceiling hold the fly; the chase camera keeps its own clearance,
+//! [`CHASE_CLEARANCE_M`].)
 //!
 //! **The chase camera** is the terrain scene's own `RegionCamera` entity (a root entity, so its
 //! `Transform` is its world transform, which the patch planner reads). [`FlyState`] is a
 //! resource: the step system ([`FlySystems::Step`]) writes it from flight intent while
 //! the player is flying, and [`FlySystems::Apply`] places the camera every frame:
-//! [`region_chase_pose`] puts the eye behind the fly's heading and above it (Task 1's
-//! `chase_pose`, looking [`chase_look_pitch_deg`] below the horizontal, so the view pitch tilts
-//! the view), lifted clear of the ground. The smoothing works in the fly's frame: the eye's and
-//! the target's offsets from the fly glide with [`critically_damped`] smoothing
+//! [`region_chase_pose`] puts the eye behind the fly's heading and above it at
+//! `chase_distance_m` (close behind low down, about 1 m at grass height, M3's distance from
+//! 118 m up), looking [`chase_look_pitch_deg`] below the horizontal (so the view pitch tilts the
+//! view), lifted clear of the ground. The smoothing works in the fly's frame: the eye's and the
+//! target's offsets from the fly glide with [`critically_damped`] smoothing
 //! ([`CHASE_SMOOTHING_S`]) and are added to the fly's current position, so the camera follows
-//! the fly's motion rigidly and only turns and view changes glide. The result is lifted again,
-//! so the camera never enters a hill. The same set writes the dragonfly's `FlyPose` (scaled by `fly_scale` to
-//! hold its size on screen, banked and bobbing) and the overlay's `FlyAltitude`. A scripted
+//! the fly's motion rigidly and only turns and view changes glide. Then a spring arm
+//! ([`ChaseArm`], ruling R11-1) pulls the eye in toward the fly when a trunk or boulder stands
+//! on the line between them (and eases it back out), and the result is lifted again to
+//! [`CHASE_CLEARANCE_M`], so the camera never enters a hill or looks at the fly through bark.
+//! The near plane follows the eye's distance to the fly ([`region_near_m`]). The same set writes
+//! the dragonfly's `FlyPose` (scaled by `region_fly_scale`: its true 8 cm low down, holding its
+//! screen share from 30 m up; banked and bobbing) and the overlay's `FlyAltitude`. A scripted
 //! driver (Task 10's bench) writes [`FlyState`] between the two sets.
+//!
+//! **Two spaces (M4 Task 1).** [`FlyState`] and the chase pose are region-local f64 metres, so
+//! a 3 cm step 149 km out is exact. The camera's and the fly's transforms are drawn in render
+//! space ([`crate::render_origin`]): [`apply_fly`] recentres the [`RenderOrigin`] on the chase
+//! eye, then writes both transforms against it.
 
 use bevy::math::{DQuat, DVec3};
 use bevy::prelude::*;
-use timefly_core::terrain::blended_surface_m;
+use timefly_core::terrain::{LodSettings, blended_surface_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use timefly_core::flight::altitudes::{
-    CHASE_DISTANCE_PER_AGL, CHASE_ELEVATION_DEG, CHASE_MIN_DISTANCE_M, REGION_CLOUD_BAND_M,
-    REGION_CLOUD_BASE_M,
+    CHASE_CLEARANCE_M, CHASE_ELEVATION_DEG, REGION_CLOUD_BAND_M, REGION_CLOUD_BASE_M,
 };
 pub use timefly_core::flight::chase::CHASE_START_LOOK_DEG;
-use timefly_core::flight::chase::{ChasePose, chase_pose, fly_scale, lift_above_ground};
+use timefly_core::flight::chase::{
+    ChasePose, chase_distance_m, chase_pose_at, lift_above_ground, region_fly_scale,
+};
+use timefly_core::flight::obstacles::CONTACT_SLOP_M;
+pub use timefly_core::flight::obstacles::Obstacle;
 
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
+use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{
     FlightAxes as KeyInput, descend_modifiers, is_mac_platform, keys_to_input, platform_is_mac,
 };
 use crate::flight_input::{FlightIntent, add_flight_input};
+use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
+use crate::render_origin::{RenderOrigin, add_render_origin};
 use crate::terrain::view::REGION_FOV_DEG;
 use crate::terrain::{RegionViewSystems, TerrainScene, TerrainSceneSystems};
 use crate::ui::altitude::{Altitude, FlyAltitude};
 
-/// The least height above the drawn surface ([`blended_surface_m`]: the ground or the water over
-/// it) the camera ends any step at (design §6.6).
-pub const CAMERA_CLEARANCE_M: f32 = 150.0;
+/// The least height above the drawn surface ([`flight_surface_m`]: the drawn ground or the water
+/// over it) the fly ends any step at (M4 design §5.5; M2/M3's was 150 m, kept by navigation as
+/// `NAV_FLOOR_M`).
+pub const FLY_CLEARANCE_M: f32 = 0.5;
 /// The fly's ceiling above sea level: the region's cloud base (M3 design §7.3; M2's was 60 km).
 pub const CAMERA_CEILING_M: f32 = REGION_CLOUD_BASE_M as f32;
 /// Climbing slows over this last stretch below the ceiling: the cloud base's band.
@@ -83,7 +118,7 @@ pub const START_PITCH_DEG: f32 = 20.0;
 /// crosses the 300 km inner field in about 40 s; at the clearance it skims at 120 m/s.
 pub const SPEED_PER_M_AGL: f32 = 0.8;
 /// The slowest cruise (m/s), near the ground.
-pub const MIN_SPEED_MPS: f32 = 60.0;
+pub const MIN_SPEED_MPS: f32 = 2.0;
 /// The fastest cruise (m/s), high up.
 pub const MAX_SPEED_MPS: f32 = 10_000.0;
 /// `Shift` multiplies the speed by this.
@@ -102,6 +137,21 @@ pub const MAX_PITCH_DEG: f32 = pitch_for_look_deg(CHASE_LOOK_MIN_DEG);
 pub const MAX_STEP_S: f32 = 0.5;
 /// The longest horizontal move between two floor checks within a step.
 pub const MAX_SUBSTEP_M: f32 = 250.0;
+/// Below [`LOW_SUBSTEP_AGL_M`] the substeps are at most this long (m, 3D), so the fly cannot
+/// pass through a thin trunk between two checks.
+pub const LOW_SUBSTEP_M: f32 = 0.1;
+/// See [`LOW_SUBSTEP_M`].
+pub const LOW_SUBSTEP_AGL_M: f32 = 20.0;
+/// The fly's collision radius (m; parent §11.1).
+pub const FLY_RADIUS_M: f32 = 0.1;
+/// A contact faster than this (m/s, into the obstacle) bounces (design §8 A6)...
+pub const BOUNCE_MIN_MPS: f32 = 0.5;
+/// ...back along the contact normal at this share of the speed into it...
+pub const BOUNCE_RESTITUTION: f32 = 0.4;
+/// ...the bounce fading to nothing over this long (s)...
+pub const BOUNCE_DECAY_S: f32 = 0.3;
+/// ...and no second bounce starts within this long of the last (s): it only slides.
+pub const BOUNCE_COOLDOWN_S: f32 = 0.4;
 /// The chase camera's smoothing time constant (s).
 pub const CHASE_SMOOTHING_S: f64 = 0.2;
 /// The chase camera's look-down pitch stays within this margin of the view's edge, so the fly
@@ -119,6 +169,82 @@ pub const CHASE_LOOK_MAX_DEG: f64 =
 /// inverse of [`chase_look_pitch_deg`].
 pub const fn pitch_for_look_deg(look_deg: f64) -> f32 {
     (-(START_PITCH_DEG as f64) + CHASE_START_LOOK_DEG - look_deg) as f32
+}
+
+/// The chase camera's spring arm (ruling R11-1): the line from the fly out to the camera is
+/// swept with a sphere this big (m) against the trunks and boulders...
+pub const CHASE_ARM_RADIUS_M: f64 = 0.05;
+/// ...pulled in to the first hit at once, and eased back out with this time constant (s), so
+/// strafing past a row of trunks does not pump the camera in and out.
+pub const CHASE_ARM_EASE_S: f64 = 0.5;
+
+/// The region camera's near plane (m) for an eye `eye_to_fly_m` from the fly: 5% of that,
+/// between 2 cm and [`REGION_NEAR_M`](crate::terrain::view::REGION_NEAR_M).
+pub fn region_near_m(eye_to_fly_m: f64) -> f32 {
+    (0.05 * eye_to_fly_m as f32).clamp(0.02, crate::terrain::view::REGION_NEAR_M)
+}
+
+/// The chase camera's spring arm (ruling R11-1): how much of the fly→eye line the camera may
+/// take, as a share of it. Each frame the line from the fly out to the glided eye is swept
+/// with a [`CHASE_ARM_RADIUS_M`] sphere against the trunks and boulders; a hit pulls the arm
+/// in to it at once (the fly is never hidden behind bark or rock), and with the line clear it
+/// eases back out ([`CHASE_ARM_EASE_S`]). A trunk beside the camera but off the line changes
+/// nothing. The eye and the target scale toward the fly together, so the view keeps its
+/// direction and the fly its place on screen. Foliage never shortens it (the plants' shader
+/// fades leaves along the line instead).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ChaseArm {
+    share: f64,
+}
+
+impl Default for ChaseArm {
+    fn default() -> Self {
+        ChaseArm { share: 1.0 }
+    }
+}
+
+impl ChaseArm {
+    /// The eye and target for a camera wanting `eye` and `target` behind the fly at `fly`,
+    /// `dt_s` after the last frame.
+    pub(crate) fn follow(
+        &mut self,
+        fly: DVec3,
+        eye: DVec3,
+        target: DVec3,
+        obstacles: &[Obstacle],
+        dt_s: f64,
+    ) -> (DVec3, DVec3) {
+        let hit =
+            timefly_core::flight::obstacles::sweep_share(fly, eye, CHASE_ARM_RADIUS_M, obstacles);
+        if hit <= self.share {
+            self.share = hit;
+        } else if dt_s > 0.0 {
+            self.share += (hit - self.share) * (1.0 - (-dt_s / CHASE_ARM_EASE_S).exp());
+        }
+        Self::scaled(fly, eye, target, self.share)
+    }
+
+    /// `eye` and `target` cut in to the first hit of the fly→eye line, if any (after the
+    /// clearance lift has moved the eye), the arm's share shortened to match.
+    pub(crate) fn cut(
+        &mut self,
+        fly: DVec3,
+        eye: DVec3,
+        target: DVec3,
+        obstacles: &[Obstacle],
+    ) -> (DVec3, DVec3) {
+        let hit =
+            timefly_core::flight::obstacles::sweep_share(fly, eye, CHASE_ARM_RADIUS_M, obstacles);
+        if hit < 1.0 {
+            self.share *= hit;
+            return Self::scaled(fly, eye, target, hit);
+        }
+        (eye, target)
+    }
+
+    fn scaled(fly: DVec3, eye: DVec3, target: DVec3, share: f64) -> (DVec3, DVec3) {
+        (fly + (eye - fly) * share, fly + (target - fly) * share)
+    }
 }
 
 /// When the wanted eye offset from the fly jumps by more than this many chase distances (a
@@ -159,45 +285,62 @@ pub fn critically_damped(
     (target + (gap + temp) * decay, (v - temp * omega) * decay)
 }
 
-/// The chase pose the camera wants for `fly`: [`chase_pose`] behind and above it at
-/// [`chase_look_pitch_deg`], then lifted to [`CAMERA_CLEARANCE_M`] over `ground_m(x, z)` (the
-/// drawn surface, [`blended_surface_m`]: the higher of the terrain and the water).
+/// The chase pose the camera wants for `fly`: [`chase_pose_at`] behind and above it at
+/// [`chase_distance_m`] (close behind low down, M3's distance from 118 m up) and
+/// [`chase_look_pitch_deg`], then lifted to [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the
+/// drawn surface, [`flight_surface_m`]: the higher of the drawn ground and the water).
 pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> ChasePose {
-    let p = fly.pos_m.as_dvec3();
+    let p = fly.pos_m;
     let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
     let agl = p.y - ground_m(p.x, p.z);
-    let pose = chase_pose(
+    let pose = chase_pose_at(
         p,
         forward,
         DVec3::Y,
-        agl,
+        chase_distance_m(agl),
+        CHASE_ELEVATION_DEG,
         chase_look_pitch_deg(fly.pitch),
-        CHASE_MIN_DISTANCE_M,
     );
-    lift_above_ground(pose, |e| ground_m(e.x, e.z), f64::from(CAMERA_CLEARANCE_M))
+    lift_above_ground(pose, |e| ground_m(e.x, e.z), CHASE_CLEARANCE_M)
 }
 
 /// Half the inner field: a hop crosses the edge here, on either axis.
 pub use timefly_core::flight::hop::EDGE_M;
 
 /// Where the fly is and how the view looks: local metres in the region's frame (`+x` east, `−z`
-/// north, `+y` up from sea level), `yaw` (the fly's heading) about `+y` from north (positive
-/// turns west, as Bevy's rotations go) and `pitch`, the view's tilt (negative looks down; the
-/// chase camera reads it through [`chase_look_pitch_deg`]). [`FlyState::transform`] is the M2
-/// free-camera pose at that position, kept for scripted drivers and tests.
+/// north, `+y` up from sea level) in f64, so it moves exactly anywhere in the field (M4 Task 1),
+/// `yaw` (the fly's heading) about `+y` from north (positive turns west, as Bevy's rotations go)
+/// and `pitch`, the view's tilt (negative looks down; the chase camera reads it through
+/// [`chase_look_pitch_deg`]). [`FlyState::transform`] is the M2 free-camera pose at that
+/// position, kept for scripted drivers and tests.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct FlyState {
-    pub pos_m: Vec3,
+    pub pos_m: DVec3,
     pub yaw: f32,
     pub pitch: f32,
+    /// The last bounce's velocity as it started (m/s, region-local; zero once it has faded):
+    /// it adds `bounce × (1 − since_bounce_s / BOUNCE_DECAY_S)` to the player's motion
+    /// ([`bounce_share`]).
+    pub bounce: Vec3,
+    /// Seconds since the last bounce began, held at [`BOUNCE_COOLDOWN_S`] once the cooldown is
+    /// over (so a fly left alone settles to a fixed state).
+    pub since_bounce_s: f32,
+    /// The obstacle the last bounce came off and its contact normal, while the player keeps
+    /// pushing into it (ruling R11-2, one bounce per push): it cannot bounce the fly again until
+    /// the keys' wish into that normal drops under [`BOUNCE_MIN_MPS`] (released or turned
+    /// away); until then a contact with it only slides or rests.
+    pub pushing: Option<(Obstacle, Vec3)>,
 }
 
 impl Default for FlyState {
     fn default() -> Self {
         FlyState {
-            pos_m: Vec3::new(0.0, CAMERA_START_ALTITUDE_M, 0.0),
+            pos_m: DVec3::new(0.0, f64::from(CAMERA_START_ALTITUDE_M), 0.0),
             yaw: 0.0,
             pitch: -START_PITCH_DEG.to_radians(),
+            bounce: Vec3::ZERO,
+            since_bounce_s: BOUNCE_COOLDOWN_S,
+            pushing: None,
         }
     }
 }
@@ -209,7 +352,7 @@ impl FlyState {
     pub fn start(grid: &RegionGrid) -> FlyState {
         let ground = blended_surface_m(grid, 0.0, 0.0);
         FlyState {
-            pos_m: Vec3::new(0.0, ground + CAMERA_START_ALTITUDE_M, 0.0),
+            pos_m: DVec3::new(0.0, f64::from(ground + CAMERA_START_ALTITUDE_M), 0.0),
             ..default()
         }
     }
@@ -219,10 +362,25 @@ impl FlyState {
         Quat::from_rotation_y(self.yaw) * Quat::from_rotation_x(self.pitch)
     }
 
-    /// The camera's transform.
+    /// The camera's transform, in region-local metres (cast to f32).
     pub fn transform(&self) -> Transform {
-        Transform::from_translation(self.pos_m).with_rotation(self.rotation())
+        Transform::from_translation(self.pos_m.as_vec3()).with_rotation(self.rotation())
     }
+}
+
+/// What the fly bounced off: a trunk ([`Obstacle::Capsule`]) or a boulder ([`Obstacle::Sphere`]).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum BumpSurface {
+    Wood,
+    Rock,
+}
+
+/// The fly bounced off an obstacle (a domain event, sent once per bounce, for the sound
+/// milestone's bump sounds; M4 plays none): what it hit and its speed into it (m/s).
+#[derive(Message, Copy, Clone, Debug, PartialEq)]
+pub struct FlyBumped {
+    pub surface: BumpSurface,
+    pub speed_mps: f32,
 }
 
 /// One frame of flight input.
@@ -248,20 +406,167 @@ pub fn fly_speed(agl_m: f32) -> f32 {
 }
 
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
-/// floor: the region's [`blended_surface_m`] (the ground, or the water standing over it; sea
-/// level is `y = 0`). See the module docs for the rules.
-pub fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f32, f32) -> f32) -> FlyState {
-    let dt = if input.dt_s.is_finite() {
+/// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water
+/// standing over it; sea level is `y = 0`). See the module docs for the rules. The position moves in f64; the
+/// direction and speed are worked out in f32.
+pub fn fly_step(
+    state: FlyState,
+    input: FlyInput,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> FlyState {
+    fly_step_reporting(state, input, surface_m, obstacles).0
+}
+
+/// [`fly_step`], and the bounce it started, if any (the shell sends it as [`FlyBumped`]).
+pub fn fly_step_reporting(
+    state: FlyState,
+    input: FlyInput,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> (FlyState, Option<FlyBumped>) {
+    let dt = step_dt(&input);
+    let FlyWish {
+        yaw,
+        pitch,
+        velocity,
+        agl,
+    } = fly_wish(&state, &input, &surface_m);
+    let mut velocity = velocity;
+    let p = state.pos_m;
+
+    // One bounce per push (ruling R11-2): re-armed once the keys stop pushing into the last
+    // bounce's normal.
+    let mut pushing = state
+        .pushing
+        .filter(|(_, n)| -velocity.dot(n.as_dvec3()) >= f64::from(BOUNCE_MIN_MPS));
+
+    // Substeps: short low down or among obstacles that reach the fly's height, so a thin trunk
+    // is never stepped over; else long, each still floored.
+    let mut bounce = state.bounce.as_dvec3();
+    let mut since = state.since_bounce_s;
+    let among = obstacles
+        .iter()
+        .any(|o| o.top_m() + f64::from(FLY_RADIUS_M) >= p.y);
+    let low = agl < LOW_SUBSTEP_AGL_M || among;
+    let reach = (velocity.length() + bounce.length()) * f64::from(dt);
+    let reach = if low {
+        reach
+    } else {
+        (velocity.xz().length() + bounce.length()) * f64::from(dt)
+    };
+    let longest = f64::from(if low { LOW_SUBSTEP_M } else { MAX_SUBSTEP_M });
+    let substeps = (reach / longest).ceil().clamp(1.0, 1_024.0) as u32;
+    let h = dt / substeps as f32;
+    let radius = f64::from(FLY_RADIUS_M);
+    let floor_at = |q: DVec3| surface_m(q.x, q.z) + f64::from(FLY_CLEARANCE_M);
+    let mut pos = p;
+    let mut bumped = None;
+    for _ in 0..substeps {
+        let from = pos;
+        let fade = bounce_share(since, since + h);
+        let mut next = pos + (velocity + bounce * f64::from(fade)) * f64::from(h);
+        if input.confined {
+            // In f64 (Task 1 minor M1): an axis held at the edge ends exactly on it.
+            let to = timefly_core::flight::hop::confine_m(from.xz(), next.xz());
+            next.x = to.x;
+            next.z = to.y;
+        }
+        since += h;
+        next.y = next.y.min(f64::from(CAMERA_CEILING_M)).max(floor_at(next));
+        // Out of every obstacle the fly is in: pushed out along the contact normal, its motion
+        // into it removed for the rest of the step, and a bounce if it came in fast enough.
+        let mut clear = obstacles.is_empty();
+        for _ in 0..4 {
+            let mut touched = false;
+            for o in obstacles {
+                let Some(c) = o.contact(next, radius) else {
+                    continue;
+                };
+                touched = true;
+                next += c.normal * (c.depth_m + CONTACT_SLOP_M);
+                next.y = next.y.max(floor_at(next));
+                let now = bounce * f64::from(bounce_share(since, since));
+                let into = -(velocity + now).dot(c.normal);
+                if into <= 0.0 {
+                    continue;
+                }
+                velocity -= c.normal * velocity.dot(c.normal).min(0.0);
+                bounce -= c.normal * bounce.dot(c.normal).min(0.0);
+                let fast = into as f32 > BOUNCE_MIN_MPS;
+                let pushed = pushing.is_some_and(|(held, _)| held == *o);
+                if fast && since >= BOUNCE_COOLDOWN_S && bumped.is_none() && !pushed {
+                    bounce = c.normal * into * f64::from(BOUNCE_RESTITUTION);
+                    since = 0.0;
+                    pushing = Some((*o, c.normal.as_vec3()));
+                    bumped = Some(FlyBumped {
+                        surface: match o {
+                            Obstacle::Capsule { .. } => BumpSurface::Wood,
+                            Obstacle::Sphere { .. } => BumpSurface::Rock,
+                        },
+                        speed_mps: into as f32,
+                    });
+                }
+            }
+            if !touched {
+                clear = true;
+                break;
+            }
+        }
+        // Wedged where the push-outs disagree (between two obstacles, or a boulder over the
+        // floor): the substep is undone, so the fly never ends inside anything.
+        let wedged = !clear && obstacles.iter().any(|o| o.holds(next, radius));
+        pos = if wedged { from } else { next };
+    }
+    // The bounce is over once it has faded; the cooldown's clock stops at its end, so a fly
+    // left alone settles.
+    if since >= BOUNCE_DECAY_S {
+        bounce = DVec3::ZERO;
+    }
+    (
+        FlyState {
+            pos_m: pos,
+            yaw,
+            pitch,
+            bounce: bounce.as_vec3(),
+            since_bounce_s: since.min(BOUNCE_COOLDOWN_S),
+            pushing,
+        },
+        bumped,
+    )
+}
+
+/// A step's frame time: `input.dt_s` within `0..=MAX_STEP_S` (0 when not finite).
+fn step_dt(input: &FlyInput) -> f32 {
+    if input.dt_s.is_finite() {
         input.dt_s.clamp(0.0, MAX_STEP_S)
     } else {
         0.0
-    };
+    }
+}
+
+/// What a step's keys and drag ask for, before any contact: the new heading and view pitch,
+/// the velocity (region-local m/s) and the height above the surface it was reckoned at.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct FlyWish {
+    pub yaw: f32,
+    pub pitch: f32,
+    pub velocity: DVec3,
+    pub agl: f32,
+}
+
+/// [`FlyWish`] for `state` under `input` over `surface_m` (the start of [`fly_step`]).
+pub fn fly_wish(
+    state: &FlyState,
+    input: &FlyInput,
+    surface_m: &impl Fn(f64, f64) -> f64,
+) -> FlyWish {
+    let dt = step_dt(input);
     let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * dt;
     let yaw = state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn;
     let pitch = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX)
         .clamp(MIN_PITCH_DEG.to_radians(), MAX_PITCH_DEG.to_radians());
     let p = state.pos_m;
-
     // The direction asked for, in world axes: forward along the heading and strafing, both
     // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
     // Diagonals are no faster than a single key.
@@ -275,33 +580,36 @@ pub fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f32, f32) -
         wish
     };
     let boost = if input.boost { BOOST } else { 1.0 };
-    let mut velocity = wish * fly_speed(p.y - surface_m(p.x, p.z)) * boost;
+    let agl = (p.y - surface_m(p.x, p.z)) as f32;
+    let speed = fly_speed(agl) * boost;
+    let mut velocity = wish.as_dvec3() * f64::from(speed);
     if velocity.y > 0.0 {
-        velocity.y *= ((CAMERA_CEILING_M - p.y) / CEILING_EASE_M).clamp(CEILING_MIN_EASE, 1.0);
+        let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
+            .clamp(f64::from(CEILING_MIN_EASE), 1.0);
+        velocity.y *= ease;
     }
-
-    // Substeps, each ending on or above the floor and under the ceiling.
-    let mut delta = velocity * dt;
-    if input.confined {
-        let from = Vec2::new(p.x, p.z);
-        let to = timefly_core::flight::hop::confine(from, from + Vec2::new(delta.x, delta.z));
-        delta.x = to.x - from.x;
-        delta.z = to.y - from.y;
-    }
-    let substeps = (Vec2::new(delta.x, delta.z).length() / MAX_SUBSTEP_M)
-        .ceil()
-        .clamp(1.0, 1_024.0);
-    let step = delta / substeps;
-    let mut pos = p;
-    for _ in 0..substeps as u32 {
-        pos += step;
-        let floor = surface_m(pos.x, pos.z) + CAMERA_CLEARANCE_M;
-        pos.y = pos.y.min(CAMERA_CEILING_M).max(floor);
-    }
-    FlyState {
-        pos_m: pos,
+    FlyWish {
         yaw,
         pitch,
+        velocity,
+        agl,
+    }
+}
+
+/// The share of a bounce's starting velocity it still adds, on average, from `t0` to `t1`
+/// seconds after it began: `1 − t / BOUNCE_DECAY_S`, down to nothing at
+/// [`BOUNCE_DECAY_S`] (its value at `t0` when `t1 == t0`).
+pub fn bounce_share(t0: f32, t1: f32) -> f32 {
+    let d = BOUNCE_DECAY_S;
+    // The integral of the share from 0 to t.
+    let area = |t: f32| {
+        let t = t.clamp(0.0, d);
+        t - t * t / (2.0 * d)
+    };
+    if t1 > t0 {
+        (area(t1) - area(t0)) / (t1 - t0)
+    } else {
+        (1.0 - t0 / d).max(0.0)
     }
 }
 
@@ -318,11 +626,13 @@ pub struct FlyCameraPlugin;
 
 impl Plugin for FlyCameraPlugin {
     fn build(&self, app: &mut App) {
+        add_render_origin(app);
         add_flight_input(app);
         app.init_resource::<FlyState>()
             .init_resource::<FlyChase>()
             .init_resource::<FlyPose>()
             .init_resource::<FlyAltitude>()
+            .add_domain_event::<FlyBumped>()
             .configure_sets(
                 Update,
                 (FlySystems::Step, FlySystems::Apply)
@@ -343,6 +653,8 @@ fn step_fly(
     region: Option<Res<ActiveRegion>>,
     intent: Res<FlightIntent>,
     mut fly: ResMut<FlyState>,
+    near: Option<Res<NearObstacles>>,
+    mut bumps: MessageWriter<FlyBumped>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.
     let controls = nav.and_then(|n| n.phase.fly_controls());
@@ -363,12 +675,26 @@ fn step_fly(
         confined: controls.confined,
     };
     let grid = &region.grid;
-    let ground = |x: f32, z: f32| blended_surface_m(grid, f64::from(x), f64::from(z));
+    let settings = LodSettings::region();
+    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
+    let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
-    let next = fly_step(*fly, input, ground);
+    let (next, bump) = fly_step_reporting(*fly, input, ground, obstacles);
+    if let Some(bump) = bump {
+        bumps.write(bump);
+    }
     if next != *fly {
         *fly = next;
     }
+}
+
+/// The surface the fly flies over and its camera keeps clear of (m): the higher of the drawn
+/// ground (LOD 0's triangles with every octave of detail relief,
+/// [`drawn_ground_m`](timefly_core::terrain::drawn_ground_m), "what the fly hits is what is
+/// drawn") and the drawn water ([`blended_surface_m`]).
+pub fn flight_surface_m(grid: &RegionGrid, settings: &LodSettings, x_m: f64, z_m: f64) -> f64 {
+    let ground = timefly_core::terrain::drawn_ground_m(grid, settings, x_m, z_m, 0);
+    f64::from(blended_surface_m(grid, x_m, z_m).max(ground))
 }
 
 /// The chase camera's glide, shared by the region and the globe: the eye's and the target's
@@ -473,6 +799,7 @@ pub(crate) struct FlyTurn {
 #[derive(Resource, Clone, Debug, Default)]
 pub(crate) struct FlyChase {
     glide: ChaseGlide,
+    arm: ChaseArm,
     /// The fly's state last frame, for the yaw rate and whether it is idle.
     last: Option<FlyState>,
     flourish: FlyFlourish,
@@ -487,21 +814,27 @@ impl FlyChase {
 }
 
 /// Places the region camera behind and above [`FlyState`] (smoothed, and always clear of the
-/// ground) and writes the dragonfly's [`FlyPose`] and the overlay's [`FlyAltitude`].
+/// ground) and writes the dragonfly's [`FlyPose`] and the overlay's [`FlyAltitude`]. The pose is
+/// worked out in region-local f64; the [`RenderOrigin`] recentres on the eye, and the camera's
+/// and the fly's transforms are written in render space against it.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn apply_fly(
     fly: Res<FlyState>,
     scene: Option<Res<TerrainScene>>,
     time: Res<Time>,
+    mut origin: ResMut<RenderOrigin>,
     mut chase: ResMut<FlyChase>,
     mut pose: ResMut<FlyPose>,
     mut altitude: ResMut<FlyAltitude>,
-    mut cameras: Query<(&mut Transform, &Camera)>,
+    near: Option<Res<NearObstacles>>,
+    mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
 ) {
     let region = scene
         .as_ref()
         .and_then(|s| cameras.get_mut(s.camera).ok().map(|c| (s, c)));
-    let Some((scene, (mut camera, camera_settings))) = region else {
+    let Some((scene, (mut camera, camera_settings, projection))) = region else {
         chase.glide.reset();
+        chase.arm = ChaseArm::default();
         chase.last = None;
         if matches!(altitude.0, Some(Altitude::Metres(_))) {
             altitude.0 = None;
@@ -509,29 +842,57 @@ pub(crate) fn apply_fly(
         return;
     };
     let grid = &scene.grid;
-    let ground = |x: f64, z: f64| f64::from(blended_surface_m(grid, x, z));
+    let settings = scene.settings;
+    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
     let want = region_chase_pose(&fly, ground);
     let dt = time.delta_secs_f64();
+    let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
 
-    // Smooth in the fly's frame (`ChaseGlide`); the result is lifted again, so the glide never
-    // dips into the ground.
-    let fly_m = fly.pos_m.as_dvec3();
-    let chase_distance =
-        CHASE_MIN_DISTANCE_M.max(CHASE_DISTANCE_PER_AGL * (fly_m.y - ground(fly_m.x, fly_m.z)));
-    let (eye, target) = chase
-        .glide
-        .follow(fly_m, &want, chase_distance, DQuat::IDENTITY, dt);
-    let shown = lift_above_ground(
+    // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
+    // from between the camera and the fly (ruling R11-1), and the result is lifted again, so
+    // the glide never dips into the ground (cut again if the lift put a trunk in the way).
+    let fly_m = fly.pos_m;
+    let agl = fly_m.y - ground(fly_m.x, fly_m.z);
+    let (eye, target) =
+        chase
+            .glide
+            .follow(fly_m, &want, chase_distance_m(agl), DQuat::IDENTITY, dt);
+    let (eye, target) = chase.arm.follow(fly_m, eye, target, obstacles, dt);
+    let lifted = lift_above_ground(
         ChasePose {
             eye,
             target,
             up: DVec3::Y,
         },
         |e| ground(e.x, e.z),
-        f64::from(CAMERA_CLEARANCE_M),
+        CHASE_CLEARANCE_M,
     );
-    let want_camera = Transform::from_translation(shown.eye.as_vec3())
-        .looking_at(shown.target.as_vec3(), Vec3::Y);
+    let (eye, target) = chase.arm.cut(fly_m, lifted.eye, lifted.target, obstacles);
+    let shown = ChasePose {
+        eye,
+        target,
+        up: DVec3::Y,
+    };
+    // The near plane follows the eye's distance to the fly (reverse-Z makes a small one cheap).
+    let near_m = region_near_m((shown.eye - fly_m).length());
+    if let Some(mut projection) = projection
+        && let Projection::Perspective(p) = projection.as_ref()
+        && (p.near != near_m || p.near_clip_plane.w != -near_m)
+        && let Projection::Perspective(p) = projection.as_mut()
+    {
+        p.near = near_m;
+        p.near_clip_plane.w = -near_m;
+    }
+    // Render space, recentred on the eye first, so everything drawn this frame shares one
+    // origin (on screen or held off it, the region is drawn around its own camera). Changed
+    // only when it moves.
+    let mut recentred = *origin;
+    if recentred.recentre(shown.eye.xz()) {
+        *origin = recentred;
+        debug!(origin_m = ?origin.origin_m, "render origin recentred");
+    }
+    let want_camera = Transform::from_translation(origin.to_render(shown.eye))
+        .looking_at(origin.to_render(shown.target), Vec3::Y);
     if *camera != want_camera {
         *camera = want_camera;
     }
@@ -543,12 +904,10 @@ pub(crate) fn apply_fly(
     let turn = match chase.last {
         Some(last) if dt_s > 0.0 => {
             // Against the speed the climb keys flew at from last frame's height.
-            let full = fly_speed(
-                last.pos_m.y - ground(f64::from(last.pos_m.x), f64::from(last.pos_m.z)) as f32,
-            );
+            let full = fly_speed((last.pos_m.y - ground(last.pos_m.x, last.pos_m.z)) as f32);
             FlyTurn {
                 yaw_rate: (fly.yaw - last.yaw) / dt_s,
-                climb: (fly.pos_m.y - last.pos_m.y) / dt_s / full,
+                climb: (fly.pos_m.y - last.pos_m.y) as f32 / dt_s / full,
                 idle: last == *fly,
             }
         }
@@ -562,13 +921,15 @@ pub(crate) fn apply_fly(
         },
     };
     chase.last = Some(*fly);
-    let scale = fly_scale(
+    // True size low down, the screen share high up.
+    let scale = region_fly_scale(
         (shown.eye - fly_m).length(),
         f64::from(REGION_FOV_DEG.to_radians()),
+        agl,
     ) as f32;
     let (bank_rad, pitch_rad, bob) = chase.flourish.step(turn, dt_s, time.elapsed_secs(), scale);
     let next = FlyPose {
-        translation: fly.pos_m + Vec3::Y * bob,
+        translation: origin.to_render(fly_m + DVec3::Y * f64::from(bob)),
         rotation: Quat::from_rotation_y(fly.yaw),
         scale,
         bank_rad,
@@ -582,7 +943,7 @@ pub(crate) fn apply_fly(
 
     // The overlay shows the fly's altitude while the region is on screen.
     let reading = if camera_settings.is_active {
-        Some(Altitude::Metres(fly.pos_m.y))
+        Some(Altitude::Metres(fly.pos_m.y as f32))
     } else if matches!(altitude.0, Some(Altitude::Metres(_))) {
         None
     } else {
@@ -598,8 +959,14 @@ mod tests {
     use proptest::prelude::*;
 
     use super::*;
+    use timefly_core::flight::obstacles::clear_height_m;
 
-    fn flat(h: f32) -> impl Fn(f32, f32) -> f32 {
+    /// [`super::fly_step`] with no obstacles (every M3 test).
+    fn fly_step(state: FlyState, input: FlyInput, surface_m: impl Fn(f64, f64) -> f64) -> FlyState {
+        super::fly_step(state, input, surface_m, &[])
+    }
+
+    fn flat(h: f64) -> impl Fn(f64, f64) -> f64 {
         move |_, _| h
     }
 
@@ -622,18 +989,26 @@ mod tests {
         keys_to_input(&keys)
     }
 
-    fn floor(surface: &impl Fn(f32, f32) -> f32, p: Vec3) -> f32 {
-        surface(p.x, p.z) + CAMERA_CLEARANCE_M
+    /// The clearance and the ceiling in f64, as the fly's height is.
+    const CLEARANCE: f64 = FLY_CLEARANCE_M as f64;
+    const CEILING: f64 = CAMERA_CEILING_M as f64;
+    const EDGE: f64 = EDGE_M as f64;
+
+    fn floor(surface: &impl Fn(f64, f64) -> f64, p: DVec3) -> f64 {
+        surface(p.x, p.z) + f64::from(FLY_CLEARANCE_M)
     }
 
     /// Steep, rough terrain spanning −5,000 to +8,000 m: two crossed ridgelines, a short-wave
     /// ripple and a cliff, with the parameters from the strategy.
-    fn terrain(a: f32, b: f32, k: f32, cliff: f32) -> impl Fn(f32, f32) -> f32 {
-        move |x: f32, z: f32| {
+    fn terrain(a: f32, b: f32, k: f32, cliff: f32) -> impl Fn(f64, f64) -> f64 {
+        move |x: f64, z: f64| {
+            let (x, z) = (x as f32, z as f32);
             let ridges = (x * k).sin() * (z * k * 1.3 + a).cos();
             let ripple = (x * 0.01 + z * 0.013 + b).sin();
             let step = if x > cliff { 4_000.0 } else { 0.0 };
-            (1_500.0 + 4_500.0 * ridges + 1_500.0 * ripple + step).clamp(-5_000.0, 8_000.0)
+            f64::from(
+                (1_500.0 + 4_500.0 * ridges + 1_500.0 * ripple + step).clamp(-5_000.0, 8_000.0),
+            )
         }
     }
 
@@ -648,9 +1023,9 @@ mod tests {
             b in -3.0f32..3.0,
             k in 1e-5f32..2e-3,
             cliff in -200_000.0f32..200_000.0,
-            x in -200_000.0f32..200_000.0,
-            z in -200_000.0f32..200_000.0,
-            above in 0.0f32..60_000.0,
+            x in -200_000.0f64..200_000.0,
+            z in -200_000.0f64..200_000.0,
+            above in 0.0f64..60_000.0,
             yaw in -4.0f32..4.0,
             pitch in -1.5f32..1.5,
             steps in prop::collection::vec(
@@ -664,9 +1039,9 @@ mod tests {
             ),
         ) {
             let ground = terrain(a, b, k, cliff);
-            let start = Vec3::new(x, 0.0, z);
-            let y = (floor(&ground, start) + above).min(CAMERA_CEILING_M);
-            let mut state = FlyState { pos_m: Vec3::new(x, y, z), yaw, pitch };
+            let start = DVec3::new(x, 0.0, z);
+            let y = (floor(&ground, start) + above).min(CEILING);
+            let mut state = FlyState { pos_m: DVec3::new(x, y, z), yaw, pitch, ..Default::default()  };
             for ((mx, my, mz), (lx, ly), dt_s, boost) in steps {
                 let step = FlyInput {
                     move_local: Vec3::new(mx, my, mz),
@@ -681,11 +1056,538 @@ mod tests {
                 let p = state.pos_m;
                 prop_assert!(p.is_finite(), "{state:?}");
                 prop_assert!(p.y >= floor(&ground, p), "{p} under {}", floor(&ground, p));
-                prop_assert!(p.y <= CAMERA_CEILING_M, "{p} over the ceiling");
+                prop_assert!(p.y <= CEILING, "{p} over the ceiling");
                 let deg = state.pitch.to_degrees();
                 prop_assert!((MIN_PITCH_DEG - 1e-3..=MAX_PITCH_DEG + 1e-3).contains(&deg));
             }
         }
+    }
+
+    // --- Low flight: obstacles, bounce and slide (M4 Task 11) ---------------------------------
+
+    const DT: f32 = 1.0 / 60.0;
+    const R: f64 = FLY_RADIUS_M as f64;
+
+    /// A fly 2 m over flat ground at sea level (cruising at the 2 m/s floor), facing north.
+    fn low(x: f64, z: f64, yaw: f32) -> FlyState {
+        FlyState {
+            pos_m: DVec3::new(x, 2.0, z),
+            yaw,
+            pitch: 0.0,
+            ..default()
+        }
+    }
+
+    /// A 10 m trunk of radius 0.2 m standing at `(x, z)` on the ground.
+    fn trunk(x: f64, z: f64, radius_m: f32) -> Obstacle {
+        Obstacle::Capsule {
+            base_m: DVec3::new(x, 0.0, z),
+            height_m: 10.0,
+            radius_m,
+        }
+    }
+
+    fn forward(throttle: f32) -> FlyInput {
+        input(Vec3::new(0.0, 0.0, -throttle), false, DT)
+    }
+
+    /// The horizontal distance from `p` to a trunk's axis.
+    fn axis_m(o: &Obstacle, p: DVec3) -> f64 {
+        (p.xz() - o.xz()).length()
+    }
+
+    #[test]
+    fn grass_height_is_slow() {
+        assert_eq!(MIN_SPEED_MPS, 2.0);
+        assert_eq!(fly_speed(0.5), 2.0);
+        assert_eq!(fly_speed(FLY_CLEARANCE_M), 2.0);
+        assert_eq!(FLY_CLEARANCE_M, 0.5);
+    }
+
+    #[test]
+    fn flying_into_a_trunk_bounces_back() {
+        let t = trunk(0.0, -1.0, 0.2);
+        let mut s = low(0.0, 0.0, 0.0);
+        assert_eq!(fly_speed(2.0), 2.0, "the fixture flies at 2 m/s");
+        let mut bumped = None;
+        for frame in 0..120 {
+            let (next, bump) = fly_step_reporting(s, forward(1.0), flat(0.0), &[t]);
+            s = next;
+            assert!(!t.holds(s.pos_m, R), "frame {frame}: inside at {}", s.pos_m);
+            if bump.is_some() {
+                bumped = bump;
+                break;
+            }
+        }
+        let bump = bumped.expect("the fly hit the trunk");
+        assert!((bump.speed_mps - 2.0).abs() < 0.05, "{bump:?}");
+        // The bounce: 0.8 m/s back along the normal (+z, away from the trunk).
+        assert!((s.bounce.length() - 0.8).abs() < 0.05, "{s:?}");
+        assert!(s.bounce.normalize().dot(Vec3::Z) > 0.999, "{s:?}");
+        // Released, the fly reverses at about 0.8 m/s, fading under 0.05 m/s within 0.3 s.
+        let mut prev = s.pos_m;
+        for frame in 0..60 {
+            s = fly_step(s, input(Vec3::ZERO, false, DT), flat(0.0));
+            let v = (s.pos_m - prev) / f64::from(DT);
+            prev = s.pos_m;
+            assert!(!t.holds(s.pos_m, R), "frame {frame}: inside");
+            assert_eq!(s.yaw, 0.0, "a contact never turns the fly");
+            if frame == 0 {
+                assert!(
+                    v.z > 0.0 && (v.length() - 0.8).abs() < 0.05,
+                    "reversing at {v}"
+                );
+            }
+            if frame as f32 * DT >= BOUNCE_DECAY_S {
+                assert!(v.length() < 0.05, "frame {frame}: still moving at {v}");
+            }
+        }
+    }
+
+    #[test]
+    fn holding_forward_does_not_bounce_twice() {
+        let t = trunk(0.0, -1.0, 0.2);
+        let mut s = low(0.0, 0.0, 0.0);
+        let mut bumps = Vec::new();
+        let mut touching = None;
+        for frame in 0..120 {
+            let (next, bump) = fly_step_reporting(s, forward(1.0), flat(0.0), &[t]);
+            s = next;
+            if bump.is_some() {
+                bumps.push(frame);
+                touching.get_or_insert(frame);
+            }
+            assert!(!t.holds(s.pos_m, R), "frame {frame}: inside");
+            // After the first contact it rests against the trunk (held forward, it never
+            // leaves it by more than a few millimetres).
+            if touching.is_some() {
+                let d = axis_m(&t, s.pos_m);
+                assert!(
+                    (0.3 - 1e-4..0.3 + 0.03).contains(&d),
+                    "frame {frame}: {d} from the axis"
+                );
+            }
+        }
+        // Ruling R11-2: one bounce per push. Held forward against the trunk for 2 s (five
+        // cooldowns), it bounces once and then rests.
+        assert_eq!(bumps.len(), 1, "{bumps:?}");
+        assert!(
+            touching.is_some_and(|f| f < 40),
+            "the fixture reaches the trunk"
+        );
+    }
+
+    /// Ruling R11-2: letting go (or turning away) re-arms the bounce, so pushing in again bounces
+    /// again.
+    #[test]
+    fn releasing_and_pressing_again_bounces_again() {
+        let t = trunk(0.0, -1.0, 0.2);
+        let mut s = low(0.0, 0.0, 0.0);
+        let mut bumps = Vec::new();
+        // In until the first bump; let go for half a second (the bounce carries it off); in
+        // again for a second.
+        let mut released_at = None;
+        for frame in 0..240 {
+            let throttle = match released_at {
+                None => 1.0,
+                Some(at) if frame < at + 30 => 0.0,
+                Some(_) => 1.0,
+            };
+            let (next, bump) = fly_step_reporting(s, forward(throttle), flat(0.0), &[t]);
+            s = next;
+            if bump.is_some() {
+                bumps.push(frame);
+                released_at.get_or_insert(frame + 1);
+            }
+            assert!(!t.holds(s.pos_m, R), "frame {frame}: inside");
+        }
+        assert_eq!(bumps.len(), 2, "{bumps:?}");
+        assert!(bumps[1] > bumps[0] + 30, "{bumps:?}");
+    }
+
+    #[test]
+    fn a_bounce_reports_its_surface_and_speed() {
+        let rock = Obstacle::Sphere {
+            centre_m: DVec3::new(0.0, 2.0, -2.0),
+            radius_m: 0.8,
+        };
+        for (o, surface) in [
+            (trunk(0.0, -1.0, 0.2), BumpSurface::Wood),
+            (rock, BumpSurface::Rock),
+        ] {
+            let mut s = low(0.0, 0.0, 0.0);
+            // Forward until the first bump, then let go.
+            let mut bumps = Vec::new();
+            for _ in 0..90 {
+                let held = if bumps.is_empty() { 1.0 } else { 0.0 };
+                let (next, bump) = fly_step_reporting(s, forward(held), flat(0.0), &[o]);
+                s = next;
+                bumps.extend(bump);
+            }
+            assert_eq!(bumps.len(), 1, "{surface:?}: {bumps:?}");
+            assert_eq!(bumps[0].surface, surface);
+            assert!((bumps[0].speed_mps - 2.0).abs() < 0.05, "{bumps:?}");
+        }
+    }
+
+    #[test]
+    fn slow_contacts_only_slide() {
+        let t = trunk(0.0, -1.0, 0.2);
+        let mut s = low(0.0, 0.0, 0.0);
+        let throttle = 0.3 / fly_speed(2.0);
+        let mut touched = false;
+        for frame in 0..300 {
+            let (next, bump) = fly_step_reporting(s, forward(throttle), flat(0.0), &[t]);
+            s = next;
+            assert!(bump.is_none(), "frame {frame}: a 0.3 m/s touch bounced");
+            assert!(!t.holds(s.pos_m, R));
+            touched |= axis_m(&t, s.pos_m) < 0.3 + 1e-3;
+        }
+        assert!(touched, "the fixture reaches the trunk");
+        assert_eq!(s.bounce, Vec3::ZERO);
+    }
+
+    #[test]
+    fn a_glancing_contact_slides_along() {
+        // A wide trunk (5 m) met at 30° to its surface: the normal at the contact is +x and the
+        // fly comes in along (−sin 30°, 0, −cos 30°), yaw 30°.
+        let t = trunk(0.0, 0.0, 5.0);
+        let contact = DVec3::new(5.1, 2.0, 0.0);
+        let dir = DVec3::new(-0.5, 0.0, -(3f64.sqrt() / 2.0));
+        let yaw = 30f32.to_radians();
+        let start = contact - dir * 1.0;
+        let mut s = FlyState {
+            pos_m: start,
+            ..low(0.0, 0.0, yaw)
+        };
+        let mut sliding = Vec::new();
+        for frame in 0..90 {
+            let prev = s.pos_m;
+            s = super::fly_step(s, forward(1.0), flat(0.0), &[t]);
+            assert!(!t.holds(s.pos_m, R), "frame {frame}: inside");
+            assert_eq!(s.yaw, yaw);
+            if axis_m(&t, s.pos_m) < 5.1 + 1e-3 {
+                // Along the surface: the motion less its component along the normal.
+                let n = (prev - DVec3::ZERO).with_y(0.0).normalize();
+                let v = (s.pos_m - prev) / f64::from(DT);
+                sliding.push((v - n * v.dot(n)).length());
+            }
+        }
+        assert!(
+            sliding.len() > 20,
+            "the fixture slides along the trunk: {sliding:?}"
+        );
+        for along in &sliding {
+            assert!(*along >= 0.8 * 2.0, "slid at {along} m/s of 2: {sliding:?}");
+        }
+    }
+
+    #[test]
+    fn low_substeps_never_tunnel_through_a_thin_trunk() {
+        // Boosted at 19 m AGL (61 m/s) through a 5 cm trunk in one 0.1 s step.
+        let t = Obstacle::Capsule {
+            base_m: DVec3::new(0.0, 0.0, -3.0),
+            height_m: 40.0,
+            radius_m: 0.05,
+        };
+        let s = FlyState {
+            pos_m: DVec3::new(0.0, 19.0, 0.0),
+            ..low(0.0, 0.0, 0.0)
+        };
+        let next = super::fly_step(
+            s,
+            input(Vec3::new(0.0, 0.0, -1.0), true, 0.1),
+            flat(0.0),
+            &[t],
+        );
+        assert!(next.pos_m.z > -3.0, "tunnelled to {}", next.pos_m);
+        assert!(axis_m(&t, next.pos_m) >= 0.15 - 1e-4, "{}", next.pos_m);
+    }
+
+    #[test]
+    fn a_fly_left_alone_after_a_bounce_settles() {
+        let t = trunk(0.0, -1.0, 0.2);
+        let mut s = low(0.0, 0.0, 0.0);
+        for _ in 0..40 {
+            s = super::fly_step(s, forward(1.0), flat(0.0), &[t]);
+        }
+        for _ in 0..60 {
+            s = super::fly_step(s, input(Vec3::ZERO, false, DT), flat(0.0), &[t]);
+        }
+        let next = super::fly_step(s, input(Vec3::ZERO, false, DT), flat(0.0), &[t]);
+        assert_eq!(next, s, "a fly left alone holds still");
+        assert_eq!(s.bounce, Vec3::ZERO);
+        assert_eq!(s.since_bounce_s, BOUNCE_COOLDOWN_S);
+    }
+
+    /// Task 1 minor M1: the f32 edge rule left an axis it did not stop alone, so the f64 step
+    /// could end up to half an f32 ulp (8 mm at 150 km) past the edge.
+    #[test]
+    fn a_confined_step_never_passes_the_edge() {
+        // 1 cm short of the east edge, flying 1.2 cm east: f32 rounds the start down and the
+        // end onto the edge, so the old rule kept the f64 step, 2 mm past.
+        let s = FlyState {
+            pos_m: DVec3::new(EDGE - 0.01, 2.0, 0.0),
+            ..low(0.0, 0.0, -std::f32::consts::FRAC_PI_2)
+        };
+        let step = FlyInput {
+            confined: true,
+            ..input(Vec3::new(0.0, 0.0, -1.0), false, 0.006)
+        };
+        let next = fly_step(s, step, flat(0.0));
+        assert!(
+            next.pos_m.x <= EDGE,
+            "{} past the edge",
+            next.pos_m.x - EDGE
+        );
+        assert_eq!(next.pos_m.x, EDGE);
+        // At the edge already, pushing out holds it there.
+        let held = fly_step(next, step, flat(0.0));
+        assert_eq!(held.pos_m.x, EDGE);
+    }
+
+    /// Gentle hills (±30 m) for the obstacle property.
+    fn hills(a: f64, b: f64) -> impl Fn(f64, f64) -> f64 {
+        move |x: f64, z: f64| 30.0 * (x * 0.05 + a).sin() * (z * 0.07 + b).cos()
+    }
+
+    /// One case of [`the_fly_never_ends_inside_an_obstacle`]: returns how many steps ended
+    /// touching an obstacle and how many bounced. Every step it checks the step's state machine
+    /// (the bounce, its cooldown and its fade) as well as the geometry.
+    #[expect(clippy::type_complexity, reason = "a proptest case's raw draws")]
+    fn obstacle_case(
+        (a, b, above, yaw): (f64, f64, f64, f32),
+        trunks: Vec<(f64, f64, f32, f32)>,
+        rocks: Vec<(f64, f64, f32, f64)>,
+        steps: Vec<((f32, f32, f32), f32, f32, bool)>,
+    ) -> Result<(usize, usize), TestCaseError> {
+        let ground = hills(a, b);
+        let mut obstacles = Vec::new();
+        for (dx, dz, height, radius) in trunks {
+            obstacles.push(Obstacle::Capsule {
+                base_m: DVec3::new(dx, ground(dx, dz) - 1.0, dz),
+                height_m: height,
+                radius_m: radius,
+            });
+        }
+        for (dx, dz, radius, sink) in rocks {
+            obstacles.push(Obstacle::Sphere {
+                centre_m: DVec3::new(dx, ground(dx, dz) + f64::from(radius) * sink, dz),
+                radius_m: radius,
+            });
+        }
+        let start = DVec3::new(0.0, ground(0.0, 0.0) + CLEARANCE + above, 0.0);
+        let y = clear_height_m(start, R, &obstacles);
+        let mut state = FlyState {
+            pos_m: DVec3::new(0.0, y, 0.0),
+            yaw,
+            pitch: 0.0,
+            ..default()
+        };
+        let mut touching = 0;
+        let mut bounced = 0;
+        // Seconds since the last bounce, counted from the end of its step (`None` before one).
+        let mut since_bump: Option<f32> = None;
+        for ((mx, my, mz), turn, dt_s, boost) in steps {
+            let step = FlyInput {
+                move_local: Vec3::new(mx, my, mz),
+                look_delta: Vec2::ZERO,
+                turn,
+                boost,
+                dt_s,
+                confined: false,
+            };
+            let before = state;
+            let (next, bump) = fly_step_reporting(before, step, &ground, &obstacles);
+            state = next;
+            // A contact never turns the fly: the heading and view are the obstacle-free step's.
+            let free = super::fly_step(before, step, &ground, &[]);
+            prop_assert_eq!((state.yaw, state.pitch), (free.yaw, free.pitch));
+            // The bounce's clock stops at the cooldown, and a faded bounce is gone.
+            prop_assert!(state.since_bounce_s <= BOUNCE_COOLDOWN_S, "{state:?}");
+            if state.since_bounce_s >= BOUNCE_DECAY_S {
+                prop_assert_eq!(state.bounce, Vec3::ZERO, "{:?}", state);
+            }
+            let dt = step.dt_s.clamp(0.0, MAX_STEP_S);
+            if let Some(bump) = bump {
+                bounced += 1;
+                // One bounce per push (ruling R11-2): never off the obstacle the last bounce
+                // came off while the keys still push into it.
+                let wish = fly_wish(&before, &step, &ground).velocity;
+                if let (Some((held, n)), Some((now, _))) = (before.pushing, state.pushing) {
+                    prop_assert!(
+                        held != now || -wish.dot(n.as_dvec3()) < f64::from(BOUNCE_MIN_MPS),
+                        "bounced again off {now:?} while pushing into it"
+                    );
+                }
+                // Bounces are a cooldown apart: the rest of the last bounce's step, the steps
+                // since and this one's time cover it.
+                if let Some(since) = since_bump {
+                    prop_assert!(
+                        since + dt >= BOUNCE_COOLDOWN_S - 1e-5,
+                        "bounces {} s apart",
+                        since + dt
+                    );
+                }
+                since_bump = Some(state.since_bounce_s);
+                // At most the restitution of the fastest it could have come in: the keys'
+                // speed (a faded bounce adds nothing once the cooldown is over).
+                let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
+                let fastest = fly_speed(agl) * if boost { BOOST } else { 1.0 };
+                prop_assert!(
+                    bump.speed_mps <= fastest * (1.0 + 1e-5),
+                    "{bump:?} vs {fastest}"
+                );
+                prop_assert!(
+                    state.bounce.length() <= BOUNCE_RESTITUTION * fastest * (1.0 + 1e-4),
+                    "{:?} from {fastest} m/s",
+                    state.bounce
+                );
+            } else {
+                // Between bounces it only fades (or loses what pushes into an obstacle).
+                prop_assert!(
+                    state.bounce.length() <= before.bounce.length() + 1e-6,
+                    "{:?} grew from {:?}",
+                    state.bounce,
+                    before.bounce
+                );
+                since_bump = since_bump.map(|s| s + dt);
+            }
+            let p = state.pos_m;
+            prop_assert!(p.is_finite(), "{state:?}");
+            prop_assert!(
+                p.y >= floor(&ground, p) - 1e-9,
+                "{p} under {}",
+                floor(&ground, p)
+            );
+            for o in &obstacles {
+                prop_assert!(!o.holds(p, R), "{p} inside {o:?}");
+            }
+            touching += usize::from(obstacles.iter().any(|o| o.contact(p, R + 1e-2).is_some()));
+        }
+        Ok((touching, bounced))
+    }
+
+    /// The mutation check's shrunk case (review fix round 1): wedged between two overlapping
+    /// boulders, where the push-outs disagree, the substep is undone and the fly never ends
+    /// inside either (without the undo it ended 0.17 m inside the first).
+    #[test]
+    fn wedged_between_two_boulders_the_step_is_undone() {
+        let case = obstacle_case(
+            (-1.8317337051345801, 1.802816105327648, 0.0, -2.9510663),
+            vec![],
+            vec![
+                (0.0, 0.798836339664461, 1.9194275, -0.45021643758923735),
+                (0.0, 2.1533625677820343, 1.8928336, 0.0),
+            ],
+            vec![
+                ((0.0, 0.0, -0.6797439), 0.0, 0.08276266, true),
+                ((0.13866763, 0.0, -0.3362775), 0.0, 0.1050667, true),
+                ((0.0, 0.0, -0.8640012), 0.0, 0.046199564, false),
+                ((0.0, -0.5388592, -0.4286418), 0.0, 0.08990151, false),
+            ],
+        );
+        let (touching, _) = case.expect("never inside, never under the floor");
+        assert!(touching > 0, "the fly reaches the boulders");
+    }
+
+    /// The fly is never inside a trunk or a boulder and never below the floor, over random
+    /// hills, obstacles, inputs and frame times (extending [`clearance_holds_for_large_steps`]).
+    /// Run by hand so the cases' contacts can be counted: the property must not hold only
+    /// because the fly never met anything.
+    #[test]
+    fn the_fly_never_ends_inside_an_obstacle() {
+        use proptest::test_runner::{Config, TestRunner};
+        let strategy = (
+            (-3.0f64..3.0, -3.0f64..3.0, 0.0f64..3.0, -4.0f32..4.0),
+            prop::collection::vec(
+                (-5.0f64..5.0, -5.0f64..5.0, 2.0f32..30.0, 0.05f32..1.5),
+                0..24,
+            ),
+            prop::collection::vec(
+                (-5.0f64..5.0, -5.0f64..5.0, 0.3f32..2.5, -0.5f64..0.6),
+                0..12,
+            ),
+            prop::collection::vec(
+                (
+                    // Mostly forward and down, so the fly meets what stands round it.
+                    (-1.0f32..1.0, -0.6f32..0.3, -1.0f32..0.2),
+                    -1.0f32..1.0,
+                    0.0f32..=0.12,
+                    any::<bool>(),
+                ),
+                1..120,
+            ),
+        );
+        let touching = std::sync::atomic::AtomicUsize::new(0);
+        let bounced = std::sync::atomic::AtomicUsize::new(0);
+        // `source_file` so a failing case's seed is saved to `proptest-regressions` and replayed.
+        let mut runner = TestRunner::new(Config {
+            source_file: Some(file!()),
+            ..Config::with_cases(400)
+        });
+        runner
+            .run(&strategy, |(terrain, trunks, rocks, steps)| {
+                let (n, b) = obstacle_case(terrain, trunks, rocks, steps)?;
+                touching.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
+                bounced.fetch_add(b, std::sync::atomic::Ordering::Relaxed);
+                Ok(())
+            })
+            .unwrap();
+        let touching = touching.into_inner();
+        let bounced = bounced.into_inner();
+        println!("{touching} steps ended touching an obstacle; {bounced} bounced");
+        assert!(
+            bounced > 100,
+            "only {bounced} bounces: the bounce rules are vacuous"
+        );
+        assert!(
+            touching > 1_000,
+            "only {touching} contacts: the property is vacuous"
+        );
+    }
+
+    /// Review Focus 1: grass height at the field's edge. A 2 m/s step of one 60 Hz frame
+    /// (3.3 cm) at 149 km out moves the fly exactly, though f32 positions there are 1.6 cm
+    /// apart, and the camera's render translation moves with it.
+    #[test]
+    fn a_slow_step_at_the_field_edge_moves_exactly() {
+        // The ground 150 m under the fly, so the clearance holds it at 2.5 m.
+        let ground = flat(2.5 - f64::from(FLY_CLEARANCE_M));
+        let start = FlyState {
+            pos_m: DVec3::new(149_000.0, 2.5, -149_000.0),
+            // Facing south: the chase eye sits north of the fly, nearer the render origin.
+            yaw: std::f32::consts::PI,
+            pitch: -START_PITCH_DEG.to_radians(),
+            ..Default::default()
+        };
+        let dt = 1.0 / 60.0;
+        let throttle = 2.0 / fly_speed(FLY_CLEARANCE_M);
+        let next = fly_step(
+            start,
+            input(Vec3::new(0.0, 0.0, -throttle), false, dt),
+            &ground,
+        );
+        let moved = next.pos_m - start.pos_m;
+        assert!(
+            (moved.length() - 2.0 / 60.0).abs() < 1e-6,
+            "moved {moved} ({} m)",
+            moved.length()
+        );
+        assert_eq!(next.pos_m.y, 2.5);
+
+        let eye = |s: &FlyState| region_chase_pose(s, &ground).eye;
+        let mut origin = crate::render_origin::RenderOrigin::default();
+        assert!(origin.recentre(eye(&start).xz()));
+        assert_eq!(
+            origin.origin_m,
+            bevy::math::DVec2::new(150_000.0, -150_000.0)
+        );
+        let shift = origin.to_render(eye(&next)) - origin.to_render(eye(&start));
+        assert!(
+            (shift.as_dvec3() - moved).length() < 1e-4,
+            "the camera moved {shift}, the fly {moved}"
+        );
     }
 
     #[test]
@@ -693,15 +1595,16 @@ mod tests {
         // Level flight north over flat land: the distance covered per second grows with the
         // height, within the cruise limits; the boost multiplies it.
         let forward = Vec3::new(0.0, 0.0, -1.0);
-        let level = |y: f32, boost: bool| {
+        let level = |y: f64, boost: bool| {
             let s = FlyState {
-                pos_m: Vec3::new(0.0, y, 0.0),
+                pos_m: DVec3::new(0.0, y, 0.0),
                 yaw: 0.0,
                 pitch: 0.0,
+                ..Default::default()
             };
             let next = fly_step(s, input(forward, boost, 0.1), flat(500.0));
             assert!((next.pos_m.y - y).abs() < 1e-3, "level flight stays level");
-            -(next.pos_m.z - s.pos_m.z) / 0.1
+            (-(next.pos_m.z - s.pos_m.z) / 0.1) as f32
         };
         let low = level(500.0 + 400.0, false);
         let high = level(500.0 + 8_000.0, false);
@@ -713,14 +1616,15 @@ mod tests {
         // its floor.
         let basin = fly_step(
             FlyState {
-                pos_m: Vec3::new(0.0, 1_000.0, 0.0),
+                pos_m: DVec3::new(0.0, 1_000.0, 0.0),
                 yaw: 0.0,
                 pitch: 0.0,
+                ..Default::default()
             },
             input(forward, false, 0.1),
             flat(-300.0),
         );
-        assert!((-basin.pos_m.z / 0.1 - fly_speed(1_300.0)).abs() < 0.5);
+        assert!((-basin.pos_m.z as f32 / 0.1 - fly_speed(1_300.0)).abs() < 0.5);
         // The limits.
         assert_eq!(fly_speed(0.0), MIN_SPEED_MPS);
         assert_eq!(fly_speed(1.0e6), MAX_SPEED_MPS);
@@ -729,18 +1633,19 @@ mod tests {
     #[test]
     fn a_confined_step_stops_at_the_edge_and_climbs_nothing_beyond_it() {
         // Flat inside; a 20 km wall just past the east edge, which a confined fly never reaches.
-        let ground = |x: f32, _z: f32| if x > EDGE_M + 100.0 { 20_000.0 } else { 100.0 };
+        let ground = |x: f64, _z: f64| if x > EDGE + 100.0 { 20_000.0 } else { 100.0 };
         let s = FlyState {
-            pos_m: Vec3::new(EDGE_M - 100.0, 5_000.0, 0.0),
+            pos_m: DVec3::new(EDGE - 100.0, 5_000.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2, // facing east
             pitch: 0.0,
+            ..Default::default()
         };
         let step = FlyInput {
             confined: true,
             ..input(Vec3::new(0.0, 0.0, -1.0), true, 0.1)
         };
         let next = fly_step(s, step, ground);
-        assert_eq!(next.pos_m.x, EDGE_M, "{next:?}");
+        assert_eq!(next.pos_m.x, EDGE, "{next:?}");
         assert_eq!(
             next.pos_m.y, 5_000.0,
             "lifted over ground it never reached: {next:?}"
@@ -748,7 +1653,7 @@ mod tests {
         // Unconfined, the same step flies out over the wall.
         let free = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), true, 0.1), ground);
         assert!(
-            free.pos_m.x > EDGE_M + 1_000.0 && free.pos_m.y > 20_000.0,
+            free.pos_m.x > EDGE + 1_000.0 && free.pos_m.y > 20_000.0,
             "{free:?}"
         );
     }
@@ -759,25 +1664,28 @@ mod tests {
         // shell keeps the fly inside it (`FlyControls::confined`) except under a hop's cloud.
         let ground = flat(100.0);
         let out = FlyState {
-            pos_m: Vec3::new(EDGE_M + 10_000.0, 5_000.0, -EDGE_M - 4_000.0),
+            pos_m: DVec3::new(EDGE + 10_000.0, 5_000.0, -EDGE - 4_000.0),
             yaw: 0.0,
             pitch: 0.0,
+            ..Default::default()
         };
         assert_eq!(fly_step(out, input(Vec3::ZERO, false, 0.1), &ground), out);
         let mut s = FlyState {
-            pos_m: Vec3::new(EDGE_M - 1_000.0, 8_000.0, 0.0),
+            pos_m: DVec3::new(EDGE - 1_000.0, 8_000.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2, // facing east
             pitch: 0.0,
+            ..Default::default()
         };
         for _ in 0..20 {
             let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), false, 0.1), &ground);
             assert!(
-                (next.pos_m.x - s.pos_m.x - fly_speed(8_000.0 - 100.0) * 0.1).abs() < 1.0,
+                (next.pos_m.x - s.pos_m.x - f64::from(fly_speed(8_000.0 - 100.0)) * 0.1).abs()
+                    < 1.0,
                 "{next:?}"
             );
             s = next;
         }
-        assert!(s.pos_m.x > EDGE_M + 10_000.0, "{s:?}");
+        assert!(s.pos_m.x > EDGE + 10_000.0, "{s:?}");
     }
 
     #[test]
@@ -809,9 +1717,10 @@ mod tests {
         // flies level along the heading even while the view looks down. (M2 flew along the
         // pitched view.)
         let s = FlyState {
-            pos_m: Vec3::new(0.0, 5_000.0, 0.0),
+            pos_m: DVec3::new(0.0, 5_000.0, 0.0),
             yaw: 0.0,
             pitch: -START_PITCH_DEG.to_radians(),
+            ..Default::default()
         };
         let step = |m: Vec3| fly_step(s, input(m, false, 0.1), flat(0.0)).pos_m - s.pos_m;
         // W flies north, level.
@@ -835,9 +1744,10 @@ mod tests {
     #[test]
     fn forward_flight_is_level_whatever_the_view_pitch() {
         let level = FlyState {
-            pos_m: Vec3::new(0.0, 5_000.0, 0.0),
+            pos_m: DVec3::new(0.0, 5_000.0, 0.0),
             yaw: 0.7,
             pitch: 0.0,
+            ..Default::default()
         };
         let reference = fly_step(
             level,
@@ -856,7 +1766,7 @@ mod tests {
             ] {
                 let moved = fly_step(s, input(m, true, 0.1), flat(0.0)).pos_m - s.pos_m;
                 assert!(moved.y.abs() < 1e-3, "pitch {deg}: {m} moved {moved}");
-                assert!(Vec2::new(moved.x, moved.z).length() > 1.0, "{deg}: {moved}");
+                assert!(moved.xz().length() > 1.0, "{deg}: {moved}");
             }
             // The same ground covered as with a level view.
             let w = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), false, 0.1), flat(0.0));
@@ -916,8 +1826,8 @@ mod tests {
         let pose = region_chase_pose(&s, |_, _| 0.0);
         // The target sits above the fly on its vertical, so the fly shows below the centre:
         // by the elevation less the look, 5°.
-        assert!(pose.target.y > f64::from(s.pos_m.y), "{pose:?}");
-        let to_fly = (s.pos_m.as_dvec3() - pose.eye).normalize();
+        assert!(pose.target.y > s.pos_m.y, "{pose:?}");
+        let to_fly = (s.pos_m - pose.eye).normalize();
         let to_target = (pose.target - pose.eye).normalize();
         let below = to_fly.angle_between(to_target).to_degrees();
         assert!((below - 5.0).abs() < 1e-3, "{below}");
@@ -929,25 +1839,27 @@ mod tests {
 
     #[test]
     fn climbing_slows_near_the_ceiling() {
-        let near = |y: f32| FlyState {
-            pos_m: Vec3::new(0.0, y, 0.0),
+        let near = |y: f64| FlyState {
+            pos_m: DVec3::new(0.0, y, 0.0),
             yaw: 0.0,
             pitch: 0.0,
+            ..Default::default()
         };
-        let climb = |y: f32| {
+        let climb = |y: f64| {
             fly_step(near(y), input(Vec3::Y, true, 0.1), flat(0.0))
                 .pos_m
                 .y
                 - y
         };
-        let mid = climb(CAMERA_CEILING_M - 2.0 * CEILING_EASE_M);
-        let top = climb(CAMERA_CEILING_M - 0.2 * CEILING_EASE_M);
+        let ease = f64::from(CEILING_EASE_M);
+        let mid = climb(CEILING - 2.0 * ease);
+        let top = climb(CEILING - 0.2 * ease);
         assert!(top < 0.5 * mid, "{top} vs {mid}");
         assert_eq!(
-            fly_step(near(CAMERA_CEILING_M), input(Vec3::Y, true, 0.5), flat(0.0))
+            fly_step(near(CEILING), input(Vec3::Y, true, 0.5), flat(0.0))
                 .pos_m
                 .y,
-            CAMERA_CEILING_M
+            CEILING
         );
     }
 
@@ -958,38 +1870,40 @@ mod tests {
         use timefly_core::flight::altitudes::{REGION_CLOUD_BAND_M, REGION_CLOUD_BASE_M};
         assert_eq!(CAMERA_CEILING_M, REGION_CLOUD_BASE_M as f32);
         assert_eq!(CEILING_EASE_M, REGION_CLOUD_BAND_M as f32);
-        let trigger = (REGION_CLOUD_BASE_M - 1_000.0) as f32;
+        let trigger = REGION_CLOUD_BASE_M - 1_000.0;
         let mut s = FlyState {
-            pos_m: Vec3::new(0.0, CAMERA_CEILING_M - CEILING_EASE_M, 0.0),
+            pos_m: DVec3::new(0.0, CEILING - f64::from(CEILING_EASE_M), 0.0),
             yaw: 0.0,
             pitch: 0.0,
+            ..Default::default()
         };
         // Holding climb, unboosted, at 60 fps: the trigger within 30 s.
         let mut reached = None;
         for frame in 0..60 * 30 {
             s = fly_step(s, input(Vec3::Y, false, 1.0 / 60.0), flat(0.0));
-            assert!(s.pos_m.y <= CAMERA_CEILING_M, "{}", s.pos_m);
+            assert!(s.pos_m.y <= CEILING, "{}", s.pos_m);
             if s.pos_m.y >= trigger && reached.is_none() {
                 reached = Some(frame);
             }
         }
         assert!(reached.is_some(), "stuck at {} m", s.pos_m.y);
-        assert_eq!(s.pos_m.y, CAMERA_CEILING_M, "held at the base");
+        assert_eq!(s.pos_m.y, CEILING, "held at the base");
     }
 
     #[test]
     fn a_long_boosted_step_ends_above_a_wall() {
         // A 4 km wall within one boosted half-second step (2.4 km): the camera ends past the
         // wall and above it.
-        let wall = |x: f32, _z: f32| if x > 2_000.0 { 4_000.0 } else { 0.0 };
+        let wall = |x: f64, _z: f64| if x > 2_000.0 { 4_000.0 } else { 0.0 };
         let s = FlyState {
-            pos_m: Vec3::new(0.0, 1_500.0, 0.0),
+            pos_m: DVec3::new(0.0, 1_500.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2,
             pitch: 0.0,
+            ..Default::default()
         };
         let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), true, 0.5), wall);
         assert!(next.pos_m.x > 2_000.0, "{next:?}");
-        assert!(next.pos_m.y >= 4_000.0 + CAMERA_CLEARANCE_M, "{next:?}");
+        assert!(next.pos_m.y >= 4_000.0 + CLEARANCE, "{next:?}");
     }
 
     #[test]
@@ -1262,12 +2176,20 @@ mod tests {
             app
         }
 
-        fn camera(app: &mut App) -> Transform {
+        /// The region camera's transform as drawn: in render space.
+        fn render_camera(app: &mut App) -> Transform {
             let world = app.world_mut();
             *world
                 .query_filtered::<&Transform, With<RegionCamera>>()
                 .single(world)
                 .expect("one region camera")
+        }
+
+        /// The region camera's transform with its translation in region-local metres.
+        fn camera(app: &mut App) -> Transform {
+            let render = render_camera(app);
+            let origin = *app.world().resource::<crate::render_origin::RenderOrigin>();
+            render.with_translation(origin.to_local(render.translation).as_vec3())
         }
 
         fn ground(grid: &RegionGrid, p: Vec3) -> f32 {
@@ -1367,9 +2289,7 @@ mod tests {
                 app.update();
             }
             let arrived = *app.world().resource::<FlyState>();
-            assert!(
-                Vec2::new(arrived.pos_m.x - target.x, arrived.pos_m.z - target.z).length() <= 2.0
-            );
+            assert!((arrived.pos_m.xz() - target.xz().as_dvec2()).length() <= 2.0);
             assert_eq!(arrived.pos_m.y, start.pos_m.y);
             app.update();
             assert_eq!(*app.world().resource::<FlyState>(), arrived);
@@ -1380,9 +2300,10 @@ mod tests {
             let grid = grid(|_, _| 500.0);
             let agl = 4_000.0;
             let fly = FlyState {
-                pos_m: Vec3::new(1_000.0, 500.0 + agl, -2_000.0),
+                pos_m: DVec3::new(1_000.0, 500.0 + agl, -2_000.0),
                 yaw: 0.3,
                 pitch: -START_PITCH_DEG.to_radians(),
+                ..Default::default()
             };
             let mut app = app(&grid, fly);
             for _ in 0..10 {
@@ -1390,19 +2311,22 @@ mod tests {
             }
             let cam = camera(&mut app);
             let heading = Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z;
-            let to_fly = fly.pos_m - cam.translation;
+            let to_fly = fly.pos_m.as_vec3() - cam.translation;
             // Behind (along the heading), above, and at the chase distance.
             assert!(to_fly.dot(heading) > 0.0, "{cam:?} is not behind {fly:?}");
-            assert!(cam.translation.y > fly.pos_m.y, "{cam:?} is not above");
+            assert!(
+                cam.translation.y > fly.pos_m.y as f32,
+                "{cam:?} is not above"
+            );
             let d = to_fly.length();
-            let want = CHASE_DISTANCE_PER_AGL as f32 * agl;
+            let want = (CHASE_DISTANCE_PER_AGL * agl) as f32;
             assert!((d - want).abs() < 1e-3 * want, "distance {d} vs {want}");
             let rise = (-to_fly.y).atan2(to_fly.dot(heading)).to_degrees();
             assert!((rise - CHASE_ELEVATION_DEG as f32).abs() < 0.05, "{rise}");
             // No roll, and the fly is in view: on the view's vertical centre line, below the
             // centre by the elevation less the look-down pitch.
             assert!(cam.right().y.abs() < 1e-5, "the camera rolled: {cam:?}");
-            let (below, side) = seen(&cam, fly.pos_m);
+            let (below, side) = seen(&cam, fly.pos_m.as_vec3());
             let look = chase_look_pitch_deg(fly.pitch) as f32;
             assert!(side.abs() < 1e-4, "{side}");
             assert!(
@@ -1416,13 +2340,13 @@ mod tests {
             for _ in 0..180 {
                 app.update();
             }
-            let (below, side) = seen(&camera(&mut app), fly.pos_m);
+            let (below, side) = seen(&camera(&mut app), fly.pos_m.as_vec3());
             assert!(below.abs() < 0.05 && side.abs() < 1e-4, "{below} {side}");
             // The fly is drawn where it is, at the scale that holds its size on screen.
             let cam = camera(&mut app);
             let pose = *app.world().resource::<FlyPose>();
             let scale = fly_scale(
-                f64::from((fly.pos_m - cam.translation).length()),
+                (fly.pos_m - cam.translation.as_dvec3()).length(),
                 f64::from(REGION_FOV_DEG.to_radians()),
             ) as f32;
             assert!(
@@ -1431,7 +2355,7 @@ mod tests {
             );
             let bob = crate::creature::HOVER_AMPLITUDE * scale;
             assert!(
-                (pose.translation - fly.pos_m).length() <= bob + 1e-2,
+                (pose.translation - fly.pos_m.as_vec3()).length() <= bob + 1e-2,
                 "{pose:?}"
             );
             let heading_of = |q: Quat| q * Vec3::NEG_Z;
@@ -1442,8 +2366,50 @@ mod tests {
             // The overlay reads the fly's altitude.
             assert_eq!(
                 app.world().resource::<FlyAltitude>().0,
-                Some(Altitude::Metres(fly.pos_m.y))
+                Some(Altitude::Metres(fly.pos_m.y as f32))
             );
+        }
+
+        /// A scripted 150 km flight from one corner of the field toward the other: every frame
+        /// the camera's render translation stays within the recentre distance of the origin on
+        /// both axes, while its region-local position follows the fly.
+        #[test]
+        fn render_space_keeps_the_camera_near_zero() {
+            use crate::render_origin::{RENDER_ORIGIN_RECENTRE_M, RenderOrigin};
+            let grid = grid(|_, _| 0.0);
+            let heading = DVec3::new(1.0, 0.0, -1.0).normalize();
+            let mut state = FlyState {
+                pos_m: DVec3::new(-74_000.0, 2_000.0, 74_000.0),
+                // North-east, along `heading`.
+                yaw: -std::f32::consts::FRAC_PI_4,
+                pitch: -START_PITCH_DEG.to_radians(),
+                ..Default::default()
+            };
+            let mut app = app(&grid, state);
+            app.update();
+            let frames = 1_500;
+            let mut recentres = 0;
+            let mut last = *app.world().resource::<RenderOrigin>();
+            for frame in 0..frames {
+                state.pos_m += heading * (150_000.0 / f64::from(frames));
+                app.world_mut().insert_resource(state);
+                app.update();
+                let render = render_camera(&mut app).translation;
+                let reach = render.x.abs().max(render.z.abs());
+                assert!(
+                    f64::from(reach) <= RENDER_ORIGIN_RECENTRE_M + 1.0,
+                    "frame {frame}: the camera is {render} from the origin"
+                );
+                let origin = *app.world().resource::<RenderOrigin>();
+                recentres += usize::from(origin != last);
+                last = origin;
+                let behind = (origin.to_local(render) - state.pos_m).xz().length();
+                assert!(
+                    behind < 2_000.0,
+                    "frame {frame}: the camera is {behind} m away"
+                );
+            }
+            assert!(recentres >= 10, "only {recentres} recentres over 150 km");
         }
 
         /// The bearing (radians, as `yaw`) of the camera from the fly: `rot_y(yaw) · +z` is behind.
@@ -1456,31 +2422,32 @@ mod tests {
         fn the_chase_camera_follows_moves_rigidly_and_turns_smoothly() {
             let grid = grid(|_, _| 0.0);
             let fly = FlyState {
-                pos_m: Vec3::new(0.0, 2_000.0, 0.0),
+                pos_m: DVec3::new(0.0, 2_000.0, 0.0),
                 yaw: 0.0,
                 pitch: -START_PITCH_DEG.to_radians(),
+                ..Default::default()
             };
             let mut app = app(&grid, fly);
             for _ in 0..10 {
                 app.update();
             }
-            let offset = camera(&mut app).translation - fly.pos_m;
+            let offset = camera(&mut app).translation - fly.pos_m.as_vec3();
             // A move is followed in the same frame: the camera keeps its place behind the fly.
             app.world_mut().resource_mut::<FlyState>().pos_m.z -= 100.0;
             app.update();
             let moved = *app.world().resource::<FlyState>();
-            let now = camera(&mut app).translation - moved.pos_m;
+            let now = camera(&mut app).translation - moved.pos_m.as_vec3();
             assert!((now - offset).length() < 1e-2, "{now} vs {offset}");
             // A turn glides: the camera swings round behind the fly over a few frames, never
             // past the new heading.
             app.world_mut().resource_mut::<FlyState>().yaw = 0.5;
             app.update();
-            let first = bearing(&camera(&mut app), moved.pos_m);
+            let first = bearing(&camera(&mut app), moved.pos_m.as_vec3());
             assert!(first > 0.0 && first < 0.25, "{first}");
             let mut last = first;
             for _ in 0..150 {
                 app.update();
-                let b = bearing(&camera(&mut app), moved.pos_m);
+                let b = bearing(&camera(&mut app), moved.pos_m.as_vec3());
                 assert!(b >= last - 1e-5 && b <= 0.5 + 1e-4, "{b} after {last}");
                 last = b;
             }
@@ -1490,7 +2457,7 @@ mod tests {
             app.update();
             let fly = *app.world().resource::<FlyState>();
             let cam = camera(&mut app);
-            let (below, side) = seen(&cam, fly.pos_m);
+            let (below, side) = seen(&cam, fly.pos_m.as_vec3());
             assert!(
                 (below - 5.0).abs() < 0.05 && side.abs() < 1e-3,
                 "{below} {side}"
@@ -1508,22 +2475,23 @@ mod tests {
             for pitch_deg in [MIN_PITCH_DEG, -START_PITCH_DEG, MAX_PITCH_DEG] {
                 for boost in [false, true] {
                     let mut state = FlyState {
-                        pos_m: Vec3::new(0.0, agl, 60_000.0),
+                        pos_m: DVec3::new(0.0, agl, 60_000.0),
                         yaw: 0.0,
                         pitch: pitch_deg.to_radians(),
+                        ..Default::default()
                     };
                     let mut app = app(&grid, state);
                     for _ in 0..5 {
                         app.update();
                     }
-                    let speed = fly_speed(agl) * if boost { BOOST } else { 1.0 };
+                    let speed = fly_speed(agl as f32) * if boost { BOOST } else { 1.0 };
                     let at_rest =
                         CHASE_ELEVATION_DEG as f32 - chase_look_pitch_deg(state.pitch) as f32;
                     for frame in 0..120 {
-                        state.pos_m.z -= speed * dt;
+                        state.pos_m.z -= f64::from(speed * dt);
                         app.world_mut().insert_resource(state);
                         app.update();
-                        let (below, side) = seen(&camera(&mut app), state.pos_m);
+                        let (below, side) = seen(&camera(&mut app), state.pos_m.as_vec3());
                         let what = format!("pitch {pitch_deg}, boost {boost}, frame {frame}");
                         assert!(
                             below.abs() <= REGION_FOV_DEG / 2.0 - 4.0,
@@ -1549,9 +2517,10 @@ mod tests {
             let slope = |_: f64, z: f64| ((z - 2_000.0) * 4.0).clamp(0.0, 40_000.0) as f32;
             let grid = grid(slope);
             let fly = FlyState {
-                pos_m: Vec3::new(0.0, 20_000.0, 0.0),
+                pos_m: DVec3::new(0.0, 20_000.0, 0.0),
                 yaw: 0.0,
                 pitch: -START_PITCH_DEG.to_radians(),
+                ..Default::default()
             };
             let mut app = app(&grid, fly);
             // Unlifted, the eye would be inside the slope.
@@ -1572,10 +2541,10 @@ mod tests {
                 app.world_mut().insert_resource(state);
                 app.update();
                 let cam = camera(&mut app).translation;
-                let floor = ground(&grid, cam) + CAMERA_CLEARANCE_M;
+                let floor = ground(&grid, cam) + CHASE_CLEARANCE_M as f32;
                 assert!(cam.y >= floor - 1e-2, "frame {frame}: {cam} under {floor}");
                 // Still a chase camera: back from the fly and above it.
-                let back = cam - state.pos_m;
+                let back = cam - state.pos_m.as_vec3();
                 assert!(
                     back.length() >= CHASE_MIN_DISTANCE_M as f32 && back.y > 0.0,
                     "frame {frame}: {cam} is not chasing {:?}",
@@ -1583,7 +2552,7 @@ mod tests {
                 );
                 // Nothing between the camera and the fly.
                 for k in 1..64 {
-                    let p = cam.lerp(state.pos_m, k as f32 / 64.0);
+                    let p = cam.lerp(state.pos_m.as_vec3(), k as f32 / 64.0);
                     assert!(
                         p.y > ground(&grid, p),
                         "frame {frame}: the slope hides the fly"
@@ -1633,9 +2602,9 @@ mod tests {
             for _ in 0..3_000 {
                 app.update();
                 let p = app.world().resource::<FlyState>().pos_m;
-                frames.push((p, camera(app).translation));
+                frames.push((p.as_vec3(), camera(app).translation));
                 let n = frames.len();
-                if n > 60 && frames[n - 60].0.y == p.y {
+                if n > 60 && frames[n - 60].0.y == p.y as f32 {
                     break;
                 }
             }
@@ -1648,19 +2617,20 @@ mod tests {
         fn the_fly_stays_above_a_lake_surface() {
             const LAKE_M: f32 = 3_812.0;
             let grid = wet_grid(|_, _| 3_700.0, |_, _| Some(LAKE_M));
-            let floor = LAKE_M + CAMERA_CLEARANCE_M;
+            let floor = LAKE_M + FLY_CLEARANCE_M;
             // The hazard: the water really stands over the ground, higher than the clearance
             // over the ground alone would keep the fly.
             for (x, z) in [(0.0, 0.0), (5_000.0, -60_000.0), (-149_000.0, 149_000.0)] {
                 let h = blended_height_m(&grid, x, z);
                 assert_eq!(h, 3_700.0);
                 assert_eq!(blended_surface_m(&grid, x, z), LAKE_M);
-                assert!(h + CAMERA_CLEARANCE_M < floor - 100.0);
+                assert!(h + FLY_CLEARANCE_M < floor - 100.0);
             }
             let start = FlyState {
-                pos_m: Vec3::new(0.0, LAKE_M + 2_000.0, 0.0),
+                pos_m: DVec3::new(0.0, f64::from(LAKE_M + 2_000.0), 0.0),
                 yaw: 0.0,
                 pitch: -START_PITCH_DEG.to_radians(),
+                ..Default::default()
             };
             let mut app = app(&grid, start);
             let frames = descend(&mut app);
@@ -1669,9 +2639,10 @@ mod tests {
                     fly.y >= floor,
                     "frame {i}: the fly at {fly} is under {floor}"
                 );
+                let eye_floor = LAKE_M + CHASE_CLEARANCE_M as f32;
                 assert!(
-                    eye.y >= floor - 1e-2,
-                    "frame {i}: the camera at {eye} is under {floor}"
+                    eye.y >= eye_floor - 1e-2,
+                    "frame {i}: the camera at {eye} is under {eye_floor}"
                 );
             }
             let (last, _) = *frames.last().unwrap();
@@ -1690,16 +2661,17 @@ mod tests {
             assert_eq!(blended_surface_m(&grid, 0.0, 0.0), BASIN_M);
             assert!(blended_water(&grid, 0.0, 0.0).thickness_m < 0.0);
             let start = FlyState::start(&grid);
-            assert_eq!(start.pos_m.y, BASIN_M + CAMERA_START_ALTITUDE_M);
+            assert_eq!(start.pos_m.y, f64::from(BASIN_M + CAMERA_START_ALTITUDE_M));
             let mut app = app(&grid, start);
             let frames = descend(&mut app);
-            let floor = BASIN_M + CAMERA_CLEARANCE_M;
+            let floor = BASIN_M + FLY_CLEARANCE_M;
             for (i, (fly, eye)) in frames.iter().enumerate() {
                 assert!(
                     fly.y >= floor,
                     "frame {i}: the fly at {fly} is under {floor}"
                 );
-                assert!(eye.y >= floor - 1e-2, "frame {i}: the camera at {eye}");
+                let eye_floor = BASIN_M + CHASE_CLEARANCE_M as f32;
+                assert!(eye.y >= eye_floor - 1e-2, "frame {i}: the camera at {eye}");
             }
             let (last, _) = *frames.last().unwrap();
             assert_eq!(
@@ -1707,6 +2679,217 @@ mod tests {
                 "the fly settles at the basin's clearance, below the sea"
             );
             assert!(last.y < 0.0);
+        }
+
+        /// The fly 2 m over flat ground at sea level, facing north.
+        fn skimming() -> FlyState {
+            FlyState {
+                pos_m: DVec3::new(0.0, 2.0, 0.0),
+                yaw: 0.0,
+                pitch: -START_PITCH_DEG.to_radians(),
+                ..default()
+            }
+        }
+
+        fn near_plane(app: &mut App) -> (f32, f32) {
+            let world = app.world_mut();
+            let projection = world
+                .query_filtered::<&Projection, With<RegionCamera>>()
+                .single(world)
+                .expect("one region camera");
+            match projection {
+                Projection::Perspective(p) => (p.near, p.near_clip_plane.w),
+                other => panic!("{other:?}"),
+            }
+        }
+
+        #[test]
+        fn the_chase_closes_in_and_the_dragonfly_is_true_size_low() {
+            use timefly_core::flight::altitudes::FLY_TRUE_LENGTH_M;
+            use timefly_core::flight::chase::chase_distance_m;
+            let grid = grid(|_, _| 0.0);
+            let mut app = app(&grid, skimming());
+            for _ in 0..10 {
+                app.update();
+            }
+            let cam = camera(&mut app);
+            let d = (cam.translation.as_dvec3() - DVec3::new(0.0, 2.0, 0.0)).length();
+            assert!((d - chase_distance_m(2.0)).abs() < 1e-3, "{d}");
+            let pose = *app.world().resource::<FlyPose>();
+            assert!(
+                (f64::from(pose.scale) - FLY_TRUE_LENGTH_M).abs() < 1e-6,
+                "{pose:?}"
+            );
+        }
+
+        #[test]
+        fn the_near_plane_follows_the_chase() {
+            use crate::terrain::view::REGION_NEAR_M;
+            let grid = grid(|_, _| 0.0);
+            let mut app = app(&grid, skimming());
+            for _ in 0..10 {
+                app.update();
+            }
+            let fly = app.world().resource::<FlyState>().pos_m;
+            let d = (camera(&mut app).translation.as_dvec3() - fly).length() as f32;
+            let (near, w) = near_plane(&mut app);
+            assert!((near - 0.05 * d).abs() < 1e-6, "{near} at {d} m");
+            assert!(near < 0.2, "{near}");
+            assert_eq!(w, -near, "the clip plane moves with it");
+            // High up, M3's near plane.
+            app.world_mut().resource_mut::<FlyState>().pos_m.y = 4_000.0;
+            for _ in 0..3 {
+                app.update();
+            }
+            assert_eq!(near_plane(&mut app), (REGION_NEAR_M, -REGION_NEAR_M));
+            // Never under 2 cm, however close the arm pulls in.
+            assert_eq!(region_near_m(0.1), 0.02);
+            assert_eq!(region_near_m(1e6), REGION_NEAR_M);
+        }
+
+        #[test]
+        fn a_low_steady_flight_keeps_the_fly_in_frame() {
+            // Level flight north at the 2 m/s floor, 2 m up, for 3 s: the camera keeps its
+            // distance behind and the fly its place in the view (the glide is in the fly's
+            // frame, so steady motion never lags it).
+            let grid = grid(|_, _| 0.0);
+            let mut state = skimming();
+            let mut app = app(&grid, state);
+            for _ in 0..5 {
+                app.update();
+            }
+            let at_rest = CHASE_ELEVATION_DEG as f32 - chase_look_pitch_deg(state.pitch) as f32;
+            let want = timefly_core::flight::chase::chase_distance_m(2.0);
+            for frame in 0..180 {
+                state.pos_m.z -= 2.0 * f64::from(STEP.as_secs_f32());
+                app.world_mut().insert_resource(state);
+                app.update();
+                let cam = camera(&mut app);
+                let (below, side) = seen(&cam, state.pos_m.as_vec3());
+                assert!((below - at_rest).abs() < 0.1, "frame {frame}: {below}");
+                assert!(side.abs() < 1e-3, "frame {frame}: {side}");
+                let d = (cam.translation.as_dvec3() - state.pos_m).length();
+                assert!((d - want).abs() < 1e-3, "frame {frame}: {d} m behind");
+            }
+        }
+
+        /// Ruling R11-1: the arm. The fly strafes east at 2 m/s past two trunks: one standing
+        /// just behind the camera (beside it, never between), one between the camera and the
+        /// fly. The fly→camera line never crosses a trunk, the arm is whole while only the first
+        /// is near, and it eases back out no faster than its limit.
+        #[test]
+        fn the_chase_arm_shortens_only_for_a_trunk_between() {
+            use timefly_core::flight::chase::chase_distance_m;
+            use timefly_core::flight::obstacles::sweep_share;
+            let grid = grid(|_, _| 0.0);
+            let mut state = skimming();
+            let mut app = app(&grid, state);
+            for _ in 0..5 {
+                app.update();
+            }
+            let eye_z = camera(&mut app).translation.z as f64;
+            let behind = trunk_at(1.5, eye_z + 0.3, 0.15);
+            let between = trunk_at(4.0, eye_z * 0.5, 0.15);
+            app.insert_resource(crate::plants::obstacles::NearObstacles(vec![
+                behind, between,
+            ]));
+            let want = chase_distance_m(2.0);
+            let mut shares = Vec::new();
+            let mut beside = 0;
+            let dt = f64::from(STEP.as_secs_f32());
+            for frame in 0..360 {
+                state.pos_m.x += 2.0 * dt;
+                app.world_mut().insert_resource(state);
+                app.update();
+                let eye = camera(&mut app).translation.as_dvec3();
+                let fly = state.pos_m;
+                // Nothing between: the line from the fly to the eye (as thick as the arm's
+                // sphere, less a hair) touches no trunk.
+                let clear = sweep_share(fly, eye, CHASE_ARM_RADIUS_M - 1e-4, &[behind, between]);
+                assert_eq!(clear, 1.0, "frame {frame}: a trunk hides the fly");
+                let share = (eye - fly).length() / want;
+                // The first trunk beside the camera (within 1 m of the eye): the arm is whole.
+                let near_behind = (eye.xz() - behind.xz()).length() < 1.0;
+                let wanted_clear = {
+                    let wanted = fly + DVec3::new(0.0, want * 0.342, want * 0.940);
+                    sweep_share(fly, wanted, CHASE_ARM_RADIUS_M, &[between]) == 1.0
+                };
+                if near_behind && wanted_clear && shares.iter().all(|&s: &f64| s > 0.999) {
+                    beside += 1;
+                    assert!(
+                        (share - 1.0).abs() < 1e-6,
+                        "frame {frame}: the arm is {share}"
+                    );
+                }
+                shares.push(share);
+            }
+            assert!(
+                beside > 10,
+                "the camera passed the first trunk: {beside} frames"
+            );
+            let shortest = shares.iter().copied().fold(f64::MAX, f64::min);
+            assert!(
+                shortest < 0.7,
+                "the second trunk shortened the arm: {shortest}"
+            );
+            assert!(
+                shares.last().unwrap() > &0.99,
+                "the arm grew back: {shares:?}"
+            );
+            let fastest = shares
+                .windows(2)
+                .map(|w| (w[1] - w[0]) / dt)
+                .fold(f64::MIN, f64::max);
+            assert!(
+                fastest <= 1.0 / CHASE_ARM_EASE_S + 1e-6,
+                "the arm grew at {fastest} per s"
+            );
+            assert!(fastest > 0.1, "the arm eased out: {fastest}");
+        }
+
+        fn trunk_at(x: f64, z: f64, radius_m: f32) -> Obstacle {
+            Obstacle::Capsule {
+                base_m: DVec3::new(x, 0.0, z),
+                height_m: 15.0,
+                radius_m,
+            }
+        }
+
+        /// The fly bumped into `obstacle` with `W` held (released at the first bump): the
+        /// shell sends one [`FlyBumped`], its surface the obstacle's.
+        fn bumps_into(obstacle: Obstacle) -> Vec<FlyBumped> {
+            #[derive(Resource, Default)]
+            struct Seen(Vec<FlyBumped>);
+            fn record(mut seen: ResMut<Seen>, mut bumps: MessageReader<FlyBumped>) {
+                seen.0.extend(bumps.read().copied());
+            }
+            let grid = grid(|_, _| 0.0);
+            let mut app = app(&grid, skimming());
+            app.init_resource::<Seen>().add_systems(Last, record);
+            app.insert_resource(crate::plants::obstacles::NearObstacles(vec![obstacle]));
+            flying(&mut app, &[KeyCode::KeyW]);
+            for _ in 0..150 {
+                app.update();
+                if !app.world().resource::<Seen>().0.is_empty() {
+                    app.insert_resource(ButtonInput::<KeyCode>::default());
+                }
+            }
+            app.world().resource::<Seen>().0.clone()
+        }
+
+        #[test]
+        fn a_bounce_sends_one_bump_event() {
+            let wood = bumps_into(trunk_at(0.0, -1.0, 0.2));
+            assert_eq!(wood.len(), 1, "{wood:?}");
+            assert_eq!(wood[0].surface, BumpSurface::Wood);
+            assert!((wood[0].speed_mps - 2.0).abs() < 0.05, "{wood:?}");
+            let rock = bumps_into(Obstacle::Sphere {
+                centre_m: DVec3::new(0.0, 2.0, -2.0),
+                radius_m: 0.8,
+            });
+            assert_eq!(rock.len(), 1, "{rock:?}");
+            assert_eq!(rock[0].surface, BumpSurface::Rock);
+            assert!((rock[0].speed_mps - 2.0).abs() < 0.05, "{rock:?}");
         }
 
         /// Spec §5.1: the body "banks into turns and pitches with climbs" (the final review).
@@ -1721,7 +2904,7 @@ mod tests {
                 for _ in 0..90 {
                     let mut f = app.world_mut().resource_mut::<FlyState>();
                     // Straight up or down at the climb keys' full speed.
-                    f.pos_m.y += sign * fly_speed(f.pos_m.y) * dt;
+                    f.pos_m.y += f64::from(sign * fly_speed(f.pos_m.y as f32) * dt);
                     app.update();
                 }
                 app.world().resource::<FlyPose>().pitch_rad
@@ -1751,7 +2934,7 @@ mod tests {
             for _ in 0..3 {
                 app.update();
             }
-            let shown = Some(Altitude::Metres(fly.pos_m.y));
+            let shown = Some(Altitude::Metres(fly.pos_m.y as f32));
             assert_eq!(app.world().resource::<FlyAltitude>().0, shown);
             // A region held off screen (the globe drawing, a preload, a swap) writes neither
             // the fly's pose nor its altitude: the active world owns them.

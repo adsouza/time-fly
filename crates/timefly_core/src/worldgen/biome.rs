@@ -6,6 +6,7 @@
 //! palette table gives each `(era, biome)` pair its colours.
 
 use crate::deep_time::YearsBp;
+use crate::hydrology::climate::Climate;
 
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -22,6 +23,29 @@ pub enum BiomeClass {
     Tundra,
     IceCap,
     Alpine,
+}
+
+impl BiomeClass {
+    /// Every class, in discriminant order (`ALL[i] as usize == i`).
+    pub const ALL: [BiomeClass; 12] = [
+        BiomeClass::TropicalRainforest,
+        BiomeClass::MonsoonSavanna,
+        BiomeClass::HotDesert,
+        BiomeClass::ColdDesert,
+        BiomeClass::Steppe,
+        BiomeClass::Mediterranean,
+        BiomeClass::TemperateBroadleaf,
+        BiomeClass::TemperateRainforest,
+        BiomeClass::Boreal,
+        BiomeClass::Tundra,
+        BiomeClass::IceCap,
+        BiomeClass::Alpine,
+    ];
+
+    /// The class a surface byte 0 holds (`None` past the last class).
+    pub fn from_u8(code: u8) -> Option<BiomeClass> {
+        BiomeClass::ALL.get(usize::from(code)).copied()
+    }
 }
 
 /// Collapses a Beck et al. (2018) Köppen-Geiger code (1 = Af ... 30 = EF) to a biome class.
@@ -170,6 +194,23 @@ pub enum VegetationEra {
     Modern,
 }
 
+impl VegetationEra {
+    /// Every era, in discriminant order (`ALL[i] as usize == i`).
+    pub const ALL: [VegetationEra; 6] = [
+        VegetationEra::Barren,
+        VegetationEra::EarlyPlants,
+        VegetationEra::FirstForests,
+        VegetationEra::ConiferAge,
+        VegetationEra::FloweringPlants,
+        VegetationEra::Modern,
+    ];
+
+    /// The era a surface byte 1 holds (`None` past the last era).
+    pub fn from_u8(code: u8) -> Option<VegetationEra> {
+        VegetationEra::ALL.get(usize::from(code)).copied()
+    }
+}
+
 /// The era whose half-open age range `[young, old)` (Ma) contains `age`.
 pub fn vegetation_era(age: YearsBp) -> VegetationEra {
     let ma = age.myr();
@@ -197,6 +238,141 @@ pub fn effective_biome(era: VegetationEra, biome: BiomeClass) -> BiomeClass {
     match biome {
         BiomeClass::Steppe => BiomeClass::Mediterranean,
         BiomeClass::MonsoonSavanna => BiomeClass::TemperateBroadleaf,
+        other => other,
+    }
+}
+
+/// The Whittaker-style class of an annual climate (M4 Task 4): annual mean temperature T (°C,
+/// BIO1) and precipitation P (mm/yr, BIO12). Never `IceCap` or `Alpine`, which come from the
+/// snowline and the ice data. A bound belongs to the row above it (`T < 3` is false at 3 °C):
+///
+/// | T | P | Biome |
+/// |---|---|---|
+/// | < −5 | any | Tundra |
+/// | < 3 | < 250 | ColdDesert |
+/// | < 3 | < 450 | Tundra |
+/// | < 3 | ≥ 450 | Boreal |
+/// | < 12 | < 250 | ColdDesert |
+/// | < 12 | < 500 | Steppe |
+/// | < 12 | ≥ 1,500 | TemperateRainforest |
+/// | < 12 | otherwise | TemperateBroadleaf |
+/// | < 20 | < 250 | HotDesert if T ≥ 16, else ColdDesert |
+/// | < 20 | < 500 | Steppe |
+/// | < 20 | < 800 | Mediterranean |
+/// | < 20 | otherwise | TemperateBroadleaf |
+/// | ≥ 20 | < 250 | HotDesert |
+/// | ≥ 20 | < 600 | Steppe |
+/// | ≥ 20 | < 1,500 | MonsoonSavanna |
+/// | ≥ 20 | otherwise | TropicalRainforest |
+pub fn whittaker_biome(c: Climate) -> BiomeClass {
+    use BiomeClass::*;
+    let (t, p) = (c.temp_c, c.precip_mm);
+    if t < -5.0 {
+        Tundra
+    } else if t < 3.0 {
+        if p < 250.0 {
+            ColdDesert
+        } else if p < 450.0 {
+            Tundra
+        } else {
+            Boreal
+        }
+    } else if t < 12.0 {
+        if p < 250.0 {
+            ColdDesert
+        } else if p < 500.0 {
+            Steppe
+        } else if p >= 1500.0 {
+            TemperateRainforest
+        } else {
+            TemperateBroadleaf
+        }
+    } else if t < 20.0 {
+        if p < 250.0 {
+            if t >= 16.0 { HotDesert } else { ColdDesert }
+        } else if p < 500.0 {
+            Steppe
+        } else if p < 800.0 {
+            Mediterranean
+        } else {
+            TemperateBroadleaf
+        }
+    } else if p < 250.0 {
+        HotDesert
+    } else if p < 600.0 {
+        Steppe
+    } else if p < 1500.0 {
+        MonsoonSavanna
+    } else {
+        TropicalRainforest
+    }
+}
+
+/// Ruling R4-1: an era at least this much colder than today (°C, annual mean) at a point has lost
+/// its temperate and boreal forests ([`era_biome`]).
+pub const GLACIAL_COOLING_C: f32 = 4.0;
+/// The temperature (°C) below which a glacial era's lost forest is tundra rather than steppe:
+/// the [`whittaker_biome`] table's own cold-band cut.
+pub const GLACIAL_TUNDRA_BELOW_C: f32 = 3.0;
+
+/// The biome of an era with a baked climate (design §5.6, M4 Task 4): `today_biome` (today's
+/// Köppen biome, or the zonal one where Köppen has no code) unless the era's
+/// [`whittaker_biome`] differs from today's; then the era's class. So today's Köppen detail
+/// stays wherever the era's climate class agrees with today's. Without an era climate (the
+/// era's sea) it is `today_biome`; with an era climate but no today's one (an exposed shelf
+/// farther than [`TODAY_LAND_RING_CELLS`] cells from today's land, ruling R4-2) it is the era's
+/// class, with no glacial adjustment.
+///
+/// [`TODAY_LAND_RING_CELLS`]: crate::hydrology::climate::TODAY_LAND_RING_CELLS
+///
+/// **Glacial forest loss (ruling R4-1).** Where the era is at least [`GLACIAL_COOLING_C`] colder
+/// than today at the point, a temperate or boreal forest (`Boreal`, `TemperateBroadleaf`,
+/// `TemperateRainforest`) becomes `Tundra` below [`GLACIAL_TUNDRA_BELOW_C`], else `Steppe`.
+/// Annual temperature and precipitation under-read what cleared the glacial forests: cold
+/// winters, permafrost and low CO2. Beyer's 21 ka central Europe is about 0 °C and 550 mm, which
+/// the table calls boreal, while the pollen record shows steppe-tundra. Tropical forest and
+/// savanna are untouched. The rule is not glacial-only: measured on Beyer's grids (fix round 1,
+/// `holocene_cooling_against_today`), land cells cool by at least 4 °C against today at 2,105
+/// cells at 11 ka, 1,083 at 10 ka, 824 at 9 ka, 37 at 8 ka and 23 at 6 ka. They lie mostly
+/// beside the ice sheets' remnants north of 50° N in North America and Greenland (the most is
+/// 22.6 °C at 79.5° N 68.5° W at 11 ka), plus Scandinavia and Arctic Eurasia at 10–11 ka and a
+/// few cells at 20–50° N. There it fires too, but only where the biome is a temperate or boreal
+/// forest.
+///
+/// `IceCap` and `Alpine` stay as they are: they come from the snowline and Köppen's ice, which a
+/// 1° climate grid does not resolve (the snowline, ice and cap rules then apply as before).
+pub fn era_biome(
+    today_biome: BiomeClass,
+    today: Option<Climate>,
+    era: Option<Climate>,
+) -> BiomeClass {
+    if matches!(today_biome, BiomeClass::IceCap | BiomeClass::Alpine) {
+        return today_biome;
+    }
+    let Some(era) = era else {
+        return today_biome;
+    };
+    // An era's land with no today's land within reach (ruling R4-2): the era's own class.
+    let Some(today) = today else {
+        return whittaker_biome(era);
+    };
+    let then = whittaker_biome(era);
+    let biome = if whittaker_biome(today) == then {
+        today_biome
+    } else {
+        then
+    };
+    let glacial = era.temp_c <= today.temp_c - GLACIAL_COOLING_C;
+    match biome {
+        BiomeClass::Boreal | BiomeClass::TemperateBroadleaf | BiomeClass::TemperateRainforest
+            if glacial =>
+        {
+            if era.temp_c < GLACIAL_TUNDRA_BELOW_C {
+                BiomeClass::Tundra
+            } else {
+                BiomeClass::Steppe
+            }
+        }
         other => other,
     }
 }
@@ -252,8 +428,9 @@ const BARREN: [(Srgb, Srgb); 12] = [
 
 /// How much of the vegetated palette an era shows (0 = bare sediment) and a multiplicative tint
 /// on its canopy: swampy dark green for the first forests, cool blue-green conifers, warm modern
-/// greens.
-fn era_vegetation(era: VegetationEra) -> (f32, [f32; 3]) {
+/// greens. The amount also scales the riparian tint (the ecology field, M4 Task 3) and, from
+/// Task 6, plant density.
+pub fn era_vegetation(era: VegetationEra) -> (f32, [f32; 3]) {
     match era {
         VegetationEra::Barren => (0.0, [1.0, 1.0, 1.0]),
         VegetationEra::EarlyPlants => (0.25, [0.9, 1.0, 0.85]),
@@ -300,6 +477,25 @@ pub fn sand_sea_weight(biome: BiomeClass) -> f32 {
     match biome {
         BiomeClass::HotDesert | BiomeClass::ColdDesert => 1.0,
         _ => 0.0,
+    }
+}
+
+/// How dry a biome is, for the riparian tint (M4 Task 3): how much greener the ground near water
+/// is than the land around it. 0 in wet biomes, where the banks look like everywhere else.
+pub fn dryness(biome: BiomeClass) -> f32 {
+    match biome {
+        BiomeClass::HotDesert => 1.0,
+        BiomeClass::ColdDesert => 0.9,
+        BiomeClass::Steppe => 0.8,
+        BiomeClass::Mediterranean => 0.6,
+        BiomeClass::MonsoonSavanna => 0.5,
+        BiomeClass::Alpine => 0.3,
+        BiomeClass::Tundra => 0.2,
+        BiomeClass::TropicalRainforest
+        | BiomeClass::TemperateBroadleaf
+        | BiomeClass::TemperateRainforest
+        | BiomeClass::Boreal
+        | BiomeClass::IceCap => 0.0,
     }
 }
 
@@ -666,5 +862,225 @@ mod tests {
             }
         }
         assert_eq!(rock_exposure(VegetationEra::Modern, Boreal), 0.0);
+    }
+
+    /// The Global Constraints' dryness table (M4 Task 3).
+    #[test]
+    fn dryness_of_every_biome() {
+        use BiomeClass::*;
+        let table = [
+            (HotDesert, 1.0),
+            (ColdDesert, 0.9),
+            (Steppe, 0.8),
+            (Mediterranean, 0.6),
+            (MonsoonSavanna, 0.5),
+            (Alpine, 0.3),
+            (Tundra, 0.2),
+            (TropicalRainforest, 0.0),
+            (TemperateBroadleaf, 0.0),
+            (TemperateRainforest, 0.0),
+            (Boreal, 0.0),
+            (IceCap, 0.0),
+        ];
+        assert_eq!(table.len(), ALL_BIOMES.len());
+        for (b, want) in table {
+            assert_eq!(dryness(b), want, "{b:?}");
+        }
+    }
+
+    #[test]
+    fn surface_bytes_decode_to_their_classes() {
+        assert_eq!(BiomeClass::ALL, ALL_BIOMES);
+        assert_eq!(VegetationEra::ALL, ALL_ERAS);
+        for b in ALL_BIOMES {
+            assert_eq!(BiomeClass::from_u8(b as u8), Some(b));
+        }
+        for e in ALL_ERAS {
+            assert_eq!(VegetationEra::from_u8(e as u8), Some(e));
+        }
+        assert_eq!(BiomeClass::from_u8(12), None);
+        assert_eq!(VegetationEra::from_u8(6), None);
+    }
+
+    fn climate(temp_c: f32, precip_mm: f32) -> Climate {
+        Climate { precip_mm, temp_c }
+    }
+
+    #[test]
+    fn whittaker_classes_known_climates() {
+        use BiomeClass::*;
+        for (t, p, want) in [
+            (-8.0, 300.0, Tundra),
+            (-2.0, 350.0, Tundra),
+            (-2.0, 600.0, Boreal),
+            (25.0, 100.0, HotDesert),
+            (26.0, 2_500.0, TropicalRainforest),
+            (15.0, 650.0, Mediterranean),
+        ] {
+            assert_eq!(whittaker_biome(climate(t, p)), want, "T {t} P {p}");
+        }
+        // Every row of the table, either side of its bounds (a bound belongs to the row above:
+        // `T < 3` is false at 3).
+        for (t, p, want) in [
+            (-5.01, 5_000.0, Tundra),
+            (-5.0, 249.0, ColdDesert),
+            (2.99, 250.0, Tundra),
+            (2.99, 449.0, Tundra),
+            (2.99, 450.0, Boreal),
+            (3.0, 249.0, ColdDesert),
+            (11.99, 250.0, Steppe),
+            (11.99, 499.0, Steppe),
+            (3.0, 500.0, TemperateBroadleaf),
+            (11.99, 1_499.0, TemperateBroadleaf),
+            (11.99, 1_500.0, TemperateRainforest),
+            (12.0, 249.0, ColdDesert),
+            (15.99, 249.0, ColdDesert),
+            (16.0, 249.0, HotDesert),
+            (19.99, 0.0, HotDesert),
+            (16.0, 250.0, Steppe),
+            (19.99, 499.0, Steppe),
+            (12.0, 500.0, Mediterranean),
+            (19.99, 799.0, Mediterranean),
+            (12.0, 800.0, TemperateBroadleaf),
+            (19.99, 9_000.0, TemperateBroadleaf),
+            (20.0, 249.0, HotDesert),
+            (20.0, 250.0, Steppe),
+            (30.0, 599.0, Steppe),
+            (20.0, 600.0, MonsoonSavanna),
+            (30.0, 1_499.0, MonsoonSavanna),
+            (20.0, 1_500.0, TropicalRainforest),
+        ] {
+            assert_eq!(whittaker_biome(climate(t, p)), want, "T {t} P {p}");
+        }
+    }
+
+    #[test]
+    fn era_biome_keeps_today_where_the_climate_class_is_unchanged() {
+        use BiomeClass::*;
+        // Today's Köppen detail (Mediterranean in a Whittaker Steppe cell) survives an era whose
+        // climate is another Steppe climate, and any era without a climate value.
+        let (today, era) = (climate(14.0, 400.0), climate(13.0, 300.0));
+        assert_eq!(whittaker_biome(today), Steppe);
+        assert_eq!(whittaker_biome(era), Steppe);
+        assert_eq!(
+            era_biome(Mediterranean, Some(today), Some(era)),
+            Mediterranean
+        );
+        let cold = climate(-10.0, 200.0);
+        for (t, e) in [(Some(today), None), (None, None)] {
+            assert_eq!(era_biome(Mediterranean, t, e), Mediterranean, "{t:?} {e:?}");
+        }
+        // Ice and the mountains' snow class are the snowline's and the ice data's, not the 1°
+        // climate's: they stay whatever the era's class.
+        for b in [IceCap, Alpine] {
+            assert_eq!(era_biome(b, Some(today), Some(cold)), b);
+        }
+    }
+
+    /// Ruling R4-2: an era's land with no today's climate within 5° (an exposed shelf far out)
+    /// paints the era's own class, with no glacial adjustment.
+    #[test]
+    fn an_era_without_todays_climate_paints_the_eras_class() {
+        use BiomeClass::*;
+        for (era, want) in [
+            (climate(-10.0, 200.0), Tundra),
+            (climate(2.0, 600.0), Boreal),
+            (climate(9.0, 900.0), TemperateBroadleaf),
+        ] {
+            assert_eq!(era_biome(Mediterranean, None, Some(era)), want, "{era:?}");
+        }
+        // Ice and alpine still stay.
+        assert_eq!(era_biome(IceCap, None, Some(climate(9.0, 900.0))), IceCap);
+    }
+
+    /// Ruling R4-1: an era at least [`GLACIAL_COOLING_C`] colder than today loses its temperate
+    /// and boreal forests, whatever the Whittaker classes say.
+    #[test]
+    fn a_glacial_era_turns_cold_forest_to_tundra() {
+        use BiomeClass::*;
+        // Both boreal by the table (T < 3, P >= 450), but 5 °C colder.
+        let (today, era) = (climate(2.0, 600.0), climate(-3.0, 600.0));
+        assert_eq!(whittaker_biome(today), Boreal);
+        assert_eq!(whittaker_biome(era), Boreal);
+        for b in [Boreal, TemperateBroadleaf, TemperateRainforest] {
+            assert_eq!(era_biome(b, Some(today), Some(era)), Tundra, "{b:?}");
+        }
+    }
+
+    #[test]
+    fn a_glacial_era_turns_temperate_forest_to_steppe() {
+        use BiomeClass::*;
+        // Both broadleaf by the table, the era 5 °C colder but still at or above 3 °C.
+        let (today, era) = (climate(12.0, 900.0), climate(7.0, 900.0));
+        assert_eq!(whittaker_biome(today), TemperateBroadleaf);
+        assert_eq!(whittaker_biome(era), TemperateBroadleaf);
+        for b in [TemperateBroadleaf, TemperateRainforest, Boreal] {
+            assert_eq!(era_biome(b, Some(today), Some(era)), Steppe, "{b:?}");
+        }
+        // The cut is the table's own 3 °C: exactly 3 is the steppe side.
+        let era = climate(3.0, 900.0);
+        assert_eq!(
+            era_biome(TemperateBroadleaf, Some(climate(7.0, 900.0)), Some(era)),
+            Steppe
+        );
+        let era = climate(2.99, 900.0);
+        assert_eq!(
+            era_biome(TemperateBroadleaf, Some(climate(7.0, 900.0)), Some(era)),
+            Tundra
+        );
+    }
+
+    #[test]
+    fn a_mild_cooling_keeps_the_forest() {
+        use BiomeClass::*;
+        let today = climate(12.0, 900.0);
+        // 3.9 °C colder: no glacial rule, the broadleaf class is unchanged.
+        let era = climate(8.1, 900.0);
+        assert_eq!(
+            era_biome(TemperateBroadleaf, Some(today), Some(era)),
+            TemperateBroadleaf
+        );
+        // Exactly 4 °C colder is glacial.
+        let era = climate(8.0, 900.0);
+        assert_eq!(
+            era_biome(TemperateBroadleaf, Some(today), Some(era)),
+            Steppe
+        );
+    }
+
+    #[test]
+    fn tropical_forest_is_not_glaciated() {
+        use BiomeClass::*;
+        // 6 °C colder, still tropical by the table: rainforest and savanna stay.
+        let (today, era) = (climate(26.0, 2_500.0), climate(20.0, 2_500.0));
+        assert_eq!(
+            era_biome(TropicalRainforest, Some(today), Some(era)),
+            TropicalRainforest
+        );
+        let (today, era) = (climate(27.0, 1_000.0), climate(21.0, 1_000.0));
+        assert_eq!(
+            era_biome(MonsoonSavanna, Some(today), Some(era)),
+            MonsoonSavanna
+        );
+        // And no other class is touched by the rule: a cooled steppe stays steppe.
+        let (today, era) = (climate(14.0, 400.0), climate(9.0, 400.0));
+        assert_eq!(
+            era_biome(Mediterranean, Some(today), Some(era)),
+            Mediterranean
+        );
+    }
+
+    #[test]
+    fn era_biome_follows_the_era_where_it_changed() {
+        use BiomeClass::*;
+        // Central Europe today (8 °C, 650 mm: broadleaf) under the glacial maximum's -3 °C and
+        // 350 mm: tundra, whatever today's Köppen detail.
+        let (today, era) = (climate(8.0, 650.0), climate(-3.0, 350.0));
+        for b in [TemperateBroadleaf, TemperateRainforest, Boreal, Steppe] {
+            assert_eq!(era_biome(b, Some(today), Some(era)), Tundra, "{b:?}");
+        }
+        // The Sahara in the African Humid Period: hot desert to savanna.
+        let (today, era) = (climate(26.0, 30.0), climate(25.0, 700.0));
+        assert_eq!(era_biome(HotDesert, Some(today), Some(era)), MonsoonSavanna);
     }
 }

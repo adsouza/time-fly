@@ -24,7 +24,7 @@ use super::*;
 use crate::cloud::CloudDensity;
 use crate::data::BakeRevision;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::fly_camera::{CAMERA_CEILING_M, CAMERA_CLEARANCE_M, fly_speed};
+use crate::fly_camera::{CAMERA_CEILING_M, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
 use crate::time::TimePlugin;
@@ -1933,7 +1933,7 @@ fn snapshot_change_to_missing_crust_climbs_out() {
     enter(&mut app, &grid(centre, YearsBp(0.0), 500.0));
     assert_eq!(region_state(&app), RegionState::InRegion);
     let start = *app.world().resource::<FlyState>();
-    assert_eq!(start.pos_m, Vec3::new(0.0, 500.0 + 8_000.0, 0.0));
+    assert_eq!(start.pos_m, DVec3::new(0.0, 500.0 + 8_000.0, 0.0));
 
     // 250 Ma: plate 101's crust under the camera no longer exists.
     set_time(&mut app, 250e6);
@@ -1971,7 +1971,7 @@ fn snapshot_change_regenerates_around_the_carried_position() {
     let first = grid(centre, YearsBp(0.0), 500.0);
     enter(&mut app, &first);
     // The camera flies 30 km east and drops to 2,000 m above the 500 m ground.
-    let camera = Vec3::new(30_000.0, 2_500.0, 0.0);
+    let camera = DVec3::new(30_000.0, 2_500.0, 0.0);
     app.world_mut().resource_mut::<FlyState>().pos_m = camera;
 
     set_time(&mut app, 100e6);
@@ -2024,7 +2024,7 @@ fn snapshot_change_regenerates_around_the_carried_position() {
     assert_eq!(phase(&app), NavPhase::Flying);
     // Over the new centre, the same 2,000 m above the (new) ground, the same heading.
     let fly = *app.world().resource::<FlyState>();
-    assert_eq!(fly.pos_m, Vec3::new(0.0, 1_100.0 + 2_000.0, 0.0));
+    assert_eq!(fly.pos_m, DVec3::new(0.0, 1_100.0 + 2_000.0, 0.0));
     assert_eq!(fly.pitch, FlyState::default().pitch);
     assert_eq!(app.world().resource::<Seen>().requests.len(), 1);
 }
@@ -2037,7 +2037,7 @@ fn backspace_climbs_out_over_the_fly() {
     // 20 km east, 35 km north, turned 0.7 rad west of north.
     {
         let mut fly = app.world_mut().resource_mut::<FlyState>();
-        fly.pos_m = Vec3::new(20_000.0, 8_000.0, -35_000.0);
+        fly.pos_m = DVec3::new(20_000.0, 8_000.0, -35_000.0);
         fly.yaw = 0.7;
     }
     let (dir, heading) = fly_on_globe(&RegionFrame { center: centre }, 20_000.0, -35_000.0, 0.7);
@@ -2281,10 +2281,10 @@ fn check_clearance(
     let p = t.translation;
     let ground = blended_surface_m(&scene.grid, f64::from(p.x), f64::from(p.z));
     seen.checked += 1;
-    if p.y < ground + CAMERA_CLEARANCE_M - 1e-3 {
+    if p.y < ground + NAV_FLOOR_M - 1e-3 {
         seen.violations.push(format!(
             "camera {p} under {} over the {} m grid ({:?})",
-            ground + CAMERA_CLEARANCE_M,
+            ground + NAV_FLOOR_M,
             scene.grid.spec.snapshot.0,
             nav.phase
         ));
@@ -2320,7 +2320,7 @@ fn the_camera_clears_the_terrain_shown_through_a_snapshot_change() {
         ));
         enter(&mut app, &grid(RenderDir(ON_PLATE), YearsBp(0.0), 288.0));
         // 274 m above the ground, 5 km north.
-        app.world_mut().resource_mut::<FlyState>().pos_m = Vec3::new(0.0, 562.0, -5_000.0);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 562.0, -5_000.0);
         app.update();
         set_time(&mut app, 100e6);
         for _ in 0..40 {
@@ -2330,7 +2330,7 @@ fn the_camera_clears_the_terrain_shown_through_a_snapshot_change() {
         let fly = *app.world().resource::<FlyState>();
         assert_eq!(
             fly.pos_m,
-            Vec3::new(0.0, 2_150.0 + 274.0, 0.0),
+            DVec3::new(0.0, 2_150.0 + 274.0, 0.0),
             "after {after}"
         );
         let seen = app.world().resource::<Clearance>();
@@ -2450,7 +2450,7 @@ fn a_snapshot_change_replaces_the_fields_under_the_opaque_cloud() {
             IsDefaultUiCamera,
         ));
         enter(&mut app, &grid(RenderDir(ON_PLATE), YearsBp(0.0), 288.0));
-        app.world_mut().resource_mut::<FlyState>().pos_m = Vec3::new(0.0, 562.0, -5_000.0);
+        app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 562.0, -5_000.0);
         app.update();
         set_time(&mut app, 100e6);
         for _ in 0..40 {
@@ -2472,7 +2472,9 @@ struct Drawn {
     phase: NavPhase,
     density: f32,
     region_camera: bool,
+    /// The active camera as drawn (a region's in render space, from `origin`).
     eye: Transform,
+    origin: crate::render_origin::RenderOrigin,
     fov: f32,
     near: f32,
     pose: crate::creature::FlyPose,
@@ -2495,6 +2497,7 @@ fn record_drawn(
     flight: Res<GlobeFlightState>,
     look: Res<GlobeLook>,
     scene: Option<Res<crate::terrain::TerrainScene>>,
+    origin: Option<Res<crate::render_origin::RenderOrigin>>,
     cameras: Query<(
         &Camera,
         &Transform,
@@ -2515,6 +2518,7 @@ fn record_drawn(
         density: density.0,
         region_camera,
         eye: *eye,
+        origin: origin.as_deref().copied().unwrap_or_default(),
         fov,
         near,
         pose: *pose,
@@ -2610,7 +2614,7 @@ fn dive(app: &mut App) -> usize {
     };
     // A stale region pose, which the chase camera glides toward while the region is held.
     *app.world_mut().resource_mut::<FlyState>() = FlyState {
-        pos_m: Vec3::new(5_000.0, 9_000.0, -3_000.0),
+        pos_m: DVec3::new(5_000.0, 9_000.0, -3_000.0),
         yaw: 1.0,
         ..default()
     };
@@ -2667,7 +2671,7 @@ fn flight_input_touch_can_dive_into_and_climb_out_of_a_region() {
 
     drag(&mut app, 100.0);
     run_until(&mut app, 60, |a| phase(a) == NavPhase::Flying);
-    app.world_mut().resource_mut::<FlyState>().pos_m.y = CLIMB_OUT_M - 100.0;
+    app.world_mut().resource_mut::<FlyState>().pos_m.y = f64::from(CLIMB_OUT_M) - 100.0;
     drag(&mut app, -100.0);
     run_until(&mut app, 60, |a| phase(a) == NavPhase::Globe);
 }
@@ -2687,15 +2691,12 @@ fn the_dive_swaps_worlds_under_the_cloud() {
     assert_pose_follows_the_camera(&frames);
     // The fly at the cloud base, heading north as it did over the globe, at the start pitch;
     // the chase camera exactly at its wanted pose (no glide from the stale one).
-    assert_eq!(
-        at.fly.pos_m,
-        Vec3::new(0.0, REGION_CLOUD_BASE_M as f32, 0.0)
-    );
+    assert_eq!(at.fly.pos_m, DVec3::new(0.0, REGION_CLOUD_BASE_M, 0.0));
     assert!(at.fly.yaw.abs() < 1e-6, "{}", at.fly.yaw);
     assert_eq!(at.fly.pitch, FlyState::default().pitch);
     let want = crate::fly_camera::region_chase_pose(&at.fly, |_, _| 500.0);
-    let want =
-        Transform::from_translation(want.eye.as_vec3()).looking_at(want.target.as_vec3(), Vec3::Y);
+    let want = Transform::from_translation(at.origin.to_render(want.eye))
+        .looking_at(at.origin.to_render(want.target), Vec3::Y);
     assert_transform_near(&at.eye, &want, "the region camera on the swap frame");
     // Then the cloud thins as the fly emerges.
     let flying = first(&frames, swap, |p| *p == NavPhase::Flying);
@@ -2715,7 +2716,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
     app.world_mut().resource_mut::<GlobeLook>().offset_deg = 20.0;
     {
         let mut fly = app.world_mut().resource_mut::<FlyState>();
-        fly.pos_m = Vec3::new(20_000.0, 8_000.0, -35_000.0);
+        fly.pos_m = DVec3::new(20_000.0, 8_000.0, -35_000.0);
         fly.yaw = 0.7;
     }
     for _ in 0..5 {
@@ -2812,19 +2813,19 @@ fn no_ground_is_nearer_than_the_cloud_across_the_swaps() {
     );
     // The region side: at the base, at the climb trigger, and from the clearance up.
     let mut heights = vec![REGION_CLOUD_BASE_M as f32, CLIMB_OUT_M];
-    heights.extend((0..200).map(|k| CAMERA_CLEARANCE_M + 1_500.0 * k as f32));
+    heights.extend((0..200).map(|k| NAV_FLOOR_M + 1_500.0 * k as f32));
     for h in heights {
         let ground = if h >= 100_000.0 { everest_m } else { 0.0 };
         let fly = FlyState {
-            pos_m: Vec3::new(
+            pos_m: DVec3::new(
                 0.0,
-                ground as f32 + h.min(CAMERA_CEILING_M - ground as f32),
+                f64::from(ground as f32 + h.min(CAMERA_CEILING_M - ground as f32)),
                 0.0,
             ),
             ..default()
         };
         let pose = region_chase_pose(&fly, |_, _| ground);
-        let reach = f64::from(DEPTH_PAST_FLY) * (pose.eye - fly.pos_m.as_dvec3()).length();
+        let reach = f64::from(DEPTH_PAST_FLY) * (pose.eye - fly.pos_m).length();
         // Flat ground at `ground`: the nearest point is straight below the eye.
         assert!(
             pose.eye.y - ground > reach,
@@ -2846,7 +2847,7 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
         let old = app.world().resource::<ActiveRegion>().frame;
         {
             let mut fly = app.world_mut().resource_mut::<FlyState>();
-            fly.pos_m = Vec3::new(20_000.0, 8_000.0, -35_000.0);
+            fly.pos_m = DVec3::new(20_000.0, 8_000.0, -35_000.0);
             fly.yaw = 0.7;
         }
         for _ in 0..3 {
@@ -2903,3 +2904,351 @@ fn a_snapshot_change_left_mid_way_never_swaps_the_terrain() {
 }
 
 mod hop;
+
+// ---------------------------------------------------------------------------------------------
+// M4 Task 11: placement clear of trunks and boulders
+
+/// Flat boreal forest at 300 m in Finland (62 N, 27 E), the present.
+fn boreal() -> Arc<RegionGrid> {
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::vegetation::continent::Continent;
+    use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+    let field = |res: u32, size_m: f64| {
+        let n = (res * res) as usize;
+        let mut f = Field::dry(
+            res,
+            size_m,
+            vec![300.0; n],
+            vec![[BiomeClass::Boreal as u8, VegetationEra::Modern as u8, 0, 0]; n],
+        );
+        for e in f.ecology.iter_mut() {
+            *e = [0, Continent::Eurasia as u8, 0, 255];
+        }
+        f
+    };
+    Arc::new(RegionGrid {
+        spec: RegionSpec {
+            inner_res: 257,
+            apron_res: 129,
+            ..RegionSpec::new(geo_to_render(latlon_to_geo(62.0, 27.0)), YearsBp(0.0), 1)
+        },
+        inner: field(257, REGION_SIZE_M),
+        apron: field(129, APRON_SIZE_M),
+        boulders: Vec::new(),
+    })
+}
+
+/// Review Focus 3: after a placement (here a snapshot change's, the fly put down 2 m up where a
+/// trunk stands), once the new tiles near it have settled the fly is lifted clear of every
+/// trunk and boulder, and not before.
+#[test]
+fn placement_after_a_change_is_clear_of_obstacles() {
+    use crate::fly_camera::FLY_RADIUS_M;
+    use crate::plants::tiles::PlantView;
+    use crate::plants::{PlantMaterial, PlantSettings, add_headless_plant_systems};
+    use crate::scatter::ScatterMaterial;
+    use timefly_core::terrain::LodSettings;
+    let grid = boreal();
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<PlantMaterial>()
+        .init_asset::<ScatterMaterial>();
+    add_headless_plant_systems(&mut app);
+    add_placement_clearance(&mut app);
+    app.insert_resource(PlantSettings::default())
+        .insert_resource(ActiveRegion {
+            grid: grid.clone(),
+            frame: RegionFrame {
+                center: grid.spec.center,
+            },
+        })
+        .insert_resource(PlantView {
+            grid: grid.clone(),
+            settings: LodSettings::region(),
+            camera_local_m: DVec3::new(0.0, 304.0, 4.0),
+            heading: bevy::math::DVec2::new(0.0, -1.0),
+        })
+        .insert_resource(FlyState {
+            pos_m: DVec3::new(0.0, 302.0, 0.0),
+            ..default()
+        });
+    // Settle once to find a trunk near the fly (placement is a pure function of the cell, so
+    // the same trunks grow after the change).
+    let settle = |app: &mut App| {
+        for _ in 0..4_000 {
+            app.update();
+            if app.world().resource::<PlantTiles>().settled() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        panic!("the plant tiles did not settle");
+    };
+    settle(&mut app);
+    let near = app.world().resource::<NearObstacles>().0.clone();
+    let trunk = *near
+        .iter()
+        .find(|o| matches!(o, Obstacle::Capsule { height_m, .. } if *height_m > 4.0))
+        .expect("boreal forest grows trunks near the fly");
+    // The placement: onto that trunk's axis, 2 m up, with the tiles cleared as a snapshot
+    // change clears them (a new grid, the same era's plants).
+    let inside = DVec3::new(trunk.xz().x, 302.0, trunk.xz().y);
+    let r = f64::from(FLY_RADIUS_M);
+    assert!(
+        trunk.holds(inside, r),
+        "the fixture puts the fly in the trunk"
+    );
+    let regrown = Arc::new((*grid).clone());
+    app.insert_resource(ActiveRegion {
+        grid: regrown.clone(),
+        frame: RegionFrame {
+            center: regrown.spec.center,
+        },
+    })
+    .insert_resource(PlantView {
+        grid: regrown.clone(),
+        settings: LodSettings::region(),
+        camera_local_m: inside + DVec3::new(0.0, 2.0, 4.0),
+        heading: bevy::math::DVec2::new(0.0, -1.0),
+    });
+    app.world_mut().resource_mut::<FlyState>().pos_m = inside;
+    app.world_mut().resource_mut::<PlacementClearance>().pending = true;
+    // Not lifted before the new tiles settle.
+    app.update();
+    let tiles = app.world().resource::<PlantTiles>();
+    assert!(!tiles.settled() || !tiles.grid().is_some_and(|g| Arc::ptr_eq(g, &regrown)));
+    assert_eq!(
+        app.world().resource::<FlyState>().pos_m,
+        inside,
+        "lifted too early"
+    );
+    settle(&mut app);
+    app.update();
+    let fly = app.world().resource::<FlyState>().pos_m;
+    let near = app.world().resource::<NearObstacles>().0.clone();
+    assert!(
+        near.contains(&trunk),
+        "the regrown tiles hold the same trunk"
+    );
+    for o in &near {
+        assert!(!o.holds(fly, r), "{fly} is inside {o:?}");
+    }
+    assert!(fly.y > trunk.top_m(), "lifted over the trunk: {fly}");
+    assert!(!app.world().resource::<PlacementClearance>().pending);
+}
+
+/// [`grid`] on rough ground (roughness and water fade 1): the drawn ground carries its whole
+/// detail relief, up to about ±2.4 m about the blended surface.
+fn rough_grid(center: RenderDir, snapshot: YearsBp, ground_m: f32) -> Arc<RegionGrid> {
+    let mut g = (*grid(center, snapshot, ground_m)).clone();
+    for f in [&mut g.inner, &mut g.apron] {
+        for e in f.ecology.iter_mut() {
+            *e = [0, 0, 255, 255];
+        }
+    }
+    Arc::new(g)
+}
+
+/// Review fix round 1 (Important 1): a snapshot change while skimming places the fly over the
+/// new centre at its old height above the ground, on rough ground, and on every frame of the
+/// fade (when the keys have no control, so nothing else floors it) the fly is above the drawn
+/// ground plus the clearance. (The centre is a corner of every relief octave's lattice, where
+/// the gradient noise is zero, so the drawn ground there is the blended one: this guards the
+/// placement and the fade, and `navigation_moves_floor_on_the_drawn_ground` the relief.)
+#[test]
+fn a_low_snapshot_change_keeps_the_fly_above_the_drawn_ground() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let centre = RenderDir(ON_PLATE);
+    let first = grid(centre, YearsBp(0.0), 500.0);
+    enter(&mut app, &first);
+    // Skimming 0.5 m up.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(0.0, 500.5, 0.0);
+    set_time(&mut app, 100e6);
+    app.update();
+    let requests = app.world().resource::<Seen>().requests.clone();
+    assert_eq!(requests.len(), 1, "{requests:?}");
+    app.world_mut()
+        .resource_mut::<NextState<RegionState>>()
+        .set(RegionState::Generating);
+    for _ in 0..15 {
+        app.update();
+    }
+    let second = rough_grid(requests[0].era_dir, YearsBp(100e6), 1_100.0);
+    let settings = LodSettings::region();
+    let floor =
+        |p: DVec3| flight_surface_m(&second, &settings, p.x, p.z) + f64::from(FLY_CLEARANCE_M);
+    app.insert_resource(ActiveRegion {
+        grid: second.clone(),
+        frame: RegionFrame {
+            center: second.spec.center,
+        },
+    });
+    app.world_mut()
+        .resource_mut::<NextState<RegionState>>()
+        .set(RegionState::InRegion);
+    app.world_mut().write_message(RegionGenerated {
+        spec: second.spec,
+        millis: 1,
+        tiles_fetched: 0,
+        bytes_fetched: 0,
+        frames_fetched: 0,
+        fallback: false,
+        hydro_wait_ms: 0,
+        hydrology: false,
+    });
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: YearsBp(0.0),
+        to: YearsBp(100e6),
+        spec: second.spec,
+    });
+    let mut faded = 0;
+    for frame in 0..400 {
+        app.update();
+        let placed = matches!(phase(&app), NavPhase::ChangingSnapshot { placed: true, .. });
+        let fly = app.world().resource::<FlyState>().pos_m;
+        if placed || phase(&app) == NavPhase::Flying {
+            assert!(
+                fly.y >= floor(fly) - 1e-6,
+                "frame {frame}: the fly at {fly} is under the drawn floor {}",
+                floor(fly)
+            );
+            faded += usize::from(placed);
+        }
+        if phase(&app) == NavPhase::Flying {
+            break;
+        }
+    }
+    assert_eq!(phase(&app), NavPhase::Flying);
+    // The fade's placed frames at the tests' 0.1 s step.
+    assert!(faded >= 4, "the fade was checked on {faded} frames");
+}
+
+/// The first point on a line east from the centre of `grid` where its drawn ground stands
+/// more than `above` over the blended surface.
+fn relief_above(grid: &RegionGrid, above: f64) -> DVec3 {
+    use crate::fly_camera::flight_surface_m;
+    use timefly_core::terrain::LodSettings;
+    let settings = LodSettings::region();
+    (1..20_000)
+        .map(|k| DVec3::new(0.37 * f64::from(k), 0.0, 0.13 * f64::from(k)))
+        .find(|p| {
+            flight_surface_m(grid, &settings, p.x, p.z)
+                > f64::from(blended_surface_m(grid, p.x, p.z)) + above
+        })
+        .expect("rough ground has relief above its blended surface somewhere")
+}
+
+/// Review fix round 1 (Important 1): navigation's moves of the region's fly (an ease, a lift,
+/// a hop's return to its height) floor it on the drawn ground (its detail relief included)
+/// plus the clearance, not on the blended surface, which the relief can stand 0.5 m and more
+/// above.
+#[test]
+fn navigation_moves_floor_on_the_drawn_ground() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use bevy::ecs::system::RunSystemOnce;
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let g = rough_grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    let at = relief_above(&g, f64::from(FLY_CLEARANCE_M) + 0.2);
+    let floor =
+        flight_surface_m(&g, &LodSettings::region(), at.x, at.z) + f64::from(FLY_CLEARANCE_M);
+    let blended = f64::from(blended_surface_m(&g, at.x, at.z));
+    assert!(
+        floor > blended + f64::from(FLY_CLEARANCE_M) + 0.2,
+        "the hazard"
+    );
+    for action in [
+        NavAction::EaseFly {
+            vertical_mps: -1_000.0,
+        },
+        NavAction::LiftTo { height_m: 0.0 },
+        NavAction::ReturnToAgl { agl_m: 0.0 },
+    ] {
+        // Just over the blended surface's floor, inside the drawn bump.
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(at.x, blended + f64::from(FLY_CLEARANCE_M) + 0.01, at.z);
+        let ease = Ease {
+            dt_s: 0.1,
+            ground_m: blended as f32,
+        };
+        app.world_mut()
+            .run_system_once(
+                move |mut flies: Flies,
+                      mut out: NavWriters,
+                      mut time: ResMut<GlobeTime>,
+                      region: Option<Res<ActiveRegion>>| {
+                    apply_action(
+                        action,
+                        ease,
+                        region.as_deref(),
+                        None,
+                        &mut time,
+                        &mut flies,
+                        &mut out,
+                    );
+                },
+            )
+            .expect("the action runs");
+        let y = app.world().resource::<FlyState>().pos_m.y;
+        assert!(y >= floor - 1e-6, "{action:?}: {y} under {floor}");
+    }
+}
+
+/// Pre-merge check (the re-review's note): a hop's return to the fly's height counts its
+/// arrival over the same drawn floor the fly is held on. Returning to 0.5 m over a spot whose
+/// drawn relief stands more than `RETURNED_M` above the blended surface, the end finishes once
+/// the fly is down (and the cloud clear), well before `HOP_END_MAX_S`.
+#[test]
+fn a_hops_return_over_relief_arrives_promptly() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let centre = RenderDir(ON_PLATE);
+    let g = rough_grid(centre, YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    // The hazard: the drawn floor stands more than a metre over the blended surface here.
+    let at = relief_above(&g, 1.2);
+    let drawn = flight_surface_m(&g, &LodSettings::region(), at.x, at.z);
+    let blended = f64::from(blended_surface_m(&g, at.x, at.z));
+    assert!(drawn - blended > 1.2, "{} m of relief", drawn - blended);
+    // A hop that swapped under the cloud, the fly 200 m up, returning to its 0.5 m.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(at.x, drawn + 200.0, at.z);
+    app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+        centre,
+        edge: HopEdge { axis: 0, side: 1.0 },
+        lift_from_agl_m: FLY_CLEARANCE_M,
+        swapped: true,
+        elapsed_s: 0.0,
+        lift: 1.0,
+        failed: false,
+        turned_back: false,
+    };
+    let mut t = 0.0;
+    while phase(&app) != NavPhase::Flying {
+        app.update();
+        t += STEP.as_secs_f32();
+        assert!(t < 60.0, "{:?}", phase(&app));
+    }
+    let y = app.world().resource::<FlyState>().pos_m.y;
+    assert!(
+        (y - (drawn + f64::from(FLY_CLEARANCE_M))).abs() <= f64::from(RETURNED_M_FOR_TESTS),
+        "ended at {y}, for {} over the drawn ground",
+        drawn + f64::from(FLY_CLEARANCE_M)
+    );
+    println!(
+        "returned over {:.2} m of relief in {t:.1} s",
+        drawn - blended
+    );
+    assert!(
+        t < HOP_END_MAX_S - 5.0,
+        "{t} s against the cap {HOP_END_MAX_S} s"
+    );
+}
+
+/// `phase`'s private `RETURNED_M`, the return's arrival band (m).
+const RETURNED_M_FOR_TESTS: f32 = 1.0;

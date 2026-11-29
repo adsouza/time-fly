@@ -1,19 +1,23 @@
 //! CDLOD terrain in the shell (design spec §4.2, §6.3): the region's grid drawn as pooled patch
 //! entities with Bevy's PBR lighting and shadows.
 //!
-//! - **Scene.** When an [`ActiveRegion`] appears, the plugin uploads its fields as six textures
-//!   (heights, surface codes and water, inner and apron), builds one grid mesh, one
+//! - **Scene.** When an [`ActiveRegion`] appears, the plugin uploads its fields as eight
+//!   textures (heights, surface codes, ecology and water, inner and apron), builds one grid mesh, one
 //!   [`TerrainMaterial`] and one patch buffer, and spawns the [`RegionCamera`] and the
 //!   [`TerrainSun`], then compacts the grid's river footprint for flight. A replaced
 //!   region (a snapshot change, a hop) swaps the textures in place over four frames: the old
 //!   water released on the swap frame, the new water on the next, nothing on the third while
-//!   its staging drains, the heights and surface codes on the fourth
+//!   its staging drains, the heights, surface codes and ecology on the fourth
 //!   ([`TerrainScene::steps_remaining`]), so the upload's memory never peaks with both water
 //!   sets or both uploads' staging; navigation holds the cloud opaque meanwhile
 //!   ([`REPLACE_EXTRA_HELD_FRAMES`]).
 //!   A removed one despawns everything and drops every handle, so the GPU memory goes back to
 //!   where it was.
-//! - **Patches.** Every frame, [`select_patches`] runs for the region camera. Patch `i` goes into
+//! - **Patches.** Every frame, [`select_patches`] runs for the region camera, in region-local
+//!   f64 (ruling R-P1), by its height above the ground under it ([`ground_under_m`], also the
+//!   shader's morph term, `TerrainParams.origin.z`); the patches are drawn in render space
+//!   (`crate::render_origin`): the buffer carries the render origin's cells and the
+//!   render-space camera, and the patches' bounds are render-space. Patch `i` goes into
 //!   buffer slot `i`, drawn by the pool entity whose [`MeshTag`] is `i`. The pool only grows, in
 //!   chunks of [`PATCH_POOL_CHUNK`] up to [`MAX_TERRAIN_PATCHES`]; spare entities are hidden,
 //!   never despawned, while the region lasts.
@@ -38,15 +42,17 @@ use bevy::prelude::*;
 use bevy::render::render_resource::BufferUsages;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::globe::EARTH_RADIUS_KM;
-use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, select_patches};
+use timefly_core::terrain::detail::DETAIL_MAX_AMPLITUDE_M;
+use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, select_patches};
 use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
 use crate::region::ActiveRegion;
+use crate::render_origin::{RenderOrigin, add_render_origin};
 use material::{
     PatchInstance, TerrainExtension, TerrainLook, TerrainMaterial, TerrainParams,
-    add_terrain_shaders, height_image, palette_image, patch_instances, surface_image,
-    terrain_buffer_bytes, terrain_look, water_image,
+    add_terrain_shaders, ecology_image, height_image, palette_image, patch_instances,
+    surface_image, terrain_buffer_bytes, terrain_look, water_image,
 };
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
@@ -54,9 +60,10 @@ use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, 
 /// layers 0–3).
 pub const TERRAIN_LAYER: usize = 4;
 /// The most patches drawn at once: the patch buffer's slots and the pool's ceiling. Above
-/// [`select_patches`]' worst case for any camera over the region at the camera's clearance
-/// (`pool_capacity_covers_every_camera`).
-pub const MAX_TERRAIN_PATCHES: usize = 640;
+/// [`select_patches`]' worst case for any camera over the region from half a metre above the
+/// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's twenty levels of 16 quads,
+/// ruling R2-3; the worst sweep selects 1,258; was 640 at M3's ten levels).
+pub const MAX_TERRAIN_PATCHES: usize = 1_344;
 /// The pool grows by this many entities at a time.
 pub const PATCH_POOL_CHUNK: usize = 64;
 /// The wireframe toggle.
@@ -151,6 +158,9 @@ pub struct TerrainScene {
     pub apron_height: Handle<Image>,
     pub inner_surface: Handle<Image>,
     pub apron_surface: Handle<Image>,
+    /// The fields' ecology bytes ([`material::ecology_image`]).
+    pub inner_ecology: Handle<Image>,
+    pub apron_ecology: Handle<Image>,
     /// The fields' water ([`material::water_image`]), which the water's material binds. Empty
     /// (`Handle::default()`) on a replace's swap frame, before the new water is made.
     pub inner_water: Handle<Image>,
@@ -187,7 +197,7 @@ enum Staged {
     /// A frame with no upload, while the water's staging drains (the GPU still holds it for the
     /// frames in flight).
     Drain,
-    /// The new grid's heights and surface codes.
+    /// The new grid's heights, surface codes and ecology.
     Heights,
 }
 
@@ -204,7 +214,7 @@ impl std::fmt::Debug for Staged {
 
 impl TerrainScene {
     /// The frames a replace still has to step through: 3 after its swap frame (the water, a
-    /// frame for its staging to drain, then the heights and surface codes), 2 and 1 after the
+    /// frame for its staging to drain, then the heights, surface codes and ecology), 2 and 1 after the
     /// next two, 0 once the fields are the grid's.
     pub fn steps_remaining(&self) -> u32 {
         match self.staged {
@@ -247,30 +257,48 @@ pub fn pool_len(current: usize, needed: usize) -> usize {
     current.max(chunked).min(MAX_TERRAIN_PATCHES)
 }
 
-/// World bounds of a patch's displaced surface: its footprint, from the lowest height minus the
-/// curvature drop at its corner farthest from the camera up to the highest height. Morphing
-/// keeps vertices inside the footprint, and the drop only lowers them. A metre of slack (and a
-/// thousandth of the drop) covers the shader's f32 rounding.
-pub fn patch_bounds(patch: &Patch, height_range_m: [f32; 2], camera: Vec3) -> Aabb {
-    let min_xz = Vec2::new(patch.origin_m[0] as f32, patch.origin_m[1] as f32);
+/// Render-space bounds of a patch's displaced surface: its footprint, from the lowest height
+/// minus the curvature drop at its corner farthest from the camera up to the highest height,
+/// each widened by the detail relief's largest amplitude ([`DETAIL_MAX_AMPLITUDE_M`], M4 Task 5:
+/// the relief moves a vertex up or down by less). Morphing keeps vertices inside the footprint,
+/// and the drop only lowers them. A metre of slack (and a thousandth of the drop) covers the
+/// shader's f32 rounding. `camera_m` is region-local.
+pub fn patch_bounds(
+    patch: &Patch,
+    height_range_m: [f32; 2],
+    camera_m: DVec3,
+    origin: &RenderOrigin,
+) -> Aabb {
+    let min_xz = origin
+        .to_render(DVec3::new(patch.origin_m[0], 0.0, patch.origin_m[1]))
+        .xz();
     let max_xz = min_xz + Vec2::splat(patch.size_m as f32);
-    let cam = Vec2::new(camera.x, camera.z);
+    let cam = origin.to_render(camera_m).xz();
     let far = (min_xz - cam).abs().max((max_xz - cam).abs());
     let drop = far.length_squared() / (2.0 * EARTH_RADIUS_M);
+    let relief = DETAIL_MAX_AMPLITUDE_M;
     Aabb::from_min_max(
-        Vec3::new(min_xz.x, height_range_m[0] - drop * 1.001 - 1.0, min_xz.y),
-        Vec3::new(max_xz.x, height_range_m[1] + 1.0, max_xz.y),
+        Vec3::new(
+            min_xz.x,
+            height_range_m[0] - relief - drop * 1.001 - 1.0,
+            min_xz.y,
+        ),
+        Vec3::new(max_xz.x, height_range_m[1] + relief + 1.0, max_xz.y),
     )
 }
 
-/// Selection, packing and pool sizing for one frame, for a camera at local metres `camera`.
+/// Selection, packing and pool sizing for one frame, for a camera at region-local metres
+/// `camera_m` (selection is region-local, ruling R-P1) over ground at `ground_m`
+/// ([`ground_under_m`]), with the bounds in render space from `origin`.
 pub fn plan_patches(
-    camera: Vec3,
+    camera_m: DVec3,
+    ground_m: f64,
+    origin: &RenderOrigin,
     settings: &LodSettings,
     height_range_m: [f32; 2],
     current_pool: usize,
 ) -> PatchPlan {
-    let mut patches = select_patches(camera.as_dvec3(), settings);
+    let mut patches = select_patches(camera_m, ground_m, settings);
     let dropped = patches.len().saturating_sub(MAX_TERRAIN_PATCHES);
     if dropped > 0 {
         // Keep the nearest: the farthest patches matter least.
@@ -280,7 +308,7 @@ pub fn plan_patches(
                 0.0,
                 p.origin_m[1] + p.size_m / 2.0,
             );
-            centre.distance_squared(camera.as_dvec3())
+            centre.distance_squared(DVec3::new(camera_m.x, 0.0, camera_m.z))
         };
         patches.sort_by(|a, b| distance(a).total_cmp(&distance(b)));
         patches.truncate(MAX_TERRAIN_PATCHES);
@@ -289,11 +317,25 @@ pub fn plan_patches(
         instances: patch_instances(&patches, settings),
         bounds: patches
             .iter()
-            .map(|p| patch_bounds(p, height_range_m, camera))
+            .map(|p| patch_bounds(p, height_range_m, camera_m, origin))
             .collect(),
         pool_len: pool_len(current_pool, patches.len()),
         dropped,
     }
+}
+
+/// The ground under a camera at region-local `camera_m`, which the terrain selects and morphs by
+/// the camera's height above: the drawn ground at LOD 0 with its detail relief
+/// ([`drawn_ground_m`], M4 Task 5), the ground collision uses, so a camera a metre or two up
+/// measures its height from the bumps it sees.
+pub fn ground_under_m(grid: &RegionGrid, camera_m: DVec3) -> f64 {
+    f64::from(drawn_ground_m(
+        grid,
+        &LodSettings::region(),
+        camera_m.x,
+        camera_m.z,
+        0,
+    ))
 }
 
 /// The shared patch mesh: `(quads + 1)²` vertices at `(i, 0, j) / quads`, each quad split on its
@@ -349,6 +391,7 @@ impl Plugin for TerrainCdlodPlugin {
 
 /// Everything but the render plugin and the shaders, so the pool runs in headless tests.
 pub(crate) fn add_terrain_systems(app: &mut App) {
+    add_render_origin(app);
     app.init_resource::<TerrainSettings>()
         .add_systems(
             Update,
@@ -403,6 +446,8 @@ struct FieldImages {
     apron_height: Handle<Image>,
     inner_surface: Handle<Image>,
     apron_surface: Handle<Image>,
+    inner_ecology: Handle<Image>,
+    apron_ecology: Handle<Image>,
     inner_water: Handle<Image>,
     apron_water: Handle<Image>,
 }
@@ -411,14 +456,21 @@ struct FieldImages {
 /// more through the queue's staging), and the GPU textures it allocates.
 pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     let texels = |f: &timefly_core::worldgen::generate::Field| (f.res as usize).pow(2);
-    let per_texel = 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, water
+    let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
     (texels(&grid.inner) + texels(&grid.apron)) * per_texel
 }
 
 #[instrument(level = "debug", skip_all, fields(inner = grid.inner.res, apron = grid.apron.res))]
 fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
     let [inner_water, apron_water] = upload_water(grid, images);
-    let [inner_height, apron_height, inner_surface, apron_surface] = upload_heights(grid, images);
+    let [
+        inner_height,
+        apron_height,
+        inner_surface,
+        apron_surface,
+        inner_ecology,
+        apron_ecology,
+    ] = upload_heights(grid, images);
     debug!(
         mib = format!("{:.1}", field_texture_bytes(grid) as f64 / 1_048_576.0),
         "terrain field textures uploaded"
@@ -428,6 +480,8 @@ fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
         apron_height,
         inner_surface,
         apron_surface,
+        inner_ecology,
+        apron_ecology,
         inner_water,
         apron_water,
     }
@@ -438,14 +492,16 @@ fn upload_water(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>
     [&grid.inner, &grid.apron].map(|f| images.add(water_image(f)))
 }
 
-/// The height and surface textures: inner and apron heights, then inner and apron surfaces
-/// (8 B a texel).
-fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 4] {
+/// The height, surface and ecology textures: inner and apron heights, inner and apron surfaces,
+/// then inner and apron ecology (12 B a texel).
+fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 6] {
     [
         images.add(height_image(&grid.inner)),
         images.add(height_image(&grid.apron)),
         images.add(surface_image(&grid.inner)),
         images.add(surface_image(&grid.apron)),
+        images.add(ecology_image(&grid.inner)),
+        images.add(ecology_image(&grid.apron)),
     ]
 }
 
@@ -481,6 +537,7 @@ fn sync_terrain_scene(
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut materials: ResMut<Assets<TerrainMaterial>>,
     options: Option<Res<TerrainOptions>>,
+    mut origin: ResMut<RenderOrigin>,
 ) {
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
@@ -496,6 +553,8 @@ fn sync_terrain_scene(
     };
     match (action, region, scene) {
         (SceneAction::Build, Some(mut region), _) => {
+            // A new region starts drawn from its centre (the camera spawns there).
+            origin.set_if_neq(RenderOrigin::default());
             // Freeing the rivers changes no value anything watches the region for.
             let scene = build_scene(
                 &mut commands,
@@ -566,6 +625,8 @@ fn build_scene(
         apron_height: fields.apron_height,
         inner_surface: fields.inner_surface,
         apron_surface: fields.apron_surface,
+        inner_ecology: fields.inner_ecology,
+        apron_ecology: fields.apron_ecology,
         inner_water: fields.inner_water,
         apron_water: fields.apron_water,
         palette,
@@ -613,6 +674,8 @@ fn terrain_material(
             apron_surface: fields.apron_surface.clone(),
             palette: palette.clone(),
             look,
+            inner_ecology: fields.inner_ecology.clone(),
+            apron_ecology: fields.apron_ecology.clone(),
         },
     }
 }
@@ -623,7 +686,8 @@ fn terrain_material(
 /// images are removed, the scene takes the new grid, and the new water is built while the
 /// region alone holds the grid, so its rivers can be freed; nothing binds water this frame. The
 /// next three ([`advance_replace`]): the new water, once the render world has freed the old; a
-/// frame without uploads while the water's staging drains; then the heights and surface codes,
+/// frame without uploads while the water's staging drains; then the heights, surface codes and
+/// ecology,
 /// with the patches' header, the bounds and the look. The terrain draws the old heights until
 /// then; the same material and pool throughout.
 fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &mut Assets<Image>) {
@@ -666,8 +730,8 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
     images.remove(&old);
 }
 
-/// The last frame of a replace ([`begin_replace`]): the scene grid's heights and surface
-/// codes, the old ones released first.
+/// The last frame of a replace ([`begin_replace`]): the scene grid's heights, surface codes and
+/// ecology, the old ones released first.
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
@@ -680,21 +744,34 @@ fn finish_replace(
         &mut scene.apron_height,
         &mut scene.inner_surface,
         &mut scene.apron_surface,
+        &mut scene.inner_ecology,
+        &mut scene.apron_ecology,
     ] {
         release(images, h);
     }
-    let [inner_height, apron_height, inner_surface, apron_surface] = upload_heights(&grid, images);
+    let [
+        inner_height,
+        apron_height,
+        inner_surface,
+        apron_surface,
+        inner_ecology,
+        apron_ecology,
+    ] = upload_heights(&grid, images);
     if let Some(mut m) = materials.get_mut(&scene.material) {
         m.extension.inner_height = inner_height.clone();
         m.extension.apron_height = apron_height.clone();
         m.extension.inner_surface = inner_surface.clone();
         m.extension.apron_surface = apron_surface.clone();
+        m.extension.inner_ecology = inner_ecology.clone();
+        m.extension.apron_ecology = apron_ecology.clone();
         m.extension.look = look_for(&grid, options);
     }
     scene.inner_height = inner_height;
     scene.apron_height = apron_height;
     scene.inner_surface = inner_surface;
     scene.apron_surface = apron_surface;
+    scene.inner_ecology = inner_ecology;
+    scene.apron_ecology = apron_ecology;
     scene.params = TerrainParams::new(&grid, &scene.settings);
     scene.height_range_m = height_range_m(&grid);
     info!("terrain fields replaced");
@@ -702,11 +779,13 @@ fn finish_replace(
 
 /// Gathers the region camera, plans the frame's patches, then writes the buffer and updates the
 /// pool: grows it if needed, shows the used slots with their bounds and hides the rest.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn update_patches(
     mut commands: Commands,
     scene: Option<ResMut<TerrainScene>>,
     settings: Res<TerrainSettings>,
     fly: Option<Res<crate::fly_camera::FlyState>>,
+    origin: Res<RenderOrigin>,
     cameras: Query<&Transform, With<RegionCamera>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut patches: Query<(&TerrainPatch, &mut Visibility, &mut Aabb)>,
@@ -717,9 +796,14 @@ fn update_patches(
     let Ok(camera) = cameras.get(scene.camera) else {
         return;
     };
+    // The camera's transform is in render space; selection is region-local.
     let camera = camera.translation;
+    let local = origin.to_local(camera);
+    let ground_m = ground_under_m(&scene.grid, local);
     let plan = plan_patches(
-        camera,
+        local,
+        ground_m,
+        &origin,
         &scene.settings,
         scene.height_range_m,
         scene.pool.len(),
@@ -735,7 +819,9 @@ fn update_patches(
 
     let params = scene
         .params
+        .with_origin(origin.cells(&scene.settings))
         .with_camera(camera)
+        .with_ground(ground_m as f32)
         .with_wireframe(settings.wireframe)
         .with_fog(&fly_view_ranges(fly.as_deref()));
     if let Some(mut buffer) = buffers.get_mut(&scene.buffer)

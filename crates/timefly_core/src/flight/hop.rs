@@ -94,6 +94,14 @@ pub fn confine(prev_m: Vec2, next_m: Vec2) -> Vec2 {
     next_m.clamp(-limit, limit)
 }
 
+/// [`confine`] in f64, for the fly's own f64 position (M4 Task 11, Task 1's minor M1): the f32
+/// rule moved an axis it left alone by the f64 step, which near the edge could end up to half
+/// an f32 ulp (about 8 mm at 150 km) past it.
+pub fn confine_m(prev_m: bevy_math::DVec2, next_m: bevy_math::DVec2) -> bevy_math::DVec2 {
+    let limit = prev_m.abs().max(bevy_math::DVec2::splat(f64::from(EDGE_M)));
+    next_m.clamp(-limit, limit)
+}
+
 /// The nearest place to `pos_m` inside the inner field (on or within [`EDGE_M`] on each axis):
 /// where a hop that ends past the edge, under the opaque cloud, puts the fly, so it is outside
 /// the field only in a hop's hold.
@@ -103,10 +111,11 @@ pub fn into_field(pos_m: Vec2) -> Vec2 {
 
 /// A wish smaller than this on an axis (m/s) is no push on it: flying along an edge the fly
 /// sits exactly on ([`into_field`], [`confine`]), the wish's other axis is float noise (about
-/// 1e-8 from the yaw's sine), which must not start a hop. A real push clears it: the fly's
-/// slowest speed is 60 m/s (`fly_speed`'s floor), so pushing even 1° out of the edge's line
-/// gives 1.05 m/s.
-pub const WISH_DEADBAND_MPS: f32 = 1.0;
+/// 1e-8 of the speed, from the yaw's sine: under 1e-3 m/s even at the boosted 40 km/s), which
+/// must not start a hop. A real push clears it: since M4 Task 11 the fly's slowest speed is
+/// 2 m/s (`fly_speed`'s floor, was 60), so pushing 3° out of the edge's line at grass height
+/// gives 0.105 m/s (M3's 1 m/s band would have swallowed any push under 30° there).
+pub const WISH_DEADBAND_MPS: f32 = 0.1;
 
 /// The fly's velocity for [`should_preload`] and the hop: as `measured_mps` (its motion over the
 /// last frame), except on an axis where it is at or past the edge and the player's `wish_mps`
@@ -345,7 +354,7 @@ mod tests {
         let at = into_field(Vec2::new(e + 3_000.0, 1_000.0));
         assert_eq!(at.x, e);
         let along = Vec2::new(0.0, -10_000.0);
-        for noise in [1e-8, 1e-3, 0.5, WISH_DEADBAND_MPS * 0.99] {
+        for noise in [1e-8, 1e-3, 0.05, WISH_DEADBAND_MPS * 0.99] {
             let wish = Vec2::new(noise, -10_000.0);
             let v = velocity_at_edges(at, along, wish);
             assert_eq!(v.x, 0.0, "{noise}");

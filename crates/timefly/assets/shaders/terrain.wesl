@@ -18,10 +18,24 @@
 //   at 400 m, 60 m and 9 m world scales, each faded out as it shrinks below a couple of pixels.
 // - light: Bevy PBR, then a soft three-band ramp on the diffuse illumination and a hue shift of
 //   shadowed light toward the sky's cool, era-tinted zenith (TerrainLook, binding 106).
+// - river banks in dry land (M4 Task 3): ground and canopy tinted toward the era's
+//   TemperateBroadleaf canopy green by 0.8 x the ecology field's riparian byte (bindings 107 and
+//   108), read bilinearly at the pixel's own position (not through the class warp, so the band
+//   stays on its river); the strata, rock bands and desert overlays fade out by the same byte.
+// - close up (M4 Task 5): the vertex stage adds the detail relief (terrain_cdlod.wesl), and the
+//   fragment tilts its shading normal by the relief's own analytic gradient at the pixel, read at
+//   the pixel's whole finest cells and fraction (rebuilt from the vertex's cells, never from its
+//   position in metres). The paint keeps reading the terrain's own height (the drawn height less
+//   the relief), so the relief never moves a beach, a desert's edge or the snowline. Within a
+//   couple of metres per pixel, `close_range` adds litter and soil under canopy, grain on sand
+//   and speckle on rock (mean-preserving, `timefly_core::terrain::detail::close_range_tint`),
+//   and darkens the canopy floor.
 
 import package::terrain_cdlod::{
-    TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, fog_position, grid_index_of,
-    terrain_normal,
+    TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, cell_octave_noise,
+    detail_coarse_weight, detail_relief_gradient, fog_position, grid_index_of,
+    origin_cells,
+    terrain_normal, to_local,
 };
 import package::noise::{gradient_noise3, hash3};
 import package::planet::planet_position_m;
@@ -60,6 +74,9 @@ struct TerrainLook {
     // xyz: the unit direction toward the region's sun (REGION_SUN_DIRECTION), for
     // bound_dune_tilt; w: 0.
     sun: vec4<f32>,
+    // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
+    // it fades out over (m: their crossfade band). zw: unused.
+    plants: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
@@ -69,6 +86,8 @@ struct TerrainLook {
 @group(constants::MATERIAL_BIND_GROUP) @binding(104) var apron_surface: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(105) var palette: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(106) var<uniform> look: TerrainLook;
+@group(constants::MATERIAL_BIND_GROUP) @binding(107) var inner_ecology: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(108) var apron_ecology: texture_2d<f32>;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 // Linear colours.
@@ -77,6 +96,10 @@ const MICROBIAL_MAT: vec3<f32> = vec3<f32>(0.16, 0.19, 0.13);
 const BEACH_SAND: vec3<f32> = vec3<f32>(0.46, 0.38, 0.24);
 // Metres per degree of latitude.
 const METRES_PER_DEGREE: f32 = 111195.0;
+// BiomeClass::TemperateBroadleaf, whose canopy colour is the riparian green.
+const RIPARIAN_BIOME: u32 = 6u;
+// How far the riparian byte tints ground and canopy toward that green.
+const RIPARIAN_TINT: f32 = 0.8;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -91,6 +114,13 @@ struct TerrainVertexOutput {
     @location(2) @interpolate(flat) lod: u32,
     @location(3) morph: f32,
     @location(4) @interpolate(flat) instance_index: u32,
+    // The position in finest cells from the render origin's cell (`CdlodVertex.cells`).
+    @location(5) cells: vec2<f32>,
+    // The ecology's roughness and water fade, and the detail relief in the drawn height.
+    @location(6) ecology: vec2<f32>,
+    @location(7) relief: f32,
+    // Where `cells` counts from (`CdlodVertex.anchor`).
+    @location(8) @interpolate(flat) anchor: vec2<i32>,
 }
 
 @vertex
@@ -98,7 +128,9 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
     let params = terrain.params;
     let inst = terrain.patches[get_tag(in.instance_index)];
     let grid_index = grid_index_of(in.position, params);
-    let v = cdlod_vertex(grid_index, inst, params, inner_height, apron_height);
+    let v = cdlod_vertex(
+        grid_index, inst, params, inner_height, apron_height, inner_ecology, apron_ecology, true,
+    );
     var out: TerrainVertexOutput;
     out.world_position = vec4<f32>(v.world, 1.0);
     out.position = position_world_to_clip(v.world);
@@ -106,6 +138,10 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
     out.lod = inst.cells.z;
     out.morph = v.k;
     out.instance_index = in.instance_index;
+    out.cells = v.cells;
+    out.anchor = v.anchor;
+    out.ecology = v.ecology;
+    out.relief = v.relief;
     return out;
 }
 
@@ -121,6 +157,8 @@ struct Surface {
     // Sand weight at the sea (ground texel alpha) and rock exposure (rock texel alpha), 0..1.
     sand: f32,
     exposure: f32,
+    // The riparian green: TemperateBroadleaf's canopy in the texel's era.
+    lush: vec3<f32>,
 }
 
 fn texel_surface(code: vec4<f32>) -> Surface {
@@ -141,6 +179,7 @@ fn texel_surface(code: vec4<f32>) -> Surface {
     let shore = select(0.0, 1.0, byte3 >= 128u);
     s.flags = vec4<f32>(canopy.a, code.z, shore, select(0.0, 1.0, era == 0u));
     s.snow_raise = snowline_raise_from_byte(byte3);
+    s.lush = textureLoad(palette, vec2<i32>(i32(RIPARIAN_BIOME * 3u + 1u), i32(era)), 0).rgb;
     return s;
 }
 
@@ -153,6 +192,7 @@ fn mix_surface(a: Surface, b: Surface, t: f32) -> Surface {
     s.snow_raise = mix(a.snow_raise, b.snow_raise, t);
     s.sand = mix(a.sand, b.sand, t);
     s.exposure = mix(a.exposure, b.exposure, t);
+    s.lush = mix(a.lush, b.lush, t);
     return s;
 }
 
@@ -183,6 +223,35 @@ fn surface_at(params: TerrainParams, xz: vec2<f32>) -> Surface {
         return outer;
     }
     return mix_surface(field_surface(inner_surface, params.inner, xz), outer, s);
+}
+
+// The riparian weight (ecology byte 0, 0..1) of one field at xz, bilinear over its four
+// surrounding texels like field_surface.
+fn field_riparian(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
+    let last = field.z - 1.0;
+    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0);
+    let r00 = textureLoad(tex, i, 0).x;
+    let r10 = textureLoad(tex, i + vec2<i32>(1, 0), 0).x;
+    let r01 = textureLoad(tex, i + vec2<i32>(0, 1), 0).x;
+    let r11 = textureLoad(tex, i + vec2<i32>(1, 1), 0).x;
+    return mix(mix(r00, r10, f.x), mix(r01, r11, f.x), f.y);
+}
+
+// The riparian weight at xz, blended between the fields exactly as surface_at blends surfaces.
+fn riparian_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    if s <= 0.0 {
+        return field_riparian(inner_ecology, params.inner, xz);
+    }
+    let outer = field_riparian(apron_ecology, params.apron, xz);
+    if s >= 1.0 {
+        return outer;
+    }
+    return mix(field_riparian(inner_ecology, params.inner, xz), outer, s);
 }
 
 // Gradient noise at a world-space scale. noise.wesl wants an integer cell plus a fraction
@@ -401,6 +470,74 @@ fn desert_at(xz: vec2<f32>, p: vec3<f32>, footprint: f32, slope: f32) -> Desert 
     return d;
 }
 
+// The close-range colour (M4 Task 5), `timefly_core::terrain::detail::close_range_tint`: litter
+// and soil under canopy, grain on sand, speckle on rock and a little brush, from two octaves of
+// the integer-cell noise (64 and 16 finest cells), fading in as the pixel footprint falls below
+// CLOSE_RANGE_FOOTPRINT_M.y and as the relief's coarsest octave comes in with the LOD. Each term
+// is linear in the noise, so a texel keeps its mean colour.
+const CLOSE_RANGE_SHIFTS = vec2<u32>(6u, 4u);
+const CLOSE_RANGE_SEEDS = vec2<u32>(0x7f1e0d11u, 0x7f1e0d12u);
+const CLOSE_RANGE_FOOTPRINT_M = vec2<f32>(1.0, 2.0);
+const CLOSE_LITTER = vec3<f32>(0.2, 0.15, 0.05);
+const CLOSE_GRAIN: f32 = 0.1;
+const CLOSE_SPECKLE: f32 = 0.16;
+const CLOSE_BRUSH: f32 = 0.04;
+// The canopy floor (design §5.3): up to this much darker times the canopy cover, inside the same
+// fade, the cheap stand-in for the shade under trees...
+const CANOPY_FLOOR_SHADE: f32 = 0.25;
+
+// ...only where the plants are drawn: it fades out with the distance from the camera over the
+// shrubs' range and crossfade band (look.plants.xy), so its edge is where the understorey's is
+// (ruling R5-6; a footprint gate drew a darker band following a camera 150-300 m up).
+// `timefly_core::terrain::detail::canopy_floor_fade`.
+fn canopy_floor_fade(distance: f32) -> f32 {
+    return 1.0 - smoothstep(
+        look.plants.x - 0.5 * look.plants.y, look.plants.x + 0.5 * look.plants.y, distance,
+    );
+}
+
+struct CloseRange {
+    // The colour's per-channel factor (mean about 1 over a texel).
+    factor: vec3<f32>,
+    // The canopy floor's darkening: the colour times 1 - shade.
+    shade: f32,
+}
+
+// `quad` is the finest quad; `cell` and `offset` the pixel's whole finest cells and fraction.
+fn close_range(
+    cell: vec2<u32>,
+    offset: vec2<f32>,
+    quad: f32,
+    footprint: f32,
+    cover: f32,
+    sand: f32,
+    rock: f32,
+    snow: f32,
+    relief: f32,
+    canopy: f32,
+) -> CloseRange {
+    // Fading in with the pixel's footprint and, like the relief, with its LOD: only where some
+    // relief is drawn (within about a kilometre of a low camera), which also bounds its cost.
+    let fade = (1.0 - smoothstep(CLOSE_RANGE_FOOTPRINT_M.x, CLOSE_RANGE_FOOTPRINT_M.y, footprint))
+        * relief;
+    if fade <= 0.0 {
+        return CloseRange(vec3<f32>(1.0), 0.0);
+    }
+    let n64 = cell_octave_noise(cell, offset, CLOSE_RANGE_SHIFTS.x, CLOSE_RANGE_SEEDS.x);
+    let fine_cell = f32(1u << CLOSE_RANGE_SHIFTS.y) * quad;
+    let n16 = cell_octave_noise(cell, offset, CLOSE_RANGE_SHIFTS.y, CLOSE_RANGE_SEEDS.y)
+        * octave_weight(footprint, fine_cell);
+    let litter = cover * (0.65 * n64 + 0.35 * n16);
+    let value = sand * CLOSE_GRAIN * (0.35 * n64 + 0.65 * n16)
+        + rock * CLOSE_SPECKLE * (0.3 * n64 + 0.7 * n16)
+        + CLOSE_BRUSH * n16;
+    let k = fade * (1.0 - snow);
+    return CloseRange(
+        vec3<f32>(1.0) + k * (litter * CLOSE_LITTER + vec3<f32>(value)),
+        CANOPY_FLOOR_SHADE * cover * fade * canopy,
+    );
+}
+
 // What `paint` returns: the albedo (linear), the snow cover (0..1, which lights differently),
 // the dune weight (sand sea, less rock and snow, 0..1) and the dunes' normal tilt in region-local
 // xz (already weighted), which adds to the fragment's shading tilt.
@@ -411,17 +548,37 @@ struct Paint {
     dune_gradient: vec2<f32>,
 }
 
-// The painted albedo (linear) at xz for the height of the drawn surface (the morphing mesh, as
-// the beach, mat, snow and desert thresholds have used since M2; the strata read the true
-// surface), the flat-terrain slope (rise over run) and the pixel footprint (m).
-fn paint(params: TerrainParams, xz: vec2<f32>, height: f32, slope: f32, footprint: f32) -> Paint {
+// The painted albedo (linear) at xz for the height of the drawn surface without its detail
+// relief (the morphing mesh, as the beach, mat, snow and desert thresholds have used since M2;
+// the strata read the true surface), the flat-terrain slope (rise over run), the pixel footprint
+// (m), the pixel's whole finest cells and fraction (for the close-range colour), the relief's
+// coarsest octave weight there and the pixel's distance from the camera (m).
+fn paint(
+    params: TerrainParams,
+    xz: vec2<f32>,
+    height: f32,
+    slope: f32,
+    footprint: f32,
+    cell: vec2<u32>,
+    offset: vec2<f32>,
+    relief: f32,
+    camera_distance: f32,
+) -> Paint {
     // The class boundaries come from 1.85 km climate data and read as stair-steps; warping the
     // lookup with two noise scales turns them into ragged, brushy edges (the heights are not
     // warped, so the land and sea stay where the data put them).
     let warp = vec2<f32>(brush(xz, 3000.0, 101u), brush(xz, 3000.0, 103u)) * 1100.0
         + vec2<f32>(brush(xz, 600.0, 107u), brush(xz, 600.0, 109u)) * 280.0
             * octave_weight(footprint, 600.0);
-    let surf = surface_at(params, xz + warp);
+    var surf = surface_at(params, xz + warp);
+    // Green banks in dry land: toward the era's broadleaf canopy, by the unwarped riparian
+    // weight (the ecology field's distance to the river is the river's own). The overlays painted
+    // after it (the strata and rock bands on dry slopes, the desert's sand and stony plain) give
+    // way to it by the same weight, so the ribbon reads on a carved valley side as on the flat.
+    let riparian = riparian_at(params, xz);
+    let lush = RIPARIAN_TINT * riparian;
+    surf.ground = mix(surf.ground, surf.lush, lush);
+    surf.canopy = mix(surf.canopy, surf.lush, lush);
     let cover = surf.flags.x;
     let ice = surf.flags.y;
     let shore = surf.flags.z;
@@ -466,14 +623,15 @@ fn paint(params: TerrainParams, xz: vec2<f32>, height: f32, slope: f32, footprin
     let vertical_m = slope * footprint;
     let visible = octave_weight(vertical_m, 1.7 * look.patterns.y);
     let band_ground = surf.exposure * max(rock, moderate) * (1.0 - min(canopy / 0.9, 1.0))
-        * (1.0 - beach) * (1.0 - mats) * visible;
+        * (1.0 - beach) * (1.0 - mats) * visible * (1.0 - riparian);
 
     // Deserts (spec §5.3): sand seas with creeping dunes, and stony plain elsewhere. The sand
     // weight blends like every other surface value, so desert edges stay soft. No dunes under
     // the sea (the water plane covers height < 0) or on beaches; rock and snow are masked below.
     var dune_sea = 0.0;
     var dune_gradient = vec2<f32>(0.0);
-    let desert_ground = surf.sand * (1.0 - canopy) * (1.0 - beach) * smoothstep(0.0, 2.0, height);
+    let desert_ground = surf.sand * (1.0 - canopy) * (1.0 - beach) * smoothstep(0.0, 2.0, height)
+        * (1.0 - riparian);
     // The planet position, once, for the desert and the strata (pixels needing neither skip it).
     var pp = vec3<f32>(0.0);
     if desert_ground > 0.0 || band_ground > 0.0 {
@@ -523,6 +681,14 @@ fn paint(params: TerrainParams, xz: vec2<f32>, height: f32, slope: f32, footprin
     let value = 1.0 + k * (n400 + 0.7 * n60 + 0.45 * n9);
     let hue = 0.5 + 0.5 * (0.6 * n2k + 0.4 * n60);
     c = c * value * mix(vec3<f32>(1.035, 1.0, 0.955), vec3<f32>(0.965, 1.0, 1.045), hue);
+
+    // Close range: litter and soil under the canopy cover, grain on sand (sand seas, stony plain
+    // and beaches), speckle on rock (slopes and strata), less under snow; the canopy floor's shade.
+    let close = close_range(
+        cell, offset, params.lattice.x, footprint, cover, max(desert_ground, beach),
+        max(rock, band_weight), snow, relief, canopy_floor_fade(camera_distance),
+    );
+    c = c * close.factor * (1.0 - close.shade);
     var p: Paint;
     p.albedo = max(c, vec3<f32>(0.0));
     p.snow = snow;
@@ -602,26 +768,47 @@ fn lod_tint(lod: u32) -> vec3<f32> {
 @fragment
 fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
-    let xz = in.world_position.xz;
+    // The fragment is drawn in render space; the fields and the paint are read at its
+    // region-local position, so they stay put when the render origin moves.
+    let render_xz = in.world_position.xz;
+    let xz = to_local(params, render_xz);
     // Per-pixel normals (with the curvature tilt), so the lighting does not depend on the
     // patch's LOD. The vertex stage computes none.
     let normal = terrain_normal(inner_height, apron_height, params, xz);
 
     // The terrain's own gradient (the normal's, less the curvature's d/R) and its slope.
-    let d = xz - params.camera.xz;
+    let d = render_xz - params.camera.xz;
     let curve = d / params.lattice.z;
     let gradient = normal.xz / max(normal.y, 1e-3) - curve;
     let slope = length(gradient);
 
+    // The pixel on the finest-cell lattice: whole cells from the root's corner and a fraction,
+    // from its cells off the camera's anchor (exact at the vertices, interpolated between).
+    let quad = params.lattice.x;
+    let cell_floor = floor(in.cells);
+    let cell = vec2<u32>(vec2<i32>(origin_cells(params)) + in.anchor + vec2<i32>(cell_floor));
+    let offset = in.cells - cell_floor;
+    // The relief's gradient (rise over run) at this pixel, its octaves weighted at the pixel's
+    // quad as its vertices weighted them and faded by the pixel's footprint.
+    let lod_quad = quad * f32(1u << in.lod) * (1.0 + in.morph);
+    let footprint = length(fwidth(in.cells)) * quad;
+    let relief_gradient = detail_relief_gradient(
+        cell, offset, in.ecology.x, in.ecology.y, lod_quad, quad, footprint,
+    ) / quad;
+
     // The paint first (it also says how much snow lies here), then the shading normal: the
     // gradient exaggerated, the curvature tilt kept. The drop moves the surface below the blended
-    // height; colour by the terrain's own height.
-    let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z);
-    let painted = paint(params, xz, height, slope, length(fwidth(xz)));
+    // height; colour by the terrain's own height, without the relief.
+    let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief;
+    let painted = paint(
+        params, xz, height, slope, footprint, cell, offset,
+        detail_coarse_weight(lod_quad, quad), length(in.world_position.xyz - params.camera.xyz),
+    );
     // The dunes' tilt joins the shading tilt, so the PBR sun and the ramp light each dune face by
     // its own slope (which face is lit depends on where the sun stands against the wind). It is
-    // bounded so a slip face turned from the sun stays in soft shade.
-    let base_shading = gradient * look.relief.x + curve;
+    // bounded so a slip face turned from the sun stays in soft shade. The relief tilts it by its
+    // own gradient, unexaggerated (the tilt is minus the rise over run).
+    let base_shading = gradient * look.relief.x + curve - relief_gradient;
     let shading = base_shading + bound_dune_tilt(base_shading, painted.dune_gradient);
     var mesh: VertexOutput;
     mesh.position = in.position;

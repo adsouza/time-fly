@@ -119,7 +119,7 @@ pub fn view_ranges(height_m: f32) -> ViewRanges {
 
 /// The ranges for the fly's current height (M2's without a fly).
 pub fn fly_view_ranges(fly: Option<&crate::fly_camera::FlyState>) -> ViewRanges {
-    view_ranges(fly.map_or(0.0, |f| f.pos_m.y))
+    view_ranges(fly.map_or(0.0, |f| f.pos_m.y as f32))
 }
 
 /// The sun's cascades for `ranges`: [`SHADOW_CASCADES`] from

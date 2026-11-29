@@ -36,6 +36,18 @@
 //! stored height, a water level and a river texel, plus boulders in the inner field's rapids.
 //! All of it is a function of the direction and the pass, so overlap stays exact. Without a
 //! pass the heights and surface codes are M3's, bit for bit.
+//!
+//! **Ecology (M4 Task 3).** Each texel also gets four ecology bytes ([`ecology`]): its
+//! continent at texel time, from its lattice key, and its riparian weight, roughness and water
+//! fade from a post-pass over the assembled field ([`ecology::EcologyPass`]), which
+//! [`RegionGenerator::assemble`] runs whole and the web's time-boxed run steps in row strips
+//! after [`RegionGenerator::join_rows`].
+//!
+//! **Climate biome (M4 Task 4).** Given the era's climate grids ([`RegionClimate`]), a texel's
+//! biome is [`era_biome`] of today's Köppen (or zonal) biome and its 1° climate today and in
+//! the era, for `0 < age <=` [`CLIMATE_MAX_KA`] only. Surface byte 0 is then the one biome the
+//! paint, the ecology pass and the plants all read. The snowline, ice and cap rules follow
+//! unchanged, and the shoreline and ice still come from the coarse field (ICE-6G).
 
 use std::ops::Range;
 
@@ -43,13 +55,15 @@ use tracing::instrument;
 
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
+use crate::hydrology::climate::RegionClimate;
 use crate::hydrology::params::{
-    APRON_RIVER_MIN_DISCHARGE_M3S, MAX_BOULDERS, NO_WATER_DROP_M, RIVER_MIN_DISCHARGE_M3S,
-    SUBPOINT_M,
+    APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, NO_WATER_DROP_M,
+    RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M,
 };
 use crate::hydrology::{EraHydrology, LakeTap};
+use crate::vegetation::continent::{Continent, continent_of_key};
 use crate::worldgen::biome::{
-    BiomeClass, VegetationEra, biome_from_koppen, effective_biome, snowline_raise_m,
+    BiomeClass, VegetationEra, biome_from_koppen, effective_biome, era_biome, snowline_raise_m,
     snowline_with_raise_m, vegetation_era, zonal_biome,
 };
 use crate::worldgen::coarse::{CoarseField, KeyKind};
@@ -58,6 +72,7 @@ use crate::worldgen::tiles::SourceLevel;
 use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
 
 mod detail;
+pub mod ecology;
 mod join;
 mod lattice;
 pub mod rivers;
@@ -153,6 +168,9 @@ pub struct Field {
     pub elevation_m: Vec<f32>,
     /// `[biome class, vegetation era, ice × 255, shore flag]`.
     pub surface: Vec<[u8; 4]>,
+    /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
+    /// time, the rest from the ecology post-pass (zero until it runs).
+    pub ecology: Vec<[u8; 4]>,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
     pub water_level_m: Vec<f32>,
@@ -170,18 +188,21 @@ pub struct Field {
 }
 
 impl Field {
-    /// A field with no water: every water level [`NO_WATER_DROP_M`] below the ground, no river.
+    /// A field with no water: every water level [`NO_WATER_DROP_M`] below the ground, no river,
+    /// and zero ecology bytes (the post-pass not run, the continent unknown).
     pub fn dry(res: u32, size_m: f64, elevation_m: Vec<f32>, surface: Vec<[u8; 4]>) -> Field {
         let water_level_m = elevation_m
             .iter()
             .map(|&h| h - NO_WATER_DROP_M as f32)
             .collect();
         let river = vec![RIVER_NONE; elevation_m.len()];
+        let ecology = vec![[0; 4]; elevation_m.len()];
         Field {
             res,
             size_m,
             elevation_m,
             surface,
+            ecology,
             water_level_m,
             river,
             river_mask: Vec::new(),
@@ -309,6 +330,7 @@ impl RegionGrid {
             .map(|f| {
                 f.elevation_m.capacity() * 4
                     + f.surface.capacity() * 4
+                    + f.ecology.capacity() * 4
                     + f.water_level_m.capacity() * 4
                     + f.river.capacity() * 8
                     + f.river_mask.capacity() * 8
@@ -340,6 +362,8 @@ impl FieldKind {
 pub struct FieldRows {
     pub elevation_m: Vec<f32>,
     pub surface: Vec<[u8; 4]>,
+    /// The ecology bytes as texel time sets them: the continent only.
+    pub ecology: Vec<[u8; 4]>,
     pub water_level_m: Vec<f32>,
     pub river: Vec<[u16; 4]>,
 }
@@ -349,6 +373,7 @@ impl FieldRows {
     pub fn bytes(&self) -> usize {
         self.elevation_m.capacity() * 4
             + self.surface.capacity() * 4
+            + self.ecology.capacity() * 4
             + self.water_level_m.capacity() * 4
             + self.river.capacity() * 8
     }
@@ -362,6 +387,9 @@ pub struct Texel {
     pub surface: [u8; 4],
     pub water_level_m: f32,
     pub river: [u16; 4],
+    /// The continent of its crust (ecology byte 1). The other ecology bytes come from the
+    /// post-pass, so they are no function of the point alone.
+    pub continent: Continent,
 }
 
 /// Per-field constants.
@@ -409,6 +437,7 @@ pub struct RegionPrep<'a, F: CoarseField> {
     spec: RegionSpec,
     field: &'a F,
     hydro: Option<&'a EraHydrology>,
+    climate: Option<&'a RegionClimate>,
     basis: FrameBasis,
     spacing_m: f64,
     lattices: Vec<Lattice>,
@@ -432,11 +461,15 @@ pub struct RegionPrep<'a, F: CoarseField> {
 
 impl<'a, F: CoarseField> RegionPrep<'a, F> {
     /// Sizes the lattices. Cheap: no field samples. `hydro` is the era's continental pass; with
-    /// `None` the region has no rivers, lakes or boulders, and its heights are M3's.
+    /// `None` the region has no rivers, lakes or boulders, and its heights are M3's. `climate` is
+    /// today's and the era's climate grids (M4 Task 4), read only for `0 < age <=`
+    /// [`CLIMATE_MAX_KA`]: with it the biome follows [`era_biome`]; without it (or at the
+    /// present) the surface codes are bit for bit as before.
     pub fn new(
         spec: RegionSpec,
         field: &'a F,
         hydro: Option<&'a EraHydrology>,
+        climate: Option<&'a RegionClimate>,
     ) -> RegionPrep<'a, F> {
         let spec = RegionSpec {
             inner_res: spec.inner_res.max(2),
@@ -492,10 +525,15 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 APRON_RIVER_MIN_DISCHARGE_M3S,
             ),
         ];
+        // The present snapshot paints exactly as before, and beyond the baked climate the deep
+        // rule is unchanged (design §5.6).
+        let ka = spec.snapshot.0 / 1000.0;
+        let climate = climate.filter(|_| ka > 0.0 && ka <= CLIMATE_MAX_KA);
         RegionPrep {
             spec,
             field,
             hydro,
+            climate,
             basis,
             spacing_m,
             lattices,
@@ -742,6 +780,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             spec,
             field: self.field,
             hydro: self.hydro,
+            climate: self.climate,
             basis: self.basis,
             spacing_m: self.spacing_m,
             lattices: self.lattices,
@@ -769,6 +808,7 @@ pub struct RegionGenerator<'a, F: CoarseField> {
     spec: RegionSpec,
     field: &'a F,
     hydro: Option<&'a EraHydrology>,
+    climate: Option<&'a RegionClimate>,
     basis: FrameBasis,
     spacing_m: f64,
     lattices: Vec<Lattice>,
@@ -791,7 +831,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         field: &'a F,
         hydro: Option<&'a EraHydrology>,
     ) -> RegionGenerator<'a, F> {
-        RegionPrep::new(spec, field, hydro).finish()
+        RegionPrep::new(spec, field, hydro, None).finish()
     }
 
     fn sampler(&self) -> Sampler<'_, F> {
@@ -880,6 +920,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let mut out = FieldRows {
             elevation_m: Vec::with_capacity(count),
             surface: Vec::with_capacity(count),
+            ecology: Vec::with_capacity(count),
             water_level_m: Vec::with_capacity(count),
             river: Vec::with_capacity(count),
         };
@@ -889,6 +930,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 let t = self.point(kind, self.basis.local_to_dir(x, z));
                 out.elevation_m.push(t.h);
                 out.surface.push(t.surface);
+                out.ecology.push([0, t.continent as u8, 0, 0]);
                 out.water_level_m.push(t.water_level_m);
                 out.river.push(t.river);
             }
@@ -896,10 +938,23 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         out
     }
 
-    /// Joins row blocks, each field's in order, into the region grid.
+    /// Joins row blocks, each field's in order, into the region grid, and runs the ecology
+    /// post-pass ([`ecology::ecology_pass`]) over both fields.
     ///
     /// Panics if a field's blocks do not hold exactly its `res × res` texels.
     pub fn assemble(&self, inner: Vec<FieldRows>, apron: Vec<FieldRows>) -> RegionGrid {
+        let mut grid = self.join_rows(inner, apron);
+        ecology::ecology_pass(&mut grid.inner);
+        ecology::ecology_pass(&mut grid.apron);
+        grid
+    }
+
+    /// [`assemble`](Self::assemble) without the ecology post-pass: the ecology bytes hold only
+    /// the continent until an [`ecology::EcologyPass`] runs over each field (the web steps it
+    /// in row strips).
+    ///
+    /// Panics if a field's blocks do not hold exactly its `res × res` texels.
+    pub fn join_rows(&self, inner: Vec<FieldRows>, apron: Vec<FieldRows>) -> RegionGrid {
         let join = |kind: FieldKind, blocks: Vec<FieldRows>| {
             let layer = self.layers[kind.index()];
             let total = layer.res as usize * layer.res as usize;
@@ -908,6 +963,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 size_m: layer.size_m,
                 elevation_m: Vec::with_capacity(total),
                 surface: Vec::with_capacity(total),
+                ecology: Vec::with_capacity(total),
                 water_level_m: Vec::with_capacity(total),
                 river: Vec::with_capacity(total),
                 river_mask: Vec::new(),
@@ -917,12 +973,14 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             for b in blocks {
                 field.elevation_m.extend(b.elevation_m);
                 field.surface.extend(b.surface);
+                field.ecology.extend(b.ecology);
                 field.water_level_m.extend(b.water_level_m);
                 field.river.extend(b.river);
             }
             assert!(
                 field.elevation_m.len() == total
                     && field.surface.len() == total
+                    && field.ecology.len() == total
                     && field.water_level_m.len() == total
                     && field.river.len() == total,
                 "{kind:?} blocks hold {} texels, expected {total}",
@@ -988,6 +1046,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             surface: self.surface(carved.dir, carved.h, &carved.coarse, carved.sea),
             water_level_m: water.level_m,
             river: water.river,
+            continent: continent_of_key(&self.field.lattice_key(carved.dir, carved.coarse.kind)),
         }
     }
 
@@ -1003,6 +1062,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let biome = match coarse.koppen.and_then(biome_from_koppen) {
             Some(b) => b,
             None => zonal_biome(lat, h, coast_km, self.spec.sea_level_anomaly_m),
+        };
+        let biome = match self.climate {
+            Some(climate) => {
+                let (today, era) = climate.climates(dir);
+                era_biome(biome, today, era)
+            }
+            None => biome,
         };
         let biome = effective_biome(self.era, biome);
         let snow = if h > 0.0 {

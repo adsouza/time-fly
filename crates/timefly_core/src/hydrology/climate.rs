@@ -9,6 +9,8 @@
 //! The table lives in `data/hydrology/climate_table.json`; the shell parses it into a
 //! [`ClimateTable`] (`biome_climate` is keyed by the [`BiomeClass`] names in [`BIOME_ORDER`]).
 
+use std::sync::Arc;
+
 use super::params::CLIMATE_MAX_KA;
 use crate::deep_time::YearsBp;
 use crate::formats::{Grid, GridKind};
@@ -262,6 +264,130 @@ impl ClimateSource for BeyerClimate<'_> {
     }
 }
 
+/// The climate grids a region's biome reads (M4 Task 4): today's (0 ka) and the era's two baked
+/// ages around it, with the older one's weight ([`climate_bracket`]).
+#[derive(Clone, Debug)]
+pub struct RegionClimate {
+    pub today: Arc<Grid>,
+    /// `[younger, older]`.
+    pub bracket: [Arc<Grid>; 2],
+    pub older_weight: f64,
+}
+
+impl RegionClimate {
+    /// Today's and the era's climate at `dir` (geographic up to [`CLIMATE_MAX_KA`], when plates
+    /// have not moved measurably): bilinear over the taps with a value, then linear in age.
+    ///
+    /// Where none of today's taps has a value (today's sea: an era's exposed shelf), today's
+    /// climate is the mean of the nearest ring of today's land cells, up to
+    /// [`TODAY_LAND_RING_CELLS`] cells out (ruling R4-2), so a shelf compares like the coast
+    /// beside it. `None` past that ring, and for the era wherever the era's grid has no value
+    /// (its sea). Under the era's sea, today's climate is not looked up at all (`None`):
+    /// [`era_biome`](crate::worldgen::biome::era_biome) keeps today's biome there anyway. Unlike [`BeyerClimate`], no zonal fallback: a made-up climate would repaint
+    /// coasts that the real grids do not.
+    pub fn climates(&self, dir: RenderDir) -> (Option<Climate>, Option<Climate>) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        let taps = climate_taps(lat, lon);
+        let era = self.era_climate(&taps);
+        // Under the era's sea the region keeps today's biome whatever today's climate is, so the
+        // ring search (up to five rings over open ocean) runs only where the era has a value.
+        let today = match era {
+            Some(_) => {
+                grid_climate(&self.today, &taps).or_else(|| nearest_land(&self.today, lat, lon))
+            }
+            None => None,
+        };
+        (today, era)
+    }
+
+    /// The era's climate over `taps`: the younger grid, blended linearly toward the older one.
+    fn era_climate(&self, taps: &[(u32, u32, f64); 4]) -> Option<Climate> {
+        let young = grid_climate(&self.bracket[0], taps);
+        let w = self.older_weight;
+        if w == 0.0 {
+            return young;
+        }
+        match (young, grid_climate(&self.bracket[1], taps)) {
+            (Some(y), Some(o)) => Some(Climate {
+                precip_mm: (f64::from(y.precip_mm)
+                    + (f64::from(o.precip_mm) - f64::from(y.precip_mm)) * w)
+                    as f32,
+                temp_c: (f64::from(y.temp_c) + (f64::from(o.temp_c) - f64::from(y.temp_c)) * w)
+                    as f32,
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// How far (in 1° cells) a texel over today's sea looks for today's land (ruling R4-2).
+pub const TODAY_LAND_RING_CELLS: i32 = 5;
+
+/// The mean climate of the first ring of cells with a value around the cell nearest `lat, lon`,
+/// rings 1 to [`TODAY_LAND_RING_CELLS`] (a ring is the cells at that Chebyshev distance;
+/// longitude wraps, rows past a pole are skipped). `None` if every ring is empty.
+fn nearest_land(grid: &Grid, lat_deg: f64, lon_deg: f64) -> Option<Climate> {
+    #[cfg(test)]
+    tests::RING_SEARCHES.with(|n| n.set(n.get() + 1));
+    let rows = CLIMATE_GRID_ROWS as i32;
+    let cols = CLIMATE_GRID_COLS as i32;
+    let r0 = (89.5 - lat_deg).round().clamp(0.0, f64::from(rows - 1)) as i32;
+    let c0 = ((lon_deg + 179.5).round() as i32).rem_euclid(cols);
+    for k in 1..=TODAY_LAND_RING_CELLS {
+        let (mut t, mut p, mut n) = (0.0f64, 0.0f64, 0u32);
+        for dr in -k..=k {
+            let row = r0 + dr;
+            if !(0..rows).contains(&row) {
+                continue;
+            }
+            for dc in -k..=k {
+                if dr.abs() != k && dc.abs() != k {
+                    continue;
+                }
+                let col = (c0 + dc).rem_euclid(cols);
+                let tc = grid.texel_f32(0, row as u32, col as u32, 0);
+                let pm = grid.texel_f32(0, row as u32, col as u32, 1);
+                if tc.is_nan() || pm.is_nan() {
+                    continue;
+                }
+                t += f64::from(tc);
+                p += f64::from(pm);
+                n += 1;
+            }
+        }
+        if n > 0 {
+            let n = f64::from(n);
+            return Some(Climate {
+                precip_mm: (p / n).max(0.0) as f32,
+                temp_c: (t / n) as f32,
+            });
+        }
+    }
+    None
+}
+
+/// A grid's climate over `taps`, renormalised over the taps with a value (`None` if none has).
+fn grid_climate(grid: &Grid, taps: &[(u32, u32, f64); 4]) -> Option<Climate> {
+    let (mut p, mut t, mut sum) = (0.0f64, 0.0f64, 0.0f64);
+    for &(row, col, w) in taps {
+        if w == 0.0 {
+            continue;
+        }
+        let tc = grid.texel_f32(0, row, col, 0);
+        let pm = grid.texel_f32(0, row, col, 1);
+        if tc.is_nan() || pm.is_nan() {
+            continue;
+        }
+        t += w * f64::from(tc);
+        p += w * f64::from(pm);
+        sum += w;
+    }
+    (sum > 0.0).then(|| Climate {
+        precip_mm: (p / sum).max(0.0) as f32,
+        temp_c: (t / sum) as f32,
+    })
+}
+
 /// The baked ages around `age` (`ages_ka` ascending): `(younger, older, older weight)`, clamped
 /// at the ends, or `None` past [`CLIMATE_MAX_KA`] (or for a NaN age), where the zonal rule
 /// applies.
@@ -470,6 +596,237 @@ pub(crate) mod tests {
             "{got:?} vs {want}"
         );
         assert!(got.precip_mm.is_finite() && got.temp_c.is_finite());
+    }
+
+    /// M4 Task 4: a region reads today's grid and the era's bracket as they are, bilinear over
+    /// the taps that have a value, never the zonal rule; `None` where no tap has one.
+    #[test]
+    fn region_climate_reads_today_and_the_era_without_the_zonal_rule() {
+        use std::sync::Arc;
+        let today = climate_grid(|r, col| (r as f32, (10 * col + r) as f32));
+        let young = climate_grid(|_, _| (0.0, 100.0));
+        let old = climate_grid(|_, _| (10.0, 300.0));
+        let rc = RegionClimate {
+            today: Arc::new(today),
+            bracket: [Arc::new(young), Arc::new(old)],
+            older_weight: 0.25,
+        };
+        let (lat, lon) = (12.3, -71.9);
+        let (t, e) = rc.climates(dir(lat, lon));
+        let (t, e) = (t.unwrap(), e.unwrap());
+        let (y, x) = (89.5 - lat, lon + 179.5);
+        assert!((f64::from(t.temp_c) - y).abs() < 0.05, "{t:?}");
+        assert!(
+            (f64::from(t.precip_mm) - (10.0 * x + y)).abs() < 0.5,
+            "{t:?}"
+        );
+        assert!(
+            (e.temp_c - 2.5).abs() < 1e-5 && (e.precip_mm - 150.0).abs() < 1e-3,
+            "{e:?}"
+        );
+
+        // A no-value cell: at its centre the climate is unknown; halfway to the next row, the
+        // valid row alone.
+        let (row, col) = (77u32, 108u32);
+        let holed = |v: (f32, f32)| {
+            climate_grid(move |r, cc| {
+                if (r, cc) == (row, col) {
+                    (f32::NAN, f32::NAN)
+                } else if r == row + 1 {
+                    v
+                } else {
+                    (99.0, 9_999.0)
+                }
+            })
+        };
+        let rc = RegionClimate {
+            today: Arc::new(holed((5.0, 500.0))),
+            bracket: [
+                Arc::new(holed((-5.0, 200.0))),
+                Arc::new(holed((-7.0, 100.0))),
+            ],
+            older_weight: 0.5,
+        };
+        let centre = (89.5 - f64::from(row), f64::from(col) - 179.5);
+        // The era has no value there (its sea), so today's is not looked up either (fix round
+        // 2): the biome stays today's whatever today's climate is.
+        assert_eq!(rc.climates(dir(centre.0, centre.1)), (None, None));
+        let (t, e) = rc.climates(dir(centre.0 - 0.5, centre.1));
+        let (t, e) = (t.unwrap(), e.unwrap());
+        assert!(
+            (t.temp_c - 5.0).abs() < 1e-3 && (t.precip_mm - 500.0).abs() < 0.5,
+            "{t:?}"
+        );
+        assert!(
+            (e.temp_c + 6.0).abs() < 1e-3 && (e.precip_mm - 150.0).abs() < 0.5,
+            "{e:?}"
+        );
+    }
+
+    thread_local! {
+        /// [`nearest_land`] calls on this thread (fix round 2).
+        pub(super) static RING_SEARCHES: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    }
+
+    /// db64a41's `climates`: today's ring search ran for every texel over today's sea.
+    fn climates_eager(rc: &RegionClimate, dir: RenderDir) -> (Option<Climate>, Option<Climate>) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        let taps = climate_taps(lat, lon);
+        let today = grid_climate(&rc.today, &taps).or_else(|| nearest_land(&rc.today, lat, lon));
+        let young = grid_climate(&rc.bracket[0], &taps);
+        let w = rc.older_weight;
+        let era = if w == 0.0 {
+            young
+        } else {
+            match (young, grid_climate(&rc.bracket[1], &taps)) {
+                (Some(y), Some(o)) => Some(Climate {
+                    precip_mm: (f64::from(y.precip_mm)
+                        + (f64::from(o.precip_mm) - f64::from(y.precip_mm)) * w)
+                        as f32,
+                    temp_c: (f64::from(y.temp_c) + (f64::from(o.temp_c) - f64::from(y.temp_c)) * w)
+                        as f32,
+                }),
+                _ => None,
+            }
+        };
+        (today, era)
+    }
+
+    /// Fix round 2: today's ring search runs only where the era has a climate (an era's sea
+    /// keeps today's biome whatever today's climate is), and wherever the era has one the result
+    /// is db64a41's.
+    #[test]
+    fn todays_land_is_searched_only_where_the_era_has_a_climate() {
+        use std::sync::Arc;
+        // Today: land west of 0° E only. The era: land north of the equator only (an exposed
+        // shelf east of 0° E there, the era's sea south of it).
+        let today = Arc::new(climate_grid(|_, c| {
+            if c < 180 {
+                (8.0, 700.0)
+            } else {
+                (f32::NAN, f32::NAN)
+            }
+        }));
+        let era_grid = |t: f32| {
+            Arc::new(climate_grid(move |r, _| {
+                if r < 90 {
+                    (t, 400.0)
+                } else {
+                    (f32::NAN, f32::NAN)
+                }
+            }))
+        };
+        let rc = RegionClimate {
+            today,
+            bracket: [era_grid(-4.0), era_grid(-6.0)],
+            older_weight: 0.25,
+        };
+        let (mut shelf, mut sea, mut searched_sea) = (0, 0, 0);
+        for lat in (-30..=30).step_by(3) {
+            for lon in (-10..=12).map(|k| f64::from(k) * 0.7) {
+                let d = dir(f64::from(lat) + 0.3, lon);
+                let old = climates_eager(&rc, d);
+                RING_SEARCHES.with(|n| n.set(0));
+                let new = rc.climates(d);
+                let searches = RING_SEARCHES.with(|n| n.get());
+                if old.1.is_some() {
+                    assert_eq!(new, old, "{lat} {lon}");
+                    shelf += usize::from(old.0.is_some() && lon > 1.0);
+                } else {
+                    assert_eq!(new.1, None);
+                    assert_eq!(searches, 0, "searched under the era's sea at {lat} {lon}");
+                    sea += 1;
+                    searched_sea += usize::from(old.0.is_some() && lon > 1.0);
+                }
+            }
+        }
+        // The hazard both ways: shelves that need the search, and sea where it used to run.
+        assert!(
+            shelf > 10 && sea > 10 && searched_sea > 10,
+            "{shelf} {sea} {searched_sea}"
+        );
+    }
+
+    /// Ruling R4-2: where today's four taps have no value (today's sea, an era's exposed shelf),
+    /// today's climate is the mean of the nearest ring of today's land cells, up to
+    /// [`TODAY_LAND_RING_CELLS`] cells out; beyond that it is unknown.
+    #[test]
+    fn todays_sea_reads_the_nearest_ring_of_land() {
+        use std::sync::Arc;
+        let (row, col) = (35u32, 183u32); // 54.5° N 3.5° E
+        let centre = (89.5 - f64::from(row), f64::from(col) - 179.5);
+        let sea_with = |land: Vec<((u32, u32), (f32, f32))>| {
+            Arc::new(climate_grid(move |r, c| {
+                land.iter()
+                    .find(|(at, _)| *at == (r, c))
+                    .map_or((f32::NAN, f32::NAN), |&(_, v)| v)
+            }))
+        };
+        let era = Arc::new(climate_grid(|_, _| (-3.0, 400.0)));
+        let today_at = |today: Arc<Grid>| {
+            RegionClimate {
+                today,
+                bracket: [era.clone(), era.clone()],
+                older_weight: 0.0,
+            }
+            .climates(dir(centre.0, centre.1))
+        };
+        // One land cell two cells east: its climate; a farther one is not read.
+        let (t, e) = today_at(sea_with(vec![
+            ((row, col + 2), (6.0, 700.0)),
+            ((row, col - 3), (30.0, 50.0)),
+        ]));
+        assert_eq!(
+            t,
+            Some(Climate {
+                precip_mm: 700.0,
+                temp_c: 6.0
+            })
+        );
+        assert_eq!(
+            e,
+            Some(Climate {
+                precip_mm: 400.0,
+                temp_c: -3.0
+            })
+        );
+        // Two in the same ring: their mean (and across the date line too).
+        let (t, _) = today_at(sea_with(vec![
+            ((row + 2, col - 1), (4.0, 600.0)),
+            ((row - 2, col + 2), (8.0, 800.0)),
+        ]));
+        assert_eq!(
+            t,
+            Some(Climate {
+                precip_mm: 700.0,
+                temp_c: 6.0
+            })
+        );
+        let rc = RegionClimate {
+            today: sea_with(vec![((row, 0), (5.0, 500.0))]),
+            bracket: [era.clone(), era.clone()],
+            older_weight: 0.0,
+        };
+        let (t, _) = rc.climates(dir(centre.0, 178.5)); // column 358, two west of column 0
+        assert_eq!(
+            t,
+            Some(Climate {
+                precip_mm: 500.0,
+                temp_c: 5.0
+            })
+        );
+        // Land 5 cells out is still read; 6 is too far.
+        let (t, _) = today_at(sea_with(vec![((row - 5, col + 1), (5.0, 500.0))]));
+        assert_eq!(
+            t,
+            Some(Climate {
+                precip_mm: 500.0,
+                temp_c: 5.0
+            })
+        );
+        let (t, e) = today_at(sea_with(vec![((row + 6, col), (5.0, 500.0))]));
+        assert_eq!(t, None);
+        assert!(e.is_some());
     }
 
     #[test]

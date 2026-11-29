@@ -1,26 +1,44 @@
 //! The boulders in a region's rapids (rivers and lakes design §4.2, §4.4; Task 9), drawn as the
-//! first instanced scatter ([`crate::scatter`]).
+//! first instanced scatter ([`crate::scatter`]), and the look the field boulders on rocky ground
+//! share with them (M4 Task 10).
 //!
 //! - **What.** The region generator lists the inner field's boulders (`RegionGrid::boulders`):
 //!   each a direction, the channel bed's point height under it, a radius, a seed and the share
 //!   of its height under the water. [`BoulderPlugin`] turns them into one [`ScatterSet`] of
 //!   [`ScatterInstance`]s whenever the terrain scene takes a new grid (a build, a replace once
-//!   any held swap is released), and empties it when the scene goes.
+//!   any held swap is released), and empties it when the scene goes. The instances are
+//!   region-local positions, so both sets hang off the region centre (their
+//!   [`ScatterAnchor`]): a recentre of the render origin moves the sets, not their slots.
 //! - **Where.** The bed height is a point value that regions share, but the terrain draws
 //!   293 m texels, where a channel tens of metres wide isn't carved at all, so a boulder at its
 //!   bed height could float or vanish underground. So each boulder is placed against what is
 //!   drawn ([`boulder_instance`]): in drawn water, as deep under the drawn level as under its
 //!   own; elsewhere, set [`BOULDER_EMBED`] of its height into the drawn ground
-//!   ([`drawn_ground_m`], the terrain's finest triangles, unmorphed, which draw every boulder
-//!   within [`BOULDER_VISIBLE_M`] below [`BOULDER_MAX_ELEVATION_M`]; higher ones aren't
-//!   drawn); never more than half under the drawn ground. Its tag's wetness is
-//!   the share under the drawn water, so the waterline the shader darkens is where the water
-//!   meets it.
+//!   ([`drawn_ground_m`] at LOD 0: the terrain's finest triangles, unmorphed, with every octave
+//!   of the detail relief, the ground collision uses; boulders above
+//!   [`BOULDER_MAX_ELEVATION_M`] aren't drawn); never more than half under the drawn ground.
+//!   A boulder away from the camera lies on a coarser, morphed LOD, which draws the relief
+//!   without the octaves it cannot resolve (M4 Task 5): there the ground can sit up to about
+//!   the dropped octaves' amplitude, times the remapped water fade, above or below LOD 0's (on rough
+//!   ground: 0.3 m on LOD 4, from about 160 m off; 0.9 m on LOD 6, from about 620 m; the whole
+//!   relief, up to 2.1 m, on LOD 8, from about 2.5 km), so a rock can float or sink by that much
+//!   seen from afar. Rapids rocks stand in or by drawn water, where the water fade (zero within
+//!   about a texel of drawn water, then rising) keeps that small. Its tag's wetness is the share under
+//!   the drawn water, so the waterline the shader darkens is where the water meets it.
 //! - **How it looks.** [`boulder_meshes`]: four jittered icospheres, one subdivision (80
 //!   triangles), flat-shaded, spanning `y ∈ [−1, 1]`; each boulder is one of them scaled by its
-//!   radius and turned by its seed. Its colour is the terrain palette's rock for the region's
-//!   look ([`boulder_look`]), jittered in hue and value by the seed, and wet-dark at and above
-//!   the waterline.
+//!   radius and turned by its seed. [`boulder_meshes_fine`] subdivides the same shapes once
+//!   more (320 triangles) for the plants' boulders near the fly (M4 Task 8). Its colour is the
+//!   terrain palette's rock for the region's look ([`boulder_look`]), jittered in hue and value
+//!   by the seed, and wet-dark at and above the waterline.
+//! - **Field boulders** (M4 Task 10). Placed by `timefly_core::vegetation::place::boulders` and
+//!   streamed in tiles by [`crate::plants::tiles`], they draw with the same meshes (the fine ones
+//!   near) and the scatter material in its field mode ([`field_boulder_look`],
+//!   [`SCATTER_MODE_FIELD`]): the rapids rocks' jitters and shade, but each rock's colour is the
+//!   palette's rock of its own texel's biome and era (from its tag, as the plants carry them)
+//!   rather than the region's, and each fades out ([`field_fade`]) before the terrain's distance
+//!   metric reaches a LOD that could draw the ground below it. The rapids' rocks are unchanged,
+//!   and no field boulder overlaps one.
 //! - **Foam collars** (Task 11c). Every boulder at a foam site (`Boulder::foam_site`: standing
 //!   in the water, its top less than half a metre under it or above it) gets a collar, the
 //!   second scatter kind ([`ScatterKind::FoamCollar`]): one flat quad ([`foam_collar_mesh`]) at
@@ -46,14 +64,15 @@ use bevy::mesh::PrimitiveTopology;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::geo::RenderDir;
-use timefly_core::terrain::{LodSettings, blended_height_m, blended_surface_m};
+use timefly_core::terrain::{LodSettings, blended_height_m, blended_surface_m, drawn_ground_m};
 use timefly_core::worldgen::frame::FrameBasis;
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::water::Boulder;
 
 use crate::scatter::{
-    ScatterInstance, ScatterKind, ScatterLook, ScatterMaterial, ScatterPool, ScatterSet,
-    ScatterWater, scatter_material,
+    SCATTER_MODE_FIELD, SCATTER_MODE_FOAM, SCATTER_MODE_SOLID, ScatterAnchor, ScatterInstance,
+    ScatterKind, ScatterLook, ScatterMaterial, ScatterPool, ScatterRange, ScatterSet, ScatterWater,
+    scatter_material,
 };
 use crate::terrain::material::{PaletteKind, palette_image};
 use crate::terrain::view::full_sun_illumination;
@@ -77,11 +96,11 @@ pub const BOULDER_VALUE_JITTER: f32 = 0.15;
 pub const BOULDER_WET_DARKEN: f32 = 0.45;
 /// ...fading out over this share of its height above it (the splash).
 pub const BOULDER_WET_BAND: f32 = 0.2;
-/// Boulders farther than this from sea level (m) aren't drawn: within it, every drawn
-/// boulder lies in the terrain's finest LOD, unmorphed, which [`drawn_ground_m`] assumes (the
-/// CDLOD measures distance as `√(h² + camera_y²)`, so a high boulder seen from
-/// [`BOULDER_VISIBLE_M`] away can reach LOD 0's morph at 13,945 m). No river has rapids this
-/// high on today's Earth.
+/// Boulders farther than this from sea level (m) aren't drawn. At M3's ten levels this kept
+/// every drawn boulder in the terrain's finest LOD, unmorphed; since M4 Task 2 (a 4.6 m LOD 0,
+/// selected by height above the ground) that no longer holds, and boulders seat on LOD 0's
+/// full-detail ground whatever LOD draws them (the module docs give the tolerance at range).
+/// No river has rapids this high on today's Earth.
 pub const BOULDER_MAX_ELEVATION_M: f32 = 7_500.0;
 /// The least light a boulder's face shows, as a share of full sun: the terrain light ramp's
 /// shade band, so a face turned from the sun reads as the terrain's shade, never black.
@@ -104,45 +123,89 @@ pub const FOAM_COLLAR_PULL_M: f32 = 0.3;
 /// normals, positions and normals only, spanning `y ∈ [−1, 1]` exactly (so a tag's wetness is a
 /// share of the drawn height), wound to face outward.
 pub fn boulder_meshes() -> [Mesh; BOULDER_SHAPES] {
-    let (sphere, faces) = icosphere();
     std::array::from_fn(|k| {
-        // Per shape: a stretch along x and z and a squash in y, then a radius per vertex.
-        let stretch = [
-            Vec3::new(1.0, 0.85, 1.15),
-            Vec3::new(1.2, 0.8, 1.0),
-            Vec3::new(1.05, 0.9, 1.1),
-            Vec3::new(1.25, 0.75, 1.2),
-        ][k];
-        let mut points: Vec<Vec3> = sphere
-            .iter()
-            .enumerate()
-            .map(|(i, p)| {
-                let h = jitter_hash(k as u32, i as u32);
-                *p * stretch * (1.0 + BOULDER_JITTER * (h - 0.5))
-            })
-            .collect();
-        // Span y in [-1, 1] exactly: centre the height, then scale every axis alike.
-        let (lo, hi) = points.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
-            (lo.min(p.y), hi.max(p.y))
-        });
-        let (mid, scale) = ((lo + hi) / 2.0, 2.0 / (hi - lo));
-        for p in &mut points {
-            *p = Vec3::new(p.x, p.y - mid, p.z) * scale;
-            // The extremes land on ±1 exactly (no rounding drift).
-            if (p.y - 1.0).abs() < 1e-5 {
-                p.y = 1.0;
-            } else if (p.y + 1.0).abs() < 1e-5 {
-                p.y = -1.0;
-            }
-        }
+        let (points, faces) = boulder_shape(k, 1);
         flat_mesh(&points, &faces)
     })
 }
 
-/// A unit icosahedron subdivided once (42 vertices, 80 faces), each face wound to face outward.
-fn icosphere() -> (Vec<Vec3>, Vec<[u32; 3]>) {
+/// The same four shapes subdivided once more (320 triangles), for the plants' Full LOD near the
+/// fly (M4 Task 8): every vertex of [`boulder_meshes`]' shape `k` keeps its direction and
+/// jittered radius, and each new vertex sits between its two parents with a little jitter of
+/// its own ([`BOULDER_FINE_JITTER`]), so the finer rock has the coarse one's outline (the
+/// `y ∈ [−1, 1]` rescale may differ slightly between the two). Flat, outward,
+/// `y ∈ [−1, 1]` exactly; the origin is the centre, as the coarse ones'.
+pub fn boulder_meshes_fine() -> [Mesh; BOULDER_SHAPES] {
+    std::array::from_fn(|k| {
+        let (points, faces) = boulder_shape(k, 2);
+        flat_mesh(&points, &faces)
+    })
+}
+
+/// A fine boulder's new vertices vary their radius by this share (±half of it) about their
+/// parents' mean: a third of [`BOULDER_JITTER`], so the second subdivision adds chips, not lumps.
+pub const BOULDER_FINE_JITTER: f32 = BOULDER_JITTER / 3.0;
+
+/// Boulder shape `k` subdivided `levels` times (1: 42 vertices, 80 faces; 2: 162 and 320),
+/// stretched and jittered, spanning `y ∈ [−1, 1]` exactly.
+fn boulder_shape(k: usize, levels: u32) -> (Vec<Vec3>, Vec<[u32; 3]>) {
+    // Per shape: a stretch along x and z and a squash in y, then a radius per vertex.
+    let stretch = [
+        Vec3::new(1.0, 0.85, 1.15),
+        Vec3::new(1.2, 0.8, 1.0),
+        Vec3::new(1.05, 0.9, 1.1),
+        Vec3::new(1.25, 0.75, 1.2),
+    ][k];
+    let (mut dirs, mut faces) = icosahedron();
+    // Each vertex's radius: the first subdivision's from the shape's hash, as M3 drew them.
+    let mut radii: Vec<f32> = Vec::new();
+    for level in 0..levels {
+        let parents;
+        (dirs, faces, parents) = subdivide(&dirs, &faces);
+        if level == 0 {
+            radii = (0..dirs.len())
+                .map(|i| 1.0 + BOULDER_JITTER * (jitter_hash(k as u32, i as u32) - 0.5))
+                .collect();
+        } else {
+            for (i, [a, b]) in parents.iter().enumerate().skip(radii.len()) {
+                let mean = (radii[*a as usize] + radii[*b as usize]) / 2.0;
+                let h = jitter_hash(k as u32 + 0x51, i as u32);
+                radii.push(mean * (1.0 + BOULDER_FINE_JITTER * (h - 0.5)));
+            }
+        }
+    }
+    let mut points: Vec<Vec3> = dirs
+        .iter()
+        .zip(&radii)
+        .map(|(d, r)| *d * stretch * *r)
+        .collect();
+    // Span y in [-1, 1] exactly: centre the height, then scale every axis alike.
+    let (lo, hi) = points.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
+        (lo.min(p.y), hi.max(p.y))
+    });
+    let (mid, scale) = ((lo + hi) / 2.0, 2.0 / (hi - lo));
+    for p in &mut points {
+        *p = Vec3::new(p.x, p.y - mid, p.z) * scale;
+        // The extremes land on ±1 exactly (no rounding drift).
+        if (p.y - 1.0).abs() < 1e-5 {
+            p.y = 1.0;
+        } else if (p.y + 1.0).abs() < 1e-5 {
+            p.y = -1.0;
+        }
+    }
+    for f in &mut faces {
+        let [a, b, c] = f.map(|i| points[i as usize]);
+        if (b - a).cross(c - a).dot(a + b + c) < 0.0 {
+            f.swap(1, 2);
+        }
+    }
+    (points, faces)
+}
+
+/// A unit icosahedron (12 vertices, 20 faces).
+fn icosahedron() -> (Vec<Vec3>, Vec<[u32; 3]>) {
     let t = (1.0 + 5.0f32.sqrt()) / 2.0;
-    let mut points: Vec<Vec3> = [
+    let points: Vec<Vec3> = [
         (-1.0, t, 0.0),
         (1.0, t, 0.0),
         (-1.0, -t, 0.0),
@@ -159,7 +222,7 @@ fn icosphere() -> (Vec<Vec3>, Vec<[u32; 3]>) {
     .iter()
     .map(|&(x, y, z)| Vec3::new(x, y, z).normalize())
     .collect();
-    let base: [[u32; 3]; 20] = [
+    let faces = vec![
         [0, 11, 5],
         [0, 5, 1],
         [0, 1, 7],
@@ -181,29 +244,33 @@ fn icosphere() -> (Vec<Vec3>, Vec<[u32; 3]>) {
         [8, 6, 7],
         [9, 8, 1],
     ];
+    (points, faces)
+}
+
+/// Each face split in four at its edges' midpoints (pushed out to the unit sphere). The old
+/// vertices keep their indices; new ones follow in face order. Returns the points, the faces
+/// and each point's parents (`[i, i]` for an old vertex).
+fn subdivide(points: &[Vec3], faces: &[[u32; 3]]) -> (Vec<Vec3>, Vec<[u32; 3]>, Vec<[u32; 2]>) {
+    let mut points = points.to_vec();
+    let mut parents: Vec<[u32; 2]> = (0..points.len() as u32).map(|i| [i, i]).collect();
     let mut midpoints = std::collections::HashMap::new();
-    let mut mid = |a: u32, b: u32, points: &mut Vec<Vec3>| -> u32 {
+    let mut mid = |a: u32, b: u32, points: &mut Vec<Vec3>, parents: &mut Vec<[u32; 2]>| -> u32 {
         *midpoints.entry((a.min(b), a.max(b))).or_insert_with(|| {
             points.push(((points[a as usize] + points[b as usize]) / 2.0).normalize());
+            parents.push([a, b]);
             points.len() as u32 - 1
         })
     };
-    let mut faces = Vec::with_capacity(80);
-    for [a, b, c] in base {
+    let mut out = Vec::with_capacity(faces.len() * 4);
+    for &[a, b, c] in faces {
         let (ab, bc, ca) = (
-            mid(a, b, &mut points),
-            mid(b, c, &mut points),
-            mid(c, a, &mut points),
+            mid(a, b, &mut points, &mut parents),
+            mid(b, c, &mut points, &mut parents),
+            mid(c, a, &mut points, &mut parents),
         );
-        faces.extend([[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]);
+        out.extend([[a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]]);
     }
-    for f in &mut faces {
-        let [a, b, c] = f.map(|i| points[i as usize]);
-        if (b - a).cross(c - a).dot(a + b + c) < 0.0 {
-            f.swap(1, 2);
-        }
-    }
-    (points, faces)
+    (points, out, parents)
 }
 
 /// A hash of `(shape, vertex)` as a fraction in [0, 1).
@@ -237,28 +304,6 @@ fn flat_mesh(points: &[Vec3], faces: &[[u32; 3]]) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
 }
 
-/// The drawn ground at local `(x, z)` metres within the terrain's finest LOD (everything within
-/// [`BOULDER_VISIBLE_M`] of the camera, unmorphed): the triangles of the finest grid
-/// ([`LodSettings::finest_quad_m`] quads from the root's corner, each split on its
-/// `(i, j)–(i + 1, j + 1)` diagonal as `grid_mesh` splits it) over [`blended_height_m`] at
-/// their corners.
-pub fn drawn_ground_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
-    let settings = LodSettings::region();
-    let quad = settings.finest_quad_m();
-    let root = -settings.extent_m() / 2.0;
-    let (u, v) = ((x_m - root) / quad, (z_m - root) / quad);
-    let (i, j) = (u.floor(), v.floor());
-    let (fu, fv) = ((u - i) as f32, (v - j) as f32);
-    let at =
-        |di: f64, dj: f64| blended_height_m(grid, root + (i + di) * quad, root + (j + dj) * quad);
-    let (a, b, c, d) = (at(0.0, 0.0), at(1.0, 0.0), at(0.0, 1.0), at(1.0, 1.0));
-    if fu >= fv {
-        a + fu * (b - a) + fv * (d - b)
-    } else {
-        a + fv * (c - a) + fu * (d - c)
-    }
-}
-
 /// Where boulder `b` is drawn in a region with `basis` and fields `grid` (see the module docs):
 /// its mesh's centre, radius, yaw and tag; `None` at the region's antipode, or with its centre
 /// farther than [`BOULDER_MAX_ELEVATION_M`] from sea level.
@@ -270,7 +315,8 @@ pub fn boulder_instance(
     let (x, z) = basis.dir_to_local(RenderDir(b.dir))?;
     let r = b.radius_m;
     let height = 2.0 * r;
-    let ground = drawn_ground_m(grid, x, z);
+    let settings = LodSettings::region();
+    let ground = drawn_ground_m(grid, &settings, x, z, 0);
     // The water is drawn where its level stands over the bilinear ground (`blended_water`'s
     // thickness), at that level.
     let level = blended_surface_m(grid, x, z);
@@ -281,7 +327,7 @@ pub fn boulder_instance(
         let rd = f64::from(r);
         [(rd, 0.0), (-rd, 0.0), (0.0, rd), (0.0, -rd)]
             .iter()
-            .map(|&(dx, dz)| drawn_ground_m(grid, x + dx, z + dz))
+            .map(|&(dx, dz)| drawn_ground_m(grid, &settings, x + dx, z + dz, 0))
             .fold(ground, f32::min)
             - BOULDER_EMBED * height
     }
@@ -324,7 +370,7 @@ pub fn boulder_look(grid: &RegionGrid) -> ScatterLook {
         texel: UVec4::new(
             biome as u32 * 3 + PaletteKind::Rock as u32,
             era as u32,
-            ScatterKind::Boulders.shader_mode(),
+            SCATTER_MODE_SOLID,
             0,
         ),
         colour: Vec4::new(
@@ -335,7 +381,85 @@ pub fn boulder_look(grid: &RegionGrid) -> ScatterLook {
         ),
         pull: Vec4::new(WATER_PULL_M, WATER_DEPTH_PULL, EARTH_RADIUS_M, 0.0),
         light: Vec4::new(BOULDER_SHADE_FLOOR * full_sun_illumination(), 0.0, 0.0, 0.0),
+        ..ScatterLook::ZERO
     }
+}
+
+/// The field boulders (M4 Task 10, `crate::plants::tiles`) dither out over this share of their
+/// reach, inside it ([`field_fade`]).
+pub const FIELD_FADE_SHARE: f32 = 0.25;
+
+/// The field boulders' look ([`SCATTER_MODE_FIELD`]): the rapids boulders' jitters, shade floor
+/// and curvature drop; their colour the palette's rock column (`texel.x`) of the biome and era
+/// each instance's tag carries ([`boulder_look`]'s rule, per texel rather than per region); and
+/// their fade ([`field_fade`]): the reaches of `timefly_core`'s seating rule
+/// ([`boulder_lod_radius_m`], the region lattice's morph starts), with the cap distance `cap_m`
+/// (`NO_CAP_M` while the cap does not bind).
+///
+/// [`boulder_lod_radius_m`]: timefly_core::vegetation::place::boulders::boulder_lod_radius_m
+pub fn field_boulder_look(cap_m: f32) -> ScatterLook {
+    use crate::plants::thinning::CAP_BAND_SHARE;
+    use timefly_core::vegetation::place::boulders::boulder_lod_radius_m;
+    let lattice = LodSettings::region();
+    let start = |lod: u32| lattice.morph_range_m(lod)[0];
+    ScatterLook {
+        texel: UVec4::new(PaletteKind::Rock as u32, 0, SCATTER_MODE_FIELD, 0),
+        colour: Vec4::new(BOULDER_HUE_JITTER_RAD, BOULDER_VALUE_JITTER, 0.0, 0.0),
+        pull: Vec4::new(WATER_PULL_M, WATER_DEPTH_PULL, EARTH_RADIUS_M, 0.0),
+        light: Vec4::new(BOULDER_SHADE_FLOOR * full_sun_illumination(), 0.0, 0.0, 0.0),
+        field: Vec4::new(FIELD_FADE_SHARE, cap_m, CAP_BAND_SHARE, 0.0),
+        reach_radius: Vec4::new(
+            boulder_lod_radius_m(2),
+            boulder_lod_radius_m(4),
+            boulder_lod_radius_m(6),
+            0.0,
+        ),
+        reach_m: Vec4::new(start(0), start(2), start(4), start(6)),
+    }
+}
+
+/// The field boulders' material over `palette`, binding `water` (its terrain buffer gives the
+/// fade the camera and the ground under it).
+pub fn field_boulder_material(palette: &Handle<Image>, water: &ScatterWater) -> ScatterMaterial {
+    scatter_material(
+        palette,
+        field_boulder_look(crate::plants::thinning::NO_CAP_M),
+        water,
+    )
+}
+
+/// How much of a field boulder of radius `radius_m` with its origin at `origin` shows, for the
+/// camera at `camera` over ground `ground_m` (render space, m) under `look`
+/// ([`field_boulder_look`]): whole until the last [`FIELD_FADE_SHARE`] of its reach in the
+/// terrain's distance metric (`√(dx² + cy² + dz²)`, `cy` the camera's height above the ground
+/// under it), 0 from it, times the cap's fade along the ground. Mirrored by `field_fade` in
+/// `scatter.wesl`, step for step; its reach is `timefly_core`'s `boulder_reach_m`.
+pub fn field_fade(
+    look: &ScatterLook,
+    origin: Vec3,
+    camera: Vec3,
+    ground_m: f32,
+    radius_m: f32,
+) -> f32 {
+    let (field, radii, reach) = (look.field, look.reach_radius, look.reach_m);
+    let mut lod_reach = reach.x;
+    if radius_m >= radii.x {
+        lod_reach = reach.y;
+    }
+    if radius_m >= radii.y {
+        lod_reach = reach.z;
+    }
+    if radius_m >= radii.z {
+        lod_reach = reach.w;
+    }
+    let end = lod_reach - radius_m;
+    let dx = origin.x - camera.x;
+    let dz = origin.z - camera.z;
+    let cy = (camera.y - ground_m).max(0.0);
+    let metric = ((dx * dx + cy * cy) + dz * dz).sqrt();
+    let along = (dx * dx + dz * dz).sqrt();
+    let seat = 1.0 - smooth(end * (1.0 - field.x), end, metric);
+    seat * (1.0 - smooth(field.y * (1.0 - field.z), field.y, along))
 }
 
 /// The foam collar's quad: `x ∈ ±FOAM_COLLAR_EXTENT[0]` across, `z` from
@@ -596,7 +720,7 @@ pub fn foam_collar_look() -> ScatterLook {
     let white = WHITE_WATER.to_linear();
     let max = timefly_core::terrain::drawn::COLLAR_WAKE_MAX_RADII as f32;
     ScatterLook {
-        texel: UVec4::new(0, 0, ScatterKind::FoamCollar.shader_mode(), 0),
+        texel: UVec4::new(0, 0, SCATTER_MODE_FOAM, 0),
         colour: Vec4::new(white.red, white.green, white.blue, max),
         pull: Vec4::new(
             WATER_PULL_M,
@@ -610,6 +734,7 @@ pub fn foam_collar_look() -> ScatterLook {
             0.0,
             0.0,
         ),
+        ..ScatterLook::ZERO
     }
 }
 
@@ -646,6 +771,9 @@ pub struct RegionBoulders {
     pub stand_in: ScatterWater,
     /// The water both materials bind now.
     pub bound: ScatterWater,
+    /// The rocks the set draws (region-local), for the fly's obstacles
+    /// ([`crate::plants::obstacles`]).
+    pub rocks: Arc<[ScatterInstance]>,
 }
 
 pub struct BoulderPlugin;
@@ -674,19 +802,20 @@ fn spawn_boulder_set(
     // Stand-ins until the first region's scene, and whenever it has no water ready.
     let water = ScatterWater::placeholder(&mut images, buffers.as_deref_mut());
     // The look is a stand-in until the first region's.
-    let look = ScatterLook {
-        texel: UVec4::ZERO,
-        colour: Vec4::ZERO,
-        pull: Vec4::ZERO,
-        light: Vec4::ZERO,
-    };
+    let look = ScatterLook::ZERO;
     let material = materials.add(scatter_material(&palette, look, &water));
     let shapes = boulder_meshes().map(|m| meshes.add(m)).to_vec();
     let set = commands
         .spawn((
             Name::new("Region boulders"),
             ScatterSet::empty(ScatterKind::Boulders),
-            ScatterPool::new(shapes, material.clone(), BOULDER_VISIBLE_M),
+            // The instances are region-local positions: hung off the region centre.
+            ScatterAnchor::default(),
+            ScatterPool::new(
+                shapes,
+                material.clone(),
+                ScatterRange::Abrupt(BOULDER_VISIBLE_M),
+            ),
         ))
         .id();
     // The collars' look is the same in every region: one material for good, its water rebound
@@ -696,10 +825,11 @@ fn spawn_boulder_set(
         .spawn((
             Name::new("Region foam collars"),
             ScatterSet::empty(ScatterKind::FoamCollar),
+            ScatterAnchor::default(),
             ScatterPool::new(
                 vec![meshes.add(foam_collar_mesh())],
                 collar_material.clone(),
-                FOAM_COLLAR_VISIBLE_M,
+                ScatterRange::Abrupt(FOAM_COLLAR_VISIBLE_M),
             ),
         ))
         .id();
@@ -711,7 +841,22 @@ fn spawn_boulder_set(
         grid: None,
         stand_in: water.clone(),
         bound: water,
+        rocks: Arc::from([]),
     });
+}
+
+/// The water and terrain buffer a scatter material binds for `scene`: the scene's once its water
+/// is ready, `stand_in` otherwise (and with no scene), by [`sync_boulders`]' rule.
+pub fn scene_scatter_water(
+    scene: Option<&TerrainScene>,
+    images: &Assets<Image>,
+    stand_in: &ScatterWater,
+) -> ScatterWater {
+    scene
+        .and_then(|s| {
+            scene_water(s, images).map(|[inner, apron]| ScatterWater::of(&s.buffer, &inner, &apron))
+        })
+        .unwrap_or_else(|| stand_in.clone())
 }
 
 /// Follows the terrain scene: both materials bind its water once it is ready and the dry
@@ -732,13 +877,7 @@ fn sync_boulders(
     mut materials: ResMut<Assets<ScatterMaterial>>,
 ) {
     let Some(mut boulders) = boulders else { return };
-    let water = scene
-        .as_ref()
-        .and_then(|s| {
-            scene_water(s, &images)
-                .map(|[inner, apron]| ScatterWater::of(&s.buffer, &inner, &apron))
-        })
-        .unwrap_or_else(|| boulders.stand_in.clone());
+    let water = scene_scatter_water(scene.as_deref(), &images, &boulders.stand_in);
     if water != boulders.bound {
         for handle in [&boulders.material, &boulders.collar_material] {
             if let Some(mut m) = materials.get_mut(handle) {
@@ -788,6 +927,7 @@ fn sync_boulders(
             )
         }
     };
+    boulders.rocks = set.instances.clone();
     commands.entity(boulders.set).insert(set);
     commands.entity(boulders.collars).insert(collars);
     boulders.grid = grid;
@@ -890,6 +1030,85 @@ mod tests {
             shapes.insert(sorted);
         }
         assert_eq!(shapes.len(), BOULDER_SHAPES, "four different shapes");
+    }
+
+    /// The fine boulders (the Full LOD near the fly) are the coarse ones subdivided once more:
+    /// 320 triangles, closed, flat, outward, spanning `y ∈ [−1, 1]`, and every coarse vertex
+    /// has a fine one close by, so the LOD swap keeps the rock's shape.
+    #[test]
+    fn the_fine_boulders_refine_the_coarse_ones() {
+        let coarse = boulder_meshes();
+        let fine = boulder_meshes_fine();
+        assert_eq!(fine.len(), BOULDER_SHAPES);
+        let float3 = |m: &Mesh| -> Vec<Vec3> {
+            m.attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .unwrap()
+                .iter()
+                .map(|p| Vec3::from_array(*p))
+                .collect()
+        };
+        for (k, (c, f)) in coarse.iter().zip(&fine).enumerate() {
+            let attributes: Vec<_> = f.attributes().map(|(a, _)| a.id).collect();
+            assert_eq!(
+                attributes,
+                [Mesh::ATTRIBUTE_POSITION.id, Mesh::ATTRIBUTE_NORMAL.id]
+            );
+            let (cp, fp) = (float3(c), float3(f));
+            assert_eq!(fp.len(), 3 * 320, "shape {k}: 320 flat triangles");
+            assert_closed_outward_flat(f, k);
+            let (lo, hi) = fp.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
+                (lo.min(p.y), hi.max(p.y))
+            });
+            assert!(
+                (lo + 1.0).abs() < 1e-6 && (hi - 1.0).abs() < 1e-6,
+                "shape {k}: {lo}..{hi}"
+            );
+            for p in &cp {
+                let near = fp.iter().map(|q| q.distance(*p)).fold(f32::MAX, f32::min);
+                assert!(
+                    near < 0.12,
+                    "shape {k}: coarse vertex {p} is {near} from the fine"
+                );
+            }
+        }
+    }
+
+    /// Closed (each directed edge used once, its reverse once), every face wound outward, and
+    /// every corner's normal its face's.
+    fn assert_closed_outward_flat(mesh: &Mesh, k: usize) {
+        let positions = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|a| a.as_float3())
+            .unwrap();
+        let normals = mesh
+            .attribute(Mesh::ATTRIBUTE_NORMAL)
+            .and_then(|a| a.as_float3())
+            .unwrap();
+        let corners: Vec<usize> = match mesh.indices() {
+            Some(i) => i.iter().collect(),
+            None => (0..positions.len()).collect(),
+        };
+        let mut edges: HashMap<([u32; 3], [u32; 3]), usize> = HashMap::new();
+        for t in corners.chunks(3) {
+            let p = [positions[t[0]], positions[t[1]], positions[t[2]]];
+            for e in 0..3 {
+                *edges.entry((key(p[e]), key(p[(e + 1) % 3]))).or_default() += 1;
+            }
+            let [a, b, c] = p.map(Vec3::from_array);
+            let face = (b - a).cross(c - a).normalize();
+            assert!(
+                face.dot((a + b + c) / 3.0) > 0.0,
+                "shape {k}: an inward face"
+            );
+            for &i in t {
+                assert!(Vec3::from_array(normals[i]).dot(face) > 0.9999, "shape {k}");
+            }
+        }
+        for (&(a, b), &n) in &edges {
+            assert_eq!(n, 1, "shape {k}: a directed edge used {n} times");
+            assert_eq!(edges.get(&(b, a)), Some(&1), "shape {k}: an open edge");
+        }
     }
 
     /// A region of plane ground `h = 1000 + 0.01 x − 0.02 z` (m), dry, or under standing water
@@ -1472,8 +1691,23 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
     fn boulders_rest_on_the_drawn_surface() {
         // The drawn ground: the finest triangles over the bilinear heights, exact at their
         // corners. A checkerboard of ±1,000 m texels twists the bilinear surface, so the
-        // triangles differ from it inside a quad.
+        // triangles differ from it inside a quad: by about a millimetre over M4's 0.286 m quads
+        // (0.95 mm at a quad's centre; it was metres over M3's 146 m), so the triangles are
+        // checked to 0.3 mm, about two f32 ulps at these heights.
+        // Both fields at full resolution (293 m inner texels) around 0 m: over the plane's
+        // 9,375 m texels a 0.286 m quad's twist would be under an f32 ulp of its heights, and
+        // the plane's 17-texel apron starts the blend before the centre.
         let mut checker = plane_grid(0.0, Vec::new());
+        let flat = |res: u32, size_m: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size_m, vec![0.0; n], vec![[6, 0, 0, 0]; n])
+        };
+        use timefly_core::worldgen::{APRON_RES, REGION_RES};
+        let (inner_res, apron_res) = (REGION_RES, APRON_RES);
+        checker.spec.inner_res = inner_res;
+        checker.spec.apron_res = apron_res;
+        checker.inner = flat(inner_res, REGION_SIZE_M);
+        checker.apron = flat(apron_res, APRON_SIZE_M);
         for f in [&mut checker.inner, &mut checker.apron] {
             let res = f.res as usize;
             for (k, h) in f.elevation_m.iter_mut().enumerate() {
@@ -1488,24 +1722,28 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let quad = settings.finest_quad_m();
         let root = -settings.extent_m() / 2.0;
         let mut twisted = 0;
-        for (i, j) in [(8_190.0, 8_190.0), (8_000.0, 8_300.0), (8_211.0, 8_170.0)] {
+        let centre = f64::from(settings.centre_cells());
+        for (di, dj) in [(-2.0, -2.0), (-192.0, 108.0), (19.0, -22.0)] {
+            let (i, j) = (centre + di, centre + dj);
             let (x, z) = (root + i * quad, root + j * quad);
             let h = |dx: f64, dz: f64| blended_height_m(&checker, x + dx * quad, z + dz * quad);
-            let drawn = |dx: f64, dz: f64| drawn_ground_m(&checker, x + dx * quad, z + dz * quad);
+            let drawn = |dx: f64, dz: f64| {
+                drawn_ground_m(&checker, &settings, x + dx * quad, z + dz * quad, 0)
+            };
             assert_eq!(drawn(0.0, 0.0), h(0.0, 0.0));
             let (a, b, c, d) = (h(0.0, 0.0), h(1.0, 0.0), h(0.0, 1.0), h(1.0, 1.0));
             let mid = drawn(0.5, 0.5);
             assert!(
-                (mid - (a + d) / 2.0).abs() < 1e-3,
+                (mid - (a + d) / 2.0).abs() < 3e-4,
                 "{mid} vs the diagonal's {}",
                 (a + d) / 2.0
             );
             // Below the diagonal the triangle (a, b, d); above it (a, c, d).
             let lower = drawn(0.75, 0.25);
-            assert!((lower - (a + 0.75 * (b - a) + 0.25 * (d - b))).abs() < 1e-3);
+            assert!((lower - (a + 0.75 * (b - a) + 0.25 * (d - b))).abs() < 3e-4);
             let upper = drawn(0.25, 0.75);
-            assert!((upper - (a + 0.75 * (c - a) + 0.25 * (d - c))).abs() < 1e-3);
-            if (mid - h(0.5, 0.5)).abs() > 0.01 {
+            assert!((upper - (a + 0.75 * (c - a) + 0.25 * (d - c))).abs() < 3e-4);
+            if (mid - h(0.5, 0.5)).abs() > 5e-4 {
                 twisted += 1;
             }
         }
@@ -1516,7 +1754,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let dry = plane_grid(0.0, Vec::new());
         let basis = dry.spec.frame().basis();
         let (x, z) = (1_234.0, -2_345.0);
-        let ground = drawn_ground_m(&dry, x, z);
+        let ground = drawn_ground_m(&dry, &settings, x, z, 0);
         // Dry ground: set BOULDER_EMBED of its height in, below the lowest ground under it;
         // dry, whatever its own wetness said (no water is drawn there).
         for wet in [0.0, 0.6] {
@@ -1530,7 +1768,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             );
             let lowest = [(2.0, 0.0), (-2.0, 0.0), (0.0, 2.0), (0.0, -2.0)]
                 .iter()
-                .map(|&(dx, dz)| drawn_ground_m(&dry, x + dx, z + dz))
+                .map(|&(dx, dz)| drawn_ground_m(&dry, &settings, x + dx, z + dz, 0))
                 .fold(ground, f32::min);
             assert!((bottom - (lowest - BOULDER_EMBED * 4.0)).abs() < 1e-3);
             assert_eq!(i.wet(), 0.0);
@@ -1552,7 +1790,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         // ...but never more than half under the drawn ground: in water 1 m deep a boulder 90 %
         // under rises to half buried, and its waterline with it.
         let shallow = plane_grid(1.0, Vec::new());
-        let ground = drawn_ground_m(&shallow, x, z);
+        let ground = drawn_ground_m(&shallow, &settings, x, z, 0);
         let level = blended_surface_m(&shallow, x, z);
         let b = boulder_at(&shallow, x, z, 1.5, 0.9, 5);
         let i = boulder_instance(&shallow, &basis, &b).unwrap();
@@ -1570,58 +1808,71 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         assert!((0.0..std::f32::consts::TAU).contains(&i.yaw));
     }
 
-    /// `drawn_ground_m` is the finest grid, unmorphed: true wherever a boulder can be drawn.
-    /// The CDLOD's selection and morph both measure `D = √(h² + camera_y²)` on the sea-level
-    /// plane. A boulder at elevation `e` is drawn within BOULDER_VISIBLE_M of the camera, so
-    /// the corners of its quad lie within `D ≤ BOULDER_VISIBLE_M + |e| + r + quad·√2`, which
-    /// must stay under LOD 0's morph start; boulders above BOULDER_MAX_ELEVATION_M aren't drawn.
+    /// Rapids boulders seat on the full-detail drawn ground (M4 Task 5): the core's
+    /// `drawn_ground_m` at LOD 0, LOD 0's triangles with every octave of detail relief, which
+    /// collision also uses. On rough, dry ground beside the water (the relief at full weight)
+    /// each rock not in drawn water has its bottom `BOULDER_EMBED` of its height under the lowest
+    /// of the drawn ground at its centre and its rim, and none is ever more than half under the
+    /// drawn ground; in drawn water the same floor holds. The relief must move the ground here,
+    /// or the check would pass on the bare bilinear heights.
     #[test]
-    fn boulders_draw_inside_the_unmorphed_finest_lod() {
-        use timefly_core::terrain::{morph_factor, select_patches};
+    fn rapids_boulders_seat_on_the_full_detail_ground() {
         let settings = LodSettings::region();
-        let quad = settings.finest_quad_m();
-        let morph = settings.morph_range_m(0);
-        let reach = f64::from(BOULDER_VISIBLE_M)
-            + f64::from(BOULDER_MAX_ELEVATION_M)
-            + timefly_core::hydrology::params::BOULDER_MAX_RADIUS_M
-            + quad * std::f64::consts::SQRT_2;
-        assert!(
-            reach < f64::from(morph[0]),
-            "boulders reach D = {reach} m; LOD 0 morphs from {} m",
-            morph[0]
-        );
-        // The real selection and morph at the extreme cameras: on the visibility sphere around
-        // a boulder at the lowest and highest drawn elevations.
-        let (bx, bz) = (123.4, -56.7);
-        let root = -settings.extent_m() / 2.0;
-        let (i, j) = (((bx - root) / quad).floor(), ((bz - root) / quad).floor());
-        for e in [
-            -f64::from(BOULDER_MAX_ELEVATION_M),
-            0.0,
-            f64::from(BOULDER_MAX_ELEVATION_M),
-        ] {
-            for k in 0..=12 {
-                let a = (k as f64 / 12.0 - 0.5) * std::f64::consts::PI;
-                let r = f64::from(BOULDER_VISIBLE_M);
-                let camera = bevy::math::DVec3::new(bx + r * a.cos(), e + r * a.sin(), bz);
-                let patches = select_patches(camera, &settings);
-                let covering = patches
-                    .iter()
-                    .find(|p| {
-                        (p.origin_m[0]..p.origin_m[0] + p.size_m).contains(&bx)
-                            && (p.origin_m[1]..p.origin_m[1] + p.size_m).contains(&bz)
-                    })
-                    .expect("a patch over the boulder");
-                assert_eq!(covering.lod, 0, "camera {camera}");
-                for (di, dj) in [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)] {
-                    let (x, z) = (root + (i + di) * quad, root + (j + dj) * quad);
-                    let d =
-                        ((x - camera.x).powi(2) + camera.y.powi(2) + (z - camera.z).powi(2)).sqrt();
-                    assert_eq!(morph_factor(d as f32, morph), 0.0, "camera {camera}, d {d}");
+        let rough = |depth_m: f32, fade: u8| {
+            let mut g = plane_grid(depth_m, Vec::new());
+            for f in [&mut g.inner, &mut g.apron] {
+                for e in f.ecology.iter_mut() {
+                    *e = [0, 0, 255, fade];
                 }
             }
+            g
+        };
+        let (dry, wet) = (rough(0.0, 255), rough(1.0, 128));
+        let basis = dry.spec.frame().basis();
+        let mut moved = 0.0f32;
+        let mut checked = 0;
+        for k in 0..60u32 {
+            let (x, z) = (
+                -2_000.0 + 71.3 * f64::from(k),
+                1_500.0 - 53.9 * f64::from(k),
+            );
+            let r = 0.6 + 0.05 * (k % 20) as f32;
+            for (grid, wetness) in [(&dry, 0.0), (&dry, 0.7), (&wet, 0.4), (&wet, 0.95)] {
+                let b = boulder_at(grid, x, z, r, wetness, k);
+                let i = boulder_instance(grid, &basis, &b).expect("drawn");
+                let bottom = i.translation.y - r;
+                let ground = drawn_ground_m(grid, &settings, x, z, 0);
+                assert!(
+                    bottom >= ground - r - 1e-3,
+                    "more than half under the drawn ground: bottom {bottom}, ground {ground}"
+                );
+                let in_water = blended_surface_m(grid, x, z) > blended_height_m(grid, x, z);
+                if !in_water {
+                    let rd = f64::from(r);
+                    let lowest = [(rd, 0.0), (-rd, 0.0), (0.0, rd), (0.0, -rd)]
+                        .iter()
+                        .map(|&(dx, dz)| drawn_ground_m(grid, &settings, x + dx, z + dz, 0))
+                        .fold(ground, f32::min);
+                    let embedded = (lowest - BOULDER_EMBED * 2.0 * r).max(ground - r);
+                    assert!(
+                        (bottom - embedded).abs() < 1e-3,
+                        "bottom {bottom}, want {embedded} (ground {ground}, lowest {lowest})"
+                    );
+                    moved = moved.max((ground - blended_height_m(grid, x, z)).abs());
+                }
+                checked += 1;
+            }
         }
-        // A boulder above the highest drawn elevation isn't drawn; one just below it is.
+        assert_eq!(checked, 240);
+        assert!(
+            moved > 0.3,
+            "the relief never moved the ground under a rock ({moved} m)"
+        );
+    }
+
+    /// A boulder above the highest drawn elevation isn't drawn; one just below it is.
+    #[test]
+    fn boulders_above_the_drawn_ceiling_are_not_drawn() {
         let lifted = |lift: f32| {
             let mut g = plane_grid(0.0, Vec::new());
             for f in [&mut g.inner, &mut g.apron] {
@@ -1754,6 +2005,190 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         app.update();
         assert!(drawn_collars(&app).is_empty());
         assert!(collar_slots(&app).is_empty());
+    }
+
+    /// The sets hang off the region centre: a recentre moves each set's transform by the
+    /// origin's step and rewrites none of their slots.
+    #[test]
+    fn boulders_follow_a_recentre() {
+        use crate::render_origin::RenderOrigin;
+        use bevy::math::{DVec2, DVec3};
+
+        let mut app = boulder_app();
+        enter(&mut app, &rapids_grid(5, 0.0));
+        for _ in 0..4 {
+            app.update();
+        }
+        let boulders = app.world().resource::<RegionBoulders>();
+        let sets = [boulders.set, boulders.collars];
+        let slots: Vec<Entity> = sets
+            .iter()
+            .flat_map(|&s| app.world().get::<ScatterPool>(s).unwrap().slots().to_vec())
+            .collect();
+        assert!(slots.len() >= 10, "{} slots", slots.len());
+        let placed = |app: &App| -> Vec<Vec3> {
+            sets.map(|s| app.world().get::<Transform>(s).unwrap().translation)
+                .to_vec()
+        };
+        let slot_state = |app: &App| -> Vec<(Transform, bevy::ecs::change_detection::Tick)> {
+            slots
+                .iter()
+                .map(|&e| {
+                    let t = app.world().entity(e).get_ref::<Transform>().unwrap();
+                    (*t, t.last_changed())
+                })
+                .collect()
+        };
+        for &s in &sets {
+            assert_eq!(
+                app.world().get::<ScatterAnchor>(s).unwrap().local_m,
+                DVec3::ZERO,
+                "anchored at the region centre"
+            );
+        }
+        assert_eq!(placed(&app), vec![Vec3::ZERO; 2]);
+        let before = slot_state(&app);
+
+        let mut origin = app.world_mut().resource_mut::<RenderOrigin>();
+        assert!(origin.recentre(DVec2::new(-9_400.0, 4_000.0)));
+        let step = origin.origin_m;
+        assert_eq!(step, DVec2::new(-9_375.0, 4_687.5));
+        app.update();
+        let want = Vec3::new(-step.x as f32, 0.0, -step.y as f32);
+        assert_eq!(placed(&app), vec![want; 2]);
+        assert_eq!(slot_state(&app), before, "a slot was rewritten");
+    }
+
+    /// M4 Task 10 (Task 9's retarget change, pinned for the rapids' rocks): the region's
+    /// boulder pool is not sparse, so a new set rewrites its slots from the first difference.
+    /// A change needing at most `SCATTER_UPDATE_PER_FRAME` (2,048) writes keeps the set drawing
+    /// (it is all written that frame); a bigger one hides it until written, so no frame shows a
+    /// mix of the two sets.
+    #[test]
+    fn rapids_boulder_changes_keep_drawing_within_a_frame_of_writes() {
+        use crate::scatter::SCATTER_UPDATE_PER_FRAME;
+        let mut app = boulder_app();
+        enter(&mut app, &rapids_grid(1_500, 0.0));
+        for _ in 0..8 {
+            app.update();
+        }
+        let set = app.world().resource::<RegionBoulders>().set;
+        let drawn = drawn_set(&app);
+        assert_eq!(drawn.len(), 3_000);
+        let visible = |app: &App| *app.world().get::<Visibility>(set).unwrap();
+        assert_eq!(visible(&app), Visibility::Inherited);
+        let changed = |from: usize| -> Arc<[ScatterInstance]> {
+            let mut v = drawn.to_vec();
+            v.remove(from);
+            v.into()
+        };
+        // From slot 1,000 on: 2,000 writes, one frame's.
+        let small = changed(1_000);
+        assert!(drawn.len() - 1_000 <= SCATTER_UPDATE_PER_FRAME);
+        app.world_mut().entity_mut(set).insert(ScatterSet {
+            kind: ScatterKind::Boulders,
+            instances: small.clone(),
+        });
+        app.update();
+        assert_eq!(
+            visible(&app),
+            Visibility::Inherited,
+            "a one-frame change hid the set"
+        );
+        assert!(app.world().get::<ScatterPool>(set).unwrap().settled());
+        // From slot 10 on: 2,990 writes, two frames' — hidden until written.
+        let big = changed(10);
+        app.world_mut().entity_mut(set).insert(ScatterSet {
+            kind: ScatterKind::Boulders,
+            instances: big,
+        });
+        app.update();
+        assert_eq!(visible(&app), Visibility::Hidden);
+        app.update();
+        assert_eq!(visible(&app), Visibility::Inherited);
+        assert!(app.world().get::<ScatterPool>(set).unwrap().settled());
+    }
+
+    const SCATTER_WESL: &str = include_str!("../assets/shaders/scatter.wesl");
+
+    /// `scatter.wesl` mirrors [`field_fade`] step for step, and decodes a field boulder's tag
+    /// and colour as the plants' shader does.
+    #[test]
+    fn the_field_fade_mirrors_scatter_wesl() {
+        for line in [
+            "    let reach = lod_reach - radius;",
+            "    let cy = max(camera.y - ground, 0.0);",
+            "    let metric = sqrt((dx * dx + cy * cy) + dz * dz);",
+            "    let along = sqrt(dx * dx + dz * dz);",
+            "    let seat = 1.0 - smoothstep(reach * (1.0 - field.x), reach, metric);",
+            "    return seat * (1.0 - smoothstep(field.y * (1.0 - field.z), field.y, along));",
+            "    if radius >= reach_radius.z {\n        lod_reach = reach_m.w;",
+            "            terrain.params.camera.xyz,\n            terrain.params.origin.z,",
+            "    let biome = min(tag >> 27u, 11u);",
+            "    let era = min((tag >> 24u) & 7u, 5u);",
+            "        vec2<i32>(i32(biome * 3u + look.texel.x), i32(era)),",
+            "    if pixel_dither(in.position.xy) >= in.fade {",
+            "const SCATTER_MODE_FIELD: u32 = 2u;",
+        ] {
+            assert!(SCATTER_WESL.contains(line), "scatter.wesl lacks `{line}`");
+        }
+        assert_eq!(SCATTER_MODE_FIELD, 2);
+        // The plants' tag layout, as the shader decodes it.
+        use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+        let tag = crate::plants::plant_tag(BiomeClass::Alpine, VegetationEra::Modern, 0xABC_DEF1);
+        assert_eq!(tag >> 27, BiomeClass::Alpine as u32);
+        assert_eq!((tag >> 24) & 7, VegetationEra::Modern as u32);
+        assert_eq!(tag & 0xFF_FFFF, 0xBC_DEF1);
+    }
+
+    /// The field fade agrees with `timefly_core`'s seating rule: for every radius, whole nearer
+    /// than the last quarter of its reach and 0 from its reach on, in the terrain's distance
+    /// metric (the camera's height above the ground under it as the vertical term), falling
+    /// with distance; the cap fades it along the ground inside the cap distance.
+    #[test]
+    fn the_field_fade_follows_the_seating_reach() {
+        use crate::plants::thinning::NO_CAP_M;
+        use timefly_core::vegetation::place::boulders::boulder_reach_m;
+        let look = field_boulder_look(NO_CAP_M);
+        let lattice = LodSettings::region();
+        for k in 0..=440 {
+            let r = 0.3 + 0.005 * k as f32;
+            let reach = boulder_reach_m(&lattice, r);
+            for agl in [0.0f32, 2.0, 20.0, 150.0, 300.0] {
+                let camera = Vec3::new(12.0, 950.0 + agl, -7.0);
+                // Along +x, so the metric is √(dx² + agl²).
+                let at = |metric: f32| {
+                    let dx = (metric * metric - agl * agl).max(0.0).sqrt();
+                    Vec3::new(camera.x + dx, 950.0, camera.z)
+                };
+                let f = |metric: f32| field_fade(&look, at(metric), camera, 950.0, r);
+                if reach * (1.0 - FIELD_FADE_SHARE) > agl + 0.01 {
+                    assert_eq!(f(reach * (1.0 - FIELD_FADE_SHARE) - 0.01), 1.0, "{r} {agl}");
+                }
+                if reach > agl {
+                    assert_eq!(f(reach), 0.0, "{r} at {agl} m");
+                    assert_eq!(f(reach + 5.0), 0.0);
+                }
+                let mut last = 1.0f32;
+                for d in 0..120 {
+                    let m = agl.max(reach * d as f32 / 100.0);
+                    let v = f(m);
+                    assert!(v <= last + 1e-6, "{r} {agl}: rises at {m}");
+                    last = v;
+                }
+            }
+        }
+        // The cap: whole inside its band, gone at it.
+        let capped = field_boulder_look(100.0);
+        let camera = Vec3::new(0.0, 1.0, 0.0);
+        let at = |d: f32| Vec3::new(d, 0.0, 0.0);
+        assert_eq!(field_fade(&capped, at(89.0), camera, 0.0, 2.5), 1.0);
+        assert!(field_fade(&capped, at(95.0), camera, 0.0, 2.5) < 1.0);
+        assert_eq!(field_fade(&capped, at(100.0), camera, 0.0, 2.5), 0.0);
+        // The look: the rock column, the field mode, the reaches' LODs 0, 2, 4, 6.
+        assert_eq!(look.texel.x, PaletteKind::Rock as u32);
+        assert_eq!(look.texel.z, SCATTER_MODE_FIELD);
+        assert_eq!(look.reach_m.y, lattice.morph_range_m(2)[0]);
     }
 
     #[test]

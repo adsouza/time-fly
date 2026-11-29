@@ -381,13 +381,15 @@ pub const HOLD_DRIFT: f32 = 0.05;
 pub const HOLD_MAX_S: f32 = 2.0 * crate::region::LOAD_TIMEOUT_S as f32;
 /// A hop's return to the fly's height above the ground is done within this.
 const RETURNED_M: f32 = 1.0;
-/// The longest a hop's end lasts (s): the clear ([`CLOUD_CLEAR_S`]) plus 12 s for the return to
+/// The longest a hop's end lasts (s): the clear ([`CLOUD_CLEAR_S`]) plus 16 s for the return to
 /// the fly's height *(call)*. The slowest return over flat ground, from [`HOP_ALTITUDE_M`] down to
-/// the fly's clearance over the ground at the M2 speed for its height, takes about 10 s. Over
+/// the fly's clearance over the ground at the M2 speed for its height, takes about 14 s since
+/// M4 Task 11 (down to 0.5 m at no less than 2 m/s: `ln(60 km / 2.5 m) / 0.8` s, then the last
+/// 2 m; it was 10 s to M3's 150 m, when this was 12 s). Over
 /// steep ground under boosted flight the return may never get within [`RETURNED_M`], and the
 /// end holds the slider and confines the fly (the next edge cannot hop) until it ends, so it
 /// ends here whatever the return does (the final review).
-pub const HOP_END_MAX_S: f32 = CLOUD_CLEAR_S as f32 + 12.0;
+pub const HOP_END_MAX_S: f32 = CLOUD_CLEAR_S as f32 + 16.0;
 
 impl NavPhase {
     /// Whether the region camera, rather than the globe camera, should be showing.
@@ -536,7 +538,8 @@ impl NavPhase {
 }
 
 /// A time change seen while flying: the new snapshot, where the camera's crust lies then, and
-/// the camera's height above the drawn surface (`blended_surface_m`: the ground or the water).
+/// the camera's height above the drawn surface (`flight_surface_m`: the drawn ground, relief
+/// included, or the water).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct TimeChange {
     pub to: YearsBp,

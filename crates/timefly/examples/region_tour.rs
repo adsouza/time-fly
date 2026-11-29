@@ -18,6 +18,12 @@
 //! region's centre instead of [`CAMERA_START_ALTITUDE_M`]. Heights outside the flight clearance
 //! and absolute ceiling at that centre cause the tour to exit with an error.
 //!
+//! `--eye-agl=M`, anywhere among the arguments, lowers the region camera (not the fly) to `M`
+//! metres above the drawn ground (or the drawn water) under it every frame, after the chase camera places it, looking
+//! along its heading [`EYE_PITCH_DEG`] down: close-ups of the ground from any eye height (M4
+//! Task 5's detail relief; since Task 11 the fly itself may skim at 0.5 m too).
+//! The terrain selects its patches by this camera, so the finest levels come in under it.
+//!
 //! A seventh argument `LATER_S` (with `shaded`) saves a second shot, `<prefix>-later.png`, that
 //! many seconds after the first, for motion such as the swash (each screenshot resolves a few
 //! frames after its request, so the gap between the captured frames is about `LATER_S`).
@@ -127,7 +133,21 @@
 //! median, p95 and worst), then exits. Run the same pose over two scenes to read a cost as a
 //! difference. Where the device has timestamp queries it also logs a `region tour gpu frame
 //! times` line from the game's pass timestamps (rivers and lakes Task 10), the frames' GPU time,
-//! which reads a cost even when the display paces the frames.
+//! which reads a cost even when the display paces the frames. A `region tour terrain patches`
+//! line gives the fewest and most terrain patches drawn while timing and the region camera's
+//! height above the ground, which selects them (M4 Task 2).
+//!
+//! A fifth argument `skimtime` is `time` while skimming (M4 Task 11): the fly starts `AGL_M`
+//! over the centre facing north and holds `W` through the timing, through the real controls,
+//! bouncing off and sliding along whatever stands in its way.
+//!
+//! A fifth argument `skim` flies into trunks (M4 Task 11, the scripted hand flight; give a low
+//! `AGL_M`, say 3): after the start shot it turns the fly to face the nearest trunk ahead
+//! ([`NearObstacles`]) and holds `W` until it bumps, lets go for [`SKIM_REST_SECS`] (the
+//! bounce), then aims past another trunk by [`SKIM_GLANCE`] of its reach and holds `W` for
+//! [`SKIM_GLANCE_SECS`] (a glancing contact, a slide). Every [`SKIM_SHOT_FRAMES`] frames it
+//! saves `<prefix>-skim-NNN.png`, and it logs each `FlyBumped` and a `region tour skim` line per
+//! stage (the fly's place, its distance from the trunk's axis and its speed).
 //!
 //! Scene switches for those differences (rivers and lakes Task 10), anywhere among the
 //! arguments: `--no-rivers` turns the continental pass off, so the region has no rivers or lakes
@@ -137,6 +157,7 @@
 use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
+use bevy::math::DVec3;
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
@@ -150,19 +171,21 @@ use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
 use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
 use timefly::fly_camera::{
-    CAMERA_CEILING_M, CAMERA_CLEARANCE_M, FlyState, FlySystems, MIN_PITCH_DEG,
+    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
 };
 use timefly::globe::{GlobeCamera, GlobeRenderStatus};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
+use timefly::plants::obstacles::NearObstacles;
 use timefly::region::launch::launch_request;
 use timefly::region::navigate::{LEAVE_KEY, World};
 use timefly::region::navigate::{NavPhase, Navigation, NavigationSystems, same_region};
 use timefly::region::{
     ActiveRegion, CAMERA_START_ALTITUDE_M, RegionEntered, RegionRequested, RegionState,
 };
+use timefly::render_origin::RenderOrigin;
 use timefly::terrain::view::RegionCamera;
-use timefly::terrain::{TerrainScene, WIREFRAME_KEY};
+use timefly::terrain::{TerrainPatch, TerrainScene, WIREFRAME_KEY, ground_under_m};
 use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
     HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotRestore, ShotTarget, load_shot,
@@ -234,6 +257,17 @@ const GLOBE_BUG_ALTITUDE_KM: f64 = 5_000.0;
 /// 0.25 s time constant) while the fly, at 0.8 × its altitude a second, is still well above the
 /// cloud from the top altitude.
 const GLOBE_DESCENT_SECS: f32 = 1.0;
+/// `skim`: frames between the frame-sequence shots.
+const SKIM_SHOT_FRAMES: u32 = 3;
+/// `skim`: seconds to let go after the head-on bump (the bounce plays out).
+const SKIM_REST_SECS: f32 = 1.2;
+/// `skim`: the glancing pass aims this share of the trunk's reach (its radius and the fly's)
+/// off its axis, so the fly meets it at about 50°... of the surface's normal, a slide.
+const SKIM_GLANCE: f32 = 0.75;
+/// `skim`: seconds of the glancing pass.
+const SKIM_GLANCE_SECS: f32 = 3.0;
+/// `skim`: give up a stage after this long (s).
+const SKIM_GIVE_UP_SECS: f32 = 20.0;
 /// Seconds the `bugshot`, `globebug` and `--from-shot` modes wait for the shot to be written.
 const SHOT_GIVE_UP_SECS: f32 = 30.0;
 
@@ -273,6 +307,11 @@ enum Step {
     Hop,
     /// `bugshot`: `F12` is pressed; waiting for the game to write the shot.
     BugShot,
+    /// `skim`: aiming at a trunk and flying into it, resting, then the glancing pass.
+    SkimAim,
+    SkimIn,
+    SkimRest,
+    SkimGlance,
     Done,
 }
 
@@ -307,6 +346,8 @@ enum Mode {
     FromShot,
     /// A full-speed descent over the globe with the view dragged up (`globedescent`).
     GlobeDescent,
+    /// Flying into trunks head-on and glancing (`skim`).
+    Skim,
 }
 
 #[derive(Resource)]
@@ -338,10 +379,20 @@ struct Tour {
     frame_ms: Vec<f32>,
     /// GPU frame times read while timing (`time` mode), milliseconds.
     gpu_ms: Vec<f32>,
+    /// Terrain patches drawn per frame while timing, and the region camera's height above the
+    /// ground under it, which selects them (`time` mode; M4 Task 2).
+    patches: Vec<usize>,
+    camera_agl_m: f32,
     /// The density the cloud is held at, if any (`cloud`, `cloudtime`).
     pin: Option<f32>,
     /// `time` renders into the offscreen image too (`--offscreen`).
     offscreen: bool,
+    /// `skimtime`: `time` holding `W`.
+    skim_time: bool,
+    /// `skim`: the trunk aimed at, the frame-sequence shots taken, and the bumps seen.
+    skim_trunk: Option<Obstacle>,
+    skim_shots: u32,
+    bumps: u32,
 }
 
 fn shoot(commands: &mut Commands, tour: &Tour, name: &str) {
@@ -400,11 +451,7 @@ fn render_offscreen(
 /// Logs where the scripted flight is, for the report.
 fn log_flight(label: &str, fly: &FlyState, region: Option<&ActiveRegion>, time: &GlobeTime) {
     let ground = region.map_or(0.0, |r| {
-        timefly_core::terrain::blended_height_m(
-            &r.grid,
-            f64::from(fly.pos_m.x),
-            f64::from(fly.pos_m.z),
-        )
+        timefly_core::terrain::blended_height_m(&r.grid, fly.pos_m.x, fly.pos_m.z)
     });
     info!(
         label,
@@ -443,9 +490,10 @@ fn log_wings(label: &str, pose: &FlyPose, camera: &Transform, up: Vec3) {
 }
 
 /// Logs where the fly sits in the chase camera's view: degrees below the view's centre
-/// (negative is above) and sideways.
-fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState) {
-    let to = (fly.pos_m - camera.translation).normalize();
+/// (negative is above) and sideways. The camera is drawn in render space.
+fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState, origin: &RenderOrigin) {
+    let fly_render = origin.to_render(fly.pos_m);
+    let to = (fly_render - camera.translation).normalize();
     let forward = camera.forward().as_vec3();
     let below_deg = (-to.dot(camera.up().as_vec3()))
         .atan2(to.dot(forward))
@@ -455,7 +503,7 @@ fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState) {
         label,
         below_deg,
         side_deg,
-        distance_m = (fly.pos_m - camera.translation).length(),
+        distance_m = (fly_render - camera.translation).length(),
         "region tour chase view"
     );
 }
@@ -474,14 +522,23 @@ fn tour(
         Option<Res<ActiveRegion>>,
         Res<GlobeTime>,
     ),
+    origin: Option<Res<RenderOrigin>>,
     pose: Res<FlyPose>,
     cameras: Query<&Transform, With<RegionCamera>>,
     last_shot: Res<LastShot>,
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
     gpu: Option<Res<GpuFrameTime>>,
+    skim: (Option<Res<NearObstacles>>, MessageReader<FlyBumped>),
 ) {
     let (nav, mut fly, region, time) = flight;
+    let (near, mut bumped) = skim;
+    let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
+    for b in &bumps {
+        info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
+    }
+    tour.bumps += bumps.len() as u32;
+    let origin = origin.as_deref().copied().unwrap_or_default();
     let now = real.elapsed_secs();
     tour.frames += 1;
     if *state.get() == RegionState::Generating {
@@ -499,7 +556,8 @@ fn tour(
                 tour.requested.snapshot,
             )
         });
-    if matches!(tour.step, Step::Settle | Step::Timing) {
+    let held_still = tour.step == Step::Settle || (tour.step == Step::Timing && !tour.skim_time);
+    if held_still {
         if timed_flight && !on_course {
             error!("region tour: left the selected region during the timing run");
             exit.write(AppExit::error());
@@ -507,17 +565,17 @@ fn tour(
         }
         if let Some(r) = region.as_ref() {
             let surface = timefly_core::terrain::blended_surface_m(&r.grid, 0.0, 0.0);
-            if !(CAMERA_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m) {
+            if !(FLY_CLEARANCE_M..=CAMERA_CEILING_M - surface).contains(&tour.agl_m) {
                 error!(
                     requested_agl_m = tour.agl_m,
-                    min_agl_m = CAMERA_CLEARANCE_M,
+                    min_agl_m = FLY_CLEARANCE_M,
                     max_agl_m = CAMERA_CEILING_M - surface,
                     "region tour: requested height is outside the flight limits"
                 );
                 exit.write(AppExit::error());
                 return;
             }
-            fly.pos_m = Vec3::new(0.0, surface + tour.agl_m, 0.0);
+            fly.pos_m = DVec3::new(0.0, f64::from(surface + tour.agl_m), 0.0);
             if tour.mode == (Mode::Bug { globe: false }) {
                 // Yaw is positive to the west.
                 fly.yaw = -(BUG_HEADING_DEG.to_radians() as f32);
@@ -600,6 +658,10 @@ fn tour(
             } else if matches!(tour.mode, Mode::Hop { .. }) && tour.frames >= WIRE_FRAMES {
                 tour.step = Step::Hop;
                 tour.frames = 0;
+            } else if tour.mode == Mode::Skim && tour.frames >= WIRE_FRAMES {
+                tour.step = Step::SkimAim;
+                tour.since = now;
+                tour.frames = 0;
             } else if tour.mode == Mode::Fly && tour.frames >= WIRE_FRAMES {
                 log_flight("start", &fly, region.as_deref(), &time);
                 tour.step = Step::Dive;
@@ -653,7 +715,7 @@ fn tour(
             let wings = |label: &str| {
                 if let Ok(camera) = cameras.single() {
                     log_wings(label, &pose, camera, Vec3::Y);
-                    log_chase_view(label, camera, &fly);
+                    log_chase_view(label, camera, &fly, &origin);
                 }
             };
             if !tour.shot_taken {
@@ -720,7 +782,7 @@ fn tour(
             if !tour.shot_taken && now - tour.since >= FLIGHT_SHOT_SECS {
                 log_flight(name, &fly, region.as_deref(), &time);
                 if let Ok(camera) = cameras.single() {
-                    log_chase_view(name, camera, &fly);
+                    log_chase_view(name, camera, &fly, &origin);
                 }
                 shoot(&mut commands, &tour, name);
                 tour.shot_taken = true;
@@ -848,7 +910,98 @@ fn tour(
                 exit.write(AppExit::error());
             }
         }
+        Step::SkimAim | Step::SkimIn | Step::SkimRest | Step::SkimGlance => {
+            if tour.frames.is_multiple_of(SKIM_SHOT_FRAMES) {
+                let name = format!("skim-{:03}", tour.skim_shots);
+                shoot(&mut commands, &tour, &name);
+                tour.skim_shots += 1;
+            }
+            let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
+            let skim_line = |label: &str, fly: &FlyState, trunk: Option<Obstacle>| {
+                let axis = trunk.map(|t| (fly.pos_m.xz() - t.xz()).length());
+                info!(label, pos = ?fly.pos_m, axis_m = ?axis, bounce = ?fly.bounce, "region tour skim");
+            };
+            if now - tour.since > SKIM_GIVE_UP_SECS {
+                error!(step = ?tour.step, "region tour: the skim stage never finished");
+                exit.write(AppExit::error());
+                return;
+            }
+            match tour.step {
+                Step::SkimAim => {
+                    // The nearest tall trunk 3 to 15 m off, faced head-on.
+                    let p = fly.pos_m;
+                    let pick = obstacles.iter().copied().find(|o| {
+                        let d = (o.xz() - p.xz()).length();
+                        matches!(o, Obstacle::Capsule { base_m, .. } if base_m.y < p.y)
+                            && (3.0..15.0).contains(&d)
+                            && o.top_m() > p.y + 2.0
+                    });
+                    if let Some(trunk) = pick {
+                        let to = trunk.xz() - p.xz();
+                        fly.yaw = (-to.x).atan2(-to.y) as f32;
+                        tour.skim_trunk = Some(trunk);
+                        skim_line("aim", &fly, Some(trunk));
+                        tour.step = Step::SkimIn;
+                        tour.since = now;
+                        tour.bumps = 0;
+                    }
+                }
+                Step::SkimIn => {
+                    keys.press(KeyCode::KeyW);
+                    if !bumps.is_empty() {
+                        keys.release(KeyCode::KeyW);
+                        skim_line("bumped", &fly, tour.skim_trunk);
+                        tour.step = Step::SkimRest;
+                        tour.since = now;
+                    }
+                }
+                Step::SkimRest => {
+                    keys.release(KeyCode::KeyW);
+                    if tour.frames.is_multiple_of(10) {
+                        skim_line("rest", &fly, tour.skim_trunk);
+                    }
+                    if now - tour.since >= SKIM_REST_SECS {
+                        // Another trunk, passed by a share of its reach: a glancing contact.
+                        let p = fly.pos_m;
+                        let last = tour.skim_trunk;
+                        let pick = obstacles.iter().copied().find(|o| {
+                            let d = (o.xz() - p.xz()).length();
+                            Some(*o) != last
+                                && matches!(o, Obstacle::Capsule { base_m, .. } if base_m.y < p.y)
+                                && (3.0..15.0).contains(&d)
+                                && o.top_m() > p.y + 2.0
+                        });
+                        if let Some(trunk @ Obstacle::Capsule { radius_m, .. }) = pick {
+                            let to = trunk.xz() - p.xz();
+                            let reach = f64::from(radius_m + timefly::fly_camera::FLY_RADIUS_M);
+                            let off = (f64::from(SKIM_GLANCE) * reach / to.length()).asin();
+                            fly.yaw = ((-to.x).atan2(-to.y) + off) as f32;
+                            tour.skim_trunk = Some(trunk);
+                            skim_line("glance", &fly, Some(trunk));
+                            tour.step = Step::SkimGlance;
+                            tour.since = now;
+                            tour.bumps = 0;
+                        }
+                    }
+                }
+                _ => {
+                    keys.press(KeyCode::KeyW);
+                    if tour.frames.is_multiple_of(10) {
+                        skim_line("sliding", &fly, tour.skim_trunk);
+                    }
+                    if now - tour.since >= SKIM_GLANCE_SECS {
+                        keys.release(KeyCode::KeyW);
+                        info!(bumps = tour.bumps, "region tour skim done");
+                        tour.step = Step::Done;
+                        tour.frames = 0;
+                    }
+                }
+            }
+        }
         Step::Timing => {
+            if tour.skim_time {
+                keys.press(KeyCode::KeyW);
+            }
             let ms = real.delta_secs() * 1000.0;
             tour.frame_ms.push(ms);
             if now - tour.since >= TIME_SECS {
@@ -880,6 +1033,21 @@ fn tour(
                     "region tour gpu frame times: {gpu_line}"
                 );
                 println!("region tour gpu frame times: {gpu_line}, mean {gpu_mean:.2} ms");
+                let (lo, hi) = tour
+                    .patches
+                    .iter()
+                    .fold((usize::MAX, 0), |(lo, hi), &n| (lo.min(n), hi.max(n)));
+                info!(
+                    patches_min = lo,
+                    patches_max = hi,
+                    camera_agl_m = tour.camera_agl_m,
+                    "region tour terrain patches"
+                );
+                println!(
+                    "region tour terrain patches: {lo}..{hi} drawn, the region camera {:.1} m \
+                     above the ground",
+                    tour.camera_agl_m
+                );
                 exit.write(AppExit::Success);
             }
         }
@@ -935,11 +1103,7 @@ fn log_hop(label: &str, hop: u32, nav: &Navigation, fly: &FlyState, region: Opti
         timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(r.frame.center))
     });
     let ground = region.map_or(0.0, |r| {
-        timefly_core::terrain::blended_height_m(
-            &r.grid,
-            f64::from(fly.pos_m.x),
-            f64::from(fly.pos_m.z),
-        )
+        timefly_core::terrain::blended_height_m(&r.grid, fly.pos_m.x, fly.pos_m.z)
     });
     info!(
         label,
@@ -991,7 +1155,7 @@ fn hop_tour(
             };
             let x = timefly_core::flight::hop::EDGE_M - HOP_START_M;
             *fly = FlyState {
-                pos_m: Vec3::new(x, ground(r, x, 0.0) + tour.agl_m, 0.0),
+                pos_m: Vec3::new(x, ground(r, x, 0.0) + tour.agl_m, 0.0).as_dvec3(),
                 yaw: -std::f32::consts::FRAC_PI_2,
                 ..default()
             };
@@ -1060,14 +1224,15 @@ fn hop_tour(
                 let (q, yaw) = timefly_core::flight::hop::carry_pose(
                     &from,
                     &r.frame,
-                    before.pos_m.as_dvec3(),
+                    before.pos_m,
                     before.yaw,
                 );
                 let (x, z) = (q.x as f32, q.z as f32);
                 *fly = FlyState {
-                    pos_m: Vec3::new(x, ground(r, x, z) + tour.agl_m, z),
+                    pos_m: Vec3::new(x, ground(r, x, z) + tour.agl_m, z).as_dvec3(),
                     yaw,
                     pitch: before.pitch,
+                    ..Default::default()
                 };
                 hop.step = HopStep::Same;
                 hop.frames = 0;
@@ -1488,6 +1653,29 @@ fn record_gpu_frames(mut tour: ResMut<Tour>, mut frames: MessageReader<GpuFrameM
     }
 }
 
+/// `time` mode: the terrain patches drawn each frame while timing, and the region camera's
+/// height above the ground under it (what the terrain selects by).
+fn record_patches(
+    mut tour: ResMut<Tour>,
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    cameras: Query<&Transform, With<RegionCamera>>,
+    patches: Query<&Visibility, With<TerrainPatch>>,
+) {
+    if tour.step != Step::Timing {
+        return;
+    }
+    let Some(scene) = scene else {
+        return;
+    };
+    if let Ok(camera) = cameras.single() {
+        let local = origin.to_local(camera.translation);
+        tour.camera_agl_m = (local.y - ground_under_m(&scene.grid, local)) as f32;
+    }
+    let shown = patches.iter().filter(|v| **v != Visibility::Hidden).count();
+    tour.patches.push(shown);
+}
+
 /// `--no-water`: keeps the region's water hidden, so a scene without it can be timed.
 fn hide_water(water: Option<Res<RegionWater>>, mut visibility: Query<&mut Visibility>) {
     if let Some(drawn) = water.as_ref().and_then(|w| w.drawn.as_ref())
@@ -1496,6 +1684,39 @@ fn hide_water(water: Option<Res<RegionWater>>, mut visibility: Query<&mut Visibi
     {
         *v = Visibility::Hidden;
     }
+}
+
+/// How far `--eye-agl` looks down (degrees).
+const EYE_PITCH_DEG: f32 = 20.0;
+
+/// `--eye-agl=M`: the region camera held `M` metres above the drawn ground under it, looking
+/// along its heading [`EYE_PITCH_DEG`] down. Runs after the chase camera, before the terrain
+/// selects its patches (PostUpdate), so the selection and every pass see the lowered eye.
+#[derive(Resource, Copy, Clone)]
+struct EyeAgl(f32);
+
+fn lower_eye(
+    eye: Res<EyeAgl>,
+    scene: Option<Res<TerrainScene>>,
+    origin: Res<RenderOrigin>,
+    mut cameras: Query<&mut Transform, With<RegionCamera>>,
+) {
+    let Some(scene) = scene else {
+        return;
+    };
+    let Ok(mut camera) = cameras.single_mut() else {
+        return;
+    };
+    let mut local = origin.to_local(camera.translation);
+    // Over water, above its surface.
+    let water = timefly_core::terrain::blended_surface_m(&scene.grid, local.x, local.z);
+    local.y = ground_under_m(&scene.grid, local).max(f64::from(water)) + f64::from(eye.0);
+    let translation = origin.to_render(local);
+    let forward = camera.forward().as_vec3();
+    let heading = Vec3::new(forward.x, 0.0, forward.z).normalize_or(Vec3::NEG_Z);
+    let pitch = EYE_PITCH_DEG.to_radians();
+    let look = heading * pitch.cos() - Vec3::Y * pitch.sin();
+    *camera = Transform::from_translation(translation).looking_to(look, Vec3::Y);
 }
 
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
@@ -1510,6 +1731,17 @@ fn main() -> AppExit {
     const FLAGS: [&str; 4] = ["--no-dunes", "--offscreen", "--no-rivers", "--no-water"];
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
     let mut from_shot = None;
+    let mut eye_agl = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--eye-agl=")) {
+        let flag = argv.remove(i);
+        match flag["--eye-agl=".len()..].parse::<f32>() {
+            Ok(v) if v.is_finite() && v > 0.0 => eye_agl = Some(EyeAgl(v)),
+            _ => {
+                eprintln!("bad {flag:?}: want --eye-agl=<positive metres>");
+                return AppExit::error();
+            }
+        }
+    }
     if let Some(i) = argv.iter().position(|a| a.starts_with("--from-shot")) {
         let flag = argv.remove(i);
         from_shot = match flag.strip_prefix("--from-shot=") {
@@ -1540,8 +1772,8 @@ fn main() -> AppExit {
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--no-dunes] [--offscreen] [--no-rivers] [--no-water] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
-             [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
+            "usage: region_tour [--no-dunes] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+             [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
         return AppExit::error();
@@ -1575,7 +1807,8 @@ fn main() -> AppExit {
         Some("cruise") => Mode::Cruise,
         Some("cloud") => Mode::Cloud,
         Some("descent") => Mode::Descent,
-        Some("time" | "cloudtime" | "cloudtime1") => Mode::Time,
+        Some("time" | "cloudtime" | "cloudtime1" | "skimtime") => Mode::Time,
+        Some("skim") => Mode::Skim,
         Some("lowclimb") => Mode::LowClimb,
         Some("dive") => Mode::Dive { backspace: false },
         Some("divekey") => Mode::Dive { backspace: true },
@@ -1691,6 +1924,10 @@ fn main() -> AppExit {
     } else {
         app.add_systems(PreUpdate, tour.after(bevy::input::InputSystems));
     }
+    if let Some(eye) = eye_agl {
+        app.insert_resource(eye)
+            .add_systems(Update, lower_eye.after(FlySystems::Apply));
+    }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.
         app.insert_resource(ShotFolder(Some(out.clone())));
@@ -1714,10 +1951,19 @@ fn main() -> AppExit {
         left_generating: false,
         frame_ms: Vec::new(),
         gpu_ms: Vec::new(),
+        patches: Vec::new(),
+        camera_agl_m: 0.0,
         pin: timed_cloud,
         offscreen,
+        skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
+        skim_trunk: None,
+        skim_shots: 0,
+        bumps: 0,
     })
-    .add_systems(Update, (render_offscreen, record_gpu_frames))
+    .add_systems(
+        Update,
+        (render_offscreen, record_gpu_frames, record_patches),
+    )
     .add_systems(Update, pin_cloud.after(NavigationSystems));
     let exit = app.run();
     session.finish(&exit);
@@ -1740,6 +1986,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .add_message::<RegionEntered>()
+            .add_message::<FlyBumped>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<GlobeTime>()
             .init_resource::<FlyState>()
@@ -1779,8 +2026,14 @@ mod tests {
                 left_generating: false,
                 frame_ms: Vec::new(),
                 gpu_ms: Vec::new(),
+                patches: Vec::new(),
+                camera_agl_m: 0.0,
                 pin: None,
                 offscreen: false,
+                skim_time: false,
+                skim_trunk: None,
+                skim_shots: 0,
+                bumps: 0,
             })
             .add_systems(Update, tour);
         app
@@ -1821,16 +2074,16 @@ mod tests {
     #[test]
     fn requested_height_must_be_renderable_at_the_region_centre() {
         for (agl, ground, expected_y) in [
-            (50.0, 0.0, None),
+            (0.2, 0.0, None),
             (299_001.0, 1000.0, None),
             (299_000.0, 1000.0, Some(CAMERA_CEILING_M)),
-            (CAMERA_CLEARANCE_M, -500.0, Some(CAMERA_CLEARANCE_M)),
+            (FLY_CLEARANCE_M, -500.0, Some(FLY_CLEARANCE_M)),
         ] {
             let mut app = timing_app(agl, ground);
             app.update();
             if let Some(y) = expected_y {
                 assert_eq!(app.should_exit(), None);
-                assert_eq!(app.world().resource::<FlyState>().pos_m.y, y);
+                assert_eq!(app.world().resource::<FlyState>().pos_m.y, f64::from(y));
             } else {
                 assert_eq!(app.should_exit(), Some(AppExit::error()));
                 assert!(app.world().resource::<Tour>().frame_ms.is_empty());
