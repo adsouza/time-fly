@@ -448,25 +448,31 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // swell (the slope of the displaced height) and the long bands, calmed toward the shore and
     // faded where a wave shrinks below a couple of pixels.
     let rel = render_xz - params.camera.xz;
-    let w30 = octave_weight(footprint, 30.0);
-    let w200 = octave_weight(footprint, 200.0);
-    let ripple = vec2<f32>(
-        brush(xz, 200.0, t * 0.05, 71u) * w200 + 0.5 * brush(xz, 30.0, t * 0.2, 73u) * w30,
-        brush(xz, 200.0, t * 0.05, 79u) * w200 + 0.5 * brush(xz, 30.0, t * 0.2, 83u) * w30,
-    ) * 0.04;
-    var wave_slope = vec2<f32>(0.0);
-    for (var i = 0u; i < 3u; i++) {
-        let w = look.waves[i];
-        let a = look.swell.x * TAU / w.z * octave_weight(footprint, w.z);
-        wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+    var lake_tilt = vec2<f32>(0.0);
+    if river_w < 1.0 {
+        let w30 = octave_weight(footprint, 30.0);
+        let w200 = octave_weight(footprint, 200.0);
+        let ripple = vec2<f32>(
+            brush(xz, 200.0, t * 0.05, 71u) * w200 + 0.5 * brush(xz, 30.0, t * 0.2, 73u) * w30,
+            brush(xz, 200.0, t * 0.05, 79u) * w200 + 0.5 * brush(xz, 30.0, t * 0.2, 83u) * w30,
+        ) * 0.04;
+        var wave_slope = vec2<f32>(0.0);
+        let calm = smoothstep(look.bands.z, look.bands.w, depth);
+        if calm > 0.0 {
+            for (var i = 0u; i < 3u; i++) {
+                let w = look.waves[i];
+                let a = look.swell.x * TAU / w.z * octave_weight(footprint, w.z);
+                wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+            }
+            let band_patch = clamp(0.6 + brush(xz, look.bands.y, 0.0, 103u), 0.0, 1.0);
+            for (var i = 3u; i < 6u; i++) {
+                let w = look.waves[i];
+                let a = look.bands.x * band_patch * octave_weight(footprint, w.z);
+                wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
+            }
+        }
+        lake_tilt = (ripple - wave_slope * calm) * (1.0 - river_w);
     }
-    let band_patch = clamp(0.6 + brush(xz, look.bands.y, 0.0, 103u), 0.0, 1.0);
-    for (var i = 3u; i < 6u; i++) {
-        let w = look.waves[i];
-        let a = look.bands.x * band_patch * octave_weight(footprint, w.z);
-        wave_slope += a * cos(wave_phase(w, xz, t)) * w.xy;
-    }
-    wave_slope *= smoothstep(look.bands.z, look.bands.w, depth);
 
     // Rivers: ripples and white water carried downstream by the flow (region +x, +z), sampled
     // at xz - flow × phase × period for each of the two phases, faster in rapids. The phase is
@@ -497,27 +503,27 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
             * (1.0 + RAPID_NORMAL_GAIN * rapid) * river_w;
         if rapid > 0.0 {
             let speed = length(w.flow);
-            let dir = w.flow / speed;
-            // Standing waves: still, so sampled at xz (not carried by the flow map); the normal
-            // tilts by minus the height's slope.
             let lambda = TAU * speed * speed / GRAVITY_MPS2;
-            let crests = crest_patch(xz);
-            let waves = standing_waves(xz, dir, lambda, crest_warp(xz));
             let ww = octave_weight(footprint, lambda);
-            let strength = CREST_WAVE_FLOOR + (1.0 - CREST_WAVE_FLOOR) * crests;
-            flow_tilt -= dir * (STANDING_WAVE_SLOPE * rapid * ww * strength * waves.y * river_w);
-            // White water: foam on the crests the flow carries it through, broken by streaks
-            // along the flow that churn as they go, dark fast water in the troughs; where the
-            // pattern can't be resolved it fades to its mean.
-            let n0 = streaks(x0, dir, s, footprint, t);
-            let n1 = streaks(x1, dir, s, footprint, t);
-            let n = STREAK_CONTRAST * (weights.x * n0 + weights.y * n1);
-            let flicker = crest_flicker(xz, t);
-            white = look.flow.z * white_water_foam(rapid, waves.x, crests, n, flicker, ww)
-                * river_w;
+            if ww > 0.0 {
+                let dir = w.flow / speed;
+                // Standing waves stay at xz. The normal tilts by minus the height's slope.
+                let crests = crest_patch(xz);
+                let waves = standing_waves(xz, dir, lambda, crest_warp(xz));
+                let strength = CREST_WAVE_FLOOR + (1.0 - CREST_WAVE_FLOOR) * crests;
+                flow_tilt -= dir * (STANDING_WAVE_SLOPE * rapid * ww * strength * waves.y * river_w);
+                // Foam on the crests, broken by streaks carried along the flow.
+                let n0 = streaks(x0, dir, s, footprint, t);
+                let n1 = streaks(x1, dir, s, footprint, t);
+                let n = STREAK_CONTRAST * (weights.x * n0 + weights.y * n1);
+                let flicker = crest_flicker(xz, t);
+                white = look.flow.z * white_water_foam(rapid, waves.x, crests, n, flicker, ww)
+                    * river_w;
+            } else {
+                white = look.flow.z * (rapid * FOAM_MEAN) * river_w;
+            }
         }
     }
-    let lake_tilt = (ripple - wave_slope) * (1.0 - river_w);
     let tilt = rel / params.lattice.z + lake_tilt + flow_tilt;
     let normal = normalize(vec3<f32>(tilt.x, 1.0, tilt.y));
 
@@ -526,18 +532,23 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     // where its texture can't be resolved; and a line riding the swash's moving edge, where the
     // water is thinnest (`swash_line_width_m`: about a third of the reach wide on a gentle
     // beach), faded before it narrows below a couple of pixels on steep ones.
-    let band_depth = clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w);
-    let band = 1.0 - smoothstep(0.075 * band_depth, band_depth, water);
-    let w25 = octave_weight(footprint, 25.0);
-    let w6 = octave_weight(footprint, 6.0);
-    let n = brush(xz, 25.0, t * 0.15, 89u) * w25 + 0.6 * brush(xz, 6.0, t * 0.3, 97u) * w6;
-    let line_thickness = max(SWASH_LINE_FRACTION * amplitude, SWASH_LINE_MIN_M);
-    let line_width = line_thickness / max(floor_slope_m, 1e-4);
-    let line = (1.0 - smoothstep(0.0, line_thickness, water)) * octave_weight(footprint, line_width);
-    let shore_foam = max(
-        smoothstep(0.45, 0.6, band * (0.8 + n)),
-        smoothstep(0.5, 0.75, line * (0.9 + n)),
-    ) * w25 * (1.0 - river_w);
+    var shore_foam = 0.0;
+    if river_w < 1.0 {
+        let band_depth = clamp(look.swash.w * floor_slope_m, FOAM_MIN_DEPTH_M, look.deep.w);
+        let line_thickness = max(SWASH_LINE_FRACTION * amplitude, SWASH_LINE_MIN_M);
+        let w25 = octave_weight(footprint, 25.0);
+        if w25 > 0.0 && water < max(band_depth, line_thickness) {
+            let band = 1.0 - smoothstep(0.075 * band_depth, band_depth, water);
+            let line_width = line_thickness / max(floor_slope_m, 1e-4);
+            let line = (1.0 - smoothstep(0.0, line_thickness, water)) * octave_weight(footprint, line_width);
+            let w6 = octave_weight(footprint, 6.0);
+            let n = brush(xz, 25.0, t * 0.15, 89u) * w25 + 0.6 * brush(xz, 6.0, t * 0.3, 97u) * w6;
+            shore_foam = max(
+                smoothstep(0.45, 0.6, band * (0.8 + n)),
+                smoothstep(0.5, 0.75, line * (0.9 + n)),
+            ) * w25 * (1.0 - river_w);
+        }
+    }
     let foam = max(shore_foam, white);
 
     var mesh: VertexOutput;

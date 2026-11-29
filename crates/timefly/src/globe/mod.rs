@@ -1058,11 +1058,18 @@ fn track_render_status(
     mut status: ResMut<GlobeRenderStatus>,
     first_frame: Option<ResMut<Messages<FirstInteractiveFrame>>>,
 ) {
+    if matches!(*status, GlobeRenderStatus::Failed(_)) {
+        return;
+    }
     let frame = frames.map_or(0, |f| f.0);
     let report = probe.report();
-    let now = clock.elapsed_s;
-    prepare.progress = track_progress(prepare.progress, report.pending, now);
-    let stalled = now - prepare.progress.last_progress_secs;
+    let stalled = if *status == GlobeRenderStatus::PreparingGpu {
+        let now = clock.elapsed_s;
+        prepare.progress = track_progress(prepare.progress, report.pending, now);
+        now - prepare.progress.last_progress_secs
+    } else {
+        0.0
+    };
     let next = next_render_status(&status, &report, prepare.spawned_at, frame, stalled);
     if next == *status {
         return;
@@ -1085,36 +1092,59 @@ fn track_render_status(
     *status = next;
 }
 
+#[derive(Default)]
+struct PipelineWatch {
+    count: usize,
+    was_waiting: bool,
+    composite_ready: bool,
+}
+
 /// Render world: counts frames without pending pipelines and records the first pipeline error.
-fn probe_pipelines(cache: Res<PipelineCache>, probe: Res<RenderProbe>) {
+fn probe_pipelines(
+    cache: Res<PipelineCache>,
+    probe: Res<RenderProbe>,
+    mut watch: Local<PipelineWatch>,
+) {
     use bevy::render::render_resource::CachedPipelineState;
-    let mut pending = cache.waiting_pipelines().count();
+    let count = cache.pipelines().size_hint().0;
+    let mut waiting = cache.waiting_pipelines().peekable();
+    let has_waiting = waiting.peek().is_some();
+    // Cleanup runs after Bevy processes the queue. Watch the frame the queue drains too,
+    // because a finished compilation can leave a terminal error behind. A shader reload
+    // puts its existing pipeline IDs back in the queue.
+    let scan = has_waiting || watch.was_waiting || count != watch.count;
+    watch.count = count;
+    watch.was_waiting = has_waiting;
+    let mut pending = 0;
     let mut error = None;
-    let mut composite_ready = false;
-    for pipeline in cache.pipelines() {
-        match &pipeline.state {
-            CachedPipelineState::Queued | CachedPipelineState::Creating(_) => pending += 1,
-            // The pipeline cache retries these once the shader assets arrive.
-            CachedPipelineState::Err(
-                ShaderCacheError::ShaderImportNotYetAvailable
-                | ShaderCacheError::ShaderNotLoaded(_),
-            ) => pending += 1,
-            CachedPipelineState::Err(e) => {
-                error.get_or_insert_with(|| e.to_string());
-            }
-            CachedPipelineState::Ok(_) => {
-                use bevy::render::render_resource::PipelineDescriptor;
-                if let PipelineDescriptor::RenderPipelineDescriptor(desc) = &pipeline.descriptor
-                    && desc.label.as_deref() == Some(material::COMPOSITE_PIPELINE_LABEL)
-                {
-                    composite_ready = true;
+    if scan {
+        pending = waiting.count();
+        watch.composite_ready = false;
+        for pipeline in cache.pipelines() {
+            match &pipeline.state {
+                CachedPipelineState::Queued | CachedPipelineState::Creating(_) => pending += 1,
+                // The pipeline cache retries these once the shader assets arrive.
+                CachedPipelineState::Err(
+                    ShaderCacheError::ShaderImportNotYetAvailable
+                    | ShaderCacheError::ShaderNotLoaded(_),
+                ) => pending += 1,
+                CachedPipelineState::Err(e) => {
+                    error.get_or_insert_with(|| e.to_string());
+                }
+                CachedPipelineState::Ok(_) => {
+                    use bevy::render::render_resource::PipelineDescriptor;
+                    if let PipelineDescriptor::RenderPipelineDescriptor(desc) = &pipeline.descriptor
+                        && desc.label.as_deref() == Some(material::COMPOSITE_PIPELINE_LABEL)
+                    {
+                        watch.composite_ready = true;
+                    }
                 }
             }
         }
     }
     // An empty pipeline queue can also mean that visibility or asset preparation has
     // not queued the composite yet. Wait for positive confirmation of its compilation.
-    if !composite_ready {
+    if !watch.composite_ready {
         pending = pending.max(1);
     }
     let Ok(mut report) = probe.0.lock() else {
@@ -1123,7 +1153,7 @@ fn probe_pipelines(cache: Res<PipelineCache>, probe: Res<RenderProbe>) {
     report.frames += 1;
     report.pending = pending as u32;
     report.clean_streak = if pending == 0 {
-        report.clean_streak + 1
+        report.clean_streak.saturating_add(1)
     } else {
         0
     };

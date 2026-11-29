@@ -16,7 +16,9 @@ pub mod detail;
 pub mod drawn;
 pub mod drawn_ground;
 
-pub use cdlod::{FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches};
+pub use cdlod::{
+    FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches, select_patches_into,
+};
 pub use drawn_ground::drawn_ground_m;
 
 use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};

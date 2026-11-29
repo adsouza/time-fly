@@ -142,15 +142,7 @@ fn cloud_color(in: CloudOut) -> vec4<f32> {
     let v = view.view_from_clip * vec4<f32>(in.ndc, 1.0, 1.0);
     let dir = normalize((view.world_from_view * vec4<f32>(v.xyz / v.w, 0.0)).xyz);
 
-    // Tilt-shift: the top and bottom bands soften.
-    let band = cloud.state.z * smoothstep(0.35, 0.95, abs(in.ndc.y));
-
-    var field = 0.0;
     let broad = shape(dir);
-    field += broad;
-    for (var k = SHAPE_OCTAVES; k < OCTAVES; k += 1u) {
-        field += octave(dir, k) * LAYERS[k].z * (1.0 - band);
-    }
 
     // Light: lit where the wisps thin toward the sun, and brighter on the sun's side of the view.
     let sun = normalize(cloud.sun.xyz);
@@ -170,16 +162,24 @@ fn cloud_color(in: CloudOut) -> vec4<f32> {
     color += cloud.sun_color.rgb * pow(max(facing, 0.0), 6.0) * 0.25;
     // The white-out: as the cloud closes the shade lifts toward the light; the wisps still move.
     color = mix(color, lit, smoothstep(0.75, 1.0, density) * 0.65);
+    color = min(color, vec3<f32>(1.0));
+    if density >= OPAQUE_FROM {
+        return vec4<f32>(color, 1.0);
+    }
 
     // Opacity: the density lowers the coverage threshold and thickens a veil; the view's edges
-    // gather first, so the cloud closes in around the fly.
+    // gather first, so the cloud closes in around the fly. The top and bottom bands soften.
+    let band = cloud.state.z * smoothstep(0.35, 0.95, abs(in.ndc.y));
+    var field = broad;
+    for (var k = SHAPE_OCTAVES; k < OCTAVES; k += 1u) {
+        field += octave(dir, k) * LAYERS[k].z * (1.0 - band);
+    }
     let edge = smoothstep(0.4, 1.3, length(in.ndc)) * (1.0 - density) * 0.15;
     let w = clamp(0.5 + field * CONTRAST + edge, 0.0, 1.0);
     let threshold = mix(1.15, -0.1, density);
     let soft = mix(0.16, 0.4, band);
     let wisps = smoothstep(threshold - soft, threshold + soft, w);
     let veil = 0.65 * density * density;
-    var alpha = 1.0 - (1.0 - wisps) * (1.0 - veil);
-    alpha = max(alpha, step(OPAQUE_FROM, density));
-    return vec4<f32>(min(color, vec3<f32>(1.0)), alpha);
+    let alpha = 1.0 - (1.0 - wisps) * (1.0 - veil);
+    return vec4<f32>(color, alpha);
 }

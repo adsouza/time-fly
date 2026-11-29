@@ -275,7 +275,7 @@ pub struct PatchInstance {
     pub morph: [f32; 4],
 }
 
-/// The storage buffer's header (`TerrainParams` in `terrain_cdlod.wesl`), written every frame.
+/// The storage buffer's header (`TerrainParams` in `terrain_cdlod.wesl`).
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Pod, Zeroable)]
 pub struct TerrainParams {
@@ -414,14 +414,21 @@ impl TerrainParams {
 pub fn patch_instances(patches: &[Patch], settings: &LodSettings) -> Vec<PatchInstance> {
     patches
         .iter()
-        .map(|p| {
-            let [x, z] = p.origin_cells(settings);
-            PatchInstance {
-                cells: [x, z, p.lod, 1 << p.lod],
-                morph: [p.morph_range_m[0], p.morph_range_m[1], p.size_m as f32, 0.0],
-            }
-        })
+        .map(|p| patch_instance(p, settings))
         .collect()
+}
+
+pub(super) fn patch_instance(patch: &Patch, settings: &LodSettings) -> PatchInstance {
+    let [x, z] = patch.origin_cells(settings);
+    PatchInstance {
+        cells: [x, z, patch.lod, 1 << patch.lod],
+        morph: [
+            patch.morph_range_m[0],
+            patch.morph_range_m[1],
+            patch.size_m as f32,
+            0.0,
+        ],
+    }
 }
 
 /// The whole storage buffer: the header, then `capacity` patch slots (the instances first, the
@@ -434,10 +441,19 @@ pub fn terrain_buffer_bytes(
 ) -> Vec<u8> {
     let mut bytes = vec![0u8; TERRAIN_PARAMS_BYTES + capacity * PATCH_INSTANCE_BYTES];
     bytes[..TERRAIN_PARAMS_BYTES].copy_from_slice(bytemuck::bytes_of(params));
-    let used = instances.len().min(capacity);
-    let slots: &[u8] = bytemuck::cast_slice(&instances[..used]);
-    bytes[TERRAIN_PARAMS_BYTES..TERRAIN_PARAMS_BYTES + slots.len()].copy_from_slice(slots);
+    write_patch_slots(&mut bytes[TERRAIN_PARAMS_BYTES..], instances, 0);
     bytes
+}
+
+/// Packs the occupied slots and clears only slots that were just vacated.
+pub(super) fn write_patch_slots(slots: &mut [u8], instances: &[PatchInstance], previous: usize) {
+    let capacity = slots.len() / PATCH_INSTANCE_BYTES;
+    let used = instances.len().min(capacity);
+    let packed: &[u8] = bytemuck::cast_slice(&instances[..used]);
+    slots[..packed.len()].copy_from_slice(packed);
+    if previous > used {
+        slots[packed.len()..previous.min(capacity) * PATCH_INSTANCE_BYTES].fill(0);
+    }
 }
 
 /// A field's heights as an `R32Float` texture: texel `(col, row)` is field column `col`, row

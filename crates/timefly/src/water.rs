@@ -1308,7 +1308,7 @@ mod tests {
         // streaks ride the flow map's x0 and x1.
         let river = WATER_WESL.find("    if river {").unwrap();
         let gate = WATER_WESL.find("        if rapid > 0.0 {").unwrap();
-        let end = WATER_WESL.find("    let lake_tilt").unwrap();
+        let end = WATER_WESL.find("    let tilt = rel").unwrap();
         assert!(river < gate && gate < end);
         let block = &WATER_WESL[gate..end];
         assert!(block.contains("let waves = standing_waves(xz, dir, lambda, crest_warp(xz));"));
@@ -1320,6 +1320,7 @@ mod tests {
             "white = look.flow.z * white_water_foam(rapid, waves.x, crests, n, flicker, ww)"
         ));
         assert!(block.contains("let flicker = crest_flicker(xz, t);"));
+        assert!(block.contains("white = look.flow.z * (rapid * FOAM_MEAN) * river_w;"));
     }
 
     /// Fix rounds 1, 4 and 5: foam streaked along the flow on the standing waves' crests, more
@@ -1395,7 +1396,7 @@ mod tests {
             "            let offset = f32(hash3(vec3<i32>(i32(cell.x), i32(cell.y), 0), 229u) >> 8u) / 16777216.0;",
             "    return CREST_WARP * brush(xz, 2.0 * CREST_NOISE_M, 0.0, 233u);",
             "    return smoothstep(CREST_PATCH_BAND.x, CREST_PATCH_BAND.y, brush(xz, CREST_NOISE_M, 0.0, 239u));",
-            "            let strength = CREST_WAVE_FLOOR + (1.0 - CREST_WAVE_FLOOR) * crests;",
+            "let strength = CREST_WAVE_FLOOR + (1.0 - CREST_WAVE_FLOOR) * crests;",
         ] {
             assert!(WATER_WESL.contains(line), "{line}");
         }

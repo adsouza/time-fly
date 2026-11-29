@@ -187,8 +187,10 @@ pub struct RegionWarmupPlugin;
 
 impl Plugin for RegionWarmupPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<WarmupDone>()
-            .add_systems(Update, region_warmup);
+        app.init_resource::<WarmupDone>().add_systems(
+            Update,
+            region_warmup.run_if(|done: Res<WarmupDone>| !done.0),
+        );
     }
 }
 

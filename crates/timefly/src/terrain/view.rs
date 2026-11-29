@@ -141,6 +141,7 @@ pub(super) fn apply_view_ranges(
     fly: Option<Res<crate::fly_camera::FlyState>>,
     mut cameras: Query<&mut Projection, With<RegionCamera>>,
     mut suns: Query<&mut CascadeShadowConfig, With<TerrainSun>>,
+    mut cached: Local<Option<(f32, CascadeShadowConfig)>>,
 ) {
     let ranges = fly_view_ranges(fly.as_deref());
     for mut projection in &mut cameras {
@@ -149,7 +150,16 @@ pub(super) fn apply_view_ranges(
             p.far = ranges.far_m;
         }
     }
-    let cascades = region_cascades(&ranges);
+    if suns.is_empty() {
+        return;
+    }
+    if cached
+        .as_ref()
+        .is_none_or(|(distance, _)| *distance != ranges.shadow_m)
+    {
+        *cached = Some((ranges.shadow_m, region_cascades(&ranges)));
+    }
+    let (_, cascades) = cached.as_ref().unwrap();
     for mut config in &mut suns {
         if config.bounds != cascades.bounds {
             *config = cascades.clone();

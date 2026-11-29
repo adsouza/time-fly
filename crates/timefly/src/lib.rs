@@ -195,12 +195,7 @@ pub fn app(session: &Session) -> App {
     #[cfg(target_arch = "wasm32")]
     let plugins = plugins.disable::<bevy::app::PanicHandlerPlugin>();
     app.add_plugins(plugins).add_plugins((
-        (
-            // GPU frame time from pass timestamps, where the device has them (the benches
-            // report it).
-            diagnostics::gpu_time::GpuTimePlugin,
-            clusters::NoClusteringPlugin,
-        ),
+        clusters::NoClusteringPlugin,
         time::TimePlugin,
         GlobeDataPlugin::default(),
         GlobePlugin,
@@ -250,10 +245,16 @@ pub fn app(session: &Session) -> App {
     // bench's start.
     match bench {
         Some(ChosenBench::Region(config)) => {
-            app.add_plugins(RegionBenchPlugin(config));
+            app.add_plugins((
+                diagnostics::gpu_time::GpuTimePlugin,
+                RegionBenchPlugin(config),
+            ));
         }
         Some(ChosenBench::Journey(config)) => {
-            app.add_plugins(JourneyBenchPlugin(config));
+            app.add_plugins((
+                diagnostics::gpu_time::GpuTimePlugin,
+                JourneyBenchPlugin(config),
+            ));
         }
         chosen => {
             // `--from-shot` over `--region`.

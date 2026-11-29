@@ -1021,7 +1021,9 @@ mod tests {
     fn the_shader_covers_everything_at_full_density() {
         let wesl = include_str!("../assets/shaders/cloud.wesl");
         // Fully opaque at density 1, whatever the noise says.
-        assert!(wesl.contains("alpha = max(alpha, step(OPAQUE_FROM, density));"));
+        assert!(
+            wesl.contains("if density >= OPAQUE_FROM {\n        return vec4<f32>(color, 1.0);")
+        );
         // Placed at the fly's view depth, under it; several octaves of the shared noise.
         assert!(wesl.contains("vec4<f32>(0.0, 0.0, -cloud.state.y, 1.0)"));
         // At any density, it draws over everything (the near plane) but the fly's hole

@@ -330,8 +330,12 @@ pub(crate) fn apply_globe_flight(
         *camera = want_camera;
     }
     if let Some(mut context) = context {
-        context.camera_distance_km = Some(eye.length());
-        context.camera_direction = Some(eye.normalize().as_vec3().to_array());
+        let distance = Some(eye.length());
+        let direction = Some(eye.normalize().as_vec3().to_array());
+        if context.camera_distance_km != distance || context.camera_direction != direction {
+            context.camera_distance_km = distance;
+            context.camera_direction = direction;
+        }
     }
 
     // The fly: held at its share of the view, banked by its turn rate (the signed turn of the

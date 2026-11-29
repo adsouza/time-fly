@@ -13,9 +13,10 @@
 //!   ([`REPLACE_EXTRA_HELD_FRAMES`]).
 //!   A removed one despawns everything and drops every handle, so the GPU memory goes back to
 //!   where it was.
-//! - **Patches.** Every frame, [`select_patches`] runs for the region camera, in region-local
-//!   f64 (ruling R-P1), by its height above the ground under it ([`ground_under_m`], also the
-//!   shader's morph term, `TerrainParams.origin.z`); the patches are drawn in render space
+//! - **Patches.** When the camera position or terrain changes, [`select_patches_into`] selects
+//!   in region-local f64 (ruling R-P1), by the camera's height above the ground under it
+//!   ([`ground_under_m`], also the shader's morph term, `TerrainParams.origin.z`).
+//!   The patches are drawn in render space
 //!   (`crate::render_origin`): the buffer carries the render origin's cells and the
 //!   render-space camera, and the patches' bounds are render-space. Patch `i` goes into
 //!   buffer slot `i`, drawn by the pool entity whose [`MeshTag`] is `i`. The pool only grows, in
@@ -43,16 +44,16 @@ use bevy::render::render_resource::BufferUsages;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::detail::DETAIL_MAX_AMPLITUDE_M;
-use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, select_patches};
+use timefly_core::terrain::{LodSettings, PATCH_QUADS, Patch, drawn_ground_m, select_patches_into};
 use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
 use material::{
-    PatchInstance, TerrainExtension, TerrainLook, TerrainMaterial, TerrainParams,
-    add_terrain_shaders, ecology_image, height_image, palette_image, patch_instances,
-    surface_image, terrain_buffer_bytes, terrain_look, water_image,
+    PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension, TerrainLook, TerrainMaterial,
+    TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
+    surface_image, terrain_buffer_bytes, terrain_look, water_image, write_patch_slots,
 };
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
@@ -60,7 +61,7 @@ use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, 
 /// layers 0–3).
 pub const TERRAIN_LAYER: usize = 4;
 /// The most patches drawn at once: the patch buffer's slots and the pool's ceiling. Above
-/// [`select_patches`]' worst case for any camera over the region from half a metre above the
+/// [`select_patches_into`]' worst case for any camera over the region from half a metre above the
 /// ground up (`the_patch_budget_holds_over_a_sweep`; M4 Task 2's twenty levels of 16 quads,
 /// ruling R2-3; the worst sweep selects 1,258; was 640 at M3's ten levels).
 pub const MAX_TERRAIN_PATCHES: usize = 1_344;
@@ -172,6 +173,7 @@ pub struct TerrainScene {
     pub height_range_m: [f32; 2],
     /// Pool entities by slot.
     pub pool: Vec<Entity>,
+    patch_cache: PatchCache,
     pub camera: Entity,
     pub sun: Entity,
     /// Whether a frame needing more than [`MAX_TERRAIN_PATCHES`] was already reported.
@@ -238,7 +240,7 @@ impl TerrainScene {
 }
 
 /// One frame's patches: what goes into the buffer and onto the pool.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct PatchPlan {
     /// Buffer slots in order; at most [`MAX_TERRAIN_PATCHES`].
     pub instances: Vec<PatchInstance>,
@@ -248,6 +250,66 @@ pub struct PatchPlan {
     pub pool_len: usize,
     /// Selected patches that did not fit (zero unless the selection exceeds the ceiling).
     pub dropped: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct PatchInputs {
+    camera_m: DVec3,
+    origin: RenderOrigin,
+    settings: LodSettings,
+    height_range_m: [f32; 2],
+}
+
+#[derive(Debug, Default)]
+struct PatchCache {
+    inputs: Option<PatchInputs>,
+    ground_m: f64,
+    selected: Vec<Patch>,
+    scratch: Vec<Patch>,
+    plan: PatchPlan,
+    header: Option<TerrainParams>,
+    visible: Option<bool>,
+}
+
+impl PatchCache {
+    /// Updates the plan in place and reports whether its slots and bounds changed.
+    fn replan(&mut self, inputs: PatchInputs, ground_m: f64, current_pool: usize) -> (bool, bool) {
+        let PatchInputs {
+            camera_m,
+            origin,
+            settings,
+            height_range_m,
+        } = inputs;
+        self.plan.dropped = select_nearest(camera_m, ground_m, &settings, &mut self.scratch);
+        let slots_changed = self.scratch != self.selected
+            || self.inputs.is_none_or(|last| last.settings != settings);
+        if slots_changed {
+            std::mem::swap(&mut self.selected, &mut self.scratch);
+            self.plan.instances.clear();
+            self.plan
+                .instances
+                .extend(self.selected.iter().map(|p| patch_instance(p, &settings)));
+        }
+        let bounds_changed = slots_changed
+            || self.inputs.is_none_or(|last| {
+                last.camera_m.x != camera_m.x
+                    || last.camera_m.z != camera_m.z
+                    || last.origin != origin
+                    || last.height_range_m != height_range_m
+            });
+        if bounds_changed {
+            self.plan.bounds.clear();
+            self.plan.bounds.extend(
+                self.selected
+                    .iter()
+                    .map(|p| patch_bounds(p, height_range_m, camera_m, &origin)),
+            );
+        }
+        self.plan.pool_len = pool_len(current_pool, self.selected.len());
+        self.inputs = Some(inputs);
+        self.ground_m = ground_m;
+        (slots_changed, bounds_changed)
+    }
 }
 
 /// The pool size for `needed` patches when it holds `current`: never smaller than now, grown to
@@ -298,7 +360,27 @@ pub fn plan_patches(
     height_range_m: [f32; 2],
     current_pool: usize,
 ) -> PatchPlan {
-    let mut patches = select_patches(camera_m, ground_m, settings);
+    let mut cache = PatchCache::default();
+    cache.replan(
+        PatchInputs {
+            camera_m,
+            origin: *origin,
+            settings: *settings,
+            height_range_m,
+        },
+        ground_m,
+        current_pool,
+    );
+    cache.plan
+}
+
+fn select_nearest(
+    camera_m: DVec3,
+    ground_m: f64,
+    settings: &LodSettings,
+    patches: &mut Vec<Patch>,
+) -> usize {
+    select_patches_into(camera_m, ground_m, settings, patches);
     let dropped = patches.len().saturating_sub(MAX_TERRAIN_PATCHES);
     if dropped > 0 {
         // Keep the nearest: the farthest patches matter least.
@@ -313,15 +395,7 @@ pub fn plan_patches(
         patches.sort_by(|a, b| distance(a).total_cmp(&distance(b)));
         patches.truncate(MAX_TERRAIN_PATCHES);
     }
-    PatchPlan {
-        instances: patch_instances(&patches, settings),
-        bounds: patches
-            .iter()
-            .map(|p| patch_bounds(p, height_range_m, camera_m, origin))
-            .collect(),
-        pool_len: pool_len(current_pool, patches.len()),
-        dropped,
-    }
+    dropped
 }
 
 /// The ground under a camera at region-local `camera_m`, which the terrain selects and morphs by
@@ -541,7 +615,7 @@ fn sync_terrain_scene(
 ) {
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
-    if let Some(scene) = scene.as_deref_mut() {
+    if let Some(scene) = scene.as_mut().filter(|s| s.fields_pending()) {
         advance_replace(scene, &mut images, &mut materials, options);
     }
     let action = match scene_action(
@@ -633,6 +707,7 @@ fn build_scene(
         params,
         height_range_m,
         pool: Vec::new(),
+        patch_cache: PatchCache::default(),
         camera,
         sun,
         overflow_reported: false,
@@ -696,6 +771,8 @@ fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &
     let water = Box::new([water_image(&grid.inner), water_image(&grid.apron)]);
     free_rivers(grid);
     scene.grid = grid.clone();
+    // The same camera point can have a different ground height in the replacement grid.
+    scene.patch_cache.inputs = None;
     scene.staged = Staged::Water(water);
     debug!("terrain water released; the new water follows next frame, then the heights");
 }
@@ -798,16 +875,43 @@ fn update_patches(
     };
     // The camera's transform is in render space; selection is region-local.
     let camera = camera.translation;
-    let local = origin.to_local(camera);
-    let ground_m = ground_under_m(&scene.grid, local);
-    let plan = plan_patches(
-        local,
-        ground_m,
-        &origin,
-        &scene.settings,
-        scene.height_range_m,
-        scene.pool.len(),
-    );
+    let inputs = PatchInputs {
+        camera_m: origin.to_local(camera),
+        origin: *origin,
+        settings: scene.settings,
+        height_range_m: scene.height_range_m,
+    };
+    let cached = &scene.patch_cache;
+    let geometry_changed = cached.inputs != Some(inputs);
+    let ground_m = if cached.inputs.is_some_and(|last| {
+        last.camera_m.x == inputs.camera_m.x && last.camera_m.z == inputs.camera_m.z
+    }) {
+        cached.ground_m
+    } else {
+        ground_under_m(&scene.grid, inputs.camera_m)
+    };
+    let params = scene
+        .params
+        .with_origin(origin.cells(&scene.settings))
+        .with_camera(camera)
+        .with_ground(ground_m as f32)
+        .with_wireframe(settings.wireframe)
+        .with_fog(&fly_view_ranges(fly.as_deref()));
+    let header_changed = cached.header != Some(params);
+    let visibility_changed = cached.visible != Some(settings.visible);
+    if !geometry_changed && !header_changed && !visibility_changed {
+        return;
+    }
+
+    let scene = &mut *scene;
+    let cached = &mut scene.patch_cache;
+    let previous_slots = cached.plan.instances.len();
+    let (slots_changed, bounds_changed) = if geometry_changed {
+        cached.replan(inputs, ground_m, scene.pool.len())
+    } else {
+        (false, false)
+    };
+    let plan = &cached.plan;
     if plan.dropped > 0 && !scene.overflow_reported {
         scene.overflow_reported = true;
         warn!(
@@ -816,23 +920,24 @@ fn update_patches(
             "more terrain patches selected than the pool holds; the farthest are not drawn"
         );
     }
-
-    let params = scene
-        .params
-        .with_origin(origin.cells(&scene.settings))
-        .with_camera(camera)
-        .with_ground(ground_m as f32)
-        .with_wireframe(settings.wireframe)
-        .with_fog(&fly_view_ranges(fly.as_deref()));
-    if let Some(mut buffer) = buffers.get_mut(&scene.buffer)
+    if (header_changed || slots_changed)
+        && let Some(mut buffer) = buffers.get_mut(&scene.buffer)
         && let Some(data) = buffer.cast_slice_mut::<u8>()
     {
-        data.copy_from_slice(&terrain_buffer_bytes(
-            &params,
-            &plan.instances,
-            MAX_TERRAIN_PATCHES,
-        ));
+        let (header, slots) = data.split_at_mut(TERRAIN_PARAMS_BYTES);
+        if header_changed {
+            header.copy_from_slice(bytemuck::bytes_of(&params));
+            cached.header = Some(params);
+        }
+        if slots_changed {
+            write_patch_slots(slots, &plan.instances, previous_slots);
+        }
     }
+    let visibility_changed = visibility_changed || previous_slots != plan.instances.len();
+    if !bounds_changed && !visibility_changed {
+        return;
+    }
+    cached.visible = Some(settings.visible);
 
     let shown = |slot: usize| {
         if settings.visible && slot < plan.instances.len() {
@@ -844,8 +949,12 @@ fn update_patches(
     let bounds = |slot: usize| plan.bounds.get(slot).copied().unwrap_or_default();
     for (patch, mut visibility, mut aabb) in &mut patches {
         let slot = patch.slot as usize;
-        visibility.set_if_neq(shown(slot));
-        aabb.set_if_neq(bounds(slot));
+        if visibility_changed {
+            visibility.set_if_neq(shown(slot));
+        }
+        if bounds_changed {
+            aabb.set_if_neq(bounds(slot));
+        }
     }
     let grown = scene.pool.len()..plan.pool_len;
     if !grown.is_empty() {

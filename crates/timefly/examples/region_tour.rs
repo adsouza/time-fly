@@ -169,7 +169,7 @@ use timefly::bench::gpu_frame_line;
 use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
-use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime, GpuTimePlugin};
 use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
 };
@@ -1877,10 +1877,15 @@ fn main() -> AppExit {
         );
     }
     if mode == Mode::Time {
-        app.add_systems(Startup, uncap_frames).add_systems(
-            Update,
-            tour.after(FlySystems::Step).before(FlySystems::Apply),
-        );
+        app.add_plugins(GpuTimePlugin)
+            .add_systems(Startup, uncap_frames)
+            .add_systems(
+                Update,
+                (
+                    tour.after(FlySystems::Step).before(FlySystems::Apply),
+                    record_gpu_frames,
+                ),
+            );
     } else if let Mode::Dive { backspace } = mode {
         app.insert_resource(DiveTour {
             region,
@@ -1960,10 +1965,7 @@ fn main() -> AppExit {
         skim_shots: 0,
         bumps: 0,
     })
-    .add_systems(
-        Update,
-        (render_offscreen, record_gpu_frames, record_patches),
-    )
+    .add_systems(Update, (render_offscreen, record_patches))
     .add_systems(Update, pin_cloud.after(NavigationSystems));
     let exit = app.run();
     session.finish(&exit);

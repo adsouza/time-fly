@@ -228,6 +228,18 @@ impl Patch {
 /// the module docs for the rule.
 pub fn select_patches(camera_m: DVec3, ground_m: f64, settings: &LodSettings) -> Vec<Patch> {
     let mut out = Vec::new();
+    select_patches_into(camera_m, ground_m, settings, &mut out);
+    out
+}
+
+/// Replaces the selected patches while retaining the output vector's allocation.
+pub fn select_patches_into(
+    camera_m: DVec3,
+    ground_m: f64,
+    settings: &LodSettings,
+    out: &mut Vec<Patch>,
+) {
+    out.clear();
     let half = settings.extent_m() / 2.0;
     select_node(
         DVec2::new(camera_m.x, camera_m.z),
@@ -235,9 +247,8 @@ pub fn select_patches(camera_m: DVec3, ground_m: f64, settings: &LodSettings) ->
         settings,
         [-half, -half],
         settings.levels.max(1) - 1,
-        &mut out,
+        out,
     );
-    out
 }
 
 /// The distance metric's vertical term: the camera's height above the ground under it, never

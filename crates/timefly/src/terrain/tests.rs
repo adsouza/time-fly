@@ -3,13 +3,14 @@ use std::collections::BTreeSet;
 use bevy::asset::AssetPlugin;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
-use timefly_core::terrain::{curvature_drop_m, morph_vertex};
+use timefly_core::terrain::{curvature_drop_m, morph_vertex, select_patches};
 use timefly_core::worldgen::frame::RegionFrame;
 use timefly_core::worldgen::generate::{Field, RegionSpec};
 use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 use super::*;
 use crate::globe::GlobeCamera;
+use material::patch_instances;
 use view::TerrainSun;
 
 /// Heights that vary on every axis: a tilted plane plus ripples, about −500 to 2,500 m.
@@ -349,6 +350,73 @@ fn cameras(app: &mut App) -> (bool, bool, bool, bool) {
         .map(|(c, u)| (c.is_active, u))
         .unwrap_or((false, false));
     (gc, gu, rc, ru)
+}
+
+#[test]
+fn stationary_patch_pool_updates_only_changed_inputs() {
+    let mut app = pool_app();
+    enter(&mut app, &grid());
+    app.update();
+    set_camera(&mut app, Vec3::new(0.0, 3_000.0, 0.0));
+    app.update();
+    app.update();
+
+    let scene = app.world().resource::<TerrainScene>();
+    let handle = scene.buffer.clone();
+    let selected = scene.patch_cache.plan.instances.len();
+    let buffer_bytes = |app: &App| {
+        app.world()
+            .resource::<Assets<ShaderBuffer>>()
+            .get(&handle)
+            .unwrap()
+            .cast_slice::<u8>()
+            .unwrap()
+            .to_vec()
+    };
+    let mut cursor = app
+        .world()
+        .resource::<Messages<AssetEvent<ShaderBuffer>>>()
+        .get_cursor_current();
+    let initial = buffer_bytes(&app);
+    let entities = patch_entities(&mut app);
+    app.update();
+    app.update();
+    assert!(
+        cursor
+            .read(app.world().resource::<Messages<AssetEvent<ShaderBuffer>>>())
+            .next()
+            .is_none()
+    );
+
+    app.world_mut().resource_mut::<TerrainSettings>().wireframe = true;
+    app.update();
+    let wireframe = buffer_bytes(&app);
+    assert_ne!(
+        &initial[..TERRAIN_PARAMS_BYTES],
+        &wireframe[..TERRAIN_PARAMS_BYTES]
+    );
+    assert_eq!(
+        &initial[TERRAIN_PARAMS_BYTES..],
+        &wireframe[TERRAIN_PARAMS_BYTES..]
+    );
+
+    app.world_mut().resource_mut::<TerrainSettings>().visible = false;
+    app.update();
+    assert!(shown_slots(&mut app).is_empty());
+    assert_eq!(buffer_bytes(&app), wireframe);
+    app.world_mut().resource_mut::<TerrainSettings>().visible = true;
+    app.update();
+    assert_eq!(shown_slots(&mut app).len(), selected);
+
+    // At altitude the pool keeps its entities but the unused buffer slots are cleared.
+    set_camera(&mut app, Vec3::new(0.0, 500_000.0, 0.0));
+    app.update();
+    let remaining = shown_slots(&mut app).len();
+    assert!(remaining < selected);
+    assert_eq!(patch_entities(&mut app), entities);
+    let bytes = buffer_bytes(&app);
+    let first_spare = TERRAIN_PARAMS_BYTES + remaining * material::PATCH_INSTANCE_BYTES;
+    assert!(bytes[first_spare..].iter().all(|&byte| byte == 0));
 }
 
 #[test]

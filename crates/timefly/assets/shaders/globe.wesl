@@ -363,10 +363,13 @@ fn ocean_value(e: f32) -> f32 {
 fn shell_elevation(d: vec3<f32>) -> f32 {
     let w = params.endpoint.z;
     let sa = textureSampleLevel(frame_a, sampler_a, d, 0.0).rg;
-    let sb = textureSampleLevel(frame_b, sampler_b, d, 0.0).rg;
     let ea = sa.x - params.endpoint.x;
-    let eb = sb.x - params.endpoint.y;
     let a = select(ea, ocean_value(ea), sa.y > 0.5);
+    if w <= 0.0 {
+        return a;
+    }
+    let sb = textureSampleLevel(frame_b, sampler_b, d, 0.0).rg;
+    let eb = sb.x - params.endpoint.y;
     let b = select(eb, ocean_value(eb), sb.y > 0.5);
     return mix(a, b, w);
 }
@@ -400,6 +403,9 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
 // (topography m, land fraction, ice fraction), coverage blended between the two snapshots.
 fn recent_sample(d: vec3<f32>) -> vec3<f32> {
     let a = textureSampleLevel(frame_a, sampler_a, d, 0.0).rgb;
+    if params.endpoint.z <= 0.0 {
+        return a;
+    }
     let b = textureSampleLevel(frame_b, sampler_b, d, 0.0).rgb;
     return mix(a, b, params.endpoint.z);
 }
