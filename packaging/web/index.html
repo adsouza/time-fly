@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    function logTimeFlyStartup(stage, elapsed) {
+      console.info(`[Time Fly startup] startup_stage="${stage}" elapsed_ms=${Math.round(elapsed)}`);
+    }
+    logTimeFlyStartup("HTML first script", performance.now());
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time Fly</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -15,19 +21,108 @@
       height: 100% !important;
       touch-action: none;
     }
-    #startup { padding: 1.5rem; margin: 0; }
+    #startup {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: #101c28;
+    }
+    #startup > div { width: min(100%, 20rem); }
+    #startup p { margin: 0 0 0.5rem; }
+    #startup progress { width: 100%; accent-color: #87c8f5; }
   </style>
 </head>
 <body>
-  <p id="startup" role="status">Loading Time Fly…</p>
+  <div id="startup">
+    <div>
+      <p id="startup-status" role="status">Loading Time Fly…</p>
+      <progress aria-labelledby="startup-status"></progress>
+    </div>
+  </div>
   <script type="module">
-    const status = document.getElementById("startup");
+    const overlay = document.getElementById("startup");
+    const status = document.getElementById("startup-status");
+    const wasmUrl = new URL("./timefly_bg.wasm", import.meta.url).href;
+    const wasmStage = "WebAssembly download and startup";
+    let stage;
+    let startedAt;
+    let wasmResponseEnd;
+    let resourceObserver;
+    let failed = false;
+
+    function downloadFinished(entry) {
+      if (stage !== wasmStage || wasmResponseEnd !== undefined || !entry?.responseEnd) return;
+      wasmResponseEnd = entry.responseEnd;
+      logTimeFlyStartup("WebAssembly download", entry.duration);
+      status.textContent = "Starting the game engine…";
+    }
+
+    function finishStage(now) {
+      if (!stage) return;
+      if (stage === wasmStage) {
+        // Rust can start before the observer callback is delivered.
+        downloadFinished(performance.getEntriesByName(wasmUrl, "resource").at(-1));
+        resourceObserver?.disconnect();
+        if (wasmResponseEnd !== undefined) {
+          logTimeFlyStartup("WebAssembly finalization", Math.max(0, now - wasmResponseEnd));
+          return;
+        }
+      }
+      logTimeFlyStartup(stage, now - startedAt);
+    }
+
+    function advance(nextStage, message) {
+      const now = performance.now();
+      finishStage(now);
+      stage = nextStage;
+      startedAt = now;
+      if (message) status.textContent = message;
+    }
+
+    function removeOverlay() {
+      overlay.remove();
+      delete globalThis.timeFlyStartup;
+    }
+
+    globalThis.timeFlyStartup = {
+      advance,
+      handoff() {
+        advance(undefined, "Loading Earth’s history…");
+        requestAnimationFrame(() => {
+          if (!failed) removeOverlay();
+        });
+      },
+      stop() {
+        advance();
+        removeOverlay();
+      },
+      fail() {
+        failed = true;
+        advance(undefined, "Time Fly could not start. Reload the page to try again.");
+        overlay.querySelector("progress")?.remove();
+      },
+    };
+
+    const navigation = performance.getEntriesByType("navigation")[0];
+    if (navigation?.responseEnd) logTimeFlyStartup("HTML response", navigation.responseEnd);
+    advance("JavaScript bindings", "Loading game code…");
     try {
       const { default: init } = await import("./timefly.js");
+      advance(wasmStage, "Downloading the game engine…");
+      if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes("resource")) {
+        resourceObserver = new PerformanceObserver(list => {
+          downloadFinished(list.getEntriesByName(wasmUrl).at(-1));
+        });
+        resourceObserver.observe({ type: "resource" });
+      }
       await init();
-      status.remove();
+      // A previously cached build may lack the HTML-to-Bevy handoff.
+      if (stage === wasmStage) globalThis.timeFlyStartup.stop();
     } catch (error) {
-      status.textContent = "Time Fly could not start. Reload the page to try again.";
+      globalThis.timeFlyStartup?.fail();
       console.error(error);
     }
   </script>
