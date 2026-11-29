@@ -547,7 +547,8 @@ impl NavPhase {
 }
 
 /// A time change seen while flying: the new snapshot, where the camera's crust lies then, and
-/// the camera's height above the drawn surface (`blended_surface_m`: the ground or the water).
+/// the camera's height above the drawn surface (`flight_surface_m`: the drawn ground, relief
+/// included, or the water).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct TimeChange {
     pub to: YearsBp,

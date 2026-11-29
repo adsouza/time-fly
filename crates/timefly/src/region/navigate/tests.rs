@@ -3179,3 +3179,57 @@ fn navigation_moves_floor_on_the_drawn_ground() {
         assert!(y >= floor - 1e-6, "{action:?}: {y} under {floor}");
     }
 }
+
+/// Pre-merge check (the re-review's note): a hop's return to the fly's height counts its
+/// arrival over the same drawn floor the fly is held on. Returning to 0.5 m over a spot whose
+/// drawn relief stands more than `RETURNED_M` above the blended surface, the end finishes once
+/// the fly is down (and the cloud clear), well before `HOP_END_MAX_S`.
+#[test]
+fn a_hops_return_over_relief_arrives_promptly() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let centre = RenderDir(ON_PLATE);
+    let g = rough_grid(centre, YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    // The hazard: the drawn floor stands more than a metre over the blended surface here.
+    let at = relief_above(&g, 1.2);
+    let drawn = flight_surface_m(&g, &LodSettings::region(), at.x, at.z);
+    let blended = f64::from(blended_surface_m(&g, at.x, at.z));
+    assert!(drawn - blended > 1.2, "{} m of relief", drawn - blended);
+    // A hop that swapped under the cloud, the fly 200 m up, returning to its 0.5 m.
+    app.world_mut().resource_mut::<FlyState>().pos_m = DVec3::new(at.x, drawn + 200.0, at.z);
+    app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+        centre,
+        edge: HopEdge { axis: 0, side: 1.0 },
+        lift_from_agl_m: FLY_CLEARANCE_M,
+        swapped: true,
+        elapsed_s: 0.0,
+        lift: 1.0,
+        failed: false,
+        turned_back: false,
+    };
+    let mut t = 0.0;
+    while phase(&app) != NavPhase::Flying {
+        app.update();
+        t += STEP.as_secs_f32();
+        assert!(t < 60.0, "{:?}", phase(&app));
+    }
+    let y = app.world().resource::<FlyState>().pos_m.y;
+    assert!(
+        (y - (drawn + f64::from(FLY_CLEARANCE_M))).abs() <= f64::from(RETURNED_M_FOR_TESTS),
+        "ended at {y}, for {} over the drawn ground",
+        drawn + f64::from(FLY_CLEARANCE_M)
+    );
+    println!(
+        "returned over {:.2} m of relief in {t:.1} s",
+        drawn - blended
+    );
+    assert!(
+        t < HOP_END_MAX_S - 5.0,
+        "{t} s against the cap {HOP_END_MAX_S} s"
+    );
+}
+
+/// `phase`'s private `RETURNED_M`, the return's arrival band (m).
+const RETURNED_M_FOR_TESTS: f32 = 1.0;

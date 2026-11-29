@@ -53,7 +53,6 @@ use timefly_core::globe::{
     ranking_surface_km,
 };
 use timefly_core::surface::{FrameSelection, Timeline};
-use timefly_core::terrain::blended_surface_m;
 use tracing::instrument;
 
 use super::frames::FrameCache;
@@ -457,7 +456,7 @@ fn gather_time_change(
         return None;
     }
     let (x, z) = (fly.pos_m.x, fly.pos_m.z);
-    let ground = blended_surface_m(&region.grid, x, z);
+    let ground = surface_m(&region.grid, x, z);
     let camera_dir = region.frame.local_to_dir(x, z);
     let carried = globe.and_then(|g| {
         let ranker = SurfaceRanker::new(&g.timeline, &g.crust, snapshot, |slot| {
@@ -583,7 +582,7 @@ fn navigate(
         .or(region.map(|r| &r.grid));
     let shown_frame = shown_grid.map(|g| g.spec.frame());
     let p = flies.fly.pos_m;
-    let ground_m = shown_grid.map_or(0.0, |g| blended_surface_m(g, p.x, p.z));
+    let ground_m = shown_grid.map_or(0.0, |g| surface_m(g, p.x, p.z));
 
     // The slider waits during a transition: a change since last frame is queued and put back.
     let (held, slider) = hold_slider(nav.phase.holds_time(), time.years, nav.slider);
@@ -794,7 +793,7 @@ fn apply_action(
         }
         NavAction::PlaceAfterChange { agl_m } => {
             if let Some(region) = region {
-                let ground = blended_surface_m(&region.grid, 0.0, 0.0);
+                let ground = surface_m(&region.grid, 0.0, 0.0);
                 let y = f64::from((ground + agl_m).min(CAMERA_CEILING_M)).max(fly_floor_m(
                     Some(region),
                     0.0,
@@ -886,7 +885,7 @@ fn apply_action(
             };
             let p = flies.fly.pos_m;
             let (q, yaw) = carry_pose(&old.frame, &new.frame, p, flies.fly.yaw);
-            let ground = blended_surface_m(&new.grid, q.x, q.z);
+            let ground = surface_m(&new.grid, q.x, q.z);
             let y = (f64::from(ground) + (p.y - f64::from(ease.ground_m)))
                 .min(f64::from(CAMERA_CEILING_M))
                 .max(f64::from(ground + NAV_FLOOR_M));
@@ -923,8 +922,7 @@ fn apply_action(
             // or along the edge, would face out).
             fly.yaw = yaw;
             if let Some(region) = region {
-                let ground =
-                    blended_surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
+                let ground = surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
                 fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
             flies.clearance.pending = true;
@@ -940,8 +938,7 @@ fn apply_action(
             fly.pos_m.x = f64::from(pos_m.x);
             fly.pos_m.z = f64::from(pos_m.y);
             if let Some(region) = region {
-                let ground =
-                    blended_surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
+                let ground = surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
                 fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
             flies.clearance.pending = true;
@@ -979,6 +976,15 @@ fn fly_floor_m(region: Option<&ActiveRegion>, x: f64, z: f64, ground_m: f32) -> 
         flight_surface_m(&r.grid, &timefly_core::terrain::LodSettings::region(), x, z)
     });
     surface + f64::from(FLY_CLEARANCE_M)
+}
+
+/// The surface navigation reckons the region's fly's height over (pre-merge check, M4 Task 11):
+/// the one the fly flies over and is floored on ([`flight_surface_m`]: LOD 0's drawn ground
+/// with its detail relief, or the water), so a height kept or returned to (a snapshot change's,
+/// a hop's) means the same over relief as the fly's own floor does, and a hop's return can
+/// arrive at a height its floor allows.
+fn surface_m(grid: &timefly_core::worldgen::generate::RegionGrid, x: f64, z: f64) -> f32 {
+    flight_surface_m(grid, &timefly_core::terrain::LodSettings::region(), x, z) as f32
 }
 
 /// Resets the region chase camera's smoothing, so it starts at the new pose.

@@ -404,8 +404,8 @@ pub fn fly_speed(agl_m: f32) -> f32 {
 }
 
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
-/// floor: the region's [`blended_surface_m`] (the ground, or the water standing over it; sea
-/// level is `y = 0`). See the module docs for the rules. The position moves in f64; the
+/// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water
+/// standing over it; sea level is `y = 0`). See the module docs for the rules. The position moves in f64; the
 /// direction and speed are worked out in f32.
 pub fn fly_step(
     state: FlyState,
