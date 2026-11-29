@@ -14,12 +14,12 @@ pub const CHASE_FLY_BELOW_CENTRE_DEG: f64 = 5.0;
 pub const CHASE_START_LOOK_DEG: f64 = CHASE_ELEVATION_DEG - CHASE_FLY_BELOW_CENTRE_DEG;
 /// The globe chase's look-down pitch at and below [`DIVE_ALTITUDE_KM`] (degrees), tuned so the
 /// ground under the fly fills at least the lower two-thirds of the frame there, landscape or
-/// portrait (controller ruling, Task 4 fix round 1; the horizon dips about 38° from the eye).
-pub const GLOBE_CHASE_DIVE_LOOK_DEG: f64 = 50.0;
+/// portrait.
+pub const GLOBE_CHASE_DIVE_LOOK_DEG: f64 = 58.0;
 /// The lowest the globe's chase eye may sit above the fly's horizon (degrees): the region's
 /// [`CHASE_ELEVATION_DEG`]. A drag moves the eye and the look together, so at and below
-/// [`DIVE_ALTITUDE_KM`] a drag up stops with the view looking 15° down, the region's start look;
-/// higher it stops steeper, up to 33.8° at the top ([`CHASE_GLOBE_TOP_PITCH_DEG`] − 50°). Lower,
+/// [`DIVE_ALTITUDE_KM`] a drag up stops with the view looking 15° down, the region's start look.
+/// It stops at 35° at the top. Lower,
 /// a fly descending nose down shows the eye its wings edge-on (M3 Task 14:
 /// below about 15°; 2° of wing at the old floor of 5°, `creature`'s edge-on test).
 pub const GLOBE_CHASE_MIN_ELEVATION_DEG: f64 = CHASE_ELEVATION_DEG;
@@ -31,7 +31,7 @@ pub const GLOBE_CHASE_DIVE_ELEVATION_DEG: f64 =
 /// The globe chase eye's elevation at [`GLOBE_MAX_ALTITUDE_KM`] (degrees), owner's choice
 /// "A: globe centred" (M3 Task 14): behind the fly, never overhead, and high enough that the
 /// globe is behind the fly. From an eye at elevation `E` behind a fly at radius `r` the fly is
-/// seen over the globe only when `r·cos E < R`, 64° at the top; at 70° the fly sits over the
+/// seen over the globe only when `r·cos E < R`; at 70° the fly sits over the
 /// globe's upper part, and the look ([`CHASE_GLOBE_TOP_PITCH_DEG`]) centres the whole globe.
 pub const GLOBE_CHASE_TOP_ELEVATION_DEG: f64 = 70.0;
 /// The highest a drag may raise the globe's chase eye (degrees): still behind the fly.
@@ -167,7 +167,7 @@ pub fn globe_chase_distance_km(altitude_km: f64) -> f64 {
 /// a drag down little room).
 pub fn globe_look_offset_range(altitude_km: f64) -> (f64, f64) {
     // |eye|² = r² + 2·r·d·sin(e) + d² for the eye at elevation e, distance d behind a fly at
-    // radius r: the 3R cap bounds sin(e).
+    // radius r: the camera distance cap bounds sin(e).
     let r = EARTH_RADIUS_KM + altitude_km;
     let d = globe_chase_distance_km(altitude_km);
     let cap = GLOBE_MAX_CAMERA_DISTANCE_KM;
@@ -471,13 +471,14 @@ mod tests {
         let mid = ((lo + hi) / 2.0).exp();
         let half = (dive + CHASE_GLOBE_TOP_PITCH_DEG) / 2.0;
         assert!((globe_look_pitch_deg(mid) - half).abs() < 1e-9);
-        // The eye rises from the dive's 55° to the top's 70° on the same curve: behind the fly
+        // The eye rises from the dive to the top on the same curve: behind the fly
         // at every altitude, never overhead.
         let elevation = globe_chase_elevation_deg;
         assert!((elevation(GLOBE_MIN_ALTITUDE_KM) - GLOBE_CHASE_DIVE_ELEVATION_DEG).abs() < 1e-12);
-        assert!((elevation(DIVE_ALTITUDE_KM) - 55.0).abs() < 1e-12);
+        assert!((elevation(DIVE_ALTITUDE_KM) - GLOBE_CHASE_DIVE_ELEVATION_DEG).abs() < 1e-12);
         assert!((elevation(GLOBE_MAX_ALTITUDE_KM) - GLOBE_CHASE_TOP_ELEVATION_DEG).abs() < 1e-12);
-        assert!((elevation(mid) - (55.0 + GLOBE_CHASE_TOP_ELEVATION_DEG) / 2.0).abs() < 1e-9);
+        let half_elevation = (GLOBE_CHASE_DIVE_ELEVATION_DEG + GLOBE_CHASE_TOP_ELEVATION_DEG) / 2.0;
+        assert!((elevation(mid) - half_elevation).abs() < 1e-9);
         // At the dive the fly sits 5° below the centre, as in a region; at the top above it,
         // where the look centres the globe.
         assert!(
@@ -501,7 +502,7 @@ mod tests {
             assert!(low < 0.0 && high >= 0.0, "{alt} km: {low}..{high}");
             let base = globe_chase_elevation_deg(alt);
             assert!(
-                (55.0..=GLOBE_CHASE_TOP_ELEVATION_DEG).contains(&base),
+                (GLOBE_CHASE_DIVE_ELEVATION_DEG..=GLOBE_CHASE_TOP_ELEVATION_DEG).contains(&base),
                 "{alt}: {base}"
             );
             for mut f in flights() {
@@ -547,7 +548,7 @@ mod tests {
     }
 
     #[test]
-    fn the_camera_never_goes_past_three_radii() {
+    fn the_camera_stays_within_two_and_three_quarter_radii() {
         // 64 headings, and look pitches across the drag's whole range (and beyond, which the
         // pose clamps), at the top altitude and on the way down.
         for alt in [

@@ -2,10 +2,10 @@
 //! frame's [`NavInputs`] that returns the next [`NavPhase`] and the [`NavAction`]s for the shell.
 //!
 //! - **The dive** (§7.1). Flying down over the globe, the cloud gathers below
-//!   [`CLOUD_TOP_KM`] ([`globe_density`]). Below [`DIVE_ALTITUDE_KM`] the dive commits once: the
+//!   [`CLOUD_TOP_KM`] ([`globe_density`]). At [`DIVE_ALTITUDE_KM`] the dive commits once: the
 //!   time snaps to the nearest snapshot and the region under the fly is requested
-//!   ([`NavPhase::Diving`]). Inside the cloud the fly keeps descending, easing toward
-//!   [`GLOBE_MIN_ALTITUDE_KM`] ([`dive_drift_mps`]). When the region is active and the cloud is
+//!   ([`NavPhase::Diving`]). The fly holds at the floor inside the cloud.
+//!   When the region is active and the cloud is
 //!   exactly opaque, the views swap: the fly appears at the region's cloud base over the dive
 //!   point with its heading carried ([`NavAction::PlaceInRegion`]), then
 //!   [`NavPhase::Emerging`] eases it down to [`REGION_EMERGE_TO_M`] over [`EMERGE_S`] as the
@@ -49,11 +49,11 @@
 use bevy::math::{DVec2, DVec3, Vec2};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{
-    CLOUD_CLEAR_S, CLOUD_GATHER_S, CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, GLOBE_MAX_ALTITUDE_KM,
-    HOP_ALTITUDE_M, LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M, REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
+    CLOUD_CLEAR_S, CLOUD_GATHER_S, CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M,
+    LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M, REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
 };
 use timefly_core::flight::cloud::{globe_density, region_density};
-use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, heading_to_region_yaw};
+use timefly_core::flight::globe::heading_to_region_yaw;
 use timefly_core::flight::hop::{
     EDGE_M, carry_pose, into_field, neighbour_centre, preload_distance_m, should_preload,
 };
@@ -74,16 +74,13 @@ pub const START_TIMEOUT_S: f64 = 2.0;
 /// The climb out of a region triggers at this height above sea level (ruling P3): 1 km under the
 /// cloud base, which the eased ceiling always reaches.
 pub const CLIMB_OUT_M: f32 = (REGION_CLOUD_BASE_M - 1_000.0) as f32;
-/// The time constant (s) of the descent inside the cloud while a dive waits for its region
-/// ([`dive_drift_mps`]) *(call)*: it eases toward [`GLOBE_MIN_ALTITUDE_KM`], so the fly keeps
-/// descending and slows to a drift.
-pub const DIVE_DRIFT_S: f64 = 1.5;
+/// Seconds to descend through the cloud band if a pending dive resumes after a climb.
+const RESUME_DIVE_S: f64 = 1.5;
 
 /// A dive is called off once the fly, out of the opaque cloud (above [`DIVE_ALTITUDE_KM`]), is
 /// this far from its target along the ground (km) *(call)*: the swap puts the fly over the
 /// target, so a fly that flew off it would land in a region far from where it was; a descent
-/// then commits a new dive where it is. Out of the opaque cloud any flight covers this within
-/// a frame (the globe's speed there is about 1,000 km/s), and a climb straight up none of it.
+/// then commits a new dive where it is. A climb straight up leaves the target in place.
 pub const DIVE_LEAVE_KM: f64 = 10.0;
 
 /// Progress within this of the end counts as reaching it (frame times add up in `f32`).
@@ -204,12 +201,6 @@ pub fn emerge_height_m(elapsed_s: f32) -> f32 {
 pub fn emerge_altitude_km(elapsed_s: f32) -> f64 {
     DIVE_ALTITUDE_KM
         + (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(ease01(elapsed_s / EMERGE_S as f32))
-}
-
-/// The vertical speed (m/s, negative descends) of the fly inside the cloud while a dive waits:
-/// an exponential ease toward [`GLOBE_MIN_ALTITUDE_KM`] with time constant [`DIVE_DRIFT_S`].
-pub fn dive_drift_mps(altitude_km: f64) -> f32 {
-    (-(altitude_km - GLOBE_MIN_ALTITUDE_KM).max(0.0) * 1000.0 / DIVE_DRIFT_S) as f32
 }
 
 /// The world a fly emerges into.
@@ -639,10 +630,13 @@ pub enum NavAction {
         heading: DVec3,
         altitude_km: f64,
     },
-    /// Move the fly on screen vertically at this speed (m/s) this frame: the descent inside the
-    /// cloud, the emergence, the climb.
+    /// Move the region fly vertically at this speed (m/s) for its emergence or climb.
     EaseFly {
         vertical_mps: f32,
+    },
+    /// Set the globe fly's altitude during a terrain transition.
+    SetGlobeAltitude {
+        altitude_km: f64,
     },
     /// Request the neighbour centred here, at the region's snapshot (a newer request replaces
     /// an older one).
@@ -801,23 +795,23 @@ pub fn region_yaw(centre: RenderDir, heading: DVec3) -> f32 {
     heading_to_region_yaw(basis.center, heading, basis.north, basis.east)
 }
 
-/// The fly's vertical speed while emerging into `world`, `elapsed_s` into the emergence (this
-/// frame's end), so it follows [`emerge_height_m`] down or [`emerge_altitude_km`] up. It never
-/// moves the fly the other way: a fly already below the profile in a region (a launch region's
-/// start pose) or above it over the globe stays where it is.
-fn emerge_speed_mps(world: World, elapsed_s: f32, i: &NavInputs) -> f32 {
+/// Follow the emergence profile down in a region and up on the globe. A fly already past the
+/// current point on the profile keeps its altitude.
+fn emerge_movement(world: World, elapsed_s: f32, i: &NavInputs) -> Option<NavAction> {
     if i.dt_s <= 0.0 {
-        return 0.0;
+        return None;
     }
     match world {
         World::Region => {
-            let h = i.region_height_m;
-            (emerge_height_m(elapsed_s).min(h) - h) / i.dt_s
+            let height_m = emerge_height_m(elapsed_s);
+            (height_m < i.region_height_m).then_some(NavAction::EaseFly {
+                vertical_mps: (height_m - i.region_height_m) / i.dt_s,
+            })
         }
         World::Globe => {
-            let a = i.globe_altitude_km;
-            let to = emerge_altitude_km(elapsed_s).clamp(a, GLOBE_MAX_ALTITUDE_KM.max(a));
-            ((to - a) * 1000.0 / f64::from(i.dt_s)) as f32
+            let altitude_km = emerge_altitude_km(elapsed_s);
+            (altitude_km > i.globe_altitude_km)
+                .then_some(NavAction::SetGlobeAltitude { altitude_km })
         }
     }
 }
@@ -858,7 +852,8 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     world: World::Region,
                     elapsed_s: 0.0,
                 }
-            } else if i.region_state == RegionState::Globe && i.globe_altitude_km < DIVE_ALTITUDE_KM
+            } else if i.region_state == RegionState::Globe
+                && i.globe_altitude_km <= DIVE_ALTITUDE_KM
             {
                 let snapshot = nearest_snapshot(i.time);
                 if snapshot != i.time {
@@ -927,9 +922,13 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                 }
                 out_over_globe
             } else {
-                actions.push(NavAction::EaseFly {
-                    vertical_mps: dive_drift_mps(i.globe_altitude_km),
-                });
+                if i.globe_altitude_km > DIVE_ALTITUDE_KM && i.dt_s > 0.0 {
+                    let step_km =
+                        (CLOUD_TOP_KM - DIVE_ALTITUDE_KM) * f64::from(i.dt_s) / RESUME_DIVE_S;
+                    actions.push(NavAction::SetGlobeAltitude {
+                        altitude_km: (i.globe_altitude_km - step_km).max(DIVE_ALTITUDE_KM),
+                    });
+                }
                 NavPhase::Diving {
                     target,
                     snapshot,
@@ -945,10 +944,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             } else if world == World::Region && i.climb_key {
                 climb(i)
             } else {
-                let vertical_mps = emerge_speed_mps(world, elapsed_s, i);
-                if vertical_mps != 0.0 {
-                    actions.push(NavAction::EaseFly { vertical_mps });
-                }
+                actions.extend(emerge_movement(world, elapsed_s, i));
                 match world {
                     _ if elapsed_s < EMERGE_S as f32 => NavPhase::Emerging { world, elapsed_s },
                     World::Region => NavPhase::Flying,

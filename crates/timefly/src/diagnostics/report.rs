@@ -196,7 +196,15 @@ pub(crate) fn install_panic_hook(shared: Arc<Shared>) {
         }
         previous(info);
         #[cfg(target_arch = "wasm32")]
-        console_error_panic_hook::hook(info);
+        {
+            #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+            extern "C" {
+                #[wasm_bindgen::prelude::wasm_bindgen(js_name = failStartup)]
+                fn fail_startup();
+            }
+            fail_startup();
+            console_error_panic_hook::hook(info);
+        }
     }));
 }
 

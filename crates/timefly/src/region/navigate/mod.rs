@@ -42,8 +42,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
-use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
+use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::hop::{carry_pose, velocity_at_edges};
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
@@ -64,9 +63,10 @@ use super::{
 use crate::clock::LoadClock;
 use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
+use crate::flight_input::{FlightIntent, add_flight_input};
 use crate::fly_camera::{
     BOOST, CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
-    flight_surface_m, fly_speed, keys_to_input,
+    flight_surface_m, fly_speed,
 };
 use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook};
 use crate::plants::PlantTiles;
@@ -79,11 +79,11 @@ use timefly_core::flight::obstacles::clear_height_m;
 mod phase;
 
 pub use phase::{
-    CLIMB_OUT_M, DIVE_DRIFT_S, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT,
-    HOLD_MAX_S, HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, SNAPSHOT_FADE_S,
-    START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, World, dive_drift_mps,
-    emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe, gather_density,
-    gather_elapsed_for, hold_slider, region_yaw, same_region, step_nav,
+    CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
+    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, SNAPSHOT_FADE_S, START_TIMEOUT_S,
+    SliderHold, TURN_BACK_INSIDE_M, TimeChange, World, emerge_altitude_km, emerge_density,
+    emerge_height_m, fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider,
+    region_yaw, same_region, step_nav,
 };
 
 /// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
@@ -292,6 +292,7 @@ pub struct RegionNavigationPlugin;
 
 impl Plugin for RegionNavigationPlugin {
     fn build(&self, app: &mut App) {
+        add_flight_input(app);
         crate::clock::add_load_clock(app);
         add_cloud_density(app);
         add_placement_clearance(app);
@@ -525,7 +526,7 @@ struct NavWriters<'w> {
 struct NavWorld<'w> {
     held_camera: Option<Res<'w, crate::ui::bug_shot::HeldCamera>>,
     region_state: Res<'w, State<RegionState>>,
-    keys: Option<Res<'w, ButtonInput<KeyCode>>>,
+    intent: Res<'w, FlightIntent>,
     globe: Option<Res<'w, GlobeData>>,
     region: Option<Res<'w, ActiveRegion>>,
     frames: Option<Res<'w, FrameCache>>,
@@ -608,9 +609,7 @@ fn navigate(
     // Held at the field's edge (`FlyControls::confined`), the fly does not move out of it: what
     // the player asks for counts there on that axis, so pressing out of the edge, straight or at
     // an angle (sliding along it), still starts a hop.
-    let wish = world.keys.as_deref().map_or(Vec2::ZERO, |k| {
-        wish_mps(&keys_to_input(k), flies.fly.yaw, p.y as f32 - ground_m)
-    });
+    let wish = wish_mps(&world.intent.movement, flies.fly.yaw, p.y as f32 - ground_m);
     let velocity = velocity_at_edges(xz, measured, wish);
     let inputs = NavInputs {
         now_s,
@@ -618,10 +617,7 @@ fn navigate(
         dt_s,
         region_state: state,
         time: time.years,
-        climb_key: world
-            .keys
-            .as_ref()
-            .is_some_and(|k| k.just_pressed(LEAVE_KEY)),
+        climb_key: world.intent.leave,
         entered,
         generated: generated.map(|g| (g.spec.center, g.spec.snapshot)),
         region_centre: region.map(|r| r.frame.center),
@@ -644,10 +640,7 @@ fn navigate(
         region_vel_mps: velocity,
         neighbour: pending.map(|r| (r.frame.center, r.grid.spec.snapshot)),
         preload_failed: events.3.read().count() > 0,
-        vertical_held: world
-            .keys
-            .as_deref()
-            .is_some_and(|k| keys_to_input(k).move_local.y != 0.0),
+        vertical_held: world.intent.movement.move_local.y != 0.0,
         time_queued: nav.slider.queued.is_some(),
         fields_settling: world
             .scene
@@ -678,11 +671,7 @@ fn navigate(
     };
 
     // Apply.
-    let ease = Ease {
-        region_shown: phase.region_shown(),
-        dt_s,
-        ground_m,
-    };
+    let ease = Ease { dt_s, ground_m };
     for action in actions {
         apply_action(
             action, ease, region, pending, &mut time, &mut flies, &mut out,
@@ -754,11 +743,9 @@ fn navigate(
     }
 }
 
-/// What [`NavAction::EaseFly`] moves: the world on screen after this frame's decision, over the
-/// frame time, above the ground drawn under the region's fly.
+/// Frame time and the ground below the region fly for [`NavAction::EaseFly`].
 #[derive(Copy, Clone, Debug)]
 struct Ease {
-    region_shown: bool,
     dt_s: f32,
     ground_m: f32,
 }
@@ -836,23 +823,16 @@ fn apply_action(
             }
         }
         NavAction::EaseFly { vertical_mps } => {
-            let dy = vertical_mps * ease.dt_s;
-            if ease.region_shown {
-                let p = flies.fly.pos_m;
-                let y = (p.y + f64::from(dy))
-                    .min(f64::from(CAMERA_CEILING_M))
-                    .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
-                if y != p.y {
-                    flies.fly.pos_m.y = y;
-                }
-            } else {
-                let a = flies.flight.0.altitude_km;
-                let to = (a + f64::from(dy) / 1000.0)
-                    .clamp(GLOBE_MIN_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM.max(a));
-                if to != a {
-                    flies.flight.0.altitude_km = to;
-                }
+            let p = flies.fly.pos_m;
+            let y = (p.y + f64::from(vertical_mps * ease.dt_s))
+                .min(f64::from(CAMERA_CEILING_M))
+                .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
+            if y != p.y {
+                flies.fly.pos_m.y = y;
             }
+        }
+        NavAction::SetGlobeAltitude { altitude_km } => {
+            flies.flight.0.altitude_km = altitude_km;
         }
         NavAction::Preload(era_dir) => {
             if let Some(region) = region {
@@ -952,7 +932,7 @@ fn apply_action(
     }
 }
 
-/// The horizontal velocity (m/s, `(x, z)`) the held keys ask of the region's fly heading `yaw`,
+/// The horizontal velocity (m/s, `(x, z)`) the player asks of the region's fly heading `yaw`,
 /// `agl_m` above the ground: as [`crate::fly_camera::fly_step`] would move it, unheld.
 fn wish_mps(keys: &crate::fly_camera::KeyInput, yaw: f32, agl_m: f32) -> Vec2 {
     let m = keys.move_local;

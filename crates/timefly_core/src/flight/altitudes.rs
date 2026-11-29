@@ -2,11 +2,14 @@
 
 use crate::globe::EARTH_RADIUS_KM;
 
-pub const GLOBE_MAX_CAMERA_DISTANCE_KM: f64 = 3.0 * EARTH_RADIUS_KM;
-pub const GLOBE_MAX_ALTITUDE_KM: f64 = 1.3 * EARTH_RADIUS_KM;
+pub const GLOBE_MAX_CAMERA_DISTANCE_KM: f64 = 2.75 * EARTH_RADIUS_KM;
+/// The neutral chase eye reaches the camera limit here at 70° elevation.
+pub const GLOBE_MAX_ALTITUDE_KM: f64 = 7_552.881;
 pub const GLOBE_START_ALTITUDE_KM: f64 = GLOBE_MAX_ALTITUDE_KM;
+/// The cloud starts to gather above the altitude where the globe hands off to terrain.
 pub const CLOUD_TOP_KM: f64 = 2_500.0;
-pub const DIVE_ALTITUDE_KM: f64 = 1_200.0;
+/// The lowest globe flight altitude and the altitude where a dive commits.
+pub const DIVE_ALTITUDE_KM: f64 = 2_000.0;
 pub const GLOBE_EXAGGERATION_FULL_KM: f64 = 6_000.0;
 pub const GLOBE_EXAGGERATION_AT_CLOUD: f64 = 2.0;
 pub const REGION_CLOUD_BASE_M: f64 = 300_000.0;
@@ -35,9 +38,9 @@ pub const TRUE_SIZE_FULL_AGL_M: f64 = 10.0;
 /// ...and from this height up at M3's screen share ([`FLY_SCREEN_FRACTION`]), smooth between.
 pub const TRUE_SIZE_START_AGL_M: f64 = 30.0;
 /// The globe chase's look-down pitch at `GLOBE_MAX_ALTITUDE_KM` (M3 Task 14, owner's "A: globe
-/// centred": with the eye 70° up behind the fly, 83.8° puts the globe's centre just below the
+/// centred": with the eye 70° up behind the fly, 85° puts the globe's centre just below the
 /// view's centre and its whole outline in a 16:9 or 9:16 view, the fly over its upper part).
-pub const CHASE_GLOBE_TOP_PITCH_DEG: f64 = 83.8;
+pub const CHASE_GLOBE_TOP_PITCH_DEG: f64 = 85.0;
 pub const FLY_SCREEN_FRACTION: f64 = 0.05;
 pub const CLOUD_GATHER_S: f64 = 0.6;
 pub const CLOUD_CLEAR_S: f64 = 1.2;

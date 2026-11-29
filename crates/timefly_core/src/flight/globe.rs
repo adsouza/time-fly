@@ -12,8 +12,8 @@ use crate::globe::EARTH_RADIUS_KM;
 pub const SPEED_PER_ALTITUDE: f64 = 0.8;
 /// Boost multiplier, as in the regions.
 pub const BOOST: f64 = 4.0;
-/// The lowest altitude: half the dive altitude, inside the cloud, which the shell eases.
-pub const GLOBE_MIN_ALTITUDE_KM: f64 = DIVE_ALTITUDE_KM * 0.5;
+/// The flight floor at the terrain handoff.
+pub const GLOBE_MIN_ALTITUDE_KM: f64 = DIVE_ALTITUDE_KM;
 
 /// The fly over the globe. `dir` is a unit position and `heading` a unit tangent at it, both in
 /// the render frame.

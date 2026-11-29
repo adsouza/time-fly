@@ -42,28 +42,55 @@ fn main() -> AppExit {
 }
 
 #[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+extern "C" {
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = advanceStartup)]
+    fn advance_startup(stage: &str, message: &str);
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = finishEngineStartup)]
+    fn finish_engine_startup() -> js_sys::Promise;
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = waitForStartupPaint)]
+    fn wait_for_startup_paint() -> js_sys::Promise;
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = handoffStartup)]
+    fn handoff_startup();
+    #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopStartup)]
+    fn stop_startup();
+}
+
+#[cfg(target_arch = "wasm32")]
 fn main() -> AppExit {
     #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/favicon.js")]
     extern "C" {
         #[wasm_bindgen::prelude::wasm_bindgen(js_name = setFavicon)]
         fn set_favicon(svg: &str);
     }
-    set_favicon(include_str!(
-        "../../../packaging/linux/io.github.adsouza.TimeFly.svg"
-    ));
-    diagnostics::start_web(launch_args(), |session| {
-        wasm_bindgen_futures::spawn_local(async move {
-            if let Some(mode) = session.probe().filter(|m| m.is_headless()) {
-                diagnostics::run_headless_probe(session, mode);
-                return;
-            }
-            let gpu = timefly::gpu::probe_browser().await;
-            if gpu.can_start() {
-                let exit = timefly::app(&session).run();
-                session.finish(&exit);
-            } else {
-                timefly::gpu::stop_without_gpu(session, &gpu);
-            }
+    let engine_paint = finish_engine_startup();
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = wasm_bindgen_futures::JsFuture::from(engine_paint).await;
+        advance_startup("diagnostics session", "Starting the game session…");
+        set_favicon(include_str!(
+            "../../../packaging/linux/io.github.adsouza.TimeFly.svg"
+        ));
+        diagnostics::start_web(launch_args(), |session| {
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Some(mode) = session.probe().filter(|m| m.is_headless()) {
+                    stop_startup();
+                    diagnostics::run_headless_probe(session, mode);
+                    return;
+                }
+                advance_startup("WebGPU adapter check", "Checking graphics support…");
+                let gpu = timefly::gpu::probe_browser().await;
+                if gpu.can_start() {
+                    advance_startup("renderer startup", "Starting the renderer…");
+                    let _ = wasm_bindgen_futures::JsFuture::from(wait_for_startup_paint()).await;
+                    let exit = timefly::app(&session)
+                        .add_systems(bevy::prelude::PreStartup, handoff_startup)
+                        .run();
+                    session.finish(&exit);
+                } else {
+                    stop_startup();
+                    timefly::gpu::stop_without_gpu(session, &gpu);
+                }
+            });
         });
     });
     AppExit::Success

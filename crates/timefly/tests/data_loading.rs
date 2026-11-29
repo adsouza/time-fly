@@ -10,8 +10,12 @@ use std::time::{Duration, Instant};
 use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 use bevy::render::render_resource::{TextureFormat, TextureViewDimension};
+use bevy::render::storage::ShaderBuffer;
 use bevy::state::app::StatesPlugin;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadError, GlobeLoadState};
+use timefly::globe::{GlobePlugin, GlobeRenderStatus};
+use timefly::time::GlobeTime;
+use timefly::ui::status::{StatusText, StatusUiPlugin};
 use timefly_core::deep_time::slider_to_years;
 use timefly_core::geodynamics::PlateIndex;
 use timefly_core::surface::{FrameSelection, FrameSource};
@@ -79,6 +83,50 @@ fn load_failure(asset_root: &Path) -> String {
         .expect("a failed load records its error")
         .0
         .clone()
+}
+
+#[test]
+fn announces_each_stage_before_the_next_globe_build_step() {
+    let mut app = test_app(&tiny_root());
+    app.init_asset::<Shader>()
+        .init_asset::<Mesh>()
+        .init_asset::<ShaderBuffer>()
+        .init_resource::<GlobeTime>()
+        .add_plugins((GlobePlugin, StatusUiPlugin))
+        .add_systems(
+            OnEnter(GlobeLoadState::Ready),
+            |text: Single<&Text, With<StatusText>>| {
+                assert_eq!(text.0, "Building plate meshes...");
+            },
+        );
+    let assert_text = |app: &mut App, expected| {
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<&Text, With<StatusText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(text.0, expected);
+    };
+
+    assert_eq!(settle(&mut app), GlobeLoadState::Ready);
+    assert_text(&mut app, "Setting up the globe scene...");
+    app.update();
+    assert_text(&mut app, "Preparing graphics...");
+    assert_eq!(
+        *app.world().resource::<GlobeRenderStatus>(),
+        GlobeRenderStatus::WaitingForGraphics
+    );
+    assert!(app.world().resource::<Assets<Mesh>>().is_empty());
+    assert!(app.world().resource::<Assets<ShaderBuffer>>().is_empty());
+
+    app.update();
+    assert_text(&mut app, "Preparing graphics...");
+    assert_eq!(
+        *app.world().resource::<GlobeRenderStatus>(),
+        GlobeRenderStatus::PreparingGpu
+    );
+    assert!(!app.world().resource::<Assets<Mesh>>().is_empty());
+    assert!(!app.world().resource::<Assets<ShaderBuffer>>().is_empty());
 }
 
 /// A copy of the tiny bake in a fresh asset root, to break on purpose.

@@ -5,10 +5,9 @@
 //!   heading and an altitude, f64 in the render frame), so the fly crosses the poles with no
 //!   special case. [`GlobeLook`] holds the view drag's offset.
 //! - **Input** ([`GlobeFlightSystems::Step`]), on the globe and while a dive waits in the cloud
-//!   (the player can climb back out to cancel it): the region's keys ([`keys_to_input`]), the
-//!   drag and the scroll wheel (up descends, down climbs, M1's zoom habit), mapped by
-//!   [`globe_input`] and stepped by `globe_fly_step`. Below the dive altitude a descent eases
-//!   into the floor inside the cloud ([`descent_ease`]).
+//!   (the player can climb back out to cancel it): the region's keys ([`crate::fly_camera::keys_to_input`]), the
+//!   drag and scroll momentum (up descends, down climbs, M1's zoom habit), mapped by
+//!   [`globe_input`] and stepped by `globe_fly_step`. The dive altitude is the flight floor.
 //!   A drag turns the fly and tilts the view (dragging down looks further down, as in a
 //!   region); the tilt is an offset added to both the chase look and the eye's elevation, and
 //!   the stored offset is clamped to [`globe_look_offset_range`], so a drag back never has a
@@ -16,9 +15,9 @@
 //! - **Chase** ([`GlobeFlightSystems::Apply`], after the camera switch
 //!   (`crate::terrain::RegionViewSystems`) and before the bridge cameras copy the globe camera,
 //!   [`GlobeCameraSync`]): `globe_chase_pose` in kilometres, the look pitch rising with altitude
-//!   (`globe_look_pitch_deg`: 50° at the dive, so the ground fills the lower two-thirds of the
-//!   frame, to 83.8° at the top, where the whole globe is centred) and the eye behind the fly,
-//!   rising from 55° at the dive (the fly 5° below the view's centre, as in a region) to 70° at
+//!   (`globe_look_pitch_deg`: 58° at the dive, so the ground fills the lower two-thirds of the
+//!   frame, to 85° at the top, where the whole globe is centred) and the eye behind the fly,
+//!   rising from 63° at the dive (the fly 5° below the view's centre, as in a region) to 70° at
 //!   the top (`globe_chase_elevation_deg`: never overhead, the fly over the globe's upper part;
 //!   owner's "A: globe centred", M3 Task 14). The glide is the region's ([`ChaseGlide`]); the held offsets are carried
 //!   by the turn of the local up as the fly travels, so travel is followed rigidly and only
@@ -33,24 +32,23 @@
 //!   farthest eye.
 //! - The diagnostics context's camera distance and direction are written every frame.
 
-use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::math::{DMat3, DQuat, DVec3};
 use bevy::prelude::*;
-use timefly_core::flight::altitudes::{DIVE_ALTITUDE_KM, GLOBE_MAX_CAMERA_DISTANCE_KM};
+use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
 use timefly_core::flight::chase::{
     fly_scale, globe_chase_distance_km, globe_chase_pose, globe_look_offset_range,
 };
 use timefly_core::flight::cloud::globe_exaggeration;
 use timefly_core::flight::globe::{
-    BOOST, GLOBE_MIN_ALTITUDE_KM, GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step,
-    globe_speed_km_s,
+    BOOST, GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step, globe_speed_km_s,
 };
 
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
+use crate::flight_input::{FlightIntent, add_flight_input};
 use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
-    fly_speed, keys_to_input,
+    fly_speed,
 };
 use crate::globe::{
     EARTH_RADIUS_KM, GlobeCamera, GlobeCameraSync, GlobeExaggeration, GlobeExaggerationSync,
@@ -58,7 +56,6 @@ use crate::globe::{
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
 use crate::terrain::RegionViewSystems;
-use crate::ui::PointerOverUi;
 use crate::ui::altitude::{Altitude, FlyAltitude};
 
 /// Seconds of full climb (or descent) one scroll line asks for: at the keys' 0.8 × altitude a
@@ -76,7 +73,6 @@ pub const GLOBE_FAR_KM: f32 = (GLOBE_MAX_CAMERA_DISTANCE_KM + 2.0 * EARTH_RADIUS
 pub struct GlobeFlightState(pub GlobeFlight);
 
 impl Default for GlobeFlightState {
-    /// M1's start: over latitude 0, longitude 0, at the top altitude, heading north.
     fn default() -> Self {
         GlobeFlightState(GlobeFlight::start(0.0, 0.0))
     }
@@ -90,6 +86,18 @@ pub struct GlobeLook {
     pub offset_deg: f64,
 }
 
+/// Opening chase pose calibrated to a camera at two Earth radii and a centre ray through
+/// 19.2° N, 109.7° E, the present-day coordinates of Hainan Island.
+pub(crate) fn opening_globe_flight() -> (GlobeFlightState, GlobeLook) {
+    (
+        GlobeFlightState(GlobeFlight {
+            altitude_km: 4_289.223,
+            ..GlobeFlight::start(16.198_330, 109.7)
+        }),
+        GlobeLook { offset_deg: 7.5 },
+    )
+}
+
 /// Globe flight's systems: [`GlobeFlightSystems::Step`] turns input into
 /// [`GlobeFlightState`] on the globe; [`GlobeFlightSystems::Apply`] moves the globe camera and
 /// writes the fly's pose. Anything else that writes the state (region navigation, the region
@@ -99,10 +107,6 @@ pub enum GlobeFlightSystems {
     Step,
     Apply,
 }
-
-/// Whether the current left-button drag began on the globe (not on the UI).
-#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
-struct GlobeDrag(bool);
 
 /// The chase camera's glide and the fly's visual state between frames.
 #[derive(Resource, Clone, Debug, Default)]
@@ -125,9 +129,9 @@ pub struct GlobeFlightPlugin;
 
 impl Plugin for GlobeFlightPlugin {
     fn build(&self, app: &mut App) {
+        add_flight_input(app);
         app.init_resource::<GlobeFlightState>()
             .init_resource::<GlobeLook>()
-            .init_resource::<GlobeDrag>()
             .init_resource::<GlobeChase>()
             .init_resource::<FlyPose>()
             .init_resource::<FlyAltitude>()
@@ -210,15 +214,6 @@ pub fn globe_input(
     (input, (f64::from(look_delta.y) * px).to_degrees())
 }
 
-/// How much of a descent the fly keeps at `altitude_km` (design §7.1, Task 7): all of it down
-/// to [`DIVE_ALTITUDE_KM`], then less and less toward the floor inside the cloud
-/// ([`GLOBE_MIN_ALTITUDE_KM`], half the dive altitude), none at it, so the floor is eased rather
-/// than hit.
-pub fn descent_ease(altitude_km: f64) -> f64 {
-    ((altitude_km - GLOBE_MIN_ALTITUDE_KM) / (DIVE_ALTITUDE_KM - GLOBE_MIN_ALTITUDE_KM))
-        .clamp(0.0, 1.0)
-}
-
 /// A fly waiting in the cloud drifts at no more than this share of the M2 speed at its height
 /// (design §6: "eases to a gentle drift"; the waiting test's bound).
 pub const DIVE_DRIFT_SHARE: f64 = 0.05;
@@ -235,45 +230,19 @@ pub fn dive_horizontal_scale(altitude_km: f64, boost: bool) -> f64 {
     if full > drift { drift / full } else { 1.0 }
 }
 
-/// Gathers the keys and the drag and steps [`GlobeFlightState`].
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+/// Applies flight intent while navigation gives the globe fly control.
 fn step_globe_flight(
-    time: Res<Time>,
-    keys: Option<Res<ButtonInput<KeyCode>>>,
-    mouse: Option<Res<ButtonInput<MouseButton>>>,
-    motion: Option<Res<AccumulatedMouseMotion>>,
-    scroll: Option<Res<AccumulatedMouseScroll>>,
-    over_ui: Option<Res<PointerOverUi>>,
-    mut drag: ResMut<GlobeDrag>,
+    intent: Res<FlightIntent>,
     mut flight: ResMut<GlobeFlightState>,
     mut look: ResMut<GlobeLook>,
     nav: Option<Res<Navigation>>,
 ) {
-    if let Some(mouse) = &mouse {
-        if mouse.just_pressed(MouseButton::Left) {
-            drag.0 = !over_ui.as_ref().is_some_and(|o| o.0);
-        } else if !mouse.pressed(MouseButton::Left) {
-            drag.0 = false;
-        }
-    }
-    let held = keys.as_deref().map(keys_to_input).unwrap_or_default();
-    let look_delta = match (&motion, drag.0) {
-        (Some(m), true) => m.delta,
-        _ => Vec2::ZERO,
-    };
-    let over_ui = over_ui.is_some_and(|o| o.0);
-    let scroll_lines = match &scroll {
-        Some(s) if !over_ui => match s.unit {
-            MouseScrollUnit::Line => f64::from(s.delta.y),
-            MouseScrollUnit::Pixel => f64::from(s.delta.y / PIXELS_PER_LINE),
-        },
-        _ => 0.0,
-    };
-    let (mut input, look_change) =
-        globe_input(held, look_delta, scroll_lines, time.delta_secs_f64());
-    if input.climb < 0.0 {
-        input.climb *= descent_ease(flight.0.altitude_km);
-    }
+    let (mut input, look_change) = globe_input(
+        intent.movement,
+        intent.look_delta,
+        intent.scroll_lines,
+        intent.dt_s,
+    );
     // Waiting in the opaque cloud, the fly drifts over the dive point rather than flying off
     // it; climbed back above it, it flies freely (flying off calls the dive off).
     if nav
@@ -350,6 +319,11 @@ pub(crate) fn apply_globe_flight(
         carry,
         time.delta_secs_f64(),
     );
+    // The glide can lag behind the desired eye as the fly climbs. Keep the smoothed eye
+    // inside the distance limit and carry the target with it to preserve the view direction.
+    let capped_eye = eye.clamp_length_max(GLOBE_MAX_CAMERA_DISTANCE_KM);
+    let target = target + (capped_eye - eye);
+    let eye = capped_eye;
     let want_camera =
         Transform::from_translation(eye.as_vec3()).looking_at(target.as_vec3(), up.as_vec3());
     if *camera != want_camera {
@@ -454,12 +428,19 @@ mod tests {
     use bevy::camera::CameraProjection;
     use bevy::time::TimeUpdateStrategy;
     use timefly_core::flight::altitudes::{
-        CHASE_GLOBE_TOP_PITCH_DEG, DIVE_ALTITUDE_KM, FLY_SCREEN_FRACTION, GLOBE_MAX_ALTITUDE_KM,
+        CHASE_GLOBE_TOP_PITCH_DEG, CLOUD_TOP_KM, DIVE_ALTITUDE_KM, FLY_SCREEN_FRACTION,
+        GLOBE_MAX_ALTITUDE_KM,
     };
     use timefly_core::flight::chase::{
         GLOBE_CHASE_MAX_ELEVATION_DEG, globe_chase_elevation_deg, globe_fly_below_centre_deg,
         globe_look_pitch_deg,
     };
+    use timefly_core::flight::cloud::globe_density;
+    use timefly_core::geo::{geo_to_render, latlon_to_geo};
+
+    use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
+
+    use crate::ui::PointerOverUi;
 
     use super::*;
 
@@ -618,7 +599,7 @@ mod tests {
     }
 
     #[test]
-    fn the_camera_never_goes_past_three_radii() {
+    fn the_camera_stays_within_two_and_three_quarter_radii() {
         // 64 headings at the top, each with the drag's whole range (and past it), every frame
         // of the glide between them.
         let (mut app, cam) = app(16.0 / 9.0);
@@ -634,7 +615,7 @@ mod tests {
                     app.update();
                     let r = camera(&app, cam).translation.as_dvec3().length();
                     assert!(
-                        r <= GLOBE_MAX_CAMERA_DISTANCE_KM + 1.0,
+                        r / EARTH_RADIUS_KM <= 2.75 + 1e-6,
                         "heading {i}, offset {offset}, frame {frame}: {r} km"
                     );
                 }
@@ -705,12 +686,12 @@ mod tests {
 
     #[test]
     fn the_ground_fills_the_lower_two_thirds_at_the_dive() {
-        // Framing target (fix round 1): at the dive altitude and at 1,250 km the ray through
+        // Framing target: near the dive altitude the ray through
         // the frame's vertical centre line, a third of the way down from its top, meets the
         // globe, landscape and portrait; so does every ray below it on that line.
         for aspect in [16.0 / 9.0, 600.0 / 1000.0] {
             let (mut app, cam) = app(aspect);
-            for alt in [DIVE_ALTITUDE_KM, 1_250.0] {
+            for alt in [DIVE_ALTITUDE_KM, DIVE_ALTITUDE_KM + 50.0] {
                 set_flight(&mut app, at(alt));
                 run(&mut app, 180);
                 let t = camera(&app, cam);
@@ -734,8 +715,26 @@ mod tests {
     }
 
     #[test]
+    fn the_opening_view_centres_hainan_at_two_radii() {
+        for aspect in [16.0 / 9.0, 9.0 / 16.0] {
+            let (mut app, cam) = app(aspect);
+            let (flight, look) = opening_globe_flight();
+            app.insert_resource(flight).insert_resource(look);
+            app.update();
+
+            let t = camera(&app, cam);
+            let p = perspective(&app, cam);
+            let eye = t.translation.as_dvec3();
+            assert!((eye.length() / EARTH_RADIUS_KM - 2.0).abs() < 1e-6);
+            let hainan = geo_to_render(latlon_to_geo(19.2, 109.7)).0 * EARTH_RADIUS_KM;
+            let (point, ahead) = ndc(&t, &p, hainan);
+            assert!(ahead && point.truncate().length() < 1e-5, "{point}");
+        }
+    }
+
+    #[test]
     fn the_whole_globe_is_in_frame_at_the_top() {
-        // Owner, M3 Task 14 ("A: globe centred"): at the start altitude (the top) the whole
+        // Owner, M3 Task 14 ("A: globe centred"): at the maximum altitude the whole
         // globe's outline is inside the view, 16:9 and 9:16, nearly centred, and the fly is in
         // view over the globe's upper part, the eye behind it.
         for aspect in [16.0 / 9.0, 9.0 / 16.0] {
@@ -787,33 +786,150 @@ mod tests {
         }
     }
 
+    fn scroll_once(app: &mut App, unit: MouseScrollUnit, y: f32) {
+        let mut scroll = app.world_mut().resource_mut::<AccumulatedMouseScroll>();
+        scroll.unit = unit;
+        scroll.delta = Vec2::new(0.0, y);
+        app.update();
+        app.world_mut()
+            .resource_mut::<AccumulatedMouseScroll>()
+            .delta = Vec2::ZERO;
+    }
+
     #[test]
-    fn the_scroll_wheel_climbs_and_descends_on_the_globe() {
+    fn the_scroll_wheel_coasts_in_both_directions_and_stops() {
+        let (mut app, _) = app(16.0 / 9.0);
+        app.init_resource::<AccumulatedMouseScroll>();
+        let start = 3_000.0;
+        set_flight(&mut app, at(start));
+        app.update();
+
+        scroll_once(&mut app, MouseScrollUnit::Line, 2.0);
+        let descending = flight(&app).altitude_km;
+        assert!(descending < start);
+        app.update();
+        let coasting = flight(&app).altitude_km;
+        assert!(coasting < descending);
+        assert!(descending - coasting < start - descending);
+        run(&mut app, 60);
+        let low = flight(&app).altitude_km;
+        assert!((0.8 * start..0.82 * start).contains(&low), "{low}");
+        app.update();
+        assert_eq!(flight(&app).altitude_km, low);
+
+        scroll_once(&mut app, MouseScrollUnit::Pixel, -2.0 * PIXELS_PER_LINE);
+        let climbing = flight(&app).altitude_km;
+        assert!(climbing > low);
+        app.update();
+        assert!(flight(&app).altitude_km > climbing);
+        run(&mut app, 60);
+        let high = flight(&app).altitude_km;
+        assert!((1.2 * low..1.23 * low).contains(&high), "{high}");
+        app.update();
+        assert_eq!(flight(&app).altitude_km, high);
+    }
+
+    #[test]
+    fn scrolling_reverses_immediately_and_stops_over_ui() {
         let (mut app, _) = app(16.0 / 9.0);
         app.init_resource::<AccumulatedMouseScroll>();
         set_flight(&mut app, at(3_000.0));
         app.update();
-        let scroll = |app: &mut App, unit: MouseScrollUnit, y: f32| {
-            let mut s = app.world_mut().resource_mut::<AccumulatedMouseScroll>();
-            s.unit = unit;
-            s.delta = Vec2::new(0.0, y);
-            app.update();
-            app.world_mut()
-                .resource_mut::<AccumulatedMouseScroll>()
-                .delta = Vec2::ZERO;
-            app.update();
-            flight(app).altitude_km
-        };
-        // Scrolling up (away) descends, as M1's zoom closed in: each line is
-        // SCROLL_CLIMB_S_PER_LINE of full climb at the keys' speed (0.8 × altitude a second).
-        let per_line = SPEED_PER_ALTITUDE * SCROLL_CLIMB_S_PER_LINE;
-        let a = scroll(&mut app, MouseScrollUnit::Line, 2.0);
-        assert!((a - 3_000.0 * (1.0 - 2.0 * per_line)).abs() < 1e-6, "{a}");
-        let b = scroll(&mut app, MouseScrollUnit::Pixel, -2.0 * PIXELS_PER_LINE);
-        assert!((b - a * (1.0 + 2.0 * per_line)).abs() < 1e-3, "{b}");
-        // Not over the UI.
+
+        scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
+        let descending = flight(&app).altitude_km;
+        scroll_once(&mut app, MouseScrollUnit::Line, -0.25);
+        let reversed = flight(&app).altitude_km;
+        assert!(reversed > descending);
+
         app.insert_resource(PointerOverUi(true));
-        assert_eq!(scroll(&mut app, MouseScrollUnit::Line, 3.0), b);
+        scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
+        app.insert_resource(PointerOverUi(false));
+        run(&mut app, 10);
+        assert_eq!(flight(&app).altitude_km, reversed);
+    }
+
+    #[test]
+    fn scrolling_out_and_coasting_stops_at_two_and_three_quarter_radii() {
+        let (mut app, cam) = app(16.0 / 9.0);
+        app.init_resource::<AccumulatedMouseScroll>();
+        set_flight(&mut app, at(6_500.0));
+        app.update();
+
+        scroll_once(&mut app, MouseScrollUnit::Line, -8.0);
+        for _ in 0..240 {
+            let radii = camera(&app, cam).translation.as_dvec3().length() / EARTH_RADIUS_KM;
+            assert!(radii <= 2.75 + 1e-6, "{radii}R");
+            app.update();
+        }
+        let radii = camera(&app, cam).translation.as_dvec3().length() / EARTH_RADIUS_KM;
+        assert!((radii - 2.75).abs() < 1e-6, "{radii}R");
+
+        scroll_once(&mut app, MouseScrollUnit::Line, 1.0);
+        run(&mut app, 60);
+        let radii = camera(&app, cam).translation.as_dvec3().length() / EARTH_RADIUS_KM;
+        assert!(radii < 2.75);
+    }
+
+    #[test]
+    fn vertical_keys_and_world_transitions_cancel_scroll_momentum() {
+        use crate::region::navigate::World;
+        use bevy::state::app::StatesPlugin;
+
+        let (mut app, _) = app(16.0 / 9.0);
+        app.add_plugins(StatesPlugin)
+            .init_state::<RegionState>()
+            .init_resource::<Navigation>()
+            .init_resource::<AccumulatedMouseScroll>();
+        set_flight(&mut app, at(3_000.0));
+        app.update();
+
+        scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
+        let descending = flight(&app).altitude_km;
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyE);
+        app.update();
+        let climbing = flight(&app).altitude_km;
+        assert!(climbing > descending);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .release(KeyCode::KeyE);
+        app.update();
+        assert_eq!(flight(&app).altitude_km, climbing);
+
+        scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
+        let before_transition = flight(&app).altitude_km;
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Emerging {
+            world: World::Globe,
+            elapsed_s: 0.5,
+        };
+        app.update();
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Globe;
+        run(&mut app, 10);
+        assert_eq!(flight(&app).altitude_km, before_transition);
+    }
+
+    #[test]
+    fn scrolling_and_descent_keys_stop_at_the_globe_flight_floor() {
+        let (mut app, _) = app(16.0 / 9.0);
+        app.init_resource::<AccumulatedMouseScroll>();
+        set_flight(&mut app, at(CLOUD_TOP_KM));
+        app.update();
+        assert_eq!(globe_density(flight(&app).altitude_km), 0.0);
+
+        scroll_once(&mut app, MouseScrollUnit::Line, 4.0);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyQ);
+        for _ in 0..60 {
+            assert!(flight(&app).altitude_km >= 2_000.0);
+            app.update();
+        }
+
+        let altitude_km = flight(&app).altitude_km;
+        assert_eq!(altitude_km, 2_000.0);
+        assert_eq!(globe_density(altitude_km), 1.0);
     }
 
     #[test]
@@ -983,10 +1099,10 @@ mod tests {
     fn the_chase_follows_travel_rigidly_over_the_globe() {
         // Steady forward flight at the speed cap: the fly holds its place in the view on every
         // frame (a world-space follower would lag behind the turning frame).
-        let (mut app, cam) = app(16.0 / 9.0);
         for alt in [GLOBE_MAX_ALTITUDE_KM, DIVE_ALTITUDE_KM] {
+            let (mut app, cam) = app(16.0 / 9.0);
             set_flight(&mut app, at(alt));
-            run(&mut app, 30);
+            app.update();
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
                 .press(KeyCode::KeyW);
@@ -999,9 +1115,6 @@ mod tests {
                     "{alt} km, frame {frame}: {below} {side}"
                 );
             }
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .release(KeyCode::KeyW);
         }
     }
 
@@ -1112,51 +1225,13 @@ mod tests {
         assert_ne!(flight(&app), before);
     }
 
-    #[test]
-    fn descending_eases_into_the_floor_inside_the_cloud() {
-        assert_eq!(descent_ease(GLOBE_MAX_ALTITUDE_KM), 1.0);
-        assert_eq!(descent_ease(DIVE_ALTITUDE_KM), 1.0);
-        assert_eq!(descent_ease(GLOBE_MIN_ALTITUDE_KM), 0.0);
-        let mid = descent_ease((DIVE_ALTITUDE_KM + GLOBE_MIN_ALTITUDE_KM) / 2.0);
-        assert!((mid - 0.5).abs() < 1e-12, "{mid}");
-        // Held down inside the cloud, the fly slows into the floor rather than hitting it.
-        use bevy::state::app::StatesPlugin;
-        let (mut app, _) = app(16.0 / 9.0);
-        app.add_plugins(StatesPlugin)
-            .init_state::<RegionState>()
-            .init_resource::<Navigation>();
-        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Diving {
-            target: timefly_core::geo::RenderDir(DVec3::Z),
-            snapshot: timefly_core::deep_time::YearsBp(0.0),
-            since_s: 0.0,
-            started: true,
-        };
-        set_flight(&mut app, at(DIVE_ALTITUDE_KM - 1.0));
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyQ);
-        app.update();
-        let mut last = flight(&app).altitude_km;
-        let mut step = f64::INFINITY;
-        for frame in 0..600 {
-            app.update();
-            let a = flight(&app).altitude_km;
-            assert!(a <= last && a > GLOBE_MIN_ALTITUDE_KM, "frame {frame}: {a}");
-            assert!(last - a <= step + 1e-9, "frame {frame}: sped up");
-            step = last - a;
-            last = a;
-        }
-        assert!(step < 1.0, "still {step} km a frame");
-    }
-
     /// Fix round 1, minor 2: held forward and boosted through a 3 s (native) generation, a fly
-    /// waiting in the cloud drifts no faster than 5 % of the M2 speed at its height, not the
-    /// 2,400 km it would cover on the globe.
+    /// waiting in the cloud drifts at most 5 % of the M2 speed at its height.
     #[test]
     fn diving_holds_the_fly_over_the_dive_point() {
         use crate::fly_camera::fly_speed;
         use bevy::state::app::StatesPlugin;
-        for alt in [600.0, 900.0, DIVE_ALTITUDE_KM, 2_000.0] {
+        for alt in [DIVE_ALTITUDE_KM, CLOUD_TOP_KM] {
             for boost in [false, true] {
                 let full = SPEED_PER_ALTITUDE
                     * alt
@@ -1185,7 +1260,7 @@ mod tests {
             since_s: 0.0,
             started: true,
         };
-        let start = at(1_100.0);
+        let start = at(DIVE_ALTITUDE_KM);
         set_flight(&mut app, start);
         app.update();
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
@@ -1203,7 +1278,7 @@ mod tests {
             );
             last = f;
         }
-        let km = start.dir.angle_between(last.dir) * (EARTH_RADIUS_KM + 1_100.0);
+        let km = start.dir.angle_between(last.dir) * (EARTH_RADIUS_KM + start.altitude_km);
         assert!(km < 2.0, "drifted {km} km");
     }
 
@@ -1222,7 +1297,7 @@ mod tests {
             since_s: 0.0,
             started: true,
         };
-        let alt = 2_000.0;
+        let alt = (DIVE_ALTITUDE_KM + CLOUD_TOP_KM) / 2.0;
         set_flight(&mut app, at(alt));
         app.update();
         app.world_mut()
@@ -1244,7 +1319,7 @@ mod tests {
         app.add_plugins(StatesPlugin)
             .init_state::<RegionState>()
             .init_resource::<Navigation>();
-        set_flight(&mut app, at(1_100.0));
+        set_flight(&mut app, at(DIVE_ALTITUDE_KM));
         app.update();
         app.world_mut()
             .resource_mut::<NextState<RegionState>>()

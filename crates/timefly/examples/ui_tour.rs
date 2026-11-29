@@ -33,7 +33,7 @@ use timefly::time::GlobeTime;
 use timefly::ui::credits::CreditsOpen;
 use timefly::ui::slider::UiIdle;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
+use timefly_core::flight::altitudes::{DIVE_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::GlobeFlight;
 
 /// One screenshot: name, age, the fly (lat, lon, altitude km, heading north), the view drag's
@@ -52,7 +52,7 @@ const TOP: f64 = GLOBE_MAX_ALTITUDE_KM;
 /// Closer in, for the bridge shots.
 const NEAR: f64 = 5_000.0;
 /// Just above the dive altitude (Task 4's facet and shell check).
-const DIVE: f64 = 1_250.0;
+const DIVE: f64 = DIVE_ALTITUDE_KM + 50.0;
 
 const SHOTS: &[Shot] = &[
     Shot {
