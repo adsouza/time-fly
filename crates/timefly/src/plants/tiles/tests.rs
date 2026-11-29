@@ -495,13 +495,82 @@ fn a_hop_clears_the_old_region_plants() {
     assert_eq!((pools, slots), (0, 0));
 }
 
-/// On the web (time-boxed steps), no frame spends more than the budget plus half a millisecond
-/// placing, however many tiles a dense forest needs; the placement still finishes.
+/// The longest single unit of placement work the web's time box can start just inside its
+/// budget and must then finish (ruling M-1), measured here, in the same process and under the
+/// same load as the run it bounds: a tile's placer made (its boundary projected), one step of
+/// [`CELLS_PER_STEP`] cells, and one placed tile installed (its pools built), over the tiles
+/// round the camera of every streamed class.
+fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3) -> f64 {
+    use bevy::ecs::system::RunSystemOnce;
+    let mode = GenMode::Budgeted {
+        budget: web_plant_budget(),
+    };
+    let mut app = plant_app(mode);
+    app.insert_resource(PlantSettings {
+        tier: PlantTier::Web,
+        mode,
+        caps: PlantTier::Web.caps(),
+    });
+    app.update();
+    let field = PlantField::new(grid, LodSettings::region());
+    let ms = |t: Instant| t.elapsed().as_secs_f64() * 1e3;
+    let mut longest = 0.0f64;
+    for class in STREAMED_CLASSES {
+        for (ix, iz) in [(0, 0), (-1, 0), (0, -1), (-1, -1)] {
+            let key = TileKey { class, ix, iz };
+            let t = Instant::now();
+            let mut placer = TilePlacer::new(&field, class, key.rect());
+            longest = longest.max(ms(t));
+            loop {
+                let t = Instant::now();
+                let done = placer.step(&field, CELLS_PER_STEP);
+                longest = longest.max(ms(t));
+                if done {
+                    break;
+                }
+            }
+            let plants = placer.finish();
+            let install = app
+                .world_mut()
+                .run_system_once(
+                    move |mut commands: Commands,
+                          assets: Res<PlantAssets>,
+                          settings: Res<PlantSettings>,
+                          mut tiles: ResMut<PlantTiles>| {
+                        let t = Instant::now();
+                        tiles.install(
+                            &mut commands,
+                            &assets,
+                            &settings,
+                            key,
+                            plants.clone(),
+                            camera,
+                        );
+                        ms(t)
+                    },
+                )
+                .expect("the install runs");
+            longest = longest.max(install);
+        }
+    }
+    longest
+}
+
+/// On the web (time-boxed steps), a frame spends at most the budget plus the longest single
+/// unit of work placing ([`longest_place_unit_ms`]: the time box checks the clock between
+/// units, so it can overshoot by at most one), however many tiles a dense forest needs; the
+/// placement still finishes.
 ///
-/// The frame time is wall-clock: with the rest of the suite running on every core, a frame can
-/// lose a millisecond or more to preemption. So the scenario runs up to three times and fails
-/// only if every run has a frame over the bound. A placement that ignored its time box exceeds
-/// it in every run: stepping whole tiles gave 3.1–3.3 ms frames in all three.
+/// The frame time is wall-clock. The unit is measured in the same run, under the same load
+/// (the rest of the suite on every core, or CI's unoptimised `ci-test` dependencies), so the
+/// bound scales with the machine (ruling M-1); it is the median of three measurements, so a
+/// step preempted while measuring does not stand for the unit. Under the parallel suite some
+/// frames still pass it: a frame preempted for a millisecond or more (seen at up to 9.9 ms),
+/// and, on this Mac, units measured on a performance core and run on an efficiency core (the
+/// measured unit is bimodal, about 0.3 or 0.6 ms). Over twelve full parallel runs 0–11 frames
+/// of about 270 busy ones passed the bound. So up to one busy frame in ten (at least two) may,
+/// in place of the old best-of-three retry; a placement that ignores its time box (whole tiles
+/// a step) passed it on 60 of its 74–100 busy frames in every run, and still fails.
 #[test]
 fn placement_never_blocks_a_frame_on_the_web() {
     let grid = region(
@@ -509,45 +578,53 @@ fn placement_never_blocks_a_frame_on_the_web() {
         YearsBp(0.0),
         BiomeClass::TropicalRainforest,
     );
-    let mut runs = Vec::new();
-    for _ in 0..3 {
-        let mode = GenMode::Budgeted {
-            budget: web_plant_budget(),
-        };
-        let mut app = plant_app(mode);
-        app.insert_resource(PlantSettings {
-            tier: PlantTier::Web,
-            mode,
-            caps: PlantTier::Web.caps(),
-        });
-        enter(&mut app, &grid);
-        place_camera(&mut app, 0.0, 0.0, 2.0, DVec2::X);
-        let (mut worst, mut busy, mut frames, mut stream) = (0.0f64, 0, 0, 0.0f64);
-        loop {
-            app.update();
-            frames += 1;
-            let tiles = app.world().resource::<PlantTiles>();
-            worst = worst.max(tiles.place_ms());
-            stream = stream.max(tiles.stream_ms() - tiles.place_ms());
-            busy += usize::from(tiles.place_ms() > 0.5 * WEB_PLANT_BUDGET_MS);
-            if tiles.settled() {
-                break;
-            }
-            assert!(frames < 20_000, "not settled");
+    let mode = GenMode::Budgeted {
+        budget: web_plant_budget(),
+    };
+    let mut app = plant_app(mode);
+    app.insert_resource(PlantSettings {
+        tier: PlantTier::Web,
+        mode,
+        caps: PlantTier::Web.caps(),
+    });
+    enter(&mut app, &grid);
+    place_camera(&mut app, 0.0, 0.0, 2.0, DVec2::X);
+    let camera = DVec3::new(0.0, f64::from(blended_height_m(&grid, 0.0, 0.0)) + 2.0, 0.0);
+    // The median of three measurements, so one preempted step does not pass for the unit.
+    let mut units = [0.0f64; 3].map(|_| longest_place_unit_ms(&grid, camera));
+    units.sort_by(f64::total_cmp);
+    let unit = units[1];
+    let bound = WEB_PLANT_BUDGET_MS + unit;
+    let (mut worst, mut busy, mut frames, mut stream, mut over) = (0.0f64, 0, 0, 0.0f64, 0);
+    loop {
+        app.update();
+        frames += 1;
+        let tiles = app.world().resource::<PlantTiles>();
+        worst = worst.max(tiles.place_ms());
+        over += usize::from(tiles.place_ms() > bound);
+        stream = stream.max(tiles.stream_ms() - tiles.place_ms());
+        busy += usize::from(tiles.place_ms() > 0.5 * WEB_PLANT_BUDGET_MS);
+        if tiles.settled() {
+            break;
         }
-        println!(
-            "{frames} frames, {busy} busy, worst {worst:.3} ms placing, \
-             {stream:.3} ms most bookkeeping"
-        );
-        // Not vacuous: the work took many frames of the budget.
-        assert!(busy > 10, "{busy} busy frames");
-        assert_tiles_from(&app, &grid);
-        runs.push(worst);
-        if worst <= WEB_PLANT_BUDGET_MS + 0.5 {
-            return;
-        }
+        assert!(frames < 20_000, "not settled");
     }
-    panic!("a frame over the budget in every run: worst {runs:?} ms");
+    println!(
+        "{frames} frames, {busy} busy, {over} over {bound:.3} ms (the budget and a {unit:.3} ms \
+         unit), worst {worst:.3} ms placing, {stream:.3} ms most bookkeeping"
+    );
+    // Not vacuous: the work took many frames of the budget, and the unit is far under it.
+    assert!(busy > 10, "{busy} busy frames");
+    assert!(
+        unit < WEB_PLANT_BUDGET_MS,
+        "a {unit} ms unit leaves no time box to test"
+    );
+    assert_tiles_from(&app, &grid);
+    let allowed = (busy / 10).max(2);
+    assert!(
+        over <= allowed,
+        "{over} frames placed for more than {bound:.3} ms (worst {worst:.3} ms); {allowed} allowed"
+    );
 }
 
 /// A recentre of the render origin moves the tiles' pools (their anchors' place in render
