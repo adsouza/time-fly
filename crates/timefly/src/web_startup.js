@@ -3,6 +3,12 @@ export function advanceStartup(stage, message) {
     globalThis.timeFlyStartup?.advance(stage, message);
 }
 
+export function finishEngineStartup() {
+    // Close the WASM timer at Rust entry, then keep the message through a paint.
+    advanceStartup(undefined, "Starting the game engine…");
+    return waitForStartupPaint();
+}
+
 export function waitForStartupPaint() {
     if (!globalThis.timeFlyStartup || document.hidden) return Promise.resolve();
     return new Promise(resolve => {
