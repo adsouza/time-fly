@@ -253,3 +253,33 @@ go faster, descend to skim), please judge:
 
 Native and web side by side, if you want them: the native build at the same places is
 `timefly --region=62,27,0` (and so on).
+
+## Before merging
+
+Handover items from the final verification pass (Task 14), all the owner's:
+
+1. **The native hop memory gate and the journey memory cycles** (ruling R13c-5, owner,
+   2026-11-30: "Keep it; judge on the shown-window bench"). The depth prepass (Task 13c) adds
+   about 29 MB at the benches' 1920 × 958, and a hidden window reads +300 MiB of footprint, so only
+   a shown, display-paced run can judge the gates: the hop's memory must stay at or under its
+   baseline + 64 MiB, and the journey memory cycles within +10% of cycle 1. Run the journey bench
+   with the window shown, as in "Native runs with the window shown" above, with the journey bench
+   in place of the two benches:
+
+   ```sh
+   TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=crates/timefly \
+     target/release/timefly --journey-bench --keep-going --target-fps 60 --window 2560x1440 | tee "$OUT/journey.txt"
+   ```
+
+   **If they fail there**, the fallback is a Bevy change that drops the prepass's depth copy, and
+   then three drawing journeys per build (the owner's words: "rerun 3 drawing journeys per build
+   later if needed").
+2. **Watch each region's `render scale over flight frames: min …` line** in the low-flight and
+   region benches (and the journey bench's whole-run line). A minimum under 1.00 means the run drew
+   some frames at a lower resolution, so rerun it with `--render-scale=1` for full-resolution
+   numbers. Also say whether a **scale change during a hop moved the hop's memory** (the scaled
+   target is reallocated at every size change; Bevy frees the old textures three frames later).
+3. **The web's hold line** (Task 13b) is in "The gates" above (run 3): note whether the centred
+   "Reconstructing the world as it was …" line appears on the web's dive and hop holds, and how long
+   the holds feel. It is not gated.
+4. **The manual checks** are in `manual-checks.md`.
