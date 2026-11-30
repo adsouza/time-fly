@@ -119,7 +119,7 @@ The web target is 30 fps. Every gate is read from the logs.
 | Journey bench (run 3) | its summary | the M3 gates as before: flight PASS per route, hop memory (repeat visits don't grow), journey memory cycles, route checks; holds and swaps are reported |
 | Each summary | `result: PASS` | PASS |
 
-**Reconstruction line (Task 13b), run 3.** During the journey run, note whether the centred "Reconstructing the world as it was …" line appears on the web's dive and hop holds, and roughly how long the holds feel. It shows after 1.5 s of a hold in the opaque cloud. Not gated; it tells the controller whether to move the 1.5 s delay.
+**Reconstruction line (Task 13b), run 3.** During the journey run, note whether the centred "Reconstructing the world as it was ..." line appears on the web's dive and hop holds, and roughly how long the holds feel. It shows after 1.5 s of a hold in the opaque cloud. Not gated; it tells the controller whether to move the 1.5 s delay.
 
 **The web tier must be active** (run 1, every region block). The `plants` line must start:
 

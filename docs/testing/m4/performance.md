@@ -866,7 +866,7 @@ pinned state (0 % or 100 % simplified, 0 switches). Frame medians, ms; "paced" =
   one ladder (noise, then render scale) should key on the frame budget instead.
 - Round 2 read 0.2–0.9 ms slower than round 1 for the dune runs (warming).
 
-## Task 13b: the delay of the "Reconstructing the world as it was …" line
+## Task 13b: the delay of the "Reconstructing the world as it was ..." line
 
 The line shows once a hold inside the opaque cloud has lasted `RECONSTRUCT_DELAY_S` (1.5 s). The
 owner's Chrome hold logs don't exist yet (ruling R13b-1), so the evidence below is native, from

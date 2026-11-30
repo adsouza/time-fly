@@ -277,13 +277,13 @@ fn a_long_hold_names_the_age() {
     assert_eq!(
         line,
         format!(
-            "Reconstructing the world as it was {}\u{2026}",
+            "Reconstructing the world as it was {}...",
             timefly_core::deep_time::format_years_bp(YearsBp(21_000.0))
         )
     );
     assert_eq!(
         line,
-        "Reconstructing the world as it was 21 thousand years ago\u{2026}"
+        "Reconstructing the world as it was 21 thousand years ago..."
     );
     let seen = line_over(phase, 0.0, 3.0);
     for &(t, s) in &seen {
@@ -302,11 +302,22 @@ fn a_long_hold_names_the_age() {
     assert_eq!(reconstruct_age(&phase, 0.6, YearsBp(0.0)), None);
 }
 
+/// Bevy's built-in UI font (FiraMono subset) draws only ASCII, so the line must be all ASCII
+/// (the caption's "Descending..." uses three full stops for the same reason).
+#[test]
+fn the_line_is_ascii_the_caption_font_can_draw() {
+    for age in [0.0, 1.0, 21_000.0, 100e6, 540e6] {
+        let line = reconstruct_text(YearsBp(age));
+        assert!(line.is_ascii(), "{line}");
+        assert!(line.ends_with("..."), "{line}");
+    }
+}
+
 #[test]
 fn the_present_reads_today() {
     assert_eq!(
         reconstruct_text(YearsBp(0.0)),
-        "Reconstructing the world as it is today\u{2026}"
+        "Reconstructing the world as it is today..."
     );
     assert_ne!(
         reconstruct_text(YearsBp(1.0)),
@@ -364,7 +375,7 @@ fn a_snapshot_change_hold_shows_the_new_age() {
         }
     }
     let want = reconstruct_text(YearsBp(100e6));
-    assert!(want.ends_with("100 million years ago\u{2026}"), "{want}");
+    assert!(want.ends_with("100 million years ago..."), "{want}");
     let shown: Vec<_> = lines.iter().filter_map(|(_, l)| l.as_ref()).collect();
     assert!(!shown.is_empty(), "never shown: {lines:?}");
     assert!(shown.iter().all(|l| **l == want), "{shown:?}");

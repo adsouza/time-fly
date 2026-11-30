@@ -26,7 +26,7 @@
 //! - **"Descending..."** shows only after a region has been generating for
 //!   [`CAPTION_DELAY_S`], or a hop has held at full cover for its neighbour that long
 //!   ([`NavPhase::hop_hold_s`]).
-//! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
+//! - **"Reconstructing the world as it was ..."** ([`reconstruct_text`]) replaces it, centred, once
 //!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover, a hop held
 //!   for its neighbour) has lasted [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
@@ -223,15 +223,15 @@ pub fn caption_shown(generating_for_s: Option<f64>, hop_hold_s: Option<f32>) -> 
     waited(generating_for_s) || waited(hop_hold_s.map(f64::from))
 }
 
-/// The line for a long hold: "Reconstructing the world as it was {age}…", the slider's own label
-/// for the snapshot being built, or "…as it is today…" for the present.
+/// The line for a long hold: "Reconstructing the world as it was {age}...", the slider's own label
+/// for the snapshot being built, or "...as it is today..." for the present (ASCII: the built-in font has no ellipsis glyph).
 pub fn reconstruct_text(age: YearsBp) -> String {
     if age.0 < 0.5 {
         // The slider's label reads "Present" below this.
-        return "Reconstructing the world as it is today\u{2026}".to_string();
+        return "Reconstructing the world as it is today...".to_string();
     }
     format!(
-        "Reconstructing the world as it was {}\u{2026}",
+        "Reconstructing the world as it was {}...",
         timefly_core::deep_time::format_years_bp(age)
     )
 }
@@ -330,7 +330,7 @@ pub struct NavigationSystems;
 #[derive(Component)]
 pub struct DescendingCaption;
 
-/// The centred "Reconstructing the world as it was …" line's node, and its text.
+/// The centred "Reconstructing the world as it was ..." line's node, and its text.
 #[derive(Component)]
 pub struct ReconstructLine;
 
