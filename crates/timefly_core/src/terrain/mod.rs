@@ -15,6 +15,7 @@ mod cdlod;
 pub mod detail;
 pub mod drawn;
 pub mod drawn_ground;
+pub mod river_floor;
 
 pub use cdlod::{
     FieldCells, LodSettings, Patch, morph_factor, morph_vertex, select_patches, select_patches_into,

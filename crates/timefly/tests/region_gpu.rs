@@ -524,7 +524,10 @@ fn ecology_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) ->
     texture.create_view(&Default::default())
 }
 
+/// A field's heights as the shell uploads them (`height_image`, `R32Float`), its river-floor
+/// mips included.
 fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgpu::TextureView {
+    let image = timefly::terrain::material::height_image(field);
     let texture = device.create_texture_with_data(
         queue,
         &wgpu::TextureDescriptor {
@@ -534,7 +537,7 @@ fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgp
                 height: field.res,
                 depth_or_array_layers: 1,
             },
-            mip_level_count: 1,
+            mip_level_count: image.texture_descriptor.mip_level_count,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::R32Float,
@@ -542,7 +545,7 @@ fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgp
             view_formats: &[],
         },
         wgpu::util::TextureDataOrder::LayerMajor,
-        bytemuck::cast_slice(&field.elevation_m),
+        image.data.as_ref().expect("image data"),
     );
     texture.create_view(&Default::default())
 }
@@ -1662,6 +1665,181 @@ fn wesl_drawn_ground_matches_rust() {
         "only {engaged} partly morphed vertices carry relief"
     );
 }
+
+/// [`morph_grid`] with a meandering gorge one or two texels wide cut 900 m into the inner field
+/// between rows 300 and 700, its wet river texels' water 10 m over their ground. Returns the
+/// grid and the river texels `(col, row)`.
+fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
+    let mut grid = morph_grid();
+    let n = grid.inner.res as usize;
+    let mut river = Vec::new();
+    let mut last: Option<usize> = None;
+    for row in 300..700usize {
+        let col = (512.0 + 60.0 * (row as f64 * 0.03).sin()).round() as usize;
+        let from = last.unwrap_or(col);
+        for c in from.min(col)..=from.max(col) {
+            river.push((c, row));
+        }
+        last = Some(col);
+    }
+    for &(c, r) in &river {
+        let i = r * n + c;
+        grid.inner.elevation_m[i] -= 900.0;
+        grid.inner.water_level_m[i] = grid.inner.elevation_m[i] + 10.0;
+        grid.inner.river[i] =
+            timefly_core::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
+    }
+    (grid, river)
+}
+
+/// The Grand Canyon fix (2026-11-29): coarse vertices near a river sit on its floor on the GPU
+/// as `vertex_ground_m` puts them, read from the height texture's river-floor mips; partly
+/// morphed ones blend their own LOD's floor at their cell into the next LOD's at the cell they
+/// slide to, `own (1 − k) + next k` over the blended height at the morphed position. LODs 11,
+/// 13 and 16 (quads of 2, 8 and 64 texels) over a 900 m gorge; both the lowering and the blend
+/// between two different floors are engaged.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_river_floors_match_rust() {
+    use timefly_core::terrain::drawn_ground::vertex_ground_m;
+    use timefly_core::terrain::river_floor::river_floor_m;
+    let (grid, river) = gorge_grid();
+    let settings = LodSettings::region();
+    let rig = MorphRig::new(&grid);
+    let cells = settings
+        .field_cells(grid.inner.size_m, grid.inner.spacing_m())
+        .expect("the inner field sits on whole cells");
+    let root = -settings.extent_m() / 2.0;
+    let quad = settings.finest_quad_m();
+    let mut patches = Vec::new();
+    for lod in [11u32, 13, 16] {
+        let size = settings.patch_quads << lod;
+        for &(c, r) in [river[40], river[200], river[333]].iter() {
+            let at = |t: usize| (cells.start + t as u32 * cells.per_texel) / size * size;
+            for (px, pz) in [(0u32, 0u32), (1, 0), (0, 1), (1, 1)] {
+                let origin = [at(c) - px * size, at(r) - pz * size];
+                patches.push(Patch {
+                    origin_m: origin.map(|o| root + f64::from(o) * quad),
+                    size_m: settings.patch_size_m(lod),
+                    lod,
+                    morph_range_m: [1.0e9, 2.0e9],
+                });
+            }
+        }
+    }
+    patches.dedup_by(|a, b| a.origin_m == b.origin_m && a.lod == b.lod);
+    let n = settings.patch_quads + 1;
+    let queries: Vec<[u32; 4]> = (0..patches.len() as u32)
+        .flat_map(|slot| (0..n * n).map(move |v| [v % n, v / n, slot, 0]))
+        .collect();
+    let camera_local = DVec3::new(0.0, 3_000.0, 0.0);
+    let origin = render_origin([0.0, 0.0]);
+    let run = |patches: &[Patch]| {
+        let instances = patch_instances(patches, &settings);
+        let params = TerrainParams::new(&grid, &settings)
+            .with_origin(origin.cells(&settings))
+            .with_camera(origin.to_render(camera_local))
+            .with_ground(0.0);
+        rig.run(
+            &terrain_buffer_bytes(&params, &instances, instances.len()),
+            &queries,
+        )
+    };
+    let vertex = |patch: &Patch, q: &[u32; 4]| {
+        let first = patch.origin_cells(&settings);
+        let step = 1u32 << patch.lod;
+        ([first[0] + q[0] * step, first[1] + q[1] * step], step)
+    };
+    // The blend band's weight rounds differently in f32 on the GPU (`drawn_ground`'s docs):
+    // compare only the unblended inner field, as `wesl_drawn_ground_matches_rust` does.
+    let e0 = grid.inner.size_m / 2.0
+        - timefly_core::terrain::BLEND_APRON_TEXELS * grid.apron.spacing_m();
+    let unblended = |x: f64, z: f64| x.abs().max(z.abs()) < e0;
+
+    // Unmorphed: the GPU's height is the CPU twin's.
+    let (mut lowered, mut worst) = (0, 0.0f32);
+    for (q, (g, k)) in queries.iter().zip(&run(&patches)) {
+        let patch = &patches[q[2] as usize];
+        assert_eq!(*k, 0.0, "unmorphed");
+        let (cell, _) = vertex(patch, q);
+        let (x, z) = (
+            root + f64::from(cell[0]) * quad,
+            root + f64::from(cell[1]) * quad,
+        );
+        if !unblended(x, z) {
+            continue;
+        }
+        let want = vertex_ground_m(&grid, &settings, cell, patch.lod);
+        let d = (g[2] - want).abs();
+        let tolerance = 1e-4f32.max(2.0 * ulp(want));
+        assert!(
+            d <= tolerance,
+            "LOD {} cell {cell:?}: gpu {} vs {want} ({d:e})",
+            patch.lod,
+            g[2]
+        );
+        worst = worst.max(d);
+        lowered += usize::from(want < blended_height_m(&grid, x, z) - 1.0);
+    }
+    println!(
+        "{} vertices, {lowered} lowered onto a river floor; worst {worst:e} m",
+        queries.len()
+    );
+    assert!(lowered > 100, "only {lowered} vertices lowered");
+
+    // Partly morphed: the morph band laid across each patch.
+    let morphing: Vec<Patch> = patches
+        .iter()
+        .map(|p| {
+            let c = DVec3::new(
+                p.origin_m[0] + p.size_m / 2.0,
+                0.0,
+                p.origin_m[1] + p.size_m / 2.0,
+            );
+            let d = (c - camera_local).length() as f32;
+            let half = p.size_m as f32;
+            Patch {
+                morph_range_m: [d - half, d + half],
+                ..*p
+            }
+        })
+        .collect();
+    let (mut blended, mut worst) = (0, 0.0f32);
+    for (q, (g, k)) in queries.iter().zip(&run(&morphing)) {
+        let patch = &morphing[q[2] as usize];
+        let (cell, step) = vertex(patch, q);
+        let odd = [q[0] & 1, q[1] & 1];
+        let slide = odd.map(|o| o as f32 * *k * step as f32);
+        let (x, z) = (
+            root + (f64::from(cell[0]) - f64::from(slide[0])) * quad,
+            root + (f64::from(cell[1]) - f64::from(slide[1])) * quad,
+        );
+        if !unblended(x, z) {
+            continue;
+        }
+        let h = blended_height_m(&grid, x, z);
+        let own = h.min(river_floor_m(&grid.inner, &settings, cell, patch.lod));
+        let slid = [cell[0] - odd[0] * step, cell[1] - odd[1] * step];
+        let next = h.min(river_floor_m(&grid.inner, &settings, slid, patch.lod + 1));
+        let want = own * (1.0 - *k) + next * *k;
+        let d = (g[2] - want).abs();
+        assert!(
+            d <= MORPHED_FLOOR_TOLERANCE_M,
+            "LOD {} cell {cell:?} k {k}: gpu {} vs {want} (own {own}, next {next}; {d:e})",
+            patch.lod,
+            g[2]
+        );
+        worst = worst.max(d);
+        blended += usize::from(*k > 0.0 && *k < 1.0 && (own - next).abs() > 1.0);
+    }
+    println!("{blended} partly morphed vertices between two different floors; worst {worst:e} m");
+    assert!(blended > 50, "only {blended} vertices blend two floors");
+}
+
+/// How far a partly morphed vertex's height may sit from its CPU twin over the gorge (m): the
+/// bilinear height at the morphed position, whose texel coordinate the GPU rounds in f32 (1/8
+/// cell, under 4 cm on these slopes), times the morph factor's few ulps, plus the blend's.
+const MORPHED_FLOOR_TOLERANCE_M: f32 = 0.05;
 
 /// How far a partly morphed vertex's relief may sit from its CPU twin (m): the detail's own 1e-6
 /// plus the ecology read at the morphed position, whose texel coordinate the GPU rounds in f32
