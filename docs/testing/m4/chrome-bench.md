@@ -87,7 +87,8 @@ benches print the same lines (`--noise=full|simple`).
 scene draws at a lower resolution (down to 0.5 × the window's size, in steps of 0.05) and is
 stretched to the window; the HUD stays sharp. Add `&render-scale=1` to any URL above to pin full
 resolution (or `&render-scale=0.75`, any value from 0.25 to 1, to pin another); without it the
-scale adapts. Every block says which: a `render scale: dynamic` / `render scale: pinned at 1.00`
+scale adapts in play and the low-flight bench, while the region and journey benches pin it at
+1.0 (ruling F-2: their gates compare raw cost with M3's numbers). Every block says which: a `render scale: dynamic` / `render scale: pinned at 1.00`
 header line after `noise:`, and each region's block has a `render scale over flight frames: min
 <A>, median <B>, max <C>, <N> switches` line (the journey bench one for the whole run). On a
 60 Hz display the 30 fps budget leaves the frame time room to read, so the scale comes back up
@@ -275,9 +276,10 @@ Handover items from the final verification pass (Task 14), all the owner's:
    then three drawing journeys per build (the owner's words: "rerun 3 drawing journeys per build
    later if needed").
 2. **Watch each region's `render scale over flight frames: min …` line** in the low-flight and
-   region benches (and the journey bench's whole-run line). A minimum under 1.00 means the run drew
-   some frames at a lower resolution, so rerun it with `--render-scale=1` for full-resolution
-   numbers. Also say whether a **scale change during a hop moved the hop's memory** (the scaled
+   region benches (and the journey bench's whole-run line). The region and journey benches pin
+   1.00 unless `--render-scale=` says otherwise (ruling F-2); in the low-flight bench a minimum
+   under 1.00 means the run drew some frames at a lower resolution, so rerun it with
+   `--render-scale=1` for full-resolution numbers. Also say whether a **scale change during a hop moved the hop's memory** (the scaled
    target is reallocated at every size change; Bevy frees the old textures three frames later).
 3. **The web's hold line** (Task 13b) is in "The gates" above (run 3): note whether the centred
    "Reconstructing the world as it was …" line appears on the web's dive and hop holds, and how long
