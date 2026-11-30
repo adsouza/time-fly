@@ -14,8 +14,10 @@ From the repository root, checked out at the handover commit, with the toolchain
 
 ```sh
 git rev-parse --short HEAD          # must print the handover commit
-touch crates/timefly/src/lib.rs crates/timefly_core/src/lib.rs   # so the build stamps this commit
-cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
+# Stamp the commit explicitly: build.rs reads TIMEFLY_GIT_SHA first and reruns when it changes.
+# (Its own git lookup goes stale in a worktree, and touching sources doesn't rerun it.)
+TIMEFLY_GIT_SHA=$(git rev-parse --short HEAD) \
+  cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
 
 - `web-release` builds wasm32 with no features, so system spans are off (ruling R29).
@@ -26,7 +28,8 @@ cargo build --locked --profile web-release --target wasm32-unknown-unknown -p ti
 with a header whose `build:` line names the commit it was built from: the first item in its
 brackets, `build: <version> (<sha>, …)`. **That SHA must equal the handover
 commit.** No string in the binary tells one build of this branch from the next, so the SHA is
-the check. If it differs, stop and rebuild.
+the check. If it differs, rebuild with the `TIMEFLY_GIT_SHA=…` prefix above; that prefix is
+what sets the stamp.
 
 ## Before the run
 
@@ -142,8 +145,8 @@ the benches have always used):
 
 ```sh
 git rev-parse --short HEAD          # must print the handover commit
-touch crates/timefly/src/lib.rs crates/timefly_core/src/lib.rs   # so the build stamps this commit
-cargo build --locked --release -p timefly
+# Stamp the commit explicitly (see the web build above).
+TIMEFLY_GIT_SHA=$(git rev-parse --short HEAD) cargo build --locked --release -p timefly
 ```
 
 The binary lands in `<target dir>/release/timefly` (the target dir is `target/` at the repository
@@ -155,17 +158,18 @@ root, or `$CARGO_TARGET_DIR`).
 above.
 
 ```sh
+OUT="$(mktemp -d)"; echo "$OUT"   # the reports go here, outside the repository
 TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=crates/timefly \
-  target/release/timefly --low-flight-bench --keep-going --target-fps 60 --window 2560x1440 | tee low-flight.txt
+  target/release/timefly --low-flight-bench --keep-going --target-fps 60 --window 2560x1440 | tee "$OUT/low-flight.txt"
 TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=crates/timefly \
-  target/release/timefly --region-bench --keep-going --target-fps 60 --window 2560x1440 | tee region.txt
+  target/release/timefly --region-bench --keep-going --target-fps 60 --window 2560x1440 | tee "$OUT/region.txt"
 ```
 
 (With `CARGO_TARGET_DIR` set, use `"$CARGO_TARGET_DIR/release/timefly"`.)
 
 **Check the build first.** The first block's header has a `build:` line,
 `build: <version> (<sha>, release, …)`. That SHA must equal the
-handover commit. If it doesn't, stop and rebuild.
+handover commit. If it doesn't, rebuild with the `TIMEFLY_GIT_SHA=…` prefix.
 
 - **Click the window once when it opens, then leave it in front, uncovered, hands off,** until it
   exits by itself: about 10 minutes for the low-flight bench and 14 for the region bench. Don't
@@ -174,7 +178,7 @@ handover commit. If it doesn't, stop and rebuild.
 - Run each twice if you have time; the second run is judged (the first warms Metal's shader
   cache).
 
-**Paste back** `low-flight.txt` and `region.txt`: the per-region blocks and the
+**Paste back** `$OUT/low-flight.txt` and `$OUT/region.txt`: the per-region blocks and the
 summary.
 
 **Check first that the window drew.** Every block's `gpu frame time (<region>): median …` must be
