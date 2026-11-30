@@ -148,6 +148,13 @@ pub const MEANDER_AMPLITUDE_PER_WIDTH: f64 = 1.5;
 pub const MEANDER_FLAT_SLOPE: [f64; 2] = [5.0e-4, 5.0e-3];
 pub const MEANDER_MIN_WAVELENGTH_M: f64 = 2_000.0;
 
+// Wobble: a course on a plain, where the corridor finds no valley, wanders off its chord
+// (`rivers` module docs). Its largest offset is this fraction of the segment's length, from two
+// sine components of these wavelengths and weights under a sin(πt) envelope.
+pub const WOBBLE_AMPLITUDE_FRACTION: f64 = 0.025;
+pub const WOBBLE_WAVELENGTHS_M: [f64; 2] = [18_000.0, 7_000.0];
+pub const WOBBLE_WEIGHTS: [f64; 2] = [1.0, 0.4];
+
 // Valley.
 
 pub const VALLEY_HALF_WIDTH_PER_WIDTH: f64 = 4.0;
