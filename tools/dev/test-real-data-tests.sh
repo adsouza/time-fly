@@ -42,12 +42,12 @@ expect_fail renamed "a listed test renamed"
 # A listed test no longer ignored (it would then run in the main test job without the bake).
 copy unignored
 awk '/^#\[ignore/ { held = $0; next }
-     held != "" { if ($0 !~ /^fn japan_coast_run_follows_a_real_coast/) print held; held = "" }
+     held != "" { if ($0 !~ /^fn bench_coast_runs_follow_real_coasts/) print held; held = "" }
      { print }' crates/timefly/tests/region_bench.rs >"$tmp/unignored/crates/timefly/tests/region_bench.rs"
 # (`! cmd` never trips `set -e`, so the fixture's own check is an explicit if.)
-if grep -B1 '^fn japan_coast_run_follows_a_real_coast' \
+if grep -B1 '^fn bench_coast_runs_follow_real_coasts' \
   "$tmp/unignored/crates/timefly/tests/region_bench.rs" | grep -q '#\[ignore'; then
-  echo "FAIL: the fixture still ignores the Japan test" >&2
+  echo "FAIL: the fixture still ignores the coast test" >&2
   exit 1
 fi
 expect_fail unignored "a listed test no longer ignored"
