@@ -136,7 +136,8 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
 - [ ] **The HUD, captions and slider stay sharp** at any scale (`t13d-amazon-20m-s075-frame`),
   and the window readout reads `2560 x 1440, 3D 1920 x 1080` while scaled.
 - [ ] **Tap-to-fly picks the right point** at a reduced scale.
-- [ ] **Pinned runs**: `--render-scale=0.75` and `--noise=simple` show `(pinned)` in the HUD.
+- [ ] **Pinned runs**: `--render-scale=0.75` and `--noise=simple` show `(pinned)` in the HUD in a
+  region (the render scale line hides on the globe, where nothing is scaled).
 - [ ] **The scale climbs back** when you fly to a lighter place (boreal at 2 m): `Render scale`
   disappears at 1.0.
 - [ ] **Sonoran dunes** stay over budget at full noise (`performance.md`, "Sonoran dunes"); say if
