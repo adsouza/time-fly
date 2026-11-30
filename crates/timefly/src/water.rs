@@ -1222,9 +1222,11 @@ mod tests {
             RAPID_NORMAL_GAIN
         );
         // The shader reads the rapid from the flow's speed.
-        assert!(WATER_WESL.contains(
-            "let speed = length(w.flow);\n        let rapid = rapid_from_speed(speed);"
-        ));
+        assert!(
+            WATER_WESL.contains(
+                "let speed = length(w.flow);\n        let rapid = rapid_from_speed(speed);"
+            )
+        );
     }
 
     #[test]
