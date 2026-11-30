@@ -188,7 +188,7 @@ fn flight_input_double_tap_boosts_to_a_globe_spot_and_stops() {
         window,
         &[(1, Started, center), (1, Ended, center)],
     );
-    assert!(app.world().resource::<FlightIntent>().movement.boost);
+    assert!(app.world().resource::<FlightIntent>().movement.move_local.z < -1.0);
     assert!(flight(&app).dir.distance(start.dir) > 0.0);
 
     // A fresh press cancels the route even before the first drag delta.

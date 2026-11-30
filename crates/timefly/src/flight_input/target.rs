@@ -8,9 +8,7 @@ use timefly_core::flight::globe::globe_speed_km_s;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
 
-use crate::fly_camera::{
-    BOOST, EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed,
-};
+use crate::fly_camera::{EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed};
 use crate::globe::GlobeCamera;
 use crate::globe_flight::GlobeFlightState;
 use crate::region::ActiveRegion;
@@ -18,7 +16,7 @@ use crate::render_origin::RenderOrigin;
 use crate::terrain::render_scale::window_to_view;
 use crate::terrain::view::RegionCamera;
 
-use super::{FlightIntent, FlightView};
+use super::{CRUISE_RANGE, FlightIntent, FlightView};
 
 const TARGET_TURN_RAD_S: f64 = std::f64::consts::PI * 4.0 / 3.0;
 const SURFACE_SAMPLE_M: f32 = 250.0;
@@ -93,7 +91,7 @@ impl TargetWorld<'_, '_> {
                 let desired = Vec2::new(-offset.y, -offset.x);
                 let turn = f64::from(heading.perp_dot(desired).atan2(heading.dot(desired)));
                 let ground = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
-                let speed = fly_speed((p.y - ground) as f32) * BOOST;
+                let speed = fly_speed((p.y - ground) as f32);
                 steer(intent, turn, f64::from(distance), f64::from(speed));
                 true
             }
@@ -112,7 +110,7 @@ impl TargetWorld<'_, '_> {
                     .dir
                     .dot(flight.heading.cross(direction))
                     .atan2(flight.heading.dot(direction));
-                let speed = globe_speed_km_s(flight.altitude_km, true);
+                let speed = globe_speed_km_s(flight.altitude_km, 1.0);
                 steer(intent, turn, distance, speed);
                 true
             }
@@ -121,13 +119,16 @@ impl TargetWorld<'_, '_> {
     }
 }
 
-fn steer(intent: &mut FlightIntent, turn: f64, distance: f64, speed: f64) {
+/// Steers the intent by `turn` (radians) and, once facing the target, flies the `distance` in
+/// one frame at most: `base_speed` is the 1x speed, and the cruise multiple tops out at
+/// [`CRUISE_RANGE`]'s 4x.
+fn steer(intent: &mut FlightIntent, turn: f64, distance: f64, base_speed: f64) {
     let limit = TARGET_TURN_RAD_S * intent.dt_s;
     let applied = turn.clamp(-limit, limit);
     intent.look_delta.x = (-applied / f64::from(LOOK_RADIANS_PER_PX)) as f32;
     if turn == applied && intent.dt_s > 0.0 {
-        intent.movement.move_local.z = -(distance / (speed * intent.dt_s)).min(1.0) as f32;
-        intent.movement.boost = true;
+        let multiple = distance / (base_speed * intent.dt_s);
+        intent.movement.move_local.z = -multiple.min(f64::from(CRUISE_RANGE.1)) as f32;
     }
 }
 

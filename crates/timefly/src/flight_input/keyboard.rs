@@ -2,18 +2,33 @@
 
 use bevy::prelude::*;
 
-/// Local movement and turning, with optional boost.
+/// The cruise throttle's range, in multiples of the fly's height-scaled speed: reverse at 1x at
+/// most, forward up to 4x (today's boost).
+pub const CRUISE_RANGE: (f32, f32) = (-1.0, 4.0);
+/// The climb throttle's range: descend up to 4x (F1's fast descent), climb at 1x at most.
+pub const CLIMB_RANGE: (f32, f32) = (-4.0, 1.0);
+
+/// Local movement and turning. The movement carries speed multiples, not directions alone.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct FlightAxes {
-    /// See [`crate::fly_camera::FlyInput::move_local`].
+    /// See [`crate::fly_camera::FlyInput::move_local`]: `x` strafe in [-1, 1], `y` the climb
+    /// multiple in [`CLIMB_RANGE`], `z` the negated cruise multiple (`-z` forward, so `z` is in
+    /// `-CRUISE_RANGE.1..=-CRUISE_RANGE.0`).
     pub move_local: Vec3,
     /// See [`crate::fly_camera::FlyInput::turn`].
     pub turn: f32,
-    pub boost: bool,
-    /// Multiply the descent by the boost (`Shift` with a descend key; F1). Touch and the scroll
-    /// wheel set none: their descents already follow the gesture's speed. See
-    /// [`crate::fly_camera::FlyInput::fast_descent`].
-    pub fast_descent: bool,
+    /// The view pitch's rate in [-1, 1]; carried for the pitch keys, not read yet.
+    pub pitch: f32,
+}
+
+/// `move_local` limited to the throttle ranges: `x` to ±1, `y` to [`CLIMB_RANGE`], `z` to the
+/// negated [`CRUISE_RANGE`].
+pub fn clamp_axes(move_local: Vec3) -> Vec3 {
+    Vec3::new(
+        move_local.x.clamp(-1.0, 1.0),
+        move_local.y.clamp(CLIMB_RANGE.0, CLIMB_RANGE.1),
+        move_local.z.clamp(-CRUISE_RANGE.1, -CRUISE_RANGE.0),
+    )
 }
 
 /// Whether `navigator.platform` names a Mac (`"MacIntel"` in every current Mac browser).
@@ -81,7 +96,7 @@ pub fn keys_to_input(keys: &ButtonInput<KeyCode>) -> FlightAxes {
     let left = held(&[KeyCode::ArrowLeft]);
     let right = held(&[KeyCode::ArrowRight]);
     let (strafe_left, strafe_right) = if shift { (left, right) } else { (false, false) };
-    let move_local = Vec3::new(
+    let unit = Vec3::new(
         axis(
             held(&[KeyCode::KeyD]) || strafe_right,
             held(&[KeyCode::KeyA]) || strafe_left,
@@ -95,10 +110,24 @@ pub fn keys_to_input(keys: &ButtonInput<KeyCode>) -> FlightAxes {
             held(&[KeyCode::KeyW, KeyCode::ArrowUp]),
         ),
     );
+    // `Shift` takes forward and descend to the top of their ranges (4x: the old boost and F1's
+    // fast descent); the throttles that replace these keys come in a later change.
+    let move_local = Vec3::new(
+        unit.x,
+        if shift && unit.y < 0.0 {
+            CLIMB_RANGE.0
+        } else {
+            unit.y
+        },
+        if shift && unit.z < 0.0 {
+            -CRUISE_RANGE.1
+        } else {
+            unit.z
+        },
+    );
     FlightAxes {
         move_local,
         turn: if shift { 0.0 } else { axis(right, left) },
-        boost: shift && move_local.z < 0.0,
-        fast_descent: shift && move_local.y < 0.0,
+        pitch: 0.0,
     }
 }

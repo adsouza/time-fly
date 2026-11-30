@@ -19,8 +19,8 @@ use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems
 use crate::ui::{BlocksCamera, PointerOverUi, credits::CreditsOpen};
 
 pub use self::keyboard::{
-    FlightAxes, descend_modifiers, descend_modifiers_here, is_mac_platform, keys_to_input,
-    platform_is_mac,
+    CLIMB_RANGE, CRUISE_RANGE, FlightAxes, clamp_axes, descend_modifiers, descend_modifiers_here,
+    is_mac_platform, keys_to_input, platform_is_mac,
 };
 
 use self::target::{Destination, TargetWorld};
@@ -313,8 +313,7 @@ fn combine_movement(mut held: FlightAxes, travel_s: Vec3, dt_s: f64) -> (FlightA
     let travel_s = travel_s.clamp_length_max(MAX_STEP_S);
     let duration = dt_s.max(f64::from(travel_s.length()));
     let key_share = (dt_s / duration) as f32;
-    held.move_local =
-        (held.move_local * key_share + travel_s / duration as f32).clamp(Vec3::NEG_ONE, Vec3::ONE);
+    held.move_local = clamp_axes(held.move_local * key_share + travel_s / duration as f32);
     held.turn *= key_share;
     (held, duration)
 }

@@ -48,8 +48,9 @@ use timefly_core::worldgen::generate::RegionGrid;
 
 use bevy::math::{DVec2, DVec3};
 
+use crate::flight_input::CRUISE_RANGE;
 use crate::fly_camera::{
-    BOOST, EDGE_M, FlyBumped, FlyState, Obstacle, START_PITCH_DEG, fly_speed, pitch_for_look_deg,
+    EDGE_M, FlyBumped, FlyState, Obstacle, START_PITCH_DEG, fly_speed, pitch_for_look_deg,
     sweep_fly,
 };
 use crate::region::CAMERA_START_ALTITUDE_M;
@@ -211,7 +212,7 @@ impl LowPath {
         let base = yaw_of(heading);
         let steps = (f64::from(SCRIPT_SECS) / LOW_TRACK_DT_S).ceil() as usize;
         let yaw_at = |t: f64| base + low_yaw_offset(t as f32);
-        let speed_at = |t: f64| f64::from(BOOST * fly_speed(low_agl_m(t as f32)));
+        let speed_at = |t: f64| f64::from(CRUISE_RANGE.1 * fly_speed(low_agl_m(t as f32)));
         let mut track = Vec::with_capacity(steps + 1);
         let mut p = DVec2::ZERO;
         track.push((p, yaw_at(0.0)));

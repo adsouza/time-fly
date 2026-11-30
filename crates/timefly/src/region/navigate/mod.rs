@@ -66,9 +66,9 @@ use super::{
 use crate::clock::LoadClock;
 use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
-use crate::flight_input::{FlightIntent, add_flight_input};
+use crate::flight_input::{CRUISE_RANGE, FlightIntent, add_flight_input};
 use crate::fly_camera::{
-    BOOST, CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
+    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
     flight_surface_m, fly_speed,
 };
 use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook};
@@ -167,7 +167,7 @@ pub const FALLBACK_NOTICE_TEXT: &str = "terrain detail unavailable here";
 pub const FALLBACK_NOTICE_S: f64 = 3.0;
 /// The region's fly never flies faster than this (twice its boosted cap): a faster jump between
 /// frames is a placement (a swap, a scripted pose), not flight, and gives no velocity.
-pub const PLACEMENT_MPS: f32 = 2.0 * BOOST * MAX_SPEED_MPS;
+pub const PLACEMENT_MPS: f32 = 2.0 * CRUISE_RANGE.1 * MAX_SPEED_MPS;
 
 /// The ICE-6G_C frames, the recent globe's geographic frame, end at 26 ka BP (1950), 26,076
 /// years before the game's present. Up to that age a direction is geographic: crust positions
@@ -1053,16 +1053,10 @@ fn apply_action(
 /// The horizontal velocity (m/s, `(x, z)`) the player asks of the region's fly heading `yaw`,
 /// `agl_m` above the ground: as [`crate::fly_camera::fly_step`] would move it, unheld.
 fn wish_mps(keys: &crate::fly_camera::KeyInput, yaw: f32, agl_m: f32) -> Vec2 {
-    let m = keys.move_local;
+    let m = crate::flight_input::clamp_axes(keys.move_local);
     let world = Quat::from_rotation_y(yaw) * Vec3::new(m.x, 0.0, m.z);
-    let dir = Vec2::new(world.x, world.z);
-    let dir = if dir.length_squared() > 1.0 {
-        dir.normalize()
-    } else {
-        dir
-    };
-    let boost = if keys.boost { BOOST } else { 1.0 };
-    dir * fly_speed(agl_m) * boost
+    let dir = Vec2::new(world.x, world.z).normalize_or_zero();
+    dir * fly_speed(agl_m) * m.x.abs().max(m.z.abs())
 }
 
 /// The fly's own floor at region-local `(x, z)` for navigation's moves of it (review fix

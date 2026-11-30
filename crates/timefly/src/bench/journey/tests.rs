@@ -276,7 +276,6 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
                 let input = FlyInput {
                     move_local: k.move_local,
                     turn: k.turn,
-                    boost: k.boost,
                     dt_s: 1.0 / fps,
                     confined: true,
                     ..default()

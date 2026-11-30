@@ -335,8 +335,6 @@ mod tests {
                     strafe: 0.0,
                     turn_rad: 0.0,
                     climb: 0.0,
-                    boost: false,
-                    fast_descent: false,
                     dt_s: 1.0 / 60.0,
                 },
             );

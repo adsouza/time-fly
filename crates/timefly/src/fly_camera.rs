@@ -7,9 +7,9 @@
 //! flight path), `Space` / `E` climb and `Q` or `Ctrl` (`Option` on a Mac; `Q` alone in a
 //! browser elsewhere, [`descend_modifiers`]) descend. The arrow keys also fly: `↑` / `↓`
 //! forward and back, `←` / `→` turn, and with `Shift` held `←` / `→` fly sideways instead. `Shift` with forward
-//! (`↑` or `W`) boosts; `Shift` with a descend key descends [`BOOST`] times as fast (the fast
-//! descent, [`FlyInput::fast_descent`], F1); `Shift` alone, or with any other direction, does
-//! not.
+//! (`↑` or `W`) flies at 4x the cruise; `Shift` with a descend key descends at 4x (the fast
+//! descent, F1); `Shift` alone, or with any other direction, does not. The model takes the
+//! speeds as multiples of [`fly_speed`] ([`FlyInput::move_local`]).
 //!
 //! The step is a pure function ([`fly_step`]), like M1's orbit camera. Its rules:
 //!
@@ -91,8 +91,8 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{
-    FlightAxes as KeyInput, descend_modifiers, descend_modifiers_here, is_mac_platform,
-    keys_to_input, platform_is_mac,
+    CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes, descend_modifiers,
+    descend_modifiers_here, is_mac_platform, keys_to_input, platform_is_mac,
 };
 use crate::flight_input::{FlightIntent, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
@@ -124,8 +124,6 @@ pub const SPEED_PER_M_AGL: f32 = 0.8;
 pub const MIN_SPEED_MPS: f32 = 2.0;
 /// The fastest cruise (m/s), high up.
 pub const MAX_SPEED_MPS: f32 = 10_000.0;
-/// `Shift` multiplies the speed by this (with forward), or the descent (with a descend key).
-pub const BOOST: f32 = 4.0;
 /// Radians of turn per dragged pixel.
 pub const LOOK_RADIANS_PER_PX: f32 = 0.003;
 /// How fast `←` / `→` turn the camera.
@@ -389,18 +387,16 @@ pub struct FlyBumped {
 /// One frame of flight input.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct FlyInput {
-    /// Movement in the camera's axes, each in [−1, 1]: `x` right (`D`), `y` up (`Space` / `E`)
-    /// and `−z` forward (`W`), as Bevy's camera looks down `−z`.
+    /// Movement in the camera's axes, as multiples of [`fly_speed`] (limited by
+    /// [`clamp_axes`]): `x` right in [−1, 1], `y` up in [`CLIMB_RANGE`] and `−z` forward in
+    /// [`CRUISE_RANGE`], as Bevy's camera looks down `−z`. The horizontal speed is the larger of
+    /// `|x|` and `|z|` along the normalised horizontal direction, and the vertical speed is
+    /// `y`: the two are independent.
     pub move_local: Vec3,
     /// Pointer movement while dragging, in logical pixels (y down).
     pub look_delta: Vec2,
     /// Turning in [−1, 1], `+1` to the right (`→`), at [`TURN_DEG_PER_S`].
     pub turn: f32,
-    pub boost: bool,
-    /// Descending, descend at [`BOOST`] times the descend key's full speed (`Shift` with a
-    /// descend key, F1): only the vertical speed, so `Shift`'s strafing stays unboosted, and
-    /// whatever the horizontal input, so the forward boost never slows it (ruling F1-R1).
-    pub fast_descent: bool,
     /// Descending, the step descends at least this fast (m/s): a hop's return the player
     /// descends through keeps its pace ([`NavPhase::return_descent_mps`], review fix round 1).
     pub min_descent_mps: f32,
@@ -410,7 +406,7 @@ pub struct FlyInput {
     pub confined: bool,
 }
 
-/// Cruise speed (m/s) at `agl_m` above the drawn surface, before the boost.
+/// The 1x speed (m/s) at `agl_m` above the drawn surface; the input scales it.
 pub fn fly_speed(agl_m: f32) -> f32 {
     (agl_m * SPEED_PER_M_AGL).clamp(MIN_SPEED_MPS, MAX_SPEED_MPS)
 }
@@ -648,26 +644,18 @@ pub fn fly_wish(
     let p = state.pos_m;
     // The direction asked for, in world axes: forward along the heading and strafing, both
     // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
-    // Diagonals are no faster than a single key.
-    let m = input.move_local.clamp(Vec3::splat(-1.0), Vec3::ONE);
+    // The horizontal speed is the larger of the two horizontal multiples, so a diagonal is no
+    // faster than its larger part; the vertical speed is its own multiple (a fast descent is
+    // never slowed by forward input, ruling F1-R1).
+    let m = clamp_axes(input.move_local);
     let heading = Quat::from_rotation_y(yaw);
     let forward = heading * Vec3::NEG_Z;
-    let wish = heading * Vec3::X * m.x + Vec3::Y * m.y + forward * -m.z;
-    let wish = if wish.length_squared() > 1.0 {
-        wish.normalize()
-    } else {
-        wish
-    };
-    let boost = if input.boost { BOOST } else { 1.0 };
+    let level = heading * Vec3::X * m.x + forward * -m.z;
+    let level = level.normalize_or_zero() * m.x.abs().max(m.z.abs());
     let agl = (p.y - surface_m(p.x, p.z)) as f32;
-    let speed = fly_speed(agl) * boost;
-    let mut velocity = wish.as_dvec3() * f64::from(speed);
+    let speed = f64::from(fly_speed(agl));
+    let mut velocity = level.as_dvec3() * speed + DVec3::Y * (f64::from(m.y) * speed);
     if velocity.y < 0.0 {
-        // The fast descent (F1): BOOST times the descend key's full speed, whatever the
-        // horizontal input asks (ruling F1-R1: the forward boost never slows it).
-        if input.fast_descent {
-            velocity.y = velocity.y.min(f64::from(m.y * fly_speed(agl) * BOOST));
-        }
         // A hop's return the player descends through keeps its pace (review fix round 1).
         velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));
     }
@@ -766,8 +754,6 @@ fn step_fly(
         ),
         look_delta: intent.look_delta,
         turn: intent.movement.turn,
-        boost: intent.movement.boost,
-        fast_descent: intent.movement.fast_descent,
         min_descent_mps,
         dt_s: intent.dt_s as f32,
         confined: controls.confined,
@@ -1070,13 +1056,11 @@ mod tests {
         move |_, _| h
     }
 
-    fn input(move_local: Vec3, boost: bool, dt_s: f32) -> FlyInput {
+    fn input(move_local: Vec3, dt_s: f32) -> FlyInput {
         FlyInput {
             move_local,
             look_delta: Vec2::ZERO,
             turn: 0.0,
-            boost,
-            fast_descent: false,
             min_descent_mps: 0.0,
             dt_s,
             confined: false,
@@ -1145,14 +1129,14 @@ mod tests {
             let y = (floor(&ground, start) + above).min(CEILING);
             let mut state = FlyState { pos_m: DVec3::new(x, y, z), yaw, pitch, ..Default::default()  };
             for ((mx, my, mz), (lx, ly), dt_s, boost) in steps {
+                // Most steps cruise at 4x: the brief's worst case. Half the descents are fast
+                // (−4x, F1).
+                let cruise = if boost || dt_s > 0.1 { 4.0 } else { 1.0 };
+                let climb = if lx > 0.0 && my < 0.0 { 4.0 * my } else { my };
                 let step = FlyInput {
-                    move_local: Vec3::new(mx, my, mz),
+                    move_local: Vec3::new(mx, climb, mz * cruise),
                     look_delta: Vec2::new(lx, ly),
                     turn: 0.0,
-                    // Most steps boost: the brief's worst case.
-                    boost: boost || dt_s > 0.1,
-                    // Half the rest descend fast (F1).
-                    fast_descent: lx > 0.0,
                     min_descent_mps: 0.0,
                     dt_s,
                     confined: false,
@@ -1193,7 +1177,7 @@ mod tests {
     }
 
     fn forward(throttle: f32) -> FlyInput {
-        input(Vec3::new(0.0, 0.0, -throttle), false, DT)
+        input(Vec3::new(0.0, 0.0, -throttle), DT)
     }
 
     /// The horizontal distance from `p` to a trunk's axis.
@@ -1232,7 +1216,7 @@ mod tests {
         // Released, the fly reverses at about 0.8 m/s, fading under 0.05 m/s within 0.3 s.
         let mut prev = s.pos_m;
         for frame in 0..60 {
-            s = fly_step(s, input(Vec3::ZERO, false, DT), flat(0.0));
+            s = fly_step(s, input(Vec3::ZERO, DT), flat(0.0));
             let v = (s.pos_m - prev) / f64::from(DT);
             prev = s.pos_m;
             assert!(!t.holds(s.pos_m, R), "frame {frame}: inside");
@@ -1387,66 +1371,106 @@ mod tests {
         }
     }
 
-    /// Straight down at `dt_s`, with the fast descent (`Shift` with a descend key) or without.
-    fn descend(fast: bool, dt_s: f32) -> FlyInput {
-        FlyInput {
-            fast_descent: fast,
-            ..input(Vec3::new(0.0, -1.0, 0.0), false, dt_s)
-        }
+    /// Straight down at `dt_s` at `multiple` times the descend speed (4 is the fast descent).
+    fn descend(multiple: f32, dt_s: f32) -> FlyInput {
+        input(Vec3::new(0.0, -multiple, 0.0), dt_s)
     }
 
-    /// F1: boost with descend descends [`BOOST`] times as fast as descend alone (high up and in
-    /// the low band), only vertically: a strafe beside it keeps its speed.
+    /// F1: a −4 climb descends 4x as fast as −1 (high up and in the low band), only vertically:
+    /// a strafe beside it keeps its speed.
     #[test]
-    fn boost_with_descend_descends_boost_times_faster() {
+    fn a_minus_four_climb_is_the_old_fast_descent() {
         for agl in [500.0, 12.0, 1.5] {
             let s = FlyState {
                 pos_m: DVec3::new(0.0, agl, 0.0),
                 ..default()
             };
             // One short step, so neither ends on the floor.
-            let drop = |fast: bool| s.pos_m.y - fly_step(s, descend(fast, 0.01), flat(0.0)).pos_m.y;
-            let (plain, fast) = (drop(false), drop(true));
+            let drop =
+                |multiple: f32| s.pos_m.y - fly_step(s, descend(multiple, 0.01), flat(0.0)).pos_m.y;
+            let (plain, fast) = (drop(1.0), drop(4.0));
             assert!(plain > 0.0, "{agl} m: descends at all");
             assert!(
-                (fast / plain - f64::from(BOOST)).abs() < 1e-3,
+                (fast / plain - 4.0).abs() < 1e-3,
                 "{agl} m: {fast} m against {plain} m"
             );
         }
-        // Strafing while descending fast: the strafe keeps its speed, and the descent is BOOST
-        // times the descend key's full speed (ruling F1-R1: whatever the horizontal input).
+        // Descending at 4x at 500 m: exactly 4x F1's speed.
         let s = FlyState {
             pos_m: DVec3::new(0.0, 500.0, 0.0),
             ..default()
         };
-        let strafe = |fast: bool| {
-            let i = FlyInput {
-                fast_descent: fast,
-                ..input(Vec3::new(1.0, -1.0, 0.0), false, 0.01)
-            };
-            fly_wish(&s, &i, &flat(0.0)).velocity
-        };
-        let (plain, fast) = (strafe(false), strafe(true));
-        assert!((fast.x - plain.x).abs() < 1e-9, "{fast} against {plain}");
+        let wish = |m: Vec3| fly_wish(&s, &input(m, 0.01), &flat(0.0)).velocity;
+        let alone = wish(Vec3::new(0.0, -4.0, 0.0));
         assert!(
-            (fast.y + f64::from(BOOST * fly_speed(500.0))).abs() < 1e-3,
-            "{fast}"
+            (alone.y + f64::from(4.0 * fly_speed(500.0))).abs() < 1e-3,
+            "{alone}"
         );
-        // Climbing, the flag does nothing.
-        let up = |fast: bool| {
-            let i = FlyInput {
-                fast_descent: fast,
-                ..input(Vec3::new(0.0, 1.0, 0.0), false, 0.01)
-            };
-            fly_wish(&s, &i, &flat(0.0)).velocity
-        };
-        assert_eq!(up(true), up(false));
+        // Strafing while descending fast: the strafe keeps its speed, and the descent is 4x
+        // the plain speed (ruling F1-R1: whatever the horizontal input), never slowed by
+        // forward input.
+        let strafe = |down: f32| wish(Vec3::new(1.0, -down, 0.0));
+        assert!((strafe(4.0).x - strafe(1.0).x).abs() < 1e-9);
+        assert!((strafe(4.0).y - alone.y).abs() < 1e-9);
+        for horizontal in [
+            Vec3::new(0.0, -4.0, -4.0),
+            Vec3::new(0.0, -4.0, -1.0),
+            Vec3::new(1.0, -4.0, -4.0),
+            Vec3::new(1.0, -4.0, 0.0),
+            Vec3::new(0.0, -4.0, 1.0),
+        ] {
+            let y = wish(horizontal).y;
+            assert!(y <= alone.y + 1e-9, "{horizontal}: {y} against {}", alone.y);
+        }
+        // Climbing at 1x is the plain speed up.
+        assert!((wish(Vec3::Y).y - f64::from(fly_speed(500.0))).abs() < 1e-3);
     }
 
-    /// Review fix round 1 (ruling F1-R1): the forward boost never slows the fast descent. With
+    /// The cruise and the climb are independent: a 4x cruise with a 1x climb moves horizontally
+    /// at four times the speed and up at one time it, never normalised together.
+    #[test]
+    fn cruise_and_climb_are_independent() {
+        let s = FlyState {
+            pos_m: DVec3::new(0.0, 100.0, 0.0),
+            ..default()
+        };
+        let v = fly_wish(&s, &input(Vec3::new(0.0, 1.0, -4.0), 0.01), &flat(0.0)).velocity;
+        let base = f64::from(fly_speed(100.0));
+        // Facing north (yaw 0): forward is -z.
+        assert!((-v.z - 4.0 * base).abs() < 4.0 * base * 1e-3, "{v}");
+        assert!((v.y - base).abs() < base * 1e-3, "{v}");
+        assert!(v.x.abs() < 1e-9);
+    }
+
+    /// A strafe with the cruise running is no faster than the larger of the two, along the
+    /// normalised sum.
+    #[test]
+    fn strafe_with_cruise_is_no_faster_than_the_larger() {
+        let s = FlyState {
+            pos_m: DVec3::new(0.0, 100.0, 0.0),
+            ..default()
+        };
+        let base = f64::from(fly_speed(100.0));
+        let h = |m: Vec3| {
+            let v = fly_wish(&s, &input(m, 0.01), &flat(0.0)).velocity;
+            (v.x, v.z)
+        };
+        let (x, z) = h(Vec3::new(1.0, 0.0, -4.0));
+        assert!((x.hypot(z) - 4.0 * base).abs() < 4.0 * base * 1e-3);
+        // The direction is the normalised sum: x : -z = 1 : 4.
+        assert!((x / -z - 0.25).abs() < 1e-6, "{x} {z}");
+        let (x, z) = h(Vec3::new(1.0, 0.0, -0.5));
+        assert!((x.hypot(z) - base).abs() < base * 1e-3);
+        assert!((-z / x - 0.5).abs() < 1e-6, "{x} {z}");
+        // Strafe alone, and a diagonal of equal parts, are 1x.
+        let (x, z) = h(Vec3::new(1.0, 0.0, -1.0));
+        assert!((x.hypot(z) - base).abs() < base * 1e-3);
+        assert!((x - -z).abs() < 1e-9);
+    }
+
+    /// Review fix round 1 (ruling F1-R1): forward input never slows the fast descent. With
     /// `Shift` + forward (or a strafe) + descend, the fly descends at least as fast as with
-    /// `Shift` + descend alone: [`BOOST`] times the descend key's full speed, whatever the
-    /// horizontal input.
+    /// `Shift` + descend alone: 4x the descend speed, whatever the horizontal input.
     #[test]
     fn the_forward_boost_never_slows_the_fast_descent() {
         let modifier = descend_modifiers_here()[0];
@@ -1458,15 +1482,13 @@ mod tests {
             let k = held(codes);
             let i = FlyInput {
                 move_local: k.move_local,
-                boost: k.boost,
-                fast_descent: k.fast_descent,
-                ..input(Vec3::ZERO, false, 0.01)
+                ..input(Vec3::ZERO, 0.01)
             };
             fly_wish(&s, &i, &flat(0.0)).velocity.y
         };
         let alone = vertical(&[KeyCode::ShiftLeft, modifier]);
         assert!(
-            (alone + f64::from(BOOST * fly_speed(500.0))).abs() < 1e-3,
+            (alone + f64::from(4.0 * fly_speed(500.0))).abs() < 1e-3,
             "{alone}"
         );
         for with in [
@@ -1478,9 +1500,9 @@ mod tests {
             let y = vertical(&[KeyCode::ShiftLeft, modifier, with]);
             assert!(y <= alone + 1e-9, "{with:?}: {y} m/s against {alone} m/s");
         }
-        // The forward boost still boosts the forward speed.
+        // Forward still flies at 4x, with the descent beside it.
         let k = held(&[KeyCode::ShiftLeft, modifier, KeyCode::KeyW]);
-        assert!(k.boost && k.fast_descent);
+        assert_eq!((k.move_local.y, k.move_local.z), (-4.0, -4.0));
     }
 
     /// Review fix round 1: a hop's return pace (`min_descent_mps`) floors only a descent the
@@ -1492,41 +1514,45 @@ mod tests {
             pos_m: DVec3::new(0.0, 500.0, 0.0),
             ..default()
         };
-        let vertical = |m: Vec3, fast: bool, min: f32| {
+        let vertical = |m: Vec3, min: f32| {
             let i = FlyInput {
-                fast_descent: fast,
                 min_descent_mps: min,
-                ..input(m, false, 0.01)
+                ..input(m, 0.01)
             };
             fly_wish(&s, &i, &flat(0.0)).velocity.y
         };
         let down = Vec3::new(0.0, -1.0, 0.0);
+        let fast_down = Vec3::new(0.0, -4.0, 0.0);
         let plain = f64::from(fly_speed(500.0));
-        assert!((vertical(down, false, 1_000.0) + 1_000.0).abs() < 1e-6);
-        assert!((vertical(down, false, 1.0) + plain).abs() < 1e-6);
-        assert!((vertical(down, true, 1_000.0) + 4.0 * plain).abs() < 1e-3);
+        assert!((vertical(down, 1_000.0) + 1_000.0).abs() < 1e-6);
+        assert!((vertical(down, 1.0) + plain).abs() < 1e-6);
+        assert!((vertical(fast_down, 1_000.0) + 4.0 * plain).abs() < 1e-3);
         assert_eq!(
-            vertical(Vec3::new(0.0, 1.0, 0.0), false, 1_000.0),
-            vertical(Vec3::new(0.0, 1.0, 0.0), false, 0.0)
+            vertical(Vec3::new(0.0, 1.0, 0.0), 1_000.0),
+            vertical(Vec3::new(0.0, 1.0, 0.0), 0.0)
         );
-        assert_eq!(vertical(Vec3::ZERO, false, 1_000.0), 0.0);
-        assert_eq!(vertical(Vec3::new(0.0, 0.0, -1.0), false, 1_000.0), 0.0);
+        assert_eq!(vertical(Vec3::ZERO, 1_000.0), 0.0);
+        assert_eq!(vertical(Vec3::new(0.0, 0.0, -1.0), 1_000.0), 0.0);
     }
 
     /// F1: `Shift` with a descend key (the modifier, [`descend_modifiers`], or `Q`) asks for the
-    /// fast descent, and nothing else does; it leaves the forward boost (`Shift` with forward)
-    /// alone.
+    /// fast descent (−4 climb), and nothing else does; it leaves the forward boost (`Shift` with
+    /// forward) alone.
     #[test]
     fn shift_with_a_descend_key_asks_for_the_fast_descent() {
         let modifier = descend_modifiers_here()[0];
         for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
             for down in [modifier, KeyCode::KeyQ] {
                 let keys = held(&[shift, down]);
-                assert!(keys.fast_descent, "{shift:?} {down:?}");
-                assert!(!keys.boost, "{shift:?} {down:?} boosts no strafe");
+                assert_eq!(keys.move_local.y, -4.0, "{shift:?} {down:?}");
+                assert_eq!(
+                    keys.move_local.z, 0.0,
+                    "{shift:?} {down:?} boosts no strafe"
+                );
                 // Sideways with the arrows too, still only the descent.
                 let strafing = held(&[shift, down, KeyCode::ArrowLeft]);
-                assert!(strafing.fast_descent && !strafing.boost);
+                assert_eq!(strafing.move_local.y, -4.0);
+                assert_eq!((strafing.move_local.x, strafing.move_local.z), (-1.0, 0.0));
             }
         }
         for keys in [
@@ -1538,8 +1564,10 @@ mod tests {
             // Up and down cancel, so there is no descent to boost.
             &[KeyCode::ShiftLeft, KeyCode::KeyQ, KeyCode::Space],
         ] {
-            assert!(!held(keys).fast_descent, "{keys:?}");
+            assert!(held(keys).move_local.y > -4.0, "{keys:?}");
         }
+        // Plain descend is the unboosted −1.
+        assert_eq!(held(&[KeyCode::KeyQ]).move_local.y, -1.0);
     }
 
     /// F1: a fast descent never ends a step below the floor, over steep ground and at frame
@@ -1555,11 +1583,11 @@ mod tests {
                 };
                 let mut overshoots = false;
                 for _ in 0..400 {
-                    let wish = fly_wish(&s, &descend(true, dt), &ground).velocity;
+                    let wish = fly_wish(&s, &descend(4.0, dt), &ground).velocity;
                     // The hazard: unfloored, this step would end below the floor.
                     overshoots |=
                         s.pos_m.y + wish.y * f64::from(dt) < floor(&ground, s.pos_m) - 1e-9;
-                    s = fly_step(s, descend(true, dt), &ground);
+                    s = fly_step(s, descend(4.0, dt), &ground);
                     assert!(
                         s.pos_m.y >= floor(&ground, s.pos_m) - 1e-9,
                         "{dt} s at ({x}, {z}): {} under {}",
@@ -1595,7 +1623,7 @@ mod tests {
                     ..default()
                 };
                 // The hazard: one unsplit step from there ends below its middle.
-                let wish = fly_wish(&s, &descend(true, dt), &flat(0.0)).velocity;
+                let wish = fly_wish(&s, &descend(4.0, dt), &flat(0.0)).velocity;
                 assert!(
                     s.pos_m.y + wish.y * f64::from(dt) < o.top_m() / 2.0,
                     "{o:?} at {dt} s: {} m/s",
@@ -1604,7 +1632,7 @@ mod tests {
                 let mut bumps = 0;
                 for _ in 0..60 {
                     let (next, bump) =
-                        super::fly_step_reporting(s, descend(true, dt), flat(0.0), &[o]);
+                        super::fly_step_reporting(s, descend(4.0, dt), flat(0.0), &[o]);
                     s = next;
                     bumps += usize::from(bump.is_some());
                     assert!(
@@ -1652,12 +1680,12 @@ mod tests {
                         ..default()
                     };
                     // The hazard: the step reaches the floor (one unsplit step goes far below).
-                    let wish = fly_wish(&s, &descend(true, MAX_STEP_S), &flat(0.0)).velocity;
+                    let wish = fly_wish(&s, &descend(4.0, MAX_STEP_S), &flat(0.0)).velocity;
                     assert!(
                         agl + wish.y * f64::from(MAX_STEP_S) < 0.0,
                         "{agl} m: {wish}"
                     );
-                    let next = super::fly_step(s, descend(true, MAX_STEP_S), flat(0.0), &[boulder]);
+                    let next = super::fly_step(s, descend(4.0, MAX_STEP_S), flat(0.0), &[boulder]);
                     assert!(
                         !boulder.holds(next.pos_m, R),
                         "{agl} m, r {radius}, d {d}: inside at {}",
@@ -1689,7 +1717,7 @@ mod tests {
         };
         let (next, hit) = super::fly_step_reporting(
             state,
-            input(Vec3::new(0.0, -1.0, -1.0), true, 0.1),
+            input(Vec3::new(0.0, -4.0, -4.0), 0.1),
             flat(0.0),
             &[trunk],
         );
@@ -1709,12 +1737,7 @@ mod tests {
             pos_m: DVec3::new(0.0, 19.0, 0.0),
             ..low(0.0, 0.0, 0.0)
         };
-        let next = super::fly_step(
-            s,
-            input(Vec3::new(0.0, 0.0, -1.0), true, 0.1),
-            flat(0.0),
-            &[t],
-        );
+        let next = super::fly_step(s, input(Vec3::new(0.0, 0.0, -4.0), 0.1), flat(0.0), &[t]);
         assert!(next.pos_m.z > -3.0, "tunnelled to {}", next.pos_m);
         assert!(axis_m(&t, next.pos_m) >= 0.15 - 1e-4, "{}", next.pos_m);
     }
@@ -1727,9 +1750,9 @@ mod tests {
             s = super::fly_step(s, forward(1.0), flat(0.0), &[t]);
         }
         for _ in 0..60 {
-            s = super::fly_step(s, input(Vec3::ZERO, false, DT), flat(0.0), &[t]);
+            s = super::fly_step(s, input(Vec3::ZERO, DT), flat(0.0), &[t]);
         }
-        let next = super::fly_step(s, input(Vec3::ZERO, false, DT), flat(0.0), &[t]);
+        let next = super::fly_step(s, input(Vec3::ZERO, DT), flat(0.0), &[t]);
         assert_eq!(next, s, "a fly left alone holds still");
         assert_eq!(s.bounce, Vec3::ZERO);
         assert_eq!(s.since_bounce_s, BOUNCE_COOLDOWN_S);
@@ -1747,7 +1770,7 @@ mod tests {
         };
         let step = FlyInput {
             confined: true,
-            ..input(Vec3::new(0.0, 0.0, -1.0), false, 0.006)
+            ..input(Vec3::new(0.0, 0.0, -1.0), 0.006)
         };
         let next = fly_step(s, step, flat(0.0));
         assert!(
@@ -1804,13 +1827,17 @@ mod tests {
         // Seconds since the last bounce, counted from the end of its step (`None` before one).
         let mut since_bump: Option<f32> = None;
         for ((mx, my, mz), turn, dt_s, boost) in steps {
+            // Some steps cruise at 4x, and half of the unboosted ones descend fast (F1).
+            let cruise = if boost { 4.0 } else { 1.0 };
+            let climb = if !boost && turn > 0.0 && my < 0.0 {
+                4.0 * my
+            } else {
+                my
+            };
             let step = FlyInput {
-                move_local: Vec3::new(mx, my, mz),
+                move_local: Vec3::new(mx, climb, mz * cruise),
                 look_delta: Vec2::ZERO,
                 turn,
-                boost,
-                // Half the unboosted steps descend fast (F1).
-                fast_descent: turn > 0.0,
                 min_descent_mps: 0.0,
                 dt_s,
                 confined: false,
@@ -1849,17 +1876,12 @@ mod tests {
                 }
                 since_bump = Some(state.since_bounce_s);
                 // At most the restitution of the fastest it could have come in: the keys'
-                // speed, boosted, or descending fast (BOOST times the full speed down, on top
-                // of a horizontal speed up to BOOST times it: √2 × BOOST at most, ruling F1-R1;
-                // a faded bounce adds nothing once the cooldown is over).
+                // speed: the larger horizontal multiple and the vertical one, at right angles
+                // (4 each at most: √2 × 4, ruling F1-R1; a faded bounce adds nothing once the
+                // cooldown is over).
                 let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
-                let share = if step.fast_descent && my < 0.0 {
-                    BOOST * std::f32::consts::SQRT_2
-                } else if boost {
-                    BOOST
-                } else {
-                    1.0
-                };
+                let m = clamp_axes(step.move_local);
+                let share = m.x.abs().max(m.z.abs()).hypot(m.y);
                 let fastest = fly_speed(agl) * share;
                 prop_assert!(
                     bump.speed_mps <= fastest * (1.0 + 1e-5),
@@ -1990,11 +2012,7 @@ mod tests {
         };
         let dt = 1.0 / 60.0;
         let throttle = 2.0 / fly_speed(FLY_CLEARANCE_M);
-        let next = fly_step(
-            start,
-            input(Vec3::new(0.0, 0.0, -throttle), false, dt),
-            &ground,
-        );
+        let next = fly_step(start, input(Vec3::new(0.0, 0.0, -throttle), dt), &ground);
         let moved = next.pos_m - start.pos_m;
         assert!(
             (moved.length() - 2.0 / 60.0).abs() < 1e-6,
@@ -2020,25 +2038,25 @@ mod tests {
     #[test]
     fn speed_scales_with_height_above_ground() {
         // Level flight north over flat land: the distance covered per second grows with the
-        // height, within the cruise limits; the boost multiplies it.
-        let forward = Vec3::new(0.0, 0.0, -1.0);
-        let level = |y: f64, boost: bool| {
+        // height, within the cruise limits; the cruise multiple multiplies it.
+        let level = |y: f64, multiple: f32| {
+            let forward = Vec3::new(0.0, 0.0, -multiple);
             let s = FlyState {
                 pos_m: DVec3::new(0.0, y, 0.0),
                 yaw: 0.0,
                 pitch: 0.0,
                 ..Default::default()
             };
-            let next = fly_step(s, input(forward, boost, 0.1), flat(500.0));
+            let next = fly_step(s, input(forward, 0.1), flat(500.0));
             assert!((next.pos_m.y - y).abs() < 1e-3, "level flight stays level");
             (-(next.pos_m.z - s.pos_m.z) / 0.1) as f32
         };
-        let low = level(500.0 + 400.0, false);
-        let high = level(500.0 + 8_000.0, false);
+        let low = level(500.0 + 400.0, 1.0);
+        let high = level(500.0 + 8_000.0, 1.0);
         assert!((low - fly_speed(400.0)).abs() < 0.5, "{low}");
         assert!((high - 8_000.0 * SPEED_PER_M_AGL).abs() < 1.0, "{high}");
         assert!(high > 10.0 * low, "{low} vs {high}");
-        assert!((level(500.0 + 8_000.0, true) - BOOST * high).abs() < 2.0);
+        assert!((level(500.0 + 8_000.0, 4.0) - 4.0 * high).abs() < 2.0);
         // Height counts from the surface, wherever it is: over a dry basin below sea level, from
         // its floor.
         let basin = fly_step(
@@ -2048,7 +2066,7 @@ mod tests {
                 pitch: 0.0,
                 ..Default::default()
             },
-            input(forward, false, 0.1),
+            input(Vec3::new(0.0, 0.0, -1.0), 0.1),
             flat(-300.0),
         );
         assert!((-basin.pos_m.z as f32 / 0.1 - fly_speed(1_300.0)).abs() < 0.5);
@@ -2069,7 +2087,7 @@ mod tests {
         };
         let step = FlyInput {
             confined: true,
-            ..input(Vec3::new(0.0, 0.0, -1.0), true, 0.1)
+            ..input(Vec3::new(0.0, 0.0, -4.0), 0.1)
         };
         let next = fly_step(s, step, ground);
         assert_eq!(next.pos_m.x, EDGE, "{next:?}");
@@ -2078,7 +2096,7 @@ mod tests {
             "lifted over ground it never reached: {next:?}"
         );
         // Unconfined, the same step flies out over the wall.
-        let free = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), true, 0.1), ground);
+        let free = fly_step(s, input(Vec3::new(0.0, 0.0, -4.0), 0.1), ground);
         assert!(
             free.pos_m.x > EDGE + 1_000.0 && free.pos_m.y > 20_000.0,
             "{free:?}"
@@ -2096,7 +2114,7 @@ mod tests {
             pitch: 0.0,
             ..Default::default()
         };
-        assert_eq!(fly_step(out, input(Vec3::ZERO, false, 0.1), &ground), out);
+        assert_eq!(fly_step(out, input(Vec3::ZERO, 0.1), &ground), out);
         let mut s = FlyState {
             pos_m: DVec3::new(EDGE - 1_000.0, 8_000.0, 0.0),
             yaw: -std::f32::consts::FRAC_PI_2, // facing east
@@ -2104,7 +2122,7 @@ mod tests {
             ..Default::default()
         };
         for _ in 0..20 {
-            let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), false, 0.1), &ground);
+            let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), 0.1), &ground);
             assert!(
                 (next.pos_m.x - s.pos_m.x - f64::from(fly_speed(8_000.0 - 100.0)) * 0.1).abs()
                     < 1.0,
@@ -2149,7 +2167,7 @@ mod tests {
             pitch: -START_PITCH_DEG.to_radians(),
             ..Default::default()
         };
-        let step = |m: Vec3| fly_step(s, input(m, false, 0.1), flat(0.0)).pos_m - s.pos_m;
+        let step = |m: Vec3| fly_step(s, input(m, 0.1), flat(0.0)).pos_m - s.pos_m;
         // W flies north, level.
         let w = step(Vec3::new(0.0, 0.0, -1.0));
         assert!(w.z < 0.0 && w.y.abs() < 1e-3 && w.x.abs() < 1e-3, "{w}");
@@ -2163,8 +2181,8 @@ mod tests {
         let diag = step(Vec3::new(1.0, 0.0, -1.0));
         assert!(diag.length() <= w.length() + 1e-2, "{diag} vs {w}");
         // A long hitch moves no farther than MAX_STEP_S.
-        let hitch = fly_step(s, input(Vec3::X, false, 5.0), flat(0.0)).pos_m - s.pos_m;
-        let capped = fly_step(s, input(Vec3::X, false, MAX_STEP_S), flat(0.0)).pos_m - s.pos_m;
+        let hitch = fly_step(s, input(Vec3::X, 5.0), flat(0.0)).pos_m - s.pos_m;
+        let capped = fly_step(s, input(Vec3::X, MAX_STEP_S), flat(0.0)).pos_m - s.pos_m;
         assert!((hitch - capped).length() < 1e-2);
     }
 
@@ -2176,11 +2194,7 @@ mod tests {
             pitch: 0.0,
             ..Default::default()
         };
-        let reference = fly_step(
-            level,
-            input(Vec3::new(0.0, 0.0, -1.0), false, 0.1),
-            flat(0.0),
-        );
+        let reference = fly_step(level, input(Vec3::new(0.0, 0.0, -1.0), 0.1), flat(0.0));
         for deg in [MIN_PITCH_DEG, -35.0, -START_PITCH_DEG, -5.0, MAX_PITCH_DEG] {
             let s = FlyState {
                 pitch: deg.to_radians(),
@@ -2191,12 +2205,12 @@ mod tests {
                 Vec3::new(0.0, 0.0, 1.0),
                 Vec3::new(1.0, 0.0, -1.0),
             ] {
-                let moved = fly_step(s, input(m, true, 0.1), flat(0.0)).pos_m - s.pos_m;
+                let moved = fly_step(s, input(m, 0.1), flat(0.0)).pos_m - s.pos_m;
                 assert!(moved.y.abs() < 1e-3, "pitch {deg}: {m} moved {moved}");
                 assert!(moved.xz().length() > 1.0, "{deg}: {moved}");
             }
             // The same ground covered as with a level view.
-            let w = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), false, 0.1), flat(0.0));
+            let w = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), 0.1), flat(0.0));
             assert!((w.pos_m - reference.pos_m).length() < 1e-2, "{deg}: {w:?}");
         }
     }
@@ -2272,18 +2286,13 @@ mod tests {
             pitch: 0.0,
             ..Default::default()
         };
-        let climb = |y: f64| {
-            fly_step(near(y), input(Vec3::Y, true, 0.1), flat(0.0))
-                .pos_m
-                .y
-                - y
-        };
+        let climb = |y: f64| fly_step(near(y), input(Vec3::Y, 0.1), flat(0.0)).pos_m.y - y;
         let ease = f64::from(CEILING_EASE_M);
         let mid = climb(CEILING - 2.0 * ease);
         let top = climb(CEILING - 0.2 * ease);
         assert!(top < 0.5 * mid, "{top} vs {mid}");
         assert_eq!(
-            fly_step(near(CEILING), input(Vec3::Y, true, 0.5), flat(0.0))
+            fly_step(near(CEILING), input(Vec3::Y, 0.5), flat(0.0))
                 .pos_m
                 .y,
             CEILING
@@ -2307,7 +2316,7 @@ mod tests {
         // Holding climb, unboosted, at 60 fps: the trigger within 30 s.
         let mut reached = None;
         for frame in 0..60 * 30 {
-            s = fly_step(s, input(Vec3::Y, false, 1.0 / 60.0), flat(0.0));
+            s = fly_step(s, input(Vec3::Y, 1.0 / 60.0), flat(0.0));
             assert!(s.pos_m.y <= CEILING, "{}", s.pos_m);
             if s.pos_m.y >= trigger && reached.is_none() {
                 reached = Some(frame);
@@ -2328,7 +2337,7 @@ mod tests {
             pitch: 0.0,
             ..Default::default()
         };
-        let next = fly_step(s, input(Vec3::new(0.0, 0.0, -1.0), true, 0.5), wall);
+        let next = fly_step(s, input(Vec3::new(0.0, 0.0, -4.0), 0.5), wall);
         assert!(next.pos_m.x > 2_000.0, "{next:?}");
         assert!(next.pos_m.y >= 4_000.0 + CLEARANCE, "{next:?}");
     }
@@ -2413,7 +2422,7 @@ mod tests {
     fn arrows_move_forward_and_back_and_turn() {
         let forward = held(&[KeyCode::ArrowUp]);
         assert_eq!(forward.move_local, Vec3::new(0.0, 0.0, -1.0));
-        assert_eq!((forward.turn, forward.boost), (0.0, false));
+        assert_eq!(forward.turn, 0.0);
         assert_eq!(
             held(&[KeyCode::ArrowDown]).move_local,
             Vec3::new(0.0, 0.0, 1.0)
@@ -2447,8 +2456,9 @@ mod tests {
 
     #[test]
     fn boost_needs_shift_with_forward() {
-        assert!(held(&[KeyCode::ShiftLeft, KeyCode::ArrowUp]).boost);
-        assert!(held(&[KeyCode::ShiftRight, KeyCode::KeyW]).boost);
+        let z = |keys: &[KeyCode]| held(keys).move_local.z;
+        assert_eq!(z(&[KeyCode::ShiftLeft, KeyCode::ArrowUp]), -4.0);
+        assert_eq!(z(&[KeyCode::ShiftRight, KeyCode::KeyW]), -4.0);
         for keys in [
             &[KeyCode::ShiftLeft][..],
             &[KeyCode::ArrowUp],
@@ -2459,7 +2469,7 @@ mod tests {
             // Forward and back cancel, so there is nothing to boost.
             &[KeyCode::ShiftLeft, KeyCode::ArrowUp, KeyCode::KeyS],
         ] {
-            assert!(!held(keys).boost, "{keys:?}");
+            assert!(z(keys) >= -1.0, "{keys:?}");
         }
     }
 
@@ -2472,7 +2482,7 @@ mod tests {
                 FlyInput {
                     turn,
                     dt_s: 0.5,
-                    ..input(Vec3::ZERO, false, 0.5)
+                    ..input(Vec3::ZERO, 0.5)
                 },
                 flat(0.0),
             )
@@ -2486,7 +2496,7 @@ mod tests {
             s,
             FlyInput {
                 look_delta: Vec2::new(100.0, 0.0),
-                ..input(Vec3::ZERO, false, 0.5)
+                ..input(Vec3::ZERO, 0.5)
             },
             flat(0.0),
         );
@@ -2944,7 +2954,7 @@ mod tests {
             let agl = 2_000.0;
             let dt = STEP.as_secs_f32();
             for pitch_deg in [MIN_PITCH_DEG, -START_PITCH_DEG, MAX_PITCH_DEG] {
-                for boost in [false, true] {
+                for multiple in [1.0, 4.0] {
                     let mut state = FlyState {
                         pos_m: DVec3::new(0.0, agl, 60_000.0),
                         yaw: 0.0,
@@ -2955,7 +2965,7 @@ mod tests {
                     for _ in 0..5 {
                         app.update();
                     }
-                    let speed = fly_speed(agl as f32) * if boost { BOOST } else { 1.0 };
+                    let speed = fly_speed(agl as f32) * multiple;
                     let at_rest =
                         CHASE_ELEVATION_DEG as f32 - chase_look_pitch_deg(state.pitch) as f32;
                     for frame in 0..120 {
@@ -2963,7 +2973,7 @@ mod tests {
                         app.world_mut().insert_resource(state);
                         app.update();
                         let (below, side) = seen(&camera(&mut app), state.pos_m.as_vec3());
-                        let what = format!("pitch {pitch_deg}, boost {boost}, frame {frame}");
+                        let what = format!("pitch {pitch_deg}, cruise {multiple}, frame {frame}");
                         assert!(
                             below.abs() <= REGION_FOV_DEG / 2.0 - 4.0,
                             "{what}: {below}° from the centre"

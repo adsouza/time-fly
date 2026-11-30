@@ -40,12 +40,12 @@ use timefly_core::flight::chase::{
 };
 use timefly_core::flight::cloud::globe_exaggeration;
 use timefly_core::flight::globe::{
-    BOOST, GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step, globe_speed_km_s,
+    GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step, globe_speed_km_s,
 };
 
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
-use crate::flight_input::{FlightIntent, add_flight_input};
+use crate::flight_input::{FlightIntent, add_flight_input, clamp_axes};
 use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
     fly_speed,
@@ -174,8 +174,8 @@ fn on_the_globe(state: Option<Res<State<RegionState>>>, nav: Option<Res<Navigati
 
 /// One frame's globe input from the held keys, the drag (logical pixels, y down) and the scroll
 /// wheel (lines, positive away from the user), and the change to the view's drag offset
-/// (degrees). The keys mean what they mean in a region: forward, strafe, climb, turn (`→` turns
-/// right), boost and the fast descent ([`BOOST`] times the keys' descent, F1); a drag right
+/// (degrees). The keys mean what they mean in a region: forward, strafe and climb as speed
+/// multiples ([`clamp_axes`]'s ranges), turn (`→` turns right); a drag right
 /// turns right, a drag down looks further down; scrolling up descends and down climbs,
 /// [`SCROLL_CLIMB_S_PER_LINE`] of full climb per line (M1's zoom habit). A frame longer than
 /// `MAX_STEP_S` moves only that far.
@@ -190,10 +190,7 @@ pub fn globe_input(
     } else {
         0.0
     };
-    let m = held
-        .move_local
-        .clamp(Vec3::splat(-1.0), Vec3::ONE)
-        .as_dvec3();
+    let m = clamp_axes(held.move_local).as_dvec3();
     let px = f64::from(LOOK_RADIANS_PER_PX);
     let keys_turn = f64::from(held.turn.clamp(-1.0, 1.0)) * f64::from(TURN_DEG_PER_S).to_radians();
     // A scroll line is SCROLL_CLIMB_S_PER_LINE of full climb (scrolling up descends), whatever
@@ -203,18 +200,12 @@ pub fn globe_input(
     } else {
         0.0
     };
-    // The fast descent boosts the keys' descent alone (F1), at the plain speed whatever the
-    // forward boost (`GlobeInput::fast_descent`, ruling F1-R1).
-    let fast_descent = held.fast_descent && m.y < 0.0;
-    let keys_climb = if fast_descent { m.y * BOOST } else { m.y };
     let input = GlobeInput {
         forward: -m.z,
         strafe: m.x,
         // Positive turns left, as `yaw` does in a region.
         turn_rad: -keys_turn * dt - f64::from(look_delta.x) * px,
-        climb: keys_climb + scroll_climb,
-        boost: held.boost,
-        fast_descent,
+        climb: m.y + scroll_climb,
         dt_s: dt,
     };
     (input, (f64::from(look_delta.y) * px).to_degrees())
@@ -227,11 +218,10 @@ pub const DIVE_DRIFT_SHARE: f64 = 0.05;
 /// The share of the keys' horizontal speed a fly waiting in the cloud keeps (fix round 1,
 /// minor 2): no more than [`DIVE_DRIFT_SHARE`] of the M2 speed at its height
 /// (`fly_speed`, capped at `MAX_SPEED_MPS`), as its descent drifts, so it stays over the dive
-/// point while the region generates.
-pub fn dive_horizontal_scale(altitude_km: f64, boost: bool) -> f64 {
-    let boost = if boost { BOOST } else { 1.0 };
+/// point while the region generates. `multiple` is the horizontal multiple the keys ask for.
+pub fn dive_horizontal_scale(altitude_km: f64, multiple: f64) -> f64 {
     // Before the step's angular cap, which only slows it further.
-    let full = SPEED_PER_ALTITUDE * altitude_km.max(0.0) * 1000.0 * boost;
+    let full = SPEED_PER_ALTITUDE * altitude_km.max(0.0) * 1000.0 * multiple;
     let drift = DIVE_DRIFT_SHARE * f64::from(fly_speed((altitude_km * 1000.0) as f32));
     if full > drift { drift / full } else { 1.0 }
 }
@@ -255,7 +245,8 @@ fn step_globe_flight(
         .as_ref()
         .is_some_and(|n| n.phase.damps_dive_drift(flight.0.altitude_km))
     {
-        let scale = dive_horizontal_scale(flight.0.altitude_km, input.boost);
+        let multiple = input.forward.abs().max(input.strafe.abs());
+        let scale = dive_horizontal_scale(flight.0.altitude_km, multiple);
         input.forward *= scale;
         input.strafe *= scale;
     }
@@ -354,7 +345,7 @@ pub(crate) fn apply_globe_flight(
             let turned = up.dot(before.cross(f.heading)).atan2(before.dot(f.heading));
             let (yaw_rate, climb) = if dt_s > 0.0 {
                 let dt = f64::from(dt_s);
-                let full = globe_speed_km_s(last.altitude_km, false).max(1e-9);
+                let full = globe_speed_km_s(last.altitude_km, 1.0).max(1e-9);
                 (
                     (turned / dt) as f32,
                     ((f.altitude_km - last.altitude_km) / dt / full) as f32,
@@ -1009,22 +1000,13 @@ mod tests {
 
     #[test]
     fn the_keys_and_drag_map_like_a_regions() {
-        let held = |m: Vec3, turn: f32, boost: bool| KeyInput {
+        let held = |m: Vec3, turn: f32| KeyInput {
             move_local: m,
             turn,
-            boost,
-            fast_descent: false,
+            pitch: 0.0,
         };
-        let (i, look) = globe_input(
-            held(Vec3::new(1.0, 1.0, -1.0), 1.0, true),
-            Vec2::ZERO,
-            0.0,
-            0.1,
-        );
-        assert_eq!(
-            (i.forward, i.strafe, i.climb, i.boost),
-            (1.0, 1.0, 1.0, true)
-        );
+        let (i, look) = globe_input(held(Vec3::new(1.0, 1.0, -1.0), 1.0), Vec2::ZERO, 0.0, 0.1);
+        assert_eq!((i.forward, i.strafe, i.climb), (1.0, 1.0, 1.0));
         let right = -f64::from(TURN_DEG_PER_S).to_radians() * 0.1;
         assert!(
             (i.turn_rad - right).abs() < 1e-9,
@@ -1032,6 +1014,11 @@ mod tests {
             i.turn_rad
         );
         assert_eq!((i.dt_s, look), (0.1, 0.0));
+        // The multiples pass through up to the throttle ranges, and no further.
+        let (j, _) = globe_input(held(Vec3::new(0.5, -4.0, -4.0), 0.0), Vec2::ZERO, 0.0, 0.1);
+        assert_eq!((j.forward, j.strafe, j.climb), (4.0, 0.5, -4.0));
+        let (j, _) = globe_input(held(Vec3::new(3.0, -9.0, -9.0), 0.0), Vec2::ZERO, 0.0, 0.1);
+        assert_eq!((j.forward, j.strafe, j.climb), (4.0, 1.0, -4.0));
         // A drag right turns right; a drag down looks further down.
         let (i, look) = globe_input(KeyInput::default(), Vec2::new(10.0, 20.0), 0.0, 0.1);
         let px = f64::from(LOOK_RADIANS_PER_PX);
@@ -1053,16 +1040,14 @@ mod tests {
         assert_eq!(i.climb, 0.0);
     }
 
-    /// F1: on the globe too, boost with descend descends [`BOOST`] times as fast as descend
-    /// alone; the scroll wheel's descent and a climb are left as they are, and with the forward
-    /// boost the whole speed is boosted already.
+    /// F1: on the globe too, a −4 climb descends 4x as fast as −1; the scroll wheel's descent is
+    /// not the climb key's, and the forward cruise never slows the fast descent (ruling F1-R1).
     #[test]
-    fn boost_with_descend_descends_boost_times_faster_on_the_globe() {
-        let keys = |y: f32, boost: bool, fast_descent: bool| KeyInput {
-            move_local: Vec3::new(0.0, y, if boost { -1.0 } else { 0.0 }),
+    fn a_minus_four_climb_descends_four_times_faster_on_the_globe() {
+        let keys = |y: f32, cruise: f32| KeyInput {
+            move_local: Vec3::new(0.0, y, -cruise),
             turn: 0.0,
-            boost,
-            fast_descent,
+            pitch: 0.0,
         };
         let start = GlobeFlight {
             altitude_km: 4_000.0,
@@ -1072,25 +1057,19 @@ mod tests {
             let (input, _) = globe_input(held, Vec2::ZERO, scroll, 0.01);
             start.altitude_km - globe_fly_step(start, input).altitude_km
         };
-        let plain = drop(keys(-1.0, false, false), 0.0);
-        let fast = drop(keys(-1.0, false, true), 0.0);
+        let plain = drop(keys(-1.0, 0.0), 0.0);
+        let fast = drop(keys(-4.0, 0.0), 0.0);
         assert!(plain > 0.0);
         assert!(
-            (fast / plain - BOOST).abs() < 1e-9,
+            (fast / plain - 4.0).abs() < 1e-9,
             "{fast} km against {plain} km"
         );
-        // The scroll's descent alone is not the descend key's.
-        assert_eq!(
-            drop(keys(0.0, false, true), 1.0),
-            drop(keys(0.0, false, false), 1.0)
-        );
-        // Climbing, nothing changes.
-        assert_eq!(
-            drop(keys(1.0, false, true), 0.0),
-            drop(keys(1.0, false, false), 0.0)
-        );
-        // Ruling F1-R1: boosted forward, the fast descent is as fast as without the forward
-        // key, here and high up where the ground track's cap holds the boosted speed back.
+        // The scroll's descent adds to the key's plain multiple, whatever the cruise.
+        assert_eq!(drop(keys(0.0, 0.0), 1.0), drop(keys(0.0, 4.0), 1.0));
+        // Climbing is 1x.
+        assert!((drop(keys(1.0, 0.0), 0.0) + plain).abs() < 1e-12);
+        // Ruling F1-R1: with the cruise on, the fast descent is as fast as without it, here and
+        // high up where the ground track's cap holds the cruise back.
         for altitude_km in [4_000.0, GLOBE_MAX_ALTITUDE_KM - 1.0] {
             let at = GlobeFlight {
                 altitude_km,
@@ -1100,20 +1079,20 @@ mod tests {
                 let (input, _) = globe_input(held, Vec2::ZERO, 0.0, 0.01);
                 at.altitude_km - globe_fly_step(at, input).altitude_km
             };
-            let alone = drop(keys(-1.0, false, true));
-            let forward = drop(keys(-1.0, true, true));
+            let alone = drop(keys(-4.0, 0.0));
+            let forward = drop(keys(-4.0, 4.0));
             assert!(
                 forward >= alone * (1.0 - 1e-12),
                 "{altitude_km} km: {forward} km against {alone} km"
             );
             assert!(
-                (alone / drop(keys(-1.0, false, false)) - BOOST).abs() < 1e-9,
+                (alone / drop(keys(-1.0, 0.0)) - 4.0).abs() < 1e-9,
                 "{altitude_km} km"
             );
         }
-        // The cap binds the boosted speed up there (so the case above is the hazard).
+        // The cap binds the 4x cruise up there (so the case above is the hazard).
         let top = GLOBE_MAX_ALTITUDE_KM - 1.0;
-        assert!(globe_speed_km_s(top, true) < BOOST * globe_speed_km_s(top, false));
+        assert!(globe_speed_km_s(top, 4.0) < 4.0 * globe_speed_km_s(top, 1.0));
     }
 
     #[test]
@@ -1306,20 +1285,13 @@ mod tests {
         use crate::fly_camera::fly_speed;
         use bevy::state::app::StatesPlugin;
         for alt in [DIVE_ALTITUDE_KM, CLOUD_TOP_KM] {
-            for boost in [false, true] {
-                let full = SPEED_PER_ALTITUDE
-                    * alt
-                    * 1000.0
-                    * if boost {
-                        timefly_core::flight::globe::BOOST
-                    } else {
-                        1.0
-                    };
-                let kept = full * dive_horizontal_scale(alt, boost);
+            for multiple in [1.0, 4.0] {
+                let full = SPEED_PER_ALTITUDE * alt * 1000.0 * multiple;
+                let kept = full * dive_horizontal_scale(alt, multiple);
                 let cap = 0.05 * f64::from(fly_speed((alt * 1000.0) as f32));
                 assert!(
                     kept <= cap * (1.0 + 1e-9),
-                    "{alt} km, boost {boost}: {kept} m/s"
+                    "{alt} km, {multiple}x: {kept} m/s"
                 );
                 assert!(kept > 0.0);
             }
@@ -1381,7 +1353,7 @@ mod tests {
         app.update();
         let after = flight(&app);
         let km = before.dir.angle_between(after.dir) * (EARTH_RADIUS_KM + alt);
-        let full = globe_speed_km_s(alt, false) * STEP.as_secs_f64();
+        let full = globe_speed_km_s(alt, 1.0) * STEP.as_secs_f64();
         assert!((km - full).abs() < 1e-3 * full, "{km} km against {full}");
     }
 
