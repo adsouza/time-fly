@@ -1,0 +1,310 @@
+# Architecture
+
+This document is a map of the Time Fly codebase: what each part does, how data flows from the
+source datasets to the screen, and where to look when you need to change something. It describes
+the code as it is. The design intent and its history live in
+[`docs/superpowers/specs/`](docs/superpowers/specs/) (start with
+[`2026-11-21-time-fly-design.md`](docs/superpowers/specs/2026-11-21-time-fly-design.md)), and the
+step-by-step plans for each milestone live in [`docs/superpowers/plans/`](docs/superpowers/plans/).
+Module docs (`//!`) in the code cite those specs by section, for example "M3 design §7.1".
+
+## The big picture
+
+Time Fly has three parts:
+
+1. **The bake tool** (`tools/bake`, Python) downloads pinned scientific datasets and converts them
+   into compact binary assets under `crates/timefly/assets/data/`.
+2. **`timefly_core`** (Rust) is the functional core: pure functions and validated values for deep
+   time, plate tectonics, the paleo-surface timeline, region generation, rivers and lakes,
+   vegetation and flight. It has no Bevy app or ECS, and no I/O, clocks or globals.
+3. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+   the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
+   diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
+
+```
+data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake──▶ crates/timefly/assets/data/
+                                                                   ├─ globe/    (frames, plates, rotations)
+                                                                   ├─ tiles/    (present-day 5° tiles + overview)
+                                                                   └─ climate/  (past climate grids, 0–120 ka)
+                                                                            │
+                                         timefly (Bevy shell) ◀── loads ────┘
+                                                  │ calls
+                                                  ▼
+                                         timefly_core (pure logic)
+```
+
+## Repository layout
+
+| Path | What it holds |
+|---|---|
+| `crates/timefly_core/` | The functional core library. |
+| `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
+| `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
+| `crates/timefly/tests/assets/` | A tiny committed bake and fixture tiles that the tests run against. |
+| `tools/bake/` | The Python bake tool (`timefly-fetch`, `timefly-bake`, `timefly-hydro-ref`), managed with `uv`. |
+| `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, screenshot helpers. |
+| `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and small committed data compiled into the game (`hydrology/`). |
+| `packaging/` | The web page (`web/index.html`), Linux `.deb` and Flatpak packaging, and scripts that stage tiles and climate for shipping. |
+| `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
+| `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`) and cache cleanup. |
+
+## Principles that shape the code
+
+These come from the design spec (§19 and §20) and are followed throughout:
+
+- **Functional core, imperative shell.** Anything that decides what the player sees belongs in a
+  pure function in `timefly_core` (or a pure function in the shell module), where a unit test can
+  reach it. Shell systems follow *gather → decide → apply*: read components and resources, call a
+  pure function, write the result. For example, navigation's decision is
+  `region::navigate::phase::step_nav`, a pure function of one frame's inputs, and
+  `region::navigate` is the shell around it.
+- **A world is a function.** A region is fully determined by its position on the crust, its era
+  and a seed. Nothing generated is saved, and overlapping regions agree texel for texel because
+  every texel is a pure function of its direction, the era's field and the seed.
+- **One source of truth across CPU and GPU.** Logic that both the CPU and a shader need keeps a CPU
+  reference in the core, and tests compare the two. Examples: `timefly_core::globe` mirrors
+  `globe.wesl`, `worldgen::noise` mirrors `noise.wesl` (pinned by golden tables in
+  `crates/timefly_core/tests/fixtures/`), and `terrain::drawn_ground` is the CPU twin of the
+  terrain's vertex stage so that what the fly collides with is what is drawn.
+- **Validating aggregates.** The crust model and the timeline have validating constructors, so the
+  shell only ever holds valid ones. A failed validation is a load error, never a panic.
+- **The bake tool is the anti-corruption layer.** Source quirks (plate numbering, netCDF axis order,
+  the 1950 BP convention) stop at the bake. The game reads only the bake's own formats.
+- **Units and newtypes.** Quantities that share a representation but must not mix get newtypes
+  (for example `YearsBp`, plate ID versus plate index). Elsewhere names carry unit suffixes
+  (`_m`, `_km`, `_myr`, `_s`). The globe world uses kilometres; region worlds use metres.
+- **Diagnostics as an aspect.** Registering a domain event or state also registers its logger
+  (`diagnostics::aspects`), so call sites don't log by hand.
+
+## The world model
+
+The game has two levels today:
+
+- **The globe**: the whole planet at any age from the present back to 540 million years ago (Ma),
+  drawn from the baked frames.
+- **Regions**: a 300 km square of generated terrain (`REGION_SIZE_M`, 1025 × 1025 texels, about
+  293 m each) surrounded by a coarser 2,400 km apron (`APRON_SIZE_M`). You fly into a region from
+  the globe and can hop to a neighbouring region by flying off the edge.
+
+The design spec also describes "Local" and "Street" levels, settlements and cultural data. Those
+are not built yet. `data/culture/civilizations.csv` exists but no code reads it.
+
+### Time
+
+`timefly_core::deep_time` owns the game age (`YearsBp`, years before 2026 CE), the log-scaled slider
+mapping, the 24 standard snapshots and the age labels. The shell's `time` module holds the current
+`GlobeTime` resource and steps snapshots with `[` and `]`. The game opens at 65 Ma.
+
+`timefly_core::surface` turns an age into a `FrameSelection`:
+
+- **`Recent`**: blend two ICE-6G_C frames (0 to 26 ka). Ice and sea level come from these.
+- **`Deep`**: blend two PaleoDEM frames (from about 30 ka to 540 Ma), drawn as rigid plate pieces.
+- **`Bridge`**: crossfade from the last recent frame to the deep result between the two.
+
+### Plates
+
+`timefly_core::geodynamics` holds the rotation table (`.tfrot`) and plate footprints (`.tfplates`)
+and resolves positions both ways: a crust position (plate ID plus plate-fixed latitude and longitude)
+to an era-frame direction, and back. Coordinate frames and the cube-map convention, shared with the
+bake tool, are in `geo` and `cube`.
+
+## Data pipeline
+
+The bake tool is documented in detail in [`data/README.md`](data/README.md). In short:
+
+| Command | Writes | Used for |
+|---|---|---|
+| `timefly-fetch` | `data/raw/` | Downloads every file pinned in `data/sources.json` and checks its SHA-256. |
+| `timefly-bake` | `assets/data/globe/` | Globe frames (ICE-6G_C and PaleoDEMs), plate rotations, footprints, sea level, `manifest.json`. |
+| `timefly-bake tiles` | `assets/data/tiles/` | 2,592 present-day 5° tiles (ETOPO 2022 elevation and Köppen-Geiger climate class) plus an overview, for region terrain. |
+| `timefly-bake climate` | `assets/data/climate/` | Past temperature and rainfall grids (Beyer et al. 2020) for 0 to 120 ka, read with HTTP range requests. |
+| `timefly-bake lakemap`, `rivers-today` | `data/hydrology/` | Present-day lakes and river courses, committed and compiled into the game. |
+
+The binary formats (`.tfgrid`, `.tfrot`, `.tfplates`) are each a small header plus one zstd frame.
+The Python writers are in `tools/bake/timefly_bake/formats.py` and the Rust readers in
+`timefly_core::formats`, which treat every input as possibly corrupt (checked sizes, capped
+decompression). Baked payloads carry their SHA-256 in the file name, and a manifest written last
+selects the active set, so an interrupted bake never leaves a half-updated globe.
+
+The files in `data/hydrology/` are compiled into the binary with `include_str!` and
+`include_bytes!`. Some are hand-made tables (lake levels, straits, the climate table). The lake map
+and today's rivers come from the bake tool, and `ridged_steps.bin` comes from the game's own hidden
+`--bake-ridged-steps` mode, which reads the baked tiles.
+
+## The game crate at runtime
+
+### Startup
+
+`main.rs` starts diagnostics before the Bevy `App` exists, so even a crash during startup is
+recorded. Natively it then handles the hidden headless modes (`--check-data`, `--hydro-check`,
+`--bake-ridged-steps`, `--diagnostics-probe`), checks that a GPU adapter exists (`gpu.rs`) and
+runs `timefly::app`. On the web the same steps run asynchronously, report progress to the HTML
+loading overlay (`web_startup.js`) and read flags from the URL query string. `args.rs` parses both
+argv and the query string into one `LaunchArgs`.
+
+`lib.rs::app` assembles the plugins:
+
+| Plugin | Module | Responsibility |
+|---|---|---|
+| `DiagnosticsPlugin` | `diagnostics` | Session records, log files, the flight recorder, the crash notice. |
+| `TimePlugin` | `time` | `GlobeTime`, snapshot stepping, the `TimeChanged` event. |
+| `GlobeDataPlugin` | `data` | Loads the globe manifest, frames, footprints and rotations; builds the `Timeline` and `CrustModel`. |
+| `GlobePlugin` | `globe` | Globe meshes, materials, cameras and render modes. |
+| `RegionPlugin`, `HydroPlugin` | `region`, `hydro` | Region generation jobs and the per-era continental water pass. |
+| `TerrainCdlodPlugin` | `terrain` | Draws the active region's terrain with CDLOD patches. |
+| `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
+| `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly. |
+| `RegionWarmupPlugin` | `terrain::warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
+| `GlobeFlightPlugin`, `FlyCameraPlugin` | `globe_flight`, `fly_camera` | The dragonfly's flight and chase camera over the globe and in a region. |
+| `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
+| `CreaturePlugin` | `creature` | The dragonfly's mesh and animation. |
+| `CloudPlugin` | `cloud` | The full-screen cloud every transition hides behind. |
+| `GameUiPlugins` | `ui` | Time slider, loading status, credits, altitude, position and compass, frame-rate readouts, bug shots. |
+
+Benchmarks (`--scrub-bench`, `--region-bench`, `--journey-bench`) add their own plugins from
+`bench/`.
+
+### Input
+
+`flight_input` turns keyboard, mouse and touch input into one `FlightIntent` per frame, which both
+flight models and navigation read. Keys map in `flight_input::keyboard`, touch gestures in
+`flight_input::touch`, and a double-tap target in `flight_input::target`. Input over UI is ignored
+for flight.
+
+### The globe
+
+`data.rs` parses the manifest off the main thread, builds the core aggregates, and loads each frame
+file as a GPU image through a custom `.tfgrid` asset loader. `globe/` draws:
+
+- a fixed geographic sphere for the `Recent` path,
+- rigid plate pieces over an ocean shell for the `Deep` path, built from the footprint grid
+  (`globe::mesh`) and placed by each plate's rotation,
+- for the `Bridge`, two offscreen cameras that render both globes with the same view, crossfaded by
+  the globe camera,
+- an atmosphere, drawn once by the globe camera in every mode.
+
+All globe surfaces share `assets/shaders/globe.wesl`, specialised by shader defines. The CPU
+reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
+generator, the coastline diagnostic example and the fixture tests.
+
+`globe_flight.rs` flies the dragonfly over the sphere (a direction, heading and altitude in f64),
+and the globe camera chases it.
+
+### Navigation: zoom and swap
+
+Only one world draws at a time. `region::navigate` moves the player between the globe and a region
+behind the cloud (`cloud.rs`), and swaps views only on a frame where the cloud is fully opaque:
+
+- **Dive.** Descending over the globe to the dive altitude snaps the time to the nearest snapshot
+  and requests the region under the fly. When the region is ready and the cloud is opaque, the fly
+  is placed in the region and eases down as the cloud clears.
+- **Climb.** Climbing to the region's cloud base, or pressing `Backspace`, gathers the cloud and
+  puts the fly back over the globe above the same place.
+- **Hop.** Flying near the edge of a region preloads the neighbouring region, lifts the fly into
+  the cloud, and swaps to the neighbour when it is ready.
+- **Snapshot change.** Changing time inside a region regenerates it at the new snapshot behind the
+  cloud. If the crust under the fly doesn't exist at that age, the fly climbs out to the globe.
+
+### Region generation
+
+A `RegionRequested` event runs one job at a time through these stages (`region/job.rs`):
+
+1. **Frames.** Load the globe frames the snapshot needs as CPU grids (`region::frames`).
+2. **Tiles.** Load the present-day tiles the region covers (`region::tiles`), following plate
+   rotations. A missing or corrupt tile makes the region fall back to globe-resolution data with a
+   notice, never a failure.
+3. **Water pass.** Wait for the era's continental water pass (`hydro`). It runs once per era and
+   is cached. On the globe it is prefetched once the slider settles.
+4. **Climate.** For ages up to 120 ka, read the era's climate grids for biomes.
+5. **Generation.** Run `timefly_core::worldgen::generate`. Natively this runs on Bevy's async
+   compute pool. On the web it runs in time-boxed slices each frame, since there are no threads.
+
+The result is inserted as an `ActiveRegion` and the state enters `RegionState::InRegion`.
+
+In the core, generation follows "coarse truth, amplified":
+
+- `worldgen::coarse` samples the real data. That is ETOPO plus the ICE-6G change for recent eras,
+  or the globe's own rendered surface for deep eras, so a region always agrees with the globe.
+- `worldgen::generate` adds detail noise only below the data's resolution, and clamps the coastline
+  so detail never raises land where the data says ocean.
+- `worldgen::generate::rivers` and `water` carve the era's rivers and lakes into the terrain.
+- `worldgen::generate::ecology` and `worldgen::biome` produce the biome, palette and ecology fields.
+
+`timefly_core::hydrology` is the continental water pass: priority-flood routing on a global cube
+lattice, runoff from climate, lakes by water balance, and a river graph. It is resumable, so the
+web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rules, and the hidden
+`--hydro-check` compares the game's rivers with a reference network.
+
+### Drawing a region
+
+- **Terrain** (`terrain/`, `terrain_cdlod.wesl`, `terrain.wesl`): the region's fields are uploaded
+  as textures, and one grid mesh is drawn as pooled CDLOD patches. Patch selection is
+  `timefly_core::terrain::cdlod`. The material extends Bevy's `StandardMaterial`, so terrain gets
+  PBR lighting and shadows. `F2` toggles a wireframe.
+- **Render origin** (`render_origin.rs`): all region drawing is relative to a floating origin near
+  the camera, so f32 precision holds anywhere in the 300 km field. Simulation (flight, collision,
+  patch selection, placement) stays in region-local f64 metres.
+- **Water** (`water.rs`, `water.wesl`, `waves.wesl`): the sea, lakes and rivers from the region's
+  water textures.
+- **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
+- **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
+  (`plants/`) use it with their own materials.
+- **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
+  around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
+  and LOD crossfades.
+- **Flight** (`fly_camera.rs`): the dragonfly's region flight and chase camera. Speed scales with
+  height above the ground, and the fly collides with the drawn ground, water, trunks and boulders.
+
+### UI and diagnostics
+
+`ui/` holds the time slider, loading and failure status, credits (`Esc`), altitude, position and
+compass readouts, frame-rate and polygon counters, and bug shots (`F12` or the camera button saves
+a screenshot plus a JSON pose that `--from-shot` can restore).
+
+`diagnostics/` records each session (build, platform, adapter, outcome) with a lock, keeps a log
+file natively and `localStorage` records on the web, holds a ring buffer of recent events, and
+shows a "didn't close normally" notice on the next launch after a crash. Nothing is uploaded.
+
+## Native and web
+
+The same code builds for both targets. The main differences are:
+
+- **Concurrency.** Natively, region generation and the water pass run on Bevy's task pools. On the
+  web they run in time-boxed slices per frame.
+- **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
+  On the web those spans would leak browser memory, and CI checks the wasm build has none.
+- **Storage and files.** Native builds use the platform's log, data and pictures folders and
+  remember window geometry. The web uses `localStorage` and browser downloads.
+- **Build.** `cargo run --profile web-release --target wasm32-unknown-unknown -p timefly` from
+  `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
+  the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
+  assets.
+
+## Testing
+
+- **Unit tests** sit next to the code (`tests.rs` modules), mostly on the pure functions. Property
+  tests use `proptest`.
+- **Golden fixtures** in `crates/timefly_core/tests/fixtures/` pin the binary formats, the noise
+  functions and the water pass, shared with the Python side.
+- **Integration tests** in `crates/timefly/tests/` run the real plugins headless against the tiny
+  committed bake in `crates/timefly/tests/assets/`. These cover data loading, region loading,
+  plants, the benches, crash detection and shader compilation through `naga`.
+- **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
+  adapter.
+- **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
+  keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them.
+- **Bake tool tests** use `pytest` under `tools/bake/tests` (run by `linux-package.yml`).
+- **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
+  `ui_tour`, `plant_sheet` and `coastline_diagnostic`.
+
+CI (`ci.yml`) runs formatting, Clippy, the test suite, a wasm build check, the benches headless and
+the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
+runs the water shader's tests when a `.wesl` file is staged (`git config core.hooksPath .githooks`).
+
+## Where to start
+
+- To change what the player sees, find the pure decision in `timefly_core` or the module's pure
+  function first. The Bevy system around it is usually a thin gather and apply.
+- To change a shader that has a CPU twin, change both and run the tests that compare them.
+- To add a dataset, pin it in `data/sources.json`, bake it in `tools/bake`, document it in
+  `data/README.md`, and add its credit to `crates/timefly/assets/credits.txt`.
