@@ -175,6 +175,9 @@ const PLATE_SOURCE1_VALID: u32 = 4u;
 const LIST_VALID_NOW: u32 = 1u;
 const LIST_VALID_SOURCE0: u32 = 2u;
 const LIST_VALID_SOURCE1: u32 = 4u;
+// Plate-index bit of a skirt's foot (crate::globe::mesh::SKIRT_FOOT): the vertex sits on the
+// ocean shell, out past its rim. Skirt triangles lead with a foot, so the flat piece carries it.
+const SKIRT_FOOT: u32 = 0x80000000u;
 
 // timefly_core::globe::endpoint_available + endpoint_weights.
 fn endpoint_weights(plate_flags: u32, list: u32) -> vec2<f32> {
@@ -222,6 +225,17 @@ fn era_elevation(plate: Plate, weights: vec2<f32>, d: vec3<f32>) -> f32 {
     return e;
 }
 
+// The frames' own elevation at era direction `d`, mixed by the older weight, ignoring coverage:
+// what the ocean shell draws as gap land (shell_surface_m) where no piece covers the frame.
+fn frame_elevation(d: vec3<f32>) -> f32 {
+    let a = textureSampleLevel(frame_a, sampler_a, d, 0.0).r - params.endpoint.x;
+    if params.endpoint.z <= 0.0 {
+        return a;
+    }
+    let b = textureSampleLevel(frame_b, sampler_b, d, 0.0).r - params.endpoint.y;
+    return mix(a, b, params.endpoint.z);
+}
+
 struct PieceVertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
@@ -232,6 +246,7 @@ struct PieceVertex {
 struct PieceOut {
     @builtin(position) clip: vec4<f32>,
     @location(0) plate_dir: vec3<f32>,
+    // (plate index | SKIRT_FOOT on skirts, cell interval list)
     @location(1) @interpolate(flat) piece: vec2<u32>,
     @location(2) world: vec3<f32>,
 }
@@ -247,8 +262,10 @@ struct PieceFragment {
 fn vertex(v: PieceVertex) -> PieceOut {
     var out: PieceOut;
     out.plate_dir = v.position;
+    let foot = (v.piece.x & SKIRT_FOOT) != 0u;
+    let plate_index = v.piece.x & ~SKIRT_FOOT;
     out.piece = v.piece.xy;
-    let plate = plates[v.piece.x];
+    let plate = plates[plate_index];
     // timefly_core::globe::piece_visible. All three vertices share the flags, so the whole
     // triangle lands outside the clip volume and is dropped.
     let visible = (plate.flags & PLATE_CURRENT_VALID) != 0u
@@ -264,7 +281,8 @@ fn vertex(v: PieceVertex) -> PieceOut {
     if w.x + w.y > 0.0 {
         lift = lift_km(plate_elevation(plate, w, v.position));
     }
-    let radius = params.shape.x + lift;
+    // A skirt's foot sits on the ocean shell, so the skirt reaches whatever shows beneath.
+    let radius = select(params.shape.x + lift, params.shape.x - params.shape.w, foot);
     let world_from_local = mesh_functions::get_world_from_local(v.instance_index);
     let world = world_from_local * vec4<f32>(quat_rotate(plate.current, v.position) * radius, 1.0);
     out.world = world.xyz;
@@ -292,21 +310,54 @@ fn pixel_era_dir(frag: vec4<f32>, world: vec3<f32>) -> vec3<f32> {
     return normalize(eye + ray * (-b - sqrt(disc)));
 }
 
+// Reversed-Z depth of the point at radius `radius_km` along era direction `d`.
+fn radial_depth(d: vec3<f32>, radius_km: f32) -> f32 {
+    let clip = view.clip_from_world * vec4<f32>(d * radius_km, 1.0);
+    return clamp(clip.z / clip.w, 0.0, 1.0);
+}
+
 // Reversed-Z depth of the displaced surface along era direction `d` (the plate entity is
 // untransformed). Plates at one pixel share `d` and differ only in radius, so equal elevations
 // give equal depths (the draw order breaks the tie) and higher land is always nearer.
 fn surface_depth(d: vec3<f32>, elev: f32) -> f32 {
-    let clip = view.clip_from_world * vec4<f32>(d * (params.shape.x + lift_km(elev)), 1.0);
-    return clamp(clip.z / clip.w, 0.0, 1.0);
+    return radial_depth(d, params.shape.x + lift_km(elev));
 }
 
 @fragment
 fn fragment(in: PieceOut) -> PieceFragment {
     var out: PieceFragment;
-    let plate = plates[in.piece.x];
+    let skirt = (in.piece.x & SKIRT_FOOT) != 0u;
+    // A skirt takes a near-side depth below, so one on the far hemisphere that faces the eye
+    // would show through the globe: keep only skirt points above their own horizon.
+    if skirt && dot(in.world, view.world_position) <= dot(in.world, in.world) {
+        discard;
+    }
+    let plate_index = in.piece.x & ~SKIRT_FOOT;
+    let plate = plates[plate_index];
     let w = endpoint_weights(plate.flags, list_flags[in.piece.y]);
     if w.x + w.y <= 0.0 {
         discard;
+    }
+    // Rank overlaps by the elevation at the pixel's common era direction.
+    let d_rank = pixel_era_dir(in.clip, in.world);
+    if skirt {
+        // A skirt uncovers the frames' own land at the pixel, as the ocean shell draws gap
+        // land, where the shell would otherwise show ocean under a texel a piece should cover.
+        // Only in a crack: the plate's own crust just past its rim must be land there too, or
+        // the frame's land is where a moving plate was at the frame's age, which stays ocean.
+        let e = frame_elevation(d_rank);
+        if !(e > 0.0) || !(era_elevation(plate, w, d_rank) > 0.0) {
+            discard;
+        }
+        // Fill only: halfway down to the ocean shell, behind every plate surface (all at or
+        // above sea level at d_rank) and in front of the shell, so a skirt shows only in a crack.
+        out.depth = radial_depth(d_rank, params.shape.x - 0.5 * params.shape.w);
+        out.color = select(
+            vec4<f32>(painterly(land_albedo(e), d_rank, sun(), d_rank), 1.0),
+            vec4<f32>(0.0, 1.0, 1.0, 1.0),
+            debug_view()
+        );
+        return out;
     }
     let p = normalize(in.plate_dir);
     let elev = plate_elevation(plate, w, p);
@@ -314,12 +365,10 @@ fn fragment(in: PieceOut) -> PieceFragment {
     if !(elev > 0.0) {
         discard;
     }
-    // Rank overlaps by the elevation at the pixel's common era direction.
-    let d_rank = pixel_era_dir(in.clip, in.world);
     let elev_rank = era_elevation(plate, w, d_rank);
     out.depth = surface_depth(d_rank, select(elev, elev_rank, elev_rank > 0.0));
     if debug_view() {
-        out.color = plate_id_color(in.piece.x);
+        out.color = plate_id_color(plate_index);
         return out;
     }
     // Central differences with the centre sample's endpoint decision (the nearest valid samples).
