@@ -333,3 +333,46 @@ fn the_scatter_shader_has_a_dithered_variant_line() {
         "one field boulder variant, and the rapids' boulders' and the collars'"
     );
 }
+
+/// The dragonfly's shader (M4 Task 12) is checked with the pipelines the fly really has: its
+/// mesh carries UVs for the wings' veins (`VERTEX_UVS_A`) beside its colours and normals, in the
+/// region's view and the globe's, and both variants compile and validate.
+#[test]
+fn the_dragonfly_shader_compiles() {
+    let has = |defs: &[ShaderDefVal], name: &str| {
+        defs.iter()
+            .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == name))
+    };
+    let fly: Vec<Vec<ShaderDefVal>> = pipeline_defs()
+        .into_iter()
+        .filter(|(f, _)| f == "dragonfly.wesl")
+        .map(|(_, d)| d)
+        .collect();
+    assert!(
+        fly.len() >= 2,
+        "{} dragonfly.wesl lines in fixtures/shader_defs.txt",
+        fly.len()
+    );
+    for defs in &fly {
+        for name in [
+            "VERTEX_UVS",
+            "VERTEX_UVS_A",
+            "VERTEX_COLORS",
+            "VERTEX_NORMALS",
+        ] {
+            assert!(
+                has(defs, name),
+                "a dragonfly.wesl variant without {name}: {defs:?}"
+            );
+        }
+    }
+    let bevy = bevy_shaders();
+    let files: Vec<(String, String)> = app_shader_files()
+        .into_iter()
+        .filter(|(f, _)| f == "dragonfly.wesl")
+        .collect();
+    assert_eq!(files.len(), 1);
+    let (compiled, failures) = compile_all(&bevy, &files);
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert_eq!(compiled, fly.len());
+}

@@ -24,6 +24,12 @@
 //! Task 5's detail relief; since Task 11 the fly itself may skim at 0.5 m too).
 //! The terrain selects its patches by this camera, so the finest levels come in under it.
 //!
+//! `--macro=D[,AZ]`, anywhere among the arguments, holds the region camera `D` metres from the
+//! fly every frame, after the chase camera places it, [`MACRO_ELEVATION_DEG`] above the fly's
+//! horizon and `AZ` degrees round from behind it (0 behind, 90 on its right; default 0),
+//! looking at it, with the near plane following that distance as the chase camera's does: a
+//! close-up of the dragonfly itself (M4 Task 12). Render large (`3840x2160`) and crop.
+//!
 //! A seventh argument `LATER_S` (with `shaded`) saves a second shot, `<prefix>-later.png`, that
 //! many seconds after the first, for motion such as the swash (each screenshot resolves a few
 //! frames after its request, so the gap between the captured frames is about `LATER_S`).
@@ -1719,6 +1725,42 @@ fn lower_eye(
     *camera = Transform::from_translation(translation).looking_to(look, Vec3::Y);
 }
 
+/// How far above the fly's horizon `--macro` looks from (degrees).
+const MACRO_ELEVATION_DEG: f32 = 25.0;
+
+/// `--macro=D[,AZ]`: the region camera held `D` metres from the fly, [`MACRO_ELEVATION_DEG`]
+/// up and `AZ` degrees round from behind it, looking at it. Runs after the chase camera.
+#[derive(Resource, Copy, Clone)]
+struct Macro {
+    distance_m: f32,
+    azimuth_deg: f32,
+}
+
+fn macro_eye(
+    view: Res<Macro>,
+    pose: Res<FlyPose>,
+    mut cameras: Query<(&mut Transform, &mut Projection), With<RegionCamera>>,
+) {
+    let Ok((mut camera, mut projection)) = cameras.single_mut() else {
+        return;
+    };
+    // In the fly's heading frame (−z forward, +y up): behind is +z, turned toward its right.
+    let (az, el) = (
+        view.azimuth_deg.to_radians(),
+        MACRO_ELEVATION_DEG.to_radians(),
+    );
+    let local = Vec3::new(az.sin() * el.cos(), el.sin(), az.cos() * el.cos());
+    let eye = pose.translation + pose.rotation * local * view.distance_m;
+    *camera = Transform::from_translation(eye).looking_at(pose.translation, Vec3::Y);
+    let near = timefly::fly_camera::region_near_m(f64::from(view.distance_m));
+    if let Projection::Perspective(p) = &mut *projection
+        && p.near != near
+    {
+        p.near = near;
+        p.near_clip_plane.w = -near;
+    }
+}
+
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
 fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     for mut window in &mut windows {
@@ -1738,6 +1780,23 @@ fn main() -> AppExit {
             Ok(v) if v.is_finite() && v > 0.0 => eye_agl = Some(EyeAgl(v)),
             _ => {
                 eprintln!("bad {flag:?}: want --eye-agl=<positive metres>");
+                return AppExit::error();
+            }
+        }
+    }
+    let mut macro_view = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--macro=")) {
+        let flag = argv.remove(i);
+        let mut parts = flag["--macro=".len()..].split(',').map(str::parse::<f32>);
+        match (parts.next(), parts.next().unwrap_or(Ok(0.0)), parts.next()) {
+            (Some(Ok(d)), Ok(az), None) if d.is_finite() && d > 0.0 && az.is_finite() => {
+                macro_view = Some(Macro {
+                    distance_m: d,
+                    azimuth_deg: az,
+                });
+            }
+            _ => {
+                eprintln!("bad {flag:?}: want --macro=<positive metres>[,<degrees>]");
                 return AppExit::error();
             }
         }
@@ -1932,6 +1991,10 @@ fn main() -> AppExit {
     if let Some(eye) = eye_agl {
         app.insert_resource(eye)
             .add_systems(Update, lower_eye.after(FlySystems::Apply));
+    }
+    if let Some(view) = macro_view {
+        app.insert_resource(view)
+            .add_systems(Update, macro_eye.after(FlySystems::Apply));
     }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.

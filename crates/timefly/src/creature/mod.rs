@@ -1,14 +1,18 @@
-//! The player's creature: a low-detail dragonfly (M3 design §5.1), drawn on its own render
+//! The player's creature: a dragonfly (M3 design §5.1, M4 Task 12), drawn on its own render
 //! layer ([`FLY_LAYER`]) that both the region and the globe cameras see.
 //!
-//! - **Mesh** ([`mesh`]): a slim tapered body (opaque) and four translucent wings, generated in
-//!   code. The two parts are separate entities under the [`Dragonfly`] root so the body draws
-//!   in the opaque pass and the wings blend at [`WING_ALPHA`].
-//! - **Flap and rim** (`dragonfly.wesl`): the vertex stage rotates the wings about the body
-//!   axis by `sin(2π × phase) × FLAP_AMPLITUDE_RAD`, the phase stepping
-//!   [`FLAP_CYCLES_PER_FRAME`] each frame ([`flap_phase`]); the fragment stage lights the fly
-//!   with Bevy's PBR and adds a subtle rim light ([`RIM_COLOR`], [`RIM_STRENGTH`],
-//!   [`RIM_POWER`]) so it reads over dark ground.
+//! - **Mesh** ([`mesh`]): a segmented body with compound eyes and legs (opaque) and four
+//!   translucent veined wings, generated in code (M4 Task 12). The two parts are separate
+//!   entities under the [`Dragonfly`] root so the body draws in the opaque pass and the wings
+//!   blend at [`WING_ALPHA`].
+//! - **Flap and rim** (`dragonfly.wesl`): the vertex stage turns each wing about its hinge line
+//!   (parallel to the body axis, [`WING_HINGE_Y`] above it) by `sin(2π × phase) ×
+//!   FLAP_AMPLITUDE_RAD`, the phase stepping [`FLAP_CYCLES_PER_FRAME`] each frame
+//!   ([`flap_phase`]) and the hind pair's lagging [`HIND_WING_PHASE`] ([`wing_flap_phase`]); the
+//!   wings blur toward [`WING_BLUR_ALPHA`] at full flap speed ([`wing_alpha`]). The fragment
+//!   stage draws the wings' veins from their UVs, lights the fly with Bevy's PBR and adds a
+//!   subtle rim light ([`RIM_COLOR`], [`RIM_STRENGTH`], [`RIM_POWER`]) so it reads over dark
+//!   ground.
 //! - **Pose** ([`FlyPose`]): whichever world is active writes it (the region's
 //!   `crate::fly_camera::apply_fly`, the globe's `crate::globe_flight`); [`follow_fly_pose`]
 //!   copies it to the root's transform, adding the pitch and the bank. The bank into turns
@@ -41,7 +45,10 @@ use crate::fly_camera::FlySystems;
 use crate::globe::{GlobeCamera, GlobeRenderStatus};
 use crate::globe_flight::GlobeFlightSystems;
 use crate::terrain::view::RegionCamera;
-pub use mesh::{ATTRIBUTE_WING, dragonfly_body_mesh, dragonfly_mesh, dragonfly_wings_mesh};
+pub use mesh::{
+    ATTRIBUTE_WING, BODY_UV, WING_HINGE_Y, dragonfly_body_mesh, dragonfly_mesh,
+    dragonfly_wings_mesh,
+};
 
 /// The render layer the dragonfly draws on; the region and globe cameras both see it.
 pub const FLY_LAYER: usize = 6;
@@ -59,10 +66,18 @@ pub const FLAP_CYCLES_PER_FRAME: f32 = 0.4;
 /// of cycles at [`FLAP_CYCLES_PER_FRAME`], so the stroke runs on across the wrap and `f32` keeps
 /// the phase exact.
 pub const FLAP_WRAP_FRAMES: u32 = 1_000;
-/// The wing beat's amplitude about the body axis (radians).
+/// The wing beat's amplitude about each wing's hinge, parallel to the body axis (radians).
 pub const FLAP_AMPLITUDE_RAD: f32 = 0.6;
-/// The wings' opacity.
+/// The hind pair's lag behind the fore pair in the beat (cycles): a quarter, so the two pairs
+/// stroke out of phase, as a dragonfly's do.
+pub const HIND_WING_PHASE: f32 = 0.25;
+/// The wings' opacity at rest: at the ends of the stroke, where they stand still.
 pub const WING_ALPHA: f32 = 0.45;
+/// The wings' opacity at full flap speed, mid-stroke: a blur ([`wing_alpha`]).
+pub const WING_BLUR_ALPHA: f32 = 0.25;
+/// How much more opaque the veins are than the membrane around them (`dragonfly.wesl`'s
+/// `look.wing.z`; clamped to opaque).
+pub const VEIN_OPACITY: f32 = 2.0;
 /// The rim light's colour (linear): a pale blue-green, so the fly's outline reads over dark
 /// forest *(call)*.
 pub const RIM_COLOR: Vec3 = Vec3::new(0.55, 0.9, 1.0);
@@ -169,6 +184,22 @@ pub fn flap_phase(frame_count: u32) -> f32 {
     ((frame_count % FLAP_WRAP_FRAMES) as f32 * FLAP_CYCLES_PER_FRAME).fract()
 }
 
+/// A wing's phase in the beat (cycles, `0..1`) on frame `frame_count`, by its
+/// [`ATTRIBUTE_WING`] value `wing`: a fore wing (`1`) beats on [`flap_phase`], a hind wing (`2`)
+/// [`HIND_WING_PHASE`] behind it, as `dragonfly.wesl` reckons it.
+pub fn wing_flap_phase(frame_count: u32, wing: f32) -> f32 {
+    let lag = if wing > 1.5 { HIND_WING_PHASE } else { 0.0 };
+    (flap_phase(frame_count) - lag).rem_euclid(1.0)
+}
+
+/// A wing's opacity at `phase` in its beat: [`WING_ALPHA`] where it stands still at the ends of
+/// the stroke, falling to [`WING_BLUR_ALPHA`] with the stroke's speed (`|cos(2π × phase)|` of
+/// full, the flap being `sin(2π × phase)`), a blur at full flap speed mid-stroke.
+pub fn wing_alpha(phase: f32) -> f32 {
+    let speed = (core::f32::consts::TAU * phase).cos().abs();
+    WING_ALPHA + (WING_BLUR_ALPHA - WING_ALPHA) * speed
+}
+
 /// The idle bob's height at `t_s` for a fly drawn at `scale`: [`HOVER_AMPLITUDE`] × `scale` at
 /// [`HOVER_HZ`].
 pub fn hover_offset(t_s: f32, scale: f32) -> f32 {
@@ -178,23 +209,33 @@ pub fn hover_offset(t_s: f32, scale: f32) -> f32 {
 /// The dragonfly's material: `StandardMaterial` lighting with the flapping vertex stage.
 pub type DragonflyMaterial = ExtendedMaterial<StandardMaterial, DragonflyExtension>;
 
-/// The flap and rim parameters, as `dragonfly.wesl`'s `DragonflyLook`.
+/// The flap, rim and wing parameters, as `dragonfly.wesl`'s `DragonflyLook`.
 #[derive(Clone, Copy, Debug, ShaderType, Reflect)]
 pub struct DragonflyLook {
-    /// x: the beat's step (cycles per frame); y: amplitude (radians).
+    /// x: the beat's step (cycles per frame); y: amplitude (radians); z: the hind pair's lag
+    /// ([`HIND_WING_PHASE`], cycles); w: the wings' hinge height ([`WING_HINGE_Y`]).
     pub flap: Vec4,
     /// rgb: the rim colour; w: its strength.
     pub rim: Vec4,
     /// x: the rim's power.
     pub rim_shape: Vec4,
+    /// x: the blurred over the resting wing alpha ([`WING_BLUR_ALPHA`] / [`WING_ALPHA`]);
+    /// z: the veins' opacity over the membrane's ([`VEIN_OPACITY`]).
+    pub wing: Vec4,
 }
 
 impl Default for DragonflyLook {
     fn default() -> Self {
         DragonflyLook {
-            flap: Vec4::new(FLAP_CYCLES_PER_FRAME, FLAP_AMPLITUDE_RAD, 0.0, 0.0),
+            flap: Vec4::new(
+                FLAP_CYCLES_PER_FRAME,
+                FLAP_AMPLITUDE_RAD,
+                HIND_WING_PHASE,
+                WING_HINGE_Y,
+            ),
             rim: RIM_COLOR.extend(RIM_STRENGTH),
             rim_shape: Vec4::new(RIM_POWER, 0.0, 0.0, 0.0),
+            wing: Vec4::new(WING_BLUR_ALPHA / WING_ALPHA, 0.0, VEIN_OPACITY, 0.0),
         }
     }
 }
@@ -230,6 +271,7 @@ impl MaterialExtension for DragonflyExtension {
         descriptor.vertex.buffers = vec![layout.0.get_layout(&[
             Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
             Mesh::ATTRIBUTE_NORMAL.at_shader_location(1),
+            Mesh::ATTRIBUTE_UV_0.at_shader_location(2),
             Mesh::ATTRIBUTE_COLOR.at_shader_location(5),
             ATTRIBUTE_WING.at_shader_location(8),
         ])?];
@@ -497,6 +539,84 @@ mod tests {
     }
 
     #[test]
+    fn hind_wings_lag_the_fore_wings() {
+        use core::f32::consts::TAU;
+        assert_eq!(HIND_WING_PHASE, 0.25);
+        // The fore pair (wing 1) beats on the flap's own phase, the hind pair (wing 2) a quarter
+        // cycle behind it, across the frame count's wrap too.
+        for frame in 0..FLAP_WRAP_FRAMES + 10 {
+            let fore = wing_flap_phase(frame, 1.0);
+            let hind = wing_flap_phase(frame, 2.0);
+            assert_eq!(fore, flap_phase(frame), "{frame}");
+            assert!((0.0..1.0).contains(&hind), "{frame}: {hind}");
+            let lag = (fore - hind).rem_euclid(1.0);
+            assert!((lag - HIND_WING_PHASE).abs() < 1e-5, "{frame}: lag {lag}");
+            // The hind wings' stroke is the fore wings' a quarter cycle late.
+            let late = (TAU * (fore - HIND_WING_PHASE)).sin();
+            assert!(((TAU * hind).sin() - late).abs() < 1e-4, "{frame}");
+        }
+        // With the fore pair at the top of its stroke, the hind pair is level, still rising.
+        let hind = (0.25 - HIND_WING_PHASE).rem_euclid(1.0);
+        assert!((TAU * hind).sin().abs() < 1e-6 && (TAU * hind).cos() > 0.99);
+        // The shader lags the hind wings (wing > 1.5) by the look's `flap.z`.
+        assert_eq!(DragonflyLook::default().flap.z, HIND_WING_PHASE);
+        let wesl = include_str!("../../assets/shaders/dragonfly.wesl");
+        assert!(wesl.contains("let lag = select(0.0, look.flap.z, v.wing > 1.5);"));
+        assert!(wesl.contains("let phase = fract(flap_phase() - lag);"));
+        assert!(wesl.contains("sin(TAU * phase) * look.flap.y * on_wing * side"));
+    }
+
+    #[test]
+    fn the_wings_blur_at_full_flap_speed() {
+        use core::f32::consts::TAU;
+        assert_eq!(WING_BLUR_ALPHA, 0.25);
+        // At the ends of the stroke the wing stands still: WING_ALPHA. At its middle it moves at
+        // full speed: WING_BLUR_ALPHA.
+        for (phase, want) in [
+            (0.25, WING_ALPHA),
+            (0.75, WING_ALPHA),
+            (0.0, WING_BLUR_ALPHA),
+            (0.5, WING_BLUR_ALPHA),
+        ] {
+            assert!((wing_alpha(phase) - want).abs() < 1e-6, "{phase}");
+        }
+        // Between, it falls with the stroke's speed, |cos(2π × phase)| of full.
+        for k in 0..=200 {
+            let phase = k as f32 / 200.0;
+            let speed = (TAU * phase).cos().abs();
+            let want = WING_ALPHA + (WING_BLUR_ALPHA - WING_ALPHA) * speed;
+            assert!((wing_alpha(phase) - want).abs() < 1e-5, "{phase}");
+        }
+        // The shader scales each wing vertex's alpha by the blurred over the resting alpha at
+        // that speed, so the wings' material keeps WING_ALPHA as the resting alpha and the body
+        // (speed 0) is untouched.
+        let look = DragonflyLook::default();
+        assert!((look.wing.x - WING_BLUR_ALPHA / WING_ALPHA).abs() < 1e-6);
+        let wesl = include_str!("../../assets/shaders/dragonfly.wesl");
+        assert!(wesl.contains("let speed = abs(cos(TAU * phase)) * on_wing;"));
+        assert!(wesl.contains("v.color.a * mix(1.0, look.wing.x, speed)"));
+    }
+
+    #[test]
+    fn the_wings_are_veined() {
+        // The veins are drawn in the fragment from the wings' UVs, into the base colour before
+        // the lighting, so they are lit as the membrane is; antialiased by their screen size.
+        let wesl = include_str!("../../assets/shaders/dragonfly.wesl");
+        assert!(wesl.contains("@location(2) uv: vec2<f32>"));
+        assert!(wesl.contains("fn wing_veins(uv: vec2<f32>) -> f32"));
+        assert!(wesl.contains("fwidth(uv)"));
+        let veins = wesl
+            .find("pbr_input.material.base_color = ")
+            .expect("veins");
+        let lit = wesl
+            .find("apply_pbr_lighting(pbr_input)")
+            .expect("lighting");
+        assert!(veins < lit, "veins after the lighting");
+        // The body's UVs lie outside the wings' [0, 1]², so it draws no veins.
+        assert!(BODY_UV.iter().all(|c| !(0.0..=1.0).contains(c)));
+    }
+
+    #[test]
     fn the_flap_and_wing_constants_reach_the_shader() {
         let look = DragonflyLook::default();
         assert_eq!(look.flap.x, 0.4);
@@ -509,7 +629,9 @@ mod tests {
         assert!(wesl.contains(&format!(
             "fract(f32(globals.frame_count % {FLAP_WRAP_FRAMES}u) * look.flap.x)"
         )));
-        assert!(wesl.contains("sin(TAU * flap_phase()) * look.flap.y"));
+        // Each wing turns about the hinge line at WING_HINGE_Y over the body axis.
+        assert_eq!(look.flap.w, WING_HINGE_Y);
+        assert!(wesl.contains("let hinge = vec3<f32>(0.0, look.flap.w, 0.0);"));
         // Never on time, which aliases (`the_flap_reads_fast_at_every_frame_rate`).
         assert!(!wesl.contains("globals.time"), "the flap reads the clock");
         assert!(wesl.contains("@location(8) wing: f32"));
@@ -584,20 +706,31 @@ mod tests {
     }
 
     /// The wings' triangles in the model frame: which side each is on (`±1`, the shader's
-    /// `side`) and its plane's unit normal, from the mesh's positions.
-    fn wing_faces() -> Vec<(f32, Vec3)> {
+    /// `side`), its pair's lag behind the flap (cycles: 0 on a fore wing, [`HIND_WING_PHASE`]
+    /// on a hind one, as the shader reads [`ATTRIBUTE_WING`]) and its plane's unit normal, from
+    /// the mesh's positions.
+    fn wing_faces() -> Vec<(f32, f32, Vec3)> {
         let mesh = dragonfly_wings_mesh();
         let p = mesh
             .attribute(Mesh::ATTRIBUTE_POSITION)
             .and_then(|a| a.as_float3())
             .expect("positions")
             .to_vec();
+        let Some(bevy::mesh::VertexAttributeValues::Float32(wing)) = mesh.attribute(ATTRIBUTE_WING)
+        else {
+            panic!("no wing attribute");
+        };
         let indices: Vec<usize> = mesh.indices().expect("indices").iter().collect();
         indices
             .chunks(3)
             .map(|t| {
                 let [a, b, c] = [t[0], t[1], t[2]].map(|i| Vec3::from(p[i]));
-                (a.x.signum(), (b - a).cross(c - a).normalize())
+                let lag = if wing[t[0]] > 1.5 {
+                    HIND_WING_PHASE
+                } else {
+                    0.0
+                };
+                (a.x.signum(), lag, (b - a).cross(c - a).normalize())
             })
             .collect()
     }
@@ -617,7 +750,18 @@ mod tests {
         const STROKE_SAMPLES: usize = 40;
         let least = MIN_VIEW_DEG.to_radians().sin();
         let faces = wing_faces();
-        assert_eq!(faces.len(), 8, "four quads");
+        assert!(faces.len() >= 8, "four wings");
+        for (side, lag) in [
+            (1.0, 0.0),
+            (-1.0, 0.0),
+            (1.0, HIND_WING_PHASE),
+            (-1.0, HIND_WING_PHASE),
+        ] {
+            assert!(
+                faces.iter().any(|f| (f.0, f.1) == (side, lag)),
+                "no wing {side} {lag}"
+            );
+        }
         let degrees = |limit: f32, step: usize| {
             let limit = limit.round() as i32;
             (-limit..=limit)
@@ -637,15 +781,17 @@ mod tests {
                     .rotation;
                     let mut mean = vec![0.0; faces.len()];
                     for k in 0..STROKE_SAMPLES {
-                        // `dragonfly.wesl`: each wing turns about the body axis by the flap,
+                        // `dragonfly.wesl`: each wing turns about the body axis (its hinge line
+                        // is parallel to it, so its normal turns the same) by its pair's flap,
                         // mirrored between the sides.
-                        let flap = (core::f32::consts::TAU * k as f32 / STROKE_SAMPLES as f32)
-                            .sin()
-                            * FLAP_AMPLITUDE_RAD;
+                        let phase = k as f32 / STROKE_SAMPLES as f32;
+                        let flap = |lag: f32| {
+                            (core::f32::consts::TAU * (phase - lag)).sin() * FLAP_AMPLITUDE_RAD
+                        };
                         let seen: Vec<f32> = faces
                             .iter()
-                            .map(|&(side, n)| {
-                                (drawn * Quat::from_rotation_z(side * flap) * n)
+                            .map(|&(side, lag, n)| {
+                                (drawn * Quat::from_rotation_z(side * flap(lag)) * n)
                                     .dot(eye)
                                     .abs()
                             })
@@ -654,10 +800,11 @@ mod tests {
                         if best < least {
                             return Err(format!(
                                 "every wing edge-on: pitch {:.0}°, bank {:.0}°, swing {:.0}°, \
-                                 flap {flap:.2}: best {:.1}°",
+                                 fore flap {:.2}: best {:.1}°",
                                 pitch_rad.to_degrees(),
                                 bank_rad.to_degrees(),
                                 swing.to_degrees(),
+                                flap(0.0),
                                 best.asin().to_degrees()
                             ));
                         }
