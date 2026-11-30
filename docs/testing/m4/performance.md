@@ -345,3 +345,244 @@ replaces the screen-space derivatives, which also drew round 0's sparkle (see th
   close up) and the close range about 0.6 ms.
 - **At the Task 2 point** (camera 167.5 m up): before 11.96 and 12.02, after 12.66 and 13.15, a
   cost of about +0.9 ms.
+
+## Task 13: the low-flight bench, the high benches and the web tier
+
+Branch `m4-close-up-vegetation`, commit `fe6d9ff` (the low-flight bench), measured 2026-11-30.
+
+### How it was run
+
+- **Build.** `release`, copied out of the shared target dir. `grep -a -c 'low-flight bench'` finds 1
+  in it. The bench label reads `fe6d9ff`.
+- **Launch.** Through a scratch `.app` wrapper with `open -n -W`, each run with a fresh
+  `TIMEFLY_LOG_DIR`, `TIMEFLY_LOG=warn,timefly=info,timefly::hop_memory=trace` and the m4 scratch
+  asset root: `--<bench> --keep-going --target-fps 60 --window 2560x1440`.
+- **Display.** Only the 1920 × 1080 laptop display was attached, so every run rendered
+  **1920 × 958**, not Task 2's 2560 × 1440 on the 4K monitor.
+- **The bench window was never shown.** Every run was display-paced (median 16.6–16.8 ms) with
+  GPU frame times of 1.1–1.8 ms in every region, which is the signature of a covered window: no
+  main pass draws. `open` started it, but the session's own window stayed in front. So:
+  - the CPU-side figures (generation, memory, plant placement and streaming, pool writes,
+    frame pacing under display pacing) are real;
+  - **the R14 verdicts below say nothing about the GPU cost of the scene.** That was measured
+    separately, offscreen (below).
+- **Load.** 1-minute load averages at the starts: low 1 6.5 (right after the release build), then
+  1.8–2.9.
+- Run 2 of each bench is the one judged.
+
+### Results
+
+| Bench | Run 1 | Run 2 (judged) |
+|---|---|---|
+| `--low-flight-bench` | PASS | **PASS** |
+| `--region-bench` | PASS | **PASS** |
+| `--journey-bench` | FAIL: journey memory cycles, Andes +13.1% | **PASS** |
+
+**Low-flight bench, per region** (run 2; run 1 agrees within a few tenths of a ms).
+
+| Region | Flight median / p95 / worst (ms) | First-entry generation | Trees / shrubs / ground / boulders drawn (peak) | Bounces; lowest height |
+|---|---|---|---|---|
+| Boreal Finland | 16.68 / 18.99 / 28.02 | 582 ms | 8,265 / 1,671 / 2,464 / 0 | 10; 1.98 m |
+| Amazon | 16.65 / 19.67 / 38.47 | 567 ms | 11,070 / 3,273 / 776 / 0 | 62; 1.93 m |
+| Sonoran | 16.70 / 18.47 / 20.60 | 515 ms | 21 / 158 / 169 / 439 | 0; 2.00 m |
+| Alps scree | 16.71 / 18.32 / 20.46 | 816 ms | 5,060 / 1,482 / 3,888 / 381 | 0; 2.00 m |
+| Carboniferous swamp (310 Ma) | 16.69 / 18.78 / 21.82 | 565 ms | 5,544 / 1,746 / 824 / 0 | 11; 1.97 m |
+| Ice-age Europe (21 ka) | 16.70 / 18.42 / 21.04 | 716 ms | 0 / 1,670 / 3,873 / 75 | 0; 2.00 m |
+
+- **R14:** every region PASS (display-paced rule).
+- **R11 first-region worst frame:** 45.07 ms (run 1: 45.87 ms). Native: reported only.
+- **Warm generation:** median 599 ms, max 615 ms (10 Boreal Finland re-entries), against 3,000 ms:
+  PASS.
+- **Memory cycles:** +7.9% (run 1 +3.9%): PASS, but see the memory note below.
+- No cap was hit in any region. Ice-age Europe grows no trees at 21 ka (glacial steppe and tundra,
+  Task 4's climate biome).
+- The low path's lowest point over the flight surface was 1.93 m. That is the push-outs and
+  bounces off trunks; the path itself never goes below 2 m.
+
+**High region bench** (run 2): all nine regions PASS R14. Pangaea's and the Red Sea's flights are
+reported only, and both pass.
+
+| | This task, run 2 | This task, run 1 | Task 2 fix round 2 (`f9348bd`), run 2 | Rivers Task 12 run 2 |
+|---|---|---|---|---|
+| R11 (native: reported) | 42.76 ms | 44.34 ms | 35.99 ms | 41.45 ms |
+| Himalayas load-window worst | 51.47 ms | 52.00 ms | — | 33.10 ms |
+| Warm generation (Himalayas) | median 884, max 899 ms | median 882, max 899 ms | median 926, max 942 ms | median 531, max 540 ms |
+| First entries | 401–899 ms, Japan 1,965 ms | 400–899 ms, Japan 1,968 ms | — | 402–855 ms, Japan 2,098 ms |
+| Memory cycles | +4.4% | +3.5% | +0.1% | +0.7% |
+| Continental pass, 0 ka / 21 ka | 982–998 / 1,065 ms | 999 / 1,066 ms | — | 1,144–1,364 / 1,231 ms |
+
+**Against the rivers baseline:**
+
+- Generation is unchanged from Task 2: warm 884 ms against Task 2's 926 ms. It is up on rivers'
+  531 ms; Task 2 explained that rise, and it was R2-1's accepted cost. It is well inside 3,000 ms.
+- R11 and first entries are within run-to-run noise of rivers'.
+- The continental pass is a little faster than rivers'.
+- The GPU comparison could not be made here, because no main pass drew (above). The offscreen
+  numbers below stand in for it.
+
+**Journey bench** (run 2):
+
+- Holds: dives 487–766 ms, hops 68–82 ms, climbs 31–37 ms. All PASS against 3,000 ms.
+- Swap worst frame: 43.78 ms against 100 ms (run 1: 44.12 ms).
+- Hop memory: worst **+44.3 MiB** against +64 (run 1: +43.5).
+- Route checks: PASS. Flight per route: PASS.
+- Journey memory cycles: Andes −0.7%.
+
+Run 1 failed only the journey memory cycles: Andes was 793.4 MiB on its first visit and 897.0 MiB
+on its second (+13.1%). Run 2 read 826.1 and 820.1 MiB. The hop-memory trace splits run 1's
+globe-side growth by component. Between journeys:
+
+| Component | Change |
+|---|---|
+| Graphics | flat at 439 MiB |
+| GPU images | flat at 162 (86 MiB) |
+| `malloc` in use | +31 MiB (247 → 278) |
+| Internal | +159 MiB (289 → 448) |
+
+So nothing was left on the GPU. The rise is freed-but-resident CPU memory, and Andes' first visit
+in run 1 sat in a trough: the baseline trough known from rivers Task 12. Task 2's runs read
+Andes −8.5% and +7.4%.
+
+### The memory cycles creep (reported; gates pass)
+
+In both benches, memory on the globe after each cycle grows about **5.5 MiB per enter/leave**:
+
+- Himalayas run 2: 1,059 → 1,105 MiB over 10 cycles (+4.4%);
+- Boreal Finland run 2: 1,199 → 1,294 MiB (+7.9%).
+
+Region run 1 shows the same creep, then macOS handed back about 200 MiB at cycle 8 (1,055 → 860
+MiB), and the creep resumed from there. Task 2 read +0.1% on the same bench, but those runs were
+uncapped with the window shown, so pacing differs. The journey trace above points at allocator
+retention, not a GPU leak.
+
+- **Not plant-specific.** The Himalayas cycles poise at 8 km, where no plants are placed, and creep
+  as much as the low bench's cycles.
+- **Possibly Task 3/4's per-region CPU data** (the ecology field and climate). The rise per cycle
+  matches Task 3's estimate of about +5 MiB per region, but that is inferred, not shown.
+- **Margin.** The low bench's +7.9% is 2.1 points under the +10% gate. A Chrome run's linear-memory
+  check would show a real leak as growth.
+
+### The scene's GPU cost, offscreen (stands in for the hidden window)
+
+- **Tool.** `region_tour <out> 2560x1440 <place> <prefix> skimtime <AGL> --offscreen`: the
+  release example from the same tree. `skimtime` flies forward through the real controls at that
+  height, with plants streamed around the camera.
+- **Why offscreen.** The main pass always draws offscreen, so the GPU timestamps are real.
+- **Runs.** 30 s timed after the settle. A warm-up run of the first pose was taken and discarded
+  (the Metal shader cache).
+
+| Place, fly height | Plants drawn | GPU median / p95 (ms) | Frame median |
+|---|---|---|---|
+| Boreal Finland, 2 m (twice) | 11,939 | 13.19 / 14.49; 13.15 / 14.33 | 16.65 (paced) |
+| Boreal Finland, 5 m | — | 13.34 / 14.67 | 16.65 |
+| Boreal Finland, 20 m | 11,929 | 13.14 / 14.08 | 16.62 |
+| Amazon, 2 m | 14,711 | 13.40 / 14.41 | 16.71 |
+| Amazon, 10 m | — | 13.50 / 15.48 | 16.69 |
+| **Amazon, 20 m (twice)** | 14,585 | **GPU-bound, no readings** | **24.77, 24.90** |
+| **Amazon, 40 m** | — | GPU-bound | **26.41** |
+| **Amazon, 80 m** | — | GPU-bound | **28.26** |
+| Amazon, 150 m | — | 15.51 / 16.30 | 16.74 |
+| Amazon, 300 m | — | 12.61 / 13.55 | 16.58 |
+| Alps scree, 5 m | 5,043 | 14.74 / 15.04 | 16.67 |
+| **Sonoran, 2 m** | 665 | GPU-bound | **20.29** |
+| Sonoran, 2 m, `--no-dunes` | — | 13.80 / 14.04 | 16.73 |
+| Panama, 300 m (the high bench's low pass) | — | 11.34 / 12.52 | 16.69 |
+
+"No readings" means the GPU timer found no free query slot frame after frame: the GPU was behind,
+so the frame time is the GPU's.
+
+**Reading it.**
+
+- **Low flight mostly fits.** Skimming and weaving at 2–10 m costs 13.2–14.7 ms of GPU at
+  2560 × 1440 in every biome: Task 5's 13.7 ms for the ground, plus little for the plants.
+- **The Sonoran desert's 20 ms is the dune shading**, not the plants (13.8 ms with `--no-dunes`).
+  That is the same terrain cost the owner already ungated for Pangaea and the Red Sea (2026-11-25).
+- **Dense rainforest seen from just above the canopy, 20–100 m, is over budget: 25–28 ms.**
+  - The trees cause it. With the tree cap at 1 (a scratch build), Amazon at 60 m reads GPU
+    **12.39 ms**, against 28.8 ms with trees: about 16 ms of tree foliage.
+  - The ruled tuning ladder does not fix it (scratch builds, Amazon at 2560 × 1440, frame medians;
+    all GPU-bound):
+
+    | Variant | 20 m | 60 m | Trees drawn |
+    |---|---|---|---|
+    | As built (range 1,200 m, cap 12,000) | 24.8–24.9 ms | 28.8 ms | 14,000–14,600 |
+    | Tree range 700 m | 25.3 ms | 29.8 ms | the cap distance (about 310 m) binds before 700 m |
+    | Tree cap 6,000 | 23.9 ms | 23.9 ms | 8,500–9,200 |
+
+  - So the cost is per pixel (overdraw of masked foliage cards and crowns near the camera), not
+    the instance count or the range.
+  - At this display's 1920 × 958 (the size the benches rendered at), Amazon at 20 m reads GPU 14.48
+    / p95 17.14 ms, and at 60 m it is just GPU-bound (frame median 16.97 ms). It is borderline even
+    there.
+- **What it means for the gate.** In a shown window at 2560 × 1440, the low-flight bench's Amazon
+  treetop segment (20 m), and its descent and climb through 20–100 m, would fail R14's uncapped p95
+  rule. That outcome is inferred from these offscreen numbers; no shown-window bench run was
+  possible here. **Not tuned** (left to a ruling): the ruled levers (a shorter tree range, then the
+  caps) don't reach 16.67 ms. Other levers:
+  - halve the native tree cap and accept about 24 ms;
+  - cheaper far foliage: fewer card quads per crown, an earlier switch to the low LOD, a shorter
+    full-mesh range than 150 m;
+  - an opaque-cutout or early-depth path for crowns;
+  - gate the low bench at the display it runs on.
+
+### Carried items
+
+1. **Plant placement and pool writes, natively** (main thread, every flight frame, low bench run
+   2):
+   - Placement: median 0.034–0.050 ms, worst 0.14–1.47 ms.
+   - Whole streaming (needed tiles, thinning prefixes, caps, cache): median 0.16–0.34 ms, p95
+     0.34–1.09 ms, worst 0.57–2.57 ms.
+   - Pool writes: median 0.026–0.055 ms, worst 0.13–1.42 ms.
+   - The block's `plants` lines carry all of it per region.
+2. **The tile install burst.** The most slots written in one frame was 22,569 (Amazon run 2; run 1
+   8,211). That frame took 16.31 ms, display-paced, so it did not stand out. The pools' own worst
+   write was 1.42 ms. Boreal: 2,285–2,894 slots, frame 14.1–15.4 ms. No install burst made a
+   missed frame.
+3. **Boulder seating.** Boulder tiles' worker placement time, which includes up to 63 ground
+   lookups per boulder:
+
+   | Region | Median | Worst |
+   |---|---|---|
+   | Sonoran (densest fields; 439 drawn) | 0.88–0.90 ms | 2.01–2.05 ms |
+   | Alps scree | 0.53–0.54 ms | 1.50–1.52 ms |
+   | Boreal (no boulders) | 0.13 ms | — |
+
+   This runs off the main thread natively. On the web it runs inside the 1.5 ms time box, so a
+   Sonoran boulder tile takes about one to two frames' boxes.
+4. **Streaming during F1's fast drop.** An ignored real-data test,
+   `plant_tiles_after_a_hops_fast_drop` (`tests/region_bench.rs`): Boreal Finland from the real
+   bake; the camera follows `return_step_m` from 1,600 m to 1 m at 60 frames a second, in real
+   time, in the test profile.
+   - **Native:** at arrival (4.49 s), all 340 needed tiles were placed and settled (8,005 trees,
+     1,561 shrubs, 2,395 ground plants). The drop arrives into a complete scene.
+   - **Web tier, time-boxed 1.5 ms** (native CPU, so the web will be slower): at arrival (4.46 s),
+     123 of 180 tiles were placed and 7 in flight. Every shrub (1,099) and ground plant (788) near
+     the fly was already there. Trees were at 3,098 of 4,050, and the far ones filled in over the
+     next **9.97 s**. Near field complete, far trees late.
+   - Close terrain: the region is whole once the hop swaps, and CDLOD selects patches per frame,
+     so nothing streams there.
+5. **The web tier's MSAA.** The region camera sets no `Msaa`, so it runs Bevy's default, 4 samples,
+   on every backend. WebGPU guarantees 4× for the formats used. Every block now prints an `msaa:`
+   line, and natively it reads `msaa: 4 samples`; the Chrome run will show the web's. If a browser
+   ever ran with 1 sample:
+   - `sample_mask` keeps only bit 0, so a fragment draws whole when `floor(4c + dither) ≥ 1`, that
+     is with probability `min(1, 4c)`.
+   - Foliage from coverage 0.25 up would draw solid, and the fade would squeeze into coverage
+     0–0.25 as a hard screen-door.
+   - Leaf-card edges and the near-camera fade would look harder and noisier. Nothing would vanish.
+6. **High-bench non-regression.** The CPU-side gates and figures match Task 2 and rivers within
+   noise (tables above). The GPU side could not be compared from the hidden window. Offscreen, the
+   high bench's lowest leg (Panama at 300 m) reads GPU 11.3 ms at 2560 × 1440; Task 2 measured
+   8.8–10.2 ms per region in flight, before plants. Plants at 300 m are in range for trees, about
+   9,600 in Panama.
+7. **Hop memory with the ecology and biome textures.** Worst +44.3 MiB (run 1 +43.5) against the
+   +64 MiB gate. Task 2 measured +29.5 and +51.8 MiB; rivers +30.5 to +41.5. Within the range seen
+   before. The per-region textures' +5 MiB is not separable from noise here.
+8. **A hitch frame's fast descent onto a boulder.**
+   - The new test `a_hitch_frames_fast_descent_never_tunnels_through_a_boulder` covers 300 m and
+     1,000 m, 0.3–2.5 m boulders, from the crown out to 99.5% of the catch width.
+   - It **failed** at 1,000 m on the flanks: through it to the floor, 1.56 m substeps against a
+     0.2–0.5 m chord.
+   - Fixed: `fly_step`'s substeps are descent-aware. They are long down to the low band's top,
+     short from there to the floor, and only horizontal after, each phase sized by its own distance.
+     The test now passes.
