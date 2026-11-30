@@ -35,12 +35,20 @@ const SCROLL_STOP_LINES: f64 = 0.005;
 /// normally the frame time. For a fast gesture it can be longer, so motion tracks finger
 /// displacement even when the frame time is short.
 #[derive(Resource, Default)]
-pub(crate) struct FlightIntent {
+pub struct FlightIntent {
     pub movement: FlightAxes,
     pub dt_s: f64,
     pub look_delta: Vec2,
     pub scroll_lines: f64,
     pub leave: bool,
+}
+
+/// The flight input systems. Tools that script flight (the benches, the region tour) write
+/// [`FlightIntent`] after [`Self::Gather`] and before navigation and the fly steps read it.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum FlightInputSystems {
+    /// Gathers the devices into [`FlightIntent`].
+    Gather,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -73,6 +81,7 @@ impl Plugin for FlightInputPlugin {
             .add_systems(
                 Update,
                 gather_intent
+                    .in_set(FlightInputSystems::Gather)
                     .before(NavigationSystems)
                     .before(FlySystems::Step)
                     .before(GlobeFlightSystems::Step),

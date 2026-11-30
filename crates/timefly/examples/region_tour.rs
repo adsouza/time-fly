@@ -193,6 +193,7 @@ use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
 use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
 use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
 };
@@ -374,6 +375,32 @@ enum Mode {
     GlobeDescent,
     /// Flying into trunks head-on and glancing (`skim`).
     Skim,
+}
+
+/// The flight the scripted segments hold, as speed multiples in the fly's local axes (`y` the
+/// climb, `z` the negated cruise), written into the flight intent every frame. It is what held
+/// keys used to be: a segment sets it and clears it when the segment ends.
+#[derive(Resource, Default)]
+struct Drive(Vec3);
+
+impl Drive {
+    /// Fly forward at `multiple` times the cruise speed (0 stops).
+    fn cruise(&mut self, multiple: f32) {
+        self.0.z = -multiple;
+    }
+
+    /// Climb at `multiple` times the climb speed (negative descends, 0 stops).
+    fn climb(&mut self, multiple: f32) {
+        self.0.y = multiple;
+    }
+}
+
+/// Adds the held [`Drive`] to this frame's flight intent, after the devices are gathered and
+/// before navigation and the fly steps read it.
+fn apply_drive(drive: Res<Drive>, mut intent: ResMut<FlightIntent>) {
+    if drive.0 != Vec3::ZERO {
+        intent.movement.move_local = clamp_axes(intent.movement.move_local + drive.0);
+    }
 }
 
 #[derive(Resource)]
@@ -630,6 +657,7 @@ fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState, origin: &Rend
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn tour(
     mut tour: ResMut<Tour>,
+    mut drive: ResMut<Drive>,
     mut entered: MessageReader<RegionEntered>,
     scene: Option<Res<TerrainScene>>,
     state: Res<State<RegionState>>,
@@ -830,7 +858,7 @@ fn tour(
         }
         Step::Descend => {
             // Straight down at the climb keys' full speed.
-            keys.press(KeyCode::KeyQ);
+            drive.climb(-1.0);
             let wings = |label: &str| {
                 if let Ok(camera) = cameras.single() {
                     log_wings(label, &pose, camera, Vec3::Y);
@@ -857,7 +885,7 @@ fn tour(
                 shoot(&mut commands, &tour, "descent-cloud");
             } else if tour.frames >= 4 * WIRE_FRAMES {
                 // The shot has resolved under the held cloud.
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 tour.pin = None;
                 tour.step = Step::Done;
                 tour.frames = 0;
@@ -872,19 +900,19 @@ fn tour(
             }
         }
         Step::Dive => {
-            keys.press(KeyCode::KeyW);
-            keys.press(KeyCode::KeyQ);
+            drive.cruise(1.0);
+            drive.climb(-1.0);
             if now - tour.since >= DIVE_SECS {
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 log_flight("dived", &fly, region.as_deref(), &time);
                 tour.step = Step::Cruise;
                 tour.since = now;
             }
         }
         Step::Cruise => {
-            keys.press(KeyCode::KeyW);
+            drive.cruise(1.0);
             if now - tour.since >= CRUISE_SECS {
-                keys.release(KeyCode::KeyW);
+                drive.cruise(0.0);
                 log_flight("low", &fly, region.as_deref(), &time);
                 shoot(&mut commands, &tour, "low");
                 tour.step = Step::Low;
@@ -893,10 +921,8 @@ fn tour(
         }
         Step::Plain | Step::Boosted => {
             let boosted = tour.step == Step::Boosted;
-            keys.press(KeyCode::KeyW);
-            if boosted {
-                keys.press(KeyCode::ShiftLeft);
-            }
+            // The boost segment flies at the cruise throttle's top, as `Shift+W` did.
+            drive.cruise(if boosted { CRUISE_RANGE.1 } else { 1.0 });
             let name = if boosted { "boost" } else { "cruise" };
             if !tour.shot_taken && now - tour.since >= FLIGHT_SHOT_SECS {
                 log_flight(name, &fly, region.as_deref(), &time);
@@ -909,8 +935,7 @@ fn tour(
             } else if tour.shot_taken && tour.frames >= WIRE_FRAMES {
                 // Still flying while the shot resolves; then the next segment.
                 if boosted {
-                    keys.release(KeyCode::KeyW);
-                    keys.release(KeyCode::ShiftLeft);
+                    drive.cruise(0.0);
                     tour.step = Step::Done;
                 } else {
                     tour.step = Step::Boosted;
@@ -1066,16 +1091,16 @@ fn tour(
                     }
                 }
                 Step::SkimIn => {
-                    keys.press(KeyCode::KeyW);
+                    drive.cruise(1.0);
                     if !bumps.is_empty() {
-                        keys.release(KeyCode::KeyW);
+                        drive.cruise(0.0);
                         skim_line("bumped", &fly, tour.skim_trunk);
                         tour.step = Step::SkimRest;
                         tour.since = now;
                     }
                 }
                 Step::SkimRest => {
-                    keys.release(KeyCode::KeyW);
+                    drive.cruise(0.0);
                     if tour.frames.is_multiple_of(10) {
                         skim_line("rest", &fly, tour.skim_trunk);
                     }
@@ -1104,12 +1129,12 @@ fn tour(
                     }
                 }
                 _ => {
-                    keys.press(KeyCode::KeyW);
+                    drive.cruise(1.0);
                     if tour.frames.is_multiple_of(10) {
                         skim_line("sliding", &fly, tour.skim_trunk);
                     }
                     if now - tour.since >= SKIM_GLANCE_SECS {
-                        keys.release(KeyCode::KeyW);
+                        drive.cruise(0.0);
                         info!(bumps = tour.bumps, "region tour skim done");
                         tour.step = Step::Done;
                         tour.frames = 0;
@@ -1119,7 +1144,7 @@ fn tour(
         }
         Step::Timing => {
             if tour.skim_time {
-                keys.press(KeyCode::KeyW);
+                drive.cruise(1.0);
             }
             let ms = real.delta_secs() * 1000.0;
             tour.frame_ms.push(ms);
@@ -1251,9 +1276,9 @@ fn log_hop(label: &str, hop: u32, nav: &Navigation, fly: &FlyState, region: Opti
 /// The `hop` mode (see the module docs): each hop's shots on both sides of its cloud.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn hop_tour(
+    mut drive: ResMut<Drive>,
     mut hop: ResMut<HopTour>,
     mut tour: ResMut<Tour>,
-    mut keys: ResMut<ButtonInput<KeyCode>>,
     nav: Res<Navigation>,
     mut fly: ResMut<FlyState>,
     region: Option<Res<ActiveRegion>>,
@@ -1276,7 +1301,7 @@ fn hop_tour(
     }
     match hop.step {
         HopStep::Place => {
-            keys.release(KeyCode::KeyW);
+            drive.cruise(0.0);
             let Some(r) = region else {
                 return;
             };
@@ -1302,14 +1327,14 @@ fn hop_tour(
             }
         }
         HopStep::Out => {
-            keys.press(KeyCode::KeyW);
+            drive.cruise(1.0);
             if !hop.shot && nav.density >= HOP_CLOUD_SHOT_DENSITY {
                 log_hop("cloud", n, &nav, &fly, region);
                 shoot(&mut commands, &tour, &format!("hop{n}-cloud"));
                 hop.shot = true;
             }
             if matches!(nav.phase, NavPhase::Hopping { swapped: true, .. }) {
-                keys.release(KeyCode::KeyW);
+                drive.cruise(0.0);
                 log_hop("swapped", n, &nav, &fly, region);
                 hop.step = HopStep::Swap;
                 hop.frames = 0;
@@ -1435,6 +1460,7 @@ fn log_dive(label: &str, nav: &Navigation, fly: &FlyState, flight: &GlobeFlight,
 /// the globe again, with shots on each side of each cloud.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn dive_tour(
+    mut drive: ResMut<Drive>,
     mut dive: ResMut<DiveTour>,
     tour: Res<Tour>,
     real: Res<Time<Real>>,
@@ -1495,9 +1521,9 @@ fn dive_tour(
             }
         }
         DiveStep::Descend => {
-            keys.press(KeyCode::KeyQ);
+            drive.climb(-1.0);
             if matches!(nav.phase, NavPhase::Diving { .. }) {
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 log_dive("dive committed", &nav, &fly, &flight.0, &time);
                 next(&mut dive, DiveStep::DiveCloud);
             }
@@ -1549,10 +1575,10 @@ fn dive_tour(
                     keys.release(LEAVE_KEY);
                 }
             } else {
-                keys.press(KeyCode::Space);
+                drive.climb(1.0);
             }
             if matches!(nav.phase, NavPhase::Climbing { .. }) {
-                keys.release(KeyCode::Space);
+                drive.climb(0.0);
                 log_dive("climb started", &nav, &fly, &flight.0, &time);
                 next(&mut dive, DiveStep::ClimbCloud);
             }
@@ -1632,6 +1658,7 @@ struct ShotTour {
 /// restores the pose. Then, after the settle, `F12` or the repro's own shot.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn shot_tour(
+    mut drive: ResMut<Drive>,
     mut shot: ResMut<ShotTour>,
     tour: Res<Tour>,
     real: Res<Time<Real>>,
@@ -1696,7 +1723,7 @@ fn shot_tour(
             }
             if shot.descend {
                 info!("region tour: descending over the globe");
-                keys.press(KeyCode::KeyQ);
+                drive.climb(-1.0);
                 shot.step = ShotStep::Descending;
             } else if shot.globe.is_some() {
                 info!("region tour: pressing the bug-shot key");
@@ -1748,7 +1775,7 @@ fn shot_tour(
             } else if shot.step == ShotStep::DescendingB && shot.frames == DESCENT_SHOT_GAP {
                 wings("globe-descent-b");
                 shoot(&mut commands, &tour, "globe-descent-b");
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 shot.step = ShotStep::Done;
                 shot.frames = 0;
             }
@@ -2061,6 +2088,12 @@ fn main() -> AppExit {
         ..default()
     });
     let mut app = timefly::app(&session);
+    app.init_resource::<Drive>().add_systems(
+        Update,
+        apply_drive
+            .after(FlightInputSystems::Gather)
+            .before(NavigationSystems),
+    );
     if no_rivers {
         app.insert_resource(HydroSettings {
             enabled: false,
@@ -2252,6 +2285,7 @@ mod tests {
                 skim_shots: 0,
                 bumps: 0,
             })
+            .init_resource::<Drive>()
             .add_systems(Update, tour);
         app
     }
