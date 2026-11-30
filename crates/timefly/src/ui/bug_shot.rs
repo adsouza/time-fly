@@ -818,7 +818,7 @@ fn take_shot(
     }
     let utc = UtcTime::from_unix_millis(crate::diagnostics::now_unix_millis());
     let Some(pose) = sources.pose(utc) else {
-        toast.show("Nothing to shoot yet".to_string(), now);
+        toast.show(NOTHING_TO_SHOOT_TEXT.to_string(), now);
         return;
     };
     let png = match &folder.0 {
@@ -834,7 +834,7 @@ fn take_shot(
     };
     if let Err(e) = write_sidecar(&png, &json) {
         warn!(file = pose.file, error = %e, "bug shot: the sidecar was not saved");
-        toast.show(format!("Bug shot not saved: {e}"), now);
+        toast.show(shot_not_saved_text(&e), now);
         return;
     }
     info!(file = pose.file, world = ?pose.world, "bug shot requested");
@@ -862,17 +862,26 @@ fn take_shot(
                 if last.png.as_ref() == Some(&png) {
                     last.saved = true;
                 }
-                let verb = if cfg!(target_arch = "wasm32") {
-                    "downloaded"
-                } else {
-                    "saved"
-                };
-                toast.show(format!("Bug shot {verb}: {}", png.display()), now);
+                toast.show(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
             } else {
-                toast.show(format!("Bug shot not saved: {}", png.display()), now);
+                toast.show(shot_not_saved_text(&png.display().to_string()), now);
             }
         },
     );
+}
+
+/// The toast when there is no pose to shoot.
+pub(crate) const NOTHING_TO_SHOOT_TEXT: &str = "Nothing to shoot yet";
+
+/// The toast for a shot that was saved (native) or downloaded (`downloaded`, web).
+pub(crate) fn shot_saved_text(png: &Path, downloaded: bool) -> String {
+    let verb = if downloaded { "downloaded" } else { "saved" };
+    format!("Bug shot {verb}: {}", png.display())
+}
+
+/// The toast for a shot that was not saved, with the reason or the file.
+pub(crate) fn shot_not_saved_text(detail: &str) -> String {
+    format!("Bug shot not saved: {detail}")
 }
 
 /// Writes the sidecar beside `png` (native: into its folder, made if missing; web: a download).

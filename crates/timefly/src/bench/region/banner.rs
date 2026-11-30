@@ -1,12 +1,14 @@
 //! The region bench's banner (owner request): a translucent panel at the top centre naming
 //! where the bench is: the region (`Sundaland · 21 thousand years ago · 4 of 9`), the globe pan
-//! (`Globe · Beringia → Rockies ice margin`), the next stop while on the globe (`Next: …`), the
+//! (`Globe · Beringia to Rockies ice margin`: the UI font has no arrow), the next stop while on the globe (`Next: …`), the
 //! memory cycles, and at the end the summary's result. A smaller second line names the path
 //! segment while flying. It exists only with the bench plugin, and its text is written only
 //! when what it shows changes.
 
 use bevy::prelude::*;
 use timefly_core::deep_time::{YearsBp, format_years_bp};
+
+use crate::ui::fonts::FontRole;
 
 use super::{
     BenchRegion, PathKind, RegionBench, SCRIPT_SECS, Segment, Stage, cycle_region_name, stop_count,
@@ -87,7 +89,7 @@ pub fn banner_lines_for(
         ),
         BannerKey::Pan(region) => (
             format!(
-                "Globe · {} → {}",
+                "Globe · {} to {}",
                 regions[region.saturating_sub(1)].name,
                 regions[region].name
             ),
@@ -178,7 +180,7 @@ pub(super) fn spawn_banner(mut commands: Commands) {
                 panel.spawn((
                     BenchBannerText,
                     Text::new(""),
-                    TextFont::from_font_size(20.0),
+                    FontRole::UiBold.text_font(20.0),
                     TextColor(Color::WHITE),
                     Pickable::IGNORE,
                 ));
@@ -247,6 +249,29 @@ mod tests {
     use crate::bench::region::{RegionBenchConfig, RegionBenchPlugin};
 
     #[test]
+    fn the_headline_is_bold_and_the_detail_line_is_the_ui_font() {
+        use crate::ui::fonts::FontRole;
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_banner);
+        app.update();
+        let world = app.world_mut();
+        let headline = world
+            .query_filtered::<&TextFont, With<BenchBannerText>>()
+            .single(world)
+            .unwrap()
+            .font
+            .clone();
+        let detail = world
+            .query_filtered::<&TextFont, With<BenchBannerDetail>>()
+            .single(world)
+            .unwrap()
+            .font
+            .clone();
+        assert_eq!(headline, FontSource::Handle(FontRole::UiBold.handle()));
+        assert_eq!(detail, FontSource::Handle(FontRole::Ui.handle()));
+    }
+
+    #[test]
     fn a_single_region_run_never_shows_memory_cycles() {
         use crate::args::RegionArg;
         use crate::bench::region::Next;
@@ -307,7 +332,7 @@ mod tests {
         assert_eq!(
             banner_lines(BannerKey::Pan(7), &BENCH_REGIONS),
             (
-                "Globe · Beringia → Rockies ice margin".to_string(),
+                "Globe · Beringia to Rockies ice margin".to_string(),
                 Some("8 of 10".to_string())
             )
         );

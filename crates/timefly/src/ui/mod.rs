@@ -1,5 +1,6 @@
 //! The game's UI: the time slider, the loading/failure status, the credits overlay, the
-//! altitude and frame-rate readouts, the position readout and compass rose, and bug shots.
+//! altitude and frame-rate readouts, the position readout and compass rose, and bug shots, set
+//! in the embedded fonts of [`fonts`].
 //!
 //! Each plugin keeps its decisions in pure functions (unit-tested directly); the systems only
 //! gather input, call them and apply the result.
@@ -7,6 +8,7 @@
 pub mod altitude;
 pub mod bug_shot;
 pub mod credits;
+pub mod fonts;
 pub mod fps;
 mod polygons;
 pub mod position;
@@ -17,6 +19,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
 pub use credits::CreditsPlugin;
+pub use fonts::{FontRole, UiFontsPlugin};
 pub use fps::FpsOverlayPlugin;
 pub use slider::SliderUiPlugin;
 pub use status::StatusUiPlugin;
@@ -50,6 +53,7 @@ pub struct GameUiPlugins;
 impl Plugin for GameUiPlugins {
     fn build(&self, app: &mut App) {
         app.add_plugins((
+            UiFontsPlugin,
             SliderUiPlugin,
             StatusUiPlugin,
             CreditsPlugin,

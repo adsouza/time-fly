@@ -11,6 +11,7 @@ use bevy::window::PrimaryWindow;
 use crate::terrain::NoiseQuality;
 use crate::terrain::render_scale::{RenderScale, ScaledView};
 
+use super::fonts::FontRole;
 use super::polygons::{PolygonCount, add_polygon_count};
 use super::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, TEXT_COLOR};
 
@@ -150,7 +151,8 @@ fn update_render_scale_status(
 fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
     (
         Text::new(label),
-        TextFont::from_font_size(14.0),
+        // Mono: the digits share one width, so the right-anchored rows do not shift as they change.
+        FontRole::Readout.text_font(14.0),
         TextColor(TEXT_COLOR),
         // Each row matches the bug-shot button's height and centers its text.
         Node {
@@ -169,6 +171,15 @@ fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
     )
 }
 
+/// The adaptive-noise line's text, with ` (pinned)` for a pinned reduction.
+pub fn noise_label(pinned: bool) -> &'static str {
+    if pinned {
+        "Simplified noise (pinned)"
+    } else {
+        "Simplified noise"
+    }
+}
+
 fn update_noise_status(
     quality: Option<Res<NoiseQuality>>,
     mut status: Query<(&mut Visibility, &mut Text), With<SimplifiedNoiseStatus>>,
@@ -181,11 +192,7 @@ fn update_noise_status(
     } else {
         Visibility::Hidden
     };
-    let label = if quality.as_deref().is_some_and(NoiseQuality::is_pinned) {
-        "Simplified noise (pinned)"
-    } else {
-        "Simplified noise"
-    };
+    let label = noise_label(quality.as_deref().is_some_and(NoiseQuality::is_pinned));
     for (mut status, mut text) in &mut status {
         status.set_if_neq(visibility);
         // Only on a change: a rewritten text lays out again.
@@ -249,6 +256,17 @@ fn update_fps(
     }
 }
 
+/// The polygon-count readout's text: `1,234,567 polys`.
+pub fn polygons_label(count: u64) -> String {
+    let mut label = count.to_string();
+    let digits = label.len();
+    for i in (1..digits).rev().filter(|i| (digits - i).is_multiple_of(3)) {
+        label.insert(i, ',');
+    }
+    label.push_str(" polys");
+    label
+}
+
 fn update_polygons(
     count: Res<PolygonCount>,
     mut shown: Local<Option<u64>>,
@@ -261,12 +279,7 @@ fn update_polygons(
         return;
     }
     *shown = Some(count);
-    let mut label = count.to_string();
-    let digits = label.len();
-    for i in (1..digits).rev().filter(|i| (digits - i).is_multiple_of(3)) {
-        label.insert(i, ',');
-    }
-    label.push_str(" polys");
+    let label = polygons_label(count);
     for mut text in &mut text {
         text.0.clone_from(&label);
     }
@@ -279,6 +292,40 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
 
     use super::*;
+
+    #[test]
+    fn every_readout_row_uses_the_readout_font() {
+        use crate::ui::fonts::FontRole;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin));
+        app.update();
+        let world = app.world_mut();
+        let fonts: Vec<FontSource> = world
+            .query_filtered::<&TextFont, Or<(
+                With<FpsText>,
+                With<WindowSizeText>,
+                With<PolygonText>,
+                With<SimplifiedNoiseStatus>,
+                With<RenderScaleStatus>,
+            )>>()
+            .iter(world)
+            .map(|f| f.font.clone())
+            .collect();
+        assert_eq!(
+            fonts,
+            vec![FontSource::Handle(FontRole::Readout.handle()); 5]
+        );
+    }
+
+    #[test]
+    fn the_polygon_label_groups_thousands() {
+        assert_eq!(polygons_label(0), "0 polys");
+        assert_eq!(polygons_label(999), "999 polys");
+        assert_eq!(polygons_label(1_000), "1,000 polys");
+        assert_eq!(polygons_label(1_234_567), "1,234,567 polys");
+        assert_eq!(noise_label(false), "Simplified noise");
+        assert_eq!(noise_label(true), "Simplified noise (pinned)");
+    }
 
     #[test]
     fn the_rate_is_frames_over_real_seconds() {

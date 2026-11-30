@@ -277,13 +277,13 @@ fn a_long_hold_names_the_age() {
     assert_eq!(
         line,
         format!(
-            "Reconstructing the world as it was {}...",
+            "Reconstructing the world as it was {}\u{2026}",
             timefly_core::deep_time::format_years_bp(YearsBp(21_000.0))
         )
     );
     assert_eq!(
         line,
-        "Reconstructing the world as it was 21 thousand years ago..."
+        "Reconstructing the world as it was 21 thousand years ago\u{2026}"
     );
     let seen = line_over(phase, 0.0, 3.0);
     for &(t, s) in &seen {
@@ -302,22 +302,47 @@ fn a_long_hold_names_the_age() {
     assert_eq!(reconstruct_age(&phase, 0.6, YearsBp(0.0)), None);
 }
 
-/// Bevy's built-in UI font (FiraMono subset) draws only ASCII, so the line must be all ASCII
-/// (the caption's "Descending..." uses three full stops for the same reason).
+/// The line ends in the real ellipsis, and every glyph of it is in the narrative font (Task
+/// 13e restored it; the built-in ASCII font had needed three full stops, ruling R13b-2).
 #[test]
-fn the_line_is_ascii_the_caption_font_can_draw() {
+fn the_line_ends_in_an_ellipsis_the_narrative_font_can_draw() {
+    use crate::ui::fonts::FontRole;
+    let face = ttf_parser::Face::parse(FontRole::Narrative.bytes(), 0).unwrap();
     for age in [0.0, 1.0, 21_000.0, 100e6, 540e6] {
         let line = reconstruct_text(YearsBp(age));
-        assert!(line.is_ascii(), "{line}");
-        assert!(line.ends_with("..."), "{line}");
+        assert!(line.ends_with('\u{2026}'), "{line}");
+        assert!(!line.contains("..."), "{line}");
+        for ch in line.chars() {
+            assert!(face.glyph_index(ch).is_some(), "{ch:?} in {line}");
+        }
     }
+}
+
+#[test]
+fn the_captions_are_narrative_and_the_fallback_notice_is_the_ui_font() {
+    use crate::ui::fonts::{FontRole, font_of};
+    let mut app = nav_app(false);
+    app.update();
+    let narrative = FontSource::Handle(FontRole::Narrative.handle());
+    assert_eq!(font_of(&mut app, CAPTION_TEXT), narrative);
+    let world = app.world_mut();
+    let line: Vec<FontSource> = world
+        .query_filtered::<&TextFont, With<ReconstructLineText>>()
+        .iter(world)
+        .map(|f| f.font.clone())
+        .collect();
+    assert_eq!(line, vec![narrative]);
+    assert_eq!(
+        font_of(&mut app, FALLBACK_NOTICE_TEXT),
+        FontSource::Handle(FontRole::Ui.handle())
+    );
 }
 
 #[test]
 fn the_present_reads_today() {
     assert_eq!(
         reconstruct_text(YearsBp(0.0)),
-        "Reconstructing the world as it is today..."
+        "Reconstructing the world as it is today\u{2026}"
     );
     assert_ne!(
         reconstruct_text(YearsBp(1.0)),
@@ -375,7 +400,7 @@ fn a_snapshot_change_hold_shows_the_new_age() {
         }
     }
     let want = reconstruct_text(YearsBp(100e6));
-    assert!(want.ends_with("100 million years ago..."), "{want}");
+    assert!(want.ends_with("100 million years ago\u{2026}"), "{want}");
     let shown: Vec<_> = lines.iter().filter_map(|(_, l)| l.as_ref()).collect();
     assert!(!shown.is_empty(), "never shown: {lines:?}");
     assert!(shown.iter().all(|l| **l == want), "{shown:?}");

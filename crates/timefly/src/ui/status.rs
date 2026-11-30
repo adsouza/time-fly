@@ -1,7 +1,7 @@
 //! Reports data loading and globe preparation until the first interactive frame, or shows
 //! what went wrong if the data fails to load or the renderer cannot start.
 //!
-//! Bevy's built-in font has ASCII glyphs only, so UI text uses three dots, not an ellipsis.
+//! The lines keep their three dots (not an ellipsis), as they read before the embedded fonts.
 
 use bevy::prelude::*;
 use bevy::ui::UiSystems;
@@ -11,7 +11,12 @@ use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
 
 pub const LOADING_TEXT: &str = "Loading Earth's history...";
-const BUILDING_PLATES_TEXT: &str = "Building plate meshes...";
+pub(crate) const BUILDING_PLATES_TEXT: &str = "Building plate meshes...";
+
+/// The loading line with its file count: `Loading Earth's history...` over `3 of 88 globe files loaded`.
+pub(crate) fn loading_progress_text(loaded: usize, total: usize) -> String {
+    format!("{LOADING_TEXT}\n{loaded} of {total} globe files loaded")
+}
 
 const BACKDROP: Color = Color::srgb(0.035, 0.04, 0.07);
 const FAILED_COLOR: Color = Color::srgb(1.0, 0.72, 0.62);
@@ -105,10 +110,9 @@ fn show_status(
     }
     let message = match (&*status, data.is_some(), progress.as_deref()) {
         (GlobeRenderStatus::LoadingData, true, _) => Some(BUILDING_PLATES_TEXT.to_string()),
-        (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => Some(format!(
-            "{LOADING_TEXT}\n{} of {} globe files loaded",
-            p.loaded, p.total
-        )),
+        (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => {
+            Some(loading_progress_text(p.loaded, p.total))
+        }
         _ => status_message(&status),
     };
     let display = if message.is_some() {

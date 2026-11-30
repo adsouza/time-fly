@@ -243,7 +243,7 @@ fn region_bench_reports_all_regions() {
         "Pangaea interior · 250 million years ago · 1 of 10",
         "Indus tributaries · Present · 4 of 10",
         "Sundaland · 21 thousand years ago · 5 of 10",
-        "Globe · Beringia → Rockies ice margin",
+        "Globe · Beringia to Rockies ice margin",
         "Panama · 3 million years ago · 10 of 10",
         "Memory cycles · Himalayas · 1 of 2",
     ] {

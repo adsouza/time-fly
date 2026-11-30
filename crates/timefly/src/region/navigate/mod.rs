@@ -26,7 +26,7 @@
 //! - **"Descending..."** shows only after a region has been generating for
 //!   [`CAPTION_DELAY_S`], or a hop has held at full cover for its neighbour that long
 //!   ([`NavPhase::hop_hold_s`]).
-//! - **"Reconstructing the world as it was ..."** ([`reconstruct_text`]) replaces it, centred, once
+//! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
 //!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover, a hop held
 //!   for its neighbour) has lasted [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
@@ -77,6 +77,7 @@ use crate::plants::obstacles::NearObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 use crate::ui::TEXT_COLOR;
+use crate::ui::fonts::FontRole;
 use timefly_core::flight::obstacles::clear_height_m;
 
 mod phase;
@@ -154,7 +155,7 @@ pub fn add_placement_clearance(app: &mut App) {
 
 /// "Descending..." shows only once a region has been generating this long (design §6.1).
 pub const CAPTION_DELAY_S: f64 = 1.0;
-/// The caption's text (the built-in font has no ellipsis glyph).
+/// The caption's text, with the owner's three full stops.
 pub const CAPTION_TEXT: &str = "Descending...";
 /// The centred reconstruction line shows only once a hold inside the opaque cloud (a dive
 /// generating, a snapshot change waiting for its region, a hop holding for its neighbour) has
@@ -223,15 +224,15 @@ pub fn caption_shown(generating_for_s: Option<f64>, hop_hold_s: Option<f32>) -> 
     waited(generating_for_s) || waited(hop_hold_s.map(f64::from))
 }
 
-/// The line for a long hold: "Reconstructing the world as it was {age}...", the slider's own label
-/// for the snapshot being built, or "...as it is today..." for the present (ASCII: the built-in font has no ellipsis glyph).
+/// The line for a long hold: "Reconstructing the world as it was {age}…", the slider's own label
+/// for the snapshot being built, or "…as it is today…" for the present.
 pub fn reconstruct_text(age: YearsBp) -> String {
     if age.0 < 0.5 {
         // The slider's label reads "Present" below this.
-        return "Reconstructing the world as it is today...".to_string();
+        return "Reconstructing the world as it is today\u{2026}".to_string();
     }
     format!(
-        "Reconstructing the world as it was {}...",
+        "Reconstructing the world as it was {}\u{2026}",
         timefly_core::deep_time::format_years_bp(age)
     )
 }
@@ -330,7 +331,7 @@ pub struct NavigationSystems;
 #[derive(Component)]
 pub struct DescendingCaption;
 
-/// The centred "Reconstructing the world as it was ..." line's node, and its text.
+/// The centred "Reconstructing the world as it was …" line's node, and its text.
 #[derive(Component)]
 pub struct ReconstructLine;
 
@@ -399,7 +400,7 @@ fn spawn_notices(mut commands: Commands) {
         ))
         .with_child((
             Text::new(CAPTION_TEXT),
-            TextFont::from_font_size(24.0),
+            FontRole::Narrative.text_font(24.0),
             TextColor(TEXT_COLOR.with_alpha(0.85)),
             Pickable::IGNORE,
         ));
@@ -422,7 +423,7 @@ fn spawn_notices(mut commands: Commands) {
         .with_child((
             ReconstructLineText,
             Text::new(""),
-            TextFont::from_font_size(24.0),
+            FontRole::Narrative.text_font(24.0),
             TextColor(TEXT_COLOR.with_alpha(0.85)),
             Pickable::IGNORE,
         ));

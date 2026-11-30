@@ -4,10 +4,14 @@
 use bevy::prelude::*;
 use bevy::ui_widgets::ScrollArea;
 
+use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, TEXT_COLOR};
 
 /// The credits text, compiled in so it can never go missing.
 pub const CREDITS_TEXT: &str = include_str!("../../assets/credits.txt");
+
+/// The overlay's heading.
+pub const CREDITS_TITLE: &str = "Credits  (Esc to close)";
 
 /// The key that opens and closes the credits.
 pub const CREDITS_KEY: KeyCode = KeyCode::Escape;
@@ -61,8 +65,8 @@ fn spawn_credits(mut commands: Commands) {
         ))
         .with_children(|root| {
             root.spawn((
-                Text::new("Credits  (Esc to close)"),
-                TextFont::from_font_size(22.0),
+                Text::new(CREDITS_TITLE),
+                FontRole::Narrative.text_font(22.0),
                 TextColor(TEXT_COLOR),
             ));
             root.spawn((
@@ -116,6 +120,20 @@ mod tests {
             .add_plugins(CreditsPlugin);
         app.update();
         app
+    }
+
+    #[test]
+    fn the_heading_is_narrative_and_the_body_is_the_ui_font() {
+        use crate::ui::fonts::{FontRole, font_of};
+        let mut app = app();
+        assert_eq!(
+            font_of(&mut app, CREDITS_TITLE),
+            FontSource::Handle(FontRole::Narrative.handle())
+        );
+        assert_eq!(
+            font_of(&mut app, CREDITS_TEXT),
+            FontSource::Handle(FontRole::Ui.handle())
+        );
     }
 
     fn tap(app: &mut App, key: KeyCode) {
@@ -176,10 +194,16 @@ mod tests {
             "naturalearthdata.com",
             "rivers + lake centerlines",
             "Bevy",
+            "Atkinson Hyperlegible Next",
+            "Atkinson Hyperlegible Mono",
+            "Source Serif 4",
+            "SIL OPEN FONT LICENSE, VERSION 1.1",
+            "PERMISSION & CONDITIONS",
         ] {
             assert!(CREDITS_TEXT.contains(needle), "credits.txt lacks {needle}");
         }
-        // Bevy's built-in font has ASCII glyphs only.
+        // Plain ASCII keeps the file simple to edit; the glyph-coverage test in `ui::fonts` is
+        // what checks the fonts can draw it.
         assert!(CREDITS_TEXT.is_ascii(), "credits.txt must be plain ASCII");
     }
 }

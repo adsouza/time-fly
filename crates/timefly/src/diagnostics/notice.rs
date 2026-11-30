@@ -193,7 +193,7 @@ struct InGameNotice(PendingNotice);
 struct NoticeRoot;
 
 #[derive(Clone, Copy, Debug)]
-enum NoticeButton {
+pub(crate) enum NoticeButton {
     #[cfg(not(target_arch = "wasm32"))]
     ShowLog,
     Report,
@@ -201,7 +201,7 @@ enum NoticeButton {
 }
 
 impl NoticeButton {
-    fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
             #[cfg(not(target_arch = "wasm32"))]
             Self::ShowLog => "Show log",
