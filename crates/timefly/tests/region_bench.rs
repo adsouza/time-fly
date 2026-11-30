@@ -504,17 +504,21 @@ fn a_failed_globe_ends_the_region_bench() {
     assert_eq!(exits(&mut app), vec![bench_exit(false)]);
 }
 
-/// Ruling R22: the Aegean at 1 Ma, generated from the real bake at full resolution: the bench
-/// path's coast run must fly along a real coast inside the inner field. Needs the real bake and
-/// tiles under `assets/` (not in CI); run by hand with
+/// Every bench region, generated from the real bake at full resolution: wherever the bench path
+/// finds the nearest coast inside the inner field, its coast run must fly along a real coast
+/// (ruling R22's check, first made on the Aegean). At least one region must have such a coast,
+/// so the check cannot pass on apron views alone. Iterating the list, rather than naming a
+/// region, keeps it valid when the bench changes (ruling R26 removed the Aegean and broke the
+/// named version). Needs the real bake and tiles under `assets/`: CI's `real-data` job bakes
+/// them and runs it (see `tools/dev/real-data-tests.sh`); by hand,
 /// `cargo test -p timefly --test region_bench -- --ignored`.
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
-fn aegean_coast_run_follows_a_real_coast() {
+fn bench_coast_runs_follow_real_coasts() {
     use timefly::bench::region::path::coast_run_distance;
     use timefly::bench::region::{BenchPath, Coast};
     use timefly::region::launch::launch_request;
-    use timefly::region::{ActiveRegion, RegionState};
+    use timefly::region::{ActiveRegion, RegionLeft, RegionState};
     use timefly_core::terrain::{blended_height_m, blended_surface_m};
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
@@ -536,37 +540,59 @@ fn aegean_coast_run_follows_a_real_coast() {
         GlobeDataPlugin::default(),
         RegionPlugin,
     ));
+    let region_state = |app: &App| *app.world().resource::<State<RegionState>>().get();
     let deadline = Instant::now() + WALL_LIMIT;
     while *app.world().resource::<State<GlobeLoadState>>().get() != GlobeLoadState::Ready {
         app.update();
         assert!(Instant::now() < deadline, "the globe data did not load");
         std::thread::sleep(Duration::from_millis(1));
     }
-    let aegean = BENCH_REGIONS.iter().find(|r| r.name == "Aegean").unwrap();
-    app.world_mut().write_message(launch_request(&aegean.arg));
-    loop {
-        app.update();
-        if *app.world().resource::<State<RegionState>>().get() == RegionState::InRegion {
-            break;
+    let mut in_field = Vec::new();
+    let mut far = Vec::new();
+    for region in &BENCH_REGIONS {
+        let deadline = Instant::now() + WALL_LIMIT;
+        if region_state(&app) != RegionState::Globe {
+            app.world_mut().write_message(RegionLeft);
+            while region_state(&app) != RegionState::Globe {
+                app.update();
+                assert!(Instant::now() < deadline, "{} was not left", region.name);
+            }
         }
-        assert!(Instant::now() < deadline, "the Aegean did not generate");
-        std::thread::sleep(Duration::from_millis(1));
-    }
-    let grid = app.world().resource::<ActiveRegion>().grid.clone();
-    let ground = |x: f32, z: f32| blended_height_m(&grid, f64::from(x), f64::from(z));
-    let surface = |x: f32, z: f32| blended_surface_m(&grid, f64::from(x), f64::from(z));
-    let path = BenchPath::plan(ground, surface);
-    let Coast::InField { point, .. } = path.coast else {
-        panic!(
-            "the Aegean's nearest coast should be in the field: {:?}",
-            path.coast
+        app.world_mut().write_message(launch_request(&region.arg));
+        while region_state(&app) != RegionState::InRegion {
+            app.update();
+            assert!(
+                Instant::now() < deadline,
+                "{} did not generate",
+                region.name
+            );
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let grid = app.world().resource::<ActiveRegion>().grid.clone();
+        let ground = |x: f32, z: f32| blended_height_m(&grid, f64::from(x), f64::from(z));
+        let surface = |x: f32, z: f32| blended_surface_m(&grid, f64::from(x), f64::from(z));
+        let path = BenchPath::plan(ground, surface);
+        let Coast::InField { point, .. } = path.coast else {
+            println!("{}: {}", region.name, path.coast.describe());
+            far.push(region.name);
+            continue;
+        };
+        let worst = coast_run_distance(&path, ground).expect("a coast near the run");
+        println!(
+            "{}: coast {:.1} km from the centre; the run stays within {worst:.0} m of a coastline",
+            region.name,
+            point.length() / 1000.0,
         );
-    };
-    let worst = coast_run_distance(&path, ground).expect("a coast near the run");
-    println!(
-        "Aegean coast {:.1} km from the centre; the run stays within {:.0} m of a coastline",
-        point.length() / 1000.0,
-        worst
+        assert!(
+            worst <= 10_000.0,
+            "{}: {worst} m from the coast",
+            region.name
+        );
+        in_field.push(region.name);
+    }
+    println!("coast in the field: {in_field:?}; apron or none: {far:?}");
+    assert!(
+        !in_field.is_empty(),
+        "no bench region has its coast in the inner field: {far:?}"
     );
-    assert!(worst <= 10_000.0, "{worst} m from the coast");
 }
