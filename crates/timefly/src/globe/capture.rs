@@ -209,7 +209,20 @@ impl CaptureSession {
     ) -> Result<GlobeCapture, String> {
         let (lat, lon) = look_at_lat_lon;
         let look = geo_to_render(latlon_to_geo(lat, lon)).0.as_vec3();
-        let eye = look * distance_km as f32;
+        self.shoot_view(age_years, look * distance_km as f32, Vec3::ZERO)
+    }
+
+    /// Renders the globe at `age_years` from `eye` looking at `target` (world km), for oblique
+    /// views. The sun lights the face under the eye from the upper left, as in [`Self::shoot`].
+    pub fn shoot_view(
+        &mut self,
+        age_years: f64,
+        eye: Vec3,
+        target: Vec3,
+    ) -> Result<GlobeCapture, String> {
+        let look = eye.normalize();
+        // Straight down keeps the world up; an oblique view keeps the local vertical up.
+        let up = if target == Vec3::ZERO { Vec3::Y } else { look };
         let deadline = Instant::now() + TIMEOUT;
         let mut placed = false;
         let mut settle = 0u32;
@@ -226,7 +239,7 @@ impl CaptureSession {
             if !placed {
                 let mut q = world.query_filtered::<&mut Transform, With<GlobeCamera>>();
                 for mut t in q.iter_mut(world) {
-                    *t = Transform::from_translation(eye).looking_at(Vec3::ZERO, Vec3::Y);
+                    *t = Transform::from_translation(eye).looking_at(target, up);
                 }
                 // Light the face the camera looks at, from the upper left.
                 let sun = (Quat::from_rotation_y(-0.6) * Quat::from_rotation_x(-0.35)) * look;

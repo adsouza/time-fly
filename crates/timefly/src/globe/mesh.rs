@@ -10,10 +10,17 @@
 //! they are duplicated along plate and validity boundaries. Each vertex also carries the
 //! interval list of its corner's canonical cell (see [`build_plate_pieces`]), so every
 //! duplicate of a corner makes the same endpoint-availability decision and displaces equally.
+//!
+//! Skirts: every edge on the rim of a plate's pieces also gets a skirt that slopes
+//! from the edge out and down to the ocean shell. Neighbouring plates rotate and lift
+//! independently, so their rims no longer meet, and the cracks between them showed the ocean
+//! shell beneath the plates. The skirt samples its plate's own source frames past the rim (what
+//! lay beside that crust at the source age) and draws only where no plate surface does.
 
 use std::collections::HashMap;
 
 use bevy::asset::RenderAssetUsages;
+use bevy::math::DVec3;
 use bevy::mesh::{Indices, MeshVertexAttribute, PrimitiveTopology, VertexAttributeValues};
 use bevy::prelude::*;
 use bevy::render::render_resource::{CompareFunction, VertexFormat};
@@ -34,8 +41,24 @@ pub fn later_draw_wins_ties(compare: CompareFunction) -> bool {
 }
 
 /// Per-vertex plate piece data: `[dense plate index, cell interval list, corner interval list]`.
+/// The plate index of a skirt's lower vertex carries [`SKIRT_FOOT`].
 pub const ATTRIBUTE_PIECE: MeshVertexAttribute =
     MeshVertexAttribute::new("TimeflyPiece", 0x7f1e_0901, VertexFormat::Uint32x3);
+
+/// Plate-index bit of a skirt's foot: the vertex sits on the ocean shell instead of the
+/// displaced surface (`SKIRT_FOOT` in `globe.wesl`).
+pub const SKIRT_FOOT: u32 = 1 << 31;
+
+/// The most a skirt's foot reaches out past a straight rim (radians, about 111 km).
+pub const SKIRT_FLARE_MAX_RAD: f64 = std::f64::consts::PI / 180.0;
+
+/// How far a skirt's foot reaches out past a straight rim (radians): one footprint cell, at most
+/// [`SKIRT_FLARE_MAX_RAD`]. The footprints are rasterised in present-day coordinates, so plates
+/// that met along a stair-stepped boundary leave seams up to about a cell wide once they rotate
+/// apart. Wider gaps are real (a rift, expired crust) and keep showing the ocean shell.
+pub fn skirt_flare_rad(cube_size: u32) -> f64 {
+    (std::f64::consts::FRAC_PI_2 / f64::from(cube_size.max(1))).min(SKIRT_FLARE_MAX_RAD)
+}
 
 /// A corner on the cube lattice, in units of half a cell: each coordinate is in `-n..=n`.
 type CornerKey = [i32; 3];
@@ -128,10 +151,11 @@ pub struct IntervalList {
 }
 
 /// The plate-piece geometry: plate-fixed unit directions with flat per-triangle attributes.
+/// A skirt's foot shares its rim vertex's direction; [`SKIRT_FOOT`] marks it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlatePieces {
     pub positions: Vec<[f32; 3]>,
-    /// Per vertex: `[plate index, cell interval list, corner interval list]`.
+    /// Per vertex: `[plate index (| SKIRT_FOOT), cell interval list, corner interval list]`.
     pub pieces: Vec<[u32; 3]>,
     pub indices: Vec<u32>,
     /// Interval lists by id; the GPU gets one validity flag word per list.
@@ -145,7 +169,14 @@ impl PlatePieces {
 
     /// The plate index of triangle `t` (all three vertices agree).
     pub fn triangle_plate(&self, t: usize) -> u32 {
-        self.pieces[self.indices[3 * t] as usize][0]
+        self.pieces[self.indices[3 * t] as usize][0] & !SKIRT_FOOT
+    }
+
+    /// Whether triangle `t` belongs to a skirt (one of its vertices is a foot).
+    pub fn is_skirt(&self, t: usize) -> bool {
+        self.indices[3 * t..3 * t + 3]
+            .iter()
+            .any(|&i| self.pieces[i as usize][0] & SKIRT_FOOT != 0)
     }
 
     pub fn to_mesh(&self) -> Mesh {
@@ -178,6 +209,12 @@ pub fn plate_subdivisions(cube_size: u32) -> u32 {
 /// containing the vertex direction under the cube tie rule ([`dir_to_texel`]) when that cell
 /// lists `P`; otherwise the lowest-indexed incident cell that lists `P`. Its interval list for
 /// `P` decides endpoint availability at that vertex for every duplicate.
+///
+/// Rim edges (used by one sub-quad of their plate, whatever its interval list) each get a
+/// skirt: two triangles from the edge's two vertices to two foot vertices [`skirt_flare_rad`]
+/// out past the rim, facing out of the piece, emitted right after their cell so the draw order
+/// above still holds. A foot is shared by the skirts meeting at its rim vertex, so the skirt
+/// band is unbroken around corners.
 pub fn build_plate_pieces(
     footprints: &PlateFootprints,
     ranks: &[u32],
@@ -198,6 +235,11 @@ pub fn build_plate_pieces(
         let mut i = 0;
         while i < entries.len() {
             let plate = entries[i].plate_index;
+            assert!(
+                plate.0 < SKIRT_FOOT,
+                "plate index {} collides with SKIRT_FOOT",
+                plate.0
+            );
             let mut intervals = Vec::new();
             while i < entries.len() && entries[i].plate_index == plate {
                 intervals.push((entries[i].younger_myr, entries[i].older_myr));
@@ -255,11 +297,70 @@ pub fn build_plate_pieces(
         cell_list[&(cell, plate)]
     };
 
+    // Sub-quads per undirected edge of each plate, over all its interval lists: 1 on its rim.
+    // An edge between two lists of one plate is no rim: both sides displace alike, and where
+    // one side is hidden (expired), the ocean shell showing is intended.
+    let edge = |a: CornerKey, b: CornerKey| if a < b { (a, b) } else { (b, a) };
+    let mut edge_uses: HashMap<(u32, CornerKey, CornerKey), u8> = HashMap::new();
+    for &(cell, plate, _) in &occupied {
+        for quad in sub_quads(cell) {
+            for i in 0..4 {
+                let (a, b) = edge(quad[i], quad[(i + 1) % 4]);
+                let uses = edge_uses.entry((plate, a, b)).or_default();
+                *uses = uses.saturating_add(1);
+            }
+        }
+    }
+    let rim_edges = |cell: usize, plate: u32| {
+        let uses = &edge_uses;
+        sub_quads(cell).flat_map(move |quad| {
+            (0..4).filter_map(move |i| {
+                let (a, b) = (quad[i], quad[(i + 1) % 4]);
+                let (lo, hi) = edge(a, b);
+                (uses[&(plate, lo, hi)] == 1).then_some((a, b))
+            })
+        })
+    };
+    // Each rim vertex's outward unit tangents, summed over its rim edges. The quads wind
+    // counter-clockwise seen from outside, so a piece's interior is left of each edge a -> b
+    // and its outward side is (b - a) x up.
+    let mut outward: HashMap<(u32, u32, CornerKey), (DVec3, u32)> = HashMap::new();
+    for &(cell, plate, list) in &occupied {
+        for (a, b) in rim_edges(cell, plate) {
+            let (da, db) = (key_dir_f64(a), key_dir_f64(b));
+            let o = (db - da).cross(da + db).normalize();
+            for key in [a, b] {
+                let entry = outward.entry((plate, list, key)).or_default();
+                entry.0 += o;
+                entry.1 += 1;
+            }
+        }
+    }
+    let flare = skirt_flare_rad(n);
+    let foot_dir = |plate: u32, list: u32, key: CornerKey| -> [f32; 3] {
+        let (sum, count) = outward[&(plate, list, key)];
+        let len2 = sum.length_squared();
+        // Two rim edges meet at most rim vertices: the miter 2s/|s|² keeps the flare's edges
+        // parallel to both. Elsewhere, the mean direction.
+        let out = if len2 < 1e-12 {
+            DVec3::ZERO
+        } else if count == 2 {
+            (sum * (2.0 / len2)).clamp_length_max(2.0)
+        } else {
+            sum / len2.sqrt()
+        };
+        (key_dir_f64(key) + out * flare)
+            .normalize()
+            .as_vec3()
+            .to_array()
+    };
+
     occupied.sort_by_key(|&(cell, plate, _)| (std::cmp::Reverse(ranks[plate as usize]), cell));
     let mut vertices: HashMap<(u32, u32, CornerKey), u32> = HashMap::new();
+    let mut feet: HashMap<(u32, u32, CornerKey), u32> = HashMap::new();
     let mut corner_lists: HashMap<(u32, CornerKey), u32> = HashMap::new();
     let mut positions = Vec::new();
-    let mut pieces = Vec::new();
+    let mut pieces: Vec<[u32; 3]> = Vec::new();
     let mut indices = Vec::new();
     for &(cell, plate, list) in &occupied {
         for quad in sub_quads(cell) {
@@ -274,6 +375,21 @@ pub fn build_plate_pieces(
                 })
             });
             indices.extend_from_slice(&[ids[0], ids[1], ids[2], ids[0], ids[2], ids[3]]);
+        }
+        // The skirt faces outward: triangles (a', b', a) and (b', b, a), each led by a foot so
+        // the flat-interpolated piece (the first vertex's) tells the fragment it is a skirt.
+        for (a, b) in rim_edges(cell, plate) {
+            let mut foot = |key: CornerKey| {
+                *feet.entry((plate, list, key)).or_insert_with(|| {
+                    let top = pieces[vertices[&(plate, list, key)] as usize];
+                    positions.push(foot_dir(plate, list, key));
+                    pieces.push([top[0] | SKIRT_FOOT, top[1], top[2]]);
+                    positions.len() as u32 - 1
+                })
+            };
+            let (fa, fb) = (foot(a), foot(b));
+            let (ta, tb) = (vertices[&(plate, list, a)], vertices[&(plate, list, b)]);
+            indices.extend_from_slice(&[fa, fb, ta, fb, tb, ta]);
         }
     }
     PlatePieces {
@@ -321,6 +437,10 @@ mod tests {
                 "inward triangle {t:?}"
             );
         }
+    }
+
+    fn surface_triangles(p: &PlatePieces) -> usize {
+        (0..p.triangle_count()).filter(|&t| !p.is_skirt(t)).count()
     }
 
     fn assert_unit(positions: &[[f32; 3]]) {
@@ -425,11 +545,12 @@ mod tests {
                     .len()
             })
             .sum();
-        assert_eq!(p.triangle_count(), 2 * pairs);
+        assert_eq!(surface_triangles(&p), 2 * pairs);
         assert_unit(&p.positions);
         assert_outward(&p.positions, &p.indices);
         for t in p.indices.chunks(3) {
             let [a, b, c] = [0, 1, 2].map(|k| p.pieces[t[k] as usize]);
+            let [a, b, c] = [a, b, c].map(|v| [v[0] & !SKIRT_FOOT, v[1], v[2]]);
             assert_eq!(a[0], b[0], "one plate per triangle");
             assert_eq!(a[0], c[0], "one plate per triangle");
             assert_eq!(a[1], b[1], "one interval list per triangle");
@@ -526,14 +647,20 @@ mod tests {
         let f = two_plates();
         let coarse = build_plate_pieces(&f, &[1, 0], 1);
         let p = build_plate_pieces(&f, &[1, 0], 4);
-        assert_eq!(p.triangle_count(), 16 * coarse.triangle_count());
+        assert_eq!(surface_triangles(&p), 16 * surface_triangles(&coarse));
         assert_eq!(p.lists, coarse.lists);
         assert_unit(&p.positions);
         assert_outward(&p.positions, &p.indices);
         let mut decisions: HashMap<(u32, [u32; 3]), HashSet<u32>> = HashMap::new();
-        for t in p.indices.chunks(3) {
-            let [a, b, c] = [0, 1, 2].map(|i| p.pieces[t[i] as usize]);
-            assert!(a[0] == b[0] && a[0] == c[0] && a[1] == b[1] && a[1] == c[1]);
+        for (i, t) in p.indices.chunks(3).enumerate() {
+            let [a, b, c] = [0, 1, 2].map(|i| p.pieces[t[i] as usize][..2].to_vec());
+            let [a, b, c] = [a, b, c].map(|v| [v[0] & !SKIRT_FOOT, v[1]]);
+            assert!(a == b && a == c);
+            if p.is_skirt(i) {
+                // A skirt spans its whole flare, but its depth is synthetic (fill only), so its
+                // sag cannot sink it under the ocean shell.
+                continue;
+            }
             // Chord sag of a triangle: its centroid stays within 0.2% of the unit sphere.
             let centroid = (v(p.positions[t[0] as usize])
                 + v(p.positions[t[1] as usize])
@@ -554,6 +681,125 @@ mod tests {
         assert_eq!(plate_subdivisions(8), 16);
         assert_eq!(plate_subdivisions(128), 1);
         assert_eq!(plate_subdivisions(100), 2);
+        // One cell on the real 128 lattice (about 78 km); capped on coarse ones.
+        assert_eq!(skirt_flare_rad(128), std::f64::consts::FRAC_PI_2 / 128.0);
+        assert_eq!(skirt_flare_rad(8), SKIRT_FLARE_MAX_RAD);
+    }
+
+    /// A plate edge between two vertices, by plate and corner directions (vertex ids differ
+    /// between a plate's interval lists).
+    type PlateEdge = (u32, [u32; 3], [u32; 3]);
+
+    fn plate_edge(p: &PlatePieces, a: u32, b: u32) -> PlateEdge {
+        let key = |i: u32| p.positions[i as usize].map(f32::to_bits);
+        let (ka, kb) = (key(a), key(b));
+        let plate = p.pieces[a as usize][0] & !SKIRT_FOOT;
+        (plate, ka.min(kb), ka.max(kb))
+    }
+
+    /// Edges used once by a plate's surface triangles, over all its interval lists: its rim.
+    /// (A quad's diagonal is used twice, by its own two triangles.)
+    fn rim_edges(p: &PlatePieces) -> HashSet<PlateEdge> {
+        let mut uses: HashMap<PlateEdge, u32> = HashMap::new();
+        for t in (0..p.triangle_count()).filter(|&t| !p.is_skirt(t)) {
+            let v = &p.indices[3 * t..3 * t + 3];
+            for (a, b) in [(v[0], v[1]), (v[1], v[2]), (v[2], v[0])] {
+                *uses.entry(plate_edge(p, a, b)).or_default() += 1;
+            }
+        }
+        uses.into_iter()
+            .filter(|&(_, n)| n == 1)
+            .map(|(e, _)| e)
+            .collect()
+    }
+
+    #[test]
+    fn every_rim_edge_and_only_rim_edges_get_one_outward_skirt() {
+        for k in [1, 3] {
+            let p = build_plate_pieces(&two_plates(), &[1, 0], k);
+            let rim = rim_edges(&p);
+            assert!(!rim.is_empty());
+            let flare = skirt_flare_rad(8);
+            let mut skirted: HashMap<PlateEdge, u32> = HashMap::new();
+            for t in (0..p.triangle_count()).filter(|&t| p.is_skirt(t)) {
+                let v = &p.indices[3 * t..3 * t + 3];
+                let is_foot = |i: u32| p.pieces[i as usize][0] & SKIRT_FOOT != 0;
+                // Led by a foot, so the flat-interpolated piece marks the triangle a skirt.
+                assert!(is_foot(v[0]), "skirt triangle {t} leads with a foot");
+                // The skirt's quad is (a', b', a) + (b', b, a): its top edge is a-b.
+                if !is_foot(v[1]) {
+                    *skirted.entry(plate_edge(&p, v[2], v[1])).or_default() += 1;
+                }
+            }
+            assert_eq!(
+                skirted.keys().copied().collect::<HashSet<_>>(),
+                rim,
+                "k = {k}"
+            );
+            assert!(skirted.values().all(|&n| n == 1), "one skirt per rim edge");
+            // Plate 1's interval boundary at the equator is shared by its two lists: no rim.
+            assert!(
+                skirted.keys().all(|&(plate, a, b)| {
+                    let (a, b) = (
+                        Vec3::from_array(a.map(f32::from_bits)),
+                        Vec3::from_array(b.map(f32::from_bits)),
+                    );
+                    plate != 1 || a.y.abs() > 1e-6 || b.y.abs() > 1e-6
+                }),
+                "no skirt along a plate's own validity boundary"
+            );
+            // A foot keeps its rim vertex's piece and sits outside it, one to two flares out.
+            let mut tops: HashMap<u32, u32> = HashMap::new();
+            for t in (0..p.triangle_count()).filter(|&t| p.is_skirt(t)) {
+                let v = &p.indices[3 * t..3 * t + 3];
+                if p.pieces[v[1] as usize][0] & SKIRT_FOOT != 0 {
+                    tops.insert(v[0], v[2]); // (a', b', a): a' hangs from a
+                }
+            }
+            for (&foot, &top) in &tops {
+                let (f, r) = (p.pieces[foot as usize], p.pieces[top as usize]);
+                assert_eq!([f[0] & !SKIRT_FOOT, f[1], f[2]], r);
+                let angle = f64::from(
+                    v(p.positions[foot as usize]).angle_between(v(p.positions[top as usize])),
+                );
+                // atan(flare) < flare: a straight rim's foot reaches a little under one flare.
+                let reach = angle / flare;
+                assert!(
+                    (0.95..=2.01).contains(&reach),
+                    "foot {foot} reaches {reach} flares"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_lone_block_is_ringed_by_skirts_reaching_out_on_every_side() {
+        // One plate on the 2 x 2 cells at the +Z face centre: its eight rim edges each get a
+        // skirt, and every foot lies farther from the block's centre than its rim vertex.
+        let f = footprints(8, |d| {
+            if d.z > 0.98 {
+                vec![(0, 0.0, 540.0)]
+            } else {
+                vec![]
+            }
+        });
+        let p = build_plate_pieces(&f, &[0], 1);
+        assert_eq!(surface_triangles(&p), 8);
+        assert_eq!(p.triangle_count() - 8, 8 * 2, "eight skirts");
+        assert_outward(&p.positions, &p.indices);
+        let centre = Vec3::Z;
+        let mut feet = 0;
+        for t in (0..p.triangle_count()).filter(|&t| p.is_skirt(t)) {
+            let i = &p.indices[3 * t..3 * t + 3];
+            // (a', b', a): a' hangs from a.
+            if p.pieces[i[1] as usize][0] & SKIRT_FOOT == 0 {
+                continue;
+            }
+            let (foot, top) = (v(p.positions[i[0] as usize]), v(p.positions[i[2] as usize]));
+            assert!(foot.angle_between(centre) > top.angle_between(centre));
+            feet += 1;
+        }
+        assert_eq!(feet, 8);
     }
 
     #[test]
