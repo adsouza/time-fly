@@ -872,3 +872,130 @@ Planning rulings (2026-11-27):
 - Owner decision (2026-11-30, relayed by side session local_d310e528 'btw: What typeface…'): queue a font task after 13d → plan Task 13e (Atkinson Hyperlegible Next R+B default, Mono for readouts if digits jitter, Source Serif 4 for narrative ≥20 px; embedded subset OFL fonts; glyph-coverage test; remove DegreeText; restore … in reconstruct_text, undoing R13b-2).
 - Ruling R13d-1: the Amazon gate counts as met on 9c5a81e — its 20/60 m re-runs were display-paced (frame medians 16.64–16.87 ms, i.e. at the 60 Hz pace plus the new 8–17 s one-step descent inside the timed window) with GPU medians 13.4–14.3 ms; when frames are paced the frame median can't show headroom, so the GPU median decides; 40/100 m (unchanged code path, 13.8/15.4 ms on 0ee9d19) are re-measured in Task 14's verification pass — cost if wrong: a Task 14 re-run shows a height over budget and the ladder needs a tweak.
 - Owner decision (2026-11-30), verbatim: "start simplifying below 28 fps on web." → Follow-up F2, queued after Task 13e (no parallel implementers): on wasm the noise simplifies when a window's mean frame time is above 1000/28 ms (35.71 ms) — today it is 1.05 × 33.33 = 35.0 ms paced (28.6 fps) or 33.33 ms with GPU readings (30 fps); restore unchanged (< 0.75 × budget = 25 ms, 40 fps); native unchanged (budget-keyed). Named constant (e.g. WEB_NOISE_SIMPLIFY_BELOW_FPS = 28), tests at 60 Hz-quantised web frame times (29 fps-equivalent windows stay full; 27 fps simplify), chrome-bench.md and noise_quality docs updated. The render scale still drops only after the noise has simplified (ladder order).
+
+#### Final review, fix wave and handover (copied verbatim from the SDD ledger)
+
+- Ruling R2-1 (Important 1, high-flight bench conflict): the design's own gate wording is "their benches are the gate" (§6), and G1 says the region sharpens below a few km; so "high flight must not regress" is read as: the existing region-bench and journey-bench gates (R14 frame rate, R11, generation, memory cycles, hop memory, holds, swap worst frame) still pass, with GPU frame time reported against the rivers baseline, not gated. Extra terrain detail at 300 m–10 km AGL is accepted under G1. Conditional on measurement: fix round 1 runs the native region bench and journey bench on this head; if any native gate fails, the fine levels' cost is cut before Task 3 (first candidate: fewer quads per patch below M3's finest level). The web check rides Task 13's owner Chrome run, with the same contingency for the web tier. — why: the spec names the benches as the gate and intends sharpening below a few km; matching M3 exactly at bench heights would need a height cap that pops levels in. — cost if wrong: if the owner reads §5.1 strictly, a later height cap or patch-quad change, plus a re-bench.
+- Ruling R2-2 (Important 2, deviations in the high-flight test and LOD 9 morph band): accepted. With crack-free ranges (≥4.04 patches), LOD 8 appears below ~9.5–10 km AGL, so M3's exact selection holds only above that, and only over sea-level ground (M3 measured from sea level). LOD 9's morph band is [0.85, 0.99] now that it is not the finest level. Fix round 1 states both limits in cdlod.rs's "Levels" docs and in the plan appendix. — cost if wrong: docs only.
+- Ruling R2-3 (R2-1's contingency fires): cut the fine levels' vertex cost before Task 3 — PATCH_QUADS 32 → 16 and REGION_LEVELS 19 → 20, keeping the finest quad at 0.286102294921875 m (so every finest-cell ratio, RENDER_ORIGIN_STEP_M and Task 5's octaves are unchanged); finest patch 4.57763671875 m; REGION_BASE_RANGE_PATCHES stays 4.25; MAX_TERRAIN_PATCHES re-sized from the sweep. Each patch then has a quarter of the triangles, and on-screen quads double (~0.015 rad). — why: the GPU frame at bench heights is 11–15 ms before any plants, and the fine levels' extra patches drive it (904 vs 496 at 150 m); design §9 leaves the added levels and the patch budget to the builder. — cost if wrong: coarser-looking near terrain (quads ~2× larger on screen) or no saving if the terrain is fragment-bound; measured A/B decides, and the old constants stay recoverable from git.
+- Ruling R11-1 (owner-approved via side session local_e9afaa5c…, owner's words "do so"): the swept chase camera is a spring arm — sweep fly→desired camera position (radius 0.05 m) against trunk capsules and boulder spheres, place the camera at the first hit on the fly's side; a trunk only beside the camera has no effect; arm pulls in fast, eases out slowly (no pumping when strafing past trunks); foliage never shortens the arm (R7-1 fade handles it); then the CHASE_CLEARANCE_M lift. Test: sideways strafe past a trunk (first beside the camera, then between camera and fly): fly→camera segment never intersects an obstacle, arm unchanged while the trunk is only beside, arm recovery rate under a limit.
+- Ruling F1-R1 (Minor 1 → in scope): "boost + descend multiplies the descent by BOOST" must hold with forward held too — Shift+W+descend descends at least as fast as Shift+descend, region and globe; globe fast descent obeys the same ground-track cap rules consistently. — why: it is the brief's own wording, not polish. — cost if wrong: one max().
+- Ruling R14-1: region_bench's ignored `aegean_coast_run_follows_a_real_coast` fails because BENCH_REGIONS has had no Aegean since main's R26; origin/main already fixes it (PR #24, a2b624e "Check the coast run of every bench region") — resolved by merging main before the PR, not on this branch — cost if wrong: one test to repoint.
+- Ruling R14-2: "Local" left in the parent spec outside the edited sections (§7.4, §12) is swept in the final review's fix wave — cost if wrong: doc inconsistency only.
+- Final: Ruling F-1 (Important 2): on wasm for non-Mac platforms, Ctrl is no longer a descend modifier; descend is Q (Shift+Q fast); the in-game/README controls say so — why: a page can't block Ctrl+W/Ctrl+Shift+W, and Alt alone focuses the browser menu on Windows/Linux — cost if wrong: one platform match arm.
+- Final: Ruling F-2 (Minor 2, upgraded: it guards the "high-flight benches must not regress" constraint): --region-bench and --journey-bench pin the render scale at 1.0 unless --render-scale= is given; the low-flight bench stays dynamic and reports its scale — why: their gates measure raw cost against M3's numbers; the low-flight gate needs the ladder — cost if wrong: one default.
+- Final: Ruling F-3 (R13c-4 disagreement accepted): the web smoke run (built-in browser: region with foliage draws, no WebGPU validation errors, fonts render) happens before the PR is opened, at handover.
+- Final: Ruling F-4: Minor 4 (stretch camera's full-size colour + depth) stays deferred and goes on the owner's shown-window memory checklist — Camera3d was chosen to avoid a new sprite pipeline variant; cost if wrong: ~30–60 MB at 2560x1440 in the hop gate.
+
+### Deferred minors (copied verbatim from the SDD ledger; the final review triaged them as safe to defer, except where noted as fixed)
+
+- Task 2: minor (deferred): cdlod.rs:76 "2% (0.8 m at LOD 0, 700 m at LOD 9)" inconsistent.
+- Task 2: minor (deferred): boulders.rs:20/:246 "within centimetres" overclaims at 6 km range (Task 5 owns seating).
+- Task 2: minor (deferred): boulders.rs:1486 "about two f32 ulps" is ~5 ulps.
+- Task 2: minor (deferred): terrain/tests.rs:458 non-dyadic shared-edge test drifted to a 1.2e9 m extent; pin levels or add a fine-level variant.
+- Task 2: minor (deferred): terrain/tests.rs:516 morph-beyond-range test never sees LOD 0/1 or nonzero ground.
+- Task 2: minor (deferred): patch-budget sweep omits camera height 0.
+- Task 2: minor (deferred): region_tour.rs:893 empty fold prints u64::MAX..0.
+- Task 2: minor (deferred): performance.md:62 attributes the whole GPU frame to terrain.
+- Task 2: minor (deferred): plan Task 2 step text stale after R2-3 (19 levels, 1,280 patches); R2-2 appendix text uses 19-level numbering.
+- Task 3: minor (deferred): no yield between the inner field's last strip and the apron's first (generate.rs:350-355).
+- Task 3: minor (deferred): no two-real-region riparian/fade agreement test (generate/tests.rs:4070) — note for Task 9.
+- Task 3: minor (deferred): per-texel &dyn Fn + per-row Vec in ecology bytes(); lattice_key computed twice per texel (generate/mod.rs:1030).
+- Task 3: minor (deferred): println! in core tests (generate/tests.rs:4096, 4187).
+- Task 3: minor (deferred): WEB_ECOLOGY_ROWS doc states unmeasured cost as fact.
+- Task 3: minor (deferred): ecology water_kind treats a lake at exactly 0.0 m as sea (no riparian); documented; candidates in wet biomes only.
+- Task 3: minor (deferred): overlays fade by (1 − riparian) while the tint is 0.8·riparian.
+- Task 3: minor (deferred): the shader overlay fade has no automated test (renders only).
+- Task 3: minor (deferred): region_loading budgeted-vs-parallel riparian equality is now trivially 0 = 0 (fixture has no inner river); core pins strip invariance.
+- Task 4: minor (deferred): age guard duplicated (hydro/climate.rs:270, generate/mod.rs:1917) — a core climate_applies(age).
+- Task 4: minor (deferred): a manifest without bio_0ka fails the whole session's climate; name the blast radius in the module doc.
+- Task 4: minor (deferred): the one-warning assertion's filter can match other tests' warnings.
+- Task 4: minor (deferred): no before/after pixel diff of the present render.
+- Task 4: minor (deferred): climate_wait_max_s / give_up have no direct unit test (the stall test ends on the grid's own 20 s timeout).
+- Task 4: minor (deferred): Tiles-stage time is not subtracted from the climate cap (worst case T + HOLD − GEN from the request; bounded by the fetch's own 20 s timeout).
+- Task 4: minor (deferred): climate.rs doc-comment line overlong after the edit.
+- Task 5: minor (deferred): stale name blend_ecology (terrain_cdlod.wesl:10, :89; drawn_ground.rs:34).
+- Task 5: minor (deferred): drawn_ground.rs "At range" docs understate coarse-triangle sag (≈0.1 m at LOD 6, ≈1.5 m at LOD 8 on steep ground); boulders.rs inherits.
+- Task 5: minor (deferred): noise bound stated as ±0.88 vs ±0.84 in tests; bounds only need |noise| ≤ 1.
+- Task 5: minor (deferred): boulders.rs:264 decides in_water against blended_height_m while seating uses drawn ground.
+- Task 5: minor (deferred): canopy shade ignores snow (the colour factor does not).
+- Task 5: minor (deferred): vertex_ecology's s ≥ 1 shortcut is not op-for-op with the CPU (within tolerance; document).
+- Task 5: minor (deferred): draws_relief infers the shadow cascade from the box width (terrain_prepass.wesl:33-37), untested; first frame before with_fog draws no cascade relief.
+- Task 5: minor (deferred): DETAIL_TOLERANCE_M 1.9e-6 and MORPHED_RELIEF_TOLERANCE_M 1e-4 are error budgets / empirical, not fused-model proofs; may flake on other GPUs.
+- Task 5: minor (deferred): no GPU test ties detail_relief_gradient to central differences of detail_relief.
+- Task 5: minor (deferred): 2D noise is zero on its lattice (every 73 m point has all octaves at 0).
+- Task 6: minor (deferred): Prototaxites density cliff — ×0.2 thinning only in EarlyPlants; Late Devonian 370–385 Ma table gives ~48/ha (2.4×); gating written twice (kept in sync by proptest).
+- Task 6: minor (deferred): ground_factor not NaN-safe for slope/height/snowline (safe but silent); callers must pass the effective biome.
+- Task 6: minor (deferred): doc nits (moss-only wording vs Flowering mushrooms; split impl ClassMix; lattice_salt from cell_m bits reshuffles on retune; constant VEGETATION_SEED).
+- Task 6: minor (deferred): no tests for rainforest fern understorey or hot-desert boulders; loose partition lower bound.
+- Task 7: minor (deferred): plants.wesl:106-107 header claims trunks keep early depth; Bevy's dither discards in every dithered pipeline.
+- Task 7: minor (deferred): weak @location string check (material.rs:975-978); palette lookup/jitter have no CPU mirror.
+- Task 7: minor (deferred): module doc's sway formula reads phase in radians (material.rs:480).
+- Task 8: minor (deferred): frond/trunk builders near-duplicated between trees.rs and understorey.rs.
+- Task 8: minor (deferred): no test that low LODs are planar cards or that triangle winding matches vertex normals.
+- Task 8: minor (deferred): GrassTuft/Mushroom at exactly the 60-triangle budget.
+- Task 8: minor (deferred): toadstool() positional constructor; stale duplicate comment trees.rs; plant_meshes unreachable! relies on plant_lods(Boulder)=[]; triangle_budget pub but test-only.
+- Task 8: minor (deferred): trees.rs 955 lines, next split candidate.
+- Task 9: minor (deferred): overlap test allows <1% differing, accepted ~0.2% — tighten to ~0.5% (place/tests.rs:689).
+- Task 9: minor (deferred): per-frame thin_and_cap bookkeeping not gated on the web (tiles/tests.rs:509 only prints).
+- Task 9: minor (deferred): continuity test keys holding per tile, not per (pool, tag) (tiles/tests.rs:623-650).
+- Task 9: minor (deferred): wasm Parallel arm creates placers without budget check (tiles.rs:814-834; latent, default Budgeted).
+- Task 9: minor (deferred): plant materials baked at Startup from PlantSettings.tier; stale if changed at runtime (document build-time only).
+- Task 9: minor (deferred): cap count uses horizontal distance, Bevy culls in 3D (conservative; document).
+- Task 9: minor (deferred): tiles.rs ~1,200 lines; split PlantTier/ranges into plants/tier.rs, maybe PlantAssets.
+- Task 9: minor (deferred): variant_height_m barrel clamp keeps a lower bound < 0.3 m if a table has one (mix.rs).
+- Task 9: minor (deferred): shared scatter retarget now keeps a non-prefix change ≤ 2,048 writes shown (boulder behaviour change, no boulder-specific test).
+- Task 9: minor (deferred): refresh path reads cap_m without install's NaN guard (latent).
+- Task 9: minor (deferred): submitted-set cap bound tested for trees only, not shrubs/ground or web caps.
+- Task 9: minor (deferred): refresh/retarget do O(set) compare/copy per changed pool per refresh (cheap, measured small).
+- Task 10: minor (deferred): shader radius from rotated column may exceed CPU height by ulps → next LOD's reach near 0.38/0.98 m thresholds; bias or reword doc (scatter.wesl:205, place/boulders.rs:129).
+- Task 10: minor (deferred): plant_reach_m and field_boulder_look hard-code LodSettings::region() while seating uses PlantView.settings.
+- Task 10: minor (deferred): water footprint 9 probes; a stream < ~1.9 m could pass under a 2.5 m boulder; test only vs a 40 m river.
+- Task 10: minor (deferred): no direct test that clusters hold 3–7.
+- Task 10: minor (deferred): seating test checks centre only at coarse LODs, not the footprint.
+- Task 10: minor (deferred): boulder cap test weaker than trees' (no circle check; d < cap_m true by construction).
+- Task 10: minor (deferred): helper call clones mesh Vec and material handle even on free-list reuse (negligible).
+- Task 11: minor (deferred): obstacle push-out can move the fly past EDGE_M after confine_m (fly_camera.rs:478-486).
+- Task 11: minor (deferred): trunk_shares hand-copied, no test tying it to the meshes (plants/obstacles.rs:64).
+- Task 11: minor (deferred): settle 30 s wall-time allowance — root cause of 400-frame tipping unexplained (no gated slowness hidden).
+- Task 11: minor (deferred): view-capsule GPU parity tolerance 0.05 vs observed 1.9e-3 (region_gpu.rs:4335).
+- Task 11: minor (deferred): region_tour trunk-pick predicate duplicated; navigate/tests settle loop repeats the tile helper; fly_camera.rs 2,824 lines → split fly_camera/{step,chase}.rs.
+- Task 11: minor (deferred): PlaceAfterChange's own floor has no live-hazard test ((0,0) relief is 0); covered via the shared helper.
+- Task 11: minor (deferred): `pushing` matches obstacles by exact value (re-arms harmlessly on list change); per-push proptest invariant restates the re-arm condition.
+- Task 11: minor (deferred): fly_floor_m/step_fly use LodSettings::region() while apply_fly uses scene.settings (pre-existing pattern).
+- Task 11: minor (deferred): RETURNED_M_FOR_TESTS duplicates phase.rs's private RETURNED_M — make it pub(crate).
+- Task 11: minor (deferred): fly_floor_m recomputes flight_surface_m; could call surface_m.
+- Task 11: minor (deferred): navigate tests' check_clearance still asserts blended + NAV_FLOOR_M; measure over flight_surface_m (passes only because its grids have no relief).
+- F1: minor (deferred): navigation's from_above/lift_from_agl_m measure over surface_m (navigate/mod.rs:586) while step_fly uses flight_surface_m — pace can drop to 0 early (harmless).
+- F1: minor (deferred): Shift+W+descend on the globe also slows the scroll climb (climb_speed applies to the whole climb).
+- F1: minor (deferred): holding descend on a boulder top or rough ground above the band keeps the hop end until HOP_END_MAX_S (7.2 s), same as the eased path.
+- Task 12: minor (deferred): no winding-vs-normal test for eyes/legs/caps.
+- Task 12: minor (deferred): shader tests lock exact WGSL text (house style).
+- Task 13: minor (deferred): sweep_fly collects a Vec<f32> of substep lengths every step; worst case 3,072 substeps (cap per phase) — iterate lazily, one shared cap (fly_camera.rs:539).
+- Task 13: minor (deferred): ridge gap — band top reads the surface only at the step's ends; 250 m phase-1 substeps can cross a crest on a hitch frame (fly_camera.rs:516).
+- Task 13: minor (deferred): bench frames run the bounce clock twice (step_fly then follow_low_path) → bounces fade ~2× fast on the bench (mod.rs:1210).
+- Task 13: minor (deferred): tile_ms grows unbounded during play (bench-only data in a production resource) (tiles.rs:624, 897).
+- Task 13: minor (deferred): low_flight_bench_reports_all_regions asserts a constant line; nothing asserts the bounces/lowest-height line.
+- Task 13: minor (deferred): println! in path.rs:1089 test.
+- Task 13c: minor (deferred): trunks' thinning decision computed twice (prepass plant_samples vs main discard); within-ulp contraction differences could leave 1-sample holes while a trunk fades — trunks at Equal/no discard would remove it.
+- Task 13c: minor (deferred): foliage silently draws nothing on a camera without DepthPrepass (specialize forces Equal unconditionally); no loud failure.
+- Task 13c: minor (deferred): is_prepass keys on PREPASS_PIPELINE, which shadow passes also set; harmless while plant shadows are off — needs a comment.
+- Task 13c: minor (deferred): the_region_camera_prepasses_only_the_plants lists materials by hand; a new region material with default enable_prepass would slip in.
+- Task 13c: minor (deferred): foliage_shades_at_its_prepass_depth matches exact shader strings + hand-rolled sample_mask scan; brittle to reformatting.
+- Task 13c: minor (deferred): tests/region_gpu.rs grew to 5,358 lines (+673).
+- Task 13c: minor (deferred): plants.wesl header comment orphan line (~68); 60 m render evidence rests on one noise pair.
+- N1: minor (deferred): journey bench's adaptive noise tally counts globe frames and the reset-on-leave as a switch, diluting "on for P%"; record only while Flying/Hopping or document it.
+- N1: minor (deferred): no `--noise=adaptive` to force adaptive on a --from-shot repro; scrub bench's globe-only note is an inline comment, not a doc comment.
+- Task 13b: minor (deferred): line_over test model re-implements the shell wiring; no app-level test of an abandoned hold (climb out / load failure) hiding the line; dive hold timer starts at density 1.0 not generation start; reconstruct_age's hop_age parameter is awkward; the line sits at top 40% like the caption, not literally centred.
+- Task 13d: minor (deferred): pinned scale readout shows "(pinned)" on the globe where nothing is scaled; gate on is_stretched.
+- Task 13d: minor (deferred): globe bug shots record render_scale Some(1.0) → a repro pins 1.0 for the session; record None off-region.
+- Task 13d: minor (deferred): ladder_step has one deterministic scenario, no random two-rung sequence test.
+- Task 13d: minor (deferred): hop memory with a scale change mid-hop unmeasured (entry overshoot allocates 2–4 target sets; old ones linger 3 frames) — list for the owner's handover run.
+- Task 13d: minor (deferred): 60 m pair shows the dither coarsened to a dot pattern at 0.80 — owner's look call; 20 m pair uninformative (inside a crown).
+- Task 13d: minor (deferred): window-size label gained ", 3D 1920 x 1080" (unrequested) — tell the owner.
+- Task 13d: minor (deferred): noise "at pace" arm has no upper bound for displays slower than the budget (<~57 Hz native): with a pinned scale, restores every retry+5 s; require !over or compare to display.min(budget).
+- Task 13d: minor (deferred): display interval read from the primary monitor, not the window's (ProMotion primary + 60 Hz external breaks the paced fallback natively when GPU readings drop out).
+- Task 13d: minor (deferred): with readings >0.5 s stale, frame_load mixes windows → drops almost always one step; MAX_DROP_STEPS mostly unused; proptest comment says "two adjacent steps" but allows a two-step span.
+- Task 13e: minor (deferred): runtime text (OS errors, paths, non-Latin names) can still miss glyphs; no system-font fallback (as before). ttf-parser dev-dependency unverified against the lockfile by the reviewer.
+- F2: minor (deferred): web_quality()'s doc comment belongs to play_web_paced; chrome-bench.md noise paragraph has one unwrapped long line.
+- Final: minor (deferred): some new comment lines exceed 100 columns (render_scale.rs:14, fly_camera.rs:9, chrome-bench.md).
