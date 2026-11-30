@@ -54,5 +54,6 @@ The mips add 436,906 texels (1.7 MiB) to an upload.
   `59e98ae` / fix: 20 km up 1.39 / 1.45 and 1.45 / 1.49 ms (about +0.05 ms); 2 km up 1.63 / 1.82
   and 1.58 / 1.68 ms (no difference beyond noise).
 
-`the_cloud_veils_geometry_nearer_than_its_plane` fails on `59e98ae` too (its raw WGSL loader
-cannot parse `cloud.wesl`'s `@if`); it is not this change.
+`the_cloud_veils_geometry_nearer_than_its_plane` failed on `59e98ae` too, unrelated to this
+change: since `448800b` `cloud.wesl` holds three pipeline variants behind `@if`, which the test's
+raw WGSL loader could not parse. The next commit resolves the material variant in the test.

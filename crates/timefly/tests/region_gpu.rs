@@ -2393,20 +2393,152 @@ const VEIL_SIZE: u32 = 256;
 const VEIL_FLY_DISTANCE: f32 = 10.0;
 const VEIL_DENSITY: f32 = 0.5;
 
-/// `cloud.wesl` as plain WGSL: the imports replaced by `noise.wesl` and [`CLOUD_VIEW`].
+/// WESL conditional compilation for this test: `src` with each `@if(EXPR)` resolved against
+/// `features` (every flag the source names must be listed). Handles the two forms `cloud.wesl`
+/// uses: `@if(EXPR)` on its own line before one declaration (through its `;` or its balanced
+/// braces), and `@if(EXPR) {` ... `}` around several. EXPR is flags joined by `&&` or `||`
+/// (not mixed), each optionally negated with `!`. Panics on anything else, so a new form fails
+/// here rather than compiling the wrong variant.
+fn resolve_wesl_ifs(src: &str, features: &[(&str, bool)]) -> String {
+    assert!(!src.contains("@else"), "an @else this test can't resolve");
+    let flag = |name: &str| -> bool {
+        let (neg, name) = match name.trim().strip_prefix('!') {
+            Some(rest) => (true, rest.trim()),
+            None => (false, name.trim()),
+        };
+        let value = features
+            .iter()
+            .find(|(f, _)| *f == name)
+            .unwrap_or_else(|| panic!("feature {name} not given"))
+            .1;
+        value != neg
+    };
+    let eval = |expr: &str| -> bool {
+        assert!(
+            !(expr.contains("&&") && expr.contains("||")),
+            "mixed && and || in @if({expr})"
+        );
+        if expr.contains("||") {
+            expr.split("||").any(flag)
+        } else {
+            expr.split("&&").all(flag)
+        }
+    };
+    let depth_change = |l: &str| l.matches('{').count() as i32 - l.matches('}').count() as i32;
+    let lines: Vec<&str> = src.lines().collect();
+    let (mut out, mut resolved, mut i) = (Vec::new(), 0, 0);
+    while i < lines.len() {
+        let line = lines[i];
+        let Some(rest) = line.trim_start().strip_prefix("@if(") else {
+            out.push(line);
+            i += 1;
+            continue;
+        };
+        resolved += 1;
+        let close = rest.find(')').expect("@if(...)");
+        let keep = eval(&rest[..close]);
+        let tail = rest[close + 1..].trim();
+        i += 1;
+        if tail == "{" {
+            // A block: its lines up to the matching `}`, which goes too.
+            let mut depth = 1;
+            while depth > 0 {
+                let l = lines[i];
+                depth += depth_change(l);
+                if depth > 0 && keep {
+                    out.push(l);
+                }
+                i += 1;
+            }
+        } else {
+            assert!(tail.is_empty(), "@if with trailing {tail:?}");
+            // One declaration: through its `;` at depth 0 or its braces closing.
+            let (mut depth, mut opened) = (0, false);
+            loop {
+                let l = lines[i];
+                depth += depth_change(l);
+                opened |= l.contains('{');
+                if keep {
+                    out.push(l);
+                }
+                i += 1;
+                if depth == 0 && (opened || l.trim_end().ends_with(';')) {
+                    break;
+                }
+            }
+        }
+    }
+    assert_eq!(resolved, src.matches("@if(").count(), "every @if resolved");
+    out.join("\n")
+}
+
+/// Each of `cloud.wesl`'s three variants resolves to its own entry points and bindings and
+/// nothing of the others' (no GPU: this runs in the default `cargo test`).
+#[test]
+fn cloud_wesl_ifs_resolve_each_variant() {
+    let variant = |screen, composite| {
+        resolve_wesl_ifs(
+            CLOUD,
+            &[
+                ("CLOUD_SCREEN_PIPELINE", screen),
+                ("CLOUD_COMPOSITE", composite),
+            ],
+        )
+    };
+    let entries = |s: &str, entry: &str| s.matches(&format!("fn {entry}(")).count();
+    let material = variant(false, false);
+    assert!(material.contains("fn vertex(v: CloudVertex)"));
+    assert!(material.contains("import bevy_pbr::render::mesh_view_bindings::view;"));
+    assert!(material.contains("@binding(0) var<uniform> cloud: CloudParams;"));
+    assert!(!material.contains("bevy_render::view::View") && !material.contains("cloud_image"));
+    let color = variant(true, false);
+    assert!(color.contains("fn vertex(@builtin(vertex_index) i: u32)"));
+    assert!(color.contains("return vec4<f32>(color.rgb * color.a, color.a);"));
+    assert!(color.contains("@group(0) @binding(1) var<uniform> cloud: CloudParams;"));
+    assert!(!color.contains("cloud_image") && !color.contains("mesh_view_bindings"));
+    let composite = variant(true, true);
+    assert!(composite.contains("textureSample(cloud_image, cloud_sampler, uv)"));
+    assert!(!composite.contains("color.rgb * color.a"));
+    for (name, s) in [
+        ("material", &material),
+        ("color", &color),
+        ("composite", &composite),
+    ] {
+        assert_eq!(
+            (entries(s, "vertex"), entries(s, "fragment")),
+            (1, 1),
+            "{name}"
+        );
+        assert!(!s.contains("@if"), "{name}");
+        // The shared code survives in every variant.
+        assert!(
+            s.contains("fn cloud_depth(") && s.contains("fn cloud_color("),
+            "{name}"
+        );
+    }
+}
+
+/// `cloud.wesl` as plain WGSL: the material pipeline's variant (neither `CLOUD_SCREEN_PIPELINE`
+/// nor `CLOUD_COMPOSITE`; since 448800b the screen and composite passes share the file), with
+/// the imports replaced by `noise.wesl` and [`CLOUD_VIEW`]. The composite pass that draws the
+/// visible cloud writes the same `cloud_depth` under the same depth state.
 fn cloud_wgsl() -> String {
+    let cloud = resolve_wesl_ifs(
+        CLOUD,
+        &[("CLOUD_SCREEN_PIPELINE", false), ("CLOUD_COMPOSITE", false)],
+    );
     let imports = [
         "import bevy_pbr::render::mesh_view_bindings::view;",
         "import package::noise::gradient_noise3;",
     ];
     for import in imports {
         assert_eq!(
-            CLOUD.matches(import).count(),
+            cloud.matches(import).count(),
             1,
             "cloud.wesl imports {import}"
         );
     }
-    let body: Vec<&str> = CLOUD
+    let body: Vec<&str> = cloud
         .lines()
         .filter(|l| !l.trim_start().starts_with("import "))
         .collect();
