@@ -504,13 +504,14 @@ fn a_failed_globe_ends_the_region_bench() {
     assert_eq!(exits(&mut app), vec![bench_exit(false)]);
 }
 
-/// Ruling R22: the Aegean at 1 Ma, generated from the real bake at full resolution: the bench
-/// path's coast run must fly along a real coast inside the inner field. Needs the real bake and
+/// Japan at 1 Ma (era frame; the bench's close-coast case since ruling R26 replaced the Aegean of
+/// ruling R22), generated from the real bake at full resolution: the bench path's coast run must
+/// fly along a real coast inside the inner field. Needs the real bake and
 /// tiles under `assets/`: CI's `real-data` job bakes them and runs it (see
 /// `tools/dev/real-data-tests.sh`); by hand, `cargo test -p timefly --test region_bench -- --ignored`.
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
-fn aegean_coast_run_follows_a_real_coast() {
+fn japan_coast_run_follows_a_real_coast() {
     use timefly::bench::region::path::coast_run_distance;
     use timefly::bench::region::{BenchPath, Coast};
     use timefly::region::launch::launch_request;
@@ -542,14 +543,14 @@ fn aegean_coast_run_follows_a_real_coast() {
         assert!(Instant::now() < deadline, "the globe data did not load");
         std::thread::sleep(Duration::from_millis(1));
     }
-    let aegean = BENCH_REGIONS.iter().find(|r| r.name == "Aegean").unwrap();
-    app.world_mut().write_message(launch_request(&aegean.arg));
+    let japan = BENCH_REGIONS.iter().find(|r| r.name == "Japan").unwrap();
+    app.world_mut().write_message(launch_request(&japan.arg));
     loop {
         app.update();
         if *app.world().resource::<State<RegionState>>().get() == RegionState::InRegion {
             break;
         }
-        assert!(Instant::now() < deadline, "the Aegean did not generate");
+        assert!(Instant::now() < deadline, "Japan did not generate");
         std::thread::sleep(Duration::from_millis(1));
     }
     let grid = app.world().resource::<ActiveRegion>().grid.clone();
@@ -558,13 +559,13 @@ fn aegean_coast_run_follows_a_real_coast() {
     let path = BenchPath::plan(ground, surface);
     let Coast::InField { point, .. } = path.coast else {
         panic!(
-            "the Aegean's nearest coast should be in the field: {:?}",
+            "Japan's nearest coast should be in the field: {:?}",
             path.coast
         );
     };
     let worst = coast_run_distance(&path, ground).expect("a coast near the run");
     println!(
-        "Aegean coast {:.1} km from the centre; the run stays within {:.0} m of a coastline",
+        "Japan coast {:.1} km from the centre; the run stays within {:.0} m of a coastline",
         point.length() / 1000.0,
         worst
     );

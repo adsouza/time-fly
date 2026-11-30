@@ -23,7 +23,7 @@ RUN=(
   "timefly_core real_bake_region ice_age_central_europe_is_tundra_or_steppe"
   "timefly_core real_bake_region ice_age_shelf_is_tundra_or_steppe"
   "timefly_core real_bake_region sahara_at_10_ka_is_greener_where_the_grids_are_wetter"
-  "timefly region_bench aegean_coast_run_follows_a_real_coast"
+  "timefly region_bench japan_coast_run_follows_a_real_coast"
 )
 
 # Not run in CI: they print for a person to read (no assertion on the data), or time a stage.
