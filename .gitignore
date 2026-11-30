@@ -28,6 +28,7 @@ rustc-ice-*.txt
 target/
 data/raw/
 crates/timefly/assets/data/
+crates/timefly/assets/wgsl-dump/
 .superpowers/
 tools/bake/.venv/
 __pycache__/

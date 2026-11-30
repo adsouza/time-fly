@@ -13,6 +13,7 @@
 //! `terrain_cdlod`, ...) are also compiled on their own, with no defs.
 
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::time::Duration;
 
 use bevy::prelude::*;
@@ -89,6 +90,11 @@ fn float_literals_over_f32_max(source: &str) -> Vec<(usize, String)> {
     found
 }
 
+thread_local! {
+    /// The composed WGSL the cache last handed to `validate` on this thread (for the dump test).
+    static LAST_COMPOSED: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
 /// Parses and validates composed WGSL with naga: the module loader the cache calls.
 fn validate(
     _device: &(),
@@ -98,6 +104,7 @@ fn validate(
     let ShaderCacheSource::Wgsl(wgsl) = source else {
         return Err(ShaderCacheError::ProcessShaderError("not WGSL".into()));
     };
+    LAST_COMPOSED.with(|c| *c.borrow_mut() = Some(wgsl.to_string()));
     // Tint (Chrome's WebGPU) rejects a float literal outside f32's finite range; naga rounds it.
     let too_big = float_literals_over_f32_max(&wgsl);
     if !too_big.is_empty() {
@@ -214,6 +221,15 @@ fn compile_all(
     bevy: &[(AssetId<Shader>, Shader)],
     files: &[(String, String)],
 ) -> (usize, Vec<String>) {
+    compile_all_collecting(bevy, files, &mut |_, _, _| {})
+}
+
+/// `compile_all`, handing `collect` each variant's shader file, defs and composed WGSL.
+fn compile_all_collecting(
+    bevy: &[(AssetId<Shader>, Shader)],
+    files: &[(String, String)],
+    collect: &mut dyn FnMut(&str, &[ShaderDefVal], &str),
+) -> (usize, Vec<String>) {
     let mut cache: ShaderCache<(), ()> = ShaderCache::new((), validate);
     for (id, shader) in bevy {
         cache.set_shader(*id, shader.clone());
@@ -245,8 +261,12 @@ fn compile_all(
         }
         for defs in runs {
             compiled += 1;
+            LAST_COMPOSED.with(|c| *c.borrow_mut() = None);
             if let Err(e) = cache.get(pipeline, *id, &defs) {
                 failures.push(format!("{name} with {} defs: {e}", defs.len()));
+            }
+            if let Some(wgsl) = LAST_COMPOSED.with(|c| c.borrow_mut().take()) {
+                collect(name, &defs, &wgsl);
             }
         }
     }
@@ -509,4 +529,55 @@ fn the_f32_max_literal_scanner_is_not_vacuous() {
         float_literals_over_f32_max("let z = 1e50;"),
         [(1, "1e50".into())]
     );
+}
+
+/// Writes the composed WGSL of every variant `every_wesl_shader_compiles_and_validates`
+/// compiles to `$TIMEFLY_WGSL_DUMP_DIR`, for pasting into a browser's WebGPU compiler: one
+/// `<shader>-<n>.wgsl` per variant (each the whole module the pipeline hands the driver, with
+/// Bevy's imports resolved and the variant's defs applied: vertex and fragment entry points
+/// together), and an `index.json` of file names, shader paths and defs.
+/// `TIMEFLY_WGSL_DUMP_DIR=<dir> cargo test -p timefly --test shader_compile dump_composed_wgsl -- --ignored`
+#[test]
+#[ignore = "writes files: set TIMEFLY_WGSL_DUMP_DIR"]
+fn dump_composed_wgsl() {
+    let Some(dir) = std::env::var_os("TIMEFLY_WGSL_DUMP_DIR") else {
+        println!("TIMEFLY_WGSL_DUMP_DIR is not set: nothing dumped");
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let bevy = bevy_shaders();
+    let files = app_shader_files();
+    let mut dumped: Vec<(String, String, Vec<String>)> = Vec::new();
+    let mut count_by_shader = std::collections::BTreeMap::<String, usize>::new();
+    let (_, failures) = compile_all_collecting(&bevy, &files, &mut |name, defs, wgsl| {
+        let stem = name.trim_end_matches(".wesl");
+        let n = count_by_shader.entry(stem.to_string()).or_insert(0);
+        let file = format!("{stem}-{n}.wgsl");
+        *n += 1;
+        std::fs::write(dir.join(&file), wgsl).unwrap();
+        let defs = defs.iter().map(|d| format!("{d:?}")).collect();
+        dumped.push((file, format!("assets/shaders/{name}"), defs));
+    });
+    let json_str = |s: &str| format!("{s:?}");
+    let entries: Vec<String> = dumped
+        .iter()
+        .map(|(file, shader, defs)| {
+            let defs: Vec<String> = defs.iter().map(|d| json_str(d)).collect();
+            format!(
+                "  {{\"file\": {}, \"shader\": {}, \"defs\": [{}]}}",
+                json_str(file),
+                json_str(shader),
+                defs.join(", ")
+            )
+        })
+        .collect();
+    std::fs::write(
+        dir.join("index.json"),
+        format!("[\n{}\n]\n", entries.join(",\n")),
+    )
+    .unwrap();
+    println!("{} variants dumped to {}", dumped.len(), dir.display());
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(!dumped.is_empty());
 }
