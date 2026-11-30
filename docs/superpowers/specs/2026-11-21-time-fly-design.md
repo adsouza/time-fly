@@ -9,7 +9,7 @@ Lines marked *(call)* are decisions I made that the owner hasn't explicitly conf
 
 ## 1. Intent
 
-Time Fly is a calm, single-player 3D wandering game about Earth's history. You are a tiny creature that can't change anything. You fly through the air and swim through water, across the whole planet and back through deep time. You can descend from orbit to a region, then to a local landscape, and at chosen places into a city street. A time slider moves the world through snapshots of the past, spaced further apart the further back they go.
+Time Fly is a calm, single-player 3D wandering game about Earth's history. You are a tiny creature that can't change anything. You fly through the air and swim through water, across the whole planet and back through deep time. You can descend from orbit to a region, on down to its grass and trees, and at chosen places into a city street. A time slider moves the world through snapshots of the past, spaced further apart the further back they go.
 
 **Why it exists:** to let people *feel* the scale of Earth's history (continents drifting, ice advancing, the first cities) through wandering rather than reading. Accuracy is "within reason": the big-picture facts are real, the close-up detail is plausible generated content, and it has to be fun to be in.
 
@@ -109,7 +109,7 @@ The slider maps **log(years before present)** to position, with an offset so pre
 ### 6.2 Slider behaviour by level
 
 - **Globe:** continuous. Dragging animates plate motion, and ice sheets and sea level animate too (§7.1).
-- **Region, local and street:** the slider snaps to the nearest snapshot. Changing snapshot regenerates the current world for the new era and crossfades to it (about 1 s). The creature keeps its **crust position** (§5.2) and its height above ground.
+- **Region and street:** the slider snaps to the nearest snapshot. Changing snapshot regenerates the current world for the new era and crossfades to it (about 1 s). The creature keeps its **crust position** (§5.2) and its height above ground.
 - **A place that doesn't exist in that era** (a street world at a site with no city in that era): the creature is lifted, using the same zoom used for exiting a world, to the nearest ancestor level that does exist.
 
 ### 6.3 What the era controls
@@ -165,6 +165,7 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 
 ### 7.4 Street: chosen sites only
 
+- A street site hangs off the region that holds it (§5.1): it is entered from the region's close-up detail (§11.2), with no level between them.
 - Ground is CDLOD, flattened and graded along streets and block footprints.
 - Buildings are assembled by a deterministic grammar or WFC generator from **modular kits** (wall bays, windows, cornices, roofs, doors, street furniture). Each kit is specific to a **culture and era**: a Uruk mud-brick kit, a Roman insula kit, and so on. Shared mesh and material handles enable automatic batching.
 - **Discrete LOD** per kit piece through `VisibilityRange` with dithered transitions.
@@ -243,7 +244,7 @@ The source is `Chronology of global human civilizations - Sheet1.csv`. Columns a
 
 ### 11.1 Creature and camera
 
-- One small winged creature, **hummingbird or dragonfly scale (5–10 cm)**, cruising about 1–20 m above the ground in local and street worlds. It fits through windows. It flies in air and swims underwater (it tucks its wings and changes how it moves). Exact design is an art task *(call)*.
+- One small winged creature, **hummingbird or dragonfly scale (5–10 cm)**, cruising about 1–20 m above the ground in a region's close-up detail (§7.3) and in street worlds. It fits through windows. It flies in air and swims underwater (it tucks its wings and changes how it moves). Exact design is an art task *(call)*.
 - **This scale sets the detail budget:** finest ground detail around 0.25–0.5 m, grass as painterly clumps or cards rather than individual blades, collision radius around 0.1 m, and a camera near plane to match. The builder sizes the CDLOD spacing, voxel size and vegetation density from these numbers.
 - Third-person chase camera, slightly behind and above, so the world fills the frame *(call)*.
 - Flight speed scales with level so every level feels quick to cross *(call)*.
@@ -269,7 +270,7 @@ The initial candidates come from the CSV: Göbekli Tepe (~9400 BCE), Çatalhöy�
 
 The owner picks the final list and the first site at milestone 6. Until then, nothing depends on it.
 
-**Site layouts** are generated (grammar or WFC) around hand-placed landmarks and the main axes recorded by archaeology (for example, a site's main avenue), stored per site. They are not full archaeological reconstructions *(call)*. Each site is a (location, era range, kit) entry in a data file, so adding sites doesn't need code changes.
+**Site layouts** are generated (grammar or WFC) around hand-placed landmarks and the main axes recorded by archaeology (for example, a site's main avenue), stored per site. They are not full archaeological reconstructions *(call)*. Each site is a (location, era range, kit) entry in a data file, so adding sites doesn't need code changes. A site hangs off the region that holds it (§5.1), entered from the region's close-up detail (§11.2).
 
 ### 12.1 Generated small settlements
 
@@ -278,7 +279,7 @@ Beyond the chosen cities, natural worlds contain **generated settlements whereve
 - **Where:** population density and land use for the era (HYDE, ~10 ka to present) set how likely settlement is and how big. Before ~10 ka, the human-range map allows only small, sparse camps. Placement within a cell favours plausible spots: near fresh water, on gentle slopes, above flood level, on farmland or coast. The exact spots are generated, seeded from crust position, so they're plausible rather than archaeologically real *(call)*.
 - **What:** size follows the era and density: hunter-gatherer camps (shelters, hearth smoke), then hamlets, villages, and market towns up to a few hundred buildings. Anything bigger is a chosen city. Fields, paths and tracks connect them to the land-use layer.
 - **How they look:** built from **vernacular kits** chosen by region, era and climate (mud brick, timber, stone, thatch, hide, reed, and so on), with the CSV's region columns supplying the cultural region. These are parametric kits generated from a small set of forms and materials, not hand-modelled per culture *(call)*. They're simpler than chosen-city kits and use the same batching and distant-block merging.
-- **Where they live in the tree:** settlements are **features of local worlds, not separate street worlds**. At 5–10 cm scale the creature can already fly between houses inside a local world. They have **no interiors** *(call)*. If the owner later wants to enter a particular town, it can be promoted to a chosen site.
+- **Where they live in the tree:** settlements are **features of the region's close-up detail (§7.3), not separate street worlds**. At 5–10 cm scale the creature can already fly between houses inside a region. They have **no interiors** *(call)*. If the owner later wants to enter a particular town, it can be promoted to a chosen site.
 - **The era rule still holds:** no settlements where or when the data says nobody lived, and no towns before farming.
 
 ### 12.2 Ships and boats
@@ -288,7 +289,7 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 - **Data:** a hand-authored maritime presence table lists waters (polygons or sea lanes), an era range and allowed vessel types. Illustrative entries: Nile reed boats and early plank boats from ~4000 BCE, Mesopotamian river craft, Bronze Age Mediterranean galleys, Indian Ocean dhows, Austronesian and Polynesian voyaging canoes (rolling out across the Pacific roughly 1500 BCE to 1200 CE), Norse longships ~800–1100 CE, Chinese junks, European sailing ships from ~1500, steamships from ~1850, modern cargo ships and ferries. The table is data, so the owner can extend or correct it without code changes.
 - **Density:** follows settlement density and nearby chosen sites (§12.1, §12). Harbours and river towns get boats moored and under way; open sea lanes get occasional distant sails. No watercraft before the record supports them, and **no visible crew** (people stay non-visible, §2) *(call)*.
 - **Motion:** ships move slowly along generated routes between settlements or along the sea lanes. Position is a deterministic function of route and clock time, so nothing is saved *(call)*. They sit on the painterly water with simple bobbing, wakes and sail sway.
-- **Where they appear:** local and street worlds show ships as full models. Region worlds may show only distant sails or wakes near coasts *(call; the builder decides whether it's worth it at 300 km scale)*.
+- **Where they appear:** a region's close-up detail (§7.3) and street worlds show ships as full models near the creature. Seen from high over a region, they may show only as distant sails or wakes near coasts *(call; the builder decides whether it's worth it at 300 km scale)*.
 - **Models:** generated **parametric vessel kits** (hull form, length, sail rig, oars, colours) per vessel type, plus CC0 meshes where they fit, with discrete LODs and the usual batching.
 - **Creature:** ships get simple kinematic colliders only near the creature, so it flies around masts and sails, never through them.
 
@@ -302,7 +303,7 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 
 1. **Globe + slider:** plate-piece sphere, continuous drift, ice and sea level, painterly sky. Proves the data pipeline end to end.
 2. **Region worlds:** world generator, CDLOD fixes, painterly terrain, water, era vegetation palette.
-3. **Zoom-and-swap:** globe ↔ region and region ↔ region (M3). Region ↔ local moves to the local-worlds milestone, since local worlds don't exist before it *(builder's call, proposed in the M3 design §1.1 item 8; the owner did not object)*.
+3. **Zoom-and-swap:** globe ↔ region and region ↔ region (M3). Region ↔ local moved to the local-worlds milestone, since local worlds didn't exist before it *(builder's call, proposed in the M3 design §1.1 item 8; the owner did not object)*; M4 then dropped local worlds, so there is no region ↔ local transition (§5.1, §11.2).
    - Then **lakes and rivers** at region scale, from the generator's hydrology (§7.5): a milestone of their own between M3 and M4 *(owner, 2026-11-24)*. **Built, with open items** (2026-11-27; `docs/testing/rivers/`):
      - The reality check's Indus box fails its "every reference link has a game river" bar (74 of 84; the Shyok and the Arghandab are not in Natural Earth's rivers); the owner's call.
      - Chrome WebGPU (2026-11-27, the owner's run of `385bdfc` in Chrome 158): region bench and journey bench **PASS**; the continental pass 2.1–3.8 s per era (target ≤ 5 s); the deep eras' `sample` step runs past the 6 ms step goal (up to 17 ms, 39 ms at start-up), a follow-up.
