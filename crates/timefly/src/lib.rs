@@ -251,6 +251,12 @@ pub fn app(session: &Session) -> App {
         Some(Ok(pose)) if bench.is_none() => ui::bug_shot::repro_noise(args.noise, pose),
         _ => terrain::NoiseQuality::new(args.noise),
     };
+    // The web simplifies the noise below 28 fps, not at its 30 fps budget (owner, 2026-11-30).
+    let noise = if cfg!(target_arch = "wasm32") {
+        noise.with_simplify_below_fps(terrain::WEB_NOISE_SIMPLIFY_BELOW_FPS)
+    } else {
+        noise
+    };
     app.insert_resource(noise);
     // `--render-scale` pins the region view's render scale the same way (M4 Task 13d); the
     // quality ladder keys both on the frame budget.

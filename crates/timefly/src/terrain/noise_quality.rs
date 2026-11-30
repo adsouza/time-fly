@@ -10,6 +10,13 @@
 //! faster display (the web's 30 fps budget on 60 Hz, 120 Hz vsync) keeps the dead band: a frame
 //! at the budget is not room to restore (Task 13d fix round 1).
 //!
+//! The web turns it on later than the budget: the shell gives it
+//! [`WEB_NOISE_SIMPLIFY_BELOW_FPS`] (28 fps, the owner's decision of 2026-11-30), so a window
+//! whose mean is above 1000 / 28 = 35.7 ms simplifies, whatever the load source (a GPU time or a
+//! paced frame time: 34 ms is 29.4 fps and stays at full detail, where the 33.3 ms budget would
+//! drop it). The restore rule (under 25 ms) is unchanged. The render scale drops only after the
+//! noise is simplified, so on the web it waits for 28 fps too.
+//!
 //! Until Task 13d it keyed on the frame rate itself: on below 42 fps, off above 56 fps. On the
 //! Sonoran dunes (43–47 fps at 2560 × 1440) that dead band kept it off while every frame missed
 //! the 60 fps budget, so the ladder keys both rungs on the budget; the 4:3 ratio between the
@@ -29,6 +36,11 @@ const FAST_SECS: f32 = 5.0;
 const FADE_SECS: f32 = 0.8;
 const RESTORE_RETRY_SECS: f32 = 15.0;
 const MAX_FADE_STEP_SECS: f32 = 0.05;
+
+/// The web simplifies the noise below this frame rate, whatever the load source (the owner's
+/// decision, 2026-11-30: "start simplifying below 28 fps on web"). The web's budget is 30 fps,
+/// so this is a little more patient than the budget itself; the restore rule is unchanged.
+pub const WEB_NOISE_SIMPLIFY_BELOW_FPS: f32 = 28.0;
 
 /// One adaptive switch, as [`NoiseQuality::advance`] reports it.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -53,9 +65,20 @@ pub struct NoiseQuality {
     sustained_secs: f32,
     restore_probe_secs: f32,
     retry_secs: f32,
+    /// Simplify when a window's mean load is above this (ms), whatever its source; `None`: over
+    /// the frame budget, the render scale's own test.
+    simplify_above_ms: Option<f32>,
 }
 
 impl NoiseQuality {
+    /// Simplifies when the window mean is below `fps` instead of over the frame budget (the
+    /// shell passes [`WEB_NOISE_SIMPLIFY_BELOW_FPS`] on the web). A non-positive or non-finite
+    /// `fps` keeps the budget test.
+    pub fn with_simplify_below_fps(mut self, fps: f32) -> NoiseQuality {
+        self.simplify_above_ms = (fps.is_finite() && fps > 0.0).then(|| 1000.0 / fps);
+        self
+    }
+
     /// The state `--noise` asks for: `Adaptive` adapts, `Full` and `Simple` pin 0 and 1.
     pub fn new(mode: NoiseMode) -> NoiseQuality {
         match mode {
@@ -118,6 +141,7 @@ impl NoiseQuality {
             mode: self.mode,
             pin: self.pin,
             reduction: self.pin.unwrap_or(0.0),
+            simplify_above_ms: self.simplify_above_ms,
             ..NoiseQuality::default()
         };
     }
@@ -152,7 +176,10 @@ impl NoiseQuality {
 
         self.restore_probe_secs = (self.restore_probe_secs - dt).max(0.0);
         let window = self.window.push(dt, load, budget_ms)?;
-        let over = over_budget(&window, budget_ms);
+        let over = match self.simplify_above_ms {
+            Some(above_ms) => window.mean_ms > above_ms,
+            None => over_budget(&window, budget_ms),
+        };
         let sustained = if self.reduce {
             let fast = match window.display_ms {
                 // A display at (or near) the budget paces every frame at its interval, so the
@@ -516,5 +543,103 @@ mod tests {
         assert_eq!(quality.reduction(), 1.0);
         play_with(&mut quality, 400, 60.0, paced, BUDGET, true);
         assert_eq!(quality.reduction(), 0.0);
+    }
+
+    /// The web (30 fps budget, 60 Hz `requestAnimationFrame`): `n` slow frames of 50 ms among
+    /// every `period` frames, the rest at one display interval. Returns the controller.
+    fn web_quality() -> NoiseQuality {
+        NoiseQuality::default().with_simplify_below_fps(WEB_NOISE_SIMPLIFY_BELOW_FPS)
+    }
+
+    /// 60 Hz quantised frame times: `slow` of every `period` frames miss one vsync.
+    fn play_web_paced(quality: &mut NoiseQuality, secs: f32, slow: usize, period: usize) -> f32 {
+        let display = 1000.0 / 60.0;
+        let budget = 1000.0 / 30.0;
+        let (mut t, mut i, mut sum, mut n) = (0.0_f32, 0, 0.0_f32, 0);
+        while t < secs {
+            let ms = if i % period < slow {
+                3.0 * display
+            } else {
+                2.0 * display
+            };
+            i += 1;
+            t += ms / 1000.0;
+            sum += ms;
+            n += 1;
+            quality.advance(
+                ms / 1000.0,
+                Some(FrameLoad::paced(ms, display)),
+                budget,
+                true,
+            );
+        }
+        sum / n as f32
+    }
+
+    /// Owner, 2026-11-30: simplify below 28 fps on the web. A paced window equivalent to 29 and
+    /// 28.2 fps stays at full detail; 27 fps simplifies after its sustain time.
+    #[test]
+    fn the_web_simplifies_below_28_fps_paced() {
+        for (slow, period) in [(1, 12), (1, 8)] {
+            let mut quality = web_quality();
+            let mean = play_web_paced(&mut quality, 20.0, slow, period);
+            assert!(mean < 1000.0 / 28.0, "{mean}");
+            assert_eq!(quality.reduction(), 0.0, "{slow}/{period} mean {mean}");
+        }
+        let mut quality = web_quality();
+        let mean = play_web_paced(&mut quality, 3.0, 2, 9);
+        assert!(mean > 1000.0 / 28.0 && mean < 38.0, "{mean}");
+        assert_eq!(quality.reduction(), 1.0, "27 fps mean {mean}");
+    }
+
+    /// GPU readings at 34 ms (29.4 fps) are over the 33.3 ms budget but not under 28 fps.
+    #[test]
+    fn the_web_keeps_full_detail_at_29_fps_of_gpu_time() {
+        let mut quality = web_quality();
+        let switches = play_with(
+            &mut quality,
+            1200,
+            1000.0 / 34.0,
+            uncapped,
+            1000.0 / 30.0,
+            true,
+        );
+        assert!(switches.is_empty(), "{switches:?}");
+        assert_eq!(quality.reduction(), 0.0);
+        let on = play_with(&mut quality, 300, 27.0, uncapped, 1000.0 / 30.0, true);
+        assert_eq!(on.len(), 1);
+        assert_eq!(quality.reduction(), 1.0);
+    }
+
+    /// The same 34 ms load simplifies on the native-style budget test (the web rule is a
+    /// parameter, not a change to the default).
+    #[test]
+    fn without_the_web_parameter_the_budget_decides() {
+        let mut quality = NoiseQuality::default();
+        play_with(
+            &mut quality,
+            300,
+            1000.0 / 34.0,
+            uncapped,
+            1000.0 / 30.0,
+            true,
+        );
+        assert_eq!(quality.reduction(), 1.0);
+    }
+
+    /// The web restore rule is unchanged: loads of 28 and 26 ms (above 25 ms, the dead band) leave
+    /// it simplified; 24 ms restores it.
+    #[test]
+    fn the_web_still_restores_only_under_25_ms() {
+        let budget = 1000.0 / 30.0;
+        let mut quality = web_quality();
+        play_with(&mut quality, 300, 27.0, uncapped, budget, true);
+        assert_eq!(quality.reduction(), 1.0);
+        for ms in [28.0_f32, 26.0] {
+            play_with(&mut quality, 1000, 1000.0 / ms, uncapped, budget, true);
+            assert_eq!(quality.reduction(), 1.0, "{ms} ms is in the dead band");
+        }
+        play_with(&mut quality, 1000, 1000.0 / 24.0, uncapped, budget, true);
+        assert_eq!(quality.reduction(), 0.0, "24 ms restores");
     }
 }

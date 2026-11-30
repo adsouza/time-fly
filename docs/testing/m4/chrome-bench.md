@@ -72,8 +72,11 @@ report instead of stopping at the first failure.
 
 **The terrain's noise simplification.** The terrain fades its paint noise when the load (the
 GPU frame time, or the frame time without GPU timestamps) stays over the frame budget for 1 s
-(33.3 ms at the web's 30 fps target) and restores it, once the render scale is back at 1.0, under
-three quarters of it for 5 s (M4 Task 13d; it was 42 / 56 fps before). Add `&noise=full` or `&noise=simple` to any URL above to pin
+(natively; on the web it is above 35.7 ms, i.e. below 28 fps, whatever the load source: the
+owner's decision of 2026-11-30, the web's budget being 33.3 ms at its 30 fps target) and restores
+it, once the render scale is back at 1.0, under three quarters of the budget (25 ms on the web)
+for 5 s (M4 Task 13d; it was 42 / 56 fps before). The render scale drops only after the noise is
+simplified, so on the web it waits for 28 fps too. Add `&noise=full` or `&noise=simple` to any URL above to pin
 the state (full detail, or always simplified); without it the run adapts. Every block and summary
 now says which: a `noise: adaptive` / `noise: full (pinned)` / `noise: simple (pinned)` header line
 right after `dunes:`, and each region's block has a `noise simplification: on for <P>% of flight

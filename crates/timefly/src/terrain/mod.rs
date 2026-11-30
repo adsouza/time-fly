@@ -59,7 +59,7 @@ use material::{
     TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
     surface_image, terrain_buffer_bytes, terrain_look, water_image, write_patch_slots,
 };
-pub use noise_quality::{NoiseQuality, NoiseTally};
+pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
 pub use render_scale::{RenderScale, ScaleTally};
 use render_scale::{add_render_scale, measure_frame_load, update_quality_ladder};
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
