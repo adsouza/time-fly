@@ -5,7 +5,8 @@
 //! [`drawn_ground_m`] is LOD `lod`'s triangles, unmorphed: quads of `2^lod` finest cells from
 //! the root's minimum corner, each split on its `(i, j)–(i + 1, j + 1)` diagonal as the patch
 //! mesh splits it, over the corners' heights. A corner's height ([`vertex_ground_m`]) is what the
-//! shader's `cdlod_vertex` gives an unmorphed vertex there: [`blended_height_m`] plus
+//! shader's `cdlod_vertex` gives an unmorphed vertex there: [`blended_height_m`], lowered onto
+//! the vertex's river floor where its quad is wider than a texel ([`super::river_floor`]), plus
 //! [`detail_relief_m`] at that LOD's quad, on the ecology field's roughness and water fade read
 //! like the heights ([`detail_ecology`]). LOD 0 (0.286 m quads, every octave) is the full-detail
 //! ground that collision uses.
@@ -26,6 +27,7 @@
 
 use super::cdlod::LodSettings;
 use super::detail::{FINEST_QUAD_M, detail_relief_m};
+use super::river_floor::river_floor_m;
 use super::{blend_weight, blended_height_m, sample_field};
 use crate::worldgen::generate::ecology::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
 use crate::worldgen::generate::{Field, RegionGrid};
@@ -47,7 +49,7 @@ pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
 
 /// The drawn height of an unmorphed vertex of LOD `lod` at `cell` (finest cells from the root's
 /// minimum corner, a multiple of `2^lod` on each axis): [`blended_height_m`] at its exact local
-/// position plus [`detail_relief_m`] there with offset 0, the ecology of [`detail_ecology`] and
+/// position, no higher than its [`river_floor_m`], plus [`detail_relief_m`] there with offset 0, the ecology of [`detail_ecology`] and
 /// quads `FINEST_QUAD_M × 2^lod` wide.
 pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
     debug_assert_eq!(
@@ -63,7 +65,7 @@ pub fn vertex_ground_m(grid: &RegionGrid, settings: &LodSettings, cell: [u32; 2]
     );
     let [roughness, water_fade] = detail_ecology(grid, x, z);
     let lod_quad = FINEST_QUAD_M * (1u32 << lod) as f32;
-    blended_height_m(grid, x, z)
+    blended_height_m(grid, x, z).min(river_floor_m(&grid.inner, settings, cell, lod))
         + detail_relief_m(cell, [0.0, 0.0], roughness, water_fade, lod_quad)
 }
 
@@ -181,6 +183,133 @@ mod tests {
         );
         assert_eq!(detail_ecology(&rough, 0.0, 0.0), [1.0, 1.0]);
         assert_eq!(detail_ecology(&wet, 1234.5, -987.0), [1.0, 0.0]);
+    }
+
+    /// A 1,000 m plain cut by a meandering gorge one texel wide (33 inner texels 9,375 m apart,
+    /// 2^15 cells each): its wet river texels' ground at 200 m, their water at 210 m. The apron
+    /// (257 texels, the same spacing) is the plain, so the inner field is unblended within
+    /// 112.5 km of the centre. Returns the grid and the river texels `(col, row)`.
+    fn gorge() -> (RegionGrid, Vec<(usize, usize)>) {
+        let flat = |res: u32, size_m: f64| {
+            let n = (res * res) as usize;
+            Field::dry(res, size_m, vec![1_000.0; n], vec![[6, 0, 0, 0]; n])
+        };
+        let mut inner = flat(33, REGION_SIZE_M);
+        let mut river = Vec::new();
+        let mut last_col: Option<usize> = None;
+        for row in 3..30usize {
+            let col = (16.0 + 5.0 * (row as f64 * 0.45).sin()).round() as usize;
+            let from = last_col.unwrap_or(col);
+            for c in from.min(col)..=from.max(col) {
+                river.push((c, row));
+            }
+            last_col = Some(col);
+        }
+        for &(c, r) in &river {
+            let i = r * 33 + c;
+            inner.elevation_m[i] = 200.0;
+            inner.water_level_m[i] = 210.0;
+            inner.river[i] = crate::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
+        }
+        let g = RegionGrid {
+            spec: RegionSpec {
+                inner_res: 33,
+                apron_res: 257,
+                ..RegionSpec::new(geo_to_render(latlon_to_geo(36.2, -112.1)), YearsBp(0.0), 1)
+            },
+            inner,
+            apron: flat(257, APRON_SIZE_M),
+            boulders: Vec::new(),
+        };
+        (g, river)
+    }
+
+    /// The Grand Canyon bug shots (2026-11-28): at LODs whose quads are wider than a texel, the
+    /// drawn ground at every wet river texel lies at or under its water, so no quad bridges the
+    /// gorge above the river. The fixture creates the hazard: the unlowered corners (the field's
+    /// own heights) bridge the gorge at most of those texels. LOD 15 (one-texel quads) needs no
+    /// floor and has none.
+    #[test]
+    fn coarse_quads_never_bridge_a_gorge_over_its_river() {
+        let s = LodSettings::region();
+        let (g, river) = gorge();
+        let texel = g.inner.spacing_m();
+        let half = g.inner.size_m / 2.0;
+        for lod in [15u32, 16, 17, 18] {
+            let step = 1u32 << lod;
+            let span = s.finest_quad_m() * f64::from(step);
+            let root = -s.extent_m() / 2.0;
+            let (mut checked, mut bridged) = (0, 0);
+            for &(c, r) in &river {
+                let (x, z) = (c as f64 * texel - half, r as f64 * texel - half);
+                if blend_weight(&g, x, z) > 0.0 {
+                    continue;
+                }
+                checked += 1;
+                let level = g.inner.water_level_m[r * 33 + c];
+                let drawn = drawn_ground_m(&g, &s, x, z, lod);
+                assert!(
+                    drawn <= level,
+                    "LOD {lod}: ground drawn at {drawn} m over the river's {level} m at texel ({c}, {r})"
+                );
+                // The same quad over the field's own corner heights.
+                let (i, j) = (((x - root) / span).floor(), ((z - root) / span).floor());
+                let corner = |di: f64, dj: f64| {
+                    blended_height_m(&g, root + (i + di) * span, root + (j + dj) * span)
+                };
+                let highest = [
+                    corner(0.0, 0.0),
+                    corner(1.0, 0.0),
+                    corner(0.0, 1.0),
+                    corner(1.0, 1.0),
+                ]
+                .into_iter()
+                .fold(f32::MIN, f32::max);
+                if highest > level {
+                    bridged += 1;
+                }
+            }
+            assert!(checked > 20, "LOD {lod}: {checked} river texels checked");
+            if lod >= 16 {
+                assert!(
+                    bridged * 2 > checked,
+                    "LOD {lod}: the unlowered quads bridge only {bridged} of {checked}"
+                );
+            }
+        }
+    }
+
+    /// Away from rivers, and at quads no wider than a texel, a vertex is the blended height plus
+    /// its relief, exactly as before; near a river at a coarse LOD it is the river's ground.
+    #[test]
+    fn floors_lower_only_coarse_vertices_near_rivers() {
+        let s = LodSettings::region();
+        let (g, _) = gorge();
+        let centre = s.centre_cells();
+        let (mut lowered, mut kept) = (0, 0);
+        for lod in [12u32, 15, 17] {
+            for k in 0..40u32 {
+                let cell = [
+                    (centre - (1 << 19) + k * (1 << 15) * 3 / 2) >> lod << lod,
+                    (centre - (1 << 19) + k * 23_456) >> lod << lod,
+                ];
+                let (x, z) = local(&s, cell);
+                if blend_weight(&g, x, z) > 0.0 {
+                    continue;
+                }
+                let plain = blended_height_m(&g, x, z);
+                let floor = super::super::river_floor::river_floor_m(&g.inner, &s, cell, lod);
+                let got = vertex_ground_m(&g, &s, cell, lod);
+                if lod <= 15 || floor == super::super::river_floor::RIVER_FLOOR_NONE {
+                    assert_eq!(got, plain, "LOD {lod} at {cell:?}: unchanged");
+                    kept += 1;
+                } else {
+                    assert_eq!(got, plain.min(floor), "LOD {lod} at {cell:?}: on the floor");
+                    lowered += usize::from(floor < plain);
+                }
+            }
+        }
+        assert!(lowered > 3 && kept > 30, "{lowered} lowered, {kept} kept");
     }
 
     /// Inside a quad the ground lies on its two triangles, split on the `(i, j)–(i+1, j+1)`

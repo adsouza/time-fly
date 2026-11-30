@@ -9,7 +9,7 @@
 //! | binding | resource |
 //! |---|---|
 //! | 100 | read-only storage buffer: [`TerrainParams`] then [`PatchInstance`]s, indexed by `MeshTag` |
-//! | 101, 102 | inner and apron heights, `R32Float`, read with `textureLoad` |
+//! | 101, 102 | inner and apron heights, `R32Float`, read with `textureLoad`; mips 1 and up hold river floors ([`height_image`]) |
 //! | 103, 104 | inner and apron surface codes, `Rgba8Unorm` (`Field::surface`), `textureLoad` |
 //! | 105 | the palette, `Rgba8UnormSrgb` ([`palette_texels`]: ground, canopy, rock per era and biome) |
 //! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
@@ -48,6 +48,7 @@ use bevy::shader::ShaderRef;
 use bytemuck::{Pod, Zeroable};
 use timefly_core::geo::RenderDir;
 use timefly_core::globe::EARTH_RADIUS_KM;
+use timefly_core::terrain::river_floor::river_floor_levels;
 use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 use timefly_core::worldgen::biome::{
     BiomeClass, VegetationEra, palette, rock_exposure, sand_sea_weight,
@@ -464,16 +465,25 @@ pub(super) fn write_patch_slots(slots: &mut [u8], instances: &[PatchInstance], p
 }
 
 /// A field's heights as an `R32Float` texture: texel `(col, row)` is field column `col`, row
-/// `row` (row 0 north). Render-world only: the CPU copy stays in the region grid.
+/// `row` (row 0 north). Mips `1..=floor(log2(res))` hold the field's river floors, not
+/// downsampled heights ([`river_floor_levels`]): the vertex stage lowers coarse vertices onto
+/// them, and nothing samples this texture with a filter. Render-world only: the CPU copy stays
+/// in the region grid.
 pub fn height_image(field: &Field) -> Image {
-    let bytes: Vec<u8> = bytemuck::cast_slice(&field.elevation_m).to_vec();
-    Image::new(
+    let levels = river_floor_levels(field);
+    let mut texels = field.elevation_m.clone();
+    for level in &levels {
+        texels.extend_from_slice(level);
+    }
+    let mut image = Image::new_uninit(
         field_extent(field),
         TextureDimension::D2,
-        bytes,
         TextureFormat::R32Float,
         RenderAssetUsages::RENDER_WORLD,
-    )
+    );
+    image.data = Some(bytemuck::cast_slice(&texels).to_vec());
+    image.texture_descriptor.mip_level_count = 1 + levels.len() as u32;
+    image
 }
 
 /// A field's surface codes (`[biome, era, ice × 255, shore]`) as an `Rgba8Unorm` texture,
@@ -1350,6 +1360,9 @@ mod tests {
         let h = height_image(&f);
         assert_eq!(h.texture_descriptor.format, TextureFormat::R32Float);
         assert_eq!(h.size(), UVec2::new(5, 5));
+        // 5 texels: mips 1 (2 × 2) and 2 (1 × 1) after the heights, all river floors (none).
+        assert_eq!(h.texture_descriptor.mip_level_count, 3);
+        assert_eq!(h.data.as_ref().unwrap().len(), (25 + 4 + 1) * 4);
         let data = h.data.as_ref().unwrap();
         // Texel (col 3, row 2) is elevation index 2 × 5 + 3.
         let at = (2 * 5 + 3) * 4;

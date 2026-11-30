@@ -736,7 +736,7 @@ fn the_water_texture_rebuilds_blended_water() {
 /// What one upload costs: the eight field textures' bytes, as `field_texture_bytes` reports them
 /// (and the scene logs at `debug`). At the standard resolutions that is 28 B a texel over
 /// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
-/// 5.0 MiB (M3: 10.0 MiB in all).
+/// 5.0 MiB (M3: 10.0 MiB in all), plus the heights' river-floor mips: 436,906 texels, 1.7 MiB.
 #[test]
 fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::worldgen::{APRON_RES, REGION_RES};
@@ -757,11 +757,18 @@ fn the_field_textures_cost_28_bytes_a_texel() {
     .map(|h| images.get(*h).unwrap().data.as_ref().unwrap().len())
     .sum();
     assert_eq!(uploaded, field_texture_bytes(&grid));
-    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 28);
+    // River-floor mips: 16² + 8² + 4² + 2² + 1 for 33 texels, 8² + 4² + 2² + 1 for 17.
+    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 28 + (341 + 85) * 4);
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);
     assert_eq!(texels * material::WATER_TEXEL_BYTES, 21_020_704);
     assert_eq!(texels * 28, 36_786_232);
+    let floors = |res: u32| {
+        (1..=res.ilog2())
+            .map(|j| ((res >> j) as usize).pow(2))
+            .sum::<usize>()
+    };
+    assert_eq!(floors(REGION_RES) + floors(APRON_RES), 349_525 + 87_381);
 }
 
 /// The ecology textures (M4 Task 3) carry the grid's ecology bytes and bind at 107 and 108 for

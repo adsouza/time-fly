@@ -242,6 +242,69 @@ fn vertex_height(
     );
 }
 
+// `river_floor::RIVER_FLOOR_NONE`: no wet river texel (f32::MAX, finite).
+const RIVER_FLOOR_NONE: f32 = 3.40282347e38;
+
+// `river_floor_m`: the river floor of a LOD `lod` vertex at `cell`, the least of the inner
+// height texture's mip-`j` texels (mips 1 and up hold the floors, `height_image`) in cells
+// {n − 1, n}² with j = lod − log2(texel cells) and n = floor((cell − start) / 2^lod). A cell
+// past the mip's last that still starts inside the field is the last; one starting outside
+// holds nothing. None where the quad is no wider than a texel.
+fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> f32 {
+    let f = field_cells(params, params.inner);
+    if f.y <= 0 {
+        return RIVER_FLOOR_NONE;
+    }
+    let per = u32(f.y);
+    if (per & (per - 1u)) != 0u {
+        return RIVER_FLOOR_NONE;
+    }
+    let shift = countTrailingZeros(per);
+    if lod <= shift {
+        return RIVER_FLOOR_NONE;
+    }
+    let j = lod - shift;
+    if j >= textureNumLevels(inner) {
+        return RIVER_FLOOR_NONE;
+    }
+    let res = i32(params.inner.z);
+    let last = (res >> j) - 1;
+    // An arithmetic shift: floor division of the signed offset.
+    let n = (vec2<i32>(cell) - vec2<i32>(f.x)) >> vec2<u32>(lod);
+    var least = RIVER_FLOOR_NONE;
+    for (var dy = -1; dy <= 0; dy += 1) {
+        for (var dx = -1; dx <= 0; dx += 1) {
+            let m = n + vec2<i32>(dx, dy);
+            if all(m >= vec2<i32>(0)) && all((m << vec2<u32>(j)) < vec2<i32>(res)) {
+                least = min(least, textureLoad(inner, min(m, vec2<i32>(last)), i32(j)).r);
+            }
+        }
+    }
+    return least;
+}
+
+// A vertex's blended height `h` lowered onto its river floors (timefly_core::terrain::
+// river_floor): its own LOD's at its cell, blended by the morph factor into the next LOD's at the
+// cell it slides to, as `own (1 − k) + next k` so k = 0 and k = 1 give each exactly and a fully
+// morphed vertex matches the coarser patch beside it.
+fn river_lowered(
+    inner: texture_2d<f32>,
+    params: TerrainParams,
+    h: f32,
+    cell: vec2<u32>,
+    grid_index: vec2<u32>,
+    inst: PatchInstance,
+    k: f32,
+) -> f32 {
+    let own = min(h, river_floor(inner, params, cell, inst.cells.z));
+    if k <= 0.0 {
+        return own;
+    }
+    let slid = cell - (grid_index & vec2<u32>(1u)) * inst.cells.w;
+    let next = min(h, river_floor(inner, params, slid, inst.cells.z + 1u));
+    return own * (1.0 - k) + next * k;
+}
+
 // The ecology field's roughness and water fade (bytes 2 and 3) of one field at texel coordinate
 // `at`, bilinear and clamped as `field_height_at` reads heights.
 fn field_ecology_at(tex: texture_2d<f32>, field: vec4<f32>, at: vec2<f32>) -> vec2<f32> {
@@ -602,7 +665,11 @@ fn cdlod_vertex(
         ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
     }
-    let h = vertex_height(inner, apron, params, m.cell, m.slide) + relief;
+    let ground = river_lowered(
+        inner, params, vertex_height(inner, apron, params, m.cell, m.slide), m.cell, grid_index, inst,
+        m.k,
+    );
+    let h = ground + relief;
     let d = m.xz - params.camera.xz;
     let drop = dot(d, d) / (2.0 * params.lattice.z);
     let anchor = camera_anchor(params);
