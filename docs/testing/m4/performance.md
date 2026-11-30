@@ -586,3 +586,79 @@ so the frame time is the GPU's.
    - Fixed: `fly_step`'s substeps are descent-aware. They are long down to the low band's top,
      short from there to the floor, and only horizontal after, each phase sized by its own distance.
      The test now passes.
+
+### Pre-review fix round, ruling R13-1: the Amazon canopy's foliage cost
+
+**Method.** As above: `region_tour <out> 2560x1440 -3.5,-62,0 <prefix> skimtime <AGL> --offscreen`,
+release, one variant per scratch build. Each variant is the tree with one change, built, copied out,
+and reverted with `git checkout`; nothing here is committed. Each figure is the frame median over
+30 s (ms). A frame is GPU-bound wherever the GPU timer reads "no readings"; where it has readings,
+the GPU median is given instead (marked GPU). The gate is ≤ 16.67 ms at 20–100 m.
+
+**Splitting the cost first** (what each candidate can save):
+
+| Variant | 20 m | 40 m | 60 m | What it isolates |
+|---|---|---|---|---|
+| As built | 24.8, 24.9 | 26.4, 27.8 | 28.3–28.8 | — |
+| No trees (tree cap 1) | 17.1 (a hitch; GPU no readings) | GPU 12.51 | GPU 12.39 | the scene without trees |
+| Foliage lit flat (no `apply_pbr_lighting`) | 19.4 | — | 22.6 | the PBR lighting: about 5–6 ms |
+| Foliage returns after its coverage (no shading at all) | GPU 14.31 | GPU 15.39 | 17.2 | coverage and rasterisation of every layer: about 2–5 ms over the scene |
+
+So the trees cost about 16 ms at 60 m:
+
+- about 2–5 ms is rasterising and computing coverage for every foliage layer;
+- about 11–12 ms is shading the fragments that survive coverage, every layer: the albedo, Bevy's
+  `pbr_input_from_standard_material`, the PBR lighting, fog.
+
+**(a) A depth prepass for the masked foliage.** It would shade each pixel once. Its floor is the
+coverage-only row, 14–17 ms at 20–60 m, plus one shaded layer (about 1–2 ms full screen): about
+16–19 ms. That is borderline at 60 m on its own, and it would reach the gate combined with (b).
+**Not built in this round**, for two reasons:
+
+1. Bevy 0.20's forward pass keeps `GreaterEqual` with a depth prepass. Saving the shading needs
+   the foliage's main pipeline at `Equal`, with no depth write and no discard.
+2. Bevy's camera prepass is all or nothing (`DepthPrepass` on the region camera). Every other
+   material in the region was built prepass-free and relies on it:
+   - the terrain's prepass shader is the shadow pass's, and its relief would have to match the
+     main pass bit for bit or the terrain gets holes;
+   - the sea pulls its depth in the main pass only;
+   - the dragonfly and the scatter opt out.
+
+   The alternative, a second depth-only foliage material in the opaque phase, needs a second
+   draw entity per instance, because Bevy 0.20 keeps one material per entity. That doubles the
+   ~14,000 slot entities.
+
+Either is a render change of its own (see the report's recommendation), with the
+holes and halos that ruling R13-1 warned of to test.
+
+**(b) Crown-card economy and (c) a shorter tree full-mesh range** (scratch builds; trees drawn in
+brackets):
+
+| Variant | 20 m | 40 m | 60 m | 100 m | Visible |
+|---|---|---|---|---|---|
+| As built: 14 cards per lobe, full mesh to 150 m | 24.8 | 26.4–27.8 | 28.8 | — | — |
+| (b) 7 cards per lobe | 19.4 | — | 25.2 | — | crowns thinner (same count, 14,587) |
+| (c) full mesh to 60 m | 23.0 | — | 18.4 | — | see below (7,046–7,721) |
+| (c) full mesh to 90 m, with (b) | 19.2 | 24.4 | 26.2 | 18.0 | (10,713–11,445) |
+| (b) + (c) 60 m | 17.4 | 27.4, 28.7 | 19.0 | GPU 14.19 | see below |
+| (b) 5 cards + (c) 60 m | 16.8 | 27.5 | 19.5 | GPU 14.43 | |
+| (b) + (c) 60 m + the low LOD's crown 3 → 2 upright cards | 17.0 | 23.5 | GPU 16.43 | GPU 13.63 | **visible loss** |
+
+- **No combination reaches ≤ 16.67 ms at 40 m.** The best, the last row, still reads 23.5 ms
+  there. At 20–40 m the camera sits in or just over the tallest crowns (15–40 m rainforest trees),
+  and the nearest crowns' cards fill the screen in many layers. The foliage fade only removes cards
+  within 0.3–1.5 m of the camera.
+- **Shortening the full-mesh range loses visibly.** `thin_start_m` keys each class's thinning start
+  to its full-mesh range, so (c) also halves the trees drawn (14,600 → 7,000). The 60 m renders
+  show:
+  - a sparse forest with gaps, trunks and ground showing through;
+  - boxy low-LOD card crowns from about 60 m out;
+  - a bare horizon where the as-built canopy is closed.
+
+  The renders: `renders/t13-amazon-60m-before.png` (as built) and
+  `renders/t13-amazon-60m-after-rejected.png` (the best combination, the last row).
+- **The 20 m renders are not informative.** `renders/t13-amazon-20m-*` place the static camera
+  inside a crown: both are a screen of near cards and the view-capsule tunnel.
+- **Nothing is committed for R13-1.** The best measured combination misses the gate at 40 m and
+  shows a visible loss at 60 m, so ruling R13-1's "no visible loss" rules it out. Caps and ranges
+  are unchanged from the Global Constraints.
