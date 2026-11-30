@@ -1026,3 +1026,36 @@ recorded earlier in this file.
   controller may move the delay within 1–2 s.
 - The line replaces "Descending..." (delay 1.0 s) while shown, so a hold between 1.0 and 1.5 s
   still shows "Descending..." first and the line takes its place at 1.5 s.
+
+## Task 14: the Amazon on the final code (ruling R13d-1)
+
+**Method.** The same as Task 13d's gate: `region_tour <out> 2560x1440 -3.5,-62,0 <prefix> skimtime
+<AGL> --offscreen`, release, 30 s timed, Apple M4, the same asset root, a fresh `TIMEFLY_LOG_DIR`
+per run, `--noise=` unpinned (the dynamic ladder: noise first, then render scale). One warm-up run
+(40 m, discarded; it read 16.73 ms, GPU 14.47) before the four timed runs. The build is `695c3d4`
+(the head of the branch before Task 14's documentation commits), release, stamped in every
+session log (`build: … (695c3d4, release, aarch64-apple-darwin; …)`); the binary was copied out of
+the shared target directory first. Run order: 40 m, 100 m, 40 m, 100 m.
+
+**Every run's frame median is the display's 60 Hz pace** (16.68–16.75 ms), so by R13d-1 the GPU
+median decides.
+
+| AGL | Run | Frame median / p95 / worst (ms) | GPU median / p95 / worst (ms) | `region tour noise:` | `region tour scale:` |
+|---|---|---|---|---|---|
+| 40 m | 1 | 16.72 / 19.51 / 41.06 | **14.71** / 16.41 / 17.28 (1,154 frames) | mode adaptive, simplified 100% of timed frames, mean reduction 1.00, 0 switches | mode dynamic, min 0.80, median 0.80, max 0.95, 3 switches |
+| 40 m | 2 | 16.74 / 19.40 / 22.22 | **14.77** / 16.50 / 20.93 (656 frames) | mode adaptive, simplified 100% of timed frames, mean reduction 1.00, 0 switches | mode dynamic, min 0.80, median 0.85, max 0.95, 3 switches |
+| 100 m | 1 | 16.68 / 19.27 / 24.63 | **15.04** / 15.98 / 16.61 (1,273 frames) | mode adaptive, simplified 100% of timed frames, mean reduction 1.00, 0 switches | mode dynamic, min 0.85, median 0.85, max 0.95, 2 switches |
+| 100 m | 2 | 16.75 / 19.16 / 41.55 | **15.79** / 17.18 / 17.87 (1,632 frames) | mode adaptive, simplified 100% of timed frames, mean reduction 1.00, 0 switches | mode dynamic, min 0.85, median 0.85, max 0.90, 1 switches |
+
+- **The gate holds on the final code:** all four GPU medians are under 16.67 ms (14.71–15.79),
+  at a render scale of 0.80–0.85 (median), with the noise simplified for the whole timed window.
+  Task 13d's round 4 on `9c5a81e` read 13.19 / 13.29 ms GPU at 40 m and 13.89 / 13.45 at 100 m,
+  at 0.75 and 0.80–0.90: this session's GPU medians are 1.4–2.3 ms higher and its settled scales
+  one step higher (the ladder aims at the budget, so a higher scale at a higher GPU time is the
+  same load), within the session-to-session spread that 13d saw between its own rounds (Boreal's GPU
+  read 9.4 in round 4 and 12.2 in round 1 on the same binaries).
+- The 40 m runs' worst GPU frames (17.3 and 20.9 ms) and the frame worsts (22–42 ms) are the
+  settle at the start of the timed window (the scale's switches), as in 13d. The p95 frame time of
+  about 19.2–19.5 ms is the display's pacing, not GPU load (the GPU p95 is 16.0–17.2 ms).
+- The session was display-paced throughout, as 13d's fix round was; the shown-window, display-paced
+  journey bench is the owner's (`chrome-bench.md`, "Before merging").
