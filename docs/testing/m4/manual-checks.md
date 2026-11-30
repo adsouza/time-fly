@@ -127,7 +127,7 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
 ## 8. Render scale and noise simplification (Task 13d; `t13d-*`)
 
 - [ ] **Fly low over the Amazon** (the frame rate drops below 60 on slower GPUs; on the M4 it
-  settles about 0.70 to 0.90). The HUD shows `Simplified noise` and `Render scale NN%`. Judge the
+  settles at about 0.70 to 0.90, and at 0.80 to 0.85 at 40 m and 100 m in Task 14's re-measure). The HUD shows `Simplified noise` and `Render scale NN%`. Judge the
   softness against `t13d-amazon-20m-full-crop` and `-s075-crop`, and `t13d-amazon-60m-full-crop`
   against `-s080-crop` (1:1 pixels).
 - [ ] **The plants' dithered fade coarsens into a visible dot pattern at 0.75 to 0.80 scale**
@@ -154,8 +154,8 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
 
 ## 10. The "Reconstructing ..." line (Task 13b)
 
-- [ ] **A long cloud hold shows one centred line**, "Reconstructing the world as it was 21,000
-  years ago…", after about 1.5 s: use a `[` or `]` snapshot step into a region you have not
+- [ ] **A long cloud hold shows one centred line**, "Reconstructing the world as it was 21
+  thousand years ago…", after about 1.5 s: use a `[` or `]` snapshot step into a region you have not
   visited. A quick dive never shows it. The web's check is in `chrome-bench.md` (run 3); keep it.
 - [ ] **At the present** it reads "Reconstructing the world as it is today…". With the embedded fonts (Task 13e) the
   line ends in the real ellipsis character again, which the old font could not draw.
