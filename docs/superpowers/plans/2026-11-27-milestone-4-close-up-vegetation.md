@@ -685,6 +685,29 @@ Owner decision (2026-11-30): "add it to this milestone after the current tasks."
 
 **Commit:** `perf: a dynamic render scale for the 3D scene`. Record the numbers in `docs/testing/m4/performance.md`.
 
+### Task 13e: Embedded UI fonts
+
+Owner decision (2026-11-30, relayed from a side session): queue a font task after Task 13d.
+
+**Why:** the UI draws in Bevy's default FiraMono subset, which has only the 95 ASCII glyphs: "°" needed a drawn stand-in (`DegreeText`) and Task 13b's line had to use "..." for "…" (ruling R13b-2).
+
+**Fonts (SIL OFL), embedded and subset:**
+- **Atkinson Hyperlegible Next**, Regular and Bold: the default for all UI text.
+- **Atkinson Hyperlegible Mono**: the live readouts (fps, window size, polygon count, the noise and scale readouts) only if Next's proportional digits make them jitter as they change; say which you found.
+- **Source Serif 4**, one weight: the narrative lines at ≥ 20 px: "Reconstructing the world…", "Descending...", the slider's era title and the credits headings.
+
+**Steps:**
+- A script (checked in under `tools/`) fetches the upstream releases and subsets them to Latin plus accents plus `° … – ×` (and anything else a drawn string needs). Record the upstream versions and URLs.
+- Embed with `embedded_asset!` / `include_bytes!`, native and web alike (no system font packaging).
+- `credits.txt` names each font, and the OFL text ships with them.
+- A glyph-coverage test over every string the UI draws (static strings and the formatters' outputs over their ranges, e.g. `format_years_bp`, the HUD readouts), checked against each font's cmap.
+- Remove `DegreeText` and draw "°" as text; restore the real "…" in `reconstruct_text` (undoing R13b-2's workaround) and its ASCII test becomes a glyph-coverage test.
+- Measure the size the fonts add to the native binary and the web package (estimate about 90–140 KB in all) and record it.
+
+**Tests:** the glyph-coverage test; each UI role uses its font (default, readout, narrative); the existing UI tests stay green; the shader and render tests are unaffected.
+
+**Commit:** `feat: embedded UI fonts with full glyph coverage`.
+
 ### Task 14: Verification, documentation and the spec update
 
 **Files:**
