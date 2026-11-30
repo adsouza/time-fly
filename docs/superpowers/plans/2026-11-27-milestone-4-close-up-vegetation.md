@@ -698,11 +698,11 @@ Owner decision (2026-11-30, relayed from a side session): queue a font task afte
 
 **Steps:**
 - A script (checked in under `tools/`) fetches the upstream releases and subsets them to Latin plus accents plus `° … – ×` (and anything else a drawn string needs). Record the upstream versions and URLs.
-- Embed with `embedded_asset!` / `include_bytes!`, native and web alike (no system font packaging).
+- Embed with `embedded_asset!` / `include_bytes!`, native and web alike: the same path on wasm, no web-only HTTP font loader, so the web never flashes a fallback font at startup (owner follow-up). No system font packaging.
 - `credits.txt` names each font, and the OFL text ships with them.
 - A glyph-coverage test over every string the UI draws (static strings and the formatters' outputs over their ranges, e.g. `format_years_bp`, the HUD readouts), checked against each font's cmap.
 - Remove `DegreeText` and draw "°" as text; restore the real "…" in `reconstruct_text` (undoing R13b-2's workaround) and its ASCII test becomes a glyph-coverage test.
-- Measure the size the fonts add to the native binary and the web package (estimate about 90–140 KB in all) and record it.
+- Measure the size the fonts add (estimate about 90–140 KB in all) and record it: the native binary delta, and the `.wasm` before and after, raw and compressed (brotli and gzip). Check whether the web package's server serves `.wasm` compressed (`Content-Encoding`), and note it if not.
 
 **Tests:** the glyph-coverage test; each UI role uses its font (default, readout, narrative); the existing UI tests stay green; the shader and render tests are unaffected.
 
