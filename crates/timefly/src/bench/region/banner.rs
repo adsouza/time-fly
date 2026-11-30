@@ -8,7 +8,9 @@
 use bevy::prelude::*;
 use timefly_core::deep_time::{YearsBp, format_years_bp};
 
-use super::{BenchRegion, CYCLE_REGION, RegionBench, SCRIPT_SECS, Segment, Stage, stop_count};
+use super::{
+    BenchRegion, PathKind, RegionBench, SCRIPT_SECS, Segment, Stage, cycle_region_name, stop_count,
+};
 
 /// The banner's root node.
 #[derive(Component)]
@@ -64,14 +66,24 @@ fn stop(region: usize, regions: &[BenchRegion]) -> String {
     )
 }
 
-/// The banner's lines for `key` in a run over `regions`: the main line and the optional second
-/// one.
+/// The banner's lines for `key` in a region bench run over `regions`: the main line and the
+/// optional second one.
 pub fn banner_lines(key: BannerKey, regions: &[BenchRegion]) -> (String, Option<String>) {
+    banner_lines_for(key, regions, PathKind::High)
+}
+
+/// [`banner_lines`] for a bench flying `path`: its segments' labels, its memory cycles' region
+/// and its name (`Low-flight bench finished: PASS`).
+pub fn banner_lines_for(
+    key: BannerKey,
+    regions: &[BenchRegion],
+    path: PathKind,
+) -> (String, Option<String>) {
     match key {
         BannerKey::Next(region) => (format!("Next: {}", stop(region, regions)), None),
         BannerKey::In(region, segment) => (
             stop(region, regions),
-            segment.map(|s| s.label().to_string()),
+            segment.map(|s| s.label_for(path).to_string()),
         ),
         BannerKey::Pan(region) => (
             format!(
@@ -86,17 +98,23 @@ pub fn banner_lines(key: BannerKey, regions: &[BenchRegion]) -> (String, Option<
             )),
         ),
         BannerKey::Cycle(cycle, cycles) => (
-            format!("Memory cycles · {CYCLE_REGION} · {} of {cycles}", cycle + 1),
-            None,
-        ),
-        BannerKey::Summary => ("Writing the summary".to_string(), None),
-        BannerKey::Finished(pass) => (
             format!(
-                "Region bench finished: {}",
-                if pass { "PASS" } else { "FAIL" }
+                "Memory cycles · {} · {} of {cycles}",
+                cycle_region_name(path),
+                cycle + 1
             ),
             None,
         ),
+        BannerKey::Summary => ("Writing the summary".to_string(), None),
+        BannerKey::Finished(pass) => {
+            let name = path.bench_name();
+            let mut name = name.to_string();
+            name[..1].make_ascii_uppercase();
+            (
+                format!("{name} finished: {}", if pass { "PASS" } else { "FAIL" }),
+                None,
+            )
+        }
     }
 }
 
@@ -198,7 +216,7 @@ pub(super) fn update_banner(
     if *shown == Some(key) {
         return;
     }
-    let (line, second) = banner_lines(key, bench.regions());
+    let (line, second) = banner_lines_for(key, bench.regions(), bench.config.path);
     for mut text in &mut main {
         text.0.clone_from(&line);
     }
@@ -310,6 +328,34 @@ mod tests {
             banner_lines(BannerKey::In(0, None), &BENCH_REGIONS)
                 .0
                 .contains(&format_years_bp(YearsBp(250.0e6)))
+        );
+    }
+
+    /// M4 Task 13: the low-flight bench's banner names its segments, its cycles' region and
+    /// itself.
+    #[test]
+    fn the_low_flight_banner_names_its_segments_and_itself() {
+        use crate::bench::region::LOW_FLIGHT_REGIONS;
+        let low = |key| banner_lines_for(key, &LOW_FLIGHT_REGIONS, PathKind::Low);
+        assert_eq!(
+            low(BannerKey::In(4, Some(Segment::Climb))),
+            (
+                "Carboniferous swamp · 310 million years ago · 5 of 6".to_string(),
+                Some("skim".to_string())
+            )
+        );
+        let labels: Vec<_> = Segment::ALL
+            .iter()
+            .map(|s| s.label_for(PathKind::Low))
+            .collect();
+        assert_eq!(labels, ["descend", "skim", "weave", "treetop", "climb"]);
+        assert_eq!(
+            low(BannerKey::Cycle(0, 10)).0,
+            "Memory cycles · Boreal Finland · 1 of 10"
+        );
+        assert_eq!(
+            low(BannerKey::Finished(true)).0,
+            "Low-flight bench finished: PASS"
         );
     }
 

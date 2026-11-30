@@ -439,10 +439,44 @@ pub fn fly_step_reporting(
         yaw,
         pitch,
         velocity,
-        agl,
+        ..
     } = fly_wish(&state, &input, &surface_m);
+    let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, surface_m, obstacles);
+    (
+        FlyState {
+            yaw,
+            pitch,
+            ..moved
+        },
+        bumped,
+    )
+}
+
+/// The moving half of [`fly_step`] (its sweep): the fly moved at `velocity` (region-local m/s,
+/// plus any bounce it carries) for `dt_s` seconds over `surface_m`, in substeps floored at
+/// [`FLY_CLEARANCE_M`] and pushed out of `obstacles` (the module docs' rules), and the bounce it
+/// started, if any. The heading and pitch are left as they are. A scripted driver (the
+/// low-flight bench, M4 Task 13) moves the fly with it too, so its path never passes through a
+/// trunk or a boulder.
+///
+/// **Descent-aware substeps** (M4 Task 13, F1 review): a step that descends into the low band
+/// (or among obstacles) from above it takes long substeps down to the top of that band (the
+/// higher of [`LOW_SUBSTEP_AGL_M`] over the surface under its start and its end and the
+/// highest obstacle's top) and the short ones only below, so the 1,024-substep cap applies to
+/// the part near the ground: a 0.5 s hitch frame's fast descent from 1 km no longer steps over
+/// a boulder's flank.
+pub fn sweep_fly(
+    state: FlyState,
+    velocity: DVec3,
+    dt_s: f32,
+    confined: bool,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> (FlyState, Option<FlyBumped>) {
+    let dt = if dt_s.is_finite() { dt_s.max(0.0) } else { 0.0 };
     let mut velocity = velocity;
     let p = state.pos_m;
+    let agl = (p.y - surface_m(p.x, p.z)) as f32;
 
     // One bounce per push (ruling R11-2): re-armed once the keys stop pushing into the last
     // bounce's normal.
@@ -454,29 +488,64 @@ pub fn fly_step_reporting(
     // is never stepped over; else long, each still floored.
     let mut bounce = state.bounce.as_dvec3();
     let mut since = state.since_bounce_s;
-    let descent = (velocity.y.min(0.0) + bounce.y.min(0.0)) * f64::from(dt);
-    let among = obstacles
+    let sink = velocity.y.min(0.0) + bounce.y.min(0.0);
+    let descent = sink * f64::from(dt);
+    let obstacle_top = obstacles
         .iter()
-        .any(|o| o.top_m() + f64::from(FLY_RADIUS_M) >= p.y + descent);
+        .map(|o| o.top_m() + f64::from(FLY_RADIUS_M))
+        .fold(f64::NEG_INFINITY, f64::max);
+    let among = obstacle_top >= p.y + descent;
     let low = f64::from(agl) + descent < f64::from(LOW_SUBSTEP_AGL_M) || among;
-    let reach = (velocity.length() + bounce.length()) * f64::from(dt);
-    let reach = if low {
-        reach
+    // The substeps' phases, each `(seconds, longest substep)`: long above the low band, short in
+    // it. A descent from above the band (and every obstacle) reaches it after `band_s` and the
+    // floor after `floor_s`; each phase's substeps follow the distance moved in it (after the
+    // floor, only the horizontal motion), so a fast drop's few metres near the ground get the
+    // short substeps whatever it covered above.
+    let horizontal = velocity.xz().length() + bounce.length();
+    let long = f64::from(MAX_SUBSTEP_M);
+    let short = f64::from(LOW_SUBSTEP_M);
+    let phases: [(f32, f64, f64); 3] = if !low {
+        [
+            (dt, horizontal * f64::from(dt), long),
+            (0.0, 0.0, short),
+            (0.0, 0.0, short),
+        ]
+    } else if sink < 0.0 {
+        let end = p + (velocity + bounce) * f64::from(dt);
+        let (under, under_end) = (surface_m(p.x, p.z), surface_m(end.x, end.z));
+        let band_top = (under.max(under_end) + f64::from(LOW_SUBSTEP_AGL_M)).max(obstacle_top);
+        let floor = under.min(under_end) + f64::from(FLY_CLEARANCE_M);
+        let whole = f64::from(dt);
+        let band_s = ((p.y - band_top) / -sink).clamp(0.0, whole);
+        let floor_s = ((p.y - floor) / -sink).clamp(band_s, whole);
+        let speed = horizontal - sink;
+        let (band, floor) = (band_s as f32, floor_s as f32);
+        [
+            (band, speed * band_s, long),
+            (floor - band, speed * (floor_s - band_s), short),
+            (dt - floor, horizontal * (whole - floor_s), short),
+        ]
     } else {
-        (velocity.xz().length() + bounce.length()) * f64::from(dt)
+        let reach = (velocity.length() + bounce.length()) * f64::from(dt);
+        [(dt, reach, short), (0.0, 0.0, short), (0.0, 0.0, short)]
     };
-    let longest = f64::from(if low { LOW_SUBSTEP_M } else { MAX_SUBSTEP_M });
-    let substeps = (reach / longest).ceil().clamp(1.0, 1_024.0) as u32;
-    let h = dt / substeps as f32;
+    let steps = phases
+        .into_iter()
+        .filter(|&(secs, _, _)| secs > 0.0)
+        .flat_map(|(secs, reach, longest)| {
+            let n = (reach / longest).ceil().clamp(1.0, 1_024.0) as u32;
+            (0..n).map(move |_| secs / n as f32)
+        });
+    let steps: Vec<f32> = if dt > 0.0 { steps.collect() } else { vec![0.0] };
     let radius = f64::from(FLY_RADIUS_M);
     let floor_at = |q: DVec3| surface_m(q.x, q.z) + f64::from(FLY_CLEARANCE_M);
     let mut pos = p;
     let mut bumped = None;
-    for _ in 0..substeps {
+    for h in steps {
         let from = pos;
         let fade = bounce_share(since, since + h);
         let mut next = pos + (velocity + bounce * f64::from(fade)) * f64::from(h);
-        if input.confined {
+        if confined {
             // In f64 (Task 1 minor M1): an axis held at the edge ends exactly on it.
             let to = timefly_core::flight::hop::confine_m(from.xz(), next.xz());
             next.x = to.x;
@@ -536,11 +605,10 @@ pub fn fly_step_reporting(
     (
         FlyState {
             pos_m: pos,
-            yaw,
-            pitch,
             bounce: bounce.as_vec3(),
             since_bounce_s: since.min(BOUNCE_COOLDOWN_S),
             pushing,
+            ..state
         },
         bumped,
     )
@@ -1556,6 +1624,52 @@ mod tests {
                         assert!(bumps <= 1, "{o:?} at {dt} s: {bumps} bounces");
                         assert!(axis_m(&o, s.pos_m) >= 0.35 - 1e-6, "{}", s.pos_m);
                     }
+                }
+            }
+        }
+    }
+
+    /// Task 13 (F1 review): a fast descent in one [`MAX_STEP_S`] hitch frame from about 300 m and
+    /// 1,000 m above the ground onto a boulder is caught where its path first meets the boulder,
+    /// across the boulder's whole catch width: from the crown out to its flank, where the chord
+    /// the path cuts through it is shorter than an even share of the step under the 1,024-substep
+    /// cap. Boulders seated on flat ground, from the smallest field boulder's collider
+    /// (0.3 m × 1.15) to the largest (2.5 m × 1.15).
+    #[test]
+    fn a_hitch_frames_fast_descent_never_tunnels_through_a_boulder() {
+        for agl in [300.0, 1_000.0] {
+            for radius in [0.345, 1.0, 1.84, 2.875] {
+                let boulder = Obstacle::Sphere {
+                    centre_m: DVec3::new(0.0, radius, 0.0),
+                    radius_m: radius as f32,
+                };
+                let catch = radius + R;
+                for share in [0.0, 0.5, 0.9, 0.97, 0.995] {
+                    let d = share * catch;
+                    let s = FlyState {
+                        pos_m: DVec3::new(d, agl, 0.0),
+                        ..default()
+                    };
+                    // The hazard: the step reaches the floor (one unsplit step goes far below).
+                    let wish = fly_wish(&s, &descend(true, MAX_STEP_S), &flat(0.0)).velocity;
+                    assert!(
+                        agl + wish.y * f64::from(MAX_STEP_S) < 0.0,
+                        "{agl} m: {wish}"
+                    );
+                    let next = super::fly_step(s, descend(true, MAX_STEP_S), flat(0.0), &[boulder]);
+                    assert!(
+                        !boulder.holds(next.pos_m, R),
+                        "{agl} m, r {radius}, d {d}: inside at {}",
+                        next.pos_m
+                    );
+                    // Where the path first meets the boulder (its upper surface at this offset).
+                    let first = radius + (catch * catch - d * d).sqrt();
+                    let dx = next.pos_m.x - d;
+                    assert!(
+                        next.pos_m.y >= first - 1e-3 || dx.abs() > 1e-6,
+                        "{agl} m, r {radius}, d {d}: through it to {}",
+                        next.pos_m
+                    );
                 }
             }
         }

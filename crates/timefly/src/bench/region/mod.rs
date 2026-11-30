@@ -68,20 +68,26 @@ use crate::args::RegionArg;
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
-use crate::fly_camera::{FlyState, FlySystems};
+use crate::fly_camera::{FlyState, FlySystems, flight_surface_m};
 use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems};
 use crate::hydro::HydroPassFinished;
+use crate::plants::obstacles::NearObstacles;
+use crate::plants::{PlantMaterial, PlantSettings, PlantTier, PlantTiles, PlantsChanged};
 use crate::region::launch::launch_request;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{
     ActiveRegion, RegionGenerated, RegionLeft, RegionRequested, RegionState, RegionSystems,
 };
+use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::TerrainOptions;
+use crate::terrain::view::RegionCamera;
 use crate::time::GlobeTime;
-pub use path::{BenchPath, Coast, SCRIPT_SECS, Segment};
+pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::GlobeFlight;
+use timefly_core::terrain::LodSettings;
+use timefly_core::vegetation::kinds::SizeClass;
 
 /// A bench region: a name and the launch argument that enters it. With `pan_from_previous`,
 /// the bench reaches it from the previous region by a globe pan ([`pan_globe`]) instead of
@@ -237,13 +243,103 @@ pub const BENCH_REGIONS: [BenchRegion; 9] = [
     },
 ];
 
+/// The low-flight bench's regions (`--low-flight-bench`, M4 Task 13), every flight gated:
+/// - **Boreal Finland** (0 ka): dense conifer forest and lakes; the memory cycles' region
+///   ([`LOW_CYCLE_REGION`]).
+/// - **Amazon** (0 ka): the densest trees, rainforest.
+/// - **Sonoran** (0 ka): hot desert, cacti and the densest boulder fields.
+/// - **Alps scree** (0 ka): alpine ground, scree and boulders on steep slopes.
+/// - **Carboniferous swamp** (310 Ma, era frame): Task 9's coal-swamp point (the plan's 40° N
+///   83° W was open ocean then; ruling R9-3 moved it to land at −13°, −48°).
+/// - **Ice-age Europe** (21 ka): the climate biome's glacial steppe and tundra (Task 4).
+pub const LOW_FLIGHT_REGIONS: [BenchRegion; 6] = [
+    BenchRegion {
+        name: "Boreal Finland",
+        arg: RegionArg {
+            lat_deg: 62.0,
+            lon_deg: 27.0,
+            years: 0.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Amazon",
+        arg: RegionArg {
+            lat_deg: -3.5,
+            lon_deg: -62.0,
+            years: 0.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Sonoran",
+        arg: RegionArg {
+            lat_deg: 32.0,
+            lon_deg: -112.5,
+            years: 0.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Alps scree",
+        arg: RegionArg {
+            lat_deg: 46.5,
+            lon_deg: 8.0,
+            years: 0.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Carboniferous swamp",
+        arg: RegionArg {
+            lat_deg: -13.0,
+            lon_deg: -48.0,
+            years: 310.0e6,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Ice-age Europe",
+        arg: RegionArg {
+            lat_deg: 50.0,
+            lon_deg: 15.0,
+            years: 21_000.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+];
+
+/// The region the low-flight bench's memory cycles and warm-generation gate re-enter: its
+/// first, a dense forest, so each cycle places (and must free) its trees.
+pub const LOW_CYCLE_REGION: &str = "Boreal Finland";
+
 /// The region the memory cycles and the warm-generation gate re-enter (owner decision, R26):
 /// it fetches tiles, so re-entries exercise the tile cache's eviction and refetch.
 pub const CYCLE_REGION: &str = "Himalayas";
 
 /// [`CYCLE_REGION`]'s index in `regions`, if it is there (a single-region run has none).
 pub fn cycle_region(regions: &[BenchRegion]) -> Option<usize> {
-    regions.iter().position(|r| r.name == CYCLE_REGION)
+    cycle_region_named(regions, CYCLE_REGION)
+}
+
+/// The index of the region called `name` in `regions`, if it is there.
+fn cycle_region_named(regions: &[BenchRegion], name: &str) -> Option<usize> {
+    regions.iter().position(|r| r.name == name)
+}
+
+/// The region a bench flying `path` re-enters for its memory cycles: [`CYCLE_REGION`] for the
+/// region bench, [`LOW_CYCLE_REGION`] for the low-flight bench.
+pub fn cycle_region_name(path: PathKind) -> &'static str {
+    match path {
+        PathKind::High => CYCLE_REGION,
+        PathKind::Low => LOW_CYCLE_REGION,
+    }
 }
 
 /// Bench stops: the regions plus the globe pans before panned regions.
@@ -298,6 +394,8 @@ pub struct RegionBenchConfig {
     pub regions: Vec<BenchRegion>,
     /// `--keep-going`: run every stop even after a gate has failed.
     pub keep_going: bool,
+    /// The path flown in each region: the region bench's high path or the low-flight bench's.
+    pub path: PathKind,
 }
 
 impl RegionBenchConfig {
@@ -310,6 +408,25 @@ impl RegionBenchConfig {
             timeout_secs: REGION_TIMEOUT_SECS,
             regions: BENCH_REGIONS.to_vec(),
             keep_going: false,
+            path: PathKind::High,
+        }
+    }
+
+    /// The low-flight bench (`--low-flight-bench`, M4 Task 13): the low path in each of the
+    /// [`LOW_FLIGHT_REGIONS`], then the memory cycles over [`LOW_CYCLE_REGION`].
+    pub fn low_flight(target_fps: u32, exit_when_done: bool) -> Self {
+        RegionBenchConfig {
+            regions: LOW_FLIGHT_REGIONS.to_vec(),
+            path: PathKind::Low,
+            ..RegionBenchConfig::new(target_fps, exit_when_done)
+        }
+    }
+
+    /// The low-flight bench over one region (`--low-flight-bench --region=…`).
+    pub fn low_flight_single(target_fps: u32, exit_when_done: bool, arg: RegionArg) -> Self {
+        RegionBenchConfig {
+            path: PathKind::Low,
+            ..RegionBenchConfig::single(target_fps, exit_when_done, arg)
         }
     }
 
@@ -356,15 +473,26 @@ fn push_dunes_line(out: &mut Vec<String>, game: &Game) {
 /// The summary's line naming what was benched: `regions: all 9` or
 /// `regions: single (LAT, LON at AGE years)`.
 pub fn regions_line(config: &RegionBenchConfig) -> String {
+    let low = config.path == PathKind::Low;
     match config.single_region() {
         Some(a) => format!(
-            "regions: single ({}, {} at {} years)",
-            a.lat_deg, a.lon_deg, a.years
+            "regions: single ({}, {} at {} years){}",
+            a.lat_deg,
+            a.lon_deg,
+            a.years,
+            if low { ", low-flight" } else { "" }
         ),
-        None if config.regions.as_slice() == BENCH_REGIONS => {
+        None if !low && config.regions.as_slice() == BENCH_REGIONS => {
             format!("regions: all {}", BENCH_REGIONS.len())
         }
-        None => format!("regions: {} chosen", config.regions.len()),
+        None if low && config.regions.as_slice() == LOW_FLIGHT_REGIONS => {
+            format!("regions: all {} (low-flight)", LOW_FLIGHT_REGIONS.len())
+        }
+        None => format!(
+            "regions: {} chosen{}",
+            config.regions.len(),
+            if low { ", low-flight" } else { "" }
+        ),
     }
 }
 
@@ -375,6 +503,7 @@ impl Plugin for RegionBenchPlugin {
         app.insert_resource(RegionBench::new(self.0.clone()))
             // Read whether or not the pass and the GPU timer run in this app.
             .add_message::<HydroPassFinished>()
+            .add_message::<PlantsChanged>()
             .init_resource::<GpuBenchmarkScope>()
             .add_message::<GpuFrameMeasured>()
             .add_systems(Startup, banner::spawn_banner)
@@ -478,6 +607,38 @@ struct RegionRun {
     /// The gates the region failed, as the summary's `stopped early` line names them (R11 on the
     /// web included for the first region): any ends the run unless `--keep-going`.
     failed_gates: Vec<String>,
+    /// The plants while flying the path.
+    plants: PlantRun,
+    /// The low path: bounces off trunks and boulders, and the lowest height above the flight
+    /// surface the fly was at.
+    bumps: u32,
+    lowest_agl_m: Option<f64>,
+}
+
+/// What the plants did while a region's path was flown (M4 Task 13; reported, not gated).
+#[derive(Clone, Debug, Default)]
+struct PlantRun {
+    /// Whether the app streams plants at all.
+    streamed: bool,
+    tiles_peak: usize,
+    drawn_peak: [usize; 4],
+    caps_hit: [bool; 4],
+    /// Each flight frame's main-thread placement ([`PlantTiles::place_ms`]) and whole
+    /// streaming ([`PlantTiles::stream_ms`]) times, and the last frame's pool writes (plants'
+    /// and boulders' [`ScatterPoolStats`]), ms.
+    place_ms: Vec<f32>,
+    stream_ms: Vec<f32>,
+    pool_ms: Vec<f32>,
+    /// The most slots the pools wrote in one frame, and that frame's time (ms).
+    slots_peak: usize,
+    slots_peak_frame_ms: f32,
+    /// [`PlantsChanged`] during the path: how many, the first's time into the path (s) and the
+    /// last.
+    settles: u32,
+    first_settle_s: Option<f64>,
+    last_settle: Option<PlantsChanged>,
+    /// Each class's tile placement times (ms), read at the path's end.
+    tile_ms: [Vec<f32>; 4],
 }
 
 /// One enter/leave cycle.
@@ -508,11 +669,14 @@ pub struct RegionBench {
     segment: Segment,
     /// Where the run stopped at its first failed gate, if it did.
     stopped: Option<EarlyStop>,
+    /// The low-flight bench's path (the same in every region), if this run flies it.
+    low: Option<LowPath>,
 }
 
 impl RegionBench {
     pub fn new(config: RegionBenchConfig) -> Self {
         RegionBench {
+            low: (config.path == PathKind::Low).then(LowPath::plan),
             runs: vec![RegionRun::default(); config.regions.len()],
             config,
             stage: Stage::WaitingForGlobe,
@@ -539,7 +703,17 @@ impl RegionBench {
 
     /// The memory cycles' region in this run, if it has one.
     pub fn cycle_region(&self) -> Option<usize> {
-        cycle_region(&self.config.regions)
+        cycle_region_named(&self.config.regions, self.cycle_region_name())
+    }
+
+    /// The name of the region the memory cycles re-enter ([`cycle_region_name`]).
+    pub fn cycle_region_name(&self) -> &'static str {
+        cycle_region_name(self.config.path)
+    }
+
+    /// The bench's name in its titles: `region bench` or `low-flight bench`.
+    pub fn name(&self) -> &'static str {
+        self.config.path.bench_name()
     }
 
     /// The per-region blocks logged so far.
@@ -633,6 +807,19 @@ struct Game<'w, 's> {
     passes: MessageReader<'w, 's, HydroPassFinished>,
     gpu_frames: MessageReader<'w, 's, GpuFrameMeasured>,
     gpu: Option<Res<'w, GpuFrameTime>>,
+    plants: Plants<'w, 's>,
+}
+
+/// What the bench reads about the plants and the low flight (M4 Task 13).
+#[derive(SystemParam)]
+struct Plants<'w, 's> {
+    tiles: Option<Res<'w, PlantTiles>>,
+    settings: Option<Res<'w, PlantSettings>>,
+    plant_pools: Option<Res<'w, ScatterPoolStats<PlantMaterial>>>,
+    boulder_pools: Option<Res<'w, ScatterPoolStats<ScatterMaterial>>>,
+    changed: MessageReader<'w, 's, PlantsChanged>,
+    near: Option<Res<'w, NearObstacles>>,
+    msaa: Query<'w, 's, &'static Msaa, With<RegionCamera>>,
 }
 
 impl Game<'_, '_> {
@@ -695,6 +882,7 @@ fn drive_region_bench(
     let now = game.real.elapsed_secs_f64();
     let frame_ms = game.real.delta_secs() * 1000.0;
     let generated: Vec<RegionGenerated> = game.generated.read().copied().collect();
+    let settled: Vec<PlantsChanged> = game.plants.changed.read().copied().collect();
     *scope = GpuBenchmarkScope::Unmeasured;
     for frame in game.gpu_frames.read() {
         if let GpuBenchmarkScope::Region(region) = frame.scope {
@@ -745,8 +933,11 @@ fn drive_region_bench(
             if game.flying()
                 && let Some(active) = game.region.as_deref()
             {
-                run.path = Some(BenchPath::for_grid(&active.grid));
+                if bench.config.path == PathKind::High {
+                    run.path = Some(BenchPath::for_grid(&active.grid));
+                }
                 bench.stage = Stage::Poised { region, since: now };
+                poise(bench, &game, &mut controls);
             } else if started && game.state() == RegionState::Globe {
                 fail_region(
                     bench,
@@ -796,7 +987,9 @@ fn drive_region_bench(
                     "region bench: flying the path"
                 );
                 bench.stage = Stage::Flying { region, since: now };
-                fly(bench, region, 0.0, &game, &mut controls);
+                fly(bench, region, 0.0, 0.0, &game, &mut controls);
+            } else {
+                poise(bench, &game, &mut controls);
             }
         }
         Stage::Flying { region, since } => {
@@ -810,6 +1003,13 @@ fn drive_region_bench(
                 .unwrap_or(0);
             run.segment_ms[segment].push(frame_ms);
             run.memory_peak = super::max_opt(run.memory_peak, cycle_memory());
+            record_plants(
+                &mut run.plants,
+                &game.plants,
+                &settled,
+                frame_ms,
+                now - since,
+            );
             if !game.flying() {
                 fail_region(
                     bench,
@@ -821,13 +1021,18 @@ fn drive_region_bench(
                     &mut controls,
                 );
             } else if script >= SCRIPT_SECS {
+                if let Some(tiles) = game.plants.tiles.as_deref() {
+                    bench.runs[region].plants.tile_ms =
+                        SizeClass::ALL.map(|c| tiles.tile_place_ms(c).to_vec());
+                }
                 let block = region_block(bench, region, &game, &display);
                 emit(&block);
                 bench.reports.push(block);
                 controls.leave.write(RegionLeft);
                 after_stop(bench, region, now, &game, &display, &mut controls);
             } else {
-                fly(bench, region, script, &game, &mut controls);
+                let dt = game.real.delta_secs();
+                fly(bench, region, script, dt, &game, &mut controls);
             }
         }
         Stage::Leaving { next, cycle, since } => {
@@ -915,6 +1120,7 @@ fn drive_region_bench(
             let failed = (started && game.state() == RegionState::Globe) || now - since > timeout;
             if game.flying() {
                 bench.stage = Stage::CyclePoised { cycle, since: now };
+                poise(bench, &game, &mut controls);
             } else if failed {
                 if let Some(record) = bench.cycles.get_mut(cycle as usize) {
                     record.failed = true;
@@ -930,6 +1136,7 @@ fn drive_region_bench(
             }
         }
         Stage::CyclePoised { cycle, since } => {
+            poise(bench, &game, &mut controls);
             if now - since >= SETTLE_SECS {
                 if let Some(record) = bench.cycles.get_mut(cycle as usize) {
                     record.in_region = cycle_memory();
@@ -978,19 +1185,105 @@ fn start_region(bench: &mut RegionBench, region: usize, now: f64, controls: &mut
     };
 }
 
-/// Puts the camera at the path's pose at `script` seconds.
-fn fly(bench: &RegionBench, region: usize, script: f32, game: &Game, controls: &mut Controls) {
-    let (Some(path), Some(active), Some(fly)) = (
-        bench.runs[region].path.as_ref(),
+/// Puts the fly at the path's pose at `script` seconds: on the high path there; on the low path
+/// moved toward it over the frame's `dt` seconds through `fly_step`'s sweep, against the trunks
+/// and boulders near it ([`path::follow_low_path`]).
+fn fly(
+    bench: &mut RegionBench,
+    region: usize,
+    script: f32,
+    dt: f32,
+    game: &Game,
+    controls: &mut Controls,
+) {
+    let (Some(active), Some(fly)) = (game.region.as_deref(), controls.fly.as_mut()) else {
+        return;
+    };
+    let grid = &active.grid;
+    if let Some(low) = bench.low.as_ref() {
+        let settings = LodSettings::region();
+        let surface = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
+        let near = game.plants.near.as_deref().map_or(&[][..], |n| &n.0);
+        let (next, bump) = if script <= 0.0 {
+            (low.at(0.0, surface), None)
+        } else {
+            path::follow_low_path(low, **fly, script, dt, surface, near)
+        };
+        let run = &mut bench.runs[region];
+        run.bumps += u32::from(bump.is_some());
+        let agl = next.pos_m.y - surface(next.pos_m.x, next.pos_m.z);
+        run.lowest_agl_m = Some(run.lowest_agl_m.map_or(agl, |l| l.min(agl)));
+        **fly = next;
+        return;
+    }
+    let Some(path) = bench.runs[region].path.as_ref() else {
+        return;
+    };
+    **fly = path.at(script, |x, z| {
+        blended_surface_m(grid, f64::from(x), f64::from(z))
+    });
+}
+
+/// On the low path, holds the fly at the path's start (its top, over the region's centre) while
+/// the bench settles in a region or a memory cycle; the high path starts from the region's own
+/// start pose, so nothing is done.
+fn poise(bench: &RegionBench, game: &Game, controls: &mut Controls) {
+    let (Some(low), Some(active), Some(fly)) = (
+        bench.low.as_ref(),
         game.region.as_deref(),
         controls.fly.as_mut(),
     ) else {
         return;
     };
-    let grid = &active.grid;
-    **fly = path.at(script, |x, z| {
-        blended_surface_m(grid, f64::from(x), f64::from(z))
-    });
+    let settings = LodSettings::region();
+    let start = low.at(0.0, |x, z| flight_surface_m(&active.grid, &settings, x, z));
+    if **fly != start {
+        **fly = start;
+    }
+}
+
+/// One flight frame's plant figures into `run` (`since_s` seconds into the path).
+fn record_plants(
+    run: &mut PlantRun,
+    plants: &Plants,
+    settled: &[PlantsChanged],
+    frame_ms: f32,
+    since_s: f64,
+) {
+    let Some(tiles) = plants.tiles.as_deref() else {
+        return;
+    };
+    run.streamed = true;
+    run.tiles_peak = run
+        .tiles_peak
+        .max(tiles.placed().filter(|t| t.shown).count());
+    for class in SizeClass::ALL {
+        let i = class as usize;
+        run.drawn_peak[i] = run.drawn_peak[i].max(tiles.drawn(class));
+        run.caps_hit[i] |= tiles.cap_reached(class);
+    }
+    run.place_ms.push(tiles.place_ms() as f32);
+    run.stream_ms.push(tiles.stream_ms() as f32);
+    let (mut ms, mut slots) = (0.0, 0);
+    if let Some(p) = plants.plant_pools.as_deref() {
+        ms += p.ms;
+        slots += p.slots_visited;
+    }
+    if let Some(p) = plants.boulder_pools.as_deref() {
+        ms += p.ms;
+        slots += p.slots_visited;
+    }
+    run.pool_ms.push(ms as f32);
+    // The pools' stats are last frame's, and this frame's delta is last frame's length.
+    if slots > run.slots_peak {
+        run.slots_peak = slots;
+        run.slots_peak_frame_ms = frame_ms;
+    }
+    for m in settled {
+        run.settles += 1;
+        run.first_settle_s.get_or_insert(since_s);
+        run.last_settle = Some(*m);
+    }
 }
 
 /// Ends a region with a FAIL block and moves on (leaving first if a region is up).
@@ -1200,17 +1493,127 @@ fn r11_line(bench: &RegionBench) -> String {
 /// The cycle region's load-window worst frame (its tiles fetched cold), reported only beside
 /// the R11 gate on the first region.
 fn cycle_region_load_line(bench: &RegionBench) -> String {
+    let name = bench.cycle_region_name();
     let Some(cycled) = bench.cycle_region() else {
-        return format!("{CYCLE_REGION} load-window worst frame (cold tiles): not in this run");
+        return format!("{name} load-window worst frame (cold tiles): not in this run");
     };
     let run = &bench.runs[cycled];
     if run.load_ms.is_empty() {
-        return format!("{CYCLE_REGION} load-window worst frame (cold tiles): not measured");
+        return format!("{name} load-window worst frame (cold tiles): not measured");
     }
     format!(
-        "{CYCLE_REGION} load-window worst frame (cold tiles; reported only): {:.2} ms",
+        "{name} load-window worst frame (cold tiles; reported only): {:.2} ms",
         frame_time_stats(&run.load_ms).worst_ms
     )
+}
+
+/// The block's line naming the low path's segments.
+fn low_path_line() -> String {
+    use path::{
+        LOW_TOP_AGL_M, SKIM_AGL_M, TREETOP_AGL_M, WEAVE_AGL_M, WEAVE_TURN_DEG, WEAVE_TURN_EVERY_S,
+    };
+    format!(
+        "path: low (descend {LOW_TOP_AGL_M:.0} -> {SKIM_AGL_M:.0} m, skim {SKIM_AGL_M:.0} m, weave {WEAVE_AGL_M:.0} m turning +/-{WEAVE_TURN_DEG:.0} deg every {WEAVE_TURN_EVERY_S:.0} s, treetop {TREETOP_AGL_M:.0} m, climb {TREETOP_AGL_M:.0} -> {LOW_TOP_AGL_M:.0} m; over the flight surface, at the boosted cruise, through fly_step's sweep)"
+    )
+}
+
+/// The region camera's multisampling: the plants' foliage coverage is dithered over
+/// `PLANT_SAMPLES` (4) samples, so with fewer its fade and card edges coarsen (M4 Task 13).
+fn msaa_line(msaa: Option<Msaa>) -> String {
+    match msaa {
+        Some(m) => format!(
+            "msaa: {} sample{} (the plants' sample-mask dither assumes 4)",
+            m.samples(),
+            if m.samples() == 1 { "" } else { "s" }
+        ),
+        None => "msaa: no region camera (the plants' sample-mask dither assumes 4)".to_string(),
+    }
+}
+
+fn ms_stats(frames: &[f32]) -> (f32, f32, f32) {
+    if frames.is_empty() {
+        return (0.0, 0.0, 0.0);
+    }
+    let mut sorted = frames.to_vec();
+    sorted.sort_by(f32::total_cmp);
+    let at = |q: f32| sorted[((sorted.len() - 1) as f32 * q).round() as usize];
+    (at(0.5), at(0.95), sorted[sorted.len() - 1])
+}
+
+/// The block's plant lines (M4 Task 13, reported): the `plants` line (the tier's ranges and
+/// caps, the tiles shown and each class's instances drawn at their peak, the caps hit and the
+/// main thread's placement time over the flight's frames), then the streaming's and the pools'
+/// times, each class's tile placement times, and when the tiles settled.
+fn plants_lines(run: &PlantRun, settings: Option<&PlantSettings>) -> Vec<String> {
+    let (true, Some(settings)) = (run.streamed, settings) else {
+        return vec!["plants: not streamed in this app".to_string()];
+    };
+    let tier = settings.tier;
+    let names = SizeClass::ALL.map(|c| match c {
+        SizeClass::Tree => "tree",
+        SizeClass::Shrub => "shrub",
+        SizeClass::Ground => "ground",
+        SizeClass::Boulder => "boulder",
+    });
+    let per_class = |f: &dyn Fn(usize) -> String| {
+        (0..4)
+            .map(|i| format!("{} {}", names[i], f(i)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let caps_hit: Vec<&str> = (0..4)
+        .filter(|&i| run.caps_hit[i])
+        .map(|i| names[i])
+        .collect();
+    let (place_med, _, place_worst) = ms_stats(&run.place_ms);
+    let mut out = vec![format!(
+        "plants ({} tier: ranges {} m; caps {}): tiles shown peak {}; instances drawn peak {}; caps hit: {}; placement (main thread) median {place_med:.3} ms, worst {place_worst:.3} ms",
+        match tier {
+            PlantTier::Native => "native",
+            PlantTier::Web => "web",
+        },
+        per_class(&|i| format!("{:.0}", tier.range_m(SizeClass::ALL[i]))),
+        per_class(&|i| settings.caps[i].to_string()),
+        run.tiles_peak,
+        per_class(&|i| run.drawn_peak[i].to_string()),
+        if caps_hit.is_empty() {
+            "none".to_string()
+        } else {
+            caps_hit.join(", ")
+        },
+    )];
+    let (s_med, s_p95, s_worst) = ms_stats(&run.stream_ms);
+    out.push(format!(
+        "  plant streaming (main thread, every flight frame): median {s_med:.3} ms, p95 {s_p95:.3} ms, worst {s_worst:.3} ms"
+    ));
+    let (p_med, p_p95, p_worst) = ms_stats(&run.pool_ms);
+    out.push(format!(
+        "  pool writes (plants and boulders): median {p_med:.3} ms, p95 {p_p95:.3} ms, worst {p_worst:.3} ms; most slots written in one frame {} (that frame {:.2} ms)",
+        run.slots_peak, run.slots_peak_frame_ms
+    ));
+    let place = match settings.mode {
+        crate::region::GenMode::Budgeted { .. } => "time-boxed steps on the main thread",
+        _ if cfg!(target_arch = "wasm32") => "time-boxed steps on the main thread",
+        _ => "worker tasks, off the main thread",
+    };
+    out.push(format!(
+        "  tile placement ({place}): {}",
+        per_class(&|i| {
+            let (med, _, worst) = ms_stats(&run.tile_ms[i]);
+            format!(
+                "{} tiles median {med:.2} ms worst {worst:.2} ms",
+                run.tile_ms[i].len()
+            )
+        })
+    ));
+    out.push(match (run.first_settle_s, run.last_settle) {
+        (Some(first), Some(last)) => format!(
+            "  plant tiles settled {} times during the path; first {first:.2} s in; last {} tiles, {} instances",
+            run.settles, last.tiles, last.instances
+        ),
+        _ => "  plant tiles settled 0 times during the path".to_string(),
+    });
+    out
 }
 
 /// One region's block; also records whether it passed.
@@ -1219,15 +1622,21 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
     let spec = bench.config.regions[region];
     let info = display.info();
     let r = &bench.runs[region];
+    let kind = bench.config.path;
     let title = format!(
-        "===== Time Fly region bench: {} ({}, {} at {} years) =====",
-        spec.name, spec.arg.lat_deg, spec.arg.lon_deg, spec.arg.years
+        "===== Time Fly {}: {} ({}, {} at {} years) =====",
+        bench.name(),
+        spec.name,
+        spec.arg.lat_deg,
+        spec.arg.lon_deg,
+        spec.arg.years
     );
     let mut out = header_lines_titled(&title, game.session.as_deref(), display.adapter.as_deref());
     push_dunes_line(&mut out, game);
     if let Some(size) = info.size {
         out.push(format!("render resolution: {}x{}", size.x, size.y));
     }
+    out.push(msaa_line(game.plants.msaa.iter().next().copied()));
     if let Some(globe) = game.globe.as_deref() {
         out.push(format!("bake: {}", globe.revision.summary()));
     }
@@ -1283,6 +1692,15 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
     }
     if bench.cycle_region() == Some(region) && region != 0 {
         out.push(cycle_region_load_line(bench));
+    }
+    if kind == PathKind::Low {
+        out.push(low_path_line());
+        out.push(format!(
+            "  bounces off trunks and boulders: {}; lowest height above the flight surface: {}",
+            r.bumps,
+            r.lowest_agl_m
+                .map_or("not flown".to_string(), |m| format!("{m:.2} m"))
+        ));
     }
     if let Some(path) = &r.path {
         out.push(format!("coast: {}", path.coast.describe()));
@@ -1381,8 +1799,10 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
     ));
     out.push(host_stall_line("flight", &r.flight_ms));
     for (segment, frames) in Segment::ALL.iter().zip(&r.segment_ms) {
-        out.push(format!("  {}", stat_line(segment.label(), frames)));
+        out.push(format!("  {}", stat_line(segment.label_for(kind), frames)));
     }
+    let tier = game.plants.settings.as_deref();
+    out.extend(plants_lines(&r.plants, tier));
     out.push(gpu_frame_line(
         spec.name,
         &r.gpu_ms,
@@ -1414,7 +1834,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
             }
         ),
     });
-    out.push("===== end region bench =====".to_string());
+    out.push(format!("===== end {} =====", bench.name()));
     let mut failed_gates = Vec::new();
     match &r.failure {
         Some(reason) => failed_gates.push(reason.clone()),
@@ -1459,7 +1879,7 @@ fn finish(
     bench.stage = Stage::Done;
     let web = cfg!(target_arch = "wasm32");
     let mut out = header_lines_titled(
-        "===== Time Fly region bench summary =====",
+        &format!("===== Time Fly {} summary =====", bench.name()),
         game.session.as_deref(),
         display.adapter.as_deref(),
     );
@@ -1627,7 +2047,7 @@ fn finish(
         Some(reason) => format!("result: FAIL ({reason})"),
         None => format!("result: {}", if pass { "PASS" } else { "FAIL" }),
     });
-    out.push("===== end region bench summary =====".to_string());
+    out.push(format!("===== end {} summary =====", bench.name()));
     let summary = out.join("\n");
     emit(&summary);
     bench.summary = Some(summary);
@@ -1652,6 +2072,7 @@ mod tests {
             .add_message::<GpuFrameMeasured>()
             .add_message::<RegionRequested>()
             .add_message::<RegionLeft>()
+            .add_message::<PlantsChanged>()
             .add_systems(Update, drive_region_bench);
         for (frame, scope) in [
             GpuBenchmarkScope::Region(1),
@@ -2006,6 +2427,105 @@ mod tests {
         // Not the first region: the cycles must not depend on the order.
         assert_ne!(cycled, 0);
         assert!(BENCH_REGIONS[cycled].arg.years == 0.0);
+    }
+
+    /// M4 Task 13: the low-flight regions, pinned (plan values; the Carboniferous swamp at Task
+    /// 9's land point), every flight gated, no pans, the cycles over the boreal forest.
+    #[test]
+    fn the_low_flight_regions_are_pinned() {
+        let arg = |lat_deg, lon_deg, years| RegionArg {
+            lat_deg,
+            lon_deg,
+            years,
+        };
+        let got: Vec<_> = LOW_FLIGHT_REGIONS
+            .iter()
+            .map(|r| (r.name, r.arg, r.flight_gated, r.pan_from_previous))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("Boreal Finland", arg(62.0, 27.0, 0.0), true, false),
+                ("Amazon", arg(-3.5, -62.0, 0.0), true, false),
+                ("Sonoran", arg(32.0, -112.5, 0.0), true, false),
+                ("Alps scree", arg(46.5, 8.0, 0.0), true, false),
+                (
+                    "Carboniferous swamp",
+                    arg(-13.0, -48.0, 310.0e6),
+                    true,
+                    false
+                ),
+                ("Ice-age Europe", arg(50.0, 15.0, 21_000.0), true, false),
+            ]
+        );
+        let config = RegionBenchConfig::low_flight(60, true);
+        let bench = RegionBench::new(config.clone());
+        assert_eq!(bench.cycle_region(), Some(0));
+        assert_eq!(bench.cycle_region_name(), "Boreal Finland");
+        assert_eq!(bench.name(), "low-flight bench");
+        assert_eq!(bench.stop_count(), 6);
+        assert!(bench.low.is_some());
+        assert_eq!(regions_line(&config), "regions: all 6 (low-flight)");
+        let single = RegionBenchConfig::low_flight_single(60, true, LOW_FLIGHT_REGIONS[2].arg);
+        assert_eq!(single.path, PathKind::Low);
+        assert_eq!(
+            regions_line(&single),
+            "regions: single (32, -112.5 at 0 years), low-flight"
+        );
+        // The region bench is unchanged.
+        let high = RegionBench::new(RegionBenchConfig::new(60, true));
+        assert_eq!(
+            (high.name(), high.cycle_region_name()),
+            ("region bench", "Himalayas")
+        );
+        assert!(high.low.is_none());
+    }
+
+    /// The `plants` line names the tier's ranges and caps: the web tier's in a Chrome run, so
+    /// the owner can see its caps were active (M4 Task 13).
+    #[test]
+    fn the_plants_line_names_the_tier_and_its_caps() {
+        let run = PlantRun {
+            streamed: true,
+            tiles_peak: 41,
+            drawn_peak: [5_200, 2_100, 9_800, 340],
+            caps_hit: [true, false, false, false],
+            place_ms: vec![0.2, 0.4, 1.4],
+            ..default()
+        };
+        let web = PlantSettings {
+            tier: PlantTier::Web,
+            mode: crate::region::GenMode::Budgeted {
+                budget: crate::plants::tiles::web_plant_budget(),
+            },
+            caps: PlantTier::Web.caps(),
+        };
+        let lines = plants_lines(&run, Some(&web));
+        assert_eq!(
+            lines[0],
+            "plants (web tier: ranges tree 700, shrub 150, ground 20, boulder 250 m; caps tree 6000, shrub 6000, ground 12000, boulder 3000): tiles shown peak 41; instances drawn peak tree 5200, shrub 2100, ground 9800, boulder 340; caps hit: tree; placement (main thread) median 0.400 ms, worst 1.400 ms"
+        );
+        assert!(lines[3].starts_with("  tile placement (time-boxed steps on the main thread): "));
+        let native = PlantSettings {
+            tier: PlantTier::Native,
+            mode: crate::region::GenMode::Parallel,
+            caps: PlantTier::Native.caps(),
+        };
+        let lines = plants_lines(&run, Some(&native));
+        assert!(lines[0].starts_with("plants (native tier: ranges tree 1200, shrub 250, ground 35, boulder 400 m; caps tree 12000, shrub 12000, ground 30000, boulder 6000): "));
+        assert!(lines[3].starts_with("  tile placement (worker tasks, off the main thread): "));
+        assert_eq!(
+            plants_lines(&PlantRun::default(), Some(&native)),
+            ["plants: not streamed in this app"]
+        );
+        assert_eq!(
+            msaa_line(Some(Msaa::Sample4)),
+            "msaa: 4 samples (the plants' sample-mask dither assumes 4)"
+        );
+        assert_eq!(
+            msaa_line(Some(Msaa::Off)),
+            "msaa: 1 sample (the plants' sample-mask dither assumes 4)"
+        );
     }
 
     #[test]

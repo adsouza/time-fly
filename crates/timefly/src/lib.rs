@@ -86,7 +86,7 @@ pub fn primary_window(args: &LaunchArgs) -> Window {
         if let Some((w, h)) = args.window {
             window.resolution = WindowResolution::new(w, h);
         }
-        if args.scrub_bench || args.region_bench || args.journey_bench {
+        if args.scrub_bench || args.region_bench || args.low_flight_bench || args.journey_bench {
             window.present_mode = PresentMode::AutoNoVsync;
         }
     }
@@ -103,9 +103,10 @@ pub enum ChosenBench {
     Journey(JourneyBenchConfig),
 }
 
-/// The benchmark the launch arguments ask for: the region bench over the journey bench over the
-/// scrub bench. With `--region`, the region and journey benches fly that region (the region
-/// bench only that one, with no pan or memory cycles); the scrub bench leaves it to the launch.
+/// The benchmark the launch arguments ask for: the region bench over the low-flight bench over the
+/// journey bench over the scrub bench. With `--region`, the region, low-flight and journey benches
+/// fly that region (the region and low-flight benches only that one, with no pan or memory
+/// cycles); the scrub bench leaves it to the launch.
 /// `--keep-going` reaches every bench (the scrub bench's through its plugin).
 pub fn chosen_bench(
     args: &LaunchArgs,
@@ -118,6 +119,16 @@ pub fn chosen_bench(
             ..match args.region {
                 Some(region) => RegionBenchConfig::single(target_fps, exit_when_done, region),
                 None => RegionBenchConfig::new(target_fps, exit_when_done),
+            }
+        }))
+    } else if args.low_flight_bench {
+        Some(ChosenBench::Region(RegionBenchConfig {
+            keep_going: args.keep_going,
+            ..match args.region {
+                Some(region) => {
+                    RegionBenchConfig::low_flight_single(target_fps, exit_when_done, region)
+                }
+                None => RegionBenchConfig::low_flight(target_fps, exit_when_done),
             }
         }))
     } else if args.journey_bench {
@@ -351,6 +362,45 @@ mod tests {
             }),
             None
         );
+    }
+
+    /// M4 Task 13: `--low-flight-bench` runs the region bench's machinery over the low path in
+    /// the low-flight regions, under the region bench and over the journey bench, and takes
+    /// `--region` and `--keep-going` as the region bench does.
+    #[test]
+    fn the_low_flight_bench_is_chosen_between_the_region_and_journey_benches() {
+        let arg = args::parse_region("62,27,0").unwrap();
+        let chosen = |args: LaunchArgs| chosen_bench(&args, 60, true);
+        let low = LaunchArgs {
+            low_flight_bench: true,
+            journey_bench: true,
+            scrub_bench: true,
+            ..default()
+        };
+        assert_eq!(
+            chosen(low.clone()),
+            Some(ChosenBench::Region(RegionBenchConfig::low_flight(60, true)))
+        );
+        assert_eq!(
+            chosen(LaunchArgs {
+                region_bench: true,
+                ..low.clone()
+            }),
+            Some(ChosenBench::Region(RegionBenchConfig::new(60, true)))
+        );
+        let Some(ChosenBench::Region(single)) = chosen(LaunchArgs {
+            region: Some(arg),
+            keep_going: true,
+            ..low
+        }) else {
+            panic!("not the low-flight bench");
+        };
+        assert_eq!(single.path, bench::region::PathKind::Low);
+        assert_eq!(single.single_region(), Some(arg));
+        assert!(single.keep_going);
+        let full = RegionBenchConfig::low_flight(60, true);
+        assert_eq!(full.regions, bench::region::LOW_FLIGHT_REGIONS.to_vec());
+        assert_eq!(full.cycles, bench::region::MEMORY_CYCLES);
     }
 
     #[test]

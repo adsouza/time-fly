@@ -29,13 +29,29 @@
 //! M2's numbers): it never flies out within `PRELOAD_MIN_M` of the edge, nor within a
 //! generation's flight at its speed on either platform, so the bench never hops.
 
+//! **The low-flight path** ([`LowPath`], `--low-flight-bench`, M4 Task 13) has the same five
+//! [`SEGMENT_SECS`] segments, labelled per [`PathKind`]: **descend** from [`LOW_TOP_AGL_M`] to
+//! [`SKIM_AGL_M`], **skim** at [`SKIM_AGL_M`], **weave** at [`WEAVE_AGL_M`] turning ±
+//! [`WEAVE_TURN_DEG`] every [`WEAVE_TURN_EVERY_S`], **treetop** at [`TREETOP_AGL_M`] and
+//! **climb** back to [`LOW_TOP_AGL_M`]. Its heights are over the flight surface the fly floors on
+//! (`flight_surface_m`: the drawn ground, `drawn_ground_m` at LOD 0 with its relief, or the
+//! water over it), exactly, and it moves at the fly's boosted cruise for its height
+//! ([`BOOST`] × [`fly_speed`]), as a player holding `Shift` + `W` would. The bench moves the fly
+//! toward the path's point each frame through `fly_step`'s sweep ([`follow_low_path`]), so it
+//! slides round a trunk or over a boulder and never passes through one.
+
 use std::f32::consts::{PI, TAU};
 
 use bevy::prelude::*;
 use timefly_core::terrain::{blended_height_m, blended_surface_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
-use crate::fly_camera::{EDGE_M, FlyState, START_PITCH_DEG, pitch_for_look_deg};
+use bevy::math::{DVec2, DVec3};
+
+use crate::fly_camera::{
+    BOOST, EDGE_M, FlyBumped, FlyState, Obstacle, START_PITCH_DEG, fly_speed, pitch_for_look_deg,
+    sweep_fly,
+};
 use crate::region::CAMERA_START_ALTITUDE_M;
 
 /// Seconds of each [`Segment`].
@@ -112,15 +128,207 @@ impl Segment {
         }
     }
 
+    /// Its label on the high path (the region bench's).
     pub fn label(self) -> &'static str {
-        match self {
-            Segment::LowPass => "low pass",
-            Segment::Climb => "climb",
-            Segment::CoastRun => "coast run",
-            Segment::ApronSweep => "apron sweep",
-            Segment::HighPass => "high pass",
+        self.label_for(PathKind::High)
+    }
+
+    /// Its label on a path of `kind`.
+    pub fn label_for(self, kind: PathKind) -> &'static str {
+        match (kind, self) {
+            (PathKind::High, Segment::LowPass) => "low pass",
+            (PathKind::High, Segment::Climb) => "climb",
+            (PathKind::High, Segment::CoastRun) => "coast run",
+            (PathKind::High, Segment::ApronSweep) => "apron sweep",
+            (PathKind::High, Segment::HighPass) => "high pass",
+            (PathKind::Low, Segment::LowPass) => "descend",
+            (PathKind::Low, Segment::Climb) => "skim",
+            (PathKind::Low, Segment::CoastRun) => "weave",
+            (PathKind::Low, Segment::ApronSweep) => "treetop",
+            (PathKind::Low, Segment::HighPass) => "climb",
         }
     }
+
+    /// Its place in the path, 0 to 4.
+    pub fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Which scripted path a bench flies: the region bench's high path ([`BenchPath`]) or the
+/// low-flight bench's ([`LowPath`]).
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub enum PathKind {
+    #[default]
+    High,
+    Low,
+}
+
+impl PathKind {
+    /// The bench's name in its reports' titles.
+    pub fn bench_name(self) -> &'static str {
+        match self {
+            PathKind::High => "region bench",
+            PathKind::Low => "low-flight bench",
+        }
+    }
+}
+
+/// The low path's top: where the descent starts and the climb ends (m above the flight
+/// surface).
+pub const LOW_TOP_AGL_M: f32 = 300.0;
+/// The skim's height.
+pub const SKIM_AGL_M: f32 = 2.0;
+/// The weave's height.
+pub const WEAVE_AGL_M: f32 = 5.0;
+/// The weave turns this far each side of the path's heading (degrees)...
+pub const WEAVE_TURN_DEG: f32 = 60.0;
+/// ...turning to the other side every this many seconds.
+pub const WEAVE_TURN_EVERY_S: f32 = 3.0;
+/// The treetop run's height.
+pub const TREETOP_AGL_M: f32 = 20.0;
+/// The low path's height changes between the skim, the weave and the treetop run, and each
+/// weave turn, ease over this long (s).
+const LOW_EASE_S: f32 = 2.0;
+/// The low path's track is integrated at this step (s).
+const LOW_TRACK_DT_S: f64 = 1.0 / 240.0;
+
+/// The low-flight bench's path (module docs): a track along the ground planned once, the same
+/// for every region, and heights over each region's flight surface.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LowPath {
+    /// The heading the path starts along, a unit `(x, z)`: north.
+    pub heading: Vec2,
+    /// `(x, z)` and yaw every [`LOW_TRACK_DT_S`] from the start.
+    track: Vec<(DVec2, f32)>,
+}
+
+impl LowPath {
+    /// Plans the track: from the centre along [`LowPath::heading`], at the boosted cruise for
+    /// the path's height ([`low_agl_m`]), turning only in the weave ([`low_yaw_offset`]).
+    pub fn plan() -> LowPath {
+        let heading = Vec2::NEG_Y;
+        let base = yaw_of(heading);
+        let steps = (f64::from(SCRIPT_SECS) / LOW_TRACK_DT_S).ceil() as usize;
+        let yaw_at = |t: f64| base + low_yaw_offset(t as f32);
+        let speed_at = |t: f64| f64::from(BOOST * fly_speed(low_agl_m(t as f32)));
+        let mut track = Vec::with_capacity(steps + 1);
+        let mut p = DVec2::ZERO;
+        track.push((p, yaw_at(0.0)));
+        for i in 0..steps {
+            // Midpoint rule: the direction and the speed half a step in.
+            let mid = (i as f64 + 0.5) * LOW_TRACK_DT_S;
+            let yaw = yaw_at(mid);
+            // Looking along `yaw` (`yaw_of`'s inverse): forward is `(−sin, −cos)`.
+            let dir = DVec2::new(-f64::from(yaw.sin()), -f64::from(yaw.cos()));
+            p += dir * speed_at(mid) * LOW_TRACK_DT_S;
+            track.push((p, yaw_at((i + 1) as f64 * LOW_TRACK_DT_S)));
+        }
+        LowPath { heading, track }
+    }
+
+    /// The fly's pose on the path at `script_s` seconds (clamped to `[0, SCRIPT_SECS]`):
+    /// [`low_agl_m`] above `surface(x, z)` (the flight surface), exactly.
+    pub fn at(&self, script_s: f32, surface: impl Fn(f64, f64) -> f64) -> FlyState {
+        let t = f64::from(script_s.clamp(0.0, SCRIPT_SECS));
+        let u = t / LOW_TRACK_DT_S;
+        let i = (u.floor() as usize).min(self.track.len() - 2);
+        let s = (u - i as f64).clamp(0.0, 1.0);
+        let ((a, ya), (b, yb)) = (self.track[i], self.track[i + 1]);
+        let xz = clamp_field_f64(a.lerp(b, s));
+        let y = surface(xz.x, xz.y) + f64::from(low_agl_m(t as f32));
+        FlyState {
+            pos_m: DVec3::new(xz.x, y, xz.y),
+            yaw: ya + (yb - ya) * s as f32,
+            pitch: pitch_for_look_deg(f64::from(low_look_deg(t as f32))).to_radians(),
+            ..Default::default()
+        }
+    }
+}
+
+fn clamp_field_f64(p: DVec2) -> DVec2 {
+    let limit = f64::from(FIELD_LIMIT_M);
+    p.clamp(DVec2::splat(-limit), DVec2::splat(limit))
+}
+
+/// `a` to `b` geometrically (by equal ratios) at `s` in `[0, 1]`: a height whose boosted speed
+/// scales with it falls or climbs at a steady pace on screen.
+fn geometric(a: f32, b: f32, s: f32) -> f32 {
+    if s >= 1.0 { b } else { a * (b / a).powf(s) }
+}
+
+/// The low path's height above the flight surface at `script_s` seconds (module docs): the
+/// descent from [`LOW_TOP_AGL_M`] to [`SKIM_AGL_M`] and the climb back, geometric and eased;
+/// the weave's and the treetop run's heights eased in over their first [`LOW_EASE_S`].
+pub fn low_agl_m(script_s: f32) -> f32 {
+    let t = script_s.clamp(0.0, SCRIPT_SECS);
+    let q = SEGMENT_SECS;
+    match Segment::at(t).index() {
+        0 => geometric(LOW_TOP_AGL_M, SKIM_AGL_M, smoothstep(t / q)),
+        1 => SKIM_AGL_M,
+        2 => SKIM_AGL_M + (WEAVE_AGL_M - SKIM_AGL_M) * smoothstep((t - 2.0 * q) / LOW_EASE_S),
+        3 => WEAVE_AGL_M + (TREETOP_AGL_M - WEAVE_AGL_M) * smoothstep((t - 3.0 * q) / LOW_EASE_S),
+        _ => geometric(TREETOP_AGL_M, LOW_TOP_AGL_M, smoothstep((t - 4.0 * q) / q)),
+    }
+}
+
+/// The weave's turns (radians off the path's heading, positive left as yaw is) at `script_s`:
+/// in the weave, every [`WEAVE_TURN_EVERY_S`] a turn to [`WEAVE_TURN_DEG`] on the other side,
+/// eased over [`LOW_EASE_S`] (left first), the last turn back to the heading; none elsewhere.
+pub fn low_yaw_offset(script_s: f32) -> f32 {
+    let u = script_s - 2.0 * SEGMENT_SECS;
+    if !(0.0..SEGMENT_SECS).contains(&u) {
+        return 0.0;
+    }
+    let turns = (SEGMENT_SECS / WEAVE_TURN_EVERY_S) as usize;
+    let side = |k: usize| match k {
+        k if k + 1 >= turns => 0.0,
+        k if k % 2 == 0 => WEAVE_TURN_DEG,
+        _ => -WEAVE_TURN_DEG,
+    };
+    let k = ((u / WEAVE_TURN_EVERY_S) as usize).min(turns - 1);
+    let from = if k == 0 { 0.0 } else { side(k - 1) };
+    let s = smoothstep((u - k as f32 * WEAVE_TURN_EVERY_S) / LOW_EASE_S);
+    (from + (side(k) - from) * s).to_radians()
+}
+
+/// The chase look (degrees below the horizontal) along the low path: 30° high up easing to 10°
+/// over the descent, 10° low down, 15° over the treetops, and back to 30° over the climb.
+fn low_look_deg(script_s: f32) -> f32 {
+    let t = script_s.clamp(0.0, SCRIPT_SECS);
+    let q = SEGMENT_SECS;
+    match Segment::at(t).index() {
+        0 => 30.0 - 20.0 * smoothstep(t / q),
+        1 | 2 => 10.0,
+        3 => 10.0 + 5.0 * smoothstep((t - 3.0 * q) / LOW_EASE_S),
+        _ => 15.0 + 15.0 * smoothstep((t - 4.0 * q) / q),
+    }
+}
+
+/// One bench frame on the low path: the fly moved from `state` toward the path's point at
+/// `script_s` over the frame's `dt_s` through `fly_step`'s sweep ([`sweep_fly`]) against
+/// `obstacles`, so it never ends inside a trunk or a boulder; its heading and pitch the path's.
+/// Also the bounce it started, if any.
+pub fn follow_low_path(
+    path: &LowPath,
+    state: FlyState,
+    script_s: f32,
+    dt_s: f32,
+    surface: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> (FlyState, Option<FlyBumped>) {
+    let want = path.at(script_s, &surface);
+    let dt = dt_s.max(1e-4);
+    let velocity = (want.pos_m - state.pos_m) / f64::from(dt);
+    let (moved, bump) = sweep_fly(state, velocity, dt, false, surface, obstacles);
+    (
+        FlyState {
+            yaw: want.yaw,
+            pitch: want.pitch,
+            ..moved
+        },
+        bump,
+    )
 }
 
 /// The coast the path runs along. Points are local metres `(x, z)` (`+x` east, `−z` north).
@@ -701,6 +909,196 @@ mod tests {
             assert!(
                 high.iter().all(|f| (f.pos_m.y as f32) < trigger),
                 "{top} m reaches the climb-out trigger"
+            );
+        }
+    }
+
+    /// The flight surface over `ground` with relief like the drawn ground's: metre-scale bumps
+    /// every few metres (the detail relief), over the ground or the sea's surface.
+    fn bumpy(ground: fn(f32, f32) -> f32) -> impl Fn(f64, f64) -> f64 + Copy {
+        move |x, z| {
+            let relief = 0.8 * (x / 7.3).sin() * (z / 5.9).cos() + 0.3 * (x / 1.7 + z / 2.3).sin();
+            f64::from(ground(x as f32, z as f32).max(0.0)) + relief
+        }
+    }
+
+    fn low_segment(t: f32) -> usize {
+        Segment::at(t.min(SCRIPT_SECS)).index()
+    }
+
+    /// The low path over every kind of ground: in the field, finite, a sane pitch, and between
+    /// the skim's 2 m and the treetop run's 20 m above the flight surface everywhere but the
+    /// descent and the climb (which stay between 2 m and the 300 m top), exactly on the
+    /// surface's heights; never jumping between frames.
+    #[test]
+    fn the_low_path_stays_between_two_and_twenty_metres_except_descents() {
+        use crate::fly_camera::{MAX_PITCH_DEG, MIN_PITCH_DEG};
+        let path = LowPath::plan();
+        assert_eq!(path, LowPath::plan(), "deterministic");
+        for ground in [coastal as fn(f32, f32) -> f32, inland, far_coast, himalaya] {
+            let surface = bumpy(ground);
+            let frames: Vec<(f32, FlyState)> = (0..=(SCRIPT_SECS * 60.0) as u32)
+                .map(|i| i as f32 / 60.0)
+                .map(|t| (t, path.at(t, surface)))
+                .collect();
+            for (t, f) in &frames {
+                let p = f.pos_m;
+                assert!(p.is_finite() && f.yaw.is_finite() && f.pitch.is_finite());
+                assert!(
+                    p.x.abs() <= f64::from(FIELD_LIMIT_M) && p.z.abs() <= f64::from(FIELD_LIMIT_M),
+                    "{t}: {p}"
+                );
+                assert!((MIN_PITCH_DEG..=MAX_PITCH_DEG).contains(&f.pitch.to_degrees()));
+                let agl = p.y - surface(p.x, p.z);
+                assert!(
+                    (agl - f64::from(low_agl_m(*t))).abs() < 1e-6,
+                    "{t}: {agl} m over the surface"
+                );
+                let (lo, hi) = match low_segment(*t) {
+                    0 | 4 => (SKIM_AGL_M, LOW_TOP_AGL_M),
+                    _ => (SKIM_AGL_M, TREETOP_AGL_M),
+                };
+                assert!(
+                    agl >= f64::from(lo) - 1e-6 && agl <= f64::from(hi) + 1e-6,
+                    "{t} s ({}): {agl} m",
+                    Segment::at(t.min(SCRIPT_SECS)).label_for(PathKind::Low)
+                );
+            }
+            for w in frames.windows(2) {
+                let ((t, a), (_, b)) = (w[0], w[1]);
+                let step = (b.pos_m.xz() - a.pos_m.xz()).length();
+                // The boosted cruise at the 300 m top is 960 m/s: 16 m a frame.
+                assert!(step <= 17.0, "{t}: {step} m in a frame");
+            }
+        }
+        // The script's heights and turns.
+        assert_eq!(low_agl_m(0.0), LOW_TOP_AGL_M);
+        assert!((low_agl_m(SEGMENT_SECS - 1e-3) - SKIM_AGL_M).abs() < 1e-3);
+        for t in [16.0, 22.0, 29.9] {
+            assert_eq!(low_agl_m(t), SKIM_AGL_M, "skim at {t}");
+        }
+        for t in [33.0, 44.9] {
+            assert_eq!(low_agl_m(t), WEAVE_AGL_M, "weave at {t}");
+        }
+        for t in [48.0, 59.9] {
+            assert_eq!(low_agl_m(t), TREETOP_AGL_M, "treetop at {t}");
+        }
+        assert_eq!(low_agl_m(SCRIPT_SECS), LOW_TOP_AGL_M);
+        let flat = |_: f64, _: f64| 0.0;
+        let yaw = |t: f32| path.at(t, flat).yaw.to_degrees();
+        // Straight before and after the weave; ±60° in it, the side changing every 3 s.
+        assert!(yaw(10.0).abs() < 1e-3 && yaw(25.0).abs() < 1e-3 && yaw(50.0).abs() < 1e-3);
+        for k in 0..4 {
+            let t = 2.0 * SEGMENT_SECS + k as f32 * WEAVE_TURN_EVERY_S + WEAVE_TURN_EVERY_S - 0.1;
+            let side = if k % 2 == 0 { 1.0 } else { -1.0 };
+            assert!(
+                (yaw(t) - side * WEAVE_TURN_DEG).abs() < 1e-2,
+                "{t}: {}",
+                yaw(t)
+            );
+        }
+        // The skim moves at the boosted 2 m cruise (8 m/s).
+        let skim = (path.at(29.0, flat).pos_m - path.at(19.0, flat).pos_m).length();
+        assert!((skim - 80.0).abs() < 0.5, "{skim} m in 10 s");
+    }
+
+    /// A forest on bumpy ground: trunks every few metres and boulders between them, over and
+    /// along the whole low path near the ground.
+    fn forest(path: &LowPath, surface: impl Fn(f64, f64) -> f64) -> Vec<Obstacle> {
+        let mut out = Vec::new();
+        let track: Vec<DVec2> = (0..=(SCRIPT_SECS * 4.0) as u32)
+            .map(|i| path.at(i as f32 / 4.0, &surface).pos_m.xz())
+            .collect();
+        let (lo, hi) = track.iter().fold((DVec2::MAX, DVec2::MIN), |(lo, hi), p| {
+            (lo.min(*p), hi.max(*p))
+        });
+        let (lo, hi) = ((lo - 30.0).floor(), (hi + 30.0).ceil());
+        let mut i = 0u32;
+        let mut z = lo.y;
+        while z <= hi.y {
+            let mut x = lo.x;
+            while x <= hi.x {
+                i += 1;
+                let jitter = |k: u32| ((i.wrapping_mul(2_654_435_761) >> k) & 255) as f64 / 255.0;
+                let at = DVec2::new(x + 3.0 * jitter(3), z + 3.0 * jitter(11));
+                // Only near the path, where it is low (the descent's and climb's high parts
+                // need none).
+                if track.iter().any(|p| p.distance(at) < 25.0) {
+                    let ground = surface(at.x, at.y);
+                    out.push(if i.is_multiple_of(4) {
+                        let r = 0.35 + 2.5 * jitter(19);
+                        Obstacle::Sphere {
+                            centre_m: DVec3::new(at.x, ground + r, at.y),
+                            radius_m: r as f32,
+                        }
+                    } else {
+                        Obstacle::Capsule {
+                            base_m: DVec3::new(at.x, ground - 0.5, at.y),
+                            height_m: (8.0 + 25.0 * jitter(23)) as f32,
+                            radius_m: (0.1 + 0.4 * jitter(27)) as f32,
+                        }
+                    });
+                }
+                x += 6.0;
+            }
+            z += 6.0;
+        }
+        out
+    }
+
+    /// The bench's frames on the low path through a forest, at a steady and an uneven frame
+    /// rate: the swept fly never ends inside a trunk or a boulder, though the path itself runs
+    /// through many (the fixture's hazard), and it is back on the path once past them.
+    #[test]
+    fn the_low_path_never_enters_an_obstacle() {
+        use crate::fly_camera::FLY_RADIUS_M;
+        let r = f64::from(FLY_RADIUS_M);
+        let path = LowPath::plan();
+        let surface = bumpy(inland);
+        let trees = forest(&path, surface);
+        assert!(trees.len() > 500, "{} obstacles", trees.len());
+        for frame_s in [[1.0 / 60.0; 2], [1.0 / 30.0, 1.0 / 144.0]] {
+            let mut state = path.at(0.0, surface);
+            let (mut t, mut k) = (0.0f32, 0usize);
+            let (mut hazards, mut bumps, mut held) = (0usize, 0usize, 0usize);
+            while t < SCRIPT_SECS {
+                let dt = frame_s[k % 2];
+                k += 1;
+                t = (t + dt).min(SCRIPT_SECS);
+                let want = path.at(t, surface).pos_m;
+                // The near obstacles, as `NearObstacles` keeps them (within 50 m).
+                let near: Vec<Obstacle> = trees
+                    .iter()
+                    .copied()
+                    .filter(|o| o.xz().distance(state.pos_m.xz()) <= 50.0)
+                    .collect();
+                hazards += usize::from(near.iter().any(|o| o.holds(want, r)));
+                let (next, bump) = follow_low_path(&path, state, t, dt, surface, &near);
+                bumps += usize::from(bump.is_some());
+                for o in &near {
+                    assert!(
+                        !o.holds(next.pos_m, r),
+                        "{t} s: {} inside {o:?}",
+                        next.pos_m
+                    );
+                }
+                assert!(next.pos_m.y >= surface(next.pos_m.x, next.pos_m.z) + 0.5 - 1e-9);
+                held += usize::from((next.pos_m - want).length() > 1.0);
+                state = next;
+            }
+            println!("{frame_s:?}: {hazards} hazard frames, {bumps} bumps, {held} held of {k}");
+            assert!(
+                hazards > 20,
+                "the path runs through obstacles in {hazards} frames"
+            );
+            assert!(bumps > 0, "no bounce off any obstacle");
+            // Pushed off the path only around obstacles, a small share of the frames.
+            assert!(held * 5 < k, "{held} of {k} frames over 1 m off the path");
+            let end = path.at(SCRIPT_SECS, surface).pos_m;
+            assert!(
+                (state.pos_m - end).length() < 1e-6,
+                "back on the path: {}",
+                state.pos_m
             );
         }
     }
