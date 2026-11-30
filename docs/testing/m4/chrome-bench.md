@@ -88,7 +88,11 @@ scale adapts. Every block says which: a `render scale: dynamic` / `render scale:
 header line after `noise:`, and each region's block has a `render scale over flight frames: min
 <A>, median <B>, max <C>, <N> switches` line (the journey bench one for the whole run). On a
 60 Hz display the 30 fps budget leaves the frame time room to read, so the scale comes back up
-from the frame time alone where Chrome gives no GPU timestamps.
+from the frame time alone where Chrome gives no GPU timestamps. On a frame time (paced by
+`requestAnimationFrame`) a drop takes one step at a time: a frame just over 33.3 ms reads 50 ms,
+which says nothing of how far over it is. A simplified frame at 33.3 ms is not room to restore
+the noise (it needs frames under 25 ms, i.e. at the display's 16.7 ms); `noise simplification`
+should read 0 or 1 switches per region on a steady stop, not a flip every ~20 s.
 
 A banner at the top names the stop. Each run ends with `… bench finished: PASS` (or `FAIL`) in
 the banner.

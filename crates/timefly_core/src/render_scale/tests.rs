@@ -71,11 +71,16 @@ fn run(
 }
 
 fn gpu(ms: f32) -> Option<FrameLoad> {
-    Some(FrameLoad { ms, paced: false })
+    Some(FrameLoad::gpu(ms))
 }
 
 fn fixed_dt(dt: f32) -> impl FnMut(&mut Rng) -> f32 {
     move |_| dt
+}
+
+/// A frame of `real` ms as a display of `display` ms paces it: the next whole interval.
+fn vsync(real: f32, display: f32) -> f32 {
+    (real / display).ceil().max(1.0) * display
 }
 
 #[test]
@@ -257,12 +262,7 @@ fn a_reset_returns_a_dynamic_scale_to_full() {
 /// display's interval, so headroom is invisible and the controller probes.
 #[test]
 fn a_paced_frame_time_recovers_by_probing_and_backs_off_when_probes_fail() {
-    let paced = |ms: f32| {
-        Some(FrameLoad {
-            ms: ms.max(BUDGET),
-            paced: true,
-        })
-    };
+    let paced = |ms: f32| Some(FrameLoad::paced(ms.max(BUDGET), 1000.0 / 60.0));
     let mut c = RenderScaleController::dynamic();
     let mut rng = Rng(11);
     let dt = |_: &mut Rng| BUDGET / 1000.0;
@@ -291,10 +291,7 @@ fn a_paced_frame_time_recovers_by_probing_and_backs_off_when_probes_fail() {
         gaps.last().unwrap() >= &(2.0 * gaps[0]),
         "failed probes back off: {gaps:?}"
     );
-    assert!(
-        gaps.last().unwrap() <= &(PROBE_MAX_SECS + PROBE_GRACE_SECS + 3.0),
-        "{gaps:?}"
-    );
+    assert!(gaps.last().unwrap() <= &(PROBE_MAX_SECS + 5.0), "{gaps:?}");
     // The load goes: probes climb back to 1.0 and it stays there.
     changes.clear();
     let up = run(&mut c, 315.0, 200.0, true, &mut rng, dt, |_, _| {
@@ -330,10 +327,7 @@ fn a_paced_frame_time_under_a_slower_budget_raises_without_probing() {
         };
         if let Some(change) = c.advance(ScaleInput {
             dt_s: ms.max(1000.0 / 60.0) / 1000.0,
-            load: Some(FrameLoad {
-                ms: ms.max(1000.0 / 60.0),
-                paced: true,
-            }),
+            load: Some(FrameLoad::paced(ms.max(1000.0 / 60.0), 1000.0 / 60.0)),
             budget_ms: budget,
             may_drop: true,
         }) {
@@ -345,6 +339,112 @@ fn a_paced_frame_time_under_a_slower_budget_raises_without_probing() {
     assert!(
         changes.iter().all(|c| !c.probe && c.to > c.from),
         "{changes:?}"
+    );
+}
+
+/// A frame time paced by a display at the budget: a load just over the budget reads two
+/// intervals, so the reading says nothing of how far over it is. A drop on it takes one step.
+#[test]
+fn a_paced_drop_takes_one_step() {
+    let mut c = RenderScaleController::dynamic();
+    let changes = run(
+        &mut c,
+        0.0,
+        2.5,
+        true,
+        &mut Rng(3),
+        |_| 2.0 * BUDGET / 1000.0,
+        |_, _| Some(FrameLoad::paced(vsync(17.5, BUDGET), BUDGET)),
+    );
+    assert_eq!(changes.len(), 1, "{changes:?}");
+    assert_eq!(changes[0].1.to, 0.95, "{changes:?}");
+}
+
+/// An uncapped frame time (GPU and CPU together) and GPU readings at the sample cap (a stall,
+/// not pixels) are not evidence for an aimed drop either: one step each.
+#[test]
+fn a_frame_time_or_capped_drop_takes_one_step() {
+    for (name, load) in [
+        ("frame time", FrameLoad::frame(1.5 * BUDGET)),
+        ("capped GPU", FrameLoad::gpu(3.0 * BUDGET)),
+    ] {
+        let mut c = RenderScaleController::dynamic();
+        let changes = run(
+            &mut c,
+            0.0,
+            2.0,
+            true,
+            &mut Rng(3),
+            fixed_dt(1.0 / 60.0),
+            |_, _| Some(load),
+        );
+        assert_eq!(changes.len(), 1, "{name}: {changes:?}");
+        assert_eq!(changes[0].1.to, 0.95, "{name}: {changes:?}");
+    }
+    // The control: the same load read by the GPU timer is aim-sized.
+    let mut c = RenderScaleController::dynamic();
+    let changes = run(
+        &mut c,
+        0.0,
+        2.0,
+        true,
+        &mut Rng(3),
+        fixed_dt(1.0 / 60.0),
+        |_, _| gpu(1.5 * BUDGET),
+    );
+    assert_eq!(changes[0].1.to, 0.8, "{changes:?}");
+}
+
+/// The display at the budget, a scene that fits at 0.95 but at 1.0 is over budget about half
+/// the time (16 and 18 ms, alternating every 0.75 s, so the leaky score passes 1.5 s only after
+/// about 3.75 s, later than the old 3 s grace): a probe to 1.0 is not held until a full wait of
+/// quiet passes, so the leaky score's later drop is a failed probe (one step back, a longer
+/// wait), never an aimed drop: no sawtooth.
+#[test]
+fn a_probe_is_pending_until_a_full_wait_of_quiet() {
+    let mut c = RenderScaleController::dynamic();
+    let t = std::cell::Cell::new(0.0f32);
+    let changes = run(
+        &mut c,
+        0.0,
+        400.0,
+        true,
+        &mut Rng(6),
+        |_| BUDGET / 1000.0,
+        |s, _| {
+            let real = if s < 1.0 {
+                14.0
+            } else if ((t.get() / 0.75) as u32).is_multiple_of(2) {
+                16.0
+            } else {
+                18.0
+            };
+            let ms = vsync(real, BUDGET);
+            t.set(t.get() + ms / 1000.0);
+            Some(FrameLoad::paced(ms, BUDGET))
+        },
+    );
+    let late: Vec<_> = changes.iter().filter(|(at, _)| *at > 60.0).collect();
+    assert!(!late.is_empty(), "it keeps probing: {changes:?}");
+    for (_, change) in &late {
+        assert!(
+            (change.to - change.from).abs() < RENDER_SCALE_STEP + 1e-4,
+            "one step at a time after the settle: {changes:?}"
+        );
+        assert!(
+            change.to >= 0.95 - 1e-4,
+            "no sawtooth below 0.95: {changes:?}"
+        );
+    }
+    let probes: Vec<f32> = changes
+        .iter()
+        .filter(|(_, c)| c.probe)
+        .map(|(at, _)| *at)
+        .collect();
+    let gaps: Vec<f32> = probes.windows(2).map(|w| w[1] - w[0]).collect();
+    assert!(
+        gaps.last().is_some_and(|g| *g >= 2.0 * gaps[0]),
+        "failed probes back off: {gaps:?}"
     );
 }
 
@@ -367,9 +467,10 @@ proptest! {
         for _ in 0..6_000 {
             let dt = 0.002 + 0.06 * rng.next();
             let ms = (base * (1.0 + spread * rng.signed())).max(0.0);
-            let load = (rng.next() < 0.9).then_some(FrameLoad {
-                ms,
-                paced: rng.next() < paced_share,
+            let load = (rng.next() < 0.9).then_some(if rng.next() < paced_share {
+                FrameLoad::paced(ms, BUDGET)
+            } else {
+                FrameLoad::gpu(ms)
             });
             t += dt.min(LOAD_WINDOW_SECS);
             let input = ScaleInput { dt_s: dt, load, budget_ms: BUDGET, may_drop: rng.next() < drop_share };
@@ -445,6 +546,66 @@ proptest! {
         prop_assert_eq!(c.scale(), 1.0, "{:?}", up);
         prop_assert!(c.at_top());
     }
+
+    /// Slowly varying (correlated) load read three ways: GPU readings, a frame time paced by a
+    /// display at the budget (vsync-quantised), and the web's 30 fps budget on a 60 Hz display.
+    /// After the settle every change is one step (paced and frame-time drops are not aimed;
+    /// GPU raises cannot land over the budget) and the scale stays within two adjacent steps of
+    /// where it settled: no sawtooth.
+    #[test]
+    fn paced_and_correlated_load_never_saws(
+        seed in 1u64..u64::MAX,
+        fixed in 0.0f32..8.0,
+        full in 0.8f32..2.0,
+        swing in 0.0f32..0.05,
+        period in 5.0f32..30.0,
+        how in 0u8..3,
+    ) {
+        let (budget, display) = match how {
+            0 => (BUDGET, None),
+            1 => (BUDGET, Some(BUDGET)),
+            _ => (1000.0 / 30.0, Some(1000.0 / 60.0)),
+        };
+        let scene = Scene {
+            fixed: fixed.min(full * budget),
+            pixels: (full * budget - fixed).max(0.0),
+        };
+        let mut c = RenderScaleController::dynamic();
+        let mut rng = Rng(seed);
+        let phase = 6.3 * rng.next();
+        let mut t = 0.0f32;
+        let mut changes: Vec<(f32, ScaleChange)> = Vec::new();
+        while t < 300.0 {
+            let m = 1.0 + swing * (std::f32::consts::TAU * t / period + phase).sin();
+            let real = scene.ms(c.scale()) * m * (1.0 + 0.02 * rng.signed());
+            let (ms, load) = match display {
+                None => (real, FrameLoad::gpu(real)),
+                Some(d) => {
+                    let ms = vsync(real, d);
+                    (ms, FrameLoad::paced(ms, d))
+                }
+            };
+            let dt = ms.max(4.0) / 1000.0;
+            t += dt;
+            if let Some(change) = c.advance(ScaleInput { dt_s: dt, load: Some(load), budget_ms: budget, may_drop: true }) {
+                changes.push((t, change));
+            }
+        }
+        let late: Vec<f32> = changes
+            .iter()
+            .filter(|(at, _)| *at > 60.0)
+            .flat_map(|(_, c)| [c.from, c.to])
+            .collect();
+        for (at, change) in changes.iter().filter(|(at, _)| *at > 60.0) {
+            prop_assert!((change.to - change.from).abs() < RENDER_SCALE_STEP + 1e-4, "{} {:?}", at, changes);
+        }
+        if let (Some(lo), Some(hi)) = (
+            late.iter().copied().reduce(f32::min),
+            late.iter().copied().reduce(f32::max),
+        ) {
+            prop_assert!(hi - lo < 2.0 * RENDER_SCALE_STEP + 1e-4, "a sawtooth: {:?}", changes);
+        }
+    }
 }
 
 #[test]
@@ -457,33 +618,30 @@ fn a_window_averages_capped_samples_and_skips_empty_windows() {
         (done.mean_ms - (10.0 + 2.0 * BUDGET) / 2.0).abs() < 1e-4,
         "{done:?}"
     );
-    assert!(!done.paced);
+    assert!(!done.paced() && done.gpu_only);
     assert_eq!(w.push(0.3, None, BUDGET), None, "a window without samples");
     let paced = w
-        .push(
-            0.3,
-            Some(FrameLoad {
-                ms: BUDGET,
-                paced: true,
-            }),
-            BUDGET,
-        )
+        .push(0.3, Some(FrameLoad::paced(BUDGET, 1000.0 / 60.0)), BUDGET)
         .unwrap();
-    assert!(paced.paced);
+    assert!(paced.paced());
     assert!(!over_budget(&paced, BUDGET));
     assert!(over_budget(
         &WindowLoad {
             mean_ms: 1.01 * BUDGET,
-            paced: false,
-            secs: 0.25
+            secs: 0.25,
+            display_ms: None,
+            gpu_only: true,
+            capped_share: 0.0
         },
         BUDGET
     ));
     assert!(!over_budget(
         &WindowLoad {
             mean_ms: 1.01 * BUDGET,
-            paced: true,
-            secs: 0.25
+            secs: 0.25,
+            display_ms: Some(BUDGET),
+            gpu_only: false,
+            capped_share: 0.0
         },
         BUDGET
     ));

@@ -4,8 +4,11 @@
 //! The simplification turns on after [`SLOW_SECS`] of load windows over the frame budget (the
 //! render scale's own test, [`over_budget`]) and off again after [`FAST_SECS`] of windows under
 //! [`RESTORE_BELOW`] × the budget, once the ladder allows it (the render scale is back at 1.0).
-//! A display-paced frame time cannot read under the display's interval, so there a window at
-//! the display's pace (not over budget) counts as fast, as 56 fps did at 60 Hz before.
+//! A frame time paced by a display whose interval is at least `RESTORE_BELOW` × the budget (60 Hz
+//! vsync at a 60 fps budget) cannot read under it, so there a window at the display's own pace
+//! (within `DROP_ABOVE_PACED` of its interval) counts as fast, as 56 fps did at 60 Hz before. A
+//! faster display (the web's 30 fps budget on 60 Hz, 120 Hz vsync) keeps the dead band: a frame
+//! at the budget is not room to restore (Task 13d fix round 1).
 //!
 //! Until Task 13d it keyed on the frame rate itself: on below 42 fps, off above 56 fps. On the
 //! Sonoran dunes (43–47 fps at 2560 × 1440) that dead band kept it off while every frame missed
@@ -13,7 +16,7 @@
 //! thresholds (56 / 42) is kept as budget / [`RESTORE_BELOW`].
 
 use bevy::prelude::*;
-use timefly_core::render_scale::{FrameLoad, LoadWindow, over_budget};
+use timefly_core::render_scale::{DROP_ABOVE_PACED, FrameLoad, LoadWindow, over_budget};
 
 use crate::args::NoiseMode;
 
@@ -151,10 +154,16 @@ impl NoiseQuality {
         let window = self.window.push(dt, load, budget_ms)?;
         let over = over_budget(&window, budget_ms);
         let sustained = if self.reduce {
-            let fast = if window.paced {
-                !over
-            } else {
-                window.mean_ms < RESTORE_BELOW * budget_ms
+            let fast = match window.display_ms {
+                // A display at (or near) the budget paces every frame at its interval, so the
+                // frame time cannot read under `RESTORE_BELOW` of the budget: a window at the
+                // display's own pace is the most room it can show.
+                Some(display) if display >= RESTORE_BELOW * budget_ms => {
+                    window.mean_ms <= DROP_ABOVE_PACED * display
+                }
+                // GPU time, an uncapped frame, or a display faster than that (the web's 30 fps
+                // budget on 60 Hz, 120 Hz natively): the same hysteresis as everywhere.
+                _ => window.mean_ms < RESTORE_BELOW * budget_ms,
             };
             fast && may_restore && self.retry_secs == 0.0
         } else {
@@ -243,18 +252,12 @@ mod tests {
 
     /// A frame time with headroom to read (a GPU time, or an uncapped frame).
     fn uncapped(fps: f32) -> Option<FrameLoad> {
-        Some(FrameLoad {
-            ms: 1000.0 / fps,
-            paced: false,
-        })
+        Some(FrameLoad::gpu(1000.0 / fps))
     }
 
     /// A display-paced frame time: never under the 60 Hz display's interval.
     fn paced(fps: f32) -> Option<FrameLoad> {
-        Some(FrameLoad {
-            ms: (1000.0 / fps).max(BUDGET),
-            paced: true,
-        })
+        Some(FrameLoad::paced((1000.0 / fps).max(BUDGET), BUDGET))
     }
 
     /// Feeds frames and returns every switch the controller reports.
@@ -445,6 +448,64 @@ mod tests {
         assert_eq!(quality.reduction(), 1.0, "the render scale is not back yet");
         play_with(&mut quality, 600, 100.0, uncapped, BUDGET, true);
         assert_eq!(quality.reduction(), 0.0);
+    }
+
+    /// Display-paced frame times faster than the budget leave room to read: a frame at the budget
+    /// is not room to restore. The web (30 fps budget, 60 Hz `requestAnimationFrame`) and a
+    /// 120 Hz vsync display at 60 fps, both with the frame times quantised to the display: full
+    /// detail is over the budget, simplified sits exactly at it, so the detail must never come
+    /// back (before Task 13d's fix round 1 it came back every ~22 s, the 15 s retry the only brake).
+    #[test]
+    fn a_paced_frame_at_the_budget_is_no_room_to_restore() {
+        for (budget, display, full, simplified) in [
+            (1000.0 / 30.0, 1000.0 / 60.0, 40.0, 30.0),
+            (1000.0 / 60.0, 1000.0 / 120.0, 20.0, 16.0),
+        ] {
+            let vsync = |real: f32| (real / display).ceil() * display;
+            let mut quality = NoiseQuality::default();
+            let mut switches = Vec::new();
+            let mut t = 0.0;
+            while t < 120.0 {
+                let ms = vsync(full + (simplified - full) * quality.reduction());
+                t += ms / 1000.0;
+                if let Some(s) = quality.advance(
+                    ms / 1000.0,
+                    Some(FrameLoad::paced(ms, display)),
+                    budget,
+                    true,
+                ) {
+                    switches.push(s);
+                }
+            }
+            assert_eq!(switches.len(), 1, "budget {budget}: {switches:?}");
+            assert!(switches[0].reduced);
+            assert_eq!(quality.reduction(), 1.0);
+        }
+    }
+
+    /// A display much faster than the budget (the web's 30 fps budget on a 120 Hz display): a
+    /// simplified frame of two 8.3 ms intervals (16.7 ms) is room under three quarters of the
+    /// budget, though not at the display's own pace, so the detail comes back.
+    #[test]
+    fn a_fast_display_restores_with_room_off_its_own_pace() {
+        let (budget, display) = (1000.0 / 30.0, 1000.0 / 120.0);
+        let vsync = |real: f32| (real / display).ceil() * display;
+        let mut quality = NoiseQuality::default();
+        let mut switches = Vec::new();
+        let mut t = 0.0;
+        while t < 30.0 {
+            let ms = vsync(40.0 + (15.0 - 40.0) * quality.reduction());
+            t += ms / 1000.0;
+            if let Some(s) = quality.advance(
+                ms / 1000.0,
+                Some(FrameLoad::paced(ms, display)),
+                budget,
+                true,
+            ) {
+                switches.push(s);
+            }
+        }
+        assert!(switches.len() >= 2 && !switches[1].reduced, "{switches:?}");
     }
 
     /// Display-paced: a frame at the display's pace is as fast as the frame time can say.

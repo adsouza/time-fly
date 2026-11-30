@@ -32,7 +32,7 @@ use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::ui::UiSystems;
-use bevy::window::{PresentMode, PrimaryWindow, WindowRef};
+use bevy::window::{Monitor, PresentMode, PrimaryMonitor, PrimaryWindow, WindowRef};
 use timefly_core::render_scale::{FrameLoad, RenderScaleController, ScaleChange, ScaleInput};
 
 use super::noise_quality::{NoiseQuality, Switch};
@@ -186,26 +186,35 @@ pub struct LadderLoad {
 
 /// The frame's load from what arrived: the mean of this frame's GPU readings if any; nothing
 /// while a reading is fresh (they arrive in bursts, a few frames late); otherwise the frame
-/// time, `paced` when the display paces it.
+/// time, paced by a display of `display_ms` when the display paces it.
 pub fn frame_load(
     gpu_ms: &[f32],
     since_gpu_s: Option<f64>,
     frame_ms: f32,
-    paced: bool,
+    display_ms: Option<f32>,
 ) -> Option<FrameLoad> {
     if !gpu_ms.is_empty() {
-        return Some(FrameLoad {
-            ms: gpu_ms.iter().sum::<f32>() / gpu_ms.len() as f32,
-            paced: false,
-        });
+        return Some(FrameLoad::gpu(
+            gpu_ms.iter().sum::<f32>() / gpu_ms.len() as f32,
+        ));
     }
     if since_gpu_s.is_some_and(|s| s < GPU_FRESH_SECS) || frame_ms.is_nan() || frame_ms <= 0.0 {
         return None;
     }
-    Some(FrameLoad {
-        ms: frame_ms,
-        paced,
+    Some(match display_ms {
+        Some(d) => FrameLoad::paced(frame_ms, d),
+        None => FrameLoad::frame(frame_ms),
     })
+}
+
+/// The display interval (ms) a paced frame time waits for: the primary monitor's refresh rate
+/// natively where winit reports one, else 60 Hz (the web's `requestAnimationFrame` too: the
+/// browser does not say, and 60 Hz is the common rate; a faster display only lowers the floor).
+pub fn display_interval_ms(refresh_millihertz: Option<u32>) -> f32 {
+    match refresh_millihertz.filter(|m| *m >= 1_000) {
+        Some(m) if !cfg!(target_arch = "wasm32") => 1.0e6 / m as f32,
+        _ => 1000.0 / 60.0,
+    }
 }
 
 /// Whether frames presented this way wait for the display: vsync modes natively, and always on
@@ -257,6 +266,7 @@ pub(crate) fn measure_frame_load(
     timer: Option<Res<GpuFrameTime>>,
     mut readings: MessageReader<GpuFrameMeasured>,
     windows: Query<&Window, With<PrimaryWindow>>,
+    monitors: Query<&Monitor, With<PrimaryMonitor>>,
     mut ladder: ResMut<LadderLoad>,
 ) {
     let gpu: Vec<f32> = readings.read().map(|r| r.ms).collect();
@@ -264,15 +274,28 @@ pub(crate) fn measure_frame_load(
     if !gpu.is_empty() {
         ladder.last_gpu_s = Some(now);
     }
-    let paced = windows
+    let display_ms = windows
         .single()
-        .is_ok_and(|w| presents_paced(w.present_mode));
+        .is_ok_and(|w| presents_paced(w.present_mode))
+        .then(|| {
+            display_interval_ms(
+                monitors
+                    .single()
+                    .ok()
+                    .and_then(|m| m.refresh_rate_millihertz),
+            )
+        });
     ladder.dt_s = dt;
     if timer.is_none() {
         ladder.load = None;
         return;
     }
-    ladder.load = frame_load(&gpu, ladder.last_gpu_s.map(|t| now - t), dt * 1000.0, paced);
+    ladder.load = frame_load(
+        &gpu,
+        ladder.last_gpu_s.map(|t| now - t),
+        dt * 1000.0,
+        display_ms,
+    );
 }
 
 /// Runs the ladder while the region camera is active; resets both rungs when it is not (a new

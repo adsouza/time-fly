@@ -14,11 +14,14 @@
 //! itself: [`over_budget`]). An over-budget score of [`DROP_SECS`] drops the scale (each over-budget
 //! window adds its length, each other window takes back [`OVER_DECAY`] of its length),
 //! but only while the caller allows it (`may_drop`: the ladder simplifies the terrain noise
-//! first). A drop aims the load at [`DROP_AIM`] × the budget through the pixel model (cost ∝
-//! s²): the new scale is `s · √(aim / load)` rounded up to a step, at least one step and at most
-//! [`MAX_DROP_STEPS`]. A real frame has a fixed part that does not shrink with the pixels, so
-//! the model under-drops and the scale reaches the budget from above, never overshooting into a
-//! raise.
+//! first). A drop on GPU readings aims the load at [`DROP_AIM`] × the budget through the pixel
+//! model (cost ∝ s²): the new scale is `s · √(aim / load)` rounded up to a step, at least one
+//! step and at most [`MAX_DROP_STEPS`]. A real frame has a fixed part that does not shrink with
+//! the pixels, so the model under-drops and the scale reaches the budget from above, never
+//! overshooting into a raise. Any other evidence takes **one step**: a paced frame time (a load
+//! just over a whole number of display intervals reads the next one: 34 ms reads 50 at 60 Hz),
+//! an uncapped frame time (CPU and GPU together), or GPU readings mostly at [`SAMPLE_CAP`]
+//! (stalls, not pixels). Task 13d's entry overshoot to 0.60 came from those.
 //!
 //! **Up.** A window has room for a raise when its mean, times the next step's pixel ratio
 //! `((s + step) / s)²` (the most a step can cost, with no fixed part), is under [`RAISE_AIM`] ×
@@ -29,10 +32,13 @@
 //! **Display pacing.** A paced frame time (vsync natively, `requestAnimationFrame` on the web)
 //! reads the display's interval at any load under it, so where the interval is the budget the
 //! raise test never passes. There the controller probes: after [`PROBE_SECS`] at a reduced scale
-//! with no over-budget window it raises one step anyway. A drop within [`PROBE_GRACE_SECS`] of a
-//! probe takes back that one step and doubles the wait before the next probe (up to
-//! [`PROBE_MAX_SECS`]); a probe that holds resets the wait. Where the display is faster than the budget (the web's 30 fps budget on a 60 Hz
-//! display) the ordinary raise works from the frame time alone.
+//! with no over-budget window it raises one step anyway. The probe stays pending until a full
+//! wait of quiet (no over-budget window) has passed after it: only then it holds and the wait
+//! goes back to [`PROBE_SECS`]. Any drop while it is pending is a failed probe: one step back
+//! and twice the wait (up to [`PROBE_MAX_SECS`]). So a load over budget in about half its windows
+//! at the probed step, which builds the leaky score slowly, still counts as a failure rather than
+//! an aimed drop: no sawtooth. Where the display is faster than the budget (the web's 30 fps
+//! budget on a 60 Hz display) the ordinary raise works from the frame time alone.
 //!
 //! Changes are whole steps of [`RENDER_SCALE_STEP`] within `[RENDER_SCALE_MIN, 1]`, at least
 //! [`MIN_CHANGE_SECS`] apart, and every sustain restarts after a change (the window that saw the
@@ -84,20 +90,63 @@ pub const MIN_CHANGE_SECS: f32 = 1.0;
 pub const PROBE_SECS: f32 = 8.0;
 /// The longest wait between probes, after failed ones.
 pub const PROBE_MAX_SECS: f32 = 64.0;
-/// A drop this soon after a probe raise means the probe failed.
-pub const PROBE_GRACE_SECS: f32 = 3.0;
+/// A drop's aim is trusted only if at most this share of its samples sat at [`SAMPLE_CAP`].
+pub const CAPPED_SHARE_MAX: f32 = 0.5;
 
 /// The scale at `step` steps below 1.0.
 pub fn scale_at_step(step: u8) -> f32 {
     f32::from(STEPS_PER_UNIT - step.min(STEPS_PER_UNIT)) / f32::from(STEPS_PER_UNIT)
 }
 
-/// One frame's load: a GPU frame time, or a frame time (`paced` when the display's vsync or the
-/// browser's animation frame paces it, so it cannot read under the display's interval).
+/// Where a frame's load was read.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum LoadSource {
+    /// The GPU frame timer: the GPU's own time, headroom included.
+    Gpu,
+    /// An uncapped frame time (no vsync): GPU and CPU together.
+    Frame,
+    /// A frame time paced by a display of this interval (vsync natively, the browser's
+    /// animation frame on the web): it cannot read under the interval, and a frame just over a
+    /// whole number of intervals reads the next one.
+    Paced { display_ms: f32 },
+}
+
+/// One frame's load (ms) and where it was read.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct FrameLoad {
     pub ms: f32,
-    pub paced: bool,
+    pub source: LoadSource,
+}
+
+impl FrameLoad {
+    pub fn gpu(ms: f32) -> FrameLoad {
+        FrameLoad {
+            ms,
+            source: LoadSource::Gpu,
+        }
+    }
+
+    pub fn frame(ms: f32) -> FrameLoad {
+        FrameLoad {
+            ms,
+            source: LoadSource::Frame,
+        }
+    }
+
+    pub fn paced(ms: f32, display_ms: f32) -> FrameLoad {
+        FrameLoad {
+            ms,
+            source: LoadSource::Paced { display_ms },
+        }
+    }
+
+    /// The pacing display's interval, for a paced frame time.
+    pub fn display_ms(&self) -> Option<f32> {
+        match self.source {
+            LoadSource::Paced { display_ms } => Some(display_ms),
+            LoadSource::Gpu | LoadSource::Frame => None,
+        }
+    }
 }
 
 /// A finished window's mean load.
@@ -105,16 +154,27 @@ pub struct FrameLoad {
 pub struct WindowLoad {
     /// The mean of its samples (each capped at [`SAMPLE_CAP`] × the budget), ms.
     pub mean_ms: f32,
-    /// Whether any of its samples was a paced frame time.
-    pub paced: bool,
     /// The window's length (s).
     pub secs: f32,
+    /// The longest display interval among its paced samples, if any sample was paced.
+    pub display_ms: Option<f32>,
+    /// Whether every sample came from the GPU timer.
+    pub gpu_only: bool,
+    /// The share of its samples at the cap (`SAMPLE_CAP` × the budget or more).
+    pub capped_share: f32,
+}
+
+impl WindowLoad {
+    /// Whether any of its samples was a paced frame time.
+    pub fn paced(&self) -> bool {
+        self.display_ms.is_some()
+    }
 }
 
 /// Whether a window's load is over the budget ([`DROP_ABOVE`], or [`DROP_ABOVE_PACED`] for a
 /// paced frame time): the one test both rungs of the ladder use.
 pub fn over_budget(window: &WindowLoad, budget_ms: f32) -> bool {
-    let share = if window.paced {
+    let share = if window.paced() {
         DROP_ABOVE_PACED
     } else {
         DROP_ABOVE
@@ -127,8 +187,10 @@ pub fn over_budget(window: &WindowLoad, budget_ms: f32) -> bool {
 pub struct LoadWindow {
     sum_ms: f32,
     samples: u32,
+    capped: u32,
     secs: f32,
-    paced: bool,
+    display_ms: Option<f32>,
+    not_gpu: bool,
 }
 
 impl LoadWindow {
@@ -142,9 +204,14 @@ impl LoadWindow {
         budget_ms: f32,
     ) -> Option<WindowLoad> {
         if let Some(load) = load.filter(|l| l.ms.is_finite()) {
-            self.sum_ms += load.ms.clamp(0.0, SAMPLE_CAP * budget_ms);
+            let cap = SAMPLE_CAP * budget_ms;
+            self.sum_ms += load.ms.clamp(0.0, cap);
             self.samples += 1;
-            self.paced |= load.paced;
+            self.capped += u32::from(load.ms >= cap);
+            self.not_gpu |= load.source != LoadSource::Gpu;
+            if let Some(d) = load.display_ms() {
+                self.display_ms = Some(self.display_ms.map_or(d, |w| w.max(d)));
+            }
         }
         self.secs += dt_s.clamp(0.0, LOAD_WINDOW_SECS);
         if self.secs < LOAD_WINDOW_SECS {
@@ -153,8 +220,10 @@ impl LoadWindow {
         let done = std::mem::take(self);
         (done.samples > 0).then(|| WindowLoad {
             mean_ms: done.sum_ms / done.samples as f32,
-            paced: done.paced,
             secs: done.secs,
+            display_ms: done.display_ms,
+            gpu_only: !done.not_gpu,
+            capped_share: done.capped as f32 / done.samples as f32,
         })
     }
 }
@@ -196,13 +265,17 @@ pub struct RenderScaleController {
     over_secs: f32,
     over_load: f32,
     over_weight: f32,
+    /// Whether every over-budget window behind the score was unpaced GPU evidence mostly under
+    /// the cap: only then is a drop aimed.
+    over_aimable: bool,
     /// Seconds of consecutive windows with room for a raise.
     under_secs: f32,
     since_change: f32,
     /// Seconds since the last over-budget window (display-paced probing).
     quiet_secs: f32,
     probe_after: f32,
-    probing: bool,
+    /// A probe raise not yet held: it holds after this much quiet (the wait it was made on).
+    probe_pending: Option<f32>,
 }
 
 impl Default for RenderScaleController {
@@ -221,11 +294,12 @@ impl RenderScaleController {
             over_secs: 0.0,
             over_load: 0.0,
             over_weight: 0.0,
+            over_aimable: true,
             under_secs: 0.0,
             since_change: 0.0,
             quiet_secs: 0.0,
             probe_after: PROBE_SECS,
-            probing: false,
+            probe_pending: None,
         }
     }
 
@@ -305,6 +379,7 @@ impl RenderScaleController {
             self.over_secs += window.secs;
             self.over_load += window.mean_ms * window.secs;
             self.over_weight += window.secs;
+            self.over_aimable &= window.gpu_only && window.capped_share <= CAPPED_SHARE_MAX;
         } else {
             self.over_secs -= OVER_DECAY * window.secs;
             if self.over_secs <= 0.0 {
@@ -316,9 +391,12 @@ impl RenderScaleController {
         } else {
             0.0
         };
-        if self.probing && self.since_change >= PROBE_GRACE_SECS {
-            // The probe held.
-            self.probing = false;
+        if self
+            .probe_pending
+            .is_some_and(|wait| self.quiet_secs >= wait)
+        {
+            // A full wait of quiet since the probe: it held.
+            self.probe_pending = None;
             self.probe_after = PROBE_SECS;
         }
         if self.since_change < MIN_CHANGE_SECS {
@@ -332,12 +410,15 @@ impl RenderScaleController {
             // runs, rounding to the nearest, dropped 0.80 -> 0.65 on a settle-time frame and
             // raised back twice).
             let aimed = ((1.0 - aim) * f32::from(STEPS_PER_UNIT)).floor();
-            let mut steps =
-                (aimed - f32::from(self.step)).clamp(1.0, f32::from(MAX_DROP_STEPS)) as u8;
-            if self.probing {
+            let mut steps = if self.over_aimable {
+                (aimed - f32::from(self.step)).clamp(1.0, f32::from(MAX_DROP_STEPS)) as u8
+            } else {
+                // Paced, frame-time or capped evidence says over, not how far: one step.
+                1
+            };
+            if self.probe_pending.take().is_some() {
                 // A failed probe: back to where it was, and wait twice as long next time.
                 steps = 1;
-                self.probing = false;
                 self.probe_after = (self.probe_after * 2.0).min(PROBE_MAX_SECS);
             }
             return Some(self.change((self.step + steps).min(SCALE_STEPS), from, load, false));
@@ -345,9 +426,11 @@ impl RenderScaleController {
         if self.under_secs >= RAISE_SECS {
             return Some(self.change(self.step - 1, from, window.mean_ms, false));
         }
-        if window.paced && self.step > 0 && self.quiet_secs >= self.probe_after {
-            self.probing = true;
-            return Some(self.change(self.step - 1, from, window.mean_ms, true));
+        if window.paced() && self.step > 0 && self.quiet_secs >= self.probe_after {
+            let wait = self.probe_after;
+            let change = self.change(self.step - 1, from, window.mean_ms, true);
+            self.probe_pending = Some(wait);
+            return Some(change);
         }
         None
     }
@@ -372,6 +455,7 @@ impl RenderScaleController {
         self.over_secs = 0.0;
         self.over_load = 0.0;
         self.over_weight = 0.0;
+        self.over_aimable = true;
     }
 }
 

@@ -967,6 +967,41 @@ depth. The memory gates run on the journey and region benches, where the scale s
 Andes and the bench regions fit the budget), so they take nothing of this path; the owner's
 shown-window journey bench at handover covers it (ruling R13c-5).
 
+### Fix round 1: one-step drops on paced or frame-time evidence, pending probes, the noise's paced dead band
+
+**Method.** As above, Amazon 20 m and 60 m, two interleaved rounds: `0ee9d19`'s controller
+(binary `t13d-new5`, the same code) against the fix (`t13d-fix1`), each with `--noise=full`
+(scale alone) and the whole ladder. **This session was display-paced throughout** (both builds'
+frame medians at 16.6–16.9 ms, the window's 60 Hz pace), so the GPU medians carry the load.
+
+| Run | `0ee9d19`: frame / GPU; scale min / median / max, switches | Fix: frame / GPU; scale |
+|---|---|---|
+| 20 m full, round 1 | 16.69 / 13.45; 0.65 / 0.70 / 0.70, 1 | 16.73 / 13.40; 0.70 / 0.70 / 0.85, 3 |
+| 20 m full, round 2 | 16.69 / 12.78; **0.55** / 0.65 / 0.70, 4 | 16.77 / 13.52; 0.70 / 0.70 / 0.90, 4 |
+| 20 m ladder, round 1 | 16.71 / 12.53; **0.60 / 0.60** / 0.85, 2 | 16.78 / 13.59; 0.70 / 0.70 / 0.90, 4 |
+| 20 m ladder, round 2 | 16.73 / 12.12; **0.60 / 0.60** / 0.80, 1 | 16.82 / 13.50; 0.70 / 0.70 / 0.95, 5 |
+| 60 m full, round 1 | 16.64 / 14.09; 0.70 / 0.75 / 0.80, 3 | 16.64 / 13.97; 0.75 / 0.75 / 0.80, 1 |
+| 60 m full, round 2 | 16.63 / 12.99; 0.65 / 0.65 / 0.70, 1 | 16.67 / 14.19; 0.75 / 0.75 / 0.85, 2 |
+| 60 m ladder, round 1 | 16.63 / 13.60; 0.65 / 0.75 / 0.85, 3 | 16.87 / 14.27; 0.75 / 0.80 / 0.95, 4 |
+| 60 m ladder, round 2 | 16.71 / 13.57; 0.65 / 0.75 / 0.90, 4 | 16.84 / 14.09; 0.75 / 0.75 / 0.95, 4 |
+
+Every run's noise line read `mode full (pinned), simplified 0%` (full) or `mode adaptive,
+simplified 100%` (ladder).
+
+**Entry (seconds from the start of the timed window; the region appears 6 s before):**
+
+- `0ee9d19`: 1.00 → 0.80–0.90 → **0.55–0.70** within 3 s (aimed drops on frame-time and capped
+  readings: 28–31 ms), then raises; in three of eight runs it **stayed** under its settled
+  scale for the whole run (20 m ladder at 0.60 twice, 60 m full at 0.65).
+- Fix: 1.00 → 0.95 → 0.90 → … one step per drop, **never below the scale it settles at**
+  (0.70 at 20 m, 0.75 at 60 m): e.g. 20 m ladder `-1.3 s 1.00→0.95, +0.3 s →0.90, +1.9 s →0.85,
+  +3.4 s →0.80, +5.0 s →0.75, +8.1 s →0.70`, then nothing. The descent takes 8–17 s instead of
+  3 s, so its last steps fall inside the timed window (the switch counts above); every switch
+  is a drop of one step.
+- The fix settles one or two steps higher (sharper) with GPU 13.4–14.3 ms against the 16.67 ms
+  budget; frame medians in this paced session sit at the pace for both builds (fix +0.0 to
+  +0.16 ms).
+
 ## Task 13b: the delay of the "Reconstructing the world as it was ..." line
 
 The line shows once a hold inside the opaque cloud has lasted `RECONSTRUCT_DELAY_S` (1.5 s). The

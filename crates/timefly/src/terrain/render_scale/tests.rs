@@ -58,13 +58,7 @@ fn run(
         let ms = scene.ms(scale.scale(), noise.reduction()) * jitter;
         let dt = ms.max(8.0) / 1000.0;
         let before = (noise.reduction(), scale.scale());
-        let step = ladder_step(
-            noise,
-            scale,
-            dt,
-            Some(FrameLoad { ms, paced: false }),
-            BUDGET,
-        );
+        let step = ladder_step(noise, scale, dt, Some(FrameLoad::gpu(ms)), BUDGET);
         t += dt;
         frame += 1;
         if let Some(s) = step.noise {
@@ -180,20 +174,28 @@ fn leaving_the_region_resets_the_ladder_but_not_its_pins() {
 
 #[test]
 fn the_load_is_the_gpu_time_while_fresh_else_the_frame_time() {
-    let gpu = |ms| Some(FrameLoad { ms, paced: false });
-    assert_eq!(frame_load(&[10.0, 14.0], Some(0.0), 30.0, true), gpu(12.0));
+    let hz60 = Some(1000.0 / 60.0);
+    assert_eq!(
+        frame_load(&[10.0, 14.0], Some(0.0), 30.0, hz60),
+        Some(FrameLoad::gpu(12.0))
+    );
     // A reading arrived lately: wait for the next one rather than read the frame.
-    assert_eq!(frame_load(&[], Some(0.2), 30.0, true), None);
+    assert_eq!(frame_load(&[], Some(0.2), 30.0, hz60), None);
     // None lately, or ever: the frame time, paced as the display paces it.
     assert_eq!(
-        frame_load(&[], Some(0.6), 30.0, true),
-        Some(FrameLoad {
-            ms: 30.0,
-            paced: true
-        })
+        frame_load(&[], Some(0.6), 30.0, hz60),
+        Some(FrameLoad::paced(30.0, 1000.0 / 60.0))
     );
-    assert_eq!(frame_load(&[], None, 30.0, false), gpu(30.0));
-    assert_eq!(frame_load(&[], None, 0.0, false), None);
+    assert_eq!(
+        frame_load(&[], None, 30.0, None),
+        Some(FrameLoad::frame(30.0))
+    );
+    assert_eq!(frame_load(&[], None, 0.0, None), None);
+    if !cfg!(target_arch = "wasm32") {
+        assert!((display_interval_ms(Some(120_000)) - 1000.0 / 120.0).abs() < 1e-4);
+    }
+    assert_eq!(display_interval_ms(None), 1000.0 / 60.0);
+    assert_eq!(display_interval_ms(Some(0)), 1000.0 / 60.0);
     assert!(!presents_paced(PresentMode::AutoNoVsync) || cfg!(target_arch = "wasm32"));
     assert!(presents_paced(PresentMode::Fifo));
     assert!(presents_paced(PresentMode::AutoVsync));
@@ -274,5 +276,6 @@ fn the_ladder_reads_a_load_only_where_the_gpu_timer_is_installed() {
     app.insert_resource(GpuFrameTime::unavailable());
     app.update();
     let load = app.world().resource::<LadderLoad>().load.unwrap();
-    assert!((load.ms - 50.0).abs() < 1e-3 && !load.paced, "{load:?}");
+    assert!((load.ms - 50.0).abs() < 1e-3, "{load:?}");
+    assert_eq!(load.source, timefly_core::render_scale::LoadSource::Frame);
 }
