@@ -1,11 +1,17 @@
-# Pull-request gate: formatting, clippy, the CPU tests and the wasm32 build check, on every PR
-# against main and every push to main. No secrets; no baked data (the tests use committed
-# fixtures; the GPU and real-bake tests stay #[ignore]).
+# Pull-request gate: formatting, clippy, the CPU tests and the wasm32 build check (`check`, on
+# committed fixtures), and the real-data tests on the full bake (`real-data`), on every PR
+# against main and every push to main. No secrets. The GPU tests stay #[ignore]d everywhere.
+#
+# Three jobs run in parallel on separate runners: `bench` runs the two headless bench test files
+# (journey_bench, region_bench: about 3.5 of the 5.5 minutes of test run time), `real-data` runs
+# the #[ignore]d real-bake tests on the baked data set, and `check` runs everything else. The benches gate fixed-step holds that race wall-time jobs, so they get a
+# runner of their own instead of sharing its 4 vCPUs with the unit tests.
 #
 # Caching: a PR run can restore only caches saved by its own PR or by main, never those that
 # linux-package's dispatch runs save on feature branches. So pushes to main save the Rust cache
 # and PR runs only restore it (the repo's cache quota is already full; per-PR copies would evict
-# useful entries).
+# useful entries). Only `check` saves the Rust cache; `bench` and `real-data` restore it
+# (shared-key: check).
 name: ci
 
 on:
@@ -61,12 +67,65 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       # The `ci-test` profile (Cargo.toml): dependencies unoptimized, so Bevy compiles fast.
+      # Every target plain `cargo test --workspace` runs, except the files in BENCH_TESTS (the
+      # `bench` job's). The list comes from cargo metadata, so a new test file lands here
+      # without a workflow edit.
+      - name: Tests (all but the benches)
+        env:
+          BENCH_TESTS: journey_bench region_bench
+        run: |
+          args=(--lib --bins)
+          while read -r kind name; do
+            if [[ $kind == test && " $BENCH_TESTS " == *" $name "* ]]; then
+              continue
+            fi
+            args+=("--$kind" "$name")
+          done < <(cargo metadata --locked --no-deps --format-version 1 | jq -r '
+            .workspace_members as $members
+            | .packages[] | select(.id as $id | $members | index($id))
+            | .targets[] | select(.test)
+            | select(.kind == ["test"] or .kind == ["example"])
+            | "\(.kind[0]) \(.name)"')
+          echo "cargo test ${args[*]}"
+          cargo test --locked --profile ci-test --workspace "${args[@]}"
+          cargo test --locked --profile ci-test --workspace --doc
+
+      - name: wasm32 build check
+        run: cargo check --locked -p timefly --target wasm32-unknown-unknown
+
+      - name: No trace spans on wasm (ruling R29)
+        run: tools/dev/test-check-wasm-spans.sh
+
+  bench:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      # Restores `check`'s cache (same key); never saves, so the quota holds one copy.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: check
+          save-if: false
+
       # The headless bench tests write each run's summary (holds, memory cycles) to
       # TIMEFLY_BENCH_SUMMARY_DIR, one file per test, kept below for later inspection.
-      - name: Tests
+      # --workspace keeps dependency features unified as in `check`, so the cache matches.
+      - name: Bench tests (journey_bench, region_bench)
         env:
           TIMEFLY_BENCH_SUMMARY_DIR: ${{ runner.temp }}/bench-summaries
-        run: cargo test --locked --profile ci-test --workspace
+        run: >-
+          cargo test --locked --profile ci-test --workspace
+          --test journey_bench --test region_bench
 
       # Pass or fail: the journey tests' hold lines (dives, hops, climbs, with cycle and route)
       # and memory-cycle lines on the run page.
@@ -102,8 +161,152 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: wasm32 build check
-        run: cargo check --locked -p timefly --target wasm32-unknown-unknown
+  # The #[ignore]d tests that read the real bake (tools/dev/real-data-tests.sh lists which run
+  # here and which are left to hand runs), on the globe, region tiles and past climate baked as
+  # data/README.md describes. The bakes use the same cache keys and paths as pages.yml and
+  # linux-package.yml, so a run normally restores what Pages saved from main (about 280 MB) and
+  # fetches and bakes nothing. A PR that changes data/sources.json, data/paleodem_ages.csv or
+  # tools/bake/ misses, fetches (raw data, about 640 MB, cached on its own key) and bakes (about
+  # 8 minutes) on every run, because only main saves caches (the repo's cache quota is full).
+  real-data:
+    runs-on: ubuntu-22.04 # as `check`, whose Rust cache it restores
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: No trace spans on wasm (ruling R29)
-        run: tools/dev/test-check-wasm-spans.sh
+      - name: Every real-data test is on a list
+        run: tools/dev/test-real-data-tests.sh
+
+      # Before anything writes into tools/bake (uv's .venv), so the keys hash sources only.
+      # Computed once: the save steps at the end must use the keys the restores looked up.
+      - name: Data cache keys
+        id: keys
+        run: |
+          {
+            echo "globe=baked-globe-${{ hashFiles('data/sources.json', 'data/paleodem_ages.csv', 'tools/bake/**') }}"
+            echo "tiles=baked-tiles-${{ hashFiles('data/sources.json', 'tools/bake/**') }}"
+            echo "climate=baked-climate-${{ hashFiles('data/sources.json', 'tools/bake/**') }}"
+            echo "raw=raw-data-${{ hashFiles('data/sources.json') }}"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Restore baked globe
+        id: globe
+        uses: actions/cache/restore@v6
+        with:
+          path: crates/timefly/assets/data/globe
+          key: ${{ steps.keys.outputs.globe }}
+
+      - name: Restore baked tiles
+        id: tiles
+        uses: actions/cache/restore@v6
+        with:
+          path: crates/timefly/assets/data/tiles
+          key: ${{ steps.keys.outputs.tiles }}
+
+      - name: Restore baked climate
+        id: climate
+        uses: actions/cache/restore@v6
+        with:
+          path: crates/timefly/assets/data/climate
+          key: ${{ steps.keys.outputs.climate }}
+
+      # The climate bake range-reads its own source; only the globe and tiles need raw data.
+      - name: Restore raw data
+        id: raw
+        if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: data/raw
+          key: ${{ steps.keys.outputs.raw }}
+
+      - uses: astral-sh/setup-uv@v10.3.3
+        if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true' || steps.climate.outputs.cache-hit != 'true'
+        with:
+          enable-cache: true
+          cache-dependency-glob: tools/bake/uv.lock
+
+      - name: Fetch raw data (pinned, verified)
+        if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-fetch --sources ../../data/sources.json --raw ../../data/raw
+
+      - name: Bake globe data
+        if: steps.globe.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/assets/data/globe
+
+      - name: Bake region tiles
+        if: steps.tiles.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
+
+      - name: Bake past climate
+        if: steps.climate.outputs.cache-hit != 'true'
+        working-directory: tools/bake
+        run: uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
+
+      - name: Data in place
+        run: |
+          echo "from cache: globe ${{ steps.globe.outputs.cache-hit == 'true' }}, tiles ${{ steps.tiles.outputs.cache-hit == 'true' }}, climate ${{ steps.climate.outputs.cache-hit == 'true' }}"
+          for d in globe tiles climate; do
+            test -f "crates/timefly/assets/data/$d/manifest.json"
+          done
+          test "$(find crates/timefly/assets/data/climate -name 'bio_*.tfgrid' | wc -l)" -eq 35
+          du -sh crates/timefly/assets/data/*
+
+      # Saved from main only, as Pages does; when both bake on one push, the second save finds
+      # the key taken and skips with a warning.
+      - name: Save baked globe
+        if: github.ref == 'refs/heads/main' && steps.globe.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: crates/timefly/assets/data/globe
+          key: ${{ steps.keys.outputs.globe }}
+
+      - name: Save baked tiles
+        if: github.ref == 'refs/heads/main' && steps.tiles.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: crates/timefly/assets/data/tiles
+          key: ${{ steps.keys.outputs.tiles }}
+
+      - name: Save baked climate
+        if: github.ref == 'refs/heads/main' && steps.climate.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: crates/timefly/assets/data/climate
+          key: ${{ steps.keys.outputs.climate }}
+
+      - name: Save raw data
+        if: github.ref == 'refs/heads/main' && steps.raw.outcome == 'success' && steps.raw.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: data/raw
+          key: ${{ steps.keys.outputs.raw }}
+
+      # The baked data and raw downloads are no longer needed on disk beyond the tests' reads.
+      - name: Free the raw downloads
+        run: rm -rf data/raw
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      # Restores `check`'s cache (same key: shared-key replaces the job id, and the env and
+      # lockfile hashes match), so the ci-test test binaries are mostly built already. Never
+      # saves: `check` owns that cache. If `check` is renamed, update shared-key here and in
+      # `bench`.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: check
+          save-if: false
+
+      # Same profile as `check`'s tests and --workspace feature unification (the script passes
+      # it), so its cache covers this build.
+      - name: Real-data tests
+        run: tools/dev/real-data-tests.sh run --profile ci-test
