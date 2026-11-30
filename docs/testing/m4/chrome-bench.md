@@ -70,6 +70,15 @@ report instead of stopping at the first failure.
 | 2 | `http://127.0.0.1:1334/?region-bench&keep-going` | 15 minutes | the high bench, unchanged: nine regions, the Rockies' globe pan, 10 memory cycles over the Himalayas |
 | 3 | `http://127.0.0.1:1334/?journey-bench&keep-going` | 5 minutes | the dive, two hops and the climb, five journeys |
 
+**The terrain's noise simplification.** The terrain fades its paint noise when the frame rate
+stays under 42 fps for 1 s and restores it above 56 fps for 5 s, so a run at 42-56 fps keeps
+whatever state the load left it in. Add `&noise=full` or `&noise=simple` to any URL above to pin
+the state (full detail, or always simplified); without it the run adapts. Every block and summary
+now says which: a `noise: adaptive` / `noise: full (pinned)` / `noise: simple (pinned)` header line
+right after `dunes:`, and each region's block has a `noise simplification: on for <P>% of flight
+frames, mean <M>, <N> switches` line (the journey bench has one for the whole run). The native
+benches print the same lines (`--noise=full|simple`).
+
 A banner at the top names the stop. Each run ends with `… bench finished: PASS` (or `FAIL`) in
 the banner.
 
@@ -89,6 +98,9 @@ copy(Object.keys(localStorage).filter(k => k.startsWith('timefly.log.')).map(k =
 
 Paste each log into the chat (or save each to a file and give its path). Also report:
 
+- the `noise:` header line of each block and each region's `noise simplification:` line (they are
+  in the pasted log). An unpinned run (`noise: adaptive`) that reads more than 0% was partly
+  simplified, so its frame times are not full-detail numbers; rerun it with `&noise=full` for those;
 - any red errors in the console (WebGPU validation or pipeline errors);
 - whether WebGPU Developer Features was on;
 - the visual check below.

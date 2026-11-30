@@ -13,6 +13,7 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
+use timefly::args::NoiseMode;
 use timefly::args::RegionArg;
 use timefly::bench::region::banner::BenchBannerText;
 use timefly::bench::region::{
@@ -25,7 +26,7 @@ use timefly::globe::GlobeRenderStatus;
 use timefly::hydro::{HydroPlugin, HydroSettings};
 use timefly::region::navigate::RegionNavigationPlugin;
 use timefly::region::{GenMode, RegionPlugin, RegionSettings};
-use timefly::terrain::TerrainOptions;
+use timefly::terrain::{NoiseQuality, TerrainOptions};
 use timefly::time::TimePlugin;
 use timefly_core::hydrology::LatticeSizes;
 
@@ -268,6 +269,15 @@ fn region_bench_reports_all_regions() {
 /// Runs one region to its summary, recorded as `test`'s ([`record_summary`]: only when
 /// `TIMEFLY_BENCH_SUMMARY_DIR` is set).
 fn run_single(options: Option<TerrainOptions>, test: &str) -> (App, Vec<AppExit>) {
+    run_single_with(options, None, test)
+}
+
+/// [`run_single`] with a `NoiseQuality` too, if given.
+fn run_single_with(
+    options: Option<TerrainOptions>,
+    noise: Option<NoiseQuality>,
+    test: &str,
+) -> (App, Vec<AppExit>) {
     let arg = RegionArg {
         lat_deg: 20.0,
         lon_deg: 37.5,
@@ -279,6 +289,9 @@ fn run_single(options: Option<TerrainOptions>, test: &str) -> (App, Vec<AppExit>
     let mut app = bench_app(config);
     if let Some(options) = options {
         app.insert_resource(options);
+    }
+    if let Some(noise) = noise {
+        app.insert_resource(noise);
     }
     let deadline = Instant::now() + WALL_LIMIT;
     let mut exit = Vec::new();
@@ -312,6 +325,7 @@ fn a_single_region_run_reaches_the_summary() {
             .position(|l| l.starts_with("system spans: "))
             .unwrap();
         assert_eq!(lines[spans + 1], "dunes: on", "{text}");
+        assert_eq!(lines[spans + 2], "noise: adaptive", "{text}");
     }
     assert!(
         reports[0].starts_with("===== Time Fly region bench: Chosen region (20, 37.5 at 0 years)"),
@@ -384,6 +398,27 @@ fn a_no_dunes_run_says_so() {
         assert!(text.contains("\ndunes: off\n"), "{text}");
         assert!(!text.contains("dunes: on"), "{text}");
     }
+}
+
+#[test]
+fn a_pinned_noise_run_says_so_in_every_block() {
+    let (app, _) = run_single_with(
+        None,
+        Some(NoiseQuality::new(NoiseMode::Simple)),
+        "a_pinned_noise_run_says_so_in_every_block",
+    );
+    let bench = app.world().resource::<RegionBench>();
+    for text in [&bench.reports()[0], bench.summary().unwrap()] {
+        assert!(text.contains("\nnoise: simple (pinned)\n"), "{text}");
+    }
+    // Pinned simplified: on for every flight frame, no switches.
+    let block = &bench.reports()[0];
+    assert!(
+        block.contains(
+            "\n  noise simplification: on for 100% of flight frames, mean 1.00, 0 switches\n"
+        ),
+        "{block}"
+    );
 }
 
 /// Eight stops with no pan: Pangaea first (its flight reported only), then the gated regions,

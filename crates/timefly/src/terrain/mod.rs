@@ -58,8 +58,8 @@ use material::{
     TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
     surface_image, terrain_buffer_bytes, terrain_look, water_image, write_patch_slots,
 };
-pub(crate) use noise_quality::NoiseQuality;
 use noise_quality::update_noise_quality;
+pub use noise_quality::{NoiseQuality, NoiseTally};
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
 /// The render layer of the terrain, the region camera and the region's sun (the globe uses
@@ -924,7 +924,7 @@ fn update_patches(
         .with_ground(ground_m as f32)
         .with_wireframe(settings.wireframe)
         .with_fog(&fly_view_ranges(fly.as_deref()))
-        .with_noise_reduction(noise_quality.reduction);
+        .with_noise_reduction(noise_quality.reduction());
     let header_changed = cached.header != Some(params);
     let visibility_changed = cached.visible != Some(settings.visible);
     if !geometry_changed && !header_changed && !visibility_changed {

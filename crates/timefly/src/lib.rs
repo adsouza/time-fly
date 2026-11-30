@@ -245,6 +245,13 @@ pub fn app(session: &Session) -> App {
         dunes: !args.no_dunes,
     });
     let bench = chosen_bench(&args, target_fps, exit_when_done);
+    // `--noise` pins the terrain's noise simplification in play and every bench; a repro of a
+    // bug shot pins the shot's own reduction unless `--noise` was given.
+    let noise = match &shot {
+        Some(Ok(pose)) if bench.is_none() => ui::bug_shot::repro_noise(args.noise, pose),
+        _ => terrain::NoiseQuality::new(args.noise),
+    };
+    app.insert_resource(noise);
     let uses_default_opening = match &shot {
         Some(shot) => shot.is_err(),
         None => args.region.is_none(),

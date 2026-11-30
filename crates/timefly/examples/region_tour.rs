@@ -9,7 +9,8 @@
 //! `cargo run -p timefly --example region_tour -- <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix]
 //! [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|…|globedescent] [AGL_M]` (run through cargo, or set `BEVY_ASSET_ROOT=crates/timefly`, so the assets are
 //! found). `--no-dunes`, anywhere among the arguments, turns the dunes off as the game's flag
-//! does. The region defaults to the Alps at the present (`46.5,10,0`) and the prefix to
+//! does; `--noise=full` or `--noise=simple` pins the terrain's noise simplification as the game's
+//! flag does (a bad value is an error). The region defaults to the Alps at the present (`46.5,10,0`) and the prefix to
 //! `cdlod`, giving `<prefix>-shaded.png` and `<prefix>-wire.png`; a fifth argument `shaded`
 //! skips the wireframe shot. Exits with an error if the region never appears. Set a fresh
 //! `TIMEFLY_LOG_DIR` per run.
@@ -29,6 +30,11 @@
 //! horizon and `AZ` degrees round from behind it (0 behind, 90 on its right; default 0),
 //! looking at it, with the near plane following that distance as the chase camera's does: a
 //! close-up of the dragonfly itself (M4 Task 12). Render large (`3840x2160`) and crop.
+//!
+//! Every saved shot logs the terrain noise state at its capture frame (`region tour screenshot`:
+//! `noise adaptive|full (pinned)|simple (pinned)|pinned at R, reduction R`). The bug shot of
+//! `bugshot` is the game's own, so its `.json` sidecar is the game's and carries the noise state
+//! (no second sidecar writer). `--from-shot` restores the shot's noise unless `--noise=` is given.
 //!
 //! A seventh argument `LATER_S` (with `shaded`) saves a second shot, `<prefix>-later.png`, that
 //! many seconds after the first, for motion such as the swash (each screenshot resolves a few
@@ -141,7 +147,10 @@
 //! times` line from the game's pass timestamps (rivers and lakes Task 10), the frames' GPU time,
 //! which reads a cost even when the display paces the frames. A `region tour terrain patches`
 //! line gives the fewest and most terrain patches drawn while timing and the region camera's
-//! height above the ground, which selects them (M4 Task 2).
+//! height above the ground, which selects them (M4 Task 2). A `region tour noise` line then says
+//! which noise mode ran, the share of the timed frames the simplification was on (reduction
+//! above zero), the mean reduction and how many times it switched, so a timed run is never read
+//! as the other state.
 //!
 //! A fifth argument `skimtime` is `time` while skimming (M4 Task 11): the fly starts `AGL_M`
 //! over the centre facing north and holds `W` through the timing, through the real controls,
@@ -169,7 +178,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
-use timefly::args::{LaunchArgs, parse_region, parse_window_size};
+use timefly::args::{LaunchArgs, NoiseMode, parse_launch_args, parse_region, parse_window_size};
 use timefly::bench::frame_time_stats;
 use timefly::bench::gpu_frame_line;
 use timefly::cloud::CloudDensity;
@@ -191,7 +200,9 @@ use timefly::region::{
 };
 use timefly::render_origin::RenderOrigin;
 use timefly::terrain::view::RegionCamera;
-use timefly::terrain::{TerrainPatch, TerrainScene, WIREFRAME_KEY, ground_under_m};
+use timefly::terrain::{
+    NoiseQuality, NoiseTally, TerrainPatch, TerrainScene, WIREFRAME_KEY, ground_under_m,
+};
 use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
     HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotRestore, ShotTarget, load_shot,
@@ -389,6 +400,10 @@ struct Tour {
     /// ground under it, which selects them (`time` mode; M4 Task 2).
     patches: Vec<usize>,
     camera_agl_m: f32,
+    /// The terrain noise state now, and over the timed frames.
+    noise_label: String,
+    noise_reduction: f32,
+    noise_tally: NoiseTally,
     /// The density the cloud is held at, if any (`cloud`, `cloudtime`).
     pin: Option<f32>,
     /// `time` renders into the offscreen image too (`--offscreen`).
@@ -401,12 +416,58 @@ struct Tour {
     bumps: u32,
 }
 
+/// The noise state at a shot's capture frame, for the log line that names the shot.
+fn noise_shot_note(label: &str, reduction: f32) -> String {
+    format!("noise {label}, reduction {reduction:.2}")
+}
+
+/// The line after the gpu line: the noise mode and what the simplification did over the timed
+/// frames (simplified: reduction above zero).
+fn noise_tour_line(prefix: &str, label: &str, tally: &NoiseTally) -> String {
+    format!(
+        "region tour noise: {prefix}: mode {label}, simplified {:.0}% of timed frames, mean reduction {:.2}, {} switches",
+        tally.simplified_percent(),
+        tally.mean_reduction(),
+        tally.switches()
+    )
+}
+
+/// Takes `--noise=full|simple` out of the arguments, wherever it is.
+fn take_noise_flag(argv: &mut Vec<String>) -> Result<NoiseMode, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--noise")) else {
+        return Ok(NoiseMode::Adaptive);
+    };
+    let flag = argv.remove(i);
+    let launch = parse_launch_args([flag.clone()]);
+    if launch.unknown.is_empty() && launch.noise != NoiseMode::Adaptive {
+        Ok(launch.noise)
+    } else {
+        Err(format!("bad {flag:?}: want --noise=full or --noise=simple"))
+    }
+}
+
+/// Keeps the tour's view of the terrain noise state current, and tallies it while timing.
+fn record_noise(mut tour: ResMut<Tour>, quality: Option<Res<NoiseQuality>>) {
+    let Some(quality) = quality else {
+        return;
+    };
+    tour.noise_label = quality.label();
+    tour.noise_reduction = quality.reduction();
+    if tour.step == Step::Timing {
+        tour.noise_tally.record(quality.reduction());
+    }
+}
+
 fn shoot(commands: &mut Commands, tour: &Tour, name: &str) {
     let Some(target) = tour.target.clone() else {
         return;
     };
     let path = tour.out.join(format!("{}-{name}.png", tour.prefix));
-    info!(path = %path.display(), "region tour screenshot");
+    info!(
+        path = %path.display(),
+        "region tour screenshot, {}",
+        noise_shot_note(&tour.noise_label, tour.noise_reduction)
+    );
     commands
         .spawn(Screenshot::image(target))
         .observe(save_to_disk(path));
@@ -1039,6 +1100,10 @@ fn tour(
                     "region tour gpu frame times: {gpu_line}"
                 );
                 println!("region tour gpu frame times: {gpu_line}, mean {gpu_mean:.2} ms");
+                let noise_line =
+                    noise_tour_line(&tour.prefix, &tour.noise_label, &tour.noise_tally);
+                info!("{noise_line}");
+                println!("{noise_line}");
                 let (lo, hi) = tour
                     .patches
                     .iter()
@@ -1784,6 +1849,7 @@ fn main() -> AppExit {
             }
         }
     }
+    let noise = take_noise_flag(&mut argv);
     let mut macro_view = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--macro=")) {
         let flag = argv.remove(i);
@@ -1826,12 +1892,19 @@ fn main() -> AppExit {
     let (flags, args): (Vec<String>, Vec<String>) =
         argv.into_iter().partition(|a| FLAGS.contains(&a.as_str()));
     let no_dunes = flags.iter().any(|f| f == "--no-dunes");
+    let noise = match noise {
+        Ok(noise) => noise,
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
+    };
     let offscreen = flags.iter().any(|f| f == "--offscreen");
     let no_rivers = flags.iter().any(|f| f == "--no-rivers");
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--no-dunes] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+            "usage: region_tour [--no-dunes] [--noise=full|simple] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
              [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
@@ -1919,6 +1992,7 @@ fn main() -> AppExit {
         // The dive starts on the globe.
         region: (!diving).then_some(region),
         no_dunes,
+        noise,
         from_shot: shot_pose.is_some().then(|| from_shot.clone()).flatten(),
         ..default()
     });
@@ -2021,6 +2095,9 @@ fn main() -> AppExit {
         gpu_ms: Vec::new(),
         patches: Vec::new(),
         camera_agl_m: 0.0,
+        noise_label: String::new(),
+        noise_reduction: 0.0,
+        noise_tally: NoiseTally::default(),
         pin: timed_cloud,
         offscreen,
         skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
@@ -2028,7 +2105,7 @@ fn main() -> AppExit {
         skim_shots: 0,
         bumps: 0,
     })
-    .add_systems(Update, (render_offscreen, record_patches))
+    .add_systems(Update, (render_offscreen, record_patches, record_noise))
     .add_systems(Update, pin_cloud.after(NavigationSystems));
     let exit = app.run();
     session.finish(&exit);
@@ -2093,6 +2170,9 @@ mod tests {
                 gpu_ms: Vec::new(),
                 patches: Vec::new(),
                 camera_agl_m: 0.0,
+                noise_label: String::new(),
+                noise_reduction: 0.0,
+                noise_tally: NoiseTally::default(),
                 pin: None,
                 offscreen: false,
                 skim_time: false,
@@ -2102,6 +2182,53 @@ mod tests {
             })
             .add_systems(Update, tour);
         app
+    }
+
+    #[test]
+    fn the_noise_flag_is_taken_from_anywhere_and_bad_values_are_errors() {
+        let mut argv: Vec<String> = ["out", "--noise=simple", "800x600"]
+            .map(String::from)
+            .into();
+        assert_eq!(take_noise_flag(&mut argv), Ok(NoiseMode::Simple));
+        assert_eq!(argv, ["out", "800x600"]);
+        let mut none: Vec<String> = vec!["out".into()];
+        assert_eq!(take_noise_flag(&mut none), Ok(NoiseMode::Adaptive));
+        for bad in ["--noise=medium", "--noise", "--noise="] {
+            let mut argv: Vec<String> = vec![bad.into()];
+            assert!(take_noise_flag(&mut argv).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_noise_report_line_has_the_agreed_shape() {
+        let mut tally = NoiseTally::default();
+        for r in [0.0, 0.2, 1.0, 1.0] {
+            tally.record(r);
+        }
+        assert_eq!(
+            noise_tour_line("cdlod", "adaptive", &tally),
+            "region tour noise: cdlod: mode adaptive, simplified 75% of timed frames, mean reduction 0.55, 1 switches"
+        );
+        assert_eq!(
+            noise_shot_note("pinned at 0.37", 0.37),
+            "noise pinned at 0.37, reduction 0.37"
+        );
+    }
+
+    #[test]
+    fn timed_frames_are_tallied_and_other_steps_only_update_the_state() {
+        let mut app = timing_app(400.0, 0.0);
+        app.insert_resource(NoiseQuality::new(NoiseMode::Simple))
+            .add_systems(Update, record_noise);
+        app.update();
+        app.update();
+        let tour = app.world().resource::<Tour>();
+        assert_eq!(tour.noise_label, "simple (pinned)");
+        assert_eq!(tour.noise_tally.frames(), 2);
+        assert_eq!(tour.noise_tally.simplified_percent(), 100.0);
+        app.world_mut().resource_mut::<Tour>().step = Step::Settle;
+        app.update();
+        assert_eq!(app.world().resource::<Tour>().noise_tally.frames(), 2);
     }
 
     #[test]

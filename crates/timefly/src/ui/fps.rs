@@ -120,15 +120,27 @@ fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
 
 fn update_noise_status(
     quality: Option<Res<NoiseQuality>>,
-    mut status: Query<&mut Visibility, With<SimplifiedNoiseStatus>>,
+    mut status: Query<(&mut Visibility, &mut Text), With<SimplifiedNoiseStatus>>,
 ) {
-    let visibility = if quality.is_some_and(|quality| quality.reduction > 0.0) {
+    let visibility = if quality
+        .as_deref()
+        .is_some_and(|quality| quality.reduction() > 0.0)
+    {
         Visibility::Inherited
     } else {
         Visibility::Hidden
     };
-    for mut status in &mut status {
+    let label = if quality.as_deref().is_some_and(NoiseQuality::is_pinned) {
+        "Simplified noise (pinned)"
+    } else {
+        "Simplified noise"
+    };
+    for (mut status, mut text) in &mut status {
         status.set_if_neq(visibility);
+        // Only on a change: a rewritten text lays out again.
+        if text.0 != label {
+            text.0 = label.to_string();
+        }
     }
 }
 
@@ -331,9 +343,55 @@ mod tests {
             (0.1, Visibility::Inherited),
             (0.0, Visibility::Hidden),
         ] {
-            app.world_mut().resource_mut::<NoiseQuality>().reduction = reduction;
+            app.world_mut()
+                .resource_mut::<NoiseQuality>()
+                .set_reduction_for_test(reduction);
             app.update();
-            assert_eq!(*status.single(app.world()).unwrap().2, expected);
+            let (_, text, visibility) = status.single(app.world()).unwrap();
+            assert_eq!(*visibility, expected);
+            assert_eq!(text.0, "Simplified noise", "adaptive at {reduction}");
+        }
+    }
+
+    #[test]
+    fn a_pinned_noise_status_says_so_and_pinned_full_shows_nothing() {
+        use crate::args::NoiseMode;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .insert_resource(NoiseQuality::new(NoiseMode::Simple));
+        app.update();
+        let mut status = app
+            .world_mut()
+            .query_filtered::<(&Text, &Visibility), With<SimplifiedNoiseStatus>>();
+        let (text, visibility) = status.single(app.world()).unwrap();
+        assert_eq!(text.0, "Simplified noise (pinned)");
+        assert_eq!(*visibility, Visibility::Inherited);
+
+        for (quality, shown) in [
+            (NoiseQuality::new(NoiseMode::Full), false),
+            (NoiseQuality::pinned_at(0.4), true),
+            (NoiseQuality::default(), false),
+        ] {
+            let pinned = quality.is_pinned();
+            app.insert_resource(quality);
+            app.update();
+            let (text, visibility) = status.single(app.world()).unwrap();
+            assert_eq!(
+                *visibility,
+                if shown {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                }
+            );
+            assert_eq!(
+                text.0,
+                if pinned {
+                    "Simplified noise (pinned)"
+                } else {
+                    "Simplified noise"
+                }
+            );
         }
     }
 }

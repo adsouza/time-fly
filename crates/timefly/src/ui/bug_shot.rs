@@ -27,6 +27,8 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::args::NoiseMode;
+use crate::terrain::NoiseQuality;
 use bevy::ecs::system::SystemParam;
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::input::touch::Touches;
@@ -309,6 +311,32 @@ impl WindowShot {
     }
 }
 
+/// The terrain noise state at the shot, so a report of "it looked noisy" says what was drawn.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct NoiseShot {
+    /// The launch mode: `adaptive`, `full` or `simple`.
+    pub mode: String,
+    /// The reduction drawn at the shot's frame, 0 (full detail) to 1 (simplified).
+    pub reduction: f32,
+}
+
+/// The noise state to record in a sidecar.
+pub fn noise_shot(quality: &NoiseQuality) -> NoiseShot {
+    NoiseShot {
+        mode: quality.mode().name().to_string(),
+        reduction: quality.reduction(),
+    }
+}
+
+/// A repro's noise state: `--noise=` wins; otherwise the shot's exact reduction is pinned so the
+/// repro looks the same, and a sidecar without the field (an older shot) restores nothing.
+pub fn repro_noise(noise: NoiseMode, pose: &ShotPose) -> NoiseQuality {
+    match (noise, &pose.noise) {
+        (NoiseMode::Adaptive, Some(shot)) => NoiseQuality::pinned_at(shot.reduction),
+        _ => NoiseQuality::new(noise),
+    }
+}
+
 /// A repro's window: the shot's logical size, unless `--window` already chose one.
 pub fn repro_window(args: &mut crate::args::LaunchArgs, pose: &ShotPose) {
     if args.window.is_none() {
@@ -344,6 +372,10 @@ pub struct ShotPose {
     pub build: String,
     pub session_id: String,
     pub window: WindowShot,
+    /// The terrain noise state at the shot; `None` in an older sidecar (the field was added
+    /// without a version bump, so those still load) or where no state existed to read.
+    #[serde(default)]
+    pub noise: Option<NoiseShot>,
 }
 
 /// What [`shot_pose`] is built from.
@@ -358,6 +390,7 @@ pub struct ShotInputs<'a> {
     pub build: &'a str,
     pub session_id: &'a str,
     pub window: WindowShot,
+    pub noise: Option<NoiseShot>,
 }
 
 /// The sidecar for a shot taken now.
@@ -404,6 +437,7 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
         build: inputs.build.to_string(),
         session_id: inputs.session_id.to_string(),
         window: inputs.window,
+        noise: inputs.noise,
     }
 }
 
@@ -692,6 +726,7 @@ struct ShotSources<'w, 's> {
     globe_cameras: Query<'w, 's, &'static Transform, With<GlobeCamera>>,
     transforms: Query<'w, 's, &'static Transform>,
     origin: Option<Res<'w, RenderOrigin>>,
+    noise: Option<Res<'w, NoiseQuality>>,
 }
 
 impl ShotSources<'_, '_> {
@@ -732,6 +767,7 @@ impl ShotSources<'_, '_> {
             build,
             session_id,
             window,
+            noise: self.noise.as_deref().map(noise_shot),
         }))
     }
 }
@@ -1225,6 +1261,7 @@ mod tests {
             utc: UtcTime::from_unix_millis(1_795_703_405_123),
             build: "0.1.0 (abc1234, release, aarch64-apple-darwin; system-spans)",
             session_id: "0123abcd",
+            noise: None,
             window: WindowShot {
                 width: 2560,
                 height: 1440,
@@ -1300,6 +1337,72 @@ mod tests {
         std::fs::write(&path, "{}").unwrap();
         assert!(load_shot(&path).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn with_noise(noise: Option<NoiseShot>) -> ShotPose {
+        ShotPose {
+            noise,
+            ..region_pose()
+        }
+    }
+
+    #[test]
+    fn the_sidecar_round_trips_the_noise_state() {
+        let pose = with_noise(Some(NoiseShot {
+            mode: "adaptive".to_string(),
+            reduction: 0.375,
+        }));
+        let json = serde_json::to_string_pretty(&pose).unwrap();
+        let back: ShotPose = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, pose);
+        assert_eq!(back.noise.unwrap().reduction, 0.375);
+        assert_eq!(back.version, SIDECAR_VERSION);
+    }
+
+    #[test]
+    fn a_shot_names_the_noise_state_it_was_taken_in() {
+        let shot = |q: &NoiseQuality| {
+            let n = noise_shot(q);
+            (n.mode, n.reduction)
+        };
+        assert_eq!(
+            shot(&NoiseQuality::default()),
+            ("adaptive".to_string(), 0.0)
+        );
+        assert_eq!(
+            shot(&NoiseQuality::new(NoiseMode::Simple)),
+            ("simple".to_string(), 1.0)
+        );
+        assert_eq!(
+            shot(&NoiseQuality::new(NoiseMode::Full)),
+            ("full".to_string(), 0.0)
+        );
+    }
+
+    #[test]
+    fn an_old_sidecar_without_noise_loads_and_restores_nothing() {
+        let mut value = serde_json::to_value(with_noise(None)).unwrap();
+        assert!(value.as_object_mut().unwrap().remove("noise").is_some());
+        let pose: ShotPose = serde_json::from_value(value).unwrap();
+        assert_eq!(pose.noise, None);
+        let quality = repro_noise(NoiseMode::Adaptive, &pose);
+        assert_eq!(quality.label(), "adaptive");
+    }
+
+    #[test]
+    fn a_repro_pins_the_shots_reduction_and_an_explicit_noise_flag_wins() {
+        let pose = with_noise(Some(NoiseShot {
+            mode: "adaptive".to_string(),
+            reduction: 0.37,
+        }));
+        let restored = repro_noise(NoiseMode::Adaptive, &pose);
+        assert_eq!(restored.reduction(), 0.37);
+        assert_eq!(restored.label(), "pinned at 0.37");
+        for (mode, want) in [(NoiseMode::Full, 0.0), (NoiseMode::Simple, 1.0)] {
+            let chosen = repro_noise(mode, &pose);
+            assert_eq!(chosen.reduction(), want, "{mode:?}");
+            assert_eq!(chosen.mode(), mode);
+        }
     }
 
     #[test]
@@ -1617,6 +1720,7 @@ mod tests {
                 utc: UtcTime::from_unix_millis(0),
                 build: "test",
                 session_id: "test",
+                noise: None,
                 window: WindowShot {
                     width: 1280,
                     height: 720,

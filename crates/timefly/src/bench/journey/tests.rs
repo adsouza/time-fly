@@ -544,6 +544,7 @@ fn the_bench_judges_each_hop_against_its_own_legs_flight() {
             swapped: is_swap(&before, &phase),
             height_m: 19_800.0,
             memory: Some(trace_bytes(m)),
+            noise: 0.0,
         };
         record_frame(&mut bench, 0, frame, None);
         before = phase;
@@ -703,6 +704,7 @@ fn a_retried_hop_scores_only_the_promoted_destination() {
             swapped: is_swap(&before, &phase),
             height_m,
             memory: None,
+            noise: 0.0,
         };
         record_frame(&mut bench, 0, frame, Some(&destination));
         if i == 2 {
@@ -1269,6 +1271,39 @@ fn headless_memory_cycles_allow_an_absolute_floor_and_the_bench_keeps_10_percent
 }
 
 #[test]
+fn the_journey_report_carries_the_noise_header_and_flight_line() {
+    use crate::args::NoiseMode;
+    let mut bench = JourneyBench::new(JourneyBenchConfig::new(60, false));
+    // Frames 1 and 2 are flight frames (the previous frame was clear): reductions 0.0, 1.0.
+    for (cycle, noise) in [(0, 0.0), (0, 0.0), (0, 1.0)] {
+        record_frame(
+            &mut bench,
+            cycle,
+            Frame {
+                before: NavPhase::Flying,
+                phase: NavPhase::Flying,
+                density: 0.0,
+                frame_ms: 16.0,
+                now: 0.0,
+                swapped: false,
+                height_m: 1000.0,
+                memory: None,
+                noise,
+            },
+            None,
+        );
+    }
+    assert_eq!(bench.flight_ms.len(), 2);
+    assert_eq!(
+        noise_flight_line(&bench.noise),
+        "  noise simplification: on for 50% of flight frames, mean 0.50, 1 switches"
+    );
+    let mut header = vec!["system spans: off".to_string(), "x".to_string()];
+    insert_settings_lines(&mut header, true, &NoiseQuality::new(NoiseMode::Simple));
+    assert_eq!(header[1..3], ["dunes: on", "noise: simple (pinned)"]);
+}
+
+#[test]
 fn flight_intervals_belong_to_the_previous_clear_frame_and_route() {
     let mut bench = JourneyBench::new(JourneyBenchConfig::new(60, false));
     for (cycle, density, frame_ms) in [
@@ -1289,6 +1324,7 @@ fn flight_intervals_belong_to_the_previous_clear_frame_and_route() {
                 swapped: false,
                 height_m: 1000.0,
                 memory: None,
+                noise: 0.0,
             },
             None,
         );

@@ -80,8 +80,8 @@ use crate::region::{
     ActiveRegion, RegionGenerated, RegionLeft, RegionRequested, RegionState, RegionSystems,
 };
 use crate::scatter::{ScatterMaterial, ScatterPoolStats};
-use crate::terrain::TerrainOptions;
 use crate::terrain::view::RegionCamera;
+use crate::terrain::{NoiseQuality, NoiseTally, TerrainOptions};
 use crate::time::GlobeTime;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
@@ -460,14 +460,45 @@ pub fn dunes_line(dunes: bool) -> String {
     format!("dunes: {}", if dunes { "on" } else { "off" })
 }
 
-/// Puts [`dunes_line`] right after the header's `system spans:` line.
-fn push_dunes_line(out: &mut Vec<String>, game: &Game) {
-    let dunes = game.options.as_deref().is_none_or(|o| o.dunes);
+/// `noise: adaptive`, `noise: full (pinned)`, `noise: simple (pinned)` (`--noise=`) or
+/// `noise: pinned at 0.37` (a bug-shot repro), so a timed run is never read as the other state.
+pub fn noise_line(quality: &NoiseQuality) -> String {
+    format!("noise: {}", quality.label())
+}
+
+/// The per-region line over the flight frames: how much of the flight the terrain noise was
+/// simplified (reduction above zero), the mean reduction and the number of switches.
+pub fn noise_flight_line(tally: &NoiseTally) -> String {
+    format!(
+        "  noise simplification: on for {:.0}% of flight frames, mean {:.2}, {} switches",
+        tally.simplified_percent(),
+        tally.mean_reduction(),
+        tally.switches()
+    )
+}
+
+/// Inserts `line` right after the header's `system spans:` line (the last-inserted line of
+/// several comes first).
+pub(crate) fn insert_after_spans(out: &mut Vec<String>, line: String) {
     let at = out
         .iter()
         .position(|l| l.starts_with("system spans: "))
         .map_or(out.len(), |i| i + 1);
-    out.insert(at, dunes_line(dunes));
+    out.insert(at, line);
+}
+
+/// Puts [`dunes_line`], then [`noise_line`], right after the header's `system spans:` line.
+fn push_dunes_line(out: &mut Vec<String>, game: &Game) {
+    let dunes = game.options.as_deref().is_none_or(|o| o.dunes);
+    let noise = game.noise.as_deref().cloned().unwrap_or_default();
+    insert_settings_lines(out, dunes, &noise);
+}
+
+/// The run-settings header lines, `dunes:` then `noise:`, right after `system spans:`; the
+/// region and journey benches' blocks all use it.
+pub(crate) fn insert_settings_lines(out: &mut Vec<String>, dunes: bool, noise: &NoiseQuality) {
+    insert_after_spans(out, noise_line(noise));
+    insert_after_spans(out, dunes_line(dunes));
 }
 
 /// The summary's line naming what was benched: `regions: all 9` or
@@ -593,6 +624,8 @@ struct RegionRun {
     generated: Option<RegionGenerated>,
     path: Option<BenchPath>,
     flight_ms: Vec<f32>,
+    /// The terrain noise simplification over the flight frames.
+    noise: NoiseTally,
     /// GPU frame times read while flying the path (each arrives a few frames late).
     gpu_ms: Vec<f32>,
     segment_ms: [Vec<f32>; 5],
@@ -803,6 +836,7 @@ struct Game<'w, 's> {
     session: Option<Res<'w, SessionInfo>>,
     globe: Option<Res<'w, GlobeData>>,
     options: Option<Res<'w, TerrainOptions>>,
+    noise: Option<Res<'w, NoiseQuality>>,
     generated: MessageReader<'w, 's, RegionGenerated>,
     passes: MessageReader<'w, 's, HydroPassFinished>,
     gpu_frames: MessageReader<'w, 's, GpuFrameMeasured>,
@@ -997,6 +1031,8 @@ fn drive_region_bench(
             bench.segment = banner::segment_at(script);
             let run = &mut bench.runs[region];
             run.flight_ms.push(frame_ms);
+            run.noise
+                .record(game.noise.as_deref().map_or(0.0, NoiseQuality::reduction));
             let segment = Segment::ALL
                 .iter()
                 .position(|s| *s == Segment::at(script.min(SCRIPT_SECS)))
@@ -1798,6 +1834,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
         MISSED_INTERVALS * interval,
     ));
     out.push(host_stall_line("flight", &r.flight_ms));
+    out.push(noise_flight_line(&r.noise));
     for (segment, frames) in Segment::ALL.iter().zip(&r.segment_ms) {
         out.push(format!("  {}", stat_line(segment.label_for(kind), frames)));
     }
@@ -2390,6 +2427,59 @@ mod tests {
     fn reports_say_whether_dunes_were_drawn() {
         assert_eq!(dunes_line(true), "dunes: on");
         assert_eq!(dunes_line(false), "dunes: off");
+    }
+
+    #[test]
+    fn reports_say_which_noise_mode_was_drawn() {
+        use crate::args::NoiseMode;
+        let line = |q: NoiseQuality| noise_line(&q);
+        assert_eq!(line(NoiseQuality::default()), "noise: adaptive");
+        assert_eq!(
+            line(NoiseQuality::new(NoiseMode::Full)),
+            "noise: full (pinned)"
+        );
+        assert_eq!(
+            line(NoiseQuality::new(NoiseMode::Simple)),
+            "noise: simple (pinned)"
+        );
+        assert_eq!(line(NoiseQuality::pinned_at(0.0)), "noise: full (pinned)");
+        assert_eq!(line(NoiseQuality::pinned_at(1.0)), "noise: simple (pinned)");
+        assert_eq!(
+            line(NoiseQuality::pinned_at(0.373)),
+            "noise: pinned at 0.37"
+        );
+    }
+
+    #[test]
+    fn the_noise_header_line_follows_the_dunes_line() {
+        use crate::args::NoiseMode;
+        let mut out = vec!["system spans: x".to_string(), "other".to_string()];
+        insert_settings_lines(&mut out, true, &NoiseQuality::new(NoiseMode::Full));
+        assert_eq!(
+            out,
+            [
+                "system spans: x",
+                "dunes: on",
+                "noise: full (pinned)",
+                "other"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_noise_flight_line_reports_share_mean_and_switches() {
+        let mut tally = NoiseTally::default();
+        for reduction in [0.0, 0.0, 0.5, 1.0, 1.0, 0.25, 0.0, 0.0] {
+            tally.record(reduction);
+        }
+        assert_eq!(
+            noise_flight_line(&tally),
+            "  noise simplification: on for 50% of flight frames, mean 0.34, 2 switches"
+        );
+        assert_eq!(
+            noise_flight_line(&NoiseTally::default()),
+            "  noise simplification: on for 0% of flight frames, mean 0.00, 0 switches"
+        );
     }
 
     #[test]
