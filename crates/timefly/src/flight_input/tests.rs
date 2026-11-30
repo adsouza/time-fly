@@ -222,3 +222,41 @@ fn flight_input_double_tap_boosts_to_a_globe_spot_and_stops() {
     app.update();
     assert_eq!(flight(&app), arrived);
 }
+
+/// M4 Task 13d: at a render scale of 0.75 the region camera draws a 300 × 450 image for a
+/// 400 × 600 window; a tap still finds the same ray as at full scale.
+#[test]
+fn a_tap_maps_to_the_same_ray_at_a_reduced_render_scale() {
+    let projection = Projection::Perspective(default());
+    let pose =
+        Transform::from_xyz(10.0, 200.0, -30.0).looking_at(Vec3::new(50.0, 0.0, -400.0), Vec3::Y);
+    let at = GlobalTransform::from(pose);
+    let camera = |size: UVec2| {
+        let mut camera = Camera::default();
+        camera.computed.target_info = Some(bevy::camera::RenderTargetInfo {
+            physical_size: size,
+            scale_factor: 1.0,
+        });
+        camera.computed.clip_from_view = projection.get_clip_from_view();
+        camera
+    };
+    let full = camera(SIZE);
+    let scaled = camera((SIZE.as_vec2() * 0.75).round().as_uvec2());
+    let window = Some(SIZE.as_vec2());
+    for p in [
+        Vec2::new(200.0, 300.0),
+        Vec2::new(10.0, 20.0),
+        Vec2::new(390.0, 580.0),
+        Vec2::new(123.0, 456.0),
+    ] {
+        let want = target::viewport_ray((&full, &at), p, window).unwrap();
+        let got = target::viewport_ray((&scaled, &at), p, window).unwrap();
+        assert!(
+            want.direction.dot(*got.direction) > 1.0 - 1e-6,
+            "{p}: {want:?} {got:?}"
+        );
+        assert!(want.origin.distance(got.origin) < 1e-3, "{p}");
+    }
+    // A position in the window but outside the unmapped image is still on screen.
+    assert!(target::viewport_ray((&scaled, &at), Vec2::new(390.0, 580.0), window).is_some());
+}

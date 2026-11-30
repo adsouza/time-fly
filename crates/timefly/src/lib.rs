@@ -252,6 +252,18 @@ pub fn app(session: &Session) -> App {
         _ => terrain::NoiseQuality::new(args.noise),
     };
     app.insert_resource(noise);
+    // `--render-scale` pins the region view's render scale the same way (M4 Task 13d); the
+    // quality ladder keys both on the frame budget.
+    let render_scale = match &shot {
+        Some(Ok(pose)) if bench.is_none() => {
+            ui::bug_shot::repro_render_scale(args.render_scale, pose)
+        }
+        _ => terrain::render_scale::RenderScale::new(args.render_scale.map(|s| s.get())),
+    };
+    app.insert_resource(render_scale)
+        .insert_resource(terrain::render_scale::FrameBudget::for_fps(target_fps));
+    // The GPU frame timer feeds the quality ladder in play as well as the benches' reports.
+    app.add_plugins(diagnostics::gpu_time::GpuTimePlugin);
     let uses_default_opening = match &shot {
         Some(shot) => shot.is_err(),
         None => args.region.is_none(),
@@ -263,16 +275,10 @@ pub fn app(session: &Session) -> App {
     // bench's start.
     match bench {
         Some(ChosenBench::Region(config)) => {
-            app.add_plugins((
-                diagnostics::gpu_time::GpuTimePlugin,
-                RegionBenchPlugin(config),
-            ));
+            app.add_plugins(RegionBenchPlugin(config));
         }
         Some(ChosenBench::Journey(config)) => {
-            app.add_plugins((
-                diagnostics::gpu_time::GpuTimePlugin,
-                JourneyBenchPlugin(config),
-            ));
+            app.add_plugins(JourneyBenchPlugin(config));
         }
         chosen => {
             // `--from-shot` over `--region`.

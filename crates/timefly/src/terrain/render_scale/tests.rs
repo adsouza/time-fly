@@ -1,0 +1,278 @@
+use timefly_core::render_scale::RENDER_SCALE_MIN;
+
+use super::*;
+use crate::args::NoiseMode;
+
+const BUDGET: f32 = 1000.0 / 60.0;
+
+/// A GPU-bound scene: `fixed + pixels × s²`, plus `noise` ms while the terrain paint noise is
+/// at full detail (scaled by the pixels too: it is per-pixel shading).
+#[derive(Copy, Clone, Debug)]
+struct Scene {
+    fixed: f32,
+    pixels: f32,
+    noise: f32,
+}
+
+impl Scene {
+    fn ms(self, scale: f32, reduction: f32) -> f32 {
+        self.fixed + (self.pixels + self.noise * (1.0 - reduction)) * scale * scale
+    }
+}
+
+/// About the Amazon canopy at 2560 × 1440 (23.5 ms at full scale with the noise simplified).
+const HEAVY: Scene = Scene {
+    fixed: 5.3,
+    pixels: 18.2,
+    noise: 1.5,
+};
+/// A light scene: high over open ground.
+const LIGHT: Scene = Scene {
+    fixed: 2.0,
+    pixels: 5.0,
+    noise: 1.0,
+};
+
+/// What a run of the ladder saw: every noise switch and scale change, with its time.
+#[derive(Default, Debug)]
+struct Seen {
+    noise: Vec<(f32, Switch)>,
+    scale: Vec<(f32, ScaleChange)>,
+}
+
+/// Runs both rungs through [`ladder_step`] for `secs` of 60 Hz-ish GPU readings of `scene`, and
+/// checks the ladder's order on every frame.
+fn run(
+    noise: &mut NoiseQuality,
+    scale: &mut RenderScale,
+    scene: Scene,
+    secs: f32,
+    seen: &mut Seen,
+    start: f32,
+) {
+    let mut t = 0.0;
+    let mut frame = 0u32;
+    while t < secs {
+        // A little deterministic jitter on the readings.
+        let jitter = 1.0 + 0.04 * ((frame * 7919 % 13) as f32 / 6.0 - 1.0);
+        let ms = scene.ms(scale.scale(), noise.reduction()) * jitter;
+        let dt = ms.max(8.0) / 1000.0;
+        let before = (noise.reduction(), scale.scale());
+        let step = ladder_step(
+            noise,
+            scale,
+            dt,
+            Some(FrameLoad { ms, paced: false }),
+            BUDGET,
+        );
+        t += dt;
+        frame += 1;
+        if let Some(s) = step.noise {
+            seen.noise.push((start + t, s));
+        }
+        if let Some(c) = step.scale {
+            seen.scale.push((start + t, c));
+        }
+        let (reduction, s) = (noise.reduction(), scale.scale());
+        // Down: the scale drops only with the noise used up (or pinned).
+        if s < before.1 {
+            assert!(
+                noise.is_pinned() || before.0 >= 1.0,
+                "the scale dropped at {} with the noise at {}",
+                start + t,
+                before.0
+            );
+        }
+        // Up: the noise comes back only with the scale at the top (or pinned).
+        if reduction < before.0 {
+            assert!(
+                scale.at_top(),
+                "the noise came back at {} with the scale at {s}",
+                start + t
+            );
+        }
+    }
+}
+
+#[test]
+fn the_ladder_simplifies_the_noise_first_and_restores_the_scale_first() {
+    let mut noise = NoiseQuality::default();
+    let mut scale = RenderScale::default();
+    let mut seen = Seen::default();
+    run(&mut noise, &mut scale, HEAVY, 30.0, &mut seen, 0.0);
+    assert_eq!(noise.reduction(), 1.0);
+    let settled = scale.scale();
+    assert!((RENDER_SCALE_MIN..1.0).contains(&settled), "{seen:?}");
+    assert!(HEAVY.ms(settled, 1.0) <= BUDGET, "{settled}");
+    // The noise went first.
+    assert!(seen.noise[0].0 < seen.scale[0].0, "{seen:?}");
+    // Settled: nothing changes in the last 15 s.
+    assert!(seen.scale.iter().all(|(t, _)| *t < 15.0), "{seen:?}");
+    assert_eq!(seen.noise.len(), 1, "{seen:?}");
+
+    run(&mut noise, &mut scale, LIGHT, 60.0, &mut seen, 30.0);
+    assert_eq!(scale.scale(), 1.0, "{seen:?}");
+    assert_eq!(noise.reduction(), 0.0, "{seen:?}");
+    // The scale came back before the noise did.
+    let last_raise = seen.scale.last().unwrap().0;
+    let restore = seen.noise.last().unwrap();
+    assert!(!restore.1.reduced && restore.0 > last_raise, "{seen:?}");
+    assert_eq!(seen.noise.len(), 2, "one switch each way: {seen:?}");
+}
+
+#[test]
+fn a_pinned_rung_is_skipped_and_the_other_still_adapts() {
+    // The noise pinned at full: the scale drops at once.
+    let mut noise = NoiseQuality::new(NoiseMode::Full);
+    let mut scale = RenderScale::default();
+    let mut seen = Seen::default();
+    run(&mut noise, &mut scale, HEAVY, 20.0, &mut seen, 0.0);
+    assert_eq!(noise.reduction(), 0.0);
+    assert!(scale.scale() < 1.0);
+    assert!(seen.noise.is_empty());
+
+    // The scale pinned: the noise simplifies under load and comes back without it.
+    let mut noise = NoiseQuality::default();
+    let mut scale = RenderScale::new(Some(0.9));
+    let mut seen = Seen::default();
+    run(&mut noise, &mut scale, HEAVY, 20.0, &mut seen, 0.0);
+    assert_eq!(noise.reduction(), 1.0);
+    assert_eq!(scale.scale(), 0.9);
+    run(&mut noise, &mut scale, LIGHT, 20.0, &mut seen, 20.0);
+    assert_eq!(noise.reduction(), 0.0);
+    assert_eq!(scale.scale(), 0.9);
+    assert!(seen.scale.is_empty());
+}
+
+#[test]
+fn leaving_the_region_resets_the_ladder_but_not_its_pins() {
+    let mut app = App::new();
+    app.add_systems(Update, update_quality_ladder);
+    for (mode, pin, want) in [
+        (NoiseMode::Full, None, (0.0, 1.0)),
+        (NoiseMode::Simple, Some(0.6), (1.0, 0.6)),
+        (NoiseMode::Adaptive, None, (0.0, 1.0)),
+    ] {
+        let mut noise = NoiseQuality::new(mode);
+        let mut scale = RenderScale::new(pin);
+        if mode == NoiseMode::Adaptive {
+            run(
+                &mut noise,
+                &mut scale,
+                HEAVY,
+                20.0,
+                &mut Seen::default(),
+                0.0,
+            );
+            assert_eq!(noise.reduction(), 1.0);
+            assert!(scale.scale() < 1.0);
+        }
+        app.insert_resource(noise).insert_resource(scale);
+        // No active region camera: the system resets both.
+        app.update();
+        let noise = app.world().resource::<NoiseQuality>();
+        let scale = app.world().resource::<RenderScale>();
+        assert_eq!((noise.reduction(), scale.scale()), want, "{mode:?}");
+        assert_eq!(noise.mode(), mode, "{mode:?}");
+        assert_eq!(scale.is_pinned(), pin.is_some(), "{mode:?}");
+    }
+}
+
+#[test]
+fn the_load_is_the_gpu_time_while_fresh_else_the_frame_time() {
+    let gpu = |ms| Some(FrameLoad { ms, paced: false });
+    assert_eq!(frame_load(&[10.0, 14.0], Some(0.0), 30.0, true), gpu(12.0));
+    // A reading arrived lately: wait for the next one rather than read the frame.
+    assert_eq!(frame_load(&[], Some(0.2), 30.0, true), None);
+    // None lately, or ever: the frame time, paced as the display paces it.
+    assert_eq!(
+        frame_load(&[], Some(0.6), 30.0, true),
+        Some(FrameLoad {
+            ms: 30.0,
+            paced: true
+        })
+    );
+    assert_eq!(frame_load(&[], None, 30.0, false), gpu(30.0));
+    assert_eq!(frame_load(&[], None, 0.0, false), None);
+    assert!(!presents_paced(PresentMode::AutoNoVsync) || cfg!(target_arch = "wasm32"));
+    assert!(presents_paced(PresentMode::Fifo));
+    assert!(presents_paced(PresentMode::AutoVsync));
+}
+
+#[test]
+fn sizes_and_window_positions_follow_the_scale() {
+    assert_eq!(
+        scaled_size(UVec2::new(2560, 1440), 0.75),
+        UVec2::new(1920, 1080)
+    );
+    assert_eq!(
+        scaled_size(UVec2::new(2560, 1440), 0.8),
+        UVec2::new(2048, 1152)
+    );
+    assert_eq!(scaled_size(UVec2::new(3, 1), 0.25), UVec2::new(1, 1));
+    // A 1280 × 720 logical window (2560 × 1440 physical) over a 1920 × 1080 image.
+    let window = Vec2::new(1280.0, 720.0);
+    let view = Vec2::new(1920.0, 1080.0);
+    assert_eq!(
+        window_to_view(Vec2::new(640.0, 360.0), window, view),
+        Vec2::new(960.0, 540.0)
+    );
+    assert_eq!(window_to_view(Vec2::ZERO, window, view), Vec2::ZERO);
+    assert_eq!(window_to_view(window, window, view), view);
+    assert_eq!(window_to_view(Vec2::ONE, window, window), Vec2::ONE);
+}
+
+#[test]
+fn a_tally_reports_the_range_median_and_switches() {
+    let mut tally = ScaleTally::default();
+    assert_eq!(tally.summary(), "no frames");
+    for s in [1.0, 1.0, 0.8, 0.75, 0.75, 0.8, 0.8] {
+        tally.record(s);
+    }
+    assert_eq!(tally.frames(), 7);
+    assert_eq!(tally.min_median_max(), Some((0.75, 0.8, 1.0)));
+    assert_eq!(tally.switches(), 3);
+    assert_eq!(
+        tally.summary(),
+        "min 0.75, median 0.80, max 1.00, 3 switches"
+    );
+    let mut pinned = ScaleTally::default();
+    for _ in 0..5 {
+        pinned.record(0.6);
+    }
+    assert_eq!(
+        pinned.summary(),
+        "min 0.60, median 0.60, max 0.60, 0 switches"
+    );
+}
+
+#[test]
+fn reports_name_the_scale_mode() {
+    assert_eq!(RenderScale::default().label(), "dynamic");
+    assert_eq!(RenderScale::new(Some(0.75)).label(), "pinned at 0.75");
+    assert_eq!(RenderScale::new(Some(0.1)).label(), "pinned at 0.25");
+    assert_eq!(FrameBudget::for_fps(30).ms, 1000.0 / 30.0);
+}
+
+/// Headless apps step their clocks by hand; without the game's GPU timer the ladder reads no
+/// load at all, and with it (readings or not) the frame time is the fallback.
+#[test]
+fn the_ladder_reads_a_load_only_where_the_gpu_timer_is_installed() {
+    use crate::diagnostics::gpu_time::GpuFrameTime;
+    use bevy::time::TimeUpdateStrategy;
+    let mut app = App::new();
+    app.add_plugins(MinimalPlugins)
+        .add_message::<GpuFrameMeasured>()
+        .init_resource::<LadderLoad>()
+        .insert_resource(TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_millis(50),
+        ))
+        .add_systems(Update, measure_frame_load);
+    app.update();
+    app.update();
+    assert_eq!(app.world().resource::<LadderLoad>().load, None);
+    app.insert_resource(GpuFrameTime::unavailable());
+    app.update();
+    let load = app.world().resource::<LadderLoad>().load.unwrap();
+    assert!((load.ms - 50.0).abs() < 1e-3 && !load.paced, "{load:?}");
+}

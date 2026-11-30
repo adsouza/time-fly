@@ -545,6 +545,7 @@ fn the_bench_judges_each_hop_against_its_own_legs_flight() {
             height_m: 19_800.0,
             memory: Some(trace_bytes(m)),
             noise: 0.0,
+            scale: 1.0,
         };
         record_frame(&mut bench, 0, frame, None);
         before = phase;
@@ -705,6 +706,7 @@ fn a_retried_hop_scores_only_the_promoted_destination() {
             height_m,
             memory: None,
             noise: 0.0,
+            scale: 1.0,
         };
         record_frame(&mut bench, 0, frame, Some(&destination));
         if i == 2 {
@@ -1289,6 +1291,7 @@ fn the_journey_report_carries_the_noise_header_and_flight_line() {
                 height_m: 1000.0,
                 memory: None,
                 noise,
+                scale: if noise > 0.0 { 0.75 } else { 1.0 },
             },
             None,
         );
@@ -1299,8 +1302,24 @@ fn the_journey_report_carries_the_noise_header_and_flight_line() {
         "  noise simplification: on for 50% of flight frames, mean 0.50, 1 switches"
     );
     let mut header = vec!["system spans: off".to_string(), "x".to_string()];
-    insert_settings_lines(&mut header, true, &NoiseQuality::new(NoiseMode::Simple));
-    assert_eq!(header[1..3], ["dunes: on", "noise: simple (pinned)"]);
+    assert_eq!(
+        scale_flight_line(&bench.scale),
+        "  render scale over flight frames: min 0.75, median 0.75, max 1.00, 1 switches"
+    );
+    insert_settings_lines(
+        &mut header,
+        true,
+        &NoiseQuality::new(NoiseMode::Simple),
+        &RenderScale::new(Some(0.8)),
+    );
+    assert_eq!(
+        header[1..4],
+        [
+            "dunes: on",
+            "noise: simple (pinned)",
+            "render scale: pinned at 0.80"
+        ]
+    );
 }
 
 #[test]
@@ -1325,6 +1344,7 @@ fn flight_intervals_belong_to_the_previous_clear_frame_and_route() {
                 height_m: 1000.0,
                 memory: None,
                 noise: 0.0,
+                scale: 1.0,
             },
             None,
         );

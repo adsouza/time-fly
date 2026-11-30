@@ -333,25 +333,29 @@ pub(super) fn sync_region_view(
         (Entity, &mut Camera, Has<IsDefaultUiCamera>),
         (With<RegionCamera>, Without<GlobeCamera>),
     >,
+    scaled: Option<Res<super::render_scale::ScaledView>>,
 ) {
     let wanted = region_view_wanted(scene.is_some(), &settings) && !region.is_empty();
-    let mut switch = |entity: Entity, camera: &mut Camera, has_ui: bool, active: bool| {
+    // While the region draws scaled, the stretch camera carries the UI at the target's size
+    // (`super::render_scale`), which hands it back when the scale returns to 1.0.
+    let stretched = scaled.is_some_and(|s| s.is_stretched());
+    let mut switch = |entity: Entity, camera: &mut Camera, has_ui: bool, active: bool, ui: bool| {
         if camera.is_active != active {
             camera.is_active = active;
         }
-        if active && !has_ui {
+        if ui && !has_ui {
             commands.entity(entity).insert(IsDefaultUiCamera);
-        } else if !active && has_ui {
+        } else if !ui && has_ui {
             commands.entity(entity).remove::<IsDefaultUiCamera>();
         }
     };
     let mut changed = false;
     for (entity, mut camera, has_ui) in &mut region {
         changed |= camera.is_active != wanted;
-        switch(entity, &mut camera, has_ui, wanted);
+        switch(entity, &mut camera, has_ui, wanted, wanted && !stretched);
     }
     for (entity, mut camera, has_ui) in &mut globe {
-        switch(entity, &mut camera, has_ui, !wanted);
+        switch(entity, &mut camera, has_ui, !wanted, !wanted);
     }
     if changed {
         info!(region_view = wanted, "view switched");

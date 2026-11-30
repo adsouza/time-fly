@@ -70,14 +70,25 @@ report instead of stopping at the first failure.
 | 2 | `http://127.0.0.1:1334/?region-bench&keep-going` | 15 minutes | the high bench, unchanged: nine regions, the Rockies' globe pan, 10 memory cycles over the Himalayas |
 | 3 | `http://127.0.0.1:1334/?journey-bench&keep-going` | 5 minutes | the dive, two hops and the climb, five journeys |
 
-**The terrain's noise simplification.** The terrain fades its paint noise when the frame rate
-stays under 42 fps for 1 s and restores it above 56 fps for 5 s, so a run at 42-56 fps keeps
-whatever state the load left it in. Add `&noise=full` or `&noise=simple` to any URL above to pin
+**The terrain's noise simplification.** The terrain fades its paint noise when the load (the
+GPU frame time, or the frame time without GPU timestamps) stays over the frame budget for 1 s
+(33.3 ms at the web's 30 fps target) and restores it, once the render scale is back at 1.0, under
+three quarters of it for 5 s (M4 Task 13d; it was 42 / 56 fps before). Add `&noise=full` or `&noise=simple` to any URL above to pin
 the state (full detail, or always simplified); without it the run adapts. Every block and summary
 now says which: a `noise: adaptive` / `noise: full (pinned)` / `noise: simple (pinned)` header line
 right after `dunes:`, and each region's block has a `noise simplification: on for <P>% of flight
 frames, mean <M>, <N> switches` line (the journey bench has one for the whole run). The native
 benches print the same lines (`--noise=full|simple`).
+
+**The render scale (M4 Task 13d).** Over budget, after the noise is simplified, the region's 3D
+scene draws at a lower resolution (down to 0.5 × the window's size, in steps of 0.05) and is
+stretched to the window; the HUD stays sharp. Add `&render-scale=1` to any URL above to pin full
+resolution (or `&render-scale=0.75`, any value from 0.25 to 1, to pin another); without it the
+scale adapts. Every block says which: a `render scale: dynamic` / `render scale: pinned at 1.00`
+header line after `noise:`, and each region's block has a `render scale over flight frames: min
+<A>, median <B>, max <C>, <N> switches` line (the journey bench one for the whole run). On a
+60 Hz display the 30 fps budget leaves the frame time room to read, so the scale comes back up
+from the frame time alone where Chrome gives no GPU timestamps.
 
 A banner at the top names the stop. Each run ends with `… bench finished: PASS` (or `FAIL`) in
 the banner.
@@ -101,6 +112,9 @@ Paste each log into the chat (or save each to a file and give its path). Also re
 - the `noise:` header line of each block and each region's `noise simplification:` line (they are
   in the pasted log). An unpinned run (`noise: adaptive`) that reads more than 0% was partly
   simplified, so its frame times are not full-detail numbers; rerun it with `&noise=full` for those;
+- likewise the `render scale:` header line and each region's `render scale over flight frames:`
+  line: a dynamic run whose minimum is under 1.00 drew some frames at a lower resolution; rerun
+  it with `&render-scale=1` for full-resolution numbers;
 - any red errors in the console (WebGPU validation or pipeline errors);
 - whether WebGPU Developer Features was on;
 - the visual check below.

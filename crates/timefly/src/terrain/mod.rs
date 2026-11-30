@@ -30,6 +30,7 @@
 mod coarse_paint;
 pub mod material;
 mod noise_quality;
+pub mod render_scale;
 pub mod view;
 pub mod warmup;
 
@@ -58,8 +59,9 @@ use material::{
     TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
     surface_image, terrain_buffer_bytes, terrain_look, water_image, write_patch_slots,
 };
-use noise_quality::update_noise_quality;
 pub use noise_quality::{NoiseQuality, NoiseTally};
+pub use render_scale::{RenderScale, ScaleTally};
+use render_scale::{add_render_scale, measure_frame_load, update_quality_ladder};
 use view::{RegionCamera, apply_view_ranges, fly_view_ranges, spawn_region_view, sync_region_view};
 
 /// The render layer of the terrain, the region camera and the region's sun (the globe uses
@@ -490,7 +492,9 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
                 sync_terrain_scene.in_set(TerrainSceneSystems),
                 toggle_wireframe,
                 sync_region_view.in_set(RegionViewSystems),
-                update_noise_quality,
+                // The quality ladder (M4 Task 13d): the noise simplification, then the scale.
+                measure_frame_load,
+                update_quality_ladder,
             )
                 .chain(),
         )
@@ -501,6 +505,7 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
                 apply_view_ranges.before(bevy::camera::CameraUpdateSystems),
             ),
         );
+    add_render_scale(app);
 }
 
 fn toggle_wireframe(

@@ -36,6 +36,11 @@
 //! `bugshot` is the game's own, so its `.json` sidecar is the game's and carries the noise state
 //! (no second sidecar writer). `--from-shot` restores the shot's noise unless `--noise=` is given.
 //!
+//! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
+//! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
+//! shot's log line also names the scale at its capture frame, the bug shot's sidecar records it,
+//! and `--from-shot` restores it unless `--render-scale=` is given.
+//!
 //! A seventh argument `LATER_S` (with `shaded`) saves a second shot, `<prefix>-later.png`, that
 //! many seconds after the first, for motion such as the swash (each screenshot resolves a few
 //! frames after its request, so the gap between the captured frames is about `LATER_S`).
@@ -150,7 +155,8 @@
 //! height above the ground, which selects them (M4 Task 2). A `region tour noise` line then says
 //! which noise mode ran, the share of the timed frames the simplification was on (reduction
 //! above zero), the mean reduction and how many times it switched, so a timed run is never read
-//! as the other state.
+//! as the other state. A `region tour scale` line follows: the render scale's mode (`dynamic` or
+//! `pinned at S`) and its lowest, median and highest value and switches over the timed frames.
 //!
 //! A fifth argument `skimtime` is `time` while skimming (M4 Task 11): the fly starts `AGL_M`
 //! over the centre facing north and holds `W` through the timing, through the real controls,
@@ -178,13 +184,15 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
-use timefly::args::{LaunchArgs, NoiseMode, parse_launch_args, parse_region, parse_window_size};
+use timefly::args::{
+    LaunchArgs, NoiseMode, RenderScaleArg, parse_launch_args, parse_region, parse_window_size,
+};
 use timefly::bench::frame_time_stats;
 use timefly::bench::gpu_frame_line;
 use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
-use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime, GpuTimePlugin};
+use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
 use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
 };
@@ -201,7 +209,8 @@ use timefly::region::{
 use timefly::render_origin::RenderOrigin;
 use timefly::terrain::view::RegionCamera;
 use timefly::terrain::{
-    NoiseQuality, NoiseTally, TerrainPatch, TerrainScene, WIREFRAME_KEY, ground_under_m,
+    NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, WIREFRAME_KEY,
+    ground_under_m,
 };
 use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
@@ -404,6 +413,10 @@ struct Tour {
     noise_label: String,
     noise_reduction: f32,
     noise_tally: NoiseTally,
+    /// The render scale now, its mode, and over the timed frames (M4 Task 13d).
+    scale_label: String,
+    scale_now: f32,
+    scale_tally: ScaleTally,
     /// The density the cloud is held at, if any (`cloud`, `cloudtime`).
     pin: Option<f32>,
     /// `time` renders into the offscreen image too (`--offscreen`).
@@ -430,6 +443,44 @@ fn noise_tour_line(prefix: &str, label: &str, tally: &NoiseTally) -> String {
         tally.mean_reduction(),
         tally.switches()
     )
+}
+
+/// The render scale at a shot's capture frame, for the same log line.
+fn scale_shot_note(label: &str, scale: f32) -> String {
+    format!("render scale {label}, {scale:.2}")
+}
+
+/// The line after the noise line: the render scale's mode and what it did over the timed frames.
+fn scale_tour_line(prefix: &str, label: &str, tally: &ScaleTally) -> String {
+    format!(
+        "region tour scale: {prefix}: mode {label}, over timed frames {}",
+        tally.summary()
+    )
+}
+
+/// Takes `--render-scale=S` out of the arguments, wherever it is.
+fn take_render_scale_flag(argv: &mut Vec<String>) -> Result<Option<RenderScaleArg>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--render-scale")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let launch = parse_launch_args([flag.clone()]);
+    match launch.render_scale {
+        Some(scale) if launch.unknown.is_empty() => Ok(Some(scale)),
+        _ => Err(format!("bad {flag:?}: want --render-scale=<0.25 to 1>")),
+    }
+}
+
+/// Keeps the tour's view of the render scale current, and tallies it while timing.
+fn record_scale(mut tour: ResMut<Tour>, scale: Option<Res<RenderScale>>) {
+    let Some(scale) = scale else {
+        return;
+    };
+    tour.scale_label = scale.label();
+    tour.scale_now = scale.scale();
+    if tour.step == Step::Timing {
+        tour.scale_tally.record(scale.scale());
+    }
 }
 
 /// Takes `--noise=full|simple` out of the arguments, wherever it is.
@@ -465,8 +516,9 @@ fn shoot(commands: &mut Commands, tour: &Tour, name: &str) {
     let path = tour.out.join(format!("{}-{name}.png", tour.prefix));
     info!(
         path = %path.display(),
-        "region tour screenshot, {}",
-        noise_shot_note(&tour.noise_label, tour.noise_reduction)
+        "region tour screenshot, {}, {}",
+        noise_shot_note(&tour.noise_label, tour.noise_reduction),
+        scale_shot_note(&tour.scale_label, tour.scale_now)
     );
     commands
         .spawn(Screenshot::image(target))
@@ -1104,6 +1156,10 @@ fn tour(
                     noise_tour_line(&tour.prefix, &tour.noise_label, &tour.noise_tally);
                 info!("{noise_line}");
                 println!("{noise_line}");
+                let scale_line =
+                    scale_tour_line(&tour.prefix, &tour.scale_label, &tour.scale_tally);
+                info!("{scale_line}");
+                println!("{scale_line}");
                 let (lo, hi) = tour
                     .patches
                     .iter()
@@ -1850,6 +1906,13 @@ fn main() -> AppExit {
         }
     }
     let noise = take_noise_flag(&mut argv);
+    let render_scale = match take_render_scale_flag(&mut argv) {
+        Ok(scale) => scale,
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
+    };
     let mut macro_view = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--macro=")) {
         let flag = argv.remove(i);
@@ -1904,7 +1967,7 @@ fn main() -> AppExit {
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--no-dunes] [--noise=full|simple] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+            "usage: region_tour [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
              [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
@@ -1993,6 +2056,7 @@ fn main() -> AppExit {
         region: (!diving).then_some(region),
         no_dunes,
         noise,
+        render_scale,
         from_shot: shot_pose.is_some().then(|| from_shot.clone()).flatten(),
         ..default()
     });
@@ -2010,15 +2074,14 @@ fn main() -> AppExit {
         );
     }
     if mode == Mode::Time {
-        app.add_plugins(GpuTimePlugin)
-            .add_systems(Startup, uncap_frames)
-            .add_systems(
-                Update,
-                (
-                    tour.after(FlySystems::Step).before(FlySystems::Apply),
-                    record_gpu_frames,
-                ),
-            );
+        // The game adds the GPU frame timer (it feeds the quality ladder).
+        app.add_systems(Startup, uncap_frames).add_systems(
+            Update,
+            (
+                tour.after(FlySystems::Step).before(FlySystems::Apply),
+                record_gpu_frames,
+            ),
+        );
     } else if let Mode::Dive { backspace } = mode {
         app.insert_resource(DiveTour {
             region,
@@ -2098,6 +2161,9 @@ fn main() -> AppExit {
         noise_label: String::new(),
         noise_reduction: 0.0,
         noise_tally: NoiseTally::default(),
+        scale_label: String::new(),
+        scale_now: 1.0,
+        scale_tally: ScaleTally::default(),
         pin: timed_cloud,
         offscreen,
         skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
@@ -2105,7 +2171,10 @@ fn main() -> AppExit {
         skim_shots: 0,
         bumps: 0,
     })
-    .add_systems(Update, (render_offscreen, record_patches, record_noise))
+    .add_systems(
+        Update,
+        (render_offscreen, record_patches, record_noise, record_scale),
+    )
     .add_systems(Update, pin_cloud.after(NavigationSystems));
     let exit = app.run();
     session.finish(&exit);
@@ -2173,6 +2242,9 @@ mod tests {
                 noise_label: String::new(),
                 noise_reduction: 0.0,
                 noise_tally: NoiseTally::default(),
+                scale_label: String::new(),
+                scale_now: 1.0,
+                scale_tally: ScaleTally::default(),
                 pin: None,
                 offscreen: false,
                 skim_time: false,
@@ -2213,6 +2285,58 @@ mod tests {
             noise_shot_note("pinned at 0.37", 0.37),
             "noise pinned at 0.37, reduction 0.37"
         );
+    }
+
+    #[test]
+    fn the_render_scale_flag_is_taken_from_anywhere_and_bad_values_are_errors() {
+        let mut argv: Vec<String> = ["out", "--render-scale=0.75", "800x600"]
+            .map(String::from)
+            .into();
+        assert_eq!(
+            take_render_scale_flag(&mut argv).map(|s| s.map(RenderScaleArg::get)),
+            Ok(Some(0.75))
+        );
+        assert_eq!(argv, ["out", "800x600"]);
+        let mut none: Vec<String> = vec!["out".into()];
+        assert_eq!(take_render_scale_flag(&mut none), Ok(None));
+        for bad in ["--render-scale=0.1", "--render-scale", "--render-scale=x"] {
+            let mut argv: Vec<String> = vec![bad.into()];
+            assert!(take_render_scale_flag(&mut argv).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_scale_report_line_has_the_agreed_shape() {
+        let mut tally = ScaleTally::default();
+        for s in [1.0, 0.8, 0.75, 0.75] {
+            tally.record(s);
+        }
+        assert_eq!(
+            scale_tour_line("amazon", "dynamic", &tally),
+            "region tour scale: amazon: mode dynamic, over timed frames min 0.75, median 0.75, max 1.00, 2 switches"
+        );
+        assert_eq!(
+            scale_shot_note("pinned at 0.75", 0.75),
+            "render scale pinned at 0.75, 0.75"
+        );
+    }
+
+    #[test]
+    fn timed_scales_are_tallied_and_other_steps_only_update_the_state() {
+        let mut app = timing_app(400.0, 0.0);
+        app.insert_resource(RenderScale::new(Some(0.6)))
+            .add_systems(Update, record_scale);
+        app.update();
+        app.update();
+        let tour = app.world().resource::<Tour>();
+        assert_eq!(
+            (tour.scale_label.as_str(), tour.scale_now),
+            ("pinned at 0.60", 0.6)
+        );
+        assert_eq!(tour.scale_tally.frames(), 2);
+        app.world_mut().resource_mut::<Tour>().step = Step::Settle;
+        app.update();
+        assert_eq!(app.world().resource::<Tour>().scale_tally.frames(), 2);
     }
 
     #[test]

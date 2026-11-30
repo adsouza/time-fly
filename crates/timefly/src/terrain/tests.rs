@@ -1578,3 +1578,196 @@ fn the_region_camera_prepasses_only_the_plants() {
         assert!(!prepass, "{name} draws in the region camera's prepass");
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// The dynamic render scale's scaled view (M4 Task 13d)
+
+/// A region entered and shown, its camera drawing into a 1000 × 600 image (as an offscreen tour
+/// points it), so the target has a size without a window. Returns the app and that image.
+fn scaled_view_app() -> (App, Handle<Image>) {
+    use bevy::camera::RenderTarget;
+    let mut app = pool_app();
+    enter(&mut app, &grid());
+    app.update();
+    app.update();
+    let world = app.world_mut();
+    let target = world
+        .resource_mut::<Assets<Image>>()
+        .add(render_scale_test_image(UVec2::new(1000, 600)));
+    let camera = world.resource::<TerrainScene>().camera;
+    world
+        .entity_mut(camera)
+        .insert(RenderTarget::Image(target.clone().into()));
+    app.update();
+    (app, target)
+}
+
+fn render_scale_test_image(size: UVec2) -> Image {
+    Image::new_uninit(
+        bevy::render::render_resource::Extent3d {
+            width: size.x,
+            height: size.y,
+            depth_or_array_layers: 1,
+        },
+        bevy::render::render_resource::TextureDimension::D2,
+        bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+        bevy::asset::RenderAssetUsages::default(),
+    )
+}
+
+/// The region camera's target image and its size, the stretch camera's target image and
+/// whether each carries the UI, and the stretch node's image.
+#[derive(Debug, PartialEq)]
+struct ScaledState {
+    region_image: Option<AssetId<Image>>,
+    region_size: Option<UVec2>,
+    region_ui: bool,
+    stretch: Option<(Option<AssetId<Image>>, bool, bool)>,
+    node_image: Option<AssetId<Image>>,
+}
+
+fn scaled_state(app: &mut App) -> ScaledState {
+    use bevy::camera::RenderTarget;
+    use render_scale::{RegionStretchCamera, RegionStretchImage};
+    let world = app.world_mut();
+    let mut r =
+        world.query_filtered::<(&RenderTarget, Has<IsDefaultUiCamera>), With<RegionCamera>>();
+    let (target, region_ui) = r.single(world).expect("one region camera");
+    let region_image = target.as_image().map(Handle::id);
+    let region_size = region_image
+        .and_then(|id| world.resource::<Assets<Image>>().get(id))
+        .map(Image::size);
+    let mut s = world.query_filtered::<(&RenderTarget, &Camera, Has<IsDefaultUiCamera>), With<RegionStretchCamera>>();
+    let stretches: Vec<_> = s
+        .iter(world)
+        .map(|(t, c, ui)| (t.as_image().map(Handle::id), c.is_active, ui))
+        .collect();
+    assert!(stretches.len() <= 1, "{stretches:?}");
+    let mut n = world.query_filtered::<&ImageNode, With<RegionStretchImage>>();
+    let nodes: Vec<_> = n.iter(world).map(|i| i.image.id()).collect();
+    assert!(nodes.len() <= 1, "{nodes:?}");
+    ScaledState {
+        region_image,
+        region_size,
+        region_ui,
+        stretch: stretches.first().copied(),
+        node_image: nodes.first().copied(),
+    }
+}
+
+/// The region camera's target follows the scale; the UI stays on a camera drawing to the full
+/// target; every change frees the image it replaces, and 1.0 leaves nothing behind.
+#[test]
+fn the_region_camera_draws_scaled_and_the_ui_stays_at_the_targets_size() {
+    use render_scale::RenderScale;
+    let (mut app, target) = scaled_view_app();
+    let full = scaled_state(&mut app);
+    assert_eq!(full.region_image, Some(target.id()));
+    assert!(full.region_ui && full.stretch.is_none() && full.node_image.is_none());
+    let images = |app: &App| app.world().resource::<Assets<Image>>().len();
+    let at_full = images(&app);
+
+    app.insert_resource(RenderScale::new(Some(0.75)));
+    app.update();
+    let s = scaled_state(&mut app);
+    assert_eq!(s.region_size, Some(UVec2::new(750, 450)));
+    assert_ne!(s.region_image, Some(target.id()));
+    assert!(!s.region_ui, "the UI must not draw at the scaled size");
+    assert_eq!(s.stretch, Some((Some(target.id()), true, true)));
+    assert_eq!(s.node_image, s.region_image);
+    assert_eq!(images(&app), at_full + 1);
+    let first = s.region_image.unwrap();
+    // Held: nothing changes frame to frame.
+    app.update();
+    assert_eq!(scaled_state(&mut app), s);
+
+    app.insert_resource(RenderScale::new(Some(0.5)));
+    app.update();
+    let half = scaled_state(&mut app);
+    assert_eq!(half.region_size, Some(UVec2::new(500, 300)));
+    assert_eq!(half.node_image, half.region_image);
+    assert!(
+        app.world().resource::<Assets<Image>>().get(first).is_none(),
+        "the old scaled image is freed"
+    );
+    assert_eq!(images(&app), at_full + 1);
+
+    app.insert_resource(RenderScale::new(Some(1.0)));
+    app.update();
+    app.update();
+    assert_eq!(scaled_state(&mut app), full);
+    assert_eq!(images(&app), at_full);
+}
+
+/// Hidden (the globe's view) or left, the region draws unscaled and the stretch goes.
+#[test]
+fn a_hidden_or_left_region_leaves_no_scaled_view() {
+    use render_scale::{RegionStretchCamera, RenderScale};
+    let (mut app, _) = scaled_view_app();
+    let at_full = app.world().resource::<Assets<Image>>().len();
+    app.insert_resource(RenderScale::new(Some(0.75)));
+    app.update();
+    assert!(scaled_state(&mut app).stretch.is_some());
+    app.world_mut().resource_mut::<TerrainSettings>().visible = false;
+    app.update();
+    app.update();
+    let hidden = scaled_state(&mut app);
+    assert!(hidden.stretch.is_none() && hidden.node_image.is_none());
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), at_full);
+    assert_eq!(cameras(&mut app), (true, true, false, false));
+    app.world_mut().resource_mut::<TerrainSettings>().visible = true;
+    app.update();
+    app.update();
+    assert!(scaled_state(&mut app).stretch.is_some());
+    app.world_mut().remove_resource::<ActiveRegion>();
+    for _ in 0..4 {
+        app.update();
+    }
+    let world = app.world_mut();
+    let mut q = world.query_filtered::<(), With<RegionStretchCamera>>();
+    assert_eq!(q.iter(world).count(), 0);
+    // The region's textures and the scaled image are gone; the target went with its camera.
+    assert_eq!(world.resource::<Assets<Image>>().len(), 0);
+}
+
+/// A fixed scale holds under any load, while a dynamic one, fed the same GPU readings,
+/// drops.
+#[test]
+fn a_fixed_render_scale_holds_under_load() {
+    use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured};
+    use bevy::time::TimeUpdateStrategy;
+    use render_scale::RenderScale;
+    let load = |app: &mut App, ms: f32, frames: u32| {
+        for frame in 0..frames {
+            app.world_mut().write_message(GpuFrameMeasured {
+                frame: u64::from(frame),
+                scope: GpuBenchmarkScope::Unmeasured,
+                ms,
+            });
+            app.update();
+        }
+    };
+    for pin in [Some(0.75), None] {
+        let (mut app, _) = scaled_view_app();
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_millis(50),
+        ))
+        // The game's GPU timer (none here: the ladder reads only where it is installed).
+        .insert_resource(crate::diagnostics::gpu_time::GpuFrameTime::unavailable());
+        app.insert_resource(RenderScale::new(pin));
+        app.update();
+        let held = scaled_state(&mut app);
+        load(&mut app, 60.0, 200);
+        let scale = app.world().resource::<RenderScale>().scale();
+        if pin.is_none() {
+            assert!(scale < 1.0, "the control: a dynamic scale drops");
+            assert!(scaled_state(&mut app).stretch.is_some());
+            continue;
+        }
+        assert_eq!(scale, 0.75);
+        assert_eq!(scaled_state(&mut app), held);
+        load(&mut app, 2.0, 200);
+        assert_eq!(app.world().resource::<RenderScale>().scale(), 0.75);
+        assert_eq!(scaled_state(&mut app), held);
+    }
+}

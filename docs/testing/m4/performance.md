@@ -866,6 +866,107 @@ pinned state (0 % or 100 % simplified, 0 switches). Frame medians, ms; "paced" =
   one ladder (noise, then render scale) should key on the frame budget instead.
 - Round 2 read 0.2–0.9 ms slower than round 1 for the dune runs (warming).
 
+## Task 13d: a dynamic render scale for the 3D scene
+
+**Method.** `region_tour <out> 2560x1440 <place> <prefix> skimtime <AGL> --offscreen`, release,
+30 s timed, Apple M4, the same asset root, a fresh `TIMEFLY_LOG_DIR` per run. Old = BASE `0799242`
+(stamped `t13d-base`); new = the final build (`t13d-new5`), each binary copied out and checked by
+its stamp in the session log. Old and new interleaved per site. Every run pins `--noise=full`
+except the "ladder" runs (noise adaptive, scale dynamic: the whole ladder). Each run's
+`region tour noise:` and `region tour scale:` lines are quoted in the tables ("simpl." = share of
+the timed frames simplified; the scale's min / median / max over the timed frames and switches).
+Frame medians, ms; GPU medians where the timer read (`none`: no readings, GPU-bound). **A frame
+median of 16.6–16.7 is the offscreen window's pacing**, not load: the old build reads the same at
+Boreal 2 m with 12.2 ms of GPU.
+
+### The Amazon gate (final build, round 4)
+
+| AGL | Old, `--noise=full` | New, `--noise=full`, scale dynamic | New, whole ladder |
+|---|---|---|---|
+| 20 m | 22.97 (GPU none) | **15.43** (GPU 13.10); scale 0.60 / 0.70 / 0.70, 2 switches | **15.11** (GPU 12.84); noise 100 % simpl.; scale 0.60 / 0.70 / 0.70, 2 switches |
+| 40 m | 19.73 (none) | **13.80** (13.19); 0.65 / 0.75 / 0.75, 2 | **13.65** (13.29); 100 %; 0.65 / 0.75 / 0.85, 3 |
+| 60 m | 21.19 (none) | **14.43** (13.84); 0.60 / 0.75 / 0.75, 3 | **14.57** (13.66); 100 %; 0.60 / 0.75 / 0.80, 4 |
+| 100 m | 19.06 (none) | **15.39** (13.89); 0.70 / 0.80 / 0.80, 2 | **16.31** (13.45); 100 %; 0.80 / 0.90 / 0.90, 2 |
+
+- **The gate is met:** every height ≤ 16.67 ms, by both the scale alone (noise pinned full) and
+  the whole ladder. The scale settles at **0.70 (20 m), 0.75 (40 m, 60 m), 0.80–0.90 (100 m)**.
+- **Switches during the timed frames** are the end of the settle: the region's first seconds
+  (plants and tiles streaming, frames CPU-bound, the GPU timer reading nothing) read as over
+  budget, the scale overshoots to 0.60–0.65 and climbs back one step per 2 s or more. The
+  timed window starts 6 s after the region appears; the scale is steady by about 15 s.
+
+**Earlier rounds** (the same method; they led to two changes):
+
+| AGL | Round 1 (`t13d-new1`): full / ladder | Round 2 (`new2`) | Round 3 (`new4`) |
+|---|---|---|---|
+| 20 m | 14.11 / 14.40 | 14.30 / 15.15 | 14.98 / 14.63 |
+| 40 m | 14.28 / 13.46 | 16.60 / 16.48 | 13.89 / 13.89 |
+| 60 m | 14.06 / 13.96 | 16.63 / 16.70 | 14.16 / 16.64 |
+| 100 m | 16.62 / 16.68 | 16.68 / 16.71 | 16.68 / **17.12** |
+
+- Old build in the same rounds: 20 m 22.89–22.97, 40 m 19.60–20.00, 60 m 20.82–21.56, 100 m
+  19.06–19.26.
+- Round 2's 16.6–16.7 readings are the window's pacing (GPU 13.3–15.4 ms).
+- **Round 3, 100 m ladder: 17.12 ms (GPU 16.78) for 28 s at 0.90.** Over-budget windows never
+  came six in a row, so the "1.5 s of consecutive over-budget windows" rule never fired. Fixed
+  with a leaky score (`OVER_DECAY`: a window under budget takes back half its length): a load over
+  budget in most windows drops, one under it in most (the Alps at 20 m, 16.2 ms) does not.
+- Between rounds 1 and 2 a drop's aim was changed to round up to the step at or above it (round
+  1 dropped 0.80 → 0.65 on a settle-time frame). Between rounds 2 and 3 the stretch camera became a
+  `Camera3d` (no new shader variant).
+
+### The sites that fit (scale stays 1.0)
+
+`--noise=full`, old then new per site. Round 4 (`t13d-new5`); round 1 (`t13d-new1`, the same code
+at 1.0) in brackets. Every new run's scale line read `min 1.00, median 1.00, max 1.00, 0 switches`.
+
+| Place, height | Old, round 4 (round 1) | New, round 4 (round 1) |
+|---|---|---|
+| Boreal 2 m | 11.52, GPU 9.44 (16.68 paced, GPU 12.24) | 11.81, GPU 9.67 (16.69 paced, GPU 12.35) |
+| Boreal 20 m | 11.77, GPU 9.50 (GPU 12.55) | 11.42, GPU 9.35 (GPU 13.06) |
+| Alps 2 m | 14.16, none (GPU 14.45) | 14.25, none (GPU 14.78) |
+| Alps 20 m | 14.88, none (GPU 16.18) | 14.94, none (GPU 16.23) |
+| Carboniferous 2 m | 11.06, none (GPU 12.83) | 11.04, none (GPU 12.96) |
+| Carboniferous 20 m | 10.93, none (GPU 12.83) | 11.18, GPU 11.09 (GPU 12.30) |
+| Ice-age Europe 2 m | 13.00, none (GPU 13.40) | 16.61 paced, GPU 13.80 (GPU 13.55) |
+| Ice-age Europe 20 m | 16.66 paced, GPU 13.83 (GPU 13.55) | 16.69 paced, GPU 13.80 (GPU 13.62) |
+| Panama 300 m | 16.66 paced, GPU 11.66 (9.81) | 16.66 paced, GPU 11.48 (9.79) |
+
+- **The scale stays at 1.0 everywhere, and the times match the old build's** within the
+  session's noise (largest gaps: Boreal 2 m +0.29 ms, Carboniferous 20 m +0.25 ms, the others
+  under 0.2 ms; ice-age 2 m's new run caught the window's 60 Hz pacing, its GPU time matches).
+- Round 4 ran ~3 ms faster than round 1 on the same binaries (Boreal GPU 9.4 against 12.2), and
+  pacing came and went within the session: this is why every comparison is old and new
+  back to back.
+- The Alps at 20 m (GPU 16.2 ms in round 1, the nearest site to the budget) stayed at 1.0 in both
+  rounds, before and after the leaky over-budget score.
+
+### At 1.0 the picture is unchanged
+
+Shaded renders, `region_tour … shaded 2 --noise=full`, Boreal 2 m, 2560 × 1440: the new build at
+`--render-scale=1` against the old build differs in **0.021 %** of pixels by more than 8 levels
+(mean 0.014); two old-build runs differ in 0.033 % (mean 0.015). At 1.0 no scaled image, stretch
+camera or extra pass exists.
+
+### Renders at the settled scale
+
+`renders/t13d-amazon-20m-{full,s075}-crop.png` and `renders/t13d-amazon-60m-{full,s080}-crop.png`:
+the centre 1280 × 720 of 2560 × 1440 shaded renders (`--noise=full`, `--render-scale=1` against
+0.75 at 20 m and 0.80 at 60 m), at 1:1 pixels so the softness shows as a player sees it.
+`renders/t13d-amazon-20m-s075-frame.png`: the whole 0.75 frame, downscaled, with the HUD (sharp,
+`Render scale 75% (pinned)` under the noise row, `2560 x 1440, 3D 1920 x 1080`). The bilinear
+stretch softens the leaf edges and **magnifies the plants' dithered fade (the screen-door
+pattern) into a coarser dot pattern** at 60 m; no sharpening was added (the brief allows one only
+if it measures as a visible improvement; that is the owner's call on these renders).
+
+### Memory
+
+At 0.75 the region camera's view textures (MSAA ×4 colour, depth, prepass depth and its copy)
+are 56 % of their full size; the stretch camera adds a full-size single-sample colour pair and
+depth. The memory gates run on the journey and region benches, where the scale stays at 1.0 (the
+Andes and the bench regions fit the budget), so they take nothing of this path; the owner's
+shown-window journey bench at handover covers it (ruling R13c-5).
+
 ## Task 13b: the delay of the "Reconstructing the world as it was ..." line
 
 The line shows once a hold inside the opaque cloud has lasted `RECONSTRUCT_DELAY_S` (1.5 s). The

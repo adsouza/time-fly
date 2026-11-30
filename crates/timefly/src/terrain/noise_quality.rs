@@ -1,13 +1,26 @@
-//! Adapt terrain paint detail to sustained changes in the frame rate.
+//! Adapt terrain paint detail to sustained changes in the load: the first rung of the quality
+//! ladder (`super::render_scale`; M4 Task 13d).
+//!
+//! The simplification turns on after [`SLOW_SECS`] of load windows over the frame budget (the
+//! render scale's own test, [`over_budget`]) and off again after [`FAST_SECS`] of windows under
+//! [`RESTORE_BELOW`] × the budget, once the ladder allows it (the render scale is back at 1.0).
+//! A display-paced frame time cannot read under the display's interval, so there a window at
+//! the display's pace (not over budget) counts as fast, as 56 fps did at 60 Hz before.
+//!
+//! Until Task 13d it keyed on the frame rate itself: on below 42 fps, off above 56 fps. On the
+//! Sonoran dunes (43–47 fps at 2560 × 1440) that dead band kept it off while every frame missed
+//! the 60 fps budget, so the ladder keys both rungs on the budget; the 4:3 ratio between the
+//! thresholds (56 / 42) is kept as budget / [`RESTORE_BELOW`].
 
 use bevy::prelude::*;
+use timefly_core::render_scale::{FrameLoad, LoadWindow, over_budget};
 
-use super::view::RegionCamera;
 use crate::args::NoiseMode;
 
-const REDUCE_BELOW_FPS: f32 = 42.0;
-const RESTORE_ABOVE_FPS: f32 = 56.0;
-const SAMPLE_SECS: f32 = 0.25;
+/// The simplification turns off only under this share of the frame budget (with headroom to
+/// read: a GPU time or an uncapped frame time).
+pub(crate) const RESTORE_BELOW: f32 = 0.75;
+const SAMPLE_SECS: f32 = timefly_core::render_scale::LOAD_WINDOW_SECS;
 const SLOW_SECS: f32 = 1.0;
 const FAST_SECS: f32 = 5.0;
 const FADE_SECS: f32 = 0.8;
@@ -19,8 +32,8 @@ const MAX_FADE_STEP_SECS: f32 = 0.05;
 pub(crate) struct Switch {
     /// Whether the simplification is turning on (`false`: off again).
     pub(crate) reduced: bool,
-    /// The frame rate over the sample that decided it.
-    pub(crate) fps: f32,
+    /// The mean load over the window that decided it (ms).
+    pub(crate) load_ms: f32,
 }
 
 /// The terrain's noise simplification: adaptive, or pinned by `--noise` or a bug-shot repro.
@@ -33,8 +46,7 @@ pub struct NoiseQuality {
     /// Zero keeps full detail. One lets the shader skip the optional paint octaves.
     reduction: f32,
     reduce: bool,
-    sample_frames: u32,
-    sample_secs: f32,
+    window: LoadWindow,
     sustained_secs: f32,
     restore_probe_secs: f32,
     retry_secs: f32,
@@ -98,7 +110,7 @@ impl NoiseQuality {
     }
 
     /// Back to the start state: a pin survives, the adaptive state starts over.
-    fn reset(&mut self) {
+    pub(crate) fn reset(&mut self) {
         *self = NoiseQuality {
             mode: self.mode,
             pin: self.pin,
@@ -112,8 +124,16 @@ impl NoiseQuality {
         self.reduction = reduction;
     }
 
-    fn advance(&mut self, dt: f32) -> Option<Switch> {
-        if self.pin.is_some() || dt <= 0.0 {
+    /// One frame of `dt` seconds with its `load`, against the frame budget. `may_restore`: the
+    /// ladder lets the detail come back (the render scale is at 1.0).
+    pub(crate) fn advance(
+        &mut self,
+        dt: f32,
+        load: Option<FrameLoad>,
+        budget_ms: f32,
+        may_restore: bool,
+    ) -> Option<Switch> {
+        if self.pin.is_some() || dt <= 0.0 || !(budget_ms.is_finite() && budget_ms > 0.0) {
             return None;
         }
         // A single hitch contributes at most one sample. It can't trigger a change on its own.
@@ -128,24 +148,23 @@ impl NoiseQuality {
         }
 
         self.restore_probe_secs = (self.restore_probe_secs - dt).max(0.0);
-        self.sample_frames += 1;
-        self.sample_secs += dt;
-        if self.sample_secs < SAMPLE_SECS {
-            return None;
-        }
-        let fps = self.sample_frames as f32 / self.sample_secs;
+        let window = self.window.push(dt, load, budget_ms)?;
+        let over = over_budget(&window, budget_ms);
         let sustained = if self.reduce {
-            fps > RESTORE_ABOVE_FPS && self.retry_secs == 0.0
+            let fast = if window.paced {
+                !over
+            } else {
+                window.mean_ms < RESTORE_BELOW * budget_ms
+            };
+            fast && may_restore && self.retry_secs == 0.0
         } else {
-            fps < REDUCE_BELOW_FPS
+            over
         };
         self.sustained_secs = if sustained {
-            self.sustained_secs + self.sample_secs
+            self.sustained_secs + window.secs
         } else {
             0.0
         };
-        self.sample_frames = 0;
-        self.sample_secs = 0.0;
 
         let needed = if self.reduce { FAST_SECS } else { SLOW_SECS };
         if self.sustained_secs < needed {
@@ -161,7 +180,7 @@ impl NoiseQuality {
         }
         Some(Switch {
             reduced: self.reduce,
-            fps,
+            load_ms: window.mean_ms,
         })
     }
 }
@@ -216,43 +235,48 @@ impl NoiseTally {
     }
 }
 
-pub(super) fn update_noise_quality(
-    mut quality: ResMut<NoiseQuality>,
-    time: Option<Res<Time<Real>>>,
-    cameras: Query<&Camera, With<RegionCamera>>,
-) {
-    if cameras.iter().any(|camera| camera.is_active) {
-        if let Some(time) = time
-            && let Some(switch) = quality.advance(time.delta_secs())
-        {
-            info!(
-                on = switch.reduced,
-                fps = switch.fps,
-                "terrain noise simplification {} at {:.1} fps",
-                if switch.reduced { "on" } else { "off" },
-                switch.fps
-            );
-        }
-    } else {
-        quality.reset();
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    const BUDGET: f32 = 1000.0 / 60.0;
+
+    /// A frame time with headroom to read (a GPU time, or an uncapped frame).
+    fn uncapped(fps: f32) -> Option<FrameLoad> {
+        Some(FrameLoad {
+            ms: 1000.0 / fps,
+            paced: false,
+        })
+    }
+
+    /// A display-paced frame time: never under the 60 Hz display's interval.
+    fn paced(fps: f32) -> Option<FrameLoad> {
+        Some(FrameLoad {
+            ms: (1000.0 / fps).max(BUDGET),
+            paced: true,
+        })
+    }
+
     /// Feeds frames and returns every switch the controller reports.
-    fn play_switches(quality: &mut NoiseQuality, frames: usize, fps: f32) -> Vec<Switch> {
+    fn play_with(
+        quality: &mut NoiseQuality,
+        frames: usize,
+        fps: f32,
+        load: fn(f32) -> Option<FrameLoad>,
+        budget_ms: f32,
+        may_restore: bool,
+    ) -> Vec<Switch> {
         (0..frames)
-            .filter_map(|_| quality.advance(1.0 / fps))
+            .filter_map(|_| quality.advance(1.0 / fps, load(fps), budget_ms, may_restore))
             .collect()
     }
 
+    fn play_switches(quality: &mut NoiseQuality, frames: usize, fps: f32) -> Vec<Switch> {
+        play_with(quality, frames, fps, uncapped, BUDGET, true)
+    }
+
     fn play(quality: &mut NoiseQuality, frames: usize, fps: f32) {
-        for _ in 0..frames {
-            quality.advance(1.0 / fps);
-        }
+        play_switches(quality, frames, fps);
     }
 
     #[test]
@@ -261,20 +285,18 @@ mod tests {
             let mut quality = NoiseQuality::new(mode);
             assert_eq!(quality.reduction(), want, "{mode:?} at the start");
             assert_eq!(quality.mode(), mode);
-            for fps in [30.0, 60.0, 30.0] {
+            for fps in [30.0, 100.0, 30.0] {
                 let switches = play_switches(&mut quality, 600, fps);
                 assert!(switches.is_empty(), "{mode:?} at {fps}");
                 assert_eq!(quality.reduction(), want, "{mode:?} at {fps}");
             }
-            quality.advance(2.0);
+            quality.advance(2.0, uncapped(0.5), BUDGET, true);
             assert_eq!(quality.reduction(), want, "{mode:?} after a hitch");
         }
     }
 
     #[test]
-    fn leaving_the_region_resets_the_adaptive_state_but_not_a_pinned_one() {
-        let mut app = App::new();
-        app.add_systems(Update, update_noise_quality);
+    fn a_reset_starts_the_adaptive_state_over_but_keeps_a_pin() {
         for (mode, want) in [
             (NoiseMode::Full, 0.0),
             (NoiseMode::Simple, 1.0),
@@ -285,34 +307,36 @@ mod tests {
                 play(&mut quality, 100, 41.0);
                 assert_eq!(quality.reduction(), 1.0);
             }
-            app.insert_resource(quality);
-            // No active region camera: the system resets the state.
-            app.update();
-            let quality = app.world().resource::<NoiseQuality>();
+            quality.reset();
             assert_eq!(quality.reduction(), want, "{mode:?}");
             assert_eq!(quality.mode(), mode, "{mode:?}");
         }
     }
 
     #[test]
-    fn each_adaptive_switch_is_reported_once_with_the_measured_rate() {
+    fn each_adaptive_switch_is_reported_once_with_the_measured_load() {
         let mut quality = NoiseQuality::default();
         assert_eq!(quality.mode(), NoiseMode::Adaptive);
-        assert!(play_switches(&mut quality, 300, 60.0).is_empty());
+        // Just under the budget: neither over nor fast.
+        assert!(play_switches(&mut quality, 300, 61.0).is_empty());
         let on = play_switches(&mut quality, 200, 41.0);
         assert_eq!(on.len(), 1);
         assert!(on[0].reduced);
-        assert!((on[0].fps - 41.0).abs() < 1.0, "{}", on[0].fps);
-        let off = play_switches(&mut quality, 1000, 60.0);
+        assert!(
+            (on[0].load_ms - 1000.0 / 41.0).abs() < 0.5,
+            "{}",
+            on[0].load_ms
+        );
+        let off = play_switches(&mut quality, 1000, 100.0);
         assert_eq!(off.len(), 1);
         assert!(!off[0].reduced);
-        assert!((off[0].fps - 60.0).abs() < 1.0, "{}", off[0].fps);
+        assert!((off[0].load_ms - 10.0).abs() < 0.5, "{}", off[0].load_ms);
     }
 
     #[test]
     fn a_pin_holds_its_exact_value_and_describes_itself() {
         let mut quality = NoiseQuality::pinned_at(0.37);
-        for fps in [30.0, 60.0] {
+        for fps in [30.0, 100.0] {
             assert!(play_switches(&mut quality, 600, fps).is_empty());
             assert_eq!(quality.reduction(), 0.37);
         }
@@ -355,15 +379,15 @@ mod tests {
     }
 
     #[test]
-    fn one_hitch_and_the_deadband_keep_full_detail() {
+    fn one_hitch_and_the_budget_itself_keep_full_detail() {
         let mut quality = NoiseQuality::default();
-        quality.advance(2.0);
-        play(&mut quality, 430, 43.0);
+        quality.advance(2.0, uncapped(0.5), BUDGET, true);
+        play(&mut quality, 430, 61.0);
         assert_eq!(quality.reduction(), 0.0);
     }
 
     #[test]
-    fn sustained_low_fps_fades_out_detail_and_recovery_fades_it_back() {
+    fn sustained_over_budget_fades_out_detail_and_recovery_fades_it_back() {
         let mut quality = NoiseQuality::default();
         play(&mut quality, 38, 41.0);
         assert_eq!(quality.reduction(), 0.0);
@@ -372,12 +396,14 @@ mod tests {
         play(&mut quality, 40, 41.0);
         assert_eq!(quality.reduction(), 1.0);
 
-        play(&mut quality, 550, 55.0);
-        play(&mut quality, 270, 57.0);
+        // Under the budget but not under `RESTORE_BELOW` of it: the dead band.
+        play(&mut quality, 550, 70.0);
         assert_eq!(quality.reduction(), 1.0);
-        play(&mut quality, 40, 57.0);
+        play(&mut quality, 470, 100.0);
+        assert_eq!(quality.reduction(), 1.0);
+        play(&mut quality, 40, 100.0);
         assert!(quality.reduction() > 0.0 && quality.reduction() < 1.0);
-        play(&mut quality, 60, 57.0);
+        play(&mut quality, 100, 100.0);
         assert_eq!(quality.reduction(), 0.0);
     }
 
@@ -388,13 +414,46 @@ mod tests {
             reduce: true,
             ..default()
         };
-        play(&mut quality, 370, 60.0);
+        play(&mut quality, 600, 100.0);
         assert_eq!(quality.reduction(), 0.0);
         play(&mut quality, 76, 35.0);
         assert_eq!(quality.reduction(), 1.0);
-        play(&mut quality, 600, 60.0);
+        play(&mut quality, 1000, 100.0);
         assert_eq!(quality.reduction(), 1.0);
-        play(&mut quality, 900, 60.0);
+        play(&mut quality, 1500, 100.0);
+        assert_eq!(quality.reduction(), 0.0);
+    }
+
+    /// The Sonoran dunes at 2560 × 1440 ran at 43–47 fps, inside the old 42–56 fps dead band:
+    /// the budget, not 42 fps, decides now (and the web's 30 fps budget leaves them alone).
+    #[test]
+    fn the_frame_budget_decides_not_42_fps() {
+        let mut native = NoiseQuality::default();
+        play_with(&mut native, 120, 45.0, uncapped, BUDGET, true);
+        assert_eq!(native.reduction(), 1.0);
+        let mut web = NoiseQuality::default();
+        play_with(&mut web, 600, 45.0, uncapped, 1000.0 / 30.0, true);
+        assert_eq!(web.reduction(), 0.0);
+    }
+
+    #[test]
+    fn the_detail_waits_for_the_ladder_before_coming_back() {
+        let mut quality = NoiseQuality::default();
+        play(&mut quality, 120, 41.0);
+        assert_eq!(quality.reduction(), 1.0);
+        play_with(&mut quality, 2000, 100.0, uncapped, BUDGET, false);
+        assert_eq!(quality.reduction(), 1.0, "the render scale is not back yet");
+        play_with(&mut quality, 600, 100.0, uncapped, BUDGET, true);
+        assert_eq!(quality.reduction(), 0.0);
+    }
+
+    /// Display-paced: a frame at the display's pace is as fast as the frame time can say.
+    #[test]
+    fn a_paced_frame_time_restores_at_the_display_pace() {
+        let mut quality = NoiseQuality::default();
+        play_with(&mut quality, 120, 50.0, paced, BUDGET, true);
+        assert_eq!(quality.reduction(), 1.0);
+        play_with(&mut quality, 400, 60.0, paced, BUDGET, true);
         assert_eq!(quality.reduction(), 0.0);
     }
 }

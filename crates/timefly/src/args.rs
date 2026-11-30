@@ -3,13 +3,15 @@
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`,
-//! `--keep-going`, `--no-dunes`, `--noise=full|simple`, `--target-fps N`, `--window WxH`,
+//! `--keep-going`, `--no-dunes`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
+//! `--window WxH`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
 //! with `--` is the next flag, never a value.
 //! `--check-data` and `--hydro-check` take their optional values only as `--flag=VALUE`.
 
 use timefly_core::deep_time::MAX_YEARS_BP;
+use timefly_core::render_scale::RENDER_SCALE_PIN_MIN;
 
 use crate::diagnostics::ProbeMode;
 
@@ -43,6 +45,10 @@ pub struct LaunchArgs {
     /// simplification at full detail or fully simplified; absent, it adapts to the frame rate.
     /// A bad or missing value goes to `unknown`.
     pub noise: NoiseMode,
+    /// `--render-scale=S` (web: `?render-scale=S`, M4 Task 13d): draw the region's 3D scene at a
+    /// fixed `S` × the window's size, from `RENDER_SCALE_PIN_MIN` (0.25) to 1; absent, the scale
+    /// adapts to the load. A bad or missing value goes to `unknown`.
+    pub render_scale: Option<RenderScaleArg>,
     /// `--target-fps N`: the frame rate the benchmarks check their frames against.
     pub target_fps: Option<u32>,
     /// `--window WxH`: the window's size in logical pixels (native only): on a 2× display a
@@ -99,6 +105,25 @@ impl NoiseMode {
     }
 }
 
+/// A fixed render scale (`--render-scale=`): finite, within `[RENDER_SCALE_PIN_MIN, 1]`.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct RenderScaleArg(f32);
+
+// `RenderScaleArg::parse` only builds finite values, so equality is reflexive.
+impl Eq for RenderScaleArg {}
+
+impl RenderScaleArg {
+    fn parse(text: &str) -> Option<RenderScaleArg> {
+        let s = text.trim().parse::<f32>().ok()?;
+        (s.is_finite() && (RENDER_SCALE_PIN_MIN..=1.0).contains(&s)).then_some(RenderScaleArg(s))
+    }
+
+    /// The scale.
+    pub fn get(self) -> f32 {
+        self.0
+    }
+}
+
 /// What `--check-data[=DIR]` checks.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DataCheck {
@@ -133,6 +158,7 @@ const JOURNEY_BENCH_FLAG: &str = "--journey-bench";
 const KEEP_GOING_FLAG: &str = "--keep-going";
 const NO_DUNES_FLAG: &str = "--no-dunes";
 const NOISE_FLAG: &str = "--noise";
+const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
 const WINDOW_FLAG: &str = "--window";
 const REGION_FLAG: &str = "--region";
@@ -268,6 +294,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         let Some(flag) = [
             PROBE_FLAG,
             NOISE_FLAG,
+            RENDER_SCALE_FLAG,
             TARGET_FPS_FLAG,
             WINDOW_FLAG,
             REGION_FLAG,
@@ -286,6 +313,9 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             match flag {
                 PROBE_FLAG => ProbeMode::parse(v).map(|m| parsed.diagnostics_probe = Some(m)),
                 NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
+                RENDER_SCALE_FLAG => {
+                    RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
+                }
                 TARGET_FPS_FLAG => parse_fps(v).map(|f| parsed.target_fps = Some(f)),
                 REGION_FLAG => parse_region(v).map(|r| parsed.region = Some(r)),
                 FROM_SHOT_FLAG => (!v.is_empty()).then(|| parsed.from_shot = Some(v.to_string())),
@@ -370,6 +400,59 @@ mod tests {
             let next = parse_launch_args(args(&["--noise", value]));
             assert_eq!(next.noise, want, "{value}");
             assert!(eq.unknown.is_empty() && next.unknown.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_render_scale_parses_natively_and_on_the_web() {
+        assert_eq!(parse_launch_args(args(&[])).render_scale, None);
+        for list in [
+            &["--render-scale=0.75"][..],
+            &["--render-scale", "0.75"][..],
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.render_scale.map(RenderScaleArg::get), Some(0.75));
+            assert!(parsed.unknown.is_empty(), "{list:?}");
+        }
+        for q in [
+            "?render-scale=0.5&region-bench",
+            "?region-bench&render-scale=0.5",
+        ] {
+            let parsed = parse_query_args(q);
+            assert_eq!(
+                parsed.render_scale.map(RenderScaleArg::get),
+                Some(0.5),
+                "{q}"
+            );
+            assert!(parsed.region_bench, "{q}");
+        }
+        assert_eq!(
+            parse_launch_args(args(&["--render-scale=1"]))
+                .render_scale
+                .map(RenderScaleArg::get),
+            Some(1.0)
+        );
+        assert_eq!(
+            parse_launch_args(args(&["--render-scale=0.25"]))
+                .render_scale
+                .map(RenderScaleArg::get),
+            Some(0.25)
+        );
+    }
+
+    #[test]
+    fn a_bad_or_missing_render_scale_goes_to_unknown() {
+        for (list, unknown) in [
+            (&["--render-scale=0.2"][..], "--render-scale=0.2"),
+            (&["--render-scale=1.5"][..], "--render-scale=1.5"),
+            (&["--render-scale=NaN"][..], "--render-scale=NaN"),
+            (&["--render-scale=big"][..], "--render-scale=big"),
+            (&["--render-scale="][..], "--render-scale="),
+            (&["--render-scale"][..], "--render-scale"),
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.render_scale, None, "{list:?}");
+            assert_eq!(parsed.unknown, args(&[unknown]), "{list:?}");
         }
     }
 

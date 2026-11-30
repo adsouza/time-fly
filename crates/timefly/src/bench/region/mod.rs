@@ -81,7 +81,7 @@ use crate::region::{
 };
 use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
-use crate::terrain::{NoiseQuality, NoiseTally, TerrainOptions};
+use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::GlobeTime;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
@@ -477,6 +477,18 @@ pub fn noise_flight_line(tally: &NoiseTally) -> String {
     )
 }
 
+/// `render scale: dynamic` or `render scale: pinned at 0.75` (`--render-scale=`, a bug-shot
+/// repro), so a timed run is never read as the other state (M4 Task 13d).
+pub fn render_scale_line(scale: &RenderScale) -> String {
+    format!("render scale: {}", scale.label())
+}
+
+/// The per-region line over the flight frames: the render scale's lowest, median and highest
+/// value and its switches.
+pub fn scale_flight_line(tally: &ScaleTally) -> String {
+    format!("  render scale over flight frames: {}", tally.summary())
+}
+
 /// Inserts `line` right after the header's `system spans:` line (the last-inserted line of
 /// several comes first).
 pub(crate) fn insert_after_spans(out: &mut Vec<String>, line: String) {
@@ -491,12 +503,19 @@ pub(crate) fn insert_after_spans(out: &mut Vec<String>, line: String) {
 fn push_dunes_line(out: &mut Vec<String>, game: &Game) {
     let dunes = game.options.as_deref().is_none_or(|o| o.dunes);
     let noise = game.noise.as_deref().cloned().unwrap_or_default();
-    insert_settings_lines(out, dunes, &noise);
+    let scale = game.scale.as_deref().cloned().unwrap_or_default();
+    insert_settings_lines(out, dunes, &noise, &scale);
 }
 
-/// The run-settings header lines, `dunes:` then `noise:`, right after `system spans:`; the
-/// region and journey benches' blocks all use it.
-pub(crate) fn insert_settings_lines(out: &mut Vec<String>, dunes: bool, noise: &NoiseQuality) {
+/// The run-settings header lines, `dunes:`, `noise:` then `render scale:`, right after
+/// `system spans:`; the region and journey benches' blocks all use it.
+pub(crate) fn insert_settings_lines(
+    out: &mut Vec<String>,
+    dunes: bool,
+    noise: &NoiseQuality,
+    scale: &RenderScale,
+) {
+    insert_after_spans(out, render_scale_line(scale));
     insert_after_spans(out, noise_line(noise));
     insert_after_spans(out, dunes_line(dunes));
 }
@@ -626,6 +645,8 @@ struct RegionRun {
     flight_ms: Vec<f32>,
     /// The terrain noise simplification over the flight frames.
     noise: NoiseTally,
+    /// The render scale over the flight frames.
+    scale: ScaleTally,
     /// GPU frame times read while flying the path (each arrives a few frames late).
     gpu_ms: Vec<f32>,
     segment_ms: [Vec<f32>; 5],
@@ -837,6 +858,7 @@ struct Game<'w, 's> {
     globe: Option<Res<'w, GlobeData>>,
     options: Option<Res<'w, TerrainOptions>>,
     noise: Option<Res<'w, NoiseQuality>>,
+    scale: Option<Res<'w, RenderScale>>,
     generated: MessageReader<'w, 's, RegionGenerated>,
     passes: MessageReader<'w, 's, HydroPassFinished>,
     gpu_frames: MessageReader<'w, 's, GpuFrameMeasured>,
@@ -1033,6 +1055,8 @@ fn drive_region_bench(
             run.flight_ms.push(frame_ms);
             run.noise
                 .record(game.noise.as_deref().map_or(0.0, NoiseQuality::reduction));
+            run.scale
+                .record(game.scale.as_deref().map_or(1.0, RenderScale::scale));
             let segment = Segment::ALL
                 .iter()
                 .position(|s| *s == Segment::at(script.min(SCRIPT_SECS)))
@@ -1835,6 +1859,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
     ));
     out.push(host_stall_line("flight", &r.flight_ms));
     out.push(noise_flight_line(&r.noise));
+    out.push(scale_flight_line(&r.scale));
     for (segment, frames) in Segment::ALL.iter().zip(&r.segment_ms) {
         out.push(format!("  {}", stat_line(segment.label_for(kind), frames)));
     }
@@ -2454,15 +2479,33 @@ mod tests {
     fn the_noise_header_line_follows_the_dunes_line() {
         use crate::args::NoiseMode;
         let mut out = vec!["system spans: x".to_string(), "other".to_string()];
-        insert_settings_lines(&mut out, true, &NoiseQuality::new(NoiseMode::Full));
+        insert_settings_lines(
+            &mut out,
+            true,
+            &NoiseQuality::new(NoiseMode::Full),
+            &RenderScale::default(),
+        );
         assert_eq!(
             out,
             [
                 "system spans: x",
                 "dunes: on",
                 "noise: full (pinned)",
+                "render scale: dynamic",
                 "other"
             ]
+        );
+        let mut tally = ScaleTally::default();
+        for s in [1.0, 0.9, 0.85, 0.85] {
+            tally.record(s);
+        }
+        assert_eq!(
+            scale_flight_line(&tally),
+            "  render scale over flight frames: min 0.85, median 0.85, max 1.00, 2 switches"
+        );
+        assert_eq!(
+            render_scale_line(&RenderScale::new(Some(0.5))),
+            "render scale: pinned at 0.50"
         );
     }
 

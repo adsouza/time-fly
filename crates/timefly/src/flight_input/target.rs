@@ -3,6 +3,7 @@
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 use timefly_core::flight::globe::globe_speed_km_s;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
@@ -14,6 +15,7 @@ use crate::globe::GlobeCamera;
 use crate::globe_flight::GlobeFlightState;
 use crate::region::ActiveRegion;
 use crate::render_origin::RenderOrigin;
+use crate::terrain::render_scale::window_to_view;
 use crate::terrain::view::RegionCamera;
 
 use super::{FlightIntent, FlightView};
@@ -37,17 +39,21 @@ pub(super) struct TargetWorld<'w, 's> {
     origin: Option<Res<'w, RenderOrigin>>,
     globe_camera: Query<'w, 's, (&'static Camera, &'static GlobalTransform), With<GlobeCamera>>,
     region_camera: Query<'w, 's, (&'static Camera, &'static GlobalTransform), With<RegionCamera>>,
+    /// Taps come in the window's logical pixels; the region camera may draw a scaled image
+    /// (M4 Task 13d), so positions are mapped into its viewport.
+    window: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
 }
 
 impl TargetWorld<'_, '_> {
     pub fn pick(&self, view: FlightView, position: Vec2) -> Option<Destination> {
+        let window = self.window.single().ok().map(Window::size);
         match view {
             FlightView::Globe => {
-                let ray = viewport_ray(self.globe_camera.single().ok()?, position)?;
+                let ray = viewport_ray(self.globe_camera.single().ok()?, position, window)?;
                 globe_target(ray).map(Destination::Globe)
             }
             FlightView::Region => {
-                let ray = viewport_ray(self.region_camera.single().ok()?, position)?;
+                let ray = viewport_ray(self.region_camera.single().ok()?, position, window)?;
                 let origin = self.origin.as_deref().copied().unwrap_or_default();
                 let ray = Ray3d {
                     origin: origin.to_local(ray.origin).as_vec3(),
@@ -125,8 +131,16 @@ fn steer(intent: &mut FlightIntent, turn: f64, distance: f64, speed: f64) {
     }
 }
 
-fn viewport_ray((camera, transform): (&Camera, &GlobalTransform), position: Vec2) -> Option<Ray3d> {
-    if !camera.is_active || !camera.logical_viewport_rect()?.contains(position) {
+/// The ray under a window position (logical pixels): mapped into the camera's viewport, which
+/// is smaller than the window while the region draws at a reduced render scale.
+pub(super) fn viewport_ray(
+    (camera, transform): (&Camera, &GlobalTransform),
+    position: Vec2,
+    window_logical: Option<Vec2>,
+) -> Option<Ray3d> {
+    let rect = camera.logical_viewport_rect()?;
+    let position = window_logical.map_or(position, |w| window_to_view(position, w, rect.size()));
+    if !camera.is_active || !rect.contains(position) {
         return None;
     }
     camera.viewport_to_world(transform, position).ok()

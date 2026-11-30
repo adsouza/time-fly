@@ -28,7 +28,9 @@
 use std::path::{Path, PathBuf};
 
 use crate::args::NoiseMode;
+use crate::args::RenderScaleArg;
 use crate::terrain::NoiseQuality;
+use crate::terrain::render_scale::RenderScale;
 use bevy::ecs::system::SystemParam;
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::input::touch::Touches;
@@ -337,6 +339,17 @@ pub fn repro_noise(noise: NoiseMode, pose: &ShotPose) -> NoiseQuality {
     }
 }
 
+/// A repro's render scale (M4 Task 13d): `--render-scale=` wins; otherwise the shot's scale is
+/// pinned so the repro draws the same pixels, and a sidecar without the field restores nothing
+/// (the scale adapts).
+pub fn repro_render_scale(arg: Option<RenderScaleArg>, pose: &ShotPose) -> RenderScale {
+    match (arg, pose.render_scale) {
+        (Some(arg), _) => RenderScale::new(Some(arg.get())),
+        (None, Some(shot)) => RenderScale::new(Some(shot)),
+        (None, None) => RenderScale::new(None),
+    }
+}
+
 /// A repro's window: the shot's logical size, unless `--window` already chose one.
 pub fn repro_window(args: &mut crate::args::LaunchArgs, pose: &ShotPose) {
     if args.window.is_none() {
@@ -376,6 +389,10 @@ pub struct ShotPose {
     /// without a version bump, so those still load) or where no state existed to read.
     #[serde(default)]
     pub noise: Option<NoiseShot>,
+    /// The region view's render scale at the shot (M4 Task 13d; 1.0 draws at the window's
+    /// size); `None` in an older sidecar or where no scale existed to read.
+    #[serde(default)]
+    pub render_scale: Option<f32>,
 }
 
 /// What [`shot_pose`] is built from.
@@ -391,6 +408,7 @@ pub struct ShotInputs<'a> {
     pub session_id: &'a str,
     pub window: WindowShot,
     pub noise: Option<NoiseShot>,
+    pub render_scale: Option<f32>,
 }
 
 /// The sidecar for a shot taken now.
@@ -438,6 +456,7 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
         session_id: inputs.session_id.to_string(),
         window: inputs.window,
         noise: inputs.noise,
+        render_scale: inputs.render_scale,
     }
 }
 
@@ -727,6 +746,7 @@ struct ShotSources<'w, 's> {
     transforms: Query<'w, 's, &'static Transform>,
     origin: Option<Res<'w, RenderOrigin>>,
     noise: Option<Res<'w, NoiseQuality>>,
+    render_scale: Option<Res<'w, RenderScale>>,
 }
 
 impl ShotSources<'_, '_> {
@@ -768,6 +788,7 @@ impl ShotSources<'_, '_> {
             session_id,
             window,
             noise: self.noise.as_deref().map(noise_shot),
+            render_scale: self.render_scale.as_deref().map(RenderScale::scale),
         }))
     }
 }
@@ -1262,6 +1283,7 @@ mod tests {
             build: "0.1.0 (abc1234, release, aarch64-apple-darwin; system-spans)",
             session_id: "0123abcd",
             noise: None,
+            render_scale: None,
             window: WindowShot {
                 width: 2560,
                 height: 1440,
@@ -1403,6 +1425,43 @@ mod tests {
             assert_eq!(chosen.reduction(), want, "{mode:?}");
             assert_eq!(chosen.mode(), mode);
         }
+    }
+
+    #[test]
+    fn the_sidecar_round_trips_the_render_scale_and_an_old_one_restores_none() {
+        let pose = ShotPose {
+            render_scale: Some(0.75),
+            ..region_pose()
+        };
+        let json = serde_json::to_string_pretty(&pose).unwrap();
+        let back: ShotPose = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.render_scale, Some(0.75));
+        let mut value = serde_json::to_value(&pose).unwrap();
+        assert!(
+            value
+                .as_object_mut()
+                .unwrap()
+                .remove("render_scale")
+                .is_some()
+        );
+        let old: ShotPose = serde_json::from_value(value).unwrap();
+        assert_eq!(old.render_scale, None);
+        assert_eq!(repro_render_scale(None, &old).label(), "dynamic");
+    }
+
+    #[test]
+    fn a_repro_pins_the_shots_render_scale_and_an_explicit_flag_wins() {
+        let pose = ShotPose {
+            render_scale: Some(0.8),
+            ..region_pose()
+        };
+        let restored = repro_render_scale(None, &pose);
+        assert_eq!(
+            (restored.scale(), restored.label().as_str()),
+            (0.8, "pinned at 0.80")
+        );
+        let flag = crate::args::parse_launch_args(["--render-scale=0.6".to_string()]).render_scale;
+        assert_eq!(repro_render_scale(flag, &pose).scale(), 0.6);
     }
 
     #[test]
@@ -1721,6 +1780,7 @@ mod tests {
                 build: "test",
                 session_id: "test",
                 noise: None,
+                render_scale: None,
                 window: WindowShot {
                     width: 1280,
                     height: 720,

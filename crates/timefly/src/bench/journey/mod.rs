@@ -89,7 +89,7 @@ use timefly_core::worldgen::generate::RegionGrid;
 use super::region::{
     BENCH_REGIONS, BenchRegion, CHOSEN_REGION, CYCLE_MEMORY_TOLERANCE, Screen, cycle_memory,
     cycle_memory_kind, emit, gate_word, host_stall_line, insert_settings_lines, memory_cycles_pass,
-    noise_flight_line, pacing_for, pacing_name, show_mib,
+    noise_flight_line, pacing_for, pacing_name, scale_flight_line, show_mib,
 };
 use super::{
     EarlyStop, MAX_MISSED_SHARE, MEDIAN_TOLERANCE, MISSED_INTERVALS, Pacing, STALL_BUDGETS,
@@ -107,7 +107,7 @@ use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems, World};
 use crate::region::{ActiveRegion, RegionState};
-use crate::terrain::{NoiseQuality, NoiseTally, TerrainOptions};
+use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 
 /// The Alps at the present: high relief and a present-day snapshot (M3's first journey region).
@@ -1073,6 +1073,8 @@ pub struct JourneyBench {
     flight_ms: Vec<f32>,
     /// The terrain noise simplification over the frames of `flight_ms`.
     noise: NoiseTally,
+    /// The render scale over the frames of `flight_ms`.
+    scale: ScaleTally,
     /// The journey of each of `flight_ms`.
     flight_cycle: Vec<u32>,
     /// GPU frame times read on flight frames, and the journey of each.
@@ -1106,6 +1108,7 @@ impl JourneyBench {
             previous_clear_cycle: None,
             flight_ms: Vec::new(),
             noise: NoiseTally::default(),
+            scale: ScaleTally::default(),
             flight_cycle: Vec::new(),
             gpu_ms: Vec::new(),
             gpu_cycle: Vec::new(),
@@ -1256,6 +1259,7 @@ struct Game<'w> {
     globe: Option<Res<'w, GlobeData>>,
     options: Option<Res<'w, TerrainOptions>>,
     noise: Option<Res<'w, NoiseQuality>>,
+    scale: Option<Res<'w, RenderScale>>,
     fly: Option<Res<'w, FlyState>>,
     region: Option<Res<'w, ActiveRegion>>,
 }
@@ -1326,6 +1330,7 @@ fn measure_journey(
                 .then(cycle_memory)
                 .flatten(),
             noise: game.noise.as_deref().map_or(0.0, NoiseQuality::reduction),
+            scale: game.scale.as_deref().map_or(1.0, RenderScale::scale),
         };
         record_frame(bench, cycle, frame, game.region.as_deref());
         if !bench.config.keep_going
@@ -1515,6 +1520,8 @@ struct Frame {
     memory: Option<u64>,
     /// The terrain noise reduction drawn.
     noise: f32,
+    /// The region view's render scale drawn.
+    scale: f32,
 }
 
 /// One frame of the script: its flight time, holds, swaps, hops and memory.
@@ -1529,10 +1536,12 @@ fn record_frame(bench: &mut JourneyBench, cycle: u32, frame: Frame, region: Opti
         height_m,
         memory,
         noise,
+        scale,
     } = frame;
     if let Some(previous) = bench.previous_clear_cycle {
         bench.flight_ms.push(frame_ms);
         bench.noise.record(noise);
+        bench.scale.record(scale);
         bench.flight_cycle.push(previous);
     }
     bench.previous_clear_cycle = (density == 0.0).then_some(cycle);
@@ -1716,6 +1725,7 @@ fn finish(
         &mut out,
         dunes,
         &game.noise.as_deref().cloned().unwrap_or_default(),
+        &game.scale.as_deref().cloned().unwrap_or_default(),
     );
     if let Some(size) = info.size {
         out.push(format!("render resolution: {}x{}", size.x, size.y));
@@ -1890,6 +1900,7 @@ fn finish(
     ));
     out.push(host_stall_line("flight", flight));
     out.push(noise_flight_line(&bench.noise));
+    out.push(scale_flight_line(&bench.scale));
     if several {
         out.extend(route_lines);
         out.push(format!(
