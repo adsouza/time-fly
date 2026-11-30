@@ -10,7 +10,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 
 - `W` / `↑` flies forward and `S` / `↓` flies backward. `A` / `D` fly sideways. Hold `Shift` while flying forward to speed up.
 - `←` / `→` turn the dragonfly. With `Shift` held, they fly sideways instead.
-- `Space` or `E` climbs. `Q` descends, as does `Option` on a Mac or `Ctrl` elsewhere. Descend from the globe to enter a region, or climb from a region to return to the globe.
+- `Space` or `E` climbs. `Q` descends, as does `Option` on a Mac or `Ctrl` in the desktop app on Windows and Linux; in a browser away from a Mac only `Q` descends, since `Ctrl` + `W` closes the tab. Hold `Shift` while descending to descend four times as fast. Descend from the globe to enter a region, or climb from a region to return to the globe.
 - Drag with the left mouse button to turn the dragonfly and tilt the camera.
 - Over the globe, scroll to descend or climb.
 - `[` and `]` step to the next older or younger snapshot in time.

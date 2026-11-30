@@ -16,8 +16,9 @@ TIMEFLY_LOG_DIR=/tmp/timefly-m4-checks target/release/timefly --region=LAT,LON,A
 ```
 
 `--region=LAT,LON,AGE_YEARS` starts in a region (age in years before present). Fly with `W` `A`
-`S` `D`; `Space` or `E` climbs, `Option` or `Q` descends; `Shift` with forward boosts, and `Shift`
-with a descend key drops fast. Press `F12` for a bug shot (a PNG and a JSON sidecar in
+`S` `D`; `Space` or `E` climbs, `Option` or `Q` descends (`Ctrl` or `Q` natively on Windows and
+Linux, `Q` alone in a browser away from a Mac: ruling F-1); `Shift` with forward boosts, and
+`Shift` with a descend key drops fast. Press `F12` for a bug shot (a PNG and a JSON sidecar in
 `~/Pictures/Time Fly/`; `--from-shot <sidecar.json>` restarts at that pose). The renders below are
 in `renders/`, all at 1280 × 720 unless noted; the tour commands that made them are in the task
 reports. Tick a box when it passes; if one fails, note what you saw and attach a bug shot.

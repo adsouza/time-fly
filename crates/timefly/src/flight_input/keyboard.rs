@@ -41,21 +41,35 @@ pub fn platform_is_mac() -> bool {
     }
 }
 
-/// The modifier keys that descend (with `Q`, everywhere): `Option` on a Mac, where `Ctrl+↑`
-/// opens Mission Control and `Ctrl+←` / `→` switch Spaces; `Ctrl` elsewhere. Not `Cmd`: `⌘Q`
-/// quits, and `Q` is the other descend key.
-pub fn descend_modifiers(mac: bool) -> [KeyCode; 2] {
-    if mac {
-        [KeyCode::AltLeft, KeyCode::AltRight]
-    } else {
-        [KeyCode::ControlLeft, KeyCode::ControlRight]
+/// Whether this build runs in a browser.
+pub const WEB: bool = cfg!(target_arch = "wasm32");
+
+/// The modifier keys that descend (with `Q`, everywhere), on a Mac or not, natively or in a
+/// browser (`web`):
+/// - `Option` on a Mac, the browser too, where `Ctrl+↑` opens Mission Control and `Ctrl+←` /
+///   `→` switch Spaces. Not `Cmd`: `⌘Q` quits.
+/// - `Ctrl` natively elsewhere.
+/// - None in a browser elsewhere (ruling F-1): `Q` alone descends, `Shift+Q` fast. `Ctrl+W`
+///   closes the tab and `Ctrl+Shift+W` the window (the fast descent while flying forward), and a
+///   page cannot take those keys back; `Alt` alone focuses the browser's menu on Windows and
+///   Linux.
+pub fn descend_modifiers(mac: bool, web: bool) -> &'static [KeyCode] {
+    match (mac, web) {
+        (true, _) => &[KeyCode::AltLeft, KeyCode::AltRight],
+        (false, false) => &[KeyCode::ControlLeft, KeyCode::ControlRight],
+        (false, true) => &[],
     }
+}
+
+/// This build's descend modifiers on this machine ([`descend_modifiers`]).
+pub fn descend_modifiers_here() -> &'static [KeyCode] {
+    descend_modifiers(platform_is_mac(), WEB)
 }
 
 /// The held keys as flight input:
 /// - `W` / `↑` forward, `S` / `↓` back, `A` / `D` sideways;
 /// - `Space` / `E` up, `Q` or the descend modifier ([`descend_modifiers`]: `Option` on a Mac,
-///   `Ctrl` elsewhere) down;
+///   `Ctrl` natively elsewhere, none in a browser elsewhere) down;
 /// - `←` / `→` turn, or fly sideways while `Shift` is held;
 /// - `Shift` with forward boosts. With a descend key it boosts the descent alone (the fast
 ///   descent, F1), so a strafe with the arrows stays unboosted; it boosts nothing else, since
@@ -74,7 +88,7 @@ pub fn keys_to_input(keys: &ButtonInput<KeyCode>) -> FlightAxes {
         ),
         axis(
             held(&[KeyCode::Space, KeyCode::KeyE]),
-            held(&descend_modifiers(platform_is_mac())) || held(&[KeyCode::KeyQ]),
+            held(descend_modifiers_here()) || held(&[KeyCode::KeyQ]),
         ),
         axis(
             held(&[KeyCode::KeyS, KeyCode::ArrowDown]),

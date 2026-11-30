@@ -4,9 +4,9 @@
 //!
 //! The controls: `W` `A` `S` `D` move the fly level along its heading, a drag turns it and
 //! tilts the view (dragging down looks further down, as in M2; the pitch never tilts the
-//! flight path), `Space` / `E` climb and `Q` or `Ctrl` (`Option` on a Mac,
-//! [`descend_modifiers`]) descend. The arrow keys also fly: `↑` / `↓` forward and back,
-//! `←` / `→` turn, and with `Shift` held `←` / `→` fly sideways instead. `Shift` with forward
+//! flight path), `Space` / `E` climb and `Q` or `Ctrl` (`Option` on a Mac; `Q` alone in a
+//! browser elsewhere, [`descend_modifiers`]) descend. The arrow keys also fly: `↑` / `↓`
+//! forward and back, `←` / `→` turn, and with `Shift` held `←` / `→` fly sideways instead. `Shift` with forward
 //! (`↑` or `W`) boosts; `Shift` with a descend key descends [`BOOST`] times as fast (the fast
 //! descent, [`FlyInput::fast_descent`], F1); `Shift` alone, or with any other direction, does
 //! not.
@@ -91,7 +91,8 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{
-    FlightAxes as KeyInput, descend_modifiers, is_mac_platform, keys_to_input, platform_is_mac,
+    FlightAxes as KeyInput, descend_modifiers, descend_modifiers_here, is_mac_platform,
+    keys_to_input, platform_is_mac,
 };
 use crate::flight_input::{FlightIntent, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
@@ -1448,7 +1449,7 @@ mod tests {
     /// horizontal input.
     #[test]
     fn the_forward_boost_never_slows_the_fast_descent() {
-        let modifier = descend_modifiers(platform_is_mac())[0];
+        let modifier = descend_modifiers_here()[0];
         let s = FlyState {
             pos_m: DVec3::new(0.0, 500.0, 0.0),
             ..default()
@@ -1517,7 +1518,7 @@ mod tests {
     /// alone.
     #[test]
     fn shift_with_a_descend_key_asks_for_the_fast_descent() {
-        let modifier = descend_modifiers(platform_is_mac())[0];
+        let modifier = descend_modifiers_here()[0];
         for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
             for down in [modifier, KeyCode::KeyQ] {
                 let keys = held(&[shift, down]);
@@ -2354,8 +2355,8 @@ mod tests {
         // `Option` there; `Ctrl` elsewhere. Not `Cmd`: `⌘Q` quits, and `Q` descends too.
         let option = [KeyCode::AltLeft, KeyCode::AltRight];
         let ctrl = [KeyCode::ControlLeft, KeyCode::ControlRight];
-        assert_eq!(descend_modifiers(true), option);
-        assert_eq!(descend_modifiers(false), ctrl);
+        assert_eq!(descend_modifiers(true, false), option);
+        assert_eq!(descend_modifiers(false, false), ctrl);
         // The web asks `navigator.platform`.
         for (platform, mac) in [
             ("MacIntel", true),
@@ -2387,6 +2388,25 @@ mod tests {
             held(&[modifier, KeyCode::ArrowUp]).move_local,
             Vec3::new(0.0, -1.0, -1.0)
         );
+    }
+
+    /// Ruling F-1: in a browser away from a Mac, no modifier descends (`Q` alone does): with
+    /// `Ctrl`, the fast descent with forward would be `Ctrl+Shift+W`, which closes the browser
+    /// window (and `Ctrl+W` the tab), and a page cannot take those keys back; `Alt` alone
+    /// focuses the browser's menu on Windows and Linux. Natively `Ctrl` stays, and a Mac keeps
+    /// `Option` in the browser too.
+    #[test]
+    fn web_away_from_a_mac_descends_with_q_alone() {
+        let option: &[KeyCode] = &[KeyCode::AltLeft, KeyCode::AltRight];
+        let ctrl: &[KeyCode] = &[KeyCode::ControlLeft, KeyCode::ControlRight];
+        for (mac, web, want) in [
+            (true, false, option),
+            (true, true, option),
+            (false, false, ctrl),
+            (false, true, &[][..]),
+        ] {
+            assert_eq!(descend_modifiers(mac, web), want, "mac {mac}, web {web}");
+        }
     }
 
     #[test]
@@ -3046,7 +3066,8 @@ mod tests {
 
         /// Descends with the keys held (boosted forward, so it also crosses the water) until the
         /// height stops changing; returns every frame's fly and camera positions. `Q` descends on
-        /// every platform (the descend modifier is `Option` on a Mac, `Ctrl` elsewhere).
+        /// every platform (the descend modifier is `Option` on a Mac, `Ctrl` natively
+        /// elsewhere, and none in a browser elsewhere).
         fn descend(app: &mut App) -> Vec<(Vec3, Vec3)> {
             flying(app, &[KeyCode::KeyQ, KeyCode::KeyW, KeyCode::ShiftLeft]);
             let mut frames = Vec::new();

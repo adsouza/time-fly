@@ -3534,7 +3534,7 @@ fn a_long_hop_return_to_skimming_height_is_prompt_and_floored() {
 /// and never under its floor. Review fix round 1: descend alone is never slower than the ease.
 #[test]
 fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
-    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers, platform_is_mac};
+    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers_here};
     use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
     let ground = 500.0;
     let floor = ground + f64::from(FLY_CLEARANCE_M);
@@ -3575,7 +3575,7 @@ fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
             assert!(t < 30.0, "{keys:?}: still {} m up", y - ground);
         }
     };
-    let down = descend_modifiers(platform_is_mac())[0];
+    let down = descend_modifiers_here()[0];
     let eased = arrive(&[]);
     let fast = arrive(&[KeyCode::ShiftLeft, down]);
     let plain = arrive(&[down]);
@@ -3593,10 +3593,10 @@ fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
 /// takes it back to its height before the hop, within [`HOP_END_MAX_S`].
 #[test]
 fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
-    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers, platform_is_mac};
+    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers_here};
     use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
     let ground = 500.0;
-    let down = descend_modifiers(platform_is_mac())[0];
+    let down = descend_modifiers_here()[0];
     for keys in [&[down][..], &[KeyCode::ShiftLeft, down]] {
         let mut app = worlds_app();
         let centre = RenderDir(ON_PLATE);
