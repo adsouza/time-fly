@@ -795,3 +795,49 @@ medians drift by up to 1.4 ms between sessions on the same binary** (ice-age 20 
   differences (sway and frame timing): at 60 m 1.08% of pixels differ by more than 8 levels
   against 0.61% between two old-build runs; at 20 m 1.69% against 8.52%; boreal 2 m 0.07%
   against 0.11%. The 20 m shot puts the static camera inside a crown, as Task 13's did.
+
+### Fix round 1: the memory gates on `41606ca` (review finding Important 1)
+
+**Method.** Release builds of `3fcf501` (old) and `41606ca` (new), each run through its own `.app`
+wrapper with `open -n -W --env …` (fresh `TIMEFLY_LOG_DIR`, `TIMEFLY_LOG=…,timefly::hop_memory=trace`),
+`--keep-going --target-fps 60 --window 2560x1440` (render resolution 1920 × 958), old and new
+interleaved. Each block's `build:` line names its commit. Round 1 ran with the session locked (the
+windows did not draw: GPU 1.4–1.8 ms, display-paced); rounds 2–4 with the session unlocked and the
+windows drawing (GPU 4.4–4.7 ms in the Andes) but uncapped (flight median 4.5–4.8 ms).
+
+**Journey bench** (hop memory gate: peak ≤ the leg's highest flying sample + 64 MiB):
+
+| Run | Build | Flight median | Hop memory worst | Journey memory cycles | Swap worst | Worst hold | Result |
+|---|---|---|---|---|---|---|---|
+| 1 (locked) | old | 16.75 ms | +32.7 MiB | −5.4% | 44.10 ms | 785 ms | PASS |
+| 1 (locked) | new | 16.73 ms | +29.0 MiB | +0.4% | 43.49 ms | 784 ms | PASS |
+| 2 (drawing) | old | 4.61 ms | +56.6 MiB | −15.5% | 31.33 ms | 921 ms | PASS |
+| 2 (drawing) | new | 4.76 ms | **+70.9 MiB** | −11.2% | 31.15 ms | 865 ms | **FAIL** |
+| 3 (drawing) | new | 4.74 ms | +61.8 MiB | +5.8% | 30.59 ms | 864 ms | PASS |
+| 3 (drawing) | old | 4.60 ms | +51.1 MiB | +5.5% | 32.31 ms | 858 ms | PASS |
+| 4 (drawing) | new | 4.74 ms | **+78.7 MiB** | **+11.6%** | 31.61 ms | 869 ms | **FAIL** |
+| 4 (drawing) | old | 4.52 ms | +56.3 MiB | +7.5% | 30.20 ms | 819 ms | PASS |
+
+**Region bench:**
+
+| Run | Build | Warm generation (median / max) | Memory cycles, worst of 2–10 | Result |
+|---|---|---|---|---|
+| 1 (locked) | old | 882 / 899 ms | +0.0% (1,062.8 → 858.5 MiB) | PASS |
+| 1 (locked) | new | 884 / 899 ms | +0.5% (1,408.2 → 1,104.5 MiB) | PASS |
+| 2 (drawing) | old | 1,082 / 1,106 ms | +2.2% | PASS |
+| 2 (drawing) | new | 1,082 / 1,088 ms | −0.1% | PASS |
+
+**What the prepass costs in memory** (the `hop_memory` trace, `graphics` = GPU allocations):
+in flight the new build holds **+66 MiB** of graphics (paced, 559 → 625 MiB) and **+91 MiB** with
+the window drawing (647 → 738 MiB). Bevy's copy of the depth for the bindings is 28 MiB at
+1920 × 958; the rest is not accounted for here. It is present before every hop (the leg) and
+during it alike: the graphics rise across a hop is the same in both builds (mean +18.5 to +40.8
+MiB new, +20.7 to +38.7 old).
+
+**Why the hop gate fails anyway.** The two failing hops are macOS compressing memory mid-hop:
+run 2's worst hop has +32.2 MiB of compressed memory, run 4's +71.8 MiB (its graphics *fell* 27
+MiB). None of the old build's worst hops compressed. With the windows drawing, the new build's
+footprint sits 60–90 MiB higher, and on this 16 GB machine (other applications open) that tips
+hops into the compressor. So the failures follow from the prepass's memory, indirectly, and the
+old build passes every run (worst +57.5 MiB by the trace). **Not fixed in this round:** see the
+report's fix round 1.
