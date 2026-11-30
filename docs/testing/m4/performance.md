@@ -662,3 +662,59 @@ brackets):
 - **Nothing is committed for R13-1.** The best measured combination misses the gate at 40 m and
   shows a visible loss at 60 m, so ruling R13-1's "no visible loss" rules it out. Caps and ranges
   are unchanged from the Global Constraints.
+
+### Pre-review fix round, ruling R13-3: the memory cycles' creep, bisected and fixed
+
+**Harness.** Each point is a scratch worktree of the commit (`git worktree add --detach` in the
+session scratch folder, removed afterwards), with two lines of `RegionBenchConfig::new` patched:
+the regions are the Himalayas only, and the path plays in 5 s. It runs a `release` build of
+`--region-bench --keep-going --target-fps 60 --window 2560x1440` (hidden window, as before) with
+its own asset root (the main checkout's data, the commit's own shaders). The output is the 10
+memory cycles: memory on the globe after each leave, in MiB.
+
+- **A creep** is a steady rise of about 5.5 MiB per cycle from cycle 3 on.
+- **Flat** means a plateau after cycle 3 or 4, within a few MiB.
+
+| Point | Commit | Cycles 3 → 8 (MiB) | Verdict |
+|---|---|---|---|
+| Task 2 (`f9348bd`) | fewer quads per patch | 865.9 → 872.0, then 874.8 | flat |
+| Task 4 (`9b198a5`) | ice-age climate | 821.8 → 833.6 | flat |
+| Task 9 (`0424114`) | plants placed and streamed | 857.0 → 869.7, then 868.1 | flat |
+| Task 11 (`d1efa3b`) | low flight, bounce | 886.3 → 893.3 | flat |
+| PR #19 merged (`76b0f3c`) | | 898.6 → 901.9 | flat |
+| main `72a46e9` | shader work | 869.8 → 885.8, then 886.3 | flat |
+| main `448800b` | half-resolution clouds | 882.2 → 888.2 | flat |
+| main `5a7f3f1` | river flow from the air | 862.1 → 868.3, then 873.8 | flat |
+| main `6b514bf` | river dashes past mouths | 900.3 → 907.8 | flat |
+| **main `4e1ffe9`** | **PR #21, river-aware vertices** | **908.6 → 942.2, then 953.2** | **creeps, about 5.6 MiB a cycle** |
+| main `9fdbb40` | the branch's base | 897.4 → 933.0, then 941.3 | creeps |
+| head `6490fc6` | | 919.9 → 948.0 (then macOS returned memory) | creeps |
+
+**The culprit: PR #21 (`4e1ffe9`, "river-aware vertices").**
+
+- **What it changed.** It gave the terrain's height textures their river floors as mip levels
+  (`terrain::material::height_image`). The new code cloned the heights, grew the clone by
+  appending the mips (a reallocation to about twice the heights), then copied the lot into the
+  image.
+- **Counted.** For a 1,025-texel field that peaks at **15.4 MB** of allocations for **5.6 MB** of
+  texture data.
+- **Why it creeps.** macOS's allocator keeps freed large blocks resident and reuses them only for
+  the same size, so each region entered left
+  about 5.5 MiB more footprint behind.
+
+**Confirmed at the head:**
+
+| Variant | Cycles 3 → 10 (MiB) | Verdict |
+|---|---|---|
+| Without the river-floor mips | 892.0 → 903.8 | flat |
+| Computing the mips but not uploading them | 910.2 → 915.1 | flat |
+| Uploading them from one allocation of exactly the data's size | 905.3 → 908.5 | flat |
+
+**The fix** (that last variant): `height_image` builds its data once, with exactly the capacity
+it needs. A counting-allocator test, `tests/height_image_alloc.rs`, holds the peak to the data
+plus the mips' own vectors:
+
+- before the fix: 15,403,952 bytes at the peak for 5,600,600 bytes of data (RED);
+- after: within 7.0 MB (GREEN).
+
+The texture's contents are unchanged, byte for byte.
