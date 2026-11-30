@@ -60,6 +60,9 @@ pub struct GlobeInput {
     pub turn_rad: f64,
     pub climb: f64,
     pub boost: bool,
+    /// The climb is the fast descent (F1, ruling F1-R1): its [`BOOST`] is in `climb` already, so
+    /// it moves at the unboosted speed, capped as a plain descent is, whatever the forward boost.
+    pub fast_descent: bool,
     pub dt_s: f64,
 }
 
@@ -109,7 +112,14 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
         out.dir = new_dir;
         out.heading = new_heading.normalize();
     }
-    out.altitude_km = (state.altitude_km + input.climb * speed * input.dt_s)
+    // The fast descent's boost is in `climb`: it moves at the plain speed, capped as a plain
+    // descent is, whatever the forward boost (ruling F1-R1).
+    let climb_speed = if input.fast_descent {
+        globe_speed_km_s(state.altitude_km, false)
+    } else {
+        speed
+    };
+    out.altitude_km = (state.altitude_km + input.climb * climb_speed * input.dt_s)
         .clamp(GLOBE_MIN_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM);
     out
 }
@@ -146,6 +156,7 @@ mod tests {
             turn_rad: 0.0,
             climb: 0.0,
             boost,
+            fast_descent: false,
             dt_s,
         }
     }
@@ -214,6 +225,7 @@ mod tests {
             turn_rad: 0.0,
             climb: 1.0,
             boost: false,
+            fast_descent: false,
             dt_s: 1.0,
         };
         assert_eq!(globe_fly_step(s, up).altitude_km, GLOBE_MAX_ALTITUDE_KM);
@@ -231,6 +243,7 @@ mod tests {
             turn_rad: 0.1,
             climb: 0.0,
             boost: false,
+            fast_descent: false,
             dt_s: DT,
         };
         let t = globe_fly_step(s, input);

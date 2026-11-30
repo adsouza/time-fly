@@ -502,6 +502,7 @@ fn inputs() -> NavInputs {
         neighbour: None,
         preload_failed: false,
         vertical_held: false,
+        descending: false,
         time_queued: false,
         fields_settling: false,
     }
@@ -3310,9 +3311,9 @@ fn a_long_hop_return_to_skimming_height_is_prompt_and_floored() {
     assert!(last <= RETURN_MIN_MPS + 1e-3, "arrived at {last} m/s");
 }
 
-/// F1: holding boost with descend through a hop's return skips its ease: the fly drops at the
-/// boosted rate (the fly camera's own step), reaching skimming height sooner than the eased
-/// return does, and never under its floor. Descend alone is slower than either.
+/// F1: holding boost with descend through a hop's return drops the fly at the boosted rate
+/// (the fly camera's own step), reaching skimming height sooner than the eased return does,
+/// and never under its floor. Review fix round 1: descend alone is never slower than the ease.
 #[test]
 fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
     use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers, platform_is_mac};
@@ -3362,7 +3363,69 @@ fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
     let plain = arrive(&[down]);
     println!("eased {eased:.1} s, boost with descend {fast:.1} s, descend {plain:.1} s");
     assert!(fast + 0.5 <= eased, "{fast} s against the ease's {eased} s");
-    assert!(eased < plain, "{eased} s against descend's {plain} s");
+    assert!(
+        plain <= eased + STEP.as_secs_f32() / 2.0,
+        "descend {plain} s against the ease's {eased} s"
+    );
+    assert!(fast < plain, "{fast} s against descend's {plain} s");
+}
+
+/// Review fix round 1 (Important 1): a tap of descend (plain or with boost) high in a hop's
+/// return, then release, never strands the fly where the key was let go: the return still
+/// takes it back to its height before the hop, within [`HOP_END_MAX_S`].
+#[test]
+fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers, platform_is_mac};
+    use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+    let ground = 500.0;
+    let down = descend_modifiers(platform_is_mac())[0];
+    for keys in [&[down][..], &[KeyCode::ShiftLeft, down]] {
+        let mut app = worlds_app();
+        let centre = RenderDir(ON_PLATE);
+        enter(&mut app, &grid(centre, YearsBp(0.0), ground as f32));
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(0.0, ground + HOP_ALTITUDE_M, 0.0);
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+            centre,
+            edge: HopEdge { axis: 0, side: 1.0 },
+            lift_from_agl_m: FLY_CLEARANCE_M,
+            swapped: true,
+            elapsed_s: 0.0,
+            lift: 1.0,
+            failed: false,
+            turned_back: false,
+        };
+        // A 0.3 s tap, high up.
+        for &key in keys {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(key);
+        }
+        let mut t = 0.0;
+        for _ in 0..3 {
+            app.update();
+            t += STEP.as_secs_f32();
+        }
+        let tapped = app.world().resource::<FlyState>().pos_m.y - ground;
+        assert!(tapped > 1_000.0, "{keys:?}: the tap ended {tapped} m up");
+        for &key in keys {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .release(key);
+        }
+        while phase(&app) != NavPhase::Flying {
+            app.update();
+            t += STEP.as_secs_f32();
+            assert!(t < 30.0, "{keys:?}: {:?}", phase(&app));
+        }
+        let agl = app.world().resource::<FlyState>().pos_m.y - ground;
+        println!("{keys:?}: tapped down to {tapped:.0} m, back at {agl:.2} m in {t:.1} s");
+        assert!(
+            (agl - f64::from(FLY_CLEARANCE_M)).abs() <= f64::from(RETURNED_M_FOR_TESTS),
+            "{keys:?}: stranded {agl} m up"
+        );
+        assert!(t <= HOP_END_MAX_S, "{keys:?}: {t} s");
+    }
 }
 
 /// `phase`'s private `RETURNED_M`, the return's arrival band (m).

@@ -203,12 +203,10 @@ pub fn globe_input(
     } else {
         0.0
     };
-    // The fast descent boosts the keys' descent alone (F1); a boosted step has it already.
-    let keys_climb = if held.fast_descent && !held.boost && m.y < 0.0 {
-        m.y * BOOST
-    } else {
-        m.y
-    };
+    // The fast descent boosts the keys' descent alone (F1), at the plain speed whatever the
+    // forward boost (`GlobeInput::fast_descent`, ruling F1-R1).
+    let fast_descent = held.fast_descent && m.y < 0.0;
+    let keys_climb = if fast_descent { m.y * BOOST } else { m.y };
     let input = GlobeInput {
         forward: -m.z,
         strafe: m.x,
@@ -216,6 +214,7 @@ pub fn globe_input(
         turn_rad: -keys_turn * dt - f64::from(look_delta.x) * px,
         climb: keys_climb + scroll_climb,
         boost: held.boost,
+        fast_descent,
         dt_s: dt,
     };
     (input, (f64::from(look_delta.y) * px).to_degrees())
@@ -1090,11 +1089,31 @@ mod tests {
             drop(keys(1.0, false, true), 0.0),
             drop(keys(1.0, false, false), 0.0)
         );
-        // Boosted forward, the descent is boosted once, not twice.
-        assert_eq!(
-            drop(keys(-1.0, true, true), 0.0),
-            drop(keys(-1.0, true, false), 0.0)
-        );
+        // Ruling F1-R1: boosted forward, the fast descent is as fast as without the forward
+        // key, here and high up where the ground track's cap holds the boosted speed back.
+        for altitude_km in [4_000.0, GLOBE_MAX_ALTITUDE_KM - 1.0] {
+            let at = GlobeFlight {
+                altitude_km,
+                ..GlobeFlight::start(0.0, 0.0)
+            };
+            let drop = |held: KeyInput| {
+                let (input, _) = globe_input(held, Vec2::ZERO, 0.0, 0.01);
+                at.altitude_km - globe_fly_step(at, input).altitude_km
+            };
+            let alone = drop(keys(-1.0, false, true));
+            let forward = drop(keys(-1.0, true, true));
+            assert!(
+                forward >= alone * (1.0 - 1e-12),
+                "{altitude_km} km: {forward} km against {alone} km"
+            );
+            assert!(
+                (alone / drop(keys(-1.0, false, false)) - BOOST).abs() < 1e-9,
+                "{altitude_km} km"
+            );
+        }
+        // The cap binds the boosted speed up there (so the case above is the hazard).
+        let top = GLOBE_MAX_ALTITUDE_KM - 1.0;
+        assert!(globe_speed_km_s(top, true) < BOOST * globe_speed_km_s(top, false));
     }
 
     #[test]

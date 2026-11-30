@@ -95,7 +95,7 @@ pub use crate::flight_input::{
 };
 use crate::flight_input::{FlightIntent, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
-use crate::region::navigate::{Navigation, NavigationSystems};
+use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
 use crate::render_origin::{RenderOrigin, add_render_origin};
 use crate::terrain::view::REGION_FOV_DEG;
@@ -396,10 +396,13 @@ pub struct FlyInput {
     /// Turning in [−1, 1], `+1` to the right (`→`), at [`TURN_DEG_PER_S`].
     pub turn: f32,
     pub boost: bool,
-    /// Descending, multiply the descent by [`BOOST`] (`Shift` with a descend key, F1): only the
-    /// vertical speed, so `Shift`'s strafing stays unboosted. With [`FlyInput::boost`] the whole
-    /// speed is boosted already.
+    /// Descending, descend at [`BOOST`] times the descend key's full speed (`Shift` with a
+    /// descend key, F1): only the vertical speed, so `Shift`'s strafing stays unboosted, and
+    /// whatever the horizontal input, so the forward boost never slows it (ruling F1-R1).
     pub fast_descent: bool,
+    /// Descending, the step descends at least this fast (m/s): a hop's return the player
+    /// descends through keeps its pace ([`NavPhase::return_descent_mps`], review fix round 1).
+    pub min_descent_mps: f32,
     pub dt_s: f32,
     /// Keep the fly inside the inner field ([`timefly_core::flight::hop::confine`]), before the
     /// substeps, so their floors follow only the path it takes.
@@ -590,9 +593,14 @@ pub fn fly_wish(
     let agl = (p.y - surface_m(p.x, p.z)) as f32;
     let speed = fly_speed(agl) * boost;
     let mut velocity = wish.as_dvec3() * f64::from(speed);
-    // The fast descent boosts the descent alone (F1); a boosted step has it already.
-    if input.fast_descent && !input.boost && velocity.y < 0.0 {
-        velocity.y *= f64::from(BOOST);
+    if velocity.y < 0.0 {
+        // The fast descent (F1): BOOST times the descend key's full speed, whatever the
+        // horizontal input asks (ruling F1-R1: the forward boost never slows it).
+        if input.fast_descent {
+            velocity.y = velocity.y.min(f64::from(m.y * fly_speed(agl) * BOOST));
+        }
+        // A hop's return the player descends through keeps its pace (review fix round 1).
+        velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));
     }
     if velocity.y > 0.0 {
         let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
@@ -668,11 +676,19 @@ fn step_fly(
     mut bumps: MessageWriter<FlyBumped>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.
-    let controls = nav.and_then(|n| n.phase.fly_controls());
+    let controls = nav.as_ref().and_then(|n| n.phase.fly_controls());
     let (Some(controls), Some(region)) = (controls, region) else {
         return;
     };
     let m = intent.movement.move_local;
+    let grid = &region.grid;
+    let settings = LodSettings::region();
+    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
+    let p = fly.pos_m;
+    let phase = nav.as_ref().map_or(NavPhase::Flying, |n| n.phase);
+    // A hop's return the player descends through keeps its pace (review fix round 1).
+    let dt_s = intent.dt_s.min(f64::from(MAX_STEP_S));
+    let min_descent_mps = phase.return_descent_mps(p.y - ground(p.x, p.z), dt_s) as f32;
     let input = FlyInput {
         move_local: Vec3::new(
             m.x * controls.horizontal,
@@ -683,12 +699,10 @@ fn step_fly(
         turn: intent.movement.turn,
         boost: intent.movement.boost,
         fast_descent: intent.movement.fast_descent,
+        min_descent_mps,
         dt_s: intent.dt_s as f32,
         confined: controls.confined,
     };
-    let grid = &region.grid;
-    let settings = LodSettings::region();
-    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
     let (next, bump) = fly_step_reporting(*fly, input, ground, obstacles);
@@ -994,6 +1008,7 @@ mod tests {
             turn: 0.0,
             boost,
             fast_descent: false,
+            min_descent_mps: 0.0,
             dt_s,
             confined: false,
         }
@@ -1069,6 +1084,7 @@ mod tests {
                     boost: boost || dt_s > 0.1,
                     // Half the rest descend fast (F1).
                     fast_descent: lx > 0.0,
+                    min_descent_mps: 0.0,
                     dt_s,
                     confined: false,
                 };
@@ -1328,7 +1344,8 @@ mod tests {
                 "{agl} m: {fast} m against {plain} m"
             );
         }
-        // Strafing while descending fast: the strafe keeps its speed, the descent is boosted.
+        // Strafing while descending fast: the strafe keeps its speed, and the descent is BOOST
+        // times the descend key's full speed (ruling F1-R1: whatever the horizontal input).
         let s = FlyState {
             pos_m: DVec3::new(0.0, 500.0, 0.0),
             ..default()
@@ -1342,7 +1359,10 @@ mod tests {
         };
         let (plain, fast) = (strafe(false), strafe(true));
         assert!((fast.x - plain.x).abs() < 1e-9, "{fast} against {plain}");
-        assert!((fast.y / plain.y - f64::from(BOOST)).abs() < 1e-6);
+        assert!(
+            (fast.y + f64::from(BOOST * fly_speed(500.0))).abs() < 1e-3,
+            "{fast}"
+        );
         // Climbing, the flag does nothing.
         let up = |fast: bool| {
             let i = FlyInput {
@@ -1352,6 +1372,76 @@ mod tests {
             fly_wish(&s, &i, &flat(0.0)).velocity
         };
         assert_eq!(up(true), up(false));
+    }
+
+    /// Review fix round 1 (ruling F1-R1): the forward boost never slows the fast descent. With
+    /// `Shift` + forward (or a strafe) + descend, the fly descends at least as fast as with
+    /// `Shift` + descend alone: [`BOOST`] times the descend key's full speed, whatever the
+    /// horizontal input.
+    #[test]
+    fn the_forward_boost_never_slows_the_fast_descent() {
+        let modifier = descend_modifiers(platform_is_mac())[0];
+        let s = FlyState {
+            pos_m: DVec3::new(0.0, 500.0, 0.0),
+            ..default()
+        };
+        let vertical = |codes: &[KeyCode]| {
+            let k = held(codes);
+            let i = FlyInput {
+                move_local: k.move_local,
+                boost: k.boost,
+                fast_descent: k.fast_descent,
+                ..input(Vec3::ZERO, false, 0.01)
+            };
+            fly_wish(&s, &i, &flat(0.0)).velocity.y
+        };
+        let alone = vertical(&[KeyCode::ShiftLeft, modifier]);
+        assert!(
+            (alone + f64::from(BOOST * fly_speed(500.0))).abs() < 1e-3,
+            "{alone}"
+        );
+        for with in [
+            KeyCode::KeyW,
+            KeyCode::ArrowUp,
+            KeyCode::KeyA,
+            KeyCode::ArrowLeft,
+        ] {
+            let y = vertical(&[KeyCode::ShiftLeft, modifier, with]);
+            assert!(y <= alone + 1e-9, "{with:?}: {y} m/s against {alone} m/s");
+        }
+        // The forward boost still boosts the forward speed.
+        let k = held(&[KeyCode::ShiftLeft, modifier, KeyCode::KeyW]);
+        assert!(k.boost && k.fast_descent);
+    }
+
+    /// Review fix round 1: a hop's return pace (`min_descent_mps`) floors only a descent the
+    /// keys ask for; it never moves a fly that is climbing or left alone, and a faster descent of
+    /// the player's own is kept.
+    #[test]
+    fn a_return_pace_floors_only_a_descent() {
+        let s = FlyState {
+            pos_m: DVec3::new(0.0, 500.0, 0.0),
+            ..default()
+        };
+        let vertical = |m: Vec3, fast: bool, min: f32| {
+            let i = FlyInput {
+                fast_descent: fast,
+                min_descent_mps: min,
+                ..input(m, false, 0.01)
+            };
+            fly_wish(&s, &i, &flat(0.0)).velocity.y
+        };
+        let down = Vec3::new(0.0, -1.0, 0.0);
+        let plain = f64::from(fly_speed(500.0));
+        assert!((vertical(down, false, 1_000.0) + 1_000.0).abs() < 1e-6);
+        assert!((vertical(down, false, 1.0) + plain).abs() < 1e-6);
+        assert!((vertical(down, true, 1_000.0) + 4.0 * plain).abs() < 1e-3);
+        assert_eq!(
+            vertical(Vec3::new(0.0, 1.0, 0.0), false, 1_000.0),
+            vertical(Vec3::new(0.0, 1.0, 0.0), false, 0.0)
+        );
+        assert_eq!(vertical(Vec3::ZERO, false, 1_000.0), 0.0);
+        assert_eq!(vertical(Vec3::new(0.0, 0.0, -1.0), false, 1_000.0), 0.0);
     }
 
     /// F1: `Shift` with a descend key (the modifier, [`descend_modifiers`], or `Q`) asks for the
@@ -1606,6 +1696,7 @@ mod tests {
                 boost,
                 // Half the unboosted steps descend fast (F1).
                 fast_descent: turn > 0.0,
+                min_descent_mps: 0.0,
                 dt_s,
                 confined: false,
             };
@@ -1643,11 +1734,18 @@ mod tests {
                 }
                 since_bump = Some(state.since_bounce_s);
                 // At most the restitution of the fastest it could have come in: the keys'
-                // speed, boosted or descending fast (a faded bounce adds nothing once the
-                // cooldown is over).
+                // speed, boosted, or descending fast (BOOST times the full speed down, on top
+                // of a horizontal speed up to BOOST times it: √2 × BOOST at most, ruling F1-R1;
+                // a faded bounce adds nothing once the cooldown is over).
                 let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
-                let fast = boost || (step.fast_descent && my < 0.0);
-                let fastest = fly_speed(agl) * if fast { BOOST } else { 1.0 };
+                let share = if step.fast_descent && my < 0.0 {
+                    BOOST * std::f32::consts::SQRT_2
+                } else if boost {
+                    BOOST
+                } else {
+                    1.0
+                };
+                let fastest = fly_speed(agl) * share;
                 prop_assert!(
                     bump.speed_mps <= fastest * (1.0 + 1e-5),
                     "{bump:?} vs {fastest}"

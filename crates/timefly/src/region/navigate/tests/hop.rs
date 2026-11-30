@@ -543,6 +543,62 @@ fn after_the_hop_the_fly_returns_to_its_height_above_ground() {
     );
 }
 
+/// Review fix round 1 (Important 1): descending through a hop's return from above its height
+/// keeps the return's target (the fly's own step descends at least at the return's pace,
+/// [`NavPhase::return_descent_mps`], so navigation pushes no `ReturnToAgl` of its own), and
+/// releasing the key leaves the return to finish. Only a climb, or a descent at or below the
+/// target, makes the player's height the one to keep.
+#[test]
+fn descending_through_a_hops_return_keeps_its_target() {
+    let (phase, mut i, _) = just_swapped(false);
+    let target = |p: &NavPhase| match *p {
+        NavPhase::Hopping {
+            lift_from_agl_m, ..
+        } => lift_from_agl_m,
+        _ => panic!("{p:?}"),
+    };
+    let agl = i.region_height_m - i.region_ground_m;
+    assert!(agl > 50_000.0 && (target(&phase) - HOP_AGL_M).abs() < 1e-3);
+    let returns = |a: &[NavAction]| a.iter().any(|a| matches!(a, NavAction::ReturnToAgl { .. }));
+    // Descending from high above: the target stands, and the fly's step carries the return.
+    i.vertical_held = true;
+    i.descending = true;
+    let (next, actions) = step_nav(phase, &i);
+    assert_eq!(target(&next), target(&phase), "the target stands");
+    assert!(!returns(&actions), "{actions:?}");
+    let dt = f64::from(i.dt_s);
+    let pace = next.return_descent_mps(f64::from(agl), dt);
+    let want = -return_step_m(f64::from(agl), f64::from(HOP_AGL_M), dt) / dt;
+    assert!(
+        pace > 0.0 && (pace - want).abs() < 1e-6,
+        "{pace} m/s against {want} m/s"
+    );
+    // Released: the return goes on to the same target.
+    i.vertical_held = false;
+    i.descending = false;
+    let (released, actions) = step_nav(next, &i);
+    assert_eq!(target(&released), target(&phase));
+    assert!(returns(&actions), "{actions:?}");
+    // A climb makes the player's height the one to keep.
+    i.vertical_held = true;
+    let (climbed, _) = step_nav(next, &i);
+    assert_eq!(target(&climbed), agl);
+    // A descent at or below the target makes it the player's too.
+    let below = NavInputs {
+        region_height_m: i.region_ground_m + HOP_AGL_M - 5.0,
+        vertical_held: true,
+        descending: true,
+        ..i
+    };
+    let (lower, _) = step_nav(next, &below);
+    assert_eq!(target(&lower), HOP_AGL_M - 5.0);
+    // Within the arrival band, or out of a hop, the return asks no pace.
+    let near = f64::from(HOP_AGL_M) + 0.5;
+    assert_eq!(next.return_descent_mps(near, dt), 0.0);
+    assert_eq!(NavPhase::Flying.return_descent_mps(f64::from(agl), dt), 0.0);
+    assert_eq!(next.return_descent_mps(f64::from(agl), 0.0), 0.0);
+}
+
 #[test]
 fn a_failed_neighbour_returns_the_fly_inside_the_edge() {
     // Failing in the hold at full cover, and failing before the lift began.
@@ -2569,6 +2625,9 @@ fn check_hop_invariants(
         let mut wish = w;
         turn_to(&mut i, wish);
         i.vertical_held = vertical;
+        // Every other held segment descends (review fix round 1: a descent from above keeps
+        // the return's target; the pure shell does not move the fly, so it rides the cap).
+        i.descending = vertical && k % 2 == 1;
         for f in 0..frames {
             job.answer(&mut i);
             let (before, seen, shown, ready) =

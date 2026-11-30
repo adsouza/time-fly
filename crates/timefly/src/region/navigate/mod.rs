@@ -641,6 +641,7 @@ fn navigate(
         neighbour: pending.map(|r| (r.frame.center, r.grid.spec.snapshot)),
         preload_failed: events.3.read().count() > 0,
         vertical_held: world.intent.movement.move_local.y != 0.0,
+        descending: world.intent.movement.move_local.y < 0.0,
         time_queued: nav.slider.queued.is_some(),
         fields_settling: world
             .scene

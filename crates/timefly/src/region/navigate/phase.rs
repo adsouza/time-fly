@@ -33,8 +33,9 @@
 //!   carried into the neighbour by `carry_pose`, its height above the ground kept). Then the
 //!   cloud clears over [`CLOUD_CLEAR_S`] and the fly eases back to its height above the ground
 //!   before the lift ([`NavAction::ReturnToAgl`], a share of the height left each second,
-//!   [`return_step_m`]), unless the player climbs or descends: then the player's own flight
-//!   moves it (`Shift` with a descend key drops at the boosted rate, F1).
+//!   [`return_step_m`]). A climb, or a descent at or below that height, makes the player's
+//!   height the one to keep; a descent from above keeps the return's target and moves at least
+//!   at its pace ([`NavPhase::return_descent_mps`]; `Shift` with a descend key drops faster).
 //!   Turning back before the swap clears the cloud and then cancels the preload; turning back
 //!   from the hold, past the edge, cancels it at once and brings the fly in to the edge under
 //!   the opaque cloud ([`NavAction::PlaceInside`]). A neighbour that fails, or a hold longer
@@ -544,6 +545,31 @@ impl NavPhase {
         }
     }
 
+    /// The least speed (m/s, 0 for none) a descending region fly `agl_m` above the ground steps
+    /// down at over a frame of `dt_s`: during a hop's end, from above its return's arrival band,
+    /// the return's own pace ([`return_step_m`]), so descending through a return is never
+    /// slower than leaving it alone (review fix round 1). The fly's step applies it
+    /// ([`crate::fly_camera::FlyInput::min_descent_mps`]), so its floor, substeps and bounces
+    /// still hold.
+    pub fn return_descent_mps(&self, agl_m: f64, dt_s: f64) -> f64 {
+        match *self {
+            NavPhase::Hopping {
+                lift_from_agl_m,
+                swapped,
+                turned_back,
+                ..
+            } if swapped || turned_back => {
+                let target = f64::from(lift_from_agl_m);
+                if dt_s > 0.0 && agl_m - target > f64::from(RETURNED_M) {
+                    -return_step_m(agl_m, target, dt_s) / dt_s
+                } else {
+                    0.0
+                }
+            }
+            _ => 0.0,
+        }
+    }
+
     /// How the fly camera's controls apply, or `None` where they do not (navigation moves the
     /// fly): all of them while flying and around a hop's lift; during the lift the height is
     /// the lift's, and at full cover before the swap the fly slows to [`HOLD_DRIFT`].
@@ -628,6 +654,10 @@ pub struct NavInputs {
     pub preload_failed: bool,
     /// Climb or descend is held.
     pub vertical_held: bool,
+    /// Descend is held (and climb is not): during a hop's return from above its height, the
+    /// return keeps its target and the fly's own step descends at least at its pace
+    /// ([`NavPhase::return_descent_mps`]; review fix round 1).
+    pub descending: bool,
     /// A slider change waits for the transition to end.
     pub time_queued: bool,
     /// The terrain scene's fields would still be incomplete or mixed at the end of this frame
@@ -1287,8 +1317,10 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
 
 /// A hop that has ended under the cloud (`swapped`, or turned back): the cloud clears over
 /// [`CLOUD_CLEAR_S`] while the fly, `agl_m` above the ground, returns to `lift_from_agl_m`
-/// (climbing or descending makes the player's height the one to keep); then flying, once
-/// returned or after [`HOP_END_MAX_S`] in all.
+/// (climbing, or descending at or below it, makes the player's height the one to keep;
+/// descending from above keeps it, at least at the return's pace,
+/// [`NavPhase::return_descent_mps`]); then flying, once returned or after [`HOP_END_MAX_S`] in
+/// all.
 fn step_hop_end(
     hop: NavPhase,
     agl_m: f32,
@@ -1315,13 +1347,18 @@ fn step_hop_end(
         i.dt_s.max(0.0)
     };
     let elapsed_s = (elapsed_s + dt_s).min(HOP_END_MAX_S);
-    let lift_from_agl_m = if i.vertical_held {
+    // A climb, or a descent at or below the return's height, makes the player's height the one
+    // to keep. A descent from above keeps the return's: the fly's own step then descends at
+    // least at the return's pace (`return_descent_mps`), so navigation leaves the move to it
+    // (review fix round 1: descending never slows the return, and a tap never strands it).
+    let from_above = i.descending && agl_m > lift_from_agl_m;
+    let lift_from_agl_m = if i.vertical_held && !from_above {
         agl_m
     } else {
         lift_from_agl_m
     };
     let returned = (agl_m - lift_from_agl_m).abs() <= RETURNED_M;
-    if !returned {
+    if !returned && !from_above {
         actions.push(NavAction::ReturnToAgl {
             agl_m: lift_from_agl_m,
         });
