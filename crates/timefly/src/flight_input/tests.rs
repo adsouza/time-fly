@@ -686,14 +686,17 @@ fn scroll_still_climbs_on_the_globe_while_the_climb_throttle_runs() {
     // wheel turned `lines` (positive away from the player: down).
     let change = |climb: f32, lines: f32| {
         let (mut app, _) = globe_app();
-        app.insert_resource(AccumulatedMouseScroll {
-            unit: MouseScrollUnit::Line,
-            delta: Vec2::new(0.0, lines),
-        });
         app.world_mut()
             .resource_mut::<GlobeFlightState>()
             .0
             .altitude_km = 3_000.0;
+        // A frame at 3,000 km first: the throttles' limits are last frame's, and the start's
+        // are the ceiling's.
+        app.update();
+        app.insert_resource(AccumulatedMouseScroll {
+            unit: MouseScrollUnit::Line,
+            delta: Vec2::new(0.0, lines),
+        });
         app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
         app.update();
         assert_eq!(
@@ -714,15 +717,27 @@ fn scroll_still_climbs_on_the_globe_while_the_climb_throttle_runs() {
     );
 }
 
+/// A double-tap destination takes the controls: the throttles stop as it starts, and a key press
+/// cancels it (the throttles stay stopped).
 #[test]
-fn a_running_cruise_does_not_cancel_a_destination() {
+fn a_destination_stops_the_throttles() {
     let (mut app, window) = globe_app();
     app.init_resource::<ButtonInput<KeyCode>>();
     camera_over_a_spot_ahead(&mut app);
-    app.world_mut().resource_mut::<Throttles>().set(0.5, 0.0);
+    // Low enough that the globe's cap lets a 2x cruise through.
+    app.world_mut()
+        .resource_mut::<GlobeFlightState>()
+        .0
+        .altitude_km = 2_100.0;
+    app.update();
+    app.world_mut().resource_mut::<Throttles>().set(2.0, 0.0);
     let movement = |app: &App| app.world().resource::<FlightIntent>().movement;
     app.update();
-    assert_eq!(movement(&app).move_local.z, -0.5, "the cruise flies");
+    assert_eq!(
+        movement(&app).move_local.z,
+        -2.0,
+        "the hazard: the cruise flies"
+    );
 
     let center = SIZE.as_vec2() * 0.5;
     send(
@@ -730,10 +745,20 @@ fn a_running_cruise_does_not_cancel_a_destination() {
         window,
         &[(0, Started, center), (0, Ended, center)],
     );
+    assert_eq!(app.world().resource::<Throttles>().cruise(), 2.0);
     send(
         &mut app,
         window,
         &[(1, Started, center), (1, Ended, center)],
+    );
+    let throttles = |app: &App| {
+        let t = app.world().resource::<Throttles>();
+        (t.cruise(), t.climb())
+    };
+    assert_eq!(
+        throttles(&app),
+        (0.0, 0.0),
+        "stopped as the destination starts"
     );
     for frame in 0..5 {
         assert_eq!(
@@ -744,12 +769,12 @@ fn a_running_cruise_does_not_cancel_a_destination() {
         app.update();
     }
 
-    // A key press cancels it; the cruise flies on.
+    // A key press cancels it; the throttles stay stopped.
     app.world_mut()
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(ArrowRight);
     app.update();
-    assert_eq!(movement(&app).move_local.z, -0.5);
+    assert_eq!(movement(&app).move_local.z, 0.0);
     assert_eq!(movement(&app).turn, 1.0);
     let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
     keys.release(ArrowRight);
@@ -757,10 +782,11 @@ fn a_running_cruise_does_not_cancel_a_destination() {
     app.update();
     assert_eq!(
         movement(&app).move_local.z,
-        -0.5,
+        0.0,
         "the destination stays cancelled"
     );
     assert_eq!(movement(&app).turn, 0.0);
+    assert_eq!(throttles(&app), (0.0, 0.0));
 }
 
 /// `↑` looks up and `↓` down, at [`KEY_PITCH_DEG_PER_S`], as a vertical drag would (dragging
@@ -829,3 +855,5 @@ fn a_frame_time_that_is_no_number_repeats_nothing() {
         }
     }
 }
+
+mod throttle_rules;

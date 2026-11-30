@@ -31,7 +31,8 @@
 //!   of [`BOUNCE_RESTITUTION`] times the speed in, along the normal, held in
 //!   [`FlyState::bounce`] and fading to nothing over [`BOUNCE_DECAY_S`] ([`bounce_share`]),
 //!   added to the player's motion, once per push (ruling R11-2: a further bounce off the same
-//!   obstacle waits until the keys stop pushing into it, [`FlyState::pushing`]); each bounce is
+//!   obstacle waits until the keys stop pushing into it or the fly slides clear of it,
+//!   [`FlyState::pushing`]); each bounce is
 //!   reported ([`fly_step_reporting`]) and the shell
 //!   sends it as [`FlyBumped`]. A substep the push-outs cannot resolve (wedged between two
 //!   obstacles) is undone, so the fly never ends inside one. Contacts never turn the fly. The
@@ -90,7 +91,7 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
-use crate::flight_input::{FlightIntent, add_flight_input};
+use crate::flight_input::{FlightIntent, ThrottleLimits, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
@@ -325,7 +326,8 @@ pub struct FlyState {
     /// The obstacle the last bounce came off and its contact normal, while the player keeps
     /// pushing into it (ruling R11-2, one bounce per push): it cannot bounce the fly again until
     /// the keys' wish into that normal drops under [`BOUNCE_MIN_MPS`] (released or turned
-    /// away); until then a contact with it only slides or rests.
+    /// away) or the fly has slid clear of it ([`heads_into`]: a throttle held into it pushes
+    /// forever); until then a contact with it only slides or rests.
     pub pushing: Option<(Obstacle, Vec3)>,
 }
 
@@ -472,10 +474,11 @@ pub fn sweep_fly(
     let agl = (p.y - surface_m(p.x, p.z)) as f32;
 
     // One bounce per push (ruling R11-2): re-armed once the keys stop pushing into the last
-    // bounce's normal.
-    let mut pushing = state
-        .pushing
-        .filter(|(_, n)| -velocity.dot(n.as_dvec3()) >= f64::from(BOUNCE_MIN_MPS));
+    // bounce's normal, or once the fly has slid clear of that obstacle (a throttle held into
+    // it pushes forever).
+    let mut pushing = state.pushing.filter(|(o, n)| {
+        -velocity.dot(n.as_dvec3()) >= f64::from(BOUNCE_MIN_MPS) && heads_into(o, p, velocity)
+    });
 
     // Substeps: short low down or among obstacles that reach the fly's height, so a thin trunk
     // is never stepped over; else long, each still floored.
@@ -607,6 +610,30 @@ pub fn sweep_fly(
     )
 }
 
+/// Whether the fly at `p`, moving at `velocity`, is against `obstacle` or would meet it going
+/// straight on: a [`FLY_RADIUS_M`] sphere swept along the velocity's direction, far enough to
+/// pass it, touches it. Once it no longer does the fly has slid clear (or stopped, or turned
+/// away), and the obstacle may bounce it again ([`FlyState::pushing`]).
+pub fn heads_into(obstacle: &Obstacle, p: DVec3, velocity: DVec3) -> bool {
+    let radius = f64::from(FLY_RADIUS_M);
+    if obstacle.holds(p, radius) {
+        return true;
+    }
+    let Some(dir) = velocity.try_normalize() else {
+        return false;
+    };
+    let (anchor, extent) = match *obstacle {
+        Obstacle::Capsule {
+            base_m,
+            height_m,
+            radius_m,
+        } => (base_m, f64::from(height_m) + f64::from(radius_m)),
+        Obstacle::Sphere { centre_m, radius_m } => (centre_m, f64::from(radius_m)),
+    };
+    let reach = p.distance(anchor) + extent + radius;
+    obstacle.sweep(p, p + dir * reach, radius).is_some()
+}
+
 /// A step's frame time: `input.dt_s` within `0..=MAX_STEP_S` (0 when not finite).
 fn step_dt(input: &FlyInput) -> f32 {
     if input.dt_s.is_finite() {
@@ -727,6 +754,7 @@ fn step_fly(
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
     mut bumps: MessageWriter<FlyBumped>,
+    mut limits: ResMut<ThrottleLimits>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.
     let controls = nav.as_ref().and_then(|n| n.phase.fly_controls());
@@ -763,7 +791,20 @@ fn step_fly(
     if next != *fly {
         *fly = next;
     }
+    // The throttles' limits (`crate::flight_input`): a descent that ended on the floor stops.
+    let q = next.pos_m;
+    let at = ThrottleLimits {
+        at_floor: input.move_local.y < 0.0
+            && q.y <= ground(q.x, q.z) + f64::from(FLY_CLEARANCE_M) + FLOOR_TOLERANCE_M,
+        ..default()
+    };
+    if *limits != at {
+        *limits = at;
+    }
 }
+
+/// A step ending this close (m) to its floor counts as on it, for the throttles' limits.
+const FLOOR_TOLERANCE_M: f64 = 1e-3;
 
 /// The surface the fly flies over and its camera keeps clear of (m): the higher of the drawn
 /// ground (LOD 0's triangles with every octave of detail relief,
@@ -1291,6 +1332,71 @@ mod tests {
         }
         assert_eq!(bumps.len(), 2, "{bumps:?}");
         assert!(bumps[1] > bumps[0] + 30, "{bumps:?}");
+    }
+
+    /// Review Focus 5: under a cruise throttle held forward throughout, a bounce re-arms once the
+    /// fly has slid clear of the trunk (not only once the keys stop pushing), so turning back
+    /// into it bounces again.
+    #[test]
+    fn a_cruise_into_a_trunk_bounces_again_after_sliding_clear() {
+        let t = trunk(0.0, -1.0, 0.2);
+        // Off the axis, so the contact normal is 60° from the path: it bounces (1 m/s in) and
+        // slides off the trunk's east side.
+        let mut s = low(0.3 * 60f64.to_radians().sin(), 0.0, 0.0);
+        let step = |s: FlyState| fly_step_reporting(s, forward(1.0), flat(0.0), &[t]);
+        let mut first = None;
+        for _ in 0..120 {
+            let (next, bump) = step(s);
+            s = next;
+            if bump.is_some() {
+                first = s.pushing;
+                break;
+            }
+        }
+        let (held, n) = first.expect("the fixture bounces off the trunk");
+        assert_eq!(held, t);
+        // Held on, it slides off without bouncing again, past the trunk's axis and a cooldown on.
+        for frame in 0..120 {
+            let (next, bump) = step(s);
+            s = next;
+            assert!(bump.is_none(), "frame {frame}: bounced while sliding");
+            assert!(!t.holds(s.pos_m, R));
+            if s.pos_m.z < -1.1 && s.since_bounce_s >= BOUNCE_COOLDOWN_S {
+                break;
+            }
+        }
+        assert!(s.pos_m.z < -1.1 && s.since_bounce_s >= BOUNCE_COOLDOWN_S);
+        assert!(axis_m(&t, s.pos_m) > 0.3 + 0.05, "slid clear: {}", s.pos_m);
+        // Turned back into it: a heading inside the cone that meets the trunk, near the cone's
+        // western edge, so the keys still push into the first bounce's normal.
+        let to_axis = (t.xz() - s.pos_m.xz()).normalize();
+        let half = (0.3 / axis_m(&t, s.pos_m)).asin();
+        // (x, z) as a plane's (x, y): a positive angle turns from south (+z) toward west (−x).
+        let dir = bevy::math::DVec2::from_angle(0.8 * half).rotate(to_axis);
+        assert!(
+            dir.x < 0.0 && dir.y > 0.0,
+            "{dir}: toward the trunk, from its north-east"
+        );
+        s.yaw = (-dir.x).atan2(-dir.y) as f32;
+        let mut second = None;
+        for frame in 0..120 {
+            let wish = fly_wish(&s, &forward(1.0), &flat(0.0)).velocity;
+            // The hazard: the old rule (pushing into the first normal) still holds the bounce.
+            assert!(
+                -wish.dot(n.as_dvec3()) > f64::from(BOUNCE_MIN_MPS),
+                "frame {frame}: no longer pushing into {n}: at {}, {wish}",
+                s.pos_m
+            );
+            let (next, bump) = step(s);
+            s = next;
+            assert!(!t.holds(s.pos_m, R));
+            if bump.is_some() {
+                second = bump;
+                break;
+            }
+        }
+        let bump = second.expect("a second bounce off the trunk");
+        assert!(bump.speed_mps > BOUNCE_MIN_MPS, "{bump:?}");
     }
 
     #[test]
@@ -1824,11 +1930,13 @@ mod tests {
             if let Some(bump) = bump {
                 bounced += 1;
                 // One bounce per push (ruling R11-2): never off the obstacle the last bounce
-                // came off while the keys still push into it.
+                // came off while the keys still push into it and the fly heads into it.
                 let wish = fly_wish(&before, &step, &ground).velocity;
                 if let (Some((held, n)), Some((now, _))) = (before.pushing, state.pushing) {
                     prop_assert!(
-                        held != now || -wish.dot(n.as_dvec3()) < f64::from(BOUNCE_MIN_MPS),
+                        held != now
+                            || -wish.dot(n.as_dvec3()) < f64::from(BOUNCE_MIN_MPS)
+                            || !heads_into(&held, before.pos_m, wish),
                         "bounced again off {now:?} while pushing into it"
                     );
                 }
@@ -3004,6 +3112,52 @@ mod tests {
                 pitch: -START_PITCH_DEG.to_radians(),
                 ..default()
             }
+        }
+
+        /// Design "Limits": the descent throttle stops at the floor, so the HUD never shows a
+        /// descent that is not happening.
+        #[test]
+        fn the_descent_throttle_zeroes_at_the_floor() {
+            let grid = grid(|_, _| 0.0);
+            let start = FlyState {
+                pos_m: DVec3::new(0.0, 3.0, 0.0),
+                ..skimming()
+            };
+            let mut app = app(&grid, start);
+            flying(&mut app, 0.0, -1.0);
+            let floor = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0)
+                + f64::from(FLY_CLEARANCE_M);
+            let climb = |app: &App| {
+                app.world()
+                    .resource::<crate::flight_input::Throttles>()
+                    .climb()
+            };
+            let height = |app: &App| app.world().resource::<FlyState>().pos_m.y;
+            app.update();
+            // The hazard: the throttle descends from above the floor.
+            assert_eq!(climb(&app), -1.0);
+            assert!(height(&app) > floor + 1.0, "{} over {floor}", height(&app));
+            let seconds = 2.0 / STEP.as_secs_f64();
+            let mut zeroed = None;
+            for frame in 0..seconds.ceil() as usize {
+                app.update();
+                if climb(&app) == 0.0 {
+                    zeroed = Some(frame);
+                    break;
+                }
+                assert_eq!(climb(&app), -1.0, "frame {frame}");
+            }
+            assert!(
+                zeroed.is_some(),
+                "still {} at {}",
+                climb(&app),
+                height(&app)
+            );
+            assert!(
+                (height(&app) - floor).abs() < 1e-3,
+                "{} vs {floor}",
+                height(&app)
+            );
         }
 
         fn near_plane(app: &mut App) -> (f32, f32) {

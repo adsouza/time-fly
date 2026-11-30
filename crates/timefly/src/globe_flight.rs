@@ -46,7 +46,7 @@ use timefly_core::flight::globe::{
 
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
-use crate::flight_input::{FlightIntent, add_flight_input, clamp_axes};
+use crate::flight_input::{FlightIntent, ThrottleLimits, add_flight_input, clamp_axes};
 use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
     fly_speed,
@@ -233,6 +233,7 @@ fn step_globe_flight(
     mut flight: ResMut<GlobeFlightState>,
     mut look: ResMut<GlobeLook>,
     nav: Option<Res<Navigation>>,
+    mut limits: ResMut<ThrottleLimits>,
 ) {
     let (mut input, look_change) = globe_input(
         intent.movement,
@@ -267,6 +268,11 @@ fn step_globe_flight(
     let offset = (look.offset_deg + look_change).clamp(lo, hi);
     if offset != look.offset_deg {
         look.offset_deg = offset;
+    }
+    // The throttles' limits at the altitude reached (`crate::flight_input`).
+    let at = ThrottleLimits::globe(flight.0.altitude_km);
+    if *limits != at {
+        *limits = at;
     }
 }
 
@@ -1372,11 +1378,17 @@ mod tests {
         app.add_plugins(StatesPlugin)
             .init_state::<RegionState>()
             .init_resource::<Navigation>();
+        app.init_resource::<ButtonInput<KeyCode>>();
         set_flight(&mut app, at(DIVE_ALTITUDE_KM));
         app.update();
         app.world_mut()
             .resource_mut::<NextState<RegionState>>()
             .set(RegionState::Generating);
+        // Turning too: a phase that holds the controls stops the throttles, not the turn, so
+        // the flight's own gate is what keeps the fly still.
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ArrowRight);
         let diving = NavPhase::Diving {
             target: timefly_core::geo::RenderDir(DVec3::Z),
             snapshot: timefly_core::deep_time::YearsBp(0.0),
@@ -1395,7 +1407,9 @@ mod tests {
             (NavPhase::Flying, false),
         ] {
             app.world_mut().resource_mut::<Navigation>().phase = phase;
-            // Cruising at 1x in each phase, whatever a phase change does to the throttle.
+            // Cruising at 1x in each phase, set after the phase change has stopped the
+            // throttles (flight input sees it the frame after).
+            app.update();
             throttle(&mut app, 1.0, 0.0);
             app.update();
             let before = flight(&app);

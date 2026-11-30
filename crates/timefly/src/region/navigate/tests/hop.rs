@@ -941,6 +941,15 @@ fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid
     (app, weak)
 }
 
+/// The player cruising on at `cruise` once a hop's full cover has stopped the throttles: flight
+/// input sees the full cover the frame after navigation does, so one frame runs first.
+fn cruise_on(app: &mut App, cruise: f32) {
+    app.update();
+    app.world_mut()
+        .resource_mut::<crate::flight_input::Throttles>()
+        .set(cruise, 0.0);
+}
+
 fn drawn(app: &App) -> Vec<Drawn> {
     app.world().resource::<DrawnFrames>().0.clone()
 }
@@ -1283,6 +1292,8 @@ fn a_failed_hop_turns_the_fly_round_in_its_region() {
             }
         )
     });
+    // The full cover stopped the throttles; the player flies back in.
+    cruise_on(&mut app, 1.0);
     run_until(&mut app, 600, |a| phase(a) == NavPhase::Flying);
     let frames = drawn(&app);
     let turn = first(&frames, 0, |p| {
@@ -1625,11 +1636,9 @@ fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
         if round == 2 {
             break;
         }
-        // Facing out again, at full cruise.
+        // Facing out again, at full cruise (the full cover stopped the throttles).
         app.world_mut().resource_mut::<FlyState>().yaw = -std::f32::consts::FRAC_PI_2;
-        app.world_mut()
-            .resource_mut::<crate::flight_input::Throttles>()
-            .set(4.0, 0.0);
+        cruise_on(&mut app, 4.0);
         run_until(&mut app, 2_000, |a| !turned_back(a));
     }
     let frames = drawn(&app);
@@ -1900,6 +1909,8 @@ fn angled_approaches_hop_in_the_shell() {
         run_until(&mut app, 2_000, turned_back);
         app.world_mut().resource_mut::<FakeNeighbours>().fail = false;
         app.world_mut().resource_mut::<FlyState>().yaw = yaw;
+        // The full cover stopped the throttles; the player cruises out again.
+        cruise_on(&mut app, 1.0);
         run_until(&mut app, 3_000, |a| swapped(&phase(a)));
         let frames = drawn(&app);
         let bad = clear_air(&frames);
@@ -2371,6 +2382,9 @@ fn a_moment_turned_back_in_the_hold_never_strands_the_fly_in_the_shell() {
     let east = -std::f32::consts::FRAC_PI_2;
     // Far enough out that a frame back in at full speed leaves it out.
     let out = |a: &App| a.world().resource::<FlyState>().pos_m.x > f64::from(EDGE_M + 3_000.0);
+    // The full cover stops the throttles; the player cruises on in the hold, drifting out.
+    run_until(&mut app, 2_000, |a| phase(a).hop_hold_s().is_some());
+    cruise_on(&mut app, 1.0);
     run_until(&mut app, 2_000, out);
     assert!(out(&app));
     let asked = |a: &App| {

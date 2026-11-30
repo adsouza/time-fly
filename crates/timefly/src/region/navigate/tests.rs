@@ -2062,6 +2062,11 @@ fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
         let visible = app.world().resource::<TerrainSettings>().visible;
         assert_eq!(visible, nav.region_shown(), "{nav:?}");
         if nav == NavPhase::Flying {
+            // One frame more: flight input sees the controls handed back (and stops the
+            // throttles) the frame after navigation does, so a throttle the caller sets now
+            // flies.
+            app.update();
+            assert!(phase(app).is_flying(), "{:?}", phase(app));
             return;
         }
     }
@@ -3556,8 +3561,11 @@ fn a_full_descent_drops_through_a_hops_return_faster_than_its_ease() {
             failed: false,
             turned_back: false,
         };
+        // The hop's full cover stops the throttles (seen the frame after); the climb is set in
+        // its return.
+        app.update();
+        let mut t = STEP.as_secs_f32();
         app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
-        let mut t = 0.0;
         loop {
             app.update();
             t += STEP.as_secs_f32();
@@ -3610,13 +3618,21 @@ fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
             failed: false,
             turned_back: false,
         };
+        // The hop's full cover stops the throttles (seen the frame after); the tap comes in
+        // its return.
+        app.update();
+        let mut t = STEP.as_secs_f32();
         // A 0.3 s descent, high up.
         app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
-        let mut t = 0.0;
         for _ in 0..3 {
             app.update();
             t += STEP.as_secs_f32();
         }
+        assert_eq!(
+            app.world().resource::<Throttles>().climb(),
+            climb,
+            "the tap descends"
+        );
         let tapped = app.world().resource::<FlyState>().pos_m.y - ground;
         assert!(
             tapped > 1_000.0,

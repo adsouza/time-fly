@@ -2,6 +2,7 @@
 
 mod keyboard;
 mod target;
+mod throttle_rules;
 mod touch;
 
 use bevy::ecs::system::SystemParam;
@@ -25,6 +26,8 @@ pub use self::keyboard::{
 };
 
 use self::target::{Destination, TargetWorld};
+pub(crate) use self::throttle_rules::ThrottleLimits;
+use self::throttle_rules::{apply_limits, controls_handed_over};
 use self::touch::Gestures;
 
 /// Time constant for the part of a scroll gesture that continues after the event.
@@ -52,7 +55,7 @@ pub enum FlightInputSystems {
     Gather,
 }
 
-#[derive(Clone, Copy, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 enum FlightView {
     #[default]
     Uncontrolled,
@@ -80,6 +83,7 @@ impl Plugin for FlightInputPlugin {
             .add_message::<WindowFocused>()
             .init_resource::<FlightIntent>()
             .init_resource::<Throttles>()
+            .init_resource::<ThrottleLimits>()
             .add_systems(
                 Update,
                 gather_intent
@@ -150,6 +154,8 @@ impl TouchUi<'_, '_> {
 #[derive(Default)]
 struct InputState {
     view: FlightView,
+    /// Last frame's view and navigation phase, for [`controls_handed_over`].
+    last: Option<(FlightView, NavPhase)>,
     mouse_look: bool,
     coast_scroll_lines: f64,
     gestures: Gestures,
@@ -167,10 +173,15 @@ fn gather_intent(
     real: Res<Time<Real>>,
     mut state: Local<InputState>,
     mut throttles: ResMut<Throttles>,
+    limits: Res<ThrottleLimits>,
     mut output: ResMut<FlightIntent>,
 ) {
     let phase = nav.as_ref().map_or(NavPhase::Globe, |n| n.phase);
     let view = flight_view(region_state.as_deref(), phase);
+    let handed_over = state
+        .last
+        .replace((view, phase))
+        .is_some_and(|before| controls_handed_over(before, (view, phase)));
     if state.view != view {
         state.view = view;
         state.mouse_look = false;
@@ -236,10 +247,19 @@ fn gather_intent(
     // Without a keyboard the throttles still fly as set.
     let no_keys = ButtonInput::<KeyCode>::default();
     let keys = devices.keys.as_deref().unwrap_or(&no_keys);
-    let (stepped, held, keys_active) = throttle_step(*throttles, keys, dt_s, platform_is_mac());
-    if *throttles != stepped {
-        *throttles = stepped;
+    // The game took the controls or the world changed: both throttles stop, before the keys
+    // step, so a combo held through it steps again only once pressed anew.
+    let mut before = *throttles;
+    if handed_over {
+        before.stop();
     }
+    let (mut next, mut held, keys_active) = throttle_step(before, keys, dt_s, platform_is_mac());
+    if view == FlightView::Uncontrolled {
+        // The game holds the controls: whatever the keys stepped is dropped, and a combo held
+        // now waits for a fresh press once the controls are back.
+        next.stop();
+    }
+    apply_limits(&mut next, *limits);
     let leave = keys.just_pressed(LEAVE_KEY);
     let short_side = window.map_or(1.0, |(_, w)| w.width().min(w.height()).max(1.0));
     // One screen width of panning is 1.5 seconds of cruise. A doubling of finger spacing
@@ -262,14 +282,6 @@ fn gather_intent(
         state.coast_scroll_lines = 0.0;
         0.0
     };
-    let (movement, dt_s) = combine_movement(held, travel_s, dt_s);
-    let mut intent = FlightIntent {
-        movement,
-        dt_s,
-        look_delta,
-        scroll_lines,
-        leave,
-    };
 
     let can_target =
         (phase == NavPhase::Globe || phase.is_flying()) && view != FlightView::Uncontrolled;
@@ -290,7 +302,28 @@ fn gather_intent(
         && let Some(position) = touch.double_tap
     {
         state.destination = target_world.pick(view, position);
+        if state.destination.is_some() {
+            // The destination flight takes the controls. No key is held (it would have
+            // interrupted), so the keys stepped nothing this frame: stopping after their step
+            // is stopping before it.
+            next.stop();
+        }
     }
+    if *throttles != next {
+        *throttles = next;
+    }
+    // The axes carry the throttles as stopped and limited this frame.
+    held.move_local.y = next.climb();
+    held.move_local.z = -next.cruise();
+
+    let (movement, dt_s) = combine_movement(held, travel_s, dt_s);
+    let mut intent = FlightIntent {
+        movement,
+        dt_s,
+        look_delta,
+        scroll_lines,
+        leave,
+    };
     if let Some(destination) = state.destination
         && !target_world.steer(view, destination, &mut intent)
     {
