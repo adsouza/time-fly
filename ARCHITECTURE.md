@@ -42,7 +42,8 @@ data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake─�
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/tests/assets/` | A tiny committed bake and fixture tiles that the tests run against. |
 | `tools/bake/` | The Python bake tool (`timefly-fetch`, `timefly-bake`, `timefly-hydro-ref`), managed with `uv`. |
-| `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, screenshot helpers. |
+| `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, the browser shader check, screenshot helpers. |
+| `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
 | `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and small committed data compiled into the game (`hydrology/`). |
 | `packaging/` | The web page (`web/index.html`), Linux `.deb` and Flatpak packaging, and scripts that stage tiles and climate for shipping. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
@@ -303,6 +304,10 @@ The same code builds for both targets. The main differences are:
 - **Integration tests** in `crates/timefly/tests/` run the real plugins headless against the tiny
   committed bake in `crates/timefly/tests/assets/`. These cover data loading, region loading,
   plants, the benches, crash detection and shader compilation through `naga`.
+- **Browser shader check:** `tools/dev/tint-check.sh` compiles every composed shader variant with
+  Tint, Chrome's WebGPU shader compiler, through Dawn's Node bindings (`tools/shader-check/`, no GPU
+  needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
+  range), and one shader it rejects leaves the web build black.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
   adapter.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
@@ -311,8 +316,8 @@ The same code builds for both targets. The main differences are:
 - **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
   `ui_tour`, `plant_sheet` and `coastline_diagnostic`.
 
-CI (`ci.yml`) runs formatting, Clippy, the test suite, a wasm build check, the benches headless and
-the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
+CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check, a wasm build
+check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
 runs the water shader's tests when a `.wesl` file is staged (`git config core.hooksPath .githooks`).
 
 ## Where to start

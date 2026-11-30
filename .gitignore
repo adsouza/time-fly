@@ -39,3 +39,6 @@ crates/timefly/tests/assets/data/globe/bake.log
 # Test tooling output
 .coverage
 .hypothesis/
+
+# tools/shader-check: npm packages (npm ci from the lockfile)
+tools/shader-check/node_modules/
