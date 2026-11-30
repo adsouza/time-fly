@@ -548,10 +548,10 @@ fn frame(phase: NavPhase, i: &mut NavInputs) -> (NavPhase, Vec<NavAction>, f32, 
             NavAction::SetGlobeAltitude { altitude_km } => i.globe_altitude_km = altitude_km,
             NavAction::LiftTo { height_m } => i.region_height_m = height_m,
             NavAction::ReturnToAgl { agl_m } => {
-                // As the shell eases it: at the M2 speed for its height, never past the target.
+                // As the shell eases it ([`return_step_m`]), never past the target.
                 let agl = i.region_height_m - i.region_ground_m;
-                let step = fly_speed(agl) * i.dt_s;
-                i.region_height_m += (agl_m - agl).clamp(-step, step);
+                i.region_height_m +=
+                    return_step_m(f64::from(agl), f64::from(agl_m), f64::from(i.dt_s)) as f32;
             }
             NavAction::TurnBack { pos_m, .. } | NavAction::PlaceInside { pos_m } => {
                 i.region_pos_m = pos_m;
@@ -3244,10 +3244,125 @@ fn a_hops_return_over_relief_arrives_promptly() {
         "returned over {:.2} m of relief in {t:.1} s",
         drawn - blended
     );
+    // F1: from 200 m, about 2.7 s (`RETURN_RATE_PER_S`), and the frame after it.
+    assert!(t <= 3.0, "{t} s");
     assert!(
-        t < HOP_END_MAX_S - 5.0,
+        t < HOP_END_MAX_S - 3.0,
         "{t} s against the cap {HOP_END_MAX_S} s"
     );
+}
+
+/// F1: a long return, from the hop's height down to skimming at 1 m over the drawn ground with
+/// its relief, ends within 5 s (about 4.6 s, `RETURN_RATE_PER_S`), never under the fly's floor
+/// on any frame, slowing all the way down to arrive at [`RETURN_MIN_MPS`].
+#[test]
+fn a_long_hop_return_to_skimming_height_is_prompt_and_floored() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let centre = RenderDir(ON_PLATE);
+    let g = rough_grid(centre, YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    let at = relief_above(&g, 1.2);
+    let drawn = flight_surface_m(&g, &LodSettings::region(), at.x, at.z);
+    let blended = f64::from(blended_surface_m(&g, at.x, at.z));
+    assert!(drawn - blended > 1.2, "{} m of relief", drawn - blended);
+    let floor = drawn + f64::from(FLY_CLEARANCE_M);
+    app.world_mut().resource_mut::<FlyState>().pos_m =
+        DVec3::new(at.x, drawn + HOP_ALTITUDE_M, at.z);
+    app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+        centre,
+        edge: HopEdge { axis: 0, side: 1.0 },
+        lift_from_agl_m: 1.0,
+        swapped: true,
+        elapsed_s: 0.0,
+        lift: 1.0,
+        failed: false,
+        turned_back: false,
+    };
+    let mut t = 0.0;
+    let mut heights = vec![app.world().resource::<FlyState>().pos_m.y];
+    while phase(&app) != NavPhase::Flying {
+        app.update();
+        t += STEP.as_secs_f32();
+        let y = app.world().resource::<FlyState>().pos_m.y;
+        assert!(y >= floor, "{y} m under the floor {floor} m at {t} s");
+        heights.push(y);
+        assert!(t < 60.0, "{:?}", phase(&app));
+    }
+    let y = *heights.last().unwrap();
+    assert!(
+        (y - (drawn + 1.0)).abs() <= f64::from(RETURNED_M_FOR_TESTS),
+        "ended {} m up",
+        y - drawn
+    );
+    println!("returned from {HOP_ALTITUDE_M} m in {t:.1} s");
+    assert!(t <= 5.0, "{t} s");
+    let dt = STEP.as_secs_f64();
+    let drops: Vec<f64> = heights
+        .windows(2)
+        .map(|w| w[0] - w[1])
+        .filter(|d| *d != 0.0)
+        .collect();
+    assert!(drops.windows(2).all(|d| d[1] <= d[0] + 1e-6), "sped up");
+    let last = drops.last().unwrap() / dt;
+    assert!(last <= RETURN_MIN_MPS + 1e-3, "arrived at {last} m/s");
+}
+
+/// F1: holding boost with descend through a hop's return skips its ease: the fly drops at the
+/// boosted rate (the fly camera's own step), reaching skimming height sooner than the eased
+/// return does, and never under its floor. Descend alone is slower than either.
+#[test]
+fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers, platform_is_mac};
+    use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+    let ground = 500.0;
+    let floor = ground + f64::from(FLY_CLEARANCE_M);
+    let arrive = |keys: &[KeyCode]| {
+        let mut app = worlds_app();
+        let centre = RenderDir(ON_PLATE);
+        enter(&mut app, &grid(centre, YearsBp(0.0), ground as f32));
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(0.0, ground + HOP_ALTITUDE_M, 0.0);
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+            centre,
+            edge: HopEdge { axis: 0, side: 1.0 },
+            lift_from_agl_m: FLY_CLEARANCE_M,
+            swapped: true,
+            elapsed_s: 0.0,
+            lift: 1.0,
+            failed: false,
+            turned_back: false,
+        };
+        for &key in keys {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(key);
+        }
+        let mut t = 0.0;
+        loop {
+            app.update();
+            t += STEP.as_secs_f32();
+            let y = app.world().resource::<FlyState>().pos_m.y;
+            assert!(
+                y >= floor - 1e-9,
+                "{keys:?}: {y} m under the floor at {t} s"
+            );
+            // Skimming: within the return's arrival band of the clearance.
+            if y <= floor + f64::from(RETURNED_M_FOR_TESTS) + 1e-3 {
+                return t;
+            }
+            assert!(t < 30.0, "{keys:?}: still {} m up", y - ground);
+        }
+    };
+    let down = descend_modifiers(platform_is_mac())[0];
+    let eased = arrive(&[]);
+    let fast = arrive(&[KeyCode::ShiftLeft, down]);
+    let plain = arrive(&[down]);
+    println!("eased {eased:.1} s, boost with descend {fast:.1} s, descend {plain:.1} s");
+    assert!(fast + 0.5 <= eased, "{fast} s against the ease's {eased} s");
+    assert!(eased < plain, "{eased} s against descend's {plain} s");
 }
 
 /// `phase`'s private `RETURNED_M`, the return's arrival band (m).

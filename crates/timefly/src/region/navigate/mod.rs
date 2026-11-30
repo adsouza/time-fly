@@ -80,10 +80,10 @@ mod phase;
 
 pub use phase::{
     CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
-    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, SNAPSHOT_FADE_S, START_TIMEOUT_S,
-    SliderHold, TURN_BACK_INSIDE_M, TimeChange, World, emerge_altitude_km, emerge_density,
-    emerge_height_m, fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider,
-    region_yaw, same_region, step_nav,
+    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, RETURN_MIN_MPS, RETURN_RATE_PER_S,
+    SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, World,
+    emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe, gather_density,
+    gather_elapsed_for, hold_slider, region_yaw, return_step_m, same_region, step_nav,
 };
 
 /// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
@@ -883,11 +883,10 @@ fn apply_action(
             );
         }
         NavAction::ReturnToAgl { agl_m } => {
-            let y = flies.fly.pos_m.y;
-            let agl = (y - f64::from(ease.ground_m)) as f32;
-            let step = fly_speed(agl) * ease.dt_s;
             let p = flies.fly.pos_m;
-            let to = (y + f64::from((agl_m - agl).clamp(-step, step)))
+            let y = p.y;
+            let agl = y - f64::from(ease.ground_m);
+            let to = (y + return_step_m(agl, f64::from(agl_m), f64::from(ease.dt_s)))
                 .min(f64::from(CAMERA_CEILING_M))
                 .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
             if to != y {

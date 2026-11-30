@@ -10,6 +10,10 @@ pub struct FlightAxes {
     /// See [`crate::fly_camera::FlyInput::turn`].
     pub turn: f32,
     pub boost: bool,
+    /// Multiply the descent by the boost (`Shift` with a descend key; F1). Touch and the scroll
+    /// wheel set none: their descents already follow the gesture's speed. See
+    /// [`crate::fly_camera::FlyInput::fast_descent`].
+    pub fast_descent: bool,
 }
 
 /// Whether `navigator.platform` names a Mac (`"MacIntel"` in every current Mac browser).
@@ -53,8 +57,9 @@ pub fn descend_modifiers(mac: bool) -> [KeyCode; 2] {
 /// - `Space` / `E` up, `Q` or the descend modifier ([`descend_modifiers`]: `Option` on a Mac,
 ///   `Ctrl` elsewhere) down;
 /// - `←` / `→` turn, or fly sideways while `Shift` is held;
-/// - `Shift` with forward boosts. It boosts nothing else, since with the arrows it means
-///   "sideways".
+/// - `Shift` with forward boosts. With a descend key it boosts the descent alone (the fast
+///   descent, F1), so a strafe with the arrows stays unboosted; it boosts nothing else, since
+///   with the arrows it means "sideways".
 pub fn keys_to_input(keys: &ButtonInput<KeyCode>) -> FlightAxes {
     let held = |codes: &[KeyCode]| keys.any_pressed(codes.iter().copied());
     let axis = |plus: bool, minus: bool| f32::from(u8::from(plus)) - f32::from(u8::from(minus));
@@ -80,5 +85,6 @@ pub fn keys_to_input(keys: &ButtonInput<KeyCode>) -> FlightAxes {
         move_local,
         turn: if shift { 0.0 } else { axis(right, left) },
         boost: shift && move_local.z < 0.0,
+        fast_descent: shift && move_local.y < 0.0,
     }
 }

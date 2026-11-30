@@ -7,7 +7,9 @@
 //! flight path), `Space` / `E` climb and `Q` or `Ctrl` (`Option` on a Mac,
 //! [`descend_modifiers`]) descend. The arrow keys also fly: `↑` / `↓` forward and back,
 //! `←` / `→` turn, and with `Shift` held `←` / `→` fly sideways instead. `Shift` with forward
-//! (`↑` or `W`) boosts; `Shift` alone, or with any other direction, does not.
+//! (`↑` or `W`) boosts; `Shift` with a descend key descends [`BOOST`] times as fast (the fast
+//! descent, [`FlyInput::fast_descent`], F1); `Shift` alone, or with any other direction, does
+//! not.
 //!
 //! The step is a pure function ([`fly_step`]), like M1's orbit camera. Its rules:
 //!
@@ -121,7 +123,7 @@ pub const SPEED_PER_M_AGL: f32 = 0.8;
 pub const MIN_SPEED_MPS: f32 = 2.0;
 /// The fastest cruise (m/s), high up.
 pub const MAX_SPEED_MPS: f32 = 10_000.0;
-/// `Shift` multiplies the speed by this.
+/// `Shift` multiplies the speed by this (with forward), or the descent (with a descend key).
 pub const BOOST: f32 = 4.0;
 /// Radians of turn per dragged pixel.
 pub const LOOK_RADIANS_PER_PX: f32 = 0.003;
@@ -394,6 +396,10 @@ pub struct FlyInput {
     /// Turning in [−1, 1], `+1` to the right (`→`), at [`TURN_DEG_PER_S`].
     pub turn: f32,
     pub boost: bool,
+    /// Descending, multiply the descent by [`BOOST`] (`Shift` with a descend key, F1): only the
+    /// vertical speed, so `Shift`'s strafing stays unboosted. With [`FlyInput::boost`] the whole
+    /// speed is boosted already.
+    pub fast_descent: bool,
     pub dt_s: f32,
     /// Keep the fly inside the inner field ([`timefly_core::flight::hop::confine`]), before the
     /// substeps, so their floors follow only the path it takes.
@@ -584,6 +590,10 @@ pub fn fly_wish(
     let agl = (p.y - surface_m(p.x, p.z)) as f32;
     let speed = fly_speed(agl) * boost;
     let mut velocity = wish.as_dvec3() * f64::from(speed);
+    // The fast descent boosts the descent alone (F1); a boosted step has it already.
+    if input.fast_descent && !input.boost && velocity.y < 0.0 {
+        velocity.y *= f64::from(BOOST);
+    }
     if velocity.y > 0.0 {
         let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
             .clamp(f64::from(CEILING_MIN_EASE), 1.0);
@@ -672,6 +682,7 @@ fn step_fly(
         look_delta: intent.look_delta,
         turn: intent.movement.turn,
         boost: intent.movement.boost,
+        fast_descent: intent.movement.fast_descent,
         dt_s: intent.dt_s as f32,
         confined: controls.confined,
     };
@@ -982,6 +993,7 @@ mod tests {
             look_delta: Vec2::ZERO,
             turn: 0.0,
             boost,
+            fast_descent: false,
             dt_s,
             confined: false,
         }
@@ -1055,6 +1067,8 @@ mod tests {
                     turn: 0.0,
                     // Most steps boost: the brief's worst case.
                     boost: boost || dt_s > 0.1,
+                    // Half the rest descend fast (F1).
+                    fast_descent: lx > 0.0,
                     dt_s,
                     confined: false,
                 };
@@ -1288,6 +1302,175 @@ mod tests {
         }
     }
 
+    /// Straight down at `dt_s`, with the fast descent (`Shift` with a descend key) or without.
+    fn descend(fast: bool, dt_s: f32) -> FlyInput {
+        FlyInput {
+            fast_descent: fast,
+            ..input(Vec3::new(0.0, -1.0, 0.0), false, dt_s)
+        }
+    }
+
+    /// F1: boost with descend descends [`BOOST`] times as fast as descend alone (high up and in
+    /// the low band), only vertically: a strafe beside it keeps its speed.
+    #[test]
+    fn boost_with_descend_descends_boost_times_faster() {
+        for agl in [500.0, 12.0, 1.5] {
+            let s = FlyState {
+                pos_m: DVec3::new(0.0, agl, 0.0),
+                ..default()
+            };
+            // One short step, so neither ends on the floor.
+            let drop = |fast: bool| s.pos_m.y - fly_step(s, descend(fast, 0.01), flat(0.0)).pos_m.y;
+            let (plain, fast) = (drop(false), drop(true));
+            assert!(plain > 0.0, "{agl} m: descends at all");
+            assert!(
+                (fast / plain - f64::from(BOOST)).abs() < 1e-3,
+                "{agl} m: {fast} m against {plain} m"
+            );
+        }
+        // Strafing while descending fast: the strafe keeps its speed, the descent is boosted.
+        let s = FlyState {
+            pos_m: DVec3::new(0.0, 500.0, 0.0),
+            ..default()
+        };
+        let strafe = |fast: bool| {
+            let i = FlyInput {
+                fast_descent: fast,
+                ..input(Vec3::new(1.0, -1.0, 0.0), false, 0.01)
+            };
+            fly_wish(&s, &i, &flat(0.0)).velocity
+        };
+        let (plain, fast) = (strafe(false), strafe(true));
+        assert!((fast.x - plain.x).abs() < 1e-9, "{fast} against {plain}");
+        assert!((fast.y / plain.y - f64::from(BOOST)).abs() < 1e-6);
+        // Climbing, the flag does nothing.
+        let up = |fast: bool| {
+            let i = FlyInput {
+                fast_descent: fast,
+                ..input(Vec3::new(0.0, 1.0, 0.0), false, 0.01)
+            };
+            fly_wish(&s, &i, &flat(0.0)).velocity
+        };
+        assert_eq!(up(true), up(false));
+    }
+
+    /// F1: `Shift` with a descend key (the modifier, [`descend_modifiers`], or `Q`) asks for the
+    /// fast descent, and nothing else does; it leaves the forward boost (`Shift` with forward)
+    /// alone.
+    #[test]
+    fn shift_with_a_descend_key_asks_for_the_fast_descent() {
+        let modifier = descend_modifiers(platform_is_mac())[0];
+        for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
+            for down in [modifier, KeyCode::KeyQ] {
+                let keys = held(&[shift, down]);
+                assert!(keys.fast_descent, "{shift:?} {down:?}");
+                assert!(!keys.boost, "{shift:?} {down:?} boosts no strafe");
+                // Sideways with the arrows too, still only the descent.
+                let strafing = held(&[shift, down, KeyCode::ArrowLeft]);
+                assert!(strafing.fast_descent && !strafing.boost);
+            }
+        }
+        for keys in [
+            &[modifier][..],
+            &[KeyCode::KeyQ],
+            &[KeyCode::ShiftLeft],
+            &[KeyCode::ShiftLeft, KeyCode::Space],
+            &[KeyCode::ShiftLeft, KeyCode::ArrowUp],
+            // Up and down cancel, so there is no descent to boost.
+            &[KeyCode::ShiftLeft, KeyCode::KeyQ, KeyCode::Space],
+        ] {
+            assert!(!held(keys).fast_descent, "{keys:?}");
+        }
+    }
+
+    /// F1: a fast descent never ends a step below the floor, over steep ground and at frame
+    /// times up to [`MAX_STEP_S`], and lands on it.
+    #[test]
+    fn a_fast_descent_never_goes_below_the_floor() {
+        let ground = terrain(0.7, -1.1, 1e-3, 50_000.0);
+        for dt in [DT, 0.1, MAX_STEP_S] {
+            for (x, z) in [(0.0, 0.0), (1_234.5, -987.0), (-20_000.0, 7_500.0)] {
+                let mut s = FlyState {
+                    pos_m: DVec3::new(x, ground(x, z) + 3_000.0, z),
+                    ..default()
+                };
+                let mut overshoots = false;
+                for _ in 0..400 {
+                    let wish = fly_wish(&s, &descend(true, dt), &ground).velocity;
+                    // The hazard: unfloored, this step would end below the floor.
+                    overshoots |=
+                        s.pos_m.y + wish.y * f64::from(dt) < floor(&ground, s.pos_m) - 1e-9;
+                    s = fly_step(s, descend(true, dt), &ground);
+                    assert!(
+                        s.pos_m.y >= floor(&ground, s.pos_m) - 1e-9,
+                        "{dt} s at ({x}, {z}): {} under {}",
+                        s.pos_m.y,
+                        floor(&ground, s.pos_m)
+                    );
+                }
+                assert!(overshoots, "{dt} s at ({x}, {z}): the floor never engaged");
+                assert!((s.pos_m.y - floor(&ground, s.pos_m)).abs() < 1e-9, "landed");
+            }
+        }
+    }
+
+    /// F1: a fast descent onto a boulder or a trunk's top never tunnels through it, at long
+    /// frame times up to [`MAX_STEP_S`] (a step that, unsplit, would carry the fly from over its
+    /// top to below its middle), and bounces at most once while it is held (ruling R11-2).
+    #[test]
+    fn a_fast_descent_onto_a_boulder_or_trunk_never_tunnels() {
+        let boulder = Obstacle::Sphere {
+            centre_m: DVec3::new(0.0, 1.0, 0.0),
+            radius_m: 1.0,
+        };
+        let stump = Obstacle::Capsule {
+            base_m: DVec3::ZERO,
+            height_m: 3.0,
+            radius_m: 0.25,
+        };
+        for (o, x) in [(boulder, 0.0), (stump, 0.05)] {
+            for dt in [0.3, MAX_STEP_S] {
+                // Half a metre over its top.
+                let mut s = FlyState {
+                    pos_m: DVec3::new(x, o.top_m() + 0.5, 0.0),
+                    ..default()
+                };
+                // The hazard: one unsplit step from there ends below its middle.
+                let wish = fly_wish(&s, &descend(true, dt), &flat(0.0)).velocity;
+                assert!(
+                    s.pos_m.y + wish.y * f64::from(dt) < o.top_m() / 2.0,
+                    "{o:?} at {dt} s: {} m/s",
+                    wish.y
+                );
+                let mut bumps = 0;
+                for _ in 0..60 {
+                    let (next, bump) =
+                        super::fly_step_reporting(s, descend(true, dt), flat(0.0), &[o]);
+                    s = next;
+                    bumps += usize::from(bump.is_some());
+                    assert!(
+                        !o.holds(s.pos_m, R),
+                        "{o:?} at {dt} s: inside at {}",
+                        s.pos_m
+                    );
+                }
+                match o {
+                    // Straight down onto its crown: it bounces once and rests on top.
+                    Obstacle::Sphere { .. } => {
+                        assert_eq!(bumps, 1, "{o:?} at {dt} s");
+                        assert!(s.pos_m.y >= o.top_m(), "{o:?} at {dt} s: {}", s.pos_m);
+                    }
+                    // A trunk pushes out sideways only (no vertical motion into it, so no
+                    // bounce): the fly slides off its top and down its side to the floor.
+                    Obstacle::Capsule { .. } => {
+                        assert!(bumps <= 1, "{o:?} at {dt} s: {bumps} bounces");
+                        assert!(axis_m(&o, s.pos_m) >= 0.35 - 1e-6, "{}", s.pos_m);
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn descending_across_a_trunk_top_bounces_before_passing_it() {
         let state = FlyState {
@@ -1421,6 +1604,8 @@ mod tests {
                 look_delta: Vec2::ZERO,
                 turn,
                 boost,
+                // Half the unboosted steps descend fast (F1).
+                fast_descent: turn > 0.0,
                 dt_s,
                 confined: false,
             };
@@ -1458,9 +1643,11 @@ mod tests {
                 }
                 since_bump = Some(state.since_bounce_s);
                 // At most the restitution of the fastest it could have come in: the keys'
-                // speed (a faded bounce adds nothing once the cooldown is over).
+                // speed, boosted or descending fast (a faded bounce adds nothing once the
+                // cooldown is over).
                 let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
-                let fastest = fly_speed(agl) * if boost { BOOST } else { 1.0 };
+                let fast = boost || (step.fast_descent && my < 0.0);
+                let fastest = fly_speed(agl) * if fast { BOOST } else { 1.0 };
                 prop_assert!(
                     bump.speed_mps <= fastest * (1.0 + 1e-5),
                     "{bump:?} vs {fastest}"

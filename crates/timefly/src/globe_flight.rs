@@ -175,9 +175,10 @@ fn on_the_globe(state: Option<Res<State<RegionState>>>, nav: Option<Res<Navigati
 /// One frame's globe input from the held keys, the drag (logical pixels, y down) and the scroll
 /// wheel (lines, positive away from the user), and the change to the view's drag offset
 /// (degrees). The keys mean what they mean in a region: forward, strafe, climb, turn (`→` turns
-/// right) and boost; a drag right turns right, a drag down looks further down; scrolling up
-/// descends and down climbs, [`SCROLL_CLIMB_S_PER_LINE`] of full climb per line (M1's zoom
-/// habit). A frame longer than `MAX_STEP_S` moves only that far.
+/// right), boost and the fast descent ([`BOOST`] times the keys' descent, F1); a drag right
+/// turns right, a drag down looks further down; scrolling up descends and down climbs,
+/// [`SCROLL_CLIMB_S_PER_LINE`] of full climb per line (M1's zoom habit). A frame longer than
+/// `MAX_STEP_S` moves only that far.
 pub fn globe_input(
     held: KeyInput,
     look_delta: Vec2,
@@ -202,12 +203,18 @@ pub fn globe_input(
     } else {
         0.0
     };
+    // The fast descent boosts the keys' descent alone (F1); a boosted step has it already.
+    let keys_climb = if held.fast_descent && !held.boost && m.y < 0.0 {
+        m.y * BOOST
+    } else {
+        m.y
+    };
     let input = GlobeInput {
         forward: -m.z,
         strafe: m.x,
         // Positive turns left, as `yaw` does in a region.
         turn_rad: -keys_turn * dt - f64::from(look_delta.x) * px,
-        climb: m.y + scroll_climb,
+        climb: keys_climb + scroll_climb,
         boost: held.boost,
         dt_s: dt,
     };
@@ -1007,6 +1014,7 @@ mod tests {
             move_local: m,
             turn,
             boost,
+            fast_descent: false,
         };
         let (i, look) = globe_input(
             held(Vec3::new(1.0, 1.0, -1.0), 1.0, true),
@@ -1044,6 +1052,49 @@ mod tests {
         );
         let (i, _) = globe_input(KeyInput::default(), Vec2::ZERO, 1.0, 0.0);
         assert_eq!(i.climb, 0.0);
+    }
+
+    /// F1: on the globe too, boost with descend descends [`BOOST`] times as fast as descend
+    /// alone; the scroll wheel's descent and a climb are left as they are, and with the forward
+    /// boost the whole speed is boosted already.
+    #[test]
+    fn boost_with_descend_descends_boost_times_faster_on_the_globe() {
+        let keys = |y: f32, boost: bool, fast_descent: bool| KeyInput {
+            move_local: Vec3::new(0.0, y, if boost { -1.0 } else { 0.0 }),
+            turn: 0.0,
+            boost,
+            fast_descent,
+        };
+        let start = GlobeFlight {
+            altitude_km: 4_000.0,
+            ..GlobeFlight::start(0.0, 0.0)
+        };
+        let drop = |held: KeyInput, scroll: f64| {
+            let (input, _) = globe_input(held, Vec2::ZERO, scroll, 0.01);
+            start.altitude_km - globe_fly_step(start, input).altitude_km
+        };
+        let plain = drop(keys(-1.0, false, false), 0.0);
+        let fast = drop(keys(-1.0, false, true), 0.0);
+        assert!(plain > 0.0);
+        assert!(
+            (fast / plain - BOOST).abs() < 1e-9,
+            "{fast} km against {plain} km"
+        );
+        // The scroll's descent alone is not the descend key's.
+        assert_eq!(
+            drop(keys(0.0, false, true), 1.0),
+            drop(keys(0.0, false, false), 1.0)
+        );
+        // Climbing, nothing changes.
+        assert_eq!(
+            drop(keys(1.0, false, true), 0.0),
+            drop(keys(1.0, false, false), 0.0)
+        );
+        // Boosted forward, the descent is boosted once, not twice.
+        assert_eq!(
+            drop(keys(-1.0, true, true), 0.0),
+            drop(keys(-1.0, true, false), 0.0)
+        );
     }
 
     #[test]

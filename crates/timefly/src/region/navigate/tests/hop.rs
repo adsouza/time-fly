@@ -597,6 +597,62 @@ fn a_failed_neighbour_returns_the_fly_inside_the_edge() {
     }
 }
 
+/// A hop's return by [`return_step_m`] alone, at `dt_s` frames, from `from_m` to `to_m` above
+/// the ground: the time until it is within the arrival band, and its height on every frame.
+fn simulate_return(from_m: f64, to_m: f64, dt_s: f64) -> (f64, Vec<f64>) {
+    let (mut agl, mut t, mut heights) = (from_m, 0.0, vec![from_m]);
+    while (agl - to_m).abs() > f64::from(RETURNED_M_FOR_TESTS) {
+        agl += return_step_m(agl, to_m, dt_s);
+        t += dt_s;
+        heights.push(agl);
+        assert!(t < 60.0, "never returned: {agl} m");
+    }
+    (t, heights)
+}
+
+/// F1: a hop's return closes [`RETURN_RATE_PER_S`] of the height it has left to lose each
+/// second, never slower than [`RETURN_MIN_MPS`]: from the hop's height to skimming height (0.5
+/// to 3 m) in about 4.6 s at any frame rate, slowing all the way down, never past its target,
+/// and arriving at its slowest (no jolt as it stops). The cap on a hop's end leaves room over it.
+#[test]
+fn a_hops_return_closes_a_share_of_the_height_left_each_second() {
+    let hop = HOP_ALTITUDE_M;
+    let mut slowest: f64 = 0.0;
+    for to in [f64::from(crate::fly_camera::FLY_CLEARANCE_M), 1.0, 3.0] {
+        for dt in [1.0 / 120.0, 1.0 / 60.0, 0.1, 0.25] {
+            let (t, heights) = simulate_return(hop, to, dt);
+            println!("from {hop} m to {to} m at {dt:.4} s frames: {t:.2} s");
+            slowest = slowest.max(t);
+            assert!((4.3..=4.9).contains(&t), "to {to} m at {dt} s: {t} s");
+            assert!(heights.iter().all(|h| *h >= to), "past {to} m");
+            let drops: Vec<f64> = heights.windows(2).map(|w| w[0] - w[1]).collect();
+            assert!(
+                drops.windows(2).all(|d| d[1] <= d[0] + 1e-9),
+                "to {to} m at {dt} s: sped up"
+            );
+            let last = drops.last().unwrap() / dt;
+            assert!(last <= RETURN_MIN_MPS + 1e-9, "arrived at {last} m/s");
+        }
+    }
+    // Up as down: the same move from the same distance on either side.
+    let (up, down) = (
+        return_step_m(10.0, 200.0, 0.1),
+        return_step_m(390.0, 200.0, 0.1),
+    );
+    assert!(up > 0.0 && (up + down).abs() < 1e-9, "{up} up, {down} down");
+    // A hitch never carries it past its target; no time, no move.
+    assert_eq!(return_step_m(hop, 1.0, 10.0), 1.0 - hop);
+    assert_eq!(return_step_m(hop, 1.0, 0.0), 0.0);
+    assert_eq!(return_step_m(hop, 1.0, f64::NAN), 0.0);
+    // The cap: room over the slowest return, but no more than about that again.
+    let cap = f64::from(HOP_END_MAX_S);
+    assert!(slowest + 2.0 <= cap, "{slowest} s against {cap} s");
+    assert!(
+        cap <= CLOUD_CLEAR_S + 1.5 * slowest,
+        "{cap} s against {slowest} s"
+    );
+}
+
 /// Grounds for the bench path: a coast every 5 km from 20 to 150 km out, and at 200 and 400 km,
 /// along each of sixteen directions (the coast search's rays are 10° apart, so a coast between
 /// them lands at another distance), the sea beyond it; and land everywhere.

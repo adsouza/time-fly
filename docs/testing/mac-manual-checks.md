@@ -164,8 +164,14 @@ Run the game normally (`cargo run -p timefly`, or the release build). Wait for t
       Higher up the camera moves faster.
 - [ ] The arrow keys fly too: `↑` / `↓` forward and back, `←` / `→` turn left and right, and
       with `Shift` held `←` / `→` fly sideways instead of turning.
-- [ ] `Shift` + `↑` (or `Shift` + `W`) boosts forward. `Shift` alone, or with `↓`, sideways or
-      vertical moves, does not boost.
+- [ ] `Shift` + `↑` (or `Shift` + `W`) boosts forward. `Shift` alone, or with `↓`, sideways
+      moves or a climb, does not boost.
+- [ ] `Shift` + `Option` (or `Shift` + `Q`; `Shift` + `Ctrl` on Windows and Linux) descends four
+      times as fast as descending alone, on the globe and in a region, and lands on the ground
+      or a boulder without going through it. Held through a hop's return (the cloud clearing
+      after crossing a region's edge), it drops straight down past the return's ease.
+- [ ] Without the keys, a hop's return from high in the cloud eases down to the height you
+      were flying at within about five seconds, slowing as it arrives.
 - [ ] Fly low and fast with `Shift` + `↑` over mountains and over the sea: the camera never goes
       into the ground or under the sea surface, and never jumps through a ridge.
 - [ ] Climbing slows near 60 km and stops there.
