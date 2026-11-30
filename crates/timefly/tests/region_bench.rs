@@ -506,8 +506,8 @@ fn a_failed_globe_ends_the_region_bench() {
 
 /// Ruling R22: the Aegean at 1 Ma, generated from the real bake at full resolution: the bench
 /// path's coast run must fly along a real coast inside the inner field. Needs the real bake and
-/// tiles under `assets/` (not in CI); run by hand with
-/// `cargo test -p timefly --test region_bench -- --ignored`.
+/// tiles under `assets/`: CI's `real-data` job bakes them and runs it (see
+/// `tools/dev/real-data-tests.sh`); by hand, `cargo test -p timefly --test region_bench -- --ignored`.
 #[test]
 #[ignore = "needs the real bake and tiles under assets/"]
 fn aegean_coast_run_follows_a_real_coast() {

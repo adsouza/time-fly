@@ -37,8 +37,11 @@ not self-signed, and the leaf's issuer), and retries with the system roots plus 
 Partial chains are disallowed, so the chain must still end at a system root (here
 Sectigo Public Server Authentication Root R46). Hostname checks and the
 SHA-256 pins are unchanged (owner decision, 2026-11-22). CI
-(`.github/workflows/linux-package.yml`) runs it with `data/raw/` cached under the hash of
-`sources.json`.
+(`.github/workflows/linux-package.yml`, `pages.yml` and `ci.yml`'s `real-data` job) runs it
+with `data/raw/` cached under the hash of `sources.json`; the three share the baked globe, tiles
+and climate caches too. The `real-data` job then runs the `#[ignore]`d tests that read the real
+bake, as listed in `tools/dev/real-data-tests.sh` (a test whose ignore reason names the real
+bake, the climate grids or `assets/` must be on its CI list or its hand-run list).
 
 **Redistribution in the Linux packages (Task 11, checked 2026-11-22).** The `.deb` and Flatpak
 ship only the baked globe (`crates/timefly/assets/data/globe`, without `bake.log`), never the
