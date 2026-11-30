@@ -43,7 +43,14 @@
 //!   Sub-point k (0 < k < K): the 13 samples at offsets ±C across the great circle between the
 //!   relaxed ends; its raw offset is the lowest interior local minimum (|j| ≤ 5, strictly
 //!   lower than samples j ± 1; ties: smaller |offset|, then the negative side, the right
-//!   bank), or 0 when there is none. Next to an end whose node did not move (relaxed point ==
+//!   bank), or 0 when there is none.
+//! Wobble (a plain, 2026-11-29): a segment that may reroute (below; so neither end is on one of
+//!   today's courses) whose corridor holds no interior minimum at any sub-point takes the raw
+//!   offsets a·sin(πt)·Σ w_i sin(2π·len·t / λ_i + φ_i) / Σ w_i instead, a =
+//!   WOBBLE_AMPLITUDE_FRACTION × its node-to-node length, λ_i and w_i WOBBLE_WAVELENGTHS_M and
+//!   WOBBLE_WEIGHTS, φ_i from a hash of its node; 0 at both ends. Without it, a river on a plain
+//!   ran ruler-straight along its lattice link (the Panama shots, where two such links in one
+//!   lattice column read as a channel across the isthmus). Next to an end whose node did not move (relaxed point ==
 //!   lattice direction, or an unrelaxed ocean, lake or ice end), the raw offsets taper linearly
 //!   to 0: sub-point k of the 3 nearest is scaled by k / 4 ((K − k) / 4 at the far end; the
 //!   smaller weight where both apply). Offsets are then smoothed [1, 2, 1] / 4 with the end
@@ -64,12 +71,18 @@
 //!   values and the normal left of its own chord. A, λ and the normal interpolate in t (node
 //!   values exactly at t = 0 and 1); offset = A × fbm(key_at(p), λ, 2 octaves) along the
 //!   normal at the relaxed point p.
+//! Head taper (2026-11-29): a segment's discharge at sub-point k is q_head + (q − q_head)·t,
+//!   q its node's discharge and q_head what arrives at its head: q where a refined river
+//!   flows in, else the sum of its unrefined upstream nodes' discharges (0 for a true source),
+//!   capped at q. A river therefore starts as a trickle rather than at its full width; w, d,
+//!   the level and the speed below read that discharge. A segment's start uses q_head for its
+//!   meander values, a terminal segment's end uses q.
 //! Bed: B(m) = the pass bed lerped along the segment (down bed + (bed − down bed) × clamped
 //!   fraction), non-increasing downstream; s ⊕ L walks the global graph.
 //!   τ(s') = max(floor_at(s'), B(s' ⊕ L)) at the relaxed sub-point.
 //!   bed(x) = min(B(x), min τ(s') over sub-points s' upstream of or at x, on every branch,
 //!            with m(x) ≥ m(s') − L).
-//!   level = bed − LEVEL_BELOW_BED × d(Q of the segment).
+//!   level = bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper).
 //!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span, along the main branch upstream, clamped
 //!   at a source or a terminal end; speed and rapid by river_speed_mps.
 //! Tangent (unit flow direction at a sub-point): a central difference of the meandered
@@ -109,6 +122,7 @@ use crate::hydrology::params::{
     MEANDER_MIN_WAVELENGTH_M, MEANDER_WAVELENGTH_PER_WIDTH, NODE_SEARCH_GRID, RAPID_SLOPE,
     RAPID_SPEED_BASE_MS, RAPID_SPEED_GAIN_MS, REROUTE_CUT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
     VALLEY_HALF_WIDTH_PER_WIDTH, VALLEY_WALL_SLOPE, WIDTH_COEFF, WIDTH_EXP,
+    WOBBLE_AMPLITUDE_FRACTION, WOBBLE_WAVELENGTHS_M, WOBBLE_WEIGHTS,
 };
 use crate::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, RiverNode};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
@@ -399,8 +413,14 @@ pub fn relax_node(lattice: &CubeLattice, node: u32, floor_at: &impl Fn(RenderDir
 
 /// The raw corridor offset at chord point `c`: the lowest interior local minimum of the 13
 /// samples across the chord (not at either edge, strictly lower than both neighbours; ties:
-/// smaller |offset|, then the negative side), or 0 when there is none.
-fn raw_offset(c: DVec3, normal: DVec3, corridor: f64, floor_at: &impl Fn(RenderDir) -> f64) -> f64 {
+/// smaller |offset|, then the negative side), or `None` when there is none (the course takes 0
+/// there; a segment with none at any sub-point lies on a plain and wobbles, [`wobble_offsets`]).
+fn raw_offset(
+    c: DVec3,
+    normal: DVec3,
+    corridor: f64,
+    floor_at: &impl Fn(RenderDir) -> f64,
+) -> Option<f64> {
     let dir = across(c, normal);
     let half = (CORRIDOR_SAMPLES / 2) as i32;
     let offset = |j: i32| f64::from(j) * corridor / f64::from(half);
@@ -408,14 +428,52 @@ fn raw_offset(c: DVec3, normal: DVec3, corridor: f64, floor_at: &impl Fn(RenderD
         .map(|j| clean(floor_at(RenderDir(offset_point(c, dir, offset(j))))))
         .collect();
     let at = |j: i32| f[(j + half) as usize];
-    let mut best = (f64::INFINITY, i32::MAX, true, 0.0);
+    let mut best: Option<(f64, i32, bool, f64)> = None;
     for j in 1 - half..half {
         let key = (at(j), j.abs(), j > 0);
-        if at(j) < at(j - 1) && at(j) < at(j + 1) && key < (best.0, best.1, best.2) {
-            best = (key.0, key.1, key.2, offset(j));
+        let better = best.is_none_or(|b| key < (b.0, b.1, b.2));
+        if at(j) < at(j - 1) && at(j) < at(j + 1) && better {
+            best = Some((key.0, key.1, key.2, offset(j)));
         }
     }
-    best.3
+    best.map(|b| b.3)
+}
+
+/// SplitMix64: a well-mixed 64-bit hash of `x`.
+fn split_mix(mut x: u64) -> u64 {
+    x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    x ^ (x >> 31)
+}
+
+/// The raw offsets `0..=K` of a segment on a plain (module docs, Wobble): from node `start`
+/// along a chord `len_m` long, `a · sin(πt) · Σ w_i sin(2π len t / λ_i + φ_i) / Σ w_i` with
+/// `a` = [`WOBBLE_AMPLITUDE_FRACTION`] × `len_m` and phases from a hash of `start`, so every
+/// region gets the same course. Both ends are exactly 0.
+fn wobble_offsets(start: u32, len_m: f64, k_max: u32) -> Vec<f64> {
+    use std::f64::consts::{PI, TAU};
+    let amplitude = WOBBLE_AMPLITUDE_FRACTION * len_m;
+    let total: f64 = WOBBLE_WEIGHTS.iter().sum();
+    let phase = |i: u64| {
+        let h = split_mix((u64::from(start) << 8) | i);
+        (h >> 11) as f64 / (1u64 << 53) as f64 * TAU
+    };
+    (0..=k_max)
+        .map(|k| {
+            if k == 0 || k == k_max {
+                return 0.0;
+            }
+            let t = t_of(k, k_max);
+            let sum: f64 = WOBBLE_WAVELENGTHS_M
+                .iter()
+                .zip(WOBBLE_WEIGHTS)
+                .enumerate()
+                .map(|(i, (&l, w))| w * (TAU * len_m * t / l + phase(i as u64)).sin())
+                .sum();
+            amplitude * (PI * t).sin() * sum / total
+        })
+        .collect()
 }
 
 /// Sub-points next to an end whose node did not move over which the raw offsets taper to 0.
@@ -530,12 +588,13 @@ fn corridor_points(
     let n = &nodes[river as usize];
     let end = end_node(n, nodes);
     let (c0, c1) = (lattice.dir(n.node).0, lattice.dir(end).0);
-    let k_max = sub_count(lattice.distance_m(n.node, end), subpoint_m);
+    let len = lattice.distance_m(n.node, end);
+    let k_max = sub_count(len, subpoint_m);
     let corridor = corridor_m(&lattice);
-    let mut raw: Vec<f64> = (0..=k_max)
+    let found: Vec<Option<f64>> = (0..=k_max)
         .map(|k| {
             if k == 0 || k == k_max {
-                0.0
+                Some(0.0)
             } else {
                 raw_offset(
                     chord_point(p0, p1, t_of(k, k_max)),
@@ -546,6 +605,12 @@ fn corridor_points(
             }
         })
         .collect();
+    let plain = found[1..k_max as usize].iter().all(Option::is_none);
+    let mut raw: Vec<f64> = if plain && may_reroute(hydro, n) {
+        wobble_offsets(n.node, len, k_max)
+    } else {
+        found.iter().map(|o| o.unwrap_or(0.0)).collect()
+    };
     taper(&mut raw, p0 == c0, p1 == c1);
     smoothed_points(p0, p1, normal, &raw)
 }
@@ -690,7 +755,11 @@ struct Seg {
     ups: Vec<usize>,
     main_up: Option<usize>,
     role: Role,
+    /// The node's discharge, and the segment's at its head: what refined rivers bring (all
+    /// of `q` where one does; for a source, its unrefined tributaries' sum). Sub-point `k`
+    /// carries `q_head + (q − q_head)·t`.
     q: f32,
+    q_head: f32,
     len: f64,
     m_down: f64,
     m_start: f64,
@@ -708,6 +777,8 @@ struct Seg {
     grid: Option<JoinGrid>,
     join_floors: Vec<f64>,
     raw: Vec<f64>,
+    /// Whether the corridor found a valley at some sub-point (no wobble).
+    valley: bool,
     points: Vec<DVec3>,
     floor: Vec<f64>,
     tau: Vec<f64>,
@@ -913,6 +984,17 @@ impl<'a> RiverBuilder<'a> {
                     main_up: None,
                     role,
                     q: n.discharge_m3s,
+                    q_head: {
+                        let ups = graph.upstream(i);
+                        if ups.iter().any(|&u| refined(u)) {
+                            n.discharge_m3s
+                        } else {
+                            ups.iter()
+                                .map(|&u| nodes[u as usize].discharge_m3s)
+                                .sum::<f32>()
+                                .min(n.discharge_m3s)
+                        }
+                    },
                     len,
                     m_down: path.m_down(i),
                     m_start: path.m_start(i),
@@ -924,6 +1006,7 @@ impl<'a> RiverBuilder<'a> {
                     grid: None,
                     join_floors: Vec::new(),
                     raw: Vec::new(),
+                    valley: false,
                     points: Vec::new(),
                     floor: Vec::new(),
                     tau: Vec::new(),
@@ -1109,18 +1192,23 @@ impl<'a> RiverBuilder<'a> {
             let k_max = self.segs[s].k_max;
             if k == 0 {
                 self.segs[s].raw = vec![0.0; k_max as usize + 1];
+                self.segs[s].valley = false;
             } else if k < k_max {
                 let c = chord_point(p0, p1, t_of(k, k_max));
-                self.segs[s].raw[k as usize] = raw_offset(c, normal, self.corridor, floor_at);
+                let found = raw_offset(c, normal, self.corridor, floor_at);
+                self.segs[s].valley |= found.is_some();
+                self.segs[s].raw[k as usize] = found.unwrap_or(0.0);
             }
             if k + 1 < k_max {
                 return (CorridorNext::More, 0);
             }
             let lattice = &self.hydro.lattice;
-            let (c0, c1) = (
-                lattice.dir(self.segs[s].start).0,
-                lattice.dir(self.segs[s].end).0,
-            );
+            let seg = &self.segs[s];
+            let (c0, c1) = (lattice.dir(seg.start).0, lattice.dir(seg.end).0);
+            if !seg.valley && seg.may_reroute {
+                let len = lattice.distance_m(seg.start, seg.end);
+                self.segs[s].raw = wobble_offsets(seg.start, len, k_max);
+            }
             taper(&mut self.segs[s].raw, p0 == c0, p1 == c1);
             (smoothed_points(p0, p1, normal, &self.segs[s].raw), 0)
         };
@@ -1241,9 +1329,9 @@ impl<'a> RiverBuilder<'a> {
     }
 
     /// A river node's meander amplitude and wavelength.
-    fn node_values(&self, river: u32) -> (f64, f64) {
+    fn node_values(&self, river: u32, q: f32) -> (f64, f64) {
         let n = self.path.node(river);
-        let w = width_m(n.discharge_m3s);
+        let w = width_m(q);
         let lambda = MEANDER_WAVELENGTH_PER_WIDTH * w;
         if lambda < MEANDER_MIN_WAVELENGTH_M {
             return (0.0, lambda);
@@ -1287,7 +1375,7 @@ impl<'a> RiverBuilder<'a> {
         let seg = &self.segs[s];
         let p = seg.points[0];
         let travel = self.node_travel(s);
-        let (a, lambda) = self.node_values(seg.river);
+        let (a, lambda) = self.node_values(seg.river, seg.q_head);
         let normal = self.node_normal(s);
         let here = meander_point(p, a, lambda, normal, key_at);
         let h = seg.len / f64::from(seg.k_max);
@@ -1315,10 +1403,16 @@ impl<'a> RiverBuilder<'a> {
         let seg = &self.segs[s];
         let p = seg.points[k as usize];
         let t = t_of(k, seg.k_max);
-        let start = || (self.node_values(seg.river), self.node_normal(s));
+        let start = || (self.node_values(seg.river, seg.q_head), self.node_normal(s));
         let end = || match seg.down_seg {
-            Some(v) => (self.node_values(self.segs[v].river), self.node_normal(v)),
-            None => (self.node_values(seg.river), self.terminal_normal(s)),
+            Some(v) => {
+                let down = &self.segs[v];
+                (
+                    self.node_values(down.river, down.q_head),
+                    self.node_normal(v),
+                )
+            }
+            None => (self.node_values(seg.river, seg.q), self.terminal_normal(s)),
         };
         let ((a, lambda), n) = if t == 0.0 {
             start()
@@ -1341,7 +1435,8 @@ impl<'a> RiverBuilder<'a> {
         let seg = &self.segs[s];
         let m = seg.m_at(k);
         let bed = self.bed_at(s, m);
-        let (w, d) = hydraulic_geometry(seg.q);
+        let t = t_of(k, seg.k_max) as f32;
+        let (w, d) = hydraulic_geometry(seg.q_head + (seg.q - seg.q_head) * t);
         let level = bed - LEVEL_BELOW_BED * f64::from(d);
         let (speed, rapid) = river_speed_mps(d, self.slope_at(s, m) as f32);
         let dir = if seg.role == Role::Reach || k == 0 {
@@ -1909,6 +2004,147 @@ mod tests {
         out
     }
 
+    /// The main chain over a flat plain at 100 m with a bed falling gently toward the sea,
+    /// 200 m³/s throughout; the region centred on column `centre_col`.
+    fn plain_rivers(centre_col: u32) -> (EraHydrology, RegionRivers) {
+        let hydro = river_hydro(
+            LAT,
+            &[main_chain(|_| 200.0, |x| 60.0 - x * 1e-4)],
+            Vec::new(),
+        );
+        let floor = |_: RenderDir| 100.0;
+        let rivers = build_at(&hydro, LAT.dir(eq(centre_col)), &floor, 997);
+        (hydro, rivers)
+    }
+
+    /// The Panama shots (2026-11-29): a river with no refined river upstream starts as a
+    /// trickle, not at its full width. Its discharge grows along its first segment from what
+    /// its unrefined tributaries bring (none here) to the node's own, so its width rises from 0
+    /// at its head; segments below it keep their node's width throughout.
+    #[test]
+    fn a_source_grows_from_a_trickle_along_its_first_segment() {
+        let (hydro, rivers) = plain_rivers(383);
+        let source = hydro.rivers.index_of(eq(380)).expect("the source");
+        let next = hydro.rivers.index_of(eq(381)).expect("the next node");
+        let by = by_river(&rivers);
+        let full = hydraulic_geometry(200.0).0 / 2.0;
+        let head = &by[&source];
+        assert!(head.len() > 5, "{} sub-points", head.len());
+        assert!(
+            head[0].half_width_m < 0.05 * full,
+            "the head is {} m wide of {full}",
+            head[0].half_width_m
+        );
+        assert!(
+            head.windows(2)
+                .all(|p| p[1].half_width_m >= p[0].half_width_m)
+        );
+        let last = head.last().unwrap();
+        assert!(
+            last.half_width_m > 0.8 * full,
+            "the end {} of {full}",
+            last.half_width_m
+        );
+        assert!(
+            head.windows(2).all(|p| p[1].level_m <= p[0].level_m),
+            "the level falls"
+        );
+        assert!(
+            by[&next].iter().all(|p| p.half_width_m == full),
+            "below the source"
+        );
+    }
+
+    /// The largest distance of `points` from the great circle through `a` and `b` (m).
+    fn off_chord_m(points: &[DVec3], a: DVec3, b: DVec3) -> f64 {
+        let n = a.cross(b).normalize();
+        points
+            .iter()
+            .map(|p| p.dot(n).abs().asin() * EARTH_RADIUS_M)
+            .fold(0.0, f64::max)
+    }
+
+    /// The Panama shots: a segment on a plain, where the corridor finds no valley, wanders off
+    /// its chord by up to a small fraction of its length instead of running ruler-straight, and
+    /// still starts and ends on its nodes. Two regions refine it bit for bit the same.
+    #[test]
+    fn a_river_on_a_plain_wanders_off_its_chord() {
+        let hydro = river_hydro(
+            LAT,
+            &[main_chain(|_| 200.0, |x| 60.0 - x * 1e-4)],
+            Vec::new(),
+        );
+        let floor = |_: RenderDir| 100.0;
+        let river = hydro.rivers.index_of(eq(405)).expect("a plain segment");
+        let line = relaxed_centreline(&hydro, river, SUBPOINT_M, &floor);
+        let (a, b) = (*line.first().unwrap(), *line.last().unwrap());
+        assert_eq!(
+            (a, b),
+            (LAT.dir(eq(405)).0, LAT.dir(eq(406)).0),
+            "on its nodes"
+        );
+        let len = LAT.distance_m(eq(405), eq(406));
+        let off = off_chord_m(&line, a, b);
+        assert!(
+            off > 0.005 * len && off <= WOBBLE_AMPLITUDE_FRACTION * len * 1.001,
+            "{off} m off a {len} m chord"
+        );
+        // The region's refinement follows the same course, from two regions.
+        let here = by_river(&build_at(&hydro, LAT.dir(eq(405)), &floor, 997));
+        let there = by_river(&build_at(&hydro, LAT.dir(eq(412)), &floor, 13));
+        let course = |by: &BTreeMap<u32, Vec<SubPoint>>| -> Vec<[u64; 3]> {
+            by[&river]
+                .iter()
+                .map(|p| p.dir.to_array().map(f64::to_bits))
+                .collect()
+        };
+        assert_eq!(course(&here), course(&there), "two regions agree");
+        // Too narrow to meander (λ = 11 w < 2 km): the refinement is the relaxed centreline,
+        // so the builder and `relaxed_centreline` (the reality check's) wobble alike.
+        let want: Vec<[u64; 3]> = line[..here[&river].len()]
+            .iter()
+            .map(|p| p.to_array().map(f64::to_bits))
+            .collect();
+        assert_eq!(
+            course(&here),
+            want,
+            "the builder follows relaxed_centreline"
+        );
+        assert!(
+            off_chord_m(
+                &here[&river].iter().map(|p| p.dir).collect::<Vec<_>>(),
+                a,
+                b
+            ) > 0.005 * len
+        );
+    }
+
+    /// No wobble where the corridor holds a valley (a V along the chord: its floor is an
+    /// interior minimum at offset 0) or on one of today's courses (both ends anchored).
+    #[test]
+    fn valleys_and_todays_courses_do_not_wobble() {
+        let chain = main_chain(|_| 200.0, |x| 60.0 - x * 1e-4);
+        let river_of = |h: &EraHydrology| h.rivers.index_of(eq(405)).unwrap();
+        let (a, b) = (LAT.dir(eq(405)).0, LAT.dir(eq(406)).0);
+        let valley = |d: RenderDir| 100.0 + north_m(d.0).abs() * 0.05;
+        let hydro = river_hydro(LAT, std::slice::from_ref(&chain), Vec::new());
+        let line = relaxed_centreline(&hydro, river_of(&hydro), SUBPOINT_M, &valley);
+        assert!(
+            off_chord_m(&line, a, b) < 1.0,
+            "in a valley: {}",
+            off_chord_m(&line, a, b)
+        );
+        let anchored =
+            river_hydro(LAT, &[chain], Vec::new()).with_anchors(&[(eq(405), a), (eq(406), b)]);
+        let flat = |_: RenderDir| 100.0;
+        let line = relaxed_centreline(&anchored, river_of(&anchored), SUBPOINT_M, &flat);
+        assert!(
+            off_chord_m(&line, a, b) < 1.0,
+            "on today's course: {}",
+            off_chord_m(&line, a, b)
+        );
+    }
+
     #[test]
     fn width_depth_and_speed_follow_hydraulic_geometry() {
         let (w, d) = hydraulic_geometry(200_000.0);
@@ -2036,7 +2272,9 @@ mod tests {
 
     /// Fix round 1's ruling: on a tilted plain, the corridor's lowest sample is at its edge, so
     /// relaxing to it sends every segment out sideways from its pinned node and back in (the
-    /// hairpins). Only interior minima count now, so the river stays on its coarse line.
+    /// hairpins). Only interior minima count now, so the river keeps to its coarse line: its
+    /// nodes stay on it, and since 2026-11-29 a plain's sub-points wobble off it by at most
+    /// [`WOBBLE_AMPLITUDE_FRACTION`] of the segment, with no leg longer than 1.5 sub-points.
     #[test]
     fn a_tilted_plain_leaves_the_river_on_its_line() {
         let (hydro, floor, centre) = tilted_plain();
@@ -2049,30 +2287,28 @@ mod tests {
             let (c0, c1) = (lat.dir(n.node).0, lat.dir(end_node(n, nodes)).0);
             p.dot(c0.cross(c1).normalize()).asin() * EARTH_RADIUS_M
         };
-        let (mut subsegs, mut flips, mut longest, mut widest) = (0, 0, 0.0f64, 0.0f64);
-        let mut last: Option<f64> = None;
+        let (mut subsegs, mut longest, mut wandered) = (0, 0.0f64, 0.0f64);
         for (a, b) in rr.sub_segments() {
             longest = longest.max(metres_between(a.dir, b.dir));
             subsegs += 1;
+            let n = &nodes[a.river as usize];
+            let len = lat.distance_m(n.node, end_node(n, nodes));
             let o = offset(a.river, a.dir);
-            widest = widest.max(o.abs());
-            if let Some(prev) = last
-                && prev.abs() > 1.0
-                && o.abs() > 1.0
-                && prev.signum() != o.signum()
-            {
-                flips += 1;
+            if a.k == 0 {
+                assert!(o.abs() < 1.0, "node {} is {o:.1} m off its line", n.node);
             }
-            last = Some(o);
+            assert!(
+                o.abs() <= WOBBLE_AMPLITUDE_FRACTION * len + 1.0,
+                "{o:.0} m off a {len:.0} m line"
+            );
+            wandered = wandered.max(o.abs());
         }
         assert!(subsegs > 500, "{subsegs} sub-segments");
         assert!(
             longest <= 1.5 * SUBPOINT_M,
             "a sub-segment of {longest:.0} m"
         );
-        assert_eq!(flips, 0, "offset sign flips");
-        // A plain has no interior minimum: nodes and sub-points stay on the coarse line.
-        assert!(widest < 1.0, "{widest:.1} m off the coarse line");
+        assert!(wandered > 10.0, "a plain wobbles: {wandered:.1} m at most");
         // The hazard: the old rule's centrelines on the same plain.
         let mut old_longest = 0.0f64;
         for river in by_river(&rr).keys() {
@@ -2161,6 +2397,7 @@ mod tests {
                             corridor_m(&lat),
                             &floor,
                         )
+                        .unwrap_or(0.0)
                     }
                 })
                 .collect();
@@ -3382,7 +3619,8 @@ mod tests {
     /// rerouted ([`REROUTE_CUT_M`]): both fixtures hold corridors cutting deeper than that (the
     /// tree's floor rises 20 m per km north of the main river while its tributaries' beds rise
     /// 40 m a node; the continent's 250 m waves), where the path cuts less, so the hashes are
-    /// re-pinned at that change and each fixture is checked to hold a rerouted segment.
+    /// re-pinned at that change and each fixture is checked to hold a rerouted segment. Re-pinned
+    /// again on 2026-11-29: sources grow from their head discharge and plain courses wobble.
     ///
     /// The hashes are bit-exact, and the floor, the pass and the refinement all call `libm`'s
     /// transcendentals (`sin`, `cos`, `asin`, `atan2`), whose last bits differ between macOS and
@@ -3425,7 +3663,7 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert_eq!(
                 (tree_hash, pass_hash),
-                (0x7327_afa9_5f85_ef70, 0x1738_6046_6526_909b)
+                (0xa0b1_2afe_7529_d3fb, 0x20e3_c6b9_5b6e_de6e)
             );
         } else {
             assert_eq!(

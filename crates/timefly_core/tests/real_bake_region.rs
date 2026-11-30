@@ -1779,3 +1779,160 @@ fn panama_sea_dashes_dump() {
     }
     println!("river texels over sea floor: {count}");
 }
+
+/// Panama at 3 Ma (the owner's shots): which river nodes make the straight lines across the
+/// isthmus, where each starts and ends, and how wide the isthmus is in lattice spacings.
+/// Diagnosis only.
+#[test]
+#[ignore = "reads the real bake; diagnosis"]
+fn panama_divide_dump() {
+    use timefly_core::hydrology::climate::ZonalClimate;
+    use timefly_core::hydrology::{
+        Down, HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+    };
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let age = 3.0;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview.clone()).unwrap();
+    let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let (lattice, mode) = hydro_lattice_for(&b.timeline, age, LatticeSizes::default());
+    let source = SnapshotSource::new(&field0, &tiles, &b.timeline, age, mode);
+    let table = climate_table();
+    let anomaly = snapshot_sea_level_anomaly_m(&b.timeline, age);
+    let zonal = ZonalClimate {
+        table: &table,
+        sea_level_anomaly_m: anomaly,
+    };
+    let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
+    while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    let h = prep.finish();
+    println!(
+        "lattice n {} mean spacing {:.1} km",
+        h.lattice.n,
+        h.lattice.mean_spacing_m() / 1000.0
+    );
+    let centre = RenderDir(bevy_math::DVec3::new(
+        -0.971149408033868,
+        0.15643446504023087,
+        0.17999190377082203,
+    ));
+    let frame = RegionFrame { center: centre };
+    let needed = field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    for (r, c) in needed {
+        let path = tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"));
+        tiles
+            .insert(r, c, read_tfgrid(&fs::read(path).unwrap()).unwrap())
+            .unwrap();
+    }
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: -12.243031284254627,
+        ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
+    };
+    let g = RegionGenerator::new(spec, &field, Some(&h));
+    let rivers = g.rivers(FieldKind::Inner).expect("a pass");
+    let nodes = h.rivers.nodes();
+    let km = |node: u32| {
+        frame
+            .dir_to_local(h.lattice.dir(node))
+            .map(|(x, z)| (x / 1000.0, z / 1000.0))
+    };
+    // Rivers with a sub-point inside the inner square, with their first and last such points
+    // as (x km, z km, coarse floor m).
+    struct Seen {
+        river: u32,
+        first: (f64, f64, f64),
+        last: (f64, f64, f64),
+        count: usize,
+    }
+    let mut seen: Vec<Seen> = Vec::new();
+    for (a, _) in rivers.sub_segments() {
+        let Some((x, z)) = frame.dir_to_local(RenderDir(a.dir)) else {
+            continue;
+        };
+        if x.abs() > 150_000.0 || z.abs() > 150_000.0 {
+            continue;
+        }
+        let p = (x / 1000.0, z / 1000.0, a.coarse_m);
+        match seen.iter_mut().find(|s| s.river == a.river) {
+            Some(s) => {
+                s.last = p;
+                s.count += 1;
+            }
+            None => seen.push(Seen {
+                river: a.river,
+                first: p,
+                last: p,
+                count: 1,
+            }),
+        }
+    }
+    let down_node = |d: &Down| match *d {
+        Down::River(j) => nodes[j as usize].node,
+        Down::Ocean(v) | Down::Lake(_, v) | Down::Ice(v) | Down::Sink(v) => v,
+    };
+    for Seen {
+        river: i,
+        first,
+        last,
+        count,
+    } in &seen
+    {
+        let n = &nodes[*i as usize];
+        let (face, col, row) = h.lattice.face_col_row(n.node);
+        let ocean_around: Vec<String> = [
+            (-1i32, 0i32),
+            (1, 0),
+            (0, -1),
+            (0, 1),
+            (-1, -1),
+            (1, 1),
+            (-1, 1),
+            (1, -1),
+        ]
+        .iter()
+        .map(|&(dc, dr)| {
+            let v = h
+                .lattice
+                .node(face, (col as i32 + dc) as u32, (row as i32 + dr) as u32);
+            format!(
+                "{dc:+}{dr:+}:{}",
+                if h.is_ocean(v) { "sea" } else { "land" }
+            )
+        })
+        .collect();
+        println!(
+            "river {i}: node {} (face {face:?} col {col} row {row}) at {:?} km -> {:?} at {:?} km; q {:.1} m3/s area {:.0} km2 bed {:.1} m; upstream {:?}; {count} sub-points in the square from ({:.1}, {:.1}, floor {:.0}) to ({:.1}, {:.1}, floor {:.0}); around: {}",
+            n.node,
+            km(n.node),
+            n.down,
+            km(down_node(&n.down)),
+            n.discharge_m3s,
+            n.area_km2,
+            n.bed_m,
+            h.rivers.upstream(*i),
+            first.0,
+            first.1,
+            first.2,
+            last.0,
+            last.1,
+            last.2,
+            ocean_around.join(" ")
+        );
+    }
+}

@@ -134,6 +134,8 @@ struct TerrainVertexOutput {
     @location(7) relief: f32,
     // Where `cells` counts from (`CdlodVertex.anchor`).
     @location(8) @interpolate(flat) anchor: vec2<i32>,
+    // `CdlodVertex.river_drop`: added back to the paint's height.
+    @location(9) river_drop: f32,
 }
 
 @vertex
@@ -154,6 +156,7 @@ fn vertex(in: Vertex) -> TerrainVertexOutput {
     out.cells = v.cells;
     out.anchor = v.anchor;
     out.ecology = v.ecology;
+    out.river_drop = v.river_drop;
     out.relief = v.relief;
     return out;
 }
@@ -911,8 +914,10 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
 
     // The paint first (it also says how much snow lies here), then the shading normal: the
     // gradient exaggerated, the curvature tilt kept. The drop moves the surface below the blended
-    // height; colour by the terrain's own height, without the relief.
-    let height = in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief;
+    // height; colour by the terrain's own height, without the relief and without the river
+    // floors' lowering (a coarse trench beside a river is still the ground around it).
+    let height =
+        in.world_position.y + dot(d, d) / (2.0 * params.lattice.z) - in.relief + in.river_drop;
     let painted = paint(
         params, xz, height, slope, footprint, cell, offset,
         detail_coarse_weight(lod_quad, quad), length(in.world_position.xyz - params.camera.xyz),

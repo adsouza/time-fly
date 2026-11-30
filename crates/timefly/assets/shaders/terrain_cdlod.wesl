@@ -99,6 +99,9 @@ struct CdlodVertex {
     relief: f32,
     // The quad the relief's octaves were weighted by: quad × 2^lod × (1 + k).
     lod_quad: f32,
+    // How far the river floors lowered `height` (`river_lowered`, ≥ 0): the fragment adds it
+    // back to colour by the ground's own height, so a lowered trench is not painted as beach.
+    river_drop: f32,
 }
 
 // The render origin's cells from the root's minimum corner (`RenderOrigin::cells`).
@@ -665,10 +668,8 @@ fn cdlod_vertex(
         ecology = vertex_ecology(inner_ecology, apron_ecology, params, m.cell, m.slide);
         relief = detail_relief(m.cell, -m.slide, ecology.x, ecology.y, lod_quad, quad);
     }
-    let ground = river_lowered(
-        inner, params, vertex_height(inner, apron, params, m.cell, m.slide), m.cell, grid_index, inst,
-        m.k,
-    );
+    let blended = vertex_height(inner, apron, params, m.cell, m.slide);
+    let ground = river_lowered(inner, params, blended, m.cell, grid_index, inst, m.k);
     let h = ground + relief;
     let d = m.xz - params.camera.xz;
     let drop = dot(d, d) / (2.0 * params.lattice.z);
@@ -676,6 +677,7 @@ fn cdlod_vertex(
     let near = vec2<f32>(vec2<i32>(m.cell) - vec2<i32>(origin_cells(params)) - anchor) - m.slide;
     return CdlodVertex(
         vec3<f32>(m.xz.x, h - drop, m.xz.y), h, m.k, near, anchor, ecology, relief, lod_quad,
+        blended - ground,
     );
 }
 

@@ -456,7 +456,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         inner_height, apron_height, inner_ecology, apron_ecology, true,
     );
     out[2u * n] = vec4<f32>(v.world.x, v.world.z, v.height, v.world.y);
-    out[2u * n + 1u] = vec4<f32>(v.k, v.relief, 0.0, 0.0);
+    out[2u * n + 1u] = vec4<f32>(v.k, v.relief, v.river_drop, 0.0);
 }
 "#;
 
@@ -637,6 +637,15 @@ impl MorphRig {
         buffer_bytes: &[u8],
         queries: &[[u32; 4]],
     ) -> Vec<([f32; 4], f32, f32)> {
+        self.run_full(buffer_bytes, queries)
+            .into_iter()
+            .map(|(g, e)| (g, e[0], e[1]))
+            .collect()
+    }
+
+    /// Both output vectors per query: `(world x, world z, height, world y)` and `(k, relief,
+    /// river_drop, 0)`.
+    fn run_full(&self, buffer_bytes: &[u8], queries: &[[u32; 4]]) -> Vec<([f32; 4], [f32; 4])> {
         let device = &self.device;
         let storage = |label, data: &[u8]| {
             device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -712,7 +721,7 @@ impl MorphRig {
         let got: Vec<[f32; 4]> =
             bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
                 .to_vec();
-        got.chunks(2).map(|c| (c[0], c[1][0], c[1][1])).collect()
+        got.chunks(2).map(|c| (c[0], c[1])).collect()
     }
 }
 
@@ -1740,7 +1749,7 @@ fn wesl_river_floors_match_rust() {
             .with_origin(origin.cells(&settings))
             .with_camera(origin.to_render(camera_local))
             .with_ground(0.0);
-        rig.run(
+        rig.run_full(
             &terrain_buffer_bytes(&params, &instances, instances.len()),
             &queries,
         )
@@ -1758,7 +1767,8 @@ fn wesl_river_floors_match_rust() {
 
     // Unmorphed: the GPU's height is the CPU twin's.
     let (mut lowered, mut worst) = (0, 0.0f32);
-    for (q, (g, k)) in queries.iter().zip(&run(&patches)) {
+    for (q, (g, e)) in queries.iter().zip(&run(&patches)) {
+        let (k, drop) = (&e[0], e[2]);
         let patch = &patches[q[2] as usize];
         assert_eq!(*k, 0.0, "unmorphed");
         let (cell, _) = vertex(patch, q);
@@ -1779,7 +1789,15 @@ fn wesl_river_floors_match_rust() {
             g[2]
         );
         worst = worst.max(d);
-        lowered += usize::from(want < blended_height_m(&grid, x, z) - 1.0);
+        // The fragment paints by the height before the lowering: the drop is exactly it.
+        let h = blended_height_m(&grid, x, z);
+        let want_drop = h - h.min(river_floor_m(&grid.inner, &settings, cell, patch.lod));
+        assert!(
+            (drop - want_drop).abs() <= 1e-4f32.max(2.0 * ulp(h)),
+            "LOD {} cell {cell:?}: river drop {drop} vs {want_drop}",
+            patch.lod
+        );
+        lowered += usize::from(want < h - 1.0);
     }
     println!(
         "{} vertices, {lowered} lowered onto a river floor; worst {worst:e} m",
@@ -1805,7 +1823,8 @@ fn wesl_river_floors_match_rust() {
         })
         .collect();
     let (mut blended, mut worst) = (0, 0.0f32);
-    for (q, (g, k)) in queries.iter().zip(&run(&morphing)) {
+    for (q, (g, e)) in queries.iter().zip(&run(&morphing)) {
+        let (k, drop) = (&e[0], e[2]);
         let patch = &morphing[q[2] as usize];
         let (cell, step) = vertex(patch, q);
         let odd = [q[0] & 1, q[1] & 1];
@@ -1830,6 +1849,12 @@ fn wesl_river_floors_match_rust() {
             g[2]
         );
         worst = worst.max(d);
+        assert!(
+            (drop - (h - want)).abs() <= MORPHED_FLOOR_TOLERANCE_M,
+            "LOD {} cell {cell:?} k {k}: river drop {drop} vs {}",
+            patch.lod,
+            h - want
+        );
         blended += usize::from(*k > 0.0 && *k < 1.0 && (own - next).abs() > 1.0);
     }
     println!("{blended} partly morphed vertices between two different floors; worst {worst:e} m");
