@@ -2,10 +2,15 @@
 # against main and every push to main. No secrets; no baked data (the tests use committed
 # fixtures; the GPU and real-bake tests stay #[ignore]).
 #
+# Two jobs run in parallel on separate runners: `bench` runs the two headless bench test files
+# (journey_bench, region_bench: about 3.5 of the 5.5 minutes of test run time) and `check` runs
+# everything else. The benches gate fixed-step holds that race wall-time jobs, so they get a
+# runner of their own instead of sharing its 4 vCPUs with the unit tests.
+#
 # Caching: a PR run can restore only caches saved by its own PR or by main, never those that
 # linux-package's dispatch runs save on feature branches. So pushes to main save the Rust cache
 # and PR runs only restore it (the repo's cache quota is already full; per-PR copies would evict
-# useful entries).
+# useful entries). Only `check` saves; `bench` restores the same cache (shared-key: check).
 name: ci
 
 on:
@@ -61,12 +66,65 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       # The `ci-test` profile (Cargo.toml): dependencies unoptimized, so Bevy compiles fast.
+      # Every target plain `cargo test --workspace` runs, except the files in BENCH_TESTS (the
+      # `bench` job's). The list comes from cargo metadata, so a new test file lands here
+      # without a workflow edit.
+      - name: Tests (all but the benches)
+        env:
+          BENCH_TESTS: journey_bench region_bench
+        run: |
+          args=(--lib --bins)
+          while read -r kind name; do
+            if [[ $kind == test && " $BENCH_TESTS " == *" $name "* ]]; then
+              continue
+            fi
+            args+=("--$kind" "$name")
+          done < <(cargo metadata --locked --no-deps --format-version 1 | jq -r '
+            .workspace_members as $members
+            | .packages[] | select(.id as $id | $members | index($id))
+            | .targets[] | select(.test)
+            | select(.kind == ["test"] or .kind == ["example"])
+            | "\(.kind[0]) \(.name)"')
+          echo "cargo test ${args[*]}"
+          cargo test --locked --profile ci-test --workspace "${args[@]}"
+          cargo test --locked --profile ci-test --workspace --doc
+
+      - name: wasm32 build check
+        run: cargo check --locked -p timefly --target wasm32-unknown-unknown
+
+      - name: No trace spans on wasm (ruling R29)
+        run: tools/dev/test-check-wasm-spans.sh
+
+  bench:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      # Restores `check`'s cache (same key); never saves, so the quota holds one copy.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: check
+          save-if: false
+
       # The headless bench tests write each run's summary (holds, memory cycles) to
       # TIMEFLY_BENCH_SUMMARY_DIR, one file per test, kept below for later inspection.
-      - name: Tests
+      # --workspace keeps dependency features unified as in `check`, so the cache matches.
+      - name: Bench tests (journey_bench, region_bench)
         env:
           TIMEFLY_BENCH_SUMMARY_DIR: ${{ runner.temp }}/bench-summaries
-        run: cargo test --locked --profile ci-test --workspace
+        run: >-
+          cargo test --locked --profile ci-test --workspace
+          --test journey_bench --test region_bench
 
       # Pass or fail: the journey tests' hold lines (dives, hops, climbs, with cycle and route)
       # and memory-cycle lines on the run page.
@@ -101,9 +159,3 @@ jobs:
           path: ${{ runner.temp }}/bench-summaries/
           if-no-files-found: warn
           retention-days: 30
-
-      - name: wasm32 build check
-        run: cargo check --locked -p timefly --target wasm32-unknown-unknown
-
-      - name: No trace spans on wasm (ruling R29)
-        run: tools/dev/test-check-wasm-spans.sh
