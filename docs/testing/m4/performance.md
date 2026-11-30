@@ -865,3 +865,28 @@ pinned state (0 % or 100 % simplified, 0 switches). Frame medians, ms; "paced" =
   player on this machine at this resolution keeps the full noise and the slower frame. Task 13d's
   one ladder (noise, then render scale) should key on the frame budget instead.
 - Round 2 read 0.2–0.9 ms slower than round 1 for the dune runs (warming).
+
+## Task 13b: the delay of the "Reconstructing the world as it was …" line
+
+The line shows once a hold inside the opaque cloud has lasted `RECONSTRUCT_DELAY_S` (1.5 s). The
+owner's Chrome hold logs don't exist yet (ruling R13b-1), so the evidence below is native, from
+the journey bench's hold report (cloud density exactly 1, first frame to first frame below 1)
+recorded earlier in this file.
+
+| Hold | Native, warm (journey bench, runs above) |
+|---|---|
+| Dive | 409–921 ms (worst per run 785–921 ms) |
+| Hop | 41–82 ms |
+| Climb | 24–37 ms |
+| First entry generation (region bench, cold tiles) | 400–899 ms, Japan 1,965–2,098 ms |
+
+- On a quick native dive the line never appears: every warm hold is under 1 s, and only a cold
+  first entry that reads many tiles (Japan, about 2 s) crosses 1.5 s, which is the case the line
+  is for. The design's expected native generation is 3 s (`EXPECTED_GEN_S_NATIVE`) and the web's
+  8 s (`EXPECTED_GEN_S_WEB`), so a web hold sits well above 1.5 s.
+- Nothing here argues for a different delay: warm native holds clear it by 0.6 s or more and
+  slow ones exceed it. **Decision: keep `RECONSTRUCT_DELAY_S` = 1.5.** The web check is the
+  owner's Chrome journey run (see `chrome-bench.md`); if most web holds land just above 1.5 s, the
+  controller may move the delay within 1–2 s.
+- The line replaces "Descending..." (delay 1.0 s) while shown, so a hold between 1.0 and 1.5 s
+  still shows "Descending..." first and the line takes its place at 1.5 s.

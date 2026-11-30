@@ -1133,8 +1133,16 @@ fn a_long_hop_hold_shows_the_caption() {
     );
     for &(h, s) in &held {
         // Exactly at the delay it may go either way (the frame's step lands there).
-        if (f64::from(h) - CAPTION_DELAY_S).abs() > 1e-3 {
-            assert_eq!(s, f64::from(h) > CAPTION_DELAY_S, "held {h} s: {seen:?}");
+        // The reconstruction line takes over from `RECONSTRUCT_DELAY_S` (Task 13b; its timer
+        // starts a frame before the hop's own clock, hence the margin).
+        let h = f64::from(h);
+        let near = |d: f64, tol: f64| (h - d).abs() <= tol;
+        if !near(CAPTION_DELAY_S, 1e-3) && !near(RECONSTRUCT_DELAY_S, 0.15) {
+            assert_eq!(
+                s,
+                h > CAPTION_DELAY_S && h < RECONSTRUCT_DELAY_S,
+                "held {h} s: {seen:?}"
+            );
         }
     }
     // Hidden again once the hop has swapped.
@@ -1143,6 +1151,41 @@ fn a_long_hop_hold_shows_the_caption() {
         "{seen:?}"
     );
     assert_eq!(phase(&app), NavPhase::Flying);
+}
+
+/// Task 13b: a hop that holds for its neighbour shows the reconstruction line from 1.5 s into
+/// the hold, naming the snapshot (the present: "today"), and not once the hop has swapped.
+#[test]
+fn a_hop_hold_shows_the_line_too() {
+    let (mut app, _) = hop_app(40, false, EDGE_M - 1_000.0);
+    let mut seen = Vec::new();
+    for _ in 0..200 {
+        app.update();
+        let p = phase(&app);
+        seen.push((p.hop_hold_s(), swapped(&p), shown_line(&mut app)));
+        if p == NavPhase::Flying && seen.iter().any(|(_, sw, _)| *sw) {
+            break;
+        }
+    }
+    let want = reconstruct_text(YearsBp(0.0));
+    let held: Vec<_> = seen
+        .iter()
+        .filter_map(|(h, _, l)| Some(((*h)?, l)))
+        .collect();
+    assert!(held.iter().any(|&(h, _)| h > 2.0), "{seen:?}");
+    for (h, l) in held {
+        // The line's timer starts on the hold's first frame, the hop's own clock a frame later.
+        if (f64::from(h) - RECONSTRUCT_DELAY_S).abs() > 0.15 {
+            let expected = (f64::from(h) > RECONSTRUCT_DELAY_S).then_some(&want);
+            assert_eq!(l.as_ref(), expected, "held {h} s");
+        }
+    }
+    assert!(
+        seen.iter()
+            .filter(|(_, sw, _)| *sw)
+            .all(|(_, _, l)| l.is_none()),
+        "{seen:?}"
+    );
 }
 
 /// The final review: a neighbour with missing tiles falls back without a word (only timeouts

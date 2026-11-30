@@ -232,6 +232,188 @@ fn caption_waits_a_second() {
     assert!(caption_shown(Some(0.2), Some(1.01)));
 }
 
+// ---------------------------------------------------------------------------------------------
+// The reconstruction line (Task 13b)
+
+/// A dive in the opaque cloud into the region at `age`.
+fn diving_into(age: f64) -> NavPhase {
+    NavPhase::Diving {
+        target: RenderDir(ON_PLATE),
+        snapshot: YearsBp(age),
+        since_s: 0.0,
+        started: true,
+    }
+}
+
+/// Whether the line shows at each 0.1 s frame of a hold in `phase` (opaque cloud) lasting
+/// `hold_s`, then one frame out of it: the pure rules, as the shell applies them.
+fn line_over(phase: NavPhase, hop_age: f64, hold_s: f64) -> Vec<(f64, bool)> {
+    let mut since = None;
+    let mut shown = Vec::new();
+    let frames = (hold_s / 0.1).round() as usize;
+    for k in 1..=frames + 1 {
+        let t = k as f64 * 0.1;
+        let holding = k <= frames;
+        let age = reconstruct_age(&phase, 1.0, YearsBp(hop_age)).filter(|_| holding);
+        since = reconstruct_since(since, age.is_some(), t);
+        shown.push((t, reconstruct_shown(since, t)));
+    }
+    shown
+}
+
+#[test]
+fn a_quick_hold_shows_no_line() {
+    let seen = line_over(diving_into(0.0), 0.0, 1.4);
+    assert!(seen.iter().all(|&(_, s)| !s), "{seen:?}");
+}
+
+#[test]
+fn a_long_hold_names_the_age() {
+    // A dive into a 21 ka region that holds 3 s.
+    let phase = diving_into(21_000.0);
+    let age = reconstruct_age(&phase, 1.0, YearsBp(0.0)).expect("a dive in the cloud holds");
+    assert_eq!(age, YearsBp(21_000.0));
+    let line = reconstruct_text(age);
+    assert_eq!(
+        line,
+        format!(
+            "Reconstructing the world as it was {}\u{2026}",
+            timefly_core::deep_time::format_years_bp(YearsBp(21_000.0))
+        )
+    );
+    assert_eq!(
+        line,
+        "Reconstructing the world as it was 21 thousand years ago\u{2026}"
+    );
+    let seen = line_over(phase, 0.0, 3.0);
+    for &(t, s) in &seen {
+        // The hold's first frame is at 0.1 s; a frame either side of the delay may go either way.
+        let held_s = t - 0.1;
+        if (held_s - RECONSTRUCT_DELAY_S).abs() > 0.05 {
+            assert_eq!(
+                s,
+                held_s > RECONSTRUCT_DELAY_S && t < 3.05,
+                "at {t} s: {seen:?}"
+            );
+        }
+    }
+    assert!(seen.iter().any(|&(t, s)| s && t < 1.85), "{seen:?}");
+    // Not before the cloud is opaque.
+    assert_eq!(reconstruct_age(&phase, 0.6, YearsBp(0.0)), None);
+}
+
+#[test]
+fn the_present_reads_today() {
+    assert_eq!(
+        reconstruct_text(YearsBp(0.0)),
+        "Reconstructing the world as it is today\u{2026}"
+    );
+    assert_ne!(
+        reconstruct_text(YearsBp(1.0)),
+        reconstruct_text(YearsBp(0.0))
+    );
+}
+
+#[test]
+fn the_line_hides_when_the_hold_ends() {
+    let seen = line_over(diving_into(21_000.0), 0.0, 3.0);
+    let (last_t, last) = *seen.last().unwrap();
+    assert!(!last, "still shown at {last_t} s");
+    assert!(seen[seen.len() - 2].1, "shown while it held: {seen:?}");
+    // And it never lingers past a phase that is no hold (emerging into the region).
+    let emerging = NavPhase::Emerging {
+        world: World::Region,
+        elapsed_s: 0.0,
+    };
+    assert_eq!(reconstruct_age(&emerging, 1.0, YearsBp(0.0)), None);
+    assert_eq!(reconstruct_age(&NavPhase::Flying, 1.0, YearsBp(0.0)), None);
+    assert_eq!(reconstruct_age(&NavPhase::Globe, 1.0, YearsBp(0.0)), None);
+}
+
+/// The text the line shows, when it does.
+fn shown_line(app: &mut App) -> Option<String> {
+    let world = app.world_mut();
+    let mut nodes = world.query_filtered::<&Node, With<ReconstructLine>>();
+    let shown = nodes.single(world).unwrap().display == Display::Flex;
+    let mut texts = world.query_filtered::<&Text, With<ReconstructLineText>>();
+    shown.then(|| texts.single(world).unwrap().0.clone())
+}
+
+#[test]
+fn a_snapshot_change_hold_shows_the_new_age() {
+    let mut app = nav_app(false);
+    // The region is 4 s (40 frames) coming.
+    app.insert_resource(FakeJob {
+        after: 40,
+        ground_m: 900.0,
+        pending: None,
+    })
+    .add_systems(Update, fake_job.in_set(crate::region::RegionSystems));
+    enter(&mut app, &grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0));
+    set_time(&mut app, 100e6);
+    let mut lines = Vec::new();
+    for _ in 0..100 {
+        app.update();
+        let p = phase(&app);
+        lines.push((
+            matches!(p, NavPhase::ChangingSnapshot { placed: false, .. }),
+            shown_line(&mut app),
+        ));
+        if p == NavPhase::Flying && lines.iter().any(|(held, _)| *held) && lines.len() > 20 {
+            break;
+        }
+    }
+    let want = reconstruct_text(YearsBp(100e6));
+    assert!(want.ends_with("100 million years ago\u{2026}"), "{want}");
+    let shown: Vec<_> = lines.iter().filter_map(|(_, l)| l.as_ref()).collect();
+    assert!(!shown.is_empty(), "never shown: {lines:?}");
+    assert!(shown.iter().all(|l| **l == want), "{shown:?}");
+    // Never in the first frames of the hold; always gone by the end.
+    assert!(lines[..10].iter().all(|(_, l)| l.is_none()), "{lines:?}");
+    assert!(lines.last().unwrap().1.is_none(), "{lines:?}");
+}
+
+#[test]
+fn a_dive_hold_shows_the_line_in_place_of_the_caption() {
+    let mut app = worlds_app();
+    app.insert_resource(FakeJob {
+        after: 40,
+        ground_m: 500.0,
+        pending: None,
+    });
+    app.world_mut().resource_mut::<GlobeFlightState>().0 = GlobeFlight {
+        dir: ON_PLATE,
+        heading: DVec3::Y,
+        altitude_km: DIVE_ALTITUDE_KM,
+    };
+    let caption = |app: &mut App| {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&Node, With<DescendingCaption>>();
+        q.single(world).unwrap().display == Display::Flex
+    };
+    let mut seen = Vec::new();
+    for _ in 0..120 {
+        app.update();
+        seen.push((phase(&app), shown_line(&mut app), caption(&mut app)));
+        if phase(&app) == NavPhase::Flying {
+            break;
+        }
+    }
+    let want = reconstruct_text(YearsBp(0.0));
+    assert!(want.contains("today"));
+    assert!(
+        seen.iter().any(|(_, l, _)| l.as_deref() == Some(&want)),
+        "{seen:?}"
+    );
+    // One line at a time: the caption never shows with it, and neither shows once flying.
+    assert!(
+        seen.iter().all(|(_, l, c)| !(l.is_some() && *c)),
+        "{seen:?}"
+    );
+    let (p, l, c) = seen.last().unwrap();
+    assert_eq!((*p, l.as_deref(), *c), (NavPhase::Flying, None, false));
+}
+
 /// A region lost from under the fly (a snapshot change's generation error, the region gone
 /// while flying, emerging, climbing or hopping) comes out over the globe above the fly's place
 /// in it, as a climb does, not over the dive point a continent of hops away (the final review).
