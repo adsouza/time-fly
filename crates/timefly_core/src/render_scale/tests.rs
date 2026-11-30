@@ -301,6 +301,55 @@ fn a_paced_frame_time_recovers_by_probing_and_backs_off_when_probes_fail() {
     assert!(up.iter().all(|(_, c)| c.to > c.from), "{up:?}");
 }
 
+/// Final review Minor 1 (ledger L389): a paced window is judged against the slower of the budget
+/// and the display. A 50 Hz display at the 60 fps budget reads 20 ms at its own pace however
+/// light the scene: that is not over budget (it ratcheted the scale to 0.5), while a frame that
+/// waits two intervals is. A display at or faster than the budget keeps the budget's threshold.
+#[test]
+fn a_paced_window_is_judged_against_the_slower_of_budget_and_display() {
+    let window = |mean_ms: f32, display_ms: Option<f32>| WindowLoad {
+        mean_ms,
+        secs: LOAD_WINDOW_SECS,
+        display_ms,
+        gpu_only: display_ms.is_none(),
+        capped_share: 0.0,
+    };
+    for (mean, display, want) in [
+        (20.0, Some(20.0), false),
+        (DROP_ABOVE_PACED * 20.0 + 0.01, Some(20.0), true),
+        (40.0, Some(20.0), true),
+        (BUDGET, Some(BUDGET), false),
+        (DROP_ABOVE_PACED * BUDGET + 0.01, Some(BUDGET), true),
+        // A faster display: the budget decides.
+        (DROP_ABOVE_PACED * BUDGET + 0.01, Some(1000.0 / 120.0), true),
+        // Unpaced: the display does not enter.
+        (BUDGET + 0.01, None, true),
+    ] {
+        assert_eq!(
+            over_budget(&window(mean, display), BUDGET),
+            want,
+            "{mean} ms on {display:?}"
+        );
+    }
+
+    // At its own pace the 50 Hz display keeps 1.0 for a minute.
+    let display = 20.0;
+    let mut c = RenderScaleController::dynamic();
+    let mut rng = Rng(5);
+    let dt = fixed_dt(display / 1000.0);
+    let held = run(&mut c, 0.0, 60.0, true, &mut rng, dt, |_, _| {
+        Some(FrameLoad::paced(display, display))
+    });
+    assert!(held.is_empty(), "{held:?}");
+    assert_eq!(c.scale(), 1.0);
+    // Two intervals a frame: it drops.
+    let dt = fixed_dt(2.0 * display / 1000.0);
+    let down = run(&mut c, 60.0, 5.0, true, &mut rng, dt, |_, _| {
+        Some(FrameLoad::paced(2.0 * display, display))
+    });
+    assert!(c.scale() < 1.0, "{down:?}");
+}
+
 /// The web's 30 fps budget on a 60 Hz display: paced frames read 16.7 ms, well under the
 /// budget, so the ordinary raise works without probing.
 #[test]
@@ -547,8 +596,10 @@ proptest! {
         prop_assert!(c.at_top());
     }
 
-    /// Slowly varying (correlated) load read three ways: GPU readings, a frame time paced by a
-    /// display at the budget (vsync-quantised), and the web's 30 fps budget on a 60 Hz display.
+    /// Slowly varying (correlated) load read four ways: GPU readings, a frame time paced by a
+    /// display at the budget (vsync-quantised), the web's 30 fps budget on a 60 Hz display, and
+    /// a 50 Hz display slower than the 60 fps budget (final review Minor 1), where a scene that
+    /// fits the display's interval at full scale never leaves 1.0.
     /// After the settle every change is one step (paced and frame-time drops are not aimed;
     /// GPU raises cannot land over the budget) and the scale stays within two adjacent steps of
     /// where it settled: no sawtooth.
@@ -559,12 +610,13 @@ proptest! {
         full in 0.8f32..2.0,
         swing in 0.0f32..0.05,
         period in 5.0f32..30.0,
-        how in 0u8..3,
+        how in 0u8..4,
     ) {
         let (budget, display) = match how {
             0 => (BUDGET, None),
             1 => (BUDGET, Some(BUDGET)),
-            _ => (1000.0 / 30.0, Some(1000.0 / 60.0)),
+            2 => (1000.0 / 30.0, Some(1000.0 / 60.0)),
+            _ => (BUDGET, Some(20.0)),
         };
         let scene = Scene {
             fixed: fixed.min(full * budget),
@@ -604,6 +656,12 @@ proptest! {
             late.iter().copied().reduce(f32::max),
         ) {
             prop_assert!(hi - lo < 2.0 * RENDER_SCALE_STEP + 1e-4, "a sawtooth: {:?}", changes);
+        }
+        // The 50 Hz display: a scene whose every frame fits its interval at full scale (the
+        // swing and the 2 % noise at their worst) is at its own pace, never over budget.
+        if how == 3 && scene.ms(1.0) * (1.0 + swing) * 1.02 <= 20.0 {
+            prop_assert!(changes.is_empty(), "{:?}", changes);
+            prop_assert_eq!(c.scale(), 1.0);
         }
     }
 }

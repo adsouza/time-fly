@@ -114,6 +114,41 @@ fn the_ladder_simplifies_the_noise_first_and_restores_the_scale_first() {
     assert_eq!(seen.noise.len(), 2, "one switch each way: {seen:?}");
 }
 
+/// Final review Minor 1 (ledger L389): a display slower than the budget (50 Hz at the 60 fps
+/// budget) paces every frame at its 20 ms interval however light the scene, and with no GPU
+/// readings that is all the ladder sees. At the display's own pace it is not over budget: the
+/// noise stays at full detail and the scale at 1.0 (it simplified the noise, then ratcheted the
+/// scale down to 0.5). A load over the display's interval still walks down the ladder.
+#[test]
+fn a_slower_display_at_its_own_pace_keeps_full_noise_and_scale() {
+    let display = 20.0;
+    let mut noise = NoiseQuality::default();
+    let mut scale = RenderScale::default();
+    let mut seen = Seen::default();
+    let paced = |noise: &mut NoiseQuality,
+                 scale: &mut RenderScale,
+                 seen: &mut Seen,
+                 real: f32,
+                 secs: f32| {
+        let ms = (real / display).ceil().max(1.0) * display;
+        for _ in 0..(secs * 1000.0 / ms) as u32 {
+            let load = frame_load(&[], None, ms, Some(display));
+            assert_eq!(load, Some(FrameLoad::paced(ms, display)));
+            let step = ladder_step(noise, scale, ms / 1000.0, load, BUDGET);
+            seen.noise.extend(step.noise.map(|s| (0.0, s)));
+            seen.scale.extend(step.scale.map(|c| (0.0, c)));
+        }
+    };
+    paced(&mut noise, &mut scale, &mut seen, LIGHT.ms(1.0, 0.0), 120.0);
+    assert_eq!(noise.reduction(), 0.0, "{seen:?}");
+    assert_eq!(scale.scale(), 1.0, "{seen:?}");
+    assert!(seen.noise.is_empty() && seen.scale.is_empty(), "{seen:?}");
+    // Over the display's interval (every frame waits two): simplified, then scaled down.
+    paced(&mut noise, &mut scale, &mut seen, 1.5 * display, 10.0);
+    assert_eq!(noise.reduction(), 1.0, "{seen:?}");
+    assert!(scale.scale() < 1.0, "{seen:?}");
+}
+
 #[test]
 fn a_pinned_rung_is_skipped_and_the_other_still_adapts() {
     // The noise pinned at full: the scale drops at once.

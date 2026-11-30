@@ -6,9 +6,12 @@
 //! [`RESTORE_BELOW`] × the budget, once the ladder allows it (the render scale is back at 1.0).
 //! A frame time paced by a display whose interval is at least `RESTORE_BELOW` × the budget (60 Hz
 //! vsync at a 60 fps budget) cannot read under it, so there a window at the display's own pace
-//! (within `DROP_ABOVE_PACED` of its interval) counts as fast, as 56 fps did at 60 Hz before. A
-//! faster display (the web's 30 fps budget on 60 Hz, 120 Hz vsync) keeps the dead band: a frame
-//! at the budget is not room to restore (Task 13d fix round 1).
+//! (within `DROP_ABOVE_PACED` of its interval) counts as fast, as 56 fps did at 60 Hz before,
+//! unless the window is over (the simplify test). A display slower than the budget (50 Hz at
+//! 60 fps) at its own pace is not over (`over_budget` judges a paced window against the slower of
+//! the budget and the display), so it keeps full detail. A faster display (the web's 30 fps
+//! budget on 60 Hz, 120 Hz vsync) keeps the dead band: a frame at the budget is not room to
+//! restore (Task 13d fix round 1).
 //!
 //! The web turns it on later than the budget: the shell gives it
 //! [`WEB_NOISE_SIMPLIFY_BELOW_FPS`] (28 fps, the owner's decision of 2026-11-30), so a window
@@ -185,8 +188,11 @@ impl NoiseQuality {
                 // A display at (or near) the budget paces every frame at its interval, so the
                 // frame time cannot read under `RESTORE_BELOW` of the budget: a window at the
                 // display's own pace is the most room it can show.
+                // Never a window that is over, whatever the simplify threshold: a display slower
+                // than the budget (or a shell threshold under its pace) would otherwise count
+                // the same window as slow and fast, and flip every retry.
                 Some(display) if display >= RESTORE_BELOW * budget_ms => {
-                    window.mean_ms <= DROP_ABOVE_PACED * display
+                    window.mean_ms <= DROP_ABOVE_PACED * display && !over
                 }
                 // GPU time, an uncapped frame, or a display faster than that (the web's 30 fps
                 // budget on 60 Hz, 120 Hz natively): the same hysteresis as everywhere.
@@ -307,6 +313,30 @@ mod tests {
 
     fn play(quality: &mut NoiseQuality, frames: usize, fps: f32) {
         play_switches(quality, frames, fps);
+    }
+
+    /// Final review Minor 1 (ledger L389): a 50 Hz display at the 60 fps budget paces every
+    /// frame at 20 ms. At its own pace it is not over budget, so the noise stays at full detail
+    /// (it simplified, then restored "at pace" every retry: on and off all flight). And a window
+    /// over the simplify threshold never counts as room to restore, wherever the threshold sits
+    /// (here a shell threshold of 55 fps, under the display's pace).
+    #[test]
+    fn a_slower_display_at_its_own_pace_keeps_full_detail_and_never_flips() {
+        let at_pace = |_: f32| Some(FrameLoad::paced(20.0, 20.0));
+        let mut quality = NoiseQuality::default();
+        let switches = play_with(&mut quality, 50 * 120, 50.0, at_pace, BUDGET, true);
+        assert!(switches.is_empty(), "{switches:?}");
+        assert_eq!(quality.reduction(), 0.0);
+
+        let mut quality = NoiseQuality::default().with_simplify_below_fps(55.0);
+        let switches = play_with(&mut quality, 50 * 120, 50.0, at_pace, BUDGET, true);
+        assert_eq!(
+            switches.iter().filter(|s| s.reduced).count(),
+            1,
+            "simplifies once and stays: {switches:?}"
+        );
+        assert!(switches.iter().all(|s| s.reduced), "{switches:?}");
+        assert_eq!(quality.reduction(), 1.0);
     }
 
     #[test]

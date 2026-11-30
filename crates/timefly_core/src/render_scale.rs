@@ -11,7 +11,7 @@
 //!
 //! **Down.** A window is over budget when its mean is above [`DROP_ABOVE`] × the budget
 //! ([`DROP_ABOVE_PACED`] for a display-paced frame time, whose vsync jitter sits on the budget
-//! itself: [`over_budget`]). An over-budget score of [`DROP_SECS`] drops the scale (each over-budget
+//! itself, and of the display's interval where that is longer: [`over_budget`]). An over-budget score of [`DROP_SECS`] drops the scale (each over-budget
 //! window adds its length, each other window takes back [`OVER_DECAY`] of its length),
 //! but only while the caller allows it (`may_drop`: the ladder simplifies the terrain noise
 //! first). A drop on GPU readings aims the load at [`DROP_AIM`] × the budget through the pixel
@@ -172,14 +172,15 @@ impl WindowLoad {
 }
 
 /// Whether a window's load is over the budget ([`DROP_ABOVE`], or [`DROP_ABOVE_PACED`] for a
-/// paced frame time): the one test both rungs of the ladder use.
+/// paced frame time): the one test both rungs of the ladder use. A paced window is judged
+/// against the slower of the budget and its display's interval: a display slower than the budget
+/// (50 Hz at a 60 fps budget) reads its own interval however light the scene, and that is not
+/// load (final review Minor 1: it ratcheted the scale to [`RENDER_SCALE_MIN`]).
 pub fn over_budget(window: &WindowLoad, budget_ms: f32) -> bool {
-    let share = if window.paced() {
-        DROP_ABOVE_PACED
-    } else {
-        DROP_ABOVE
-    };
-    window.mean_ms > share * budget_ms
+    match window.display_ms {
+        Some(display) => window.mean_ms > DROP_ABOVE_PACED * budget_ms.max(display),
+        None => window.mean_ms > DROP_ABOVE * budget_ms,
+    }
 }
 
 /// Averages frame loads over [`LOAD_WINDOW_SECS`] windows.
