@@ -1177,6 +1177,8 @@ impl<F: CoarseField> Sampler<'_, F> {
         let h0 = coastline_clamp(coarse.elevation_m + detail, c);
         let h0 = if h0.is_finite() { h0 } else { -1.0 };
         let below_sea = c.iter().any(|&x| x < 0.0);
+        // The ground before any river's carve.
+        let mut ground = h0;
         let mut carved = Carved {
             dir,
             h: h0,
@@ -1196,6 +1198,7 @@ impl<F: CoarseField> Sampler<'_, F> {
                 h1 = water::dam_m(h1, &lake);
                 carved.lake = None;
             }
+            ground = h1;
             let (h, hit) = match &self.rivers[kind.index()] {
                 Some(rivers) => {
                     let t = rivers.texel(dir, h1, layer.texel_m);
@@ -1209,6 +1212,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         }
         let water = water::choose_water(
             carved.h as f32,
+            ground as f32,
             carved.sea,
             carved.lake.as_ref(),
             carved.hit.as_ref(),

@@ -22,6 +22,7 @@ frame is tied to texel values. Images are in `defects/`.
 | D | Kanto: tan bands along rivers and coast | The beach rule paints all land under ~9 m, not the coast | Yes (M2 rule, unchanged) | **Fixed**: the shore flag needs the sea; tests, render |
 | E | Kanto: small blocky lakes in the bands | Sea-level water in the Tone lowlands decided per hydro tap / lake-map cell | Mixed (DEM-sign rule) | Diagnosed; known follow-up |
 | F | Phoenix: teal blocky patches at the horizon | Mogollon Rim forest canopy colour on 1.85 km Köppen cells | Yes | Confirmed not water |
+| H | Panama 3 Ma (2026-11-28 shots): rows of brown dashes on the sea beyond river mouths | River levels above the sea past the coast (offshore ocean node); the yield rule keeps only texels the centreline passes near | No (rivers milestone) | **Fixed**: past the coast the sea takes the river; tests RED → GREEN, renders |
 | G | Slow rivers read maroon from altitude | `RIVER_SILTY` is a fixed brown, sRGB (0.36, 0.30, 0.20) | No (design choice) | Owner's call |
 | — | Sri Lanka, Volga delta, Baikal patches, Mega-Chad shore, Andes terraces | Not investigated in this pass | — | Open |
 
@@ -226,6 +227,53 @@ The Mogollon Rim's forest, drawn as canopy colour on the 1.85 km Köppen cells.
 as the speed falls below `SILT_SPEED_MPS`; from altitude a narrow silty river reads as a dark
 red-brown line. A lighter, greyer silt, or a blend toward the sky's reflection with distance,
 would read as water. An art decision.
+
+## H. Panama at 3 Ma: river dashes on the sea (fixed)
+
+**Shots (2026-11-28, build `f9348bd`, unchanged on `59e98ae`):** `…_9.035N_79.252W_23371m_…`,
+`…_9.043N_79.195W_17210m_…`, `…_8.898N_79.129W_5713m_…`. Rivers cross the isthmus and carry on
+past the coast as evenly spaced short brown dashes on the open sea.
+
+**Diagnosis** (`panama_sea_dashes_dump` in `timefly_core/tests/real_bake_region.rs`: the 3 Ma pass
+and the shots' region and seed over the real bake):
+
+1. *Levels above the sea past the coast.* A segment's bed is lerped from its node's bed to 0 m
+   at its ocean node. At 3 Ma the lattice is n = 180 (about 55 km), so the ocean node can lie
+   tens of km offshore. River 5942 (in the shots, node bed 4.9 m) holds levels 0.5–0.7 m over
+   sea floor down to −39 m; river 5941 (node bed 186 m) holds 107 m → 0.5 m over sea floor
+   from −10 m to −954 m. 126 inner texels held river water over sea floor below −2 m.
+2. *Why dashes, not a line.* `choose_water` lets a river beat higher-than-ground standing water
+   only where its ribbon is positive (the texel's centre inside the river). On land nothing
+   competes, so every footprint texel is a river texel and the shader rebuilds the 68 m river
+   from their offsets. Over the sea the off-centre footprint texels go to the sea, so only
+   texels the centreline passes within 34 m of survive: runs of three rows every twelve (rows
+   436–438, 448–450, 460–462 as the course drifts about 24 m a row across columns 688 → 686 at
+   293 m texels). Each run draws as a dash.
+
+**Fix.** A river is no water candidate where the sea is one and the texel's ground before the
+river's carve (`h1`) lies below 0 m: past the drawn coast its water is the sea's. Using `h1`
+rather than the carved height keeps rivers whose channels are cut below 0 m into land at their
+mouths. No shader change; the region heights are unchanged (the carve never raised sea floor).
+
+**Not fixed: perched levels near mouths.** The same lerp keeps levels well above the coast on
+land (river 5941 reaches the coast at about 107 m), where the bank rule raises the ground beside
+the channel. Lerping the bed to 0 m at the coarse coast (the first sub-point whose floor is
+below 0) instead of the ocean node would address that; it changes the beds and the region-
+agreement rules, so it is left as a follow-up.
+
+**Tests.** `a_river_draws_no_water_over_the_open_sea`: a pass on an n = 180 lattice over a wet
+coastal plain folded into a V, so one large river runs into a sea floor falling 2% offshore. It
+asserts the hazard (sub-points above the sea over floor below −20 m), that no river texel lies
+deeper than any channel, and that river texels still meet the sea. RED: 59 river texels at
+level 6.7 m over sea floor −51 m. `the_highest_water_wins_with_the_stated_ties` adds the rule's
+cases: over sea floor the sea wins even inside the ribbon; a channel cut below 0 m into land
+keeps its river; so does sea floor with no sea candidate. All `timefly_core` tests pass; clippy
+is clean. After the fix the dump finds 0 river texels over sea floor.
+
+**Renders** (`region_tour --from-shot`, before = `59e98ae`, after = this fix; top before,
+bottom after): `defects/panama-dashes-23km.jpg`, `defects/panama-dashes-17km.jpg`: the dashes
+are gone and the rivers still run to the coastline. `defects/panama-dashes-6km.jpg`: the river
+meets the coast as before; the small brown smear past the mouth is gone.
 
 ## Not investigated in this pass
 
