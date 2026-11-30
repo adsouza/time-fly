@@ -725,3 +725,73 @@ plus the mips' own vectors:
 - after: within 7.0 MB (GREEN).
 
 The texture's contents are unchanged, byte for byte.
+
+## Task 13c: a depth prepass for the plants (ruling R13-4)
+
+**Method.** As above: `region_tour <out> 2560x1440 <place> <prefix> skimtime <AGL> --offscreen`,
+release, 30 s timed, the same asset root, Apple M4. One variant per scratch build, copied out and
+told apart by its stamped `git_sha` label in the session file. A frame median is GPU-bound wherever
+the GPU timer reads "no readings"; where it has readings the GPU median is given. **Offscreen GPU
+medians drift by up to 1.4 ms between sessions on the same binary** (ice-age 20 m read 14.22 and
+12.78 ms ten minutes apart), so the gate runs below are interleaved: old build, then new, per site.
+
+### Candidates (frame medians, ms; Amazon)
+
+| Candidate | 20 m | 40 m | 60 m | 100 m |
+|---|---|---|---|---|
+| Baseline (`3fcf501`) | 25.08 | 27.17 | 27.70 | 22.12 |
+| **B1**: foliage twin entities, depth only in the opaque phase, then foliage at `Equal` | 27.44 | 22.24 (GPU 20.32) | 23.85 (GPU 21.35) | 24.63 (GPU 17.83) |
+| **E1**: B1 with the twins in the alpha-mask phase (after the terrain) | 27.13 | — | 27.57 | — |
+| **A**: Bevy's camera `DepthPrepass`, only the plants drawn in it, foliage at `Equal` | **22.98** | **19.66** | **21.35** | **19.24** |
+
+- **B1 is CPU-bound.** Its 14,000 extra entities cost about 5 ms of CPU a frame: at 640 × 360 the
+  old build is display-paced (16.68 ms, GPU 10.41) and B1 reads 21.94 ms with GPU 5.85. A stays
+  display-paced there (GPU 6.34).
+- **The win is the ground, not the leaves' overdraw.** E1, the same depth draws placed after the
+  terrain, gains nothing. Rasterising every card layer a second time costs about what shading only
+  the nearest layer saves on this tile-based GPU. What pays is the canopy's depth being down
+  before the terrain, so the ground under it fails the depth test before its shader runs. B1 got
+  that order only by pipeline-id luck (Bevy sorts opaque bins by pipeline); Bevy's camera prepass
+  guarantees it.
+- **What is left after A** (A-based diagnostic builds, Amazon 20 / 60 m): flat-coloured foliage
+  20.56 / 18.26; no foliage main pass at all (prepass only) GPU 16.35 / 16.83. So foliage's main
+  pass costs 1.4–4.2 ms of raster for every layer and 2.4–3.1 ms of shading for the visible one.
+  Neither goes without changing the picture.
+- **Tried and dropped:** a prepass vertex stage without unused outputs (23.02 / 20.92 at 20 / 60
+  m, noise); trees only in the prepass, shrubs and ground plants in one pass as before (no better
+  than A within noise, ice-age 20 m GPU 13.80 and 13.49 against the empty-prepass build's 13.81 and
+  13.38).
+
+### The gate (interleaved runs; frame medians, GPU medians where read)
+
+| Place, height | Old build | New build | Change |
+|---|---|---|---|
+| Amazon 20 m (two rounds) | 24.97, 25.01 | **23.08, 23.56** | −1.7 |
+| Amazon 40 m | 28.35, 28.00 | **20.82, 20.63** | −7.5 |
+| Amazon 60 m | 28.81, 29.30 | **21.71, 21.68** | −7.4 |
+| Amazon 100 m | 22.45, 22.49 | **19.22, 19.23** | −3.2 |
+| Boreal 2 m | GPU 13.09 | GPU 12.42 | −0.7 |
+| Boreal 20 m | GPU 14.09 | GPU 13.60 | −0.5 |
+| Sonoran 2 m (dunes, GPU-bound) | 20.22 | 20.69 | +0.5 |
+| Sonoran 20 m (dunes, GPU-bound) | 22.89 | 23.52 | +0.6 |
+| Alps 2 m | GPU 13.90 | GPU 14.44 | +0.5 |
+| Alps 20 m | GPU 15.07 | GPU 15.72 | +0.7 |
+| Carboniferous 2 m | GPU 13.24 | GPU 13.63 | +0.4 |
+| Carboniferous 20 m | GPU 13.12 | GPU 14.10 | +1.0 |
+| Ice-age Europe 2 m | GPU 12.82 | GPU 13.30 | +0.5 |
+| Ice-age Europe 20 m | GPU 12.68 | GPU 13.43 | +0.8 |
+| Panama 300 m | GPU 12.25 | GPU 11.86 | −0.4 |
+
+- **The Amazon gate (≤ 16.67 ms at 20–100 m) is not met:** 19.2–23.6 ms, against 25.0–29.3
+  before. Every height gains 1.7–7.5 ms.
+- **Elsewhere:** the forests gain a little. Sites with few trees pay about 0.4–1.0 ms, the prepass
+  pass's own cost (a 4× MSAA depth stored, copied for the bindings, and loaded again by the main
+  pass). Every one of them stays under 16.67 ms except the Sonoran, which was already over on its
+  dunes.
+- **Memory:** Bevy keeps that copy of the depth: one more 4× MSAA `Depth32Float` texture at the
+  window's size (59 MB at 2560 × 1440).
+- **Renders** (`renders/t13c-{amazon-20m,amazon-60m,boreal-2m}-{before,after}.png`, 1280 × 720,
+  `shaded`): no holes or halos. Pixel differences are the size of the old build's run-to-run
+  differences (sway and frame timing): at 60 m 1.08% of pixels differ by more than 8 levels
+  against 0.61% between two old-build runs; at 20 m 1.69% against 8.52%; boreal 2 m 0.07%
+  against 0.11%. The 20 m shot puts the static camera inside a crown, as Task 13's did.

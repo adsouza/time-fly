@@ -12,15 +12,27 @@
 // render origin), then the curvature drop d² / 2R for the horizontal distance d from the camera,
 // as scatter.wesl drops the boulders. Bevy's visibility-range dither level is taken at the
 // instance's origin when the pipeline crossfades (VISIBILITY_RANGE_DITHER: a pool with a dithered
-// ScatterRange). The plants draw only in the main pass (no shadows, no prepass).
+// ScatterRange). No shadows. The position is `@invariant`: plants draw twice (below), and the
+// two pipelines' depths must agree to the bit.
 //
-// Fragment: Bevy's LOD dither first (as StandardMaterial's fragment applies it). Then, in the
-// alpha-masked (foliage) pipeline only, foliage's coverage: a leaf card's soft painted silhouette
+// The region camera's depth prepass (M4 Task 13c: Bevy's `DepthPrepass`, in which only plants
+// draw; PREPASS_PIPELINE) writes every plant's depth before the main pass: Bevy's LOD dither,
+// then `plant_samples`, the samples the fragment covers, as its sample mask. So the terrain and
+// everything else behind the canopy fail the main pass's depth test before they shade. Then the
+// main pass:
+// - the trunks (opaque): Bevy's LOD dither, then the thinning dither discards whole fragments,
+//   as in the prepass, at the same depth;
+// - foliage (PLANT_PREPASSED): no discard and no sample mask, depth test `Equal` and no depth
+//   write, so it shades exactly the samples the prepass wrote, and only the nearest layer of
+//   leaves: hidden layers fail the test before their fragment runs.
+//
+// `plant_samples`: for foliage, its coverage, a leaf card's soft painted silhouette
 // (`card_coverage`), all of it for other foliage, times the fade near the camera (look.fade:
 // fragments within 0.3 m are gone, whole from 1.5 m) and along the line from the camera toward
 // the fly (ruling R7-1, `view_capsule_fade`: within 0.6 m of it gone, whole from 0.9 m, ending
-// 0.15 m short of the fly), written as a dithered sample mask over
-// PLANT_SAMPLES (the foam collars' alpha-to-coverage by hand: no sorting). The colour: bark and
+// 0.15 m short of the fly), dithered over PLANT_SAMPLES samples (the foam collars'
+// alpha-to-coverage by hand: no sorting); for other parts, all or none by the thinning dither.
+// The colour: bark and
 // caps fixed, rock from the palette's rock texel, everything else its canopy texel, at
 // (biome × 3 + kind, era); turned about the grey axis and brightened or darkened by the seed
 // (look.light.yz); bark, rock and grass darkened toward their base. Bevy's PBR lighting with
@@ -29,14 +41,25 @@
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::mesh_functions::get_visibility_range_dither_level;
-import bevy_pbr::render::mesh_view_bindings::{view, globals};
+import bevy_pbr::render::mesh_view_bindings::view;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import package::view_capsule::view_capsule_fade;
-import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
-import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
+// The main pass: the mesh view bindings' globals, and Bevy's PBR path.
+@if(!PREPASS_PIPELINE)
+import bevy_pbr::render::mesh_view_bindings::globals;
+@if(!PREPASS_PIPELINE)
+import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
+@if(!PREPASS_PIPELINE)
+import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
+@if(!PREPASS_PIPELINE)
 import bevy_pbr::render::forward_io::VertexOutput;
+// The prepass: its view layout has the globals at binding 1 (`bevy_pbr::prepass`).
+@if(PREPASS_PIPELINE)
+import bevy_render::globals::Globals;
+@if(PREPASS_PIPELINE)
+@group(0) @binding(1) var<uniform> globals: Globals;
 
 const TAU: f32 = 6.2831855;
 
@@ -95,12 +118,13 @@ const THIN_SALT: u32 = 0x7a1c3e95u;
 // (the region camera's MSAA; with fewer, the extra bits are ignored).
 const PLANT_SAMPLES: u32 = 4u;
 
-// Whether this pipeline is the alpha-masked (foliage) one: only it discards for coverage, so the
-// opaque trunks keep early depth.
-@if(MAY_DISCARD)
-const MASKED: bool = true;
-@if(!MAY_DISCARD)
-const MASKED: bool = false;
+// Whether this pipeline is foliage's main pass, drawn after the prepass with depth test `Equal`:
+// it neither discards nor writes a sample mask (the depth test keeps the prepass's samples), so
+// hidden layers are rejected before shading.
+@if(PLANT_PREPASSED)
+const PREPASSED: bool = true;
+@if(!PLANT_PREPASSED)
+const PREPASSED: bool = false;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -111,7 +135,9 @@ struct Vertex {
 }
 
 struct PlantVertexOutput {
-    @builtin(position) position: vec4<f32>,
+    // Invariant: the prepass and the main pass must compute the same depth, to the bit, for
+    // foliage's `Equal` test.
+    @builtin(position) @invariant position: vec4<f32>,
     @location(0) world_position: vec4<f32>,
     @location(1) world_normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
@@ -129,9 +155,16 @@ struct PlantVertexOutput {
     @location(9) @interpolate(flat) distance: f32,
 }
 
-// The fragment's output: the colour, and the samples it covers (foliage's coverage).
+// The main pass's output: the colour, and for the trunks the samples it covers (all, or none
+// by discarding). Foliage's writes no mask: its depth test keeps the prepass's samples.
 struct PlantFragmentOutput {
     @location(0) color: vec4<f32>,
+    @if(!PLANT_PREPASSED)
+    @builtin(sample_mask) mask: u32,
+}
+
+// The prepass's output: the samples the fragment covers, depth only.
+struct PlantPrepassOutput {
     @builtin(sample_mask) mask: u32,
 }
 
@@ -230,6 +263,39 @@ fn pixel_dither(xy: vec2<f32>) -> f32 {
     return fract(52.982919 * fract(dot(xy, vec2<f32>(0.06711056, 0.00583715))));
 }
 
+// `plant_samples` in plants/material.rs: the samples a plant fragment covers (bit i for sample
+// i; 0: none), after Bevy's LOD dither. For a foliage part of the plant of seed `seed`
+// at `p` (render space), seen from `eye`, with its leaf-card flag `card`, card `uv` and the
+// instance's thinning `thin_fade`: its coverage (`card_coverage` on cards, times the fade near
+// the camera over `fade.xy` and the view capsule over `fade.zw` toward the fly at `capsule.xyz`,
+// `capsule.w` short of it, times `thin_fade`) dithered over PLANT_SAMPLES by the pixel at `frag`;
+// any other part, every sample or none, by the same dither against `thin_fade`. The depth
+// prepass writes depth to exactly these samples (M4 Task 13c).
+fn plant_samples(
+    part: u32,
+    card: f32,
+    uv: vec2<f32>,
+    seed: u32,
+    thin_fade: f32,
+    p: vec3<f32>,
+    eye: vec3<f32>,
+    frag: vec2<f32>,
+    fade: vec4<f32>,
+    capsule: vec4<f32>,
+) -> u32 {
+    let dither = pixel_dither(frag);
+    if !is_foliage(part) {
+        return select(0u, 0xFFFFFFFFu, dither < thin_fade);
+    }
+    let distance = length(p - eye);
+    let shape = select(1.0, card_coverage(uv, seed), card > 0.5);
+    let near = smoothstep(fade.x, fade.y, distance);
+    let line = view_capsule_fade(p, eye, capsule.xyz, fade.zw, capsule.w);
+    let coverage = shape * near * line * thin_fade;
+    let n = u32(floor(coverage * f32(PLANT_SAMPLES) + dither));
+    return (1u << min(n, 31u)) - 1u;
+}
+
 // `colour` turned by `angle` radians about the grey axis (Rodrigues' rotation).
 fn turn_hue(colour: vec3<f32>, angle: f32) -> vec3<f32> {
     let k = vec3<f32>(0.57735027);
@@ -257,36 +323,49 @@ fn base_shade(y: f32) -> f32 {
     return mix(BASE_SHADE, 1.0, smoothstep(0.0, BASE_SHADE_HEIGHT, y));
 }
 
+// The depth prepass (M4 Task 13c): Bevy's LOD dither (as StandardMaterial's fragment applies
+// it), then the samples `plant_samples` keeps.
+@if(PREPASS_PIPELINE)
+@fragment
+fn fragment(in: PlantVertexOutput) -> PlantPrepassOutput {
+    @if(VISIBILITY_RANGE_DITHER)
+    visibility_range_dither(in.position, in.visibility_range_dither);
+    let seed = get_tag(in.instance_index) & 0xFFFFFFu;
+    let mask = plant_samples(
+        in.part,
+        in.card,
+        in.uv,
+        seed,
+        in.fade,
+        in.world_position.xyz,
+        view.world_position,
+        in.position.xy,
+        look.fade,
+        look.view,
+    );
+    if mask == 0u {
+        discard;
+    }
+    var out: PlantPrepassOutput;
+    out.mask = mask;
+    return out;
+}
+
+// The main pass.
+@if(!PREPASS_PIPELINE)
 @fragment
 fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> PlantFragmentOutput {
-    @if(VISIBILITY_RANGE_DITHER)
+    // Bevy's LOD dither, as in the prepass, but not in foliage's pass: its depth test already
+    // keeps only the samples the prepass drew.
+    @if(VISIBILITY_RANGE_DITHER && !PLANT_PREPASSED)
     visibility_range_dither(in.position, in.visibility_range_dither);
     let tag = get_tag(in.instance_index);
     let biome = min(tag >> 27u, 11u);
     let era = min((tag >> 24u) & 7u, 5u);
     let seed = tag & 0xFFFFFFu;
-    var mask = 0xFFFFFFFFu;
-    // Thinned or capped out: dithered away whole (foliage through its coverage below).
-    if !(MASKED && is_foliage(in.part)) && pixel_dither(in.position.xy) >= in.fade {
+    // The trunks: thinned or capped out, dithered away whole, as in the prepass.
+    if !PREPASSED && pixel_dither(in.position.xy) >= in.fade {
         discard;
-    }
-    if MASKED && is_foliage(in.part) {
-        let distance = length(in.world_position.xyz - view.world_position);
-        let shape = select(1.0, card_coverage(in.uv, seed), in.card > 0.5);
-        let near = smoothstep(look.fade.x, look.fade.y, distance);
-        let line = view_capsule_fade(
-            in.world_position.xyz,
-            view.world_position,
-            look.view.xyz,
-            look.fade.zw,
-            look.view.w,
-        );
-        let coverage = shape * near * line * in.fade;
-        let n = u32(floor(coverage * f32(PLANT_SAMPLES) + pixel_dither(in.position.xy)));
-        if n == 0u {
-            discard;
-        }
-        mask = (1u << min(n, 31u)) - 1u;
     }
     let hue = signed_unit(seed) * look.light.y;
     let value = 1.0 + signed_unit(seed ^ 0x9E3779u) * look.light.z;
@@ -325,6 +404,7 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);
     var out: PlantFragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
-    out.mask = mask;
+    @if(!PLANT_PREPASSED)
+    out.mask = 0xFFFFFFFFu;
     return out;
 }

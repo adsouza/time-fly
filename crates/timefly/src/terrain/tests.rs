@@ -1527,3 +1527,54 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
     let params = TerrainParams::new(&grid, &LodSettings::region());
     assert_eq!(f64::from(params.lattice[2]), R_M);
 }
+
+/// M4 Task 13c: the region camera runs a depth prepass, and only the plants draw in it: every
+/// other material the region camera draws opts out (the terrain still casts shadows through its
+/// prepass shader), so the prepass costs only the plants' depth, and the ground and everything
+/// else behind the canopy fail the main pass's depth test before shading. The plants draw in the
+/// prepass and the main pass as the same entities (one slot entity, one material), so the two
+/// passes draw the same instances with the same visibility.
+#[test]
+fn the_region_camera_prepasses_only_the_plants() {
+    use bevy::core_pipeline::prepass::DepthPrepass;
+    use bevy::pbr::Material;
+    let mut app = pool_app();
+    enter(&mut app, &grid());
+    app.update();
+    let world = app.world_mut();
+    let mut q = world.query_filtered::<Has<DepthPrepass>, With<RegionCamera>>();
+    assert!(
+        q.single(world).expect("one region camera"),
+        "no depth prepass"
+    );
+    // The globe's camera has none.
+    let mut g = world.query_filtered::<Has<DepthPrepass>, With<GlobeCamera>>();
+    assert!(!g.single(world).unwrap());
+    assert!(<crate::plants::PlantMaterial as Material>::enable_prepass());
+    assert!(!<TerrainMaterial as Material>::enable_prepass());
+    assert!(<TerrainMaterial as Material>::enable_shadows());
+    for (name, prepass) in [
+        (
+            "water",
+            <crate::water::WaterMaterial as Material>::enable_prepass(),
+        ),
+        (
+            "scatter",
+            <crate::scatter::ScatterMaterial as Material>::enable_prepass(),
+        ),
+        (
+            "dragonfly",
+            <crate::creature::DragonflyMaterial as Material>::enable_prepass(),
+        ),
+        (
+            "sky",
+            <crate::sky::SkyMaterial as Material>::enable_prepass(),
+        ),
+        (
+            "cloud",
+            <crate::cloud::CloudMaterial as Material>::enable_prepass(),
+        ),
+    ] {
+        assert!(!prepass, "{name} draws in the region camera's prepass");
+    }
+}

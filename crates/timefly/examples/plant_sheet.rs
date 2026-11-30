@@ -300,6 +300,8 @@ fn main() -> Result<(), String> {
     let camera = world
         .spawn((
             Camera3d::default(),
+            // Foliage draws over its depth prepass, as on the region camera (M4 Task 13c).
+            bevy::core_pipeline::prepass::DepthPrepass,
             Camera {
                 clear_color: ClearColorConfig::Custom(REGION_SKY),
                 ..default()

@@ -727,6 +727,12 @@ impl MaterialExtension for TerrainExtension {
     fn deferred_vertex_shader() -> ShaderRef {
         TERRAIN_PREPASS_SHADER.into()
     }
+
+    // The region camera's depth prepass is the plants' (M4 Task 13c): the terrain draws its
+    // depth in the main pass only. Its prepass shader still draws the sun's shadow maps.
+    fn enable_prepass() -> bool {
+        false
+    }
 }
 
 /// Adds the shared noise module (`noise.wesl`), which the terrain, the sea and the cloud import.

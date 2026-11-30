@@ -49,7 +49,9 @@
 //!   them: `plant_card_mesh` (the plants' vertex layout) with each of `plant_material`'s
 //!   surfaces over the warm-up's palette, a `MeshTag`, and a dithered `VisibilityRange`
 //!   ([`PLANT_WARMUP_RANGE`]): every plant pool's range is dithered, which is a key bit
-//!   (`VISIBILITY_RANGE_DITHER`), and this one draws them from the warm-up camera.
+//!   (`VISIBILITY_RANGE_DITHER`), and this one draws them from the warm-up camera. The camera's
+//!   parts are the region camera's, its depth prepass included (M4 Task 13c), so the plants'
+//!   prepass pipelines warm too, and every main-pass pipeline has the prepass's key.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
@@ -884,6 +886,13 @@ mod tests {
         let (entities, camera) = (warmup.entities.clone(), warmup.camera);
         let world = app.world_mut();
         let eye = world.get::<Transform>(camera).unwrap().translation;
+        // The region camera's depth prepass (M4 Task 13c): the plants' prepass pipelines warm,
+        // and every main-pass pipeline has the prepass's key.
+        assert!(
+            world
+                .get::<bevy::core_pipeline::prepass::DepthPrepass>(camera)
+                .is_some()
+        );
         let mut plants = world.query::<(
             Entity,
             &Mesh3d,

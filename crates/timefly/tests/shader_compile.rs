@@ -270,8 +270,10 @@ fn a_broken_shader_fails_the_compile_check() {
 
 /// The plants' shader (M4 Task 7) is checked with the pipelines it really has: the plants'
 /// vertex layout (UVs and colours), Bevy's LOD crossfade (`VISIBILITY_RANGE_DITHER`, every plant
-/// pool's range is dithered), and both surfaces, the opaque trunks and the alpha-masked foliage
-/// (`MAY_DISCARD`).
+/// pool's range is dithered), both surfaces, the opaque trunks and the alpha-masked foliage
+/// (`MAY_DISCARD`), and since M4 Task 13c the region camera's depth prepass: both surfaces'
+/// prepass pipelines (`PREPASS_PIPELINE`), and foliage's main pass, whose fragment stage tests
+/// the prepass's depth without discarding (`PLANT_PREPASSED`, no `MAY_DISCARD`).
 #[test]
 fn the_plant_shader_has_variant_lines() {
     let has = |defs: &[ShaderDefVal], name: &str| {
@@ -293,7 +295,7 @@ fn the_plant_shader_has_variant_lines() {
             "VERTEX_UVS",
             "VERTEX_UVS_A",
             "VERTEX_COLORS",
-            "VERTEX_NORMALS",
+            "DEPTH_PREPASS",
         ] {
             assert!(
                 has(defs, name),
@@ -301,11 +303,28 @@ fn the_plant_shader_has_variant_lines() {
             );
         }
     }
-    let masked = plants.iter().filter(|d| has(d, "MAY_DISCARD")).count();
+    let (prepass, main): (Vec<_>, Vec<_>) = plants.iter().partition(|d| has(d, "PREPASS_PIPELINE"));
+    let count =
+        |set: &[&Vec<ShaderDefVal>], name: &str| set.iter().filter(|d| has(d, name)).count();
     assert_eq!(
-        (masked, plants.len() - masked),
-        (1, 1),
-        "one foliage and one trunk variant"
+        (prepass.len(), count(&prepass, "MAY_DISCARD")),
+        (2, 1),
+        "a foliage and a trunk prepass variant"
+    );
+    assert_eq!(
+        main.len(),
+        3,
+        "the trunks', foliage's vertex and fragment stages"
+    );
+    assert_eq!(count(&main, "MAY_DISCARD"), 1, "foliage's vertex stage");
+    assert_eq!(
+        count(&main, "PLANT_PREPASSED"),
+        1,
+        "foliage's fragment stage"
+    );
+    assert!(
+        main.iter()
+            .all(|d| !(has(d, "PLANT_PREPASSED") && has(d, "MAY_DISCARD")))
     );
 }
 

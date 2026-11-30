@@ -14,6 +14,7 @@
 
 use bevy::camera::Exposure;
 use bevy::camera::visibility::RenderLayers;
+use bevy::core_pipeline::prepass::DepthPrepass;
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::light::cluster::ClusterConfig;
 use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder};
@@ -230,6 +231,9 @@ pub(super) fn region_camera() -> Camera {
 pub(super) fn region_camera_parts(grid: &RegionGrid) -> impl Bundle {
     (
         Camera3d::default(),
+        // The plants' depth prepass (M4 Task 13c): only plants draw in it, so the canopy's depth
+        // is down before the main pass and the ground under it fails the depth test unshaded.
+        DepthPrepass,
         // No clustered lights in a region (one directional sun); on WebGPU Bevy 0.20 re-creates
         // the cluster buffers every frame and they are never destroyed (ruling R28).
         ClusterConfig::None,
