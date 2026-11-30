@@ -6,17 +6,27 @@ This page is for the owner's Chrome run. The in-app browser pane throttles
 
 ## The build
 
-`web-release` (wasm32, no features: system spans off, ruling R29) of commit `fe6d9ff`
-("feat: a low-flight bench through six biomes and eras"), built 2026-11-30:
+The coordinator builds the web package at handover and names the **handover commit** in the
+handover message. Build it yourself the same way if you need to.
 
-- `timefly-task13.wasm`, 75,497,477 bytes, sha256
-  `bab46ead6ba056af1692091b0153d3f80a0ba8b17f52233224e1a12621d2b808`.
-- `grep -a -c 'low-flight bench'` and `grep -a -c 'time-boxed steps on the main thread'` each
-  find 1. Both strings are new in this task, so the build is this branch's.
-- It lives in the session scratch folder (below). If that folder has been cleared, rebuild it:
-  `cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly` from the
-  m4 worktree, with `CARGO_TARGET_DIR=/Users/adsouza/Code/time-fly/target`. The wasm lands in
-  `target/wasm32-unknown-unknown/web-release/timefly.wasm`.
+From the repository root, checked out at the handover commit, with the toolchain on the `PATH`
+(`PATH="/opt/homebrew/opt/rustup/bin:$PATH"`):
+
+```sh
+git rev-parse --short HEAD          # must print the handover commit
+touch crates/timefly/src/lib.rs crates/timefly_core/src/lib.rs   # so the build stamps this commit
+cargo build --locked --profile web-release --target wasm32-unknown-unknown -p timefly
+```
+
+- `web-release` builds wasm32 with no features, so system spans are off (ruling R29).
+- The wasm lands in `<target dir>/wasm32-unknown-unknown/web-release/timefly.wasm`. The target dir
+  is `target/` at the repository root, or `$CARGO_TARGET_DIR` if that is set.
+
+**The check that the build is the right one.** Every block and summary the bench prints starts
+with a header whose `build:` line names the commit it was built from: the first item in its
+brackets, `build: <version> (<sha>, …)`. **That SHA must equal the handover
+commit.** No string in the binary tells one build of this branch from the next, so the SHA is
+the check. If it differs, stop and rebuild.
 
 ## Before the run
 
@@ -27,13 +37,20 @@ This page is for the owner's Chrome run. The in-app browser pane throttles
 
 ## Serve it
 
-`wasm-server-runner` serves the wasm and the `./assets` folder of the directory it is started
-from. The scratch root's `assets/` links `data` to the main checkout's data and `shaders` and
-`credits.txt` to the m4 worktree:
+`wasm-server-runner` serves the wasm, and the `./assets` folder of the directory it is started
+in. Start it in `crates/timefly`, whose `assets/` holds `shaders`, `credits.txt` and `data`:
 
 ```sh
-cd /private/tmp/claude-501/-Users-adsouza-Code-time-fly/a7405f68-e401-4181-a62c-2802b62bbe42/scratchpad/m4-root
-wasm-server-runner /private/tmp/claude-501/-Users-adsouza-Code-time-fly/a7405f68-e401-4181-a62c-2802b62bbe42/scratchpad/t13bench/timefly-task13.wasm
+cd crates/timefly
+wasm-server-runner ../../target/wasm32-unknown-unknown/web-release/timefly.wasm
+# with CARGO_TARGET_DIR set: wasm-server-runner "$CARGO_TARGET_DIR/wasm32-unknown-unknown/web-release/timefly.wasm"
+```
+
+`assets/data` (the globe, tile and climate data) is only in the main checkout. In any other
+checkout, a git worktree for example, link it in first:
+
+```sh
+ln -s <main checkout>/crates/timefly/assets/data crates/timefly/assets/data
 ```
 
 It prints `http://127.0.0.1:1334`. Leave it running.
@@ -120,30 +137,35 @@ that the main pass draws. Task 13's native runs were taken unattended, with the 
 the session's window: every region read a GPU frame time of about 1.5 ms (no main pass), so their
 frame-rate verdicts are CPU and pacing only. Please run these two while you are at the machine.
 
-**Build** (the m4 worktree; about 4 minutes; `release` is what the benches have always used):
+**Build** at the handover commit, from the repository root (about 4 minutes; `release` is what
+the benches have always used):
 
 ```sh
-cd /Users/adsouza/Code/time-fly/.superpowers/worktrees/m4
-export PATH="/opt/homebrew/opt/rustup/bin:$PATH" CARGO_TARGET_DIR=/Users/adsouza/Code/time-fly/target
+git rev-parse --short HEAD          # must print the handover commit
+touch crates/timefly/src/lib.rs crates/timefly_core/src/lib.rs   # so the build stamps this commit
 cargo build --locked --release -p timefly
-cp "$CARGO_TARGET_DIR/release/timefly" /tmp/timefly-m4
-grep -a -c 'low-flight bench' /tmp/timefly-m4   # must print 1
 ```
 
-**Run** each from Terminal, with the 4K monitor attached if you can (Task 2's numbers are at
-2560 × 1440 on it):
+The binary lands in `<target dir>/release/timefly` (the target dir is `target/` at the repository
+root, or `$CARGO_TARGET_DIR`).
+
+**Run** each from Terminal, from the repository root, with the 4K monitor attached if you can
+(Task 2's numbers are at 2560 × 1440 on it). `BEVY_ASSET_ROOT=crates/timefly` makes the game read
+`crates/timefly/assets/`. In a checkout without `assets/data`, link it in first, as in "Serve it"
+above.
 
 ```sh
-ROOT=/private/tmp/claude-501/-Users-adsouza-Code-time-fly/a7405f68-e401-4181-a62c-2802b62bbe42/scratchpad/m4-root
-TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=$ROOT \
-  /tmp/timefly-m4 --low-flight-bench --keep-going --target-fps 60 --window 2560x1440 | tee /tmp/low-flight.txt
-TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=$ROOT \
-  /tmp/timefly-m4 --region-bench --keep-going --target-fps 60 --window 2560x1440 | tee /tmp/region.txt
+TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=crates/timefly \
+  target/release/timefly --low-flight-bench --keep-going --target-fps 60 --window 2560x1440 | tee low-flight.txt
+TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=crates/timefly \
+  target/release/timefly --region-bench --keep-going --target-fps 60 --window 2560x1440 | tee region.txt
 ```
 
-(If the scratch root has gone, make one: a folder with `assets/` holding symlinks `data` to
-`/Users/adsouza/Code/time-fly/crates/timefly/assets/data`, and `shaders` and `credits.txt` to the m4
-worktree's `crates/timefly/assets/`.)
+(With `CARGO_TARGET_DIR` set, use `"$CARGO_TARGET_DIR/release/timefly"`.)
+
+**Check the build first.** The first block's header has a `build:` line,
+`build: <version> (<sha>, release, …)`. That SHA must equal the
+handover commit. If it doesn't, stop and rebuild.
 
 - **Click the window once when it opens, then leave it in front, uncovered, hands off,** until it
   exits by itself: about 10 minutes for the low-flight bench and 14 for the region bench. Don't
@@ -152,7 +174,7 @@ worktree's `crates/timefly/assets/`.)
 - Run each twice if you have time; the second run is judged (the first warms Metal's shader
   cache).
 
-**Paste back** `/tmp/low-flight.txt` and `/tmp/region.txt`: the per-region blocks and the
+**Paste back** `low-flight.txt` and `region.txt`: the per-region blocks and the
 summary.
 
 **Check first that the window drew.** Every block's `gpu frame time (<region>): median …` must be

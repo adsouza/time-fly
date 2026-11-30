@@ -445,6 +445,13 @@ Andes −8.5% and +7.4%.
 
 ### The memory cycles creep (reported; gates pass)
 
+> **Superseded: the hypotheses in this section are wrong.** The creep was found and fixed in the
+> pre-review fix round: see "Pre-review fix round, ruling R13-3" below. It came from main's PR #21
+> (the terrain height texture's river-floor mips, built through a grown clone), not from Task 3/4's
+> per-region data or the window state. The fix is `d7e8ec9`. The figures here are from before the
+> fix; the post-fix full-bench numbers (both benches' memory cycles on the native and web tiers)
+> will come from the owner's runs ([`chrome-bench.md`](chrome-bench.md)).
+
 In both benches, memory on the globe after each cycle grows about **5.5 MiB per enter/leave**:
 
 - Himalayas run 2: 1,059 → 1,105 MiB over 10 cycles (+4.4%);
