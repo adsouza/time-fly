@@ -1805,7 +1805,7 @@ mod tests {
             }
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyW);
+                .press(KeyCode::ArrowRight);
             app.update();
             assert!(matches!(
                 app.world().resource::<Navigation>().phase,
@@ -1920,7 +1920,7 @@ mod tests {
             assert!(app.world().get_resource::<HeldCamera>().is_some());
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyW);
+                .press(KeyCode::ArrowRight);
             app.update();
             assert!(app.world().get_resource::<HeldCamera>().is_none());
         }

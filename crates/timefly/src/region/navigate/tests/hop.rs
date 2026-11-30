@@ -914,7 +914,7 @@ fn fake_neighbours(
 
 /// The worlds app with the stand-in neighbour job, flying in the Alps' region at the present
 /// (its grid only weakly held here), the fly 140 km east of the centre facing east,
-/// [`HOP_AGL_M`] up, with `W` held.
+/// [`HOP_AGL_M`] up, cruising at 1x.
 fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid>) {
     let mut app = worlds_app();
     app.insert_resource(FakeNeighbours {
@@ -935,8 +935,8 @@ fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid
         ..default()
     };
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyW);
+        .resource_mut::<crate::flight_input::Throttles>()
+        .set(1.0, 0.0);
     app.world_mut().resource_mut::<DrawnFrames>().0.clear();
     (app, weak)
 }
@@ -1606,8 +1606,8 @@ fn a_hop_retargets_at_a_corner_and_forgets_the_old_failure() {
 
 /// The shell's half of the fix: the fly camera keeps the fly inside the field, and pressing out
 /// of an edge it is held at still starts a hop. A neighbour that always fails turns the fly
-/// round; the player turns straight back out, boosting, twice: never out in clear air, turned
-/// back under the cloud each time.
+/// round; the player turns straight back out, cruising at 4x, twice: never out in clear air,
+/// turned back under the cloud each time.
 #[test]
 fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
     let (mut app, _) = hop_app(3, true, EDGE_M - 10_000.0);
@@ -1625,11 +1625,11 @@ fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
         if round == 2 {
             break;
         }
-        // Facing out again, boosting.
+        // Facing out again, at full cruise.
         app.world_mut().resource_mut::<FlyState>().yaw = -std::f32::consts::FRAC_PI_2;
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::ShiftLeft);
+            .resource_mut::<crate::flight_input::Throttles>()
+            .set(4.0, 0.0);
         run_until(&mut app, 2_000, |a| !turned_back(a));
     }
     let frames = drawn(&app);

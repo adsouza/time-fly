@@ -24,7 +24,7 @@ use super::*;
 use crate::cloud::CloudDensity;
 use crate::data::BakeRevision;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::fly_camera::{CAMERA_CEILING_M, Obstacle, fly_speed};
+use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
 use crate::time::TimePlugin;
@@ -3529,16 +3529,18 @@ fn a_long_hop_return_to_skimming_height_is_prompt_and_floored() {
     assert!(last <= RETURN_MIN_MPS + 1e-3, "arrived at {last} m/s");
 }
 
-/// F1: holding boost with descend through a hop's return drops the fly at the boosted rate
-/// (the fly camera's own step), reaching skimming height sooner than the eased return does,
-/// and never under its floor. Review fix round 1: descend alone is never slower than the ease.
+/// F1: the climb throttle at its full descent (−4x) through a hop's return drops the fly at
+/// that rate (the fly camera's own step), reaching skimming height sooner than the eased return
+/// does, and never under its floor. Review fix round 1: a 1x descent is never slower than the
+/// ease.
 #[test]
-fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
-    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers_here};
+fn a_full_descent_drops_through_a_hops_return_faster_than_its_ease() {
+    use crate::flight_input::Throttles;
+    use crate::fly_camera::FLY_CLEARANCE_M;
     use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
     let ground = 500.0;
     let floor = ground + f64::from(FLY_CLEARANCE_M);
-    let arrive = |keys: &[KeyCode]| {
+    let arrive = |climb: f32| {
         let mut app = worlds_app();
         let centre = RenderDir(ON_PLATE);
         enter(&mut app, &grid(centre, YearsBp(0.0), ground as f32));
@@ -3554,11 +3556,7 @@ fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
             failed: false,
             turned_back: false,
         };
-        for &key in keys {
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(key);
-        }
+        app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
         let mut t = 0.0;
         loop {
             app.update();
@@ -3566,20 +3564,19 @@ fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
             let y = app.world().resource::<FlyState>().pos_m.y;
             assert!(
                 y >= floor - 1e-9,
-                "{keys:?}: {y} m under the floor at {t} s"
+                "climb {climb}: {y} m under the floor at {t} s"
             );
             // Skimming: within the return's arrival band of the clearance.
             if y <= floor + f64::from(RETURNED_M_FOR_TESTS) + 1e-3 {
                 return t;
             }
-            assert!(t < 30.0, "{keys:?}: still {} m up", y - ground);
+            assert!(t < 30.0, "climb {climb}: still {} m up", y - ground);
         }
     };
-    let down = descend_modifiers_here()[0];
-    let eased = arrive(&[]);
-    let fast = arrive(&[KeyCode::ShiftLeft, down]);
-    let plain = arrive(&[down]);
-    println!("eased {eased:.1} s, boost with descend {fast:.1} s, descend {plain:.1} s");
+    let eased = arrive(0.0);
+    let fast = arrive(CLIMB_RANGE.0);
+    let plain = arrive(-1.0);
+    println!("eased {eased:.1} s, full descent {fast:.1} s, 1x descent {plain:.1} s");
     assert!(fast + 0.5 <= eased, "{fast} s against the ease's {eased} s");
     assert!(
         plain <= eased + STEP.as_secs_f32() / 2.0,
@@ -3588,16 +3585,16 @@ fn boost_with_descend_drops_through_a_hops_return_faster_than_its_ease() {
     assert!(fast < plain, "{fast} s against descend's {plain} s");
 }
 
-/// Review fix round 1 (Important 1): a tap of descend (plain or with boost) high in a hop's
-/// return, then release, never strands the fly where the key was let go: the return still
-/// takes it back to its height before the hop, within [`HOP_END_MAX_S`].
+/// Review fix round 1 (Important 1): a short descent (the climb throttle at −1x or −4x, then
+/// stopped) high in a hop's return never strands the fly where it was stopped: the return
+/// still takes it back to its height before the hop, within [`HOP_END_MAX_S`].
 #[test]
 fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
-    use crate::fly_camera::{FLY_CLEARANCE_M, descend_modifiers_here};
+    use crate::flight_input::Throttles;
+    use crate::fly_camera::FLY_CLEARANCE_M;
     use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
     let ground = 500.0;
-    let down = descend_modifiers_here()[0];
-    for keys in [&[down][..], &[KeyCode::ShiftLeft, down]] {
+    for climb in [-1.0, CLIMB_RANGE.0] {
         let mut app = worlds_app();
         let centre = RenderDir(ON_PLATE);
         enter(&mut app, &grid(centre, YearsBp(0.0), ground as f32));
@@ -3613,36 +3610,31 @@ fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
             failed: false,
             turned_back: false,
         };
-        // A 0.3 s tap, high up.
-        for &key in keys {
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(key);
-        }
+        // A 0.3 s descent, high up.
+        app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
         let mut t = 0.0;
         for _ in 0..3 {
             app.update();
             t += STEP.as_secs_f32();
         }
         let tapped = app.world().resource::<FlyState>().pos_m.y - ground;
-        assert!(tapped > 1_000.0, "{keys:?}: the tap ended {tapped} m up");
-        for &key in keys {
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .release(key);
-        }
+        assert!(
+            tapped > 1_000.0,
+            "climb {climb}: the tap ended {tapped} m up"
+        );
+        app.world_mut().resource_mut::<Throttles>().stop();
         while phase(&app) != NavPhase::Flying {
             app.update();
             t += STEP.as_secs_f32();
-            assert!(t < 30.0, "{keys:?}: {:?}", phase(&app));
+            assert!(t < 30.0, "climb {climb}: {:?}", phase(&app));
         }
         let agl = app.world().resource::<FlyState>().pos_m.y - ground;
-        println!("{keys:?}: tapped down to {tapped:.0} m, back at {agl:.2} m in {t:.1} s");
+        println!("climb {climb}: tapped down to {tapped:.0} m, back at {agl:.2} m in {t:.1} s");
         assert!(
             (agl - f64::from(FLY_CLEARANCE_M)).abs() <= f64::from(RETURNED_M_FOR_TESTS),
-            "{keys:?}: stranded {agl} m up"
+            "climb {climb}: stranded {agl} m up"
         );
-        assert!(t <= HOP_END_MAX_S, "{keys:?}: {t} s");
+        assert!(t <= HOP_END_MAX_S, "climb {climb}: {t} s");
     }
 }
 

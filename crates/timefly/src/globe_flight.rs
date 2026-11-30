@@ -5,7 +5,8 @@
 //!   heading and an altitude, f64 in the render frame), so the fly crosses the poles with no
 //!   special case. [`GlobeLook`] holds the view drag's offset.
 //! - **Input** ([`GlobeFlightSystems::Step`]), on the globe and while a dive waits in the cloud
-//!   (the player can climb back out to cancel it): the region's keys ([`crate::fly_camera::keys_to_input`]), the
+//!   (the player can climb back out to cancel it): the region's keys and throttles
+//!   ([`crate::flight_input::throttle_step`]), the
 //!   drag and scroll momentum (up descends, down climbs, M1's zoom habit), mapped by
 //!   [`globe_input`] and stepped by `globe_fly_step`. The dive altitude is the flight floor.
 //!   A drag turns the fly and tilts the view (dragging down looks further down, as in a
@@ -479,6 +480,13 @@ mod tests {
         app.world().resource::<GlobeFlightState>().0
     }
 
+    /// Sets the cruise and climb throttles.
+    fn throttle(app: &mut App, cruise: f32, climb: f32) {
+        app.world_mut()
+            .resource_mut::<crate::flight_input::Throttles>()
+            .set(cruise, climb);
+    }
+
     fn camera(app: &App, entity: Entity) -> Transform {
         *app.world().get::<Transform>(entity).unwrap()
     }
@@ -873,7 +881,7 @@ mod tests {
     }
 
     #[test]
-    fn vertical_keys_and_world_transitions_cancel_scroll_momentum() {
+    fn the_climb_combo_and_world_transitions_cancel_scroll_momentum() {
         use crate::region::navigate::World;
         use bevy::state::app::StatesPlugin;
 
@@ -887,16 +895,29 @@ mod tests {
 
         scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
         let descending = flight(&app).altitude_km;
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyE);
+        // The climb combo (one step up) drops the coasting scroll; `Space` stops the throttle
+        // again, and nothing moves the fly after it.
+        let climb_combo = [
+            crate::flight_input::altitude_modifiers_here()[0],
+            KeyCode::ArrowUp,
+        ];
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.press(climb_combo[0]);
+        keys.press(climb_combo[1]);
         app.update();
         let climbing = flight(&app).altitude_km;
         assert!(climbing > descending);
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .release(KeyCode::KeyE);
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(climb_combo[0]);
+        keys.release(climb_combo[1]);
+        keys.clear();
+        keys.press(KeyCode::Space);
         app.update();
+        assert_eq!(flight(&app).altitude_km, climbing);
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::Space);
+        keys.clear();
+        run(&mut app, 10);
         assert_eq!(flight(&app).altitude_km, climbing);
 
         scroll_once(&mut app, MouseScrollUnit::Line, 3.0);
@@ -912,7 +933,7 @@ mod tests {
     }
 
     #[test]
-    fn scrolling_and_descent_keys_stop_at_the_globe_flight_floor() {
+    fn scrolling_and_the_descent_throttle_stop_at_the_globe_flight_floor() {
         let (mut app, _) = app(16.0 / 9.0);
         app.init_resource::<AccumulatedMouseScroll>();
         set_flight(&mut app, at(CLOUD_TOP_KM));
@@ -920,9 +941,7 @@ mod tests {
         assert_eq!(globe_density(flight(&app).altitude_km), 0.0);
 
         scroll_once(&mut app, MouseScrollUnit::Line, 4.0);
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyQ);
+        throttle(&mut app, 0.0, -1.0);
         for _ in 0..60 {
             assert!(flight(&app).altitude_km >= 2_000.0);
             app.update();
@@ -965,14 +984,12 @@ mod tests {
     }
 
     #[test]
-    fn keys_fly_the_globe() {
+    fn the_throttles_and_arrows_fly_the_globe() {
         let (mut app, _) = app(16.0 / 9.0);
         let f0 = at(3_000.0);
         set_flight(&mut app, f0);
         app.update();
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyW);
+        throttle(&mut app, 1.0, 0.0);
         let frames = 60;
         run(&mut app, frames);
         let f1 = flight(&app);
@@ -987,10 +1004,10 @@ mod tests {
             "{travelled} vs {want}"
         );
         // Climbing and turning.
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(KeyCode::KeyW);
-        keys.press(KeyCode::Space);
-        keys.press(KeyCode::ArrowLeft);
+        throttle(&mut app, 0.0, 1.0);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ArrowLeft);
         run(&mut app, 10);
         let f2 = flight(&app);
         assert!(f2.altitude_km > f1.altitude_km);
@@ -1156,9 +1173,7 @@ mod tests {
             let (mut app, cam) = app(16.0 / 9.0);
             set_flight(&mut app, at(alt));
             app.update();
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyW);
+            throttle(&mut app, 1.0, 0.0);
             for frame in 0..120 {
                 app.update();
                 let (below, side) = seen(&camera(&app, cam), flight(&app).position_km());
@@ -1192,26 +1207,22 @@ mod tests {
 
     #[test]
     fn the_fly_pitches_with_climbs_on_the_globe() {
-        // Spec §5.1, the final review: nose up climbing, down descending, at the climb keys'
-        // full speed the limit.
+        // Spec §5.1, the final review: nose up climbing, down descending, at the climb
+        // throttle's 1x the limit.
         let (mut app, _) = app(16.0 / 9.0);
         set_flight(&mut app, at(3_000.0));
         run(&mut app, 3);
         let limit = crate::creature::MAX_PITCH_DEG.to_radians();
-        for (key, sign) in [(KeyCode::Space, 1.0), (KeyCode::KeyQ, -1.0)] {
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(key);
+        for climb in [1.0, -1.0] {
+            throttle(&mut app, 0.0, climb);
             run(&mut app, 60);
             let pitch = app.world().resource::<FlyPose>().pitch_rad;
             assert!(
-                (pitch - sign * limit).abs() < 0.05 * limit,
-                "{key:?}: {pitch}"
+                (pitch - climb * limit).abs() < 0.05 * limit,
+                "climb {climb}: {pitch}"
             );
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .release(key);
         }
+        throttle(&mut app, 0.0, 0.0);
         run(&mut app, 120);
         let level = app.world().resource::<FlyPose>().pitch_rad;
         assert!(level.abs() < 0.01, "{level}");
@@ -1257,9 +1268,7 @@ mod tests {
         let (mut app, _) = app(16.0 / 9.0);
         app.add_plugins(StatesPlugin).init_state::<RegionState>();
         app.update();
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyW);
+        throttle(&mut app, 1.0, 0.0);
         for state in [RegionState::Generating, RegionState::InRegion] {
             app.world_mut()
                 .resource_mut::<NextState<RegionState>>()
@@ -1273,13 +1282,15 @@ mod tests {
             .resource_mut::<NextState<RegionState>>()
             .set(RegionState::Globe);
         app.update();
+        // Set again: the cruise is the player's, whatever a world change does to it.
+        throttle(&mut app, 1.0, 0.0);
         let before = flight(&app);
         run(&mut app, 5);
         assert_ne!(flight(&app), before);
     }
 
-    /// Fix round 1, minor 2: held forward and boosted through a 3 s (native) generation, a fly
-    /// waiting in the cloud drifts at most 5 % of the M2 speed at its height.
+    /// Fix round 1, minor 2: cruising at 4x through a 3 s (native) generation, a fly waiting in
+    /// the cloud drifts at most 5 % of the M2 speed at its height.
     #[test]
     fn diving_holds_the_fly_over_the_dive_point() {
         use crate::fly_camera::fly_speed;
@@ -1309,9 +1320,7 @@ mod tests {
         let start = at(DIVE_ALTITUDE_KM);
         set_flight(&mut app, start);
         app.update();
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.press(KeyCode::KeyW);
-        keys.press(KeyCode::ShiftLeft);
+        throttle(&mut app, 4.0, 0.0);
         let mut last = flight(&app);
         for frame in 0..180 {
             app.update();
@@ -1346,9 +1355,7 @@ mod tests {
         let alt = (DIVE_ALTITUDE_KM + CLOUD_TOP_KM) / 2.0;
         set_flight(&mut app, at(alt));
         app.update();
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyW);
+        throttle(&mut app, 1.0, 0.0);
         let before = flight(&app);
         app.update();
         let after = flight(&app);
@@ -1370,9 +1377,6 @@ mod tests {
         app.world_mut()
             .resource_mut::<NextState<RegionState>>()
             .set(RegionState::Generating);
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyW);
         let diving = NavPhase::Diving {
             target: timefly_core::geo::RenderDir(DVec3::Z),
             snapshot: timefly_core::deep_time::YearsBp(0.0),
@@ -1391,6 +1395,8 @@ mod tests {
             (NavPhase::Flying, false),
         ] {
             app.world_mut().resource_mut::<Navigation>().phase = phase;
+            // Cruising at 1x in each phase, whatever a phase change does to the throttle.
+            throttle(&mut app, 1.0, 0.0);
             app.update();
             let before = flight(&app);
             run(&mut app, 5);

@@ -2,14 +2,13 @@
 //! [`FlyState`] is the **fly's** pose (M3): the keys steer it as they steered M2's free camera,
 //! and the region camera follows it from behind and above.
 //!
-//! The controls: `W` `A` `S` `D` move the fly level along its heading, a drag turns it and
-//! tilts the view (dragging down looks further down, as in M2; the pitch never tilts the
-//! flight path), `Space` / `E` climb and `Q` or `Ctrl` (`Option` on a Mac; `Q` alone in a
-//! browser elsewhere, [`descend_modifiers`]) descend. The arrow keys also fly: `↑` / `↓`
-//! forward and back, `←` / `→` turn, and with `Shift` held `←` / `→` fly sideways instead. `Shift` with forward
-//! (`↑` or `W`) flies at 4x the cruise; `Shift` with a descend key descends at 4x (the fast
-//! descent, F1); `Shift` alone, or with any other direction, does not. The model takes the
-//! speeds as multiples of [`fly_speed`] ([`FlyInput::move_local`]).
+//! The controls ([`crate::flight_input::throttle_step`]): `Shift+↑` / `↓` step the cruise
+//! throttle and the altitude modifier (`Option` on a Mac, `Ctrl` elsewhere,
+//! [`crate::flight_input::altitude_modifiers`]) with `↑` / `↓` the climb throttle; `Space`
+//! stops both. `←` / `→` turn, or with `Shift` held fly sideways; `↑` / `↓` alone tilt the
+//! view. A drag turns the fly and tilts the view (dragging down looks further down, as in M2;
+//! the pitch never tilts the flight path). The model takes the speeds as multiples of
+//! [`fly_speed`] ([`FlyInput::move_local`]).
 //!
 //! The step is a pure function ([`fly_step`]), like M1's orbit camera. Its rules:
 //!
@@ -90,10 +89,7 @@ pub use timefly_core::flight::obstacles::Obstacle;
 
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-pub use crate::flight_input::{
-    CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes, descend_modifiers,
-    descend_modifiers_here, is_mac_platform, keys_to_input, platform_is_mac,
-};
+pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
 use crate::flight_input::{FlightIntent, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
@@ -1067,12 +1063,15 @@ mod tests {
         }
     }
 
-    fn held(codes: &[KeyCode]) -> KeyInput {
+    /// The axes the keys give with the throttles at `cruise` and `climb` and `codes` held.
+    fn held(cruise: f32, climb: f32, codes: &[KeyCode]) -> KeyInput {
+        let mut throttles = crate::flight_input::Throttles::default();
+        throttles.set(cruise, climb);
         let mut keys = ButtonInput::<KeyCode>::default();
         for &code in codes {
             keys.press(code);
         }
-        keys_to_input(&keys)
+        crate::flight_input::throttle_step(throttles, &keys, 0.01, true).1
     }
 
     /// The clearance and the ceiling in f64, as the fly's height is.
@@ -1468,40 +1467,43 @@ mod tests {
         assert!((x - -z).abs() < 1e-9);
     }
 
-    /// Review fix round 1 (ruling F1-R1): forward input never slows the fast descent. With
-    /// `Shift` + forward (or a strafe) + descend, the fly descends at least as fast as with
-    /// `Shift` + descend alone: 4x the descend speed, whatever the horizontal input.
+    /// Review fix round 1 (ruling F1-R1): horizontal input never slows the full descent. With
+    /// the climb throttle at −4x and any cruise or a strafe, the fly descends at least as fast
+    /// as with the descent alone: 4x the descend speed.
     #[test]
-    fn the_forward_boost_never_slows_the_fast_descent() {
-        let modifier = descend_modifiers_here()[0];
+    fn horizontal_input_never_slows_the_full_descent() {
         let s = FlyState {
             pos_m: DVec3::new(0.0, 500.0, 0.0),
             ..default()
         };
-        let vertical = |codes: &[KeyCode]| {
-            let k = held(codes);
+        let vertical = |cruise: f32, codes: &[KeyCode]| {
+            let k = held(cruise, CLIMB_RANGE.0, codes);
             let i = FlyInput {
                 move_local: k.move_local,
                 ..input(Vec3::ZERO, 0.01)
             };
             fly_wish(&s, &i, &flat(0.0)).velocity.y
         };
-        let alone = vertical(&[KeyCode::ShiftLeft, modifier]);
+        let alone = vertical(0.0, &[]);
         assert!(
             (alone + f64::from(4.0 * fly_speed(500.0))).abs() < 1e-3,
             "{alone}"
         );
-        for with in [
-            KeyCode::KeyW,
-            KeyCode::ArrowUp,
-            KeyCode::KeyA,
-            KeyCode::ArrowLeft,
+        for (cruise, codes) in [
+            (4.0, &[][..]),
+            (1.0, &[]),
+            (-1.0, &[]),
+            (0.0, &[KeyCode::ShiftLeft, KeyCode::ArrowLeft]),
+            (4.0, &[KeyCode::ShiftLeft, KeyCode::ArrowRight]),
         ] {
-            let y = vertical(&[KeyCode::ShiftLeft, modifier, with]);
-            assert!(y <= alone + 1e-9, "{with:?}: {y} m/s against {alone} m/s");
+            let y = vertical(cruise, codes);
+            assert!(
+                y <= alone + 1e-9,
+                "cruise {cruise}, {codes:?}: {y} m/s against {alone} m/s"
+            );
         }
-        // Forward still flies at 4x, with the descent beside it.
-        let k = held(&[KeyCode::ShiftLeft, modifier, KeyCode::KeyW]);
+        // Full cruise still flies at 4x, with the descent beside it.
+        let k = held(CRUISE_RANGE.1, CLIMB_RANGE.0, &[]);
         assert_eq!((k.move_local.y, k.move_local.z), (-4.0, -4.0));
     }
 
@@ -1533,41 +1535,6 @@ mod tests {
         );
         assert_eq!(vertical(Vec3::ZERO, 1_000.0), 0.0);
         assert_eq!(vertical(Vec3::new(0.0, 0.0, -1.0), 1_000.0), 0.0);
-    }
-
-    /// F1: `Shift` with a descend key (the modifier, [`descend_modifiers`], or `Q`) asks for the
-    /// fast descent (−4 climb), and nothing else does; it leaves the forward boost (`Shift` with
-    /// forward) alone.
-    #[test]
-    fn shift_with_a_descend_key_asks_for_the_fast_descent() {
-        let modifier = descend_modifiers_here()[0];
-        for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
-            for down in [modifier, KeyCode::KeyQ] {
-                let keys = held(&[shift, down]);
-                assert_eq!(keys.move_local.y, -4.0, "{shift:?} {down:?}");
-                assert_eq!(
-                    keys.move_local.z, 0.0,
-                    "{shift:?} {down:?} boosts no strafe"
-                );
-                // Sideways with the arrows too, still only the descent.
-                let strafing = held(&[shift, down, KeyCode::ArrowLeft]);
-                assert_eq!(strafing.move_local.y, -4.0);
-                assert_eq!((strafing.move_local.x, strafing.move_local.z), (-1.0, 0.0));
-            }
-        }
-        for keys in [
-            &[modifier][..],
-            &[KeyCode::KeyQ],
-            &[KeyCode::ShiftLeft],
-            &[KeyCode::ShiftLeft, KeyCode::Space],
-            &[KeyCode::ShiftLeft, KeyCode::ArrowUp],
-            // Up and down cancel, so there is no descent to boost.
-            &[KeyCode::ShiftLeft, KeyCode::KeyQ, KeyCode::Space],
-        ] {
-            assert!(held(keys).move_local.y > -4.0, "{keys:?}");
-        }
-        // Plain descend is the unboosted −1.
-        assert_eq!(held(&[KeyCode::KeyQ]).move_local.y, -1.0);
     }
 
     /// F1: a fast descent never ends a step below the floor, over steep ground and at frame
@@ -2343,137 +2310,6 @@ mod tests {
     }
 
     #[test]
-    fn keys_map_to_movement() {
-        let mut keys = ButtonInput::<KeyCode>::default();
-        assert_eq!(keys_to_input(&keys), KeyInput::default());
-        keys.press(KeyCode::KeyW);
-        keys.press(KeyCode::KeyD);
-        keys.press(KeyCode::KeyQ);
-        assert_eq!(keys_to_input(&keys).move_local, Vec3::new(1.0, -1.0, -1.0));
-        keys.press(KeyCode::KeyA);
-        keys.press(KeyCode::Space);
-        keys.release(KeyCode::KeyW);
-        keys.press(KeyCode::KeyS);
-        // Opposite keys cancel.
-        assert_eq!(keys_to_input(&keys).move_local, Vec3::new(0.0, 0.0, 1.0));
-    }
-
-    #[test]
-    fn descend_is_option_on_macos_and_ctrl_elsewhere() {
-        // On a Mac `Ctrl+↑` opens Mission Control (and `Ctrl+←/→` switch Spaces), so descend is
-        // `Option` there; `Ctrl` elsewhere. Not `Cmd`: `⌘Q` quits, and `Q` descends too.
-        let option = [KeyCode::AltLeft, KeyCode::AltRight];
-        let ctrl = [KeyCode::ControlLeft, KeyCode::ControlRight];
-        assert_eq!(descend_modifiers(true, false), option);
-        assert_eq!(descend_modifiers(false, false), ctrl);
-        // The web asks `navigator.platform`.
-        for (platform, mac) in [
-            ("MacIntel", true),
-            ("MacPPC", true),
-            ("Win32", false),
-            ("Linux x86_64", false),
-            ("iPhone", false),
-            ("", false),
-        ] {
-            assert_eq!(is_mac_platform(platform), mac, "{platform:?}");
-        }
-        // Natively, the target decides.
-        let mac = cfg!(target_os = "macos");
-        assert_eq!(platform_is_mac(), mac);
-        let (descends, inert) = if mac { (option, ctrl) } else { (ctrl, option) };
-        for key in descends.into_iter().chain([KeyCode::KeyQ]) {
-            assert_eq!(
-                held(&[key]).move_local,
-                Vec3::new(0.0, -1.0, 0.0),
-                "{key:?}"
-            );
-        }
-        for key in inert {
-            assert_eq!(held(&[key]).move_local, Vec3::ZERO, "{key:?}");
-        }
-        // Descending while flying forward with the arrow: the case Mission Control took.
-        let modifier = descends[0];
-        assert_eq!(
-            held(&[modifier, KeyCode::ArrowUp]).move_local,
-            Vec3::new(0.0, -1.0, -1.0)
-        );
-    }
-
-    /// Ruling F-1: in a browser away from a Mac, no modifier descends (`Q` alone does): with
-    /// `Ctrl`, the fast descent with forward would be `Ctrl+Shift+W`, which closes the browser
-    /// window (and `Ctrl+W` the tab), and a page cannot take those keys back; `Alt` alone
-    /// focuses the browser's menu on Windows and Linux. Natively `Ctrl` stays, and a Mac keeps
-    /// `Option` in the browser too.
-    #[test]
-    fn web_away_from_a_mac_descends_with_q_alone() {
-        let option: &[KeyCode] = &[KeyCode::AltLeft, KeyCode::AltRight];
-        let ctrl: &[KeyCode] = &[KeyCode::ControlLeft, KeyCode::ControlRight];
-        for (mac, web, want) in [
-            (true, false, option),
-            (true, true, option),
-            (false, false, ctrl),
-            (false, true, &[][..]),
-        ] {
-            assert_eq!(descend_modifiers(mac, web), want, "mac {mac}, web {web}");
-        }
-    }
-
-    #[test]
-    fn arrows_move_forward_and_back_and_turn() {
-        let forward = held(&[KeyCode::ArrowUp]);
-        assert_eq!(forward.move_local, Vec3::new(0.0, 0.0, -1.0));
-        assert_eq!(forward.turn, 0.0);
-        assert_eq!(
-            held(&[KeyCode::ArrowDown]).move_local,
-            Vec3::new(0.0, 0.0, 1.0)
-        );
-        let left = held(&[KeyCode::ArrowLeft]);
-        assert_eq!((left.move_local, left.turn), (Vec3::ZERO, -1.0));
-        let right = held(&[KeyCode::ArrowRight]);
-        assert_eq!((right.move_local, right.turn), (Vec3::ZERO, 1.0));
-        // Arrows and letters add up and clamp like any two keys for one direction.
-        assert_eq!(
-            held(&[KeyCode::ArrowUp, KeyCode::KeyW]).move_local,
-            Vec3::new(0.0, 0.0, -1.0)
-        );
-    }
-
-    #[test]
-    fn shift_turns_left_and_right_arrows_into_strafing() {
-        for shift in [KeyCode::ShiftLeft, KeyCode::ShiftRight] {
-            let left = held(&[shift, KeyCode::ArrowLeft]);
-            assert_eq!(
-                (left.move_local, left.turn),
-                (Vec3::new(-1.0, 0.0, 0.0), 0.0)
-            );
-            let right = held(&[shift, KeyCode::ArrowRight]);
-            assert_eq!(
-                (right.move_local, right.turn),
-                (Vec3::new(1.0, 0.0, 0.0), 0.0)
-            );
-        }
-    }
-
-    #[test]
-    fn boost_needs_shift_with_forward() {
-        let z = |keys: &[KeyCode]| held(keys).move_local.z;
-        assert_eq!(z(&[KeyCode::ShiftLeft, KeyCode::ArrowUp]), -4.0);
-        assert_eq!(z(&[KeyCode::ShiftRight, KeyCode::KeyW]), -4.0);
-        for keys in [
-            &[KeyCode::ShiftLeft][..],
-            &[KeyCode::ArrowUp],
-            &[KeyCode::ShiftLeft, KeyCode::ArrowDown],
-            &[KeyCode::ShiftLeft, KeyCode::ArrowRight],
-            &[KeyCode::ShiftLeft, KeyCode::KeyA],
-            &[KeyCode::ShiftLeft, KeyCode::Space],
-            // Forward and back cancel, so there is nothing to boost.
-            &[KeyCode::ShiftLeft, KeyCode::ArrowUp, KeyCode::KeyS],
-        ] {
-            assert!(z(keys) >= -1.0, "{keys:?}");
-        }
-    }
-
-    #[test]
     fn turning_turns_like_a_drag() {
         let s = FlyState::default();
         let turned = |turn: f32| {
@@ -3062,24 +2898,21 @@ mod tests {
             Arc::new(grid)
         }
 
-        /// The fly in flight (the navigation's `Flying`), with `keys` held for every frame.
-        fn flying(app: &mut App, keys: &[KeyCode]) {
-            let mut held = ButtonInput::<KeyCode>::default();
-            for &k in keys {
-                held.press(k);
-            }
-            app.insert_resource(held).insert_resource(Navigation {
+        /// The fly in flight (the navigation's `Flying`), with the throttles at `cruise` and
+        /// `climb`.
+        fn flying(app: &mut App, cruise: f32, climb: f32) {
+            let mut throttles = crate::flight_input::Throttles::default();
+            throttles.set(cruise, climb);
+            app.insert_resource(throttles).insert_resource(Navigation {
                 phase: crate::region::navigate::NavPhase::Flying,
                 ..default()
             });
         }
 
-        /// Descends with the keys held (boosted forward, so it also crosses the water) until the
-        /// height stops changing; returns every frame's fly and camera positions. `Q` descends on
-        /// every platform (the descend modifier is `Option` on a Mac, `Ctrl` natively
-        /// elsewhere, and none in a browser elsewhere).
+        /// Descends at full cruise and full descent (so it also crosses the water) until the
+        /// height stops changing; returns every frame's fly and camera positions.
         fn descend(app: &mut App) -> Vec<(Vec3, Vec3)> {
-            flying(app, &[KeyCode::KeyQ, KeyCode::KeyW, KeyCode::ShiftLeft]);
+            flying(app, CRUISE_RANGE.1, CLIMB_RANGE.0);
             let mut frames = Vec::new();
             for _ in 0..3_000 {
                 app.update();
@@ -3337,7 +3170,7 @@ mod tests {
             }
         }
 
-        /// The fly bumped into `obstacle` with `W` held (released at the first bump): the
+        /// The fly bumped into `obstacle` cruising at 1x (stopped at the first bump): the
         /// shell sends one [`FlyBumped`], its surface the obstacle's.
         fn bumps_into(obstacle: Obstacle) -> Vec<FlyBumped> {
             #[derive(Resource, Default)]
@@ -3349,11 +3182,13 @@ mod tests {
             let mut app = app(&grid, skimming());
             app.init_resource::<Seen>().add_systems(Last, record);
             app.insert_resource(crate::plants::obstacles::NearObstacles(vec![obstacle]));
-            flying(&mut app, &[KeyCode::KeyW]);
+            flying(&mut app, 1.0, 0.0);
             for _ in 0..150 {
                 app.update();
                 if !app.world().resource::<Seen>().0.is_empty() {
-                    app.insert_resource(ButtonInput::<KeyCode>::default());
+                    app.world_mut()
+                        .resource_mut::<crate::flight_input::Throttles>()
+                        .stop();
                 }
             }
             app.world().resource::<Seen>().0.clone()

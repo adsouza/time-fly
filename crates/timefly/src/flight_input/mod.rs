@@ -12,15 +12,16 @@ use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
 use bevy::window::{PrimaryWindow, WindowFocused};
 
-use crate::fly_camera::{FlySystems, MAX_STEP_S};
+use crate::fly_camera::{FlySystems, LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::globe_flight::{GlobeFlightSystems, PIXELS_PER_LINE};
 use crate::region::RegionState;
 use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems};
 use crate::ui::{BlocksCamera, PointerOverUi, credits::CreditsOpen};
 
 pub use self::keyboard::{
-    CLIMB_RANGE, CRUISE_RANGE, FlightAxes, clamp_axes, descend_modifiers, descend_modifiers_here,
-    is_mac_platform, keys_to_input, platform_is_mac,
+    CLIMB_RANGE, CRUISE_RANGE, FlightAxes, KEY_PITCH_DEG_PER_S, KeyActivity, REPEAT_DELAY_S,
+    REPEAT_EVERY_S, THROTTLE_STEP, Throttles, altitude_modifiers, altitude_modifiers_here,
+    clamp_axes, is_mac_platform, platform_is_mac, throttle_step,
 };
 
 use self::target::{Destination, TargetWorld};
@@ -78,6 +79,7 @@ impl Plugin for FlightInputPlugin {
         app.add_message::<TouchInput>()
             .add_message::<WindowFocused>()
             .init_resource::<FlightIntent>()
+            .init_resource::<Throttles>()
             .add_systems(
                 Update,
                 gather_intent
@@ -164,6 +166,7 @@ fn gather_intent(
     time: Res<Time>,
     real: Res<Time<Real>>,
     mut state: Local<InputState>,
+    mut throttles: ResMut<Throttles>,
     mut output: ResMut<FlightIntent>,
 ) {
     let phase = nav.as_ref().map_or(NavPhase::Globe, |n| n.phase);
@@ -229,27 +232,29 @@ fn gather_intent(
         real.elapsed_secs_f64(),
     );
 
-    let held = devices
-        .keys
-        .as_deref()
-        .map(keys_to_input)
-        .unwrap_or_default();
-    let leave = devices
-        .keys
-        .as_ref()
-        .is_some_and(|k| k.just_pressed(LEAVE_KEY));
     let dt_s = time.delta_secs_f64().min(f64::from(MAX_STEP_S));
+    // Without a keyboard the throttles still fly as set.
+    let no_keys = ButtonInput::<KeyCode>::default();
+    let keys = devices.keys.as_deref().unwrap_or(&no_keys);
+    let (stepped, held, keys_active) = throttle_step(*throttles, keys, dt_s, platform_is_mac());
+    if *throttles != stepped {
+        *throttles = stepped;
+    }
+    let leave = keys.just_pressed(LEAVE_KEY);
     let short_side = window.map_or(1.0, |(_, w)| w.width().min(w.height()).max(1.0));
     // One screen width of panning is 1.5 seconds of cruise. A doubling of finger spacing
     // is about half a second of forward travel, regardless of the initial spacing.
     let pan = touch.pan * (1.5 / short_side);
     let travel_s = Vec3::new(pan.x, -pan.y, -touch.pinch * 0.75);
-    let look_delta = mouse_look + touch.look;
+    // `↑` / `↓` tilt the view as a vertical drag would (dragging down looks further down).
+    let key_look_px =
+        -held.pitch * KEY_PITCH_DEG_PER_S.to_radians() * dt_s as f32 / LOOK_RADIANS_PER_PX;
+    let look_delta = mouse_look + touch.look + Vec2::new(0.0, key_look_px);
     let scroll_lines = if view == FlightView::Globe
         && !over_ui
         && !lost_focus
         && window.is_none_or(|(_, w)| w.focused)
-        && held.move_local.y == 0.0
+        && !keys_active.climb_combo_held
         && travel_s.y == 0.0
     {
         step_scroll(&mut state.coast_scroll_lines, raw_scroll_lines, dt_s)
@@ -272,7 +277,7 @@ fn gather_intent(
         || mouse_pressed
         || touch.look != Vec2::ZERO
         || travel_s != Vec3::ZERO
-        || held != FlightAxes::default()
+        || keys_active.any_held
         || mouse_look != Vec2::ZERO
         || raw_scroll_lines != 0.0
         || scroll_lines != 0.0
