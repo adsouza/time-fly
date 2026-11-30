@@ -383,6 +383,16 @@ impl ScaledView {
     pub fn image(&self) -> Option<&Handle<Image>> {
         self.image.as_ref()
     }
+
+    /// A view that reads as stretched, for the readouts' tests.
+    #[cfg(test)]
+    pub(crate) fn stretched_for_test() -> ScaledView {
+        ScaledView {
+            image: Some(Handle::default()),
+            size: UVec2::new(960, 540),
+            ..ScaledView::default()
+        }
+    }
 }
 
 /// `full` × `scale`, rounded, at least one pixel a side.

@@ -330,23 +330,26 @@ pub fn noise_shot(quality: &NoiseQuality) -> NoiseShot {
     }
 }
 
-/// A repro's noise state: `--noise=` wins; otherwise the shot's exact reduction is pinned so the
-/// repro looks the same, and a sidecar without the field (an older shot) restores nothing.
+/// A repro's noise state: `--noise=` wins; otherwise a region shot's exact reduction is pinned
+/// so the repro looks the same, and a sidecar without the field (an older shot) or a globe shot
+/// (no ladder there, even where an older sidecar recorded one) restores nothing.
 pub fn repro_noise(noise: NoiseMode, pose: &ShotPose) -> NoiseQuality {
     match (noise, &pose.noise) {
-        (NoiseMode::Adaptive, Some(shot)) => NoiseQuality::pinned_at(shot.reduction),
+        (NoiseMode::Adaptive, Some(shot)) if pose.world == ShotWorld::Region => {
+            NoiseQuality::pinned_at(shot.reduction)
+        }
         _ => NoiseQuality::new(noise),
     }
 }
 
-/// A repro's render scale (M4 Task 13d): `--render-scale=` wins; otherwise the shot's scale is
-/// pinned so the repro draws the same pixels, and a sidecar without the field restores nothing
-/// (the scale adapts).
+/// A repro's render scale (M4 Task 13d): `--render-scale=` wins; otherwise a region shot's
+/// scale is pinned so the repro draws the same pixels, and a sidecar without the field or a
+/// globe shot restores nothing (the scale adapts).
 pub fn repro_render_scale(arg: Option<RenderScaleArg>, pose: &ShotPose) -> RenderScale {
     match (arg, pose.render_scale) {
         (Some(arg), _) => RenderScale::new(Some(arg.get())),
-        (None, Some(shot)) => RenderScale::new(Some(shot)),
-        (None, None) => RenderScale::new(None),
+        (None, Some(shot)) if pose.world == ShotWorld::Region => RenderScale::new(Some(shot)),
+        (None, _) => RenderScale::new(None),
     }
 }
 
@@ -386,11 +389,12 @@ pub struct ShotPose {
     pub session_id: String,
     pub window: WindowShot,
     /// The terrain noise state at the shot; `None` in an older sidecar (the field was added
-    /// without a version bump, so those still load) or where no state existed to read.
+    /// without a version bump, so those still load), on the globe (no ladder there), or where
+    /// no state existed to read.
     #[serde(default)]
     pub noise: Option<NoiseShot>,
     /// The region view's render scale at the shot (M4 Task 13d; 1.0 draws at the window's
-    /// size); `None` in an older sidecar or where no scale existed to read.
+    /// size); `None` in an older sidecar, on the globe, or where no scale existed to read.
     #[serde(default)]
     pub render_scale: Option<f32>,
 }
@@ -455,8 +459,11 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
         build: inputs.build.to_string(),
         session_id: inputs.session_id.to_string(),
         window: inputs.window,
-        noise: inputs.noise,
-        render_scale: inputs.render_scale,
+        // The quality ladder runs only in a region: a globe shot pins neither rung in its repro.
+        noise: inputs.noise.filter(|_| place.world == ShotWorld::Region),
+        render_scale: inputs
+            .render_scale
+            .filter(|_| place.world == ShotWorld::Region),
     }
 }
 
@@ -1471,6 +1478,75 @@ mod tests {
         );
         let flag = crate::args::parse_launch_args(["--render-scale=0.6".to_string()]).render_scale;
         assert_eq!(repro_render_scale(flag, &pose).scale(), 0.6);
+    }
+
+    /// Final review Minor 3 (ledger L380): neither rung of the quality ladder exists on the
+    /// globe, so a globe shot records no noise and no render scale (it recorded the globe's
+    /// `Some(1.0)` and full detail), and a globe repro leaves both dynamic, an older globe
+    /// sidecar that recorded them included. A region shot still records and pins both.
+    #[test]
+    fn a_globe_shot_records_and_pins_neither_rung_of_the_ladder() {
+        let noise = NoiseShot {
+            mode: "adaptive".to_string(),
+            reduction: 0.0,
+        };
+        let globe = GlobeFlight::start(10.0, 20.0);
+        let inputs = |world: ShotWorld| ShotInputs {
+            place: match world {
+                ShotWorld::Globe => super::super::position::globe_place(&globe, 0.0, YearsBp(0.0)),
+                ShotWorld::Region => {
+                    let mut place = super::super::position::globe_place(&globe, 0.0, YearsBp(0.0));
+                    place.world = ShotWorld::Region;
+                    place
+                }
+            },
+            globe,
+            look_offset_deg: 0.0,
+            region: None,
+            camera: CameraShot::of(&Transform::IDENTITY),
+            utc: UtcTime::from_unix_millis(0),
+            build: "test",
+            session_id: "test",
+            noise: Some(noise.clone()),
+            render_scale: Some(1.0),
+            window: WindowShot {
+                width: 1280,
+                height: 720,
+                scale_factor: 1.0,
+            },
+        };
+        let on_globe = shot_pose(inputs(ShotWorld::Globe));
+        assert_eq!((&on_globe.noise, on_globe.render_scale), (&None, None));
+        let in_region = shot_pose(inputs(ShotWorld::Region));
+        assert_eq!(in_region.noise.as_ref(), Some(&noise));
+        assert_eq!(in_region.render_scale, Some(1.0));
+
+        // An older globe sidecar that recorded both: the repro still adapts.
+        let old_globe = ShotPose {
+            world: ShotWorld::Globe,
+            noise: Some(noise.clone()),
+            render_scale: Some(1.0),
+            ..region_pose()
+        };
+        assert_eq!(
+            repro_noise(NoiseMode::Adaptive, &old_globe).label(),
+            "adaptive"
+        );
+        assert_eq!(repro_render_scale(None, &old_globe).label(), "dynamic");
+        // Flags still pin on the globe.
+        assert_eq!(repro_noise(NoiseMode::Simple, &old_globe).reduction(), 1.0);
+        let flag = crate::args::parse_launch_args(["--render-scale=0.6".to_string()]).render_scale;
+        assert_eq!(repro_render_scale(flag, &old_globe).scale(), 0.6);
+        // A region repro pins the shot's own.
+        let region = ShotPose {
+            world: ShotWorld::Region,
+            ..old_globe
+        };
+        assert_eq!(
+            repro_noise(NoiseMode::Adaptive, &region).label(),
+            "full (pinned)"
+        );
+        assert_eq!(repro_render_scale(None, &region).label(), "pinned at 1.00");
     }
 
     #[test]

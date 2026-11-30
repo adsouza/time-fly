@@ -112,7 +112,8 @@ fn spawn_fps_overlay(mut commands: Commands) {
 }
 
 /// The render scale readout's text: `Render scale 75%` (whole percent), with ` (pinned)` for a
-/// pinned scale; `None` (hidden) at 1.0.
+/// pinned scale; `None` (hidden) at 1.0. The readout also hides while the region view is not
+/// stretched (the globe, where nothing is scaled, even with a pinned scale).
 pub fn render_scale_label(scale: f32, pinned: bool) -> Option<String> {
     let percent = (scale * 100.0).round() as u32;
     (percent < 100).then(|| {
@@ -125,11 +126,14 @@ pub fn render_scale_label(scale: f32, pinned: bool) -> Option<String> {
 
 fn update_render_scale_status(
     scale: Option<Res<RenderScale>>,
+    scaled: Option<Res<ScaledView>>,
     mut shown: Local<Option<Option<String>>>,
     mut status: Query<(&mut Visibility, &mut Text), With<RenderScaleStatus>>,
 ) {
+    let stretched = scaled.as_deref().is_some_and(ScaledView::is_stretched);
     let label = scale
         .as_deref()
+        .filter(|_| stretched)
         .and_then(|s| render_scale_label(s.scale(), s.is_pinned()));
     // Only when the shown percent or the pinned state changes: a rewritten text lays out again.
     if shown.as_ref() == Some(&label) {
@@ -471,7 +475,8 @@ mod tests {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
             .init_resource::<NoiseQuality>()
-            .init_resource::<RenderScale>();
+            .init_resource::<RenderScale>()
+            .insert_resource(ScaledView::stretched_for_test());
         app.update();
         let world = app.world_mut();
         let mut status =
@@ -508,7 +513,8 @@ mod tests {
     fn a_pinned_render_scale_status_says_so_and_pinned_full_shows_nothing() {
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
-            .insert_resource(RenderScale::new(Some(0.75)));
+            .insert_resource(RenderScale::new(Some(0.75)))
+            .insert_resource(ScaledView::stretched_for_test());
         app.update();
         let mut status = app
             .world_mut()
@@ -524,6 +530,31 @@ mod tests {
             Some("Render scale 80%")
         );
         assert_eq!(render_scale_label(0.996, true), None);
+    }
+
+    /// Final review Minor 3 (ledger L379): the readout names what the region view draws at, so
+    /// it shows only while the scaled view is stretched; a pinned 0.75 on the globe (nothing
+    /// scaled there) showed `Render scale 75% (pinned)`.
+    #[test]
+    fn the_render_scale_status_hides_where_nothing_is_scaled() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .insert_resource(RenderScale::new(Some(0.75)))
+            .init_resource::<ScaledView>();
+        app.update();
+        let mut status = app
+            .world_mut()
+            .query_filtered::<(&Text, &Visibility), With<RenderScaleStatus>>();
+        assert_eq!(*status.single(app.world()).unwrap().1, Visibility::Hidden);
+        app.insert_resource(ScaledView::stretched_for_test());
+        app.update();
+        let (text, visibility) = status.single(app.world()).unwrap();
+        assert_eq!(text.0, "Render scale 75% (pinned)");
+        assert_eq!(*visibility, Visibility::Inherited);
+        // Back on the globe: hidden again.
+        app.insert_resource(ScaledView::default());
+        app.update();
+        assert_eq!(*status.single(app.world()).unwrap().1, Visibility::Hidden);
     }
 
     #[test]

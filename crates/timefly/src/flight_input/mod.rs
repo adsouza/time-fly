@@ -19,7 +19,7 @@ use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems
 use crate::ui::{BlocksCamera, PointerOverUi, credits::CreditsOpen};
 
 pub use self::keyboard::{
-    FlightAxes, WEB, descend_modifiers, descend_modifiers_here, is_mac_platform, keys_to_input,
+    FlightAxes, descend_modifiers, descend_modifiers_here, is_mac_platform, keys_to_input,
     platform_is_mac,
 };
 
