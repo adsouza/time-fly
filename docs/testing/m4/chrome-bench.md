@@ -113,6 +113,65 @@ says `native tier`, the build is wrong: stop and tell me.
 - If the warm or first-entry generation fails in run 2, ruling R4-4's fallback is a cache of the
   climate biome. Say so and paste the `generation:` lines.
 
+## Native runs with the window shown (ruling R13-2)
+
+The native R14 frame-rate gates only say something about the GPU when the window is shown, so
+that the main pass draws. Task 13's native runs were taken unattended, with the bench window behind
+the session's window: every region read a GPU frame time of about 1.5 ms (no main pass), so their
+frame-rate verdicts are CPU and pacing only. Please run these two while you are at the machine.
+
+**Build** (the m4 worktree; about 4 minutes; `release` is what the benches have always used):
+
+```sh
+cd /Users/adsouza/Code/time-fly/.superpowers/worktrees/m4
+export PATH="/opt/homebrew/opt/rustup/bin:$PATH" CARGO_TARGET_DIR=/Users/adsouza/Code/time-fly/target
+cargo build --locked --release -p timefly
+cp "$CARGO_TARGET_DIR/release/timefly" /tmp/timefly-m4
+grep -a -c 'low-flight bench' /tmp/timefly-m4   # must print 1
+```
+
+**Run** each from Terminal, with the 4K monitor attached if you can (Task 2's numbers are at
+2560 × 1440 on it):
+
+```sh
+ROOT=/private/tmp/claude-501/-Users-adsouza-Code-time-fly/a7405f68-e401-4181-a62c-2802b62bbe42/scratchpad/m4-root
+TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=$ROOT \
+  /tmp/timefly-m4 --low-flight-bench --keep-going --target-fps 60 --window 2560x1440 | tee /tmp/low-flight.txt
+TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=$ROOT \
+  /tmp/timefly-m4 --region-bench --keep-going --target-fps 60 --window 2560x1440 | tee /tmp/region.txt
+```
+
+(If the scratch root has gone, make one: a folder with `assets/` holding symlinks `data` to
+`/Users/adsouza/Code/time-fly/crates/timefly/assets/data`, and `shaders` and `credits.txt` to the m4
+worktree's `crates/timefly/assets/`.)
+
+- **Click the window once when it opens, then leave it in front, uncovered, hands off,** until it
+  exits by itself: about 10 minutes for the low-flight bench and 14 for the region bench. Don't
+  switch Spaces or lock the screen. A covered window stops drawing and the run doesn't count.
+- Each bench exits on its own: 0 on PASS, 3 on FAIL. Don't stop it early.
+- Run each twice if you have time; the second run is judged (the first warms Metal's shader
+  cache).
+
+**Paste back** `/tmp/low-flight.txt` and `/tmp/region.txt`: the per-region blocks and the
+summary.
+
+**Check first that the window drew.** Every block's `gpu frame time (<region>): median …` must be
+well above 2 ms (Task 2 read 9–14 ms in flight). About 1.5 ms means the window was covered: run it
+again.
+
+**Gates** (unchanged from M3 and rivers):
+
+| Gate | Pass |
+|---|---|
+| R14 per gated region: the block's `flight (75 s path): … -> PASS` | uncapped: p95 ≤ 16.67 ms; display-paced: missed frames ≤ 1% and median ≤ 17.50 ms |
+| Warm generation | ≤ 3,000 ms |
+| Memory cycles | ≤ +10% of cycle 1 |
+| Summary | `result: PASS` |
+
+Pangaea's and the Red Sea's flights are reported only (owner, 2026-11-25). Read the low-flight
+bench's Amazon block closely: its `treetop` and `climb` segment lines and its GPU line show the
+foliage cost over the canopy (ruling R13-1).
+
 ## The visual check of the web tier (design §8 A4)
 
 The web draws a lighter tier: trees to 700 m (native 1,200), shrubs to 150 m (250), grass and
