@@ -841,3 +841,27 @@ footprint sits 60–90 MiB higher, and on this 16 GB machine (other applications
 hops into the compressor. So the failures follow from the prepass's memory, indirectly, and the
 old build passes every run (worst +57.5 MiB by the trace). **Not fixed in this round:** see the
 report's fix round 1.
+
+## Sonoran dunes × noise simplification (owner request, 2026-11-30)
+
+**Method.** `region_tour <out> 2560x1440 32,-112.5,0 <prefix> skimtime <AGL> --offscreen`, release
+build of `674ffce` (the noise pin), Apple M4, 30 s timed, the same asset root. `--noise=full` or
+`--noise=simple` pins the terrain paint noise; `--no-dunes` turns the dunes off. One warm-up per dune
+setting discarded, then two interleaved rounds. Every run's `region tour noise:` line confirmed its
+pinned state (0 % or 100 % simplified, 0 switches). Frame medians, ms; "paced" = at the display's
+16.67 ms, so the GPU had headroom (the GPU timer gave readings in only two runs).
+
+| Fly height | Dunes, full noise | Dunes, simplified | No dunes, full | No dunes, simplified |
+|---|---|---|---|---|
+| 2 m (rounds 1, 2) | 20.99, 21.87 | 17.86, 18.30 (GPU 18.64) | 16.67, 16.65 (paced) | 16.62, 16.65 (paced) |
+| 20 m (rounds 1, 2) | 23.22, 23.43 | 19.75, 20.40 | 16.66 (GPU 16.04), 16.66 (paced) | 16.59, 16.64 (paced) |
+
+- **The simplification saves about 3.3 ms on the dunes** at both heights (21.4 → 18.1 ms at 2 m,
+  23.3 → 20.1 ms at 20 m): roughly half of the dunes' cost (Task 13: 13.8 ms GPU with `--no-dunes`
+  at 2 m). With the dunes it still doesn't reach 16.67 ms here.
+- **Without dunes it changes nothing measurable**: both settings sit at the display's pace.
+- **The adaptive controller never engages here.** It simplifies below 42 fps (23.8 ms); the dunes at
+  full noise run at 21.4 ms (47 fps) and 23.3 ms (43 fps), inside its 42–56 fps dead band, so a
+  player on this machine at this resolution keeps the full noise and the slower frame. Task 13d's
+  one ladder (noise, then render scale) should key on the frame budget instead.
+- Round 2 read 0.2–0.9 ms slower than round 1 for the dune runs (warming).
