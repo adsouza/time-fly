@@ -670,6 +670,7 @@ Owner decision (2026-11-30): "add it to this milestone after the current tasks."
 - Resizing frees the old targets: the memory gates (cycles within 10 %, native hop ≤ baseline + 64 MiB) still hold.
 - Window coordinates still map to the right place in the 3D view at `s` < 1 (tap-to-fly, any screen-space projection).
 - No new shader variants beyond what the stretch pass needs; update `shader_compile`'s fixture from a real logged run if variants change.
+- **One ladder with the noise simplification.** `terrain/noise_quality.rs` (owner, 4514fed) already fades the terrain paint noise when the frame rate stays under 42 fps for 1 s and restores it above 56 fps for 5 s. Two controllers on one signal can fight (each one's relief hides the other's need, and their recoveries alternate). Define the order explicitly (e.g. simplify the noise first, then scale; restore the scale first, then the noise) and test it with both running. Benches and `region_tour` must report, and be able to pin, both states, so a timed run isn't silently in either.
 - The stretch starts as a bilinear stretch; a sharpening step only if it measures as a visible improvement at the scale the Amazon settles on.
 
 **Tests:**
