@@ -648,6 +648,42 @@ Owner decision, design §8 A7 (2026-11-28).
 - [ ] **Step 5: Check the delay against Task 13's web hold times** (the owner's Chrome logs). Pass: on a quick native dive the line never appears; on the web's longer holds it does. Record the hold-time distribution and the decision in `docs/testing/m4/performance.md`. If most web holds sit just above 1.5 s, the controller may move the delay within 1–2 s.
 - [ ] **Step 6: Run the gate and commit** `feat: a centred line during long cloud holds`.
 
+### Task 13d: A dynamic render scale for the 3D scene
+
+Owner decision (2026-11-30): "add it to this milestone after the current tasks."
+
+**Why:** after Task 13c's depth prepass the dense Amazon canopy still reads 19.2–23.6 ms per frame at 2560 × 1440 (offscreen, Apple M4), against 16.67 ms. Most of that cost scales with the pixels drawn: Amazon 60 m read 21.35 ms of GPU at 2560 × 1440 and 6.34 ms at 640 × 360 (about 5.3 ms fixed plus about 16 ms per full frame of pixels). Drawing the 3D scene at about 75–85 % of the window's size over dense canopy should reach the budget without thinning the forest. macOS's own display scaling doesn't help: Bevy draws at the window's backing size.
+
+**Goal:** the region camera draws the 3D scene into an image at `s` × the window's physical size; a final pass stretches it to the window; the HUD and text stay at the window's full resolution. `s` follows the GPU load: it drops when frames run over budget and recovers when they run well under, within `[RENDER_SCALE_MIN, 1.0]`. Where the scene fits the budget (every site but the dense canopy and the Sonoran dunes, per Tasks 13 and 13c), `s` stays at 1.0 and the picture is unchanged.
+
+**Files (expected):** `crates/timefly_core/src/` (the pure scale controller), `crates/timefly/src/terrain/view.rs` (the region camera's parts), a new shell module for the scaled target and the stretch pass, `crates/timefly/src/args.rs` (the override flag), the web URL parameters, `crates/timefly/examples/region_tour.rs`, and whatever maps window coordinates into the 3D view (tap-to-fly's ray, anything projected world → screen for the HUD).
+
+**Interfaces:**
+- Produces:
+  - A pure controller in `timefly_core`: given the current scale, the latest GPU frame time (or the frame time where no GPU reading exists) and the budget, the next scale. Quantised steps (so the target isn't reallocated every frame), hysteresis and a minimum interval between changes, so it never oscillates on noisy input and always recovers to 1.0 when the load goes. State the constants (`RENDER_SCALE_MIN`, the step, the thresholds) and why.
+  - `--render-scale=<s>` natively and `?render-scale=<s>` on the web: a fixed scale that turns the controller off (for benches, captures and players who prefer it). `region_tour` accepts the flag.
+- Consumes: the GPU frame timer the benches already read; `region_camera_parts` (the warm-up camera shares it); Task 13c's `DepthPrepass` and MSAA ×4 (the prepass depth and MSAA targets are sized with the scaled image).
+
+**Constraints:**
+- WebGPU ceiling as everywhere. On the web, where GPU timestamps may be missing, the controller works from frame time; display pacing hides headroom (a paced frame reads 16.67 ms at any load), so say how it recovers there.
+- Only the region camera is scaled. Text, captions, the time slider and the HUD stay sharp.
+- Resizing frees the old targets: the memory gates (cycles within 10 %, native hop ≤ baseline + 64 MiB) still hold.
+- Window coordinates still map to the right place in the 3D view at `s` < 1 (tap-to-fly, any screen-space projection).
+- No new shader variants beyond what the stretch pass needs; update `shader_compile`'s fixture from a real logged run if variants change.
+- The stretch starts as a bilinear stretch; a sharpening step only if it measures as a visible improvement at the scale the Amazon settles on.
+
+**Tests:**
+- Controller (pure): drops under sustained over-budget load; recovers to 1.0 when the load goes; doesn't oscillate on noisy input around the threshold (a property test over random sequences); clamps to `[RENDER_SCALE_MIN, 1.0]`; changes only in whole steps and no more often than its interval.
+- Shell: the region camera's target follows the scale; UI stays at window size; the old targets are freed on a change; a fixed `--render-scale` holds; window → 3D-view mapping is right at `s` = 0.75.
+- At `s` = 1.0 a render matches the pre-task render (no visible change).
+
+**Gate:**
+- The Amazon at 20, 40, 60 and 100 m AGL, 2560 × 1440 offscreen (`region_tour … skimtime <AGL> --offscreen`, dynamic scale): frame median ≤ 16.67 ms; report the scale each settles on.
+- Boreal, Alps, Carboniferous and ice-age Europe at 2 m and 20 m and Panama at 300 m: the scale stays at 1.0 and the times match Task 13c's.
+- Renders at the settled scale (Amazon 20 m and 60 m) for the owner's look: `docs/testing/m4/renders/t13d-*.png`, next to the full-scale ones.
+
+**Commit:** `perf: a dynamic render scale for the 3D scene`. Record the numbers in `docs/testing/m4/performance.md`.
+
 ### Task 14: Verification, documentation and the spec update
 
 **Files:**
