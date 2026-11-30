@@ -23,6 +23,72 @@ use bevy::shader::{
 };
 use bevy::window::ExitCondition;
 
+/// Decimal float literals in `source` (comments ignored) whose magnitude exceeds `f32::MAX`,
+/// as (1-based line, literal text). Chrome's Tint refuses such a literal ("cannot be
+/// represented as 'f32'") though naga, and so native Metal, rounds it to `f32::MAX`.
+fn float_literals_over_f32_max(source: &str) -> Vec<(usize, String)> {
+    let b = source.as_bytes();
+    let (mut i, mut line, mut found) = (0, 1, Vec::new());
+    while i < b.len() {
+        let c = b[i];
+        if c == b'\n' {
+            line += 1;
+            i += 1;
+        } else if b[i..].starts_with(b"//") {
+            while i < b.len() && b[i] != b'\n' {
+                i += 1;
+            }
+        } else if b[i..].starts_with(b"/*") {
+            i += 2;
+            while i < b.len() && !b[i..].starts_with(b"*/") {
+                line += usize::from(b[i] == b'\n');
+                i += 1;
+            }
+            i += 2;
+        } else if c.is_ascii_alphabetic() || c == b'_' {
+            // An identifier (may contain digits, e.g. `x1e5`): skip it whole.
+            while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+                i += 1;
+            }
+        } else if c.is_ascii_digit() || (c == b'.' && b.get(i + 1).is_some_and(u8::is_ascii_digit))
+        {
+            let start = i;
+            if b[i..].starts_with(b"0x") || b[i..].starts_with(b"0X") {
+                i += 2;
+                while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'.' || b[i] == b'_')
+                {
+                    i += 1;
+                }
+                continue;
+            }
+            while i < b.len() && (b[i].is_ascii_digit() || b[i] == b'.') {
+                i += 1;
+            }
+            if i < b.len() && (b[i] == b'e' || b[i] == b'E') {
+                let mut j = i + 1;
+                if j < b.len() && (b[j] == b'+' || b[j] == b'-') {
+                    j += 1;
+                }
+                if j < b.len() && b[j].is_ascii_digit() {
+                    while j < b.len() && b[j].is_ascii_digit() {
+                        j += 1;
+                    }
+                    i = j;
+                }
+            }
+            let text = &source[start..i];
+            if let Ok(v) = text.parse::<f64>()
+                && v.abs() > f64::from(f32::MAX)
+            {
+                found.push((line, text.to_string()));
+            }
+        } else {
+            i += 1;
+        }
+    }
+    found
+}
+
 /// Parses and validates composed WGSL with naga: the module loader the cache calls.
 fn validate(
     _device: &(),
@@ -32,6 +98,13 @@ fn validate(
     let ShaderCacheSource::Wgsl(wgsl) = source else {
         return Err(ShaderCacheError::ProcessShaderError("not WGSL".into()));
     };
+    // Tint (Chrome's WebGPU) rejects a float literal outside f32's finite range; naga rounds it.
+    let too_big = float_literals_over_f32_max(&wgsl);
+    if !too_big.is_empty() {
+        return Err(ShaderCacheError::ProcessShaderError(format!(
+            "float literal(s) beyond f32::MAX in the composed WGSL: {too_big:?}"
+        )));
+    }
     let module = naga::front::wgsl::parse_str(&wgsl)
         .map_err(|e| ShaderCacheError::ProcessShaderError(e.emit_to_string(&wgsl)))?;
     naga::valid::Validator::new(
@@ -394,4 +467,46 @@ fn the_dragonfly_shader_compiles() {
     let (compiled, failures) = compile_all(&bevy, &files);
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     assert_eq!(compiled, fly.len());
+}
+
+/// Chrome's WebGPU (Tint) refuses an f32 literal beyond `f32::MAX`, which naga rounds, so the
+/// native tests passed while the web build rendered black (`RIVER_FLOOR_NONE = 3.40282347e38`).
+/// Every shader source is scanned (the composed WGSL is checked in `validate` as well).
+#[test]
+fn no_shader_has_a_float_literal_beyond_f32_max() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/shaders");
+    let mut bad = Vec::new();
+    let mut scanned = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if !path.extension().is_some_and(|e| e == "wesl" || e == "wgsl") {
+            continue;
+        }
+        scanned += 1;
+        let text = std::fs::read_to_string(&path).unwrap();
+        for (line, lit) in float_literals_over_f32_max(&text) {
+            bad.push(format!("{}:{line}: {lit}", path.display()));
+        }
+    }
+    assert!(scanned >= 13, "{scanned} shaders scanned");
+    assert!(
+        bad.is_empty(),
+        "literals beyond f32::MAX:\n{}",
+        bad.join("\n")
+    );
+}
+
+/// The scanner itself: it finds a rounded `f32::MAX`, exponent forms and negatives, and ignores
+/// `f32::MAX` exactly, comments, identifiers and hex.
+#[test]
+fn the_f32_max_literal_scanner_is_not_vacuous() {
+    let big = "const A: f32 = 3.40282347e38;\nlet b = -1e39;\nlet c = 4e38f;";
+    let hits = float_literals_over_f32_max(big);
+    assert_eq!(hits.iter().map(|h| h.0).collect::<Vec<_>>(), [1, 2, 3]);
+    let fine = "const A: f32 = 3.4028234663852886e38; // 9e99\n/* 1e50\n */ let x1e50 = 0x1e50; let y = 1e-45 + 12;";
+    assert_eq!(float_literals_over_f32_max(fine), []);
+    assert_eq!(
+        float_literals_over_f32_max("let z = 1e50;"),
+        [(1, "1e50".into())]
+    );
 }
