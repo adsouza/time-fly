@@ -4,12 +4,15 @@
 //!
 //! - **Prefetch.** On the globe, once the snapshot nearest [`GlobeTime`] has not changed for
 //!   [`HYDRO_SETTLE_S`] on the [`LoadClock`], the plugin asks for its pass
-//!   ([`HydroPurpose::Prefetch`]), unless it is cached, running or failed. A slider drag through
+//!   ([`HydroPurpose::Prefetch`]), unless it is cached, running or suppressed after a failure. A slider drag through
 //!   many eras therefore runs one pass, for the era it settles on.
 //! - **Region jobs** reaching their tiles stage wait for their era's pass ([`HydroGate`]): an
 //!   absent era is asked for once ([`HydroPurpose::Region`]); a failed one generates with
-//!   `hydro: None` and a `warn`; a wait longer than [`HYDRO_WAIT_MAX_S`] gives up the same way,
+//!   `hydro: None`; a wait longer than [`HYDRO_WAIT_MAX_S`] gives up the same way,
 //!   so a dive or a hop's hold never waits on the pass past M3's bounds.
+//! - **Recovery.** A transient load failure can retry after 2 and 8 running seconds while the
+//!   era is in demand. A settled globe, a new region job, or a region already showing that
+//!   era can request recovery. The recovered pass is cached for future generation.
 //! - **One pass at a time** ([`admit`]): a region request replaces a prefetch (or a region pass
 //!   for another era); a prefetch replaces only a prefetch. A replaced native task is cancelled
 //!   (it stops within one sample block or one step) and the next pass's run waits until it has
@@ -43,7 +46,7 @@ use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::region::{LOAD_TIMEOUT_S, RegionState, RegionSystems};
+use crate::region::{ActiveRegion, LOAD_TIMEOUT_S, RegionState, RegionSystems};
 use crate::time::{GlobeTime, nearest_snapshot};
 use climate::{ClimateGridCache, ClimateIndex, ClimateManifest, ClimateManifestLoader};
 
@@ -100,12 +103,67 @@ pub enum HydroFailure {
     Pass(#[from] job::PassError),
 }
 
+impl HydroFailure {
+    /// Stable diagnostic kind and whether another load can reasonably succeed.
+    fn classification(&self) -> (&'static str, bool) {
+        use crate::region::frames::{CpuGridError, FrameLoadError};
+        use bevy::asset::{AssetLoadError, io::AssetReaderError};
+        match self {
+            Self::Frame(FrameLoadError::TimedOut { .. }) => ("frame_timeout", true),
+            Self::Frame(FrameLoadError::Vanished { .. }) => ("frame_vanished", true),
+            Self::Frame(FrameLoadError::Asset { source, .. }) => match source.as_ref() {
+                AssetLoadError::AssetReaderError(AssetReaderError::Io(e)) => {
+                    use std::io::ErrorKind::*;
+                    (
+                        "frame_io",
+                        !matches!(
+                            e.kind(),
+                            PermissionDenied | InvalidInput | InvalidData | NotFound
+                        ),
+                    )
+                }
+                AssetLoadError::AssetReaderError(AssetReaderError::HttpError(code)) => {
+                    ("frame_http", matches!(code, 408 | 429 | 500..=599))
+                }
+                AssetLoadError::AssetReaderError(AssetReaderError::NotFound(_)) => {
+                    ("frame_not_found", false)
+                }
+                AssetLoadError::AssetLoaderError(e) => {
+                    match e.error().downcast_ref::<CpuGridError>() {
+                        Some(CpuGridError::Io(_)) => ("frame_io", true),
+                        Some(CpuGridError::Format(_)) => ("frame_format", false),
+                        Some(CpuGridError::Size { .. } | CpuGridError::Sha256 { .. }) => {
+                            ("frame_integrity", false)
+                        }
+                        None => ("frame_asset", false),
+                    }
+                }
+                _ => ("frame_asset", false),
+            },
+            Self::GlobeUnavailable => ("globe_unavailable", true),
+            Self::Pass(job::PassError::MissingFrame(_)) => ("missing_frame", false),
+            Self::Pass(job::PassError::Field(_)) => ("invalid_field", false),
+            Self::Pass(job::PassError::Cancelled { .. }) => ("cancelled", false),
+        }
+    }
+}
+
 /// Domain event: an era's pass failed (a frame that will not load, an invalid field). Logged
 /// at `warn`; regions of the era generate without its hydrology.
 #[derive(Message, Clone, Debug)]
 pub struct HydroPassFailed {
     pub age: YearsBp,
     pub reason: HydroFailure,
+    /// Earliest retry on the load clock, if this failure has retries left.
+    pub retry_at_s: Option<f64>,
+}
+
+impl HydroPassFailed {
+    pub(crate) fn log(&self) {
+        warn!(event = std::any::type_name::<Self>(), age_years = self.age.0,
+            failure_kind = self.reason.classification().0, retry_at_s = self.retry_at_s,
+            error = %self.reason, "continental pass failed");
+    }
 }
 
 /// Continental pass settings (default on, at the plan's lattice sizes). Disabled, no pass runs
@@ -131,7 +189,7 @@ pub enum HydroStatus {
     Ready(Arc<EraHydrology>),
     /// The pass in flight is this era's.
     Running,
-    /// The era's pass failed this session; it is not retried.
+    /// The most recent pass failed and has no result available.
     Failed,
     Absent,
 }
@@ -152,6 +210,15 @@ struct CachedEra {
 
 /// Failed eras remembered (so a failure is not retried every frame); the oldest is forgotten.
 const FAILED_ERAS: usize = 8;
+/// Two more attempts for an era still in demand, in running seconds after each failure.
+const RETRY_DELAYS_S: [f64; 2] = [2.0, 8.0];
+
+#[derive(Debug)]
+struct FailedEra {
+    key: u64,
+    failures: usize,
+    retry_at_s: Option<f64>,
+}
 
 /// Finished passes, least recently used first out, at most [`HYDRO_CACHE_ERAS`] eras keyed by
 /// `age.0.to_bits()`; plus the pass in flight and the eras whose pass failed.
@@ -160,7 +227,7 @@ pub struct HydroCache {
     eras: Vec<CachedEra>,
     clock: u64,
     running: Option<RunningPass>,
-    failed: Vec<u64>,
+    failed: Vec<FailedEra>,
 }
 
 fn key(age: YearsBp) -> u64 {
@@ -175,7 +242,7 @@ impl HydroCache {
             HydroStatus::Ready(e.hydrology.clone())
         } else if self.running.is_some_and(|r| key(r.age) == k) {
             HydroStatus::Running
-        } else if self.failed.contains(&k) {
+        } else if self.failed.iter().any(|f| f.key == k) {
             HydroStatus::Failed
         } else {
             HydroStatus::Absent
@@ -198,7 +265,7 @@ impl HydroCache {
         self.clock += 1;
         let k = key(hydrology.age);
         self.eras.retain(|e| e.key != k);
-        self.failed.retain(|&f| f != k);
+        self.failed.retain(|f| f.key != k);
         self.eras.push(CachedEra {
             key: k,
             hydrology,
@@ -226,21 +293,42 @@ impl HydroCache {
         self.running
     }
 
-    fn mark_failed(&mut self, age: YearsBp) {
-        let k = key(age);
-        self.failed.retain(|&f| f != k);
-        self.failed.push(k);
+    fn mark_failed(&mut self, age: YearsBp, reason: &HydroFailure, now_s: f64) -> Option<f64> {
+        let key = key(age);
+        let previous = self
+            .failed
+            .iter()
+            .position(|f| f.key == key)
+            .map_or(0, |i| self.failed.remove(i).failures);
+        let retry_at_s = RETRY_DELAYS_S
+            .get(previous)
+            .filter(|_| reason.classification().1)
+            .map(|delay| now_s + delay);
+        self.failed.push(FailedEra {
+            key,
+            failures: previous + 1,
+            retry_at_s,
+        });
         if self.failed.len() > FAILED_ERAS {
             self.failed.remove(0);
         }
+        retry_at_s
     }
 
-    /// Whether the era needs no pass: cached or failed.
-    fn settled(&self, age: YearsBp) -> bool {
-        matches!(
-            self.status(age),
-            HydroStatus::Ready(_) | HydroStatus::Failed
-        )
+    fn retry_due(&self, age: YearsBp, now_s: f64) -> bool {
+        self.failed
+            .iter()
+            .find(|f| f.key == key(age))
+            .and_then(|f| f.retry_at_s)
+            .is_some_and(|due| now_s >= due)
+    }
+
+    /// A consumer may request an eligible retry through the usual admission path.
+    fn request_status(&self, age: YearsBp, now_s: f64) -> HydroStatus {
+        match self.status(age) {
+            HydroStatus::Failed if self.retry_due(age, now_s) => HydroStatus::Absent,
+            status => status,
+        }
     }
 }
 
@@ -336,19 +424,12 @@ impl HydroGate<'_> {
         let Some(cache) = self.cache.as_mut().filter(|_| enabled) else {
             return Some(wait.finish(None, now_s));
         };
-        match cache.status(age) {
+        match cache.request_status(age, now_s) {
             HydroStatus::Ready(_) => {
                 let hydro = cache.get(age);
                 Some(wait.finish(hydro, now_s))
             }
-            HydroStatus::Failed => {
-                warn!(
-                    age_years = age.0,
-                    "the era's continental pass failed; the region generates without its rivers \
-                     and lakes"
-                );
-                Some(wait.finish(None, now_s))
-            }
+            HydroStatus::Failed => Some(wait.finish(None, now_s)),
             status => {
                 let (_, since_s) = *wait.since.get_or_insert((Instant::now(), now_s));
                 if status == HydroStatus::Absent
@@ -380,11 +461,12 @@ impl HydroGate<'_> {
 #[derive(Resource, Default)]
 struct Settle(Option<(YearsBp, f64)>);
 
-/// Asks for the settled era's pass ([`HydroPurpose::Prefetch`]) on the globe.
+/// Prefetches the settled globe era or retries a failed pass for the active region.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn prefetch_settled_era(
     time: Option<Res<GlobeTime>>,
     state: Option<Res<State<RegionState>>>,
+    region: Option<Res<ActiveRegion>>,
     globe: Option<Res<GlobeData>>,
     settings: Res<HydroSettings>,
     cache: Res<HydroCache>,
@@ -392,29 +474,35 @@ fn prefetch_settled_era(
     mut settle: ResMut<Settle>,
     mut requests: MessageWriter<HydroRequested>,
 ) {
-    let (Some(time), true, true) = (time, globe.is_some(), settings.enabled) else {
+    if globe.is_none() || !settings.enabled {
         return;
-    };
+    }
     let now_s = clock.elapsed_s;
-    let snapshot = nearest_snapshot(time.years());
-    let since_s = match settle.0 {
-        Some((s, since_s)) if s == snapshot => since_s,
-        _ => {
-            settle.0 = Some((snapshot, now_s));
-            now_s
-        }
+    let settled = time.and_then(|time| {
+        let snapshot = nearest_snapshot(time.years());
+        let since_s = match settle.0 {
+            Some((s, since_s)) if s == snapshot => since_s,
+            _ => {
+                settle.0 = Some((snapshot, now_s));
+                now_s
+            }
+        };
+        (now_s - since_s >= HYDRO_SETTLE_S).then_some(snapshot)
+    });
+    let age = match state.as_deref().map(State::get) {
+        Some(RegionState::Globe) | None => settled,
+        Some(RegionState::InRegion) => region
+            .map(|region| region.grid.spec.snapshot)
+            .filter(|age| cache.retry_due(*age, now_s)),
+        _ => None,
     };
-    let on_globe = state.is_none_or(|s| *s.get() == RegionState::Globe);
+    let Some(age) = age else { return };
     let busy = cache
         .running()
         .is_some_and(|r| r.purpose == HydroPurpose::Region);
-    if on_globe
-        && now_s - since_s >= HYDRO_SETTLE_S
-        && cache.status(snapshot) == HydroStatus::Absent
-        && !busy
-    {
+    if !busy && cache.request_status(age, now_s) == HydroStatus::Absent {
         requests.write(HydroRequested {
-            age: snapshot,
+            age,
             purpose: HydroPurpose::Prefetch,
         });
     }
@@ -441,7 +529,7 @@ impl Plugin for HydroPlugin {
             .init_resource::<job::HydroTasks>()
             .add_domain_event::<HydroRequested>()
             .add_domain_event::<HydroPassFinished>()
-            .add_domain_event::<HydroPassFailed>()
+            .add_structured_domain_event(HydroPassFailed::log)
             .configure_sets(Update, HydroSystems.after(RegionSystems))
             .add_systems(
                 Update,
@@ -496,6 +584,42 @@ mod tests {
     }
 
     #[test]
+    fn transient_failures_have_a_per_era_retry_limit_and_success_clears_it() {
+        let mut cache = HydroCache::default();
+        let age = YearsBp(0.0);
+        let timeout = crate::region::frames::FrameLoadError::TimedOut {
+            frame: 0,
+            path: "frame".into(),
+        }
+        .into();
+        for (failed, due) in [(3.0, 5.0), (10.0, 18.0)] {
+            assert_eq!(cache.mark_failed(age, &timeout, failed), Some(due));
+            assert_eq!(cache.request_status(age, due - 0.01), HydroStatus::Failed);
+            assert_eq!(cache.request_status(age, due), HydroStatus::Absent);
+        }
+        assert_eq!(cache.mark_failed(age, &timeout, 20.0), None);
+        assert_eq!(cache.request_status(age, 10_000.0), HydroStatus::Failed);
+        cache.insert(era(age.0));
+        assert!(cache.failed.is_empty());
+    }
+
+    #[test]
+    fn retry_only_temporary_http_failures() {
+        use crate::region::frames::FrameLoadError;
+        use bevy::asset::{AssetLoadError, io::AssetReaderError};
+        for (code, retry) in [(403, false), (408, true), (429, true), (503, true)] {
+            let failure = HydroFailure::Frame(FrameLoadError::Asset {
+                frame: 1,
+                path: "frame".into(),
+                source: Arc::new(AssetLoadError::AssetReaderError(
+                    AssetReaderError::HttpError(code),
+                )),
+            });
+            assert_eq!(failure.classification(), ("frame_http", retry));
+        }
+    }
+
+    #[test]
     fn the_cache_keeps_two_eras() {
         assert_eq!(HYDRO_CACHE_ERAS, 2);
         let mut cache = HydroCache::default();
@@ -520,7 +644,7 @@ mod tests {
         });
         assert_eq!(cache.status(b), HydroStatus::Running);
         cache.running = None;
-        cache.mark_failed(b);
+        cache.mark_failed(b, &HydroFailure::Pass(job::PassError::MissingFrame(0)), 0.0);
         assert_eq!(cache.status(b), HydroStatus::Failed);
         cache.insert(era(b.0));
         assert!(matches!(cache.status(b), HydroStatus::Ready(_)));

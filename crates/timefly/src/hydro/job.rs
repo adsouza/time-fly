@@ -645,7 +645,11 @@ pub(super) fn start_hydro_requests(
             );
             continue;
         }
-        match admit(cache.running, cache.settled(request.age), request) {
+        let settled = matches!(
+            cache.request_status(request.age, clock.elapsed_s),
+            super::HydroStatus::Ready(_) | super::HydroStatus::Failed
+        );
+        match admit(cache.running, settled, request) {
             Admit::Start => {
                 cache.running = Some(RunningPass {
                     age: request.age,
@@ -707,16 +711,16 @@ fn fail(
     failed: &mut MessageWriter<HydroPassFailed>,
     age: YearsBp,
     reason: HydroFailure,
+    now_s: f64,
 ) {
     commands.remove_resource::<HydroJob>();
     cache.running = None;
-    cache.mark_failed(age);
-    warn!(
-        age_years = age.0,
-        error = %reason,
-        "continental pass failed; regions of this era generate without rivers and lakes"
-    );
-    failed.write(HydroPassFailed { age, reason });
+    let retry_at_s = cache.mark_failed(age, &reason, now_s);
+    failed.write(HydroPassFailed {
+        age,
+        reason,
+        retry_at_s,
+    });
 }
 
 /// Takes in replaced tasks that have stopped.
@@ -838,7 +842,16 @@ pub(super) fn advance_hydro_job(
         match frames.poll(&server, &mut grids, &mut frame_cache, now_s) {
             None => {}
             Some(Ok(f)) => *ready = Some(f),
-            Some(Err(why)) => return fail(&mut commands, &mut cache, &mut failed, age, why.into()),
+            Some(Err(why)) => {
+                return fail(
+                    &mut commands,
+                    &mut cache,
+                    &mut failed,
+                    age,
+                    why.into(),
+                    now_s,
+                );
+            }
         }
     }
     advance_climate(
@@ -864,6 +877,7 @@ pub(super) fn advance_hydro_job(
             &mut failed,
             age,
             HydroFailure::GlobeUnavailable,
+            now_s,
         );
     };
     let inputs = HydroInputs {
@@ -919,6 +933,7 @@ pub(super) fn poll_hydro_run(
     mut cache: ResMut<HydroCache>,
     mut finished: MessageWriter<HydroPassFinished>,
     mut failed: MessageWriter<HydroPassFailed>,
+    clock: Res<LoadClock>,
     large_budget: Option<Res<LargeGenBudget>>,
 ) {
     let Some(mut job) = job else { return };
@@ -954,7 +969,16 @@ pub(super) fn poll_hydro_run(
             cache.running = None;
             return;
         }
-        Err(why) => return fail(&mut commands, &mut cache, &mut failed, age, why.into()),
+        Err(why) => {
+            return fail(
+                &mut commands,
+                &mut cache,
+                &mut failed,
+                age,
+                why.into(),
+                clock.elapsed_s,
+            );
+        }
     };
     let wall = job.started.elapsed();
     let ms = |d: Duration| u32::try_from(d.as_millis()).unwrap_or(u32::MAX);
@@ -1169,7 +1193,8 @@ mod tests {
             );
             let age = inputs.age;
             let mut app = App::new();
-            app.init_resource::<HydroCache>()
+            app.init_resource::<LoadClock>()
+                .init_resource::<HydroCache>()
                 .add_message::<HydroPassFinished>()
                 .add_message::<HydroPassFailed>()
                 .insert_resource(HydroJob {
