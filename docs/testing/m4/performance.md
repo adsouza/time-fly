@@ -1059,3 +1059,29 @@ median decides.
   about 19.2–19.5 ms is the display's pacing, not GPU load (the GPU p95 is 16.0–17.2 ms).
 - The session was display-paced throughout, as 13d's fix round was; the shown-window, display-paced
   journey bench is the owner's (`chrome-bench.md`, "Before merging").
+
+## Final ladder at the Sonoran and Amazon poses, 2026-12-01
+
+Release `59d602e`, Apple M4 / Metal. Each offscreen `region_tour skimtime` run
+used 2560 × 1440, adaptive noise, dynamic render scale and a 30 s timed window.
+After a discarded 2 m Sonoran warm-up, the tour ran Sonoran 2 m, Amazon 40 m,
+Sonoran 20 m and Amazon 100 m twice in that order. Sonoran was at 32° N, 112.5° W
+and Amazon at 3.5° S, 62° W, both at 0 years. The final scale is the last scale
+transition in the session log. The GPU columns use timestamp queries.
+
+| Pose | Run | Frame median / p95 (ms) | GPU median / p95 (ms) | Scale min / median / max | Final scale | Changes |
+|---|---:|---:|---:|---:|---:|---:|
+| Sonoran 2 m | 1 | 16.67 / 17.62 | 15.09 / 16.04 | 0.85 / 0.85 / 0.95 | 0.85 | 2 |
+| Sonoran 2 m | 2 | 16.69 / 17.82 | 14.90 / 16.04 | 0.85 / 0.85 / 1.00 | 0.85 | 3 |
+| Sonoran 20 m | 1 | 16.71 / 18.84 | 13.65 / 14.58 | 0.75 / 0.75 / 0.95 | 0.75 | 4 |
+| Sonoran 20 m | 2 | 16.71 / 18.71 | 14.91 / 15.75 | 0.80 / 0.80 / 0.95 | 0.80 | 3 |
+| Amazon 40 m | 1 | 16.64 / 19.20 | 14.23 / 16.00 | 0.80 / 0.80 / 0.95 | 0.80 | 3 |
+| Amazon 40 m | 2 | 16.67 / 19.49 | 14.30 / 16.06 | 0.80 / 0.80 / 0.95 | 0.80 | 3 |
+| Amazon 100 m | 1 | 16.75 / 18.78 | 15.75 / 17.11 | 0.85 / 0.85 / 0.90 | 0.85 | 1 |
+| Amazon 100 m | 2 | 16.64 / 18.78 | 15.96 / 17.17 | 0.85 / 0.90 / 0.90 | 0.85 | 1 |
+
+The 2 m Sonoran pose settled at the A2 target of 0.85 in both runs. At 20 m
+it finished below target both times (0.75 and 0.80). The Amazon finished at
+0.80 at 40 m and 0.85 at 100 m both times. Every timed run used simplified noise
+throughout. Sitting 2 judges the resulting image, and A2 remains open for the
+20 m dunes.
