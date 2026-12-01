@@ -32,7 +32,7 @@ use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::ui::UiSystems;
-use bevy::window::{Monitor, PresentMode, PrimaryMonitor, PrimaryWindow, WindowRef};
+use bevy::window::{Monitor, OnMonitor, PresentMode, PrimaryWindow, WindowRef};
 use timefly_core::render_scale::{FrameLoad, RenderScaleController, ScaleChange, ScaleInput};
 
 use super::noise_quality::{NoiseQuality, Switch};
@@ -207,7 +207,7 @@ pub fn frame_load(
     })
 }
 
-/// The display interval (ms) a paced frame time waits for: the primary monitor's refresh rate
+/// The display interval (ms) a paced frame time waits for: the window monitor's refresh rate
 /// natively where winit reports one, else 60 Hz (the web's `requestAnimationFrame` too: the
 /// browser does not say, and 60 Hz is the common rate; a faster display only lowers the floor).
 pub fn display_interval_ms(refresh_millihertz: Option<u32>) -> f32 {
@@ -265,8 +265,8 @@ pub(crate) fn measure_frame_load(
     real: Option<Res<Time<Real>>>,
     timer: Option<Res<GpuFrameTime>>,
     mut readings: MessageReader<GpuFrameMeasured>,
-    windows: Query<&Window, With<PrimaryWindow>>,
-    monitors: Query<&Monitor, With<PrimaryMonitor>>,
+    windows: Query<(&Window, Option<&OnMonitor>), With<PrimaryWindow>>,
+    monitors: Query<&Monitor>,
     mut ladder: ResMut<LadderLoad>,
 ) {
     let gpu: Vec<f32> = readings.read().map(|r| r.ms).collect();
@@ -274,17 +274,14 @@ pub(crate) fn measure_frame_load(
     if !gpu.is_empty() {
         ladder.last_gpu_s = Some(now);
     }
-    let display_ms = windows
-        .single()
-        .is_ok_and(|w| presents_paced(w.present_mode))
-        .then(|| {
-            display_interval_ms(
-                monitors
-                    .single()
-                    .ok()
-                    .and_then(|m| m.refresh_rate_millihertz),
-            )
-        });
+    let display_ms = windows.single().ok().and_then(|(window, on_monitor)| {
+        presents_paced(window.present_mode).then(|| {
+            let millihertz = on_monitor
+                .and_then(|link| monitors.get(link.0).ok())
+                .and_then(|monitor| monitor.refresh_rate_millihertz);
+            display_interval_ms(millihertz)
+        })
+    });
     ladder.dt_s = dt;
     if timer.is_none() {
         ladder.load = None;

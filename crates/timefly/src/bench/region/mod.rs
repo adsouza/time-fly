@@ -558,6 +558,13 @@ impl Plugin for RegionBenchPlugin {
                     tiles.record_placement_times();
                 }
             })
+            // The low path sweeps its own obstacles and advances the bounce in fly().
+            .configure_sets(
+                Update,
+                FlySystems::Step.run_if(|bench: Res<RegionBench>| {
+                    !(bench.low.is_some() && matches!(bench.stage, Stage::Flying { .. }))
+                }),
+            )
             // Read whether or not the pass and the GPU timer run in this app.
             .add_message::<HydroPassFinished>()
             .add_message::<PlantsChanged>()

@@ -535,22 +535,25 @@ pub fn sweep_fly(
         .flat_map(|(secs, reach, longest)| {
             let n = (reach / longest).ceil().clamp(1.0, 1_024.0) as u32;
             (0..n).map(move |_| secs / n as f32)
-        });
-    let steps: Vec<f32> = if dt > 0.0 { steps.collect() } else { vec![0.0] };
+        })
+        // Even with no elapsed time the floor and obstacle checks still apply.
+        .chain((dt == 0.0).then_some(0.0));
     let radius = f64::from(FLY_RADIUS_M);
     let floor_at = |q: DVec3| surface_m(q.x, q.z) + f64::from(FLY_CLEARANCE_M);
+    let confine = |next: &mut DVec3, from: DVec3| {
+        if confined {
+            let to = timefly_core::flight::hop::confine_m(from.xz(), next.xz());
+            next.x = to.x;
+            next.z = to.y;
+        }
+    };
     let mut pos = p;
     let mut bumped = None;
     for h in steps {
         let from = pos;
         let fade = bounce_share(since, since + h);
         let mut next = pos + (velocity + bounce * f64::from(fade)) * f64::from(h);
-        if confined {
-            // In f64 (Task 1 minor M1): an axis held at the edge ends exactly on it.
-            let to = timefly_core::flight::hop::confine_m(from.xz(), next.xz());
-            next.x = to.x;
-            next.z = to.y;
-        }
+        confine(&mut next, from);
         since += h;
         next.y = next.y.min(f64::from(CAMERA_CEILING_M)).max(floor_at(next));
         // Out of every obstacle the fly is in: pushed out along the contact normal, its motion
@@ -564,6 +567,7 @@ pub fn sweep_fly(
                 };
                 touched = true;
                 next += c.normal * (c.depth_m + CONTACT_SLOP_M);
+                confine(&mut next, from);
                 next.y = next.y.max(floor_at(next));
                 let now = bounce * f64::from(bounce_share(since, since));
                 let into = -(velocity + now).dot(c.normal);
@@ -1882,6 +1886,18 @@ mod tests {
         // At the edge already, pushing out holds it there.
         let held = fly_step(next, step, flat(0.0));
         assert_eq!(held.pos_m.x, EDGE);
+    }
+
+    #[test]
+    fn a_trunk_cannot_push_a_confined_fly_over_the_edge() {
+        let tree = trunk(EDGE - 0.12, 0.0, 0.2);
+        let start = low(EDGE - 0.001, 0.31, 0.0);
+        let advance = |confined| sweep_fly(start, -DVec3::Z, 0.08, confined, flat(0.0), &[tree]).0;
+        assert!(!tree.holds(start.pos_m, R));
+        assert!(advance(false).pos_m.x > EDGE);
+        let end = advance(true).pos_m;
+        assert!(end.x <= EDGE);
+        assert!(!tree.holds(end, R));
     }
 
     /// Gentle hills (±30 m) for the obstacle property.

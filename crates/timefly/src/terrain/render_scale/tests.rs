@@ -313,4 +313,32 @@ fn the_ladder_reads_a_load_only_where_the_gpu_timer_is_installed() {
     let load = app.world().resource::<LadderLoad>().load.unwrap();
     assert!((load.ms - 50.0).abs() < 1e-3, "{load:?}");
     assert_eq!(load.source, timefly_core::render_scale::LoadSource::Frame);
+
+    let monitor = |rate| Monitor {
+        name: None,
+        physical_height: 1080,
+        physical_width: 1920,
+        physical_position: IVec2::ZERO,
+        refresh_rate_millihertz: Some(rate),
+        scale_factor: 1.0,
+        video_modes: Vec::new(),
+    };
+    let primary = app
+        .world_mut()
+        .spawn((monitor(120_000), bevy::window::PrimaryMonitor))
+        .id();
+    let external = app.world_mut().spawn(monitor(75_000)).id();
+    let window = app
+        .world_mut()
+        .spawn((Window::default(), PrimaryWindow, OnMonitor(external)))
+        .id();
+    for (screen, rate) in [(external, 75_000), (primary, 120_000)] {
+        app.world_mut().entity_mut(window).insert(OnMonitor(screen));
+        app.update();
+        let got = app.world().resource::<LadderLoad>().load.unwrap();
+        assert_eq!(
+            got,
+            FrameLoad::paced(load.ms, display_interval_ms(Some(rate)))
+        );
+    }
 }

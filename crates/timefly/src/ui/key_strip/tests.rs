@@ -712,6 +712,27 @@ fn the_hint_shows_while_dragging() {
 }
 
 #[test]
+fn a_second_drag_resumes_the_hint_fade() {
+    let mut f = Fixture::new(1280);
+    let peak = |f: &mut Fixture| f.hint_alphas().into_iter().fold(0.0, f32::max);
+    f.drag_slider(true);
+    f.run(15);
+    let full = peak(&mut f);
+    f.drag_slider(false);
+    f.run(114);
+    let fading = peak(&mut f);
+    assert!(fading > 0.0 && fading < full * 0.75);
+    f.drag_slider(true);
+    f.run(1);
+    let resumed = peak(&mut f);
+    assert!((resumed - fading).abs() < full * 0.1);
+    f.run(2);
+    assert!(peak(&mut f) > resumed);
+    f.run(15);
+    assert_eq!(peak(&mut f), full);
+}
+
+#[test]
 fn no_hint_after_a_bracket_key() {
     for key in [KeyCode::BracketLeft, KeyCode::BracketRight] {
         let mut f = Fixture::new(1280);

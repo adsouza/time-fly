@@ -188,11 +188,9 @@ fn update_time_hint(
     if dragging != clock.dragging {
         clock.dragging = dragging;
         if dragging {
-            // A drag while the hint still shows keeps its fade-in; otherwise it starts anew.
-            let visible = hint_alpha(age(clock.started), age(clock.released)) > 0.0;
-            if !visible {
-                clock.started = Some(now);
-            }
+            // Resume the fade-in from the opacity reached by the previous drag.
+            let alpha = hint_alpha(age(clock.started), age(clock.released));
+            clock.started = Some(now - f64::from(alpha * HINT_FADE_IN_S));
             clock.released = None;
         } else {
             clock.released = Some(now);
