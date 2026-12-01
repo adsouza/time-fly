@@ -462,8 +462,9 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
                 MeshTag::new(0),
             ))
             .id(),
+        // The sea rides the terrain's patches, reading its patch through the tag as they do.
         commands
-            .spawn((drawn("Warm-up sea"), MeshMaterial3d(water)))
+            .spawn((drawn("Warm-up sea"), MeshMaterial3d(water), MeshTag::new(0)))
             .id(),
         commands
             .spawn((drawn("Warm-up sky"), MeshMaterial3d(sky)))
