@@ -25,6 +25,8 @@ fn axes(move_local: Vec3, turn: f32) -> FlightAxes {
 
 const FORWARD: Vec3 = Vec3::new(0.0, 0.0, -1.0);
 const DOWN: Vec3 = Vec3::new(0.0, -1.0, 0.0);
+/// The descent throttle's fastest setting, as the region's descent holds it.
+const FASTEST_DOWN: Vec3 = Vec3::new(0.0, CLIMB_RANGE.0, 0.0);
 
 fn hopping(swapped: bool, turned_back: bool, lift: f32) -> NavPhase {
     NavPhase::Hopping {
@@ -285,15 +287,17 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
                 };
                 fly = fly_step(fly, input, flat, &[]);
             }
-            // Down from 230 km in about 21 s, at the 10 km/s cap all the way.
+            // Down from 230 km in about 5 s, at the fastest descent throttle (4 x the 10 km/s cap).
             let cruise_at = cruise_at.unwrap_or_else(|| panic!("{yaw} at {fps} fps never cruised"));
-            assert!(cruise_at < 23.0, "{yaw} at {fps} fps: {cruise_at} s");
+            assert!(cruise_at < 7.0, "{yaw} at {fps} fps: {cruise_at} s");
             // At the east edge, near the middle of it, facing east, at the cruise height: under
             // the hop's lift, and still at the speed cap.
             let p = fly.pos_m.as_vec3();
             assert!(p.x >= 149_000.0, "{yaw} at {fps} fps: {p}");
+            // (The descent can pass `CRUISE_AGL_M` by up to one frame's step before it flies out.)
+            let overshoot = 4.0 * MAX_SPEED_MPS / fps;
             assert!(
-                (CRUISE_AGL_M - 500.0..=CRUISE_AGL_M).contains(&p.y),
+                (CRUISE_AGL_M - overshoot - 1.0..=CRUISE_AGL_M).contains(&p.y),
                 "{yaw} at {fps} fps: {p}"
             );
             assert!(p.y < HOP_ALTITUDE_M as f32);
@@ -323,7 +327,7 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
     // puts it higher above the ground does not stop it.
     assert_eq!(
         region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, false, EAST_YAW),
-        axes(DOWN, 0.0)
+        axes(FASTEST_DOWN, 0.0)
     );
     assert_eq!(
         region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, true, EAST_YAW),
@@ -351,6 +355,69 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
             "{phase:?}"
         );
     }
+}
+
+#[test]
+fn the_descent_into_the_region_is_the_fastest_throttle() {
+    for yaw in [0.0, 1.0, EAST_YAW, -2.5] {
+        let k = region_axes(&NavPhase::Flying, yaw, CRUISE_AGL_M + 1.0, false, EAST_YAW);
+        assert_eq!(k.move_local.y, CLIMB_RANGE.0, "{yaw}");
+        assert_eq!((k.move_local.x, k.move_local.z), (0.0, 0.0), "{yaw}");
+        // The turn toward the heading still happens meanwhile.
+        let off = (EAST_YAW - yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+            - std::f32::consts::PI;
+        if off.abs().to_degrees() > TURN_DEADBAND_DEG as f32 {
+            assert_eq!(k.turn, if off > 0.0 { -1.0 } else { 1.0 }, "{yaw}");
+        } else {
+            assert_eq!(k.turn, 0.0, "{yaw}");
+        }
+    }
+}
+
+#[test]
+fn the_fly_descends_from_the_emerge_height_to_the_cruise_in_a_few_seconds() {
+    // The cap on the 1x speed is before the throttle's multiple: 4 x 10 km/s down.
+    let flat = |_: f64, _: f64| 0.0;
+    let fps = 60.0_f32;
+    let mut fly = FlyState {
+        pos_m: DVec3::new(0.0, REGION_EMERGE_TO_M, 0.0),
+        yaw: EAST_YAW,
+        ..default()
+    };
+    let mut frames = 0;
+    let mut cruising = false;
+    while !cruising {
+        let k = region_axes(
+            &NavPhase::Flying,
+            fly.yaw,
+            fly.pos_m.y as f32,
+            false,
+            EAST_YAW,
+        );
+        let before = fly.pos_m.y;
+        let input = FlyInput {
+            move_local: k.move_local,
+            turn: k.turn,
+            dt_s: 1.0 / fps,
+            confined: true,
+            ..default()
+        };
+        fly = fly_step(fly, input, flat, &[]);
+        frames += 1;
+        assert!(frames < 600, "never reached the cruise height");
+        // No frame drops further than the fastest throttle's step, and never below the floor.
+        assert!(before - fly.pos_m.y <= f64::from(4.0 * MAX_SPEED_MPS / fps) + 0.5);
+        assert!(fly.pos_m.y > 0.0);
+        cruising = fly.pos_m.y as f32 <= CRUISE_AGL_M;
+    }
+    let seconds = frames as f32 / fps;
+    println!("descent from {REGION_EMERGE_TO_M} m to the cruise height: {seconds} s");
+    assert!(seconds <= 7.0, "{seconds} s");
+    let overshoot = CRUISE_AGL_M - fly.pos_m.y as f32;
+    assert!(
+        overshoot <= 4.0 * MAX_SPEED_MPS / fps,
+        "{overshoot} m under"
+    );
 }
 
 #[test]

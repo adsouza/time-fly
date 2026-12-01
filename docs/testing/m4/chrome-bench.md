@@ -73,7 +73,7 @@ All three benches end on a banner at the top of the page with the result
 |---|---|---|---|
 | 1 | `http://127.0.0.1:1334/?low-flight-bench&keep-going` | 15 minutes | the low path (descend 300 → 2 m, skim 2 m, weave 5 m, treetop 20 m, climb) in Boreal Finland, the Amazon, the Sonoran desert, Alps scree, a Carboniferous swamp at 310 Ma and ice-age Europe at 21 ka, then 10 memory cycles over Boreal Finland |
 | 2 | `http://127.0.0.1:1334/?region-bench&keep-going` | 15 minutes | the high bench, unchanged: nine regions, the Rockies' globe pan, 10 memory cycles over the Himalayas |
-| 3 | `http://127.0.0.1:1334/?journey-bench&keep-going` | about 7 minutes | the dive, two hops and the climb, five journeys |
+| 3 | `http://127.0.0.1:1334/?journey-bench&keep-going` | about 6 minutes | the dive, two hops and the climb, five journeys |
 
 **The terrain's noise simplification.** The terrain fades its paint noise when the load (the
 GPU frame time, or the frame time without GPU timestamps) stays over the frame budget for 1 s

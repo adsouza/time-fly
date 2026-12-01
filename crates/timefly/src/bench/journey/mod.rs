@@ -15,7 +15,8 @@
 //!    north for the Andes, Pangaea and the Grand Canyon, west for Mt Fuji, east for the headless
 //!    tests' Alps). The fly emerges at 230 km,
 //!    above `HOP_ALTITUDE_M`, where a hop's lift would do nothing; so before the first hop it
-//!    holds the descent alone, straight down in place (about 21 s at the 10 km/s cap), to
+//!    holds the descent alone, straight down in place at the fastest descent throttle (−4x, so
+//!    up to 40 km/s: about 5 s; at 1x it was about 21 s), to
 //!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds the forward cruise to the
 //!    edge, still at the speed cap, so the preload's lead is the worst case. The neighbour
 //!    preloads, the lift raises the fly to the cloud bank and the cloud gathers, the fly holds in
@@ -71,7 +72,7 @@
 //! journey memory cycles are judged at the end. `--keep-going` flies every journey.
 //!
 //! A stage that does not finish within [`STAGE_TIMEOUT_SECS`] (the longest, the region's, is
-//! about 21 s of descent, 15 s and 25 s of flight and two holds: about 65 s natively), a dive that comes back out over
+//! about 5 s of descent, 15 s and 25 s of flight and two holds: about 50 s natively), a dive that comes back out over
 //! the globe, or a hop that turns back fails the run with the reason. On native the run exits
 //! after the summary: 0 on PASS, `FAILED_RESULT_EXIT_CODE` on FAIL, as the other benches.
 
@@ -102,7 +103,7 @@ use crate::bench::banner::{DetailQuery, MainQuery, spawn_bench_banner, write_ban
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
-use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent};
+use crate::flight_input::{CLIMB_RANGE, FlightAxes, FlightInputSystems, FlightIntent};
 use crate::fly_camera::FlyState;
 use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
@@ -579,8 +580,8 @@ pub fn globe_axes(flight: &GlobeFlight, target: DVec3) -> FlightAxes {
 
 /// The axes flying the region's fly, heading `yaw`, `agl_m` above the ground, in `phase`, on a
 /// route heading `want` (a yaw):
-/// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend in place, turning toward
-///   `want` meanwhile;
+/// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend in place at the fastest
+///   descent throttle ([`CLIMB_RANGE`]'s −4x), turning toward `want` meanwhile;
 /// - flying otherwise: turn to face `want` and fly forward within [`YAW_TOLERANCE_DEG`] of it
 ///   (once cruising, a valley that puts the fly higher above the ground does not stop it);
 /// - through a hop, forward alone (a turn could point the wish back in, which ends a hop from
@@ -596,7 +597,7 @@ pub fn region_axes(
     want: f32,
 ) -> FlightAxes {
     let forward = Vec3::new(0.0, 0.0, -1.0);
-    let down = Vec3::new(0.0, -1.0, 0.0);
+    let fastest_down = Vec3::new(0.0, CLIMB_RANGE.0, 0.0);
     match phase {
         NavPhase::Hopping { .. } => FlightAxes {
             move_local: forward,
@@ -611,7 +612,9 @@ pub fn region_axes(
                 axes.turn = if err > 0.0 { -1.0 } else { 1.0 };
             }
             if !cruising && agl_m > CRUISE_AGL_M {
-                axes.move_local = down;
+                // The fastest descent throttle: the 10 km/s cap is on the 1x speed, so this
+                // is up to 40 km/s.
+                axes.move_local = fastest_down;
             } else if err.abs() <= YAW_TOLERANCE_DEG.to_radians() {
                 axes.move_local = forward;
             }

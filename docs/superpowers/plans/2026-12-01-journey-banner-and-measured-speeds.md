@@ -63,3 +63,17 @@
 - [ ] **Step 3: Implement.** Find, in the code, what moves the fly in each navigation phase (`Diving`, `Emerging`, `Hopping`, `Climbing`, `Flying`, globe) and sample the pose that is shown; name each re-base and guard it.
 - [ ] **Step 4: Run** `cargo test --locked --workspace`.
 - [ ] **Step 5: Gate and commit** `feat: the HUD reads the fly's measured speed`.
+
+### Task 3: The journey bench's accelerated descent (owner, 2026-12-01)
+
+**Files:**
+- Modify: `crates/timefly/src/bench/journey/mod.rs` (`region_axes`: the in-place descent above `CRUISE_AGL_M` uses `CLIMB_RANGE.0`, -4x, instead of -1; module docs that say "about 21 s of descent" / "1x"), its tests, `crates/timefly/tests/journey_bench.rs` if a test times the descent, `docs/testing/m4/chrome-bench.md` (run 3's time: re-estimate from the measured 7 min 5 s minus the saved descent per journey; say "about 6 minutes" if the arithmetic agrees), the spec's "Accelerated descent" section is already written.
+
+**Interfaces:**
+- Consumes: `CLIMB_RANGE` (`crate::flight_input`), unchanged `CRUISE_AGL_M`.
+
+- [ ] **Step 1: Write the failing tests:** `the_descent_into_the_region_is_the_fastest_throttle` (`region_axes(&NavPhase::Flying, yaw, CRUISE_AGL_M + 1.0, false, want).move_local.y == CLIMB_RANGE.0`, and the turn toward `want` still happens meanwhile); a timing test through the real step (`fly_step` or the bench's app harness): from 230 km above the ground the fly reaches `CRUISE_AGL_M` in no more than 7 s of simulated 60 fps frames (it took about 21 s at 1x), and never goes below the floor or overshoots under `CRUISE_AGL_M` by more than one frame's step before flying out. Check first whether the 10 km/s cap applies after the throttle multiple; if it does, the descent can't be faster and you report that instead of forcing it.
+- [ ] **Step 2: Run them to check they fail.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `cargo test --locked --workspace` (with `CARGO_INCREMENTAL=0`; disk is tight).
+- [ ] **Step 5: Gate and commit** `feat: the journey bench descends into each region at the fastest throttle` (with the plan and spec edits for this task).

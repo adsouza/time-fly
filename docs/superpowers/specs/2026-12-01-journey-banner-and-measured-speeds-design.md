@@ -76,6 +76,18 @@ Owner requests and decisions, 2026-12-01, after a Firefox journey bench run of `
   ARCHITECTURE lines on the readout, and a dated change note in
   `docs/superpowers/specs/2026-11-30-throttle-flight-keys-design.md`.
 
+## Accelerated descent into each region (owner, 2026-12-01)
+
+"The benches should use accelerated descents when they enter each region (from the globe) at the
+top." Only the journey bench enters regions from the top: it emerges about 230 km up and holds a
+1x descent in place to `CRUISE_AGL_M` (20 km) before flying out, about 21 s per journey at the
+10 km/s cap (the region and low-flight benches place the fly at their path's start, with no
+descent). It now holds the throttle's fastest descent, `CLIMB_RANGE`'s floor (-4x), a player's
+own fastest way down, so the descent takes about 5 s and the run about a minute and a half
+less. Everything after the descent (the fly-out, hops, climb, gates) is unchanged; the descent's
+frames still count as flight frames, so a hitch from the faster LOD refinement shows in the
+gates rather than hiding.
+
 ## Approaches considered (HUD)
 
 - **Measured speed (chosen):** true in every mode by construction; needs smoothing and jump
