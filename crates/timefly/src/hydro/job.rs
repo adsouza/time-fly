@@ -757,11 +757,11 @@ pub(super) fn poll_replaced(mut tasks: ResMut<HydroTasks>) {
     tasks.draining.clear();
 }
 
-/// Moves the climate loads on; a grid that fails makes the climate zonal for the session.
+/// Moves the climate loads on; a grid that fails makes this pass use zonal climate.
 fn advance_climate(
     loads: &mut ClimateLoads,
     age: YearsBp,
-    index: &mut ClimateIndex,
+    index: &ClimateIndex,
     cache: &mut ClimateGridCache,
     server: &AssetServer,
     grids: &mut Assets<CpuGrid>,
@@ -795,8 +795,7 @@ fn advance_climate(
         match cache.fetch(server, grids, file, now_s) {
             GridFetch::Ready(grid) => got[slot] = Some(grid),
             GridFetch::Pending => {}
-            GridFetch::Failed(why) => {
-                index.fail(&file.path(), &why);
+            GridFetch::Failed => {
                 *loads = ClimateLoads::Ready(None);
                 return;
             }
@@ -818,7 +817,7 @@ pub(super) fn advance_hydro_job(
     mut frame_cache: ResMut<FrameCache>,
     mut tile_cache: ResMut<TileCache>,
     index: Res<TileIndex>,
-    mut climate_index: ResMut<ClimateIndex>,
+    climate_index: Res<ClimateIndex>,
     mut climate_grids: ResMut<ClimateGridCache>,
     globe: Option<Res<GlobeData>>,
     settings: Res<HydroSettings>,
@@ -857,7 +856,7 @@ pub(super) fn advance_hydro_job(
     advance_climate(
         climate,
         age,
-        &mut climate_index,
+        &climate_index,
         &mut climate_grids,
         &server,
         &mut grids,

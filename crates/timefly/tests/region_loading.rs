@@ -2357,6 +2357,102 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
     fs::remove_dir_all(root).unwrap();
 }
 
+/// Losing one historical file leaves other ages usable, and a later visit can recover.
+#[test]
+fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
+    use timefly::hydro::climate::{ClimateGridCache, ClimateIndex};
+    use timefly::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
+    let root = tiny_root();
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("data/climate/manifest.json")).unwrap())
+            .unwrap();
+    let path = manifest["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["age_ka"] == 21.0)
+        .unwrap()["file"]
+        .as_str()
+        .unwrap();
+    let stalls = Stalls::default();
+    stalls
+        .lock()
+        .unwrap()
+        .push(Path::new("data/climate").join(path));
+    let mut app = region_app_with(&root, SMALL, Some(stalls.clone()), |app| {
+        add_hydro(app, false);
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+            50,
+        )));
+    });
+    let start = app.world().resource::<LoadClock>().elapsed_s;
+    let degraded = region_at(&mut app, 21_000.0);
+    assert!(
+        app.world().resource::<LoadClock>().elapsed_s - start
+            <= f64::from(HOLD_MAX_S - EXPECTED_GEN_S)
+    );
+    assert!(
+        warnings_naming("climate data unavailable for this grid")
+            .iter()
+            .any(|w| w.contains(path) && w.contains("timed out"))
+    );
+    assert!(degraded == region_at(&mut region_app(&root, SMALL), 21_000.0));
+    assert!(app.world().resource::<ClimateIndex>().manifest().is_some());
+
+    app.world_mut().write_message(RegionLeft);
+    let healthy = region_at(&mut app, 10_000.0);
+    assert!(healthy == region_at(&mut climate_app(&root, SMALL), 10_000.0));
+    assert!(
+        app.world()
+            .resource::<ClimateGridCache>()
+            .paths()
+            .any(|p| p.contains("bio_10ka"))
+    );
+
+    stalls.lock().unwrap().clear();
+    // Advance the load clock beyond the first retry delay.
+    for _ in 0..41 {
+        app.update();
+    }
+    app.world_mut().write_message(RegionLeft);
+    let recovered = region_at(&mut app, 21_000.0);
+    assert!(recovered != degraded);
+    assert!(recovered == region_at(&mut climate_app(&root, SMALL), 21_000.0));
+}
+
+#[test]
+fn a_pass_with_a_corrupt_climate_grid_leaves_other_passes_their_climate() {
+    use timefly::hydro::climate::ClimateGridCache;
+    let root = tiny_copy("bad-historical-climate");
+    let climate = root.join("data/climate");
+    let bad_file = fs::read_dir(&climate)
+        .unwrap()
+        .map(Result::unwrap)
+        .find(|entry| entry.file_name().to_str().unwrap().starts_with("bio_26ka."))
+        .unwrap();
+    fs::write(bad_file.path(), b"not a grid").unwrap();
+    let mut app = hydro_app(&root, None, |_| {});
+    for age in [ka(26.0), ka(21.0)] {
+        app.world_mut().write_message(HydroRequested {
+            age,
+            purpose: HydroPurpose::Region,
+        });
+        update_until(&mut app, "pass completed", |app| {
+            matches!(
+                app.world().resource::<HydroCache>().status(age),
+                HydroStatus::Ready(_)
+            )
+        });
+    }
+    assert!(
+        app.world()
+            .resource::<ClimateGridCache>()
+            .paths()
+            .any(|p| p.contains("bio_21ka"))
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
 /// Drops every [`HydroRequested`]: the era's pass never comes, so a region waits its whole
 /// [`timefly::hydro::HYDRO_WAIT_MAX_S`].
 fn drop_hydro_requests(mut requests: ResMut<bevy::ecs::message::Messages<HydroRequested>>) {

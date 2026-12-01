@@ -6,11 +6,10 @@
 //! Every grid load goes through the session's [`ClimateGridCache`], shared by the pass and the
 //! region jobs' climate stage ([`ClimateGate`]), which reads today's grid and the era's two.
 //!
-//! A missing or corrupt manifest, or a grid that will not load, means the zonal climate for
-//! the pass and today's biomes for the regions, for every age for the rest of the session, with
-//! one `warn` ([`ClimateIndex::fail`]): an older bake or a failed fetch on the web still gets
-//! rivers, from the deep biome rule, and paint and plants that agree.
+//! A missing or corrupt manifest disables historical climate for the session. A grid failure
+//! only affects consumers of that file. Transient failures can retry on a later request.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
@@ -328,8 +327,8 @@ pub const CLIMATE_CACHE_GRIDS: usize = 3;
 pub(crate) enum GridFetch {
     Ready(Arc<Grid>),
     Pending,
-    /// The load failed or timed out, with why.
-    Failed(String),
+    /// This consumer should use its fallback.
+    Failed,
 }
 
 /// A climate grid loading for the cache.
@@ -349,6 +348,24 @@ pub struct ClimateGridCache {
     /// Most recently fetched last.
     ready: Vec<(String, Arc<Grid>)>,
     loading: Vec<CacheLoad>,
+    // Paths come exclusively from the session’s validated climate manifest.
+    failures: HashMap<String, GridFailure>,
+}
+
+#[derive(Default)]
+struct GridFailure {
+    attempts: usize,
+    retry_at_s: Option<f64>,
+}
+
+impl GridFailure {
+    fn record(&mut self, retryable: bool, now_s: f64) {
+        self.retry_at_s = super::RETRY_DELAYS_S
+            .get(self.attempts)
+            .filter(|_| retryable)
+            .map(|delay| now_s + delay);
+        self.attempts += 1;
+    }
 }
 
 impl ClimateGridCache {
@@ -358,8 +375,7 @@ impl ClimateGridCache {
     }
 
     /// The grid of `file`: held, or its load (started on the first fetch) finished now, still in
-    /// flight, or failed. A load that fails or outlasts [`load_timed_out`] is forgotten, so a
-    /// later fetch would start it again.
+    /// flight, or unavailable. A later consumer can retry a transient failure after backoff.
     pub(crate) fn fetch(
         &mut self,
         server: &AssetServer,
@@ -377,6 +393,11 @@ impl ClimateGridCache {
         let k = match self.loading.iter().position(|l| l.path == path) {
             Some(k) => k,
             None => {
+                if let Some(failure) = self.failures.get(&path)
+                    && failure.retry_at_s.is_none_or(|due| now_s < due)
+                {
+                    return GridFetch::Failed;
+                }
                 self.loading.push(CacheLoad {
                     handle: load_grid(server, file),
                     path,
@@ -387,27 +408,42 @@ impl ClimateGridCache {
             }
         };
         let load = &self.loading[k];
-        let problem = match server.load_state(&load.handle) {
+        let (problem, retryable) = match server.load_state(&load.handle) {
             LoadState::Loaded => match take_grid(grids, &load.handle) {
                 Some(grid) if is_climate_grid(&grid) => {
                     let load = self.loading.remove(k);
                     if self.ready.len() >= CLIMATE_CACHE_GRIDS {
                         self.ready.remove(0);
                     }
+                    self.failures.remove(&load.path);
                     self.ready.push((load.path, grid.clone()));
                     return GridFetch::Ready(grid);
                 }
-                Some(_) => "not a 1-degree, two-channel climate grid".to_string(),
-                None => "the grid vanished after loading".to_string(),
+                Some(_) => (
+                    "not a 1-degree, two-channel climate grid".to_string(),
+                    false,
+                ),
+                None => ("the grid vanished after loading".to_string(), true),
             },
-            LoadState::Failed(e) => describe_load_error(&load.path, &e).trim_end().to_string(),
-            _ if load_timed_out(load.started_s, now_s, Some(load.bytes)) => {
-                format!("the load timed out after {LOAD_TIMEOUT_S:.0} s")
-            }
+            LoadState::Failed(e) => (
+                describe_load_error(&load.path, &e).trim_end().to_string(),
+                super::classify_grid_load_error(&e).1,
+            ),
+            _ if load_timed_out(load.started_s, now_s, Some(load.bytes)) => (
+                format!(
+                    "the load timed out after {:.0} s",
+                    crate::region::load_timeout_s(Some(load.bytes))
+                ),
+                true,
+            ),
             _ => return GridFetch::Pending,
         };
-        self.loading.remove(k);
-        GridFetch::Failed(problem)
+        let load = self.loading.remove(k);
+        let failure = self.failures.entry(load.path.clone()).or_default();
+        failure.record(retryable, now_s);
+        warn!(path = %load.path, error = %problem, retry_at_s = failure.retry_at_s,
+            "climate data unavailable for this grid");
+        GridFetch::Failed
     }
 }
 
@@ -430,8 +466,7 @@ pub struct ClimateGate<'w> {
 
 impl ClimateGate<'_> {
     /// `Some(climate)` once the job may generate: today's grid and the era's bracket, or `None`
-    /// at the present, beyond [`CLIMATE_MAX_KA`], or when the climate is unavailable for the
-    /// session (a grid that fails here makes it so, with the session's one `warn`). `None`
+    /// at the present, beyond [`CLIMATE_MAX_KA`], or when a required climate input is unavailable. `None`
     /// while the manifest or a grid is loading; every load is bounded by its timeout. The job
     /// polls it from its tiles stage on (ruling R4-3), so the loads overlap the tiles and the
     /// era's pass; once settled, the result stays in `wait`.
@@ -495,10 +530,7 @@ impl ClimateGate<'_> {
             match cache.fetch(server, grids, file, now_s) {
                 GridFetch::Ready(grid) => wait.got[slot] = Some(grid),
                 GridFetch::Pending => {}
-                GridFetch::Failed(why) => {
-                    index.fail(&file.path(), &why);
-                    return Some(None);
-                }
+                GridFetch::Failed => return Some(None),
             }
         }
         match &wait.got {
@@ -525,6 +557,18 @@ fn load_grid(server: &AssetServer, file: &ClimateFile) -> Handle<CpuGrid> {
 mod tests {
     use super::*;
     use timefly_core::worldgen::biome::BiomeClass;
+
+    #[test]
+    fn a_grid_gets_two_delayed_retries_and_permanent_errors_stop_immediately() {
+        let mut failure = GridFailure::default();
+        for (now, expected) in [(1.0, Some(3.0)), (4.0, Some(12.0)), (13.0, None)] {
+            failure.record(true, now);
+            assert_eq!(failure.retry_at_s, expected);
+        }
+        let mut permanent = GridFailure::default();
+        permanent.record(false, 1.0);
+        assert_eq!(permanent.retry_at_s, None);
+    }
 
     #[test]
     fn the_shipped_climate_table_parses() {
