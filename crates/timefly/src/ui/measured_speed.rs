@@ -13,7 +13,9 @@
 //! (the throttle spec's anti-goal: never show a speed that is not happening).
 //!
 //! **Jumps are not speeds.** A frame is skipped (the smoothed speeds hold) when:
-//! - the world changes (globe to region and back: the position changes frame and units);
+//! - the world changes (globe to region and back: the position changes frame and units); the
+//!   first step measured in the new world then takes its own speed, not a decay from the old
+//!   world's ([`SpeedMeter`]);
 //! - the fly was **placed** ([`FlyPlacements`]): navigation's placements (a region entered, a
 //!   dive's swap into the region, a climb's or a lost region's place over the globe, a hop's
 //!   swap to the neighbour, which re-bases the region coordinates by about 100 km, a snapshot
@@ -133,18 +135,28 @@ pub fn step_speeds(
     dt_s: f64,
     smoothed: MeasuredSpeeds,
 ) -> MeasuredSpeeds {
-    let Some(prev) = prev else {
-        return smoothed;
-    };
+    step_or_skip(prev, now, dt_s, smoothed, false).unwrap_or(smoothed)
+}
+
+/// [`step_speeds`], or `None` for a skipped frame. `fresh` takes the step's own speeds instead
+/// of easing toward them from `smoothed` (the first step in a new world, [`SpeedMeter`]).
+fn step_or_skip(
+    prev: Option<FlySample>,
+    now: FlySample,
+    dt_s: f64,
+    smoothed: MeasuredSpeeds,
+    fresh: bool,
+) -> Option<MeasuredSpeeds> {
+    let prev = prev?;
     if !(dt_s.is_finite() && dt_s > 0.0)
         || prev.world != now.world
         || prev.placements != now.placements
     {
-        return smoothed;
+        return None;
     }
     let step = now.pos_m - prev.pos_m;
     if !step.is_finite() || step.length() > MAX_PLAUSIBLE_MPS * dt_s {
-        return smoothed;
+        return None;
     }
     let up = (prev.up + now.up).try_normalize().unwrap_or(now.up);
     let heading = horizontal(prev.heading + now.heading, up)
@@ -153,7 +165,11 @@ pub fn step_speeds(
     let climb_m = step.dot(up);
     let cruise_m = (step - up * climb_m).dot(heading);
     let still_m = STOPPED_BELOW_MPS * dt_s.min(f64::from(MAX_STEP_S));
-    let ease = 1.0 - (-dt_s / SPEED_SMOOTHING_S).exp();
+    let ease = if fresh {
+        1.0
+    } else {
+        1.0 - (-dt_s / SPEED_SMOOTHING_S).exp()
+    };
     let line = |moved_m: f64, held: f64| {
         if moved_m.abs() < still_m {
             0.0
@@ -161,35 +177,73 @@ pub fn step_speeds(
             held + (moved_m / dt_s - held) * ease
         }
     };
-    MeasuredSpeeds {
+    Some(MeasuredSpeeds {
         cruise_mps: line(cruise_m, smoothed.cruise_mps),
         climb_mps: line(climb_m, smoothed.climb_mps),
+    })
+}
+
+/// The meter between frames: the last sample, and whether the fly has changed world (or come
+/// back into view) since the last step measured. Pure, so its frame-to-frame rules are tested
+/// directly.
+///
+/// The frame across a world change is skipped (the readout holds); the first step measured in
+/// the new world then takes its own speeds rather than easing from the old world's, so the
+/// readout follows the new world's motion at once: a dive reaching the swap at hundreds of
+/// km/s must not leave a tail of that descent over the region's tens of km/s. A placement
+/// within one world keeps the smoothing (the flight goes on).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SpeedMeter {
+    last: Option<FlySample>,
+    fresh: bool,
+}
+
+impl SpeedMeter {
+    /// The speeds after a frame of `dt_s` seconds ending at `now` (the fly's sample, or `None`
+    /// with no world showing it), from `smoothed`. With no sample the last one is forgotten and
+    /// the speeds hold; the next step measured starts afresh, as after a world change.
+    pub fn step(
+        &mut self,
+        now: Option<FlySample>,
+        dt_s: f64,
+        smoothed: MeasuredSpeeds,
+    ) -> MeasuredSpeeds {
+        let prev = std::mem::replace(&mut self.last, now);
+        let Some(now) = now else {
+            return smoothed;
+        };
+        if prev.is_none_or(|p| p.world != now.world) {
+            self.fresh = true;
+        }
+        match step_or_skip(prev, now, dt_s, smoothed, self.fresh) {
+            Some(next) => {
+                self.fresh = false;
+                next
+            }
+            None => smoothed,
+        }
     }
 }
 
-/// Samples the fly in the world the HUD shows it in and steps [`MeasuredSpeeds`]. With no world
-/// showing the fly the last sample is forgotten (the next one starts afresh) and the speeds
-/// hold.
+/// Samples the fly in the world the HUD shows it in and steps [`MeasuredSpeeds`] through the
+/// [`SpeedMeter`].
 fn measure_speeds(
     place: Res<FlyPlace>,
     fly: Res<FlyState>,
     flight: Res<GlobeFlightState>,
     placements: Res<FlyPlacements>,
     time: Res<Time<Real>>,
-    mut last: Local<Option<FlySample>>,
+    mut meter: Local<SpeedMeter>,
     mut speeds: ResMut<MeasuredSpeeds>,
 ) {
     let now = place.0.map(|p| match p.world {
         ShotWorld::Region => FlySample::region(&fly, *placements),
         ShotWorld::Globe => FlySample::globe(&flight.0, *placements),
     });
-    if let Some(now) = now {
-        let next = step_speeds(*last, now, time.delta_secs_f64(), *speeds);
-        if *speeds != next {
-            *speeds = next;
-        }
+    let next = meter.step(now, time.delta_secs_f64(), *speeds);
+    if *speeds != next {
+        *speeds = next;
     }
-    *last = now;
 }
 
 /// The meter: [`measure_speeds`] after the place is known.
@@ -396,6 +450,35 @@ mod tests {
             sample = next;
         }
         assert!(within(speeds.climb_mps, 20_000.0, 0.01), "{speeds:?}");
+        assert!(speeds.cruise_mps.abs() < STOPPED_BELOW_MPS, "{speeds:?}");
+
+        // Review fix round 1: the readout follows the new world's motion from its first step,
+        // not a decay from the old world's. A dive reaches the swap still descending fast (the
+        // resumed dive alone is (2,500 − 2,000) km / 1.5 s, about 333 km/s); the region's
+        // emergence descends about 40 km/s half a second in. The first HUD tick after the swap
+        // must read the region's descent, not e^(−0.5 / 0.3) × 333 km/s of the globe's on top.
+        let mut meter = SpeedMeter::default();
+        let dive = |frame: f64| flight(dir, 2_100.0 - 333.0 * dt * frame);
+        let mut speeds = MeasuredSpeeds::default();
+        for frame in 0..=120 {
+            speeds = meter.step(Some(dive(f64::from(frame))), dt, speeds);
+        }
+        assert!(within(speeds.climb_mps, -333_000.0, 0.01), "{speeds:?}");
+        let swapped = FlySample {
+            placements: 8,
+            ..region(DVec3::new(0.0, 70_000.0, 0.0), DVec3::NEG_Z, 0)
+        };
+        let held = meter.step(Some(swapped), dt, speeds);
+        assert_eq!(held, speeds, "the swap frame holds");
+        let mut speeds = held;
+        for frame in 1..=30 {
+            let next = FlySample {
+                pos_m: swapped.pos_m + DVec3::Y * -40_000.0 * dt * f64::from(frame),
+                ..swapped
+            };
+            speeds = meter.step(Some(next), dt, speeds);
+        }
+        assert!(within(speeds.climb_mps, -40_000.0, 0.1), "{speeds:?}");
         assert!(speeds.cruise_mps.abs() < STOPPED_BELOW_MPS, "{speeds:?}");
     }
 
