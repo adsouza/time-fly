@@ -40,6 +40,7 @@ MANUAL=(
   "timefly region_loading aegean_time_boxed_slices"
   "timefly region_loading real_continental_pass_timing"
   "timefly region_bench plant_tiles_after_a_hops_fast_drop"
+  "timefly plant_pop_in low_path_plant_pop_in"
 )
 
 # Ignore reasons that mark a test as reading the real bake.
