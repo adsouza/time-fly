@@ -130,3 +130,60 @@ fn arrows_fly_again_once_the_text_loses_focus() {
     app.update();
     assert_ne!(turn(&app), 0.0, "→ turns once the text has lost focus");
 }
+
+/// A focused copyable message that is not shown (under a `Display::None` node, as a hidden
+/// overlay's) does not hold the flight keys: nothing on screen would explain dead keys.
+#[test]
+fn a_hidden_focused_message_leaves_the_keys_to_flight() {
+    let (mut app, _) = globe_app();
+    app.init_resource::<ButtonInput<KeyCode>>();
+    let hidden = app
+        .world_mut()
+        .spawn(Node {
+            display: Display::None,
+            ..default()
+        })
+        .id();
+    let text = app
+        .world_mut()
+        .spawn((CopyableMessage, Node::default(), ChildOf(hidden)))
+        .id();
+    app.insert_resource(InputFocus::from_entity(text));
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(ArrowRight);
+    app.update();
+    assert_ne!(
+        app.world().resource::<FlightIntent>().movement.turn,
+        0.0,
+        "→ turns while the focused message is hidden"
+    );
+}
+
+/// The status text clicked during loading, then the globe turns interactive and the overlay
+/// hides: `→` turns.
+#[test]
+fn arrows_fly_once_the_focused_status_overlay_hides() {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, GlobeFlightPlugin, StatusUiPlugin))
+        .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
+        .init_resource::<DiagnosticsContext>()
+        .init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<InputFocus>();
+    spawn_touch_window(&mut app);
+    app.update();
+    let text = app
+        .world_mut()
+        .query_filtered::<Entity, With<StatusText>>()
+        .single(app.world())
+        .unwrap();
+    app.insert_resource(InputFocus::from_entity(text));
+    *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+        GlobeRenderStatus::Interactive { first_frame: 3 };
+    app.update();
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(ArrowRight);
+    app.update();
+    assert_ne!(app.world().resource::<FlightIntent>().movement.turn, 0.0);
+}

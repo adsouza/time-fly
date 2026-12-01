@@ -158,8 +158,9 @@ enum Write {
 }
 
 /// Writes `text` to the clipboard. Native writes go through Bevy's `Clipboard` and finish at
-/// once. The web writes itself, as Bevy's web `Clipboard::set_text` reports success before the
-/// browser answers (and only logs a refusal), and the label must stay "Copy" when refused.
+/// once. The web writes itself (`browser_write_text`), as Bevy's web `Clipboard::set_text`
+/// reports success before the browser answers (and only logs a refusal), and the label must stay
+/// "Copy" when refused.
 fn write_clipboard(
     clipboard: &mut Clipboard,
     #[cfg(test)] test: &mut TestClipboard,
@@ -174,13 +175,14 @@ fn write_clipboard(
     #[cfg(all(not(test), target_arch = "wasm32"))]
     {
         let _ = clipboard;
-        let Some(window) = web_sys::window() else {
-            return Write::Done(Err("no browser window".to_string()));
+        let promise = match browser_write_text(&text) {
+            Ok(promise) => promise,
+            Err(error) => return Write::Done(Err(error)),
         };
-        let promise = window.navigator().clipboard().write_text(&text);
         let pending = PendingWrite::default();
         let answer = pending.clone();
         wasm_bindgen_futures::spawn_local(async move {
+            // A refusal rejects the promise: an `Err` here, never a JS exception.
             let result = wasm_bindgen_futures::JsFuture::from(promise)
                 .await
                 .map(|_| ())
@@ -195,6 +197,30 @@ fn write_clipboard(
     {
         Write::Done(clipboard.set_text(text).map_err(|e| e.to_string()))
     }
+}
+
+/// Starts `navigator.clipboard.writeText(text)`. Each step that can be missing or throw is an
+/// `Err`, not a JS exception through the observer: no window, `navigator.clipboard` undefined
+/// (an insecure page: web-sys's `Navigator::clipboard` assumes it exists), or a throwing
+/// `writeText` (web-sys's binding does not catch).
+#[cfg(all(not(test), target_arch = "wasm32"))]
+fn browser_write_text(text: &str) -> Result<js_sys::Promise, String> {
+    use wasm_bindgen::{JsCast, JsValue};
+    let window = web_sys::window().ok_or("no browser window")?;
+    let clipboard = js_sys::Reflect::get(&window.navigator(), &JsValue::from_str("clipboard"))
+        .map_err(|e| format!("reading navigator.clipboard threw: {e:?}"))?;
+    if clipboard.is_undefined() || clipboard.is_null() {
+        return Err("the clipboard is unavailable (navigator.clipboard is undefined)".to_string());
+    }
+    let write_text = js_sys::Reflect::get(&clipboard, &JsValue::from_str("writeText"))
+        .map_err(|e| format!("reading navigator.clipboard.writeText threw: {e:?}"))?
+        .dyn_into::<js_sys::Function>()
+        .map_err(|_| "navigator.clipboard.writeText is not a function".to_string())?;
+    write_text
+        .call1(&clipboard, &JsValue::from_str(text))
+        .map_err(|e| format!("navigator.clipboard.writeText threw: {e:?}"))?
+        .dyn_into::<js_sys::Promise>()
+        .map_err(|_| "navigator.clipboard.writeText returned no promise".to_string())
 }
 
 #[cfg_attr(
@@ -581,6 +607,19 @@ mod tests {
             one_line.x > 100.0 && one_line.x < five_lines.x,
             "{one_line} vs {five_lines}"
         );
+    }
+
+    /// A refused write shows "Copy" and ends an earlier "Copied".
+    #[test]
+    fn a_refused_write_leaves_copy() {
+        let mut copy = CopyButton {
+            target: Entity::PLACEHOLDER,
+            copied_until: Some(5.0),
+        };
+        assert_eq!(answer(&mut copy, Err("refused".into()), 4.0), COPY_LABEL);
+        assert_eq!(copy.copied_until, None);
+        assert_eq!(answer(&mut copy, Ok(()), 4.0), COPIED_LABEL);
+        assert_eq!(copy.copied_until, Some(4.0 + f64::from(COPIED_FOR_S)));
     }
 
     /// `Esc` gives the focus back (and the flight keys with it, `flight_input::gather_intent`).

@@ -7,6 +7,7 @@
 //! failure has a Copy button under it. The overlay blocks the camera, so a drag that selects
 //! text does not turn the view.
 
+use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::text::EditableText;
 use bevy::ui::UiSystems;
@@ -125,7 +126,8 @@ fn show_status(
     progress: Option<Res<GlobeFrameLoadProgress>>,
     mut overlays: Query<&mut Node, With<StatusOverlay>>,
     mut buttons: Query<&mut Node, (With<StatusCopyButton>, Without<StatusOverlay>)>,
-    mut texts: Query<(&mut EditableText, &mut TextColor), With<StatusText>>,
+    mut texts: Query<(Entity, &mut EditableText, &mut TextColor), With<StatusText>>,
+    focus: Option<ResMut<InputFocus>>,
 ) {
     if !status.is_changed()
         && !data.as_ref().is_some_and(|data| data.is_added())
@@ -148,13 +150,21 @@ fn show_status(
     for mut node in &mut overlays {
         node.display = display;
     }
+    // A text clicked while shown keeps the keyboard (and so the flight keys) until focus
+    // moves; a hidden one gives it back.
+    if display == Display::None
+        && let Some(mut focus) = focus
+        && focus.get().is_some_and(|entity| texts.contains(entity))
+    {
+        focus.clear();
+    }
     let failed = matches!(*status, GlobeRenderStatus::Failed(_));
     for mut node in &mut buttons {
         node.display = if failed { Display::Flex } else { Display::None };
     }
     if let Some(message) = message {
         let color = if failed { FAILED_COLOR } else { TEXT_COLOR };
-        for (mut text, mut text_color) in &mut texts {
+        for (_, mut text, mut text_color) in &mut texts {
             set_copyable_text(&mut text, &message);
             text_color.0 = color;
         }
@@ -163,6 +173,8 @@ fn show_status(
 
 #[cfg(test)]
 mod tests {
+    use bevy::input_focus::InputFocus;
+
     use super::super::copyable::{CopyButton, CopyableMessage};
     use super::*;
 
@@ -251,6 +263,30 @@ mod tests {
         *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::LoadingData;
         app.update();
         assert_eq!(shown(&mut app), (LOADING_TEXT.to_string(), false));
+    }
+
+    /// A text clicked during loading has the keyboard; when the overlay hides, the focus goes
+    /// back, or the hidden text would keep the flight keys.
+    #[test]
+    fn hiding_the_overlay_gives_the_focus_back() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins(StatusUiPlugin)
+            .init_resource::<InputFocus>();
+        app.update();
+        let text = app
+            .world_mut()
+            .query_filtered::<Entity, With<StatusText>>()
+            .single(app.world())
+            .unwrap();
+        app.insert_resource(InputFocus::from_entity(text));
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        assert_eq!(app.world().resource::<InputFocus>().get(), Some(text));
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 3 };
+        app.update();
+        assert_eq!(app.world().resource::<InputFocus>().get(), None);
     }
 
     #[test]

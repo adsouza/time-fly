@@ -122,18 +122,36 @@ struct Devices<'w, 's> {
     focus: MessageReader<'w, 's, WindowFocused>,
     input_focus: Option<Res<'w, InputFocus>>,
     copyable: Query<'w, 's, (), With<CopyableMessage>>,
+    nodes: Query<'w, 's, (&'static Node, Option<&'static ChildOf>)>,
 }
 
 impl Devices<'_, '_> {
     /// Whether a copyable message (`ui::copyable`) has keyboard focus. Its text input takes the
     /// arrows (`Shift+arrows` extend its selection) and `Cmd/Ctrl+C`; it stops their
     /// `FocusedInput` from bubbling, but `ButtonInput<KeyCode>` still sees every key, so the
-    /// flight keys are ignored here until the focus leaves (a click elsewhere, `Esc`).
+    /// flight keys are ignored here until the focus leaves (a click elsewhere, `Esc`), while
+    /// the message is shown: a hidden one (its overlay at `Display::None`) never holds them,
+    /// with nothing on screen to explain dead keys.
     fn keys_go_to_text(&self) -> bool {
         self.input_focus
             .as_ref()
             .and_then(|focus| focus.get())
-            .is_some_and(|entity| self.copyable.contains(entity))
+            .is_some_and(|entity| self.copyable.contains(entity) && self.shown(entity))
+    }
+
+    /// Whether no node from `entity` up to its root is `Display::None`.
+    fn shown(&self, entity: Entity) -> bool {
+        let mut next = Some(entity);
+        while let Some(entity) = next {
+            let Ok((node, parent)) = self.nodes.get(entity) else {
+                return true;
+            };
+            if node.display == Display::None {
+                return false;
+            }
+            next = parent.map(ChildOf::parent);
+        }
+        true
     }
 }
 

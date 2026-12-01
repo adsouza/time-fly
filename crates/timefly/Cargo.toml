@@ -71,8 +71,6 @@ web-sys = { version = "0.3", features = [
     "Location",
     # The scrub bench reports the browser's user agent.
     "Navigator",
-    # The Copy buttons write the clipboard themselves, to see a refusal (`ui::copyable`).
-    "Clipboard",
     # The web scrub bench measures cold load from navigation (`performance.now()`).
     "Performance",
     "Blob",
