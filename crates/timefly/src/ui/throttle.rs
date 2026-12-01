@@ -370,6 +370,51 @@ mod tests {
         );
     }
 
+    fn chevron_of(app: &mut App, kind: ThrottleKind) -> (Rot2, Visibility) {
+        let world = app.world_mut();
+        world
+            .query_filtered::<(&ThrottleKind, &UiTransform, &Visibility), With<ThrottleChevron>>()
+            .iter(world)
+            .find(|(k, ..)| **k == kind)
+            .map(|(_, t, v)| (t.rotation, *v))
+            .unwrap()
+    }
+
+    #[test]
+    fn each_chevron_entity_points_with_its_throttle_and_hides_at_zero() {
+        let mut app = hud_app();
+        app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
+        let up = Rot2::degrees(UP_DEGREES);
+        let down = Rot2::degrees(DOWN_DEGREES);
+        // (cruise, climb) and each chevron's expected state.
+        let cases = [
+            (1.5, -0.75, Some(up), Some(down)),
+            (-0.5, 1.0, Some(down), Some(up)),
+            (0.0, 0.0, None, None),
+            (2.0, 0.0, Some(up), None),
+            (0.0, -1.0, None, Some(down)),
+        ];
+        for (cruise, climb, want_cruise, want_climb) in cases {
+            app.world_mut()
+                .resource_mut::<Throttles>()
+                .set(cruise, climb);
+            app.update();
+            for (kind, want) in [
+                (ThrottleKind::Cruise, want_cruise),
+                (ThrottleKind::Climb, want_climb),
+            ] {
+                let (rotation, visibility) = chevron_of(&mut app, kind);
+                match want {
+                    Some(turn) => {
+                        assert_eq!(rotation, turn, "{kind:?} at ({cruise}, {climb})");
+                        assert_ne!(visibility, Visibility::Hidden, "{kind:?}");
+                    }
+                    None => assert_eq!(visibility, Visibility::Hidden, "{kind:?}"),
+                }
+            }
+        }
+    }
+
     #[test]
     fn the_lines_follow_the_place_and_the_throttles() {
         let mut app = hud_app();

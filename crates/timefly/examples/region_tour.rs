@@ -2094,6 +2094,25 @@ fn main() -> AppExit {
             .after(FlightInputSystems::Gather)
             .before(NavigationSystems),
     );
+    // `TIMEFLY_TOUR_THROTTLES=CRUISE,CLIMB` holds the throttles at those multiples, to look at
+    // the HUD's throttle lines (the tour otherwise drives `FlightIntent`, not `Throttles`).
+    if let Ok(spec) = std::env::var("TIMEFLY_TOUR_THROTTLES") {
+        let parsed: Option<(f32, f32)> = spec
+            .split_once(',')
+            .and_then(|(c, l)| Some((c.trim().parse().ok()?, l.trim().parse().ok()?)));
+        let Some((cruise, climb)) = parsed else {
+            eprintln!("bad TIMEFLY_TOUR_THROTTLES {spec:?}: want CRUISE,CLIMB");
+            return AppExit::error();
+        };
+        // Every frame, after the gather: a world change (globe to region) stops the throttles.
+        app.add_systems(
+            Update,
+            (move |mut throttles: ResMut<timefly::flight_input::Throttles>| {
+                throttles.set(cruise, climb);
+            })
+            .after(FlightInputSystems::Gather),
+        );
+    }
     if no_rivers {
         app.insert_resource(HydroSettings {
             enabled: false,
