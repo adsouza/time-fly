@@ -201,10 +201,20 @@ keeps its pre-rivers goldens by hashing the shore bit as M3 set it, and asserts 
 M3's band where a coastline corner is below sea level and clear elsewhere (with texels of the
 second kind present). All 398 `timefly_core` tests pass; clippy is clean.
 
-Side note: the manifest's sea-level curve reads +8.96 m at 76 years and +7.72 m at 1 ka (0 at
-5 ka, −5.38 m at 7 ka). It does not move today's heights (the recent field is ETOPO plus the
-ICE-6G change, exactly ETOPO at 0 ka), only the snowline and the zonal-biome fallback, but a sea
-9 m above today's at the present looks wrong.
+### Why the sea-level curve starts at +8.96 m
+
+The first two rows of the archived Spratt & Lisiecki long-PC1 reconstruction give +8.96 m
+at 0 calendar ka BP and +7.72 m at 1 ka BP. The reported 95% interval for the first value is
+−1.21 to +20.38 m. It is an estimate from a stack of proxy records calibrated over the Holocene
+and the Last Glacial Maximum. The authors did not constrain its individual 1950 estimate to
+zero. [NOAA source data and column definitions](https://www.ncei.noaa.gov/pub/data/paleo/contributions_by_author/spratt2016/spratt2016-noaa.txt)
+
+The bake copies that column and converts years before 1950 to years before the game's 2026
+epoch. The live manifest has `[0.000076, 8.96]` and `[0.001076, 7.72]`. The timeline holds
+the first value up to its first knot. The recent terrain samples ETOPO plus the ICE-6G change,
+which is zero at present. For the present-day coastline mask, match land polygons to the
+modern ETOPO datum (0 m). Subtracting the proxy's first value from every knot would also move
+the calibrated glacial lowstand.
 
 ## E. Kanto's blocky lakes
 
