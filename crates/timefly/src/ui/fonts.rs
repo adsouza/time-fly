@@ -275,12 +275,15 @@ mod tests {
             add(UiBold, "compass mark", letter.to_string());
         }
 
-        // throttle.rs: both lines at every quarter step of either throttle's range.
-        for step in -16..=16_i32 {
-            let value = step as f32 * 0.25;
+        // throttle.rs: both lines over a sweep of speeds, m/s and km/s, either throttle sign.
+        for step in 0..=2000_u32 {
+            let mps = f64::from(step).powf(2.4) * 7.0;
             for kind in [ThrottleKind::Cruise, ThrottleKind::Climb] {
-                add(Ui, "throttle line", throttle_line(kind.name(), value));
+                add(Ui, "throttle speed", throttle_line(kind.name(), 1.0, mps));
             }
+        }
+        for kind in [ThrottleKind::Cruise, ThrottleKind::Climb] {
+            add(Ui, "throttle stopped", throttle_line(kind.name(), 0.0, 0.0));
         }
 
         // fps.rs: the live readouts.

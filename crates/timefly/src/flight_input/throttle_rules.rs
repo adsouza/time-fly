@@ -23,6 +23,16 @@ pub(crate) struct ThrottleLimits {
     pub max_cruise: f32,
 }
 
+/// The speeds the throttles command now (m/s, non-negative magnitudes), for the HUD's readout.
+/// Each world's step writes it after it runs, with the throttle values it stepped with: a
+/// region's `|throttle| × fly_speed(agl)`, the globe's altitude-scaled speed after its angular
+/// cap.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ThrottleSpeeds {
+    pub cruise_mps: f64,
+    pub climb_mps: f64,
+}
+
 impl Default for ThrottleLimits {
     fn default() -> Self {
         ThrottleLimits {

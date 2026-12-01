@@ -91,7 +91,9 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
-use crate::flight_input::{FlightIntent, ThrottleLimits, add_flight_input};
+use crate::flight_input::{
+    FlightIntent, ThrottleLimits, ThrottleSpeeds, Throttles, add_flight_input,
+};
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
@@ -747,6 +749,7 @@ impl Plugin for FlyCameraPlugin {
 }
 
 /// Applies flight intent while navigation gives the region fly control.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn step_fly(
     nav: Option<Res<Navigation>>,
     region: Option<Res<ActiveRegion>>,
@@ -755,6 +758,8 @@ fn step_fly(
     near: Option<Res<NearObstacles>>,
     mut bumps: MessageWriter<FlyBumped>,
     mut limits: ResMut<ThrottleLimits>,
+    throttles: Res<Throttles>,
+    mut speeds: ResMut<ThrottleSpeeds>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.
     let controls = nav.as_ref().and_then(|n| n.phase.fly_controls());
@@ -800,6 +805,15 @@ fn step_fly(
     };
     if *limits != at {
         *limits = at;
+    }
+    // The speeds the throttles command at the height reached, for the HUD's readout.
+    let one = f64::from(fly_speed((q.y - ground(q.x, q.z)) as f32));
+    let now = ThrottleSpeeds {
+        cruise_mps: f64::from(throttles.cruise().abs()) * one,
+        climb_mps: f64::from(throttles.climb().abs()) * one,
+    };
+    if *speeds != now {
+        *speeds = now;
     }
 }
 
@@ -2630,6 +2644,34 @@ mod tests {
                 .atan2(to.dot(forward))
                 .to_degrees();
             (below, to.dot(cam.right().as_vec3()))
+        }
+
+        #[test]
+        fn throttle_speeds_follow_the_height() {
+            use crate::flight_input::{ThrottleSpeeds, Throttles};
+            use crate::region::navigate::NavPhase;
+
+            let grid = grid(|_, _| 0.0);
+            let mut speeds = Vec::new();
+            for agl in [100.0, 200.0] {
+                let mut start = FlyState::start(&grid);
+                start.pos_m.y = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0) + agl;
+                let mut app = app(&grid, start);
+                app.init_resource::<Navigation>();
+                app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
+                app.world_mut().resource_mut::<Throttles>().set(1.0, -0.5);
+                app.update();
+                let fly = *app.world().resource::<FlyState>();
+                let ground =
+                    flight_surface_m(&grid, &LodSettings::region(), fly.pos_m.x, fly.pos_m.z);
+                let one = f64::from(fly_speed((fly.pos_m.y - ground) as f32));
+                let got = *app.world().resource::<ThrottleSpeeds>();
+                assert_eq!(got.cruise_mps, one, "cruise 1 at {agl} m");
+                assert_eq!(got.climb_mps, 0.5 * one, "climb -1/2 at {agl} m");
+                speeds.push(got.cruise_mps);
+            }
+            assert!(speeds[0] > 0.0);
+            assert!((speeds[1] / speeds[0] - 2.0).abs() < 0.05, "{speeds:?}");
         }
 
         #[test]

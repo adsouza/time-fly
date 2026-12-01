@@ -29,6 +29,7 @@ pub use self::keyboard::{
 use self::clicks::Clicks;
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
+pub use self::throttle_rules::ThrottleSpeeds;
 use self::throttle_rules::{apply_limits, controls_handed_over};
 use self::touch::Gestures;
 
@@ -86,6 +87,7 @@ impl Plugin for FlightInputPlugin {
             .init_resource::<FlightIntent>()
             .init_resource::<Throttles>()
             .init_resource::<ThrottleLimits>()
+            .init_resource::<ThrottleSpeeds>()
             .add_systems(
                 Update,
                 gather_intent

@@ -1,12 +1,12 @@
-//! The throttle lines of the HUD column (throttle flight keys, Task 6): `Cruise 1½×` and
-//! `Climb ¾×` (or `Cruise stopped`), between the position readout and the compass rose, with a
+//! The throttle lines of the HUD column (throttle flight keys, Tasks 6 and 6b): `Cruise 120 m/s`
+//! and `Climb 1,600 km/s` (or `Cruise stopped`), between the position readout and the compass rose, with a
 //! small chevron before each that points the way the throttle moves the fly (up for forward
 //! cruise and for climbing, down for backward and descending). They show whenever the position
 //! readout shows, refreshed with it twice a second and at once when a throttle changes.
 //!
 //! The UI font has no `▲` or `▼` (the upstream Atkinson Hyperlegible Next has neither, so
 //! re-subsetting could not add them), so each chevron is a UI node: a small square with two
-//! borders, turned. `¼ ½ ¾ ×` are in the UI font's glyph set.
+//! borders, turned.
 
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ use bevy::prelude::*;
 use super::TEXT_COLOR;
 use super::fonts::FontRole;
 use super::position::FlyPlace;
-use crate::flight_input::Throttles;
+use crate::flight_input::{ThrottleSpeeds, Throttles};
 
 /// How often the lines refresh, with the altitude.
 const REFRESH: Duration = Duration::from_millis(500);
@@ -54,6 +54,13 @@ impl ThrottleKind {
             ThrottleKind::Climb => throttles.climb(),
         }
     }
+
+    fn speed(self, speeds: &ThrottleSpeeds) -> f64 {
+        match self {
+            ThrottleKind::Cruise => speeds.cruise_mps,
+            ThrottleKind::Climb => speeds.climb_mps,
+        }
+    }
 }
 
 /// A throttle line's row: the chevron's slot and the text.
@@ -73,31 +80,41 @@ type Chevron = (
     &'static mut UiTransform,
 );
 
-/// A throttle multiple as the HUD writes it: the absolute value on the quarter grid, with the
-/// fraction as `¼ ½ ¾` (`0.25` is `¼`, `1.25` is `1¼`, `2.5` is `2½`, `4.0` is `4`).
-pub fn multiple_text(value: f32) -> String {
-    let quarters = (value.abs() * 4.0).round() as u32;
-    let (whole, fraction) = (quarters / 4, quarters % 4);
+/// A speed as the HUD writes it, in m/s below a thousand and km/s from there: under 10 one
+/// decimal, otherwise whole (km/s with `,` thousands separators). The unit is chosen on the
+/// rounded value, so `999.7` is `1.0 km/s`, `9.96` is `10 m/s` and `9_996.0` is `10 km/s`.
+pub fn speed_text(mps: f64) -> String {
+    let mps = if mps.is_finite() { mps.abs() } else { 0.0 };
+    let tenth = |v: f64| (v * 10.0).round() / 10.0;
+    if tenth(mps) < 10.0 {
+        return format!("{:.1} m/s", tenth(mps));
+    }
+    let whole = mps.round();
+    if whole < 1000.0 {
+        return format!("{whole} m/s");
+    }
+    let km = mps / 1000.0;
+    if tenth(km) < 10.0 {
+        return format!("{:.1} km/s", tenth(km));
+    }
+    let digits = (km.round() as u64).to_string();
     let mut out = String::new();
-    if whole > 0 || fraction == 0 {
-        out.push_str(&whole.to_string());
+    for (i, ch) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
     }
-    match fraction {
-        1 => out.push('¼'),
-        2 => out.push('½'),
-        3 => out.push('¾'),
-        _ => {}
-    }
-    out
+    format!("{out} km/s")
 }
 
-/// A throttle's line: `Cruise 1½×`, or `Cruise stopped` at zero. The direction is the
-/// chevron's, not the text's.
-pub fn throttle_line(name: &str, value: f32) -> String {
+/// A throttle's line: `Cruise 120 m/s`, or `Cruise stopped` at a zero throttle. The direction
+/// is the chevron's, not the text's.
+pub fn throttle_line(name: &str, value: f32, mps: f64) -> String {
     if value == 0.0 {
         format!("{name} stopped")
     } else {
-        format!("{name} {}×", multiple_text(value))
+        format!("{name} {}", speed_text(mps))
     }
 }
 
@@ -180,11 +197,13 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
         .id()
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 /// Shows the lines with the place, and rewrites them on the refresh tick and whenever a
 /// throttle changes.
 fn update_throttle_lines(
     place: Res<FlyPlace>,
     throttles: Res<Throttles>,
+    speeds: Res<ThrottleSpeeds>,
     time: Res<Time<Real>>,
     mut next_refresh: Local<Duration>,
     mut rows: Query<&mut Visibility, With<ThrottleRow>>,
@@ -204,11 +223,11 @@ fn update_throttle_lines(
     if due {
         *next_refresh = now + REFRESH;
     }
-    if !due && !throttles.is_changed() {
+    if !due && !throttles.is_changed() && !speeds.is_changed() {
         return;
     }
     for (kind, mut text) in &mut texts {
-        let line = throttle_line(kind.name(), kind.value(&throttles));
+        let line = throttle_line(kind.name(), kind.value(&throttles), kind.speed(&speeds));
         if text.0 != line {
             text.0 = line;
         }
@@ -234,66 +253,72 @@ mod tests {
     use crate::ui::altitude::{Altitude, AltitudeOverlayPlugin, FlyAltitude, HudColumn};
     use crate::ui::position::PositionOverlayPlugin;
 
-    /// Parses a [`multiple_text`] label back to its value: digits are the whole part, a
-    /// fraction glyph adds its quarter.
-    fn parse_multiple(label: &str) -> f32 {
-        let mut whole = String::new();
-        let mut quarters = 0.0;
-        for ch in label.chars() {
-            match ch {
-                '¼' => quarters += 0.25,
-                '½' => quarters += 0.5,
-                '¾' => quarters += 0.75,
-                d if d.is_ascii_digit() => whole.push(d),
-                other => panic!("unexpected {other:?} in {label:?}"),
-            }
-        }
-        let whole: f32 = if whole.is_empty() {
-            0.0
-        } else {
-            whole.parse().unwrap()
-        };
-        whole + quarters
-    }
-
     #[test]
-    fn multiples_read_as_the_brief_says() {
-        for (value, label) in [
-            (0.25, "¼"),
-            (0.5, "½"),
-            (0.75, "¾"),
-            (1.0, "1"),
-            (1.25, "1¼"),
-            (2.5, "2½"),
-            (4.0, "4"),
-            (-0.25, "¼"),
-            (-4.0, "4"),
-            (0.0, "0"),
+    fn speeds_read_as_the_brief_says() {
+        for (mps, label) in [
+            (0.5, "0.5 m/s"),
+            (2.0, "2.0 m/s"),
+            (9.96, "10 m/s"),
+            (120.4, "120 m/s"),
+            (999.4, "999 m/s"),
+            (999.7, "1.0 km/s"),
+            (4_383.3, "4.4 km/s"),
+            (9_996.0, "10 km/s"),
+            (1_600_000.0, "1,600 km/s"),
         ] {
-            assert_eq!(multiple_text(value), label, "{value}");
+            assert_eq!(speed_text(mps), label, "{mps}");
         }
     }
 
-    #[test]
-    fn every_quarter_step_parses_back_exactly() {
-        for step in -16..=16_i32 {
-            let value = step as f32 * 0.25;
-            let label = multiple_text(value);
-            assert_eq!(parse_multiple(&label), value.abs(), "{value} -> {label:?}");
-            // Whole numbers carry no fraction glyph, fractions only the one; no leading zero.
-            assert!(!label.starts_with('0') || label == "0", "{label:?}");
-            assert!(label.chars().filter(|c| "¼½¾".contains(*c)).count() <= 1);
+    /// Parses a [`speed_text`] label back to m/s, with half a unit of its last digit (m/s).
+    fn parse_speed(label: &str) -> (f64, f64) {
+        let (number, unit) = label.split_once(' ').unwrap();
+        let digits = number.replace(',', "");
+        let decimals = digits.split_once('.').map_or(0, |(_, d)| d.len());
+        let value: f64 = digits.parse().unwrap();
+        let scale = match unit {
+            "m/s" => 1.0,
+            "km/s" => 1000.0,
+            other => panic!("unit {other:?} in {label:?}"),
+        };
+        (value * scale, 0.5 * scale / 10f64.powi(decimals as i32))
+    }
+
+    proptest::proptest! {
+        #[test]
+        fn speed_text_parses_back_within_the_shown_precision(
+            mps in proptest::prop_oneof![0.05..2_000.0_f64, 0.05..5.0e7_f64],
+        ) {
+            let label = speed_text(mps);
+            let (back, half_unit) = parse_speed(&label);
+            proptest::prop_assert!(
+                (back - mps).abs() <= half_unit * (1.0 + 1e-9),
+                "{mps} -> {label:?} -> {back} (half unit {half_unit})"
+            );
+            // The unit is the rounded value's: no 1000 m/s, no sub-1 km/s.
+            if label.ends_with(" m/s") {
+                proptest::prop_assert!(back < 1000.0, "{label:?}");
+            } else {
+                proptest::prop_assert!(back >= 1000.0, "{label:?}");
+            }
         }
     }
 
     #[test]
     fn lines_name_the_throttle_and_stop_at_zero() {
         for name in ["Cruise", "Climb"] {
-            assert_eq!(throttle_line(name, 0.0), format!("{name} stopped"));
-            assert_eq!(throttle_line(name, 1.5), format!("{name} 1½×"));
-            assert_eq!(throttle_line(name, -0.5), format!("{name} ½×"));
-            assert_eq!(throttle_line(name, -3.0), format!("{name} 3×"));
-            assert_eq!(throttle_line(name, 0.75), format!("{name} ¾×"));
+            assert_eq!(throttle_line(name, 1.5, 120.4), format!("{name} 120 m/s"));
+            assert_eq!(
+                throttle_line(name, -0.5, 1_600_000.0),
+                format!("{name} 1,600 km/s")
+            );
+        }
+    }
+
+    #[test]
+    fn the_line_reads_stopped_at_zero_throttle() {
+        for name in ["Cruise", "Climb"] {
+            assert_eq!(throttle_line(name, 0.0, 250.0), format!("{name} stopped"));
         }
     }
 
@@ -317,6 +342,7 @@ mod tests {
             .init_resource::<crate::globe_flight::GlobeLook>()
             .init_resource::<crate::time::GlobeTime>()
             .init_resource::<Throttles>()
+            .init_resource::<ThrottleSpeeds>()
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
                 Duration::from_millis(250),
             ));
@@ -424,16 +450,20 @@ mod tests {
         );
         app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
         app.world_mut().resource_mut::<Throttles>().set(1.5, -0.75);
+        *app.world_mut().resource_mut::<ThrottleSpeeds>() = ThrottleSpeeds {
+            cruise_mps: 120.4,
+            climb_mps: 1_600_000.0,
+        };
         for _ in 0..4 {
             app.update();
         }
         assert_eq!(
             line_of(&mut app, ThrottleKind::Cruise),
-            ("Cruise 1½×".to_string(), Visibility::Visible)
+            ("Cruise 120 m/s".to_string(), Visibility::Visible)
         );
         assert_eq!(
             line_of(&mut app, ThrottleKind::Climb),
-            ("Climb ¾×".to_string(), Visibility::Visible)
+            ("Climb 1,600 km/s".to_string(), Visibility::Visible)
         );
         // A change shows on the very next frame, not at the next tick.
         app.update();

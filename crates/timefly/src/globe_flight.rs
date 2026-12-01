@@ -46,7 +46,9 @@ use timefly_core::flight::globe::{
 
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
-use crate::flight_input::{FlightIntent, ThrottleLimits, add_flight_input, clamp_axes};
+use crate::flight_input::{
+    FlightIntent, ThrottleLimits, ThrottleSpeeds, Throttles, add_flight_input, clamp_axes,
+};
 use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
     fly_speed,
@@ -234,6 +236,8 @@ fn step_globe_flight(
     mut look: ResMut<GlobeLook>,
     nav: Option<Res<Navigation>>,
     mut limits: ResMut<ThrottleLimits>,
+    throttles: Res<Throttles>,
+    mut speeds: ResMut<ThrottleSpeeds>,
 ) {
     let (mut input, look_change) = globe_input(
         intent.movement,
@@ -273,6 +277,15 @@ fn step_globe_flight(
     let at = ThrottleLimits::globe(flight.0.altitude_km);
     if *limits != at {
         *limits = at;
+    }
+    // The speeds the throttles command at that altitude (m/s), after the angular cap.
+    let alt = flight.0.altitude_km;
+    let now = ThrottleSpeeds {
+        cruise_mps: globe_speed_km_s(alt, f64::from(throttles.cruise().abs())) * 1000.0,
+        climb_mps: f64::from(throttles.climb().abs()) * globe_speed_km_s(alt, 1.0) * 1000.0,
+    };
+    if *speeds != now {
+        *speeds = now;
     }
 }
 
@@ -1061,6 +1074,31 @@ mod tests {
         );
         let (i, _) = globe_input(KeyInput::default(), Vec2::ZERO, 1.0, 0.0);
         assert_eq!(i.climb, 0.0);
+    }
+
+    /// The HUD's speeds are the globe's own, after its angular cap, in m/s.
+    #[test]
+    fn the_globe_speed_is_after_its_cap() {
+        use crate::flight_input::ThrottleSpeeds;
+
+        let (mut a, _) = app(1.0);
+        set_flight(&mut a, at(2_000.0));
+        throttle(&mut a, 2.5, -1.0);
+        a.update();
+        let alt = flight(&a).altitude_km;
+        let got = *a.world().resource::<ThrottleSpeeds>();
+        assert_eq!(got.cruise_mps, globe_speed_km_s(alt, 2.5) * 1000.0);
+        assert_eq!(got.climb_mps, globe_speed_km_s(alt, 1.0) * 1000.0);
+        assert!(got.cruise_mps > 0.0);
+        // Where the cap bites, the readout is the capped speed, not the multiple's.
+        let (mut a, _) = app(1.0);
+        set_flight(&mut a, at(GLOBE_MAX_ALTITUDE_KM));
+        throttle(&mut a, 4.0, 0.0);
+        a.update();
+        let got = *a.world().resource::<ThrottleSpeeds>();
+        let capped = globe_speed_km_s(GLOBE_MAX_ALTITUDE_KM, 4.0) * 1000.0;
+        assert!(capped < SPEED_PER_ALTITUDE * GLOBE_MAX_ALTITUDE_KM * 4.0 * 1000.0);
+        assert_eq!(got.cruise_mps, capped);
     }
 
     /// F1: on the globe too, a −4 climb descends 4x as fast as −1; the scroll wheel's descent is
