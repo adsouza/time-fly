@@ -1815,6 +1815,31 @@ fn held_past_the_edge(start_z: f32, hold: usize) -> (NavPhase, NavInputs) {
     (phase, i)
 }
 
+#[test]
+fn throttle_resets_are_requested_only_when_the_hold_places_the_fly() {
+    let (phase, held) = held_past_the_edge(0.0, 100);
+    for (ready, failed, inward) in [
+        (true, false, false),
+        (false, true, false),
+        (false, false, true),
+    ] {
+        let mut i = held;
+        i.neighbour = ready.then_some((east_of_alps(), YearsBp(0.0)));
+        i.preload_failed = failed;
+        if inward {
+            turn_to(&mut i, Vec2::NEG_X * 10_000.0);
+        }
+        let (_, actions) = step_nav(phase, &i);
+        assert!(actions.windows(2).any(|pair| matches!(pair,
+            [NavAction::StopThrottles, NavAction::SwapToNeighbour] if ready
+        ) || matches!(pair, [NavAction::StopThrottles, NavAction::TurnBack { .. }] if failed)
+          || matches!(pair, [NavAction::StopThrottles, NavAction::PlaceInside { .. }] if inward)), "{actions:?}");
+    }
+    for (p, i) in [(phase, held), (NavPhase::Flying, in_alps(0.0, HOP_AGL_M))] {
+        assert!(!step_nav(p, &i).1.contains(&NavAction::StopThrottles));
+    }
+}
+
 /// Minor 1: turning back out of the hold, or retargeting from it, keeps the cloud opaque
 /// until the fly is back inside the field.
 #[test]

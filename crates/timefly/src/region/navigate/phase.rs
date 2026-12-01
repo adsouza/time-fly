@@ -670,6 +670,8 @@ pub struct NavInputs {
 /// What [`step_nav`] asks the shell to do.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum NavAction {
+    /// Discard cruise and climb set during the opaque hold before placing the fly.
+    StopThrottles,
     /// Set the globe time (the snap to a snapshot as the dive commits).
     SnapTime(YearsBp),
     Request(RegionRequested),
@@ -1282,6 +1284,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                 // can follow and a ready neighbour is dropped (I3). The fly is brought in to the
                 // edge, unseen, moving and facing as the player has it.
                 actions.push(NavAction::CancelPreload);
+                actions.push(NavAction::StopThrottles);
                 actions.push(NavAction::PlaceInside {
                     pos_m: into_field(i.region_pos_m),
                 });
@@ -1289,6 +1292,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             } else if opaque && failed {
                 // Review Focus 4: round, inside the edge, under the opaque cloud.
                 actions.push(NavAction::CancelPreload);
+                actions.push(NavAction::StopThrottles);
                 actions.push(NavAction::TurnBack {
                     pos_m: turn_back_pos(edge, i.region_pos_m),
                     yaw: edge.inward_yaw(),
@@ -1296,6 +1300,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                 ended(false, true)
             } else if opaque && ready {
                 // After a frame drawn opaque, on a frame that is.
+                actions.push(NavAction::StopThrottles);
                 actions.push(NavAction::SwapToNeighbour);
                 ended(true, false)
             } else {

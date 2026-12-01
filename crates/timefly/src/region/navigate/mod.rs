@@ -604,6 +604,8 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
 /// The two flies, the chase state their placements reset, and the placements' record.
 #[derive(SystemParam)]
 struct Flies<'w> {
+    intent: ResMut<'w, FlightIntent>,
+    throttles: ResMut<'w, crate::flight_input::Throttles>,
     fly: ResMut<'w, FlyState>,
     flight: ResMut<'w, GlobeFlightState>,
     look: ResMut<'w, GlobeLook>,
@@ -632,8 +634,6 @@ struct NavWriters<'w> {
 struct NavWorld<'w> {
     held_camera: Option<Res<'w, crate::ui::bug_shot::HeldCamera>>,
     region_state: Res<'w, State<RegionState>>,
-    intent: ResMut<'w, FlightIntent>,
-    throttles: ResMut<'w, crate::flight_input::Throttles>,
     globe: Option<Res<'w, GlobeData>>,
     region: Option<Res<'w, ActiveRegion>>,
     frames: Option<Res<'w, FrameCache>>,
@@ -666,7 +666,7 @@ fn navigate(
     mut nav: ResMut<Navigation>,
     real: Res<Time<Real>>,
     clock: Res<LoadClock>,
-    mut world: NavWorld,
+    world: NavWorld,
     mut events: (
         MessageReader<RegionEntered>,
         MessageReader<RegionGenerated>,
@@ -716,16 +716,16 @@ fn navigate(
     // Held at the field's edge (`FlyControls::confined`), the fly does not move out of it: what
     // the player asks for counts there on that axis, so pressing out of the edge, straight or at
     // an angle (sliding along it), still starts a hop.
-    let wish = wish_mps(&world.intent.movement, flies.fly.yaw, p.y as f32 - ground_m);
+    let wish = wish_mps(&flies.intent.movement, flies.fly.yaw, p.y as f32 - ground_m);
     let velocity = velocity_at_edges(xz, measured, wish);
-    let vertical = world.intent.movement.move_local.y + world.intent.scroll_climb();
+    let vertical = flies.intent.movement.move_local.y + flies.intent.scroll_climb();
     let inputs = NavInputs {
         now_s,
         load_s: clock.elapsed_s,
         dt_s,
         region_state: state,
         time: time.years,
-        climb_key: world.intent.leave,
+        climb_key: flies.intent.leave,
         entered,
         generated: generated.map(|g| (g.spec.center, g.spec.snapshot)),
         region_centre: region.map(|r| r.frame.center),
@@ -782,15 +782,6 @@ fn navigate(
     // Apply.
     let ease = Ease { dt_s, ground_m };
     for action in actions {
-        if matches!(
-            action,
-            NavAction::SwapToNeighbour | NavAction::TurnBack { .. } | NavAction::PlaceInside { .. }
-        ) {
-            // A fresh throttle set during the opaque hold belongs to the old region.
-            world.throttles.stop();
-            world.intent.movement.move_local.y = 0.0;
-            world.intent.movement.move_local.z = 0.0;
-        }
         apply_action(
             action, ease, region, pending, &mut time, &mut flies, &mut out,
         );
@@ -899,6 +890,11 @@ fn apply_action(
     out: &mut NavWriters,
 ) {
     match action {
+        NavAction::StopThrottles => {
+            flies.throttles.stop();
+            flies.intent.movement.move_local.y = 0.0;
+            flies.intent.movement.move_local.z = 0.0;
+        }
         NavAction::SnapTime(to) => {
             set_time(time, to, TimeChangeCause::Snap, &mut out.changes);
         }
