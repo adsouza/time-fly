@@ -158,3 +158,58 @@ fn a_double_click_flies_to_a_globe_spot_and_stops() {
     app.update();
     assert_eq!(flight(&app), arrived);
 }
+
+/// A globe app with a cursor at the window centre, a mouse and mouse motion, and a spot ahead.
+fn clicking_app() -> (App, Vec3Flight) {
+    let (mut app, window) = globe_app();
+    app.init_resource::<ButtonInput<MouseButton>>()
+        .init_resource::<bevy::input::mouse::AccumulatedMouseMotion>();
+    let start = flight(&app);
+    camera_over_a_spot_ahead(&mut app);
+    app.world_mut()
+        .entity_mut(window)
+        .get_mut::<Window>()
+        .unwrap()
+        .set_cursor_position(Some(SIZE.as_vec2() * 0.5));
+    (app, start)
+}
+
+type Vec3Flight = timefly_core::flight::globe::GlobeFlight;
+
+/// One frame with the given button edges and mouse motion.
+fn mouse_frame(app: &mut App, down: bool, up: bool, motion: Vec2) {
+    let mut button = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+    button.clear();
+    if down {
+        button.press(MouseButton::Left);
+    }
+    if up {
+        button.release(MouseButton::Left);
+    }
+    app.world_mut()
+        .resource_mut::<bevy::input::mouse::AccumulatedMouseMotion>()
+        .delta = motion;
+    app.update();
+}
+
+#[test]
+fn a_same_frame_second_click_with_jitter_still_sets_the_destination() {
+    let (mut app, start) = clicking_app();
+    mouse_frame(&mut app, true, false, Vec2::ZERO);
+    mouse_frame(&mut app, false, true, Vec2::ZERO);
+    mouse_frame(&mut app, true, true, Vec2::new(3.0, 1.0));
+    assert!(app.world().resource::<FlightIntent>().movement.move_local.z < -1.0);
+    assert!(flight(&app).dir.distance(start.dir) > 0.0);
+}
+
+#[test]
+fn a_second_click_with_jitter_between_press_and_release_sets_the_destination() {
+    let (mut app, start) = clicking_app();
+    mouse_frame(&mut app, true, false, Vec2::ZERO);
+    mouse_frame(&mut app, false, true, Vec2::ZERO);
+    mouse_frame(&mut app, true, false, Vec2::ZERO);
+    mouse_frame(&mut app, false, false, Vec2::new(3.0, 0.0));
+    mouse_frame(&mut app, false, true, Vec2::new(0.0, 2.0));
+    assert!(app.world().resource::<FlightIntent>().movement.move_local.z < -1.0);
+    assert!(flight(&app).dir.distance(start.dir) > 0.0);
+}

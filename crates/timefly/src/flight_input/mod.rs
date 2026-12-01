@@ -258,6 +258,13 @@ fn gather_intent(
     });
     // A press that completes a double-click is setting the destination, not cancelling one.
     let mouse_pressed = mouse_pressed && double_click.is_none();
+    // Likewise for the cursor jitter of a click that pressed and released in one frame, where
+    // `mouse_look` was set by the press and never cleared by the release.
+    let mouse_look = if double_click.is_some() {
+        Vec2::ZERO
+    } else {
+        mouse_look
+    };
 
     let dt_s = time.delta_secs_f64().min(f64::from(MAX_STEP_S));
     // Without a keyboard the throttles still fly as set.
