@@ -1,5 +1,5 @@
 //! Today's major river courses (rivers Task 11b): Natural Earth 1:10m river centrelines of
-//! scalerank ≤ 7, upstream first, compiled in from `data/hydrology/rivers_today.json`
+//! scalerank ≤ 8, upstream first, compiled in from `data/hydrology/rivers_today.json`
 //! (`timefly-bake rivers-today`, `tools/bake/timefly_bake/rivers_today.py`).
 //!
 //! Where the terrain is today's ([`NodeSource::todays_terrain`](super::NodeSource)), the pass
@@ -15,7 +15,7 @@
 //! flat plains by its own lines: the lower Indus ran about 90 km east of its course through the
 //! Sindh (Task 11's reality check).
 //!
-//! The table is under 1 MB, so the time-boxed pass reads it one river at a time
+//! The table is under 1.9 MB, so the time-boxed pass reads it one river at a time
 //! ([`TodayRiverReader`]) and finds each course's nodes in blocks ([`RiverNodes`]).
 
 use std::collections::HashMap;
@@ -1197,7 +1197,7 @@ mod tests {
     #[test]
     fn the_shipped_table_parses() {
         assert!(
-            TODAY_RIVERS_JSON.len() <= 1_000_000,
+            TODAY_RIVERS_JSON.len() <= 1_900_000,
             "{}",
             TODAY_RIVERS_JSON.len()
         );

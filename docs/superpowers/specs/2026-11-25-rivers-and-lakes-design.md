@@ -169,6 +169,11 @@ does, §4.2.) So neighbouring regions, the apron and a
 hop's swap all show the same river in the same place. (This is the M2 "global lattice makes
 overlap exact" lesson applied to water.)
 
+Present-day course data uses Natural Earth through rank 8. Rank 8 retains every
+distinct source vertex at the table's 0.001° precision. Ranks 0–7 retain their
+1 km simplification. The published JSON budget is 1,900,000 bytes, including
+the cited hand-added courses.
+
 ### 4.4 Drawing the water
 
 - **Generalise the existing water.** The region water material reads the water-level field

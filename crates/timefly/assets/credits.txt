@@ -77,8 +77,15 @@ Today's river courses for rivers
   Natural Earth, 1:10m physical vectors, rivers + lake centerlines (version 5.1.2).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
   Terms: public domain.
-  Changes: rivers of scalerank 7 or less kept, lake centerlines dropped, oriented
-  upstream by ETOPO 2022, simplified to 1 km.
+  Changes: natural courses through rank 8, including uncovered lake centerlines,
+  oriented upstream using ETOPO 2022 and connected courses. Ranks 0–7 are
+  simplified to 1 km. Rank 8 retains all distinct vertices at 0.001 degrees.
+
+Shyok and Arghandab courses
+  World Data Bank II, GSHHG 2.3.6, distributed with Basemap 2.0.0.
+  https://github.com/matplotlib/basemap/tree/v2.0.0/data/basemap_data
+  Licence: GNU LGPL v3 or later. Time Fly joins selected river segments, orients
+  them downstream and rounds coordinates to 0.001 degrees.
 
 Data notes
   Biomes in deep-time eras are zonal approximations, not reconstructions.

@@ -112,7 +112,7 @@ My recommendation comes first in each.
   `data/hydrology/rivers_extra.json` (R-b brings in the Beas and Mahaweli). Anything still missing
   becomes a named, documented exception.
 - **R-b. Smaller rivers:** take Natural Earth rank 8 at full detail, and raise the size ruling for
-  `rivers_today.json` from 1 MB to about 1.5 MB.
+  `rivers_today.json` from 1 MB to about 1.9 MB (approved after measuring the full-detail bake).
 - **R-c. Deltas:** real distributary splits. The hydrology pass shares a flagged delta head's flow
   between its arms. Use it for the Volga, Nile, Ganges, Mississippi and Lena.
 - **R-d. Coastline:** Natural Earth 10 m land, only in eras drawn on today's terrain.
@@ -301,7 +301,7 @@ narrow rivers, such as the Indus tributaries at 150 m. It commits before-and-aft
 Per R-a to R-c:
 
 - **Rank 8.** Re-bake `rivers-today` with Natural Earth rank 8 (about 405 more rivers, among them
-  the Beas and Mahaweli). Raise the size ruling to about 1.5 MB. Record the change in the rivers spec.
+  the Beas and Mahaweli). Raise the size ruling to about 1.9 MB. Record the change in the rivers spec.
 - **Hand-adds.** Add cited Shyok and Arghandab courses to `rivers_extra.json`.
 - **The Indus bar.** Keep it, and list any remaining misses as named exceptions in `hydro_check.rs`.
 - **Distributary splits.** A flagged delta head shares its flow between its arms in the pass's Walk
