@@ -132,20 +132,20 @@ fn linear(c: Srgb) -> LinearRgba {
 pub fn region_look(grid: &RegionGrid) -> (VegetationEra, BiomeClass) {
     let era = vegetation_era(YearsBp(grid.spec.snapshot.0));
     let field = &grid.inner;
-    let res = field.res as usize;
+    let res = field.res() as usize;
     let mut counts = [0u32; 12];
     for row in (0..res).step_by(4) {
         for col in (0..res).step_by(4) {
             let i = row * res + col;
-            if field.elevation_m[i] > 0.0 {
-                counts[usize::from(field.surface[i][0]).min(11)] += 1;
+            if field.elevation_m()[i] > 0.0 {
+                counts[usize::from(field.surface()[i][0]).min(11)] += 1;
             }
         }
     }
     let commonest = (0..12).max_by_key(|&b| (counts[b], std::cmp::Reverse(b)));
     let biome = match commonest {
         Some(b) if counts[b] > 0 => b,
-        _ => usize::from(field.surface[(res / 2) * res + res / 2][0]).min(11),
+        _ => usize::from(field.surface()[(res / 2) * res + res / 2][0]).min(11),
     };
     (era, ALL_BIOMES[biome])
 }
@@ -486,7 +486,10 @@ mod tests {
         assert!((centre_lat_deg(&grid) - 23.0).abs() < 1e-4);
         // No land at all: the centre texel's biome. The era follows the snapshot.
         let mut sea = grid.clone();
-        sea.inner.elevation_m.iter_mut().for_each(|h| *h = -100.0);
+        sea.inner
+            .elevation_m_mut()
+            .iter_mut()
+            .for_each(|h| *h = -100.0);
         sea.spec.snapshot = YearsBp(540.0e6);
         assert_eq!(
             region_look(&sea),

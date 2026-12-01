@@ -213,7 +213,7 @@ fn bounds_hold_every_displaced_vertex() {
 fn the_ground_under_the_camera_is_the_drawn_ground() {
     let mut g = (*grid()).clone();
     for f in [&mut g.inner, &mut g.apron] {
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             *e = [0, 0, 255, 255];
         }
     }
@@ -614,15 +614,15 @@ fn wet_field(res: u32, size_m: f64) -> Field {
     let mut f = field(res, size_m);
     for i in 0..(res * res) as usize {
         let (row, col) = (i as u32 / res, i as u32 % res);
-        let h = f.elevation_m[i];
-        f.water_level_m[i] = if col % 2 == 0 {
+        let h = f.elevation_m()[i];
+        f.water_level_m_mut()[i] = if col % 2 == 0 {
             h + 3.25 + row as f32
         } else {
             h - 64.0
         };
         // Distinct values within f16's range and precision.
         let k = (i % 97) as f32;
-        f.river[i] = encode_river(
+        f.river_mut()[i] = encode_river(
             12.5 - 1.5 * k,
             0.25 + 0.125 * k,
             -0.75 + 0.0625 * k,
@@ -663,17 +663,17 @@ fn the_water_texture_holds_level_thickness_ribbon_and_flow() {
     assert_eq!(data.len(), 25 * material::WATER_TEXEL_BYTES);
     for i in 0..25 {
         let ([level, thickness], [ribbon, offset, flow_x, flow_z]) = decode_water_texel(data, i);
-        let w = f.water_level_m[i];
-        let [want_ribbon, east, north, want_offset] = decode_river(f.river[i]);
+        let w = f.water_level_m()[i];
+        let [want_ribbon, east, north, want_offset] = decode_river(f.river()[i]);
         assert_eq!(level.to_bits(), w.to_bits(), "texel {i}");
-        assert_eq!(thickness, w - f.elevation_m[i], "texel {i}");
+        assert_eq!(thickness, w - f.elevation_m()[i], "texel {i}");
         assert_eq!((ribbon, offset), (want_ribbon, want_offset), "texel {i}");
         // Region +z points south: flow_z is minus the north flow.
         assert_eq!((flow_x, flow_z), (east, -north), "texel {i}");
     }
     // Texel (col 3, row 2) is index 2 × 5 + 3, as in the height texture; it is dry.
     let ([level, thickness], _) = decode_water_texel(data, 13);
-    assert_eq!(level, f.elevation_m[13] - 64.0);
+    assert_eq!(level, f.elevation_m()[13] - 64.0);
     assert_eq!(thickness, -64.0);
     // A lake texel stands above its ground.
     assert!(decode_water_texel(data, 12).0[1] > 0.0);
@@ -800,7 +800,7 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
     let marked = |lift: f32| {
         let mut g = wet_grid(lift);
         for f in [&mut g.inner, &mut g.apron] {
-            for (i, e) in f.ecology.iter_mut().enumerate() {
+            for (i, e) in f.ecology_mut().iter_mut().enumerate() {
                 *e = [(i % 251) as u8, 3, (i % 7) as u8, lift as u8];
             }
         }
@@ -824,7 +824,7 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
             let image = images.get(handle).unwrap();
             let format = bevy::render::render_resource::TextureFormat::Rgba8Unorm;
             assert_eq!(image.texture_descriptor.format, format);
-            let want: Vec<u8> = field.ecology.iter().flatten().copied().collect();
+            let want: Vec<u8> = field.ecology().iter().flatten().copied().collect();
             assert_eq!(image.data.as_deref(), Some(&want[..]));
         }
     };
@@ -846,8 +846,8 @@ fn wet_grid(lift_m: f32) -> RegionGrid {
     grid.inner = wet_field(33, REGION_SIZE_M);
     grid.apron = wet_field(17, APRON_SIZE_M);
     for f in [&mut grid.inner, &mut grid.apron] {
-        f.elevation_m.iter_mut().for_each(|h| *h += lift_m);
-        f.water_level_m.iter_mut().for_each(|w| *w += lift_m);
+        f.elevation_m_mut().iter_mut().for_each(|h| *h += lift_m);
+        f.water_level_m_mut().iter_mut().for_each(|w| *w += lift_m);
     }
     grid
 }
@@ -882,10 +882,10 @@ fn the_active_grid_frees_its_rivers_once_uploaded() {
             }
         }
         let grid = wet_grid(500.0);
-        let (full, river) = (grid.bytes(), grid.inner.river.clone());
+        let (full, river) = (grid.bytes(), grid.inner.river().to_vec());
         let wet_texels: usize = [&grid.inner, &grid.apron]
             .iter()
-            .map(|f| (0..f.river.len()).filter(|&i| f.is_river(i)).count())
+            .map(|f| (0..f.river().len()).filter(|&i| f.is_river(i)).count())
             .sum();
         // Each occupied texel keeps its geometry, each mask word its rank.
         let freed = (33 * 33 + 17 * 17) * 8
@@ -902,7 +902,7 @@ fn the_active_grid_frees_its_rivers_once_uploaded() {
             Arc::ptr_eq(&region.grid, &scene.grid),
             "replaced {replaced}"
         );
-        assert!(region.grid.inner.river.is_empty() && region.grid.apron.river.is_empty());
+        assert!(region.grid.inner.river().is_empty() && region.grid.apron.river().is_empty());
         assert_eq!(full - region.grid.bytes(), freed, "replaced {replaced}");
         // The water texture still carries them.
         let image = world
@@ -960,8 +960,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
     };
     let (old_h, new_h, new_w) = (
         first_f32(&app, old[0]),
-        wet_grid(500.0).inner.elevation_m[0],
-        wet_grid(500.0).inner.water_level_m[0],
+        wet_grid(500.0).inner.elevation_m()[0],
+        wet_grid(500.0).inner.water_level_m()[0],
     );
     enter_owned(&mut app, wet_grid(500.0));
     // The swap frame: the old water is gone and the new one not made yet; the old heights.
@@ -985,7 +985,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             &app.world().resource::<ActiveRegion>().grid
         ));
         assert!(
-            s.grid.inner.river.is_empty(),
+            s.grid.inner.river().is_empty(),
             "the rivers freed on the swap frame"
         );
         assert_eq!(images.len(), 7, "no water set at all");
@@ -1222,8 +1222,8 @@ fn a_replaced_region_rebinds_the_water_textures() {
     };
     // Ids, not handles: a handle held here would keep the old textures alive.
     let (inner, apron) = water(&app);
-    assert_eq!(level(&app, inner), grid.inner.water_level_m[0]);
-    assert_eq!(level(&app, apron), grid.apron.water_level_m[0]);
+    assert_eq!(level(&app, inner), grid.inner.water_level_m()[0]);
+    assert_eq!(level(&app, apron), grid.apron.water_level_m()[0]);
     let size = |app: &App, id: AssetId<Image>| {
         app.world()
             .resource::<Assets<Image>>()
@@ -1237,7 +1237,7 @@ fn a_replaced_region_rebinds_the_water_textures() {
     // The new snapshot's lake stands 100 m higher.
     let mut replaced = (*grid).clone();
     for f in [&mut replaced.inner, &mut replaced.apron] {
-        f.water_level_m.iter_mut().for_each(|w| *w += 100.0);
+        f.water_level_m_mut().iter_mut().for_each(|w| *w += 100.0);
     }
     let replaced = Arc::new(replaced);
     enter(&mut app, &replaced);
@@ -1247,8 +1247,8 @@ fn a_replaced_region_rebinds_the_water_textures() {
     let (new_inner, new_apron) = water(&app);
     assert_ne!(new_inner, inner);
     assert_ne!(new_apron, apron);
-    assert_eq!(level(&app, new_inner), replaced.inner.water_level_m[0]);
-    assert_eq!(level(&app, new_apron), replaced.apron.water_level_m[0]);
+    assert_eq!(level(&app, new_inner), replaced.inner.water_level_m()[0]);
+    assert_eq!(level(&app, new_apron), replaced.apron.water_level_m()[0]);
     let images = app.world().resource::<Assets<Image>>();
     assert!(
         images.get(inner).is_none() && images.get(apron).is_none(),

@@ -316,7 +316,7 @@ impl TerrainParams {
                 warn!(
                     field = name,
                     size_m = f.size_m,
-                    res = f.res,
+                    res = f.res(),
                     "a terrain field's texels are not whole finest cells; its vertex heights \
                      will be read off the grid"
                 );
@@ -326,7 +326,7 @@ impl TerrainParams {
             [
                 f.size_m as f32,
                 f.spacing_m() as f32,
-                f.res as f32,
+                f.res() as f32,
                 edge as f32,
             ]
         };
@@ -474,9 +474,9 @@ pub fn height_image(field: &Field) -> Image {
     // One allocation of exactly the texture's size (ruling R13-3): a clone grown by the mips and
     // then copied left ~15 MB of oddly sized blocks per field, which macOS keeps resident, so
     // every region entered crept the footprint by about 5.5 MiB (`tests/height_image_alloc.rs`).
-    let texels = field.elevation_m.len() + levels.iter().map(Vec::len).sum::<usize>();
+    let texels = field.elevation_m().len() + levels.iter().map(Vec::len).sum::<usize>();
     let mut bytes: Vec<u8> = Vec::with_capacity(texels * size_of::<f32>());
-    bytes.extend_from_slice(bytemuck::cast_slice(&field.elevation_m));
+    bytes.extend_from_slice(bytemuck::cast_slice(field.elevation_m()));
     for level in &levels {
         bytes.extend_from_slice(bytemuck::cast_slice(level));
     }
@@ -494,7 +494,7 @@ pub fn height_image(field: &Field) -> Image {
 /// A field's surface codes (`[biome, era, ice × 255, shore]`) as an `Rgba8Unorm` texture,
 /// laid out like [`height_image`].
 pub fn surface_image(field: &Field) -> Image {
-    let bytes: Vec<u8> = field.surface.iter().flatten().copied().collect();
+    let bytes: Vec<u8> = field.surface().iter().flatten().copied().collect();
     Image::new(
         field_extent(field),
         TextureDimension::D2,
@@ -507,7 +507,7 @@ pub fn surface_image(field: &Field) -> Image {
 /// A field's ecology bytes (`[riparian, continent, roughness, water fade]`, M4 Task 3) as an
 /// `Rgba8Unorm` texture, laid out like [`height_image`].
 pub fn ecology_image(field: &Field) -> Image {
-    let bytes: Vec<u8> = field.ecology.iter().flatten().copied().collect();
+    let bytes: Vec<u8> = field.ecology().iter().flatten().copied().collect();
     Image::new(
         field_extent(field),
         TextureDimension::D2,
@@ -560,14 +560,14 @@ pub fn inner_water_image(field: &Field) -> Image {
 fn pack_water_image(field: &Field, levels: &[Vec<f32>]) -> Image {
     const SIGN: u32 = 0x8000;
     let mut bytes = Vec::with_capacity(
-        (field.water_level_m.len() + levels.iter().map(Vec::len).sum::<usize>())
+        (field.water_level_m().len() + levels.iter().map(Vec::len).sum::<usize>())
             * WATER_TEXEL_BYTES,
     );
     // `river_at`: a grid whose rivers were freed after an earlier upload draws none.
     for (i, (&level, &h)) in field
-        .water_level_m
+        .water_level_m()
         .iter()
-        .zip(&field.elevation_m)
+        .zip(field.elevation_m())
         .enumerate()
     {
         let [ribbon, east, north, offset] = field.river_at(i);
@@ -702,8 +702,8 @@ pub fn palette_image() -> Image {
 
 fn field_extent(field: &Field) -> Extent3d {
     Extent3d {
-        width: field.res,
-        height: field.res,
+        width: field.res(),
+        height: field.res(),
         depth_or_array_layers: 1,
     }
 }
@@ -1400,18 +1400,18 @@ mod tests {
         // Texel (col 3, row 2) is elevation index 2 × 5 + 3.
         let at = (2 * 5 + 3) * 4;
         let texel = f32::from_le_bytes(data[at..at + 4].try_into().unwrap());
-        assert_eq!(texel, f.elevation_m[13]);
+        assert_eq!(texel, f.elevation_m()[13]);
         let s = surface_image(&f);
         assert_eq!(s.texture_descriptor.format, TextureFormat::Rgba8Unorm);
-        assert_eq!(&s.data.as_ref().unwrap()[13 * 4..14 * 4], &f.surface[13]);
+        assert_eq!(&s.data.as_ref().unwrap()[13 * 4..14 * 4], &f.surface()[13]);
         let mut f = f;
-        for (i, e) in f.ecology.iter_mut().enumerate() {
+        for (i, e) in f.ecology_mut().iter_mut().enumerate() {
             *e = [i as u8, 2, 3 * i as u8, 255 - i as u8];
         }
         let e = ecology_image(&f);
         assert_eq!(e.texture_descriptor.format, TextureFormat::Rgba8Unorm);
         assert_eq!(e.size(), UVec2::new(5, 5));
-        assert_eq!(&e.data.as_ref().unwrap()[13 * 4..14 * 4], &f.ecology[13]);
+        assert_eq!(&e.data.as_ref().unwrap()[13 * 4..14 * 4], &f.ecology()[13]);
         assert_eq!(e.asset_usage, RenderAssetUsages::RENDER_WORLD);
         assert_eq!(h.asset_usage, RenderAssetUsages::RENDER_WORLD);
     }

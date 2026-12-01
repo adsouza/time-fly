@@ -157,6 +157,21 @@ fn chunking_is_invisible() {
 }
 
 #[test]
+#[should_panic(expected = "misaligned Inner field rows")]
+fn assembly_rejects_shifted_rows_even_when_the_total_length_matches() {
+    let field = FnField {
+        f: hilly,
+        spacing_m: 111_000.0,
+        koppen: None,
+    };
+    let g = RegionGenerator::new(spec_at(dir(-40.0, 100.0), 150.0, 3, 3), &field, None);
+    let mut first = g.rows(FieldKind::Inner, 0..1);
+    let mut rest = g.rows(FieldKind::Inner, 1..3);
+    rest.ecology.push(first.ecology.pop().unwrap());
+    g.join_rows(vec![first, rest], vec![g.rows(FieldKind::Apron, 0..3)]);
+}
+
+#[test]
 fn generator_is_sync_and_send() {
     fn sync<T: Sync>() {}
     fn send<T: Send>() {}
@@ -4446,4 +4461,38 @@ fn the_climate_biome_paints_the_eras_class() {
             .iter()
             .all(|s| s[0] == BiomeClass::IceCap as u8 && s[2] == 255)
     );
+}
+
+#[test]
+#[should_panic(expected = "invalid dry field")]
+fn dry_field_rejects_misaligned_surface() {
+    Field::dry(2, 100.0, vec![0.0; 4], vec![[0; 4]; 3]);
+}
+
+#[test]
+fn river_compaction_preserves_samples_and_rejects_invalid_indices() {
+    let mut f = Field::dry(9, 80.0, vec![4.0; 81], vec![[0; 4]; 81]);
+    let texel = super::water::encode_river(3.0, 1.0, 0.0, -2.0);
+    for i in [0, 63, 64, 80] {
+        f.river[i] = texel;
+        f.water_level_m[i] = 5.0;
+    }
+    let before = f.clone();
+    f.free_rivers();
+    f.free_rivers();
+    for i in 0..81 {
+        assert_eq!(before.is_river(i), f.is_river(i));
+        let r = before.sampled_river(i);
+        let g = f.sampled_river(i);
+        assert_eq!([r[0], r[3]], [g[0], g[3]]);
+        assert_eq!(f.water_level_m[i], before.water_level_m[i]);
+    }
+    f.river_starts[1] += 1;
+    assert!(f.validate_shape().is_err());
+    f.river_starts[1] -= 1;
+    f.river_mask[1] |= 1 << 17; // Past the last texel.
+    f.river_geometry.push([texel[0], texel[3]]);
+    assert!(f.validate_shape().is_err());
+    f.river_mask[1] &= !(1 << 17);
+    assert!(f.validate_shape().is_err());
 }

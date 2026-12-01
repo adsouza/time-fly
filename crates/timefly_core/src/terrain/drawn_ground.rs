@@ -39,7 +39,7 @@ use crate::worldgen::generate::{Field, RegionGrid};
 pub fn detail_ecology(grid: &RegionGrid, x_m: f64, z_m: f64) -> [f32; 2] {
     let s = blend_weight(grid, x_m, z_m);
     let read =
-        |f: &Field, k: usize| sample_field(f, x_m, z_m, |i| f32::from(f.ecology[i][k]) / 255.0);
+        |f: &Field, k: usize| sample_field(f, x_m, z_m, |i| f32::from(f.ecology()[i][k]) / 255.0);
     [ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE].map(|k| {
         let hi = read(&grid.inner, k);
         let ha = read(&grid.apron, k);
@@ -121,7 +121,7 @@ mod tests {
                 })
                 .collect();
             let mut f = Field::dry(res, size_m, elevation, vec![[6, 0, 0, 0]; n]);
-            for e in f.ecology.iter_mut() {
+            for e in f.ecology_mut().iter_mut() {
                 *e = [0, 0, roughness, fade];
             }
             f
@@ -207,9 +207,10 @@ mod tests {
         }
         for &(c, r) in &river {
             let i = r * 33 + c;
-            inner.elevation_m[i] = 200.0;
-            inner.water_level_m[i] = 210.0;
-            inner.river[i] = crate::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
+            inner.elevation_m_mut()[i] = 200.0;
+            inner.water_level_m_mut()[i] = 210.0;
+            inner.river_mut()[i] =
+                crate::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
         }
         let g = RegionGrid {
             spec: RegionSpec {
@@ -246,7 +247,7 @@ mod tests {
                     continue;
                 }
                 checked += 1;
-                let level = g.inner.water_level_m[r * 33 + c];
+                let level = g.inner.water_level_m()[r * 33 + c];
                 let drawn = drawn_ground_m(&g, &s, x, z, lod);
                 assert!(
                     drawn <= level,
@@ -418,20 +419,20 @@ mod tests {
             let x = x_of(k as u32 % res);
             if lake {
                 if x < 50.0 {
-                    inner.water_level_m[k] = 100.5;
+                    inner.water_level_m_mut()[k] = 100.5;
                 }
             } else {
                 let (centre, hw) = (117.0, 30.0);
                 let offset = x - centre;
                 if offset.abs() <= 1.5 * spacing {
-                    inner.river[k] =
+                    inner.river_mut()[k] =
                         encode_river((hw - offset.abs()) as f32, 0.5, 0.0, offset as f32);
-                    inner.water_level_m[k] = inner.elevation_m[k] + 1.0;
+                    inner.water_level_m_mut()[k] = inner.elevation_m()[k] + 1.0;
                 }
             }
         }
         ecology_pass(&mut inner);
-        for e in inner.ecology.iter_mut() {
+        for e in inner.ecology_mut().iter_mut() {
             e[ECOLOGY_ROUGHNESS] = 255;
         }
         // A fine enough apron that the blend toward it starts 13 km out.

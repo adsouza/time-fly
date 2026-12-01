@@ -49,7 +49,7 @@ pub const RIVER_FLOOR_NONE: f32 = f32::MAX;
 
 /// Whether texel `i` is a river with its water over its ground.
 pub fn is_wet_river(field: &Field, i: usize) -> bool {
-    field.is_river(i) && field.water_level_m[i] > field.elevation_m[i]
+    field.is_river(i) && field.water_level_m()[i] > field.elevation_m()[i]
 }
 
 /// The field's first texel in cells and `log2` of its texel spacing in cells, when the spacing is
@@ -99,18 +99,19 @@ fn floor_cells(
 /// The least elevation of a wet river texel in level-`j` cell `(mx, my)`, or
 /// [`RIVER_FLOOR_NONE`].
 fn cell_floor(field: &Field, j: u32, mx: i64, my: i64) -> f32 {
-    let (Some((x0, x1)), Some((y0, y1))) =
-        (cell_texels(field.res, j, mx), cell_texels(field.res, j, my))
-    else {
+    let (Some((x0, x1)), Some((y0, y1))) = (
+        cell_texels(field.res(), j, mx),
+        cell_texels(field.res(), j, my),
+    ) else {
         return RIVER_FLOOR_NONE;
     };
-    let n = field.res as usize;
+    let n = field.res() as usize;
     let mut least = RIVER_FLOOR_NONE;
     for row in y0 as usize..y1 as usize {
         for col in x0 as usize..x1 as usize {
             let i = row * n + col;
             if is_wet_river(field, i) {
-                least = least.min(field.elevation_m[i]);
+                least = least.min(field.elevation_m()[i]);
             }
         }
     }
@@ -137,16 +138,16 @@ pub fn river_floor_m(field: &Field, settings: &LodSettings, cell: [u32; 2], lod:
 /// `res >> j` cells a side in row-major order (row 0 north, as the heights), each the least
 /// elevation of a wet river texel in its cell, or [`RIVER_FLOOR_NONE`].
 pub fn river_floor_levels(field: &Field) -> Vec<Vec<f32>> {
-    river_min_levels(field, &field.elevation_m)
+    river_min_levels(field, field.elevation_m())
 }
 
 /// The least wet river surface at each mip cell, using the same footprint as the bed.
 pub fn river_surface_levels(field: &Field) -> Vec<Vec<f32>> {
-    river_min_levels(field, &field.water_level_m)
+    river_min_levels(field, field.water_level_m())
 }
 
 fn river_min_levels(field: &Field, values: &[f32]) -> Vec<Vec<f32>> {
-    let mut side = field.res as usize;
+    let mut side = field.res() as usize;
     let mut levels: Vec<Vec<f32>> = Vec::new();
     while side >= 2 {
         let next = side / 2;
@@ -187,14 +188,14 @@ mod tests {
         );
         for &(c, r, h) in wet {
             let i = r * res + c;
-            f.elevation_m[i] = h;
-            f.water_level_m[i] = h + 10.0;
-            f.river[i] = encode_river(5.0, 1.0, 0.0, 0.0);
+            f.elevation_m_mut()[i] = h;
+            f.water_level_m_mut()[i] = h + 10.0;
+            f.river_mut()[i] = encode_river(5.0, 1.0, 0.0, 0.0);
         }
         let i = dry.1 * res + dry.0;
-        f.elevation_m[i] = 50.0;
-        f.water_level_m[i] = 40.0;
-        f.river[i] = encode_river(5.0, 1.0, 0.0, 0.0);
+        f.elevation_m_mut()[i] = 50.0;
+        f.water_level_m_mut()[i] = 40.0;
+        f.river_mut()[i] = encode_river(5.0, 1.0, 0.0, 0.0);
         f
     }
 

@@ -512,8 +512,8 @@ fn ecology_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) ->
         &wgpu::TextureDescriptor {
             label: Some("ecology"),
             size: wgpu::Extent3d {
-                width: field.res,
-                height: field.res,
+                width: field.res(),
+                height: field.res(),
                 depth_or_array_layers: 1,
             },
             mip_level_count: 1,
@@ -538,8 +538,8 @@ fn r32_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgp
         &wgpu::TextureDescriptor {
             label: Some("heights"),
             size: wgpu::Extent3d {
-                width: field.res,
-                height: field.res,
+                width: field.res(),
+                height: field.res(),
                 depth_or_array_layers: 1,
             },
             mip_level_count: image.texture_descriptor.mip_level_count,
@@ -1505,7 +1505,7 @@ fn ecology_grid() -> RegionGrid {
     let mut grid = morph_grid();
     let mut rng = SplitMix(0x7F1E_0D06);
     for f in [&mut grid.inner, &mut grid.apron] {
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             let fade = if rng.below(5) == 0 {
                 0
             } else {
@@ -1685,7 +1685,7 @@ fn wesl_drawn_ground_matches_rust() {
 /// grid and the river texels `(col, row)`.
 fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
     let mut grid = morph_grid();
-    let n = grid.inner.res as usize;
+    let n = grid.inner.res() as usize;
     let mut river = Vec::new();
     let mut last: Option<usize> = None;
     for row in 300..700usize {
@@ -1698,9 +1698,9 @@ fn gorge_grid() -> (RegionGrid, Vec<(usize, usize)>) {
     }
     for &(c, r) in &river {
         let i = r * n + c;
-        grid.inner.elevation_m[i] -= 900.0;
-        grid.inner.water_level_m[i] = grid.inner.elevation_m[i] + 10.0;
-        grid.inner.river[i] =
+        grid.inner.elevation_m_mut()[i] -= 900.0;
+        grid.inner.water_level_m_mut()[i] = grid.inner.elevation_m()[i] + 10.0;
+        grid.inner.river_mut()[i] =
             timefly_core::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
     }
     (grid, river)
@@ -2939,14 +2939,14 @@ fn the_water_texture_decodes_on_the_gpu() {
     let mut field = rough_field(res, REGION_SIZE_M, 11);
     let mut rng = SplitMix(5);
     for i in 0..(res * res) as usize {
-        let h = field.elevation_m[i];
+        let h = field.elevation_m()[i];
         // A third dry, a third standing water, a third rivers.
         match i % 3 {
-            0 => field.water_level_m[i] = h - 64.0,
-            1 => field.water_level_m[i] = h + 300.0 * rng.unit(),
+            0 => field.water_level_m_mut()[i] = h - 64.0,
+            1 => field.water_level_m_mut()[i] = h + 300.0 * rng.unit(),
             _ => {
-                field.water_level_m[i] = h + 4.0 * rng.unit();
-                field.river[i] = encode_river(
+                field.water_level_m_mut()[i] = h + 4.0 * rng.unit();
+                field.river_mut()[i] = encode_river(
                     200.0 * (rng.unit() - 0.5),
                     6.0 * (rng.unit() - 0.5),
                     6.0 * (rng.unit() - 0.5),
@@ -2955,7 +2955,7 @@ fn the_water_texture_decodes_on_the_gpu() {
             }
         }
     }
-    assert!(field.river.contains(&RIVER_NONE));
+    assert!(field.river().contains(&RIVER_NONE));
     let image = water_image(&field);
 
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
@@ -3048,10 +3048,10 @@ fn the_water_texture_decodes_on_the_gpu() {
 
     for i in 0..(res * res) as usize {
         let g = &got[i * 8..i * 8 + 8];
-        let level = field.water_level_m[i];
-        let [ribbon, east, north, offset] = decode_river(field.river[i]);
+        let level = field.water_level_m()[i];
+        let [ribbon, east, north, offset] = decode_river(field.river()[i]);
         assert_eq!(g[0].to_bits(), level.to_bits(), "texel {i} level");
-        assert_eq!(g[1], level - field.elevation_m[i], "texel {i} thickness");
+        assert_eq!(g[1], level - field.elevation_m()[i], "texel {i} thickness");
         assert_eq!(
             [g[2], g[3]],
             [ribbon, offset],
@@ -3100,8 +3100,8 @@ fn water_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> w
         &wgpu::TextureDescriptor {
             label: Some("water"),
             size: wgpu::Extent3d {
-                width: field.res,
-                height: field.res,
+                width: field.res(),
+                height: field.res(),
                 depth_or_array_layers: 1,
             },
             mip_level_count: image.texture_descriptor.mip_level_count,
@@ -3133,10 +3133,10 @@ fn wet_rough_field(res: u32, size_m: f64, seed: u64, calm_m: f64, still_m: f64) 
             let i = (row * res + col) as usize;
             let (x, z) = field.local_of(row, col);
             let a = x.abs().max(z.abs());
-            let h = field.elevation_m[i];
+            let h = field.elevation_m()[i];
             if (calm_m..still_m).contains(&a) {
-                field.elevation_m[i] = 30.0;
-                field.water_level_m[i] = 40.0;
+                field.elevation_m_mut()[i] = 30.0;
+                field.water_level_m_mut()[i] = 40.0;
                 continue;
             }
             let near = (x - west).abs().min((x - east).abs());
@@ -3147,25 +3147,25 @@ fn wet_rough_field(res: u32, size_m: f64, seed: u64, calm_m: f64, still_m: f64) 
                     x - east
                 } as f32;
                 let half = 4.0 + 30.0 * rng.unit();
-                field.water_level_m[i] = h + 4.0 * rng.unit() - 1.0;
+                field.water_level_m_mut()[i] = h + 4.0 * rng.unit() - 1.0;
                 let speed = 6.0 * rng.unit();
-                field.river[i] = encode_river(half - o.abs(), speed, -0.5 * speed, o);
+                field.river_mut()[i] = encode_river(half - o.abs(), speed, -0.5 * speed, o);
                 continue;
             }
             match rng.below(4) {
-                0 => field.water_level_m[i] = h - 64.0,
-                1 => field.water_level_m[i] = h + 30.0 * rng.unit(),
+                0 => field.water_level_m_mut()[i] = h - 64.0,
+                1 => field.water_level_m_mut()[i] = h + 30.0 * rng.unit(),
                 2 => {
-                    field.water_level_m[i] = h + 4.0 * rng.unit() - 1.0;
+                    field.water_level_m_mut()[i] = h + 4.0 * rng.unit() - 1.0;
                     let o = 4.0 * size_m as f32 / res as f32 * (rng.unit() - 0.5);
-                    field.river[i] = encode_river(
+                    field.river_mut()[i] = encode_river(
                         40.0 * rng.unit() - o.abs(),
                         6.0 * (rng.unit() - 0.5),
                         6.0 * (rng.unit() - 0.5),
                         o,
                     );
                 }
-                _ => field.water_level_m[i] = h - 64.0 + 70.0 * rng.unit(),
+                _ => field.water_level_m_mut()[i] = h - 64.0 + 70.0 * rng.unit(),
             }
         }
     }
@@ -3174,12 +3174,12 @@ fn wet_rough_field(res: u32, size_m: f64, seed: u64, calm_m: f64, still_m: f64) 
 
 /// `sample_clamped`'s four texel indices at `(x, z)` (the test's own copy).
 fn tap_indices(field: &Field, x: f64, z: f64) -> [usize; 4] {
-    let last = f64::from(field.res - 1);
+    let last = f64::from(field.res() - 1);
     let spacing = field.spacing_m();
     let u = ((x + field.size_m / 2.0) / spacing).clamp(0.0, last);
     let v = ((z + field.size_m / 2.0) / spacing).clamp(0.0, last);
     let (c0, r0) = (u.floor().min(last - 1.0), v.floor().min(last - 1.0));
-    let n = field.res as usize;
+    let n = field.res() as usize;
     let i = r0 as usize * n + c0 as usize;
     [i, i + 1, i + n, i + n + 1]
 }
@@ -3192,12 +3192,12 @@ fn standing_share(field: &Field, x: f64, z: f64) -> Option<(f32, bool)> {
     use timefly_core::terrain::DRY_BELOW_M;
     use timefly_core::worldgen::generate::water::RIVER_NONE;
     let taps = tap_indices(field, x, z);
-    let river = |i: usize| field.river[i][0] != RIVER_NONE[0] || field.river[i][3] != 0;
-    let wet = |i: usize| field.water_level_m[i] - field.elevation_m[i] > DRY_BELOW_M;
+    let river = |i: usize| field.river()[i][0] != RIVER_NONE[0] || field.river()[i][3] != 0;
+    let wet = |i: usize| field.water_level_m()[i] - field.elevation_m()[i] > DRY_BELOW_M;
     if taps.iter().any(|&i| river(i)) || !taps.iter().any(|&i| wet(i)) {
         return None;
     }
-    let last = f64::from(field.res - 1);
+    let last = f64::from(field.res() - 1);
     let spacing = field.spacing_m();
     let u = ((x + field.size_m / 2.0) / spacing).clamp(0.0, last);
     let v = ((z + field.size_m / 2.0) / spacing).clamp(0.0, last);
@@ -3342,15 +3342,15 @@ fn gpu_blended_water(
 fn coarse_water_corners_draw_at_the_channel_level() {
     let (mut grid, _) = gorge_grid();
     let f = &mut grid.inner;
-    let n = f.res as usize;
-    f.elevation_m.fill(1000.0);
-    f.water_level_m.fill(936.0);
-    f.river
+    let n = f.res() as usize;
+    f.elevation_m_mut().fill(1000.0);
+    f.water_level_m_mut().fill(936.0);
+    f.river_mut()
         .fill(timefly_core::worldgen::generate::water::RIVER_NONE);
     let i = 513 * n + 513;
-    f.elevation_m[i] = 90.0;
-    f.water_level_m[i] = 100.0;
-    f.river[i] = timefly_core::worldgen::generate::water::encode_river(8.0, 1.0, 0.0, 0.0);
+    f.elevation_m_mut()[i] = 90.0;
+    f.water_level_m_mut()[i] = 100.0;
+    f.river_mut()[i] = timefly_core::worldgen::generate::water::encode_river(8.0, 1.0, 0.0, 0.0);
     let spacing = f.spacing_m() as f32;
     // LOD 12 spans four texels. All four corners are dry rim at 1000 m.
     let points = [(0, 0), (0, 4), (4, 0), (4, 4), (12, 12)]
@@ -3401,7 +3401,7 @@ fn check_water_parity(
         .collect();
     let got = gpu_blended_water(grid, &render, origin);
     let mut parity = WaterParity::default();
-    let river = |f: &Field, i: usize| decode_river(f.river[i]);
+    let river = |f: &Field, i: usize| decode_river(f.river()[i]);
     let e1 = grid.inner.size_m / 2.0;
     let e0 = e1 - 4.0 * grid.apron.spacing_m();
     for (q, (g, local)) in points.iter().zip(&got) {
@@ -3423,8 +3423,8 @@ fn check_water_parity(
         let r = blended_water(grid, x, z);
         let slack = weight_error + 1e-6;
         let tol = |ulps: f32, (scale, spread): (f32, f32)| ulps * ulp(scale) + slack * spread;
-        let level = tap_range(grid, x, z, |f, i| f.water_level_m[i]);
-        let heights = tap_range(grid, x, z, |f, i| f.elevation_m[i]);
+        let level = tap_range(grid, x, z, |f, i| f.water_level_m()[i]);
+        let heights = tap_range(grid, x, z, |f, i| f.elevation_m()[i]);
         let half = tap_range(grid, x, z, |f, i| river(f, i)[0] + river(f, i)[3].abs());
         let offset = tap_range(grid, x, z, |f, i| river(f, i)[3]);
         let ribbon = tap_range(grid, x, z, |f, i| river(f, i)[0]);
@@ -4106,7 +4106,7 @@ fn wesl_riparian_matches_rust() {
     let size_m = REGION_SIZE_M;
     let mut field = rough_field(res, size_m, 3);
     let mut rng = SplitMix(17);
-    for e in field.ecology.iter_mut() {
+    for e in field.ecology_mut().iter_mut() {
         *e = [(rng.unit() * 255.0) as u8, 2, (rng.unit() * 255.0) as u8, 9];
     }
     let spacing = size_m / f64::from(res - 1);
@@ -4117,7 +4117,7 @@ fn wesl_riparian_matches_rust() {
         let (c0, r0) = (u.floor().min(last - 1.0), v.floor().min(last - 1.0));
         let (fu, fv) = (u - c0, v - r0);
         let at = |r: f32, c: f32| {
-            f32::from(field.ecology[(r as u32 * res + c as u32) as usize][0]) / 255.0
+            f32::from(field.ecology()[(r as u32 * res + c as u32) as usize][0]) / 255.0
         };
         let top = at(r0, c0) + (at(r0, c0 + 1.0) - at(r0, c0)) * fu;
         let bottom = at(r0 + 1.0, c0) + (at(r0 + 1.0, c0 + 1.0) - at(r0 + 1.0, c0)) * fu;

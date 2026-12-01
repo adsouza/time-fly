@@ -268,12 +268,12 @@ pub(crate) fn decide_cell(
     // The texel's categories.
     let (f, i) = pick_texel(grid, x, z, seed);
     let era = vegetation_era(field.age);
-    let Some(biome) = BiomeClass::from_u8(f.surface[i][0]) else {
+    let Some(biome) = BiomeClass::from_u8(f.surface()[i][0]) else {
         return d;
     };
     let biome = effective_biome(era, biome);
     let continent =
-        Continent::from_u8(f.ecology[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+        Continent::from_u8(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
     (d.biome, d.continent) = (biome, continent);
     let mix = plant_mix(era, biome, continent, field.age, class);
     if mix.per_ha <= 0.0 {
@@ -295,8 +295,8 @@ pub(crate) fn decide_cell(
         let dz = blended_height_m(grid, x, z + E) - blended_height_m(grid, x, z - E);
         dx.hypot(dz) / (2.0 * E as f32)
     };
-    let ice = blended_byte(grid, x, z, |f, i| f.surface[i][2]);
-    let riparian = blended_byte(grid, x, z, |f, i| f.ecology[i][ECOLOGY_RIPARIAN]);
+    let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
+    let riparian = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]);
     let paleolat = cell
         .dir
         .0
@@ -308,7 +308,7 @@ pub(crate) fn decide_cell(
     let snowline = snowline_with_raise_m(
         paleolat,
         grid.spec.sea_level_anomaly_m,
-        decode_snowline_raise(f.surface[i][3]),
+        decode_snowline_raise(f.surface()[i][3]),
     );
     let factor = ground_factor(
         class,
@@ -428,7 +428,10 @@ const SHORE_PROBES: usize = 16;
 pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
     let far = |f: &Field| {
         let (idx, _, _) = taps(f, x, z);
-        f.spacing_m() <= 1_150.0 && idx.iter().all(|&i| f.ecology[i][ECOLOGY_WATER_FADE] == 255)
+        f.spacing_m() <= 1_150.0
+            && idx
+                .iter()
+                .all(|&i| f.ecology()[i][ECOLOGY_WATER_FADE] == 255)
     };
     let s = blend_weight(grid, x, z);
     if far(&grid.inner) && (s == 0.0 || far(&grid.apron)) {

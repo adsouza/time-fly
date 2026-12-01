@@ -1131,8 +1131,8 @@ mod tests {
                 vec![[6, 0, 0, 0]; (res * res) as usize],
             );
             if depth_m > 0.0 {
-                for (w, h) in f.water_level_m.iter_mut().zip(&f.elevation_m) {
-                    *w = h + depth_m;
+                for i in 0..f.elevation_m().len() {
+                    f.water_level_m_mut()[i] = f.elevation_m()[i] + depth_m;
                 }
             }
             f
@@ -1709,8 +1709,8 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         checker.inner = flat(inner_res, REGION_SIZE_M);
         checker.apron = flat(apron_res, APRON_SIZE_M);
         for f in [&mut checker.inner, &mut checker.apron] {
-            let res = f.res as usize;
-            for (k, h) in f.elevation_m.iter_mut().enumerate() {
+            let res = f.res() as usize;
+            for (k, h) in f.elevation_m_mut().iter_mut().enumerate() {
                 *h += if (k / res + k % res).is_multiple_of(2) {
                     1_000.0
                 } else {
@@ -1821,7 +1821,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let rough = |depth_m: f32, fade: u8| {
             let mut g = plane_grid(depth_m, Vec::new());
             for f in [&mut g.inner, &mut g.apron] {
-                for e in f.ecology.iter_mut() {
+                for e in f.ecology_mut().iter_mut() {
                     *e = [0, 0, 255, fade];
                 }
             }
@@ -1876,8 +1876,8 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let lifted = |lift: f32| {
             let mut g = plane_grid(0.0, Vec::new());
             for f in [&mut g.inner, &mut g.apron] {
-                f.elevation_m.iter_mut().for_each(|h| *h += lift);
-                f.water_level_m.iter_mut().for_each(|h| *h += lift);
+                f.elevation_m_mut().iter_mut().for_each(|h| *h += lift);
+                f.water_level_m_mut().iter_mut().for_each(|h| *h += lift);
             }
             g
         };

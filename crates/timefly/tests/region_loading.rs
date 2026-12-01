@@ -477,8 +477,11 @@ fn active(app: &App) -> ActiveRegion {
 
 fn assert_finite(region: &ActiveRegion) {
     for field in [&region.grid.inner, &region.grid.apron] {
-        assert_eq!(field.elevation_m.len(), (field.res * field.res) as usize);
-        assert!(field.elevation_m.iter().all(|h| h.is_finite()));
+        assert_eq!(
+            field.elevation_m().len(),
+            (field.res() * field.res()) as usize
+        );
+        assert!(field.elevation_m().iter().all(|h| h.is_finite()));
     }
 }
 
@@ -551,13 +554,13 @@ fn generates_a_region_from_the_tiny_bake() {
     assert_eq!(region.grid.spec, event.spec);
     assert_eq!(region.frame, event.spec.frame());
     let inner = &region.grid.inner;
-    assert_eq!((inner.res, region.grid.apron.res), (1025, 513));
+    assert_eq!((inner.res(), region.grid.apron.res()), (1025, 513));
     assert_finite(&region);
     // The fixture coast runs through the centre, land to the north-east: row 0 is north and
     // column 0 west.
-    let n = inner.res as usize;
-    let ne = inner.elevation_m[n - 1];
-    let sw = inner.elevation_m[(n - 1) * n];
+    let n = inner.res() as usize;
+    let ne = inner.elevation_m()[n - 1];
+    let sw = inner.elevation_m()[(n - 1) * n];
     assert!(ne > 100.0 && sw < -100.0, "NE {ne} m, SW {sw} m");
 
     let cache = app.world().resource::<TileCache>();
@@ -1248,13 +1251,13 @@ fn a_region_with_rivers_generates_the_same_on_the_web_budget() {
     let expected = generate_parallel(&inputs).unwrap();
     // Not vacuous: the region has rivers (and the refinement carved them).
     let rivers = |f: &timefly_core::worldgen::generate::Field| {
-        f.river.iter().filter(|&&r| r != RIVER_NONE).count()
+        f.river().iter().filter(|&&r| r != RIVER_NONE).count()
     };
     let (inner, apron) = (rivers(&expected.inner), rivers(&expected.apron));
     println!("river texels: {inner} inner, {apron} apron");
     assert!(inner + apron > 0, "the test needs a region with rivers");
     let dry = generate_parallel(&inputs_with(&app, spec, None)).unwrap();
-    assert_ne!(dry.inner.elevation_m, expected.inner.elevation_m);
+    assert_ne!(dry.inner.elevation_m(), expected.inner.elevation_m());
     let mut run = BudgetedRun::new(inputs, Duration::from_millis(6), Duration::ZERO);
     let mut slices = 0;
     let grid = loop {
@@ -1293,7 +1296,7 @@ fn a_budgeted_region_writes_the_same_ecology_as_a_parallel_one() {
     // Not vacuous: the pass wrote the water fade and the roughness, with water near and far. (At
     // these resolutions, 1.2 and 19 km texels, the 600 m fade mostly falls within a texel.)
     for f in [&expected.inner, &expected.apron] {
-        let bytes = |k: usize| f.ecology.iter().map(move |e| e[k]);
+        let bytes = |k: usize| f.ecology().iter().map(move |e| e[k]);
         assert!(
             bytes(3).any(|v| v == 0) && bytes(3).any(|v| v == 255),
             "water near and far"
@@ -1315,9 +1318,9 @@ fn a_budgeted_region_writes_the_same_ecology_as_a_parallel_one() {
         ("apron", &grid.apron, &expected.apron),
     ] {
         let differ = got
-            .ecology
+            .ecology()
             .iter()
-            .zip(&want.ecology)
+            .zip(want.ecology())
             .filter(|(a, b)| a != b)
             .count();
         assert_eq!(differ, 0, "{kind}: {differ} texels differ");
@@ -2121,9 +2124,9 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
     let era = region_at(&mut climate_app(&tiny_root(), SMALL), 21.0e3);
     let changed = era
         .inner
-        .surface
+        .surface()
         .iter()
-        .zip(&none_21.inner.surface)
+        .zip(none_21.inner.surface())
         .filter(|(a, b)| a[0] != b[0])
         .count();
     assert!(changed > 0, "the hazard: the grids repaint 21 ka");
@@ -2252,7 +2255,7 @@ fn a_region_shares_its_eras_climate_grids_with_the_pass() {
     // Painted with the era's climate: today's rainforest is the fixture's tundra.
     assert!(
         era.inner
-            .surface
+            .surface()
             .iter()
             .any(|s| s[0] == BiomeClass::Tundra as u8),
         "the region kept today's biomes"

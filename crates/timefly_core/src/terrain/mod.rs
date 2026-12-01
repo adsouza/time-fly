@@ -74,10 +74,10 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
     let bound = |field: &Field| {
         let first = taps(field, x - radius, z - radius).0[0];
         let last = taps(field, x + radius, z + radius).0[3];
-        let n = field.res as usize;
+        let n = field.res() as usize;
         (first / n..=last / n)
             .map(|row| {
-                field.elevation_m[row * n + first % n..=row * n + last % n]
+                field.elevation_m()[row * n + first % n..=row * n + last % n]
                     .iter()
                     .copied()
                     .fold(f32::NEG_INFINITY, f32::max)
@@ -192,8 +192,8 @@ impl TapTexel {
 fn field_taps(f: &Field, x_m: f64, z_m: f64) -> ([TapTexel; 4], f32, f32) {
     let (idx, fu, fv) = taps(f, x_m, z_m);
     let t = idx.map(|i| TapTexel {
-        h_m: f.elevation_m[i],
-        level_m: f.water_level_m[i],
+        h_m: f.elevation_m()[i],
+        level_m: f.water_level_m()[i],
         river: decode_river(f.sampled_river(i)),
         is_river: f.is_river(i),
     });
@@ -368,7 +368,7 @@ fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {
 /// `top = h(r0, c0) + (h(r0, c0+1) − h(r0, c0)) × fu`, `bottom` the same on row `r0 + 1`, and
 /// `top + (bottom − top) × fv`. Inside the field this is [`Field::height_at`].
 fn sample_clamped(field: &Field, x_m: f64, z_m: f64) -> f32 {
-    sample_field(field, x_m, z_m, |i| field.elevation_m[i])
+    sample_field(field, x_m, z_m, |i| field.elevation_m()[i])
 }
 
 /// [`sample_clamped`] of any per-texel value `at(row × res + col)`.
@@ -382,14 +382,14 @@ fn sample_field(field: &Field, x_m: f64, z_m: f64, at: impl Fn(usize) -> f32) ->
 /// [`sample_clamped`]'s four texel indices, `(r0, c0)`, `(r0, c0 + 1)`, `(r0 + 1, c0)` and
 /// `(r0 + 1, c0 + 1)`, and its weights `fu`, `fv`.
 pub(crate) fn taps(field: &Field, x_m: f64, z_m: f64) -> ([usize; 4], f32, f32) {
-    let last = f64::from(field.res - 1);
+    let last = f64::from(field.res() - 1);
     let spacing = field.spacing_m();
     let u = ((x_m + field.size_m / 2.0) / spacing).clamp(0.0, last);
     let v = ((z_m + field.size_m / 2.0) / spacing).clamp(0.0, last);
     let (c0, r0) = (u.floor().min(last - 1.0), v.floor().min(last - 1.0));
     let (fu, fv) = ((u - c0) as f32, (v - r0) as f32);
     let (c0, r0) = (c0 as usize, r0 as usize);
-    let n = field.res as usize;
+    let n = field.res() as usize;
     let i = r0 * n + c0;
     ([i, i + 1, i + n, i + n + 1], fu, fv)
 }

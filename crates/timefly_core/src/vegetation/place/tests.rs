@@ -52,7 +52,7 @@ pub(super) fn grid_with(
             elevation,
             vec![[biome as u8, era as u8, 0, 0]; n],
         );
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             *e = [0, continent as u8, roughness, 255];
         }
         f
@@ -210,7 +210,7 @@ fn a_desert_bank_is_greener_than_the_desert() {
             rolling,
         );
         for f in [&mut g.inner, &mut g.apron] {
-            for e in f.ecology.iter_mut() {
+            for e in f.ecology_mut().iter_mut() {
                 e[ECOLOGY_RIPARIAN] = riparian;
             }
         }
@@ -248,7 +248,7 @@ fn the_riparian_gain_follows_the_effective_biome() {
             rolling,
         );
         for f in [&mut g.inner, &mut g.apron] {
-            for e in f.ecology.iter_mut() {
+            for e in f.ecology_mut().iter_mut() {
                 e[ECOLOGY_RIPARIAN] = riparian;
             }
         }
@@ -281,17 +281,18 @@ fn water_grid(age: YearsBp) -> RegionGrid {
     );
     let hw = 20.0;
     for f in [&mut g.inner, &mut g.apron] {
-        for row in 0..f.res {
-            for col in 0..f.res {
-                let i = (row * f.res + col) as usize;
+        for row in 0..f.res() {
+            for col in 0..f.res() {
+                let i = (row * f.res() + col) as usize;
                 let (x, z) = f.local_of(row, col);
-                if (x - lake[0]).hypot(z - lake[1]) <= 3_000.0 && f.elevation_m[i] < 199.0 {
-                    f.water_level_m[i] = 199.0;
+                if (x - lake[0]).hypot(z - lake[1]) <= 3_000.0 && f.elevation_m()[i] < 199.0 {
+                    f.water_level_m_mut()[i] = 199.0;
                 }
                 let offset = x - river_x;
                 if offset.abs() <= hw + 2.0 * f.spacing_m() {
-                    f.river[i] = encode_river((hw - offset.abs()) as f32, 0.0, 0.4, offset as f32);
-                    f.water_level_m[i] = f.elevation_m[i] + 0.5;
+                    f.river_mut()[i] =
+                        encode_river((hw - offset.abs()) as f32, 0.0, 0.4, offset as f32);
+                    f.water_level_m_mut()[i] = f.elevation_m()[i] + 0.5;
                 }
             }
         }
@@ -747,7 +748,7 @@ fn american_desert_palms_need_water() {
             rolling,
         );
         for f in [&mut g.inner, &mut g.apron] {
-            for e in f.ecology.iter_mut() {
+            for e in f.ecology_mut().iter_mut() {
                 e[ECOLOGY_RIPARIAN] = riparian;
             }
         }
