@@ -2444,12 +2444,29 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
         .push(Path::new("data/climate").join(path));
     let mut app = region_app_with(&root, SMALL, Some(stalls.clone()), |app| {
         add_hydro(app, false);
-        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
-            50,
-        )));
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
     });
+    // Warm the shared terrain inputs before exercising the historical climate load.
+    region_at(&mut app, 0.0);
+    app.world_mut().write_message(RegionLeft);
+    app.world_mut().resource_mut::<Seen>().states.clear();
     let start = app.world().resource::<LoadClock>().elapsed_s;
-    let degraded = region_at(&mut app, 21_000.0);
+    request(&mut app, 0.0, 0.0, 21_000.0);
+    // Both climate reads start in the same poll. Once today's grid is cached, advance
+    // only the stalled read's timeout. Worker scheduling consumes no simulated time.
+    update_until(&mut app, "present climate grid loaded", |app| {
+        app.world()
+            .resource::<ClimateGridCache>()
+            .paths()
+            .any(|p| p.contains("bio_0ka"))
+    });
+    let timeout = start + LOAD_TIMEOUT_S;
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s = timeout - 0.25;
+    app.update();
+    assert_eq!(state(&app), RegionState::Generating);
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s = timeout;
+    run_until(&mut app, RegionState::InRegion);
+    let degraded = (*active(&app).grid).clone();
     assert!(
         app.world().resource::<LoadClock>().elapsed_s - start
             <= f64::from(HOLD_MAX_S - EXPECTED_GEN_S)
@@ -2473,10 +2490,7 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     );
 
     stalls.lock().unwrap().clear();
-    // Advance the load clock beyond the first retry delay.
-    for _ in 0..41 {
-        app.update();
-    }
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
     app.world_mut().write_message(RegionLeft);
     let recovered = region_at(&mut app, 21_000.0);
     assert!(recovered != degraded);
