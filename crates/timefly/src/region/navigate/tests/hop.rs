@@ -2399,6 +2399,10 @@ fn a_moment_turned_back_in_the_hold_never_strands_the_fly_in_the_shell() {
     app.world_mut().resource_mut::<FlyState>().yaw = east + std::f32::consts::PI;
     app.update();
     app.world_mut().resource_mut::<FlyState>().yaw = east;
+    // Placement stopped the old cruise. Push out again from the new position.
+    app.world_mut()
+        .resource_mut::<crate::flight_input::Throttles>()
+        .set(1.0, 0.0);
     let turned = app.world().resource::<FlyState>().pos_m;
     let bound = max_ending_frames(STEP.as_secs_f32()) + 1;
     for _ in 0..bound {

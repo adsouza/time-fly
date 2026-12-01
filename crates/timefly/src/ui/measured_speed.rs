@@ -21,7 +21,8 @@
 //!   swap to the neighbour, which re-bases the region coordinates by about 100 km, a snapshot
 //!   change's place at the centre, a hop's turn back or place inside), the placement's lift
 //!   clear of a trunk or boulder, and a bug shot's repro;
-//! - the step implies more than [`MAX_PLAUSIBLE_MPS`] (a backstop for any other jump);
+//! - the region step or tangential globe step exceeds [`MAX_PLAUSIBLE_MPS`]. Radial globe
+//!   travel can exceed that speed when several wheel events arrive in one frame;
 //! - the frame took no time.
 //!
 //! The render origin's recentring does not touch the sampled position (`FlyState::pos_m` is
@@ -123,9 +124,8 @@ fn horizontal(v: DVec3, up: DVec3) -> Option<DVec3> {
 /// The smoothed speeds after a frame of `dt_s` seconds (`Time<Real>`) from `prev` to `now`
 /// (see the module docs). Pure: the guards and the smoothing.
 ///
-/// The step is split at the frame's midpoint frame (up and heading halfway between the two
-/// samples), so a cruise over the curved globe reads level: the chord is perpendicular to the
-/// mean up. Each line moving slower than [`STOPPED_BELOW_MPS`] reads zero at once, judged on
+/// The step uses the midpoint up and the final heading transported to that midpoint. A cruise
+/// over the curved globe reads level because the chord is perpendicular to the mean up. Each line moving slower than [`STOPPED_BELOW_MPS`] reads zero at once, judged on
 /// the distance moved against at most [`MAX_STEP_S`] of the frame: in a longer frame (a hidden
 /// tab) the fly itself steps at most that long, so a moving fly is never snapped to zero there
 /// and the line reads its true average over the frame.
@@ -155,13 +155,20 @@ fn step_or_skip(
         return None;
     }
     let step = now.pos_m - prev.pos_m;
-    if !step.is_finite() || step.length() > MAX_PLAUSIBLE_MPS * dt_s {
+    // Wheel travel is a displacement per line, independent of frame time. On the
+    // globe only the tangential travel is speed-limited; placements have their own tag.
+    let bounded_distance = if now.world == ShotWorld::Globe {
+        (now.up - prev.up).length() * prev.pos_m.length()
+    } else {
+        step.length()
+    };
+    if !step.is_finite() || bounded_distance > MAX_PLAUSIBLE_MPS * dt_s {
         return None;
     }
     let up = (prev.up + now.up).try_normalize().unwrap_or(now.up);
-    let heading = horizontal(prev.heading + now.heading, up)
-        .or_else(|| horizontal(now.heading, up))
-        .unwrap_or(DVec3::ZERO);
+    // Both flight models turn before moving. Carry the final heading back along
+    // the globe arc to the chord midpoint (the region has constant up).
+    let heading = bevy::math::DQuat::from_rotation_arc(now.up, up) * now.heading;
     let climb_m = step.dot(up);
     let cruise_m = (step - up * climb_m).dot(heading);
     let still_m = STOPPED_BELOW_MPS * dt_s.min(f64::from(MAX_STEP_S));
@@ -480,6 +487,59 @@ mod tests {
         }
         assert!(within(speeds.climb_mps, -40_000.0, 0.1), "{speeds:?}");
         assert!(speeds.cruise_mps.abs() < STOPPED_BELOW_MPS, "{speeds:?}");
+    }
+
+    #[test]
+    fn turning_then_strafing_has_no_forward_speed() {
+        let start = region(DVec3::ZERO, DVec3::NEG_Z, 0);
+        let turned = region(DVec3::Z, DVec3::X, 0);
+        assert_eq!(
+            step_speeds(Some(start), turned, 0.05, MeasuredSpeeds::default()),
+            MeasuredSpeeds::default()
+        );
+
+        use timefly_core::flight::globe::{GlobeInput, globe_fly_step};
+        let flight = GlobeFlight::start(20.0, 0.0);
+        let next = globe_fly_step(
+            flight,
+            GlobeInput {
+                forward: 0.0,
+                strafe: 1.0,
+                turn_rad: 1.57,
+                climb: 0.0,
+                dt_s: 0.05,
+            },
+        );
+        let sample = |f| FlySample::globe(&f, FlyPlacements(0));
+        assert_eq!(
+            step_speeds(
+                Some(sample(flight)),
+                sample(next),
+                0.05,
+                MeasuredSpeeds::default()
+            ),
+            MeasuredSpeeds::default()
+        );
+    }
+
+    #[test]
+    fn a_globe_wheel_burst_is_measured_even_in_a_short_frame() {
+        let flight = GlobeFlight::start(20.0, 0.0);
+        let dt = 1.0 / 60.0;
+        let (input, _) = crate::globe_flight::globe_input(Default::default(), Vec2::ZERO, 3.4, dt);
+        let next = timefly_core::flight::globe::globe_fly_step(flight, input);
+        let speed = (next.altitude_km - flight.altitude_km) * 1000.0 / dt;
+        assert!(speed < -MAX_PLAUSIBLE_MPS);
+        let sample = |f| FlySample::globe(&f, FlyPlacements(0));
+        let measured = step_or_skip(
+            Some(sample(flight)),
+            sample(next),
+            dt,
+            MeasuredSpeeds::default(),
+            true,
+        )
+        .unwrap();
+        assert!(within(measured.climb_mps, speed, 1e-9));
     }
 
     /// Across the globe the chord is horizontal at the midpoint: a fast cruise at a constant

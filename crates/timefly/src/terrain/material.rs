@@ -546,8 +546,23 @@ pub const WATER_TEXEL_BYTES: usize = 16;
 /// fly's floor and frees its river texels after the upload (`Field::free_rivers`); a freed
 /// field's texels carry no river.
 pub fn water_image(field: &Field) -> Image {
+    pack_water_image(field, &[])
+}
+
+/// Mips on the inner field bound water geometry over sub-quad river channels.
+pub fn inner_water_image(field: &Field) -> Image {
+    pack_water_image(
+        field,
+        &timefly_core::terrain::river_floor::river_surface_levels(field),
+    )
+}
+
+fn pack_water_image(field: &Field, levels: &[Vec<f32>]) -> Image {
     const SIGN: u32 = 0x8000;
-    let mut bytes = Vec::with_capacity(field.water_level_m.len() * WATER_TEXEL_BYTES);
+    let mut bytes = Vec::with_capacity(
+        (field.water_level_m.len() + levels.iter().map(Vec::len).sum::<usize>())
+            * WATER_TEXEL_BYTES,
+    );
     // `river_at`: a grid whose rivers were freed after an earlier upload draws none.
     for (i, (&level, &h)) in field
         .water_level_m
@@ -564,13 +579,20 @@ pub fn water_image(field: &Field) -> Image {
         ];
         bytes.extend(words.iter().flat_map(|w| w.to_le_bytes()));
     }
-    Image::new(
+    for mip in levels {
+        for &height in mip {
+            bytes.extend_from_slice(bytemuck::bytes_of(&[height.to_bits(), 0, 0, 0]));
+        }
+    }
+    let mut image = Image::new_uninit(
         field_extent(field),
         TextureDimension::D2,
-        bytes,
         TextureFormat::Rgba32Uint,
         RenderAssetUsages::RENDER_WORLD,
-    )
+    );
+    image.data = Some(bytes);
+    image.texture_descriptor.mip_level_count = 1 + levels.len() as u32;
+    image
 }
 
 /// Every biome class, in discriminant order (`ALL_BIOMES[i] as usize == i`).

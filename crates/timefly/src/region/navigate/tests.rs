@@ -3731,3 +3731,69 @@ fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
 
 /// `phase`'s private `RETURNED_M`, the return's arrival band (m).
 const RETURNED_M_FOR_TESTS: f32 = 1.0;
+
+#[test]
+fn a_throttle_set_in_an_opaque_hold_stops_on_turnback() {
+    use crate::flight_input::Throttles;
+    let mut app = worlds_app();
+    let centre = RenderDir(ON_PLATE);
+    enter(&mut app, &grid(centre, YearsBp(0.0), 0.0));
+    app.world_mut().resource_mut::<FlyState>().pos_m.x = f64::from(crate::fly_camera::EDGE_M);
+    app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+        centre,
+        edge: HopEdge { axis: 0, side: 1.0 },
+        lift_from_agl_m: 100.0,
+        swapped: false,
+        elapsed_s: 0.0,
+        lift: 1.0,
+        failed: false,
+        turned_back: false,
+    };
+    app.update();
+    app.world_mut().resource_mut::<Throttles>().set(1.0, -1.0);
+    app.world_mut()
+        .write_message(crate::region::RegionPreloadFailed {
+            reason: "test hold".into(),
+        });
+    app.update();
+    assert!(matches!(
+        phase(&app),
+        NavPhase::Hopping {
+            turned_back: true,
+            ..
+        }
+    ));
+    let throttle = app.world().resource::<Throttles>();
+    assert_eq!((throttle.cruise(), throttle.climb()), (0.0, 0.0));
+    let movement = app.world().resource::<FlightIntent>().movement.move_local;
+    assert_eq!((movement.y, movement.z), (0.0, 0.0));
+}
+
+#[test]
+fn a_wheel_climb_during_hop_return_keeps_the_players_height() {
+    let mut app = worlds_app();
+    let centre = RenderDir(ON_PLATE);
+    enter(&mut app, &grid(centre, YearsBp(0.0), 0.0));
+    app.world_mut().resource_mut::<FlyState>().pos_m.y = 2000.0;
+    app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+        centre,
+        edge: HopEdge { axis: 0, side: 1.0 },
+        lift_from_agl_m: 100.0,
+        swapped: true,
+        elapsed_s: 0.0,
+        lift: 1.0,
+        failed: false,
+        turned_back: false,
+    };
+    app.add_systems(
+        Update,
+        (|mut intent: ResMut<FlightIntent>| intent.scroll_lines = -1.0)
+            .after(crate::flight_input::FlightInputSystems::Gather)
+            .before(NavigationSystems),
+    );
+    app.update();
+    assert!(
+        matches!(phase(&app), NavPhase::Hopping { lift_from_agl_m, .. } if (lift_from_agl_m - 2000.0).abs() < 0.01)
+    );
+    assert!(app.world().resource::<FlyState>().pos_m.y > 2000.0);
+}

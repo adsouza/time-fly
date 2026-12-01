@@ -632,7 +632,8 @@ struct NavWriters<'w> {
 struct NavWorld<'w> {
     held_camera: Option<Res<'w, crate::ui::bug_shot::HeldCamera>>,
     region_state: Res<'w, State<RegionState>>,
-    intent: Res<'w, FlightIntent>,
+    intent: ResMut<'w, FlightIntent>,
+    throttles: ResMut<'w, crate::flight_input::Throttles>,
     globe: Option<Res<'w, GlobeData>>,
     region: Option<Res<'w, ActiveRegion>>,
     frames: Option<Res<'w, FrameCache>>,
@@ -665,7 +666,7 @@ fn navigate(
     mut nav: ResMut<Navigation>,
     real: Res<Time<Real>>,
     clock: Res<LoadClock>,
-    world: NavWorld,
+    mut world: NavWorld,
     mut events: (
         MessageReader<RegionEntered>,
         MessageReader<RegionGenerated>,
@@ -717,6 +718,7 @@ fn navigate(
     // an angle (sliding along it), still starts a hop.
     let wish = wish_mps(&world.intent.movement, flies.fly.yaw, p.y as f32 - ground_m);
     let velocity = velocity_at_edges(xz, measured, wish);
+    let vertical = world.intent.movement.move_local.y + world.intent.scroll_climb();
     let inputs = NavInputs {
         now_s,
         load_s: clock.elapsed_s,
@@ -746,8 +748,8 @@ fn navigate(
         region_vel_mps: velocity,
         neighbour: pending.map(|r| (r.frame.center, r.grid.spec.snapshot)),
         preload_failed: events.3.read().count() > 0,
-        vertical_held: world.intent.movement.move_local.y != 0.0,
-        descending: world.intent.movement.move_local.y < 0.0,
+        vertical_held: vertical != 0.0,
+        descending: vertical < 0.0,
         time_queued: nav.slider.queued.is_some(),
         fields_settling: world
             .scene
@@ -780,6 +782,15 @@ fn navigate(
     // Apply.
     let ease = Ease { dt_s, ground_m };
     for action in actions {
+        if matches!(
+            action,
+            NavAction::SwapToNeighbour | NavAction::TurnBack { .. } | NavAction::PlaceInside { .. }
+        ) {
+            // A fresh throttle set during the opaque hold belongs to the old region.
+            world.throttles.stop();
+            world.intent.movement.move_local.y = 0.0;
+            world.intent.movement.move_local.z = 0.0;
+        }
         apply_action(
             action, ease, region, pending, &mut time, &mut flies, &mut out,
         );

@@ -861,3 +861,21 @@ mod throttle_rules;
 mod clicks;
 
 mod copyable;
+
+#[test]
+fn a_completed_arrow_tap_steps_once_without_repeating() {
+    for (modifier, arrow, expected) in [
+        (KeyCode::ShiftLeft, KeyCode::ArrowUp, (0.25, 0.0)),
+        (KeyCode::ControlLeft, KeyCode::ArrowDown, (0.0, -0.25)),
+    ] {
+        let mut keys = ButtonInput::default();
+        keys.press(modifier);
+        keys.press(arrow);
+        keys.release(arrow);
+        let (once, _, _) = throttle_step(Throttles::default(), &keys, 0.8, false);
+        assert_eq!((once.cruise(), once.climb()), expected);
+        keys.clear();
+        let (later, _, _) = throttle_step(once, &keys, 1.0, false);
+        assert_eq!((later.cruise(), later.climb()), expected);
+    }
+}

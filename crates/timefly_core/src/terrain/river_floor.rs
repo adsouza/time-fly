@@ -137,16 +137,37 @@ pub fn river_floor_m(field: &Field, settings: &LodSettings, cell: [u32; 2], lod:
 /// `res >> j` cells a side in row-major order (row 0 north, as the heights), each the least
 /// elevation of a wet river texel in its cell, or [`RIVER_FLOOR_NONE`].
 pub fn river_floor_levels(field: &Field) -> Vec<Vec<f32>> {
-    let levels = field.res.max(1).ilog2();
-    (1..=levels)
-        .map(|j| {
-            let size = i64::from(field.res >> j);
-            (0..size)
-                .flat_map(|my| (0..size).map(move |mx| (mx, my)))
-                .map(|(mx, my)| cell_floor(field, j, mx, my))
-                .collect()
-        })
-        .collect()
+    river_min_levels(field, &field.elevation_m)
+}
+
+/// The least wet river surface at each mip cell, using the same footprint as the bed.
+pub fn river_surface_levels(field: &Field) -> Vec<Vec<f32>> {
+    river_min_levels(field, &field.water_level_m)
+}
+
+fn river_min_levels(field: &Field, values: &[f32]) -> Vec<Vec<f32>> {
+    let mut side = field.res as usize;
+    let mut levels: Vec<Vec<f32>> = Vec::new();
+    while side >= 2 {
+        let next = side / 2;
+        let mut level = vec![RIVER_FLOOR_NONE; next * next];
+        for row in 0..side {
+            for col in 0..side {
+                let i = row * side + col;
+                let height = match levels.last() {
+                    Some(children) => children[i],
+                    None if is_wet_river(field, i) => values[i],
+                    None => continue,
+                };
+                // Odd final rows and columns fold into the last parent.
+                let parent = (row / 2).min(next - 1) * next + (col / 2).min(next - 1);
+                level[parent] = level[parent].min(height);
+            }
+        }
+        levels.push(level);
+        side = next;
+    }
+    levels
 }
 
 #[cfg(test)]
@@ -215,6 +236,17 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_channel_between_dry_quad_corners_bounds_the_water_at_its_level() {
+        let f = field(&[(3, 3, 100.0)], (0, 0));
+        // At LOD with four texels per quad the dry (0,0)..(4,4) corners
+        // share mip cell (0,0), containing the channel but no wet corner.
+        let levels = river_surface_levels(&f);
+        assert_eq!(levels[1][0], 110.0);
+        assert_eq!(levels[1][1], RIVER_FLOOR_NONE);
+        assert_eq!(river_floor_levels(&f)[1][0], 100.0);
     }
 
     /// Cells past the last that start inside the field fold into it; cells starting outside it,

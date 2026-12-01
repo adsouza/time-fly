@@ -758,7 +758,10 @@ fn the_field_textures_cost_28_bytes_a_texel() {
     .sum();
     assert_eq!(uploaded, field_texture_bytes(&grid));
     // River-floor mips: 16² + 8² + 4² + 2² + 1 for 33 texels, 8² + 4² + 2² + 1 for 17.
-    assert_eq!(uploaded, (33 * 33 + 17 * 17) * 28 + (341 + 85) * 4);
+    assert_eq!(
+        uploaded,
+        (33 * 33 + 17 * 17) * 28 + (341 + 85) * 4 + 341 * material::WATER_TEXEL_BYTES
+    );
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);
     assert_eq!(texels * material::WATER_TEXEL_BYTES, 21_020_704);

@@ -3082,7 +3082,9 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     // As water.wesl does: a render-space position, looked up at its region-local xz.
     let local = to_local(terrain.params, queries[n].xy);
     let w = blended_water(inner_water, apron_water, terrain.params, local);
-    out[2u * n] = vec4<f32>(w.level, w.thickness, w.ribbon, 0.0);
+    let cell = vec2<u32>(round((local - vec2<f32>(terrain.params.lattice.y)) / terrain.params.lattice.x));
+    let height = river_surface(inner_water, terrain.params, cell, u32(queries[n].z), queries[n].w);
+    out[2u * n] = vec4<f32>(w.level, w.thickness, w.ribbon, height);
     out[2u * n + 1u] = vec4<f32>(w.flow, local);
 }
 "#;
@@ -3092,7 +3094,7 @@ const WATER_POINTS: usize = 4_096;
 
 /// A field's water texture on the GPU, as the shell uploads it.
 fn water_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> wgpu::TextureView {
-    let image = timefly::terrain::material::water_image(field);
+    let image = timefly::terrain::material::inner_water_image(field);
     let texture = device.create_texture_with_data(
         queue,
         &wgpu::TextureDescriptor {
@@ -3102,7 +3104,7 @@ fn water_texture(device: &wgpu::Device, queue: &wgpu::Queue, field: &Field) -> w
                 height: field.res,
                 depth_or_array_layers: 1,
             },
-            mip_level_count: 1,
+            mip_level_count: image.texture_descriptor.mip_level_count,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format: wgpu::TextureFormat::Rgba32Uint,
@@ -3236,7 +3238,7 @@ fn gpu_blended_water(
     grid: &RegionGrid,
     points: &[[f32; 4]],
     origin: &RenderOrigin,
-) -> Vec<([f32; 5], [f32; 2])> {
+) -> Vec<([f32; 6], [f32; 2])> {
     let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
     let adapter = block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
@@ -3331,8 +3333,33 @@ fn gpu_blended_water(
         bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
             .to_vec();
     got.iter()
-        .map(|g| ([g[0], g[1], g[2], g[4], g[5]], [g[6], g[7]]))
+        .map(|g| ([g[0], g[1], g[2], g[4], g[5], g[3]], [g[6], g[7]]))
         .collect()
+}
+
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn coarse_water_corners_draw_at_the_channel_level() {
+    let (mut grid, _) = gorge_grid();
+    let f = &mut grid.inner;
+    let n = f.res as usize;
+    f.elevation_m.fill(1000.0);
+    f.water_level_m.fill(936.0);
+    f.river
+        .fill(timefly_core::worldgen::generate::water::RIVER_NONE);
+    let i = 513 * n + 513;
+    f.elevation_m[i] = 90.0;
+    f.water_level_m[i] = 100.0;
+    f.river[i] = timefly_core::worldgen::generate::water::encode_river(8.0, 1.0, 0.0, 0.0);
+    let spacing = f.spacing_m() as f32;
+    // LOD 12 spans four texels. All four corners are dry rim at 1000 m.
+    let points = [(0, 0), (0, 4), (4, 0), (4, 4), (12, 12)]
+        .map(|(x, z)| [x as f32 * spacing, z as f32 * spacing, 12.0, 996.0]);
+    let got = gpu_blended_water(&grid, &points, &render_origin([0.0, 0.0]));
+    assert_eq!(
+        got.iter().map(|(g, _)| g[5]).collect::<Vec<_>>(),
+        [100.0, 100.0, 100.0, 100.0, 996.0]
+    );
 }
 
 /// Worst differences of one case: (level in ulps of its taps, thickness, ribbon, flow in m or

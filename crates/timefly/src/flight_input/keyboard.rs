@@ -271,9 +271,23 @@ pub fn throttle_step(
     } else {
         let [cruise_up, cruise_down, climb_up, climb_down] = combos;
         let h = &mut throttles.holds;
-        let steps = |hold: &mut Hold, active| hold.advance(active, dt_s) as f32;
-        let cruise = steps(&mut h.cruise_up, cruise_up) - steps(&mut h.cruise_down, cruise_down);
-        let climb = steps(&mut h.climb_up, climb_up) - steps(&mut h.climb_down, climb_down);
+        // A tap entirely between updates has a press edge but is no longer held.
+        // Only held chords participate in repeat timing.
+        let steps = |hold: &mut Hold, active, key, modified: bool| {
+            let tapped =
+                modified && keys.just_pressed(key) && !keys.pressed(key) && *hold != Hold::Spent;
+            hold.advance(active, dt_s) as f32 + f32::from(u8::from(tapped))
+        };
+        let cruising = shift && !modifier;
+        let cruise = steps(&mut h.cruise_up, cruise_up, KeyCode::ArrowUp, cruising)
+            - steps(
+                &mut h.cruise_down,
+                cruise_down,
+                KeyCode::ArrowDown,
+                cruising,
+            );
+        let climb = steps(&mut h.climb_up, climb_up, KeyCode::ArrowUp, modifier)
+            - steps(&mut h.climb_down, climb_down, KeyCode::ArrowDown, modifier);
         throttles.set(
             throttles.cruise + cruise * THROTTLE_STEP,
             throttles.climb + climb * THROTTLE_STEP,

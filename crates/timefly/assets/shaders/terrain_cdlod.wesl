@@ -262,37 +262,52 @@ const RIVER_FLOOR_NONE: f32 = 3.4028234663852886e38;
 // {n − 1, n}² with j = lod − log2(texel cells) and n = floor((cell − start) / 2^lod). A cell
 // past the mip's last that still starts inside the field is the last; one starting outside
 // holds nothing. None where the quad is no wider than a texel.
-fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> f32 {
+struct RiverMip {
+    level: u32,
+    first: vec2<i32>,
+    last: vec2<i32>,
+}
+
+// Inclusive mip footprint. An empty range also handles points outside the field.
+fn river_mip(params: TerrainParams, cell: vec2<u32>, lod: u32, levels: u32) -> RiverMip {
+    let empty = RiverMip(0u, vec2<i32>(1), vec2<i32>(0));
     let f = field_cells(params, params.inner);
-    if f.y <= 0 {
-        return RIVER_FLOOR_NONE;
-    }
     let per = u32(f.y);
-    if (per & (per - 1u)) != 0u {
-        return RIVER_FLOOR_NONE;
+    if f.y <= 0 || (per & (per - 1u)) != 0u || lod <= countTrailingZeros(per) {
+        return empty;
     }
-    let shift = countTrailingZeros(per);
-    if lod <= shift {
-        return RIVER_FLOOR_NONE;
-    }
-    let j = lod - shift;
-    if j >= textureNumLevels(inner) {
-        return RIVER_FLOOR_NONE;
-    }
+    let j = lod - countTrailingZeros(per);
+    if j >= levels { return empty; }
     let res = i32(params.inner.z);
-    let last = (res >> j) - 1;
-    // An arithmetic shift: floor division of the signed offset.
     let n = (vec2<i32>(cell) - vec2<i32>(f.x)) >> vec2<u32>(lod);
+    let first = max(n - vec2<i32>(1), vec2<i32>(0));
+    let last = min(n, vec2<i32>((res - 1) >> j));
+    if any(first > last) { return empty; }
+    let edge = vec2<i32>((res >> j) - 1);
+    return RiverMip(j, min(first, edge), min(last, edge));
+}
+
+fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, lod: u32) -> f32 {
+    let mip = river_mip(params, cell, lod, textureNumLevels(inner));
     var least = RIVER_FLOOR_NONE;
-    for (var dy = -1; dy <= 0; dy += 1) {
-        for (var dx = -1; dx <= 0; dx += 1) {
-            let m = n + vec2<i32>(dx, dy);
-            if all(m >= vec2<i32>(0)) && all((m << vec2<u32>(j)) < vec2<i32>(res)) {
-                least = min(least, textureLoad(inner, min(m, vec2<i32>(last)), i32(j)).r);
-            }
+    for (var y = mip.first.y; y <= mip.last.y; y += 1) {
+        for (var x = mip.first.x; x <= mip.last.x; x += 1) {
+            least = min(least, textureLoad(inner, vec2<i32>(x, y), i32(mip.level)).r);
         }
     }
     return least;
+}
+
+// Bound a dry corner by the lowest wet channel level in its terrain-floor footprint.
+fn river_surface(inner_water: texture_2d<u32>, params: TerrainParams, cell: vec2<u32>, lod: u32, height: f32) -> f32 {
+    let mip = river_mip(params, cell, lod, textureNumLevels(inner_water));
+    var level = height;
+    for (var y = mip.first.y; y <= mip.last.y; y += 1) {
+        for (var x = mip.first.x; x <= mip.last.x; x += 1) {
+            level = min(level, bitcast<f32>(textureLoad(inner_water, vec2<i32>(x, y), i32(mip.level)).r));
+        }
+    }
+    return level;
 }
 
 // A vertex's blended height `h` lowered onto its river floors (timefly_core::terrain::

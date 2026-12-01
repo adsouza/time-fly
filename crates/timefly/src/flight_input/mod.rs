@@ -51,6 +51,17 @@ pub struct FlightIntent {
     pub leave: bool,
 }
 
+impl FlightIntent {
+    pub(crate) fn scroll_climb(&self) -> f32 {
+        let dt = self.dt_s.min(f64::from(MAX_STEP_S));
+        if dt > 0.0 && self.scroll_lines.is_finite() {
+            (-self.scroll_lines * SCROLL_CLIMB_S_PER_LINE / dt) as f32
+        } else {
+            0.0
+        }
+    }
+}
+
 /// The flight input systems. Tools that script flight (the benches, the region tour) write
 /// [`FlightIntent`] after [`Self::Gather`] and before navigation and the fly steps read it.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
