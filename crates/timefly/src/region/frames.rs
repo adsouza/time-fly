@@ -22,6 +22,21 @@ use tracing::instrument;
 use super::job::{LOAD_TIMEOUT_S, load_timed_out};
 use crate::data::{GlobeData, describe_load_error};
 
+/// Why loading a required timeline frame stopped the job.
+#[derive(Debug, Clone, thiserror::Error)]
+pub enum FrameLoadError {
+    #[error("frame {frame} vanished after loading")]
+    Vanished { frame: usize },
+    #[error("{}", describe_load_error(path, source).trim_end())]
+    Asset {
+        frame: usize,
+        path: String,
+        source: Arc<bevy::asset::AssetLoadError>,
+    },
+    #[error("{path}: the load timed out after {LOAD_TIMEOUT_S:.0} s")]
+    TimedOut { frame: usize, path: String },
+}
+
 /// A decoded `.tfgrid` kept on the CPU. It never becomes an [`Image`]. The region plugin takes
 /// each one out of `Assets<CpuGrid>` as soon as it loads, so it holds no handle afterwards.
 #[derive(Asset, TypePath, Debug)]
@@ -38,7 +53,7 @@ pub struct CpuGridSettings {
 }
 
 /// Why a CPU grid failed to load. Messages name no file path: the caller logs the asset path.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
 pub enum CpuGridError {
     Io(String),
     /// The file's size differs from the manifest's (a truncated or partial download).
@@ -51,7 +66,7 @@ pub enum CpuGridError {
         expected: String,
         got: String,
     },
-    Format(FormatError),
+    Format(#[source] FormatError),
 }
 
 impl fmt::Display for CpuGridError {
@@ -71,8 +86,6 @@ impl fmt::Display for CpuGridError {
         }
     }
 }
-
-impl std::error::Error for CpuGridError {}
 
 /// Loads a `.tfgrid` as a [`CpuGrid`], checking its size and SHA-256 when the settings give
 /// them.
@@ -303,7 +316,7 @@ impl FrameLoads {
         grids: &mut Assets<CpuGrid>,
         cache: &mut FrameCache,
         now_s: f64,
-    ) -> Option<Result<Vec<Option<Arc<Grid>>>, String>> {
+    ) -> Option<Result<Vec<Option<Arc<Grid>>>, FrameLoadError>> {
         let mut failure = None;
         let (slots, frames) = (&self.slots, &mut self.frames);
         self.pending.retain(|p| {
@@ -324,21 +337,25 @@ impl FrameLoads {
                         keep(grid)
                     }
                     None => {
-                        failure = Some(format!("frame {} vanished after loading", p.frames[0]));
+                        failure = Some(FrameLoadError::Vanished { frame: p.frames[0] });
                         false
                     }
                 },
                 LoadState::Failed(e) => {
                     let path = server.get_path(&p.handle).map(|p| p.to_string());
-                    failure = Some(describe_load_error(path.as_deref().unwrap_or("?"), &e));
+                    failure = Some(FrameLoadError::Asset {
+                        frame: p.frames[0],
+                        path: path.unwrap_or_else(|| "?".into()),
+                        source: e,
+                    });
                     false
                 }
                 _ if load_timed_out(p.started_s, now_s, None) => {
                     let path = server.get_path(&p.handle).map(|p| p.to_string());
-                    failure = Some(format!(
-                        "{}: the load timed out after {LOAD_TIMEOUT_S:.0} s",
-                        path.as_deref().unwrap_or("?")
-                    ));
+                    failure = Some(FrameLoadError::TimedOut {
+                        frame: p.frames[0],
+                        path: path.unwrap_or_else(|| "?".into()),
+                    });
                     false
                 }
                 _ => true,
@@ -346,7 +363,7 @@ impl FrameLoads {
         });
         if let Some(why) = failure {
             self.pending.clear();
-            return Some(Err(why.trim_end().to_string()));
+            return Some(Err(why));
         }
         self.pending
             .is_empty()

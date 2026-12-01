@@ -32,9 +32,9 @@ use timefly::region::generate::{BudgetedRun, GenInputs, generate_parallel, tiles
 use timefly::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, tile_path};
 use timefly::region::{
     ActiveRegion, GenMode, LOAD_TIMEOUT_S, LargeGenBudget, LoadClock, PendingRegion, RegionEntered,
-    RegionGenerated, RegionLeft, RegionPlugin, RegionPreloadCancelled, RegionPreloadFailed,
-    RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
-    RequestPurpose,
+    RegionGenerated, RegionJobError, RegionLeft, RegionPlugin, RegionPreloadCancelled,
+    RegionPreloadFailed, RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState,
+    RegionSwapRequested, RequestPurpose,
 };
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::{Grid, read_tfgrid};
@@ -822,6 +822,45 @@ fn leaving_frees_the_region() {
 }
 
 #[test]
+fn an_invalid_neighbour_field_preserves_the_cause_and_the_active_grid() {
+    use std::error::Error;
+    use timefly::region::generate::GenError;
+    use timefly_core::worldgen::coarse::FieldError;
+    let root = tiny_copy("neighbour-field-error");
+    let mut app = region_app(&root, SMALL);
+    request(&mut app, 0.0, 0.0, 0.0);
+    run_until(&mut app, RegionState::InRegion);
+    let before = active(&app);
+    let data = app.world().resource::<GlobeData>();
+    let frame = data.timeline.frames().len() - 1;
+    // The CPU loader accepts this grid, but a lat/lon overview cannot be a timeline cube.
+    fs::copy(
+        root.join("data/tiles/overview.tfgrid"),
+        root.join(data.frame_path(frame).to_string()),
+    )
+    .unwrap();
+    request_for(&mut app, RequestPurpose::Neighbour, 0.0, 0.3, 400.0e6);
+    update_until(&mut app, "invalid neighbour field", |app| {
+        !app.world().resource::<Seen>().failed.is_empty()
+    });
+    let failures = &app.world().resource::<Seen>().failed;
+    assert_eq!(failures.len(), 1);
+    let cause = failures[0]
+        .reason
+        .source()
+        .unwrap()
+        .downcast_ref::<GenError>()
+        .unwrap();
+    assert_eq!(
+        cause.source().unwrap().downcast_ref::<FieldError>(),
+        Some(&FieldError::BadFrame { frame })
+    );
+    assert_eq!(state(&app), RegionState::InRegion);
+    assert!(Arc::ptr_eq(&active(&app).grid, &before.grid));
+    assert!(pending(&app).is_none());
+}
+
+#[test]
 fn a_frame_that_will_not_load_returns_to_the_globe() {
     let root = tiny_copy("frame");
     let mut app = region_app(&root, SMALL);
@@ -1543,7 +1582,7 @@ fn a_preload_that_times_out_reports_failure() {
     let seen = app.world().resource::<Seen>();
     assert_eq!(seen.failed.len(), 1);
     assert!(
-        seen.failed[0].reason.contains("timed out"),
+        matches!(&seen.failed[0].reason, RegionJobError::TileTimedOut { path, .. } if path.ends_with(&tile_path(18, 36))),
         "{:?}",
         seen.failed
     );
@@ -1723,7 +1762,17 @@ fn an_ignored_neighbour_reports_failure() {
         .iter()
         .map(|f| f.reason.clone())
         .collect();
-    assert!(reasons.iter().all(|r| !r.is_empty()), "{reasons:?}");
+    assert!(
+        matches!(
+            reasons.as_slice(),
+            [
+                RegionJobError::NoActiveRegion,
+                RegionJobError::Busy,
+                RegionJobError::Superseded
+            ]
+        ),
+        "{reasons:?}"
+    );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1840,7 +1889,7 @@ mod hops {
         let seen = app.world().resource::<Seen>();
         assert_eq!(seen.failed.len(), 1, "{:?}", seen.failed);
         assert!(
-            seen.failed[0].reason.contains("timed out"),
+            matches!(&seen.failed[0].reason, RegionJobError::TileTimedOut { path, .. } if path.ends_with(&tile_path(18, 36))),
             "{:?}",
             seen.failed
         );
@@ -1866,7 +1915,7 @@ const HYDRO_SIZES: LatticeSizes = LatticeSizes {
 };
 
 /// The pass's messages and the regions generated, in the order they were sent.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 enum HydroEvent {
     Requested(HydroRequested),
     Finished(HydroPassFinished),
@@ -1974,6 +2023,43 @@ fn update_until(app: &mut App, what: &str, done: impl Fn(&App) -> bool) {
 
 fn ka(k: f64) -> YearsBp {
     YearsBp(k * 1000.0)
+}
+
+#[test]
+fn a_failed_hydrology_frame_reports_its_identity_and_marks_only_its_era_failed() {
+    use timefly::hydro::HydroFailure;
+    use timefly::region::frames::FrameLoadError;
+    let root = tiny_copy("hydro-frame-error");
+    let mut app = hydro_app(&root, None, |_| {});
+    let globe = app.world().resource::<GlobeData>();
+    let frame = globe.timeline.frames().len() - 1;
+    let path = globe.frame_path(frame).to_string();
+    fs::write(root.join(&path), b"TFGRID01 truncated").unwrap();
+    let age = YearsBp(400.0e6);
+    app.world_mut().write_message(HydroRequested {
+        age,
+        purpose: HydroPurpose::Region,
+    });
+    update_until(&mut app, "failed hydrology frame", |app| {
+        app.world().resource::<HydroCache>().status(age) == HydroStatus::Failed
+    });
+    let failures: Vec<_> = hydro_seen(&app)
+        .0
+        .iter()
+        .filter_map(|e| match e {
+            HydroEvent::Failed(f) => Some(f),
+            _ => None,
+        })
+        .collect();
+    assert!(
+        matches!(failures.as_slice(), [f] if f.age == age &&
+        matches!(&f.reason, HydroFailure::Frame(FrameLoadError::Asset { frame: i, path: p, .. }) if *i == frame && *p == path)),
+        "{failures:?}"
+    );
+    assert_ne!(
+        app.world().resource::<HydroCache>().status(ka(0.0)),
+        HydroStatus::Failed
+    );
 }
 
 /// The tile manifest and the overview load once the globe data is ready, with no region
@@ -2375,6 +2461,16 @@ fn replacing_a_running_pass_stops_it_before_the_next_starts() {
     );
     request(&mut app, 0.0, 0.0, 21.0e3);
     run_until(&mut app, RegionState::InRegion);
+    assert_eq!(
+        app.world().resource::<HydroCache>().status(YearsBp(0.0)),
+        HydroStatus::Absent
+    );
+    assert!(
+        !hydro_seen(&app)
+            .0
+            .iter()
+            .any(|e| matches!(e, HydroEvent::Failed(f) if f.age == YearsBp(0.0)))
+    );
     let tasks = app.world().resource::<HydroTasks>();
     assert_eq!(tasks.replaced(), 1);
     assert_eq!(tasks.peak(), 1, "two passes ran at once");

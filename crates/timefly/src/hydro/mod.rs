@@ -90,12 +90,22 @@ pub struct HydroPassFinished {
     pub platform: &'static str,
 }
 
+#[derive(Clone, Debug, thiserror::Error)]
+pub enum HydroFailure {
+    #[error("{0}")]
+    Frame(#[from] crate::region::frames::FrameLoadError),
+    #[error("the globe data is gone")]
+    GlobeUnavailable,
+    #[error("{0}")]
+    Pass(#[from] job::PassError),
+}
+
 /// Domain event: an era's pass failed (a frame that will not load, an invalid field). Logged
 /// at `warn`; regions of the era generate without its hydrology.
-#[derive(Message, Clone, Debug, PartialEq)]
+#[derive(Message, Clone, Debug)]
 pub struct HydroPassFailed {
     pub age: YearsBp,
-    pub reason: String,
+    pub reason: HydroFailure,
 }
 
 /// Continental pass settings (default on, at the plan's lattice sizes). Disabled, no pass runs

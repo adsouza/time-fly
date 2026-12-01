@@ -29,14 +29,14 @@ use timefly_core::hydrology::{
 };
 use timefly_core::surface::Timeline;
 use timefly_core::worldgen::coarse::{
-    SnapshotField, frames_needed, snapshot_field, snapshot_sea_level_anomaly_m,
+    FieldError, SnapshotField, frames_needed, snapshot_field, snapshot_sea_level_anomaly_m,
 };
 use timefly_core::worldgen::tiles::TileSet;
 
 use super::climate::{ClimateFile, ClimateGridCache, ClimateIndex, GridFetch, climate_table};
 use super::{
-    Admit, HydroCache, HydroPassFailed, HydroPassFinished, HydroPurpose, HydroRequested,
-    HydroSettings, RunningPass, WEB_HYDRO_BUDGET_MS, admit,
+    Admit, HydroCache, HydroFailure, HydroPassFailed, HydroPassFinished, HydroPurpose,
+    HydroRequested, HydroSettings, RunningPass, WEB_HYDRO_BUDGET_MS, admit,
 };
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
@@ -85,11 +85,11 @@ pub struct HydroInputs {
 }
 
 impl HydroInputs {
-    fn field(&self) -> Result<SnapshotField<'_>, String> {
+    fn field(&self) -> Result<SnapshotField<'_>, PassError> {
         let age_myr = self.age.myr();
         for i in frames_needed(&self.timeline, age_myr) {
             if self.frames.get(i).is_none_or(Option::is_none) {
-                return Err(format!("timeline frame {i} is not loaded"));
+                return Err(PassError::MissingFrame(i));
             }
         }
         snapshot_field(
@@ -100,7 +100,7 @@ impl HydroInputs {
             age_myr,
             |i| self.frames[i].as_deref().expect("checked above"),
         )
-        .map_err(|e| e.to_string())
+        .map_err(PassError::Field)
     }
 
     fn lattice(&self) -> (CubeLattice, SourceMode) {
@@ -153,23 +153,17 @@ fn node_blocks(len: u32, block: u32) -> Vec<Range<u32>> {
         .collect()
 }
 
-/// Why a native run ended without a result.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Why a hydrology run ended without a result.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum PassError {
     /// Its cancel flag was set: it stopped at the next sample block or step, having sampled
     /// `nodes_sampled` nodes and done `units` units of the pass after sampling.
+    #[error("cancelled")]
     Cancelled { nodes_sampled: u64, units: u64 },
-    /// The era's field could not be built.
-    Field(String),
-}
-
-impl std::fmt::Display for PassError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            PassError::Cancelled { .. } => f.write_str("cancelled"),
-            PassError::Field(e) => f.write_str(e),
-        }
-    }
+    #[error("timeline frame {0} is not loaded")]
+    MissingFrame(usize),
+    #[error("{0}")]
+    Field(#[source] FieldError),
 }
 
 /// The longest step so far and the stage (or stages) it ran in.
@@ -234,7 +228,7 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
     use timefly_core::hydrology::NodeBlock;
 
     let started = Instant::now();
-    let field = inputs.field().map_err(PassError::Field)?;
+    let field = inputs.field()?;
     let (lattice, mode) = inputs.lattice();
     let source = SnapshotSource::new(
         &field,
@@ -373,7 +367,7 @@ async fn run_sliced(
     inputs: HydroInputs,
     budget: SharedBudget,
     now: impl Fn() -> Instant + Sync,
-) -> Result<PassOutput, String> {
+) -> Result<PassOutput, PassError> {
     let mut slice = Slice::with_clock(budget.clone(), &now);
     let field = inputs.field()?;
     let (lattice, mode) = inputs.lattice();
@@ -435,7 +429,7 @@ async fn run_sliced(
     })
 }
 
-type RunFuture = Pin<Box<dyn Future<Output = Result<PassOutput, String>> + Send>>;
+type RunFuture = Pin<Box<dyn Future<Output = Result<PassOutput, PassError>> + Send>>;
 
 /// A time-boxed pass, like [`BudgetedRun`](crate::region::generate::BudgetedRun): each
 /// [`poll_slice`](Self::poll_slice) steps the pass until about its budget has passed (plus at
@@ -481,7 +475,7 @@ impl HydroRun {
     }
 
     /// Runs one slice; `Some` when the pass has finished.
-    pub fn poll_slice(&mut self) -> Option<Result<PassOutput, String>> {
+    pub fn poll_slice(&mut self) -> Option<Result<PassOutput, PassError>> {
         let future = self
             .future
             .get_mut()
@@ -712,20 +706,17 @@ fn fail(
     cache: &mut HydroCache,
     failed: &mut MessageWriter<HydroPassFailed>,
     age: YearsBp,
-    reason: &str,
+    reason: HydroFailure,
 ) {
     commands.remove_resource::<HydroJob>();
     cache.running = None;
     cache.mark_failed(age);
     warn!(
         age_years = age.0,
-        error = reason,
+        error = %reason,
         "continental pass failed; regions of this era generate without rivers and lakes"
     );
-    failed.write(HydroPassFailed {
-        age,
-        reason: reason.to_string(),
-    });
+    failed.write(HydroPassFailed { age, reason });
 }
 
 /// Takes in replaced tasks that have stopped.
@@ -748,7 +739,7 @@ pub(super) fn poll_replaced(mut tasks: ResMut<HydroTasks>) {
                 completed += 1;
                 false
             }
-            Some(Err(PassError::Field(_))) => false,
+            Some(Err(PassError::Field(_) | PassError::MissingFrame(_))) => false,
         },
         Run::Sliced(_) => false,
     });
@@ -847,7 +838,7 @@ pub(super) fn advance_hydro_job(
         match frames.poll(&server, &mut grids, &mut frame_cache, now_s) {
             None => {}
             Some(Ok(f)) => *ready = Some(f),
-            Some(Err(why)) => return fail(&mut commands, &mut cache, &mut failed, age, &why),
+            Some(Err(why)) => return fail(&mut commands, &mut cache, &mut failed, age, why.into()),
         }
     }
     advance_climate(
@@ -872,7 +863,7 @@ pub(super) fn advance_hydro_job(
             &mut cache,
             &mut failed,
             age,
-            "the globe data is gone",
+            HydroFailure::GlobeUnavailable,
         );
     };
     let inputs = HydroInputs {
@@ -937,9 +928,7 @@ pub(super) fn poll_hydro_run(
     };
     let result = match run {
         #[cfg(not(target_arch = "wasm32"))]
-        Run::Task { task, .. } => {
-            bevy::tasks::futures::check_ready(task).map(|r| r.map_err(|e| e.to_string()))
-        }
+        Run::Task { task, .. } => bevy::tasks::futures::check_ready(task),
         Run::Sliced(run) => {
             let large = large_budget.is_some_and(|b| b.0);
             let budget = gen_budget(run.base_budget(), large, false);
@@ -956,7 +945,16 @@ pub(super) fn poll_hydro_run(
     let Some(result) = result else { return };
     let out = match result {
         Ok(out) => out,
-        Err(why) => return fail(&mut commands, &mut cache, &mut failed, age, &why),
+        Err(PassError::Cancelled {
+            nodes_sampled,
+            units,
+        }) => {
+            debug!(nodes_sampled, units, "continental pass cancelled");
+            commands.remove_resource::<HydroJob>();
+            cache.running = None;
+            return;
+        }
+        Err(why) => return fail(&mut commands, &mut cache, &mut failed, age, why.into()),
     };
     let wall = job.started.elapsed();
     let ms = |d: Duration| u32::try_from(d.as_millis()).unwrap_or(u32::MAX);
@@ -1145,6 +1143,69 @@ mod tests {
         assert_eq!(out.slices, polls);
         assert_eq!(out.longest_step, tick);
         assert_eq!(out.units, expected.units);
+    }
+
+    #[test]
+    fn native_and_sliced_passes_preserve_field_errors_through_completion() {
+        use std::error::Error;
+        let mut inputs = tiny_inputs(
+            0.0,
+            LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let frame = frames_needed(&inputs.timeline, 0.0)[0];
+        let mut bad = inputs.frames[frame].take().unwrap();
+        Arc::make_mut(&mut bad).channels = 0;
+        for (grid, want) in [
+            (None, PassError::MissingFrame(frame)),
+            (Some(bad), PassError::Field(FieldError::BadFrame { frame })),
+        ] {
+            inputs.frames[frame] = grid;
+            assert_eq!(
+                run_parallel(&inputs, &AtomicBool::new(false)).unwrap_err(),
+                want
+            );
+            let age = inputs.age;
+            let mut app = App::new();
+            app.init_resource::<HydroCache>()
+                .add_message::<HydroPassFinished>()
+                .add_message::<HydroPassFailed>()
+                .insert_resource(HydroJob {
+                    age,
+                    started: Instant::now(),
+                    stage: Stage::Running(Run::Sliced(HydroRun::new(
+                        inputs.clone(),
+                        Duration::from_millis(2),
+                    ))),
+                })
+                .add_systems(Update, poll_hydro_run);
+            app.update();
+            assert!(!app.world().contains_resource::<HydroJob>());
+            assert_eq!(
+                app.world().resource::<HydroCache>().status(age),
+                crate::hydro::HydroStatus::Failed
+            );
+            let events = app.world().resource::<Messages<HydroPassFailed>>();
+            let mut failures = events.iter_current_update_messages();
+            let failure = failures.next().unwrap();
+            assert_eq!(failure.age, age);
+            let pass = failure
+                .reason
+                .source()
+                .unwrap()
+                .downcast_ref::<PassError>()
+                .unwrap();
+            assert_eq!(pass, &want);
+            if let PassError::Field(field) = &want {
+                assert_eq!(
+                    pass.source().unwrap().downcast_ref::<FieldError>(),
+                    Some(field)
+                );
+            }
+            assert!(failures.next().is_none());
+        }
     }
 
     /// A cancelled run samples nothing more: each block checks the flag before sampling.

@@ -152,12 +152,33 @@ pub struct RegionPreloadCancelled;
 #[derive(Message, Copy, Clone, Debug, PartialEq, Eq, Default)]
 pub struct RegionSwapRequested;
 
+/// Admission and execution failures that may be reported by a neighbour preload.
+#[derive(Clone, Debug, thiserror::Error)]
+pub enum RegionJobError {
+    #[error("an enter or snapshot request came with it")]
+    Superseded,
+    #[error("an enter or snapshot job is running")]
+    Busy,
+    #[error("no region is active")]
+    NoActiveRegion,
+    #[error("the globe data is not loaded")]
+    GlobeUnavailable,
+    #[error("the neighbour's direction is invalid")]
+    InvalidDirection,
+    #[error("{0}")]
+    Frame(#[from] frames::FrameLoadError),
+    #[error("{path}: the load timed out after {timeout_s:.0} s")]
+    TileTimedOut { path: String, timeout_s: f64 },
+    #[error("{0}")]
+    Generation(#[from] generate::GenError),
+}
+
 /// Domain event: a [`RequestPurpose::Neighbour`] job failed or timed out (a frame that will not
 /// load, an invalid field, a tile load that timed out, an unusable request). Logged at `warn`.
 /// The active region and the state are untouched.
-#[derive(Message, Clone, Debug, PartialEq, Eq)]
+#[derive(Message, Clone, Debug)]
 pub struct RegionPreloadFailed {
-    pub reason: String,
+    pub reason: RegionJobError,
 }
 /// Domain event: a region's grid is ready. `millis` runs from the request to the grid being
 /// ready, less the wait for the era's continental pass (`hydro_wait_ms`, reported apart: the

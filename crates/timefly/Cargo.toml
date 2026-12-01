@@ -28,6 +28,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 bytemuck = { version = "1.19", features = ["derive"] }
 tracing = "0.1"
+thiserror = "2"
 # The pre-flight adapter check (`gpu::probe_native`) and the GPU frame timer's queries
 # (`diagnostics::gpu_time`). The same wgpu as Bevy's (one copy in the lock file), so its backend
 # features unify with the ones Bevy enables on each target.

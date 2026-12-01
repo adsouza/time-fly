@@ -897,7 +897,7 @@ fn fake_neighbours(
     job.pending = None;
     if fail {
         failed.write(RegionPreloadFailed {
-            reason: "the stand-in failed".to_string(),
+            reason: crate::region::RegionJobError::GlobeUnavailable,
         });
         return;
     }

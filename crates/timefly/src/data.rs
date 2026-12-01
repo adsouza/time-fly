@@ -81,7 +81,7 @@ impl GlobeData {
 pub struct GlobeLoadError(pub String);
 
 /// Everything that can go wrong loading the globe data.
-#[derive(Debug)]
+#[derive(thiserror::Error, Debug)]
 pub enum GlobeDataError {
     Io(String),
     Manifest(String),
@@ -97,10 +97,11 @@ pub enum GlobeDataError {
     },
     Format {
         path: String,
+        #[source]
         error: FormatError,
     },
-    Crust(CrustModelError),
-    Timeline(TimelineError),
+    Crust(#[source] CrustModelError),
+    Timeline(#[source] TimelineError),
     CubeSize {
         what: String,
         expected: u32,
@@ -156,8 +157,6 @@ impl fmt::Display for GlobeDataError {
         }
     }
 }
-
-impl std::error::Error for GlobeDataError {}
 
 #[derive(Deserialize)]
 struct ManifestFile {
@@ -735,6 +734,32 @@ mod tests {
             source,
             source_rotation_age_myr: rot,
         }
+    }
+
+    #[test]
+    fn globe_load_errors_expose_the_underlying_domain_error() {
+        use std::error::Error;
+        let bad = GlobeDataError::Format {
+            path: "frame.tfgrid".into(),
+            error: FormatError::Truncated,
+        };
+        assert_eq!(
+            bad.source().unwrap().downcast_ref::<FormatError>(),
+            Some(&FormatError::Truncated)
+        );
+        assert!(
+            GlobeDataError::Timeline(TimelineError::NoFrames)
+                .source()
+                .unwrap()
+                .is::<TimelineError>()
+        );
+        assert!(
+            GlobeDataError::Crust(CrustModelError::Rotations("invalid table"))
+                .source()
+                .unwrap()
+                .is::<CrustModelError>()
+        );
+        assert!(GlobeDataError::Version { got: 0 }.source().is_none());
     }
 
     #[test]
