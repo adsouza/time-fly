@@ -13,6 +13,9 @@ pub enum ProbeMode {
     Panic,
     /// Opens the window, renders a frame, then panics.
     PanicAfterFrame,
+    /// Produces a WebGPU validation error on the real game device.
+    #[cfg(target_arch = "wasm32")]
+    RenderError,
     /// Calls `std::process::abort()`.
     Abort,
     /// Logs an error and exits cleanly.
@@ -29,6 +32,8 @@ impl ProbeMode {
         Some(match text {
             "panic" => Self::Panic,
             "panic-after-frame" => Self::PanicAfterFrame,
+            #[cfg(target_arch = "wasm32")]
+            "render-error" => Self::RenderError,
             "abort" => Self::Abort,
             "error" => Self::Error,
             "clean" => Self::Clean,
@@ -39,12 +44,32 @@ impl ProbeMode {
 
     /// Probes that never open a window run a headless `App`.
     pub fn is_headless(self) -> bool {
-        self != Self::PanicAfterFrame
+        match self {
+            Self::PanicAfterFrame => false,
+            #[cfg(target_arch = "wasm32")]
+            Self::RenderError => false,
+            _ => true,
+        }
     }
 }
 
 /// Adds the systems for a probe that runs in the real, windowed app.
 pub(crate) fn add_windowed_probe(app: &mut App, probe: Option<ProbeMode>) {
+    #[cfg(target_arch = "wasm32")]
+    if probe == Some(ProbeMode::RenderError) {
+        app.add_systems(
+            Startup,
+            |device: Res<bevy::render::renderer::RenderDevice>| {
+                // Empty usage is invalid in WebGPU. Exercise Bevy's actual error callback.
+                let _ = device.create_buffer(&wgpu::BufferDescriptor {
+                    label: Some("Time Fly diagnostics probe"),
+                    size: 4,
+                    usage: wgpu::BufferUsages::empty(),
+                    mapped_at_creation: false,
+                });
+            },
+        );
+    }
     if probe == Some(ProbeMode::PanicAfterFrame) {
         app.add_systems(Startup, || log_probe_events(ProbeMode::PanicAfterFrame))
             .add_systems(Update, panic_after_first_frame);
@@ -83,6 +108,8 @@ fn probe_system(mode: ProbeMode) -> impl FnMut(Local<bool>, MessageWriter<AppExi
             ProbeMode::ErrorExit => {
                 exit.write(AppExit::error());
             }
+            #[cfg(target_arch = "wasm32")]
+            ProbeMode::RenderError => {}
             ProbeMode::Abort | ProbeMode::Clean | ProbeMode::PanicAfterFrame => {}
         }
     }

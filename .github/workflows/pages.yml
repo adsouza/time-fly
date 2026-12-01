@@ -6,7 +6,13 @@ on:
   pull_request:
     paths:
       - '.github/workflows/pages.yml'
+      - 'tools/dev/check-pages-startup.py'
       - 'packaging/web/**'
+      - '.github/social-preview.jpg'
+      - 'crates/timefly/src/main.rs'
+      - 'crates/timefly/src/diagnostics/**'
+      - 'crates/timefly/src/web_startup.js'
+      - 'crates/timefly/src/ui/status.rs'
       - 'packaging/stage_tiles.py'
       - 'packaging/stage_climate.py'
   workflow_dispatch:
@@ -111,7 +117,7 @@ jobs:
       - name: Assemble the site with the production globe, tiles and climate
         run: |
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
-          cp packaging/web/index.html _site/
+          cp packaging/web/index.html .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
           rsync -a --exclude=/data/tiles/ --exclude=/data/climate/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
@@ -131,6 +137,9 @@ jobs:
           total=$(du -sk _site | cut -f1)
           echo "site total ${total} KiB"
           if [ "$total" -gt 976562 ]; then echo "site over 1 GB"; exit 1; fi
+
+      - name: Check the loading screen and render-error notice in Chrome
+        run: uv run --with playwright==1.58.0 tools/dev/check-pages-startup.py _site --software
 
       - uses: actions/upload-pages-artifact@v5
         with:

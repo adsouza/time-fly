@@ -2,6 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:image" content="https://adsouza.github.io/time-fly/social-preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://adsouza.github.io/time-fly/social-preview.jpg">
+  <link rel="preload" as="image" href="./social-preview.jpg">
+  <title>Time Fly</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <style>
+    html, body { margin: 0; height: 100%; background: #101c28; color: #fff; }
+    body { font: 1rem system-ui, sans-serif; }
+    canvas {
+      display: block;
+      /* Override the engine's inline pixel size so the timeline stays inside the viewport. */
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+    #startup {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: #101c28;
+    }
+    #startup img { width: min(100%, 60rem); height: min(63vh, 34rem); object-fit: contain; }
+    #startup-status { white-space: pre-line; }
+    #startup > div { width: min(100%, 20rem); }
+    #startup p { margin: 0 0 0.5rem; }
+    #startup progress { width: 100%; accent-color: #87c8f5; }
+  </style>
+</head>
+<body>
+  <div id="startup">
+    <img src="./social-preview.jpg" alt="Time Fly" fetchpriority="high">
+    <div>
+      <p id="startup-status" role="status">Loading Time Fly…</p>
+      <progress aria-labelledby="startup-status"></progress>
+    </div>
+  </div>
   <script>
     function logTimeFlyStartup(stage, elapsed) {
       console.info(`[Time Fly startup] startup_stage="${stage}" elapsed_ms=${Math.round(elapsed)}`);
@@ -21,43 +64,10 @@
       });
     }
   </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Time Fly</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <style>
-    html, body { margin: 0; height: 100%; background: #101c28; color: #fff; }
-    body { font: 1rem system-ui, sans-serif; }
-    canvas {
-      display: block;
-      /* Override the engine's inline pixel size so the timeline stays inside the viewport. */
-      width: 100% !important;
-      height: 100% !important;
-      touch-action: none;
-    }
-    #startup {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      display: grid;
-      place-items: center;
-      padding: 1.5rem;
-      background: #101c28;
-    }
-    #startup > div { width: min(100%, 20rem); }
-    #startup p { margin: 0 0 0.5rem; }
-    #startup progress { width: 100%; accent-color: #87c8f5; }
-  </style>
-</head>
-<body>
-  <div id="startup">
-    <div>
-      <p id="startup-status" role="status">Loading Time Fly…</p>
-      <progress aria-labelledby="startup-status"></progress>
-    </div>
-  </div>
   <script type="module">
     const overlay = document.getElementById("startup");
     const status = document.getElementById("startup-status");
+    const progress = overlay.querySelector("progress");
     const wasmUrl = new URL("./timefly_bg.wasm", import.meta.url).href;
     const wasmStage = "WebAssembly download and startup";
     let stage;
@@ -102,6 +112,20 @@
 
     globalThis.timeFlyStartup = {
       advance,
+      globeLoading() {
+        advance(undefined, "Loading Earth’s history…");
+      },
+      globeStatus(message, loaded, total) {
+        if (failed) return;
+        status.textContent = message;
+        if (total > 0) {
+          progress.max = total;
+          progress.value = loaded;
+        } else {
+          progress.removeAttribute("value");
+        }
+      },
+      // A cached WASM build can hand off without reporting subsequent globe states.
       handoff() {
         advance(undefined, "Loading Earth’s history…");
         requestAnimationFrame(() => {

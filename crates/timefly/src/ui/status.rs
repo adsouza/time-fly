@@ -141,13 +141,33 @@ fn show_status(
     {
         return;
     }
-    let message = match (&*status, data.is_some(), progress.as_deref()) {
-        (GlobeRenderStatus::LoadingData, true, _) => Some(BUILDING_PLATES_TEXT.to_string()),
-        (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => {
-            Some(loading_progress_text(p.loaded, p.total))
-        }
-        _ => status_message(&status),
+    let loading_progress = progress
+        .as_deref()
+        .filter(|p| *status == GlobeRenderStatus::LoadingData && data.is_none() && p.total > 0);
+    let message = if let Some(p) = loading_progress {
+        Some(loading_progress_text(p.loaded, p.total))
+    } else if *status == GlobeRenderStatus::LoadingData && data.is_some() {
+        Some(BUILDING_PLATES_TEXT.to_string())
+    } else {
+        status_message(&status)
     };
+    #[cfg(target_arch = "wasm32")]
+    {
+        #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+        extern "C" {
+            #[wasm_bindgen::prelude::wasm_bindgen(js_name = updateGlobeStartup)]
+            fn update_globe_startup(message: &str, loaded: usize, total: usize);
+            #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopStartup)]
+            fn stop_startup();
+        }
+        match (message.as_deref(), &*status) {
+            (None, _) | (_, GlobeRenderStatus::Failed(_)) => stop_startup(),
+            (Some(text), _) => {
+                let (loaded, total) = loading_progress.map_or((0, 0), |p| (p.loaded, p.total));
+                update_globe_startup(text, loaded, total);
+            }
+        }
+    }
     let display = if message.is_some() {
         Display::Flex
     } else {

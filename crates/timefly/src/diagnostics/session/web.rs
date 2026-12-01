@@ -94,8 +94,8 @@ pub fn open(record: &SessionRecord, held: Option<js_sys::Array>) -> Findings {
     if let Some(previous_id) = ids.last() {
         let previous = read_record(previous_id);
         let has_crash_report = get(&crash_key(previous_id)).is_some();
-        let lock_free = !live.contains(previous_id) && (held.is_some() || has_crash_report);
-        let outcome = previous_outcome(previous.as_ref(), lock_free, has_crash_report);
+        let live_lock = held.as_ref().map(|_| live.contains(previous_id));
+        let outcome = web_previous_outcome(previous.as_ref(), live_lock, has_crash_report);
         findings.previous = Some(PreviousSession {
             dir: PathBuf::from(previous_id),
             record: previous,
@@ -158,7 +158,69 @@ pub fn save_log(shared: &Shared) -> Result<(), String> {
         return Ok(());
     };
     let text = crate::diagnostics::report::redact(&text, &shared.home);
-    set(&log_key(&id), newest_bytes(&text, MAX_LOG_BYTES))
+    let browser = web_sys::window()
+        .and_then(|w| w.navigator().user_agent().ok())
+        .unwrap_or_else(|| "unknown".into());
+    let limits = shared
+        .adapter_limits
+        .get()
+        .map_or("unavailable", String::as_str);
+    let header = format!("Browser: {browser}\nWebGPU adapter limits: {limits}\n\n");
+    let tail = newest_bytes(&text, MAX_LOG_BYTES.saturating_sub(header.len()));
+    set(&log_key(&id), &(header + tail))
+}
+
+pub(crate) fn record_adapter_limits(
+    adapter: Option<Res<bevy::render::renderer::RenderAdapter>>,
+    handle: Res<DiagnosticsHandle>,
+) {
+    if let Some(adapter) = adapter {
+        let limits = adapter.limits();
+        if limits.max_sampled_textures_per_shader_stage < 17 {
+            warn!(
+                "WebGPU adapter allows {} sampled textures per shader stage; the terrain pipeline needs 17",
+                limits.max_sampled_textures_per_shader_stage
+            );
+        }
+        let _ = handle.0.adapter_limits.set(format!("{limits:?}"));
+    }
+}
+
+/// The canvas may already be frozen. Use the HTML notice and save the session before exit.
+pub(crate) fn report_render_error(
+    error: &bevy::render::error_handler::RenderError,
+    world: &mut World,
+    _: &mut World,
+) -> bevy::render::error_handler::RenderErrorPolicy {
+    let shared = &world.resource::<DiagnosticsHandle>().0;
+    let text = format!(
+        "Time Fly stopped rendering ({:?}). {}",
+        error.ty, error.description
+    );
+    error!("{text}");
+    shared.update_record(|record| {
+        record.status = finish_status(record.status, &AppExit::error());
+    });
+    if let Err(e) = save_log(shared) {
+        shared.problem(e);
+    }
+    let notice = {
+        let record = crate::diagnostics::lock(&shared.record);
+        crate::diagnostics::PendingNotice {
+            session_id: record.id.clone(),
+            platform_summary: record.platform.summary(),
+            text,
+        }
+    };
+    #[wasm_bindgen::prelude::wasm_bindgen(module = "/src/web_startup.js")]
+    extern "C" {
+        #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopStartup)]
+        fn stop_startup();
+    }
+    stop_startup();
+    crate::diagnostics::notice::show_web_notice(shared.clone(), notice, || {});
+    world.write_message(AppExit::error());
+    bevy::render::error_handler::RenderErrorPolicy::StopRendering
 }
 
 /// Records browser shader diagnostics even if the renderer stops updating the app.

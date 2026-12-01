@@ -65,5 +65,5 @@ Keep the tab in front. Capture each report before closing its Incognito window.
   the memory cycles and the summary.
 - [ ] Check the throttle keys with the canvas focused, touch hints with touch emulation,
   clipboard on HTTPS or localhost, and the browser crash/download/reload flow in the
-  [Mac checklist](mac-manual-checks.md). Exercise the step 2 render-error probe and verify
+  [Mac checklist](mac-manual-checks.md). Open `?diagnostics-probe=render-error` and verify
   the visible notice and downloaded log contain the error.
