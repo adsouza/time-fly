@@ -29,9 +29,9 @@ use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, t
 use super::web_budget;
 use super::{
     ActiveRegion, GenMode, LargeGenBudget, PendingRegion, REGION_SEED, RegionEntered,
-    RegionGenerated, RegionLeft, RegionPreloadCancelled, RegionPreloadFailed, RegionRequested,
-    RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested, RequestPurpose,
-    gen_budget,
+    RegionGenerated, RegionJobError, RegionLeft, RegionPreloadCancelled, RegionPreloadFailed,
+    RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
+    RequestPurpose, gen_budget,
 };
 use crate::clock::LoadClock;
 #[cfg(test)]
@@ -329,7 +329,7 @@ pub(super) fn start_region_request(
     {
         debug!(request = ?dropped, "neighbour requested with an enter or snapshot request; dropped");
         failed.write(RegionPreloadFailed {
-            reason: "an enter or snapshot request came with it".to_string(),
+            reason: RegionJobError::Superseded,
         });
     }
     let Some(request) = main.or(neighbour) else {
@@ -348,11 +348,10 @@ pub(super) fn start_region_request(
             );
             failed.write(RegionPreloadFailed {
                 reason: if busy {
-                    "an enter or snapshot job is running"
+                    RegionJobError::Busy
                 } else {
-                    "no region is active"
-                }
-                .to_string(),
+                    RegionJobError::NoActiveRegion
+                },
             });
             return;
         }
@@ -364,7 +363,7 @@ pub(super) fn start_region_request(
         );
         if preload {
             failed.write(RegionPreloadFailed {
-                reason: "the globe data is not loaded".to_string(),
+                reason: RegionJobError::GlobeUnavailable,
             });
         }
         return;
@@ -376,7 +375,7 @@ pub(super) fn start_region_request(
         );
         if preload {
             failed.write(RegionPreloadFailed {
-                reason: "the neighbour's direction is invalid".to_string(),
+                reason: RegionJobError::InvalidDirection,
             });
         }
         return;
@@ -541,17 +540,15 @@ fn fail(
     next: &mut NextState<RegionState>,
     preload_failed: &mut MessageWriter<RegionPreloadFailed>,
     purpose: RequestPurpose,
-    why: &str,
+    why: RegionJobError,
 ) {
     commands.remove_resource::<RegionJob>();
     if purpose == RequestPurpose::Neighbour {
-        warn!(error = why, "neighbour preload failed; the region stays");
-        preload_failed.write(RegionPreloadFailed {
-            reason: why.to_string(),
-        });
+        warn!(error = %why, "neighbour preload failed; the region stays");
+        preload_failed.write(RegionPreloadFailed { reason: why });
         return;
     }
-    warn!(error = why, "region generation failed; back to the globe");
+    warn!(error = %why, "region generation failed; back to the globe");
     commands.remove_resource::<ActiveRegion>();
     next.set_if_different(RegionState::Globe);
 }
@@ -592,7 +589,13 @@ pub(super) fn advance_frames(
     let frames = match loads.poll(&server, &mut grids, &mut frame_cache, now_s) {
         None => return,
         Some(Err(why)) => {
-            return fail(&mut commands, &mut next, &mut preload_failed, purpose, &why);
+            return fail(
+                &mut commands,
+                &mut next,
+                &mut preload_failed,
+                purpose,
+                why.into(),
+            );
         }
         Some(Ok(frames)) => frames,
     };
@@ -602,7 +605,7 @@ pub(super) fn advance_frames(
             &mut next,
             &mut preload_failed,
             purpose,
-            "the globe data is gone",
+            RegionJobError::GlobeUnavailable,
         );
     };
     let probe_started = Instant::now();
@@ -619,7 +622,7 @@ pub(super) fn advance_frames(
                     &mut next,
                     &mut preload_failed,
                     purpose,
-                    &e.to_string(),
+                    e.into(),
                 );
             }
         };
@@ -737,11 +740,10 @@ pub(super) fn advance_tiles(
         if timed_out && purpose == RequestPurpose::Neighbour {
             // A region that falls back would pop in at the swap with coarse terrain: a slow
             // preload is a failed one, not a degraded one.
-            failure = Some(format!(
-                "{}: the load timed out after {:.0} s",
-                tile.path,
-                load_timeout_s(Some(tile.bytes))
-            ));
+            failure = Some(RegionJobError::TileTimedOut {
+                path: tile.path.clone(),
+                timeout_s: load_timeout_s(Some(tile.bytes)),
+            });
             return false;
         }
         if receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed) {
@@ -751,7 +753,7 @@ pub(super) fn advance_tiles(
         false
     });
     if let Some(why) = failure {
-        return fail(&mut commands, &mut next, &mut preload_failed, purpose, &why);
+        return fail(&mut commands, &mut next, &mut preload_failed, purpose, why);
     }
     if !pending.is_empty() || !index.overview_settled() {
         return;
@@ -767,7 +769,7 @@ pub(super) fn advance_tiles(
             &mut next,
             &mut preload_failed,
             purpose,
-            "the globe data is gone",
+            RegionJobError::GlobeUnavailable,
         );
     };
     let tiles = cache.tile_set(needed);
@@ -935,7 +937,7 @@ pub(super) fn poll_generation(
                 &mut next,
                 &mut preload_failed,
                 purpose,
-                &e.to_string(),
+                e.into(),
             );
         }
     };

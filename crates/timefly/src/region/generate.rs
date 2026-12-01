@@ -45,11 +45,11 @@ pub const WEB_PREP_STEP: u32 = 256;
 pub const WEB_ECOLOGY_ROWS: u32 = 16;
 
 /// Why a region could not be generated.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(thiserror::Error, Clone, Debug, PartialEq, Eq)]
 pub enum GenError {
     /// Timeline frame `frame`, which the snapshot reads, is not loaded.
     MissingFrame(usize),
-    Field(FieldError),
+    Field(#[source] FieldError),
 }
 
 impl std::fmt::Display for GenError {
@@ -60,8 +60,6 @@ impl std::fmt::Display for GenError {
         }
     }
 }
-
-impl std::error::Error for GenError {}
 
 /// Everything a run needs, owned.
 #[derive(Clone)]

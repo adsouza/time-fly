@@ -3772,7 +3772,7 @@ fn a_throttle_set_in_an_opaque_hold_stops_on_turnback() {
     app.world_mut().resource_mut::<Throttles>().set(1.0, -1.0);
     app.world_mut()
         .write_message(crate::region::RegionPreloadFailed {
-            reason: "test hold".into(),
+            reason: crate::region::RegionJobError::GlobeUnavailable,
         });
     app.update();
     assert!(matches!(
