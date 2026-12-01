@@ -9,6 +9,7 @@ mod touch;
 use bevy::ecs::system::SystemParam;
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::input::touch::{TouchInput, TouchPhase};
+use bevy::input_focus::InputFocus;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::ui::{CalculatedClip, UiGlobalTransform};
@@ -18,6 +19,7 @@ use crate::fly_camera::{FlySystems, LOOK_RADIANS_PER_PX, MAX_STEP_S};
 use crate::globe_flight::{GlobeFlightSystems, PIXELS_PER_LINE};
 use crate::region::RegionState;
 use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems};
+use crate::ui::copyable::CopyableMessage;
 use crate::ui::{BlocksCamera, PointerOverUi, credits::CreditsOpen};
 
 pub use self::keyboard::{
@@ -118,6 +120,21 @@ struct Devices<'w, 's> {
     scroll: Option<Res<'w, AccumulatedMouseScroll>>,
     touch: MessageReader<'w, 's, TouchInput>,
     focus: MessageReader<'w, 's, WindowFocused>,
+    input_focus: Option<Res<'w, InputFocus>>,
+    copyable: Query<'w, 's, (), With<CopyableMessage>>,
+}
+
+impl Devices<'_, '_> {
+    /// Whether a copyable message (`ui::copyable`) has keyboard focus. Its text input takes the
+    /// arrows (`Shift+arrows` extend its selection) and `Cmd/Ctrl+C`; it stops their
+    /// `FocusedInput` from bubbling, but `ButtonInput<KeyCode>` still sees every key, so the
+    /// flight keys are ignored here until the focus leaves (a click elsewhere, `Esc`).
+    fn keys_go_to_text(&self) -> bool {
+        self.input_focus
+            .as_ref()
+            .and_then(|focus| focus.get())
+            .is_some_and(|entity| self.copyable.contains(entity))
+    }
 }
 
 type TouchUiNode = (
@@ -276,7 +293,11 @@ fn gather_intent(
     let dt_s = time.delta_secs_f64().min(f64::from(MAX_STEP_S));
     // Without a keyboard the throttles still fly as set.
     let no_keys = ButtonInput::<KeyCode>::default();
-    let keys = devices.keys.as_deref().unwrap_or(&no_keys);
+    let keys = if devices.keys_go_to_text() {
+        &no_keys
+    } else {
+        devices.keys.as_deref().unwrap_or(&no_keys)
+    };
     // The game took the controls or the world changed: both throttles stop, before the keys
     // step, so a combo held through it steps again only once pressed anew.
     let mut before = *throttles;

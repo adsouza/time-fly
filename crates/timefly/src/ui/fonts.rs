@@ -150,6 +150,7 @@ mod tests {
     use crate::region::navigate::{CAPTION_TEXT, FALLBACK_NOTICE_TEXT, reconstruct_text};
     use crate::ui::altitude::{Altitude, altitude_label};
     use crate::ui::bug_shot::{NOTHING_TO_SHOOT_TEXT, shot_not_saved_text, shot_saved_text};
+    use crate::ui::copyable::{COPIED_LABEL, COPY_LABEL};
     use crate::ui::credits::{CREDITS_TEXT, CREDITS_TITLE};
     use crate::ui::fps::{
         fps_label, noise_label, polygons_label, render_scale_label, window_size_label,
@@ -214,6 +215,7 @@ mod tests {
             GlobeRenderStatus::PreparingGpu,
             GlobeRenderStatus::Interactive { first_frame: 3 },
             GlobeRenderStatus::Failed("No suitable graphics adapter (Vulkan: none).".to_string()),
+            GlobeRenderStatus::Failed("data/globe/manifest.json not found".to_string()),
         ] {
             if let Some(message) = status_message(&status) {
                 add(Ui, "status", message);
@@ -222,6 +224,10 @@ mod tests {
         for (loaded, total) in [(0, 0), (1, 88), (87, 88), (1234, 5678)] {
             add(Ui, "status", loading_progress_text(loaded, total));
         }
+
+        // copyable.rs: the Copy button under the failure message and the crash notice.
+        add(Ui, "copy button", COPY_LABEL.to_string());
+        add(Ui, "copy button", COPIED_LABEL.to_string());
 
         // credits.rs
         add(Ui, "credits body", CREDITS_TEXT.to_string());
@@ -472,18 +478,23 @@ mod tests {
                     walk(&path, out);
                 } else if path.extension().is_some_and(|e| e == "rs") {
                     let source = std::fs::read_to_string(&path).unwrap();
-                    // Not `FieldText::default()`: the pattern must start a path.
-                    let spawns =
-                        ["Text::new(", "Text::default()", "TextSpan("]
-                            .iter()
-                            .any(|pattern| {
-                                source.match_indices(pattern).any(|(at, _)| {
-                                    !source[..at]
-                                        .chars()
-                                        .next_back()
-                                        .is_some_and(|c| c.is_alphanumeric() || c == '_')
-                                })
-                            });
+                    // Not `FieldText::default()`: the pattern must start a path. A copyable
+                    // message is editable text.
+                    let spawns = [
+                        "Text::new(",
+                        "Text::default()",
+                        "TextSpan(",
+                        "copyable_text(",
+                    ]
+                    .iter()
+                    .any(|pattern| {
+                        source.match_indices(pattern).any(|(at, _)| {
+                            !source[..at]
+                                .chars()
+                                .next_back()
+                                .is_some_and(|c| c.is_alphanumeric() || c == '_')
+                        })
+                    });
                     if spawns {
                         out.push(path.to_string_lossy().into_owned());
                     }
@@ -512,6 +523,7 @@ mod tests {
                 "region/navigate/mod.rs",
                 "ui/altitude.rs",
                 "ui/bug_shot.rs",
+                "ui/copyable.rs",
                 "ui/credits.rs",
                 "ui/fps.rs",
                 "ui/position.rs",

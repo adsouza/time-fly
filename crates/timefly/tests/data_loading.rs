@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{TextureFormat, TextureViewDimension};
 use bevy::render::storage::ShaderBuffer;
 use bevy::state::app::StatesPlugin;
+use bevy::text::EditableText;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadError, GlobeLoadState};
 use timefly::globe::{GlobePlugin, GlobeRenderStatus};
 use timefly::time::GlobeTime;
@@ -95,17 +96,17 @@ fn announces_each_stage_before_the_next_globe_build_step() {
         .add_plugins((GlobePlugin, StatusUiPlugin))
         .add_systems(
             OnEnter(GlobeLoadState::Ready),
-            |text: Single<&Text, With<StatusText>>| {
-                assert_eq!(text.0, "Building plate meshes...");
+            |text: Single<&EditableText, With<StatusText>>| {
+                assert_eq!(text.value().to_string(), "Building plate meshes...");
             },
         );
     let assert_text = |app: &mut App, expected| {
         let world = app.world_mut();
         let text = world
-            .query_filtered::<&Text, With<StatusText>>()
+            .query_filtered::<&EditableText, With<StatusText>>()
             .single(world)
             .unwrap();
-        assert_eq!(text.0, expected);
+        assert_eq!(text.value().to_string(), expected);
     };
 
     assert_eq!(settle(&mut app), GlobeLoadState::Ready);

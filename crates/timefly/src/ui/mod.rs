@@ -1,12 +1,13 @@
 //! The game's UI: the time slider, the loading/failure status, the credits overlay, the
-//! altitude and frame-rate readouts, the position readout and compass rose, and bug shots, set
-//! in the embedded fonts of [`fonts`].
+//! altitude and frame-rate readouts, the position readout and compass rose, bug shots, and the
+//! copyable messages of [`copyable`], set in the embedded fonts of [`fonts`].
 //!
 //! Each plugin keeps its decisions in pure functions (unit-tested directly); the systems only
 //! gather input, call them and apply the result.
 
 pub mod altitude;
 pub mod bug_shot;
+pub mod copyable;
 pub mod credits;
 pub mod fonts;
 pub mod fps;
@@ -46,7 +47,7 @@ pub struct PointerOverUi(pub bool);
 #[require(Hovered)]
 pub struct BlocksCamera;
 
-/// Plugins: slider, status, credits, the readouts and bug shots, plus the pointer-over-UI
+/// Plugins: slider, status, credits, the readouts, bug shots and copyable messages, plus the pointer-over-UI
 /// tracking they share. (The `--from-shot` repro, [`bug_shot::ShotRestorePlugin`], is added by
 /// `crate::app`.)
 pub struct GameUiPlugins;
@@ -63,13 +64,14 @@ impl Plugin for GameUiPlugins {
             position::PositionOverlayPlugin,
             throttle::ThrottleOverlayPlugin,
             bug_shot::BugShotPlugin,
+            copyable::CopyableUiPlugin,
         ))
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
     }
 }
 
-fn track_pointer_over_ui(
+pub(crate) fn track_pointer_over_ui(
     roots: Query<&Hovered, With<BlocksCamera>>,
     credits: Option<Res<credits::CreditsOpen>>,
     mut over: ResMut<PointerOverUi>,

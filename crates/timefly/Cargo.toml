@@ -19,7 +19,9 @@ default = ["system-spans"]
 system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
 
 [dependencies]
-bevy = { version = "0.20", features = ["ktx2", "zstd_rust", "bevy_ui_widgets"] }
+# `system_clipboard`: the Copy buttons and the selectable error messages write to the OS
+# clipboard (`ui::copyable`); without it `bevy_clipboard` keeps an in-process buffer.
+bevy = { version = "0.20", features = ["ktx2", "zstd_rust", "bevy_ui_widgets", "system_clipboard"] }
 timefly_core = { path = "../timefly_core" }
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: a bug shot's sidecar (`ui::bug_shot`) reads its f64 pose back to the bit.
@@ -69,6 +71,8 @@ web-sys = { version = "0.3", features = [
     "Location",
     # The scrub bench reports the browser's user agent.
     "Navigator",
+    # The Copy buttons write the clipboard themselves, to see a refusal (`ui::copyable`).
+    "Clipboard",
     # The web scrub bench measures cold load from navigation (`performance.now()`).
     "Performance",
     "Blob",

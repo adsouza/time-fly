@@ -2,11 +2,17 @@
 //! what went wrong if the data fails to load or the renderer cannot start.
 //!
 //! The lines keep their three dots (not an ellipsis), as they read before the embedded fonts.
+//!
+//! The message is a copyable message ([`super::copyable`]): the player can select it, and a
+//! failure has a Copy button under it. The overlay blocks the camera, so a drag that selects
+//! text does not turn the view.
 
 use bevy::prelude::*;
+use bevy::text::EditableText;
 use bevy::ui::UiSystems;
 
-use super::{PANEL_COLOR, TEXT_COLOR};
+use super::copyable::{copy_button, copyable_text, set_copyable_text};
+use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
 
@@ -44,6 +50,10 @@ pub struct StatusOverlay;
 #[derive(Component)]
 pub struct StatusText;
 
+/// The overlay's Copy button, shown under a failure only.
+#[derive(Component)]
+struct StatusCopyButton;
+
 pub struct StatusUiPlugin;
 
 impl Plugin for StatusUiPlugin {
@@ -60,6 +70,7 @@ fn spawn_status(mut commands: Commands) {
         .spawn((
             Name::new("Status"),
             StatusOverlay,
+            BlocksCamera,
             GlobalZIndex(200),
             Node {
                 position_type: PositionType::Absolute,
@@ -79,18 +90,31 @@ fn spawn_status(mut commands: Commands) {
                     max_width: px(640),
                     margin: UiRect::all(px(16)),
                     padding: UiRect::axes(px(20), px(14)),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(16),
                     border_radius: BorderRadius::all(px(8)),
                     ..default()
                 },
                 BackgroundColor(PANEL_COLOR),
             ))
             .with_children(|panel| {
-                panel.spawn((
-                    StatusText,
-                    Text::new(LOADING_TEXT),
-                    TextFont::from_font_size(22.0),
-                    TextColor(TEXT_COLOR),
-                ));
+                let text = panel
+                    .spawn((
+                        StatusText,
+                        copyable_text(
+                            LOADING_TEXT,
+                            TextFont::from_font_size(22.0),
+                            TextColor(TEXT_COLOR),
+                        ),
+                    ))
+                    .id();
+                panel
+                    .spawn((StatusCopyButton, copy_button(text)))
+                    .entry::<Node>()
+                    .and_modify(|mut node| {
+                        node.align_self = AlignSelf::FlexEnd;
+                        node.display = Display::None;
+                    });
             });
         });
 }
@@ -100,7 +124,8 @@ fn show_status(
     data: Option<Res<GlobeData>>,
     progress: Option<Res<GlobeFrameLoadProgress>>,
     mut overlays: Query<&mut Node, With<StatusOverlay>>,
-    mut texts: Query<(&mut Text, &mut TextColor), With<StatusText>>,
+    mut buttons: Query<&mut Node, (With<StatusCopyButton>, Without<StatusOverlay>)>,
+    mut texts: Query<(&mut EditableText, &mut TextColor), With<StatusText>>,
 ) {
     if !status.is_changed()
         && !data.as_ref().is_some_and(|data| data.is_added())
@@ -123,14 +148,14 @@ fn show_status(
     for mut node in &mut overlays {
         node.display = display;
     }
+    let failed = matches!(*status, GlobeRenderStatus::Failed(_));
+    for mut node in &mut buttons {
+        node.display = if failed { Display::Flex } else { Display::None };
+    }
     if let Some(message) = message {
-        let color = if matches!(*status, GlobeRenderStatus::Failed(_)) {
-            FAILED_COLOR
-        } else {
-            TEXT_COLOR
-        };
+        let color = if failed { FAILED_COLOR } else { TEXT_COLOR };
         for (mut text, mut text_color) in &mut texts {
-            text.0.clone_from(&message);
+            set_copyable_text(&mut text, &message);
             text_color.0 = color;
         }
     }
@@ -138,6 +163,7 @@ fn show_status(
 
 #[cfg(test)]
 mod tests {
+    use super::super::copyable::{CopyButton, CopyableMessage};
     use super::*;
 
     #[test]
@@ -170,11 +196,11 @@ mod tests {
             .add_plugins(StatusUiPlugin);
         let text = |app: &mut App| {
             app.world_mut()
-                .query_filtered::<&Text, With<StatusText>>()
+                .query_filtered::<&EditableText, With<StatusText>>()
                 .single(app.world())
                 .unwrap()
-                .0
-                .clone()
+                .value()
+                .to_string()
         };
 
         app.update();
@@ -189,6 +215,42 @@ mod tests {
                 format!("{LOADING_TEXT}\n{loaded} of 3 globe files loaded")
             );
         }
+    }
+
+    /// The failure message is a copyable message with a Copy button; the loading lines have no
+    /// button (copying "Loading Earth's history..." is pointless).
+    #[test]
+    fn the_failure_message_is_copyable() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins).add_plugins(StatusUiPlugin);
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let text = world
+                .query_filtered::<&EditableText, (With<StatusText>, With<CopyableMessage>)>()
+                .single(world)
+                .unwrap()
+                .value()
+                .to_string();
+            let button = world
+                .query_filtered::<&Node, With<CopyButton>>()
+                .single(world)
+                .unwrap()
+                .display;
+            (text, button != Display::None)
+        };
+
+        app.update();
+        assert_eq!(shown(&mut app), (LOADING_TEXT.to_string(), false));
+
+        let failed = GlobeRenderStatus::Failed("data/globe/manifest.json not found".into());
+        let message = status_message(&failed).unwrap();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = failed;
+        app.update();
+        assert_eq!(shown(&mut app), (message, true));
+
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::LoadingData;
+        app.update();
+        assert_eq!(shown(&mut app), (LOADING_TEXT.to_string(), false));
     }
 
     #[test]
