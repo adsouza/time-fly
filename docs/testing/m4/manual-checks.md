@@ -191,6 +191,24 @@ Native on the Mac, native on Windows or Linux if you have one, and in Chrome on 
   throttles stop. A key press or a drag takes over.
 - [ ] **A time change** (`[` / `]`, the slider) does not stop the throttles.
 
+## 13. Copying the error messages
+
+Natively on the Mac and in Chrome. Both messages are read-only selectable text with a Copy
+button; paste into a text editor to check what was copied.
+
+- [ ] **The globe failure message:** make it fail (move `assets/data/globe/manifest.json` away
+  and start the game). Drag over the text to select, `Cmd+C` (`Ctrl+C` elsewhere), and paste: it
+  is the selection. Click Copy: the label reads "Copied" for about 2 s, and the paste is the
+  whole message. The flight keys do nothing while the text has focus; `Esc` or a click elsewhere
+  gives them back.
+- [ ] **The crash notice:** after a crash (run `cargo run -p timefly -- --diagnostics-probe=panic-after-frame`,
+  then start the game again), the in-game notice has the same
+  text selection and a Copy button first in its row, before Show log, Report problem and
+  Dismiss. Copy leaves the notice open and does not stop it showing again next launch; Dismiss
+  closes it and the flight keys work at once, even if the text was clicked first.
+- [ ] **In Chrome** the same, on `https://` or `localhost` (the clipboard needs a secure page).
+  The web crash overlay is HTML: select its text with the mouse and copy as usual.
+
 ## What a bug shot should say
 
 Press `F12` at the pose and write the place, the era and which box above it is. The sidecar holds
