@@ -24,8 +24,7 @@
 //!   [`LargeGenBudget`](crate::region::LargeGenBudget) says no region is on screen
 //!   ([`job::HydroRun`]).
 //! - **Climate** ([`climate`]): the Beyer et al. 2020 grids up to 120 ka, the zonal rule beyond;
-//!   a missing or failed climate manifest or grid means zonal for every age, one `warn` per
-//!   session.
+//!   a missing manifest means zonal for every age. A failed grid affects passes using that file.
 //!
 //! Each pass sends [`HydroPassFinished`] (and logs `continental pass done` at `info`) or
 //! [`HydroPassFailed`], and warns once for each lake level table entry it could not place.
@@ -106,45 +105,49 @@ pub enum HydroFailure {
 impl HydroFailure {
     /// Stable diagnostic kind and whether another load can reasonably succeed.
     fn classification(&self) -> (&'static str, bool) {
-        use crate::region::frames::{CpuGridError, FrameLoadError};
-        use bevy::asset::{AssetLoadError, io::AssetReaderError};
+        use crate::region::frames::FrameLoadError;
         match self {
             Self::Frame(FrameLoadError::TimedOut { .. }) => ("frame_timeout", true),
             Self::Frame(FrameLoadError::Vanished { .. }) => ("frame_vanished", true),
-            Self::Frame(FrameLoadError::Asset { source, .. }) => match source.as_ref() {
-                AssetLoadError::AssetReaderError(AssetReaderError::Io(e)) => {
-                    use std::io::ErrorKind::*;
-                    (
-                        "frame_io",
-                        !matches!(
-                            e.kind(),
-                            PermissionDenied | InvalidInput | InvalidData | NotFound
-                        ),
-                    )
-                }
-                AssetLoadError::AssetReaderError(AssetReaderError::HttpError(code)) => {
-                    ("frame_http", matches!(code, 408 | 429 | 500..=599))
-                }
-                AssetLoadError::AssetReaderError(AssetReaderError::NotFound(_)) => {
-                    ("frame_not_found", false)
-                }
-                AssetLoadError::AssetLoaderError(e) => {
-                    match e.error().downcast_ref::<CpuGridError>() {
-                        Some(CpuGridError::Io(_)) => ("frame_io", true),
-                        Some(CpuGridError::Format(_)) => ("frame_format", false),
-                        Some(CpuGridError::Size { .. } | CpuGridError::Sha256 { .. }) => {
-                            ("frame_integrity", false)
-                        }
-                        None => ("frame_asset", false),
-                    }
-                }
-                _ => ("frame_asset", false),
-            },
+            Self::Frame(FrameLoadError::Asset { source, .. }) => classify_grid_load_error(source),
             Self::GlobeUnavailable => ("globe_unavailable", true),
             Self::Pass(job::PassError::MissingFrame(_)) => ("missing_frame", false),
             Self::Pass(job::PassError::Field(_)) => ("invalid_field", false),
             Self::Pass(job::PassError::Cancelled { .. }) => ("cancelled", false),
         }
+    }
+}
+
+/// Diagnostic kind and retry policy for the checked grid loader shared by frames and climate.
+fn classify_grid_load_error(source: &bevy::asset::AssetLoadError) -> (&'static str, bool) {
+    use crate::region::frames::CpuGridError;
+    use bevy::asset::{AssetLoadError, io::AssetReaderError};
+    match source {
+        AssetLoadError::AssetReaderError(AssetReaderError::Io(e)) => {
+            use std::io::ErrorKind::*;
+            (
+                "frame_io",
+                !matches!(
+                    e.kind(),
+                    PermissionDenied | InvalidInput | InvalidData | NotFound
+                ),
+            )
+        }
+        AssetLoadError::AssetReaderError(AssetReaderError::HttpError(code)) => {
+            ("frame_http", matches!(code, 408 | 429 | 500..=599))
+        }
+        AssetLoadError::AssetReaderError(AssetReaderError::NotFound(_)) => {
+            ("frame_not_found", false)
+        }
+        AssetLoadError::AssetLoaderError(e) => match e.error().downcast_ref::<CpuGridError>() {
+            Some(CpuGridError::Io(_)) => ("frame_io", true),
+            Some(CpuGridError::Format(_)) => ("frame_format", false),
+            Some(CpuGridError::Size { .. } | CpuGridError::Sha256 { .. }) => {
+                ("frame_integrity", false)
+            }
+            None => ("frame_asset", false),
+        },
+        _ => ("frame_asset", false),
     }
 }
 
