@@ -145,6 +145,7 @@ fn region_bench_reports_all_regions() {
             "generation: ",
             " ms; tiles fetched ",
             "\n  continental pass wait: ",
+            "\n  sources: apron from the ",
             "load (request to first path frame",
             "coast: ",
             "memory (",

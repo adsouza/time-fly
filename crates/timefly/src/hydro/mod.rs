@@ -42,7 +42,7 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::hydrology::params::{HYDRO_CACHE_ERAS, HYDRO_SETTLE_S};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 
-use crate::asset_retry::{RETRY_DELAYS_S, classify_grid_load_error};
+use crate::asset_retry::{AssetRetry, classify_grid_load_error};
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
@@ -224,8 +224,8 @@ const FAILED_ERAS: usize = 8;
 #[derive(Debug)]
 struct FailedEra {
     key: u64,
-    failures: usize,
-    retry_at_s: Option<f64>,
+    /// The session's one retry policy ([`AssetRetry`]), per era.
+    retry: AssetRetry,
 }
 
 /// Finished passes, least recently used first out, at most [`HYDRO_CACHE_ERAS`] eras keyed by
@@ -327,20 +327,14 @@ impl HydroCache {
 
     fn mark_failed(&mut self, age: YearsBp, reason: &HydroFailure, now_s: f64) -> Option<f64> {
         let key = key(age);
-        let previous = self
+        let mut retry = self
             .failed
             .iter()
             .position(|f| f.key == key)
-            .map_or(0, |i| self.failed.remove(i).failures);
-        let retry_at_s = RETRY_DELAYS_S
-            .get(previous)
-            .filter(|_| reason.classification().1)
-            .map(|delay| now_s + delay);
-        self.failed.push(FailedEra {
-            key,
-            failures: previous + 1,
-            retry_at_s,
-        });
+            .map_or_else(AssetRetry::default, |i| self.failed.remove(i).retry);
+        retry.record(reason.classification().1, now_s);
+        let retry_at_s = retry.retry_at_s;
+        self.failed.push(FailedEra { key, retry });
         if self.failed.len() > FAILED_ERAS {
             self.failed.remove(0);
         }
@@ -351,8 +345,7 @@ impl HydroCache {
         self.failed
             .iter()
             .find(|f| f.key == key(age))
-            .and_then(|f| f.retry_at_s)
-            .is_some_and(|due| now_s >= due)
+            .is_some_and(|f| f.retry.due(now_s))
     }
 
     /// A consumer may request an eligible retry through the usual admission path.

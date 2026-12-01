@@ -1484,6 +1484,23 @@ pub(crate) fn host_stall_line(window: &str, frames: &[f32]) -> String {
 /// block reports on its own line (`RegionGenerated::hydro_wait_ms`) and the summary on its pass
 /// lines. The region job already takes the wait out of `RegionGenerated::millis` (rivers and
 /// lakes Task 4), so this is `millis`; the warm-generation and first-entry gates read it here.
+/// The report's line naming the inputs a region was generated from.
+fn sources_line(g: &RegionGenerated) -> String {
+    format!(
+        "  sources: apron from the {}; biomes from {} climate",
+        if g.apron_uses_overview {
+            "terrain overview"
+        } else {
+            "globe frames"
+        },
+        if g.historical_biomes {
+            "the era's"
+        } else {
+            "today's"
+        }
+    )
+}
+
 pub fn generation_ms(g: &RegionGenerated) -> u32 {
     g.millis
 }
@@ -1740,6 +1757,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
                     "generated without hydrology"
                 }
             ));
+            out.push(sources_line(g));
         }
         None => out.push("generation: no region generated".to_string()),
     }
@@ -2139,6 +2157,39 @@ fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The report says which inputs the region was generated from, so a bench run shows a
+    /// degraded region (the review of #37: the fields reached only the tests).
+    #[test]
+    fn the_report_names_the_regions_sources() {
+        let g = |apron_uses_overview, historical_biomes| RegionGenerated {
+            spec: timefly_core::worldgen::generate::RegionSpec {
+                center: timefly_core::geo::RenderDir(bevy::math::DVec3::Z),
+                snapshot: timefly_core::deep_time::YearsBp(21.0e3),
+                seed: 1,
+                inner_res: 9,
+                apron_res: 5,
+                sea_level_anomaly_m: 0.0,
+            },
+            millis: 1,
+            tiles_fetched: 0,
+            bytes_fetched: 0,
+            frames_fetched: 0,
+            fallback: false,
+            hydro_wait_ms: 0,
+            hydrology: true,
+            apron_uses_overview,
+            historical_biomes,
+        };
+        assert_eq!(
+            sources_line(&g(true, true)),
+            "  sources: apron from the terrain overview; biomes from the era's climate"
+        );
+        assert_eq!(
+            sources_line(&g(false, false)),
+            "  sources: apron from the globe frames; biomes from today's climate"
+        );
+    }
 
     #[test]
     fn delayed_flight_gpu_readings_reach_their_region_after_leaving() {

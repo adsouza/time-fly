@@ -179,6 +179,23 @@ pub enum RegionJobError {
 pub struct RegionPreloadFailed {
     pub reason: RegionJobError,
 }
+
+impl RegionPreloadFailed {
+    /// Logs the event once, with the reason's cleaned text: never its debug form, which names the
+    /// absolute asset path. A load or generation failure is a `warn`; a request the job would not
+    /// take (superseded, busy, no region, no globe data, a bad direction) is routine, `info`.
+    pub(crate) fn log(&self) {
+        let event = std::any::type_name::<Self>();
+        match &self.reason {
+            RegionJobError::Frame(_)
+            | RegionJobError::TileTimedOut { .. }
+            | RegionJobError::Generation(_) => {
+                warn!(event, error = %self.reason, "neighbour preload failed; the region stays");
+            }
+            _ => info!(event, reason = %self.reason, "neighbour preload not taken"),
+        }
+    }
+}
 /// Domain event: a region's grid is ready. `millis` runs from the request to the grid being
 /// ready, less the wait for the era's continental pass (`hydro_wait_ms`, reported apart: the
 /// generation-time targets bound the region's own work); `tiles_fetched` counts tiles loaded
@@ -346,7 +363,7 @@ impl Plugin for RegionPlugin {
             .add_domain_event::<RegionSnapshotChanged>()
             .add_domain_event::<RegionPreloadCancelled>()
             .add_domain_event::<RegionSwapRequested>()
-            .add_domain_event::<RegionPreloadFailed>()
+            .add_structured_domain_event(RegionPreloadFailed::log)
             .add_systems(
                 Update,
                 (
