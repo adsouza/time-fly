@@ -17,9 +17,10 @@ TIMEFLY_LOG_DIR=/tmp/timefly-rivers-checks target/release/timefly --region=32.5,
 `TIMEFLY_LOG_DIR` keeps these sessions out of your real logs. `--region=LAT,LON,AGE_YEARS` starts
 in a region; without it the game starts on the globe.
 
-**Controls** (as M3): `W` `A` `S` `D` or the arrows fly; drag turns the fly and tilts the view;
-`Space`/`E` climb, `Option`/`Q` descend; `Shift` with forward boosts; `Backspace` climbs back out
-to the globe; `[` and `]` step to the older and younger snapshot. The HUD shows the altitude,
+**Controls** (throttles): `Shift` + `↑`/`↓` step the cruise, `Option` (Mac) or `Ctrl` + `↑`/`↓`
+step the climb (negative descends), `Space` stops both, `←`/`→` turn; drag turns the fly and
+tilts the view; to fly low, set a descent and stop it near the ground; to leave, set a climb or
+press `Backspace` to climb back out to the globe; `[` and `]` step to the older and younger snapshot. The HUD shows the altitude,
 the latitude and longitude, and a compass rose.
 
 **Reporting a problem: press `F12`** (`fn`+`F12` on Apple keyboards, or the camera button in
