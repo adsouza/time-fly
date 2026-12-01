@@ -11,7 +11,7 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use super::{RegionRequested, RequestPurpose};
 use crate::args::RegionArg;
 use crate::globe::GlobeRenderStatus;
-use crate::time::GlobeTime;
+use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
 
 /// The launch region, inserted by `crate::app` when `--region` was given.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
@@ -28,7 +28,7 @@ pub fn launch_request(arg: &RegionArg) -> RegionRequested {
 
 /// Registers [`request_launch_region`].
 pub(super) fn add_launch_systems(app: &mut App) {
-    app.add_systems(
+    app.add_message::<TimeChanged>().add_systems(
         Update,
         request_launch_region
             .run_if(resource_exists::<LaunchRegion>)
@@ -51,7 +51,7 @@ fn globe_interactive(status: Option<Res<GlobeRenderStatus>>) -> bool {
 pub(super) fn request_launch_region(
     launch: Res<LaunchRegion>,
     mut commands: Commands,
-    mut time: ResMut<GlobeTime>,
+    mut time: GlobeTimeWriter,
     mut requests: MessageWriter<RegionRequested>,
 ) {
     commands.remove_resource::<LaunchRegion>();
@@ -62,13 +62,14 @@ pub(super) fn request_launch_region(
         years = launch.0.years,
         "entering the launch region"
     );
-    time.years = request.snapshot;
+    time.set(request.snapshot, TimeChangeCause::Launch);
     requests.write(request);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::time::GlobeTime;
 
     #[test]
     fn launch_request_waits_for_the_interactive_globe_and_is_sent_once() {
@@ -102,7 +103,7 @@ mod tests {
         }
         assert_eq!(app.world().resource::<Sent>().0, 0);
         assert!(app.world().get_resource::<LaunchRegion>().is_some());
-        assert_eq!(app.world().resource::<GlobeTime>().years, YearsBp(0.0));
+        assert_eq!(app.world().resource::<GlobeTime>().years(), YearsBp(0.0));
         // Once interactive: sent once.
         *app.world_mut().resource_mut::<GlobeRenderStatus>() =
             GlobeRenderStatus::Interactive { first_frame: 5 };
@@ -111,7 +112,10 @@ mod tests {
         app.update();
         assert_eq!(app.world().resource::<Sent>().0, 1);
         assert!(app.world().get_resource::<LaunchRegion>().is_none());
-        assert_eq!(app.world().resource::<GlobeTime>().years, YearsBp(21_000.0));
+        assert_eq!(
+            app.world().resource::<GlobeTime>().years(),
+            YearsBp(21_000.0)
+        );
     }
 
     #[test]

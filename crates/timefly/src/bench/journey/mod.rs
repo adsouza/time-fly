@@ -112,7 +112,7 @@ use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
 use crate::region::{ActiveRegion, RegionState, RegionSystems};
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
-use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
+use crate::time::{GlobeTimeWriter, TimeChangeCause};
 
 /// The Alps at the present: high relief and a present-day snapshot (M3's first journey region).
 pub const JOURNEY_REGION: BenchRegion = BenchRegion {
@@ -1366,8 +1366,7 @@ struct Game<'w> {
 #[derive(SystemParam)]
 struct Controls<'w> {
     gpu_scope: ResMut<'w, GpuBenchmarkScope>,
-    time: Option<ResMut<'w, GlobeTime>>,
-    changes: MessageWriter<'w, TimeChanged>,
+    time: Option<GlobeTimeWriter<'w>>,
     exit: MessageWriter<'w, AppExit>,
 }
 
@@ -1578,15 +1577,7 @@ fn measure_journey(
 fn start_journey(bench: &mut JourneyBench, cycle: u32, now: f64, controls: &mut Controls) {
     let region = bench.config.route(cycle).region;
     if let Some(time) = controls.time.as_mut() {
-        let (from, to) = (time.years, YearsBp(region.arg.years));
-        if from != to {
-            time.years = to;
-            controls.changes.write(TimeChanged {
-                from,
-                to,
-                cause: TimeChangeCause::Bench,
-            });
-        }
+        time.set(YearsBp(region.arg.years), TimeChangeCause::Bench);
     }
     info!(
         cycle = cycle + 1,

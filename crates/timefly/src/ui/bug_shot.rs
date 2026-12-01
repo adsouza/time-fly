@@ -64,7 +64,9 @@ use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, RegionRequested, RegionState, RegionSystems, RequestPurpose};
 use crate::render_origin::RenderOrigin;
 use crate::terrain::TerrainScene;
+#[cfg(test)]
 use crate::time::GlobeTime;
+use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
 
 /// The key that saves a bug shot.
 pub const SHOT_KEY: KeyCode = KeyCode::F12;
@@ -600,7 +602,8 @@ pub struct ShotRestorePlugin;
 impl Plugin for ShotRestorePlugin {
     fn build(&self, app: &mut App) {
         add_load_clock(app);
-        app.init_resource::<FlyPlacements>()
+        app.add_message::<TimeChanged>()
+            .init_resource::<FlyPlacements>()
             .add_message::<RegionRequested>()
             .add_systems(
                 PreUpdate,
@@ -1060,7 +1063,7 @@ pub struct HeldCamera {
 /// The worlds a repro writes.
 #[derive(SystemParam)]
 struct RestoreWorlds<'w> {
-    time: ResMut<'w, GlobeTime>,
+    time: GlobeTimeWriter<'w>,
     flight: ResMut<'w, GlobeFlightState>,
     look: ResMut<'w, GlobeLook>,
     globe_chase: ResMut<'w, GlobeChase>,
@@ -1097,7 +1100,9 @@ fn restore_shot(
             ) {
                 return;
             }
-            worlds.time.years = YearsBp(pose.era_years);
+            worlds
+                .time
+                .set(YearsBp(pose.era_years), TimeChangeCause::Restore);
             match (pose.world, &pose.region) {
                 (ShotWorld::Region, Some(region)) => {
                     let spec = region.spec();
@@ -1786,7 +1791,7 @@ mod tests {
             let _ = std::fs::remove_dir_all(&dir);
             let (mut app, _) = globe_app(true);
             app.insert_resource(ShotFolder(Some(dir.clone())));
-            app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(66.0e6);
+            app.insert_resource(GlobeTime::at(YearsBp(66.0e6)));
             app.update();
             app.update();
             let screenshots = |app: &mut App| {
@@ -1871,7 +1876,7 @@ mod tests {
             // A shot mid-turn: the chase camera's glide still swinging, so the camera is not
             // where the chase wants it; the repro must restore the camera, not re-derive it.
             let (mut app, entity) = globe_app(false);
-            app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(250.0e6);
+            app.insert_resource(GlobeTime::at(YearsBp(250.0e6)));
             let mut flight = GlobeFlight::start(-22.0, -18.0);
             flight.altitude_km = 3_000.0;
             app.world_mut().resource_mut::<GlobeFlightState>().0 = flight;
@@ -1933,7 +1938,7 @@ mod tests {
                 .insert_resource(ShotRestore::new(pose.clone()));
             app.update();
             assert!(!app.world().resource::<ShotRestore>().placed());
-            assert_eq!(app.world().resource::<GlobeTime>().years, YearsBp(0.0));
+            assert_eq!(app.world().resource::<GlobeTime>().years(), YearsBp(0.0));
             *app.world_mut().resource_mut::<GlobeRenderStatus>() =
                 GlobeRenderStatus::Interactive { first_frame: 1 };
             for _ in 0..30 {
@@ -1941,7 +1946,10 @@ mod tests {
                 let restored = app.world().resource::<ShotRestore>().placed();
                 assert!(restored);
                 // Same era, same fly, same drag offset.
-                assert_eq!(app.world().resource::<GlobeTime>().years, YearsBp(250.0e6));
+                assert_eq!(
+                    app.world().resource::<GlobeTime>().years(),
+                    YearsBp(250.0e6)
+                );
                 let f = app.world().resource::<GlobeFlightState>().0;
                 assert_eq!(f.dir.to_array(), pose.globe.dir);
                 assert_eq!(f.heading.to_array(), pose.globe.heading);
@@ -2036,7 +2044,7 @@ mod tests {
             );
             assert_eq!(*app.world().resource::<FlyState>(), saved.fly());
             assert_eq!(
-                app.world().resource::<GlobeTime>().years,
+                app.world().resource::<GlobeTime>().years(),
                 YearsBp(pose.era_years)
             );
             let held = *app.world().resource::<HeldCamera>();

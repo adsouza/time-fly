@@ -1,6 +1,6 @@
 //! The scrub benchmark (`--scrub-bench`, web `?scrub-bench`).
 //!
-//! After the first interactive frame and a short settle, it drives [`GlobeTime`] through a
+//! After the first interactive frame and a short settle, it drives [`GlobeTime`](crate::time::GlobeTime) through a
 //! deterministic full-range scrub in each direction ([`scrub_schedule`]: [`SCRUB_SECS`] from the
 //! present to 540 Ma, then back), crossing the bridge both ways, and records every frame time.
 //! It then logs one plain-text block (session, adapter, OS, resolution, bake, cold load, memory,
@@ -51,7 +51,7 @@ use crate::diagnostics::{FirstInteractiveFrame, SessionInfo};
 use crate::globe::GlobeRenderStatus;
 use crate::hydro::HydroPassFinished;
 use crate::terrain::NoiseQuality;
-use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
+use crate::time::{GlobeTimeWriter, TimeChangeCause};
 
 /// Seconds per scrub direction.
 pub const SCRUB_SECS: f64 = 20.0;
@@ -521,8 +521,7 @@ fn drive_scrub_bench(
     mut bench: ResMut<ScrubBench>,
     real: Res<Time<Real>>,
     mut first: MessageReader<FirstInteractiveFrame>,
-    mut time: ResMut<GlobeTime>,
-    mut changes: MessageWriter<TimeChanged>,
+    mut time: GlobeTimeWriter,
     session: Option<Res<SessionInfo>>,
     noise: Option<Res<NoiseQuality>>,
     data: Option<Res<GlobeData>>,
@@ -611,7 +610,7 @@ fn drive_scrub_bench(
             }
             // This frame's time belongs to the age shown since the last frame.
             let frame_ms = real.delta_secs() * 1000.0;
-            let shown = time.years.0;
+            let shown = time.years().0;
             let in_bridge = (BRIDGE_YEARS.0..=BRIDGE_YEARS.1).contains(&shown);
             let footprint = memory::footprint_now();
             if in_bridge {
@@ -639,15 +638,7 @@ fn drive_scrub_bench(
                 return;
             }
             let to = scrub_schedule(elapsed);
-            let from = time.years;
-            if to != from {
-                time.years = to;
-                changes.write(TimeChanged {
-                    from,
-                    to,
-                    cause: TimeChangeCause::Bench,
-                });
-            }
+            time.set(to, TimeChangeCause::Bench);
         }
         Phase::Done => {}
     }
@@ -930,6 +921,7 @@ pub(crate) use crate::diagnostics::memory;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::time::{GlobeTime, TimeChanged};
 
     #[test]
     fn a_summary_file_is_written_only_when_a_folder_is_given() {

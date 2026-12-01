@@ -484,7 +484,7 @@ fn update_cloud(
     let (era, biome) = match (&world.sky, in_region) {
         (Some(sky), true) => (sky.era, sky.biome),
         _ => (
-            vegetation_era(world.time.as_ref().map_or(YearsBp(0.0), |t| t.years)),
+            vegetation_era(world.time.as_ref().map_or(YearsBp(0.0), |t| t.years())),
             GLOBE_TINT_BIOME,
         ),
     };

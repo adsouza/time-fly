@@ -1,3 +1,4 @@
+use crate::time::TimeChanged;
 use bevy::math::{DVec3, Vec2};
 use timefly_core::flight::altitudes::{
     CLOUD_TOP_KM, DIVE_ALTITUDE_KM, HOP_ALTITUDE_M, REGION_EMERGE_TO_M,

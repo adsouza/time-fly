@@ -286,7 +286,7 @@ pub(crate) fn update_fly_place(
         Some(Altitude::Kilometres(_)) => Some(globe_place(
             &flight.0,
             look.offset_deg,
-            time.map_or(YearsBp(0.0), |t| t.years),
+            time.map_or(YearsBp(0.0), |t| t.years()),
         )),
         None => None,
     };
@@ -454,7 +454,7 @@ mod tests {
             "({x}, {y})"
         );
         // A deep era: the same place in that era's frame, labelled.
-        app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(250.0e6);
+        app.insert_resource(GlobeTime::at(YearsBp(250.0e6)));
         app.update();
         app.update();
         assert_eq!(readout(&mut app).0, "22.87° N  71.42° E (then)");

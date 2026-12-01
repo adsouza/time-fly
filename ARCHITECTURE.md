@@ -59,6 +59,15 @@ These come from the design spec (§19 and §20) and are followed throughout:
   pure function, write the result. For example, navigation's decision is
   `region::navigate::phase::step_nav`, a pure function of one frame's inputs, and
   `region::navigate` is the shell around it.
+  For example, an opaque hop placement requests a throttle reset. The shell applies it to
+  the input resources before placing the fly. The core can cache immutable, compiled-in data:
+  `hydrology::levels::shipped_lake_levels` parses the same shipped bytes once, independently
+  of the clock, caller and order of queries.
+- **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,
+  which updates the age and emits one `TimeChanged` in the same system call. Readers such
+  as the slider use `GlobeTime` directly. A separate read model serves a different question:
+  the speed HUD reads `MeasuredSpeeds`, derived from successive flight samples so that it
+  shows actual motion during strafing, scrolling and automatic flight.
 - **A world is a function.** A region is fully determined by its position on the crust, its era
   and a seed. Nothing generated is saved, and overlapping regions agree texel for texel because
   every texel is a pure function of its direction, the era's field and the seed.

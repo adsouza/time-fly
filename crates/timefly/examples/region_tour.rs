@@ -236,7 +236,7 @@ use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, WIREFRAME_KEY,
     ground_under_m,
 };
-use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
+use timefly::time::{GlobeTime, GlobeTimeWriter, OLDER_KEY, TimeChangeCause, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
     HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotRestore, ShotTarget, load_shot,
 };
@@ -650,7 +650,7 @@ fn log_flight(label: &str, fly: &FlyState, region: Option<&ActiveRegion>, time: 
         z_m = fly.pos_m.z,
         ground_m = ground,
         pitch_deg = fly.pitch.to_degrees(),
-        years = time.years.0,
+        years = time.years().0,
         snapshot_years = region.map(|r| r.grid.spec.snapshot.0),
         "region tour flight"
     );
@@ -1582,7 +1582,7 @@ fn log_dive(label: &str, nav: &Navigation, fly: &FlyState, flight: &GlobeFlight,
         region_y_m = fly.pos_m.y,
         region_z_m = fly.pos_m.z,
         region_yaw = fly.yaw,
-        years = time.years.0,
+        years = time.years().0,
         "region tour dive"
     );
 }
@@ -1602,7 +1602,7 @@ fn dive_tour(
         Res<FlyState>,
         ResMut<GlobeFlightState>,
         ResMut<GlobeLook>,
-        ResMut<GlobeTime>,
+        GlobeTimeWriter,
     ),
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
@@ -1636,7 +1636,7 @@ fn dive_tour(
         DiveStep::Above => {
             // Held over the place, just above the cloud, until the shot is taken.
             let r = dive.region;
-            time.years = YearsBp(r.years);
+            time.set(YearsBp(r.years), TimeChangeCause::Capture);
             flight.0 = GlobeFlight {
                 altitude_km: CLOUD_TOP_KM + ABOVE_CLOUD_KM,
                 ..GlobeFlight::start(r.lat_deg, r.lon_deg)
@@ -1798,11 +1798,7 @@ fn shot_tour(
     held: Option<Res<HeldCamera>>,
     last_shot: Res<LastShot>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
-    mut globe: (
-        ResMut<GlobeTime>,
-        ResMut<GlobeFlightState>,
-        ResMut<GlobeLook>,
-    ),
+    mut globe: (GlobeTimeWriter, ResMut<GlobeFlightState>, ResMut<GlobeLook>),
     seen: (Res<FlyPose>, Query<&Transform, With<GlobeCamera>>),
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
@@ -1827,7 +1823,7 @@ fn shot_tour(
                     );
                     if interactive {
                         let (time, flight, look) = &mut globe;
-                        time.years = YearsBp(years);
+                        time.set(YearsBp(years), TimeChangeCause::Capture);
                         let mut f = GlobeFlight::start(lat, lon);
                         f.altitude_km = km.max(GLOBE_MIN_ALTITUDE_KM);
                         let east = f.heading.cross(f.dir).normalize();

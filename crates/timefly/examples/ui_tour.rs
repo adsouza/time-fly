@@ -29,7 +29,7 @@ use timefly::bench::frame_time_stats;
 use timefly::diagnostics::{self, FirstInteractiveFrame};
 use timefly::globe::{GlobeCamera, GlobeRenderStatus};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
-use timefly::time::GlobeTime;
+use timefly::time::{GlobeTimeWriter, TimeChangeCause};
 use timefly::ui::credits::CreditsOpen;
 use timefly::ui::slider::UiIdle;
 use timefly_core::deep_time::YearsBp;
@@ -210,7 +210,7 @@ fn tour(
     mut first: MessageReader<FirstInteractiveFrame>,
     real: Res<Time<Real>>,
     mut commands: Commands,
-    mut time: ResMut<GlobeTime>,
+    mut time: GlobeTimeWriter,
     mut flight: ResMut<GlobeFlightState>,
     mut look: ResMut<GlobeLook>,
     mut credits: ResMut<CreditsOpen>,
@@ -284,9 +284,7 @@ fn tour(
     if look.offset_deg != shot.look_deg {
         look.offset_deg = shot.look_deg;
     }
-    if time.years.0 != shot.years {
-        time.years = YearsBp(shot.years);
-    }
+    time.set(YearsBp(shot.years), TimeChangeCause::Capture);
     if credits.0 != shot.credits {
         credits.0 = shot.credits;
     }

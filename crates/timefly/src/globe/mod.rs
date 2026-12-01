@@ -779,7 +779,7 @@ fn update_globe_view(
     mut changes: MessageWriter<FrameSelectionChanged>,
     context: Option<ResMut<DiagnosticsContext>>,
 ) {
-    let age_myr = time.years.myr();
+    let age_myr = time.years().myr();
     if scene.applied_age_myr == Some(age_myr) && scene.applied_debug == debug.0 {
         return;
     }

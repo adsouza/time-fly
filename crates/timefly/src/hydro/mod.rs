@@ -386,7 +386,7 @@ fn prefetch_settled_era(
         return;
     };
     let now_s = clock.elapsed_s;
-    let snapshot = nearest_snapshot(time.years);
+    let snapshot = nearest_snapshot(time.years());
     let since_s = match settle.0 {
         Some((s, since_s)) if s == snapshot => since_s,
         _ => {

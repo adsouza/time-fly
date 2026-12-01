@@ -82,7 +82,7 @@ use crate::region::{
 use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
-use crate::time::GlobeTime;
+use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
 use crate::ui::measured_speed::FlyPlacements;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
@@ -551,7 +551,8 @@ pub struct RegionBenchPlugin(pub RegionBenchConfig);
 
 impl Plugin for RegionBenchPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(RegionBench::new(self.0.clone()))
+        app.add_message::<TimeChanged>()
+            .insert_resource(RegionBench::new(self.0.clone()))
             .add_systems(Startup, |tiles: Option<ResMut<PlantTiles>>| {
                 if let Some(mut tiles) = tiles {
                     tiles.record_placement_times();
@@ -909,7 +910,7 @@ impl Game<'_, '_> {
 /// What the bench changes.
 #[derive(SystemParam)]
 struct Controls<'w> {
-    time: Option<ResMut<'w, GlobeTime>>,
+    time: Option<GlobeTimeWriter<'w>>,
     fly: Option<ResMut<'w, FlyState>>,
     flight: Option<ResMut<'w, GlobeFlightState>>,
     placements: Option<ResMut<'w, FlyPlacements>>,
@@ -922,7 +923,7 @@ impl Controls<'_> {
     fn enter(&mut self, region: &BenchRegion) {
         let request = launch_request(&region.arg);
         if let Some(time) = self.time.as_mut() {
-            time.years = YearsBp(region.arg.years);
+            time.set(YearsBp(region.arg.years), TimeChangeCause::Bench);
         }
         info!(
             region = region.name,
