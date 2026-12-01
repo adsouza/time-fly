@@ -279,7 +279,8 @@ def test_an_endorheic_lake_seeds_routing_and_is_terminal():
     assert float(acc.q[rim]) == 5.0
 
 
-def test_a_bed_fragment_joins_its_table_lake():
+@pytest.mark.parametrize("surface", [3.0, 15.0])
+def test_a_bed_fragment_joins_its_table_lake(surface):
     # Task 11f, mirroring lakes.rs's a_bed_fragment_joins_an_endorheic_lake_which_stays_terminal:
     # a mapped lake baked at the bed (3 m) beside the endorheic lake's footprint joins it.
     g, e = _deep_bowl()
@@ -295,7 +296,7 @@ def test_a_bed_fragment_joins_its_table_lake():
 
     _, plain = run({})
     (before,) = plain.lakes
-    r, acc = run({slope: (1, 3.0)})
+    r, acc = run({slope: (1, surface)})
     # The hazard: the slope is off the lake's basin and footprint, its surface far below.
     assert r.basin_of[slope] == hydro_ref.NO_BASIN and slope not in before.footprint
     (lake,) = acc.lakes

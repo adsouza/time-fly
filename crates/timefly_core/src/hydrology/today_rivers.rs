@@ -1000,7 +1000,7 @@ fn lake_surface_near(
 
 /// The lake level table's lakes as mapped lakes: each table point's map id and its table level,
 /// sorted by id ([`super::levels`]). A course reads such a lake at its table level, as the pass
-/// fills it: the map's own baked surface can be its bed's (Baikal's reads −328 m).
+/// fills it, including when a source supplies its own mapped surfaces.
 pub(crate) fn table_surfaces<S: NodeSource>(
     levels: &[super::levels::LakeLevel],
     source: &S,

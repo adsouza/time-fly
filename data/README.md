@@ -11,7 +11,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Terrain and bathymetry (region worlds) | ETOPO 2022 60″ surface, NOAA NCEI; see [Region tiles](#region-tiles-etopo-2022-and-köppen-geiger) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | M2 Task 1 (`timefly_bake.etopo`, `tiles`) |
 | Climate classes (region worlds) | Köppen-Geiger 1991–2020, Beck et al. (2023); see [Region tiles](#region-tiles-etopo-2022-and-köppen-geiger) | CC BY 4.0 | M2 Task 1 (`timefly_bake.koppen`) |
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
-| Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
+| Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Today's major river courses (rivers, recent eras) | Natural Earth 1:10m rivers + lake centerlines 5.1.2; see [Today's river courses](#todays-river-courses-natural-earth) | Public domain | Rivers and lakes Task 11b (`timefly_bake.rivers_today`) |
 | Ridged steps into today's courses (rivers, recent eras) | Derived from the region tiles (ETOPO 2022 60″) and the river courses above; see [Ridged steps](#ridged-steps-into-todays-courses) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | Rivers and lakes Task 11g (`timefly --bake-ridged-steps`) |
 | Cultural chronology | `data/culture/civilizations.csv` | TBD | Milestone 5 import |
@@ -375,12 +375,30 @@ through, and one standing above its mapped surface drops to it.
 (`timefly_bake.lakemap`) reads the shapefile straight from the zip with its own small reader,
 keeps the lakes (`Lake`, `Alkaline Lake`; reservoirs are dropped, since dams are not in the
 terrain and the game spans the past), rasterises them at cell centres onto a 3′ equirectangular
-grid (7,200 × 3,600, row 0 north; islands are holes) and gives each lake the median of the ETOPO
-2022 60″ surface cells whose centres lie inside it. Lakes that hold no 3′ cell are left out:
-1,059 lakes, 54,152 cells, a 74,562-byte file (row run-lengths; the format is in the module's
-docstring, and `timefly_core::hydrology::lakemap` decodes it). Levels read: Titicaca 3,808.5 m,
-Victoria 1,133 m, the Great Salt Lake 1,278 m, the Dead Sea −427 m (the 10 km overview reads
-about −276 m there), Tanganyika 770 m, Malawi 474.5 m, Issyk-Kul 1,606.5 m.
+grid (7,200 × 3,600, row 0 north, islands are holes). The shipped map holds 1,059 lakes in
+54,152 cells and occupies 74,562 bytes. The shores and binary format are the same as the
+previous bake. The surface level occupies four bytes per lake.
+
+The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
+feature ID, HydroLAKES parent ID and elevation for 841 matched features (16,221 bytes).
+`lake_levels.json` overrides a lake and bays sharing its parent. For example, Whitefish Bay
+and Lake Superior both stand at 183.4 m. The 218 unmatched footprints keep their previous
+ETOPO 60″ median estimates. The HydroLAKES v1.0 Dead Sea elevation (−415 m) refers to the
+source dataset's epoch. Titicaca reads 3,815 m and Baikal uses the cited override of 455.5 m.
+
+To regenerate the lookup, obtain the HydroLAKES v1.0 polygon shapefile zip (820,295,132 bytes,
+SHA-256 `9ef63498569dd7ccd0b8d8852da026e009a75f42d293f00e483f3b9fcfe8e1f9`) in temporary
+storage. From `tools/bake`, run `uv run --with shapely==2.2.0 python -m timefly_bake.lake_surfaces
+<ne_10m_lakes.zip> <HydroLAKES_polys_v10_shp.zip> ../../data/hydrology/hydrolakes_surfaces.csv`
+as one command. The extractor streams the SHP and DBF from the archive. Delete the archive
+after extraction. The normal lake bake uses the lookup and the game embeds only the baked map.
+
+The largest overlapping source polygon supplies the elevation when it covers more than half
+the Natural Earth footprint, or at least 10% with a matching name. If the lake is split across
+several source polygons, their combined coverage must exceed half at elevations within 2 m of
+the largest contributor. The v1.0 elevation field mainly uses the most frequent EarthEnv-DEM90
+elevation within each lake. Source and licence: Messager et al. (2016), CC BY 4.0.
+[HydroLAKES data and technical documentation](https://www.hydrosheds.org/products/hydrolakes).
 
 At the present-day snapshot the pass takes every lake from this map (Task 8b round 2): each
 mapped lake at its baked surface over its own lattice nodes, the lake level table's lakes at

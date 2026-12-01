@@ -114,9 +114,9 @@ Shots: `render-caspian.jpg` (20 km: HUD 19,972 m = 20,000 − 28) and
 
 ### 7. The Dead Sea, Titicaca, the Great Salt Lake and Victoria
 
-Levels from the reality check (`--hydro-check`, this task's run): the Dead Sea −427.0 m,
-Titicaca 3,808.5 m, the Great Salt Lake 1,278.0 m, Victoria 1,133.0 m, each the lake map's
-fine surface, off by 0.0 m (5 m allowed).
+The HydroLAKES bake gives the Dead Sea −415 m, Titicaca 3,815 m, the Great Salt Lake
+1,282 m and Victoria 1,134 m. The present-day reality check reads each at its baked
+surface (5 m allowed).
 
 1. `--region=31.5,35.5,0`, `--region=-15.8,-69.4,0`, `--region=41.1,-112.5,0` and
    `--region=-1,33,0`, each a few hundred metres to 2 km above the water.
@@ -124,8 +124,7 @@ fine surface, off by 0.0 m (5 m allowed).
 - [ ] Each lake stands at its level (the HUD over the water reads your height above it plus the
       level) with a natural shore, and no water wall at a lattice line.
 
-Shots: `render-dead-sea.jpg` (400 m: HUD −27 m = −427 + 400) and `render-titicaca.jpg`
-(2 km: HUD 5,808 m = 3,808 + 2,000).
+Current shots: [Dead Sea, 400 m](defects/surface-dead-sea.jpg) and [Titicaca, 2 km](defects/surface-titicaca.jpg).
 
 ### 8. A slider change in a region
 

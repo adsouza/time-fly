@@ -900,7 +900,7 @@ pub fn expected_level(lake: &LakePoint) -> Option<(f32, &'static str)> {
     }) {
         return Some((t.level_m, "the lake level table"));
     }
-    id.map(|id| (map.level(id), "the lake map's fine surface"))
+    id.map(|id| (map.level(id), "the baked lake surface"))
 }
 
 /// Judges a lake point: the pass's lake there ([`EraHydrology::lake_tap`]) and every pass lake
@@ -1629,7 +1629,8 @@ pub fn hydro_check(
     pass &= arid.pass;
     lines.push(arid.line);
     // Task 11g: no tributary drains into a burnt course across a ridge.
-    let ridged = judge_ridged_joins(hydro, &FineTerrain::open(root)?);
+    let fine = FineTerrain::open(root)?;
+    let ridged = judge_ridged_joins(hydro, &fine);
     pass &= ridged.pass;
     lines.push(ridged.line);
     lines.extend(ridged.details);
@@ -1647,7 +1648,7 @@ pub fn hydro_check(
     lines.extend(course_step_lines(&hydro.lattice, &steps, &names));
     // Informative (Task 11d fix round 5): the lake map's surfaces against their shores.
     let map = shipped_lake_map();
-    let shore_height = |lat: f64, lon: f64| field.sample_overview(dir_render(lat, lon)).elevation_m;
+    let shore_height = |lat: f64, lon: f64| fine.at(dir(lat, lon));
     // The pass's lakes holding the map lake's nodes (Task 11g: not those whose exit lies in it;
     // Baikal's exit, its Angara outlet, can lie a node off the map's footprint).
     let game_lakes = |id: u16| -> String {
@@ -1676,6 +1677,9 @@ pub fn hydro_check(
         &stands_at,
         &game_lakes,
     ));
+    if let Some(error) = fine.error() {
+        return Err(format!("shoreline terrain: {error}"));
+    }
     // Every lake, one line each (Task 11d fix round 2): for diffing lakes between runs.
     let tsv = out_dir.join("hydro-check-lakes.tsv");
     fs::write(&tsv, lakes_tsv(hydro)).map_err(|e| format!("{}: {e}", tsv.display()))?;
@@ -1820,10 +1824,6 @@ pub fn table_lake_levels(
             (by_id[0].0, f64::from(lake(best.1).1))
         })
         .collect()
-}
-
-fn dir_render(lat: f64, lon: f64) -> RenderDir {
-    geo_to_render(latlon_to_geo(lat, lon))
 }
 
 /// Informative (Task 11d fix round 5), never a failure: the lake map's lakes whose surface
@@ -2142,7 +2142,7 @@ mod tests {
         assert_eq!(from, "the lake level table");
         for lake in &s.lakes[1..5] {
             let (level, from) = expected_level(lake).unwrap_or_else(|| panic!("{lake:?}"));
-            assert_eq!(from, "the lake map's fine surface", "{lake:?}");
+            assert_eq!(from, "the baked lake surface", "{lake:?}");
             assert!(level.is_finite());
         }
         let names: Vec<&str> = s.outlets.iter().map(|o| o.name.as_str()).collect();
@@ -2302,16 +2302,16 @@ mod tests {
                 })
                 .expect("Baikal is named")
         };
-        assert!(baikal(&|_| None).ends_with("FLAGGED"));
+        assert!(baikal(&|_| None).ends_with(" - ok"));
         let joined = baikal(&|id| (id == baikal_id).then_some(455.5));
         assert!(joined.ends_with(" - ok"), "{joined}");
         assert!(
-            joined.contains("baked -328.0 m, stands at the table's 455.5 m"),
+            joined.contains("baked 455.5 m, stands at the table's 455.5 m"),
             "{joined}"
         );
     }
 
-    /// Task 11f: the map bakes Michigan, Huron and Erie at their bed (and their fragments were
+    /// The original ETOPO map baked Michigan, Huron and Erie at their bed (their fragments were
     /// separate data lakes there); the lake bar reads each at its table level, at a point far
     /// from its table point in its own map lake, where the fragments lay.
     #[test]
@@ -2342,14 +2342,10 @@ mod tests {
                     .all(|t| km_between(dir(t.lat, t.lon), at) > TABLE_LAKE_KM),
                 "{p:?}"
             );
-            // The hazard: the point's map lake is the table lake's own, baked far below it.
+            // The offline override reaches this part of the same mapped lake.
             let id = map.lake_at(p.lat, p.lon).expect("in a map lake");
             assert_eq!(map.lake_at(t.lat, t.lon), Some(id), "{p:?}");
-            assert!(
-                f64::from(t.level_m - map.level(id)) > LAKE_TOLERANCE_M,
-                "{p:?}: baked {}",
-                map.level(id)
-            );
+            assert_eq!(map.level(id), t.level_m, "{p:?}");
         }
         // The bar and the audit judge the whole map lake: a bed fragment beside the table lake
         // (Michigan's, at 96.4 m, the pass's lake 376 before Task 11f) fails it.

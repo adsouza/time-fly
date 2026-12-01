@@ -1,8 +1,7 @@
 //! The present-day lake map (rivers Task 8b, owner ruling 2026-11-25 "check against today"):
 //! Natural Earth 1:10m lakes, reservoirs dropped, rasterised at cell centres onto a 3′
-//! equirectangular grid, with each lake's surface level from the median of the ETOPO 2022 60″
-//! cells inside it. Baked by `tools/bake` (`timefly_bake.lakemap`, whose docstring gives the
-//! format) to `data/hydrology/lake_map.bin` and compiled in; Task 11's Python reads the same file.
+//! equirectangular grid. Surface elevations come from the cited lake table, the compact
+//! HydroLAKES match table, or ETOPO for unmatched lakes. Only the resulting map is compiled in.
 //!
 //! The pass reads it through [`NodeSource::mapped_surface_m`](super::NodeSource), only where the
 //! terrain is today's ([`NodeSource::data_lakes`](super::NodeSource)).
@@ -241,21 +240,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_shipped_map_holds_todays_lakes_at_their_fine_surface() {
+    fn the_shipped_map_holds_todays_lakes_at_their_baked_surface() {
         let map = shipped_lake_map();
         assert!(LAKE_MAP.len() <= 512 * 1024, "{} bytes", LAKE_MAP.len());
         assert!(map.lakes() > 1000, "{} lakes", map.lakes());
         // Titicaca, Victoria and the Great Salt Lake; the fine data's level at each.
         for (lat, lon, level) in [
-            (-15.8, -69.4, 3812.0),
-            (-1.0, 33.0, 1133.0),
-            (41.1, -112.5, 1278.0),
+            (-15.8, -69.4, 3815.0),
+            (-1.0, 33.0, 1134.0),
+            (41.1, -112.5, 1282.0),
             // The Dead Sea at the fine surface, not the 10 km overview's -276 m.
-            (31.5, 35.5, -427.0),
+            (31.5, 35.5, -415.0),
+            (53.5, 108.0, 455.5),
+            (46.65, -84.86, 183.4),
         ] {
             let got = map.level_at(lat, lon).expect("a lake there");
             assert!(
-                (got - level).abs() <= 5.0,
+                (got - level).abs() < 0.01,
                 "({lat}, {lon}): {got} vs {level}"
             );
         }

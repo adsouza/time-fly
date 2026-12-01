@@ -20,10 +20,10 @@
 //!   Q_in, outflow as above, evaporation Q_in − outflow, exit o, shore steps from F. Mapped
 //!   lakes follow the table's lakes in the lake list, in map id order. Open table lakes take
 //!   the new Q_in and outflow.
-//! Bed fragments (Task 11f): the map bakes the lakes ETOPO holds bathymetry for (Baikal, the
-//!   Great Lakes) at their bed, and the map's nodes outside a table lake's footprint were
+//! Mapped fragments (Task 11f): the original ETOPO map baked deep lakes (Baikal, the
+//!   Great Lakes) at their bed. Mapped nodes outside a table lake's footprint were
 //!   separate data lakes at that bed, taking the table lake's flow (Baikal's Angara end took
-//!   3,597 m³/s). A mapped lake joins table lake T when its surface stands below T's level and
+//!   3,597 m³/s). A mapped lake joins table lake T when its surface stands at or below T's level and
 //!   at least one of its F nodes touches T: lies in T's depression basin, or has a lattice
 //!   neighbour in T's footprint. Of several such T: the one most of its F nodes touch, then the
 //!   lower level, then the lower index. A joined lake makes no unit of its own; after the
@@ -365,7 +365,7 @@ impl Today {
             }
         }
         (0..self.tables.len())
-            .filter(|&k| touching[k] > 0 && surface < self.tables[k].1)
+            .filter(|&k| touching[k] > 0 && surface <= self.tables[k].1)
             .min_by(|&a, &b| {
                 touching[b]
                     .cmp(&touching[a])

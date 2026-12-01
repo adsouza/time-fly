@@ -66,7 +66,7 @@ fn hydro_check_runs_on_the_tiny_bake() {
         "lattice n = 64",
         "Beyer climate: true",
         "box tiny: relaxed 100.0% within 50 km, 1/1 links matched",
-        "lake Lake Victoria (-1, 33): level 1133.0 m, the lake map's fine surface 1133.0 m",
+        "lake Lake Victoria (-1, 33): level 1134.0 m, the baked lake surface 1134.0 m",
         "outlet tiny river: ",
         "passes 0.0 km from the equator",
         "ends in the ocean at (-0.90, -0.90)",

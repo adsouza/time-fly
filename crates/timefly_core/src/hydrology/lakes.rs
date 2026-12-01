@@ -2831,7 +2831,7 @@ mod tests {
         // In its basin above its level (columns 15..=17), baked at the bed (100 m).
         let in_basin = floor(DAM + 7..=DAM + 9);
         // Beside its footprint, off its basin: the rim and the node below it (the Angara's end of
-        // Baikal), baked at 60 m.
+        // Baikal), baked at the same surface as its surveyed parent.
         let beside = floor(DAM - 1..=DAM);
         // Not fragments: a lake above the table's level in its basin, and one below it far
         // downstream.
@@ -2839,7 +2839,7 @@ mod tests {
         let far = floor(2..=3);
         let mapped: Vec<(u32, f32)> = [
             (&in_basin, 100.0),
-            (&beside, 60.0),
+            (&beside, level),
             (&above, 200.0),
             (&far, 10.0),
         ]

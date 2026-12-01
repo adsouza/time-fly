@@ -677,7 +677,7 @@ def _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state
 def _joined_table(graph, routed, tables, lake_of, surface, footprint):
     """``today.rs``'s bed fragments rule: the table lake a mapped lake at ``surface`` over
     ``footprint`` joins, if any. ``tables`` is each table lake's ``(basin, level)``; it joins one
-    below whose level it stands and which one of its nodes touches (in the basin, or beside the
+    at or below whose level it stands and which one of its nodes touches (in the basin, or beside the
     footprint): the one most of its nodes touch, then the lower level, then the lower index."""
     touching = [0] * len(tables)
     for v in footprint:
@@ -687,7 +687,7 @@ def _joined_table(graph, routed, tables, lake_of, surface, footprint):
             touching[k] += 1
     best = None
     for k, (_, level) in enumerate(tables):
-        if touching[k] > 0 and surface < level:
+        if touching[k] > 0 and surface <= level:
             key = (-touching[k], level, k)
             if best is None or key < best[0]:
                 best = (key, k)

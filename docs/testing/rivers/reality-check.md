@@ -1374,3 +1374,25 @@ the previous lower-bed rule sent the entire Mississippi down the bayou. The sing
 successor now prefers a rank 0–7 continuation wherever both ranks compete.
 The Amazon measured 92.2% within 25 km. None of the 5,447 joining steps exceeded
 the 100 m ridge limit. Discharge and lake-level diagnostics retain their own flags.
+
+## HydroLAKES surface bake and shoreline audit, 2026-12-01
+
+The same 1,059 lake footprints and 54,152 wet cells now use the compact surface
+lookup documented in `data/README.md`. The bake changed 821 levels. Lake Baikal's
+baked level rose from −328 m to its surveyed 455.5 m. Whitefish Bay now shares Lake
+Superior's surveyed 183.4 m. All eight lake checks and all 22 outlet traces passed.
+The dependent river bake changed the orientation of seven course parts. The updated
+ridge check found zero over-limit climbs among 5,448 joins.
+
+The old shoreline audit sampled the 5′ overview. At the new levels it flagged 239
+lakes with a gap over 20 m. The updated audit samples the region terrain at the same
+3′ shoreline-ring centres. The Rust check and the independent Python check on the
+source DEM both flag 97. At the old levels the fine-resolution Python audit flags 37.
+The increase is visible because the comparison uses the same terrain on both bakes.
+A ring cell can sit several kilometres inland on a steep valley side. A flag measures
+that terrain gap and does not by itself establish a bad water elevation.
+
+Of the 218 footprints without a reliable match, one exceeds the fine-ring threshold.
+It is the unnamed two-cell lake at 61.88° N, 8.63° E. Its retained ETOPO level is
+498.8 m and the lowest sampled ring centre is 640.4 m. Reproduce the Python audit
+by adding `--audit` to the standard lake-map bake.

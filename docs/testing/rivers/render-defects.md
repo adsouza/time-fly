@@ -347,3 +347,14 @@ the 1,899 m uncarved terrain. The straight, shadowed terraces across the near
 valley are gone in the repeated 4,000 m view.
 
 [Andes before and after lowering the water](defects/andes-valley-level.jpg)
+
+## Lake surfaces, 2026-12-01
+
+Metal captures at 1280 × 720, fixed render scale 1 and full detail noise:
+
+| Lake and pose | Observation |
+|---|---|
+| [Baikal](defects/surface-baikal.jpg), 53.5° N, 108° E, 150 km | One continuous lake surface. Tan patches remain along the west shore. |
+| [Mega-Chad](defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 2 decision. |
+| [Dead Sea](defects/surface-dead-sea.jpg), 31.5° N, 35.5° E, 400 m | Continuous water at the camera. The hydro check reads −415 m, the HydroLAKES v1.0 value. |
+| [Titicaca](defects/surface-titicaca.jpg), 15.8° S, 69.4° W, 2 km | Continuous water at the camera. The hydro check reads 3,815 m. |

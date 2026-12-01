@@ -70,8 +70,10 @@ Present-day lakes for rivers
   Natural Earth, 1:10m physical vectors, lakes (version 5.0.0).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
   Terms: public domain.
-  Changes: reservoirs dropped, lakes rasterised to 3 arc-minutes, surface levels from
-  ETOPO 2022.
+  Changes: reservoirs dropped and lake footprints rasterised to 3 arc-minutes.
+  Surface elevations derived from HydroLAKES v1.0, Messager et al. (2016),
+  https://doi.org/10.1038/ncomms13603 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+  Cited lake levels override matched elevations. Unmatched lakes retain ETOPO 2022 estimates.
 
 Today's river courses for rivers
   Natural Earth, 1:10m physical vectors, rivers + lake centerlines (version 5.1.2).
