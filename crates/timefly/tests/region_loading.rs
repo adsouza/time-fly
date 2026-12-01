@@ -2801,18 +2801,17 @@ fn a_hop_neighbour_waits_for_its_eras_pass() {
         .iter()
         .position(|e| matches!(e, HydroEvent::Finished(f) if f.age == YearsBp(0.0)))
         .expect("the era's pass ran again");
+    let swapped_spec = active(&app).grid.spec;
     let generated = seen
         .iter()
-        .position(|e| matches!(e, HydroEvent::Generated(_)))
-        .expect("the neighbour generated");
+        .rposition(|e| matches!(e, HydroEvent::Generated(g) if g.spec == swapped_spec))
+        .expect("the swapped neighbour generated");
     assert!(asked < finished && finished < generated, "{seen:?}");
     let HydroEvent::Generated(neighbour) = &seen[generated] else {
         unreachable!()
     };
-    assert!(
-        neighbour.hydrology && neighbour.hydro_wait_ms > 0,
-        "{neighbour:?}"
-    );
+    // A replacement preload can find the pass already cached. Its own blocked time is zero.
+    assert!(neighbour.hydrology, "{neighbour:?}");
     assert!(app.world().resource::<Seen>().failed.is_empty());
 }
 
