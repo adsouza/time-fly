@@ -26,14 +26,14 @@ not fade out like the idle slider), above the slider block, centred.
 **Keyboard variant** (owner's wording):
 
 ```
-[←][→] Turn  [↑][↓] Pitch  [Shift][↑↓] Cruise  [Opt][↑↓] Climb  [Shift][←→] Strafe  [Space] Stop  [Drag] Look  [2×Click] Fly to  [Scroll] Climb*  [Bksp] Leave*
+[←][→] Turn  [↑][↓] Pitch  [Shift][↑↓] Cruise  [Opt][↑↓] Climb  [Shift][←→] Strafe  [Space] Stop  [Drag] Look  [2×Click] Fly to  [Scroll] Climb  [Bksp] Leave*
 ```
 
 - `[Opt]` reads `[Ctrl]` on Windows and Linux (the throttle keys' own platform check,
   `platform_is_mac()`), natively and in the browser.
 - `[Bksp]` reads `[Del]` on a Mac (what Mac keyboards print on that key).
-- `*` context entries: **Scroll / Climb** only on the globe; **Leave** only in a region (the two
-  never show together). Everything else always shows.
+- `*` context entry: **Leave** shows only in a region. Everything else always shows (scrolling
+  climbs on the globe and in regions alike, owner 2026-11-30).
 - Left off (owner): `Esc` credits, `F12` screenshot, and the `[` / `]` time-step keys (see the
   hint below).
 

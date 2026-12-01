@@ -108,6 +108,13 @@ The rule is one hook: navigation reports a "controls handed over" edge each fram
 throttle state zeroes on it. A fixture-style
 test drives each listed event and checks both throttles read zero after it.
 
+**Scroll wheel in regions too** (owner, 2026-11-30, for consistency): the wheel climbs and
+descends in a region exactly as on the globe — scrolling up descends, down climbs, each line
+`SCROLL_CLIMB_S_PER_LINE` (0.125 s) of a 1× climb at the current height, with the same coasting
+(`step_scroll`). It adds to the climb throttle for that frame and never changes the throttle's
+setting; the floor and the climb-out height apply as to the throttle. Scrolling over the UI (the
+time slider) still goes to the UI.
+
 **Scroll wheel and double-tap** (controller's call, builder check Q5): today `gather_intent`
 turns the wheel off while a vertical key is held, and cancels a destination on any non-zero key
 input. Both now key off **key presses**, not throttle values: a running climb throttle leaves the

@@ -220,3 +220,13 @@ Replaces Task 6's `1½×` multiples with absolute speeds (spec "HUD", Units/Whic
 - [ ] **Step 1:** Write the README controls as the spec's key table in the README's style (one line per key group; `Backspace` and `[`/`]`, `Esc`, `F12` unchanged).
 - [ ] **Step 2:** Update the module docs and the manual checks; grep for `Shift`, `boost`, `fast descent`, `Q`, `WASD`, `` `W` `` in `README.md`, `ARCHITECTURE.md`, `crates/timefly/src` docs and fix every stale mention (`rg -n "boost|fast descent|\bQ\b|WASD" README.md ARCHITECTURE.md crates/timefly/src`).
 - [ ] **Step 3: Gate and commit** `docs: throttle flight keys`.
+
+### Task 8: The scroll wheel climbs in regions too (owner, 2026-11-30)
+
+**Files:** `crates/timefly/src/flight_input/mod.rs` (scroll gating), `crates/timefly/src/fly_camera.rs` (apply `scroll_lines` as climb in the region step), tests in `flight_input/tests` and `fly_camera.rs`; README controls line ("Over the globe, scroll…" → everywhere), the key strip spec already updated.
+
+**Interfaces:** reuse `step_scroll` and `SCROLL_CLIMB_S_PER_LINE` (0.125, `globe_flight.rs`; move it to `flight_input` if both worlds need it). In the region, a scroll line is `SCROLL_CLIMB_S_PER_LINE` seconds of a 1× climb at `fly_speed(agl)` (scrolling up descends), added to the climb axis for the frame (the throttle's value unchanged), floored and subject to the ceiling and climb-out like the throttle. The gating stays: not over UI, not after a focus loss, not while the climb combo is held, not when Uncontrolled.
+
+- [ ] **Step 1: Failing tests:** `scrolling_down_climbs_in_a_region` (region app, flat ground 100 m up, throttles 0, one scroll line down → the fly rises by `0.125 × fly_speed(100)` within 5 %, after the coast settles); `scrolling_up_descends_in_a_region_and_stops_at_the_floor`; `scrolling_adds_to_the_climb_throttle_without_changing_it` (climb 1 + scroll down → faster climb that frame, `Throttles::climb()` still 1); `scrolling_over_the_slider_does_not_climb` (pointer over UI).
+- [ ] **Step 2: Run them to check they fail.** **Step 3: Implement.** **Step 4:** `cargo test --locked --workspace`. **Step 5:** gate, commit `feat: the scroll wheel climbs in regions too`.
+
