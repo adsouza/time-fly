@@ -241,9 +241,12 @@ A `RegionRequested` event runs one job at a time through these stages (`region/j
    compute pool. On the web it runs in time-boxed slices each frame, since there are no threads.
 
 The tile manifest, terrain overview and climate manifest load when the globe is ready. A
-transient failure allows the current job to use fallback data. A later request that needs the
-input can retry after two and eight load-clock seconds. Recovering the tile manifest also
-starts its dependent overview load.
+transient failure lets jobs use fallback data. The load retries in the background after two and
+eight load-clock seconds. No job waits on a retry: until it lands, the input counts as
+unavailable, so a deep era or a hop's preload is never held up. Recovering the tile manifest
+also starts its dependent overview load. A continental pass records the inputs it did without
+(the overview, the climate manifest, a climate grid). Once one of them loads, the cached pass is
+dropped, so the era's next region gets a pass on it, as a fresh session's would.
 
 `RegionGenerated` records inner-tile fallback, apron overview use, historical biome input and
 hydrology availability. `HydroPassFinished` records whether the pass used Beyer rainfall.
