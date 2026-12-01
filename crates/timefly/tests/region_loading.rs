@@ -2460,7 +2460,6 @@ fn an_unsupported_climate_manifest_stays_on_fallback_after_backoff() {
 #[test]
 fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     use timefly::hydro::climate::{ClimateGridCache, ClimateIndex};
-    use timefly::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
     let root = tiny_root();
     let manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("data/climate/manifest.json")).unwrap())
@@ -2503,10 +2502,6 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     app.world_mut().resource_mut::<LoadClock>().elapsed_s = timeout;
     run_until(&mut app, RegionState::InRegion);
     let degraded = (*active(&app).grid).clone();
-    assert!(
-        app.world().resource::<LoadClock>().elapsed_s - start
-            <= f64::from(HOLD_MAX_S - EXPECTED_GEN_S)
-    );
     assert!(
         warnings_naming("climate data unavailable for this grid")
             .iter()
@@ -2666,10 +2661,21 @@ fn a_pass_with_a_corrupt_climate_grid_leaves_other_passes_their_climate() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// Drops every [`HydroRequested`]: the era's pass never comes, so a region waits its whole
-/// [`timefly::hydro::HYDRO_WAIT_MAX_S`].
-fn drop_hydro_requests(mut requests: ResMut<bevy::ecs::message::Messages<HydroRequested>>) {
-    requests.clear();
+/// The era a region asked for the pass of, which starts its wait for it.
+#[derive(Resource, Default)]
+struct PassAskedFor(Option<YearsBp>);
+
+/// Drops every [`HydroRequested`], so the era's pass never comes and a region waits its whole
+/// [`timefly::hydro::HYDRO_WAIT_MAX_S`]; notes the era a region asked for.
+fn drop_and_note_hydro_requests(
+    mut requests: ResMut<bevy::ecs::message::Messages<HydroRequested>>,
+    mut asked: ResMut<PassAskedFor>,
+) {
+    for request in requests.drain() {
+        if request.purpose == HydroPurpose::Region {
+            asked.0 = Some(request.age);
+        }
+    }
 }
 
 /// Fix round 1, ruling R4-3: a stalled climate grid never pushes a region past the hop's hold.
@@ -2677,6 +2683,11 @@ fn drop_hydro_requests(mut requests: ResMut<bevy::ecs::message::Messages<HydroRe
 /// the climate fetch, started with the tiles, has timed out by the time the pass wait ends, so
 /// generation starts within `HOLD_MAX_S - EXPECTED_GEN_S` of the request. Before the fix the
 /// fetch started after the pass wait and added its own 20 s.
+///
+/// The load clock moves only when the test moves it (the review of #39: on a moving clock the
+/// frames' wall-time loads counted against the hold under CI load). Once the region waits for
+/// its pass, the clock goes to the end of that wait in one step; the region must then enter with
+/// no more load-clock time, which it cannot if the climate fetch began after the wait.
 #[test]
 fn a_stalled_climate_grid_fits_in_the_hops_hold() {
     use timefly::hydro::{HYDRO_WAIT_MAX_S, HydroSystems};
@@ -2693,31 +2704,26 @@ fn a_stalled_climate_grid_fits_in_the_hops_hold() {
     assert!(present.contains("bio_0ka"));
     let stalls = Stalls::default();
     stalls.lock().unwrap().push(present.clone().into());
-    let step = Duration::from_millis(50);
     let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |app| {
         add_hydro(app, true);
-        app.insert_resource(TimeUpdateStrategy::ManualDuration(step))
-            .add_systems(
-                Update,
-                drop_hydro_requests
-                    .after(RegionSystems)
-                    .before(HydroSystems),
-            );
+        frozen_load_clock(app);
+        app.init_resource::<PassAskedFor>().add_systems(
+            Update,
+            drop_and_note_hydro_requests
+                .after(RegionSystems)
+                .before(HydroSystems),
+        );
     });
     // The globe's own prefetch is for a deep era, which reads no climate grid.
     app.insert_resource(GlobeTime::at(YearsBp(1.0e6)));
     let clock = |app: &App| app.world().resource::<LoadClock>().elapsed_s;
     let start = clock(&app);
     request(&mut app, 0.0, 0.0, 21.0e3);
-    let deadline = Instant::now() + Duration::from_secs(60);
-    while state(&app) != RegionState::InRegion {
-        app.update();
-        assert!(
-            Instant::now() < deadline,
-            "no region after a minute of wall time"
-        );
-        std::thread::sleep(Duration::from_millis(5));
-    }
+    update_until(&mut app, "the region's wait for its pass", |app| {
+        app.world().resource::<PassAskedFor>().0 == Some(ka(21.0))
+    });
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s = start + HYDRO_WAIT_MAX_S;
+    run_until(&mut app, RegionState::InRegion);
     let took = clock(&app) - start;
     let region = generated(&app);
     println!("entered after {took:.1} s on the load clock: {region:?}");

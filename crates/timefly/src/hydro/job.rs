@@ -1259,6 +1259,55 @@ mod tests {
         }
     }
 
+    /// A running pass whose own task reports `Cancelled` leaves the era absent (a later request
+    /// may run it), never failed, and sends no failure. The review of #34 found the old test of
+    /// this arm could not reach it: a replaced task is polled by `poll_replaced` instead.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_cancelled_running_pass_leaves_its_era_absent() {
+        let inputs = tiny_inputs(
+            0.0,
+            LatticeSizes {
+                recent_n: 16,
+                deep_n: 8,
+            },
+        );
+        let age = inputs.age;
+        let flag = Arc::new(AtomicBool::new(true));
+        let cancelled = flag.clone();
+        let pool = bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let task = pool.spawn(async move { run_parallel(&inputs, &cancelled) });
+        let mut app = App::new();
+        app.init_resource::<LoadClock>()
+            .init_resource::<HydroCache>()
+            .add_message::<HydroPassFinished>()
+            .add_message::<HydroPassFailed>()
+            .insert_resource(HydroJob {
+                age,
+                started: Instant::now(),
+                stage: Stage::Running(Run::Task {
+                    task,
+                    cancel: CancelOnDrop(flag),
+                }),
+                missing: MissingInputs::default(),
+            })
+            .add_systems(Update, poll_hydro_run);
+        app.world_mut().resource_mut::<HydroCache>().running = Some(RunningPass {
+            age,
+            purpose: HydroPurpose::Region,
+        });
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while app.world().contains_resource::<HydroJob>() {
+            app.update();
+            assert!(std::time::Instant::now() < deadline, "the task never ended");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let cache = app.world().resource::<HydroCache>();
+        assert_eq!(cache.status(age), crate::hydro::HydroStatus::Absent);
+        assert!(cache.running().is_none());
+        assert_eq!(app.world().resource::<Messages<HydroPassFailed>>().len(), 0);
+    }
+
     /// A cancelled run samples nothing more: each block checks the flag before sampling.
     #[test]
     fn a_cancelled_task_stops_before_sampling() {

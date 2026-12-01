@@ -580,7 +580,7 @@ fn fail(
 ) {
     commands.remove_resource::<RegionJob>();
     if purpose == RequestPurpose::Neighbour {
-        warn!(error = %why, "neighbour preload failed; the region stays");
+        // Logged once, by the event's own logger.
         preload_failed.write(RegionPreloadFailed { reason: why });
         return;
     }

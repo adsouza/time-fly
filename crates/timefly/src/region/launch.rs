@@ -75,15 +75,24 @@ mod tests {
     fn launch_request_waits_for_the_interactive_globe_and_is_sent_once() {
         #[derive(Resource, Default)]
         struct Sent(usize);
+        #[derive(Resource, Default)]
+        struct Changes(Vec<crate::time::TimeChanged>);
         let mut app = App::new();
         app.add_message::<RegionRequested>()
             .init_resource::<GlobeTime>()
             .init_resource::<Sent>()
+            .init_resource::<Changes>()
             .insert_resource(GlobeRenderStatus::LoadingData)
             .add_systems(
                 Last,
                 |mut sent: ResMut<Sent>, mut r: MessageReader<RegionRequested>| {
                     sent.0 += r.read().count();
+                },
+            )
+            .add_systems(
+                Last,
+                |mut seen: ResMut<Changes>, mut r: MessageReader<crate::time::TimeChanged>| {
+                    seen.0.extend(r.read().copied());
                 },
             )
             .insert_resource(LaunchRegion(RegionArg {
@@ -115,6 +124,15 @@ mod tests {
         assert_eq!(
             app.world().resource::<GlobeTime>().years(),
             YearsBp(21_000.0)
+        );
+        // Through the central writer: one change, named as the launch's.
+        assert_eq!(
+            app.world().resource::<Changes>().0,
+            [crate::time::TimeChanged {
+                from: YearsBp(0.0),
+                to: YearsBp(21_000.0),
+                cause: TimeChangeCause::Launch,
+            }]
         );
     }
 

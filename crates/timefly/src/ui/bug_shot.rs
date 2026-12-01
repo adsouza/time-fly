@@ -1933,9 +1933,18 @@ mod tests {
                 serde_json::from_str(&serde_json::to_string(&pose).unwrap()).unwrap();
 
             // A fresh game: nothing happens until the globe is interactive.
+            #[derive(Resource, Default)]
+            struct Changes(Vec<crate::time::TimeChanged>);
             let (mut app, entity) = globe_app(false);
             app.insert_resource(GlobeRenderStatus::PreparingGpu)
-                .insert_resource(ShotRestore::new(pose.clone()));
+                .insert_resource(ShotRestore::new(pose.clone()))
+                .init_resource::<Changes>()
+                .add_systems(
+                    Last,
+                    |mut seen: ResMut<Changes>, mut r: MessageReader<crate::time::TimeChanged>| {
+                        seen.0.extend(r.read().copied());
+                    },
+                );
             app.update();
             assert!(!app.world().resource::<ShotRestore>().placed());
             assert_eq!(app.world().resource::<GlobeTime>().years(), YearsBp(0.0));
@@ -1973,6 +1982,15 @@ mod tests {
                 assert_eq!(p.heading_deg, pose.heading_deg);
                 assert_eq!(p.look_pitch_deg, pose.look_pitch_deg);
             }
+            // Through the central writer: one change, named as the restore's.
+            assert_eq!(
+                app.world().resource::<Changes>().0,
+                [crate::time::TimeChanged {
+                    from: YearsBp(0.0),
+                    to: YearsBp(250.0e6),
+                    cause: crate::time::TimeChangeCause::Restore,
+                }]
+            );
             // The first key lets the chase take over again (F12 does not).
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()

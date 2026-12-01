@@ -226,6 +226,43 @@ mod tests {
         }
     }
 
+    /// A failed neighbour preload logs once, at `warn`, with the error's cleaned text: never its
+    /// debug form, which names the absolute asset path (the session log goes into bug reports).
+    /// A request the job would not take is routine: `info`.
+    #[test]
+    fn a_failed_preload_logs_clean_text_once() {
+        use crate::region::frames::FrameLoadError;
+        use crate::region::{RegionJobError, RegionPreloadFailed};
+        use bevy::asset::{AssetLoadError, io::AssetReaderError};
+        let home = "/Users/someone/time-fly/assets/frames/f.tfgrid";
+        let frame = RegionPreloadFailed {
+            reason: RegionJobError::Frame(FrameLoadError::Asset {
+                frame: 1,
+                path: "frames/f.tfgrid".into(),
+                source: std::sync::Arc::new(AssetLoadError::AssetReaderError(
+                    AssetReaderError::NotFound(home.into()),
+                )),
+            }),
+        };
+        assert!(format!("{frame:?}").contains(home), "the hazard");
+        let capture = Capture::default();
+        let subscriber = Registry::default().with(capture.clone());
+        tracing::subscriber::with_default(subscriber, || {
+            let mut app = single_threaded_app();
+            app.add_structured_domain_event(RegionPreloadFailed::log);
+            app.world_mut().write_message(frame);
+            app.world_mut().write_message(RegionPreloadFailed {
+                reason: RegionJobError::Busy,
+            });
+            app.update();
+        });
+        let lines = capture.0.lock().unwrap();
+        assert_eq!(lines.len(), 2, "{lines:?}");
+        assert!(lines[0].contains("WARN") && lines[0].contains("frames/f.tfgrid"));
+        assert!(!lines[0].contains("/Users"), "{lines:?}");
+        assert!(lines[1].contains("INFO") && lines[1].contains("job is running"));
+    }
+
     #[test]
     fn state_transitions_are_logged() {
         let capture = Capture::default();

@@ -2,7 +2,7 @@
 
 pub(crate) const RETRY_DELAYS_S: [f64; 2] = [2.0, 8.0];
 
-#[derive(Default)]
+#[derive(Default, Debug)]
 pub(crate) struct AssetRetry {
     attempts: usize,
     pub(crate) retry_at_s: Option<f64>,
