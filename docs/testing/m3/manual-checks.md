@@ -1,5 +1,7 @@
 # Milestone 3 (the fly and zoom-and-swap): manual checks on the Mac
 
+For the final pre-M5 build, start with the [three owner sessions](../pre-m5.md).
+
 These are the owner's checks from design §10, plus the questions the build raised that need a
 person at the screen: taste, comfort and what reads as "the same place". Everything else is
 covered by `cargo test --workspace`, `region_gpu -- --ignored` and the two benches (see
@@ -17,10 +19,9 @@ TIMEFLY_LOG_DIR=/tmp/timefly-m3-checks target/release/timefly
 `TIMEFLY_LOG_DIR` keeps these sessions out of your real logs. Add `--region=LAT,LON,AGE_YEARS`
 to start in a region instead of on the globe (the fly at M2's start pose).
 
-**Controls:** `W` `A` `S` `D` or the arrows fly; drag turns the fly and tilts the view;
-`Space`/`E` climb, `Option`/`Q` descend (`Ctrl`/`Q` on Windows and Linux, and in a browser
-away from a Mac: on a Mac `Ctrl+↑` is Mission Control); `Shift` with forward boosts; on the
-globe the scroll wheel climbs and descends; `Backspace` climbs back out to the globe; `[` and
+**Controls:** On Mac, `Shift` + `↑` / `↓` steps cruise and `Option` + `↑` / `↓` steps climb
+(use `Ctrl` for climb on Windows and Linux). Hold to repeat. `Space` stops both. Drag to turn and
+tilt, or use the arrows. Scroll to climb or descend. `Backspace` climbs back out to the globe; `[` and
 `]` step to the older and younger snapshot; `F12` (or the small camera button under the
 compass) saves a bug shot, a PNG named by the place and view with a JSON sidecar beside it, in
 `Pictures/Time Fly` (see check 16); `--from-shot <sidecar.json>` starts the game at a shot's pose.
@@ -55,8 +56,8 @@ tree):
 ### 1. The dive and the climb, recent era
 
 1. Launch on the globe at the present. Steer toward the Alps (about 46.5° N, 10° E) and descend
-   (`Option` or `Q`) until the cloud gathers and you pass through it.
-2. Below the cloud, fly a little. Then climb (`Space`) up through the cloud base until you come
+   (`Option` + `↓`) until the cloud gathers and you pass through it.
+2. Below the cloud, fly a little. Then climb (`Option` + `↑`) up through the cloud base until you come
    out over the globe.
 3. Repeat once with `Backspace` instead of climbing by hand.
 
@@ -82,7 +83,7 @@ tree):
 ### 3. A hop across a coastline
 
 1. Launch with `--region=39.5,-11,0` (off Portugal; the region's east edge lies on the coast).
-2. Fly east (`W`) at a low height and keep going over the edge. The fly lifts to about 60 km
+2. Face east and step cruise up (`Shift` + `↑`) at a low height and keep going over the edge. The fly lifts to about 60 km
    into the cloud bank, the swap happens inside it, and the fly comes back down.
 3. Look back west at the coast you crossed.
 
@@ -177,7 +178,7 @@ below. The region is framed from 230 km when you emerge, and the globe from the 
 
 ### 10. Pangaea from 290 km is mostly haze at the start pitch (Task 6)
 
-1. Launch with `--region=-22,-18,250000000`. Climb (`Space`) to just under the cloud base
+1. Launch with `--region=-22,-18,250000000`. Climb (`Option` + `↑`) to just under the cloud base
    (about 290 km) without dragging, so the view stays at the start pitch.
 2. Then drag down to look at the ground.
 
@@ -201,26 +202,15 @@ below. The region is framed from 230 km when you emerge, and the globe from the 
 - [ ] Acceptable: the clear globe pops to an opaque cloud with no gather, then the region
       emerges. Or: it should gather like a dive. Choose: acceptable / gather.
 
-### 13. A tap of S in the hop's hold costs a re-lift and a regeneration (Task 9)
+### 13–14. Turning back during a hop
 
-1. In a region, fly east over the edge. While the fly is held in the opaque cloud waiting for
-   the swap, tap `S` once.
-2. Push east again.
+1. Fly east over the edge. During the opaque hold, press `Space` and step the cruise
+   backward with `Shift` + `↓` while facing east.
+2. If the neighbour was still loading, the cloud clears over the original region and both
+   throttles stop. Step cruise forward to cross the edge again.
 
-- [ ] Expected now: the tap ends the hop. The fly is placed just inside the edge, facing in,
-      the cloud clears, and pushing out again starts a fresh hop: a new lift and a new
-      generation (about 5 s plus 3 s natively, 8 s on the web).
-- [ ] Acceptable, or should the hop stay alive while the fly is still outside? Choose:
-      acceptable / keep alive.
-
-### 14. Turning straight back out after a failed hop holds the fly at the edge (Task 9)
-
-1. Do check 13's tap, so the hop fails and the fly faces inward at the edge.
-2. Turn straight round (`A` or `D`, or drag) and push east (`W`) at once.
-
-- [ ] Expected now: the fly is held at the edge for several seconds (about 6 s) until the next
-      hop's cloud gathers, then the hop runs.
-- [ ] Acceptable, or does the hold feel like an invisible wall? Choose: acceptable / needs work.
+- [ ] The fly returns inside the field. Record whether the fresh lift and wait feel acceptable.
+- [ ] A second outward crossing reaches the neighbour. Record any time spent stuck at the edge.
 
 ### 15. The journey bench's routes (Task 10; answered by the owner, 2026-11-25)
 

@@ -1,5 +1,7 @@
 # Linux Vulkan check (M1 Task 11, Step 7; regions: M2 Task 10)
 
+For the final pre-M5 build, start with the [three owner sessions](pre-m5.md).
+
 The owner's Linux machine is for testing only. CI (`.github/workflows/linux-package.yml`) builds
 two packages from the same release binary and baked data:
 
@@ -87,7 +89,7 @@ extension matching the host driver; Flatpak normally installs it from Flathub au
 
 ## 4. Visual checks (Task 10 Step 5 list)
 
-Use the slider (or `[` / `]` to step older / younger), drag to orbit, scroll to zoom, `Esc` for
+Use the slider (or `[` / `]` to step older / younger), drag to turn and tilt, scroll to climb or descend, `Esc` for
 credits. Compare with the Mac screenshots in `docs/testing/globe-m1/`.
 
 - [ ] Present day: coastlines match a modern map (`globe-present.png`).
@@ -98,8 +100,7 @@ credits. Compare with the Mac screenshots in `docs/testing/globe-m1/`.
 - [ ] About 250 Ma: Pangaea as one landmass (`globe-250ma.png`).
 - [ ] 540 Ma: the slider's oldest end shows the Cambrian continents (`globe-540ma.png`).
 - [ ] Full-range scrubbing both ways runs without stalls, gaps or flicker.
-- [ ] Orbit limits: zoom stops between about 2.74 and 6 Earth radii from the centre, and
-      dragging stops at 89 degrees latitude, so the camera never flips over a pole.
+- [ ] Fly over a pole. The heading and view carry through smoothly. Descend through the cloud into a region.
 - [ ] The age label tracks the slider and the stepped ages.
 - [ ] `Esc` opens the credits with every data citation; `Esc` again closes them.
 
@@ -180,8 +181,7 @@ Rockies block also has a `globe pan from Beringia` line (R14-gated) and `frames 
 Launch normally. To go straight into a region, add `--region=LAT,LON,AGE_YEARS`, for example
 `--region=46.5,10,0`, `--region=63,15,21000` or `--region=-22,-18,250000000`.
 
-- [ ] **Alps, present.** With the slider at the present, double-click the Alps. If generation
-      takes over a second, "Descending..." shows; then the view fades into the region. Expect
+- [ ] **Alps, present.** Launch with `--region=46.5,10,0` and wait for the cloud to clear. Expect
       ridges, forest and alpine ground, snow on the summits and haze toward the horizon (compare
       `docs/testing/region-m2/bench-alps-0ka-shaded.png`).
 - [ ] **Fly.** `Shift` + `↑` / `↓` step the cruise, `Ctrl` + `↑` / `↓` step the climb, `Space`
@@ -193,11 +193,9 @@ Launch normally. To go straight into a region, add `--region=LAT,LON,AGE_YEARS`,
       through a pale haze and returns over the same place at the same height above the ground,
       and the age label changes. `]` steps back.
 - [ ] **Leave.** `Backspace` fades back to the globe, centred on the region.
-- [ ] **Scandinavia, 21 ka.** Step the globe to 21 thousand years ago and double-click central
-      Sweden: an ice sheet over rough ground, grey rock showing through
+- [ ] **Scandinavia, 21 ka.** Launch with `--region=63,15,21000`. Expect an ice sheet over rough ground, grey rock showing through
       (`bench-scandinavia-21ka-shaded.png`). Leave.
-- [ ] **Pangaea, 250 Ma.** Step to 250 million years ago and double-click the interior of the
-      supercontinent: a hot, dry desert (`bench-pangaea-250ma-shaded.png`). Leave.
+- [ ] **Pangaea, 250 Ma.** Launch with `--region=-22,-18,250000000`. Expect a hot, dry desert (`bench-pangaea-250ma-shaded.png`). Leave.
 - [ ] Enter and leave a few more times. The game stays responsive, and `session.log` shows
       `region tiles ready` and `region generated in parallel` lines with no `warn` about missing
       or corrupt tiles.

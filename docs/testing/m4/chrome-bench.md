@@ -1,5 +1,7 @@
 # M4 Chrome WebGPU runs: the owner's steps
 
+For the final pre-M5 build, start with the [three owner sessions](../pre-m5.md).
+
 Milestone 4, Task 13, Step 6. The native runs are in [`performance.md`](performance.md) ("Task 13").
 This page is for the owner's Chrome run. The in-app browser pane throttles
 `requestAnimationFrame`, so it can't host a bench.
@@ -245,7 +247,7 @@ The web draws a lighter tier: trees to 700 m (native 1,200), shrubs to 150 m (25
 ground plants to 20 m (35), boulders to 250 m (400), and about half the native caps. During run 1,
 or afterwards by flying yourself (`http://127.0.0.1:1334/?region=62,27,0` for the boreal forest,
 `?region=-3.5,-62,0` for the Amazon, `?region=32,-112.5,0` for the Sonoran desert; `Shift` + `↑` to
-go faster, `Ctrl` + `↓` to skim), please judge:
+go faster, `Option` + `↓` on Mac or `Ctrl` + `↓` on Windows/Linux to skim), please judge:
 
 1. **Skim (2 m) and weave (5 m):** does the grass edge 20 m out read as a soft fade, or as a hard
    ring around the fly? Do the shrubs thin out smoothly by 150 m?

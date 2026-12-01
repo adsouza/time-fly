@@ -1,5 +1,7 @@
 # Milestone 4: manual checks for the owner
 
+For the final pre-M5 build, start with the [three owner sessions](../pre-m5.md).
+
 These are the checks only a person at the screen can make: the renders the tasks saved, the
 places to fly to, and the look-pass items the reviews left open. Everything else is covered by
 `cargo test --workspace`, `region_gpu -- --ignored`, the real-data tests and the benches
@@ -218,7 +220,7 @@ button; paste into a text editor to check what was copied.
   closes it and the flight keys work at once, even if the text was clicked first.
 - [ ] **In Chrome** the same, on `https://` or `localhost` (the clipboard needs a secure page).
   The web crash overlay is HTML: select its text with the mouse and copy as usual.
-- [ ] **In Safari** Copy may stay "Copy" (`writeText` outside the user gesture is refused); say
+Optional Safari observation (best effort): Copy may stay "Copy" (`writeText` outside the user gesture is refused); say
   whether it does.
 
 ## 14. The key strip and the time-key hint

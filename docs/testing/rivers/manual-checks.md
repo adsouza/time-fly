@@ -1,5 +1,7 @@
 # Rivers and lakes: manual checks on the Mac
 
+For the final pre-M5 build, start with the [three owner sessions](../pre-m5.md).
+
 These are the owner's checks from the rivers and lakes design §7, plus the questions the 11x
 tasks raised that need a person at the screen. Everything else is covered by
 `cargo test --workspace`, `region_gpu -- --ignored`, the reality check (`--hydro-check`,

@@ -11,7 +11,11 @@ cargo never removes stale artifacts. On a laptop with a few GB free this fills t
 - `dev`: `opt-level = 1`, `debug = "line-tables-only"` for workspace crates.
 - `dev` dependencies: `opt-level = 3`, `debug = false` (no debuginfo for third-party code,
   the largest single saving).
-- `release`: `lto = "thin"`, `codegen-units = 1`.
+- `release` is the everyday optimized native build. It keeps line tables for crash reports
+  and uses Cargo's default 16 codegen units without cross-crate LTO.
+- `dist` inherits `release` and enables thin LTO with one codegen unit for tagged Linux packages.
+- `web-release` inherits `dist`, disables debug info and strips the wasm for browser delivery.
+- `ci-test` inherits `dev` and builds dependencies at optimization level 0 to reduce CI compile time.
 
 ## The guard
 
