@@ -1196,8 +1196,13 @@ mod tests {
                     (-300.0f32..300.0, -300.0f32..300.0),
                     0.0f32..=0.5,
                     any::<bool>(),
-                    // The wheel's burst: about -7.5 per line at 60 fps, a flick far more.
-                    prop_oneof![Just(0.0f32), -200.0f32..200.0],
+                    // The wheel's burst: about -7.5 per line at 60 fps (mostly a few lines), a
+                    // flick far more.
+                    prop_oneof![
+                        2 => Just(0.0f32),
+                        3 => -20.0f32..20.0,
+                        1 => -200.0f32..200.0,
+                    ],
                 ),
                 1..24,
             ),
@@ -2109,6 +2114,58 @@ mod tests {
         );
         assert!(
             touching > 1_000,
+            "only {touching} contacts: the property is vacuous"
+        );
+    }
+
+    /// [`the_fly_never_ends_inside_an_obstacle`] with the wheel on about half the steps, mostly
+    /// a few lines' bursts (a line is about 7.5 at 60 fps) and now and then a flick, with the
+    /// fly starting up to 12 m over the obstacles, so bursts land on trunk and boulder tops.
+    /// The bounce-speed bounds in [`obstacle_case`] include the scroll's climb (it is part of
+    /// the wish speed), so they stay true on scroll steps.
+    #[test]
+    fn a_scroll_burst_never_puts_the_fly_inside_an_obstacle() {
+        use proptest::test_runner::{Config, TestRunner};
+        let strategy = (
+            (-3.0f64..3.0, -3.0f64..3.0, 0.0f64..12.0, -4.0f32..4.0),
+            prop::collection::vec(
+                (-5.0f64..5.0, -5.0f64..5.0, 2.0f32..30.0, 0.05f32..1.5),
+                0..24,
+            ),
+            prop::collection::vec(
+                (-5.0f64..5.0, -5.0f64..5.0, 0.3f32..2.5, -0.5f64..0.6),
+                0..12,
+            ),
+            prop::collection::vec(
+                (
+                    (-1.0f32..1.0, -0.6f32..0.3, -1.0f32..0.2),
+                    -1.0f32..1.0,
+                    0.0f32..=0.12,
+                    any::<bool>(),
+                    prop_oneof![
+                        1 => Just(0.0f32),
+                        1 => prop_oneof![3 => -20.0f32..20.0, 1 => -200.0f32..200.0],
+                    ],
+                ),
+                1..120,
+            ),
+        );
+        let touching = std::sync::atomic::AtomicUsize::new(0);
+        let mut runner = TestRunner::new(Config {
+            source_file: Some(file!()),
+            ..Config::with_cases(400)
+        });
+        runner
+            .run(&strategy, |(terrain, trunks, rocks, steps)| {
+                let (n, _) = obstacle_case(terrain, trunks, rocks, steps)?;
+                touching.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
+                Ok(())
+            })
+            .unwrap();
+        let touching = touching.into_inner();
+        println!("{touching} steps ended touching an obstacle");
+        assert!(
+            touching >= 100,
             "only {touching} contacts: the property is vacuous"
         );
     }
