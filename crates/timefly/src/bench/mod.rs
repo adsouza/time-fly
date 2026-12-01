@@ -1303,6 +1303,7 @@ mod tests {
         let pass = HydroPassFinished {
             age: YearsBp(0.0),
             wall_ms: 1_402,
+            beyer_rainfall: true,
             cpu_ms: 1_210,
             slices: 1,
             nodes: 6 * 512 * 512,

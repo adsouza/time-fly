@@ -240,6 +240,14 @@ A `RegionRequested` event runs one job at a time through these stages (`region/j
 5. **Generation.** Run `timefly_core::worldgen::generate`. Natively this runs on Bevy's async
    compute pool. On the web it runs in time-boxed slices each frame, since there are no threads.
 
+The tile manifest, terrain overview and climate manifest load when the globe is ready. A
+transient failure allows the current job to use fallback data. A later request that needs the
+input can retry after two and eight load-clock seconds. Recovering the tile manifest also
+starts its dependent overview load.
+
+`RegionGenerated` records inner-tile fallback, apron overview use, historical biome input and
+hydrology availability. `HydroPassFinished` records whether the pass used Beyer rainfall.
+
 The result is inserted as an `ActiveRegion` and the state enters `RegionState::InRegion`.
 
 In the core, generation follows "coarse truth, amplified":

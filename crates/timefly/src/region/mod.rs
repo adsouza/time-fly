@@ -10,9 +10,9 @@
 //!    with the continental pass).
 //! 2. **Tiles.** A probe field gives the tiles the inner field reads (`tiles_needed`, which
 //!    follows plate rotations). Tiles not in the [`TileCache`] load through the asset server,
-//!    checked against the manifest. The manifest and the overview load once per session, as
+//!    checked against the manifest. The manifest and the overview start loading as
 //!    soon as the globe data is ready and outside any job, so cancelling a request never
-//!    cancels them. A missing or corrupt tile is a `warn` and makes the region fall back
+//!    cancels them. A later request can retry transient failures. A missing or corrupt tile is a `warn` and makes the region fall back
 //!    (`fallback == true`), never a failure. With the tiles in, the job waits for its era's
 //!    continental pass ([`crate::hydro::HydroGate`]; [`RegionGenerated::hydro_wait_ms`]).
 //!    Then, for `0 < age <= 120 ka`, it reads today's and the era's climate grids for its
@@ -201,6 +201,10 @@ pub struct RegionGenerated {
     ///
     /// [`GenInputs::hydro`]: generate::GenInputs::hydro
     pub hydrology: bool,
+    /// The apron field used the terrain overview as a source for present-day geography.
+    pub apron_uses_overview: bool,
+    /// The biome pass received historical climate grids.
+    pub historical_biomes: bool,
 }
 
 /// Domain event: the player entered a region from the globe (or from a region at the same

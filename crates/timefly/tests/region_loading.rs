@@ -661,25 +661,36 @@ fn a_long_pause_does_not_time_out_loads() {
 
 #[test]
 fn a_stalled_overview_times_out_and_the_region_still_loads() {
-    // Stalled from the start: the overview loads with the globe data, not with the request.
+    recover_terrain_input(OVERVIEW_PATH);
+}
+
+#[test]
+fn a_stalled_tile_manifest_recovers_its_tiles_and_overview() {
+    recover_terrain_input(TILE_MANIFEST_PATH);
+}
+
+fn recover_terrain_input(path: &str) {
     let stalls = Stalls::default();
-    stalls.lock().unwrap().push(OVERVIEW_PATH.into());
-    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls), |_| {});
+    stalls.lock().unwrap().push(path.into());
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |_| {});
     one_second_per_update(&mut app);
-    request(&mut app, 0.0, 0.0, 0.0);
-    run_until(&mut app, RegionState::InRegion);
-    // The tiles all loaded: the inner field has its detail; the apron uses the globe frames.
+    let first = region_at(&mut app, 0.0);
     let event = generated(&app);
-    assert!(!event.fallback, "{event:?}");
+    assert_eq!(event.fallback, path == TILE_MANIFEST_PATH);
+    assert!(!event.apron_uses_overview);
     assert_finite(&active(&app));
     assert!(app.world().resource::<TileCache>().overview().is_none());
-    let warnings = warnings_naming(OVERVIEW_PATH);
-    assert!(
-        warnings
-            .iter()
-            .any(|w| w.contains("terrain overview unavailable") && w.contains("timed out")),
-        "{warnings:?}"
-    );
+
+    stalls.lock().unwrap().clear();
+    for _ in 0..10 {
+        app.update();
+    }
+    app.world_mut().write_message(RegionLeft);
+    let recovered = region_at(&mut app, 0.0);
+    let event = app.world().resource::<Seen>().generated.last().unwrap();
+    assert!(event.apron_uses_overview && !event.fallback, "{event:?}");
+    assert_ne!(first.apron.elevation_m(), recovered.apron.elevation_m());
+    assert!(recovered == region_at(&mut region_app(&tiny_root(), SMALL), 0.0));
 }
 
 #[test]
@@ -2261,7 +2272,7 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
     // Tests run in parallel and the log is global: another test fails a grid, not the manifest.
     let warnings: Vec<String> = warnings_naming("climate data unavailable")
         .into_iter()
-        .filter(|w| w.contains("data/climate/manifest.json"))
+        .filter(|w| w.contains("data/climate/manifest.json") && w.contains("file not found"))
         .collect();
     assert_eq!(warnings.len(), 1, "{warnings:?}");
     let seen = hydro_seen(&app);
@@ -2274,17 +2285,7 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
         assert!(region.hydrology, "{region:?}");
         assert!(region.hydro_wait_ms < 5_000, "{region:?}");
     }
-    let zonal = logs()
-        .lock()
-        .unwrap()
-        .iter()
-        .filter(|l| {
-            l.contains("continental pass done")
-                && l.contains("age_years=21000.0")
-                && l.contains("climate=\"zonal\"")
-        })
-        .count();
-    assert!(zonal >= 1, "the 21 ka pass used the zonal rule");
+    assert!(seen.finished().iter().all(|event| !event.beyer_rainfall));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2354,6 +2355,68 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
         .filter(|w| w.contains(&present) && !w.contains("timed out"))
         .collect();
     assert_eq!(warnings.len(), 1, "{warnings:?}");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_later_historical_visit_recovers_a_stalled_climate_manifest() {
+    let stalls = Stalls::default();
+    stalls
+        .lock()
+        .unwrap()
+        .push(timefly::hydro::climate::CLIMATE_MANIFEST_PATH.into());
+    let root = tiny_root();
+    let mut app = region_app_with(&root, SMALL, Some(stalls.clone()), |app| {
+        add_hydro(app, false)
+    });
+    one_second_per_update(&mut app);
+    let first = region_at(&mut app, 21_000.0);
+    assert!(!generated(&app).historical_biomes);
+    stalls.lock().unwrap().clear();
+    for _ in 0..10 {
+        app.update();
+    }
+    app.world_mut().write_message(RegionLeft);
+    let recovered = region_at(&mut app, 21_000.0);
+    assert!(
+        app.world()
+            .resource::<Seen>()
+            .generated
+            .last()
+            .unwrap()
+            .historical_biomes
+    );
+    assert!(first != recovered);
+    assert!(recovered == region_at(&mut climate_app(&root, SMALL), 21_000.0));
+}
+
+#[test]
+fn an_unsupported_climate_manifest_stays_on_fallback_after_backoff() {
+    use timefly::hydro::climate::CLIMATE_MANIFEST_PATH;
+    let root = tiny_copy("unsupported-climate-manifest");
+    let path = root.join(CLIMATE_MANIFEST_PATH);
+    let original = fs::read(&path).unwrap();
+    let mut bad: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    bad["version"] = 999.into();
+    fs::write(&path, serde_json::to_vec(&bad).unwrap()).unwrap();
+    let mut app = climate_app(&root, SMALL);
+    one_second_per_update(&mut app);
+    region_at(&mut app, 21_000.0);
+    assert!(!generated(&app).historical_biomes);
+    fs::write(&path, original).unwrap();
+    for _ in 0..40 {
+        app.update();
+    }
+    app.world_mut().write_message(RegionLeft);
+    region_at(&mut app, 10_000.0);
+    assert!(
+        !app.world()
+            .resource::<Seen>()
+            .generated
+            .last()
+            .unwrap()
+            .historical_biomes
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -2443,6 +2506,9 @@ fn a_pass_with_a_corrupt_climate_grid_leaves_other_passes_their_climate() {
                 HydroStatus::Ready(_)
             )
         });
+    }
+    for pass in hydro_seen(&app).finished() {
+        assert_eq!(pass.beyer_rainfall, pass.age != ka(26.0), "{pass:?}");
     }
     assert!(
         app.world()
