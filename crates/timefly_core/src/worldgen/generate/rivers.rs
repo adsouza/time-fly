@@ -2495,7 +2495,7 @@ mod tests {
         let gorge = |a: f64| (g0..=g0 + 10_000.0).contains(&a);
         let floor = |d: RenderDir| {
             let a = along_m(d.0);
-            steep_bed(a) + 0.05 * north_m(d.0).abs() - if gorge(a) { 400.0 } else { 0.0 }
+            steep_bed(a) + 0.05 * north_m(d.0).abs() - if gorge(a) { 800.0 } else { 0.0 }
         };
         let rr = build(&hydro, &floor);
         let mut inside = 0;
@@ -2505,9 +2505,9 @@ mod tests {
                 continue;
             }
             inside += 1;
-            // The hazard: the floor is 400 m under the pass bed here.
+            // The hazard: the floor is 800 m under the pass bed here.
             assert!(
-                sp.coarse_m < steep_bed(a) - 399.0,
+                sp.coarse_m < steep_bed(a) - 799.0,
                 "{} vs {}",
                 sp.coarse_m,
                 steep_bed(a)
@@ -3708,7 +3708,7 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert_eq!(
                 (tree_hash, pass_hash),
-                (0xa0b1_2afe_7529_d3fb, 0x3d52_edf3_0922_e51b)
+                (0xc2b6_1e2d_10b7_4e4a, 0x7b9e_5dc1_4b61_7a35)
             );
         } else {
             assert_eq!(

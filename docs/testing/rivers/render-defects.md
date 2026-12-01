@@ -334,3 +334,16 @@ cannot distinguish a real pair of valleys from a routing error.
 **Reality check.** The Indus scored 82.7% within 10 km with 74/84 links matched.
 Its every-link bar still fails. The Amazon scored 91.7% within 25 km and passed.
 The Indus coverage work follows in wave B1.
+
+### Andes after lowering the mountain reach
+
+The 30 km incision window was the limiting factor. At the refined river point
+nearest row 487, column 511, the sampled valley floor was 1,688 m. The pass bed
+30 km downstream was still 1,848 m and kept the water above the floor. A 60 km
+window preserves the same downstream constraint and overlapping-region agreement.
+At the original texel, the resulting water level fell from 1,843 m to 1,685 m.
+At row 499, column 495 the former 2,112 m bank is now 1,888 m, within 11 m of
+the 1,899 m uncarved terrain. The straight, shadowed terraces across the near
+valley are gone in the repeated 4,000 m view.
+
+[Andes before and after lowering the water](defects/andes-valley-level.jpg)
