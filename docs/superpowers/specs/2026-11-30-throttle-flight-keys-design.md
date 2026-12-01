@@ -156,13 +156,30 @@ latitude/longitude readout and the rose), refreshed with the altitude:
 ```
 1,240 m
 22.87° N  71.42° E
-Cruise ▲ 1½×          (▼ ½× when backward, "Cruise stopped" at zero)
-Climb ▼ ¾×            ("Climb ▲ 1×", "Climb stopped")
+Cruise ▲ 120 m/s      ("Cruise ▼ 30 m/s" backward, "Cruise stopped" at zero)
+Climb ▼ 45 m/s        ("Climb ▲ 1,600 km/s" on the globe, "Climb stopped")
    [compass rose]
 ```
 
-Shown on the globe and in regions, whenever the position readout shows. Fractions as `¼ ½ ¾`
-glyphs, which the UI font must cover (the glyph-coverage test).
+- **Units** (owner, 2026-11-30, replacing the first draft's `1½×` multiples): the speed the
+  throttle asks for at the fly's current height, in m/s, switching to km/s at 1,000 m/s. A
+  throttle step stays a ¼ multiple of the height-scaled speed; only the readout is absolute, so it
+  changes as the fly climbs or descends with no key pressed (a speedometer, refreshed twice a
+  second and whenever a throttle changes).
+- **Which speed:** commanded, not measured. Cruise = |cruise| × the base speed at the current
+  height (region `fly_speed(agl)`; globe `globe_speed_km_s(altitude, |cruise|)`, after its cap);
+  climb = |climb| × the base speed (globe: × `globe_speed_km_s(altitude, 1.0)`). It reads zero
+  exactly when the throttle is zero ("stopped"), and the limits zero the throttle when its speed
+  is not happening. Strafe is not shown.
+- **Format:** under 10 m/s one decimal (`0.5 m/s`, `2.0 m/s`); 10 to 999 m/s whole (`120 m/s`);
+  from 1,000 m/s in km/s, one decimal under 10 km/s (`4.4 km/s`), whole with thousands separators
+  from 10 km/s (`1,600 km/s`). The unit is chosen on the rounded value, so 999.7 m/s reads
+  `1.0 km/s`, never `1,000 m/s`.
+- The direction is the arrow beside the text (the font has no ▲/▼: a drawn chevron, up for
+  forward and climb, down for backward and descent, hidden when stopped).
+
+Shown on the globe and in regions, whenever the position readout shows. The UI font must cover
+every character the readout can produce (the glyph-coverage test).
 
 ## Architecture (approach A, chosen)
 

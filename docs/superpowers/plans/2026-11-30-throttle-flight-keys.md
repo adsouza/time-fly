@@ -192,6 +192,26 @@ The spec's premise ("benches drive `FlightIntent` directly") holds for the regio
 - [ ] **Step 4: Run** `cargo test --locked --workspace`; render one `region_tour` shot and look at the HUD corner (memory `verify-the-visible-artefact-not-a-detector`).
 - [ ] **Step 5: Gate and commit** `feat: cruise and climb readouts above the compass rose`.
 
+### Task 6b: The readout in m/s and km/s (owner, 2026-11-30)
+
+Replaces Task 6's `1½×` multiples with absolute speeds (spec "HUD", Units/Which speed/Format).
+
+**Files:**
+- Modify: `crates/timefly/src/ui/throttle.rs` (formatter, update system, tests), `crates/timefly/src/flight_input/throttle_rules.rs` or beside `ThrottleLimits` (a new resource), `crates/timefly/src/fly_camera.rs` and `crates/timefly/src/globe_flight.rs` (write it each frame, as they write `ThrottleLimits`), `crates/timefly/src/ui/fonts.rs` (coverage over the new strings)
+
+**Interfaces:**
+- Consumes: `Throttles` (Task 3), `ThrottleLimits` writers (Task 4), Task 6's rows and chevrons.
+- Produces:
+  - `#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)] pub struct ThrottleSpeeds { pub cruise_mps: f64, pub climb_mps: f64 }` (non-negative magnitudes, commanded): region `cruise = |cruise| × fly_speed(agl)`, `climb = |climb| × fly_speed(agl)`; globe `cruise = globe_speed_km_s(alt, |cruise|) × 1000`, `climb = |climb| × globe_speed_km_s(alt, 1.0) × 1000`. Written by the active world's step after it runs, with the throttle values it stepped with.
+  - `pub fn speed_text(mps: f64) -> String`: `< 10` → one decimal + ` m/s`; `< 1000` (after rounding to whole) → whole + ` m/s`; else km/s: `< 10` → one decimal + ` km/s`, else whole with `,` thousands separators + ` km/s`. The unit is chosen on the rounded value (`999.7` → `1.0 km/s`; `9.96` → `10 m/s`; `9_996.0` → `10 km/s`).
+  - `throttle_line(name, value, mps)`: `"Cruise 120 m/s"`, `"Climb 1,600 km/s"`, `"<Name> stopped"` when the throttle value is 0. The chevron rule is unchanged.
+
+- [ ] **Step 1: Write the failing tests:** `speed_text` exact cases (`0.5 → "0.5 m/s"`, `2.0 → "2.0 m/s"`, `9.96 → "10 m/s"`, `120.4 → "120 m/s"`, `999.4 → "999 m/s"`, `999.7 → "1.0 km/s"`, `4_383.3 → "4.4 km/s"`, `9_996.0 → "10 km/s"`, `1_600_000.0 → "1,600 km/s"`); a property test parsing the text back (strip separators and unit, scale km/s × 1000) within half a unit of the last shown digit for every input in `[0.05, 5e7]` (memory: parse back, bound by the precision; no double rounding); `throttle_speeds_follow_the_height` (region app: cruise 1 at 100 m AGL → `cruise_mps == fly_speed(100)`; at 200 m → twice); `the_globe_speed_is_after_its_cap` (globe at 2,000 km with cruise 2.5 → `globe_speed_km_s(2000, 2.5) × 1000`); `the_line_reads_stopped_at_zero_throttle` (speed non-zero base, throttle 0 → `"Cruise stopped"`); update the existing line and column-order tests to the new strings; the font coverage test over `speed_text` for a sweep of values.
+- [ ] **Step 2: Run them to check they fail.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `cargo test --locked --workspace`; render one region tour HUD shot with non-zero throttles (Task 6's hook) and one globe HUD shot if the tour has a globe step, and look at both.
+- [ ] **Step 5: Gate and commit** `feat: the throttle readout in m/s and km/s`.
+
 ### Task 7: Docs and rulings
 
 **Files:**
