@@ -1,6 +1,6 @@
-//! The game's UI: the time slider, the loading/failure status, the credits overlay, the
-//! altitude and frame-rate readouts, the position readout and compass rose, bug shots, and the
-//! copyable messages of [`copyable`], set in the embedded fonts of [`fonts`].
+//! The game's UI: the time slider and the key strip above it, the loading/failure status, the
+//! credits overlay, the altitude and frame-rate readouts, the position readout and compass rose,
+//! bug shots, and the copyable messages of [`copyable`], set in the embedded fonts of [`fonts`].
 //!
 //! Each plugin keeps its decisions in pure functions (unit-tested directly); the systems only
 //! gather input, call them and apply the result.
@@ -11,6 +11,7 @@ pub mod copyable;
 pub mod credits;
 pub mod fonts;
 pub mod fps;
+pub mod key_strip;
 mod polygons;
 pub mod position;
 pub mod slider;
@@ -42,12 +43,18 @@ pub const PANEL_COLOR: Color = Color::srgba(0.07, 0.08, 0.11, 0.82);
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct PointerOverUi(pub bool);
 
+/// Marks the root of an overlay that covers the whole window while it shows (its node is not
+/// `Display::None`): the globe's loading or failure overlay and the crash notice. The key strip
+/// hides under one.
+#[derive(Component, Default)]
+pub struct FullScreenOverlay;
+
 /// Marks a UI root that keeps the pointer from the camera while hovered.
 #[derive(Component, Default)]
 #[require(Hovered)]
 pub struct BlocksCamera;
 
-/// Plugins: slider, status, credits, the readouts, bug shots and copyable messages, plus the
+/// Plugins: slider, key strip, status, credits, the readouts, bug shots and copyable messages, plus the
 /// pointer-over-UI tracking they share. (The `--from-shot` repro,
 /// [`bug_shot::ShotRestorePlugin`], is added by `crate::app`.)
 pub struct GameUiPlugins;
@@ -67,6 +74,7 @@ impl Plugin for GameUiPlugins {
             altitude::AltitudeOverlayPlugin,
             position::PositionOverlayPlugin,
             throttle::ThrottleOverlayPlugin,
+            key_strip::KeyStripPlugin,
             bug_shot::BugShotPlugin,
         ))
         .init_resource::<PointerOverUi>()

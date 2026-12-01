@@ -296,6 +296,10 @@ pub fn app(session: &Session) -> App {
     if bench.is_none() && uses_default_opening {
         app.insert_resource(time::GlobeTime { years: OPENING_AGE });
     }
+    // The key strip (`ui::key_strip`) is for players: the benches hide it.
+    if bench.is_some() {
+        app.insert_resource(ui::key_strip::NoKeyStrip);
+    }
     // The benches enter their own regions; a `--region` launch region is play or the scrub
     // bench's start.
     match bench {

@@ -13,7 +13,7 @@ use bevy::text::EditableText;
 use bevy::ui::UiSystems;
 
 use super::copyable::{CopyableUiPlugin, copy_button, copyable_text, set_copyable_text};
-use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
+use super::{BlocksCamera, FullScreenOverlay, PANEL_COLOR, TEXT_COLOR};
 use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
 
@@ -76,6 +76,7 @@ fn spawn_status(mut commands: Commands) {
         .spawn((
             Name::new("Status"),
             StatusOverlay,
+            FullScreenOverlay,
             BlocksCamera,
             GlobalZIndex(200),
             Node {

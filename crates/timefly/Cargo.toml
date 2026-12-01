@@ -80,6 +80,8 @@ web-sys = { version = "0.3", features = [
     "Node",
     "EventTarget",
     "PageTransitionEvent",
+    # The key strip starts as touch on a coarse pointer (`matchMedia`).
+    "MediaQueryList",
 ] }
 
 [dev-dependencies]

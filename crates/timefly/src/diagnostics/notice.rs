@@ -19,8 +19,8 @@ use std::sync::Arc;
 use super::report::{redact, report_url};
 use super::session::{PreviousOutcome, PreviousSession};
 use super::{DiagnosticsHandle, Shared};
-use crate::ui::BlocksCamera;
 use crate::ui::copyable::{CopyableUiPlugin, copy_button, copyable_text};
+use crate::ui::{BlocksCamera, FullScreenOverlay};
 
 /// The notice text. `saved` says where the log is, with its preposition: see [`saved_phrase`].
 pub fn notice_text(saved: &str) -> String {
@@ -264,6 +264,8 @@ fn spawn_notice(
     commands
         .spawn((
             NoticeRoot,
+            // The key strip hides under it.
+            FullScreenOverlay,
             // A drag that selects text must not steer the fly behind the notice.
             BlocksCamera,
             UiTargetCamera(camera),
@@ -686,6 +688,24 @@ mod tests {
             let message = f.message();
             let editable = f.app.world().get::<EditableText>(message).unwrap();
             assert_eq!(editable.value().to_string(), f.text);
+        }
+
+        /// The key strip hides under the notice: its overlay node is a full-screen overlay
+        /// (not its camera), gone once dismissed.
+        #[test]
+        fn the_notice_is_a_full_screen_overlay_until_dismissed() {
+            let mut f = Fixture::new("overlay");
+            let overlays = |f: &mut Fixture| {
+                let world = f.app.world_mut();
+                world
+                    .query_filtered::<(), (With<NoticeRoot>, With<FullScreenOverlay>, With<Node>)>()
+                    .iter(world)
+                    .count()
+            };
+            assert_eq!(overlays(&mut f), 1);
+            let dismiss = f.button(NoticeButton::Dismiss.label());
+            f.press(dismiss);
+            assert_eq!(overlays(&mut f), 0);
         }
 
         #[test]

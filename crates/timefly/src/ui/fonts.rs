@@ -371,6 +371,28 @@ mod tests {
             add(Narrative, "reconstruction line", reconstruct_text(age));
         }
 
+        // key_strip: every chip's and hint's word, in every variant.
+        {
+            use crate::ui::key_strip::{Chip, InputKind, World, hints};
+            let mut strip = 0;
+            for kind in [InputKind::Keyboard, InputKind::Touch] {
+                for world in [World::Globe, World::Region] {
+                    for mac in [false, true] {
+                        for hint in hints(kind, world, mac) {
+                            add(Ui, "key strip word", hint.word.to_string());
+                            for chip in hint.chips {
+                                if let Chip::Word(word) | Chip::WordArrows(word, _) = chip {
+                                    add(Ui, "key strip chip", word.to_string());
+                                }
+                            }
+                            strip += 1;
+                        }
+                    }
+                }
+            }
+            assert!(strip >= 50, "the key strip's hints shrank: {strip}");
+        }
+
         // The bench banner: its headline in bold, the segment line in the UI font.
         let segments = [
             Segment::LowPass,
@@ -526,6 +548,7 @@ mod tests {
                 "ui/copyable.rs",
                 "ui/credits.rs",
                 "ui/fps.rs",
+                "ui/key_strip/mod.rs",
                 "ui/position.rs",
                 "ui/slider.rs",
                 "ui/status.rs",

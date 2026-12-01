@@ -32,6 +32,48 @@ const UP_DEGREES: f32 = 45.0;
 /// Clockwise turn that puts the corner at the bottom (pointing down).
 const DOWN_DEGREES: f32 = 225.0;
 
+/// The way a chevron points.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+impl Direction {
+    /// The clockwise turn that puts the chevron's corner on this side.
+    pub fn turn(self) -> Rot2 {
+        Rot2::degrees(match self {
+            Direction::Up => UP_DEGREES,
+            Direction::Right => UP_DEGREES + 90.0,
+            Direction::Down => DOWN_DEGREES,
+            Direction::Left => DOWN_DEGREES + 90.0,
+        })
+    }
+}
+
+/// A chevron (the font has no arrow glyphs): a `size_px` square whose top and left borders make
+/// the corner, turned so the corner points `direction`. Shared by the throttle lines and the
+/// key strip's arrow chips (`super::key_strip`).
+pub(crate) fn chevron(direction: Direction, size_px: f32, color: Color) -> impl Bundle {
+    (
+        Node {
+            width: px(size_px),
+            height: px(size_px),
+            border: UiRect {
+                top: px(STROKE_PX),
+                left: px(STROKE_PX),
+                ..default()
+            },
+            ..default()
+        },
+        BorderColor::all(color),
+        UiTransform::from_rotation(direction.turn()),
+        Pickable::IGNORE,
+    )
+}
+
 /// Which throttle a line shows.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum ThrottleKind {
@@ -121,9 +163,9 @@ pub fn throttle_line(name: &str, value: f32, mps: f64) -> String {
 /// The chevron's turn for a throttle: `None` (hidden) when stopped.
 fn chevron_turn(value: f32) -> Option<Rot2> {
     if value > 0.0 {
-        Some(Rot2::degrees(UP_DEGREES))
+        Some(Direction::Up.turn())
     } else if value < 0.0 {
-        Some(Rot2::degrees(DOWN_DEGREES))
+        Some(Direction::Down.turn())
     } else {
         None
     }
@@ -167,20 +209,8 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
                     children![(
                         kind,
                         ThrottleChevron,
-                        Node {
-                            width: px(CHEVRON_PX),
-                            height: px(CHEVRON_PX),
-                            border: UiRect {
-                                top: px(STROKE_PX),
-                                left: px(STROKE_PX),
-                                ..default()
-                            },
-                            ..default()
-                        },
-                        BorderColor::all(color),
-                        UiTransform::from_rotation(Rot2::degrees(UP_DEGREES)),
+                        chevron(Direction::Up, CHEVRON_PX, color),
                         Visibility::Hidden,
-                        Pickable::IGNORE,
                     )],
                 ),
                 (
@@ -320,6 +350,15 @@ mod tests {
         for name in ["Cruise", "Climb"] {
             assert_eq!(throttle_line(name, 0.0, 250.0), format!("{name} stopped"));
         }
+    }
+
+    /// The corner turns clockwise a quarter at a time from up: right, down, left.
+    #[test]
+    fn each_direction_turns_the_corner_to_its_side() {
+        assert_eq!(Direction::Up.turn(), Rot2::degrees(45.0));
+        assert_eq!(Direction::Right.turn(), Rot2::degrees(135.0));
+        assert_eq!(Direction::Down.turn(), Rot2::degrees(225.0));
+        assert_eq!(Direction::Left.turn(), Rot2::degrees(315.0));
     }
 
     #[test]
