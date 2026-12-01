@@ -17,6 +17,7 @@
 //! out); a narrower window wraps it to a second row.
 
 pub mod hints;
+pub mod time_hint;
 
 use bevy::input::InputSystems;
 use bevy::input::keyboard::KeyboardInput;
@@ -122,6 +123,7 @@ impl Plugin for KeyStripPlugin {
             .add_message::<TouchInput>()
             .insert_resource(LastInput(starting_kind()))
             .insert_resource(MacKeys(crate::flight_input::platform_is_mac()))
+            .add_plugins(time_hint::TimeHintPlugin)
             .add_systems(Startup, spawn_strip)
             .add_systems(PreUpdate, track_last_input.after(InputSystems))
             .add_systems(PostUpdate, update_strip.before(UiSystems::Prepare));
@@ -193,6 +195,13 @@ struct Variant {
     mac: bool,
 }
 
+/// The full-screen overlays: not the strip's or the time hint's own nodes.
+type OverlayFilter = (
+    With<FullScreenOverlay>,
+    Without<KeyStrip>,
+    Without<time_hint::TimeHint>,
+);
+
 /// What `update_strip` reads besides the strip.
 #[derive(bevy::ecs::system::SystemParam)]
 struct StripInputs<'w, 's> {
@@ -201,7 +210,7 @@ struct StripInputs<'w, 's> {
     mac: Res<'w, MacKeys>,
     hidden: Option<Res<'w, NoKeyStrip>>,
     credits: Option<Res<'w, CreditsOpen>>,
-    overlays: Query<'w, 's, &'static Node, (With<FullScreenOverlay>, Without<KeyStrip>)>,
+    overlays: Query<'w, 's, &'static Node, OverlayFilter>,
     slider: Query<'w, 's, &'static ComputedNode, With<SliderRoot>>,
 }
 

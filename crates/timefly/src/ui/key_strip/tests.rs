@@ -11,6 +11,7 @@ use bevy::input::touch::TouchPhase;
 use bevy::picking::DefaultPickingPlugins;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
+use bevy::ui_widgets::SliderDragState;
 use bevy::window::{CursorMoved, ExitCondition, PrimaryWindow, WindowEvent, WindowResolution};
 
 use super::*;
@@ -570,4 +571,220 @@ fn the_chips_are_the_ui_colours_made_translucent() {
         PANEL_COLOR.with_alpha(crate::ui::slider::IDLE_OPACITY)
     );
     assert_eq!(CHIP_OUTLINE, TEXT_COLOR.with_alpha(0.3));
+}
+
+// ---- The time-key hint (key strip plan, Task 2) ----
+
+use super::time_hint::{
+    HINT_FADE_IN_S, HINT_FADE_OUT_S, HINT_HOLD_S, TimeHint, TimeKeysLearned, hint_alpha,
+};
+
+#[test]
+fn the_hint_alpha_follows_the_drag_and_the_release() {
+    let table: [(Option<f32>, Option<f32>, f32); 8] = [
+        (Some(0.0), None, 0.0),
+        (Some(0.1), None, 0.5),
+        (Some(0.2), None, 1.0),
+        (Some(10.0), None, 1.0),
+        (Some(10.0), Some(1.9), 1.0),
+        (Some(10.0), Some(2.25), 0.5),
+        (Some(10.0), Some(2.6), 0.0),
+        (None, None, 0.0),
+    ];
+    for (start, release, want) in table {
+        let got = hint_alpha(start, release);
+        assert!(
+            (got - want).abs() < 1e-5,
+            "start {start:?}, release {release:?}: {got} != {want}"
+        );
+    }
+    assert_eq!(
+        (HINT_FADE_IN_S, HINT_HOLD_S, HINT_FADE_OUT_S),
+        (0.2, 2.0, 0.5)
+    );
+    // A release before the fade-in ends lets it finish fading in (the hold follows).
+    let early = hint_alpha(Some(0.1), Some(0.0));
+    assert!((early - 0.5).abs() < 1e-5, "{early}");
+}
+
+impl Fixture {
+    fn drag_slider(&mut self, dragging: bool) {
+        let slider = self.single::<TimeSlider>();
+        self.app
+            .world_mut()
+            .get_mut::<SliderDragState>(slider)
+            .unwrap()
+            .dragging = dragging;
+    }
+
+    fn hint_display(&mut self) -> Display {
+        let hint = self.single::<TimeHint>();
+        self.app.world().get::<Node>(hint).unwrap().display
+    }
+
+    /// The text alpha of the hint's words, and every colour's alpha under it.
+    fn hint_alphas(&mut self) -> Vec<f32> {
+        let root = self.single::<TimeHint>();
+        let world = self.app.world();
+        let mut out = Vec::new();
+        let mut stack = vec![root];
+        while let Some(entity) = stack.pop() {
+            if let Some(text) = world.get::<TextColor>(entity) {
+                out.push(text.0.alpha());
+            }
+            if let Some(background) = world.get::<BackgroundColor>(entity) {
+                out.push(background.0.alpha());
+            }
+            if let Some(children) = world.get::<Children>(entity) {
+                stack.extend(children.iter());
+            }
+        }
+        out
+    }
+
+    fn hint_texts(&mut self) -> Vec<String> {
+        let root = self.single::<TimeHint>();
+        let world = self.app.world();
+        let mut out = Vec::new();
+        let mut stack = vec![root];
+        while let Some(entity) = stack.pop() {
+            if let Some(text) = world.get::<Text>(entity) {
+                out.push(text.0.clone());
+            }
+            if let Some(children) = world.get::<Children>(entity) {
+                stack.extend(children.iter().rev());
+            }
+        }
+        out
+    }
+}
+
+#[test]
+fn the_hint_shows_while_dragging() {
+    let mut f = Fixture::new(1280);
+    assert_eq!(f.hint_display(), Display::None, "hidden before a drag");
+    f.drag_slider(true);
+    f.run(3);
+    assert_eq!(f.hint_display(), Display::Flex);
+    // (Text nodes also carry a transparent background: only the drawn colours count.)
+    let early: Vec<f32> = f.hint_alphas().into_iter().filter(|a| *a > 0.0).collect();
+    assert!(
+        !early.is_empty() && early.iter().all(|a| *a < 0.8),
+        "fading in: {early:?}"
+    );
+    f.run(15); // 0.3 s in
+    let texts = f.hint_texts();
+    for want in ["[", "Older", "]", "Newer"] {
+        assert!(texts.contains(&want.to_string()), "{want} in {texts:?}");
+    }
+    // The words reach their steady alpha.
+    let full = f.hint_alphas();
+    assert!(
+        full.iter().any(|a| (*a - 0.8).abs() < 1e-3),
+        "steady text alpha: {full:?}"
+    );
+    // Held 2 s after the release, then gone.
+    f.drag_slider(false);
+    f.run(90); // 1.8 s
+    assert_eq!(f.hint_display(), Display::Flex, "holds after the release");
+    f.run(60); // 3.0 s
+    assert_eq!(f.hint_display(), Display::None, "fades out");
+    // A second drag shows it again.
+    f.drag_slider(true);
+    f.run(15);
+    assert_eq!(f.hint_display(), Display::Flex);
+}
+
+#[test]
+fn no_hint_after_a_bracket_key() {
+    for key in [KeyCode::BracketLeft, KeyCode::BracketRight] {
+        let mut f = Fixture::new(1280);
+        f.key(key, ButtonState::Pressed);
+        f.key(key, ButtonState::Released);
+        assert!(f.app.world().resource::<TimeKeysLearned>().0, "{key:?}");
+        f.drag_slider(true);
+        f.run(15);
+        assert_eq!(f.hint_display(), Display::None, "{key:?}: no hint");
+    }
+    // Another key does not count.
+    let mut f = Fixture::new(1280);
+    f.key(KeyCode::KeyA, ButtonState::Pressed);
+    f.key(KeyCode::KeyA, ButtonState::Released);
+    assert!(!f.app.world().resource::<TimeKeysLearned>().0);
+    f.drag_slider(true);
+    f.run(15);
+    assert_eq!(f.hint_display(), Display::Flex);
+}
+
+#[test]
+fn no_hint_in_the_touch_variant() {
+    let mut f = Fixture::new(1280);
+    f.show(InputKind::Touch, World::Globe, false);
+    f.drag_slider(true);
+    f.run(15);
+    assert_eq!(f.hint_display(), Display::None);
+    // Back to the keys: the drag in progress shows it.
+    f.app.insert_resource(LastInput(InputKind::Keyboard));
+    f.run(15);
+    assert_eq!(f.hint_display(), Display::Flex);
+}
+
+#[test]
+fn the_hint_hides_where_the_strip_hides() {
+    let mut f = Fixture::new(1280);
+    f.drag_slider(true);
+    f.run(15);
+    assert_eq!(f.hint_display(), Display::Flex);
+    f.app.insert_resource(CreditsOpen(true));
+    f.run(3);
+    assert_eq!(f.hint_display(), Display::None, "under the credits");
+    f.app.insert_resource(CreditsOpen(false));
+    f.app.insert_resource(FlyPlace(None));
+    f.run(3);
+    assert_eq!(f.hint_display(), Display::None, "with the HUD hidden");
+    f.app.insert_resource(FlyPlace(Some(place(World::Globe))));
+    f.app.insert_resource(NoKeyStrip);
+    f.run(3);
+    assert_eq!(f.hint_display(), Display::None, "in a bench");
+}
+
+#[test]
+fn the_hint_sits_above_the_centre() {
+    for (width, height) in [(1280, 720), (700, 720)] {
+        let mut f = Fixture::new(width);
+        let _ = height;
+        f.drag_slider(true);
+        f.run(15);
+        let rect = f.rect_of::<TimeHint>();
+        assert!(rect.height() > 0.0, "{rect:?} laid out");
+        assert!(
+            rect.max.y < HEIGHT as f32 / 2.0,
+            "{rect:?} reaches the window's centre"
+        );
+        // Clear of the centred reconstruct line (40 % down) too.
+        assert!(rect.max.y <= HEIGHT as f32 * 0.4, "{rect:?} overlaps it");
+        assert!(
+            (rect.center().x - width as f32 / 2.0).abs() < 1.0,
+            "centred {rect:?}"
+        );
+    }
+}
+
+#[test]
+fn every_hint_node_ignores_the_pointer() {
+    let mut f = Fixture::new(1280);
+    let root = f.single::<TimeHint>();
+    let world = f.app.world();
+    let mut stack = vec![root];
+    let mut nodes = 0;
+    while let Some(entity) = stack.pop() {
+        if world.get::<Node>(entity).is_some() {
+            nodes += 1;
+            assert_eq!(world.get::<Pickable>(entity), Some(&Pickable::IGNORE));
+        }
+        if let Some(children) = world.get::<Children>(entity) {
+            stack.extend(children.iter());
+        }
+    }
+    assert!(nodes > 6, "{nodes} nodes");
 }

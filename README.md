@@ -16,6 +16,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - Drag with the left mouse button to turn the dragonfly and tilt the camera.
 - Scroll to descend or climb, over the globe and in a region alike.
 - `[` and `]` step to the next older or younger snapshot in time.
+- A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `Backspace` climbs out of a region back to the globe.
 - `Esc` shows or hides the dataset credits.
 - `F12`, or the camera button, saves a screenshot with a record of where you are, for bug reports.

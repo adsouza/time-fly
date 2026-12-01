@@ -391,6 +391,15 @@ mod tests {
                 }
             }
             assert!(strip >= 50, "the key strip's hints shrank: {strip}");
+            // The time-key hint's brackets and words.
+            for hint in crate::ui::key_strip::time_hint::TIME_HINTS {
+                add(Ui, "time hint word", hint.word.to_string());
+                for chip in hint.chips {
+                    if let Chip::Word(word) = chip {
+                        add(Ui, "time hint chip", word.to_string());
+                    }
+                }
+            }
         }
 
         // The bench banner: its headline in bold, the segment line in the UI font.

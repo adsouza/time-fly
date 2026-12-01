@@ -211,6 +211,20 @@ button; paste into a text editor to check what was copied.
 - [ ] **In Safari** Copy may stay "Copy" (`writeText` outside the user gesture is refused); say
   whether it does.
 
+## 14. The key strip and the time-key hint
+
+- [ ] **The strip at 1,280 px**, natively on the Mac and in Chrome: one row of translucent key
+  hints centred just above the time slider, legible over snow and cloud, not covering the
+  slider; `Leave` (`Bksp`, or `Del` on a Mac) shows only inside a region. Narrow the window: it
+  wraps to two rows and returns to one. A drag that starts over the strip turns the view.
+- [ ] **On a touch device** (or Chrome with touch emulation): the strip lists the gestures
+  (`Turn & look` ... `Fly to`); a key press switches it back to the keys, and a tap does not
+  flicker it.
+- [ ] **The time-key hint:** drag the time slider with no `[` / `]` pressed yet: `[ Older  ] Newer`
+  fades in above the screen's centre (never over "Reconstructing the world"), stays while you
+  drag and about 2 s after, then fades out. Press `[` or `]`, drag again: no hint for the rest
+  of the session. It never shows in the touch variant.
+
 ## What a bug shot should say
 
 Press `F12` at the pose and write the place, the era and which box above it is. The sidecar holds
