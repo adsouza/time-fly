@@ -1,0 +1,160 @@
+//! Double-clicks set a destination (throttle-flight-keys plan, Task 5).
+
+use super::super::clicks::Clicks;
+use super::*;
+
+const AT: Vec2 = Vec2::new(200.0, 300.0);
+
+/// One frame of the left button at `now_s`: `down` and `up` land in that frame.
+fn frame(
+    clicks: &mut Clicks,
+    button: &mut ButtonInput<MouseButton>,
+    cursor: Vec2,
+    now_s: f64,
+    (down, up): (bool, bool),
+    over_ui: bool,
+) -> Option<Vec2> {
+    button.clear();
+    if down {
+        button.press(MouseButton::Left);
+    }
+    if up {
+        button.release(MouseButton::Left);
+    }
+    clicks.read(button, Some(cursor), now_s, over_ui)
+}
+
+/// Two clicks: press and release `held_s` apart, the second press `gap_s` after the first
+/// release, at `second` for the second click.
+fn two_clicks(held_s: f64, gap_s: f64, second: Vec2, travel: Vec2, over_ui: bool) -> Option<Vec2> {
+    let mut clicks = Clicks::default();
+    let mut button = ButtonInput::<MouseButton>::default();
+    let first_up = held_s;
+    let second_down = first_up + gap_s;
+    let seen = [
+        frame(&mut clicks, &mut button, AT, 0.0, (true, false), false),
+        frame(&mut clicks, &mut button, AT, first_up, (false, true), false),
+        frame(
+            &mut clicks,
+            &mut button,
+            second,
+            second_down,
+            (true, false),
+            over_ui,
+        ),
+        frame(
+            &mut clicks,
+            &mut button,
+            second + travel,
+            second_down + held_s,
+            (false, true),
+            over_ui,
+        ),
+    ];
+    assert!(seen[..3].iter().all(Option::is_none), "{seen:?}");
+    seen[3]
+}
+
+#[test]
+fn a_double_click_picks_a_spot() {
+    let spot = AT + Vec2::new(3.0, -2.0);
+    assert_eq!(two_clicks(0.1, 0.1, AT, spot - AT, false), Some(spot));
+}
+
+#[test]
+fn slow_clicks_do_not() {
+    assert_eq!(two_clicks(0.1, 0.4, AT, Vec2::ZERO, false), None);
+}
+
+#[test]
+fn far_clicks_do_not() {
+    assert_eq!(
+        two_clicks(0.1, 0.1, AT + Vec2::new(40.0, 0.0), Vec2::ZERO, false),
+        None
+    );
+}
+
+#[test]
+fn a_dragged_click_does_not() {
+    assert_eq!(two_clicks(0.1, 0.1, AT, Vec2::new(12.0, 0.0), false), None);
+}
+
+#[test]
+fn a_long_press_does_not() {
+    assert_eq!(two_clicks(0.3, 0.05, AT, Vec2::ZERO, false), None);
+}
+
+#[test]
+fn clicks_over_the_ui_do_not() {
+    assert_eq!(two_clicks(0.1, 0.1, AT, Vec2::ZERO, true), None);
+}
+
+#[test]
+fn a_third_click_starts_over() {
+    let mut clicks = Clicks::default();
+    let mut button = ButtonInput::<MouseButton>::default();
+    let mut click = |t: f64| {
+        frame(&mut clicks, &mut button, AT, t, (true, false), false);
+        frame(&mut clicks, &mut button, AT, t + 0.05, (false, true), false)
+    };
+    assert_eq!(click(0.0), None);
+    assert_eq!(click(0.1), Some(AT));
+    assert_eq!(click(0.2), None);
+}
+
+#[test]
+fn a_double_click_flies_to_a_globe_spot_and_stops() {
+    let (mut app, window) = globe_app();
+    app.init_resource::<ButtonInput<MouseButton>>();
+    let start = flight(&app);
+    let target = camera_over_a_spot_ahead(&mut app);
+    let center = SIZE.as_vec2() * 0.5;
+    app.world_mut()
+        .entity_mut(window)
+        .get_mut::<Window>()
+        .unwrap()
+        .set_cursor_position(Some(center));
+
+    let mut step = |app: &mut App, down: bool, up: bool| {
+        let mut button = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+        button.clear();
+        if down {
+            button.press(MouseButton::Left);
+        }
+        if up {
+            button.release(MouseButton::Left);
+        }
+        app.update();
+    };
+    let click = |app: &mut App, step: &mut dyn FnMut(&mut App, bool, bool)| {
+        step(app, true, false);
+        step(app, false, true);
+    };
+    click(&mut app, &mut step);
+    assert_eq!(flight(&app), start, "one click sets nothing");
+    click(&mut app, &mut step);
+    assert!(app.world().resource::<FlightIntent>().movement.move_local.z < -1.0);
+    assert!(flight(&app).dir.distance(start.dir) > 0.0);
+
+    // A lone press cancels the route, as a touch press does.
+    let before_cancel = flight(&app);
+    step(&mut app, true, false);
+    step(&mut app, false, false);
+    assert_eq!(flight(&app), before_cancel);
+    step(&mut app, false, true);
+
+    // That press and a fresh click are not a double-click: the release was too late.
+    for _ in 0..30 {
+        step(&mut app, false, false);
+    }
+    click(&mut app, &mut step);
+    click(&mut app, &mut step);
+    for _ in 0..60 {
+        app.update();
+    }
+    let arrived = flight(&app);
+    assert!(arrived.dir.distance(target) < 1e-5, "{arrived:?}");
+    assert_eq!(start.altitude_km, arrived.altitude_km);
+    app.update();
+    assert_eq!(flight(&app), arrived);
+}

@@ -1,5 +1,6 @@
 //! Translates device input into one flight intent, consumed by both flight models and navigation.
 
+mod clicks;
 mod keyboard;
 mod target;
 mod throttle_rules;
@@ -25,6 +26,7 @@ pub use self::keyboard::{
     clamp_axes, is_mac_platform, platform_is_mac, throttle_step,
 };
 
+use self::clicks::Clicks;
 use self::target::{Destination, TargetWorld};
 pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
@@ -159,6 +161,7 @@ struct InputState {
     mouse_look: bool,
     coast_scroll_lines: f64,
     gestures: Gestures,
+    clicks: Clicks,
     destination: Option<Destination>,
 }
 
@@ -186,6 +189,7 @@ fn gather_intent(
         state.view = view;
         state.mouse_look = false;
         state.gestures.cancel_taps();
+        state.clicks = Clicks::default();
     }
     let modal = ui.credits.as_ref().is_some_and(|c| c.0);
     let over_ui = ui.pointer_over_ui.as_ref().is_some_and(|o| o.0) || modal;
@@ -224,6 +228,7 @@ fn gather_intent(
             lost_focus = true;
             state.mouse_look = false;
             state.gestures = Gestures::default();
+            state.clicks = Clicks::default();
             state.destination = None;
         }
     }
@@ -242,6 +247,17 @@ fn gather_intent(
         }),
         real.elapsed_secs_f64(),
     );
+
+    let double_click = devices.mouse.as_ref().and_then(|mouse| {
+        state.clicks.read(
+            mouse,
+            window.and_then(|(_, w)| w.cursor_position()),
+            real.elapsed_secs_f64(),
+            over_ui,
+        )
+    });
+    // A press that completes a double-click is setting the destination, not cancelling one.
+    let mouse_pressed = mouse_pressed && double_click.is_none();
 
     let dt_s = time.delta_secs_f64().min(f64::from(MAX_STEP_S));
     // Without a keyboard the throttles still fly as set.
@@ -299,7 +315,7 @@ fn gather_intent(
     }
     if can_target
         && !interrupted
-        && let Some(position) = touch.double_tap
+        && let Some(position) = touch.double_tap.or(double_click)
     {
         state.destination = target_world.pick(view, position);
         if state.destination.is_some() {

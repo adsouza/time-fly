@@ -857,3 +857,5 @@ fn a_frame_time_that_is_no_number_repeats_nothing() {
 }
 
 mod throttle_rules;
+
+mod clicks;
