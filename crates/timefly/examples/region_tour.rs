@@ -175,6 +175,18 @@
 //! saves `<prefix>-skim-NNN.png`, and it logs each `FlyBumped` and a `region tour skim` line per
 //! stage (the fly's place, its distance from the trunk's axis and its speed).
 //!
+//! A fifth argument `lowpath` flies the low-flight bench's path (`--low-flight-bench`'s
+//! [`LowPath`]: the descent from 300 m to 2 m, the skim, the weave, the treetop run and the
+//! climb; give `AGL_M` 300) at a fixed 1/60 s of path a frame, from its start once the plant
+//! tiles have settled there (at most [`LOW_POISE_SECS`]). From `FROM` to `TO` seconds into the
+//! path (`--low-shots=FROM,TO`, default the descent's lower part, 6 to 15 s) it saves
+//! `<prefix>-low-NNN.png` every [`LOW_SHOT_FRAMES`] frames, and it logs a `region tour tree
+//! tile landed` line for every tree tile placed during the path: its nearest point's distance
+//! from the fly and the next shot's number, so a late tile can be found in the frames.
+//! `--web-plants[=DIV]`, anywhere among the arguments, places the plants as the web does (its
+//! tier, ranges and caps, time-boxed on the main thread) with `1/DIV` of the web's time box
+//! (default 1): a CPU `DIV` times slower (trees popping in beside a fast fly, 2026-12-01).
+//!
 //! Scene switches for those differences (rivers and lakes Task 10), anywhere among the
 //! arguments: `--no-rivers` turns the continental pass off, so the region has no rivers or lakes
 //! (the water still draws its sea and discards over dry land); `--no-water` hides the water
@@ -183,7 +195,7 @@
 use std::path::PathBuf;
 
 use bevy::camera::RenderTarget;
-use bevy::math::DVec3;
+use bevy::math::{DVec2, DVec3};
 use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
@@ -194,11 +206,14 @@ use timefly::args::{
 };
 use timefly::bench::frame_time_stats;
 use timefly::bench::gpu_frame_line;
+use timefly::bench::region::LowPath;
+use timefly::bench::region::path::follow_low_path;
 use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
 use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
 use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
+use timefly::fly_camera::flight_surface_m;
 use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
 };
@@ -206,6 +221,9 @@ use timefly::globe::{GlobeCamera, GlobeRenderStatus};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
 use timefly::plants::obstacles::NearObstacles;
+use timefly::plants::tiles::web_plant_budget;
+use timefly::plants::{PlantSettings, PlantTier, PlantTiles};
+use timefly::region::GenMode;
 use timefly::region::launch::launch_request;
 use timefly::region::navigate::{LEAVE_KEY, World};
 use timefly::region::navigate::{NavPhase, Navigation, NavigationSystems, same_region};
@@ -226,11 +244,16 @@ use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
+use timefly_core::vegetation::kinds::SizeClass;
 use timefly_core::worldgen::frame::RegionFrame;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
 /// shadow cascades settle.
 const SETTLE_SECS: f32 = 6.0;
+/// `lowpath`: the longest wait at the path's start for the plant tiles to settle (s).
+const LOW_POISE_SECS: f32 = 30.0;
+/// `lowpath`: a shot every this many frames (of 1/60 s of path each).
+const LOW_SHOT_FRAMES: u32 = 4;
 /// Frames between a shot and the next change, and between toggling the wireframe and its shot.
 const WIRE_FRAMES: u32 = 20;
 /// `high` mode with a `LATER_S`: this many more down shots, `LATER_S` seconds apart.
@@ -344,6 +367,9 @@ enum Step {
     SkimIn,
     SkimRest,
     SkimGlance,
+    /// `lowpath`: held at the path's start until the plants settle, then flying it.
+    LowPoise,
+    LowFly,
     Done,
 }
 
@@ -380,6 +406,8 @@ enum Mode {
     GlobeDescent,
     /// Flying into trunks head-on and glancing (`skim`).
     Skim,
+    /// The low-flight bench's path, a frame sequence (`lowpath`).
+    LowPath,
 }
 
 /// The flight the scripted segments hold, as speed multiples in the fly's local axes (`y` the
@@ -463,6 +491,13 @@ struct Tour {
     skim_trunk: Option<Obstacle>,
     skim_shots: u32,
     bumps: u32,
+    /// `lowpath`: the path, the path's frame, the shots' span (s) and the shots taken, and the
+    /// tree tiles placed so far.
+    low: Option<LowPath>,
+    low_frame: u32,
+    low_shots: (f32, f32),
+    low_shot_n: u32,
+    low_trees_placed: usize,
 }
 
 /// The noise state at a shot's capture frame, for the log line that names the shot.
@@ -685,10 +720,14 @@ fn tour(
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
     gpu: Option<Res<GpuFrameTime>>,
-    skim: (Option<Res<NearObstacles>>, MessageReader<FlyBumped>),
+    skim: (
+        Option<Res<NearObstacles>>,
+        MessageReader<FlyBumped>,
+        Option<Res<PlantTiles>>,
+    ),
 ) {
     let (nav, mut fly, region, time) = flight;
-    let (near, mut bumped) = skim;
+    let (near, mut bumped, plants) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -813,6 +852,10 @@ fn tour(
                 tour.shot_taken = false;
             } else if matches!(tour.mode, Mode::Hop { .. }) && tour.frames >= WIRE_FRAMES {
                 tour.step = Step::Hop;
+                tour.frames = 0;
+            } else if tour.mode == Mode::LowPath && tour.frames >= WIRE_FRAMES {
+                tour.step = Step::LowPoise;
+                tour.since = now;
                 tour.frames = 0;
             } else if tour.mode == Mode::Skim && tour.frames >= WIRE_FRAMES {
                 tour.step = Step::SkimAim;
@@ -1236,6 +1279,71 @@ fn tour(
             } else if now - tour.since > SHOT_GIVE_UP_SECS {
                 error!("region tour: the bug shot was never written");
                 exit.write(AppExit::error());
+            }
+        }
+        Step::LowPoise | Step::LowFly => {
+            let (Some(low), Some(r)) = (tour.low.clone(), region.as_deref()) else {
+                error!("region tour: no region for the low path");
+                exit.write(AppExit::error());
+                return;
+            };
+            let settings = timefly_core::terrain::LodSettings::region();
+            let surface = |x: f64, z: f64| flight_surface_m(&r.grid, &settings, x, z);
+            let trees = plants
+                .as_deref()
+                .map_or(0, |p| p.tile_place_ms(SizeClass::Tree).len());
+            if tour.step == Step::LowPoise {
+                *fly = low.at(0.0, surface);
+                let settled = plants.as_deref().is_some_and(PlantTiles::settled);
+                if settled || now - tour.since > LOW_POISE_SECS {
+                    info!(
+                        settled,
+                        seconds = now - tour.since,
+                        "region tour: flying the low path"
+                    );
+                    tour.step = Step::LowFly;
+                    tour.low_frame = 0;
+                    tour.low_trees_placed = trees;
+                }
+                return;
+            }
+            tour.low_frame += 1;
+            let t = tour.low_frame as f32 / 60.0;
+            let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
+            let (next, _) = follow_low_path(&low, *fly, t, 1.0 / 60.0, surface, obstacles);
+            *fly = next;
+            if let Some(p) = plants.as_deref()
+                && trees > tour.low_trees_placed
+            {
+                let c = DVec2::new(fly.pos_m.x, fly.pos_m.z);
+                let mut landed: Vec<_> = p
+                    .placed()
+                    .filter(|t| t.key.class == SizeClass::Tree)
+                    .collect();
+                landed.sort_by_key(|t| std::cmp::Reverse(t.order));
+                for tile in landed.iter().take(trees - tour.low_trees_placed) {
+                    let r = tile.key.rect();
+                    let min = DVec2::new(r.min_m[0], r.min_m[1]);
+                    let near_m = c.distance(c.clamp(min, min + r.size_m));
+                    info!(
+                        t = format!("{t:.2}"),
+                        agl_m = format!("{:.1}", fly.pos_m.y - surface(fly.pos_m.x, fly.pos_m.z)),
+                        near_m = format!("{near_m:.0}"),
+                        next_shot = tour.low_shot_n,
+                        "region tour tree tile landed"
+                    );
+                }
+                tour.low_trees_placed = trees;
+            }
+            let (from, to) = tour.low_shots;
+            if t >= from && tour.low_frame.is_multiple_of(LOW_SHOT_FRAMES) {
+                let name = format!("low-{:03}", tour.low_shot_n);
+                shoot(&mut commands, &tour, &name);
+                tour.low_shot_n += 1;
+            }
+            if t >= to {
+                tour.step = Step::Done;
+                tour.frames = 0;
             }
         }
         Step::Done => {
@@ -1967,6 +2075,40 @@ fn main() -> AppExit {
         }
     }
     let noise = take_noise_flag(&mut argv);
+    let mut web_plants = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--web-plants")) {
+        let flag = argv.remove(i);
+        match flag
+            .strip_prefix("--web-plants")
+            .map(|v| v.strip_prefix('=').unwrap_or(v))
+        {
+            Some("") => web_plants = Some(1),
+            Some(v) => match v.parse::<u32>() {
+                Ok(d) if d > 0 => web_plants = Some(d),
+                _ => {
+                    eprintln!("bad {flag:?}: want --web-plants[=<positive divisor>]");
+                    return AppExit::error();
+                }
+            },
+            None => unreachable!(),
+        }
+    }
+    let mut low_shots = (6.0f32, 15.0f32);
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--low-shots=")) {
+        let flag = argv.remove(i);
+        let parsed = flag["--low-shots=".len()..]
+            .split_once(',')
+            .and_then(|(a, b)| {
+                Some((a.trim().parse::<f32>().ok()?, b.trim().parse::<f32>().ok()?))
+            });
+        match parsed {
+            Some((a, b)) if a >= 0.0 && b > a => low_shots = (a, b),
+            _ => {
+                eprintln!("bad {flag:?}: want --low-shots=<from s>,<to s>");
+                return AppExit::error();
+            }
+        }
+    }
     let render_scale = match take_render_scale_flag(&mut argv) {
         Ok(scale) => scale,
         Err(e) => {
@@ -2029,7 +2171,7 @@ fn main() -> AppExit {
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
             "usage: region_tour [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
-             [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
+             [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|lowpath|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
         return AppExit::error();
@@ -2065,6 +2207,7 @@ fn main() -> AppExit {
         Some("descent") => Mode::Descent,
         Some("time" | "cloudtime" | "cloudtime1" | "skimtime") => Mode::Time,
         Some("skim") => Mode::Skim,
+        Some("lowpath") => Mode::LowPath,
         Some("lowclimb") => Mode::LowClimb,
         Some("dive") => Mode::Dive { backspace: false },
         Some("divekey") => Mode::Dive { backspace: true },
@@ -2260,12 +2403,26 @@ fn main() -> AppExit {
         skim_trunk: None,
         skim_shots: 0,
         bumps: 0,
+        low: (mode == Mode::LowPath).then(LowPath::plan),
+        low_frame: 0,
+        low_shots,
+        low_shot_n: 0,
+        low_trees_placed: 0,
     })
     .add_systems(
         Update,
         (render_offscreen, record_patches, record_noise, record_scale),
     )
     .add_systems(Update, pin_cloud.after(NavigationSystems));
+    if let Some(div) = web_plants {
+        app.insert_resource(PlantSettings {
+            tier: PlantTier::Web,
+            mode: GenMode::Budgeted {
+                budget: web_plant_budget() / div,
+            },
+            caps: PlantTier::Web.caps(),
+        });
+    }
     let exit = app.run();
     session.finish(&exit);
     exit
@@ -2343,6 +2500,11 @@ mod tests {
                 skim_trunk: None,
                 skim_shots: 0,
                 bumps: 0,
+                low: None,
+                low_frame: 0,
+                low_shots: (6.0, 15.0),
+                low_shot_n: 0,
+                low_trees_placed: 0,
             })
             .init_resource::<Drive>()
             .add_systems(Update, tour);
