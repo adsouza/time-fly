@@ -92,7 +92,8 @@ use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
 use crate::flight_input::{
-    FlightIntent, ThrottleLimits, ThrottleSpeeds, Throttles, add_flight_input,
+    FlightIntent, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, ThrottleSpeeds, Throttles,
+    add_flight_input,
 };
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
@@ -393,6 +394,10 @@ pub struct FlyInput {
     /// `|x|` and `|z|` along the normalised horizontal direction, and the vertical speed is
     /// `y`: the two are independent.
     pub move_local: Vec3,
+    /// The wheel's climb this frame, as a multiple of [`fly_speed`] added to `move_local.y`
+    /// after [`clamp_axes`] (a line is a burst of seconds, beyond the throttle range) and
+    /// before the floor and the ceiling.
+    pub scroll_climb: f32,
     /// Pointer movement while dragging, in logical pixels (y down).
     pub look_delta: Vec2,
     /// Turning in [−1, 1], `+1` to the right (`→`), at [`TURN_DEG_PER_S`].
@@ -679,7 +684,12 @@ pub fn fly_wish(
     let level = level.normalize_or_zero() * m.x.abs().max(m.z.abs());
     let agl = (p.y - surface_m(p.x, p.z)) as f32;
     let speed = f64::from(fly_speed(agl));
-    let mut velocity = level.as_dvec3() * speed + DVec3::Y * (f64::from(m.y) * speed);
+    let scroll = if input.scroll_climb.is_finite() {
+        input.scroll_climb
+    } else {
+        0.0
+    };
+    let mut velocity = level.as_dvec3() * speed + DVec3::Y * (f64::from(m.y + scroll) * speed);
     if velocity.y < 0.0 {
         // A hop's return the player descends through keeps its pace (review fix round 1).
         velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));
@@ -781,6 +791,13 @@ fn step_fly(
             if controls.vertical { m.y } else { 0.0 },
             m.z * controls.horizontal,
         ),
+        scroll_climb: if controls.vertical && dt_s > 0.0 {
+            // A line is SCROLL_CLIMB_S_PER_LINE of a 1x climb, scrolling up descends, whatever
+            // the frame time.
+            (-intent.scroll_lines * SCROLL_CLIMB_S_PER_LINE / dt_s) as f32
+        } else {
+            0.0
+        },
         look_delta: intent.look_delta,
         turn: intent.movement.turn,
         min_descent_mps,
@@ -801,7 +818,7 @@ fn step_fly(
     // nowhere down is resting on a floor (ground, water, a boulder or a trunk top) and stops.
     let q = next.pos_m;
     let at = ThrottleLimits {
-        at_floor: input.move_local.y < 0.0
+        at_floor: input.move_local.y + input.scroll_climb < 0.0
             && input.dt_s > 0.0
             && q.y >= before.y - FLOOR_TOLERANCE_M,
         ..default()
@@ -1114,6 +1131,7 @@ mod tests {
     fn input(move_local: Vec3, dt_s: f32) -> FlyInput {
         FlyInput {
             move_local,
+            scroll_climb: 0.0,
             look_delta: Vec2::ZERO,
             turn: 0.0,
             min_descent_mps: 0.0,
@@ -1193,6 +1211,7 @@ mod tests {
                 let climb = if lx > 0.0 && my < 0.0 { 4.0 * my } else { my };
                 let step = FlyInput {
                     move_local: Vec3::new(mx, climb, mz * cruise),
+                    scroll_climb: 0.0,
                     look_delta: Vec2::new(lx, ly),
                     turn: 0.0,
                     min_descent_mps: 0.0,
@@ -1927,6 +1946,7 @@ mod tests {
             };
             let step = FlyInput {
                 move_local: Vec3::new(mx, climb, mz * cruise),
+                scroll_climb: 0.0,
                 look_delta: Vec2::ZERO,
                 turn,
                 min_descent_mps: 0.0,
@@ -3244,6 +3264,141 @@ mod tests {
                 }
                 assert_eq!(climb, 0.0, "{o:?}: still {climb} at {y}");
             }
+        }
+
+        /// One frame with `lines` of wheel motion (positive scrolls up), then none.
+        fn scroll_lines_once(app: &mut App, lines: f32) {
+            use bevy::input::mouse::{AccumulatedMouseScroll, MouseScrollUnit};
+            let mut scroll = app
+                .world_mut()
+                .get_resource_or_insert_with(AccumulatedMouseScroll::default);
+            scroll.unit = MouseScrollUnit::Line;
+            scroll.delta = Vec2::new(0.0, lines);
+            app.update();
+            app.world_mut()
+                .resource_mut::<AccumulatedMouseScroll>()
+                .delta = Vec2::ZERO;
+        }
+
+        fn fly_height(app: &App) -> f64 {
+            app.world().resource::<FlyState>().pos_m.y
+        }
+
+        /// Review-round owner decision 2026-11-30: the wheel climbs in a region too, a line
+        /// being `SCROLL_CLIMB_S_PER_LINE` seconds of a 1x climb at the fly's speed.
+        #[test]
+        fn scrolling_down_climbs_in_a_region() {
+            let grid = grid(|_, _| 0.0);
+            let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
+            let start = FlyState {
+                pos_m: DVec3::new(0.0, ground + 100.0, 0.0),
+                ..skimming()
+            };
+            let mut app = app(&grid, start);
+            flying(&mut app, 0.0, 0.0);
+            app.update();
+            let before = fly_height(&app);
+            let agl = (before - ground) as f32;
+            scroll_lines_once(&mut app, -1.0);
+            for _ in 0..240 {
+                app.update();
+            }
+            let rise = fly_height(&app) - before;
+            let line = crate::flight_input::SCROLL_CLIMB_S_PER_LINE * f64::from(fly_speed(agl));
+            assert!(
+                (rise - line).abs() < 0.05 * line,
+                "rose {rise} m, a line is {line} m"
+            );
+            let climb = app
+                .world()
+                .resource::<crate::flight_input::Throttles>()
+                .climb();
+            assert_eq!(climb, 0.0);
+        }
+
+        #[test]
+        fn scrolling_up_descends_in_a_region_and_stops_at_the_floor() {
+            let grid = grid(|_, _| 0.0);
+            let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
+            let floor = ground + f64::from(FLY_CLEARANCE_M);
+            let start = FlyState {
+                pos_m: DVec3::new(0.0, ground + 100.0, 0.0),
+                ..skimming()
+            };
+            let mut app = app(&grid, start);
+            flying(&mut app, 0.0, 0.0);
+            app.update();
+            let before = fly_height(&app);
+            scroll_lines_once(&mut app, 1.0);
+            for _ in 0..240 {
+                app.update();
+            }
+            let fell = before - fly_height(&app);
+            assert!(fell > 5.0, "fell {fell} m");
+            // Plenty more lines than the height holds: it rests on the floor, no lower.
+            for _ in 0..40 {
+                scroll_lines_once(&mut app, 3.0);
+                for _ in 0..30 {
+                    app.update();
+                    assert!(fly_height(&app) >= floor - 1e-6, "{}", fly_height(&app));
+                }
+            }
+            assert!(
+                (fly_height(&app) - floor).abs() < 1e-3,
+                "{}",
+                fly_height(&app)
+            );
+            let climb = app
+                .world()
+                .resource::<crate::flight_input::Throttles>()
+                .climb();
+            assert_eq!(climb, 0.0, "a scroll never sets a throttle");
+        }
+
+        #[test]
+        fn scrolling_adds_to_the_climb_throttle_without_changing_it() {
+            let grid = grid(|_, _| 0.0);
+            let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
+            let start = FlyState {
+                pos_m: DVec3::new(0.0, ground + 100.0, 0.0),
+                ..skimming()
+            };
+            let rise_after = |lines: f32| {
+                let mut app = app(&grid, start);
+                flying(&mut app, 0.0, 1.0);
+                app.update();
+                let before = fly_height(&app);
+                scroll_lines_once(&mut app, lines);
+                let climb = app
+                    .world()
+                    .resource::<crate::flight_input::Throttles>()
+                    .climb();
+                assert_eq!(climb, 1.0, "the throttle is untouched");
+                fly_height(&app) - before
+            };
+            let plain = rise_after(0.0);
+            let scrolled = rise_after(-1.0);
+            assert!(scrolled > plain * 1.5, "{scrolled} m vs {plain} m");
+        }
+
+        #[test]
+        fn scrolling_over_the_slider_does_not_climb() {
+            let grid = grid(|_, _| 0.0);
+            let ground = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0);
+            let start = FlyState {
+                pos_m: DVec3::new(0.0, ground + 100.0, 0.0),
+                ..skimming()
+            };
+            let mut app = app(&grid, start);
+            flying(&mut app, 0.0, 0.0);
+            app.insert_resource(crate::ui::PointerOverUi(true));
+            app.update();
+            let before = fly_height(&app);
+            scroll_lines_once(&mut app, -3.0);
+            for _ in 0..120 {
+                app.update();
+            }
+            assert_eq!(fly_height(&app), before);
         }
 
         fn near_plane(app: &mut App) -> (f32, f32) {

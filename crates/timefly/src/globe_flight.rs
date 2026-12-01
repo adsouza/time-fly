@@ -47,7 +47,8 @@ use timefly_core::flight::globe::{
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
 use crate::flight_input::{
-    FlightIntent, ThrottleLimits, ThrottleSpeeds, Throttles, add_flight_input, clamp_axes,
+    FlightIntent, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, ThrottleSpeeds, Throttles,
+    add_flight_input, clamp_axes,
 };
 use crate::fly_camera::{
     ChaseGlide, FlyFlourish, FlyTurn, KeyInput, LOOK_RADIANS_PER_PX, MAX_STEP_S, TURN_DEG_PER_S,
@@ -61,9 +62,6 @@ use crate::region::navigate::{NavPhase, Navigation};
 use crate::terrain::RegionViewSystems;
 use crate::ui::altitude::{Altitude, FlyAltitude};
 
-/// Seconds of full climb (or descent) one scroll line asks for: at the keys' 0.8 × altitude a
-/// second, a line moves the fly 10 % of its altitude, as a line of M1's zoom moved the camera.
-pub const SCROLL_CLIMB_S_PER_LINE: f64 = 0.125;
 /// Trackpad pixels per scroll line.
 pub const PIXELS_PER_LINE: f32 = 24.0;
 

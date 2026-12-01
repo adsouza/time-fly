@@ -58,6 +58,11 @@ pub enum FlightInputSystems {
     Gather,
 }
 
+/// Seconds of full climb (or descent) one scroll line asks for, in either world: at the keys'
+/// 0.8 × altitude a second, a line moves the fly 10 % of its altitude, as a line of M1's zoom
+/// moved the camera.
+pub const SCROLL_CLIMB_S_PER_LINE: f64 = 0.125;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 enum FlightView {
     #[default]
@@ -295,7 +300,7 @@ fn gather_intent(
     let key_look_px =
         -held.pitch * KEY_PITCH_DEG_PER_S.to_radians() * dt_s as f32 / LOOK_RADIANS_PER_PX;
     let look_delta = mouse_look + touch.look + Vec2::new(0.0, key_look_px);
-    let scroll_lines = if view == FlightView::Globe
+    let scroll_lines = if view != FlightView::Uncontrolled
         && !over_ui
         && !lost_focus
         && window.is_none_or(|(_, w)| w.focused)

@@ -14,7 +14,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - `←` / `→` turn the dragonfly, and `↑` / `↓` alone tilt the view. With `Shift` held, `←` / `→` fly sideways instead.
 - The readout above the compass shows the cruise and climb speeds, in m/s and km/s, with an arrow for the direction.
 - Drag with the left mouse button to turn the dragonfly and tilt the camera.
-- Over the globe, scroll to descend or climb.
+- Scroll to descend or climb, over the globe and in a region alike.
 - `[` and `]` step to the next older or younger snapshot in time.
 - `Backspace` climbs out of a region back to the globe.
 - `Esc` shows or hides the dataset credits.
