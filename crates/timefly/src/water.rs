@@ -115,7 +115,7 @@ pub const RAPID_NORMAL_GAIN: f32 = 3.0;
 /// A fast mountain river's colour (sRGB): clear green-teal.
 pub const RIVER_CLEAR: Color = Color::srgb(0.10, 0.32, 0.33);
 /// A slow lowland river's colour (sRGB): silty brown.
-pub const RIVER_SILTY: Color = Color::srgb(0.36, 0.30, 0.20);
+pub const RIVER_SILTY: Color = Color::srgb(0.44, 0.41, 0.30);
 /// Flow speeds (m/s): fully silty at or below the first, clear from the second.
 pub const SILT_SPEED_MPS: [f32; 2] = [1.0, 3.0];
 /// White water's colour (sRGB). A `water.wesl` constant (linear).

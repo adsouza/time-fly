@@ -497,6 +497,14 @@ impl HydroPrep {
                 Stage::Straits => {
                     used += self.burn_straits(source);
                     if self.data_lakes {
+                        // Modern surveyed levels have no exposed lake to constrain under a
+                        // glacial ice sheet. Filter once for the burn, routing and placement.
+                        if !self.present() {
+                            self.lake_levels.retain(|lake| {
+                                let dir = geo_to_render(latlon_to_geo(lake.lat, lake.lon));
+                                !bit(&self.ice, lattice.nearest(dir))
+                            });
+                        }
                         let table = table_surfaces(&self.lake_levels, source);
                         Stage::TodayRivers(Box::new(TodayBurn::new(table)))
                     } else {
@@ -1972,6 +1980,16 @@ mod tests {
             level("Arid", lat, lon, 300.0),
             level("Nowhere", -60.0, -150.0, 5.0),
         ];
+        let mut glacial = World::new();
+        glacial.data_lakes = true;
+        let (lat, lon) = latlon(RenderDir(glacial.islands[ICE].centre));
+        let ice_level = level("Under the ice sheet", lat, lon, 100.0);
+        let mut prep = HydroPrep::with_lake_levels(lattice, PAST, &[ice_level, levels[0].clone()]);
+        while !prep.step(&glacial, &glacial, &table, u32::MAX) {}
+        assert_eq!(prep.lake_levels.len(), 1);
+        assert_eq!(prep.lake_levels[0].name, "Arid");
+        assert!(prep.unplaced_levels.is_empty());
+
         for data_lakes in [true, false] {
             let mut world = World::new();
             world.data_lakes = data_lakes;

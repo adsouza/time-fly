@@ -298,6 +298,18 @@ fn collar_foam(m: vec2<f32>, speed: f32, t: f32, seed: u32) -> f32 {
     return 0.65 * fine + 0.5 * coarse;
 }
 
+// Break the centre of a wake into downstream streaks. The existing flow-map texture moves
+// the gaps with the water. The pillow, the arms and submerged boils keep their coverage.
+fn wake_lace(p: vec2<f32>, w: f32, wake: f32, foam: f32) -> f32 {
+    if w <= 0.0 || wake <= 0.0 {
+        return 1.0;
+    }
+    let inner_arm = 0.8 * w + 0.3 + 0.35 * p.y - (0.6 + 0.25 * p.y);
+    let core = clamp(inner_arm - abs(p.x), 0.0, 1.0);
+    let tail = smoothstep(0.1, 0.6, p.y / wake);
+    return mix(1.0, smoothstep(-0.42, 0.18, foam), core * tail);
+}
+
 // `collar_coverage` in boulders.rs: the share of a pixel a collar covers (0 to 1): its shape
 // streaked by its foam (dark water shows between the streaks, most in the shape's fringe), so the
 // edge feathers out over the shape's own soft ramps.
@@ -352,7 +364,8 @@ fn foam_fragment(in: ScatterVertexOutput, is_front: bool) -> ScatterFragmentOutp
     if !(water.thickness > 0.0 && water.ribbon >= 0.0) {
         discard;
     }
-    let coverage = collar_coverage(shape, collar_foam(in.local * in.scale, speed, t, seed));
+    let foam = collar_foam(in.local * in.scale, speed, t, seed);
+    let coverage = collar_coverage(shape * wake_lace(in.local, w, wake, foam), foam);
     // Coverage as samples (alpha-to-coverage by hand, in the alpha-mask phase): `n` of
     // COLLAR_SAMPLES, dithered per pixel.
     let n = u32(floor(coverage * f32(COLLAR_SAMPLES) + pixel_dither(in.position.xy)));

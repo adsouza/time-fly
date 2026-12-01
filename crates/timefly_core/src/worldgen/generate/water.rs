@@ -26,13 +26,11 @@
 //!   standing above h; no candidate: (h − NO_WATER_DROP_M, RIVER_NONE).
 //! ```
 //!
-//! Why a river ends where its uncarved ground meets the sea: a river's bed reaches 0 m only at
-//! its ocean node, which on a coarse lattice (about 55 km in deep time) can lie tens of km
-//! offshore, so past the drawn coast its level can still stand metres above the sea. There the
-//! highest-water rule kept it only where its ribbon was positive, at the texel centres its
-//! course passes within a half-width of: a row of short dashes on the sea (the 3 Ma Panama bug
-//! shots). The test uses h1, the ground before the river's carve, so a channel cut below 0 m on
-//! land near its mouth keeps its river.
+//! A sea candidate over submerged uncarved ground wins at the coast. A terminal segment
+//! descends to sea level at its first submerged coarse sub-point, but the finer drawn coast
+//! can cross it earlier. Keeping a higher river only at texel centres inside the ribbon drew
+//! short dashes offshore at 3 Ma Panama. Testing h1 (before the carve) preserves channels cut
+//! below sea level on land.
 //!
 //! The river texel is stored as f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps,
 //! offset_m]`, with [`RIVER_NONE`] = `[RIBBON_NONE_M, 0, 0, 0]` where the water is not a river.

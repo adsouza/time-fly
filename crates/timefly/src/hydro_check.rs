@@ -686,6 +686,65 @@ pub fn box_rivers(
     (relaxed, coarse)
 }
 
+/// Report neighbouring major channels that run side by side for three lattice steps.
+/// Each pair is a candidate for inspection against the reference, including natural
+/// parallel valleys. A shared reach, a confluence or travel in opposite directions does
+/// not count. This is a diagnostic, so it does not change a box's pass bar.
+fn parallel_reaches(hydro: &EraHydrology, reference: &Reference) -> Vec<(f64, f64)> {
+    let lattice = &hydro.lattice;
+    let nodes = hydro.rivers.nodes();
+    let track = |mut i: u32| -> Option<[u32; 4]> {
+        let mut path = [i; 4];
+        for step in &mut path[1..] {
+            let Down::River(next) = nodes[i as usize].down else {
+                return None;
+            };
+            *step = next;
+            i = next;
+        }
+        Some(path)
+    };
+    let mut candidates = Vec::new();
+    for (i, n) in nodes.iter().enumerate() {
+        if f64::from(n.area_km2) < LINK_AREA_KM2 {
+            continue;
+        }
+        let (lat, lon) = latlon(lattice.dir(n.node).0);
+        if !reference.contains(lat, lon) {
+            continue;
+        }
+        let Some(a) = track(i as u32) else { continue };
+        for neighbour in lattice.neighbours(n.node).into_iter().flatten() {
+            let Some(j) = hydro.rivers.index_of(neighbour) else {
+                continue;
+            };
+            if j <= i as u32 || f64::from(nodes[j as usize].area_km2) < LINK_AREA_KM2 {
+                continue;
+            }
+            let Some(b) = track(j) else { continue };
+            if a.iter().any(|k| b.contains(k)) {
+                continue;
+            }
+            let point = |k: u32| lattice.dir(nodes[k as usize].node).0;
+            let parallel = (0..3).all(|k| {
+                let next = k + 1;
+                let same_direction = (point(a[next]) - point(a[k]))
+                    .normalize()
+                    .dot((point(b[next]) - point(b[k])).normalize())
+                    > 0.7;
+                same_direction
+                    && lattice
+                        .neighbours(nodes[a[next] as usize].node)
+                        .contains(&Some(nodes[b[next] as usize].node))
+            });
+            if parallel {
+                candidates.push((lat, lon));
+            }
+        }
+    }
+    candidates
+}
+
 /// The box bar on the relaxed rivers, with the coarse graph's numbers beside it.
 pub fn judge_box(
     bar: &BoxBar,
@@ -1458,6 +1517,15 @@ pub fn hydro_check(
         svgs.push(svg);
         lines.push(result.line);
         lines.extend(result.details);
+        let parallel = parallel_reaches(hydro, reference);
+        let examples = parallel
+            .iter()
+            .take(5)
+            .map(|(lat, lon)| format!("{lat:.2},{lon:.2}"))
+            .collect::<Vec<_>>()
+            .join("  ");
+        lines.push(format!("{} parallel-reach probe: {} adjacent start pairs over three steps ({} km² threshold)  {examples}",
+            bar.name, parallel.len(), LINK_AREA_KM2));
     }
     let holders = map_lake_holders(hydro, shipped_lake_map());
     for lake in &spec.lakes {

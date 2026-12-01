@@ -291,3 +291,46 @@ Sri Lanka's short, broken rivers and the missing Mahaweli (a hydrology question:
 threshold or the lattice route), the Volga's single channel (the model draws one course per
 river; a delta needs distributaries), Baikal's west-shore tan patches, Mega-Chad's speckled shore,
 and the Andes valley's straight east–west terraces.
+
+## Wave A investigation, 2026-12-01
+
+These are 1280 × 720 offscreen Metal captures from `region_tour high`, looking
+45° down, with full noise and 1.0 render scale pinned. Each pair has the
+`59d602e` baseline above and the wave A candidate below. Camera coordinates and
+heights are given so the same views can be repeated. Water animation and plant
+wind are live in the captures.
+
+| Region and pose | What the pair shows |
+|---|---|
+| [Andes](defects/wave-a-andes.jpg), −15.6°, −68.7°, 4,000 m | The outer shoulder is softer after the lift fades across the valley. Straight inner edges remain. |
+| [Indus tributary](defects/wave-a-indus.jpg), 32.5735°, 75.8714°, 150 m | The narrow river is continuous at the rapids. The change to the trailing foam is subtle at this height. This view does not establish a fix for kinks at other bends. |
+| [Sichuan](defects/wave-a-sichuan.jpg), 31°, 103.6°, 6,000 m | The lighter silt is the sitting 2 candidate. Compare the slower reaches on the plain. |
+| [Phoenix](defects/wave-a-phoenix.jpg), 33.833°, −111.864°, 38,724 m | The Verde still turns sharply. Tracking the previous corridor minimum does not round the turn in this view. |
+| [Panama](defects/wave-a-panama.jpg), 9.035°, −79.252°, 5,700 m, 3 Ma | The coastal reach now descends before the offshore lattice node. The shore continues to the sea without a line of offshore river dashes. |
+
+**Andes height probe.** Repeating the same view with `--no-rivers` removes the
+terraces. A second run dumped the inner field at 293 m spacing with and without
+the hydrology pass. In the candidate at row 487, column 511, the field stores a
+water level of 1,843 m over ground at 1,690 m. Just east, column 512 stands at
+1,832 m against 1,688 m in the bare field. At row 499, column 495 the bank stands
+at 2,112 m against 1,899 m without the pass. Grading the outer half of the bank
+removes the sudden cutoff in bank lift there. Correcting the underlying perched
+water would change levels along the mountain reach and is an owner decision.
+
+**Panama height probe.** In the original 3 Ma region and seed, the refined courses
+of rivers 5941 and 5942 no longer stand above water over negative coarse floor.
+The remaining positive sample in the diagnostic is the zero-width head of river
+5972 at its first sub-point. The dump found zero drawn river texels over sea
+floor. The synthetic coastal fixture still draws river texels adjacent to the sea.
+
+**Parallel courses.** The reality check now reports adjacent starts of major
+channels that remain neighbours and point within about 45° of each other for
+three steps, with distinct nodes on both paths. At the 10,000 km² drainage-area
+threshold it found two pairs in the Indus box (34.45°, 70.48° and 33.54°,
+80.48°) and 36 in the Amazon. Consecutive starts can be part of the same reach.
+These are locations to inspect against the reference. The geometry alone
+cannot distinguish a real pair of valleys from a routing error.
+
+**Reality check.** The Indus scored 82.7% within 10 km with 74/84 links matched.
+Its every-link bar still fails. The Amazon scored 91.7% within 25 km and passed.
+The Indus coverage work follows in wave B1.

@@ -2693,8 +2693,8 @@ mod water {
     #[test]
     fn a_river_draws_no_water_over_the_open_sea() {
         // The 3 Ma Panama bug shots: on a coarse lattice (n = 180, about 55 km) a river's
-        // ocean node lies tens of km offshore, and its bed only reaches 0 m there, so between
-        // the drawn coast and that node its level stands above the sea over deep sea floor.
+        // ocean node lies tens of km offshore, so a bed lerped all the way to that node
+        // would remain perched above the drawn coast.
         // A wet coastal plain 2° north of the equator, sloping 4e-4 south to a straight coast,
         // folded into a broad V (2e-3) so one large river runs down its axis into a sea floor
         // falling 2% offshore.
@@ -2717,15 +2717,20 @@ mod water {
         };
         let spec = spec_at(coast, 0.0, 513, 129);
         let g = RegionGenerator::new(spec, &field, Some(&hydro));
-        // The hazard: refined river water standing above the sea over sea floor.
+        // The fixture extends well offshore. Refined levels have reached sea level there.
         let rivers = g.rivers(FieldKind::Inner).expect("a pass");
         let over_sea = rivers
             .sub_segments()
-            .filter(|(a, _)| a.coarse_m < -20.0 && a.level_m > 0.5)
+            .filter(|(a, _)| a.coarse_m < -20.0)
             .count();
         assert!(
             over_sea > 5,
-            "{over_sea} sub-points stand above the sea over its floor"
+            "only {over_sea} sub-points over the deep sea floor"
+        );
+        assert!(
+            rivers
+                .sub_segments()
+                .all(|(a, _)| a.coarse_m >= -20.0 || a.level_m <= 0.0)
         );
         let deepest = rivers
             .sub_segments()

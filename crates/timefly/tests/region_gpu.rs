@@ -3884,7 +3884,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let flicker = crest_flicker(xz, t);
     let pulses = collar_pulses(t, seed);
     out[n] = vec4<f32>(
-        collar_shape(p, q.z, 16.0 * q.w, pulses.x, pulses.y, pulses.z),
+        collar_shape(p, q.z, 16.0 * q.w, pulses.x, pulses.y, pulses.z) * wake_lace(p, q.z, 16.0 * q.w, q.z - 0.5),
         white_water_foam(1.0, crest, crests, q.z - 0.5, flicker, q.w),
         collar_foam(p * 3.0, 6.0 * q.z, t, seed),
         flicker,
@@ -3900,7 +3900,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_white_water_matches_rust() {
     use bevy::math::Vec2;
-    use timefly::boulders::{collar_foam, collar_pulses, collar_shape};
+    use timefly::boulders::{collar_foam, collar_pulses, collar_shape, wake_lace};
     use timefly::water::{
         crest_flicker, crest_patch, crest_warp, standing_waves, white_water_foam,
     };
@@ -3931,6 +3931,7 @@ fn wesl_white_water_matches_rust() {
     for f in [
         "foam_noise",
         "collar_shape",
+        "wake_lace",
         "collar_pulses",
         "foam_layer",
         "collar_foam",
@@ -4036,7 +4037,8 @@ fn wesl_white_water_matches_rust() {
         let crest = standing_waves(xz, dir, lambda, crest_warp(xz)).x;
         let flicker = crest_flicker(xz, t);
         let want = [
-            collar_shape(p, q[2], 16.0 * q[3], collar_pulses(t, seed)),
+            collar_shape(p, q[2], 16.0 * q[3], collar_pulses(t, seed))
+                * wake_lace(p, q[2], 16.0 * q[3], q[2] - 0.5),
             white_water_foam(1.0, crest, crests, q[2] - 0.5, flicker, q[3]),
             collar_foam(p * 3.0, 6.0 * q[2], t, seed),
             flicker,

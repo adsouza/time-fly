@@ -41,9 +41,9 @@
 //!   from its relaxed start to that anchor ([`super::join`]) in place of the corridor below;
 //!   K counts the path's length, and m, B, τ and the rest follow as for any segment.
 //!   Sub-point k (0 < k < K): the 13 samples at offsets ±C across the great circle between the
-//!   relaxed ends; its raw offset is the lowest interior local minimum (|j| ≤ 5, strictly
-//!   lower than samples j ± 1; ties: smaller |offset|, then the negative side, the right
-//!   bank), or 0 when there is none.
+//!   relaxed ends. Follow the interior minimum nearest the last raw offset (|j| ≤ 5, strictly
+//!   lower than samples j ± 1). Ties prefer the lower floor, then the right bank (negative).
+//!   Start on the chord and return to it where no interior minimum exists.
 //! Wobble (a plain, 2026-11-29): a segment that may reroute (below; so neither end is on one of
 //!   today's courses) whose corridor holds no interior minimum at any sub-point takes the raw
 //!   offsets a·sin(πt)·Σ w_i sin(2π·len·t / λ_i + φ_i) / Σ w_i instead, a =
@@ -82,6 +82,7 @@
 //!   τ(s') = max(floor_at(s'), B(s' ⊕ L)) at the relaxed sub-point.
 //!   bed(x) = min(B(x), min τ(s') over sub-points s' upstream of or at x, on every branch,
 //!            with m(x) ≥ m(s') − L).
+//!   A segment ending in the ocean also falls to zero at its first submerged coarse sub-point.
 //!   level = bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper).
 //!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span, along the main branch upstream, clamped
 //!   at a source or a terminal end; speed and rapid by river_speed_mps.
@@ -99,8 +100,8 @@
 //!     bank = level + BANK_FREEBOARD_M + VALLEY_WALL_SLOPE·(d − w_eff / 2), blended to h by
 //!     smoothstep(V / 2, V, d); fade = 1 − that blend.
 //!   h' = min(h, min cut). The hit is the candidate with the largest ribbon w/2 − d (ties:
-//!   lower river, then lower k). Outside every candidate's channel, where the hit's fade is 1
-//!   and h' is not under the water its river ends in, h' = max(h', hit.level + freeboard).
+//!   lower river, then lower k). Outside every channel, where h' is above the receiving water,
+//!   add max(0, hit.level + freeboard − h') × fade.
 //! ```
 //!
 //! Why the level never rises downstream: B is non-increasing, and a term τ(s') leaves the
@@ -411,14 +412,15 @@ pub fn relax_node(lattice: &CubeLattice, node: u32, floor_at: &impl Fn(RenderDir
     best.3
 }
 
-/// The raw corridor offset at chord point `c`: the lowest interior local minimum of the 13
-/// samples across the chord (not at either edge, strictly lower than both neighbours; ties:
-/// smaller |offset|, then the negative side), or `None` when there is none (the course takes 0
+/// The raw corridor offset at chord point `c`: the interior minimum nearest the previous
+/// offset. Ties prefer the lower floor, then the negative side. A minimum must lie
+/// strictly below both neighbours. Returns its offset or `None` when there is none (the course takes 0
 /// there; a segment with none at any sub-point lies on a plain and wobbles, [`wobble_offsets`]).
 fn raw_offset(
     c: DVec3,
     normal: DVec3,
     corridor: f64,
+    previous: f64,
     floor_at: &impl Fn(RenderDir) -> f64,
 ) -> Option<f64> {
     let dir = across(c, normal);
@@ -428,15 +430,15 @@ fn raw_offset(
         .map(|j| clean(floor_at(RenderDir(offset_point(c, dir, offset(j))))))
         .collect();
     let at = |j: i32| f[(j + half) as usize];
-    let mut best: Option<(f64, i32, bool, f64)> = None;
+    let mut best: Option<(f64, f64, f64)> = None;
     for j in 1 - half..half {
-        let key = (at(j), j.abs(), j > 0);
-        let better = best.is_none_or(|b| key < (b.0, b.1, b.2));
+        let key = ((offset(j) - previous).abs(), at(j), offset(j));
+        let better = best.is_none_or(|b| key < b);
         if at(j) < at(j - 1) && at(j) < at(j + 1) && better {
-            best = Some((key.0, key.1, key.2, offset(j)));
+            best = Some(key);
         }
     }
-    best.map(|b| b.3)
+    best.map(|b| b.2)
 }
 
 /// SplitMix64: a well-mixed 64-bit hash of `x`.
@@ -591,26 +593,17 @@ fn corridor_points(
     let len = lattice.distance_m(n.node, end);
     let k_max = sub_count(len, subpoint_m);
     let corridor = corridor_m(&lattice);
-    let found: Vec<Option<f64>> = (0..=k_max)
-        .map(|k| {
-            if k == 0 || k == k_max {
-                Some(0.0)
-            } else {
-                raw_offset(
-                    chord_point(p0, p1, t_of(k, k_max)),
-                    normal,
-                    corridor,
-                    floor_at,
-                )
-            }
-        })
-        .collect();
-    let plain = found[1..k_max as usize].iter().all(Option::is_none);
-    let mut raw: Vec<f64> = if plain && may_reroute(hydro, n) {
-        wobble_offsets(n.node, len, k_max)
-    } else {
-        found.iter().map(|o| o.unwrap_or(0.0)).collect()
-    };
+    let mut raw = vec![0.0; k_max as usize + 1];
+    let mut has_valley = false;
+    for k in 1..k_max as usize {
+        let c = chord_point(p0, p1, t_of(k as u32, k_max));
+        let found = raw_offset(c, normal, corridor, raw[k - 1], floor_at);
+        has_valley |= found.is_some();
+        raw[k] = found.unwrap_or(0.0);
+    }
+    if !has_valley && may_reroute(hydro, n) {
+        raw = wobble_offsets(n.node, len, k_max);
+    }
     taper(&mut raw, p0 == c0, p1 == c1);
     smoothed_points(p0, p1, normal, &raw)
 }
@@ -762,6 +755,8 @@ struct Seg {
     q_head: f32,
     len: f64,
     m_down: f64,
+    /// Distance from the ocean node back to the first submerged coarse sub-point.
+    coast_m: f64,
     m_start: f64,
     k_max: u32,
     /// The segment joins a burnt course: it follows its least-cost path ([`super::join`]); its
@@ -997,6 +992,7 @@ impl<'a> RiverBuilder<'a> {
                     },
                     len,
                     m_down: path.m_down(i),
+                    coast_m: 0.0,
                     m_start: path.m_start(i),
                     k_max: sub_count(len, subpoint_m),
                     join: is_joining(hydro, n),
@@ -1195,7 +1191,8 @@ impl<'a> RiverBuilder<'a> {
                 self.segs[s].valley = false;
             } else if k < k_max {
                 let c = chord_point(p0, p1, t_of(k, k_max));
-                let found = raw_offset(c, normal, self.corridor, floor_at);
+                let previous = self.segs[s].raw[k as usize - 1];
+                let found = raw_offset(c, normal, self.corridor, previous, floor_at);
                 self.segs[s].valley |= found.is_some();
                 self.segs[s].raw[k as usize] = found.unwrap_or(0.0);
             }
@@ -1257,6 +1254,15 @@ impl<'a> RiverBuilder<'a> {
             })
             .collect();
         let seg = &mut self.segs[s];
+        if matches!(
+            self.hydro.rivers.nodes()[seg.river as usize].down,
+            Down::Ocean(_)
+        ) {
+            if let Some(k) = floor.iter().position(|&h| h < 0.0) {
+                // Preserve the join at the upstream node even if its coarse floor is submerged.
+                seg.coast_m = seg.m_at(k.max(1) as u32);
+            }
+        }
         seg.points = points;
         seg.floor = floor;
         seg.tau = tau;
@@ -1286,7 +1292,13 @@ impl<'a> RiverBuilder<'a> {
     fn bed_at(&self, s: usize, m: f64) -> f64 {
         let mut best = f64::INFINITY;
         self.window_into(s, m, &mut best);
-        self.path.seg_bed(self.segs[s].river, m).min(best)
+        let seg = &self.segs[s];
+        if seg.coast_m > 0.0 {
+            let head = f64::from(self.path.node(seg.river).bed_m);
+            let fraction = ((m - seg.coast_m) / (seg.m_start - seg.coast_m)).clamp(0.0, 1.0);
+            best = best.min(head.max(0.0) * fraction);
+        }
+        self.path.seg_bed(seg.river, m).min(best)
     }
 
     /// The point 500 m up the main branch from `m` on `s`, clamped at a source.
@@ -1887,10 +1899,12 @@ impl RegionRivers {
             }
         }
         if let Some(b) = best {
-            // The fade as the hit reports it: 1 within an f32 ulp of the inner half.
             let fade = b.fade as f32;
-            if !in_channel && fade == 1.0 && carved >= f64::from(b.end_level) {
-                carved = carved.max(b.level + BANK_FREEBOARD_M);
+            if !in_channel && carved >= f64::from(b.end_level) {
+                // The inner bank must clear its river. Let its lift fade to the surrounding
+                // ground across the outer valley, otherwise the edge is a vertical step.
+                let lift = (b.level + BANK_FREEBOARD_M - carved).max(0.0);
+                carved += lift * f64::from(fade);
             }
             let (north, east) = RegionFrame {
                 center: RenderDir(p),
@@ -2395,6 +2409,7 @@ mod tests {
                             chord_point(c0, c1, t_of(k, k_max)),
                             normal,
                             corridor_m(&lat),
+                            0.0,
                             &floor,
                         )
                         .unwrap_or(0.0)
@@ -2412,6 +2427,26 @@ mod tests {
         assert!(longest < 2.2 * SUBPOINT_M, "tapered leg {longest:.0} m");
         assert!(in_valley > 300, "{in_valley} points on the valley axis");
         assert!(same > 300, "{same} sub-points compared");
+    }
+
+    #[test]
+    fn alternating_floor_depths_keep_the_previous_channel() {
+        let c = DVec3::X;
+        let normal = DVec3::Z;
+        let dir = across(c, normal);
+        let sample = |deeper_right, previous| {
+            raw_offset(c, normal, 600.0, previous, &|d| {
+                let metres = d.0.dot(dir).asin() * EARTH_RADIUS_M;
+                let left = (metres + 200.0).abs();
+                let right = (metres - 200.0).abs() + if deeper_right { -4.0 } else { 4.0 };
+                left.min(right)
+            })
+            .unwrap()
+        };
+        let first = sample(false, 0.0);
+        assert_eq!(first, -200.0);
+        assert_eq!(sample(true, 0.0), 200.0);
+        assert_eq!(sample(true, first), first);
     }
 
     #[test]
@@ -2926,6 +2961,7 @@ mod tests {
         let (w, _) = hydraulic_geometry(1600.0);
         let w_eff = f64::from(w).max(CHANNEL_MIN_TEXELS * INNER_TEXEL_M);
         let (mut banks, mut raised, mut channel) = (0, 0, 0);
+        let mut shoulders = 0;
         let step = INNER_TEXEL_M;
         // Every 500 m along 200 km of river, 37.5 m apart across its 1.2 km valley half-width.
         for row in 0..400 {
@@ -2944,6 +2980,13 @@ mod tests {
                     continue;
                 }
                 if hit.fade < 1.0 {
+                    if (0.15..0.85).contains(&hit.fade) {
+                        let hold = f64::from(hit.level_m) + BANK_FREEBOARD_M;
+                        let low = hold - 40.0;
+                        let shoulder = rr.texel(d, low, INNER_TEXEL_M);
+                        assert!((shoulder.h_m - (low + 40.0 * f64::from(hit.fade))).abs() < 1e-3);
+                        shoulders += 1;
+                    }
                     continue;
                 }
                 banks += 1;
@@ -2954,6 +2997,7 @@ mod tests {
         }
         assert!(channel > 100 && banks > 1000, "{channel} {banks}");
         assert!(raised > 100, "the dips would flood the banks: {raised}");
+        assert!(shoulders > 100, "{shoulders} graded outer-bank samples");
     }
 
     #[test]
@@ -3654,6 +3698,7 @@ mod tests {
             .max_by(|a, b| a.discharge_m3s.total_cmp(&b.discharge_m3s))
             .expect("rivers on the continent");
         let at = hydro.lattice.dir(big.node);
+        // The rippled continent follows the previous corridor minimum at each sub-point.
         let pass_hash = rivers_hash(&build_at(&hydro, at, &floor, 997), at);
         assert!(
             rerouted(&hydro, &floor) > 0,
@@ -3663,7 +3708,7 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert_eq!(
                 (tree_hash, pass_hash),
-                (0xa0b1_2afe_7529_d3fb, 0x20e3_c6b9_5b6e_de6e)
+                (0xa0b1_2afe_7529_d3fb, 0x3d52_edf3_0922_e51b)
             );
         } else {
             assert_eq!(
