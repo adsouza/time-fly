@@ -60,6 +60,11 @@
 //! a `LATER_S`, it then saves [`DOWN_BURST`] more down shots `LATER_S` seconds apart,
 //! `<prefix>-down-1.png` …, for a clip of the animated water (Task 11c fix round 5).
 //!
+//! `--drift=M`, anywhere among the arguments, moves the fly `M` metres along its heading halfway
+//! between the `high` burst's shots (a teleport, so the pose is exact), for a flip-book of what
+//! moves with the camera, such as the rivers that bounced with the old camera-centred water mesh
+//! (2026-12-01).
+//!
 //! A fifth argument `cruise` checks the chase camera in sustained flight (M3 Task 3): after the
 //! start shot it holds `W` for [`FLIGHT_SHOT_SECS`] and saves `<prefix>-cruise.png` while still
 //! flying, then holds `Shift`+`W` (boost) as long and saves `<prefix>-boost.png`. Each shot logs
@@ -418,6 +423,10 @@ struct Tour {
     later_s: Option<f32>,
     /// The down burst's shots taken so far (`high` mode).
     burst: u32,
+    /// `--drift=M`: the fly moves this far along its heading between the burst's shots.
+    drift_m: Option<f32>,
+    /// The fly has drifted since the last burst shot.
+    drifted: bool,
     /// When the shaded shot was requested.
     shot_at: f32,
     step: Step,
@@ -843,7 +852,21 @@ fn tour(
                 shoot(&mut commands, &tour, "down");
                 tour.shot_at = now;
             } else if let Some(dt) = tour.later_s.filter(|_| tour.burst < DOWN_BURST) {
+                // Halfway to the next shot, well after the last one resolved.
+                if let Some(step) = tour.drift_m
+                    && !tour.drifted
+                    && tour.frames > 2 * WIRE_FRAMES
+                    && now - tour.shot_at >= 0.5 * dt
+                {
+                    // North turned by the yaw (positive west).
+                    let heading =
+                        DVec3::new(-f64::from(fly.yaw.sin()), 0.0, -f64::from(fly.yaw.cos()));
+                    fly.pos_m += heading * f64::from(step);
+                    tour.drifted = true;
+                    info!(pos = ?fly.pos_m, "region tour drift");
+                }
                 if tour.frames > 2 * WIRE_FRAMES && now - tour.shot_at >= dt {
+                    tour.drifted = false;
                     tour.burst += 1;
                     let name = format!("down-{}", tour.burst);
                     shoot(&mut commands, &tour, &name);
@@ -1932,6 +1955,17 @@ fn main() -> AppExit {
             }
         }
     }
+    let mut drift_m = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--drift=")) {
+        let flag = argv.remove(i);
+        match flag["--drift=".len()..].parse::<f32>() {
+            Ok(v) if v.is_finite() => drift_m = Some(v),
+            _ => {
+                eprintln!("bad {flag:?}: want --drift=<metres>");
+                return AppExit::error();
+            }
+        }
+    }
     let noise = take_noise_flag(&mut argv);
     let render_scale = match take_render_scale_flag(&mut argv) {
         Ok(scale) => scale,
@@ -2201,6 +2235,8 @@ fn main() -> AppExit {
         agl_m,
         later_s,
         burst: 0,
+        drift_m,
+        drifted: false,
         shot_at: 0.0,
         step: Step::WaitRegion,
         changing: false,
@@ -2282,6 +2318,8 @@ mod tests {
                 agl_m,
                 later_s: None,
                 burst: 0,
+                drift_m: None,
+                drifted: false,
                 shot_at: 0.0,
                 step: Step::Timing,
                 changing: false,

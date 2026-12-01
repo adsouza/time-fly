@@ -226,6 +226,14 @@ fn blended_height(
     return blend_fields(inner, apron, params, xz, field_uv(params.inner, xz), field_uv(params.apron, xz));
 }
 
+// A morphed vertex's region-local xz from its whole cells and its slide (`Morphed`), counted
+// from the region's centre cell, so it is the same from every render origin. The water's vertex
+// stage reads its fields here too.
+fn cell_local(params: TerrainParams, cell: vec2<u32>, slide: vec2<f32>) -> vec2<f32> {
+    let centre = i32(round(-params.lattice.y / params.lattice.x));
+    return (vec2<f32>(vec2<i32>(cell) - centre) - slide) * params.lattice.x;
+}
+
 // `blended_height_m` at a morphed vertex, from its whole cells alone: its region-local xz (for
 // the blend) and both texel coordinates count from the root's corner, so the height is the same
 // from every render origin.
@@ -236,8 +244,7 @@ fn vertex_height(
     cell: vec2<u32>,
     slide: vec2<f32>,
 ) -> f32 {
-    let centre = i32(round(-params.lattice.y / params.lattice.x));
-    let xz = (vec2<f32>(vec2<i32>(cell) - centre) - slide) * params.lattice.x;
+    let xz = cell_local(params, cell, slide);
     return blend_fields(
         inner, apron, params, xz,
         cell_uv(params, params.inner, cell, slide),
