@@ -1,22 +1,22 @@
-//! Resolves a screen tap to a destination and steers at the existing boost speed.
+//! Resolves a screen tap or double-click to a destination and steers at the boosted speed.
 
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 use timefly_core::flight::globe::globe_speed_km_s;
 use timefly_core::globe::EARTH_RADIUS_KM;
 use timefly_core::terrain::LodSettings;
 
-use crate::fly_camera::{
-    BOOST, EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed,
-};
+use crate::fly_camera::{EDGE_M, FlyState, LOOK_RADIANS_PER_PX, flight_surface_m, fly_speed};
 use crate::globe::GlobeCamera;
 use crate::globe_flight::GlobeFlightState;
 use crate::region::ActiveRegion;
 use crate::render_origin::RenderOrigin;
+use crate::terrain::render_scale::window_to_view;
 use crate::terrain::view::RegionCamera;
 
-use super::{FlightIntent, FlightView};
+use super::{CRUISE_RANGE, FlightIntent, FlightView};
 
 const TARGET_TURN_RAD_S: f64 = std::f64::consts::PI * 4.0 / 3.0;
 const SURFACE_SAMPLE_M: f32 = 250.0;
@@ -37,17 +37,21 @@ pub(super) struct TargetWorld<'w, 's> {
     origin: Option<Res<'w, RenderOrigin>>,
     globe_camera: Query<'w, 's, (&'static Camera, &'static GlobalTransform), With<GlobeCamera>>,
     region_camera: Query<'w, 's, (&'static Camera, &'static GlobalTransform), With<RegionCamera>>,
+    /// Taps come in the window's logical pixels; the region camera may draw a scaled image
+    /// (M4 Task 13d), so positions are mapped into its viewport.
+    window: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
 }
 
 impl TargetWorld<'_, '_> {
     pub fn pick(&self, view: FlightView, position: Vec2) -> Option<Destination> {
+        let window = self.window.single().ok().map(Window::size);
         match view {
             FlightView::Globe => {
-                let ray = viewport_ray(self.globe_camera.single().ok()?, position)?;
+                let ray = viewport_ray(self.globe_camera.single().ok()?, position, window)?;
                 globe_target(ray).map(Destination::Globe)
             }
             FlightView::Region => {
-                let ray = viewport_ray(self.region_camera.single().ok()?, position)?;
+                let ray = viewport_ray(self.region_camera.single().ok()?, position, window)?;
                 let origin = self.origin.as_deref().copied().unwrap_or_default();
                 let ray = Ray3d {
                     origin: origin.to_local(ray.origin).as_vec3(),
@@ -87,7 +91,7 @@ impl TargetWorld<'_, '_> {
                 let desired = Vec2::new(-offset.y, -offset.x);
                 let turn = f64::from(heading.perp_dot(desired).atan2(heading.dot(desired)));
                 let ground = flight_surface_m(&region.grid, &LodSettings::region(), p.x, p.z);
-                let speed = fly_speed((p.y - ground) as f32) * BOOST;
+                let speed = fly_speed((p.y - ground) as f32);
                 steer(intent, turn, f64::from(distance), f64::from(speed));
                 true
             }
@@ -106,7 +110,7 @@ impl TargetWorld<'_, '_> {
                     .dir
                     .dot(flight.heading.cross(direction))
                     .atan2(flight.heading.dot(direction));
-                let speed = globe_speed_km_s(flight.altitude_km, true);
+                let speed = globe_speed_km_s(flight.altitude_km, 1.0);
                 steer(intent, turn, distance, speed);
                 true
             }
@@ -115,18 +119,29 @@ impl TargetWorld<'_, '_> {
     }
 }
 
-fn steer(intent: &mut FlightIntent, turn: f64, distance: f64, speed: f64) {
+/// Steers the intent by `turn` (radians) and, once facing the target, flies the `distance` in
+/// one frame at most: `base_speed` is the 1x speed, and the cruise multiple tops out at
+/// [`CRUISE_RANGE`]'s 4x.
+fn steer(intent: &mut FlightIntent, turn: f64, distance: f64, base_speed: f64) {
     let limit = TARGET_TURN_RAD_S * intent.dt_s;
     let applied = turn.clamp(-limit, limit);
     intent.look_delta.x = (-applied / f64::from(LOOK_RADIANS_PER_PX)) as f32;
     if turn == applied && intent.dt_s > 0.0 {
-        intent.movement.move_local.z = -(distance / (speed * intent.dt_s)).min(1.0) as f32;
-        intent.movement.boost = true;
+        let multiple = distance / (base_speed * intent.dt_s);
+        intent.movement.move_local.z = -multiple.min(f64::from(CRUISE_RANGE.1)) as f32;
     }
 }
 
-fn viewport_ray((camera, transform): (&Camera, &GlobalTransform), position: Vec2) -> Option<Ray3d> {
-    if !camera.is_active || !camera.logical_viewport_rect()?.contains(position) {
+/// The ray under a window position (logical pixels): mapped into the camera's viewport, which
+/// is smaller than the window while the region draws at a reduced render scale.
+pub(super) fn viewport_ray(
+    (camera, transform): (&Camera, &GlobalTransform),
+    position: Vec2,
+    window_logical: Option<Vec2>,
+) -> Option<Ray3d> {
+    let rect = camera.logical_viewport_rect()?;
+    let position = window_logical.map_or(position, |w| window_to_view(position, w, rect.size()));
+    if !camera.is_active || !rect.contains(position) {
         return None;
     }
     camera.viewport_to_world(transform, position).ok()

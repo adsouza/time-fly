@@ -8,27 +8,28 @@
 //! and:
 //!
 //! 1. **Flies the globe** to above the route's region (within [`ARRIVE_DEG`]) with the turn keys
-//!    and `W` ([`globe_keys`]), then descends with `Q`, still steering in to within
+//!    and a forward cruise ([`globe_keys`]), then descends, still steering in to within
 //!    [`SETTLE_DEG`], until the dive commits at `DIVE_ALTITUDE_KM`. It lets go while the dive
 //!    waits in the cloud and the fly emerges.
 //! 2. **Descends, then flies out** along the route's heading in the region ([`region_keys`]:
 //!    north for the Andes, Pangaea and the Grand Canyon, west for Mt Fuji, east for the headless
 //!    tests' Alps). The fly emerges at 230 km,
 //!    above `HOP_ALTITUDE_M`, where a hop's lift would do nothing; so before the first hop it
-//!    holds `Q` alone, straight down in place (about 21 s at the 10 km/s cap), to
-//!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds `W` to the
+//!    holds the descent alone, straight down in place (about 21 s at the 10 km/s cap), to
+//!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds the forward cruise to the
 //!    edge, still at the speed cap, so the preload's lead is the worst case. The neighbour
 //!    preloads, the lift raises the fly to the cloud bank and the cloud gathers, the fly holds in
 //!    the cloud and the views swap; after the swap `ReturnToAgl` brings it back to the cruise, so
-//!    the second hop lifts too. `W` stays held, alone, through the whole hop: a turn could point
+//!    the second hop lifts too. The cruise stays held, alone, through the whole hop: a turn could point
 //!    the wish back into the field, which ends a hop from its hold. The summary's `hop lift` line
 //!    reports each hop's lift (reported only).
 //! 3. **Climbs out** with `Backspace` after [`HOPS_PER_CYCLE`] hops, and rests on the globe for
 //!    [`LEAVE_SETTLE_SECS`] before memory is sampled.
 //!
-//! The keys go through `ButtonInput<KeyCode>`, the shell's own input path: [`drive_journey_keys`]
-//! presses them before flight input is gathered, and re-presses any the window let go (a lost focus
-//! releases every key). Measuring runs after navigation, on the frame's own phase and cloud.
+//! The script writes [`FlightIntent`] directly, never keys: [`drive_journey_intent`] runs after
+//! flight input is gathered and before navigation and the fly steps read it, with a held key's
+//! 1x as an axis and the leave as the intent's own flag. Measuring runs after navigation, on the
+//! frame's own phase and cloud.
 //!
 //! **Summary and gates** (one block, in the scrub and region benches' format):
 //!
@@ -75,7 +76,6 @@
 //! after the summary: 0 on PASS, `FAILED_RESULT_EXIT_CODE` on FAIL, as the other benches.
 
 use bevy::ecs::system::SystemParam;
-use bevy::input::InputSystems;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
@@ -88,8 +88,8 @@ use timefly_core::worldgen::generate::RegionGrid;
 
 use super::region::{
     BENCH_REGIONS, BenchRegion, CHOSEN_REGION, CYCLE_MEMORY_TOLERANCE, Screen, cycle_memory,
-    cycle_memory_kind, dunes_line, emit, gate_word, host_stall_line, memory_cycles_pass,
-    pacing_for, pacing_name, show_mib,
+    cycle_memory_kind, emit, gate_word, host_stall_line, insert_settings_lines, memory_cycles_pass,
+    noise_flight_line, pacing_for, pacing_name, scale_flight_line, show_mib,
 };
 use super::{
     EarlyStop, MAX_MISSED_SHARE, MEDIAN_TOLERANCE, MISSED_INTERVALS, Pacing, STALL_BUDGETS,
@@ -101,13 +101,14 @@ use crate::args::RegionArg;
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
+use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent};
 use crate::fly_camera::FlyState;
 use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
-use crate::region::navigate::{LEAVE_KEY, NavPhase, Navigation, NavigationSystems, World};
-use crate::region::{ActiveRegion, RegionState};
-use crate::terrain::TerrainOptions;
+use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
+use crate::region::{ActiveRegion, RegionState, RegionSystems};
+use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 
 /// The Alps at the present: high relief and a present-day snapshot (M3's first journey region).
@@ -298,7 +299,7 @@ pub const YAW_TOLERANCE_DEG: f32 = 3.0;
 pub const CRUISE_AGL_M: f32 = 20_000.0;
 /// The turn keys rest within this of the wanted heading (degrees), so they never chatter.
 const TURN_DEADBAND_DEG: f64 = 1.5;
-/// Over the globe, `W` flies only while the heading is within this of the region's bearing
+/// Over the globe, the forward cruise flies only while the heading is within this of the region's bearing
 /// (degrees): a fly facing away turns first.
 const FACE_DEG: f64 = 10.0;
 /// Journeys of a single-route run (`--journey-bench --region=…`).
@@ -533,82 +534,89 @@ fn region_dir(arg: &RegionArg) -> DVec3 {
         .normalize()
 }
 
-/// The keys flying the globe's fly toward `target` (a direction): turn toward its bearing,
-/// fly forward while facing it, and once within [`ARRIVE_DEG`] only descend (`Q`, a descend key on every platform) to the dive.
-pub fn globe_keys(flight: &GlobeFlight, target: DVec3) -> Vec<KeyCode> {
+/// The axes flying the globe's fly toward `target` (a direction): turn toward its bearing,
+/// fly forward while facing it, and once within [`ARRIVE_DEG`] only descend to the dive. Each
+/// is a held key's 1x: forward `z = -1`, descend `y = -1`, and a turn of `-1` (left) or `+1`
+/// (right), as the keyboard gives them.
+pub fn globe_axes(flight: &GlobeFlight, target: DVec3) -> FlightAxes {
+    let forward = Vec3::new(0.0, 0.0, -1.0);
+    let down = Vec3::new(0.0, -1.0, 0.0);
     let up = flight.dir.normalize();
     let target = target.normalize();
     let arc = up.dot(target).clamp(-1.0, 1.0).acos();
     if arc <= SETTLE_DEG.to_radians() {
-        return vec![KeyCode::KeyQ];
+        return FlightAxes {
+            move_local: down,
+            ..default()
+        };
     }
     let toward = (target - up * up.dot(target)).normalize_or_zero();
     if toward == DVec3::ZERO {
         // The antipode: every way leads there.
-        return vec![KeyCode::KeyW];
+        return FlightAxes {
+            move_local: forward,
+            ..default()
+        };
     }
     // Arrived: descend, still steering in until within `SETTLE_DEG`.
     let arrived = arc <= ARRIVE_DEG.to_radians();
     let h = flight.heading;
     // Positive when the bearing lies to the left (about up), as the turn's own sign.
     let err = up.dot(h.cross(toward)).atan2(h.dot(toward));
-    let mut keys = Vec::new();
+    let mut axes = FlightAxes::default();
     if err.abs() > TURN_DEADBAND_DEG.to_radians() {
-        keys.push(if err > 0.0 {
-            KeyCode::ArrowLeft
-        } else {
-            KeyCode::ArrowRight
-        });
+        axes.turn = if err > 0.0 { -1.0 } else { 1.0 };
     }
     if err.abs() < FACE_DEG.to_radians() {
-        keys.push(KeyCode::KeyW);
+        axes.move_local += forward;
     }
     if arrived {
-        keys.push(KeyCode::KeyQ);
+        axes.move_local += down;
     }
-    keys
+    axes
 }
 
-/// The keys flying the region's fly, heading `yaw`, `agl_m` above the ground, in `phase`, on a
+/// The axes flying the region's fly, heading `yaw`, `agl_m` above the ground, in `phase`, on a
 /// route heading `want` (a yaw):
-/// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend (`Q`) in place, turning
-///   toward `want` meanwhile;
+/// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend in place, turning toward
+///   `want` meanwhile;
 /// - flying otherwise: turn to face `want` and fly forward within [`YAW_TOLERANCE_DEG`] of it
 ///   (once cruising, a valley that puts the fly higher above the ground does not stop it);
-/// - through a hop, `W` alone (a turn could point the wish back in, which ends a hop from its
-///   hold);
+/// - through a hop, forward alone (a turn could point the wish back in, which ends a hop from
+///   its hold);
 /// - nothing while navigation moves the fly.
 ///
 /// The shell sets `cruising` once the fly has been at or under [`CRUISE_AGL_M`].
-pub fn region_keys(
+pub fn region_axes(
     phase: &NavPhase,
     yaw: f32,
     agl_m: f32,
     cruising: bool,
     want: f32,
-) -> Vec<KeyCode> {
+) -> FlightAxes {
+    let forward = Vec3::new(0.0, 0.0, -1.0);
+    let down = Vec3::new(0.0, -1.0, 0.0);
     match phase {
-        NavPhase::Hopping { .. } => vec![KeyCode::KeyW],
+        NavPhase::Hopping { .. } => FlightAxes {
+            move_local: forward,
+            ..default()
+        },
         NavPhase::Flying => {
             let tau = std::f32::consts::TAU;
             let err = (want - yaw + std::f32::consts::PI).rem_euclid(tau) - std::f32::consts::PI;
-            let mut keys = Vec::new();
+            let mut axes = FlightAxes::default();
             if f64::from(err.abs()) > TURN_DEADBAND_DEG.to_radians() {
                 // The right arrow lowers the yaw (positive is west of north).
-                keys.push(if err > 0.0 {
-                    KeyCode::ArrowLeft
-                } else {
-                    KeyCode::ArrowRight
-                });
+                axes.turn = if err > 0.0 { -1.0 } else { 1.0 };
             }
             if !cruising && agl_m > CRUISE_AGL_M {
-                keys.push(KeyCode::KeyQ);
+                axes.move_local = down;
             } else if err.abs() <= YAW_TOLERANCE_DEG.to_radians() {
-                keys.push(KeyCode::KeyW);
+                axes.move_local = forward;
             }
-            keys
+            axes
         }
-        _ => Vec::new(),
+        _ => FlightAxes::default(),
     }
 }
 
@@ -1071,6 +1079,10 @@ pub struct JourneyBench {
     previous_clear_cycle: Option<u32>,
     /// Frames drawn with no cloud (density 0) during the script.
     flight_ms: Vec<f32>,
+    /// The terrain noise simplification over the frames of `flight_ms`.
+    noise: NoiseTally,
+    /// The render scale over the frames of `flight_ms`.
+    scale: ScaleTally,
     /// The journey of each of `flight_ms`.
     flight_cycle: Vec<u32>,
     /// GPU frame times read on flight frames, and the journey of each.
@@ -1087,8 +1099,8 @@ pub struct JourneyBench {
     leg: FlightLeg,
     /// The memory on the globe after each journey.
     on_globe: Vec<Option<u64>>,
-    /// The keys the bench holds down.
-    keys_held: Vec<KeyCode>,
+    /// Whether the last frame sent the leave: it is tapped, one frame in two.
+    leave_sent: bool,
     summary: Option<String>,
     passed: Option<bool>,
     /// Where the run stopped at its first failed gate, if it did.
@@ -1103,6 +1115,8 @@ impl JourneyBench {
             prev_phase: NavPhase::Globe,
             previous_clear_cycle: None,
             flight_ms: Vec::new(),
+            noise: NoiseTally::default(),
+            scale: ScaleTally::default(),
             flight_cycle: Vec::new(),
             gpu_ms: Vec::new(),
             gpu_cycle: Vec::new(),
@@ -1113,7 +1127,7 @@ impl JourneyBench {
             hops: Vec::new(),
             leg: FlightLeg::default(),
             on_globe: Vec::new(),
-            keys_held: Vec::new(),
+            leave_sent: false,
             summary: None,
             passed: None,
             stopped: None,
@@ -1165,48 +1179,57 @@ impl Plugin for JourneyBenchPlugin {
             .add_message::<HydroPassFinished>()
             .init_resource::<GpuBenchmarkScope>()
             .add_message::<GpuFrameMeasured>()
-            // Bevy clears key edges in InputSystems. The flight intent gathered in Update
-            // must see the scripted Backspace press in that same frame.
-            .add_systems(PreUpdate, drive_journey_keys.after(InputSystems))
             .add_systems(Update, measure_journey.after(NavigationSystems));
+        add_journey_driver(app);
         trace::add_trace(app);
     }
 }
 
-/// Holds the script's keys down through `ButtonInput<KeyCode>` for this frame's flight intent.
-fn drive_journey_keys(
+/// Over the gathered devices, before navigation and the fly steps read the intent, and before
+/// the region job: the frame a region is inserted, the driver sees the same `ActiveRegion` (or
+/// none) on every executor, so the bench's decisions do not depend on thread timing.
+fn add_journey_driver(app: &mut App) {
+    app.add_systems(
+        Update,
+        drive_journey_intent
+            .after(FlightInputSystems::Gather)
+            .before(NavigationSystems)
+            .before(RegionSystems),
+    );
+}
+
+/// Writes the script's axes (and the leave) into this frame's flight intent, over the devices'.
+/// The leave is tapped: sent on one frame, not the next, until the climb takes.
+fn drive_journey_intent(
     mut bench: ResMut<JourneyBench>,
     nav: Option<Res<Navigation>>,
     flight: Option<Res<GlobeFlightState>>,
     fly: Option<Res<FlyState>>,
     region: Option<Res<ActiveRegion>>,
-    keys: Option<ResMut<ButtonInput<KeyCode>>>,
+    intent: Option<ResMut<FlightIntent>>,
 ) {
-    let Some(mut keys) = keys else {
+    let Some(mut intent) = intent else {
         return;
     };
     let phase = nav.map_or(NavPhase::Globe, |n| n.phase);
-    let want: Vec<KeyCode> = match bench.stage {
-        Stage::Approach { .. } if phase == NavPhase::Globe => flight.map_or(Vec::new(), |f| {
-            globe_keys(
+    let mut leave = false;
+    let want: Option<FlightAxes> = match bench.stage {
+        Stage::Approach { .. } if phase == NavPhase::Globe => flight.map(|f| {
+            globe_axes(
                 &f.0,
                 region_dir(&bench.config.route(cycle_of(bench.stage)).region.arg),
             )
         }),
-        // Tapped: pressed on one frame, let go on the next, until the climb takes.
         Stage::Region { hops, .. } if hops >= HOPS_PER_CYCLE && phase == NavPhase::Flying => {
-            if bench.keys_held.contains(&LEAVE_KEY) {
-                Vec::new()
-            } else {
-                vec![LEAVE_KEY]
-            }
+            leave = !bench.leave_sent;
+            None
         }
         Stage::Region {
             cycle,
             hops,
             since,
             cruising,
-        } => fly.map_or(Vec::new(), |f| {
+        } => fly.map(|f| {
             let ground = region
                 .as_deref()
                 .map_or(0.0, |r| blended_surface_m(&r.grid, f.pos_m.x, f.pos_m.z));
@@ -1219,7 +1242,7 @@ fn drive_journey_keys(
                 since,
                 cruising,
             };
-            region_keys(
+            region_axes(
                 &phase,
                 f.yaw,
                 agl_m,
@@ -1227,19 +1250,13 @@ fn drive_journey_keys(
                 bench.config.route(cycle).yaw,
             )
         }),
-        _ => Vec::new(),
+        _ => None,
     };
-    let held = std::mem::take(&mut bench.keys_held);
-    for key in held.iter().filter(|k| !want.contains(k)) {
-        keys.release(*key);
-    }
-    // Pressed again if the window let go of it (a lost focus releases every key).
-    for key in &want {
-        if !keys.pressed(*key) {
-            keys.press(*key);
-        }
-    }
-    bench.keys_held = want;
+    // Whatever the devices set is the script's to override, also with nothing: a dive, a rest
+    // and the leave frame fly no stray key, touch or pre-set throttle.
+    intent.movement = want.unwrap_or_default();
+    intent.leave |= leave;
+    bench.leave_sent = leave;
 }
 
 /// What the bench reads about the game.
@@ -1252,6 +1269,8 @@ struct Game<'w> {
     session: Option<Res<'w, SessionInfo>>,
     globe: Option<Res<'w, GlobeData>>,
     options: Option<Res<'w, TerrainOptions>>,
+    noise: Option<Res<'w, NoiseQuality>>,
+    scale: Option<Res<'w, RenderScale>>,
     fly: Option<Res<'w, FlyState>>,
     region: Option<Res<'w, ActiveRegion>>,
 }
@@ -1321,6 +1340,8 @@ fn measure_journey(
             memory: matches!(phase, NavPhase::Flying | NavPhase::Hopping { .. })
                 .then(cycle_memory)
                 .flatten(),
+            noise: game.noise.as_deref().map_or(0.0, NoiseQuality::reduction),
+            scale: game.scale.as_deref().map_or(1.0, RenderScale::scale),
         };
         record_frame(bench, cycle, frame, game.region.as_deref());
         if !bench.config.keep_going
@@ -1508,6 +1529,10 @@ struct Frame {
     /// The process memory, sampled where the gates read it (flying in a region and through a
     /// hop), else `None`.
     memory: Option<u64>,
+    /// The terrain noise reduction drawn.
+    noise: f32,
+    /// The region view's render scale drawn.
+    scale: f32,
 }
 
 /// One frame of the script: its flight time, holds, swaps, hops and memory.
@@ -1521,9 +1546,13 @@ fn record_frame(bench: &mut JourneyBench, cycle: u32, frame: Frame, region: Opti
         swapped,
         height_m,
         memory,
+        noise,
+        scale,
     } = frame;
     if let Some(previous) = bench.previous_clear_cycle {
         bench.flight_ms.push(frame_ms);
+        bench.noise.record(noise);
+        bench.scale.record(scale);
         bench.flight_cycle.push(previous);
     }
     bench.previous_clear_cycle = (density == 0.0).then_some(cycle);
@@ -1703,11 +1732,12 @@ fn finish(
         display.adapter.as_deref(),
     );
     let dunes = game.options.as_deref().is_none_or(|o| o.dunes);
-    let at = out
-        .iter()
-        .position(|l| l.starts_with("system spans: "))
-        .map_or(out.len(), |i| i + 1);
-    out.insert(at, dunes_line(dunes));
+    insert_settings_lines(
+        &mut out,
+        dunes,
+        &game.noise.as_deref().cloned().unwrap_or_default(),
+        &game.scale.as_deref().cloned().unwrap_or_default(),
+    );
     if let Some(size) = info.size {
         out.push(format!("render resolution: {}x{}", size.x, size.y));
     }
@@ -1880,6 +1910,8 @@ fn finish(
         MISSED_INTERVALS * interval,
     ));
     out.push(host_stall_line("flight", flight));
+    out.push(noise_flight_line(&bench.noise));
+    out.push(scale_flight_line(&bench.scale));
     if several {
         out.extend(route_lines);
         out.push(format!(

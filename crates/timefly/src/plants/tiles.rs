@@ -414,7 +414,7 @@ fn load_plant_assets(
 enum Placing {
     /// Natively, an async task (the web steps instead).
     #[cfg(not(target_arch = "wasm32"))]
-    Task(Task<Vec<Plant>>),
+    Task(Task<(Vec<Plant>, f32)>),
     Steps(Box<TilePlacer>),
 }
 
@@ -619,6 +619,11 @@ pub struct PlantTiles {
     settled: bool,
     place_ms: f64,
     stream_ms: f64,
+    /// Each class's tiles' placement times since the last clear (ms, by `SizeClass as usize`):
+    /// natively a worker task's own time, time-boxed the sum of a placer's steps.
+    tile_ms: [Vec<f32>; 4],
+    /// The time-boxed placers' steps so far (ms).
+    stepped_ms: HashMap<TileKey, f64>,
     /// Test hook (ruling M-3): the time-boxed placement's work (each step and install) runs
     /// this many times as long, as on a slower runner ([`slowed`]). 1 outside tests.
     #[cfg(test)]
@@ -644,6 +649,8 @@ impl Default for PlantTiles {
             settled: false,
             place_ms: 0.0,
             stream_ms: 0.0,
+            tile_ms: Default::default(),
+            stepped_ms: HashMap::new(),
             #[cfg(test)]
             slowdown: 1,
         }
@@ -677,6 +684,13 @@ impl PlantTiles {
     /// the thinning prefixes, the cap and the cache.
     pub fn stream_ms(&self) -> f64 {
         self.stream_ms
+    }
+
+    /// The placement times (ms) of the tiles of `class` placed since the last clear (a new
+    /// region or era): natively each worker task's own time (off the main thread), time-boxed
+    /// the sum of its placer's steps (on it). For the benches (M4 Task 13).
+    pub fn tile_place_ms(&self, class: SizeClass) -> &[f32] {
+        &self.tile_ms[class as usize]
     }
 
     /// Cap warnings logged (one per class per region).
@@ -876,9 +890,11 @@ fn stream_plant_tiles(
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
             let mut finished: Vec<(TileKey, Vec<Plant>)> = Vec::new();
+            let tiles_ms = &mut tiles.tile_ms;
             tiles.placing.retain(|&key, placing| match placing {
                 Placing::Task(task) => match bevy::tasks::futures::check_ready(task) {
-                    Some(plants) => {
+                    Some((plants, ms)) => {
+                        tiles_ms[key.class as usize].push(ms);
                         finished.push((key, plants));
                         false
                     }
@@ -936,6 +952,8 @@ fn stream_plant_tiles(
         .collect();
     // Placements no longer wanted are dropped (a task is cancelled with it).
     tiles.placing.retain(|k, _| wanted.contains_key(k));
+    let placing = &tiles.placing;
+    tiles.stepped_ms.retain(|k, _| placing.contains_key(k));
     // New placements, by priority.
     let creating = Instant::now();
     for t in needed.iter().filter(|t| within(t)) {
@@ -950,8 +968,11 @@ fn stream_plant_tiles(
             GenMode::Parallel => {
                 let (grid, lod, key) = (view.grid.clone(), view.settings, t.key);
                 Placing::Task(bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
+                    let start = Instant::now();
                     let field = PlantField::new(&grid, lod);
-                    timefly_core::vegetation::place::place_tile(&field, key.class, key.rect())
+                    let plants =
+                        timefly_core::vegetation::place::place_tile(&field, key.class, key.rect());
+                    (plants, (start.elapsed().as_secs_f64() * 1e3) as f32)
                 }))
             }
             // Time-boxed: a new placer (its tile's boundary projected) only within the budget,
@@ -1027,15 +1048,19 @@ fn place_budgeted(
         };
         if !placer.done() {
             worked = true;
+            let stepping = Instant::now();
             while !slowed(slowdown, || placer.step(&field, CELLS_PER_STEP))
                 && start.elapsed() < budget
             {}
+            *tiles.stepped_ms.entry(t.key).or_default() += stepping.elapsed().as_secs_f64() * 1e3;
         }
         if placer.done()
             && (!worked || start.elapsed() < budget)
             && let Some(Placing::Steps(placer)) = tiles.placing.remove(&t.key)
         {
             worked = true;
+            let ms = tiles.stepped_ms.remove(&t.key).unwrap_or(0.0);
+            tiles.tile_ms[t.key.class as usize].push(ms as f32);
             let camera = view.camera_local_m;
             slowed(slowdown, || {
                 tiles.install(commands, assets, settings, t.key, placer.finish(), camera);
@@ -1070,6 +1095,8 @@ impl PlantTiles {
         }
         self.free.clear();
         self.placing.clear();
+        self.stepped_ms.clear();
+        self.tile_ms = Default::default();
         self.grid = None;
         self.placed_count = 0;
         self.cap_warned = [false; 4];

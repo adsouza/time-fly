@@ -26,6 +26,9 @@
 //! - **"Descending..."** shows only after a region has been generating for
 //!   [`CAPTION_DELAY_S`], or a hop has held at full cover for its neighbour that long
 //!   ([`NavPhase::hop_hold_s`]).
+//! - **"Reconstructing the world as it was …"** ([`reconstruct_text`]) replaces it, centred, once
+//!   a hold inside the opaque cloud (a dive waiting, a snapshot change at full cover, a hop held
+//!   for its neighbour) has lasted [`RECONSTRUCT_DELAY_S`]; it hides the frame the hold ends.
 //! - **"terrain detail unavailable here"** ([`FALLBACK_NOTICE_TEXT`]) shows for
 //!   [`FALLBACK_NOTICE_S`] after a region appears (`RegionEntered`, a hop's swap included, or
 //!   `RegionSnapshotChanged`) that fell back (a tile it needs is missing or corrupt, so part of
@@ -63,9 +66,9 @@ use super::{
 use crate::clock::LoadClock;
 use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
-use crate::flight_input::{FlightIntent, add_flight_input};
+use crate::flight_input::{CRUISE_RANGE, FlightIntent, add_flight_input};
 use crate::fly_camera::{
-    BOOST, CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
+    CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyChase, FlyState, FlySystems, MAX_SPEED_MPS,
     flight_surface_m, fly_speed,
 };
 use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, GlobeLook};
@@ -74,16 +77,17 @@ use crate::plants::obstacles::NearObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 use crate::ui::TEXT_COLOR;
+use crate::ui::fonts::FontRole;
 use timefly_core::flight::obstacles::clear_height_m;
 
 mod phase;
 
 pub use phase::{
     CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
-    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, SNAPSHOT_FADE_S, START_TIMEOUT_S,
-    SliderHold, TURN_BACK_INSIDE_M, TimeChange, World, emerge_altitude_km, emerge_density,
-    emerge_height_m, fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider,
-    region_yaw, same_region, step_nav,
+    HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, RETURN_MIN_MPS, RETURN_RATE_PER_S,
+    SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, World,
+    emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe, gather_density,
+    gather_elapsed_for, hold_slider, region_yaw, return_step_m, same_region, step_nav,
 };
 
 /// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
@@ -151,15 +155,19 @@ pub fn add_placement_clearance(app: &mut App) {
 
 /// "Descending..." shows only once a region has been generating this long (design §6.1).
 pub const CAPTION_DELAY_S: f64 = 1.0;
-/// The caption's text (the built-in font has no ellipsis glyph).
+/// The caption's text, with the owner's three full stops.
 pub const CAPTION_TEXT: &str = "Descending...";
+/// The centred reconstruction line shows only once a hold inside the opaque cloud (a dive
+/// generating, a snapshot change waiting for its region, a hop holding for its neighbour) has
+/// lasted this long (design §8 A7).
+pub const RECONSTRUCT_DELAY_S: f64 = 1.5;
 /// The notice for a region that fell back to globe-resolution data (Review Focus 2).
 pub const FALLBACK_NOTICE_TEXT: &str = "terrain detail unavailable here";
 /// How long the fallback notice shows after the region appears.
 pub const FALLBACK_NOTICE_S: f64 = 3.0;
 /// The region's fly never flies faster than this (twice its boosted cap): a faster jump between
 /// frames is a placement (a swap, a scripted pose), not flight, and gives no velocity.
-pub const PLACEMENT_MPS: f32 = 2.0 * BOOST * MAX_SPEED_MPS;
+pub const PLACEMENT_MPS: f32 = 2.0 * CRUISE_RANGE.1 * MAX_SPEED_MPS;
 
 /// The ICE-6G_C frames, the recent globe's geographic frame, end at 26 ka BP (1950), 26,076
 /// years before the game's present. Up to that age a direction is geographic: crust positions
@@ -216,6 +224,45 @@ pub fn caption_shown(generating_for_s: Option<f64>, hop_hold_s: Option<f32>) -> 
     waited(generating_for_s) || waited(hop_hold_s.map(f64::from))
 }
 
+/// The line for a long hold: "Reconstructing the world as it was {age}…", the slider's own label
+/// for the snapshot being built, or "…as it is today…" for the present.
+pub fn reconstruct_text(age: YearsBp) -> String {
+    if age.0 < 0.5 {
+        // The slider's label reads "Present" below this.
+        return "Reconstructing the world as it is today\u{2026}".to_string();
+    }
+    format!(
+        "Reconstructing the world as it was {}\u{2026}",
+        timefly_core::deep_time::format_years_bp(age)
+    )
+}
+
+/// The age of the snapshot being built while `phase` holds inside the opaque cloud, or `None`
+/// when it does not: a dive waiting for its region, a snapshot change at full cover waiting for
+/// its region, or a hop held at full cover for its neighbour (`hop_age`, the time it holds).
+pub fn reconstruct_age(phase: &NavPhase, shown_density: f32, hop_age: YearsBp) -> Option<YearsBp> {
+    match *phase {
+        NavPhase::Diving { snapshot, .. } if shown_density == 1.0 => Some(snapshot),
+        NavPhase::ChangingSnapshot {
+            fade,
+            to,
+            placed: false,
+            ..
+        } if fade.opaque() => Some(to),
+        _ => phase.hop_hold_s().map(|_| hop_age),
+    }
+}
+
+/// When the current hold began, after a frame that is in a hold (`holding`) or is not.
+pub fn reconstruct_since(prev: Option<f64>, holding: bool, now_s: f64) -> Option<f64> {
+    holding.then(|| prev.unwrap_or(now_s))
+}
+
+/// Whether the reconstruction line shows at `now_s`, for a hold begun at `since_s`.
+pub fn reconstruct_shown(since_s: Option<f64>, now_s: f64) -> bool {
+    since_s.is_some_and(|since| now_s - since > RECONSTRUCT_DELAY_S)
+}
+
 /// When the fallback notice started, after a frame in which a region appeared
 /// (`appeared = Some(fallback)`) or none did (`None`): a region that fell back restarts it at
 /// `now_s`, one that did not clears it.
@@ -244,6 +291,8 @@ pub struct Navigation {
     pub phase: NavPhase,
     pub generating_since: Option<f64>,
     pub fallback_since: Option<f64>,
+    /// When the current hold inside the opaque cloud began ([`reconstruct_since`]).
+    pub reconstruct_since: Option<f64>,
     /// The time a transition holds and a slider change waiting for its end (design §9).
     pub slider: SliderHold,
     /// The cloud's density from navigation in the last frame it ran.
@@ -266,6 +315,7 @@ impl Default for Navigation {
             phase: NavPhase::Globe,
             generating_since: None,
             fallback_since: None,
+            reconstruct_since: None,
             slider: SliderHold::default(),
             density: 0.0,
             last_fly_m: None,
@@ -280,6 +330,13 @@ pub struct NavigationSystems;
 /// The "Descending..." caption.
 #[derive(Component)]
 pub struct DescendingCaption;
+
+/// The centred "Reconstructing the world as it was …" line's node, and its text.
+#[derive(Component)]
+pub struct ReconstructLine;
+
+#[derive(Component)]
+pub struct ReconstructLineText;
 
 /// The "terrain detail unavailable here" notice.
 #[derive(Component)]
@@ -343,7 +400,30 @@ fn spawn_notices(mut commands: Commands) {
         ))
         .with_child((
             Text::new(CAPTION_TEXT),
-            TextFont::from_font_size(24.0),
+            FontRole::Narrative.text_font(24.0),
+            TextColor(TEXT_COLOR.with_alpha(0.85)),
+            Pickable::IGNORE,
+        ));
+    // The long-hold line: where the caption is, in its style (one line at a time).
+    commands
+        .spawn((
+            Name::new("Reconstruct line"),
+            ReconstructLine,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                right: px(0),
+                top: percent(40),
+                justify_content: JustifyContent::Center,
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_child((
+            ReconstructLineText,
+            Text::new(""),
+            FontRole::Narrative.text_font(24.0),
             TextColor(TEXT_COLOR.with_alpha(0.85)),
             Pickable::IGNORE,
         ));
@@ -482,11 +562,30 @@ fn gather_time_change(
     })
 }
 
-/// The caption and notice nodes.
+/// The three overlay nodes' own queries: each excludes the other two, so all can be borrowed.
+type CaptionNode = (
+    With<DescendingCaption>,
+    Without<FallbackNotice>,
+    Without<ReconstructLine>,
+);
+type NoticeNode = (
+    With<FallbackNotice>,
+    Without<DescendingCaption>,
+    Without<ReconstructLine>,
+);
+type ReconstructNode = (
+    With<ReconstructLine>,
+    Without<DescendingCaption>,
+    Without<FallbackNotice>,
+);
+
+/// The caption, line and notice nodes.
 #[derive(SystemParam)]
 struct NavUi<'w, 's> {
-    caption: Query<'w, 's, &'static mut Node, (With<DescendingCaption>, Without<FallbackNotice>)>,
-    notice: Query<'w, 's, &'static mut Node, (With<FallbackNotice>, Without<DescendingCaption>)>,
+    caption: Query<'w, 's, &'static mut Node, CaptionNode>,
+    notice: Query<'w, 's, &'static mut Node, NoticeNode>,
+    reconstruct: Query<'w, 's, &'static mut Node, ReconstructNode>,
+    reconstruct_text: Query<'w, 's, &'static mut Text, With<ReconstructLineText>>,
 }
 
 /// Shows or hides a UI node.
@@ -641,6 +740,7 @@ fn navigate(
         neighbour: pending.map(|r| (r.frame.center, r.grid.spec.snapshot)),
         preload_failed: events.3.read().count() > 0,
         vertical_held: world.intent.movement.move_local.y != 0.0,
+        descending: world.intent.movement.move_local.y < 0.0,
         time_queued: nav.slider.queued.is_some(),
         fields_settling: world
             .scene
@@ -729,7 +829,26 @@ fn navigate(
     let climbing = matches!(phase, NavPhase::Climbing { .. });
     // A region generating, or a hop held at full cover for its neighbour (design §6 "Holding":
     // a neighbour's job never enters `RegionState::Generating`).
+    // A long hold inside the opaque cloud names the age being built, in place of the caption.
+    let building = reconstruct_age(&phase, nav.density, time.years);
+    let since = reconstruct_since(nav.reconstruct_since, building.is_some(), now_s);
+    if nav.reconstruct_since != since {
+        nav.reconstruct_since = since;
+    }
+    let show_reconstruct = !climbing && reconstruct_shown(since, now_s);
+    if let Some(age) = building.filter(|_| show_reconstruct) {
+        let line = reconstruct_text(age);
+        for mut text in &mut ui.reconstruct_text {
+            if text.0 != line {
+                text.0 = line.clone();
+            }
+        }
+    }
+    for mut node in &mut ui.reconstruct {
+        show_node(&mut node, show_reconstruct);
+    }
     let show_caption = !climbing
+        && !show_reconstruct
         && caption_shown(
             nav.generating_since.map(|since| now_s - since),
             phase.hop_hold_s(),
@@ -883,11 +1002,10 @@ fn apply_action(
             );
         }
         NavAction::ReturnToAgl { agl_m } => {
-            let y = flies.fly.pos_m.y;
-            let agl = (y - f64::from(ease.ground_m)) as f32;
-            let step = fly_speed(agl) * ease.dt_s;
             let p = flies.fly.pos_m;
-            let to = (y + f64::from((agl_m - agl).clamp(-step, step)))
+            let y = p.y;
+            let agl = y - f64::from(ease.ground_m);
+            let to = (y + return_step_m(agl, f64::from(agl_m), f64::from(ease.dt_s)))
                 .min(f64::from(CAMERA_CEILING_M))
                 .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
             if to != y {
@@ -935,16 +1053,10 @@ fn apply_action(
 /// The horizontal velocity (m/s, `(x, z)`) the player asks of the region's fly heading `yaw`,
 /// `agl_m` above the ground: as [`crate::fly_camera::fly_step`] would move it, unheld.
 fn wish_mps(keys: &crate::fly_camera::KeyInput, yaw: f32, agl_m: f32) -> Vec2 {
-    let m = keys.move_local;
+    let m = crate::flight_input::clamp_axes(keys.move_local);
     let world = Quat::from_rotation_y(yaw) * Vec3::new(m.x, 0.0, m.z);
-    let dir = Vec2::new(world.x, world.z);
-    let dir = if dir.length_squared() > 1.0 {
-        dir.normalize()
-    } else {
-        dir
-    };
-    let boost = if keys.boost { BOOST } else { 1.0 };
-    dir * fly_speed(agl_m) * boost
+    let dir = Vec2::new(world.x, world.z).normalize_or_zero();
+    dir * fly_speed(agl_m) * m.x.abs().max(m.z.abs())
 }
 
 /// The fly's own floor at region-local `(x, z)` for navigation's moves of it (review fix

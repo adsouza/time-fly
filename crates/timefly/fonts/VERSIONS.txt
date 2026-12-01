@@ -1,0 +1,16 @@
+Embedded UI fonts (M4 Task 13e), written by tools/fonts/fetch_and_subset.py.
+Do not edit by hand: run the script again.
+
+source  88ed5c31a71584c7772963b02d04bef1eb7e3d2e9c8b9cb204339b1f82cf432c  https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next/7925f50f649b3813257faf2f4c0b381011f434f1/fonts/ttf/AtkinsonHyperlegibleNext-Regular.ttf
+source  994414047df66bb4998d01c1cb1eeb4a2ddc4622d1aa56bbb8adbeca7645b041  https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next/7925f50f649b3813257faf2f4c0b381011f434f1/fonts/ttf/AtkinsonHyperlegibleNext-Bold.ttf
+source  aca6a428580965d2297d1b718042dd427c2a9443ece3b0d02d758e161e0c4030  https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next/7925f50f649b3813257faf2f4c0b381011f434f1/OFL.txt
+source  2c9a7b9fabebd5c746a808d8a1ef2f52e618850caad6ec4fd9f5c48f56e1c1af  https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next-mono/154d50362016cc3e873eb21d242cd0772384c8f9/fonts/ttf/AtkinsonHyperlegibleMono-Regular.ttf
+source  1ebb31cf7393164f20d10c1d48406cddb5314feff8465531cf1e4ba37e9dd740  https://raw.githubusercontent.com/googlefonts/atkinson-hyperlegible-next-mono/154d50362016cc3e873eb21d242cd0772384c8f9/OFL.txt
+source  549fdb8f9a682bd06944298621404969f6de77c2e422ff3b8244a1dcd6a0c425  https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip
+
+subset  f949b24797494d19614e4038e3f4bc075c580047a43e7c20c3b4d04f87e0786d   33,308 bytes  AtkinsonHyperlegibleNext-Regular.subset.ttf
+subset  f057b52e0c53b637af81e893862385428a78ba84d5c3a391e9356cdaf737ceb8   33,840 bytes  AtkinsonHyperlegibleNext-Bold.subset.ttf
+subset  0a68bc491797e4147f5b0b3621ddc851d755a7030b5c210f39ffe2d2ce94fbf6   22,976 bytes  AtkinsonHyperlegibleMono-Regular.subset.ttf
+subset  0d8bc92792d64be8d6b071928f90c2511dfbfde697d76ef95543af15ecab0fc7   50,972 bytes  SourceSerif4-Regular.subset.ttf
+
+glyph set: 327 code points, U+0020..007E U+00A0..017F U+2013 U+2014 U+2018 U+2019 U+201C U+201D U+2026 U+2212

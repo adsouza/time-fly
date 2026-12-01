@@ -46,6 +46,11 @@
 //! - `wesl_view_capsule_matches_rust` runs `view_capsule.wesl`'s `view_capsule_fade` (the
 //!   plants' foliage fade along the line from the camera toward the fly, M4 Task 11 ruling R7-1)
 //!   against `plants::material::view_capsule_fade` over points round chase lines of every length.
+//! - `wesl_plant_samples_matches_rust` runs `plants.wesl`'s `plant_samples` (the samples a
+//!   foliage fragment covers, which the depth prepass writes) against
+//!   `plants::material::plant_samples`, and `foliage_prepass_draws_what_the_single_pass_drew`
+//!   renders overlapping leaf cards at 4× MSAA with the old single masked pass and with the
+//!   prepass then the `Equal`-depth shaded pass, and checks every sample matches (M4 Task 13c).
 //! - `the_gpu_frame_time_is_measured_on_this_gpu` times frames of 0, 1, 4 and 16 busy full-screen
 //!   passes with the game's `GpuTimer` (pass timestamps): positive, close to linear in the
 //!   passes, and not inflated when frames run back to back (rivers and lakes Task 10).
@@ -4682,4 +4687,672 @@ fn wesl_view_capsule_matches_rust() {
         gone > 500 && whole > 500 && band > 100,
         "{gone} {whole} {band}"
     );
+}
+
+/// The WGSL of `plants.wesl`'s `plant_samples` with everything it calls: the part codes,
+/// `is_foliage`, `card_coverage`, `pixel_dither` and the view capsule.
+fn plant_samples_wgsl() -> String {
+    let mut src = format!("{VIEW_CAPSULE}\n");
+    for c in [
+        "TAU",
+        "PART_LEAF",
+        "PART_GRASS",
+        "PART_FROND",
+        "PLANT_SAMPLES",
+    ] {
+        src += &format!("{}\n", wesl_const(PLANTS, c));
+    }
+    for f in [
+        "is_foliage",
+        "card_coverage",
+        "pixel_dither",
+        "plant_samples",
+    ] {
+        src += &format!("{}\n", wesl_fn(PLANTS, f));
+    }
+    src
+}
+
+/// M4 Task 13c: `plants.wesl`'s `plant_samples`, the samples the depth prepass writes
+/// and so the only ones its main pass shades, agrees with `plants::material::plant_samples` on
+/// the GPU over 32,768 random fragments: every part, on and off leaf cards, thinned and whole,
+/// in and out of the near band and the view capsule, across a 2560 × 1440 screen and up to 9 km
+/// from the render origin.
+///
+/// The tolerance: a fragment covers `floor(4 × coverage + dither)` samples, and a GPU's fused
+/// multiply-adds, `atan2` and `sin` move that value by up to about 1e-3 (the dither's `fract`
+/// of a 180-wide dot product magnifies its last bits 53 times), so the count may differ by one
+/// where the value lies within 4e-3 of an integer, and nowhere else.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn wesl_plant_samples_matches_rust() {
+    use bevy::math::{Vec2, Vec4};
+    use timefly::plants::PlantPart;
+    use timefly::plants::material::{
+        VIEW_CAPSULE_SHORT_M, foliage_coverage, pixel_dither, plant_look, plant_samples,
+    };
+    let src = plant_samples_wgsl()
+        + r#"
+@group(0) @binding(0) var<storage, read> queries: array<vec4<f32>>;
+@group(0) @binding(1) var<storage, read_write> out: array<vec4<f32>>;
+
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let n = id.x;
+    if (n >= arrayLength(&out)) {
+        return;
+    }
+    // (part, card, uv), (seed, thin fade, frag), p, eye, fade, capsule
+    let a = queries[6u * n];
+    let b = queries[6u * n + 1u];
+    let m = plant_samples(
+        u32(a.x), a.y, a.zw, u32(b.x), b.y,
+        queries[6u * n + 2u].xyz, queries[6u * n + 3u].xyz, b.zw,
+        queries[6u * n + 4u], queries[6u * n + 5u],
+    );
+    // The mask's halves, each exact in an f32.
+    out[n] = vec4<f32>(f32(m >> 16u), f32(m & 0xFFFFu), f32(countOneBits(m)), 0.0);
+}
+"#;
+    let look = plant_look();
+    let mut rng = SplitMix(0x13C_5A3E);
+    let mut queries: Vec<[f32; 4]> = Vec::new();
+    for k in 0..32_768 {
+        let part = PlantPart::ALL[rng.below(6) as usize];
+        let card = part == PlantPart::Leaf && rng.below(2) == 0;
+        let uv = [rng.unit(), rng.unit()];
+        let seed = rng.next() as u32 & 0xFF_FFFF;
+        let thin = if rng.below(3) == 0 { 1.0 } else { rng.unit() };
+        let frag = [rng.below(2_560) as f32 + 0.5, rng.below(1_440) as f32 + 0.5];
+        let eye = Vec3::new(rng.unit() - 0.5, rng.unit() * 0.1, rng.unit() - 0.5) * 18_000.0;
+        let dir = |rng: &mut SplitMix| {
+            Vec3::new(rng.unit() - 0.5, rng.unit() - 0.6, rng.unit() - 0.5).normalize()
+        };
+        // A quarter within the near band's reach, the rest out to 60 m.
+        let reach = if k % 4 == 0 { 2.0 } else { 60.0 };
+        let fly = eye + dir(&mut rng) * (0.5 + 30.0 * rng.unit());
+        let capsule = if k % 16 == 0 {
+            Vec4::new(0.0, 0.0, 0.0, -1.0)
+        } else {
+            fly.extend(VIEW_CAPSULE_SHORT_M)
+        };
+        // A third near the line toward the fly, the rest anywhere round the eye.
+        let p = if k % 3 == 0 {
+            eye + (fly - eye) * (1.2 * rng.unit()) + dir(&mut rng) * (1.2 * rng.unit())
+        } else {
+            eye + dir(&mut rng) * (reach * rng.unit())
+        };
+        queries.push([part as u8 as f32, f32::from(u8::from(card)), uv[0], uv[1]]);
+        queries.push([seed as f32, thin, frag[0], frag[1]]);
+        queries.push([p.x, p.y, p.z, 0.0]);
+        queries.push([eye.x, eye.y, eye.z, 0.0]);
+        queries.push(look.fade.to_array());
+        queries.push(capsule.to_array());
+    }
+    let n = queries.len() / 6;
+    let got = run_compute(src, &queries, n);
+    let (mut band, mut counts) = (0, [0usize; 6]);
+    for (k, g) in got.iter().enumerate() {
+        let q = &queries[6 * k..6 * k + 6];
+        let part = PlantPart::ALL[q[0][0] as usize];
+        let (card, uv) = (q[0][1] > 0.5, Vec2::new(q[0][2], q[0][3]));
+        let (seed, thin, frag) = (q[1][0] as u32, q[1][1], Vec2::new(q[1][2], q[1][3]));
+        let v3 = |a: [f32; 4]| Vec3::new(a[0], a[1], a[2]);
+        let (p, eye) = (v3(q[2]), v3(q[3]));
+        let (fade, capsule) = (Vec4::from_array(q[4]), Vec4::from_array(q[5]));
+        let want = plant_samples(part, card, uv, seed, thin, p, eye, frag, fade, capsule);
+        let gpu = ((g[0] as u32) << 16) | g[1] as u32;
+        assert_eq!(gpu.count_ones(), g[2] as u32);
+        let n_want = want.count_ones() as usize;
+        counts[n_want.min(5)] += 1;
+        if gpu == want {
+            continue;
+        }
+        // Only on a boundary of the floor (or of the dither against the thinning).
+        let d = pixel_dither(frag);
+        let margin = if part.is_foliage() {
+            let x = foliage_coverage(card, uv, seed, thin, p, eye, fade, capsule) * 4.0 + d;
+            (x - x.round()).abs()
+        } else {
+            (d - thin).abs()
+        };
+        assert!(
+            margin < 4e-3 && (gpu.count_ones() as i32 - n_want as i32).abs() <= 1,
+            "{part:?} card {card} uv {uv} seed {seed:#x} thin {thin} p {p} eye {eye} frag {frag} \
+             capsule {capsule}: gpu {gpu:#x}, rust {want:#x} (margin {margin:e})"
+        );
+        band += 1;
+    }
+    println!("{n} plant sample masks: {band} differ on a floor boundary; by count {counts:?}");
+    // Rare, and not vacuous: none, all and partial coverage all occur, and the bark's all-or-none.
+    assert!(band * 200 < n, "{band}");
+    assert!(
+        counts[0] > 2_000 && counts[4] > 2_000 && counts[1] + counts[2] + counts[3] > 2_000,
+        "{counts:?}"
+    );
+    assert!(counts[5] > 1_000, "{counts:?}");
+}
+
+/// The leaf-card scene [`foliage_prepass_draws_what_the_single_pass_drew`] renders: cards swayed,
+/// turned, scaled and dropped by the curvature in the vertex stage, as `plants.wesl` does, with
+/// an `@invariant` position.
+const CARD_SCENE: &str = r#"
+struct Scene {
+    clip_from_world: mat4x4<f32>,
+    eye: vec4<f32>,
+    fade: vec4<f32>,
+    capsule: vec4<f32>,
+    time: vec4<f32>,
+}
+// origin.xyz, scale; yaw, tilt, seed, part; card, thin fade, -, -
+struct Card {
+    origin: vec4<f32>,
+    turn: vec4<f32>,
+    misc: vec4<f32>,
+}
+@group(0) @binding(0) var<uniform> scene: Scene;
+@group(0) @binding(1) var<storage, read> cards: array<Card>;
+
+struct CardVertex {
+    @builtin(position) @invariant position: vec4<f32>,
+    @location(0) world: vec3<f32>,
+    @location(1) uv: vec2<f32>,
+    @location(2) @interpolate(flat) id: u32,
+}
+
+@vertex
+fn vertex(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -> CardVertex {
+    let corner = array<vec2<f32>, 6>(
+        vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 0.0), vec2<f32>(1.0, 1.0),
+        vec2<f32>(0.0, 0.0), vec2<f32>(1.0, 1.0), vec2<f32>(0.0, 1.0),
+    )[v];
+    let c = cards[i];
+    let sway = 0.03 * corner.y * corner.y * sin(TAU * fract(scene.time.x / 2.4 + c.turn.z / 16777216.0));
+    let local = vec3<f32>(corner.x - 0.5 + sway, corner.y, 0.0);
+    let cy = cos(c.turn.x);
+    let sy = sin(c.turn.x);
+    let ct = cos(c.turn.y);
+    let st = sin(c.turn.y);
+    let tilted = vec3<f32>(local.x, local.y * ct, local.y * st);
+    let turned = vec3<f32>(tilted.x * cy + tilted.z * sy, tilted.y, -tilted.x * sy + tilted.z * cy);
+    var world = c.origin.xyz + turned * c.origin.w;
+    let d = world.xz - scene.eye.xz;
+    world.y -= dot(d, d) / (2.0 * 6371000.0);
+    var out: CardVertex;
+    out.position = scene.clip_from_world * vec4<f32>(world, 1.0);
+    out.world = world;
+    out.uv = vec2<f32>(corner.x, 1.0 - corner.y);
+    out.id = i + 1u;
+    return out;
+}
+
+fn card_mask(in: CardVertex) -> u32 {
+    let c = cards[in.id - 1u];
+    return plant_samples(
+        u32(c.turn.w), c.misc.x, in.uv, u32(c.turn.z), c.misc.y,
+        in.world, scene.eye.xyz, in.position.xy, scene.fade, scene.capsule,
+    );
+}
+
+fn id_colour(id: u32) -> vec4<f32> {
+    return vec4<f32>(f32(id & 255u), f32((id >> 8u) & 255u), 0.0, 255.0) / 255.0;
+}
+
+struct Masked {
+    @location(0) color: vec4<f32>,
+    @builtin(sample_mask) mask: u32,
+}
+"#;
+
+/// The old foliage pipeline's fragment: one pass, masked, depth written.
+const CARD_MASKED: &str = r#"
+@fragment
+fn fragment(in: CardVertex) -> Masked {
+    let mask = card_mask(in);
+    if mask == 0u {
+        discard;
+    }
+    var out: Masked;
+    out.color = id_colour(in.id);
+    out.mask = mask;
+    return out;
+}
+"#;
+
+/// The depth prepass's fragment: the same samples, depth only (no colour attachment).
+const CARD_PREPASS: &str = r#"
+struct PrepassOut {
+    @builtin(sample_mask) mask: u32,
+}
+
+@fragment
+fn fragment(in: CardVertex) -> PrepassOut {
+    let mask = card_mask(in);
+    if mask == 0u {
+        discard;
+    }
+    var out: PrepassOut;
+    out.mask = mask;
+    return out;
+}
+"#;
+
+/// Foliage's main pass after the prepass: no discard, no sample mask.
+const CARD_SHADED: &str = r#"
+@fragment
+fn fragment(in: CardVertex) -> @location(0) vec4<f32> {
+    return id_colour(in.id);
+}
+"#;
+
+/// A far wall behind the cards, its colour 0xFFFF in the id channels.
+const CARD_WALL: &str = r#"
+@vertex
+fn vertex(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+    let xy = array<vec2<f32>, 3>(vec2<f32>(-1.0, -1.0), vec2<f32>(3.0, -1.0), vec2<f32>(-1.0, 3.0))[i];
+    return vec4<f32>(xy, 1e-4, 1.0);
+}
+
+@fragment
+fn fragment() -> @location(0) vec4<f32> {
+    return vec4<f32>(1.0, 1.0, 0.0, 1.0);
+}
+"#;
+
+/// Reads every sample of a 4× MSAA colour and depth target: per pixel the four colours' id
+/// channels, then the four depths' bits.
+const CARD_READBACK: &str = r#"
+@group(0) @binding(0) var color_ms: texture_multisampled_2d<f32>;
+@group(0) @binding(1) var depth_ms: texture_depth_multisampled_2d;
+@group(0) @binding(2) var<storage, read_write> out: array<u32>;
+
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let size = textureDimensions(color_ms);
+    if (id.x >= size.x || id.y >= size.y) {
+        return;
+    }
+    let base = (id.y * size.x + id.x) * 8u;
+    for (var s = 0u; s < 4u; s++) {
+        let c = textureLoad(color_ms, vec2<i32>(id.xy), i32(s));
+        out[base + s] = u32(round(c.r * 255.0)) | (u32(round(c.g * 255.0)) << 8u);
+        out[base + 4u + s] = bitcast<u32>(textureLoad(depth_ms, vec2<i32>(id.xy), i32(s)));
+    }
+}
+"#;
+
+/// How a card scene is drawn: the old single masked pass after the wall (the terrain), or as the
+/// region camera draws it now, a depth prepass of the cards in its own render pass, then the
+/// main pass (loading that depth): the wall, then the shaded cards at `shaded_compare`.
+#[derive(Copy, Clone, Debug)]
+enum CardPasses {
+    Single,
+    Prepass {
+        shaded_compare: wgpu::CompareFunction,
+    },
+}
+
+/// Renders the card scene at 4× MSAA and returns every sample: per pixel 4 ids, then 4 depths.
+fn render_cards(passes: CardPasses, scene: &[f32], cards: &[[f32; 4]], size: u32) -> Vec<u32> {
+    let (device, queue) = gpu();
+    let module = |label, fragment: &str| {
+        device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(label),
+            source: wgpu::ShaderSource::Wgsl(
+                format!("{}\n{CARD_SCENE}\n{fragment}", plant_samples_wgsl()).into(),
+            ),
+        })
+    };
+    // Separate modules, as the game's passes are separately compiled shader-def variants.
+    let masked_module = module("cards masked", CARD_MASKED);
+    let prepass_module = module("cards prepass", CARD_PREPASS);
+    let shaded_module = module("cards shaded", CARD_SHADED);
+    let wall_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("wall"),
+        source: wgpu::ShaderSource::Wgsl(CARD_WALL.into()),
+    });
+    let color_format = wgpu::TextureFormat::Rgba8Unorm;
+    let depth_format = wgpu::TextureFormat::Depth32Float;
+    let target = |format| {
+        device.create_texture(&wgpu::TextureDescriptor {
+            label: None,
+            size: wgpu::Extent3d {
+                width: size,
+                height: size,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 4,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        })
+    };
+    let (color, depth) = (target(color_format), target(depth_format));
+    let (color_view, depth_view) = (
+        color.create_view(&Default::default()),
+        depth.create_view(&Default::default()),
+    );
+    let colour_target = [Some(wgpu::ColorTargetState {
+        format: color_format,
+        blend: None,
+        write_mask: wgpu::ColorWrites::ALL,
+    })];
+    let pipeline = |module: &wgpu::ShaderModule,
+                    write_colour: bool,
+                    write_depth: bool,
+                    compare: wgpu::CompareFunction,
+                    double_sided: bool| {
+        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+            label: None,
+            layout: None,
+            vertex: wgpu::VertexState {
+                module,
+                entry_point: Some("vertex"),
+                compilation_options: Default::default(),
+                buffers: &[],
+            },
+            primitive: wgpu::PrimitiveState {
+                cull_mode: if double_sided {
+                    None
+                } else {
+                    Some(wgpu::Face::Back)
+                },
+                ..Default::default()
+            },
+            depth_stencil: Some(wgpu::DepthStencilState {
+                format: depth_format,
+                depth_write_enabled: Some(write_depth),
+                depth_compare: Some(compare),
+                stencil: Default::default(),
+                bias: Default::default(),
+            }),
+            multisample: wgpu::MultisampleState {
+                count: 4,
+                ..Default::default()
+            },
+            fragment: Some(wgpu::FragmentState {
+                module,
+                entry_point: Some("fragment"),
+                compilation_options: Default::default(),
+                targets: if write_colour { &colour_target } else { &[] },
+            }),
+            multiview_mask: None,
+            cache: None,
+        })
+    };
+    use wgpu::CompareFunction::GreaterEqual;
+    let wall = pipeline(&wall_module, true, true, GreaterEqual, true);
+    let single = pipeline(&masked_module, true, true, GreaterEqual, true);
+    let prepass = pipeline(&prepass_module, false, true, GreaterEqual, true);
+    let shaded_compare = match passes {
+        CardPasses::Prepass { shaded_compare } => shaded_compare,
+        CardPasses::Single => GreaterEqual,
+    };
+    let shaded = pipeline(&shaded_module, true, false, shaded_compare, true);
+    let scene_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("scene"),
+        contents: bytemuck::cast_slice(scene),
+        usage: wgpu::BufferUsages::UNIFORM,
+    });
+    let card_buf = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("cards"),
+        contents: bytemuck::cast_slice(cards),
+        usage: wgpu::BufferUsages::STORAGE,
+    });
+    let group = |p: &wgpu::RenderPipeline| {
+        device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: None,
+            layout: &p.get_bind_group_layout(0),
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: scene_buf.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: card_buf.as_entire_binding(),
+                },
+            ],
+        })
+    };
+    let n_cards = (cards.len() / 3) as u32;
+    let mut encoder = device.create_command_encoder(&Default::default());
+    let depth_attachment = |load| {
+        Some(wgpu::RenderPassDepthStencilAttachment {
+            view: &depth_view,
+            depth_ops: Some(wgpu::Operations {
+                load,
+                store: wgpu::StoreOp::Store,
+            }),
+            stencil_ops: None,
+        })
+    };
+    let colour_attachment = [Some(wgpu::RenderPassColorAttachment {
+        view: &color_view,
+        depth_slice: None,
+        resolve_target: None,
+        ops: wgpu::Operations {
+            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+            store: wgpu::StoreOp::Store,
+        },
+    })];
+    let draw_cards = |p: &wgpu::RenderPipeline, pass: &mut wgpu::RenderPass| {
+        pass.set_pipeline(p);
+        pass.set_bind_group(0, &group(p), &[]);
+        pass.draw(0..6, 0..n_cards);
+    };
+    // Reverse-Z: the depth clears to 0, infinitely far.
+    let main_load = match passes {
+        CardPasses::Single => wgpu::LoadOp::Clear(0.0),
+        CardPasses::Prepass { .. } => {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("cards prepass"),
+                color_attachments: &[],
+                depth_stencil_attachment: depth_attachment(wgpu::LoadOp::Clear(0.0)),
+                ..Default::default()
+            });
+            draw_cards(&prepass, &mut pass);
+            wgpu::LoadOp::Load
+        }
+    };
+    {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("cards main pass"),
+            color_attachments: &colour_attachment,
+            depth_stencil_attachment: depth_attachment(main_load),
+            ..Default::default()
+        });
+        pass.set_pipeline(&wall);
+        pass.draw(0..3, 0..1);
+        match passes {
+            CardPasses::Single => draw_cards(&single, &mut pass),
+            CardPasses::Prepass { .. } => draw_cards(&shaded, &mut pass),
+        }
+    }
+    // Every sample, by a compute pass.
+    let read_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+        label: Some("card readback"),
+        source: wgpu::ShaderSource::Wgsl(CARD_READBACK.into()),
+    });
+    let read_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some("card readback"),
+        layout: None,
+        module: &read_module,
+        entry_point: Some("main"),
+        compilation_options: Default::default(),
+        cache: None,
+    });
+    let bytes = u64::from(size * size * 8 * 4);
+    let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("samples"),
+        size: bytes,
+        usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let map_buf = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("samples readback"),
+        size: bytes,
+        usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let read_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: None,
+        layout: &read_pipeline.get_bind_group_layout(0),
+        entries: &[
+            wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&color_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 1,
+                resource: wgpu::BindingResource::TextureView(&depth_view),
+            },
+            wgpu::BindGroupEntry {
+                binding: 2,
+                resource: out_buf.as_entire_binding(),
+            },
+        ],
+    });
+    {
+        let mut pass = encoder.begin_compute_pass(&Default::default());
+        pass.set_pipeline(&read_pipeline);
+        pass.set_bind_group(0, &read_group, &[]);
+        pass.dispatch_workgroups(size.div_ceil(8), size.div_ceil(8), 1);
+    }
+    encoder.copy_buffer_to_buffer(&out_buf, 0, &map_buf, 0, bytes);
+    queue.submit([encoder.finish()]);
+    map_buf
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, |r| r.expect("map"));
+    device
+        .poll(wgpu::PollType::wait_indefinitely())
+        .expect("poll");
+    bytemuck::cast_slice(&map_buf.slice(..).get_mapped_range().expect("mapped range")).to_vec()
+}
+
+/// M4 Task 13c: foliage's depth prepass (its own render pass, as Bevy's camera prepass) then the
+/// main pass, the wall (the terrain) and the cards' shaded pass (depth test `Equal`, no depth
+/// write, no discard, no sample mask; separately compiled shaders sharing an `@invariant`
+/// position), leave every sample of a 4× MSAA target exactly as the old single masked pass did:
+/// the same card (or the wall behind) and the same depth, in 250 overlapping, swaying leaf cards
+/// round an eye whose near band and view capsule cut through them, using `plants.wesl`'s own
+/// `plant_samples`. No holes (depth with the wall's colour), no halos (a card drawn over samples
+/// it left). The test sees the hazard: the shaded pass at Bevy's `GreaterEqual` instead does draw
+/// over samples it left.
+#[test]
+#[ignore = "needs a GPU adapter; run with --ignored"]
+fn foliage_prepass_draws_what_the_single_pass_drew() {
+    use bevy::camera::{CameraProjection, PerspectiveProjection};
+    use bevy::math::Vec4;
+    use timefly::plants::PlantPart;
+    use timefly::plants::material::{VIEW_CAPSULE_SHORT_M, plant_look};
+    const SIZE: u32 = 256;
+    let eye = Vec3::new(1_234.5, 310.25, -2_345.75);
+    let clip_from_view = PerspectiveProjection {
+        fov: 60f32.to_radians(),
+        aspect_ratio: 1.0,
+        near: 0.1,
+        ..Default::default()
+    }
+    .get_clip_from_view();
+    let view_from_world = bevy::prelude::Transform::from_translation(eye)
+        .looking_to(Vec3::new(0.2, -0.3, -1.0), Vec3::Y)
+        .to_matrix()
+        .inverse();
+    let fly = eye + Vec3::new(0.5, -1.0, -6.0);
+    let look = plant_look();
+    let mut scene: Vec<f32> = (clip_from_view * view_from_world).to_cols_array().to_vec();
+    for v in [
+        eye.extend(0.0),
+        look.fade,
+        fly.extend(VIEW_CAPSULE_SHORT_M),
+        Vec4::new(1_234.567, 0.0, 0.0, 0.0),
+    ] {
+        scene.extend(v.to_array());
+    }
+    let mut rng = SplitMix(0x13C_CA4D);
+    let mut cards: Vec<[f32; 4]> = Vec::new();
+    for k in 0..250 {
+        // Out to 25 m ahead, one in twenty within the near band's reach.
+        let reach = if k % 20 == 0 { 1.6 } else { 25.0 };
+        let ahead = Vec3::new(
+            (rng.unit() - 0.5) * 1.2,
+            (rng.unit() - 0.6) * 1.0,
+            -rng.unit(),
+        );
+        let origin = eye + ahead.normalize() * (0.2 + reach * rng.unit()) - Vec3::Y * 0.2;
+        let part = [
+            PlantPart::Leaf,
+            PlantPart::Frond,
+            PlantPart::Grass,
+            PlantPart::Bark,
+        ][rng.below(4) as usize];
+        let card = part == PlantPart::Leaf && rng.below(3) != 0;
+        let thin = if rng.below(4) == 0 { rng.unit() } else { 1.0 };
+        // Near the eye, small, so no one card fills the view.
+        let scale = if reach < 2.0 {
+            0.05 + 0.25 * rng.unit()
+        } else {
+            0.2 + 0.7 * rng.unit()
+        };
+        cards.push([origin.x, origin.y, origin.z, scale]);
+        cards.push([
+            std::f32::consts::TAU * rng.unit(),
+            rng.unit() - 0.5,
+            (rng.next() as u32 & 0xFF_FFFF) as f32,
+            part as u8 as f32,
+        ]);
+        cards.push([f32::from(u8::from(card)), thin, 0.0, 0.0]);
+    }
+    let want = render_cards(CardPasses::Single, &scene, &cards, SIZE);
+    let pixels = (SIZE * SIZE) as usize;
+    // Not vacuous: cards cover much of the view, in many layers, with partly covered pixels.
+    let ids = |s: &[u32], p: usize| s[8 * p..8 * p + 4].to_vec();
+    let (mut card_samples, mut mixed) = (0, 0);
+    for p in 0..pixels {
+        let i = ids(&want, p);
+        card_samples += i.iter().filter(|&&id| id != 0xFFFF && id != 0).count();
+        let distinct: std::collections::HashSet<u32> = i.into_iter().collect();
+        mixed += usize::from(distinct.len() > 1);
+    }
+    println!(
+        "{card_samples} card samples of {}; {mixed} mixed pixels",
+        4 * pixels
+    );
+    assert!(
+        card_samples > pixels && card_samples < 4 * pixels * 9 / 10 && mixed > pixels / 50,
+        "{card_samples} {mixed}"
+    );
+    let got = render_cards(
+        CardPasses::Prepass {
+            shaded_compare: wgpu::CompareFunction::Equal,
+        },
+        &scene,
+        &cards,
+        SIZE,
+    );
+    let differ = (0..pixels).filter(|&p| got[8 * p..8 * p + 8] != want[8 * p..8 * p + 8]);
+    let first: Vec<usize> = differ.take(5).collect();
+    assert!(
+        first.is_empty(),
+        "pixels {first:?} differ, e.g. prepass {:?} vs single {:?}",
+        &got[8 * first[0]..8 * first[0] + 8],
+        &want[8 * first[0]..8 * first[0] + 8]
+    );
+    // The hazard is real: at `GreaterEqual`, the shaded pass draws over samples it left.
+    let halo = render_cards(
+        CardPasses::Prepass {
+            shaded_compare: wgpu::CompareFunction::GreaterEqual,
+        },
+        &scene,
+        &cards,
+        SIZE,
+    );
+    let halos = (0..4 * pixels)
+        .filter(|&k| halo[8 * (k / 4) + k % 4] != want[8 * (k / 4) + k % 4])
+        .count();
+    println!("{halos} samples differ with the shaded pass at GreaterEqual");
+    assert!(halos > pixels / 50, "{halos}");
 }

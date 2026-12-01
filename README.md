@@ -8,12 +8,15 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 
 ## Keyboard and mouse controls
 
-- `W` / `↑` flies forward and `S` / `↓` flies backward. `A` / `D` fly sideways. Hold `Shift` while flying forward to speed up.
-- `←` / `→` turn the dragonfly. With `Shift` held, they fly sideways instead.
-- `Space` or `E` climbs. `Q` descends, as does `Option` on a Mac or `Ctrl` elsewhere. Descend from the globe to enter a region, or climb from a region to return to the globe.
+- `Shift` + `↑` / `↓` set the cruise throttle: each press steps it a quarter, from flying backward at 1x to forward at 4x. The dragonfly keeps flying at that speed with no key held.
+- `Option` on a Mac, or `Ctrl` on Windows and Linux (in a browser too), with `↑` / `↓` sets the climb throttle the same way, from descending at 4x to climbing at 1x. Descend from the globe to enter a region, or climb from a region to return to the globe.
+- Hold a step key to repeat it. `Space` stops both throttles.
+- `←` / `→` turn the dragonfly, and `↑` / `↓` alone tilt the view. With `Shift` held, `←` / `→` fly sideways instead.
+- The readout above the compass shows the cruise and climb speeds, in m/s and km/s, with an arrow for the direction.
 - Drag with the left mouse button to turn the dragonfly and tilt the camera.
-- Over the globe, scroll to descend or climb.
+- Scroll to descend or climb, over the globe and in a region alike.
 - `[` and `]` step to the next older or younger snapshot in time.
+- A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `Backspace` climbs out of a region back to the globe.
 - `Esc` shows or hides the dataset credits.
 - `F12`, or the camera button, saves a screenshot with a record of where you are, for bug reports.
@@ -23,7 +26,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - Drag with one finger to turn the dragonfly and tilt the camera.
 - Spread two fingers to fly forward. Pinch them together to fly backward.
 - Drag with two fingers to fly sideways, climb (drag up), or descend (drag down). Descend from the globe to enter a region, or climb from a region to return to the globe.
-- Double-tap the globe or terrain within the current region to fly toward that spot at boosted speed. Touch the screen again to take over.
+- Double-tap (or double-click) the globe or terrain within the current region to fly toward that spot fast. A touch, click or key press takes over.
 
 ## Run from source
 

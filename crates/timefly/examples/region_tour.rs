@@ -9,7 +9,8 @@
 //! `cargo run -p timefly --example region_tour -- <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix]
 //! [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|…|globedescent] [AGL_M]` (run through cargo, or set `BEVY_ASSET_ROOT=crates/timefly`, so the assets are
 //! found). `--no-dunes`, anywhere among the arguments, turns the dunes off as the game's flag
-//! does. The region defaults to the Alps at the present (`46.5,10,0`) and the prefix to
+//! does; `--noise=full` or `--noise=simple` pins the terrain's noise simplification as the game's
+//! flag does (a bad value is an error). The region defaults to the Alps at the present (`46.5,10,0`) and the prefix to
 //! `cdlod`, giving `<prefix>-shaded.png` and `<prefix>-wire.png`; a fifth argument `shaded`
 //! skips the wireframe shot. Exits with an error if the region never appears. Set a fresh
 //! `TIMEFLY_LOG_DIR` per run.
@@ -23,6 +24,22 @@
 //! along its heading [`EYE_PITCH_DEG`] down: close-ups of the ground from any eye height (M4
 //! Task 5's detail relief; since Task 11 the fly itself may skim at 0.5 m too).
 //! The terrain selects its patches by this camera, so the finest levels come in under it.
+//!
+//! `--macro=D[,AZ]`, anywhere among the arguments, holds the region camera `D` metres from the
+//! fly every frame, after the chase camera places it, [`MACRO_ELEVATION_DEG`] above the fly's
+//! horizon and `AZ` degrees round from behind it (0 behind, 90 on its right; default 0),
+//! looking at it, with the near plane following that distance as the chase camera's does: a
+//! close-up of the dragonfly itself (M4 Task 12). Render large (`3840x2160`) and crop.
+//!
+//! Every saved shot logs the terrain noise state at its capture frame (`region tour screenshot`:
+//! `noise adaptive|full (pinned)|simple (pinned)|pinned at R, reduction R`). The bug shot of
+//! `bugshot` is the game's own, so its `.json` sidecar is the game's and carries the noise state
+//! (no second sidecar writer). `--from-shot` restores the shot's noise unless `--noise=` is given.
+//!
+//! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
+//! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
+//! shot's log line also names the scale at its capture frame, the bug shot's sidecar records it,
+//! and `--from-shot` restores it unless `--render-scale=` is given.
 //!
 //! A seventh argument `LATER_S` (with `shaded`) saves a second shot, `<prefix>-later.png`, that
 //! many seconds after the first, for motion such as the swash (each screenshot resolves a few
@@ -135,7 +152,11 @@
 //! times` line from the game's pass timestamps (rivers and lakes Task 10), the frames' GPU time,
 //! which reads a cost even when the display paces the frames. A `region tour terrain patches`
 //! line gives the fewest and most terrain patches drawn while timing and the region camera's
-//! height above the ground, which selects them (M4 Task 2).
+//! height above the ground, which selects them (M4 Task 2). A `region tour noise` line then says
+//! which noise mode ran, the share of the timed frames the simplification was on (reduction
+//! above zero), the mean reduction and how many times it switched, so a timed run is never read
+//! as the other state. A `region tour scale` line follows: the render scale's mode (`dynamic` or
+//! `pinned at S`) and its lowest, median and highest value and switches over the timed frames.
 //!
 //! A fifth argument `skimtime` is `time` while skimming (M4 Task 11): the fly starts `AGL_M`
 //! over the centre facing north and holds `W` through the timing, through the real controls,
@@ -163,13 +184,16 @@ use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::{PresentMode, PrimaryWindow};
-use timefly::args::{LaunchArgs, parse_region, parse_window_size};
+use timefly::args::{
+    LaunchArgs, NoiseMode, RenderScaleArg, parse_launch_args, parse_region, parse_window_size,
+};
 use timefly::bench::frame_time_stats;
 use timefly::bench::gpu_frame_line;
 use timefly::cloud::CloudDensity;
 use timefly::creature::{FlyPose, dragonfly_wings_mesh};
 use timefly::diagnostics;
-use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime, GpuTimePlugin};
+use timefly::diagnostics::gpu_time::{GpuFrameMeasured, GpuFrameTime};
+use timefly::flight_input::{CRUISE_RANGE, FlightInputSystems, FlightIntent, clamp_axes};
 use timefly::fly_camera::{
     CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyBumped, FlyState, FlySystems, MIN_PITCH_DEG, Obstacle,
 };
@@ -185,7 +209,10 @@ use timefly::region::{
 };
 use timefly::render_origin::RenderOrigin;
 use timefly::terrain::view::RegionCamera;
-use timefly::terrain::{TerrainPatch, TerrainScene, WIREFRAME_KEY, ground_under_m};
+use timefly::terrain::{
+    NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, WIREFRAME_KEY,
+    ground_under_m,
+};
 use timefly::time::{GlobeTime, OLDER_KEY, YOUNGER_KEY};
 use timefly::ui::bug_shot::{
     HeldCamera, LastShot, SHOT_KEY, ShotFolder, ShotRestore, ShotTarget, load_shot,
@@ -350,6 +377,32 @@ enum Mode {
     Skim,
 }
 
+/// The flight the scripted segments hold, as speed multiples in the fly's local axes (`y` the
+/// climb, `z` the negated cruise), written into the flight intent every frame. It is what held
+/// keys used to be: a segment sets it and clears it when the segment ends.
+#[derive(Resource, Default)]
+struct Drive(Vec3);
+
+impl Drive {
+    /// Fly forward at `multiple` times the cruise speed (0 stops).
+    fn cruise(&mut self, multiple: f32) {
+        self.0.z = -multiple;
+    }
+
+    /// Climb at `multiple` times the climb speed (negative descends, 0 stops).
+    fn climb(&mut self, multiple: f32) {
+        self.0.y = multiple;
+    }
+}
+
+/// Adds the held [`Drive`] to this frame's flight intent, after the devices are gathered and
+/// before navigation and the fly steps read it.
+fn apply_drive(drive: Res<Drive>, mut intent: ResMut<FlightIntent>) {
+    if drive.0 != Vec3::ZERO {
+        intent.movement.move_local = clamp_axes(intent.movement.move_local + drive.0);
+    }
+}
+
 #[derive(Resource)]
 struct Tour {
     out: PathBuf,
@@ -383,6 +436,14 @@ struct Tour {
     /// ground under it, which selects them (`time` mode; M4 Task 2).
     patches: Vec<usize>,
     camera_agl_m: f32,
+    /// The terrain noise state now, and over the timed frames.
+    noise_label: String,
+    noise_reduction: f32,
+    noise_tally: NoiseTally,
+    /// The render scale now, its mode, and over the timed frames (M4 Task 13d).
+    scale_label: String,
+    scale_now: f32,
+    scale_tally: ScaleTally,
     /// The density the cloud is held at, if any (`cloud`, `cloudtime`).
     pin: Option<f32>,
     /// `time` renders into the offscreen image too (`--offscreen`).
@@ -395,12 +456,97 @@ struct Tour {
     bumps: u32,
 }
 
+/// The noise state at a shot's capture frame, for the log line that names the shot.
+fn noise_shot_note(label: &str, reduction: f32) -> String {
+    format!("noise {label}, reduction {reduction:.2}")
+}
+
+/// The line after the gpu line: the noise mode and what the simplification did over the timed
+/// frames (simplified: reduction above zero).
+fn noise_tour_line(prefix: &str, label: &str, tally: &NoiseTally) -> String {
+    format!(
+        "region tour noise: {prefix}: mode {label}, simplified {:.0}% of timed frames, mean reduction {:.2}, {} switches",
+        tally.simplified_percent(),
+        tally.mean_reduction(),
+        tally.switches()
+    )
+}
+
+/// The render scale at a shot's capture frame, for the same log line.
+fn scale_shot_note(label: &str, scale: f32) -> String {
+    format!("render scale {label}, {scale:.2}")
+}
+
+/// The line after the noise line: the render scale's mode and what it did over the timed frames.
+fn scale_tour_line(prefix: &str, label: &str, tally: &ScaleTally) -> String {
+    format!(
+        "region tour scale: {prefix}: mode {label}, over timed frames {}",
+        tally.summary()
+    )
+}
+
+/// Takes `--render-scale=S` out of the arguments, wherever it is.
+fn take_render_scale_flag(argv: &mut Vec<String>) -> Result<Option<RenderScaleArg>, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--render-scale")) else {
+        return Ok(None);
+    };
+    let flag = argv.remove(i);
+    let launch = parse_launch_args([flag.clone()]);
+    match launch.render_scale {
+        Some(scale) if launch.unknown.is_empty() => Ok(Some(scale)),
+        _ => Err(format!("bad {flag:?}: want --render-scale=<0.25 to 1>")),
+    }
+}
+
+/// Keeps the tour's view of the render scale current, and tallies it while timing.
+fn record_scale(mut tour: ResMut<Tour>, scale: Option<Res<RenderScale>>) {
+    let Some(scale) = scale else {
+        return;
+    };
+    tour.scale_label = scale.label();
+    tour.scale_now = scale.scale();
+    if tour.step == Step::Timing {
+        tour.scale_tally.record(scale.scale());
+    }
+}
+
+/// Takes `--noise=full|simple` out of the arguments, wherever it is.
+fn take_noise_flag(argv: &mut Vec<String>) -> Result<NoiseMode, String> {
+    let Some(i) = argv.iter().position(|a| a.starts_with("--noise")) else {
+        return Ok(NoiseMode::Adaptive);
+    };
+    let flag = argv.remove(i);
+    let launch = parse_launch_args([flag.clone()]);
+    if launch.unknown.is_empty() && launch.noise != NoiseMode::Adaptive {
+        Ok(launch.noise)
+    } else {
+        Err(format!("bad {flag:?}: want --noise=full or --noise=simple"))
+    }
+}
+
+/// Keeps the tour's view of the terrain noise state current, and tallies it while timing.
+fn record_noise(mut tour: ResMut<Tour>, quality: Option<Res<NoiseQuality>>) {
+    let Some(quality) = quality else {
+        return;
+    };
+    tour.noise_label = quality.label();
+    tour.noise_reduction = quality.reduction();
+    if tour.step == Step::Timing {
+        tour.noise_tally.record(quality.reduction());
+    }
+}
+
 fn shoot(commands: &mut Commands, tour: &Tour, name: &str) {
     let Some(target) = tour.target.clone() else {
         return;
     };
     let path = tour.out.join(format!("{}-{name}.png", tour.prefix));
-    info!(path = %path.display(), "region tour screenshot");
+    info!(
+        path = %path.display(),
+        "region tour screenshot, {}, {}",
+        noise_shot_note(&tour.noise_label, tour.noise_reduction),
+        scale_shot_note(&tour.scale_label, tour.scale_now)
+    );
     commands
         .spawn(Screenshot::image(target))
         .observe(save_to_disk(path));
@@ -511,6 +657,7 @@ fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState, origin: &Rend
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn tour(
     mut tour: ResMut<Tour>,
+    mut drive: ResMut<Drive>,
     mut entered: MessageReader<RegionEntered>,
     scene: Option<Res<TerrainScene>>,
     state: Res<State<RegionState>>,
@@ -711,7 +858,7 @@ fn tour(
         }
         Step::Descend => {
             // Straight down at the climb keys' full speed.
-            keys.press(KeyCode::KeyQ);
+            drive.climb(-1.0);
             let wings = |label: &str| {
                 if let Ok(camera) = cameras.single() {
                     log_wings(label, &pose, camera, Vec3::Y);
@@ -738,7 +885,7 @@ fn tour(
                 shoot(&mut commands, &tour, "descent-cloud");
             } else if tour.frames >= 4 * WIRE_FRAMES {
                 // The shot has resolved under the held cloud.
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 tour.pin = None;
                 tour.step = Step::Done;
                 tour.frames = 0;
@@ -753,19 +900,19 @@ fn tour(
             }
         }
         Step::Dive => {
-            keys.press(KeyCode::KeyW);
-            keys.press(KeyCode::KeyQ);
+            drive.cruise(1.0);
+            drive.climb(-1.0);
             if now - tour.since >= DIVE_SECS {
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 log_flight("dived", &fly, region.as_deref(), &time);
                 tour.step = Step::Cruise;
                 tour.since = now;
             }
         }
         Step::Cruise => {
-            keys.press(KeyCode::KeyW);
+            drive.cruise(1.0);
             if now - tour.since >= CRUISE_SECS {
-                keys.release(KeyCode::KeyW);
+                drive.cruise(0.0);
                 log_flight("low", &fly, region.as_deref(), &time);
                 shoot(&mut commands, &tour, "low");
                 tour.step = Step::Low;
@@ -774,10 +921,8 @@ fn tour(
         }
         Step::Plain | Step::Boosted => {
             let boosted = tour.step == Step::Boosted;
-            keys.press(KeyCode::KeyW);
-            if boosted {
-                keys.press(KeyCode::ShiftLeft);
-            }
+            // The boost segment flies at the cruise throttle's top, as `Shift+W` did.
+            drive.cruise(if boosted { CRUISE_RANGE.1 } else { 1.0 });
             let name = if boosted { "boost" } else { "cruise" };
             if !tour.shot_taken && now - tour.since >= FLIGHT_SHOT_SECS {
                 log_flight(name, &fly, region.as_deref(), &time);
@@ -790,8 +935,7 @@ fn tour(
             } else if tour.shot_taken && tour.frames >= WIRE_FRAMES {
                 // Still flying while the shot resolves; then the next segment.
                 if boosted {
-                    keys.release(KeyCode::KeyW);
-                    keys.release(KeyCode::ShiftLeft);
+                    drive.cruise(0.0);
                     tour.step = Step::Done;
                 } else {
                     tour.step = Step::Boosted;
@@ -947,16 +1091,16 @@ fn tour(
                     }
                 }
                 Step::SkimIn => {
-                    keys.press(KeyCode::KeyW);
+                    drive.cruise(1.0);
                     if !bumps.is_empty() {
-                        keys.release(KeyCode::KeyW);
+                        drive.cruise(0.0);
                         skim_line("bumped", &fly, tour.skim_trunk);
                         tour.step = Step::SkimRest;
                         tour.since = now;
                     }
                 }
                 Step::SkimRest => {
-                    keys.release(KeyCode::KeyW);
+                    drive.cruise(0.0);
                     if tour.frames.is_multiple_of(10) {
                         skim_line("rest", &fly, tour.skim_trunk);
                     }
@@ -985,12 +1129,12 @@ fn tour(
                     }
                 }
                 _ => {
-                    keys.press(KeyCode::KeyW);
+                    drive.cruise(1.0);
                     if tour.frames.is_multiple_of(10) {
                         skim_line("sliding", &fly, tour.skim_trunk);
                     }
                     if now - tour.since >= SKIM_GLANCE_SECS {
-                        keys.release(KeyCode::KeyW);
+                        drive.cruise(0.0);
                         info!(bumps = tour.bumps, "region tour skim done");
                         tour.step = Step::Done;
                         tour.frames = 0;
@@ -1000,7 +1144,7 @@ fn tour(
         }
         Step::Timing => {
             if tour.skim_time {
-                keys.press(KeyCode::KeyW);
+                drive.cruise(1.0);
             }
             let ms = real.delta_secs() * 1000.0;
             tour.frame_ms.push(ms);
@@ -1033,6 +1177,14 @@ fn tour(
                     "region tour gpu frame times: {gpu_line}"
                 );
                 println!("region tour gpu frame times: {gpu_line}, mean {gpu_mean:.2} ms");
+                let noise_line =
+                    noise_tour_line(&tour.prefix, &tour.noise_label, &tour.noise_tally);
+                info!("{noise_line}");
+                println!("{noise_line}");
+                let scale_line =
+                    scale_tour_line(&tour.prefix, &tour.scale_label, &tour.scale_tally);
+                info!("{scale_line}");
+                println!("{scale_line}");
                 let (lo, hi) = tour
                     .patches
                     .iter()
@@ -1124,9 +1276,9 @@ fn log_hop(label: &str, hop: u32, nav: &Navigation, fly: &FlyState, region: Opti
 /// The `hop` mode (see the module docs): each hop's shots on both sides of its cloud.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn hop_tour(
+    mut drive: ResMut<Drive>,
     mut hop: ResMut<HopTour>,
     mut tour: ResMut<Tour>,
-    mut keys: ResMut<ButtonInput<KeyCode>>,
     nav: Res<Navigation>,
     mut fly: ResMut<FlyState>,
     region: Option<Res<ActiveRegion>>,
@@ -1149,7 +1301,7 @@ fn hop_tour(
     }
     match hop.step {
         HopStep::Place => {
-            keys.release(KeyCode::KeyW);
+            drive.cruise(0.0);
             let Some(r) = region else {
                 return;
             };
@@ -1175,14 +1327,14 @@ fn hop_tour(
             }
         }
         HopStep::Out => {
-            keys.press(KeyCode::KeyW);
+            drive.cruise(1.0);
             if !hop.shot && nav.density >= HOP_CLOUD_SHOT_DENSITY {
                 log_hop("cloud", n, &nav, &fly, region);
                 shoot(&mut commands, &tour, &format!("hop{n}-cloud"));
                 hop.shot = true;
             }
             if matches!(nav.phase, NavPhase::Hopping { swapped: true, .. }) {
-                keys.release(KeyCode::KeyW);
+                drive.cruise(0.0);
                 log_hop("swapped", n, &nav, &fly, region);
                 hop.step = HopStep::Swap;
                 hop.frames = 0;
@@ -1308,6 +1460,7 @@ fn log_dive(label: &str, nav: &Navigation, fly: &FlyState, flight: &GlobeFlight,
 /// the globe again, with shots on each side of each cloud.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn dive_tour(
+    mut drive: ResMut<Drive>,
     mut dive: ResMut<DiveTour>,
     tour: Res<Tour>,
     real: Res<Time<Real>>,
@@ -1368,9 +1521,9 @@ fn dive_tour(
             }
         }
         DiveStep::Descend => {
-            keys.press(KeyCode::KeyQ);
+            drive.climb(-1.0);
             if matches!(nav.phase, NavPhase::Diving { .. }) {
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 log_dive("dive committed", &nav, &fly, &flight.0, &time);
                 next(&mut dive, DiveStep::DiveCloud);
             }
@@ -1422,10 +1575,10 @@ fn dive_tour(
                     keys.release(LEAVE_KEY);
                 }
             } else {
-                keys.press(KeyCode::Space);
+                drive.climb(1.0);
             }
             if matches!(nav.phase, NavPhase::Climbing { .. }) {
-                keys.release(KeyCode::Space);
+                drive.climb(0.0);
                 log_dive("climb started", &nav, &fly, &flight.0, &time);
                 next(&mut dive, DiveStep::ClimbCloud);
             }
@@ -1505,6 +1658,7 @@ struct ShotTour {
 /// restores the pose. Then, after the settle, `F12` or the repro's own shot.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn shot_tour(
+    mut drive: ResMut<Drive>,
     mut shot: ResMut<ShotTour>,
     tour: Res<Tour>,
     real: Res<Time<Real>>,
@@ -1569,7 +1723,7 @@ fn shot_tour(
             }
             if shot.descend {
                 info!("region tour: descending over the globe");
-                keys.press(KeyCode::KeyQ);
+                drive.climb(-1.0);
                 shot.step = ShotStep::Descending;
             } else if shot.globe.is_some() {
                 info!("region tour: pressing the bug-shot key");
@@ -1621,7 +1775,7 @@ fn shot_tour(
             } else if shot.step == ShotStep::DescendingB && shot.frames == DESCENT_SHOT_GAP {
                 wings("globe-descent-b");
                 shoot(&mut commands, &tour, "globe-descent-b");
-                keys.release(KeyCode::KeyQ);
+                drive.climb(0.0);
                 shot.step = ShotStep::Done;
                 shot.frames = 0;
             }
@@ -1719,6 +1873,42 @@ fn lower_eye(
     *camera = Transform::from_translation(translation).looking_to(look, Vec3::Y);
 }
 
+/// How far above the fly's horizon `--macro` looks from (degrees).
+const MACRO_ELEVATION_DEG: f32 = 25.0;
+
+/// `--macro=D[,AZ]`: the region camera held `D` metres from the fly, [`MACRO_ELEVATION_DEG`]
+/// up and `AZ` degrees round from behind it, looking at it. Runs after the chase camera.
+#[derive(Resource, Copy, Clone)]
+struct Macro {
+    distance_m: f32,
+    azimuth_deg: f32,
+}
+
+fn macro_eye(
+    view: Res<Macro>,
+    pose: Res<FlyPose>,
+    mut cameras: Query<(&mut Transform, &mut Projection), With<RegionCamera>>,
+) {
+    let Ok((mut camera, mut projection)) = cameras.single_mut() else {
+        return;
+    };
+    // In the fly's heading frame (−z forward, +y up): behind is +z, turned toward its right.
+    let (az, el) = (
+        view.azimuth_deg.to_radians(),
+        MACRO_ELEVATION_DEG.to_radians(),
+    );
+    let local = Vec3::new(az.sin() * el.cos(), el.sin(), az.cos() * el.cos());
+    let eye = pose.translation + pose.rotation * local * view.distance_m;
+    *camera = Transform::from_translation(eye).looking_at(pose.translation, Vec3::Y);
+    let near = timefly::fly_camera::region_near_m(f64::from(view.distance_m));
+    if let Projection::Perspective(p) = &mut *projection
+        && p.near != near
+    {
+        p.near = near;
+        p.near_clip_plane.w = -near;
+    }
+}
+
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
 fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     for mut window in &mut windows {
@@ -1738,6 +1928,31 @@ fn main() -> AppExit {
             Ok(v) if v.is_finite() && v > 0.0 => eye_agl = Some(EyeAgl(v)),
             _ => {
                 eprintln!("bad {flag:?}: want --eye-agl=<positive metres>");
+                return AppExit::error();
+            }
+        }
+    }
+    let noise = take_noise_flag(&mut argv);
+    let render_scale = match take_render_scale_flag(&mut argv) {
+        Ok(scale) => scale,
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
+    };
+    let mut macro_view = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--macro=")) {
+        let flag = argv.remove(i);
+        let mut parts = flag["--macro=".len()..].split(',').map(str::parse::<f32>);
+        match (parts.next(), parts.next().unwrap_or(Ok(0.0)), parts.next()) {
+            (Some(Ok(d)), Ok(az), None) if d.is_finite() && d > 0.0 && az.is_finite() => {
+                macro_view = Some(Macro {
+                    distance_m: d,
+                    azimuth_deg: az,
+                });
+            }
+            _ => {
+                eprintln!("bad {flag:?}: want --macro=<positive metres>[,<degrees>]");
                 return AppExit::error();
             }
         }
@@ -1767,12 +1982,19 @@ fn main() -> AppExit {
     let (flags, args): (Vec<String>, Vec<String>) =
         argv.into_iter().partition(|a| FLAGS.contains(&a.as_str()));
     let no_dunes = flags.iter().any(|f| f == "--no-dunes");
+    let noise = match noise {
+        Ok(noise) => noise,
+        Err(e) => {
+            eprintln!("{e}");
+            return AppExit::error();
+        }
+    };
     let offscreen = flags.iter().any(|f| f == "--offscreen");
     let no_rivers = flags.iter().any(|f| f == "--no-rivers");
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
         eprintln!(
-            "usage: region_tour [--no-dunes] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
+            "usage: region_tour [--no-dunes] [--noise=full|simple] [--render-scale=S] [--offscreen] [--no-rivers] [--no-water] [--eye-agl=M] <out_dir> [WxH] [LAT,LON,AGE_YEARS] [prefix] \
              [shaded|high|fly|cruise|cloud|descent|time|cloudtime|cloudtime1|skimtime|skim|dive|divekey|lowclimb|hop|hop1|bugshot|globebug|globedescent] [AGL_M] [LATER_S] \
              [--from-shot <json>]"
         );
@@ -1860,10 +2082,39 @@ fn main() -> AppExit {
         // The dive starts on the globe.
         region: (!diving).then_some(region),
         no_dunes,
+        noise,
+        render_scale,
         from_shot: shot_pose.is_some().then(|| from_shot.clone()).flatten(),
         ..default()
     });
     let mut app = timefly::app(&session);
+    app.init_resource::<Drive>().add_systems(
+        Update,
+        apply_drive
+            .after(FlightInputSystems::Gather)
+            .before(NavigationSystems),
+    );
+    // `TIMEFLY_TOUR_THROTTLES=CRUISE,CLIMB` holds the throttles at those multiples, to look at
+    // the HUD's throttle lines (the tour otherwise drives `FlightIntent`, not `Throttles`).
+    if let Ok(spec) = std::env::var("TIMEFLY_TOUR_THROTTLES") {
+        let parsed: Option<(f32, f32)> = spec
+            .split_once(',')
+            .and_then(|(c, l)| Some((c.trim().parse().ok()?, l.trim().parse().ok()?)));
+        let Some((cruise, climb)) = parsed else {
+            eprintln!("bad TIMEFLY_TOUR_THROTTLES {spec:?}: want CRUISE,CLIMB");
+            return AppExit::error();
+        };
+        // Every frame, after the gather: a world change (globe to region) stops the throttles.
+        app.add_systems(
+            Update,
+            (move |mut throttles: ResMut<timefly::flight_input::Throttles>| {
+                throttles.set(cruise, climb);
+            })
+            .after(FlightInputSystems::Gather)
+            .before(FlySystems::Step)
+            .before(timefly::globe_flight::GlobeFlightSystems::Step),
+        );
+    }
     if no_rivers {
         app.insert_resource(HydroSettings {
             enabled: false,
@@ -1877,15 +2128,14 @@ fn main() -> AppExit {
         );
     }
     if mode == Mode::Time {
-        app.add_plugins(GpuTimePlugin)
-            .add_systems(Startup, uncap_frames)
-            .add_systems(
-                Update,
-                (
-                    tour.after(FlySystems::Step).before(FlySystems::Apply),
-                    record_gpu_frames,
-                ),
-            );
+        // The game adds the GPU frame timer (it feeds the quality ladder).
+        app.add_systems(Startup, uncap_frames).add_systems(
+            Update,
+            (
+                tour.after(FlySystems::Step).before(FlySystems::Apply),
+                record_gpu_frames,
+            ),
+        );
     } else if let Mode::Dive { backspace } = mode {
         app.insert_resource(DiveTour {
             region,
@@ -1933,6 +2183,10 @@ fn main() -> AppExit {
         app.insert_resource(eye)
             .add_systems(Update, lower_eye.after(FlySystems::Apply));
     }
+    if let Some(view) = macro_view {
+        app.insert_resource(view)
+            .add_systems(Update, macro_eye.after(FlySystems::Apply));
+    }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.
         app.insert_resource(ShotFolder(Some(out.clone())));
@@ -1958,6 +2212,12 @@ fn main() -> AppExit {
         gpu_ms: Vec::new(),
         patches: Vec::new(),
         camera_agl_m: 0.0,
+        noise_label: String::new(),
+        noise_reduction: 0.0,
+        noise_tally: NoiseTally::default(),
+        scale_label: String::new(),
+        scale_now: 1.0,
+        scale_tally: ScaleTally::default(),
         pin: timed_cloud,
         offscreen,
         skim_time: args.get(4).is_some_and(|m| m == "skimtime"),
@@ -1965,7 +2225,10 @@ fn main() -> AppExit {
         skim_shots: 0,
         bumps: 0,
     })
-    .add_systems(Update, (render_offscreen, record_patches))
+    .add_systems(
+        Update,
+        (render_offscreen, record_patches, record_noise, record_scale),
+    )
     .add_systems(Update, pin_cloud.after(NavigationSystems));
     let exit = app.run();
     session.finish(&exit);
@@ -2030,6 +2293,12 @@ mod tests {
                 gpu_ms: Vec::new(),
                 patches: Vec::new(),
                 camera_agl_m: 0.0,
+                noise_label: String::new(),
+                noise_reduction: 0.0,
+                noise_tally: NoiseTally::default(),
+                scale_label: String::new(),
+                scale_now: 1.0,
+                scale_tally: ScaleTally::default(),
                 pin: None,
                 offscreen: false,
                 skim_time: false,
@@ -2037,8 +2306,108 @@ mod tests {
                 skim_shots: 0,
                 bumps: 0,
             })
+            .init_resource::<Drive>()
             .add_systems(Update, tour);
         app
+    }
+
+    #[test]
+    fn the_noise_flag_is_taken_from_anywhere_and_bad_values_are_errors() {
+        let mut argv: Vec<String> = ["out", "--noise=simple", "800x600"]
+            .map(String::from)
+            .into();
+        assert_eq!(take_noise_flag(&mut argv), Ok(NoiseMode::Simple));
+        assert_eq!(argv, ["out", "800x600"]);
+        let mut none: Vec<String> = vec!["out".into()];
+        assert_eq!(take_noise_flag(&mut none), Ok(NoiseMode::Adaptive));
+        for bad in ["--noise=medium", "--noise", "--noise="] {
+            let mut argv: Vec<String> = vec![bad.into()];
+            assert!(take_noise_flag(&mut argv).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_noise_report_line_has_the_agreed_shape() {
+        let mut tally = NoiseTally::default();
+        for r in [0.0, 0.2, 1.0, 1.0] {
+            tally.record(r);
+        }
+        assert_eq!(
+            noise_tour_line("cdlod", "adaptive", &tally),
+            "region tour noise: cdlod: mode adaptive, simplified 75% of timed frames, mean reduction 0.55, 1 switches"
+        );
+        assert_eq!(
+            noise_shot_note("pinned at 0.37", 0.37),
+            "noise pinned at 0.37, reduction 0.37"
+        );
+    }
+
+    #[test]
+    fn the_render_scale_flag_is_taken_from_anywhere_and_bad_values_are_errors() {
+        let mut argv: Vec<String> = ["out", "--render-scale=0.75", "800x600"]
+            .map(String::from)
+            .into();
+        assert_eq!(
+            take_render_scale_flag(&mut argv).map(|s| s.map(RenderScaleArg::get)),
+            Ok(Some(0.75))
+        );
+        assert_eq!(argv, ["out", "800x600"]);
+        let mut none: Vec<String> = vec!["out".into()];
+        assert_eq!(take_render_scale_flag(&mut none), Ok(None));
+        for bad in ["--render-scale=0.1", "--render-scale", "--render-scale=x"] {
+            let mut argv: Vec<String> = vec![bad.into()];
+            assert!(take_render_scale_flag(&mut argv).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_scale_report_line_has_the_agreed_shape() {
+        let mut tally = ScaleTally::default();
+        for s in [1.0, 0.8, 0.75, 0.75] {
+            tally.record(s);
+        }
+        assert_eq!(
+            scale_tour_line("amazon", "dynamic", &tally),
+            "region tour scale: amazon: mode dynamic, over timed frames min 0.75, median 0.75, max 1.00, 2 switches"
+        );
+        assert_eq!(
+            scale_shot_note("pinned at 0.75", 0.75),
+            "render scale pinned at 0.75, 0.75"
+        );
+    }
+
+    #[test]
+    fn timed_scales_are_tallied_and_other_steps_only_update_the_state() {
+        let mut app = timing_app(400.0, 0.0);
+        app.insert_resource(RenderScale::new(Some(0.6)))
+            .add_systems(Update, record_scale);
+        app.update();
+        app.update();
+        let tour = app.world().resource::<Tour>();
+        assert_eq!(
+            (tour.scale_label.as_str(), tour.scale_now),
+            ("pinned at 0.60", 0.6)
+        );
+        assert_eq!(tour.scale_tally.frames(), 2);
+        app.world_mut().resource_mut::<Tour>().step = Step::Settle;
+        app.update();
+        assert_eq!(app.world().resource::<Tour>().scale_tally.frames(), 2);
+    }
+
+    #[test]
+    fn timed_frames_are_tallied_and_other_steps_only_update_the_state() {
+        let mut app = timing_app(400.0, 0.0);
+        app.insert_resource(NoiseQuality::new(NoiseMode::Simple))
+            .add_systems(Update, record_noise);
+        app.update();
+        app.update();
+        let tour = app.world().resource::<Tour>();
+        assert_eq!(tour.noise_label, "simple (pinned)");
+        assert_eq!(tour.noise_tally.frames(), 2);
+        assert_eq!(tour.noise_tally.simplified_percent(), 100.0);
+        app.world_mut().resource_mut::<Tour>().step = Step::Settle;
+        app.update();
+        assert_eq!(app.world().resource::<Tour>().noise_tally.frames(), 2);
     }
 
     #[test]

@@ -471,9 +471,14 @@ pub(super) fn write_patch_slots(slots: &mut [u8], instances: &[PatchInstance], p
 /// in the region grid.
 pub fn height_image(field: &Field) -> Image {
     let levels = river_floor_levels(field);
-    let mut texels = field.elevation_m.clone();
+    // One allocation of exactly the texture's size (ruling R13-3): a clone grown by the mips and
+    // then copied left ~15 MB of oddly sized blocks per field, which macOS keeps resident, so
+    // every region entered crept the footprint by about 5.5 MiB (`tests/height_image_alloc.rs`).
+    let texels = field.elevation_m.len() + levels.iter().map(Vec::len).sum::<usize>();
+    let mut bytes: Vec<u8> = Vec::with_capacity(texels * size_of::<f32>());
+    bytes.extend_from_slice(bytemuck::cast_slice(&field.elevation_m));
     for level in &levels {
-        texels.extend_from_slice(level);
+        bytes.extend_from_slice(bytemuck::cast_slice(level));
     }
     let mut image = Image::new_uninit(
         field_extent(field),
@@ -481,7 +486,7 @@ pub fn height_image(field: &Field) -> Image {
         TextureFormat::R32Float,
         RenderAssetUsages::RENDER_WORLD,
     );
-    image.data = Some(bytemuck::cast_slice(&texels).to_vec());
+    image.data = Some(bytes);
     image.texture_descriptor.mip_level_count = 1 + levels.len() as u32;
     image
 }
@@ -721,6 +726,12 @@ impl MaterialExtension for TerrainExtension {
 
     fn deferred_vertex_shader() -> ShaderRef {
         TERRAIN_PREPASS_SHADER.into()
+    }
+
+    // The region camera's depth prepass is the plants' (M4 Task 13c): the terrain draws its
+    // depth in the main pass only. Its prepass shader still draws the sun's shadow maps.
+    fn enable_prepass() -> bool {
+        false
     }
 }
 

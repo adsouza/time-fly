@@ -543,6 +543,62 @@ fn after_the_hop_the_fly_returns_to_its_height_above_ground() {
     );
 }
 
+/// Review fix round 1 (Important 1): descending through a hop's return from above its height
+/// keeps the return's target (the fly's own step descends at least at the return's pace,
+/// [`NavPhase::return_descent_mps`], so navigation pushes no `ReturnToAgl` of its own), and
+/// releasing the key leaves the return to finish. Only a climb, or a descent at or below the
+/// target, makes the player's height the one to keep.
+#[test]
+fn descending_through_a_hops_return_keeps_its_target() {
+    let (phase, mut i, _) = just_swapped(false);
+    let target = |p: &NavPhase| match *p {
+        NavPhase::Hopping {
+            lift_from_agl_m, ..
+        } => lift_from_agl_m,
+        _ => panic!("{p:?}"),
+    };
+    let agl = i.region_height_m - i.region_ground_m;
+    assert!(agl > 50_000.0 && (target(&phase) - HOP_AGL_M).abs() < 1e-3);
+    let returns = |a: &[NavAction]| a.iter().any(|a| matches!(a, NavAction::ReturnToAgl { .. }));
+    // Descending from high above: the target stands, and the fly's step carries the return.
+    i.vertical_held = true;
+    i.descending = true;
+    let (next, actions) = step_nav(phase, &i);
+    assert_eq!(target(&next), target(&phase), "the target stands");
+    assert!(!returns(&actions), "{actions:?}");
+    let dt = f64::from(i.dt_s);
+    let pace = next.return_descent_mps(f64::from(agl), dt);
+    let want = -return_step_m(f64::from(agl), f64::from(HOP_AGL_M), dt) / dt;
+    assert!(
+        pace > 0.0 && (pace - want).abs() < 1e-6,
+        "{pace} m/s against {want} m/s"
+    );
+    // Released: the return goes on to the same target.
+    i.vertical_held = false;
+    i.descending = false;
+    let (released, actions) = step_nav(next, &i);
+    assert_eq!(target(&released), target(&phase));
+    assert!(returns(&actions), "{actions:?}");
+    // A climb makes the player's height the one to keep.
+    i.vertical_held = true;
+    let (climbed, _) = step_nav(next, &i);
+    assert_eq!(target(&climbed), agl);
+    // A descent at or below the target makes it the player's too.
+    let below = NavInputs {
+        region_height_m: i.region_ground_m + HOP_AGL_M - 5.0,
+        vertical_held: true,
+        descending: true,
+        ..i
+    };
+    let (lower, _) = step_nav(next, &below);
+    assert_eq!(target(&lower), HOP_AGL_M - 5.0);
+    // Within the arrival band, or out of a hop, the return asks no pace.
+    let near = f64::from(HOP_AGL_M) + 0.5;
+    assert_eq!(next.return_descent_mps(near, dt), 0.0);
+    assert_eq!(NavPhase::Flying.return_descent_mps(f64::from(agl), dt), 0.0);
+    assert_eq!(next.return_descent_mps(f64::from(agl), 0.0), 0.0);
+}
+
 #[test]
 fn a_failed_neighbour_returns_the_fly_inside_the_edge() {
     // Failing in the hold at full cover, and failing before the lift began.
@@ -595,6 +651,62 @@ fn a_failed_neighbour_returns_the_fly_inside_the_edge() {
             end.height_m
         );
     }
+}
+
+/// A hop's return by [`return_step_m`] alone, at `dt_s` frames, from `from_m` to `to_m` above
+/// the ground: the time until it is within the arrival band, and its height on every frame.
+fn simulate_return(from_m: f64, to_m: f64, dt_s: f64) -> (f64, Vec<f64>) {
+    let (mut agl, mut t, mut heights) = (from_m, 0.0, vec![from_m]);
+    while (agl - to_m).abs() > f64::from(RETURNED_M_FOR_TESTS) {
+        agl += return_step_m(agl, to_m, dt_s);
+        t += dt_s;
+        heights.push(agl);
+        assert!(t < 60.0, "never returned: {agl} m");
+    }
+    (t, heights)
+}
+
+/// F1: a hop's return closes [`RETURN_RATE_PER_S`] of the height it has left to lose each
+/// second, never slower than [`RETURN_MIN_MPS`]: from the hop's height to skimming height (0.5
+/// to 3 m) in about 4.6 s at any frame rate, slowing all the way down, never past its target,
+/// and arriving at its slowest (no jolt as it stops). The cap on a hop's end leaves room over it.
+#[test]
+fn a_hops_return_closes_a_share_of_the_height_left_each_second() {
+    let hop = HOP_ALTITUDE_M;
+    let mut slowest: f64 = 0.0;
+    for to in [f64::from(crate::fly_camera::FLY_CLEARANCE_M), 1.0, 3.0] {
+        for dt in [1.0 / 120.0, 1.0 / 60.0, 0.1, 0.25] {
+            let (t, heights) = simulate_return(hop, to, dt);
+            println!("from {hop} m to {to} m at {dt:.4} s frames: {t:.2} s");
+            slowest = slowest.max(t);
+            assert!((4.3..=4.9).contains(&t), "to {to} m at {dt} s: {t} s");
+            assert!(heights.iter().all(|h| *h >= to), "past {to} m");
+            let drops: Vec<f64> = heights.windows(2).map(|w| w[0] - w[1]).collect();
+            assert!(
+                drops.windows(2).all(|d| d[1] <= d[0] + 1e-9),
+                "to {to} m at {dt} s: sped up"
+            );
+            let last = drops.last().unwrap() / dt;
+            assert!(last <= RETURN_MIN_MPS + 1e-9, "arrived at {last} m/s");
+        }
+    }
+    // Up as down: the same move from the same distance on either side.
+    let (up, down) = (
+        return_step_m(10.0, 200.0, 0.1),
+        return_step_m(390.0, 200.0, 0.1),
+    );
+    assert!(up > 0.0 && (up + down).abs() < 1e-9, "{up} up, {down} down");
+    // A hitch never carries it past its target; no time, no move.
+    assert_eq!(return_step_m(hop, 1.0, 10.0), 1.0 - hop);
+    assert_eq!(return_step_m(hop, 1.0, 0.0), 0.0);
+    assert_eq!(return_step_m(hop, 1.0, f64::NAN), 0.0);
+    // The cap: room over the slowest return, but no more than about that again.
+    let cap = f64::from(HOP_END_MAX_S);
+    assert!(slowest + 2.0 <= cap, "{slowest} s against {cap} s");
+    assert!(
+        cap <= CLOUD_CLEAR_S + 1.5 * slowest,
+        "{cap} s against {slowest} s"
+    );
 }
 
 /// Grounds for the bench path: a coast every 5 km from 20 to 150 km out, and at 200 and 400 km,
@@ -802,7 +914,7 @@ fn fake_neighbours(
 
 /// The worlds app with the stand-in neighbour job, flying in the Alps' region at the present
 /// (its grid only weakly held here), the fly 140 km east of the centre facing east,
-/// [`HOP_AGL_M`] up, with `W` held.
+/// [`HOP_AGL_M`] up, cruising at 1x.
 fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid>) {
     let mut app = worlds_app();
     app.insert_resource(FakeNeighbours {
@@ -823,10 +935,19 @@ fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid
         ..default()
     };
     app.world_mut()
-        .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyW);
+        .resource_mut::<crate::flight_input::Throttles>()
+        .set(1.0, 0.0);
     app.world_mut().resource_mut::<DrawnFrames>().0.clear();
     (app, weak)
+}
+
+/// The player cruising on at `cruise` once a hop's full cover has stopped the throttles: flight
+/// input sees the full cover the frame after navigation does, so one frame runs first.
+fn cruise_on(app: &mut App, cruise: f32) {
+    app.update();
+    app.world_mut()
+        .resource_mut::<crate::flight_input::Throttles>()
+        .set(cruise, 0.0);
 }
 
 fn drawn(app: &App) -> Vec<Drawn> {
@@ -1021,8 +1142,16 @@ fn a_long_hop_hold_shows_the_caption() {
     );
     for &(h, s) in &held {
         // Exactly at the delay it may go either way (the frame's step lands there).
-        if (f64::from(h) - CAPTION_DELAY_S).abs() > 1e-3 {
-            assert_eq!(s, f64::from(h) > CAPTION_DELAY_S, "held {h} s: {seen:?}");
+        // The reconstruction line takes over from `RECONSTRUCT_DELAY_S` (Task 13b; its timer
+        // starts a frame before the hop's own clock, hence the margin).
+        let h = f64::from(h);
+        let near = |d: f64, tol: f64| (h - d).abs() <= tol;
+        if !near(CAPTION_DELAY_S, 1e-3) && !near(RECONSTRUCT_DELAY_S, 0.15) {
+            assert_eq!(
+                s,
+                h > CAPTION_DELAY_S && h < RECONSTRUCT_DELAY_S,
+                "held {h} s: {seen:?}"
+            );
         }
     }
     // Hidden again once the hop has swapped.
@@ -1031,6 +1160,41 @@ fn a_long_hop_hold_shows_the_caption() {
         "{seen:?}"
     );
     assert_eq!(phase(&app), NavPhase::Flying);
+}
+
+/// Task 13b: a hop that holds for its neighbour shows the reconstruction line from 1.5 s into
+/// the hold, naming the snapshot (the present: "today"), and not once the hop has swapped.
+#[test]
+fn a_hop_hold_shows_the_line_too() {
+    let (mut app, _) = hop_app(40, false, EDGE_M - 1_000.0);
+    let mut seen = Vec::new();
+    for _ in 0..200 {
+        app.update();
+        let p = phase(&app);
+        seen.push((p.hop_hold_s(), swapped(&p), shown_line(&mut app)));
+        if p == NavPhase::Flying && seen.iter().any(|(_, sw, _)| *sw) {
+            break;
+        }
+    }
+    let want = reconstruct_text(YearsBp(0.0));
+    let held: Vec<_> = seen
+        .iter()
+        .filter_map(|(h, _, l)| Some(((*h)?, l)))
+        .collect();
+    assert!(held.iter().any(|&(h, _)| h > 2.0), "{seen:?}");
+    for (h, l) in held {
+        // The line's timer starts on the hold's first frame, the hop's own clock a frame later.
+        if (f64::from(h) - RECONSTRUCT_DELAY_S).abs() > 0.15 {
+            let expected = (f64::from(h) > RECONSTRUCT_DELAY_S).then_some(&want);
+            assert_eq!(l.as_ref(), expected, "held {h} s");
+        }
+    }
+    assert!(
+        seen.iter()
+            .filter(|(_, sw, _)| *sw)
+            .all(|(_, _, l)| l.is_none()),
+        "{seen:?}"
+    );
 }
 
 /// The final review: a neighbour with missing tiles falls back without a word (only timeouts
@@ -1128,6 +1292,8 @@ fn a_failed_hop_turns_the_fly_round_in_its_region() {
             }
         )
     });
+    // The full cover stopped the throttles; the player flies back in.
+    cruise_on(&mut app, 1.0);
     run_until(&mut app, 600, |a| phase(a) == NavPhase::Flying);
     let frames = drawn(&app);
     let turn = first(&frames, 0, |p| {
@@ -1451,8 +1617,8 @@ fn a_hop_retargets_at_a_corner_and_forgets_the_old_failure() {
 
 /// The shell's half of the fix: the fly camera keeps the fly inside the field, and pressing out
 /// of an edge it is held at still starts a hop. A neighbour that always fails turns the fly
-/// round; the player turns straight back out, boosting, twice: never out in clear air, turned
-/// back under the cloud each time.
+/// round; the player turns straight back out, cruising at 4x, twice: never out in clear air,
+/// turned back under the cloud each time.
 #[test]
 fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
     let (mut app, _) = hop_app(3, true, EDGE_M - 10_000.0);
@@ -1470,11 +1636,9 @@ fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
         if round == 2 {
             break;
         }
-        // Facing out again, boosting.
+        // Facing out again, at full cruise (the full cover stopped the throttles).
         app.world_mut().resource_mut::<FlyState>().yaw = -std::f32::consts::FRAC_PI_2;
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::ShiftLeft);
+        cruise_on(&mut app, 4.0);
         run_until(&mut app, 2_000, |a| !turned_back(a));
     }
     let frames = drawn(&app);
@@ -1745,6 +1909,8 @@ fn angled_approaches_hop_in_the_shell() {
         run_until(&mut app, 2_000, turned_back);
         app.world_mut().resource_mut::<FakeNeighbours>().fail = false;
         app.world_mut().resource_mut::<FlyState>().yaw = yaw;
+        // The full cover stopped the throttles; the player cruises out again.
+        cruise_on(&mut app, 1.0);
         run_until(&mut app, 3_000, |a| swapped(&phase(a)));
         let frames = drawn(&app);
         let bad = clear_air(&frames);
@@ -2216,6 +2382,9 @@ fn a_moment_turned_back_in_the_hold_never_strands_the_fly_in_the_shell() {
     let east = -std::f32::consts::FRAC_PI_2;
     // Far enough out that a frame back in at full speed leaves it out.
     let out = |a: &App| a.world().resource::<FlyState>().pos_m.x > f64::from(EDGE_M + 3_000.0);
+    // The full cover stops the throttles; the player cruises on in the hold, drifting out.
+    run_until(&mut app, 2_000, |a| phase(a).hop_hold_s().is_some());
+    cruise_on(&mut app, 1.0);
     run_until(&mut app, 2_000, out);
     assert!(out(&app));
     let asked = |a: &App| {
@@ -2513,6 +2682,9 @@ fn check_hop_invariants(
         let mut wish = w;
         turn_to(&mut i, wish);
         i.vertical_held = vertical;
+        // Every other held segment descends (review fix round 1: a descent from above keeps
+        // the return's target; the pure shell does not move the fly, so it rides the cap).
+        i.descending = vertical && k % 2 == 1;
         for f in 0..frames {
             job.answer(&mut i);
             let (before, seen, shown, ready) =

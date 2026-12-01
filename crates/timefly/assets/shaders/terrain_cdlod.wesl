@@ -245,8 +245,10 @@ fn vertex_height(
     );
 }
 
-// `river_floor::RIVER_FLOOR_NONE`: no wet river texel (f32::MAX, finite).
-const RIVER_FLOOR_NONE: f32 = 3.40282347e38;
+// `river_floor::RIVER_FLOOR_NONE`: no wet river texel (f32::MAX, finite). Written as f32::MAX's
+// exact value: the rounded `3.40282347e38` passes naga but Chrome's Tint rejects it as not
+// representable as f32 (WESL emits the literal's exact expansion), leaving the web build black.
+const RIVER_FLOOR_NONE: f32 = 3.4028234663852886e38;
 
 // `river_floor_m`: the river floor of a LOD `lod` vertex at `cell`, the least of the inner
 // height texture's mip-`j` texels (mips 1 and up hold the floors, `height_image`) in cells

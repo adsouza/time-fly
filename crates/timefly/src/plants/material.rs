@@ -21,6 +21,12 @@
 //!   line from the camera toward the fly dithers out too ([`view_capsule_fade`], ruling R7-1),
 //!   so the chase never looks at the fly through leaves. The fly's place rides in the look
 //!   ([`PlantLook::view`]), written every frame ([`update_plant_view`]).
+//! - **The depth prepass** (M4 Task 13c): the region camera runs Bevy's depth prepass, and the
+//!   plants are the only thing drawn in it. Both surfaces write the depth of exactly the samples
+//!   they draw ([`plant_samples`]); then the terrain and the rest behind the canopy fail the main
+//!   pass's depth test unshaded, and foliage's main pass shades at depth `Equal`, only the
+//!   nearest layer ([`specialize_plant_pipeline`]). Foliage draws only on a camera with a depth
+//!   prepass.
 //! - **LOD crossfade**: a pool with a dithered [`crate::scatter::ScatterRange`] compiles with
 //!   Bevy's `VISIBILITY_RANGE_DITHER`, and the shader applies Bevy's own dither
 //!   (`visibility_range_dither`), as `StandardMaterial`'s fragment does.
@@ -36,8 +42,10 @@ use bevy::pbr::{
 };
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+    AsBindGroup, CompareFunction, FragmentState, RenderPipelineDescriptor, ShaderType,
+    SpecializedMeshPipelineError,
 };
+use bevy::shader::ShaderDefVal;
 use bevy::shader::ShaderRef;
 use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
 
@@ -225,6 +233,73 @@ pub fn view_capsule_fade(p: Vec3, eye: Vec3, fly: Vec3, radius: Vec2, short_m: f
     smoothstep(radius.x, radius.y, d)
 }
 
+/// Interleaved gradient noise at the pixel `xy` (fragment coordinates): a dither in [0, 1),
+/// `plants.wesl`'s `pixel_dither`.
+pub fn pixel_dither(xy: Vec2) -> f32 {
+    let fract = |x: f32| x - x.floor();
+    // 52.982918 is the f32 nearest the shader's 52.982919.
+    fract(52.982_918 * fract(xy.dot(Vec2::new(0.067_110_56, 0.005_837_15))))
+}
+
+/// A leaf card's painted silhouette at `uv` (the card's [0, 1]²) on the plant of seed `seed`: 1
+/// inside its soft lobed clump, 0 outside, `plants.wesl`'s `card_coverage`.
+pub fn card_coverage(uv: Vec2, seed: u32) -> f32 {
+    let p = uv * 2.0 - 1.0;
+    let a = p.y.atan2(p.x);
+    let turn = (seed & 255) as f32 / 256.0 * std::f32::consts::TAU;
+    let lobes = 0.8 + 0.12 * (5.0 * a + turn).sin() + 0.06 * (9.0 * a + 2.3 * turn).sin();
+    1.0 - smoothstep(0.7 * lobes, lobes, p.length())
+}
+
+/// How much of a foliage fragment shows before its dither: the card's silhouette on leaf cards
+/// (`card`), times the fade near the camera over `fade.xy` (m from `eye`), the view capsule over
+/// `fade.zw` toward the fly at `capsule.xyz` (`capsule.w` short of it; [`view_capsule_fade`]) and
+/// the instance's thinning `thin_fade`. Part of [`plant_samples`].
+#[allow(clippy::too_many_arguments)]
+pub fn foliage_coverage(
+    card: bool,
+    uv: Vec2,
+    seed: u32,
+    thin_fade: f32,
+    p: Vec3,
+    eye: Vec3,
+    fade: Vec4,
+    capsule: Vec4,
+) -> f32 {
+    let shape = if card { card_coverage(uv, seed) } else { 1.0 };
+    let near = smoothstep(fade.x, fade.y, (p - eye).length());
+    let line = view_capsule_fade(p, eye, capsule.xyz(), fade.zw(), capsule.w);
+    shape * near * line * thin_fade
+}
+
+/// The samples a plant fragment covers, after Bevy's LOD dither (bit `i` for sample `i`; 0 for
+/// none), `plants.wesl`'s `plant_samples` step for step (M4 Task 13c): the region camera's depth
+/// prepass writes depth to exactly these, and foliage's main pass, testing `Equal`, shades
+/// exactly these. A foliage `part` covers `floor(4 × coverage + dither)` of the [`PLANT_SAMPLES`]
+/// samples ([`foliage_coverage`], [`pixel_dither`] at the fragment `frag`); any other part every
+/// sample while the dither is below `thin_fade`, else none.
+#[allow(clippy::too_many_arguments)]
+pub fn plant_samples(
+    part: PlantPart,
+    card: bool,
+    uv: Vec2,
+    seed: u32,
+    thin_fade: f32,
+    p: Vec3,
+    eye: Vec3,
+    frag: Vec2,
+    fade: Vec4,
+    capsule: Vec4,
+) -> u32 {
+    let dither = pixel_dither(frag);
+    if !part.is_foliage() {
+        return if dither < thin_fade { u32::MAX } else { 0 };
+    }
+    let coverage = foliage_coverage(card, uv, seed, thin_fade, p, eye, fade, capsule);
+    let n = (coverage * PLANT_SAMPLES as f32 + dither).floor() as u32;
+    (1u32 << n.min(31)) - 1
+}
+
 /// The share of its colour bark, rock or grass shows at mesh height `y` (0 at the base, 1 at
 /// the top): `mix(BASE_SHADE, 1, smoothstep(0, BASE_SHADE_HEIGHT, y))`.
 pub fn base_shade(y: f32) -> f32 {
@@ -282,15 +357,27 @@ pub fn plant_look() -> PlantLook {
 /// The plants' material.
 pub type PlantMaterial = ExtendedMaterial<StandardMaterial, PlantExtension>;
 
-/// The plants' extension of `StandardMaterial`: the terrain palette and the look.
+/// The plants' extension of `StandardMaterial`: the terrain palette, the look, and its surface.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+#[bind_group_data(PlantSurface)]
 pub struct PlantExtension {
     /// `palette_image()` (`Rgba8UnormSrgb`, read with `textureLoad`).
     #[texture(100, sample_type = "float", filterable = false)]
     pub palette: Handle<Image>,
     #[uniform(101)]
     pub look: PlantLook,
+    /// Its surface (not bound: the material's key, [`specialize_plant_pipeline`]).
+    pub surface: PlantSurface,
 }
+
+impl From<&PlantExtension> for PlantSurface {
+    fn from(extension: &PlantExtension) -> Self {
+        extension.surface
+    }
+}
+
+/// `plants.wesl`'s shader def for foliage's main pass, after the depth prepass (M4 Task 13c).
+pub const PLANT_PREPASSED_DEF: &str = "PLANT_PREPASSED";
 
 impl MaterialExtension for PlantExtension {
     fn vertex_shader() -> ShaderRef {
@@ -299,11 +386,14 @@ impl MaterialExtension for PlantExtension {
     fn fragment_shader() -> ShaderRef {
         PLANT_SHADER.into()
     }
-    // Small and many, as the scatter's: no shadows cast and no prepass (the region camera has
-    // none, and Bevy's prepass shader would not read the plants' vertex layout).
-    fn enable_prepass() -> bool {
-        false
+    // The region camera's depth prepass draws the plants (M4 Task 13c), with their own shader.
+    fn prepass_vertex_shader() -> ShaderRef {
+        PLANT_SHADER.into()
     }
+    fn prepass_fragment_shader() -> ShaderRef {
+        PLANT_SHADER.into()
+    }
+    // Small and many, as the scatter's: no shadows cast.
     fn enable_shadows() -> bool {
         false
     }
@@ -311,26 +401,75 @@ impl MaterialExtension for PlantExtension {
         _pipeline: &MaterialExtensionPipeline,
         descriptor: &mut RenderPipelineDescriptor,
         layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialExtensionKey<Self>,
+        key: MaterialExtensionKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
         let attributes = PLANT_VERTEX_ATTRIBUTES.map(|(a, at)| a.at_shader_location(at));
         descriptor.vertex.buffers = vec![layout.0.get_layout(&attributes)?];
+        specialize_plant_pipeline(descriptor, key.bind_group_data);
         Ok(())
     }
 }
 
-/// Which pipeline a plant pool draws with.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+/// Whether a pipeline descriptor is a prepass's (Bevy's `PREPASS_PIPELINE` def).
+fn is_prepass(descriptor: &RenderPipelineDescriptor) -> bool {
+    descriptor
+        .vertex
+        .shader_defs
+        .iter()
+        .any(|d| matches!(d, ShaderDefVal::Bool(name, true) if name == "PREPASS_PIPELINE"))
+}
+
+/// Sets a plant pipeline for the region camera's depth prepass (M4 Task 13c), in which the plants
+/// write their depth before the main pass, as `plants.wesl` describes:
+/// - **The prepass**: every surface runs `plants.wesl`'s prepass fragment, which keeps exactly
+///   the samples the main pass draws. Bevy gives an opaque material's depth-only prepass no
+///   fragment stage, so the trunks get one here: without it they would write depth where their
+///   thinning dither discards, holes onto the sky.
+/// - **Foliage's main pass** tests depth `Equal` without writing it and compiles without Bevy's
+///   `MAY_DISCARD` (no discard instruction at all), so the GPU rejects hidden layers before
+///   their fragments run. `Equal`, not Bevy's `GreaterEqual`: a main-pass fragment also covers
+///   samples the prepass left to what lies behind it, and `GreaterEqual` would draw it there too.
+/// - **The trunks' main pass** is Bevy's: it discards as the prepass did, at the same depth.
+pub fn specialize_plant_pipeline(descriptor: &mut RenderPipelineDescriptor, surface: PlantSurface) {
+    if is_prepass(descriptor) {
+        if descriptor.fragment.is_none() {
+            descriptor.fragment = Some(FragmentState {
+                shader: PLANT_SHADER,
+                shader_defs: descriptor.vertex.shader_defs.clone(),
+                targets: Vec::new(),
+                ..default()
+            });
+        }
+        return;
+    }
+    if surface == PlantSurface::Foliage {
+        if let Some(fragment) = descriptor.fragment.as_mut() {
+            fragment
+                .shader_defs
+                .retain(|d| !matches!(d, ShaderDefVal::Bool(name, _) if name == "MAY_DISCARD"));
+            fragment.shader_defs.push(PLANT_PREPASSED_DEF.into());
+        }
+        if let Some(depth) = descriptor.depth_stencil.as_mut() {
+            depth.depth_write_enabled = Some(false);
+            depth.depth_compare = Some(CompareFunction::Equal);
+        }
+    }
+}
+
+/// Which meshes and pipeline a plant pool draws with.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Reflect)]
 pub enum PlantSurface {
     /// Opaque: trunks, stems, caps and rock.
     Solid,
     /// Alpha-masked and double-sided: leaves, fronds, grass and leaf cards, their coverage a
-    /// dithered sample mask.
+    /// dithered sample mask. Its main pass draws only where the region camera's depth prepass
+    /// drew it (M4 Task 13c).
     Foliage,
 }
 
 /// A plant material over `palette` for `surface` (shared with the pipeline warm-up,
-/// `crate::terrain::warmup`, so its pipeline keys match).
+/// `crate::terrain::warmup`, so its pipeline keys match). Foliage draws only on a camera with a
+/// depth prepass (`DepthPrepass`), as the region camera has.
 pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMaterial {
     let mut base = StandardMaterial {
         base_color: Color::WHITE,
@@ -349,6 +488,7 @@ pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMa
         extension: PlantExtension {
             palette: palette.clone(),
             look: plant_look(),
+            surface,
         },
     }
 }
@@ -571,7 +711,7 @@ mod tests {
         let none = plant_view_look(None).w;
         assert_eq!(view_capsule_fade(on, eye, f, radius, none), 1.0);
         // The shader takes the line's fade into the foliage's coverage.
-        assert!(PLANTS_WESL.contains("let coverage = shape * near * line * in.fade;"));
+        assert!(PLANTS_WESL.contains("let coverage = shape * near * line * thin_fade;"));
         assert_eq!(look.fade.zw(), Vec2::from(VIEW_CAPSULE_M));
     }
 
@@ -593,7 +733,7 @@ mod tests {
         }
         // The look carries the band, and the shader fades only foliage, in the masked pipeline.
         assert_eq!(plant_look().fade.xy(), Vec2::from(FOLIAGE_FADE_M));
-        assert!(PLANTS_WESL.contains("smoothstep(look.fade.x, look.fade.y, distance)"));
+        assert!(PLANTS_WESL.contains("let near = smoothstep(fade.x, fade.y, distance);"));
         assert!(PlantPart::Leaf.is_foliage() && PlantPart::Frond.is_foliage());
         assert!(PlantPart::Grass.is_foliage() && !PlantPart::Bark.is_foliage());
         assert!(!PlantPart::Cap.is_foliage() && !PlantPart::Rock.is_foliage());
@@ -668,6 +808,246 @@ mod tests {
         assert!(PLANTS_WESL.contains("@location(2) uv: vec2<f32>,"));
     }
 
+    /// M4 Task 13c: `plant_samples` keeps what the single masked pass kept. A foliage fragment
+    /// covers `floor(4 × coverage + dither)` samples: all four where it is whole, none within
+    /// the near band or on the view line or thinned out, a dithered share between; any other
+    /// part in a foliage mesh is all or none by the thinning dither.
+    #[test]
+    fn plant_samples_keep_the_single_pass_coverage() {
+        let look = plant_look();
+        let eye = Vec3::new(10.0, 5.0, -3.0);
+        let away = eye + Vec3::new(0.0, 0.0, 20.0);
+        let mask = |part, card, uv, thin, p, frag, capsule| {
+            plant_samples(
+                part,
+                card,
+                uv,
+                0x00AB_CDEF,
+                thin,
+                p,
+                eye,
+                frag,
+                look.fade,
+                capsule,
+            )
+        };
+        let none = plant_view_look(None);
+        let centre = Vec2::splat(0.5);
+        let mut counts = [0usize; 5];
+        for k in 0..4_096 {
+            let frag = Vec2::new((k % 64) as f32 + 0.5, (k / 64) as f32 + 0.5);
+            let d = pixel_dither(frag);
+            assert!((0.0..1.0).contains(&d), "{d}");
+            // Whole: every sample, whatever the dither.
+            assert_eq!(
+                mask(PlantPart::Leaf, true, centre, 1.0, away, frag, none),
+                0b1111
+            );
+            assert_eq!(
+                mask(PlantPart::Grass, false, centre, 1.0, away, frag, none),
+                0b1111
+            );
+            // Within the near band, outside the card's silhouette, thinned out, on the line to
+            // the fly: none.
+            let near = eye + Vec3::new(0.0, 0.0, 0.2);
+            assert_eq!(
+                mask(PlantPart::Frond, false, centre, 1.0, near, frag, none),
+                0
+            );
+            assert_eq!(
+                mask(PlantPart::Leaf, true, Vec2::ZERO, 1.0, away, frag, none),
+                0
+            );
+            assert_eq!(
+                mask(PlantPart::Leaf, true, centre, 0.0, away, frag, none),
+                0
+            );
+            let fly = plant_view_look(Some(eye + Vec3::new(0.0, 0.0, 30.0)));
+            assert_eq!(mask(PlantPart::Leaf, true, centre, 1.0, away, frag, fly), 0);
+            // Thinned to 0.6: a prefix mask of floor(4 × 0.6 + d) samples, 2 or 3.
+            let part_thinned = mask(PlantPart::Leaf, false, centre, 0.6, away, frag, none);
+            let n = part_thinned.count_ones() as usize;
+            assert_eq!(part_thinned, (1 << n) - 1);
+            assert_eq!(n, (4.0 * 0.6f32 + d).floor() as usize);
+            counts[n] += 1;
+            // Bark in a foliage mesh: every sample while the dither is under its fade.
+            let bark = mask(PlantPart::Bark, false, centre, 0.5, away, frag, none);
+            assert_eq!(bark, if d < 0.5 { u32::MAX } else { 0 });
+        }
+        assert!(counts[2] > 1_000 && counts[3] > 1_000, "{counts:?}");
+        // The shader computes the same, from the same look.
+        for line in [
+            "let coverage = shape * near * line * thin_fade;",
+            "let n = u32(floor(coverage * f32(PLANT_SAMPLES) + dither));",
+            "return (1u << min(n, 31u)) - 1u;",
+            "return select(0u, 0xFFFFFFFFu, dither < thin_fade);",
+            "return fract(52.982919 * fract(dot(xy, vec2<f32>(0.06711056, 0.00583715))));",
+        ] {
+            assert!(PLANTS_WESL.contains(line), "{line}");
+        }
+    }
+
+    /// M4 Task 13c: the plant pipelines. In the region camera's depth prepass both surfaces run
+    /// `plants.wesl`'s prepass fragment (the trunks get one: Bevy gives an opaque depth-only
+    /// prepass none, and they must discard by their thinning dither there too), unchanged
+    /// otherwise. In the main pass the trunks' pipeline is Bevy's; foliage's tests depth `Equal`
+    /// (not `GreaterEqual`, which would also draw over the samples the prepass left to what is
+    /// behind) without writing it, and compiles `PLANT_PREPASSED` without `MAY_DISCARD`, so
+    /// nothing in it discards.
+    #[test]
+    fn foliage_shades_at_its_prepass_depth() {
+        use bevy::render::render_resource::{
+            ColorTargetState, ColorWrites, DepthStencilState, TextureFormat,
+        };
+        let depth_state = || DepthStencilState {
+            format: TextureFormat::Depth32Float,
+            depth_write_enabled: Some(true),
+            depth_compare: Some(CompareFunction::GreaterEqual),
+            stencil: default(),
+            bias: default(),
+        };
+        let main = || RenderPipelineDescriptor {
+            vertex: bevy::render::render_resource::VertexState {
+                shader: PLANT_SHADER,
+                shader_defs: vec!["MAY_DISCARD".into(), "VERTEX_UVS_A".into()],
+                ..default()
+            },
+            fragment: Some(FragmentState {
+                shader: PLANT_SHADER,
+                shader_defs: vec!["MAY_DISCARD".into(), "VERTEX_UVS_A".into()],
+                targets: vec![Some(ColorTargetState {
+                    format: TextureFormat::Rgba16Float,
+                    blend: None,
+                    write_mask: ColorWrites::ALL,
+                })],
+                ..default()
+            }),
+            depth_stencil: Some(depth_state()),
+            ..default()
+        };
+        // Bevy's prepass descriptors: the foliage's with a fragment stage (it may discard), the
+        // trunks' without.
+        let prepass = |fragment: bool| {
+            let defs: Vec<ShaderDefVal> = vec!["PREPASS_PIPELINE".into(), "VERTEX_UVS_A".into()];
+            RenderPipelineDescriptor {
+                vertex: bevy::render::render_resource::VertexState {
+                    shader: PLANT_SHADER,
+                    shader_defs: defs.clone(),
+                    ..default()
+                },
+                fragment: fragment.then(|| FragmentState {
+                    shader: PLANT_SHADER,
+                    shader_defs: defs.clone(),
+                    targets: Vec::new(),
+                    ..default()
+                }),
+                depth_stencil: Some(depth_state()),
+                ..default()
+            }
+        };
+        let names = |defs: &[ShaderDefVal]| -> Vec<String> {
+            defs.iter()
+                .map(|v| match v {
+                    ShaderDefVal::Bool(n, true) => n.to_string(),
+                    other => format!("{other:?}"),
+                })
+                .collect()
+        };
+        let frag_defs =
+            |d: &RenderPipelineDescriptor| names(&d.fragment.as_ref().unwrap().shader_defs);
+        let assert_depth = |d: &RenderPipelineDescriptor, write: bool, compare| {
+            let ds = d.depth_stencil.as_ref().unwrap();
+            assert_eq!(
+                (ds.depth_write_enabled, ds.depth_compare),
+                (Some(write), Some(compare))
+            );
+        };
+
+        // The main pass.
+        let mut solid = main();
+        specialize_plant_pipeline(&mut solid, PlantSurface::Solid);
+        assert_eq!(frag_defs(&solid), frag_defs(&main()));
+        assert_depth(&solid, true, CompareFunction::GreaterEqual);
+        let mut foliage = main();
+        specialize_plant_pipeline(&mut foliage, PlantSurface::Foliage);
+        let d = frag_defs(&foliage);
+        assert!(d.contains(&PLANT_PREPASSED_DEF.to_string()), "{d:?}");
+        assert!(!d.contains(&"MAY_DISCARD".to_string()), "{d:?}");
+        assert!(d.contains(&"VERTEX_UVS_A".to_string()), "{d:?}");
+        assert_depth(&foliage, false, CompareFunction::Equal);
+        let target = foliage.fragment.as_ref().unwrap().targets[0]
+            .as_ref()
+            .unwrap();
+        assert_eq!(target.write_mask, ColorWrites::ALL);
+        // The vertex stage is the same in both passes.
+        assert_eq!(
+            names(&foliage.vertex.shader_defs),
+            names(&main().vertex.shader_defs)
+        );
+
+        // The prepass: Bevy's depth state; both surfaces with the plants' prepass fragment.
+        for surface in [PlantSurface::Solid, PlantSurface::Foliage] {
+            for has_fragment in [false, true] {
+                let mut p = prepass(has_fragment);
+                specialize_plant_pipeline(&mut p, surface);
+                assert_depth(&p, true, CompareFunction::GreaterEqual);
+                let fragment = p.fragment.as_ref().expect("a prepass fragment stage");
+                assert_eq!(fragment.shader, PLANT_SHADER);
+                assert!(fragment.targets.is_empty());
+                assert_eq!(names(&fragment.shader_defs), names(&p.vertex.shader_defs));
+                assert!(!names(&fragment.shader_defs).contains(&PLANT_PREPASSED_DEF.to_string()));
+            }
+        }
+
+        // The shader: one invariant position for both passes; foliage's main pass neither
+        // discards nor writes a sample mask (the struct's mask and every write of it compiled
+        // out); the prepass keeps `plant_samples`'s samples after Bevy's LOD dither.
+        assert!(PLANTS_WESL.contains("@builtin(position) @invariant position: vec4<f32>,"));
+        assert!(PLANTS_WESL.contains(&format!(
+            "@if({PLANT_PREPASSED_DEF})\nconst PREPASSED: bool = true;"
+        )));
+        let lines: Vec<&str> = PLANTS_WESL.lines().map(str::trim).collect();
+        let mut masks = 0;
+        for (i, line) in lines.iter().enumerate() {
+            if line.contains("@builtin(sample_mask) mask: u32") || line.starts_with("out.mask = ") {
+                masks += 1;
+                let prepass = (0..i).rev().map(|k| lines[k]).find(|l| {
+                    l.starts_with("@if(PREPASS_PIPELINE)")
+                        || l.starts_with("struct PlantPrepassOutput")
+                        || l.starts_with("fn fragment")
+                });
+                let guarded = lines[i - 1] == "@if(!PLANT_PREPASSED)";
+                assert!(
+                    guarded
+                        || prepass.is_some_and(|l| l.contains("Prepass") || l.contains("PREPASS")),
+                    "line {i}: {line}"
+                );
+            }
+        }
+        assert_eq!(
+            masks, 4,
+            "the two structs' masks and the two passes' writes"
+        );
+        assert!(PLANTS_WESL.contains("@if(VISIBILITY_RANGE_DITHER && !PLANT_PREPASSED)"));
+        assert!(PLANTS_WESL.contains("if !PREPASSED && pixel_dither(in.position.xy) >= in.fade {"));
+        assert!(!PLANTS_WESL.contains("MAY_DISCARD"));
+        let (_, prepass_fragment) = PLANTS_WESL
+            .split_once("@if(PREPASS_PIPELINE)\n@fragment\nfn fragment(")
+            .expect("the prepass fragment");
+        let (prepass_fragment, _) = prepass_fragment.split_once("\n}\n").unwrap();
+        for line in [
+            "visibility_range_dither(in.position, in.visibility_range_dither);",
+            "let mask = plant_samples(",
+            "if mask == 0u {",
+            "out.mask = mask;",
+        ] {
+            assert!(prepass_fragment.contains(line), "{line}");
+        }
+        // Plants draw in the prepass, and cast no shadows.
+        assert!(PlantExtension::enable_prepass());
+        assert!(!PlantExtension::enable_shadows());
+    }
+
     /// The materials: an opaque one for trunks, a masked double-sided one for foliage, both
     /// over the palette with the plants' look.
     #[test]
@@ -680,6 +1060,12 @@ mod tests {
         assert!(foliage.base.double_sided && foliage.base.cull_mode.is_none());
         assert_eq!(solid.extension.look, plant_look());
         assert_eq!(foliage.extension.look, plant_look());
+        // Each carries its surface as its pipeline key.
+        assert_eq!(PlantSurface::from(&solid.extension), PlantSurface::Solid);
+        assert_eq!(
+            PlantSurface::from(&foliage.extension),
+            PlantSurface::Foliage
+        );
         // The card mesh has exactly the plants' vertex layout.
         let mesh = plant_card_mesh();
         let ids: Vec<_> = mesh.attributes().map(|(a, _)| a.id).collect();

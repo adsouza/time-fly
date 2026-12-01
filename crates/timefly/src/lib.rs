@@ -17,7 +17,7 @@ pub mod clusters;
 pub mod creature;
 pub mod data;
 pub mod diagnostics;
-mod flight_input;
+pub mod flight_input;
 pub mod fly_camera;
 pub mod globe;
 pub mod globe_flight;
@@ -86,7 +86,7 @@ pub fn primary_window(args: &LaunchArgs) -> Window {
         if let Some((w, h)) = args.window {
             window.resolution = WindowResolution::new(w, h);
         }
-        if args.scrub_bench || args.region_bench || args.journey_bench {
+        if args.scrub_bench || args.region_bench || args.low_flight_bench || args.journey_bench {
             window.present_mode = PresentMode::AutoNoVsync;
         }
     }
@@ -103,9 +103,10 @@ pub enum ChosenBench {
     Journey(JourneyBenchConfig),
 }
 
-/// The benchmark the launch arguments ask for: the region bench over the journey bench over the
-/// scrub bench. With `--region`, the region and journey benches fly that region (the region
-/// bench only that one, with no pan or memory cycles); the scrub bench leaves it to the launch.
+/// The benchmark the launch arguments ask for: the region bench over the low-flight bench over the
+/// journey bench over the scrub bench. With `--region`, the region, low-flight and journey benches
+/// fly that region (the region and low-flight benches only that one, with no pan or memory
+/// cycles); the scrub bench leaves it to the launch.
 /// `--keep-going` reaches every bench (the scrub bench's through its plugin).
 pub fn chosen_bench(
     args: &LaunchArgs,
@@ -118,6 +119,16 @@ pub fn chosen_bench(
             ..match args.region {
                 Some(region) => RegionBenchConfig::single(target_fps, exit_when_done, region),
                 None => RegionBenchConfig::new(target_fps, exit_when_done),
+            }
+        }))
+    } else if args.low_flight_bench {
+        Some(ChosenBench::Region(RegionBenchConfig {
+            keep_going: args.keep_going,
+            ..match args.region {
+                Some(region) => {
+                    RegionBenchConfig::low_flight_single(target_fps, exit_when_done, region)
+                }
+                None => RegionBenchConfig::low_flight(target_fps, exit_when_done),
             }
         }))
     } else if args.journey_bench {
@@ -133,6 +144,24 @@ pub fn chosen_bench(
     } else {
         None
     }
+}
+
+/// The region view's render scale for a launch outside a bug-shot repro: `--render-scale=` pins
+/// it; without it the region and journey benches pin 1.0 (ruling F-2: their gates measure raw
+/// cost against M3's numbers, and a dynamic scale would pass a high-flight regression at a lower
+/// scale). The low-flight bench (its gate needs the ladder), play and the scrub bench adapt.
+pub fn launch_render_scale(
+    args: &LaunchArgs,
+    bench: Option<&ChosenBench>,
+) -> terrain::render_scale::RenderScale {
+    let bench_pin = match bench {
+        Some(ChosenBench::Region(config)) if config.path == bench::region::PathKind::High => {
+            Some(1.0)
+        }
+        Some(ChosenBench::Journey(_)) => Some(1.0),
+        _ => None,
+    };
+    terrain::render_scale::RenderScale::new(args.render_scale.map(|s| s.get()).or(bench_pin))
 }
 
 /// Reads `--from-shot`'s sidecar, if given (native only: the web cannot read a file).
@@ -234,6 +263,32 @@ pub fn app(session: &Session) -> App {
         dunes: !args.no_dunes,
     });
     let bench = chosen_bench(&args, target_fps, exit_when_done);
+    // `--noise` pins the terrain's noise simplification in play and every bench; a repro of a
+    // bug shot pins the shot's own reduction unless `--noise` was given.
+    let noise = match &shot {
+        Some(Ok(pose)) if bench.is_none() => ui::bug_shot::repro_noise(args.noise, pose),
+        _ => terrain::NoiseQuality::new(args.noise),
+    };
+    // The web simplifies the noise below 28 fps, not at its 30 fps budget (owner, 2026-11-30).
+    let noise = if cfg!(target_arch = "wasm32") {
+        noise.with_simplify_below_fps(terrain::WEB_NOISE_SIMPLIFY_BELOW_FPS)
+    } else {
+        noise
+    };
+    app.insert_resource(noise);
+    // `--render-scale` pins the region view's render scale the same way (M4 Task 13d), and the
+    // region and journey benches pin it at 1.0 without it (ruling F-2); the quality ladder keys
+    // both on the frame budget.
+    let render_scale = match &shot {
+        Some(Ok(pose)) if bench.is_none() => {
+            ui::bug_shot::repro_render_scale(args.render_scale, pose)
+        }
+        _ => launch_render_scale(&args, bench.as_ref()),
+    };
+    app.insert_resource(render_scale)
+        .insert_resource(terrain::render_scale::FrameBudget::for_fps(target_fps));
+    // The GPU frame timer feeds the quality ladder in play as well as the benches' reports.
+    app.add_plugins(diagnostics::gpu_time::GpuTimePlugin);
     let uses_default_opening = match &shot {
         Some(shot) => shot.is_err(),
         None => args.region.is_none(),
@@ -241,20 +296,18 @@ pub fn app(session: &Session) -> App {
     if bench.is_none() && uses_default_opening {
         app.insert_resource(time::GlobeTime { years: OPENING_AGE });
     }
+    // The key strip (`ui::key_strip`) is for players: the benches hide it.
+    if bench.is_some() {
+        app.insert_resource(ui::key_strip::NoKeyStrip);
+    }
     // The benches enter their own regions; a `--region` launch region is play or the scrub
     // bench's start.
     match bench {
         Some(ChosenBench::Region(config)) => {
-            app.add_plugins((
-                diagnostics::gpu_time::GpuTimePlugin,
-                RegionBenchPlugin(config),
-            ));
+            app.add_plugins(RegionBenchPlugin(config));
         }
         Some(ChosenBench::Journey(config)) => {
-            app.add_plugins((
-                diagnostics::gpu_time::GpuTimePlugin,
-                JourneyBenchPlugin(config),
-            ));
+            app.add_plugins(JourneyBenchPlugin(config));
         }
         chosen => {
             // `--from-shot` over `--region`.
@@ -351,6 +404,140 @@ mod tests {
             }),
             None
         );
+    }
+
+    /// M4 Task 13: `--low-flight-bench` runs the region bench's machinery over the low path in
+    /// the low-flight regions, under the region bench and over the journey bench, and takes
+    /// `--region` and `--keep-going` as the region bench does.
+    #[test]
+    fn the_low_flight_bench_is_chosen_between_the_region_and_journey_benches() {
+        let arg = args::parse_region("62,27,0").unwrap();
+        let chosen = |args: LaunchArgs| chosen_bench(&args, 60, true);
+        let low = LaunchArgs {
+            low_flight_bench: true,
+            journey_bench: true,
+            scrub_bench: true,
+            ..default()
+        };
+        assert_eq!(
+            chosen(low.clone()),
+            Some(ChosenBench::Region(RegionBenchConfig::low_flight(60, true)))
+        );
+        assert_eq!(
+            chosen(LaunchArgs {
+                region_bench: true,
+                ..low.clone()
+            }),
+            Some(ChosenBench::Region(RegionBenchConfig::new(60, true)))
+        );
+        let Some(ChosenBench::Region(single)) = chosen(LaunchArgs {
+            region: Some(arg),
+            keep_going: true,
+            ..low
+        }) else {
+            panic!("not the low-flight bench");
+        };
+        assert_eq!(single.path, bench::region::PathKind::Low);
+        assert_eq!(single.single_region(), Some(arg));
+        assert!(single.keep_going);
+        let full = RegionBenchConfig::low_flight(60, true);
+        assert_eq!(full.regions, bench::region::LOW_FLIGHT_REGIONS.to_vec());
+        assert_eq!(full.cycles, bench::region::MEMORY_CYCLES);
+    }
+
+    /// Ruling F-2: the region and journey benches' gates measure raw cost against M3's numbers,
+    /// so they pin the render scale at 1.0 unless `--render-scale=` asks for another (a dynamic
+    /// scale would pass a high-flight regression at a lower scale); their header says so. The
+    /// low-flight bench's gate needs the ladder: it stays dynamic, as play and the scrub bench do.
+    #[test]
+    fn the_region_and_journey_benches_pin_the_render_scale_at_full() {
+        use bench::region::render_scale_line;
+        let scale = |args: LaunchArgs| {
+            let bench = chosen_bench(&args, 60, true);
+            let scale = launch_render_scale(&args, bench.as_ref());
+            (
+                scale.is_pinned().then(|| scale.scale()),
+                render_scale_line(&scale),
+            )
+        };
+        let pinned = (Some(1.0), "render scale: pinned at 1.00".to_string());
+        let dynamic = (None, "render scale: dynamic".to_string());
+        let region = args::parse_region("62,27,0").unwrap();
+        for (args, want) in [
+            (
+                LaunchArgs {
+                    region_bench: true,
+                    ..default()
+                },
+                &pinned,
+            ),
+            (
+                LaunchArgs {
+                    region_bench: true,
+                    region: Some(region),
+                    ..default()
+                },
+                &pinned,
+            ),
+            (
+                LaunchArgs {
+                    journey_bench: true,
+                    ..default()
+                },
+                &pinned,
+            ),
+            (
+                LaunchArgs {
+                    low_flight_bench: true,
+                    ..default()
+                },
+                &dynamic,
+            ),
+            (
+                LaunchArgs {
+                    low_flight_bench: true,
+                    journey_bench: true,
+                    ..default()
+                },
+                &dynamic,
+            ),
+            (
+                LaunchArgs {
+                    scrub_bench: true,
+                    ..default()
+                },
+                &dynamic,
+            ),
+            (LaunchArgs::default(), &dynamic),
+        ] {
+            assert_eq!(&scale(args.clone()), want, "{args:?}");
+        }
+        // `--render-scale=` wins everywhere.
+        let at = args::parse_launch_args(["--render-scale=0.75".to_string()]).render_scale;
+        assert!(at.is_some());
+        for args in [
+            LaunchArgs {
+                region_bench: true,
+                render_scale: at,
+                ..default()
+            },
+            LaunchArgs {
+                journey_bench: true,
+                render_scale: at,
+                ..default()
+            },
+            LaunchArgs {
+                low_flight_bench: true,
+                render_scale: at,
+                ..default()
+            },
+        ] {
+            assert_eq!(
+                scale(args.clone()),
+                (Some(0.75), "render scale: pinned at 0.75".to_string()),
+                "{args:?}"
+            );
+        }
     }
 
     #[test]

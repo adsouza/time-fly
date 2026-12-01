@@ -1,0 +1,9 @@
+{
+  "name": "timefly-shader-check",
+  "private": true,
+  "description": "Compiles the app's composed WGSL with Tint, Chrome's WebGPU shader compiler (Dawn's Node bindings)",
+  "type": "module",
+  "dependencies": {
+    "webgpu": "0.6.2"
+  }
+}

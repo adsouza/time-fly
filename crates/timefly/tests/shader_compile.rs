@@ -13,6 +13,7 @@
 //! `terrain_cdlod`, ...) are also compiled on their own, with no defs.
 
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::time::Duration;
 
 use bevy::prelude::*;
@@ -23,6 +24,77 @@ use bevy::shader::{
 };
 use bevy::window::ExitCondition;
 
+/// Decimal float literals in `source` (comments ignored) whose magnitude exceeds `f32::MAX`,
+/// as (1-based line, literal text). Chrome's Tint refuses such a literal ("cannot be
+/// represented as 'f32'") though naga, and so native Metal, rounds it to `f32::MAX`.
+fn float_literals_over_f32_max(source: &str) -> Vec<(usize, String)> {
+    let b = source.as_bytes();
+    let (mut i, mut line, mut found) = (0, 1, Vec::new());
+    while i < b.len() {
+        let c = b[i];
+        if c == b'\n' {
+            line += 1;
+            i += 1;
+        } else if b[i..].starts_with(b"//") {
+            while i < b.len() && b[i] != b'\n' {
+                i += 1;
+            }
+        } else if b[i..].starts_with(b"/*") {
+            i += 2;
+            while i < b.len() && !b[i..].starts_with(b"*/") {
+                line += usize::from(b[i] == b'\n');
+                i += 1;
+            }
+            i += 2;
+        } else if c.is_ascii_alphabetic() || c == b'_' {
+            // An identifier (may contain digits, e.g. `x1e5`): skip it whole.
+            while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+                i += 1;
+            }
+        } else if c.is_ascii_digit() || (c == b'.' && b.get(i + 1).is_some_and(u8::is_ascii_digit))
+        {
+            let start = i;
+            if b[i..].starts_with(b"0x") || b[i..].starts_with(b"0X") {
+                i += 2;
+                while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'.' || b[i] == b'_')
+                {
+                    i += 1;
+                }
+                continue;
+            }
+            while i < b.len() && (b[i].is_ascii_digit() || b[i] == b'.') {
+                i += 1;
+            }
+            if i < b.len() && (b[i] == b'e' || b[i] == b'E') {
+                let mut j = i + 1;
+                if j < b.len() && (b[j] == b'+' || b[j] == b'-') {
+                    j += 1;
+                }
+                if j < b.len() && b[j].is_ascii_digit() {
+                    while j < b.len() && b[j].is_ascii_digit() {
+                        j += 1;
+                    }
+                    i = j;
+                }
+            }
+            let text = &source[start..i];
+            if let Ok(v) = text.parse::<f64>()
+                && v.abs() > f64::from(f32::MAX)
+            {
+                found.push((line, text.to_string()));
+            }
+        } else {
+            i += 1;
+        }
+    }
+    found
+}
+
+thread_local! {
+    /// The composed WGSL the cache last handed to `validate` on this thread (for the dump test).
+    static LAST_COMPOSED: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
 /// Parses and validates composed WGSL with naga: the module loader the cache calls.
 fn validate(
     _device: &(),
@@ -32,6 +104,14 @@ fn validate(
     let ShaderCacheSource::Wgsl(wgsl) = source else {
         return Err(ShaderCacheError::ProcessShaderError("not WGSL".into()));
     };
+    LAST_COMPOSED.with(|c| *c.borrow_mut() = Some(wgsl.to_string()));
+    // Tint (Chrome's WebGPU) rejects a float literal outside f32's finite range; naga rounds it.
+    let too_big = float_literals_over_f32_max(&wgsl);
+    if !too_big.is_empty() {
+        return Err(ShaderCacheError::ProcessShaderError(format!(
+            "float literal(s) beyond f32::MAX in the composed WGSL: {too_big:?}"
+        )));
+    }
     let module = naga::front::wgsl::parse_str(&wgsl)
         .map_err(|e| ShaderCacheError::ProcessShaderError(e.emit_to_string(&wgsl)))?;
     naga::valid::Validator::new(
@@ -141,6 +221,15 @@ fn compile_all(
     bevy: &[(AssetId<Shader>, Shader)],
     files: &[(String, String)],
 ) -> (usize, Vec<String>) {
+    compile_all_collecting(bevy, files, &mut |_, _, _| {})
+}
+
+/// `compile_all`, handing `collect` each variant's shader file, defs and composed WGSL.
+fn compile_all_collecting(
+    bevy: &[(AssetId<Shader>, Shader)],
+    files: &[(String, String)],
+    collect: &mut dyn FnMut(&str, &[ShaderDefVal], &str),
+) -> (usize, Vec<String>) {
     let mut cache: ShaderCache<(), ()> = ShaderCache::new((), validate);
     for (id, shader) in bevy {
         cache.set_shader(*id, shader.clone());
@@ -172,8 +261,12 @@ fn compile_all(
         }
         for defs in runs {
             compiled += 1;
+            LAST_COMPOSED.with(|c| *c.borrow_mut() = None);
             if let Err(e) = cache.get(pipeline, *id, &defs) {
                 failures.push(format!("{name} with {} defs: {e}", defs.len()));
+            }
+            if let Some(wgsl) = LAST_COMPOSED.with(|c| c.borrow_mut().take()) {
+                collect(name, &defs, &wgsl);
             }
         }
     }
@@ -270,8 +363,10 @@ fn a_broken_shader_fails_the_compile_check() {
 
 /// The plants' shader (M4 Task 7) is checked with the pipelines it really has: the plants'
 /// vertex layout (UVs and colours), Bevy's LOD crossfade (`VISIBILITY_RANGE_DITHER`, every plant
-/// pool's range is dithered), and both surfaces, the opaque trunks and the alpha-masked foliage
-/// (`MAY_DISCARD`).
+/// pool's range is dithered), both surfaces, the opaque trunks and the alpha-masked foliage
+/// (`MAY_DISCARD`), and since M4 Task 13c the region camera's depth prepass: both surfaces'
+/// prepass pipelines (`PREPASS_PIPELINE`), and foliage's main pass, whose fragment stage tests
+/// the prepass's depth without discarding (`PLANT_PREPASSED`, no `MAY_DISCARD`).
 #[test]
 fn the_plant_shader_has_variant_lines() {
     let has = |defs: &[ShaderDefVal], name: &str| {
@@ -293,7 +388,7 @@ fn the_plant_shader_has_variant_lines() {
             "VERTEX_UVS",
             "VERTEX_UVS_A",
             "VERTEX_COLORS",
-            "VERTEX_NORMALS",
+            "DEPTH_PREPASS",
         ] {
             assert!(
                 has(defs, name),
@@ -301,11 +396,28 @@ fn the_plant_shader_has_variant_lines() {
             );
         }
     }
-    let masked = plants.iter().filter(|d| has(d, "MAY_DISCARD")).count();
+    let (prepass, main): (Vec<_>, Vec<_>) = plants.iter().partition(|d| has(d, "PREPASS_PIPELINE"));
+    let count =
+        |set: &[&Vec<ShaderDefVal>], name: &str| set.iter().filter(|d| has(d, name)).count();
     assert_eq!(
-        (masked, plants.len() - masked),
-        (1, 1),
-        "one foliage and one trunk variant"
+        (prepass.len(), count(&prepass, "MAY_DISCARD")),
+        (2, 1),
+        "a foliage and a trunk prepass variant"
+    );
+    assert_eq!(
+        main.len(),
+        3,
+        "the trunks', foliage's vertex and fragment stages"
+    );
+    assert_eq!(count(&main, "MAY_DISCARD"), 1, "foliage's vertex stage");
+    assert_eq!(
+        count(&main, "PLANT_PREPASSED"),
+        1,
+        "foliage's fragment stage"
+    );
+    assert!(
+        main.iter()
+            .all(|d| !(has(d, "PLANT_PREPASSED") && has(d, "MAY_DISCARD")))
     );
 }
 
@@ -332,4 +444,140 @@ fn the_scatter_shader_has_a_dithered_variant_line() {
         (1, 2),
         "one field boulder variant, and the rapids' boulders' and the collars'"
     );
+}
+
+/// The dragonfly's shader (M4 Task 12) is checked with the pipelines the fly really has: its
+/// mesh carries UVs for the wings' veins (`VERTEX_UVS_A`) beside its colours and normals, in the
+/// region's view and the globe's, and both variants compile and validate.
+#[test]
+fn the_dragonfly_shader_compiles() {
+    let has = |defs: &[ShaderDefVal], name: &str| {
+        defs.iter()
+            .any(|d| matches!(d, ShaderDefVal::Bool(n, true) if n == name))
+    };
+    let fly: Vec<Vec<ShaderDefVal>> = pipeline_defs()
+        .into_iter()
+        .filter(|(f, _)| f == "dragonfly.wesl")
+        .map(|(_, d)| d)
+        .collect();
+    assert!(
+        fly.len() >= 2,
+        "{} dragonfly.wesl lines in fixtures/shader_defs.txt",
+        fly.len()
+    );
+    for defs in &fly {
+        for name in [
+            "VERTEX_UVS",
+            "VERTEX_UVS_A",
+            "VERTEX_COLORS",
+            "VERTEX_NORMALS",
+        ] {
+            assert!(
+                has(defs, name),
+                "a dragonfly.wesl variant without {name}: {defs:?}"
+            );
+        }
+    }
+    let bevy = bevy_shaders();
+    let files: Vec<(String, String)> = app_shader_files()
+        .into_iter()
+        .filter(|(f, _)| f == "dragonfly.wesl")
+        .collect();
+    assert_eq!(files.len(), 1);
+    let (compiled, failures) = compile_all(&bevy, &files);
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert_eq!(compiled, fly.len());
+}
+
+/// Chrome's WebGPU (Tint) refuses an f32 literal beyond `f32::MAX`, which naga rounds, so the
+/// native tests passed while the web build rendered black (`RIVER_FLOOR_NONE = 3.40282347e38`).
+/// Every shader source is scanned (the composed WGSL is checked in `validate` as well).
+#[test]
+fn no_shader_has_a_float_literal_beyond_f32_max() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/shaders");
+    let mut bad = Vec::new();
+    let mut scanned = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if !path.extension().is_some_and(|e| e == "wesl" || e == "wgsl") {
+            continue;
+        }
+        scanned += 1;
+        let text = std::fs::read_to_string(&path).unwrap();
+        for (line, lit) in float_literals_over_f32_max(&text) {
+            bad.push(format!("{}:{line}: {lit}", path.display()));
+        }
+    }
+    assert!(scanned >= 13, "{scanned} shaders scanned");
+    assert!(
+        bad.is_empty(),
+        "literals beyond f32::MAX:\n{}",
+        bad.join("\n")
+    );
+}
+
+/// The scanner itself: it finds a rounded `f32::MAX`, exponent forms and negatives, and ignores
+/// `f32::MAX` exactly, comments, identifiers and hex.
+#[test]
+fn the_f32_max_literal_scanner_is_not_vacuous() {
+    let big = "const A: f32 = 3.40282347e38;\nlet b = -1e39;\nlet c = 4e38f;";
+    let hits = float_literals_over_f32_max(big);
+    assert_eq!(hits.iter().map(|h| h.0).collect::<Vec<_>>(), [1, 2, 3]);
+    let fine = "const A: f32 = 3.4028234663852886e38; // 9e99\n/* 1e50\n */ let x1e50 = 0x1e50; let y = 1e-45 + 12;";
+    assert_eq!(float_literals_over_f32_max(fine), []);
+    assert_eq!(
+        float_literals_over_f32_max("let z = 1e50;"),
+        [(1, "1e50".into())]
+    );
+}
+
+/// Writes the composed WGSL of every variant `every_wesl_shader_compiles_and_validates`
+/// compiles to `$TIMEFLY_WGSL_DUMP_DIR`, for pasting into a browser's WebGPU compiler: one
+/// `<shader>-<n>.wgsl` per variant (each the whole module the pipeline hands the driver, with
+/// Bevy's imports resolved and the variant's defs applied: vertex and fragment entry points
+/// together), and an `index.json` of file names, shader paths and defs.
+/// `TIMEFLY_WGSL_DUMP_DIR=<dir> cargo test -p timefly --test shader_compile dump_composed_wgsl -- --ignored`
+#[test]
+#[ignore = "writes files: set TIMEFLY_WGSL_DUMP_DIR"]
+fn dump_composed_wgsl() {
+    let Some(dir) = std::env::var_os("TIMEFLY_WGSL_DUMP_DIR") else {
+        println!("TIMEFLY_WGSL_DUMP_DIR is not set: nothing dumped");
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let bevy = bevy_shaders();
+    let files = app_shader_files();
+    let mut dumped: Vec<(String, String, Vec<String>)> = Vec::new();
+    let mut count_by_shader = std::collections::BTreeMap::<String, usize>::new();
+    let (_, failures) = compile_all_collecting(&bevy, &files, &mut |name, defs, wgsl| {
+        let stem = name.trim_end_matches(".wesl");
+        let n = count_by_shader.entry(stem.to_string()).or_insert(0);
+        let file = format!("{stem}-{n}.wgsl");
+        *n += 1;
+        std::fs::write(dir.join(&file), wgsl).unwrap();
+        let defs = defs.iter().map(|d| format!("{d:?}")).collect();
+        dumped.push((file, format!("assets/shaders/{name}"), defs));
+    });
+    let json_str = |s: &str| format!("{s:?}");
+    let entries: Vec<String> = dumped
+        .iter()
+        .map(|(file, shader, defs)| {
+            let defs: Vec<String> = defs.iter().map(|d| json_str(d)).collect();
+            format!(
+                "  {{\"file\": {}, \"shader\": {}, \"defs\": [{}]}}",
+                json_str(file),
+                json_str(shader),
+                defs.join(", ")
+            )
+        })
+        .collect();
+    std::fs::write(
+        dir.join("index.json"),
+        format!("[\n{}\n]\n", entries.join(",\n")),
+    )
+    .unwrap();
+    println!("{} variants dumped to {}", dumped.len(), dir.display());
+    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(!dumped.is_empty());
 }

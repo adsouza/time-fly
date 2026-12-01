@@ -159,14 +159,19 @@ Run the game normally (`cargo run -p timefly`, or the release build). Wait for t
       and a little down, the place you clicked in the middle.
 - [ ] A slow double-click (more than about a third of a second between the clicks) or one
       where the pointer moves between the clicks does not enter a region.
-- [ ] `W` `A` `S` `D` move (forward follows the view), dragging looks around, `Space` / `E`
-      climb, `Option` / `Q` descend (`Ctrl` / `Q` on Windows and Linux, since M3 Task 14).
-      Higher up the camera moves faster.
-- [ ] The arrow keys fly too: `↑` / `↓` forward and back, `←` / `→` turn left and right, and
-      with `Shift` held `←` / `→` fly sideways instead of turning.
-- [ ] `Shift` + `↑` (or `Shift` + `W`) boosts forward. `Shift` alone, or with `↓`, sideways or
-      vertical moves, does not boost.
-- [ ] Fly low and fast with `Shift` + `↑` over mountains and over the sea: the camera never goes
+- [ ] `Shift` + `↑` / `↓` step the cruise throttle and `Option` + `↑` / `↓` (`Ctrl` on Windows
+      and Linux) the climb throttle; the fly keeps its speed with no key held (forward follows the
+      view), dragging looks around, `Space` stops both. Higher up the camera moves faster.
+      (The full list is section 12 of `docs/testing/m4/manual-checks.md`.)
+- [ ] `←` / `→` turn left and right, `↑` / `↓` alone tilt the view, and with `Shift` held
+      `←` / `→` fly sideways instead of turning.
+- [ ] The top cruise (4x) and the full descent (-4x) are four times the plain speed. The descent
+      lands on the ground or a boulder without going through it. Held through a hop's return (the
+      cloud clearing after crossing a region's edge), it drops straight down past the return's
+      ease.
+- [ ] Without the keys, a hop's return from high in the cloud eases down to the height you
+      were flying at within about five seconds, slowing as it arrives.
+- [ ] Fly low at the top cruise (`Shift` + `↑` to 4x) over mountains and over the sea: the camera never goes
       into the ground or under the sea surface, and never jumps through a ridge.
 - [ ] Climbing slows near 60 km and stops there.
 - [ ] Scrolling and dragging do not turn the (hidden) globe while in the region: after leaving,
@@ -176,7 +181,7 @@ Run the game normally (`cargo run -p timefly`, or the release build). Wait for t
 
 ### 12. Leaving at the edge
 
-- [ ] Fly straight out (east, say) with `Shift` + `↑` held. Past the region's edge (150 km out) the
+- [ ] Fly straight out (east, say) at the top cruise. Past the region's edge (150 km out) the
       camera is pushed back: it slows and settles a little way out instead of flying on.
 - [ ] Press `Backspace` out there: the globe comes back centred on the region (not on where
       the camera drifted).

@@ -6,7 +6,7 @@ use timefly_core::flight::globe::{GlobeFlight, globe_fly_step};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 use super::*;
-use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, fly_speed, fly_step, keys_to_input};
+use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, fly_speed, fly_step};
 use crate::globe_flight::globe_input;
 use crate::region::navigate::{HopEdge, World};
 
@@ -14,13 +14,17 @@ fn dir(lat: f64, lon: f64) -> DVec3 {
     geo_to_render(latlon_to_geo(lat, lon)).0.normalize()
 }
 
-fn held(keys: &[KeyCode]) -> ButtonInput<KeyCode> {
-    let mut input = ButtonInput::default();
-    for k in keys {
-        input.press(*k);
+/// A held key's axes, at the 1x a plain key held gives.
+fn axes(move_local: Vec3, turn: f32) -> FlightAxes {
+    FlightAxes {
+        move_local,
+        turn,
+        pitch: 0.0,
     }
-    input
 }
+
+const FORWARD: Vec3 = Vec3::new(0.0, 0.0, -1.0);
+const DOWN: Vec3 = Vec3::new(0.0, -1.0, 0.0);
 
 fn hopping(swapped: bool, turned_back: bool, lift: f32) -> NavPhase {
     NavPhase::Hopping {
@@ -187,14 +191,14 @@ fn swaps_are_read_from_the_phase_change() {
     assert!(!is_swap(&NavPhase::Flying, &hopping(false, false, 0.0)));
 }
 
-/// Steps the globe's fly as the shell does for held `keys` over `dt_s`.
-fn globe_frame(f: GlobeFlight, keys: &[KeyCode], dt_s: f64) -> GlobeFlight {
-    let (input, _) = globe_input(keys_to_input(&held(keys)), Vec2::ZERO, 0.0, dt_s);
+/// Steps the globe's fly as the shell does for the `flight` axes over `dt_s`.
+fn globe_frame(f: GlobeFlight, flight: FlightAxes, dt_s: f64) -> GlobeFlight {
+    let (input, _) = globe_input(flight, Vec2::ZERO, 0.0, dt_s);
     globe_fly_step(f, input)
 }
 
 #[test]
-fn the_globe_keys_fly_to_the_region_and_descend_to_the_dive() {
+fn the_globe_axes_fly_to_the_region_and_descend_to_the_dive() {
     let target = dir(46.5, 10.0);
     // M1's start (heading north), facing away from the region, and a climb's end east of it
     // heading east at the cloud top.
@@ -217,8 +221,8 @@ fn the_globe_keys_fly_to_the_region_and_descend_to_the_dive() {
             let mut f = start;
             let mut dived = None;
             for frame in 0..(fps as usize * 30) {
-                let keys = globe_keys(&f, target);
-                f = globe_frame(f, &keys, 1.0 / fps);
+                let flight = globe_axes(&f, target);
+                f = globe_frame(f, flight, 1.0 / fps);
                 if f.altitude_km <= DIVE_ALTITUDE_KM {
                     dived = Some(frame);
                     break;
@@ -237,13 +241,13 @@ fn the_globe_keys_fly_to_the_region_and_descend_to_the_dive() {
             );
         }
     }
-    // Over the region, the keys only descend.
+    // Over the region, it only descends.
     let over = GlobeFlight::start(46.5, 10.0);
-    assert_eq!(globe_keys(&over, target), [KeyCode::KeyQ]);
+    assert_eq!(globe_axes(&over, target), axes(DOWN, 0.0));
 }
 
 #[test]
-fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
+fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
     let flat = |_: f64, _: f64| 0.0;
     for fps in [60.0_f32, 30.0] {
         for yaw in [0.0, 1.0, std::f32::consts::PI, -2.5, EAST_YAW] {
@@ -265,18 +269,16 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
                     // The descent is straight down: no travel toward the edge yet.
                     assert_eq!((fly.pos_m.x, fly.pos_m.z), (0.0, 0.0), "{yaw} at {fps} fps");
                 }
-                let keys = region_keys(
+                let k = region_axes(
                     &NavPhase::Flying,
                     fly.yaw,
                     fly.pos_m.y as f32,
                     cruising,
                     EAST_YAW,
                 );
-                let k = keys_to_input(&held(&keys));
                 let input = FlyInput {
                     move_local: k.move_local,
                     turn: k.turn,
-                    boost: k.boost,
                     dt_s: 1.0 / fps,
                     confined: true,
                     ..default()
@@ -311,8 +313,8 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
     ] {
         for yaw in [EAST_YAW, EAST_YAW + 0.04, 0.0] {
             assert_eq!(
-                region_keys(&phase, yaw, CRUISE_AGL_M, true, EAST_YAW),
-                [KeyCode::KeyW],
+                region_axes(&phase, yaw, CRUISE_AGL_M, true, EAST_YAW),
+                axes(FORWARD, 0.0),
                 "{phase:?}"
             );
         }
@@ -320,16 +322,16 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
     // Facing east: above the cruise it descends, without flying; once cruising, a valley that
     // puts it higher above the ground does not stop it.
     assert_eq!(
-        region_keys(&NavPhase::Flying, EAST_YAW, 25_000.0, false, EAST_YAW),
-        [KeyCode::KeyQ]
+        region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, false, EAST_YAW),
+        axes(DOWN, 0.0)
     );
     assert_eq!(
-        region_keys(&NavPhase::Flying, EAST_YAW, 25_000.0, true, EAST_YAW),
-        [KeyCode::KeyW]
+        region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, true, EAST_YAW),
+        axes(FORWARD, 0.0)
     );
     assert_eq!(
-        region_keys(&NavPhase::Flying, EAST_YAW, CRUISE_AGL_M, false, EAST_YAW),
-        [KeyCode::KeyW]
+        region_axes(&NavPhase::Flying, EAST_YAW, CRUISE_AGL_M, false, EAST_YAW),
+        axes(FORWARD, 0.0)
     );
     // Nothing while navigation moves the fly.
     for phase in [
@@ -343,11 +345,75 @@ fn the_region_keys_descend_in_place_then_turn_east_and_fly_out_steadily() {
         },
         NavPhase::Globe,
     ] {
-        assert!(
-            region_keys(&phase, 0.0, REGION_EMERGE_TO_M as f32, false, EAST_YAW).is_empty(),
+        assert_eq!(
+            region_axes(&phase, 0.0, REGION_EMERGE_TO_M as f32, false, EAST_YAW),
+            FlightAxes::default(),
             "{phase:?}"
         );
     }
+}
+
+#[test]
+fn a_held_turn_key_is_a_unit_turn_with_the_keyboards_sign() {
+    // Facing past the route heading, it turns right (+1, lowering the yaw); short of it, left.
+    let flat = |yaw: f32| region_axes(&NavPhase::Flying, yaw, CRUISE_AGL_M, true, EAST_YAW);
+    assert_eq!(flat(EAST_YAW + 1.0).turn, 1.0);
+    assert_eq!(flat(EAST_YAW - 1.0).turn, -1.0);
+    // Still forward only inside the tolerance, as the keys' W was.
+    assert_eq!(flat(EAST_YAW).move_local, FORWARD);
+    assert_eq!(flat(EAST_YAW + 1.0).move_local, Vec3::ZERO);
+}
+
+#[test]
+fn the_journey_drives_no_keys() {
+    let mut app = App::new();
+    app.init_resource::<ButtonInput<KeyCode>>()
+        .init_resource::<FlightIntent>()
+        .insert_resource(GlobeFlightState(GlobeFlight::start(0.0, 0.0)))
+        .insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Update, drive_journey_intent);
+    app.world_mut().resource_mut::<JourneyBench>().stage = Stage::Approach {
+        cycle: 0,
+        since: 0.0,
+    };
+    app.update();
+    let world = app.world();
+    let intent = world.resource::<FlightIntent>();
+    assert_ne!(intent.movement, FlightAxes::default(), "the script flies");
+    assert!(!intent.leave);
+    let keys = world.resource::<ButtonInput<KeyCode>>();
+    assert_eq!(keys.get_pressed().count(), 0);
+    assert_eq!(keys.get_just_pressed().count(), 0);
+}
+
+#[test]
+fn the_leave_is_tapped_every_other_frame_until_the_climb_takes() {
+    let mut app = App::new();
+    app.init_resource::<FlightIntent>()
+        .insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Update, drive_journey_intent);
+    app.world_mut().resource_mut::<JourneyBench>().stage = Stage::Region {
+        cycle: 0,
+        hops: HOPS_PER_CYCLE,
+        since: 0.0,
+        cruising: true,
+    };
+    // `Navigation` absent reads as the globe: not flying, so no leave yet.
+    app.update();
+    assert!(!app.world().resource::<FlightIntent>().leave);
+    app.insert_resource(Navigation {
+        phase: NavPhase::Flying,
+        ..default()
+    });
+    let leaves: Vec<bool> = (0..4)
+        .map(|_| {
+            // The gather resets the intent each frame.
+            app.insert_resource(FlightIntent::default());
+            app.update();
+            app.world().resource::<FlightIntent>().leave
+        })
+        .collect();
+    assert_eq!(leaves, [true, false, true, false]);
 }
 
 /// One hop's memory samples, on its route's first visit (`repeat` false) or a later one.
@@ -544,6 +610,8 @@ fn the_bench_judges_each_hop_against_its_own_legs_flight() {
             swapped: is_swap(&before, &phase),
             height_m: 19_800.0,
             memory: Some(trace_bytes(m)),
+            noise: 0.0,
+            scale: 1.0,
         };
         record_frame(&mut bench, 0, frame, None);
         before = phase;
@@ -703,6 +771,8 @@ fn a_retried_hop_scores_only_the_promoted_destination() {
             swapped: is_swap(&before, &phase),
             height_m,
             memory: None,
+            noise: 0.0,
+            scale: 1.0,
         };
         record_frame(&mut bench, 0, frame, Some(&destination));
         if i == 2 {
@@ -1269,6 +1339,56 @@ fn headless_memory_cycles_allow_an_absolute_floor_and_the_bench_keeps_10_percent
 }
 
 #[test]
+fn the_journey_report_carries_the_noise_header_and_flight_line() {
+    use crate::args::NoiseMode;
+    let mut bench = JourneyBench::new(JourneyBenchConfig::new(60, false));
+    // Frames 1 and 2 are flight frames (the previous frame was clear): reductions 0.0, 1.0.
+    for (cycle, noise) in [(0, 0.0), (0, 0.0), (0, 1.0)] {
+        record_frame(
+            &mut bench,
+            cycle,
+            Frame {
+                before: NavPhase::Flying,
+                phase: NavPhase::Flying,
+                density: 0.0,
+                frame_ms: 16.0,
+                now: 0.0,
+                swapped: false,
+                height_m: 1000.0,
+                memory: None,
+                noise,
+                scale: if noise > 0.0 { 0.75 } else { 1.0 },
+            },
+            None,
+        );
+    }
+    assert_eq!(bench.flight_ms.len(), 2);
+    assert_eq!(
+        noise_flight_line(&bench.noise),
+        "  noise simplification: on for 50% of flight frames, mean 0.50, 1 switches"
+    );
+    let mut header = vec!["system spans: off".to_string(), "x".to_string()];
+    assert_eq!(
+        scale_flight_line(&bench.scale),
+        "  render scale over flight frames: min 0.75, median 0.75, max 1.00, 1 switches"
+    );
+    insert_settings_lines(
+        &mut header,
+        true,
+        &NoiseQuality::new(NoiseMode::Simple),
+        &RenderScale::new(Some(0.8)),
+    );
+    assert_eq!(
+        header[1..4],
+        [
+            "dunes: on",
+            "noise: simple (pinned)",
+            "render scale: pinned at 0.80"
+        ]
+    );
+}
+
+#[test]
 fn flight_intervals_belong_to_the_previous_clear_frame_and_route() {
     let mut bench = JourneyBench::new(JourneyBenchConfig::new(60, false));
     for (cycle, density, frame_ms) in [
@@ -1289,6 +1409,8 @@ fn flight_intervals_belong_to_the_previous_clear_frame_and_route() {
                 swapped: false,
                 height_m: 1000.0,
                 memory: None,
+                noise: 0.0,
+                scale: 1.0,
             },
             None,
         );
@@ -1329,5 +1451,47 @@ fn delayed_clear_gpu_frames_keep_their_origin_cycle() {
     assert_eq!(
         *app.world().resource::<GpuBenchmarkScope>(),
         GpuBenchmarkScope::Journey(1)
+    );
+}
+
+#[test]
+fn the_driver_runs_before_the_region_job_and_navigation() {
+    use crate::region::{ActiveRegion, RegionSystems};
+    // A stand-in region system that writes the region, as the real job's insertion does. If the
+    // driver (which reads `ActiveRegion`) were unordered against it, the two would conflict.
+    fn insert_region(_region: Option<ResMut<ActiveRegion>>) {}
+    let mut app = App::new();
+    app.insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Update, insert_region.in_set(RegionSystems));
+    add_journey_driver(&mut app);
+    let conflicts = app.world_mut().schedule_scope(Update, |world, schedule| {
+        schedule.initialize(world).expect("builds");
+        schedule.graph().conflicting_systems().0.len()
+    });
+    assert_eq!(conflicts, 0, "the driver is ordered against the region job");
+}
+
+#[test]
+fn a_stage_with_no_script_overrides_stray_device_movement() {
+    let mut app = App::new();
+    app.init_resource::<FlightIntent>()
+        .insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Update, drive_journey_intent);
+    // The leave frame: the script wants nothing, the devices pressed something.
+    app.world_mut().resource_mut::<JourneyBench>().stage = Stage::Region {
+        cycle: 0,
+        hops: HOPS_PER_CYCLE,
+        since: 0.0,
+        cruising: true,
+    };
+    app.insert_resource(Navigation {
+        phase: NavPhase::Flying,
+        ..default()
+    });
+    app.world_mut().resource_mut::<FlightIntent>().movement = axes(FORWARD, 1.0);
+    app.update();
+    assert_eq!(
+        app.world().resource::<FlightIntent>().movement,
+        FlightAxes::default()
     );
 }

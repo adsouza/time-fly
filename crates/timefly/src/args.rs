@@ -1,14 +1,17 @@
 //! Launch arguments: one parser for native argv and the web URL query string.
 //!
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
-//! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--journey-bench`,
-//! `--keep-going`, `--no-dunes`, `--target-fps N`, `--window WxH`,
+//! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
+//! `--journey-bench`,
+//! `--keep-going`, `--no-dunes`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
+//! `--window WxH`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
 //! with `--` is the next flag, never a value.
 //! `--check-data` and `--hydro-check` take their optional values only as `--flag=VALUE`.
 
 use timefly_core::deep_time::MAX_YEARS_BP;
+use timefly_core::render_scale::RENDER_SCALE_PIN_MIN;
 
 use crate::diagnostics::ProbeMode;
 
@@ -23,6 +26,11 @@ pub struct LaunchArgs {
     /// then the enter/leave memory cycles, and report. It takes precedence over `--scrub-bench`.
     /// With `--region` it benches only that region: one flight, no globe pan or memory cycles.
     pub region_bench: bool,
+    /// `--low-flight-bench` (web: `?low-flight-bench`, M4 Task 13): the region bench's stages
+    /// and gates over the low path (descend, skim, weave, treetop, climb) in the six low-flight
+    /// regions. A bare flag. It takes precedence over the journey and scrub benches, the region
+    /// bench over it; with `--region` it flies only that region.
+    pub low_flight_bench: bool,
     /// `--journey-bench` (web: `?journey-bench`): from the globe, dive into a region, hop twice
     /// to its neighbours and climb back out, several times, and report. A bare flag. It takes
     /// precedence over the scrub bench, and the region bench over it.
@@ -33,6 +41,14 @@ pub struct LaunchArgs {
     /// `--no-dunes` (web: `?no-dunes`): skip the terrain's dune shading, for slower machines.
     /// A bare flag: `--no-dunes=VALUE` is not it and goes to `unknown`.
     pub no_dunes: bool,
+    /// `--noise=full|simple` (web: `?noise=full|simple`): pin the terrain's adaptive noise
+    /// simplification at full detail or fully simplified; absent, it adapts to the frame rate.
+    /// A bad or missing value goes to `unknown`.
+    pub noise: NoiseMode,
+    /// `--render-scale=S` (web: `?render-scale=S`, M4 Task 13d): draw the region's 3D scene at a
+    /// fixed `S` × the window's size, from `RENDER_SCALE_PIN_MIN` (0.25) to 1; absent, the scale
+    /// adapts to the load. A bad or missing value goes to `unknown`.
+    pub render_scale: Option<RenderScaleArg>,
     /// `--target-fps N`: the frame rate the benchmarks check their frames against.
     pub target_fps: Option<u32>,
     /// `--window WxH`: the window's size in logical pixels (native only): on a 2× display a
@@ -55,6 +71,57 @@ pub struct LaunchArgs {
     /// Unrecognized arguments. Diagnostics log only their count because URL query
     /// values and command-line arguments can contain private data.
     pub unknown: Vec<String>,
+}
+
+/// How the terrain's paint noise is simplified (`--noise`).
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum NoiseMode {
+    /// Fade the detail out under a sustained low frame rate and back in (the default).
+    #[default]
+    Adaptive,
+    /// Always full detail.
+    Full,
+    /// Always simplified.
+    Simple,
+}
+
+impl NoiseMode {
+    /// The word `--noise=` takes for a pinned mode.
+    fn parse(text: &str) -> Option<NoiseMode> {
+        match text {
+            "full" => Some(NoiseMode::Full),
+            "simple" => Some(NoiseMode::Simple),
+            _ => None,
+        }
+    }
+
+    /// The mode's name in reports and sidecars.
+    pub fn name(self) -> &'static str {
+        match self {
+            NoiseMode::Adaptive => "adaptive",
+            NoiseMode::Full => "full",
+            NoiseMode::Simple => "simple",
+        }
+    }
+}
+
+/// A fixed render scale (`--render-scale=`): finite, within `[RENDER_SCALE_PIN_MIN, 1]`.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct RenderScaleArg(f32);
+
+// `RenderScaleArg::parse` only builds finite values, so equality is reflexive.
+impl Eq for RenderScaleArg {}
+
+impl RenderScaleArg {
+    fn parse(text: &str) -> Option<RenderScaleArg> {
+        let s = text.trim().parse::<f32>().ok()?;
+        (s.is_finite() && (RENDER_SCALE_PIN_MIN..=1.0).contains(&s)).then_some(RenderScaleArg(s))
+    }
+
+    /// The scale.
+    pub fn get(self) -> f32 {
+        self.0
+    }
 }
 
 /// What `--check-data[=DIR]` checks.
@@ -86,9 +153,12 @@ const BAKE_RIDGED_FLAG: &str = "--bake-ridged-steps";
 const PROBE_FLAG: &str = "--diagnostics-probe";
 const BENCH_FLAG: &str = "--scrub-bench";
 const REGION_BENCH_FLAG: &str = "--region-bench";
+const LOW_FLIGHT_BENCH_FLAG: &str = "--low-flight-bench";
 const JOURNEY_BENCH_FLAG: &str = "--journey-bench";
 const KEEP_GOING_FLAG: &str = "--keep-going";
 const NO_DUNES_FLAG: &str = "--no-dunes";
+const NOISE_FLAG: &str = "--noise";
+const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
 const WINDOW_FLAG: &str = "--window";
 const REGION_FLAG: &str = "--region";
@@ -158,6 +228,10 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             parsed.journey_bench = true;
             continue;
         }
+        if arg == LOW_FLIGHT_BENCH_FLAG {
+            parsed.low_flight_bench = true;
+            continue;
+        }
         if arg == KEEP_GOING_FLAG {
             parsed.keep_going = true;
             continue;
@@ -219,6 +293,8 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         }
         let Some(flag) = [
             PROBE_FLAG,
+            NOISE_FLAG,
+            RENDER_SCALE_FLAG,
             TARGET_FPS_FLAG,
             WINDOW_FLAG,
             REGION_FLAG,
@@ -236,6 +312,10 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         let accepted = value.as_deref().is_some_and(|v| {
             match flag {
                 PROBE_FLAG => ProbeMode::parse(v).map(|m| parsed.diagnostics_probe = Some(m)),
+                NOISE_FLAG => NoiseMode::parse(v).map(|m| parsed.noise = m),
+                RENDER_SCALE_FLAG => {
+                    RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
+                }
                 TARGET_FPS_FLAG => parse_fps(v).map(|f| parsed.target_fps = Some(f)),
                 REGION_FLAG => parse_region(v).map(|r| parsed.region = Some(r)),
                 FROM_SHOT_FLAG => (!v.is_empty()).then(|| parsed.from_shot = Some(v.to_string())),
@@ -312,6 +392,100 @@ mod tests {
     }
 
     #[test]
+    fn noise_mode_parses_natively() {
+        assert_eq!(parse_launch_args(args(&[])).noise, NoiseMode::Adaptive);
+        for (value, want) in [("full", NoiseMode::Full), ("simple", NoiseMode::Simple)] {
+            let eq = parse_launch_args(args(&[&format!("--noise={value}")]));
+            assert_eq!(eq.noise, want, "{value}");
+            let next = parse_launch_args(args(&["--noise", value]));
+            assert_eq!(next.noise, want, "{value}");
+            assert!(eq.unknown.is_empty() && next.unknown.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_render_scale_parses_natively_and_on_the_web() {
+        assert_eq!(parse_launch_args(args(&[])).render_scale, None);
+        for list in [
+            &["--render-scale=0.75"][..],
+            &["--render-scale", "0.75"][..],
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.render_scale.map(RenderScaleArg::get), Some(0.75));
+            assert!(parsed.unknown.is_empty(), "{list:?}");
+        }
+        for q in [
+            "?render-scale=0.5&region-bench",
+            "?region-bench&render-scale=0.5",
+        ] {
+            let parsed = parse_query_args(q);
+            assert_eq!(
+                parsed.render_scale.map(RenderScaleArg::get),
+                Some(0.5),
+                "{q}"
+            );
+            assert!(parsed.region_bench, "{q}");
+        }
+        assert_eq!(
+            parse_launch_args(args(&["--render-scale=1"]))
+                .render_scale
+                .map(RenderScaleArg::get),
+            Some(1.0)
+        );
+        assert_eq!(
+            parse_launch_args(args(&["--render-scale=0.25"]))
+                .render_scale
+                .map(RenderScaleArg::get),
+            Some(0.25)
+        );
+    }
+
+    #[test]
+    fn a_bad_or_missing_render_scale_goes_to_unknown() {
+        for (list, unknown) in [
+            (&["--render-scale=0.2"][..], "--render-scale=0.2"),
+            (&["--render-scale=1.5"][..], "--render-scale=1.5"),
+            (&["--render-scale=NaN"][..], "--render-scale=NaN"),
+            (&["--render-scale=big"][..], "--render-scale=big"),
+            (&["--render-scale="][..], "--render-scale="),
+            (&["--render-scale"][..], "--render-scale"),
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.render_scale, None, "{list:?}");
+            assert_eq!(parsed.unknown, args(&[unknown]), "{list:?}");
+        }
+    }
+
+    #[test]
+    fn noise_mode_on_the_web_in_any_order() {
+        for q in ["?region-bench&noise=full", "?noise=full&region-bench"] {
+            let parsed = parse_query_args(q);
+            assert!(
+                parsed.region_bench && parsed.noise == NoiseMode::Full,
+                "{q}"
+            );
+        }
+        assert_eq!(parse_query_args("?noise=simple").noise, NoiseMode::Simple);
+    }
+
+    #[test]
+    fn a_bad_or_missing_noise_value_goes_to_unknown() {
+        for (list, unknown) in [
+            (&["--noise=medium"][..], "--noise=medium"),
+            (&["--noise="][..], "--noise="),
+            (&["--noise"][..], "--noise"),
+            (&["--noise", "Full"][..], "--noise=Full"),
+        ] {
+            let parsed = parse_launch_args(args(list));
+            assert_eq!(parsed.noise, NoiseMode::Adaptive, "{list:?}");
+            assert_eq!(parsed.unknown, args(&[unknown]), "{list:?}");
+        }
+        let web = parse_query_args("?noise=bogus");
+        assert_eq!(web.noise, NoiseMode::Adaptive);
+        assert_eq!(web.unknown, args(&["--noise=bogus"]));
+    }
+
+    #[test]
     fn no_dunes_on_the_web_in_any_order() {
         for q in ["?region-bench&no-dunes", "?no-dunes&region-bench"] {
             let parsed = parse_query_args(q);
@@ -351,6 +525,32 @@ mod tests {
         assert!(!longer.journey_bench);
         assert_eq!(longer.unknown, args(&["--journey-benchmark"]));
         // Vsync off on native, as the other benches, so frame times show the real cost.
+        #[cfg(not(target_arch = "wasm32"))]
+        assert_eq!(
+            crate::primary_window(&parsed).present_mode,
+            bevy::window::PresentMode::AutoNoVsync
+        );
+    }
+
+    #[test]
+    fn low_flight_bench_is_a_bare_flag_natively_and_on_the_web() {
+        let parsed = parse_launch_args(args(&["--low-flight-bench", "--target-fps", "60"]));
+        assert!(parsed.low_flight_bench);
+        assert!(!parsed.region_bench && !parsed.journey_bench && !parsed.scrub_bench);
+        assert!(parsed.unknown.is_empty(), "{:?}", parsed.unknown);
+        assert!(!parse_launch_args(args(&[])).low_flight_bench);
+        let valued = parse_launch_args(args(&["--low-flight-bench=1"]));
+        assert!(!valued.low_flight_bench);
+        assert_eq!(valued.unknown, args(&["--low-flight-bench=1"]));
+        for q in [
+            "?low-flight-bench&keep-going",
+            "?keep-going&low-flight-bench",
+        ] {
+            let web = parse_query_args(q);
+            assert!(web.low_flight_bench && web.keep_going, "{q}");
+            assert!(web.unknown.is_empty(), "{q}: {:?}", web.unknown);
+        }
+        // Vsync off on native, as the other benches.
         #[cfg(not(target_arch = "wasm32"))]
         assert_eq!(
             crate::primary_window(&parsed).present_mode,

@@ -23,6 +23,7 @@ use bevy::ui_widgets::{
 use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_to_slider};
 
 use super::credits::CreditsOpen;
+use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::region::RegionState;
 use crate::region::navigate::{Navigation, NavigationSystems};
@@ -97,6 +98,11 @@ struct Faded {
     base: Color,
     text: bool,
 }
+
+/// The caption under the slider's oldest end.
+pub const OLDEST_CAPTION: &str = "540 Ma";
+/// The caption under the slider's newest end.
+pub const PRESENT_CAPTION: &str = "Present";
 
 pub struct SliderUiPlugin;
 
@@ -182,7 +188,7 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
                     panel.spawn((
                         AgeLabel,
                         Text::new(format_years_bp(years)),
-                        TextFont::from_font_size(20.0),
+                        FontRole::Narrative.text_font(20.0),
                         TextColor(TEXT_COLOR),
                         faded_text(TEXT_COLOR),
                     ));
@@ -245,8 +251,8 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
                 Pickable::IGNORE,
             ))
             .with_children(|row| {
-                row.spawn(caption("540 Ma"));
-                row.spawn(caption("Present"));
+                row.spawn(caption(OLDEST_CAPTION));
+                row.spawn(caption(PRESENT_CAPTION));
             });
         });
 }
@@ -585,6 +591,26 @@ mod tests {
             is_final: false,
         });
         app.update();
+    }
+
+    #[test]
+    fn the_era_title_is_narrative_and_the_captions_are_the_ui_font() {
+        use crate::ui::fonts::{FontRole, font_of};
+        let mut app = app();
+        let world = app.world_mut();
+        let title: Vec<FontSource> = world
+            .query_filtered::<&TextFont, With<AgeLabel>>()
+            .iter(world)
+            .map(|f| f.font.clone())
+            .collect();
+        assert_eq!(
+            title,
+            vec![FontSource::Handle(FontRole::Narrative.handle())]
+        );
+        assert_eq!(
+            font_of(&mut app, OLDEST_CAPTION),
+            FontSource::Handle(FontRole::Ui.handle())
+        );
     }
 
     #[test]

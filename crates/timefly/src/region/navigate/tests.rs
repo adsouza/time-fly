@@ -24,7 +24,7 @@ use super::*;
 use crate::cloud::CloudDensity;
 use crate::data::BakeRevision;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
-use crate::fly_camera::{CAMERA_CEILING_M, Obstacle, fly_speed};
+use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
 use crate::time::TimePlugin;
@@ -230,6 +230,224 @@ fn caption_waits_a_second() {
     assert!(!caption_shown(None, Some(0.99)));
     assert!(caption_shown(None, Some(1.01)));
     assert!(caption_shown(Some(0.2), Some(1.01)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The reconstruction line (Task 13b)
+
+/// A dive in the opaque cloud into the region at `age`.
+fn diving_into(age: f64) -> NavPhase {
+    NavPhase::Diving {
+        target: RenderDir(ON_PLATE),
+        snapshot: YearsBp(age),
+        since_s: 0.0,
+        started: true,
+    }
+}
+
+/// Whether the line shows at each 0.1 s frame of a hold in `phase` (opaque cloud) lasting
+/// `hold_s`, then one frame out of it: the pure rules, as the shell applies them.
+fn line_over(phase: NavPhase, hop_age: f64, hold_s: f64) -> Vec<(f64, bool)> {
+    let mut since = None;
+    let mut shown = Vec::new();
+    let frames = (hold_s / 0.1).round() as usize;
+    for k in 1..=frames + 1 {
+        let t = k as f64 * 0.1;
+        let holding = k <= frames;
+        let age = reconstruct_age(&phase, 1.0, YearsBp(hop_age)).filter(|_| holding);
+        since = reconstruct_since(since, age.is_some(), t);
+        shown.push((t, reconstruct_shown(since, t)));
+    }
+    shown
+}
+
+#[test]
+fn a_quick_hold_shows_no_line() {
+    let seen = line_over(diving_into(0.0), 0.0, 1.4);
+    assert!(seen.iter().all(|&(_, s)| !s), "{seen:?}");
+}
+
+#[test]
+fn a_long_hold_names_the_age() {
+    // A dive into a 21 ka region that holds 3 s.
+    let phase = diving_into(21_000.0);
+    let age = reconstruct_age(&phase, 1.0, YearsBp(0.0)).expect("a dive in the cloud holds");
+    assert_eq!(age, YearsBp(21_000.0));
+    let line = reconstruct_text(age);
+    assert_eq!(
+        line,
+        format!(
+            "Reconstructing the world as it was {}\u{2026}",
+            timefly_core::deep_time::format_years_bp(YearsBp(21_000.0))
+        )
+    );
+    assert_eq!(
+        line,
+        "Reconstructing the world as it was 21 thousand years ago\u{2026}"
+    );
+    let seen = line_over(phase, 0.0, 3.0);
+    for &(t, s) in &seen {
+        // The hold's first frame is at 0.1 s; a frame either side of the delay may go either way.
+        let held_s = t - 0.1;
+        if (held_s - RECONSTRUCT_DELAY_S).abs() > 0.05 {
+            assert_eq!(
+                s,
+                held_s > RECONSTRUCT_DELAY_S && t < 3.05,
+                "at {t} s: {seen:?}"
+            );
+        }
+    }
+    assert!(seen.iter().any(|&(t, s)| s && t < 1.85), "{seen:?}");
+    // Not before the cloud is opaque.
+    assert_eq!(reconstruct_age(&phase, 0.6, YearsBp(0.0)), None);
+}
+
+/// The line ends in the real ellipsis, and every glyph of it is in the narrative font (Task
+/// 13e restored it; the built-in ASCII font had needed three full stops, ruling R13b-2).
+#[test]
+fn the_line_ends_in_an_ellipsis_the_narrative_font_can_draw() {
+    use crate::ui::fonts::FontRole;
+    let face = ttf_parser::Face::parse(FontRole::Narrative.bytes(), 0).unwrap();
+    for age in [0.0, 1.0, 21_000.0, 100e6, 540e6] {
+        let line = reconstruct_text(YearsBp(age));
+        assert!(line.ends_with('\u{2026}'), "{line}");
+        assert!(!line.contains("..."), "{line}");
+        for ch in line.chars() {
+            assert!(face.glyph_index(ch).is_some(), "{ch:?} in {line}");
+        }
+    }
+}
+
+#[test]
+fn the_captions_are_narrative_and_the_fallback_notice_is_the_ui_font() {
+    use crate::ui::fonts::{FontRole, font_of};
+    let mut app = nav_app(false);
+    app.update();
+    let narrative = FontSource::Handle(FontRole::Narrative.handle());
+    assert_eq!(font_of(&mut app, CAPTION_TEXT), narrative);
+    let world = app.world_mut();
+    let line: Vec<FontSource> = world
+        .query_filtered::<&TextFont, With<ReconstructLineText>>()
+        .iter(world)
+        .map(|f| f.font.clone())
+        .collect();
+    assert_eq!(line, vec![narrative]);
+    assert_eq!(
+        font_of(&mut app, FALLBACK_NOTICE_TEXT),
+        FontSource::Handle(FontRole::Ui.handle())
+    );
+}
+
+#[test]
+fn the_present_reads_today() {
+    assert_eq!(
+        reconstruct_text(YearsBp(0.0)),
+        "Reconstructing the world as it is today\u{2026}"
+    );
+    assert_ne!(
+        reconstruct_text(YearsBp(1.0)),
+        reconstruct_text(YearsBp(0.0))
+    );
+}
+
+#[test]
+fn the_line_hides_when_the_hold_ends() {
+    let seen = line_over(diving_into(21_000.0), 0.0, 3.0);
+    let (last_t, last) = *seen.last().unwrap();
+    assert!(!last, "still shown at {last_t} s");
+    assert!(seen[seen.len() - 2].1, "shown while it held: {seen:?}");
+    // And it never lingers past a phase that is no hold (emerging into the region).
+    let emerging = NavPhase::Emerging {
+        world: World::Region,
+        elapsed_s: 0.0,
+    };
+    assert_eq!(reconstruct_age(&emerging, 1.0, YearsBp(0.0)), None);
+    assert_eq!(reconstruct_age(&NavPhase::Flying, 1.0, YearsBp(0.0)), None);
+    assert_eq!(reconstruct_age(&NavPhase::Globe, 1.0, YearsBp(0.0)), None);
+}
+
+/// The text the line shows, when it does.
+fn shown_line(app: &mut App) -> Option<String> {
+    let world = app.world_mut();
+    let mut nodes = world.query_filtered::<&Node, With<ReconstructLine>>();
+    let shown = nodes.single(world).unwrap().display == Display::Flex;
+    let mut texts = world.query_filtered::<&Text, With<ReconstructLineText>>();
+    shown.then(|| texts.single(world).unwrap().0.clone())
+}
+
+#[test]
+fn a_snapshot_change_hold_shows_the_new_age() {
+    let mut app = nav_app(false);
+    // The region is 4 s (40 frames) coming.
+    app.insert_resource(FakeJob {
+        after: 40,
+        ground_m: 900.0,
+        pending: None,
+    })
+    .add_systems(Update, fake_job.in_set(crate::region::RegionSystems));
+    enter(&mut app, &grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0));
+    set_time(&mut app, 100e6);
+    let mut lines = Vec::new();
+    for _ in 0..100 {
+        app.update();
+        let p = phase(&app);
+        lines.push((
+            matches!(p, NavPhase::ChangingSnapshot { placed: false, .. }),
+            shown_line(&mut app),
+        ));
+        if p == NavPhase::Flying && lines.iter().any(|(held, _)| *held) && lines.len() > 20 {
+            break;
+        }
+    }
+    let want = reconstruct_text(YearsBp(100e6));
+    assert!(want.ends_with("100 million years ago\u{2026}"), "{want}");
+    let shown: Vec<_> = lines.iter().filter_map(|(_, l)| l.as_ref()).collect();
+    assert!(!shown.is_empty(), "never shown: {lines:?}");
+    assert!(shown.iter().all(|l| **l == want), "{shown:?}");
+    // Never in the first frames of the hold; always gone by the end.
+    assert!(lines[..10].iter().all(|(_, l)| l.is_none()), "{lines:?}");
+    assert!(lines.last().unwrap().1.is_none(), "{lines:?}");
+}
+
+#[test]
+fn a_dive_hold_shows_the_line_in_place_of_the_caption() {
+    let mut app = worlds_app();
+    app.insert_resource(FakeJob {
+        after: 40,
+        ground_m: 500.0,
+        pending: None,
+    });
+    app.world_mut().resource_mut::<GlobeFlightState>().0 = GlobeFlight {
+        dir: ON_PLATE,
+        heading: DVec3::Y,
+        altitude_km: DIVE_ALTITUDE_KM,
+    };
+    let caption = |app: &mut App| {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&Node, With<DescendingCaption>>();
+        q.single(world).unwrap().display == Display::Flex
+    };
+    let mut seen = Vec::new();
+    for _ in 0..120 {
+        app.update();
+        seen.push((phase(&app), shown_line(&mut app), caption(&mut app)));
+        if phase(&app) == NavPhase::Flying {
+            break;
+        }
+    }
+    let want = reconstruct_text(YearsBp(0.0));
+    assert!(want.contains("today"));
+    assert!(
+        seen.iter().any(|(_, l, _)| l.as_deref() == Some(&want)),
+        "{seen:?}"
+    );
+    // One line at a time: the caption never shows with it, and neither shows once flying.
+    assert!(
+        seen.iter().all(|(_, l, c)| !(l.is_some() && *c)),
+        "{seen:?}"
+    );
+    let (p, l, c) = seen.last().unwrap();
+    assert_eq!((*p, l.as_deref(), *c), (NavPhase::Flying, None, false));
 }
 
 /// A region lost from under the fly (a snapshot change's generation error, the region gone
@@ -502,6 +720,7 @@ fn inputs() -> NavInputs {
         neighbour: None,
         preload_failed: false,
         vertical_held: false,
+        descending: false,
         time_queued: false,
         fields_settling: false,
     }
@@ -548,10 +767,10 @@ fn frame(phase: NavPhase, i: &mut NavInputs) -> (NavPhase, Vec<NavAction>, f32, 
             NavAction::SetGlobeAltitude { altitude_km } => i.globe_altitude_km = altitude_km,
             NavAction::LiftTo { height_m } => i.region_height_m = height_m,
             NavAction::ReturnToAgl { agl_m } => {
-                // As the shell eases it: at the M2 speed for its height, never past the target.
+                // As the shell eases it ([`return_step_m`]), never past the target.
                 let agl = i.region_height_m - i.region_ground_m;
-                let step = fly_speed(agl) * i.dt_s;
-                i.region_height_m += (agl_m - agl).clamp(-step, step);
+                i.region_height_m +=
+                    return_step_m(f64::from(agl), f64::from(agl_m), f64::from(i.dt_s)) as f32;
             }
             NavAction::TurnBack { pos_m, .. } | NavAction::PlaceInside { pos_m } => {
                 i.region_pos_m = pos_m;
@@ -1843,6 +2062,11 @@ fn enter(app: &mut App, grid: &Arc<RegionGrid>) {
         let visible = app.world().resource::<TerrainSettings>().visible;
         assert_eq!(visible, nav.region_shown(), "{nav:?}");
         if nav == NavPhase::Flying {
+            // One frame more: flight input sees the controls handed back (and stops the
+            // throttles) the frame after navigation does, so a throttle the caller sets now
+            // flies.
+            app.update();
+            assert!(phase(app).is_flying(), "{:?}", phase(app));
             return;
         }
     }
@@ -3244,10 +3468,190 @@ fn a_hops_return_over_relief_arrives_promptly() {
         "returned over {:.2} m of relief in {t:.1} s",
         drawn - blended
     );
+    // F1: from 200 m, about 2.7 s (`RETURN_RATE_PER_S`), and the frame after it.
+    assert!(t <= 3.0, "{t} s");
     assert!(
-        t < HOP_END_MAX_S - 5.0,
+        t < HOP_END_MAX_S - 3.0,
         "{t} s against the cap {HOP_END_MAX_S} s"
     );
+}
+
+/// F1: a long return, from the hop's height down to skimming at 1 m over the drawn ground with
+/// its relief, ends within 5 s (about 4.6 s, `RETURN_RATE_PER_S`), never under the fly's floor
+/// on any frame, slowing all the way down to arrive at [`RETURN_MIN_MPS`].
+#[test]
+fn a_long_hop_return_to_skimming_height_is_prompt_and_floored() {
+    use crate::fly_camera::{FLY_CLEARANCE_M, flight_surface_m};
+    use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+    use timefly_core::terrain::LodSettings;
+    let mut app = nav_app(false);
+    let centre = RenderDir(ON_PLATE);
+    let g = rough_grid(centre, YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    let at = relief_above(&g, 1.2);
+    let drawn = flight_surface_m(&g, &LodSettings::region(), at.x, at.z);
+    let blended = f64::from(blended_surface_m(&g, at.x, at.z));
+    assert!(drawn - blended > 1.2, "{} m of relief", drawn - blended);
+    let floor = drawn + f64::from(FLY_CLEARANCE_M);
+    app.world_mut().resource_mut::<FlyState>().pos_m =
+        DVec3::new(at.x, drawn + HOP_ALTITUDE_M, at.z);
+    app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+        centre,
+        edge: HopEdge { axis: 0, side: 1.0 },
+        lift_from_agl_m: 1.0,
+        swapped: true,
+        elapsed_s: 0.0,
+        lift: 1.0,
+        failed: false,
+        turned_back: false,
+    };
+    let mut t = 0.0;
+    let mut heights = vec![app.world().resource::<FlyState>().pos_m.y];
+    while phase(&app) != NavPhase::Flying {
+        app.update();
+        t += STEP.as_secs_f32();
+        let y = app.world().resource::<FlyState>().pos_m.y;
+        assert!(y >= floor, "{y} m under the floor {floor} m at {t} s");
+        heights.push(y);
+        assert!(t < 60.0, "{:?}", phase(&app));
+    }
+    let y = *heights.last().unwrap();
+    assert!(
+        (y - (drawn + 1.0)).abs() <= f64::from(RETURNED_M_FOR_TESTS),
+        "ended {} m up",
+        y - drawn
+    );
+    println!("returned from {HOP_ALTITUDE_M} m in {t:.1} s");
+    assert!(t <= 5.0, "{t} s");
+    let dt = STEP.as_secs_f64();
+    let drops: Vec<f64> = heights
+        .windows(2)
+        .map(|w| w[0] - w[1])
+        .filter(|d| *d != 0.0)
+        .collect();
+    assert!(drops.windows(2).all(|d| d[1] <= d[0] + 1e-6), "sped up");
+    let last = drops.last().unwrap() / dt;
+    assert!(last <= RETURN_MIN_MPS + 1e-3, "arrived at {last} m/s");
+}
+
+/// F1: the climb throttle at its full descent (−4x) through a hop's return drops the fly at
+/// that rate (the fly camera's own step), reaching skimming height sooner than the eased return
+/// does, and never under its floor. Review fix round 1: a 1x descent is never slower than the
+/// ease.
+#[test]
+fn a_full_descent_drops_through_a_hops_return_faster_than_its_ease() {
+    use crate::flight_input::Throttles;
+    use crate::fly_camera::FLY_CLEARANCE_M;
+    use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+    let ground = 500.0;
+    let floor = ground + f64::from(FLY_CLEARANCE_M);
+    let arrive = |climb: f32| {
+        let mut app = worlds_app();
+        let centre = RenderDir(ON_PLATE);
+        enter(&mut app, &grid(centre, YearsBp(0.0), ground as f32));
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(0.0, ground + HOP_ALTITUDE_M, 0.0);
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+            centre,
+            edge: HopEdge { axis: 0, side: 1.0 },
+            lift_from_agl_m: FLY_CLEARANCE_M,
+            swapped: true,
+            elapsed_s: 0.0,
+            lift: 1.0,
+            failed: false,
+            turned_back: false,
+        };
+        // The hop's full cover stops the throttles (seen the frame after); the climb is set in
+        // its return.
+        app.update();
+        let mut t = STEP.as_secs_f32();
+        app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
+        loop {
+            app.update();
+            t += STEP.as_secs_f32();
+            let y = app.world().resource::<FlyState>().pos_m.y;
+            assert!(
+                y >= floor - 1e-9,
+                "climb {climb}: {y} m under the floor at {t} s"
+            );
+            // Skimming: within the return's arrival band of the clearance.
+            if y <= floor + f64::from(RETURNED_M_FOR_TESTS) + 1e-3 {
+                return t;
+            }
+            assert!(t < 30.0, "climb {climb}: still {} m up", y - ground);
+        }
+    };
+    let eased = arrive(0.0);
+    let fast = arrive(CLIMB_RANGE.0);
+    let plain = arrive(-1.0);
+    println!("eased {eased:.1} s, full descent {fast:.1} s, 1x descent {plain:.1} s");
+    assert!(fast + 0.5 <= eased, "{fast} s against the ease's {eased} s");
+    assert!(
+        plain <= eased + STEP.as_secs_f32() / 2.0,
+        "descend {plain} s against the ease's {eased} s"
+    );
+    assert!(fast < plain, "{fast} s against descend's {plain} s");
+}
+
+/// Review fix round 1 (Important 1): a short descent (the climb throttle at −1x or −4x, then
+/// stopped) high in a hop's return never strands the fly where it was stopped: the return
+/// still takes it back to its height before the hop, within [`HOP_END_MAX_S`].
+#[test]
+fn a_descend_tap_in_a_hops_return_still_returns_the_fly() {
+    use crate::flight_input::Throttles;
+    use crate::fly_camera::FLY_CLEARANCE_M;
+    use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
+    let ground = 500.0;
+    for climb in [-1.0, CLIMB_RANGE.0] {
+        let mut app = worlds_app();
+        let centre = RenderDir(ON_PLATE);
+        enter(&mut app, &grid(centre, YearsBp(0.0), ground as f32));
+        app.world_mut().resource_mut::<FlyState>().pos_m =
+            DVec3::new(0.0, ground + HOP_ALTITUDE_M, 0.0);
+        app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Hopping {
+            centre,
+            edge: HopEdge { axis: 0, side: 1.0 },
+            lift_from_agl_m: FLY_CLEARANCE_M,
+            swapped: true,
+            elapsed_s: 0.0,
+            lift: 1.0,
+            failed: false,
+            turned_back: false,
+        };
+        // The hop's full cover stops the throttles (seen the frame after); the tap comes in
+        // its return.
+        app.update();
+        let mut t = STEP.as_secs_f32();
+        // A 0.3 s descent, high up.
+        app.world_mut().resource_mut::<Throttles>().set(0.0, climb);
+        for _ in 0..3 {
+            app.update();
+            t += STEP.as_secs_f32();
+        }
+        assert_eq!(
+            app.world().resource::<Throttles>().climb(),
+            climb,
+            "the tap descends"
+        );
+        let tapped = app.world().resource::<FlyState>().pos_m.y - ground;
+        assert!(
+            tapped > 1_000.0,
+            "climb {climb}: the tap ended {tapped} m up"
+        );
+        app.world_mut().resource_mut::<Throttles>().stop();
+        while phase(&app) != NavPhase::Flying {
+            app.update();
+            t += STEP.as_secs_f32();
+            assert!(t < 30.0, "climb {climb}: {:?}", phase(&app));
+        }
+        let agl = app.world().resource::<FlyState>().pos_m.y - ground;
+        println!("climb {climb}: tapped down to {tapped:.0} m, back at {agl:.2} m in {t:.1} s");
+        assert!(
+            (agl - f64::from(FLY_CLEARANCE_M)).abs() <= f64::from(RETURNED_M_FOR_TESTS),
+            "climb {climb}: stranded {agl} m up"
+        );
+        assert!(t <= HOP_END_MAX_S, "climb {climb}: {t} s");
+    }
 }
 
 /// `phase`'s private `RETURNED_M`, the return's arrival band (m).

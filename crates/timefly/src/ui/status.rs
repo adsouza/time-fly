@@ -1,17 +1,29 @@
 //! Reports data loading and globe preparation until the first interactive frame, or shows
 //! what went wrong if the data fails to load or the renderer cannot start.
 //!
-//! Bevy's built-in font has ASCII glyphs only, so UI text uses three dots, not an ellipsis.
+//! The lines keep their three dots (not an ellipsis), as they read before the embedded fonts.
+//!
+//! The message is a copyable message ([`super::copyable`]): the player can select it, and a
+//! failure has a Copy button under it. The overlay blocks the camera, so a drag that selects
+//! text does not turn the view.
 
+use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
+use bevy::text::EditableText;
 use bevy::ui::UiSystems;
 
-use super::{PANEL_COLOR, TEXT_COLOR};
+use super::copyable::{CopyableUiPlugin, copy_button, copyable_text, set_copyable_text};
+use super::{BlocksCamera, FullScreenOverlay, PANEL_COLOR, TEXT_COLOR};
 use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
 
 pub const LOADING_TEXT: &str = "Loading Earth's history...";
-const BUILDING_PLATES_TEXT: &str = "Building plate meshes...";
+pub(crate) const BUILDING_PLATES_TEXT: &str = "Building plate meshes...";
+
+/// The loading line with its file count: `Loading Earth's history...` over `3 of 88 globe files loaded`.
+pub(crate) fn loading_progress_text(loaded: usize, total: usize) -> String {
+    format!("{LOADING_TEXT}\n{loaded} of {total} globe files loaded")
+}
 
 const BACKDROP: Color = Color::srgb(0.035, 0.04, 0.07);
 const FAILED_COLOR: Color = Color::srgb(1.0, 0.72, 0.62);
@@ -39,10 +51,19 @@ pub struct StatusOverlay;
 #[derive(Component)]
 pub struct StatusText;
 
+/// The overlay's Copy button, shown under a failure only.
+#[derive(Component)]
+struct StatusCopyButton;
+
 pub struct StatusUiPlugin;
 
 impl Plugin for StatusUiPlugin {
     fn build(&self, app: &mut App) {
+        // The failure message is copyable text with a Copy button: it needs the sizing, the
+        // label revert and the clipboard.
+        if !app.is_plugin_added::<CopyableUiPlugin>() {
+            app.add_plugins(CopyableUiPlugin);
+        }
         app.init_resource::<GlobeRenderStatus>()
             .add_systems(Startup, spawn_status)
             // Render the new message after the load poll, before scene construction next frame.
@@ -55,6 +76,8 @@ fn spawn_status(mut commands: Commands) {
         .spawn((
             Name::new("Status"),
             StatusOverlay,
+            FullScreenOverlay,
+            BlocksCamera,
             GlobalZIndex(200),
             Node {
                 position_type: PositionType::Absolute,
@@ -74,18 +97,31 @@ fn spawn_status(mut commands: Commands) {
                     max_width: px(640),
                     margin: UiRect::all(px(16)),
                     padding: UiRect::axes(px(20), px(14)),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(16),
                     border_radius: BorderRadius::all(px(8)),
                     ..default()
                 },
                 BackgroundColor(PANEL_COLOR),
             ))
             .with_children(|panel| {
-                panel.spawn((
-                    StatusText,
-                    Text::new(LOADING_TEXT),
-                    TextFont::from_font_size(22.0),
-                    TextColor(TEXT_COLOR),
-                ));
+                let text = panel
+                    .spawn((
+                        StatusText,
+                        copyable_text(
+                            LOADING_TEXT,
+                            TextFont::from_font_size(22.0),
+                            TextColor(TEXT_COLOR),
+                        ),
+                    ))
+                    .id();
+                panel
+                    .spawn((StatusCopyButton, copy_button(text)))
+                    .entry::<Node>()
+                    .and_modify(|mut node| {
+                        node.align_self = AlignSelf::FlexEnd;
+                        node.display = Display::None;
+                    });
             });
         });
 }
@@ -95,7 +131,9 @@ fn show_status(
     data: Option<Res<GlobeData>>,
     progress: Option<Res<GlobeFrameLoadProgress>>,
     mut overlays: Query<&mut Node, With<StatusOverlay>>,
-    mut texts: Query<(&mut Text, &mut TextColor), With<StatusText>>,
+    mut buttons: Query<&mut Node, (With<StatusCopyButton>, Without<StatusOverlay>)>,
+    mut texts: Query<(Entity, &mut EditableText, &mut TextColor), With<StatusText>>,
+    focus: Option<ResMut<InputFocus>>,
 ) {
     if !status.is_changed()
         && !data.as_ref().is_some_and(|data| data.is_added())
@@ -105,10 +143,9 @@ fn show_status(
     }
     let message = match (&*status, data.is_some(), progress.as_deref()) {
         (GlobeRenderStatus::LoadingData, true, _) => Some(BUILDING_PLATES_TEXT.to_string()),
-        (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => Some(format!(
-            "{LOADING_TEXT}\n{} of {} globe files loaded",
-            p.loaded, p.total
-        )),
+        (GlobeRenderStatus::LoadingData, false, Some(p)) if p.total > 0 => {
+            Some(loading_progress_text(p.loaded, p.total))
+        }
         _ => status_message(&status),
     };
     let display = if message.is_some() {
@@ -119,14 +156,22 @@ fn show_status(
     for mut node in &mut overlays {
         node.display = display;
     }
+    // A text clicked while shown keeps the keyboard (and so the flight keys) until focus
+    // moves; a hidden one gives it back.
+    if display == Display::None
+        && let Some(mut focus) = focus
+        && focus.get().is_some_and(|entity| texts.contains(entity))
+    {
+        focus.clear();
+    }
+    let failed = matches!(*status, GlobeRenderStatus::Failed(_));
+    for mut node in &mut buttons {
+        node.display = if failed { Display::Flex } else { Display::None };
+    }
     if let Some(message) = message {
-        let color = if matches!(*status, GlobeRenderStatus::Failed(_)) {
-            FAILED_COLOR
-        } else {
-            TEXT_COLOR
-        };
-        for (mut text, mut text_color) in &mut texts {
-            text.0.clone_from(&message);
+        let color = if failed { FAILED_COLOR } else { TEXT_COLOR };
+        for (_, mut text, mut text_color) in &mut texts {
+            set_copyable_text(&mut text, &message);
             text_color.0 = color;
         }
     }
@@ -134,7 +179,19 @@ fn show_status(
 
 #[cfg(test)]
 mod tests {
+    use bevy::input_focus::InputFocus;
+
+    use super::super::copyable::{CopyButton, CopyableMessage};
     use super::*;
+
+    /// The overlay brings the copyable-message systems (sizing, label revert, clipboard) with
+    /// it, so an app that adds only the status plugin still has them.
+    #[test]
+    fn the_status_plugin_adds_the_copyable_plugin() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, StatusUiPlugin));
+        assert!(app.is_plugin_added::<super::super::copyable::CopyableUiPlugin>());
+    }
 
     #[test]
     fn messages_follow_the_render_status() {
@@ -166,11 +223,11 @@ mod tests {
             .add_plugins(StatusUiPlugin);
         let text = |app: &mut App| {
             app.world_mut()
-                .query_filtered::<&Text, With<StatusText>>()
+                .query_filtered::<&EditableText, With<StatusText>>()
                 .single(app.world())
                 .unwrap()
-                .0
-                .clone()
+                .value()
+                .to_string()
         };
 
         app.update();
@@ -185,6 +242,66 @@ mod tests {
                 format!("{LOADING_TEXT}\n{loaded} of 3 globe files loaded")
             );
         }
+    }
+
+    /// The failure message is a copyable message with a Copy button; the loading lines have no
+    /// button (copying "Loading Earth's history..." is pointless).
+    #[test]
+    fn the_failure_message_is_copyable() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins).add_plugins(StatusUiPlugin);
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let text = world
+                .query_filtered::<&EditableText, (With<StatusText>, With<CopyableMessage>)>()
+                .single(world)
+                .unwrap()
+                .value()
+                .to_string();
+            let button = world
+                .query_filtered::<&Node, With<CopyButton>>()
+                .single(world)
+                .unwrap()
+                .display;
+            (text, button != Display::None)
+        };
+
+        app.update();
+        assert_eq!(shown(&mut app), (LOADING_TEXT.to_string(), false));
+
+        let failed = GlobeRenderStatus::Failed("data/globe/manifest.json not found".into());
+        let message = status_message(&failed).unwrap();
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = failed;
+        app.update();
+        assert_eq!(shown(&mut app), (message, true));
+
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::LoadingData;
+        app.update();
+        assert_eq!(shown(&mut app), (LOADING_TEXT.to_string(), false));
+    }
+
+    /// A text clicked during loading has the keyboard; when the overlay hides, the focus goes
+    /// back, or the hidden text would keep the flight keys.
+    #[test]
+    fn hiding_the_overlay_gives_the_focus_back() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins(StatusUiPlugin)
+            .init_resource::<InputFocus>();
+        app.update();
+        let text = app
+            .world_mut()
+            .query_filtered::<Entity, With<StatusText>>()
+            .single(app.world())
+            .unwrap();
+        app.insert_resource(InputFocus::from_entity(text));
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() = GlobeRenderStatus::PreparingGpu;
+        app.update();
+        assert_eq!(app.world().resource::<InputFocus>().get(), Some(text));
+        *app.world_mut().resource_mut::<GlobeRenderStatus>() =
+            GlobeRenderStatus::Interactive { first_frame: 3 };
+        app.update();
+        assert_eq!(app.world().resource::<InputFocus>().get(), None);
     }
 
     #[test]

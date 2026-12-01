@@ -1,4 +1,5 @@
-//! Top-right readouts for frame rate, window size, polygon count and adaptive noise reduction.
+//! Top-right readouts for frame rate, window size, polygon count, adaptive noise reduction and
+//! the region view's render scale (M4 Task 13d).
 //!
 //! The rate is frames over real seconds, refreshed every [`FPS_REFRESH_S`]: steady enough to
 //! read, and the text is re-laid out twice a second rather than every frame.
@@ -8,7 +9,9 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
 use crate::terrain::NoiseQuality;
+use crate::terrain::render_scale::{RenderScale, ScaledView};
 
+use super::fonts::FontRole;
 use super::polygons::{PolygonCount, add_polygon_count};
 use super::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, TEXT_COLOR};
 
@@ -45,6 +48,10 @@ struct PolygonText;
 #[derive(Component)]
 struct SimplifiedNoiseStatus;
 
+/// The render scale readout, the row under the noise line (M4 Task 13d).
+#[derive(Component)]
+struct RenderScaleStatus;
+
 /// Frames and real seconds counted since the last refresh.
 #[derive(Default)]
 struct FpsWindow {
@@ -62,7 +69,8 @@ impl Plugin for FpsOverlayPlugin {
             .add_systems(Update, (update_fps, update_window_size, update_polygons))
             .add_systems(
                 PostUpdate,
-                update_noise_status.before(VisibilitySystems::VisibilityPropagate),
+                (update_noise_status, update_render_scale_status)
+                    .before(VisibilitySystems::VisibilityPropagate),
             );
     }
 }
@@ -94,12 +102,61 @@ fn spawn_fps_overlay(mut commands: Commands) {
         Visibility::Hidden,
         corner_readout("Simplified noise", GUTTER_PX + 3.0 * row_step, GUTTER_PX),
     ));
+    // Its own row under the noise line, which stays put while the noise line is hidden.
+    commands.spawn((
+        Name::new("Render scale status"),
+        RenderScaleStatus,
+        Visibility::Hidden,
+        corner_readout("", GUTTER_PX + 4.0 * row_step, GUTTER_PX),
+    ));
+}
+
+/// The render scale readout's text: `Render scale 75%` (whole percent), with ` (pinned)` for a
+/// pinned scale; `None` (hidden) at 1.0. The readout also hides while the region view is not
+/// stretched (the globe, where nothing is scaled, even with a pinned scale).
+pub fn render_scale_label(scale: f32, pinned: bool) -> Option<String> {
+    let percent = (scale * 100.0).round() as u32;
+    (percent < 100).then(|| {
+        format!(
+            "Render scale {percent}%{}",
+            if pinned { " (pinned)" } else { "" }
+        )
+    })
+}
+
+fn update_render_scale_status(
+    scale: Option<Res<RenderScale>>,
+    scaled: Option<Res<ScaledView>>,
+    mut shown: Local<Option<Option<String>>>,
+    mut status: Query<(&mut Visibility, &mut Text), With<RenderScaleStatus>>,
+) {
+    let stretched = scaled.as_deref().is_some_and(ScaledView::is_stretched);
+    let label = scale
+        .as_deref()
+        .filter(|_| stretched)
+        .and_then(|s| render_scale_label(s.scale(), s.is_pinned()));
+    // Only when the shown percent or the pinned state changes: a rewritten text lays out again.
+    if shown.as_ref() == Some(&label) {
+        return;
+    }
+    for (mut visibility, mut text) in &mut status {
+        visibility.set_if_neq(if label.is_some() {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+        if let Some(label) = &label {
+            text.0.clone_from(label);
+        }
+    }
+    *shown = Some(label);
 }
 
 fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
     (
         Text::new(label),
-        TextFont::from_font_size(14.0),
+        // Mono: the digits share one width, so the right-anchored rows do not shift as they change.
+        FontRole::Readout.text_font(14.0),
         TextColor(TEXT_COLOR),
         // Each row matches the bug-shot button's height and centers its text.
         Node {
@@ -118,34 +175,62 @@ fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
     )
 }
 
+/// The adaptive-noise line's text, with ` (pinned)` for a pinned reduction.
+pub fn noise_label(pinned: bool) -> &'static str {
+    if pinned {
+        "Simplified noise (pinned)"
+    } else {
+        "Simplified noise"
+    }
+}
+
 fn update_noise_status(
     quality: Option<Res<NoiseQuality>>,
-    mut status: Query<&mut Visibility, With<SimplifiedNoiseStatus>>,
+    mut status: Query<(&mut Visibility, &mut Text), With<SimplifiedNoiseStatus>>,
 ) {
-    let visibility = if quality.is_some_and(|quality| quality.reduction > 0.0) {
+    let visibility = if quality
+        .as_deref()
+        .is_some_and(|quality| quality.reduction() > 0.0)
+    {
         Visibility::Inherited
     } else {
         Visibility::Hidden
     };
-    for mut status in &mut status {
+    let label = noise_label(quality.as_deref().is_some_and(NoiseQuality::is_pinned));
+    for (mut status, mut text) in &mut status {
         status.set_if_neq(visibility);
+        // Only on a change: a rewritten text lays out again.
+        if text.0 != label {
+            text.0 = label.to_string();
+        }
+    }
+}
+
+/// The window-size readout: `2560 x 1440`, and while the region draws at a reduced render scale
+/// (M4 Task 13d) the 3D scene's own size too: `2560 x 1440, 3D 1920 x 1080`.
+pub fn window_size_label(window: UVec2, scene: Option<UVec2>) -> String {
+    match scene {
+        Some(scene) => format!("{} x {}, 3D {} x {}", window.x, window.y, scene.x, scene.y),
+        None => format!("{} x {}", window.x, window.y),
     }
 }
 
 fn update_window_size(
     windows: Query<&Window, With<PrimaryWindow>>,
-    mut shown: Local<Option<UVec2>>,
+    scaled: Option<Res<ScaledView>>,
+    mut shown: Local<Option<(UVec2, Option<UVec2>)>>,
     mut text: Query<&mut Text, With<WindowSizeText>>,
 ) {
     let Ok(window) = windows.single() else {
         return;
     };
     let size = UVec2::new(window.physical_width(), window.physical_height());
-    if *shown == Some(size) {
+    let scene = scaled.as_deref().and_then(ScaledView::image_size);
+    if *shown == Some((size, scene)) {
         return;
     }
-    *shown = Some(size);
-    let label = format!("{} x {}", size.x, size.y);
+    *shown = Some((size, scene));
+    let label = window_size_label(size, scene);
     for mut t in &mut text {
         t.0.clone_from(&label);
     }
@@ -175,6 +260,17 @@ fn update_fps(
     }
 }
 
+/// The polygon-count readout's text: `1,234,567 polys`.
+pub fn polygons_label(count: u64) -> String {
+    let mut label = count.to_string();
+    let digits = label.len();
+    for i in (1..digits).rev().filter(|i| (digits - i).is_multiple_of(3)) {
+        label.insert(i, ',');
+    }
+    label.push_str(" polys");
+    label
+}
+
 fn update_polygons(
     count: Res<PolygonCount>,
     mut shown: Local<Option<u64>>,
@@ -187,12 +283,7 @@ fn update_polygons(
         return;
     }
     *shown = Some(count);
-    let mut label = count.to_string();
-    let digits = label.len();
-    for i in (1..digits).rev().filter(|i| (digits - i).is_multiple_of(3)) {
-        label.insert(i, ',');
-    }
-    label.push_str(" polys");
+    let label = polygons_label(count);
     for mut text in &mut text {
         text.0.clone_from(&label);
     }
@@ -205,6 +296,40 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
 
     use super::*;
+
+    #[test]
+    fn every_readout_row_uses_the_readout_font() {
+        use crate::ui::fonts::FontRole;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin));
+        app.update();
+        let world = app.world_mut();
+        let fonts: Vec<FontSource> = world
+            .query_filtered::<&TextFont, Or<(
+                With<FpsText>,
+                With<WindowSizeText>,
+                With<PolygonText>,
+                With<SimplifiedNoiseStatus>,
+                With<RenderScaleStatus>,
+            )>>()
+            .iter(world)
+            .map(|f| f.font.clone())
+            .collect();
+        assert_eq!(
+            fonts,
+            vec![FontSource::Handle(FontRole::Readout.handle()); 5]
+        );
+    }
+
+    #[test]
+    fn the_polygon_label_groups_thousands() {
+        assert_eq!(polygons_label(0), "0 polys");
+        assert_eq!(polygons_label(999), "999 polys");
+        assert_eq!(polygons_label(1_000), "1,000 polys");
+        assert_eq!(polygons_label(1_234_567), "1,234,567 polys");
+        assert_eq!(noise_label(false), "Simplified noise");
+        assert_eq!(noise_label(true), "Simplified noise (pinned)");
+    }
 
     #[test]
     fn the_rate_is_frames_over_real_seconds() {
@@ -302,6 +427,10 @@ mod tests {
         world.resource::<PolygonCount>().publish(1_234_567);
         app.update();
         assert_eq!(dimensions.single(app.world()).unwrap().1.0, "1280 x 720");
+        assert_eq!(
+            window_size_label(UVec2::new(2560, 1440), Some(UVec2::new(1920, 1080))),
+            "2560 x 1440, 3D 1920 x 1080"
+        );
         assert_eq!(polygons.single(app.world()).unwrap().1.0, "1,234,567 polys");
     }
 
@@ -331,9 +460,142 @@ mod tests {
             (0.1, Visibility::Inherited),
             (0.0, Visibility::Hidden),
         ] {
-            app.world_mut().resource_mut::<NoiseQuality>().reduction = reduction;
+            app.world_mut()
+                .resource_mut::<NoiseQuality>()
+                .set_reduction_for_test(reduction);
             app.update();
-            assert_eq!(*status.single(app.world()).unwrap().2, expected);
+            let (_, text, visibility) = status.single(app.world()).unwrap();
+            assert_eq!(*visibility, expected);
+            assert_eq!(text.0, "Simplified noise", "adaptive at {reduction}");
+        }
+    }
+
+    #[test]
+    fn the_render_scale_status_sits_under_the_noise_line_and_hides_at_full() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .init_resource::<NoiseQuality>()
+            .init_resource::<RenderScale>()
+            .insert_resource(ScaledView::stretched_for_test());
+        app.update();
+        let world = app.world_mut();
+        let mut status =
+            world.query_filtered::<(&Node, &Text, &Visibility), With<RenderScaleStatus>>();
+        let mut noise = world.query_filtered::<(&Node, &Visibility), With<SimplifiedNoiseStatus>>();
+        let (node, _, visibility) = status.single(world).unwrap();
+        let (noise_node, noise_visibility) = noise.single(world).unwrap();
+        let row_step = CORNER_BUTTON_PX.y + READOUT_GAP_PX;
+        // The row under the noise line, fixed even while the noise line is hidden.
+        assert_eq!(*noise_visibility, Visibility::Hidden);
+        assert_eq!(node.right, noise_node.right);
+        assert_eq!(node.top, px(GUTTER_PX + 4.0 * row_step));
+        assert_eq!(*visibility, Visibility::Hidden);
+
+        for (scale, expected) in [
+            (RenderScale::dynamic_at(0.75), Some("Render scale 75%")),
+            (RenderScale::dynamic_at(0.5), Some("Render scale 50%")),
+            (RenderScale::default(), None),
+        ] {
+            app.insert_resource(scale);
+            app.update();
+            let (_, text, visibility) = status.single(app.world()).unwrap();
+            match expected {
+                Some(label) => {
+                    assert_eq!(*visibility, Visibility::Inherited, "{label}");
+                    assert_eq!(text.0, label);
+                }
+                None => assert_eq!(*visibility, Visibility::Hidden),
+            }
+        }
+    }
+
+    #[test]
+    fn a_pinned_render_scale_status_says_so_and_pinned_full_shows_nothing() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .insert_resource(RenderScale::new(Some(0.75)))
+            .insert_resource(ScaledView::stretched_for_test());
+        app.update();
+        let mut status = app
+            .world_mut()
+            .query_filtered::<(&Text, &Visibility), With<RenderScaleStatus>>();
+        let (text, visibility) = status.single(app.world()).unwrap();
+        assert_eq!(text.0, "Render scale 75% (pinned)");
+        assert_eq!(*visibility, Visibility::Inherited);
+        app.insert_resource(RenderScale::new(Some(1.0)));
+        app.update();
+        assert_eq!(*status.single(app.world()).unwrap().1, Visibility::Hidden);
+        assert_eq!(
+            render_scale_label(0.804, false).as_deref(),
+            Some("Render scale 80%")
+        );
+        assert_eq!(render_scale_label(0.996, true), None);
+    }
+
+    /// Final review Minor 3 (ledger L379): the readout names what the region view draws at, so
+    /// it shows only while the scaled view is stretched; a pinned 0.75 on the globe (nothing
+    /// scaled there) showed `Render scale 75% (pinned)`.
+    #[test]
+    fn the_render_scale_status_hides_where_nothing_is_scaled() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .insert_resource(RenderScale::new(Some(0.75)))
+            .init_resource::<ScaledView>();
+        app.update();
+        let mut status = app
+            .world_mut()
+            .query_filtered::<(&Text, &Visibility), With<RenderScaleStatus>>();
+        assert_eq!(*status.single(app.world()).unwrap().1, Visibility::Hidden);
+        app.insert_resource(ScaledView::stretched_for_test());
+        app.update();
+        let (text, visibility) = status.single(app.world()).unwrap();
+        assert_eq!(text.0, "Render scale 75% (pinned)");
+        assert_eq!(*visibility, Visibility::Inherited);
+        // Back on the globe: hidden again.
+        app.insert_resource(ScaledView::default());
+        app.update();
+        assert_eq!(*status.single(app.world()).unwrap().1, Visibility::Hidden);
+    }
+
+    #[test]
+    fn a_pinned_noise_status_says_so_and_pinned_full_shows_nothing() {
+        use crate::args::NoiseMode;
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, FpsOverlayPlugin))
+            .insert_resource(NoiseQuality::new(NoiseMode::Simple));
+        app.update();
+        let mut status = app
+            .world_mut()
+            .query_filtered::<(&Text, &Visibility), With<SimplifiedNoiseStatus>>();
+        let (text, visibility) = status.single(app.world()).unwrap();
+        assert_eq!(text.0, "Simplified noise (pinned)");
+        assert_eq!(*visibility, Visibility::Inherited);
+
+        for (quality, shown) in [
+            (NoiseQuality::new(NoiseMode::Full), false),
+            (NoiseQuality::pinned_at(0.4), true),
+            (NoiseQuality::default(), false),
+        ] {
+            let pinned = quality.is_pinned();
+            app.insert_resource(quality);
+            app.update();
+            let (text, visibility) = status.single(app.world()).unwrap();
+            assert_eq!(
+                *visibility,
+                if shown {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                }
+            );
+            assert_eq!(
+                text.0,
+                if pinned {
+                    "Simplified noise (pinned)"
+                } else {
+                    "Simplified noise"
+                }
+            );
         }
     }
 }

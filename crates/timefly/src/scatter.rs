@@ -557,8 +557,9 @@ impl MaterialExtension for ScatterExtension {
     fn fragment_shader() -> ShaderRef {
         SCATTER_SHADER.into()
     }
-    // Small and many: no shadows cast and no prepass (the region camera has none), so the
-    // scatter draws in the main opaque pass only, where its vertex stage's camera is the view.
+    // Small and many: no shadows cast and no prepass (the region camera's prepass is the
+    // plants' alone, M4 Task 13c), so the scatter draws in the main opaque pass only, where its
+    // vertex stage's camera is the view.
     fn enable_prepass() -> bool {
         false
     }

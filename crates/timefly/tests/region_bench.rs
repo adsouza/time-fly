@@ -13,10 +13,12 @@ use bevy::asset::AssetMetaCheck;
 use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
+use timefly::args::NoiseMode;
 use timefly::args::RegionArg;
 use timefly::bench::region::banner::BenchBannerText;
 use timefly::bench::region::{
-    BENCH_REGIONS, BenchRegion, RegionBench, RegionBenchConfig, RegionBenchPlugin,
+    BENCH_REGIONS, BenchRegion, LOW_FLIGHT_REGIONS, RegionBench, RegionBenchConfig,
+    RegionBenchPlugin,
 };
 use timefly::bench::{bench_exit, record_summary};
 use timefly::data::{GlobeDataPlugin, GlobeLoadState};
@@ -24,7 +26,7 @@ use timefly::globe::GlobeRenderStatus;
 use timefly::hydro::{HydroPlugin, HydroSettings};
 use timefly::region::navigate::RegionNavigationPlugin;
 use timefly::region::{GenMode, RegionPlugin, RegionSettings};
-use timefly::terrain::TerrainOptions;
+use timefly::terrain::{NoiseQuality, TerrainOptions};
 use timefly::time::TimePlugin;
 use timefly_core::hydrology::LatticeSizes;
 
@@ -241,7 +243,7 @@ fn region_bench_reports_all_regions() {
         "Pangaea interior · 250 million years ago · 1 of 10",
         "Indus tributaries · Present · 4 of 10",
         "Sundaland · 21 thousand years ago · 5 of 10",
-        "Globe · Beringia → Rockies ice margin",
+        "Globe · Beringia to Rockies ice margin",
         "Panama · 3 million years ago · 10 of 10",
         "Memory cycles · Himalayas · 1 of 2",
     ] {
@@ -267,6 +269,15 @@ fn region_bench_reports_all_regions() {
 /// Runs one region to its summary, recorded as `test`'s ([`record_summary`]: only when
 /// `TIMEFLY_BENCH_SUMMARY_DIR` is set).
 fn run_single(options: Option<TerrainOptions>, test: &str) -> (App, Vec<AppExit>) {
+    run_single_with(options, None, test)
+}
+
+/// [`run_single`] with a `NoiseQuality` too, if given.
+fn run_single_with(
+    options: Option<TerrainOptions>,
+    noise: Option<NoiseQuality>,
+    test: &str,
+) -> (App, Vec<AppExit>) {
     let arg = RegionArg {
         lat_deg: 20.0,
         lon_deg: 37.5,
@@ -278,6 +289,9 @@ fn run_single(options: Option<TerrainOptions>, test: &str) -> (App, Vec<AppExit>
     let mut app = bench_app(config);
     if let Some(options) = options {
         app.insert_resource(options);
+    }
+    if let Some(noise) = noise {
+        app.insert_resource(noise);
     }
     let deadline = Instant::now() + WALL_LIMIT;
     let mut exit = Vec::new();
@@ -311,6 +325,7 @@ fn a_single_region_run_reaches_the_summary() {
             .position(|l| l.starts_with("system spans: "))
             .unwrap();
         assert_eq!(lines[spans + 1], "dunes: on", "{text}");
+        assert_eq!(lines[spans + 2], "noise: adaptive", "{text}");
     }
     assert!(
         reports[0].starts_with("===== Time Fly region bench: Chosen region (20, 37.5 at 0 years)"),
@@ -383,6 +398,27 @@ fn a_no_dunes_run_says_so() {
         assert!(text.contains("\ndunes: off\n"), "{text}");
         assert!(!text.contains("dunes: on"), "{text}");
     }
+}
+
+#[test]
+fn a_pinned_noise_run_says_so_in_every_block() {
+    let (app, _) = run_single_with(
+        None,
+        Some(NoiseQuality::new(NoiseMode::Simple)),
+        "a_pinned_noise_run_says_so_in_every_block",
+    );
+    let bench = app.world().resource::<RegionBench>();
+    for text in [&bench.reports()[0], bench.summary().unwrap()] {
+        assert!(text.contains("\nnoise: simple (pinned)\n"), "{text}");
+    }
+    // Pinned simplified: on for every flight frame, no switches.
+    let block = &bench.reports()[0];
+    assert!(
+        block.contains(
+            "\n  noise simplification: on for 100% of flight frames, mean 1.00, 0 switches\n"
+        ),
+        "{block}"
+    );
 }
 
 /// Eight stops with no pan: Pangaea first (its flight reported only), then the gated regions,
@@ -504,6 +540,178 @@ fn a_failed_globe_ends_the_region_bench() {
     assert_eq!(exits(&mut app), vec![bench_exit(false)]);
 }
 
+/// The low-flight bench's app: [`bench_app`] with the plants' headless systems, their view at
+/// the fly as the terrain scene's camera would put it (M4 Task 13).
+fn low_bench_app(config: RegionBenchConfig) -> App {
+    use timefly::plants::tiles::PlantTileSystems;
+    use timefly::plants::{PlantMaterial, add_headless_plant_systems};
+    use timefly::scatter::ScatterMaterial;
+    let mut app = bench_app(config);
+    app.init_asset::<Mesh>()
+        .init_asset::<PlantMaterial>()
+        .init_asset::<ScatterMaterial>();
+    add_headless_plant_systems(&mut app);
+    app.add_systems(PostUpdate, plant_view_at_the_fly.before(PlantTileSystems));
+    app
+}
+
+/// The plants' view at the fly while a region is up (the headless app has no terrain scene).
+fn plant_view_at_the_fly(
+    mut commands: Commands,
+    region: Option<Res<timefly::region::ActiveRegion>>,
+    fly: Option<Res<timefly::fly_camera::FlyState>>,
+) {
+    use timefly::plants::PlantView;
+    use timefly_core::terrain::LodSettings;
+    match (region, fly) {
+        (Some(region), Some(fly)) => commands.insert_resource(PlantView {
+            grid: region.grid.clone(),
+            settings: LodSettings::region(),
+            camera_local_m: fly.pos_m,
+            heading: bevy::math::DVec2::NEG_Y,
+        }),
+        _ => commands.remove_resource::<PlantView>(),
+    }
+}
+
+/// M4 Task 13: the low-flight bench flies its five low segments in each of its six regions,
+/// then the memory cycles over its first, and reports under its own titles with the same gates.
+#[test]
+fn low_flight_bench_reports_all_regions() {
+    let mut config = RegionBenchConfig::low_flight(60, true);
+    config.path_secs = 6.0;
+    config.cycles = 2;
+    config.timeout_secs = 1.0e6;
+    let mut app = low_bench_app(config);
+    let (summary, exit) = run_to_summary(&mut app, "low_flight_bench_reports_all_regions");
+    let bench = app.world().resource::<RegionBench>();
+    let reports = bench.reports();
+    assert_eq!(reports.len(), LOW_FLIGHT_REGIONS.len(), "{reports:#?}");
+    for (report, region) in reports.iter().zip(&LOW_FLIGHT_REGIONS) {
+        let title = format!("===== Time Fly low-flight bench: {} (", region.name);
+        assert!(report.starts_with(&title), "{report}");
+        assert!(
+            report.ends_with("===== end low-flight bench ====="),
+            "{report}"
+        );
+        for line in [
+            "generation: ",
+            "load (request to first path frame",
+            "\npath: low (",
+            "memory (",
+            "target: 60 fps",
+            "flight (75 s path): frames 36",
+            "\n  descend: frames ",
+            "\n  skim: frames ",
+            "\n  weave: frames ",
+            "\n  treetop: frames ",
+            "\n  climb: frames ",
+            "\nplants (native tier",
+            "\nresult: ",
+        ] {
+            assert!(report.contains(line), "missing {line:?} in\n{report}");
+        }
+        // The high path's segments and coast are not the low path's.
+        for line in ["coast: ", "low pass: ", "apron sweep: "] {
+            assert!(!report.contains(line), "{line:?} in\n{report}");
+        }
+        assert!(!report.contains("result: FAIL ("), "{report}");
+    }
+    assert!(
+        summary.starts_with("===== Time Fly low-flight bench summary ====="),
+        "{summary}"
+    );
+    for line in [
+        "\nregions: all 6 (low-flight)\n",
+        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS\n",
+        "\nwarm generation (2 re-entries of Boreal Finland",
+        "\nmemory cycles",
+        "\ncontinental pass (0 ka): ",
+        "\ncontinental pass (21 ka): ",
+        "\ncontinental pass (310 Ma): ",
+    ] {
+        assert!(summary.contains(line), "missing {line:?} in\n{summary}");
+    }
+    assert!(summary.ends_with("===== end low-flight bench summary ====="));
+    let pass = summary.contains("\nresult: PASS\n");
+    assert_eq!(exit, vec![bench_exit(pass)], "{summary}");
+    let shown = &app.world().resource::<BannerTexts>().0;
+    for text in [
+        "Next: Boreal Finland · Present · 1 of 6",
+        "Carboniferous swamp · 310 million years ago · 5 of 6",
+        "Ice-age Europe · 21 thousand years ago · 6 of 6",
+        "Memory cycles · Boreal Finland · 1 of 2",
+    ] {
+        assert!(
+            shown.iter().any(|s| s == text),
+            "{text:?} not in {shown:#?}"
+        );
+    }
+    assert_eq!(
+        *shown.last().unwrap(),
+        format!(
+            "Low-flight bench finished: {}",
+            if pass { "PASS" } else { "FAIL" }
+        )
+    );
+}
+
+/// M4 Task 13: a low-flight block's `plants` line: the tier and its caps, the tiles and each
+/// class's instances, the caps hit and the main thread's placement time, here from plants
+/// placed around the low path in the boreal stop.
+#[test]
+fn a_low_flight_report_has_a_plants_line() {
+    let boreal = LOW_FLIGHT_REGIONS[0];
+    let mut config = RegionBenchConfig::low_flight_single(60, true, boreal.arg);
+    config.path_secs = 6.0;
+    config.timeout_secs = 1.0e6;
+    let mut app = low_bench_app(config);
+    let (summary, _) = run_to_summary(&mut app, "a_low_flight_report_has_a_plants_line");
+    let bench = app.world().resource::<RegionBench>();
+    let block = &bench.reports()[0];
+    assert!(
+        block.starts_with("===== Time Fly low-flight bench: Chosen region (62, 27 at 0 years)"),
+        "{block}"
+    );
+    let line = block
+        .lines()
+        .find(|l| l.starts_with("plants ("))
+        .unwrap_or_else(|| panic!("no plants line in\n{block}"));
+    for part in [
+        "plants (native tier: ranges tree 1200, shrub 250, ground 35, boulder 400 m; caps tree 12000, shrub 12000, ground 30000, boulder 6000): ",
+        "tiles shown peak ",
+        "; instances drawn peak tree ",
+        ", shrub ",
+        ", ground ",
+        ", boulder ",
+        "; caps hit: ",
+        "; placement (main thread) median ",
+        " ms, worst ",
+    ] {
+        assert!(line.contains(part), "missing {part:?} in {line}");
+    }
+    // Plants grew around the path (the fixture's fallback ground is still boreal land).
+    let peak: u32 = line
+        .split("tiles shown peak ")
+        .nth(1)
+        .and_then(|r| r.split(';').next())
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or_else(|| panic!("{line}"));
+    assert!(peak > 0, "{line}");
+    for part in [
+        "\n  plant streaming (main thread, every flight frame): ",
+        "\n  pool writes (plants and boulders): ",
+        "\n  tile placement (",
+        "\n  plant tiles settled ",
+    ] {
+        assert!(block.contains(part), "missing {part:?} in\n{block}");
+    }
+    assert!(
+        summary.contains("\nregions: single (62, 27 at 0 years), low-flight\n"),
+        "{summary}"
+    );
+}
+
 /// Every bench region, generated from the real bake at full resolution: wherever the bench path
 /// finds the nearest coast inside the inner field, its coast run must fly along a real coast
 /// (ruling R22's check, first made on the Aegean). At least one region must have such a coast,
@@ -595,4 +803,153 @@ fn bench_coast_runs_follow_real_coasts() {
         !in_field.is_empty(),
         "no bench region has its coast in the inner field: {far:?}"
     );
+}
+
+/// M4 Task 13 (F1 review carry): after a hop, the return drops the fly from about 1.6 km to its
+/// skimming height of about 1 m in a few seconds (`return_step_m`). Do the plant tiles keep up?
+/// Boreal Finland generated from the real bake at full resolution, then the plants' systems
+/// (natively on the worker pool; and time-boxed at the web's 1.5 ms a frame, as the web places
+/// them) with the camera dropping along the return's own profile at 60 frames a second in real
+/// time. Prints, for each mode, when the drop arrives, what is placed then, and when the tiles
+/// settle. Reported, not gated. Needs the real bake (`TIMEFLY_REAL_ASSETS`, a folder holding
+/// `data/`, default this crate's `assets/`); run by hand with
+/// `cargo test -p timefly --test region_bench -- --ignored --nocapture plant_tiles_after`.
+#[test]
+#[ignore = "needs the real bake and tiles"]
+fn plant_tiles_after_a_hops_fast_drop() {
+    use bevy::math::{DVec2, DVec3};
+    use timefly::plants::tiles::{PlantTiles, PlantView, web_plant_budget};
+    use timefly::plants::{PlantMaterial, PlantSettings, PlantTier, add_headless_plant_systems};
+    use timefly::region::launch::launch_request;
+    use timefly::region::navigate::return_step_m;
+    use timefly::region::{ActiveRegion, RegionState};
+    use timefly::scatter::ScatterMaterial;
+    use timefly_core::terrain::LodSettings;
+    use timefly_core::vegetation::kinds::SizeClass;
+
+    let root = std::env::var_os("TIMEFLY_REAL_ASSETS")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets"));
+    assert!(
+        root.join("data/tiles/manifest.json").exists(),
+        "no real bake under {}",
+        root.display()
+    );
+    let mut app = App::new();
+    app.add_plugins((
+        MinimalPlugins,
+        AssetPlugin {
+            file_path: root.to_string_lossy().into_owned(),
+            meta_check: AssetMetaCheck::Never,
+            ..default()
+        },
+        ImagePlugin::default(),
+        StatesPlugin,
+        GlobeDataPlugin::default(),
+        RegionPlugin,
+    ));
+    let deadline = Instant::now() + WALL_LIMIT;
+    while *app.world().resource::<State<GlobeLoadState>>().get() != GlobeLoadState::Ready {
+        app.update();
+        assert!(Instant::now() < deadline, "the globe data did not load");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let boreal = LOW_FLIGHT_REGIONS[0];
+    app.world_mut().write_message(launch_request(&boreal.arg));
+    loop {
+        app.update();
+        if *app.world().resource::<State<RegionState>>().get() == RegionState::InRegion {
+            break;
+        }
+        assert!(Instant::now() < deadline, "the region did not generate");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    let grid = app.world().resource::<ActiveRegion>().grid.clone();
+    let settings = LodSettings::region();
+    let ground = |x: f64, z: f64| {
+        f64::from(timefly_core::terrain::drawn_ground_m(
+            &grid, &settings, x, z, 0,
+        ))
+    };
+    let natively = PlantSettings::default();
+    let web_like = PlantSettings {
+        tier: PlantTier::Web,
+        mode: GenMode::Budgeted {
+            budget: web_plant_budget(),
+        },
+        caps: PlantTier::Web.caps(),
+    };
+    for (label, plant_settings) in [
+        ("native", natively),
+        ("web tier, time-boxed 1.5 ms (native CPU)", web_like),
+    ] {
+        let mut plants = App::new();
+        plants
+            .add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<PlantMaterial>()
+            .init_asset::<ScatterMaterial>();
+        add_headless_plant_systems(&mut plants);
+        plants.insert_resource(plant_settings);
+        // Over the centre, heading north, from 1.6 km: the return's profile at 60 frames a
+        // second, each frame paced to 16.7 ms of wall time.
+        let at = DVec2::new(0.0, 0.0);
+        let floor = ground(at.x, at.y);
+        let (start_agl, target_agl) = (1_600.0, 1.0);
+        let mut agl: f64 = start_agl;
+        let frame = Duration::from_micros(16_667);
+        let t0 = Instant::now();
+        let (mut arrived, mut settled_at) = (None, None);
+        let mut at_arrival = String::new();
+        let mut frames = 0u32;
+        while settled_at.is_none() && t0.elapsed() < Duration::from_secs(60) {
+            let start = Instant::now();
+            agl += return_step_m(agl, target_agl, frame.as_secs_f64());
+            plants.insert_resource(PlantView {
+                grid: grid.clone(),
+                settings,
+                camera_local_m: DVec3::new(at.x, floor + agl, at.y),
+                heading: DVec2::NEG_Y,
+            });
+            plants.update();
+            frames += 1;
+            let tiles = plants.world().resource::<PlantTiles>();
+            if arrived.is_none() && agl <= target_agl + 1.0 {
+                let now = t0.elapsed().as_secs_f64();
+                arrived = Some(now);
+                at_arrival = format!(
+                    "{} tiles placed, {} in flight, settled {}; drawn tree {}, shrub {}, ground {}, boulder {}",
+                    tiles.placed().count(),
+                    tiles.in_flight(),
+                    tiles.settled(),
+                    tiles.drawn(SizeClass::Tree),
+                    tiles.drawn(SizeClass::Shrub),
+                    tiles.drawn(SizeClass::Ground),
+                    tiles.drawn(SizeClass::Boulder),
+                );
+            }
+            if arrived.is_some() && tiles.settled() {
+                settled_at = Some(t0.elapsed().as_secs_f64());
+            }
+            if let Some(rest) = frame.checked_sub(start.elapsed()) {
+                std::thread::sleep(rest);
+            }
+        }
+        let tiles = plants.world().resource::<PlantTiles>();
+        println!(
+            "fast drop ({label}): 1,600 m -> 1 m over the boreal centre; arrived at {:.2} s ({frames} frames in all); at arrival: {at_arrival}; settled {}; then: {} tiles, drawn tree {}, shrub {}, ground {}, boulder {}",
+            arrived.unwrap_or(f64::NAN),
+            match (arrived, settled_at) {
+                (Some(a), Some(s)) => format!("{:.2} s after arriving", s - a),
+                _ => "not within 60 s".to_string(),
+            },
+            tiles.placed().count(),
+            tiles.drawn(SizeClass::Tree),
+            tiles.drawn(SizeClass::Shrub),
+            tiles.drawn(SizeClass::Ground),
+            tiles.drawn(SizeClass::Boulder),
+        );
+        assert!(arrived.is_some(), "the drop never arrived");
+    }
 }

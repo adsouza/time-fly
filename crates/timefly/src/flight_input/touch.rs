@@ -4,10 +4,10 @@ use bevy::input::touch::{TouchInput, TouchPhase};
 use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 
-const TAP_RADIUS_PX: f32 = 10.0;
-const DOUBLE_TAP_RADIUS_PX: f32 = 30.0;
-const TAP_MAX_S: f64 = 0.25;
-const DOUBLE_TAP_MAX_S: f64 = 0.35;
+pub(super) const TAP_RADIUS_PX: f32 = 10.0;
+pub(super) const DOUBLE_TAP_RADIUS_PX: f32 = 30.0;
+pub(super) const TAP_MAX_S: f64 = 0.25;
+pub(super) const DOUBLE_TAP_MAX_S: f64 = 0.35;
 const MIN_SPAN_PX: f32 = 24.0;
 
 #[derive(Clone, Copy)]

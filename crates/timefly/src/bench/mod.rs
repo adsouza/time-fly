@@ -49,6 +49,7 @@ use crate::diagnostics::session::FAILED_RESULT_EXIT_CODE;
 use crate::diagnostics::{FirstInteractiveFrame, SessionInfo};
 use crate::globe::GlobeRenderStatus;
 use crate::hydro::HydroPassFinished;
+use crate::terrain::NoiseQuality;
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 
 /// Seconds per scrub direction.
@@ -522,6 +523,7 @@ fn drive_scrub_bench(
     mut time: ResMut<GlobeTime>,
     mut changes: MessageWriter<TimeChanged>,
     session: Option<Res<SessionInfo>>,
+    noise: Option<Res<NoiseQuality>>,
     data: Option<Res<GlobeData>>,
     adapter: Option<Res<RenderAdapterInfo>>,
     windows: Query<&Window, With<PrimaryWindow>>,
@@ -534,7 +536,12 @@ fn drive_scrub_bench(
     if bench.phase != Phase::Done
         && let Some(GlobeRenderStatus::Failed(reason)) = status.as_deref()
     {
-        let report = failure_block(session.as_deref(), adapter.as_deref(), reason);
+        let report = failure_block(
+            session.as_deref(),
+            adapter.as_deref(),
+            noise.as_deref(),
+            reason,
+        );
         bench.finish(report, false, &mut exit);
         return;
     }
@@ -594,6 +601,7 @@ fn drive_scrub_bench(
                         session.as_deref(),
                         data.as_deref(),
                         adapter.as_deref(),
+                        noise.as_deref(),
                         &display(),
                     );
                     bench.finish(report, pass, &mut exit);
@@ -623,6 +631,7 @@ fn drive_scrub_bench(
                     session.as_deref(),
                     data.as_deref(),
                     adapter.as_deref(),
+                    noise.as_deref(),
                     &display(),
                 );
                 bench.finish(report, pass, &mut exit);
@@ -694,8 +703,19 @@ fn direction_lines(name: &str, frames: &[f32], target_fps: u32, pacing: Pacing) 
 }
 
 /// The block's opening lines: session, build, spans, adapter and OS.
-fn header_lines(session: Option<&SessionInfo>, adapter: Option<&RenderAdapterInfo>) -> Vec<String> {
-    header_lines_titled("===== Time Fly scrub bench =====", session, adapter)
+fn header_lines(
+    session: Option<&SessionInfo>,
+    adapter: Option<&RenderAdapterInfo>,
+    noise: Option<&NoiseQuality>,
+) -> Vec<String> {
+    let mut out = header_lines_titled("===== Time Fly scrub bench =====", session, adapter);
+    // The simplification acts on region terrain only, so the globe scrub runs at full detail
+    // whatever the mode; the line says which mode the launch asked for.
+    region::insert_after_spans(
+        &mut out,
+        region::noise_line(&noise.cloned().unwrap_or_default()),
+    );
+    out
 }
 
 /// [`header_lines`] under another title line.
@@ -738,9 +758,10 @@ pub(crate) fn header_lines_titled(
 fn failure_block(
     session: Option<&SessionInfo>,
     adapter: Option<&RenderAdapterInfo>,
+    noise: Option<&NoiseQuality>,
     reason: &str,
 ) -> String {
-    let mut out = header_lines(session, adapter);
+    let mut out = header_lines(session, adapter, noise);
     out.push(format!("result: FAIL (the globe failed: {reason})"));
     out.push("===== end scrub bench =====".to_string());
     out.join("\n")
@@ -752,6 +773,7 @@ fn report_block(
     session: Option<&SessionInfo>,
     data: Option<&GlobeData>,
     adapter: Option<&RenderAdapterInfo>,
+    noise: Option<&NoiseQuality>,
     display: &DisplayInfo,
 ) -> (String, bool) {
     use bevy::window::PresentMode;
@@ -774,7 +796,7 @@ fn report_block(
         && passes(&bench.older_ms, fps, pacing)
         && passes(&bench.younger_ms, fps, pacing);
     let size = display.size;
-    let mut out = header_lines(session, adapter);
+    let mut out = header_lines(session, adapter, noise);
     if let Some(size) = size {
         out.push(format!("render resolution: {}x{}", size.x, size.y));
     }
@@ -1104,6 +1126,36 @@ mod tests {
         bench.phase = Phase::Scrubbing;
         bench.phase_started = Some(Instant::now() - std::time::Duration::from_secs_f64(secs));
         bench.older_ms = older_ms;
+    }
+
+    #[test]
+    fn the_scrub_report_header_names_the_noise_mode() {
+        use crate::args::NoiseMode;
+        for (mode, line) in [
+            (NoiseMode::Adaptive, "\nnoise: adaptive\n"),
+            (NoiseMode::Full, "\nnoise: full (pinned)\n"),
+            (NoiseMode::Simple, "\nnoise: simple (pinned)\n"),
+        ] {
+            let mut app = scrub_app(
+                GlobeRenderStatus::Interactive { first_frame: 1 },
+                true,
+                false,
+            );
+            app.insert_resource(crate::terrain::NoiseQuality::new(mode));
+            scrubbed_for(&mut app, SCRUB_SECS + 0.5, vec![40.0; 100]);
+            app.update();
+            let report = app
+                .world()
+                .resource::<ScrubBench>()
+                .report()
+                .expect("a report");
+            let header = report.split("render resolution").next().unwrap();
+            let spans = header.find("system spans: ").expect("spans line");
+            let at = header
+                .find(line)
+                .unwrap_or_else(|| panic!("{line:?} in\n{report}"));
+            assert!(at > spans, "after the spans line: {mode:?}");
+        }
     }
 
     #[test]

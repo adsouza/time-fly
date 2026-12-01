@@ -5688,6 +5688,7 @@ dependencies = [
  "timefly_core",
  "tracing",
  "tracing-appender",
+ "ttf-parser",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

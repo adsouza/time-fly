@@ -90,6 +90,11 @@ jobs:
           cargo test --locked --profile ci-test --workspace "${args[@]}"
           cargo test --locked --profile ci-test --workspace --doc
 
+      # naga accepts shaders Chrome's compiler (Tint) rejects, and one rejected shader blanks the
+      # web build (tools/shader-check/tint-check.mjs). Reuses the test step's shader_compile build.
+      - name: Shaders compile in Chrome's compiler (Tint)
+        run: tools/dev/tint-check.sh ci-test
+
       - name: wasm32 build check
         run: cargo check --locked -p timefly --target wasm32-unknown-unknown
 

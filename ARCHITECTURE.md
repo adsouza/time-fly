@@ -42,7 +42,8 @@ data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake─�
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/tests/assets/` | A tiny committed bake and fixture tiles that the tests run against. |
 | `tools/bake/` | The Python bake tool (`timefly-fetch`, `timefly-bake`, `timefly-hydro-ref`), managed with `uv`. |
-| `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, screenshot helpers. |
+| `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, the browser shader check, screenshot helpers. |
+| `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
 | `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and small committed data compiled into the game (`hydrology/`). |
 | `packaging/` | The web page (`web/index.html`), Linux `.deb` and Flatpak packaging, and scripts that stage tiles and climate for shipping. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
@@ -86,7 +87,9 @@ The game has two levels today:
   293 m each) surrounded by a coarser 2,400 km apron (`APRON_SIZE_M`). You fly into a region from
   the globe and can hop to a neighbouring region by flying off the edge.
 
-The design spec also describes "Local" and "Street" levels, settlements and cultural data. Those
+Close up, a region is its own detail: Milestone 4 adds detail relief, plants and boulders down to
+grass height in the region itself, with no separate "Local" level to swap to. The design spec
+also describes street-level sites that hang off a region, settlements and cultural data. Those
 are not built yet. `data/culture/civilizations.csv` exists but no code reads it.
 
 ### Time
@@ -161,15 +164,20 @@ argv and the query string into one `LaunchArgs`.
 | `CloudPlugin` | `cloud` | The full-screen cloud every transition hides behind. |
 | `GameUiPlugins` | `ui` | Time slider, loading status, credits, altitude, position and compass, frame-rate readouts, bug shots. |
 
-Benchmarks (`--scrub-bench`, `--region-bench`, `--journey-bench`) add their own plugins from
-`bench/`.
+Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
+own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
+plants in its own regions. The region and journey benches pin the render scale at 1.0 (unless
+`--render-scale=` says otherwise), so their timings compare with earlier milestones; the
+low-flight bench lets it adapt and reports it.
 
 ### Input
 
 `flight_input` turns keyboard, mouse and touch input into one `FlightIntent` per frame, which both
 flight models and navigation read. Keys map in `flight_input::keyboard`, touch gestures in
-`flight_input::touch`, and a double-tap target in `flight_input::target`. Input over UI is ignored
-for flight.
+`flight_input::touch`, and a double-tap or double-click target in `flight_input::target`. The keys
+set two throttles (cruise and climb, `Throttles`), which keep their speed with no key held; the
+modes that take over the controls (a dive, a hop, a swap, a destination) stop them. Input over UI
+is ignored for flight.
 
 ### The globe
 
@@ -251,7 +259,14 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   (`plants/`) use it with their own materials.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
-  and LOD crossfades.
+  and LOD crossfades. The region camera runs Bevy's depth prepass with the plants as the only
+  thing in it, so the terrain behind a canopy fails the depth test before it is shaded.
+- **Quality ladder** (`terrain::noise_quality`, `terrain::render_scale`): when the frame runs
+  over its budget (60 fps natively, 30 fps on the web), the terrain first drops its optional
+  paint-noise octaves, then the region's 3D scene draws at a lower render scale (down to half
+  the window's size, stretched back up under a full-resolution HUD). Going back up, the scale
+  restores first and the noise last. The controllers are pure (`timefly_core::render_scale`),
+  and `--noise=` and `--render-scale=` pin either rung.
 - **Flight** (`fly_camera.rs`): the dragonfly's region flight and chase camera. Speed scales with
   height above the ground, and the fly collides with the drawn ground, water, trunks and boulders.
 
@@ -259,7 +274,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 
 `ui/` holds the time slider, loading and failure status, credits (`Esc`), altitude, position and
 compass readouts, frame-rate and polygon counters, and bug shots (`F12` or the camera button saves
-a screenshot plus a JSON pose that `--from-shot` can restore).
+a screenshot plus a JSON pose that `--from-shot` can restore). Its fonts (`ui::fonts`) are subset
+OFL fonts embedded in the binary with `include_bytes!`, the same bytes natively and on the web,
+and a test checks every string the UI draws against each font's glyphs.
 
 `diagnostics/` records each session (build, platform, adapter, outcome) with a lock, keeps a log
 file natively and `localStorage` records on the web, holds a ring buffer of recent events, and
@@ -289,6 +306,10 @@ The same code builds for both targets. The main differences are:
 - **Integration tests** in `crates/timefly/tests/` run the real plugins headless against the tiny
   committed bake in `crates/timefly/tests/assets/`. These cover data loading, region loading,
   plants, the benches, crash detection and shader compilation through `naga`.
+- **Browser shader check:** `tools/dev/tint-check.sh` compiles every composed shader variant with
+  Tint, Chrome's WebGPU shader compiler, through Dawn's Node bindings (`tools/shader-check/`, no GPU
+  needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
+  range), and one shader it rejects leaves the web build black.
 - **GPU tests** (`region_gpu`, the globe fixture's render test) are `#[ignore]`d and need an
   adapter.
 - **Real-data tests** are `#[ignore]`d tests that read the full bake. `tools/dev/real-data-tests.sh`
@@ -297,8 +318,8 @@ The same code builds for both targets. The main differences are:
 - **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
   `ui_tour`, `plant_sheet` and `coastline_diagnostic`.
 
-CI (`ci.yml`) runs formatting, Clippy, the test suite, a wasm build check, the benches headless and
-the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
+CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check, a wasm build
+check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
 runs the water shader's tests when a `.wesl` file is staged (`git config core.hooksPath .githooks`).
 
 ## Where to start

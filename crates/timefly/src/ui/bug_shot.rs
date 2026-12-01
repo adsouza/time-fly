@@ -27,6 +27,10 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::args::NoiseMode;
+use crate::args::RenderScaleArg;
+use crate::terrain::NoiseQuality;
+use crate::terrain::render_scale::RenderScale;
 use bevy::ecs::system::SystemParam;
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::input::touch::Touches;
@@ -44,6 +48,7 @@ use timefly_core::flight::position::{
 use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
 
+use super::key_strip::{KeyStrip, STRIP_GAP_PX};
 use super::position::{FlyPlace, Place, ShotWorld, update_fly_place};
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::clock::{LoadClock, add_load_clock};
@@ -309,6 +314,46 @@ impl WindowShot {
     }
 }
 
+/// The terrain noise state at the shot, so a report of "it looked noisy" says what was drawn.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct NoiseShot {
+    /// The launch mode: `adaptive`, `full` or `simple`.
+    pub mode: String,
+    /// The reduction drawn at the shot's frame, 0 (full detail) to 1 (simplified).
+    pub reduction: f32,
+}
+
+/// The noise state to record in a sidecar.
+pub fn noise_shot(quality: &NoiseQuality) -> NoiseShot {
+    NoiseShot {
+        mode: quality.mode().name().to_string(),
+        reduction: quality.reduction(),
+    }
+}
+
+/// A repro's noise state: `--noise=` wins; otherwise a region shot's exact reduction is pinned
+/// so the repro looks the same, and a sidecar without the field (an older shot) or a globe shot
+/// (no ladder there, even where an older sidecar recorded one) restores nothing.
+pub fn repro_noise(noise: NoiseMode, pose: &ShotPose) -> NoiseQuality {
+    match (noise, &pose.noise) {
+        (NoiseMode::Adaptive, Some(shot)) if pose.world == ShotWorld::Region => {
+            NoiseQuality::pinned_at(shot.reduction)
+        }
+        _ => NoiseQuality::new(noise),
+    }
+}
+
+/// A repro's render scale (M4 Task 13d): `--render-scale=` wins; otherwise a region shot's
+/// scale is pinned so the repro draws the same pixels, and a sidecar without the field or a
+/// globe shot restores nothing (the scale adapts).
+pub fn repro_render_scale(arg: Option<RenderScaleArg>, pose: &ShotPose) -> RenderScale {
+    match (arg, pose.render_scale) {
+        (Some(arg), _) => RenderScale::new(Some(arg.get())),
+        (None, Some(shot)) if pose.world == ShotWorld::Region => RenderScale::new(Some(shot)),
+        (None, _) => RenderScale::new(None),
+    }
+}
+
 /// A repro's window: the shot's logical size, unless `--window` already chose one.
 pub fn repro_window(args: &mut crate::args::LaunchArgs, pose: &ShotPose) {
     if args.window.is_none() {
@@ -344,6 +389,15 @@ pub struct ShotPose {
     pub build: String,
     pub session_id: String,
     pub window: WindowShot,
+    /// The terrain noise state at the shot; `None` in an older sidecar (the field was added
+    /// without a version bump, so those still load), on the globe (no ladder there), or where
+    /// no state existed to read.
+    #[serde(default)]
+    pub noise: Option<NoiseShot>,
+    /// The region view's render scale at the shot (M4 Task 13d; 1.0 draws at the window's
+    /// size); `None` in an older sidecar, on the globe, or where no scale existed to read.
+    #[serde(default)]
+    pub render_scale: Option<f32>,
 }
 
 /// What [`shot_pose`] is built from.
@@ -358,6 +412,8 @@ pub struct ShotInputs<'a> {
     pub build: &'a str,
     pub session_id: &'a str,
     pub window: WindowShot,
+    pub noise: Option<NoiseShot>,
+    pub render_scale: Option<f32>,
 }
 
 /// The sidecar for a shot taken now.
@@ -404,6 +460,11 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
         build: inputs.build.to_string(),
         session_id: inputs.session_id.to_string(),
         window: inputs.window,
+        // The quality ladder runs only in a region: a globe shot pins neither rung in its repro.
+        noise: inputs.noise.filter(|_| place.world == ShotWorld::Region),
+        render_scale: inputs
+            .render_scale
+            .filter(|_| place.world == ShotWorld::Region),
     }
 }
 
@@ -478,17 +539,28 @@ pub struct LastShot {
 
 /// The toast's text and when it was shown (real seconds).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-struct ShotToast {
+pub(super) struct ShotToast {
     text: String,
     shown_at: Option<f64>,
 }
 
 /// When the pending shot was requested (real seconds).
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
-struct ShotPending(Option<f64>);
+pub(super) struct ShotPending(pub(super) Option<f64>);
+
+impl ShotPending {
+    /// Whether a shot requested at some point is still unresolved at `now_s` (real seconds).
+    pub(super) fn active(&self, now_s: f64) -> bool {
+        self.0.is_some_and(|at| now_s - at < PENDING_GIVE_UP_S)
+    }
+}
 
 #[derive(Component)]
-struct ToastText;
+pub(super) struct ToastText;
+
+/// The toast's root node.
+#[derive(Component)]
+pub(super) struct ToastRoot;
 
 #[derive(Component)]
 struct ShotButton;
@@ -500,12 +572,23 @@ impl Plugin for BugShotPlugin {
         app.init_resource::<ShotFolder>()
             .init_resource::<ShotTarget>()
             .init_resource::<LastShot>()
-            .init_resource::<ShotToast>()
-            .init_resource::<ShotPending>()
+            .add_plugins(ToastUiPlugin)
             .add_message::<ShotRequested>()
-            .add_systems(Startup, (spawn_button, spawn_toast))
-            .add_systems(Update, take_shot.after(update_fly_place))
-            .add_systems(PostUpdate, show_toast);
+            .add_systems(Startup, spawn_button)
+            .add_systems(Update, take_shot.after(update_fly_place));
+    }
+}
+
+/// The toast's node, state and systems (apart from taking a shot, so a test can lay it out).
+pub(super) struct ToastUiPlugin;
+
+impl Plugin for ToastUiPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ShotToast>()
+            .init_resource::<ShotPending>()
+            .add_systems(Startup, spawn_toast)
+            .add_systems(PostUpdate, show_toast)
+            .add_systems(PostUpdate, place_toast.before(bevy::ui::UiSystems::Prepare));
     }
 }
 
@@ -621,7 +704,10 @@ fn spawn_button(mut commands: Commands) {
 fn spawn_toast(mut commands: Commands) {
     commands.spawn((
         Name::new("Bug shot toast"),
-        // Above the slider, clear of the HUD's column.
+        ToastRoot,
+        // Over the key strip's layer (the strip has none), so the path is never under a chip.
+        GlobalZIndex(1),
+        // Above the slider and the key strip (`place_toast`), clear of the HUD's column.
         Node {
             position_type: PositionType::Absolute,
             bottom: px(TOAST_BOTTOM_PX),
@@ -649,9 +735,31 @@ fn spawn_toast(mut commands: Commands) {
 }
 
 impl ShotToast {
-    fn show(&mut self, text: String, now_s: f64) {
+    pub(super) fn show(&mut self, text: String, now_s: f64) {
         self.text = text;
         self.shown_at = Some(now_s);
+    }
+}
+
+/// Puts the toast above the key strip's laid-out top when the strip is shown, and at
+/// [`TOAST_BOTTOM_PX`] (above the slider) when it is hidden.
+fn place_toast(
+    strip: Query<(&Node, &ComputedNode), With<KeyStrip>>,
+    mut toast: Query<&mut Node, (With<ToastRoot>, Without<KeyStrip>)>,
+) {
+    let Ok(mut node) = toast.single_mut() else {
+        return;
+    };
+    let above_strip = strip.iter().next().and_then(|(strip, computed)| {
+        let Val::Px(bottom) = strip.bottom else {
+            return None;
+        };
+        let height = computed.size.y * computed.inverse_scale_factor;
+        (strip.display != Display::None && height > 0.0).then_some(bottom + height + STRIP_GAP_PX)
+    });
+    let bottom = px(above_strip.unwrap_or(TOAST_BOTTOM_PX).max(TOAST_BOTTOM_PX));
+    if node.bottom != bottom {
+        node.bottom = bottom;
     }
 }
 
@@ -665,7 +773,7 @@ fn show_toast(
     let (text, parent) = &mut *text;
     let now = time.elapsed_secs_f64();
     // Never in a picture: hidden while a shot is pending.
-    let shooting = pending.0.is_some_and(|at| now - at < PENDING_GIVE_UP_S);
+    let shooting = pending.active(now);
     let shown = !shooting && toast.shown_at.is_some_and(|at| now - at < TOAST_S);
     if toast.is_changed() && text.0 != toast.text {
         text.0.clone_from(&toast.text);
@@ -692,6 +800,8 @@ struct ShotSources<'w, 's> {
     globe_cameras: Query<'w, 's, &'static Transform, With<GlobeCamera>>,
     transforms: Query<'w, 's, &'static Transform>,
     origin: Option<Res<'w, RenderOrigin>>,
+    noise: Option<Res<'w, NoiseQuality>>,
+    render_scale: Option<Res<'w, RenderScale>>,
 }
 
 impl ShotSources<'_, '_> {
@@ -732,6 +842,8 @@ impl ShotSources<'_, '_> {
             build,
             session_id,
             window,
+            noise: self.noise.as_deref().map(noise_shot),
+            render_scale: self.render_scale.as_deref().map(RenderScale::scale),
         }))
     }
 }
@@ -756,12 +868,12 @@ fn take_shot(
         return;
     }
     let now = time.elapsed_secs_f64();
-    if pending.0.is_some_and(|at| now - at < PENDING_GIVE_UP_S) {
+    if pending.active(now) {
         return;
     }
     let utc = UtcTime::from_unix_millis(crate::diagnostics::now_unix_millis());
     let Some(pose) = sources.pose(utc) else {
-        toast.show("Nothing to shoot yet".to_string(), now);
+        toast.show(NOTHING_TO_SHOOT_TEXT.to_string(), now);
         return;
     };
     let png = match &folder.0 {
@@ -777,7 +889,7 @@ fn take_shot(
     };
     if let Err(e) = write_sidecar(&png, &json) {
         warn!(file = pose.file, error = %e, "bug shot: the sidecar was not saved");
-        toast.show(format!("Bug shot not saved: {e}"), now);
+        toast.show(shot_not_saved_text(&e), now);
         return;
     }
     info!(file = pose.file, world = ?pose.world, "bug shot requested");
@@ -805,17 +917,26 @@ fn take_shot(
                 if last.png.as_ref() == Some(&png) {
                     last.saved = true;
                 }
-                let verb = if cfg!(target_arch = "wasm32") {
-                    "downloaded"
-                } else {
-                    "saved"
-                };
-                toast.show(format!("Bug shot {verb}: {}", png.display()), now);
+                toast.show(shot_saved_text(&png, cfg!(target_arch = "wasm32")), now);
             } else {
-                toast.show(format!("Bug shot not saved: {}", png.display()), now);
+                toast.show(shot_not_saved_text(&png.display().to_string()), now);
             }
         },
     );
+}
+
+/// The toast when there is no pose to shoot.
+pub(crate) const NOTHING_TO_SHOOT_TEXT: &str = "Nothing to shoot yet";
+
+/// The toast for a shot that was saved (native) or downloaded (`downloaded`, web).
+pub(crate) fn shot_saved_text(png: &Path, downloaded: bool) -> String {
+    let verb = if downloaded { "downloaded" } else { "saved" };
+    format!("Bug shot {verb}: {}", png.display())
+}
+
+/// The toast for a shot that was not saved, with the reason or the file.
+pub(crate) fn shot_not_saved_text(detail: &str) -> String {
+    format!("Bug shot not saved: {detail}")
 }
 
 /// Writes the sidecar beside `png` (native: into its folder, made if missing; web: a download).
@@ -1225,6 +1346,8 @@ mod tests {
             utc: UtcTime::from_unix_millis(1_795_703_405_123),
             build: "0.1.0 (abc1234, release, aarch64-apple-darwin; system-spans)",
             session_id: "0123abcd",
+            noise: None,
+            render_scale: None,
             window: WindowShot {
                 width: 2560,
                 height: 1440,
@@ -1300,6 +1423,178 @@ mod tests {
         std::fs::write(&path, "{}").unwrap();
         assert!(load_shot(&path).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn with_noise(noise: Option<NoiseShot>) -> ShotPose {
+        ShotPose {
+            noise,
+            ..region_pose()
+        }
+    }
+
+    #[test]
+    fn the_sidecar_round_trips_the_noise_state() {
+        let pose = with_noise(Some(NoiseShot {
+            mode: "adaptive".to_string(),
+            reduction: 0.375,
+        }));
+        let json = serde_json::to_string_pretty(&pose).unwrap();
+        let back: ShotPose = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, pose);
+        assert_eq!(back.noise.unwrap().reduction, 0.375);
+        assert_eq!(back.version, SIDECAR_VERSION);
+    }
+
+    #[test]
+    fn a_shot_names_the_noise_state_it_was_taken_in() {
+        let shot = |q: &NoiseQuality| {
+            let n = noise_shot(q);
+            (n.mode, n.reduction)
+        };
+        assert_eq!(
+            shot(&NoiseQuality::default()),
+            ("adaptive".to_string(), 0.0)
+        );
+        assert_eq!(
+            shot(&NoiseQuality::new(NoiseMode::Simple)),
+            ("simple".to_string(), 1.0)
+        );
+        assert_eq!(
+            shot(&NoiseQuality::new(NoiseMode::Full)),
+            ("full".to_string(), 0.0)
+        );
+    }
+
+    #[test]
+    fn an_old_sidecar_without_noise_loads_and_restores_nothing() {
+        let mut value = serde_json::to_value(with_noise(None)).unwrap();
+        assert!(value.as_object_mut().unwrap().remove("noise").is_some());
+        let pose: ShotPose = serde_json::from_value(value).unwrap();
+        assert_eq!(pose.noise, None);
+        let quality = repro_noise(NoiseMode::Adaptive, &pose);
+        assert_eq!(quality.label(), "adaptive");
+    }
+
+    #[test]
+    fn a_repro_pins_the_shots_reduction_and_an_explicit_noise_flag_wins() {
+        let pose = with_noise(Some(NoiseShot {
+            mode: "adaptive".to_string(),
+            reduction: 0.37,
+        }));
+        let restored = repro_noise(NoiseMode::Adaptive, &pose);
+        assert_eq!(restored.reduction(), 0.37);
+        assert_eq!(restored.label(), "pinned at 0.37");
+        for (mode, want) in [(NoiseMode::Full, 0.0), (NoiseMode::Simple, 1.0)] {
+            let chosen = repro_noise(mode, &pose);
+            assert_eq!(chosen.reduction(), want, "{mode:?}");
+            assert_eq!(chosen.mode(), mode);
+        }
+    }
+
+    #[test]
+    fn the_sidecar_round_trips_the_render_scale_and_an_old_one_restores_none() {
+        let pose = ShotPose {
+            render_scale: Some(0.75),
+            ..region_pose()
+        };
+        let json = serde_json::to_string_pretty(&pose).unwrap();
+        let back: ShotPose = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.render_scale, Some(0.75));
+        let mut value = serde_json::to_value(&pose).unwrap();
+        assert!(
+            value
+                .as_object_mut()
+                .unwrap()
+                .remove("render_scale")
+                .is_some()
+        );
+        let old: ShotPose = serde_json::from_value(value).unwrap();
+        assert_eq!(old.render_scale, None);
+        assert_eq!(repro_render_scale(None, &old).label(), "dynamic");
+    }
+
+    #[test]
+    fn a_repro_pins_the_shots_render_scale_and_an_explicit_flag_wins() {
+        let pose = ShotPose {
+            render_scale: Some(0.8),
+            ..region_pose()
+        };
+        let restored = repro_render_scale(None, &pose);
+        assert_eq!(
+            (restored.scale(), restored.label().as_str()),
+            (0.8, "pinned at 0.80")
+        );
+        let flag = crate::args::parse_launch_args(["--render-scale=0.6".to_string()]).render_scale;
+        assert_eq!(repro_render_scale(flag, &pose).scale(), 0.6);
+    }
+
+    /// Final review Minor 3 (ledger L380): neither rung of the quality ladder exists on the
+    /// globe, so a globe shot records no noise and no render scale (it recorded the globe's
+    /// `Some(1.0)` and full detail), and a globe repro leaves both dynamic, an older globe
+    /// sidecar that recorded them included. A region shot still records and pins both.
+    #[test]
+    fn a_globe_shot_records_and_pins_neither_rung_of_the_ladder() {
+        let noise = NoiseShot {
+            mode: "adaptive".to_string(),
+            reduction: 0.0,
+        };
+        let globe = GlobeFlight::start(10.0, 20.0);
+        let inputs = |world: ShotWorld| ShotInputs {
+            place: match world {
+                ShotWorld::Globe => super::super::position::globe_place(&globe, 0.0, YearsBp(0.0)),
+                ShotWorld::Region => {
+                    let mut place = super::super::position::globe_place(&globe, 0.0, YearsBp(0.0));
+                    place.world = ShotWorld::Region;
+                    place
+                }
+            },
+            globe,
+            look_offset_deg: 0.0,
+            region: None,
+            camera: CameraShot::of(&Transform::IDENTITY),
+            utc: UtcTime::from_unix_millis(0),
+            build: "test",
+            session_id: "test",
+            noise: Some(noise.clone()),
+            render_scale: Some(1.0),
+            window: WindowShot {
+                width: 1280,
+                height: 720,
+                scale_factor: 1.0,
+            },
+        };
+        let on_globe = shot_pose(inputs(ShotWorld::Globe));
+        assert_eq!((&on_globe.noise, on_globe.render_scale), (&None, None));
+        let in_region = shot_pose(inputs(ShotWorld::Region));
+        assert_eq!(in_region.noise.as_ref(), Some(&noise));
+        assert_eq!(in_region.render_scale, Some(1.0));
+
+        // An older globe sidecar that recorded both: the repro still adapts.
+        let old_globe = ShotPose {
+            world: ShotWorld::Globe,
+            noise: Some(noise.clone()),
+            render_scale: Some(1.0),
+            ..region_pose()
+        };
+        assert_eq!(
+            repro_noise(NoiseMode::Adaptive, &old_globe).label(),
+            "adaptive"
+        );
+        assert_eq!(repro_render_scale(None, &old_globe).label(), "dynamic");
+        // Flags still pin on the globe.
+        assert_eq!(repro_noise(NoiseMode::Simple, &old_globe).reduction(), 1.0);
+        let flag = crate::args::parse_launch_args(["--render-scale=0.6".to_string()]).render_scale;
+        assert_eq!(repro_render_scale(flag, &old_globe).scale(), 0.6);
+        // A region repro pins the shot's own.
+        let region = ShotPose {
+            world: ShotWorld::Region,
+            ..old_globe
+        };
+        assert_eq!(
+            repro_noise(NoiseMode::Adaptive, &region).label(),
+            "full (pinned)"
+        );
+        assert_eq!(repro_render_scale(None, &region).label(), "pinned at 1.00");
     }
 
     #[test]
@@ -1558,7 +1853,7 @@ mod tests {
             }
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyW);
+                .press(KeyCode::ArrowRight);
             app.update();
             assert!(matches!(
                 app.world().resource::<Navigation>().phase,
@@ -1586,7 +1881,6 @@ mod tests {
                         strafe: 0.0,
                         turn_rad: 0.05,
                         climb: 0.0,
-                        boost: false,
                         dt_s: STEP.as_secs_f64(),
                     },
                 );
@@ -1616,6 +1910,8 @@ mod tests {
                 utc: UtcTime::from_unix_millis(0),
                 build: "test",
                 session_id: "test",
+                noise: None,
+                render_scale: None,
                 window: WindowShot {
                     width: 1280,
                     height: 720,
@@ -1672,7 +1968,7 @@ mod tests {
             assert!(app.world().get_resource::<HeldCamera>().is_some());
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyW);
+                .press(KeyCode::ArrowRight);
             app.update();
             assert!(app.world().get_resource::<HeldCamera>().is_none());
         }

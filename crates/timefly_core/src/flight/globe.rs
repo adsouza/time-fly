@@ -10,8 +10,6 @@ use crate::globe::EARTH_RADIUS_KM;
 
 /// Speed in altitudes per second, as in the regions (`SPEED_PER_M_AGL`).
 pub const SPEED_PER_ALTITUDE: f64 = 0.8;
-/// Boost multiplier, as in the regions.
-pub const BOOST: f64 = 4.0;
 /// The flight floor at the terrain handoff.
 pub const GLOBE_MIN_ALTITUDE_KM: f64 = DIVE_ALTITUDE_KM;
 
@@ -51,15 +49,16 @@ impl GlobeFlight {
     }
 }
 
-/// One frame of input. Axes are in `-1..=1`; `turn_rad` already includes drag and is positive to
-/// the left, as `yaw` is in the regions.
+/// One frame of input. `forward`, `strafe` and `climb` are multiples of [`globe_speed_km_s`]'s
+/// plain (1x) speed: the horizontal speed is the larger of `|forward|` and `|strafe|` along the
+/// normalised direction, and the vertical speed is `climb`, independent of it. `turn_rad`
+/// already includes drag and is positive to the left, as `yaw` is in the regions.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct GlobeInput {
     pub forward: f64,
     pub strafe: f64,
     pub turn_rad: f64,
     pub climb: f64,
-    pub boost: bool,
     pub dt_s: f64,
 }
 
@@ -71,12 +70,19 @@ fn rotate(v: DVec3, axis: DVec3, angle: f64) -> DVec3 {
 
 /// Advances the fly one frame: turn about up, then travel along the great circle toward the
 /// input direction, carrying the heading with it and re-orthonormalising it.
-/// The globe's flight speed (km/s) at `altitude_km`, along the ground and climbing alike:
-/// [`SPEED_PER_ALTITUDE`] × the altitude (× [`BOOST`] when boosted), with the ground track's
-/// angular speed capped at `GLOBE_MAX_TURN_DEG_PER_S`.
-pub fn globe_speed_km_s(altitude_km: f64, boost: bool) -> f64 {
-    let speed = SPEED_PER_ALTITUDE * altitude_km * if boost { BOOST } else { 1.0 };
+/// The globe's flight speed (km/s) at `altitude_km` at `multiple` times the plain speed:
+/// [`SPEED_PER_ALTITUDE`] × the altitude × `multiple`, with the ground track's angular speed
+/// capped at `GLOBE_MAX_TURN_DEG_PER_S`.
+pub fn globe_speed_km_s(altitude_km: f64, multiple: f64) -> f64 {
+    let speed = SPEED_PER_ALTITUDE * altitude_km * multiple;
     speed.min(GLOBE_MAX_TURN_DEG_PER_S.to_radians() * (EARTH_RADIUS_KM + altitude_km))
+}
+
+/// The largest cruise multiple the ground track's angular cap lets through at `altitude_km`:
+/// the cap over the plain speed. Above it a higher multiple flies no faster.
+pub fn globe_max_cruise_multiple(altitude_km: f64) -> f64 {
+    GLOBE_MAX_TURN_DEG_PER_S.to_radians() * (EARTH_RADIUS_KM + altitude_km)
+        / (SPEED_PER_ALTITUDE * altitude_km)
 }
 
 pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
@@ -86,13 +92,12 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
     let heading = (turned - up * up.dot(turned)).normalize();
     let right = heading.cross(up);
 
-    let speed = globe_speed_km_s(state.altitude_km, input.boost);
     let radius = EARTH_RADIUS_KM + state.altitude_km;
 
-    let mut wish = heading * input.forward + right * input.strafe;
-    if wish.length() > 1.0 {
-        wish = wish.normalize();
-    }
+    // The ground speed is the larger of the two horizontal multiples, along their direction.
+    let wish = heading * input.forward + right * input.strafe;
+    let multiple = input.forward.abs().max(input.strafe.abs());
+    let speed = globe_speed_km_s(state.altitude_km, multiple);
     let mut out = GlobeFlight {
         dir,
         heading,
@@ -101,7 +106,7 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
     let amount = wish.length();
     if amount > 1e-12 && input.dt_s > 0.0 {
         let along = wish / amount;
-        let angle = amount * speed * input.dt_s / radius;
+        let angle = speed * input.dt_s / radius;
         let axis = dir.cross(along).normalize();
         let new_dir = rotate(dir, axis, angle).normalize();
         let carried = rotate(heading, axis, angle);
@@ -109,7 +114,10 @@ pub fn globe_fly_step(state: GlobeFlight, input: GlobeInput) -> GlobeFlight {
         out.dir = new_dir;
         out.heading = new_heading.normalize();
     }
-    out.altitude_km = (state.altitude_km + input.climb * speed * input.dt_s)
+    // The vertical speed is its own multiple of the plain speed, whatever the cruise (ruling
+    // F1-R1: a fast descent is never slowed by forward input).
+    let climb_speed = globe_speed_km_s(state.altitude_km, 1.0);
+    out.altitude_km = (state.altitude_km + input.climb * climb_speed * input.dt_s)
         .clamp(GLOBE_MIN_ALTITUDE_KM, GLOBE_MAX_ALTITUDE_KM);
     out
 }
@@ -139,13 +147,12 @@ mod tests {
         geo_to_latlon(render_to_geo(RenderDir(s.dir))).0
     }
 
-    fn fwd(dt_s: f64, boost: bool) -> GlobeInput {
+    fn fwd(dt_s: f64, multiple: f64) -> GlobeInput {
         GlobeInput {
-            forward: 1.0,
+            forward: multiple,
             strafe: 0.0,
             turn_rad: 0.0,
             climb: 0.0,
-            boost,
             dt_s,
         }
     }
@@ -156,7 +163,7 @@ mod tests {
         let mut max_lat = lat(&s);
         let mut prev = s.heading;
         for _ in 0..200 {
-            s = globe_fly_step(s, fwd(DT, false));
+            s = globe_fly_step(s, fwd(DT, 1.0));
             assert!(s.heading.dot(prev) > 0.99, "heading flipped");
             assert!((s.dir.length() - 1.0).abs() < 1e-9);
             assert!(s.heading.dot(s.dir).abs() < 1e-9);
@@ -171,7 +178,7 @@ mod tests {
     #[test]
     fn forward_moves_along_the_heading_and_keeps_altitude() {
         let s0 = GlobeFlight::start(10.0, 20.0);
-        let s1 = globe_fly_step(s0, fwd(DT, false));
+        let s1 = globe_fly_step(s0, fwd(DT, 1.0));
         let step = s1.dir - s0.dir;
         assert!(step.length() > 0.0);
         assert!(step.normalize().dot(s0.heading) > 0.999);
@@ -185,7 +192,7 @@ mod tests {
         s.altitude_km = GLOBE_MAX_ALTITUDE_KM;
         let start = s.dir;
         for _ in 0..60 {
-            s = globe_fly_step(s, fwd(DT, true));
+            s = globe_fly_step(s, fwd(DT, 4.0));
         }
         let angle = start.dot(s.dir).clamp(-1.0, 1.0).acos().to_degrees();
         assert!(angle <= 30.0 + 1e-6, "{angle}");
@@ -197,12 +204,74 @@ mod tests {
         let travelled = |alt: f64| {
             let mut s = GlobeFlight::start(0.0, 0.0);
             s.altitude_km = alt;
-            let s1 = globe_fly_step(s, fwd(0.01, false));
+            let s1 = globe_fly_step(s, fwd(0.01, 1.0));
             s1.dir.dot(s.dir).acos() * (EARTH_RADIUS_KM + alt)
         };
         let (lo, hi) = (2_000.0, 4_000.0);
         assert!((travelled(lo) - 0.8 * lo * 0.01).abs() < 1e-6);
         assert!((travelled(hi) / travelled(lo) - 2.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn globe_speed_takes_a_multiple_under_the_cap() {
+        assert_eq!(globe_speed_km_s(2000.0, 1.0), 1600.0);
+        let cap = 30.0_f64.to_radians() * (EARTH_RADIUS_KM + 2000.0);
+        assert!((cap - 4383.3).abs() < 0.5, "{cap}");
+        assert_eq!(globe_speed_km_s(2000.0, 4.0), cap);
+        let near = |a: f64, b: f64| (a - b).abs() < 1e-3;
+        assert!(near(globe_max_cruise_multiple(2000.0), 2.7394));
+        assert!(near(
+            globe_max_cruise_multiple(GLOBE_MAX_ALTITUDE_KM),
+            1.2066
+        ));
+        // Past the multiple the cap allows, a higher one flies no faster.
+        let m = globe_max_cruise_multiple(2000.0);
+        assert!(near(globe_speed_km_s(2000.0, m), cap));
+        assert!(near(globe_speed_km_s(2000.0, m + 1.0), cap));
+    }
+
+    #[test]
+    fn globe_climb_is_its_multiple_of_the_plain_speed() {
+        // A -4 climb descends at 4x the plain speed, whatever the forward multiple, even where
+        // the ground track's cap holds the forward speed back (ruling F1-R1).
+        for alt in [3_000.0, GLOBE_MAX_ALTITUDE_KM] {
+            let mut s = GlobeFlight::start(0.0, 0.0);
+            s.altitude_km = alt;
+            let drop = |forward: f64| {
+                let input = GlobeInput {
+                    forward,
+                    strafe: 0.0,
+                    turn_rad: 0.0,
+                    climb: -4.0,
+                    dt_s: 0.01,
+                };
+                alt - globe_fly_step(s, input).altitude_km
+            };
+            let want = 4.0 * globe_speed_km_s(alt, 1.0) * 0.01;
+            for forward in [0.0, 1.0, 4.0, -1.0] {
+                assert!((drop(forward) - want).abs() < 1e-9, "{alt} km, {forward}");
+            }
+        }
+    }
+
+    #[test]
+    fn strafe_with_forward_is_no_faster_than_the_larger() {
+        let s = GlobeFlight::start(0.0, 0.0);
+        let travelled = |forward: f64, strafe: f64| {
+            let input = GlobeInput {
+                forward,
+                strafe,
+                turn_rad: 0.0,
+                climb: 0.0,
+                dt_s: 0.01,
+            };
+            let t = globe_fly_step(s, input);
+            s.dir.dot(t.dir).clamp(-1.0, 1.0).acos() * (EARTH_RADIUS_KM + s.altitude_km)
+        };
+        let one = travelled(1.0, 0.0);
+        assert!((travelled(1.0, 1.0) - one).abs() < 1e-9);
+        assert!((travelled(4.0, 1.0) - travelled(4.0, 0.0)).abs() < 1e-9);
+        assert!((travelled(0.5, 1.0) - one).abs() < 1e-9);
     }
 
     #[test]
@@ -213,7 +282,6 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.0,
             climb: 1.0,
-            boost: false,
             dt_s: 1.0,
         };
         assert_eq!(globe_fly_step(s, up).altitude_km, GLOBE_MAX_ALTITUDE_KM);
@@ -230,7 +298,6 @@ mod tests {
             strafe: 0.0,
             turn_rad: 0.1,
             climb: 0.0,
-            boost: false,
             dt_s: DT,
         };
         let t = globe_fly_step(s, input);

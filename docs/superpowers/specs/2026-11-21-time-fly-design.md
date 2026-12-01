@@ -9,7 +9,7 @@ Lines marked *(call)* are decisions I made that the owner hasn't explicitly conf
 
 ## 1. Intent
 
-Time Fly is a calm, single-player 3D wandering game about Earth's history. You are a tiny creature that can't change anything. You fly through the air and swim through water, across the whole planet and back through deep time. You can descend from orbit to a region, then to a local landscape, and at chosen places into a city street. A time slider moves the world through snapshots of the past, spaced further apart the further back they go.
+Time Fly is a calm, single-player 3D wandering game about Earth's history. You are a tiny creature that can't change anything. You fly through the air and swim through water, across the whole planet and back through deep time. You can descend from orbit to a region, on down to its grass and trees, and at chosen places into a city street. A time slider moves the world through snapshots of the past, spaced further apart the further back they go.
 
 **Why it exists:** to let people *feel* the scale of Earth's history (continents drifting, ice advancing, the first cities) through wandering rather than reading. Accuracy is "within reason": the big-picture facts are real, the close-up detail is plausible generated content, and it has to be fun to be in.
 
@@ -65,12 +65,13 @@ Time Fly is a calm, single-player 3D wandering game about Earth's history. You a
 
 ```
 Globe  (whole planet; era-specific continents, ice, sea level)
- └─ Region  ~300 km square   (call)       CDLOD terrain
-     └─ Local  ~4 km square  (call)       CDLOD + close-up 3D voxel detail
-         └─ Street  ~0.5 km  (call)       CDLOD ground + building kits; only at chosen sites and eras
+ └─ Region  ~300 km square   (call)       CDLOD terrain; close-up ground, plants and boulders near the fly
+     └─ Street  ~0.5 km      (call)       CDLOD ground + building kits; only at chosen sites and eras
 ```
 
-Level sizes are chosen so f32 world coordinates stay precise inside every world *(call)*.
+The Local level is gone: a region's own close-up detail (§7.3) replaces it, and street sites hang off the region. There is no region ↔ local transition and no local ↔ local hop *(owner, 2026-11-27, approach B: `docs/superpowers/specs/2026-11-27-milestone-4-close-up-vegetation-design.md` §3)*. The voxel tier and underwater attach to the region's close-up detail when they are built.
+
+Level sizes are chosen so f32 world coordinates stay precise inside every world *(call)*. At grass height f32 is not enough for a region: it resolves only 1.6 cm at a region's edge, against a 3.3 cm-per-frame step in grass height. M4 therefore adds a floating render origin and f64 fly positions (M4 plan ruling R4).
 
 ### 5.2 A world is a function
 
@@ -108,7 +109,7 @@ The slider maps **log(years before present)** to position, with an offset so pre
 ### 6.2 Slider behaviour by level
 
 - **Globe:** continuous. Dragging animates plate motion, and ice sheets and sea level animate too (§7.1).
-- **Region, local and street:** the slider snaps to the nearest snapshot. Changing snapshot regenerates the current world for the new era and crossfades to it (about 1 s). The creature keeps its **crust position** (§5.2) and its height above ground.
+- **Region and street:** the slider snaps to the nearest snapshot. Changing snapshot regenerates the current world for the new era and crossfades to it (about 1 s). The creature keeps its **crust position** (§5.2) and its height above ground.
 - **A place that doesn't exist in that era** (a street world at a site with no city in that era): the creature is lifted, using the same zoom used for exiting a world, to the nearest ancestor level that does exist.
 
 ### 6.3 What the era controls
@@ -147,18 +148,24 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 - The height source is the world generator, sampled into a height texture per world on load (GPU compute or task pool), then streamed in as detail is needed.
 - Beyond the world's edge, the outer CDLOD rings continue **to the horizon at a coarser resolution, from the same generator** (the region's apron), so the land never ends at the edge. The parent world itself is not drawn past the edge: under the M3 design's approach A, only the region is drawn below the cloud *(owner, 2026-11-24; `docs/superpowers/specs/2026-11-24-milestone-3-zoom-and-swap-design.md` §1.1 item 6, §4; see §11.2)*.
 
-### 7.3 Local: CDLOD + close-up 3D detail
+### 7.3 Close-up detail: CDLOD + plants and boulders (replaces Local)
 
-- Region-style CDLOD, plus the owner's `voxel_surface_nets.wesl` inside a sliding window (~128–256 m) around the creature, for cliffs, overhangs, arches, reefs and seafloor.
-- Fixes:
+*(Owner, 2026-11-27: the Local level is dropped; M4 builds this tier inside the region. Design: `docs/superpowers/specs/2026-11-27-milestone-4-close-up-vegetation-design.md`.)*
+
+- **Ground.** Region CDLOD continues down to about 0.29 m quads at the fly: 20 levels of 16-quad patches, the finest added levels selected only by height above the ground, so high flight selects what it did before. Detail relief and close-range colour come from the shared noise in the shader, with a CPU twin that collision, camera clearance and plant seating read. The relief fades to zero within a margin of drawn water and never moves a coastline (§5.3). It is anchored to the region's finest-cell lattice rather than the crust, so overlapping regions draw different bumps at one point; only one region is drawn at a time (M4 plan ruling R1, a departure from §5.2's crust-space lattice for detail relief only).
+- **Plants and boulders.** Era- and climate-right plants (trees, shrubs, ground plants, cacti, clubmosses and the Carboniferous kinds) and boulders are placed on a lattice anchored to the era frame, so overlapping regions agree, and seated on the drawn ground. Distant trees thin by distance with a dithered fade (never a disc or a tile edge). The web draws a lighter tier with its own ranges, caps and a 1.5 ms per-frame placement budget.
+- **Depth prepass** *(M4 Task 13c, ruling R13-4)*: the region camera runs a depth prepass with the plants as its only occupants, so foliage shades each pixel once. It costs a fixed 0.4–1.0 ms at sparse sites and saves 1.7–7.5 ms in dense canopy (Amazon, 20–100 m); the owner kept it, to be judged on the shown-window benches *(owner, 2026-11-30, ruling R13c-5)*.
+- **Noise and render-scale ladder** *(owner, 2026-11-30, M4 Task 13d)*: when the frame misses its budget the terrain's paint noise simplifies first, then the 3D scene's resolution drops in 0.05 steps to a floor of 0.5. The scaled scene is stretched to the window by a second camera, with the UI at full resolution. Both are keyed on the frame budget. On the web the noise starts simplifying below 28 fps *(owner, 2026-11-30)*. The HUD shows "Simplified noise" and "Render scale NN%", with "(pinned)" when `--noise=` or `--render-scale=` fixes them.
+- **Voxel tier.** The owner's `voxel_surface_nets.wesl` attaches to this close-up detail later, inside a sliding window (~128–256 m) around the creature, for cliffs, overhangs, arches, reefs and seafloor. Its fixes still apply:
   - Replace the placeholder `sample_macro_height` with the real generator height.
   - Make the voxel blend edge and the CDLOD surface agree. Hardware texture filtering and hand-written bilinear filtering differ slightly, so either sample identically on both sides or overlap within the blend margin.
   - Clamp the indirect draw counts to buffer capacity when the atomic counters overflow.
 - Voxel dispatch is skipped in flat terrain and in street-site footprints.
-- This is the last tier to build (§14). Local worlds work without it.
+- The voxel tier is the last tier to build (§14). The close-up detail works without it.
 
 ### 7.4 Street: chosen sites only
 
+- A street site hangs off the region that holds it (§5.1): it is entered from the region's close-up detail (§11.2), with no level between them.
 - Ground is CDLOD, flattened and graded along streets and block footprints.
 - Buildings are assembled by a deterministic grammar or WFC generator from **modular kits** (wall bays, windows, cornices, roofs, doors, street furniture). Each kit is specific to a **culture and era**: a Uruk mud-brick kit, a Roman insula kit, and so on. Shared mesh and material handles enable automatic batching.
 - **Discrete LOD** per kit piece through `VisibilityRange` with dithered transitions.
@@ -237,22 +244,25 @@ The source is `Chronology of global human civilizations - Sheet1.csv`. Columns a
 
 ### 11.1 Creature and camera
 
-- One small winged creature, **hummingbird or dragonfly scale (5–10 cm)**, cruising about 1–20 m above the ground in local and street worlds. It fits through windows. It flies in air and swims underwater (it tucks its wings and changes how it moves). Exact design is an art task *(call)*.
+- One small winged creature, **hummingbird or dragonfly scale (5–10 cm)**, cruising about 1–20 m above the ground in a region's close-up detail (§7.3) and in street worlds. It fits through windows. It flies in air and swims underwater (it tucks its wings and changes how it moves). Exact design is an art task *(call)*.
 - **This scale sets the detail budget:** finest ground detail around 0.25–0.5 m, grass as painterly clumps or cards rather than individual blades, collision radius around 0.1 m, and a camera near plane to match. The builder sizes the CDLOD spacing, voxel size and vegetation density from these numbers.
 - Third-person chase camera, slightly behind and above, so the world fills the frame *(call)*.
 - Flight speed scales with level so every level feels quick to cross *(call)*.
 - **Controls** *(call)*: keyboard and mouse, plus gamepad. Steer, climb and descend, boost. The slider is on screen and also bound to keys or shoulder buttons.
-- **Collision avoidance:** the creature never clips through terrain or buildings. On the globe and in region worlds it uses CPU height queries from the generator. In local and street worlds it uses avian3d shape casts against colliders kept only within ~50 m. There is no full-world collider, and nothing is simulated physically beyond movement and drag.
+- **Collision avoidance:** the creature never clips through terrain or buildings. On the globe and in region worlds it uses CPU height queries from the generator (the drawn ground, detail relief included). Against trunks and boulders in a region, and against buildings in street worlds, it uses a hand-rolled swept sphere against the colliders of instances within ~50 m, inside the fly's own step, not avian3d shape casts *(owner, 2026-11-27, M4 design §8 A3)*. There is no full-world collider, and nothing is simulated physically beyond movement and drag.
+- **Low flight** *(M4)*: the fly's clearance is 0.5 m above the drawn ground (`FLY_CLEARANCE_M`; navigation's own floors stay at 150 m as `NAV_FLOOR_M`), and its minimum speed is 2 m/s. Below about 30 m it eases to its true size, with the chase camera about 1 m behind it at grass height. The camera keeps clear of trunks and boulders by a swept spring arm, and foliage between camera and fly dithers out.
+- **Obstacles bounce** *(owner, 2026-11-28, M4 design §8 A6)*: flown into a trunk or boulder the fly bounces off instead of stopping, once per push; glancing touches slide. Each bounce sends a `FlyBumped` event for the sound milestone; M4 plays no sound.
+- **Fast descent** *(owner, 2026-11-29, "boost plus existing descend key")*: `Shift` with a descend key multiplies the descent by the boost, in a region and on the globe. A hop's return from 60 km now takes about 4.6 s instead of about 15 s.
 
 ### 11.2 Zoom-and-swap
 
 Moving between levels uses altitude, with no menu *(call)*:
-- **Down:** descending below a level's dive altitude centres a child world under the creature. When entering a child from the continuously timed globe, snap to the child's target snapshot before resolving its location (§5.2). The creature passes through a cloud: it gathers as the creature descends, the swap happens on a frame where the cloud is fully opaque, and the child emerges below it. *(Owner, 2026-11-24, M3: replaces the zoom and crossfade.)* The globe's relief flattens as the creature descends, so the land just above the cloud matches the child below it.
-- **One world at a time:** below the cloud only the child is drawn. The parent is not visible past the child's edge *(owner, 2026-11-24, M3: this drops the earlier rule that the parent stays visible beyond the child)*.
-- **Street worlds:** chosen sites are softly marked in local worlds (a gentle glow or landmark silhouette, no UI icon *(call)*). Descending into one enters the street world.
+- **Down:** descending below the globe's dive altitude centres a region under the creature. When entering a region from the continuously timed globe, snap to the region's target snapshot before resolving its location (§5.2). The creature passes through a cloud: it gathers as the creature descends, the swap happens on a frame where the cloud is fully opaque, and the region emerges below it. **There is no region ↔ local transition** *(owner, 2026-11-27, M4 approach B)*: descending within a region simply reaches its close-up detail (§7.3), down to 0.5 m above the ground, with no cloud and no swap. *(Owner, 2026-11-24, M3: replaces the zoom and crossfade.)* The globe's relief flattens as the creature descends, so the land just above the cloud matches the region below it.
+- **One world at a time:** below the cloud only the region is drawn. The globe is not visible past the region's edge *(owner, 2026-11-24, M3: this drops the earlier rule that the parent stays visible beyond the child)*.
+- **Street worlds:** chosen sites are softly marked in the region's close-up detail (a gentle glow or landmark silhouette, no UI icon *(call)*). Descending into one enters the street world.
 - **Up:** climbing through a world's ceiling (a region's cloud base), or pressing `Backspace`, reverses the dive through the cloud and returns to the parent at the matching geographic spot and heading.
 - **Sideways and edges:** as the creature nears a region's border heading outward, the neighbouring region is preloaded. At the border the creature is lifted gently to about 60 km into cloud cover, the swap to the neighbour happens inside it, and the creature eases back down to its height above the ground. *(Owner, 2026-11-24, M3: replaces going up through the parent and back down, and the soft boundary that nudged the creature upward and out.)*
-- **Loading:** the child or neighbour generates during the transition. If it isn't ready, the creature holds inside the opaque cloud, still moving gently, never a loading screen or a frozen view *(call)*.
+- **Loading:** the region or neighbour generates during the transition. If it isn't ready, the creature holds inside the opaque cloud, still moving gently, never a loading screen or a frozen view *(call)*. A hold of more than 1.5 s (a dive, a snapshot change or a hop) shows one centred line in the "Descending..." caption's style, "Reconstructing the world as it was 21 thousand years ago…", with the age formatted as the slider formats it; it never shows on a quick dive, and there is no spinner or progress bar *(owner, 2026-11-28, M4 design §8 A7)*.
 
 ## 12. Chosen city sites
 
@@ -260,7 +270,7 @@ The initial candidates come from the CSV: Göbekli Tepe (~9400 BCE), Çatalhöy�
 
 The owner picks the final list and the first site at milestone 6. Until then, nothing depends on it.
 
-**Site layouts** are generated (grammar or WFC) around hand-placed landmarks and the main axes recorded by archaeology (for example, a site's main avenue), stored per site. They are not full archaeological reconstructions *(call)*. Each site is a (location, era range, kit) entry in a data file, so adding sites doesn't need code changes.
+**Site layouts** are generated (grammar or WFC) around hand-placed landmarks and the main axes recorded by archaeology (for example, a site's main avenue), stored per site. They are not full archaeological reconstructions *(call)*. Each site is a (location, era range, kit) entry in a data file, so adding sites doesn't need code changes. A site hangs off the region that holds it (§5.1), entered from the region's close-up detail (§11.2).
 
 ### 12.1 Generated small settlements
 
@@ -269,7 +279,7 @@ Beyond the chosen cities, natural worlds contain **generated settlements whereve
 - **Where:** population density and land use for the era (HYDE, ~10 ka to present) set how likely settlement is and how big. Before ~10 ka, the human-range map allows only small, sparse camps. Placement within a cell favours plausible spots: near fresh water, on gentle slopes, above flood level, on farmland or coast. The exact spots are generated, seeded from crust position, so they're plausible rather than archaeologically real *(call)*.
 - **What:** size follows the era and density: hunter-gatherer camps (shelters, hearth smoke), then hamlets, villages, and market towns up to a few hundred buildings. Anything bigger is a chosen city. Fields, paths and tracks connect them to the land-use layer.
 - **How they look:** built from **vernacular kits** chosen by region, era and climate (mud brick, timber, stone, thatch, hide, reed, and so on), with the CSV's region columns supplying the cultural region. These are parametric kits generated from a small set of forms and materials, not hand-modelled per culture *(call)*. They're simpler than chosen-city kits and use the same batching and distant-block merging.
-- **Where they live in the tree:** settlements are **features of local worlds, not separate street worlds**. At 5–10 cm scale the creature can already fly between houses inside a local world. They have **no interiors** *(call)*. If the owner later wants to enter a particular town, it can be promoted to a chosen site.
+- **Where they live in the tree:** settlements are **features of the region's close-up detail (§7.3), not separate street worlds**. At 5–10 cm scale the creature can already fly between houses inside a region. They have **no interiors** *(call)*. If the owner later wants to enter a particular town, it can be promoted to a chosen site.
 - **The era rule still holds:** no settlements where or when the data says nobody lived, and no towns before farming.
 
 ### 12.2 Ships and boats
@@ -279,7 +289,7 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 - **Data:** a hand-authored maritime presence table lists waters (polygons or sea lanes), an era range and allowed vessel types. Illustrative entries: Nile reed boats and early plank boats from ~4000 BCE, Mesopotamian river craft, Bronze Age Mediterranean galleys, Indian Ocean dhows, Austronesian and Polynesian voyaging canoes (rolling out across the Pacific roughly 1500 BCE to 1200 CE), Norse longships ~800–1100 CE, Chinese junks, European sailing ships from ~1500, steamships from ~1850, modern cargo ships and ferries. The table is data, so the owner can extend or correct it without code changes.
 - **Density:** follows settlement density and nearby chosen sites (§12.1, §12). Harbours and river towns get boats moored and under way; open sea lanes get occasional distant sails. No watercraft before the record supports them, and **no visible crew** (people stay non-visible, §2) *(call)*.
 - **Motion:** ships move slowly along generated routes between settlements or along the sea lanes. Position is a deterministic function of route and clock time, so nothing is saved *(call)*. They sit on the painterly water with simple bobbing, wakes and sail sway.
-- **Where they appear:** local and street worlds show ships as full models. Region worlds may show only distant sails or wakes near coasts *(call; the builder decides whether it's worth it at 300 km scale)*.
+- **Where they appear:** a region's close-up detail (§7.3) and street worlds show ships as full models near the creature. Seen from high over a region, they may show only as distant sails or wakes near coasts *(call; the builder decides whether it's worth it at 300 km scale)*.
 - **Models:** generated **parametric vessel kits** (hull form, length, sail rig, oars, colours) per vessel type, plus CC0 meshes where they fit, with discrete LODs and the usual batching.
 - **Creature:** ships get simple kinematic colliders only near the creature, so it flies around masts and sails, never through them.
 
@@ -293,7 +303,7 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 
 1. **Globe + slider:** plate-piece sphere, continuous drift, ice and sea level, painterly sky. Proves the data pipeline end to end.
 2. **Region worlds:** world generator, CDLOD fixes, painterly terrain, water, era vegetation palette.
-3. **Zoom-and-swap:** globe ↔ region and region ↔ region (M3). Region ↔ local moves to the local-worlds milestone, since local worlds don't exist before it *(builder's call, proposed in the M3 design §1.1 item 8; the owner did not object)*.
+3. **Zoom-and-swap:** globe ↔ region and region ↔ region (M3). Region ↔ local moved to the local-worlds milestone, since local worlds didn't exist before it *(builder's call, proposed in the M3 design §1.1 item 8; the owner did not object)*; M4 then dropped local worlds, so there is no region ↔ local transition (§5.1, §11.2).
    - Then **lakes and rivers** at region scale, from the generator's hydrology (§7.5): a milestone of their own between M3 and M4 *(owner, 2026-11-24)*. **Built, with open items** (2026-11-27; `docs/testing/rivers/`):
      - The reality check's Indus box fails its "every reference link has a game river" bar (74 of 84; the Shyok and the Arghandab are not in Natural Earth's rivers); the owner's call.
      - Chrome WebGPU (2026-11-27, the owner's run of `385bdfc` in Chrome 158): region bench and journey bench **PASS**; the continental pass 2.1–3.8 s per era (target ≤ 5 s); the deep eras' `sample` step runs past the 6 ms step goal (up to 17 ms, 39 ms at start-up), a follow-up.
@@ -301,8 +311,11 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
      - The native hop-memory gate (+64 MiB) now judges a hop against the flight before it *(owner, 2026-11-27: "Fix the hop-memory baseline")*. At the final HEAD hop memory passes in every run (worst +32.6, +30.5 and +41.5 MiB; a first hop the old baseline read at +68.9 MiB now reads −253.9). One of the two judged journey runs failed its Andes flight (uncapped p95 16.81 ms against 16.67), which a third run did not repeat; the owner's call.
 
      Follow-ups after it *(owner)*: a coastline mask for polders, lagoons and New Orleans; channel losses (the Nile reads about 5× its gauged flow at Aswan); a lake map re-baked from water surfaces; lacier white-water wakes; the drawn bank's kinks on narrow rivers; the render issues listed in `docs/testing/rivers/manual-checks.md` (the Andes valley steps and water slivers, Sri Lanka's short rivers, the Sichuan pit, the Volga's single-channel delta, Baikal's shore patches, Mega-Chad's speckled shore).
-4. **Local worlds:** CDLOD at fine scale with vegetation, entered from regions (region ↔ local), likely through the same cloud *(builder's call, not yet decided)*. Then the voxel close-up tier and underwater.
-5. **Captions, settlements and ships:** CSV import, captions, extra snapshots. Then generated settlements in local worlds, starting with one vernacular kit. Then ships, starting with one vessel type on one stretch of water.
+4. **Close-up ground and vegetation (M4):** the region's own close-up detail replaces local worlds *(owner, 2026-11-27, approach B; §5.1, §7.3)*. Then the voxel tier and underwater, attached to it. **Built, with open items** (2026-11-30; `docs/testing/m4/`):
+   - Built: CDLOD to 0.29 m quads, detail relief and close-range colour, era- and climate-right plants and boulders (ice-age Europe reads tundra or steppe), riparian ribbons, a 0.5 m fly with bounce-and-slide, a swept chase camera and a true-size dragonfly, a low-flight bench, and the depth prepass.
+   - Added by the owner during the build: bounce off obstacles (2026-11-28), the centred "Reconstructing the world as it was ..." line during long cloud holds (2026-11-28), a faster hop return and `Shift` fast descent (2026-11-29), and, on 2026-11-30, a dynamic render scale on one ladder with the terrain-noise simplification, embedded UI fonts (Atkinson Hyperlegible Next and Mono, and Source Serif 4 as "Time Fly Serif", for glyph coverage) and a web noise simplification below 28 fps.
+   - Open: the Amazon canopy at 20–100 m runs at 0.70–0.90 render scale on the M4 to hold 16.67 ms (0.80–0.85 at 40 m and 100 m in Task 14's re-measure; offscreen, display-paced; the prepass's fixed 0.4–1.0 ms at sparse sites is the executor's ruling R13c-3, awaiting the owner); the Sonoran dunes stay over budget at full noise; the native hop-memory gate and the journey memory cycles are judged on the owner's shown-window bench (ruling R13c-5, with a fallback of dropping the prepass's depth copy); the Chrome WebGPU run and the owner's visual pass (`docs/testing/m4/manual-checks.md`) are the owner's.
+5. **Captions, settlements and ships:** CSV import, captions, extra snapshots. Then generated settlements in the region's close-up detail, starting with one vernacular kit. Then ships, starting with one vessel type on one stretch of water.
 6. **First street site:** one kit, distant blocks, interiors. Then more sites.
 7. **Sound and polish.**
 
@@ -313,8 +326,9 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 - The generator is deterministic (same inputs, same outputs), and overlapping worlds agree where they overlap.
 - The Rust and WESL noise golden tests pass.
 - No cracks or T-junctions between CDLOD rings. No z-fighting at the voxel–terrain blend edge.
-- Collider count stays bounded no matter how big the world is.
+- Collider count stays bounded no matter how big the world is (M4: the swept test sees only instances within ~50 m, under a cap, in the densest forest).
 - Performance targets *(call)*: 60 fps at 1440p on a mid-range desktop GPU; 30+ fps (aiming for 60) in Chrome WebGPU on an M1-class laptop. The desktop target is measured on the Linux machine. Browser numbers from the development Mac (Apple M4) are provisional against the M1-class reference.
+- Low flight joins verification *(M4)*: the region bench gains a low-flight path (a skim at 2–20 m through boreal forest, rainforest, hot desert, alpine scree, a Carboniferous swamp and ice-age Europe), run native, with the owner's native shown-window run (hidden windows read wrong footprints and run uncapped), and in Chrome, with the existing frame-time and memory gates; the high-flight benches must not regress. Frame times that sit at the display's pace are judged by the GPU median. The bench and tour reports record the noise state and render scale (`--noise=full|simple`, `--render-scale=`). CPU and GPU ground agree to within float rounding at the finest LOD, and overlapping regions grow identical plants. The embedded UI fonts have a glyph-coverage test, so no label draws a missing-glyph box.
 - Crash flow: a forced panic and a forced abort each lead to the next-run notice pointing at the right log, on native and (panic only) on the web.
 - For the globe milestone, verify the full bake. Record cold-load time to the first interactive globe frame, transferred bytes, decoded texture bytes, peak client memory, and frame times during a full-range scrub.
 

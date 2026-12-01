@@ -840,9 +840,10 @@ fn bound_dune_tilt(base: vec2<f32>, dune: vec2<f32>) -> vec2<f32> {
 }
 
 // Distance to the nearest triangle edge in pixels: grid lines and the (i, j)-(i+1, j+1) diagonal.
-fn edge_pixels(grid: vec2<f32>) -> f32 {
+// `grid_width` is `fwidth(grid)`, taken by the caller before any per-pixel branch.
+fn edge_pixels(grid: vec2<f32>, grid_width: vec2<f32>) -> f32 {
     let f = fract(grid);
-    let w = max(fwidth(grid), vec2<f32>(1e-6));
+    let w = max(grid_width, vec2<f32>(1e-6));
     let along = min(f, vec2<f32>(1.0) - f) / w;
     let diagonal = abs(f.x - f.y) / max(length(w), 1e-6);
     return min(min(along.x, along.y), diagonal);
@@ -871,6 +872,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // Take derivatives before the per-pixel branch so all lanes in a quad participate.
     let quad = params.lattice.x;
     let footprint = length(fwidth(in.cells)) * quad;
+    let grid_width = fwidth(in.grid);
     @if(DISTANCE_FOG)
     if !wireframe && use_fog_only(fog_world) {
         // Reuse the main pass's fog (including sun scattering and its shadows) and tonemapping.
@@ -958,7 +960,7 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     pbr_input.world_position = vec4<f32>(fog_world, 1.0);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     if wireframe {
-        let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid));
+        let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid, grid_width));
         out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.02, 0.02, 0.03), line * 0.85), out.color.a);
     }
     return out;

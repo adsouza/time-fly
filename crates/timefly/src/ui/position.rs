@@ -16,9 +16,7 @@
 //! Nothing here allocates per frame: the texts are rebuilt into reused buffers and written only
 //! when they change, and the rose's marks move only when the whole-degree heading changes.
 //!
-//! The UI font (Bevy's built-in Fira Mono subset) is ASCII only, so a `°` would draw as a
-//! missing-glyph box: [`DegreeText`] splits a text at its degree signs and draws each as a
-//! small ring between the pieces.
+//! The `°` is an ordinary character of the UI font (`super::fonts`).
 
 use std::time::Duration;
 
@@ -36,6 +34,8 @@ use timefly_core::worldgen::generate::RegionSpec;
 
 use super::TEXT_COLOR;
 use super::altitude::{Altitude, FlyAltitude, HudColumn, spawn_altitude};
+use super::fonts::FontRole;
+use super::throttle::{ThrottleKind, spawn_throttle_line};
 use crate::fly_camera::{FlyState, FlySystems, chase_look_pitch_deg};
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
 use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
@@ -140,91 +140,15 @@ pub fn write_readout(out: &mut String, place: &Place) {
 #[derive(Component)]
 struct PositionText;
 
-/// A row showing a text with degree signs: its text pieces, in order, with a small ring drawn
-/// between each two (the UI font has no `°`).
-#[derive(Component)]
-pub struct DegreeText(Vec<Entity>);
-
-impl DegreeText {
-    /// Shows `text`, split at its `°`s; extra pieces are emptied. Writes only pieces that
-    /// changed (no allocation once the pieces have grown to their widest).
-    fn set(&self, text: &str, pieces: &mut Query<&mut Text>) {
-        let mut parts = text.split('°');
-        for &entity in &self.0 {
-            let part = parts.next().unwrap_or("");
-            if let Ok(mut piece) = pieces.get_mut(entity)
-                && piece.0 != part
-            {
-                piece.0.clear();
-                piece.0.push_str(part);
-            }
-        }
-    }
-
-    /// The text shown, with its degree signs.
-    pub fn text(&self, world: &World) -> String {
-        let pieces: Vec<&str> = self
-            .0
-            .iter()
-            .filter_map(|&e| world.get::<Text>(e).map(|t| t.0.as_str()))
-            .collect();
-        pieces.join("°")
-    }
-}
-
-/// Spawns a [`DegreeText`] row of `degrees` degree signs in `font_size` text of `color`.
-fn spawn_degree_text(
-    commands: &mut Commands,
-    degrees: usize,
-    font_size: f32,
-    color: Color,
-) -> (Entity, DegreeText) {
-    let ring = font_size * 0.32;
-    let mut pieces = Vec::with_capacity(degrees + 1);
-    let row = commands
-        .spawn((
-            Node {
-                flex_direction: FlexDirection::Row,
-                align_items: AlignItems::FlexStart,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ))
-        .with_children(|row| {
-            for i in 0..=degrees {
-                pieces.push(
-                    row.spawn((
-                        Text::default(),
-                        TextFont::from_font_size(font_size),
-                        TextColor(color),
-                        TextLayout::no_wrap(),
-                        Pickable::IGNORE,
-                    ))
-                    .id(),
-                );
-                if i < degrees {
-                    row.spawn((
-                        Node {
-                            width: px(ring),
-                            height: px(ring),
-                            margin: UiRect {
-                                left: px(1),
-                                right: px(1),
-                                top: px(font_size * 0.2),
-                                ..default()
-                            },
-                            border: UiRect::all(px(1)),
-                            border_radius: BorderRadius::MAX,
-                            ..default()
-                        },
-                        BorderColor::all(color),
-                        Pickable::IGNORE,
-                    ));
-                }
-            }
-        })
-        .id();
-    (row, DegreeText(pieces))
+/// One line of readout text in the UI font at `font_size` in `color`.
+fn readout_text(font_size: f32, color: Color) -> impl Bundle {
+    (
+        Text::default(),
+        FontRole::Ui.text_font(font_size),
+        TextColor(color),
+        TextLayout::no_wrap(),
+        Pickable::IGNORE,
+    )
 }
 
 /// The rose's row: the rose and its label.
@@ -274,22 +198,24 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
             Pickable::IGNORE,
             children![(
                 Text::new(letter),
-                TextFont::from_font_size(10.0),
+                FontRole::UiBold.text_font(10.0),
                 TextColor(color),
                 TextLayout::no_wrap(),
                 Pickable::IGNORE,
             )],
         )
     };
-    let (readout, pieces) = spawn_degree_text(&mut commands, 2, 14.0, TEXT_COLOR.with_alpha(0.75));
-    commands.entity(readout).insert((
-        Name::new("Position readout"),
-        PositionText,
-        pieces,
-        Visibility::Hidden,
-    ));
-    let (label, pieces) = spawn_degree_text(&mut commands, 1, 13.0, TEXT_COLOR.with_alpha(0.75));
-    commands.entity(label).insert((HeadingText, pieces));
+    let readout = commands
+        .spawn((
+            Name::new("Position readout"),
+            PositionText,
+            Visibility::Hidden,
+            readout_text(14.0, TEXT_COLOR.with_alpha(0.75)),
+        ))
+        .id();
+    let label = commands
+        .spawn((HeadingText, readout_text(13.0, TEXT_COLOR.with_alpha(0.75))))
+        .id();
     let rose = commands
         .spawn((
             Name::new("Compass rose"),
@@ -338,7 +264,11 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
         })
         .add_child(label)
         .id();
-    commands.entity(*column).add_children(&[readout, rose]);
+    let cruise = spawn_throttle_line(&mut commands, ThrottleKind::Cruise);
+    let climb = spawn_throttle_line(&mut commands, ThrottleKind::Climb);
+    commands
+        .entity(*column)
+        .add_children(&[readout, cruise, climb, rose]);
 }
 
 /// Writes [`FlyPlace`] from whichever world shows the fly.
@@ -371,8 +301,7 @@ fn update_readout(
     time: Res<Time<Real>>,
     mut next_refresh: Local<Duration>,
     mut scratch: Local<String>,
-    mut readout: Single<(&DegreeText, &mut Visibility), With<PositionText>>,
-    mut pieces: Query<&mut Text>,
+    mut readout: Single<(&mut Text, &mut Visibility), With<PositionText>>,
 ) {
     let now = time.elapsed();
     if now < *next_refresh {
@@ -386,7 +315,7 @@ fn update_readout(
     };
     scratch.clear();
     write_readout(&mut scratch, &place);
-    text.set(&scratch, &mut pieces);
+    set_text(text, &scratch);
     visibility.set_if_neq(Visibility::Visible);
 }
 
@@ -397,8 +326,7 @@ fn update_rose(
     mut scratch: Local<String>,
     mut row: Single<&mut Visibility, With<RoseRow>>,
     mut marks: Query<(&RoseMark, &mut Node)>,
-    label: Single<&DegreeText, With<HeadingText>>,
-    mut pieces: Query<&mut Text>,
+    mut label: Single<&mut Text, With<HeadingText>>,
 ) {
     let Some(place) = place.0 else {
         row.set_if_neq(Visibility::Hidden);
@@ -427,7 +355,16 @@ fn update_rose(
     }
     scratch.clear();
     write_heading_label(&mut scratch, heading);
-    label.set(&scratch, &mut pieces);
+    set_text(&mut label, &scratch);
+}
+
+/// Writes `value` into `text` if it differs, reusing the text's buffer (a rewritten text
+/// lays out again).
+fn set_text(text: &mut Mut<Text>, value: &str) {
+    if text.0 != value {
+        text.0.clear();
+        text.0.push_str(value);
+    }
 }
 
 #[cfg(test)]
@@ -457,19 +394,19 @@ mod tests {
     fn readout(app: &mut App) -> (String, Visibility) {
         let world = app.world_mut();
         let (text, visibility) = world
-            .query_filtered::<(&DegreeText, &Visibility), With<PositionText>>()
+            .query_filtered::<(&Text, &Visibility), With<PositionText>>()
             .single(world)
             .unwrap();
-        (text.text(world), *visibility)
+        (text.0.clone(), *visibility)
     }
 
     fn heading(app: &mut App) -> String {
         let world = app.world_mut();
         let text = world
-            .query_filtered::<&DegreeText, With<HeadingText>>()
+            .query_filtered::<&Text, With<HeadingText>>()
             .single(world)
             .unwrap();
-        text.text(world)
+        text.0.clone()
     }
 
     /// The north mark's centre relative to the rose's centre (x right, y down).
@@ -526,6 +463,26 @@ mod tests {
         app.update();
         app.update();
         assert_eq!(readout(&mut app).1, Visibility::Hidden);
+    }
+
+    #[test]
+    fn the_marks_are_bold_and_the_readouts_use_the_ui_font() {
+        use crate::ui::fonts::{FontRole, font_of};
+        let mut app = hud_app();
+        for letter in ["N", "E", "S", "W"] {
+            assert_eq!(
+                font_of(&mut app, letter),
+                FontSource::Handle(FontRole::UiBold.handle()),
+                "{letter}"
+            );
+        }
+        let world = app.world_mut();
+        let fonts: Vec<FontSource> = world
+            .query_filtered::<&TextFont, Or<(With<PositionText>, With<HeadingText>)>>()
+            .iter(world)
+            .map(|f| f.font.clone())
+            .collect();
+        assert_eq!(fonts, vec![FontSource::Handle(FontRole::Ui.handle()); 2]);
     }
 
     #[test]

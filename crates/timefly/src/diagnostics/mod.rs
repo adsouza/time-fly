@@ -798,11 +798,11 @@ fn mark_first_frame(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// A `Shared` without files: `save_record` has no session directory to write to.
-    fn test_shared() -> Arc<Shared> {
+    pub(crate) fn test_shared() -> Arc<Shared> {
         Arc::new(Shared {
             args: LaunchArgs::default(),
             record: Mutex::new(SessionRecord {

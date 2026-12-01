@@ -174,6 +174,16 @@ mod tests {
     }
 
     #[test]
+    fn the_altitude_uses_the_ui_font() {
+        use crate::ui::fonts::FontRole;
+        let (app, entity) = overlay_app();
+        assert_eq!(
+            app.world().get::<TextFont>(entity).unwrap().font,
+            FontSource::Handle(FontRole::Ui.handle())
+        );
+    }
+
+    #[test]
     fn a_camera_alone_gives_no_altitude() {
         // Only a world that shows the fly gives a reading: an active globe camera with no fly
         // altitude (no globe flight) leaves the readout hidden.
