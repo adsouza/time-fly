@@ -16,6 +16,7 @@ use bevy::window::{CursorMoved, ExitCondition, PrimaryWindow, WindowEvent, Windo
 
 use super::*;
 use crate::flight_input::{FlightInputPlugin, FlightIntent};
+use crate::ui::bug_shot::{ShotPending, ShotToast, ToastText, ToastUiPlugin};
 use crate::ui::credits::CreditsOpen;
 use crate::ui::fonts::UiFontsPlugin;
 use crate::ui::position::{FlyPlace, Place, ShotWorld};
@@ -46,10 +47,15 @@ struct Fixture {
     app: App,
     window: Entity,
     width: u32,
+    height: u32,
 }
 
 impl Fixture {
     fn new(width: u32) -> Self {
+        Self::new_sized(width, HEIGHT)
+    }
+
+    fn new_sized(width: u32, height: u32) -> Self {
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
@@ -75,7 +81,12 @@ impl Fixture {
         .init_asset::<Mesh>()
         .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
         .add_plugins(UiFontsPlugin)
-        .add_plugins((crate::time::TimePlugin, SliderUiPlugin, KeyStripPlugin))
+        .add_plugins((
+            crate::time::TimePlugin,
+            SliderUiPlugin,
+            KeyStripPlugin,
+            ToastUiPlugin,
+        ))
         .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
         .insert_resource(FlyPlace(Some(place(World::Globe))))
         .insert_resource(MacKeys(false));
@@ -83,14 +94,19 @@ impl Fixture {
             .world_mut()
             .spawn((
                 Window {
-                    resolution: WindowResolution::new(width, HEIGHT),
+                    resolution: WindowResolution::new(width, height),
                     ..default()
                 },
                 PrimaryWindow,
             ))
             .id();
         app.world_mut().spawn((Camera2d, Camera::default()));
-        let mut fixture = Self { app, window, width };
+        let mut fixture = Self {
+            app,
+            window,
+            width,
+            height,
+        };
         fixture.resize(width);
         fixture.settle();
         fixture
@@ -104,12 +120,12 @@ impl Fixture {
             .get_mut::<Window>(self.window)
             .unwrap()
             .resolution
-            .set(width as f32, HEIGHT as f32);
+            .set(width as f32, self.height as f32);
         let mut cameras = world.query::<&mut Camera>();
         for mut camera in cameras.iter_mut(world) {
             camera.computed = ComputedCameraValues {
                 target_info: Some(RenderTargetInfo {
-                    physical_size: UVec2::new(width, HEIGHT),
+                    physical_size: UVec2::new(width, self.height),
                     scale_factor: 1.0,
                 }),
                 ..default()
@@ -750,19 +766,18 @@ fn the_hint_hides_where_the_strip_hides() {
 
 #[test]
 fn the_hint_sits_above_the_centre() {
-    for (width, height) in [(1280, 720), (700, 720)] {
-        let mut f = Fixture::new(width);
-        let _ = height;
+    for (width, height) in [(1280, 720), (700, 720), (1280, 600)] {
+        let mut f = Fixture::new_sized(width, height);
         f.drag_slider(true);
         f.run(15);
         let rect = f.rect_of::<TimeHint>();
         assert!(rect.height() > 0.0, "{rect:?} laid out");
         assert!(
-            rect.max.y < HEIGHT as f32 / 2.0,
+            rect.max.y < height as f32 / 2.0,
             "{rect:?} reaches the window's centre"
         );
         // Clear of the centred reconstruct line (40 % down) too.
-        assert!(rect.max.y <= HEIGHT as f32 * 0.4, "{rect:?} overlaps it");
+        assert!(rect.max.y <= height as f32 * 0.4, "{rect:?} overlaps it");
         assert!(
             (rect.center().x - width as f32 / 2.0).abs() < 1.0,
             "centred {rect:?}"
@@ -787,4 +802,87 @@ fn every_hint_node_ignores_the_pointer() {
         }
     }
     assert!(nodes > 6, "{nodes} nodes");
+}
+
+/// The path the toast names after a shot (long, so it spans the window).
+const TOAST_TEXT: &str = "Saved /Users/someone/Pictures/Time Fly/timefly_20261130-120000_46.500N_10.000E_2000m_h000_p10_0y_globe.png";
+
+impl Fixture {
+    /// Shows the toast now and lays it out.
+    fn show_toast(&mut self) {
+        let now = self.app.world().resource::<Time<Real>>().elapsed_secs_f64();
+        self.app
+            .world_mut()
+            .resource_mut::<ShotToast>()
+            .show(TOAST_TEXT.to_string(), now);
+        self.run(6);
+    }
+}
+
+/// F12 with the strip showing: the toast clears the strip, one row and two (bug shot toast
+/// vs the key strip, final review).
+#[test]
+fn the_toast_clears_the_strip_in_one_row_and_two() {
+    for width in [1280, 1000] {
+        let mut f = Fixture::new(width);
+        let strip_before = f.rect_of::<KeyStrip>();
+        f.show_toast();
+        let strip = f.rect_of::<KeyStrip>();
+        let toast = f.rect_of::<ToastText>();
+        let root = f.single::<KeyStrip>();
+        assert_eq!(
+            f.app.world().get::<Node>(root).unwrap().display,
+            Display::Flex
+        );
+        assert!(toast.height() > 0.0, "{toast:?} laid out");
+        assert!(
+            toast.intersect(strip).is_empty(),
+            "{width}: toast {toast:?} overlaps strip {strip:?} (before {strip_before:?})"
+        );
+        assert!(
+            toast.max.y <= strip.min.y,
+            "{width}: the toast is above the strip"
+        );
+        // The toast draws over the strip's layer, not under it.
+        let toast_root = f.single::<crate::ui::bug_shot::ToastRoot>();
+        assert!(
+            f.app
+                .world()
+                .get::<GlobalZIndex>(toast_root)
+                .is_some_and(|z| z.0 > 0),
+            "{width}: a global z-index above the strip"
+        );
+    }
+    // With the strip hidden the toast keeps its place above the slider.
+    let mut f = Fixture::new(1280);
+    f.app.insert_resource(NoKeyStrip);
+    f.show_toast();
+    let slider = f.rect_of::<SliderRoot>();
+    let toast = f.rect_of::<ToastText>();
+    assert!(toast.max.y <= slider.min.y, "{toast:?} over {slider:?}");
+}
+
+/// The strip hides while a bug shot is pending (so it is not in the picture) and returns
+/// after the capture.
+#[test]
+fn the_strip_hides_while_a_shot_is_pending() {
+    let mut f = Fixture::new(1280);
+    let display = |f: &mut Fixture| {
+        let strip = f.single::<KeyStrip>();
+        f.app.world().get::<Node>(strip).unwrap().display
+    };
+    assert_eq!(display(&mut f), Display::Flex);
+    let now = f.app.world().resource::<Time<Real>>().elapsed_secs_f64();
+    f.app.insert_resource(ShotPending(Some(now)));
+    f.run(3);
+    assert_eq!(display(&mut f), Display::None, "pending");
+    f.app.insert_resource(ShotPending(None));
+    f.run(3);
+    assert_eq!(display(&mut f), Display::Flex, "after the capture");
+    // A shot that never resolves gives up (as the toast does) and the strip returns.
+    f.app.insert_resource(ShotPending(Some(now)));
+    f.run(3);
+    assert_eq!(display(&mut f), Display::None);
+    f.run(300);
+    assert_eq!(display(&mut f), Display::Flex, "given up");
 }

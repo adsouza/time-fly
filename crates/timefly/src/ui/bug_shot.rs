@@ -48,6 +48,7 @@ use timefly_core::flight::position::{
 use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
 
+use super::key_strip::{KeyStrip, STRIP_GAP_PX};
 use super::position::{FlyPlace, Place, ShotWorld, update_fly_place};
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::clock::{LoadClock, add_load_clock};
@@ -538,17 +539,28 @@ pub struct LastShot {
 
 /// The toast's text and when it was shown (real seconds).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
-struct ShotToast {
+pub(super) struct ShotToast {
     text: String,
     shown_at: Option<f64>,
 }
 
 /// When the pending shot was requested (real seconds).
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
-struct ShotPending(Option<f64>);
+pub(super) struct ShotPending(pub(super) Option<f64>);
+
+impl ShotPending {
+    /// Whether a shot requested at some point is still unresolved at `now_s` (real seconds).
+    pub(super) fn active(&self, now_s: f64) -> bool {
+        self.0.is_some_and(|at| now_s - at < PENDING_GIVE_UP_S)
+    }
+}
 
 #[derive(Component)]
-struct ToastText;
+pub(super) struct ToastText;
+
+/// The toast's root node.
+#[derive(Component)]
+pub(super) struct ToastRoot;
 
 #[derive(Component)]
 struct ShotButton;
@@ -560,12 +572,23 @@ impl Plugin for BugShotPlugin {
         app.init_resource::<ShotFolder>()
             .init_resource::<ShotTarget>()
             .init_resource::<LastShot>()
-            .init_resource::<ShotToast>()
-            .init_resource::<ShotPending>()
+            .add_plugins(ToastUiPlugin)
             .add_message::<ShotRequested>()
-            .add_systems(Startup, (spawn_button, spawn_toast))
-            .add_systems(Update, take_shot.after(update_fly_place))
-            .add_systems(PostUpdate, show_toast);
+            .add_systems(Startup, spawn_button)
+            .add_systems(Update, take_shot.after(update_fly_place));
+    }
+}
+
+/// The toast's node, state and systems (apart from taking a shot, so a test can lay it out).
+pub(super) struct ToastUiPlugin;
+
+impl Plugin for ToastUiPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ShotToast>()
+            .init_resource::<ShotPending>()
+            .add_systems(Startup, spawn_toast)
+            .add_systems(PostUpdate, show_toast)
+            .add_systems(PostUpdate, place_toast.before(bevy::ui::UiSystems::Prepare));
     }
 }
 
@@ -681,7 +704,10 @@ fn spawn_button(mut commands: Commands) {
 fn spawn_toast(mut commands: Commands) {
     commands.spawn((
         Name::new("Bug shot toast"),
-        // Above the slider, clear of the HUD's column.
+        ToastRoot,
+        // Over the key strip's layer (the strip has none), so the path is never under a chip.
+        GlobalZIndex(1),
+        // Above the slider and the key strip (`place_toast`), clear of the HUD's column.
         Node {
             position_type: PositionType::Absolute,
             bottom: px(TOAST_BOTTOM_PX),
@@ -709,9 +735,31 @@ fn spawn_toast(mut commands: Commands) {
 }
 
 impl ShotToast {
-    fn show(&mut self, text: String, now_s: f64) {
+    pub(super) fn show(&mut self, text: String, now_s: f64) {
         self.text = text;
         self.shown_at = Some(now_s);
+    }
+}
+
+/// Puts the toast above the key strip's laid-out top when the strip is shown, and at
+/// [`TOAST_BOTTOM_PX`] (above the slider) when it is hidden.
+fn place_toast(
+    strip: Query<(&Node, &ComputedNode), With<KeyStrip>>,
+    mut toast: Query<&mut Node, (With<ToastRoot>, Without<KeyStrip>)>,
+) {
+    let Ok(mut node) = toast.single_mut() else {
+        return;
+    };
+    let above_strip = strip.iter().next().and_then(|(strip, computed)| {
+        let Val::Px(bottom) = strip.bottom else {
+            return None;
+        };
+        let height = computed.size.y * computed.inverse_scale_factor;
+        (strip.display != Display::None && height > 0.0).then_some(bottom + height + STRIP_GAP_PX)
+    });
+    let bottom = px(above_strip.unwrap_or(TOAST_BOTTOM_PX).max(TOAST_BOTTOM_PX));
+    if node.bottom != bottom {
+        node.bottom = bottom;
     }
 }
 
@@ -725,7 +773,7 @@ fn show_toast(
     let (text, parent) = &mut *text;
     let now = time.elapsed_secs_f64();
     // Never in a picture: hidden while a shot is pending.
-    let shooting = pending.0.is_some_and(|at| now - at < PENDING_GIVE_UP_S);
+    let shooting = pending.active(now);
     let shown = !shooting && toast.shown_at.is_some_and(|at| now - at < TOAST_S);
     if toast.is_changed() && text.0 != toast.text {
         text.0.clone_from(&toast.text);
@@ -820,7 +868,7 @@ fn take_shot(
         return;
     }
     let now = time.elapsed_secs_f64();
-    if pending.0.is_some_and(|at| now - at < PENDING_GIVE_UP_S) {
+    if pending.active(now) {
         return;
     }
     let utc = UtcTime::from_unix_millis(crate::diagnostics::now_unix_millis());

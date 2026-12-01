@@ -224,6 +224,10 @@ button; paste into a text editor to check what was copied.
   fades in above the screen's centre (never over "Reconstructing the world"), stays while you
   drag and about 2 s after, then fades out. Press `[` or `]`, drag again: no hint for the rest
   of the session. It never shows in the touch variant.
+- [ ] **A bug shot with the strip showing:** press `F12`. The strip is gone from the saved
+  picture (it hides while the shot is pending) and returns with the capture; the "saved to ..."
+  toast sits above the strip, clear of every chip (one row and, in a narrow window, two), for
+  about 6 s.
 
 ## What a bug shot should say
 

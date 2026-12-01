@@ -11,7 +11,8 @@
 //! camera), so a drag over it turns the view. It shows only while the HUD's readouts show (the
 //! fly's place is known), and hides under the credits, under a full-screen overlay
 //! ([`super::FullScreenOverlay`]: the globe's loading or failure overlay, the crash notice) and
-//! in the benches ([`NoKeyStrip`]).
+//! in the benches ([`NoKeyStrip`]), and while a bug shot is pending ([`ShotPending`]: the
+//! scene being reported is captured without it; it returns with the capture).
 //!
 //! It is one row at 1,280 logical pixels for its longest variant (a test lays every variant
 //! out); a narrower window wraps it to a second row.
@@ -28,6 +29,7 @@ use bevy::ui::UiSystems;
 use bevy::window::CursorMoved;
 
 pub use self::hints::{Chip, Hint, InputKind, World, hints};
+use super::bug_shot::ShotPending;
 use super::credits::CreditsOpen;
 use super::fonts::FontRole;
 use super::position::{FlyPlace, ShotWorld};
@@ -212,6 +214,8 @@ struct StripInputs<'w, 's> {
     credits: Option<Res<'w, CreditsOpen>>,
     overlays: Query<'w, 's, &'static Node, OverlayFilter>,
     slider: Query<'w, 's, &'static ComputedNode, With<SliderRoot>>,
+    pending: Option<Res<'w, ShotPending>>,
+    real: Option<Res<'w, Time<Real>>>,
 }
 
 impl StripInputs<'_, '_> {
@@ -221,7 +225,12 @@ impl StripInputs<'_, '_> {
         let place = self.place.as_ref()?.0?;
         let covered = self.credits.as_ref().is_some_and(|c| c.0)
             || self.overlays.iter().any(|n| n.display != Display::None);
-        if self.hidden.is_some() || covered {
+        // Not over the scene a bug shot is about to capture.
+        let shooting = match (&self.pending, &self.real) {
+            (Some(pending), Some(real)) => pending.active(real.elapsed_secs_f64()),
+            _ => false,
+        };
+        if self.hidden.is_some() || covered || shooting {
             return None;
         }
         let world = match place.world {
