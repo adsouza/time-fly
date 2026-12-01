@@ -1470,3 +1470,32 @@ entering the Sudd and 20.8 km³/yr leaving it on average in 1961–1983, a
 difference of about 900 m³/s. The reduction needed to take the modeled Aswan
 flow from 14,089 to 5,514 m³/s is about 271 km³/yr across the basin.
 [Nile Basin Wetlands Inventory, Bahr el Jebel](https://nilebasin.org/sites/default/files/2023-09/WRM-WBS-2022-01-Nile%2520Baisn%2520Wetlands%2520Inventory_FULL.pdf#page=162)
+
+### Heat and aridity sensitivity
+
+The baseline already derives gross open-water evaporation from annual mean
+temperature and subtracts annual precipitation. To test the additional effect
+of a dry climate on the evaporation rate, three modern runs used
+`E(T) × (1 + gain × dryness)` before subtracting rainfall on channels and
+inundated floodplains. Here `dryness = clamp(1 − P / PET(T), 0, 1)`, or zero
+where potential evapotranspiration is zero. Both climate inputs and the PET
+curve come from the existing pass. Lake evaporation, wetted area and runoff
+used the same settings in all three runs.
+
+| Maximum increase in gross evaporation | Aswan discharge (m³/s) | Multiple of gauge |
+|---|---:|---:|
+| 0% (shipped) | 13,199 | 4.79 |
+| 25% | 13,048 | 4.73 |
+| 100% | 12,601 | 4.57 |
+
+Both reference boxes, all 22 outlets and all eight lake-level checks passed
+in each run. The Nile remained the only flag among 18 discharge gauges. A
+25% maximum adjustment closed 151 m³/s of the 7,685 m³/s gap between the
+baseline and the 2× target.
+
+For scale, near the Aswan High Dam the climate grid gives 25.2 °C and
+18 mm/yr of precipitation. The three gross open-water rates there are
+1.87, 2.33 and 3.71 m/yr. One Lake Nasser measurement study estimated
+5.88 mm/day, equivalent to 2.15 m/yr. This reservoir comparison constrains
+the order of magnitude. A global channel adjustment would need calibration
+across climates. [Lake Nasser evaporation study](https://pubmed.ncbi.nlm.nih.gov/23424853/)
