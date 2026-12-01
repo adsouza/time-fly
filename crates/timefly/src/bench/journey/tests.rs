@@ -1495,3 +1495,154 @@ fn a_stage_with_no_script_overrides_stray_device_movement() {
         FlightAxes::default()
     );
 }
+
+fn banner_of(stage: Stage, passed: Option<bool>) -> (String, Option<String>) {
+    let config = JourneyBenchConfig::new(60, false);
+    journey_banner_lines(stage, &config.routes, &config.journeys, passed)
+}
+
+#[test]
+fn the_banner_names_each_stage() {
+    let region = |hops| Stage::Region {
+        cycle: 0,
+        hops,
+        since: 0.0,
+        cruising: true,
+    };
+    let headline = "Andes · journey 1 of 5".to_string();
+    let with = |phase: &str| (headline.clone(), Some(phase.to_string()));
+    let waiting = ("Waiting for the globe".to_string(), None);
+    assert_eq!(banner_of(Stage::WaitingForGlobe, None), waiting);
+    assert_eq!(banner_of(Stage::Settling { since: 0.0 }, None), waiting);
+    assert_eq!(
+        banner_of(
+            Stage::Approach {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Globe flight")
+    );
+    assert_eq!(
+        banner_of(
+            Stage::Dive {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Dive")
+    );
+    assert_eq!(banner_of(region(0), None), with("Flying out"));
+    assert_eq!(banner_of(region(1), None), with("Hop 1"));
+    assert_eq!(banner_of(region(2), None), with("Hop 2"));
+    assert_eq!(
+        banner_of(
+            Stage::Climb {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Climbing out")
+    );
+    assert_eq!(
+        banner_of(
+            Stage::Resting {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Back on the globe")
+    );
+    // The later journeys name their own route and number: Andes again is the fifth.
+    let fifth = banner_of(
+        Stage::Dive {
+            cycle: 4,
+            since: 0.0,
+        },
+        None,
+    );
+    assert_eq!(fifth.0, "Andes · journey 5 of 5");
+    let second = banner_of(
+        Stage::Dive {
+            cycle: 1,
+            since: 0.0,
+        },
+        None,
+    );
+    assert_eq!(second.0, "Pangaea interior · journey 2 of 5");
+}
+
+#[test]
+fn the_finished_banner_says_the_result() {
+    assert_eq!(
+        banner_of(Stage::Done, Some(true)),
+        ("Journey bench finished: PASS".to_string(), None)
+    );
+    assert_eq!(
+        banner_of(Stage::Done, Some(false)),
+        ("Journey bench finished: FAIL".to_string(), None)
+    );
+}
+
+#[test]
+fn an_early_stop_ends_on_fail() {
+    // A failed hold stops the run at its first journey; the bench then finishes with the
+    // verdict false, and the banner must say so rather than keep naming the journey.
+    let config = JourneyBenchConfig::new(60, false);
+    let mut bench = JourneyBench::new(config.clone());
+    bench.start_hold(Transition::Hop(1), 0);
+    bench.holds[0].clock.observe(10.0, 1.0);
+    bench.holds[0].clock.observe(13.5, 0.5);
+    let gate = failed_journey_gate(&bench, false).expect("the hold fails");
+    bench.stopped = Some(EarlyStop { stops_run: 1, gate });
+    bench.stage = Stage::Done;
+    bench.passed = Some(false);
+    assert_eq!(
+        journey_banner_lines(bench.stage, &config.routes, &config.journeys, bench.passed),
+        ("Journey bench finished: FAIL".to_string(), None)
+    );
+    // A finished run whose verdict was never written still does not read as a pass.
+    assert_eq!(
+        banner_of(Stage::Done, None).0,
+        "Journey bench finished: FAIL"
+    );
+}
+
+#[test]
+fn the_journey_banner_shows_in_the_app() {
+    use crate::bench::banner::{BenchBannerDetail, BenchBannerText};
+    let mut app = App::new();
+    // The plugin's own systems need the whole game; its banner systems need only the bench (the
+    // integration test `journey_bench.rs` checks the banner on the plugin's real run).
+    app.insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Startup, spawn_journey_banner)
+        .add_systems(Update, update_journey_banner);
+    app.update();
+    let headline = |app: &mut App| {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<BenchBannerText>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    };
+    assert_eq!(headline(&mut app), "Waiting for the globe");
+    {
+        let mut bench = app.world_mut().resource_mut::<JourneyBench>();
+        bench.stage = Stage::Done;
+        bench.passed = Some(true);
+    }
+    app.update();
+    assert_eq!(headline(&mut app), "Journey bench finished: PASS");
+    let world = app.world_mut();
+    let (text, node) = world
+        .query_filtered::<(&Text, &Node), With<BenchBannerDetail>>()
+        .single(world)
+        .unwrap();
+    assert_eq!((text.0.as_str(), node.display), ("", Display::None));
+}

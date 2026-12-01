@@ -549,7 +549,7 @@ mod tests {
         assert_eq!(
             found,
             [
-                "bench/region/banner.rs",
+                "bench/banner.rs",
                 "diagnostics/notice.rs",
                 "region/navigate/mod.rs",
                 "ui/altitude.rs",

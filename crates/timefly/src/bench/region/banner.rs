@@ -8,26 +8,12 @@
 use bevy::prelude::*;
 use timefly_core::deep_time::{YearsBp, format_years_bp};
 
-use crate::ui::fonts::FontRole;
+pub use crate::bench::banner::{BANNER_COLOR, BenchBanner, BenchBannerDetail, BenchBannerText};
+use crate::bench::banner::{DetailQuery, MainQuery, spawn_bench_banner, write_banner};
 
 use super::{
     BenchRegion, PathKind, RegionBench, SCRIPT_SECS, Segment, Stage, cycle_region_name, stop_count,
 };
-
-/// The banner's root node.
-#[derive(Component)]
-pub struct BenchBanner;
-
-/// The banner's main line.
-#[derive(Component)]
-pub struct BenchBannerText;
-
-/// The banner's second line (the path segment).
-#[derive(Component)]
-pub struct BenchBannerDetail;
-
-/// The panel's colour: about 55% black.
-pub const BANNER_COLOR: Color = Color::srgba(0.0, 0.0, 0.0, 0.55);
 
 /// What the banner shows; compared each frame, so text is written only when it changes.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -147,71 +133,14 @@ pub(super) fn banner_key(bench: &RegionBench) -> BannerKey {
 
 /// Spawns the banner (the bench plugin only).
 pub(super) fn spawn_banner(mut commands: Commands) {
-    commands
-        .spawn((
-            Name::new("Region bench banner"),
-            BenchBanner,
-            // Above the captions; the "Descending..." caption sits at
-            // 40% of the height and the fallback notice at 8%, below this.
-            GlobalZIndex(10),
-            Pickable::IGNORE,
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                right: px(0),
-                top: px(10),
-                justify_content: JustifyContent::Center,
-                ..default()
-            },
-        ))
-        .with_children(|root| {
-            root.spawn((
-                Node {
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Center,
-                    padding: UiRect::axes(px(16), px(6)),
-                    border_radius: BorderRadius::all(px(8)),
-                    ..default()
-                },
-                BackgroundColor(BANNER_COLOR),
-                Pickable::IGNORE,
-            ))
-            .with_children(|panel| {
-                panel.spawn((
-                    BenchBannerText,
-                    Text::new(""),
-                    FontRole::UiBold.text_font(20.0),
-                    TextColor(Color::WHITE),
-                    Pickable::IGNORE,
-                ));
-                panel.spawn((
-                    BenchBannerDetail,
-                    Text::new(""),
-                    TextFont::from_font_size(14.0),
-                    TextColor(Color::WHITE.with_alpha(0.8)),
-                    Node {
-                        display: Display::None,
-                        ..default()
-                    },
-                    Pickable::IGNORE,
-                ));
-            });
-        });
+    spawn_bench_banner(&mut commands, "Region bench banner");
 }
-
-/// The banner's second line and its node.
-type DetailQuery<'w, 's> = Query<
-    'w,
-    's,
-    (&'static mut Text, &'static mut Node),
-    (With<BenchBannerDetail>, Without<BenchBannerText>),
->;
 
 /// Writes the banner's text when what it shows changes.
 pub(super) fn update_banner(
     bench: Res<RegionBench>,
     mut shown: Local<Option<BannerKey>>,
-    mut main: Query<&mut Text, (With<BenchBannerText>, Without<BenchBannerDetail>)>,
+    mut main: MainQuery,
     mut detail: DetailQuery,
 ) {
     let key = banner_key(&bench);
@@ -219,20 +148,7 @@ pub(super) fn update_banner(
         return;
     }
     let (line, second) = banner_lines_for(key, bench.regions(), bench.config.path);
-    for mut text in &mut main {
-        text.0.clone_from(&line);
-    }
-    for (mut text, mut node) in &mut detail {
-        let display = if second.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != display {
-            node.display = display;
-        }
-        text.0 = second.clone().unwrap_or_default();
-    }
+    write_banner(&line, second.as_deref(), &mut main, &mut detail);
     info!(banner = line, "region bench banner");
     *shown = Some(key);
 }

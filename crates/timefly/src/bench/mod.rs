@@ -31,6 +31,7 @@
 //! statistics, the pass rule, the block's header and the exit codes; so does the journey bench
 //! (`--journey-bench`, web `?journey-bench`), in [`journey`].
 
+pub mod banner;
 pub mod journey;
 pub mod region;
 

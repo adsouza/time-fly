@@ -98,6 +98,7 @@ use super::{
     stopped_early_lines,
 };
 use crate::args::RegionArg;
+use crate::bench::banner::{DetailQuery, MainQuery, spawn_bench_banner, write_banner};
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
@@ -1170,6 +1171,70 @@ impl JourneyBench {
     }
 }
 
+/// The banner's lines for a journey bench at `stage` (owner request, after a Firefox run ended
+/// with its result in the log and nothing on screen): the journey (`Andes · journey 1 of 5`) and
+/// the phase of it being flown, or `Waiting for the globe` before the first, or the result at
+/// the end (an early stop ends on `FAIL` too: [`finish`] writes `passed` then as well).
+fn journey_banner_lines(
+    stage: Stage,
+    routes: &[JourneyRoute],
+    journeys: &[usize],
+    passed: Option<bool>,
+) -> (String, Option<String>) {
+    let phase = match stage {
+        Stage::WaitingForGlobe | Stage::Settling { .. } => {
+            return ("Waiting for the globe".to_string(), None);
+        }
+        Stage::Done => {
+            let word = if passed == Some(true) { "PASS" } else { "FAIL" };
+            return (format!("Journey bench finished: {word}"), None);
+        }
+        Stage::Approach { .. } => "Globe flight".to_string(),
+        Stage::Dive { .. } => "Dive".to_string(),
+        // The leg after each hop: before the first it flies out along the heading.
+        Stage::Region { hops: 0, .. } => "Flying out".to_string(),
+        Stage::Region { hops, .. } => format!("Hop {hops}"),
+        Stage::Climb { .. } => "Climbing out".to_string(),
+        Stage::Resting { .. } => "Back on the globe".to_string(),
+    };
+    let cycle = stage.cycle().expect("a journey stage") as usize;
+    (
+        format!(
+            "{} · journey {} of {}",
+            routes[journeys[cycle]].region.name,
+            cycle + 1,
+            journeys.len()
+        ),
+        Some(phase),
+    )
+}
+
+/// Spawns the banner (the bench plugin only).
+fn spawn_journey_banner(mut commands: Commands) {
+    spawn_bench_banner(&mut commands, "Journey bench banner");
+}
+
+/// Writes the banner's text when what it shows changes.
+fn update_journey_banner(
+    bench: Res<JourneyBench>,
+    mut shown: Local<Option<(String, Option<String>)>>,
+    mut main: MainQuery,
+    mut detail: DetailQuery,
+) {
+    let lines = journey_banner_lines(
+        bench.stage,
+        &bench.config.routes,
+        &bench.config.journeys,
+        bench.passed,
+    );
+    if shown.as_ref() == Some(&lines) {
+        return;
+    }
+    write_banner(&lines.0, lines.1.as_deref(), &mut main, &mut detail);
+    info!(banner = lines.0, "journey bench banner");
+    *shown = Some(lines);
+}
+
 pub struct JourneyBenchPlugin(pub JourneyBenchConfig);
 
 impl Plugin for JourneyBenchPlugin {
@@ -1179,7 +1244,14 @@ impl Plugin for JourneyBenchPlugin {
             .add_message::<HydroPassFinished>()
             .init_resource::<GpuBenchmarkScope>()
             .add_message::<GpuFrameMeasured>()
-            .add_systems(Update, measure_journey.after(NavigationSystems));
+            .add_systems(Startup, spawn_journey_banner)
+            .add_systems(
+                Update,
+                (
+                    measure_journey.after(NavigationSystems),
+                    update_journey_banner.after(measure_journey),
+                ),
+            );
         add_journey_driver(app);
         trace::add_trace(app);
     }
