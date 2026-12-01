@@ -130,8 +130,9 @@ impl Devices<'_, '_> {
     /// arrows (`Shift+arrows` extend its selection) and `Cmd/Ctrl+C`; it stops their
     /// `FocusedInput` from bubbling, but `ButtonInput<KeyCode>` still sees every key, so the
     /// flight keys are ignored here until the focus leaves (a click elsewhere, `Esc`), while
-    /// the message is shown: a hidden one (its overlay at `Display::None`) never holds them,
-    /// with nothing on screen to explain dead keys.
+    /// the message is shown: a hidden one (a node at `Display::None` from it up to its root;
+    /// `Visibility::Hidden` is not checked) never holds them, with nothing on screen to explain
+    /// dead keys.
     fn keys_go_to_text(&self) -> bool {
         self.input_focus
             .as_ref()
@@ -205,6 +206,8 @@ struct InputState {
     gestures: Gestures,
     clicks: Clicks,
     destination: Option<Destination>,
+    /// Whether the flight keys went to a focused copyable message last frame.
+    keys_were_in_text: bool,
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -311,16 +314,23 @@ fn gather_intent(
     let dt_s = time.delta_secs_f64().min(f64::from(MAX_STEP_S));
     // Without a keyboard the throttles still fly as set.
     let no_keys = ButtonInput::<KeyCode>::default();
-    let keys = if devices.keys_go_to_text() {
+    let in_text = devices.keys_go_to_text();
+    let keys = if in_text {
         &no_keys
     } else {
         devices.keys.as_deref().unwrap_or(&no_keys)
     };
+    // The focus just left the text with a combo still held (`Shift+↑` extending a selection,
+    // then `Esc` or a click away): that press was the text's, so it does not step the throttle.
+    let focus_left_text = std::mem::replace(&mut state.keys_were_in_text, in_text) && !in_text;
     // The game took the controls or the world changed: both throttles stop, before the keys
     // step, so a combo held through it steps again only once pressed anew.
     let mut before = *throttles;
     if handed_over {
         before.stop();
+    }
+    if focus_left_text {
+        before.spend_held_combos(keys, platform_is_mac());
     }
     let (mut next, mut held, keys_active) = throttle_step(before, keys, dt_s, platform_is_mac());
     if view == FlightView::Uncontrolled {

@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use bevy::text::EditableText;
 use bevy::ui::UiSystems;
 
-use super::copyable::{copy_button, copyable_text, set_copyable_text};
+use super::copyable::{CopyableUiPlugin, copy_button, copyable_text, set_copyable_text};
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::data::{GlobeData, GlobeFrameLoadProgress};
 use crate::globe::GlobeRenderStatus;
@@ -59,6 +59,11 @@ pub struct StatusUiPlugin;
 
 impl Plugin for StatusUiPlugin {
     fn build(&self, app: &mut App) {
+        // The failure message is copyable text with a Copy button: it needs the sizing, the
+        // label revert and the clipboard.
+        if !app.is_plugin_added::<CopyableUiPlugin>() {
+            app.add_plugins(CopyableUiPlugin);
+        }
         app.init_resource::<GlobeRenderStatus>()
             .add_systems(Startup, spawn_status)
             // Render the new message after the load poll, before scene construction next frame.
@@ -177,6 +182,15 @@ mod tests {
 
     use super::super::copyable::{CopyButton, CopyableMessage};
     use super::*;
+
+    /// The overlay brings the copyable-message systems (sizing, label revert, clipboard) with
+    /// it, so an app that adds only the status plugin still has them.
+    #[test]
+    fn the_status_plugin_adds_the_copyable_plugin() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, StatusUiPlugin));
+        assert!(app.is_plugin_added::<super::super::copyable::CopyableUiPlugin>());
+    }
 
     #[test]
     fn messages_follow_the_render_status() {

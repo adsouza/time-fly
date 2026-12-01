@@ -47,8 +47,8 @@ pub struct PointerOverUi(pub bool);
 #[require(Hovered)]
 pub struct BlocksCamera;
 
-/// Plugins: slider, status, credits, the readouts, bug shots and copyable messages, plus the pointer-over-UI
-/// tracking they share. (The `--from-shot` repro, [`bug_shot::ShotRestorePlugin`], is added by
+/// Plugins: slider, status, credits, the readouts, bug shots and copyable messages, plus the
+/// pointer-over-UI tracking they share. (The `--from-shot` repro, [`bug_shot::ShotRestorePlugin`], is added by
 /// `crate::app`.)
 pub struct GameUiPlugins;
 

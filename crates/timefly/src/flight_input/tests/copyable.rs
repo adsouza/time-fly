@@ -187,3 +187,41 @@ fn arrows_fly_once_the_focused_status_overlay_hides() {
     app.update();
     assert_ne!(app.world().resource::<FlightIntent>().movement.turn, 0.0);
 }
+
+/// A throttle combo still held when the focus leaves the text (`Shift+↑` extending a selection,
+/// then `Esc` or a click away) does not step the throttle: it steps again only once pressed
+/// anew.
+#[test]
+fn a_combo_held_while_the_focus_leaves_does_not_step() {
+    let (mut app, _) = globe_app();
+    app.init_resource::<ButtonInput<KeyCode>>();
+    let text = app.world_mut().spawn(CopyableMessage).id();
+    app.insert_resource(InputFocus::from_entity(text));
+    {
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.press(ShiftLeft);
+        keys.press(ArrowUp);
+    }
+    app.update();
+    app.update();
+    app.world_mut().resource_mut::<InputFocus>().clear();
+    app.update();
+    app.update();
+    assert_eq!(
+        app.world().resource::<Throttles>().cruise(),
+        0.0,
+        "the held combo is spent when the focus leaves"
+    );
+    // Released and pressed anew, it steps.
+    {
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(ArrowUp);
+        keys.clear();
+    }
+    app.update();
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(ArrowUp);
+    app.update();
+    assert!(app.world().resource::<Throttles>().cruise() > 0.0);
+}

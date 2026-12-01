@@ -208,6 +208,8 @@ button; paste into a text editor to check what was copied.
   closes it and the flight keys work at once, even if the text was clicked first.
 - [ ] **In Chrome** the same, on `https://` or `localhost` (the clipboard needs a secure page).
   The web crash overlay is HTML: select its text with the mouse and copy as usual.
+- [ ] **In Safari** Copy may stay "Copy" (`writeText` outside the user gesture is refused); say
+  whether it does.
 
 ## What a bug shot should say
 

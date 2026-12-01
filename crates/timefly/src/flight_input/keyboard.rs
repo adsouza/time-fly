@@ -183,6 +183,16 @@ impl Throttles {
         self.climb = climb.clamp(CLIMB_RANGE.0, CLIMB_RANGE.1);
     }
 
+    /// Marks every combo the `keys` hold as spent: it steps again only once released and
+    /// pressed anew (for keys that were held while something else had them).
+    pub fn spend_held_combos(&mut self, keys: &ButtonInput<KeyCode>, mac: bool) {
+        for (hold, active) in self.holds.each().into_iter().zip(combos(keys, mac)) {
+            if active {
+                *hold = Hold::Spent;
+            }
+        }
+    }
+
     /// Both throttles to zero; a combo held through the stop steps again only once pressed
     /// anew.
     pub fn stop(&mut self) {
@@ -201,6 +211,21 @@ pub struct KeyActivity {
     pub any_held: bool,
     /// The climb combo (the altitude modifier with `↑` or `↓`) is held.
     pub climb_combo_held: bool,
+}
+
+/// Which throttle combos the keys hold: cruise up, cruise down, climb up, climb down.
+fn combos(keys: &ButtonInput<KeyCode>, mac: bool) -> [bool; 4] {
+    let modifier = keys.any_pressed(altitude_modifiers(mac).iter().copied());
+    let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
+    let up = keys.pressed(KeyCode::ArrowUp);
+    let down = keys.pressed(KeyCode::ArrowDown);
+    let cruising = !modifier && shift;
+    [
+        cruising && up,
+        cruising && down,
+        modifier && up,
+        modifier && down,
+    ]
 }
 
 /// One frame of the keys (`dt_s` long; `mac` picks the altitude modifier's table,
@@ -234,13 +259,7 @@ pub fn throttle_step(
     let space = keys.pressed(KeyCode::Space);
 
     let climbing = modifier;
-    let cruising = !modifier && shift;
-    let combos = [
-        cruising && up,
-        cruising && down,
-        climbing && up,
-        climbing && down,
-    ];
+    let combos = combos(keys, mac);
     if keys.just_pressed(KeyCode::Space) {
         throttles.stop();
         // A combo pressed with `Space` is held through the stop too.

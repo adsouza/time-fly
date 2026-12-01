@@ -17,7 +17,9 @@
 //! out text, a frame after it changes.
 
 use bevy::clipboard::{Clipboard, ClipboardPlugin};
+use bevy::input::InputSystems;
 use bevy::input_focus::tab_navigation::TabIndex;
+use bevy::input_focus::{InputFocus, InputFocusSystems};
 use bevy::prelude::*;
 use bevy::text::{EditableText, EditableTextSystems, TextReadWriteMode};
 use bevy::ui::UiSystems;
@@ -39,6 +41,12 @@ const BUTTON_TEXT_COLOR: Color = Color::srgb(0.92, 0.92, 0.92);
 /// nothing.
 #[derive(Component)]
 pub struct CopyableMessage;
+
+/// Whether this frame's `Esc` press went to a focused [`CopyableMessage`] (it is how the focus
+/// is dropped), set in `PreUpdate` before the focus dispatch clears it. The credits' `Esc`
+/// skips such a press.
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct EscapeTakenByText(pub bool);
 
 /// A Copy button ([`copy_button`]): the message it copies and its label's state.
 #[derive(Component)]
@@ -128,6 +136,12 @@ impl Plugin for CopyableUiPlugin {
         }
         #[cfg(test)]
         app.init_resource::<TestClipboard>();
+        app.init_resource::<EscapeTakenByText>().add_systems(
+            PreUpdate,
+            record_escape_taken
+                .after(InputSystems)
+                .before(InputFocusSystems::Dispatch),
+        );
         app.add_systems(Update, update_copy_labels).add_systems(
             PostUpdate,
             fit_copyable_text
@@ -138,7 +152,23 @@ impl Plugin for CopyableUiPlugin {
     }
 }
 
-/// What the Copy buttons wrote, in tests. With `system_clipboard` on, Bevy's `Clipboard` is the
+fn record_escape_taken(
+    keys: Option<Res<ButtonInput<KeyCode>>>,
+    focus: Option<Res<InputFocus>>,
+    messages: Query<(), With<CopyableMessage>>,
+    mut taken: ResMut<EscapeTakenByText>,
+) {
+    let next = keys.is_some_and(|k| k.just_pressed(KeyCode::Escape))
+        && focus
+            .and_then(|f| f.get())
+            .is_some_and(|entity| messages.contains(entity));
+    if taken.0 != next {
+        taken.0 = next;
+    }
+}
+
+/// What the Copy buttons wrote, in tests. It intercepts only the Copy button: the text input's
+/// own `Cmd+C` / `Ctrl+C` still writes the real OS clipboard in a test. With `system_clipboard` on, Bevy's `Clipboard` is the
 /// OS clipboard (shared by tests running in parallel, and missing on a headless CI runner), and
 /// its in-process buffer exists only without the feature, so tests read the copy here.
 #[cfg(test)]
@@ -633,6 +663,25 @@ mod tests {
         f.key(KeyCode::Escape, Key::Escape, None);
         f.at(0.2);
         assert_eq!(f.app.world().resource::<InputFocus>().get(), None);
+    }
+
+    /// `Esc` that drops the focus from a message is not the credits' `Esc`: the credits stay
+    /// shut. With nothing focused, the same `Esc` opens them.
+    #[test]
+    fn escape_from_the_message_does_not_open_the_credits() {
+        use crate::ui::credits::{CreditsOpen, CreditsPlugin};
+        let mut f = Fixture::new(FAILURE);
+        f.app.add_plugins(CreditsPlugin);
+        let text = f.text;
+        f.app.insert_resource(InputFocus::from_entity(text));
+        f.at(0.1);
+        f.key(KeyCode::Escape, Key::Escape, None);
+        f.at(0.2);
+        assert_eq!(f.app.world().resource::<InputFocus>().get(), None);
+        assert!(!f.app.world().resource::<CreditsOpen>().0, "focus dropped");
+        f.key(KeyCode::Escape, Key::Escape, None);
+        f.at(0.3);
+        assert!(f.app.world().resource::<CreditsOpen>().0, "nothing focused");
     }
 
     #[test]

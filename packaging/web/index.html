@@ -8,6 +8,19 @@
     }
     logTimeFlyStartup("HTML first script", performance.now());
   </script>
+  <script>
+    // On an insecure page navigator.clipboard is undefined, and Bevy's web Clipboard::set_text
+    // calls navigator.clipboard.writeText with no catch: a TypeError through the wasm. Give it
+    // a writeText that rejects, which Bevy only logs.
+    if (!navigator.clipboard) {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: () => Promise.reject(new Error("clipboard unavailable")),
+        },
+      });
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Time Fly</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">

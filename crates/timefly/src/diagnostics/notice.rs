@@ -20,7 +20,7 @@ use super::report::{redact, report_url};
 use super::session::{PreviousOutcome, PreviousSession};
 use super::{DiagnosticsHandle, Shared};
 use crate::ui::BlocksCamera;
-use crate::ui::copyable::{copy_button, copyable_text};
+use crate::ui::copyable::{CopyableUiPlugin, copy_button, copyable_text};
 
 /// The notice text. `saved` says where the log is, with its preposition: see [`saved_phrase`].
 pub fn notice_text(saved: &str) -> String {
@@ -221,6 +221,10 @@ impl NoticeButton {
 }
 
 pub(crate) fn add_in_game_notice(app: &mut App, pending: PendingNotice) {
+    // The notice's text is copyable (sizing, the Copy label's revert, the clipboard).
+    if !app.is_plugin_added::<CopyableUiPlugin>() {
+        app.add_plugins(CopyableUiPlugin);
+    }
     app.insert_resource(InGameNotice(pending))
         .add_systems(Update, spawn_notice.run_if(resource_exists::<InGameNotice>));
 }
@@ -556,6 +560,23 @@ mod tests {
              ~/Library/Logs/Time Fly/x/crash.txt. Please send it to the developer so the problem can \
              be fixed. It contains game events and your OS and graphics card, and no personal information."
         );
+    }
+
+    /// The in-game notice brings the copyable-message systems with it.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_in_game_notice_adds_the_copyable_plugin() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        let pending = PendingNotice {
+            session_id: "0123abcd".into(),
+            platform_summary: String::new(),
+            text: String::new(),
+            previous_dir: PathBuf::new(),
+            log_path: PathBuf::new(),
+        };
+        add_in_game_notice(&mut app, pending);
+        assert!(app.is_plugin_added::<crate::ui::copyable::CopyableUiPlugin>());
     }
 
     /// The in-game notice, in an app without a renderer.
