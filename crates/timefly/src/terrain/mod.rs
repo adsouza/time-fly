@@ -84,6 +84,11 @@ const EARTH_RADIUS_M: f32 = (EARTH_RADIUS_KM * 1000.0) as f32;
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TerrainSceneSystems;
 
+/// The system that selects the patches and grows, shows and bounds the patch pool. The water
+/// orders itself after it, since it draws a patch of its own on every pool slot.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct TerrainPatchSystems;
+
 /// The system that switches between the globe and region cameras (`TerrainSettings::visible`).
 /// Whatever writes the fly's pose for the active camera (`crate::fly_camera::FlySystems::Apply`,
 /// `crate::globe_flight::GlobeFlightSystems::Apply`) runs after it, so on a swap frame the pose
@@ -501,7 +506,9 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
         .add_systems(
             PostUpdate,
             (
-                update_patches.before(VisibilitySystems::VisibilityPropagate),
+                update_patches
+                    .in_set(TerrainPatchSystems)
+                    .before(VisibilitySystems::VisibilityPropagate),
                 apply_view_ranges.before(bevy::camera::CameraUpdateSystems),
             ),
         );

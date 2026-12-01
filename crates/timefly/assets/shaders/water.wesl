@@ -2,11 +2,15 @@
 // rivers, drawn from the fields' water textures, curved like the terrain, lit through Bevy's
 // StandardMaterial PBR path (sun, terrain shadows, fog, tonemapping).
 //
-// The mesh is a polar grid in metres from the camera. The vertex stage puts it at the drawn
-// surface (the water level, or the ground where that is higher, `blended_surface_m`), adds the
-// camera's xz and the curvature drop d² / 2R (as cdlod_vertex does), then pulls the vertex toward
-// the camera along its view ray: depth changes, the pixel does not, so the water wins depth ties
-// with the terrain at its shore. Positions are drawn in render space (M4 Task 1); the water,
+// The mesh is the terrain's own: the water draws every terrain patch (its MeshTag) with the
+// terrain's grid mesh, and the vertex stage places each vertex as the terrain's (`cdlod_morph`),
+// so the vertices are anchored to the world and morph with the terrain's. (A polar mesh centred
+// on the camera slid its vertices over the water fields as the fly moved, so the surface between
+// them, and a river read at each fragment's point on it, moved too: the owner's bouncing rivers,
+// 2026-12-01.) It puts the vertex at the drawn surface (the water level, or the ground where that
+// is higher, `blended_surface_m`), less the curvature drop d² / 2R (as cdlod_vertex does), then
+// pulls it toward the camera along its view ray: depth changes, the pixel does not, so the water
+// wins depth ties with the terrain at its shore. Positions are drawn in render space (M4 Task 1); the water,
 // the waves and the noise are read at region-local positions (`to_local`), so they stay put when
 // the render origin moves. The fragment stage reads the water at its surface point
 // (blended_water, the WESL copy of timefly_core::terrain::blended_water) and discards it where
@@ -34,8 +38,8 @@
 //
 // Waves (art pass §5.4, waves.wesl):
 // - Swell: below 1 km the vertex stage raises and lowers the surface by three directional
-//   components around the region's wind. Each fades where the mesh has too few vertices per
-//   wavelength, all fade with the camera's height and, near the shore, with the floor's depth.
+//   components around the region's wind. Each fades where the patch's quad leaves too few
+//   vertices per wavelength, all fade with the camera's height and, near the shore, with the floor's depth.
 //   The fragment stage tilts the normal by the same waves at every height, plus three slow,
 //   long normal-only bands, so moving light shows on the sea from high up.
 // - Swash: in the shallows the water level rises and falls (`swash_level_m`), so the edge runs
@@ -44,13 +48,15 @@
 //   wins depth ties with the terrain there.
 
 import package::terrain_cdlod::{
-    TerrainBuffer, TerrainParams, WaterSample, blended_water, fog_position, texel_step, to_local,
+    TerrainBuffer, TerrainParams, WaterSample, blended_water, cdlod_morph, cell_local, fog_position,
+    grid_index_of, texel_step, to_local,
 };
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
     TAU, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, swash_amplitude_m, swash_level_m, swash_reach_factor,
     wave_phase, swell_spacing_weight,
 };
+import bevy_pbr::render::mesh_functions::get_tag;
 import bevy_pbr::render::mesh_view_bindings::{view, globals};
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
@@ -79,9 +85,6 @@ struct WaterLook {
     swash: vec4<f32>,
     // xy: the region-local wind direction (the way it blows).
     wind: vec4<f32>,
-    // The mesh's vertex spacing: x: ring step near the camera (m); y: ring growth with radius;
-    // z: segments around.
-    mesh: vec4<f32>,
     // x: each band's largest slope; y: the bands' patch noise scale (m); z, w: floor depths (m)
     // over which every wave comes in from the shore.
     bands: vec4<f32>,
@@ -207,19 +210,15 @@ fn river_tint(depth_m: f32, speed_mps: f32) -> vec3<f32> {
 // triangles that straddle the shore interpolate it.
 const SWASH_LIFT_LAND_M: f32 = 25.0;
 
-// `WATER_HORIZON_MARGIN` in water.rs: the mesh reaches this fraction past the horizon.
-const WATER_HORIZON_MARGIN: f32 = 0.05;
-
 @vertex
 fn vertex(in: Vertex) -> WaterVertexOutput {
     let params = terrain.params;
-    // `water_radius_m`: from high up the horizon is farther than the mesh's radius
-    // (`look.mesh.w`), and the mesh stretches past it, so its rim never shows.
-    let h = max(params.camera.y, 0.0);
-    let reach = max(look.mesh.w, sqrt(h * (2.0 * params.lattice.z + h)) * (1.0 + WATER_HORIZON_MARGIN));
-    let rel = in.position.xz * (reach / look.mesh.w);
-    let xz = params.camera.xz + rel;
-    let local = to_local(params, xz);
+    // The terrain's vertex: its patch, its morph and its place (render space), and its
+    // region-local xz from its whole cells, as `vertex_height` reads the heights.
+    let inst = terrain.patches[get_tag(in.instance_index)];
+    let m = cdlod_morph(grid_index_of(in.position, params), inst, params);
+    let rel = m.xz - params.camera.xz;
+    let local = cell_local(params, m.cell, m.slide);
     let drop = dot(rel, rel) / (2.0 * params.lattice.z);
     // The surface: the water's level, or DRY_SINK_M under the ground where that is higher. Dry
     // vertices then sit just under the ground, not at their texels' level (NO_WATER_DROP_M below
@@ -232,9 +231,8 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);
     // Low down, on standing water: the swell's height, and the swash's amplitude for the depth
     // lift below. Higher up, and on rivers, neither shows.
-    // `water_vertex_spacing_m`: the ring step or the arc between segments.
-    let r = length(rel);
-    let spacing = max(max(look.mesh.x, r * look.mesh.y), TAU * r / look.mesh.z);
+    // `water_vertex_spacing_m`: the patch's quad, grown by the morph.
+    let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);
     var swell = 0.0;
     var lift = 0.0;
     let height_fade = 1.0 - smoothstep(look.swell.y, look.swell.z, params.camera.y - w.level);
@@ -250,7 +248,7 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
             lift = height_fade * swash_amplitude_m(length(floor_gradient(params, local)));
         }
     }
-    let surface = vec3<f32>(xz.x, level + swell - drop, xz.y);
+    let surface = vec3<f32>(m.xz.x, level + swell - drop, m.xz.y);
     let ray = surface - view.world_position;
     let distance = length(ray);
     // The pull of water `lift` metres higher (along the ray, `lift / sin` of its slope), so water

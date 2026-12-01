@@ -7,11 +7,17 @@
 //! the terrain's own patch buffer (for the camera and the field layout) and the two water
 //! textures, and `water.wesl` (importing `package::terrain_cdlod`, whose `blended_water` is the
 //! WESL copy of `timefly_core::terrain::blended_water`):
-//! - **Vertex:** a polar mesh centred on the camera ([`water_mesh`]), at the drawn surface (the
-//!   water level, or the ground where that is higher: `blended_surface_m`), dropped by `d² / 2R`
-//!   like the terrain, then pulled toward the camera along the view ray by [`WATER_DEPTH_PULL`]
-//!   of the distance (plus [`WATER_PULL_M`]). That changes only depth, never the pixel, so the
-//!   water wins depth ties against the terrain at its shore instead of z-fighting with it.
+//! - **Vertex:** the terrain's own patches: one [`WaterPatch`] per slot of the terrain's patch
+//!   pool draws that slot with the terrain's grid mesh, and the vertex stage places each vertex
+//!   as the terrain's (`cdlod_morph`), so the water's vertices are anchored to the world and
+//!   morph with the terrain's. (Until 2026-12-01 a polar mesh centred on the camera slid its
+//!   vertices over the water fields as the fly moved, so rivers read at points on the surface
+//!   between them moved with the camera: the owner's bouncing rivers.) Each vertex sits at the
+//!   drawn surface (the water level, or the ground where that is higher: `blended_surface_m`),
+//!   dropped by `d² / 2R` like the terrain, then pulled toward the camera along the view ray by
+//!   [`WATER_DEPTH_PULL`] of the distance (plus [`WATER_PULL_M`]). That changes only depth,
+//!   never the pixel, so the water wins depth ties against the terrain at its shore instead of
+//!   z-fighting with it.
 //! - **Fragment:** the water's thickness over the ground is `blended_water`'s at the fragment's
 //!   surface point. Fragments over dry ground (thickness ≤ 0), and outside a river's true width
 //!   (ribbon < 0), are discarded, so the shoreline is the fields' own zero contour, per pixel.
@@ -32,7 +38,8 @@
 //! Waves (art pass §5.4, `waves.wesl`):
 //! - **Swell:** three directional components around the region's wind ([`water_waves`]). Below
 //!   [`SWELL_FADE_AGL_M`] the vertex stage displaces the surface by them, each kept only where
-//!   the mesh has [`SWELL_MIN_VERTICES`] per wavelength ([`swell_spacing_weight`]) and faded by
+//!   the patch's quad leaves [`SWELL_MIN_VERTICES`] per wavelength ([`swell_spacing_weight`],
+//!   [`water_vertex_spacing_m`]) and faded by
 //!   the floor's depth ([`SWELL_FADE_DEPTH_M`]). The fragment stage tilts the normal by the same
 //!   waves at every height, plus three long normal-only bands ([`BAND_WAVELENGTHS_M`]), so moving
 //!   light shows on the sea from high up.
@@ -44,15 +51,16 @@
 //!
 //! The camera never goes below the water (the fly's clearance over `blended_surface_m`), so there
 //! is no underwater view. The water is opaque: the depth tint already stands for the floor
-//! beneath it. On a region swap's first frame the scene holds no water: the water's entity and
-//! material are dropped (so the render world frees the old water's bind group with its
-//! textures) and rebuilt the frame after, over the new water textures.
+//! beneath it. On a region swap's first frame the scene holds no water: the water's entity (with
+//! its patches) and material are dropped (so the render world frees the old water's bind group
+//! with its textures) and rebuilt the frame after, over the new water textures.
 
 use std::sync::Arc;
 
-use bevy::asset::{RenderAssetUsages, uuid_handle};
-use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
-use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::asset::uuid_handle;
+use bevy::camera::primitives::Aabb;
+use bevy::camera::visibility::{NoAutoAabb, RenderLayers, VisibilitySystems};
+use bevy::mesh::MeshTag;
 use bevy::pbr::{ExtendedMaterial, MaterialExtension, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
@@ -62,7 +70,9 @@ use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::wind::wind_axis;
 
 use crate::sky::{region_look, sky_tint};
-use crate::terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems};
+use crate::terrain::{
+    TERRAIN_LAYER, TerrainPatch, TerrainPatchSystems, TerrainScene, TerrainSceneSystems,
+};
 
 /// `water.wesl`: the sea's vertex and fragment shaders.
 pub const WATER_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e31");
@@ -85,32 +95,6 @@ pub const SWASH_LINE_FRACTION: f32 = 0.35;
 pub const SWASH_LINE_MIN_M: f32 = 0.03;
 /// Schlick's reflectance at normal incidence for water.
 pub const WATER_F0: f32 = 0.02;
-/// The water mesh's outer radius (m): past the apron's corner from its centre.
-pub const WATER_RADIUS_M: f32 = 1_750_000.0;
-/// Segments around the water mesh.
-pub const WATER_SEGMENTS: u32 = 256;
-/// The Earth's radius (m) the water's drop and horizon use, as the terrain's `lattice.z`.
-const EARTH_RADIUS_M: f32 = (crate::globe::EARTH_RADIUS_KM * 1000.0) as f32;
-/// The water reaches this fraction past the horizon (`water_radius_m`), so the mesh's rim and
-/// its chord sag stay behind the curve.
-pub const WATER_HORIZON_MARGIN: f32 = 0.05;
-
-/// The water mesh's radius (m) seen from `camera_height_m` above the sea: [`WATER_RADIUS_M`],
-/// or past the horizon where that is farther (M3 Task 7: above about 215 km the 1,750 km disc's
-/// rim stood 0.35° over the true horizon as a 256-sided outline). The horizon is the tangent
-/// distance `√(h (2R + h))` over the drop `d² / 2R`; the margin is [`WATER_HORIZON_MARGIN`].
-/// Mirrored in `water.wesl`'s vertex stage, which stretches the mesh by this over
-/// [`WATER_RADIUS_M`].
-pub fn water_radius_m(camera_height_m: f32) -> f32 {
-    let h = camera_height_m.max(0.0);
-    let horizon = (h * (2.0 * EARTH_RADIUS_M + h)).sqrt();
-    WATER_RADIUS_M.max(horizon * (1.0 + WATER_HORIZON_MARGIN))
-}
-/// The water mesh's ring spacing: this many metres near the camera, growing to
-/// [`WATER_RING_GROWTH`] of the radius farther out.
-pub const WATER_RING_M: f32 = 25.0;
-pub const WATER_RING_GROWTH: f32 = 0.04;
-
 /// Where the water's thickness is below `−DRY_SINK_M` (dry ground), the mesh sits this far (m)
 /// under the ground and isn't pulled toward the camera, so the terrain hides it there and its
 /// fragments are rejected before they shade. Elsewhere it sits at the water's level, or at
@@ -466,10 +450,6 @@ pub struct WaterLook {
     pub swash: Vec4,
     /// `xy`: the region-local wind direction (`wind_axis`), the way it blows; `zw`: unused.
     pub wind: Vec4,
-    /// The water mesh's vertex spacing ([`water_vertex_spacing_m`]): `x`: [`WATER_RING_M`];
-    /// `y`: [`WATER_RING_GROWTH`]; `z`: [`WATER_SEGMENTS`]; `w`: [`WATER_RADIUS_M`], which the
-    /// vertex stage stretches to [`water_radius_m`] from high up.
-    pub mesh: Vec4,
     /// `x`: [`BAND_SLOPE`]; `y`: [`BAND_PATCH_M`]; `z`, `w`: [`SWELL_FADE_DEPTH_M`], the depths
     /// over which every wave (displaced or normal-only) comes in from the shore.
     pub bands: Vec4,
@@ -511,12 +491,6 @@ pub fn water_look(grid: &RegionGrid) -> WaterLook {
             FOAM_WIDTH_M,
         ),
         wind: wind.extend(0.0).extend(0.0),
-        mesh: Vec4::new(
-            WATER_RING_M,
-            WATER_RING_GROWTH,
-            WATER_SEGMENTS as f32,
-            WATER_RADIUS_M,
-        ),
         bands: Vec4::new(
             BAND_SLOPE,
             BAND_PATCH_M,
@@ -552,12 +526,23 @@ pub fn water_waves(wind: Vec2) -> [Vec4; 6] {
     })
 }
 
-/// The water mesh's vertex spacing (m) at radius `r_m`: the larger of the ring step and the
-/// arc between segments. Mirrored in `water.wesl`'s vertex stage.
-pub fn water_vertex_spacing_m(r_m: f32) -> f32 {
-    WATER_RING_M
-        .max(r_m * WATER_RING_GROWTH)
-        .max(core::f32::consts::TAU * r_m / WATER_SEGMENTS as f32)
+/// The water's vertex spacing (m) on a terrain patch of LOD `lod` with morph factor `k`: the
+/// patch's quad, `finest_quad_m × 2^lod`, grown by the morph (a fully morphed vertex is the next
+/// LOD's). Mirrored in `water.wesl`'s vertex stage.
+pub fn water_vertex_spacing_m(finest_quad_m: f32, lod: u32, k: f32) -> f32 {
+    finest_quad_m * (1u32 << lod) as f32 * (1.0 + k)
+}
+
+/// The highest the water's surface stands (m): the sea's level plus its tallest swell and swash.
+/// Every water patch's bounds reach at least this high, so a patch of deep sea floor (whose
+/// terrain bounds stop under the sea) still draws its surface.
+pub const WATER_TOP_M: f32 = 16.0;
+
+/// One patch of the water: it draws the terrain's pool slot `slot` (its `MeshTag`) with the
+/// terrain's grid mesh, so its vertices are the terrain's.
+#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+pub struct WaterPatch {
+    pub slot: u32,
 }
 
 /// How much of a swell component of `wavelength_m` a mesh with `spacing_m` between vertices
@@ -567,50 +552,6 @@ pub fn swell_spacing_weight(spacing_m: f32, wavelength_m: f32) -> f32 {
     let (full, none) = (wavelength_m / SWELL_MIN_VERTICES, wavelength_m / 3.0);
     let t = ((spacing_m - full) / (none - full)).clamp(0.0, 1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
-}
-
-/// The ring radii of [`water_mesh`], from 0 out to [`WATER_RADIUS_M`].
-pub fn water_rings() -> Vec<f32> {
-    let mut rings = vec![0.0f32];
-    let mut r = 0.0f32;
-    while r < WATER_RADIUS_M {
-        r = (r + WATER_RING_M.max(r * WATER_RING_GROWTH)).min(WATER_RADIUS_M);
-        rings.push(r);
-    }
-    rings
-}
-
-/// The sea's mesh: a position-only polar grid in metres from the camera (the shader adds the
-/// camera's xz and the curvature drop): a centre vertex, then [`water_rings`] of
-/// [`WATER_SEGMENTS`] vertices, wound to face `+y`.
-pub fn water_mesh() -> Mesh {
-    let rings = water_rings();
-    let seg = WATER_SEGMENTS;
-    let mut positions: Vec<[f32; 3]> = vec![[0.0; 3]];
-    for &r in &rings[1..] {
-        for k in 0..seg {
-            let a = k as f32 / seg as f32 * core::f32::consts::TAU;
-            positions.push([r * a.cos(), 0.0, r * a.sin()]);
-        }
-    }
-    let at = |ring: u32, k: u32| 1 + (ring - 1) * seg + k % seg;
-    let mut indices = Vec::new();
-    for k in 0..seg {
-        indices.extend([0, at(1, k + 1), at(1, k)]);
-    }
-    for ring in 1..rings.len() as u32 - 1 {
-        for k in 0..seg {
-            let (a, b) = (at(ring, k), at(ring, k + 1));
-            let (c, d) = (at(ring + 1, k), at(ring + 1, k + 1));
-            indices.extend([a, b, d, a, d, c]);
-        }
-    }
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-    .with_inserted_indices(Indices::U32(indices))
 }
 
 /// The sea's material.
@@ -682,13 +623,12 @@ pub fn water_material(
 pub struct RegionWater {
     /// The grid whose water it draws.
     pub grid: Arc<RegionGrid>,
-    /// [`water_mesh`], kept across swaps.
-    pub mesh: Handle<Mesh>,
     /// The drawn water, while the scene has water textures to bind.
     pub drawn: Option<DrawnWater>,
 }
 
-/// The water's entity and its material, over one set of water textures.
+/// The water's entity and its material, over one set of water textures. The entity holds the
+/// [`WaterPatch`]es ([`sync_water_patches`]), so despawning it takes them all.
 #[derive(Debug)]
 pub struct DrawnWater {
     pub entity: Entity,
@@ -714,7 +654,13 @@ impl Plugin for WaterPlugin {
 
 /// The systems without the render plugin and shader, for headless tests.
 pub(crate) fn add_water_systems(app: &mut App) {
-    app.add_systems(Update, sync_water.after(TerrainSceneSystems));
+    app.add_systems(Update, sync_water.after(TerrainSceneSystems))
+        .add_systems(
+            PostUpdate,
+            sync_water_patches
+                .after(TerrainPatchSystems)
+                .before(VisibilitySystems::VisibilityPropagate),
+        );
 }
 
 /// The scene's water textures, when both exist: on a replace's swap frame the scene holds no
@@ -740,7 +686,6 @@ fn sync_water(
     scene: Option<Res<TerrainScene>>,
     water: Option<ResMut<RegionWater>>,
     images: Res<Assets<Image>>,
-    mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<WaterMaterial>>,
 ) {
     use crate::sky::{SkyAction, sky_action};
@@ -758,13 +703,11 @@ fn sync_water(
     };
     match (action, scene, water) {
         (SkyAction::Build, Some(scene), _) => {
-            let mesh = meshes.add(water_mesh());
             let drawn = scene_water(&scene, &images)
-                .map(|w| draw_water(&mut commands, &mut materials, &scene, &mesh, w));
+                .map(|w| draw_water(&mut commands, &mut materials, &scene, w));
             info!(drawn = drawn.is_some(), "region water built");
             commands.insert_resource(RegionWater {
                 grid: scene.grid.clone(),
-                mesh,
                 drawn,
             });
         }
@@ -791,9 +734,7 @@ fn sync_water(
             let wanted = bound.as_ref().map(|[i, a]| [i.id(), a.id()]);
             if current != wanted {
                 drop_drawn(&mut commands, &mut materials, water.drawn.take());
-                let mesh = water.mesh.clone();
-                water.drawn =
-                    bound.map(|w| draw_water(&mut commands, &mut materials, &scene, &mesh, w));
+                water.drawn = bound.map(|w| draw_water(&mut commands, &mut materials, &scene, w));
                 info!(
                     drawn = water.drawn.is_some(),
                     "region water rebuilt over the scene's water"
@@ -804,12 +745,12 @@ fn sync_water(
     }
 }
 
-/// Spawns the water over the scene's water textures `[inner, apron]`.
+/// Spawns the water over the scene's water textures `[inner, apron]`: its material, and the
+/// entity that holds its patches ([`sync_water_patches`] fills it).
 fn draw_water(
     commands: &mut Commands,
     materials: &mut Assets<WaterMaterial>,
     scene: &TerrainScene,
-    mesh: &Handle<Mesh>,
     [inner, apron]: [Handle<Image>; 2],
 ) -> DrawnWater {
     let material = materials.add(water_material(
@@ -821,14 +762,72 @@ fn draw_water(
     let entity = commands
         .spawn((
             Name::new("Region water"),
-            Mesh3d(mesh.clone()),
-            MeshMaterial3d(material.clone()),
             Transform::IDENTITY,
-            NoFrustumCulling,
-            RenderLayers::layer(TERRAIN_LAYER),
+            Visibility::Inherited,
         ))
         .id();
     DrawnWater { entity, material }
+}
+
+/// A water patch's bounds: its terrain patch's, raised to hold the sea's surface
+/// ([`WATER_TOP_M`]) over a floor whose terrain bounds stop under it.
+pub fn water_bounds(terrain: Aabb) -> Aabb {
+    let max = Vec3::from(terrain.max());
+    Aabb::from_min_max(terrain.min().into(), max.with_y(max.y.max(WATER_TOP_M)))
+}
+
+/// Keeps one [`WaterPatch`] under the drawn water's entity for every slot of the terrain's
+/// patch pool, shown and hidden with the terrain's patch there, its bounds that patch's
+/// ([`water_bounds`]). It runs after the terrain's patch update, which grows the pool and shows
+/// and bounds its slots, and before visibility propagates, so a slot's water draws from the
+/// frame its terrain does. A swap despawns the drawn water's entity and with it every patch; the
+/// next drawn water starts again from none.
+fn sync_water_patches(
+    mut commands: Commands,
+    scene: Option<Res<TerrainScene>>,
+    water: Option<Res<RegionWater>>,
+    terrain: Query<(&TerrainPatch, &Visibility, &Aabb), Without<WaterPatch>>,
+    mut patches: Query<(&WaterPatch, &ChildOf, &mut Visibility, &mut Aabb), Without<TerrainPatch>>,
+) {
+    let (Some(scene), Some(drawn)) = (scene, water.as_ref().and_then(|w| w.drawn.as_ref())) else {
+        return;
+    };
+    let mut slots: Vec<Option<(Visibility, Aabb)>> = vec![None; scene.pool.len()];
+    for (patch, visibility, aabb) in &terrain {
+        if let Some(slot) = slots.get_mut(patch.slot as usize) {
+            *slot = Some((*visibility, water_bounds(*aabb)));
+        }
+    }
+    let mut drawn_slots = vec![false; slots.len()];
+    for (patch, parent, mut visibility, mut aabb) in &mut patches {
+        if parent.parent() != drawn.entity {
+            continue;
+        }
+        let slot = patch.slot as usize;
+        if let Some(Some((v, a))) = slots.get(slot) {
+            visibility.set_if_neq(*v);
+            aabb.set_if_neq(*a);
+            drawn_slots[slot] = true;
+        }
+    }
+    for (slot, state) in slots.into_iter().enumerate() {
+        let Some((visibility, aabb)) = state.filter(|_| !drawn_slots[slot]) else {
+            continue;
+        };
+        commands.spawn((
+            Name::new("Region water patch"),
+            WaterPatch { slot: slot as u32 },
+            Mesh3d(scene.mesh.clone()),
+            MeshMaterial3d(drawn.material.clone()),
+            MeshTag::new(slot as u32),
+            Transform::IDENTITY,
+            visibility,
+            NoAutoAabb,
+            aabb,
+            RenderLayers::layer(TERRAIN_LAYER),
+            ChildOf(drawn.entity),
+        ));
+    }
 }
 
 #[cfg(test)]
@@ -1027,42 +1026,77 @@ mod tests {
 
     #[test]
     fn swell_is_resolved_where_displaced() {
-        // Ruling R2: with 25 m rings, the shortest displaced wavelength has at least
-        // SWELL_MIN_VERTICES vertices per wavelength out to 600 m from the camera.
+        use timefly_core::terrain::{LodSettings, select_patches};
+        // Ruling R2: the shortest displaced wavelength has at least SWELL_MIN_VERTICES vertices
+        // per wavelength out to 600 m from the camera. The water rides the terrain's patches, so
+        // its spacing is their quad, grown by the morph: checked at the morph's far end (k = 1).
         let shortest = SWELL_WAVELENGTHS_M.iter().copied().fold(f32::MAX, f32::min);
         assert_eq!(shortest, 100.0);
-        let rings = water_rings();
+        let settings = LodSettings::region();
+        let quad = settings.finest_quad_m() as f32;
         let mut checked = 0;
-        for w in rings.windows(2) {
-            let r = w[0];
-            if r > 600.0 {
-                break;
+        // From skimming the water up to where the swell starts to fade. The patches coarsen
+        // with the camera's height (the selection's distance is 3D), so "600 m from the camera"
+        // is measured in 3D: at 1 km up, where the swell has faded out, a patch 600 m out
+        // across the water is LOD 6.
+        for agl in [0.5, 10.0, 100.0, SWELL_FADE_AGL_M[0]] {
+            let camera = bevy::math::DVec3::new(0.0, f64::from(agl), 0.0);
+            for p in select_patches(camera, 0.0, &settings) {
+                // The patch's nearest point to the camera.
+                let gap = |c: f64, lo: f64| (lo - c).max(c - (lo + p.size_m)).max(0.0);
+                let near = gap(0.0, p.origin_m[0])
+                    .hypot(gap(0.0, p.origin_m[1]))
+                    .hypot(f64::from(agl)) as f32;
+                if near > 600.0 {
+                    continue;
+                }
+                let spacing = water_vertex_spacing_m(quad, p.lod, 1.0);
+                assert!(
+                    spacing * SWELL_MIN_VERTICES <= shortest,
+                    "{agl} m up, LOD {} at {near} m: spacing {spacing}",
+                    p.lod
+                );
+                for &l in &SWELL_WAVELENGTHS_M {
+                    assert!(
+                        swell_spacing_weight(spacing, l) > 0.9999,
+                        "LOD {}, {l} m",
+                        p.lod
+                    );
+                }
+                checked += 1;
             }
-            let spacing = (w[1] - w[0]).max(core::f32::consts::TAU * r / WATER_SEGMENTS as f32);
-            assert!(spacing * 4.0 <= 100.0, "ring {r}: spacing {spacing}");
-            assert_eq!(water_vertex_spacing_m(r), spacing, "ring {r}");
-            // Full height for every component there.
-            for &l in &SWELL_WAVELENGTHS_M {
-                assert!(swell_spacing_weight(spacing, l) > 0.9999, "ring {r}, {l} m");
-            }
-            checked += 1;
         }
-        assert!(checked >= 24, "{checked} rings within 600 m");
+        assert!(checked > 50, "{checked} patches within 600 m");
+        // A vertex's spacing is continuous across a LOD's edge: fully morphed, a LOD's vertices
+        // are the next LOD's unmorphed ones.
+        for lod in 0..settings.levels - 1 {
+            assert_eq!(
+                water_vertex_spacing_m(quad, lod, 1.0),
+                water_vertex_spacing_m(quad, lod + 1, 0.0)
+            );
+        }
         // Farther out, a component is never drawn with fewer than three vertices a wavelength,
-        // and the weight only falls with distance (no seam where it fades).
+        // and the weight only falls as the spacing grows (no seam where it fades).
         for &l in &SWELL_WAVELENGTHS_M {
             let mut last = 1.0f32;
-            for &r in &rings {
-                let spacing = water_vertex_spacing_m(r);
-                let weight = swell_spacing_weight(spacing, l);
-                if weight > 0.0 {
-                    assert!(spacing < l / 3.0, "{l} m at ring {r}");
+            for lod in 0..settings.levels {
+                for k in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                    let spacing = water_vertex_spacing_m(quad, lod, k);
+                    let weight = swell_spacing_weight(spacing, l);
+                    if weight > 0.0 {
+                        assert!(spacing < l / 3.0, "{l} m at LOD {lod}, k {k}");
+                    }
+                    assert!(weight <= last, "{l} m at LOD {lod}, k {k}");
+                    last = weight;
                 }
-                assert!(weight <= last, "{l} m at ring {r}");
-                last = weight;
             }
             assert_eq!(last, 0.0);
         }
+        // The shader's spacing is the same.
+        assert!(
+            WATER_WESL
+                .contains("let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);")
+        );
     }
 
     #[test]
@@ -1119,7 +1153,6 @@ mod tests {
         assert_eq!(look.waves, water_waves(wind));
         assert_eq!(look.swell, Vec4::new(0.5, 500.0, 1000.0, 4.0));
         assert_eq!(look.swash, Vec4::new(8.0, 800.0, 3.0, 60.0));
-        assert_eq!(look.mesh, Vec4::new(25.0, 0.04, 256.0, 1_750_000.0));
         assert_eq!(look.bands, Vec4::new(0.02, 6000.0, 2.0, 10.0));
         // Task 8's rivers: the flow map, and the river tints with the silt's speeds.
         assert_eq!(look.flow, Vec4::new(2.0, 6.0, RAPID_FOAM, RAPID_SCROLL));
@@ -1144,7 +1177,6 @@ mod tests {
                 "swell",
                 "swash",
                 "wind",
-                "mesh",
                 "bands",
                 "flow",
                 "river_clear",
@@ -1849,91 +1881,36 @@ mod tests {
         );
     }
 
+    /// The owner's bouncing rivers (2026-12-01): a mesh centred on the camera slid its vertices
+    /// over the water fields as the fly moved, so the surface between them, and the river read at
+    /// each fragment's point on it, moved with the camera. The water rides the terrain's own
+    /// patches instead: each vertex is a terrain vertex, morphed as the terrain's is, and reads
+    /// the fields at its whole cells (as `vertex_height` does), so it is anchored to the world.
     #[test]
-    fn the_water_reaches_past_the_horizon_from_any_height() {
-        use crate::fly_camera::CAMERA_CEILING_M;
-        use crate::terrain::view::view_ranges;
-        use timefly_core::flight::altitudes::{CHASE_DISTANCE_PER_AGL, CHASE_ELEVATION_DEG};
-        let r = 6_371_000.0f32;
-        let mut last = water_radius_m(0.0);
-        assert_eq!(last, WATER_RADIUS_M);
-        // From the ground to the chase eye over a fly at the cloud base (351 km), and beyond.
-        for i in 0..=500 {
-            let h = i as f32 * 1_000.0;
-            let radius = water_radius_m(h);
-            let horizon = (h * (2.0 * r + h)).sqrt();
-            assert!(radius >= WATER_RADIUS_M, "{h} m: {radius}");
-            assert!(
-                radius >= horizon * (1.0 + WATER_HORIZON_MARGIN) * (1.0 - 1e-6),
-                "{h} m: the rim at {radius} m is inside the horizon at {horizon} m"
-            );
-            // Grows with height, without a jump.
-            assert!(radius >= last && radius - last < 0.01 * radius, "{h} m");
-            last = radius;
+    fn the_water_rides_the_terrains_patches() {
+        let vertex = WATER_WESL
+            .split("@vertex")
+            .nth(1)
+            .and_then(|v| v.split("\n}\n").next())
+            .expect("the vertex stage");
+        for line in [
+            "let inst = terrain.patches[get_tag(in.instance_index)];",
+            "let m = cdlod_morph(grid_index_of(in.position, params), inst, params);",
+            "let rel = m.xz - params.camera.xz;",
+            "let local = cell_local(params, m.cell, m.slide);",
+            "let surface = vec3<f32>(m.xz.x, level + swell - drop, m.xz.y);",
+        ] {
+            assert!(vertex.contains(line), "missing: {line}");
         }
-        // Below about 200 km the mesh keeps its radius (and its vertex spacing).
-        assert_eq!(water_radius_m(200_000.0), WATER_RADIUS_M);
-        // The horizon itself is never past the far plane, from any fly height up to the cloud
-        // base (the chase eye sits up to CHASE_DISTANCE_PER_AGL × AGL behind and above).
-        let rise = (CHASE_DISTANCE_PER_AGL * CHASE_ELEVATION_DEG.to_radians().sin()) as f32;
-        for i in 0..=300 {
-            let fly = (i as f32 * 1_000.0).min(CAMERA_CEILING_M);
-            let eye = fly * (1.0 + rise);
-            let tangent = (eye * (2.0 * r + eye)).sqrt();
-            let far = view_ranges(fly).far_m;
-            assert!(
-                tangent < far,
-                "fly {fly} m: horizon {tangent} m, far {far} m"
-            );
-        }
-        // The shader mirrors it.
-        assert_eq!(
-            wesl_const_f32(WATER_WESL, "WATER_HORIZON_MARGIN"),
-            WATER_HORIZON_MARGIN
-        );
-        assert!(WATER_WESL.contains(
-            "let reach = max(look.mesh.w, sqrt(h * (2.0 * params.lattice.z + h)) * (1.0 + WATER_HORIZON_MARGIN));"
+        // Nothing places a vertex from the camera.
+        assert!(!vertex.contains("params.camera.xz +"), "{vertex}");
+        assert!(!WATER_WESL.contains("look.mesh"));
+        // `cell_local` is `vertex_height`'s region-local position, from whole cells.
+        let cdlod = include_str!("../assets/shaders/terrain_cdlod.wesl");
+        assert!(cdlod.contains(
+            "fn cell_local(params: TerrainParams, cell: vec2<u32>, slide: vec2<f32>) -> vec2<f32> {"
         ));
-        assert!(WATER_WESL.contains("let rel = in.position.xz * (reach / look.mesh.w);"));
-    }
-
-    #[test]
-    fn water_mesh_reaches_the_horizon_and_faces_up() {
-        let rings = water_rings();
-        assert_eq!(rings[0], 0.0);
-        assert_eq!(*rings.last().unwrap(), WATER_RADIUS_M);
-        // Beyond the apron's corner, so the sea covers every apron texel.
-        assert!(WATER_RADIUS_M > 1_200_000.0 * 2f32.sqrt());
-        for w in rings.windows(2) {
-            let step = w[1] - w[0];
-            assert!(step > 0.0);
-            // f32 rounding of the running sum: an ulp or two at the outer radius.
-            assert!(step <= WATER_RING_M.max(w[0] * WATER_RING_GROWTH) + 1e-6 * w[1] + 1e-3);
-        }
-        // The pull hides the mesh's chord sag: radially and around each ring.
-        for &r in &rings {
-            let step = WATER_RING_M.max(r * WATER_RING_GROWTH);
-            let radial_sag = step * step / (8.0 * 6_371_000.0);
-            let angle = core::f32::consts::PI / WATER_SEGMENTS as f32;
-            let chord_in = r * (1.0 - angle.cos());
-            let tangential_sag = r * chord_in / 6_371_000.0;
-            let pull = WATER_PULL_M + WATER_DEPTH_PULL * r;
-            assert!(radial_sag.max(tangential_sag) < pull, "ring {r}");
-        }
-        let mesh = water_mesh();
-        let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
-            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
-        else {
-            panic!("positions");
-        };
-        assert_eq!(p.len(), 1 + (rings.len() - 1) * WATER_SEGMENTS as usize);
-        let Some(Indices::U32(idx)) = mesh.indices() else {
-            panic!("indices");
-        };
-        for t in idx.chunks(3) {
-            let [a, b, c] = [t[0], t[1], t[2]].map(|i| Vec3::from(p[i as usize]));
-            assert!((b - a).cross(c - a).y > 0.0, "a triangle faces down");
-        }
+        assert!(cdlod.contains("let xz = cell_local(params, cell, slide);"));
     }
 
     #[test]

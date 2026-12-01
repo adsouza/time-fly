@@ -1039,8 +1039,8 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
 /// water is made (Task 8). Its material must go entirely, not be rebound: a material whose bind
 /// group can't be built keeps its old one in the render world (`RetryNextUpdate`), holding the
 /// old water's texture views, until the material asset is unused. So on the swap frame the water
-/// entity is despawned and the material removed with every handle to it; the frame after, a new
-/// material binds the new water. The mesh is kept.
+/// entity is despawned, its patches with it, and the material removed with every handle to it;
+/// the frame after, a new material binds the new water. The patches draw the terrain's mesh.
 #[test]
 fn the_sea_draws_nothing_while_its_water_is_missing() {
     use crate::water::{RegionWater, WaterMaterial, add_water_systems};
@@ -1053,14 +1053,19 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
     for _ in 0..3 {
         app.update();
     }
-    // The drawn water: its entity, material id, the material's water textures and the mesh.
+    // The drawn water: its patches' (entity, material, mesh) and how many, its entity, material
+    // id, the material's water textures, and the terrain's mesh.
     let sea = |app: &mut App| {
         let world = app.world_mut();
-        let drawn: Vec<_> = world
-            .query::<(Entity, &MeshMaterial3d<WaterMaterial>, &Mesh3d)>()
+        let patches: Vec<_> = world
+            .query::<(&ChildOf, &MeshMaterial3d<WaterMaterial>, &Mesh3d)>()
             .iter(world)
-            .map(|(e, m, mesh)| (e, m.0.id(), mesh.0.id()))
+            .map(|(e, m, mesh)| (e.parent(), m.0.id(), mesh.0.id()))
             .collect();
+        let drawn = (
+            patches.iter().copied().collect::<BTreeSet<_>>(),
+            patches.len(),
+        );
         let materials = world.resource::<Assets<WaterMaterial>>();
         let water = world.resource::<RegionWater>();
         let bound = water.drawn.as_ref().map(|d| {
@@ -1072,7 +1077,8 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
                 m.extension.apron_water.id(),
             )
         });
-        (drawn, materials.len(), bound, water.mesh.id())
+        let mesh = world.resource::<TerrainScene>().mesh.id();
+        (drawn, materials.len(), bound, mesh)
     };
     let scene_water = |app: &App| {
         let s = app.world().resource::<TerrainScene>();
@@ -1081,19 +1087,20 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
     let old = scene_water(&app);
     let (drawn, count, bound, mesh) = sea(&mut app);
     let (entity, old_material, inner, apron) = bound.expect("the water drawn");
-    assert_eq!(drawn, [(entity, old_material, mesh)]);
+    assert_eq!(drawn.0, BTreeSet::from([(entity, old_material, mesh)]));
+    assert!(drawn.1 > 0);
     assert_eq!((count, inner, apron), (1, old.0, old.1));
     enter_owned(&mut app, wet_grid(500.0));
     // The swap frame: no water entity, no material asset, no handle to the old one.
     app.update();
     let (drawn, count, bound, kept_mesh) = sea(&mut app);
-    assert!(
-        drawn.is_empty(),
+    assert_eq!(
+        drawn.1, 0,
         "the water is drawn on the swap frame: {drawn:?}"
     );
     assert_eq!(count, 0, "the old water's material is still an asset");
     assert!(bound.is_none());
-    assert_eq!(kept_mesh, mesh, "the mesh is rebuilt");
+    assert_eq!(kept_mesh, mesh, "the terrain's mesh is rebuilt");
     assert!(app.world().get_entity(entity).is_err());
     // The next frame: a new material over the new water.
     app.update();
@@ -1102,7 +1109,8 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
     let (drawn, count, bound, _) = sea(&mut app);
     let (entity, material, inner, apron) = bound.expect("the new water drawn");
     assert_ne!(material, old_material);
-    assert_eq!(drawn, [(entity, material, mesh)]);
+    assert_eq!(drawn.0, BTreeSet::from([(entity, material, mesh)]));
+    assert!(drawn.1 > 0);
     assert_eq!((count, inner, apron), (1, new.0, new.1));
     // And it stays bound, the same material, through the heights' frames.
     for _ in 0..3 {
@@ -1110,6 +1118,83 @@ fn the_sea_draws_nothing_while_its_water_is_missing() {
         let (_, count, again, _) = sea(&mut app);
         assert_eq!((count, again), (1, Some((entity, material, new.0, new.1))));
     }
+}
+
+/// The owner's bouncing rivers (2026-12-01): the water rides the terrain's patches, so its
+/// vertices are the terrain's, anchored to the world. One water patch per pool slot draws that
+/// slot (its `MeshTag`) with the terrain's grid mesh, shown and hidden with the terrain's patch,
+/// its bounds the terrain patch's raised to hold the sea's surface. They are children of the
+/// drawn water's entity, so a swap that despawns it takes them all.
+#[test]
+fn the_water_draws_on_every_terrain_patch() {
+    use crate::water::{RegionWater, WATER_TOP_M, WaterMaterial, WaterPatch, add_water_systems};
+    use bevy::mesh::MeshTag;
+    use std::collections::BTreeMap;
+    let mut app = pool_app();
+    app.init_asset::<WaterMaterial>();
+    add_water_systems(&mut app);
+    // A sea floor 3 km down: the terrain's bounds stop under the sea's surface.
+    enter_owned(&mut app, wet_grid(-3_000.0));
+    app.update();
+    set_camera(&mut app, Vec3::new(0.0, 20_000.0, 0.0));
+    for _ in 0..3 {
+        app.update();
+    }
+    let check = |app: &mut App| -> (usize, usize) {
+        let world = app.world_mut();
+        let terrain: BTreeMap<u32, (Visibility, Aabb, AssetId<Mesh>)> = world
+            .query::<(&TerrainPatch, &Visibility, &Aabb, &Mesh3d)>()
+            .iter(world)
+            .map(|(p, v, a, m)| (p.slot, (*v, *a, m.0.id())))
+            .collect();
+        let drawn = world
+            .resource::<RegionWater>()
+            .drawn
+            .as_ref()
+            .expect("drawn");
+        let (parent, material) = (drawn.entity, drawn.material.id());
+        let mut water: BTreeMap<u32, (Visibility, Aabb)> = BTreeMap::new();
+        for (patch, tag, v, a, mesh, m, child_of) in world
+            .query::<(
+                &WaterPatch,
+                &MeshTag,
+                &Visibility,
+                &Aabb,
+                &Mesh3d,
+                &MeshMaterial3d<WaterMaterial>,
+                &ChildOf,
+            )>()
+            .iter(world)
+        {
+            let slot = patch.slot;
+            let (tv, ta, tm) = terrain[&slot];
+            assert_eq!(tag.value, slot);
+            assert_eq!(mesh.0.id(), tm, "slot {slot}: not the terrain's mesh");
+            assert_eq!((m.0.id(), child_of.parent()), (material, parent));
+            assert_eq!(*v, tv, "slot {slot}");
+            let (lo, hi) = (Vec3::from(a.min()), Vec3::from(a.max()));
+            assert!(lo.cmple(ta.min().into()).all() && hi.cmpge(ta.max().into()).all());
+            assert_eq!(hi.y, (ta.max().y).max(WATER_TOP_M), "slot {slot}");
+            assert!(water.insert(slot, (*v, *a)).is_none(), "slot {slot} twice");
+        }
+        assert_eq!(water.len(), terrain.len());
+        let shown = water
+            .values()
+            .filter(|(v, _)| *v != Visibility::Hidden)
+            .count();
+        (water.len(), shown)
+    };
+    let (high, shown_high) = check(&mut app);
+    assert!(shown_high > 0);
+    // Down low the selection grows the pool; the water follows the new slots.
+    set_camera(&mut app, Vec3::new(0.0, 50.0, 0.0));
+    app.update();
+    let (low, shown_low) = check(&mut app);
+    assert!(low > high && shown_low > shown_high, "{low} {high}");
+    // Hidden with the terrain.
+    app.world_mut().resource_mut::<TerrainSettings>().visible = false;
+    app.update();
+    assert_eq!(check(&mut app).1, 0);
 }
 
 /// A snapshot change uploads the new grid's water and drops the old textures.
@@ -1520,9 +1605,10 @@ fn clearance_matches_the_drawn_ground_under_the_fly() {
             }
         }
     }
-    // The water drops its sea by the same d² / 2R from the same camera as the terrain.
+    // The water drops its sea by the same d² / 2R from the same camera as the terrain, at the
+    // terrain's own (morphed) vertex.
     let water = include_str!("../../assets/shaders/water.wesl");
-    assert!(water.contains("let xz = params.camera.xz + rel;"));
+    assert!(water.contains("let rel = m.xz - params.camera.xz;"));
     assert!(water.contains("let drop = dot(rel, rel) / (2.0 * params.lattice.z);"));
     let params = TerrainParams::new(&grid, &LodSettings::region());
     assert_eq!(f64::from(params.lattice[2]), R_M);
