@@ -159,6 +159,7 @@ mod tests {
     use crate::ui::status::{
         BUILDING_PLATES_TEXT, LOADING_TEXT, loading_progress_text, status_message,
     };
+    use crate::ui::throttle::{ThrottleKind, throttle_line};
 
     /// A string the UI draws: the font role it draws in, where it comes from, the text.
     type Drawn = (FontRole, &'static str, String);
@@ -272,6 +273,14 @@ mod tests {
         }
         for letter in ["N", "E", "S", "W"] {
             add(UiBold, "compass mark", letter.to_string());
+        }
+
+        // throttle.rs: both lines at every quarter step of either throttle's range.
+        for step in -16..=16_i32 {
+            let value = step as f32 * 0.25;
+            for kind in [ThrottleKind::Cruise, ThrottleKind::Climb] {
+                add(Ui, "throttle line", throttle_line(kind.name(), value));
+            }
         }
 
         // fps.rs: the live readouts.
@@ -505,6 +514,7 @@ mod tests {
                 "ui/position.rs",
                 "ui/slider.rs",
                 "ui/status.rs",
+                "ui/throttle.rs",
             ],
             "a file now spawns (or no longer spawns) text: update `drawn()` and this list"
         );

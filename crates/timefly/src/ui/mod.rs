@@ -14,6 +14,7 @@ mod polygons;
 pub mod position;
 pub mod slider;
 pub mod status;
+pub mod throttle;
 
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -60,6 +61,7 @@ impl Plugin for GameUiPlugins {
             FpsOverlayPlugin,
             altitude::AltitudeOverlayPlugin,
             position::PositionOverlayPlugin,
+            throttle::ThrottleOverlayPlugin,
             bug_shot::BugShotPlugin,
         ))
         .init_resource::<PointerOverUi>()

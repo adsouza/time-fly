@@ -1,0 +1,405 @@
+//! The throttle lines of the HUD column (throttle flight keys, Task 6): `Cruise 1½×` and
+//! `Climb ¾×` (or `Cruise stopped`), between the position readout and the compass rose, with a
+//! small chevron before each that points the way the throttle moves the fly (up for forward
+//! cruise and for climbing, down for backward and descending). They show whenever the position
+//! readout shows, refreshed with it twice a second and at once when a throttle changes.
+//!
+//! The UI font has no `▲` or `▼` (the upstream Atkinson Hyperlegible Next has neither, so
+//! re-subsetting could not add them), so each chevron is a UI node: a small square with two
+//! borders, turned. `¼ ½ ¾ ×` are in the UI font's glyph set.
+
+use std::time::Duration;
+
+use bevy::math::Rot2;
+use bevy::prelude::*;
+
+use super::TEXT_COLOR;
+use super::fonts::FontRole;
+use super::position::FlyPlace;
+use crate::flight_input::Throttles;
+
+/// How often the lines refresh, with the altitude.
+const REFRESH: Duration = Duration::from_millis(500);
+/// The chevron's slot, a square (logical pixels), so the text does not shift when the chevron
+/// hides for a stopped throttle.
+const SLOT_PX: f32 = 10.0;
+/// The chevron's box: a square whose top and left borders make the corner.
+const CHEVRON_PX: f32 = 6.0;
+/// The chevron's stroke.
+const STROKE_PX: f32 = 1.5;
+/// Clockwise turn that puts the corner at the top (a chevron pointing up).
+const UP_DEGREES: f32 = 45.0;
+/// Clockwise turn that puts the corner at the bottom (pointing down).
+const DOWN_DEGREES: f32 = 225.0;
+
+/// Which throttle a line shows.
+#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+pub enum ThrottleKind {
+    Cruise,
+    Climb,
+}
+
+impl ThrottleKind {
+    /// The line's name.
+    pub fn name(self) -> &'static str {
+        match self {
+            ThrottleKind::Cruise => "Cruise",
+            ThrottleKind::Climb => "Climb",
+        }
+    }
+
+    fn value(self, throttles: &Throttles) -> f32 {
+        match self {
+            ThrottleKind::Cruise => throttles.cruise(),
+            ThrottleKind::Climb => throttles.climb(),
+        }
+    }
+}
+
+/// A throttle line's row: the chevron's slot and the text.
+#[derive(Component)]
+struct ThrottleRow;
+
+#[derive(Component)]
+struct ThrottleText;
+
+#[derive(Component)]
+struct ThrottleChevron;
+
+/// What the update reads and writes on a chevron.
+type Chevron = (
+    &'static ThrottleKind,
+    &'static mut Visibility,
+    &'static mut UiTransform,
+);
+
+/// A throttle multiple as the HUD writes it: the absolute value on the quarter grid, with the
+/// fraction as `¼ ½ ¾` (`0.25` is `¼`, `1.25` is `1¼`, `2.5` is `2½`, `4.0` is `4`).
+pub fn multiple_text(value: f32) -> String {
+    let quarters = (value.abs() * 4.0).round() as u32;
+    let (whole, fraction) = (quarters / 4, quarters % 4);
+    let mut out = String::new();
+    if whole > 0 || fraction == 0 {
+        out.push_str(&whole.to_string());
+    }
+    match fraction {
+        1 => out.push('¼'),
+        2 => out.push('½'),
+        3 => out.push('¾'),
+        _ => {}
+    }
+    out
+}
+
+/// A throttle's line: `Cruise 1½×`, or `Cruise stopped` at zero. The direction is the
+/// chevron's, not the text's.
+pub fn throttle_line(name: &str, value: f32) -> String {
+    if value == 0.0 {
+        format!("{name} stopped")
+    } else {
+        format!("{name} {}×", multiple_text(value))
+    }
+}
+
+/// The chevron's turn for a throttle: `None` (hidden) when stopped.
+fn chevron_turn(value: f32) -> Option<Rot2> {
+    if value > 0.0 {
+        Some(Rot2::degrees(UP_DEGREES))
+    } else if value < 0.0 {
+        Some(Rot2::degrees(DOWN_DEGREES))
+    } else {
+        None
+    }
+}
+
+pub(super) struct ThrottleOverlayPlugin;
+
+impl Plugin for ThrottleOverlayPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(PostUpdate, update_throttle_lines);
+    }
+}
+
+/// Spawns a throttle line (hidden until the place shows) and returns its entity, for the
+/// column to place.
+pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -> Entity {
+    let color = TEXT_COLOR.with_alpha(0.75);
+    commands
+        .spawn((
+            Name::new(format!("{} throttle", kind.name())),
+            kind,
+            ThrottleRow,
+            Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                column_gap: px(4),
+                ..default()
+            },
+            Visibility::Hidden,
+            Pickable::IGNORE,
+            children![
+                (
+                    Node {
+                        width: px(SLOT_PX),
+                        height: px(SLOT_PX),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                    children![(
+                        kind,
+                        ThrottleChevron,
+                        Node {
+                            width: px(CHEVRON_PX),
+                            height: px(CHEVRON_PX),
+                            border: UiRect {
+                                top: px(STROKE_PX),
+                                left: px(STROKE_PX),
+                                ..default()
+                            },
+                            ..default()
+                        },
+                        BorderColor::all(color),
+                        UiTransform::from_rotation(Rot2::degrees(UP_DEGREES)),
+                        Visibility::Hidden,
+                        Pickable::IGNORE,
+                    )],
+                ),
+                (
+                    kind,
+                    ThrottleText,
+                    Text::default(),
+                    FontRole::Ui.text_font(14.0),
+                    TextColor(color),
+                    TextLayout::no_wrap(),
+                    Pickable::IGNORE,
+                ),
+            ],
+        ))
+        .id()
+}
+
+/// Shows the lines with the place, and rewrites them on the refresh tick and whenever a
+/// throttle changes.
+fn update_throttle_lines(
+    place: Res<FlyPlace>,
+    throttles: Res<Throttles>,
+    time: Res<Time<Real>>,
+    mut next_refresh: Local<Duration>,
+    mut rows: Query<&mut Visibility, With<ThrottleRow>>,
+    mut texts: Query<(&ThrottleKind, &mut Text), With<ThrottleText>>,
+    mut chevrons: Query<Chevron, (With<ThrottleChevron>, Without<ThrottleRow>)>,
+) {
+    let shown = if place.0.is_some() {
+        Visibility::Visible
+    } else {
+        Visibility::Hidden
+    };
+    for mut visibility in &mut rows {
+        visibility.set_if_neq(shown);
+    }
+    let now = time.elapsed();
+    let due = now >= *next_refresh;
+    if due {
+        *next_refresh = now + REFRESH;
+    }
+    if !due && !throttles.is_changed() {
+        return;
+    }
+    for (kind, mut text) in &mut texts {
+        let line = throttle_line(kind.name(), kind.value(&throttles));
+        if text.0 != line {
+            text.0 = line;
+        }
+    }
+    for (kind, mut visibility, mut transform) in &mut chevrons {
+        match chevron_turn(kind.value(&throttles)) {
+            Some(turn) => {
+                visibility.set_if_neq(Visibility::Inherited);
+                if transform.rotation != turn {
+                    transform.rotation = turn;
+                }
+            }
+            None => {
+                visibility.set_if_neq(Visibility::Hidden);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ui::altitude::{Altitude, AltitudeOverlayPlugin, FlyAltitude, HudColumn};
+    use crate::ui::position::PositionOverlayPlugin;
+
+    /// Parses a [`multiple_text`] label back to its value: digits are the whole part, a
+    /// fraction glyph adds its quarter.
+    fn parse_multiple(label: &str) -> f32 {
+        let mut whole = String::new();
+        let mut quarters = 0.0;
+        for ch in label.chars() {
+            match ch {
+                '¼' => quarters += 0.25,
+                '½' => quarters += 0.5,
+                '¾' => quarters += 0.75,
+                d if d.is_ascii_digit() => whole.push(d),
+                other => panic!("unexpected {other:?} in {label:?}"),
+            }
+        }
+        let whole: f32 = if whole.is_empty() {
+            0.0
+        } else {
+            whole.parse().unwrap()
+        };
+        whole + quarters
+    }
+
+    #[test]
+    fn multiples_read_as_the_brief_says() {
+        for (value, label) in [
+            (0.25, "¼"),
+            (0.5, "½"),
+            (0.75, "¾"),
+            (1.0, "1"),
+            (1.25, "1¼"),
+            (2.5, "2½"),
+            (4.0, "4"),
+            (-0.25, "¼"),
+            (-4.0, "4"),
+            (0.0, "0"),
+        ] {
+            assert_eq!(multiple_text(value), label, "{value}");
+        }
+    }
+
+    #[test]
+    fn every_quarter_step_parses_back_exactly() {
+        for step in -16..=16_i32 {
+            let value = step as f32 * 0.25;
+            let label = multiple_text(value);
+            assert_eq!(parse_multiple(&label), value.abs(), "{value} -> {label:?}");
+            // Whole numbers carry no fraction glyph, fractions only the one; no leading zero.
+            assert!(!label.starts_with('0') || label == "0", "{label:?}");
+            assert!(label.chars().filter(|c| "¼½¾".contains(*c)).count() <= 1);
+        }
+    }
+
+    #[test]
+    fn lines_name_the_throttle_and_stop_at_zero() {
+        for name in ["Cruise", "Climb"] {
+            assert_eq!(throttle_line(name, 0.0), format!("{name} stopped"));
+            assert_eq!(throttle_line(name, 1.5), format!("{name} 1½×"));
+            assert_eq!(throttle_line(name, -0.5), format!("{name} ½×"));
+            assert_eq!(throttle_line(name, -3.0), format!("{name} 3×"));
+            assert_eq!(throttle_line(name, 0.75), format!("{name} ¾×"));
+        }
+    }
+
+    #[test]
+    fn the_chevron_points_the_way_the_throttle_moves() {
+        assert_eq!(chevron_turn(0.0), None);
+        assert_eq!(chevron_turn(1.0), Some(Rot2::degrees(UP_DEGREES)));
+        assert_eq!(chevron_turn(-0.25), Some(Rot2::degrees(DOWN_DEGREES)));
+    }
+
+    fn hud_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins((
+                AltitudeOverlayPlugin,
+                PositionOverlayPlugin,
+                ThrottleOverlayPlugin,
+            ))
+            .init_resource::<crate::fly_camera::FlyState>()
+            .init_resource::<crate::globe_flight::GlobeFlightState>()
+            .init_resource::<crate::globe_flight::GlobeLook>()
+            .init_resource::<crate::time::GlobeTime>()
+            .init_resource::<Throttles>()
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_millis(250),
+            ));
+        app.update();
+        app
+    }
+
+    fn line_of(app: &mut App, kind: ThrottleKind) -> (String, Visibility) {
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<(&ThrottleKind, &Text), With<ThrottleText>>()
+            .iter(world)
+            .find(|(k, _)| **k == kind)
+            .map(|(_, t)| t.0.clone())
+            .unwrap();
+        let row = world
+            .query_filtered::<(&ThrottleKind, &Visibility), With<ThrottleRow>>()
+            .iter(world)
+            .find(|(k, _)| **k == kind)
+            .map(|(_, v)| *v)
+            .unwrap();
+        (text, row)
+    }
+
+    #[test]
+    fn the_throttle_lines_sit_above_the_compass() {
+        let mut app = hud_app();
+        let world = app.world_mut();
+        let column = world
+            .query_filtered::<&Children, With<HudColumn>>()
+            .single(world)
+            .unwrap();
+        let names: Vec<String> = column
+            .iter()
+            .map(|e| {
+                world
+                    .get::<Name>(e)
+                    .map(|n| n.to_string())
+                    .unwrap_or_default()
+            })
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "Altitude readout",
+                "Position readout",
+                "Cruise throttle",
+                "Climb throttle",
+                "Compass rose"
+            ]
+        );
+    }
+
+    #[test]
+    fn the_lines_follow_the_place_and_the_throttles() {
+        let mut app = hud_app();
+        assert_eq!(
+            line_of(&mut app, ThrottleKind::Cruise).1,
+            Visibility::Hidden
+        );
+        app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
+        app.world_mut().resource_mut::<Throttles>().set(1.5, -0.75);
+        for _ in 0..4 {
+            app.update();
+        }
+        assert_eq!(
+            line_of(&mut app, ThrottleKind::Cruise),
+            ("Cruise 1½×".to_string(), Visibility::Visible)
+        );
+        assert_eq!(
+            line_of(&mut app, ThrottleKind::Climb),
+            ("Climb ¾×".to_string(), Visibility::Visible)
+        );
+        // A change shows on the very next frame, not at the next tick.
+        app.update();
+        app.world_mut().resource_mut::<Throttles>().set(0.0, 0.0);
+        app.update();
+        assert_eq!(line_of(&mut app, ThrottleKind::Cruise).0, "Cruise stopped");
+        assert_eq!(line_of(&mut app, ThrottleKind::Climb).0, "Climb stopped");
+        app.world_mut().resource_mut::<FlyAltitude>().0 = None;
+        for _ in 0..4 {
+            app.update();
+        }
+        assert_eq!(line_of(&mut app, ThrottleKind::Climb).1, Visibility::Hidden);
+    }
+}

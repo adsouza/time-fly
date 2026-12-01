@@ -35,6 +35,7 @@ use timefly_core::worldgen::generate::RegionSpec;
 use super::TEXT_COLOR;
 use super::altitude::{Altitude, FlyAltitude, HudColumn, spawn_altitude};
 use super::fonts::FontRole;
+use super::throttle::{ThrottleKind, spawn_throttle_line};
 use crate::fly_camera::{FlyState, FlySystems, chase_look_pitch_deg};
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
 use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
@@ -263,7 +264,11 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
         })
         .add_child(label)
         .id();
-    commands.entity(*column).add_children(&[readout, rose]);
+    let cruise = spawn_throttle_line(&mut commands, ThrottleKind::Cruise);
+    let climb = spawn_throttle_line(&mut commands, ThrottleKind::Climb);
+    commands
+        .entity(*column)
+        .add_children(&[readout, cruise, climb, rose]);
 }
 
 /// Writes [`FlyPlace`] from whichever world shows the fly.
