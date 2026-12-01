@@ -174,11 +174,48 @@ pub struct RunningPass {
     pub purpose: HydroPurpose,
 }
 
+/// Inputs an era's pass did without because they were unavailable when it ran (it used the
+/// globe frames or zonal rainfall instead). A fallback must not outlive its cause: once any of
+/// them loads, the cached pass is dropped and the next region of the era gets a pass on it, as
+/// a fresh session's would ([`HydroCache::drop_recovered`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct MissingInputs {
+    /// The terrain overview, for a pass whose source reads present-day terrain.
+    pub(crate) overview: bool,
+    /// The climate manifest.
+    pub(crate) climate_manifest: bool,
+    /// The era's climate grids that failed, by asset path.
+    pub(crate) climate_grids: Vec<String>,
+}
+
+impl MissingInputs {
+    /// Whether the pass did without anything.
+    pub(crate) fn any(&self) -> bool {
+        self.overview || self.climate_manifest || !self.climate_grids.is_empty()
+    }
+
+    /// Whether an input the pass did without has loaded since: the overview is in, the manifest
+    /// is in and gives the era climate grids (`climate_bracket`), or every grid that failed is
+    /// held now. A pass that runs again on what is available records what is still missing, so
+    /// recovery never loops.
+    pub(crate) fn recovered(
+        &self,
+        overview: bool,
+        climate_bracket: bool,
+        grid_held: impl Fn(&str) -> bool,
+    ) -> bool {
+        (self.overview && overview)
+            || (self.climate_manifest && climate_bracket)
+            || (!self.climate_grids.is_empty() && self.climate_grids.iter().all(|p| grid_held(p)))
+    }
+}
+
 #[derive(Debug)]
 struct CachedEra {
     key: u64,
     hydrology: Arc<EraHydrology>,
     last_used: u64,
+    missing: MissingInputs,
 }
 
 /// Failed eras remembered (so a failure is not retried every frame); the oldest is forgotten.
@@ -233,6 +270,11 @@ impl HydroCache {
     /// Adds an era's result (keyed by its age), then evicts the least recently used eras down
     /// to [`HYDRO_CACHE_ERAS`].
     pub fn insert(&mut self, hydrology: Arc<EraHydrology>) {
+        self.insert_missing(hydrology, MissingInputs::default());
+    }
+
+    /// [`Self::insert`] for a pass that did without `missing`.
+    pub(crate) fn insert_missing(&mut self, hydrology: Arc<EraHydrology>, missing: MissingInputs) {
         self.clock += 1;
         let k = key(hydrology.age);
         self.eras.retain(|e| e.key != k);
@@ -241,6 +283,7 @@ impl HydroCache {
             key: k,
             hydrology,
             last_used: self.clock,
+            missing,
         });
         while self.eras.len() > HYDRO_CACHE_ERAS {
             let oldest = (0..self.eras.len())
@@ -262,6 +305,24 @@ impl HydroCache {
     /// The pass in flight.
     pub fn running(&self) -> Option<RunningPass> {
         self.running
+    }
+
+    /// Drops the eras whose pass did without an input that `recovered` says has loaded since,
+    /// and returns their ages: the next request for one runs its pass again.
+    pub(crate) fn drop_recovered(
+        &mut self,
+        recovered: impl Fn(YearsBp, &MissingInputs) -> bool,
+    ) -> Vec<YearsBp> {
+        let mut dropped = Vec::new();
+        self.eras.retain(|e| {
+            let age = e.hydrology.age;
+            let keep = !(e.missing.any() && recovered(age, &e.missing));
+            if !keep {
+                dropped.push(age);
+            }
+            keep
+        });
+        dropped
     }
 
     fn mark_failed(&mut self, age: YearsBp, reason: &HydroFailure, now_s: f64) -> Option<f64> {
@@ -428,6 +489,29 @@ impl HydroGate<'_> {
     }
 }
 
+/// Drops a cached pass that did without an input that has loaded since ([`MissingInputs`]), so
+/// the next region of its era gets a pass on it. Runs before the region jobs read the cache; the
+/// region whose own load brought a climate grid back may already hold the old pass.
+fn drop_passes_with_recovered_inputs(
+    mut cache: ResMut<HydroCache>,
+    tiles: Option<Res<crate::region::tiles::TileCache>>,
+    climate: Res<ClimateIndex>,
+    grids: Res<ClimateGridCache>,
+) {
+    let overview = tiles.is_some_and(|t| t.overview().is_some());
+    let dropped = cache.drop_recovered(|age, missing| {
+        let bracket = climate.manifest().is_some_and(|m| m.bracket(age).is_some());
+        missing.recovered(overview, bracket, |path| grids.holds(path))
+    });
+    for age in dropped {
+        info!(
+            age_years = age.0,
+            "an input the era's continental pass did without has loaded; the pass runs again \
+             for the era's next region"
+        );
+    }
+}
+
 /// The snapshot the globe time stood on and since when ([`LoadClock`] seconds).
 #[derive(Resource, Default)]
 struct Settle(Option<(YearsBp, f64)>);
@@ -504,6 +588,10 @@ impl Plugin for HydroPlugin {
             .configure_sets(Update, HydroSystems.after(RegionSystems))
             .add_systems(
                 Update,
+                drop_passes_with_recovered_inputs.before(RegionSystems),
+            )
+            .add_systems(
+                Update,
                 (
                     climate::poll_climate_manifest,
                     prefetch_settled_era,
@@ -572,6 +660,45 @@ mod tests {
         assert_eq!(cache.request_status(age, 10_000.0), HydroStatus::Failed);
         cache.insert(era(age.0));
         assert!(cache.failed.is_empty());
+    }
+
+    /// A pass is dropped only once something it did without has loaded, and a pass that did
+    /// without nothing is never dropped (so recovery never loops).
+    #[test]
+    fn only_a_recovered_input_drops_a_pass() {
+        let grids = |paths: &[&str]| MissingInputs {
+            climate_grids: paths.iter().map(|p| p.to_string()).collect(),
+            ..default()
+        };
+        let none = |_: &str| false;
+        let held = |held: &'static [&'static str]| move |p: &str| held.contains(&p);
+        let overview = MissingInputs {
+            overview: true,
+            ..default()
+        };
+        assert!(overview.recovered(true, false, none));
+        assert!(!overview.recovered(false, true, held(&["a"])));
+        let manifest = MissingInputs {
+            climate_manifest: true,
+            ..default()
+        };
+        assert!(manifest.recovered(false, true, none));
+        assert!(
+            !manifest.recovered(true, false, none),
+            "a manifest without the era's grids"
+        );
+        let two = grids(&["a", "b"]);
+        assert!(!two.recovered(true, true, held(&["a"])), "one of two grids");
+        assert!(two.recovered(false, false, held(&["a", "b"])));
+        assert!(!MissingInputs::default().any());
+
+        let mut cache = HydroCache::default();
+        let (kept, dropped) = (YearsBp(0.0), YearsBp(21.0e3));
+        cache.insert(era(kept.0));
+        cache.insert_missing(era(dropped.0), grids(&["a"]));
+        assert_eq!(cache.drop_recovered(|_, _| true), [dropped]);
+        assert_eq!(cache.status(dropped), HydroStatus::Absent);
+        assert!(matches!(cache.status(kept), HydroStatus::Ready(_)));
     }
 
     #[test]

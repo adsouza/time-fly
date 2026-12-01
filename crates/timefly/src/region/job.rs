@@ -108,7 +108,8 @@ pub(crate) struct TileIndex {
 }
 
 impl TileIndex {
-    fn request(&mut self, now_s: f64) {
+    /// Starts a due retry of a failed load, in the background: no job waits on it.
+    fn start_due_retry(&mut self, now_s: f64) {
         if matches!(self.manifest, ManifestState::Failed) && self.manifest_retry.due(now_s) {
             self.manifest = ManifestState::Idle;
             self.overview = OverviewState::Idle;
@@ -117,16 +118,24 @@ impl TileIndex {
         }
     }
 
+    /// Whether the manifest is ready, or unavailable for now: failed, or loading again after a
+    /// failure (a job never waits on a retry, whatever its era).
     fn manifest_settled(&self) -> bool {
-        matches!(
-            self.manifest,
-            ManifestState::Ready(_) | ManifestState::Failed
-        )
+        match self.manifest {
+            ManifestState::Ready(_) | ManifestState::Failed => true,
+            ManifestState::Idle | ManifestState::Loading(_) => self.manifest_retry.failed_before(),
+        }
     }
 
-    /// Whether the overview is in the [`TileCache`] or unavailable for the current job.
+    /// Whether the overview is in the [`TileCache`], or unavailable for now: failed, or loading
+    /// again after its own or the manifest's failure.
     pub(crate) fn overview_settled(&self) -> bool {
-        matches!(self.overview, OverviewState::Ready | OverviewState::Failed)
+        match self.overview {
+            OverviewState::Ready | OverviewState::Failed => true,
+            OverviewState::Idle | OverviewState::Loading(..) => {
+                self.overview_retry.failed_before() || self.manifest_retry.failed_before()
+            }
+        }
     }
 
     fn manifest(&self) -> Option<&TileManifest> {
@@ -324,8 +333,6 @@ pub(super) fn start_region_request(
     mut pending: ResMut<PendingRegion>,
     mut failed: MessageWriter<RegionPreloadFailed>,
     mut next: ResMut<NextState<RegionState>>,
-    mut index: ResMut<TileIndex>,
-    climate: Option<ResMut<crate::hydro::climate::ClimateIndex>>,
     clock: Res<LoadClock>,
 ) {
     let now_s = clock.elapsed_s;
@@ -396,12 +403,6 @@ pub(super) fn start_region_request(
         }
         return;
     };
-    index.request(now_s);
-    if spec.snapshot.0 > 0.0
-        && let Some(mut climate) = climate
-    {
-        climate.request(spec.snapshot, now_s);
-    }
     // A new job supersedes any ready neighbour, which may be at another snapshot.
     pending.region = None;
     let loads = FrameLoads::start(
@@ -437,6 +438,7 @@ pub(super) fn poll_tile_manifest(
     globe: Option<Res<GlobeData>>,
     clock: Res<LoadClock>,
 ) {
+    index.start_due_retry(clock.elapsed_s);
     if matches!(index.manifest, ManifestState::Idle) && globe.is_some() {
         index.manifest = ManifestState::Loading(Loading {
             handle: server.load(TILE_MANIFEST_PATH),

@@ -13,6 +13,12 @@ impl AssetRetry {
         self.retry_at_s.is_some_and(|at| at <= now_s)
     }
 
+    /// Whether the load has failed before, so a load in flight is a retry. Jobs never wait on a
+    /// retry: until it lands they treat the input as unavailable.
+    pub(crate) fn failed_before(&self) -> bool {
+        self.attempts > 0
+    }
+
     pub(crate) fn record(&mut self, retryable: bool, now_s: f64) {
         self.retry_at_s = RETRY_DELAYS_S
             .get(self.attempts)

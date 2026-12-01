@@ -251,9 +251,13 @@ pub struct ClimateIndex {
 }
 
 impl ClimateIndex {
-    /// Whether the manifest is ready or fallback climate should be used.
+    /// Whether the manifest is ready or fallback climate should be used: it failed, or is loading
+    /// again after a failure (no job waits on a retry).
     pub fn settled(&self) -> bool {
-        matches!(self.state, ManifestState::Ready(_) | ManifestState::Failed)
+        match self.state {
+            ManifestState::Ready(_) | ManifestState::Failed => true,
+            ManifestState::Idle | ManifestState::Loading { .. } => self.retry.failed_before(),
+        }
     }
 
     /// The manifest, unless the climate failed.
@@ -261,16 +265,6 @@ impl ClimateIndex {
         match &self.state {
             ManifestState::Ready(m) => Some(m),
             _ => None,
-        }
-    }
-
-    /// Retry a temporary failure when a later job needs climate for this age.
-    pub(crate) fn request(&mut self, age: YearsBp, now_s: f64) {
-        if (0.0..=CLIMATE_MAX_KA).contains(&(age.0 / 1000.0))
-            && matches!(self.state, ManifestState::Failed)
-            && self.retry.due(now_s)
-        {
-            self.state = ManifestState::Idle;
         }
     }
 
@@ -309,6 +303,10 @@ pub(super) fn poll_climate_manifest(
     clock: Res<LoadClock>,
 ) {
     let now_s = clock.elapsed_s;
+    // A due retry of a temporary failure starts in the background.
+    if matches!(index.state, ManifestState::Failed) && index.retry.due(now_s) {
+        index.state = ManifestState::Idle;
+    }
     match &index.state {
         ManifestState::Idle if globe.is_some() => {
             index.state = ManifestState::Loading {
@@ -375,6 +373,11 @@ impl ClimateGridCache {
     /// The asset paths of the grids it holds.
     pub fn paths(&self) -> impl Iterator<Item = &str> {
         self.ready.iter().map(|(p, _)| p.as_str())
+    }
+
+    /// Whether it holds the grid at `path`.
+    pub(crate) fn holds(&self, path: &str) -> bool {
+        self.paths().any(|p| p == path)
     }
 
     /// The grid of `file`: held, or its load (started on the first fetch) finished now, still in

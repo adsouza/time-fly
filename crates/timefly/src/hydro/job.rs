@@ -36,7 +36,7 @@ use timefly_core::worldgen::tiles::TileSet;
 use super::climate::{ClimateFile, ClimateGridCache, ClimateIndex, GridFetch, climate_table};
 use super::{
     Admit, HydroCache, HydroFailure, HydroPassFailed, HydroPassFinished, HydroPurpose,
-    HydroRequested, HydroSettings, RunningPass, WEB_HYDRO_BUDGET_MS, admit,
+    HydroRequested, HydroSettings, MissingInputs, RunningPass, WEB_HYDRO_BUDGET_MS, admit,
 };
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
@@ -619,6 +619,8 @@ pub struct HydroJob {
     age: YearsBp,
     started: Instant,
     stage: Stage,
+    /// The inputs it does without, cached with its result.
+    missing: MissingInputs,
 }
 
 /// Applies this frame's [`HydroRequested`] messages in order ([`admit`]) and starts the
@@ -631,7 +633,6 @@ pub(super) fn start_hydro_requests(
     globe: Option<Res<GlobeData>>,
     server: Res<AssetServer>,
     mut frame_cache: ResMut<FrameCache>,
-    mut climate_index: ResMut<ClimateIndex>,
     clock: Res<LoadClock>,
     mut commands: Commands,
     job: Option<ResMut<HydroJob>>,
@@ -669,7 +670,6 @@ pub(super) fn start_hydro_requests(
     let (Some(age), Some(globe)) = (start, globe) else {
         return;
     };
-    climate_index.request(age, clock.elapsed_s);
     // A running native task is cancelled and kept until it stops ([`HydroTasks`]).
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(mut old) = job
@@ -703,6 +703,7 @@ pub(super) fn start_hydro_requests(
             ready: None,
             climate: Box::new(ClimateLoads::Manifest),
         },
+        missing: MissingInputs::default(),
     });
 }
 
@@ -759,9 +760,12 @@ pub(super) fn poll_replaced(mut tasks: ResMut<HydroTasks>) {
     tasks.draining.clear();
 }
 
-/// Moves the climate loads on; a grid that fails makes this pass use zonal climate.
+/// Moves the climate loads on; an unavailable manifest or a grid that fails makes this pass use
+/// zonal climate, recorded in `missing`.
+#[expect(clippy::too_many_arguments, reason = "the loads and their sources")]
 fn advance_climate(
     loads: &mut ClimateLoads,
+    missing: &mut MissingInputs,
     age: YearsBp,
     index: &ClimateIndex,
     cache: &mut ClimateGridCache,
@@ -773,7 +777,12 @@ fn advance_climate(
         if !index.settled() {
             return;
         }
-        *loads = match index.manifest().and_then(|m| m.bracket(age)) {
+        let Some(manifest) = index.manifest() else {
+            missing.climate_manifest = true;
+            *loads = ClimateLoads::Ready(None);
+            return;
+        };
+        *loads = match manifest.bracket(age) {
             None => ClimateLoads::Ready(None),
             Some(([younger, older], weight)) => ClimateLoads::Grids {
                 files: [younger.clone(), older.clone()],
@@ -798,6 +807,7 @@ fn advance_climate(
             GridFetch::Ready(grid) => got[slot] = Some(grid),
             GridFetch::Pending => {}
             GridFetch::Failed => {
+                missing.climate_grids.push(file.path());
                 *loads = ClimateLoads::Ready(None);
                 return;
             }
@@ -831,11 +841,12 @@ pub(super) fn advance_hydro_job(
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
     let age = job.age;
+    let HydroJob { stage, missing, .. } = &mut *job;
     let Stage::Loading {
         frames,
         ready,
         climate,
-    } = &mut job.stage
+    } = stage
     else {
         return;
     };
@@ -857,6 +868,7 @@ pub(super) fn advance_hydro_job(
     }
     advance_climate(
         climate,
+        missing,
         age,
         &climate_index,
         &mut climate_grids,
@@ -881,12 +893,16 @@ pub(super) fn advance_hydro_job(
             now_s,
         );
     };
+    let tiles = tile_cache.tile_set(&[]);
+    // Only the oldest eras sample the globe's reference surface instead of present-day terrain.
+    missing.overview = !tiles.has_overview()
+        && hydro_lattice_for(&globe.timeline, age.myr(), settings.sizes).1 != SourceMode::Reference;
     let inputs = HydroInputs {
         age,
         sizes: settings.sizes,
         timeline: globe.timeline.clone(),
         crust: globe.crust.clone(),
-        tiles: tile_cache.tile_set(&[]),
+        tiles,
         frames: ready.take().expect("checked above"),
         climate: beyer.take(),
         table: climate_table(),
@@ -899,7 +915,7 @@ pub(super) fn advance_hydro_job(
     } else {
         start_task(inputs, &tasks)
     };
-    job.stage = Stage::Running(run);
+    *stage = Stage::Running(run);
 }
 
 /// The native run: a task on the async compute pool.
@@ -1028,7 +1044,14 @@ pub(super) fn poll_hydro_run(
         );
     }
     cache.running = None;
-    cache.insert(Arc::new(out.hydrology));
+    if job.missing.any() {
+        info!(
+            age_years = age.0,
+            missing = ?job.missing,
+            "the continental pass did without inputs; it runs again once they load"
+        );
+    }
+    cache.insert_missing(Arc::new(out.hydrology), std::mem::take(&mut job.missing));
     finished.write(event);
     commands.remove_resource::<HydroJob>();
 }
@@ -1206,6 +1229,7 @@ mod tests {
                         inputs.clone(),
                         Duration::from_millis(2),
                     ))),
+                    missing: MissingInputs::default(),
                 })
                 .add_systems(Update, poll_hydro_run);
             app.update();
