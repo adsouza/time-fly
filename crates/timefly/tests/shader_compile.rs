@@ -388,7 +388,6 @@ fn the_plant_shader_has_variant_lines() {
             "VERTEX_UVS",
             "VERTEX_UVS_A",
             "VERTEX_COLORS",
-            "DEPTH_PREPASS",
         ] {
             assert!(
                 has(defs, name),
@@ -396,7 +395,15 @@ fn the_plant_shader_has_variant_lines() {
             );
         }
     }
-    let (prepass, main): (Vec<_>, Vec<_>) = plants.iter().partition(|d| has(d, "PREPASS_PIPELINE"));
+    let (depth, single): (Vec<_>, Vec<_>) = plants.iter().partition(|d| has(d, "DEPTH_PREPASS"));
+    assert_eq!(single.len(), 2);
+    assert!(
+        single
+            .iter()
+            .all(|d| !has(d, "PLANT_PREPASSED") && !has(d, "PREPASS_PIPELINE"))
+    );
+    let (prepass, main): (Vec<_>, Vec<_>) =
+        depth.into_iter().partition(|d| has(d, "PREPASS_PIPELINE"));
     let count =
         |set: &[&Vec<ShaderDefVal>], name: &str| set.iter().filter(|d| has(d, name)).count();
     assert_eq!(
