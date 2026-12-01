@@ -840,7 +840,7 @@ pub fn corner_km(dir: RenderDir) -> f64 {
 
 /// The share of a grid's inner field above sea level.
 pub fn land_share(grid: &RegionGrid) -> f32 {
-    let h = &grid.inner.elevation_m;
+    let h = grid.inner.elevation_m();
     h.iter().filter(|&&e| e > 0.0).count() as f32 / h.len().max(1) as f32
 }
 

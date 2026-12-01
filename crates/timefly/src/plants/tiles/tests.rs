@@ -50,7 +50,7 @@ fn region_with(
             elevation,
             vec![[biome as u8, era as u8, 0, 0]; n],
         );
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             *e = [0, Continent::Eurasia as u8, roughness, 255];
         }
         f
@@ -185,10 +185,10 @@ fn a_high_camera_over_a_valley_still_needs_the_adjacent_ledge() {
     terrain.apron.size_m = 51_200.0;
     let field = &mut terrain.inner;
     field.size_m = 25_600.0;
-    field.elevation_m.fill(0.0);
+    field.elevation_m_mut().fill(0.0);
     let camera = DVec3::new(0.0, 1000.0, 0.0);
-    let n = field.res as usize;
-    field.elevation_m[n / 2 * n + n / 2 + 1] = 1000.0;
+    let n = field.res() as usize;
+    field.elevation_m_mut()[n / 2 * n + n / 2 + 1] = 1000.0;
     assert_eq!(blended_height_m(&grid, 0.0, 0.0), 0.0);
     assert_eq!(blended_height_m(&grid, 100.0, 0.0), 1000.0);
     let tiles = needed_on_terrain(
@@ -741,7 +741,7 @@ fn a_snapshot_change_regrows_every_tile() {
         settle(&mut app, 400);
         assert_tiles_from(&app, &to);
         let (biome, era) = (
-            BiomeClass::from_u8(to.inner.surface[0][0]).unwrap(),
+            BiomeClass::from_u8(to.inner.surface()[0][0]).unwrap(),
             vegetation_era(to.spec.snapshot),
         );
         let tags = drawn_tags(&mut app);

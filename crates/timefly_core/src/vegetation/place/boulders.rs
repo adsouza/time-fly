@@ -197,8 +197,8 @@ pub fn rapids_near(field: &PlantField, tile: TileRect) -> Vec<RapidsRock> {
 /// snowline, riparian and biome it is given are placeholders.
 fn expected_at(field: &PlantField, x: f64, z: f64, area_m2: f64) -> f64 {
     let grid = field.grid;
-    let roughness = blended_byte(grid, x, z, |f, i| f.ecology[i][ECOLOGY_ROUGHNESS]);
-    let ice = blended_byte(grid, x, z, |f, i| f.surface[i][2]);
+    let roughness = blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_ROUGHNESS]);
+    let ice = blended_byte(grid, x, z, |f, i| f.surface()[i][2]);
     let rule = ground_factor(
         SizeClass::Boulder,
         0.0,
@@ -338,12 +338,13 @@ pub(crate) fn decide_boulder(
     // The texel's categories: the colour's biome.
     let (f, i) = pick_texel(grid, x, z, seed);
     let era = vegetation_era(field.age);
-    let Some(biome) = BiomeClass::from_u8(f.surface[i][0]) else {
+    let Some(biome) = BiomeClass::from_u8(f.surface()[i][0]) else {
         return d;
     };
     let biome = effective_biome(era, biome);
     d.biome = biome;
-    d.continent = Continent::from_u8(f.ecology[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
+    d.continent =
+        Continent::from_u8(f.ecology()[i][ECOLOGY_CONTINENT]).unwrap_or(Continent::Unknown);
     let expected = expected_at(field, x, z, area);
     d.p = alone * expected;
     let size = if member && expected > 0.0 {

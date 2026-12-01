@@ -2644,7 +2644,7 @@ mod tests {
             Arc::get_mut(&mut grid)
                 .unwrap()
                 .inner
-                .ecology
+                .ecology_mut()
                 .fill([0, 0, 255, 255]);
             let settings = LodSettings::region();
             let (x, ground) = (0..256)
@@ -3229,11 +3229,12 @@ mod tests {
         ) -> Arc<RegionGrid> {
             let mut grid = (*grid(height)).clone();
             for f in [&mut grid.inner, &mut grid.apron] {
-                for row in 0..f.res {
-                    for col in 0..f.res {
+                for row in 0..f.res() {
+                    for col in 0..f.res() {
                         let (x, z) = f.local_of(row, col);
                         if let Some(w) = level(x, z) {
-                            f.water_level_m[(row * f.res + col) as usize] = w;
+                            let i = (row * f.res() + col) as usize;
+                            f.water_level_m_mut()[i] = w;
                         }
                     }
                 }

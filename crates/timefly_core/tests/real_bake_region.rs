@@ -152,8 +152,8 @@ fn ten_ma_channels() {
     let frame = RegionFrame { center: centre };
     // Height steps between neighbouring texels, and the plates either side.
     for (name, f) in [("inner", &grid.inner), ("apron", &grid.apron)] {
-        let n = f.res as usize;
-        let h = |r: usize, c: usize| f.elevation_m[r * n + c];
+        let n = f.res() as usize;
+        let h = |r: usize, c: usize| f.elevation_m()[r * n + c];
         let kind = |r: usize, c: usize| {
             let (x, z) = f.local_of(r as u32, c as u32);
             field
@@ -196,8 +196,8 @@ fn ten_ma_channels() {
         }
     }
     for (name, f) in [("inner", &grid.inner), ("apron", &grid.apron)] {
-        let n = f.res as usize;
-        let h = |r: usize, c: usize| f.elevation_m[r * n + c];
+        let n = f.res() as usize;
+        let h = |r: usize, c: usize| f.elevation_m()[r * n + c];
         // A channel texel: water with dry land (> 50 m) a few texels away on both sides, along
         // a row or a column.
         let mut channels = Vec::new();
@@ -430,7 +430,7 @@ fn modern_path_at(b: &Bake, globe: &Path, age: f64) -> usize {
             }
         }
         let low = |f: &timefly_core::worldgen::generate::Field| {
-            f.elevation_m.iter().copied().fold(f32::MAX, f32::min)
+            f.elevation_m().iter().copied().fold(f32::MAX, f32::min)
         };
         total += misses.len();
         println!(
@@ -584,9 +584,9 @@ fn candidate_stats(
         let t0 = std::time::Instant::now();
         let grid = RegionGenerator::new(spec, &field, None).finish();
         s.gen_secs = Some(t0.elapsed().as_secs_f64());
-        s.grid_max_m = grid.inner.elevation_m.iter().copied().reduce(f32::max);
+        s.grid_max_m = grid.inner.elevation_m().iter().copied().reduce(f32::max);
         let mut counts = std::collections::BTreeMap::new();
-        for (h, surf) in grid.inner.elevation_m.iter().zip(&grid.inner.surface) {
+        for (h, surf) in grid.inner.elevation_m().iter().zip(grid.inner.surface()) {
             if *h > 0.0 {
                 *counts.entry(surf[0]).or_insert(0usize) += 1;
             }
@@ -716,7 +716,7 @@ fn dry_snowline_on_the_real_bake() {
     let (grid, _) = grid_at(28.0, 86.9);
     let (mut band, mut band_snow, mut crest, mut crest_snow) = (0, 0, 0, 0);
     let mut band_before = 0;
-    for (h, s) in grid.inner.elevation_m.iter().zip(&grid.inner.surface) {
+    for (h, s) in grid.inner.elevation_m().iter().zip(grid.inner.surface()) {
         if (4_500.0..5_500.0).contains(h) {
             band += 1;
             band_snow += usize::from(snowy(s));
@@ -741,11 +741,11 @@ fn dry_snowline_on_the_real_bake() {
     // The Alps: snow against the latitude-only line.
     let (grid, frame) = grid_at(46.5, 10.0);
     let (mut before, mut after) = (0usize, 0usize);
-    let n = grid.inner.res;
+    let n = grid.inner.res();
     for row in 0..n {
         for col in 0..n {
             let i = (row * n + col) as usize;
-            let (h, s) = (grid.inner.elevation_m[i], grid.inner.surface[i]);
+            let (h, s) = (grid.inner.elevation_m()[i], grid.inner.surface()[i]);
             if h <= 0.0 {
                 continue;
             }
@@ -758,13 +758,13 @@ fn dry_snowline_on_the_real_bake() {
     }
     let raised = grid
         .inner
-        .surface
+        .surface()
         .iter()
         .filter(|s| s[3] & 0x7F > 0)
         .count();
     let top = grid
         .inner
-        .elevation_m
+        .elevation_m()
         .iter()
         .copied()
         .fold(f32::MIN, f32::max);
@@ -859,8 +859,8 @@ fn band_weight(slope: f32) -> f32 {
 
 /// Central-difference slope (rise over run) at an interior texel.
 fn texel_slope(f: &timefly_core::worldgen::generate::Field, r: usize, c: usize) -> f32 {
-    let n = f.res as usize;
-    let h = |r: usize, c: usize| f.elevation_m[r * n + c];
+    let n = f.res() as usize;
+    let h = |r: usize, c: usize| f.elevation_m()[r * n + c];
     let step = f.spacing_m() as f32;
     let gx = (h(r, c + 1) - h(r, c - 1)) / (2.0 * step);
     let gz = (h(r + 1, c) - h(r - 1, c)) / (2.0 * step);
@@ -875,8 +875,8 @@ fn texel_slope(f: &timefly_core::worldgen::generate::Field, r: usize, c: usize) 
 #[ignore = "reads the real bake; run in release"]
 fn grand_canyon_relief() {
     let f = inner_field_at(36.1, -112.1);
-    let n = f.res as usize;
-    let h = |r: usize, c: usize| f.elevation_m[r * n + c];
+    let n = f.res() as usize;
+    let h = |r: usize, c: usize| f.elevation_m()[r * n + c];
     let step = f.spacing_m();
     for radius in [15_000.0_f64, 150_000.0] {
         let (mut lo, mut hi) = (f32::MAX, f32::MIN);
@@ -910,7 +910,7 @@ fn grand_canyon_relief() {
             pct(over[2])
         );
     }
-    assert!(!f.elevation_m.is_empty());
+    assert!(!f.elevation_m().is_empty());
 }
 
 /// The share of hot/cold-desert land texels whose band weight exceeds 0.1, over the Grand
@@ -921,15 +921,15 @@ fn grand_canyon_relief() {
 fn desert_band_share() {
     for (name, lat, lon) in [("grand canyon", 36.1, -112.1), ("sahara", 23.0, 10.0)] {
         let f = inner_field_at(lat, lon);
-        let n = f.res as usize;
+        let n = f.res() as usize;
         for radius in [15_000.0_f64, 150_000.0] {
             let (mut desert, mut banded, mut flat) = (0usize, 0usize, 0usize);
             for r in 1..n - 1 {
                 for c in 1..n - 1 {
                     let (x, z) = f.local_of(r as u32, c as u32);
-                    let biome = f.surface[r * n + c][0];
+                    let biome = f.surface()[r * n + c][0];
                     if x.hypot(z) > radius
-                        || f.elevation_m[r * n + c] <= 0.0
+                        || f.elevation_m()[r * n + c] <= 0.0
                         || !(biome == 2 || biome == 3)
                     {
                         continue;
@@ -963,7 +963,7 @@ fn desert_band_share() {
 #[ignore = "reads the real bake; run in release"]
 fn grand_canyon_map() {
     let f = inner_field_at(36.1, -112.1);
-    let n = f.res as usize;
+    let n = f.res() as usize;
     let cell = 5usize; // texels
     let half = 20_000.0;
     println!("x: -20..20 km east, rows north to south; digit = elevation/400 m, # = banded cell");
@@ -979,7 +979,7 @@ fn grand_canyon_map() {
                     let (mut sum, mut w, mut cnt) = (0.0, 0.0, 0.0);
                     for r in r0..r0 + cell {
                         for c in c0..c0 + cell {
-                            sum += f.elevation_m[r * n + c];
+                            sum += f.elevation_m()[r * n + c];
                             w += band_weight(texel_slope(&f, r, c));
                             cnt += 1.0;
                         }
@@ -1370,9 +1370,9 @@ fn ice_age_central_europe_is_tundra_or_steppe() {
             .finish()
             .inner;
         let mut counts = [0usize; 12];
-        for (i, s) in inner.surface.iter().enumerate() {
-            let h = inner.elevation_m[i];
-            if h > 0.0 && inner.water_level_m[i] <= h && s[2] < 128 {
+        for (i, s) in inner.surface().iter().enumerate() {
+            let h = inner.elevation_m()[i];
+            if h > 0.0 && inner.water_level_m()[i] <= h && s[2] < 128 {
                 counts[usize::from(s[0])] += 1;
             }
         }
@@ -1476,8 +1476,8 @@ fn climate_region_timed(
 
 /// Whether texel `i` is dry land (above the era's sea and any drawn water).
 fn dry_land(f: &timefly_core::worldgen::generate::Field, i: usize) -> bool {
-    let h = f.elevation_m[i];
-    h > 0.0 && f.water_level_m[i] <= h
+    let h = f.elevation_m()[i];
+    h > 0.0 && f.water_level_m()[i] <= h
 }
 
 /// Fix round 1, ruling R4-2: the North Sea floor exposed at 21 ka (Doggerland) reads today's
@@ -1499,10 +1499,10 @@ fn ice_age_shelf_is_tundra_or_steppe() {
     ];
     let share = |f: &timefly_core::worldgen::generate::Field, label: &str| {
         let mut counts = [0usize; 12];
-        for i in 0..f.surface.len() {
-            let shelf = !dry_land(&today, i) && dry_land(&lgm, i) && f.surface[i][2] < 128;
+        for i in 0..f.surface().len() {
+            let shelf = !dry_land(&today, i) && dry_land(&lgm, i) && f.surface()[i][2] < 128;
             if shelf {
-                counts[usize::from(f.surface[i][0])] += 1;
+                counts[usize::from(f.surface()[i][0])] += 1;
             }
         }
         let n: usize = counts.iter().sum();
@@ -1540,18 +1540,18 @@ fn sahara_at_10_ka_is_greener_where_the_grids_are_wetter() {
     let desert = [BiomeClass::HotDesert as u8, BiomeClass::ColdDesert as u8];
     let green = |f: &timefly_core::worldgen::generate::Field| {
         let (mut land, mut green) = (0usize, 0usize);
-        for i in 0..f.surface.len() {
+        for i in 0..f.surface().len() {
             if dry_land(f, i) {
                 land += 1;
-                green += usize::from(!desert.contains(&f.surface[i][0]));
+                green += usize::from(!desert.contains(&f.surface()[i][0]));
             }
         }
         green as f64 / land as f64
     };
     let (mut sum_today, mut sum_era, mut n) = (0.0f64, 0.0f64, 0usize);
-    for row in (0..humid.res).step_by(8) {
-        for col in (0..humid.res).step_by(8) {
-            if !dry_land(&humid, (row * humid.res + col) as usize) {
+    for row in (0..humid.res()).step_by(8) {
+        for col in (0..humid.res()).step_by(8) {
+            if !dry_land(&humid, (row * humid.res() + col) as usize) {
                 continue;
             }
             let (x, z) = humid.local_of(row, col);
@@ -1638,20 +1638,20 @@ fn climate_cost_over_the_sea() {
     let climate = baked_region_climate(21.0);
     let (field, frame) = climate_region(lat, lon, 21_000.0, None);
     let sea = field
-        .surface
+        .surface()
         .iter()
         .enumerate()
         .filter(|&(i, _)| !dry_land(&field, i))
         .count() as f64
-        / field.surface.len() as f64;
+        / field.surface().len() as f64;
     let mut era_sea = 0usize;
-    for row in (0..field.res).step_by(4) {
-        for col in (0..field.res).step_by(4) {
+    for row in (0..field.res()).step_by(4) {
+        for col in (0..field.res()).step_by(4) {
             let (x, z) = field.local_of(row, col);
             era_sea += usize::from(climate.climates(frame.local_to_dir(x, z)).1.is_none());
         }
     }
-    let samples = (field.res.div_ceil(4) * field.res.div_ceil(4)) as f64;
+    let samples = (field.res().div_ceil(4) * field.res().div_ceil(4)) as f64;
     println!(
         "Celtic Sea 21 ka: {:.1}% of inner texels wet, {:.1}% over the era's sea in the grid",
         sea * 100.0,
@@ -1757,21 +1757,21 @@ fn panama_sea_dashes_dump() {
     }
     let grid = g.finish();
     let f = &grid.inner;
-    let n = f.res as usize;
+    let n = f.res() as usize;
     // Texels where a river's water is drawn over the sea floor (h < -2 m): the dashes.
     let mut count = 0;
     for r in 0..n {
         for c in 0..n {
             let i = r * n + c;
-            let [ribbon, fe, fnn, off] = decode_river_bits(f.river[i]);
-            let hh = f.elevation_m[i];
-            if ribbon < 999.0 && ribbon > -999.0 && hh < -2.0 && f.water_level_m[i] > hh {
+            let [ribbon, fe, fnn, off] = decode_river_bits(f.river()[i]);
+            let hh = f.elevation_m()[i];
+            if ribbon < 999.0 && ribbon > -999.0 && hh < -2.0 && f.water_level_m()[i] > hh {
                 count += 1;
                 if count <= 400 {
                     let (x, z) = f.local_of(r as u32, c as u32);
                     println!(
                         "texel r {r} c {c} x {x:8.0} z {z:8.0} h {hh:8.2} level {:6.2} ribbon {ribbon:7.1} off {off:7.1} flow {fe:.2},{fnn:.2}",
-                        f.water_level_m[i]
+                        f.water_level_m()[i]
                     );
                 }
             }

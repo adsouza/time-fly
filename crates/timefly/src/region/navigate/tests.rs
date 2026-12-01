@@ -2597,10 +2597,10 @@ fn record_fields(
     frames.0.push(FieldsDrawn {
         density: density.0,
         pending: scene.fields_pending(),
-        heights_current: first(&scene.inner_height) == Some(g.inner.elevation_m[0])
-            && first(&scene.apron_height) == Some(g.apron.elevation_m[0]),
-        water_current: first(&scene.inner_water) == Some(g.inner.water_level_m[0])
-            && first(&scene.apron_water) == Some(g.apron.water_level_m[0]),
+        heights_current: first(&scene.inner_height) == Some(g.inner.elevation_m()[0])
+            && first(&scene.apron_height) == Some(g.apron.elevation_m()[0]),
+        water_current: first(&scene.inner_water) == Some(g.inner.water_level_m()[0])
+            && first(&scene.apron_water) == Some(g.apron.water_level_m()[0]),
         centre: g.spec.center,
     });
 }
@@ -3145,7 +3145,7 @@ fn boreal() -> Arc<RegionGrid> {
             vec![300.0; n],
             vec![[BiomeClass::Boreal as u8, VegetationEra::Modern as u8, 0, 0]; n],
         );
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             *e = [0, Continent::Eurasia as u8, 0, 255];
         }
         f
@@ -3268,7 +3268,7 @@ fn placement_after_a_change_is_clear_of_obstacles() {
 fn rough_grid(center: RenderDir, snapshot: YearsBp, ground_m: f32) -> Arc<RegionGrid> {
     let mut g = (*grid(center, snapshot, ground_m)).clone();
     for f in [&mut g.inner, &mut g.apron] {
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             *e = [0, 0, 255, 255];
         }
     }

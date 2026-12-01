@@ -159,32 +159,34 @@ impl RegionSpec {
 }
 
 /// One square grid centred on the region, row-major with row 0 at the north edge
-/// (`z = −size/2`) and column 0 at the west edge (`x = −size/2`).
+/// (`z = −size/2`) and column 0 at the west edge (`x = −size/2`). Each dense
+/// layer has `res × res` entries. After [`Self::free_rivers`] only the dense river
+/// layer is empty. Its footprint and geometry remain available through [`Self::sampled_river`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
-    pub res: u32,
+    res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
-    pub elevation_m: Vec<f32>,
+    elevation_m: Vec<f32>,
     /// `[biome class, vegetation era, ice × 255, shore flag]`.
-    pub surface: Vec<[u8; 4]>,
+    surface: Vec<[u8; 4]>,
     /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
     /// time, the rest from the ecology post-pass (zero until it runs).
-    pub ecology: Vec<[u8; 4]>,
+    ecology: Vec<[u8; 4]>,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
-    pub water_level_m: Vec<f32>,
+    water_level_m: Vec<f32>,
     /// f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps, offset_m]` where the water is a
     /// river, [`RIVER_NONE`] elsewhere ([`water`]'s encoding).
-    pub river: Vec<[u16; 4]>,
+    river: Vec<[u16; 4]>,
     /// One bit per texel, set on a river texel: kept by [`free_rivers`](Self::free_rivers)
     /// when it drops `river`, so readers still tell rivers from standing water
     /// ([`is_river`](Self::is_river)). Empty until then.
-    pub river_mask: Vec<u64>,
+    river_mask: Vec<u64>,
     /// First packed river in each mask word.
-    pub river_starts: Vec<u32>,
+    river_starts: Vec<u32>,
     /// Ribbon and offset bits for the set bits of the mask, in texel order.
-    pub river_geometry: Vec<[u16; 2]>,
+    river_geometry: Vec<[u16; 2]>,
 }
 
 impl Field {
@@ -197,7 +199,7 @@ impl Field {
             .collect();
         let river = vec![RIVER_NONE; elevation_m.len()];
         let ecology = vec![[0; 4]; elevation_m.len()];
-        Field {
+        let field = Field {
             res,
             size_m,
             elevation_m,
@@ -208,7 +210,91 @@ impl Field {
             river_mask: Vec::new(),
             river_starts: Vec::new(),
             river_geometry: Vec::new(),
+        };
+        field.validate_shape().expect("invalid dry field");
+        field
+    }
+
+    pub fn res(&self) -> u32 {
+        self.res
+    }
+    pub fn elevation_m(&self) -> &[f32] {
+        &self.elevation_m
+    }
+    pub fn elevation_m_mut(&mut self) -> &mut [f32] {
+        &mut self.elevation_m
+    }
+    pub fn surface(&self) -> &[[u8; 4]] {
+        &self.surface
+    }
+    pub fn surface_mut(&mut self) -> &mut [[u8; 4]] {
+        &mut self.surface
+    }
+    pub fn ecology(&self) -> &[[u8; 4]] {
+        &self.ecology
+    }
+    pub fn ecology_mut(&mut self) -> &mut [[u8; 4]] {
+        &mut self.ecology
+    }
+    pub fn water_level_m(&self) -> &[f32] {
+        &self.water_level_m
+    }
+    pub fn water_level_m_mut(&mut self) -> &mut [f32] {
+        &mut self.water_level_m
+    }
+    pub fn river(&self) -> &[[u16; 4]] {
+        &self.river
+    }
+    pub fn river_mut(&mut self) -> &mut [[u16; 4]] {
+        &mut self.river
+    }
+
+    // Dense terrain layers always contain res² texels. After upload only the dense
+    // river layer is released. Its mask then indexes packed geometry through prefix counts.
+    fn validate_shape(&self) -> Result<(), &'static str> {
+        let n = (self.res as usize)
+            .checked_mul(self.res as usize)
+            .ok_or("field size overflow")?;
+        if self.res < 2
+            || [
+                self.elevation_m.len(),
+                self.surface.len(),
+                self.ecology.len(),
+                self.water_level_m.len(),
+            ]
+            .iter()
+            .any(|&len| len != n)
+        {
+            return Err("invalid field dimensions or layer length");
         }
+        if !self.river.is_empty() {
+            return if self.river.len() == n
+                && self.river_mask.is_empty()
+                && self.river_starts.is_empty()
+                && self.river_geometry.is_empty()
+            {
+                Ok(())
+            } else {
+                Err("invalid dense river layers")
+            };
+        }
+        let words = n.div_ceil(64);
+        if self.river_mask.len() != words || self.river_starts.len() != words {
+            return Err("invalid compact river mask length");
+        }
+        let mut count = 0usize;
+        for (&mask, &start) in self.river_mask.iter().zip(&self.river_starts) {
+            if start as usize != count {
+                return Err("invalid compact river prefix");
+            }
+            count += mask.count_ones() as usize;
+        }
+        if count != self.river_geometry.len()
+            || (!n.is_multiple_of(64) && self.river_mask[words - 1] >> (n % 64) != 0)
+        {
+            return Err("invalid compact river geometry");
+        }
+        Ok(())
     }
 
     pub fn spacing_m(&self) -> f64 {
@@ -245,6 +331,7 @@ impl Field {
         }
         self.river_mask = mask;
         self.river = Vec::new();
+        self.validate_shape().expect("invalid compacted field");
     }
 
     /// Whether texel `i` is a river texel: its ribbon or offset bits are not [`RIVER_NONE`]'s
@@ -971,21 +1058,26 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 river_geometry: Vec::new(),
             };
             for b in blocks {
+                let n = b.elevation_m.len();
+                assert!(
+                    n.is_multiple_of(layer.res as usize)
+                        && [
+                            b.surface.len(),
+                            b.ecology.len(),
+                            b.water_level_m.len(),
+                            b.river.len()
+                        ]
+                        .into_iter()
+                        .all(|len| len == n),
+                    "misaligned {kind:?} field rows"
+                );
                 field.elevation_m.extend(b.elevation_m);
                 field.surface.extend(b.surface);
                 field.ecology.extend(b.ecology);
                 field.water_level_m.extend(b.water_level_m);
                 field.river.extend(b.river);
             }
-            assert!(
-                field.elevation_m.len() == total
-                    && field.surface.len() == total
-                    && field.ecology.len() == total
-                    && field.water_level_m.len() == total
-                    && field.river.len() == total,
-                "{kind:?} blocks hold {} texels, expected {total}",
-                field.elevation_m.len()
-            );
+            field.validate_shape().expect("invalid assembled field");
             field
         };
         let mut grid = RegionGrid {

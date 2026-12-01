@@ -61,7 +61,7 @@ fn flat_region(
             vec![300.0; n],
             vec![[biome as u8, VegetationEra::Modern as u8, 0, 0]; n],
         );
-        for e in f.ecology.iter_mut() {
+        for e in f.ecology_mut().iter_mut() {
             *e = [0, continent as u8, roughness, 255];
         }
         f

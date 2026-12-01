@@ -649,8 +649,8 @@ fn blend_is_the_inner_field_inside_and_the_apron_outside() {
 
 /// `f` at each texel of a field shaped like `like`.
 fn texels_of<T>(like: &Field, f: impl Fn(f64, f64) -> T) -> Vec<T> {
-    (0..like.res)
-        .flat_map(|row| (0..like.res).map(move |col| (row, col)))
+    (0..like.res())
+        .flat_map(|row| (0..like.res()).map(move |col| (row, col)))
         .map(|(row, col)| {
             let (x, z) = like.local_of(row, col);
             f(x, z)
@@ -669,28 +669,31 @@ fn blended_water_mirrors_blended_height() {
     let north = |_x: f64, z: f64| (0.75 * (z / 30_000.0).cos()) as f32;
     let x0 = 1_234.5;
     for (f, river) in [(&mut grid.inner, true), (&mut grid.apron, false)] {
-        f.water_level_m = texels_of(f, level);
+        let water_level_m: Vec<_> = texels_of(f, level);
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
         let offsets = texels_of(f, |x, _| (x - x0) as f32);
         let (es, ns) = (texels_of(f, east), texels_of(f, north));
-        f.river = (0..offsets.len())
+        let river: Vec<_> = (0..offsets.len())
             .map(|i| {
                 let o = if river { offsets[i] } else { 0.0 };
                 let ribbon = if river { 11.0 - o.abs() } else { 1000.0 };
                 encode_river(ribbon, es[i], ns[i], o)
             })
             .collect();
+        f.river_mut().copy_from_slice(&river);
     }
     // A grid whose heights are each quantity: blended_water must match blended_height_m on it.
     let mirror = |pick: &dyn Fn(&Field, usize) -> f32| {
         let mut m = grid.clone();
         for f in [&mut m.inner, &mut m.apron] {
-            f.elevation_m = (0..f.river.len()).map(|i| pick(f, i)).collect();
+            let elevation_m: Vec<_> = (0..f.river().len()).map(|i| pick(f, i)).collect();
+            f.elevation_m_mut().copy_from_slice(&elevation_m);
         }
         m
     };
-    let levels = mirror(&|f, i| f.water_level_m[i]);
-    let easts = mirror(&|f, i| decode_river(f.river[i])[1]);
-    let norths = mirror(&|f, i| decode_river(f.river[i])[2]);
+    let levels = mirror(&|f, i| f.water_level_m()[i]);
+    let easts = mirror(&|f, i| decode_river(f.river()[i])[1]);
+    let norths = mirror(&|f, i| decode_river(f.river()[i])[2]);
     let e1 = REGION_SIZE_M / 2.0;
     let mut points: Vec<(f64, f64)> = vec![(0.0, 0.0), (e1, e1), (-e1, 3.0), (2.0e6, -1.0e6)];
     for k in 0..400 {
@@ -745,7 +748,7 @@ fn blended_water_mirrors_blended_height() {
     let col = ((x0 + e1) / texel).floor() as usize;
     for c in [col, col + 1] {
         assert!(
-            decode_river(grid.inner.river[512 * 1025 + c])[0] < -50.0,
+            decode_river(grid.inner.river()[512 * 1025 + c])[0] < -50.0,
             "texel ribbons"
         );
     }
@@ -765,7 +768,8 @@ fn converging_rivers_leave_no_ribbon_between_them() {
     let divide = (west + east) / 2.0;
     let half_width = 11.0f32;
     let f = &mut grid.inner;
-    f.water_level_m = texels_of(f, |_, _| 5_000.0);
+    let water_level_m: Vec<_> = texels_of(f, |_, _| 5_000.0);
+    f.water_level_m_mut().copy_from_slice(&water_level_m);
     let offsets = texels_of(f, |x, _| {
         if x < divide {
             (x - west) as f32
@@ -773,10 +777,11 @@ fn converging_rivers_leave_no_ribbon_between_them() {
             (x - east) as f32
         }
     });
-    f.river = offsets
+    let river: Vec<_> = offsets
         .iter()
         .map(|&o| encode_river(half_width - o.abs(), 1.0, 0.0, o))
         .collect();
+    f.river_mut().copy_from_slice(&river);
     let mut between = 0;
     for k in 0..=6_000 {
         let x = west - 40.0 + f64::from(k) * (east - west + 80.0) / 6_000.0;
@@ -817,17 +822,20 @@ fn a_lake_shore_follows_the_ground_contour() {
     let (c, s) = (0.31f64.cos(), 0.31f64.sin());
     let ground = move |x: f64, z: f64| 100.0 + 0.01 * (x * c + z * s);
     for f in [&mut grid.inner, &mut grid.apron] {
-        f.elevation_m = texels_of(f, |x, z| ground(x, z) as f32);
-        f.water_level_m = f
-            .elevation_m
+        let elevation_m: Vec<_> = texels_of(f, |x, z| ground(x, z) as f32);
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
+        let water_level_m: Vec<_> = f
+            .elevation_m()
             .iter()
             .map(|&h| if h < L { L } else { h - NO_WATER_DROP_M as f32 })
             .collect();
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
     }
     // The hazard: the same grid read with the level blended over every tap.
     let mut levels = grid.clone();
     for f in [&mut levels.inner, &mut levels.apron] {
-        f.elevation_m = f.water_level_m.clone();
+        let elevation_m: Vec<_> = f.water_level_m().to_vec();
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
     }
     let texel = grid.inner.spacing_m();
     let (mut worst, mut worst_plain, mut lines) = (0.0f64, 0.0f64, 0);
@@ -884,9 +892,9 @@ fn a_river_beside_dry_banks_blends_as_before() {
     let offsets = texels_of(f, |x, _| (x - x0) as f32);
     let half = 1.5 * texel as f32;
     let channel: Vec<bool> = offsets.iter().map(|o| o.abs() < half).collect();
-    f.water_level_m = (0..offsets.len())
+    let water_level_m: Vec<_> = (0..offsets.len())
         .map(|i| {
-            let h = f.elevation_m[i];
+            let h = f.elevation_m()[i];
             if channel[i] {
                 h + 2.0
             } else {
@@ -894,7 +902,8 @@ fn a_river_beside_dry_banks_blends_as_before() {
             }
         })
         .collect();
-    f.river = (0..offsets.len())
+    f.water_level_m_mut().copy_from_slice(&water_level_m);
+    let river: Vec<_> = (0..offsets.len())
         .map(|i| {
             if channel[i] {
                 encode_river(half - offsets[i].abs(), 1.0, 0.0, offsets[i])
@@ -903,9 +912,11 @@ fn a_river_beside_dry_banks_blends_as_before() {
             }
         })
         .collect();
+    f.river_mut().copy_from_slice(&river);
     let mut levels = grid.clone();
     for f in [&mut levels.inner, &mut levels.apron] {
-        f.elevation_m = f.water_level_m.clone();
+        let elevation_m: Vec<_> = f.water_level_m().to_vec();
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
     }
     let points: Vec<(f64, f64)> = (0..400)
         .map(|k| {
@@ -964,9 +975,9 @@ fn a_perched_river_draws_no_water_at_its_footprints_edge() {
     let f = &mut grid.inner;
     let offsets = texels_of(f, |x, _| (x - x0) as f32);
     let footprint: Vec<bool> = offsets.iter().map(|o| o.abs() < reach).collect();
-    f.water_level_m = (0..offsets.len())
+    let water_level_m: Vec<_> = (0..offsets.len())
         .map(|i| {
-            let h = f.elevation_m[i];
+            let h = f.elevation_m()[i];
             if footprint[i] {
                 h + 80.0
             } else {
@@ -974,7 +985,8 @@ fn a_perched_river_draws_no_water_at_its_footprints_edge() {
             }
         })
         .collect();
-    f.river = (0..offsets.len())
+    f.water_level_m_mut().copy_from_slice(&water_level_m);
+    let river: Vec<_> = (0..offsets.len())
         .map(|i| {
             if footprint[i] {
                 encode_river(half_width - offsets[i].abs(), 1.0, 0.0, offsets[i])
@@ -983,6 +995,7 @@ fn a_perched_river_draws_no_water_at_its_footprints_edge() {
             }
         })
         .collect();
+    f.river_mut().copy_from_slice(&river);
     let (mut edge_cells, mut inside) = (0, 0);
     for k in 0..4_000 {
         let t = f64::from(k);
@@ -1023,11 +1036,13 @@ fn flight_floor_follows_the_drawn_perched_river_before_and_after_upload() {
     use crate::worldgen::generate::water::encode_river;
     let mut grid = test_grid();
     let field = &mut grid.inner;
-    field.water_level_m = field.elevation_m.iter().map(|h| h + 80.0).collect();
-    field.river = texels_of(field, |x, _| {
+    let water_level_m: Vec<_> = field.elevation_m().iter().map(|h| h + 80.0).collect();
+    field.water_level_m_mut().copy_from_slice(&water_level_m);
+    let river: Vec<_> = texels_of(field, |x, _| {
         let offset = x.clamp(-1000.0, 1000.0) as f32;
         encode_river(11.0 - offset.abs(), 1.0, 0.0, offset)
     });
+    field.river_mut().copy_from_slice(&river);
     for uploaded in [false, true] {
         if uploaded {
             grid.inner.free_rivers();
@@ -1070,11 +1085,13 @@ fn a_grid_without_its_rivers_keeps_its_levels() {
     use crate::worldgen::generate::water::encode_river;
     let mut grid = test_grid();
     for f in [&mut grid.inner, &mut grid.apron] {
-        let n = f.river.len();
-        f.water_level_m = f.elevation_m.iter().map(|h| h + 2.0).collect();
-        f.river = (0..n)
+        let n = f.river().len();
+        let water_level_m: Vec<_> = f.elevation_m().iter().map(|h| h + 2.0).collect();
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
+        let river: Vec<_> = (0..n)
             .map(|i| encode_river(3.0, 1.0, -0.5, (i % 7) as f32))
             .collect();
+        f.river_mut().copy_from_slice(&river);
     }
     let before = grid.bytes();
     let points = [
@@ -1087,17 +1104,19 @@ fn a_grid_without_its_rivers_keeps_its_levels() {
         .iter()
         .map(|&(x, z)| (blended_surface_m(&grid, x, z), blended_water(&grid, x, z)))
         .collect();
-    let freed = grid.inner.river.len() * 8 + grid.apron.river.len() * 8;
+    let freed = grid.inner.river().len() * 8 + grid.apron.river().len() * 8;
     grid.inner.free_rivers();
     grid.apron.free_rivers();
-    assert!(grid.inner.river.is_empty() && grid.apron.river.is_empty());
+    assert!(grid.inner.river().is_empty() && grid.apron.river().is_empty());
     // The footprint and packed lookup survive the upload.
-    let mask = 8 * (grid.inner.river_mask.len() + grid.apron.river_mask.len());
-    let packed: usize = [&grid.inner, &grid.apron]
+    // All texels in this fixture are rivers: one mask and prefix per 64 texels,
+    // and one packed ribbon/offset pair per texel.
+    let words: usize = [&grid.inner, &grid.apron]
         .iter()
-        .map(|f| 4 * (f.river_starts.capacity() + f.river_geometry.capacity()))
+        .map(|f| f.elevation_m().len().div_ceil(64))
         .sum();
-    assert_eq!(before - grid.bytes(), freed - mask - packed);
+    let packed = 12 * words + freed / 2;
+    assert_eq!(before - grid.bytes(), freed - packed);
     for (&(x, z), (surface, water)) in points.iter().zip(&kept) {
         assert_eq!(blended_surface_m(&grid, x, z), *surface, "({x}, {z})");
         let w = blended_water(&grid, x, z);

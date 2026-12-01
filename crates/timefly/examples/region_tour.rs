@@ -2442,7 +2442,7 @@ mod tests {
         let mut field = Field::dry(2, 1000.0, vec![ground; 4], vec![[0; 4]; 4]);
         if ground < 0.0 {
             // Below sea level, the sea: its texels' water stands at 0, as generated.
-            field.water_level_m.fill(0.0);
+            field.water_level_m_mut().fill(0.0);
         }
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)

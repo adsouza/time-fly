@@ -764,7 +764,7 @@ mod tests {
                 .get(handle)
                 .expect("a water texture held by the warm-up sea");
             assert_eq!(image.texture_descriptor.format, TextureFormat::Rgba32Uint);
-            assert_eq!(image.size(), UVec2::splat(field.res));
+            assert_eq!(image.size(), UVec2::splat(field.res()));
         }
         assert_ne!(
             material.extension.inner_water,

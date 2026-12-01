@@ -526,14 +526,15 @@ fn rapids_grid() -> RegionGrid {
         |x, z| (700.0 + 0.002 * x + 0.001 * z) as f32,
     );
     for f in [&mut g.inner, &mut g.apron] {
-        for row in 0..f.res {
-            for col in 0..f.res {
-                let i = (row * f.res + col) as usize;
+        for row in 0..f.res() {
+            for col in 0..f.res() {
+                let i = (row * f.res() + col) as usize;
                 let (x, _) = f.local_of(row, col);
                 let offset = x - river_x;
                 if offset.abs() <= hw + 2.0 * f.spacing_m() {
-                    f.river[i] = encode_river((hw - offset.abs()) as f32, 0.0, 0.4, offset as f32);
-                    f.water_level_m[i] = f.elevation_m[i] + 0.5;
+                    f.river_mut()[i] =
+                        encode_river((hw - offset.abs()) as f32, 0.0, 0.4, offset as f32);
+                    f.water_level_m_mut()[i] = f.elevation_m()[i] + 0.5;
                 }
             }
         }

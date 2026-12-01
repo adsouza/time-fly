@@ -452,9 +452,9 @@ pub fn grid_mesh(quads: u32) -> Mesh {
 /// `[lowest, highest]` height over both fields of a grid.
 pub fn height_range_m(grid: &RegionGrid) -> [f32; 2] {
     grid.inner
-        .elevation_m
+        .elevation_m()
         .iter()
-        .chain(&grid.apron.elevation_m)
+        .chain(grid.apron.elevation_m())
         .fold([f32::INFINITY, f32::NEG_INFINITY], |[lo, hi], &h| {
             [lo.min(h), hi.max(h)]
         })
@@ -559,12 +559,12 @@ struct FieldImages {
 /// The bytes of a region's field textures: what one upload copies to the GPU (each texture once
 /// more through the queue's staging), and the GPU textures it allocates.
 pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
-    let texels = |f: &timefly_core::worldgen::generate::Field| (f.res as usize).pow(2);
+    let texels = |f: &timefly_core::worldgen::generate::Field| (f.res() as usize).pow(2);
     let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
     // The heights' river-floor mips (`material::height_image`): (res >> j)² texels for j ≥ 1.
     let floors = |f: &timefly_core::worldgen::generate::Field| {
-        (1..=f.res.max(1).ilog2())
-            .map(|j| ((f.res >> j) as usize).pow(2))
+        (1..=f.res().max(1).ilog2())
+            .map(|j| ((f.res() >> j) as usize).pow(2))
             .sum::<usize>()
     };
     (texels(&grid.inner) + texels(&grid.apron)) * per_texel
@@ -572,7 +572,7 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
         + floors(&grid.inner) * material::WATER_TEXEL_BYTES
 }
 
-#[instrument(level = "debug", skip_all, fields(inner = grid.inner.res, apron = grid.apron.res))]
+#[instrument(level = "debug", skip_all, fields(inner = grid.inner.res(), apron = grid.apron.res()))]
 fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
     let [inner_water, apron_water] = upload_water(grid, images);
     let [
