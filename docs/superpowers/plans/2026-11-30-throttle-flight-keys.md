@@ -230,3 +230,35 @@ Replaces Task 6's `1½×` multiples with absolute speeds (spec "HUD", Units/Whic
 - [ ] **Step 1: Failing tests:** `scrolling_down_climbs_in_a_region` (region app, flat ground 100 m up, throttles 0, one scroll line down → the fly rises by `0.125 × fly_speed(100)` within 5 %, after the coast settles); `scrolling_up_descends_in_a_region_and_stops_at_the_floor`; `scrolling_adds_to_the_climb_throttle_without_changing_it` (climb 1 + scroll down → faster climb that frame, `Throttles::climb()` still 1); `scrolling_over_the_slider_does_not_climb` (pointer over UI).
 - [ ] **Step 2: Run them to check they fail.** **Step 3: Implement.** **Step 4:** `cargo test --locked --workspace`. **Step 5:** gate, commit `feat: the scroll wheel climbs in regions too`.
 
+## Appendix: execution record (2026-11-30)
+
+Run subagent-driven on `m4-close-up-vegetation`, f12e252..78cf924. Final whole-branch review: ready with fixes; its fix wave (32f9599) addressed all seven findings; Task 8 (scroll in regions) was added afterwards with its own review.
+
+### Rulings
+
+- held time for a throttle combo is the sum of dt over every frame the combo is active, the activating frame included; a repeat fires each time held time crosses 0.4 + k·0.2 — the plan's own tests (holding_repeats, hitch) only agree under this reading — if wrong, the first repeat comes one frame early (≤ 1/60 s).
+- the handover edge is computed in flight_input from (FlightView, NavPhase) before/after, not emitted by navigation — it is still one hook with the phase as its only input; the spec's "navigation reports" names the source of truth, not the module — cost if wrong: a move of one pure function.
+- T4's uncontrolled-phase app test may insert/modify the Navigation resource directly if flight_input tests have no existing phase setter, or test gather's rule through a pure helper — the behaviour, not the harness, is the requirement — cost: none.
+- globe cap at GLOBE_MAX_ALTITUDE_KM is 1.0× (floor(1.2066×4)/4), not the spec's "1¼×" — the spec's 1¼× is the cap's raw multiple and its own rule says "largest whole step the cap allows" — cost if wrong: the top step reads 1× instead of 1¼×.
+- round 2's scoped re-review was done by the controller reading the 8-line markdown diff against the built facts (all match), not a subagent — a docs-only paragraph fully visible in the diff — cost if wrong: a wording slip in a manual check.
+
+### Deferred minors
+
+- Task 2: minor (deferred): journey driver now in Update with no order vs RegionSystems/FlyState writers — up to a frame of input skew in a measured bench; add .before(RegionSystems) (final review: triage, likely fix).
+- Task 2: minor (deferred): driver leaves gathered device movement when want is None (old code forced keys released) — a real key/touch leaks into a windowed bench's Diving/Emerging; set FlightAxes::default() (final review: triage, likely fix).
+- Task 2: minor (deferred): region_tour apply_drive adds to gathered movement instead of writing it; tour still presses LEAVE_KEY; module doc may still say scripted keys.
+- Task 3: minor (deferred): Space marks inactive holds Spent → a Shift+↑ released on the Space frame and re-pressed next frame gives no step; fix: inactive → Released, two-frame test.
+- Task 3: minor (deferred): duplicate test helpers hold/hold_with in flight_input/tests.rs; fly_camera `held` helper hard-codes mac=true without a comment.
+- Task 4: minor (deferred): proptest re-bounce invariant mirrors heads_into (fly_camera.rs:1937) — independent term suggested.
+- Task 4: minor (deferred): region at_floor keys on combined move_local.y, so an upward touch pan at the floor keeps a −1 climb on the HUD for the pan's frames.
+- Task 4: minor (deferred): limits written only by the world that stepped — first frame after a swap uses the other world's limits (one key step at most).
+- Task 5: minor (deferred): clicks.rs:72-73 leaves `last` set when the cursor is outside the window at release; tests/clicks.rs:416 wrong comment ("release was too late"); mod clicks; placement cosmetic; app test covers globe only (no region/ground, PointerOverUi, credits at system level); a jittered click turns the view ~0.5° (pre-existing, no dead zone).
+- Task 5: minor (deferred): test helper alias Vec3Flight misnamed; normal-path jitter test is a guard only.
+- Task 6: minor (deferred): Throttles::is_changed fires on any ResMut access (CPU only); off-grid value would show "0×" with a chevron (defend in multiple_text); redundant Without<ThrottleRow>; DegreeText precedent absent (plan's pointer was wrong).
+- Task 6: minor (deferred): TIMEFLY_TOUR_THROTTLES accepts NaN/inf (debug hook); env read after app build.
+- Task 6b: minor (deferred): add the half cases (0.05→"0.1 m/s", 9.95→"10 m/s", 999.5→"1.0 km/s", 9,950→"10 km/s") to speeds_read_as_the_brief_says; ThrottleSpeeds not written while region controls are withheld (throttles are stopped then, so the line reads "stopped"); a non-zero throttle under 0.05 m/s would read "0.0 m/s" (floor "<0.1 m/s"); #[expect] above doc comment, long doc line.
+- Task 7: minor (deferred): chrome-bench "handover commit" wording at lines 9/12/16/181/185 vs the build checks; README says HUD "above the compass" (it is between lat/long and the rose — acceptable shorthand); bench/region/path.rs comments still say "boosted cruise" (4x, real); line wrap in chrome-bench.
+- Final: minor (deferred): at_floor tolerance is 1 mm per step — the slowest descent (¼ × 2 m/s = 0.5 m/s) moves < 1 mm per frame only above 500 fps (uncapped), where a slow descent near the ground could zero early; scale the tolerance with dt if it ever shows.
+- Final: minor (deferred): spec's globe-top sentence says "about 1¼×, a little under it" (reword "just under 1¼×", wrap); fix-2 test could pass via an early return; fix-3 test checks only the end state.
+- Task 8: minor (deferred): HUD throttle line can read opposite to motion during a scroll burst (scroll not in readout; additive per spec); scrolling_down_climbs tolerance 5% may be tight (use 10% or integrate); at_floor uses pre-clamp m.y (same sign).
+- Task 8: minor (deferred): the scroll-heavy property's contact guard counts non-scroll steps too (count contacts on/after scroll steps).
