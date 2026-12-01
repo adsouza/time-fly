@@ -117,7 +117,9 @@ My recommendation comes first in each.
   between its arms. Use it for the Volga, Nile, Ganges, Mississippi and Lena.
 - **R-d. Coastline:** Natural Earth 10 m land, only in eras drawn on today's terrain.
 - **R-e. Lake levels:** HydroLAKES (CC BY 4.0, one credits line), with the hand table kept as cited
-  overrides. Check whether the pour-points file is enough first. Ask before any download over 100 MB.
+  overrides. The owner approved keeping ETOPO estimates for the 218 unmatched footprints.
+  Flag the unnamed Norwegian lake at 61.88° N, 8.63° E in the fine-shore audit. The polygon
+  archive was approved for temporary extraction only and discarded after the bake.
 - **R-f. River losses:** a generic rule. Every river loses evaporation over its surface area, and
   flat, wet reaches act as swamp sinks. No wetland table. Target: the Nile within about 2x, like the
   other gauges.
