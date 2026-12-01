@@ -496,6 +496,15 @@ fn space_stops_both() {
             mac,
         );
         assert_eq!(again[1].0.cruise(), 0.25);
+        let repressed = play(
+            &[
+                (&[ShiftLeft, ArrowUp], DT),
+                (&[ShiftLeft, Space], DT),
+                (&[ShiftLeft, ArrowUp], DT),
+            ],
+            mac,
+        );
+        assert_eq!(repressed[2].0.cruise(), 0.25, "released on the stop frame");
         // `Space` alone, from a standstill, is harmless.
         let (t, axes) = play(&[(&[Space], DT)], mac)[0];
         assert_eq!((t, axes), (Throttles::default(), FlightAxes::default()));

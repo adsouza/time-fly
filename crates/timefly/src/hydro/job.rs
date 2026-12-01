@@ -58,7 +58,7 @@ pub const NATIVE_BYTES_EVERY: u32 = 4;
 /// (0.75 ms of a 6 ms slice, leaving room for a stage change's own work, about 0.7 ms
 /// natively) from the measured rate, at most doubling from one step to the next, between
 /// [`SLICED_MIN_UNITS`] and [`SLICED_MAX_UNITS`].
-pub const SLICED_FIRST_UNITS: u32 = 1024;
+pub const SLICED_FIRST_UNITS: u32 = SLICED_MIN_UNITS;
 pub const SLICED_MIN_UNITS: u32 = 64;
 /// The cap: a unit's cost varies about 25× inside one stage (3–110 ns natively on the M4, real
 /// data at 0 ka; sampling about 107 ns), so a step sized from cheap units overran when they
@@ -130,6 +130,8 @@ pub struct PassOutput {
     pub cpu: Duration,
     /// The part of `cpu` spent sampling the lattice.
     pub sampling: Duration,
+    /// The longest sampling step on the main thread. Native sampling runs in parallel blocks.
+    pub longest_sample_step: Option<Duration>,
     pub slices: u32,
     pub longest_slice: Duration,
     /// The longest single [`HydroPrep::step`]: what a slice may overshoot its budget by.
@@ -302,6 +304,7 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
         hydrology: prep.finish(),
         cpu,
         sampling,
+        longest_sample_step: None,
         slices: 1,
         longest_slice: cpu,
         longest_step: longest.time,
@@ -317,11 +320,32 @@ struct Stepper {
     budget: SharedBudget,
     units: u32,
     longest: LongestStep,
+    sampling: Duration,
+    longest_sample: Duration,
     steps: u32,
     peak: usize,
 }
 
+/// On the M4 a real-bake sample took about 0.14 µs at present, 5.3 µs at 3 Ma and
+/// 8.4 µs at 250 Ma. Budget reference nodes at the upper measured ratio. Reported pass
+/// units still count actual nodes, as they do on the parallel native path.
+fn sample_unit_cost(mode: SourceMode) -> u32 {
+    if mode == SourceMode::Reference { 64 } else { 1 }
+}
+
 impl Stepper {
+    fn new(budget: SharedBudget) -> Self {
+        Self {
+            budget,
+            units: SLICED_FIRST_UNITS,
+            longest: LongestStep::default(),
+            sampling: Duration::ZERO,
+            longest_sample: Duration::ZERO,
+            steps: 0,
+            peak: 0,
+        }
+    }
+
     fn observe(&mut self, units: u64, spent: Duration) {
         let target = self.budget.get().as_secs_f64() / 8.0;
         let grown = f64::from(self.units) * 2.0;
@@ -342,15 +366,38 @@ async fn step_sliced<S: NodeSource, C: ClimateSource>(
     table: &ClimateTable,
     slice: &mut Slice<impl Fn() -> Instant>,
     stepper: &mut Stepper,
+    sample_cost: u32,
 ) {
     loop {
         let before = prep.units_done();
         let from = prep.stage_name();
         let t = slice.now();
-        let done = prep.step(source, climate, table, stepper.units);
+        let remaining = prep.remaining_samples();
+        let (done, work) = if remaining > 0 {
+            let nodes = stepper.units.div_ceil(sample_cost).min(remaining);
+            let check_every = 32_u32.div_ceil(sample_cost);
+            let target = stepper.budget.get() / 8;
+            let mut sampled = 0;
+            while sampled < nodes {
+                let batch = (nodes - sampled).min(check_every);
+                prep.step(source, climate, table, batch);
+                sampled += batch;
+                if sampled < nodes && slice.now() - t >= target {
+                    break;
+                }
+            }
+            (false, u64::from(sampled) * u64::from(sample_cost))
+        } else {
+            let done = prep.step(source, climate, table, stepper.units);
+            (done, prep.units_done() - before)
+        };
         let spent = slice.now() - t;
+        if remaining > 0 {
+            stepper.sampling += spent;
+            stepper.longest_sample = stepper.longest_sample.max(spent);
+        }
         stepper.longest.observe(from, prep.stage_name(), spent);
-        stepper.observe(prep.units_done() - before, spent);
+        stepper.observe(work, spent);
         stepper.steps += 1;
         // The working bytes walk the basins: measured every 16th step and at the end.
         if done || stepper.steps.is_multiple_of(16) {
@@ -379,13 +426,7 @@ async fn run_sliced(
         mode,
     );
     let mut prep = HydroPrep::new(lattice, inputs.age);
-    let mut stepper = Stepper {
-        budget,
-        units: SLICED_FIRST_UNITS,
-        longest: LongestStep::default(),
-        steps: 0,
-        peak: 0,
-    };
+    let mut stepper = Stepper::new(budget);
     let zonal = inputs.zonal();
     let beyer = inputs.beyer();
     match &beyer {
@@ -397,6 +438,7 @@ async fn run_sliced(
                 &inputs.table,
                 &mut slice,
                 &mut stepper,
+                sample_unit_cost(mode),
             )
             .await
         }
@@ -408,6 +450,7 @@ async fn run_sliced(
                 &inputs.table,
                 &mut slice,
                 &mut stepper,
+                sample_unit_cost(mode),
             )
             .await
         }
@@ -418,7 +461,8 @@ async fn run_sliced(
     Ok(PassOutput {
         hydrology,
         cpu: slice.total,
-        sampling: Duration::ZERO,
+        sampling: stepper.sampling,
+        longest_sample_step: Some(stepper.longest_sample),
         slices: slice.count,
         longest_slice: slice.longest,
         longest_step: stepper.longest.time,
@@ -1005,6 +1049,7 @@ pub(super) fn poll_hydro_run(
         wall_ms = event.wall_ms,
         cpu_ms = event.cpu_ms,
         sampling_ms = ms(out.sampling),
+        longest_sample_step_ms = out.longest_sample_step.map(|d| d.as_secs_f64() * 1e3),
         slices = event.slices,
         longest_slice_ms = format!("{:.1}", out.longest_slice.as_secs_f64() * 1e3),
         longest_step_ms = format!("{:.1}", out.longest_step.as_secs_f64() * 1e3),
@@ -1154,8 +1199,8 @@ mod tests {
             let before = ticks.load(Ordering::Relaxed);
             let result = run.poll_slice();
             polls += 1;
-            // The first observation starts the slice. A complete iteration costs three
-            // ticks. A pending poll must return at the first check at or beyond its budget.
+            // The first observation starts the slice. Sampling checks the time inside
+            // the step too. A pending poll returns at the first exhausted slice check.
             let spent = tick * (ticks.load(Ordering::Relaxed) - before - 1);
             assert!(spent < budget + 3 * tick, "poll {polls} spent {spent:?}");
             if let Some(result) = result {
@@ -1167,8 +1212,89 @@ mod tests {
         assert!(!out.hydrology.rivers.nodes().is_empty());
         assert!(polls > 3);
         assert_eq!(out.slices, polls);
-        assert_eq!(out.longest_step, tick);
+        // A clock read costs one tick. At this budget the first inner sample check
+        // reaches the step deadline, followed by the end-of-step reading.
+        assert_eq!(out.longest_step, 2 * tick);
+        assert_eq!(out.longest_sample_step, Some(2 * tick));
+        assert!(out.sampling >= 2 * tick && out.sampling <= out.cpu);
         assert_eq!(out.units, expected.units);
+    }
+
+    /// The first part of the lattice is cheap enough for the stepper to ramp up. From
+    /// node 8192 onward a sample takes 100 times longer, including mid-step.
+    #[test]
+    fn sample_steps_stop_on_time_when_the_source_turns_costly() {
+        use timefly_core::geo::RenderDir;
+        use timefly_core::hydrology::NodeSample;
+
+        #[derive(Default)]
+        struct TimedSource {
+            calls: AtomicU32,
+            nanos: AtomicU32,
+        }
+
+        impl NodeSource for TimedSource {
+            fn node(&self, _: RenderDir) -> NodeSample {
+                let call = self.calls.fetch_add(1, Ordering::Relaxed);
+                let nanos = if call < 8192 { 500 } else { 50_000 };
+                self.nanos.fetch_add(nanos, Ordering::Relaxed);
+                NodeSample {
+                    elevation_m: 10.0,
+                    ice: 0.0,
+                }
+            }
+
+            fn data_lakes(&self) -> bool {
+                false
+            }
+        }
+
+        let lattice = CubeLattice { n: 64 };
+        let age = YearsBp(250e6);
+        let table = climate_table();
+        let climate = ZonalClimate {
+            table: &table,
+            sea_level_anomaly_m: 0.0,
+        };
+        let mut reference = HydroPrep::new(lattice, age);
+        let source = TimedSource::default();
+        while !reference.step(&source, &climate, &table, NATIVE_STEP_UNITS) {}
+        let units = reference.units_done();
+        let expected = reference.finish();
+
+        for mode in [SourceMode::Recent, SourceMode::Reference] {
+            let source = TimedSource::default();
+            let epoch = Instant::now();
+            let now =
+                || epoch + Duration::from_nanos(u64::from(source.nanos.load(Ordering::Relaxed)));
+            let budget = Duration::from_millis(6);
+            let shared = SharedBudget::new(budget);
+            let mut slice = Slice::with_clock(shared.clone(), now);
+            let mut stepper = Stepper::new(shared);
+            let mut prep = HydroPrep::new(lattice, age);
+            {
+                let mut future = std::pin::pin!(step_sliced(
+                    &mut prep,
+                    &source,
+                    &climate,
+                    &table,
+                    &mut slice,
+                    &mut stepper,
+                    sample_unit_cost(mode),
+                ));
+                let mut cx = Context::from_waker(Waker::noop());
+                while future.as_mut().poll(&mut cx).is_pending() {}
+            }
+            assert!(slice.count > 1);
+            assert!(stepper.longest.time > Duration::ZERO);
+            assert!(
+                stepper.longest.time <= budget / 2,
+                "{mode:?}: {:?}",
+                stepper.longest
+            );
+            assert_eq!(prep.units_done(), units);
+            assert_eq!(prep.finish(), expected);
+        }
     }
 
     #[test]
@@ -1261,13 +1387,7 @@ mod tests {
     /// when they turned costly. The step may at most double, and never passes the cap.
     #[test]
     fn a_time_boxed_step_stays_short_when_units_turn_costly() {
-        let mut s = Stepper {
-            budget: SharedBudget::new(Duration::from_millis(6)),
-            units: SLICED_FIRST_UNITS,
-            longest: LongestStep::default(),
-            steps: 0,
-            peak: 0,
-        };
+        let mut s = Stepper::new(SharedBudget::new(Duration::from_millis(6)));
         // Cheap units, 1 ns each: each step at most doubles the last, up to the cap.
         for _ in 0..40 {
             let before = s.units;

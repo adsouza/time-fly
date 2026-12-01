@@ -261,12 +261,10 @@ pub fn throttle_step(
     let climbing = modifier;
     let combos = combos(keys, mac);
     if keys.just_pressed(KeyCode::Space) {
-        throttles.stop();
-        // A combo pressed with `Space` is held through the stop too.
+        throttles.set(0.0, 0.0);
+        // A combo released on the stop frame must be ready for the very next press.
         for (hold, active) in throttles.holds.each().into_iter().zip(combos) {
-            if active {
-                *hold = Hold::Spent;
-            }
+            *hold = if active { Hold::Spent } else { Hold::Released };
         }
     } else {
         let [cruise_up, cruise_down, climb_up, climb_down] = combos;

@@ -941,6 +941,15 @@ impl HydroPrep {
         }
     }
 
+    /// How many nodes a caller can still sample without entering the routing stages.
+    pub fn remaining_samples(&self) -> u32 {
+        if matches!(self.stage, Stage::Sample) {
+            self.lattice.len() - self.elevation.len() as u32
+        } else {
+            0
+        }
+    }
+
     /// The units of work done so far.
     pub fn units_done(&self) -> u64 {
         self.units
