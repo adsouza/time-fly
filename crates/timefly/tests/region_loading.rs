@@ -599,6 +599,30 @@ fn one_second_per_update(app: &mut App) {
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)));
 }
 
+/// The load clock moves only when the test moves it. A test that retries a stalled input needs
+/// this: on a moving clock a slow machine's first region takes many updates, each background
+/// retry times out against the still-stalled read, and the retries run out before the test
+/// releases it (the CI failure of #40).
+fn frozen_load_clock(app: &mut App) {
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+}
+
+/// Times out the first load of the stalled `path` on a frozen load clock: waits until its read is
+/// in flight, then moves the clock past the load timeout. Its first retry is due 2 s later.
+fn time_out_first_load(app: &mut App, path: &str) {
+    update_until(app, "the stalled read in flight", |app| {
+        let server = app.world().resource::<AssetServer>();
+        server.get_path_id(path.to_string()).is_some_and(|id| {
+            matches!(
+                server.get_load_state(id),
+                Some(bevy::asset::LoadState::Loading)
+            )
+        })
+    });
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += LOAD_TIMEOUT_S;
+    app.update();
+}
+
 #[test]
 fn a_stalled_tile_times_out_and_falls_back() {
     let (mut app, stalls) = stalling_region_app(&tiny_root(), SMALL);
@@ -672,8 +696,8 @@ fn a_stalled_tile_manifest_recovers_its_tiles_and_overview() {
 fn recover_terrain_input(path: &str) {
     let stalls = Stalls::default();
     stalls.lock().unwrap().push(path.into());
-    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |_| {});
-    one_second_per_update(&mut app);
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), frozen_load_clock);
+    time_out_first_load(&mut app, path);
     let first = region_at(&mut app, 0.0);
     let event = generated(&app);
     assert_eq!(event.fallback, path == TILE_MANIFEST_PATH);
@@ -683,6 +707,7 @@ fn recover_terrain_input(path: &str) {
 
     // The retry runs in the background once due; a region after it lands reads the input.
     stalls.lock().unwrap().clear();
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
     update_until(&mut app, "the retried input", |app| {
         app.world().resource::<TileCache>().overview().is_some()
     });
@@ -2368,13 +2393,19 @@ fn a_later_historical_visit_recovers_a_stalled_climate_manifest() {
         .push(timefly::hydro::climate::CLIMATE_MANIFEST_PATH.into());
     let root = tiny_root();
     let mut app = region_app_with(&root, SMALL, Some(stalls.clone()), |app| {
-        add_hydro(app, false)
+        add_hydro(app, false);
+        frozen_load_clock(app);
     });
-    one_second_per_update(&mut app);
+    time_out_first_load(&mut app, timefly::hydro::climate::CLIMATE_MANIFEST_PATH);
     let first = region_at(&mut app, 21_000.0);
     assert!(!generated(&app).historical_biomes);
+    // A slow machine's updates while the read is still stalled spend no retry.
+    for _ in 0..200 {
+        app.update();
+    }
     // The retry runs in the background once due; a visit after it lands reads the climate.
     stalls.lock().unwrap().clear();
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
     update_until(&mut app, "the retried climate manifest", |app| {
         app.world()
             .resource::<timefly::hydro::climate::ClimateIndex>()
@@ -2571,17 +2602,15 @@ fn a_pass_that_did_without_a_failed_climate_grid_runs_again_once_it_loads() {
 fn a_terrain_retry_in_flight_never_holds_up_a_region() {
     let stalls = Stalls::default();
     stalls.lock().unwrap().push(OVERVIEW_PATH.into());
-    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |_| {});
-    one_second_per_update(&mut app);
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), frozen_load_clock);
+    time_out_first_load(&mut app, OVERVIEW_PATH);
     region_at(&mut app, 0.0);
     assert!(
         !generated(&app).apron_uses_overview,
         "the overview timed out"
     );
 
-    // The load clock now moves only when the test moves it: past the first retry's delay, so the
-    // retry starts, stalls too and stays in flight.
-    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+    // Past the first retry's delay: the retry starts, stalls too and stays in flight.
     app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
     let last = |app: &App| *app.world().resource::<Seen>().generated.last().unwrap();
     for years in [100.0e6, 0.0] {
