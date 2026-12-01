@@ -1015,6 +1015,7 @@ fn climate_table() -> timefly_core::hydrology::climate::ClimateTable {
         pet_mm: points("pet_mm"),
         lake_evaporation_mm: points("lake_evaporation_mm"),
         turc_pike_n: v["turc_pike_n"].as_f64().unwrap() as f32,
+        floodplain_width_channels: v["floodplain_width_channels"].as_f64().unwrap() as f32,
         ice_melt_runoff_mm: v["ice_melt_runoff_mm"].as_f64().unwrap() as f32,
         biome_climate: BIOME_ORDER.map(|b| {
             let row = &v["biome_climate"][format!("{b:?}")];

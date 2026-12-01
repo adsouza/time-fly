@@ -122,7 +122,8 @@ My recommendation comes first in each.
   archive was approved for temporary extraction only and discarded after the bake.
 - **R-f. River losses:** a generic rule. Every river loses evaporation over its surface area, and
   flat, wet reaches act as swamp sinks. No wetland table. Target: the Nile within about 2x, like the
-  other gauges.
+  other gauges. The owner approved decreases where measured reach losses exceed incoming
+  gains and a dry end where flow drops below the channel threshold.
 - **Dune crest phase:** fix it.
 - **File splits:** split all four files: `fly_camera.rs`, `tests/region_gpu.rs`,
   `bench/journey/mod.rs` and `plants/tiles.rs`.
@@ -309,7 +310,7 @@ Per R-a to R-c:
 - **Distributary splits.** A flagged delta head shares its flow between its arms in the pass's Walk
   stage (`pass.rs`, `lakes.rs`, `graph.rs`), mirrored in `hydro_ref.py`. Add cited arms for the
   Volga, Nile, Ganges, Mississippi and Lena. Each arm draws at its share of the flow, and discharge
-  still only grows downstream between lakes, per arm.
+  on each arm includes its tributary gains and measured losses.
 - Re-pin the goldens and re-run the reality check once.
 
 ### 7. Rivers wave B2: coastline mask (M, code)

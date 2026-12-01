@@ -1416,3 +1416,57 @@ interpolated coast and preserves the carved ribbon where the river meets it.
 The discharge comparison still flags one of 18 gauges. The Nile at Aswan
 receives 14,089 m³/s against the published 2,757 m³/s (5.11×), before the
 channel and wetland loss work.
+
+## Channel evaporation and flat wet reaches, 2026-12-01
+
+Water can decline downstream when a reach loses more than it gains. On the
+15.6 km reach from 19.26° N, 33.47° E to 19.37° N, 33.38° E in Sudan,
+the original pass carried 14,089 m³/s at both ends. Its 593 m wide channel
+and local annual net evaporation of 2,120 mm imply a loss of 0.62 m³/s.
+
+The channel uses its hydraulic width times reach length. The floodplain adds
+up to 30 channel widths, with linear ramps over 400–1,000 mm of annual rain
+and gradients from flat to 0.5 m/km. The combined water area is capped at the
+area of the lattice cell. The width multiplier is a model parameter. A lake
+footprint uses the existing lake water balance. A river whose discharge drops
+below 20 m³/s ends at its first dry receiver.
+
+| Gauge | Before (m³/s) | With losses (m³/s) | Published (m³/s) | With losses / published |
+|---|---:|---:|---:|---:|
+| Ganges at the Farakka Barrage | 10,323 | 9,961 | 16,648 | 0.60 |
+| Brahmaputra at Guwahati | 9,131 | 9,131 | 18,850 | 0.48 |
+| Yangtze at Wuhan | 16,755 | 16,671 | 22,534 | 0.74 |
+| Yellow River at Huayuankou | 2,443 | 2,418 | 1,438 | 1.68 |
+| Pearl at Wuzhou | 5,664 | 5,632 | 7,410 | 0.76 |
+| Mekong at Kratié | 9,543 | 9,366 | 13,200 | 0.71 |
+| Nile at Aswan | 14,089 | 13,199 | 2,757 | 4.79 |
+| Congo at Kinshasa-Brazzaville | 57,806 | 56,981 | 40,500 | 1.41 |
+| Niger at Lokoja | 8,683 | 8,135 | 6,743 | 1.21 |
+| Mississippi at St. Louis | 10,358 | 10,308 | 5,678 | 1.82 |
+| Hudson at Green Island | 474 | 474 | 493 | 0.96 |
+| Yenisei at Igarka | 20,009 | 20,008 | 19,499 | 1.03 |
+| Ob at Salekhard | 18,051 | 18,045 | 12,889 | 1.40 |
+| Orinoco at Ciudad Bolívar | 31,639 | 31,498 | 32,760 | 0.96 |
+| Paraná at Corrientes | 25,861 | 25,360 | 18,979 | 1.34 |
+| Lena at Kyusyur | 17,531 | 17,531 | 17,773 | 0.99 |
+| Volga at Volgograd | 10,209 | 10,189 | 8,228 | 1.24 |
+| Mackenzie at Tsiigehtchic | 10,431 | 10,430 | 9,211 | 1.13 |
+
+The Nile's 2× target is 5,514 m³/s at Aswan. These sensitivity runs vary
+evaporating surface area while holding runoff, lake handling and routing fixed.
+
+| Evaporating surface | Aswan (m³/s) | Multiple of gauge | Indus reference box |
+|---|---:|---:|---|
+| Channel only | 13,942 | 5.06 | Pass |
+| Channel and modeled floodplain | 13,199 | 4.79 | Pass |
+| Entire cell on eligible flat, wet reaches | 10,910 | 3.96 | Fail |
+| Entire cell through 2 m/km and down to 200 mm/yr of rain | 9,433 | 3.42 | Fail |
+| Entire cell on every flowing reach, including mountains and desert | 7,984 | 2.90 | Fail |
+
+The last run lost the Indus coverage bar, at 72.6% within 10 km. The experiment
+covers water on river-bearing cells. It does not simulate seasonal inundation
+across the wider catchment. The Nile Basin Initiative reports 49.2 km³/yr
+entering the Sudd and 20.8 km³/yr leaving it on average in 1961–1983, a
+difference of about 900 m³/s. The reduction needed to take the modeled Aswan
+flow from 14,089 to 5,514 m³/s is about 271 km³/yr across the basin.
+[Nile Basin Wetlands Inventory, Bahr el Jebel](https://nilebasin.org/sites/default/files/2023-09/WRM-WBS-2022-01-Nile%2520Baisn%2520Wetlands%2520Inventory_FULL.pdf#page=162)

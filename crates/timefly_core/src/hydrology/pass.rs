@@ -612,11 +612,26 @@ impl HydroPrep {
                         let c = node_climate(&lattice, climate, &coast, i, e);
                         f64::from(table.net_evaporation_mm(c)) * 1e-3 * area_m2 / SECONDS_PER_YEAR
                     };
+                    let loss = |v: u32, to: u32, elevations: &[f32], q: f32| {
+                        if f64::from(q) < RIVER_MIN_DISCHARGE_M3S || is_ice(v) {
+                            return 0.0;
+                        }
+                        let e = elevations[v as usize];
+                        let c = node_climate(&lattice, climate, &coast, v, e);
+                        table.reach_loss_m3s(
+                            c,
+                            q,
+                            lattice.distance_m(v, to),
+                            f64::from(e - elevations[to as usize]),
+                            lattice.area_m2(v),
+                        )
+                    };
                     let (done, u) = acc.walk_step(
                         &lattice,
                         &mut routed,
                         &is_ice,
                         capacity,
+                        &loss,
                         self.data_lakes,
                         left,
                     );
@@ -929,6 +944,8 @@ impl HydroPrep {
             Down::Lake(l, j)
         } else if bit(&self.ice, j) {
             Down::Ice(j)
+        } else if f64::from(acc.q[j as usize]) < RIVER_MIN_DISCHARGE_M3S {
+            Down::Sink(j)
         } else {
             Down::River(j)
         }
@@ -2133,8 +2150,7 @@ mod tests {
         );
     }
 
-    /// Every river chain ends in the ocean, a lake, the ice, or (at the present day only) a
-    /// closed basin's dry sink: the river node itself, a lake on none of its taps. Returns the
+    /// Every river chain ends at ocean, lake, ice, a dry reach or a closed-basin sink. Returns the
     /// chain ends `(ocean, lake, ice, sink)`.
     fn chain_ends(s: &Shared, h: &EraHydrology) -> (u32, u32, u32, u32) {
         let rivers = &h.rivers;
@@ -2146,8 +2162,12 @@ mod tests {
                 Down::Lake(l, j) => assert_eq!(h.lake_of(j), Some(l)),
                 Down::Ice(j) => assert!(s.is_ice(j)),
                 Down::Sink(j) => {
-                    assert_eq!(h.age.0, 0.0, "a dry sink only at the present day");
-                    assert_eq!(j, n.node, "{n:?}");
+                    if j == n.node {
+                        assert_eq!(h.age.0, 0.0, "closed-basin sink");
+                    } else {
+                        assert!(h.lattice.neighbours(n.node).contains(&Some(j)));
+                        assert!(rivers.index_of(j).is_none(), "dry reach {j}");
+                    }
                     assert_eq!(h.lake_of(j), None);
                 }
             }
@@ -2184,7 +2204,7 @@ mod tests {
     }
 
     #[test]
-    fn discharge_never_shrinks_between_lakes() {
+    fn flowing_reaches_have_positive_flow_and_connected_drainage_area() {
         let s = shared();
         let rivers = &s.h.rivers;
         let mut links = 0;
@@ -2193,7 +2213,6 @@ mod tests {
             assert!(n.area_km2 > 0.0);
             if let Down::River(t) = n.down {
                 let d = &rivers.nodes()[t as usize];
-                assert!(d.discharge_m3s >= n.discharge_m3s, "{n:?} -> {d:?}");
                 assert!(d.area_km2 >= n.area_km2, "{n:?} -> {d:?}");
                 assert!(rivers.upstream(t).contains(&(k as u32)));
                 links += 1;

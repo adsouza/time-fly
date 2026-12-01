@@ -346,3 +346,12 @@ def test_a_gorge_lets_a_river_through_a_ridge():
     assert east == 0
     east, total = east_share([gorge])
     assert east >= 1
+
+def test_channel_loss_is_limited_by_flow_and_floodplain_area():
+    from timefly_bake.hydro_ref import SECONDS_PER_YEAR, _withdraw, reach_loss_m3s
+
+    expected = 3e6 * 1.2 / SECONDS_PER_YEAR
+    assert reach_loss_m3s(400.0, 10000.0, 0.0, 3e6, 1200.0, 1000.0, 30.0) == pytest.approx(expected)
+    q = np.array([45.0, 0.0], dtype=np.float32)
+    assert _withdraw(q, 0, 1, lambda v, to, flow: 60.0) == 45.0
+    assert q[0] == 0.0

@@ -39,7 +39,7 @@
 
 use std::collections::VecDeque;
 
-use super::lakes::{Accumulation, Lake, LakeKind, LakeNode};
+use super::lakes::{Accumulation, Lake, LakeKind, LakeNode, ReachLoss, after_loss};
 use super::{HydroGraph, MappedLake, Routed, receiver_of};
 
 const NONE: u32 = u32::MAX;
@@ -83,6 +83,7 @@ pub(crate) struct Today {
     units: Vec<Unit>,
     /// `(outlet, unit)`, sorted by outlet once the units are known.
     outlets: Vec<(u32, usize)>,
+    water_nodes: Vec<u32>,
     indeg: Vec<u32>,
     queue: VecDeque<u32>,
     q: Vec<f32>,
@@ -103,6 +104,7 @@ impl Today {
             joins: Vec::new(),
             units: Vec::new(),
             outlets: Vec::new(),
+            water_nodes: Vec::new(),
             indeg: Vec::new(),
             queue: VecDeque::new(),
             q: own_q,
@@ -113,6 +115,7 @@ impl Today {
 
     pub fn working_bytes(&self) -> usize {
         4 * (self.next.capacity()
+            + self.water_nodes.capacity()
             + self.indeg.capacity()
             + self.queue.capacity()
             + self.q.capacity()
@@ -141,6 +144,7 @@ impl Today {
         routed: &Routed,
         ice: &impl Fn(u32) -> bool,
         capacity: &mut impl FnMut(u32, f32, f64) -> f64,
+        loss: &ReachLoss,
         budget: u32,
     ) -> (bool, u32) {
         let len = g.len();
@@ -188,6 +192,18 @@ impl Today {
                             self.outlets.push((u.outlet, k));
                         }
                         self.outlets.sort_unstable();
+                        self.water_nodes
+                            .extend(acc.lake_nodes.iter().map(|n| n.node));
+                        for unit in &self.units {
+                            if let Some((_, _, nodes)) = &unit.mapped {
+                                self.water_nodes.extend_from_slice(nodes);
+                            }
+                            if let Some(nodes) = &unit.joined {
+                                self.water_nodes.extend_from_slice(nodes);
+                            }
+                        }
+                        self.water_nodes.sort_unstable();
+                        self.water_nodes.dedup();
                         self.indeg = vec![0; len as usize];
                         self.i = 0;
                         self.phase = Phase::Indegree;
@@ -229,7 +245,7 @@ impl Today {
                         self.phase = Phase::Done;
                         continue;
                     };
-                    self.flow(routed, v);
+                    self.flow(routed, v, loss);
                 }
                 Phase::Done => unreachable!("checked above"),
             }
@@ -451,7 +467,7 @@ impl Today {
     }
 
     /// Passes node `v`'s water on (its outflow, at an outlet).
-    fn flow(&mut self, routed: &Routed, v: u32) {
+    fn flow(&mut self, routed: &Routed, v: u32, loss: &ReachLoss) {
         let vi = v as usize;
         let n = self.next[vi];
         let unit = self
@@ -474,6 +490,15 @@ impl Today {
             None => {
                 if n == NONE {
                     self.evaporated_m3s += f64::from(self.q[vi]);
+                } else if f64::from(self.q[vi]) >= super::params::RIVER_MIN_DISCHARGE_M3S
+                    && self.water_nodes.binary_search(&v).is_err()
+                {
+                    let q = self.q[vi];
+                    self.q[vi] = after_loss(
+                        q,
+                        loss(v, n, &routed.elevation_m, q),
+                        &mut self.evaporated_m3s,
+                    );
                 }
                 self.q[vi]
             }

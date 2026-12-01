@@ -265,7 +265,7 @@ The builder confirms this on the present-day Caspian and records it.
   reference's arid basins.
 - **Pure tests.**
   - Water never flows uphill along a refined centreline.
-  - Discharge only grows downstream.
+  - Discharge balances tributary inflow, local runoff and measured losses. A losing reach can dry out.
   - Lakes conserve the water balance.
   - Rivers end at the sea or at a lake.
   - Two overlapping regions give bit-identical river fields where they overlap.

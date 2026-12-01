@@ -53,6 +53,8 @@ pub struct ClimateTable {
     pub pet_mm: Vec<(f32, f32)>,
     /// Evaporation from an open water surface.
     pub lake_evaporation_mm: Vec<(f32, f32)>,
+    /// Maximum annually wetted floodplain width as a multiple of channel width.
+    pub floodplain_width_channels: f32,
     /// The Turc-Pike exponent `n`.
     pub turc_pike_n: f32,
     /// Runoff from an ice node (melt), mm/yr.
@@ -112,6 +114,31 @@ impl ClimateTable {
     /// Net evaporation from a lake surface (mm/yr): `max(0, E(T) − P)`.
     pub fn net_evaporation_mm(&self, c: Climate) -> f32 {
         (self.lake_evaporation_at(c.temp_c) - f64::from(c.precip_mm)).max(0.0) as f32
+    }
+
+    /// Evaporation from the channel and its inundated floodplain (m³/s).
+    /// The floodplain tapers with gradient and rainfall. The combined surface
+    /// cannot occupy more than the catchment cell.
+    pub fn reach_loss_m3s(
+        &self,
+        c: Climate,
+        q: f32,
+        length_m: f64,
+        fall_m: f64,
+        area_m2: f64,
+    ) -> f32 {
+        use super::params::{FLOODPLAIN_MAX_SLOPE, FLOODPLAIN_RAIN_MM};
+        if f64::from(q) < super::params::RIVER_MIN_DISCHARGE_M3S || length_m <= 0.0 {
+            return 0.0;
+        }
+        let width = f64::from(crate::worldgen::generate::rivers::hydraulic_geometry(q).0);
+        let [dry, wet] = FLOODPLAIN_RAIN_MM;
+        let rain = ((f64::from(c.precip_mm) - dry) / (wet - dry)).clamp(0.0, 1.0);
+        let flat = (1.0 - fall_m.abs() / (length_m * FLOODPLAIN_MAX_SLOPE)).clamp(0.0, 1.0);
+        let area =
+            (width * length_m * (1.0 + f64::from(self.floodplain_width_channels) * rain * flat))
+                .min(area_m2);
+        (area * f64::from(self.net_evaporation_mm(c)) * 1e-3 / SECONDS_PER_YEAR) as f32
     }
 
     /// The table's typical climate for `biome`.
@@ -431,6 +458,7 @@ pub(crate) mod tests {
             pet_mm: points("pet_mm"),
             lake_evaporation_mm: points("lake_evaporation_mm"),
             turc_pike_n: v["turc_pike_n"].as_f64().unwrap() as f32,
+            floodplain_width_channels: v["floodplain_width_channels"].as_f64().unwrap() as f32,
             ice_melt_runoff_mm: v["ice_melt_runoff_mm"].as_f64().unwrap() as f32,
             biome_climate,
         }
@@ -438,6 +466,24 @@ pub(crate) mod tests {
 
     fn c(precip_mm: f32, temp_c: f32) -> Climate {
         Climate { precip_mm, temp_c }
+    }
+
+    #[test]
+    fn floodplain_evaporation_is_limited_by_rain_slope_and_cell_area() {
+        let t = shipped_table();
+        let c = Climate {
+            precip_mm: 1000.0,
+            temp_c: 30.0,
+        };
+        // 400 m³/s gives a 100 m wide channel; net evaporation is 1.2 m/yr.
+        let channel = 100.0 * 10_000.0 * 1.2 / SECONDS_PER_YEAR;
+        let loss = |fall, area| f64::from(t.reach_loss_m3s(c, 400.0, 10_000.0, fall, area));
+        assert!((loss(10.0, 100e6) - channel).abs() < 1e-6);
+        assert!(
+            (loss(0.0, 100e6) - channel * (1.0 + f64::from(t.floodplain_width_channels))).abs()
+                < 1e-5
+        );
+        assert!((loss(0.0, 3e6) - 3.0 * channel).abs() < 1e-6);
     }
 
     #[test]

@@ -221,3 +221,8 @@ pub const MAX_BOULDERS: u32 = 16_384;
 
 pub const HYDRO_CACHE_ERAS: usize = 2;
 pub const HYDRO_SETTLE_S: f64 = 0.5;
+
+/// Annual rainfall (mm) at which broad floodplain inundation starts and saturates.
+pub const FLOODPLAIN_RAIN_MM: [f64; 2] = [400.0, 1000.0];
+/// A one-metre drop per two kilometres leaves little sustained floodplain storage.
+pub const FLOODPLAIN_MAX_SLOPE: f64 = 0.0005;

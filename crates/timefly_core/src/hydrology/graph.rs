@@ -30,8 +30,7 @@ pub enum Down {
     Lake(u16, u32),
     /// An ice node.
     Ice(u32),
-    /// A closed basin's lowest node with no lake on it (a dry sink), where the river ends: always
-    /// the river node itself (the present day only), which keeps its water.
+    /// The river ends at a closed-basin sink or at a receiver below the channel threshold.
     Sink(u32),
 }
 
