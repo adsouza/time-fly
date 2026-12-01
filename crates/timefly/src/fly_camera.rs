@@ -1196,6 +1196,8 @@ mod tests {
                     (-300.0f32..300.0, -300.0f32..300.0),
                     0.0f32..=0.5,
                     any::<bool>(),
+                    // The wheel's burst: about -7.5 per line at 60 fps, a flick far more.
+                    prop_oneof![Just(0.0f32), -200.0f32..200.0],
                 ),
                 1..24,
             ),
@@ -1204,14 +1206,14 @@ mod tests {
             let start = DVec3::new(x, 0.0, z);
             let y = (floor(&ground, start) + above).min(CEILING);
             let mut state = FlyState { pos_m: DVec3::new(x, y, z), yaw, pitch, ..Default::default()  };
-            for ((mx, my, mz), (lx, ly), dt_s, boost) in steps {
+            for ((mx, my, mz), (lx, ly), dt_s, boost, scroll) in steps {
                 // Most steps cruise at 4x: the brief's worst case. Half the descents are fast
                 // (−4x, F1).
                 let cruise = if boost || dt_s > 0.1 { 4.0 } else { 1.0 };
                 let climb = if lx > 0.0 && my < 0.0 { 4.0 * my } else { my };
                 let step = FlyInput {
                     move_local: Vec3::new(mx, climb, mz * cruise),
-                    scroll_climb: 0.0,
+                    scroll_climb: scroll,
                     look_delta: Vec2::new(lx, ly),
                     turn: 0.0,
                     min_descent_mps: 0.0,
@@ -1907,7 +1909,7 @@ mod tests {
         (a, b, above, yaw): (f64, f64, f64, f32),
         trunks: Vec<(f64, f64, f32, f32)>,
         rocks: Vec<(f64, f64, f32, f64)>,
-        steps: Vec<((f32, f32, f32), f32, f32, bool)>,
+        steps: Vec<((f32, f32, f32), f32, f32, bool, f32)>,
     ) -> Result<(usize, usize), TestCaseError> {
         let ground = hills(a, b);
         let mut obstacles = Vec::new();
@@ -1936,7 +1938,7 @@ mod tests {
         let mut bounced = 0;
         // Seconds since the last bounce, counted from the end of its step (`None` before one).
         let mut since_bump: Option<f32> = None;
-        for ((mx, my, mz), turn, dt_s, boost) in steps {
+        for ((mx, my, mz), turn, dt_s, boost, scroll) in steps {
             // Some steps cruise at 4x, and half of the unboosted ones descend fast (F1).
             let cruise = if boost { 4.0 } else { 1.0 };
             let climb = if !boost && turn > 0.0 && my < 0.0 {
@@ -1946,7 +1948,7 @@ mod tests {
             };
             let step = FlyInput {
                 move_local: Vec3::new(mx, climb, mz * cruise),
-                scroll_climb: 0.0,
+                scroll_climb: scroll,
                 look_delta: Vec2::ZERO,
                 turn,
                 min_descent_mps: 0.0,
@@ -1994,7 +1996,7 @@ mod tests {
                 // cooldown is over).
                 let agl = (before.pos_m.y - ground(before.pos_m.x, before.pos_m.z)) as f32;
                 let m = clamp_axes(step.move_local);
-                let share = m.x.abs().max(m.z.abs()).hypot(m.y);
+                let share = m.x.abs().max(m.z.abs()).hypot(m.y + step.scroll_climb);
                 let fastest = fly_speed(agl) * share;
                 prop_assert!(
                     bump.speed_mps <= fastest * (1.0 + 1e-5),
@@ -2043,10 +2045,10 @@ mod tests {
                 (0.0, 2.1533625677820343, 1.8928336, 0.0),
             ],
             vec![
-                ((0.0, 0.0, -0.6797439), 0.0, 0.08276266, true),
-                ((0.13866763, 0.0, -0.3362775), 0.0, 0.1050667, true),
-                ((0.0, 0.0, -0.8640012), 0.0, 0.046199564, false),
-                ((0.0, -0.5388592, -0.4286418), 0.0, 0.08990151, false),
+                ((0.0, 0.0, -0.6797439), 0.0, 0.08276266, true, 0.0),
+                ((0.13866763, 0.0, -0.3362775), 0.0, 0.1050667, true, 0.0),
+                ((0.0, 0.0, -0.8640012), 0.0, 0.046199564, false, 0.0),
+                ((0.0, -0.5388592, -0.4286418), 0.0, 0.08990151, false, 0.0),
             ],
         );
         let (touching, _) = case.expect("never inside, never under the floor");
@@ -2077,6 +2079,8 @@ mod tests {
                     -1.0f32..1.0,
                     0.0f32..=0.12,
                     any::<bool>(),
+                    // Rare, as a flick sends the fly away from what it should meet.
+                    prop_oneof![49 => Just(0.0f32), 1 => -200.0f32..200.0],
                 ),
                 1..120,
             ),
