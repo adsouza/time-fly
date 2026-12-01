@@ -21,7 +21,7 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
 use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobePlugin, GlobeRenderStatus};
 use crate::data::GlobeDataPlugin;
-use crate::time::{GlobeTime, TimePlugin};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin};
 
 /// Rendering, loading and capture together must finish within this.
 const TIMEOUT: Duration = Duration::from_secs(120);
@@ -233,8 +233,15 @@ impl CaptureSession {
                 return Err("timed out waiting for the globe".into());
             }
             let world = self.app.world_mut();
-            if world.resource::<GlobeTime>().years != YearsBp(age_years) {
-                world.resource_mut::<GlobeTime>().years = YearsBp(age_years);
+            if world.resource::<GlobeTime>().years() != YearsBp(age_years) {
+                world
+                    .run_system_cached_with(
+                        |In(age): In<YearsBp>, mut time: GlobeTimeWriter| {
+                            time.set(age, TimeChangeCause::Capture)
+                        },
+                        YearsBp(age_years),
+                    )
+                    .map_err(|e| format!("setting capture age: {e}"))?;
             }
             if !placed {
                 let mut q = world.query_filtered::<&mut Transform, With<GlobeCamera>>();

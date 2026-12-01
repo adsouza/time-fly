@@ -1,5 +1,6 @@
 //! Globe time: the age shown, keyboard snapshot stepping and the `TimeChanged` domain event.
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use timefly_core::deep_time::{
     STANDARD_SNAPSHOTS, YearsBp, next_snapshot, prev_snapshot, years_to_slider,
@@ -11,7 +12,46 @@ use crate::diagnostics::aspects::{DiagnosticsAppExt, DomainEventLevel};
 /// The age the globe shows. Defaults to the present.
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct GlobeTime {
-    pub years: YearsBp,
+    years: YearsBp,
+}
+
+impl GlobeTime {
+    pub fn at(years: YearsBp) -> Self {
+        Self { years }
+    }
+
+    pub fn years(&self) -> YearsBp {
+        self.years
+    }
+}
+
+/// Applies a time change synchronously, together with its domain event.
+#[derive(SystemParam)]
+pub struct GlobeTimeWriter<'w> {
+    time: ResMut<'w, GlobeTime>,
+    changes: MessageWriter<'w, TimeChanged>,
+}
+
+impl std::ops::Deref for GlobeTimeWriter<'_> {
+    type Target = GlobeTime;
+    fn deref(&self) -> &GlobeTime {
+        &self.time
+    }
+}
+
+impl GlobeTimeWriter<'_> {
+    pub fn set(&mut self, to: YearsBp, cause: TimeChangeCause) {
+        let from = self.time.years;
+        if to != from {
+            self.time.years = to;
+            self.changes.write(TimeChanged { from, to, cause });
+        }
+    }
+
+    /// Ask change-detection readers to redraw the held age after a slider preview.
+    pub(crate) fn refresh_display(&mut self) {
+        self.time.set_changed();
+    }
 }
 
 impl Default for GlobeTime {
@@ -28,6 +68,9 @@ pub enum TimeChangeCause {
     Key,
     Slider,
     Bench,
+    Launch,
+    Restore,
+    Capture,
     /// Snapped to the nearest snapshot on entering a region (M2 design §6.1).
     Snap,
     /// Held during a transition (the slider's change put back), or the held change applied
@@ -49,9 +92,12 @@ impl DomainEventLevel for TimeChanged {
     /// for 40 s: `trace`, below even the flight recorder (its phases and result log at `info`).
     fn log_level(&self) -> bevy::log::Level {
         match self.cause {
-            TimeChangeCause::Key | TimeChangeCause::Snap => bevy::log::Level::INFO,
+            TimeChangeCause::Key
+            | TimeChangeCause::Snap
+            | TimeChangeCause::Launch
+            | TimeChangeCause::Restore => bevy::log::Level::INFO,
             TimeChangeCause::Slider | TimeChangeCause::Held => bevy::log::Level::DEBUG,
-            TimeChangeCause::Bench => bevy::log::Level::TRACE,
+            TimeChangeCause::Bench | TimeChangeCause::Capture => bevy::log::Level::TRACE,
         }
     }
 }
@@ -99,11 +145,7 @@ pub fn nearest_snapshot(age: YearsBp) -> YearsBp {
     )
 }
 
-fn step_time_on_keys(
-    keys: Option<Res<ButtonInput<KeyCode>>>,
-    mut time: ResMut<GlobeTime>,
-    mut changes: MessageWriter<TimeChanged>,
-) {
+fn step_time_on_keys(keys: Option<Res<ButtonInput<KeyCode>>>, mut time: GlobeTimeWriter) {
     let Some(keys) = keys else { return };
     let from = time.years;
     if let Some(to) = key_step(
@@ -111,12 +153,7 @@ fn step_time_on_keys(
         keys.just_pressed(OLDER_KEY),
         keys.just_pressed(YOUNGER_KEY),
     ) {
-        time.years = to;
-        changes.write(TimeChanged {
-            from,
-            to,
-            cause: TimeChangeCause::Key,
-        });
+        time.set(to, TimeChangeCause::Key);
     }
 }
 
@@ -203,6 +240,42 @@ mod tests {
 
     fn years(app: &App) -> f64 {
         app.world().resource::<GlobeTime>().years.0
+    }
+
+    #[test]
+    fn writes_are_visible_immediately_and_only_changes_emit() {
+        let mut app = app();
+        let mut cursor = app
+            .world()
+            .resource::<Messages<TimeChanged>>()
+            .get_cursor_current();
+        app.world_mut()
+            .run_system_cached(|mut time: GlobeTimeWriter| {
+                time.set(YearsBp(100.0), TimeChangeCause::Launch);
+                assert_eq!(time.years(), YearsBp(100.0));
+                time.set(YearsBp(100.0), TimeChangeCause::Restore);
+                time.set(YearsBp(500.0), TimeChangeCause::Capture);
+            })
+            .unwrap();
+        assert_eq!(years(&app), 500.0);
+        assert_eq!(
+            cursor
+                .read(app.world().resource::<Messages<TimeChanged>>())
+                .copied()
+                .collect::<Vec<_>>(),
+            [
+                TimeChanged {
+                    from: YearsBp(0.0),
+                    to: YearsBp(100.0),
+                    cause: TimeChangeCause::Launch
+                },
+                TimeChanged {
+                    from: YearsBp(100.0),
+                    to: YearsBp(500.0),
+                    cause: TimeChangeCause::Capture
+                },
+            ]
+        );
     }
 
     #[test]

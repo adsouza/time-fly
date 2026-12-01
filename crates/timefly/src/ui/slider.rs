@@ -27,7 +27,7 @@ use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::region::RegionState;
 use crate::region::navigate::{Navigation, NavigationSystems};
-use crate::time::{GlobeTime, TimeChangeCause, TimeChanged, nearest_snapshot};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, nearest_snapshot};
 
 /// Opacity of the idle UI.
 pub const IDLE_OPACITY: f32 = 0.3;
@@ -135,7 +135,7 @@ impl Plugin for SliderUiPlugin {
 }
 
 fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
-    let years = time.map_or(YearsBp(0.0), |t| t.years);
+    let years = time.map_or(YearsBp(0.0), |t| t.years());
     let value = widget_value_for(years) as f32;
     let faded = |base: Color| Faded { base, text: false };
     let faded_text = |base: Color| Faded { base, text: true };
@@ -298,7 +298,7 @@ fn log_slider_drags(
     mut drag: ResMut<SliderDrag>,
 ) {
     let dragging = sliders.iter().any(|d| d.dragging);
-    let (started, log) = drag_transition(drag.started, dragging, time.years);
+    let (started, log) = drag_transition(drag.started, dragging, time.years());
     if drag.started != started {
         drag.started = started;
     }
@@ -331,8 +331,7 @@ fn on_slider_change(
     region: Option<Res<State<RegionState>>>,
     mut labels: Query<&mut Text, With<AgeLabel>>,
     mut commands: Commands,
-    mut time: ResMut<GlobeTime>,
-    mut changes: MessageWriter<TimeChanged>,
+    mut time: GlobeTimeWriter,
     nav: Option<ResMut<Navigation>>,
 ) {
     let Ok(state) = sliders.get(change.source) else {
@@ -350,7 +349,7 @@ fn on_slider_change(
         }
         return;
     }
-    let from = time.years;
+    let from = time.years();
     // The widget stores f32 positions. Returning to the held thumb position must
     // recover the exact held age, even when the inverse mapping loses precision.
     let to = if value == widget_value_for(from) as f32 {
@@ -359,7 +358,7 @@ fn on_slider_change(
         years_for(f64::from(value))
     };
     if queue_selection(nav, to) {
-        time.set_changed(); // Restore the held thumb and label in PostUpdate.
+        time.refresh_display(); // Restore the held thumb and label in PostUpdate.
         return;
     }
     if to != from {
@@ -369,12 +368,7 @@ fn on_slider_change(
         if !state.dragging && drag.started.is_none() {
             info!(from_years = from.0, to_years = to.0, "slider set");
         }
-        time.years = to;
-        changes.write(TimeChanged {
-            from,
-            to,
-            cause: TimeChangeCause::Slider,
-        });
+        time.set(to, TimeChangeCause::Slider);
     }
 }
 
@@ -389,8 +383,7 @@ fn apply_snapped_slider(
     sliders: Query<(Entity, &SliderDragState), With<TimeSlider>>,
     mut labels: Query<&mut Text, With<AgeLabel>>,
     mut commands: Commands,
-    mut time: ResMut<GlobeTime>,
-    mut changes: MessageWriter<TimeChanged>,
+    mut time: GlobeTimeWriter,
     nav: Option<ResMut<Navigation>>,
 ) {
     let Some(value) = drag.pending else {
@@ -406,20 +399,15 @@ fn apply_snapped_slider(
         return;
     }
     drag.pending = None;
-    let from = time.years;
+    let from = time.years();
     let to = nearest_snapshot(years_for(f64::from(value)));
     if queue_selection(nav, to) {
-        time.set_changed();
+        time.refresh_display();
         return;
     }
     if to != from {
         info!(from_years = from.0, to_years = to.0, "slider snapped");
-        time.years = to;
-        changes.write(TimeChanged {
-            from,
-            to,
-            cause: TimeChangeCause::Slider,
-        });
+        time.set(to, TimeChangeCause::Slider);
         return;
     }
     // The same snapshot: the time does not change, so put the preview back by hand.
@@ -445,14 +433,14 @@ fn sync_slider_to_time(
     if !time.is_changed() {
         return;
     }
-    let value = widget_value_for(time.years) as f32;
+    let value = widget_value_for(time.years()) as f32;
     for (entity, current) in &sliders {
         // A drag already wrote its own value; don't round-trip it through the age.
         if (current.0 - value).abs() > 1e-6 {
             commands.entity(entity).insert(SliderValue(value));
         }
     }
-    let label = format_years_bp(time.years);
+    let label = format_years_bp(time.years());
     for mut text in &mut labels {
         if text.0 != label {
             text.0.clone_from(&label);
@@ -550,6 +538,7 @@ fn apply_opacity(
 
 #[cfg(test)]
 mod tests {
+    use crate::time::TimeChanged;
     use std::time::Duration;
 
     use bevy::time::TimeUpdateStrategy;
@@ -579,7 +568,7 @@ mod tests {
     }
 
     fn years(app: &App) -> f64 {
-        app.world().resource::<GlobeTime>().years.0
+        app.world().resource::<GlobeTime>().years().0
     }
 
     /// What the widget does on a drag: emit a value change for the slider.
@@ -766,23 +755,33 @@ mod tests {
             let mut app = app();
             let held = YearsBp(21_000.0);
             app.insert_resource(State::new(state));
-            app.world_mut().resource_mut::<GlobeTime>().years = held;
+            app.insert_resource(GlobeTime::at(held));
             let mut nav = Navigation::default();
             nav.slider.held = Some(held);
             app.insert_resource(nav);
+            let mut cursor = app
+                .world()
+                .resource::<Messages<TimeChanged>>()
+                .get_cursor_current();
             drag_to(&mut app, widget_value_for(YearsBp(66e6)) as f32);
             app.update();
             assert!(app.world().resource::<Navigation>().queued_time().is_some());
             drag_to(&mut app, widget_value_for(held) as f32);
             assert_eq!(app.world().resource::<Navigation>().queued_time(), None);
-            assert_eq!(app.world().resource::<GlobeTime>().years, held);
+            assert_eq!(
+                cursor
+                    .read(app.world().resource::<Messages<TimeChanged>>())
+                    .count(),
+                0
+            );
+            assert_eq!(app.world().resource::<GlobeTime>().years(), held);
         }
     }
 
     #[test]
     fn external_time_moves_thumb() {
         let mut app = app();
-        app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(66.0e6);
+        app.insert_resource(GlobeTime::at(YearsBp(66.0e6)));
         app.update();
         let v = widget_value(&mut app);
         assert!((v - 0.1298).abs() < 1e-4, "{v}");
@@ -795,7 +794,7 @@ mod tests {
             .clone();
         assert_eq!(label, format_years_bp(YearsBp(66.0e6)));
 
-        app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(21.0e3);
+        app.insert_resource(GlobeTime::at(YearsBp(21.0e3)));
         app.update();
         let v = widget_value(&mut app);
         assert!((v - 0.6269).abs() < 1e-4, "{v}");

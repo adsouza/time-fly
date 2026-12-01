@@ -1075,7 +1075,7 @@ fn stepping_back_mid_generation_finishes_the_fade() {
         "the 100-year region starting",
     );
     press(&mut app, YOUNGER_KEY);
-    assert_eq!(app.world().resource::<GlobeTime>().years, YearsBp(0.0));
+    assert_eq!(app.world().resource::<GlobeTime>().years(), YearsBp(0.0));
     run(
         &mut app,
         &|a| phase(a) == NavPhase::Flying,
@@ -1755,7 +1755,7 @@ mod hops {
             more(app);
         });
         app.insert_resource(TimeUpdateStrategy::ManualDuration(step));
-        app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(years);
+        app.insert_resource(GlobeTime::at(YearsBp(years)));
         request(&mut app, 0.0, 0.0, years);
         let deadline = Instant::now() + REGION_TIMEOUT * 2;
         while phase(&app) != NavPhase::Flying {
@@ -2204,7 +2204,7 @@ fn a_stalled_climate_grid_fits_in_the_hops_hold() {
             );
     });
     // The globe's own prefetch is for a deep era, which reads no climate grid.
-    app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(1.0e6);
+    app.insert_resource(GlobeTime::at(YearsBp(1.0e6)));
     let clock = |app: &App| app.world().resource::<LoadClock>().elapsed_s;
     let start = clock(&app);
     request(&mut app, 0.0, 0.0, 21.0e3);
@@ -2276,7 +2276,7 @@ fn dragging_the_slider_runs_one_pass_for_the_settled_era() {
         16,
     )));
     for &years in &STANDARD_SNAPSHOTS[1..=10] {
-        app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(years);
+        app.insert_resource(GlobeTime::at(YearsBp(years)));
         app.update();
     }
     let held = YearsBp(STANDARD_SNAPSHOTS[10]);

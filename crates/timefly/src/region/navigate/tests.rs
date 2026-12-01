@@ -27,7 +27,7 @@ use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
-use crate::time::TimePlugin;
+use crate::time::{GlobeTime, TimePlugin};
 use timefly_core::terrain::blended_surface_m;
 
 // ---------------------------------------------------------------------------------------------
@@ -2084,11 +2084,11 @@ fn press(app: &mut App, key: KeyCode) {
 }
 
 fn set_time(app: &mut App, years: f64) {
-    app.world_mut().resource_mut::<GlobeTime>().years = YearsBp(years);
+    app.insert_resource(GlobeTime::at(YearsBp(years)));
 }
 
 fn years(app: &App) -> YearsBp {
-    app.world().resource::<GlobeTime>().years
+    app.world().resource::<GlobeTime>().years()
 }
 
 /// Runs until `done`, at most `frames` updates.
@@ -2331,8 +2331,27 @@ fn a_slider_change_during_a_dive_waits_for_flying() {
     assert_eq!(phase(&app), NavPhase::Flying);
     assert_eq!(years(&app), YearsBp(100e6), "applied on return to flying");
     assert_eq!(app.world().resource::<Navigation>().queued_time(), None);
+    let messages = app.world().resource::<Messages<crate::time::TimeChanged>>();
+    let mut cursor = messages.get_cursor_current();
+    assert_eq!(
+        messages
+            .iter_current_update_messages()
+            .copied()
+            .collect::<Vec<_>>(),
+        [crate::time::TimeChanged {
+            from: snapshot,
+            to: YearsBp(100e6),
+            cause: TimeChangeCause::Held
+        }]
+    );
     app.update();
     assert!(matches!(phase(&app), NavPhase::ChangingSnapshot { .. }));
+    assert_eq!(
+        cursor
+            .read(app.world().resource::<Messages<crate::time::TimeChanged>>())
+            .count(),
+        0
+    );
     let requests = app.world().resource::<Seen>().requests.clone();
     let snapshots: Vec<_> = requests.iter().map(|r| r.snapshot).collect();
     assert_eq!(snapshots, vec![snapshot, YearsBp(100e6)], "once");
@@ -3404,7 +3423,7 @@ fn navigation_moves_floor_on_the_drawn_ground() {
             .run_system_once(
                 move |mut flies: Flies,
                       mut out: NavWriters,
-                      mut time: ResMut<GlobeTime>,
+                      mut time: GlobeTimeWriter,
                       region: Option<Res<ActiveRegion>>| {
                     apply_action(
                         action,
@@ -3474,7 +3493,7 @@ fn placements_are_recorded_and_flight_moves_are_not() {
             .run_system_once(
                 move |mut flies: Flies,
                       mut out: NavWriters,
-                      mut time: ResMut<GlobeTime>,
+                      mut time: GlobeTimeWriter,
                       region: Option<Res<ActiveRegion>>| {
                     // The hop's swap carries the fly into the neighbour: here the same region.
                     apply_action(

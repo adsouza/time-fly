@@ -75,7 +75,7 @@ use crate::globe_flight::{GlobeChase, GlobeFlightState, GlobeFlightSystems, Glob
 use crate::plants::PlantTiles;
 use crate::plants::obstacles::NearObstacles;
 use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
-use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
+use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use crate::ui::TEXT_COLOR;
 use crate::ui::fonts::FontRole;
 use crate::ui::measured_speed::FlyPlacements;
@@ -623,7 +623,6 @@ struct NavWriters<'w> {
     left: MessageWriter<'w, RegionLeft>,
     cancels: MessageWriter<'w, RegionPreloadCancelled>,
     swaps: MessageWriter<'w, RegionSwapRequested>,
-    changes: MessageWriter<'w, TimeChanged>,
     terrain: ResMut<'w, TerrainSettings>,
     large_budget: Option<ResMut<'w, LargeGenBudget>>,
     cloud: ResMut<'w, CloudDensity>,
@@ -645,20 +644,6 @@ struct NavWorld<'w> {
     pending: Option<Res<'w, PendingRegion>>,
 }
 
-/// Sets the globe time to `to`, with a [`TimeChanged`] of `cause`, if it differs.
-fn set_time(
-    time: &mut GlobeTime,
-    to: YearsBp,
-    cause: TimeChangeCause,
-    changes: &mut MessageWriter<TimeChanged>,
-) {
-    if time.years != to {
-        let from = time.years;
-        time.years = to;
-        changes.write(TimeChanged { from, to, cause });
-    }
-}
-
 /// Gathers input, events and the region; decides with [`step_nav`]; applies the actions and
 /// the phase's view (which camera, the cloud, the caption).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -673,7 +658,7 @@ fn navigate(
         MessageReader<RegionSnapshotChanged>,
         MessageReader<RegionPreloadFailed>,
     ),
-    mut time: ResMut<GlobeTime>,
+    mut time: GlobeTimeWriter,
     mut flies: Flies,
     mut out: NavWriters,
     mut ui: NavUi,
@@ -693,8 +678,8 @@ fn navigate(
     let ground_m = shown_grid.map_or(0.0, |g| surface_m(g, p.x, p.z));
 
     // The slider waits during a transition: a change since last frame is queued and put back.
-    let (held, slider) = hold_slider(nav.phase.holds_time(), time.years, nav.slider);
-    set_time(&mut time, held, TimeChangeCause::Held, &mut out.changes);
+    let (held, slider) = hold_slider(nav.phase.holds_time(), time.years(), nav.slider);
+    time.set(held, TimeChangeCause::Held);
     nav.slider = slider;
 
     // Gather.
@@ -724,7 +709,7 @@ fn navigate(
         load_s: clock.elapsed_s,
         dt_s,
         region_state: state,
-        time: time.years,
+        time: time.years(),
         climb_key: flies.intent.leave,
         entered,
         generated: generated.map(|g| (g.spec.center, g.spec.snapshot)),
@@ -732,7 +717,7 @@ fn navigate(
         region_snapshot: region.map(|r| r.grid.spec.snapshot),
         time_change: gather_time_change(
             &nav.phase,
-            time.years,
+            time.years(),
             region,
             &flies.fly,
             world.globe.as_deref(),
@@ -791,13 +776,8 @@ fn navigate(
     }
     nav.phase = phase;
     // Entering a transition holds the time it starts at; leaving one applies a queued change.
-    let (shown_time, slider) = hold_slider(phase.holds_time(), time.years, nav.slider);
-    set_time(
-        &mut time,
-        shown_time,
-        TimeChangeCause::Held,
-        &mut out.changes,
-    );
+    let (shown_time, slider) = hold_slider(phase.holds_time(), time.years(), nav.slider);
+    time.set(shown_time, TimeChangeCause::Held);
     nav.slider = slider;
 
     let shown = phase.region_shown();
@@ -839,7 +819,7 @@ fn navigate(
     // A region generating, or a hop held at full cover for its neighbour (design §6 "Holding":
     // a neighbour's job never enters `RegionState::Generating`).
     // A long hold inside the opaque cloud names the age being built, in place of the caption.
-    let building = reconstruct_age(&phase, nav.density, time.years);
+    let building = reconstruct_age(&phase, nav.density, time.years());
     let since = reconstruct_since(nav.reconstruct_since, building.is_some(), now_s);
     if nav.reconstruct_since != since {
         nav.reconstruct_since = since;
@@ -885,7 +865,7 @@ fn apply_action(
     ease: Ease,
     region: Option<&ActiveRegion>,
     pending: Option<&ActiveRegion>,
-    time: &mut GlobeTime,
+    time: &mut GlobeTimeWriter,
     flies: &mut Flies,
     out: &mut NavWriters,
 ) {
@@ -896,7 +876,7 @@ fn apply_action(
             flies.intent.movement.move_local.z = 0.0;
         }
         NavAction::SnapTime(to) => {
-            set_time(time, to, TimeChangeCause::Snap, &mut out.changes);
+            time.set(to, TimeChangeCause::Snap);
         }
         NavAction::Request(request) => {
             out.requests.write(request);

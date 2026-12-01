@@ -294,7 +294,7 @@ pub fn app(session: &Session) -> App {
         None => args.region.is_none(),
     };
     if bench.is_none() && uses_default_opening {
-        app.insert_resource(time::GlobeTime { years: OPENING_AGE });
+        app.insert_resource(time::GlobeTime::at(OPENING_AGE));
     }
     // The key strip (`ui::key_strip`) is for players: the benches hide it.
     if bench.is_some() {
