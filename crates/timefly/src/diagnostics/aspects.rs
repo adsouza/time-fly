@@ -25,6 +25,9 @@ pub trait DiagnosticsAppExt {
     /// Registers message `E` and a system that logs each one at its [`DomainEventLevel`].
     fn add_leveled_domain_event<E: Message + Debug + DomainEventLevel>(&mut self) -> &mut Self;
 
+    /// Registers a message with its own structured event fields.
+    fn add_structured_domain_event<E: Message>(&mut self, log: fn(&E)) -> &mut Self;
+
     /// Initializes state `S` and logs every transition at `info`.
     fn add_logged_state<S: FreelyMutableState + FromWorld>(&mut self) -> &mut Self;
 }
@@ -38,6 +41,15 @@ impl DiagnosticsAppExt for App {
     fn add_leveled_domain_event<E: Message + Debug + DomainEventLevel>(&mut self) -> &mut Self {
         self.add_message::<E>()
             .add_systems(Last, log_leveled_domain_events::<E>)
+    }
+
+    fn add_structured_domain_event<E: Message>(&mut self, log: fn(&E)) -> &mut Self {
+        self.add_message::<E>()
+            .add_systems(Last, move |mut events: MessageReader<E>| {
+                for event in events.read() {
+                    log(event);
+                }
+            })
     }
 
     fn add_logged_state<S: FreelyMutableState + FromWorld>(&mut self) -> &mut Self {
@@ -185,6 +197,33 @@ mod tests {
             lines[1].contains("TRACE") && lines[1].contains("Tick { loud: false }"),
             "{lines:?}"
         );
+    }
+
+    #[test]
+    fn hydrology_failure_has_one_warning_with_queryable_fields() {
+        use crate::hydro::{HydroFailure, HydroPassFailed};
+        let capture = Capture::default();
+        let subscriber = Registry::default().with(capture.clone());
+        tracing::subscriber::with_default(subscriber, || {
+            let mut app = single_threaded_app();
+            app.add_structured_domain_event(HydroPassFailed::log);
+            app.world_mut().write_message(HydroPassFailed {
+                age: timefly_core::deep_time::YearsBp(21000.0),
+                reason: HydroFailure::GlobeUnavailable,
+                retry_at_s: Some(12.0),
+            });
+            app.update();
+        });
+        let lines = capture.0.lock().unwrap();
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        for field in [
+            "WARN",
+            "age_years=21000",
+            "failure_kind=\"globe_unavailable\"",
+            "retry_at_s=12",
+        ] {
+            assert!(lines[0].contains(field), "{lines:?}");
+        }
     }
 
     #[test]

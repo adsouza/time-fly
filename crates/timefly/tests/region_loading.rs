@@ -2026,6 +2026,91 @@ fn ka(k: f64) -> YearsBp {
 }
 
 #[test]
+fn a_stalled_hydrology_frame_recovers_for_the_same_era_after_backoff() {
+    stalled_hydrology_recovers(false);
+}
+
+#[test]
+fn a_stalled_pass_recovers_while_the_player_remains_in_the_region() {
+    stalled_hydrology_recovers(true);
+}
+
+fn stalled_hydrology_recovers(in_region: bool) {
+    use timefly::clock::{LOAD_CLOCK_MAX_DELTA_S, LoadClock};
+    use timefly::time::GlobeTime;
+    let stalls = Stalls::default();
+    let mut app = hydro_app(&tiny_root(), Some(stalls.clone()), |_| {});
+    let age = YearsBp(400.0e6);
+    let original_grid = in_region.then(|| {
+        app.world_mut().resource_mut::<HydroSettings>().enabled = false;
+        request(&mut app, 0.0, 0.0, age.0);
+        run_until(&mut app, RegionState::InRegion);
+        app.insert_resource(FrameCache::default());
+        app.world_mut().resource_mut::<HydroSettings>().enabled = true;
+        active(&app).grid
+    });
+    let globe = app.world().resource::<GlobeData>();
+    let path = globe
+        .frame_path(globe.timeline.frames().len() - 1)
+        .to_string();
+    stalls.lock().unwrap().push(path.into());
+    one_second_per_update(&mut app);
+    if in_region {
+        app.world_mut().write_message(HydroRequested {
+            age,
+            purpose: HydroPurpose::Region,
+        });
+    } else {
+        app.insert_resource(GlobeTime::at(age));
+    }
+    update_until(&mut app, "stalled frame times out", |app| {
+        matches!(
+            app.world().resource::<HydroCache>().status(age),
+            HydroStatus::Failed
+        )
+    });
+    let due = hydro_seen(&app)
+        .0
+        .iter()
+        .find_map(|e| match e {
+            HydroEvent::Failed(f) if f.age == age => f.retry_at_s,
+            _ => None,
+        })
+        .expect("the timeout scheduled a retry");
+    stalls.lock().unwrap().clear();
+    let requests = |app: &App| {
+        hydro_seen(app)
+            .requested()
+            .iter()
+            .filter(|r| r.age == age)
+            .count()
+    };
+    assert!(due > app.world().resource::<LoadClock>().elapsed_s);
+    while app.world().resource::<LoadClock>().elapsed_s + LOAD_CLOCK_MAX_DELTA_S < due {
+        app.update();
+        assert_eq!(requests(&app), 1);
+    }
+    update_until(&mut app, "automatic hydrology retry", |app| {
+        matches!(
+            app.world().resource::<HydroCache>().status(age),
+            HydroStatus::Ready(_)
+        )
+    });
+    assert_eq!(requests(&app), 2);
+    if let Some(grid) = original_grid {
+        assert!(Arc::ptr_eq(&grid, &active(&app).grid));
+    }
+    assert_eq!(
+        hydro_seen(&app)
+            .finished()
+            .iter()
+            .filter(|e| e.age == age)
+            .count(),
+        1
+    );
+}
+
+#[test]
 fn a_failed_hydrology_frame_reports_its_identity_and_marks_only_its_era_failed() {
     use timefly::hydro::HydroFailure;
     use timefly::region::frames::FrameLoadError;
@@ -2034,6 +2119,7 @@ fn a_failed_hydrology_frame_reports_its_identity_and_marks_only_its_era_failed()
     let globe = app.world().resource::<GlobeData>();
     let frame = globe.timeline.frames().len() - 1;
     let path = globe.frame_path(frame).to_string();
+    let original = fs::read(root.join(&path)).unwrap();
     fs::write(root.join(&path), b"TFGRID01 truncated").unwrap();
     let age = YearsBp(400.0e6);
     app.world_mut().write_message(HydroRequested {
@@ -2059,6 +2145,26 @@ fn a_failed_hydrology_frame_reports_its_identity_and_marks_only_its_era_failed()
     assert_ne!(
         app.world().resource::<HydroCache>().status(ka(0.0)),
         HydroStatus::Failed
+    );
+    // Even if the file returns, a decoding failure is suppressed while the era is demanded.
+    assert_eq!(failures[0].retry_at_s, None);
+    fs::write(root.join(&path), original).unwrap();
+    one_second_per_update(&mut app);
+    app.insert_resource(timefly::time::GlobeTime::at(age));
+    for _ in 0..100 {
+        app.update();
+    }
+    assert_eq!(
+        app.world().resource::<HydroCache>().status(age),
+        HydroStatus::Failed
+    );
+    assert_eq!(
+        hydro_seen(&app)
+            .requested()
+            .iter()
+            .filter(|r| r.age == age)
+            .count(),
+        1
     );
 }
 
