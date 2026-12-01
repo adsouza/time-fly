@@ -83,8 +83,10 @@ top." Only the journey bench enters regions from the top: it emerges about 230 k
 1x descent in place to `CRUISE_AGL_M` (20 km) before flying out, about 21 s per journey at the
 10 km/s cap (the region and low-flight benches place the fly at their path's start, with no
 descent). It now holds the throttle's fastest descent, `CLIMB_RANGE`'s floor (-4x), a player's
-own fastest way down, so the descent takes about 5 s and the run about a minute and a half
-less. Everything after the descent (the fly-out, hops, climb, gates) is unchanged; the descent's
+own fastest way down, tapering to -1x over the last 7.5 km (the multiple is the distance to
+`CRUISE_AGL_M` over a quarter second of the speed cap, between 1 and 4) so that a 250 ms frame,
+Bevy's cap, cannot end under the cap's height of 12.5 km and slow the fly-out. The descent takes
+about 5.6 s (at 60 and 30 fps) and the run about a minute and a half less. Everything after the descent (the fly-out, hops, climb, gates) is unchanged; the descent's
 frames still count as flight frames, so a hitch from the faster LOD refinement shows in the
 gates rather than hiding.
 

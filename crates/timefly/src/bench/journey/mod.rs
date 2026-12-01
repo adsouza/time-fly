@@ -16,7 +16,8 @@
 //!    tests' Alps). The fly emerges at 230 km,
 //!    above `HOP_ALTITUDE_M`, where a hop's lift would do nothing; so before the first hop it
 //!    holds the descent alone, straight down in place at the fastest descent throttle (−4x, so
-//!    up to 40 km/s: about 5 s; at 1x it was about 21 s), to
+//!    up to 40 km/s, tapering to −1x over the last 7.5 km so a 250 ms frame cannot end under
+//!    the speed cap's height: about 5.6 s; at 1x it was about 21 s), to
 //!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds the forward cruise to the
 //!    edge, still at the speed cap, so the preload's lead is the worst case. The neighbour
 //!    preloads, the lift raises the fly to the cloud bank and the cloud gathers, the fly holds in
@@ -104,7 +105,7 @@ use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
 use crate::flight_input::{CLIMB_RANGE, FlightAxes, FlightInputSystems, FlightIntent};
-use crate::fly_camera::FlyState;
+use crate::fly_camera::{FlyState, MAX_SPEED_MPS};
 use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
@@ -578,10 +579,24 @@ pub fn globe_axes(flight: &GlobeFlight, target: DVec3) -> FlightAxes {
     axes
 }
 
+/// The descent's throttle (a negative `y` axis) at `agl_m` above the ground, above
+/// [`CRUISE_AGL_M`]: [`CLIMB_RANGE`]'s fastest −4x (the 10 km/s cap is on the 1x speed, so up to
+/// 40 km/s) far above it, tapering to −1x over the last stretch. One frame can be as long as
+/// Bevy's 250 ms cap on `Time`, which at −4x drops 10 km: from just above the cruise height that
+/// would end under the speed cap's height (`MAX_SPEED_MPS / SPEED_PER_M_AGL`, 12.5 km), where
+/// the fly-out would run slower than designed. The multiple is the distance to the cruise height
+/// over a quarter second of the cap's speed, between 1 and 4, so a frame ends at most 2.5 km
+/// under the cruise height and the overshoot stays above the cap's height.
+fn descent_throttle(agl_m: f32) -> f32 {
+    let multiple = ((agl_m - CRUISE_AGL_M) / (MAX_SPEED_MPS * 0.25)).clamp(1.0, -CLIMB_RANGE.0);
+    -multiple
+}
+
 /// The axes flying the region's fly, heading `yaw`, `agl_m` above the ground, in `phase`, on a
 /// route heading `want` (a yaw):
 /// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend in place at the fastest
-///   descent throttle ([`CLIMB_RANGE`]'s −4x), turning toward `want` meanwhile;
+///   descent throttle ([`descent_throttle`]: −4x, tapering to −1x near [`CRUISE_AGL_M`]),
+///   turning toward `want` meanwhile;
 /// - flying otherwise: turn to face `want` and fly forward within [`YAW_TOLERANCE_DEG`] of it
 ///   (once cruising, a valley that puts the fly higher above the ground does not stop it);
 /// - through a hop, forward alone (a turn could point the wish back in, which ends a hop from
@@ -597,7 +612,6 @@ pub fn region_axes(
     want: f32,
 ) -> FlightAxes {
     let forward = Vec3::new(0.0, 0.0, -1.0);
-    let fastest_down = Vec3::new(0.0, CLIMB_RANGE.0, 0.0);
     match phase {
         NavPhase::Hopping { .. } => FlightAxes {
             move_local: forward,
@@ -612,9 +626,7 @@ pub fn region_axes(
                 axes.turn = if err > 0.0 { -1.0 } else { 1.0 };
             }
             if !cruising && agl_m > CRUISE_AGL_M {
-                // The fastest descent throttle: the 10 km/s cap is on the 1x speed, so this
-                // is up to 40 km/s.
-                axes.move_local = fastest_down;
+                axes.move_local = Vec3::new(0.0, descent_throttle(agl_m), 0.0);
             } else if err.abs() <= YAW_TOLERANCE_DEG.to_radians() {
                 axes.move_local = forward;
             }

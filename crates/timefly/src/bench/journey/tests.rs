@@ -6,7 +6,7 @@ use timefly_core::flight::globe::{GlobeFlight, globe_fly_step};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 use super::*;
-use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, fly_speed, fly_step};
+use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, SPEED_PER_M_AGL, fly_speed, fly_step};
 use crate::globe_flight::globe_input;
 use crate::region::navigate::{HopEdge, World};
 
@@ -326,7 +326,7 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
     // Facing east: above the cruise it descends, without flying; once cruising, a valley that
     // puts it higher above the ground does not stop it.
     assert_eq!(
-        region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, false, EAST_YAW),
+        region_axes(&NavPhase::Flying, EAST_YAW, 100_000.0, false, EAST_YAW),
         axes(FASTEST_DOWN, 0.0)
     );
     assert_eq!(
@@ -358,9 +358,21 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
 }
 
 #[test]
+fn the_descent_tapers_to_the_slowest_multiple_at_the_cruise_height() {
+    let at = |agl: f32| {
+        region_axes(&NavPhase::Flying, EAST_YAW, agl, false, EAST_YAW)
+            .move_local
+            .y
+    };
+    assert_eq!(at(CRUISE_AGL_M + 1.0), -1.0);
+    assert_eq!(at(CRUISE_AGL_M + 5_000.0), -2.0);
+    assert_eq!(at(CRUISE_AGL_M + 10_000.0), CLIMB_RANGE.0);
+}
+
+#[test]
 fn the_descent_into_the_region_is_the_fastest_throttle() {
     for yaw in [0.0, 1.0, EAST_YAW, -2.5] {
-        let k = region_axes(&NavPhase::Flying, yaw, CRUISE_AGL_M + 1.0, false, EAST_YAW);
+        let k = region_axes(&NavPhase::Flying, yaw, 100_000.0, false, EAST_YAW);
         assert_eq!(k.move_local.y, CLIMB_RANGE.0, "{yaw}");
         assert_eq!((k.move_local.x, k.move_local.z), (0.0, 0.0), "{yaw}");
         // The turn toward the heading still happens meanwhile.
@@ -374,11 +386,10 @@ fn the_descent_into_the_region_is_the_fastest_throttle() {
     }
 }
 
-#[test]
-fn the_fly_descends_from_the_emerge_height_to_the_cruise_in_a_few_seconds() {
+/// Steps the real `fly_step` down from the emerge height at `fps`; returns the seconds taken.
+fn descent_seconds(fps: f32) -> f32 {
     // The cap on the 1x speed is before the throttle's multiple: 4 x 10 km/s down.
     let flat = |_: f64, _: f64| 0.0;
-    let fps = 60.0_f32;
     let mut fly = FlyState {
         pos_m: DVec3::new(0.0, REGION_EMERGE_TO_M, 0.0),
         yaw: EAST_YAW,
@@ -411,13 +422,73 @@ fn the_fly_descends_from_the_emerge_height_to_the_cruise_in_a_few_seconds() {
         cruising = fly.pos_m.y as f32 <= CRUISE_AGL_M;
     }
     let seconds = frames as f32 / fps;
-    println!("descent from {REGION_EMERGE_TO_M} m to the cruise height: {seconds} s");
+    println!("descent from {REGION_EMERGE_TO_M} m to the cruise height at {fps} fps: {seconds} s");
     assert!(seconds <= 7.0, "{seconds} s");
     let overshoot = CRUISE_AGL_M - fly.pos_m.y as f32;
     assert!(
         overshoot <= 4.0 * MAX_SPEED_MPS / fps,
         "{overshoot} m under"
     );
+    seconds
+}
+
+#[test]
+fn the_descent_never_ends_a_frame_below_the_speed_cap_height() {
+    // `fly_speed` is capped at `MAX_SPEED_MPS` above this height; below it the fly-out would be
+    // slower than the worst case the module promises (the preload's lead).
+    let cap_height = MAX_SPEED_MPS / SPEED_PER_M_AGL;
+    let flat = |_: f64, _: f64| 0.0;
+    // 0.25 s is Bevy's cap on one frame's `Time` delta; 30 fps is the web's pacing.
+    for dt in [0.25_f32, 0.19, 1.0 / 30.0, 1.0 / 60.0] {
+        let starts = (0..=100)
+            .map(|i| CRUISE_AGL_M + 1.0 + 100.0 * i as f32)
+            .chain([40_000.0, 100_000.0, REGION_EMERGE_TO_M as f32]);
+        for start in starts {
+            let mut fly = FlyState {
+                pos_m: DVec3::new(0.0, f64::from(start), 0.0),
+                yaw: EAST_YAW,
+                ..default()
+            };
+            let mut cruising = false;
+            for _ in 0..2_000 {
+                if cruising {
+                    break;
+                }
+                let k = region_axes(
+                    &NavPhase::Flying,
+                    fly.yaw,
+                    fly.pos_m.y as f32,
+                    false,
+                    EAST_YAW,
+                );
+                let input = FlyInput {
+                    move_local: k.move_local,
+                    turn: k.turn,
+                    dt_s: dt,
+                    confined: true,
+                    ..default()
+                };
+                fly = fly_step(fly, input, flat, &[]);
+                assert!(
+                    fly.pos_m.y as f32 >= cap_height,
+                    "dt {dt} from {start} m ended a frame at {} m (cap height {cap_height})",
+                    fly.pos_m.y
+                );
+                cruising = fly.pos_m.y as f32 <= CRUISE_AGL_M;
+            }
+            assert!(
+                cruising,
+                "dt {dt} from {start} m never reached the cruise height"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_fly_descends_from_the_emerge_height_to_the_cruise_in_a_few_seconds() {
+    for fps in [60.0, 30.0] {
+        descent_seconds(fps);
+    }
 }
 
 #[test]
