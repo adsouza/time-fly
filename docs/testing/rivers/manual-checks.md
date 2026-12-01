@@ -22,8 +22,8 @@ in a region; without it the game starts on the globe.
 `↑`/`↓` tilts the view. `Space` stops both throttles. `←`/`→` turn, and `Shift` + `←`/`→` strafe
 while held. Drag turns the fly and tilts the view. To fly low, set a descent: it stops by itself
 at the floor (or press `Space` earlier). To leave, climb high (the region returns to the globe)
-or press `Backspace`. `[` and `]` step to the older and younger snapshot. The HUD shows the altitude,
-the latitude and longitude, and a compass rose.
+or press `Backspace`. `[` and `]` step to the older and younger snapshot. The HUD shows the
+altitude, the latitude and longitude, and a compass rose.
 
 **Reporting a problem: press `F12`** (`fn`+`F12` on Apple keyboards, or the camera button in
 the window's top-right corner, with the frame-rate readout just left of it). The game saves a bug shot, a PNG and a JSON sidecar with the place, the era and the
