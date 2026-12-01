@@ -569,6 +569,7 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     };
     (texels(&grid.inner) + texels(&grid.apron)) * per_texel
         + (floors(&grid.inner) + floors(&grid.apron)) * 4
+        + floors(&grid.inner) * material::WATER_TEXEL_BYTES
 }
 
 #[instrument(level = "debug", skip_all, fields(inner = grid.inner.res, apron = grid.apron.res))]
@@ -600,7 +601,10 @@ fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
 
 /// The water textures, inner and apron (16 B a texel).
 fn upload_water(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 2] {
-    [&grid.inner, &grid.apron].map(|f| images.add(water_image(f)))
+    [
+        images.add(material::inner_water_image(&grid.inner)),
+        images.add(water_image(&grid.apron)),
+    ]
 }
 
 /// The height, surface and ecology textures: inner and apron heights, inner and apron surfaces,
@@ -806,7 +810,10 @@ fn terrain_material(
 fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &mut Assets<Image>) {
     release(images, &mut scene.inner_water);
     release(images, &mut scene.apron_water);
-    let water = Box::new([water_image(&grid.inner), water_image(&grid.apron)]);
+    let water = Box::new([
+        material::inner_water_image(&grid.inner),
+        water_image(&grid.apron),
+    ]);
     free_rivers(grid);
     scene.grid = grid.clone();
     // The same camera point can have a different ground height in the replacement grid.

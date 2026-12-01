@@ -2265,6 +2265,9 @@ fn main() -> AppExit {
         ..default()
     });
     let mut app = timefly::app(&session);
+    app.world_mut()
+        .resource_mut::<PlantTiles>()
+        .record_placement_times();
     app.init_resource::<Drive>().add_systems(
         Update,
         apply_drive

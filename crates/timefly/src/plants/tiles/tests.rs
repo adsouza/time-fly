@@ -392,6 +392,9 @@ fn a_fast_low_fly_meets_no_missing_or_late_trees() {
     place_camera(&mut app, 0.0, 0.0, 300.0, DVec2::NEG_Y);
     pose(&mut app, 0.0);
     settle(&mut app, 20_000);
+    app.world_mut()
+        .resource_mut::<PlantTiles>()
+        .record_placement_times();
     app.world_mut().resource_mut::<PlantTiles>().work_box = Some(WORK_CELLS);
     let field = PlantField::new(&grid, LodSettings::region());
     let start = thin_start_m(PlantTier::Web, SizeClass::Tree);
@@ -623,6 +626,13 @@ fn a_kinds_pools_draw_the_same_variant_in_both_materials() {
     enter(&mut app, &grid);
     place_camera(&mut app, 500.0, 500.0, 5.0, DVec2::X);
     settle(&mut app, 400);
+    let tiles = app.world().resource::<PlantTiles>();
+    assert!(tiles.placed().count() > 0);
+    assert!(
+        SizeClass::ALL
+            .iter()
+            .all(|c| tiles.tile_place_ms(*c).is_empty())
+    );
     let built: HashMap<(PlantKind, PlantLod), Vec<_>> = PlantKind::ALL
         .iter()
         .flat_map(|&k| {

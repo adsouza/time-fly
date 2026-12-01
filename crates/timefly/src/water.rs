@@ -1895,10 +1895,12 @@ mod tests {
             .expect("the vertex stage");
         for line in [
             "let inst = terrain.patches[get_tag(in.instance_index)];",
-            "let m = cdlod_morph(grid_index_of(in.position, params), inst, params);",
+            "let grid_index = grid_index_of(in.position, params);",
+            "let m = cdlod_morph(grid_index, inst, params);",
+            "bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);",
             "let rel = m.xz - params.camera.xz;",
             "let local = cell_local(params, m.cell, m.slide);",
-            "let surface = vec3<f32>(m.xz.x, level + swell - drop, m.xz.y);",
+            "let surface = vec3<f32>(m.xz.x, bounded + swell - drop, m.xz.y);",
         ] {
             assert!(vertex.contains(line), "missing: {line}");
         }

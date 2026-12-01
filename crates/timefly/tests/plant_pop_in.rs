@@ -133,6 +133,10 @@ fn low_path_plant_pop_in() {
             .init_asset::<PlantMaterial>()
             .init_asset::<ScatterMaterial>();
         add_headless_plant_systems(&mut plants);
+        plants
+            .world_mut()
+            .resource_mut::<PlantTiles>()
+            .record_placement_times();
         plants.insert_resource(settings.clone());
         let frame = Duration::from_micros(16_667);
         let frames = (SCRIPT_SECS * 60.0) as u32;

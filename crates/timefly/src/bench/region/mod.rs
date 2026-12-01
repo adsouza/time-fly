@@ -552,6 +552,11 @@ pub struct RegionBenchPlugin(pub RegionBenchConfig);
 impl Plugin for RegionBenchPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(RegionBench::new(self.0.clone()))
+            .add_systems(Startup, |tiles: Option<ResMut<PlantTiles>>| {
+                if let Some(mut tiles) = tiles {
+                    tiles.record_placement_times();
+                }
+            })
             // Read whether or not the pass and the GPU timer run in this app.
             .add_message::<HydroPassFinished>()
             .add_message::<PlantsChanged>()

@@ -91,9 +91,7 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
-use crate::flight_input::{
-    FlightIntent, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, add_flight_input,
-};
+use crate::flight_input::{FlightIntent, ThrottleLimits, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
@@ -787,10 +785,8 @@ fn step_fly(
             if controls.vertical { m.y } else { 0.0 },
             m.z * controls.horizontal,
         ),
-        scroll_climb: if controls.vertical && dt_s > 0.0 {
-            // A line is SCROLL_CLIMB_S_PER_LINE of a 1x climb, scrolling up descends, whatever
-            // the frame time.
-            (-intent.scroll_lines * SCROLL_CLIMB_S_PER_LINE / dt_s) as f32
+        scroll_climb: if controls.vertical {
+            intent.scroll_climb()
         } else {
             0.0
         },

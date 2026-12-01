@@ -706,7 +706,7 @@ pub struct PlantTiles {
     stream_ms: f64,
     /// Each class's tiles' placement times since the last clear (ms, by `SizeClass as usize`):
     /// natively a worker task's own time, time-boxed the sum of a placer's steps.
-    tile_ms: [Vec<f32>; 4],
+    tile_ms: Option<[Vec<f32>; 4]>,
     /// The time-boxed placers' steps so far (ms).
     stepped_ms: HashMap<TileKey, f64>,
     /// Test hook (ruling M-3): the time-boxed placement's work (each step and install) runs
@@ -779,11 +779,18 @@ impl PlantTiles {
         self.stream_ms
     }
 
+    /// Enables per-tile placement history for a benchmark or diagnostic run.
+    pub fn record_placement_times(&mut self) {
+        self.tile_ms.get_or_insert_with(Default::default);
+    }
+
     /// The placement times (ms) of the tiles of `class` placed since the last clear (a new
     /// region or era): natively each worker task's own time (off the main thread), time-boxed
     /// the sum of its placer's steps (on it). For the benches (M4 Task 13).
     pub fn tile_place_ms(&self, class: SizeClass) -> &[f32] {
-        &self.tile_ms[class as usize]
+        self.tile_ms
+            .as_ref()
+            .map_or(&[], |times| times[class as usize].as_slice())
     }
 
     /// Cap warnings logged (one per class per region).
@@ -996,7 +1003,9 @@ fn stream_plant_tiles(
             tiles.placing.retain(|&key, placing| match placing {
                 Placing::Task(task) => match bevy::tasks::futures::check_ready(task) {
                     Some((plants, ms)) => {
-                        tiles_ms[key.class as usize].push(ms);
+                        if let Some(times) = tiles_ms {
+                            times[key.class as usize].push(ms);
+                        }
                         finished.push((key, plants));
                         false
                     }
@@ -1078,12 +1087,16 @@ fn stream_plant_tiles(
             #[cfg(not(target_arch = "wasm32"))]
             GenMode::Parallel => {
                 let (grid, lod, key) = (view.grid.clone(), view.settings, t.key);
+                let measure = tiles.tile_ms.is_some();
                 Placing::Task(bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
-                    let start = Instant::now();
+                    let start = measure.then(Instant::now);
                     let field = PlantField::new(&grid, lod);
                     let plants =
                         timefly_core::vegetation::place::place_tile(&field, key.class, key.rect());
-                    (plants, (start.elapsed().as_secs_f64() * 1e3) as f32)
+                    (
+                        plants,
+                        start.map_or(0.0, |s| s.elapsed().as_secs_f32() * 1e3),
+                    )
                 }))
             }
             // Time-boxed: a new placer (its tile's boundary projected) only within the budget,
@@ -1165,7 +1178,7 @@ fn place_budgeted(
         };
         if !placer.done() {
             worked = true;
-            let stepping = Instant::now();
+            let stepping = tiles.tile_ms.is_some().then(Instant::now);
             loop {
                 let done = slowed(slowdown, || placer.step(&field, CELLS_PER_STEP));
                 used += CELLS_PER_STEP;
@@ -1173,15 +1186,19 @@ fn place_budgeted(
                     break;
                 }
             }
-            *tiles.stepped_ms.entry(t.key).or_default() += stepping.elapsed().as_secs_f64() * 1e3;
+            if let Some(start) = stepping {
+                *tiles.stepped_ms.entry(t.key).or_default() += start.elapsed().as_secs_f64() * 1e3;
+            }
         }
         if placer.done()
             && (!worked || !spent(used))
             && let Some(Placing::Steps(placer)) = tiles.placing.remove(&t.key)
         {
             worked = true;
-            let ms = tiles.stepped_ms.remove(&t.key).unwrap_or(0.0);
-            tiles.tile_ms[t.key.class as usize].push(ms as f32);
+            if let Some(times) = &mut tiles.tile_ms {
+                let ms = tiles.stepped_ms.remove(&t.key).unwrap_or(0.0);
+                times[t.key.class as usize].push(ms as f32);
+            }
             let camera = view.camera_local_m;
             let plants = placer.finish();
             used += plants.len() / 4;
@@ -1220,7 +1237,9 @@ impl PlantTiles {
         self.free.clear();
         self.placing.clear();
         self.stepped_ms.clear();
-        self.tile_ms = Default::default();
+        if let Some(times) = &mut self.tile_ms {
+            *times = Default::default();
+        }
         self.grid = None;
         self.placed_count = 0;
         self.cap_warned = [false; 4];

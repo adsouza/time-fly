@@ -49,7 +49,7 @@
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, WaterSample, blended_water, cdlod_morph, cell_local, fog_position,
-    grid_index_of, texel_step, to_local,
+    grid_index_of, river_surface, texel_step, to_local,
 };
 import package::noise::{gradient_noise2, gradient_noise3, hash3};
 import package::waves::{
@@ -216,7 +216,8 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     // The terrain's vertex: its patch, its morph and its place (render space), and its
     // region-local xz from its whole cells, as `vertex_height` reads the heights.
     let inst = terrain.patches[get_tag(in.instance_index)];
-    let m = cdlod_morph(grid_index_of(in.position, params), inst, params);
+    let grid_index = grid_index_of(in.position, params);
+    let m = cdlod_morph(grid_index, inst, params);
     let rel = m.xz - params.camera.xz;
     let local = cell_local(params, m.cell, m.slide);
     let drop = dot(rel, rel) / (2.0 * params.lattice.z);
@@ -227,6 +228,14 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     // bank's the mesh never dips under the river's level.
     let w = water_at(params, local);
     let level = max(w.level, w.level - w.thickness - DRY_SINK_M);
+    var bounded = level;
+    if w.thickness <= 0.0 {
+        bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);
+        if m.k > 0.0 {
+            let slid = m.cell - (grid_index & vec2<u32>(1u)) * inst.cells.w;
+            bounded = mix(bounded, river_surface(inner_water, params, slid, inst.cells.z + 1u, level), m.k);
+        }
+    }
     // How much of the depth pull applies: all of it on water, none on dry ground.
     let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);
     // Low down, on standing water: the swell's height, and the swash's amplitude for the depth
@@ -248,7 +257,7 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
             lift = height_fade * swash_amplitude_m(length(floor_gradient(params, local)));
         }
     }
-    let surface = vec3<f32>(m.xz.x, level + swell - drop, m.xz.y);
+    let surface = vec3<f32>(m.xz.x, bounded + swell - drop, m.xz.y);
     let ray = surface - view.world_position;
     let distance = length(ray);
     // The pull of water `lift` metres higher (along the ray, `lift / sin` of its slope), so water
