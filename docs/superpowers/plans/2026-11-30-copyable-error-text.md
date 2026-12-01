@@ -78,3 +78,18 @@
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `cargo test --locked --workspace`.
 - [ ] **Step 5: Gate and commit** `feat: the crash notice can be selected and copied`.
+
+## Appendix: execution record (2026-11-30)
+
+Run subagent-driven, cc83924..5c25c8b. Final review: ready with fixes; fix wave 95c068e (Esc no longer toggles the credits while a message has focus, and six smaller fixes); its re-review caught a startup panic (the clipboard plugin added twice), fixed in 5c25c8b with a both-orders build test.
+
+### Rulings
+
+- the startup panic is fixed by resuming the same fix-wave implementer for one targeted change (guarded add at the top of GameUiPlugins, a both-orders build test), not left for the owner — a game that cannot start is load-bearing and the fix is one line — cost if wrong: one extra review of a small diff.
+
+### Deferred minors
+
+- Task 1: minor (deferred): Esc both drops text focus and toggles credits (M1); the_message_takes_focus_on_a_click checks components only (M3); first-frame collapse of the sizing system (cosmetic); Safari may refuse writeText outside the gesture (Copy stays "Copy"); live drag anchor across a message change untested; [ ] F2 F12 still act while the text is focused.
+- Task 1: minor (deferred): keys_go_to_text's visibility walk checks Display::None only (not Visibility::Hidden) — say so in its doc; wasm browser_write_text untested beyond wasm check/clippy; end-to-end hide test doesn't isolate either fix.
+- Task 2: minor (deferred): no test asserts BlocksCamera on the notice root; font coverage uses a fixed ASCII log path (an unusual home path could show tofu; copy stays correct; not a regression).
+- Final: minor (deferred): record_escape_taken doesn't check the message is shown (a hidden focused message swallows one Esc); notice plugin test has no RED; web clipboard stub checked in Node only.
