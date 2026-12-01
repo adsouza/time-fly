@@ -77,3 +77,21 @@
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `cargo test --locked --workspace` (with `CARGO_INCREMENTAL=0`; disk is tight).
 - [ ] **Step 5: Gate and commit** `feat: the journey bench descends into each region at the fastest throttle` (with the plan and spec edits for this task).
+
+## Appendix: execution record (2026-12-01)
+
+Run subagent-driven, 377f100..178733f. Task 2 took one fix round (the readout now starts fresh in a new world). Final review: ready with fixes; fix wave 1d6f44b (the descent tapers from -4x near `CRUISE_AGL_M`, so a 250 ms frame cannot end under the speed cap's height; 5.6 s from 230 km) and 178733f (the region bench's globe pan records a placement on its first frame); its re-review: 2/2 addressed.
+
+### Rulings
+
+- Re-bases are flagged by a `FlyPlacements` counter that navigation's placements, the trunk/boulder lift-clear, the bug-shot restore and the benches' own placements record (scope widened to `region/navigate`, `ui/bug_shot.rs` and `bench/` placement sites), since a speed bound cannot catch a ~100 km hop at the globe's top speed — cost if wrong: a few extra touched files.
+- A frame whose raw speed is under `STOPPED_BELOW_MPS` snaps its line to stopped at once (smoothing alone takes ~5 s from the globe's top speed) — cost if wrong: a one-frame pause mid-flight could read stopped until the next 0.5 s refresh.
+- "Accelerated descents" means the climb throttle's floor, -4x (the player's fastest descent; the old fast descent was removed with the throttles), applied to the journey bench only (the region and low-flight benches place the fly at their path's start) — cost if wrong: the owner meant another speed; a constant change.
+- The region bench's unrecorded first pan frame was re-graded from Minor to Important (on a frame over ~75 ms the HUD would read e.g. "Climb 50,000 km/s" for a tick, breaking the anti-goal) — cost if wrong: one extra line and test.
+
+### Deferred minors
+
+- Task 1: the `banner_headline` helper in `tests/journey_bench.rs` sits between `failing_at_journey_2`'s doc comment and its fn; banner lines are built and compared every frame (bench only); `Settling` reads "Waiting for the globe" though the globe is interactive.
+- Task 2: `MAX_PLAUSIBLE_MPS` is below a >2-line scroll frame at the globe's top (the readout holds; no spike); no tests for the lift-clear, bug-shot restore and `poise` recording calls; the meter's module doc omits `poise`; `FlyPlacements` would sit more naturally in `fly_camera`; `hud_app` duplicates `test_hud::add_hud`; the bound's doc says "a margin of four" (3.95); a re-seed also follows a gap with no sample (harmless).
+- Task 3: a stray `println!` and an uncommented `+0.5` in the descent tests; flat terrain only in the timing tests.
+- Final: no per-world plausibility bound (a future writer that forgets to record a region jump under ~1,600 km per frame would spike); the banner reads "Flying out" during the straight-down descent; `ui/mod.rs:3` doc comment wraps awkwardly; one over-long line in the spec's descent paragraph.
