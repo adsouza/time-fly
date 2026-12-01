@@ -9,7 +9,7 @@
 #   share/applications/io.github.adsouza.TimeFly.desktop
 #   share/icons/hicolor/scalable/apps/io.github.adsouza.TimeFly.svg
 #   share/metainfo/io.github.adsouza.TimeFly.metainfo.xml
-#   share/doc/time-fly/{copyright,README}
+#   share/doc/time-fly/{copyright,README,GSHHG-COPYING,GSHHG-COPYING.LESSER}
 #
 # Bevy's file asset reader resolves `assets/` against the directory of the running executable
 # (bevy_asset 0.20 `get_base_path`: BEVY_ASSET_ROOT, else CARGO_MANIFEST_DIR, else
@@ -130,6 +130,8 @@ HEAD
   cat "$root/LICENSE"
 } >"$doc/copyright"
 chmod 0644 "$doc/copyright"
+install -m 644 "$root/data/hydrology/attribution/gshhg/COPYING" "$doc/GSHHG-COPYING"
+install -m 644 "$root/data/hydrology/attribution/gshhg/COPYING.LESSER" "$doc/GSHHG-COPYING.LESSER"
 
 cat >"$doc/README" <<'README'
 Time Fly: Earth through deep time, from 540 million years ago to the present.

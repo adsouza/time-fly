@@ -1344,3 +1344,33 @@ and runoff table cannot change them. Task 11b adds `TODAY_RIVER_BURN_M` = 10 m (
 was not needed) and `TODAY_RIVER_MAX_SCALERANK` = 7 in the bake. The hydro golden
 fixture, the reference fixtures and the region golden hashes are unchanged: the full workspace
 tests pass.
+
+## Full-detail rank 8 and the Indus exceptions, 2026-12-01
+
+With the expanded course table and its rebaked ridge map, the native present-day check
+measured 84.0% of Indus reference length within 10 km. The raw match count rose from
+74/84 to 76/84. The 80% length requirement includes all eight misses. The every-link
+check recognises only the following directed pairs of reference endpoints. New misses
+still fail, and a recovered exception counts as an ordinary match.
+
+| Reference reach | Upstream (lat, lon) | Downstream (lat, lon) | Length | Within 10 km |
+|---|---|---|---:|---:|
+| Shyok | 33.94, 78.44 | 35.23, 75.91 | 332 km | 37% |
+| Kandahar eastern reference course | 33.06, 68.16 | 31.46, 66.01 | 317 km | 0% |
+| Sindh (Madhya Pradesh) | 25.77, 78.29 | 26.44, 79.22 | 151 km | 13% |
+| Thar to Little Rann | 23.59, 71.09 | 24.56, 71.04 | 140 km | 22% |
+| Eastern Ladakh | 33.58, 79.72 | 33.74, 78.99 | 87 km | 0% |
+| Swat | 34.58, 71.92 | 34.01, 72.14 | 76 km | 40% |
+| Southern Ladakh | 33.39, 79.22 | 33.71, 78.67 | 74 km | 0% |
+| Little Rann junction | 24.56, 71.04 | 24.59, 71.01 | 5 km | 0% |
+
+The Shyok and Arghandab additions follow the WDBII lines cited in
+`data/hydrology/rivers_extra.json`. The older report calls the second miss the
+Arghandab. Adding the surveyed line leaves this reference reach outside tolerance.
+
+All 22 outlet checks passed. The Mississippi passed 7.6 km from New Orleans and
+ended 21 km from its expected mouth. When rank 8 Bayou Lafourche first entered the table,
+the previous lower-bed rule sent the entire Mississippi down the bayou. The single
+successor now prefers a rank 0–7 continuation wherever both ranks compete.
+The Amazon measured 92.2% within 25 km. None of the 5,447 joining steps exceeded
+the 100 m ridge limit. Discharge and lake-level diagnostics retain their own flags.

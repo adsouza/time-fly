@@ -403,13 +403,13 @@ Natural Earth 1:10m physical vectors, rivers + lake centerlines, version 5.1.2, 
 `River` and 253 `Lake Centerline` (`featurecla`), `scalerank` 0–10.
 
 `cd tools/bake && uv run timefly-bake rivers-today --geojson <ne_10m_rivers_lake_centerlines.geojson> --etopo ../../data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc --out ../../data/hydrology/rivers_today.json`
-(`timefly_bake.rivers_today`) keeps the `River` features of `scalerank` ≤ 7 (lake centrelines are
-left out: today's lakes are the lake map's), one polyline per line part (655 features, 1,275
-parts). It puts each part upstream first: the end whose lowest ETOPO 2022 60″ cell within 2′ (two
-cells either way) stands higher goes first, ties keeping Natural Earth's order (138 parts were
-reversed). It simplifies each part to 1 km (Ramer–Douglas–Peucker on great-circle distances) and
-rounds points to 0.001°, dropping parts that round to one point: 1,248 courses, 52,896 points
-(of 171,153), a 926,552-byte table, one course per line.
+(`timefly_bake.rivers_today`) keeps river parts through scalerank 8, together with lake
+centrelines outside mapped lakes and the cited additions in `rivers_extra.json`. Cited flow
+directions, connections and local ETOPO end heights determine upstream order. Ranks 0–7 use
+1 km great-circle Ramer–Douglas–Peucker simplification. Rank 8 keeps all vertices at the
+table's coordinate precision of 0.001°. The result has 1,927 courses and 105,249 points in
+1,820,152 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
+is in `rivers_extra.json` and their licence texts are in `data/hydrology/attribution/gshhg/`.
 
 Where the terrain is today's (recent eras; rivers and lakes Task 11b, owner ruling 2026-11-26),
 the continental pass burns each course into its routing: the running minimum of the era's node
@@ -421,7 +421,7 @@ plains leave the real courses: the lower Indus ran about 90 km east of Sehwan.
 
 | File | Size (bytes) | Steps |
 |---|---|---|
-| `data/hydrology/ridged_steps.bin` | 151,180 | 18,894 |
+| `data/hydrology/ridged_steps.bin` | 198,596 | 24,821 |
 
 The steps a tributary may not take into a burnt course (rivers and lakes Task 11g, owner ruling
 2026-11-26): every lattice step from a node off the shipped courses into a course node, at the
@@ -436,7 +436,7 @@ regions carved a gash 1,167 m deep through it.
 
 `timefly --bake-ridged-steps` (native, hidden; run from the source tree with the bake's assets,
 e.g. `BEVY_ASSET_ROOT=<a folder holding assets/data> target/release/timefly --bake-ridged-steps`)
-writes it (`crates/timefly/src/ridged_bake.rs`): it reads the 574 tiles the steps cross, takes
+writes it (`crates/timefly/src/ridged_bake.rs`): it reads the 627 tiles the steps cross, takes
 about 2 s, and gives the same bytes on every run. The file is stamped with the course table's
 FNV-1a hash, the lattice size and the threshold; `the_shipped_ridged_steps_match_the_course_table`
 fails when the table changes, so a course change forces a re-bake. Format and rule:

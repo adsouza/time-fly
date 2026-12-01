@@ -37,6 +37,7 @@ pub const TODAY_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/riv
 #[derive(Clone, Debug, PartialEq)]
 pub struct TodayRiver {
     pub name: String,
+    pub scalerank: u8,
     pub points: Vec<(f64, f64)>,
 }
 
@@ -46,9 +47,10 @@ fn river_from(k: usize, r: &Value) -> Result<TodayRiver, String> {
         .as_str()
         .ok_or(format!("river {k}: no \"name\""))?
         .to_owned();
-    if r["scalerank"].as_f64().is_none() {
-        return Err(format!("river {k}: no \"scalerank\""));
-    }
+    let scalerank = r["scalerank"]
+        .as_f64()
+        .filter(|r| (0.0..=255.0).contains(r) && r.fract() == 0.0)
+        .ok_or_else(|| format!("river {k}: invalid scalerank"))? as u8;
     let points = r["points"]
         .as_array()
         .ok_or(format!("river {k}: no \"points\""))?
@@ -67,7 +69,11 @@ fn river_from(k: usize, r: &Value) -> Result<TodayRiver, String> {
     if points.len() < 2 {
         return Err(format!("river {k}: needs two points"));
     }
-    Ok(TodayRiver { name, points })
+    Ok(TodayRiver {
+        name,
+        scalerank,
+        points,
+    })
 }
 
 /// Reads a table's rivers one at a time: the top-level `"rivers"` array, element by element. It
@@ -669,7 +675,8 @@ const NO_SUCC: u32 = u32::MAX;
 ///
 /// **Routing's elevation** (Task 11d fix round 4) is built over every course at once, so the
 /// courses' order agrees where they meet. Each interior node's **successor** is its next node on
-/// one of the courses that pass it as an interior node: the course whose own chain is lowest at
+/// one of the courses that pass it as an interior node. Ranks 0–7 precede rank 8 when they fork.
+/// Within each group, take the course whose own chain is lowest at
 /// that next node (`max(level − TODAY_RIVER_BURN_M, 0 m)`, at least `DEPRESSION_EPS_M` above the
 /// node after, from that course's own end), ties to the first in the table. At a fork, or where
 /// a distributary leaves a stem, that is the branch whose own course falls lowest there, as
@@ -692,6 +699,10 @@ pub(crate) struct BurntNodes {
     own: Vec<f32>,
     /// Each node's successor and its course's own chain there (`list`'s order).
     succ: Vec<(u32, f32)>,
+    /// A smaller added watercourse must not divert the entire main stem (Bayou Lafourche).
+    /// At a fork between two major courses, or two minor ones, the lower chain still wins.
+    successor_minor: Vec<bool>,
+    course_minor: bool,
     beds: Vec<(f32, DVec3)>,
     at: HashMap<u32, u32>,
     /// The nodes that end a course (its last burnable node), which alone may meet the sea.
@@ -839,9 +850,11 @@ impl BurntNodes {
                 self.base[k] = self.base[k].min(c.base);
                 self.own[k] = self.own[k].max(c.own);
                 if let Some(s) = c.succ
-                    && s.1 < self.succ[k].1
+                    && (self.succ[k].0 == NO_SUCC
+                        || (self.course_minor, s.1) < (self.successor_minor[k], self.succ[k].1))
                 {
                     self.succ[k] = s;
+                    self.successor_minor[k] = self.course_minor;
                 }
                 if c.bed < self.beds[k].0 {
                     self.beds[k] = (c.bed, c.anchor);
@@ -853,6 +866,7 @@ impl BurntNodes {
                 self.base.push(c.base);
                 self.own.push(c.own);
                 self.succ.push(c.succ.unwrap_or((NO_SUCC, f32::INFINITY)));
+                self.successor_minor.push(self.course_minor);
                 self.beds.push((c.bed, c.anchor));
             }
         }
@@ -929,6 +943,7 @@ impl BurntNodes {
                 + self.own.capacity()
                 + self.chain.capacity())
             + 8 * self.succ.capacity()
+            + self.successor_minor.capacity()
     }
 }
 
@@ -1148,6 +1163,7 @@ impl TodayBurn {
                     let start = source
                         .mapped(geo_to_render(latlon_to_geo(lat, lon)))
                         .map(|l| lake_surface(l, &self.table));
+                    self.burnt.course_minor = river.scalerank >= 8;
                     self.course = Some((RiverNodes::new(lattice, &river), start));
                 }
                 None => {
@@ -1192,6 +1208,28 @@ mod tests {
         assert_eq!(course_height(300.0, Some(120.0), None), 300.0);
         assert_eq!(course_height(-300.0, None, Some(120.0)), 120.0);
         assert_eq!(course_height(-300.0, None, None), -300.0);
+    }
+
+    #[test]
+    fn a_minor_branch_cannot_capture_the_main_stem_in_either_table_order() {
+        for order in [[false, true], [true, false]] {
+            let mut burnt = BurntNodes::default();
+            for minor in order {
+                burnt.course_minor = minor;
+                let successor = if minor { (22, 0.0) } else { (11, 2.0) };
+                burnt.add(CourseLevel {
+                    node: 1,
+                    level: 5.0,
+                    base: 1.0,
+                    own: 5.0,
+                    last: false,
+                    succ: Some(successor),
+                    bed: 3.0,
+                    anchor: DVec3::X,
+                });
+            }
+            assert_eq!(burnt.successors(), [(1, 11)]);
+        }
     }
 
     #[test]
@@ -1286,6 +1324,7 @@ mod tests {
         assert_eq!(blocks.finish(), today_river_nodes(&lattice, river));
         // A loop back to an earlier node is cut: out 50 km east and back again.
         let there_and_back = TodayRiver {
+            scalerank: 1,
             name: "loop".into(),
             points: vec![(10.0, 20.0), (10.0, 20.45), (10.0, 20.0), (10.5, 20.0)],
         };

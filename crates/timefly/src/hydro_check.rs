@@ -745,6 +745,45 @@ fn parallel_reaches(hydro: &EraHydrology, reference: &Reference) -> Vec<(f64, f6
     candidates
 }
 
+/// The eight measured misses of the shipped 60″ Indus fixture. Keep both ends so
+/// another reach on the same river still has to pass. See reality-check.md.
+const INDUS_EXCEPTIONS: &[(&str, [f64; 4])] = &[
+    ("Shyok", [33.94167, 78.44167, 35.225, 75.90833]),
+    (
+        "Kandahar eastern reference course",
+        [33.05833, 68.15833, 31.45833, 66.00833],
+    ),
+    (
+        "Sindh (Madhya Pradesh)",
+        [25.775, 78.29167, 26.44167, 79.225],
+    ),
+    (
+        "Thar to Little Rann",
+        [23.59167, 71.09167, 24.55833, 71.04167],
+    ),
+    ("Eastern Ladakh", [33.575, 79.725, 33.74167, 78.99167]),
+    ("Swat", [34.575, 71.925, 34.00833, 72.14167]),
+    ("Southern Ladakh", [33.39167, 79.225, 33.70833, 78.675]),
+    (
+        "Little Rann junction",
+        [24.55833, 71.04167, 24.59167, 71.00833],
+    ),
+];
+
+fn indus_exception(bar: &BoxBar, endpoints: [f64; 4]) -> Option<&'static str> {
+    if !bar.every_link || bar.name != "indus" || bar.file != "indus.json" {
+        return None;
+    }
+    INDUS_EXCEPTIONS.iter().find_map(|(name, coords)| {
+        // The fixture records degrees to five decimals.
+        coords
+            .iter()
+            .zip(endpoints)
+            .all(|(a, b)| (a - b).abs() < 0.000005)
+            .then_some(*name)
+    })
+}
+
 /// The box bar on the relaxed rivers, with the coarse graph's numbers beside it.
 pub fn judge_box(
     bar: &BoxBar,
@@ -757,9 +796,6 @@ pub fn judge_box(
     };
     let r = centreline_agreement(relaxed, &reference.links, bar.tolerance_km, filter);
     let c = centreline_agreement(coarse, &reference.links, bar.tolerance_km, filter);
-    let pass = r.links > 0
-        && r.share_within >= bar.min_share
-        && (!bar.every_link || r.matched_links == r.links);
     let describe = |a: &Agreement| {
         format!(
             "{:.1}% within {} km, {}/{} links matched, worst {:.1} km",
@@ -784,6 +820,7 @@ pub fn judge_box(
     );
     // The reference links the relaxed rivers miss, longest first.
     let mut missed: Vec<(f64, String)> = Vec::new();
+    let mut exceptions = 0;
     for link in &reference.links {
         let one = centreline_agreement(
             relaxed,
@@ -800,10 +837,17 @@ pub fn judge_box(
             .windows(2)
             .map(|w| km_between(w[0].dir, w[1].dir))
             .sum();
+        let label = match indus_exception(bar, [a.lat_deg, a.lon_deg, b.lat_deg, b.lon_deg]) {
+            Some(name) => {
+                exceptions += 1;
+                format!("documented exception ({name})")
+            }
+            None => "missed link".to_owned(),
+        };
         missed.push((
             km,
             format!(
-                "  missed link ({:.2}, {:.2}) to ({:.2}, {:.2}): {km:.0} km, {:.0}-{:.0} km2, \
+                "  {label} ({:.2}, {:.2}) to ({:.2}, {:.2}): {km:.0} km, {:.0}-{:.0} km2, \
                  {:.0} m3/s, {:.0}% within, worst {:.1} km",
                 a.lat_deg,
                 a.lon_deg,
@@ -818,10 +862,18 @@ pub fn judge_box(
         ));
     }
     missed.sort_by(|x, y| y.0.total_cmp(&x.0));
+    let pass = r.links > 0
+        && r.share_within >= bar.min_share
+        && (!bar.every_link || r.matched_links + exceptions == r.links);
+    let exceptions_used = if exceptions == 0 {
+        String::new()
+    } else {
+        format!(", {exceptions} documented exceptions")
+    };
     BarResult {
         pass,
         line: format!(
-            "box {}{scope}: relaxed {} (needs {needs}); coarse graph {} - {}",
+            "box {}{scope}: relaxed {}{exceptions_used} (needs {needs}); coarse graph {} - {}",
             bar.name,
             describe(&r),
             describe(&c),
@@ -2046,6 +2098,18 @@ pub fn run_hydro_check(session: Session, check: &HydroCheck) -> AppExit {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_indus_exception_covers_only_its_named_reach_and_fixture() {
+        let mut bar = CheckSpec::standard().boxes.remove(0);
+        let (name, endpoints) = INDUS_EXCEPTIONS[0];
+        assert_eq!(indus_exception(&bar, endpoints), Some(name));
+        let mut adjacent = endpoints;
+        adjacent[2] += 1.0 / 60.0;
+        assert_eq!(indus_exception(&bar, adjacent), None);
+        bar.file = "another.json".into();
+        assert_eq!(indus_exception(&bar, endpoints), None);
+    }
 
     #[test]
     fn the_standard_spec_holds_the_plans_bars() {

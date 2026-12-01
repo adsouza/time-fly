@@ -2538,6 +2538,7 @@ mod tests {
     impl Plain {
         fn new(line: [(f64, f64); 2], elevation: fn(f64, f64, f64) -> f64) -> Plain {
             let course = TodayRiver {
+                scalerank: 1,
                 name: "course".into(),
                 points: line.to_vec(),
             };
@@ -2556,6 +2557,7 @@ mod tests {
 
         fn course(&self) -> TodayRiver {
             TodayRiver {
+                scalerank: 1,
                 name: "course".into(),
                 points: self.line.to_vec(),
             }
@@ -2847,6 +2849,7 @@ mod tests {
         let main = plain.nodes();
         // A tributary from the west ending on the main course beside the lagoon (5-8° N).
         let tributary = TodayRiver {
+            scalerank: 1,
             name: "tributary".into(),
             points: vec![(6.5, 6.0), (6.5, 10.0)],
         };
@@ -2918,6 +2921,7 @@ mod tests {
             0.5 + 0.05 * lat.clamp(0.0, 10.0)
         });
         let cross = TodayRiver {
+            scalerank: 1,
             name: "cross".into(),
             points: vec![(5.0, 3.0), (5.0, 20.5)],
         };
@@ -3025,10 +3029,12 @@ mod tests {
             }
         });
         let tributary = TodayRiver {
+            scalerank: 1,
             name: "tributary".into(),
             points: vec![(6.5, 5.0), (6.5, 10.0)],
         };
         let distributary = TodayRiver {
+            scalerank: 1,
             name: "distributary".into(),
             points: vec![(7.0, 10.0), (-1.0, 4.0)],
         };
@@ -3311,6 +3317,7 @@ mod tests {
 
         fn course(&self) -> TodayRiver {
             TodayRiver {
+                scalerank: 1,
                 name: "canyon".into(),
                 points: self
                     .polyline
