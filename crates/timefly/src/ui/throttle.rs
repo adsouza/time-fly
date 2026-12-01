@@ -223,7 +223,7 @@ fn update_throttle_lines(
     if due {
         *next_refresh = now + REFRESH;
     }
-    if !due && !throttles.is_changed() && !speeds.is_changed() {
+    if !due && !throttles.is_changed() {
         return;
     }
     for (kind, mut text) in &mut texts {
@@ -476,5 +476,30 @@ mod tests {
             app.update();
         }
         assert_eq!(line_of(&mut app, ThrottleKind::Climb).1, Visibility::Hidden);
+    }
+
+    /// Design: the readout updates twice a second and when a throttle changes; the speeds
+    /// changing every frame (the fly's height moving) must not rewrite it every frame.
+    #[test]
+    fn changing_speeds_alone_do_not_rewrite_the_lines_every_frame() {
+        let mut app = hud_app();
+        app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
+        app.world_mut().resource_mut::<Throttles>().set(1.0, 0.0);
+        for _ in 0..4 {
+            app.update();
+        }
+        // 250 ms frames, a 500 ms refresh: one frame in two is a tick.
+        let mut shown = Vec::new();
+        for frame in 0..8 {
+            app.world_mut().resource_mut::<ThrottleSpeeds>().cruise_mps =
+                100.0 * (frame + 1) as f64;
+            app.update();
+            shown.push(line_of(&mut app, ThrottleKind::Cruise).0);
+        }
+        shown.dedup();
+        assert!(
+            shown.len() <= 5, // the stale line, then one rewrite per tick
+            "rewritten more than on the ticks: {shown:?}"
+        );
     }
 }

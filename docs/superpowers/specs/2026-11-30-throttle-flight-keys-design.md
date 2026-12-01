@@ -136,15 +136,17 @@ dragged or UI clicks do not.
 ## Limits
 
 - **Floor:** when the fly sits at its floor and the climb throttle is negative, the climb throttle
-  zeroes (region: the drawn surface plus `FLY_CLEARANCE_M`; the globe's floor is the dive, covered
-  above). The HUD never shows a descent that is not happening.
+  zeroes (region: the step itself was asked to descend and went no lower, which covers the drawn
+  surface plus `FLY_CLEARANCE_M`, water, and resting on a boulder or a trunk's top; the globe's
+  floor is the dive, covered above). The HUD never shows a descent that is not happening.
 - **Ceiling:** in a region, climbing reaches `CLIMB_OUT_M` and swaps to the globe, which zeroes the
   throttles. On the globe, at its maximum altitude (`GLOBE_MAX_ALTITUDE_KM`) a positive climb
   throttle zeroes.
 - **The globe's speed cap** (owner, 2026-11-30: clamp). The globe caps travel at
   `GLOBE_MAX_TURN_DEG_PER_S` (30° of arc per second, `globe_speed_km_s`), which allows at most
-  about 2¾× cruise at `DIVE_ALTITUDE_KM`, 1¾× at 4,000 km and 1¼× at `GLOBE_MAX_ALTITUDE_KM`. On
-  the globe the cruise throttle is clamped, every frame, to the largest whole step (¼×) the cap
+  about 2¾× cruise at `DIVE_ALTITUDE_KM`, 1¾× at 4,000 km and 1¼× at `GLOBE_MAX_ALTITUDE_KM`
+  (the cap's raw multiple there is about 1¼×, a little under it, so the clamped top step is 1×,
+  per the "largest whole step" rule). On the globe the cruise throttle is clamped, every frame, to the largest whole step (¼×) the cap
   allows at the current altitude, both ways (backward too): stepping up stops there, and climbing
   while cruising fast lowers the setting, which stays lowered on the way back down. The HUD
   therefore always shows the speed that is happening, and every step pressed changes it. The cap

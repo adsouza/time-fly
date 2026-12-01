@@ -107,7 +107,7 @@ use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
-use crate::region::{ActiveRegion, RegionState};
+use crate::region::{ActiveRegion, RegionState, RegionSystems};
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 
@@ -1179,16 +1179,23 @@ impl Plugin for JourneyBenchPlugin {
             .add_message::<HydroPassFinished>()
             .init_resource::<GpuBenchmarkScope>()
             .add_message::<GpuFrameMeasured>()
-            // Over the gathered devices, before navigation and the fly steps read the intent.
-            .add_systems(
-                Update,
-                drive_journey_intent
-                    .after(FlightInputSystems::Gather)
-                    .before(NavigationSystems),
-            )
             .add_systems(Update, measure_journey.after(NavigationSystems));
+        add_journey_driver(app);
         trace::add_trace(app);
     }
+}
+
+/// Over the gathered devices, before navigation and the fly steps read the intent, and before
+/// the region job: the frame a region is inserted, the driver sees the same `ActiveRegion` (or
+/// none) on every executor, so the bench's decisions do not depend on thread timing.
+fn add_journey_driver(app: &mut App) {
+    app.add_systems(
+        Update,
+        drive_journey_intent
+            .after(FlightInputSystems::Gather)
+            .before(NavigationSystems)
+            .before(RegionSystems),
+    );
 }
 
 /// Writes the script's axes (and the leave) into this frame's flight intent, over the devices'.
@@ -1245,9 +1252,9 @@ fn drive_journey_intent(
         }),
         _ => None,
     };
-    if let Some(axes) = want {
-        intent.movement = axes;
-    }
+    // Whatever the devices set is the script's to override, also with nothing: a dive, a rest
+    // and the leave frame fly no stray key, touch or pre-set throttle.
+    intent.movement = want.unwrap_or_default();
     intent.leave |= leave;
     bench.leave_sent = leave;
 }

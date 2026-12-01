@@ -25,7 +25,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - Drag with one finger to turn the dragonfly and tilt the camera.
 - Spread two fingers to fly forward. Pinch them together to fly backward.
 - Drag with two fingers to fly sideways, climb (drag up), or descend (drag down). Descend from the globe to enter a region, or climb from a region to return to the globe.
-- Double-tap (or double-click) the globe or terrain within the current region to fly toward that spot at boosted speed. Touch the screen again to take over.
+- Double-tap (or double-click) the globe or terrain within the current region to fly toward that spot fast. A touch, click or key press takes over.
 
 ## Run from source
 

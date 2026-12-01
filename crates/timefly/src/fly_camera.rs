@@ -789,6 +789,7 @@ fn step_fly(
     };
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
+    let before = fly.pos_m;
     let (next, bump) = fly_step_reporting(*fly, input, ground, obstacles);
     if let Some(bump) = bump {
         bumps.write(bump);
@@ -796,11 +797,13 @@ fn step_fly(
     if next != *fly {
         *fly = next;
     }
-    // The throttles' limits (`crate::flight_input`): a descent that ended on the floor stops.
+    // The throttles' limits (`crate::flight_input`): a descent that was asked for and went
+    // nowhere down is resting on a floor (ground, water, a boulder or a trunk top) and stops.
     let q = next.pos_m;
     let at = ThrottleLimits {
         at_floor: input.move_local.y < 0.0
-            && q.y <= ground(q.x, q.z) + f64::from(FLY_CLEARANCE_M) + FLOOR_TOLERANCE_M,
+            && input.dt_s > 0.0
+            && q.y >= before.y - FLOOR_TOLERANCE_M,
         ..default()
     };
     if *limits != at {
@@ -817,7 +820,8 @@ fn step_fly(
     }
 }
 
-/// A step ending this close (m) to its floor counts as on it, for the throttles' limits.
+/// A descending step that lowers the fly by less than this (m) counts as resting on a floor,
+/// for the throttles' limits.
 const FLOOR_TOLERANCE_M: f64 = 1e-3;
 
 /// The surface the fly flies over and its camera keeps clear of (m): the higher of the drawn
@@ -3200,6 +3204,46 @@ mod tests {
                 "{} vs {floor}",
                 height(&app)
             );
+        }
+
+        /// Final review: a descent that ends resting on a boulder's crown, or that has slid off a
+        /// trunk's top, is on a floor too, so the HUD does not keep showing a climb rate of -1
+        /// that is not happening.
+        #[test]
+        fn the_descent_throttle_zeroes_on_a_boulder_or_trunk() {
+            let boulder = Obstacle::Sphere {
+                centre_m: DVec3::new(0.0, 1.0, 0.0),
+                radius_m: 1.0,
+            };
+            let trunk = Obstacle::Capsule {
+                base_m: DVec3::ZERO,
+                height_m: 4.0,
+                radius_m: 0.25,
+            };
+            let grid = grid(|_, _| 0.0);
+            let floor = f64::from(FLY_CLEARANCE_M);
+            for (o, x, rests) in [(boulder, 0.0, true), (trunk, 0.05, false)] {
+                let start = FlyState {
+                    pos_m: DVec3::new(x, 8.0, 0.0),
+                    ..skimming()
+                };
+                let mut app = app(&grid, start);
+                app.insert_resource(crate::plants::obstacles::NearObstacles(vec![o]));
+                flying(&mut app, 0.0, -1.0);
+                for _ in 0..600 {
+                    app.update();
+                }
+                let climb = app
+                    .world()
+                    .resource::<crate::flight_input::Throttles>()
+                    .climb();
+                let y = app.world().resource::<FlyState>().pos_m.y;
+                if rests {
+                    // The hazard: it rests on the crown, well above the ground's floor.
+                    assert!(y > floor + 1.0, "{o:?}: {y} over {floor}");
+                }
+                assert_eq!(climb, 0.0, "{o:?}: still {climb} at {y}");
+            }
         }
 
         fn near_plane(app: &mut App) -> (f32, f32) {

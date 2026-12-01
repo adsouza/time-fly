@@ -2110,7 +2110,9 @@ fn main() -> AppExit {
             (move |mut throttles: ResMut<timefly::flight_input::Throttles>| {
                 throttles.set(cruise, climb);
             })
-            .after(FlightInputSystems::Gather),
+            .after(FlightInputSystems::Gather)
+            .before(FlySystems::Step)
+            .before(timefly::globe_flight::GlobeFlightSystems::Step),
         );
     }
     if no_rivers {

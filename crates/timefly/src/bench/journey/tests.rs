@@ -1453,3 +1453,45 @@ fn delayed_clear_gpu_frames_keep_their_origin_cycle() {
         GpuBenchmarkScope::Journey(1)
     );
 }
+
+#[test]
+fn the_driver_runs_before_the_region_job_and_navigation() {
+    use crate::region::{ActiveRegion, RegionSystems};
+    // A stand-in region system that writes the region, as the real job's insertion does. If the
+    // driver (which reads `ActiveRegion`) were unordered against it, the two would conflict.
+    fn insert_region(_region: Option<ResMut<ActiveRegion>>) {}
+    let mut app = App::new();
+    app.insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Update, insert_region.in_set(RegionSystems));
+    add_journey_driver(&mut app);
+    let conflicts = app.world_mut().schedule_scope(Update, |world, schedule| {
+        schedule.initialize(world).expect("builds");
+        schedule.graph().conflicting_systems().0.len()
+    });
+    assert_eq!(conflicts, 0, "the driver is ordered against the region job");
+}
+
+#[test]
+fn a_stage_with_no_script_overrides_stray_device_movement() {
+    let mut app = App::new();
+    app.init_resource::<FlightIntent>()
+        .insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Update, drive_journey_intent);
+    // The leave frame: the script wants nothing, the devices pressed something.
+    app.world_mut().resource_mut::<JourneyBench>().stage = Stage::Region {
+        cycle: 0,
+        hops: HOPS_PER_CYCLE,
+        since: 0.0,
+        cruising: true,
+    };
+    app.insert_resource(Navigation {
+        phase: NavPhase::Flying,
+        ..default()
+    });
+    app.world_mut().resource_mut::<FlightIntent>().movement = axes(FORWARD, 1.0);
+    app.update();
+    assert_eq!(
+        app.world().resource::<FlightIntent>().movement,
+        FlightAxes::default()
+    );
+}
