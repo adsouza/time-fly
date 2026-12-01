@@ -172,6 +172,10 @@ The web check is in `chrome-bench.md` ("The visual check of the web tier"): the 
 Native on the Mac, native on Windows or Linux if you have one, and in Chrome on each. In Chrome,
 `Space`, `Shift` + arrows and `Option` / `Ctrl` + arrows must not scroll or select the page.
 
+The HUD's `Cruise` and `Climb` lines show the fly's **measured** speed (owner, 2026-12-01), not
+the throttle setting: they follow a change within about a second, and read "stopped" as soon as
+the fly stops.
+
 - [ ] **Cruise:** `Shift` + `↑` steps the cruise up a quarter per press (the HUD reads
   the speed in m/s or km/s, with an up chevron); `Shift` + `↓` steps it down,
   through "Cruise stopped" to backward (down chevron). The fly keeps flying with no key held.
@@ -180,10 +184,16 @@ Native on the Mac, native on Windows or Linux if you have one, and in Chrome on 
 - [ ] **Holding a step key** repeats after about 0.4 s, then every 0.2 s.
 - [ ] **Steering:** `←` / `→` turn, `↑` / `↓` alone tilt the view, `Shift` + `←` / `→` strafe
   while held. The cruise and climb carry on meanwhile.
-- [ ] **`Space`** stops both throttles ("Cruise stopped", "Climb stopped").
-- [ ] **A dive stops them:** descending into a region from the globe, both read stopped when the
-  region appears. A hop's cloud hold and swap do the same.
-- [ ] **The floor:** a full descent over the ground ends at the floor and the climb reads stopped.
+- [ ] **`Space`** stops both throttles; the lines read "Cruise stopped" and "Climb stopped" once
+  the fly has stopped.
+- [ ] **A dive stops the throttles, and the HUD shows the dive:** descending into a region from
+  the globe, the climb line reads the descent (down chevron) while the fly sinks through the
+  cloud and eases out of it, then "stopped" once the fly is still. A hop's lift and return read
+  as climb and descent; its swap to the neighbour never flashes a huge speed.
+- [ ] **The floor:** a full descent over the ground ends at the floor and the climb reads
+  stopped, even with the descent key still held.
+- [ ] **Scroll and benches:** scrolling down shows the climb's speed with the throttles stopped;
+  in the journey bench (`chrome-bench.md`) the lines show the scripted flight's speeds.
 - [ ] **The globe cap:** on the globe, push the cruise to 4x; it stops at the largest quarter
   under the speed cap (2.5x at the dive height, 1x at the top) and stays lowered when you
   descend again.

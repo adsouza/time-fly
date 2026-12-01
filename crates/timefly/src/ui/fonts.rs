@@ -281,15 +281,16 @@ mod tests {
             add(UiBold, "compass mark", letter.to_string());
         }
 
-        // throttle.rs: both lines over a sweep of speeds, m/s and km/s, either throttle sign.
+        // throttle.rs: both lines over a sweep of measured speeds, m/s and km/s, either sign.
         for step in 0..=2000_u32 {
             let mps = f64::from(step).powf(2.4) * 7.0;
             for kind in [ThrottleKind::Cruise, ThrottleKind::Climb] {
-                add(Ui, "throttle speed", throttle_line(kind.name(), 1.0, mps));
+                add(Ui, "throttle speed", throttle_line(kind.name(), mps));
+                add(Ui, "throttle speed", throttle_line(kind.name(), -mps));
             }
         }
         for kind in [ThrottleKind::Cruise, ThrottleKind::Climb] {
-            add(Ui, "throttle stopped", throttle_line(kind.name(), 0.0, 0.0));
+            add(Ui, "throttle stopped", throttle_line(kind.name(), 0.0));
         }
 
         // fps.rs: the live readouts.
@@ -549,7 +550,7 @@ mod tests {
         assert_eq!(
             found,
             [
-                "bench/region/banner.rs",
+                "bench/banner.rs",
                 "diagnostics/notice.rs",
                 "region/navigate/mod.rs",
                 "ui/altitude.rs",

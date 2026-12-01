@@ -1,5 +1,6 @@
 //! The game's UI: the time slider and the key strip above it, the loading/failure status, the
 //! credits overlay, the altitude and frame-rate readouts, the position readout and compass rose,
+//! the measured speed lines,
 //! bug shots, and the copyable messages of [`copyable`], set in the embedded fonts of [`fonts`].
 //!
 //! Each plugin keeps its decisions in pure functions (unit-tested directly); the systems only
@@ -12,6 +13,7 @@ pub mod credits;
 pub mod fonts;
 pub mod fps;
 pub mod key_strip;
+pub mod measured_speed;
 mod polygons;
 pub mod position;
 pub mod slider;
@@ -74,6 +76,7 @@ impl Plugin for GameUiPlugins {
             altitude::AltitudeOverlayPlugin,
             position::PositionOverlayPlugin,
             throttle::ThrottleOverlayPlugin,
+            measured_speed::MeasuredSpeedPlugin,
             key_strip::KeyStripPlugin,
             bug_shot::BugShotPlugin,
         ))

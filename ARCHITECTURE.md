@@ -162,7 +162,7 @@ argv and the query string into one `LaunchArgs`.
 | `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
 | `CreaturePlugin` | `creature` | The dragonfly's mesh and animation. |
 | `CloudPlugin` | `cloud` | The full-screen cloud every transition hides behind. |
-| `GameUiPlugins` | `ui` | Time slider, loading status, credits, altitude, position and compass, frame-rate readouts, bug shots. |
+| `GameUiPlugins` | `ui` | Time slider, loading status, credits, altitude, position and compass, measured speeds, frame-rate readouts, bug shots. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -177,7 +177,11 @@ flight models and navigation read. Keys map in `flight_input::keyboard`, touch g
 `flight_input::touch`, and a double-tap or double-click target in `flight_input::target`. The keys
 set two throttles (cruise and climb, `Throttles`), which keep their speed with no key held; the
 modes that take over the controls (a dive, a hop, a swap, a destination) stop them. Input over UI
-is ignored for flight.
+is ignored for flight. The HUD's `Cruise` and `Climb` lines show the fly's measured speeds
+(`ui::measured_speed`), not the throttles: each frame the meter samples the fly in the world on
+screen and smooths its forward and vertical speed over `Time<Real>`, skipping any frame across a
+world change or a placement (`FlyPlacements`, recorded by navigation, the benches and bug-shot
+repros, so a hop's ~100 km re-base never reads as speed).
 
 ### The globe
 

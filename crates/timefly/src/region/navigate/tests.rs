@@ -3423,6 +3423,81 @@ fn navigation_moves_floor_on_the_drawn_ground() {
     }
 }
 
+/// Measured HUD speeds: every placement of either fly is recorded in [`FlyPlacements`] (the
+/// HUD's meter skips the jump), and none of navigation's flight moves is (their motion reads as
+/// speed: a dive's descent, an emergence, a climb out, a hop's lift and return).
+#[test]
+fn placements_are_recorded_and_flight_moves_are_not() {
+    use bevy::ecs::system::RunSystemOnce;
+    let mut app = nav_app(false);
+    let g = rough_grid(RenderDir(ON_PLATE), YearsBp(0.0), 500.0);
+    enter(&mut app, &g);
+    let placed = |action: &NavAction| {
+        !matches!(
+            action,
+            NavAction::EaseFly { .. }
+                | NavAction::LiftTo { .. }
+                | NavAction::ReturnToAgl { .. }
+                | NavAction::SetGlobeAltitude { .. }
+        )
+    };
+    let actions = [
+        NavAction::PlaceAtStart,
+        NavAction::PlaceAfterChange { agl_m: 300.0 },
+        NavAction::PlaceInRegion {
+            yaw: 0.4,
+            height_m: 7_000.0,
+        },
+        NavAction::PlaceOnGlobe {
+            dir: RenderDir(ON_PLATE),
+            heading: DVec3::Y,
+            altitude_km: 60.0,
+        },
+        NavAction::SwapToNeighbour,
+        NavAction::TurnBack {
+            pos_m: Vec2::new(1_000.0, -2_000.0),
+            yaw: 1.0,
+        },
+        NavAction::PlaceInside {
+            pos_m: Vec2::new(-3_000.0, 500.0),
+        },
+        NavAction::EaseFly {
+            vertical_mps: -40.0,
+        },
+        NavAction::LiftTo { height_m: 9_000.0 },
+        NavAction::ReturnToAgl { agl_m: 50.0 },
+        NavAction::SetGlobeAltitude { altitude_km: 70.0 },
+    ];
+    for action in actions {
+        let before = *app.world().resource::<FlyPlacements>();
+        app.world_mut()
+            .run_system_once(
+                move |mut flies: Flies,
+                      mut out: NavWriters,
+                      mut time: ResMut<GlobeTime>,
+                      region: Option<Res<ActiveRegion>>| {
+                    // The hop's swap carries the fly into the neighbour: here the same region.
+                    apply_action(
+                        action,
+                        Ease {
+                            dt_s: 0.1,
+                            ground_m: 500.0,
+                        },
+                        region.as_deref(),
+                        region.as_deref(),
+                        &mut time,
+                        &mut flies,
+                        &mut out,
+                    );
+                },
+            )
+            .expect("the action runs");
+        let after = *app.world().resource::<FlyPlacements>();
+        let want = before.0 + u32::from(placed(&action));
+        assert_eq!(after.0, want, "{action:?}");
+    }
+}
+
 /// Pre-merge check (the re-review's note): a hop's return to the fly's height counts its
 /// arrival over the same drawn floor the fly is held on. Returning to 0.5 m over a spot whose
 /// drawn relief stands more than `RETURNED_M` above the blended surface, the end finishes once

@@ -1,8 +1,10 @@
-//! The throttle lines of the HUD column (throttle flight keys, Tasks 6 and 6b): `Cruise 120 m/s`
-//! and `Climb 1,600 km/s` (or `Cruise stopped`), between the position readout and the compass rose, with a
-//! small chevron before each that points the way the throttle moves the fly (up for forward
-//! cruise and for climbing, down for backward and descending). They show whenever the position
-//! readout shows, refreshed with it twice a second and at once when a throttle changes.
+//! The speed lines of the HUD column (throttle flight keys, Tasks 6 and 6b): `Cruise 120 m/s`
+//! and `Climb 1,600 km/s` (or `Cruise stopped`), between the position readout and the compass
+//! rose, with a small chevron before each that points the way the fly moves (up for forward
+//! cruise and for climbing, down for backward and descending). The speeds are the fly's
+//! **measured** ones ([`MeasuredSpeeds`]; owner, 2026-12-01), whatever moves it, not what the
+//! throttles command. They show whenever the position readout shows, refreshed with it twice a
+//! second.
 //!
 //! The UI font has no `▲` or `▼` (the upstream Atkinson Hyperlegible Next has neither, so
 //! re-subsetting could not add them), so each chevron is a UI node: a small square with two
@@ -15,13 +17,13 @@ use bevy::prelude::*;
 
 use super::TEXT_COLOR;
 use super::fonts::FontRole;
+use super::measured_speed::{MeasuredSpeeds, STOPPED_BELOW_MPS};
 use super::position::FlyPlace;
-use crate::flight_input::{ThrottleSpeeds, Throttles};
 
 /// How often the lines refresh, with the altitude.
 const REFRESH: Duration = Duration::from_millis(500);
 /// The chevron's slot, a square (logical pixels), so the text does not shift when the chevron
-/// hides for a stopped throttle.
+/// hides for a stopped line.
 const SLOT_PX: f32 = 10.0;
 /// The chevron's box: a square whose top and left borders make the corner.
 const CHEVRON_PX: f32 = 6.0;
@@ -74,7 +76,7 @@ pub(crate) fn chevron(direction: Direction, size_px: f32, color: Color) -> impl 
     )
 }
 
-/// Which throttle a line shows.
+/// Which speed a line shows.
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum ThrottleKind {
     Cruise,
@@ -90,14 +92,8 @@ impl ThrottleKind {
         }
     }
 
-    fn value(self, throttles: &Throttles) -> f32 {
-        match self {
-            ThrottleKind::Cruise => throttles.cruise(),
-            ThrottleKind::Climb => throttles.climb(),
-        }
-    }
-
-    fn speed(self, speeds: &ThrottleSpeeds) -> f64 {
+    /// The line's measured speed (m/s, signed).
+    fn speed(self, speeds: &MeasuredSpeeds) -> f64 {
         match self {
             ThrottleKind::Cruise => speeds.cruise_mps,
             ThrottleKind::Climb => speeds.climb_mps,
@@ -105,7 +101,7 @@ impl ThrottleKind {
     }
 }
 
-/// A throttle line's row: the chevron's slot and the text.
+/// A speed line's row: the chevron's slot and the text.
 #[derive(Component)]
 struct ThrottleRow;
 
@@ -150,24 +146,30 @@ pub fn speed_text(mps: f64) -> String {
     format!("{out} km/s")
 }
 
-/// A throttle's line: `Cruise 120 m/s`, or `Cruise stopped` at a zero throttle. The direction
-/// is the chevron's, not the text's.
-pub fn throttle_line(name: &str, value: f32, mps: f64) -> String {
-    if value == 0.0 {
+/// Whether a measured speed reads `stopped`: slower than [`STOPPED_BELOW_MPS`] (or not a
+/// number).
+fn stopped(mps: f64) -> bool {
+    mps.is_nan() || mps.abs() < STOPPED_BELOW_MPS
+}
+
+/// A line for a measured speed (m/s, signed): `Cruise 120 m/s`, or `Cruise stopped` below
+/// [`STOPPED_BELOW_MPS`]. The direction is the chevron's, not the text's.
+pub fn throttle_line(name: &str, mps: f64) -> String {
+    if stopped(mps) {
         format!("{name} stopped")
     } else {
         format!("{name} {}", speed_text(mps))
     }
 }
 
-/// The chevron's turn for a throttle: `None` (hidden) when stopped.
-fn chevron_turn(value: f32) -> Option<Rot2> {
-    if value > 0.0 {
-        Some(Direction::Up.turn())
-    } else if value < 0.0 {
-        Some(Direction::Down.turn())
-    } else {
+/// The chevron's turn for a measured speed: `None` (hidden) when stopped.
+fn chevron_turn(mps: f64) -> Option<Rot2> {
+    if stopped(mps) {
         None
+    } else if mps > 0.0 {
+        Some(Direction::Up.turn())
+    } else {
+        Some(Direction::Down.turn())
     }
 }
 
@@ -175,7 +177,8 @@ pub(super) struct ThrottleOverlayPlugin;
 
 impl Plugin for ThrottleOverlayPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(PostUpdate, update_throttle_lines);
+        app.init_resource::<MeasuredSpeeds>()
+            .add_systems(PostUpdate, update_throttle_lines);
     }
 }
 
@@ -227,13 +230,10 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
         .id()
 }
 
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
-/// Shows the lines with the place, and rewrites them on the refresh tick and whenever a
-/// throttle changes.
+/// Shows the lines with the place, and rewrites them and their chevrons on the refresh tick.
 fn update_throttle_lines(
     place: Res<FlyPlace>,
-    throttles: Res<Throttles>,
-    speeds: Res<ThrottleSpeeds>,
+    speeds: Res<MeasuredSpeeds>,
     time: Res<Time<Real>>,
     mut next_refresh: Local<Duration>,
     mut rows: Query<&mut Visibility, With<ThrottleRow>>,
@@ -249,21 +249,18 @@ fn update_throttle_lines(
         visibility.set_if_neq(shown);
     }
     let now = time.elapsed();
-    let due = now >= *next_refresh;
-    if due {
-        *next_refresh = now + REFRESH;
-    }
-    if !due && !throttles.is_changed() {
+    if now < *next_refresh {
         return;
     }
+    *next_refresh = now + REFRESH;
     for (kind, mut text) in &mut texts {
-        let line = throttle_line(kind.name(), kind.value(&throttles), kind.speed(&speeds));
+        let line = throttle_line(kind.name(), kind.speed(&speeds));
         if text.0 != line {
             text.0 = line;
         }
     }
     for (kind, mut visibility, mut transform) in &mut chevrons {
-        match chevron_turn(kind.value(&throttles)) {
+        match chevron_turn(kind.speed(&speeds)) {
             Some(turn) => {
                 visibility.set_if_neq(Visibility::Inherited);
                 if transform.rotation != turn {
@@ -274,6 +271,40 @@ fn update_throttle_lines(
                 visibility.set_if_neq(Visibility::Hidden);
             }
         }
+    }
+}
+
+/// The HUD column and the speed meter in another module's test app.
+#[cfg(test)]
+pub(crate) mod test_hud {
+    use super::*;
+    use crate::ui::altitude::AltitudeOverlayPlugin;
+    use crate::ui::measured_speed::MeasuredSpeedPlugin;
+    use crate::ui::position::PositionOverlayPlugin;
+
+    /// Adds the altitude, the place, the speed lines and the meter, with what they read.
+    pub(crate) fn add_hud(app: &mut App) {
+        app.add_plugins((
+            AltitudeOverlayPlugin,
+            PositionOverlayPlugin,
+            ThrottleOverlayPlugin,
+            MeasuredSpeedPlugin,
+        ))
+        .init_resource::<crate::fly_camera::FlyState>()
+        .init_resource::<crate::globe_flight::GlobeFlightState>()
+        .init_resource::<crate::globe_flight::GlobeLook>()
+        .init_resource::<crate::time::GlobeTime>();
+    }
+
+    /// The text of `kind`'s line.
+    pub(crate) fn hud_line(app: &mut App, kind: ThrottleKind) -> String {
+        let world = app.world_mut();
+        world
+            .query_filtered::<(&ThrottleKind, &Text), With<ThrottleText>>()
+            .iter(world)
+            .find(|(k, _)| **k == kind)
+            .map(|(_, t)| t.0.clone())
+            .expect("the line")
     }
 }
 
@@ -334,21 +365,25 @@ mod tests {
         }
     }
 
+    /// Either sign reads its size; the chevron gives the direction.
     #[test]
-    fn lines_name_the_throttle_and_stop_at_zero() {
+    fn lines_name_the_speed_whatever_its_sign() {
         for name in ["Cruise", "Climb"] {
-            assert_eq!(throttle_line(name, 1.5, 120.4), format!("{name} 120 m/s"));
+            assert_eq!(throttle_line(name, 120.4), format!("{name} 120 m/s"));
             assert_eq!(
-                throttle_line(name, -0.5, 1_600_000.0),
+                throttle_line(name, -1_600_000.0),
                 format!("{name} 1,600 km/s")
             );
+            assert_eq!(throttle_line(name, -0.1), format!("{name} 0.1 m/s"));
         }
     }
 
     #[test]
-    fn the_line_reads_stopped_at_zero_throttle() {
+    fn the_line_reads_stopped_below_the_threshold() {
         for name in ["Cruise", "Climb"] {
-            assert_eq!(throttle_line(name, 0.0, 250.0), format!("{name} stopped"));
+            for mps in [0.0, 0.099, -0.099, f64::NAN] {
+                assert_eq!(throttle_line(name, mps), format!("{name} stopped"), "{mps}");
+            }
         }
     }
 
@@ -362,8 +397,10 @@ mod tests {
     }
 
     #[test]
-    fn the_chevron_points_the_way_the_throttle_moves() {
+    fn the_chevron_points_the_way_the_fly_moves() {
         assert_eq!(chevron_turn(0.0), None);
+        assert_eq!(chevron_turn(-0.05), None);
+        assert_eq!(chevron_turn(f64::NAN), None);
         assert_eq!(chevron_turn(1.0), Some(Rot2::degrees(UP_DEGREES)));
         assert_eq!(chevron_turn(-0.25), Some(Rot2::degrees(DOWN_DEGREES)));
     }
@@ -380,8 +417,6 @@ mod tests {
             .init_resource::<crate::globe_flight::GlobeFlightState>()
             .init_resource::<crate::globe_flight::GlobeLook>()
             .init_resource::<crate::time::GlobeTime>()
-            .init_resource::<Throttles>()
-            .init_resource::<ThrottleSpeeds>()
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
                 Duration::from_millis(250),
             ));
@@ -445,24 +480,30 @@ mod tests {
             .unwrap()
     }
 
+    /// Set the speeds directly (no meter in `hud_app`): each chevron follows its line's sign on
+    /// the next refresh.
     #[test]
-    fn each_chevron_entity_points_with_its_throttle_and_hides_at_zero() {
+    fn each_chevron_entity_points_with_its_speed_and_hides_when_stopped() {
         let mut app = hud_app();
         app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
         let up = Rot2::degrees(UP_DEGREES);
         let down = Rot2::degrees(DOWN_DEGREES);
         // (cruise, climb) and each chevron's expected state.
         let cases = [
-            (1.5, -0.75, Some(up), Some(down)),
-            (-0.5, 1.0, Some(down), Some(up)),
+            (150.0, -75.0, Some(up), Some(down)),
+            (-50.0, 1.0, Some(down), Some(up)),
             (0.0, 0.0, None, None),
-            (2.0, 0.0, Some(up), None),
-            (0.0, -1.0, None, Some(down)),
+            (2.0, 0.05, Some(up), None),
+            (-0.09, -1.0, None, Some(down)),
         ];
-        for (cruise, climb, want_cruise, want_climb) in cases {
-            app.world_mut()
-                .resource_mut::<Throttles>()
-                .set(cruise, climb);
+        for (cruise_mps, climb_mps, want_cruise, want_climb) in cases {
+            let (cruise, climb) = (cruise_mps, climb_mps);
+            *app.world_mut().resource_mut::<MeasuredSpeeds>() = MeasuredSpeeds {
+                cruise_mps,
+                climb_mps,
+            };
+            // 250 ms frames, a 500 ms refresh.
+            app.update();
             app.update();
             for (kind, want) in [
                 (ThrottleKind::Cruise, want_cruise),
@@ -481,17 +522,16 @@ mod tests {
     }
 
     #[test]
-    fn the_lines_follow_the_place_and_the_throttles() {
+    fn the_lines_follow_the_place_and_the_measured_speeds() {
         let mut app = hud_app();
         assert_eq!(
             line_of(&mut app, ThrottleKind::Cruise).1,
             Visibility::Hidden
         );
         app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
-        app.world_mut().resource_mut::<Throttles>().set(1.5, -0.75);
-        *app.world_mut().resource_mut::<ThrottleSpeeds>() = ThrottleSpeeds {
+        *app.world_mut().resource_mut::<MeasuredSpeeds>() = MeasuredSpeeds {
             cruise_mps: 120.4,
-            climb_mps: 1_600_000.0,
+            climb_mps: -1_600_000.0,
         };
         for _ in 0..4 {
             app.update();
@@ -504,9 +544,9 @@ mod tests {
             line_of(&mut app, ThrottleKind::Climb),
             ("Climb 1,600 km/s".to_string(), Visibility::Visible)
         );
-        // A change shows on the very next frame, not at the next tick.
+        // A stop shows at the next refresh.
+        *app.world_mut().resource_mut::<MeasuredSpeeds>() = MeasuredSpeeds::default();
         app.update();
-        app.world_mut().resource_mut::<Throttles>().set(0.0, 0.0);
         app.update();
         assert_eq!(line_of(&mut app, ThrottleKind::Cruise).0, "Cruise stopped");
         assert_eq!(line_of(&mut app, ThrottleKind::Climb).0, "Climb stopped");
@@ -517,20 +557,69 @@ mod tests {
         assert_eq!(line_of(&mut app, ThrottleKind::Climb).1, Visibility::Hidden);
     }
 
-    /// Design: the readout updates twice a second and when a throttle changes; the speeds
-    /// changing every frame (the fly's height moving) must not rewrite it every frame.
+    /// The chevrons point the way the fly is measured to move, whatever moves it (here the
+    /// globe's fly, moved as navigation's dive and emergence move it), and hide when it stops.
+    #[test]
+    fn the_chevron_follows_the_measured_direction() {
+        use crate::globe_flight::GlobeFlightState;
+        use bevy::math::DQuat;
+
+        let mut app = hud_app();
+        app.add_plugins(crate::ui::measured_speed::MeasuredSpeedPlugin);
+        app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
+        let up = Some(Rot2::degrees(UP_DEGREES));
+        let down = Some(Rot2::degrees(DOWN_DEGREES));
+        // Per second: (km of altitude, radians along the heading) and each chevron's state.
+        let cases = [
+            ((40.0, 0.0), None, up),
+            ((-120.0, 0.0), None, down),
+            ((0.0, 0.0), None, None),
+            ((0.0, 0.05), up, None),
+            ((0.0, -0.02), down, None),
+            ((15.0, -0.02), down, up),
+        ];
+        let dt = 0.25; // `hud_app`'s frame
+        for ((km_per_s, rad_per_s), want_cruise, want_climb) in cases {
+            for _ in 0..4 {
+                let mut flight = app.world_mut().resource_mut::<GlobeFlightState>();
+                let f = &mut flight.0;
+                let turn =
+                    DQuat::from_axis_angle(f.dir.cross(f.heading).normalize(), rad_per_s * dt);
+                f.dir = (turn * f.dir).normalize();
+                f.heading = (turn * f.heading).normalize();
+                f.altitude_km += km_per_s * dt;
+                app.update();
+            }
+            for (kind, want) in [
+                (ThrottleKind::Cruise, want_cruise),
+                (ThrottleKind::Climb, want_climb),
+            ] {
+                let (rotation, visibility) = chevron_of(&mut app, kind);
+                let case = (km_per_s, rad_per_s);
+                match want {
+                    Some(turn) => {
+                        assert_eq!(rotation, turn, "{kind:?} at {case:?}");
+                        assert_ne!(visibility, Visibility::Hidden, "{kind:?} at {case:?}");
+                    }
+                    None => assert_eq!(visibility, Visibility::Hidden, "{kind:?} at {case:?}"),
+                }
+            }
+        }
+    }
+
+    /// Design: the readout updates twice a second; the speeds changing every frame must not
+    /// rewrite it every frame.
     #[test]
     fn changing_speeds_alone_do_not_rewrite_the_lines_every_frame() {
         let mut app = hud_app();
         app.world_mut().resource_mut::<FlyAltitude>().0 = Some(Altitude::Kilometres(5_000.0));
-        app.world_mut().resource_mut::<Throttles>().set(1.0, 0.0);
         for _ in 0..4 {
             app.update();
         }
         // 250 ms frames, a 500 ms refresh: one frame in two is a tick.
         let mut shown = Vec::new();
         for frame in 0..8 {
-            app.world_mut().resource_mut::<ThrottleSpeeds>().cruise_mps =
+            app.world_mut().resource_mut::<MeasuredSpeeds>().cruise_mps =
                 100.0 * (frame + 1) as f64;
             app.update();
             shown.push(line_of(&mut app, ThrottleKind::Cruise).0);

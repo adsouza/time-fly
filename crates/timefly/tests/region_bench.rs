@@ -551,8 +551,61 @@ fn low_bench_app(config: RegionBenchConfig) -> App {
         .init_asset::<PlantMaterial>()
         .init_asset::<ScatterMaterial>();
     add_headless_plant_systems(&mut app);
-    app.add_systems(PostUpdate, plant_view_at_the_fly.before(PlantTileSystems));
+    app.add_systems(PostUpdate, plant_view_at_the_fly.before(PlantTileSystems))
+        .init_resource::<PlantHold>()
+        .add_systems(Last, hold_the_clock_for_plants);
     app
+}
+
+/// The longest the clock is held for one region's plants (wall time), so a region whose
+/// tiles never settle still runs to its summary.
+const PLANT_HOLD_LIMIT: Duration = Duration::from_secs(60);
+
+/// [`hold_the_clock_for_plants`]'s state: the region it last saw, when its tiles started being
+/// placed, and whether they are done.
+#[derive(Resource, Default)]
+struct PlantHold {
+    grid: Option<usize>,
+    since: Option<Instant>,
+    done: bool,
+}
+
+/// Stops the fixed-step clock while a newly entered region's first plant tiles are being placed:
+/// from the first tile in flight or placed until [`PlantTiles::settled`] with none in flight, at
+/// most [`PLANT_HOLD_LIMIT`] of wall time. (`settled` alone is true before any tile is needed, so
+/// it cannot start the hold; a region that never needs a tile is never held.) The bench's clock
+/// is fixed-step but the tiles are placed by wall-time jobs on the shared pool, so on a slow or
+/// loaded runner the settle and the whole path could pass before a tile landed (CI's bench job,
+/// 2026-12-01: `tiles shown peak 0`). A real-time run gives the jobs that time, so this makes the
+/// test behave like one; the bench itself is unchanged.
+fn hold_the_clock_for_plants(
+    region: Option<Res<timefly::region::ActiveRegion>>,
+    tiles: Option<Res<timefly::plants::PlantTiles>>,
+    mut hold: ResMut<PlantHold>,
+    mut strategy: ResMut<TimeUpdateStrategy>,
+) {
+    let grid = region.map(|r| std::sync::Arc::as_ptr(&r.grid) as usize);
+    if grid != hold.grid {
+        *hold = PlantHold { grid, ..default() };
+    }
+    let working = tiles
+        .as_ref()
+        .is_some_and(|t| t.in_flight() > 0 || t.placed().next().is_some());
+    if grid.is_some() && !hold.done && (hold.since.is_some() || working) {
+        let since = *hold.since.get_or_insert_with(Instant::now);
+        let settled = tiles
+            .as_ref()
+            .is_some_and(|t| t.settled() && t.in_flight() == 0);
+        hold.done = settled || since.elapsed() >= PLANT_HOLD_LIMIT;
+    }
+    let step = if hold.since.is_some() && !hold.done {
+        Duration::ZERO
+    } else {
+        STEP
+    };
+    if !matches!(*strategy, TimeUpdateStrategy::ManualDuration(d) if d == step) {
+        *strategy = TimeUpdateStrategy::ManualDuration(step);
+    }
 }
 
 /// The plants' view at the fly while a region is up (the headless app has no terrain scene).
@@ -710,6 +763,52 @@ fn a_low_flight_report_has_a_plants_line() {
         summary.contains("\nregions: single (62, 27 at 0 years), low-flight\n"),
         "{summary}"
     );
+}
+
+/// The plants line still shows plants when the shared compute pool is busy while the region's
+/// plants are placed (CI's bench job, 2026-12-01, `tiles shown peak 0`): the bench's clock is
+/// fixed-step while the plant tiles are placed by wall-time jobs, so a slow or loaded runner can
+/// fly the whole path before a tile lands. Here every pool thread is held for [`BUSY_POOL`] of
+/// wall time from the moment the region is entered (holding it earlier would hold the region's
+/// own generation too, which the bench waits for); [`low_bench_app`] holds the bench's clock
+/// until the region's tiles have settled, as a real-time run would. Ignored because it saturates
+/// the pool the other tests in this binary share: `cargo test -p timefly --test region_bench --
+/// --ignored --exact the_plants_line_survives_a_busy_compute_pool`.
+#[test]
+#[ignore = "saturates the shared compute pool; run alone"]
+fn the_plants_line_survives_a_busy_compute_pool() {
+    use bevy::tasks::AsyncComputeTaskPool;
+    use timefly::region::RegionEntered;
+    const BUSY_POOL: Duration = Duration::from_secs(8);
+    fn busy_pool_on_entry(mut entered: MessageReader<RegionEntered>, mut done: Local<bool>) {
+        if entered.read().count() > 0 && !*done {
+            *done = true;
+            let pool = AsyncComputeTaskPool::get();
+            for _ in 0..pool.thread_num() {
+                pool.spawn(async { std::thread::sleep(BUSY_POOL) }).detach();
+            }
+        }
+    }
+    let boreal = LOW_FLIGHT_REGIONS[0];
+    let mut config = RegionBenchConfig::low_flight_single(60, true, boreal.arg);
+    config.path_secs = 6.0;
+    config.timeout_secs = 1.0e6;
+    let mut app = low_bench_app(config);
+    app.add_systems(Last, busy_pool_on_entry);
+    let (_, _) = run_to_summary(&mut app, "the_plants_line_survives_a_busy_compute_pool");
+    let bench = app.world().resource::<RegionBench>();
+    let line = bench.reports()[0]
+        .lines()
+        .find(|l| l.starts_with("plants ("))
+        .expect("a plants line")
+        .to_string();
+    let peak: u32 = line
+        .split("tiles shown peak ")
+        .nth(1)
+        .and_then(|r| r.split(';').next())
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or_else(|| panic!("{line}"));
+    assert!(peak > 0, "{line}");
 }
 
 /// Every bench region, generated from the real bake at full resolution: wherever the bench path

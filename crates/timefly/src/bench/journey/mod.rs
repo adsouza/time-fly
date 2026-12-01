@@ -15,7 +15,9 @@
 //!    north for the Andes, Pangaea and the Grand Canyon, west for Mt Fuji, east for the headless
 //!    tests' Alps). The fly emerges at 230 km,
 //!    above `HOP_ALTITUDE_M`, where a hop's lift would do nothing; so before the first hop it
-//!    holds the descent alone, straight down in place (about 21 s at the 10 km/s cap), to
+//!    holds the descent alone, straight down in place at the fastest descent throttle (−4x, so
+//!    up to 40 km/s, tapering to −1x over the last 7.5 km so a 250 ms frame cannot end under
+//!    the speed cap's height: about 5.6 s; at 1x it was about 21 s), to
 //!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds the forward cruise to the
 //!    edge, still at the speed cap, so the preload's lead is the worst case. The neighbour
 //!    preloads, the lift raises the fly to the cloud bank and the cloud gathers, the fly holds in
@@ -71,7 +73,7 @@
 //! journey memory cycles are judged at the end. `--keep-going` flies every journey.
 //!
 //! A stage that does not finish within [`STAGE_TIMEOUT_SECS`] (the longest, the region's, is
-//! about 21 s of descent, 15 s and 25 s of flight and two holds: about 65 s natively), a dive that comes back out over
+//! about 5 s of descent, 15 s and 25 s of flight and two holds: about 50 s natively), a dive that comes back out over
 //! the globe, or a hop that turns back fails the run with the reason. On native the run exits
 //! after the summary: 0 on PASS, `FAILED_RESULT_EXIT_CODE` on FAIL, as the other benches.
 
@@ -98,11 +100,12 @@ use super::{
     stopped_early_lines,
 };
 use crate::args::RegionArg;
+use crate::bench::banner::{DetailQuery, MainQuery, spawn_bench_banner, write_banner};
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
-use crate::flight_input::{FlightAxes, FlightInputSystems, FlightIntent};
-use crate::fly_camera::FlyState;
+use crate::flight_input::{CLIMB_RANGE, FlightAxes, FlightInputSystems, FlightIntent};
+use crate::fly_camera::{FlyState, MAX_SPEED_MPS};
 use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
@@ -576,10 +579,24 @@ pub fn globe_axes(flight: &GlobeFlight, target: DVec3) -> FlightAxes {
     axes
 }
 
+/// The descent's throttle (a negative `y` axis) at `agl_m` above the ground, above
+/// [`CRUISE_AGL_M`]: [`CLIMB_RANGE`]'s fastest −4x (the 10 km/s cap is on the 1x speed, so up to
+/// 40 km/s) far above it, tapering to −1x over the last stretch. One frame can be as long as
+/// Bevy's 250 ms cap on `Time`, which at −4x drops 10 km: from just above the cruise height that
+/// would end under the speed cap's height (`MAX_SPEED_MPS / SPEED_PER_M_AGL`, 12.5 km), where
+/// the fly-out would run slower than designed. The multiple is the distance to the cruise height
+/// over a quarter second of the cap's speed, between 1 and 4, so a frame ends at most 2.5 km
+/// under the cruise height and the overshoot stays above the cap's height.
+fn descent_throttle(agl_m: f32) -> f32 {
+    let multiple = ((agl_m - CRUISE_AGL_M) / (MAX_SPEED_MPS * 0.25)).clamp(1.0, -CLIMB_RANGE.0);
+    -multiple
+}
+
 /// The axes flying the region's fly, heading `yaw`, `agl_m` above the ground, in `phase`, on a
 /// route heading `want` (a yaw):
-/// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend in place, turning toward
-///   `want` meanwhile;
+/// - flying, not yet `cruising` and above [`CRUISE_AGL_M`]: descend in place at the fastest
+///   descent throttle ([`descent_throttle`]: −4x, tapering to −1x near [`CRUISE_AGL_M`]),
+///   turning toward `want` meanwhile;
 /// - flying otherwise: turn to face `want` and fly forward within [`YAW_TOLERANCE_DEG`] of it
 ///   (once cruising, a valley that puts the fly higher above the ground does not stop it);
 /// - through a hop, forward alone (a turn could point the wish back in, which ends a hop from
@@ -595,7 +612,6 @@ pub fn region_axes(
     want: f32,
 ) -> FlightAxes {
     let forward = Vec3::new(0.0, 0.0, -1.0);
-    let down = Vec3::new(0.0, -1.0, 0.0);
     match phase {
         NavPhase::Hopping { .. } => FlightAxes {
             move_local: forward,
@@ -610,7 +626,7 @@ pub fn region_axes(
                 axes.turn = if err > 0.0 { -1.0 } else { 1.0 };
             }
             if !cruising && agl_m > CRUISE_AGL_M {
-                axes.move_local = down;
+                axes.move_local = Vec3::new(0.0, descent_throttle(agl_m), 0.0);
             } else if err.abs() <= YAW_TOLERANCE_DEG.to_radians() {
                 axes.move_local = forward;
             }
@@ -1170,6 +1186,70 @@ impl JourneyBench {
     }
 }
 
+/// The banner's lines for a journey bench at `stage` (owner request, after a Firefox run ended
+/// with its result in the log and nothing on screen): the journey (`Andes · journey 1 of 5`) and
+/// the phase of it being flown, or `Waiting for the globe` before the first, or the result at
+/// the end (an early stop ends on `FAIL` too: [`finish`] writes `passed` then as well).
+fn journey_banner_lines(
+    stage: Stage,
+    routes: &[JourneyRoute],
+    journeys: &[usize],
+    passed: Option<bool>,
+) -> (String, Option<String>) {
+    let phase = match stage {
+        Stage::WaitingForGlobe | Stage::Settling { .. } => {
+            return ("Waiting for the globe".to_string(), None);
+        }
+        Stage::Done => {
+            let word = if passed == Some(true) { "PASS" } else { "FAIL" };
+            return (format!("Journey bench finished: {word}"), None);
+        }
+        Stage::Approach { .. } => "Globe flight".to_string(),
+        Stage::Dive { .. } => "Dive".to_string(),
+        // The leg after each hop: before the first it flies out along the heading.
+        Stage::Region { hops: 0, .. } => "Flying out".to_string(),
+        Stage::Region { hops, .. } => format!("Hop {hops}"),
+        Stage::Climb { .. } => "Climbing out".to_string(),
+        Stage::Resting { .. } => "Back on the globe".to_string(),
+    };
+    let cycle = stage.cycle().expect("a journey stage") as usize;
+    (
+        format!(
+            "{} · journey {} of {}",
+            routes[journeys[cycle]].region.name,
+            cycle + 1,
+            journeys.len()
+        ),
+        Some(phase),
+    )
+}
+
+/// Spawns the banner (the bench plugin only).
+fn spawn_journey_banner(mut commands: Commands) {
+    spawn_bench_banner(&mut commands, "Journey bench banner");
+}
+
+/// Writes the banner's text when what it shows changes.
+fn update_journey_banner(
+    bench: Res<JourneyBench>,
+    mut shown: Local<Option<(String, Option<String>)>>,
+    mut main: MainQuery,
+    mut detail: DetailQuery,
+) {
+    let lines = journey_banner_lines(
+        bench.stage,
+        &bench.config.routes,
+        &bench.config.journeys,
+        bench.passed,
+    );
+    if shown.as_ref() == Some(&lines) {
+        return;
+    }
+    write_banner(&lines.0, lines.1.as_deref(), &mut main, &mut detail);
+    info!(banner = lines.0, "journey bench banner");
+    *shown = Some(lines);
+}
+
 pub struct JourneyBenchPlugin(pub JourneyBenchConfig);
 
 impl Plugin for JourneyBenchPlugin {
@@ -1179,7 +1259,14 @@ impl Plugin for JourneyBenchPlugin {
             .add_message::<HydroPassFinished>()
             .init_resource::<GpuBenchmarkScope>()
             .add_message::<GpuFrameMeasured>()
-            .add_systems(Update, measure_journey.after(NavigationSystems));
+            .add_systems(Startup, spawn_journey_banner)
+            .add_systems(
+                Update,
+                (
+                    measure_journey.after(NavigationSystems),
+                    update_journey_banner.after(measure_journey),
+                ),
+            );
         add_journey_driver(app);
         trace::add_trace(app);
     }

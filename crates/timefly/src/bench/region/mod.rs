@@ -83,6 +83,7 @@ use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::GlobeTime;
+use crate::ui::measured_speed::FlyPlacements;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::GlobeFlight;
@@ -906,6 +907,7 @@ struct Controls<'w> {
     time: Option<ResMut<'w, GlobeTime>>,
     fly: Option<ResMut<'w, FlyState>>,
     flight: Option<ResMut<'w, GlobeFlightState>>,
+    placements: Option<ResMut<'w, FlyPlacements>>,
     requests: MessageWriter<'w, RegionRequested>,
     leave: MessageWriter<'w, RegionLeft>,
     exit: MessageWriter<'w, AppExit>,
@@ -1150,6 +1152,9 @@ fn drive_region_bench(
             since,
             from,
         } => {
+            // The first frame lifts the globe fly (up to thousands of km) to the pan altitude:
+            // a placement, so the HUD's meter skips it instead of reading a speed.
+            let first = bench.runs[region].pan_ms.is_empty();
             bench.runs[region].pan_ms.push(frame_ms);
             let to = (
                 bench.config.regions[region].arg.lat_deg,
@@ -1160,6 +1165,9 @@ fn drive_region_bench(
                 let next = pan_globe(from, to, PAN_ALTITUDE_KM, t);
                 if flight.0 != next {
                     flight.0 = next;
+                    if first && let Some(placements) = controls.placements.as_mut() {
+                        placements.record();
+                    }
                 }
             }
             if t >= PAN_SECS {
@@ -1299,6 +1307,9 @@ fn poise(bench: &RegionBench, game: &Game, controls: &mut Controls) {
     let start = low.at(0.0, |x, z| flight_surface_m(&active.grid, &settings, x, z));
     if **fly != start {
         **fly = start;
+        if let Some(placements) = controls.placements.as_mut() {
+            placements.record();
+        }
     }
 }
 
@@ -2154,6 +2165,47 @@ mod tests {
         let bench = app.world().resource::<RegionBench>();
         assert_eq!(bench.runs[0].gpu_ms, [7.0]);
         assert_eq!(bench.runs[1].gpu_ms, [5.0]);
+    }
+
+    #[test]
+    fn the_pan_records_a_placement_on_its_first_frame_only() {
+        use std::time::Duration;
+        let mut app = App::new();
+        let config = RegionBenchConfig::new(60, false);
+        let mut bench = RegionBench::new(config);
+        bench.stage = Stage::Panning {
+            region: 1,
+            since: 0.0,
+            from: (0.0, 0.0),
+        };
+        app.insert_resource(bench)
+            .init_resource::<Time<Real>>()
+            .init_resource::<GpuBenchmarkScope>()
+            .init_resource::<FlyPlacements>()
+            // The globe's fly starts at the first region's low altitude, not the pan's.
+            .insert_resource(GlobeFlightState(GlobeFlight::start(0.0, 0.0)))
+            .add_message::<RegionGenerated>()
+            .add_message::<HydroPassFinished>()
+            .add_message::<GpuFrameMeasured>()
+            .add_message::<RegionRequested>()
+            .add_message::<RegionLeft>()
+            .add_message::<PlantsChanged>()
+            .add_systems(Update, drive_region_bench);
+        let frame = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(Duration::from_millis(100));
+            app.update();
+            app.world().resource::<FlyPlacements>().0
+        };
+        // The pan's first frame lifts the globe fly to the pan altitude: a placement, so the
+        // HUD's meter skips that frame instead of reading the jump as a speed.
+        assert_eq!(frame(&mut app), 1);
+        let lifted = app.world().resource::<GlobeFlightState>().0.altitude_km;
+        assert_eq!(lifted, PAN_ALTITUDE_KM);
+        // The frames after it are real motion along the pan, not placements.
+        assert_eq!(frame(&mut app), 1);
+        assert_eq!(frame(&mut app), 1);
     }
 
     #[test]

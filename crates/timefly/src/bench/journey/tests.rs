@@ -6,7 +6,7 @@ use timefly_core::flight::globe::{GlobeFlight, globe_fly_step};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 use super::*;
-use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, fly_speed, fly_step};
+use crate::fly_camera::{FlyInput, FlyState, MAX_SPEED_MPS, SPEED_PER_M_AGL, fly_speed, fly_step};
 use crate::globe_flight::globe_input;
 use crate::region::navigate::{HopEdge, World};
 
@@ -25,6 +25,8 @@ fn axes(move_local: Vec3, turn: f32) -> FlightAxes {
 
 const FORWARD: Vec3 = Vec3::new(0.0, 0.0, -1.0);
 const DOWN: Vec3 = Vec3::new(0.0, -1.0, 0.0);
+/// The descent throttle's fastest setting, as the region's descent holds it.
+const FASTEST_DOWN: Vec3 = Vec3::new(0.0, CLIMB_RANGE.0, 0.0);
 
 fn hopping(swapped: bool, turned_back: bool, lift: f32) -> NavPhase {
     NavPhase::Hopping {
@@ -285,15 +287,17 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
                 };
                 fly = fly_step(fly, input, flat, &[]);
             }
-            // Down from 230 km in about 21 s, at the 10 km/s cap all the way.
+            // Down from 230 km in about 5 s, at the fastest descent throttle (4 x the 10 km/s cap).
             let cruise_at = cruise_at.unwrap_or_else(|| panic!("{yaw} at {fps} fps never cruised"));
-            assert!(cruise_at < 23.0, "{yaw} at {fps} fps: {cruise_at} s");
+            assert!(cruise_at < 7.0, "{yaw} at {fps} fps: {cruise_at} s");
             // At the east edge, near the middle of it, facing east, at the cruise height: under
             // the hop's lift, and still at the speed cap.
             let p = fly.pos_m.as_vec3();
             assert!(p.x >= 149_000.0, "{yaw} at {fps} fps: {p}");
+            // (The descent can pass `CRUISE_AGL_M` by up to one frame's step before it flies out.)
+            let overshoot = 4.0 * MAX_SPEED_MPS / fps;
             assert!(
-                (CRUISE_AGL_M - 500.0..=CRUISE_AGL_M).contains(&p.y),
+                (CRUISE_AGL_M - overshoot - 1.0..=CRUISE_AGL_M).contains(&p.y),
                 "{yaw} at {fps} fps: {p}"
             );
             assert!(p.y < HOP_ALTITUDE_M as f32);
@@ -322,8 +326,8 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
     // Facing east: above the cruise it descends, without flying; once cruising, a valley that
     // puts it higher above the ground does not stop it.
     assert_eq!(
-        region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, false, EAST_YAW),
-        axes(DOWN, 0.0)
+        region_axes(&NavPhase::Flying, EAST_YAW, 100_000.0, false, EAST_YAW),
+        axes(FASTEST_DOWN, 0.0)
     );
     assert_eq!(
         region_axes(&NavPhase::Flying, EAST_YAW, 25_000.0, true, EAST_YAW),
@@ -350,6 +354,140 @@ fn the_region_axes_descend_in_place_then_turn_east_and_fly_out_steadily() {
             FlightAxes::default(),
             "{phase:?}"
         );
+    }
+}
+
+#[test]
+fn the_descent_tapers_to_the_slowest_multiple_at_the_cruise_height() {
+    let at = |agl: f32| {
+        region_axes(&NavPhase::Flying, EAST_YAW, agl, false, EAST_YAW)
+            .move_local
+            .y
+    };
+    assert_eq!(at(CRUISE_AGL_M + 1.0), -1.0);
+    assert_eq!(at(CRUISE_AGL_M + 5_000.0), -2.0);
+    assert_eq!(at(CRUISE_AGL_M + 10_000.0), CLIMB_RANGE.0);
+}
+
+#[test]
+fn the_descent_into_the_region_is_the_fastest_throttle() {
+    for yaw in [0.0, 1.0, EAST_YAW, -2.5] {
+        let k = region_axes(&NavPhase::Flying, yaw, 100_000.0, false, EAST_YAW);
+        assert_eq!(k.move_local.y, CLIMB_RANGE.0, "{yaw}");
+        assert_eq!((k.move_local.x, k.move_local.z), (0.0, 0.0), "{yaw}");
+        // The turn toward the heading still happens meanwhile.
+        let off = (EAST_YAW - yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+            - std::f32::consts::PI;
+        if off.abs().to_degrees() > TURN_DEADBAND_DEG as f32 {
+            assert_eq!(k.turn, if off > 0.0 { -1.0 } else { 1.0 }, "{yaw}");
+        } else {
+            assert_eq!(k.turn, 0.0, "{yaw}");
+        }
+    }
+}
+
+/// Steps the real `fly_step` down from the emerge height at `fps`; returns the seconds taken.
+fn descent_seconds(fps: f32) -> f32 {
+    // The cap on the 1x speed is before the throttle's multiple: 4 x 10 km/s down.
+    let flat = |_: f64, _: f64| 0.0;
+    let mut fly = FlyState {
+        pos_m: DVec3::new(0.0, REGION_EMERGE_TO_M, 0.0),
+        yaw: EAST_YAW,
+        ..default()
+    };
+    let mut frames = 0;
+    let mut cruising = false;
+    while !cruising {
+        let k = region_axes(
+            &NavPhase::Flying,
+            fly.yaw,
+            fly.pos_m.y as f32,
+            false,
+            EAST_YAW,
+        );
+        let before = fly.pos_m.y;
+        let input = FlyInput {
+            move_local: k.move_local,
+            turn: k.turn,
+            dt_s: 1.0 / fps,
+            confined: true,
+            ..default()
+        };
+        fly = fly_step(fly, input, flat, &[]);
+        frames += 1;
+        assert!(frames < 600, "never reached the cruise height");
+        // No frame drops further than the fastest throttle's step, and never below the floor.
+        assert!(before - fly.pos_m.y <= f64::from(4.0 * MAX_SPEED_MPS / fps) + 0.5);
+        assert!(fly.pos_m.y > 0.0);
+        cruising = fly.pos_m.y as f32 <= CRUISE_AGL_M;
+    }
+    let seconds = frames as f32 / fps;
+    println!("descent from {REGION_EMERGE_TO_M} m to the cruise height at {fps} fps: {seconds} s");
+    assert!(seconds <= 7.0, "{seconds} s");
+    let overshoot = CRUISE_AGL_M - fly.pos_m.y as f32;
+    assert!(
+        overshoot <= 4.0 * MAX_SPEED_MPS / fps,
+        "{overshoot} m under"
+    );
+    seconds
+}
+
+#[test]
+fn the_descent_never_ends_a_frame_below_the_speed_cap_height() {
+    // `fly_speed` is capped at `MAX_SPEED_MPS` above this height; below it the fly-out would be
+    // slower than the worst case the module promises (the preload's lead).
+    let cap_height = MAX_SPEED_MPS / SPEED_PER_M_AGL;
+    let flat = |_: f64, _: f64| 0.0;
+    // 0.25 s is Bevy's cap on one frame's `Time` delta; 30 fps is the web's pacing.
+    for dt in [0.25_f32, 0.19, 1.0 / 30.0, 1.0 / 60.0] {
+        let starts = (0..=100)
+            .map(|i| CRUISE_AGL_M + 1.0 + 100.0 * i as f32)
+            .chain([40_000.0, 100_000.0, REGION_EMERGE_TO_M as f32]);
+        for start in starts {
+            let mut fly = FlyState {
+                pos_m: DVec3::new(0.0, f64::from(start), 0.0),
+                yaw: EAST_YAW,
+                ..default()
+            };
+            let mut cruising = false;
+            for _ in 0..2_000 {
+                if cruising {
+                    break;
+                }
+                let k = region_axes(
+                    &NavPhase::Flying,
+                    fly.yaw,
+                    fly.pos_m.y as f32,
+                    false,
+                    EAST_YAW,
+                );
+                let input = FlyInput {
+                    move_local: k.move_local,
+                    turn: k.turn,
+                    dt_s: dt,
+                    confined: true,
+                    ..default()
+                };
+                fly = fly_step(fly, input, flat, &[]);
+                assert!(
+                    fly.pos_m.y as f32 >= cap_height,
+                    "dt {dt} from {start} m ended a frame at {} m (cap height {cap_height})",
+                    fly.pos_m.y
+                );
+                cruising = fly.pos_m.y as f32 <= CRUISE_AGL_M;
+            }
+            assert!(
+                cruising,
+                "dt {dt} from {start} m never reached the cruise height"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_fly_descends_from_the_emerge_height_to_the_cruise_in_a_few_seconds() {
+    for fps in [60.0, 30.0] {
+        descent_seconds(fps);
     }
 }
 
@@ -1494,4 +1632,155 @@ fn a_stage_with_no_script_overrides_stray_device_movement() {
         app.world().resource::<FlightIntent>().movement,
         FlightAxes::default()
     );
+}
+
+fn banner_of(stage: Stage, passed: Option<bool>) -> (String, Option<String>) {
+    let config = JourneyBenchConfig::new(60, false);
+    journey_banner_lines(stage, &config.routes, &config.journeys, passed)
+}
+
+#[test]
+fn the_banner_names_each_stage() {
+    let region = |hops| Stage::Region {
+        cycle: 0,
+        hops,
+        since: 0.0,
+        cruising: true,
+    };
+    let headline = "Andes · journey 1 of 5".to_string();
+    let with = |phase: &str| (headline.clone(), Some(phase.to_string()));
+    let waiting = ("Waiting for the globe".to_string(), None);
+    assert_eq!(banner_of(Stage::WaitingForGlobe, None), waiting);
+    assert_eq!(banner_of(Stage::Settling { since: 0.0 }, None), waiting);
+    assert_eq!(
+        banner_of(
+            Stage::Approach {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Globe flight")
+    );
+    assert_eq!(
+        banner_of(
+            Stage::Dive {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Dive")
+    );
+    assert_eq!(banner_of(region(0), None), with("Flying out"));
+    assert_eq!(banner_of(region(1), None), with("Hop 1"));
+    assert_eq!(banner_of(region(2), None), with("Hop 2"));
+    assert_eq!(
+        banner_of(
+            Stage::Climb {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Climbing out")
+    );
+    assert_eq!(
+        banner_of(
+            Stage::Resting {
+                cycle: 0,
+                since: 0.0
+            },
+            None
+        ),
+        with("Back on the globe")
+    );
+    // The later journeys name their own route and number: Andes again is the fifth.
+    let fifth = banner_of(
+        Stage::Dive {
+            cycle: 4,
+            since: 0.0,
+        },
+        None,
+    );
+    assert_eq!(fifth.0, "Andes · journey 5 of 5");
+    let second = banner_of(
+        Stage::Dive {
+            cycle: 1,
+            since: 0.0,
+        },
+        None,
+    );
+    assert_eq!(second.0, "Pangaea interior · journey 2 of 5");
+}
+
+#[test]
+fn the_finished_banner_says_the_result() {
+    assert_eq!(
+        banner_of(Stage::Done, Some(true)),
+        ("Journey bench finished: PASS".to_string(), None)
+    );
+    assert_eq!(
+        banner_of(Stage::Done, Some(false)),
+        ("Journey bench finished: FAIL".to_string(), None)
+    );
+}
+
+#[test]
+fn an_early_stop_ends_on_fail() {
+    // A failed hold stops the run at its first journey; the bench then finishes with the
+    // verdict false, and the banner must say so rather than keep naming the journey.
+    let config = JourneyBenchConfig::new(60, false);
+    let mut bench = JourneyBench::new(config.clone());
+    bench.start_hold(Transition::Hop(1), 0);
+    bench.holds[0].clock.observe(10.0, 1.0);
+    bench.holds[0].clock.observe(13.5, 0.5);
+    let gate = failed_journey_gate(&bench, false).expect("the hold fails");
+    bench.stopped = Some(EarlyStop { stops_run: 1, gate });
+    bench.stage = Stage::Done;
+    bench.passed = Some(false);
+    assert_eq!(
+        journey_banner_lines(bench.stage, &config.routes, &config.journeys, bench.passed),
+        ("Journey bench finished: FAIL".to_string(), None)
+    );
+    // A finished run whose verdict was never written still does not read as a pass.
+    assert_eq!(
+        banner_of(Stage::Done, None).0,
+        "Journey bench finished: FAIL"
+    );
+}
+
+#[test]
+fn the_journey_banner_shows_in_the_app() {
+    use crate::bench::banner::{BenchBannerDetail, BenchBannerText};
+    let mut app = App::new();
+    // The plugin's own systems need the whole game; its banner systems need only the bench (the
+    // integration test `journey_bench.rs` checks the banner on the plugin's real run).
+    app.insert_resource(JourneyBench::new(JourneyBenchConfig::new(60, false)))
+        .add_systems(Startup, spawn_journey_banner)
+        .add_systems(Update, update_journey_banner);
+    app.update();
+    let headline = |app: &mut App| {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<BenchBannerText>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    };
+    assert_eq!(headline(&mut app), "Waiting for the globe");
+    {
+        let mut bench = app.world_mut().resource_mut::<JourneyBench>();
+        bench.stage = Stage::Done;
+        bench.passed = Some(true);
+    }
+    app.update();
+    assert_eq!(headline(&mut app), "Journey bench finished: PASS");
+    let world = app.world_mut();
+    let (text, node) = world
+        .query_filtered::<(&Text, &Node), With<BenchBannerDetail>>()
+        .single(world)
+        .unwrap();
+    assert_eq!((text.0.as_str(), node.display), ("", Display::None));
 }

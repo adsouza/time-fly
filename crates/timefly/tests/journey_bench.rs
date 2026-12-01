@@ -20,6 +20,7 @@ use bevy::math::DVec3;
 use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
+use timefly::bench::banner::BenchBannerText;
 use timefly::bench::journey::{
     ALPS_ROUTE, CRUISE_AGL_M, Crossing, HOLD_LIMIT_HEADLESS_MS, JourneyBench, JourneyBenchConfig,
     JourneyBenchPlugin, JourneyRoute, WEST_YAW,
@@ -156,6 +157,16 @@ fn a_journey_run_reaches_the_summary() {
     );
     // The script ran to its end: no stage failed or timed out.
     assert!(!summary.contains("result: FAIL ("), "{summary}");
+    // The banner says the same result as the summary's last line.
+    let word = if summary.contains("\nresult: PASS") {
+        "PASS"
+    } else {
+        "FAIL"
+    };
+    assert_eq!(
+        banner_headline(&mut app),
+        format!("Journey bench finished: {word}")
+    );
     for line in [
         "bake: manifest v2, sha256 ",
         "region: Alps (46.5, 10 at 0 years), 1 cycle of a dive, 2 hops and a climb",
@@ -332,6 +343,17 @@ fn a_route_set_flies_each_route_its_own_way_and_compares_like_with_like() {
 
 /// The Alps east, then the same route checked for a cube corner its first hop never comes near
 /// (a route check, gated), then the Alps again: the first failed gate is journey 2's first hop.
+/// The banner's headline.
+fn banner_headline(app: &mut App) -> String {
+    let world = app.world_mut();
+    world
+        .query_filtered::<&Text, With<BenchBannerText>>()
+        .single(world)
+        .expect("one banner")
+        .0
+        .clone()
+}
+
 fn failing_at_journey_2(keep_going: bool) -> JourneyBenchConfig {
     let corner = JourneyRoute {
         region: BenchRegion {
@@ -390,6 +412,8 @@ fn a_failed_gate_stops_the_journey_bench() {
         "{summary}"
     );
     assert_eq!(exit, vec![bench_exit(false)], "{summary}");
+    // The early stop ends on the banner too, not on journey 2's name.
+    assert_eq!(banner_headline(&mut app), "Journey bench finished: FAIL");
     app.update();
     assert!(exits(&mut app).is_empty());
 }

@@ -92,8 +92,7 @@ use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
 use crate::flight_input::{
-    FlightIntent, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, ThrottleSpeeds, Throttles,
-    add_flight_input,
+    FlightIntent, SCROLL_CLIMB_S_PER_LINE, ThrottleLimits, add_flight_input,
 };
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
@@ -759,7 +758,6 @@ impl Plugin for FlyCameraPlugin {
 }
 
 /// Applies flight intent while navigation gives the region fly control.
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn step_fly(
     nav: Option<Res<Navigation>>,
     region: Option<Res<ActiveRegion>>,
@@ -768,8 +766,6 @@ fn step_fly(
     near: Option<Res<NearObstacles>>,
     mut bumps: MessageWriter<FlyBumped>,
     mut limits: ResMut<ThrottleLimits>,
-    throttles: Res<Throttles>,
-    mut speeds: ResMut<ThrottleSpeeds>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.
     let controls = nav.as_ref().and_then(|n| n.phase.fly_controls());
@@ -825,15 +821,6 @@ fn step_fly(
     };
     if *limits != at {
         *limits = at;
-    }
-    // The speeds the throttles command at the height reached, for the HUD's readout.
-    let one = f64::from(fly_speed((q.y - ground(q.x, q.z)) as f32));
-    let now = ThrottleSpeeds {
-        cruise_mps: f64::from(throttles.cruise().abs()) * one,
-        climb_mps: f64::from(throttles.climb().abs()) * one,
-    };
-    if *speeds != now {
-        *speeds = now;
     }
 }
 
@@ -2731,32 +2718,157 @@ mod tests {
             (below, to.dot(cam.right().as_vec3()))
         }
 
-        #[test]
-        fn throttle_speeds_follow_the_height() {
-            use crate::flight_input::{ThrottleSpeeds, Throttles};
+        /// The region app flying (navigation hands the fly the controls), with the HUD column
+        /// and the speed meter.
+        use crate::flight_input::FlightAxes;
+
+        fn hud_app(grid: &Arc<RegionGrid>, fly: FlyState) -> App {
             use crate::region::navigate::NavPhase;
 
+            let mut app = app(grid, fly);
+            crate::ui::throttle::test_hud::add_hud(&mut app);
+            app.init_resource::<Navigation>();
+            app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
+            app
+        }
+
+        /// Writes `axes` into the flight intent each frame after the devices are gathered, as
+        /// the benches do, and sets `throttles` there too (so the throttles' own limits cannot
+        /// stop them before the HUD reads them).
+        fn script(app: &mut App, axes: FlightAxes, throttles: Option<(f32, f32)>) {
+            use crate::flight_input::{FlightInputSystems, Throttles};
+
+            app.add_systems(
+                Update,
+                (move |mut intent: ResMut<FlightIntent>, mut t: ResMut<Throttles>| {
+                    intent.movement = axes;
+                    if let Some((cruise, climb)) = throttles {
+                        t.set(cruise, climb);
+                    }
+                })
+                .after(FlightInputSystems::Gather)
+                .before(FlySystems::Step),
+            );
+        }
+
+        fn measured(app: &App) -> crate::ui::measured_speed::MeasuredSpeeds {
+            *app.world()
+                .resource::<crate::ui::measured_speed::MeasuredSpeeds>()
+        }
+
+        /// The anti-goal: a fly resting on the floor with the descent still set (throttle and
+        /// intent) reads `Climb stopped`, after reading its descent on the way down.
+        #[test]
+        fn a_descent_held_on_the_floor_reads_stopped() {
+            use crate::ui::throttle::{ThrottleKind, test_hud::hud_line};
+
             let grid = grid(|_, _| 0.0);
-            let mut speeds = Vec::new();
-            for agl in [100.0, 200.0] {
-                let mut start = FlyState::start(&grid);
-                start.pos_m.y = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0) + agl;
-                let mut app = app(&grid, start);
-                app.init_resource::<Navigation>();
-                app.world_mut().resource_mut::<Navigation>().phase = NavPhase::Flying;
-                app.world_mut().resource_mut::<Throttles>().set(1.0, -0.5);
+            let mut start = FlyState::start(&grid);
+            start.pos_m.y = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0) + 30.0;
+            let mut app = hud_app(&grid, start);
+            let descend = FlightAxes {
+                move_local: Vec3::new(0.0, -1.0, 0.0),
+                ..default()
+            };
+            script(&mut app, descend, Some((0.0, -1.0)));
+            // The descent slows with height (2 m/s at the least): down in about 4 s, then rest.
+            let mut descending = false;
+            for _ in 0..360 {
                 app.update();
-                let fly = *app.world().resource::<FlyState>();
-                let ground =
-                    flight_surface_m(&grid, &LodSettings::region(), fly.pos_m.x, fly.pos_m.z);
-                let one = f64::from(fly_speed((fly.pos_m.y - ground) as f32));
-                let got = *app.world().resource::<ThrottleSpeeds>();
-                assert_eq!(got.cruise_mps, one, "cruise 1 at {agl} m");
-                assert_eq!(got.climb_mps, 0.5 * one, "climb -1/2 at {agl} m");
-                speeds.push(got.cruise_mps);
+                descending |= measured(&app).climb_mps < -1.0;
             }
-            assert!(speeds[0] > 0.0);
-            assert!((speeds[1] / speeds[0] - 2.0).abs() < 0.05, "{speeds:?}");
+            let rested = app.world().resource::<FlyState>().pos_m;
+            app.update();
+            assert_eq!(
+                app.world().resource::<FlyState>().pos_m,
+                rested,
+                "on the floor"
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<crate::flight_input::Throttles>()
+                    .climb(),
+                -1.0
+            );
+            assert_eq!(hud_line(&mut app, ThrottleKind::Climb), "Climb stopped");
+            assert_eq!(hud_line(&mut app, ThrottleKind::Cruise), "Cruise stopped");
+            assert!(descending, "the descent read on the way down");
+        }
+
+        /// A bench's script writes the flight intent directly, never the throttles: the HUD
+        /// shows the speed it flies.
+        #[test]
+        fn a_bench_driven_move_shows_its_speed() {
+            use crate::ui::throttle::{ThrottleKind, test_hud::hud_line};
+
+            let grid = grid(|_, _| 0.0);
+            let mut start = FlyState::start(&grid);
+            start.pos_m.y = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0) + 100.0;
+            let mut app = hud_app(&grid, start);
+            let forward = FlightAxes {
+                move_local: Vec3::new(0.0, 0.0, -1.0),
+                ..default()
+            };
+            script(&mut app, forward, None);
+            for _ in 0..120 {
+                app.update();
+            }
+            let from = app.world().resource::<FlyState>().pos_m;
+            for _ in 0..60 {
+                app.update();
+            }
+            let to = app.world().resource::<FlyState>().pos_m;
+            let true_mps = (to - from).length() / (60.0 * STEP.as_secs_f64());
+            let got = measured(&app);
+            assert!(true_mps > 10.0, "{true_mps}");
+            assert!(
+                (got.cruise_mps - true_mps).abs() <= 0.01 * true_mps,
+                "{got:?} vs {true_mps}"
+            );
+            assert_ne!(hud_line(&mut app, ThrottleKind::Cruise), "Cruise stopped");
+            assert_eq!(hud_line(&mut app, ThrottleKind::Climb), "Climb stopped");
+        }
+
+        /// Scrolling down climbs, with every throttle stopped: the HUD shows the climb.
+        #[test]
+        fn a_scroll_climb_shows_its_speed() {
+            use bevy::input::mouse::{AccumulatedMouseScroll, MouseScrollUnit};
+
+            use crate::ui::throttle::{ThrottleKind, test_hud::hud_line};
+
+            let grid = grid(|_, _| 0.0);
+            let mut start = FlyState::start(&grid);
+            start.pos_m.y = flight_surface_m(&grid, &LodSettings::region(), 0.0, 0.0) + 100.0;
+            let mut app = hud_app(&grid, start);
+            // Without the input plugin the accumulated scroll stays as set: a line down every
+            // twelfth frame, five a second, a climb at 0.625 of the keys' full climb.
+            app.insert_resource(AccumulatedMouseScroll {
+                unit: MouseScrollUnit::Line,
+                delta: Vec2::new(0.0, -1.0 / 12.0),
+            });
+            let mut last = app.world().resource::<FlyState>().pos_m.y;
+            let mut true_mps = 0.0;
+            for _ in 0..60 {
+                app.update();
+                let y = app.world().resource::<FlyState>().pos_m.y;
+                true_mps = (y - last) / STEP.as_secs_f64();
+                last = y;
+            }
+            let got = measured(&app);
+            assert_eq!(
+                app.world()
+                    .resource::<crate::flight_input::Throttles>()
+                    .climb(),
+                0.0
+            );
+            assert!(true_mps > 1.0, "{true_mps}");
+            // The climb speeds up with height (50 % a second); the smoothing trails it by
+            // about 1 / (1 + 0.5 × 0.3).
+            assert!(
+                got.climb_mps > 0.8 * true_mps && got.climb_mps <= true_mps,
+                "{got:?} vs {true_mps}"
+            );
+            assert_ne!(hud_line(&mut app, ThrottleKind::Climb), "Climb stopped");
         }
 
         #[test]

@@ -12,7 +12,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - `Option` on a Mac, or `Ctrl` on Windows and Linux (in a browser too), with `↑` / `↓` sets the climb throttle the same way, from descending at 4x to climbing at 1x. Descend from the globe to enter a region, or climb from a region to return to the globe.
 - Hold a step key to repeat it. `Space` stops both throttles.
 - `←` / `→` turn the dragonfly, and `↑` / `↓` alone tilt the view. With `Shift` held, `←` / `→` fly sideways instead.
-- The readout above the compass shows the cruise and climb speeds, in m/s and km/s, with an arrow for the direction.
+- The readout above the compass shows how fast the dragonfly is actually moving forward and up or down, in m/s and km/s, with an arrow for the direction, whatever moves it: the throttles, the scroll wheel, a dive or a climb.
 - Drag with the left mouse button to turn the dragonfly and tilt the camera.
 - Scroll to descend or climb, over the globe and in a region alike.
 - `[` and `]` step to the next older or younger snapshot in time.
