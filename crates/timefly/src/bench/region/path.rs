@@ -36,7 +36,7 @@
 //! **climb** back to [`LOW_TOP_AGL_M`]. Its heights are over the flight surface the fly floors on
 //! (`flight_surface_m`: the drawn ground, `drawn_ground_m` at LOD 0 with its relief, or the
 //! water over it), exactly, and it moves at the fly's boosted cruise for its height
-//! ([`BOOST`] × [`fly_speed`]), as a player holding `Shift` + `W` would. The bench moves the fly
+//! ([`BOOST`] × [`fly_speed`]), as a player at the top cruise throttle would. The bench moves the fly
 //! toward the path's point each frame through `fly_step`'s sweep ([`follow_low_path`]), so it
 //! slides round a trunk or over a boulder and never passes through one.
 

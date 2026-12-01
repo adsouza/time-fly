@@ -174,8 +174,10 @@ low-flight bench lets it adapt and reports it.
 
 `flight_input` turns keyboard, mouse and touch input into one `FlightIntent` per frame, which both
 flight models and navigation read. Keys map in `flight_input::keyboard`, touch gestures in
-`flight_input::touch`, and a double-tap target in `flight_input::target`. Input over UI is ignored
-for flight.
+`flight_input::touch`, and a double-tap or double-click target in `flight_input::target`. The keys
+set two throttles (cruise and climb, `Throttles`), which keep their speed with no key held; the
+modes that take over the controls (a dive, a hop, a swap, a destination) stop them. Input over UI
+is ignored for flight.
 
 ### The globe
 

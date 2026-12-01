@@ -8,19 +8,19 @@
 //! and:
 //!
 //! 1. **Flies the globe** to above the route's region (within [`ARRIVE_DEG`]) with the turn keys
-//!    and `W` ([`globe_keys`]), then descends with `Q`, still steering in to within
+//!    and a forward cruise ([`globe_keys`]), then descends, still steering in to within
 //!    [`SETTLE_DEG`], until the dive commits at `DIVE_ALTITUDE_KM`. It lets go while the dive
 //!    waits in the cloud and the fly emerges.
 //! 2. **Descends, then flies out** along the route's heading in the region ([`region_keys`]:
 //!    north for the Andes, Pangaea and the Grand Canyon, west for Mt Fuji, east for the headless
 //!    tests' Alps). The fly emerges at 230 km,
 //!    above `HOP_ALTITUDE_M`, where a hop's lift would do nothing; so before the first hop it
-//!    holds `Q` alone, straight down in place (about 21 s at the 10 km/s cap), to
-//!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds `W` to the
+//!    holds the descent alone, straight down in place (about 21 s at the 10 km/s cap), to
+//!    [`CRUISE_AGL_M`] above the ground, turning to face the heading meanwhile. Then it holds the forward cruise to the
 //!    edge, still at the speed cap, so the preload's lead is the worst case. The neighbour
 //!    preloads, the lift raises the fly to the cloud bank and the cloud gathers, the fly holds in
 //!    the cloud and the views swap; after the swap `ReturnToAgl` brings it back to the cruise, so
-//!    the second hop lifts too. `W` stays held, alone, through the whole hop: a turn could point
+//!    the second hop lifts too. The cruise stays held, alone, through the whole hop: a turn could point
 //!    the wish back into the field, which ends a hop from its hold. The summary's `hop lift` line
 //!    reports each hop's lift (reported only).
 //! 3. **Climbs out** with `Backspace` after [`HOPS_PER_CYCLE`] hops, and rests on the globe for
@@ -299,7 +299,7 @@ pub const YAW_TOLERANCE_DEG: f32 = 3.0;
 pub const CRUISE_AGL_M: f32 = 20_000.0;
 /// The turn keys rest within this of the wanted heading (degrees), so they never chatter.
 const TURN_DEADBAND_DEG: f64 = 1.5;
-/// Over the globe, `W` flies only while the heading is within this of the region's bearing
+/// Over the globe, the forward cruise flies only while the heading is within this of the region's bearing
 /// (degrees): a fly facing away turns first.
 const FACE_DEG: f64 = 10.0;
 /// Journeys of a single-route run (`--journey-bench --region=…`).

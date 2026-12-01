@@ -219,5 +219,5 @@ every character the readout can produce (the glyph-coverage test).
 - The exact step sizes, ranges and repeat timings (proposal above), recorded in the plan.
 - How "pushing" re-arms a bounce under a throttle (proposal above).
 - Where the handover edge is computed (a `NavPhase` transition check is the likely place).
-- The milestone: this lands on the M4 branch as a task after the Chrome bench's build
-  (`7c18236`); the benches never touch the throttles, so the bench results stand.
+- The milestone: this lands on the M4 branch. The owner decided afterwards to run the Chrome
+  bench on the branch tip after this plan's final review, not on `7c18236`.

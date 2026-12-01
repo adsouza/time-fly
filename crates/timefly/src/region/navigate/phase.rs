@@ -35,7 +35,7 @@
 //!   before the lift ([`NavAction::ReturnToAgl`], a share of the height left each second,
 //!   [`return_step_m`]). A climb, or a descent at or below that height, makes the player's
 //!   height the one to keep; a descent from above keeps the return's target and moves at least
-//!   at its pace ([`NavPhase::return_descent_mps`]; `Shift` with a descend key drops faster).
+//!   at its pace ([`NavPhase::return_descent_mps`]; a fast climb throttle drops faster).
 //!   Turning back before the swap clears the cloud and then cancels the preload; turning back
 //!   from the hold, past the edge, cancels it at once and brings the fly in to the edge under
 //!   the opaque cloud ([`NavAction::PlaceInside`]). A neighbour that fails, or a hold longer

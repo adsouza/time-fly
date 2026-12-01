@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 
 /// The cruise throttle's range, in multiples of the fly's height-scaled speed: reverse at 1x at
-/// most, forward up to 4x (today's boost).
+/// most, forward up to 4x (the old boost).
 pub const CRUISE_RANGE: (f32, f32) = (-1.0, 4.0);
 /// The climb throttle's range: descend up to 4x (F1's fast descent), climb at 1x at most.
 pub const CLIMB_RANGE: (f32, f32) = (-4.0, 1.0);

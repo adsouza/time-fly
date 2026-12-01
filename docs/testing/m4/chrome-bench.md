@@ -26,8 +26,8 @@ TIMEFLY_GIT_SHA=$(git rev-parse --short HEAD) \
 
 **The check that the build is the right one.** Every block and summary the bench prints starts
 with a header whose `build:` line names the commit it was built from: the first item in its
-brackets, `build: <version> (<sha>, …)`. **That SHA must equal the handover
-commit.** No string in the binary tells one build of this branch from the next, so the SHA is
+brackets, `build: <version> (<sha>, …)`. **That SHA must equal the commit the controller names
+when it hands over the rebuilt web build** (the branch tip after the plan's final review). No string in the binary tells one build of this branch from the next, so the SHA is
 the check. If it differs, rebuild with the `TIMEFLY_GIT_SHA=…` prefix above; that prefix is
 what sets the stamp.
 
@@ -37,6 +37,8 @@ what sets the stamp.
 2. Optional: turn on "WebGPU Developer Features" (`chrome://flags/#enable-webgpu-developer-features`,
    then relaunch Chrome) for exact GPU timestamps. With it off, timestamps are rounded to 100 µs,
    which is fine for medians of several milliseconds. Note which you used.
+3. Try the throttle keys in Chrome: `Space`, `Shift` + arrows and `Ctrl` / `Option` + arrows must
+   not scroll or select the page.
 
 ## Serve it
 
@@ -205,7 +207,7 @@ TIMEFLY_LOG_DIR="$(mktemp -d)" BEVY_ASSET_ROOT=crates/timefly \
 
 **Check the build first.** The first block's header has a `build:` line,
 `build: <version> (<sha>, release, …)`. That SHA must equal the
-handover commit. If it doesn't, rebuild with the `TIMEFLY_GIT_SHA=…` prefix.
+commit the controller names with the rebuilt web build (the tip after the final review). If it doesn't, rebuild with the `TIMEFLY_GIT_SHA=…` prefix.
 
 - **Click the window once when it opens, then leave it in front, uncovered, hands off,** until it
   exits by itself: about 10 minutes for the low-flight bench and 14 for the region bench. Don't
@@ -239,8 +241,8 @@ foliage cost over the canopy (ruling R13-1).
 The web draws a lighter tier: trees to 700 m (native 1,200), shrubs to 150 m (250), grass and
 ground plants to 20 m (35), boulders to 250 m (400), and about half the native caps. During run 1,
 or afterwards by flying yourself (`http://127.0.0.1:1334/?region=62,27,0` for the boreal forest,
-`?region=-3.5,-62,0` for the Amazon, `?region=32,-112.5,0` for the Sonoran desert; Shift + W to
-go faster, descend to skim), please judge:
+`?region=-3.5,-62,0` for the Amazon, `?region=32,-112.5,0` for the Sonoran desert; `Shift` + `↑` to
+go faster, `Ctrl` + `↓` to skim), please judge:
 
 1. **Skim (2 m) and weave (5 m):** does the grass edge 20 m out read as a soft fade, or as a hard
    ring around the fly? Do the shrubs thin out smoothly by 150 m?

@@ -15,10 +15,10 @@ cargo build --release -p timefly
 TIMEFLY_LOG_DIR=/tmp/timefly-m4-checks target/release/timefly --region=LAT,LON,AGE_YEARS
 ```
 
-`--region=LAT,LON,AGE_YEARS` starts in a region (age in years before present). Fly with `W` `A`
-`S` `D`; `Space` or `E` climbs, `Option` or `Q` descends (`Ctrl` or `Q` natively on Windows and
-Linux, `Q` alone in a browser away from a Mac: ruling F-1); `Shift` with forward boosts, and
-`Shift` with a descend key drops fast. Press `F12` for a bug shot (a PNG and a JSON sidecar in
+`--region=LAT,LON,AGE_YEARS` starts in a region (age in years before present). Fly with the
+throttle keys: `Shift` + `↑` / `↓` steps the cruise, `Option` (Mac) or `Ctrl` (Windows and Linux)
++ `↑` / `↓` steps the climb, `Space` stops both, `←` / `→` turn (`Shift` strafes); the checklist
+below has the full set. Press `F12` for a bug shot (a PNG and a JSON sidecar in
 `~/Pictures/Time Fly/`; `--from-shot <sidecar.json>` restarts at that pose). The renders below are
 in `renders/`, all at 1280 × 720 unless noted; the tour commands that made them are in the task
 reports. Tick a box when it passes; if one fails, note what you saw and attach a bug shot.
@@ -96,14 +96,14 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
   `-bounced`): the fly bounces back and then flies on, and one push gives one bounce.
 - [ ] **A glancing touch slides** along the trunk (`t11-glance`, `-slide`). `t11-flight.mp4` is
   a 6 s capture of the whole thing.
-- [ ] **Hold `W` against a trunk:** one bounce, then it rests on the bark, with no stutter.
+- [ ] **Cruise into a trunk and leave the throttle set:** one bounce, then it rests on the bark, with no stutter.
 - [ ] **Strafe past a trunk:** the chase camera pulls in fast and eases out slowly; it never ends
   inside bark.
 - [ ] **Tap-to-fly toward ground behind a trunk** bounces once and then **stalls against the bark
   until other input**: the destination is not cancelled. Note whether that annoys.
 - [ ] **A skimmer's return from a hop ends about 1 m high**, not on the ground (the arrival band).
-- [ ] **Shift plus a descend key** drops fast; `Shift` + `W` + descend drops as fast as descend
-  alone. A hop's return takes about 4.6 s from the top.
+- [ ] **A full descent throttle** (`Option`/`Ctrl` + `↓` to -4x) drops fast, with or without the
+  cruise set. A hop's return takes about 4.6 s from the top.
 
 ## 6. The dragonfly close up (Task 12; `t12-*`)
 
@@ -166,6 +166,30 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
 
 The web check is in `chrome-bench.md` ("The visual check of the web tier"): the grass edge at
 20 m, the trees to 700 m, foliage near the camera, boulders at 250 m. Run it with the Chrome bench.
+
+## 12. Throttle flight keys
+
+Native on the Mac, native on Windows or Linux if you have one, and in Chrome on each. In Chrome,
+`Space`, `Shift` + arrows and `Option` / `Ctrl` + arrows must not scroll or select the page.
+
+- [ ] **Cruise:** `Shift` + `↑` steps the cruise up a quarter per press (the HUD reads
+  the speed in m/s or km/s, with an up chevron); `Shift` + `↓` steps it down,
+  through "Cruise stopped" to backward (down chevron). The fly keeps flying with no key held.
+- [ ] **Climb:** `Option` + `↑` / `↓` on a Mac, `Ctrl` + `↑` / `↓` on Windows and Linux (natively
+  and in Chrome), steps the climb the same way, from -4x (descend) to 1x (climb).
+- [ ] **Holding a step key** repeats after about 0.4 s, then every 0.2 s.
+- [ ] **Steering:** `←` / `→` turn, `↑` / `↓` alone tilt the view, `Shift` + `←` / `→` strafe
+  while held. The cruise and climb carry on meanwhile.
+- [ ] **`Space`** stops both throttles ("Cruise stopped", "Climb stopped").
+- [ ] **A dive stops them:** descending into a region from the globe, both read stopped when the
+  region appears. A hop's cloud hold and swap do the same.
+- [ ] **The floor:** a full descent over the ground ends at the floor and the climb reads stopped.
+- [ ] **The globe cap:** on the globe, push the cruise to 4x; it stops at the largest quarter
+  under the speed cap (2.5x at the dive height, 1x at the top) and stays lowered when you
+  descend again.
+- [ ] **Double-click** a spot in a region: the fly flies there like a double-tap and the
+  throttles stop. A key press or a drag takes over.
+- [ ] **A time change** (`[` / `]`, the slider) does not stop the throttles.
 
 ## What a bug shot should say
 

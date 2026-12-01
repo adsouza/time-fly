@@ -1,4 +1,4 @@
-//! Resolves a screen tap to a destination and steers at the existing boost speed.
+//! Resolves a screen tap or double-click to a destination and steers at the boosted speed.
 
 use bevy::ecs::system::SystemParam;
 use bevy::math::DVec3;
