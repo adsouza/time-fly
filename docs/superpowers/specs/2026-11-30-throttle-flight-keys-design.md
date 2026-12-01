@@ -159,6 +159,14 @@ dragged or UI clicks do not.
 
 ## HUD
 
+> **Changed (owner, 2026-12-01): the HUD reads measured speeds.** The two lines now show the
+> fly's measured speed (forward along its heading and vertical, signed, smoothed over about
+> 0.3 s, "stopped" below 0.1 m/s), whatever moves it (throttles, scroll, benches, dives, hops),
+> instead of the commanded speeds below; the chevron follows the measured direction and the
+> lines refresh on the 0.5 s tick only. `ThrottleSpeeds` is gone. See
+> `docs/superpowers/specs/2026-12-01-journey-banner-and-measured-speeds-design.md`, "Measured
+> speeds". The format and words below are unchanged.
+
 Two lines in the HUD's top-left column, directly above the compass rose (between the
 latitude/longitude readout and the rose), refreshed with the altitude:
 

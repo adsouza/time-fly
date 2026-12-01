@@ -78,6 +78,7 @@ use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTime, TimeChangeCause, TimeChanged};
 use crate::ui::TEXT_COLOR;
 use crate::ui::fonts::FontRole;
+use crate::ui::measured_speed::FlyPlacements;
 use timefly_core::flight::obstacles::clear_height_m;
 
 mod phase;
@@ -115,6 +116,7 @@ pub fn clear_placement(
     region: Option<Res<ActiveRegion>>,
     near: Option<Res<NearObstacles>>,
     mut fly: ResMut<FlyState>,
+    mut placements: ResMut<FlyPlacements>,
 ) {
     if !clearance.pending {
         return;
@@ -138,6 +140,7 @@ pub fn clear_placement(
             "placement lifted clear of a trunk or boulder"
         );
         fly.pos_m.y = y;
+        placements.record();
     }
     clearance.pending = false;
 }
@@ -145,12 +148,14 @@ pub fn clear_placement(
 /// [`PlacementClearance`] and [`clear_placement`]: after the obstacles are rebuilt for this
 /// frame's placement, before the fly steps.
 pub fn add_placement_clearance(app: &mut App) {
-    app.init_resource::<PlacementClearance>().add_systems(
-        Update,
-        clear_placement
-            .after(crate::plants::obstacles::ObstacleSystems)
-            .before(FlySystems::Step),
-    );
+    app.init_resource::<PlacementClearance>()
+        .init_resource::<FlyPlacements>()
+        .add_systems(
+            Update,
+            clear_placement
+                .after(crate::plants::obstacles::ObstacleSystems)
+                .before(FlySystems::Step),
+        );
 }
 
 /// "Descending..." shows only once a region has been generating this long (design §6.1).
@@ -596,7 +601,7 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
     }
 }
 
-/// The two flies and the chase state their placements reset.
+/// The two flies, the chase state their placements reset, and the placements' record.
 #[derive(SystemParam)]
 struct Flies<'w> {
     fly: ResMut<'w, FlyState>,
@@ -605,6 +610,8 @@ struct Flies<'w> {
     fly_chase: Option<ResMut<'w, FlyChase>>,
     globe_chase: Option<ResMut<'w, GlobeChase>>,
     clearance: ResMut<'w, PlacementClearance>,
+    /// Each placement is recorded, so the HUD's speed meter skips the jump.
+    placements: ResMut<'w, FlyPlacements>,
 }
 
 /// What navigation writes.
@@ -894,6 +901,7 @@ fn apply_action(
             if let Some(region) = region {
                 *flies.fly = FlyState::start(&region.grid);
             }
+            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
         }
@@ -908,6 +916,7 @@ fn apply_action(
                 ));
                 flies.fly.pos_m = DVec3::new(0.0, y, 0.0);
             }
+            flies.placements.record();
             flies.clearance.pending = true;
         }
         NavAction::PlaceInRegion { yaw, height_m } => {
@@ -916,6 +925,7 @@ fn apply_action(
                 yaw,
                 ..default()
             };
+            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
         }
@@ -934,6 +944,7 @@ fn apply_action(
                 heading,
                 altitude_km,
             };
+            flies.placements.record();
             if flies.look.offset_deg != 0.0 {
                 flies.look.offset_deg = 0.0;
             }
@@ -990,6 +1001,7 @@ fn apply_action(
                 .max(f64::from(ground + NAV_FLOOR_M));
             flies.fly.pos_m = DVec3::new(q.x, y, q.z);
             flies.fly.yaw = yaw;
+            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             out.swaps.write(RegionSwapRequested);
@@ -1023,6 +1035,7 @@ fn apply_action(
                 let ground = surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
                 fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
+            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             info!(
@@ -1039,6 +1052,7 @@ fn apply_action(
                 let ground = surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
                 fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
+            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             info!(

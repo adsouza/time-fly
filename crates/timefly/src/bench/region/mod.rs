@@ -83,6 +83,7 @@ use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::GlobeTime;
+use crate::ui::measured_speed::FlyPlacements;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::GlobeFlight;
@@ -906,6 +907,7 @@ struct Controls<'w> {
     time: Option<ResMut<'w, GlobeTime>>,
     fly: Option<ResMut<'w, FlyState>>,
     flight: Option<ResMut<'w, GlobeFlightState>>,
+    placements: Option<ResMut<'w, FlyPlacements>>,
     requests: MessageWriter<'w, RegionRequested>,
     leave: MessageWriter<'w, RegionLeft>,
     exit: MessageWriter<'w, AppExit>,
@@ -1299,6 +1301,9 @@ fn poise(bench: &RegionBench, game: &Game, controls: &mut Controls) {
     let start = low.at(0.0, |x, z| flight_surface_m(&active.grid, &settings, x, z));
     if **fly != start {
         **fly = start;
+        if let Some(placements) = controls.placements.as_mut() {
+            placements.record();
+        }
     }
 }
 
