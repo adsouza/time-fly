@@ -191,7 +191,14 @@ fn a_high_camera_over_a_valley_still_needs_the_adjacent_ledge() {
     field.elevation_m[n / 2 * n + n / 2 + 1] = 1000.0;
     assert_eq!(blended_height_m(&grid, 0.0, 0.0), 0.0);
     assert_eq!(blended_height_m(&grid, 100.0, 0.0), 1000.0);
-    let tiles = needed_on_terrain(&grid, SizeClass::Shrub, 250.0, camera, DVec2::X);
+    let tiles = needed_on_terrain(
+        &grid,
+        SizeClass::Shrub,
+        250.0,
+        camera,
+        DVec2::X,
+        DVec2::ZERO,
+    );
     let ix = (100.0 / class_tile_m(SizeClass::Shrub)).floor() as i64;
     assert!(tiles.iter().any(|t| t.key.ix == ix && t.key.iz == 0));
     assert!(
@@ -200,9 +207,314 @@ fn a_high_camera_over_a_valley_still_needs_the_adjacent_ledge() {
             SizeClass::Shrub,
             250.0,
             camera + DVec3::X * 2000.0,
-            DVec2::X
+            DVec2::X,
+            DVec2::ZERO,
         )
         .is_empty()
+    );
+}
+
+/// [`rect_segment_distance`] against a brute-force sampling of the segment and the square's
+/// boundary.
+#[test]
+fn rect_segment_distance_matches_sampling() {
+    let (min, max) = (DVec2::new(10.0, -5.0), DVec2::new(74.0, 59.0));
+    let brute = |a: DVec2, b: DVec2| {
+        let mut best = f64::INFINITY;
+        for i in 0..=2_000 {
+            let p = a.lerp(b, f64::from(i) / 2_000.0);
+            best = best.min(p.distance(p.clamp(min, max)));
+        }
+        best
+    };
+    let mut rng = 0x2545_F491u64;
+    let mut next = || {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        (rng % 4_000) as f64 / 10.0 - 160.0
+    };
+    let mut crossing = 0;
+    for _ in 0..2_000 {
+        let (a, b) = (DVec2::new(next(), next()), DVec2::new(next(), next()));
+        let d = rect_segment_distance(min, max, a, b);
+        let want = brute(a, b);
+        // The sampling overestimates by at most half a sample step.
+        assert!(
+            d <= want + 1e-9 && want - d < 0.5 * a.distance(b) / 2_000.0 + 1e-9,
+            "{a} {b}: {d} vs {want}"
+        );
+        crossing += usize::from(d == 0.0);
+    }
+    assert!(crossing > 100, "{crossing} crossing segments");
+    // A point segment is the point's distance; a segment through the square is 0.
+    let p = DVec2::new(-20.0, 70.0);
+    assert_eq!(
+        rect_segment_distance(min, max, p, p),
+        p.distance(DVec2::new(10.0, 59.0))
+    );
+    assert_eq!(
+        rect_segment_distance(min, max, DVec2::new(0.0, 20.0), DVec2::new(100.0, 20.0)),
+        0.0
+    );
+}
+
+/// With a lead (the camera's path over the next [`PLACEMENT_LEAD_S`]), the tiles on the path
+/// rank with the one the camera is in, ahead of nearer tiles beside it: the fix for trees
+/// popping in beside a fast fly (2026-12-01).
+#[test]
+fn a_lead_ranks_the_tiles_on_the_path_first() {
+    let camera = DVec3::new(100.0, 302.0, -50.0);
+    let east = DVec2::X;
+    let lead = DVec2::new(600.0, 0.0);
+    let tiles = needed_tiles_led(SizeClass::Tree, 700.0, camera, 300.0, east, lead);
+    let on_path: Vec<&NeededTile> = tiles.iter().filter(|t| t.priority_m == 0.0).collect();
+    // The camera's tile (ix 0) and the tiles the next 600 m cross (to x = 700: ix 2).
+    let keys: HashSet<(i64, i64)> = on_path.iter().map(|t| (t.key.ix, t.key.iz)).collect();
+    assert_eq!(keys, HashSet::from([(0, -1), (1, -1), (2, -1)]));
+    // They lead, nearest first.
+    for (i, t) in on_path.iter().enumerate() {
+        assert!(std::ptr::eq(*t, &tiles[i]));
+    }
+    // A tile 412 m along the path ranks before one 50 m beside it, though farther now.
+    let at = |ix, iz| {
+        tiles
+            .iter()
+            .position(|t| (t.key.ix, t.key.iz) == (ix, iz))
+            .unwrap()
+    };
+    assert!(tiles[at(2, -1)].near_m > tiles[at(0, 0)].near_m);
+    assert!(at(2, -1) < at(0, 0));
+    // No lead: the plain ranking.
+    assert_eq!(
+        needed_tiles_led(SizeClass::Tree, 700.0, camera, 300.0, east, DVec2::ZERO),
+        needed_tiles(SizeClass::Tree, 700.0, camera, 300.0, east)
+    );
+}
+
+/// The camera's velocity, as the lead reads it: smoothed toward the steady speed, from rest
+/// again after a jump.
+#[test]
+fn the_lead_follows_the_cameras_velocity() {
+    let mut tiles = PlantTiles::default();
+    let dt = 1.0 / 60.0;
+    // 3 s: twelve smoothing times, 50 e^-12 m/s short.
+    for i in 0..=180 {
+        tiles.track_camera(DVec3::new(50.0 * f64::from(i) * dt, 300.0, 0.0), dt);
+    }
+    assert!(
+        (tiles.velocity() - DVec2::new(50.0, 0.0)).length() < 0.01,
+        "{}",
+        tiles.velocity()
+    );
+    // A hop or a teleport is not a speed.
+    tiles.track_camera(DVec3::new(10_000.0, 300.0, 0.0), dt);
+    assert_eq!(tiles.velocity(), DVec2::ZERO);
+    // A frame with no time (the first update) changes nothing.
+    tiles.track_camera(DVec3::new(10_050.0, 300.0, 0.0), 0.0);
+    assert_eq!(tiles.velocity(), DVec2::ZERO);
+}
+
+/// The trees a tree tile draws now as `(tile, seed)`: in a pool's set, inside that pool's LOD
+/// range (3D) and with their thinning and cap fade above 0.
+fn drawn_trees(tiles: &PlantTiles, camera: DVec3, thin: Vec4) -> HashSet<(TileKey, u32)> {
+    let mut out = HashSet::new();
+    for t in tiles
+        .placed()
+        .filter(|t| t.shown && t.key.class == SizeClass::Tree)
+    {
+        let r = t.key.rect();
+        let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
+        for pool in &t.pools {
+            for i in pool.set.iter() {
+                let at = anchor + i.translation.as_dvec3();
+                let d3 = at.distance(camera) as f32;
+                let along = DVec2::new(at.x - camera.x, at.z - camera.z).length() as f32;
+                let seed = i.tag & 0xFF_FFFF;
+                if d3 >= pool.lod_m[0]
+                    && d3 <= pool.lod_m[1]
+                    && crate::plants::thinning::plant_fade(seed, along, thin) > 0.0
+                {
+                    out.insert((t.key, seed));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Trees popping in beside a fast, low fly on the web (2026-12-01). The low-flight bench's
+/// descent (300 m to 2 m over 15 s at the boosted cruise for its height: 960 m/s at the top)
+/// over boreal forest, with the web's tier placed time-boxed at a fixed amount of work a frame
+/// ([`PlantTiles::work_box`]: a slow web placement, the same on every runner). Within
+/// [`CLEAR_M`] ahead (3D), no tree is missing while it should show (its fade above one half:
+/// a hole) and none starts drawing while it should already have shown from the previous
+/// frame's camera (a pop). Ranked by their centre's distance from the camera, the tiles the
+/// fly was about to reach waited behind the small tiles around it: thousands of holes and
+/// hundreds of pops within 100 m.
+#[test]
+fn a_fast_low_fly_meets_no_missing_or_late_trees() {
+    use crate::bench::region::LowPath;
+    use crate::bench::region::path::SEGMENT_SECS;
+    use crate::plants::thinning::thin_look;
+    use bevy::time::TimeUpdateStrategy;
+    const CLEAR_M: f64 = 150.0;
+    const WORK_CELLS: usize = 800;
+    let mode = GenMode::Budgeted {
+        budget: web_plant_budget(),
+    };
+    let mut app = plant_app(mode);
+    app.insert_resource(PlantSettings {
+        tier: PlantTier::Web,
+        mode,
+        caps: PlantTier::Web.caps(),
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_micros(
+        16_667,
+    )));
+    let grid = finland(YearsBp(0.0), BiomeClass::Boreal);
+    enter(&mut app, &grid);
+    let path = LowPath::plan();
+    let surface = |x: f64, z: f64| f64::from(blended_height_m(&grid, x, z));
+    let pose = |app: &mut App, t: f32| {
+        let fly = path.at(t, surface);
+        let heading = DVec2::new(-f64::from(fly.yaw.sin()), -f64::from(fly.yaw.cos()));
+        let origin = *app.world().resource::<RenderOrigin>();
+        let at = origin.to_render(fly.pos_m);
+        let look = at + Vec3::new(heading.x as f32, 0.0, heading.y as f32);
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&mut Transform, With<RegionCamera>>();
+        for mut tr in q.iter_mut(world) {
+            *tr = Transform::from_translation(at).looking_at(look, Vec3::Y);
+        }
+        heading
+    };
+    place_camera(&mut app, 0.0, 0.0, 300.0, DVec2::NEG_Y);
+    pose(&mut app, 0.0);
+    settle(&mut app, 20_000);
+    app.world_mut().resource_mut::<PlantTiles>().work_box = Some(WORK_CELLS);
+    let field = PlantField::new(&grid, LodSettings::region());
+    let start = thin_start_m(PlantTier::Web, SizeClass::Tree);
+    let end = crate::plants::thinning::class_end_m(PlantTier::Web, SizeClass::Tree);
+    let thin = |tiles: &PlantTiles| thin_look(start, tiles.cap_m(SizeClass::Tree));
+    let mut camera = app.world().resource::<PlantView>().camera_local_m;
+    let mut thin_before = thin(app.world().resource::<PlantTiles>());
+    let mut before = drawn_trees(app.world().resource::<PlantTiles>(), camera, thin_before);
+    let settled_trees = before.len();
+    let placed_at_start = app
+        .world()
+        .resource::<PlantTiles>()
+        .tile_place_ms(SizeClass::Tree)
+        .len();
+    let mut full: HashMap<TileKey, Vec<Plant>> = HashMap::new();
+    let (mut holes, mut pops, mut checked) = (Vec::new(), Vec::new(), 0usize);
+    let frames = (SEGMENT_SECS * 60.0) as u32;
+    for frame in 1..=frames {
+        let prev = camera;
+        let heading = pose(&mut app, frame as f32 / 60.0);
+        app.update();
+        camera = app.world().resource::<PlantView>().camera_local_m;
+        let tiles = app.world().resource::<PlantTiles>();
+        let thin_now = thin(tiles);
+        let now = drawn_trees(tiles, camera, thin_now);
+        let ahead = |p: DVec3| {
+            let to = DVec2::new(p.x - camera.x, p.z - camera.z);
+            (p - camera).length() < CLEAR_M && to.dot(heading) > 0.5 * to.length()
+        };
+        // Pops: drawn now, not before, though clearly showing from the last camera (its fade
+        // above a half, in the solid part of a LOD range: not a dither band).
+        for &(key, seed) in now.difference(&before) {
+            let tile = tiles.placed().find(|t| t.key == key).unwrap();
+            let p = tile
+                .plants
+                .iter()
+                .find(|p| p.seed & 0xFF_FFFF == seed)
+                .unwrap();
+            let then = p.local_m - prev;
+            let along = DVec2::new(then.x, then.z).length() as f32;
+            let d3 = then.length() as f32;
+            let margin = PLANT_FADE_SHARE * full_mesh_range_m(SizeClass::Tree).unwrap();
+            let solid = tile.pools.iter().any(|pool| {
+                let lo = if pool.lod_m[0] > 0.0 {
+                    pool.lod_m[0] + margin
+                } else {
+                    0.0
+                };
+                d3 > lo && d3 < pool.lod_m[1] - margin
+            });
+            if solid
+                && along < 0.85 * end
+                && crate::plants::thinning::plant_fade(seed, along, thin_before) > 0.5
+                && ahead(p.local_m)
+            {
+                pops.push(((p.local_m - camera).length(), frame));
+            }
+        }
+        // Holes, every sixth frame: trees of the needed tiles within reach ahead that should
+        // show and don't.
+        if frame % 6 == 0 {
+            for t in needed_tiles(
+                SizeClass::Tree,
+                f64::from(end),
+                camera,
+                surface(camera.x, camera.z),
+                heading,
+            ) {
+                if t.near_m > CLEAR_M {
+                    continue;
+                }
+                let plants = full
+                    .entry(t.key)
+                    .or_insert_with(|| place_tile(&field, SizeClass::Tree, t.key.rect()));
+                for p in plants.iter() {
+                    let along =
+                        DVec2::new(p.local_m.x - camera.x, p.local_m.z - camera.z).length() as f32;
+                    let seed = p.seed & 0xFF_FFFF;
+                    if ahead(p.local_m)
+                        && crate::plants::thinning::plant_fade(seed, along, thin_now) > 0.5
+                    {
+                        checked += 1;
+                        if !now.contains(&(t.key, seed)) {
+                            holes.push(((p.local_m - camera).length(), frame));
+                        }
+                    }
+                }
+            }
+        }
+        before = now;
+        thin_before = thin_now;
+    }
+    let placed = app
+        .world()
+        .resource::<PlantTiles>()
+        .tile_place_ms(SizeClass::Tree)
+        .len()
+        - placed_at_start;
+    let nearest = |v: &[(f64, u32)]| v.iter().map(|h| h.0).fold(f64::INFINITY, f64::min);
+    println!(
+        "{settled_trees} trees drawn when settled, {placed} tree tiles placed in flight, {checked} \
+         checks; {} holes (nearest {:.0} m), {} pops (nearest {:.0} m) within {CLEAR_M} m ahead",
+        holes.len(),
+        nearest(&holes),
+        pops.len(),
+        nearest(&pops)
+    );
+    // Not vacuous: a forest, the flight outruns what was placed at the start, and trees ahead
+    // were checked all the way down.
+    assert!(settled_trees > 1_000, "{settled_trees} trees drawn");
+    assert!(placed >= 20, "{placed} tree tiles placed in flight");
+    assert!(checked > 10_000, "{checked} checks");
+    assert!(
+        holes.is_empty(),
+        "{} holes, the first {:?}",
+        holes.len(),
+        holes.first()
+    );
+    assert!(
+        pops.is_empty(),
+        "{} pops, the first {:?}",
+        pops.len(),
+        pops.first()
     );
 }
 
@@ -224,13 +536,15 @@ fn needed_tiles_are_nearest_first_and_favour_the_heading() {
             camera.z.clamp(r.min_m[1], r.min_m[1] + 64.0),
         );
         assert!(near.distance(DVec2::new(camera.x, camera.z)) <= reach);
+        // Standing still, a tile's priority is its nearest point's distance.
+        assert_eq!(t.near_m, near.distance(DVec2::new(camera.x, camera.z)));
         let ahead = (t.key.centre().x - camera.x) > 0.0;
         let want = if ahead {
-            t.distance_m / AHEAD_PRIORITY
+            t.near_m / AHEAD_PRIORITY
         } else {
-            t.distance_m
+            t.near_m
         };
-        assert_eq!(t.priority_m, want);
+        assert!((t.priority_m - want).abs() < 1e-9, "{t:?}");
     }
     let all: HashSet<(i64, i64)> = tiles.iter().map(|t| (t.key.ix, t.key.iz)).collect();
     assert!(all.contains(&(5, 0)) && !all.contains(&(7, 0)), "east edge");
@@ -239,7 +553,7 @@ fn needed_tiles_are_nearest_first_and_favour_the_heading() {
     let mut pairs = 0;
     for (i, a) in tiles.iter().enumerate() {
         for (j, b) in tiles.iter().enumerate() {
-            if is_ahead(a) && !is_ahead(b) && (1.2..1.45).contains(&(a.distance_m / b.distance_m)) {
+            if is_ahead(a) && !is_ahead(b) && (1.2..1.45).contains(&(a.near_m / b.near_m)) {
                 assert!(i < j, "{a:?} vs {b:?}");
                 pairs += 1;
             }

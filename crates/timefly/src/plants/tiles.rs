@@ -3,7 +3,11 @@
 //!
 //! - **What is needed.** Each frame [`stream_plant_tiles`] lists, per size class, the tiles
 //!   ([`needed_tiles`]) within the class's range ([`PlantTier::range_m`]) of the camera plus one
-//!   tile, nearest first, tiles ahead of the heading counted [`AHEAD_PRIORITY`] times nearer.
+//!   tile, the soonest needed first: by the distance from a tile's nearest point to the camera's
+//!   path over the next [`PLACEMENT_LEAD_S`] (its horizontal velocity, smoothed), tiles ahead of
+//!   the heading counted [`AHEAD_PRIORITY`] times nearer. So the tile the camera is in, or is
+//!   about to enter, comes first, ahead of every small ground-plant tile around it: a fast fly
+//!   on the web's time box otherwise met trees whose tile landed beside it (2026-12-01).
 //!   Tiles are squares aligned to multiples of the class's tile side
 //!   ([`class_tile_m`](timefly_core::vegetation::place::class_tile_m)) in region-local metres. A
 //!   camera higher above the ground than a class's range plus a tile needs none of it, so from
@@ -95,6 +99,14 @@ pub const WEB_PLANT_BUDGET_MS: f64 = 1.5;
 pub const MAX_TILES_IN_FLIGHT: usize = 8;
 /// Tiles ahead of the camera's heading count this many times nearer.
 pub const AHEAD_PRIORITY: f64 = 1.5;
+/// Tiles are ranked by their distance from the camera's path over this long (s): where its
+/// horizontal velocity takes it.
+pub const PLACEMENT_LEAD_S: f64 = 1.0;
+/// The camera's velocity is smoothed over about this long (s).
+const VELOCITY_SMOOTHING_S: f64 = 0.25;
+/// A camera that moves farther than this in one frame (m, along the ground) jumped: its
+/// velocity starts again from rest.
+const JUMP_M: f64 = 2_000.0;
 /// Plant pools grow this many slots at a time (a tile holds tens to a few thousand plants).
 pub const PLANT_POOL_CHUNK: usize = 64;
 /// Placed tiles kept per class: this many times the class's needed set.
@@ -184,8 +196,9 @@ impl TileKey {
     }
 }
 
-/// A tile the camera needs: how far its centre is (m, along the ground) and its priority (that
-/// distance, over [`AHEAD_PRIORITY`] when it lies ahead of the heading).
+/// A tile the camera needs: how far its centre is (m, along the ground) and its priority (how
+/// far its nearest point is from the camera's path over the lead, over [`AHEAD_PRIORITY`] when
+/// it lies ahead of the heading).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct NeededTile {
     pub key: TileKey,
@@ -198,13 +211,28 @@ pub struct NeededTile {
 /// The tiles of `class` within `range_m` plus one tile of the camera, at `camera` (region-local
 /// metres) over ground `ground_m` high, heading along `heading`: a tile is needed where its
 /// nearest point is within `√((range + tile)² − agl²)` along the ground. In priority order
-/// (ties by distance, then index).
+/// (ties by distance, then index), for a camera standing still.
 pub fn needed_tiles(
     class: SizeClass,
     range_m: f64,
     camera: DVec3,
     ground_m: f64,
     heading: DVec2,
+) -> Vec<NeededTile> {
+    needed_tiles_led(class, range_m, camera, ground_m, heading, DVec2::ZERO)
+}
+
+/// [`needed_tiles`] for a camera that will move `lead` (m, along the ground) over the next
+/// [`PLACEMENT_LEAD_S`]: each tile's priority is its nearest point's distance from that stretch
+/// of path (over [`AHEAD_PRIORITY`] ahead of the heading), so the tiles the camera is about to
+/// reach rank with the one it is in.
+pub fn needed_tiles_led(
+    class: SizeClass,
+    range_m: f64,
+    camera: DVec3,
+    ground_m: f64,
+    heading: DVec2,
+    lead: DVec2,
 ) -> Vec<NeededTile> {
     let size = class_tile_m(class);
     let reach_3d = range_m + size;
@@ -233,10 +261,12 @@ pub fn needed_tiles(
             let to = key.centre() - c;
             let distance_m = to.length();
             let ahead = to.dot(heading) > 0.0;
+            let min = DVec2::new(r.min_m[0], r.min_m[1]);
+            let path_m = rect_segment_distance(min, min + size, c, c + lead);
             let priority_m = if ahead {
-                distance_m / AHEAD_PRIORITY
+                path_m / AHEAD_PRIORITY
             } else {
-                distance_m
+                path_m
             };
             out.push(NeededTile {
                 key,
@@ -255,6 +285,56 @@ pub fn needed_tiles(
     out
 }
 
+/// The distance from the square `[min, max]` to the segment `a`–`b` (0 where they meet).
+pub fn rect_segment_distance(min: DVec2, max: DVec2, a: DVec2, b: DVec2) -> f64 {
+    let to_rect = |p: DVec2| p.distance(p.clamp(min, max));
+    // Liang–Barsky: does the segment cross the square?
+    let d = b - a;
+    let (mut t0, mut t1) = (0.0f64, 1.0f64);
+    let mut crosses = true;
+    for (p, q) in [
+        (-d.x, a.x - min.x),
+        (d.x, max.x - a.x),
+        (-d.y, a.y - min.y),
+        (d.y, max.y - a.y),
+    ] {
+        if p == 0.0 {
+            if q < 0.0 {
+                crosses = false;
+            }
+        } else {
+            let t = q / p;
+            if p < 0.0 {
+                t0 = t0.max(t);
+            } else {
+                t1 = t1.min(t);
+            }
+        }
+    }
+    if crosses && t0 <= t1 {
+        return 0.0;
+    }
+    let to_segment = |p: DVec2| {
+        let len2 = d.length_squared();
+        let t = if len2 > 0.0 {
+            ((p - a).dot(d) / len2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        p.distance(a + d * t)
+    };
+    [
+        to_rect(a),
+        to_rect(b),
+        to_segment(min),
+        to_segment(max),
+        to_segment(DVec2::new(min.x, max.y)),
+        to_segment(DVec2::new(max.x, min.y)),
+    ]
+    .into_iter()
+    .fold(f64::INFINITY, f64::min)
+}
+
 /// A ledge within horizontal draw range may be much higher than the ground under the eye.
 fn needed_on_terrain(
     grid: &RegionGrid,
@@ -262,6 +342,7 @@ fn needed_on_terrain(
     range: f64,
     camera: DVec3,
     heading: DVec2,
+    lead: DVec2,
 ) -> Vec<NeededTile> {
     use timefly_core::terrain::detail::{DETAIL_MAX_AMPLITUDE_M, FINEST_QUAD_M};
     use timefly_core::vegetation::place::boulders::BOULDER_MAX_RADIUS;
@@ -273,7 +354,7 @@ fn needed_on_terrain(
     let radius = range + class_tile_m(class) + f64::from(rock + FINEST_QUAD_M);
     let upper =
         nearby_height_bound_m(grid, camera.x, camera.z, radius) + DETAIL_MAX_AMPLITUDE_M + rock;
-    needed_tiles(class, range, camera, f64::from(upper), heading)
+    needed_tiles_led(class, range, camera, f64::from(upper), heading, lead)
 }
 
 /// One pool's place in a tile: its kind, LOD and material.
@@ -613,6 +694,10 @@ pub struct PlantTiles {
     cap_m: [f32; 4],
     /// Each class's instances drawn last frame (their fade above 0, the cap's included).
     drawn: [usize; 4],
+    /// The camera's place last frame (region-local m) and its smoothed horizontal velocity
+    /// (m/s), for the placement lead ([`PLACEMENT_LEAD_S`]).
+    last_camera: Option<DVec3>,
+    velocity: DVec2,
     /// After a snapshot change, the spec of the grid placement waits for.
     awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
     dirty: bool,
@@ -628,6 +713,10 @@ pub struct PlantTiles {
     /// this many times as long, as on a slower runner ([`slowed`]). 1 outside tests.
     #[cfg(test)]
     pub(crate) slowdown: u32,
+    /// Test hook: the time box counts work, not time: this many cells a frame (an install a
+    /// quarter cell a plant), the same on any runner, for tests of what a slow placement shows.
+    #[cfg(test)]
+    pub(crate) work_box: Option<usize>,
 }
 
 impl Default for PlantTiles {
@@ -644,6 +733,8 @@ impl Default for PlantTiles {
             cap_warnings: 0,
             cap_m: [f32::NAN; 4],
             drawn: [0; 4],
+            last_camera: None,
+            velocity: DVec2::ZERO,
             awaiting: None,
             dirty: false,
             settled: false,
@@ -653,6 +744,8 @@ impl Default for PlantTiles {
             stepped_ms: HashMap::new(),
             #[cfg(test)]
             slowdown: 1,
+            #[cfg(test)]
+            work_box: None,
         }
     }
 }
@@ -815,6 +908,7 @@ fn stream_plant_tiles(
     mut tiles: ResMut<PlantTiles>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut changed: MessageWriter<PlantsChanged>,
+    time: Res<Time<Real>>,
     pools: Query<&ScatterPool<PlantMaterial>>,
     boulder_pools: Query<&ScatterPool<ScatterMaterial>>,
     mut materials: ResMut<Assets<PlantMaterial>>,
@@ -864,17 +958,25 @@ fn stream_plant_tiles(
     tiles.frame += 1;
     let start = Instant::now();
 
-    // What the camera needs, every class in one priority order.
+    // What the camera needs, every class in one priority order: the soonest reached first.
     let camera = view.camera_local_m;
+    tiles.track_camera(camera, time.delta_secs_f64());
+    // Real time: the virtual clock clamps a long frame and stops while paused, but the camera
+    // moves in real time.
+    let lead = tiles.velocity * PLACEMENT_LEAD_S;
     let mut needed: Vec<NeededTile> = Vec::new();
     let mut needed_per_class = [0usize; 4];
     for class in STREAMED_CLASSES {
         let range = f64::from(settings.tier.range_m(class));
-        let n = needed_on_terrain(&view.grid, class, range, camera, view.heading);
+        let n = needed_on_terrain(&view.grid, class, range, camera, view.heading, lead);
         needed_per_class[class as usize] = n.len();
         needed.extend(n);
     }
-    needed.sort_by(|a, b| a.priority_m.total_cmp(&b.priority_m));
+    needed.sort_by(|a, b| {
+        a.priority_m
+            .total_cmp(&b.priority_m)
+            .then(a.distance_m.total_cmp(&b.distance_m))
+    });
     let frame = tiles.frame;
     for t in &needed {
         if let Some(p) = tiles.tiles.get_mut(&t.key) {
@@ -886,7 +988,7 @@ fn stream_plant_tiles(
 
     // Finished placements become tiles: natively as their tasks finish; time-boxed, stepped and
     // installed nearest first within the frame's budget.
-    match settings.mode {
+    let worked_cells = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
             let mut finished: Vec<(TileKey, Vec<Plant>)> = Vec::new();
@@ -905,6 +1007,7 @@ fn stream_plant_tiles(
             for (key, plants) in finished {
                 tiles.install(&mut commands, &assets, &settings, key, plants, camera);
             }
+            0
         }
         #[cfg(target_arch = "wasm32")]
         GenMode::Parallel => place_budgeted(
@@ -927,7 +1030,7 @@ fn stream_plant_tiles(
             budget,
             start,
         ),
-    }
+    };
 
     // Who shows; each shown tile's pools thinned to what can show from its nearest point; the
     // drawn instances counted, and each class's cap distance set (ruling R9-1). Tiles at or
@@ -956,6 +1059,14 @@ fn stream_plant_tiles(
     tiles.stepped_ms.retain(|k, _| placing.contains_key(k));
     // New placements, by priority.
     let creating = Instant::now();
+    #[cfg(test)]
+    let work_box = tiles.work_box;
+    #[cfg(not(test))]
+    let work_box = None::<usize>;
+    let new_placers_spent = |budget: Duration| match work_box {
+        Some(cells) => worked_cells >= cells,
+        None => placed_for + creating.elapsed() >= budget,
+    };
     for t in needed.iter().filter(|t| within(t)) {
         if tiles.placing.len() >= MAX_TILES_IN_FLIGHT {
             break;
@@ -978,7 +1089,7 @@ fn stream_plant_tiles(
             // Time-boxed: a new placer (its tile's boundary projected) only within the budget,
             // or when none is in flight.
             GenMode::Budgeted { budget }
-                if !tiles.placing.is_empty() && placed_for + creating.elapsed() >= budget =>
+                if !tiles.placing.is_empty() && new_placers_spent(budget) =>
             {
                 break;
             }
@@ -1018,7 +1129,8 @@ fn stream_plant_tiles(
 /// Steps the time-boxed placers nearest (by priority) first, and installs each as it finishes,
 /// until `budget` from `start` is spent. The first piece of work of a frame always runs, so
 /// even a tiny budget makes progress; a placer that finishes after the budget is spent is
-/// installed first thing next frame.
+/// installed first thing next frame. Returns the work done in cells (test hook,
+/// [`PlantTiles::work_box`]: an install counts a quarter cell a plant).
 #[expect(
     clippy::too_many_arguments,
     reason = "the stream system's state, passed through"
@@ -1032,15 +1144,20 @@ fn place_budgeted(
     needed: &[NeededTile],
     budget: Duration,
     start: Instant,
-) {
+) -> usize {
     let field = PlantField::new(&view.grid, view.settings);
     let mut worked = false;
     #[cfg(test)]
-    let slowdown = tiles.slowdown;
+    let (slowdown, work_box) = (tiles.slowdown, tiles.work_box);
     #[cfg(not(test))]
-    let slowdown = 1;
+    let (slowdown, work_box) = (1, None::<usize>);
+    let mut used = 0usize;
+    let spent = |used: usize| match work_box {
+        Some(cells) => used >= cells,
+        None => start.elapsed() >= budget,
+    };
     for t in needed {
-        if worked && start.elapsed() >= budget {
+        if worked && spent(used) {
             break;
         }
         let Some(Placing::Steps(placer)) = tiles.placing.get_mut(&t.key) else {
@@ -1049,24 +1166,31 @@ fn place_budgeted(
         if !placer.done() {
             worked = true;
             let stepping = Instant::now();
-            while !slowed(slowdown, || placer.step(&field, CELLS_PER_STEP))
-                && start.elapsed() < budget
-            {}
+            loop {
+                let done = slowed(slowdown, || placer.step(&field, CELLS_PER_STEP));
+                used += CELLS_PER_STEP;
+                if done || spent(used) {
+                    break;
+                }
+            }
             *tiles.stepped_ms.entry(t.key).or_default() += stepping.elapsed().as_secs_f64() * 1e3;
         }
         if placer.done()
-            && (!worked || start.elapsed() < budget)
+            && (!worked || !spent(used))
             && let Some(Placing::Steps(placer)) = tiles.placing.remove(&t.key)
         {
             worked = true;
             let ms = tiles.stepped_ms.remove(&t.key).unwrap_or(0.0);
             tiles.tile_ms[t.key.class as usize].push(ms as f32);
             let camera = view.camera_local_m;
+            let plants = placer.finish();
+            used += plants.len() / 4;
             slowed(slowdown, || {
-                tiles.install(commands, assets, settings, t.key, placer.finish(), camera);
+                tiles.install(commands, assets, settings, t.key, plants, camera);
             });
         }
     }
+    used
 }
 
 /// Runs `work`, then, with a `slowdown` over 1 (a test hook, ruling M-3), spins for
@@ -1102,8 +1226,32 @@ impl PlantTiles {
         self.cap_warned = [false; 4];
         self.cap_m = [f32::NAN; 4];
         self.drawn = [0; 4];
+        self.last_camera = None;
+        self.velocity = DVec2::ZERO;
         self.dirty = true;
         self.settled = false;
+    }
+
+    /// The camera's smoothed horizontal velocity (m/s), as the placement lead reads it.
+    pub fn velocity(&self) -> DVec2 {
+        self.velocity
+    }
+
+    /// Follows the camera to `camera` after `dt_s` seconds: its horizontal velocity, smoothed
+    /// over [`VELOCITY_SMOOTHING_S`], from rest again after a jump ([`JUMP_M`]).
+    fn track_camera(&mut self, camera: DVec3, dt_s: f64) {
+        if let Some(last) = self.last_camera
+            && dt_s > 0.0
+        {
+            let moved = DVec2::new(camera.x - last.x, camera.z - last.z);
+            if moved.length() > JUMP_M || !moved.is_finite() {
+                self.velocity = DVec2::ZERO;
+            } else {
+                let k = 1.0 - (-dt_s / VELOCITY_SMOOTHING_S).exp();
+                self.velocity += (moved / dt_s - self.velocity) * k;
+            }
+        }
+        self.last_camera = Some(camera);
     }
 
     /// The hidden entity free pools wait under.
