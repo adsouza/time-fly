@@ -640,6 +640,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
 
     fn sampler(&self) -> Sampler<'_, F> {
         Sampler {
+            sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
             lattices: &self.lattices,
@@ -923,6 +924,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
     fn sampler(&self) -> Sampler<'_, F> {
         Sampler {
+            sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
             lattices: &self.lattices,
@@ -1215,6 +1217,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
 /// What a texel reads, borrowed from a [`RegionPrep`] or a [`RegionGenerator`].
 struct Sampler<'s, F: CoarseField> {
+    sea_level_anomaly_m: f64,
     field: &'s F,
     spacing_m: f64,
     lattices: &'s [Lattice],
@@ -1281,6 +1284,14 @@ impl<F: CoarseField> Sampler<'_, F> {
         };
         if let Some(hydro) = self.hydro {
             carved.lake = hydro.lake_tap(dir);
+            let correction = if hydro.data_lakes {
+                crate::hydrology::coastmask::water(dir, below_sea, || {
+                    self.field.coast_shift_m(dir, self.sea_level_anomaly_m)
+                })
+            } else {
+                None
+            };
+            carved.sea = correction.unwrap_or(below_sea) && water::ocean_near(hydro, dir);
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // The lake's dam where its reach ends: no water, and ground above its level.
             if let Some(lake) = carved
@@ -1300,7 +1311,17 @@ impl<F: CoarseField> Sampler<'_, F> {
             };
             carved.h = if h.is_finite() { h } else { -1.0 };
             carved.hit = hit;
-            carved.sea = below_sea && water::ocean_near(hydro, dir);
+            if carved.sea && correction == Some(true) {
+                // A wide river may also be a hole in the land polygon. Keep its
+                // carved channel through the estuary; lay down a shallow bed
+                // where only the mapped tidal water covers the sampled ground.
+                if hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0) {
+                    carved.sea = false;
+                } else {
+                    ground = ground.min(-0.25);
+                    carved.h = carved.h.min(ground);
+                }
+            }
         }
         let water = water::choose_water(
             carved.h as f32,

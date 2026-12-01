@@ -50,6 +50,11 @@ pub trait NodeSource: Sync {
     /// for lakes the data already holds.
     fn data_lakes(&self) -> bool;
 
+    /// An explicit correction where the surveyed coast and the DEM disagree.
+    fn coast_correction(&self, _dir: RenderDir, _elevation: f32) -> Option<bool> {
+        None
+    }
+
     /// How far [`NodeSource::node`]'s elevation at `dir` stands from the present-day overview
     /// there (m): the era's sea-level anomaly, ICE-6G change or crossfade. `None` where unknown
     /// or the terrain is not today's; the pass then burns no strait there ([`super::straits`]).
@@ -214,6 +219,17 @@ impl NodeSource for SnapshotSource<'_> {
         self.mode != SourceMode::Reference
     }
 
+    fn coast_correction(&self, dir: RenderDir, elevation: f32) -> Option<bool> {
+        if !self.data_lakes() {
+            return None;
+        }
+        super::coastmask::water(dir, elevation < 0.0, || {
+            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+            let (present, _) = self.tiles.sample_overview(lat, lon)?;
+            Some(f64::from(elevation - present))
+        })
+    }
+
     /// The node minus the present-day overview: the era's sea-level anomaly, the recent field's
     /// ICE-6G change or the bridge's crossfade; nothing at 0 ka in recent mode.
     fn present_shift_m(&self, dir: RenderDir) -> Option<f32> {
@@ -266,6 +282,7 @@ pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
 pub struct NodeBlock {
     pub start: u32,
     pub samples: Vec<NodeSample>,
+    pub coast_corrections: Vec<(u32, bool)>,
     pub data_lakes: bool,
     /// The block's nodes the lake map holds, ascending; empty without data lakes.
     pub mapped: Vec<(u32, MappedLake)>,
@@ -371,6 +388,7 @@ pub struct HydroPrep {
     units: u64,
     data_lakes: bool,
     /// The index of the first basin that is a data flat, not a depression.
+    coast_corrections: Vec<(u32, bool)>,
     first_flat: u32,
     /// The lake level table, and its placement once routing and the flats are done.
     lake_levels: Vec<LakeLevel>,
@@ -443,6 +461,7 @@ impl HydroPrep {
             units: 0,
             data_lakes: false,
             first_flat: 0,
+            coast_corrections: Vec::new(),
             elevation: Vec::with_capacity(len as usize),
             ice: vec![0; len.div_ceil(64) as usize],
             mapped: Vec::new(),
@@ -480,7 +499,11 @@ impl HydroPrep {
                     let end = start.saturating_add(left).min(len);
                     for i in start..end {
                         let dir = lattice.dir(i);
-                        self.push_sample(i, source.node(dir));
+                        let sample = source.node(dir);
+                        if let Some(water) = source.coast_correction(dir, sample.elevation_m) {
+                            self.coast_corrections.push((i, water));
+                        }
+                        self.push_sample(i, sample);
                         if self.data_lakes
                             && let Some(lake) = source.mapped(dir)
                         {
@@ -599,6 +622,23 @@ impl HydroPrep {
                     );
                     used += u;
                     if done {
+                        // A land polygon can omit wide river channels as well as tidal
+                        // water. Keep flowing reaches through the estuary. Use the
+                        // original sea flags throughout so additions cannot chain inland.
+                        self.coast_corrections.retain(|&(v, _)| {
+                            !routed.ocean[v as usize]
+                                && f64::from(acc.q[v as usize]) < RIVER_MIN_DISCHARGE_M3S
+                                && !is_ice(v)
+                                && lake_at(&acc, v).is_none()
+                                && self.beds.get(v).is_none()
+                                && receiver_of(&lattice, &routed, v).is_some_and(|u| {
+                                    routed.ocean[u as usize]
+                                        && lattice.distance_m(v, u) <= super::params::OCEAN_STRAIT_M
+                                })
+                        });
+                        for (v, _) in self.coast_corrections.drain(..) {
+                            routed.ocean[v as usize] = true;
+                        }
                         Stage::Rivers(routed, acc, 0, Vec::new())
                     } else {
                         Stage::Walk(routed, coast, acc)
@@ -687,8 +727,16 @@ impl HydroPrep {
         } else {
             Vec::new()
         };
+        let mut land = Vec::new();
+        self.coast_corrections.retain(|&(v, water)| {
+            if !water {
+                land.push(v);
+            }
+            water
+        });
         Stage::Route(Box::new(
             Routing::new(std::mem::take(&mut self.elevation))
+                .with_coast_land(&land)
                 .with_inland(self.beds.inland(), self.beds.ends())
                 .with_corridor(self.beds.corridor())
                 .with_courses(self.beds.successors())
@@ -798,6 +846,11 @@ impl HydroPrep {
                 if let Some(shift) = source.present_shift_m(self.lattice.dir(v)) {
                     let e = &mut self.elevation[v as usize];
                     *e = e.min(level + shift);
+                    if *e < 0.0
+                        && let Ok(i) = self.coast_corrections.binary_search_by_key(&v, |c| c.0)
+                    {
+                        self.coast_corrections.remove(i);
+                    }
                 }
             }
         }
@@ -912,9 +965,22 @@ impl HydroPrep {
         } else {
             Vec::new()
         };
+        let mut coast_corrections = Vec::new();
+        let samples = range
+            .clone()
+            .map(|i| {
+                let dir = lattice.dir(i);
+                let s = source.node(dir);
+                if let Some(water) = source.coast_correction(dir, s.elevation_m) {
+                    coast_corrections.push((i, water));
+                }
+                s
+            })
+            .collect();
         NodeBlock {
             start: range.start,
-            samples: range.clone().map(|i| source.node(lattice.dir(i))).collect(),
+            coast_corrections,
+            samples,
             data_lakes,
             mapped,
         }
@@ -940,6 +1006,7 @@ impl HydroPrep {
         if self.data_lakes {
             self.mapped.extend_from_slice(&block.mapped);
         }
+        self.coast_corrections.extend(block.coast_corrections);
         self.units += block.samples.len() as u64;
         for (k, s) in block.samples.iter().enumerate() {
             self.push_sample(block.start + k as u32, *s);
@@ -967,6 +1034,7 @@ impl HydroPrep {
     pub fn working_bytes(&self) -> usize {
         let own = 4 * self.elevation.capacity()
             + 8 * (self.ice.capacity() + self.mapped.capacity())
+            + self.coast_corrections.capacity() * size_of::<(u32, bool)>()
             + self.beds.bytes()
             + 32 * self.anchors.capacity();
         own + match &self.stage {

@@ -1396,3 +1396,23 @@ Of the 218 footprints without a reliable match, one exceeds the fine-ring thresh
 It is the unnamed two-cell lake at 61.88° N, 8.63° E. Its retained ETOPO level is
 498.8 m and the lowest sampled ring centre is 640.4 m. Reproduce the Python audit
 by adding `--audit` to the standard lake-map bake.
+
+## Surveyed coastline, 2026-12-01
+
+On the modern 900 × 900 per-face lattice, both reference boxes, all 22 outlets
+and all eight lake-level checks pass. The relaxed Indus trace matches 84.0%
+within 10 km, with its eight documented exceptions. The Amazon matches 92.2%
+within 25 km. Its main stem ends at 0.25° S, 51.07° W, 152 km from the cited
+outer mouth (160 km allowed). The Mississippi passes 7.6 km from New Orleans.
+
+Natural Earth land excludes both open sea and parts of wide river channels.
+Treating every hole as open sea truncated the Amazon, Yangtze and Yenisei.
+Below-sea surveyed land now drains as land. The pass identifies extra tidal
+water after accumulating discharge. A candidate needs a direct sea receiver
+within the strait distance. Flowing reaches, surveyed river courses, ice and
+lake surfaces retain their own classification. The region samples the same
+interpolated coast and preserves the carved ribbon where the river meets it.
+
+The discharge comparison still flags one of 18 gauges. The Nile at Aswan
+receives 14,089 m³/s against the published 2,757 m³/s (5.11×), before the
+channel and wetland loss work.

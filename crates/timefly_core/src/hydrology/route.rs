@@ -191,6 +191,7 @@ enum Phase {
 /// A resumable router. Call [`Routing::step`] with the same graph until it returns `true`, then
 /// [`Routing::finish`].
 pub struct Routing {
+    coast_land: Vec<bool>,
     elevation: Vec<f32>,
     strait_m: f64,
     phase: Phase,
@@ -258,6 +259,7 @@ impl Routing {
         Self {
             filled: Vec::new(),
             elevation: elevation_m,
+            coast_land: Vec::new(),
             strait_m,
             phase: Phase::Label { next: 0 },
             queue: VecDeque::new(),
@@ -409,6 +411,7 @@ impl Routing {
             + 3 * self.corridor.iter().map(Vec::capacity).sum::<usize>()
             + 2 * self.sink_points.capacity())
             + self.sink.capacity()
+            + self.coast_land.capacity()
             + self.component_ocean.capacity()
             + self.ocean.capacity()
             + self.visited.capacity()
@@ -461,12 +464,27 @@ impl Routing {
         }
     }
 
+    /// Surveyed dry land can stand below mean sea level.
+    pub(crate) fn with_coast_land(mut self, nodes: &[u32]) -> Self {
+        if !nodes.is_empty() {
+            self.coast_land = vec![false; self.elevation.len()];
+            for &v in nodes {
+                self.coast_land[v as usize] = true;
+            }
+        }
+        self
+    }
+
+    fn below_coast(&self, i: usize) -> bool {
+        self.elevation[i] < 0.0 && !self.coast_land.get(i).copied().unwrap_or(false)
+    }
+
     fn label(&mut self, g: &impl HydroGraph, next: u32) -> u32 {
         if let Some(v) = self.queue.pop_front() {
             let c = self.component[v as usize];
             for u in g.neighbours(v).into_iter().flatten() {
                 let uu = u as usize;
-                if self.elevation[uu] < 0.0 && self.component[uu] == NO_COMPONENT {
+                if self.below_coast(uu) && self.component[uu] == NO_COMPONENT {
                     self.component[uu] = c;
                     self.component_nodes.push(u);
                     self.queue.push_back(u);
@@ -483,7 +501,7 @@ impl Routing {
         if e.total_cmp(&self.elevation[self.lowest as usize]).is_lt() {
             self.lowest = next;
         }
-        if e < 0.0 && self.component[i] == NO_COMPONENT {
+        if self.below_coast(i) && self.component[i] == NO_COMPONENT {
             self.component[i] = self.component_start.len() as u32;
             self.component_start.push(self.component_nodes.len() as u32);
             self.component_nodes.push(next);
@@ -593,6 +611,7 @@ impl Routing {
     }
 
     fn end_ocean(&mut self) {
+        self.coast_land = Vec::new();
         // The course corridor: interior course nodes the sea reached are land, up to each
         // course's first open-sea node, which ends it. A node another course already made land
         // keeps the lower land elevation.
@@ -924,6 +943,26 @@ mod tests {
         let mut routing = Routing::new(elevation);
         while !routing.step(g, budget) {}
         routing.finish()
+    }
+
+    #[test]
+    fn surveyed_polder_below_sea_level_keeps_its_elevation_and_drains_as_land() {
+        let g = GridGraph {
+            rows: 3,
+            cols: 4,
+            spacing_m: 1000.0,
+        };
+        let mut height = vec![5.0; 12];
+        for row in 0..3 {
+            height[g.node(row, 0) as usize] = -2.0;
+        }
+        let polder = g.node(0, 1);
+        height[polder as usize] = -3.0;
+        let mut routing = Routing::new(height.clone()).with_coast_land(&[polder]);
+        while !routing.step(&g, 1) {}
+        let result = routing.finish();
+        assert!(!result.ocean[polder as usize]);
+        assert_eq!(result.elevation_m, height);
     }
 
     /// Rivers and lakes Task 10, fix round 1: the largest ocean component turns ocean (and the

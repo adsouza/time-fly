@@ -11,6 +11,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Terrain and bathymetry (region worlds) | ETOPO 2022 60″ surface, NOAA NCEI; see [Region tiles](#region-tiles-etopo-2022-and-köppen-geiger) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | M2 Task 1 (`timefly_bake.etopo`, `tiles`) |
 | Climate classes (region worlds) | Köppen-Geiger 1991–2020, Beck et al. (2023); see [Region tiles](#region-tiles-etopo-2022-and-köppen-geiger) | CC BY 4.0 | M2 Task 1 (`timefly_bake.koppen`) |
 | Past climate, 0–120 ka (rivers) | Beyer, Krapp & Manica (2020), figshare 12293345; see [Past climate](#past-climate-beyer-et-al-2020) | CC BY 4.0 | Rivers and lakes Task 1 (`timefly_bake.beyer`) |
+| Present-day coastline | Natural Earth 1:10m land 5.1.1 | Public domain | `timefly_bake.coastmask` |
 | Present-day lakes (rivers, recent eras) | Natural Earth 1:10m lakes 5.0.0 and HydroLAKES v1.0; see [Present-day lake map](#present-day-lake-map-natural-earth) | Public domain and CC BY 4.0 | Rivers and lakes Task 8b (`timefly_bake.lakemap`) |
 | Today's major river courses (rivers, recent eras) | Natural Earth 1:10m rivers + lake centerlines 5.1.2; see [Today's river courses](#todays-river-courses-natural-earth) | Public domain | Rivers and lakes Task 11b (`timefly_bake.rivers_today`) |
 | Ridged steps into today's courses (rivers, recent eras) | Derived from the region tiles (ETOPO 2022 60″) and the river courses above; see [Ridged steps](#ridged-steps-into-todays-courses) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | Rivers and lakes Task 11g (`timefly --bake-ridged-steps`) |
@@ -20,7 +21,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 
 `data/sources.json` lists every raw file the bake reads, with its URL, path under `data/raw/`,
 SHA-256, size in bytes and licence: the PaleoDEM archive, the two plate-model archives, the 27
-ICE-6G_C slices, the sea-level file, ETOPO 2022, the Köppen-Geiger archive, the Natural Earth lakes and the Natural Earth rivers (35 files). The URLs and checksums are
+ICE-6G_C slices, the sea-level file, ETOPO 2022, the Köppen-Geiger archive, the Natural Earth lakes, rivers and land polygons (36 files). The URLs and checksums are
 the ones in the tables below (`tools/bake/tests/test_fetch.py` checks that they agree). The
 PaleoDEM report PDF is reference reading for the age table, not a bake input, so it is not
 listed and CI never downloads it.
@@ -354,6 +355,17 @@ every file's age, byte size and SHA-256, the figshare file id, the SHA-256 of ea
 bytes in 66 requests (about 40 s); the 35 grids total 2,486,321 bytes. The tiny test fixture
 `crates/timefly/tests/assets/data/climate/` is written by
 `tools/bake/scripts/write_climate_fixture.py` through the same code on a synthetic file.
+
+## Present-day coastline
+
+Natural Earth 1:10m land v5.1.1 supplies the coastline on modern terrain. From
+`tools/bake`, run `uv run python -m timefly_bake.coastmask ../../data/raw/naturalearth/ne_10m_land.zip ../../data/hydrology/coast_mask.bin`.
+The bake intersects each polygon with parallels spaced one arcminute apart. It
+keeps polygon holes and merges overlapping features. The 685,016-byte table
+stores land spans with endpoints at 20-arcsecond longitude precision. The
+lookup interpolates the shore between adjacent parallels. At runtime, relative sea-level changes can flood low land or expose
+shelves. River discharge and a direct ocean receiver distinguish estuary
+channels from tidal water on the continental lattice.
 
 ## Present-day lake map: Natural Earth
 

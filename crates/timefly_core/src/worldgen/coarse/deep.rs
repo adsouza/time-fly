@@ -372,6 +372,14 @@ impl<'a> DeepField<'a> {
 }
 
 impl CoarseField for DeepField<'_> {
+    fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
+        if self.sampling.age_myr > crate::hydrology::params::PRESENT_FRAME_MAX_MYR {
+            return None;
+        }
+        let (lat, lon) = super::lat_lon(dir);
+        self.tiles.sample_overview(lat, lon).map(|_| -anomaly_m)
+    }
+
     fn sample(&self, era_dir: RenderDir) -> CoarseSample {
         if self.is_modern() {
             self.modern_sample(era_dir, SourceLevel::Tiles)

@@ -20,7 +20,7 @@ frame is tied to texel values. Images are in `defects/`.
 | B | Phoenix: dotted dark lines beside the river; Andes: dark-blue slivers beside the river | Dry `RIVER_NONE` taps leak a +1,000 m ribbon into a perched river's footprint edge | No (rivers milestone) | **Fixed**, tests RED → GREEN, renders before/after |
 | C | Phoenix: river breaks at a hook beside a dark pit; Sichuan: near-black pit | The course runs 3–6 km off its valley, past the corridor's reach; the bed forces a 400 m slot through the plateau, which the coarse mesh hides from afar | No (rivers milestone) | **Fixed**: deep-cut segments rerouted by least-cost path; tests, reality check, renders |
 | D | Kanto: tan bands along rivers and coast | The beach rule paints all land under ~9 m, not the coast | Yes (M2 rule, unchanged) | **Fixed**: the shore flag needs the sea; tests, render |
-| E | Kanto: small blocky lakes in the bands | Sea-level water in the Tone lowlands decided per hydro tap / lake-map cell | Mixed (DEM-sign rule) | Diagnosed; known follow-up |
+| E | Kanto: small blocky lakes in the bands | Sea-level water in the Tone lowlands decided per hydro tap / lake-map cell | Mixed (DEM-sign rule) | Surveyed coastline applied in the modern-terrain pass and renderer; see the coastal comparisons below |
 | F | Phoenix: teal blocky patches at the horizon | Mogollon Rim forest canopy colour on 1.85 km Köppen cells | Yes | Confirmed not water |
 | H | Panama 3 Ma (2026-11-28 shots): rows of brown dashes on the sea beyond river mouths | River levels above the sea past the coast (offshore ocean node); the yield rule keeps only texels the centreline passes near | No (rivers milestone) | **Fixed**: past the coast the sea takes the river; tests RED → GREEN, renders |
 | G | Slow rivers read maroon from altitude | `RIVER_SILTY` is a fixed brown, sRGB (0.36, 0.30, 0.20) | No (design choice) | Owner's call |
@@ -358,3 +358,15 @@ Metal captures at 1280 × 720, fixed render scale 1 and full detail noise:
 | [Mega-Chad](defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 2 decision. |
 | [Dead Sea](defects/surface-dead-sea.jpg), 31.5° N, 35.5° E, 400 m | Continuous water at the camera. The hydro check reads −415 m, the HydroLAKES v1.0 value. |
 | [Titicaca](defects/surface-titicaca.jpg), 15.8° S, 69.4° W, 2 km | Continuous water at the camera. The hydro check reads 3,815 m. |
+
+## Modern coastal comparisons, 2026-12-01
+
+Each pair uses the same camera on Metal, 1280 × 720, full detail and render
+scale 1. The upper frame predates the coastline mask. The lower frame uses the
+surveyed land spans. Both use the same HydroLAKES surface levels.
+
+| Pose | Feature to inspect |
+|---|---|
+| [Kujukuri, Kanto](defects/coast-kanto.jpg), 35.70° N, 140.65° E, 18 km | The blocky patches of sea-level water just inland of the Pacific beach disappear. |
+| [New Orleans](defects/coast-louisiana.jpg), 29.87° N, 90.09° W, 9.5 km | The foreground is dry land around the Mississippi. Lake Pontchartrain retains a continuous near shore. |
+| [Rhine delta](defects/coast-rhine.jpg), 51.84° N, 4.78° E, 9 km | The river ribbon can be followed through the drained polders south of Rotterdam. |
