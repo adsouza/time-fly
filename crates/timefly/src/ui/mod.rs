@@ -48,12 +48,16 @@ pub struct PointerOverUi(pub bool);
 pub struct BlocksCamera;
 
 /// Plugins: slider, status, credits, the readouts, bug shots and copyable messages, plus the
-/// pointer-over-UI tracking they share. (The `--from-shot` repro, [`bug_shot::ShotRestorePlugin`], is added by
-/// `crate::app`.)
+/// pointer-over-UI tracking they share. (The `--from-shot` repro,
+/// [`bug_shot::ShotRestorePlugin`], is added by `crate::app`.)
 pub struct GameUiPlugins;
 
 impl Plugin for GameUiPlugins {
     fn build(&self, app: &mut App) {
+        // Also added by `StatusUiPlugin` and the in-game notice when absent: every adder checks.
+        if !app.is_plugin_added::<copyable::CopyableUiPlugin>() {
+            app.add_plugins(copyable::CopyableUiPlugin);
+        }
         app.add_plugins((
             UiFontsPlugin,
             SliderUiPlugin,
@@ -64,7 +68,6 @@ impl Plugin for GameUiPlugins {
             position::PositionOverlayPlugin,
             throttle::ThrottleOverlayPlugin,
             bug_shot::BugShotPlugin,
-            copyable::CopyableUiPlugin,
         ))
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
@@ -79,5 +82,48 @@ pub(crate) fn track_pointer_over_ui(
     let next = roots.iter().any(Hovered::get) || credits.is_some_and(|c| c.0);
     if over.0 != next {
         over.0 = next;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::diagnostics::notice::{PendingNotice, add_in_game_notice};
+
+    fn pending() -> PendingNotice {
+        PendingNotice {
+            session_id: "0123abcd".into(),
+            platform_summary: String::new(),
+            text: String::new(),
+            previous_dir: Default::default(),
+            log_path: Default::default(),
+        }
+    }
+
+    /// What the UI plugins' `build`s read: assets and text.
+    fn base_app() -> App {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::text::TextPlugin,
+        ));
+        app
+    }
+
+    /// Every adder of `CopyableUiPlugin` is guarded, so the real app (the game's UI plugins and
+    /// the in-game notice, in either order) builds without a `DuplicatePlugin` panic.
+    /// (Not the full app: `MinimalPlugins` with assets and text, the least `build` needs.)
+    #[test]
+    fn the_game_ui_and_the_notice_build_together_in_either_order() {
+        let mut ui_first = base_app();
+        ui_first.add_plugins(GameUiPlugins);
+        add_in_game_notice(&mut ui_first, pending());
+        assert!(ui_first.is_plugin_added::<copyable::CopyableUiPlugin>());
+
+        let mut notice_first = base_app();
+        add_in_game_notice(&mut notice_first, pending());
+        notice_first.add_plugins(GameUiPlugins);
+        assert!(notice_first.is_plugin_added::<copyable::CopyableUiPlugin>());
     }
 }

@@ -168,9 +168,10 @@ fn record_escape_taken(
 }
 
 /// What the Copy buttons wrote, in tests. It intercepts only the Copy button: the text input's
-/// own `Cmd+C` / `Ctrl+C` still writes the real OS clipboard in a test. With `system_clipboard` on, Bevy's `Clipboard` is the
-/// OS clipboard (shared by tests running in parallel, and missing on a headless CI runner), and
-/// its in-process buffer exists only without the feature, so tests read the copy here.
+/// own `Cmd+C` / `Ctrl+C` still writes the real OS clipboard in a test. With `system_clipboard`
+/// on, Bevy's `Clipboard` is the OS clipboard (shared by tests running in parallel, and
+/// missing on a headless CI runner), and its in-process buffer exists only without the
+/// feature, so tests read the copy here.
 #[cfg(test)]
 #[derive(Resource, Default)]
 pub(crate) struct TestClipboard(pub String);
