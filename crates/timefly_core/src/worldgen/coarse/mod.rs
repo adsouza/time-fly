@@ -309,6 +309,28 @@ pub fn frames_needed(timeline: &Timeline, age_myr: f64) -> Vec<usize> {
     out
 }
 
+/// Whether the selected apron samples include present-day geography, for which an
+/// available overview supplies the elevations. Pure PaleoDEM brackets use globe frames.
+pub fn apron_reads_present_terrain(timeline: &Timeline, age_myr: f64) -> bool {
+    match timeline.select_frames(age_myr) {
+        FrameSelection::Recent(_) | FrameSelection::Bridge { .. } => true,
+        FrameSelection::Deep(d) => {
+            let b = d.frames;
+            [(b.younger, 1.0 - b.older_weight), (b.older, b.older_weight)]
+                .into_iter()
+                .any(|(i, w)| w > 0.0 && is_present_endpoint(timeline, i))
+        }
+    }
+}
+
+fn is_present_endpoint(timeline: &Timeline, frame: usize) -> bool {
+    frame == timeline.bridge_frame_index()
+        && timeline.frames()[frame].source
+            == (FrameSource::PaleoDem {
+                source_rotation_age_myr: 0.0,
+            })
+}
+
 /// The sea-level anomaly (m) a region at `age_myr` uses for its snowline (ruling R18): the
 /// anomaly its heights carry. Recent and bridge snapshots take the timeline's anomaly. A deep
 /// snapshot takes its bracket's endpoint anomalies by the endpoint weights: the modern-terrain
@@ -392,6 +414,17 @@ pub fn snapshot_field<'a>(
 mod tests {
     use super::*;
     use crate::worldgen::testkit::*;
+
+    #[test]
+    fn only_aprons_with_a_present_day_contribution_use_the_overview() {
+        let timeline = timeline();
+        for age in [0.0, 0.021, 0.028, 0.03, 3.0] {
+            assert!(apron_reads_present_terrain(&timeline, age), "{age}");
+        }
+        for age in [4.47, 100.0, 400.0] {
+            assert!(!apron_reads_present_terrain(&timeline, age), "{age}");
+        }
+    }
 
     #[test]
     fn snowline_anomaly_is_the_sea_level_the_heights_carry() {

@@ -12,7 +12,7 @@ use crate::globe::{
     DeepSampling, FrameSample, OCEAN_GAP_FALLBACK_M, PlateRotations, RenderedSurface,
     plate_rotations, rendered_surface, shell_surface_m,
 };
-use crate::surface::{DeepBracket, FrameSource, Timeline};
+use crate::surface::{DeepBracket, Timeline};
 use crate::worldgen::frame::RegionFrame;
 use crate::worldgen::tiles::{SourceLevel, TILE_SPACING_M, TileSet};
 
@@ -95,14 +95,9 @@ impl<'a> DeepField<'a> {
             .map(|p| (table.plate_ids[p as usize], PlateIndex(p)))
             .collect();
         by_id.sort_by_key(|&(id, _)| id);
-        let bridge = timeline.bridge_frame_index();
-        let etopo = sampling.endpoints.map(|e| {
-            e.frame == bridge
-                && timeline.frames()[e.frame].source
-                    == (FrameSource::PaleoDem {
-                        source_rotation_age_myr: 0.0,
-                    })
-        });
+        let etopo = sampling
+            .endpoints
+            .map(|e| super::is_present_endpoint(timeline, e.frame));
         let star = if etopo[0] { 0 } else { 1 };
         let present = rotations
             .iter()

@@ -631,6 +631,7 @@ pub(super) fn start_hydro_requests(
     globe: Option<Res<GlobeData>>,
     server: Res<AssetServer>,
     mut frame_cache: ResMut<FrameCache>,
+    mut climate_index: ResMut<ClimateIndex>,
     clock: Res<LoadClock>,
     mut commands: Commands,
     job: Option<ResMut<HydroJob>>,
@@ -668,6 +669,7 @@ pub(super) fn start_hydro_requests(
     let (Some(age), Some(globe)) = (start, globe) else {
         return;
     };
+    climate_index.request(age, clock.elapsed_s);
     // A running native task is cancelled and kept until it stops ([`HydroTasks`]).
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(mut old) = job
@@ -990,6 +992,7 @@ pub(super) fn poll_hydro_run(
     let event = HydroPassFinished {
         age,
         wall_ms: ms(wall),
+        beyer_rainfall: out.beyer,
         cpu_ms: ms(out.cpu),
         slices: out.slices,
         nodes: h.lattice.len(),

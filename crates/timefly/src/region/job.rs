@@ -33,6 +33,7 @@ use super::{
     RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
     RequestPurpose, gen_budget,
 };
+use crate::asset_retry::{AssetRetry, retryable_asset_error};
 use crate::clock::LoadClock;
 #[cfg(test)]
 use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
@@ -77,7 +78,7 @@ enum ManifestState {
     Idle,
     Loading(Loading<TileManifest>),
     Ready(Arc<TileManifest>),
-    /// Unavailable this session: every region falls back.
+    /// Unavailable for the current request.
     Failed,
 }
 
@@ -90,7 +91,7 @@ enum OverviewState {
     Loading(Loading<CpuGrid>, u64),
     /// In the [`TileCache`].
     Ready,
-    /// Unavailable this session (missing, corrupt, or not in the manifest): aprons use the
+    /// Unavailable for this job: aprons use the
     /// globe frames.
     Failed,
 }
@@ -102,9 +103,20 @@ enum OverviewState {
 pub(crate) struct TileIndex {
     manifest: ManifestState,
     overview: OverviewState,
+    manifest_retry: AssetRetry,
+    overview_retry: AssetRetry,
 }
 
 impl TileIndex {
+    fn request(&mut self, now_s: f64) {
+        if matches!(self.manifest, ManifestState::Failed) && self.manifest_retry.due(now_s) {
+            self.manifest = ManifestState::Idle;
+            self.overview = OverviewState::Idle;
+        } else if matches!(self.overview, OverviewState::Failed) && self.overview_retry.due(now_s) {
+            self.overview = OverviewState::Idle;
+        }
+    }
+
     fn manifest_settled(&self) -> bool {
         matches!(
             self.manifest,
@@ -112,7 +124,7 @@ impl TileIndex {
         )
     }
 
-    /// Whether the overview is in the [`TileCache`] or unavailable for the session.
+    /// Whether the overview is in the [`TileCache`] or unavailable for the current job.
     pub(crate) fn overview_settled(&self) -> bool {
         matches!(self.overview, OverviewState::Ready | OverviewState::Failed)
     }
@@ -177,6 +189,8 @@ enum Stage {
         /// How long the job waited for the era's continental pass.
         hydro_wait: Duration,
         hydrology: bool,
+        apron_uses_overview: bool,
+        historical_biomes: bool,
     },
 }
 
@@ -310,6 +324,8 @@ pub(super) fn start_region_request(
     mut pending: ResMut<PendingRegion>,
     mut failed: MessageWriter<RegionPreloadFailed>,
     mut next: ResMut<NextState<RegionState>>,
+    mut index: ResMut<TileIndex>,
+    climate: Option<ResMut<crate::hydro::climate::ClimateIndex>>,
     clock: Res<LoadClock>,
 ) {
     let now_s = clock.elapsed_s;
@@ -380,6 +396,12 @@ pub(super) fn start_region_request(
         }
         return;
     };
+    index.request(now_s);
+    if spec.snapshot.0 > 0.0
+        && let Some(mut climate) = climate
+    {
+        climate.request(spec.snapshot, now_s);
+    }
     // A new job supersedes any ready neighbour, which may be at another snapshot.
     pending.region = None;
     let loads = FrameLoads::start(
@@ -434,9 +456,15 @@ pub(super) fn poll_tile_manifest(
                 );
                 ManifestState::Ready(Arc::new(manifest))
             }
-            None => ManifestState::Failed,
+            None => {
+                index.manifest_retry.record(true, clock.elapsed_s);
+                ManifestState::Failed
+            }
         },
         LoadState::Failed(e) => {
+            index
+                .manifest_retry
+                .record(retryable_asset_error(&e), clock.elapsed_s);
             let error = describe_load_error(TILE_MANIFEST_PATH, &e);
             warn!(
                 path = TILE_MANIFEST_PATH,
@@ -446,6 +474,7 @@ pub(super) fn poll_tile_manifest(
             ManifestState::Failed
         }
         _ if load_timed_out(*started_s, clock.elapsed_s, None) => {
+            index.manifest_retry.record(true, clock.elapsed_s);
             warn!(
                 path = TILE_MANIFEST_PATH,
                 timeout_s = LOAD_TIMEOUT_S,
@@ -458,7 +487,7 @@ pub(super) fn poll_tile_manifest(
 }
 
 /// Starts the overview's load once the manifest is ready, and stores it in the [`TileCache`]
-/// when it arrives. A failure is a `warn` and is not retried this session.
+/// when it arrives. A later request can retry a transient failure.
 ///
 /// The loader checks the overview's SHA-256 (12.4 MB) and decodes it (37 MB) in one piece. On
 /// the web that runs on the main thread during the first region's load. Task 10 gates it (ruling
@@ -501,24 +530,29 @@ pub(super) fn poll_overview(
                 LoadState::Loaded => match take_grid(&mut grids, handle) {
                     Some(grid) => match cache.set_overview(grid) {
                         Ok(()) => None,
-                        Err(e) => Some(e.to_string()),
+                        Err(e) => Some((e.to_string(), false)),
                     },
-                    None => Some("the grid vanished after loading".to_string()),
+                    None => Some(("the grid vanished after loading".to_string(), true)),
                 },
-                LoadState::Failed(e) => Some(
+                LoadState::Failed(e) => Some((
                     describe_load_error(OVERVIEW_PATH, &e)
                         .trim_end()
                         .to_string(),
-                ),
-                _ if load_timed_out(*started_s, now_s, Some(*bytes)) => Some(format!(
-                    "the load timed out after {:.0} s",
-                    load_timeout_s(Some(*bytes))
+                    retryable_asset_error(&e),
+                )),
+                _ if load_timed_out(*started_s, now_s, Some(*bytes)) => Some((
+                    format!(
+                        "the load timed out after {:.0} s",
+                        load_timeout_s(Some(*bytes))
+                    ),
+                    true,
                 )),
                 _ => return,
             };
             match problem {
                 None => OverviewState::Ready,
-                Some(error) => {
+                Some((error, transient)) => {
+                    index.overview_retry.record(transient, now_s);
                     warn!(
                         path = OVERVIEW_PATH,
                         error, "terrain overview unavailable; region aprons use the globe frames"
@@ -865,6 +899,12 @@ pub(super) fn advance_climate(
     let mut inputs = inputs.clone();
     inputs.climate = climate;
     let (probe, fallback, hydrology) = (*probe, inputs.fallback, inputs.hydro.is_some());
+    let historical_biomes = inputs.climate.is_some();
+    let apron_uses_overview = inputs.tiles.has_overview()
+        && timefly_core::worldgen::coarse::apron_reads_present_terrain(
+            &inputs.timeline,
+            spec.snapshot.myr(),
+        );
     let run = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => Running::Task(
@@ -882,6 +922,8 @@ pub(super) fn advance_climate(
         fallback,
         hydro_wait: *hydro_wait,
         hydrology,
+        apron_uses_overview,
+        historical_biomes,
     };
 }
 
@@ -907,6 +949,8 @@ pub(super) fn poll_generation(
         fallback,
         hydro_wait,
         hydrology,
+        apron_uses_overview,
+        historical_biomes,
     } = &mut job.stage
     else {
         return;
@@ -966,6 +1010,8 @@ pub(super) fn poll_generation(
         fallback: *fallback,
         hydro_wait_ms,
         hydrology: *hydrology,
+        apron_uses_overview: *apron_uses_overview,
+        historical_biomes: *historical_biomes,
     });
     if purpose == RequestPurpose::Neighbour {
         commands.remove_resource::<RegionJob>();

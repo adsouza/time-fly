@@ -9,8 +9,8 @@
 //! A missing or corrupt manifest disables historical climate for the session. A grid failure
 //! only affects consumers of that file. Transient failures can retry on a later request.
 
+use crate::asset_retry::{AssetRetry, retryable_asset_error};
 use std::collections::HashMap;
-use std::fmt;
 use std::sync::Arc;
 
 use bevy::asset::io::Reader;
@@ -134,22 +134,23 @@ struct GridShape {
 }
 
 /// Why the climate manifest could not be used.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("{0}")]
 pub struct ClimateManifestError(pub String);
 
-impl fmt::Display for ClimateManifestError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
-    }
+#[derive(Debug, thiserror::Error)]
+pub enum ClimateManifestLoadError {
+    #[error("could not read: {0}")]
+    Io(String),
+    #[error(transparent)]
+    Invalid(#[from] ClimateManifestError),
 }
-
-impl std::error::Error for ClimateManifestError {}
 
 impl ClimateManifest {
     /// Parses and checks a manifest: version [`CLIMATE_MANIFEST_VERSION`], the 1° grid, ages
     /// finite and strictly ascending, one plain file name per age.
     pub fn parse(bytes: &[u8]) -> Result<ClimateManifest, ClimateManifestError> {
-        let err = |s: String| ClimateManifestError(s);
+        let err = ClimateManifestError;
         let file: ManifestFile = serde_json::from_slice(bytes)
             .map_err(|e| err(format!("invalid climate manifest: {e}")))?;
         if file.version != CLIMATE_MANIFEST_VERSION {
@@ -207,20 +208,20 @@ pub struct ClimateManifestLoader;
 impl AssetLoader for ClimateManifestLoader {
     type Asset = ClimateManifest;
     type Settings = ();
-    type Error = ClimateManifestError;
+    type Error = ClimateManifestLoadError;
 
     async fn load(
         &self,
         reader: &mut dyn Reader,
         _settings: &(),
         _load_context: &mut LoadContext<'_>,
-    ) -> Result<ClimateManifest, ClimateManifestError> {
+    ) -> Result<ClimateManifest, ClimateManifestLoadError> {
         let mut bytes = Vec::new();
         reader
             .read_to_end(&mut bytes)
             .await
-            .map_err(|e| ClimateManifestError(format!("could not read: {e}")))?;
-        ClimateManifest::parse(&bytes)
+            .map_err(|e| ClimateManifestLoadError::Io(e.to_string()))?;
+        Ok(ClimateManifest::parse(&bytes)?)
     }
 
     fn extensions(&self) -> &[&str] {
@@ -237,7 +238,7 @@ enum ManifestState {
         started_s: f64,
     },
     Ready(Arc<ClimateManifest>),
-    /// Zonal for every age this session.
+    /// Use fallback climate until a later request can retry.
     Failed,
 }
 
@@ -246,11 +247,11 @@ enum ManifestState {
 #[derive(Resource, Default)]
 pub struct ClimateIndex {
     state: ManifestState,
-    warned: bool,
+    retry: AssetRetry,
 }
 
 impl ClimateIndex {
-    /// Whether the manifest is ready or the climate unavailable for the session.
+    /// Whether the manifest is ready or fallback climate should be used.
     pub fn settled(&self) -> bool {
         matches!(self.state, ManifestState::Ready(_) | ManifestState::Failed)
     }
@@ -263,25 +264,42 @@ impl ClimateIndex {
         }
     }
 
-    /// The climate is unavailable for the rest of the session: every pass from now on uses the
-    /// zonal rule, and every region today's biomes. Warns once per session, naming the first
-    /// reason.
-    pub fn fail(&mut self, path: &str, why: &str) {
-        self.state = ManifestState::Failed;
-        if !self.warned {
-            self.warned = true;
-            warn!(
-                path,
-                error = why,
-                "climate data unavailable; the continental pass uses the zonal climate and regions \
-                 keep today's biomes for every age"
-            );
+    /// Retry a temporary failure when a later job needs climate for this age.
+    pub(crate) fn request(&mut self, age: YearsBp, now_s: f64) {
+        if (0.0..=CLIMATE_MAX_KA).contains(&(age.0 / 1000.0))
+            && matches!(self.state, ManifestState::Failed)
+            && self.retry.due(now_s)
+        {
+            self.state = ManifestState::Idle;
         }
+    }
+
+    /// Mark the climate index unavailable for the session and report its first permanent failure.
+    pub fn fail(&mut self, path: &str, why: &str) {
+        if matches!(self.state, ManifestState::Failed) && self.retry.retry_at_s.is_none() {
+            return;
+        }
+        self.record_failure(path, why, false, 0.0);
+    }
+
+    fn failed_load(&mut self, why: &str, transient: bool, now_s: f64) {
+        self.record_failure(CLIMATE_MANIFEST_PATH, why, transient, now_s);
+    }
+
+    fn record_failure(&mut self, path: &str, why: &str, transient: bool, now_s: f64) {
+        self.retry.record(transient, now_s);
+        self.state = ManifestState::Failed;
+        warn!(
+            path,
+            error = why,
+            retry_at_s = self.retry.retry_at_s,
+            "climate data unavailable; using fallback climate"
+        );
     }
 }
 
 /// Starts the climate manifest's load once the globe data is ready and takes it in. A failure or
-/// a timeout ([`LOAD_TIMEOUT_S`]) is the session's one climate `warn`. It loads with the pass
+/// a timeout ([`LOAD_TIMEOUT_S`]) emits a climate warning. It loads with the pass
 /// disabled too: the regions' biome reads the climate (M4 Task 4).
 pub(super) fn poll_climate_manifest(
     mut index: ResMut<ClimateIndex>,
@@ -304,15 +322,16 @@ pub(super) fn poll_climate_manifest(
                     debug!(ages = manifest.ages_ka.len(), "climate manifest loaded");
                     index.state = ManifestState::Ready(Arc::new(manifest));
                 }
-                None => index.fail(CLIMATE_MANIFEST_PATH, "the manifest vanished after loading"),
+                None => index.failed_load("the manifest vanished after loading", true, now_s),
             },
             LoadState::Failed(e) => {
                 let why = describe_load_error(CLIMATE_MANIFEST_PATH, &e);
-                index.fail(CLIMATE_MANIFEST_PATH, why.trim_end());
+                index.failed_load(why.trim_end(), retryable_asset_error(&e), now_s);
             }
-            _ if load_timed_out(*started_s, now_s, None) => index.fail(
-                CLIMATE_MANIFEST_PATH,
+            _ if load_timed_out(*started_s, now_s, None) => index.failed_load(
                 &format!("the load timed out after {LOAD_TIMEOUT_S:.0} s"),
+                true,
+                now_s,
             ),
             _ => {}
         },
@@ -349,23 +368,7 @@ pub struct ClimateGridCache {
     ready: Vec<(String, Arc<Grid>)>,
     loading: Vec<CacheLoad>,
     // Paths come exclusively from the session’s validated climate manifest.
-    failures: HashMap<String, GridFailure>,
-}
-
-#[derive(Default)]
-struct GridFailure {
-    attempts: usize,
-    retry_at_s: Option<f64>,
-}
-
-impl GridFailure {
-    fn record(&mut self, retryable: bool, now_s: f64) {
-        self.retry_at_s = super::RETRY_DELAYS_S
-            .get(self.attempts)
-            .filter(|_| retryable)
-            .map(|delay| now_s + delay);
-        self.attempts += 1;
-    }
+    failures: HashMap<String, AssetRetry>,
 }
 
 impl ClimateGridCache {
@@ -394,7 +397,7 @@ impl ClimateGridCache {
             Some(k) => k,
             None => {
                 if let Some(failure) = self.failures.get(&path)
-                    && failure.retry_at_s.is_none_or(|due| now_s < due)
+                    && !failure.due(now_s)
                 {
                     return GridFetch::Failed;
                 }
@@ -427,7 +430,7 @@ impl ClimateGridCache {
             },
             LoadState::Failed(e) => (
                 describe_load_error(&load.path, &e).trim_end().to_string(),
-                super::classify_grid_load_error(&e).1,
+                retryable_asset_error(&e),
             ),
             _ if load_timed_out(load.started_s, now_s, Some(load.bytes)) => (
                 format!(
@@ -560,12 +563,12 @@ mod tests {
 
     #[test]
     fn a_grid_gets_two_delayed_retries_and_permanent_errors_stop_immediately() {
-        let mut failure = GridFailure::default();
+        let mut failure = AssetRetry::default();
         for (now, expected) in [(1.0, Some(3.0)), (4.0, Some(12.0)), (13.0, None)] {
             failure.record(true, now);
             assert_eq!(failure.retry_at_s, expected);
         }
-        let mut permanent = GridFailure::default();
+        let mut permanent = AssetRetry::default();
         permanent.record(false, 1.0);
         assert_eq!(permanent.retry_at_s, None);
     }
@@ -619,7 +622,7 @@ mod tests {
             .init_resource::<ClimateGridCache>()
             .insert_resource(ClimateIndex {
                 state: ManifestState::Ready(manifest.clone()),
-                warned: false,
+                retry: AssetRetry::default(),
             });
         let server = app.world().resource::<AssetServer>().clone();
         let mut grids = Assets::default();

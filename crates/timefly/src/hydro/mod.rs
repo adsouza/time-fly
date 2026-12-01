@@ -42,6 +42,7 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::hydrology::params::{HYDRO_CACHE_ERAS, HYDRO_SETTLE_S};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 
+use crate::asset_retry::{RETRY_DELAYS_S, classify_grid_load_error};
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
@@ -88,6 +89,8 @@ pub struct HydroPassFinished {
     pub nodes: u32,
     pub river_nodes: u32,
     pub lakes: u32,
+    /// The pass used the baked Beyer rainfall grids.
+    pub beyer_rainfall: bool,
     /// `"native"` or `"web"`.
     pub platform: &'static str,
 }
@@ -115,39 +118,6 @@ impl HydroFailure {
             Self::Pass(job::PassError::Field(_)) => ("invalid_field", false),
             Self::Pass(job::PassError::Cancelled { .. }) => ("cancelled", false),
         }
-    }
-}
-
-/// Diagnostic kind and retry policy for the checked grid loader shared by frames and climate.
-fn classify_grid_load_error(source: &bevy::asset::AssetLoadError) -> (&'static str, bool) {
-    use crate::region::frames::CpuGridError;
-    use bevy::asset::{AssetLoadError, io::AssetReaderError};
-    match source {
-        AssetLoadError::AssetReaderError(AssetReaderError::Io(e)) => {
-            use std::io::ErrorKind::*;
-            (
-                "frame_io",
-                !matches!(
-                    e.kind(),
-                    PermissionDenied | InvalidInput | InvalidData | NotFound
-                ),
-            )
-        }
-        AssetLoadError::AssetReaderError(AssetReaderError::HttpError(code)) => {
-            ("frame_http", matches!(code, 408 | 429 | 500..=599))
-        }
-        AssetLoadError::AssetReaderError(AssetReaderError::NotFound(_)) => {
-            ("frame_not_found", false)
-        }
-        AssetLoadError::AssetLoaderError(e) => match e.error().downcast_ref::<CpuGridError>() {
-            Some(CpuGridError::Io(_)) => ("frame_io", true),
-            Some(CpuGridError::Format(_)) => ("frame_format", false),
-            Some(CpuGridError::Size { .. } | CpuGridError::Sha256 { .. }) => {
-                ("frame_integrity", false)
-            }
-            None => ("frame_asset", false),
-        },
-        _ => ("frame_asset", false),
     }
 }
 
@@ -213,8 +183,6 @@ struct CachedEra {
 
 /// Failed eras remembered (so a failure is not retried every frame); the oldest is forgotten.
 const FAILED_ERAS: usize = 8;
-/// Two more attempts for an era still in demand, in running seconds after each failure.
-const RETRY_DELAYS_S: [f64; 2] = [2.0, 8.0];
 
 #[derive(Debug)]
 struct FailedEra {

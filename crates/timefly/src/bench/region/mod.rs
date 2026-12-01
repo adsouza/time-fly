@@ -2391,6 +2391,8 @@ mod tests {
             fallback: false,
             hydro_wait_ms: 1_000,
             hydrology: true,
+            apron_uses_overview: false,
+            historical_biomes: false,
         };
         assert_eq!(generation_ms(&g), 517);
         // The wait never changes the figure.
