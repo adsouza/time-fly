@@ -1534,8 +1534,12 @@ and cannot be summed as a single measured budget.
 Tonj, the three separate modeled catchments deliver 715, 417 and 235 m³/s.
 Sutcliffe and Parks report annual volumes equivalent to 142, 103 and
 43 m³/s. Together the modeled tributaries already carry 4.75 times the
-historical flow. Their modeled runoff yields are 392, 263 and 350 mm/yr.
-The authors report about 60–100 mm/yr across these gauged basins.
+historical flow. Their modeled discharge per unit catchment area is 392,
+263 and 350 mm/yr. The authors report about 60–100 mm/yr across these gauged
+basins. Mean modeled precipitation over the three catchments is 1,361, 1,144
+and 1,304 mm/yr. The game converts 29%, 23% and 27% of that rain to local
+runoff before routing. The upstream discrepancy warrants checking basin
+boundaries and the land runoff calculation alongside wetland losses.
 [Sutcliffe and Parks, *The Hydrology of the Nile*, chapter 6, table 6.1](https://www.academia.edu/2257939/The_hydrology_of_the_Nile)
 
 **Floodplain sensitivity.** A fixed-routing experiment assigned each nearby
