@@ -97,6 +97,8 @@ pub struct EraHydrology {
     /// Course nodes held to their course successors whose receivers a basin's rewrite changed
     /// (Task 11d fix round 4: the successor was no step closer to the basin's lake), sorted.
     basin_routed: Vec<u32>,
+    /// Selected course edges removed to keep routing acyclic, sorted by source and target.
+    course_cycle_cuts: Vec<(u32, u32)>,
 }
 
 impl EraHydrology {
@@ -191,6 +193,7 @@ impl EraHydrology {
             lake_nodes: Vec::new(),
             anchors: Vec::new(),
             basin_routed: Vec::new(),
+            course_cycle_cuts: Vec::new(),
         }
     }
 
@@ -244,6 +247,7 @@ impl EraHydrology {
             + self.lake_nodes.capacity() * std::mem::size_of::<LakeNode>()
             + self.anchors.capacity() * std::mem::size_of::<(u32, [f64; 3])>()
             + 4 * self.basin_routed.capacity()
+            + 8 * self.course_cycle_cuts.capacity()
     }
 
     /// Whether `node` is a course node held to its course successor whose receiver a basin's

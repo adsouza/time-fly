@@ -933,12 +933,18 @@ def node_climate(grid: np.ndarray, table: dict, lat, lon, elevation) -> tuple[np
 
 
 @traced
-def runoff_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
+def runoff_mm(
+    table: dict, precip: np.ndarray, temp: np.ndarray, latitude: np.ndarray | None = None
+) -> np.ndarray:
     """Turc-Pike runoff (float32 mm/yr): ``P - P / (1 + (P/PET)^n)^(1/n)``, ``P`` where PET is
     0, 0 without precipitation."""
     p = np.maximum(precip.astype(np.float64), 0.0)
     pet = _piecewise(table["pet_mm"], temp)
     n = float(np.float32(table["turc_pike_n"]))
+    if latitude is not None:
+        heat = np.clip((temp.astype(np.float64) - 10.0) / 15.0, 0.0, 1.0)
+        tropical = np.clip((23.44 - np.abs(latitude)) / (23.44 - 10.0), 0.0, 1.0)
+        n = n + (table.get("tropical_turc_pike_n", n) - n) * heat * tropical
     with np.errstate(divide="ignore", invalid="ignore"):
         actual = p / (1.0 + (p / pet) ** n) ** (1.0 / n)
     out = np.where(pet <= 0.0, p, np.maximum(p - actual, 0.0))
@@ -1195,7 +1201,7 @@ def reference_from_grid(
     }
     _log.info("routed: %d basins", len(routed.basins))
     precip, temp = node_climate(climate, table, lat, lon, e)
-    run = runoff_mm(table, precip, temp).astype(np.float64)
+    run = runoff_mm(table, precip, temp, lat).astype(np.float64)
     net = net_evaporation_mm(table, precip, temp).astype(np.float64)
     reach_net = channel_net_evaporation_mm(table, precip, temp)
 

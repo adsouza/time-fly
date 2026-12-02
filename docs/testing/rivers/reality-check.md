@@ -1609,3 +1609,34 @@ Wau and Tonj retain their previous catchments. With the course correction
 alone, Aswan measures 13,042 m³/s. Both reference boxes, eight lake levels
 and 22 outlet routes pass. The source reach IDs are in `rivers_extra.json`.
 [HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers)
+
+### Recalibrating land runoff after checking the boundaries
+
+The present-day pass uses the same Turc–Pike water balance at every land
+node. Its exponent now rises from 2 to 6 with annual temperature and
+proximity to the equator. The temperature weight rises linearly from zero
+at 10 °C to one at 25 °C. The latitude weight is one within 10° and falls
+to zero at 23.44° in either hemisphere. The product of the two weights
+controls the change. Latitude is an empirical proxy for seasonality.
+Keeping the exponent independent of rainfall makes runoff increase with
+rainfall at fixed temperature and latitude. Applying a comparable reduction
+using annual heat and rainfall alone removed reference channels in India.
+
+| Station | Drainage area, game / reference (km²) | Boundary overlap | Before / after calibration (m³/s) | Observed (m³/s) |
+| --- | ---: | ---: | ---: | ---: |
+| Jur at Wau | 57,086 / 52,904 | 87% | 712 / 278 | 142 |
+| Lol at Nyamlel | 49,918 / 52,385 | 91% | 415 / 96 | 103 |
+| Tonj at Tonj | 20,630 / 20,117 | 84% | 232 / 78 | 43 |
+
+These upstream gauges measure water entering the floodplains. Their
+discharges cannot be added directly to infer delivery downstream of the
+swamps. Wau still carries nearly twice its observed mean. The calibrated
+pass with the 25% channel aridity adjustment gives **4,355 m³/s at Aswan**,
+1.58× the 2,757 m³/s reference and below the 5,514 m³/s upper limit.
+
+The native check reports zero flags across all 18 gauges, all 22 outlet routes
+passing and eight lake levels passing. Against the regenerated reference,
+84.0% of Indus samples are within 10 km, with 76 of 84 links matched and
+the same eight documented exceptions. In the lowland Amazon, 92.2% of
+samples are within 25 km and 453 of 476 links match. The station discharges,
+gauge tolerances and modern climate calibration do not validate deep-era yields.

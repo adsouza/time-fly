@@ -186,6 +186,15 @@ impl OutletBar {
     }
 }
 
+/// A station with an independently delineated drainage area and a published mean flow.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct RunoffStation {
+    pub name: String,
+    pub at: (f64, f64),
+    pub area_km2: f64,
+    pub mean_m3s: f64,
+}
+
 /// What the check judges.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 pub struct CheckSpec {
@@ -197,6 +206,8 @@ pub struct CheckSpec {
     pub outlets: Vec<OutletBar>,
     #[serde(default)]
     pub gauges: Vec<DischargeGauge>,
+    #[serde(default)]
+    pub runoff_stations: Vec<RunoffStation>,
 }
 
 impl CheckSpec {
@@ -226,6 +237,21 @@ impl CheckSpec {
         };
         CheckSpec {
             recent_n: None,
+            // NBI survey positions, HydroRIVERS drainage areas and Sutcliffe & Parks
+            // station means. Sources and the polygon comparison are in reality-check.md.
+            runoff_stations: [
+                ("Jur at Wau", (7.694, 28.014), 52_904.0, 142.0),
+                ("Lol at Nyamlel", (9.139, 26.978), 52_385.0, 103.0),
+                ("Tonj at Tonj", (7.272, 28.687), 20_117.0, 43.0),
+            ]
+            .map(|(name, at, area_km2, mean_m3s)| RunoffStation {
+                name: name.into(),
+                at,
+                area_km2,
+                mean_m3s,
+            })
+            .into(),
+
             boxes: vec![
                 BoxBar {
                     name: "indus".into(),
@@ -1626,6 +1652,30 @@ pub fn hydro_check(
             spec.gauges.len(),
             DISCHARGE_FLAG_RATIO
         ));
+    }
+    for station in &spec.runoff_stations {
+        let point = RenderDir(dir(station.at.0, station.at.1));
+        let mut near = Vec::new();
+        hydro
+            .rivers
+            .near(&hydro.lattice, point, OUTLET_START_KM * 1e3, &mut near);
+        // Select the nearest main channel. Choosing the greatest discharge in the
+        // window used to sample the Lol confluence downstream of Nyamlel.
+        let nearest = near
+            .iter()
+            .map(|&k| &hydro.rivers.nodes()[k as usize])
+            .filter(|n| n.area_km2 >= 10_000.0)
+            .min_by(|a, b| {
+                let distance = |v| (hydro.lattice.dir(v).0 - point.0).length_squared();
+                distance(a.node).total_cmp(&distance(b.node))
+            });
+        lines.push(match nearest {
+            Some(node) => format!(
+                "runoff station {} (node {}): drainage {:.0}/{:.0} km2, flow {:.0}/{:.0} m3/s (game/reference)",
+                station.name, node.node, node.area_km2, station.area_km2, node.discharge_m3s, station.mean_m3s
+            ),
+            None => format!("runoff station {}: no main channel within {OUTLET_START_KM} km", station.name),
+        });
     }
     lines.push(surplus_line(hydro));
     let precip_at = |v: u32| {

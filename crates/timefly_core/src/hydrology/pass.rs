@@ -6,7 +6,7 @@
 //!
 //! - **Coast distance** is a chamfer distance on the lattice: 2 per straight step, 3 per diagonal,
 //!   from the ocean, so `km = cost / 2 × mean spacing`. Exact integers, so any visit order agrees.
-//! - **Own runoff** per land node: [`ClimateTable::runoff_mm`] of its climate, or
+//! - **Own runoff** per land node: [`ClimateTable::land_runoff_mm`] of its climate, or
 //!   `ice_melt_runoff_mm` on an ice node (ice fraction ≥ [`ICE_NODE_FRACTION`]), times its area.
 //!   A basin node's evaporation capacity is its climate's net evaporation times its area, 0 on ice.
 
@@ -271,7 +271,7 @@ impl NodeSource for SnapshotSource<'_> {
 /// How far beyond a region's inner field its river refinement reads the terrain (m), for
 /// [`CoarseField::tiles_needed_with_margin`]: the farthest read
 /// ([`river_read_reach_m`](crate::worldgen::generate::rivers::river_read_reach_m) at
-/// [`SUBPOINT_M`]) plus [`TILE_MARGIN_M`] for the coarse lattice's taps around it. About 120 km
+/// [`SUBPOINT_M`]) plus [`TILE_MARGIN_M`] for the coarse lattice's taps around it. About 163 km
 /// on the recent lattice.
 pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
     TILE_MARGIN_M + crate::worldgen::generate::rivers::river_read_reach_m(lattice, SUBPOINT_M)
@@ -592,8 +592,10 @@ impl HydroPrep {
                             f64::from(table.ice_melt_runoff_mm)
                         } else {
                             let e = routed.elevation_m[i as usize];
-                            let c = node_climate(&lattice, climate, &coast, i, e);
-                            f64::from(table.runoff_mm(c))
+                            let dir = lattice.dir(i);
+                            let c = node_climate(&lattice, dir, climate, &coast, i, e);
+                            let latitude = dir.0.y.clamp(-1.0, 1.0).asin().to_degrees();
+                            f64::from(table.land_runoff_mm(c, latitude))
                         };
                         (mm * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32
                     };
@@ -609,7 +611,7 @@ impl HydroPrep {
                     let ice = &self.ice;
                     let is_ice = |i: u32| bit(ice, i);
                     let capacity = |i: u32, e: f32, area_m2: f64| {
-                        let c = node_climate(&lattice, climate, &coast, i, e);
+                        let c = node_climate(&lattice, lattice.dir(i), climate, &coast, i, e);
                         f64::from(table.net_evaporation_mm(c)) * 1e-3 * area_m2 / SECONDS_PER_YEAR
                     };
                     let loss = |v: u32, to: u32, elevations: &[f32], q: f32| {
@@ -617,7 +619,7 @@ impl HydroPrep {
                             return 0.0;
                         }
                         let e = elevations[v as usize];
-                        let c = node_climate(&lattice, climate, &coast, v, e);
+                        let c = node_climate(&lattice, lattice.dir(v), climate, &coast, v, e);
                         table.reach_loss_m3s(
                             c,
                             q,
@@ -709,8 +711,8 @@ impl HydroPrep {
                         Stage::Build(routed, acc, graph, ocean, end)
                     } else {
                         used += 1;
-                        self.beds = BurntNodes::default();
                         let mut h = self.assemble(acc, graph.finish(), ocean);
+                        self.beds = BurntNodes::default();
                         h.anchors = std::mem::take(&mut self.anchors);
                         Stage::Done(Box::new(h))
                     }
@@ -952,7 +954,7 @@ impl HydroPrep {
     }
 
     /// The pass's result from the finished graph and the packed ocean bits.
-    fn assemble(&self, acc: Accumulation, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
+    fn assemble(&mut self, acc: Accumulation, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
         EraHydrology {
             age: self.age,
             lattice: self.lattice,
@@ -964,6 +966,7 @@ impl HydroPrep {
             lake_nodes: acc.lake_nodes,
             anchors: Vec::new(),
             basin_routed: acc.basin_routed,
+            course_cycle_cuts: self.beds.take_cycle_cuts(),
         }
     }
 
@@ -1088,6 +1091,7 @@ impl HydroPrep {
 /// The climate at node `i`, with its coast distance when the climate asked for one.
 fn node_climate(
     lattice: &CubeLattice,
+    dir: RenderDir,
     climate: &impl ClimateSource,
     coast: &[u16],
     i: u32,
@@ -1098,7 +1102,7 @@ fn node_climate(
         Some(&NO_COAST) => f32::INFINITY,
         Some(&c) => (f64::from(c) * 0.5 * lattice.mean_spacing_m() * 1e-3) as f32,
     };
-    climate.climate(lattice.dir(i), elevation_m, coast_km)
+    climate.climate(dir, elevation_m, coast_km)
 }
 
 /// `p` moved toward `c` (unit vectors) until it lies within `reach` radians of it.
@@ -1330,7 +1334,16 @@ mod tests {
                 ),
                 // Humid enough that its lakes evaporate nothing net.
                 island(dir(25.0, 150.0), dome, b(BiomeClass::TemperateRainforest)),
-                island(dir(5.0, 95.0), shelf, b(BiomeClass::MonsoonSavanna)),
+                // Keep this synthetic shelf wet enough to exercise a spilling data lake
+                // under the tropical runoff calibration, with positive net evaporation.
+                island(
+                    dir(5.0, 95.0),
+                    shelf,
+                    Climate {
+                        precip_mm: 1740.0,
+                        temp_c: 25.0,
+                    },
+                ),
                 // Semi-arid: the flat fails the veto, yet 250+ m3/s cross it.
                 island(
                     dir(-50.0, -120.0),
@@ -1871,7 +1884,7 @@ mod tests {
                 .min_by(|a, b| a.1.discharge_m3s.total_cmp(&b.1.discharge_m3s))
                 .expect("a river leaves the lake");
         let one_node = lake.area_km2 / flat.len() as f64;
-        let local = m3s(f64::from(s.table.runoff_mm(c)), 4.0 * one_node);
+        let local = m3s(f64::from(s.table.land_runoff_mm(c, 5.0)), 4.0 * one_node);
         assert!(
             f64::from(out.discharge_m3s) - lake.outflow_m3s <= local,
             "{out:?} vs outflow {}",
@@ -3976,7 +3989,7 @@ mod tests {
             coast_scale: Some(1.0),
             ..World::new()
         };
-        let km = |cost: u16| node_climate(&lattice, &world, &[cost], 0, 0.0);
+        let km = |cost: u16| node_climate(&lattice, lattice.dir(0), &world, &[cost], 0, 0.0);
         let spacing_km = lattice.mean_spacing_m() / 1000.0;
         let base = world.islands[world.nearest(lattice.dir(0).0).0]
             .climate
@@ -4157,7 +4170,11 @@ mod tests {
         // The margin: at least the incision window plus two lattice steps and the corridor.
         let m = river_tile_margin_m(&CubeLattice { n: 900 });
         let spacing = CubeLattice { n: 900 }.mean_spacing_m();
-        assert!(m > 30_000.0 + 2.4 * spacing && m < 150_000.0, "{m}");
+        let outside_window = m - crate::hydrology::params::INCISION_WINDOW_M;
+        assert!(
+            outside_window > 2.4 * spacing && outside_window < 120_000.0,
+            "{m}"
+        );
     }
 
     #[test]

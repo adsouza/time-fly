@@ -93,6 +93,7 @@ Success, as the owner described it, means:
     Beyer too, so the climate doesn't jump between 0 and 1 ka. Köppen still drives the
     region's biome look.
   - **Beyond 120 ka:** the deep biome zonal rule (`worldgen/biome.rs`), as today.
+  - **Land runoff calibration:** the Turc–Pike exponent rises from 2 to 6 in proportion to warmth (10–25 °C) and tropical latitude (full within 10°, zero at 23.44°). This empirical adjustment brings all three western White Nile tributaries within 2× their observed means. The annual climate inputs and open-water loss calculations retain their separate roles.
   - **Effect:** the Sahara is green with lakes (Mega-Chad) at the African Humid Period
     snapshots, and dry today.
 - **Steps:**

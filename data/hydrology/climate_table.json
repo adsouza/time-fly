@@ -4,6 +4,7 @@
   "lake_evaporation_mm": [[-20, 50], [-10, 200], [0, 450], [10, 900], [20, 1500], [30, 2200]],
   "floodplain_width_channels": 30.0,
   "turc_pike_n": 2.0,
+  "tropical_turc_pike_n": 6.0,
   "ice_melt_runoff_mm": 300,
   "biome_climate": {
     "TropicalRainforest": [2500, 26],

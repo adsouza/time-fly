@@ -345,8 +345,8 @@ Per R-f:
   hydrography before calibrating land runoff. Wau and Tonj agree within 8% in area. At Nyamlel
   the corrected tributary junction recovers 95% of the reference area and 91% boundary overlap.
   The comparison and station coordinates are in [the reality check](../../testing/rivers/reality-check.md#checking-the-western-white-nile-catchment-boundaries).
-- Once the boundaries agree, recalibrate land runoff if needed. Keep the 2× Aswan target and
-  re-judge all 18 gauges and 22 outlet routes.
+- Recalibrated warm tropical land runoff after checking the three boundaries. Aswan is
+  4,355 m³/s (1.58× the gauge). All 18 gauges pass their tolerances and all 22 outlets pass.
 - Update spec §7.5 and §14 item 3.
 
 ### 10. M1–M3 leftovers (M–L, code)

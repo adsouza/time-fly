@@ -216,7 +216,7 @@ fn gather_reach_m(w: f64, w_down: f64, relax_m: f64, subpoint_m: f64) -> f64 {
 /// frame's local metres): a segment gathered at the edge of its reach, its start node a lattice
 /// step further, the incision window and the slope baseline above it, one more step for the
 /// segment that straddles the window's end, and the relaxation around that segment. Rivers are
-/// widest at [`MAX_CHANNEL_DISCHARGE_M3S`]. About 115 km on the recent lattice at
+/// widest at [`MAX_CHANNEL_DISCHARGE_M3S`]. About 158 km on the recent lattice at
 /// [`SUBPOINT_M`](crate::hydrology::params::SUBPOINT_M).
 pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     let relax = relax_reach_m(lattice);

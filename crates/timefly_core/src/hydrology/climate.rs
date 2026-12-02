@@ -57,6 +57,8 @@ pub struct ClimateTable {
     pub floodplain_width_channels: f32,
     /// The Turc-Pike exponent `n`.
     pub turc_pike_n: f32,
+    /// Calibrated exponent for year-round warm tropical land.
+    pub tropical_turc_pike_n: f32,
     /// Runoff from an ice node (melt), mm/yr.
     pub ice_melt_runoff_mm: f32,
     /// A typical climate per biome, indexed by `BiomeClass as usize` ([`BIOME_ORDER`]).
@@ -98,6 +100,21 @@ impl ClimateTable {
     /// Turc-Pike runoff (mm/yr): `P − P / (1 + (P/PET)^n)^(1/n)`, or `P` when PET is 0.
     /// Negative precipitation counts as none.
     pub fn runoff_mm(&self, c: Climate) -> f32 {
+        self.runoff_with_exponent(c, f64::from(self.turc_pike_n))
+    }
+
+    /// Annual land runoff for the era's climate and geographic latitude. The
+    /// tropical calibration reaches full strength at 25 °C within 10° of the
+    /// equator and tapers to the base curve at 10 °C or at the tropics' edge.
+    pub fn land_runoff_mm(&self, c: Climate, latitude_deg: f64) -> f32 {
+        let heat = ((f64::from(c.temp_c) - 10.0) / 15.0).clamp(0.0, 1.0);
+        let tropical = ((23.44 - latitude_deg.abs()) / (23.44 - 10.0)).clamp(0.0, 1.0);
+        let base = f64::from(self.turc_pike_n);
+        let n = base + (f64::from(self.tropical_turc_pike_n) - base) * heat * tropical;
+        self.runoff_with_exponent(c, n)
+    }
+
+    fn runoff_with_exponent(&self, c: Climate, n: f64) -> f32 {
         let p = f64::from(c.precip_mm).max(0.0);
         if p == 0.0 {
             return 0.0;
@@ -106,7 +123,6 @@ impl ClimateTable {
         if pet <= 0.0 {
             return p as f32;
         }
-        let n = f64::from(self.turc_pike_n);
         let actual = p / (1.0 + (p / pet).powf(n)).powf(1.0 / n);
         (p - actual).max(0.0) as f32
     }
@@ -473,6 +489,7 @@ pub(crate) mod tests {
             pet_mm: points("pet_mm"),
             lake_evaporation_mm: points("lake_evaporation_mm"),
             turc_pike_n: v["turc_pike_n"].as_f64().unwrap() as f32,
+            tropical_turc_pike_n: v["tropical_turc_pike_n"].as_f64().unwrap() as f32,
             floodplain_width_channels: v["floodplain_width_channels"].as_f64().unwrap() as f32,
             ice_melt_runoff_mm: v["ice_melt_runoff_mm"].as_f64().unwrap() as f32,
             biome_climate,
@@ -499,6 +516,30 @@ pub(crate) mod tests {
                 < 1e-5
         );
         assert!((loss(0.0, 3e6) - 3.0 * channel).abs() < 1e-6);
+    }
+
+    #[test]
+    fn tropical_land_runoff_is_symmetric_and_increases_with_rainfall() {
+        let table = shipped_table();
+        let wet = c(1350.0, 25.0); // At P = PET, the runoff fraction is 1 − 2^(-1/n).
+        for (lat, exponent) in [(0.0, 6.0_f64), (10.0, 6.0), (16.72, 4.0), (23.44, 2.0)] {
+            let expected = 1350.0 * (1.0 - 2.0_f64.powf(-1.0 / exponent));
+            for signed_lat in [lat, -lat] {
+                assert!(
+                    (f64::from(table.land_runoff_mm(wet, signed_lat)) - expected).abs() < 0.001
+                );
+            }
+        }
+        assert_eq!(
+            table.land_runoff_mm(c(300.0, 10.0), 0.0),
+            table.runoff_mm(c(300.0, 10.0))
+        );
+        let mut previous = 0.0;
+        for rain in (0..=2500).step_by(10) {
+            let runoff = table.land_runoff_mm(c(rain as f32, 25.0), 0.0);
+            assert!(runoff >= previous && runoff <= rain as f32);
+            previous = runoff;
+        }
     }
 
     #[test]

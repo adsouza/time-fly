@@ -568,6 +568,8 @@ pub enum CourseStep {
     /// A node several courses pass through, draining to another course's successor there (the
     /// node's owner: `BurntNodes`).
     SharedNode,
+    /// Following this selected edge would close a loop between rasterized courses.
+    CycleCut,
     /// It is ocean: past its course's open-sea end (`route`'s corridor).
     Ocean,
     /// Its successor is ocean past its course's open-sea end: a course that left the coast and
@@ -650,6 +652,9 @@ pub fn course_steps<S: NodeSource>(
                 match to {
                     Some(j) if j == s => CourseStep::Follows,
                     Some(j) if successors[&v].contains(&j) => CourseStep::SharedNode,
+                    Some(_) if h.course_cycle_cuts.binary_search(&(v, s)).is_ok() => {
+                        CourseStep::CycleCut
+                    }
                     Some(_) if h.is_ocean(s) => CourseStep::PastSeaEnd,
                     Some(_) if h.basin_routed(v) => CourseStep::BasinRoute,
                     Some(j) if !lattice.neighbours(v).contains(&Some(j)) => CourseStep::BasinExit,
@@ -702,6 +707,7 @@ pub(crate) struct BurntNodes {
     /// A smaller added watercourse must not divert the entire main stem (Bayou Lafourche).
     /// At a fork between two major courses, or two minor ones, the lower chain still wins.
     successor_minor: Vec<bool>,
+    cycle_cuts: Vec<(u32, u32)>,
     course_minor: bool,
     beds: Vec<(f32, DVec3)>,
     at: HashMap<u32, u32>,
@@ -718,6 +724,12 @@ pub(crate) struct BurntNodes {
 }
 
 impl BurntNodes {
+    /// Selected edges removed while breaking loops in the rasterized courses.
+    pub(crate) fn take_cycle_cuts(&mut self) -> Vec<(u32, u32)> {
+        self.cycle_cuts.sort_unstable();
+        std::mem::take(&mut self.cycle_cuts)
+    }
+
     /// The river graph's bed at `v`, if any course burnt it.
     pub(crate) fn get(&self, v: u32) -> Option<f32> {
         self.at.get(&v).map(|&k| self.beds[k as usize].0)
@@ -907,6 +919,7 @@ impl BurntNodes {
                 let j = self.at[&s] as usize;
                 if on_path.contains_key(&j) {
                     // A loop: this node keeps no successor.
+                    self.cycle_cuts.push((self.list[k].0, s));
                     self.succ[k] = (NO_SUCC, f32::INFINITY);
                     break None;
                 }

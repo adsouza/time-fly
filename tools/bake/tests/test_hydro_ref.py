@@ -364,3 +364,12 @@ def test_channel_aridity_matches_dry_humid_and_zero_pet_limits():
         hydro_ref.channel_net_evaporation_mm(TABLE, precip, temp),
         [2750, 1406.25, 600, 0, 50],
     )
+
+
+def test_tropical_runoff_matches_the_game_across_both_tropics():
+    latitude = np.array([-23.44, -16.72, 0.0, 10.0, 23.44])
+    p = np.full(5, 1350.0)
+    t = np.full(5, 25.0)
+    n = np.array([2.0, 4.0, 6.0, 6.0, 2.0])
+    expected = p * (1.0 - 2.0 ** (-1.0 / n))
+    np.testing.assert_allclose(hydro_ref.runoff_mm(TABLE, p, t, latitude), expected, rtol=1e-6)
