@@ -9,7 +9,7 @@
 #
 # Caching: a PR run can restore only caches saved by its own PR or by main, never those that
 # linux-package's dispatch runs save on feature branches. So pushes to main save the Rust cache
-# and PR runs only restore it (the repo's cache quota is already full; per-PR copies would evict
+# and PR runs only restore it (per-PR copies of the large Rust target would evict
 # useful entries). Only `check` saves the Rust cache; `bench` and `real-data` restore it
 # (shared-key: check).
 name: ci
@@ -170,9 +170,8 @@ jobs:
   # here and which are left to hand runs), on the globe, region tiles and past climate baked as
   # data/README.md describes. The bakes use the same cache keys and paths as pages.yml and
   # linux-package.yml, so a run normally restores what Pages saved from main (about 280 MB) and
-  # fetches and bakes nothing. A PR that changes data/sources.json, data/paleodem_ages.csv or
-  # tools/bake/ misses, fetches (raw data, about 640 MB, cached on its own key) and bakes (about
-  # 8 minutes) on every run, because only main saves caches (the repo's cache quota is full).
+  # fetches and bakes nothing. Save missing baked outputs on the current ref too, so repeated
+  # PR runs and manual branch builds reuse them. Only main saves the larger raw archive.
   real-data:
     runs-on: ubuntu-22.04 # as `check`, whose Rust cache it restores
     timeout-minutes: 60
@@ -223,6 +222,22 @@ jobs:
         with:
           path: data/raw
           key: ${{ steps.keys.outputs.raw }}
+          restore-keys: raw-data-
+
+      # Some bakers glob for archives. On a partial hit, drop files no longer in the manifest
+      # before timefly-fetch verifies every retained file and fetches missing or changed pins.
+      - name: Discard obsolete raw files after a partial restore
+        if: steps.raw.outputs.cache-matched-key != '' && steps.raw.outputs.cache-hit != 'true'
+        shell: python
+        run: |
+          import json
+          from pathlib import Path
+
+          root = Path("data/raw")
+          pins = {entry["path"] for entry in json.loads(Path("data/sources.json").read_text())["files"]}
+          for path in root.rglob("*"):
+              if path.is_file() and path.relative_to(root).as_posix() not in pins:
+                  path.unlink()
 
       - uses: astral-sh/setup-uv@v10.3.3
         if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true' || steps.climate.outputs.cache-hit != 'true'
@@ -259,24 +274,22 @@ jobs:
           test "$(find crates/timefly/assets/data/climate -name 'bio_*.tfgrid' | wc -l)" -eq 35
           du -sh crates/timefly/assets/data/*
 
-      # Saved from main only, as Pages does; when both bake on one push, the second save finds
-      # the key taken and skips with a warning.
       - name: Save baked globe
-        if: github.ref == 'refs/heads/main' && steps.globe.outputs.cache-hit != 'true'
+        if: steps.globe.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: crates/timefly/assets/data/globe
           key: ${{ steps.keys.outputs.globe }}
 
       - name: Save baked tiles
-        if: github.ref == 'refs/heads/main' && steps.tiles.outputs.cache-hit != 'true'
+        if: steps.tiles.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: crates/timefly/assets/data/tiles
           key: ${{ steps.keys.outputs.tiles }}
 
       - name: Save baked climate
-        if: github.ref == 'refs/heads/main' && steps.climate.outputs.cache-hit != 'true'
+        if: steps.climate.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: crates/timefly/assets/data/climate
