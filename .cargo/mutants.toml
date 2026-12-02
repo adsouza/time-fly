@@ -20,4 +20,17 @@ exclude_re = [
     'timefly_core/src/geo\.rs:32:23: replace < with <= in geo_to_latlon',
     # Skipping zero-weight samples only saves work: blend_endpoints_m drops them anyway.
     'timefly_core/src/globe\.rs:305:20: replace match guard weights\[e\] != 0\.0 with true',
+    # The globe drag's camera-distance cap: with today's constants it allows 90° everywhere
+    # below the top altitude, and at the top (where it allows exactly the base elevation) the
+    # steepest look already leaves no drag up. These changes to the cap's sine only loosen it
+    # (or flip it past ±1 into the clamp), so none can show; shrinking the cap (column 25)
+    # can, and is caught.
+    'timefly_core/src/flight/chase\.rs:184:(31|35|39|43|48|55|59|71): .* in globe_look_offset_range',
+    # The globe pose's 0.06 km distance floor: globe flight is never below 2,000 km, where the
+    # chase distance is 1,000 km, so a 60 km floor (`%`) binds no more than 0.06 km does.
+    'timefly_core/src/flight/chase\.rs:207:30: replace / with % in globe_chase_pose',
+    # The final rise adds a zero shortfall either way.
+    'timefly_core/src/flight/chase\.rs:243:14: replace > with >= in lift_above_ground',
+    # A height of exactly 0 maps to 0 either way.
+    'timefly_core/src/flight/chase\.rs:264:26: replace > with >= in chase_distance_m',
 ]

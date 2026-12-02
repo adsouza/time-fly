@@ -43,3 +43,14 @@ codegen-units = 1
 inherits = "dist"
 debug = false
 strip = true
+
+# Focused mutation runs (`docs/testing/mutation-testing.md`): the workspace unoptimized, so
+# each mutant rebuilds the core in about 5 s instead of about 70 s. Only for runs that filter
+# the tests to the mutated module; the full suite is too slow at this level.
+[profile.mutants]
+inherits = "dev"
+opt-level = 0
+debug = false
+
+[profile.mutants.package."*"]
+opt-level = 1

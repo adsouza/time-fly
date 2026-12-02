@@ -778,6 +778,34 @@ mod properties {
             prop_assert!(r <= GLOBE_MAX_CAMERA_DISTANCE_KM + 1e-6, "{r}");
             prop_assert!(r > EARTH_RADIUS_KM + f.altitude_km, "{r}");
             prop_assert!((p.eye - f.position_km()).dot(f.heading) < 0.0);
+            let d = (p.eye - f.position_km()).length();
+            let want = globe_chase_distance_km(f.altitude_km);
+            prop_assert!((d - want).abs() <= 1e-9 * want, "{d} vs {want}");
+        }
+
+        /// At the bottom of the drag the eye sits at the lowest elevation the globe allows; at
+        /// the top it is no higher than the highest, the look no steeper than the steepest, and
+        /// one of those limits or the camera distance cap stops it.
+        #[test]
+        fn the_drag_ends_at_the_elevation_and_look_limits(
+            altitude_km in 0.0f64..=GLOBE_MAX_ALTITUDE_KM,
+        ) {
+            let (lo, hi) = globe_look_offset_range(altitude_km);
+            let base = globe_chase_elevation_deg(altitude_km);
+            prop_assert!((base + lo - GLOBE_CHASE_MIN_ELEVATION_DEG).abs() < 1e-9, "{lo}");
+            prop_assert!(base + hi <= GLOBE_CHASE_MAX_ELEVATION_DEG + 1e-9, "{hi}");
+            let look = globe_look_pitch_deg(altitude_km) + hi;
+            prop_assert!(look <= GLOBE_CHASE_MAX_LOOK_DEG + 1e-9, "{look}");
+            let (r, d) = (EARTH_RADIUS_KM + altitude_km, globe_chase_distance_km(altitude_km));
+            let e = (base + hi).to_radians();
+            let eye_r = (r * r + 2.0 * r * d * e.sin() + d * d).sqrt();
+            let cap = GLOBE_MAX_CAMERA_DISTANCE_KM;
+            prop_assert!(
+                (base + hi - GLOBE_CHASE_MAX_ELEVATION_DEG).abs() < 1e-9
+                    || (look - GLOBE_CHASE_MAX_LOOK_DEG).abs() < 1e-9
+                    || (eye_r - cap).abs() < 1e-9 * cap,
+                "{hi} stops short of every limit"
+            );
         }
 
         /// The drag's range is ordered and finite for any altitude, even a nonsense one.
@@ -807,6 +835,58 @@ mod properties {
             if pose.eye.y >= ground(pose.eye) + clearance {
                 prop_assert_eq!(lifted.eye, pose.eye);
             }
+        }
+
+        /// Over level ground an eye below the clearance swings up about the target to exactly
+        /// the clearance, keeping its range and its side of the target; when the range cannot
+        /// reach that high, it rises straight above the target.
+        #[test]
+        fn lifting_over_level_ground_swings_the_eye_up_at_its_range(
+            (fly_x, fly_y, fly_z) in (-1.0e4f64..1.0e4, -1_000.0f64..5_000.0, -1.0e4f64..1.0e4),
+            agl in 0.0f64..5_000.0,
+            pitch in -10.0f64..60.0,
+            ground_m in -1_000.0f64..6_000.0,
+            clearance in 0.0f64..100.0,
+        ) {
+            let fly = DVec3::new(fly_x, fly_y, fly_z);
+            let pose = chase_pose(fly, DVec3::NEG_Z, DVec3::Y, agl, pitch, CHASE_MIN_DISTANCE_M);
+            let lifted = lift_above_ground(pose, |_| ground_m, clearance);
+            let need = ground_m + clearance;
+            if pose.eye.y >= need {
+                prop_assert_eq!(lifted, pose);
+            } else {
+                let tol = 1e-9 * (1.0 + need.abs() + fly.length() + agl);
+                prop_assert!((lifted.eye.y - need).abs() <= tol, "{} vs {need}", lifted.eye.y);
+                let range = (pose.eye - pose.target).length();
+                let rise = need - pose.target.y;
+                let off = lifted.eye - pose.target;
+                prop_assert!((off.length() - range.max(rise)).abs() <= 1e-6 * (1.0 + range), "{off}");
+                prop_assert!(off.x.abs() <= tol && off.z >= -tol, "{off}");
+                if rise < range - 1e-6 {
+                    prop_assert!(off.z > 0.0, "{off}");
+                }
+            }
+        }
+
+        /// However the ground rises towards the target, so that every swing inward meets
+        /// higher ground (gently, so the swings close in on it more slowly than the loop
+        /// runs), the eye ends clear of the ground beneath it.
+        #[test]
+        fn lifting_ends_clear_of_ground_rising_towards_the_target(
+            agl in 0.0f64..5_000.0,
+            peak_m in 0.0f64..20_000.0,
+            slope in prop_oneof![0.0f64..1.0, 0.0f64..100.0],
+            clearance in 0.0f64..100.0,
+        ) {
+            let pose = chase_pose(DVec3::ZERO, DVec3::NEG_Z, DVec3::Y, agl, 20.0, CHASE_MIN_DISTANCE_M);
+            let target = pose.target;
+            let ground = |p: DVec3| {
+                let off = p - target;
+                peak_m - slope * off.x.hypot(off.z)
+            };
+            let lifted = lift_above_ground(pose, ground, clearance);
+            let short = ground(lifted.eye) + clearance - lifted.eye.y;
+            prop_assert!(short <= 1e-9, "{short}");
         }
 
         /// The fly's drawn size is proportional to its distance (so its screen size is fixed).
