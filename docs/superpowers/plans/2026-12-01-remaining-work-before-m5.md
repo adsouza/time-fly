@@ -343,7 +343,7 @@ Per R-f:
   in `hydro_ref.py`.
 - Check the contributing areas and boundaries at Wau, Nyamlel and Tonj against independent
   hydrography before calibrating land runoff. Wau and Tonj agree within 8% in area. At Nyamlel
-  the modeled tributaries join below the gauge, leaving 56% of its drainage area missing there.
+  the corrected tributary junction recovers 95% of the reference area and 91% boundary overlap.
   The comparison and station coordinates are in [the reality check](../../testing/rivers/reality-check.md#checking-the-western-white-nile-catchment-boundaries).
 - Once the boundaries agree, recalibrate land runoff if needed. Keep the 2× Aswan target and
   re-judge all 18 gauges and 22 outlet routes.

@@ -441,6 +441,11 @@ table's coordinate precision of 0.001°. The result has 1,927 courses and 105,24
 1,820,152 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
 is in `rivers_extra.json` and their licence texts are in `data/hydrology/attribution/gshhg/`.
 
+The Lol junction at Nyamlel adds three short, downstream-oriented HydroRIVERS v1.0
+courses. Their source reach IDs and simplification tolerance are in
+`rivers_extra.json`. Time Fly ships the simplified lines and includes the HydroSHEDS
+copyright notice in the game credits. [HydroRIVERS data and licence](https://www.hydrosheds.org/products/hydrorivers).
+
 Where the terrain is today's (recent eras; rivers and lakes Task 11b, owner ruling 2026-11-26),
 the continental pass burns each course into its routing: the running minimum of the era's node
 elevations along it, less 10 m (`TODAY_RIVER_BURN_M`), never below sea level on land. The river

@@ -99,7 +99,14 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     text = EXTRA.read_text(encoding="utf-8")
     extras = rivers_today.read_extras(text)
     names = [p.name for p in extras]
-    assert names == ["Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab"]
+    assert names == [
+        "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
+        "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
+    ]
+    west, south, trunk = extras[-3:]
+    np.testing.assert_array_equal(west.points[-1], trunk.points[0])
+    np.testing.assert_array_equal(south.points[-1], trunk.points[0])
+    assert _km(trunk.points[0], [9.1354, 26.8646]) < 0.1
     table = json.loads(text)["rivers"]
     for entry, line in zip(table, extras):
         assert entry["source"].strip(), entry["name"]

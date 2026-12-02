@@ -1597,3 +1597,15 @@ adjustment remains in use and land runoff has not been recalibrated against
 these three stations. The repeat modern check passed all 22 outlet routes,
 eight lake levels and both reference regions. Of the 18 discharge gauges,
 Aswan alone exceeded its target, at 13,048 m³/s against a ceiling of 5,514.
+
+### Correcting the Lol junction
+
+Three short HydroRIVERS lines now guide both branches to the head of reach
+10667801 and carry the combined channel past Nyamlel. Repeating the same
+level-12 boundary comparison at the same game node (9.165° N, 27.022° E)
+gives 49,918 km² against the reference reach's 52,385 km². The overlap rises
+from 42% to 91%, and 415 m³/s reaches the gauge before runoff calibration.
+Wau and Tonj retain their previous catchments. With the course correction
+alone, Aswan measures 13,042 m³/s. Both reference boxes, eight lake levels
+and 22 outlet routes pass. The source reach IDs are in `rivers_extra.json`.
+[HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers)
