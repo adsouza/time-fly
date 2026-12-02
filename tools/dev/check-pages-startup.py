@@ -6,6 +6,7 @@ Run with uv run --with playwright==1.58.0 tools/dev/check-pages-startup.py _site
 import argparse
 import asyncio
 import re
+import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -35,18 +36,14 @@ async def check_error(page, expected):
 
 async def check(url, software):
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(
-            channel="chrome",
-            args=(
-                [
-                    "--enable-unsafe-webgpu",
-                    "--enable-unsafe-swiftshader",
-                    "--use-angle=swiftshader",
-                ]
-                if software
-                else ["--enable-unsafe-webgpu"]
-            ),
-        )
+        flags = ["--enable-unsafe-webgpu"]
+        if software:
+            flags.extend(["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
+            if sys.platform == "linux":
+                # Headless Linux needs Vulkan on SwiftShader to present a WebGPU
+                # canvas as a shared image (Chromium issue 575926500).
+                flags.extend(["--use-vulkan=swiftshader", "--enable-features=Vulkan"])
+        browser = await playwright.chromium.launch(channel="chrome", args=flags)
         page = await browser.new_page(viewport={"width": 800, "height": 600})
         page.on("pageerror", lambda error: print(f"Page error: {error}", flush=True))
 
@@ -100,20 +97,9 @@ async def check(url, software):
         await expect(preview).to_be_visible()
         manifest.set()
 
-        notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
-        progress = page.get_by_role("status").filter(has_text="globe files loaded")
-        # WebGPU validation is asynchronous and can stop a constrained adapter
-        # even while the frame is held. Verify that notice and its log below.
-        try:
-            await expect(progress.or_(notice).first).to_be_visible(timeout=60_000)
-        except AssertionError:
-            print("Startup page:", await page.locator("body").inner_text(), flush=True)
-            print("Loading messages:", await page.evaluate("Array.from(window.loadingMessages)"))
-            logs = await page.evaluate("""() => Object.entries(localStorage)
-                .filter(([key]) => key.startsWith("timefly.log."))
-                .map(([, value]) => value.slice(-6000))""")
-            print("Session log:", logs, flush=True)
-            raise
+        await expect(page.get_by_role("status")).to_contain_text(
+            "globe files loaded", timeout=60_000
+        )
         release_frame.set()
         # A constrained adapter may stop during terrain warm-up. A previous first-frame
         # record alone cannot distinguish a playable globe from a subsequent GPU failure.
@@ -129,6 +115,7 @@ async def check(url, software):
             }""",
             timeout=180_000,
         )
+        notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
         if texture_limit < 17:
             # A validation callback can trail the first interactive frame. Also allow
             # successful rendering if the terrain fits a 16-slot adapter in a future build.
