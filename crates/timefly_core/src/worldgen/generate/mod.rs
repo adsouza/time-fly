@@ -1323,7 +1323,11 @@ impl<F: CoarseField> Sampler<'_, F> {
             let (h, hit) = match &self.rivers[kind.index()] {
                 Some(rivers) => {
                     let t = rivers.texel(dir, h1, layer.texel_m);
-                    (t.h_m, t.hit)
+                    // A river can cross standing water other than its own outlet.
+                    // Keep the submerged lake or sea bed when grading the channel.
+                    let submerged = (carved.sea && h1 < 0.0)
+                        || carved.lake.is_some_and(|l| h1 < f64::from(l.level_m));
+                    (if submerged { h1.min(t.h_m) } else { t.h_m }, t.hit)
                 }
                 None => (h1, None),
             };

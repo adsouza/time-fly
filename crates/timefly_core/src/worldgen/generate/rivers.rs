@@ -101,7 +101,8 @@
 //!     smoothstep(V / 2, V, d); fade = 1 − that blend.
 //!   h' = min(h, min cut). The hit is the candidate with the largest ribbon w/2 − d (ties:
 //!   lower river, then lower k). Outside every channel, where h' is above the receiving water,
-//!   add max(0, hit.level + freeboard − h') × fade.
+//!   add max(0, hit.level + freeboard − h') × fade. In a channel on land above the receiving
+//!   water, use the deepest intersecting channel bed even where the input terrain dips below it.
 //! ```
 //!
 //! Why the level never rises downstream: B is non-increasing, and a term τ(s') leaves the
@@ -1917,7 +1918,7 @@ impl RegionRivers {
             offset: f64,
         }
         let mut carved = h_m;
-        let mut in_channel = false;
+        let mut channel_bed = f64::INFINITY;
         let mut best: Option<Best> = None;
         for &id in &self.items[self.start[c] as usize..self.start[c + 1] as usize] {
             let ss = &self.subsegs[id as usize];
@@ -1936,9 +1937,10 @@ impl RegionRivers {
             let level = la + (lb - la) * u;
             let blend = smoothstep(v / 2.0, v, d);
             let cut = if d <= w_eff / 2.0 {
-                in_channel = true;
                 let r = 2.0 * d / w_eff;
-                level - f64::from(a.depth_m) * (1.0 - r * r)
+                let bed = level - f64::from(a.depth_m) * (1.0 - r * r);
+                channel_bed = channel_bed.min(bed);
+                bed
             } else {
                 let bank = level + BANK_FREEBOARD_M + VALLEY_WALL_SLOPE * (d - w_eff / 2.0);
                 bank + (h_m - bank) * blend
@@ -1967,7 +1969,11 @@ impl RegionRivers {
         }
         if let Some(b) = best {
             let fade = b.fade as f32;
-            if !in_channel && carved >= f64::from(b.end_level) {
+            if channel_bed.is_finite() && h_m >= f64::from(b.end_level) {
+                // Seat the channel on its modeled bed even where fine terrain dips
+                // below it. At a join keep the deepest bed of the meeting channels.
+                carved = channel_bed;
+            } else if !channel_bed.is_finite() && carved >= f64::from(b.end_level) {
                 // The inner bank must clear its river. Let its lift fade to the surrounding
                 // ground across the outer valley, otherwise the edge is a vertical step.
                 let lift = (b.level + BANK_FREEBOARD_M - carved).max(0.0);
@@ -2900,6 +2906,20 @@ mod tests {
             n += 1;
         }
         assert!(n > 300);
+    }
+
+    #[test]
+    fn fine_terrain_dips_cannot_suspend_the_river_above_its_bed() {
+        let (hydro, floor) = meander_case(1600.0, 1e-4);
+        let rr = build(&hydro, &floor);
+        let sp = rr.subpoints()[rr.subpoints().len() / 2];
+        let dir = RenderDir(sp.dir);
+        let low = rr.texel(dir, f64::from(sp.level_m) - 65.0, INNER_TEXEL_M);
+        let high = rr.texel(dir, f64::from(sp.level_m) + 10.0, INNER_TEXEL_M);
+        let level = low.hit.unwrap().level_m;
+        assert_eq!(level, high.hit.unwrap().level_m);
+        assert_eq!(low.h_m, high.h_m);
+        assert!((f64::from(level) - low.h_m - f64::from(sp.depth_m)).abs() < 0.05);
     }
 
     /// The texel's flow as a vector in the era frame.

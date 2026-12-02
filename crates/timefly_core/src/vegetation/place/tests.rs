@@ -341,6 +341,53 @@ proptest! {
     }
 }
 
+/// Compare the same forest cells with and without a straight 40 m river.
+#[test]
+fn trees_leave_height_dependent_clearance_at_both_river_banks() {
+    let wet = field_of(modern_water_grid());
+    let mut dry_grid = water_grid(YearsBp(0.0));
+    for f in [&mut dry_grid.inner, &mut dry_grid.apron] {
+        f.river_mut()
+            .fill(crate::worldgen::generate::water::RIVER_NONE);
+        f.water_level_m_mut().fill(0.0);
+    }
+    let dry = field_of(&dry_grid);
+    let (mut excluded, mut beyond) = ([0; 2], [0; 2]);
+    for row in 0..4 {
+        let t = tile(-10_128.0, f64::from(row) * 256.0, SizeClass::Tree);
+        let trees: std::collections::HashSet<_> = place_tile(&wet, SizeClass::Tree, t)
+            .into_iter()
+            .map(|p| p.seed)
+            .collect();
+        for p in place_tile(&dry, SizeClass::Tree, t) {
+            let offset = p.local_m.x + 10_000.0;
+            // The packed ribbon and offset round to f16 before interpolation.
+            let bank_distance =
+                -f64::from(blended_water(modern_water_grid(), p.local_m.x, p.local_m.z).ribbon_m);
+            assert!((bank_distance - (offset.abs() - 20.0)).abs() < 1.0);
+            if bank_distance < 0.0 {
+                continue;
+            }
+            let side = usize::from(offset > 0.0);
+            if bank_distance <= 2.0 + 0.5 * f64::from(p.height_m) {
+                assert!(
+                    !trees.contains(&p.seed),
+                    "tree at {bank_distance} m from bank"
+                );
+                excluded[side] += 1;
+            } else {
+                assert!(
+                    trees.contains(&p.seed),
+                    "missing tree {bank_distance} m inland"
+                );
+                beyond[side] += 1;
+            }
+        }
+    }
+    assert!(excluded.into_iter().all(|n| n > 0), "{excluded:?}");
+    assert!(beyond.into_iter().all(|n| n > 0), "{beyond:?}");
+}
+
 /// The rule is engaged: tiles straddling the shore and the river hold cells in drawn water,
 /// which grow nothing, and plants within a few metres of it.
 #[test]

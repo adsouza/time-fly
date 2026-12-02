@@ -387,3 +387,22 @@ Angles are the changes of direction between consecutive segments of the 500 m
 refined centreline. The camera settings and terrain match within each pair.
 The live chase camera, water and foliage can vary between frames. The slow-water
 tint remains a preference for sitting 1.
+
+## Forest river at 66 Ma, native review on 2026-12-02
+
+The shot at 8.905° N, 103.436° E, heading 359°, showed a pale strip widening across
+the canopy toward the horizon. Hiding the water mesh removed the strip. Fifty metres
+north of the fly, the interpolated water level was 211.69 m and the terrain was
+149.10 m. The carve had kept the lower terrain under the modeled river. Looking
+downstream also let the along-river span of a pixel widen the drawn channel.
+
+The land channel now follows its modeled bed through local dips. At the same sample
+the ground is 211.64 m, with the same water level. The shader measures pixel coverage
+across the bank. Tree trunks leave half their tree height plus 2 m of clearance on low
+banks. Shrubs and ground cover can grow to the edge.
+
+The upper pair replays the owner's saved camera on Metal. The higher ground places
+that camera in the canopy. The lower pair raises both cameras by 65 m to show the river
+between the trees. Each pair uses the same heading, pitch and 50% render scale.
+
+[Compare both views before and after the fix](defects/forest-river-banks.jpg)
