@@ -92,6 +92,21 @@ proptest! {
 }
 
 #[test]
+fn paleo_trough_survives_between_land_corners() {
+    // One outer corner crosses zero while the bed at the centre stays deep.
+    for edge in [-0.01, 0.0, 0.01] {
+        assert_eq!(
+            detail::paleo_height(-150.0, -20.0, [edge, 27.0, 4.0, 2.0]),
+            -170.0
+        );
+    }
+    assert!(detail::paleo_height(4.0, -20.0, [3.0; 4]) > 0.0);
+    assert!(detail::paleo_height(-4.0, 20.0, [-3.0; 4]) < 0.0);
+    assert_eq!(detail::paleo_height(4.0, 20.0, [3.0; 4]), 24.0);
+    assert_eq!(detail::paleo_height(-4.0, -20.0, [-3.0; 4]), -24.0);
+}
+
+#[test]
 fn detail_never_lifts_open_ocean() {
     // Deep-time spacing gives the most octaves and the biggest amplitude.
     for depth in [-2.0, -60.0, -4000.0] {
@@ -3001,6 +3016,17 @@ mod water {
         };
         // Centred on the cell between the coastal row and the basin.
         let mid = RenderDir((lattice.dir(row_node(-1)).0 + lattice.dir(basin).0).normalize());
+        // A submerged channel here can connect to the marine cells, but the
+        // measured coastal ridge separates this basin from them.
+        assert!(!hydro.ocean_tap(mid));
+        assert!(crate::worldgen::generate::water::submerged_inlet(
+            &hydro,
+            mid,
+            |_| -2.0
+        ));
+        assert!(!crate::worldgen::generate::water::submerged_inlet(
+            &hydro, mid, land
+        ));
         let spec = spec_at(mid, 0.0, 129, 513);
         let grid = RegionGenerator::new(spec, &field, Some(&hydro)).finish();
         let bare = RegionGenerator::new(spec, &field, None).finish();

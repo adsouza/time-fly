@@ -242,8 +242,12 @@ impl<'a> DeepField<'a> {
         // The globe shows water here, whatever the shell's blend says.
         let depth = if shell.is_nan() {
             OCEAN_GAP_FALLBACK_M
-        } else {
+        } else if self.is_modern() {
             shell.min(0.0)
+        } else {
+            // A PaleoDEM ocean shelf at exactly zero is marine too. The continental
+            // pass uses strictly negative beds to connect the sea.
+            shell.min(-1.0)
         };
         (depth, false)
     }
@@ -457,6 +461,19 @@ mod tests {
             false,
         )
         .unwrap()
+    }
+
+    #[test]
+    fn paleo_ocean_at_the_zero_datum_has_a_submerged_bed() {
+        let crust = rift(0);
+        let tiles = TileSet::new();
+        for (elevation, expected) in [(0.0, -1.0), (-30.0, -30.0), (10.0, 10.0)] {
+            let fr = frames(|_, _| (elevation, true));
+            let f = deep_at(&crust, &fr, &tiles, 100.0);
+            let d = dir(0.0, 0.0);
+            assert_eq!(f.sample(d).elevation_m, expected);
+            assert_eq!(f.reference_sample(d).elevation_m, expected);
+        }
     }
 
     #[test]

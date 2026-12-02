@@ -1,13 +1,14 @@
 //! The region generator (design spec §5.3–§5.5): coarse truth, amplified.
 //!
-//! `h = coastline_clamp(coarse + D, corners)` at every texel, where:
+//! Terrain combines three inputs:
 //! - `coarse` is the coarse field upsampled bilinearly from a lattice of coarse nodes;
 //! - `D` is detail noise seeded by the texel's canonical crust-space position (its
 //!   [`LatticeKey`](crate::worldgen::coarse::LatticeKey)), with only the octaves finer than the source data;
 //! - `corners` are the coarse field at `(±spacing/2, ±spacing/2)` along the texel's own east and
 //!   north. Where all four agree on land or sea, `h` keeps their side of sea level
 //!   ([`coastline_clamp`]), so detail draws fractal coastlines only inside the data's own
-//!   uncertainty band and never lifts open ocean.
+//!   uncertainty band and never lifts open ocean. On PaleoDEM terrain with continental
+//!   hydrology, the centre also constrains relief so narrow inlets between land corners survive.
 //!
 //! **The coarse lattice is global, not the region's.** Nodes are the texel centres of a cube map
 //! whose face-centre texel spans `max(spacing/4, texel)`, and upsampling is
@@ -1263,9 +1264,12 @@ impl<F: CoarseField> Sampler<'_, F> {
             .map(|(x, z)| RenderDir((dir.0 + (east * x + north * z) * off).normalize()))
     }
 
-    /// The texel at a direction: its terrain ([`water`]'s `h0`, `h1` and carve) and its water.
-    fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
-        let dir = RenderDir(era_dir.0.normalize());
+    fn paleo_coast(&self) -> bool {
+        self.spacing_m == crate::worldgen::coarse::DEEP_SPACING_M
+            && self.hydro.is_some_and(|h| !h.data_lakes)
+    }
+
+    fn terrain(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, f64, bool) {
         let layer = self.layers[kind.index()];
         let (coarse, c) = self.coarse_and_corners(kind, dir);
         let s = self.spacing_m;
@@ -1273,9 +1277,14 @@ impl<F: CoarseField> Sampler<'_, F> {
         let gz = ((c[0] + c[1]) - (c[2] + c[3])) / (2.0 * s);
         let slope = gx.hypot(gz);
         let detail = self.blended_detail_m(dir, &coarse, slope, layer.octaves);
-        let h0 = coastline_clamp(coarse.elevation_m + detail, c);
+        let h0 = if self.paleo_coast() {
+            detail::paleo_height(coarse.elevation_m, detail, c)
+        } else {
+            coastline_clamp(coarse.elevation_m + detail, c)
+        };
         let h0 = if h0.is_finite() { h0 } else { -1.0 };
-        let below_sea = c.iter().any(|&x| x < 0.0);
+        let below_sea =
+            c.iter().any(|&x| x < 0.0) || (self.paleo_coast() && coarse.elevation_m < 0.0);
         // Upsampling the deep DEM can move a mixed cell seaward. Check the
         // original DEM before letting its detail raise an entirely offshore cell.
         let h0 = if h0 >= 0.0
@@ -1290,6 +1299,14 @@ impl<F: CoarseField> Sampler<'_, F> {
         } else {
             h0
         };
+        (coarse, h0, below_sea)
+    }
+
+    /// The texel at a direction: its terrain and its water.
+    fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
+        let dir = RenderDir(era_dir.0.normalize());
+        let layer = self.layers[kind.index()];
+        let (coarse, h0, below_sea) = self.terrain(kind, dir);
         // The ground before any river's carve.
         let mut ground = h0;
         let mut carved = Carved {
@@ -1309,7 +1326,11 @@ impl<F: CoarseField> Sampler<'_, F> {
             } else {
                 None
             };
-            carved.sea = correction.unwrap_or(below_sea) && water::ocean_near(hydro, dir);
+            carved.sea = correction.unwrap_or(below_sea)
+                && (water::ocean_near(hydro, dir)
+                    || (self.paleo_coast()
+                        && h0 < 0.0
+                        && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // The lake's dam where its reach ends: no water, and ground above its level.
             if let Some(lake) = carved

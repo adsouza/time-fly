@@ -406,3 +406,25 @@ that camera in the canopy. The lower pair raises both cameras by 65 m to show th
 between the trees. Each pair uses the same heading, pitch and 50% render scale.
 
 [Compare both views before and after the fix](defects/forest-river-banks.jpg)
+
+## Stepped ancient shoreline at 66 Ma
+
+The December 2 bug shot at 34.080° N, 110.494° E shows the ancient sea from
+19,227 m up. At the saved heading of 301°, strips of dry ground cut across
+the foreground inlet at right angles. The hydrology pass had no lake there.
+
+Two sampling rules produced the steps. The PaleoDEM ocean surface can report
+exactly zero metres, which the continental pass treated as dry. Separately,
+four land samples surrounding a narrow marine trough could force its bed up
+to +1 m even when the centre was 200 m below sea level. The reconstruction
+now gives those marine shelves a submerged bed and uses the centre elevation
+when limiting coastal detail. Where an inlet extends beyond the marine cells,
+the generator checks the intervening bed towards nearby ocean nodes.
+
+I replayed the sidecar on Metal at 1536 × 812. On a 1 km sampling grid across
+the foreground (region-local x from −220 to −120 km and z from 20 to 110 km),
+2,276 of 9,191 points showed exposed terrain below sea level before the fix.
+The same grid had zero afterward. A separate synthetic basin behind a coastal
+ridge stayed inland.
+
+[Compare the shoreline at the saved camera](defects/ancient-shoreline.jpg)

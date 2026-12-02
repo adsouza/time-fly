@@ -2,7 +2,7 @@
 //! §4.2, Task 6). Pure functions of the texel's terrain, the era's [`EraHydrology`] and the
 //! field's refined rivers, so overlapping regions agree bit for bit (design §4.3).
 //!
-//! The per-texel rule, with `h0 = coastline_clamp(coarse + D, corners)` exactly as in M3:
+//! The per-texel rule, with `h0` the terrain height before rivers and lakes:
 //!
 //! ```text
 //! lake  = hydro.lake_tap(dir); s = min(1, shore_steps)
@@ -18,6 +18,7 @@
 //! candidates (level, river texel):
 //!   sea   if any corner < 0 and (no pass, or an ocean node among the hydro taps, or a tap's
 //!         neighbour within OCEAN_STRAIT_M of dir):        (0, RIVER_NONE)
+//!         PaleoDEM shelves also admit submerged inlets connected to those marine cells.
 //!   lake  if lake:                                       (L, RIVER_NONE)
 //!   river if rt.hit with fade > 0, unless the sea is a candidate and h1 < 0 (the river has
 //!         reached the open sea):                         (hit.level, [ribbon, flow_e, flow_n, offset])
@@ -224,6 +225,42 @@ pub(super) fn ocean_near(hydro: &EraHydrology, dir: RenderDir) -> bool {
             .iter()
             .flatten()
             .any(|&u| hydro.is_ocean(u) && p.angle_between(hydro.lattice.dir(u).0) <= reach)
+    })
+}
+
+/// A PaleoDEM inlet can extend past the last marine tap of the continental pass.
+pub(super) fn submerged_inlet(
+    hydro: &EraHydrology,
+    dir: RenderDir,
+    bed_m: impl Fn(RenderDir) -> f64,
+) -> bool {
+    // Sample at least once per standard apron texel, independent of region or render LOD.
+    let probe_spacing_m = super::APRON_SIZE_M / f64::from(super::APRON_RES - 1);
+    // Only try the next ring of hydrology nodes. A dry ridge before
+    // the marine cells keeps a below-sea inland basin dry.
+    hydro.lattice.taps(dir).into_iter().any(|(v, _)| {
+        hydro.lattice.neighbours(v).iter().flatten().any(|&u| {
+            if !hydro.is_ocean(u) {
+                return false;
+            }
+            let ocean = hydro.lattice.dir(u).0;
+            let distance_m = dir.0.angle_between(ocean) * EARTH_RADIUS_M;
+            let steps = (distance_m / probe_spacing_m).ceil().max(1.0) as u32;
+            for k in 1..=steps {
+                let d = RenderDir(
+                    dir.0
+                        .lerp(ocean, f64::from(k) / f64::from(steps))
+                        .normalize(),
+                );
+                if bed_m(d) >= 0.0 {
+                    return false;
+                }
+                if hydro.ocean_tap(d) {
+                    return true;
+                }
+            }
+            false
+        })
     })
 }
 
