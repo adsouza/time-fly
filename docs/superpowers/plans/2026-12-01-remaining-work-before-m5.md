@@ -341,7 +341,12 @@ Per R-e:
 Per R-f:
 - Add evaporation per river node and a sink for flat, wet reaches to the pass's Walk stage. Mirror it
   in `hydro_ref.py`.
-- Re-judge all 18 gauges.
+- Check the contributing areas and boundaries at Wau, Nyamlel and Tonj against independent
+  hydrography before calibrating land runoff. Wau and Tonj agree within 8% in area. At Nyamlel
+  the modeled tributaries join below the gauge, leaving 56% of its drainage area missing there.
+  The comparison and station coordinates are in [the reality check](../../testing/rivers/reality-check.md#checking-the-western-white-nile-catchment-boundaries).
+- Once the boundaries agree, recalibrate land runoff if needed. Keep the 2× Aswan target and
+  re-judge all 18 gauges and 22 outlet routes.
 - Update spec §7.5 and §14 item 3.
 
 ### 10. M1–M3 leftovers (M–L, code)
