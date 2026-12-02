@@ -1640,3 +1640,25 @@ passing and eight lake levels passing. Against the regenerated reference,
 the same eight documented exceptions. In the lowland Amazon, 92.2% of
 samples are within 25 km and 453 of 476 links match. The station discharges,
 gauge tolerances and modern climate calibration do not validate deep-era yields.
+
+#### Water delivered through the floodplains
+
+Reading the calibrated native graph at the same river nodes as the
+[earlier floodplain trace](#how-much-runoff-reaches-the-white-nile) gives
+the following annual flows. The observed means cover different historical
+periods. Rounded values are in m³/s.
+
+| Location | Calibrated | Historical |
+| --- | ---: | ---: |
+| Bahr el Jebel at Mongalla | 1,226 | 1,559 |
+| Bahr el Jebel immediately above Lake No | 1,157 | 659 |
+| Bahr el Ghazal entering Lake No | 621 | about 29 |
+| Sobat entering the White Nile | 436 | 429 |
+| White Nile at Malakal | 2,190 | 1,041 |
+| White Nile immediately above the Blue Nile | 2,175 | 891 |
+
+The Bahr el Ghazal still delivers about 21 times the historical estimate,
+and the main channel loses only 69 m³/s from Mongalla to Lake No. Those
+gauges diagnose an unresolved floodplain water-balance error even though
+Aswan passes. Reducing upstream land runoff alone does not reproduce the
+loss of water between the tributary gauges and the lower swamps.
