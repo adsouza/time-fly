@@ -297,11 +297,39 @@ struct StallingReader {
     stalls: Stalls,
 }
 
+/// The reads each [`StallingReader`] is holding, keyed by its [`Stalls`] list's address: tests
+/// run in parallel, each with its own list.
+static HELD: Mutex<Vec<(usize, PathBuf)>> = Mutex::new(Vec::new());
+
+fn held_key(stalls: &Stalls) -> usize {
+    Arc::as_ptr(stalls) as usize
+}
+
+/// Whether a read of `path` has started and is held by the reader behind `stalls`.
+fn read_held(stalls: &Stalls, path: &Path) -> bool {
+    let key = held_key(stalls);
+    HELD.lock()
+        .unwrap()
+        .iter()
+        .any(|(k, p)| *k == key && p == path)
+}
+
 impl AssetReader for StallingReader {
     async fn read<'a>(&'a self, path: &'a Path) -> Result<impl Reader + 'a, AssetReaderError> {
+        let key = held_key(&self.stalls);
+        let mut held = false;
         while self.stalls.lock().unwrap().iter().any(|p| p == path) {
+            if !held {
+                HELD.lock().unwrap().push((key, path.to_path_buf()));
+                held = true;
+            }
             std::thread::sleep(Duration::from_millis(1));
             bevy::tasks::futures_lite::future::yield_now().await;
+        }
+        if held {
+            HELD.lock()
+                .unwrap()
+                .retain(|(k, p)| !(*k == key && p == path));
         }
         self.inner.read(path).await
     }
@@ -645,43 +673,84 @@ fn a_stalled_tile_times_out_and_falls_back() {
     assert!(!app.world().resource::<TileCache>().contains((18, 36)));
 }
 
-/// A paused page (one 60 s frame, as when a host stops requestAnimationFrame) does not time out
-/// a load that finishes afterwards: the load clock counts running frames.
-#[test]
-fn a_long_pause_does_not_time_out_loads() {
-    let (mut app, stalls) = stalling_region_app(&tiny_root(), SMALL);
-    let tile = tile_path(18, 36);
-    stalls.lock().unwrap().push(tile.clone().into());
-    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
-        16,
-    )));
-    request(&mut app, 0.0, 0.0, 0.0);
-    let deadline = Instant::now() + REGION_TIMEOUT;
-    while app
-        .world()
-        .resource::<AssetServer>()
-        .get_handle::<CpuGrid>(tile.clone())
-        .is_none()
-    {
-        app.update();
-        assert!(Instant::now() < deadline, "the tile never started loading");
+/// A paused page (a hidden tab, or a host that stops `requestAnimationFrame`) delivers two 60 s
+/// frames while one of a region's inputs is still being read. Each loader measures its deadline
+/// on the load clock, which counts those frames as half a second, so none times out and the
+/// region enters as if there had been no pause. Returns the app in the region.
+fn pause_mid_load(path: impl Into<PathBuf>, years: f64, globe_reads_it: bool) -> App {
+    let path = path.into();
+    let stalls = Stalls::default();
+    // The manifest and the overview start loading with the globe, so they stall from the
+    // start; a file the globe itself reads (a frame) stalls only once the globe has it.
+    if !globe_reads_it {
+        stalls.lock().unwrap().push(path.clone());
     }
-    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(60)));
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |app| {
+        add_hydro(app, false);
+    });
+    stalls.lock().unwrap().push(path.clone());
+    let frame = |ms| TimeUpdateStrategy::ManualDuration(Duration::from_millis(ms));
+    app.insert_resource(frame(16));
+    request(&mut app, 0.0, 0.0, years);
+    update_until(&mut app, "the stalled read in flight", |_| {
+        read_held(&stalls, &path)
+    });
+    app.insert_resource(frame(60_000));
     app.update();
-    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
-        16,
-    )));
+    app.update();
+    // A few ordinary frames with the read still held: a loader that had timed out would now
+    // give up on it (a retry only comes 2 s later) and the region would do without it.
+    app.insert_resource(frame(16));
+    for _ in 0..10 {
+        app.update();
+    }
+    assert!(read_held(&stalls, &path), "{path:?}");
     stalls.lock().unwrap().clear();
     run_until(&mut app, RegionState::InRegion);
-    let event = generated(&app);
+    assert!(
+        app.world().resource::<LoadClock>().elapsed_s < LOAD_TIMEOUT_S,
+        "{path:?}"
+    );
+    app
+}
+
+#[test]
+fn a_long_pause_does_not_time_out_a_tile() {
+    let event = generated(&pause_mid_load(tile_path(18, 36), 0.0, false));
     assert!(!event.fallback, "{event:?}");
     assert_eq!(event.tiles_fetched, 4);
-    let warnings = warnings_naming(&tile);
-    assert!(
-        warnings.iter().all(|w| !w.contains("timed out")),
-        "{warnings:?}"
-    );
-    assert!(app.world().resource::<LoadClock>().elapsed_s < LOAD_TIMEOUT_S);
+}
+
+#[test]
+fn a_long_pause_does_not_time_out_the_tile_manifest() {
+    let event = generated(&pause_mid_load(TILE_MANIFEST_PATH, 0.0, false));
+    assert!(!event.fallback && event.apron_uses_overview, "{event:?}");
+}
+
+#[test]
+fn a_long_pause_does_not_time_out_the_overview() {
+    let event = generated(&pause_mid_load(OVERVIEW_PATH, 0.0, false));
+    assert!(event.apron_uses_overview, "{event:?}");
+}
+
+#[test]
+fn a_long_pause_does_not_time_out_a_frame() {
+    // The 540 Ma frame's CPU copy, as `a_stalled_frame_times_out_back_to_the_globe` stalls it.
+    let path = {
+        let app = region_app(&tiny_root(), SMALL);
+        let data = app.world().resource::<GlobeData>();
+        data.frame_path(data.timeline.frames().len() - 1)
+            .to_string()
+    };
+    let app = pause_mid_load(path, 400.0e6, true);
+    assert!(app.world().get_resource::<ActiveRegion>().is_some());
+}
+
+#[test]
+fn a_long_pause_does_not_time_out_a_climate_grid() {
+    let path = Path::new("data/climate").join(climate_file(&tiny_root(), 21.0));
+    let event = generated(&pause_mid_load(path, 21_000.0, false));
+    assert!(event.historical_biomes, "{event:?}");
 }
 
 #[test]
