@@ -2254,6 +2254,41 @@ mod chase {
         }
     }
 
+    #[test]
+    fn a_head_on_trunk_bounce_stops_cruise_and_a_glancing_one_slides() {
+        let grid = grid(|_, _| 0.0);
+        for (cruise, offset, should_stop) in
+            [(1.0f32, 0.0, true), (-1.0, 0.0, true), (1.0, 0.25, false)]
+        {
+            let mut app = app(&grid, skimming());
+            let trunk = super::trunk(offset, -f64::from(cruise), 0.2);
+            app.insert_resource(crate::plants::obstacles::NearObstacles(vec![trunk]));
+            flying(&mut app, cruise, 0.5);
+            let mut hit = false;
+            for _ in 0..120 {
+                app.update();
+                if app.world().resource::<FlyState>().bounce.length() > 0.0 {
+                    hit = true;
+                    break;
+                }
+            }
+            assert!(hit, "expected a bounce at offset {offset}");
+            let throttles = app.world().resource::<Throttles>();
+            assert_eq!(throttles.cruise(), if should_stop { 0.0 } else { cruise });
+            assert_eq!(throttles.climb(), 0.5);
+            if should_stop {
+                let impact = app.world().resource::<FlyState>().pos_m;
+                for _ in 0..90 {
+                    app.update();
+                }
+                let after = app.world().resource::<FlyState>();
+                assert!((after.pos_m.z - impact.z) * f64::from(cruise) > 0.0);
+                assert_eq!(after.bounce, Vec3::ZERO);
+                assert_eq!(app.world().resource::<Throttles>().cruise(), 0.0);
+            }
+        }
+    }
+
     /// Design "Limits": the descent throttle stops at the floor, so the HUD never shows a
     /// descent that is not happening.
     #[test]

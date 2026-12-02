@@ -206,31 +206,25 @@ fn update_noise_status(
     }
 }
 
-/// The window-size readout: `2560 x 1440`, and while the region draws at a reduced render scale
-/// (M4 Task 13d) the 3D scene's own size too: `2560 x 1440, 3D 1920 x 1080`.
-pub fn window_size_label(window: UVec2, scene: Option<UVec2>) -> String {
-    match scene {
-        Some(scene) => format!("{} x {}, 3D {} x {}", window.x, window.y, scene.x, scene.y),
-        None => format!("{} x {}", window.x, window.y),
-    }
+/// The window's physical pixel dimensions.
+pub fn window_size_label(window: UVec2) -> String {
+    format!("{} x {}", window.x, window.y)
 }
 
 fn update_window_size(
     windows: Query<&Window, With<PrimaryWindow>>,
-    scaled: Option<Res<ScaledView>>,
-    mut shown: Local<Option<(UVec2, Option<UVec2>)>>,
+    mut shown: Local<Option<UVec2>>,
     mut text: Query<&mut Text, With<WindowSizeText>>,
 ) {
     let Ok(window) = windows.single() else {
         return;
     };
     let size = UVec2::new(window.physical_width(), window.physical_height());
-    let scene = scaled.as_deref().and_then(ScaledView::image_size);
-    if *shown == Some((size, scene)) {
+    if *shown == Some(size) {
         return;
     }
-    *shown = Some((size, scene));
-    let label = window_size_label(size, scene);
+    *shown = Some(size);
+    let label = window_size_label(size);
     for mut t in &mut text {
         t.0.clone_from(&label);
     }
@@ -400,6 +394,7 @@ mod tests {
                 },
             ))
             .id();
+        app.insert_resource(ScaledView::stretched_for_test());
         app.update();
         let world = app.world_mut();
         let mut dimensions = world.query_filtered::<(&Node, &Text), With<WindowSizeText>>();
@@ -427,10 +422,6 @@ mod tests {
         world.resource::<PolygonCount>().publish(1_234_567);
         app.update();
         assert_eq!(dimensions.single(app.world()).unwrap().1.0, "1280 x 720");
-        assert_eq!(
-            window_size_label(UVec2::new(2560, 1440), Some(UVec2::new(1920, 1080))),
-            "2560 x 1440, 3D 1920 x 1080"
-        );
         assert_eq!(polygons.single(app.world()).unwrap().1.0, "1,234,567 polys");
     }
 

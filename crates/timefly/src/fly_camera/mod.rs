@@ -103,7 +103,7 @@ pub use timefly_core::flight::obstacles::Obstacle;
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
-use crate::flight_input::{FlightIntent, ThrottleLimits, add_flight_input};
+use crate::flight_input::{FlightIntent, ThrottleLimits, Throttles, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
@@ -239,6 +239,8 @@ pub enum BumpSurface {
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
 pub struct FlyBumped {
     pub surface: BumpSurface,
+    /// Unit normal pointing away from the obstacle at impact.
+    pub normal: Vec3,
     pub speed_mps: f32,
 }
 
@@ -303,6 +305,7 @@ impl Plugin for FlyCameraPlugin {
 }
 
 /// Applies flight intent while navigation gives the region fly control.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system’s parameters")]
 fn step_fly(
     nav: Option<Res<Navigation>>,
     region: Option<Res<ActiveRegion>>,
@@ -310,6 +313,7 @@ fn step_fly(
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
     mut bumps: MessageWriter<FlyBumped>,
+    mut throttles: ResMut<Throttles>,
     mut limits: ResMut<ThrottleLimits>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.
@@ -348,6 +352,15 @@ fn step_fly(
     let before = fly.pos_m;
     let (next, bump) = fly_step_reporting(*fly, input, ground, obstacles);
     if let Some(bump) = bump {
+        // Stop a latched cruise within 30 degrees of directly into the bark.
+        // A glancing impact still carries the fly along the trunk.
+        let cruise = throttles.cruise();
+        if bump.surface == BumpSurface::Wood && cruise != 0.0 {
+            let heading = Quat::from_rotation_y(next.yaw) * Vec3::NEG_Z * cruise.signum();
+            if -heading.dot(bump.normal) >= 30f32.to_radians().cos() {
+                throttles.stop_cruise();
+            }
+        }
         bumps.write(bump);
     }
     if next != *fly {

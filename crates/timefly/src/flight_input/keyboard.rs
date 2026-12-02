@@ -193,6 +193,13 @@ impl Throttles {
         }
     }
 
+    /// Stop cruising after an impact. A held cruise key must be released to restart.
+    pub(crate) fn stop_cruise(&mut self) {
+        self.cruise = 0.0;
+        self.holds.cruise_up.stop();
+        self.holds.cruise_down.stop();
+    }
+
     /// Both throttles to zero; a combo held through the stop steps again only once pressed
     /// anew.
     pub fn stop(&mut self) {

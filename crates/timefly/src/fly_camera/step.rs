@@ -181,6 +181,7 @@ pub fn sweep_fly(
                             Obstacle::Capsule { .. } => BumpSurface::Wood,
                             Obstacle::Sphere { .. } => BumpSurface::Rock,
                         },
+                        normal: c.normal.as_vec3(),
                         speed_mps: into as f32,
                     });
                 }
