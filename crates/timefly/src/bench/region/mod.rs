@@ -68,9 +68,9 @@ use crate::args::RegionArg;
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
 use crate::diagnostics::gpu_time::{GpuBenchmarkScope, GpuFrameMeasured, GpuFrameTime};
-use crate::fly_camera::{FlyState, FlySystems, flight_surface_m};
+use crate::fly_camera::{FlySystems, flight_surface_m};
 use crate::globe::GlobeRenderStatus;
-use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems};
+use crate::globe_flight::GlobeFlightSystems;
 use crate::hydro::HydroPassFinished;
 use crate::plants::obstacles::NearObstacles;
 use crate::plants::{PlantMaterial, PlantSettings, PlantTier, PlantTiles, PlantsChanged};
@@ -83,7 +83,7 @@ use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
-use crate::ui::measured_speed::FlyPlacements;
+use crate::ui::measured_speed::FlyPlacer;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::GlobeFlight;
@@ -921,9 +921,8 @@ impl Game<'_, '_> {
 #[derive(SystemParam)]
 struct Controls<'w> {
     time: GlobeTimeWriter<'w>,
-    fly: Option<ResMut<'w, FlyState>>,
-    flight: Option<ResMut<'w, GlobeFlightState>>,
-    placements: Option<ResMut<'w, FlyPlacements>>,
+    /// Both flies, when the app has them; the pan's lift and the poise are placements.
+    placer: Option<FlyPlacer<'w>>,
     requests: MessageWriter<'w, RegionRequested>,
     leave: MessageWriter<'w, RegionLeft>,
     exit: MessageWriter<'w, AppExit>,
@@ -1176,12 +1175,13 @@ fn drive_region_bench(
                 bench.config.regions[region].arg.lon_deg,
             );
             let t = now - since;
-            if let Some(flight) = controls.flight.as_mut() {
+            if let Some(placer) = controls.placer.as_mut() {
                 let next = pan_globe(from, to, PAN_ALTITUDE_KM, t);
-                if flight.0 != next {
-                    flight.0 = next;
-                    if first && let Some(placements) = controls.placements.as_mut() {
-                        placements.record();
+                if *placer.globe() != next {
+                    if first {
+                        *placer.place_on_globe() = next;
+                    } else {
+                        *placer.globe_mut() = next;
                     }
                 }
             }
@@ -1279,7 +1279,10 @@ fn fly(
     game: &Game,
     controls: &mut Controls,
 ) {
-    let (Some(active), Some(fly)) = (game.region.as_deref(), controls.fly.as_mut()) else {
+    let (Some(active), Some(fly)) = (
+        game.region.as_deref(),
+        controls.placer.as_mut().map(|p| p.fly_mut()),
+    ) else {
         return;
     };
     let grid = &active.grid;
@@ -1290,19 +1293,19 @@ fn fly(
         let (next, bump) = if script <= 0.0 {
             (low.at(0.0, surface), None)
         } else {
-            path::follow_low_path(low, **fly, script, dt, surface, near)
+            path::follow_low_path(low, *fly, script, dt, surface, near)
         };
         let run = &mut bench.runs[region];
         run.bumps += u32::from(bump.is_some());
         let agl = next.pos_m.y - surface(next.pos_m.x, next.pos_m.z);
         run.lowest_agl_m = Some(run.lowest_agl_m.map_or(agl, |l| l.min(agl)));
-        **fly = next;
+        *fly = next;
         return;
     }
     let Some(path) = bench.runs[region].path.as_ref() else {
         return;
     };
-    **fly = path.at(script, |x, z| {
+    *fly = path.at(script, |x, z| {
         blended_surface_m(grid, f64::from(x), f64::from(z))
     });
 }
@@ -1311,20 +1314,17 @@ fn fly(
 /// the bench settles in a region or a memory cycle; the high path starts from the region's own
 /// start pose, so nothing is done.
 fn poise(bench: &RegionBench, game: &Game, controls: &mut Controls) {
-    let (Some(low), Some(active), Some(fly)) = (
+    let (Some(low), Some(active), Some(placer)) = (
         bench.low.as_ref(),
         game.region.as_deref(),
-        controls.fly.as_mut(),
+        controls.placer.as_mut(),
     ) else {
         return;
     };
     let settings = LodSettings::region();
     let start = low.at(0.0, |x, z| flight_surface_m(&active.grid, &settings, x, z));
-    if **fly != start {
-        **fly = start;
-        if let Some(placements) = controls.placements.as_mut() {
-            placements.record();
-        }
+    if *placer.fly() != start {
+        *placer.place_in_region() = start;
     }
 }
 
@@ -2166,6 +2166,9 @@ fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fly_camera::FlyState;
+    use crate::globe_flight::GlobeFlightState;
+    use crate::ui::measured_speed::FlyPlacements;
 
     /// The report says which inputs the region was generated from, so a bench run shows a
     /// degraded region (the review of #37: the fields reached only the tests).
@@ -2285,6 +2288,7 @@ mod tests {
             .init_resource::<Time<Real>>()
             .init_resource::<GpuBenchmarkScope>()
             .init_resource::<FlyPlacements>()
+            .init_resource::<FlyState>()
             // The globe's fly starts at the first region's low altitude, not the pan's.
             .insert_resource(GlobeFlightState(GlobeFlight::start(0.0, 0.0)))
             .add_message::<RegionGenerated>()

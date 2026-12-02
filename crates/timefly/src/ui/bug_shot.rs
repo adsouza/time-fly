@@ -49,7 +49,7 @@ use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
 
 use super::key_strip::{KeyStrip, STRIP_GAP_PX};
-use super::measured_speed::FlyPlacements;
+use super::measured_speed::{FlyPlacements, FlyPlacer};
 use super::position::{FlyPlace, Place, ShotWorld, update_fly_place};
 use super::{BlocksCamera, PANEL_COLOR, TEXT_COLOR};
 use crate::clock::{LoadClock, add_load_clock};
@@ -1064,12 +1064,11 @@ pub struct HeldCamera {
 #[derive(SystemParam)]
 struct RestoreWorlds<'w> {
     time: GlobeTimeWriter<'w>,
-    flight: ResMut<'w, GlobeFlightState>,
+    /// Both flies; a repro's pose is a placement, so the HUD's speed meter skips it.
+    placer: FlyPlacer<'w>,
     look: ResMut<'w, GlobeLook>,
     globe_chase: ResMut<'w, GlobeChase>,
-    fly: ResMut<'w, FlyState>,
     fly_chase: ResMut<'w, FlyChase>,
-    placements: ResMut<'w, FlyPlacements>,
 }
 
 /// Steps a repro: the globe pose once the globe is interactive; or the region asked for, and
@@ -1118,15 +1117,14 @@ fn restore_shot(
                 }
                 _ => {
                     let g = &pose.globe;
-                    worlds.flight.0 = GlobeFlight {
+                    *worlds.placer.place_on_globe() = GlobeFlight {
                         dir: DVec3::from_array(g.dir),
                         heading: DVec3::from_array(g.heading),
                         altitude_km: g.altitude_km.max(GLOBE_MIN_ALTITUDE_KM),
                     };
                     worlds.look.offset_deg = g.look_offset_deg;
-                    worlds.placements.record();
                     if g.altitude_km < GLOBE_MIN_ALTITUDE_KM {
-                        let chase = globe_chase_pose(&worlds.flight.0, g.look_offset_deg);
+                        let chase = globe_chase_pose(worlds.placer.globe(), g.look_offset_deg);
                         held.camera = CameraShot::of(
                             &Transform::from_translation(chase.eye.as_vec3())
                                 .looking_at(chase.target.as_vec3(), chase.up.as_vec3()),
@@ -1185,8 +1183,7 @@ fn restore_shot(
                     "from shot: this build generates the region with another spec"
                 );
             }
-            *worlds.fly = saved.fly();
-            worlds.placements.record();
+            *worlds.placer.place_in_region() = saved.fly();
             worlds.fly_chase.reset();
             commands.insert_resource(held);
             info!(file = pose.file, "from shot: in its region");

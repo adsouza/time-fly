@@ -64,7 +64,9 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `hydrology::levels::shipped_lake_levels` parses the same shipped bytes once, independently
   of the clock, caller and order of queries.
 - **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,
-  which updates the age and emits one `TimeChanged` in the same system call. Readers such
+  which updates the age and emits one `TimeChanged` in the same system call. Likewise every
+  placement of the fly (a jump, not flight) goes through `FlyPlacer`, which records it in
+  `FlyPlacements` in the same call, so the speed HUD skips the jump. Readers such
   as the slider use `GlobeTime` directly. A separate read model serves a different question:
   the speed HUD reads `MeasuredSpeeds`, derived from successive flight samples so that it
   shows actual motion during strafing, scrolling and automatic flight.
