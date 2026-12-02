@@ -18,6 +18,7 @@ from zipfile import ZipFile
 import numpy as np
 
 from timefly_bake import lakemap
+from timefly_bake.log import traced
 
 
 def _attributes(dbf):
@@ -71,6 +72,7 @@ def _name(text):
     )
 
 
+@traced
 def extract(natural_earth, hydrolakes, output):
     from shapely import STRtree, box, union_all
 

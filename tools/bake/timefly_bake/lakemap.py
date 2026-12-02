@@ -266,6 +266,7 @@ def surface_levels(features, etopo_path) -> np.ndarray:
     return out
 
 
+@traced
 def mapped_levels(kept, ids, etopo_path, surfaces_path, overrides_path):
     """Use a cited surface, then a matched HydroLAKES surface, then the previous DEM estimate."""
     with Path(surfaces_path).open(newline="") as stream:
@@ -335,6 +336,7 @@ def bake_lake_map(zip_path, etopo_path, out_path) -> dict:
     return summary
 
 
+@traced
 def shoreline_audit(ids, levels, etopo_path):
     """Mirror LakeMap::rings and the 20 m gap check on the original 60″ heights."""
     height, width = ids.shape

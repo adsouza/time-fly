@@ -8,12 +8,17 @@ from pathlib import Path
 import numpy as np
 
 from timefly_bake.lakemap import _read_shp
+from timefly_bake.log import traced
 
 WIDTH, HEIGHT = 21600, 10800
 
 
+@traced
 def intervals(features, width=WIDTH, height=HEIGHT, longitude_units=1):
-    """Intersect all rings of each feature with cell-centre parallels, then union features."""
+    """Intersect all rings of each feature with cell-centre parallels, then union features.
+
+    Returns one sorted list of ``(start, end)`` land spans per row, north to south.
+    """
     rows = [[] for _ in range(height)]
     step = 360.0 / width
     if height * step != 180:
@@ -48,6 +53,7 @@ def intervals(features, width=WIDTH, height=HEIGHT, longitude_units=1):
                 raise ValueError("odd crossing count in a polygon")
             if first < end:
                 rows[row].append((first, end))
+    merged_rows = []
     for row in rows:
         merged = []
         for start, end in sorted(row):
@@ -55,9 +61,11 @@ def intervals(features, width=WIDTH, height=HEIGHT, longitude_units=1):
                 merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
             else:
                 merged.append((start, end))
-        yield merged
+        merged_rows.append(merged)
+    return merged_rows
 
 
+@traced
 def bake(source, output):
     with zipfile.ZipFile(source) as z:
         features = _read_shp(z.read("ne_10m_land.shp"))

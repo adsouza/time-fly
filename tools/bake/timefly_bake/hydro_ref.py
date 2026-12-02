@@ -495,6 +495,7 @@ def _reach_loss(q, length_m, fall_m, area_m2, net_mm, rain_mm, width_channels):
     return float(np.float32(water_area * net_mm * 1e-3 / SECONDS_PER_YEAR))
 
 
+@traced
 def floodplain_demands(
     graph, routed, mapped, own, precip, deficit, net, width_channels
 ):
@@ -579,6 +580,7 @@ def _withdraw(q, v, to, loss):
     return before - float(q[v])
 
 
+@traced
 def resolve_lakes(
     graph,
     routed: Routed,
@@ -1139,11 +1141,13 @@ def net_evaporation_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.
     return np.maximum(lake - precip.astype(np.float64), 0.0).astype(np.float32)
 
 
+@traced
 def channel_net_evaporation_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
     """Annual channel evaporation including the 25% maximum aridity adjustment (mm/yr)."""
     return np.maximum(0.0, channel_water_deficit_mm(table, precip, temp))
 
 
+@traced
 def channel_water_deficit_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
     pet = _piecewise(table["pet_mm"], temp)
     rain = precip.astype(np.float64)
