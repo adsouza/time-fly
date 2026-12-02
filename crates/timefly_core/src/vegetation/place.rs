@@ -65,8 +65,8 @@ use crate::worldgen::biome::{
     BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
 };
 use crate::worldgen::frame::FrameBasis;
-use crate::worldgen::generate::ecology::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
-use crate::worldgen::generate::{Field, RegionGrid, decode_snowline_raise};
+use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
+use crate::worldgen::grid::{Field, RegionGrid, decode_snowline_raise};
 
 /// A plant's base is set this share of its height into the drawn ground.
 pub const PLANT_EMBED: f32 = 0.03;

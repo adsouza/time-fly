@@ -39,6 +39,21 @@ use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 use lakes::LakeNode;
 
+/// A channel's `(width, depth)` in metres for a discharge in m³/s: `w = 5·Q^0.5`,
+/// `d = 0.27·Q^0.39`, with `Q` clamped to `[0, MAX_CHANNEL_DISCHARGE_M3S]`. The region generator
+/// carves channels with it and the climate table sizes floodplains with it.
+pub fn hydraulic_geometry(q_m3s: f32) -> (f32, f32) {
+    let q = if q_m3s.is_nan() {
+        0.0
+    } else {
+        f64::from(q_m3s).clamp(0.0, params::MAX_CHANNEL_DISCHARGE_M3S)
+    };
+    (
+        (params::WIDTH_COEFF * q.powf(params::WIDTH_EXP)) as f32,
+        (params::DEPTH_COEFF * q.powf(params::DEPTH_EXP)) as f32,
+    )
+}
+
 /// A graph the pass routes over. Node ids are `0..len()`.
 pub trait HydroGraph: Sync {
     /// The number of nodes.

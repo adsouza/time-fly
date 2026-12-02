@@ -6,7 +6,13 @@
 //! palette table gives each `(era, biome)` pair its colours.
 
 use crate::deep_time::YearsBp;
-use crate::hydrology::climate::Climate;
+
+/// Annual precipitation (BIO12) and annual mean temperature (BIO1) at a node.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Climate {
+    pub precip_mm: f32,
+    pub temp_c: f32,
+}
 
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]

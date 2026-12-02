@@ -41,7 +41,6 @@
 //! ([`crate::terrain::blended_water`]).
 
 use bevy_math::{DVec2, DVec3};
-use half::f16;
 
 use super::rivers::{RegionRivers, RiverHit, SubPoint, across, chord_point, offset_point};
 use crate::geo::RenderDir;
@@ -50,104 +49,16 @@ use crate::hydrology::params::{
     BOULDER_CLUSTER_MAX, BOULDER_CLUSTER_MEMBERS, BOULDER_CLUSTER_REACH,
     BOULDER_CLUSTERS_PER_SUBPOINT_MAX, BOULDER_KEEP_FRACTION, BOULDER_MAX_RADIUS_M,
     BOULDER_MEMBER_SHARE, BOULDER_RADIUS_M, DATA_LAKE_DEPTH_RAMP_NODES, DATA_LAKE_MAX_DEPTH_M,
-    FOAM_SITE_DEPTH_M, NO_WATER_DROP_M, OCEAN_STRAIT_M, RIBBON_NONE_M,
+    NO_WATER_DROP_M, OCEAN_STRAIT_M,
 };
 use crate::hydrology::{EraHydrology, HydroGraph, LakeKind, LakeTap};
 use crate::terrain::{TapTexel, WaterSample, water_from_taps};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::worldgen::noise::hash3;
 
-/// The river texel of water that is not a river: `[RIBBON_NONE_M, 0, 0, 0]` as f16 bits.
-pub const RIVER_NONE: [u16; 4] = [f16::from_f32_const(RIBBON_NONE_M as f32).to_bits(), 0, 0, 0];
-
-/// A boulder in a rapid (inner field only). Every field is a function of the direction and the
-/// era's pass, so overlapping regions hold the same boulders where both squares contain them.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Boulder {
-    /// Its centre's foot on the channel bed (unit, era frame).
-    pub dir: DVec3,
-    /// The inner field's carved height at `dir`: the channel bed it rests on.
-    pub base_m: f32,
-    pub radius_m: f32,
-    /// For per-instance variation (hue, shape).
-    pub seed: u32,
-    /// The fraction of the boulder's height under the water surface:
-    /// `clamp((level − base) / (2 × radius), 0, 1)`, for wet-darkening.
-    pub wet: f32,
-    /// The water level at `dir` (m): the inner field's texel water there.
-    pub level_m: f32,
-    /// The river's flow at `dir` (m/s), `[east, north]` in `dir`'s own frame, as the river
-    /// texel stores it; zero where the water there is not a river.
-    pub flow_mps: [f32; 2],
-    /// Whether its foam collar is drawn: every foam site where the drawn-water fitting lands it
-    /// ([`hold_in_drawn_water`]; the collar shader clips its foam at the drawn water, fix round
-    /// 5; the region then drops the rocks in its own apron-blend band,
-    /// [`region_boulders`](crate::terrain::drawn::region_boulders)).
-    pub collar: bool,
-    /// Its collar's V wake (radii downstream): the
-    /// [`collar_wake_radii`](crate::terrain::drawn::collar_wake_radii) of its flow's speed; 0
-    /// without a collar, or for a boil (a rock under the water, whose collar has no V).
-    pub wake_radii: f32,
-}
-
-impl Boulder {
-    /// Its top (m): the bed plus its height.
-    pub fn top_m(&self) -> f32 {
-        self.base_m + 2.0 * self.radius_m
-    }
-
-    /// Its foam site: a boulder standing in the water (its base under the level) whose top is
-    /// less than [`FOAM_SITE_DEPTH_M`] under the level, or above it.
-    pub fn foam_site(&self) -> Option<FoamSite> {
-        (self.base_m < self.level_m && self.top_m() >= self.level_m - FOAM_SITE_DEPTH_M).then_some(
-            FoamSite {
-                dir: self.dir,
-                radius_m: self.radius_m,
-                top_m: self.top_m(),
-                level_m: self.level_m,
-                flow_mps: self.flow_mps,
-                seed: self.seed,
-            },
-        )
-    }
-}
-
-/// Where the water churns white around a rock at the surface (Task 11c): the shell's foam
-/// collars. A function of its boulder, so of the direction and the pass.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct FoamSite {
-    /// Its boulder's foot (unit, era frame).
-    pub dir: DVec3,
-    /// Its boulder's radius (m).
-    pub radius_m: f32,
-    /// Its boulder's top (m).
-    pub top_m: f32,
-    /// The water level there (m).
-    pub level_m: f32,
-    /// The flow there (m/s), `[east, north]` in `dir`'s own frame ([`Boulder::flow_mps`]).
-    pub flow_mps: [f32; 2],
-    pub seed: u32,
-}
-
-/// The foam sites of `boulders`, in their order.
-pub fn foam_sites(boulders: &[Boulder]) -> impl Iterator<Item = FoamSite> + '_ {
-    boulders.iter().filter_map(Boulder::foam_site)
-}
-
-/// The f16 bits of a river texel.
-pub fn encode_river(
-    ribbon_m: f32,
-    flow_east_mps: f32,
-    flow_north_mps: f32,
-    offset_m: f32,
-) -> [u16; 4] {
-    [ribbon_m, flow_east_mps, flow_north_mps, offset_m].map(|x| f16::from_f32(x).to_bits())
-}
-
-/// `[ribbon_m, flow_east_mps, flow_north_mps, offset_m]` from a river texel's bits.
-pub fn decode_river(bits: [u16; 4]) -> [f32; 4] {
-    bits.map(|b| f16::from_bits(b).to_f32())
-}
+pub use crate::worldgen::grid::{
+    Boulder, FoamSite, RIVER_NONE, decode_river, encode_river, foam_sites,
+};
 
 /// The bed under a lake (`h1` in the module's rule).
 pub(super) fn lake_bed_m(h0: f64, lake: Option<&LakeTap>) -> f64 {
@@ -990,6 +901,7 @@ pub(super) fn boulder(dir: DVec3, radius_m: f32, seed: u32, bed: &BoulderBed) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hydrology::params::RIBBON_NONE_M;
 
     fn tap(level_m: f32, kind: LakeKind, shore_steps: f32) -> LakeTap {
         LakeTap {

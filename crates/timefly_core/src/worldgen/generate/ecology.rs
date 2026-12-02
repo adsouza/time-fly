@@ -41,9 +41,12 @@
 
 use super::Field;
 use super::detail::smoothstep;
-use super::water::decode_river;
 use crate::terrain::detail::DETAIL_WATER_MARGIN_M;
 use crate::worldgen::biome::{BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure};
+use crate::worldgen::grid::decode_river;
+pub use crate::worldgen::grid::{
+    ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE,
+};
 
 /// The riparian band is this many river widths wide (M4 Global Constraints).
 pub const RIPARIAN_BAND_PER_WIDTH: f64 = 20.0;
@@ -51,12 +54,6 @@ pub const RIPARIAN_BAND_PER_WIDTH: f64 = 20.0;
 pub const RIPARIAN_MIN_BAND_M: f64 = 300.0;
 /// The widest riparian band (m).
 pub const RIPARIAN_MAX_BAND_M: f64 = 3_000.0;
-
-/// The ecology bytes' positions in a texel.
-pub const ECOLOGY_RIPARIAN: usize = 0;
-pub const ECOLOGY_CONTINENT: usize = 1;
-pub const ECOLOGY_ROUGHNESS: usize = 2;
-pub const ECOLOGY_WATER_FADE: usize = 3;
 
 /// Distances are whole centimetres.
 const UNITS_PER_M: f64 = 100.0;

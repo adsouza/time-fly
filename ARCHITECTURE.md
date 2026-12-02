@@ -265,6 +265,9 @@ In the core, generation follows "coarse truth, amplified":
   so detail never raises land where the data says ocean.
 - `worldgen::generate::rivers` and `water` carve the era's rivers and lakes into the terrain.
 - `worldgen::generate::ecology` and `worldgen::biome` produce the biome, palette and ecology fields.
+- `worldgen::grid` holds what generation produces (`RegionGrid`, its fields and their byte
+  layouts). Readers such as `terrain` and `vegetation` depend on it, not on the generator, so
+  the generator can use `terrain`'s drawn-surface rules without a module cycle.
 
 `timefly_core::hydrology` is the continental water pass: priority-flood routing on a global cube
 lattice, runoff from climate, lakes by water balance, and a river graph. It is resumable, so the

@@ -118,13 +118,13 @@ use super::detail::smoothstep;
 use super::join::JoinGrid;
 use crate::geo::RenderDir;
 use crate::hydrology::params::{
-    BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, DEPTH_COEFF,
-    DEPTH_EXP, INCISION_WINDOW_M, JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED, LOWLAND_SPEED_MS,
-    MANNING_N, MAX_CHANNEL_DISCHARGE_M3S, MEANDER_AMPLITUDE_PER_WIDTH, MEANDER_FLAT_SLOPE,
-    MEANDER_MIN_WAVELENGTH_M, MEANDER_WAVELENGTH_PER_WIDTH, NODE_SEARCH_GRID, RAPID_SLOPE,
-    RAPID_SPEED_BASE_MS, RAPID_SPEED_GAIN_MS, REROUTE_CUT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
-    VALLEY_HALF_WIDTH_PER_WIDTH, VALLEY_WALL_SLOPE, WIDTH_COEFF, WIDTH_EXP,
-    WOBBLE_AMPLITUDE_FRACTION, WOBBLE_WAVELENGTHS_M, WOBBLE_WEIGHTS,
+    BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, INCISION_WINDOW_M,
+    JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED, LOWLAND_SPEED_MS, MANNING_N,
+    MEANDER_AMPLITUDE_PER_WIDTH, MEANDER_FLAT_SLOPE, MEANDER_MIN_WAVELENGTH_M,
+    MEANDER_WAVELENGTH_PER_WIDTH, NODE_SEARCH_GRID, RAPID_SLOPE, RAPID_SPEED_BASE_MS,
+    RAPID_SPEED_GAIN_MS, REROUTE_CUT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
+    VALLEY_HALF_WIDTH_PER_WIDTH, VALLEY_WALL_SLOPE, WOBBLE_AMPLITUDE_FRACTION,
+    WOBBLE_WAVELENGTHS_M, WOBBLE_WEIGHTS,
 };
 use crate::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, RiverNode};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
@@ -149,19 +149,7 @@ const NODE_UNITS: u32 = 4;
 const JOIN_SEARCH_POINTS_PER_UNIT: usize = 16;
 const MEANDER_SALT: u32 = 0x27D4_EB2F;
 
-/// A channel's `(width, depth)` in metres for a discharge in m³/s: `w = 5·Q^0.5`,
-/// `d = 0.27·Q^0.39`, with `Q` clamped to `[0, MAX_CHANNEL_DISCHARGE_M3S]`.
-pub fn hydraulic_geometry(q_m3s: f32) -> (f32, f32) {
-    let q = if q_m3s.is_nan() {
-        0.0
-    } else {
-        f64::from(q_m3s).clamp(0.0, MAX_CHANNEL_DISCHARGE_M3S)
-    };
-    (
-        (WIDTH_COEFF * q.powf(WIDTH_EXP)) as f32,
-        (DEPTH_COEFF * q.powf(DEPTH_EXP)) as f32,
-    )
-}
+pub use crate::hydrology::hydraulic_geometry;
 
 /// `(speed, rapid)` for a channel `depth_m` deep on a bed `slope`. `rapid` is the smoothstep of
 /// the slope over [`RAPID_SLOPE`]; where it is 0 the speed is Manning's
@@ -217,7 +205,7 @@ fn gather_reach_m(w: f64, w_down: f64, relax_m: f64, subpoint_m: f64) -> f64 {
 /// frame's local metres): a segment gathered at the edge of its reach, its start node a lattice
 /// step further, the incision window and the slope baseline above it, one more step for the
 /// segment that straddles the window's end, and the relaxation around that segment. Rivers are
-/// widest at [`MAX_CHANNEL_DISCHARGE_M3S`]. About 158 km on the recent lattice at
+/// widest at [`MAX_CHANNEL_DISCHARGE_M3S`](crate::hydrology::params::MAX_CHANNEL_DISCHARGE_M3S). About 158 km on the recent lattice at
 /// [`SUBPOINT_M`](crate::hydrology::params::SUBPOINT_M).
 pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     let relax = relax_reach_m(lattice);
