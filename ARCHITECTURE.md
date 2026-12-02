@@ -259,6 +259,11 @@ hydrology availability. `HydroPassFinished` records whether the pass used Beyer 
 
 The result is inserted as an `ActiveRegion` and the state enters `RegionState::InRegion`.
 
+The job's policy is pure and sits at the top of `region/job.rs`: `tile_step` (wait for a tile,
+take it in, or fail a neighbour's preload on a timeout), `climate_step` (start, or give up after
+what the hop's hold leaves) and `finish_step` (stash a neighbour, or show and announce the
+region). The stage systems gather load states and clock times and apply the step.
+
 In the core, generation follows "coarse truth, amplified":
 
 - `worldgen::coarse` samples the real data. That is ETOPO plus the ICE-6G change for recent eras,
