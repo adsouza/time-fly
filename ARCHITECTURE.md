@@ -246,7 +246,11 @@ eight load-clock seconds. No job waits on a retry: until it lands, the input cou
 unavailable, so a deep era or a hop's preload is never held up. Recovering the tile manifest
 also starts its dependent overview load. A continental pass records the inputs it did without
 (the overview, the climate manifest, a climate grid). Once one of them loads, the cached pass is
-dropped, so the era's next region gets a pass on it, as a fresh session's would.
+dropped, so the era's next region gets a pass on it, as a fresh session's would. While a region
+of that era is shown, the pass is kept, marked stale, for that region's neighbours only, so a
+hop shows no river seam; any other job drops it and waits for the pass to run again. Likewise a
+neighbour of a region shown with today's biomes takes today's biomes (`ShownBiomes`). The next
+entry or snapshot change gets the recovered inputs.
 
 `RegionGenerated` records inner-tile fallback, apron overview use, historical biome input and
 hydrology availability. `HydroPassFinished` records whether the pass used Beyer rainfall.

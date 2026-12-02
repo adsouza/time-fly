@@ -134,6 +134,78 @@ pub fn river_floor_m(field: &Field, settings: &LodSettings, cell: [u32; 2], lod:
     least
 }
 
+/// The pyramid cells a LOD `lod` vertex at `cell` reads (the shader's `river_mip`): level
+/// `level` ≥ 1 of [`river_floor_levels`] or [`river_surface_levels`] (element `level − 1`),
+/// cells `first..=last` per axis, the folded last cell standing for a cell past it.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct RiverMip {
+    pub level: u32,
+    pub first: [u32; 2],
+    pub last: [u32; 2],
+}
+
+/// The footprint of a LOD `lod` vertex at `cell` in the field's river pyramid ([`RiverMip`]), or
+/// `None` where its quad is no wider than a texel, the field has no floors, or its cells all
+/// start outside the field. Clamped as `river_mip` in `terrain_cdlod.wesl` clamps them.
+pub fn river_mip(
+    field: &Field,
+    settings: &LodSettings,
+    cell: [u32; 2],
+    lod: u32,
+) -> Option<RiverMip> {
+    let (j, cells) = floor_cells(field, settings, cell, lod)?;
+    let res = i64::from(field.res());
+    let edge = (res >> j) - 1;
+    if edge < 0 {
+        return None;
+    }
+    let mut first = [0u32; 2];
+    let mut last = [0u32; 2];
+    for axis in 0..2 {
+        let [lo, hi] = cells[axis];
+        let (lo, hi) = (lo.max(0), hi.min((res - 1) >> j));
+        if lo > hi {
+            return None;
+        }
+        first[axis] = lo.min(edge) as u32;
+        last[axis] = hi.min(edge) as u32;
+    }
+    Some(RiverMip {
+        level: j,
+        first,
+        last,
+    })
+}
+
+/// The level the coarse water draws at a LOD `lod` corner at `cell` whose own level is
+/// `height`: the least wet river surface in its floor footprint ([`river_mip`]) read from
+/// `levels` ([`river_surface_levels`] of `field`), or `height` where that is lower or there is
+/// none. The CPU twin of `river_surface` in `terrain_cdlod.wesl`, through the same pyramid; the
+/// manual GPU test `coarse_water_corners_draw_at_the_channel_level` compares the two.
+pub fn river_surface_m(
+    field: &Field,
+    levels: &[Vec<f32>],
+    settings: &LodSettings,
+    cell: [u32; 2],
+    lod: u32,
+    height: f32,
+) -> f32 {
+    let Some(mip) = river_mip(field, settings, cell, lod) else {
+        return height;
+    };
+    let Some(level) = levels.get(mip.level as usize - 1) else {
+        return height;
+    };
+    let side = (field.res() >> mip.level) as usize;
+    let mut least = height;
+    for y in mip.first[1]..=mip.last[1] {
+        for x in mip.first[0]..=mip.last[0] {
+            least = least.min(level[y as usize * side + x as usize]);
+        }
+    }
+    least
+}
+
 /// Mip levels `1..=floor(log2(res))` of the field's height texture: element `j − 1` is level `j`,
 /// `res >> j` cells a side in row-major order (row 0 north, as the heights), each the least
 /// elevation of a wet river texel in its cell, or [`RIVER_FLOOR_NONE`].
@@ -248,6 +320,105 @@ mod tests {
         assert_eq!(levels[1][0], 110.0);
         assert_eq!(levels[1][1], RIVER_FLOOR_NONE);
         assert_eq!(river_floor_levels(&f)[1][0], 100.0);
+    }
+
+    /// The cell, and `log2` of the cells per texel, of texel (`col`, `row`) of `f`.
+    fn texel_cell(f: &Field, s: &LodSettings, col: u32, row: u32) -> ([u32; 2], u32) {
+        let cells = s.field_cells(f.size_m, f.spacing_m()).expect("whole cells");
+        assert!(cells.per_texel.is_power_of_two());
+        let at = |t: u32| cells.start + t * cells.per_texel;
+        ([at(col), at(row)], cells.per_texel.trailing_zeros())
+    }
+
+    /// The least wet river surface over the texels of a vertex's floor cells, scanned texel by
+    /// texel (the cells' own ranges, [`cell_texels`]), or [`RIVER_FLOOR_NONE`].
+    fn scanned_surface(f: &Field, s: &LodSettings, cell: [u32; 2], lod: u32) -> f32 {
+        let Some((j, [xs, ys])) = floor_cells(f, s, cell, lod) else {
+            return RIVER_FLOOR_NONE;
+        };
+        let n = f.res() as usize;
+        let mut least = RIVER_FLOOR_NONE;
+        for my in ys {
+            for mx in xs {
+                let (Some((x0, x1)), Some((y0, y1))) =
+                    (cell_texels(f.res(), j, mx), cell_texels(f.res(), j, my))
+                else {
+                    continue;
+                };
+                for row in y0 as usize..y1 as usize {
+                    for col in x0 as usize..x1 as usize {
+                        let i = row * n + col;
+                        if is_wet_river(f, i) {
+                            least = least.min(f.water_level_m()[i]);
+                        }
+                    }
+                }
+            }
+        }
+        least
+    }
+
+    /// The CPU twin of the shader's `river_surface` reads the mip pyramid through the shader's
+    /// clamped footprint; a texel scan of the same cells agrees at every vertex of every LOD
+    /// with a floor, the field's folded last row and column and its outside included.
+    #[test]
+    fn the_surface_twin_matches_a_texel_scan() {
+        let f = field(
+            &[
+                (32, 5, 300.0),
+                (3, 32, 250.0),
+                (17, 17, 120.0),
+                (31, 31, 80.0),
+            ],
+            (9, 9),
+        );
+        let s = LodSettings::region();
+        let levels = river_surface_levels(&f);
+        let (origin, shift) = texel_cell(&f, &s, 0, 0);
+        let (mut bounded, mut kept) = (0, 0);
+        for lod in shift + 1..=shift + 6 {
+            let step = 1u32 << lod;
+            // From three cells before the field to three past it, where only the clamps hold.
+            let span = (f.res() << shift) / step + 7;
+            for gy in 0..=span {
+                for gx in 0..=span {
+                    let cell = [
+                        (origin[0] + gx * step).saturating_sub(3 * step),
+                        (origin[1] + gy * step).saturating_sub(3 * step),
+                    ];
+                    let height = 1_000.0_f32;
+                    let want = height.min(scanned_surface(&f, &s, cell, lod));
+                    let got = river_surface_m(&f, &levels, &s, cell, lod, height);
+                    assert_eq!(got, want, "LOD {lod} at {cell:?}");
+                    if got < height {
+                        bounded += 1;
+                    } else {
+                        kept += 1;
+                    }
+                }
+            }
+            // No floor at or below a texel's width.
+            let (cell, _) = texel_cell(&f, &s, 17, 17);
+            assert_eq!(river_surface_m(&f, &levels, &s, cell, shift, 990.0), 990.0);
+        }
+        assert!(bounded > 20 && kept > 20, "{bounded} bounded, {kept} kept");
+    }
+
+    /// The CPU side of the GPU test `coarse_water_corners_draw_at_the_channel_level`: at a LOD
+    /// four texels wide, the four dry corners round a one-texel channel draw at its level, a
+    /// lower own level stays, and a corner a quad away keeps its own.
+    #[test]
+    fn coarse_water_corners_take_the_channel_level() {
+        let f = field(&[(3, 3, 100.0)], (20, 20));
+        let s = LodSettings::region();
+        let levels = river_surface_levels(&f);
+        let lod = texel_cell(&f, &s, 0, 0).1 + 2;
+        let at =
+            |col, row| river_surface_m(&f, &levels, &s, texel_cell(&f, &s, col, row).0, lod, 996.0);
+        assert_eq!([at(0, 0), at(4, 0), at(0, 4), at(4, 4)], [110.0; 4]);
+        assert_eq!(at(12, 12), 996.0);
+        let (cell, _) = texel_cell(&f, &s, 4, 4);
+        assert_eq!(river_surface_m(&f, &levels, &s, cell, lod, 50.0), 50.0);
     }
 
     /// Cells past the last that start inside the field fold into it; cells starting outside it,
