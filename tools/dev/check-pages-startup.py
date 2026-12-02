@@ -77,7 +77,7 @@ async def check(url, software):
             await release_frame.wait()
             await route.continue_()
 
-        await page.route("**/data/globe/frames/f0000.tfgrid", hold_frame)
+        await page.route("**/data/globe/frames/*.tfgrid", hold_frame, times=1)
         await page.route("**/timefly.js", hold_bindings)
         await page.route("**/data/globe/manifest.json", hold_manifest)
         await page.goto(url, wait_until="commit")
