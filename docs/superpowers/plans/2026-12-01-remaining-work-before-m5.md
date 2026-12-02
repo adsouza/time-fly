@@ -114,7 +114,7 @@ My recommendation comes first in each.
 - **R-b. Smaller rivers:** take Natural Earth rank 8 at full detail, and raise the size ruling for
   `rivers_today.json` from 1 MB to about 1.9 MB (approved after measuring the full-detail bake).
 - **R-c. Deltas:** real distributary splits. The hydrology pass shares a flagged delta head's flow
-  between its arms. Use it for the Volga, Nile, Ganges, Mississippi and Lena.
+  between its arms. Use it for the Volga, Nile, Ganges, Mississippi and Lena. For the Ganges, use the regulated Farakka diversion only in the present-day snapshot. Earlier snapshots follow natural branches (owner decision).
 - **R-d. Coastline:** Natural Earth 10 m land, only in eras drawn on today's terrain.
 - **R-e. Lake levels:** HydroLAKES (CC BY 4.0, one credits line), with the hand table kept as cited
   overrides. The owner approved keeping ETOPO estimates for the 218 unmatched footprints.
