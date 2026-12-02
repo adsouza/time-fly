@@ -24,8 +24,8 @@ pub use drawn_ground::drawn_ground_m;
 
 use crate::hydrology::params::{NO_WATER_DROP_M, RIBBON_NONE_M};
 use crate::worldgen::frame::EARTH_RADIUS_M;
-use crate::worldgen::generate::water::decode_river;
-use crate::worldgen::generate::{Field, RegionGrid};
+use crate::worldgen::grid::decode_river;
+use crate::worldgen::grid::{Field, RegionGrid};
 
 /// Quads per patch side (17 × 17 vertices; 32 until M4 Task 2's ruling R2-3 halved it to cut
 /// the fine levels' vertex cost, with one more level keeping the finest quad).
@@ -139,7 +139,7 @@ pub struct WaterSample {
 /// ribbons instead, as `hw` with `o = 0`.
 ///
 /// Standing water (Task 8b): where none of a field's four taps is a river texel (its bits other
-/// than [`RIVER_NONE`](crate::worldgen::generate::water::RIVER_NONE)'s ribbon and offset), the level is interpolated over the taps that are
+/// than [`RIVER_NONE`](crate::worldgen::grid::RIVER_NONE)'s ribbon and offset), the level is interpolated over the taps that are
 /// wet, `level − h > `[`DRY_BELOW_M`], alone ([`taps_level`]): a lake's or the sea's flat
 /// level, not one dropping toward the dry texels' `h − NO_WATER_DROP_M`. The shoreline is then
 /// the terrain's own `h = L` contour. Rivers keep the plain blend.
@@ -178,7 +178,7 @@ pub struct TapTexel {
 impl TapTexel {
     /// A texel with its river bits ([`Field::is_river`]'s rule on them).
     pub fn new(h_m: f32, level_m: f32, river: [u16; 4]) -> Self {
-        use crate::worldgen::generate::water::RIVER_NONE;
+        use crate::worldgen::grid::RIVER_NONE;
         TapTexel {
             h_m,
             level_m,
@@ -229,7 +229,7 @@ fn field_water(t: &[TapTexel; 4], fu: f32, fv: f32, spacing_m: f64) -> [f32; 5] 
 /// The decoded river texels of a field's four taps as [`field_water`] interpolates them. Where
 /// some tap is a river, a dry tap that is no river (`level − h ≤ `[`DRY_BELOW_M`]) stands
 /// outside the water: ribbon `−RIBBON_NONE_M`, offset 0, no flow. Its stored
-/// [`RIVER_NONE`](crate::worldgen::generate::water::RIVER_NONE) ribbon, `+RIBBON_NONE_M`, means
+/// [`RIVER_NONE`](crate::worldgen::grid::RIVER_NONE) ribbon, `+RIBBON_NONE_M`, means
 /// "over standing water" and would rebuild a ribbon between a river's footprint and the dry
 /// ground beyond it; where the footprint's level stands over its ground (a perched river), that
 /// drew a strip of water along the footprint's edge, parallel to the river. Standing water (a
@@ -281,7 +281,7 @@ pub fn blended_surface_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
 
 /// One field's water level at local `(x, z)`: the bilinear level of [`sample_clamped`], except
 /// over standing water. A tap is wet when `level − h > `[`DRY_BELOW_M`]; a tap whose river
-/// texel's ribbon and offset are not [`RIVER_NONE`](crate::worldgen::generate::water::RIVER_NONE)'s ([`Field::is_river`]) is a river. Where no
+/// texel's ribbon and offset are not [`RIVER_NONE`](crate::worldgen::grid::RIVER_NONE)'s ([`Field::is_river`]) is a river. Where no
 /// tap is a river and some taps are wet and some dry:
 /// - if every wet tap holds the same level, that level (exactly: a lake is flat);
 /// - else `n / d`, in f32: with the bilinear weights `w = [(1 − fu)(1 − fv), fu (1 − fv),

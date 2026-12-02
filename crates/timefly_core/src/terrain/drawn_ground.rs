@@ -29,8 +29,8 @@ use super::cdlod::LodSettings;
 use super::detail::{FINEST_QUAD_M, detail_relief_m};
 use super::river_floor::river_floor_m;
 use super::{blend_weight, blended_height_m, sample_field};
-use crate::worldgen::generate::ecology::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
-use crate::worldgen::generate::{Field, RegionGrid};
+use crate::worldgen::grid::{ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE};
+use crate::worldgen::grid::{Field, RegionGrid};
 
 /// The ecology field's `[roughness, water fade]` (bytes 2 and 3, each `byte / 255`) at local
 /// `(x, z)`: each field's read bilinearly and clamped as [`blended_height_m`] reads heights, then
@@ -106,7 +106,7 @@ mod tests {
     use crate::terrain::detail::{
         DETAIL_OCTAVE_SHIFTS, DETAIL_ROUGH_M, DETAIL_SEED, cell_octave_noise,
     };
-    use crate::worldgen::generate::RegionSpec;
+    use crate::worldgen::grid::RegionSpec;
     use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
     /// A region of rolling ground (hundreds of metres over a few texels), every texel's
@@ -209,8 +209,7 @@ mod tests {
             let i = r * 33 + c;
             inner.elevation_m_mut()[i] = 200.0;
             inner.water_level_m_mut()[i] = 210.0;
-            inner.river_mut()[i] =
-                crate::worldgen::generate::water::encode_river(5.0, 1.0, 0.0, 0.0);
+            inner.river_mut()[i] = crate::worldgen::grid::encode_river(5.0, 1.0, 0.0, 0.0);
         }
         let g = RegionGrid {
             spec: RegionSpec {
@@ -398,8 +397,9 @@ mod tests {
     /// 60 m river whose centreline runs at x = 117 m, between texel centres (a sub-texel river:
     /// no texel centre lies in its water), its valley's river texels perched 1 m.
     fn water_grid(lake: bool) -> RegionGrid {
-        use crate::worldgen::generate::ecology::{ECOLOGY_ROUGHNESS, ecology_pass};
-        use crate::worldgen::generate::water::encode_river;
+        use crate::worldgen::generate::ecology::ecology_pass;
+        use crate::worldgen::grid::ECOLOGY_ROUGHNESS;
+        use crate::worldgen::grid::encode_river;
         let res = 161u32;
         let spacing = REGION_SIZE_M / 1024.0;
         let size = spacing * f64::from(res - 1);

@@ -6,6 +6,7 @@ pub mod biome;
 pub mod coarse;
 pub mod frame;
 pub mod generate;
+pub mod grid;
 pub mod noise;
 #[cfg(test)]
 pub(crate) mod testkit;

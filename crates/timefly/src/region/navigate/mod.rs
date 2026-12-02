@@ -78,7 +78,7 @@ use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use crate::ui::TEXT_COLOR;
 use crate::ui::fonts::FontRole;
-use crate::ui::measured_speed::FlyPlacements;
+use crate::ui::measured_speed::{FlyPlacements, FlyPlacer};
 use timefly_core::flight::obstacles::clear_height_m;
 
 mod phase;
@@ -115,8 +115,7 @@ pub fn clear_placement(
     tiles: Option<Res<PlantTiles>>,
     region: Option<Res<ActiveRegion>>,
     near: Option<Res<NearObstacles>>,
-    mut fly: ResMut<FlyState>,
-    mut placements: ResMut<FlyPlacements>,
+    mut placer: FlyPlacer,
 ) {
     if !clearance.pending {
         return;
@@ -131,7 +130,7 @@ pub fn clear_placement(
         return;
     }
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
-    let p = fly.pos_m;
+    let p = placer.fly().pos_m;
     let y = clear_height_m(p, f64::from(crate::fly_camera::FLY_RADIUS_M), obstacles);
     if y != p.y {
         info!(
@@ -139,8 +138,7 @@ pub fn clear_placement(
             to_m = y,
             "placement lifted clear of a trunk or boulder"
         );
-        fly.pos_m.y = y;
-        placements.record();
+        placer.place_in_region().pos_m.y = y;
     }
     clearance.pending = false;
 }
@@ -602,19 +600,17 @@ fn show_node(node: &mut Mut<Node>, shown: bool) {
     }
 }
 
-/// The two flies, the chase state their placements reset, and the placements' record.
+/// The two flies, and the chase state their placements reset.
 #[derive(SystemParam)]
 struct Flies<'w> {
     intent: ResMut<'w, FlightIntent>,
     throttles: ResMut<'w, crate::flight_input::Throttles>,
-    fly: ResMut<'w, FlyState>,
-    flight: ResMut<'w, GlobeFlightState>,
+    /// Both flies; each placement goes through it, so the HUD's speed meter skips the jump.
+    placer: FlyPlacer<'w>,
     look: ResMut<'w, GlobeLook>,
     fly_chase: Option<ResMut<'w, FlyChase>>,
     globe_chase: Option<ResMut<'w, GlobeChase>>,
     clearance: ResMut<'w, PlacementClearance>,
-    /// Each placement is recorded, so the HUD's speed meter skips the jump.
-    placements: ResMut<'w, FlyPlacements>,
 }
 
 /// What navigation writes.
@@ -675,7 +671,7 @@ fn navigate(
         .map(|s| &s.grid)
         .or(region.map(|r| &r.grid));
     let shown_frame = shown_grid.map(|g| g.spec.frame());
-    let p = flies.fly.pos_m;
+    let p = flies.placer.fly().pos_m;
     let ground_m = shown_grid.map_or(0.0, |g| surface_m(g, p.x, p.z));
 
     // The slider waits during a transition: a change since last frame is queued and put back.
@@ -689,7 +685,7 @@ fn navigate(
     let entered = entered_fallback.is_some();
     let generated = events.1.read().last().copied();
     let changed = events.2.read().count() > 0;
-    let flight = flies.flight.0;
+    let flight = *flies.placer.globe();
     let pending = world.pending.as_deref().and_then(|p| p.region.as_ref());
     // Navigation's rules run in f32: hops and fades need no finer than centimetres.
     let xz = p.xz().as_vec2();
@@ -702,7 +698,11 @@ fn navigate(
     // Held at the field's edge (`FlyControls::confined`), the fly does not move out of it: what
     // the player asks for counts there on that axis, so pressing out of the edge, straight or at
     // an angle (sliding along it), still starts a hop.
-    let wish = wish_mps(&flies.intent.movement, flies.fly.yaw, p.y as f32 - ground_m);
+    let wish = wish_mps(
+        &flies.intent.movement,
+        flies.placer.fly().yaw,
+        p.y as f32 - ground_m,
+    );
     let velocity = velocity_at_edges(xz, measured, wish);
     let vertical = flies.intent.movement.move_local.y + flies.intent.scroll_climb();
     let inputs = NavInputs {
@@ -720,14 +720,14 @@ fn navigate(
             &nav.phase,
             time.years(),
             region,
-            &flies.fly,
+            flies.placer.fly(),
             world.globe.as_deref(),
             world.frames.as_deref(),
         ),
         globe_altitude_km: flight.altitude_km,
         globe_dir: RenderDir(flight.dir),
         globe_heading: flight.heading,
-        region_height_m: flies.fly.pos_m.y as f32,
+        region_height_m: flies.placer.fly().pos_m.y as f32,
         shown_density: nav.density,
         region_ground_m: ground_m,
         region_pos_m: xz,
@@ -741,8 +741,14 @@ fn navigate(
             .scene
             .as_deref()
             .is_some_and(crate::terrain::TerrainScene::holds_cloud),
-        region_fly: shown_frame
-            .map(|frame| fly_on_globe(&frame, flies.fly.pos_m.x, flies.fly.pos_m.z, flies.fly.yaw)),
+        region_fly: shown_frame.map(|frame| {
+            fly_on_globe(
+                &frame,
+                flies.placer.fly().pos_m.x,
+                flies.placer.fly().pos_m.z,
+                flies.placer.fly().yaw,
+            )
+        }),
     };
     nav.generating_since = match (state, nav.generating_since) {
         (RegionState::Generating, None) => Some(now_s),
@@ -797,13 +803,13 @@ fn navigate(
     }
     // The cloud from the state after the actions: a swap frame is judged in the new world.
     let after = NavInputs {
-        globe_altitude_km: flies.flight.0.altitude_km,
-        region_height_m: flies.fly.pos_m.y as f32,
+        globe_altitude_km: flies.placer.globe().altitude_km,
+        region_height_m: flies.placer.fly().pos_m.y as f32,
         ..inputs
     };
     let density = phase.cloud_density(&after);
     out.cloud.raise(density);
-    let fly_xz = flies.fly.pos_m.xz().as_vec2();
+    let fly_xz = flies.placer.fly().pos_m.xz().as_vec2();
     if nav.last_fly_m != Some(fly_xz) {
         nav.last_fly_m = Some(fly_xz);
     }
@@ -887,9 +893,10 @@ fn apply_action(
         }
         NavAction::PlaceAtStart => {
             if let Some(region) = region {
-                *flies.fly = FlyState::start(&region.grid);
+                *flies.placer.place_in_region() = FlyState::start(&region.grid);
+            } else {
+                flies.placer.place_in_region();
             }
-            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
         }
@@ -902,18 +909,18 @@ fn apply_action(
                     0.0,
                     ground,
                 ));
-                flies.fly.pos_m = DVec3::new(0.0, y, 0.0);
+                flies.placer.place_in_region().pos_m = DVec3::new(0.0, y, 0.0);
+            } else {
+                flies.placer.place_in_region();
             }
-            flies.placements.record();
             flies.clearance.pending = true;
         }
         NavAction::PlaceInRegion { yaw, height_m } => {
-            *flies.fly = FlyState {
+            *flies.placer.place_in_region() = FlyState {
                 pos_m: DVec3::new(0.0, f64::from(height_m), 0.0),
                 yaw,
                 ..default()
             };
-            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
         }
@@ -927,12 +934,11 @@ fn apply_action(
             let heading = tangent
                 .try_normalize()
                 .unwrap_or_else(|| GlobeFlight::start(0.0, 0.0).heading);
-            flies.flight.0 = GlobeFlight {
+            *flies.placer.place_on_globe() = GlobeFlight {
                 dir,
                 heading,
                 altitude_km,
             };
-            flies.placements.record();
             if flies.look.offset_deg != 0.0 {
                 flies.look.offset_deg = 0.0;
             }
@@ -941,16 +947,16 @@ fn apply_action(
             }
         }
         NavAction::EaseFly { vertical_mps } => {
-            let p = flies.fly.pos_m;
+            let p = flies.placer.fly().pos_m;
             let y = (p.y + f64::from(vertical_mps * ease.dt_s))
                 .min(f64::from(CAMERA_CEILING_M))
                 .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
             if y != p.y {
-                flies.fly.pos_m.y = y;
+                flies.placer.fly_mut().pos_m.y = y;
             }
         }
         NavAction::SetGlobeAltitude { altitude_km } => {
-            flies.flight.0.altitude_km = altitude_km;
+            flies.placer.globe_mut().altitude_km = altitude_km;
         }
         NavAction::Preload(era_dir) => {
             if let Some(region) = region {
@@ -965,15 +971,15 @@ fn apply_action(
             out.cancels.write(RegionPreloadCancelled);
         }
         NavAction::LiftTo { height_m } => {
-            let p = flies.fly.pos_m;
+            let p = flies.placer.fly().pos_m;
             let y = f64::from(height_m.min(CAMERA_CEILING_M)).max(fly_floor_m(
                 region,
                 p.x,
                 p.z,
                 ease.ground_m,
             ));
-            if y != flies.fly.pos_m.y {
-                flies.fly.pos_m.y = y;
+            if y != flies.placer.fly().pos_m.y {
+                flies.placer.fly_mut().pos_m.y = y;
             }
         }
         NavAction::SwapToNeighbour => {
@@ -981,15 +987,15 @@ fn apply_action(
                 warn!("a hop's swap with no region or no neighbour ready; ignored");
                 return;
             };
-            let p = flies.fly.pos_m;
-            let (q, yaw) = carry_pose(&old.frame, &new.frame, p, flies.fly.yaw);
+            let p = flies.placer.fly().pos_m;
+            let (q, yaw) = carry_pose(&old.frame, &new.frame, p, flies.placer.fly().yaw);
             let ground = surface_m(&new.grid, q.x, q.z);
             let y = (f64::from(ground) + (p.y - f64::from(ease.ground_m)))
                 .min(f64::from(CAMERA_CEILING_M))
                 .max(f64::from(ground + NAV_FLOOR_M));
-            flies.fly.pos_m = DVec3::new(q.x, y, q.z);
-            flies.fly.yaw = yaw;
-            flies.placements.record();
+            let fly = flies.placer.place_in_region();
+            fly.pos_m = DVec3::new(q.x, y, q.z);
+            fly.yaw = yaw;
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             out.swaps.write(RegionSwapRequested);
@@ -1002,18 +1008,18 @@ fn apply_action(
             );
         }
         NavAction::ReturnToAgl { agl_m } => {
-            let p = flies.fly.pos_m;
+            let p = flies.placer.fly().pos_m;
             let y = p.y;
             let agl = y - f64::from(ease.ground_m);
             let to = (y + return_step_m(agl, f64::from(agl_m), f64::from(ease.dt_s)))
                 .min(f64::from(CAMERA_CEILING_M))
                 .max(fly_floor_m(region, p.x, p.z, ease.ground_m));
             if to != y {
-                flies.fly.pos_m.y = to;
+                flies.placer.fly_mut().pos_m.y = to;
             }
         }
         NavAction::TurnBack { pos_m, yaw } => {
-            let fly = &mut flies.fly;
+            let fly = flies.placer.place_in_region();
             fly.pos_m.x = f64::from(pos_m.x);
             fly.pos_m.z = f64::from(pos_m.y);
             // Facing into the field along the hop's axis (not `yaw + π`: a fly already facing in,
@@ -1023,7 +1029,6 @@ fn apply_action(
                 let ground = surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
                 fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
-            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             info!(
@@ -1033,14 +1038,13 @@ fn apply_action(
             );
         }
         NavAction::PlaceInside { pos_m } => {
-            let fly = &mut flies.fly;
+            let fly = flies.placer.place_in_region();
             fly.pos_m.x = f64::from(pos_m.x);
             fly.pos_m.z = f64::from(pos_m.y);
             if let Some(region) = region {
                 let ground = surface_m(&region.grid, f64::from(pos_m.x), f64::from(pos_m.y));
                 fly.pos_m.y = fly.pos_m.y.max(f64::from(ground + NAV_FLOOR_M));
             }
-            flies.placements.record();
             flies.clearance.pending = true;
             reset_fly_chase(flies);
             info!(

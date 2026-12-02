@@ -54,12 +54,11 @@ use std::ops::Range;
 
 use tracing::instrument;
 
-use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 use crate::hydrology::climate::RegionClimate;
 use crate::hydrology::params::{
-    APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, NO_WATER_DROP_M,
-    RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M,
+    APRON_RIVER_MIN_DISCHARGE_M3S, CLIMATE_MAX_KA, MAX_BOULDERS, RIVER_MIN_DISCHARGE_M3S,
+    SUBPOINT_M,
 };
 use crate::hydrology::{EraHydrology, LakeTap};
 use crate::vegetation::continent::{Continent, continent_of_key};
@@ -70,7 +69,7 @@ use crate::worldgen::biome::{
 use crate::worldgen::coarse::{CoarseField, KeyKind};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::worldgen::tiles::SourceLevel;
-use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
+use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 
 mod detail;
 pub mod ecology;
@@ -79,36 +78,18 @@ mod lattice;
 pub mod rivers;
 pub mod water;
 
+use crate::worldgen::grid::local_of;
+pub use crate::worldgen::grid::{
+    Boulder, Field, FieldKind, FieldRows, FoamSite, MAX_SNOWLINE_RAISE_M, RIVER_NONE, RegionGrid,
+    RegionSpec, SURFACE_RAISE_STEPS, SURFACE_SHORE, decode_snowline_raise, encode_snowline_raise,
+    foam_sites,
+};
 pub use detail::coastline_clamp;
 use detail::{Detail, octaves_for, smoothstep};
 use lattice::{Coarse, Lattice};
 use rivers::{RegionRivers, RiverBuilder, RiverHit};
 use water::Water;
-pub use water::{Boulder, FoamSite, RIVER_NONE, foam_sites};
 
-/// Surface byte 3's top bit: the texel is in the shoreline band (Task 8 tints Barren-era shores
-/// with it).
-pub const SURFACE_SHORE: u8 = 0x80;
-/// Surface byte 3's low 7 bits: the snowline's dryness raise (ruling R27) in steps of
-/// [`MAX_SNOWLINE_RAISE_M`] / 127, so the shader paints snow at the same line as the generator.
-pub const SURFACE_RAISE_STEPS: u8 = 0x7F;
-/// The largest dryness raise either term gives.
-pub const MAX_SNOWLINE_RAISE_M: f64 = 1000.0;
-
-/// A dryness raise (m) as surface byte 3's low bits (nearest step, clamped).
-pub fn encode_snowline_raise(raise_m: f64) -> u8 {
-    let q = (raise_m / MAX_SNOWLINE_RAISE_M * f64::from(SURFACE_RAISE_STEPS)).round();
-    if q.is_nan() {
-        0
-    } else {
-        q.clamp(0.0, f64::from(SURFACE_RAISE_STEPS)) as u8
-    }
-}
-
-/// The dryness raise (m) surface byte 3 holds. Mirrored in `terrain.wesl`'s `texel_surface`.
-pub fn decode_snowline_raise(byte: u8) -> f64 {
-    f64::from(byte & SURFACE_RAISE_STEPS) / f64::from(SURFACE_RAISE_STEPS) * MAX_SNOWLINE_RAISE_M
-}
 /// Heights within this many metres of sea level count as shoreline, where the sea may stand
 /// (the texel's coarse cell has a corner below sea level, joined to the ocean).
 pub const SHORE_BAND_M: f64 = 15.0;
@@ -116,356 +97,6 @@ pub const SHORE_BAND_M: f64 = 15.0;
 pub const COAST_UNKNOWN_KM: f32 = 1.0e6;
 /// Snow fades in over this many metres either side of the snowline.
 const SNOW_RAMP_M: f64 = 150.0;
-
-/// Everything that decides a region: its centre, snapshot, seed and grid resolutions. Sizes are
-/// [`REGION_SIZE_M`] and [`APRON_SIZE_M`]; resolutions below 2 are raised to 2.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct RegionSpec {
-    /// Centre direction in the era frame.
-    pub center: RenderDir,
-    /// The snapshot age. The coarse field must be built for the same age
-    /// (`snapshot_field(.., snapshot.myr(), ..)`); the generator uses it for the vegetation era
-    /// and the era-fixed detail seed.
-    pub snapshot: YearsBp,
-    pub seed: u32,
-    pub inner_res: u32,
-    pub apron_res: u32,
-    /// The snapshot's sea-level anomaly (m; negative when the sea stood lower):
-    /// [`snapshot_sea_level_anomaly_m`](crate::worldgen::coarse::snapshot_sea_level_anomaly_m),
-    /// weighted to the bridge endpoint's share in deep brackets that read it, 0 in older ones.
-    /// It lowers the snowline in glacial eras (ruling R18, [`snowline_m`]); the heights already
-    /// carry the sea level through the coarse field.
-    pub sea_level_anomaly_m: f64,
-}
-
-impl RegionSpec {
-    /// A spec at the standard resolutions ([`REGION_RES`], [`APRON_RES`]), with no sea-level
-    /// anomaly.
-    pub fn new(center: RenderDir, snapshot: YearsBp, seed: u32) -> RegionSpec {
-        RegionSpec {
-            center,
-            snapshot,
-            seed,
-            inner_res: REGION_RES,
-            apron_res: APRON_RES,
-            sea_level_anomaly_m: 0.0,
-        }
-    }
-
-    pub fn frame(&self) -> RegionFrame {
-        RegionFrame {
-            center: RenderDir(self.center.0.normalize()),
-        }
-    }
-}
-
-/// One square grid centred on the region, row-major with row 0 at the north edge
-/// (`z = −size/2`) and column 0 at the west edge (`x = −size/2`). Each dense
-/// layer has `res × res` entries. After [`Self::free_rivers`] only the dense river
-/// layer is empty. Its footprint and geometry remain available through [`Self::sampled_river`].
-#[derive(Clone, Debug, PartialEq)]
-pub struct Field {
-    res: u32,
-    pub size_m: f64,
-    /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
-    elevation_m: Vec<f32>,
-    /// `[biome class, vegetation era, ice × 255, shore flag]`.
-    surface: Vec<[u8; 4]>,
-    /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
-    /// time, the rest from the ecology post-pass (zero until it runs).
-    ecology: Vec<[u8; 4]>,
-    /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
-    /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
-    water_level_m: Vec<f32>,
-    /// f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps, offset_m]` where the water is a
-    /// river, [`RIVER_NONE`] elsewhere ([`water`]'s encoding).
-    river: Vec<[u16; 4]>,
-    /// One bit per texel, set on a river texel: kept by [`free_rivers`](Self::free_rivers)
-    /// when it drops `river`, so readers still tell rivers from standing water
-    /// ([`is_river`](Self::is_river)). Empty until then.
-    river_mask: Vec<u64>,
-    /// First packed river in each mask word.
-    river_starts: Vec<u32>,
-    /// Ribbon and offset bits for the set bits of the mask, in texel order.
-    river_geometry: Vec<[u16; 2]>,
-}
-
-impl Field {
-    /// A field with no water: every water level [`NO_WATER_DROP_M`] below the ground, no river,
-    /// and zero ecology bytes (the post-pass not run, the continent unknown).
-    pub fn dry(res: u32, size_m: f64, elevation_m: Vec<f32>, surface: Vec<[u8; 4]>) -> Field {
-        let water_level_m = elevation_m
-            .iter()
-            .map(|&h| h - NO_WATER_DROP_M as f32)
-            .collect();
-        let river = vec![RIVER_NONE; elevation_m.len()];
-        let ecology = vec![[0; 4]; elevation_m.len()];
-        let field = Field {
-            res,
-            size_m,
-            elevation_m,
-            surface,
-            ecology,
-            water_level_m,
-            river,
-            river_mask: Vec::new(),
-            river_starts: Vec::new(),
-            river_geometry: Vec::new(),
-        };
-        field.validate_shape().expect("invalid dry field");
-        field
-    }
-
-    pub fn res(&self) -> u32 {
-        self.res
-    }
-    pub fn elevation_m(&self) -> &[f32] {
-        &self.elevation_m
-    }
-    pub fn elevation_m_mut(&mut self) -> &mut [f32] {
-        &mut self.elevation_m
-    }
-    pub fn surface(&self) -> &[[u8; 4]] {
-        &self.surface
-    }
-    pub fn surface_mut(&mut self) -> &mut [[u8; 4]] {
-        &mut self.surface
-    }
-    pub fn ecology(&self) -> &[[u8; 4]] {
-        &self.ecology
-    }
-    pub fn ecology_mut(&mut self) -> &mut [[u8; 4]] {
-        &mut self.ecology
-    }
-    pub fn water_level_m(&self) -> &[f32] {
-        &self.water_level_m
-    }
-    pub fn water_level_m_mut(&mut self) -> &mut [f32] {
-        &mut self.water_level_m
-    }
-    pub fn river(&self) -> &[[u16; 4]] {
-        &self.river
-    }
-    pub fn river_mut(&mut self) -> &mut [[u16; 4]] {
-        &mut self.river
-    }
-
-    // Dense terrain layers always contain res² texels. After upload only the dense
-    // river layer is released. Its mask then indexes packed geometry through prefix counts.
-    fn validate_shape(&self) -> Result<(), &'static str> {
-        let n = (self.res as usize)
-            .checked_mul(self.res as usize)
-            .ok_or("field size overflow")?;
-        if self.res < 2
-            || [
-                self.elevation_m.len(),
-                self.surface.len(),
-                self.ecology.len(),
-                self.water_level_m.len(),
-            ]
-            .iter()
-            .any(|&len| len != n)
-        {
-            return Err("invalid field dimensions or layer length");
-        }
-        if !self.river.is_empty() {
-            return if self.river.len() == n
-                && self.river_mask.is_empty()
-                && self.river_starts.is_empty()
-                && self.river_geometry.is_empty()
-            {
-                Ok(())
-            } else {
-                Err("invalid dense river layers")
-            };
-        }
-        let words = n.div_ceil(64);
-        if self.river_mask.len() != words || self.river_starts.len() != words {
-            return Err("invalid compact river mask length");
-        }
-        let mut count = 0usize;
-        for (&mask, &start) in self.river_mask.iter().zip(&self.river_starts) {
-            if start as usize != count {
-                return Err("invalid compact river prefix");
-            }
-            count += mask.count_ones() as usize;
-        }
-        if count != self.river_geometry.len()
-            || (!n.is_multiple_of(64) && self.river_mask[words - 1] >> (n % 64) != 0)
-        {
-            return Err("invalid compact river geometry");
-        }
-        Ok(())
-    }
-
-    pub fn spacing_m(&self) -> f64 {
-        self.size_m / f64::from(self.res - 1)
-    }
-
-    /// Drops the river texels (8 B a texel) once the shell has them on the GPU, keeping the packed footprint
-    /// for CPU water sampling. Readers then see [`RIVER_NONE`] everywhere
-    /// ([`river_at`](Self::river_at)); the levels, and the fly's floor, are unchanged.
-    pub fn free_rivers(&mut self) {
-        if self.river.is_empty() {
-            return;
-        }
-        let mut mask = vec![0u64; self.river.len().div_ceil(64)];
-        let mut count = 0;
-        self.river_starts = Vec::with_capacity(mask.len());
-        for (word, texels) in mask.iter_mut().zip(self.river.chunks(64)) {
-            self.river_starts.push(count);
-            for (bit, r) in texels.iter().enumerate() {
-                if r[0] != RIVER_NONE[0] || r[3] != RIVER_NONE[3] {
-                    *word |= 1 << bit;
-                }
-            }
-            count += word.count_ones();
-        }
-        self.river_geometry = Vec::with_capacity(count as usize);
-        for (word, texels) in mask.iter().zip(self.river.chunks(64)) {
-            let mut bits = *word;
-            while bits != 0 {
-                let r = texels[bits.trailing_zeros() as usize];
-                self.river_geometry.push([r[0], r[3]]);
-                bits &= bits - 1;
-            }
-        }
-        self.river_mask = mask;
-        self.river = Vec::new();
-        self.validate_shape().expect("invalid compacted field");
-    }
-
-    /// Whether texel `i` is a river texel: its ribbon or offset bits are not [`RIVER_NONE`]'s
-    /// (the flow is not looked at, as the water texture's word 2 holds only those two). Read
-    /// from the mask once the river texels are freed.
-    pub fn is_river(&self, i: usize) -> bool {
-        match self.river.get(i) {
-            Some(r) => r[0] != RIVER_NONE[0] || r[3] != RIVER_NONE[3],
-            None => self
-                .river_mask
-                .get(i / 64)
-                .is_some_and(|w| w >> (i % 64) & 1 == 1),
-        }
-    }
-
-    /// Texel `i`'s river bits: [`RIVER_NONE`] once [`free_rivers`](Self::free_rivers) ran.
-    pub fn river_at(&self, i: usize) -> [u16; 4] {
-        self.river.get(i).copied().unwrap_or(RIVER_NONE)
-    }
-
-    /// Water geometry for CPU sampling, with flow discarded after upload.
-    pub fn sampled_river(&self, i: usize) -> [u16; 4] {
-        if let Some(r) = self.river.get(i) {
-            return *r;
-        }
-        if !self.is_river(i) {
-            return RIVER_NONE;
-        }
-        let word = i / 64;
-        let below = (1u64 << (i % 64)) - 1;
-        let rank = (self.river_mask[word] & below).count_ones();
-        let [ribbon, offset] = self.river_geometry[(self.river_starts[word] + rank) as usize];
-        [ribbon, 0, 0, offset]
-    }
-
-    /// Local `(x, z)` metres of a texel.
-    pub fn local_of(&self, row: u32, col: u32) -> (f64, f64) {
-        local_of(self.res, self.size_m, row, col)
-    }
-
-    /// Bilinear height at local `(x, z)` metres, or `None` outside the field.
-    pub fn height_at(&self, x_m: f64, z_m: f64) -> Option<f32> {
-        let last = f64::from(self.res - 1);
-        let u = (x_m + self.size_m / 2.0) / self.spacing_m();
-        let v = (z_m + self.size_m / 2.0) / self.spacing_m();
-        if !(0.0..=last).contains(&u) || !(0.0..=last).contains(&v) {
-            return None;
-        }
-        let (c0, r0) = (u.floor().min(last - 1.0), v.floor().min(last - 1.0));
-        let (fu, fv) = ((u - c0) as f32, (v - r0) as f32);
-        let (c0, r0) = (c0 as usize, r0 as usize);
-        let n = self.res as usize;
-        let h = |r: usize, c: usize| self.elevation_m[r * n + c];
-        let top = h(r0, c0) + (h(r0, c0 + 1) - h(r0, c0)) * fu;
-        let bottom = h(r0 + 1, c0) + (h(r0 + 1, c0 + 1) - h(r0 + 1, c0)) * fu;
-        Some(top + (bottom - top) * fv)
-    }
-}
-
-fn local_of(res: u32, size_m: f64, row: u32, col: u32) -> (f64, f64) {
-    let step = size_m / f64::from(res - 1);
-    (
-        -size_m / 2.0 + f64::from(col) * step,
-        -size_m / 2.0 + f64::from(row) * step,
-    )
-}
-
-/// A generated region: the 300 km inner field and the 2,400 km apron around it.
-#[derive(Clone, Debug, PartialEq)]
-pub struct RegionGrid {
-    pub spec: RegionSpec,
-    pub inner: Field,
-    pub apron: Field,
-    /// The boulders in the inner field's rapids.
-    pub boulders: Vec<Boulder>,
-}
-
-impl RegionGrid {
-    /// The bytes its fields and boulders hold, by capacity.
-    pub fn bytes(&self) -> usize {
-        [&self.inner, &self.apron]
-            .iter()
-            .map(|f| {
-                f.elevation_m.capacity() * 4
-                    + f.surface.capacity() * 4
-                    + f.ecology.capacity() * 4
-                    + f.water_level_m.capacity() * 4
-                    + f.river.capacity() * 8
-                    + f.river_mask.capacity() * 8
-                    + f.river_starts.capacity() * 4
-                    + f.river_geometry.capacity() * 4
-            })
-            .sum::<usize>()
-            + self.boulders.capacity() * std::mem::size_of::<Boulder>()
-    }
-}
-
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub enum FieldKind {
-    Inner,
-    Apron,
-}
-
-impl FieldKind {
-    fn index(self) -> usize {
-        match self {
-            FieldKind::Inner => 0,
-            FieldKind::Apron => 1,
-        }
-    }
-}
-
-/// A block of consecutive rows of one field.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct FieldRows {
-    pub elevation_m: Vec<f32>,
-    pub surface: Vec<[u8; 4]>,
-    /// The ecology bytes as texel time sets them: the continent only.
-    pub ecology: Vec<[u8; 4]>,
-    pub water_level_m: Vec<f32>,
-    pub river: Vec<[u16; 4]>,
-}
-
-impl FieldRows {
-    /// The bytes its rows hold, by capacity.
-    pub fn bytes(&self) -> usize {
-        self.elevation_m.capacity() * 4
-            + self.surface.capacity() * 4
-            + self.ecology.capacity() * 4
-            + self.water_level_m.capacity() * 4
-            + self.river.capacity() * 8
-    }
-}
 
 /// Everything a field stores at one texel, as [`RegionGenerator::sample_texel_in`] gives it.
 #[derive(Copy, Clone, Debug, PartialEq)]

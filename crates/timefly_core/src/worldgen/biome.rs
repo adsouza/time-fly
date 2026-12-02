@@ -6,7 +6,13 @@
 //! palette table gives each `(era, biome)` pair its colours.
 
 use crate::deep_time::YearsBp;
-use crate::hydrology::climate::Climate;
+
+/// Annual precipitation (BIO12) and annual mean temperature (BIO1) at a node.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Climate {
+    pub precip_mm: f32,
+    pub temp_c: f32,
+}
 
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -1087,5 +1093,114 @@ mod tests {
         // The Sahara in the African Humid Period: hot desert to savanna.
         let (today, era) = (climate(26.0, 30.0), climate(25.0, 700.0));
         assert_eq!(era_biome(HotDesert, Some(today), Some(era)), MonsoonSavanna);
+    }
+}
+
+/// The snowline's and the era biome's rules over generated inputs (the examples above pin the
+/// bands and particular places).
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    fn lat() -> impl Strategy<Value = f64> {
+        prop_oneof![
+            -90.0f64..=90.0,
+            Just(0.0),
+            Just(20.0),
+            Just(-20.0),
+            Just(90.0)
+        ]
+    }
+
+    /// A sea-level anomaly (m): glacial lows to a little above today.
+    fn anomaly() -> impl Strategy<Value = f64> {
+        prop_oneof![-200.0f64..50.0, Just(0.0)]
+    }
+
+    fn biome() -> impl Strategy<Value = BiomeClass> {
+        prop::sample::select(BiomeClass::ALL.to_vec())
+    }
+
+    fn climate() -> impl Strategy<Value = Climate> {
+        (0.0f32..4_000.0, -30.0f32..35.0)
+            .prop_map(|(precip_mm, temp_c)| Climate { precip_mm, temp_c })
+    }
+
+    proptest! {
+        /// The snowline is never below sea level, the same in both hemispheres, no higher
+        /// poleward, no lower for a drier place, and no higher for a lower sea, which lowers
+        /// it by at most `MAX_GLACIAL_SNOWLINE_DROP_M`.
+        #[test]
+        fn the_snowline_falls_poleward_rises_with_dryness_and_drops_in_glacials(
+            (a, b) in (lat(), lat()),
+            (sa, sb) in (anomaly(), anomaly()),
+            (ra, rb) in (0.0f64..2_000.0, 0.0f64..2_000.0),
+        ) {
+            let line = snowline_with_raise_m;
+            prop_assert!(line(a, sa, ra) >= 0.0);
+            prop_assert_eq!(line(a, sa, ra), line(-a, sa, ra));
+            if a.abs() <= b.abs() {
+                prop_assert!(line(a, sa, ra) >= line(b, sa, ra));
+            }
+            if ra <= rb {
+                prop_assert!(line(a, sa, ra) <= line(a, sa, rb));
+            }
+            if sa <= sb {
+                prop_assert!(line(a, sa, ra) <= line(a, sb, ra));
+            }
+            prop_assert!(line(a, sa, ra) >= line(a, 0.0, ra) - MAX_GLACIAL_SNOWLINE_DROP_M);
+            prop_assert_eq!(snowline_m(a, sa), line(a, sa, 0.0));
+        }
+
+        /// Dryness raises the snowline by at most the larger of its two terms, by the full dry
+        /// Köppen raise in a dry class, and never less farther from the coast.
+        #[test]
+        fn the_dryness_raise_is_bounded_and_grows_inland(
+            koppen in prop::option::of(0u8..32),
+            (near, far) in (0.0f64..3_000.0, 0.0f64..3_000.0),
+        ) {
+            let r = snowline_raise_m(koppen, near);
+            prop_assert!((0.0..=DRY_KOPPEN_SNOWLINE_RAISE_M.max(CONTINENTAL_SNOWLINE_RAISE_M))
+                .contains(&r));
+            if matches!(koppen, Some(4..=7)) {
+                prop_assert!(r >= DRY_KOPPEN_SNOWLINE_RAISE_M);
+            }
+            if near <= far {
+                prop_assert!(r <= snowline_raise_m(koppen, far));
+            }
+            prop_assert_eq!(snowline_raise_m(koppen, f64::NAN), snowline_raise_m(koppen, 0.0));
+        }
+
+        /// Ground above the zonal rule's snowline is ice or alpine, and stays so when the sea
+        /// falls.
+        #[test]
+        fn ground_above_the_snowline_stays_frozen_as_the_sea_falls(
+            lat in lat(),
+            elevation_m in -500.0f64..9_000.0,
+            coast_km in 0.0f64..3_000.0,
+            (higher, lower) in (anomaly(), anomaly()),
+        ) {
+            let (higher, lower) = (higher.max(lower), higher.min(lower));
+            let frozen = |b| matches!(b, BiomeClass::IceCap | BiomeClass::Alpine);
+            let raise = snowline_raise_m(None, coast_km);
+            let above = elevation_m > snowline_with_raise_m(lat, higher, raise);
+            prop_assert_eq!(above, frozen(zonal_biome(lat, elevation_m, coast_km, higher)));
+            if above {
+                prop_assert!(frozen(zonal_biome(lat, elevation_m, coast_km, lower)));
+            }
+        }
+
+        /// An era whose climate is today's keeps today's biome; ice and alpine always stay;
+        /// with no era climate the biome is today's.
+        #[test]
+        fn the_era_biome_changes_only_with_the_climate(b in biome(), c in climate(), e in climate()) {
+            prop_assert_eq!(era_biome(b, Some(c), Some(c)), b);
+            prop_assert_eq!(era_biome(b, Some(c), None), b);
+            prop_assert_eq!(era_biome(b, None, None), b);
+            if matches!(b, BiomeClass::IceCap | BiomeClass::Alpine) {
+                prop_assert_eq!(era_biome(b, Some(c), Some(e)), b);
+            }
+        }
     }
 }
