@@ -1,6 +1,9 @@
 # Linux Vulkan check (M1 Task 11, Step 7; regions: M2 Task 10)
 
-For the final pre-M5 build, start with the [three owner sessions](pre-m5.md).
+For the pre-M5 laptop run, use the [three owner sessions](pre-m5.md). In all commands
+below, replace the historical 2560x1440 target with a window size that fits the laptop’s
+native display. Record the actual render resolution printed by each bench. Sections on
+Milestone 2 acceptance below retain its historical desktop target.
 
 The owner's Linux machine is for testing only. CI (`.github/workflows/linux-package.yml`) builds
 two packages from the same release binary and baked data:

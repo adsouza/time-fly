@@ -586,6 +586,28 @@ fn overlapping_regions_grow_the_same_plants() {
         .map(|k| river_z - 3_000.0 + 0.5 * f64::from(k))
         .find(|&z| in_drawn_water(&ga, 50_128.0, z))
         .expect("the river crosses x = 50 km");
+    // At this latitude the projected texel centres differ. Compare the location
+    // of the dry bank's half-height transition to within one 293 m inner texel.
+    let edge = |grid: &RegionGrid, basis: &crate::worldgen::frame::FrameBasis| {
+        let read = |z: f64| {
+            let (x, z) = basis
+                .dir_to_local(fa.basis.local_to_dir(50_128.0, z))
+                .unwrap();
+            blended_byte(grid, x, z, |field, i| field.ecology()[i][ECOLOGY_RIPARIAN])
+        };
+        let peak = (0..81)
+            .map(|k| read(bank_z - 2_000.0 + 50.0 * f64::from(k)))
+            .fold(0.0f32, f32::max);
+        assert!(peak > 0.1);
+        (0..81)
+            .map(|k| bank_z - 2_000.0 + 50.0 * f64::from(k))
+            .find(|&z| read(z) >= peak / 2.0)
+            .unwrap()
+    };
+    assert!(
+        (edge(&ga, &fa.basis) - edge(&gb, &fb.basis)).abs()
+            <= ga.inner.size_m / f64::from(ga.inner.res() - 1)
+    );
     let (mut cells, mut differ, mut grown, mut sloped, mut wet) = (0, 0, 0, 0, 0);
     for class in PLANT_CLASSES {
         // The shared square, by A's coordinates, over the river's bank and its riparian band;

@@ -304,7 +304,7 @@ wind are live in the captures.
 |---|---|
 | [Andes](defects/wave-a-andes.jpg), −15.6°, −68.7°, 4,000 m | The outer shoulder is softer after the lift fades across the valley. Straight inner edges remain. |
 | [Indus tributary](defects/wave-a-indus.jpg), 32.5735°, 75.8714°, 150 m | The narrow river is continuous at the rapids. The change to the trailing foam is subtle at this height. This view does not establish a fix for kinks at other bends. |
-| [Sichuan](defects/wave-a-sichuan.jpg), 31°, 103.6°, 6,000 m | The lighter silt is the sitting 2 candidate. Compare the slower reaches on the plain. |
+| [Sichuan](defects/wave-a-sichuan.jpg), 31°, 103.6°, 6,000 m | The lighter silt is the sitting 1 candidate. Compare the slower reaches on the plain. |
 | [Phoenix](defects/wave-a-phoenix.jpg), 33.833°, −111.864°, 38,724 m | The Verde still turns sharply. Tracking the previous corridor minimum does not round the turn in this view. |
 | [Panama](defects/wave-a-panama.jpg), 9.035°, −79.252°, 5,700 m, 3 Ma | The coastal reach now descends before the offshore lattice node. The shore continues to the sea without a line of offshore river dashes. |
 
@@ -355,7 +355,7 @@ Metal captures at 1280 × 720, fixed render scale 1 and full detail noise:
 | Lake and pose | Observation |
 |---|---|
 | [Baikal](defects/surface-baikal.jpg), 53.5° N, 108° E, 150 km | One continuous lake surface. Tan patches remain along the west shore. |
-| [Mega-Chad](defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 2 decision. |
+| [Mega-Chad](defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 1 decision. |
 | [Dead Sea](defects/surface-dead-sea.jpg), 31.5° N, 35.5° E, 400 m | Continuous water at the camera. The hydro check reads −415 m, the HydroLAKES v1.0 value. |
 | [Titicaca](defects/surface-titicaca.jpg), 15.8° S, 69.4° W, 2 km | Continuous water at the camera. The hydro check reads 3,815 m. |
 
@@ -386,4 +386,4 @@ The change applies before river incision and water packing.
 Angles are the changes of direction between consecutive segments of the 500 m
 refined centreline. The camera settings and terrain match within each pair.
 The live chase camera, water and foliage can vary between frames. The slow-water
-tint remains a preference for sitting 2.
+tint remains a preference for sitting 1.

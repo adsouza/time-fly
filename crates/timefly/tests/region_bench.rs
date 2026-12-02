@@ -654,7 +654,6 @@ fn low_flight_bench_reports_all_regions() {
             "\npath: low (",
             "memory (",
             "target: 60 fps",
-            "flight (75 s path): frames 36",
             "\n  descend: frames ",
             "\n  skim: frames ",
             "\n  weave: frames ",
@@ -665,6 +664,22 @@ fn low_flight_bench_reports_all_regions() {
         ] {
             assert!(report.contains(line), "missing {line:?} in\n{report}");
         }
+        let frames = |label: &str| -> usize {
+            let prefix = format!("{label}: frames ");
+            report
+                .lines()
+                .find_map(|line| line.trim().strip_prefix(&prefix))
+                .and_then(|rest| rest.split(',').next())
+                .and_then(|count| count.parse().ok())
+                .expect("reported frame count")
+        };
+        let segments = ["descend", "skim", "weave", "treetop", "climb"].map(frames);
+        assert!(segments.iter().all(|&n| n > 0), "{segments:?}");
+        assert_eq!(segments.iter().sum::<usize>(), frames("flight (75 s path)"));
+        assert!(
+            (359..=362).contains(&frames("flight (75 s path)")),
+            "{report}"
+        );
         // The high path's segments and coast are not the low path's.
         for line in ["coast: ", "low pass: ", "apron sweep: "] {
             assert!(!report.contains(line), "{line:?} in\n{report}");

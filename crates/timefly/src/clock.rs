@@ -53,6 +53,32 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn load_deadlines_use_running_frame_time() {
+        let jobs = include_str!("region/job.rs");
+        for name in [
+            "poll_tile_manifest",
+            "poll_overview",
+            "advance_frames",
+            "advance_tiles",
+            "advance_climate",
+        ] {
+            let (_, tail) = jobs
+                .split_once(&format!("fn {name}("))
+                .expect("loader system");
+            let body = tail.split_once("\n}").expect("end of system").0;
+            assert!(
+                body.contains("clock: Res<LoadClock>") && body.contains("clock.elapsed_s"),
+                "{name}"
+            );
+            assert!(
+                !body.contains("Time<Real>"),
+                "{name} reads wall time for a load"
+            );
+        }
+        assert!(include_str!("region/navigate/mod.rs").contains("load_s: clock.elapsed_s"));
+    }
+
     /// Adding it from two plugins is harmless, and it ticks once per frame.
     #[test]
     fn the_plugin_ticks_once_per_frame() {

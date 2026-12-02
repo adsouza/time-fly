@@ -194,7 +194,7 @@ patches along the west shore, a strip of texel-sized bare ground) and
 - [ ] The Volga reaches the Caspian (the reality check: it passes 3.8 km from Volgograd and ends
       in the Caspian 70 km from its cited mouth).
 - [ ] Inspect the width and join of the western Volga and the Buzan. The [offtake capture](defects/volga-buzan.jpg) shows the split from 18 km AGL. The hydrology check follows the two arms to different Caspian entry cells.
-- [ ] Compare with the earlier [single-channel view](render-volga-delta-down.jpg). Decide at sitting 2 whether the two major arms read clearly at flight altitude.
+- [ ] Compare with the earlier [single-channel view](render-volga-delta-down.jpg). Decide at sitting 1 whether the two major arms read clearly at flight altitude.
 
 ### 13. Sri Lanka (you saw odd rivers here)
 

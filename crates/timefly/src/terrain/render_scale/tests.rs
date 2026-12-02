@@ -342,3 +342,36 @@ fn the_ladder_reads_a_load_only_where_the_gpu_timer_is_installed() {
         );
     }
 }
+
+#[test]
+fn variable_gpu_load_preserves_rung_order() {
+    let mut state = 19u32;
+    let mut noise = NoiseQuality::default();
+    let mut scale = RenderScale::default();
+    let mut drops = 0;
+    let mut restores = 0;
+    for _ in 0..256 {
+        state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+        let ms = 4.0 + (state >> 24) as f32 * 0.11;
+        for _ in 0..1200 {
+            let before_scale = scale.scale();
+            let before_noise = noise.reduction();
+            ladder_step(
+                &mut noise,
+                &mut scale,
+                1.0 / 60.0,
+                Some(FrameLoad::gpu(ms)),
+                BUDGET,
+            );
+            if scale.scale() < before_scale {
+                drops += 1;
+                assert_eq!(noise.reduction(), 1.0);
+            }
+            if noise.reduction() < before_noise {
+                restores += 1;
+                assert_eq!(before_scale, 1.0);
+            }
+        }
+    }
+    assert!(drops > 0 && restores > 0);
+}

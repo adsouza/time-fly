@@ -159,20 +159,24 @@ fn tiles_fill_nearest_first() {
 /// The trees drawn (fade above 0) in the shown tiles, as `(distance, fade)`, and the trees'
 /// thinning and cap uniform.
 fn drawn_trees(app: &App, camera: DVec3) -> (Vec<(f32, f32)>, Vec4) {
+    drawn_plants(app, camera, SizeClass::Tree)
+}
+
+fn drawn_plants(app: &App, camera: DVec3, class: SizeClass) -> (Vec<(f32, f32)>, Vec4) {
     let world = app.world();
     let assets = world.resource::<PlantAssets>();
     let thin = world
         .resource::<Assets<PlantMaterial>>()
-        .get(assets.material(SizeClass::Tree, PlantSurface::Foliage))
+        .get(assets.material(class, PlantSurface::Foliage))
         .unwrap()
         .extension
         .look
         .thin;
     let tier = world.resource::<PlantSettings>().tier;
-    let end = class_end_m(tier, SizeClass::Tree);
+    let end = class_end_m(tier, class);
     let mut out = Vec::new();
     for t in world.resource::<PlantTiles>().placed() {
-        if t.key.class != SizeClass::Tree || !t.shown {
+        if t.key.class != class || !t.shown {
             continue;
         }
         for p in t.plants.iter() {
@@ -557,6 +561,38 @@ fn an_unplaced_tile_gives_no_obstacles() {
     for t in app.world().resource::<PlantTiles>().placed() {
         if t.key.class == SizeClass::Ground {
             assert!(t.plants.iter().all(|p| plant_obstacle(p).is_none()));
+        }
+    }
+}
+
+#[test]
+fn both_tiers_limit_visible_shrubs_and_ground_plants() {
+    for tier in [PlantTier::Native, PlantTier::Web] {
+        let mut caps = tier.caps();
+        caps[SizeClass::Shrub as usize] = 30;
+        caps[SizeClass::Ground as usize] = 90;
+        let mut app = plant_app(PlantSettings {
+            tier,
+            mode: GenMode::Parallel,
+            caps,
+        });
+        let grid = rainforest();
+        let v = view(&grid, 10.0, 10.0, 2.0, DVec2::X);
+        let camera = v.camera_local_m;
+        app.insert_resource(v);
+        settle(&mut app, 2000);
+        for class in [SizeClass::Shrub, SizeClass::Ground] {
+            assert!(
+                app.world().resource::<PlantTiles>().cap_reached(class),
+                "{tier:?} {class:?}"
+            );
+            let (drawn, thin) = drawn_plants(&app, camera, class);
+            assert_eq!(thin.z, app.world().resource::<PlantTiles>().cap_m(class));
+            assert!(
+                !drawn.is_empty() && drawn.len() <= caps[class as usize],
+                "{tier:?} {class:?} drew {}",
+                drawn.len()
+            );
         }
     }
 }

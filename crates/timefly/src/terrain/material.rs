@@ -176,12 +176,7 @@ pub struct TerrainLook {
     pub frame_north: Vec4,
     /// `xyz`: the unit tangent toward east at the centre (region-local `+x`); `w`: 0.
     pub frame_east: Vec4,
-    /// `xyz`: the prevailing wind's 3D axis `W` at the centre (`wind_axis`), tangent to the
-    /// sphere there. A dune's crest phase is the along-wind distance from the region centre,
-    /// `dot(p, W)` for the planet position `p`, which the shader takes from local metres. It
-    /// depends on the centre, so crests shift between visits from different centres (a known
-    /// limitation; the plan appendix). `w`: 1 when the dunes are drawn, 0 when `--no-dunes`
-    /// turned them off; the shader tests `> 0.5` once, so every pixel takes the same branch.
+    /// Dunes are enabled when w is one.
     pub wind: Vec4,
     /// `x`: [`DUNE_SPACING_M`]; `y`: [`DUNE_SMALL_SPACING_M`]; `z`: [`DUNE_PERIOD_S`]; `w`:
     /// [`DUNE_SMALL_PERIOD_S`].
@@ -197,6 +192,8 @@ pub struct TerrainLook {
     /// over ([`canopy_floor_range`](crate::plants::tiles::canopy_floor_range): the shrubs' range
     /// and crossfade band in this build's tier, ruling R5-6); `zw`: unused.
     pub plants: Vec4,
+    /// Longitude and latitude rates and centre phase, two waves per wind belt.
+    pub dune_waves: [Vec4; 12],
 }
 
 impl Default for TerrainLook {
@@ -249,6 +246,19 @@ pub fn terrain_look(
         ),
         patterns: Vec4::new(SAND_SEA_SCALE_M, BAND_SCALE_M, BAND_WARP_M, BAND_MIN_SLOPE),
         sun: REGION_SUN_DIRECTION.normalize().extend(0.0),
+        dune_waves: std::array::from_fn(|i| {
+            let (spacing, turn) = if i % 2 == 0 {
+                (DUNE_SPACING_M, 0.)
+            } else {
+                (DUNE_SMALL_SPACING_M, 0.35)
+            };
+            Vec4::from_array(timefly_core::worldgen::wind::dune_wave(
+                frame,
+                i / 2,
+                f64::from(spacing),
+                turn,
+            ))
+        }),
         plants: {
             let (range, band) =
                 crate::plants::tiles::canopy_floor_range(crate::plants::PlantTier::current());
@@ -890,7 +900,8 @@ mod tests {
                 "dunes",
                 "patterns",
                 "sun",
-                "plants"
+                "plants",
+                "dune_waves"
             ]
         );
     }

@@ -632,3 +632,16 @@ fn boulder_density_is_forty_times_roughness_squared() {
     );
     assert_eq!(mix.per_ha, boulder_per_ha(1.0));
 }
+
+#[test]
+fn interior_cluster_members_span_three_through_seven() {
+    let mut counts = std::collections::BTreeSet::new();
+    for seed in 0..512 {
+        let count = (-1..=1)
+            .flat_map(|x| (-1..=1).map(move |z| [x, z]))
+            .filter(|offset| takes(seed, *offset))
+            .count();
+        counts.insert(count);
+    }
+    assert_eq!(counts, (3..=7).collect());
+}

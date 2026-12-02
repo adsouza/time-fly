@@ -87,6 +87,8 @@ pub struct EraHydrology {
     /// Lake level table entries whose point lies in no depression basin, by name: the shell
     /// warns about each. Empty without data lakes, when the table is not used.
     pub unplaced_lake_levels: Vec<String>,
+    /// Deep-era continental coast distance, in half lattice spacings.
+    coast: Vec<u16>,
     /// One bit per node.
     ocean: Vec<u64>,
     /// Lake footprint nodes, sorted by node.
@@ -104,6 +106,21 @@ pub struct EraHydrology {
 }
 
 impl EraHydrology {
+    pub(crate) fn has_coast_distances(&self) -> bool {
+        !self.coast.is_empty()
+    }
+
+    /// The same continental climate input for every region at this direction.
+    pub(crate) fn coast_km(&self, dir: RenderDir) -> f32 {
+        let steps: f64 = self
+            .lattice
+            .taps(dir)
+            .into_iter()
+            .map(|(v, w)| f64::from(self.coast[v as usize]) * w)
+            .sum();
+        (steps * self.lattice.mean_spacing_m() * 0.0005) as f32
+    }
+
     pub fn is_ocean(&self, node: u32) -> bool {
         self.ocean[(node / 64) as usize] >> (node % 64) & 1 == 1
     }
@@ -191,6 +208,7 @@ impl EraHydrology {
             rivers,
             data_lakes: false,
             unplaced_lake_levels: Vec::new(),
+            coast: Vec::new(),
             ocean: vec![0; lattice.len().div_ceil(64) as usize],
             lake_nodes: Vec::new(),
             anchors: Vec::new(),
@@ -245,6 +263,7 @@ impl EraHydrology {
         std::mem::size_of::<Self>()
             + self.lakes.capacity() * std::mem::size_of::<Lake>()
             + self.rivers.bytes()
+            + 2 * self.coast.capacity()
             + 8 * self.ocean.capacity()
             + self.lake_nodes.capacity() * std::mem::size_of::<LakeNode>()
             + self.anchors.capacity() * std::mem::size_of::<(u32, [f64; 3])>()

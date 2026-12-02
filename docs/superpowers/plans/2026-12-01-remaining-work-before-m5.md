@@ -63,9 +63,10 @@ against the code. One claim was stale and is corrected in `rivers.md`: #23 close
 | 9 | Rivers, wave B4: channel losses | M | code |
 | 10 | M1–M3 leftovers: dune phase, deferred minors, file splits | M–L | code |
 | 11 | CI and test infrastructure | M | code |
-| | **Owner sittings, on one build** | | |
-| 12 | Sitting 1: native benches and Linux/Vulkan | half a day | owner |
-| 13 | Sitting 2: looks and taste calls | 2–3 h | owner |
+| | **Owner sittings and merge** | | |
+| 12 | Sitting 1: looks and taste calls | 2–3 h | owner |
+| | Apply the owner’s visual changes and merge remaining-work-plan to main | depends on review | code |
+| 13 | Sitting 2: native benches and Linux/Vulkan | half a day | owner |
 | 14 | Sitting 3: Chrome WebGPU benches | about 1 h | owner |
 | | **Finish** | | |
 | 15 | Fixes from the sittings, then re-runs of whatever failed | S to L, depends on results | code + owner |
@@ -75,8 +76,8 @@ against the code. One claim was stale and is corrected in `rivers.md`: #23 close
 ## Why this order
 
 **All code first.** Steps 1–11 need nothing from the owner except the decisions listed below. Most of
-those can be answered now. The owner then judges one final build in three sittings, and step 15 fixes
-whatever they turn up.
+those can be answered now. The owner reviews the branch visually first. Apply the requested changes, then merge to main.
+Run the remaining two sittings on the merged commit and handle their findings in step 15.
 
 **The river steps follow the surveys' grouping by shared code.** Each wave re-pins the region goldens
 and re-runs the reality check once.
@@ -98,7 +99,7 @@ and re-runs the reality check once.
 - Each code step runs every check it can without the owner: the headless and real-data tests, the GPU
   tests on the Mac, and `region_tour` renders.
 - Rendering decisions (bank kinks, shore rules, tint) get before-and-after renders committed to the
-  testing docs, so sitting 2 can judge them quickly.
+  testing docs, so sitting 1 can judge them quickly.
 - None of this replaces the owner's shown-window or Chrome runs. Hidden windows run uncapped and read
   the wrong memory footprints.
 
@@ -130,7 +131,7 @@ My recommendation comes first in each.
   `bench/journey/mod.rs` and `plants/tiles.rs`.
 - **GPU tests in CI:** keep them manual. Add a pre-merge checklist line saying to run the ignored GPU
   tests on the Mac.
-- **Mutation bar:** 100 % on the code added or changed since 2026-11-22: hydrology, flight,
+- **Deferred full-campaign mutation bar:** 100 % on the code added or changed since 2026-11-22: hydrology, flight,
   vegetation, render scale and the rest of the new modules. Elsewhere, refresh the numbers with no bar.
 
 ### After the sittings (step 15)
@@ -153,11 +154,10 @@ toggle is M, doubles the pipeline warm-up, and risks hitches on region entry.
 
 **The look pass's "change" list:** B1–B11 in `m4.md`, plus the river and dune looks.
 
-**The Andes journey's p95 of 16.81 ms in a single run.** *Recommend: accept it as noise if sitting 1
+**The Andes journey's p95 of 16.81 ms in a single run.** *Recommend: accept it as noise if sitting 2
 doesn't repeat it.*
 
-**Issue #20.** *Recommend:* close it with a comment saying no device is available to reproduce it, and
-that the new diagnostics will name the shader next time. Reopen if it recurs.
+**Issue #20.** Keep the Apple WebGPU crash report open pending a fresh device log on the current build (owner decision).
 
 ## The steps
 
@@ -178,8 +178,8 @@ One PR:
   - M3 (34 open);
   - M4 (60 open);
   - rivers (28 open).
-- **Sitting checklists:** regroup those checks into the three end sittings: native and Linux runs,
-  looks, and Chrome runs.
+- **Sitting checklists:** regroup those checks into the three end sittings: looks, native and Linux runs,
+  and Chrome runs.
 
 **Done when:** each sitting has one checklist with current instructions.
 
@@ -297,10 +297,10 @@ narrow rivers, such as the Indus tributaries at 150 m. It commits before-and-aft
 
 **Shader work:**
 - lacier white-water wakes (item 4, in `scatter.wesl` and its Rust mirror);
-- a lighter slow-river tint (item 18), as a before-and-after for sitting 2. It is kept only if the
+- a lighter slow-river tint (item 18), as a before-and-after for sitting 1. It is kept only if the
   owner prefers it.
 
-The matched-camera Verde and Indus bend captures are in [the render review](../../testing/rivers/render-defects.md#rounded-river-bends). The slow-water tint awaits sitting 2.
+The matched-camera Verde and Indus bend captures are in [the render review](../../testing/rivers/render-defects.md#rounded-river-bends). The slow-water tint awaits sitting 1.
 
 ### 6. Rivers wave B1: smaller rivers, the Indus bar and deltas (M–L, code)
 
@@ -335,7 +335,7 @@ Per R-e:
   CC BY 4.0 credit.
 - Re-bake `lake_map.bin` from water-surface heights, with the cited table as an override layer.
 - Re-judge Baikal's shore (item 11), Mega-Chad's shore rule (item 12), the Dead Sea and Titicaca.
-- Commit renders of each for sitting 2.
+- Commit renders of each for sitting 1.
 - Rebuild the lake audit in `hydro_check.rs` and its Python mirror.
 
 ### 9. Rivers wave B4: channel losses (M, code)
@@ -384,25 +384,9 @@ the survivors:
 - A naga validation test over every shader, so a reserved word can't hide behind `#[ignore]`.
 - A guard test that timeouts read `LoadClock`.
 - The test-strength minors in `m4.md` D3, each new test proven with a mutant.
-- Run the `linux-package.yml` workflow on the final build, so the packages are ready for sitting 1.
+- Prepare the branch build for sitting 1. Dispatch Linux packaging on the merged commit for sitting 2.
 
-### 12. Sitting 1: native benches and Linux/Vulkan (owner, about half a day)
-
-On the final build, with the machine idle (no cargo running).
-
-**Native, window shown.** Follow the `chrome-bench.md` recipe at 2560×1440 with `--target-fps 60`. Run
-each bench twice; the second run is the one judged.
-- **The low-flight bench.** This also reruns the Boreal Finland failure on an idle machine.
-- **The region bench.**
-- **The journey bench.** This one decides the hop-memory gate (A4).
-
-**Linux/Vulkan** gates M5 (D4). Follow the refreshed checklist on the .deb or the Flatpak:
-- the globe;
-- the region bench at 2560×1440;
-- the journey and low-flight benches;
-- the crash probe.
-
-### 13. Sitting 2: looks and taste calls (owner, 2–3 hours)
+### 12. Sitting 1: looks and taste calls (owner, 2–3 hours)
 
 One native session using the step 1 checklist, plus the renders that steps 5–10 committed.
 
@@ -426,6 +410,24 @@ One native session using the step 1 checklist, plus the renders that steps 5–1
 - 250 Ma from the globe;
 - the M3 taste questions that still apply.
 
+**After the visual review**, apply the owner’s requested changes on `remaining-work-plan`, verify the affected looks and run the pre-merge GPU checks. Merge the branch to `main`, then dispatch `linux-package.yml` on the merged commit. Use that SHA for the native, Linux and Chrome benchmarks.
+
+### 13. Sitting 2: native benches and Linux/Vulkan (owner, about half a day)
+
+On the final build, with the machine idle (no cargo running).
+
+**Native, window shown.** Follow the `chrome-bench.md` recipe at 2560×1440 with `--target-fps 60`. Run
+each bench twice; the second run is the one judged.
+- **The low-flight bench.** This also reruns the Boreal Finland failure on an idle machine.
+- **The region bench.**
+- **The journey bench.** This one decides the hop-memory gate (A4).
+
+**Linux/Vulkan** gates M5 (D4). Follow the refreshed checklist on the .deb or the Flatpak:
+- the globe;
+- the region bench at a size that fits the Linux laptop’s native display, recording the actual render resolution;
+- the journey and low-flight benches;
+- the crash probe.
+
 ### 14. Sitting 3: Chrome WebGPU benches (owner, about 1 hour)
 
 **The low-flight bench.** It has never been run. Read the `plants (web tier …)` and
@@ -445,8 +447,6 @@ One native session using the step 1 checklist, plus the renders that steps 5–1
 ### 15. Fixes from the sittings (S to L, code, then owner re-runs)
 
 - **Performance**, per A1–A4. If everything is accepted, this is docs only.
-- **One "look fixes" task** from sitting 2's change list. Most items are S. The clubmoss leaf shape and
-  the cluster-boulder spacing are the largest.
 - **Web fixes**, from sitting 3. The likely ones are placement throughput (thinning first, with the
   work-box tests), the `sample` step, and the web caps and ranges in `plants/tier.rs`.
 - **Then the owner re-runs only what failed or changed.** That means a failed bench, or a look that
@@ -454,12 +454,11 @@ One native session using the step 1 checklist, plus the renders that steps 5–1
 
 ### 16. Close-out, then M5 (M)
 
-- Run mutation testing at 100 % on the code added or changed since 2026-11-22. Refresh the numbers
-  elsewhere, and refresh coverage.
+- The owner deferred the full mutation campaign on December 1. Record focused mutation results and refresh coverage.
 - Rewrite spec §14 items 1–4 as built.
 - Record underwater and the voxel tier as coming after M5.
-- Close #20 with your OK, as recommended above.
-- Decide on a release and tag policy; no tags exist yet.
+- Keep #20 open pending the fresh device log.
+- Pre-M5 builds are test packages identified by commit. Tag the first public release only after the owner's explicit approval.
 - Then start M5's design.
 
 ## After M5 (D0)

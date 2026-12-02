@@ -150,7 +150,7 @@ const DETAIL_ENTRY: &str = r#"
 @group(0) @binding(0) var<storage, read> cells: array<vec4<u32>>;     // (cell x, z, 0, 0)
 @group(0) @binding(1) var<storage, read> inputs: array<vec4<f32>>;    // (offset x, z, roughness, fade)
 @group(0) @binding(2) var<storage, read> quads: array<vec4<f32>>;     // (lod quad, finest quad, 0, 0)
-@group(0) @binding(3) var<storage, read_write> out: array<f32>;
+@group(0) @binding(3) var<storage, read_write> out: array<vec4<f32>>;
 
 @compute @workgroup_size(64)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -160,7 +160,19 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     }
     let c = cells[n];
     let q = inputs[n];
-    out[n] = detail_relief(c.xy, q.xy, q.z, q.w, quads[n].x, quads[n].y);
+    let lod = quads[n].x;
+    let quad = quads[n].y;
+    let value = detail_relief(c.xy, q.xy, q.z, q.w, lod, quad);
+    // Stay inside the cell for all four probes, including inputs at a vertex.
+    let p = 0.1 + 0.8 * fract(abs(q.xy));
+    let dx = vec2<f32>(0.005, 0.0);
+    let dz = dx.yx;
+    let slope = detail_relief_gradient(c.xy, p, q.z, q.w, lod, quad, 0.0);
+    let central = vec2<f32>(
+        detail_relief(c.xy, p + dx, q.z, q.w, lod, quad) - detail_relief(c.xy, p - dx, q.z, q.w, lod, quad),
+        detail_relief(c.xy, p + dz, q.z, q.w, lod, quad) - detail_relief(c.xy, p - dz, q.z, q.w, lod, quad)
+    ) / (2.0 * dx.x);
+    out[n] = vec4<f32>(value, slope - central, length(central));
 }
 "#;
 
@@ -234,7 +246,7 @@ fn wesl_detail_matches_rust() {
     let cell_buf = storage("cells", bytemuck::cast_slice(&cells));
     let input_buf = storage("inputs", bytemuck::cast_slice(&inputs));
     let quad_buf = storage("quads", bytemuck::cast_slice(&quads));
-    let bytes = (n * 4) as u64;
+    let bytes = (n * 16) as u64;
     let out_buf = device.create_buffer(&wgpu::BufferDescriptor {
         label: Some("out"),
         size: bytes,
@@ -276,10 +288,21 @@ fn wesl_detail_matches_rust() {
     device
         .poll(wgpu::PollType::wait_indefinitely())
         .expect("poll");
-    let got: Vec<f32> =
+    let results: Vec<[f32; 4]> =
         bytemuck::cast_slice(&read_buf.slice(..).get_mapped_range().expect("mapped range"))
             .to_vec();
 
+    let mut steep = 0;
+    let mut got = Vec::with_capacity(n);
+    for [height, dx, dz, slope] in results {
+        assert!(
+            dx.abs().max(dz.abs()) < 0.0002,
+            "gradient error ({dx}, {dz}) at slope {slope}"
+        );
+        steep += usize::from(slope > 0.001);
+        got.push(height);
+    }
+    assert!(steep > 50, "only {steep} sloping samples");
     let (mut worst, mut worst_ulps, mut exact, mut nonzero) = (0.0f32, 0.0f32, 0, 0);
     let mut failures = Vec::new();
     for k in 0..n {

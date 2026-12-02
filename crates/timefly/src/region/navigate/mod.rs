@@ -183,8 +183,8 @@ pub const GEOGRAPHIC_FRAME_MAX_YEARS: f64 = 26_076.0;
 
 /// Whether ages up to `age` read their directions in the geographic frame (see
 /// [`GEOGRAPHIC_FRAME_MAX_YEARS`]).
-fn geographic(age: YearsBp) -> bool {
-    age.0 <= GEOGRAPHIC_FRAME_MAX_YEARS
+fn geographic(timeline: &Timeline, age: YearsBp) -> bool {
+    age.myr() <= timeline.bridge_myr().0
 }
 
 /// Where the crust under `era_dir` at `from` lies at `to`: the era-frame direction to centre
@@ -197,16 +197,17 @@ fn geographic(age: YearsBp) -> bool {
 /// back to the lowest valid plate ID. Within the geographic frame (both ages up to
 /// [`GEOGRAPHIC_FRAME_MAX_YEARS`]) the place stays put: the carry is the identity.
 pub fn carry_crust_position(
+    timeline: &Timeline,
     crust: &CrustModel,
     era_dir: RenderDir,
     from: YearsBp,
     to: YearsBp,
     surface_for_candidate: impl FnMut(&Candidate) -> Option<f64>,
 ) -> Option<RenderDir> {
-    if geographic(from) && geographic(to) {
+    if geographic(timeline, from) && geographic(timeline, to) {
         return Some(RenderDir(era_dir.0.normalize()));
     }
-    let resolved = if geographic(from) {
+    let resolved = if geographic(timeline, from) {
         crust.resolve_recent(era_dir, from.myr(), surface_for_candidate)
     } else {
         crust.resolve(era_dir, from.myr(), surface_for_candidate)
@@ -214,7 +215,7 @@ pub fn carry_crust_position(
     let ResolvedPosition::Tracked(pos) = resolved else {
         return None;
     };
-    if geographic(to) {
+    if geographic(timeline, to) {
         crust.forward_recent(pos, to.myr())
     } else {
         crust.forward(pos, to.myr())
@@ -475,7 +476,7 @@ impl SurfaceRanker {
         age: YearsBp,
         mut frame: impl FnMut(u32) -> Option<Arc<Grid>>,
     ) -> Option<SurfaceRanker> {
-        if geographic(age) {
+        if geographic(timeline, age) {
             return None;
         }
         let bracket = match timeline.select_frames(age.myr()) {
@@ -548,13 +549,13 @@ fn gather_time_change(
         let ranker = SurfaceRanker::new(&g.timeline, &g.crust, snapshot, |slot| {
             frames.and_then(|f| f.peek(slot))
         });
-        if ranker.is_none() && !geographic(snapshot) {
+        if ranker.is_none() && !geographic(&g.timeline, snapshot) {
             debug!(
                 snapshot_years = snapshot.0,
                 "the snapshot's frames are not cached; overlaps carry with the lowest plate ID"
             );
         }
-        carry_crust_position(&g.crust, camera_dir, snapshot, time, |c| {
+        carry_crust_position(&g.timeline, &g.crust, camera_dir, snapshot, time, |c| {
             ranker
                 .as_ref()
                 .and_then(|r| r.rank(&g.crust, c, camera_dir))

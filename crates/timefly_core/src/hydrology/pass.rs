@@ -384,6 +384,7 @@ enum Stage {
 /// then [`HydroPrep::finish`]. The result does not depend on how the work is sliced, nor on
 /// whether the samples came from [`HydroPrep::step`] or from [`HydroPrep::add_samples`].
 pub struct HydroPrep {
+    biome_coast: Vec<u16>,
     floodplains: super::floodplain::Floodplains,
     lattice: CubeLattice,
     age: YearsBp,
@@ -463,6 +464,7 @@ impl HydroPrep {
             units: 0,
             data_lakes: false,
             first_flat: 0,
+            biome_coast: Vec::new(),
             floodplains: Default::default(),
             coast_corrections: Vec::new(),
             elevation: Vec::with_capacity(len as usize),
@@ -704,6 +706,9 @@ impl HydroPrep {
                         });
                         for (v, _) in self.coast_corrections.drain(..) {
                             routed.ocean[v as usize] = true;
+                        }
+                        if !self.data_lakes {
+                            self.biome_coast = coast;
                         }
                         Stage::Rivers(routed, acc, 0, Vec::new())
                     } else {
@@ -1014,6 +1019,7 @@ impl HydroPrep {
     /// The pass's result from the finished graph and the packed ocean bits.
     fn assemble(&mut self, acc: Accumulation, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
         EraHydrology {
+            coast: std::mem::take(&mut self.biome_coast),
             age: self.age,
             lattice: self.lattice,
             lakes: acc.lakes,
@@ -1115,7 +1121,8 @@ impl HydroPrep {
             + self.coast_corrections.capacity() * size_of::<(u32, bool)>()
             + self.beds.bytes()
             + 32 * self.anchors.capacity();
-        own + self.floodplains.bytes()
+        own + 2 * self.biome_coast.capacity()
+            + self.floodplains.bytes()
             + match &self.stage {
                 Stage::Sample | Stage::Straits | Stage::Moving => 0,
                 Stage::TodayRivers(b) => b.bytes(),

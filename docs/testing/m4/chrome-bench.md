@@ -262,7 +262,10 @@ go faster, `Option` + `↓` on Mac or `Ctrl` + `↓` on Windows/Linux to skim), 
 Native and web side by side, if you want them: the native build at the same places is
 `timefly --region=62,27,0` (and so on).
 
-## Before merging
+## Pre-M5 verification
+
+Run the GPU checks below before merging the visually reviewed branch. Run the owner’s native
+and Chrome benchmark checks on the merged commit, following the [session order](../pre-m5.md).
 
 Handover items from the final verification pass (Task 14), all the owner's:
 

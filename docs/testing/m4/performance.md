@@ -1083,5 +1083,5 @@ transition in the session log. The GPU columns use timestamp queries.
 The 2 m Sonoran pose settled at the A2 target of 0.85 in both runs. At 20 m
 it finished below target both times (0.75 and 0.80). The Amazon finished at
 0.80 at 40 m and 0.85 at 100 m both times. Every timed run used simplified noise
-throughout. Sitting 2 judges the resulting image, and A2 remains open for the
+throughout. Sitting 1 judges the resulting image, and A2 remains open for the
 20 m dunes.

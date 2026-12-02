@@ -700,7 +700,11 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 }
                 Phase::Boulders => {
                     if self.boulders_step(budget, &mut used_any) {
-                        self.phase = Phase::Mask;
+                        self.phase = if self.hydro.is_some_and(EraHydrology::has_coast_distances) {
+                            Phase::Done
+                        } else {
+                            Phase::Mask
+                        };
                     }
                 }
                 Phase::Mask => {
@@ -1194,6 +1198,9 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
     /// Distance to the coast (km) at a direction, bilinear from the apron's transform.
     fn coast_km_at(&self, dir: RenderDir) -> f32 {
+        if let Some(hydro) = self.hydro.filter(|h| h.has_coast_distances()) {
+            return hydro.coast_km(dir);
+        }
         let res = self.layers[1].res;
         let Some((x, z)) = self.basis.dir_to_local(dir) else {
             return COAST_UNKNOWN_KM;
@@ -1243,20 +1250,17 @@ impl<F: CoarseField> Sampler<'_, F> {
     fn coarse_and_corners(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, [f64; 4]) {
         let lattice = &self.lattices[self.layers[kind.index()].lattice];
         let coarse = lattice.interp(self.field, dir);
-        let (north, east) = RegionFrame { center: dir }.north_east();
-        let off = self.spacing_m / 2.0 / EARTH_RADIUS_M;
-        let corner = |sx: f64, sz: f64| {
-            let d = RenderDir((dir.0 + (east * sx + north * sz) * off).normalize());
-            lattice.elevation(self.field, d)
-        };
-        // [north-east, north-west, south-east, south-west]
-        let corners = [
-            corner(1.0, 1.0),
-            corner(-1.0, 1.0),
-            corner(1.0, -1.0),
-            corner(-1.0, -1.0),
-        ];
+        let corners = self
+            .corner_dirs(dir)
+            .map(|d| lattice.elevation(self.field, d));
         (coarse, corners)
+    }
+
+    fn corner_dirs(&self, dir: RenderDir) -> [RenderDir; 4] {
+        let (north, east) = RegionFrame { center: dir }.north_east();
+        let off = self.spacing_m / (2.0 * EARTH_RADIUS_M);
+        [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)]
+            .map(|(x, z)| RenderDir((dir.0 + (east * x + north * z) * off).normalize()))
     }
 
     /// The texel at a direction: its terrain ([`water`]'s `h0`, `h1` and carve) and its water.
@@ -1272,6 +1276,20 @@ impl<F: CoarseField> Sampler<'_, F> {
         let h0 = coastline_clamp(coarse.elevation_m + detail, c);
         let h0 = if h0.is_finite() { h0 } else { -1.0 };
         let below_sea = c.iter().any(|&x| x < 0.0);
+        // Upsampling the deep DEM can move a mixed cell seaward. Check the
+        // original DEM before letting its detail raise an entirely offshore cell.
+        let h0 = if h0 >= 0.0
+            && below_sea
+            && coarse.kind != KeyKind::Geographic
+            && self
+                .corner_dirs(dir)
+                .into_iter()
+                .all(|d| self.field.sample_overview(d).elevation_m < 0.0)
+        {
+            -1.0
+        } else {
+            h0
+        };
         // The ground before any river's carve.
         let mut ground = h0;
         let mut carved = Carved {

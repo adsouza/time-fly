@@ -1425,6 +1425,33 @@ mod water {
         prep.finish()
     }
 
+    #[test]
+    fn deep_biomes_read_the_same_continental_coast_in_overlapping_regions() {
+        let a = dir(0.0, 0.0);
+        let frame = RegionFrame { center: a };
+        let terrain = |d: RenderDir| d.0.x * 4000.0;
+        let hydro = pass_over(40, terrain);
+        let field = FnField {
+            f: terrain,
+            spacing_m: 111_000.0,
+            koppen: None,
+        };
+        let b = frame.local_to_dir(100_000.0, 0.0);
+        let left = RegionGenerator::new(spec_at(a, 100.0, 33, 17), &field, Some(&hydro));
+        let right = RegionGenerator::new(spec_at(b, 100.0, 33, 17), &field, Some(&hydro));
+        let mut span = Vec::new();
+        for k in 0..20 {
+            let p = frame.local_to_dir(5_000.0 * f64::from(k), 0.0);
+            let coast = left.coast_km_at(p);
+            assert_eq!(coast, right.coast_km_at(p));
+            span.push(coast);
+        }
+        assert!(
+            span.last().unwrap() - span.first().unwrap() > 5.0,
+            "{span:?}"
+        );
+    }
+
     /// A wet continent around `centre` (Task 5's fixture, on any axis): a 1,800 m cone 0.45 rad
     /// in radius with ridges, ocean beyond.
     fn continent(centre: DVec3, d: RenderDir) -> f64 {

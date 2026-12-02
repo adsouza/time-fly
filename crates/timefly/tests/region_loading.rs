@@ -1564,6 +1564,35 @@ fn a_neighbour_generates_without_replacing_the_active_region() {
 }
 
 #[test]
+fn neighbour_requests_and_swaps_preserve_the_active_region() {
+    let mut app = app_in_region(SMALL);
+    let original = active(&app);
+    app.world_mut().write_message(RegionSwapRequested);
+    app.update();
+    assert!(Arc::ptr_eq(&active(&app).grid, &original.grid));
+    neighbour(&mut app, 0.0, 0.3);
+    run_until_pending(&mut app);
+    neighbour(&mut app, 0.0, 0.6);
+    app.update();
+    run_until_pending(&mut app);
+    assert!(centred(&pending(&app).unwrap(), 0.0, 0.6));
+    request(&mut app, 0.0, 0.2, 0.0);
+    neighbour(&mut app, 0.0, 0.8);
+    app.update();
+    let deadline = Instant::now() + REGION_TIMEOUT;
+    while !app
+        .world()
+        .get_resource::<ActiveRegion>()
+        .is_some_and(|r| centred(r, 0.0, 0.2))
+    {
+        app.update();
+        assert!(Instant::now() < deadline, "enter request did not win");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(pending(&app).is_none());
+}
+
+#[test]
 fn cancelling_a_preload_keeps_the_region() {
     // One slice a frame: the job moves only with updates. With `SMALL`'s pool the 129² neighbour,
     // its tiles cached, is spawned in the first update and polled in the second, so on a busy
