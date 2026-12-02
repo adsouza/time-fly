@@ -32,10 +32,10 @@ use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::worldgen::frame::RegionFrame;
 use timefly_core::worldgen::generate::RegionSpec;
 
-use super::TEXT_COLOR;
 use super::altitude::{Altitude, FlyAltitude, HudColumn, spawn_altitude};
 use super::fonts::FontRole;
 use super::throttle::{ThrottleKind, spawn_throttle_line};
+use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 use crate::fly_camera::{FlyState, FlySystems, chase_look_pitch_deg};
 use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
 use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
@@ -210,11 +210,13 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
             Name::new("Position readout"),
             PositionText,
             Visibility::Hidden,
-            readout_text(14.0, TEXT_COLOR.with_alpha(0.75)),
+            readout_text(14.0, TEXT_COLOR),
+            hud_readout_node(),
+            BackgroundColor(HUD_READOUT_COLOR),
         ))
         .id();
     let label = commands
-        .spawn((HeadingText, readout_text(13.0, TEXT_COLOR.with_alpha(0.75))))
+        .spawn((HeadingText, readout_text(13.0, TEXT_COLOR)))
         .id();
     let rose = commands
         .spawn((
@@ -224,8 +226,9 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 column_gap: px(6),
-                ..default()
+                ..hud_readout_node()
             },
+            BackgroundColor(HUD_READOUT_COLOR),
             Visibility::Hidden,
             Pickable::IGNORE,
         ))
