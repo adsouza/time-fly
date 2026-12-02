@@ -1484,8 +1484,8 @@ used the same settings in all three runs.
 
 | Maximum increase in gross evaporation | Aswan discharge (m³/s) | Multiple of gauge |
 |---|---:|---:|
-| 0% (shipped) | 13,199 | 4.79 |
-| 25% | 13,048 | 4.73 |
+| 0% (previous baseline) | 13,199 | 4.79 |
+| 25% (selected) | 13,048 | 4.73 |
 | 100% | 12,601 | 4.57 |
 
 Both reference boxes, all 22 outlets and all eight lake-level checks passed
@@ -1499,3 +1499,60 @@ For scale, near the Aswan High Dam the climate grid gives 25.2 °C and
 5.88 mm/day, equivalent to 2.15 m/yr. This reservoir comparison constrains
 the order of magnitude. A global channel adjustment would need calibration
 across climates. [Lake Nasser evaporation study](https://pubmed.ncbi.nlm.nih.gov/23424853/)
+
+### How much runoff reaches the White Nile?
+
+The modern pass with 25% maximum aridity gain gives the following annual
+water balance. Upstream runoff is the sum of each land cell's own input,
+including the game's ice-melt rule. Delivered flow includes upstream lake
+and channel losses. Each tributary was traced to the last node before it
+joins the main channel. This avoids accidentally sampling the combined flow
+when two channels fall inside the gauge search radius.
+
+| Location | Upstream runoff (m³/s) | Delivered (m³/s) | Historical mean for context (m³/s) |
+|---|---:|---:|---:|
+| Bahr el Jebel at Mongalla | 4,874 | 3,845 | 1,559 (Sudd inflow, 1961–83) |
+| Bahr el Jebel immediately above Lake No | 5,019 | 3,847 | 659 (Sudd outflow, 1961–83) |
+| Bahr el Ghazal entering Lake No | 3,057 | 2,851 | about 29 |
+| Sobat entering the White Nile | 2,825 | 2,294 | 429 at Doleib (1905–83) |
+| White Nile at Malakal | 11,086 | 9,100 | 1,041 (1961–95) |
+| White Nile immediately above the Blue Nile | 11,647 | 9,494 | 891 at Mugran (1961–95) |
+| Nile at Aswan | 15,377 | 13,048 | 2,757 (plan reference) |
+
+About 93% of modeled Bahr el Ghazal runoff and 81% of Sobat runoff reach the
+White Nile. Across the Sudd main stem, incoming runoff almost exactly replaces
+modeled losses. The observed 1961–83 difference was about 900 m³/s. Even
+subtracting that difference again at Aswan would leave 12,148 m³/s, well above
+the 5,514 m³/s target. The excess is already present at Mongalla and enters
+through both major tributaries. These station records cover different periods
+and cannot be summed as a single measured budget.
+[Nile Basin Initiative wetlands inventory, Bahr el Jebel](https://nilebasin.org/sites/default/files/2023-09/WRM-WBS-2022-01-Nile%2520Baisn%2520Wetlands%2520Inventory_FULL.pdf#page=162)
+[Nile Basin Initiative wetlands inventory appendix, Bahr el Ghazal](https://nileis.nilebasin.org/sites/default/files/The%20Wetlands%20of%20the%20Nile%20Basin%20Baseline%20Inventory%20and%20Mapping_Appendices.pdf#page=44)
+[Baro–Akobo–Sobat project baseline, station means](https://nilebasin.org/sites/default/files/2024-08/144_BAS%20Project%20Baseline%20Information.pdf#page=19)
+
+**Upstream of the western swamps.** Within roughly 25 km of Wau, Nyamlel and
+Tonj, the three separate modeled catchments deliver 715, 417 and 235 m³/s.
+Sutcliffe and Parks report annual volumes equivalent to 142, 103 and
+43 m³/s. Together the modeled tributaries already carry 4.75 times the
+historical flow. Their modeled runoff yields are 392, 263 and 350 mm/yr.
+The authors report about 60–100 mm/yr across these gauged basins.
+[Sutcliffe and Parks, *The Hydrology of the Nile*, chapter 6, table 6.1](https://www.academia.edu/2257939/The_hydrology_of_the_Nile)
+
+**Floodplain sensitivity.** A fixed-routing experiment assigned each nearby
+land cell to its first downstream channel carrying at least 200 m³/s, stopping
+at lakes. Annual flooded area tapered with height above the channel, local
+relief, distance, rainfall and receiving-channel slope. Demand on each
+inundated fraction was the difference between open-water and land evaporation,
+after crediting existing reach losses, limited by the available flow. A
+control replay reproduced the Aswan baseline and passed both reference boxes
+and all outlet checks.
+
+One trial reduced Aswan to 5,420 m³/s, Bahr el Ghazal to 42 m³/s and Sobat
+to 683 m³/s. All 18 gauge ratios fell inside the general ⅓–3 band. The Nile
+and Niger outlet traces failed, however, and the model assigned an annual
+equivalent wetted area of 71,181 km² across the Bahr el Ghazal catchment.
+Satellite observations of the Bahr el Ghazal swamps give a mean extent of
+7,158 km². The geographic footprints differ, but the comparison and the
+upstream gauges both argue against compensating for all of the runoff bias
+by widening floodplains. This trial was discarded. The Aswan target remains
+5,514 m³/s. [IAHR wetland extent study](https://www.iahr.org/library/infor?pid=21164)

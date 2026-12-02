@@ -355,3 +355,12 @@ def test_channel_loss_is_limited_by_flow_and_floodplain_area():
     q = np.array([45.0, 0.0], dtype=np.float32)
     assert _withdraw(q, 0, 1, lambda v, to, flow: 60.0) == 45.0
     assert q[0] == 0.0
+
+
+def test_channel_aridity_matches_dry_humid_and_zero_pet_limits():
+    precip = np.array([0, 1000, 1600, 2500, 0], dtype=np.float32)
+    temp = np.array([30, 30, 30, 30, -20], dtype=np.float32)
+    np.testing.assert_array_equal(
+        hydro_ref.channel_net_evaporation_mm(TABLE, precip, temp),
+        [2750, 1406.25, 600, 0, 50],
+    )

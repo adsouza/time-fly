@@ -226,3 +226,6 @@ pub const HYDRO_SETTLE_S: f64 = 0.5;
 pub const FLOODPLAIN_RAIN_MM: [f64; 2] = [400.0, 1000.0];
 /// A one-metre drop per two kilometres leaves little sustained floodplain storage.
 pub const FLOODPLAIN_MAX_SLOPE: f64 = 0.0005;
+
+/// Maximum aridity increase in gross evaporation on channels and their floodplains.
+pub const CHANNEL_ARIDITY_GAIN: f64 = 0.25;

@@ -116,6 +116,21 @@ impl ClimateTable {
         (self.lake_evaporation_at(c.temp_c) - f64::from(c.precip_mm)).max(0.0) as f32
     }
 
+    /// Net evaporation on a flowing reach. The dryness index is the fraction of
+    /// potential evapotranspiration unmet by local precipitation.
+    fn channel_net_evaporation_mm(&self, c: Climate) -> f32 {
+        let rain = f64::from(c.precip_mm);
+        let pet = self.pet_at(c.temp_c);
+        let dryness = if pet > 0.0 {
+            (1.0 - rain / pet).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let gross = self.lake_evaporation_at(c.temp_c)
+            * (1.0 + super::params::CHANNEL_ARIDITY_GAIN * dryness);
+        (gross - rain).max(0.0) as f32
+    }
+
     /// Evaporation from the channel and its inundated floodplain (m³/s).
     /// The floodplain tapers with gradient and rainfall. The combined surface
     /// cannot occupy more than the catchment cell.
@@ -138,7 +153,7 @@ impl ClimateTable {
         let area =
             (width * length_m * (1.0 + f64::from(self.floodplain_width_channels) * rain * flat))
                 .min(area_m2);
-        (area * f64::from(self.net_evaporation_mm(c)) * 1e-3 / SECONDS_PER_YEAR) as f32
+        (area * f64::from(self.channel_net_evaporation_mm(c)) * 1e-3 / SECONDS_PER_YEAR) as f32
     }
 
     /// The table's typical climate for `biome`.
@@ -475,8 +490,8 @@ pub(crate) mod tests {
             precip_mm: 1000.0,
             temp_c: 30.0,
         };
-        // 400 m³/s gives a 100 m wide channel; net evaporation is 1.2 m/yr.
-        let channel = 100.0 * 10_000.0 * 1.2 / SECONDS_PER_YEAR;
+        // 400 m³/s gives a 100 m wide channel; dryness is 0.375, giving 1.40625 m/yr net evaporation.
+        let channel = 100.0 * 10_000.0 * 1.40625 / SECONDS_PER_YEAR;
         let loss = |fall, area| f64::from(t.reach_loss_m3s(c, 400.0, 10_000.0, fall, area));
         assert!((loss(10.0, 100e6) - channel).abs() < 1e-6);
         assert!(
@@ -484,6 +499,15 @@ pub(crate) mod tests {
                 < 1e-5
         );
         assert!((loss(0.0, 3e6) - 3.0 * channel).abs() < 1e-6);
+    }
+
+    #[test]
+    fn channel_aridity_uses_the_unmet_fraction_of_pet() {
+        let t = shipped_table();
+        assert_eq!(t.channel_net_evaporation_mm(c(0.0, 30.0)), 2750.0);
+        assert_eq!(t.channel_net_evaporation_mm(c(1600.0, 30.0)), 600.0);
+        assert_eq!(t.channel_net_evaporation_mm(c(2500.0, 30.0)), 0.0);
+        assert_eq!(t.channel_net_evaporation_mm(c(0.0, -20.0)), 50.0);
     }
 
     #[test]

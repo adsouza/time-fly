@@ -123,7 +123,8 @@ My recommendation comes first in each.
 - **R-f. River losses:** a generic rule. Every river loses evaporation over its surface area, and
   flat, wet reaches act as swamp sinks. No wetland table. Target: the Nile within about 2x, like the
   other gauges. The owner approved decreases where measured reach losses exceed incoming
-  gains and a dry end where flow drops below the channel threshold.
+  gains and a dry end where flow drops below the channel threshold. The selected channel
+  evaporation adjustment is up to 25% for aridity. The 2× target remains in force.
 - **Dune crest phase:** fix it.
 - **File splits:** split all four files: `fly_camera.rs`, `tests/region_gpu.rs`,
   `bench/journey/mod.rs` and `plants/tiles.rs`.

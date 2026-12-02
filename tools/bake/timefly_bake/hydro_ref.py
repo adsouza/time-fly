@@ -952,6 +952,15 @@ def net_evaporation_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.
     return np.maximum(lake - precip.astype(np.float64), 0.0).astype(np.float32)
 
 
+def channel_net_evaporation_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
+    """Annual channel evaporation including the 25% maximum aridity adjustment (mm/yr)."""
+    pet = _piecewise(table["pet_mm"], temp)
+    rain = precip.astype(np.float64)
+    dryness = np.clip(1.0 - np.divide(rain, pet, out=np.ones_like(rain), where=pet > 0), 0.0, 1.0)
+    gross = _piecewise(table["lake_evaporation_mm"], temp) * (1.0 + 0.25 * dryness)
+    return np.maximum(0.0, gross - rain).astype(np.float32)
+
+
 # Inputs.
 
 
@@ -1188,6 +1197,7 @@ def reference_from_grid(
     precip, temp = node_climate(climate, table, lat, lon, e)
     run = runoff_mm(table, precip, temp).astype(np.float64)
     net = net_evaporation_mm(table, precip, temp).astype(np.float64)
+    reach_net = channel_net_evaporation_mm(table, precip, temp)
 
     def own(i, area_m2):
         return np.float32(run[i] * 1e-3 * area_m2 / SECONDS_PER_YEAR)
@@ -1208,7 +1218,7 @@ def reference_from_grid(
     def loss(v, to, q):
         fall = routed.elevation_m[v] - routed.elevation_m[to]
         return reach_loss_m3s(q, g.distance_m(v, to), fall, g.area_m2(v),
-                              net[v], precip[v], table["floodplain_width_channels"])
+                              reach_net[v], precip[v], table["floodplain_width_channels"])
 
     acc = resolve_lakes(g, routed, own, capacity, mapped=mapped,
                         endorheic=endorheic_basins, loss=loss)
