@@ -118,14 +118,16 @@ pub fn look_for(grid: &RegionGrid, options: TerrainOptions) -> TerrainLook {
     let (era, biome) = crate::sky::region_look(grid);
     let (zenith, _, _) = crate::sky::sky_tint(era, biome);
     let z = zenith.to_linear();
-    terrain_look(
+    let mut look = terrain_look(
         Vec3::new(z.red, z.green, z.blue),
         view::full_sun_illumination(),
         crate::sky::centre_lat_deg(grid),
         grid.spec.sea_level_anomaly_m as f32,
         &grid.spec.frame(),
         options.dunes,
-    )
+    );
+    look.plants.z = f32::from(era.has_forests());
+    look
 }
 
 /// What the terrain shows. Tasks 8 and 9 hide the terrain (and give the view back to the globe

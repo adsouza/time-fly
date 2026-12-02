@@ -162,6 +162,42 @@ impl std::fmt::Debug for TilePlacer {
 }
 
 impl TilePlacer {
+    /// Distant crowns sample three neighboring real tree cells in each coarse lattice
+    /// block. The block owns its cells even when their crowns cross a render tile edge.
+    pub fn canopy(field: &PlantField, tile: TileRect) -> Self {
+        use crate::cube::CubeFace;
+        use crate::vegetation::lattice::{cell_at, cells_per_face, lattice_salt};
+        let tree = SizeClass::Tree.cell_m();
+        let block = tree * 14.0;
+        let (fine_n, coarse_n) = (cells_per_face(tree), cells_per_face(block));
+        let salt = lattice_salt(tree);
+        let cells = lattice_cells(&field.basis, tile, block).flat_map(move |group| {
+            // Give each coarse block exclusive fine cells. Wrap the offsets inside
+            // this block so groves can reach every edge without duplicating trees.
+            let base = group.ij.map(|k| k * fine_n / coarse_n);
+            let end = group.ij.map(|k| (k + 1) * fine_n / coarse_n);
+            let local = [
+                i64::from(group.seed & 255),
+                i64::from((group.seed >> 8) & 255),
+            ];
+            let dx = 2 + i64::from((group.seed >> 16) & 3);
+            let dz = 2 + i64::from((group.seed >> 18) & 3);
+            [[0, 0], [dx, -1], [-1, dz]].map(|delta| {
+                let ij = std::array::from_fn(|axis| {
+                    base[axis] + (local[axis] + delta[axis]).rem_euclid(end[axis] - base[axis])
+                });
+                cell_at(CubeFace::ALL[usize::from(group.face)], ij, fine_n, salt)
+            })
+        });
+        Self {
+            class: SizeClass::Tree,
+            cells: Box::new(cells),
+            rapids: Vec::new(),
+            plants: Vec::new(),
+            done: false,
+        }
+    }
+
     /// Starts placing `class` in `tile`.
     pub fn new(field: &PlantField, class: SizeClass, tile: TileRect) -> TilePlacer {
         let rapids = if class == SizeClass::Boulder {

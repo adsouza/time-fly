@@ -377,6 +377,7 @@ struct VariantHandles {
 /// boulders' meshes and material.
 #[derive(Resource, Debug)]
 pub struct PlantAssets {
+    pub(super) canopy: Handle<PlantMaterial>,
     meshes: HashMap<PoolKey, VariantHandles>,
     /// One material per class and surface: each class has its own thinning, cap and far colour
     /// (`PlantLook::thin`, `PlantLook::far`; ruling R9-1).
@@ -481,7 +482,16 @@ fn load_plant_assets(
         boulder_meshes_fine().map(|m| meshes.add(m)).to_vec(),
         boulder_meshes().map(|m| meshes.add(m)).to_vec(),
     ];
+    let mut canopy = plant_material(&palette, PlantSurface::Foliage);
+    let near = settings.tier.range_m(SizeClass::Tree);
+    // Distance bands for batched crowns: overlap individual trees, then fade to terrain.
+    let far = super::canopy::range_m(settings.tier);
+    // The low tag byte carries the tile arrival fade, not per-tree colour jitter.
+    canopy.extension.look.light.y = 0.0;
+    canopy.extension.look.light.z = 0.0;
+    canopy.extension.look.far = Vec4::new(0.45 * near, near, 0.35, far);
     commands.insert_resource(PlantAssets {
+        canopy: materials.add(canopy),
         meshes: handles,
         materials: by_class,
         boulder_meshes,
@@ -679,7 +689,7 @@ impl PlacedPool {
 /// The streamed plant tiles (module docs).
 #[derive(Resource)]
 pub struct PlantTiles {
-    grid: Option<Arc<RegionGrid>>,
+    pub(super) grid: Option<Arc<RegionGrid>>,
     tiles: HashMap<TileKey, PlacedTile>,
     placing: HashMap<TileKey, Placing>,
     /// Evicted pools by key and material type ([`PlacedPool::material`]).

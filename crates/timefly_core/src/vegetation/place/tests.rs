@@ -388,6 +388,60 @@ fn trees_leave_height_dependent_clearance_at_both_river_banks() {
     assert!(beyond.into_iter().all(|n| n > 0), "{beyond:?}");
 }
 
+/// Far crowns and full trees share positions, species, height and bank clearances.
+#[test]
+fn canopy_samples_real_trees_across_tiles_and_the_river() {
+    let grid = modern_water_grid();
+    let field = field_of(grid);
+    let rect = TileRect {
+        min_m: [-10_256.0, -256.0],
+        size_m: 512.0,
+    };
+    let sample = |tile| {
+        let mut work = TilePlacer::canopy(&field, tile);
+        while !work.step(&field, 7) {}
+        work.finish()
+    };
+    let crowns = sample(rect);
+    assert!(crowns.len() > 20);
+    // A coarse group owns its sampled tree cells just across the coarse tile's edge.
+    let near = place_tile(
+        &field,
+        SizeClass::Tree,
+        TileRect {
+            min_m: [-10_336.0, -336.0],
+            size_m: 672.0,
+        },
+    );
+    let near: HashMap<_, _> = near
+        .into_iter()
+        .map(|p| (p.local_m.to_array().map(f64::to_bits), p))
+        .collect();
+    let mut parts = HashMap::new();
+    for x in [0., 256.] {
+        for z in [0., 256.] {
+            for p in sample(TileRect {
+                min_m: [rect.min_m[0] + x, rect.min_m[1] + z],
+                size_m: 256.,
+            }) {
+                assert!(
+                    parts
+                        .insert(p.local_m.to_array().map(f64::to_bits), p)
+                        .is_none()
+                );
+            }
+        }
+    }
+    assert_eq!(parts.len(), crowns.len());
+    for p in crowns {
+        let key = p.local_m.to_array().map(f64::to_bits);
+        assert_eq!(near.get(&key), Some(&p));
+        assert_eq!(parts.get(&key), Some(&p));
+        let bank = -(blended_water(grid, p.local_m.x, p.local_m.z).ribbon_m);
+        assert!(bank > 2.0 + 0.5 * p.height_m);
+    }
+}
+
 /// The rule is engaged: tiles straddling the shore and the river hold cells in drawn water,
 /// which grow nothing, and plants within a few metres of it.
 #[test]

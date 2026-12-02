@@ -36,7 +36,7 @@ import package::terrain_cdlod::{
     origin_cells,
     terrain_normal, to_local,
 };
-import package::noise::{fade, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
+import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
 import package::snowline::{snowline_m, snowline_raise_from_byte};
 import bevy_pbr::render::mesh_functions::get_tag;
@@ -79,7 +79,7 @@ struct TerrainLook {
     // bound_dune_tilt; w: 0.
     sun: vec4<f32>,
     // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
-    // it fades out over (m: their crossfade band). zw: unused.
+    // it fades out over (m: their crossfade band). z: the era has forests.
     plants: vec4<f32>,
     dune_waves: array<vec4<f32>, 12>,
 }
@@ -332,6 +332,17 @@ fn weighted_brush(xz: vec2<f32>, scale_m: f32, seed: u32, footprint_m: f32, deta
         return 0.0;
     }
     return brush(xz, scale_m, seed) * weight;
+}
+
+// Tonal variation between distant stands, including on the simplified terrain tier.
+// Only evaluate scales that still span several pixels at this viewing angle.
+fn stand_noise(xz: vec2<f32>, scale: f32, footprint: f32, seed: u32) -> f32 {
+    let weight = octave_weight(footprint, scale);
+    if weight <= 0.0 {
+        return 0.0;
+    }
+    let q = xz / scale;
+    return weight * gradient_noise2(vec2<i32>(floor(q)), fract(q), seed);
 }
 
 // Gradient noise at a planet-fixed position p (m, from planet_position_m), so the pattern stays
@@ -693,6 +704,15 @@ fn paint(
     var c = mix(surf.ground, surf.canopy, canopy);
     // Tree-scale breakup inside the canopy: crowns lit and shaded.
     c = c * (1.0 + canopy * 0.12 * (n60 + 0.8 * n9));
+
+    // As clusters shrink away, maintain the visible pattern of dense forest on
+    // the ground. The cover gates this layer so open country keeps its palette.
+    let stands = look.plants.z * smoothstep(0.60, 0.82, cover) * canopy
+        * smoothstep(600.0, 2200.0, camera_distance);
+    if stands > 0.0 {
+        c *= 1.0 + stands * (0.46 * stand_noise(xz, 58.0, footprint, 619u)
+            + 0.27 * stand_noise(xz, 215.0, footprint, 631u));
+    }
 
     // Sand along non-Barren shores, just above the sea. The shore flag marks texels near sea
     // level in a coast's coarse cells, where the sea may stand (the generator's own sea test),

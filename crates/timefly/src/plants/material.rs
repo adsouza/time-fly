@@ -325,7 +325,7 @@ pub struct PlantLook {
     pub thin: Vec4,
     /// The far colour ([`far_look`](crate::plants::thinning::far_look)): `xy` the distances (m)
     /// over which albedo and normal blend toward the flat canopy colour, `z` the blend at the
-    /// far end (0 for none); `w` unused.
+    /// far end (0 for none); `w` is the outer range of batched canopy crowns, zero for individuals.
     pub far: Vec4,
     /// The view capsule (ruling R7-1, [`view_capsule_fade`]), written every frame: `xyz` the
     /// fly's place (render space), `w` [`VIEW_CAPSULE_SHORT_M`], or −1 with no fly to see.

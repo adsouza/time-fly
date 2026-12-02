@@ -195,6 +195,11 @@ pub enum VegetationEra {
 }
 
 impl VegetationEra {
+    /// Tree crowns contribute to the canopy from the first forests onward.
+    pub fn has_forests(self) -> bool {
+        !matches!(self, Self::Barren | Self::EarlyPlants)
+    }
+
     /// Every era, in discriminant order (`ALL[i] as usize == i`).
     pub const ALL: [VegetationEra; 6] = [
         VegetationEra::Barren,

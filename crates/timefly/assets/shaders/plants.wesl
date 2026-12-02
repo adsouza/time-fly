@@ -222,6 +222,14 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     let origin = world_from_local[3].xz - view.world_position.xz;
     out.distance = length(origin);
     out.fade = plant_fade(seed, out.distance);
+    if look.far.w > 0.0 {
+        // Crowns share a tile mesh. Evaluate their fades at the geometry, in 3D,
+        // so gaining altitude or crossing a tile boundary never reveals a whole tile.
+        out.distance = length(world - view.world_position);
+        let outer = smoothstep(0.75 * look.far.w, look.far.w, out.distance);
+        out.fade = smoothstep(look.far.x, look.far.y, out.distance)
+            * (1.0 - outer) * (f32(tag & 255u) / 255.0);
+    }
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
