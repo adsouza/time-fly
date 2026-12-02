@@ -20,7 +20,8 @@
 //!   dive's swap into the region, a climb's or a lost region's place over the globe, a hop's
 //!   swap to the neighbour, which re-bases the region coordinates by about 100 km, a snapshot
 //!   change's place at the centre, a hop's turn back or place inside), the placement's lift
-//!   clear of a trunk or boulder, and a bug shot's repro;
+//!   clear of a trunk or boulder, a bug shot's repro, and the region bench's pan and poise.
+//!   Every one goes through [`FlyPlacer`], which records it with the move;
 //! - the region step or tangential globe step exceeds [`MAX_PLAUSIBLE_MPS`]. Radial globe
 //!   travel can exceed that speed when several wheel events arrive in one frame;
 //! - the frame took no time.
@@ -61,8 +62,8 @@ pub struct MeasuredSpeeds {
 }
 
 /// How many times the fly has been **placed**: put somewhere without flying there (see the
-/// module docs for who places it). Each placement is recorded with [`FlyPlacements::record`]
-/// in the frame it moves the fly, so the step across it is skipped.
+/// module docs for who places it). Each placement is recorded through [`FlyPlacer`] in the
+/// frame it moves the fly, so the step across it is skipped.
 #[derive(Resource, Default, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct FlyPlacements(pub u32);
 
@@ -70,6 +71,61 @@ impl FlyPlacements {
     /// Records a placement.
     pub fn record(&mut self) {
         self.0 = self.0.wrapping_add(1);
+    }
+}
+
+/// The fly's two poses (the region's [`FlyState`], the globe's [`GlobeFlightState`]) for a
+/// system that may **place** the fly, as [`GlobeTimeWriter`](crate::time::GlobeTimeWriter) is
+/// for the age: [`FlyPlacer::place_in_region`] and [`FlyPlacer::place_on_globe`] record the
+/// placement in the same call that hands out the pose to place, so the speed meter always skips
+/// the jump. [`FlyPlacer::fly_mut`] and [`FlyPlacer::globe_mut`] are for flight (an ease, a
+/// lift, a bench's scripted path), which the meter reads as speed.
+///
+/// Without [`FlyPlacements`] (an app with no speed meter) placements are not recorded.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct FlyPlacer<'w> {
+    fly: ResMut<'w, FlyState>,
+    flight: ResMut<'w, GlobeFlightState>,
+    placements: Option<ResMut<'w, FlyPlacements>>,
+}
+
+impl FlyPlacer<'_> {
+    /// The region's fly.
+    pub fn fly(&self) -> &FlyState {
+        &self.fly
+    }
+
+    /// The globe's fly.
+    pub fn globe(&self) -> &GlobeFlight {
+        &self.flight.0
+    }
+
+    /// The region's fly, to fly it (not a placement).
+    pub fn fly_mut(&mut self) -> &mut FlyState {
+        &mut self.fly
+    }
+
+    /// The globe's fly, to fly it (not a placement).
+    pub fn globe_mut(&mut self) -> &mut GlobeFlight {
+        &mut self.flight.0
+    }
+
+    /// Records a placement of the region's fly and returns it to place.
+    pub fn place_in_region(&mut self) -> &mut FlyState {
+        self.record();
+        &mut self.fly
+    }
+
+    /// Records a placement of the globe's fly and returns it to place.
+    pub fn place_on_globe(&mut self) -> &mut GlobeFlight {
+        self.record();
+        &mut self.flight.0
+    }
+
+    fn record(&mut self) {
+        if let Some(placements) = self.placements.as_mut() {
+            placements.record();
+        }
     }
 }
 
@@ -707,5 +763,115 @@ mod tests {
         assert!((g.pos_m - want).length() < 1e-6, "{}", g.pos_m);
         assert!((g.up - flight.dir).length() < 1e-12);
         assert!((g.heading - flight.heading).length() < 1e-12);
+    }
+}
+
+/// The meter's rules over generated samples (the examples above pin particular flights).
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    /// A region sample anywhere in the field, heading anywhere.
+    fn region(placements: u32) -> impl Strategy<Value = FlySample> {
+        (
+            (-2.0e5f64..2.0e5, -100.0f64..1.0e5, -2.0e5f64..2.0e5),
+            -10.0f32..10.0,
+        )
+            .prop_map(move |((x, y, z), yaw)| {
+                FlySample::region(
+                    &FlyState {
+                        pos_m: DVec3::new(x, y, z),
+                        yaw,
+                        ..default()
+                    },
+                    FlyPlacements(placements),
+                )
+            })
+    }
+
+    fn speeds() -> impl Strategy<Value = MeasuredSpeeds> {
+        (-1.0e4f64..1.0e4, -1.0e4f64..1.0e4).prop_map(|(cruise_mps, climb_mps)| MeasuredSpeeds {
+            cruise_mps,
+            climb_mps,
+        })
+    }
+
+    fn dt() -> impl Strategy<Value = f64> {
+        prop_oneof![
+            8 => 1.0e-4f64..0.5,
+            1 => Just(0.0),
+            1 => Just(-0.1),
+            1 => Just(f64::NAN),
+        ]
+    }
+
+    proptest! {
+        /// A placement, however far it moves the fly, never reads as speed: the smoothed
+        /// speeds hold. So does a frame that took no time.
+        #[test]
+        fn a_placement_never_reads_as_speed(
+            prev in region(3),
+            now in region(4),
+            dt_s in dt(),
+            held in speeds(),
+        ) {
+            prop_assert_eq!(step_speeds(Some(prev), now, dt_s, held), held);
+            let mut same = now;
+            same.placements = prev.placements;
+            if !(dt_s.is_finite() && dt_s > 0.0) {
+                prop_assert_eq!(step_speeds(Some(prev), same, dt_s, held), held);
+            }
+        }
+
+        /// A world change never reads as speed either.
+        #[test]
+        fn a_world_change_never_reads_as_speed(
+            prev in region(0),
+            dir in (-1.0f64..1.0, -1.0f64..1.0, -1.0f64..1.0)
+                .prop_filter_map("a direction", |(x, y, z)| DVec3::new(x, y, z).try_normalize()),
+            altitude_km in 0.0f64..8_000.0,
+            dt_s in 1.0e-4f64..0.5,
+            held in speeds(),
+        ) {
+            let flight = GlobeFlight { dir, heading: dir.any_orthonormal_vector(), altitude_km };
+            let now = FlySample::globe(&flight, FlyPlacements(0));
+            prop_assert_eq!(step_speeds(Some(prev), now, dt_s, held), held);
+        }
+
+        /// In flight each line eases from what it held toward the step's own speed (or reads
+        /// zero for a step too small to see), so it never leaves that range and never shows a
+        /// speed above `MAX_PLAUSIBLE_MPS` it did not already hold.
+        #[test]
+        fn flight_eases_between_the_held_and_the_measured_speed(
+            prev in region(0),
+            step in (-1.0e3f64..1.0e3, -1.0e3f64..1.0e3, -1.0e3f64..1.0e3),
+            yaw in -10.0f32..10.0,
+            dt_s in 1.0e-4f64..0.5,
+            held in speeds(),
+        ) {
+            let fly = FlyState {
+                pos_m: prev.pos_m + DVec3::new(step.0, step.1, step.2),
+                yaw,
+                ..default()
+            };
+            let now = FlySample::region(&fly, FlyPlacements(0));
+            let out = step_speeds(Some(prev), now, dt_s, held);
+            let moved = now.pos_m - prev.pos_m;
+            let climb = moved.y / dt_s;
+            let cruise = moved.with_y(0.0).dot(now.heading) / dt_s;
+            for (got, held, measured) in [
+                (out.cruise_mps, held.cruise_mps, cruise),
+                (out.climb_mps, held.climb_mps, climb),
+            ] {
+                let (lo, hi) = (held.min(measured), held.max(measured));
+                let tol = 1e-9 * (1.0 + hi.abs() + lo.abs());
+                prop_assert!(
+                    got == 0.0 || (lo - tol..=hi + tol).contains(&got),
+                    "{got} outside {lo}..{hi}"
+                );
+                prop_assert!(got.abs() <= held.abs().max(MAX_PLAUSIBLE_MPS));
+            }
+        }
     }
 }

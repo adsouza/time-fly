@@ -3232,7 +3232,8 @@ fn placement_after_a_change_is_clear_of_obstacles() {
         .insert_resource(FlyState {
             pos_m: DVec3::new(0.0, 302.0, 0.0),
             ..default()
-        });
+        })
+        .init_resource::<GlobeFlightState>();
     // Settle once to find a trunk near the fly (placement is a pure function of the cell, so
     // the same trunks grow after the change).
     let settle = |app: &mut App| {

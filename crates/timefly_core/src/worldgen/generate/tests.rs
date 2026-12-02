@@ -1,5 +1,6 @@
 use super::*;
 use crate::cube::{CubeFace, texel_center_dir};
+use crate::deep_time::YearsBp;
 use crate::formats::Grid;
 use crate::geodynamics::{CrustModel, PlateIndex};
 use crate::globe::{PlateRotations, plate_rotations, rendered_surface};
@@ -169,6 +170,104 @@ fn chunking_is_invisible() {
         g.rows(FieldKind::Apron, 5..17),
     ];
     assert_eq!(bits(&g.assemble(vec![early, late], apron)), whole);
+}
+
+/// Rolling terrain like [`hilly`], its scale, relief and sea level drawn by a property.
+fn rolling(freq: f64, relief: f64, sea_m: f64) -> impl Fn(RenderDir) -> f64 + Sync + Copy {
+    move |d| {
+        let p = d.0 * freq;
+        relief * (p.x.sin() * p.y.cos() + 0.4 * p.z.sin()) - sea_m
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    /// Anywhere on the globe, in any deep era, for any rolling terrain and seed, a region is
+    /// a function of its spec: the same generated twice, in chunks of any size, from row
+    /// blocks split anywhere, and prepared in steps of any budget on one lattice or two.
+    #[test]
+    fn any_deep_region_is_a_function_of_its_spec(
+        lat in -89.0f64..89.0,
+        lon in -180.0f64..180.0,
+        ma in 2.0f64..400.0,
+        seed in any::<u32>(),
+        (freq, relief, sea_m) in (5.0f64..60.0, 200.0f64..4000.0, -1000.0f64..1000.0),
+        chunk in 1u32..60,
+        (split, apron_split) in (0u32..=33, 0u32..=17),
+        max_nodes in 1u32..5000,
+        two_lattices in any::<bool>(),
+    ) {
+        let field = FnField {
+            f: rolling(freq, relief, sea_m),
+            spacing_m: if two_lattices { 1852.0 } else { 111_000.0 },
+            koppen: None,
+        };
+        let spec = RegionSpec { seed, ..spec_at(dir(lat, lon), ma, 33, 17) };
+        let whole = bits(&generate(spec, &field));
+        prop_assert_eq!(&bits(&generate(spec, &field)), &whole, "twice");
+        let mut g = RegionGenerator::new(spec, &field, None);
+        while g.rows_remaining() > 0 {
+            g.generate_rows(chunk);
+        }
+        prop_assert_eq!(&bits(&g.finish()), &whole, "chunks of {}", chunk);
+        let g = RegionGenerator::new(spec, &field, None);
+        let late = g.rows(FieldKind::Inner, split..33);
+        let early = g.rows(FieldKind::Inner, 0..split);
+        let apron = vec![
+            g.rows(FieldKind::Apron, 0..apron_split),
+            g.rows(FieldKind::Apron, apron_split..17),
+        ];
+        prop_assert_eq!(&bits(&g.assemble(vec![early, late], apron)), &whole, "blocks");
+        let mut prep = RegionPrep::new(spec, &field, None, None);
+        loop {
+            let before = prep.units_done();
+            let done = prep.step(max_nodes);
+            prop_assert!(prep.units_done() - before <= u64::from(max_nodes));
+            if done {
+                break;
+            }
+        }
+        prop_assert_eq!(&bits(&prep.finish().finish()), &whole, "steps of {}", max_nodes);
+    }
+
+    /// Two deep regions any offset apart agree, wherever both reach, inner and apron, on
+    /// heights and every surface byte but those read from each region's own apron window:
+    /// the biome and the snowline's dryness raise (with the snow it moves).
+    #[test]
+    fn overlapping_deep_regions_agree(
+        lat in -89.0f64..89.0,
+        lon in -180.0f64..180.0,
+        ma in 2.0f64..400.0,
+        seed in any::<u32>(),
+        (freq, relief, sea_m) in (5.0f64..60.0, 200.0f64..4000.0, -1000.0f64..1000.0),
+        (east, north) in (-150_000.0f64..150_000.0, -150_000.0f64..150_000.0),
+    ) {
+        let field = FnField {
+            f: rolling(freq, relief, sea_m),
+            spacing_m: 111_000.0,
+            koppen: None,
+        };
+        let a = dir(lat, lon);
+        let frame = RegionFrame { center: a };
+        let b = frame.local_to_dir(east, north);
+        let spec = |c| RegionSpec { seed, ..spec_at(c, ma, 33, 17) };
+        let (ga, gb) = (
+            RegionGenerator::new(spec(a), &field, None),
+            RegionGenerator::new(spec(b), &field, None),
+        );
+        // Along the line from one centre to the other, which lies in both regions.
+        for k in 0..=8 {
+            let t = f64::from(k) / 8.0;
+            let p = frame.local_to_dir(t * east, t * north);
+            for kind in [FieldKind::Inner, FieldKind::Apron] {
+                let (ha, sa) = ga.sample_point_in(kind, p);
+                let (hb, sb) = gb.sample_point_in(kind, p);
+                prop_assert_eq!(ha.to_bits(), hb.to_bits(), "{:?} probe {}", kind, k);
+                assert_same_surface_but_dryness(sa, sb);
+            }
+        }
+    }
 }
 
 #[test]

@@ -1670,15 +1670,13 @@ mod tests {
         fn new(data_lakes: bool, age: YearsBp) -> Shared {
             let mut world = World::new();
             world.data_lakes = data_lakes;
+            Shared::of(world, WORLD_N, age)
+        }
+
+        /// `world`'s pass at `age` on an `n` lattice.
+        fn of(world: World, n: u32, age: YearsBp) -> Shared {
             let table = shipped_table();
-            let h = run_at(
-                CubeLattice { n: WORLD_N },
-                age,
-                &world,
-                &world,
-                &table,
-                u32::MAX,
-            );
+            let h = run_at(CubeLattice { n }, age, &world, &world, &table, u32::MAX);
             Shared { world, table, h }
         }
 
@@ -2284,8 +2282,14 @@ mod tests {
 
     #[test]
     fn flowing_reaches_have_positive_flow_and_connected_drainage_area() {
-        let s = shared();
-        let rivers = &s.h.rivers;
+        let links = reaches_flow_and_connect(&shared().h);
+        assert!(links > 100, "{links}");
+    }
+
+    /// Asserts every reach carries at least the river threshold over a positive area that
+    /// never shrinks downstream, with its links recorded both ways; returns the links.
+    fn reaches_flow_and_connect(h: &EraHydrology) -> u32 {
+        let rivers = &h.rivers;
         let mut links = 0;
         for (k, n) in rivers.nodes().iter().enumerate() {
             assert!(f64::from(n.discharge_m3s) >= RIVER_MIN_DISCHARGE_M3S);
@@ -2301,7 +2305,7 @@ mod tests {
             }
             assert_eq!(rivers.index_of(n.node), Some(k as u32));
         }
-        assert!(links > 100, "{links}");
+        links
     }
 
     #[test]
@@ -2400,14 +2404,7 @@ mod tests {
     fn no_rivers_or_lakes_on_ice() {
         let s = shared();
         let lattice = s.lattice();
-        for n in s.h.rivers.nodes() {
-            assert!(!s.is_ice(n.node), "{n:?}");
-        }
-        for i in 0..lattice.len() {
-            if s.h.lake_of(i).is_some() {
-                assert!(!s.is_ice(i), "lake node {i} is ice");
-            }
-        }
+        nothing_flows_or_stands_on_ice(s);
         // The hazard: a crater under the ice (a basin of ice nodes, with melt runoff), and
         // rivers starting at the ice margin.
         let island = &s.world.islands[ICE];
@@ -2426,6 +2423,18 @@ mod tests {
             })
         });
         assert!(margin.count() > 5);
+    }
+
+    /// Asserts no river node and no lake node is ice.
+    fn nothing_flows_or_stands_on_ice(s: &Shared) {
+        for n in s.h.rivers.nodes() {
+            assert!(!s.is_ice(n.node), "{n:?}");
+        }
+        for i in 0..s.lattice().len() {
+            if s.h.lake_of(i).is_some() {
+                assert!(!s.is_ice(i), "lake node {i} is ice");
+            }
+        }
     }
 
     #[test]
@@ -3936,18 +3945,39 @@ mod tests {
         let lattice = CubeLattice { n: 75 };
         let mut world = World::new();
         world.coast_scale = Some(400.0);
+        let len = lattice.len();
+        let whole = same_for_steps_and_blocks(
+            &world,
+            lattice,
+            age,
+            [1, 3, 1000],
+            &[0, 7, len / 3, len / 3 + 1, len - 5, len],
+        );
+        // The fixture is not trivial at this size.
+        assert!(!whole.lakes.is_empty() && !whole.rivers.nodes().is_empty());
+    }
+
+    /// Asserts `world`'s pass is the same run whole, in steps of `budgets[0]`, from nodes
+    /// sampled in the blocks between `cuts` on threads (then stepped by `budgets[2]`), and
+    /// does the same work in steps of `budgets[1]`; returns the whole run.
+    fn same_for_steps_and_blocks(
+        world: &World,
+        lattice: CubeLattice,
+        age: YearsBp,
+        budgets: [u32; 3],
+        cuts: &[u32],
+    ) -> EraHydrology {
         let table = shipped_table();
-        let whole = run_at(lattice, age, &world, &world, &table, u32::MAX);
-        let one = run_at(lattice, age, &world, &world, &table, 1);
+        let whole = run_at(lattice, age, world, world, &table, u32::MAX);
+        let one = run_at(lattice, age, world, world, &table, budgets[0]);
         assert_eq!(whole, one);
         let mut prep = HydroPrep::new(lattice, age);
         let len = lattice.len();
-        let cuts = [0, 7, len / 3, len / 3 + 1, len - 5, len];
         let blocks: Vec<NodeBlock> = std::thread::scope(|scope| {
             let handles: Vec<_> = cuts
                 .windows(2)
                 .map(|w| {
-                    let (lattice, world) = (&lattice, &world);
+                    let lattice = &lattice;
                     let range = w[0]..w[1];
                     scope.spawn(move || HydroPrep::sample_range(lattice, world, range))
                 })
@@ -3957,16 +3987,146 @@ mod tests {
         for block in blocks {
             prep.add_samples(block);
         }
-        while !prep.step(&world, &world, &table, 1000) {}
+        while !prep.step(world, world, &table, budgets[2]) {}
         assert_eq!(prep.finish(), whole);
-        // The fixture is not trivial at this size.
-        assert!(!whole.lakes.is_empty() && !whole.rivers.nodes().is_empty());
         let mut a = HydroPrep::new(lattice, age);
         let mut b = HydroPrep::new(lattice, age);
-        while !a.step(&world, &world, &table, u32::MAX) {}
-        while !b.step(&world, &world, &table, 3) {}
+        while !a.step(world, world, &table, u32::MAX) {}
+        while !b.step(world, world, &table, budgets[1]) {}
         assert_eq!(a.units_done(), b.units_done());
         assert!(a.units_done() >= u64::from(len));
+        whole
+    }
+
+    // ---- Any world of the same kinds: the universal checks as properties. ----
+
+    /// An island shape whose coast lies `c` km out, its radii in order.
+    fn any_shape(c: f64) -> impl proptest::strategy::Strategy<Value = Shape> {
+        use proptest::prelude::*;
+        let bowl = (
+            -50.0f64..1000.0,
+            0.0f64..0.4,
+            0.1f64..0.4,
+            10.0f64..1500.0,
+            0.0f64..0.1,
+            0.0f64..0.1,
+            0.0f64..50.0,
+        )
+            .prop_map(move |(floor_m, floor, wall, rise, ring, tilt, valleys)| {
+                let (floor_r, wall_r) = (floor * c, (floor + wall) * c);
+                Shape::Bowl {
+                    floor_m,
+                    floor_r,
+                    wall_r,
+                    spill_m: floor_m + rise,
+                    ring_r: wall_r + ring * c,
+                    coast_r: c,
+                    tilt,
+                    valleys,
+                }
+            });
+        let crater = (-0.3f64..0.3, 0.05f64..0.2, 0.0f64..500.0)
+            .prop_map(move |(north, radius, depth)| (north * c, radius * c, depth));
+        let dome = (
+            100.0f64..4000.0,
+            proptest::option::of(crater),
+            any::<bool>(),
+        )
+            .prop_map(move |(peak_m, crater, terrace)| Shape::Dome {
+                peak_m,
+                coast_r: c,
+                crater,
+                terrace,
+            });
+        let shelf = (
+            0.0f64..2000.0,
+            0.1f64..0.3,
+            50.0f64..1500.0,
+            0.2f64..0.5,
+            0.0f64..0.1,
+        )
+            .prop_map(move |(level_m, flat, rise, wall, notch)| Shape::Shelf {
+                level_m,
+                flat_r: flat * c,
+                rim_m: level_m + rise,
+                wall_r: (flat + wall) * c,
+                coast_r: c,
+                notch_km: notch * c,
+            });
+        let stairs = (0.0f64..5500.0, -0.1f64..0.1, 0.5f64..20.0, 0.5f64..0.95).prop_map(
+            move |(base_m, slope, step_m, top)| Shape::Stairs {
+                base_m,
+                slope,
+                step_m,
+                top_r: top * c,
+                coast_r: c,
+            },
+        );
+        prop_oneof![bowl, dome, shelf, stairs]
+    }
+
+    /// One to four islands of any shape, climate and ice cap, anywhere off the poles, with
+    /// or without data lakes and a coast-scaled climate, and no lake map.
+    fn any_world() -> impl proptest::strategy::Strategy<Value = World> {
+        use proptest::prelude::*;
+        let island = (-70.0f64..70.0, -180.0f64..180.0, 400.0f64..1500.0)
+            .prop_flat_map(|(lat, lon, c)| {
+                (
+                    Just(dir(lat, lon).0.normalize()),
+                    any_shape(c),
+                    0.0f32..2500.0,
+                    -15.0f32..30.0,
+                    prop_oneof![Just(0.0), 0.0..c],
+                )
+            })
+            .prop_map(|(centre, shape, precip_mm, temp_c, ice_r)| Island {
+                centre,
+                shape,
+                climate: Climate { precip_mm, temp_c },
+                ice_r,
+            });
+        (
+            proptest::collection::vec(island, 1..=4),
+            proptest::option::of(100.0f32..1000.0),
+            any::<bool>(),
+        )
+            .prop_map(|(islands, coast_scale, data_lakes)| World {
+                islands,
+                coast_scale,
+                data_lakes,
+                map: Vec::new(),
+            })
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::prelude::ProptestConfig::with_cases(16))]
+
+        /// Whatever the islands, the era and the lattice, every chain ends where a river may
+        /// (a closed-basin sink only at the present day), reaches carry flow over connected area,
+        /// beds never rise downstream, nothing flows or stands on ice, and the pass is the
+        /// same in any steps and sampled in any blocks.
+        #[test]
+        fn any_world_passes_the_universal_checks(
+            world in any_world(),
+            n in 40u32..90,
+            present in proptest::prelude::any::<bool>(),
+            budgets in [1u32..50, 1u32..50, 1u32..5000],
+            cuts in proptest::collection::vec(0.0f64..1.0, 0..4),
+        ) {
+            let age = if present { PRESENT } else { PAST };
+            let s = Shared::of(world, n, age);
+            chain_ends(&s, &s.h);
+            reaches_flow_and_connect(&s.h);
+            beds_never_rise(&s);
+            nothing_flows_or_stands_on_ice(&s);
+            let lattice = s.lattice();
+            let len = lattice.len();
+            let mut cuts: Vec<u32> = cuts.iter().map(|&f| (f * f64::from(len)) as u32).collect();
+            cuts.extend([0, len]);
+            cuts.sort_unstable();
+            let whole = same_for_steps_and_blocks(&s.world, lattice, age, budgets, &cuts);
+            proptest::prop_assert_eq!(whole, s.h);
+        }
     }
 
     /// Rivers and lakes Task 10, fix round 1: the river graph and the ocean bits are built

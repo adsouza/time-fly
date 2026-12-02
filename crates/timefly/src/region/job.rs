@@ -65,6 +65,100 @@ pub fn load_timed_out(started_s: f64, now_s: f64, bytes: Option<u64>) -> bool {
     now_s - started_s >= load_timeout_s(bytes)
 }
 
+// ---- The job's policy: pure decisions over what its systems gather each frame. ----
+
+/// A pending tile's load, as the tiles stage sees it this frame.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum TileLoad {
+    Loading,
+    Loaded,
+    Failed,
+}
+
+/// What the tiles stage does with a pending tile this frame.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum TileStep {
+    /// Leave it loading.
+    Wait,
+    /// Take it in: into the cache when it loaded; when it failed or timed out, as a gap the
+    /// region fills with globe-resolution data.
+    Take { timed_out: bool },
+    /// Fail the job: a neighbour that fell back would pop in at the swap with coarse
+    /// terrain, so a slow preload is a failed one, not a degraded one.
+    FailJob,
+}
+
+/// What the tiles stage does with a tile `bytes` long whose load started at `started_s`, at
+/// `now_s` ([`LoadClock`] seconds). A finished load is taken whatever the clock says.
+pub(crate) fn tile_step(
+    purpose: RequestPurpose,
+    load: TileLoad,
+    started_s: f64,
+    bytes: u64,
+    now_s: f64,
+) -> TileStep {
+    if load != TileLoad::Loading {
+        return TileStep::Take { timed_out: false };
+    }
+    if !load_timed_out(started_s, now_s, Some(bytes)) {
+        TileStep::Wait
+    } else if purpose == RequestPurpose::Neighbour {
+        TileStep::FailJob
+    } else {
+        TileStep::Take { timed_out: true }
+    }
+}
+
+/// What the climate stage does this frame.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum ClimateStep {
+    Wait,
+    /// Start the run with the climate in hand (the era's grids, or none needed).
+    Start,
+    /// Start the run with today's biomes: the grids took longer than the hold allows.
+    GiveUp,
+}
+
+/// What the climate stage, begun at `since_s` and allowed `max_s` ([`climate_wait_max_s`]),
+/// does at `now_s` when its climate is `ready` (in, or not needed) or not.
+pub(crate) fn climate_step(ready: bool, since_s: f64, max_s: f64, now_s: f64) -> ClimateStep {
+    if ready {
+        ClimateStep::Start
+    } else if now_s - since_s >= max_s {
+        ClimateStep::GiveUp
+    } else {
+        ClimateStep::Wait
+    }
+}
+
+/// What a finished run does with its region.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(crate) enum Finish {
+    /// Keep it in [`PendingRegion`] for a [`RegionSwapRequested`]: the region and the state
+    /// stay.
+    Stash,
+    /// Show it as the [`ActiveRegion`], announce it, and be in the region.
+    Show(Announce),
+}
+
+/// How a shown region is announced.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(crate) enum Announce {
+    /// [`RegionEntered`].
+    Entered,
+    /// [`RegionSnapshotChanged`] from the snapshot the job replaces.
+    Changed { from: YearsBp },
+}
+
+/// What a finished run for `purpose` does, replacing the shown snapshot `replaces` (if any).
+pub(crate) fn finish_step(purpose: RequestPurpose, replaces: Option<YearsBp>) -> Finish {
+    match (purpose, replaces) {
+        (RequestPurpose::Neighbour, _) => Finish::Stash,
+        (_, Some(from)) => Finish::Show(Announce::Changed { from }),
+        (_, None) => Finish::Show(Announce::Entered),
+    }
+}
+
 /// A load in flight: its handle and when it started ([`LoadClock`] seconds).
 struct Loading<A: Asset> {
     handle: Handle<A>,
@@ -782,23 +876,25 @@ pub(super) fn advance_tiles(
     let mut failure = None;
     pending.retain(|tile| {
         let state = server.load_state(&tile.handle);
-        let finished = matches!(state, LoadState::Loaded | LoadState::Failed(_));
-        let timed_out = !finished && load_timed_out(tile.started_s, now_s, Some(tile.bytes));
-        if !finished && !timed_out {
-            return true;
-        }
-        if timed_out && purpose == RequestPurpose::Neighbour {
-            // A region that falls back would pop in at the swap with coarse terrain: a slow
-            // preload is a failed one, not a degraded one.
-            failure = Some(RegionJobError::TileTimedOut {
-                path: tile.path.clone(),
-                timeout_s: load_timeout_s(Some(tile.bytes)),
-            });
-            return false;
-        }
-        if receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed) {
-            *fetched += 1;
-            *bytes += tile.bytes;
+        let load = match state {
+            LoadState::Loaded => TileLoad::Loaded,
+            LoadState::Failed(_) => TileLoad::Failed,
+            _ => TileLoad::Loading,
+        };
+        match tile_step(purpose, load, tile.started_s, tile.bytes, now_s) {
+            TileStep::Wait => return true,
+            TileStep::FailJob => {
+                failure = Some(RegionJobError::TileTimedOut {
+                    path: tile.path.clone(),
+                    timeout_s: load_timeout_s(Some(tile.bytes)),
+                });
+            }
+            TileStep::Take { timed_out } => {
+                if receive_tile(tile, state, timed_out, &mut grids, &mut cache, needed) {
+                    *fetched += 1;
+                    *bytes += tile.bytes;
+                }
+            }
         }
         false
     });
@@ -899,7 +995,7 @@ pub(super) fn advance_climate(
         return;
     };
     let now_s = clock.elapsed_s;
-    let climate = if keeps_today {
+    let ready = if keeps_today {
         // The shown region has today's biomes: so does its neighbour, whatever loaded since.
         debug!(
             age_years = spec.snapshot.0,
@@ -909,9 +1005,10 @@ pub(super) fn advance_climate(
     } else {
         gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s)
     };
-    let climate = match climate {
-        Some(climate) => climate,
-        None if now_s - *since_s >= *max_s => {
+    let climate = match climate_step(ready.is_some(), *since_s, *max_s, now_s) {
+        ClimateStep::Wait => return,
+        ClimateStep::Start => ready.flatten(),
+        ClimateStep::GiveUp => {
             gate.give_up(
                 wait,
                 &format!(
@@ -921,7 +1018,6 @@ pub(super) fn advance_climate(
             );
             None
         }
-        None => return,
     };
     debug!(
         age_years = spec.snapshot.0,
@@ -1030,14 +1126,17 @@ pub(super) fn poll_generation(
         frame: spec.frame(),
         grid: Arc::new(grid),
     };
-    if purpose == RequestPurpose::Neighbour {
-        // The neighbour waits for a `RegionSwapRequested`; the region and state stay.
-        pending.region = Some(region);
-        pending.fallback = *fallback;
-        pending.historical_biomes = *historical_biomes;
-    } else {
-        shown.0 = Some((spec, *historical_biomes));
-        commands.insert_resource(region);
+    let finish = finish_step(purpose, job.replaces);
+    match finish {
+        Finish::Stash => {
+            pending.region = Some(region);
+            pending.fallback = *fallback;
+            pending.historical_biomes = *historical_biomes;
+        }
+        Finish::Show(_) => {
+            shown.0 = Some((spec, *historical_biomes));
+            commands.insert_resource(region);
+        }
     }
     generated.write(RegionGenerated {
         spec,
@@ -1051,32 +1150,32 @@ pub(super) fn poll_generation(
         apron_uses_overview: *apron_uses_overview,
         historical_biomes: *historical_biomes,
     });
-    if purpose == RequestPurpose::Neighbour {
-        commands.remove_resource::<RegionJob>();
+    commands.remove_resource::<RegionJob>();
+    let Finish::Show(announce) = finish else {
         return;
-    }
-    match job.replaces {
-        Some(from) => {
+    };
+    match announce {
+        Announce::Changed { from } => {
             changed.write(RegionSnapshotChanged {
                 from,
                 to: spec.snapshot,
                 spec,
             });
         }
-        None => {
+        Announce::Entered => {
             entered.write(RegionEntered {
                 spec,
                 fallback: *fallback,
             });
         }
     }
-    commands.remove_resource::<RegionJob>();
     next.set_if_different(RegionState::InRegion);
 }
 
 #[cfg(test)]
 mod tests {
     use bevy::math::DVec3;
+    use proptest::prelude::*;
     use timefly_core::surface::{FrameMeta, FrameSource};
 
     use super::*;
@@ -1134,6 +1233,118 @@ mod tests {
         assert!(load_timed_out(0.0, 25.0, Some(12_400_000)));
         // A clock that went backwards (it cannot) never times out.
         assert!(!load_timed_out(30.0, 0.0, None));
+    }
+
+    fn any_purpose() -> impl Strategy<Value = RequestPurpose> {
+        prop_oneof![
+            Just(RequestPurpose::Enter),
+            Just(RequestPurpose::Snapshot),
+            Just(RequestPurpose::Neighbour),
+        ]
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(256))]
+
+        /// Over any frames, a tile stage's loads (any size, finishing at any time or never,
+        /// loaded or failed) are each taken the first frame after they finish or time out and
+        /// never before; once every limit has passed nothing is pending; and only a
+        /// neighbour's preload fails, and only on a load still running at its limit.
+        #[test]
+        fn a_tile_stage_settles_within_its_timeouts(
+            purpose in any_purpose(),
+            tiles in prop::collection::vec(
+                (0u64..30_000_000, prop::option::of((0.0f64..90.0, any::<bool>()))),
+                0..12,
+            ),
+            frames in prop::collection::vec(0.001f64..2.0, 1..300),
+            started_s in 0.0f64..1000.0,
+        ) {
+            let limit = |k: usize| load_timeout_s(Some(tiles[k].0));
+            let longest = (0..tiles.len()).map(limit).fold(0.0, f64::max);
+            let mut pending: Vec<usize> = (0..tiles.len()).collect();
+            let mut now_s = started_s;
+            for dt in frames {
+                now_s += dt;
+                let waited = now_s - started_s;
+                pending.retain(|&k| {
+                    let load = match tiles[k].1 {
+                        Some((at, true)) if waited >= at => TileLoad::Loaded,
+                        Some((at, false)) if waited >= at => TileLoad::Failed,
+                        _ => TileLoad::Loading,
+                    };
+                    let step = tile_step(purpose, load, started_s, tiles[k].0, now_s);
+                    let late = load == TileLoad::Loading && waited >= limit(k);
+                    match step {
+                        TileStep::Wait => assert!(load == TileLoad::Loading && !late),
+                        TileStep::Take { timed_out } => {
+                            assert_eq!(timed_out, load == TileLoad::Loading);
+                            assert!(!timed_out || (late && purpose != RequestPurpose::Neighbour));
+                        }
+                        TileStep::FailJob => {
+                            assert!(late && purpose == RequestPurpose::Neighbour);
+                        }
+                    }
+                    step == TileStep::Wait
+                });
+                if waited >= longest {
+                    prop_assert!(pending.is_empty(), "{:?} pending at {}", pending, waited);
+                }
+            }
+        }
+
+        /// Over any frames, the climate stage starts the first frame its climate is in, gives
+        /// up the first frame its wait reaches the hold's remainder, and waits otherwise; the
+        /// pass's wait, the climate's and the expected generation never exceed the hold.
+        #[test]
+        fn the_climate_stage_waits_no_longer_than_the_hold_leaves(
+            since_s in 0.0f64..1000.0,
+            hydro_wait_s in 0.0f64..60.0,
+            ready_after in prop::option::of(0.0f64..60.0),
+            frames in prop::collection::vec(0.001f64..1.0, 1..200),
+        ) {
+            let max_s = climate_wait_max_s(hydro_wait_s);
+            prop_assert!(max_s >= 0.0);
+            if max_s > 0.0 {
+                let total = hydro_wait_s + max_s + f64::from(EXPECTED_GEN_S);
+                prop_assert!((total - f64::from(HOLD_MAX_S)).abs() < 1e-9, "{}", total);
+            }
+            let mut now_s = since_s;
+            for dt in frames {
+                now_s += dt;
+                let waited = now_s - since_s;
+                let ready = ready_after.is_some_and(|r| waited >= r);
+                match climate_step(ready, since_s, max_s, now_s) {
+                    ClimateStep::Wait => prop_assert!(!ready && waited < max_s),
+                    ClimateStep::Start => {
+                        prop_assert!(ready);
+                        break;
+                    }
+                    ClimateStep::GiveUp => {
+                        prop_assert!(!ready && waited >= max_s);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// A neighbour's region always waits for its swap and is never announced; any other
+        /// is shown, as a snapshot change from the snapshot it replaces or as an entry.
+        #[test]
+        fn only_a_shown_request_shows_its_region(
+            purpose in any_purpose(),
+            replaces in prop::option::of(0.0f64..1e9),
+        ) {
+            let replaces = replaces.map(YearsBp);
+            let finish = finish_step(purpose, replaces);
+            prop_assert_eq!(finish == Finish::Stash, purpose == RequestPurpose::Neighbour);
+            if let Finish::Show(announce) = finish {
+                match announce {
+                    Announce::Changed { from } => prop_assert_eq!(Some(from), replaces),
+                    Announce::Entered => prop_assert_eq!(replaces, None),
+                }
+            }
+        }
     }
 
     #[test]

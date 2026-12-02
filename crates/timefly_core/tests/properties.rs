@@ -19,7 +19,7 @@ use timefly_core::geo::{
 };
 use timefly_core::geodynamics::{
     CrustModel, CrustModelError, CrustPos, FootprintEntry, PlateFootprints, PlateId, PlateIndex,
-    RotationTable, interval_accepts,
+    ResolvedPosition, RotationTable, interval_accepts,
 };
 use timefly_core::globe::{
     RenderedSurface, blend_endpoints_m, displacement_km, endpoint_weights, relative_rotation,
@@ -544,6 +544,67 @@ proptest! {
             // The slerp lies on the arc: its angles to both ends add up to the arc.
             let (to_a, to_b, arc) = (q.angle_between(qa), q.angle_between(qb), qa.angle_between(qb));
             prop_assert!((to_a + to_b - arc).abs() < 2e-3, "{to_a} + {to_b} vs {arc}");
+        }
+    }
+}
+
+/// One plate covering the whole sphere for all time, turned by `quats` at `times`.
+fn one_plate_everywhere(id: u32, times: Vec<f64>, quats: &[DQuat]) -> CrustModel {
+    let rotations = RotationTable {
+        plate_ids: vec![PlateId(id)],
+        quats: (0..times.len())
+            .map(|t| quats[t % quats.len()].as_quat().normalize().to_array())
+            .collect(),
+        valid: vec![true; times.len()],
+        times_myr: times,
+    };
+    let entry = FootprintEntry {
+        plate_index: PlateIndex(0),
+        younger_myr: 0.0,
+        older_myr: 540.0,
+    };
+    let footprints = PlateFootprints {
+        cube_size: 1,
+        offsets: (0..=6).collect(),
+        entries: vec![entry; 6],
+    };
+    CrustModel::new(rotations, footprints).expect("a valid one-plate model")
+}
+
+proptest! {
+    /// A crust position carried to an era's frame resolves back to itself, on the same plate,
+    /// at any age the rotation table covers, in both the era's and the present globe's frame
+    /// (the example `forward_and_inverse_round_trip_including_the_antimeridian` pins five points).
+    #[test]
+    fn crust_positions_round_trip_through_the_era_frame(
+        id in 1u32..1_000,
+        times in ascending_ages(6),
+        quats in prop::collection::vec(unit_quat(), 1..4),
+        lat in -89.0f64..89.0,
+        lon in prop_oneof![-180.0f64..=180.0, Just(180.0), Just(-180.0), Just(0.0)],
+        at in 0.0f64..=1.0,
+    ) {
+        let age = at * times[times.len() - 1];
+        let m = one_plate_everywhere(id, times, &quats);
+        let pos = CrustPos::new(PlateId(id), lat, lon);
+        let want = latlon_to_geo(pos.lat_deg, pos.lon_deg).0;
+        for recent in [false, true] {
+            let era = if recent { m.forward_recent(pos, age) } else { m.forward(pos, age) };
+            let era = era.expect("a covered position");
+            let back = if recent {
+                m.resolve_recent(era, age, |_| None)
+            } else {
+                m.resolve(era, age, |_| None)
+            };
+            match back {
+                ResolvedPosition::Tracked(back) => {
+                    prop_assert_eq!(back.plate_id, PlateId(id));
+                    prop_assert!(back.lon_deg > -180.0 && back.lon_deg <= 180.0);
+                    let err = (latlon_to_geo(back.lat_deg, back.lon_deg).0 - want).length();
+                    prop_assert!(err < 1e-5, "({lat}, {lon}) at {age}: error {err}");
+                }
+                other => prop_assert!(false, "({lat}, {lon}) at {age}: {other:?}"),
+            }
         }
     }
 }

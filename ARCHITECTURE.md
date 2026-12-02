@@ -64,7 +64,9 @@ These come from the design spec (§19 and §20) and are followed throughout:
   `hydrology::levels::shipped_lake_levels` parses the same shipped bytes once, independently
   of the clock, caller and order of queries.
 - **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,
-  which updates the age and emits one `TimeChanged` in the same system call. Readers such
+  which updates the age and emits one `TimeChanged` in the same system call. Likewise every
+  placement of the fly (a jump, not flight) goes through `FlyPlacer`, which records it in
+  `FlyPlacements` in the same call, so the speed HUD skips the jump. Readers such
   as the slider use `GlobeTime` directly. A separate read model serves a different question:
   the speed HUD reads `MeasuredSpeeds`, derived from successive flight samples so that it
   shows actual motion during strafing, scrolling and automatic flight.
@@ -257,6 +259,11 @@ hydrology availability. `HydroPassFinished` records whether the pass used Beyer 
 
 The result is inserted as an `ActiveRegion` and the state enters `RegionState::InRegion`.
 
+The job's policy is pure and sits at the top of `region/job.rs`: `tile_step` (wait for a tile,
+take it in, or fail a neighbour's preload on a timeout), `climate_step` (start, or give up after
+what the hop's hold leaves) and `finish_step` (stash a neighbour, or show and announce the
+region). The stage systems gather load states and clock times and apply the step.
+
 In the core, generation follows "coarse truth, amplified":
 
 - `worldgen::coarse` samples the real data. That is ETOPO plus the ICE-6G change for recent eras,
@@ -265,6 +272,9 @@ In the core, generation follows "coarse truth, amplified":
   so detail never raises land where the data says ocean.
 - `worldgen::generate::rivers` and `water` carve the era's rivers and lakes into the terrain.
 - `worldgen::generate::ecology` and `worldgen::biome` produce the biome, palette and ecology fields.
+- `worldgen::grid` holds what generation produces (`RegionGrid`, its fields and their byte
+  layouts). Readers such as `terrain` and `vegetation` depend on it, not on the generator, so
+  the generator can use `terrain`'s drawn-surface rules without a module cycle.
 
 `timefly_core::hydrology` is the continental water pass: priority-flood routing on a global cube
 lattice, runoff from climate, lakes by water balance, and a river graph. It is resumable, so the

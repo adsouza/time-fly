@@ -13,8 +13,8 @@ use bevy_math::{DVec2, DVec3};
 use super::blended_water;
 use crate::geo::RenderDir;
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
-use crate::worldgen::generate::RegionGrid;
-use crate::worldgen::generate::water::Boulder;
+use crate::worldgen::grid::Boulder;
+use crate::worldgen::grid::RegionGrid;
 
 /// A foam collar's footprint, in its boulder's radii (Task 11c fix rounds 4 and 5; the
 /// collar shader clips its foam at the drawn water, so this bounds its shape and quad): a ring this far

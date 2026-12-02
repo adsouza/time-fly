@@ -38,12 +38,9 @@ pub const BIOME_ORDER: [BiomeClass; 12] = [
     BiomeClass::Alpine,
 ];
 
-/// Annual precipitation (BIO12) and annual mean temperature (BIO1) at a node.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Climate {
-    pub precip_mm: f32,
-    pub temp_c: f32,
-}
+/// Annual precipitation and mean temperature. Defined beside the biome rules that classify it,
+/// so that `worldgen::biome` does not depend on this module.
+pub use crate::worldgen::biome::Climate;
 
 /// The owner's tuning table. Breakpoint lists are `(°C, mm/yr)`, ascending in temperature,
 /// linear between breakpoints and clamped at the ends.
@@ -168,7 +165,7 @@ impl ClimateTable {
         if f64::from(q) < super::params::RIVER_MIN_DISCHARGE_M3S || length_m <= 0.0 {
             return 0.0;
         }
-        let width = f64::from(crate::worldgen::generate::rivers::hydraulic_geometry(q).0);
+        let width = f64::from(super::hydraulic_geometry(q).0);
         let [dry, wet] = FLOODPLAIN_RAIN_MM;
         let rain = ((f64::from(c.precip_mm) - dry) / (wet - dry)).clamp(0.0, 1.0);
         let flat = (1.0 - fall_m.abs() / (length_m * FLOODPLAIN_MAX_SLOPE)).clamp(0.0, 1.0);

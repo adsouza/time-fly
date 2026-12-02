@@ -54,8 +54,8 @@ use crate::vegetation::params::{
 };
 use crate::worldgen::biome::{BiomeClass, effective_biome, vegetation_era};
 use crate::worldgen::frame::EARTH_RADIUS_M;
-use crate::worldgen::generate::RegionGrid;
-use crate::worldgen::generate::ecology::{ECOLOGY_CONTINENT, ECOLOGY_ROUGHNESS};
+use crate::worldgen::grid::RegionGrid;
+use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_ROUGHNESS};
 use crate::worldgen::noise::hash3;
 
 use super::DRAWN_WATER_M;

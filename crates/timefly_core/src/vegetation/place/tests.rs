@@ -13,8 +13,8 @@ use crate::vegetation::lattice::{TileRect, lattice_cells};
 use crate::vegetation::params::tree_per_ha;
 use crate::worldgen::frame::RegionFrame;
 use crate::worldgen::generate::ecology::ecology_pass;
-use crate::worldgen::generate::water::encode_river;
 use crate::worldgen::generate::{RegionGenerator, RegionSpec};
+use crate::worldgen::grid::encode_river;
 use crate::worldgen::testkit::{FnField, RiverChain, dir, river_hydro};
 use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
@@ -347,8 +347,7 @@ fn trees_leave_height_dependent_clearance_at_both_river_banks() {
     let wet = field_of(modern_water_grid());
     let mut dry_grid = water_grid(YearsBp(0.0));
     for f in [&mut dry_grid.inner, &mut dry_grid.apron] {
-        f.river_mut()
-            .fill(crate::worldgen::generate::water::RIVER_NONE);
+        f.river_mut().fill(crate::worldgen::grid::RIVER_NONE);
         f.water_level_m_mut().fill(0.0);
     }
     let dry = field_of(&dry_grid);

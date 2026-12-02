@@ -11,9 +11,9 @@ use crate::vegetation::place::tests::{field_of, grid_with, in_drawn_water, tile}
 use crate::vegetation::place::{Plant, PlantField, place_tile};
 use crate::worldgen::biome::BiomeClass;
 use crate::worldgen::frame::RegionFrame;
-use crate::worldgen::generate::RegionGrid;
 use crate::worldgen::generate::ecology::ecology_pass;
-use crate::worldgen::generate::water::{Boulder, encode_river};
+use crate::worldgen::grid::RegionGrid;
+use crate::worldgen::grid::{Boulder, encode_river};
 use crate::worldgen::testkit::dir;
 
 const B: SizeClass = SizeClass::Boulder;

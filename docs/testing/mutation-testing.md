@@ -16,6 +16,18 @@ notice if that code were wrong. Property tests are the main way to close the gap
 The cube and geo properties are the same on both sides, because the Rust runtime and the Python
 bake must agree on those conventions.
 
+Module properties live next to the code, in a `proptest!` block of its tests. Among them:
+
+- **Synthetic worlds:** the hydrology pass's universal checks run over one to four random
+  islands of any shape, climate and ice cap (`hydrology::pass`), and region generation's
+  determinism, chunking, block assembly, stepping and overlap agreement over random centres,
+  deep eras, seeds and terrain (`worldgen::generate::tests`). The fixed fixtures keep their
+  hazard-specific assertions.
+- **Camera and climate rules:** the chase distance, pose, drag range and terrain lift
+  (`flight::chase`), and the snowline and era biome (`worldgen::biome`).
+- **Shell policy:** the region job's tile, climate and finish steps over random frames
+  (`region::job`), the launch arguments (`args`) and the speed meter (`ui::measured_speed`).
+
 When a property fails, proptest prints a minimal failing input. Keep it as a named example test
 next to the code, as `format_years_bp` does for 42,498,528.9 years. Its first property run found
 that age labelled "43 million years ago", because it was rounded twice.
@@ -45,9 +57,47 @@ Score is caught (timeouts included) divided by caught plus missed.
 - **A new survivor:** add a property or example test that kills it. Exclude it only when no input
   can tell the mutant apart from the original, and write down why.
 
+The core has since grown to 11,160 mutants (2026-12-02). At about 2 minutes each (a core
+rebuild and the whole suite) that is about two weeks on 4 vCPUs, so the full run now goes
+through the `mutants` workflow (`.github/workflows/mutants.yml`). Start it from the Actions tab
+with **Run workflow**. It splits the mutants into 80 shards by default; they take about 3 hours
+each, 20 at a time on GitHub's free runners for a public repo, so about 12 hours in all. The
+`summary` job puts the counts, the score and every missed mutant on the run page, and each
+shard's `mutants.out` is an artifact.
+
 The shell crate (`timefly`, 1,405 mutants) isn't run routinely. Each mutant relinks Bevy, so a full
 run takes hours. Its pure modules (`args`, `diagnostics/session`, `bench` decisions) are the best
 candidates for a targeted run with `--file`.
+
+## Focused run on the new properties (December 2)
+
+Ahead of the full run (above), this run covered the functions whose example sweeps became
+properties, with each module's own tests only (a lower bound on what the whole suite
+catches), in the `mutants` profile:
+
+```bash
+cargo mutants -p timefly_core --profile mutants -j 3 \
+  -f crates/timefly_core/src/flight/chase.rs \
+  -F 'in (chase_distance_m|chase_pose_at|globe_look_offset_range|lift_above_ground|fly_scale|region_fly_scale|globe_chase_pose)\b' \
+  -- --lib flight::
+cargo mutants -p timefly_core --profile mutants -j 3 \
+  -f crates/timefly_core/src/worldgen/biome.rs \
+  -F 'in (snowline_with_raise_m|snowline_raise_m|era_biome)\b' \
+  -- --lib worldgen::biome
+```
+
+| Run (2026-12-02, 4-core cloud machine) | Caught | Missed | Excluded as equivalent | Score |
+|---|---|---|---|---|
+| Chase, first properties | 99 | 30 | 0 | 76.7% |
+| Chase, strengthened properties | 111 | 0 | 18 | 100% |
+| Snowline and era biome | 30 | 0 | 0 | 100% |
+
+Each run took 3 to 6 minutes. Twelve of the first chase run's 30 survivors were real gaps: the
+drag's ends were checked for order, not for meeting their limits; the lift was not checked to
+keep its range over level ground or with the target off the origin; and the final rise was never
+reached. Two new properties and two stronger ones now cover those. The 18 equivalent mutants are
+listed in `.cargo/mutants.toml`. Fifteen of them show that the globe drag's camera-distance cap
+never binds with today's constants, because the steepest-look limit always binds first.
 
 ## Pre-M5 focused mutations (December 1)
 
