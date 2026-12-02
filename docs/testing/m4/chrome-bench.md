@@ -292,3 +292,6 @@ Handover items from the final verification pass (Task 14), all the owner's:
    "Reconstructing the world as it was …" line appears on the web's dive and hop holds, and how long
    the holds feel. It is not gated.
 4. **The manual checks** are in `manual-checks.md`.
+5. **Run the ignored GPU tests on the Mac** for the commit being merged. Use
+   `cargo test --locked -p timefly --test globe_fixture --test region_gpu -- --ignored --test-threads=1`
+   and record each test binary's pass and failure counts alongside the commit.
