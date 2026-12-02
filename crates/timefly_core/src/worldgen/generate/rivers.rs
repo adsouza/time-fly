@@ -809,6 +809,7 @@ enum CorridorNext {
 enum Phase {
     Relax(usize),
     Corridor(usize, u32),
+    Bends(usize),
     Points(usize, u32),
     Done,
 }
@@ -1090,7 +1091,7 @@ impl<'a> RiverBuilder<'a> {
                 }
                 Phase::Corridor(s, k) => {
                     if s == self.segs.len() {
-                        self.phase = Phase::Points(0, 0);
+                        self.phase = Phase::Bends(0);
                         continue;
                     }
                     let (next, extra) = self.corridor_step(s, k, floor_at);
@@ -1100,6 +1101,14 @@ impl<'a> RiverBuilder<'a> {
                         CorridorNext::Restart => Phase::Corridor(s, 0),
                         CorridorNext::Done => Phase::Corridor(s + 1, 0),
                     };
+                }
+                Phase::Bends(s) => {
+                    if s == self.segs.len() {
+                        self.phase = Phase::Points(0, 0);
+                        continue;
+                    }
+                    used = used.saturating_add(self.round_bends(s, floor_at));
+                    self.phase = Phase::Bends(s + 1);
                 }
                 Phase::Points(r, k) => {
                     if r == self.reach.len() {
@@ -1268,6 +1277,62 @@ impl<'a> RiverBuilder<'a> {
         seg.tau = tau;
         seg.raw = Vec::new();
         (CorridorNext::Done, extra)
+    }
+
+    /// Round angular turns before carving. Leave the common node and the
+    /// first downstream sample fixed so every tributary meets the same bank.
+    fn round_bends(&mut self, s: usize, floor_at: &impl Fn(RenderDir) -> f64) -> u32 {
+        let seg = &self.segs[s];
+        let end = seg.k_max as usize;
+        if end < 5 {
+            return 1;
+        }
+        let exit = seg.points[end];
+        let outgoing = seg
+            .down_seg
+            .and_then(|d| tangent_toward(exit, self.segs[d].points[1]));
+        let previous = seg.points.clone();
+        let seg = &mut self.segs[s];
+        let chord = |a: DVec3, b: DVec3| (a - b).length();
+        for k in 2..end {
+            let p = previous[k];
+            let from = previous[k - 1];
+            let to = previous[k + 1];
+            let incoming = (p - from).normalize_or_zero();
+            let onward = (to - p).normalize_or_zero();
+            let mut candidate = p;
+            if incoming.dot(onward) < 0.82 {
+                // Trim both legs equally when the adjacent samples are uneven.
+                candidate += (onward - incoming) * 0.22 * chord(p, from).min(chord(p, to));
+            }
+            if k + 3 >= end
+                && let Some(direction) = outgoing
+            {
+                let last = (exit - previous[end - 1]).normalize_or_zero();
+                let alignment = last.dot(direction);
+                if (-0.8..0.94).contains(&alignment) {
+                    let t = 1.0 - (end - k) as f64 / 4.0;
+                    candidate -=
+                        (direction - last) * chord(exit, previous[end - 4]) * t * t * (1.0 - t);
+                }
+            }
+            if candidate == p {
+                continue;
+            }
+            candidate = candidate.normalize();
+            let z = clean(floor_at(RenderDir(candidate)));
+            // A rounded bank must still run in the measured valley. Avoid
+            // undoing the least-cost reroute by cutting across a higher ridge.
+            if z <= seg.floor[k] + 2.0 {
+                seg.points[k] = candidate;
+                seg.floor[k] = z;
+                seg.tau[k] = z.max(
+                    self.path
+                        .pass_bed(seg.river, seg.m_at(k as u32) - INCISION_WINDOW_M),
+                );
+            }
+        }
+        seg.k_max
     }
 
     /// The smallest τ over the sub-points in the window of the point at `m_x` on segment `s`.
@@ -3708,7 +3773,7 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert_eq!(
                 (tree_hash, pass_hash),
-                (0xc2b6_1e2d_10b7_4e4a, 0x7b9e_5dc1_4b61_7a35)
+                (0x4ce3_9ea2_687d_4b28, 0xbd51_655e_1b6b_5e18)
             );
         } else {
             assert_eq!(

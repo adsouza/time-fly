@@ -370,3 +370,20 @@ surveyed land spans. Both use the same HydroLAKES surface levels.
 | [Kujukuri, Kanto](defects/coast-kanto.jpg), 35.70° N, 140.65° E, 18 km | The blocky patches of sea-level water just inland of the Pacific beach disappear. |
 | [New Orleans](defects/coast-louisiana.jpg), 29.87° N, 90.09° W, 9.5 km | The foreground is dry land around the Mississippi. Lake Pontchartrain retains a continuous near shore. |
 | [Rhine delta](defects/coast-rhine.jpg), 51.84° N, 4.78° E, 9 km | The river ribbon can be followed through the drained polders south of Rotterdam. |
+
+## Rounded river bends
+
+The region now trims the inside of sharp polyline turns and eases an incoming
+reach into the next reach's direction. The surveyed join stays in place. Each
+adjusted sample must stay within 2 m of the original valley floor in elevation.
+The change applies before river incision and water packing.
+
+| Site | Measured change at the bend | Metal captures, before above and after below |
+| --- | --- | --- |
+| Verde, 33.9885° N, 111.7171° W | 105° to 79°. The channel still follows the steep-sided valley. | [Verde, 3,500 m AGL](defects/rounded-verde.jpg) |
+| Indus tributary, 32.6053° N, 75.9016° E | 66° to 48° at the sharpest sampled corner within 6 km of the original 150 m tour. | [Indus tributary, 1,000 m AGL](defects/rounded-indus-bend.jpg) |
+
+Angles are the changes of direction between consecutive segments of the 500 m
+refined centreline. The camera settings and terrain match within each pair.
+The live chase camera, water and foliage can vary between frames. The slow-water
+tint remains a preference for sitting 2.
