@@ -11,6 +11,8 @@
 pub mod climate;
 pub(crate) mod coastmask;
 pub mod compare;
+mod delta;
+mod floodplain;
 mod graph;
 pub mod lakemap;
 mod lakes;

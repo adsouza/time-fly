@@ -235,6 +235,7 @@ pub(super) fn after_loss(q: f32, demand: f32, evaporated: &mut f64) -> f32 {
 /// Discharge (m³/s) and drainage area (km²) per node, resumable: [`Accumulation::init_step`]
 /// until it returns true, then [`Accumulation::walk_step`] until it returns true.
 pub(crate) struct Accumulation {
+    pub deltas: super::delta::Deltas,
     pub q: Vec<f32>,
     pub area_km2: Vec<f32>,
     pub lakes: Vec<Lake>,
@@ -629,6 +630,7 @@ impl Accumulation {
     /// count when there are none.
     pub fn new(len: u32, first_flat: u32) -> Self {
         Self {
+            deltas: Default::default(),
             first_flat,
             levels: Vec::new(),
             endorheic: Vec::new(),
@@ -679,7 +681,7 @@ impl Accumulation {
     }
 
     /// The mapped lake at `node`, if the map holds it.
-    fn mapped_at(&self, node: u32) -> Option<MappedLake> {
+    pub(super) fn mapped_at(&self, node: u32) -> Option<MappedLake> {
         self.mapped
             .binary_search_by_key(&node, |&(n, _)| n)
             .ok()
@@ -687,7 +689,8 @@ impl Accumulation {
     }
 
     pub fn working_bytes(&self) -> usize {
-        12 * self.mapped.capacity()
+        self.deltas.order_bytes()
+            + 12 * self.mapped.capacity()
             + self
                 .own
                 .as_ref()
@@ -741,7 +744,10 @@ impl Accumulation {
         data_lakes: bool,
         budget: u32,
     ) -> (bool, u32) {
-        let mut used = 0;
+        let (ordered, mut used) = self.deltas.order_step(g, routed, budget);
+        if !ordered || used == budget {
+            return (false, used);
+        }
         let len = routed.order.len() as u32;
         while used < budget && (self.next_walk < len || self.gathering.is_some()) {
             if let Some(mut inputs) = self.gathering.take() {
@@ -771,9 +777,18 @@ impl Accumulation {
                         &mut self.evaporated_m3s,
                     );
                 }
-                if let Some(j) = to.filter(|&j| !routed.ocean[j as usize]) {
-                    self.q[j as usize] += self.q[i as usize];
-                    self.area_km2[j as usize] += self.area_km2[i as usize];
+                if let Some(j) = to {
+                    let mut main = (self.q[i as usize], self.area_km2[i as usize]);
+                    if !self.present && !self.deltas.forks.is_empty() {
+                        main = self.deltas.distribute(i, main.0, main.1, |arm, q, a| {
+                            self.q[arm as usize] += q;
+                            self.area_km2[arm as usize] += a;
+                        });
+                    }
+                    if !routed.ocean[j as usize] {
+                        self.q[j as usize] += main.0;
+                        self.area_km2[j as usize] += main.1;
+                    }
                 }
             } else if routed.basins[b as usize].exit == i {
                 let m = routed.basins[b as usize].nodes.len();
@@ -800,6 +815,7 @@ impl Accumulation {
             Some(t) => t,
             None => {
                 let (q, area) = self.own.take().expect("init_step kept the own runoff");
+                self.deltas.connect(g, routed);
                 Box::new(Today::new(q, area))
             }
         };

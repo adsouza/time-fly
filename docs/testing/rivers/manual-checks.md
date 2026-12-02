@@ -193,13 +193,8 @@ patches along the west shore, a strip of texel-sized bare ground) and
 
 - [ ] The Volga reaches the Caspian (the reality check: it passes 3.8 km from Volgograd and ends
       in the Caspian 70 km from its cited mouth).
-- [ ] Note how the delta reads: in `render-volga-delta-down.jpg` (20 km, 45° down) the lower
-      Volga is **one dark channel, not a fan of distributaries**; it has a short straight stub
-      on its east bank and a T-shaped blob near the frame's edge. `render-volga-south.jpg`
-      (from over the Caspian at `45.3,48.6,0`, 30 km, looking north) shows the same: one
-      channel winding into the Caspian, no delta fan; the coast to its east is pink-beige flats.
-      The real delta is hundreds of distributaries over about 100 km. Acceptable / needs work:
-      ______
+- [ ] Inspect the width and join of the western Volga and the Buzan. The [offtake capture](defects/volga-buzan.jpg) shows the split from 18 km AGL. The hydrology check follows the two arms to different Caspian entry cells.
+- [ ] Compare with the earlier [single-channel view](render-volga-delta-down.jpg). Decide at sitting 2 whether the two major arms read clearly at flight altitude.
 
 ### 13. Sri Lanka (you saw odd rivers here)
 

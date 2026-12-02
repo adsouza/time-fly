@@ -224,6 +224,11 @@ impl Today {
                     }
                     let n = self.next[self.i as usize];
                     if n != NONE {
+                        if let Some(arms) = acc.deltas.forks.get(&self.i) {
+                            for arm in arms {
+                                self.indeg[arm.to as usize] += 1;
+                            }
+                        }
                         self.indeg[n as usize] += 1;
                     }
                     self.i += 1;
@@ -245,7 +250,7 @@ impl Today {
                         self.phase = Phase::Done;
                         continue;
                     };
-                    self.flow(routed, v, loss);
+                    self.flow(&mut acc.deltas, routed, v, loss);
                 }
                 Phase::Done => unreachable!("checked above"),
             }
@@ -467,7 +472,13 @@ impl Today {
     }
 
     /// Passes node `v`'s water on (its outflow, at an outlet).
-    fn flow(&mut self, routed: &Routed, v: u32, loss: &ReachLoss) {
+    fn flow(
+        &mut self,
+        deltas: &mut super::delta::Deltas,
+        routed: &Routed,
+        v: u32,
+        loss: &ReachLoss,
+    ) {
         let vi = v as usize;
         let n = self.next[vi];
         let unit = self
@@ -490,9 +501,7 @@ impl Today {
             None => {
                 if n == NONE {
                     self.evaporated_m3s += f64::from(self.q[vi]);
-                } else if f64::from(self.q[vi]) >= super::params::RIVER_MIN_DISCHARGE_M3S
-                    && self.water_nodes.binary_search(&v).is_err()
-                {
+                } else if self.q[vi] > 0.0 && self.water_nodes.binary_search(&v).is_err() {
                     let q = self.q[vi];
                     self.q[vi] = after_loss(
                         q,
@@ -506,15 +515,20 @@ impl Today {
         if n == NONE {
             return;
         }
-        let ni = n as usize;
-        if !routed.ocean[ni] {
-            self.q[ni] += pass;
-            self.area_km2[ni] += self.area_km2[vi];
-        }
-        self.indeg[ni] -= 1;
-        if self.indeg[ni] == 0 && !routed.ocean[ni] {
-            self.queue.push_back(n);
-        }
+        let area = self.area_km2[vi];
+        let mut deliver = |to: u32, flow: f32, area: f32| {
+            let ni = to as usize;
+            if !routed.ocean[ni] {
+                self.q[ni] += flow;
+                self.area_km2[ni] += area;
+            }
+            self.indeg[ni] -= 1;
+            if self.indeg[ni] == 0 && !routed.ocean[ni] {
+                self.queue.push_back(to);
+            }
+        };
+        let (main, area) = deltas.distribute(v, pass, area, &mut deliver);
+        deliver(n, main, area);
     }
 
     /// Writes the discharge, the evaporation and the lakes back.

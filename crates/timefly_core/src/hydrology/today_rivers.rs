@@ -974,6 +974,7 @@ pub(crate) enum TodayTable {
 /// gathered ([`BurntNodes`]) while the elevation stays the era's own, then every burnt node is
 /// lowered ([`TODAY_RIVER_BURN_M`] below its level, never across sea level).
 pub(crate) struct TodayBurn {
+    present: bool,
     reader: TodayRiverReader<'static>,
     /// The next of [`TodayTable::Given`]'s courses.
     next: usize,
@@ -1055,9 +1056,10 @@ const LEVEL_UNITS: u32 = 2;
 
 impl TodayBurn {
     /// The burn, with the level table's lakes by map id ([`table_surfaces`]).
-    pub(crate) fn new(table: Vec<(u16, f32)>) -> Self {
+    pub(crate) fn new(table: Vec<(u16, f32)>, present: bool) -> Self {
         Self {
             table,
+            present,
             reader: TodayRiverReader::new(TODAY_RIVERS_JSON),
             next: 0,
             course: None,
@@ -1170,8 +1172,17 @@ impl TodayBurn {
                 }
             };
             match river {
-                Some(river) => {
+                Some(mut river) => {
                     used += course_read_units(&river);
+                    // Retain the Bhagirathi downstream of the feeder junction.
+                    if !self.present
+                        && river.name == "Ganges"
+                        && river.points.first() == Some(&(24.806, 87.938))
+                        && let Some(junction) =
+                            river.points.iter().position(|p| *p == (24.516, 88.057))
+                    {
+                        river.points.drain(..junction);
+                    }
                     let (lat, lon) = river.points[0];
                     let start = source
                         .mapped(geo_to_render(latlon_to_geo(lat, lon)))

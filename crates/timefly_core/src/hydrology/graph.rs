@@ -8,7 +8,7 @@
 //!
 //! [`RIVER_MIN_DISCHARGE_M3S`]: super::params::RIVER_MIN_DISCHARGE_M3S
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 use bevy_math::DVec3;
 
@@ -92,10 +92,11 @@ impl RiverGraph {
 
     /// The river node at a lattice node, if it carries one.
     pub fn index_of(&self, lattice_node: u32) -> Option<u32> {
+        let i = self.nodes.partition_point(|n| n.node < lattice_node);
         self.nodes
-            .binary_search_by_key(&lattice_node, |n| n.node)
-            .ok()
-            .map(|k| k as u32)
+            .get(i)
+            .filter(|n| n.node == lattice_node)
+            .map(|_| i as u32)
     }
 
     /// The river nodes draining into river node `i`, ascending.
@@ -176,6 +177,9 @@ enum BuildPhase {
 /// once. A node, a link, a prefix entry or a bucket is a unit; a bucket's cap costs its items
 /// as well. The work and its order are [`RiverGraph::build`]'s, so the graph is the same.
 pub(crate) struct GraphBuild {
+    // Consecutive edges at one physical head. The first is its primary channel.
+    side: BTreeMap<usize, (Down, f32, f32)>,
+    diverted: BTreeMap<usize, (f32, f32)>,
     river_nodes: Vec<u32>,
     phase: BuildPhase,
     next: usize,
@@ -191,9 +195,26 @@ pub(crate) struct GraphBuild {
     bucket_caps: Vec<[f64; 4]>,
 }
 
+/// In addition to the primary receiver, the canonical vertex feeds the
+/// colocated outgoing arms at the same bed elevation.
+fn outgoing(ids: &[u32], k: usize, down: Down) -> impl Iterator<Item = u32> + '_ {
+    let primary = match down {
+        Down::River(t) => Some(t),
+        _ => None,
+    };
+    let head = ids[k];
+    let canonical = k == 0 || ids[k - 1] != head;
+    let sides = (k + 1..ids.len())
+        .take_while(move |&j| canonical && ids[j] == head)
+        .map(|j| j as u32);
+    primary.into_iter().chain(sides)
+}
+
 impl GraphBuild {
     pub(crate) fn new(river_nodes: Vec<u32>) -> GraphBuild {
         GraphBuild {
+            side: Default::default(),
+            diverted: Default::default(),
             nodes: Vec::with_capacity(river_nodes.len()),
             river_nodes,
             phase: BuildPhase::Nodes,
@@ -208,6 +229,40 @@ impl GraphBuild {
             bucket_items: Vec::new(),
             bucket_caps: Vec::new(),
         }
+    }
+
+    pub(crate) fn with_deltas(
+        mut self,
+        deltas: &super::delta::Deltas,
+        total: impl Fn(u32) -> f32,
+        classify: impl Fn(u32) -> Down,
+    ) -> Self {
+        for (head, arms) in &deltas.forks {
+            let Ok(i) = self.river_nodes.binary_search(head) else {
+                continue;
+            };
+            let mut count = 0;
+            let sum: f32 = arms.iter().map(|a| a.flow).sum();
+            let mut replace_primary =
+                f64::from(total(*head) - sum) < super::params::RIVER_MIN_DISCHARGE_M3S;
+            let mut diverted = (0., 0.);
+            for arm in arms {
+                diverted.0 += arm.flow;
+                diverted.1 += arm.area;
+                if f64::from(arm.flow) >= super::params::RIVER_MIN_DISCHARGE_M3S {
+                    if replace_primary {
+                        replace_primary = false;
+                    } else {
+                        count += 1;
+                        self.river_nodes.insert(i + count, *head);
+                    }
+                    self.side
+                        .insert(i + count, (classify(arm.to), arm.flow, arm.area));
+                }
+            }
+            self.diverted.insert(i, diverted);
+        }
+        self
     }
 
     pub(crate) fn done(&self) -> bool {
@@ -260,11 +315,16 @@ impl GraphBuild {
                         continue;
                     }
                     let v = self.river_nodes[k];
-                    let (discharge_m3s, area_km2, elevation_m) = info(v);
-                    let down = match down_of(v) {
-                        Down::River(j) => match self.river_nodes.binary_search(&j) {
-                            Ok(t) => Down::River(t as u32),
-                            Err(_) => {
+                    let (q, a, elevation_m) = info(v);
+                    let (target, discharge_m3s, area_km2) =
+                        self.side.get(&k).copied().unwrap_or_else(|| {
+                            let (dq, da) = self.diverted.get(&k).copied().unwrap_or_default();
+                            (down_of(v), q - dq, a - da)
+                        });
+                    let down = match target {
+                        Down::River(j) => match self.river_nodes.partition_point(|&v| v < j) {
+                            t if self.river_nodes.get(t) == Some(&j) => Down::River(t as u32),
+                            _ => {
                                 // Discharge never shrinks off a lake, so a river's receiver is
                                 // a river unless it is ocean, lake or ice.
                                 debug_assert!(false, "river node {v} drains to non-river land {j}");
@@ -287,7 +347,7 @@ impl GraphBuild {
                         self.next = 0;
                         continue;
                     }
-                    if let Down::River(t) = self.nodes[k].down {
+                    for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
                         self.upstream_start[t as usize + 1] += 1;
                     }
                 }
@@ -309,7 +369,7 @@ impl GraphBuild {
                         self.next = 0;
                         continue;
                     }
-                    if let Down::River(t) = self.nodes[k].down {
+                    for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
                         let t = t as usize;
                         self.upstream[self.fill[t] as usize] = k as u32;
                         self.fill[t] += 1;
@@ -348,7 +408,7 @@ impl GraphBuild {
                         self.next = 0;
                         continue;
                     };
-                    if let Down::River(t) = self.nodes[k].down {
+                    for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
                         let t = t as usize;
                         self.nodes[t].bed_m = self.nodes[t].bed_m.min(self.nodes[k].bed_m);
                         self.pending[t] -= 1;

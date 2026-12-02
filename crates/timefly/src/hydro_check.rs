@@ -1565,6 +1565,42 @@ pub fn hydro_check(
     };
     let pass_out =
         run_parallel(&inputs, &AtomicBool::new(false)).map_err(|e| format!("the pass: {e}"))?;
+    let ancient_delta = if sizes.recent_n == HYDRO_RECENT_N {
+        let age = YearsBp(6000.);
+        let mut earlier = inputs.clone();
+        earlier.age = age;
+        for i in frames_needed(&timeline, age.myr()) {
+            if earlier.frames[i].is_none() {
+                earlier.frames[i] = Some(read_grid(&globe_dir.join(data.frame_path(i).path()))?);
+            }
+        }
+        let ([young, old], weight) = climate.bracket(age).ok_or("missing 6 ka climate bracket")?;
+        earlier.climate = Some((
+            [
+                read_grid(&root.join(young.path()))?,
+                read_grid(&root.join(old.path()))?,
+            ],
+            weight,
+        ));
+        let run = run_parallel(&earlier, &AtomicBool::new(false))
+            .map_err(|e| format!("6 ka delta pass: {e}"))?;
+        let nodes = run.hydrology.rivers.nodes();
+        let arms = |head| {
+            let i = nodes.partition_point(|n| n.node < head);
+            nodes[i..].iter().take_while(|n| n.node == head).count()
+        };
+        let (farakka, giria, gorai) = (arms(217333), arms(220035), arms(224542));
+        let ok = farakka == 1 && giria == 2 && gorai == 2;
+        Some((
+            ok,
+            format!(
+                "Ganges at 6 ka: {farakka} channel at Farakka, {giria} at Giria and {gorai} at the Gorai offtake - {}",
+                if ok { "PASS" } else { "FAIL" }
+            ),
+        ))
+    } else {
+        None
+    };
     drop(app);
     let hydro = &pass_out.hydrology;
     let mut lines = vec![format!(
@@ -1594,6 +1630,10 @@ pub fn hydro_check(
     );
 
     let mut pass = true;
+    if let Some((ok, line)) = ancient_delta {
+        pass &= ok;
+        lines.push(line);
+    }
     let mut svgs = Vec::new();
     fs::create_dir_all(out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
     for (bar, (_, reference)) in spec.boxes.iter().zip(&references) {
@@ -1676,6 +1716,56 @@ pub fn hydro_check(
             ),
             None => format!("runoff station {}: no main channel within {OUTLET_START_KM} km", station.name),
         });
+    }
+    if hydro.lattice.n == 900 {
+        let nodes = hydro.rivers.nodes();
+        for (station, id) in [
+            ("Mongalla", 3601628),
+            ("Bahr el Jebel above Lake No", 3569213),
+            ("Bahr el Ghazal at Lake No", 3568312),
+            ("Sobat", 3567427),
+            ("Malakal", 3566526),
+            ("White Nile above Khartoum", 3511636),
+        ] {
+            let flow = hydro
+                .rivers
+                .index_of(id)
+                .map_or(0., |k| nodes[k as usize].discharge_m3s);
+            lines.push(format!("floodplain station {station}: {flow:.1} m3/s"));
+        }
+        for (name, head, expected) in [
+            ("Volga", 2281363, 2),
+            ("Nile", 3369421, 2),
+            ("Lena", 1948165, 3),
+            ("Lena lower", 1949064, 2),
+            ("Mississippi", 988655, 3),
+            ("Farakka", 217333, 2),
+            ("Gorai", 224542, 2),
+        ] {
+            let i = nodes.partition_point(|n| n.node < head);
+            let mut mouths = Vec::new();
+            let mut flows = Vec::new();
+            for n in nodes[i..].iter().take_while(|n| n.node == head) {
+                flows.push(format!("{:.0}", n.discharge_m3s));
+                let mut down = n.down;
+                while let Down::River(k) = down {
+                    down = nodes[k as usize].down;
+                }
+                if let Down::Lake(_, v) | Down::Ocean(v) = down {
+                    mouths.push(v);
+                }
+            }
+            mouths.sort_unstable();
+            mouths.dedup();
+            let ok = flows.len() == expected && mouths.len() == expected;
+            pass &= ok;
+            lines.push(format!(
+                "delta {name}: {} m3/s (primary, then surveyed arms), {} distinct mouths - {}",
+                flows.join(", "),
+                mouths.len(),
+                if ok { "PASS" } else { "FAIL" }
+            ));
+        }
     }
     lines.push(surplus_line(hydro));
     let precip_at = |v: u32| {

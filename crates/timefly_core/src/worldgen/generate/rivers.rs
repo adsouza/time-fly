@@ -982,7 +982,10 @@ impl<'a> RiverBuilder<'a> {
                     q: n.discharge_m3s,
                     q_head: {
                         let ups = graph.upstream(i);
-                        if ups.iter().any(|&u| refined(u)) {
+                        if ups
+                            .iter()
+                            .any(|&u| refined(u) || nodes[u as usize].node == n.node)
+                        {
                             n.discharge_m3s
                         } else {
                             ups.iter()
@@ -1017,7 +1020,7 @@ impl<'a> RiverBuilder<'a> {
                 .upstream(seg.river)
                 .iter()
                 .copied()
-                .filter(|&u| refined(u))
+                .filter(|&u| refined(u) && nodes[u as usize].node != seg.start)
                 .collect();
             seg.ups = ups.iter().filter_map(|&u| index(u)).collect();
             // Largest discharge, ties lowest river index (the list is ascending).

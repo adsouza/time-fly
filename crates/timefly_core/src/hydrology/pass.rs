@@ -370,6 +370,7 @@ enum Stage {
     Flats(Box<Routed>, Flats),
     Coast(Box<Routed>, Coast),
     Runoff(Box<Routed>, Vec<u16>, Accumulation),
+    Floodplain(Box<Routed>, Vec<u16>, Accumulation),
     Walk(Box<Routed>, Vec<u16>, Accumulation),
     Rivers(Box<Routed>, Accumulation, u32, Vec<u32>),
     /// The river graph in steps, then the ocean bits, packed from this node on.
@@ -383,6 +384,7 @@ enum Stage {
 /// then [`HydroPrep::finish`]. The result does not depend on how the work is sliced, nor on
 /// whether the samples came from [`HydroPrep::step`] or from [`HydroPrep::add_samples`].
 pub struct HydroPrep {
+    floodplains: super::floodplain::Floodplains,
     lattice: CubeLattice,
     age: YearsBp,
     units: u64,
@@ -461,6 +463,7 @@ impl HydroPrep {
             units: 0,
             data_lakes: false,
             first_flat: 0,
+            floodplains: Default::default(),
             coast_corrections: Vec::new(),
             elevation: Vec::with_capacity(len as usize),
             ice: vec![0; len.div_ceil(64) as usize],
@@ -529,7 +532,7 @@ impl HydroPrep {
                             });
                         }
                         let table = table_surfaces(&self.lake_levels, source);
-                        Stage::TodayRivers(Box::new(TodayBurn::new(table)))
+                        Stage::TodayRivers(Box::new(TodayBurn::new(table, self.age.0 <= 0.)))
                     } else {
                         self.route()
                     }
@@ -602,9 +605,49 @@ impl HydroPrep {
                     let (done, u) = acc.init_step(&lattice, &routed, own, left);
                     used += u;
                     if done {
-                        Stage::Walk(routed, coast, acc)
+                        Stage::Floodplain(routed, coast, acc)
                     } else {
                         Stage::Runoff(routed, coast, acc)
+                    }
+                }
+                Stage::Floodplain(mut routed, coast, mut acc) => {
+                    let (done, u) = self.floodplains.step(
+                        &lattice,
+                        &routed,
+                        &acc.q,
+                        |v| bit(&self.ice, v) || acc.mapped_at(v).is_some(),
+                        |v| {
+                            node_climate(
+                                &lattice,
+                                lattice.dir(v),
+                                climate,
+                                &coast,
+                                v,
+                                routed.elevation_m[v as usize],
+                            )
+                        },
+                        table,
+                        left,
+                    );
+                    used += u.max(1);
+                    if done {
+                        if self.data_lakes && matches!(self.today, TodayTable::Shipped) {
+                            let present = self.age.0 <= 0.;
+                            acc.deltas = super::delta::Deltas::surveyed(
+                                &lattice,
+                                present,
+                                &routed,
+                                |v| !bit(&self.ice, v) && acc.mapped_at(v).is_none(),
+                                |v| self.beds.get(v).is_some(),
+                            );
+                            if !present {
+                                acc.deltas.connect(&lattice, &mut routed);
+                                acc.deltas.start_order(&lattice, &routed);
+                            }
+                        }
+                        Stage::Walk(routed, coast, acc)
+                    } else {
+                        Stage::Floodplain(routed, coast, acc)
                     }
                 }
                 Stage::Walk(mut routed, coast, mut acc) => {
@@ -615,18 +658,23 @@ impl HydroPrep {
                         f64::from(table.net_evaporation_mm(c)) * 1e-3 * area_m2 / SECONDS_PER_YEAR
                     };
                     let loss = |v: u32, to: u32, elevations: &[f32], q: f32| {
-                        if f64::from(q) < RIVER_MIN_DISCHARGE_M3S || is_ice(v) {
+                        if q <= 0.0 || is_ice(v) {
                             return 0.0;
+                        }
+                        let floodplain = self.floodplains.loss(v, q);
+                        if f64::from(q) < RIVER_MIN_DISCHARGE_M3S {
+                            return floodplain;
                         }
                         let e = elevations[v as usize];
                         let c = node_climate(&lattice, lattice.dir(v), climate, &coast, v, e);
-                        table.reach_loss_m3s(
-                            c,
-                            q,
-                            lattice.distance_m(v, to),
-                            f64::from(e - elevations[to as usize]),
-                            lattice.area_m2(v),
-                        )
+                        floodplain
+                            + table.reach_loss_m3s(
+                                c,
+                                q,
+                                lattice.distance_m(v, to),
+                                f64::from(e - elevations[to as usize]),
+                                lattice.area_m2(v),
+                            )
                     };
                     let (done, u) = acc.walk_step(
                         &lattice,
@@ -639,6 +687,7 @@ impl HydroPrep {
                     );
                     used += u;
                     if done {
+                        self.floodplains = Default::default();
                         // A land polygon can omit wide river channels as well as tidal
                         // water. Keep flowing reaches through the estuary. Use the
                         // original sea flags throughout so additions cannot chain inland.
@@ -667,7 +716,7 @@ impl HydroPrep {
                         let iu = i as usize;
                         if !routed.ocean[iu]
                             && !bit(&self.ice, i)
-                            && f64::from(acc.q[iu]) >= RIVER_MIN_DISCHARGE_M3S
+                            && acc.deltas.visible(i, acc.q[iu])
                             && lake_at(&acc, i).is_none()
                         {
                             list.push(i);
@@ -683,7 +732,12 @@ impl HydroPrep {
                     used += (end - next).max(1);
                     if end == len {
                         let ocean = vec![0u64; len.div_ceil(64) as usize];
-                        Stage::Build(routed, acc, Box::new(GraphBuild::new(list)), ocean, 0)
+                        let graph = GraphBuild::new(list).with_deltas(
+                            &acc.deltas,
+                            |v| acc.q[v as usize],
+                            |j| self.classify_receiver(&routed, &acc, j),
+                        );
+                        Stage::Build(routed, acc, Box::new(graph), ocean, 0)
                     } else {
                         Stage::Rivers(routed, acc, end, list)
                     }
@@ -885,7 +939,7 @@ impl HydroPrep {
             Stage::Route(_) => "route",
             Stage::Flats(..) => "flats",
             Stage::Coast(..) => "coast",
-            Stage::Runoff(..) => "runoff",
+            Stage::Runoff(..) | Stage::Floodplain(..) => "runoff",
             Stage::Walk(..) => "walk",
             Stage::Rivers(..) => "rivers",
             Stage::Build(..) => "build",
@@ -940,13 +994,17 @@ impl HydroPrep {
                 Down::Sink(v)
             };
         };
+        self.classify_receiver(routed, acc, j)
+    }
+
+    fn classify_receiver(&self, routed: &Routed, acc: &Accumulation, j: u32) -> Down {
         if routed.ocean[j as usize] {
             Down::Ocean(j)
         } else if let Some(l) = lake_at(acc, j) {
             Down::Lake(l, j)
         } else if bit(&self.ice, j) {
             Down::Ice(j)
-        } else if f64::from(acc.q[j as usize]) < RIVER_MIN_DISCHARGE_M3S {
+        } else if !acc.deltas.visible(j, acc.q[j as usize]) {
             Down::Sink(j)
         } else {
             Down::River(j)
@@ -1057,23 +1115,24 @@ impl HydroPrep {
             + self.coast_corrections.capacity() * size_of::<(u32, bool)>()
             + self.beds.bytes()
             + 32 * self.anchors.capacity();
-        own + match &self.stage {
-            Stage::Sample | Stage::Straits | Stage::Moving => 0,
-            Stage::TodayRivers(b) => b.bytes(),
-            Stage::Route(r) => r.working_bytes(),
-            Stage::Flats(r, f) => routed_bytes(r) + f.working_bytes(),
-            Stage::Coast(r, c) => routed_bytes(r) + c.bytes(),
-            Stage::Runoff(r, c, a) | Stage::Walk(r, c, a) => {
-                routed_bytes(r) + 2 * c.capacity() + a.working_bytes()
+        own + self.floodplains.bytes()
+            + match &self.stage {
+                Stage::Sample | Stage::Straits | Stage::Moving => 0,
+                Stage::TodayRivers(b) => b.bytes(),
+                Stage::Route(r) => r.working_bytes(),
+                Stage::Flats(r, f) => routed_bytes(r) + f.working_bytes(),
+                Stage::Coast(r, c) => routed_bytes(r) + c.bytes(),
+                Stage::Runoff(r, c, a) | Stage::Floodplain(r, c, a) | Stage::Walk(r, c, a) => {
+                    routed_bytes(r) + 2 * c.capacity() + a.working_bytes()
+                }
+                Stage::Build(r, a, g, ocean, _) => {
+                    routed_bytes(r) + a.working_bytes() + g.working_bytes() + 8 * ocean.capacity()
+                }
+                Stage::Rivers(r, a, _, list) => {
+                    routed_bytes(r) + a.working_bytes() + 4 * list.capacity()
+                }
+                Stage::Done(h) => h.bytes(),
             }
-            Stage::Build(r, a, g, ocean, _) => {
-                routed_bytes(r) + a.working_bytes() + g.working_bytes() + 8 * ocean.capacity()
-            }
-            Stage::Rivers(r, a, _, list) => {
-                routed_bytes(r) + a.working_bytes() + 4 * list.capacity()
-            }
-            Stage::Done(h) => h.bytes(),
-        }
     }
 
     /// The era's hydrology. Debug builds check that [`HydroPrep::step`] returned `true`.

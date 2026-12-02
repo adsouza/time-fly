@@ -135,6 +135,12 @@ impl ClimateTable {
     /// Net evaporation on a flowing reach. The dryness index is the fraction of
     /// potential evapotranspiration unmet by local precipitation.
     fn channel_net_evaporation_mm(&self, c: Climate) -> f32 {
+        self.channel_water_deficit_mm(c).max(0.0)
+    }
+
+    /// Net open-water demand before clamping. Rain surplus on flooded land
+    /// offsets the runoff that land would otherwise have contributed.
+    pub(super) fn channel_water_deficit_mm(&self, c: Climate) -> f32 {
         let rain = f64::from(c.precip_mm);
         let pet = self.pet_at(c.temp_c);
         let dryness = if pet > 0.0 {
@@ -144,7 +150,7 @@ impl ClimateTable {
         };
         let gross = self.lake_evaporation_at(c.temp_c)
             * (1.0 + super::params::CHANNEL_ARIDITY_GAIN * dryness);
-        (gross - rain).max(0.0) as f32
+        (gross - rain) as f32
     }
 
     /// Evaporation from the channel and its inundated floodplain (m³/s).

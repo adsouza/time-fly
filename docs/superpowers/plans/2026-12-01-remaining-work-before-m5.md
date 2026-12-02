@@ -300,6 +300,8 @@ narrow rivers, such as the Indus tributaries at 150 m. It commits before-and-aft
 - a lighter slow-river tint (item 18), as a before-and-after for sitting 2. It is kept only if the
   owner prefers it.
 
+The matched-camera Verde and Indus bend captures are in [the render review](../../testing/rivers/render-defects.md#rounded-river-bends). The slow-water tint awaits sitting 2.
+
 ### 6. Rivers wave B1: smaller rivers, the Indus bar and deltas (M–L, code)
 
 Per R-a to R-c:
@@ -312,7 +314,7 @@ Per R-a to R-c:
   stage (`pass.rs`, `lakes.rs`, `graph.rs`), mirrored in `hydro_ref.py`. Add cited arms for the
   Volga, Nile, Ganges, Mississippi and Lena. Each arm draws at its share of the flow, and discharge
   on each arm includes its tributary gains and measured losses.
-- Re-pin the goldens and re-run the reality check once.
+- Re-pin the goldens and re-run the reality check once. The modern check now follows the arms of all seven forks in the five requested deltas to distinct mouths. A real 6 ka pass checks the natural offtakes at Giria and the Gorai and the single channel at Farakka.
 
 ### 7. Rivers wave B2: coastline mask (M, code)
 
@@ -346,7 +348,7 @@ Per R-f:
   the corrected tributary junction recovers 95% of the reference area and 91% boundary overlap.
   The comparison and station coordinates are in [the reality check](../../testing/rivers/reality-check.md#checking-the-western-white-nile-catchment-boundaries).
 - Recalibrated warm tropical land runoff after checking the three boundaries. Aswan is
-  4,355 m³/s (1.58× the gauge). All 18 gauges pass their tolerances and all 22 outlets pass.
+  3,262 m³/s (1.18× the gauge) after accounting for connected floodplains. The Bahr el Ghazal now delivers 33 m³/s at Lake No, against about 29 observed. All 18 gauges pass their tolerances and all 22 outlets pass.
 - Update spec §7.5 and §14 item 3.
 
 ### 10. M1–M3 leftovers (M–L, code)

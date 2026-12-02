@@ -1,0 +1,205 @@
+{
+  "grid_n": 900,
+  "forks": [
+    {
+      "name": "Volga at the Buzan offtake",
+      "head": [
+        46.74804,
+        47.77638
+      ],
+      "arms": [
+        {
+          "name": "Western Volga to Bakhtemir",
+          "share": 0.65,
+          "course": [
+            [
+              46.69802,
+              47.86718
+            ]
+          ]
+        }
+      ],
+      "source": "https://rwec.ru/docs/events/conf2021/sbornik-2021.pdf#page=101",
+      "basis": "Buzan takes about 35% at the delta head. The western branch carries the balance."
+    },
+    {
+      "name": "Nile delta barrages",
+      "head": [
+        30.25025,
+        31.10398
+      ],
+      "arms": [
+        {
+          "name": "Rosetta",
+          "share": 0.5,
+          "course": [
+            [
+              30.19328,
+              31.01054
+            ]
+          ]
+        }
+      ],
+      "source": "https://bura.brunel.ac.uk/bitstream/2438/21828/4/FullText.pdf#page=7",
+      "basis": "The branches have similar median discharges. Equal shares approximate the annual split."
+    },
+    {
+      "name": "Lena delta apex",
+      "head": [
+        72.28966,
+        126.51105
+      ],
+      "arms": [
+        {
+          "name": "Trofimovskaya",
+          "share": 0.615,
+          "course": [
+            [
+              72.38243,
+              126.74961
+            ]
+          ]
+        },
+        {
+          "name": "Olenekskaya",
+          "share": 0.068,
+          "course": [
+            [
+              72.35817,
+              126.18927
+            ]
+          ]
+        }
+      ],
+      "source": "https://epic.awi.de/id/eprint/26354/1/BerPolarforsch1995176.pdf#page=165",
+      "basis": "Trofimovskaya 61.5%, Bykovskaya 25.3%, Tumatskaya 6.4%, Olenekskaya 6.8%."
+    },
+    {
+      "name": "Lena at the Tumatskaya offtake",
+      "head": [
+        72.45139,
+        126.427
+      ],
+      "arms": [
+        {
+          "name": "Tumatskaya",
+          "share": 0.20189274447949526,
+          "course": [
+            [
+              72.51989,
+              126.10168
+            ]
+          ]
+        }
+      ],
+      "source": "https://epic.awi.de/id/eprint/26354/1/BerPolarforsch1995176.pdf#page=165",
+      "basis": "Tumatskaya receives 6.4 of the 31.7 percentage points remaining after the upper split."
+    },
+    {
+      "name": "Mississippi Head of Passes",
+      "head": [
+        29.19852,
+        -89.29975
+      ],
+      "arms": [
+        {
+          "name": "Southwest Pass",
+          "share": 0.18518518518518517,
+          "course": [
+            [
+              29.10141,
+              -89.29975
+            ]
+          ]
+        },
+        {
+          "name": "South Pass",
+          "share": 0.35802469135802467,
+          "course": [
+            [
+              29.10069,
+              -89.17245
+            ]
+          ]
+        }
+      ],
+      "source": "https://repository.library.noaa.gov/view/noaa/35938/noaa_35938_DS1.pdf#page=48",
+      "basis": "Historical estimates for Pass a Loutre, South Pass and Southwest Pass are 37:29:15. Normalize among the three represented mouths."
+    },
+    {
+      "name": "Ganges at Farakka",
+      "head": [
+        24.84518,
+        87.90009
+      ],
+      "arms": [
+        {
+          "name": "Bhagirathi–Hooghly feeder",
+          "share": 0.08,
+          "course": [
+            [
+              24.74032,
+              87.90009
+            ],
+            [
+              24.63528,
+              87.90009
+            ],
+            [
+              24.53006,
+              87.90009
+            ]
+          ]
+        }
+      ],
+      "present_only": true,
+      "source": "https://eparlib.sansad.in/bitstream/123456789/64922/1/15_Water_Resources_21.pdf#page=11",
+      "basis": "The feeder diverts about 8% in the present-day annual water balance."
+    },
+    {
+      "name": "Ganges at the Gorai offtake",
+      "head": [
+        24.01267,
+        89.04516
+      ],
+      "arms": [
+        {
+          "name": "Gorai",
+          "share": 0.095,
+          "course": [
+            [
+              23.90552,
+              88.91788
+            ]
+          ]
+        }
+      ],
+      "source": "https://documents1.worldbank.org/curated/en/679601468208181189/pdf/multi0page.pdf#page=107",
+      "basis": "Approximate long-term Gorai flow of 33.67 cubic kilometres/year relative to the Ganges mean."
+    },
+    {
+      "name": "Natural Bhagirathi offtake at Giria",
+      "past_only": true,
+      "head": [
+        24.53337,
+        88.15444
+      ],
+      "arms": [
+        {
+          "name": "Bhagirathi to Hooghly via Jangipur",
+          "share": 0.02,
+          "course": [
+            [
+              24.53177,
+              88.02726
+            ]
+          ]
+        }
+      ],
+      "source": "https://imp.dayawisesa.com/wp-content/uploads/2024/01/The_Ganga_Water_Use_in_the_Indian_Subco_Pranab_Kumar_Parua.pdf#page=97",
+      "geometry_source": "https://www.wbiwd.gov.in/uploads/River-BehaviourControl_Vol-39_2018-19.pdf#page=20",
+      "basis": "Pre-barrage proxy. A triangular flood-season pulse peaking near 1,700 m³/s over about 150 days averages about 350 m³/s, roughly 2% of the modern Farakka gauge. The prehistoric share is uncertain."
+    }
+  ],
+  "geometry": "Native cells connecting Natural Earth 1:10m mapped courses to their separate mouths. Coordinates are cell centres on the modern-terrain lattice."
+}

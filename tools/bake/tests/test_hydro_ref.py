@@ -373,3 +373,30 @@ def test_tropical_runoff_matches_the_game_across_both_tropics():
     n = np.array([2.0, 4.0, 6.0, 6.0, 2.0])
     expected = p * (1.0 - 2.0 ** (-1.0 / n))
     np.testing.assert_allclose(hydro_ref.runoff_mm(TABLE, p, t, latitude), expected, rtol=1e-6)
+
+
+def test_delta_shares_pay_loss_once_and_gain_water_on_each_arm():
+    g = hydro_ref.GridGraph(2, 3, 1000.0)
+    # Head 0 sends 25% to 3. Both chains have a tributary gain before the sea.
+    receivers = [1, 2, None, 4, 5, None]
+    ocean = [False, False, True, False, False, True]
+    encoded = [
+        hydro_ref.RECEIVER_NONE if t is None else g.neighbours(i).index(t)
+        for i, t in enumerate(receivers)
+    ]
+    r = hydro_ref.Routed(
+        [0.0] * 6, ocean, [0.0] * 6, encoded, [1, 4, 3, 0], [], [hydro_ref.NO_BASIN] * 6
+    )
+    acc = hydro_ref.resolve_lakes(
+        g,
+        r,
+        lambda v, a: [110, 8, 0, 5, 7, 0][v],
+        lambda *args: 0,
+        mapped={},
+        forks={0: [(3, 0.25)]},
+        loss=lambda v, to, q: 10 if v == 0 else 2,
+    )
+    assert list(acc.q) == [100, 81, 0, 28, 33, 0]
+    assert acc.evaporated_m3s == 16
+    assert acc.area_km2[1] == 1.75
+    assert acc.area_km2[4] == 2.25

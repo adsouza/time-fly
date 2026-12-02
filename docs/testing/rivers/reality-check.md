@@ -1662,3 +1662,66 @@ and the main channel loses only 69 m³/s from Mongalla to Lake No. Those
 gauges diagnose an unresolved floodplain water-balance error even though
 Aswan passes. Reducing upstream land runoff alone does not reproduce the
 loss of water between the tributary gauges and the lower swamps.
+
+
+#### Connected floodplain delivery
+
+Each low-lying cell can supply evaporating area to one downstream reach. The
+pass finds that reach using provisional land runoff, then charges the loss
+against the water actually available after tributaries and lakes. The annual
+wet fraction declines with height above the channel, distance, local relief
+and channel slope. Rainfall controls whether flooding can persist. Rain on
+the flooded land and evaporation already charged to the channel are credited.
+Below 60 m³/s the inundated area contracts in proportion to the remaining
+flow. The 1.25 multiplier on wet area was calibrated at the Bahr el Ghazal
+outlet. The separate climate adjustment to gross evaporation remains 25%.
+
+| Location | Before | With connected floodplains | Historical mean |
+| --- | ---: | ---: | ---: |
+| Bahr el Jebel at Mongalla | 1,226 | 1,217 | 1,559 |
+| Bahr el Jebel immediately above Lake No | 1,157 | 1,023 | 659 |
+| Bahr el Ghazal entering Lake No | 621 | 33 | about 29 |
+| Sobat entering the White Nile | 436 | 264 | 429 |
+| White Nile at Malakal | 2,190 | 1,252 | 1,041 |
+| White Nile immediately above the Blue Nile | 2,175 | 1,182 | 891 |
+| Nile at Aswan | 4,355 | 3,262 | 2,757 |
+
+All flows are in m³/s. The three upstream floodplain gauges now read 270 at
+Wau, 88 at Nyamlel and 75 at Tonj. The western swamp outlet is a calibration
+point. Malakal is an independent downstream check. The Sudd main stem still
+loses only 194 m³/s between Mongalla and Lake No, compared with about 900 in
+the historical record, and the model now underestimates the Sobat. These
+annual means span different observation periods. The pass has no seasonal
+inundation cycle.
+
+#### Delta arms in the modern pass
+
+Water at the head is measured after local evaporation. Each arm receives its
+share of that water and contributing area. Tributaries and losses are counted
+on the arm where they occur. Fractions are annual approximations. The [arm
+table](../../../data/hydrology/delta_arms.json) gives the source and basis
+for each estimate.
+
+| Head | Primary flow (m³/s) | Other outlet flows at the head (m³/s) |
+| --- | ---: | --- |
+| Volga | 3,534 | Western Volga 6,562 |
+| Nile | 1,623 | Rosetta 1,623 |
+| Lena apex | 5,580 | Trofimovskaya 10,826 and Olenekskaya 1,197 |
+| Lena lower fork | 4,454 | Tumatskaya 1,127 |
+| Mississippi Head of Passes | 11,649 | Southwest Pass 4,723 and South Pass 9,130 |
+| Ganges at Farakka | 7,977 | Feeder to the Bhagirathi–Hooghly 694 |
+| Ganges at the Gorai | 7,344 | Gorai 771 |
+
+The outlet check follows every listed outgoing reach to a distinct sea or lake
+entry at its fork. The present-day snapshot includes the regulated Farakka
+feeder. Earlier modern-terrain snapshots omit the canal and retain natural
+offtakes where the terrain supports them. At 6 ka the real bake gives one
+channel at Farakka and two each at Giria and the Gorai offtake. At Giria,
+2% approximates historical pre-barrage seasonal flow. The prehistoric
+division of the Ganges is uncertain.
+
+Against the regenerated 1′ fixtures, the Indus has 84.0% of samples within
+10 km, with 76 of 84 links matched and the same eight named exceptions. The
+lowland Amazon has 92.2% within 25 km and 453 of 476 links matched. All 18
+gauges fall within their respective tolerances, all 22 outlet routes pass,
+and all eight lake-level checks pass.
