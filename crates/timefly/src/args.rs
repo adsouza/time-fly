@@ -935,3 +935,158 @@ mod tests {
         assert_eq!(parsed.unknown, args(&["--utm_source=x", "--debug"]));
     }
 }
+
+/// The parser's rules over generated command lines (the examples above pin particular ones).
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    /// Every flag this build knows, without its `--`.
+    const KEYS: [&str; 16] = [
+        "check-data",
+        "hydro-check",
+        "bake-ridged-steps",
+        "diagnostics-probe",
+        "scrub-bench",
+        "region-bench",
+        "low-flight-bench",
+        "journey-bench",
+        "keep-going",
+        "no-dunes",
+        "noise",
+        "render-scale",
+        "target-fps",
+        "window",
+        "region",
+        "from-shot",
+    ];
+
+    /// A flag's key: mostly a known one, sometimes a near miss or anything at all.
+    fn key() -> impl Strategy<Value = String> {
+        prop_oneof![
+            6 => prop::sample::select(KEYS.to_vec()).prop_map(str::to_string),
+            1 => prop::sample::select(KEYS.to_vec()).prop_map(|k| format!("{k}x")),
+            1 => "[a-z_-]{1,12}",
+        ]
+    }
+
+    /// A value: often one some flag accepts, sometimes empty or any text (`&`, `=`, `%`, `+`
+    /// and non-ASCII included).
+    fn value() -> impl Strategy<Value = String> {
+        prop_oneof![
+            prop::sample::select(vec![
+                "panic",
+                "clean",
+                "error",
+                "full",
+                "simple",
+                "adaptive",
+                "0.75",
+                "1",
+                "0.1",
+                "60",
+                "0",
+                "1001",
+                "2560x1440",
+                "0x10",
+                "10,20,1000",
+                "91,0,0",
+                "-5,180,5e8",
+                "shot.json",
+                "out/dir",
+            ])
+            .prop_map(str::to_string),
+            Just(String::new()),
+            any::<String>(),
+        ]
+    }
+
+    /// A flag, bare or with a value.
+    fn flag() -> impl Strategy<Value = (String, Option<String>)> {
+        (key(), prop::option::of(value()))
+    }
+
+    /// The flag as one native argument (`--key` or `--key=value`).
+    fn native((key, value): &(String, Option<String>)) -> String {
+        match value {
+            Some(v) => format!("--{key}={v}"),
+            None => format!("--{key}"),
+        }
+    }
+
+    /// Escapes everything but unreserved characters, as a browser's `URLSearchParams` would.
+    fn percent_encode(text: &str) -> String {
+        text.bytes()
+            .map(|b| match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                    char::from(b).to_string()
+                }
+                _ => format!("%{b:02X}"),
+            })
+            .collect()
+    }
+
+    /// The flags as a web query string.
+    fn query(flags: &[(String, Option<String>)]) -> String {
+        let pairs: Vec<String> = flags
+            .iter()
+            .map(|(key, value)| match value {
+                Some(v) => format!("{}={}", percent_encode(key), percent_encode(v)),
+                None => percent_encode(key),
+            })
+            .collect();
+        format!("?{}", pairs.join("&"))
+    }
+
+    /// `parsed` with its unknown arguments sorted, so two orders of the same flags compare.
+    fn sorted(mut parsed: LaunchArgs) -> LaunchArgs {
+        parsed.unknown.sort();
+        parsed
+    }
+
+    proptest! {
+        /// The web reads a query string exactly as the native build reads the same flags.
+        #[test]
+        fn the_web_query_parses_as_the_native_arguments(
+            flags in prop::collection::vec(flag(), 0..8),
+        ) {
+            prop_assert_eq!(
+                parse_query_args(&query(&flags)),
+                parse_launch_args(flags.iter().map(native))
+            );
+        }
+
+        /// Distinct flags mean the same in any order.
+        #[test]
+        fn distinct_flags_parse_the_same_in_any_order(
+            (flags, shuffled) in prop::collection::btree_map(key(), prop::option::of(value()), 0..8)
+                .prop_flat_map(|m| {
+                    let flags: Vec<_> = m.into_iter().collect();
+                    (Just(flags.clone()), Just(flags).prop_shuffle())
+                }),
+        ) {
+            prop_assert_eq!(
+                sorted(parse_launch_args(flags.iter().map(native))),
+                sorted(parse_launch_args(shuffled.iter().map(native)))
+            );
+        }
+
+        /// Decoding undoes a browser's encoding of any text.
+        #[test]
+        fn percent_decoding_undoes_encoding(text in any::<String>()) {
+            prop_assert_eq!(percent_decode(&percent_encode(&text)), text);
+        }
+
+        /// Nothing a user or a URL passes makes the parsers panic.
+        #[test]
+        fn any_input_parses_without_panicking(
+            argv in prop::collection::vec(any::<String>(), 0..8),
+            query in any::<String>(),
+        ) {
+            let _ = parse_launch_args(argv);
+            let _ = parse_query_args(&query);
+            let _ = percent_decode(&query);
+        }
+    }
+}

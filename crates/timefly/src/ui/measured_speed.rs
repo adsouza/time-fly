@@ -765,3 +765,113 @@ mod tests {
         assert!((g.heading - flight.heading).length() < 1e-12);
     }
 }
+
+/// The meter's rules over generated samples (the examples above pin particular flights).
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    /// A region sample anywhere in the field, heading anywhere.
+    fn region(placements: u32) -> impl Strategy<Value = FlySample> {
+        (
+            (-2.0e5f64..2.0e5, -100.0f64..1.0e5, -2.0e5f64..2.0e5),
+            -10.0f32..10.0,
+        )
+            .prop_map(move |((x, y, z), yaw)| {
+                FlySample::region(
+                    &FlyState {
+                        pos_m: DVec3::new(x, y, z),
+                        yaw,
+                        ..default()
+                    },
+                    FlyPlacements(placements),
+                )
+            })
+    }
+
+    fn speeds() -> impl Strategy<Value = MeasuredSpeeds> {
+        (-1.0e4f64..1.0e4, -1.0e4f64..1.0e4).prop_map(|(cruise_mps, climb_mps)| MeasuredSpeeds {
+            cruise_mps,
+            climb_mps,
+        })
+    }
+
+    fn dt() -> impl Strategy<Value = f64> {
+        prop_oneof![
+            8 => 1.0e-4f64..0.5,
+            1 => Just(0.0),
+            1 => Just(-0.1),
+            1 => Just(f64::NAN),
+        ]
+    }
+
+    proptest! {
+        /// A placement, however far it moves the fly, never reads as speed: the smoothed
+        /// speeds hold. So does a frame that took no time.
+        #[test]
+        fn a_placement_never_reads_as_speed(
+            prev in region(3),
+            now in region(4),
+            dt_s in dt(),
+            held in speeds(),
+        ) {
+            prop_assert_eq!(step_speeds(Some(prev), now, dt_s, held), held);
+            let mut same = now;
+            same.placements = prev.placements;
+            if !(dt_s.is_finite() && dt_s > 0.0) {
+                prop_assert_eq!(step_speeds(Some(prev), same, dt_s, held), held);
+            }
+        }
+
+        /// A world change never reads as speed either.
+        #[test]
+        fn a_world_change_never_reads_as_speed(
+            prev in region(0),
+            dir in (-1.0f64..1.0, -1.0f64..1.0, -1.0f64..1.0)
+                .prop_filter_map("a direction", |(x, y, z)| DVec3::new(x, y, z).try_normalize()),
+            altitude_km in 0.0f64..8_000.0,
+            dt_s in 1.0e-4f64..0.5,
+            held in speeds(),
+        ) {
+            let flight = GlobeFlight { dir, heading: dir.any_orthonormal_vector(), altitude_km };
+            let now = FlySample::globe(&flight, FlyPlacements(0));
+            prop_assert_eq!(step_speeds(Some(prev), now, dt_s, held), held);
+        }
+
+        /// In flight each line eases from what it held toward the step's own speed (or reads
+        /// zero for a step too small to see), so it never leaves that range and never shows a
+        /// speed above `MAX_PLAUSIBLE_MPS` it did not already hold.
+        #[test]
+        fn flight_eases_between_the_held_and_the_measured_speed(
+            prev in region(0),
+            step in (-1.0e3f64..1.0e3, -1.0e3f64..1.0e3, -1.0e3f64..1.0e3),
+            yaw in -10.0f32..10.0,
+            dt_s in 1.0e-4f64..0.5,
+            held in speeds(),
+        ) {
+            let fly = FlyState {
+                pos_m: prev.pos_m + DVec3::new(step.0, step.1, step.2),
+                yaw,
+                ..default()
+            };
+            let now = FlySample::region(&fly, FlyPlacements(0));
+            let out = step_speeds(Some(prev), now, dt_s, held);
+            let moved = now.pos_m - prev.pos_m;
+            let climb = moved.y / dt_s;
+            let cruise = moved.with_y(0.0).dot(now.heading) / dt_s;
+            for (got, held, measured) in [
+                (out.cruise_mps, held.cruise_mps, cruise),
+                (out.climb_mps, held.climb_mps, climb),
+            ] {
+                let (lo, hi) = (held.min(measured), held.max(measured));
+                let tol = 1e-9 * (1.0 + hi.abs() + lo.abs());
+                prop_assert!(
+                    got == 0.0 || (lo - tol..=hi + tol).contains(&got),
+                    "{got} outside {lo}..{hi}"
+                );
+                prop_assert!(got.abs() <= held.abs().max(MAX_PLAUSIBLE_MPS));
+            }
+        }
+    }
+}

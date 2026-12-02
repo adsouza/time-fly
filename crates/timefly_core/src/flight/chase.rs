@@ -676,3 +676,148 @@ mod tests {
         assert!((v.angle_between(to_fly).to_degrees() - 5.0).abs() < 1e-9);
     }
 }
+
+/// The chase's invariants over generated poses (the examples above pin particular values).
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use crate::flight::globe::GLOBE_MIN_ALTITUDE_KM;
+    use proptest::prelude::*;
+
+    fn unit() -> impl Strategy<Value = DVec3> {
+        (-1.0f64..1.0, -1.0f64..1.0, -1.0f64..1.0).prop_filter_map("a direction", |(x, y, z)| {
+            DVec3::new(x, y, z).try_normalize()
+        })
+    }
+
+    /// An up and a forward that is not along it (the near-vertical case has its own example).
+    fn up_and_forward() -> impl Strategy<Value = (DVec3, DVec3)> {
+        (unit(), unit()).prop_filter("forward off the vertical", |(up, fwd)| {
+            up.dot(*fwd).abs() < 0.99
+        })
+    }
+
+    /// A height above the ground: often negative, zero, NaN or infinite (a fly a moment under
+    /// the drawn ground, a bad sample), otherwise up to the globe's.
+    fn agl() -> impl Strategy<Value = f64> {
+        prop_oneof![
+            6 => -10.0f64..10_000.0,
+            2 => 0.0f64..1.0e7,
+            1 => Just(0.0),
+            1 => Just(f64::NAN),
+            1 => Just(f64::INFINITY),
+            1 => Just(f64::NEG_INFINITY),
+        ]
+    }
+
+    /// A globe flight anywhere, heading anywhere along the surface.
+    fn flight() -> impl Strategy<Value = GlobeFlight> {
+        (
+            unit(),
+            unit(),
+            GLOBE_MIN_ALTITUDE_KM..=GLOBE_MAX_ALTITUDE_KM,
+        )
+            .prop_filter_map("a heading along the surface", |(dir, h, altitude_km)| {
+                let heading = (h - dir * h.dot(dir)).try_normalize()?;
+                Some(GlobeFlight {
+                    dir,
+                    heading,
+                    altitude_km,
+                })
+            })
+    }
+
+    proptest! {
+        /// Never nearer than `CHASE_NEAR_M`, whatever the height says, and never nearer for a
+        /// higher fly.
+        #[test]
+        fn the_chase_distance_is_floored_and_never_shrinks_with_height(a in agl(), b in agl()) {
+            prop_assert!(chase_distance_m(a) >= CHASE_NEAR_M, "{a}");
+            if a <= b {
+                prop_assert!(chase_distance_m(a) <= chase_distance_m(b), "{a} {b}");
+            }
+        }
+
+        /// The eye sits behind the fly and above it, in the vertical plane of its heading, at
+        /// the chase distance; only the heading's horizontal part matters; and the view drops
+        /// below the horizontal by the look pitch.
+        #[test]
+        fn the_eye_is_behind_and_above_at_the_chase_distance(
+            fly in (-1.0e6f64..1.0e6, -1.0e6f64..1.0e6, -1.0e6f64..1.0e6),
+            (up, forward) in up_and_forward(),
+            agl in 0.0f64..1.0e6,
+            pitch in -80.0f64..80.0,
+            min_distance in 0.01f64..100.0,
+        ) {
+            let fly = DVec3::new(fly.0, fly.1, fly.2);
+            let p = chase_pose(fly, forward, up, agl, pitch, min_distance);
+            let fwd = (forward - up * forward.dot(up)).normalize();
+            let back = p.eye - fly;
+            let d = min_distance.max(CHASE_DISTANCE_PER_AGL * agl);
+            let tol = 1e-9 * (1.0 + fly.length() + d);
+            prop_assert!((back.length() - d).abs() <= tol, "{} vs {d}", back.length());
+            prop_assert!(back.dot(fwd) < 0.0);
+            prop_assert!(back.dot(up) > 0.0);
+            prop_assert!(back.dot(up.cross(fwd)).abs() <= tol);
+            let level = chase_pose(fly, fwd, up, agl, pitch, min_distance);
+            prop_assert!((p.eye - level.eye).length() <= tol);
+            let view = p.target - p.eye;
+            let below = (-view.dot(up)).atan2(view.dot(fwd)).to_degrees();
+            prop_assert!((below - pitch).abs() < 1e-6, "{below} vs {pitch}");
+        }
+
+        /// Whatever the altitude, heading and drag, the globe's camera stays outside the fly's
+        /// own sphere and inside `GLOBE_MAX_CAMERA_DISTANCE_KM`, behind the fly.
+        #[test]
+        fn the_globe_camera_stays_between_the_fly_and_its_cap(
+            f in flight(),
+            offset in -200.0f64..200.0,
+        ) {
+            let p = globe_chase_pose(&f, offset);
+            let r = p.eye.length();
+            prop_assert!(r <= GLOBE_MAX_CAMERA_DISTANCE_KM + 1e-6, "{r}");
+            prop_assert!(r > EARTH_RADIUS_KM + f.altitude_km, "{r}");
+            prop_assert!((p.eye - f.position_km()).dot(f.heading) < 0.0);
+        }
+
+        /// The drag's range is ordered and finite for any altitude, even a nonsense one.
+        #[test]
+        fn the_look_offset_range_is_ordered(altitude_km in any::<f64>()) {
+            let (lo, hi) = globe_look_offset_range(altitude_km);
+            prop_assert!(lo.is_finite() && hi.is_finite() && lo <= hi, "{lo} {hi}");
+        }
+
+        /// A lifted eye clears the ground by the clearance, at the same range from the same
+        /// target; an eye already clear is left alone.
+        #[test]
+        fn lifting_clears_the_ground_and_keeps_the_view(
+            fly_y in 0.0f64..5_000.0,
+            agl in 0.0f64..5_000.0,
+            ridge_at in -2_000.0f64..2_000.0,
+            ridge_m in 0.0f64..10_000.0,
+            clearance in 0.0f64..100.0,
+        ) {
+            let fly = DVec3::new(0.0, fly_y, 0.0);
+            let pose = chase_pose(fly, DVec3::NEG_Z, DVec3::Y, agl, 20.0, CHASE_MIN_DISTANCE_M);
+            let ground = |p: DVec3| if p.z > ridge_at { ridge_m } else { 0.0 };
+            let lifted = lift_above_ground(pose, ground, clearance);
+            prop_assert!(lifted.eye.y >= ground(lifted.eye) + clearance - 1e-6);
+            prop_assert_eq!(lifted.target, pose.target);
+            prop_assert_eq!(lifted.up, pose.up);
+            if pose.eye.y >= ground(pose.eye) + clearance {
+                prop_assert_eq!(lifted.eye, pose.eye);
+            }
+        }
+
+        /// The fly's drawn size is proportional to its distance (so its screen size is fixed).
+        #[test]
+        fn fly_scale_is_linear_in_distance(
+            d in 0.0f64..1.0e7,
+            k in 0.0f64..100.0,
+            vfov in 0.1f64..3.0,
+        ) {
+            let (a, b) = (fly_scale(k * d, vfov), k * fly_scale(d, vfov));
+            prop_assert!((a - b).abs() <= 1e-9 * (1.0 + b.abs()));
+        }
+    }
+}
