@@ -13,12 +13,14 @@ use crate::terrain::render_scale::{RenderScale, ScaledView};
 
 use super::fonts::FontRole;
 use super::polygons::{PolygonCount, add_polygon_count};
-use super::{CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, TEXT_COLOR};
+use super::{
+    CORNER_BUTTON_PX, CORNER_GAP_PX, GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node,
+};
 
 /// Seconds of real time each shown rate averages over (and how often it changes).
 pub const FPS_REFRESH_S: f32 = 0.5;
 /// The readout's panel: lighter than the UI panels, so it stays out of the way.
-pub const FPS_PANEL_COLOR: Color = Color::srgba(0.0, 0.0, 0.0, 0.45);
+pub const FPS_PANEL_COLOR: Color = HUD_READOUT_COLOR;
 const READOUT_GAP_PX: f32 = 4.0;
 
 /// Frames per second for `frames` frames over `secs` real seconds (0 before any time passes).
@@ -164,9 +166,7 @@ fn corner_readout(label: &'static str, top: f32, right: f32) -> impl Bundle {
             top: px(top),
             right: px(right),
             height: px(CORNER_BUTTON_PX.y),
-            padding: UiRect::axes(px(8), px(1.5)),
-            border_radius: BorderRadius::all(px(6)),
-            ..default()
+            ..hud_readout_node()
         },
         BackgroundColor(FPS_PANEL_COLOR),
         // Above the captions, like the bench banner; never takes the pointer.

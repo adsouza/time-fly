@@ -112,7 +112,7 @@ use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
 use crate::region::{ActiveRegion, RegionState, RegionSystems};
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
-use crate::time::{GlobeTimeWriter, TimeChangeCause};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
 
 mod routes;
 pub use routes::{
@@ -941,6 +941,10 @@ pub struct JourneyBenchPlugin(pub JourneyBenchConfig);
 impl Plugin for JourneyBenchPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(JourneyBench::new(self.0.clone()))
+            // The time writer's resources, so the bench sets each route's age with or without
+            // the time plugin (`init_resource` keeps a time the app already has).
+            .add_message::<TimeChanged>()
+            .init_resource::<GlobeTime>()
             // Read whether or not the pass and the GPU timer run in this app.
             .add_message::<HydroPassFinished>()
             .init_resource::<GpuBenchmarkScope>()
@@ -1052,7 +1056,7 @@ struct Game<'w> {
 #[derive(SystemParam)]
 struct Controls<'w> {
     gpu_scope: ResMut<'w, GpuBenchmarkScope>,
-    time: Option<GlobeTimeWriter<'w>>,
+    time: GlobeTimeWriter<'w>,
     exit: MessageWriter<'w, AppExit>,
 }
 
@@ -1272,9 +1276,9 @@ fn measure_journey(
 /// for the route's region.
 fn start_journey(bench: &mut JourneyBench, cycle: u32, now: f64, controls: &mut Controls) {
     let region = bench.config.route(cycle).region;
-    if let Some(time) = controls.time.as_mut() {
-        time.set(YearsBp(region.arg.years), TimeChangeCause::Bench);
-    }
+    controls
+        .time
+        .set(YearsBp(region.arg.years), TimeChangeCause::Bench);
     info!(
         cycle = cycle + 1,
         region = region.name,

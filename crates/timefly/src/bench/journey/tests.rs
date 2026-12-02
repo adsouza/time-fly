@@ -1572,6 +1572,7 @@ fn delayed_clear_gpu_frames_keep_their_origin_cycle() {
         .add_message::<HydroPassFinished>()
         .add_message::<GpuFrameMeasured>()
         .add_message::<TimeChanged>()
+        .init_resource::<crate::time::GlobeTime>()
         .add_systems(Update, measure_journey);
     for (frame, scope) in [GpuBenchmarkScope::Journey(0), GpuBenchmarkScope::Unmeasured]
         .into_iter()

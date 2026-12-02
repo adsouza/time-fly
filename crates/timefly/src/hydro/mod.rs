@@ -42,7 +42,7 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::hydrology::params::{HYDRO_CACHE_ERAS, HYDRO_SETTLE_S};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 
-use crate::asset_retry::{RETRY_DELAYS_S, classify_grid_load_error};
+use crate::asset_retry::{AssetRetry, classify_grid_load_error};
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
@@ -174,11 +174,62 @@ pub struct RunningPass {
     pub purpose: HydroPurpose,
 }
 
+/// Inputs an era's pass did without because they were unavailable when it ran (it used the
+/// globe frames or zonal rainfall instead). A fallback must not outlive its cause: once any of
+/// them loads, the next entry into the era gets a pass on it, as a fresh session's would
+/// ([`HydroCache::drop_recovered`]). While a region of the era is shown, its neighbours keep the
+/// pass it was generated from, so a hop shows no river seam.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct MissingInputs {
+    /// The terrain overview, for a pass whose source reads present-day terrain.
+    pub(crate) overview: bool,
+    /// The climate manifest.
+    pub(crate) climate_manifest: bool,
+    /// The era's climate grids that failed, by asset path.
+    pub(crate) climate_grids: Vec<String>,
+}
+
+impl MissingInputs {
+    /// Whether the pass did without anything.
+    pub(crate) fn any(&self) -> bool {
+        self.overview || self.climate_manifest || !self.climate_grids.is_empty()
+    }
+
+    /// Whether an input the pass did without has loaded since: the overview is in, the manifest
+    /// is in and gives the era climate grids (`climate_bracket`), or every grid that failed is
+    /// held now. A pass that runs again on what is available records what is still missing, so
+    /// recovery never loops.
+    pub(crate) fn recovered(
+        &self,
+        overview: bool,
+        climate_bracket: bool,
+        grid_held: impl Fn(&str) -> bool,
+    ) -> bool {
+        (self.overview && overview)
+            || (self.climate_manifest && climate_bracket)
+            || (!self.climate_grids.is_empty() && self.climate_grids.iter().all(|p| grid_held(p)))
+    }
+}
+
 #[derive(Debug)]
 struct CachedEra {
     key: u64,
     hydrology: Arc<EraHydrology>,
     last_used: u64,
+    missing: MissingInputs,
+    /// An input it did without has loaded, but a region of its era was shown: kept for that
+    /// region's neighbours, dropped for any other job ([`HydroCache::drop_stale`]) and once the
+    /// era is no longer shown.
+    stale: bool,
+}
+
+/// What [`HydroCache::drop_recovered`] did with a recovered pass.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub(crate) enum Recovery {
+    /// Dropped: the era's next region gets a pass on the recovered input.
+    Dropped,
+    /// Kept for the shown region's neighbours, marked stale.
+    KeptForShown,
 }
 
 /// Failed eras remembered (so a failure is not retried every frame); the oldest is forgotten.
@@ -187,8 +238,8 @@ const FAILED_ERAS: usize = 8;
 #[derive(Debug)]
 struct FailedEra {
     key: u64,
-    failures: usize,
-    retry_at_s: Option<f64>,
+    /// The session's one retry policy ([`AssetRetry`]), per era.
+    retry: AssetRetry,
 }
 
 /// Finished passes, least recently used first out, at most [`HYDRO_CACHE_ERAS`] eras keyed by
@@ -233,6 +284,11 @@ impl HydroCache {
     /// Adds an era's result (keyed by its age), then evicts the least recently used eras down
     /// to [`HYDRO_CACHE_ERAS`].
     pub fn insert(&mut self, hydrology: Arc<EraHydrology>) {
+        self.insert_missing(hydrology, MissingInputs::default());
+    }
+
+    /// [`Self::insert`] for a pass that did without `missing`.
+    pub(crate) fn insert_missing(&mut self, hydrology: Arc<EraHydrology>, missing: MissingInputs) {
         self.clock += 1;
         let k = key(hydrology.age);
         self.eras.retain(|e| e.key != k);
@@ -241,6 +297,8 @@ impl HydroCache {
             key: k,
             hydrology,
             last_used: self.clock,
+            missing,
+            stale: false,
         });
         while self.eras.len() > HYDRO_CACHE_ERAS {
             let oldest = (0..self.eras.len())
@@ -264,22 +322,54 @@ impl HydroCache {
         self.running
     }
 
+    /// Drops the eras whose pass did without an input that `recovered` says has loaded since,
+    /// and returns what it did with each: the next request for a dropped era runs its pass
+    /// again. The pass of the `shown` region's era is kept for its neighbours instead, marked
+    /// stale, and dropped on a later call once that era is no longer shown.
+    pub(crate) fn drop_recovered(
+        &mut self,
+        shown: Option<YearsBp>,
+        recovered: impl Fn(YearsBp, &MissingInputs) -> bool,
+    ) -> Vec<(YearsBp, Recovery)> {
+        let shown = shown.map(key);
+        let mut done = Vec::new();
+        self.eras.retain_mut(|e| {
+            let age = e.hydrology.age;
+            if !e.stale && !(e.missing.any() && recovered(age, &e.missing)) {
+                return true;
+            }
+            if Some(e.key) == shown {
+                if !e.stale {
+                    e.stale = true;
+                    done.push((age, Recovery::KeptForShown));
+                }
+                return true;
+            }
+            done.push((age, Recovery::Dropped));
+            false
+        });
+        done
+    }
+
+    /// Drops the era's pass if it is stale ([`Self::drop_recovered`]), for a job that is not
+    /// the shown region's neighbour; returns whether it did.
+    pub(crate) fn drop_stale(&mut self, age: YearsBp) -> bool {
+        let k = key(age);
+        let before = self.eras.len();
+        self.eras.retain(|e| !(e.key == k && e.stale));
+        self.eras.len() != before
+    }
+
     fn mark_failed(&mut self, age: YearsBp, reason: &HydroFailure, now_s: f64) -> Option<f64> {
         let key = key(age);
-        let previous = self
+        let mut retry = self
             .failed
             .iter()
             .position(|f| f.key == key)
-            .map_or(0, |i| self.failed.remove(i).failures);
-        let retry_at_s = RETRY_DELAYS_S
-            .get(previous)
-            .filter(|_| reason.classification().1)
-            .map(|delay| now_s + delay);
-        self.failed.push(FailedEra {
-            key,
-            failures: previous + 1,
-            retry_at_s,
-        });
+            .map_or_else(AssetRetry::default, |i| self.failed.remove(i).retry);
+        retry.record(reason.classification().1, now_s);
+        let retry_at_s = retry.retry_at_s;
+        self.failed.push(FailedEra { key, retry });
         if self.failed.len() > FAILED_ERAS {
             self.failed.remove(0);
         }
@@ -290,8 +380,7 @@ impl HydroCache {
         self.failed
             .iter()
             .find(|f| f.key == key(age))
-            .and_then(|f| f.retry_at_s)
-            .is_some_and(|due| now_s >= due)
+            .is_some_and(|f| f.retry.due(now_s))
     }
 
     /// A consumer may request an eligible retry through the usual admission path.
@@ -384,17 +473,27 @@ pub struct HydroGate<'w> {
 impl HydroGate<'_> {
     /// `Some(hydro)` once the job may generate: the era's result, or `None` when the pass is
     /// disabled, failed, or took longer than [`HYDRO_WAIT_MAX_S`] (`now_s` on the
-    /// [`LoadClock`]). `None` while it waits; an absent era is asked for once.
+    /// [`LoadClock`]). `None` while it waits; an absent era is asked for once. A pass kept stale
+    /// for the shown region's neighbours is theirs (`shown_neighbour`): any other job drops it
+    /// and waits for the pass to run again.
     pub fn wait(
         &mut self,
         age: YearsBp,
         wait: &mut HydroWait,
         now_s: f64,
+        shown_neighbour: bool,
     ) -> Option<Option<Arc<EraHydrology>>> {
         let enabled = self.settings.as_ref().is_some_and(|s| s.enabled);
         let Some(cache) = self.cache.as_mut().filter(|_| enabled) else {
             return Some(wait.finish(None, now_s));
         };
+        if !shown_neighbour && cache.drop_stale(age) {
+            info!(
+                age_years = age.0,
+                "the era's pass did without an input that has loaded since; it runs again for \
+                 this region"
+            );
+        }
         match cache.request_status(age, now_s) {
             HydroStatus::Ready(_) => {
                 let hydro = cache.get(age);
@@ -424,6 +523,40 @@ impl HydroGate<'_> {
                 }
                 None
             }
+        }
+    }
+}
+
+/// Drops a cached pass that did without an input that has loaded since ([`MissingInputs`]), so
+/// the next region of its era gets a pass on it; while a region of the era is shown, keeps it
+/// for that region's neighbours ([`HydroCache::drop_recovered`]). Runs before the region jobs
+/// read the cache; the region whose own load brought a climate grid back may already hold the
+/// old pass.
+fn drop_passes_with_recovered_inputs(
+    mut cache: ResMut<HydroCache>,
+    active: Option<Res<ActiveRegion>>,
+    tiles: Option<Res<crate::region::tiles::TileCache>>,
+    climate: Res<ClimateIndex>,
+    grids: Res<ClimateGridCache>,
+) {
+    let overview = tiles.is_some_and(|t| t.overview().is_some());
+    let shown = active.map(|a| a.grid.spec.snapshot);
+    let done = cache.drop_recovered(shown, |age, missing| {
+        let bracket = climate.manifest().is_some_and(|m| m.bracket(age).is_some());
+        missing.recovered(overview, bracket, |path| grids.holds(path))
+    });
+    for (age, recovery) in done {
+        match recovery {
+            Recovery::Dropped => info!(
+                age_years = age.0,
+                "an input the era's continental pass did without has loaded; the pass runs \
+                 again for the era's next region"
+            ),
+            Recovery::KeptForShown => info!(
+                age_years = age.0,
+                "an input the era's continental pass did without has loaded; the shown \
+                 region's neighbours keep the pass, and the next entry runs it again"
+            ),
         }
     }
 }
@@ -504,6 +637,10 @@ impl Plugin for HydroPlugin {
             .configure_sets(Update, HydroSystems.after(RegionSystems))
             .add_systems(
                 Update,
+                drop_passes_with_recovered_inputs.before(RegionSystems),
+            )
+            .add_systems(
+                Update,
                 (
                     climate::poll_climate_manifest,
                     prefetch_settled_era,
@@ -572,6 +709,85 @@ mod tests {
         assert_eq!(cache.request_status(age, 10_000.0), HydroStatus::Failed);
         cache.insert(era(age.0));
         assert!(cache.failed.is_empty());
+    }
+
+    /// A pass is dropped only once something it did without has loaded, and a pass that did
+    /// without nothing is never dropped (so recovery never loops).
+    #[test]
+    fn only_a_recovered_input_drops_a_pass() {
+        let grids = |paths: &[&str]| MissingInputs {
+            climate_grids: paths.iter().map(|p| p.to_string()).collect(),
+            ..default()
+        };
+        let none = |_: &str| false;
+        let held = |held: &'static [&'static str]| move |p: &str| held.contains(&p);
+        let overview = MissingInputs {
+            overview: true,
+            ..default()
+        };
+        assert!(overview.recovered(true, false, none));
+        assert!(!overview.recovered(false, true, held(&["a"])));
+        let manifest = MissingInputs {
+            climate_manifest: true,
+            ..default()
+        };
+        assert!(manifest.recovered(false, true, none));
+        assert!(
+            !manifest.recovered(true, false, none),
+            "a manifest without the era's grids"
+        );
+        let two = grids(&["a", "b"]);
+        assert!(!two.recovered(true, true, held(&["a"])), "one of two grids");
+        assert!(two.recovered(false, false, held(&["a", "b"])));
+        assert!(!MissingInputs::default().any());
+
+        let mut cache = HydroCache::default();
+        let (kept, dropped) = (YearsBp(0.0), YearsBp(21.0e3));
+        cache.insert(era(kept.0));
+        cache.insert_missing(era(dropped.0), grids(&["a"]));
+        assert_eq!(
+            cache.drop_recovered(None, |_, _| true),
+            [(dropped, Recovery::Dropped)]
+        );
+        assert_eq!(cache.status(dropped), HydroStatus::Absent);
+        assert!(matches!(cache.status(kept), HydroStatus::Ready(_)));
+    }
+
+    /// A recovered pass of the shown region's era stays for its neighbours (a hop shows no
+    /// river seam); any other job drops it, and so does the first call once the era is no
+    /// longer shown (the review of #36).
+    #[test]
+    fn a_recovered_pass_of_the_shown_era_waits_for_the_next_entry() {
+        let missing = || MissingInputs {
+            climate_grids: vec!["a".into()],
+            ..default()
+        };
+        let (shown, other) = (YearsBp(21.0e3), YearsBp(26.0e3));
+        let mut cache = HydroCache::default();
+        cache.insert_missing(era(shown.0), missing());
+        cache.insert_missing(era(other.0), missing());
+        assert_eq!(
+            cache.drop_recovered(Some(shown), |_, _| true),
+            [(shown, Recovery::KeptForShown), (other, Recovery::Dropped)]
+        );
+        assert!(matches!(cache.status(shown), HydroStatus::Ready(_)));
+        assert_eq!(cache.status(other), HydroStatus::Absent);
+        // Reported once; still kept while shown.
+        assert_eq!(cache.drop_recovered(Some(shown), |_, _| true), []);
+        assert!(matches!(cache.status(shown), HydroStatus::Ready(_)));
+        // Not stale passes are not dropped by a job.
+        cache.insert_missing(era(other.0), missing());
+        assert!(!cache.drop_stale(other));
+        // The era no longer shown: dropped, even with nothing newly recovered.
+        assert_eq!(
+            cache.drop_recovered(None, |_, _| false),
+            [(shown, Recovery::Dropped)]
+        );
+        // A job that is not the shown region's neighbour drops a stale pass.
+        cache.insert_missing(era(shown.0), missing());
+        cache.drop_recovered(Some(shown), |_, _| true);
+        assert!(cache.drop_stale(shown));
+        assert_eq!(cache.status(shown), HydroStatus::Absent);
     }
 
     #[test]

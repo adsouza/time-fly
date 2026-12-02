@@ -134,6 +134,28 @@ pub struct PendingRegion {
     /// Whether the ready neighbour fell back (its [`RegionGenerated::fallback`]): the swap's
     /// [`RegionEntered`] carries it, so the notice starts at the swap, not at the preload.
     pub fallback: bool,
+    /// Whether the ready neighbour's biomes came from its era's climate (its
+    /// [`RegionGenerated::historical_biomes`]): the swap hands it to [`ShownBiomes`].
+    pub historical_biomes: bool,
+}
+
+/// Whether the shown region's biomes came from its era's climate, with the region's spec. A
+/// neighbour of its era that would have the era's climate while the shown region has today's
+/// (a climate grid failed for it, then loaded) takes today's too, so a hop shows no biome seam;
+/// the next entry or snapshot change gets the era's climate. Set where a generated region is
+/// shown: the enter or snapshot change, and the swap.
+#[derive(Resource, Clone, Copy, Debug, Default)]
+pub struct ShownBiomes(pub Option<(RegionSpec, bool)>);
+
+impl ShownBiomes {
+    /// Whether a neighbour of `active`'s era at `snapshot` keeps today's biomes because `active`
+    /// has them. A region this resource did not record (put in place by a tool) constrains
+    /// nothing.
+    pub fn neighbour_keeps_today(&self, active: Option<&ActiveRegion>, snapshot: YearsBp) -> bool {
+        active.is_some_and(|a| {
+            a.grid.spec.snapshot == snapshot && self.0 == Some((a.grid.spec, false))
+        })
+    }
 }
 
 /// Drops the neighbour: the [`RequestPurpose::Neighbour`] job in flight and a ready
@@ -178,6 +200,23 @@ pub enum RegionJobError {
 #[derive(Message, Clone, Debug)]
 pub struct RegionPreloadFailed {
     pub reason: RegionJobError,
+}
+
+impl RegionPreloadFailed {
+    /// Logs the event once, with the reason's cleaned text: never its debug form, which names the
+    /// absolute asset path. A load or generation failure is a `warn`; a request the job would not
+    /// take (superseded, busy, no region, no globe data, a bad direction) is routine, `info`.
+    pub(crate) fn log(&self) {
+        let event = std::any::type_name::<Self>();
+        match &self.reason {
+            RegionJobError::Frame(_)
+            | RegionJobError::TileTimedOut { .. }
+            | RegionJobError::Generation(_) => {
+                warn!(event, error = %self.reason, "neighbour preload failed; the region stays");
+            }
+            _ => info!(event, reason = %self.reason, "neighbour preload not taken"),
+        }
+    }
 }
 /// Domain event: a region's grid is ready. `millis` runs from the request to the grid being
 /// ready, less the wait for the era's continental pass (`hydro_wait_ms`, reported apart: the
@@ -338,6 +377,7 @@ impl Plugin for RegionPlugin {
             .init_resource::<RegionSettings>()
             .init_resource::<LargeGenBudget>()
             .init_resource::<PendingRegion>()
+            .init_resource::<ShownBiomes>()
             .add_logged_state::<RegionState>()
             .add_domain_event::<RegionRequested>()
             .add_domain_event::<RegionGenerated>()
@@ -346,7 +386,7 @@ impl Plugin for RegionPlugin {
             .add_domain_event::<RegionSnapshotChanged>()
             .add_domain_event::<RegionPreloadCancelled>()
             .add_domain_event::<RegionSwapRequested>()
-            .add_domain_event::<RegionPreloadFailed>()
+            .add_structured_domain_event(RegionPreloadFailed::log)
             .add_systems(
                 Update,
                 (

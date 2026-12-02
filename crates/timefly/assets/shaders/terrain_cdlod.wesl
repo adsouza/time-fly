@@ -268,7 +268,8 @@ struct RiverMip {
     last: vec2<i32>,
 }
 
-// Inclusive mip footprint. An empty range also handles points outside the field.
+// Inclusive mip footprint. An empty range also handles points outside the field. Mirrored by
+// timefly_core::terrain::river_floor::river_mip.
 fn river_mip(params: TerrainParams, cell: vec2<u32>, lod: u32, levels: u32) -> RiverMip {
     let empty = RiverMip(0u, vec2<i32>(1), vec2<i32>(0));
     let f = field_cells(params, params.inner);
@@ -298,7 +299,8 @@ fn river_floor(inner: texture_2d<f32>, params: TerrainParams, cell: vec2<u32>, l
     return least;
 }
 
-// Bound a dry corner by the lowest wet channel level in its terrain-floor footprint.
+// Bound a dry corner by the lowest wet channel level in its terrain-floor footprint. The CPU
+// twin is timefly_core::terrain::river_floor::river_surface_m (compared in region_gpu.rs).
 fn river_surface(inner_water: texture_2d<u32>, params: TerrainParams, cell: vec2<u32>, lod: u32, height: f32) -> f32 {
     let mip = river_mip(params, cell, lod, textureNumLevels(inner_water));
     var level = height;

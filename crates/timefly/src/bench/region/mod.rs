@@ -82,7 +82,7 @@ use crate::region::{
 use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
-use crate::time::{GlobeTimeWriter, TimeChangeCause, TimeChanged};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
 use crate::ui::measured_speed::FlyPlacements;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
@@ -551,7 +551,10 @@ pub struct RegionBenchPlugin(pub RegionBenchConfig);
 
 impl Plugin for RegionBenchPlugin {
     fn build(&self, app: &mut App) {
+        // The time writer's resources, so the bench sets each region's age with or without
+        // the time plugin (`init_resource` keeps a time the app already has).
         app.add_message::<TimeChanged>()
+            .init_resource::<GlobeTime>()
             .insert_resource(RegionBench::new(self.0.clone()))
             .add_systems(Startup, |tiles: Option<ResMut<PlantTiles>>| {
                 if let Some(mut tiles) = tiles {
@@ -917,7 +920,7 @@ impl Game<'_, '_> {
 /// What the bench changes.
 #[derive(SystemParam)]
 struct Controls<'w> {
-    time: Option<GlobeTimeWriter<'w>>,
+    time: GlobeTimeWriter<'w>,
     fly: Option<ResMut<'w, FlyState>>,
     flight: Option<ResMut<'w, GlobeFlightState>>,
     placements: Option<ResMut<'w, FlyPlacements>>,
@@ -929,9 +932,8 @@ struct Controls<'w> {
 impl Controls<'_> {
     fn enter(&mut self, region: &BenchRegion) {
         let request = launch_request(&region.arg);
-        if let Some(time) = self.time.as_mut() {
-            time.set(YearsBp(region.arg.years), TimeChangeCause::Bench);
-        }
+        self.time
+            .set(YearsBp(region.arg.years), TimeChangeCause::Bench);
         info!(
             region = region.name,
             lat_deg = region.arg.lat_deg,
@@ -1491,6 +1493,23 @@ pub(crate) fn host_stall_line(window: &str, frames: &[f32]) -> String {
 /// block reports on its own line (`RegionGenerated::hydro_wait_ms`) and the summary on its pass
 /// lines. The region job already takes the wait out of `RegionGenerated::millis` (rivers and
 /// lakes Task 4), so this is `millis`; the warm-generation and first-entry gates read it here.
+/// The report's line naming the inputs a region was generated from.
+fn sources_line(g: &RegionGenerated) -> String {
+    format!(
+        "  sources: apron from the {}; biomes from {} climate",
+        if g.apron_uses_overview {
+            "terrain overview"
+        } else {
+            "globe frames"
+        },
+        if g.historical_biomes {
+            "the era's"
+        } else {
+            "today's"
+        }
+    )
+}
+
 pub fn generation_ms(g: &RegionGenerated) -> u32 {
     g.millis
 }
@@ -1747,6 +1766,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
                     "generated without hydrology"
                 }
             ));
+            out.push(sources_line(g));
         }
         None => out.push("generation: no region generated".to_string()),
     }
@@ -2147,6 +2167,74 @@ fn finish(
 mod tests {
     use super::*;
 
+    /// The report says which inputs the region was generated from, so a bench run shows a
+    /// degraded region (the review of #37: the fields reached only the tests).
+    #[test]
+    fn the_report_names_the_regions_sources() {
+        let g = |apron_uses_overview, historical_biomes| RegionGenerated {
+            spec: timefly_core::worldgen::generate::RegionSpec {
+                center: timefly_core::geo::RenderDir(bevy::math::DVec3::Z),
+                snapshot: timefly_core::deep_time::YearsBp(21.0e3),
+                seed: 1,
+                inner_res: 9,
+                apron_res: 5,
+                sea_level_anomaly_m: 0.0,
+            },
+            millis: 1,
+            tiles_fetched: 0,
+            bytes_fetched: 0,
+            frames_fetched: 0,
+            fallback: false,
+            hydro_wait_ms: 0,
+            hydrology: true,
+            apron_uses_overview,
+            historical_biomes,
+        };
+        assert_eq!(
+            sources_line(&g(true, true)),
+            "  sources: apron from the terrain overview; biomes from the era's climate"
+        );
+        assert_eq!(
+            sources_line(&g(false, false)),
+            "  sources: apron from the globe frames; biomes from today's climate"
+        );
+    }
+
+    /// The bench sets each region's age through the time writer, and brings the writer's
+    /// resources itself: run without the time plugin, it once skipped the write and benched the
+    /// region at the present (the review of #33).
+    #[test]
+    fn the_bench_sets_the_regions_age_without_the_time_plugin() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .add_message::<RegionGenerated>()
+            .add_message::<RegionRequested>()
+            .add_message::<RegionLeft>()
+            .add_plugins(RegionBenchPlugin(RegionBenchConfig::new(60, false)));
+        app.world_mut().resource_mut::<RegionBench>().stage = Stage::Settling {
+            since: -SETTLE_SECS,
+        };
+        app.update();
+        let first = YearsBp(
+            app.world().resource::<RegionBench>().config.regions[0]
+                .arg
+                .years,
+        );
+        assert_ne!(
+            first,
+            YearsBp(0.0),
+            "the first region is not at the present"
+        );
+        assert_eq!(app.world().resource::<GlobeTime>().years(), first);
+        let changes: Vec<_> = app
+            .world()
+            .resource::<Messages<TimeChanged>>()
+            .iter_current_update_messages()
+            .map(|c| (c.to, c.cause))
+            .collect();
+        assert_eq!(changes, [(first, TimeChangeCause::Bench)]);
+    }
+
     #[test]
     fn delayed_flight_gpu_readings_reach_their_region_after_leaving() {
         let mut app = App::new();
@@ -2159,6 +2247,8 @@ mod tests {
             .add_message::<RegionRequested>()
             .add_message::<RegionLeft>()
             .add_message::<PlantsChanged>()
+            .add_message::<TimeChanged>()
+            .init_resource::<GlobeTime>()
             .add_systems(Update, drive_region_bench);
         for (frame, scope) in [
             GpuBenchmarkScope::Region(1),
@@ -2203,6 +2293,8 @@ mod tests {
             .add_message::<RegionRequested>()
             .add_message::<RegionLeft>()
             .add_message::<PlantsChanged>()
+            .add_message::<TimeChanged>()
+            .init_resource::<GlobeTime>()
             .add_systems(Update, drive_region_bench);
         let frame = |app: &mut App| {
             app.world_mut()

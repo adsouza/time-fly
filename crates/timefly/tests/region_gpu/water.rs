@@ -458,6 +458,33 @@ fn coarse_water_corners_draw_at_the_channel_level() {
         got.iter().map(|(g, _)| g[5]).collect::<Vec<_>>(),
         [100.0, 100.0, 100.0, 100.0, 996.0]
     );
+
+    // The CPU twin (`river_surface_m`) agrees at every corner of LODs 11 to 15 round the
+    // channel, at the cell the shader rounded its looked-up position to.
+    use timefly_core::terrain::river_floor::{river_surface_levels, river_surface_m};
+    let settings = LodSettings::region();
+    let levels = river_surface_levels(&grid.inner);
+    let lattice = TerrainParams::new(&grid, &settings).lattice;
+    let mut sweep = Vec::new();
+    for lod in 11u32..=15 {
+        let quad = (1u32 << (lod - 10)) as f32;
+        for k in -6i32..=6 {
+            for l in -6i32..=6 {
+                let at = |d: i32| d as f32 * quad * spacing;
+                sweep.push([at(k), at(l), lod as f32, 996.0]);
+            }
+        }
+    }
+    let got = gpu_blended_water(&grid, &sweep, &render_origin([0.0, 0.0]));
+    let mut bounded = 0;
+    for (q, (g, local)) in sweep.iter().zip(&got) {
+        let cell = local.map(|l| ((l - lattice[1]) / lattice[0]).round() as u32);
+        let twin = river_surface_m(&grid.inner, &levels, &settings, cell, q[2] as u32, q[3]);
+        assert_eq!(g[5], twin, "LOD {} at {local:?} (cell {cell:?})", q[2]);
+        bounded += usize::from(twin < q[3]);
+    }
+    // The one-texel channel bounds the four corners of its quad at each of the five LODs.
+    assert_eq!(bounded, 20, "corners on the channel");
 }
 
 /// Worst differences of one case: (level in ulps of its taps, thickness, ribbon, flow in m or

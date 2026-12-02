@@ -40,6 +40,17 @@ pub const TEXT_COLOR: Color = Color::srgb(0.93, 0.93, 0.95);
 /// Panels behind text.
 pub const PANEL_COLOR: Color = Color::srgba(0.07, 0.08, 0.11, 0.82);
 
+/// Translucent background for the HUD readouts over the scene.
+const HUD_READOUT_COLOR: Color = Color::srgba(0.0, 0.0, 0.0, 0.45);
+
+fn hud_readout_node() -> Node {
+    Node {
+        padding: UiRect::axes(px(8), px(1.5)),
+        border_radius: BorderRadius::all(px(6)),
+        ..default()
+    }
+}
+
 /// Whether the pointer is over the UI (or a UI overlay is open), so a drag that starts there
 /// steers neither the globe's fly nor the region's.
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]

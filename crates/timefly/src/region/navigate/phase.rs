@@ -38,7 +38,9 @@
 //!   at its pace ([`NavPhase::return_descent_mps`]; a fast climb throttle drops faster).
 //!   Turning back before the swap clears the cloud and then cancels the preload; turning back
 //!   from the hold, past the edge, cancels it at once and brings the fly in to the edge under
-//!   the opaque cloud ([`NavAction::PlaceInside`]). A neighbour that fails, or a hold longer
+//!   the opaque cloud, facing as it was, with its cruise and climb stopped
+//!   ([`NavAction::StopThrottles`], then [`NavAction::PlaceInside`]): a throttle key still held
+//!   steps again only once pressed anew. A neighbour that fails, or a hold longer
 //!   than [`HOLD_MAX_S`], turns the fly round [`TURN_BACK_INSIDE_M`] inside the edge under the
 //!   opaque cloud ([`NavAction::TurnBack`], Review Focus 4). A slider change before the lift
 //!   ends the hop; during it, it waits.
@@ -273,7 +275,7 @@ pub enum NavPhase {
     ///   asked for and ready, while the fly still flies out of `edge`; turning back from the
     ///   hold drops the neighbour, so that hop never swaps.
     /// - **I4.** A failure ([`NavAction::TurnBack`], facing in) or a turn back from the hold
-    ///   ([`NavAction::PlaceInside`], moving in) puts the fly inside the field.
+    ///   ([`NavAction::PlaceInside`], having turned in) puts the fly inside the field.
     ///
     /// The hold ends in one place in [`step_nav`], and every ending puts the fly inside the
     /// field on that opaque frame (the swap's carry lands well inside the neighbour); the end
@@ -672,7 +674,9 @@ pub struct NavInputs {
 /// What [`step_nav`] asks the shell to do.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum NavAction {
-    /// Discard cruise and climb set during the opaque hold before placing the fly.
+    /// Discard cruise and climb set during the opaque hold before placing the fly: both
+    /// throttles to zero, and a throttle combo held through it steps again only once pressed
+    /// anew (`Throttles::stop`). Every ending of a hop's hold sends it.
     StopThrottles,
     /// Set the globe time (the snap to a snapshot as the dive commits).
     SnapTime(YearsBp),
@@ -735,7 +739,8 @@ pub enum NavAction {
     },
     /// Bring the region's fly back inside the field at `pos_m` (`x`, `z`), facing as it does,
     /// with the chase camera's smoothing reset: a turn back out of a hop's hold, under the opaque
-    /// cloud (fix round 4).
+    /// cloud (fix round 4). [`NavAction::StopThrottles`] comes first, so the fly is placed
+    /// stopped.
     PlaceInside {
         pos_m: Vec2,
     },
@@ -1284,7 +1289,9 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             if opaque && outside && outward < 0.0 {
                 // Turned back out of the hold (fix rounds 3 and 4): the hop is off, so no swap
                 // can follow and a ready neighbour is dropped (I3). The fly is brought in to the
-                // edge, unseen, moving and facing as the player has it.
+                // edge, unseen, facing as the player has it but stopped: like every ending of
+                // the hold, it drops the cruise and climb set in the cloud, and a throttle key
+                // held through it steps again only once pressed anew.
                 actions.push(NavAction::CancelPreload);
                 actions.push(NavAction::StopThrottles);
                 actions.push(NavAction::PlaceInside {

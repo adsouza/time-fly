@@ -15,10 +15,10 @@ use std::time::Duration;
 use bevy::math::Rot2;
 use bevy::prelude::*;
 
-use super::TEXT_COLOR;
 use super::fonts::FontRole;
 use super::measured_speed::{MeasuredSpeeds, STOPPED_BELOW_MPS};
 use super::position::FlyPlace;
+use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 
 /// How often the lines refresh, with the altitude.
 const REFRESH: Duration = Duration::from_millis(500);
@@ -185,7 +185,6 @@ impl Plugin for ThrottleOverlayPlugin {
 /// Spawns a throttle line (hidden until the place shows) and returns its entity, for the
 /// column to place.
 pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -> Entity {
-    let color = TEXT_COLOR.with_alpha(0.75);
     commands
         .spawn((
             Name::new(format!("{} throttle", kind.name())),
@@ -195,8 +194,9 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 column_gap: px(4),
-                ..default()
+                ..hud_readout_node()
             },
+            BackgroundColor(HUD_READOUT_COLOR),
             Visibility::Hidden,
             Pickable::IGNORE,
             children![
@@ -212,7 +212,7 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
                     children![(
                         kind,
                         ThrottleChevron,
-                        chevron(Direction::Up, CHEVRON_PX, color),
+                        chevron(Direction::Up, CHEVRON_PX, TEXT_COLOR),
                         Visibility::Hidden,
                     )],
                 ),
@@ -221,7 +221,7 @@ pub(super) fn spawn_throttle_line(commands: &mut Commands, kind: ThrottleKind) -
                     ThrottleText,
                     Text::default(),
                     FontRole::Ui.text_font(14.0),
-                    TextColor(color),
+                    TextColor(TEXT_COLOR),
                     TextLayout::no_wrap(),
                     Pickable::IGNORE,
                 ),

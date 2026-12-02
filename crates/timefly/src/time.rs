@@ -16,6 +16,9 @@ pub struct GlobeTime {
 }
 
 impl GlobeTime {
+    /// The starting age, for the app's start-up and for tests standing in for one. Change the
+    /// age with [`GlobeTimeWriter::set`]: it sends the [`TimeChanged`] the session log and the
+    /// readers rely on; writing a new `GlobeTime` into the resource sends none.
     pub fn at(years: YearsBp) -> Self {
         Self { years }
     }

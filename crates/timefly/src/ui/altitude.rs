@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 
-use super::{GUTTER_PX, TEXT_COLOR};
+use super::{GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 
 const REFRESH: Duration = Duration::from_millis(500);
 
@@ -67,7 +67,9 @@ pub(super) fn spawn_altitude(mut commands: Commands) {
             AltitudeText,
             Text::default(),
             TextFont::from_font_size(14.0),
-            TextColor(TEXT_COLOR.with_alpha(0.75)),
+            TextColor(TEXT_COLOR),
+            hud_readout_node(),
+            BackgroundColor(HUD_READOUT_COLOR),
             Visibility::Hidden,
             Pickable::IGNORE,
         ));

@@ -2017,6 +2017,7 @@ fn nav_app(region_plugin: bool) -> App {
             .add_domain_event::<crate::region::RegionSwapRequested>()
             .add_domain_event::<crate::region::RegionPreloadFailed>()
             .init_resource::<crate::region::PendingRegion>()
+            .init_resource::<crate::region::ShownBiomes>()
             .add_systems(
                 Update,
                 crate::region::job::swap_region.in_set(crate::region::RegionSwapSystems),

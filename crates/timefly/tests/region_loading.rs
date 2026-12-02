@@ -23,6 +23,7 @@ use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadState};
+use timefly::hydro::climate::{ClimateGate, ClimateWait};
 use timefly::hydro::{
     HydroCache, HydroPassFailed, HydroPassFinished, HydroPlugin, HydroPurpose, HydroRequested,
     HydroSettings, HydroStatus,
@@ -599,6 +600,30 @@ fn one_second_per_update(app: &mut App) {
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs(1)));
 }
 
+/// The load clock moves only when the test moves it. A test that retries a stalled input needs
+/// this: on a moving clock a slow machine's first region takes many updates, each background
+/// retry times out against the still-stalled read, and the retries run out before the test
+/// releases it (the CI failure of #40).
+fn frozen_load_clock(app: &mut App) {
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+}
+
+/// Times out the first load of the stalled `path` on a frozen load clock: waits until its read is
+/// in flight, then moves the clock past the load timeout. Its first retry is due 2 s later.
+fn time_out_first_load(app: &mut App, path: &str) {
+    update_until(app, "the stalled read in flight", |app| {
+        let server = app.world().resource::<AssetServer>();
+        server.get_path_id(path.to_string()).is_some_and(|id| {
+            matches!(
+                server.get_load_state(id),
+                Some(bevy::asset::LoadState::Loading)
+            )
+        })
+    });
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += LOAD_TIMEOUT_S;
+    app.update();
+}
+
 #[test]
 fn a_stalled_tile_times_out_and_falls_back() {
     let (mut app, stalls) = stalling_region_app(&tiny_root(), SMALL);
@@ -672,8 +697,8 @@ fn a_stalled_tile_manifest_recovers_its_tiles_and_overview() {
 fn recover_terrain_input(path: &str) {
     let stalls = Stalls::default();
     stalls.lock().unwrap().push(path.into());
-    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |_| {});
-    one_second_per_update(&mut app);
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), frozen_load_clock);
+    time_out_first_load(&mut app, path);
     let first = region_at(&mut app, 0.0);
     let event = generated(&app);
     assert_eq!(event.fallback, path == TILE_MANIFEST_PATH);
@@ -681,10 +706,12 @@ fn recover_terrain_input(path: &str) {
     assert_finite(&active(&app));
     assert!(app.world().resource::<TileCache>().overview().is_none());
 
+    // The retry runs in the background once due; a region after it lands reads the input.
     stalls.lock().unwrap().clear();
-    for _ in 0..10 {
-        app.update();
-    }
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
+    update_until(&mut app, "the retried input", |app| {
+        app.world().resource::<TileCache>().overview().is_some()
+    });
     app.world_mut().write_message(RegionLeft);
     let recovered = region_at(&mut app, 0.0);
     let event = app.world().resource::<Seen>().generated.last().unwrap();
@@ -2367,15 +2394,25 @@ fn a_later_historical_visit_recovers_a_stalled_climate_manifest() {
         .push(timefly::hydro::climate::CLIMATE_MANIFEST_PATH.into());
     let root = tiny_root();
     let mut app = region_app_with(&root, SMALL, Some(stalls.clone()), |app| {
-        add_hydro(app, false)
+        add_hydro(app, false);
+        frozen_load_clock(app);
     });
-    one_second_per_update(&mut app);
+    time_out_first_load(&mut app, timefly::hydro::climate::CLIMATE_MANIFEST_PATH);
     let first = region_at(&mut app, 21_000.0);
     assert!(!generated(&app).historical_biomes);
-    stalls.lock().unwrap().clear();
-    for _ in 0..10 {
+    // A slow machine's updates while the read is still stalled spend no retry.
+    for _ in 0..200 {
         app.update();
     }
+    // The retry runs in the background once due; a visit after it lands reads the climate.
+    stalls.lock().unwrap().clear();
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
+    update_until(&mut app, "the retried climate manifest", |app| {
+        app.world()
+            .resource::<timefly::hydro::climate::ClimateIndex>()
+            .manifest()
+            .is_some()
+    });
     app.world_mut().write_message(RegionLeft);
     let recovered = region_at(&mut app, 21_000.0);
     assert!(
@@ -2424,7 +2461,6 @@ fn an_unsupported_climate_manifest_stays_on_fallback_after_backoff() {
 #[test]
 fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     use timefly::hydro::climate::{ClimateGridCache, ClimateIndex};
-    use timefly::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
     let root = tiny_root();
     let manifest: serde_json::Value =
         serde_json::from_slice(&fs::read(root.join("data/climate/manifest.json")).unwrap())
@@ -2468,10 +2504,6 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     run_until(&mut app, RegionState::InRegion);
     let degraded = (*active(&app).grid).clone();
     assert!(
-        app.world().resource::<LoadClock>().elapsed_s - start
-            <= f64::from(HOLD_MAX_S - EXPECTED_GEN_S)
-    );
-    assert!(
         warnings_naming("climate data unavailable for this grid")
             .iter()
             .any(|w| w.contains(path) && w.contains("timed out"))
@@ -2495,6 +2527,200 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     let recovered = region_at(&mut app, 21_000.0);
     assert!(recovered != degraded);
     assert!(recovered == region_at(&mut climate_app(&root, SMALL), 21_000.0));
+}
+
+/// The climate manifest's file for `age_ka`.
+fn climate_file(root: &Path, age_ka: f64) -> String {
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("data/climate/manifest.json")).unwrap())
+            .unwrap();
+    manifest["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|f| f["age_ka"] == age_ka)
+        .unwrap()["file"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+/// A pass that did without a climate grid that failed only for now is not kept for its era once
+/// the grid loads: a later region of that era gets a pass on the recovered grid, as a fresh
+/// session's does. Before, the zonal pass stayed cached and paired its rivers with the recovered
+/// grid's biomes until the era left the cache.
+#[test]
+fn a_pass_that_did_without_a_failed_climate_grid_runs_again_once_it_loads() {
+    let root = tiny_root();
+    let stalls = Stalls::default();
+    stalls
+        .lock()
+        .unwrap()
+        .push(Path::new("data/climate").join(climate_file(&root, 21.0)));
+    let mut app = hydro_app(&root, Some(stalls.clone()), |_| {});
+    one_second_per_update(&mut app);
+    app.world_mut().write_message(HydroRequested {
+        age: ka(21.0),
+        purpose: HydroPurpose::Region,
+    });
+    update_until(&mut app, "the zonal pass", |app| {
+        matches!(
+            app.world().resource::<HydroCache>().status(ka(21.0)),
+            HydroStatus::Ready(_)
+        )
+    });
+    let passes = |app: &App| -> Vec<bool> {
+        hydro_seen(app)
+            .finished()
+            .iter()
+            .filter(|p| p.age == ka(21.0))
+            .map(|p| p.beyer_rainfall)
+            .collect()
+    };
+    assert_eq!(passes(&app), [false], "the hazard: the grid timed out");
+
+    // The grid's retry is due; a region of the era loads it for its biome.
+    stalls.lock().unwrap().clear();
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
+    region_at(&mut app, 21_000.0);
+    app.world_mut().write_message(RegionLeft);
+    let later = region_at(&mut app, 21_000.0);
+    assert_eq!(passes(&app).last(), Some(&true), "{:?}", passes(&app));
+    assert!(later == region_at(&mut hydro_app(&root, None, |_| {}), 21_000.0));
+}
+
+/// Polls the 21 ka climate as a region job does; true once the era's grids are in.
+fn poll_21ka_climate(
+    mut wait: Local<ClimateWait>,
+    mut gate: ClimateGate,
+    server: Res<AssetServer>,
+    mut grids: ResMut<Assets<CpuGrid>>,
+    clock: Res<LoadClock>,
+) -> bool {
+    matches!(
+        gate.region_climate(ka(21.0), &mut wait, &server, &mut grids, clock.elapsed_s),
+        Some(Some(_))
+    )
+}
+
+/// A recovery waits for the next entry: while a region of the era is shown, its neighbours keep
+/// the inputs it was generated from, so a hop shows no seam (the review of #36). Entered with a
+/// climate grid failed, the region has the zonal pass and today's biomes; the grid then loads
+/// (a neighbour's own climate poll fetches it), and a later neighbour of the era still gets that
+/// pass and today's biomes. Leaving and entering again gets the pass run on the grid, and the
+/// era's biomes. Before, the recovered pass was dropped at once: the neighbour waited for the
+/// new pass, and paired its rivers and era biomes with the shown region's zonal ones.
+#[test]
+fn neighbours_keep_the_shown_regions_inputs_until_the_next_entry() {
+    use timefly::hydro::climate::ClimateGridCache;
+    let root = tiny_root();
+    let grid = climate_file(&root, 21.0);
+    let stalls = Stalls::default();
+    stalls
+        .lock()
+        .unwrap()
+        .push(Path::new("data/climate").join(&grid));
+    let mut app = hydro_app(&root, Some(stalls.clone()), |_| {});
+    one_second_per_update(&mut app);
+    app.world_mut().write_message(HydroRequested {
+        age: ka(21.0),
+        purpose: HydroPurpose::Region,
+    });
+    update_until(&mut app, "the zonal pass", |app| {
+        matches!(
+            app.world().resource::<HydroCache>().status(ka(21.0)),
+            HydroStatus::Ready(_)
+        )
+    });
+    let passes = |app: &App| -> Vec<bool> {
+        hydro_seen(app)
+            .finished()
+            .iter()
+            .filter(|p| p.age == ka(21.0))
+            .map(|p| p.beyer_rainfall)
+            .collect()
+    };
+    assert_eq!(passes(&app), [false], "the hazard: the grid timed out");
+    // The grid still stalls, so the region enters with today's biomes.
+    region_at(&mut app, 21_000.0);
+    let last = |app: &App| *app.world().resource::<Seen>().generated.last().unwrap();
+    assert!(!last(&app).historical_biomes);
+
+    // The clock stands still from here, past every retry's backoff. Another reader of the era's
+    // climate (as the next region's poll would be) loads the grid while the region is shown.
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+    stalls.lock().unwrap().clear();
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 10.0;
+    let deadline = Instant::now() + REGION_TIMEOUT;
+    while !app
+        .world_mut()
+        .run_system_cached(poll_21ka_climate)
+        .unwrap()
+    {
+        app.update();
+        assert!(Instant::now() < deadline, "the recovered grid: not loaded");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(
+        app.world()
+            .resource::<ClimateGridCache>()
+            .paths()
+            .any(|p| p.ends_with(grid.as_str()))
+    );
+    // A neighbour asked for after the recovery matches the shown region.
+    request_for(&mut app, RequestPurpose::Neighbour, 0.0, 0.3, 21_000.0);
+    run_until_pending(&mut app);
+    let neighbour = last(&app);
+    assert_eq!(neighbour.spec.snapshot, ka(21.0));
+    assert!(neighbour.hydrology);
+    assert!(
+        !neighbour.historical_biomes,
+        "the neighbour's biomes differ"
+    );
+    assert_eq!(passes(&app), [false], "the neighbour's rivers differ");
+
+    // The next entry gets the recovered inputs.
+    app.world_mut().write_message(RegionLeft);
+    region_at(&mut app, 21_000.0);
+    assert_eq!(passes(&app), [false, true]);
+    assert!(last(&app).historical_biomes);
+}
+
+/// A retry of a terrain input never holds up a region, for whatever era: while the retry is in
+/// flight a region uses the fallback, as it does while the input is failed, and a later one
+/// reads the input once the retry lands. Before, a request reset the failed input and every job
+/// waited for its reload, even a deep era's that never reads it, past a hop's hold.
+#[test]
+fn a_terrain_retry_in_flight_never_holds_up_a_region() {
+    let stalls = Stalls::default();
+    stalls.lock().unwrap().push(OVERVIEW_PATH.into());
+    let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), frozen_load_clock);
+    time_out_first_load(&mut app, OVERVIEW_PATH);
+    region_at(&mut app, 0.0);
+    assert!(
+        !generated(&app).apron_uses_overview,
+        "the overview timed out"
+    );
+
+    // Past the first retry's delay: the retry starts, stalls too and stays in flight.
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
+    let last = |app: &App| *app.world().resource::<Seen>().generated.last().unwrap();
+    for years in [100.0e6, 0.0] {
+        app.world_mut().write_message(RegionLeft);
+        region_at(&mut app, years);
+        let region = last(&app);
+        assert_eq!(region.spec.snapshot, YearsBp(years));
+        assert!(!region.apron_uses_overview, "{years}");
+    }
+
+    stalls.lock().unwrap().clear();
+    update_until(&mut app, "the retried overview", |app| {
+        app.world().resource::<TileCache>().overview().is_some()
+    });
+    app.world_mut().write_message(RegionLeft);
+    region_at(&mut app, 0.0);
+    assert!(last(&app).apron_uses_overview);
 }
 
 #[test]
@@ -2533,10 +2759,21 @@ fn a_pass_with_a_corrupt_climate_grid_leaves_other_passes_their_climate() {
     fs::remove_dir_all(root).unwrap();
 }
 
-/// Drops every [`HydroRequested`]: the era's pass never comes, so a region waits its whole
-/// [`timefly::hydro::HYDRO_WAIT_MAX_S`].
-fn drop_hydro_requests(mut requests: ResMut<bevy::ecs::message::Messages<HydroRequested>>) {
-    requests.clear();
+/// The era a region asked for the pass of, which starts its wait for it.
+#[derive(Resource, Default)]
+struct PassAskedFor(Option<YearsBp>);
+
+/// Drops every [`HydroRequested`], so the era's pass never comes and a region waits its whole
+/// [`timefly::hydro::HYDRO_WAIT_MAX_S`]; notes the era a region asked for.
+fn drop_and_note_hydro_requests(
+    mut requests: ResMut<bevy::ecs::message::Messages<HydroRequested>>,
+    mut asked: ResMut<PassAskedFor>,
+) {
+    for request in requests.drain() {
+        if request.purpose == HydroPurpose::Region {
+            asked.0 = Some(request.age);
+        }
+    }
 }
 
 /// Fix round 1, ruling R4-3: a stalled climate grid never pushes a region past the hop's hold.
@@ -2544,6 +2781,11 @@ fn drop_hydro_requests(mut requests: ResMut<bevy::ecs::message::Messages<HydroRe
 /// the climate fetch, started with the tiles, has timed out by the time the pass wait ends, so
 /// generation starts within `HOLD_MAX_S - EXPECTED_GEN_S` of the request. Before the fix the
 /// fetch started after the pass wait and added its own 20 s.
+///
+/// The load clock moves only when the test moves it (the review of #39: on a moving clock the
+/// frames' wall-time loads counted against the hold under CI load). Once the region waits for
+/// its pass, the clock goes to the end of that wait in one step; the region must then enter with
+/// no more load-clock time, which it cannot if the climate fetch began after the wait.
 #[test]
 fn a_stalled_climate_grid_fits_in_the_hops_hold() {
     use timefly::hydro::{HYDRO_WAIT_MAX_S, HydroSystems};
@@ -2560,31 +2802,26 @@ fn a_stalled_climate_grid_fits_in_the_hops_hold() {
     assert!(present.contains("bio_0ka"));
     let stalls = Stalls::default();
     stalls.lock().unwrap().push(present.clone().into());
-    let step = Duration::from_millis(50);
     let mut app = region_app_with(&tiny_root(), SMALL, Some(stalls.clone()), |app| {
         add_hydro(app, true);
-        app.insert_resource(TimeUpdateStrategy::ManualDuration(step))
-            .add_systems(
-                Update,
-                drop_hydro_requests
-                    .after(RegionSystems)
-                    .before(HydroSystems),
-            );
+        frozen_load_clock(app);
+        app.init_resource::<PassAskedFor>().add_systems(
+            Update,
+            drop_and_note_hydro_requests
+                .after(RegionSystems)
+                .before(HydroSystems),
+        );
     });
     // The globe's own prefetch is for a deep era, which reads no climate grid.
     app.insert_resource(GlobeTime::at(YearsBp(1.0e6)));
     let clock = |app: &App| app.world().resource::<LoadClock>().elapsed_s;
     let start = clock(&app);
     request(&mut app, 0.0, 0.0, 21.0e3);
-    let deadline = Instant::now() + Duration::from_secs(60);
-    while state(&app) != RegionState::InRegion {
-        app.update();
-        assert!(
-            Instant::now() < deadline,
-            "no region after a minute of wall time"
-        );
-        std::thread::sleep(Duration::from_millis(5));
-    }
+    update_until(&mut app, "the region's wait for its pass", |app| {
+        app.world().resource::<PassAskedFor>().0 == Some(ka(21.0))
+    });
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s = start + HYDRO_WAIT_MAX_S;
+    run_until(&mut app, RegionState::InRegion);
     let took = clock(&app) - start;
     let region = generated(&app);
     println!("entered after {took:.1} s on the load clock: {region:?}");

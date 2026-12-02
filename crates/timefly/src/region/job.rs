@@ -31,7 +31,7 @@ use super::{
     ActiveRegion, GenMode, LargeGenBudget, PendingRegion, REGION_SEED, RegionEntered,
     RegionGenerated, RegionJobError, RegionLeft, RegionPreloadCancelled, RegionPreloadFailed,
     RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
-    RequestPurpose, gen_budget,
+    RequestPurpose, ShownBiomes, gen_budget,
 };
 use crate::asset_retry::{AssetRetry, retryable_asset_error};
 use crate::clock::LoadClock;
@@ -108,7 +108,8 @@ pub(crate) struct TileIndex {
 }
 
 impl TileIndex {
-    fn request(&mut self, now_s: f64) {
+    /// Starts a due retry of a failed load, in the background: no job waits on it.
+    fn start_due_retry(&mut self, now_s: f64) {
         if matches!(self.manifest, ManifestState::Failed) && self.manifest_retry.due(now_s) {
             self.manifest = ManifestState::Idle;
             self.overview = OverviewState::Idle;
@@ -117,16 +118,24 @@ impl TileIndex {
         }
     }
 
+    /// Whether the manifest is ready, or unavailable for now: failed, or loading again after a
+    /// failure (a job never waits on a retry, whatever its era).
     fn manifest_settled(&self) -> bool {
-        matches!(
-            self.manifest,
-            ManifestState::Ready(_) | ManifestState::Failed
-        )
+        match self.manifest {
+            ManifestState::Ready(_) | ManifestState::Failed => true,
+            ManifestState::Idle | ManifestState::Loading(_) => self.manifest_retry.failed_before(),
+        }
     }
 
-    /// Whether the overview is in the [`TileCache`] or unavailable for the current job.
+    /// Whether the overview is in the [`TileCache`], or unavailable for now: failed, or loading
+    /// again after its own or the manifest's failure.
     pub(crate) fn overview_settled(&self) -> bool {
-        matches!(self.overview, OverviewState::Ready | OverviewState::Failed)
+        match self.overview {
+            OverviewState::Ready | OverviewState::Failed => true,
+            OverviewState::Idle | OverviewState::Loading(..) => {
+                self.overview_retry.failed_before() || self.manifest_retry.failed_before()
+            }
+        }
     }
 
     fn manifest(&self) -> Option<&TileManifest> {
@@ -292,6 +301,7 @@ pub(super) fn cancel_preload(
 pub(super) fn swap_region(
     mut swaps: MessageReader<RegionSwapRequested>,
     mut pending: ResMut<PendingRegion>,
+    mut shown: ResMut<ShownBiomes>,
     mut commands: Commands,
     mut entered: MessageWriter<RegionEntered>,
     mut next: ResMut<NextState<RegionState>>,
@@ -307,6 +317,7 @@ pub(super) fn swap_region(
         spec: region.grid.spec,
         fallback: pending.fallback,
     });
+    shown.0 = Some((region.grid.spec, pending.historical_biomes));
     commands.insert_resource(region);
     next.set_if_different(RegionState::InRegion);
 }
@@ -324,8 +335,6 @@ pub(super) fn start_region_request(
     mut pending: ResMut<PendingRegion>,
     mut failed: MessageWriter<RegionPreloadFailed>,
     mut next: ResMut<NextState<RegionState>>,
-    mut index: ResMut<TileIndex>,
-    climate: Option<ResMut<crate::hydro::climate::ClimateIndex>>,
     clock: Res<LoadClock>,
 ) {
     let now_s = clock.elapsed_s;
@@ -396,12 +405,6 @@ pub(super) fn start_region_request(
         }
         return;
     };
-    index.request(now_s);
-    if spec.snapshot.0 > 0.0
-        && let Some(mut climate) = climate
-    {
-        climate.request(spec.snapshot, now_s);
-    }
     // A new job supersedes any ready neighbour, which may be at another snapshot.
     pending.region = None;
     let loads = FrameLoads::start(
@@ -437,6 +440,7 @@ pub(super) fn poll_tile_manifest(
     globe: Option<Res<GlobeData>>,
     clock: Res<LoadClock>,
 ) {
+    index.start_due_retry(clock.elapsed_s);
     if matches!(index.manifest, ManifestState::Idle) && globe.is_some() {
         index.manifest = ManifestState::Loading(Loading {
             handle: server.load(TILE_MANIFEST_PATH),
@@ -578,7 +582,7 @@ fn fail(
 ) {
     commands.remove_resource::<RegionJob>();
     if purpose == RequestPurpose::Neighbour {
-        warn!(error = %why, "neighbour preload failed; the region stays");
+        // Logged once, by the event's own logger.
         preload_failed.write(RegionPreloadFailed { reason: why });
         return;
     }
@@ -793,7 +797,8 @@ pub(super) fn advance_tiles(
         return;
     }
     // The era's continental pass: ready, or this job waits for it (and asks for it once).
-    let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s) else {
+    let shown_neighbour = purpose == RequestPurpose::Neighbour;
+    let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s, shown_neighbour) else {
         return;
     };
     let (hydro_wait, hydro_wait_s) = (hydro.waited(), hydro.waited_s());
@@ -853,8 +858,11 @@ pub(crate) fn climate_wait_max_s(hydro_wait_s: f64) -> f64 {
 /// the present, beyond 120 ka, or the climate unavailable), starts the run. It waits only on
 /// asset loads, each bounded by its timeout and the whole wait by [`climate_wait_max_s`], and
 /// never blocks a frame.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn advance_climate(
     job: Option<ResMut<RegionJob>>,
+    active: Option<Res<ActiveRegion>>,
+    shown: Res<ShownBiomes>,
     settings: Res<RegionSettings>,
     clock: Res<LoadClock>,
     server: Res<AssetServer>,
@@ -863,6 +871,8 @@ pub(super) fn advance_climate(
 ) {
     let Some(mut job) = job else { return };
     let spec = job.spec;
+    let keeps_today = job.purpose == RequestPurpose::Neighbour
+        && shown.neighbour_keeps_today(active.as_deref(), spec.snapshot);
     let Stage::Climate {
         inputs,
         probe,
@@ -877,7 +887,17 @@ pub(super) fn advance_climate(
         return;
     };
     let now_s = clock.elapsed_s;
-    let climate = match gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s) {
+    let climate = if keeps_today {
+        // The shown region has today's biomes: so does its neighbour, whatever loaded since.
+        debug!(
+            age_years = spec.snapshot.0,
+            "neighbour keeps the shown region's biomes"
+        );
+        Some(None)
+    } else {
+        gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s)
+    };
+    let climate = match climate {
         Some(climate) => climate,
         None if now_s - *since_s >= *max_s => {
             gate.give_up(
@@ -936,6 +956,7 @@ pub(super) fn poll_generation(
     mut changed: MessageWriter<RegionSnapshotChanged>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     mut pending: ResMut<PendingRegion>,
+    mut shown: ResMut<ShownBiomes>,
     mut next: ResMut<NextState<RegionState>>,
     large_budget: Option<Res<LargeGenBudget>>,
 ) {
@@ -998,7 +1019,9 @@ pub(super) fn poll_generation(
         // The neighbour waits for a `RegionSwapRequested`; the region and state stay.
         pending.region = Some(region);
         pending.fallback = *fallback;
+        pending.historical_biomes = *historical_biomes;
     } else {
+        shown.0 = Some((spec, *historical_biomes));
         commands.insert_resource(region);
     }
     generated.write(RegionGenerated {
