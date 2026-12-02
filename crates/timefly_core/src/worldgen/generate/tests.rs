@@ -1172,7 +1172,9 @@ fn lattice_nodes_live_in_allocations_of_one_size() {
         let sizes = g.node_allocation_bytes();
         assert!(!sizes.is_empty());
         assert!(
-            sizes.iter().all(|&s| s == chunk),
+            sizes
+                .iter()
+                .all(|&s| s == chunk || (cfg!(target_arch = "wasm32") && (1..chunk).contains(&s))),
             "{spacing_m} m: node allocations {sizes:?}, want all {chunk}"
         );
     }
@@ -1180,10 +1182,21 @@ fn lattice_nodes_live_in_allocations_of_one_size() {
     let mut store = lattice::NodeStore::default();
     let n = 2 * lattice::NODE_CHUNK + 5;
     for i in 0..n {
-        store.push(lattice::PackedNode::test_node(i as f32));
+        store.push(lattice::PackedNode::test_node(i as f32), n);
     }
     assert_eq!(store.len(), n);
-    assert_eq!(store.allocation_bytes().collect::<Vec<_>>(), vec![chunk; 3]);
+    assert_eq!(
+        store.allocation_bytes().collect::<Vec<_>>(),
+        vec![
+            chunk,
+            chunk,
+            if cfg!(target_arch = "wasm32") {
+                5 * std::mem::size_of::<lattice::PackedNode>()
+            } else {
+                chunk
+            }
+        ]
+    );
     for i in [0, 1, lattice::NODE_CHUNK - 1, lattice::NODE_CHUNK, n - 1] {
         assert_eq!(store.get(i).map(|p| p.elevation_m), Some(i as f32));
         assert_eq!(store[i].elevation_m, i as f32);

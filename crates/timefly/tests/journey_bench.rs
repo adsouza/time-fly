@@ -479,3 +479,19 @@ fn a_failed_globe_ends_the_journey_bench() {
     );
     assert_eq!(exits(&mut app), vec![bench_exit(false)]);
 }
+
+#[test]
+fn an_empty_journey_order_ends_with_an_explanation() {
+    let mut config = JourneyBenchConfig::new(60, true);
+    config.journeys.clear();
+    let mut app = journey_app(config);
+    app.update();
+    let bench = app.world().resource::<JourneyBench>();
+    assert!(
+        bench
+            .summary()
+            .unwrap()
+            .contains("result: FAIL (no journeys configured)")
+    );
+    assert_eq!(exits(&mut app), vec![bench_exit(false)]);
+}

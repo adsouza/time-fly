@@ -104,8 +104,13 @@ pub fn chase_pose_at(
     elevation_deg: f64,
     look_pitch_deg: f64,
 ) -> ChasePose {
-    let up = up.normalize();
-    let fwd = (forward - up * forward.dot(up)).normalize();
+    let up = up.try_normalize().unwrap_or(DVec3::Y);
+    let horizontal = forward - up * forward.dot(up);
+    let fwd = if horizontal.length_squared() > forward.length_squared() * 1e-24 {
+        horizontal.normalize()
+    } else {
+        up.any_orthonormal_vector()
+    };
     let elev = elevation_deg.to_radians();
     let eye = fly - fwd * (d * elev.cos()) + up * (d * elev.sin());
     // The target is on the fly's vertical line while the eye is well back from it; nearer
@@ -168,6 +173,11 @@ pub fn globe_chase_distance_km(altitude_km: f64) -> f64 {
 pub fn globe_look_offset_range(altitude_km: f64) -> (f64, f64) {
     // |eye|² = r² + 2·r·d·sin(e) + d² for the eye at elevation e, distance d behind a fly at
     // radius r: the camera distance cap bounds sin(e).
+    let altitude_km = if altitude_km.is_finite() {
+        altitude_km.clamp(0.0, GLOBE_MAX_ALTITUDE_KM)
+    } else {
+        return (0.0, 0.0);
+    };
     let r = EARTH_RADIUS_KM + altitude_km;
     let d = globe_chase_distance_km(altitude_km);
     let cap = GLOBE_MAX_CAMERA_DISTANCE_KM;
@@ -270,6 +280,20 @@ pub fn region_fly_scale(view_depth: f64, vfov_rad: f64, agl_m: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::flight::globe::GLOBE_MIN_ALTITUDE_KM;
+
+    #[test]
+    fn vertical_forward_keeps_a_finite_chase_and_look_bounds_are_ordered() {
+        let up = DVec3::new(1.0, 2.0, 3.0).normalize();
+        for forward in [up, -up, DVec3::ZERO] {
+            let pose = chase_pose(DVec3::ZERO, forward, up, 15.0, 20.0, 1.0);
+            assert!(pose.eye.is_finite() && pose.target.is_finite());
+            assert!((pose.eye - pose.target).length() > 1.0);
+        }
+        for altitude in [f64::NAN, f64::INFINITY, -1e30, 1e30] {
+            let (low, high) = globe_look_offset_range(altitude);
+            assert!(low.is_finite() && high.is_finite() && low <= high);
+        }
+    }
 
     #[test]
     fn the_chase_closes_in_and_matches_m3_high() {

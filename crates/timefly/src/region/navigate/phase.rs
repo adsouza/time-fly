@@ -373,6 +373,8 @@ fn turn_back_pos(edge: HopEdge, pos_m: Vec2) -> Vec2 {
 
 /// A failed neighbour turns the fly back this far inside the edge (Review Focus 4).
 pub const TURN_BACK_INSIDE_M: f32 = 10_000.0;
+/// Keep a carried pose clear of both edges after conversion to local f32 metres.
+const HOP_LANDING_MARGIN_M: f32 = 1.0;
 /// While a hop holds in the cloud, the fly's horizontal speed is this share of its own *(call:
 /// the dive's drift, Task 7)*: a gentle drift (design §6), so a long wait never carries it far
 /// past the edge.
@@ -1265,7 +1267,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                 && carried_m(region, centre, i.region_pos_m)
                     .abs()
                     .max_element()
-                    <= f64::from(EDGE_M);
+                    <= f64::from(EDGE_M - HOP_LANDING_MARGIN_M);
             let ended = |swapped: bool, turned_back: bool| NavPhase::Hopping {
                 centre,
                 edge,

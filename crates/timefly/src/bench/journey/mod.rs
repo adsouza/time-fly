@@ -1086,6 +1086,16 @@ fn measure_journey(
         .map_or(RegionState::Globe, |s| *s.get());
     let before = bench.prev_phase;
     bench.prev_phase = phase;
+    if bench.stage == Stage::WaitingForGlobe && bench.config.journeys.is_empty() {
+        finish(
+            bench,
+            &game,
+            &display,
+            &mut controls,
+            Some("no journeys configured"),
+        );
+        return;
+    }
     if bench.stage != Stage::Done
         && let Some(GlobeRenderStatus::Failed(reason)) = game.status.as_deref()
     {

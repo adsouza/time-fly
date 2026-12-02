@@ -421,7 +421,7 @@ fn update_cloud(
     };
     // The one sink every source feeds: a cloud too faint to see draws nothing.
     let d = if density.0 >= CLEAR_BELOW {
-        density.0
+        density.0.min(1.0)
     } else {
         0.0
     };
