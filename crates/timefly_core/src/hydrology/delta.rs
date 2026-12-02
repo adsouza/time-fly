@@ -493,14 +493,14 @@ mod tests {
         while !d.order_step(&grid, &mut r, 1).0 {}
         let pos = |v: u32| r.order.iter().position(|&x| x == v).unwrap();
         for &v in &r.order {
-            if let Some(to) = receiver_of(&grid, &r, v) {
-                if !r.ocean[to as usize] {
-                    assert!(
-                        pos(to) < pos(v),
-                        "{v} precedes its receiver {to} in {:?}",
-                        r.order
-                    );
-                }
+            if let Some(to) = receiver_of(&grid, &r, v)
+                && !r.ocean[to as usize]
+            {
+                assert!(
+                    pos(to) < pos(v),
+                    "{v} precedes its receiver {to} in {:?}",
+                    r.order
+                );
             }
         }
     }
