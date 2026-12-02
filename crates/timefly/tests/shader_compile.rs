@@ -14,7 +14,8 @@
 
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::time::Duration;
+use std::sync::OnceLock;
+use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
 use bevy::render::RenderPlugin;
@@ -123,8 +124,22 @@ fn validate(
     Ok(())
 }
 
-/// Bevy's shaders, as its plugins load them, in a headless app without a GPU.
-fn bevy_shaders() -> Vec<(AssetId<Shader>, Shader)> {
+/// Bevy's shader libraries, loaded once for the test binary: every test compiles against the
+/// same set, and the tests no longer race each other's apps for the shared task pools.
+fn bevy_shaders() -> &'static [(AssetId<Shader>, Shader)] {
+    static SHADERS: OnceLock<Vec<(AssetId<Shader>, Shader)>> = OnceLock::new();
+    SHADERS.get_or_init(load_bevy_shaders)
+}
+
+/// The longest [`load_bevy_shaders`] waits for the imports the app's shaders need.
+const LOAD_DEADLINE: Duration = Duration::from_secs(120);
+
+/// Loads Bevy's shader libraries in a headless app, until every import of the app's shaders
+/// resolves among them. The embedded libraries load on the task pools; a count that holds
+/// still only says when to check. On a loaded CI runner a load stalled past the still window
+/// once left `bevy_pbr`'s modules out ("Shader import not yet available" for the dragonfly), so
+/// the stop is the shader cache's own verdict: no app shader still waits for an import.
+fn load_bevy_shaders() -> Vec<(AssetId<Shader>, Shader)> {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -147,20 +162,46 @@ fn bevy_shaders() -> Vec<(AssetId<Shader>, Shader)> {
     );
     app.finish();
     app.cleanup();
-    // The embedded libraries load on the task pools: update until their count holds still.
+    let files = app_shader_files();
+    let deadline = Instant::now() + LOAD_DEADLINE;
     let (mut last, mut still) = (0, 0);
-    for _ in 0..1_000 {
+    loop {
         app.update();
         let n = app.world().resource::<Assets<Shader>>().len();
         still = if n == last && n > 0 { still + 1 } else { 0 };
         last = n;
         if still >= 30 {
-            break;
+            let shaders: Vec<_> = app
+                .world()
+                .resource::<Assets<Shader>>()
+                .iter()
+                .map(|(id, s)| (id, s.clone()))
+                .collect();
+            let waiting = imports_not_yet_available(&shaders, &files);
+            if waiting.is_empty() {
+                return shaders;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "after {LOAD_DEADLINE:?}, {n} of Bevy's shaders and still waiting:\n{}",
+                waiting.join("\n")
+            );
+            still = 0;
         }
         std::thread::sleep(Duration::from_millis(5));
     }
-    let shaders = app.world().resource::<Assets<Shader>>();
-    shaders.iter().map(|(id, s)| (id, s.clone())).collect()
+}
+
+/// The app's shader variants that fail only because an import has not loaded yet.
+fn imports_not_yet_available(
+    bevy: &[(AssetId<Shader>, Shader)],
+    files: &[(String, String)],
+) -> Vec<String> {
+    let (_, failures) = compile_all(bevy, files);
+    failures
+        .into_iter()
+        .filter(|f| f.contains("not yet available"))
+        .collect()
 }
 
 /// One `ShaderDefVal` from its `Debug` form: `Bool("NAME", true)`, `Int("NAME", 4)` or
@@ -293,7 +334,7 @@ fn every_wesl_shader_compiles_and_validates() {
             );
         }
     }
-    let (compiled, failures) = compile_all(&bevy, &files);
+    let (compiled, failures) = compile_all(bevy, &files);
     println!(
         "{} of Bevy's shaders, {} of the app's, {compiled} compilations",
         bevy.len(),
@@ -343,7 +384,7 @@ fn a_broken_shader_fails_the_compile_check() {
                 }
             })
             .collect();
-        let (_, failures) = compile_all(&bevy, &broken);
+        let (_, failures) = compile_all(bevy, &broken);
         println!(
             "{to}\n  -> {}",
             failures
@@ -484,7 +525,7 @@ fn the_dragonfly_shader_compiles() {
         .filter(|(f, _)| f == "dragonfly.wesl")
         .collect();
     assert_eq!(files.len(), 1);
-    let (compiled, failures) = compile_all(&bevy, &files);
+    let (compiled, failures) = compile_all(bevy, &files);
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
     assert_eq!(compiled, fly.len());
 }
@@ -550,7 +591,7 @@ fn dump_composed_wgsl() {
     let files = app_shader_files();
     let mut dumped: Vec<(String, String, Vec<String>)> = Vec::new();
     let mut count_by_shader = std::collections::BTreeMap::<String, usize>::new();
-    let (_, failures) = compile_all_collecting(&bevy, &files, &mut |name, defs, wgsl| {
+    let (_, failures) = compile_all_collecting(bevy, &files, &mut |name, defs, wgsl| {
         let stem = name.trim_end_matches(".wesl");
         let n = count_by_shader.entry(stem.to_string()).or_insert(0);
         let file = format!("{stem}-{n}.wgsl");

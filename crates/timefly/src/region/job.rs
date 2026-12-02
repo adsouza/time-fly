@@ -31,7 +31,7 @@ use super::{
     ActiveRegion, GenMode, LargeGenBudget, PendingRegion, REGION_SEED, RegionEntered,
     RegionGenerated, RegionJobError, RegionLeft, RegionPreloadCancelled, RegionPreloadFailed,
     RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
-    RequestPurpose, gen_budget,
+    RequestPurpose, ShownBiomes, gen_budget,
 };
 use crate::asset_retry::{AssetRetry, retryable_asset_error};
 use crate::clock::LoadClock;
@@ -301,6 +301,7 @@ pub(super) fn cancel_preload(
 pub(super) fn swap_region(
     mut swaps: MessageReader<RegionSwapRequested>,
     mut pending: ResMut<PendingRegion>,
+    mut shown: ResMut<ShownBiomes>,
     mut commands: Commands,
     mut entered: MessageWriter<RegionEntered>,
     mut next: ResMut<NextState<RegionState>>,
@@ -316,6 +317,7 @@ pub(super) fn swap_region(
         spec: region.grid.spec,
         fallback: pending.fallback,
     });
+    shown.0 = Some((region.grid.spec, pending.historical_biomes));
     commands.insert_resource(region);
     next.set_if_different(RegionState::InRegion);
 }
@@ -795,7 +797,8 @@ pub(super) fn advance_tiles(
         return;
     }
     // The era's continental pass: ready, or this job waits for it (and asks for it once).
-    let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s) else {
+    let shown_neighbour = purpose == RequestPurpose::Neighbour;
+    let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s, shown_neighbour) else {
         return;
     };
     let (hydro_wait, hydro_wait_s) = (hydro.waited(), hydro.waited_s());
@@ -855,8 +858,11 @@ pub(crate) fn climate_wait_max_s(hydro_wait_s: f64) -> f64 {
 /// the present, beyond 120 ka, or the climate unavailable), starts the run. It waits only on
 /// asset loads, each bounded by its timeout and the whole wait by [`climate_wait_max_s`], and
 /// never blocks a frame.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn advance_climate(
     job: Option<ResMut<RegionJob>>,
+    active: Option<Res<ActiveRegion>>,
+    shown: Res<ShownBiomes>,
     settings: Res<RegionSettings>,
     clock: Res<LoadClock>,
     server: Res<AssetServer>,
@@ -865,6 +871,8 @@ pub(super) fn advance_climate(
 ) {
     let Some(mut job) = job else { return };
     let spec = job.spec;
+    let keeps_today = job.purpose == RequestPurpose::Neighbour
+        && shown.neighbour_keeps_today(active.as_deref(), spec.snapshot);
     let Stage::Climate {
         inputs,
         probe,
@@ -879,7 +887,17 @@ pub(super) fn advance_climate(
         return;
     };
     let now_s = clock.elapsed_s;
-    let climate = match gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s) {
+    let climate = if keeps_today {
+        // The shown region has today's biomes: so does its neighbour, whatever loaded since.
+        debug!(
+            age_years = spec.snapshot.0,
+            "neighbour keeps the shown region's biomes"
+        );
+        Some(None)
+    } else {
+        gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s)
+    };
+    let climate = match climate {
         Some(climate) => climate,
         None if now_s - *since_s >= *max_s => {
             gate.give_up(
@@ -938,6 +956,7 @@ pub(super) fn poll_generation(
     mut changed: MessageWriter<RegionSnapshotChanged>,
     mut preload_failed: MessageWriter<RegionPreloadFailed>,
     mut pending: ResMut<PendingRegion>,
+    mut shown: ResMut<ShownBiomes>,
     mut next: ResMut<NextState<RegionState>>,
     large_budget: Option<Res<LargeGenBudget>>,
 ) {
@@ -1000,7 +1019,9 @@ pub(super) fn poll_generation(
         // The neighbour waits for a `RegionSwapRequested`; the region and state stay.
         pending.region = Some(region);
         pending.fallback = *fallback;
+        pending.historical_biomes = *historical_biomes;
     } else {
+        shown.0 = Some((spec, *historical_biomes));
         commands.insert_resource(region);
     }
     generated.write(RegionGenerated {

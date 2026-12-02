@@ -23,6 +23,7 @@ use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::time::TimeUpdateStrategy;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadState};
+use timefly::hydro::climate::{ClimateGate, ClimateWait};
 use timefly::hydro::{
     HydroCache, HydroPassFailed, HydroPassFinished, HydroPlugin, HydroPurpose, HydroRequested,
     HydroSettings, HydroStatus,
@@ -2587,6 +2588,103 @@ fn a_pass_that_did_without_a_failed_climate_grid_runs_again_once_it_loads() {
     let later = region_at(&mut app, 21_000.0);
     assert_eq!(passes(&app).last(), Some(&true), "{:?}", passes(&app));
     assert!(later == region_at(&mut hydro_app(&root, None, |_| {}), 21_000.0));
+}
+
+/// Polls the 21 ka climate as a region job does; true once the era's grids are in.
+fn poll_21ka_climate(
+    mut wait: Local<ClimateWait>,
+    mut gate: ClimateGate,
+    server: Res<AssetServer>,
+    mut grids: ResMut<Assets<CpuGrid>>,
+    clock: Res<LoadClock>,
+) -> bool {
+    matches!(
+        gate.region_climate(ka(21.0), &mut wait, &server, &mut grids, clock.elapsed_s),
+        Some(Some(_))
+    )
+}
+
+/// A recovery waits for the next entry: while a region of the era is shown, its neighbours keep
+/// the inputs it was generated from, so a hop shows no seam (the review of #36). Entered with a
+/// climate grid failed, the region has the zonal pass and today's biomes; the grid then loads
+/// (a neighbour's own climate poll fetches it), and a later neighbour of the era still gets that
+/// pass and today's biomes. Leaving and entering again gets the pass run on the grid, and the
+/// era's biomes. Before, the recovered pass was dropped at once: the neighbour waited for the
+/// new pass, and paired its rivers and era biomes with the shown region's zonal ones.
+#[test]
+fn neighbours_keep_the_shown_regions_inputs_until_the_next_entry() {
+    use timefly::hydro::climate::ClimateGridCache;
+    let root = tiny_root();
+    let grid = climate_file(&root, 21.0);
+    let stalls = Stalls::default();
+    stalls
+        .lock()
+        .unwrap()
+        .push(Path::new("data/climate").join(&grid));
+    let mut app = hydro_app(&root, Some(stalls.clone()), |_| {});
+    one_second_per_update(&mut app);
+    app.world_mut().write_message(HydroRequested {
+        age: ka(21.0),
+        purpose: HydroPurpose::Region,
+    });
+    update_until(&mut app, "the zonal pass", |app| {
+        matches!(
+            app.world().resource::<HydroCache>().status(ka(21.0)),
+            HydroStatus::Ready(_)
+        )
+    });
+    let passes = |app: &App| -> Vec<bool> {
+        hydro_seen(app)
+            .finished()
+            .iter()
+            .filter(|p| p.age == ka(21.0))
+            .map(|p| p.beyer_rainfall)
+            .collect()
+    };
+    assert_eq!(passes(&app), [false], "the hazard: the grid timed out");
+    // The grid still stalls, so the region enters with today's biomes.
+    region_at(&mut app, 21_000.0);
+    let last = |app: &App| *app.world().resource::<Seen>().generated.last().unwrap();
+    assert!(!last(&app).historical_biomes);
+
+    // The clock stands still from here, past every retry's backoff. Another reader of the era's
+    // climate (as the next region's poll would be) loads the grid while the region is shown.
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+    stalls.lock().unwrap().clear();
+    app.world_mut().resource_mut::<LoadClock>().elapsed_s += 10.0;
+    let deadline = Instant::now() + REGION_TIMEOUT;
+    while !app
+        .world_mut()
+        .run_system_cached(poll_21ka_climate)
+        .unwrap()
+    {
+        app.update();
+        assert!(Instant::now() < deadline, "the recovered grid: not loaded");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(
+        app.world()
+            .resource::<ClimateGridCache>()
+            .paths()
+            .any(|p| p.ends_with(grid.as_str()))
+    );
+    // A neighbour asked for after the recovery matches the shown region.
+    request_for(&mut app, RequestPurpose::Neighbour, 0.0, 0.3, 21_000.0);
+    run_until_pending(&mut app);
+    let neighbour = last(&app);
+    assert_eq!(neighbour.spec.snapshot, ka(21.0));
+    assert!(neighbour.hydrology);
+    assert!(
+        !neighbour.historical_biomes,
+        "the neighbour's biomes differ"
+    );
+    assert_eq!(passes(&app), [false], "the neighbour's rivers differ");
+
+    // The next entry gets the recovered inputs.
+    app.world_mut().write_message(RegionLeft);
+    region_at(&mut app, 21_000.0);
+    assert_eq!(passes(&app), [false, true]);
+    assert!(last(&app).historical_biomes);
 }
 
 /// A retry of a terrain input never holds up a region, for whatever era: while the retry is in
