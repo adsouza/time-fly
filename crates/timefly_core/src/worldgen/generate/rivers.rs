@@ -1269,11 +1269,10 @@ impl<'a> RiverBuilder<'a> {
         if matches!(
             self.hydro.rivers.nodes()[seg.river as usize].down,
             Down::Ocean(_)
-        ) {
-            if let Some(k) = floor.iter().position(|&h| h < 0.0) {
-                // Preserve the join at the upstream node even if its coarse floor is submerged.
-                seg.coast_m = seg.m_at(k.max(1) as u32);
-            }
+        ) && let Some(k) = floor.iter().position(|&h| h < 0.0)
+        {
+            // Preserve the join at the upstream node even if its coarse floor is submerged.
+            seg.coast_m = seg.m_at(k.max(1) as u32);
         }
         seg.points = points;
         seg.floor = floor;
