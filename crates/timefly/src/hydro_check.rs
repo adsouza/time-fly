@@ -174,6 +174,8 @@ pub struct DischargeGauge {
     pub gauge: String,
     pub at: (f64, f64),
     pub mean_m3s: f64,
+    /// Symmetric multiplicative tolerance. Omitting this field selects the general threefold band.
+    pub ratio_limit: Option<f64>,
     pub source: String,
 }
 
@@ -219,6 +221,7 @@ impl CheckSpec {
             gauge: gauge.into(),
             at,
             mean_m3s,
+            ratio_limit: None,
             source: source.into(),
         };
         CheckSpec {
@@ -526,14 +529,17 @@ impl CheckSpec {
                     "\"Mekong\", Table 2 (1960-2004): Mekong River Commission (2005), Overview of \
                      the Hydrology of the Mekong Basin; point \"Kratié (town)\"",
                 ),
-                gauge(
-                    "Nile",
-                    "Aswan",
-                    (24.08888889, 32.89972222),
-                    2_757.0,
-                    "\"Nile\", infobox: Senay et al. (2014), Water Resources Research 50(11), \
+                DischargeGauge {
+                    ratio_limit: Some(2.0),
+                    ..gauge(
+                        "Nile",
+                        "Aswan",
+                        (24.08888889, 32.89972222),
+                        2_757.0,
+                        "\"Nile\", infobox: Senay et al. (2014), Water Resources Research 50(11), \
                      8625-8650, doi:10.1002/2013WR015231, Table 4",
-                ),
+                    )
+                },
                 gauge(
                     "Congo",
                     "Kinshasa-Brazzaville",
@@ -1084,6 +1090,10 @@ pub fn discharge_row(gauge: &DischargeGauge, game_m3s: Option<f64>) -> (bool, St
         "discharge {} at {} ({:.2}, {:.2})",
         gauge.river, gauge.gauge, gauge.at.0, gauge.at.1
     );
+    let head = match gauge.ratio_limit {
+        Some(limit) => format!("{head} [target within {limit}×]"),
+        None => head,
+    };
     match game_m3s {
         None => (
             true,
@@ -1094,7 +1104,8 @@ pub fn discharge_row(gauge: &DischargeGauge, game_m3s: Option<f64>) -> (bool, St
         ),
         Some(q) => {
             let ratio = q / gauge.mean_m3s;
-            let flagged = !(1.0 / DISCHARGE_FLAG_RATIO..=DISCHARGE_FLAG_RATIO).contains(&ratio);
+            let limit = gauge.ratio_limit.unwrap_or(DISCHARGE_FLAG_RATIO);
+            let flagged = !(1.0 / limit..=limit).contains(&ratio);
             (
                 flagged,
                 format!(
@@ -1611,10 +1622,8 @@ pub fn hydro_check(
     }
     if !spec.gauges.is_empty() {
         lines.push(format!(
-            "discharge table (informative): {flagged} of {} gauges flagged (ratio outside 1/{} to \
-             {})",
+            "discharge table (informative): {flagged} of {} gauges flagged (general tolerance {}×, individual targets in gauge rows)",
             spec.gauges.len(),
-            DISCHARGE_FLAG_RATIO,
             DISCHARGE_FLAG_RATIO
         ));
     }
@@ -2558,8 +2567,13 @@ mod tests {
             gauge: "G".into(),
             at: (1.0, 2.0),
             mean_m3s: 900.0,
+            ratio_limit: None,
             source: "s".into(),
         };
+        let spec = CheckSpec::standard();
+        let nile = spec.gauges.iter().find(|g| g.gauge == "Aswan").unwrap();
+        assert!(!discharge_row(nile, Some(5514.0)).0);
+        assert!(discharge_row(nile, Some(5515.0)).0);
         let flag = |q: Option<f64>| discharge_row(&g, q).0;
         // 1/3 and 3 themselves are inside; just past them is not.
         assert!(!flag(Some(300.0)) && !flag(Some(900.0)) && !flag(Some(2700.0)));
