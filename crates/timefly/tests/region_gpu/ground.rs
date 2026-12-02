@@ -185,8 +185,6 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 /// 4,096 was 8.8e-7 m; with fix round 1's 2D noise it is 1.24e-6 m (10.4 ulps of a metre).
 const DETAIL_TOLERANCE_M: f32 = 16.0 * 1.192_092_9e-7;
 
-/// A headless device and queue.
-
 /// `terrain_cdlod.wesl`'s `detail_relief` (with `cell_octave_noise` and the shared noise) agrees
 /// with `detail_relief_m` over 4,096 random points anywhere in the root square, as the shader
 /// meets them: half are vertices of LOD 0 to 8 with morph factor `k` (a whole multiple of
