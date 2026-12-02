@@ -1560,3 +1560,40 @@ Satellite observations of the Bahr el Ghazal swamps give a mean extent of
 upstream gauges both argue against compensating for all of the runoff bias
 by widening floodplains. This trial was discarded. The Aswan target remains
 5,514 m³/s. [IAHR wetland extent study](https://www.iahr.org/library/infor?pid=21164)
+
+### Checking the western White Nile catchment boundaries
+
+The station coordinates are from the Nile Basin Initiative's South Sudan
+hydrometric network design. For each gauge, follow the named reference trunk
+in HydroRIVERS v1 and union every HydroBASINS level-12 polygon that drains to
+its local sub-basin. Summing those polygon areas independently reproduces the
+published upstream totals within 1 km². The outlet polygons are 122–168 km²,
+so the polygon boundary can include a small area below the station. Compare
+that boundary with all game cells draining to the nearest node on the main
+channel. Overlap is the area of the intersection divided by the area of the
+union, with each lattice cell classified at its centre and weighted by area.
+[NBI South Sudan station locations](https://nilebasin.org/sites/default/files/2023-09/Needs%2520Assessment%2520and%2520Design%2520of%2520a%2520Regional%2520Nile%2520Basin%2520Hydromet%2520Services%2520and%2520a%2520National%2520Water.pdf#page=248)
+[HydroRIVERS](https://www.hydrosheds.org/products/hydrorivers)
+[HydroBASINS](https://www.hydrosheds.org/products/hydrobasins)
+
+| Gauge (latitude, longitude) | Game node distance | Game area (km²) | Reference trunk area (km²) | Reference polygon outlet ID | Boundary overlap |
+|---|---:|---:|---:|---:|---:|
+| Jur at Wau (7.694, 28.014) | 4.6 km | 57,086 | 52,904 | 1120912340 | 87% |
+| Lol at Nyamlel (9.139, 26.978) | 5.6 km | 23,206 | 52,385 | 1121972830 | 42% |
+| Tonj at Tonj (7.272, 28.687) | 2.9 km | 20,630 | 20,117 | 1122003880 | 84% |
+
+At Wau the closest mapped line is a side stream draining just 24 km². The
+Jur main stem passes 1.1 km from the station. At Nyamlel the two main
+upstream branches merge at 9.1354° N, 26.8646° E in HydroRIVERS (reach
+10667801), about 12 km west of the station. They merge in the game at
+9.386° N, 27.022° E, about 28 km north of the station. At that downstream
+node the game drains 50,054 km² and the overlap rises to 90%. The earlier
+417 m³/s figure samples this combined flow. At the gauge the game carries
+213 m³/s and still lacks most of the western tributary. At the two other
+stations the revised game flows are 712 and 232 m³/s.
+
+The three station catchments therefore do not all agree. The 25% aridity
+adjustment remains in use and land runoff has not been recalibrated against
+these three stations. The repeat modern check passed all 22 outlet routes,
+eight lake levels and both reference regions. Of the 18 discharge gauges,
+Aswan alone exceeded its target, at 13,048 m³/s against a ceiling of 5,514.
