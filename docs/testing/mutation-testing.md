@@ -57,14 +57,21 @@ Score is caught (timeouts included) divided by caught plus missed.
 - **A new survivor:** add a property or example test that kills it. Exclude it only when no input
   can tell the mutant apart from the original, and write down why.
 
+The core has since grown to 11,160 mutants (2026-12-02). At about 2 minutes each (a core
+rebuild and the whole suite) that is about two weeks on 4 vCPUs, so the full run now goes
+through the `mutants` workflow (`.github/workflows/mutants.yml`). Start it from the Actions tab
+with **Run workflow**. It splits the mutants into 80 shards by default; they take about 3 hours
+each, 20 at a time on GitHub's free runners for a public repo, so about 12 hours in all. The
+`summary` job puts the counts, the score and every missed mutant on the run page, and each
+shard's `mutants.out` is an artifact.
+
 The shell crate (`timefly`, 1,405 mutants) isn't run routinely. Each mutant relinks Bevy, so a full
 run takes hours. Its pure modules (`args`, `diagnostics/session`, `bench` decisions) are the best
 candidates for a targeted run with `--file`.
 
 ## Focused run on the new properties (December 2)
 
-`cargo mutants -p timefly_core --list` now finds 11,160 mutants (778 on November 22), so the
-full run stays deferred. This run covered the functions whose example sweeps became
+Ahead of the full run (above), this run covered the functions whose example sweeps became
 properties, with each module's own tests only (a lower bound on what the whole suite
 catches), in the `mutants` profile:
 

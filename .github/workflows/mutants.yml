@@ -1,0 +1,122 @@
+# The core's full mutation run (docs/testing/mutation-testing.md), on demand from the Actions
+# tab. One machine is too slow for it: 11,160 mutants (2026-12-02) at about 2 minutes each (a
+# core rebuild and the whole core test suite) is about two weeks on 4 vCPUs. So `plan` splits
+# the mutants into shards, the `shard` jobs run them in parallel (round-robin, so every shard
+# gets a mix of slow and fast files), and `summary` adds up the outcomes on the run page.
+#
+# Each shard uploads its `mutants.out` (caught, missed, timeout and unviable lists and the logs)
+# as an artifact. The summary lists every missed mutant: kill it with a property or example
+# test, or, when no input can tell it apart, exclude it in `.cargo/mutants.toml` with why.
+name: mutants
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Shards (each must finish within the 6 h job limit; 80 take about 3 h each)"
+        default: "80"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - id: plan
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          [[ $N =~ ^[1-9][0-9]*$ && $N -le 256 ]] || { echo "shards must be 1 to 256"; exit 1; }
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+          echo "shards=$(jq -cn --argjson n "$N" '[range($n)]')" >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustc --version
+
+      - name: Install cargo-mutants
+        run: cargo install cargo-mutants --locked --version 27.1.0
+
+      # Two jobs, so one mutant builds while another's tests run. cargo-mutants exits non-zero
+      # when any mutant is missed; the summary reports that, so the shard itself stays green.
+      - name: Mutants (shard ${{ matrix.shard }} of ${{ needs.plan.outputs.count }})
+        env:
+          SHARD: ${{ matrix.shard }}/${{ needs.plan.outputs.count }}
+        run: |
+          status=0
+          cargo mutants -p timefly_core --profile ci-test -j 2 \
+            --shard "$SHARD" --sharding round-robin -o "$RUNNER_TEMP" || status=$?
+          # 0: all caught; 2: some missed; 3: some timed out. Anything else is a broken run.
+          [[ $status == 0 || $status == 2 || $status == 3 ]] || exit "$status"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutants-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/mutants.out
+          if-no-files-found: warn
+
+  summary:
+    needs: [plan, shard]
+    if: always()
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mutants-shard-*
+          path: shards
+
+      - name: Score on the run page
+        env:
+          SHARDS: ${{ needs.plan.outputs.count }}
+        run: |
+          count() { cat shards/*/"$1".txt 2>/dev/null | wc -l; }
+          caught=$(count caught); missed=$(count missed)
+          timeout=$(count timeout); unviable=$(count unviable)
+          reported=$(ls -d shards/*/ 2>/dev/null | wc -l)
+          score=$(awk -v c="$caught" -v t="$timeout" -v m="$missed" \
+            'BEGIN { d = c + t + m; printf "%.1f%%", d ? 100 * (c + t) / d : 0 }')
+          cat shards/*/missed.txt 2>/dev/null | sort > missed.txt
+          {
+            echo "## Core mutation run"
+            echo
+            echo "| Shards reported | Caught | Missed | Unviable | Timeout | Score |"
+            echo "|---|---|---|---|---|---|"
+            echo "| $reported of $SHARDS | $caught | $missed | $unviable | $timeout | $score |"
+            echo
+            echo "Score is caught (timeouts included) divided by caught plus missed."
+            if [[ -s missed.txt ]]; then
+              echo
+              echo "### Missed"
+              echo
+              echo '```'
+              cat missed.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mutants-missed
+          path: missed.txt
