@@ -240,7 +240,12 @@ impl Deltas {
                 if order.pulled.contains(&v) {
                     continue;
                 }
-                order.needed.remove(&v);
+                if order.needed.contains(&v) {
+                    // A connector may have given this node a receiver that the original
+                    // order places later, so pull its downstream chain forward as well.
+                    order.stack.push((v, false));
+                    continue;
+                }
                 order.stack.push((v, true));
                 if let Some(arms) = self.forks.get(&v) {
                     order.stack.extend(arms.iter().map(|a| (a.to, false)));
@@ -438,5 +443,65 @@ mod tests {
         assert_eq!(nodes[2].bed_m, 4.);
         assert_eq!(nodes[1].down, Down::River(3));
         assert_eq!(nodes[2].down, Down::River(4));
+    }
+    #[test]
+    fn an_arm_reached_before_its_head_still_follows_its_new_receiver() {
+        use crate::hydrology::{GridGraph, RECEIVER_NONE};
+        // 0 1 2      0 -> 1 -> 2 (ocean); 3 -> 1 originally; 4 -> 5 (ocean).
+        // 3 4 5      Arm 0 => [3, 4]: connector 3 -> 4.
+        let grid = GridGraph {
+            rows: 2,
+            cols: 3,
+            spacing_m: 1000.,
+        };
+        let targets = [Some(1), Some(2), None, Some(1), Some(5), None];
+        let mut r = Routed {
+            elevation_m: vec![0.; 6],
+            ocean: vec![false, false, true, false, false, true],
+            filled_m: vec![0.; 6],
+            receiver: targets
+                .iter()
+                .enumerate()
+                .map(|(v, t)| {
+                    t.map_or(RECEIVER_NONE, |to| {
+                        grid.neighbours(v as u32)
+                            .iter()
+                            .position(|n| *n == Some(to))
+                            .unwrap() as u8
+                    })
+                })
+                .collect(),
+            order: vec![1, 3, 0, 4],
+            basins: vec![],
+            basin_of: vec![NO_BASIN; 6],
+            held: vec![],
+            blocked: vec![],
+        };
+        let mut d = Deltas::default();
+        d.forks.insert(
+            0,
+            vec![Arm {
+                to: 3,
+                share: 0.25,
+                flow: 0.,
+                area: 0.,
+            }],
+        );
+        d.connectors.push((3, 4));
+        d.connect(&grid, &mut r);
+        d.start_order(&grid, &r);
+        while !d.order_step(&grid, &mut r, 1).0 {}
+        let pos = |v: u32| r.order.iter().position(|&x| x == v).unwrap();
+        for &v in &r.order {
+            if let Some(to) = receiver_of(&grid, &r, v) {
+                if !r.ocean[to as usize] {
+                    assert!(
+                        pos(to) < pos(v),
+                        "{v} precedes its receiver {to} in {:?}",
+                        r.order
+                    );
+                }
+            }
+        }
     }
 }
