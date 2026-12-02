@@ -100,9 +100,20 @@ async def check(url, software):
         await expect(preview).to_be_visible()
         manifest.set()
 
-        await expect(page.get_by_role("status")).to_contain_text(
-            "globe files loaded", timeout=60_000
-        )
+        notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
+        progress = page.get_by_role("status").filter(has_text="globe files loaded")
+        # WebGPU validation is asynchronous and can stop a constrained adapter
+        # even while the frame is held. Verify that notice and its log below.
+        try:
+            await expect(progress.or_(notice).first).to_be_visible(timeout=60_000)
+        except AssertionError:
+            print("Startup page:", await page.locator("body").inner_text(), flush=True)
+            print("Loading messages:", await page.evaluate("Array.from(window.loadingMessages)"))
+            logs = await page.evaluate("""() => Object.entries(localStorage)
+                .filter(([key]) => key.startsWith("timefly.log."))
+                .map(([, value]) => value.slice(-6000))""")
+            print("Session log:", logs, flush=True)
+            raise
         release_frame.set()
         # A constrained adapter may stop during terrain warm-up. A previous first-frame
         # record alone cannot distinguish a playable globe from a subsequent GPU failure.
@@ -118,7 +129,6 @@ async def check(url, software):
             }""",
             timeout=180_000,
         )
-        notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
         if texture_limit < 17:
             # A validation callback can trail the first interactive frame. Also allow
             # successful rendering if the terrain fits a 16-slot adapter in a future build.
