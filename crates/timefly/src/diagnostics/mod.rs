@@ -112,6 +112,8 @@ pub(crate) struct Shared {
     pub context: Mutex<DiagnosticsContext>,
     pub home: Home,
     pub started: Instant,
+    #[cfg(target_arch = "wasm32")]
+    pub adapter_limits: std::sync::OnceLock<String>,
     /// The in-game notice, when the previous session crashed and nothing before the `App`
     /// showed a notice.
     pub pending_notice: Mutex<Option<PendingNotice>>,
@@ -425,6 +427,8 @@ fn start_session(
         context: Mutex::new(DiagnosticsContext::default()),
         home,
         started: Instant::now(),
+        #[cfg(target_arch = "wasm32")]
+        adapter_limits: Default::default(),
         pending_notice: Mutex::new(None),
         notice_route: Mutex::new(NoticeRoute::None),
         problems: Mutex::new(Vec::new()),
@@ -660,6 +664,9 @@ impl Plugin for DiagnosticsPlugin {
         probe::add_windowed_probe(app, self.shared.args.diagnostics_probe);
         #[cfg(target_arch = "wasm32")]
         {
+            use bevy::render::error_handler::RenderErrorHandler;
+            app.insert_resource(RenderErrorHandler(session::web::report_render_error))
+                .add_systems(Startup, session::web::record_adapter_limits);
             session::web::install_webgpu_capture(self.shared.clone());
             app.add_systems(Update, session::web::save_log_periodically);
         }
@@ -819,6 +826,8 @@ pub(crate) mod tests {
             context: Mutex::new(DiagnosticsContext::default()),
             home: Home::default(),
             started: Instant::now(),
+            #[cfg(target_arch = "wasm32")]
+            adapter_limits: Default::default(),
             pending_notice: Mutex::new(None),
             notice_route: Mutex::new(NoticeRoute::None),
             problems: Mutex::new(Vec::new()),

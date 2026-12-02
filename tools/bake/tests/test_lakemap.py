@@ -10,12 +10,6 @@ from timefly_bake import lakemap
 
 SHIPPED = Path(__file__).resolve().parents[3] / "data" / "hydrology" / "lake_map.bin"
 
-# ETOPO 2022 60 arc-second surface cells under these points (read once from
-# ETOPO_2022_v1_60s_N90W180_surface.nc, which CI does not hold): the fine data's lake surface.
-DEAD_SEA_FINE_M = -427.0
-TITICACA_M = 3812.0
-
-
 def _shapefile_zip(features) -> bytes:
     """A polygon shapefile in a zip: ``features`` is ``[(featurecla, name, rings)]``."""
     records = []
@@ -106,6 +100,28 @@ def test_lake_map_round_trips():
     # Manaus (the Amazon's flats) and Skardu (the Indus valley) hold no lake.
     for lat, lon in [(-3.1, -60.0), (35.3, 75.6)]:
         assert level_at(lat, lon) is None, (lat, lon)
-    # The fine surface, not the 10 km overview's -276 m for the Dead Sea.
-    assert abs(level_at(31.5, 35.5) - DEAD_SEA_FINE_M) <= 5.0
-    assert abs(level_at(-15.8, -69.4) - TITICACA_M) <= 5.0
+    # The source extract gives surface elevations. Cited levels also reach
+    # named bays sharing the same HydroLAKES parent as a surveyed lake.
+    assert level_at(31.5, 35.5) == -415.0
+    assert level_at(-15.8, -69.4) == 3815.0
+    assert level_at(53.5, 108.0) == 455.5
+    assert level_at(46.65, -84.86) == pytest.approx(183.4)
+
+
+def test_fine_shoreline_audit_includes_wrapped_neighbours(tmp_path):
+    import netCDF4
+
+    ids = np.zeros((4, 8), dtype=np.uint16)
+    ids[1, 0] = 1
+    levels = np.array([0.0], dtype=np.float32)
+    path = tmp_path / "terrain.nc"
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.createDimension("y", 12)
+        ds.createDimension("x", 24)
+        z = ds.createVariable("z", "f4", ("y", "x"))
+        z[:] = 30.0
+    assert lakemap.shoreline_audit(ids, levels, path) == [(1, 30.0)]
+    # Only the shore across the date line is low. The map itself is untouched.
+    with netCDF4.Dataset(path, "r+") as ds:
+        ds["z"][:, -3:] = 5.0
+    assert lakemap.shoreline_audit(ids, levels, path) == []

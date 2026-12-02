@@ -32,7 +32,7 @@ routing wherever the terrain is today's (``timefly_core::hydrology::today_rivers
   centre lies within :data:`ORIENT_CELLS` cells (2′) of the end's cell, in both rows and columns;
   the higher end goes first. Ties keep Natural Earth's order.
 - **Simplify:** Ramer–Douglas–Peucker with great-circle distances, :data:`SIMPLIFY_M` (1 km), so
-  every dropped vertex lies within 1 km of the kept line.
+  every dropped vertex lies within 1 km of the kept line. Rank 8 keeps all its vertices before rounding.
 - **Write:** coordinates rounded to 0.001° (about 110 m), repeats after rounding dropped, one
   river per line; ``{ "comment", "source", "rivers": [{ "name", "scalerank", "points": [[lat,
   lon], ...] }] }``, at most :data:`MAX_TABLE_BYTES`.
@@ -52,7 +52,7 @@ import numpy as np
 
 from timefly_bake.log import traced
 
-TODAY_RIVER_MAX_SCALERANK = 7
+TODAY_RIVER_MAX_SCALERANK = 8
 #: Name words of an artificial channel, matched whole and ignoring case: "canal", and the
 #: Hungarian "csatorna" (canal) of the Ferenc Csatorna.
 ARTIFICIAL_NAME_WORDS = ("canal", "csatorna")
@@ -67,7 +67,7 @@ ORIENT_PATH = Path(__file__).resolve().parents[3] / "data" / "hydrology" / "rive
 SIMPLIFY_M = 1000.0
 ORIENT_CELLS = 2
 ROUND_DIGITS = 3
-MAX_TABLE_BYTES = 1_000_000
+MAX_TABLE_BYTES = 1_900_000
 EARTH_RADIUS_M = 6_371_000.0
 SOURCE = (
     "Natural Earth 1:10m physical vectors, Rivers + lake centerlines, version 5.1.2 "
@@ -76,11 +76,11 @@ SOURCE = (
     "NOAA NCEI, doi:10.25921/fd45-gt74."
 )
 COMMENT = (
-    "Today's major river courses (rivers Task 11b): Natural Earth rivers of scalerank <= 7, and lake "
+    "Today's major river courses (rivers Task 11b): Natural Earth rivers of scalerank <= 8, and lake "
     "centrelines of those ranks that today's lake map does not cover (reservoirs; canals left out), then the "
     "cited hand-added delta channels of data/hydrology/rivers_extra.json, one entry per line part "
     "(closed rings left out), upstream first (the cited directions of data/hydrology/rivers_orient.json, then the end with the higher "
-    "lowest ETOPO 60-second cell within 2 arc-minutes goes first), simplified to 1 km, points "
+    "lowest ETOPO 60-second cell within 2 arc-minutes goes first), ranks 0–7 simplified to 1 km and rank 8 retained at full detail, points "
     "[lat, lon] rounded to 0.001 degrees. Where the terrain is today's, the continental pass burns "
     "each course into its routing: the running minimum of the era's node elevations along it, "
     "less TODAY_RIVER_BURN_M. Written by `timefly-bake rivers-today` "
@@ -406,7 +406,7 @@ def orient_by_connections(
 @traced
 def read_extras(text: str) -> list[Polyline]:
     """The hand-added channels' polylines from ``rivers_extra.json``'s text. Each entry needs a
-    ``name``, a ``scalerank`` in 0..7, a cited ``source``, a ``mouth`` and at least two
+    ``name``, a ``scalerank`` in 0..8, a cited ``source``, a ``mouth`` and at least two
     ``points`` [lat, lon]; anything else is a ``ValueError``."""
     out = []
     for entry in json.loads(text)["rivers"]:
@@ -418,7 +418,7 @@ def read_extras(text: str) -> list[Polyline]:
         if points.ndim != 2 or points.shape[0] < 2 or points.shape[1] != 2:
             raise ValueError(f"{name}: needs at least two [lat, lon] points")
         if not 0 <= rank <= TODAY_RIVER_MAX_SCALERANK or len(entry.get("mouth", [])) != 2:
-            raise ValueError(f"{name}: needs a scalerank in 0..7 and a mouth")
+            raise ValueError(f"{name}: needs a scalerank in 0..8 and a mouth")
         out.append(Polyline(name, rank, points))
     return out
 
@@ -621,7 +621,7 @@ def bake(
     reversed_count = sum(
         1 for a, b in zip(selected, oriented) if a.points[0].tolist() != b.points[0].tolist()
     )
-    simple = [simplify(p, SIMPLIFY_M) for p in oriented]
+    simple = [p if p.scalerank == 8 else simplify(p, SIMPLIFY_M) for p in oriented]
     simple += extras
     text = table_text(simple)
     size = len(text.encode("utf-8"))

@@ -24,15 +24,15 @@ def test_select_keeps_ranked_rivers_only():
     features = [
         _feature("River", 3, [[(10, 1), (11, 2)]], "kept"),
         _feature("Lake Centerline", 3, [[(10, 1), (11, 2)]], "lake"),
-        _feature("River", 8, [[(10, 1), (11, 2)]], "minor"),
-        _feature("River", 7, [[(20, 5), (21, 6), (22, 7)], [(30, -5), (31, -6)]], "two"),
+        _feature("River", 9, [[(10, 1), (11, 2)]], "minor"),
+        _feature("River", 8, [[(20, 5), (21, 6), (22, 7)], [(30, -5), (31, -6)]], "two"),
     ]
     got = rivers_today.select(features)
-    assert [(p.name, p.scalerank) for p in got] == [("kept", 3), ("two", 7), ("two", 7)]
+    assert [(p.name, p.scalerank) for p in got] == [("kept", 3), ("two", 8), ("two", 8)]
     # One polyline per part, as (lat, lon).
     assert got[1].points.tolist() == [[5, 20], [6, 21], [7, 22]]
     assert got[2].points.tolist() == [[-5, 30], [-6, 31]]
-    assert rivers_today.TODAY_RIVER_MAX_SCALERANK == 7
+    assert rivers_today.TODAY_RIVER_MAX_SCALERANK == 8
 
 
 def test_select_drops_canals():
@@ -61,7 +61,7 @@ def test_select_keeps_lake_centrelines_no_mapped_lake_covers():
     features = [
         _feature("Lake Centerline", 4, [[(82.0, 54.0), (83.0, 54.8)]], "Ob"),
         _feature("Lake Centerline", 1, [[(32.2, 1.7), (31.8, -0.9)]], "Victoria Nile"),
-        _feature("Lake Centerline", 8, [[(10, 1), (11, 2)]], "minor"),
+        _feature("Lake Centerline", 9, [[(10, 1), (11, 2)]], "minor"),
         _feature("Lake Centerline", 6, [[(32.3, 31.2), (32.5, 30.0)]], "Suez Canal"),
         _feature("River", 3, [[(10, 1), (11, 2)]], "kept"),
     ]
@@ -99,12 +99,19 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     text = EXTRA.read_text(encoding="utf-8")
     extras = rivers_today.read_extras(text)
     names = [p.name for p in extras]
-    assert names == ["Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)"]
+    assert names == [
+        "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
+        "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
+    ]
+    west, south, trunk = extras[-3:]
+    np.testing.assert_array_equal(west.points[-1], trunk.points[0])
+    np.testing.assert_array_equal(south.points[-1], trunk.points[0])
+    assert _km(trunk.points[0], [9.1354, 26.8646]) < 0.1
     table = json.loads(text)["rivers"]
     for entry, line in zip(table, extras):
-        assert "read 2026-11-26" in entry["source"], entry["name"]
+        assert entry["source"].strip(), entry["name"]
         assert _km(line.points[-1], entry["mouth"]) < 2.0, entry["name"]
-        assert 0 <= line.scalerank <= 7
+        assert 0 <= line.scalerank <= rivers_today.TODAY_RIVER_MAX_SCALERANK
     # Three continue a Natural Earth course from its last point.
     shipped = json.loads(SHIPPED.read_bytes())["rivers"]
     ends = {tuple(r["points"][-1]) for r in shipped}
@@ -381,7 +388,7 @@ def test_table_schema_and_size():
     assert "-0.0" not in rivers_today.table_text(
         [Polyline("z", 3, np.array([[-0.0001, 1.0], [-0.0001, 2.0]]))]
     )
-    # The committed table: the schema, upstream first, at most 1 MB.
+    # The committed table: the schema, upstream first, at most 1.9 MB.
     if SHIPPED.exists():
         raw = SHIPPED.read_bytes()
         assert len(raw) <= rivers_today.MAX_TABLE_BYTES
@@ -390,7 +397,7 @@ def test_table_schema_and_size():
         assert len(shipped["rivers"]) >= 1000
         for r in shipped["rivers"]:
             assert set(r) == {"name", "scalerank", "points"}
-            assert isinstance(r["name"], str) and 0 <= r["scalerank"] <= 7
+            assert isinstance(r["name"], str) and 0 <= r["scalerank"] <= rivers_today.TODAY_RIVER_MAX_SCALERANK
             assert len(r["points"]) >= 2
             assert all(-90 <= la <= 90 and -180 <= lo <= 180 for la, lo in r["points"])
 

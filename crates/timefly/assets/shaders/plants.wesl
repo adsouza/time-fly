@@ -19,12 +19,8 @@
 // draw; PREPASS_PIPELINE) writes every plant's depth before the main pass: Bevy's LOD dither,
 // then `plant_samples`, the samples the fragment covers, as its sample mask. So the terrain and
 // everything else behind the canopy fail the main pass's depth test before they shade. Then the
-// main pass:
-// - the trunks (opaque): Bevy's LOD dither, then the thinning dither discards whole fragments,
-//   as in the prepass, at the same depth;
-// - foliage (PLANT_PREPASSED): no discard and no sample mask, depth test `Equal` and no depth
-//   write, so it shades exactly the samples the prepass wrote, and only the nearest layer of
-//   leaves: hidden layers fail the test before their fragment runs.
+// main pass shades both trunks and foliage at the depth already recorded (PLANT_PREPASSED).
+// A camera without the prepass writes depth and applies the same coverage mask itself.
 //
 // `plant_samples`: for foliage, its coverage, a leaf card's soft painted silhouette
 // (`card_coverage`), all of it for other foliage, times the fade near the camera (look.fade:
@@ -118,14 +114,6 @@ const THIN_SALT: u32 = 0x7a1c3e95u;
 // (the region camera's MSAA; with fewer, the extra bits are ignored).
 const PLANT_SAMPLES: u32 = 4u;
 
-// Whether this pipeline is foliage's main pass, drawn after the prepass with depth test `Equal`:
-// it neither discards nor writes a sample mask (the depth test keeps the prepass's samples), so
-// hidden layers are rejected before shading.
-@if(PLANT_PREPASSED)
-const PREPASSED: bool = true;
-@if(!PLANT_PREPASSED)
-const PREPASSED: bool = false;
-
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
@@ -155,8 +143,7 @@ struct PlantVertexOutput {
     @location(9) @interpolate(flat) distance: f32,
 }
 
-// The main pass's output: the colour, and for the trunks the samples it covers (all, or none
-// by discarding). Foliage's writes no mask: its depth test keeps the prepass's samples.
+// A camera with a depth prepass uses the coverage already stored in depth.
 struct PlantFragmentOutput {
     @location(0) color: vec4<f32>,
     @if(!PLANT_PREPASSED)
@@ -235,6 +222,14 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     let origin = world_from_local[3].xz - view.world_position.xz;
     out.distance = length(origin);
     out.fade = plant_fade(seed, out.distance);
+    if look.far.w > 0.0 {
+        // Crowns share a tile mesh. Evaluate their fades at the geometry, in 3D,
+        // so gaining altitude or crossing a tile boundary never reveals a whole tile.
+        out.distance = length(world - view.world_position);
+        let outer = smoothstep(0.75 * look.far.w, look.far.w, out.distance);
+        out.fade = smoothstep(look.far.x, look.far.y, out.distance)
+            * (1.0 - outer) * (f32(tag & 255u) / 255.0);
+    }
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
@@ -323,26 +318,21 @@ fn base_shade(y: f32) -> f32 {
     return mix(BASE_SHADE, 1.0, smoothstep(0.0, BASE_SHADE_HEIGHT, y));
 }
 
-// The depth prepass (M4 Task 13c): Bevy's LOD dither (as StandardMaterial's fragment applies
-// it), then the samples `plant_samples` keeps.
+// Both a depth prepass and a camera drawing plants in one pass need this exact coverage.
+fn coverage_mask(in: PlantVertexOutput) -> u32 {
+    let seed = get_tag(in.instance_index) & 0xFFFFFFu;
+    return plant_samples(
+        in.part, in.card, in.uv, seed, in.fade, in.world_position.xyz,
+        view.world_position, in.position.xy, look.fade, look.view,
+    );
+}
+
 @if(PREPASS_PIPELINE)
 @fragment
 fn fragment(in: PlantVertexOutput) -> PlantPrepassOutput {
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
-    let seed = get_tag(in.instance_index) & 0xFFFFFFu;
-    let mask = plant_samples(
-        in.part,
-        in.card,
-        in.uv,
-        seed,
-        in.fade,
-        in.world_position.xyz,
-        view.world_position,
-        in.position.xy,
-        look.fade,
-        look.view,
-    );
+    let mask = coverage_mask(in);
     if mask == 0u {
         discard;
     }
@@ -363,8 +353,10 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let biome = min(tag >> 27u, 11u);
     let era = min((tag >> 24u) & 7u, 5u);
     let seed = tag & 0xFFFFFFu;
-    // The trunks: thinned or capped out, dithered away whole, as in the prepass.
-    if !PREPASSED && pixel_dither(in.position.xy) >= in.fade {
+    @if(!PLANT_PREPASSED)
+    let mask = coverage_mask(in);
+    @if(!PLANT_PREPASSED)
+    if mask == 0u {
         discard;
     }
     let hue = signed_unit(seed) * look.light.y;
@@ -405,6 +397,6 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     var out: PlantFragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, color);
     @if(!PLANT_PREPASSED)
-    out.mask = 0xFFFFFFFFu;
+    out.mask = mask;
     return out;
 }

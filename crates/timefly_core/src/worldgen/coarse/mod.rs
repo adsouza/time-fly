@@ -91,6 +91,12 @@ pub trait CoarseField: Sync {
         self.sample(era_dir)
     }
 
+    /// Vertical displacement of today's coast relative to the era's sea level (m).
+    /// Fields without modern geographic data leave ocean classification to the pass.
+    fn coast_shift_m(&self, _dir: RenderDir, _anomaly_m: f64) -> Option<f64> {
+        None
+    }
+
     /// Spacing (m) of the underlying source samples: detail adds only finer scales.
     fn source_spacing_m(&self) -> f64;
 
@@ -208,6 +214,11 @@ impl CrossfadeField<'_> {
 }
 
 impl CoarseField for CrossfadeField<'_> {
+    fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
+        let shift = self.recent.coast_shift_m(dir, anomaly_m)?;
+        Some(shift * (1.0 - self.deep_weight) - anomaly_m * self.deep_weight)
+    }
+
     fn sample(&self, era_dir: RenderDir) -> CoarseSample {
         self.blend(self.recent.sample(era_dir), self.deep.sample(era_dir))
     }
@@ -253,6 +264,14 @@ pub enum SnapshotField<'a> {
 }
 
 impl CoarseField for SnapshotField<'_> {
+    fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
+        match self {
+            Self::Recent(f) => f.coast_shift_m(dir, anomaly_m),
+            Self::Bridge(f) => f.coast_shift_m(dir, anomaly_m),
+            Self::Deep(f) => f.coast_shift_m(dir, anomaly_m),
+        }
+    }
+
     fn sample(&self, era_dir: RenderDir) -> CoarseSample {
         match self {
             SnapshotField::Recent(f) => f.sample(era_dir),

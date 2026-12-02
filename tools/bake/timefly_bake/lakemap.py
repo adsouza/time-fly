@@ -1,5 +1,5 @@
 """The present-day lake map (rivers Task 8b): Natural Earth 1:10m lakes rasterised onto a 3 arc-minute
-equirectangular grid, with each lake's surface level from ETOPO 2022.
+equirectangular grid, with surface levels from HydroLAKES, the cited override table and an ETOPO fallback.
 
 ``ne_10m_lakes.zip`` holds a polygon shapefile (``ne_10m_lakes.shp`` and ``.dbf``, lon/lat
 degrees). Only features whose ``featurecla`` is a lake (:data:`LAKE_CLASSES`) are kept;
@@ -11,9 +11,9 @@ Rasterising: a cell is a lake's when its centre lies inside the lake's rings (ev
 the feature's rings, so islands are holes). Cell ``(row, col)`` has its centre at latitude
 ``90 - (row + 0.5) * 0.05`` and longitude ``-180 + (col + 0.5) * 0.05``; row 0 is the north.
 
-Levels: each kept lake's surface level is the median of the ETOPO 2022 60 arc-second surface
-cells whose centres lie inside it (the finest ETOPO the bake reads), or, for a lake too small to
-hold a cell centre, the cell under its first vertex.
+Levels: match the compact HydroLAKES extract by Natural Earth feature ID. Apply a
+surveyed table override to every bay mapped to the same HydroLAKES lake. Other
+lakes retain the previous ETOPO estimate when their footprints could not be matched.
 
 The file (little-endian), which ``timefly_core::hydrology::lakemap`` decodes::
 
@@ -25,6 +25,8 @@ The file (little-endian), which ``timefly_core::hydrology::lakemap`` decodes::
 
 from __future__ import annotations
 
+import csv
+import json
 import logging
 import struct
 import zipfile
@@ -48,6 +50,7 @@ _MAX_MEMBER_BYTES = 64 * 1024 * 1024
 _HEADER = struct.Struct("<4s4I")
 _RUN = np.dtype([("start", "<u2"), ("end", "<u2"), ("lake", "<u2")])
 _log = logging.getLogger(__name__)
+DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "hydrology"
 
 
 @traced
@@ -263,6 +266,46 @@ def surface_levels(features, etopo_path) -> np.ndarray:
     return out
 
 
+def mapped_levels(kept, ids, etopo_path, surfaces_path, overrides_path):
+    """Use a cited surface, then a matched HydroLAKES surface, then the previous DEM estimate."""
+    with Path(surfaces_path).open(newline="") as stream:
+        matches = {
+            r["ne_id"]: (int(r["hylak_id"]), float(r["elevation_m"]))
+            for r in csv.DictReader(stream)
+        }
+    by_map = {
+        k: matches[attrs["ne_id"]]
+        for k, (attrs, _) in enumerate(kept, 1)
+        if attrs.get("ne_id") in matches
+    }
+    direct = {}
+    by_parent = {}
+    for lake in json.loads(Path(overrides_path).read_text())["lakes"]:
+        k = int(ids[cell_of(lake["lat"], lake["lon"], ids.shape[1], ids.shape[0])])
+        if k:
+            direct[k] = lake["level_m"]
+            if k in by_map:
+                parent, _ = by_map[k]
+                if parent in by_parent and by_parent[parent] != direct[k]:
+                    raise ValueError(
+                        f"conflicting surface overrides for HydroLAKES {parent}"
+                    )
+                by_parent[parent] = direct[k]
+    missing = [
+        k for k in range(1, len(kept) + 1) if k not in by_map and k not in direct
+    ]
+    levels = np.empty(len(kept), dtype=np.float32)
+    if missing:
+        levels[np.asarray(missing) - 1] = surface_levels(
+            [kept[k - 1] for k in missing], etopo_path
+        )
+    for k, (parent, elevation) in by_map.items():
+        levels[k - 1] = by_parent.get(parent, elevation)
+    for k, surface in direct.items():
+        levels[k - 1] = surface
+    return levels
+
+
 @traced
 def bake_lake_map(zip_path, etopo_path, out_path) -> dict:
     """Bakes the lake map to ``out_path`` and returns a summary. Lakes that hold no map cell
@@ -274,7 +317,13 @@ def bake_lake_map(zip_path, etopo_path, out_path) -> dict:
     renumber = np.zeros(len(features) + 1, dtype=np.uint16)
     renumber[present] = np.arange(1, len(present) + 1, dtype=np.uint16)
     ids = renumber[ids]
-    levels = surface_levels(kept, etopo_path)
+    levels = mapped_levels(
+        kept,
+        ids,
+        etopo_path,
+        DATA_DIR / "hydrolakes_surfaces.csv",
+        DATA_DIR / "lake_levels.json",
+    )
     blob = encode(ids, levels)
     Path(out_path).write_bytes(blob)
     summary = {
@@ -286,6 +335,56 @@ def bake_lake_map(zip_path, etopo_path, out_path) -> dict:
     return summary
 
 
+def shoreline_audit(ids, levels, etopo_path):
+    """Mirror LakeMap::rings and the 20 m gap check on the original 60″ heights."""
+    height, width = ids.shape
+    rows, cols = np.nonzero(ids)
+    owners = ids[rows, cols]
+    boundaries = []
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            if dr == dc == 0:
+                continue
+            rr, cc = rows + dr, (cols + dc) % width
+            valid = (rr >= 0) & (rr < height)
+            rr, cc, lakes = rr[valid], cc[valid], owners[valid]
+            dry = ids[rr, cc] == 0
+            boundaries.append(np.column_stack((rr[dry], cc[dry], lakes[dry])))
+    ring = np.unique(np.concatenate(boundaries), axis=0)
+    lowest = np.full(len(levels) + 1, np.inf)
+    with netCDF4.Dataset(etopo_path) as ds:
+        z = ds.variables["z"]
+        if z.shape != (3 * height, 3 * width):
+            raise ValueError("expected a 60″ ETOPO grid and a 3′ lake map")
+        # A map cell centre is the middle 60″ cell of its 3 × 3 block.
+        # Read each compressed ETOPO chunk once. Rows run south to north.
+        rr, cc = z.shape[0] - 2 - 3 * ring[:, 0], 3 * ring[:, 1] + 1
+        chunk = z.chunking()
+        nr, nc = (256, 256) if chunk == "contiguous" else chunk
+        for r, c in np.unique(np.column_stack((rr // nr, cc // nc)), axis=0):
+            selected = (rr // nr == r) & (cc // nc == c)
+            y0, x0 = max(0, r * nr - 1), max(0, c * nc - 1)
+            block = np.asarray(z[y0 : (r + 1) * nr + 1, x0 : (c + 1) * nc + 1])
+            y, x = rr[selected] - y0, cc[selected] - x0
+            # Region tiles store four-cell means at half precision on their
+            # node lattice. At the cell centre all four nodes have equal weight.
+            heights = np.zeros(len(x), dtype=np.float32)
+            for dy, dx in [(-1, -1), (-1, 1), (1, -1), (1, 1)]:
+                node = (
+                    block[y, x]
+                    + block[y + dy, x]
+                    + block[y, x + dx]
+                    + block[y + dy, x + dx]
+                ) / 4
+                heights += node.astype(np.float16).astype(np.float32) / 4
+            np.minimum.at(lowest, ring[selected, 2], heights)
+    return [
+        (k, float(lowest[k] - levels[k - 1]))
+        for k in range(1, len(lowest))
+        if np.isfinite(lowest[k]) and lowest[k] - levels[k - 1] > 20
+    ]
+
+
 @traced
 def main(argv=None) -> int:
     """``timefly-bake lakemap --zip ne_10m_lakes.zip --etopo ETOPO...60s...nc --out FILE``."""
@@ -294,16 +393,32 @@ def main(argv=None) -> int:
     from timefly_bake import log
 
     p = argparse.ArgumentParser(
-        prog="timefly-bake lakemap", description="Bake the present-day lake map (Task 8b)."
+        prog="timefly-bake lakemap",
+        description="Bake the present-day lake map (Task 8b).",
     )
     p.add_argument("--zip", type=Path, required=True, help="ne_10m_lakes.zip")
-    p.add_argument("--etopo", type=Path, required=True, help="ETOPO 2022 60s surface netCDF")
+    p.add_argument(
+        "--etopo", type=Path, required=True, help="ETOPO 2022 60s surface netCDF"
+    )
     p.add_argument("--out", type=Path, required=True, help="output file (lake_map.bin)")
+    p.add_argument(
+        "--audit",
+        action="store_true",
+        help="check lake levels against the fine shoreline ring",
+    )
     p.add_argument("--log-level", default="INFO", help="stderr log level")
     args = p.parse_args(argv)
     log.configure(None, args.log_level)
     try:
         bake_lake_map(args.zip, args.etopo, args.out)
+        if args.audit:
+            ids, levels = decode(args.out.read_bytes())
+            flags = shoreline_audit(ids, levels, args.etopo)
+            _log.info(
+                "60″ shore audit: %d of %d lakes more than 20 m below the ring",
+                len(flags),
+                len(levels),
+            )
     except Exception as exc:  # already logged with its traceback by @traced
         _log.error("lake map bake failed: %s", exc)
         return 1

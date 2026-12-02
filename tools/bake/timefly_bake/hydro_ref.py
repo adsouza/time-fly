@@ -142,6 +142,11 @@ class GridGraph(_Grid):
     def area_m2(self, i: int) -> float:
         return self.spacing_m * self.spacing_m
 
+    def distance_m(self, i: int, j: int) -> float:
+        r, c = divmod(i, self.cols)
+        rr, cc = divmod(j, self.cols)
+        return self.spacing_m * math.hypot(rr-r, cc-c)
+
     def mean_spacing_m(self) -> float:
         return self.spacing_m
 
@@ -445,6 +450,7 @@ class Accumulated:
     lakes: list[Lake]
     lake_of: dict[int, int]
     evaporated_m3s: float
+    splits: dict = field(default_factory=dict)
 
 
 def _balance(e, cap, spill, q_in):
@@ -474,7 +480,116 @@ def _f32(x: float) -> float:
 
 
 @traced
-def resolve_lakes(graph, routed: Routed, own, capacity, mapped=None, endorheic=None) -> Accumulated:
+def reach_loss_m3s(q, length_m, fall_m, area_m2, net_mm, rain_mm, width_channels):
+    """Annual channel and floodplain evaporation, mirrored in ClimateTable."""
+    return _reach_loss(q, length_m, fall_m, area_m2, net_mm, rain_mm, width_channels)
+
+
+def _reach_loss(q, length_m, fall_m, area_m2, net_mm, rain_mm, width_channels):
+    if q < RIVER_MIN_DISCHARGE_M3S or length_m <= 0.0:
+        return 0.0
+    width = float(np.float32(5.0 * math.sqrt(min(q, 300_000.0))))
+    rain = min(1.0, max(0.0, (rain_mm - 400.0) / 600.0))
+    flat = max(0.0, 1.0 - abs(fall_m) / (length_m * 0.0005))
+    water_area = min(area_m2, width * length_m * (1.0 + width_channels * rain * flat))
+    return float(np.float32(water_area * net_mm * 1e-3 / SECONDS_PER_YEAR))
+
+
+def floodplain_demands(
+    graph, routed, mapped, own, precip, deficit, net, width_channels
+):
+    """Assign each low-lying land cell to the first substantial downstream channel."""
+    bankfull = np.zeros(len(graph), dtype=np.float32)
+    channels = np.full(len(graph), -1, dtype=np.int32)
+    for v in reversed(routed.order):
+        bankfull[v] += own(v, graph.area_m2(v))
+        to = _receiver_of(graph, routed, v)
+        if to is not None:
+            bankfull[to] += bankfull[v]
+    demand = {}
+    z = routed.elevation_m
+    # The native sampler spans about 20 km on the cardinal axes and 14 km on
+    # the diagonals. Preserve those distances on the 1-minute reference grid.
+    stride = max(1, round(10_200 / graph.mean_spacing_m()))
+    for v in routed.order:
+        if v in mapped:
+            continue
+        to = _receiver_of(graph, routed, v)
+        if to is None or routed.ocean[to]:
+            continue
+        target = v if bankfull[v] >= 60.0 else int(channels[to])
+        channels[v] = target
+        if target < 0 or precip[v] <= 400:
+            continue
+        height = max(0.0, z[v] - z[target])
+        if height >= 12:
+            continue
+        end = _receiver_of(graph, routed, target)
+        if end is None:
+            continue
+        slope = abs(z[target] - z[end]) / graph.distance_m(target, end)
+        distance = graph.distance_m(v, target)
+        if slope >= 0.001 or distance >= 60_000:
+            continue
+        row, col = divmod(v, graph.cols)
+        heights = []
+        for dc, dr in NEIGHBOUR_STEPS:
+            offset = stride if dc and dr else 2 * stride
+            r, c = row + dr * offset, col + dc * offset
+            heights.append(
+                z[r * graph.cols + c]
+                if 0 <= r < graph.rows and 0 <= c < graph.cols
+                else z[v]
+            )
+        heights.sort()
+        relief = heights[6] - heights[1]
+        if relief >= 30:
+            continue
+        wet = min(1.0, (float(precip[v]) - 400) / 300)
+        fraction = (
+            wet
+            * (1 - height / 12)
+            * (1 - relief / 30)
+            * (1 - distance / 60_000)
+            * (1 - slope / 0.001)
+        )
+        area = graph.area_m2(v)
+        paid = _reach_loss(
+            bankfull[v],
+            graph.distance_m(v, to),
+            z[v] - z[to],
+            area,
+            net[v],
+            precip[v],
+            width_channels,
+        )
+        extra = max(
+            0.0, deficit[v] * 1e-3 * area / SECONDS_PER_YEAR + own(v, area) - paid
+        )
+        if extra:
+            demand[target] = demand.get(target, 0.0) + extra * min(1.0, fraction * 1.25)
+    return demand
+
+
+def _withdraw(q, v, to, loss):
+    if loss is None or q[v] <= 0:
+        return 0.0
+    before = float(q[v])
+    q[v] = max(0.0, before - loss(v, to, before))
+    return before - float(q[v])
+
+
+def resolve_lakes(
+    graph,
+    routed: Routed,
+    own,
+    capacity,
+    mapped=None,
+    endorheic=None,
+    loss=None,
+    forks=None,
+    connectors=None,
+) -> Accumulated:
     """``lakes.rs``'s discharge with the lake hook, rewriting ``routed.receiver`` inside basins.
     ``own(i, area_m2)`` is a land node's runoff (m³/s), ``capacity(i, e, area_m2)`` its lake
     evaporation capacity (m³/s). Without ``mapped`` it is the plain water balance (data lakes
@@ -503,21 +618,22 @@ def resolve_lakes(graph, routed: Routed, own, capacity, mapped=None, endorheic=N
             k = receiver[i]
             if k != RECEIVER_NONE:
                 j = graph.neighbours(i)[k]
+                state["evaporated"] += _withdraw(q, i, j, loss)
                 if not ocean[j]:
                     q[j] += q[i]
                     area[j] += area[i]
         elif routed.basins[b].exit == i:
             level = (endorheic or {}).get(b)
             if level is not None:
-                _endorheic(graph, routed, b, level, q, area, capacity, lakes, lake_of, state)
+                _endorheic(graph, routed, b, level, q, area, capacity, lakes, lake_of, state, loss)
             else:
-                _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state)
+                _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state, loss)
     if present:
-        q, area = _today(graph, routed, own_q, own_area, q, capacity, mapped, lakes, lake_of, state)
-    return Accumulated(q, area, lakes, lake_of, state["evaporated"])
+        q, area = _today(graph, routed, own_q, own_area, q, capacity, mapped, lakes, lake_of, state, loss, forks or {}, connectors or {})
+    return Accumulated(q, area, lakes, lake_of, state["evaporated"], state.get("splits", {}))
 
 
-def _endorheic(graph, routed, b, level, q, area, capacity, lakes, lake_of, state) -> None:
+def _endorheic(graph, routed, b, level, q, area, capacity, lakes, lake_of, state, loss) -> None:
     """An endorheic lake's basin (``lakes.rs``'s table branch, flagged): a terminal lake at
     ``level`` over its nodes below it, which keep their water; the others route to them by BFS."""
     basin = routed.basins[b]
@@ -555,11 +671,14 @@ def _endorheic(graph, routed, b, level, q, area, capacity, lakes, lake_of, state
                 best = (slot, j)
         receiver[nodes[k]] = best[0]
         target[k] = best[1]
+    channel_loss = 0.0
     for k in sorted((k for k in range(m) if not sinks[k]), key=lambda k: (-dist[k], k)):
         f, t = nodes[k], nodes[target[k]]
+        channel_loss += _withdraw(q, f, t, loss)
         q[t] += q[f]
         area[t] += area[f]
     state["evaporated"] += q_in
+    q_in = max(0.0, q_in - channel_loss)
     for k in range(m):
         if sinks[k]:
             receiver[nodes[k]] = RECEIVER_NONE
@@ -572,7 +691,7 @@ def _endorheic(graph, routed, b, level, q, area, capacity, lakes, lake_of, state
     lakes.append(lake)
 
 
-def _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state) -> None:
+def _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state, loss) -> None:
     basin = routed.basins[b]
     nodes = basin.nodes
     m = len(nodes)
@@ -638,10 +757,18 @@ def _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state
                 best = (slot, j)
         receiver[nodes[k]] = best[0]
         target[k] = best[1]
+    channel_loss = 0.0
     for k in sorted((k for k in range(m) if not sources[k]), key=lambda k: (-dist[k], k)):
         f, t = nodes[k], nodes[target[k]]
+        channel_loss += _withdraw(q, f, t, loss)
         q[t] += q[f]
         area[t] += area[f]
+    state["evaporated"] += channel_loss
+    if lake is not None:
+        l = lake[0]
+        l.inflow_m3s = max(0.0, l.inflow_m3s - channel_loss)
+        l.evaporation_m3s = min(l.evaporation_m3s, l.inflow_m3s)
+        l.outflow_m3s = max(0.0, l.inflow_m3s - l.evaporation_m3s) if spills else 0.0
     if spills:
         ex = basin.exit
         for k in range(m):
@@ -657,11 +784,15 @@ def _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state
             out = q[ex]
         k = receiver[ex]
         down = None if k == RECEIVER_NONE else graph.neighbours(ex)[k]
+        if down is not None and (lake is None or not lake[1][exit_k]):
+            q[ex] = out
+            state["evaporated"] += _withdraw(q, ex, down, loss)
+            out = q[ex]
         if down is not None and not routed.ocean[down]:
             q[down] += out
             area[down] += area[ex]
     else:
-        state["evaporated"] += sink_evaporation
+        state["evaporated"] += max(0.0, sink_evaporation - channel_loss)
         for k in range(m):
             if sources[k]:
                 receiver[nodes[k]] = RECEIVER_NONE
@@ -677,7 +808,7 @@ def _resolve(graph, routed, b, q, area, capacity, present, lakes, lake_of, state
 def _joined_table(graph, routed, tables, lake_of, surface, footprint):
     """``today.rs``'s bed fragments rule: the table lake a mapped lake at ``surface`` over
     ``footprint`` joins, if any. ``tables`` is each table lake's ``(basin, level)``; it joins one
-    below whose level it stands and which one of its nodes touches (in the basin, or beside the
+    at or below whose level it stands and which one of its nodes touches (in the basin, or beside the
     footprint): the one most of its nodes touch, then the lower level, then the lower index."""
     touching = [0] * len(tables)
     for v in footprint:
@@ -687,14 +818,47 @@ def _joined_table(graph, routed, tables, lake_of, surface, footprint):
             touching[k] += 1
     best = None
     for k, (_, level) in enumerate(tables):
-        if touching[k] > 0 and surface < level:
+        if touching[k] > 0 and surface <= level:
             key = (-touching[k], level, k)
             if best is None or key < best[0]:
                 best = (key, k)
     return None if best is None else best[1]
 
 
-def _today(graph, routed, q, area, walked_q, capacity, mapped, lakes, lake_of, state):
+def _surveyed_forks(graph, surveys):
+    """Project surveyed reach centrelines onto this reference grid."""
+    forks = {}
+    connectors = {}
+    for survey in surveys:
+        if survey.get(
+            "past_only", False
+        ):  # Reference boxes use modern climate and terrain.
+            continue
+        head = graph.node_at(*survey["head"])
+        if head is None:
+            continue
+        for arm in survey["arms"]:
+            route = [head]
+            for point in arm["course"]:
+                end = graph.node_at(*point)
+                if end is None:
+                    break
+                r, c = divmod(route[-1], graph.cols)
+                rr, cc = divmod(end, graph.cols)
+                steps = max(abs(rr - r), abs(cc - c))
+                for k in range(1, steps + 1):
+                    route.append(
+                        round(r + (rr - r) * k / steps) * graph.cols
+                        + round(c + (cc - c) * k / steps)
+                    )
+            else:
+                if len(route) > 1:
+                    forks.setdefault(head, []).append((route[1], arm["share"]))
+                    connectors.update(zip(route[1:], route[2:]))
+    return forks, connectors
+
+
+def _today(graph, routed, q, area, walked_q, capacity, mapped, lakes, lake_of, state, loss, forks, connectors):
     """``today.rs``: the map's lakes over the walk's receivers, then discharge again. The walk's
     lakes are the table's (here only endorheic ones, terminal): a bed fragment joins one, whose
     outlet is then one of its own sinks, with every other node of it and the fragments
@@ -763,11 +927,55 @@ def _today(graph, routed, q, area, walked_q, capacity, mapped, lakes, lake_of, s
                 nxt[v] = outlet
         cap = sum(capacity(v, routed.elevation_m[v], graph.area_m2(v)) for v in every)
         tabled[outlet] = [k, every, cap, 0.0, 0.0]
+    active = {}
+    split_flows = {}
+    for head, arms in forks.items():
+        if nxt[head] == none or head in mapped:
+            continue
+        for target, share in arms:
+            if target == nxt[head] or ocean[target]:
+                continue
+            # Check both connector and natural receivers before changing the
+            # graph. A finer grid can put a canal waypoint on another channel.
+            pending = [target]
+            visited = set()
+            changes = {}
+            while pending:
+                at = pending.pop()
+                if at == head:
+                    break
+                if at == none or at in visited:
+                    continue
+                visited.add(at)
+                if at in connectors and at not in mapped and not ocean[connectors[at]]:
+                    changes[at] = connectors[at]
+                pending.append(changes.get(at, nxt[at]))
+                pending.extend(t for t, _ in active.get(at, ()))
+            else:
+                # A replacement primary edge must also leave an acyclic chain.
+                at = target
+                chain = set()
+                while at != none and at not in chain:
+                    chain.add(at)
+                    at = changes.get(at, nxt[at])
+                if at != none:
+                    continue
+                for v, to in changes.items():
+                    nxt[v] = to
+                    routed.receiver[v] = graph.neighbours(v).index(to)
+                active.setdefault(head, []).append((target, share))
     indeg = [0] * n
     for v in range(n):
         if nxt[v] != none:
             indeg[nxt[v]] += 1
+            for target, _ in active.get(v, ()):
+                indeg[target] += 1
     queue = deque(v for v in range(n) if not ocean[v] and indeg[v] == 0)
+    wet_nodes = set(lake_of)
+    for unit in units.values():
+        wet_nodes.update(unit[2])
+    for table in tabled.values():
+        wet_nodes.update(table[1])
     evaporated = 0.0
     while queue:
         v = queue.popleft()
@@ -787,16 +995,31 @@ def _today(graph, routed, q, area, walked_q, capacity, mapped, lakes, lake_of, s
         else:
             if to == none:
                 evaporated += float(q[v])
+            elif v not in wet_nodes:
+                evaporated += _withdraw(q, v, to, loss)
             passed = q[v]
         if to == none:
             continue
+        primary_q, primary_area = passed, area[v]
+        for target, share in active.get(v, ()):
+            branch_q = np.float32(passed * share)
+            branch_area = np.float32(area[v] * share)
+            split_flows.setdefault(v, []).append((target, float(branch_q), float(branch_area)))
+            primary_q -= branch_q
+            primary_area -= branch_area
+            q[target] += branch_q
+            area[target] += branch_area
+            indeg[target] -= 1
+            if indeg[target] == 0:
+                queue.append(target)
         if not ocean[to]:
-            q[to] += passed
-            area[to] += area[v]
+            q[to] += primary_q
+            area[to] += primary_area
         indeg[to] -= 1
         if indeg[to] == 0 and not ocean[to]:
             queue.append(to)
     state["evaporated"] = evaporated
+    state["splits"] = split_flows
     for outlet, (k, every, cap, q_in, out) in sorted(tabled.items(), key=lambda u: u[1][0]):
         lake = lakes[k]
         lake.inflow_m3s, lake.outflow_m3s, lake.evaporation_m3s = q_in, out, q_in - out
@@ -891,12 +1114,18 @@ def node_climate(grid: np.ndarray, table: dict, lat, lon, elevation) -> tuple[np
 
 
 @traced
-def runoff_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
+def runoff_mm(
+    table: dict, precip: np.ndarray, temp: np.ndarray, latitude: np.ndarray | None = None
+) -> np.ndarray:
     """Turc-Pike runoff (float32 mm/yr): ``P - P / (1 + (P/PET)^n)^(1/n)``, ``P`` where PET is
     0, 0 without precipitation."""
     p = np.maximum(precip.astype(np.float64), 0.0)
     pet = _piecewise(table["pet_mm"], temp)
     n = float(np.float32(table["turc_pike_n"]))
+    if latitude is not None:
+        heat = np.clip((temp.astype(np.float64) - 10.0) / 15.0, 0.0, 1.0)
+        tropical = np.clip((23.44 - np.abs(latitude)) / (23.44 - 10.0), 0.0, 1.0)
+        n = n + (table.get("tropical_turc_pike_n", n) - n) * heat * tropical
     with np.errstate(divide="ignore", invalid="ignore"):
         actual = p / (1.0 + (p / pet) ** n) ** (1.0 / n)
     out = np.where(pet <= 0.0, p, np.maximum(p - actual, 0.0))
@@ -908,6 +1137,19 @@ def net_evaporation_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.
     """A lake surface's net evaporation (float32 mm/yr): ``max(0, E(T) - P)``."""
     lake = _piecewise(table["lake_evaporation_mm"], temp)
     return np.maximum(lake - precip.astype(np.float64), 0.0).astype(np.float32)
+
+
+def channel_net_evaporation_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
+    """Annual channel evaporation including the 25% maximum aridity adjustment (mm/yr)."""
+    return np.maximum(0.0, channel_water_deficit_mm(table, precip, temp))
+
+
+def channel_water_deficit_mm(table: dict, precip: np.ndarray, temp: np.ndarray) -> np.ndarray:
+    pet = _piecewise(table["pet_mm"], temp)
+    rain = precip.astype(np.float64)
+    dryness = np.clip(1.0 - np.divide(rain, pet, out=np.ones_like(rain), where=pet > 0), 0.0, 1.0)
+    gross = _piecewise(table["lake_evaporation_mm"], temp) * (1.0 + 0.25 * dryness)
+    return (gross - rain).astype(np.float32)
 
 
 # Inputs.
@@ -1010,6 +1252,11 @@ def _simplify(xy: np.ndarray, tol: float) -> list[int]:
 def _links(graph, routed, acc, min_area_km2) -> list[dict]:
     n = len(graph)
     q, area = acc.q, acc.area_km2
+    if acc.splits:
+        q, area = q.copy(), area.copy()
+        for head, arms in acc.splits.items():
+            q[head] -= sum(flow for _, flow, _ in arms)
+            area[head] -= sum(branch_area for _, _, branch_area in arms)
     ocean = routed.ocean
     river = [
         not ocean[v] and float(q[v]) >= RIVER_MIN_DISCHARGE_M3S and v not in acc.lake_of
@@ -1025,6 +1272,22 @@ def _links(graph, routed, acc, min_area_km2) -> list[dict]:
             if d is not None and big[d]:
                 ups[d] += 1
     links = []
+    # A fork ends the incoming link and starts a separate reach for each arm.
+    for head, arms in acc.splits.items():
+        for target, flow, branch_area in arms:
+            if flow < RIVER_MIN_DISCHARGE_M3S or branch_area < min_area_km2:
+                continue
+            links.append({
+                "lonlat": [[round(graph.lon(c), 5), round(graph.lat(c), 5)] for c in (head,target)],
+                "area_km2": [round(branch_area,1),round(float(area[target]),1)],
+                "elevation_m": [round(routed.elevation_m[c],1) for c in (head,target)],
+                "discharge_m3s": round(flow,2),
+            })
+            if big[target]:
+                # Force a new reach at the arm inlet.
+                ups[target] = max(2, ups[target]+1)
+        if ups[head] == 1:
+            ups[head] = 2
     for v in range(n):
         if not big[v] or ups[v] == 1:
             continue
@@ -1109,6 +1372,7 @@ def reference_from_grid(
     straits=(),
     min_area_km2: float = LINK_MIN_AREA_KM2,
     endorheic=(),
+    delta_surveys=(),
 ) -> dict:
     """The fixture for ``box`` from its 60 arc-second ``elevation`` (rows from the north),
     the 0 ka climate grid, the climate table, the lake map (``lake_ids`` at 0.05 degrees with
@@ -1144,8 +1408,9 @@ def reference_from_grid(
     }
     _log.info("routed: %d basins", len(routed.basins))
     precip, temp = node_climate(climate, table, lat, lon, e)
-    run = runoff_mm(table, precip, temp).astype(np.float64)
+    run = runoff_mm(table, precip, temp, lat).astype(np.float64)
     net = net_evaporation_mm(table, precip, temp).astype(np.float64)
+    reach_net = channel_net_evaporation_mm(table, precip, temp)
 
     def own(i, area_m2):
         return np.float32(run[i] * 1e-3 * area_m2 / SECONDS_PER_YEAR)
@@ -1163,7 +1428,19 @@ def reference_from_grid(
         for v in np.flatnonzero(ids):
             lid = int(ids[v])
             mapped[int(v)] = (lid, float(lake_levels[lid - 1]))
-    acc = resolve_lakes(g, routed, own, capacity, mapped=mapped, endorheic=endorheic_basins)
+    deficit = channel_water_deficit_mm(table, precip, temp)
+    demands = floodplain_demands(g, routed, mapped, own, precip, deficit, reach_net,
+                                 table["floodplain_width_channels"])
+
+    def loss(v, to, q):
+        fall = routed.elevation_m[v] - routed.elevation_m[to]
+        channel = _reach_loss(q, g.distance_m(v, to), fall, g.area_m2(v),
+                                 reach_net[v], precip[v], table["floodplain_width_channels"])
+        return channel + demands.get(v, 0.0) * min(1.0, q / 60.0)
+
+    forks, connectors = _surveyed_forks(g, delta_surveys)
+    acc = resolve_lakes(g, routed, own, capacity, mapped=mapped, forks=forks, connectors=connectors,
+                        endorheic=endorheic_basins, loss=loss)
     links = _links(g, routed, acc, min_area_km2)
     lakes = _lakes(g, routed, acc, precip.astype(np.float64))
     _log.info("%d links, %d large lakes, %d lakes in all", len(links), len(lakes), len(acc.lakes))
@@ -1204,6 +1481,7 @@ def reference(
         straits,
         min_area_km2,
         endorheic,
+        json.loads((hydrology_dir / "delta_arms.json").read_text())["forks"],
     )
 
 

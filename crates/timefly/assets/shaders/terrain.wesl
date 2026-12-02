@@ -13,8 +13,7 @@
 //   creeping transverse dunes (their slope tilts the shading normal) and stony plain with gravel
 //   patches and mottling elsewhere; a few percent of value and hue jitter. The sand-sea mask, the
 //   dune warp, the stony plain and the band warp are keyed to the planet-fixed position; the
-//   dunes' crest phase is the along-wind distance from the region centre, so it depends on the
-//   centre (a known limitation until M3 adds a global phase offset). The brush is noise.wesl
+//   dune crests use planet-fixed longitude and latitude phases in each wind belt. The brush is noise.wesl
 //   at 400 m, 60 m and 9 m world scales, each faded out as it shrinks below a couple of pixels.
 // - light: Bevy PBR, then a soft three-band ramp on the diffuse illumination and a hue shift of
 //   shadowed light toward the sky's cool, era-tinted zenith (TerrainLook, binding 106).
@@ -37,7 +36,7 @@ import package::terrain_cdlod::{
     origin_cells,
     terrain_normal, to_local,
 };
-import package::noise::{fade, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
+import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
 import package::snowline::{snowline_m, snowline_raise_from_byte};
 import bevy_pbr::render::mesh_functions::get_tag;
@@ -67,8 +66,7 @@ struct TerrainLook {
     frame_north: vec4<f32>,
     // xyz: unit tangent toward east at the centre (local +x).
     frame_east: vec4<f32>,
-    // xyz: the prevailing wind's 3D axis W (tangent at the centre). The dune phase is the
-    // along-wind distance from the centre, dot(p, W), taken from local metres (desert_at).
+    // xyz: the prevailing wind's 3D axis W (tangent at the centre).
     // w: 1 when the dunes are drawn, 0 under --no-dunes (desert_at skips the dune work).
     wind: vec4<f32>,
     // x: main dune spacing (m); y: small dune spacing (m); z: main period (s); w: small period (s).
@@ -81,8 +79,9 @@ struct TerrainLook {
     // bound_dune_tilt; w: 0.
     sun: vec4<f32>,
     // x: how far from the camera the canopy floor darkens (m: the shrubs' range); y: the band
-    // it fades out over (m: their crossfade band). zw: unused.
+    // it fades out over (m: their crossfade band). z: the era has forests.
     plants: vec4<f32>,
+    dune_waves: array<vec4<f32>, 12>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
@@ -335,6 +334,17 @@ fn weighted_brush(xz: vec2<f32>, scale_m: f32, seed: u32, footprint_m: f32, deta
     return brush(xz, scale_m, seed) * weight;
 }
 
+// Tonal variation between distant stands, including on the simplified terrain tier.
+// Only evaluate scales that still span several pixels at this viewing angle.
+fn stand_noise(xz: vec2<f32>, scale: f32, footprint: f32, seed: u32) -> f32 {
+    let weight = octave_weight(footprint, scale);
+    if weight <= 0.0 {
+        return 0.0;
+    }
+    let q = xz / scale;
+    return weight * gradient_noise2(vec2<i32>(floor(q)), fract(q), seed);
+}
+
 // Gradient noise at a planet-fixed position p (m, from planet_position_m), so the pattern stays
 // put whichever region centre the place is entered from (the sand-sea mask, the dune warp, the
 // stony plain and the band warp; not the dunes' crest phase, see desert_at). |p| is about
@@ -402,8 +412,6 @@ const DUNE_SMALL_HEIGHT_M: f32 = 6.0;
 // The share of a dune's cycle taken by the windward face; the lee (slip face) takes the rest,
 // so windward to lee is 4:1 and the lee is four times as steep.
 const DUNE_WINDWARD: f32 = 0.8;
-// The small crests run at this angle (radians) to the main ones, so the two octaves cross.
-const DUNE_SMALL_ANGLE: f32 = 0.35;
 // Forward-difference step (m) for the warp's gradient (the warp's finest scale is 600 m).
 const DUNE_WARP_STEP_M: f32 = 40.0;
 // Sand seas lie on flat ground: the erg fades out between these true slopes (rise over run) and
@@ -484,16 +492,7 @@ fn desert_at(
         // region it stays within a degree or two of the local tangent plane.
         let east = look.frame_east.xyz;
         let north = look.frame_north.xyz;
-        let wind = look.wind.xyz;
         let t = globals.time;
-        // The crest phase's along-wind distance, dot(p, W) for a tangent axis W at the centre. With
-        // p = R (cos(a) centre + sin(a) / |xz| (east x - north z)) and a = |xz| / R, that is
-        // dot(xz, W's local xz) times sin(a) / a, taken from local metres so f32 never has to resolve
-        // metres against |p| of 6.4e6 m. It is the distance from the region centre, so the phase
-        // depends on the centre: crests shift between visits from different centres (a known
-        // limitation; M3 adds a per-region f64 phase offset from a global along-wind field).
-        let a = length(xz) / look.frame_center.w;
-        let sinc = select(sin(a) / a, 1.0 - a * a / 6.0, a < 1e-3);
 
         // Each octave's sharp profile fades out as its slip face (a fifth of a spacing, the sharpest
         // feature) shrinks below a couple of pixels. The main crests then carry on as a sinusoid,
@@ -508,30 +507,50 @@ fn desert_at(
             let ps = p - north * DUNE_WARP_STEP_M;
             let w0 = dune_warp(p);
             let warp_grad = vec2<f32>(dune_warp(pe) - w0, dune_warp(ps) - w0) / DUNE_WARP_STEP_M;
-            let wind_xz = vec2<f32>(dot(wind, east), -dot(wind, north));
-            // Crest phase along the wind; only the phase moves, by one spacing per period.
-            let u = dot(xz, wind_xz) * sinc / look.dunes.x + w0 - t / look.dunes.z;
-            let big = mix(dune_profile_soft(u), dune_profile(u), sharp_w) * main_w;
-            let big_grad = wind_xz / look.dunes.x + warp_grad;
-            // The normal tilts away from the rise: minus height times dh/du times du/dxz.
-            d.gradient = -DUNE_HEIGHT_M * big.y * big_grad;
-            d.tone = big.x - 0.5 * main_w;
-
-            if small_w > 0.0 {
-                // The small crests: the wind turned by DUNE_SMALL_ANGLE in the tangent plane, the
-                // main warp (so they follow the big crests' wander) plus their own.
-                let side = cross(look.frame_center.xyz, wind);
-                let wind2 = wind * cos(DUNE_SMALL_ANGLE) + side * sin(DUNE_SMALL_ANGLE);
-                let wind2_xz = vec2<f32>(dot(wind2, east), -dot(wind2, north));
-                let ratio = look.dunes.x / look.dunes.y;
-                let s0 = dune_small_warp(p);
-                let small_warp_grad = vec2<f32>(dune_small_warp(pe) - s0, dune_small_warp(ps) - s0)
-                    / DUNE_WARP_STEP_M;
-                let u2 = dot(xz, wind2_xz) * sinc / look.dunes.y + w0 * ratio + s0 - t / look.dunes.w;
-                let small = dune_profile(u2);
-                let small_grad = wind2_xz / look.dunes.y + warp_grad * ratio + small_warp_grad;
-                d.gradient -= DUNE_SMALL_HEIGHT_M * small_w * small.y * small_grad;
-                d.tone += 0.4 * (small.x - 0.5) * small_w;
+            // Angular displacement from the uniform's origin. Using the
+            // half-angle formula for latitude retains metre-scale precision.
+            let radius = look.frame_center.w;
+            let ang = length(xz) / radius;
+            let sinc = select(sin(ang) / ang, 1.0 - ang * ang / 6.0, ang < 1e-3);
+            let c = look.frame_center.xyz;
+            let h = length(c.xz);
+            let tangent = (east * xz.x - north * xz.y) * (sinc / radius);
+            let half_sine = sin(0.5 * ang);
+            let delta = tangent - 2.0 * half_sine * half_sine * c;
+            let point = c + delta;
+            let horizontal = max(length(point.xz), 1e-6);
+            let angles = vec2<f32>(
+                atan2(dot(delta, east), h * cos(ang) + dot(tangent.xz, vec2<f32>(east.z * -1.0, east.x))),
+                2.0 * atan2(delta.y, horizontal + h)
+            );
+            let latitude = degrees(atan2(point.y, horizontal));
+            let band = clamp((latitude + 65.0) / 30.0, 0.0, 5.0);
+            let first = u32(floor(band));
+            let blend = smoothstep(0.0, 1.0 / 3.0, fract(band));
+            let last = min(first + 1u, 5u);
+            // A single evaluation outside a transition belt.
+            let start = select(first, last, blend >= 1.0);
+            let end = select(last, first, blend <= 0.0);
+            for (var belt = start; belt <= end; belt += 1u) {
+                let weight = select(blend, 1.0 - blend, belt == first);
+                let mix_weight = select(weight, 1.0, start == end);
+                let wave = look.dune_waves[2u * belt];
+                let u = wave.z + dot(angles, wave.xy) + w0 - t / look.dunes.z;
+                let big = mix(dune_profile_soft(u), dune_profile(u), sharp_w) * main_w;
+                let grad = vec2<f32>(wave.x / horizontal, -wave.y) / radius + warp_grad;
+                d.gradient -= mix_weight * DUNE_HEIGHT_M * big.y * grad;
+                d.tone += mix_weight * (big.x - 0.5 * main_w);
+                if small_w > 0.0 {
+                    let ratio = look.dunes.x / look.dunes.y;
+                    let s0 = dune_small_warp(p);
+                    let warp2 = vec2<f32>(dune_small_warp(pe) - s0, dune_small_warp(ps) - s0) / DUNE_WARP_STEP_M;
+                    let wave2 = look.dune_waves[2u * belt + 1u];
+                    let u2 = wave2.z + dot(angles, wave2.xy) + w0 * ratio + s0 - t / look.dunes.w;
+                    let small = dune_profile(u2);
+                    let grad2 = vec2<f32>(wave2.x / horizontal, -wave2.y) / radius + warp_grad * ratio + warp2;
+                    d.gradient -= mix_weight * DUNE_SMALL_HEIGHT_M * small_w * small.y * grad2;
+                    d.tone += mix_weight * 0.4 * (small.x - 0.5) * small_w;
+                }
             }
         }
     }
@@ -685,6 +704,15 @@ fn paint(
     var c = mix(surf.ground, surf.canopy, canopy);
     // Tree-scale breakup inside the canopy: crowns lit and shaded.
     c = c * (1.0 + canopy * 0.12 * (n60 + 0.8 * n9));
+
+    // As clusters shrink away, maintain the visible pattern of dense forest on
+    // the ground. The cover gates this layer so open country keeps its palette.
+    let stands = look.plants.z * smoothstep(0.60, 0.82, cover) * canopy
+        * smoothstep(600.0, 2200.0, camera_distance);
+    if stands > 0.0 {
+        c *= 1.0 + stands * (0.46 * stand_noise(xz, 58.0, footprint, 619u)
+            + 0.27 * stand_noise(xz, 215.0, footprint, 631u));
+    }
 
     // Sand along non-Barren shores, just above the sea. The shore flag marks texels near sea
     // level in a coast's coarse cells, where the sea may stand (the generator's own sea test),

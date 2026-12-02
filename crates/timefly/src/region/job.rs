@@ -157,8 +157,20 @@ struct PendingTile {
 
 enum Running {
     #[cfg(not(target_arch = "wasm32"))]
-    Task(Task<Result<RegionGrid, GenError>>),
+    Task {
+        task: Task<Result<RegionGrid, GenError>>,
+        cancel: Arc<std::sync::atomic::AtomicBool>,
+    },
     Budgeted(BudgetedRun),
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Drop for Running {
+    fn drop(&mut self) {
+        if let Self::Task { cancel, .. } = self {
+            cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
 }
 
 enum Stage {
@@ -927,10 +939,13 @@ pub(super) fn advance_climate(
         );
     let run = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
-        GenMode::Parallel => Running::Task(
-            bevy::tasks::AsyncComputeTaskPool::get()
-                .spawn(async move { generate::generate_parallel(&inputs) }),
-        ),
+        GenMode::Parallel => {
+            let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let worker_cancel = cancel.clone();
+            let task = bevy::tasks::AsyncComputeTaskPool::get()
+                .spawn(async move { generate::generate_until_cancelled(&inputs, &worker_cancel) });
+            Running::Task { task, cancel }
+        }
         #[cfg(target_arch = "wasm32")]
         GenMode::Parallel => Running::Budgeted(BudgetedRun::new(inputs, web_budget(), probe)),
         GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),
@@ -978,7 +993,7 @@ pub(super) fn poll_generation(
     };
     let result = match run {
         #[cfg(not(target_arch = "wasm32"))]
-        Running::Task(task) => bevy::tasks::futures::check_ready(task),
+        Running::Task { task, .. } => bevy::tasks::futures::check_ready(task),
         Running::Budgeted(run) => {
             let large = large_budget.is_some_and(|c| c.0);
             let flight_preload = purpose == RequestPurpose::Neighbour;

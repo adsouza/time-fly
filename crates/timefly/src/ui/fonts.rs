@@ -304,16 +304,7 @@ mod tests {
             (3840, 2160),
             (7680, 4320),
         ] {
-            add(
-                Readout,
-                "window size",
-                window_size_label(UVec2::new(w, h), None),
-            );
-            add(
-                Readout,
-                "window size",
-                window_size_label(UVec2::new(w, h), Some(UVec2::new(w * 3 / 4, h * 3 / 4))),
-            );
+            add(Readout, "window size", window_size_label(UVec2::new(w, h)));
         }
         for count in [
             0_u64,

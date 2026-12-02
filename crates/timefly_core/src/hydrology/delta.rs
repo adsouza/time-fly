@@ -1,0 +1,442 @@
+//! Distributary offtakes on the surveyed modern-terrain lattice. The shared
+//! head pays its reach losses once. Each arm receives a share of that balance
+//! and then participates in ordinary downstream accumulation.
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
+
+use super::{CubeLattice, HydroGraph, NO_BASIN, Routed, receiver_of};
+use crate::geo::{geo_to_render, latlon_to_geo};
+
+#[derive(Clone, Debug)]
+pub(crate) struct Arm {
+    pub to: u32,
+    pub share: f32,
+    pub flow: f32,
+    pub area: f32,
+}
+
+#[derive(Clone, Default)]
+pub(crate) struct Deltas {
+    pub forks: BTreeMap<u32, Vec<Arm>>,
+    connectors: Vec<(u32, u32)>,
+    reordering: Option<DeltaOrder>,
+}
+
+#[derive(Default, Clone)]
+struct DeltaOrder {
+    needed: BTreeSet<u32>,
+    pulled: BTreeSet<u32>,
+    stack: Vec<(u32, bool)>,
+    ordered: Vec<u32>,
+    next: usize,
+}
+
+struct Survey {
+    head: u32,
+    present_only: bool,
+    past_only: bool,
+    arms: Vec<(f32, Vec<u32>)>,
+}
+
+fn surveys() -> &'static [Survey] {
+    static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
+    DATA.get_or_init(|| {
+        let value: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/hydrology/delta_arms.json"))
+                .expect("delta arm table");
+        let lattice = CubeLattice {
+            n: super::params::HYDRO_RECENT_N,
+        };
+        assert_eq!(value["grid_n"].as_u64(), Some(u64::from(lattice.n)));
+        let node = |p: &serde_json::Value| {
+            lattice.nearest(geo_to_render(latlon_to_geo(
+                p[0].as_f64().unwrap(),
+                p[1].as_f64().unwrap(),
+            )))
+        };
+        value["forks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| {
+                let head = node(&f["head"]);
+                let arms: Vec<_> = f["arms"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|a| {
+                        let share = a["share"].as_f64().unwrap() as f32;
+                        let course: Vec<_> =
+                            a["course"].as_array().unwrap().iter().map(node).collect();
+                        assert!(share > 0. && !course.is_empty());
+                        for (from, to) in std::iter::once(head)
+                            .chain(course.iter().copied())
+                            .zip(&course)
+                        {
+                            assert!(
+                                lattice.neighbours(from).contains(&Some(*to)),
+                                "unconnected delta arm"
+                            );
+                        }
+                        (share, course)
+                    })
+                    .collect();
+                assert!(arms.iter().map(|a| a.0).sum::<f32>() < 1.);
+                Survey {
+                    head,
+                    arms,
+                    past_only: f["past_only"].as_bool().unwrap_or(false),
+                    present_only: f["present_only"].as_bool().unwrap_or(false),
+                }
+            })
+            .collect()
+    })
+}
+
+impl Deltas {
+    pub fn surveyed(
+        lattice: &CubeLattice,
+        present: bool,
+        routed: &Routed,
+        available: impl Fn(u32) -> bool,
+        burnt: impl Fn(u32) -> bool,
+    ) -> Self {
+        let mut result = Self::default();
+        if lattice.n != super::params::HYDRO_RECENT_N {
+            return result;
+        }
+        for survey in surveys() {
+            let h = survey.head;
+            if (survey.present_only && !present)
+                || (survey.past_only && present)
+                || !available(h)
+                || !burnt(h)
+                || routed.ocean[h as usize]
+                || (!present && routed.basin_of[h as usize] != NO_BASIN)
+            {
+                continue;
+            }
+            let Some(primary) = receiver_of(lattice, routed, h) else {
+                continue;
+            };
+            for (share, course) in &survey.arms {
+                if course[0] == primary
+                    || course
+                        .iter()
+                        .any(|v| routed.ocean[*v as usize] || !available(*v))
+                {
+                    continue;
+                }
+                // A previous split can also be reached on ancient terrain.
+                // Follow every accepted outgoing edge when checking this arm.
+                let mut pending = vec![*course.last().unwrap()];
+                let mut visited = BTreeSet::new();
+                let mut valid = true;
+                while let Some(v) = pending.pop() {
+                    if v == h || course[..course.len() - 1].contains(&v) {
+                        valid = false;
+                        break;
+                    }
+                    if !visited.insert(v) {
+                        continue;
+                    }
+                    let connector = result
+                        .connectors
+                        .iter()
+                        .find(|(from, _)| *from == v)
+                        .map(|p| p.1);
+                    pending.extend(connector.or_else(|| receiver_of(lattice, routed, v)));
+                    if let Some(arms) = result.forks.get(&v) {
+                        pending.extend(arms.iter().map(|arm| arm.to));
+                    }
+                }
+                if valid {
+                    result
+                        .connectors
+                        .extend(course.windows(2).map(|p| (p[0], p[1])));
+                    result.forks.entry(h).or_default().push(Arm {
+                        to: course[0],
+                        share: *share,
+                        flow: 0.,
+                        area: 0.,
+                    });
+                }
+            }
+        }
+        result
+    }
+
+    pub fn connect(&self, g: &impl HydroGraph, routed: &mut Routed) {
+        for &(v, to) in &self.connectors {
+            routed.receiver[v as usize] = g
+                .neighbours(v)
+                .iter()
+                .position(|&n| n == Some(to))
+                .expect("delta connector") as u8;
+        }
+    }
+
+    /// Restore downstream-first order after adding an arm. Pull its existing
+    /// downstream chain forward to its head, leaving other nodes in their
+    /// original relative order. An emerged arm may meet an earlier-era lake.
+    pub fn start_order(&mut self, g: &impl HydroGraph, routed: &Routed) {
+        if self.forks.is_empty() {
+            return;
+        }
+        let mut needed = BTreeSet::new();
+        let mut stack: Vec<_> = self.forks.values().flatten().map(|arm| arm.to).collect();
+        while let Some(v) = stack.pop() {
+            if routed.ocean[v as usize] || !needed.insert(v) {
+                continue;
+            }
+            stack.extend(receiver_of(g, routed, v));
+            if let Some(arms) = self.forks.get(&v) {
+                stack.extend(arms.iter().map(|arm| arm.to));
+            }
+        }
+        self.reordering = Some(DeltaOrder {
+            needed,
+            ordered: Vec::with_capacity(routed.order.len()),
+            ..Default::default()
+        });
+    }
+
+    pub fn order_bytes(&self) -> usize {
+        self.reordering
+            .as_ref()
+            .map_or(0, |o| 4 * o.ordered.capacity())
+    }
+
+    /// Emit downstream nodes before their head. A stack entry and an input
+    /// node each cost one unit, including where two offtakes are nested.
+    pub fn order_step(
+        &mut self,
+        g: &impl HydroGraph,
+        routed: &mut Routed,
+        budget: u32,
+    ) -> (bool, u32) {
+        let Some(order) = self.reordering.as_mut() else {
+            return (true, 0);
+        };
+        for used in 0..budget {
+            if let Some((v, expanded)) = order.stack.pop() {
+                if expanded {
+                    order.ordered.push(v);
+                    continue;
+                }
+                if !order.needed.remove(&v) {
+                    continue;
+                }
+                order.pulled.insert(v);
+                order.stack.push((v, true));
+                if let Some(to) = receiver_of(g, routed, v) {
+                    order.stack.push((to, false));
+                }
+                if let Some(arms) = self.forks.get(&v) {
+                    order.stack.extend(arms.iter().map(|a| (a.to, false)));
+                }
+            } else if let Some(&v) = routed.order.get(order.next) {
+                order.next += 1;
+                if order.pulled.contains(&v) {
+                    continue;
+                }
+                order.needed.remove(&v);
+                order.stack.push((v, true));
+                if let Some(arms) = self.forks.get(&v) {
+                    order.stack.extend(arms.iter().map(|a| (a.to, false)));
+                }
+            } else {
+                debug_assert_eq!(order.ordered.len(), routed.order.len());
+                routed.order = std::mem::take(&mut order.ordered);
+                self.reordering = None;
+                return (true, used);
+            }
+        }
+        (false, budget)
+    }
+
+    pub fn visible(&self, v: u32, q: f32) -> bool {
+        let threshold = super::params::RIVER_MIN_DISCHARGE_M3S as f32;
+        if q < threshold {
+            return false;
+        }
+        self.forks.get(&v).is_none_or(|arms| {
+            arms.iter().any(|a| a.flow >= threshold)
+                || q - arms.iter().map(|a| a.flow).sum::<f32>() >= threshold
+        })
+    }
+
+    /// Divide a head's available water and effective contributing area.
+    /// Return what continues into the primary channel.
+    pub fn distribute(
+        &mut self,
+        head: u32,
+        flow: f32,
+        area: f32,
+        mut deliver: impl FnMut(u32, f32, f32),
+    ) -> (f32, f32) {
+        let mut remaining = (flow, area);
+        if let Some(arms) = self.forks.get_mut(&head) {
+            for arm in arms {
+                arm.flow = flow * arm.share;
+                arm.area = area * arm.share;
+                deliver(arm.to, arm.flow, arm.area);
+                remaining.0 -= arm.flow;
+                remaining.1 -= arm.area;
+            }
+        }
+        remaining
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hydrology::graph::{Down, GraphBuild};
+
+    #[test]
+    fn a_receding_fork_preserves_only_arms_with_drawable_discharge() {
+        let mut deltas = Deltas::default();
+        deltas.forks.insert(
+            1,
+            vec![Arm {
+                to: 3,
+                share: 0.75,
+                flow: 0.,
+                area: 0.,
+            }],
+        );
+        deltas.distribute(1, 24., 40., |_, _, _| {});
+        assert!(!deltas.visible(1, 24.));
+        deltas.distribute(1, 40., 40., |_, _, _| {});
+        assert!(deltas.visible(1, 40.));
+        let mut build = GraphBuild::new(vec![1, 3]).with_deltas(&deltas, |_| 40., Down::River);
+        while !build
+            .step(
+                &CubeLattice { n: 4 },
+                &|_| Down::Ocean(4),
+                &|_| (40., 40., 2.),
+                &[],
+                1,
+            )
+            .0
+        {}
+        let graph = build.finish();
+        assert_eq!(graph.nodes().len(), 2);
+        assert_eq!(graph.nodes()[0].down, Down::River(1));
+        assert_eq!(graph.nodes()[0].discharge_m3s, 30.);
+    }
+
+    #[test]
+    fn ancient_delta_order_waits_for_both_heads_when_an_arm_also_forks() {
+        use crate::hydrology::{GridGraph, RECEIVER_NONE};
+        let grid = GridGraph {
+            rows: 2,
+            cols: 3,
+            spacing_m: 1000.,
+        };
+        let targets = [Some(1), Some(2), None, Some(4), Some(5), None];
+        let mut r = Routed {
+            elevation_m: vec![0.; 6],
+            ocean: vec![false, false, true, false, false, true],
+            filled_m: vec![0.; 6],
+            receiver: targets
+                .iter()
+                .enumerate()
+                .map(|(v, t)| {
+                    t.map_or(RECEIVER_NONE, |to| {
+                        grid.neighbours(v as u32)
+                            .iter()
+                            .position(|n| *n == Some(to))
+                            .unwrap() as u8
+                    })
+                })
+                .collect(),
+            order: vec![1, 0, 4, 3],
+            basins: vec![],
+            basin_of: vec![NO_BASIN; 6],
+            held: vec![],
+            blocked: vec![],
+        };
+        let mut d = Deltas::default();
+        d.forks.insert(
+            0,
+            vec![Arm {
+                to: 3,
+                share: 0.25,
+                flow: 0.,
+                area: 0.,
+            }],
+        );
+        d.forks.insert(
+            3,
+            vec![Arm {
+                to: 1,
+                share: 0.25,
+                flow: 0.,
+                area: 0.,
+            }],
+        );
+        d.start_order(&grid, &r);
+        while !d.order_step(&grid, &mut r, 1).0 {}
+        assert_eq!(r.order, [1, 4, 3, 0]);
+    }
+
+    #[test]
+    fn surveyed_farakka_is_the_only_regulated_offtake() {
+        let heads: Vec<_> = surveys()
+            .iter()
+            .filter(|s| s.present_only)
+            .map(|s| s.head)
+            .collect();
+        assert_eq!(heads, [217333]);
+        assert_eq!(surveys().iter().find(|s| s.past_only).unwrap().head, 220035);
+        assert_eq!(surveys().len(), 8);
+    }
+
+    #[test]
+    fn split_conserves_flow_and_area_and_draws_both_arms_from_the_same_bed() {
+        let mut deltas = Deltas::default();
+        deltas.forks.insert(
+            1,
+            vec![Arm {
+                to: 3,
+                share: 0.25,
+                flow: 0.,
+                area: 0.,
+            }],
+        );
+        let mut delivered = Vec::new();
+        let main = deltas.distribute(1, 200., 40., |t, q, a| delivered.push((t, q, a)));
+        assert_eq!(main, (150., 30.));
+        assert_eq!(delivered, [(3, 50., 10.)]);
+        let mut build =
+            GraphBuild::new(vec![0, 1, 2, 3]).with_deltas(&deltas, |_| 200., Down::River);
+        let lattice = CubeLattice { n: 4 };
+        while !build
+            .step(
+                &lattice,
+                &|v| match v {
+                    0 => Down::River(1),
+                    1 => Down::River(2),
+                    _ => Down::Ocean(4),
+                },
+                &|v| (200., 40., if v == 0 { 4. } else { 10. }),
+                &[],
+                1,
+            )
+            .0
+        {}
+        let graph = build.finish();
+        let nodes = graph.nodes();
+        assert_eq!(graph.index_of(1), Some(1));
+        assert_eq!(
+            (nodes[1].discharge_m3s, nodes[2].discharge_m3s),
+            (150., 50.)
+        );
+        assert_eq!(nodes[1].bed_m, nodes[2].bed_m);
+        assert_eq!(nodes[2].bed_m, 4.);
+        assert_eq!(nodes[1].down, Down::River(3));
+        assert_eq!(nodes[2].down, Down::River(4));
+    }
+}

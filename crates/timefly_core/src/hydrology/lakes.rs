@@ -222,9 +222,20 @@ enum Outcome {
     },
 }
 
+/// Computes the withdrawal on a flowing reach from its nodes, terrain and inflow.
+pub(super) type ReachLoss<'a> = dyn Fn(u32, u32, &[f32], f32) -> f32 + 'a;
+
+/// Withdraw only available water and account for the actual rounded change.
+pub(super) fn after_loss(q: f32, demand: f32, evaporated: &mut f64) -> f32 {
+    let out = (q - demand).max(0.0);
+    *evaporated += f64::from(q) - f64::from(out);
+    out
+}
+
 /// Discharge (m³/s) and drainage area (km²) per node, resumable: [`Accumulation::init_step`]
 /// until it returns true, then [`Accumulation::walk_step`] until it returns true.
 pub(crate) struct Accumulation {
+    pub deltas: super::delta::Deltas,
     pub q: Vec<f32>,
     pub area_km2: Vec<f32>,
     pub lakes: Vec<Lake>,
@@ -619,6 +630,7 @@ impl Accumulation {
     /// count when there are none.
     pub fn new(len: u32, first_flat: u32) -> Self {
         Self {
+            deltas: Default::default(),
             first_flat,
             levels: Vec::new(),
             endorheic: Vec::new(),
@@ -669,7 +681,7 @@ impl Accumulation {
     }
 
     /// The mapped lake at `node`, if the map holds it.
-    fn mapped_at(&self, node: u32) -> Option<MappedLake> {
+    pub(super) fn mapped_at(&self, node: u32) -> Option<MappedLake> {
         self.mapped
             .binary_search_by_key(&node, |&(n, _)| n)
             .ok()
@@ -677,7 +689,8 @@ impl Accumulation {
     }
 
     pub fn working_bytes(&self) -> usize {
-        12 * self.mapped.capacity()
+        self.deltas.order_bytes()
+            + 12 * self.mapped.capacity()
             + self
                 .own
                 .as_ref()
@@ -720,23 +733,28 @@ impl Accumulation {
     /// is a non-ice node's evaporation capacity (m³/s) at its elevation `e` over its area (m²);
     /// `ice(i)` says a node is an ice node. Rewrites
     /// `routed.receiver` inside terminal basins. Returns `(done, units used)`.
+    #[allow(clippy::too_many_arguments)]
     pub fn walk_step(
         &mut self,
         g: &impl HydroGraph,
         routed: &mut Routed,
         ice: &impl Fn(u32) -> bool,
         mut capacity: impl FnMut(u32, f32, f64) -> f64,
+        loss: &ReachLoss,
         data_lakes: bool,
         budget: u32,
     ) -> (bool, u32) {
-        let mut used = 0;
+        let (ordered, mut used) = self.deltas.order_step(g, routed, budget);
+        if !ordered || used == budget {
+            return (false, used);
+        }
         let len = routed.order.len() as u32;
         while used < budget && (self.next_walk < len || self.gathering.is_some()) {
             if let Some(mut inputs) = self.gathering.take() {
                 let left = budget - used;
                 used += self.gather(g, routed, &mut inputs, ice, &mut capacity, data_lakes, left);
                 if inputs.complete(routed) {
-                    used += self.resolve_with(g, routed, *inputs, data_lakes);
+                    used += self.resolve_with(g, routed, *inputs, data_lakes, loss);
                 } else {
                     self.gathering = Some(inputs);
                 }
@@ -751,14 +769,32 @@ impl Accumulation {
                     RECEIVER_NONE => None,
                     k => g.neighbours(i)[usize::from(k)],
                 };
-                if let Some(j) = to.filter(|&j| !routed.ocean[j as usize]) {
-                    self.q[j as usize] += self.q[i as usize];
-                    self.area_km2[j as usize] += self.area_km2[i as usize];
+                if let Some(j) = to {
+                    let qi = self.q[i as usize];
+                    self.q[i as usize] = after_loss(
+                        qi,
+                        loss(i, j, &routed.elevation_m, qi),
+                        &mut self.evaporated_m3s,
+                    );
+                }
+                if let Some(j) = to {
+                    let mut main = (self.q[i as usize], self.area_km2[i as usize]);
+                    if !self.present && !self.deltas.forks.is_empty() {
+                        main = self.deltas.distribute(i, main.0, main.1, |arm, q, a| {
+                            self.q[arm as usize] += q;
+                            self.area_km2[arm as usize] += a;
+                        });
+                    }
+                    if !routed.ocean[j as usize] {
+                        self.q[j as usize] += main.0;
+                        self.area_km2[j as usize] += main.1;
+                    }
                 }
             } else if routed.basins[b as usize].exit == i {
                 let m = routed.basins[b as usize].nodes.len();
                 if m <= GATHER_AT_ONCE {
-                    used += self.resolve(g, routed, b as usize, ice, &mut capacity, data_lakes);
+                    used +=
+                        self.resolve(g, routed, b as usize, ice, &mut capacity, data_lakes, loss);
                 } else {
                     self.gathering = Some(Box::new(BasinInputs::new(b as usize, m)));
                 }
@@ -779,6 +815,7 @@ impl Accumulation {
             Some(t) => t,
             None => {
                 let (q, area) = self.own.take().expect("init_step kept the own runoff");
+                self.deltas.connect(g, routed);
                 Box::new(Today::new(q, area))
             }
         };
@@ -790,6 +827,7 @@ impl Accumulation {
             routed,
             ice,
             &mut capacity,
+            loss,
             budget.saturating_sub(used).max(1),
         );
         self.mapped = mapped;
@@ -799,6 +837,7 @@ impl Accumulation {
 
     /// Resolves basin `b` at once ([`Accumulation::gather`] to the end, then
     /// [`Accumulation::resolve_with`]); returns its size in units.
+    #[allow(clippy::too_many_arguments)]
     fn resolve(
         &mut self,
         g: &impl HydroGraph,
@@ -807,10 +846,11 @@ impl Accumulation {
         ice: &impl Fn(u32) -> bool,
         capacity: &mut impl FnMut(u32, f32, f64) -> f64,
         data_lakes: bool,
+        loss: &ReachLoss,
     ) -> u32 {
         let mut inputs = BasinInputs::new(b, routed.basins[b].nodes.len());
         let used = self.gather(g, routed, &mut inputs, ice, capacity, data_lakes, u32::MAX);
-        self.resolve_with(g, routed, inputs, data_lakes);
+        self.resolve_with(g, routed, inputs, data_lakes, loss);
         used
     }
 
@@ -862,6 +902,7 @@ impl Accumulation {
         routed: &mut Routed,
         inputs: BasinInputs,
         data_lakes: bool,
+        loss: &ReachLoss,
     ) -> u32 {
         debug_assert!(inputs.complete(routed));
         let BasinInputs {
@@ -1235,6 +1276,7 @@ impl Accumulation {
         };
         let mut by_dist: Vec<usize> = (0..m).filter(|&k| !sources[k]).collect();
         by_dist.sort_by(|&a, &b| dist[b].cmp(&dist[a]).then(a.cmp(&b)));
+        let mut channel_evaporation = 0.0;
         for k in by_dist {
             let (from, to) = (nodes[k] as usize, nodes[target[k]] as usize);
             let in_lake = through.is_some() && lake.as_ref().is_some_and(|(_, f)| f[k]);
@@ -1247,11 +1289,34 @@ impl Accumulation {
                     continue;
                 }
                 Some(o) if k == o => overflow(self.q[from], &mut lake),
-                _ => self.q[from],
+                _ => {
+                    let q = self.q[from];
+                    self.q[from] = after_loss(
+                        q,
+                        loss(nodes[k], nodes[target[k]], &routed.elevation_m, q),
+                        &mut channel_evaporation,
+                    );
+                    self.q[from]
+                }
             };
             self.q[to] += pass;
             self.area_km2[to] += self.area_km2[from];
         }
+        // A through-lake computed its balance at its outlet above. Other
+        // basins were sized from inflow before routing their tributary channels.
+        if through.is_none()
+            && let Some((l, _)) = lake.as_mut()
+        {
+            l.inflow_m3s = (l.inflow_m3s - channel_evaporation).max(0.0);
+            l.evaporation_m3s = l.evaporation_m3s.min(l.inflow_m3s);
+            l.outflow_m3s = if spill {
+                (l.inflow_m3s - l.evaporation_m3s).max(0.0)
+            } else {
+                0.0
+            };
+            l.surplus_m3s = (l.surplus_m3s - channel_evaporation).max(0.0);
+        }
+        self.evaporated_m3s += channel_evaporation;
         if let Some((l, _)) = lake.as_mut().filter(|_| through.is_some()) {
             l.exit = nodes[outlet.expect("an outlet")];
         }
@@ -1287,12 +1352,27 @@ impl Accumulation {
                 RECEIVER_NONE => None,
                 k => g.neighbours(basin.exit)[usize::from(k)],
             };
+            let out = if let Some(j) = down
+                && !lake
+                    .as_ref()
+                    .is_some_and(|(_, footprint)| footprint[exit_k])
+            {
+                let out = after_loss(
+                    out,
+                    loss(basin.exit, j, &routed.elevation_m, out),
+                    &mut self.evaporated_m3s,
+                );
+                self.q[exit] = out;
+                out
+            } else {
+                out
+            };
             if let Some(j) = down.filter(|&j| !ocean[j as usize]) {
                 self.q[j as usize] += out;
                 self.area_km2[j as usize] += self.area_km2[exit];
             }
         } else {
-            self.evaporated_m3s += sink_evaporation;
+            self.evaporated_m3s += (sink_evaporation - channel_evaporation).max(0.0);
             for k in (0..m).filter(|&k| sources[k]) {
                 receiver[nodes[k] as usize] = RECEIVER_NONE;
             }
@@ -1348,6 +1428,43 @@ mod tests {
         let mut routing = Routing::new(elevation);
         while !routing.step(g, u32::MAX) {}
         routing.finish()
+    }
+
+    #[test]
+    fn a_losing_reach_can_dry_out_and_conserves_its_runoff() {
+        let grid = GridGraph {
+            rows: 1,
+            cols: 4,
+            spacing_m: 1000.0,
+        };
+        for present in [false, true] {
+            let mut routed = route(&grid, vec![3.0, 2.0, 1.0, -5.0]);
+            let mut acc = Accumulation::new(4, 0);
+            acc.set_present(present);
+            while !acc
+                .init_step(&grid, &routed, |v, _| if v == 0 { 50.0 } else { 0.0 }, 1)
+                .0
+            {}
+            let loss = |v, _, _: &[f32], _: f32| match v {
+                0 => 5.0,
+                1 => 60.0,
+                _ => 0.0,
+            };
+            while !acc
+                .walk_step(
+                    &grid,
+                    &mut routed,
+                    &|_| false,
+                    |_, _, _| 0.0,
+                    &loss,
+                    present,
+                    1,
+                )
+                .0
+            {}
+            assert_eq!(acc.q, [45.0, 0.0, 0.0, 0.0]);
+            assert_eq!(acc.evaporated_m3s, 50.0);
+        }
     }
 
     /// Runs the accumulation to the end with `own` runoff and `capacity` per node.
@@ -1418,7 +1535,15 @@ mod tests {
         acc.set_mapped(mapped_lakes(mapped));
         while !acc.init_step(g, routed, |i, _| own(i), budget).0 {}
         while !acc
-            .walk_step(g, routed, &ice, |i, _, _| capacity(i), data_lakes, budget)
+            .walk_step(
+                g,
+                routed,
+                &ice,
+                |i, _, _| capacity(i),
+                &|_, _, _, _| 0.0,
+                data_lakes,
+                budget,
+            )
             .0
         {}
         (acc, placed, unplaced)
@@ -1489,7 +1614,15 @@ mod tests {
         let budget = 64;
         let mut steps = 0;
         loop {
-            let (done, used) = acc.walk_step(&g, &mut r, &|_| false, |_, _, _| 0.5, false, budget);
+            let (done, used) = acc.walk_step(
+                &g,
+                &mut r,
+                &|_| false,
+                |_, _, _| 0.5,
+                &|_, _, _, _| 0.0,
+                false,
+                budget,
+            );
             assert!(
                 used <= budget + GATHER_NODE_UNITS + 1,
                 "a walk step used {used} units of {budget}"
@@ -1968,7 +2101,15 @@ mod tests {
             acc.set_mapped(Vec::new());
             while !acc.init_step(&g, &r, |_, _| 5.0, 7).0 {}
             while !acc
-                .walk_step(&g, &mut r, &|_| false, |_, _, _| 0.1, true, 7)
+                .walk_step(
+                    &g,
+                    &mut r,
+                    &|_| false,
+                    |_, _, _| 0.1,
+                    &|_, _, _, _| 0.0,
+                    true,
+                    7,
+                )
                 .0
             {}
             (r, acc)
@@ -2831,7 +2972,7 @@ mod tests {
         // In its basin above its level (columns 15..=17), baked at the bed (100 m).
         let in_basin = floor(DAM + 7..=DAM + 9);
         // Beside its footprint, off its basin: the rim and the node below it (the Angara's end of
-        // Baikal), baked at 60 m.
+        // Baikal), baked at the same surface as its surveyed parent.
         let beside = floor(DAM - 1..=DAM);
         // Not fragments: a lake above the table's level in its basin, and one below it far
         // downstream.
@@ -2839,7 +2980,7 @@ mod tests {
         let far = floor(2..=3);
         let mapped: Vec<(u32, f32)> = [
             (&in_basin, 100.0),
-            (&beside, 60.0),
+            (&beside, level),
             (&above, 200.0),
             (&far, 10.0),
         ]
@@ -2963,7 +3104,15 @@ mod tests {
             acc.set_mapped(mapped_lakes(mapped));
             while !acc.init_step(&g, &r, |_, _| 5.0, 7).0 {}
             while !acc
-                .walk_step(&g, &mut r, &|_| false, |_, _, _| 0.1, true, 7)
+                .walk_step(
+                    &g,
+                    &mut r,
+                    &|_| false,
+                    |_, _, _| 0.1,
+                    &|_, _, _, _| 0.0,
+                    true,
+                    7,
+                )
                 .0
             {}
             (r, acc)

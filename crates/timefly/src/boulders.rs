@@ -596,6 +596,18 @@ pub fn collar_foam(m: Vec2, speed: f32, t: f32, seed: u32) -> f32 {
     0.65 * fine + 0.5 * coarse
 }
 
+/// Fraction of the wake's core left between moving streaks, using the collar's flow-map foam.
+/// The upstream pillow, outer arms and submerged boils keep their original shape.
+pub fn wake_lace(p: Vec2, w: f32, wake: f32, foam: f32) -> f32 {
+    if w <= 0.0 || wake <= 0.0 {
+        return 1.0;
+    }
+    let inner_arm = 0.8 * w + 0.3 + 0.35 * p.y - (0.6 + 0.25 * p.y);
+    let core = (inner_arm - p.x.abs()).clamp(0.0, 1.0);
+    let tail = smooth(0.1, 0.6, p.y / wake);
+    1.0 + (smooth(-0.42, 0.18, foam) - 1.0) * core * tail
+}
+
 /// The share of a pixel a collar covers (0 to 1) where its shape is `shape` and its foam
 /// `foam`: dark water shows between the streaks, most in the fringe, so an edge feathers out
 /// over the shape's own ramps. `scatter.wesl`'s `collar_coverage`, written as a dithered
@@ -1419,6 +1431,11 @@ mod tests {
     #[test]
     fn collar_edges_are_soft() {
         let (w, wake) = (0.8, 10.0);
+        let core = Vec2::new(0.0, 8.0);
+        assert!(wake_lace(core, w, wake, -0.5) < 0.1);
+        assert_eq!(wake_lace(core, w, wake, 0.2), 1.0);
+        assert_eq!(wake_lace(Vec2::new(4.0, 8.0), w, wake, -0.5), 1.0);
+        assert_eq!(wake_lace(Vec2::new(0.0, -0.5), w, wake, -0.5), 1.0);
         let width = |line: &dyn Fn(f32) -> Vec2| {
             let v: Vec<f32> = (0..=400)
                 .map(|k| collar_shape(line(k as f32 * 0.01), w, wake, COLLAR_STILL))

@@ -53,8 +53,12 @@ pub struct ClimateTable {
     pub pet_mm: Vec<(f32, f32)>,
     /// Evaporation from an open water surface.
     pub lake_evaporation_mm: Vec<(f32, f32)>,
+    /// Maximum annually wetted floodplain width as a multiple of channel width.
+    pub floodplain_width_channels: f32,
     /// The Turc-Pike exponent `n`.
     pub turc_pike_n: f32,
+    /// Calibrated exponent for year-round warm tropical land.
+    pub tropical_turc_pike_n: f32,
     /// Runoff from an ice node (melt), mm/yr.
     pub ice_melt_runoff_mm: f32,
     /// A typical climate per biome, indexed by `BiomeClass as usize` ([`BIOME_ORDER`]).
@@ -96,6 +100,21 @@ impl ClimateTable {
     /// Turc-Pike runoff (mm/yr): `P − P / (1 + (P/PET)^n)^(1/n)`, or `P` when PET is 0.
     /// Negative precipitation counts as none.
     pub fn runoff_mm(&self, c: Climate) -> f32 {
+        self.runoff_with_exponent(c, f64::from(self.turc_pike_n))
+    }
+
+    /// Annual land runoff for the era's climate and geographic latitude. The
+    /// tropical calibration reaches full strength at 25 °C within 10° of the
+    /// equator and tapers to the base curve at 10 °C or at the tropics' edge.
+    pub fn land_runoff_mm(&self, c: Climate, latitude_deg: f64) -> f32 {
+        let heat = ((f64::from(c.temp_c) - 10.0) / 15.0).clamp(0.0, 1.0);
+        let tropical = ((23.44 - latitude_deg.abs()) / (23.44 - 10.0)).clamp(0.0, 1.0);
+        let base = f64::from(self.turc_pike_n);
+        let n = base + (f64::from(self.tropical_turc_pike_n) - base) * heat * tropical;
+        self.runoff_with_exponent(c, n)
+    }
+
+    fn runoff_with_exponent(&self, c: Climate, n: f64) -> f32 {
         let p = f64::from(c.precip_mm).max(0.0);
         if p == 0.0 {
             return 0.0;
@@ -104,7 +123,6 @@ impl ClimateTable {
         if pet <= 0.0 {
             return p as f32;
         }
-        let n = f64::from(self.turc_pike_n);
         let actual = p / (1.0 + (p / pet).powf(n)).powf(1.0 / n);
         (p - actual).max(0.0) as f32
     }
@@ -112,6 +130,52 @@ impl ClimateTable {
     /// Net evaporation from a lake surface (mm/yr): `max(0, E(T) − P)`.
     pub fn net_evaporation_mm(&self, c: Climate) -> f32 {
         (self.lake_evaporation_at(c.temp_c) - f64::from(c.precip_mm)).max(0.0) as f32
+    }
+
+    /// Net evaporation on a flowing reach. The dryness index is the fraction of
+    /// potential evapotranspiration unmet by local precipitation.
+    fn channel_net_evaporation_mm(&self, c: Climate) -> f32 {
+        self.channel_water_deficit_mm(c).max(0.0)
+    }
+
+    /// Net open-water demand before clamping. Rain surplus on flooded land
+    /// offsets the runoff that land would otherwise have contributed.
+    pub(super) fn channel_water_deficit_mm(&self, c: Climate) -> f32 {
+        let rain = f64::from(c.precip_mm);
+        let pet = self.pet_at(c.temp_c);
+        let dryness = if pet > 0.0 {
+            (1.0 - rain / pet).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let gross = self.lake_evaporation_at(c.temp_c)
+            * (1.0 + super::params::CHANNEL_ARIDITY_GAIN * dryness);
+        (gross - rain) as f32
+    }
+
+    /// Evaporation from the channel and its inundated floodplain (m³/s).
+    /// The floodplain tapers with gradient and rainfall. The combined surface
+    /// cannot occupy more than the catchment cell.
+    pub fn reach_loss_m3s(
+        &self,
+        c: Climate,
+        q: f32,
+        length_m: f64,
+        fall_m: f64,
+        area_m2: f64,
+    ) -> f32 {
+        use super::params::{FLOODPLAIN_MAX_SLOPE, FLOODPLAIN_RAIN_MM};
+        if f64::from(q) < super::params::RIVER_MIN_DISCHARGE_M3S || length_m <= 0.0 {
+            return 0.0;
+        }
+        let width = f64::from(crate::worldgen::generate::rivers::hydraulic_geometry(q).0);
+        let [dry, wet] = FLOODPLAIN_RAIN_MM;
+        let rain = ((f64::from(c.precip_mm) - dry) / (wet - dry)).clamp(0.0, 1.0);
+        let flat = (1.0 - fall_m.abs() / (length_m * FLOODPLAIN_MAX_SLOPE)).clamp(0.0, 1.0);
+        let area =
+            (width * length_m * (1.0 + f64::from(self.floodplain_width_channels) * rain * flat))
+                .min(area_m2);
+        (area * f64::from(self.channel_net_evaporation_mm(c)) * 1e-3 / SECONDS_PER_YEAR) as f32
     }
 
     /// The table's typical climate for `biome`.
@@ -431,6 +495,8 @@ pub(crate) mod tests {
             pet_mm: points("pet_mm"),
             lake_evaporation_mm: points("lake_evaporation_mm"),
             turc_pike_n: v["turc_pike_n"].as_f64().unwrap() as f32,
+            tropical_turc_pike_n: v["tropical_turc_pike_n"].as_f64().unwrap() as f32,
+            floodplain_width_channels: v["floodplain_width_channels"].as_f64().unwrap() as f32,
             ice_melt_runoff_mm: v["ice_melt_runoff_mm"].as_f64().unwrap() as f32,
             biome_climate,
         }
@@ -438,6 +504,57 @@ pub(crate) mod tests {
 
     fn c(precip_mm: f32, temp_c: f32) -> Climate {
         Climate { precip_mm, temp_c }
+    }
+
+    #[test]
+    fn floodplain_evaporation_is_limited_by_rain_slope_and_cell_area() {
+        let t = shipped_table();
+        let c = Climate {
+            precip_mm: 1000.0,
+            temp_c: 30.0,
+        };
+        // 400 m³/s gives a 100 m wide channel; dryness is 0.375, giving 1.40625 m/yr net evaporation.
+        let channel = 100.0 * 10_000.0 * 1.40625 / SECONDS_PER_YEAR;
+        let loss = |fall, area| f64::from(t.reach_loss_m3s(c, 400.0, 10_000.0, fall, area));
+        assert!((loss(10.0, 100e6) - channel).abs() < 1e-6);
+        assert!(
+            (loss(0.0, 100e6) - channel * (1.0 + f64::from(t.floodplain_width_channels))).abs()
+                < 1e-5
+        );
+        assert!((loss(0.0, 3e6) - 3.0 * channel).abs() < 1e-6);
+    }
+
+    #[test]
+    fn tropical_land_runoff_is_symmetric_and_increases_with_rainfall() {
+        let table = shipped_table();
+        let wet = c(1350.0, 25.0); // At P = PET, the runoff fraction is 1 − 2^(-1/n).
+        for (lat, exponent) in [(0.0, 6.0_f64), (10.0, 6.0), (16.72, 4.0), (23.44, 2.0)] {
+            let expected = 1350.0 * (1.0 - 2.0_f64.powf(-1.0 / exponent));
+            for signed_lat in [lat, -lat] {
+                assert!(
+                    (f64::from(table.land_runoff_mm(wet, signed_lat)) - expected).abs() < 0.001
+                );
+            }
+        }
+        assert_eq!(
+            table.land_runoff_mm(c(300.0, 10.0), 0.0),
+            table.runoff_mm(c(300.0, 10.0))
+        );
+        let mut previous = 0.0;
+        for rain in (0..=2500).step_by(10) {
+            let runoff = table.land_runoff_mm(c(rain as f32, 25.0), 0.0);
+            assert!(runoff >= previous && runoff <= rain as f32);
+            previous = runoff;
+        }
+    }
+
+    #[test]
+    fn channel_aridity_uses_the_unmet_fraction_of_pet() {
+        let t = shipped_table();
+        assert_eq!(t.channel_net_evaporation_mm(c(0.0, 30.0)), 2750.0);
+        assert_eq!(t.channel_net_evaporation_mm(c(1600.0, 30.0)), 600.0);
+        assert_eq!(t.channel_net_evaporation_mm(c(2500.0, 30.0)), 0.0);
+        assert_eq!(t.channel_net_evaporation_mm(c(0.0, -20.0)), 50.0);
     }
 
     #[test]

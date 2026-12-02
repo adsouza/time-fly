@@ -49,6 +49,20 @@ The shell crate (`timefly`, 1,405 mutants) isn't run routinely. Each mutant reli
 run takes hours. Its pure modules (`args`, `diagnostics/session`, `bench` decisions) are the best
 candidates for a targeted run with `--file`.
 
+## Pre-M5 focused mutations (December 1)
+
+The owner deferred the full campaign. The Rust inventory at this point contained 19,671 candidate changes on lines changed since November 22. The following seven deliberate changes each made the named check fail. The unmodified checks passed. This sample has no project-wide mutation score.
+
+| Deliberate change | Check that detected it |
+|---|---|
+| Include one extra neighbour in each interior boulder cluster | Cluster membership counts span exactly 3 through 7 |
+| Round throttle half-steps to even | Display examples at the half-step boundaries |
+| Let render scale drop before noise detail reaches minimum | Variable-load two-rung ordering |
+| Reverse the shader’s analytic relief slope | Metal relief gradient against central differences |
+| Attribute all low-flight frames to the first segment | All five segments have frames and sum to the flight total |
+| Use the tree cap for every vegetation class | Shrub and ground caps bind on native and web tiers |
+| Suppress the dry bank’s riparian response | Two generated regions show the riverbank transition within one inner texel |
+
 ## Coverage
 
 | Scope (2026-11-22) | Lines |

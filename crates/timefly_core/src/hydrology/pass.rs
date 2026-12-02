@@ -6,7 +6,7 @@
 //!
 //! - **Coast distance** is a chamfer distance on the lattice: 2 per straight step, 3 per diagonal,
 //!   from the ocean, so `km = cost / 2 × mean spacing`. Exact integers, so any visit order agrees.
-//! - **Own runoff** per land node: [`ClimateTable::runoff_mm`] of its climate, or
+//! - **Own runoff** per land node: [`ClimateTable::land_runoff_mm`] of its climate, or
 //!   `ice_melt_runoff_mm` on an ice node (ice fraction ≥ [`ICE_NODE_FRACTION`]), times its area.
 //!   A basin node's evaporation capacity is its climate's net evaporation times its area, 0 on ice.
 
@@ -49,6 +49,11 @@ pub trait NodeSource: Sync {
     /// Whether the elevation holds present-day lake surfaces as flats (ETOPO), so the pass looks
     /// for lakes the data already holds.
     fn data_lakes(&self) -> bool;
+
+    /// An explicit correction where the surveyed coast and the DEM disagree.
+    fn coast_correction(&self, _dir: RenderDir, _elevation: f32) -> Option<bool> {
+        None
+    }
 
     /// How far [`NodeSource::node`]'s elevation at `dir` stands from the present-day overview
     /// there (m): the era's sea-level anomaly, ICE-6G change or crossfade. `None` where unknown
@@ -214,6 +219,17 @@ impl NodeSource for SnapshotSource<'_> {
         self.mode != SourceMode::Reference
     }
 
+    fn coast_correction(&self, dir: RenderDir, elevation: f32) -> Option<bool> {
+        if !self.data_lakes() {
+            return None;
+        }
+        super::coastmask::water(dir, elevation < 0.0, || {
+            let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+            let (present, _) = self.tiles.sample_overview(lat, lon)?;
+            Some(f64::from(elevation - present))
+        })
+    }
+
     /// The node minus the present-day overview: the era's sea-level anomaly, the recent field's
     /// ICE-6G change or the bridge's crossfade; nothing at 0 ka in recent mode.
     fn present_shift_m(&self, dir: RenderDir) -> Option<f32> {
@@ -255,7 +271,7 @@ impl NodeSource for SnapshotSource<'_> {
 /// How far beyond a region's inner field its river refinement reads the terrain (m), for
 /// [`CoarseField::tiles_needed_with_margin`]: the farthest read
 /// ([`river_read_reach_m`](crate::worldgen::generate::rivers::river_read_reach_m) at
-/// [`SUBPOINT_M`]) plus [`TILE_MARGIN_M`] for the coarse lattice's taps around it. About 120 km
+/// [`SUBPOINT_M`]) plus [`TILE_MARGIN_M`] for the coarse lattice's taps around it. About 163 km
 /// on the recent lattice.
 pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
     TILE_MARGIN_M + crate::worldgen::generate::rivers::river_read_reach_m(lattice, SUBPOINT_M)
@@ -266,6 +282,7 @@ pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
 pub struct NodeBlock {
     pub start: u32,
     pub samples: Vec<NodeSample>,
+    pub coast_corrections: Vec<(u32, bool)>,
     pub data_lakes: bool,
     /// The block's nodes the lake map holds, ascending; empty without data lakes.
     pub mapped: Vec<(u32, MappedLake)>,
@@ -353,6 +370,7 @@ enum Stage {
     Flats(Box<Routed>, Flats),
     Coast(Box<Routed>, Coast),
     Runoff(Box<Routed>, Vec<u16>, Accumulation),
+    Floodplain(Box<Routed>, Vec<u16>, Accumulation),
     Walk(Box<Routed>, Vec<u16>, Accumulation),
     Rivers(Box<Routed>, Accumulation, u32, Vec<u32>),
     /// The river graph in steps, then the ocean bits, packed from this node on.
@@ -366,11 +384,14 @@ enum Stage {
 /// then [`HydroPrep::finish`]. The result does not depend on how the work is sliced, nor on
 /// whether the samples came from [`HydroPrep::step`] or from [`HydroPrep::add_samples`].
 pub struct HydroPrep {
+    biome_coast: Vec<u16>,
+    floodplains: super::floodplain::Floodplains,
     lattice: CubeLattice,
     age: YearsBp,
     units: u64,
     data_lakes: bool,
     /// The index of the first basin that is a data flat, not a depression.
+    coast_corrections: Vec<(u32, bool)>,
     first_flat: u32,
     /// The lake level table, and its placement once routing and the flats are done.
     lake_levels: Vec<LakeLevel>,
@@ -443,6 +464,9 @@ impl HydroPrep {
             units: 0,
             data_lakes: false,
             first_flat: 0,
+            biome_coast: Vec::new(),
+            floodplains: Default::default(),
+            coast_corrections: Vec::new(),
             elevation: Vec::with_capacity(len as usize),
             ice: vec![0; len.div_ceil(64) as usize],
             mapped: Vec::new(),
@@ -480,7 +504,11 @@ impl HydroPrep {
                     let end = start.saturating_add(left).min(len);
                     for i in start..end {
                         let dir = lattice.dir(i);
-                        self.push_sample(i, source.node(dir));
+                        let sample = source.node(dir);
+                        if let Some(water) = source.coast_correction(dir, sample.elevation_m) {
+                            self.coast_corrections.push((i, water));
+                        }
+                        self.push_sample(i, sample);
                         if self.data_lakes
                             && let Some(lake) = source.mapped(dir)
                         {
@@ -497,8 +525,16 @@ impl HydroPrep {
                 Stage::Straits => {
                     used += self.burn_straits(source);
                     if self.data_lakes {
+                        // Modern surveyed levels have no exposed lake to constrain under a
+                        // glacial ice sheet. Filter once for the burn, routing and placement.
+                        if !self.present() {
+                            self.lake_levels.retain(|lake| {
+                                let dir = geo_to_render(latlon_to_geo(lake.lat, lake.lon));
+                                !bit(&self.ice, lattice.nearest(dir))
+                            });
+                        }
                         let table = table_surfaces(&self.lake_levels, source);
-                        Stage::TodayRivers(Box::new(TodayBurn::new(table)))
+                        Stage::TodayRivers(Box::new(TodayBurn::new(table, self.age.0 <= 0.)))
                     } else {
                         self.route()
                     }
@@ -561,36 +597,119 @@ impl HydroPrep {
                             f64::from(table.ice_melt_runoff_mm)
                         } else {
                             let e = routed.elevation_m[i as usize];
-                            let c = node_climate(&lattice, climate, &coast, i, e);
-                            f64::from(table.runoff_mm(c))
+                            let dir = lattice.dir(i);
+                            let c = node_climate(&lattice, dir, climate, &coast, i, e);
+                            let latitude = dir.0.y.clamp(-1.0, 1.0).asin().to_degrees();
+                            f64::from(table.land_runoff_mm(c, latitude))
                         };
                         (mm * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32
                     };
                     let (done, u) = acc.init_step(&lattice, &routed, own, left);
                     used += u;
                     if done {
-                        Stage::Walk(routed, coast, acc)
+                        Stage::Floodplain(routed, coast, acc)
                     } else {
                         Stage::Runoff(routed, coast, acc)
+                    }
+                }
+                Stage::Floodplain(mut routed, coast, mut acc) => {
+                    let (done, u) = self.floodplains.step(
+                        &lattice,
+                        &routed,
+                        &acc.q,
+                        |v| bit(&self.ice, v) || acc.mapped_at(v).is_some(),
+                        |v| {
+                            node_climate(
+                                &lattice,
+                                lattice.dir(v),
+                                climate,
+                                &coast,
+                                v,
+                                routed.elevation_m[v as usize],
+                            )
+                        },
+                        table,
+                        left,
+                    );
+                    used += u.max(1);
+                    if done {
+                        if self.data_lakes && matches!(self.today, TodayTable::Shipped) {
+                            let present = self.age.0 <= 0.;
+                            acc.deltas = super::delta::Deltas::surveyed(
+                                &lattice,
+                                present,
+                                &routed,
+                                |v| !bit(&self.ice, v) && acc.mapped_at(v).is_none(),
+                                |v| self.beds.get(v).is_some(),
+                            );
+                            if !present {
+                                acc.deltas.connect(&lattice, &mut routed);
+                                acc.deltas.start_order(&lattice, &routed);
+                            }
+                        }
+                        Stage::Walk(routed, coast, acc)
+                    } else {
+                        Stage::Floodplain(routed, coast, acc)
                     }
                 }
                 Stage::Walk(mut routed, coast, mut acc) => {
                     let ice = &self.ice;
                     let is_ice = |i: u32| bit(ice, i);
                     let capacity = |i: u32, e: f32, area_m2: f64| {
-                        let c = node_climate(&lattice, climate, &coast, i, e);
+                        let c = node_climate(&lattice, lattice.dir(i), climate, &coast, i, e);
                         f64::from(table.net_evaporation_mm(c)) * 1e-3 * area_m2 / SECONDS_PER_YEAR
+                    };
+                    let loss = |v: u32, to: u32, elevations: &[f32], q: f32| {
+                        if q <= 0.0 || is_ice(v) {
+                            return 0.0;
+                        }
+                        let floodplain = self.floodplains.loss(v, q);
+                        if f64::from(q) < RIVER_MIN_DISCHARGE_M3S {
+                            return floodplain;
+                        }
+                        let e = elevations[v as usize];
+                        let c = node_climate(&lattice, lattice.dir(v), climate, &coast, v, e);
+                        floodplain
+                            + table.reach_loss_m3s(
+                                c,
+                                q,
+                                lattice.distance_m(v, to),
+                                f64::from(e - elevations[to as usize]),
+                                lattice.area_m2(v),
+                            )
                     };
                     let (done, u) = acc.walk_step(
                         &lattice,
                         &mut routed,
                         &is_ice,
                         capacity,
+                        &loss,
                         self.data_lakes,
                         left,
                     );
                     used += u;
                     if done {
+                        self.floodplains = Default::default();
+                        // A land polygon can omit wide river channels as well as tidal
+                        // water. Keep flowing reaches through the estuary. Use the
+                        // original sea flags throughout so additions cannot chain inland.
+                        self.coast_corrections.retain(|&(v, _)| {
+                            !routed.ocean[v as usize]
+                                && f64::from(acc.q[v as usize]) < RIVER_MIN_DISCHARGE_M3S
+                                && !is_ice(v)
+                                && lake_at(&acc, v).is_none()
+                                && self.beds.get(v).is_none()
+                                && receiver_of(&lattice, &routed, v).is_some_and(|u| {
+                                    routed.ocean[u as usize]
+                                        && lattice.distance_m(v, u) <= super::params::OCEAN_STRAIT_M
+                                })
+                        });
+                        for (v, _) in self.coast_corrections.drain(..) {
+                            routed.ocean[v as usize] = true;
+                        }
+                        if !self.data_lakes {
+                            self.biome_coast = coast;
+                        }
                         Stage::Rivers(routed, acc, 0, Vec::new())
                     } else {
                         Stage::Walk(routed, coast, acc)
@@ -602,7 +721,7 @@ impl HydroPrep {
                         let iu = i as usize;
                         if !routed.ocean[iu]
                             && !bit(&self.ice, i)
-                            && f64::from(acc.q[iu]) >= RIVER_MIN_DISCHARGE_M3S
+                            && acc.deltas.visible(i, acc.q[iu])
                             && lake_at(&acc, i).is_none()
                         {
                             list.push(i);
@@ -618,7 +737,12 @@ impl HydroPrep {
                     used += (end - next).max(1);
                     if end == len {
                         let ocean = vec![0u64; len.div_ceil(64) as usize];
-                        Stage::Build(routed, acc, Box::new(GraphBuild::new(list)), ocean, 0)
+                        let graph = GraphBuild::new(list).with_deltas(
+                            &acc.deltas,
+                            |v| acc.q[v as usize],
+                            |j| self.classify_receiver(&routed, &acc, j),
+                        );
+                        Stage::Build(routed, acc, Box::new(graph), ocean, 0)
                     } else {
                         Stage::Rivers(routed, acc, end, list)
                     }
@@ -646,8 +770,8 @@ impl HydroPrep {
                         Stage::Build(routed, acc, graph, ocean, end)
                     } else {
                         used += 1;
-                        self.beds = BurntNodes::default();
                         let mut h = self.assemble(acc, graph.finish(), ocean);
+                        self.beds = BurntNodes::default();
                         h.anchors = std::mem::take(&mut self.anchors);
                         Stage::Done(Box::new(h))
                     }
@@ -679,8 +803,16 @@ impl HydroPrep {
         } else {
             Vec::new()
         };
+        let mut land = Vec::new();
+        self.coast_corrections.retain(|&(v, water)| {
+            if !water {
+                land.push(v);
+            }
+            water
+        });
         Stage::Route(Box::new(
             Routing::new(std::mem::take(&mut self.elevation))
+                .with_coast_land(&land)
                 .with_inland(self.beds.inland(), self.beds.ends())
                 .with_corridor(self.beds.corridor())
                 .with_courses(self.beds.successors())
@@ -790,6 +922,11 @@ impl HydroPrep {
                 if let Some(shift) = source.present_shift_m(self.lattice.dir(v)) {
                     let e = &mut self.elevation[v as usize];
                     *e = e.min(level + shift);
+                    if *e < 0.0
+                        && let Ok(i) = self.coast_corrections.binary_search_by_key(&v, |c| c.0)
+                    {
+                        self.coast_corrections.remove(i);
+                    }
                 }
             }
         }
@@ -807,7 +944,7 @@ impl HydroPrep {
             Stage::Route(_) => "route",
             Stage::Flats(..) => "flats",
             Stage::Coast(..) => "coast",
-            Stage::Runoff(..) => "runoff",
+            Stage::Runoff(..) | Stage::Floodplain(..) => "runoff",
             Stage::Walk(..) => "walk",
             Stage::Rivers(..) => "rivers",
             Stage::Build(..) => "build",
@@ -862,20 +999,27 @@ impl HydroPrep {
                 Down::Sink(v)
             };
         };
+        self.classify_receiver(routed, acc, j)
+    }
+
+    fn classify_receiver(&self, routed: &Routed, acc: &Accumulation, j: u32) -> Down {
         if routed.ocean[j as usize] {
             Down::Ocean(j)
         } else if let Some(l) = lake_at(acc, j) {
             Down::Lake(l, j)
         } else if bit(&self.ice, j) {
             Down::Ice(j)
+        } else if !acc.deltas.visible(j, acc.q[j as usize]) {
+            Down::Sink(j)
         } else {
             Down::River(j)
         }
     }
 
     /// The pass's result from the finished graph and the packed ocean bits.
-    fn assemble(&self, acc: Accumulation, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
+    fn assemble(&mut self, acc: Accumulation, rivers: RiverGraph, ocean: Vec<u64>) -> EraHydrology {
         EraHydrology {
+            coast: std::mem::take(&mut self.biome_coast),
             age: self.age,
             lattice: self.lattice,
             lakes: acc.lakes,
@@ -886,6 +1030,7 @@ impl HydroPrep {
             lake_nodes: acc.lake_nodes,
             anchors: Vec::new(),
             basin_routed: acc.basin_routed,
+            course_cycle_cuts: self.beds.take_cycle_cuts(),
         }
     }
 
@@ -904,9 +1049,22 @@ impl HydroPrep {
         } else {
             Vec::new()
         };
+        let mut coast_corrections = Vec::new();
+        let samples = range
+            .clone()
+            .map(|i| {
+                let dir = lattice.dir(i);
+                let s = source.node(dir);
+                if let Some(water) = source.coast_correction(dir, s.elevation_m) {
+                    coast_corrections.push((i, water));
+                }
+                s
+            })
+            .collect();
         NodeBlock {
             start: range.start,
-            samples: range.clone().map(|i| source.node(lattice.dir(i))).collect(),
+            coast_corrections,
+            samples,
             data_lakes,
             mapped,
         }
@@ -932,12 +1090,22 @@ impl HydroPrep {
         if self.data_lakes {
             self.mapped.extend_from_slice(&block.mapped);
         }
+        self.coast_corrections.extend(block.coast_corrections);
         self.units += block.samples.len() as u64;
         for (k, s) in block.samples.iter().enumerate() {
             self.push_sample(block.start + k as u32, *s);
         }
         if self.elevation.len() == len as usize {
             self.stage = Stage::Straits;
+        }
+    }
+
+    /// How many nodes a caller can still sample without entering the routing stages.
+    pub fn remaining_samples(&self) -> u32 {
+        if matches!(self.stage, Stage::Sample) {
+            self.lattice.len() - self.elevation.len() as u32
+        } else {
+            0
         }
     }
 
@@ -950,25 +1118,28 @@ impl HydroPrep {
     pub fn working_bytes(&self) -> usize {
         let own = 4 * self.elevation.capacity()
             + 8 * (self.ice.capacity() + self.mapped.capacity())
+            + self.coast_corrections.capacity() * size_of::<(u32, bool)>()
             + self.beds.bytes()
             + 32 * self.anchors.capacity();
-        own + match &self.stage {
-            Stage::Sample | Stage::Straits | Stage::Moving => 0,
-            Stage::TodayRivers(b) => b.bytes(),
-            Stage::Route(r) => r.working_bytes(),
-            Stage::Flats(r, f) => routed_bytes(r) + f.working_bytes(),
-            Stage::Coast(r, c) => routed_bytes(r) + c.bytes(),
-            Stage::Runoff(r, c, a) | Stage::Walk(r, c, a) => {
-                routed_bytes(r) + 2 * c.capacity() + a.working_bytes()
+        own + 2 * self.biome_coast.capacity()
+            + self.floodplains.bytes()
+            + match &self.stage {
+                Stage::Sample | Stage::Straits | Stage::Moving => 0,
+                Stage::TodayRivers(b) => b.bytes(),
+                Stage::Route(r) => r.working_bytes(),
+                Stage::Flats(r, f) => routed_bytes(r) + f.working_bytes(),
+                Stage::Coast(r, c) => routed_bytes(r) + c.bytes(),
+                Stage::Runoff(r, c, a) | Stage::Floodplain(r, c, a) | Stage::Walk(r, c, a) => {
+                    routed_bytes(r) + 2 * c.capacity() + a.working_bytes()
+                }
+                Stage::Build(r, a, g, ocean, _) => {
+                    routed_bytes(r) + a.working_bytes() + g.working_bytes() + 8 * ocean.capacity()
+                }
+                Stage::Rivers(r, a, _, list) => {
+                    routed_bytes(r) + a.working_bytes() + 4 * list.capacity()
+                }
+                Stage::Done(h) => h.bytes(),
             }
-            Stage::Build(r, a, g, ocean, _) => {
-                routed_bytes(r) + a.working_bytes() + g.working_bytes() + 8 * ocean.capacity()
-            }
-            Stage::Rivers(r, a, _, list) => {
-                routed_bytes(r) + a.working_bytes() + 4 * list.capacity()
-            }
-            Stage::Done(h) => h.bytes(),
-        }
     }
 
     /// The era's hydrology. Debug builds check that [`HydroPrep::step`] returned `true`.
@@ -986,6 +1157,7 @@ impl HydroPrep {
 /// The climate at node `i`, with its coast distance when the climate asked for one.
 fn node_climate(
     lattice: &CubeLattice,
+    dir: RenderDir,
     climate: &impl ClimateSource,
     coast: &[u16],
     i: u32,
@@ -996,7 +1168,7 @@ fn node_climate(
         Some(&NO_COAST) => f32::INFINITY,
         Some(&c) => (f64::from(c) * 0.5 * lattice.mean_spacing_m() * 1e-3) as f32,
     };
-    climate.climate(lattice.dir(i), elevation_m, coast_km)
+    climate.climate(dir, elevation_m, coast_km)
 }
 
 /// `p` moved toward `c` (unit vectors) until it lies within `reach` radians of it.
@@ -1228,7 +1400,16 @@ mod tests {
                 ),
                 // Humid enough that its lakes evaporate nothing net.
                 island(dir(25.0, 150.0), dome, b(BiomeClass::TemperateRainforest)),
-                island(dir(5.0, 95.0), shelf, b(BiomeClass::MonsoonSavanna)),
+                // Keep this synthetic shelf wet enough to exercise a spilling data lake
+                // under the tropical runoff calibration, with positive net evaporation.
+                island(
+                    dir(5.0, 95.0),
+                    shelf,
+                    Climate {
+                        precip_mm: 1740.0,
+                        temp_c: 25.0,
+                    },
+                ),
                 // Semi-arid: the flat fails the veto, yet 250+ m3/s cross it.
                 island(
                     dir(-50.0, -120.0),
@@ -1769,7 +1950,7 @@ mod tests {
                 .min_by(|a, b| a.1.discharge_m3s.total_cmp(&b.1.discharge_m3s))
                 .expect("a river leaves the lake");
         let one_node = lake.area_km2 / flat.len() as f64;
-        let local = m3s(f64::from(s.table.runoff_mm(c)), 4.0 * one_node);
+        let local = m3s(f64::from(s.table.land_runoff_mm(c, 5.0)), 4.0 * one_node);
         assert!(
             f64::from(out.discharge_m3s) - lake.outflow_m3s <= local,
             "{out:?} vs outflow {}",
@@ -1963,6 +2144,16 @@ mod tests {
             level("Arid", lat, lon, 300.0),
             level("Nowhere", -60.0, -150.0, 5.0),
         ];
+        let mut glacial = World::new();
+        glacial.data_lakes = true;
+        let (lat, lon) = latlon(RenderDir(glacial.islands[ICE].centre));
+        let ice_level = level("Under the ice sheet", lat, lon, 100.0);
+        let mut prep = HydroPrep::with_lake_levels(lattice, PAST, &[ice_level, levels[0].clone()]);
+        while !prep.step(&glacial, &glacial, &table, u32::MAX) {}
+        assert_eq!(prep.lake_levels.len(), 1);
+        assert_eq!(prep.lake_levels[0].name, "Arid");
+        assert!(prep.unplaced_levels.is_empty());
+
         for data_lakes in [true, false] {
             let mut world = World::new();
             world.data_lakes = data_lakes;
@@ -2038,8 +2229,7 @@ mod tests {
         );
     }
 
-    /// Every river chain ends in the ocean, a lake, the ice, or (at the present day only) a
-    /// closed basin's dry sink: the river node itself, a lake on none of its taps. Returns the
+    /// Every river chain ends at ocean, lake, ice, a dry reach or a closed-basin sink. Returns the
     /// chain ends `(ocean, lake, ice, sink)`.
     fn chain_ends(s: &Shared, h: &EraHydrology) -> (u32, u32, u32, u32) {
         let rivers = &h.rivers;
@@ -2051,8 +2241,12 @@ mod tests {
                 Down::Lake(l, j) => assert_eq!(h.lake_of(j), Some(l)),
                 Down::Ice(j) => assert!(s.is_ice(j)),
                 Down::Sink(j) => {
-                    assert_eq!(h.age.0, 0.0, "a dry sink only at the present day");
-                    assert_eq!(j, n.node, "{n:?}");
+                    if j == n.node {
+                        assert_eq!(h.age.0, 0.0, "closed-basin sink");
+                    } else {
+                        assert!(h.lattice.neighbours(n.node).contains(&Some(j)));
+                        assert!(rivers.index_of(j).is_none(), "dry reach {j}");
+                    }
                     assert_eq!(h.lake_of(j), None);
                 }
             }
@@ -2089,7 +2283,7 @@ mod tests {
     }
 
     #[test]
-    fn discharge_never_shrinks_between_lakes() {
+    fn flowing_reaches_have_positive_flow_and_connected_drainage_area() {
         let s = shared();
         let rivers = &s.h.rivers;
         let mut links = 0;
@@ -2098,7 +2292,6 @@ mod tests {
             assert!(n.area_km2 > 0.0);
             if let Down::River(t) = n.down {
                 let d = &rivers.nodes()[t as usize];
-                assert!(d.discharge_m3s >= n.discharge_m3s, "{n:?} -> {d:?}");
                 assert!(d.area_km2 >= n.area_km2, "{n:?} -> {d:?}");
                 assert!(rivers.upstream(t).contains(&(k as u32)));
                 links += 1;
@@ -2511,6 +2704,7 @@ mod tests {
     impl Plain {
         fn new(line: [(f64, f64); 2], elevation: fn(f64, f64, f64) -> f64) -> Plain {
             let course = TodayRiver {
+                scalerank: 1,
                 name: "course".into(),
                 points: line.to_vec(),
             };
@@ -2529,6 +2723,7 @@ mod tests {
 
         fn course(&self) -> TodayRiver {
             TodayRiver {
+                scalerank: 1,
                 name: "course".into(),
                 points: self.line.to_vec(),
             }
@@ -2820,6 +3015,7 @@ mod tests {
         let main = plain.nodes();
         // A tributary from the west ending on the main course beside the lagoon (5-8° N).
         let tributary = TodayRiver {
+            scalerank: 1,
             name: "tributary".into(),
             points: vec![(6.5, 6.0), (6.5, 10.0)],
         };
@@ -2891,6 +3087,7 @@ mod tests {
             0.5 + 0.05 * lat.clamp(0.0, 10.0)
         });
         let cross = TodayRiver {
+            scalerank: 1,
             name: "cross".into(),
             points: vec![(5.0, 3.0), (5.0, 20.5)],
         };
@@ -2998,10 +3195,12 @@ mod tests {
             }
         });
         let tributary = TodayRiver {
+            scalerank: 1,
             name: "tributary".into(),
             points: vec![(6.5, 5.0), (6.5, 10.0)],
         };
         let distributary = TodayRiver {
+            scalerank: 1,
             name: "distributary".into(),
             points: vec![(7.0, 10.0), (-1.0, 4.0)],
         };
@@ -3284,6 +3483,7 @@ mod tests {
 
         fn course(&self) -> TodayRiver {
             TodayRiver {
+                scalerank: 1,
                 name: "canyon".into(),
                 points: self
                     .polyline
@@ -3855,7 +4055,7 @@ mod tests {
             coast_scale: Some(1.0),
             ..World::new()
         };
-        let km = |cost: u16| node_climate(&lattice, &world, &[cost], 0, 0.0);
+        let km = |cost: u16| node_climate(&lattice, lattice.dir(0), &world, &[cost], 0, 0.0);
         let spacing_km = lattice.mean_spacing_m() / 1000.0;
         let base = world.islands[world.nearest(lattice.dir(0).0).0]
             .climate
@@ -4036,7 +4236,11 @@ mod tests {
         // The margin: at least the incision window plus two lattice steps and the corridor.
         let m = river_tile_margin_m(&CubeLattice { n: 900 });
         let spacing = CubeLattice { n: 900 }.mean_spacing_m();
-        assert!(m > 30_000.0 + 2.4 * spacing && m < 150_000.0, "{m}");
+        let outside_window = m - crate::hydrology::params::INCISION_WINDOW_M;
+        assert!(
+            outside_window > 2.4 * spacing && outside_window < 120_000.0,
+            "{m}"
+        );
     }
 
     #[test]

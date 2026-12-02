@@ -68,9 +68,16 @@ impl NodeStore {
         self.len
     }
 
-    pub(super) fn push(&mut self, node: PackedNode) {
+    pub(super) fn push(&mut self, node: PackedNode, total_nodes: usize) {
         if self.len.is_multiple_of(NODE_CHUNK) {
-            self.chunks.push(Vec::with_capacity(NODE_CHUNK));
+            // Native hops reuse fixed-size allocations. On wasm a short final
+            // chunk would otherwise permanently grow linear memory.
+            let capacity = if cfg!(target_arch = "wasm32") {
+                NODE_CHUNK.min(total_nodes - self.len)
+            } else {
+                NODE_CHUNK
+            };
+            self.chunks.push(Vec::with_capacity(capacity));
         }
         self.chunks
             .last_mut()
@@ -266,12 +273,15 @@ impl Lattice {
                         self.kinds.len() - 1
                     }
                 };
-                block.nodes.push(PackedNode {
-                    elevation_m: node.elevation_m,
-                    ice: node.ice,
-                    koppen: node.koppen,
-                    kind: u16::try_from(kind).expect("fewer than 65,536 plates"),
-                });
+                block.nodes.push(
+                    PackedNode {
+                        elevation_m: node.elevation_m,
+                        ice: node.ice,
+                        koppen: node.koppen,
+                        kind: u16::try_from(kind).expect("fewer than 65,536 plates"),
+                    },
+                    block.len(),
+                );
                 used += 1;
             }
             if block.nodes.len() == block.len() {

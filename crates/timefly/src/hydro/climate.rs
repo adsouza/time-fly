@@ -44,6 +44,8 @@ struct TableFile {
     pet_mm: Vec<(f32, f32)>,
     lake_evaporation_mm: Vec<(f32, f32)>,
     turc_pike_n: f32,
+    tropical_turc_pike_n: Option<f32>,
+    floodplain_width_channels: f32,
     ice_melt_runoff_mm: f32,
     biome_climate: std::collections::HashMap<String, (f32, f32)>,
 }
@@ -73,10 +75,19 @@ pub fn parse_climate_table(json: &str) -> Result<ClimateTable, String> {
             return Err(format!("{key} is not an ascending breakpoint list"));
         }
     }
+    if !file.floodplain_width_channels.is_finite() || file.floodplain_width_channels < 0.0 {
+        return Err("floodplain_width_channels must be finite and nonnegative".into());
+    }
+    let tropical_n = file.tropical_turc_pike_n.unwrap_or(file.turc_pike_n);
+    if !(tropical_n.is_finite() && tropical_n > 0.0) {
+        return Err("tropical_turc_pike_n must be finite and positive".into());
+    }
     Ok(ClimateTable {
         pet_mm: file.pet_mm,
         lake_evaporation_mm: file.lake_evaporation_mm,
         turc_pike_n: file.turc_pike_n,
+        tropical_turc_pike_n: tropical_n,
+        floodplain_width_channels: file.floodplain_width_channels,
         ice_melt_runoff_mm: file.ice_melt_runoff_mm,
         biome_climate,
     })

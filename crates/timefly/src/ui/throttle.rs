@@ -317,6 +317,10 @@ mod tests {
     #[test]
     fn speeds_read_as_the_brief_says() {
         for (mps, label) in [
+            (0.05, "0.1 m/s"),
+            (9.95, "10 m/s"),
+            (999.5, "1.0 km/s"),
+            (9_950.0, "10 km/s"),
             (0.5, "0.5 m/s"),
             (2.0, "2.0 m/s"),
             (9.96, "10 m/s"),

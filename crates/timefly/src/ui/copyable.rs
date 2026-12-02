@@ -17,6 +17,7 @@
 //! out text, a frame after it changes.
 
 use bevy::clipboard::{Clipboard, ClipboardPlugin};
+use bevy::ecs::system::SystemParam;
 use bevy::input::InputSystems;
 use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{InputFocus, InputFocusSystems};
@@ -152,16 +153,45 @@ impl Plugin for CopyableUiPlugin {
     }
 }
 
+/// Flight controls and the credits shortcut yield to a focused message while it is shown.
+#[derive(SystemParam)]
+pub(crate) struct MessageFocus<'w, 's> {
+    input_focus: Option<Res<'w, InputFocus>>,
+    copyable: Query<'w, 's, (), With<CopyableMessage>>,
+    nodes: Query<'w, 's, (&'static Node, Option<&'static ChildOf>)>,
+}
+
+impl MessageFocus<'_, '_> {
+    pub(crate) fn shown_message_has_focus(&self) -> bool {
+        self.input_focus
+            .as_ref()
+            .and_then(|focus| focus.get())
+            .is_some_and(|entity| self.copyable.contains(entity) && self.shown(entity))
+    }
+
+    /// Whether no node from `entity` up to its root is `Display::None`.
+    fn shown(&self, entity: Entity) -> bool {
+        let mut next = Some(entity);
+        while let Some(entity) = next {
+            let Ok((node, parent)) = self.nodes.get(entity) else {
+                return true;
+            };
+            if node.display == Display::None {
+                return false;
+            }
+            next = parent.map(ChildOf::parent);
+        }
+        true
+    }
+}
+
 fn record_escape_taken(
     keys: Option<Res<ButtonInput<KeyCode>>>,
-    focus: Option<Res<InputFocus>>,
-    messages: Query<(), With<CopyableMessage>>,
+    focus: MessageFocus,
     mut taken: ResMut<EscapeTakenByText>,
 ) {
-    let next = keys.is_some_and(|k| k.just_pressed(KeyCode::Escape))
-        && focus
-            .and_then(|f| f.get())
-            .is_some_and(|entity| messages.contains(entity));
+    let next =
+        keys.is_some_and(|k| k.just_pressed(KeyCode::Escape)) && focus.shown_message_has_focus();
     if taken.0 != next {
         taken.0 = next;
     }
@@ -683,6 +713,19 @@ mod tests {
         f.key(KeyCode::Escape, Key::Escape, None);
         f.at(0.3);
         assert!(f.app.world().resource::<CreditsOpen>().0, "nothing focused");
+    }
+
+    #[test]
+    fn escape_opens_credits_when_the_focused_message_is_hidden() {
+        use crate::ui::credits::{CreditsOpen, CreditsPlugin};
+        let mut f = Fixture::new(FAILURE);
+        f.app.add_plugins(CreditsPlugin);
+        f.app.insert_resource(InputFocus::from_entity(f.text));
+        f.app.world_mut().get_mut::<Node>(f.text).unwrap().display = Display::None;
+        f.at(0.1);
+        f.key(KeyCode::Escape, Key::Escape, None);
+        f.at(0.2);
+        assert!(f.app.world().resource::<CreditsOpen>().0);
     }
 
     #[test]

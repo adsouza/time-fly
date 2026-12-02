@@ -70,3 +70,22 @@ a quarter cell a plant).
 - Tried and dropped: placing far tiles "thinning-first" (only the seeds whose reach clears the
   tile's distance, deepened as the fly nears). It helped at 6× slower and hurt at 12× because of
   the reinstalls; worth revisiting with the work-box tests if web placement proves too slow.
+
+## Forests seen from altitude, 2026-12-02
+
+Individual trees draw out to 1.2 km on native and 700 m on web. Both distances
+include camera height, so a high approach used to show a sharp transition from
+trees to flat ground. Distant forest now draws groups of ten-triangle crowns out
+to 4 km on native and 2.4 km on web. Each crown samples an actual tree cell and
+uses its height, position and riverbank clearance. Crowns fade in over the outer
+part of the individual-tree range and fade into the terrain over the outer quarter
+of their own range. Dense forest keeps a filtered pattern of stands on the ground
+even with simplified terrain shading. This layer starts in the first forest era.
+
+The comparison uses the same north-facing camera over the Amazon at 3° S, 60° W.
+The top pair shows the fly at 850 m above ground and the bottom pair at 1,800 m.
+Both use 1280 × 720, a pinned 75% render scale and simplified noise. To repeat
+the moving check, run the `region_tour` example with `-3,-60,0 forest skimtime
+850 --render-scale=0.75 --noise=simple` after the output directory and resolution.
+
+[Compare the original and updated forest at both heights](renders/distant-forest-comparison.jpg)

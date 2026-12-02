@@ -1,0 +1,412 @@
+//! Camera pose, spring arm, smoothing and presentation of the flying creature.
+
+use super::*;
+
+/// The chase camera's smoothing time constant (s).
+pub const CHASE_SMOOTHING_S: f64 = 0.2;
+/// The chase camera's look-down pitch stays within this margin of the view's edge, so the fly
+/// (seen [`CHASE_ELEVATION_DEG`] below the horizontal) never leaves the frame.
+pub const CHASE_LOOK_MARGIN_DEG: f64 = 5.0;
+/// The shallowest chase look (degrees below the horizontal; negative looks up): the fly stays
+/// [`CHASE_LOOK_MARGIN_DEG`] inside the bottom of the frame.
+pub const CHASE_LOOK_MIN_DEG: f64 =
+    CHASE_ELEVATION_DEG - (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
+/// The steepest chase look: the fly stays [`CHASE_LOOK_MARGIN_DEG`] inside the top of the frame.
+pub const CHASE_LOOK_MAX_DEG: f64 =
+    CHASE_ELEVATION_DEG + (REGION_FOV_DEG as f64 / 2.0 - CHASE_LOOK_MARGIN_DEG);
+
+/// The view pitch (degrees) whose chase look is `look_deg` (degrees below the horizontal): the
+/// inverse of [`chase_look_pitch_deg`].
+pub const fn pitch_for_look_deg(look_deg: f64) -> f32 {
+    (-(START_PITCH_DEG as f64) + CHASE_START_LOOK_DEG - look_deg) as f32
+}
+
+/// The chase camera's spring arm (ruling R11-1): the line from the fly out to the camera is
+/// swept with a sphere this big (m) against the trunks and boulders...
+pub const CHASE_ARM_RADIUS_M: f64 = 0.05;
+/// ...pulled in to the first hit at once, and eased back out with this time constant (s), so
+/// strafing past a row of trunks does not pump the camera in and out.
+pub const CHASE_ARM_EASE_S: f64 = 0.5;
+
+/// The region camera's near plane (m) for an eye `eye_to_fly_m` from the fly: 5% of that,
+/// between 2 cm and [`REGION_NEAR_M`](crate::terrain::view::REGION_NEAR_M).
+pub fn region_near_m(eye_to_fly_m: f64) -> f32 {
+    (0.05 * eye_to_fly_m as f32).clamp(0.02, crate::terrain::view::REGION_NEAR_M)
+}
+
+/// The chase camera's spring arm (ruling R11-1): how much of the fly→eye line the camera may
+/// take, as a share of it. Each frame the line from the fly out to the glided eye is swept
+/// with a [`CHASE_ARM_RADIUS_M`] sphere against the trunks and boulders; a hit pulls the arm
+/// in to it at once (the fly is never hidden behind bark or rock), and with the line clear it
+/// eases back out ([`CHASE_ARM_EASE_S`]). A trunk beside the camera but off the line changes
+/// nothing. The eye and the target scale toward the fly together, so the view keeps its
+/// direction and the fly its place on screen. Foliage never shortens it (the plants' shader
+/// fades leaves along the line instead).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ChaseArm {
+    share: f64,
+}
+
+impl Default for ChaseArm {
+    fn default() -> Self {
+        ChaseArm { share: 1.0 }
+    }
+}
+
+impl ChaseArm {
+    /// The eye and target for a camera wanting `eye` and `target` behind the fly at `fly`,
+    /// `dt_s` after the last frame.
+    pub(crate) fn follow(
+        &mut self,
+        fly: DVec3,
+        eye: DVec3,
+        target: DVec3,
+        obstacles: &[Obstacle],
+        dt_s: f64,
+    ) -> (DVec3, DVec3) {
+        let hit =
+            timefly_core::flight::obstacles::sweep_share(fly, eye, CHASE_ARM_RADIUS_M, obstacles);
+        if hit <= self.share {
+            self.share = hit;
+        } else if dt_s > 0.0 {
+            self.share += (hit - self.share) * (1.0 - (-dt_s / CHASE_ARM_EASE_S).exp());
+        }
+        Self::scaled(fly, eye, target, self.share)
+    }
+
+    /// `eye` and `target` cut in to the first hit of the fly→eye line, if any (after the
+    /// clearance lift has moved the eye), the arm's share shortened to match.
+    pub(crate) fn cut(
+        &mut self,
+        fly: DVec3,
+        eye: DVec3,
+        target: DVec3,
+        obstacles: &[Obstacle],
+    ) -> (DVec3, DVec3) {
+        let hit =
+            timefly_core::flight::obstacles::sweep_share(fly, eye, CHASE_ARM_RADIUS_M, obstacles);
+        if hit < 1.0 {
+            self.share *= hit;
+            return Self::scaled(fly, eye, target, hit);
+        }
+        (eye, target)
+    }
+
+    fn scaled(fly: DVec3, eye: DVec3, target: DVec3, share: f64) -> (DVec3, DVec3) {
+        (fly + (eye - fly) * share, fly + (target - fly) * share)
+    }
+}
+
+/// When the wanted eye offset from the fly jumps by more than this many chase distances (a
+/// region entered, a scripted height), the camera takes it at once instead of gliding.
+pub const CHASE_SNAP_DISTANCES: f64 = 4.0;
+
+/// How far below the horizontal the chase camera looks (degrees) for the view `pitch`
+/// (radians, negative looks down): [`CHASE_START_LOOK_DEG`] at the start pitch, and one degree
+/// further down per degree the pitch drops, so dragging down looks further down, as in M2
+/// (controller ruling, fix round 1). The start pose looks 15° down with the fly 5° below the
+/// view's centre. [`fly_step`] keeps the pitch within [`MIN_PITCH_DEG`]..=[`MAX_PITCH_DEG`],
+/// which maps exactly onto [`CHASE_LOOK_MIN_DEG`]..=[`CHASE_LOOK_MAX_DEG`]; the clamp here only
+/// guards scripted poses.
+pub fn chase_look_pitch_deg(pitch: f32) -> f64 {
+    let start = -f64::from(START_PITCH_DEG);
+    (CHASE_START_LOOK_DEG - (f64::from(pitch).to_degrees() - start))
+        .clamp(CHASE_LOOK_MIN_DEG, CHASE_LOOK_MAX_DEG)
+}
+
+/// One critically damped step of `dt_s` toward a fixed `target`, with time constant `tau_s`
+/// (`x'' = −2x'/τ − (x − target)/τ²`, integrated exactly): from rest it never overshoots, and
+/// after one time constant `2/e` of the gap remains. Returns the new position and velocity.
+pub fn critically_damped(
+    x: DVec3,
+    v: DVec3,
+    target: DVec3,
+    dt_s: f64,
+    tau_s: f64,
+) -> (DVec3, DVec3) {
+    let stepping = dt_s > 0.0 && tau_s > 0.0;
+    if !stepping {
+        return (x, v);
+    }
+    let omega = 1.0 / tau_s;
+    let gap = x - target;
+    let decay = (-omega * dt_s).exp();
+    let temp = (v + gap * omega) * dt_s;
+    (target + (gap + temp) * decay, (v - temp * omega) * decay)
+}
+
+/// The chase pose the camera wants for `fly`: [`chase_pose_at`] behind and above it at
+/// [`chase_distance_m`] (close behind low down, M3's distance from 118 m up) and
+/// [`chase_look_pitch_deg`], then lifted to [`CHASE_CLEARANCE_M`] over `ground_m(x, z)` (the
+/// drawn surface, [`flight_surface_m`]: the higher of the drawn ground and the water).
+pub fn region_chase_pose(fly: &FlyState, ground_m: impl Fn(f64, f64) -> f64) -> ChasePose {
+    let p = fly.pos_m;
+    let forward = (Quat::from_rotation_y(fly.yaw) * Vec3::NEG_Z).as_dvec3();
+    let agl = p.y - ground_m(p.x, p.z);
+    let pose = chase_pose_at(
+        p,
+        forward,
+        DVec3::Y,
+        chase_distance_m(agl),
+        CHASE_ELEVATION_DEG,
+        chase_look_pitch_deg(fly.pitch),
+    );
+    lift_above_ground(pose, |e| ground_m(e.x, e.z), CHASE_CLEARANCE_M)
+}
+
+/// The chase camera's glide, shared by the region and the globe: the eye's and the target's
+/// **offsets from the fly** glide with [`critically_damped`] smoothing ([`CHASE_SMOOTHING_S`])
+/// and are added to where the fly is now. Translation is followed rigidly (a world-space
+/// follower lags 2τ·v behind steady flight, which at 0.8–3.2 × AGL per second is as long as the
+/// chase distance itself and runs the fly off the top of the frame); only turns, view changes
+/// and height changes glide.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct ChaseGlide {
+    /// The smoothed eye and target offsets and their velocities; `None` until a world shows
+    /// (and after it goes), so the next one starts in place.
+    smooth: Option<[DVec3; 4]>,
+}
+
+impl ChaseGlide {
+    pub(crate) fn reset(&mut self) {
+        self.smooth = None;
+    }
+
+    /// The eye and target this frame for the fly at `fly` wanting `want`. `carry` turns the held
+    /// offsets first: the rotation of the fly's frame since last frame that is travel, not a
+    /// turn (the globe's up turning beneath a fly crossing it; identity in a flat region). A
+    /// wanted eye more than [`CHASE_SNAP_DISTANCES`] × `chase_distance` from the held one is
+    /// taken at once.
+    pub(crate) fn follow(
+        &mut self,
+        fly: DVec3,
+        want: &ChasePose,
+        chase_distance: f64,
+        carry: DQuat,
+        dt_s: f64,
+    ) -> (DVec3, DVec3) {
+        let (want_eye, want_target) = (want.eye - fly, want.target - fly);
+        let [eye_off, eye_v, target_off, target_v] = match self.smooth {
+            Some(held) => {
+                let [eye, eye_v, target, target_v] = held.map(|v| carry * v);
+                if (eye - want_eye).length() <= CHASE_SNAP_DISTANCES * chase_distance {
+                    let (eye, eye_v) =
+                        critically_damped(eye, eye_v, want_eye, dt_s, CHASE_SMOOTHING_S);
+                    let (target, target_v) =
+                        critically_damped(target, target_v, want_target, dt_s, CHASE_SMOOTHING_S);
+                    [eye, eye_v, target, target_v]
+                } else {
+                    [want_eye, DVec3::ZERO, want_target, DVec3::ZERO]
+                }
+            }
+            None => [want_eye, DVec3::ZERO, want_target, DVec3::ZERO],
+        };
+        self.smooth = Some([eye_off, eye_v, target_off, target_v]);
+        (fly + eye_off, fly + target_off)
+    }
+}
+
+/// The fly's drawn-only motion, shared by the region and the globe: the bank into turns
+/// ([`bank_step`]), the pitch with climbs ([`pitch_step`]) and the idle bob ([`hover_offset`]),
+/// which fades in while the fly is left alone. None of them moves the flight state.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct FlyFlourish {
+    bank_rad: f32,
+    pitch_rad: f32,
+    /// How much of the idle bob shows, 0 to 1.
+    hover: f32,
+}
+
+impl FlyFlourish {
+    /// Steps the bank toward `yaw_rate` (rad/s, positive to the left), the pitch toward
+    /// `climb` (the vertical speed over the climb keys' speed, [`pitch_step`]) and the bob toward
+    /// `idle`; returns the bank, the pitch and the bob's height (along up) for a fly drawn at
+    /// `scale`.
+    pub(crate) fn step(
+        &mut self,
+        turn: FlyTurn,
+        dt_s: f32,
+        t_s: f32,
+        scale: f32,
+    ) -> (f32, f32, f32) {
+        self.bank_rad = bank_step(self.bank_rad, turn.yaw_rate, dt_s);
+        self.pitch_rad = pitch_step(self.pitch_rad, turn.climb, dt_s);
+        let ease = 1.0 - (-dt_s / HOVER_EASE_S).exp();
+        self.hover += (f32::from(u8::from(turn.idle)) - self.hover) * ease;
+        (
+            self.bank_rad,
+            self.pitch_rad,
+            self.hover * hover_offset(t_s, scale),
+        )
+    }
+}
+
+/// How the fly moved over the last frame, for [`FlyFlourish::step`].
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub(crate) struct FlyTurn {
+    /// The heading's turn rate (rad/s, positive to the left).
+    pub(crate) yaw_rate: f32,
+    /// The vertical speed over the speed the climb keys fly at (1 climbing at full speed).
+    pub(crate) climb: f32,
+    /// Whether the fly did not move at all.
+    pub(crate) idle: bool,
+}
+
+/// The chase camera's smoothed pose and the fly's visual state between frames.
+#[derive(Resource, Clone, Debug, Default)]
+pub(crate) struct FlyChase {
+    glide: ChaseGlide,
+    arm: ChaseArm,
+    /// The fly's state last frame, for the yaw rate and whether it is idle.
+    last: Option<FlyState>,
+    flourish: FlyFlourish,
+}
+
+impl FlyChase {
+    /// Forgets the glide, the last state and the flourish: the next frame starts at the wanted
+    /// pose (a placement into the region: the dive's swap, the launch region).
+    pub(crate) fn reset(&mut self) {
+        *self = FlyChase::default();
+    }
+}
+
+/// Places the region camera behind and above [`FlyState`] (smoothed, and always clear of the
+/// ground) and writes the dragonfly's [`FlyPose`] and the overlay's [`FlyAltitude`]. The pose is
+/// worked out in region-local f64; the [`RenderOrigin`] recentres on the eye, and the camera's
+/// and the fly's transforms are written in render space against it.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+pub(crate) fn apply_fly(
+    fly: Res<FlyState>,
+    scene: Option<Res<TerrainScene>>,
+    time: Res<Time>,
+    mut origin: ResMut<RenderOrigin>,
+    mut chase: ResMut<FlyChase>,
+    mut pose: ResMut<FlyPose>,
+    mut altitude: ResMut<FlyAltitude>,
+    near: Option<Res<NearObstacles>>,
+    mut cameras: Query<(&mut Transform, &Camera, Option<&mut Projection>)>,
+) {
+    let region = scene
+        .as_ref()
+        .and_then(|s| cameras.get_mut(s.camera).ok().map(|c| (s, c)));
+    let Some((scene, (mut camera, camera_settings, projection))) = region else {
+        chase.glide.reset();
+        chase.arm = ChaseArm::default();
+        chase.last = None;
+        if matches!(altitude.0, Some(Altitude::Metres(_))) {
+            altitude.0 = None;
+        }
+        return;
+    };
+    let grid = &scene.grid;
+    let settings = scene.settings;
+    let ground = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
+    let want = region_chase_pose(&fly, ground);
+    let dt = time.delta_secs_f64();
+    let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
+
+    // Smooth in the fly's frame (`ChaseGlide`); then the spring arm keeps trunks and boulders
+    // from between the camera and the fly (ruling R11-1), and the result is lifted again, so
+    // the glide never dips into the ground (cut again if the lift put a trunk in the way).
+    let fly_m = fly.pos_m;
+    let agl = fly_m.y - ground(fly_m.x, fly_m.z);
+    let (eye, target) =
+        chase
+            .glide
+            .follow(fly_m, &want, chase_distance_m(agl), DQuat::IDENTITY, dt);
+    let (eye, target) = chase.arm.follow(fly_m, eye, target, obstacles, dt);
+    let lifted = lift_above_ground(
+        ChasePose {
+            eye,
+            target,
+            up: DVec3::Y,
+        },
+        |e| ground(e.x, e.z),
+        CHASE_CLEARANCE_M,
+    );
+    let (eye, target) = chase.arm.cut(fly_m, lifted.eye, lifted.target, obstacles);
+    let shown = ChasePose {
+        eye,
+        target,
+        up: DVec3::Y,
+    };
+    // The near plane follows the eye's distance to the fly (reverse-Z makes a small one cheap).
+    let near_m = region_near_m((shown.eye - fly_m).length());
+    if let Some(mut projection) = projection
+        && let Projection::Perspective(p) = projection.as_ref()
+        && (p.near != near_m || p.near_clip_plane.w != -near_m)
+        && let Projection::Perspective(p) = projection.as_mut()
+    {
+        p.near = near_m;
+        p.near_clip_plane.w = -near_m;
+    }
+    // Render space, recentred on the eye first, so everything drawn this frame shares one
+    // origin (on screen or held off it, the region is drawn around its own camera). Changed
+    // only when it moves.
+    let mut recentred = *origin;
+    if recentred.recentre(shown.eye.xz()) {
+        *origin = recentred;
+        debug!(origin_m = ?origin.origin_m, "render origin recentred");
+    }
+    let want_camera = Transform::from_translation(origin.to_render(shown.eye))
+        .looking_at(origin.to_render(shown.target), Vec3::Y);
+    if *camera != want_camera {
+        *camera = want_camera;
+    }
+
+    // The fly: its size on screen held by the camera's distance; banked by its turn rate,
+    // pitched by its climb and bobbing while left alone (all drawn only, never moving
+    // `FlyState`).
+    let dt_s = time.delta_secs();
+    let turn = match chase.last {
+        Some(last) if dt_s > 0.0 => {
+            // Against the speed the climb keys flew at from last frame's height.
+            let full = fly_speed((last.pos_m.y - ground(last.pos_m.x, last.pos_m.z)) as f32);
+            FlyTurn {
+                yaw_rate: (fly.yaw - last.yaw) / dt_s,
+                climb: (fly.pos_m.y - last.pos_m.y) as f32 / dt_s / full,
+                idle: last == *fly,
+            }
+        }
+        Some(last) => FlyTurn {
+            idle: last == *fly,
+            ..default()
+        },
+        None => FlyTurn {
+            idle: true,
+            ..default()
+        },
+    };
+    chase.last = Some(*fly);
+    // True size low down, the screen share high up.
+    let scale = region_fly_scale(
+        (shown.eye - fly_m).length(),
+        f64::from(REGION_FOV_DEG.to_radians()),
+        agl,
+    ) as f32;
+    let (bank_rad, pitch_rad, bob) = chase.flourish.step(turn, dt_s, time.elapsed_secs(), scale);
+    let next = FlyPose {
+        translation: origin.to_render(fly_m + DVec3::Y * f64::from(bob)),
+        rotation: Quat::from_rotation_y(fly.yaw),
+        scale,
+        bank_rad,
+        pitch_rad,
+    };
+    // Only the world on screen writes the pose: a region held while the globe draws (a
+    // preload, a swap) leaves it to the globe.
+    if camera_settings.is_active && *pose != next {
+        *pose = next;
+    }
+
+    // The overlay shows the fly's altitude while the region is on screen.
+    let reading = if camera_settings.is_active {
+        Some(Altitude::Metres(fly.pos_m.y as f32))
+    } else if matches!(altitude.0, Some(Altitude::Metres(_))) {
+        None
+    } else {
+        altitude.0
+    };
+    if altitude.0 != reading {
+        altitude.0 = reading;
+    }
+}

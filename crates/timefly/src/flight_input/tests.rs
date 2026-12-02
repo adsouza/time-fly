@@ -357,6 +357,19 @@ fn shift_up_steps_cruise_by_a_quarter() {
 }
 
 #[test]
+fn a_cruise_key_held_through_a_collision_requires_a_fresh_press() {
+    let combo = [KeyCode::ShiftLeft, KeyCode::ArrowUp];
+    let mut throttles = play_from(Throttles::default(), &[(&combo, 0.05)], false)[0].0;
+    assert!(throttles.cruise() > 0.0);
+    throttles.stop_cruise();
+    let mut frames = vec![(&combo[..], 0.05); 30];
+    frames.extend([(&[][..], 0.05), (&combo[..], 0.05)]);
+    let steps = play_from(throttles, &frames, false);
+    assert!(steps[..31].iter().all(|(t, _)| t.cruise() == 0.0));
+    assert_eq!(steps[31].0.cruise(), THROTTLE_STEP);
+}
+
+#[test]
 fn holding_repeats_by_time_held() {
     const SHIFT_UP: &[KeyCode] = &[ShiftLeft, ArrowUp];
     for mac in BOTH_TABLES {
@@ -496,6 +509,15 @@ fn space_stops_both() {
             mac,
         );
         assert_eq!(again[1].0.cruise(), 0.25);
+        let repressed = play(
+            &[
+                (&[ShiftLeft, ArrowUp], DT),
+                (&[ShiftLeft, Space], DT),
+                (&[ShiftLeft, ArrowUp], DT),
+            ],
+            mac,
+        );
+        assert_eq!(repressed[2].0.cruise(), 0.25, "released on the stop frame");
         // `Space` alone, from a standstill, is harmless.
         let (t, axes) = play(&[(&[Space], DT)], mac)[0];
         assert_eq!((t, axes), (Throttles::default(), FlightAxes::default()));

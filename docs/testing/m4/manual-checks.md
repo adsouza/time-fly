@@ -1,5 +1,7 @@
 # Milestone 4: manual checks for the owner
 
+For the final pre-M5 build, start with the [three owner sessions](../pre-m5.md).
+
 These are the checks only a person at the screen can make: the renders the tasks saved, the
 places to fly to, and the look-pass items the reviews left open. Everything else is covered by
 `cargo test --workspace`, `region_gpu -- --ignored`, the real-data tests and the benches
@@ -93,10 +95,10 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
 ## 5. Flying into trunks (Task 11; `t11-*`)
 
 - [ ] **Fly into a trunk at speed** in the Boreal or Amazon forest (`t11-approach`, `-bump`,
-  `-bounced`): the fly bounces back and then flies on, and one push gives one bounce.
+  `-bounced`): the fly bounces back, and one push gives one bounce.
 - [ ] **A glancing touch slides** along the trunk (`t11-glance`, `-slide`). `t11-flight.mp4` is
   a 6 s capture of the whole thing.
-- [ ] **Cruise into a trunk and leave the throttle set:** one bounce, then it rests on the bark, with no stutter.
+- [ ] **Cruise head-on into a trunk:** the fly bounces away and cruise drops to zero. A fresh cruise keypress starts it again. A glancing hit lets the fly slide past.
 - [ ] **Strafe past a trunk:** the chase camera pulls in fast and eases out slowly; it never ends
   inside bark.
 - [ ] **Tap-to-fly toward ground behind a trunk** bounces once and then **stalls against the bark
@@ -134,7 +136,7 @@ reports. Tick a box when it passes; if one fails, note what you saw and attach a
 - [ ] **The plants' dithered fade coarsens into a visible dot pattern at 0.75 to 0.80 scale**
   (`t13d-amazon-60m-s080-crop`): is it acceptable, or is a sharpen pass wanted? None was added.
 - [ ] **The HUD, captions and slider stay sharp** at any scale (`t13d-amazon-20m-s075-frame`),
-  and the window readout reads `2560 x 1440, 3D 1920 x 1080` while scaled.
+  and the window readout still reads `2560 x 1440` while scaled.
 - [ ] **Tap-to-fly picks the right point** at a reduced scale.
 - [ ] **Pinned runs**: `--render-scale=0.75` and `--noise=simple` show `(pinned)` in the HUD in a
   region (the render scale line hides on the globe, where nothing is scaled).
@@ -218,7 +220,7 @@ button; paste into a text editor to check what was copied.
   closes it and the flight keys work at once, even if the text was clicked first.
 - [ ] **In Chrome** the same, on `https://` or `localhost` (the clipboard needs a secure page).
   The web crash overlay is HTML: select its text with the mouse and copy as usual.
-- [ ] **In Safari** Copy may stay "Copy" (`writeText` outside the user gesture is refused); say
+Optional Safari observation (best effort): Copy may stay "Copy" (`writeText` outside the user gesture is refused); say
   whether it does.
 
 ## 14. The key strip and the time-key hint

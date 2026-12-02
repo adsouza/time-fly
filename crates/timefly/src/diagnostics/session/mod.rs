@@ -151,6 +151,21 @@ pub fn previous_outcome(
     }
 }
 
+/// Tab-local fallback storage can inherit a running record when a tab is duplicated.
+/// Only the Web Locks registry can confirm that another game is still running.
+#[cfg(any(target_arch = "wasm32", test))]
+pub(super) fn web_previous_outcome(
+    record: Option<&SessionRecord>,
+    live_lock: Option<bool>,
+    has_report: bool,
+) -> PreviousOutcome {
+    let lock_free = live_lock.map_or(has_report, |held| !held);
+    match previous_outcome(record, lock_free, has_report) {
+        PreviousOutcome::OtherInstanceRunning if live_lock.is_none() => PreviousOutcome::Nothing,
+        outcome => outcome,
+    }
+}
+
 /// The exit code of a run that finished its job and reports a failed result (the scrub bench's
 /// FAIL): non-zero for scripts, but a clean session, not a crash. Bevy's own error exits use 1.
 pub const FAILED_RESULT_EXIT_CODE: u8 = 3;
@@ -413,6 +428,25 @@ mod tests {
 
     use PreviousOutcome as O;
     use SessionStatus as S;
+
+    #[test]
+    fn a_web_running_record_needs_a_live_lock_to_identify_another_tab() {
+        let r = record(SessionStatus::Running, false, false);
+        assert_eq!(
+            web_previous_outcome(Some(&r), None, false),
+            PreviousOutcome::Nothing
+        );
+        assert_eq!(
+            web_previous_outcome(Some(&r), Some(true), false),
+            PreviousOutcome::OtherInstanceRunning
+        );
+        for (live, report) in [(Some(false), false), (None, true)] {
+            assert!(matches!(
+                web_previous_outcome(Some(&r), live, report),
+                PreviousOutcome::Crashed { .. }
+            ));
+        }
+    }
 
     #[test]
     fn outcome_without_a_record_is_nothing() {

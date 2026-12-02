@@ -39,6 +39,20 @@ pub fn coastline_clamp(h_m: f64, corners_m: [f64; 4]) -> f64 {
     }
 }
 
+/// On the coarse PaleoDEM a narrow trough can pass between four land corners.
+pub(super) fn paleo_height(center: f64, detail: f64, corners: [f64; 4]) -> f64 {
+    // Limit relief continuously by the opposite-side relief in the neighbourhood.
+    // Including the centre keeps the reconstructed trough or ridge itself intact.
+    let (low, high) = corners
+        .into_iter()
+        .fold((center, center), |(lo, hi), c| (lo.min(c), hi.max(c)));
+    // Release the land or sea clamp over its one-metre clearance. Detail
+    // pointing deeper into ocean or higher onto land keeps its full amplitude.
+    let lo = low.min(1.0) + detail.min(0.0) * smoothstep(0.0, 1.0, -low);
+    let hi = high.max(-1.0) + detail.max(0.0) * smoothstep(0.0, 1.0, high);
+    (center + detail).clamp(lo, hi)
+}
+
 pub(super) fn smoothstep(edge0: f64, edge1: f64, x: f64) -> f64 {
     let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)

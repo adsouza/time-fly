@@ -79,6 +79,15 @@ impl RecentField<'_> {
 }
 
 impl CoarseField for RecentField<'_> {
+    fn coast_shift_m(&self, dir: RenderDir, _anomaly_m: f64) -> Option<f64> {
+        let (lat, lon) = lat_lon(dir);
+        let (present, _) = self.tiles.sample_overview(lat, lon)?;
+        if self.older_weight == 0.0 && std::ptr::eq(self.era[0], self.present) {
+            return Some(0.0);
+        }
+        Some(self.sample_overview(dir).elevation_m - f64::from(present))
+    }
+
     fn sample(&self, era_dir: RenderDir) -> CoarseSample {
         self.sample_with(era_dir, SourceLevel::Tiles)
     }

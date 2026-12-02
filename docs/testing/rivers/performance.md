@@ -6,6 +6,27 @@ Task 11c's records follow unchanged. The
 Chrome (WebGPU) numbers are the owner's run of `385bdfc` in Chrome 158 on 2026-11-27: both benches
 **PASS**.
 
+## Pre-M5 hydrology sampling (2026-12-01)
+
+On an Apple M4, an optimized native sample of the real bake took about 0.14 µs at present,
+5.3 µs at 3 Ma and 8.4 µs at 250 Ma. The web scheduler starts at 64 weighted units,
+charges 64 units per reference-source node, and checks elapsed time within a batch.
+
+The table records one cold entry per age in headless Chrome 158.0.8127.89, at 800 × 600,
+using the optimized Pages build with the step 3 changes applied to `7b4d016`. Each fresh
+context opened `?region=28,86.9,AGE` and read the completed continental pass from its
+session log. During entry the scheduler can use the larger loading budget. The 6 ms
+in-flight budget is also exercised by the headless Rust test with a 100× sample-cost change.
+
+| Age | Lattice nodes | Longest sample step | Longest whole slice | Total sampling | Pass wall time |
+|---|---:|---:|---:|---:|---:|
+| Present | 4,860,000 | 1.5 ms | 13.3 ms | 1,209 ms | 2,952 ms |
+| 3 Ma | 194,400 | 1.4 ms | 13.1 ms | 1,651 ms | 2,242 ms |
+| 250 Ma | 194,400 | 1.6 ms | 13.4 ms | 1,991 ms | 2,688 ms |
+
+The longest individual step across all three runs was 3.7 ms, in the present-day
+walk-to-rivers transition. The plan's third sitting covers the foreground Chrome benchmarks.
+
 ## Task 12: final verification (2026-11-26/27)
 
 **Two commits were measured, and each row and section names its own.** Most native numbers here

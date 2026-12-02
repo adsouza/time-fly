@@ -70,15 +70,42 @@ Present-day lakes for rivers
   Natural Earth, 1:10m physical vectors, lakes (version 5.0.0).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
   Terms: public domain.
-  Changes: reservoirs dropped, lakes rasterised to 3 arc-minutes, surface levels from
-  ETOPO 2022.
+  Changes: reservoirs dropped and lake footprints rasterised to 3 arc-minutes.
+  Surface elevations derived from HydroLAKES v1.0, Messager et al. (2016),
+  https://doi.org/10.1038/ncomms13603 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+  Cited lake levels override matched elevations. Unmatched lakes retain ETOPO 2022 estimates.
+
+Modern coastline
+  Natural Earth, 1:10m land (version 5.1.1), public domain.
+  Sampled on parallels spaced one arcminute apart. Made with Natural Earth.
 
 Today's river courses for rivers
   Natural Earth, 1:10m physical vectors, rivers + lake centerlines (version 5.1.2).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
   Terms: public domain.
-  Changes: rivers of scalerank 7 or less kept, lake centerlines dropped, oriented
-  upstream by ETOPO 2022, simplified to 1 km.
+  Changes: natural courses through rank 8, including uncovered lake centerlines,
+  oriented upstream using ETOPO 2022 and connected courses. Ranks 0-7 are
+  simplified to 1 km. Rank 8 retains all distinct vertices at 0.001 degrees.
+
+Lol river junction at Nyamlel
+  HydroRIVERS v1.0, Lehner & Grill (2013), doi:10.1002/hyp.9740.
+  Three short channel segments were simplified and rounded for the modern lattice.
+  This product Time Fly incorporates data from the HydroSHEDS version 1 database which is
+  Copyright World Wildlife Fund, Inc. (2006-2022) and has been used herein under license. WWF has
+  not evaluated the data as altered and incorporated within Time Fly, and therefore gives
+  no warranty regarding its accuracy, completeness, currency or suitability for any
+  particular purpose.
+  Portions of the HydroSHEDS v1 database incorporate data which are the intellectual
+  property rights of Copyright USGS (2006-2008), NASA (2000-2005), ESRI (1992-1998), CIAT
+  (2004-2006), UNEP-WCMC (1993), WWF (2004), Commonwealth of Australia (2007), and Her
+  Royal Majesty and the British Crown and are used under license. The HydroSHEDS v1
+  database and more information are available at https://www.hydrosheds.org.
+
+Shyok and Arghandab courses
+  World Data Bank II, GSHHG 2.3.6, distributed with Basemap 2.0.0.
+  https://github.com/matplotlib/basemap/tree/v2.0.0/data/basemap_data
+  Licence: GNU LGPL v3 or later. Time Fly joins selected river segments, orients
+  them downstream and rounds coordinates to 0.001 degrees.
 
 Data notes
   Biomes in deep-time eras are zonal approximations, not reconstructions.

@@ -108,6 +108,7 @@ fn snapshot_change_keeps_crust_position() {
     let crust = crust();
     // Present (geographic) → 100 Ma: plate 101 has turned +90° about +Y.
     let to_100 = carry_crust_position(
+        &timeline(),
         &crust,
         RenderDir(ON_PLATE),
         YearsBp(0.0),
@@ -122,6 +123,7 @@ fn snapshot_change_keeps_crust_position() {
     // Deep → deep: from where the crust is at 4.47 Ma to where it is at 100 Ma.
     let at_447 = about_y(4.0) * ON_PLATE;
     let deep = carry_crust_position(
+        &timeline(),
         &crust,
         RenderDir(at_447),
         YearsBp(4.47e6),
@@ -131,6 +133,7 @@ fn snapshot_change_keeps_crust_position() {
     assert!(close(deep.unwrap(), about_y(90.0) * ON_PLATE), "{deep:?}");
     // And back again.
     let back = carry_crust_position(
+        &timeline(),
         &crust,
         deep.unwrap(),
         YearsBp(100e6),
@@ -140,6 +143,7 @@ fn snapshot_change_keeps_crust_position() {
     assert!(close(back.unwrap(), at_447), "{back:?}");
     // Between recent snapshots the frame is geographic: the place stays put.
     let recent = carry_crust_position(
+        &timeline(),
         &crust,
         RenderDir(ON_PLATE),
         YearsBp(0.0),
@@ -149,9 +153,14 @@ fn snapshot_change_keeps_crust_position() {
     assert!(close(recent.unwrap(), ON_PLATE), "{recent:?}");
     // A point off the plate's centre keeps its offset as the plate turns.
     let off = geo_to_render(latlon_to_geo(20.0, -85.0)).0;
-    let moved = carry_crust_position(&crust, RenderDir(off), YearsBp(0.0), YearsBp(100e6), |_| {
-        None
-    });
+    let moved = carry_crust_position(
+        &timeline(),
+        &crust,
+        RenderDir(off),
+        YearsBp(0.0),
+        YearsBp(100e6),
+        |_| None,
+    );
     assert!(close(moved.unwrap(), about_y(90.0) * off), "{moved:?}");
 }
 
@@ -161,6 +170,7 @@ fn missing_crust_carries_nowhere() {
     // Newly invalid: plate 101's footprint ends at 200 Ma.
     assert_eq!(
         carry_crust_position(
+            &timeline(),
             &crust,
             RenderDir(ON_PLATE),
             YearsBp(0.0),
@@ -172,6 +182,7 @@ fn missing_crust_carries_nowhere() {
     // Era-fixed: no plate covers the north pole.
     assert_eq!(
         carry_crust_position(
+            &timeline(),
             &crust,
             RenderDir(DVec3::Y),
             YearsBp(0.0),
@@ -1847,17 +1858,17 @@ fn carry_follows_the_drawn_plate_at_an_overlap() {
     });
     assert_eq!(candidates, vec![PlateId(101), PlateId(202)]);
     // The lowest ID without ranking: plate 101's turn.
-    let lowest = carry_crust_position(&crust, at, from, to, |_| None).unwrap();
+    let lowest = carry_crust_position(&timeline(), &crust, at, from, to, |_| None).unwrap();
     let on_101 = about_y(90.0) * (about_y(-4.0) * at.0);
     assert!(close(lowest, on_101), "{lowest:?}");
     // Higher land on 202: the camera stays where it is (202 is fixed).
     let land = |c: &Candidate| Some(if c.plate_id == PlateId(202) { 2.0 } else { 1.0 });
-    let drawn = carry_crust_position(&crust, at, from, to, land).unwrap();
+    let drawn = carry_crust_position(&timeline(), &crust, at, from, to, land).unwrap();
     assert!(close(drawn, at.0), "{drawn:?}");
     // And higher land on 101 goes with 101.
     let land = |c: &Candidate| Some(if c.plate_id == PlateId(101) { 2.0 } else { 1.0 });
     assert!(close(
-        carry_crust_position(&crust, at, from, to, land).unwrap(),
+        carry_crust_position(&timeline(), &crust, at, from, to, land).unwrap(),
         on_101
     ));
 }

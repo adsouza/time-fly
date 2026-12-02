@@ -20,10 +20,10 @@
 //!   Q_in, outflow as above, evaporation Q_in − outflow, exit o, shore steps from F. Mapped
 //!   lakes follow the table's lakes in the lake list, in map id order. Open table lakes take
 //!   the new Q_in and outflow.
-//! Bed fragments (Task 11f): the map bakes the lakes ETOPO holds bathymetry for (Baikal, the
-//!   Great Lakes) at their bed, and the map's nodes outside a table lake's footprint were
+//! Mapped fragments (Task 11f): the original ETOPO map baked deep lakes (Baikal, the
+//!   Great Lakes) at their bed. Mapped nodes outside a table lake's footprint were
 //!   separate data lakes at that bed, taking the table lake's flow (Baikal's Angara end took
-//!   3,597 m³/s). A mapped lake joins table lake T when its surface stands below T's level and
+//!   3,597 m³/s). A mapped lake joins table lake T when its surface stands at or below T's level and
 //!   at least one of its F nodes touches T: lies in T's depression basin, or has a lattice
 //!   neighbour in T's footprint. Of several such T: the one most of its F nodes touch, then the
 //!   lower level, then the lower index. A joined lake makes no unit of its own; after the
@@ -39,7 +39,7 @@
 
 use std::collections::VecDeque;
 
-use super::lakes::{Accumulation, Lake, LakeKind, LakeNode};
+use super::lakes::{Accumulation, Lake, LakeKind, LakeNode, ReachLoss, after_loss};
 use super::{HydroGraph, MappedLake, Routed, receiver_of};
 
 const NONE: u32 = u32::MAX;
@@ -83,6 +83,7 @@ pub(crate) struct Today {
     units: Vec<Unit>,
     /// `(outlet, unit)`, sorted by outlet once the units are known.
     outlets: Vec<(u32, usize)>,
+    water_nodes: Vec<u32>,
     indeg: Vec<u32>,
     queue: VecDeque<u32>,
     q: Vec<f32>,
@@ -103,6 +104,7 @@ impl Today {
             joins: Vec::new(),
             units: Vec::new(),
             outlets: Vec::new(),
+            water_nodes: Vec::new(),
             indeg: Vec::new(),
             queue: VecDeque::new(),
             q: own_q,
@@ -113,6 +115,7 @@ impl Today {
 
     pub fn working_bytes(&self) -> usize {
         4 * (self.next.capacity()
+            + self.water_nodes.capacity()
             + self.indeg.capacity()
             + self.queue.capacity()
             + self.q.capacity()
@@ -141,6 +144,7 @@ impl Today {
         routed: &Routed,
         ice: &impl Fn(u32) -> bool,
         capacity: &mut impl FnMut(u32, f32, f64) -> f64,
+        loss: &ReachLoss,
         budget: u32,
     ) -> (bool, u32) {
         let len = g.len();
@@ -188,6 +192,18 @@ impl Today {
                             self.outlets.push((u.outlet, k));
                         }
                         self.outlets.sort_unstable();
+                        self.water_nodes
+                            .extend(acc.lake_nodes.iter().map(|n| n.node));
+                        for unit in &self.units {
+                            if let Some((_, _, nodes)) = &unit.mapped {
+                                self.water_nodes.extend_from_slice(nodes);
+                            }
+                            if let Some(nodes) = &unit.joined {
+                                self.water_nodes.extend_from_slice(nodes);
+                            }
+                        }
+                        self.water_nodes.sort_unstable();
+                        self.water_nodes.dedup();
                         self.indeg = vec![0; len as usize];
                         self.i = 0;
                         self.phase = Phase::Indegree;
@@ -208,6 +224,11 @@ impl Today {
                     }
                     let n = self.next[self.i as usize];
                     if n != NONE {
+                        if let Some(arms) = acc.deltas.forks.get(&self.i) {
+                            for arm in arms {
+                                self.indeg[arm.to as usize] += 1;
+                            }
+                        }
                         self.indeg[n as usize] += 1;
                     }
                     self.i += 1;
@@ -229,7 +250,7 @@ impl Today {
                         self.phase = Phase::Done;
                         continue;
                     };
-                    self.flow(routed, v);
+                    self.flow(&mut acc.deltas, routed, v, loss);
                 }
                 Phase::Done => unreachable!("checked above"),
             }
@@ -365,7 +386,7 @@ impl Today {
             }
         }
         (0..self.tables.len())
-            .filter(|&k| touching[k] > 0 && surface < self.tables[k].1)
+            .filter(|&k| touching[k] > 0 && surface <= self.tables[k].1)
             .min_by(|&a, &b| {
                 touching[b]
                     .cmp(&touching[a])
@@ -451,7 +472,13 @@ impl Today {
     }
 
     /// Passes node `v`'s water on (its outflow, at an outlet).
-    fn flow(&mut self, routed: &Routed, v: u32) {
+    fn flow(
+        &mut self,
+        deltas: &mut super::delta::Deltas,
+        routed: &Routed,
+        v: u32,
+        loss: &ReachLoss,
+    ) {
         let vi = v as usize;
         let n = self.next[vi];
         let unit = self
@@ -474,6 +501,13 @@ impl Today {
             None => {
                 if n == NONE {
                     self.evaporated_m3s += f64::from(self.q[vi]);
+                } else if self.q[vi] > 0.0 && self.water_nodes.binary_search(&v).is_err() {
+                    let q = self.q[vi];
+                    self.q[vi] = after_loss(
+                        q,
+                        loss(v, n, &routed.elevation_m, q),
+                        &mut self.evaporated_m3s,
+                    );
                 }
                 self.q[vi]
             }
@@ -481,15 +515,20 @@ impl Today {
         if n == NONE {
             return;
         }
-        let ni = n as usize;
-        if !routed.ocean[ni] {
-            self.q[ni] += pass;
-            self.area_km2[ni] += self.area_km2[vi];
-        }
-        self.indeg[ni] -= 1;
-        if self.indeg[ni] == 0 && !routed.ocean[ni] {
-            self.queue.push_back(n);
-        }
+        let area = self.area_km2[vi];
+        let mut deliver = |to: u32, flow: f32, area: f32| {
+            let ni = to as usize;
+            if !routed.ocean[ni] {
+                self.q[ni] += flow;
+                self.area_km2[ni] += area;
+            }
+            self.indeg[ni] -= 1;
+            if self.indeg[ni] == 0 && !routed.ocean[ni] {
+                self.queue.push_back(to);
+            }
+        };
+        let (main, area) = deltas.distribute(v, pass, area, &mut deliver);
+        deliver(n, main, area);
     }
 
     /// Writes the discharge, the evaporation and the lakes back.

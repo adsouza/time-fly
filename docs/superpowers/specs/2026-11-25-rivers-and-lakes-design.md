@@ -93,6 +93,7 @@ Success, as the owner described it, means:
     Beyer too, so the climate doesn't jump between 0 and 1 ka. Köppen still drives the
     region's biome look.
   - **Beyond 120 ka:** the deep biome zonal rule (`worldgen/biome.rs`), as today.
+  - **Land runoff calibration:** the Turc–Pike exponent rises from 2 to 6 in proportion to warmth (10–25 °C) and tropical latitude (full within 10°, zero at 23.44°). This empirical adjustment brings all three western White Nile tributaries within 2× their observed means. The annual climate inputs and open-water loss calculations retain their separate roles.
   - **Effect:** the Sahara is green with lakes (Mega-Chad) at the African Humid Period
     snapshots, and dry today.
 - **Steps:**
@@ -168,6 +169,11 @@ exactly; an apron may differ from a neighbour's inner field by the source level,
 does, §4.2.) So neighbouring regions, the apron and a
 hop's swap all show the same river in the same place. (This is the M2 "global lattice makes
 overlap exact" lesson applied to water.)
+
+Present-day course data uses Natural Earth through rank 8. Rank 8 retains every
+distinct source vertex at the table's 0.001° precision. Ranks 0–7 retain their
+1 km simplification. The published JSON budget is 1,900,000 bytes, including
+the cited hand-added courses.
 
 ### 4.4 Drawing the water
 
@@ -260,7 +266,7 @@ The builder confirms this on the present-day Caspian and records it.
   reference's arid basins.
 - **Pure tests.**
   - Water never flows uphill along a refined centreline.
-  - Discharge only grows downstream.
+  - Discharge balances tributary inflow, local runoff and measured losses. A losing reach can dry out.
   - Lakes conserve the water balance.
   - Rivers end at the sea or at a lake.
   - Two overlapping regions give bit-identical river fields where they overlap.

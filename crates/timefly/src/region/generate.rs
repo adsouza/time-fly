@@ -49,6 +49,7 @@ pub const WEB_ECOLOGY_ROWS: u32 = 16;
 pub enum GenError {
     /// Timeline frame `frame`, which the snapshot reads, is not loaded.
     MissingFrame(usize),
+    Cancelled,
     Field(#[source] FieldError),
 }
 
@@ -56,6 +57,7 @@ impl std::fmt::Display for GenError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             GenError::MissingFrame(i) => write!(f, "timeline frame {i} is not loaded"),
+            GenError::Cancelled => f.write_str("region generation cancelled"),
             GenError::Field(e) => write!(f, "{e}"),
         }
     }
@@ -185,19 +187,35 @@ pub fn row_blocks(rows: u32, block: u32) -> Vec<Range<u32>> {
 #[cfg(not(target_arch = "wasm32"))]
 #[instrument(level = "debug", skip_all, fields(snapshot_myr = inputs.spec.snapshot.myr(), fallback = inputs.fallback), err)]
 pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
+    generate_until_cancelled(inputs, &std::sync::atomic::AtomicBool::new(false))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn generate_until_cancelled(
+    inputs: &GenInputs,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Result<RegionGrid, GenError> {
     use bevy::tasks::AsyncComputeTaskPool;
 
     use crate::diagnostics::hop_memory::trace_generation;
 
     let started = Instant::now();
     let field = inputs.field()?;
-    let owned = RegionPrep::new(
+    let mut prep = RegionPrep::new(
         inputs.spec,
         &field,
         inputs.hydro.as_deref(),
         inputs.climate.as_ref(),
-    )
-    .finish();
+    );
+    loop {
+        if cancel.load(Ordering::Relaxed) {
+            return Err(GenError::Cancelled);
+        }
+        if prep.step(WEB_PREP_STEP * 16) {
+            break;
+        }
+    }
+    let owned = prep.finish();
     let prep_ms = started.elapsed().as_secs_f64() * 1e3;
     warn_dropped_boulders(&owned);
     trace_generation("prep done: lattice and coast field", || {
@@ -207,13 +225,22 @@ pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
     let inner = row_blocks(generator.rows_in(FieldKind::Inner), NATIVE_BLOCK_ROWS);
     let apron = row_blocks(generator.rows_in(FieldKind::Apron), NATIVE_BLOCK_ROWS);
     let inner_blocks = inner.len();
-    let mut blocks = AsyncComputeTaskPool::get().scope(|s| {
+    let blocks = AsyncComputeTaskPool::get().scope(|s| {
         for (kind, ranges) in [(FieldKind::Inner, &inner), (FieldKind::Apron, &apron)] {
             for range in ranges.iter().cloned() {
-                s.spawn(async move { generator.rows(kind, range) });
+                s.spawn(async move {
+                    (!cancel.load(Ordering::Relaxed)).then(|| generator.rows(kind, range))
+                });
             }
         }
     });
+    if cancel.load(Ordering::Relaxed) {
+        return Err(GenError::Cancelled);
+    }
+    let mut blocks: Vec<_> = blocks
+        .into_iter()
+        .collect::<Option<_>>()
+        .ok_or(GenError::Cancelled)?;
     trace_generation("rows done: row blocks", || {
         blocks.iter().map(FieldRows::bytes).sum()
     });

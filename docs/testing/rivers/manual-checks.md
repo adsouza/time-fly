@@ -1,5 +1,7 @@
 # Rivers and lakes: manual checks on the Mac
 
+For the final pre-M5 build, start with the [three owner sessions](../pre-m5.md).
+
 These are the owner's checks from the rivers and lakes design §7, plus the questions the 11x
 tasks raised that need a person at the screen. Everything else is covered by
 `cargo test --workspace`, `region_gpu -- --ignored`, the reality check (`--hydro-check`,
@@ -112,9 +114,9 @@ Shots: `render-caspian.jpg` (20 km: HUD 19,972 m = 20,000 − 28) and
 
 ### 7. The Dead Sea, Titicaca, the Great Salt Lake and Victoria
 
-Levels from the reality check (`--hydro-check`, this task's run): the Dead Sea −427.0 m,
-Titicaca 3,808.5 m, the Great Salt Lake 1,278.0 m, Victoria 1,133.0 m, each the lake map's
-fine surface, off by 0.0 m (5 m allowed).
+The HydroLAKES bake gives the Dead Sea −415 m, Titicaca 3,815 m, the Great Salt Lake
+1,282 m and Victoria 1,134 m. The present-day reality check reads each at its baked
+surface (5 m allowed).
 
 1. `--region=31.5,35.5,0`, `--region=-15.8,-69.4,0`, `--region=41.1,-112.5,0` and
    `--region=-1,33,0`, each a few hundred metres to 2 km above the water.
@@ -122,8 +124,7 @@ fine surface, off by 0.0 m (5 m allowed).
 - [ ] Each lake stands at its level (the HUD over the water reads your height above it plus the
       level) with a natural shore, and no water wall at a lattice line.
 
-Shots: `render-dead-sea.jpg` (400 m: HUD −27 m = −427 + 400) and `render-titicaca.jpg`
-(2 km: HUD 5,808 m = 3,808 + 2,000).
+Current shots: [Dead Sea, 400 m](defects/surface-dead-sea.jpg) and [Titicaca, 2 km](defects/surface-titicaca.jpg).
 
 ### 8. A slider change in a region
 
@@ -192,13 +193,8 @@ patches along the west shore, a strip of texel-sized bare ground) and
 
 - [ ] The Volga reaches the Caspian (the reality check: it passes 3.8 km from Volgograd and ends
       in the Caspian 70 km from its cited mouth).
-- [ ] Note how the delta reads: in `render-volga-delta-down.jpg` (20 km, 45° down) the lower
-      Volga is **one dark channel, not a fan of distributaries**; it has a short straight stub
-      on its east bank and a T-shaped blob near the frame's edge. `render-volga-south.jpg`
-      (from over the Caspian at `45.3,48.6,0`, 30 km, looking north) shows the same: one
-      channel winding into the Caspian, no delta fan; the coast to its east is pink-beige flats.
-      The real delta is hundreds of distributaries over about 100 km. Acceptable / needs work:
-      ______
+- [ ] Inspect the width and join of the western Volga and the Buzan. The [offtake capture](defects/volga-buzan.jpg) shows the split from 18 km AGL. The hydrology check follows the two arms to different Caspian entry cells.
+- [ ] Compare with the earlier [single-channel view](render-volga-delta-down.jpg). Decide at sitting 1 whether the two major arms read clearly at flight altitude.
 
 ### 13. Sri Lanka (you saw odd rivers here)
 

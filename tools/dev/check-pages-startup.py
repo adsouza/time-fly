@@ -1,0 +1,174 @@
+"""Exercise the staged Pages build with headless Chrome and WebGPU.
+
+Run with uv run --with playwright==1.58.0 tools/dev/check-pages-startup.py _site
+"""
+
+import argparse
+import asyncio
+import re
+import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import async_playwright, expect
+
+
+async def check_error(page, expected):
+    notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
+    await expect(notice).to_contain_text(expected, timeout=90_000)
+    message = await notice.inner_text()
+    async with page.expect_download() as pending:
+        await page.get_by_role("button", name="Download log").click()
+    download = await pending.value
+    report = (await download.path()).read_text()
+    assert " ".join(message.split()) in " ".join(report.split()), message
+    assert re.search(r"^Browser: .*Chrome/\d+", report, re.M)
+    assert re.search(
+        r"^WebGPU adapter limits: .*max_sampled_textures_per_shader_stage: \d+",
+        report,
+        re.M,
+    )
+    await expect(page.locator("#startup")).to_have_count(0)
+
+
+async def check(url, software):
+    async with async_playwright() as playwright:
+        flags = ["--enable-unsafe-webgpu"]
+        if software:
+            flags.extend(["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
+            if sys.platform == "linux":
+                # Headless Linux needs Vulkan on SwiftShader to present a WebGPU
+                # canvas as a shared image (Chromium issue 575926500).
+                flags.extend(["--use-vulkan=swiftshader", "--enable-features=Vulkan"])
+        browser = await playwright.chromium.launch(channel="chrome", args=flags)
+        page = await browser.new_page(viewport={"width": 800, "height": 600})
+        page.on("pageerror", lambda error: print(f"Page error: {error}", flush=True))
+
+        def log_console_error(message):
+            if message.type == "error":
+                print(message.text, flush=True)
+
+        page.on("console", log_console_error)
+        # Stall the module and the first data request independently. A fast local
+        # server must not hide an early handoff to a blank canvas.
+        bindings = asyncio.Event()
+        manifest = asyncio.Event()
+        requested_manifest = asyncio.Event()
+
+        async def hold_bindings(route):
+            await bindings.wait()
+            await route.continue_()
+
+        async def hold_manifest(route):
+            requested_manifest.set()
+            await manifest.wait()
+            await route.continue_()
+
+        # Hold a single frame so the file-count state also lasts a paint on a warm cache.
+        release_frame = asyncio.Event()
+
+        async def hold_frame(route):
+            await release_frame.wait()
+            await route.continue_()
+
+        await page.route("**/data/globe/frames/*.tfgrid", hold_frame, times=1)
+        await page.route("**/timefly.js", hold_bindings)
+        await page.route("**/data/globe/manifest.json", hold_manifest)
+        await page.goto(url, wait_until="commit")
+        preview = page.locator("#startup img")
+        await expect(preview).to_be_visible()
+        await preview.evaluate("img => img.decode()")
+        assert await preview.evaluate("img => img.naturalWidth > 0")
+        await page.evaluate("""() => {
+            const status = document.querySelector("#startup-status");
+            window.loadingMessages = new Set();
+            new MutationObserver(() => window.loadingMessages.add(status.textContent))
+                .observe(status, {childList: true});
+        }""")
+        texture_limit = await page.evaluate("""async () => {
+            const adapter = await navigator.gpu.requestAdapter({powerPreference: "high-performance"});
+            return adapter.limits.maxSampledTexturesPerShaderStage;
+        }""")
+        bindings.set()
+        await asyncio.wait_for(requested_manifest.wait(), timeout=180)
+        await expect(preview).to_be_visible()
+        manifest.set()
+
+        await expect(page.get_by_role("status")).to_contain_text(
+            "globe files loaded", timeout=60_000
+        )
+        release_frame.set()
+        # A constrained adapter may stop during terrain warm-up. A previous first-frame
+        # record alone cannot distinguish a playable globe from a subsequent GPU failure.
+        await page.wait_for_function(
+            """() => {
+                const saved = [...Object.entries(localStorage), ...Object.entries(sessionStorage)];
+                const record = saved.find(([key]) => key.startsWith("timefly.session."));
+                if (!record) return false;
+                const state = JSON.parse(record[1]);
+                return state.status.kind === "crashed" ||
+                    (state.reached_first_frame && state.status.kind === "running" &&
+                     !document.querySelector("#startup"));
+            }""",
+            timeout=180_000,
+        )
+        notice = page.get_by_text(re.compile(r"^Time Fly stopped rendering"))
+        if texture_limit < 17:
+            # A validation callback can trail the first interactive frame. Also allow
+            # successful rendering if the terrain fits a 16-slot adapter in a future build.
+            try:
+                await notice.wait_for(timeout=5000)
+            except PlaywrightTimeoutError:
+                pass
+        if await notice.is_visible():
+            assert texture_limit < 17, await notice.inner_text()
+            await check_error(
+                page, re.compile(r"sampled textures.*exceeds", re.I | re.S)
+            )
+            print(
+                f"Verified the render-error notice on the {texture_limit}-slot adapter."
+            )
+        else:
+            await expect(page.locator("#startup")).to_have_count(0)
+            await expect(page.locator("canvas").first).to_be_visible()
+            messages = await page.evaluate("Array.from(window.loadingMessages)")
+            assert "Preparing graphics..." in messages, messages
+            print(f"Verified an interactive globe on the {texture_limit}-slot adapter.")
+
+        # A separate session ensures a previous fatal error cannot supply this notice.
+        probe = await browser.new_page()
+        await probe.goto(
+            url + "?diagnostics-probe=render-error", wait_until="domcontentloaded"
+        )
+        await check_error(probe, "Time Fly diagnostics probe")
+        await probe.close()
+
+        await page.route("**/timefly.js", lambda route: route.abort())
+        await page.reload(wait_until="domcontentloaded")
+        await expect(preview).to_be_visible()
+        await expect(page.get_by_role("status")).to_contain_text(
+            "Time Fly could not start"
+        )
+        await expect(page.locator("#startup progress")).to_have_count(0)
+        await browser.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("site", type=Path)
+    parser.add_argument(
+        "--software", action="store_true", help="Use SwiftShader in headless CI"
+    )
+    args = parser.parse_args()
+    handler = partial(SimpleHTTPRequestHandler, directory=args.site.resolve())
+    # The globe loads its frame files concurrently.
+    ThreadingHTTPServer.request_queue_size = 256
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            asyncio.run(check(f"http://127.0.0.1:{server.server_port}/", args.software))
+        finally:
+            server.shutdown()

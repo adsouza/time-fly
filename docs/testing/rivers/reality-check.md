@@ -1344,3 +1344,384 @@ and runoff table cannot change them. Task 11b adds `TODAY_RIVER_BURN_M` = 10 m (
 was not needed) and `TODAY_RIVER_MAX_SCALERANK` = 7 in the bake. The hydro golden
 fixture, the reference fixtures and the region golden hashes are unchanged: the full workspace
 tests pass.
+
+## Full-detail rank 8 and the Indus exceptions, 2026-12-01
+
+With the expanded course table and its rebaked ridge map, the native present-day check
+measured 84.0% of Indus reference length within 10 km. The raw match count rose from
+74/84 to 76/84. The 80% length requirement includes all eight misses. The every-link
+check recognises only the following directed pairs of reference endpoints. New misses
+still fail, and a recovered exception counts as an ordinary match.
+
+| Reference reach | Upstream (lat, lon) | Downstream (lat, lon) | Length | Within 10 km |
+|---|---|---|---:|---:|
+| Shyok | 33.94, 78.44 | 35.23, 75.91 | 332 km | 37% |
+| Kandahar eastern reference course | 33.06, 68.16 | 31.46, 66.01 | 317 km | 0% |
+| Sindh (Madhya Pradesh) | 25.77, 78.29 | 26.44, 79.22 | 151 km | 13% |
+| Thar to Little Rann | 23.59, 71.09 | 24.56, 71.04 | 140 km | 22% |
+| Eastern Ladakh | 33.58, 79.72 | 33.74, 78.99 | 87 km | 0% |
+| Swat | 34.58, 71.92 | 34.01, 72.14 | 76 km | 40% |
+| Southern Ladakh | 33.39, 79.22 | 33.71, 78.67 | 74 km | 0% |
+| Little Rann junction | 24.56, 71.04 | 24.59, 71.01 | 5 km | 0% |
+
+The Shyok and Arghandab additions follow the WDBII lines cited in
+`data/hydrology/rivers_extra.json`. The older report calls the second miss the
+Arghandab. Adding the surveyed line leaves this reference reach outside tolerance.
+
+All 22 outlet checks passed. The Mississippi passed 7.6 km from New Orleans and
+ended 21 km from its expected mouth. When rank 8 Bayou Lafourche first entered the table,
+the previous lower-bed rule sent the entire Mississippi down the bayou. The single
+successor now prefers a rank 0–7 continuation wherever both ranks compete.
+The Amazon measured 92.2% within 25 km. None of the 5,447 joining steps exceeded
+the 100 m ridge limit. Discharge and lake-level diagnostics retain their own flags.
+
+## HydroLAKES surface bake and shoreline audit, 2026-12-01
+
+The same 1,059 lake footprints and 54,152 wet cells now use the compact surface
+lookup documented in `data/README.md`. The bake changed 821 levels. Lake Baikal's
+baked level rose from −328 m to its surveyed 455.5 m. Whitefish Bay now shares Lake
+Superior's surveyed 183.4 m. All eight lake checks and all 22 outlet traces passed.
+The dependent river bake changed the orientation of seven course parts. The updated
+ridge check found zero over-limit climbs among 5,448 joins.
+
+The old shoreline audit sampled the 5′ overview. At the new levels it flagged 239
+lakes with a gap over 20 m. The updated audit samples the region terrain at the same
+3′ shoreline-ring centres. The Rust check and the independent Python check on the
+source DEM both flag 97. At the old levels the fine-resolution Python audit flags 37.
+The increase is visible because the comparison uses the same terrain on both bakes.
+A ring cell can sit several kilometres inland on a steep valley side. A flag measures
+that terrain gap and does not by itself establish a bad water elevation.
+
+Of the 218 footprints without a reliable match, one exceeds the fine-ring threshold.
+It is the unnamed two-cell lake at 61.88° N, 8.63° E. Its retained ETOPO level is
+498.8 m and the lowest sampled ring centre is 640.4 m. Reproduce the Python audit
+by adding `--audit` to the standard lake-map bake.
+
+## Surveyed coastline, 2026-12-01
+
+On the modern 900 × 900 per-face lattice, both reference boxes, all 22 outlets
+and all eight lake-level checks pass. The relaxed Indus trace matches 84.0%
+within 10 km, with its eight documented exceptions. The Amazon matches 92.2%
+within 25 km. Its main stem ends at 0.25° S, 51.07° W, 152 km from the cited
+outer mouth (160 km allowed). The Mississippi passes 7.6 km from New Orleans.
+
+Natural Earth land excludes both open sea and parts of wide river channels.
+Treating every hole as open sea truncated the Amazon, Yangtze and Yenisei.
+Below-sea surveyed land now drains as land. The pass identifies extra tidal
+water after accumulating discharge. A candidate needs a direct sea receiver
+within the strait distance. Flowing reaches, surveyed river courses, ice and
+lake surfaces retain their own classification. The region samples the same
+interpolated coast and preserves the carved ribbon where the river meets it.
+
+The discharge comparison still flags one of 18 gauges. The Nile at Aswan
+receives 14,089 m³/s against the published 2,757 m³/s (5.11×), before the
+channel and wetland loss work.
+
+## Channel evaporation and flat wet reaches, 2026-12-01
+
+Water can decline downstream when a reach loses more than it gains. On the
+15.6 km reach from 19.26° N, 33.47° E to 19.37° N, 33.38° E in Sudan,
+the original pass carried 14,089 m³/s at both ends. Its 593 m wide channel
+and local annual net evaporation of 2,120 mm imply a loss of 0.62 m³/s.
+
+The channel uses its hydraulic width times reach length. The floodplain adds
+up to 30 channel widths, with linear ramps over 400–1,000 mm of annual rain
+and gradients from flat to 0.5 m/km. The combined water area is capped at the
+area of the lattice cell. The width multiplier is a model parameter. A lake
+footprint uses the existing lake water balance. A river whose discharge drops
+below 20 m³/s ends at its first dry receiver.
+
+| Gauge | Before (m³/s) | With losses (m³/s) | Published (m³/s) | With losses / published |
+|---|---:|---:|---:|---:|
+| Ganges at the Farakka Barrage | 10,323 | 9,961 | 16,648 | 0.60 |
+| Brahmaputra at Guwahati | 9,131 | 9,131 | 18,850 | 0.48 |
+| Yangtze at Wuhan | 16,755 | 16,671 | 22,534 | 0.74 |
+| Yellow River at Huayuankou | 2,443 | 2,418 | 1,438 | 1.68 |
+| Pearl at Wuzhou | 5,664 | 5,632 | 7,410 | 0.76 |
+| Mekong at Kratié | 9,543 | 9,366 | 13,200 | 0.71 |
+| Nile at Aswan | 14,089 | 13,199 | 2,757 | 4.79 |
+| Congo at Kinshasa-Brazzaville | 57,806 | 56,981 | 40,500 | 1.41 |
+| Niger at Lokoja | 8,683 | 8,135 | 6,743 | 1.21 |
+| Mississippi at St. Louis | 10,358 | 10,308 | 5,678 | 1.82 |
+| Hudson at Green Island | 474 | 474 | 493 | 0.96 |
+| Yenisei at Igarka | 20,009 | 20,008 | 19,499 | 1.03 |
+| Ob at Salekhard | 18,051 | 18,045 | 12,889 | 1.40 |
+| Orinoco at Ciudad Bolívar | 31,639 | 31,498 | 32,760 | 0.96 |
+| Paraná at Corrientes | 25,861 | 25,360 | 18,979 | 1.34 |
+| Lena at Kyusyur | 17,531 | 17,531 | 17,773 | 0.99 |
+| Volga at Volgograd | 10,209 | 10,189 | 8,228 | 1.24 |
+| Mackenzie at Tsiigehtchic | 10,431 | 10,430 | 9,211 | 1.13 |
+
+The Nile's 2× target is 5,514 m³/s at Aswan. These sensitivity runs vary
+evaporating surface area while holding runoff, lake handling and routing fixed.
+
+| Evaporating surface | Aswan (m³/s) | Multiple of gauge | Indus reference box |
+|---|---:|---:|---|
+| Channel only | 13,942 | 5.06 | Pass |
+| Channel and modeled floodplain | 13,199 | 4.79 | Pass |
+| Entire cell on eligible flat, wet reaches | 10,910 | 3.96 | Fail |
+| Entire cell through 2 m/km and down to 200 mm/yr of rain | 9,433 | 3.42 | Fail |
+| Entire cell on every flowing reach, including mountains and desert | 7,984 | 2.90 | Fail |
+
+The last run lost the Indus coverage bar, at 72.6% within 10 km. The experiment
+covers water on river-bearing cells. It does not simulate seasonal inundation
+across the wider catchment. The Nile Basin Initiative reports 49.2 km³/yr
+entering the Sudd and 20.8 km³/yr leaving it on average in 1961–1983, a
+difference of about 900 m³/s. The reduction needed to take the modeled Aswan
+flow from 14,089 to 5,514 m³/s is about 271 km³/yr across the basin.
+[Nile Basin Wetlands Inventory, Bahr el Jebel](https://nilebasin.org/sites/default/files/2023-09/WRM-WBS-2022-01-Nile%2520Baisn%2520Wetlands%2520Inventory_FULL.pdf#page=162)
+
+### Heat and aridity sensitivity
+
+The baseline already derives gross open-water evaporation from annual mean
+temperature and subtracts annual precipitation. To test the additional effect
+of a dry climate on the evaporation rate, three modern runs used
+`E(T) × (1 + gain × dryness)` before subtracting rainfall on channels and
+inundated floodplains. Here `dryness = clamp(1 − P / PET(T), 0, 1)`, or zero
+where potential evapotranspiration is zero. Both climate inputs and the PET
+curve come from the existing pass. Lake evaporation, wetted area and runoff
+used the same settings in all three runs.
+
+| Maximum increase in gross evaporation | Aswan discharge (m³/s) | Multiple of gauge |
+|---|---:|---:|
+| 0% (previous baseline) | 13,199 | 4.79 |
+| 25% (selected) | 13,048 | 4.73 |
+| 100% | 12,601 | 4.57 |
+
+Both reference boxes, all 22 outlets and all eight lake-level checks passed
+in each run. The Nile remained the only flag among 18 discharge gauges. A
+25% maximum adjustment closed 151 m³/s of the 7,685 m³/s gap between the
+baseline and the 2× target.
+
+For scale, near the Aswan High Dam the climate grid gives 25.2 °C and
+18 mm/yr of precipitation. The three gross open-water rates there are
+1.87, 2.33 and 3.71 m/yr. One Lake Nasser measurement study estimated
+5.88 mm/day, equivalent to 2.15 m/yr. This reservoir comparison constrains
+the order of magnitude. A global channel adjustment would need calibration
+across climates. [Lake Nasser evaporation study](https://pubmed.ncbi.nlm.nih.gov/23424853/)
+
+### How much runoff reaches the White Nile?
+
+The modern pass with 25% maximum aridity gain gives the following annual
+water balance. Upstream runoff is the sum of each land cell's own input,
+including the game's ice-melt rule. Delivered flow includes upstream lake
+and channel losses. Each tributary was traced to the last node before it
+joins the main channel. This avoids accidentally sampling the combined flow
+when two channels fall inside the gauge search radius.
+
+| Location | Upstream runoff (m³/s) | Delivered (m³/s) | Historical mean for context (m³/s) |
+|---|---:|---:|---:|
+| Bahr el Jebel at Mongalla | 4,874 | 3,845 | 1,559 (Sudd inflow, 1961–83) |
+| Bahr el Jebel immediately above Lake No | 5,019 | 3,847 | 659 (Sudd outflow, 1961–83) |
+| Bahr el Ghazal entering Lake No | 3,057 | 2,851 | about 29 |
+| Sobat entering the White Nile | 2,825 | 2,294 | 429 at Doleib (1905–83) |
+| White Nile at Malakal | 11,086 | 9,100 | 1,041 (1961–95) |
+| White Nile immediately above the Blue Nile | 11,647 | 9,494 | 891 at Mugran (1961–95) |
+| Nile at Aswan | 15,377 | 13,048 | 2,757 (plan reference) |
+
+About 93% of modeled Bahr el Ghazal runoff and 81% of Sobat runoff reach the
+White Nile. Across the Sudd main stem, incoming runoff almost exactly replaces
+modeled losses. The observed 1961–83 difference was about 900 m³/s. Even
+subtracting that difference again at Aswan would leave 12,148 m³/s, well above
+the 5,514 m³/s target. The excess is already present at Mongalla and enters
+through both major tributaries. These station records cover different periods
+and cannot be summed as a single measured budget.
+[Nile Basin Initiative wetlands inventory, Bahr el Jebel](https://nilebasin.org/sites/default/files/2023-09/WRM-WBS-2022-01-Nile%2520Baisn%2520Wetlands%2520Inventory_FULL.pdf#page=162)
+[Nile Basin Initiative wetlands inventory appendix, Bahr el Ghazal](https://nileis.nilebasin.org/sites/default/files/The%20Wetlands%20of%20the%20Nile%20Basin%20Baseline%20Inventory%20and%20Mapping_Appendices.pdf#page=44)
+[Baro–Akobo–Sobat project baseline, station means](https://nilebasin.org/sites/default/files/2024-08/144_BAS%20Project%20Baseline%20Information.pdf#page=19)
+
+**Upstream of the western swamps.** Within roughly 25 km of Wau, Nyamlel and
+Tonj, the three separate modeled catchments deliver 715, 417 and 235 m³/s.
+Sutcliffe and Parks report annual volumes equivalent to 142, 103 and
+43 m³/s. Together the modeled tributaries already carry 4.75 times the
+historical flow. Their modeled discharge per unit catchment area is 392,
+263 and 350 mm/yr. The authors report about 60–100 mm/yr across these gauged
+basins. Mean modeled precipitation over the three catchments is 1,361, 1,144
+and 1,304 mm/yr. The game converts 29%, 23% and 27% of that rain to local
+runoff before routing. The upstream discrepancy warrants checking basin
+boundaries and the land runoff calculation alongside wetland losses.
+[Sutcliffe and Parks, *The Hydrology of the Nile*, chapter 6, table 6.1](https://www.academia.edu/2257939/The_hydrology_of_the_Nile)
+
+**Floodplain sensitivity.** A fixed-routing experiment assigned each nearby
+land cell to its first downstream channel carrying at least 200 m³/s, stopping
+at lakes. Annual flooded area tapered with height above the channel, local
+relief, distance, rainfall and receiving-channel slope. Demand on each
+inundated fraction was the difference between open-water and land evaporation,
+after crediting existing reach losses, limited by the available flow. A
+control replay reproduced the Aswan baseline and passed both reference boxes
+and all outlet checks.
+
+One trial reduced Aswan to 5,420 m³/s, Bahr el Ghazal to 42 m³/s and Sobat
+to 683 m³/s. All 18 gauge ratios fell inside the general ⅓–3 band. The Nile
+and Niger outlet traces failed, however, and the model assigned an annual
+equivalent wetted area of 71,181 km² across the Bahr el Ghazal catchment.
+Satellite observations of the Bahr el Ghazal swamps give a mean extent of
+7,158 km². The geographic footprints differ, but the comparison and the
+upstream gauges both argue against compensating for all of the runoff bias
+by widening floodplains. This trial was discarded. The Aswan target remains
+5,514 m³/s. [IAHR wetland extent study](https://www.iahr.org/library/infor?pid=21164)
+
+### Checking the western White Nile catchment boundaries
+
+The station coordinates are from the Nile Basin Initiative's South Sudan
+hydrometric network design. For each gauge, follow the named reference trunk
+in HydroRIVERS v1 and union every HydroBASINS level-12 polygon that drains to
+its local sub-basin. Summing those polygon areas independently reproduces the
+published upstream totals within 1 km². The outlet polygons are 122–168 km²,
+so the polygon boundary can include a small area below the station. Compare
+that boundary with all game cells draining to the nearest node on the main
+channel. Overlap is the area of the intersection divided by the area of the
+union, with each lattice cell classified at its centre and weighted by area.
+[NBI South Sudan station locations](https://nilebasin.org/sites/default/files/2023-09/Needs%2520Assessment%2520and%2520Design%2520of%2520a%2520Regional%2520Nile%2520Basin%2520Hydromet%2520Services%2520and%2520a%2520National%2520Water.pdf#page=248)
+[HydroRIVERS](https://www.hydrosheds.org/products/hydrorivers)
+[HydroBASINS](https://www.hydrosheds.org/products/hydrobasins)
+
+| Gauge (latitude, longitude) | Game node distance | Game area (km²) | Reference trunk area (km²) | Reference polygon outlet ID | Boundary overlap |
+|---|---:|---:|---:|---:|---:|
+| Jur at Wau (7.694, 28.014) | 4.6 km | 57,086 | 52,904 | 1120912340 | 87% |
+| Lol at Nyamlel (9.139, 26.978) | 5.6 km | 23,206 | 52,385 | 1121972830 | 42% |
+| Tonj at Tonj (7.272, 28.687) | 2.9 km | 20,630 | 20,117 | 1122003880 | 84% |
+
+At Wau the closest mapped line is a side stream draining just 24 km². The
+Jur main stem passes 1.1 km from the station. At Nyamlel the two main
+upstream branches merge at 9.1354° N, 26.8646° E in HydroRIVERS (reach
+10667801), about 12 km west of the station. They merge in the game at
+9.386° N, 27.022° E, about 28 km north of the station. At that downstream
+node the game drains 50,054 km² and the overlap rises to 90%. The earlier
+417 m³/s figure samples this combined flow. At the gauge the game carries
+213 m³/s and still lacks most of the western tributary. At the two other
+stations the revised game flows are 712 and 232 m³/s.
+
+The three station catchments therefore do not all agree. The 25% aridity
+adjustment remains in use and land runoff has not been recalibrated against
+these three stations. The repeat modern check passed all 22 outlet routes,
+eight lake levels and both reference regions. Of the 18 discharge gauges,
+Aswan alone exceeded its target, at 13,048 m³/s against a ceiling of 5,514.
+
+### Correcting the Lol junction
+
+Three short HydroRIVERS lines now guide both branches to the head of reach
+10667801 and carry the combined channel past Nyamlel. Repeating the same
+level-12 boundary comparison at the same game node (9.165° N, 27.022° E)
+gives 49,918 km² against the reference reach's 52,385 km². The overlap rises
+from 42% to 91%, and 415 m³/s reaches the gauge before runoff calibration.
+Wau and Tonj retain their previous catchments. With the course correction
+alone, Aswan measures 13,042 m³/s. Both reference boxes, eight lake levels
+and 22 outlet routes pass. The source reach IDs are in `rivers_extra.json`.
+[HydroRIVERS v1](https://www.hydrosheds.org/products/hydrorivers)
+
+### Recalibrating land runoff after checking the boundaries
+
+The present-day pass uses the same Turc–Pike water balance at every land
+node. Its exponent now rises from 2 to 6 with annual temperature and
+proximity to the equator. The temperature weight rises linearly from zero
+at 10 °C to one at 25 °C. The latitude weight is one within 10° and falls
+to zero at 23.44° in either hemisphere. The product of the two weights
+controls the change. Latitude is an empirical proxy for seasonality.
+Keeping the exponent independent of rainfall makes runoff increase with
+rainfall at fixed temperature and latitude. Applying a comparable reduction
+using annual heat and rainfall alone removed reference channels in India.
+
+| Station | Drainage area, game / reference (km²) | Boundary overlap | Before / after calibration (m³/s) | Observed (m³/s) |
+| --- | ---: | ---: | ---: | ---: |
+| Jur at Wau | 57,086 / 52,904 | 87% | 712 / 278 | 142 |
+| Lol at Nyamlel | 49,918 / 52,385 | 91% | 415 / 96 | 103 |
+| Tonj at Tonj | 20,630 / 20,117 | 84% | 232 / 78 | 43 |
+
+These upstream gauges measure water entering the floodplains. Their
+discharges cannot be added directly to infer delivery downstream of the
+swamps. Wau still carries nearly twice its observed mean. The calibrated
+pass with the 25% channel aridity adjustment gives **4,355 m³/s at Aswan**,
+1.58× the 2,757 m³/s reference and below the 5,514 m³/s upper limit.
+
+The native check reports zero flags across all 18 gauges, all 22 outlet routes
+passing and eight lake levels passing. Against the regenerated reference,
+84.0% of Indus samples are within 10 km, with 76 of 84 links matched and
+the same eight documented exceptions. In the lowland Amazon, 92.2% of
+samples are within 25 km and 453 of 476 links match. The station discharges,
+gauge tolerances and modern climate calibration do not validate deep-era yields.
+
+#### Water delivered through the floodplains
+
+Reading the calibrated native graph at the same river nodes as the
+[earlier floodplain trace](#how-much-runoff-reaches-the-white-nile) gives
+the following annual flows. The observed means cover different historical
+periods. Rounded values are in m³/s.
+
+| Location | Calibrated | Historical |
+| --- | ---: | ---: |
+| Bahr el Jebel at Mongalla | 1,226 | 1,559 |
+| Bahr el Jebel immediately above Lake No | 1,157 | 659 |
+| Bahr el Ghazal entering Lake No | 621 | about 29 |
+| Sobat entering the White Nile | 436 | 429 |
+| White Nile at Malakal | 2,190 | 1,041 |
+| White Nile immediately above the Blue Nile | 2,175 | 891 |
+
+The Bahr el Ghazal still delivers about 21 times the historical estimate,
+and the main channel loses only 69 m³/s from Mongalla to Lake No. Those
+gauges diagnose an unresolved floodplain water-balance error even though
+Aswan passes. Reducing upstream land runoff alone does not reproduce the
+loss of water between the tributary gauges and the lower swamps.
+
+
+#### Connected floodplain delivery
+
+Each low-lying cell can supply evaporating area to one downstream reach. The
+pass finds that reach using provisional land runoff, then charges the loss
+against the water actually available after tributaries and lakes. The annual
+wet fraction declines with height above the channel, distance, local relief
+and channel slope. Rainfall controls whether flooding can persist. Rain on
+the flooded land and evaporation already charged to the channel are credited.
+Below 60 m³/s the inundated area contracts in proportion to the remaining
+flow. The 1.25 multiplier on wet area was calibrated at the Bahr el Ghazal
+outlet. The separate climate adjustment to gross evaporation remains 25%.
+
+| Location | Before | With connected floodplains | Historical mean |
+| --- | ---: | ---: | ---: |
+| Bahr el Jebel at Mongalla | 1,226 | 1,217 | 1,559 |
+| Bahr el Jebel immediately above Lake No | 1,157 | 1,023 | 659 |
+| Bahr el Ghazal entering Lake No | 621 | 33 | about 29 |
+| Sobat entering the White Nile | 436 | 264 | 429 |
+| White Nile at Malakal | 2,190 | 1,252 | 1,041 |
+| White Nile immediately above the Blue Nile | 2,175 | 1,182 | 891 |
+| Nile at Aswan | 4,355 | 3,262 | 2,757 |
+
+All flows are in m³/s. The three upstream floodplain gauges now read 270 at
+Wau, 88 at Nyamlel and 75 at Tonj. The western swamp outlet is a calibration
+point. Malakal is an independent downstream check. The Sudd main stem still
+loses only 194 m³/s between Mongalla and Lake No, compared with about 900 in
+the historical record, and the model now underestimates the Sobat. These
+annual means span different observation periods. The pass has no seasonal
+inundation cycle.
+
+#### Delta arms in the modern pass
+
+Water at the head is measured after local evaporation. Each arm receives its
+share of that water and contributing area. Tributaries and losses are counted
+on the arm where they occur. Fractions are annual approximations. The [arm
+table](../../../data/hydrology/delta_arms.json) gives the source and basis
+for each estimate.
+
+| Head | Primary flow (m³/s) | Other outlet flows at the head (m³/s) |
+| --- | ---: | --- |
+| Volga | 3,534 | Western Volga 6,562 |
+| Nile | 1,623 | Rosetta 1,623 |
+| Lena apex | 5,580 | Trofimovskaya 10,826 and Olenekskaya 1,197 |
+| Lena lower fork | 4,454 | Tumatskaya 1,127 |
+| Mississippi Head of Passes | 11,649 | Southwest Pass 4,723 and South Pass 9,130 |
+| Ganges at Farakka | 7,977 | Feeder to the Bhagirathi–Hooghly 694 |
+| Ganges at the Gorai | 7,344 | Gorai 771 |
+
+The outlet check follows every listed outgoing reach to a distinct sea or lake
+entry at its fork. The present-day snapshot includes the regulated Farakka
+feeder. Earlier modern-terrain snapshots omit the canal and retain natural
+offtakes where the terrain supports them. At 6 ka the real bake gives one
+channel at Farakka and two each at Giria and the Gorai offtake. At Giria,
+2% approximates historical pre-barrage seasonal flow. The prehistoric
+division of the Ganges is uncertain.
+
+Against the regenerated 1′ fixtures, the Indus has 84.0% of samples within
+10 km, with 76 of 84 links matched and the same eight named exceptions. The
+lowland Amazon has 92.2% within 25 km and 453 of 476 links matched. All 18
+gauges fall within their respective tolerances, all 22 outlet routes pass,
+and all eight lake-level checks pass.

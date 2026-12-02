@@ -1,0 +1,321 @@
+//! Flight input integration, collision response and motion within the region.
+
+use super::*;
+
+/// The 1x speed (m/s) at `agl_m` above the drawn surface; the input scales it.
+pub fn fly_speed(agl_m: f32) -> f32 {
+    (agl_m * SPEED_PER_M_AGL).clamp(MIN_SPEED_MPS, MAX_SPEED_MPS)
+}
+
+/// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
+/// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water
+/// standing over it; sea level is `y = 0`). See the module docs for the rules. The position moves in f64; the
+/// direction and speed are worked out in f32.
+pub fn fly_step(
+    state: FlyState,
+    input: FlyInput,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> FlyState {
+    fly_step_reporting(state, input, surface_m, obstacles).0
+}
+
+/// [`fly_step`], and the bounce it started, if any (the shell sends it as [`FlyBumped`]).
+pub fn fly_step_reporting(
+    state: FlyState,
+    input: FlyInput,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> (FlyState, Option<FlyBumped>) {
+    let dt = step_dt(&input);
+    let FlyWish {
+        yaw,
+        pitch,
+        velocity,
+        ..
+    } = fly_wish(&state, &input, &surface_m);
+    let (moved, bumped) = sweep_fly(state, velocity, dt, input.confined, surface_m, obstacles);
+    (
+        FlyState {
+            yaw,
+            pitch,
+            ..moved
+        },
+        bumped,
+    )
+}
+
+/// The moving half of [`fly_step`] (its sweep): the fly moved at `velocity` (region-local m/s,
+/// plus any bounce it carries) for `dt_s` seconds over `surface_m`, in substeps floored at
+/// [`FLY_CLEARANCE_M`] and pushed out of `obstacles` (the module docs' rules), and the bounce it
+/// started, if any. The heading and pitch are left as they are. A scripted driver (the
+/// low-flight bench, M4 Task 13) moves the fly with it too, so its path never passes through a
+/// trunk or a boulder.
+///
+/// **Descent-aware substeps** (M4 Task 13, F1 review): a step that descends into the low band
+/// (or among obstacles) from above it takes long substeps down to the top of that band (the
+/// higher of [`LOW_SUBSTEP_AGL_M`] over the surface under its start and its end and the
+/// highest obstacle's top) and the short ones only below, so the 1,024-substep cap applies to
+/// the part near the ground: a 0.5 s hitch frame's fast descent from 1 km no longer steps over
+/// a boulder's flank.
+pub fn sweep_fly(
+    state: FlyState,
+    velocity: DVec3,
+    dt_s: f32,
+    confined: bool,
+    surface_m: impl Fn(f64, f64) -> f64,
+    obstacles: &[Obstacle],
+) -> (FlyState, Option<FlyBumped>) {
+    let dt = if dt_s.is_finite() { dt_s.max(0.0) } else { 0.0 };
+    let mut velocity = velocity;
+    let p = state.pos_m;
+    let agl = (p.y - surface_m(p.x, p.z)) as f32;
+
+    // One bounce per push (ruling R11-2): re-armed once the keys stop pushing into the last
+    // bounce's normal, or once the fly has slid clear of that obstacle (a throttle held into
+    // it pushes forever).
+    let mut pushing = state.pushing.filter(|(o, n)| {
+        -velocity.dot(n.as_dvec3()) >= f64::from(BOUNCE_MIN_MPS) && heads_into(o, p, velocity)
+    });
+
+    // Substeps: short low down or among obstacles that reach the fly's height, so a thin trunk
+    // is never stepped over; else long, each still floored.
+    let mut bounce = state.bounce.as_dvec3();
+    let mut since = state.since_bounce_s;
+    let sink = velocity.y.min(0.0) + bounce.y.min(0.0);
+    let descent = sink * f64::from(dt);
+    let obstacle_top = obstacles
+        .iter()
+        .map(|o| o.top_m() + f64::from(FLY_RADIUS_M))
+        .fold(f64::NEG_INFINITY, f64::max);
+    let among = obstacle_top >= p.y + descent;
+    let low = f64::from(agl) + descent < f64::from(LOW_SUBSTEP_AGL_M) || among;
+    // The substeps' phases, each `(seconds, longest substep)`: long above the low band, short in
+    // it. A descent from above the band (and every obstacle) reaches it after `band_s` and the
+    // floor after `floor_s`; each phase's substeps follow the distance moved in it (after the
+    // floor, only the horizontal motion), so a fast drop's few metres near the ground get the
+    // short substeps whatever it covered above.
+    let horizontal = velocity.xz().length() + bounce.length();
+    let long = f64::from(MAX_SUBSTEP_M);
+    let short = f64::from(LOW_SUBSTEP_M);
+    let phases: [(f32, f64, f64); 3] = if !low {
+        [
+            (dt, horizontal * f64::from(dt), long),
+            (0.0, 0.0, short),
+            (0.0, 0.0, short),
+        ]
+    } else if sink < 0.0 {
+        let end = p + (velocity + bounce) * f64::from(dt);
+        let (under, under_end) = (surface_m(p.x, p.z), surface_m(end.x, end.z));
+        let band_top = (under.max(under_end) + f64::from(LOW_SUBSTEP_AGL_M)).max(obstacle_top);
+        let floor = under.min(under_end) + f64::from(FLY_CLEARANCE_M);
+        let whole = f64::from(dt);
+        let band_s = ((p.y - band_top) / -sink).clamp(0.0, whole);
+        let floor_s = ((p.y - floor) / -sink).clamp(band_s, whole);
+        let speed = horizontal - sink;
+        let (band, floor) = (band_s as f32, floor_s as f32);
+        [
+            (band, speed * band_s, long),
+            (floor - band, speed * (floor_s - band_s), short),
+            (dt - floor, horizontal * (whole - floor_s), short),
+        ]
+    } else {
+        let reach = (velocity.length() + bounce.length()) * f64::from(dt);
+        [(dt, reach, short), (0.0, 0.0, short), (0.0, 0.0, short)]
+    };
+    let steps = phases
+        .into_iter()
+        .filter(|&(secs, _, _)| secs > 0.0)
+        .flat_map(|(secs, reach, longest)| {
+            let n = (reach / longest).ceil().clamp(1.0, 1_024.0) as u32;
+            (0..n).map(move |_| secs / n as f32)
+        })
+        // Even with no elapsed time the floor and obstacle checks still apply.
+        .chain((dt == 0.0).then_some(0.0));
+    let radius = f64::from(FLY_RADIUS_M);
+    let floor_at = |q: DVec3| surface_m(q.x, q.z) + f64::from(FLY_CLEARANCE_M);
+    let confine = |next: &mut DVec3, from: DVec3| {
+        if confined {
+            let to = timefly_core::flight::hop::confine_m(from.xz(), next.xz());
+            next.x = to.x;
+            next.z = to.y;
+        }
+    };
+    let mut pos = p;
+    let mut bumped = None;
+    for h in steps {
+        let from = pos;
+        let fade = bounce_share(since, since + h);
+        let mut next = pos + (velocity + bounce * f64::from(fade)) * f64::from(h);
+        confine(&mut next, from);
+        since += h;
+        next.y = next.y.min(f64::from(CAMERA_CEILING_M)).max(floor_at(next));
+        // Out of every obstacle the fly is in: pushed out along the contact normal, its motion
+        // into it removed for the rest of the step, and a bounce if it came in fast enough.
+        let mut clear = obstacles.is_empty();
+        for _ in 0..4 {
+            let mut touched = false;
+            for o in obstacles {
+                let Some(c) = o.contact(next, radius) else {
+                    continue;
+                };
+                touched = true;
+                next += c.normal * (c.depth_m + CONTACT_SLOP_M);
+                confine(&mut next, from);
+                next.y = next.y.max(floor_at(next));
+                let now = bounce * f64::from(bounce_share(since, since));
+                let into = -(velocity + now).dot(c.normal);
+                if into <= 0.0 {
+                    continue;
+                }
+                velocity -= c.normal * velocity.dot(c.normal).min(0.0);
+                bounce -= c.normal * bounce.dot(c.normal).min(0.0);
+                let fast = into as f32 > BOUNCE_MIN_MPS;
+                let pushed = pushing.is_some_and(|(held, _)| held == *o);
+                if fast && since >= BOUNCE_COOLDOWN_S && bumped.is_none() && !pushed {
+                    bounce = c.normal * into * f64::from(BOUNCE_RESTITUTION);
+                    since = 0.0;
+                    pushing = Some((*o, c.normal.as_vec3()));
+                    bumped = Some(FlyBumped {
+                        surface: match o {
+                            Obstacle::Capsule { .. } => BumpSurface::Wood,
+                            Obstacle::Sphere { .. } => BumpSurface::Rock,
+                        },
+                        normal: c.normal.as_vec3(),
+                        speed_mps: into as f32,
+                    });
+                }
+            }
+            if !touched {
+                clear = true;
+                break;
+            }
+        }
+        // Wedged where the push-outs disagree (between two obstacles, or a boulder over the
+        // floor): the substep is undone, so the fly never ends inside anything.
+        let wedged = !clear && obstacles.iter().any(|o| o.holds(next, radius));
+        pos = if wedged { from } else { next };
+    }
+    // The bounce is over once it has faded; the cooldown's clock stops at its end, so a fly
+    // left alone settles.
+    if since >= BOUNCE_DECAY_S {
+        bounce = DVec3::ZERO;
+    }
+    (
+        FlyState {
+            pos_m: pos,
+            bounce: bounce.as_vec3(),
+            since_bounce_s: since.min(BOUNCE_COOLDOWN_S),
+            pushing,
+            ..state
+        },
+        bumped,
+    )
+}
+
+/// Whether the fly at `p`, moving at `velocity`, is against `obstacle` or would meet it going
+/// straight on: a [`FLY_RADIUS_M`] sphere swept along the velocity's direction, far enough to
+/// pass it, touches it. Once it no longer does the fly has slid clear (or stopped, or turned
+/// away), and the obstacle may bounce it again ([`FlyState::pushing`]).
+pub fn heads_into(obstacle: &Obstacle, p: DVec3, velocity: DVec3) -> bool {
+    let radius = f64::from(FLY_RADIUS_M);
+    if obstacle.holds(p, radius) {
+        return true;
+    }
+    let Some(dir) = velocity.try_normalize() else {
+        return false;
+    };
+    let (anchor, extent) = match *obstacle {
+        Obstacle::Capsule {
+            base_m,
+            height_m,
+            radius_m,
+        } => (base_m, f64::from(height_m) + f64::from(radius_m)),
+        Obstacle::Sphere { centre_m, radius_m } => (centre_m, f64::from(radius_m)),
+    };
+    let reach = p.distance(anchor) + extent + radius;
+    obstacle.sweep(p, p + dir * reach, radius).is_some()
+}
+
+/// A step's frame time: `input.dt_s` within `0..=MAX_STEP_S` (0 when not finite).
+fn step_dt(input: &FlyInput) -> f32 {
+    if input.dt_s.is_finite() {
+        input.dt_s.clamp(0.0, MAX_STEP_S)
+    } else {
+        0.0
+    }
+}
+
+/// What a step's keys and drag ask for, before any contact: the new heading and view pitch,
+/// the velocity (region-local m/s) and the height above the surface it was reckoned at.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct FlyWish {
+    pub yaw: f32,
+    pub pitch: f32,
+    pub velocity: DVec3,
+    pub agl: f32,
+}
+
+/// [`FlyWish`] for `state` under `input` over `surface_m` (the start of [`fly_step`]).
+pub fn fly_wish(
+    state: &FlyState,
+    input: &FlyInput,
+    surface_m: &impl Fn(f64, f64) -> f64,
+) -> FlyWish {
+    let dt = step_dt(input);
+    let turn = input.turn.clamp(-1.0, 1.0) * TURN_DEG_PER_S.to_radians() * dt;
+    let yaw = state.yaw - input.look_delta.x * LOOK_RADIANS_PER_PX - turn;
+    let pitch = (state.pitch - input.look_delta.y * LOOK_RADIANS_PER_PX)
+        .clamp(MIN_PITCH_DEG.to_radians(), MAX_PITCH_DEG.to_radians());
+    let p = state.pos_m;
+    // The direction asked for, in world axes: forward along the heading and strafing, both
+    // level (the pitch tilts only the chase view, M3 design §5.2); climbing straight up or down.
+    // The horizontal speed is the larger of the two horizontal multiples, so a diagonal is no
+    // faster than its larger part; the vertical speed is its own multiple (a fast descent is
+    // never slowed by forward input, ruling F1-R1).
+    let m = clamp_axes(input.move_local);
+    let heading = Quat::from_rotation_y(yaw);
+    let forward = heading * Vec3::NEG_Z;
+    let level = heading * Vec3::X * m.x + forward * -m.z;
+    let level = level.normalize_or_zero() * m.x.abs().max(m.z.abs());
+    let agl = (p.y - surface_m(p.x, p.z)) as f32;
+    let speed = f64::from(fly_speed(agl));
+    let scroll = if input.scroll_climb.is_finite() {
+        input.scroll_climb
+    } else {
+        0.0
+    };
+    let mut velocity = level.as_dvec3() * speed + DVec3::Y * (f64::from(m.y + scroll) * speed);
+    if velocity.y < 0.0 {
+        // A hop's return the player descends through keeps its pace (review fix round 1).
+        velocity.y = velocity.y.min(-f64::from(input.min_descent_mps));
+    }
+    if velocity.y > 0.0 {
+        let ease = ((f64::from(CAMERA_CEILING_M) - p.y) / f64::from(CEILING_EASE_M))
+            .clamp(f64::from(CEILING_MIN_EASE), 1.0);
+        velocity.y *= ease;
+    }
+    FlyWish {
+        yaw,
+        pitch,
+        velocity,
+        agl,
+    }
+}
+
+/// The share of a bounce's starting velocity it still adds, on average, from `t0` to `t1`
+/// seconds after it began: `1 − t / BOUNCE_DECAY_S`, down to nothing at
+/// [`BOUNCE_DECAY_S`] (its value at `t0` when `t1 == t0`).
+pub fn bounce_share(t0: f32, t1: f32) -> f32 {
+    let d = BOUNCE_DECAY_S;
+    // The integral of the share from 0 to t.
+    let area = |t: f32| {
+        let t = t.clamp(0.0, d);
+        t - t * t / (2.0 * d)
+    };
+    if t1 > t0 {
+        (area(t1) - area(t0)) / (t1 - t0)
+    } else {
+        (1.0 - t0 / d).max(0.0)
+    }
+}

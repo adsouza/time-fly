@@ -441,14 +441,18 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let xz = to_local(params, render_xz);
     // Derivatives first, while every invocation of the quad is still running.
     let footprint = length(fwidth(render_xz));
+    let w = water_at(params, xz);
+    // Only the pixel span across the bank can cover the channel. Its span along
+    // the river grows very large when looking downstream toward the horizon.
+    // Bound discontinuities where the neighboring samples belong to different waters.
+    let bank_pixel_m = min(fwidth(w.ribbon), footprint);
     if max(abs(xz.x), abs(xz.y)) > params.apron.x * 0.5 {
         discard;
     }
-    let w = water_at(params, xz);
     let depth = w.thickness;
     // No swash lifts the water over ground this high; and outside a river's true width (drawn
     // at least about a pixel wide, so a thin river stays a line from afar) there is no water.
-    if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * footprint < 0.0 {
+    if depth <= -SWASH_MAX_AMPLITUDE_M || w.ribbon + 0.5 * bank_pixel_m < 0.0 {
         discard;
     }
     let river = w.ribbon < RIBBON_NONE_M;

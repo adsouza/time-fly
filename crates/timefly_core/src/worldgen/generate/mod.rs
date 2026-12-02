@@ -1,13 +1,14 @@
 //! The region generator (design spec §5.3–§5.5): coarse truth, amplified.
 //!
-//! `h = coastline_clamp(coarse + D, corners)` at every texel, where:
+//! Terrain combines three inputs:
 //! - `coarse` is the coarse field upsampled bilinearly from a lattice of coarse nodes;
 //! - `D` is detail noise seeded by the texel's canonical crust-space position (its
 //!   [`LatticeKey`](crate::worldgen::coarse::LatticeKey)), with only the octaves finer than the source data;
 //! - `corners` are the coarse field at `(±spacing/2, ±spacing/2)` along the texel's own east and
 //!   north. Where all four agree on land or sea, `h` keeps their side of sea level
 //!   ([`coastline_clamp`]), so detail draws fractal coastlines only inside the data's own
-//!   uncertainty band and never lifts open ocean.
+//!   uncertainty band and never lifts open ocean. On PaleoDEM terrain with continental
+//!   hydrology, the centre also constrains relief so narrow inlets between land corners survive.
 //!
 //! **The coarse lattice is global, not the region's.** Nodes are the texel centres of a cube map
 //! whose face-centre texel spans `max(spacing/4, texel)`, and upsampling is
@@ -640,6 +641,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
 
     fn sampler(&self) -> Sampler<'_, F> {
         Sampler {
+            sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
             lattices: &self.lattices,
@@ -699,7 +701,11 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 }
                 Phase::Boulders => {
                     if self.boulders_step(budget, &mut used_any) {
-                        self.phase = Phase::Mask;
+                        self.phase = if self.hydro.is_some_and(EraHydrology::has_coast_distances) {
+                            Phase::Done
+                        } else {
+                            Phase::Mask
+                        };
                     }
                 }
                 Phase::Mask => {
@@ -923,6 +929,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
     fn sampler(&self) -> Sampler<'_, F> {
         Sampler {
+            sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
             lattices: &self.lattices,
@@ -1192,6 +1199,9 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
     /// Distance to the coast (km) at a direction, bilinear from the apron's transform.
     fn coast_km_at(&self, dir: RenderDir) -> f32 {
+        if let Some(hydro) = self.hydro.filter(|h| h.has_coast_distances()) {
+            return hydro.coast_km(dir);
+        }
         let res = self.layers[1].res;
         let Some((x, z)) = self.basis.dir_to_local(dir) else {
             return COAST_UNKNOWN_KM;
@@ -1215,6 +1225,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
 /// What a texel reads, borrowed from a [`RegionPrep`] or a [`RegionGenerator`].
 struct Sampler<'s, F: CoarseField> {
+    sea_level_anomaly_m: f64,
     field: &'s F,
     spacing_m: f64,
     lattices: &'s [Lattice],
@@ -1240,25 +1251,25 @@ impl<F: CoarseField> Sampler<'_, F> {
     fn coarse_and_corners(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, [f64; 4]) {
         let lattice = &self.lattices[self.layers[kind.index()].lattice];
         let coarse = lattice.interp(self.field, dir);
-        let (north, east) = RegionFrame { center: dir }.north_east();
-        let off = self.spacing_m / 2.0 / EARTH_RADIUS_M;
-        let corner = |sx: f64, sz: f64| {
-            let d = RenderDir((dir.0 + (east * sx + north * sz) * off).normalize());
-            lattice.elevation(self.field, d)
-        };
-        // [north-east, north-west, south-east, south-west]
-        let corners = [
-            corner(1.0, 1.0),
-            corner(-1.0, 1.0),
-            corner(1.0, -1.0),
-            corner(-1.0, -1.0),
-        ];
+        let corners = self
+            .corner_dirs(dir)
+            .map(|d| lattice.elevation(self.field, d));
         (coarse, corners)
     }
 
-    /// The texel at a direction: its terrain ([`water`]'s `h0`, `h1` and carve) and its water.
-    fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
-        let dir = RenderDir(era_dir.0.normalize());
+    fn corner_dirs(&self, dir: RenderDir) -> [RenderDir; 4] {
+        let (north, east) = RegionFrame { center: dir }.north_east();
+        let off = self.spacing_m / (2.0 * EARTH_RADIUS_M);
+        [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)]
+            .map(|(x, z)| RenderDir((dir.0 + (east * x + north * z) * off).normalize()))
+    }
+
+    fn paleo_coast(&self) -> bool {
+        self.spacing_m == crate::worldgen::coarse::DEEP_SPACING_M
+            && self.hydro.is_some_and(|h| !h.data_lakes)
+    }
+
+    fn terrain(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, f64, bool) {
         let layer = self.layers[kind.index()];
         let (coarse, c) = self.coarse_and_corners(kind, dir);
         let s = self.spacing_m;
@@ -1266,9 +1277,36 @@ impl<F: CoarseField> Sampler<'_, F> {
         let gz = ((c[0] + c[1]) - (c[2] + c[3])) / (2.0 * s);
         let slope = gx.hypot(gz);
         let detail = self.blended_detail_m(dir, &coarse, slope, layer.octaves);
-        let h0 = coastline_clamp(coarse.elevation_m + detail, c);
+        let h0 = if self.paleo_coast() {
+            detail::paleo_height(coarse.elevation_m, detail, c)
+        } else {
+            coastline_clamp(coarse.elevation_m + detail, c)
+        };
         let h0 = if h0.is_finite() { h0 } else { -1.0 };
-        let below_sea = c.iter().any(|&x| x < 0.0);
+        let below_sea =
+            c.iter().any(|&x| x < 0.0) || (self.paleo_coast() && coarse.elevation_m < 0.0);
+        // Upsampling the deep DEM can move a mixed cell seaward. Check the
+        // original DEM before letting its detail raise an entirely offshore cell.
+        let h0 = if h0 >= 0.0
+            && below_sea
+            && coarse.kind != KeyKind::Geographic
+            && self
+                .corner_dirs(dir)
+                .into_iter()
+                .all(|d| self.field.sample_overview(d).elevation_m < 0.0)
+        {
+            -1.0
+        } else {
+            h0
+        };
+        (coarse, h0, below_sea)
+    }
+
+    /// The texel at a direction: its terrain and its water.
+    fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
+        let dir = RenderDir(era_dir.0.normalize());
+        let layer = self.layers[kind.index()];
+        let (coarse, h0, below_sea) = self.terrain(kind, dir);
         // The ground before any river's carve.
         let mut ground = h0;
         let mut carved = Carved {
@@ -1281,6 +1319,18 @@ impl<F: CoarseField> Sampler<'_, F> {
         };
         if let Some(hydro) = self.hydro {
             carved.lake = hydro.lake_tap(dir);
+            let correction = if hydro.data_lakes {
+                crate::hydrology::coastmask::water(dir, below_sea, || {
+                    self.field.coast_shift_m(dir, self.sea_level_anomaly_m)
+                })
+            } else {
+                None
+            };
+            carved.sea = correction.unwrap_or(below_sea)
+                && (water::ocean_near(hydro, dir)
+                    || (self.paleo_coast()
+                        && h0 < 0.0
+                        && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // The lake's dam where its reach ends: no water, and ground above its level.
             if let Some(lake) = carved
@@ -1294,13 +1344,27 @@ impl<F: CoarseField> Sampler<'_, F> {
             let (h, hit) = match &self.rivers[kind.index()] {
                 Some(rivers) => {
                     let t = rivers.texel(dir, h1, layer.texel_m);
-                    (t.h_m, t.hit)
+                    // A river can cross standing water other than its own outlet.
+                    // Keep the submerged lake or sea bed when grading the channel.
+                    let submerged = (carved.sea && h1 < 0.0)
+                        || carved.lake.is_some_and(|l| h1 < f64::from(l.level_m));
+                    (if submerged { h1.min(t.h_m) } else { t.h_m }, t.hit)
                 }
                 None => (h1, None),
             };
             carved.h = if h.is_finite() { h } else { -1.0 };
             carved.hit = hit;
-            carved.sea = below_sea && water::ocean_near(hydro, dir);
+            if carved.sea && correction == Some(true) {
+                // A wide river may also be a hole in the land polygon. Keep its
+                // carved channel through the estuary; lay down a shallow bed
+                // where only the mapped tidal water covers the sampled ground.
+                if hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0) {
+                    carved.sea = false;
+                } else {
+                    ground = ground.min(-0.25);
+                    carved.h = carved.h.min(ground);
+                }
+            }
         }
         let water = water::choose_water(
             carved.h as f32,

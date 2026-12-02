@@ -137,7 +137,10 @@ pub const SUBPOINT_M: f64 = 500.0;
 
 // Incision.
 
-pub const INCISION_WINDOW_M: f64 = 30_000.0;
+/// At the Andes reference reach a 30 km downstream pass bed still stands 160 m above
+/// the local floor. Two such windows let the bed reach the measured valley while retaining
+/// a finite upstream dependency and a non-increasing surface across confluences.
+pub const INCISION_WINDOW_M: f64 = 60_000.0;
 /// The water level below the bank, as a fraction of the channel depth.
 pub const LEVEL_BELOW_BED: f64 = 0.2;
 
@@ -218,3 +221,11 @@ pub const MAX_BOULDERS: u32 = 16_384;
 
 pub const HYDRO_CACHE_ERAS: usize = 2;
 pub const HYDRO_SETTLE_S: f64 = 0.5;
+
+/// Annual rainfall (mm) at which broad floodplain inundation starts and saturates.
+pub const FLOODPLAIN_RAIN_MM: [f64; 2] = [400.0, 1000.0];
+/// A one-metre drop per two kilometres leaves little sustained floodplain storage.
+pub const FLOODPLAIN_MAX_SLOPE: f64 = 0.0005;
+
+/// Maximum aridity increase in gross evaporation on channels and their floodplains.
+pub const CHANNEL_ARIDITY_GAIN: f64 = 0.25;

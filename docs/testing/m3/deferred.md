@@ -8,7 +8,7 @@ owner has to judge are also in `manual-checks.md`.
 - The ridge test in `chase.rs` is weak: a step ridge, asserting only `eye.y >= 2050`.
 - The fly's screen-size test is algebraic (the plan's wording); the windowed screenshots are the real check.
 - Four copies of `smoothstep` across `timefly_core`.
-- `chase_pose` returns NaN if `forward` is parallel to `up` (no guard).
+- Fixed the vertical-heading case. The chase now picks a deterministic tangent when forward and up are parallel.
 - No const-asserts on the ordering of the altitude constants.
 
 ## Task 2 (globe flight)
@@ -32,7 +32,7 @@ owner has to judge are also in `manual-checks.md`.
 ## Task 4 (globe flight replaces the orbit camera)
 - At 250 Ma a staircase of ocean between plate pieces is visible from 1,250 to 2,500 km (deep globe plate resolution): flagged to the owner (manual check 2).
 - `DiagnosticsContext` is written every frame (guard with `!=`).
-- `f64::clamp` can panic on NaN or inverted bounds (`chase.rs:139`, `globe_flight.rs:270`).
+- The globe chase bounds now handle non-finite and out-of-range altitudes before both offset clamps.
 - No glide reset on the `CentreGlobe` leave teleport (Task 7 replaced that path).
 - Scroll is linear per frame: a big flick drops the fly to the floor.
 - The pose and altitude write block is duplicated between `apply_globe_flight` and `apply_fly`.
@@ -41,7 +41,7 @@ owner has to judge are also in `manual-checks.md`.
 - The fly may read dark at high latitude under the low globe sun (unconfirmed; manual check 4).
 
 ## Task 5 (the cloud effect)
-- `update_cloud` uses `density.0` unclamped (`cloud.rs:351`; `pin_cloud` writes it directly).
+- The cloud material now caps direct density writes at full opacity.
 - ~~The warm-up `CloudParams` has `state.y = 0`, a divide by zero in the clip depth (`warmup.rs:295`, harmless).~~ Fixed in the final review's wave (`691cf00`).
 - The cloud material is rewritten every frame while visible (`cloud.rs:419`).
 - The "no overlay" test counts a name string (`navigate/tests.rs:1013`).
@@ -66,7 +66,7 @@ owner has to judge are also in `manual-checks.md`.
 
 ## Task 9 (the region hop)
 - ~~`velocity_at_edges` treats about 1e-8 of float noise as intent (`hop.rs:108`: add a ±1 m/s deadband).~~ Fixed in the final review's wave (`98fef80`).
-- The landing gate accepts a carry exactly on the neighbour's side edge (`phase.rs:1110`: add a margin against back-to-back hops).
+- The landing gate requires one metre of clearance on both axes in the neighbour.
 - The hop property test never presses `Backspace`, moves the slider or changes `region_state` (covered by named tests).
 - ~~The fallback notice can't show for a neighbour that fell back.~~ Fixed in the final review's wave (`e9f9ec3`).
 - The region bench's `flying()` counts a preloading hop.
@@ -82,8 +82,7 @@ owner has to judge are also in `manual-checks.md`.
   is gone and `state.z` carries the tilt-shift again. Nothing remains.
 
 ## Hop memory and the journey route set
-- The last lattice chunk is always 512 KiB, and wasm linear memory never shrinks: size the final
-  chunk exactly.
+- The wasm lattice allocates its final chunk at the remaining node count. Native allocations retain a fixed chunk size for reuse across hops.
 - **Accepted (ruling, not a defect):** the chunked lattice's double indirection makes region
   generation about 3–5% slower (the rows read nodes through a chunk index); the plan's Task 11
   ruling on hop memory accepts it for the reuse it buys. See `performance.md`, "Hop memory".
@@ -97,8 +96,7 @@ owner has to judge are also in `manual-checks.md`.
   so the test's Alps leg starts elsewhere, over ground that falls away by more than 100 m (the
   test's own comment; the reading itself was not recorded). The lift is still checked to reach
   `HOP_ALTITUDE_M` and to start under it.
-- No headless test of the age change between journeys, of the route checks' aggregation, or of
-  an empty `JourneyBenchConfig::journeys` (which panics).
+- An empty journey order now ends with a failed benchmark report, covered headlessly. The age change between journeys and route-check aggregation still need headless coverage.
 - `bench/journey/mod.rs` is about 1,890 lines: split the routes into `journey/routes.rs`.
 
 ## Final review

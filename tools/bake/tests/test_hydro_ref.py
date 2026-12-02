@@ -279,7 +279,8 @@ def test_an_endorheic_lake_seeds_routing_and_is_terminal():
     assert float(acc.q[rim]) == 5.0
 
 
-def test_a_bed_fragment_joins_its_table_lake():
+@pytest.mark.parametrize("surface", [3.0, 15.0])
+def test_a_bed_fragment_joins_its_table_lake(surface):
     # Task 11f, mirroring lakes.rs's a_bed_fragment_joins_an_endorheic_lake_which_stays_terminal:
     # a mapped lake baked at the bed (3 m) beside the endorheic lake's footprint joins it.
     g, e = _deep_bowl()
@@ -295,7 +296,7 @@ def test_a_bed_fragment_joins_its_table_lake():
 
     _, plain = run({})
     (before,) = plain.lakes
-    r, acc = run({slope: (1, 3.0)})
+    r, acc = run({slope: (1, surface)})
     # The hazard: the slope is off the lake's basin and footprint, its surface far below.
     assert r.basin_of[slope] == hydro_ref.NO_BASIN and slope not in before.footprint
     (lake,) = acc.lakes
@@ -345,3 +346,57 @@ def test_a_gorge_lets_a_river_through_a_ridge():
     assert east == 0
     east, total = east_share([gorge])
     assert east >= 1
+
+def test_channel_loss_is_limited_by_flow_and_floodplain_area():
+    from timefly_bake.hydro_ref import SECONDS_PER_YEAR, _withdraw, reach_loss_m3s
+
+    expected = 3e6 * 1.2 / SECONDS_PER_YEAR
+    assert reach_loss_m3s(400.0, 10000.0, 0.0, 3e6, 1200.0, 1000.0, 30.0) == pytest.approx(expected)
+    q = np.array([45.0, 0.0], dtype=np.float32)
+    assert _withdraw(q, 0, 1, lambda v, to, flow: 60.0) == 45.0
+    assert q[0] == 0.0
+
+
+def test_channel_aridity_matches_dry_humid_and_zero_pet_limits():
+    precip = np.array([0, 1000, 1600, 2500, 0], dtype=np.float32)
+    temp = np.array([30, 30, 30, 30, -20], dtype=np.float32)
+    np.testing.assert_array_equal(
+        hydro_ref.channel_net_evaporation_mm(TABLE, precip, temp),
+        [2750, 1406.25, 600, 0, 50],
+    )
+
+
+def test_tropical_runoff_matches_the_game_across_both_tropics():
+    latitude = np.array([-23.44, -16.72, 0.0, 10.0, 23.44])
+    p = np.full(5, 1350.0)
+    t = np.full(5, 25.0)
+    n = np.array([2.0, 4.0, 6.0, 6.0, 2.0])
+    expected = p * (1.0 - 2.0 ** (-1.0 / n))
+    np.testing.assert_allclose(hydro_ref.runoff_mm(TABLE, p, t, latitude), expected, rtol=1e-6)
+
+
+def test_delta_shares_pay_loss_once_and_gain_water_on_each_arm():
+    g = hydro_ref.GridGraph(2, 3, 1000.0)
+    # Head 0 sends 25% to 3. Both chains have a tributary gain before the sea.
+    receivers = [1, 2, None, 4, 5, None]
+    ocean = [False, False, True, False, False, True]
+    encoded = [
+        hydro_ref.RECEIVER_NONE if t is None else g.neighbours(i).index(t)
+        for i, t in enumerate(receivers)
+    ]
+    r = hydro_ref.Routed(
+        [0.0] * 6, ocean, [0.0] * 6, encoded, [1, 4, 3, 0], [], [hydro_ref.NO_BASIN] * 6
+    )
+    acc = hydro_ref.resolve_lakes(
+        g,
+        r,
+        lambda v, a: [110, 8, 0, 5, 7, 0][v],
+        lambda *args: 0,
+        mapped={},
+        forks={0: [(3, 0.25)]},
+        loss=lambda v, to, q: 10 if v == 0 else 2,
+    )
+    assert list(acc.q) == [100, 81, 0, 28, 33, 0]
+    assert acc.evaporated_m3s == 16
+    assert acc.area_km2[1] == 1.75
+    assert acc.area_km2[4] == 2.25

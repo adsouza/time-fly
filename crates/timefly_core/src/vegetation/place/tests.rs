@@ -341,6 +341,107 @@ proptest! {
     }
 }
 
+/// Compare the same forest cells with and without a straight 40 m river.
+#[test]
+fn trees_leave_height_dependent_clearance_at_both_river_banks() {
+    let wet = field_of(modern_water_grid());
+    let mut dry_grid = water_grid(YearsBp(0.0));
+    for f in [&mut dry_grid.inner, &mut dry_grid.apron] {
+        f.river_mut()
+            .fill(crate::worldgen::generate::water::RIVER_NONE);
+        f.water_level_m_mut().fill(0.0);
+    }
+    let dry = field_of(&dry_grid);
+    let (mut excluded, mut beyond) = ([0; 2], [0; 2]);
+    for row in 0..4 {
+        let t = tile(-10_128.0, f64::from(row) * 256.0, SizeClass::Tree);
+        let trees: std::collections::HashSet<_> = place_tile(&wet, SizeClass::Tree, t)
+            .into_iter()
+            .map(|p| p.seed)
+            .collect();
+        for p in place_tile(&dry, SizeClass::Tree, t) {
+            let offset = p.local_m.x + 10_000.0;
+            // The packed ribbon and offset round to f16 before interpolation.
+            let bank_distance =
+                -f64::from(blended_water(modern_water_grid(), p.local_m.x, p.local_m.z).ribbon_m);
+            assert!((bank_distance - (offset.abs() - 20.0)).abs() < 1.0);
+            if bank_distance < 0.0 {
+                continue;
+            }
+            let side = usize::from(offset > 0.0);
+            if bank_distance <= 2.0 + 0.5 * f64::from(p.height_m) {
+                assert!(
+                    !trees.contains(&p.seed),
+                    "tree at {bank_distance} m from bank"
+                );
+                excluded[side] += 1;
+            } else {
+                assert!(
+                    trees.contains(&p.seed),
+                    "missing tree {bank_distance} m inland"
+                );
+                beyond[side] += 1;
+            }
+        }
+    }
+    assert!(excluded.into_iter().all(|n| n > 0), "{excluded:?}");
+    assert!(beyond.into_iter().all(|n| n > 0), "{beyond:?}");
+}
+
+/// Far crowns and full trees share positions, species, height and bank clearances.
+#[test]
+fn canopy_samples_real_trees_across_tiles_and_the_river() {
+    let grid = modern_water_grid();
+    let field = field_of(grid);
+    let rect = TileRect {
+        min_m: [-10_256.0, -256.0],
+        size_m: 512.0,
+    };
+    let sample = |tile| {
+        let mut work = TilePlacer::canopy(&field, tile);
+        while !work.step(&field, 7) {}
+        work.finish()
+    };
+    let crowns = sample(rect);
+    assert!(crowns.len() > 20);
+    // A coarse group owns its sampled tree cells just across the coarse tile's edge.
+    let near = place_tile(
+        &field,
+        SizeClass::Tree,
+        TileRect {
+            min_m: [-10_336.0, -336.0],
+            size_m: 672.0,
+        },
+    );
+    let near: HashMap<_, _> = near
+        .into_iter()
+        .map(|p| (p.local_m.to_array().map(f64::to_bits), p))
+        .collect();
+    let mut parts = HashMap::new();
+    for x in [0., 256.] {
+        for z in [0., 256.] {
+            for p in sample(TileRect {
+                min_m: [rect.min_m[0] + x, rect.min_m[1] + z],
+                size_m: 256.,
+            }) {
+                assert!(
+                    parts
+                        .insert(p.local_m.to_array().map(f64::to_bits), p)
+                        .is_none()
+                );
+            }
+        }
+    }
+    assert_eq!(parts.len(), crowns.len());
+    for p in crowns {
+        let key = p.local_m.to_array().map(f64::to_bits);
+        assert_eq!(near.get(&key), Some(&p));
+        assert_eq!(parts.get(&key), Some(&p));
+        let bank = -(blended_water(grid, p.local_m.x, p.local_m.z).ribbon_m);
+        assert!(bank > 2.0 + 0.5 * p.height_m);
+    }
+}
+
 /// The rule is engaged: tiles straddling the shore and the river hold cells in drawn water,
 /// which grow nothing, and plants within a few metres of it.
 #[test]
@@ -586,6 +687,28 @@ fn overlapping_regions_grow_the_same_plants() {
         .map(|k| river_z - 3_000.0 + 0.5 * f64::from(k))
         .find(|&z| in_drawn_water(&ga, 50_128.0, z))
         .expect("the river crosses x = 50 km");
+    // At this latitude the projected texel centres differ. Compare the location
+    // of the dry bank's half-height transition to within one 293 m inner texel.
+    let edge = |grid: &RegionGrid, basis: &crate::worldgen::frame::FrameBasis| {
+        let read = |z: f64| {
+            let (x, z) = basis
+                .dir_to_local(fa.basis.local_to_dir(50_128.0, z))
+                .unwrap();
+            blended_byte(grid, x, z, |field, i| field.ecology()[i][ECOLOGY_RIPARIAN])
+        };
+        let peak = (0..81)
+            .map(|k| read(bank_z - 2_000.0 + 50.0 * f64::from(k)))
+            .fold(0.0f32, f32::max);
+        assert!(peak > 0.1);
+        (0..81)
+            .map(|k| bank_z - 2_000.0 + 50.0 * f64::from(k))
+            .find(|&z| read(z) >= peak / 2.0)
+            .unwrap()
+    };
+    assert!(
+        (edge(&ga, &fa.basis) - edge(&gb, &fb.basis)).abs()
+            <= ga.inner.size_m / f64::from(ga.inner.res() - 1)
+    );
     let (mut cells, mut differ, mut grown, mut sloped, mut wet) = (0, 0, 0, 0, 0);
     for class in PLANT_CLASSES {
         // The shared square, by A's coordinates, over the river's bank and its riparian band;

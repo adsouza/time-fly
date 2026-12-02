@@ -92,6 +92,21 @@ proptest! {
 }
 
 #[test]
+fn paleo_trough_survives_between_land_corners() {
+    // One outer corner crosses zero while the bed at the centre stays deep.
+    for edge in [-0.01, 0.0, 0.01] {
+        assert_eq!(
+            detail::paleo_height(-150.0, -20.0, [edge, 27.0, 4.0, 2.0]),
+            -170.0
+        );
+    }
+    assert!(detail::paleo_height(4.0, -20.0, [3.0; 4]) > 0.0);
+    assert!(detail::paleo_height(-4.0, 20.0, [-3.0; 4]) < 0.0);
+    assert_eq!(detail::paleo_height(4.0, 20.0, [3.0; 4]), 24.0);
+    assert_eq!(detail::paleo_height(-4.0, -20.0, [-3.0; 4]), -24.0);
+}
+
+#[test]
 fn detail_never_lifts_open_ocean() {
     // Deep-time spacing gives the most octaves and the biggest amplitude.
     for depth in [-2.0, -60.0, -4000.0] {
@@ -1172,7 +1187,9 @@ fn lattice_nodes_live_in_allocations_of_one_size() {
         let sizes = g.node_allocation_bytes();
         assert!(!sizes.is_empty());
         assert!(
-            sizes.iter().all(|&s| s == chunk),
+            sizes
+                .iter()
+                .all(|&s| s == chunk || (cfg!(target_arch = "wasm32") && (1..chunk).contains(&s))),
             "{spacing_m} m: node allocations {sizes:?}, want all {chunk}"
         );
     }
@@ -1180,10 +1197,21 @@ fn lattice_nodes_live_in_allocations_of_one_size() {
     let mut store = lattice::NodeStore::default();
     let n = 2 * lattice::NODE_CHUNK + 5;
     for i in 0..n {
-        store.push(lattice::PackedNode::test_node(i as f32));
+        store.push(lattice::PackedNode::test_node(i as f32), n);
     }
     assert_eq!(store.len(), n);
-    assert_eq!(store.allocation_bytes().collect::<Vec<_>>(), vec![chunk; 3]);
+    assert_eq!(
+        store.allocation_bytes().collect::<Vec<_>>(),
+        vec![
+            chunk,
+            chunk,
+            if cfg!(target_arch = "wasm32") {
+                5 * std::mem::size_of::<lattice::PackedNode>()
+            } else {
+                chunk
+            }
+        ]
+    );
     for i in [0, 1, lattice::NODE_CHUNK - 1, lattice::NODE_CHUNK, n - 1] {
         assert_eq!(store.get(i).map(|p| p.elevation_m), Some(i as f32));
         assert_eq!(store[i].elevation_m, i as f32);
@@ -1410,6 +1438,33 @@ mod water {
         let source = PassTerrain(f);
         while !prep.step(&source, &climate, &table, 1 << 20) {}
         prep.finish()
+    }
+
+    #[test]
+    fn deep_biomes_read_the_same_continental_coast_in_overlapping_regions() {
+        let a = dir(0.0, 0.0);
+        let frame = RegionFrame { center: a };
+        let terrain = |d: RenderDir| d.0.x * 4000.0;
+        let hydro = pass_over(40, terrain);
+        let field = FnField {
+            f: terrain,
+            spacing_m: 111_000.0,
+            koppen: None,
+        };
+        let b = frame.local_to_dir(100_000.0, 0.0);
+        let left = RegionGenerator::new(spec_at(a, 100.0, 33, 17), &field, Some(&hydro));
+        let right = RegionGenerator::new(spec_at(b, 100.0, 33, 17), &field, Some(&hydro));
+        let mut span = Vec::new();
+        for k in 0..20 {
+            let p = frame.local_to_dir(5_000.0 * f64::from(k), 0.0);
+            let coast = left.coast_km_at(p);
+            assert_eq!(coast, right.coast_km_at(p));
+            span.push(coast);
+        }
+        assert!(
+            span.last().unwrap() - span.first().unwrap() > 5.0,
+            "{span:?}"
+        );
     }
 
     /// A wet continent around `centre` (Task 5's fixture, on any axis): a 1,800 m cone 0.45 rad
@@ -2693,8 +2748,8 @@ mod water {
     #[test]
     fn a_river_draws_no_water_over_the_open_sea() {
         // The 3 Ma Panama bug shots: on a coarse lattice (n = 180, about 55 km) a river's
-        // ocean node lies tens of km offshore, and its bed only reaches 0 m there, so between
-        // the drawn coast and that node its level stands above the sea over deep sea floor.
+        // ocean node lies tens of km offshore, so a bed lerped all the way to that node
+        // would remain perched above the drawn coast.
         // A wet coastal plain 2° north of the equator, sloping 4e-4 south to a straight coast,
         // folded into a broad V (2e-3) so one large river runs down its axis into a sea floor
         // falling 2% offshore.
@@ -2717,15 +2772,20 @@ mod water {
         };
         let spec = spec_at(coast, 0.0, 513, 129);
         let g = RegionGenerator::new(spec, &field, Some(&hydro));
-        // The hazard: refined river water standing above the sea over sea floor.
+        // The fixture extends well offshore. Refined levels have reached sea level there.
         let rivers = g.rivers(FieldKind::Inner).expect("a pass");
         let over_sea = rivers
             .sub_segments()
-            .filter(|(a, _)| a.coarse_m < -20.0 && a.level_m > 0.5)
+            .filter(|(a, _)| a.coarse_m < -20.0)
             .count();
         assert!(
             over_sea > 5,
-            "{over_sea} sub-points stand above the sea over its floor"
+            "only {over_sea} sub-points over the deep sea floor"
+        );
+        assert!(
+            rivers
+                .sub_segments()
+                .all(|(a, _)| a.coarse_m >= -20.0 || a.level_m <= 0.0)
         );
         let deepest = rivers
             .sub_segments()
@@ -2956,6 +3016,17 @@ mod water {
         };
         // Centred on the cell between the coastal row and the basin.
         let mid = RenderDir((lattice.dir(row_node(-1)).0 + lattice.dir(basin).0).normalize());
+        // A submerged channel here can connect to the marine cells, but the
+        // measured coastal ridge separates this basin from them.
+        assert!(!hydro.ocean_tap(mid));
+        assert!(crate::worldgen::generate::water::submerged_inlet(
+            &hydro,
+            mid,
+            |_| -2.0
+        ));
+        assert!(!crate::worldgen::generate::water::submerged_inlet(
+            &hydro, mid, land
+        ));
         let spec = spec_at(mid, 0.0, 129, 513);
         let grid = RegionGenerator::new(spec, &field, Some(&hydro)).finish();
         let bare = RegionGenerator::new(spec, &field, None).finish();

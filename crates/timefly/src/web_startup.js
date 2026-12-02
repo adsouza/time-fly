@@ -21,7 +21,13 @@ export function waitForStartupPaint() {
 }
 
 export function handoffStartup() {
-    globalThis.timeFlyStartup?.handoff();
+    const startup = globalThis.timeFlyStartup;
+    if (startup?.globeLoading) startup.globeLoading();
+    else startup?.handoff();
+}
+
+export function updateGlobeStartup(message, loaded, total) {
+    globalThis.timeFlyStartup?.globeStatus?.(message, loaded, total);
 }
 
 export function stopStartup() {

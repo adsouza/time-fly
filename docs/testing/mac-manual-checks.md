@@ -1,5 +1,7 @@
 # Manual checks on the Mac
 
+For the final pre-M5 build, start with the [three owner sessions](pre-m5.md).
+
 Checks that need a person at the screen: native dialogs, clicks, Finder. Everything else is in
 `cargo test -p timefly` (unit tests and `tests/crash_flow.rs`).
 
@@ -23,9 +25,7 @@ at the end of M2. Still open, and why:
   carry unreliable deltas (drags came out inverted), so drag direction and feel need a real mouse
   or trackpad.
 - **7, zoom limits:** zooming out stops at a small, clear globe. Zooming in stopped at 1.15 Earth
-  radii, where the globe overfills the 45° view (only terrain is visible). The owner chose to
-  raise the limit: it is now 2.74 radii (the globe spans 95% of the view's height), so
-  recheck this box.
+  radii, where the globe overfills the 45° view (only terrain is visible). M3 later replaced that orbit limit with continuous flight.
 
 Found along the way:
 
@@ -111,15 +111,12 @@ it feels with a real mouse and keyboard. Run `cargo run --release -p timefly`.
       run, then rename it back) the overlay shows "Time Fly could not show the globe." and the
       reason, instead of loading forever.
 
-### 7. Orbit camera
+### 7. Globe flight
 
-- [ ] Dragging on the globe turns it: the surface follows the pointer left/right and up/down,
-      and stops short of the poles (no flip at the top or bottom).
-- [x] Dragging that starts on the slider moves the slider, not the globe.
-- [ ] Scrolling zooms in until the globe nearly fills the window (2.74 Earth radii) and no
-      further; scrolling out stops with the globe small but clearly visible (6 radii).
-- [ ] The globe never jitters or lags behind the drag while scrubbing through 26-30 ka (the
-      bridge crossfade), i.e. both halves of the crossfade move together.
+- [ ] Drag to turn the dragonfly and tilt the view. Through the 26–30 ka crossfade, both
+      terrain layers move together. Starting a drag on the slider scrubs time.
+- [ ] Scroll down to descend into the cloud and scroll up to climb. Check polar flight
+      and the framing at maximum height with the M3 flight checks.
 
 ### 8. Time slider and keys
 
@@ -151,54 +148,18 @@ it feels with a real mouse and keyboard. Run `cargo run --release -p timefly`.
 
 Run the game normally (`cargo run -p timefly`, or the release build). Wait for the globe.
 
-### 11. Enter and leave
+### 11–12. Entering, flying, crossing an edge and leaving
 
-- [ ] Double-click a continent on the globe. The slider snaps to the nearest snapshot (from
-      30 ka it lands on 21 ka, not 50 ka), the globe eases in toward the spot, and within a few
-      seconds the view fades through a pale haze into the region: about 8 km up, looking north
-      and a little down, the place you clicked in the middle.
-- [ ] A slow double-click (more than about a third of a second between the clicks) or one
-      where the pointer moves between the clicks does not enter a region.
-- [ ] `Shift` + `↑` / `↓` step the cruise throttle and `Option` + `↑` / `↓` (`Ctrl` on Windows
-      and Linux) the climb throttle; the fly keeps its speed with no key held (forward follows the
-      view), dragging looks around, `Space` stops both. Higher up the camera moves faster.
-      (The full list is section 12 of `docs/testing/m4/manual-checks.md`.)
-- [ ] `←` / `→` turn left and right, `↑` / `↓` alone tilt the view, and with `Shift` held
-      `←` / `→` fly sideways instead of turning.
-- [ ] The top cruise (4x) and the full descent (-4x) are four times the plain speed. The descent
-      lands on the ground or a boulder without going through it. Held through a hop's return (the
-      cloud clearing after crossing a region's edge), it drops straight down past the return's
-      ease.
-- [ ] Without the keys, a hop's return from high in the cloud eases down to the height you
-      were flying at within about five seconds, slowing as it arrives.
-- [ ] Fly low at the top cruise (`Shift` + `↑` to 4x) over mountains and over the sea: the camera never goes
-      into the ground or under the sea surface, and never jumps through a ridge.
-- [ ] Climbing slows near 60 km and stops there.
-- [ ] Scrolling and dragging do not turn the (hidden) globe while in the region: after leaving,
-      the globe is where the region was, not somewhere the mouse took it.
-- [ ] `Backspace` fades back to the globe, centred on the region, at the closest zoom. Dragging and
-      scrolling the globe work again at once.
-
-### 12. Leaving at the edge
-
-- [ ] Fly straight out (east, say) at the top cruise. Past the region's edge (150 km out) the
-      camera is pushed back: it slows and settles a little way out instead of flying on.
-- [ ] Press `Backspace` out there: the globe comes back centred on the region (not on where
-      the camera drifted).
-
-### 12b. The region bench's stops
-
-- [ ] `--region-bench` (native) or `?region-bench` (web) visits, in order: Pangaea interior
-      (250 Ma), Red Sea (present), Himalayas (present), Sundaland (21 ka), Japan (1 Ma), Beringia (21 ka), an 8 s
-      globe pan to the Rockies ice margin (21 ka), Panama (3 Ma); then ten Himalaya re-entries
-      (rulings R24–R26, R30). Each block ends `result: PASS`; the Rockies block has the pan's line.
-      A failed gate ends the run after that region's block, with a `stopped early` line in the
-      summary. Add `--keep-going` (web `&keep-going`) to fly every stop anyway.
+- [ ] Descend through the cloud into a region. At full cruise, skim a ridge and cross water.
+      Full descent stops at the ground or on a boulder. The camera stays above the surface.
+- [ ] Cross an edge at cruise. The neighbour comes into view as the cloud clears and the fly
+      eases back to its previous height. Try full descent on the return and check it responds.
+- [ ] Use `Backspace` to climb back to the globe. The location and heading match.
+      The native and Chrome sessions cover the region bench and its memory cycles.
 
 ### 13. A snapshot change keeps the place
 
-- [ ] Enter the Alps at 10 ka (double-click 46.5° N, 10° E with the slider at 10,000 years ago,
-      or launch with `--region=46.5,10,10000`). Fly to a recognisable valley or peak.
+- [ ] Enter the Alps at 10 ka with `--region=46.5,10,10000`. Fly to a recognisable valley or peak.
 - [ ] Press `[`: the view fades out, holds while the region regenerates, and fades back in at
       21 ka over the same place (the same ridges and valleys), at about the same height above
       the ground, facing the same way.

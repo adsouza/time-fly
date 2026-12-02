@@ -18,6 +18,7 @@
 //! [`PlantPlugin`] is all of it; [`add_headless_plant_systems`] the same without the renderer,
 //! for tests that set [`tiles::PlantView`] themselves.
 
+mod canopy;
 pub mod material;
 pub mod meshes;
 pub mod obstacles;
@@ -40,6 +41,7 @@ pub struct PlantPlugin;
 impl Plugin for PlantPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(PlantMaterialPlugin);
+        canopy::add_systems(app);
         tiles::add_plant_tile_systems(app);
         obstacles::add_obstacle_systems(app);
         app.add_systems(

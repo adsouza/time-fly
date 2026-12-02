@@ -131,8 +131,12 @@ pub fn region_place(fly: &FlyState, spec: &RegionSpec) -> Place {
 /// Appends the readout for `place` to `out`: `22.87° N  71.42° E`, labelled ` (then)` in a
 /// past era's frame.
 pub fn write_readout(out: &mut String, place: &Place) {
+    write_frame_readout(out, place, place.in_a_past_frame());
+}
+
+fn write_frame_readout(out: &mut String, place: &Place, past: bool) {
     write_lat_lon(out, place.lat_deg, place.lon_deg, READOUT_DECIMALS);
-    if place.in_a_past_frame() {
+    if past {
         out.push_str(THEN_LABEL);
     }
 }
@@ -302,6 +306,7 @@ pub(crate) fn update_fly_place(
 fn update_readout(
     place: Res<FlyPlace>,
     time: Res<Time<Real>>,
+    globe: Option<Res<crate::data::GlobeData>>,
     mut next_refresh: Local<Duration>,
     mut scratch: Local<String>,
     mut readout: Single<(&mut Text, &mut Visibility), With<PositionText>>,
@@ -317,7 +322,11 @@ fn update_readout(
         return;
     };
     scratch.clear();
-    write_readout(&mut scratch, &place);
+    let past = globe.as_ref().map_or_else(
+        || place.in_a_past_frame(),
+        |g| YearsBp(place.era_years).myr() > g.timeline.bridge_myr().0,
+    );
+    write_frame_readout(&mut scratch, &place, past);
     set_text(text, &scratch);
     visibility.set_if_neq(Visibility::Visible);
 }

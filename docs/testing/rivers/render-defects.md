@@ -20,7 +20,7 @@ frame is tied to texel values. Images are in `defects/`.
 | B | Phoenix: dotted dark lines beside the river; Andes: dark-blue slivers beside the river | Dry `RIVER_NONE` taps leak a +1,000 m ribbon into a perched river's footprint edge | No (rivers milestone) | **Fixed**, tests RED → GREEN, renders before/after |
 | C | Phoenix: river breaks at a hook beside a dark pit; Sichuan: near-black pit | The course runs 3–6 km off its valley, past the corridor's reach; the bed forces a 400 m slot through the plateau, which the coarse mesh hides from afar | No (rivers milestone) | **Fixed**: deep-cut segments rerouted by least-cost path; tests, reality check, renders |
 | D | Kanto: tan bands along rivers and coast | The beach rule paints all land under ~9 m, not the coast | Yes (M2 rule, unchanged) | **Fixed**: the shore flag needs the sea; tests, render |
-| E | Kanto: small blocky lakes in the bands | Sea-level water in the Tone lowlands decided per hydro tap / lake-map cell | Mixed (DEM-sign rule) | Diagnosed; known follow-up |
+| E | Kanto: small blocky lakes in the bands | Sea-level water in the Tone lowlands decided per hydro tap / lake-map cell | Mixed (DEM-sign rule) | Surveyed coastline applied in the modern-terrain pass and renderer; see the coastal comparisons below |
 | F | Phoenix: teal blocky patches at the horizon | Mogollon Rim forest canopy colour on 1.85 km Köppen cells | Yes | Confirmed not water |
 | H | Panama 3 Ma (2026-11-28 shots): rows of brown dashes on the sea beyond river mouths | River levels above the sea past the coast (offshore ocean node); the yield rule keeps only texels the centreline passes near | No (rivers milestone) | **Fixed**: past the coast the sea takes the river; tests RED → GREEN, renders |
 | G | Slow rivers read maroon from altitude | `RIVER_SILTY` is a fixed brown, sRGB (0.36, 0.30, 0.20) | No (design choice) | Owner's call |
@@ -201,10 +201,20 @@ keeps its pre-rivers goldens by hashing the shore bit as M3 set it, and asserts 
 M3's band where a coastline corner is below sea level and clear elsewhere (with texels of the
 second kind present). All 398 `timefly_core` tests pass; clippy is clean.
 
-Side note: the manifest's sea-level curve reads +8.96 m at 76 years and +7.72 m at 1 ka (0 at
-5 ka, −5.38 m at 7 ka). It does not move today's heights (the recent field is ETOPO plus the
-ICE-6G change, exactly ETOPO at 0 ka), only the snowline and the zonal-biome fallback, but a sea
-9 m above today's at the present looks wrong.
+### Why the sea-level curve starts at +8.96 m
+
+The first two rows of the archived Spratt & Lisiecki long-PC1 reconstruction give +8.96 m
+at 0 calendar ka BP and +7.72 m at 1 ka BP. The reported 95% interval for the first value is
+−1.21 to +20.38 m. It is an estimate from a stack of proxy records calibrated over the Holocene
+and the Last Glacial Maximum. The authors did not constrain its individual 1950 estimate to
+zero. [NOAA source data and column definitions](https://www.ncei.noaa.gov/pub/data/paleo/contributions_by_author/spratt2016/spratt2016-noaa.txt)
+
+The bake copies that column and converts years before 1950 to years before the game's 2026
+epoch. The live manifest has `[0.000076, 8.96]` and `[0.001076, 7.72]`. The timeline holds
+the first value up to its first knot. The recent terrain samples ETOPO plus the ICE-6G change,
+which is zero at present. For the present-day coastline mask, match land polygons to the
+modern ETOPO datum (0 m). Subtracting the proxy's first value from every knot would also move
+the calibrated glacial lowstand.
 
 ## E. Kanto's blocky lakes
 
@@ -281,3 +291,140 @@ Sri Lanka's short, broken rivers and the missing Mahaweli (a hydrology question:
 threshold or the lattice route), the Volga's single channel (the model draws one course per
 river; a delta needs distributaries), Baikal's west-shore tan patches, Mega-Chad's speckled shore,
 and the Andes valley's straight east–west terraces.
+
+## Wave A investigation, 2026-12-01
+
+These are 1280 × 720 offscreen Metal captures from `region_tour high`, looking
+45° down, with full noise and 1.0 render scale pinned. Each pair has the
+`59d602e` baseline above and the wave A candidate below. Camera coordinates and
+heights are given so the same views can be repeated. Water animation and plant
+wind are live in the captures.
+
+| Region and pose | What the pair shows |
+|---|---|
+| [Andes](defects/wave-a-andes.jpg), −15.6°, −68.7°, 4,000 m | The outer shoulder is softer after the lift fades across the valley. Straight inner edges remain. |
+| [Indus tributary](defects/wave-a-indus.jpg), 32.5735°, 75.8714°, 150 m | The narrow river is continuous at the rapids. The change to the trailing foam is subtle at this height. This view does not establish a fix for kinks at other bends. |
+| [Sichuan](defects/wave-a-sichuan.jpg), 31°, 103.6°, 6,000 m | The lighter silt is the sitting 1 candidate. Compare the slower reaches on the plain. |
+| [Phoenix](defects/wave-a-phoenix.jpg), 33.833°, −111.864°, 38,724 m | The Verde still turns sharply. Tracking the previous corridor minimum does not round the turn in this view. |
+| [Panama](defects/wave-a-panama.jpg), 9.035°, −79.252°, 5,700 m, 3 Ma | The coastal reach now descends before the offshore lattice node. The shore continues to the sea without a line of offshore river dashes. |
+
+**Andes height probe.** Repeating the same view with `--no-rivers` removes the
+terraces. A second run dumped the inner field at 293 m spacing with and without
+the hydrology pass. In the candidate at row 487, column 511, the field stores a
+water level of 1,843 m over ground at 1,690 m. Just east, column 512 stands at
+1,832 m against 1,688 m in the bare field. At row 499, column 495 the bank stands
+at 2,112 m against 1,899 m without the pass. Grading the outer half of the bank
+removes the sudden cutoff in bank lift there. Correcting the underlying perched
+water would change levels along the mountain reach and is an owner decision.
+
+**Panama height probe.** In the original 3 Ma region and seed, the refined courses
+of rivers 5941 and 5942 no longer stand above water over negative coarse floor.
+The remaining positive sample in the diagnostic is the zero-width head of river
+5972 at its first sub-point. The dump found zero drawn river texels over sea
+floor. The synthetic coastal fixture still draws river texels adjacent to the sea.
+
+**Parallel courses.** The reality check now reports adjacent starts of major
+channels that remain neighbours and point within about 45° of each other for
+three steps, with distinct nodes on both paths. At the 10,000 km² drainage-area
+threshold it found two pairs in the Indus box (34.45°, 70.48° and 33.54°,
+80.48°) and 36 in the Amazon. Consecutive starts can be part of the same reach.
+These are locations to inspect against the reference. The geometry alone
+cannot distinguish a real pair of valleys from a routing error.
+
+**Reality check.** The Indus scored 82.7% within 10 km with 74/84 links matched.
+Its every-link bar still fails. The Amazon scored 91.7% within 25 km and passed.
+The Indus coverage work follows in wave B1.
+
+### Andes after lowering the mountain reach
+
+The 30 km incision window was the limiting factor. At the refined river point
+nearest row 487, column 511, the sampled valley floor was 1,688 m. The pass bed
+30 km downstream was still 1,848 m and kept the water above the floor. A 60 km
+window preserves the same downstream constraint and overlapping-region agreement.
+At the original texel, the resulting water level fell from 1,843 m to 1,685 m.
+At row 499, column 495 the former 2,112 m bank is now 1,888 m, within 11 m of
+the 1,899 m uncarved terrain. The straight, shadowed terraces across the near
+valley are gone in the repeated 4,000 m view.
+
+[Andes before and after lowering the water](defects/andes-valley-level.jpg)
+
+## Lake surfaces, 2026-12-01
+
+Metal captures at 1280 × 720, fixed render scale 1 and full detail noise:
+
+| Lake and pose | Observation |
+|---|---|
+| [Baikal](defects/surface-baikal.jpg), 53.5° N, 108° E, 150 km | One continuous lake surface. Tan patches remain along the west shore. |
+| [Mega-Chad](defects/surface-mega-chad.jpg), 13° N, 17° E, 8 ka, 150 km | A speckled band extends along the southeastern shore. This past lake comes from the water-balance model. The marsh appearance remains a sitting 1 decision. |
+| [Dead Sea](defects/surface-dead-sea.jpg), 31.5° N, 35.5° E, 400 m | Continuous water at the camera. The hydro check reads −415 m, the HydroLAKES v1.0 value. |
+| [Titicaca](defects/surface-titicaca.jpg), 15.8° S, 69.4° W, 2 km | Continuous water at the camera. The hydro check reads 3,815 m. |
+
+## Modern coastal comparisons, 2026-12-01
+
+Each pair uses the same camera on Metal, 1280 × 720, full detail and render
+scale 1. The upper frame predates the coastline mask. The lower frame uses the
+surveyed land spans. Both use the same HydroLAKES surface levels.
+
+| Pose | Feature to inspect |
+|---|---|
+| [Kujukuri, Kanto](defects/coast-kanto.jpg), 35.70° N, 140.65° E, 18 km | The blocky patches of sea-level water just inland of the Pacific beach disappear. |
+| [New Orleans](defects/coast-louisiana.jpg), 29.87° N, 90.09° W, 9.5 km | The foreground is dry land around the Mississippi. Lake Pontchartrain retains a continuous near shore. |
+| [Rhine delta](defects/coast-rhine.jpg), 51.84° N, 4.78° E, 9 km | The river ribbon can be followed through the drained polders south of Rotterdam. |
+
+## Rounded river bends
+
+The region now trims the inside of sharp polyline turns and eases an incoming
+reach into the next reach's direction. The surveyed join stays in place. Each
+adjusted sample must stay within 2 m of the original valley floor in elevation.
+The change applies before river incision and water packing.
+
+| Site | Measured change at the bend | Metal captures, before above and after below |
+| --- | --- | --- |
+| Verde, 33.9885° N, 111.7171° W | 105° to 79°. The channel still follows the steep-sided valley. | [Verde, 3,500 m AGL](defects/rounded-verde.jpg) |
+| Indus tributary, 32.6053° N, 75.9016° E | 66° to 48° at the sharpest sampled corner within 6 km of the original 150 m tour. | [Indus tributary, 1,000 m AGL](defects/rounded-indus-bend.jpg) |
+
+Angles are the changes of direction between consecutive segments of the 500 m
+refined centreline. The camera settings and terrain match within each pair.
+The live chase camera, water and foliage can vary between frames. The slow-water
+tint remains a preference for sitting 1.
+
+## Forest river at 66 Ma, native review on 2026-12-02
+
+The shot at 8.905° N, 103.436° E, heading 359°, showed a pale strip widening across
+the canopy toward the horizon. Hiding the water mesh removed the strip. Fifty metres
+north of the fly, the interpolated water level was 211.69 m and the terrain was
+149.10 m. The carve had kept the lower terrain under the modeled river. Looking
+downstream also let the along-river span of a pixel widen the drawn channel.
+
+The land channel now follows its modeled bed through local dips. At the same sample
+the ground is 211.64 m, with the same water level. The shader measures pixel coverage
+across the bank. Tree trunks leave half their tree height plus 2 m of clearance on low
+banks. Shrubs and ground cover can grow to the edge.
+
+The upper pair replays the owner's saved camera on Metal. The higher ground places
+that camera in the canopy. The lower pair raises both cameras by 65 m to show the river
+between the trees. Each pair uses the same heading, pitch and 50% render scale.
+
+[Compare both views before and after the fix](defects/forest-river-banks.jpg)
+
+## Stepped ancient shoreline at 66 Ma
+
+The December 2 bug shot at 34.080° N, 110.494° E shows the ancient sea from
+19,227 m up. At the saved heading of 301°, strips of dry ground cut across
+the foreground inlet at right angles. The hydrology pass had no lake there.
+
+Two sampling rules produced the steps. The PaleoDEM ocean surface can report
+exactly zero metres, which the continental pass treated as dry. Separately,
+four land samples surrounding a narrow marine trough could force its bed up
+to +1 m even when the centre was 200 m below sea level. The reconstruction
+now gives those marine shelves a submerged bed and uses the centre elevation
+when limiting coastal detail. Where an inlet extends beyond the marine cells,
+the generator checks the intervening bed towards nearby ocean nodes.
+
+I replayed the sidecar on Metal at 1536 × 812. On a 1 km sampling grid across
+the foreground (region-local x from −220 to −120 km and z from 20 to 110 km),
+2,276 of 9,191 points showed exposed terrain below sea level before the fix.
+The same grid had zero afterward. A separate synthetic basin behind a coastal
+ridge stayed inland.
+
+[Compare the shoreline at the saved camera](defects/ancient-shoreline.jpg)
