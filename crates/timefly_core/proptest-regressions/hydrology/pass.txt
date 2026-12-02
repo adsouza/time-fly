@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 56872b6576affbffb2afdd5157ced9769aedd7087b9785f6f693d82afeed96ab # shrinks to top = 1.0, half = 0.2, depth = 1.0, lagoon = 2.0
+cc a10f328012900086728677ae21318a8f771c5634a36167fceae17fae973be445 # shrinks to world = World { islands: [Island { centre: DVec3(0.0, 0.0, 1.0), shape: Stairs { base_m: 0.0, slope: 0.04429639539016666, step_m: 8.428409586500159, top_r: 1138.0703723477172, coast_r: 1419.764341489336 }, climate: Climate { precip_mm: 1746.5327, temp_c: 29.583506 }, ice_r: 0.0 }], coast_scale: None, data_lakes: false, map: [] }, n = 55, present = false, budgets = [1, 1, 1], cuts = []
