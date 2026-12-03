@@ -29,6 +29,7 @@ use crate::worldgen::REGION_SIZE_M;
 use crate::worldgen::coarse::CoarseField;
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis};
 
+use super::lakefit::LakeFit;
 use super::rivers::river_read_reach_m;
 use super::{FieldKind, Sampler};
 
@@ -168,6 +169,8 @@ struct CacheState {
     key: Option<FineKey>,
     blocks: HashMap<BlockId, Arc<[f32]>>,
     order: VecDeque<BlockId>,
+    /// Each checked lake's fit ([`super::lakefit`]), by lake.
+    lakes: HashMap<u16, LakeFit>,
 }
 
 impl FineCache {
@@ -183,7 +186,8 @@ impl FineCache {
             .flatten()
     }
 
-    fn put(&self, key: FineKey, id: BlockId, heights: Arc<[f32]>) {
+    /// The state, emptied first if it holds another key's.
+    fn lock_for(&self, key: FineKey) -> std::sync::MutexGuard<'_, CacheState> {
         let mut state = self.lock();
         if state.key != Some(key) {
             *state = CacheState {
@@ -191,6 +195,29 @@ impl FineCache {
                 ..CacheState::default()
             };
         }
+        state
+    }
+
+    /// A lake's fit, if a region of `key` has checked it.
+    pub(super) fn lake(&self, key: &FineKey, lake: u16) -> Option<LakeFit> {
+        let state = self.lock();
+        (state.key.as_ref() == Some(key))
+            .then(|| state.lakes.get(&lake).copied())
+            .flatten()
+    }
+
+    /// Keeps a lake's fit for the era's other regions of `key`.
+    pub(super) fn put_lake(&self, key: FineKey, lake: u16, fit: LakeFit) {
+        self.lock_for(key).lakes.insert(lake, fit);
+    }
+
+    /// Lake fits held.
+    pub fn lakes(&self) -> usize {
+        self.lock().lakes.len()
+    }
+
+    fn put(&self, key: FineKey, id: BlockId, heights: Arc<[f32]>) {
+        let mut state = self.lock_for(key);
         if state.blocks.insert(id, heights).is_none() {
             state.order.push_back(id);
             while state.order.len() > FINE_CACHE_BLOCKS {
@@ -297,6 +324,30 @@ impl<'c> FineGround<'c> {
         let id = self.grid.block_of(node);
         let block = self.block(sampler, id);
         Some(block[id.index_of(node, self.grid.n)])
+    }
+
+    /// The ground at `node` (m) wherever it is: through the blocks within the region's reach,
+    /// read directly past it. Past the reach the caller must have the field's tiles there (a
+    /// lake's check loads the tiles under the whole lake, [`super::lakefit`]).
+    pub(super) fn height_anywhere<F: CoarseField>(
+        &mut self,
+        sampler: &Sampler<'_, F>,
+        node: FineNode,
+    ) -> f32 {
+        match self.height(sampler, node) {
+            Some(h) => h,
+            None => fine_height(sampler, self.grid.dir(node)),
+        }
+    }
+
+    /// The key the region's heights are computed under.
+    pub(super) fn key(&self) -> FineKey {
+        self.key
+    }
+
+    /// The era's cache, if the region reads through it.
+    pub(super) fn cache(&self) -> Option<&'c FineCache> {
+        self.cache
     }
 
     fn block<F: CoarseField>(&mut self, sampler: &Sampler<'_, F>, id: BlockId) -> Arc<[f32]> {

@@ -2354,3 +2354,133 @@ fn fine_ground_bench() {
         }
     }
 }
+
+/// Water-fit Task 3 on the real bake: the lakes a region at `LAKE_LAT`, `LAKE_LON` checks
+/// against the fine ground at `LAKE_AGE_YEARS` (default: the false lake near Dushanbe at 6,895
+/// years ago), with the tiles under them loaded as the shell loads them. Prints each lake's
+/// planned level, kind, area and fit. Diagnosis only.
+#[test]
+#[ignore = "reads the real bake and climate; diagnosis"]
+fn lake_fit_replay() {
+    use std::time::Instant;
+    use timefly_core::hydrology::climate::ZonalClimate;
+    use timefly_core::hydrology::{
+        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+    };
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::lakefit::lake_fit_tiles;
+    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
+    let (lat, lon) = (
+        env("LAKE_LAT").unwrap_or(38.5),
+        env("LAKE_LON").unwrap_or(68.6),
+    );
+    let age = env("LAKE_AGE_YEARS").unwrap_or(6_895.0) / 1e6;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview).unwrap();
+    let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let (lattice, mode) = hydro_lattice_for(&b.timeline, age, LatticeSizes::default());
+    let source = SnapshotSource::new(&field0, &tiles, &b.timeline, age, mode);
+    let table = climate_table();
+    let anomaly = snapshot_sea_level_anomaly_m(&b.timeline, age);
+    let zonal = ZonalClimate {
+        table: &table,
+        sea_level_anomaly_m: anomaly,
+    };
+    let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
+    while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    let h = prep.finish();
+    let centre = geo_to_render(latlon_to_geo(lat, lon));
+    let frame = RegionFrame { center: centre };
+    let mut needed = field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    needed.extend(lake_fit_tiles(&field0, &h, &frame));
+    needed.sort_unstable();
+    needed.dedup();
+    drop(field0);
+    let mut missing = Vec::new();
+    for (r, c) in needed {
+        match fs::read(tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"))) {
+            Ok(bytes) => tiles.insert(r, c, read_tfgrid(&bytes).unwrap()).unwrap(),
+            Err(_) => missing.push((r, c)),
+        }
+    }
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    println!(
+        "lattice n {} ({:.1} km), {} lakes; tiles missing {missing:?}",
+        h.lattice.n,
+        h.lattice.mean_spacing_m() / 1000.0,
+        h.lakes.len()
+    );
+    let spec = RegionSpec {
+        sea_level_anomaly_m: anomaly,
+        ..RegionSpec::new(centre, YearsBp::from_myr(age), 7)
+    };
+    let t = Instant::now();
+    let g = RegionGenerator::new(spec, &field, Some(&h));
+    println!(
+        "region prepared in {:.0} ms",
+        t.elapsed().as_secs_f64() * 1e3
+    );
+    // Again, with the era's fits cached: the difference is about what the check costs.
+    let t = Instant::now();
+    let again = RegionGenerator::new(spec, &field, Some(&h));
+    println!(
+        "again with the era's fits: {:.0} ms",
+        t.elapsed().as_secs_f64() * 1e3
+    );
+    assert_eq!(again.lake_fits(), g.lake_fits());
+    drop(again);
+    for &(l, fit) in g.lake_fits() {
+        let lake = &h.lakes[l as usize];
+        let at = h
+            .lake_footprints()
+            .find(|&(_, k)| k == l)
+            .map(|(v, _)| geo_to_latlon(render_to_geo(h.lattice.dir(v))))
+            .unwrap();
+        println!(
+            "lake {l} at {:.2},{:.2}: {:?}, level {:.1} m, {:.0} km², fit {fit:?}",
+            at.0, at.1, lake.kind, lake.level_m, lake.area_km2
+        );
+    }
+    // The inner texels each lake's water covers, as drawn.
+    let fits = g.lake_fits().to_vec();
+    let grid = g.finish();
+    let f = &grid.inner;
+    if let Ok(out) = std::env::var("DUMP_OUT") {
+        // Heights and water levels (f32, row-major), for a map.
+        let out = PathBuf::from(out);
+        fs::create_dir_all(&out).unwrap();
+        let raw = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+        fs::write(out.join("elevation.f32"), raw(f.elevation_m())).unwrap();
+        fs::write(out.join("water.f32"), raw(f.water_level_m())).unwrap();
+    }
+    let texel_km2 = (f.spacing_m() / 1000.0).powi(2);
+    for (l, fit) in fits {
+        let planned = h.lakes[l as usize].level_m;
+        let count = |level: f32| {
+            f.water_level_m()
+                .iter()
+                .zip(f.elevation_m())
+                .filter(|&(&w, &e)| w == level && w > e)
+                .count()
+        };
+        let drawn = fit.level_m(planned).map_or(0, count);
+        println!(
+            "lake {l}: {:.0} km² drawn in the inner square ({} km² at the planned level)",
+            drawn as f64 * texel_km2,
+            count(planned) as f64 * texel_km2
+        );
+    }
+}

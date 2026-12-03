@@ -75,6 +75,7 @@ mod detail;
 pub mod ecology;
 pub mod fine;
 mod join;
+pub mod lakefit;
 pub mod landuse;
 mod lattice;
 pub mod rivers;
@@ -138,6 +139,9 @@ enum Phase {
     Plan(usize),
     /// Sampling lattice `i`'s nodes.
     Fill(usize),
+    /// Checking the lakes near the inner square against the fine ground, a lake per unit
+    /// ([`lakefit`]).
+    Lakes,
     /// Refining field `k`'s rivers (0 inner, 1 apron), in sub-point units.
     Rivers(usize),
     /// The inner field's boulders, one unit each.
@@ -166,6 +170,10 @@ pub struct RegionPrep<'a, F: CoarseField> {
     layers: [Layer; 2],
     detail: Detail,
     phase: Phase,
+    /// The lakes still to check (`None` before they are listed), and each checked lake's fit,
+    /// by lake.
+    lake_domains: Option<Vec<lakefit::LakeDomain>>,
+    lake_fits: Vec<(u16, lakefit::LakeFit)>,
     /// Each field's rivers while they are refined, then once they are done.
     builders: [Option<RiverBuilder<'a>>; 2],
     rivers: [Option<RegionRivers>; 2],
@@ -262,6 +270,8 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             layers,
             detail: Detail::new(spacing_m, spec.seed, spec.snapshot),
             phase: Phase::Plan(0),
+            lake_domains: None,
+            lake_fits: Vec::new(),
             builders: [None, None],
             rivers: [None, None],
             boulder_sites: None,
@@ -283,6 +293,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             detail: &self.detail,
             hydro: self.hydro,
             rivers: &self.rivers,
+            lake_fits: &self.lake_fits,
         }
     }
 
@@ -320,8 +331,13 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                         self.phase = if i + 1 < self.lattices.len() {
                             Phase::Fill(i + 1)
                         } else {
-                            Phase::Rivers(0)
+                            Phase::Lakes
                         };
+                    }
+                }
+                Phase::Lakes => {
+                    if self.lakes_step(budget, &mut used_any) {
+                        self.phase = Phase::Rivers(0);
                     }
                 }
                 Phase::Rivers(k) => {
@@ -371,6 +387,69 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             }
         }
         self.phase == Phase::Done
+    }
+
+    /// The lakes near the inner square checked against the fine ground, one lake per unit of
+    /// `budget` (a lake's flood runs whole), through the era's cache; true once they are done
+    /// (at once without a pass). A lake too large to check stays as planned.
+    fn lakes_step(&mut self, budget: &mut u32, used_any: &mut bool) -> bool {
+        let Some(hydro) = self.hydro else {
+            return true;
+        };
+        let domains = self.lake_domains.get_or_insert_with(|| {
+            let mut d = lakefit::lakes_near(hydro, &self.basis);
+            d.reverse();
+            d
+        });
+        while *budget > 0 {
+            let Some(domain) = domains.pop() else {
+                break;
+            };
+            let fit = if domain.checkable() {
+                let sampler = Sampler {
+                    sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
+                    field: self.field,
+                    spacing_m: self.spacing_m,
+                    lattices: &self.lattices,
+                    layers: &self.layers,
+                    detail: &self.detail,
+                    hydro: self.hydro,
+                    rivers: &self.rivers,
+                    lake_fits: &[],
+                };
+                let mut fine =
+                    fine_ground(&self.spec, self.spacing_m, self.basis, self.hydro, true)
+                        .expect("a pass");
+                let (key, cache) = (fine.key(), fine.cache());
+                match cache.and_then(|c| c.lake(&key, domain.lake)) {
+                    Some(fit) => fit,
+                    None => {
+                        let grid = fine.grid();
+                        let fit = lakefit::fit_lake(
+                            &grid,
+                            domain.level_m,
+                            &domain.seeds(hydro, &grid),
+                            |v| domain.contains(hydro, grid.dir(v)),
+                            |v| Some(fine.height_anywhere(&sampler, v)),
+                        );
+                        if let Some(c) = cache {
+                            c.put_lake(key, domain.lake, fit);
+                        }
+                        fit
+                    }
+                }
+            } else {
+                lakefit::LakeFit::Unknown
+            };
+            self.lake_fits.push((domain.lake, fit));
+            *budget -= 1;
+            *used_any = true;
+        }
+        let done = self.lake_domains.as_ref().is_some_and(Vec::is_empty);
+        if done {
+            self.lake_fits.sort_unstable_by_key(|f| f.0);
+        }
+        done
     }
 
     /// Field `k`'s rivers, within `budget`; true once they are done (at once without a pass).
@@ -520,6 +599,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             era: vegetation_era(spec.snapshot),
             detail: self.detail,
             rivers: self.rivers,
+            lake_fits: self.lake_fits,
             boulders: self.boulders,
             boulders_dropped: self.boulders_dropped,
             next_row: [0, 0],
@@ -549,6 +629,8 @@ pub struct RegionGenerator<'a, F: CoarseField> {
     era: VegetationEra,
     detail: Detail,
     rivers: [Option<RegionRivers>; 2],
+    /// The checked lakes' fits, by lake ([`lakefit`]).
+    lake_fits: Vec<(u16, lakefit::LakeFit)>,
     boulders: Vec<Boulder>,
     boulders_dropped: u32,
     next_row: [u32; 2],
@@ -575,6 +657,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             detail: &self.detail,
             hydro: self.hydro,
             rivers: &self.rivers,
+            lake_fits: &self.lake_fits,
         }
     }
 
@@ -598,6 +681,12 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
     /// A field's refined rivers (`None` without a pass).
     pub fn rivers(&self, kind: FieldKind) -> Option<&RegionRivers> {
         self.rivers[kind.index()].as_ref()
+    }
+
+    /// The lakes the region checked against the fine ground, by lake, with their fits
+    /// ([`lakefit`]); every other lake is drawn as planned.
+    pub fn lake_fits(&self) -> &[(u16, lakefit::LakeFit)] {
+        &self.lake_fits
     }
 
     /// Boulders past [`MAX_BOULDERS`](crate::hydrology::params::MAX_BOULDERS) that the region
@@ -913,6 +1002,8 @@ struct Sampler<'s, F: CoarseField> {
     detail: &'s Detail,
     hydro: Option<&'s EraHydrology>,
     rivers: &'s [Option<RegionRivers>; 2],
+    /// The checked lakes' fits, by lake ([`lakefit`]); every other lake as planned.
+    lake_fits: &'s [(u16, lakefit::LakeFit)],
 }
 
 /// A texel's terrain after the lakes and rivers.
@@ -982,6 +1073,16 @@ impl<F: CoarseField> Sampler<'_, F> {
         (coarse, h0, below_sea)
     }
 
+    /// The level lake `l` is drawn at, after the region's check ([`lakefit`]); `None` where
+    /// the check found no lake.
+    fn lake_level(&self, hydro: &EraHydrology, l: u16) -> Option<f32> {
+        let planned = hydro.lakes[l as usize].level_m;
+        match self.lake_fits.binary_search_by_key(&l, |f| f.0) {
+            Ok(k) => self.lake_fits[k].1.level_m(planned),
+            Err(_) => Some(planned),
+        }
+    }
+
     /// The texel at a direction: its terrain and its water.
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
@@ -998,7 +1099,8 @@ impl<F: CoarseField> Sampler<'_, F> {
             hit: None,
         };
         if let Some(hydro) = self.hydro {
-            carved.lake = hydro.lake_tap(dir);
+            let level = |l: u16| self.lake_level(hydro, l);
+            carved.lake = hydro.lake_tap_at_levels(dir, level);
             let correction = if hydro.data_lakes {
                 crate::hydrology::coastmask::water(dir, below_sea, || {
                     self.field.coast_shift_m(dir, self.sea_level_anomaly_m)
@@ -1015,7 +1117,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             // Past a lake's reach its water spreads over lower ground, and is dammed where the
             // spread ends: ground above its level there, and no water.
             if carved.lake.is_none() {
-                match water::lake_spread(hydro, dir, h1, layer.texel_m) {
+                match water::lake_spread(hydro, dir, h1, layer.texel_m, level) {
                     water::Spread::Dry => {}
                     water::Spread::Lake(tap) => carved.lake = Some(tap),
                     water::Spread::Dam(tap) => h1 = water::dam_m(h1, &tap),

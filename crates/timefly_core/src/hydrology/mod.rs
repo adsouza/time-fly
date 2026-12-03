@@ -176,6 +176,11 @@ impl EraHydrology {
         self.lake_node(node).map(|n| n.lake)
     }
 
+    /// Every lake footprint node with its lake, sorted by node.
+    pub fn lake_footprints(&self) -> impl Iterator<Item = (u32, u16)> + '_ {
+        self.lake_nodes.iter().map(|n| (n.node, n.lake))
+    }
+
     /// `node`'s distance from its lake's shore in nodes, 0 off every lake.
     pub fn shore_steps(&self, node: u32) -> u16 {
         self.lake_node(node).map_or(0, |n| n.shore_steps)
@@ -184,22 +189,31 @@ impl EraHydrology {
     /// The highest-level lake among the four taps at `dir` (ties: the lowest lake index), with
     /// the taps' shore distance in that lake interpolated bilinearly (0 for taps off it).
     pub fn lake_tap(&self, dir: RenderDir) -> Option<LakeTap> {
+        self.lake_tap_at_levels(dir, |l| Some(self.lakes[l as usize].level_m))
+    }
+
+    /// [`lake_tap`](Self::lake_tap) with each lake at `level(lake)` instead of its planned
+    /// level, and no lake where that is `None` (a region's lakes after the fine check,
+    /// [`lakefit`](crate::worldgen::generate::lakefit)).
+    pub fn lake_tap_at_levels(
+        &self,
+        dir: RenderDir,
+        level: impl Fn(u16) -> Option<f32>,
+    ) -> Option<LakeTap> {
         let taps = self
             .lattice
             .taps(dir)
-            .map(|(node, w)| (self.lake_node(node), w));
-        let mut best: Option<u16> = None;
+            .map(|(node, w)| (self.lake_node(node).filter(|n| level(n.lake).is_some()), w));
+        let mut best: Option<(u16, f32)> = None;
         for (n, _) in &taps {
             let Some(n) = n else { continue };
-            let better = best.is_none_or(|b| {
-                let (lb, ln) = (&self.lakes[b as usize], &self.lakes[n.lake as usize]);
-                ln.level_m > lb.level_m || (ln.level_m == lb.level_m && n.lake < b)
-            });
+            let ln = level(n.lake).expect("filtered above");
+            let better = best.is_none_or(|(b, lb)| ln > lb || (ln == lb && n.lake < b));
             if better {
-                best = Some(n.lake);
+                best = Some((n.lake, ln));
             }
         }
-        let lake = best?;
+        let (lake, level_m) = best?;
         let shore_steps = taps
             .iter()
             .filter_map(|(n, w)| {
@@ -207,11 +221,10 @@ impl EraHydrology {
                     .map(|n| w * f64::from(n.shore_steps))
             })
             .sum::<f64>() as f32;
-        let l = &self.lakes[lake as usize];
         Some(LakeTap {
             lake,
-            level_m: l.level_m,
-            kind: l.kind,
+            level_m,
+            kind: self.lakes[lake as usize].kind,
             shore_steps,
         })
     }
