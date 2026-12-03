@@ -1,0 +1,241 @@
+//! Kit families (`data/culture/kits.json`, M5 plan D7): what a culture builds with.
+//!
+//! Each family names the cultures it serves, its era and climate, its materials (each a wall
+//! and a roof [`Surface`] with tints, keyed by the layout's material names) and its forms, and
+//! cites its references. [`KitTable::kits`] is the core's culture-to-kit lookup
+//! ([`timefly_core::settlement::Kits`]): a family's index is its [`KitId`], and a culture no
+//! family names takes the table's default.
+
+use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
+use timefly_core::settlement::{KitId, Kits, MaterialId};
+
+use crate::settlement::textures::Surface;
+
+/// The layout's materials (`timefly_core::settlement::layout`), by their `kits.json` names.
+pub const MATERIAL_NAMES: [(MaterialId, &str); 3] = [
+    (MATERIAL_BAKED_BRICK, "baked_brick"),
+    (MATERIAL_MUD_BRICK, "mud_brick"),
+    (MATERIAL_REED, "reed"),
+];
+/// The most materials a kit has (the shader's table holds this many, each a wall and a roof).
+pub const MAX_KIT_MATERIALS: usize = 4;
+
+/// One material of a kit: its wall and roof surfaces and their tints (multiplying the
+/// surface's palette colour).
+#[derive(Clone, Debug, PartialEq)]
+pub struct KitMaterial {
+    pub id: MaterialId,
+    pub wall: Surface,
+    pub roof: Surface,
+    pub wall_tint: [f32; 3],
+    pub roof_tint: [f32; 3],
+}
+
+/// A kit family.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KitFamily {
+    pub id: String,
+    pub name: String,
+    pub cultures: Vec<String>,
+    /// Its era, years BCE (start, end).
+    pub era_bce: (f64, f64),
+    pub materials: Vec<KitMaterial>,
+    /// Its forms' names (`courtyard_house`, `house`, `shelter`).
+    pub forms: Vec<String>,
+    pub references: Vec<String>,
+}
+
+impl KitFamily {
+    /// The material `id`, or the family's first for an unknown one.
+    pub fn material(&self, id: MaterialId) -> &KitMaterial {
+        self.materials
+            .iter()
+            .find(|m| m.id == id)
+            .unwrap_or(&self.materials[0])
+    }
+}
+
+/// The parsed table: its families and the culture lookup.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KitTable {
+    pub families: Vec<KitFamily>,
+    pub kits: Kits,
+}
+
+impl KitTable {
+    /// The family of `kit` (the default's for an unknown id).
+    pub fn family(&self, kit: KitId) -> &KitFamily {
+        self.families
+            .get(usize::from(kit.0))
+            .unwrap_or(&self.families[usize::from(self.kits.default.0)])
+    }
+}
+
+fn tint(v: &serde_json::Value, what: &str) -> Result<[f32; 3], String> {
+    let Some(a) = v.as_array().filter(|a| a.len() == 3) else {
+        return Err(format!("{what}: not three numbers"));
+    };
+    let mut out = [0.0; 3];
+    for (o, x) in out.iter_mut().zip(a) {
+        *o = x
+            .as_f64()
+            .filter(|x| (0.0..=2.0).contains(x))
+            .ok_or_else(|| format!("{what}: a tint out of 0–2"))? as f32;
+    }
+    Ok(out)
+}
+
+/// Parses `kits.json`: every family needs an id, cultures, an era (start before end, BCE),
+/// every layout material with known surfaces, forms and at least one reference; the default
+/// must name a family.
+pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
+    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let mut families = Vec::new();
+    for f in v["families"].as_array().ok_or("no families")? {
+        let id = f["id"]
+            .as_str()
+            .ok_or("a family without an id")?
+            .to_string();
+        let err = |why: &str| format!("{id}: {why}");
+        let strings = |key: &str| -> Result<Vec<String>, String> {
+            f[key]
+                .as_array()
+                .ok_or_else(|| err(key))?
+                .iter()
+                .map(|c| c.as_str().map(str::to_string).ok_or_else(|| err(key)))
+                .collect()
+        };
+        let cultures = strings("cultures")?;
+        let references = strings("references")?;
+        if references.is_empty() {
+            return Err(err("no references"));
+        }
+        let era = f["era_bce"].as_array().ok_or_else(|| err("era_bce"))?;
+        let (Some(start), Some(end)) = (
+            era.first().and_then(|x| x.as_f64()),
+            era.get(1).and_then(|x| x.as_f64()),
+        ) else {
+            return Err(err("era_bce"));
+        };
+        if start < end {
+            return Err(err("an era ending before it starts"));
+        }
+        let mut materials = Vec::new();
+        for (mid, name) in MATERIAL_NAMES {
+            let m = &f["materials"][name];
+            if m.is_null() {
+                return Err(err(&format!("no material {name}")));
+            }
+            let surface = |key: &str| {
+                m[key]
+                    .as_str()
+                    .and_then(Surface::from_name)
+                    .ok_or_else(|| err(&format!("{name}: an unknown {key} surface")))
+            };
+            materials.push(KitMaterial {
+                id: mid,
+                wall: surface("wall")?,
+                roof: surface("roof")?,
+                wall_tint: tint(&m["wall_tint"], &err(name))?,
+                roof_tint: tint(&m["roof_tint"], &err(name))?,
+            });
+        }
+        let forms: Vec<String> = f["forms"]
+            .as_object()
+            .ok_or_else(|| err("forms"))?
+            .keys()
+            .cloned()
+            .collect();
+        families.push(KitFamily {
+            name: f["name"].as_str().unwrap_or(&id).to_string(),
+            id,
+            cultures,
+            era_bce: (start, end),
+            materials,
+            forms,
+            references,
+        });
+    }
+    let default = v["default"].as_str().ok_or("no default")?;
+    let index = families
+        .iter()
+        .position(|f| f.id == default)
+        .ok_or_else(|| format!("the default {default} is no family"))?;
+    let by_culture = families
+        .iter()
+        .enumerate()
+        .flat_map(|(k, f)| f.cultures.iter().map(move |c| (c.clone(), KitId(k as u16))))
+        .collect();
+    Ok(KitTable {
+        kits: Kits::new(KitId(index as u16), by_culture),
+        families,
+    })
+}
+
+/// The shipped table (`data/culture/kits.json`), parsed once.
+pub fn shipped_kits() -> &'static KitTable {
+    static TABLE: std::sync::OnceLock<KitTable> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| {
+        kits_from_json(include_str!("../../../../data/culture/kits.json"))
+            .expect("the shipped kit table")
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_shipped_table_holds_the_indus_family() {
+        let t = shipped_kits();
+        let indus = t.family(t.kits.for_culture(Some("Harappan")));
+        assert_eq!(indus.id, "indus");
+        assert_eq!(indus.era_bce, (2600.0, 1900.0));
+        // Baked brick under mud plaster in the towns, reed and thatch for shelters.
+        let brick = indus.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (brick.wall, brick.roof),
+            (Surface::BakedBrick, Surface::MudPlaster)
+        );
+        let reed = indus.material(MATERIAL_REED);
+        assert_eq!((reed.wall, reed.roof), (Surface::Reed, Surface::Thatch));
+        for form in ["courtyard_house", "house", "shelter"] {
+            assert!(indus.forms.iter().any(|f| f == form), "{form}");
+        }
+        for cited in [
+            "Kenoyer",
+            "Possehl",
+            "Mohenjo-daro",
+            "Harappa",
+            "Lothal",
+            "Dholavira",
+        ] {
+            assert!(
+                indus.references.iter().any(|r| r.contains(cited)),
+                "{cited}"
+            );
+        }
+        // An unknown culture takes the default.
+        assert_eq!(t.kits.for_culture(Some("Minoan")), t.kits.default);
+        assert!(MATERIAL_NAMES.len() <= MAX_KIT_MATERIALS);
+    }
+
+    #[test]
+    fn bad_tables_are_refused() {
+        let good = include_str!("../../../../data/culture/kits.json");
+        assert!(kits_from_json(good).is_ok());
+        for (from, to) in [
+            ("\"default\": \"indus\"", "\"default\": \"nowhere\""),
+            ("\"wall\": \"reed\"", "\"wall\": \"glass\""),
+            ("[2600, 1900]", "[1900, 2600]"),
+            (
+                "\"wall_tint\": [1.0, 1.0, 1.0]",
+                "\"wall_tint\": [1.0, 1.0]",
+            ),
+        ] {
+            let bad = good.replacen(from, to, 1);
+            assert_ne!(bad, good, "{from}");
+            assert!(kits_from_json(&bad).is_err(), "{to}");
+        }
+    }
+}

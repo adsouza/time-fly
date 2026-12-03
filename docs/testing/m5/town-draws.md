@@ -78,6 +78,31 @@ Not measured. The cloud has no GPU, and software Vulkan's frame times say nothin
 a browser. Since building count adds no draws, the remaining risk is vertex and fill cost, which
 Task 15's town bench measures on the M4 (16.67 ms p95 at 2560×1440, render scale ≥ 0.85).
 
+## The shipped kit (Task 12)
+
+Measured on 2026-12-03 with `town_draws kit`, the same harness and passes as above. The kit's
+scene places one Town of 1,500 buildings, two villages, a camp and 12 far villages, laid out by
+the core and drawn through the game's own `spawn_tile`, so the meshes, the kit's one material
+and the tiers are the shipped ones. The settlements draw on the terrain layer, like the scatter;
+the harness's camera and sun see both layers.
+
+| Scene | Buildings | Forms | Opaque | Prepass | Shadow (4 cascades) | Total | Added |
+|---|---|---|---|---|---|---|---|
+| Kit (three forms, one material, the block tier instanced) | 2,226 | 3 | 4 | 1 | 16 | 21 | **15** |
+
+The prepass draw is the ground's own (settlements opt out, R8), so the 15 added draws are the
+three forms' full meshes in the opaque pass and the cascades, plus the instanced block. That is
+inside the web's 24 and the native 40. The example fails if the added draws pass 24.
+
+**Startup.** Generating the kit's texture arrays (eight surfaces, colour and normal, with mips)
+took 262 ms and 247 ms on two runs (cloud CPU, dev profile at opt-level 1). That is the whole
+startup cost the generated textures add; the M4 will be faster.
+
+**In the game.** `region_tour` renders at Mohenjo-daro in 2260 BCE (5 km, 500 m, 50 m, an eye
+5 m up) and at Dholavira (500 m and 5 m) show the city as its placeholder houses and the
+villages round it. The shaded shot now waits for the settlement tiles to settle (at most
+120 s), since a software renderer places Mohenjo-daro's 39 tiles in about a minute.
+
 ## Rerunning
 
 ```sh
@@ -87,4 +112,4 @@ WGPU_BACKEND=vulkan target/debug/examples/town_draws <scene> [out.png] [no-prepa
 ```
 
 Scenes: `base`, `town-1`, `town-4`, `town-8`, `town-8x3`, `town-8-noshadow`, `far-merged`,
-`far-instanced`. Each prints one `scene ...` line with the counts per pass.
+`far-instanced`, `kit`. Each prints one `scene ...` line with the counts per pass.

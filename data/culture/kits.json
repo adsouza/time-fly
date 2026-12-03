@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "default": "indus",
+  "families": [
+    {
+      "id": "indus",
+      "name": "Harappan (Indus Valley)",
+      "cultures": ["Harappan"],
+      "era_bce": [2600, 1900],
+      "region": "India",
+      "climate": "arid and semi-arid floodplain",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "mud_plaster",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.02, 1.0, 0.96],
+          "note": "Town houses of standard kiln-fired brick, 7 x 14 x 28 cm (1:2:4), laid in English bond; flat roofs of timber and reed under mud plaster."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.97, 0.95, 0.92],
+          "note": "Village houses of sun-dried brick in the same proportions, plastered with mud."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Shelters of timber posts and bundled reed under reed thatch."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms around an open courtyard, blank walls to the street, a flat roof.",
+        "house": "A single block under a flat roof within a low parapet.",
+        "shelter": "Low walls of reed under a gabled roof."
+      },
+      "streets": "Streets on a rough grid of blocks, lanes to each door; wells and covered drains are not drawn yet.",
+      "not_yet_drawn": "Raised brick platforms, the walled mound (citadel), wells and drains: placeholders until the chosen cities of M6.",
+      "references": [
+        "Kenoyer, J. M. (1998). Ancient Cities of the Indus Valley Civilization. Oxford University Press / American Institute of Pakistan Studies.",
+        "Possehl, G. L. (2002). The Indus Civilization: A Contemporary Perspective. AltaMira Press.",
+        "Marshall, J. (1931). Mohenjo-daro and the Indus Civilization. Arthur Probsthain.",
+        "Mackay, E. J. H. (1938). Further Excavations at Mohenjo-daro. Government of India.",
+        "Vats, M. S. (1940). Excavations at Harappa. Government of India.",
+        "Rao, S. R. (1979, 1985). Lothal: A Harappan Port Town (1955-62). Memoirs of the Archaeological Survey of India 78.",
+        "Bisht, R. S. (2015). Excavations at Dholavira (1989-90 to 2004-05). Archaeological Survey of India."
+      ]
+    }
+  ]
+}

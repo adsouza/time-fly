@@ -231,6 +231,7 @@ use timefly::region::{
     ActiveRegion, CAMERA_START_ALTITUDE_M, RegionEntered, RegionRequested, RegionState,
 };
 use timefly::render_origin::RenderOrigin;
+use timefly::settlement::SettlementTiles;
 use timefly::terrain::view::RegionCamera;
 use timefly::terrain::{
     NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainPatch, TerrainScene, WIREFRAME_KEY,
@@ -252,6 +253,9 @@ use timefly_core::worldgen::frame::RegionFrame;
 const SETTLE_SECS: f32 = 6.0;
 /// `lowpath`: the longest wait at the path's start for the plant tiles to settle (s).
 const LOW_POISE_SECS: f32 = 30.0;
+/// The longest wait after the settle for the settlement tiles to be drawn before the shaded shot
+/// (s): a software renderer places Mohenjo-daro's tiles in about a minute.
+const SETTLEMENT_WAIT_SECS: f32 = 120.0;
 /// `lowpath`: a shot every this many frames (of 1/60 s of path each).
 const LOW_SHOT_FRAMES: u32 = 4;
 /// Frames between a shot and the next change, and between toggling the wireframe and its shot.
@@ -698,6 +702,14 @@ fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState, origin: &Rend
     );
 }
 
+/// The tour's view of obstacles, bumps and the plant and settlement tiles.
+type Skim<'w, 's> = (
+    Option<Res<'w, NearObstacles>>,
+    MessageReader<'w, 's, FlyBumped>,
+    Option<Res<'w, PlantTiles>>,
+    Option<Res<'w, SettlementTiles>>,
+);
+
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn tour(
     mut tour: ResMut<Tour>,
@@ -720,14 +732,10 @@ fn tour(
     mut commands: Commands,
     mut exit: MessageWriter<AppExit>,
     gpu: Option<Res<GpuFrameTime>>,
-    skim: (
-        Option<Res<NearObstacles>>,
-        MessageReader<FlyBumped>,
-        Option<Res<PlantTiles>>,
-    ),
+    skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time) = flight;
-    let (near, mut bumped, plants) = skim;
+    let (near, mut bumped, plants, settlements) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -807,7 +815,10 @@ fn tour(
                 tour.step = Step::BugShot;
                 tour.since = now;
                 tour.frames = 0;
-            } else if now - tour.since >= SETTLE_SECS {
+            } else if now - tour.since >= SETTLE_SECS
+                && (settlements.as_deref().is_none_or(SettlementTiles::settled)
+                    || now - tour.since >= SETTLE_SECS + SETTLEMENT_WAIT_SECS)
+            {
                 shoot(&mut commands, &tour, "shaded");
                 tour.step = Step::Shaded;
                 tour.frames = 0;

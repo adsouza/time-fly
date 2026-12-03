@@ -1,0 +1,498 @@
+//! Streaming settlement tiles around the fly (M5 plan D7, Task 12): the shell over
+//! [`timefly_core::settlement`].
+//!
+//! - **What is needed.** Square tiles of [`SETTLEMENT_TILE_M`] on a grid from the region's
+//!   centre, every one whose nearest point is within [`BUILDING_BLOCK_RANGE_M`] of the camera
+//!   along the ground ([`needed_settlement_tiles`]), nearest first.
+//! - **Placing** ([`place_settlement_tile`], pure): the tile's sites ([`sites_in`]), each laid out
+//!   ([`layout`]) and turned into the region's frame ([`SettlementField`]), each building seated
+//!   on the drawn ground (the lowest of its centre and corners, less [`BUILDING_EMBED_M`]).
+//!   Natively one [`AsyncComputeTaskPool`] task per tile, at most [`MAX_SETTLEMENT_TILES_IN_FLIGHT`]
+//!   at once; on the web the nearest tile is placed on the main thread while the frame's
+//!   [`WEB_SETTLEMENT_BUDGET_MS`] lasts (a tile is a few sites, so one tile is the smallest step).
+//! - **Stale results.** Every placement carries the generation it was started in; clearing
+//!   (a new grid, a snapshot change, leaving the region) starts a new generation, and a result of
+//!   another generation is dropped ([`SettlementTiles::accepts`]).
+//! - **Drawing** ([`super::pools`]): a placed tile gets one entity anchored at its corner and, under
+//!   it, each building twice: its form's full mesh out to [`BUILDING_FULL_RANGE_M`] and the block
+//!   tier's box from there to [`BUILDING_BLOCK_RANGE_M`], crossfading over [`TIER_BAND_M`].
+//! - **Reservation.** Plants keep off footprints and paths: a plant tile is placed with the
+//!   [`SettlementField`] of every settlement tile whose sites can reach it
+//!   ([`SettlementTiles::field_for`]), and waits until those are placed.
+//! - **Clearing.** A new grid, a [`RegionSnapshotChanged`] or no region despawns every tile, so
+//!   no building of the old region or era survives; tiles no longer needed are despawned.
+//! - **Reporting.** [`SettlementsReady`] once each time every needed tile is placed after a change.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
+
+use bevy::math::{DVec2, DVec3};
+use bevy::platform::time::Instant;
+use bevy::prelude::*;
+use bevy::tasks::{AsyncComputeTaskPool, Task, block_on, poll_once};
+use timefly_core::culture::{Chronology, Regions};
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::geo::render_to_geo;
+use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+use timefly_core::settlement::{
+    Building, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile, first_farming,
+    layout, shipped_sites, sites_in,
+};
+use timefly_core::terrain::{LodSettings, drawn_ground_m};
+use timefly_core::worldgen::generate::RegionGrid;
+
+use super::kits::{KitTable, shipped_kits};
+use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
+use crate::plants::PlantView;
+use crate::region::RegionSnapshotChanged;
+
+/// A settlement tile's side (m).
+pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
+/// A site's buildings and paths stay within this far (m) of its centre: a plant tile waits for
+/// every settlement tile within this of it.
+pub const SITE_REACH_M: f64 = 2_000.0;
+/// A building's base sits this far (m) below the lowest drawn ground under it.
+pub const BUILDING_EMBED_M: f32 = 0.3;
+/// At most this many tiles are being placed at once (natively).
+pub const MAX_SETTLEMENT_TILES_IN_FLIGHT: usize = 4;
+/// The web's settlement placement budget per frame (ms; plan constants).
+pub const WEB_SETTLEMENT_BUDGET_MS: f64 = 1.0;
+
+/// A tile: its index on the grid of [`SETTLEMENT_TILE_M`] squares.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct SettlementTileKey {
+    pub ix: i64,
+    pub iz: i64,
+}
+
+impl SettlementTileKey {
+    /// Its square, in region-local metres.
+    pub fn rect(&self) -> SiteTile {
+        SiteTile {
+            min_m: [
+                self.ix as f64 * SETTLEMENT_TILE_M,
+                self.iz as f64 * SETTLEMENT_TILE_M,
+            ],
+            size_m: SETTLEMENT_TILE_M,
+        }
+    }
+
+    /// The distance (m, along the ground) from `at` to its square's nearest point.
+    pub fn distance_m(&self, at: DVec2) -> f64 {
+        let r = self.rect();
+        let min = DVec2::from(r.min_m);
+        let d = (min - at).max(at - (min + r.size_m)).max(DVec2::ZERO);
+        d.length()
+    }
+}
+
+/// The tiles within `range_m` of `camera` (region-local `(x, z)`), nearest first (ties by
+/// index).
+pub fn needed_settlement_tiles(camera: DVec2, range_m: f64) -> Vec<(SettlementTileKey, f64)> {
+    let lo = ((camera - range_m) / SETTLEMENT_TILE_M).floor();
+    let hi = ((camera + range_m) / SETTLEMENT_TILE_M).floor();
+    let mut out = Vec::new();
+    for iz in lo.y as i64..=hi.y as i64 {
+        for ix in lo.x as i64..=hi.x as i64 {
+            let key = SettlementTileKey { ix, iz };
+            let d = key.distance_m(camera);
+            if d <= range_m {
+                out.push((key, d));
+            }
+        }
+    }
+    out.sort_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)));
+    out
+}
+
+/// A building as drawn: region-local, seated at `ground_m`, with its seed and kit.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct PlacedBuilding {
+    pub building: Building,
+    pub ground_m: f32,
+    pub seed: u32,
+    pub kit: timefly_core::settlement::KitId,
+}
+
+impl PlacedBuilding {
+    /// Its collider: a box over its footprint from its base to its top.
+    pub fn obstacle(&self) -> Obstacle {
+        let f = &self.building.footprint;
+        let h = self.building.height_m;
+        Obstacle::OrientedBox {
+            centre_m: DVec3::new(f.centre[0], f64::from(self.ground_m + h / 2.0), f.centre[1]),
+            half_m: Vec3::new(f.half[0] as f32, h / 2.0, f.half[1] as f32),
+            yaw: f.yaw as f32,
+        }
+    }
+}
+
+/// A placed tile: its sites and layouts (for the plants' reservation) and its buildings.
+#[derive(Clone, Debug, Default)]
+pub struct TileLayout {
+    pub sites: Vec<(Site, Layout)>,
+    pub buildings: Vec<PlacedBuilding>,
+}
+
+/// What a settlement tile is placed from, owned (for a task): the grid, its LOD lattice, the kit
+/// table, the documented sites and the region's first farming age.
+#[derive(Clone)]
+pub struct SettlementSource {
+    pub grid: Arc<RegionGrid>,
+    pub settings: LodSettings,
+    pub kits: &'static KitTable,
+    pub documented: &'static [DocumentedSite],
+    pub first_farming: Option<timefly_core::deep_time::YearsBp>,
+}
+
+impl SettlementSource {
+    /// The source for `grid`: the shipped kits and sites, and the first farming entry over its
+    /// centre.
+    pub fn of(grid: Arc<RegionGrid>, settings: LodSettings) -> SettlementSource {
+        let centre = render_to_geo(grid.spec.center);
+        SettlementSource {
+            first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
+            grid,
+            settings,
+            kits: shipped_kits(),
+            documented: shipped_sites(),
+        }
+    }
+}
+
+/// A hash of a building's place, its seed (the texture's offset and weathering).
+fn building_seed(b: &Building) -> u32 {
+    let q = |v: f64| (v * 10.0).round() as i64 as u64;
+    let mut h = q(b.footprint.centre[0]).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ q(b.footprint.centre[1]).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
+    h ^= h >> 29;
+    h = h.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    (h >> 32) as u32
+}
+
+/// Places tile `key` (module docs): pure, so a tile is the same whenever and wherever it is
+/// placed.
+pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) -> TileLayout {
+    let age = source.grid.spec.snapshot;
+    let steps = LandUseSteps::new(&[], 1.0);
+    let landuse = |g| sample(&steps, Arrival::shipped(), g, age);
+    let inputs = SiteInputs {
+        grid: &source.grid,
+        hydro: None,
+        landuse: &landuse,
+        kits: &source.kits.kits,
+        documented: source.documented,
+        first_farming: source.first_farming,
+    };
+    let basis = source.grid.spec.frame().basis();
+    let sites: Vec<(Site, Layout)> = sites_in(&inputs, key.rect())
+        .into_iter()
+        .map(|s| (s, layout(&s)))
+        .collect();
+    let mut buildings = Vec::new();
+    for pair in &sites {
+        let field = SettlementField::new(&basis, std::slice::from_ref(pair));
+        for b in field.buildings() {
+            let ground = std::iter::once(b.footprint.centre)
+                .chain(b.footprint.corners())
+                .map(|[x, z]| drawn_ground_m(&source.grid, &source.settings, x, z, 0))
+                .fold(f32::MAX, f32::min);
+            buildings.push(PlacedBuilding {
+                building: *b,
+                ground_m: ground - BUILDING_EMBED_M,
+                seed: building_seed(b),
+                kit: pair.0.kit,
+            });
+        }
+    }
+    TileLayout { sites, buildings }
+}
+
+/// How settlements are placed.
+#[derive(Resource, Clone, Debug, PartialEq)]
+pub struct SettlementSettings {
+    /// Natively async tasks; on the web (or in tests) time-boxed placement on the main thread.
+    pub budgeted: Option<Duration>,
+    /// The most full-mesh buildings and blocks drawn (the nearest win).
+    pub full_cap: usize,
+    pub block_cap: usize,
+}
+
+impl Default for SettlementSettings {
+    fn default() -> Self {
+        let web = cfg!(target_arch = "wasm32");
+        SettlementSettings {
+            budgeted: web.then(|| Duration::from_secs_f64(WEB_SETTLEMENT_BUDGET_MS / 1000.0)),
+            full_cap: if web { 3_000 } else { 6_000 },
+            block_cap: if web { 10_000 } else { 20_000 },
+        }
+    }
+}
+
+/// Domain event: every needed settlement tile is placed after a change, drawing `buildings`.
+#[derive(Message, Copy, Clone, Debug, PartialEq, Eq)]
+pub struct SettlementsReady {
+    pub tiles: u32,
+    pub buildings: u32,
+}
+
+/// A placed tile and its entity.
+pub struct ShownTile {
+    pub layout: Arc<TileLayout>,
+    /// Its reservation field (its sites' footprints and paths).
+    pub field: Arc<SettlementField>,
+    pub entity: Entity,
+    /// Each building's full and block entities, in the layout's order.
+    pub full: Vec<Entity>,
+    pub block: Vec<Entity>,
+}
+
+/// The streamed settlement tiles (module docs).
+#[derive(Resource, Default)]
+pub struct SettlementTiles {
+    pub(super) grid: Option<Arc<RegionGrid>>,
+    /// Bumped by every clear: a placement of another generation is stale.
+    pub generation: u64,
+    pub(super) shown: HashMap<SettlementTileKey, ShownTile>,
+    placing: HashMap<SettlementTileKey, Task<(u64, TileLayout)>>,
+    /// Placed but not yet drawn (time-boxed, or a task's result before the install).
+    pub(super) ready: Vec<(u64, SettlementTileKey, TileLayout)>,
+    awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
+    source: Option<SettlementSource>,
+    /// Whether the needed tiles have all been placed since the last change.
+    settled: bool,
+    pub(super) dirty: bool,
+}
+
+impl SettlementTiles {
+    /// Whether a result of `generation` belongs to the current one.
+    pub fn accepts(&self, generation: u64) -> bool {
+        generation == self.generation
+    }
+
+    /// Whether every needed tile has been placed and drawn since the last change.
+    pub fn settled(&self) -> bool {
+        self.settled
+    }
+
+    /// The tiles shown.
+    pub fn shown(&self) -> impl Iterator<Item = (&SettlementTileKey, &ShownTile)> {
+        self.shown.iter()
+    }
+
+    /// The reservation for plant tile `rect` (region-local): the sites of every shown tile
+    /// within [`SITE_REACH_M`] of it, or `None` while one of those tiles is not yet placed.
+    /// With no region placed (no source) nothing is reserved.
+    pub fn field_for(
+        &self,
+        rect: timefly_core::vegetation::lattice::TileRect,
+    ) -> Option<Option<Arc<SettlementField>>> {
+        let Some(source) = &self.source else {
+            return Some(None);
+        };
+        let lo = DVec2::from(rect.min_m) - SITE_REACH_M;
+        let hi = DVec2::from(rect.min_m) + rect.size_m + SITE_REACH_M;
+        let (k0, k1) = (
+            (lo / SETTLEMENT_TILE_M).floor(),
+            (hi / SETTLEMENT_TILE_M).floor(),
+        );
+        let mut sites = Vec::new();
+        for iz in k0.y as i64..=k1.y as i64 {
+            for ix in k0.x as i64..=k1.x as i64 {
+                let key = SettlementTileKey { ix, iz };
+                let tile = self.shown.get(&key)?;
+                sites.extend(tile.layout.sites.iter().cloned());
+            }
+        }
+        if sites.is_empty() {
+            return Some(None);
+        }
+        let basis = source.grid.spec.frame().basis();
+        Some(Some(Arc::new(SettlementField::new(&basis, &sites))))
+    }
+
+    /// Despawns every tile and starts a new generation.
+    pub(super) fn clear(&mut self, commands: &mut Commands) {
+        for (_, t) in self.shown.drain() {
+            commands.entity(t.entity).despawn();
+        }
+        self.placing.clear();
+        self.ready.clear();
+        self.generation += 1;
+        self.grid = None;
+        self.source = None;
+        self.settled = false;
+        self.dirty = true;
+    }
+}
+
+/// The streaming's set (in `PostUpdate`, before the anchors are placed).
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct SettlementTileSystems;
+
+/// Lists, places and evicts the settlement tiles (module docs); [`super::pools`] draws them.
+pub(super) fn stream_settlement_tiles(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    settings: Res<SettlementSettings>,
+    mut tiles: ResMut<SettlementTiles>,
+    mut snapshots: MessageReader<RegionSnapshotChanged>,
+    mut ready: MessageWriter<SettlementsReady>,
+) {
+    let changed_to = snapshots.read().last().map(|m| m.spec);
+    let tiles = &mut *tiles;
+    let Some(view) = view else {
+        tiles.awaiting = None;
+        if tiles.grid.is_some() {
+            info!(
+                tiles = tiles.shown.len(),
+                "settlement tiles cleared: no region"
+            );
+            tiles.clear(&mut commands);
+        }
+        return;
+    };
+    if let Some(spec) = changed_to
+        && tiles.grid.as_ref().is_none_or(|g| g.spec != spec)
+    {
+        info!(
+            tiles = tiles.shown.len(),
+            "settlement tiles cleared: a snapshot change"
+        );
+        tiles.clear(&mut commands);
+        tiles.awaiting = (view.grid.spec != spec).then_some(spec);
+    }
+    if tiles.awaiting.is_some_and(|spec| view.grid.spec != spec) {
+        return;
+    }
+    tiles.awaiting = None;
+    if !tiles
+        .grid
+        .as_ref()
+        .is_some_and(|g| Arc::ptr_eq(g, &view.grid))
+    {
+        if tiles.grid.is_some() {
+            info!(
+                tiles = tiles.shown.len(),
+                "settlement tiles cleared: a new region grid"
+            );
+        }
+        tiles.clear(&mut commands);
+        tiles.grid = Some(view.grid.clone());
+        tiles.source = Some(SettlementSource::of(view.grid.clone(), view.settings));
+    }
+    let Some(source) = tiles.source.clone() else {
+        return;
+    };
+    let camera = DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
+    let needed = needed_settlement_tiles(camera, f64::from(BUILDING_BLOCK_RANGE_M));
+    // Evict what is no longer needed (and its placement).
+    let keep: std::collections::HashSet<SettlementTileKey> = needed.iter().map(|n| n.0).collect();
+    let evicted: Vec<SettlementTileKey> = tiles
+        .shown
+        .keys()
+        .filter(|k| !keep.contains(k))
+        .copied()
+        .collect();
+    for k in evicted {
+        if let Some(t) = tiles.shown.remove(&k) {
+            commands.entity(t.entity).despawn();
+            tiles.dirty = true;
+        }
+    }
+    tiles.placing.retain(|k, _| keep.contains(k));
+    tiles.ready.retain(|(_, k, _)| keep.contains(k));
+
+    // Finished tasks.
+    let generation = tiles.generation;
+    let mut finished = Vec::new();
+    for (k, task) in tiles.placing.iter_mut() {
+        if let Some(result) = block_on(poll_once(task)) {
+            finished.push((*k, result));
+        }
+    }
+    for (k, (g, layout)) in finished {
+        tiles.placing.remove(&k);
+        tiles.ready.push((g, k, layout));
+    }
+
+    // Start or step placements, nearest first.
+    let pending = |tiles: &SettlementTiles, k: &SettlementTileKey| {
+        !tiles.shown.contains_key(k)
+            && !tiles.placing.contains_key(k)
+            && !tiles.ready.iter().any(|(_, r, _)| r == k)
+    };
+    match settings.budgeted {
+        Some(budget) => {
+            let start = Instant::now();
+            for (k, _) in &needed {
+                if start.elapsed() >= budget {
+                    break;
+                }
+                if pending(tiles, k) {
+                    let layout = place_settlement_tile(&source, *k);
+                    tiles.ready.push((generation, *k, layout));
+                }
+            }
+        }
+        None => {
+            for (k, _) in &needed {
+                if tiles.placing.len() >= MAX_SETTLEMENT_TILES_IN_FLIGHT {
+                    break;
+                }
+                if pending(tiles, k) {
+                    let source = source.clone();
+                    let key = *k;
+                    let task = AsyncComputeTaskPool::get()
+                        .spawn(async move { (generation, place_settlement_tile(&source, key)) });
+                    tiles.placing.insert(key, task);
+                }
+            }
+        }
+    }
+
+    // Report once every needed tile is placed after a change.
+    let all = needed.iter().all(|(k, _)| tiles.shown.contains_key(k))
+        && tiles.ready.is_empty()
+        && tiles.placing.is_empty();
+    if tiles.dirty {
+        tiles.settled = false;
+        tiles.dirty = false;
+    }
+    if all && !tiles.settled {
+        tiles.settled = true;
+        let buildings = tiles
+            .shown
+            .values()
+            .map(|t| t.layout.buildings.len())
+            .sum::<usize>();
+        ready.write(SettlementsReady {
+            tiles: tiles.shown.len() as u32,
+            buildings: buildings as u32,
+        });
+    }
+}
+
+/// The full tier's range and the block tier's: they share the band at
+/// [`BUILDING_FULL_RANGE_M`], so one fades in as the other fades out, with no gap.
+pub fn tier_ranges() -> (
+    bevy::camera::visibility::VisibilityRange,
+    bevy::camera::visibility::VisibilityRange,
+) {
+    use bevy::camera::visibility::VisibilityRange;
+    let (f, b) = (BUILDING_FULL_RANGE_M, BUILDING_BLOCK_RANGE_M);
+    let half = TIER_BAND_M / 2.0;
+    (
+        VisibilityRange {
+            start_margin: 0.0..0.0,
+            end_margin: f - half..f + half,
+            use_aabb: false,
+        },
+        VisibilityRange {
+            start_margin: f - half..f + half,
+            end_margin: b - 2.0 * TIER_BAND_M..b,
+            use_aabb: false,
+        },
+    )
+}

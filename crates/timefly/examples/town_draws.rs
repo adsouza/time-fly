@@ -20,6 +20,10 @@
 //!   forms in three materials), `town-8-noshadow` (eight forms, casting no shadows), and the
 //!   block tier's two options for [`FAR_SITES`] villages within 12 km: `far-merged` (one merged
 //!   mesh per site) and `far-instanced` (one unit box, instanced).
+//! - `kit` (M5 Task 12): the shipped Indus kit as the game draws it ([`spawn_tile`]): a Town
+//!   of [`TOWN_BUILDINGS`] courtyard houses, two villages, a camp and [`FAR_KIT_SITES`] villages
+//!   out to 12 km, every form of the kit in view, its blocks beyond 600 m. It fails when the
+//!   settlements add more than [`WEB_SETTLEMENT_DRAWS`] draws (the plan's web budget).
 //! - `no-prepass` drops the camera's depth prepass, to count a settlement material that opts
 //!   out of it (as the scatter material does).
 //! - Exits after [`FRAMES`] frames; with `out.png` (anything ending `.png`), saves a screenshot
@@ -30,6 +34,7 @@ use std::sync::{Arc, Mutex};
 use bevy::app::PluginsState;
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
+use bevy::camera::visibility::RenderLayers;
 use bevy::core_pipeline::core_3d::Opaque3d;
 use bevy::core_pipeline::prepass::{DepthPrepass, Opaque3dPrepass};
 use bevy::light::NotShadowCaster;
@@ -43,6 +48,7 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::render::{Render, RenderApp, RenderPlugin, RenderSystems};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
+use timefly::terrain::TERRAIN_LAYER;
 use timefly::terrain::view::{
     REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
     REGION_SUN_LUX, region_cascades, view_ranges,
@@ -55,6 +61,12 @@ const TOWN_HA: f32 = 50.0;
 /// Villages in the far scenes, and their buildings each.
 const FAR_SITES: usize = 100;
 const FAR_BUILDINGS: usize = 40;
+/// Villages beyond the full-mesh range in the kit scene.
+const FAR_KIT_SITES: usize = 12;
+/// The settlements' draw budget on the web (plan, Budgets).
+const WEB_SETTLEMENT_DRAWS: usize = 24;
+/// The ground-only scene's draws, with and without the camera's prepass (`town-draws.md`).
+const BASE_DRAWS: [usize; 2] = [6, 5];
 /// The camera's height (m).
 const CAMERA_M: f32 = 300.0;
 /// Frames rendered; counts are printed from the last.
@@ -72,6 +84,7 @@ enum Scene {
     },
     FarMerged,
     FarInstanced,
+    Kit,
 }
 
 fn scene(name: &str) -> Option<Scene> {
@@ -104,6 +117,7 @@ fn scene(name: &str) -> Option<Scene> {
         },
         "far-merged" => Scene::FarMerged,
         "far-instanced" => Scene::FarInstanced,
+        "kit" => Scene::Kit,
         _ => return None,
     })
 }
@@ -198,7 +212,7 @@ fn record(
 
 fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: town_draws <base|town-1|town-4|town-8|town-8x3|town-8-noshadow|far-merged|far-instanced> [out.png]";
+    let usage = "usage: town_draws <base|town-1|town-4|town-8|town-8x3|town-8-noshadow|far-merged|far-instanced|kit> [out.png]";
     let which = scene(args.first().ok_or(usage)?).ok_or(usage)?;
     let out = args.iter().skip(1).find(|a| a.ends_with(".png")).cloned();
     let prepass = !args.iter().any(|a| a == "no-prepass");
@@ -234,7 +248,10 @@ fn main() -> Result<(), String> {
             .disable::<WinitPlugin>()
             .disable::<bevy::log::LogPlugin>(),
     )
-    .add_plugins(timefly::clusters::NoClusteringPlugin);
+    .add_plugins((
+        timefly::clusters::NoClusteringPlugin,
+        timefly::settlement::material::SettlementMaterialPlugin,
+    ));
     app.sub_app_mut(RenderApp)
         .insert_resource(shared.clone())
         .add_systems(Render, record.in_set(RenderSystems::PrepareResources));
@@ -318,6 +335,11 @@ fn main() -> Result<(), String> {
                 buildings += 1;
             }
         }
+        Scene::Kit => {
+            let (n, forms) = kit_scene(world);
+            buildings = n;
+            meshes_made = forms;
+        }
         Scene::FarMerged | Scene::FarInstanced => {
             let material = world
                 .resource_mut::<Assets<StandardMaterial>>()
@@ -382,6 +404,8 @@ fn main() -> Result<(), String> {
             ..default()
         },
         region_cascades(&view_ranges(CAMERA_M)),
+        // The game's buildings and terrain are on the terrain layer; the boxes here on the default.
+        RenderLayers::from_layers(&[0, TERRAIN_LAYER]),
         Transform::from_translation(REGION_SUN_DIRECTION.normalize())
             .looking_at(Vec3::ZERO, Vec3::Y),
     ));
@@ -389,6 +413,7 @@ fn main() -> Result<(), String> {
     let look = Vec3::new(0.0, 0.0, -700.0);
     let mut camera = world.spawn((
         Camera3d::default(),
+        RenderLayers::from_layers(&[0, TERRAIN_LAYER]),
         Camera {
             clear_color: ClearColorConfig::Custom(REGION_SKY),
             ..default()
@@ -446,5 +471,104 @@ fn main() -> Result<(), String> {
         c.shadow.iter().map(|p| p.bins).collect::<Vec<_>>(),
         total
     );
+    if which == Scene::Kit {
+        let added = total.saturating_sub(BASE_DRAWS[usize::from(!prepass)]);
+        if added > WEB_SETTLEMENT_DRAWS {
+            return Err(format!(
+                "the kit adds {added} draws, over the web's {WEB_SETTLEMENT_DRAWS}"
+            ));
+        }
+        println!("the kit adds {added} draws (web budget {WEB_SETTLEMENT_DRAWS})");
+    }
     Ok(())
+}
+
+/// The kit scene (module docs): the settlement assets as the game builds them, and one tile of
+/// laid-out sites drawn through [`spawn_tile`]. Returns the buildings and the form meshes.
+fn kit_scene(world: &mut World) -> (usize, usize) {
+    use timefly::settlement::SettlementAssets;
+    use timefly::settlement::kits::shipped_kits;
+    use timefly::settlement::material::settlement_material;
+    use timefly::settlement::meshes::{block_mesh, form_meshes};
+    use timefly::settlement::pools::spawn_tile;
+    use timefly::settlement::textures::kit_texture_arrays;
+    use timefly::settlement::tiles::{PlacedBuilding, TileLayout};
+    use timefly_core::geo::RenderDir;
+    use timefly_core::settlement::{KitId, Site, SiteOrigin, Tier, layout};
+
+    let start = std::time::Instant::now();
+    let (colour, normal) = kit_texture_arrays();
+    println!(
+        "kit textures generated in {:.0} ms",
+        start.elapsed().as_secs_f64() * 1e3
+    );
+    let (colour, normal) = {
+        let mut images = world.resource_mut::<Assets<Image>>();
+        (images.add(colour), images.add(normal))
+    };
+    let forms: Vec<Handle<Mesh>> = {
+        let mut meshes = world.resource_mut::<Assets<Mesh>>();
+        form_meshes().into_iter().map(|m| meshes.add(m)).collect()
+    };
+    let block = world.resource_mut::<Assets<Mesh>>().add(block_mesh());
+    let materials = {
+        let mut m =
+            world.resource_mut::<Assets<timefly::settlement::material::SettlementMaterial>>();
+        shipped_kits()
+            .families
+            .iter()
+            .map(|f| m.add(settlement_material(f, &colour, &normal)))
+            .collect()
+    };
+    let assets = SettlementAssets {
+        forms: forms.clone(),
+        block,
+        materials,
+    };
+    let site = |tier: Tier, seed: u32, buildings: u32| Site {
+        origin: SiteOrigin::Documented(0),
+        tier,
+        kit: KitId(0),
+        centre: RenderDir(bevy::math::DVec3::Y),
+        seed,
+        buildings,
+        city: false,
+        farming: false,
+    };
+    // (site, centre (x, z)): the town south of the camera, villages either side, a camp near,
+    // and villages ahead out to 12 km.
+    let mut sites = vec![
+        (site(Tier::Town, 1, TOWN_BUILDINGS as u32), [0.0, -600.0]),
+        (site(Tier::Village, 2, 60), [-450.0, -350.0]),
+        (site(Tier::Village, 3, 60), [450.0, -350.0]),
+        (site(Tier::Camp, 4, 6), [0.0, -150.0]),
+    ];
+    let mut rng = Lcg(0x1D05);
+    for k in 0..FAR_KIT_SITES {
+        let d = 1_500.0 + 10_000.0 * (k as f64 + 0.5) / FAR_KIT_SITES as f64;
+        let a = f64::from(rng.next() - 0.5) * 1.0;
+        sites.push((
+            site(Tier::Village, 10 + k as u32, 50),
+            [d * a.sin(), -d * a.cos()],
+        ));
+    }
+    let mut placed = TileLayout::default();
+    for (s, [cx, cz]) in sites {
+        for mut b in layout(&s).buildings {
+            b.footprint.centre[0] += cx;
+            b.footprint.centre[1] += cz;
+            let seed = (placed.buildings.len() as u32).wrapping_mul(2_654_435_761);
+            placed.buildings.push(PlacedBuilding {
+                building: b,
+                ground_m: 0.0,
+                seed,
+                kit: s.kit,
+            });
+        }
+    }
+    let n = placed.buildings.len();
+    let mut commands = world.commands();
+    spawn_tile(&mut commands, &assets, bevy::math::DVec3::ZERO, &placed);
+    world.flush();
+    (n, forms.len())
 }
