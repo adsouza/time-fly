@@ -494,6 +494,11 @@ pub struct ScatterExtension {
     pub inner_water: Handle<Image>,
     #[texture(104, sample_type = "u_int")]
     pub apron_water: Handle<Image>,
+    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]): the
+    /// boulders' rock detail.
+    #[texture(105, dimension = "2d_array")]
+    #[sampler(106)]
+    pub natural: Handle<Image>,
 }
 
 /// The region water a scatter material binds ([`ScatterExtension`]'s last three).
@@ -588,6 +593,7 @@ pub fn scatter_material(
             patches: water.patches.clone(),
             inner_water: water.inner_water.clone(),
             apron_water: water.apron_water.clone(),
+            natural: crate::textures::NATURAL_TEXTURES,
         },
     }
 }
@@ -604,6 +610,7 @@ impl Plugin for ScatterPlugin {
             .world_mut()
             .resource_mut::<Assets<Shader>>()
             .insert(SCATTER_SHADER.id(), shader);
+        crate::textures::add_natural_textures(app);
         app.add_plugins(MaterialPlugin::<ScatterMaterial>::default());
         add_scatter_systems(app);
     }

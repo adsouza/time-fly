@@ -16,7 +16,11 @@
 // Fragment: the kind's colour from the terrain palette (look.texel), turned about the grey axis
 // and brightened or darkened by the seed (look.colour.xy), darkened where wet (look.colour.z)
 // below the waterline and over a band above it (look.colour.w), then Bevy's PBR lighting with
-// the shade floored as the terrain's light ramp floors it (look.light.x), and fog.
+// the shade floored as the terrain's light ramp floors it (look.light.x), and fog. Near the
+// camera the boulders' rock detail (M5 Task 12a, natural.wesl, bindings 105 and 106) multiplies
+// the colour, its normal tilts the facets and its roughness replaces theirs: projected along the
+// mesh's own three axes at its size (so it rides with the rock and never swims), offset by the
+// seed, so each rock differs; gone past NATURAL_RANGE_M of pixel footprint.
 //
 // Foam collars (look.texel.z == SCATTER_MODE_FOAM, Task 11c): a flat quad at the water level,
 // its local +z downstream, in boulder radii; the tag's top byte is the drawn rock's radius at the
@@ -57,6 +61,7 @@ import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
+import package::natural::{natural_fade, natural_lod, natural_triplanar};
 
 // `WATER_NEAR_PULL` in water.rs: near the eye the water's constant pull is this share of the
 // view distance (water.wesl), so a rock's pull matches it there too.
@@ -96,6 +101,16 @@ const SCATTER_MODE_FIELD: u32 = 2u;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var<storage, read> terrain: TerrainBuffer;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var inner_water: texture_2d<u32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(104) var apron_water: texture_2d<u32>;
+// The natural surfaces' generated textures (M5 Task 12a, `textures.rs`).
+@group(constants::MATERIAL_BIND_GROUP) @binding(105) var natural_textures: texture_2d_array<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(106) var natural_sampler: sampler;
+
+// The boulders' rock in the shared array (`Natural::BoulderRock.detail_layer()` in textures.rs).
+const NATURAL_BOULDER_ROCK: u32 = 12u;
+// The rock's texture repeats every this many metres on a boulder.
+const NATURAL_ROCK_TILE_M: f32 = 1.2;
+// The detail is whole below the first pixel footprint (m) and gone above the second.
+const NATURAL_RANGE_M = vec2<f32>(0.05, 0.15);
 
 // `COLLAR_SPEED_STEP` in boulders.rs: a collar's tag holds its flow's speed in these steps (m/s).
 const COLLAR_SPEED_STEP: f32 = 0.05;
@@ -131,6 +146,10 @@ struct ScatterVertexOutput {
     @location(6) @interpolate(flat) fade: f32,
     @if(VISIBILITY_RANGE_DITHER)
     @location(7) @interpolate(flat) visibility_range_dither: i32,
+    // The mesh's own position times the instance's scale (m), and its own normal: the rock
+    // detail's frame.
+    @location(8) object: vec3<f32>,
+    @location(9) object_normal: vec3<f32>,
 }
 
 // A 32-bit integer hash (PCG's output permutation), for the seed's jitter.
@@ -208,6 +227,8 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     out.instance_index = in.instance_index;
     out.local = in.position.xz;
     out.scale = length(world_from_local[0].xyz);
+    out.object = in.position * out.scale;
+    out.object_normal = in.normal;
     out.fade = 1.0;
     if field {
         out.fade = field_fade(
@@ -415,6 +436,11 @@ fn turn_hue(colour: vec3<f32>, angle: f32) -> vec3<f32> {
     return colour * c + cross(k, colour) * s + k * dot(k, colour) * (1.0 - c);
 }
 
+// The size (m) of a pixel `distance` m from the camera, on a surface facing it.
+fn pixel_footprint(distance: f32) -> f32 {
+    return distance * 2.0 / max(view.clip_from_view[1][1] * view.viewport.w, 1e-6);
+}
+
 // A solid instance's fragment (the rapids' boulders; field boulders, their colour by their tag).
 fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
     let tag = get_tag(in.instance_index);
@@ -435,12 +461,33 @@ fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
     // Wet: dark under the waterline, fading out over the band above it; a dry instance not at all.
     let band = max(look.colour.w, 1e-3);
     let damp = select(0.0, 1.0 - smoothstep(wet, wet + band, in.height), wet > 0.0);
-    let albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * (1.0 - look.colour.z * damp);
+    var albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * (1.0 - look.colour.z * damp);
+    // The rock's detail near the camera, in the mesh's frame, then turned to the world's.
+    var world_normal = normalize(in.world_normal);
+    var roughness = -1.0;
+    let footprint = pixel_footprint(length(in.world_position.xyz - view.world_position));
+    let strength = 1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint);
+    if strength > 0.0 {
+        let n = normalize(in.object_normal);
+        let shift = vec3<f32>(
+            f32(seed & 255u), f32((seed >> 8u) & 255u), f32((seed >> 16u) & 255u),
+        ) / 256.0 * NATURAL_ROCK_TILE_M;
+        let detail = natural_fade(
+            natural_triplanar(
+                natural_textures, natural_sampler, NATURAL_BOULDER_ROCK, in.object + shift, n,
+                NATURAL_ROCK_TILE_M, natural_lod(footprint, NATURAL_ROCK_TILE_M),
+            ),
+            strength, n, 0.9,
+        );
+        albedo *= detail.factor;
+        world_normal = normalize(mesh_normal_local_to_world(detail.normal, in.instance_index));
+        roughness = detail.roughness;
+    }
 
     var mesh: VertexOutput;
     mesh.position = in.position;
     mesh.world_position = in.world_position;
-    mesh.world_normal = normalize(in.world_normal);
+    mesh.world_normal = world_normal;
     @if(VERTEX_UVS_A)
     mesh.uv = in.world_position.xz;
     @if(VERTEX_UVS_B)
@@ -456,6 +503,9 @@ fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
+    if roughness >= 0.0 {
+        pbr_input.material.perceptual_roughness = roughness;
+    }
     var color = apply_pbr_lighting(pbr_input);
     color = vec4<f32>(max(color.rgb, albedo * look.light.x), color.a);
     var out: FragmentOutput;
