@@ -6,6 +6,8 @@
 //! The message is a copyable message ([`super::copyable`]): the player can select it, and a
 //! failure has a Copy button under it. The overlay blocks the camera, so a drag that selects
 //! text does not turn the view.
+//!
+//! On native builds, "Preparing graphics..." shows over the splash image ([`super::splash`]).
 
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
@@ -57,6 +59,10 @@ struct StatusCopyButton;
 
 pub struct StatusUiPlugin;
 
+/// The system that writes the overlay's message and shows or hides it.
+#[derive(SystemSet, Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) struct ShowStatus;
+
 impl Plugin for StatusUiPlugin {
     fn build(&self, app: &mut App) {
         // The failure message is copyable text with a Copy button: it needs the sizing, the
@@ -67,7 +73,12 @@ impl Plugin for StatusUiPlugin {
         app.init_resource::<GlobeRenderStatus>()
             .add_systems(Startup, spawn_status)
             // Render the new message after the load poll, before scene construction next frame.
-            .add_systems(PostUpdate, show_status.before(UiSystems::Prepare));
+            .add_systems(
+                PostUpdate,
+                show_status.in_set(ShowStatus).before(UiSystems::Prepare),
+            );
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_plugins(super::splash::SplashPlugin);
     }
 }
 
@@ -85,6 +96,8 @@ fn spawn_status(mut commands: Commands) {
                 right: px(0),
                 top: px(0),
                 bottom: px(0),
+                // A column: the native splash image above the panel.
+                flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 ..default()
@@ -92,6 +105,9 @@ fn spawn_status(mut commands: Commands) {
             BackgroundColor(BACKDROP),
         ))
         .with_children(|root| {
+            // Under the panel, which is spawned after it.
+            #[cfg(not(target_arch = "wasm32"))]
+            root.spawn(super::splash::splash_node());
             root.spawn((
                 Node {
                     max_width: px(640),
