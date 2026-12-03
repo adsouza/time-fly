@@ -15,7 +15,10 @@
 // look: the surface's layer in the kit texture arrays and a tint. The colour layer times the tint,
 // jittered a little by the seed, is the albedo; the normal-and-roughness layer bends the face's
 // normal (its tangent along the face's first axis, its bitangent along the second) and sets the
-// roughness. The block tier's box (COLOR.g = 1) draws the entry's mean colour instead
+// roughness. Wall faces then paint their openings (`Openings` in settlement/meshes.rs, COLOR.b ×
+// 255; COLOR.a the face's half width in the unit form): a doorway under a timber lintel and a few
+// small high windows screened by a lattice, as dark recesses in metres on the face, placed by the
+// building's seed. The block tier's box (COLOR.g = 1) draws the entry's mean colour instead
 // (look.means), so the switch at the full-mesh range keeps the colour. Then Bevy's PBR lighting,
 // the shade floored as the terrain floors it (look.params.y), and fog. The full and block tiers
 // crossfade by Bevy's visibility-range dither (VISIBILITY_RANGE_DITHER), applied first.
@@ -69,6 +72,83 @@ struct SettlementVertexOutput {
     @location(6) @interpolate(flat) part: vec2<f32>,
     @if(VISIBILITY_RANGE_DITHER)
     @location(7) @interpolate(flat) visibility_range_dither: i32,
+    // Metres on the face: across it from its centre, and up from the ground.
+    @location(8) face_m: vec2<f32>,
+    // x: the face's openings; y: its half width (m); z: the building's height (m).
+    @location(9) @interpolate(flat) openings: vec3<f32>,
+}
+
+// The openings' sizes (m), colours (linear) and window spacing and chances per face kind.
+const DOOR_HALF_WIDTH: f32 = 0.45;
+const DOOR_HEIGHT: f32 = 2.0;
+const SHELTER_DOOR_HEIGHT: f32 = 1.5;
+const LINTEL: f32 = 0.14;
+const WINDOW_WIDTH: f32 = 0.5;
+const WINDOW_HEIGHT: f32 = 0.45;
+// Houses this tall (m) have two storeys; their courtyard walls get a ground-floor band too.
+const TWO_STOREYS_M: f32 = 5.5;
+const GROUND_WINDOW_SILL: f32 = 1.2;
+const RECESS: vec3<f32> = vec3<f32>(0.045, 0.035, 0.03);
+const TIMBER: vec3<f32> = vec3<f32>(0.30, 0.20, 0.12);
+
+// Whether `p` (metres on a wall face: across from its centre, up from the ground) is in an
+// opening (x = 1) or on timber, a lintel or a lattice bar (y = 1), for a face of openings `code`
+// (`Openings`), half width `half` and wall height `height`, on the building of `seed`.
+fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f32> {
+    if code == 0u {
+        return vec2<f32>(0.0);
+    }
+    // The doorway: off centre by the seed, within the face.
+    let has_door = code == 1u || code == 4u;
+    let door_top = select(
+        min(DOOR_HEIGHT, 0.7 * height),
+        min(SHELTER_DOOR_HEIGHT, 0.8 * 0.5 * height),
+        code == 4u,
+    );
+    let door_x = (unit(seed ^ 0x9e3779b9u) * 2.0 - 1.0) * max(half - 1.0, 0.0);
+    let dx = abs(p.x - door_x);
+    if has_door && dx < DOOR_HALF_WIDTH && p.y < door_top {
+        return vec2<f32>(1.0, 0.0);
+    }
+    if has_door && dx < DOOR_HALF_WIDTH + 0.1 && p.y >= door_top && p.y < door_top + LINTEL {
+        return vec2<f32>(0.0, 1.0);
+    }
+    if code == 4u {
+        return vec2<f32>(0.0);
+    }
+    // Windows: a band set high, below the roof, in cells along the face, each cell's window
+    // there by chance. A house of two storeys (TWO_STOREYS_M or taller) has it in the upper
+    // storey, and a second band onto its courtyard on the ground floor; its street walls stay
+    // blank below.
+    let upper = max(DOOR_HEIGHT + 0.3, 0.62 * height);
+    let lower = select(-1.0, GROUND_WINDOW_SILL, code == 3u && height >= TWO_STOREYS_M);
+    let y0 = select(upper, lower, lower >= 0.0 && p.y < upper);
+    if y0 + WINDOW_HEIGHT > height - 0.25 || p.y < y0 || p.y >= y0 + WINDOW_HEIGHT {
+        return vec2<f32>(0.0);
+    }
+    let spacing = select(3.0, 2.2, code == 3u);
+    let chance = select(select(0.8, 0.6, code == 1u), 0.9, code == 3u);
+    let cells = floor(2.0 * half / spacing);
+    // The cells, centred on the face.
+    let x0 = -0.5 * cells * spacing;
+    let k = floor((p.x - x0) / spacing);
+    if cells < 1.0 || k < 0.0 || k >= cells {
+        return vec2<f32>(0.0);
+    }
+    let centre = x0 + (k + 0.5) * spacing;
+    if abs(p.x - centre) >= 0.5 * WINDOW_WIDTH || (has_door && abs(centre - door_x) < 1.2) {
+        return vec2<f32>(0.0);
+    }
+    if unit(seed ^ (u32(k) * 0x85ebca6bu) ^ (code * 0xc2b2ae35u) ^ (u32(y0 * 8.0) * 0x27d4eb2fu)) >= chance {
+        return vec2<f32>(0.0);
+    }
+    // The lattice: four panes across, three up.
+    let q = vec2<f32>(
+        (p.x - centre) / WINDOW_WIDTH + 0.5,
+        (p.y - y0) / WINDOW_HEIGHT,
+    );
+    let bar = fract(q.x * 4.0) < 0.2 || fract(q.y * 3.0) < 0.2;
+    return select(vec2<f32>(1.0, 0.0), vec2<f32>(0.0, 1.0), bar);
 }
 
 // A 32-bit integer hash (PCG's output permutation), for the seed's jitter.
@@ -131,6 +211,8 @@ fn vertex(in: Vertex) -> SettlementVertexOutput {
     out.world_bitangent = normalize((world_from_local * vec4<f32>(axis_b, 0.0)).xyz);
     out.instance_index = in.instance_index;
     out.part = vec2<f32>(round(in.color.r * 255.0), in.color.g);
+    out.face_m = metres;
+    out.openings = vec3<f32>(round(in.color.b * 255.0), in.color.a * dot(axis_a, scale), scale.y);
     @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = get_visibility_range_dither_level(
         in.instance_index,
@@ -162,9 +244,21 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
             + face * tangent_normal.z,
     );
     let block = in.part.y > 0.5;
-    let albedo = select(texel * surface.yzw * jitter, look.means[entry].rgb, block);
-    let normal = select(bent, face, block);
-    let roughness = select(nr.w, 0.9, block);
+    let wall = u32(in.part.x) == 0u && !block;
+    let o = select(
+        vec2<f32>(0.0),
+        opening(u32(in.openings.x), in.face_m, in.openings.y, in.openings.z, seed),
+        wall,
+    );
+    let painted = max(o.x, o.y) > 0.5;
+    let opening_colour = select(RECESS, TIMBER * jitter, o.y > 0.5);
+    let albedo = select(
+        select(texel * surface.yzw * jitter, opening_colour, painted),
+        look.means[entry].rgb,
+        block,
+    );
+    let normal = select(bent, face, block || painted);
+    let roughness = select(nr.w, 0.95, block || painted);
 
     var mesh: VertexOutput;
     mesh.position = in.position;
