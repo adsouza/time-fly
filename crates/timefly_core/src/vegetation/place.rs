@@ -18,7 +18,9 @@
 //!    [`blended_height_m`] a metre either side), the ice byte, the height, the snowline (from the
 //!    point's paleolatitude, the era's sea-level anomaly and the picked texel's dryness raise),
 //!    the riparian byte and the effective biome. The continuous bytes are read bilinearly and
-//!    blended between the fields as the heights are.
+//!    blended between the fields as the heights are. Trees and shrubs then keep `1 − clearing`
+//!    of it, the clearing from the picked texel's land-use bytes ([`clearing_factor`]; nothing
+//!    where the land use is unknown, M5 Task 9).
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
 //!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
@@ -67,6 +69,7 @@ use crate::worldgen::biome::{
 use crate::worldgen::frame::FrameBasis;
 use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
 use crate::worldgen::grid::{Field, RegionGrid, decode_snowline_raise};
+use crate::worldgen::grid::{LANDUSE_CLEARING, decode_landuse_share};
 
 /// A plant's base is set this share of its height into the drawn ground.
 pub const PLANT_EMBED: f32 = 0.03;
@@ -358,7 +361,7 @@ pub(crate) fn decide_cell(
         riparian,
         biome,
     );
-    d.p = expected * f64::from(factor);
+    d.p = expected * f64::from(factor) * clearing_factor(class, f, i);
     if d.keep >= d.p {
         return d;
     }
@@ -416,6 +419,19 @@ pub(crate) fn decide_cell(
         era,
     });
     d
+}
+
+/// What land use leaves of a class (M5 Task 9): trees and shrubs `1 − clearing` from the picked
+/// texel's land-use bytes, nothing taken where the land use is unknown; ground plants keep their
+/// density (fields are the terrain paint's, ruling R17).
+pub(crate) fn clearing_factor(class: SizeClass, f: &Field, i: usize) -> f64 {
+    match class {
+        SizeClass::Tree | SizeClass::Shrub => {
+            let clearing = decode_landuse_share(f.landuse()[i][LANDUSE_CLEARING]).unwrap_or(0.0);
+            f64::from(1.0 - clearing.clamp(0.0, 1.0))
+        }
+        SizeClass::Ground | SizeClass::Boulder => 1.0,
+    }
 }
 
 /// The texel a cell's categories come from: the inner or apron field by the blend weight, then

@@ -45,6 +45,37 @@ pub const ECOLOGY_CONTINENT: usize = 1;
 pub const ECOLOGY_ROUGHNESS: usize = 2;
 pub const ECOLOGY_WATER_FADE: usize = 3;
 
+/// The land-use bytes' positions in a texel (M5 Task 9): each share as `round(share × 254)`,
+/// [`LANDUSE_UNKNOWN`] where HYDE gives no value, the step isn't loaded or the age is older than
+/// HYDE ([`landuse`](crate::landuse)).
+pub const LANDUSE_CROPLAND: usize = 0;
+pub const LANDUSE_PASTURE: usize = 1;
+pub const LANDUSE_BUILT: usize = 2;
+/// Cropland, pasture and built-up together, at most the full scale.
+pub const LANDUSE_CLEARING: usize = 3;
+/// A land-use texel with nothing known: everything natural.
+pub const LANDUSE_NONE: [u8; 4] = [crate::landuse::LANDUSE_UNKNOWN; 4];
+
+/// A land-use texel's bytes for a sample: each share and the clearing scaled to 254, 255 where
+/// unknown.
+pub fn encode_landuse(s: &crate::landuse::LandUseSample) -> [u8; 4] {
+    let byte = |v: Option<f32>| match v {
+        Some(v) if v.is_finite() => (v.clamp(0.0, 1.0) * crate::landuse::SHARE_SCALE).round() as u8,
+        _ => crate::landuse::LANDUSE_UNKNOWN,
+    };
+    [
+        byte(s.cropland),
+        byte(s.pasture),
+        byte(s.built),
+        byte(crate::landuse::clearing(s)),
+    ]
+}
+
+/// A land-use byte as a share: `None` where unknown.
+pub fn decode_landuse_share(byte: u8) -> Option<f32> {
+    (byte != crate::landuse::LANDUSE_UNKNOWN).then(|| f32::from(byte) / crate::landuse::SHARE_SCALE)
+}
+
 /// The river texel of water that is not a river: `[RIBBON_NONE_M, 0, 0, 0]` as f16 bits.
 pub const RIVER_NONE: [u16; 4] = [f16::from_f32_const(RIBBON_NONE_M as f32).to_bits(), 0, 0, 0];
 
@@ -194,6 +225,10 @@ pub struct Field {
     /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
     /// time, the rest from the ecology post-pass (zero until it runs).
     pub(in crate::worldgen) ecology: Vec<[u8; 4]>,
+    /// `[cropland, pasture, built, clearing]` (M5 Task 9; [`encode_landuse`]): [`LANDUSE_NONE`]
+    /// until a [`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass) writes what is
+    /// known.
+    pub(in crate::worldgen) landuse: Vec<[u8; 4]>,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
     pub(in crate::worldgen) water_level_m: Vec<f32>,
@@ -212,7 +247,7 @@ pub struct Field {
 
 impl Field {
     /// A field with no water: every water level [`NO_WATER_DROP_M`] below the ground, no river,
-    /// and zero ecology bytes (the post-pass not run, the continent unknown).
+    /// zero ecology bytes (the post-pass not run, the continent unknown) and no land use.
     pub fn dry(res: u32, size_m: f64, elevation_m: Vec<f32>, surface: Vec<[u8; 4]>) -> Field {
         let water_level_m = elevation_m
             .iter()
@@ -220,12 +255,14 @@ impl Field {
             .collect();
         let river = vec![RIVER_NONE; elevation_m.len()];
         let ecology = vec![[0; 4]; elevation_m.len()];
+        let landuse = vec![LANDUSE_NONE; elevation_m.len()];
         let field = Field {
             res,
             size_m,
             elevation_m,
             surface,
             ecology,
+            landuse,
             water_level_m,
             river,
             river_mask: Vec::new(),
@@ -257,6 +294,12 @@ impl Field {
     pub fn ecology_mut(&mut self) -> &mut [[u8; 4]] {
         &mut self.ecology
     }
+    pub fn landuse(&self) -> &[[u8; 4]] {
+        &self.landuse
+    }
+    pub fn landuse_mut(&mut self) -> &mut [[u8; 4]] {
+        &mut self.landuse
+    }
     pub fn water_level_m(&self) -> &[f32] {
         &self.water_level_m
     }
@@ -281,6 +324,7 @@ impl Field {
                 self.elevation_m.len(),
                 self.surface.len(),
                 self.ecology.len(),
+                self.landuse.len(),
                 self.water_level_m.len(),
             ]
             .iter()
@@ -439,6 +483,7 @@ impl RegionGrid {
                 f.elevation_m.capacity() * 4
                     + f.surface.capacity() * 4
                     + f.ecology.capacity() * 4
+                    + f.landuse.capacity() * 4
                     + f.water_level_m.capacity() * 4
                     + f.river.capacity() * 8
                     + f.river_mask.capacity() * 8
