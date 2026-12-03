@@ -40,9 +40,13 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels its older run. Runs on main are never cancelled: each push to main
+# used to cancel the one before, so main went untested (and saved no caches) whenever PRs
+# landed minutes apart. A later push to main waits in the queue instead (GitHub keeps only the
+# newest waiting run per group).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
   run:
