@@ -447,14 +447,23 @@ Natural Earth 1:10m physical vectors, rivers + lake centerlines, version 5.1.2, 
 centrelines outside mapped lakes and the cited additions in `rivers_extra.json`. Cited flow
 directions, connections and local ETOPO end heights determine upstream order. Ranks 0–7 use
 1 km great-circle Ramer–Douglas–Peucker simplification. Rank 8 keeps all vertices at the
-table's coordinate precision of 0.001°. The result has 1,927 courses and 105,249 points in
-1,820,152 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
+table's coordinate precision of 0.001°. The result has 1,932 courses and 105,707 points in
+1,827,535 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
 is in `rivers_extra.json` and their licence texts are in `data/hydrology/attribution/gshhg/`.
 
 The Lol junction at Nyamlel adds three short, downstream-oriented HydroRIVERS v1.0
 courses. Their source reach IDs and simplification tolerance are in
 `rivers_extra.json`. Time Fly ships the simplified lines and includes the HydroSHEDS
 copyright notice in the game credits. [HydroRIVERS data and licence](https://www.hydrosheds.org/products/hydrorivers).
+
+The Ravi and the Ghaggar-Hakra, which Natural Earth's 1:10m rivers lack, are two more
+HydroRIVERS v1.0 courses (owner ruling 2026-12-03, for the Harappan towns of Milestone 5). Each
+was traced from a seed reach upstream by the largest inflow and downstream along NEXT_DOWN to
+the confluence with a larger river, by a stdlib-only script run on the owner's copy of
+`HydroRIVERS_v10_as_shp.zip` (Asia, 90,510,995 bytes, SHA-256
+`29780b0a75f90024f22e7e2029e5e3045f7325cda0528db65c5cc4c864b98525`, not in the repository). The
+reach IDs are in `rivers_extra.json`. The Ghaggar-Hakra is seasonal today; its course ends
+where HydroRIVERS joins it to a larger network near Suratgarh.
 
 Where the terrain is today's (recent eras; rivers and lakes Task 11b, owner ruling 2026-11-26),
 the continental pass burns each course into its routing: the running minimum of the era's node
@@ -539,7 +548,7 @@ weighted by land area. HYDE's files read: `popd_<year>.asc`, `cropland<year>.asc
 
 | File | Size (bytes) | Steps |
 |---|---|---|
-| `data/hydrology/ridged_steps.bin` | 198,596 | 24,821 |
+| `data/hydrology/ridged_steps.bin` | 198,972 | 24,868 |
 
 The steps a tributary may not take into a burnt course (rivers and lakes Task 11g, owner ruling
 2026-11-26): every lattice step from a node off the shipped courses into a course node, at the
