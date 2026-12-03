@@ -107,6 +107,8 @@ pub struct PlantField<'a> {
     pub basis: FrameBasis,
     pub settings: LodSettings,
     pub age: YearsBp,
+    /// Settlements' footprints and paths, which plants keep off (M5 Task 10).
+    pub settlements: Option<&'a crate::settlement::SettlementField>,
 }
 
 impl<'a> PlantField<'a> {
@@ -117,6 +119,7 @@ impl<'a> PlantField<'a> {
             basis: grid.spec.frame().basis(),
             settings,
             age: grid.spec.snapshot,
+            settlements: None,
         }
     }
 }
@@ -307,6 +310,9 @@ pub(crate) fn decide_cell(
     let Some((x, z)) = field.basis.dir_to_local(cell.dir) else {
         return d;
     };
+    if field.settlements.is_some_and(|s| s.reserved(x, z)) {
+        return d;
+    }
     // The texel's categories.
     let (f, i) = pick_texel(grid, x, z, seed);
     let era = vegetation_era(field.age);
@@ -464,7 +470,7 @@ pub(super) fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Fiel
 
 /// A byte of every texel (`byte(field, index)`, over 255) read bilinearly in each field and
 /// blended between them as [`blended_height_m`] blends heights.
-pub(super) fn blended_byte(
+pub(crate) fn blended_byte(
     grid: &RegionGrid,
     x: f64,
     z: f64,

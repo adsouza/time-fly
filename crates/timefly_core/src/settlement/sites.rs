@@ -1,0 +1,444 @@
+//! Where sites stand (D7): documented sites first, then the lattice's candidates.
+
+use bevy_math::DVec3;
+
+use super::params::*;
+use super::{DocumentedSite, Site, SiteInputs, SiteOrigin, SiteTile, Tier};
+use crate::deep_time::YearsBp;
+use crate::geo::{RenderDir, geo_to_render, render_to_geo};
+use crate::hydrology::hydraulic_geometry;
+use crate::landuse::LandUseSample;
+use crate::terrain::{blended_height_m, blended_surface_m};
+use crate::vegetation::lattice::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
+use crate::vegetation::place::blended_byte;
+use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis};
+use crate::worldgen::grid::RegionGrid;
+use crate::worldgen::noise::hash3;
+
+/// The seed streams of a site's decisions ([`seed_unit`]; the jitter uses 0 and 1).
+pub const STREAM_KEEP: u32 = 2;
+pub const STREAM_BUILDINGS: u32 = 3;
+pub const STREAM_LAYOUT: u32 = 4;
+
+/// A point counts as in drawn water where the drawn surface stands this far over the ground (m).
+const WET_M: f32 = 0.05;
+/// Probe rings (m) round a point for water and the coast, 16 directions each.
+const PROBE_RINGS_M: [f64; 6] = [100.0, 250.0, 500.0, 1_000.0, 1_500.0, 2_000.0];
+const PROBE_DIRECTIONS: usize = 16;
+/// The slope is read over this baseline (m) either side.
+const SLOPE_BASELINE_M: f64 = 20.0;
+
+/// Why ground takes no site.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Refusal {
+    Water,
+    Ice,
+    Steep,
+    Flood,
+}
+
+/// The ground at a point, as eligibility reads it.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Ground {
+    pub height_m: f32,
+    pub slope: f32,
+    pub ice: u8,
+    /// A river's or lake's drawn water within [`WATER_REACH_M`].
+    pub fresh_water: bool,
+    /// The sea within [`WATER_REACH_M`].
+    pub coast: bool,
+    /// The flood margin (m): the highest fresh water within [`FLOOD_REACH_M`] plus its
+    /// allowance; `None` with no fresh water that near.
+    pub flood_margin_m: Option<f32>,
+}
+
+impl Ground {
+    /// The first physical gate the ground fails; `flood` adds the flood margin's.
+    pub fn refusal(&self, wet: bool, flood: bool) -> Option<Refusal> {
+        if wet {
+            Some(Refusal::Water)
+        } else if self.ice > MAX_SITE_ICE {
+            Some(Refusal::Ice)
+        } else if self.slope > MAX_SITE_SLOPE {
+            Some(Refusal::Steep)
+        } else if flood && self.flood_margin_m.is_some_and(|m| self.height_m < m) {
+            Some(Refusal::Flood)
+        } else {
+            None
+        }
+    }
+}
+
+/// Whether region-local `(x, z)` lies under drawn water, and the water's level there.
+fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
+    let level = blended_surface_m(grid, x, z);
+    (level > blended_height_m(grid, x, z) + WET_M).then_some(level)
+}
+
+/// The ground at region-local `(x, z)` (direction `dir`) and whether the point itself is wet.
+pub fn ground_at(inputs: &SiteInputs, dir: RenderDir, x: f64, z: f64) -> (Ground, bool) {
+    let grid = inputs.grid;
+    let height_m = blended_height_m(grid, x, z);
+    let e = SLOPE_BASELINE_M;
+    let dx = blended_height_m(grid, x + e, z) - blended_height_m(grid, x - e, z);
+    let dz = blended_height_m(grid, x, z + e) - blended_height_m(grid, x, z - e);
+    let slope = dx.hypot(dz) / (2.0 * e as f32);
+    let ice = (blended_byte(grid, x, z, |f, i| f.surface()[i][2]) * 255.0).round() as u8;
+    let (mut fresh_water, mut coast, mut fresh_level) = (false, false, None::<f32>);
+    for r in PROBE_RINGS_M {
+        for k in 0..PROBE_DIRECTIONS {
+            let a = std::f64::consts::TAU * k as f64 / PROBE_DIRECTIONS as f64;
+            let Some(level) = drawn_water(grid, x + r * a.cos(), z + r * a.sin()) else {
+                continue;
+            };
+            if level.abs() <= SEA_LEVEL_TOLERANCE_M {
+                coast = true;
+            } else {
+                fresh_water = true;
+                if r <= FLOOD_REACH_M {
+                    fresh_level = Some(fresh_level.map_or(level, |l: f32| l.max(level)));
+                }
+            }
+        }
+    }
+    let depth = bankfull_depth_m(inputs, dir);
+    let flood_margin_m = fresh_level.map(|l| l + FLOOD_EXTRA_M + (FLOOD_DEPTHS - 1.0) * depth);
+    let wet = drawn_water(grid, x, z).is_some();
+    (
+        Ground {
+            height_m,
+            slope,
+            ice,
+            fresh_water,
+            coast,
+            flood_margin_m,
+        },
+        wet,
+    )
+}
+
+/// The bankfull depth (m) of the largest river within [`FLOOD_REACH_M`] of `dir` in the era's
+/// hydrology, or [`DEFAULT_BANKFULL_DEPTH_M`] without hydrology or a river.
+fn bankfull_depth_m(inputs: &SiteInputs, dir: RenderDir) -> f32 {
+    let Some(hydro) = inputs.hydro else {
+        return DEFAULT_BANKFULL_DEPTH_M;
+    };
+    let mut near = Vec::new();
+    hydro
+        .rivers
+        .near(&hydro.lattice, dir, FLOOD_REACH_M, &mut near);
+    near.iter()
+        .map(|&k| hydraulic_geometry(hydro.rivers.nodes()[k as usize].discharge_m3s).1)
+        .fold(None, |m: Option<f32>, d| Some(m.map_or(d, |m| m.max(d))))
+        .unwrap_or(DEFAULT_BANKFULL_DEPTH_M)
+}
+
+/// Whether people farm at a place at `age`: HYDE's cropland there, or (where HYDE says nothing
+/// of cropland) an age at or after the region's first farming entry.
+pub fn farming(lu: &LandUseSample, age: YearsBp, first_farming: Option<YearsBp>) -> bool {
+    match lu.cropland {
+        Some(c) if c > 0.0 => true,
+        _ => first_farming.is_some_and(|f| age.0 <= f.0),
+    }
+}
+
+/// The population density (per km²) a lattice site reads: HYDE's, or a stand-in (ruling R18).
+pub fn density_per_km2(lu: &LandUseSample, farming: bool) -> f32 {
+    lu.density_per_km2.unwrap_or(if farming {
+        FALLBACK_FARMING_DENSITY
+    } else {
+        FALLBACK_FORAGING_DENSITY
+    })
+}
+
+/// A lattice site's tier from its density (D7's table): only camps before farming; a hamlet
+/// needs some cropland or pasture, which farming land is taken to have where HYDE says nothing;
+/// a market town needs water near.
+pub fn lattice_tier(lu: &LandUseSample, density: f32, farming: bool, water_near: bool) -> Tier {
+    if !farming {
+        return Tier::Camp;
+    }
+    let tended = match (lu.cropland, lu.pasture) {
+        (None, None) => true,
+        (c, p) => c.unwrap_or(0.0) + p.unwrap_or(0.0) > 0.0,
+    };
+    if density >= MARKET_TOWN_DENSITY && water_near {
+        Tier::MarketTown
+    } else if density >= VILLAGE_DENSITY {
+        Tier::Village
+    } else if density >= HAMLET_DENSITY && tended {
+        Tier::Hamlet
+    } else {
+        Tier::Camp
+    }
+}
+
+/// The people a lattice site of `tier` stands for.
+fn people(tier: Tier) -> f32 {
+    match tier {
+        Tier::Camp => PEOPLE_PER_SITE[0],
+        Tier::Hamlet => PEOPLE_PER_SITE[1],
+        Tier::Village => PEOPLE_PER_SITE[2],
+        Tier::MarketTown | Tier::Town => PEOPLE_PER_SITE[3],
+    }
+}
+
+/// The building count range of a lattice tier (D7's table).
+pub fn building_range(tier: Tier) -> (u32, u32) {
+    match tier {
+        Tier::Camp => (1, 6),
+        Tier::Hamlet => (5, 20),
+        Tier::Village => (20, 80),
+        Tier::MarketTown => (80, 300),
+        Tier::Town => (300, 1_500),
+    }
+}
+
+/// The settlement lattice's salt.
+pub fn site_salt() -> u32 {
+    hash3([0x5173, 0, 0], SETTLEMENT_SEED) ^ lattice_salt(SITE_CELL_M)
+}
+
+/// What a lattice cell's decision rests on (the tests explain differences between regions with
+/// it).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct CellDecision {
+    pub keep: f64,
+    /// The keep test's probability (its upper bound where decided before reading the ground).
+    pub p: f64,
+    pub inhabited: Option<bool>,
+    pub ground: Option<Ground>,
+    pub refusal: Option<Refusal>,
+    /// Turned away for a documented site's clearance.
+    pub near_documented: bool,
+    pub site: Option<Site>,
+}
+
+/// Decides one lattice cell. `placed` lists the documented sites near enough to matter, as
+/// `(centre, radius m)`.
+pub fn decide_cell(
+    inputs: &SiteInputs,
+    basis: &FrameBasis,
+    cell: &LatticeCell,
+    placed: &[(DVec3, f64)],
+) -> CellDecision {
+    let mut d = CellDecision {
+        keep: seed_unit(cell.seed, STREAM_KEEP),
+        p: 0.0,
+        inhabited: None,
+        ground: None,
+        refusal: None,
+        near_documented: false,
+        site: None,
+    };
+    let Some((x, z)) = basis.dir_to_local(cell.dir) else {
+        return d;
+    };
+    let lu = (inputs.landuse)(render_to_geo(cell.dir));
+    d.inhabited = lu.inhabited;
+    if lu.inhabited != Some(true) {
+        return d;
+    }
+    let age = inputs.age();
+    let farms = farming(&lu, age, inputs.first_farming);
+    let density = density_per_km2(&lu, farms);
+    let area_km2 = cell.area_m2(SITE_CELL_M) / 1e6;
+    let chance =
+        |tier: Tier| (f64::from(density) * area_km2 / f64::from(people(tier))).min(MAX_SITE_P);
+    // The best the cell can do: its tier with water near (the score is at most 1).
+    let upper = chance(lattice_tier(&lu, density, farms, true))
+        .max(chance(lattice_tier(&lu, density, farms, false)));
+    if d.keep >= upper {
+        d.p = upper;
+        return d;
+    }
+    let (ground, wet) = ground_at(inputs, cell.dir, x, z);
+    d.ground = Some(ground);
+    d.refusal = ground.refusal(wet, true);
+    if d.refusal.is_some() {
+        return d;
+    }
+    let water_near = ground.fresh_water || ground.coast;
+    let tier = lattice_tier(&lu, density, farms, water_near);
+    let score = if water_near { 1.0 } else { 0.4 }
+        * (1.0 - 0.5 * f64::from(ground.slope / MAX_SITE_SLOPE))
+        * if farms {
+            0.6 + 0.4 * f64::from(lu.cropland.unwrap_or(0.5).clamp(0.0, 1.0))
+        } else {
+            1.0
+        };
+    d.p = chance(tier) * score;
+    if d.keep >= d.p {
+        return d;
+    }
+    let here = cell.dir.0.normalize();
+    if placed
+        .iter()
+        .any(|&(c, r)| angle_m(here, c) < r + DOCUMENTED_CLEARANCE_M)
+    {
+        d.near_documented = true;
+        return d;
+    }
+    let (lo, hi) = building_range(tier);
+    let buildings = lo
+        + ((f64::from(hi - lo + 1) * seed_unit(cell.seed, STREAM_BUILDINGS)) as u32).min(hi - lo);
+    d.site = Some(Site {
+        origin: SiteOrigin::Lattice(*cell),
+        tier,
+        kit: inputs.kits.for_culture(None),
+        centre: RenderDir(here),
+        seed: hash3([cell.seed as i32, STREAM_LAYOUT as i32, 0], SETTLEMENT_SEED),
+        buildings,
+        city: false,
+        farming: farms,
+    });
+    d
+}
+
+/// The great-circle distance (m) between unit vectors.
+pub fn angle_m(a: DVec3, b: DVec3) -> f64 {
+    2.0 * (0.5 * (a - b).length()).min(1.0).asin() * EARTH_RADIUS_M
+}
+
+/// A stable seed from a documented site's name (FNV-1a).
+fn name_seed(name: &str) -> u32 {
+    name.bytes().fold(0x811c_9dc5u32, |h, b| {
+        (h ^ u32::from(b)).wrapping_mul(0x0100_0193)
+    })
+}
+
+/// Where documented site `site` stands in the region: its coordinates, or the nearest eligible
+/// ground (water, ice and slope; not the flood margin) within [`DOCUMENTED_SHIFT_M`], searched in
+/// rings; `None` when none is. Outside the region's grid it stands at its coordinates.
+pub fn place_documented(
+    inputs: &SiteInputs,
+    basis: &FrameBasis,
+    site: &DocumentedSite,
+) -> Option<RenderDir> {
+    let dir = geo_to_render(site.centre);
+    let half = inputs.grid.apron.size_m / 2.0 - DOCUMENTED_SHIFT_M;
+    let Some((x, z)) = basis
+        .dir_to_local(dir)
+        .filter(|(x, z)| x.abs() < half && z.abs() < half)
+    else {
+        return Some(dir);
+    };
+    let ok = |px: f64, pz: f64| {
+        let d = basis.local_to_dir(px, pz);
+        let (g, wet) = ground_at(inputs, d, px, pz);
+        g.refusal(wet, false).is_none().then_some(d)
+    };
+    if let Some(d) = ok(x, z) {
+        return Some(d);
+    }
+    let rings = (DOCUMENTED_SHIFT_M / SHIFT_RING_M) as usize;
+    (1..=rings).find_map(|ring| {
+        let r = SHIFT_RING_M * ring as f64;
+        (0..SHIFT_PROBES).find_map(|k| {
+            let a = std::f64::consts::TAU * k as f64 / SHIFT_PROBES as f64;
+            ok(x + r * a.cos(), z + r * a.sin())
+        })
+    })
+}
+
+/// A documented site as placed: its [`Site`].
+fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site {
+    let s = &inputs.documented[index];
+    let tier = s.tier();
+    let buildings = ((s.area_ha * DOCUMENTED_BUILDINGS_PER_HA).round() as u32).max(20);
+    Site {
+        origin: SiteOrigin::Documented(index),
+        tier,
+        kit: inputs.kits.for_culture(Some(&s.culture)),
+        centre: RenderDir(centre.0.normalize()),
+        seed: name_seed(&s.name),
+        buildings,
+        city: s.city(),
+        farming: true,
+    }
+}
+
+/// The documented sites occupied at the age whose placed centre lies within `reach_m` of the
+/// tile (region-local), with their centres.
+fn documented_near(
+    inputs: &SiteInputs,
+    basis: &FrameBasis,
+    tile: SiteTile,
+    reach_m: f64,
+) -> Vec<(usize, Option<RenderDir>)> {
+    let age = inputs.age();
+    let [x0, z0] = tile.min_m;
+    inputs
+        .documented
+        .iter()
+        .enumerate()
+        .filter(|(_, s)| s.occupied(age))
+        .filter(|(_, s)| {
+            basis
+                .dir_to_local(geo_to_render(s.centre))
+                .is_some_and(|(x, z)| {
+                    let r = reach_m + s.radius_m() + DOCUMENTED_SHIFT_M;
+                    x >= x0 - r
+                        && x < x0 + tile.size_m + r
+                        && z >= z0 - r
+                        && z < z0 + tile.size_m + r
+                })
+        })
+        .map(|(i, s)| (i, place_documented(inputs, basis, s)))
+        .collect()
+}
+
+/// The sites whose centres fall in the region-local `tile`: documented ones first, in the
+/// table's order, then the lattice's, in lattice order.
+pub fn sites_in(inputs: &SiteInputs, tile: SiteTile) -> Vec<Site> {
+    let basis = inputs.grid.spec.frame().basis();
+    let documented = documented_near(inputs, &basis, tile, DOCUMENTED_CLEARANCE_M);
+    let mut out: Vec<Site> = documented
+        .iter()
+        .filter_map(|&(i, c)| {
+            let c = c?;
+            let (x, z) = basis.dir_to_local(c)?;
+            tile.contains(x, z).then(|| documented_site(inputs, i, c))
+        })
+        .collect();
+    let placed: Vec<(DVec3, f64)> = documented
+        .iter()
+        .map(|&(i, c)| {
+            let centre = c.unwrap_or_else(|| geo_to_render(inputs.documented[i].centre));
+            (centre.0.normalize(), inputs.documented[i].radius_m())
+        })
+        .collect();
+    for cell in lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt()) {
+        if let Some(site) = decide_cell(inputs, &basis, &cell, &placed).site {
+            out.push(site);
+        }
+    }
+    out
+}
+
+/// The documented sites occupied at the age, in the region's inner field, that no eligible
+/// ground within [`DOCUMENTED_SHIFT_M`] can take: reported by name, never dropped silently.
+pub fn covered_documented(inputs: &SiteInputs) -> Vec<String> {
+    let basis = inputs.grid.spec.frame().basis();
+    let half = inputs.grid.inner.size_m / 2.0;
+    let age = inputs.age();
+    inputs
+        .documented
+        .iter()
+        .filter(|s| s.occupied(age))
+        .filter(|s| {
+            basis
+                .dir_to_local(geo_to_render(s.centre))
+                .is_some_and(|(x, z)| x.abs() < half && z.abs() < half)
+        })
+        .filter(|s| place_documented(inputs, &basis, s).is_none())
+        .map(|s| s.name.clone())
+        .collect()
+}
+
+/// An independent uniform value in `(0, 1)` from a site seed, a stream and an index (layouts
+/// draw many values per stream).
+pub fn seed_unit_at(seed: u32, stream: u32, k: u64) -> f64 {
+    let h = hash3([seed as i32, stream as i32, k as i32], SETTLEMENT_SEED);
+    (f64::from(h >> 8) + 0.5) / f64::from(1u32 << 24)
+}

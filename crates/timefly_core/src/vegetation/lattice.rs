@@ -141,12 +141,22 @@ pub fn lattice_cells(
     tile: TileRect,
     cell_m: f64,
 ) -> impl Iterator<Item = LatticeCell> + Send + Sync + use<> {
+    lattice_cells_salted(basis, tile, cell_m, lattice_salt(cell_m))
+}
+
+/// [`lattice_cells`] hashed with another `salt`: the same face mapping and jitter, with seeds
+/// uncorrelated with the plants' (the settlement lattice, M5 Task 10).
+pub fn lattice_cells_salted(
+    basis: &FrameBasis,
+    tile: TileRect,
+    cell_m: f64,
+    salt: u32,
+) -> impl Iterator<Item = LatticeCell> + Send + Sync + use<> {
     let n = cells_per_face(cell_m);
     assert!(
         (1..i64::from(i32::MAX)).contains(&n) && tile.size_m.is_finite() && tile.size_m >= 0.0,
         "lattice cell {cell_m} m or tile {tile:?} out of range"
     );
-    let salt = lattice_salt(cell_m);
     let per_edge = ((tile.size_m / cell_m).ceil() as usize).clamp(1, 1 << 16);
     let [x0, z0] = tile.min_m;
     let mut boundary = Vec::with_capacity(4 * per_edge);

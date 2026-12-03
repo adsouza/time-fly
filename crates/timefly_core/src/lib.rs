@@ -11,6 +11,7 @@ pub mod globe;
 pub mod hydrology;
 pub mod landuse;
 pub mod render_scale;
+pub mod settlement;
 pub mod sha256;
 pub mod surface;
 pub mod terrain;

@@ -1441,6 +1441,22 @@ fn climate_region_timed(
     RegionFrame,
     std::time::Duration,
 ) {
+    let (grid, frame, took) = climate_region_grid(lat, lon, years, climate);
+    (grid.inner, frame, took)
+}
+
+/// The whole region (inner and apron fields) at `lat, lon` and `years` over the real bake,
+/// generated with `climate`, its frame, and how long the generation took.
+fn climate_region_grid(
+    lat: f64,
+    lon: f64,
+    years: f64,
+    climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
+) -> (
+    timefly_core::worldgen::grid::RegionGrid,
+    RegionFrame,
+    std::time::Duration,
+) {
     use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::RegionPrep;
     let globe = data().join("globe");
@@ -1468,12 +1484,11 @@ fn climate_region_timed(
         ..RegionSpec::new(centre, YearsBp(years), 0)
     };
     let t0 = std::time::Instant::now();
-    let inner = RegionPrep::new(spec, &field, None, climate)
+    let grid = RegionPrep::new(spec, &field, None, climate)
         .finish()
-        .finish()
-        .inner;
+        .finish();
     let took = t0.elapsed();
-    (inner, frame, took)
+    (grid, frame, took)
 }
 
 /// Whether texel `i` is dry land (above the era's sea and any drawn water).
@@ -1937,4 +1952,75 @@ fn panama_divide_dump() {
             ocean_around.join(" ")
         );
     }
+}
+
+/// Task 10 (D7): around Mohenjo-daro in 2260 BCE (4,285 years before 2026) the Indus plain holds
+/// farming villages, every generated site on dry ground above the flood margin, and the
+/// documented towns occupied then stand at or near their coordinates. Without HYDE's grids the
+/// land use is the fallback density (ruling R18).
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn the_indus_in_2260_bce_has_villages_above_the_floodplain() {
+    use timefly_core::culture::{Chronology, Regions};
+    use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+    use timefly_core::settlement::sites::ground_at;
+    use timefly_core::settlement::{
+        Kits, SiteInputs, SiteOrigin, SiteTile, Tier, bce_age, covered_documented, first_farming,
+        shipped_sites, sites_in,
+    };
+    let (lat, lon) = (27.32, 68.14);
+    let age = bce_age(2260.0);
+    let climate = baked_region_climate(4.0);
+    let (grid, frame, _) = climate_region_grid(lat, lon, age.0, Some(&climate));
+    let steps = LandUseSteps::new(&[], 1.0);
+    let landuse = |g| sample(&steps, Arrival::shipped(), g, age);
+    let kits = Kits::single();
+    let documented = shipped_sites();
+    let inputs = SiteInputs {
+        grid: &grid,
+        hydro: None,
+        landuse: &landuse,
+        kits: &kits,
+        documented,
+        first_farming: first_farming(
+            Chronology::shipped(),
+            Regions::shipped(),
+            latlon_to_geo(lat, lon),
+        ),
+    };
+    assert!(inputs.first_farming.is_some_and(|f| f.0 > age.0));
+    let tile = SiteTile {
+        min_m: [-40_000.0, -40_000.0],
+        size_m: 80_000.0,
+    };
+    let sites = sites_in(&inputs, tile);
+    let basis = frame.basis();
+    let mut tiers = std::collections::BTreeMap::new();
+    for s in &sites {
+        *tiers.entry(format!("{:?}", s.tier)).or_insert(0usize) += 1;
+        if let SiteOrigin::Documented(i) = s.origin {
+            println!("documented: {}", documented[i].name);
+            continue;
+        }
+        let (x, z) = basis.dir_to_local(s.centre).unwrap();
+        let (ground, wet) = ground_at(&inputs, s.centre, x, z);
+        assert!(!wet, "{s:?} {ground:?}");
+        assert!(ground.refusal(wet, true).is_none(), "{s:?} {ground:?}");
+    }
+    println!("{} sites: {tiers:?}", sites.len());
+    println!(
+        "covered documented sites: {:?}",
+        covered_documented(&inputs)
+    );
+    let villages = sites
+        .iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)) && s.tier >= Tier::Village)
+        .count();
+    assert!(villages >= 20, "{villages}");
+    assert!(
+        sites
+            .iter()
+            .any(|s| matches!(s.origin, SiteOrigin::Documented(i)
+        if documented[i].name == "Mohenjo-daro"))
+    );
 }

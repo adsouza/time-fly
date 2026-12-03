@@ -99,6 +99,29 @@ reached. Two new properties and two stronger ones now cover those. The 18 equiva
 listed in `.cargo/mutants.toml`. Fifteen of them show that the globe drag's camera-distance cap
 never binds with today's constants, because the steepest-look limit always binds first.
 
+## Settlements focused run (December 3)
+
+M5 Task 10's settlement placement and layouts (`crates/timefly_core/src/settlement/`), with the
+module's own tests only, iterated until nothing survived:
+
+```bash
+cargo mutants -p timefly_core --profile mutants -j 4 --timeout 120 --iterate -o <dir> \
+  -f 'crates/timefly_core/src/settlement/*.rs' \
+  -e crates/timefly_core/src/settlement/tests.rs -- --lib settlement::
+```
+
+| Run (2026-12-03, 4-core cloud machine) | Caught | Missed | Unviable | Excluded as equivalent | Score |
+|---|---|---|---|---|---|
+| First run, the task's own tests | 363 | 311 | 22 | 0 | 53.9% |
+| After exact rules, geometry and a layout pin | 667 | 0 | 22 | 7 | 100% |
+
+Caught counts include 3 timeouts (a `bucket` change that floods the reservation grid). Most of
+the first run's survivors were real gaps: tests checked ranges where the rules are exact. The
+new tests pin the street extents and counts, the field ring's radius, the score's slope and
+cropland factors, the building-count draw, the documented sites' seeds and edge cases, and the
+layouts themselves (`layouts_are_pinned`, in micrometres so a sine's last bit cannot move it).
+The 7 equivalent mutants are listed in `.cargo/mutants.toml`.
+
 ## Pre-M5 focused mutations (December 1)
 
 The owner deferred the full campaign. The Rust inventory at this point contained 19,671 candidate changes on lines changed since November 22. The following seven deliberate changes each made the named check fail. The unmodified checks passed. This sample has no project-wide mutation score.

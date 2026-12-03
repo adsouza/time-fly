@@ -1,0 +1,50 @@
+# Documented settlement sites
+
+The tables here place real settlements where the record puts them (M5 plan D7, ruling O15).
+`timefly-bake sites --csv indus.csv --out indus.json` checks a table and compiles it; the core
+compiles `indus.json` in (`settlement::shipped_sites`). The columns are described in
+`tools/bake/timefly_bake/sites.py`.
+
+## `indus.csv`: the Harappan sites
+
+One row per site with published coordinates and a published area. Phases are years BCE; where
+a source gives a founding or abandonment date the row uses it, and where it doesn't, the phase
+takes Possehl's (2002) period bounds, written `EH` (Early Harappan, 3200–2600), `MH` (Mature,
+2600–1900) or `LH` (Late, 1900–1300), as D7 says. Areas are the sources' excavated or
+surveyed extents (a site's mound, not its modern town). Pirak is listed under its own culture,
+as its occupation (1800–800 BCE) follows the Harappan.
+
+Not yet in the table, for want of a published area or coordinates in the sources read:
+Kalibangan, Banawali, Bhirrana, Kunal, Mitathal, Rojdi, Nausharo, Kot Bala, Daimabad (two
+areas given), Chanhudaro, Allahdino, Babar Kot and Lakhan-jo-daro (their articles give areas but no coordinates), and
+the Kachchh dataset of Mhaske and Conesa (2026, CC BY 4.0, Zenodo 10.5281/zenodo.18796737) and
+Green and Petrie (2018), which the build machine couldn't reach.
+
+## Sources and licences
+
+Coordinates, areas and dates are facts. The Wikipedia articles' text is CC BY-SA 4.0; no prose
+from them is copied here, only the facts listed (read on 2026-12-03 from each article's
+coordinates and infobox, or its text where the infobox has no area or dates).
+
+| Key | Source |
+|---|---|
+| `wp-mohenjo-daro` | [Mohenjo-daro](https://en.wikipedia.org/wiki/Mohenjo-Daro) |
+| `wp-harappa` | [Harappa](https://en.wikipedia.org/wiki/Harappa) |
+| `wp-rakhigarhi` | [Rakhigarhi](https://en.wikipedia.org/wiki/Rakhigarhi) |
+| `wp-ganweriwala` | [Ganweriwala](https://en.wikipedia.org/wiki/Ganeriwala) |
+| `wp-dholavira` | [Dholavira](https://en.wikipedia.org/wiki/Dholavira) |
+| `wp-amri` | [Amri](https://en.wikipedia.org/wiki/Amri,_Sindh) |
+| `wp-lothal` | [Lothal](https://en.wikipedia.org/wiki/Lothal) |
+| `wp-farmana` | [Farmana](https://en.wikipedia.org/wiki/Farmana) |
+| `wp-rehman-dheri` | [Rehman Dheri](https://en.wikipedia.org/wiki/Rehman_Dheri) |
+| `wp-kot-diji` | [Kot Diji](https://en.wikipedia.org/wiki/Kot_Diji) |
+| `wp-gola-dhoro` | [Gola Dhoro](https://en.wikipedia.org/wiki/Gola_Dhoro) |
+| `wp-shikarpur-gujarat` | [Shikarpur (Gujarat)](https://en.wikipedia.org/wiki/Shikarpur,_Gujarat) |
+| `wp-surkotada` | [Surkotada](https://en.wikipedia.org/wiki/Surkotada) |
+| `wp-kuntasi` | [Kuntasi](https://en.wikipedia.org/wiki/Kuntasi) |
+| `wp-vejalka` | [Vejalka](https://en.wikipedia.org/wiki/Vejalka) |
+| `wp-baror` | [Baror](https://en.wikipedia.org/wiki/Baror) |
+| `wp-sutkagan-dor` | [Sutkagan Dor](https://en.wikipedia.org/wiki/Sutkagan_Dor) |
+| `wp-shortugai` | [Shortugai](https://en.wikipedia.org/wiki/Shortugai) |
+| `wp-pirak` | [Pirak](https://en.wikipedia.org/wiki/Pirak) |
+| `possehl2002` | Possehl, G. L. (2002). *The Indus Civilization: A Contemporary Perspective*. AltaMira. The default phase bounds (D7). |

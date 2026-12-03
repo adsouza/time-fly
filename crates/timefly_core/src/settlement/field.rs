@@ -1,0 +1,161 @@
+//! The ground settlements take in a region (D7's reservation): every building's footprint and
+//! every path, in region-local metres, for plant placement to skip and the shell to draw.
+
+use std::collections::HashMap;
+
+use super::Site;
+use super::layout::{Building, Layout, OrientedRect};
+use super::params::RESERVE_MARGIN_M;
+use crate::worldgen::frame::{FrameBasis, RegionFrame};
+
+/// The spatial hash's bucket side (m).
+const BUCKET_M: f64 = 64.0;
+
+/// A path segment, region-local, with its half-width.
+#[derive(Copy, Clone, Debug, PartialEq)]
+struct Segment {
+    a: [f64; 2],
+    b: [f64; 2],
+    half_m: f64,
+}
+
+/// Settlements in a region: footprints and paths, region-local, bucketed.
+#[derive(Clone, Debug, Default)]
+pub struct SettlementField {
+    buildings: Vec<Building>,
+    segments: Vec<Segment>,
+    /// Bucket → indices: buildings as `2k`, segments as `2k + 1`.
+    buckets: HashMap<(i64, i64), Vec<u32>>,
+}
+
+impl SettlementField {
+    /// The field of `sites` and their layouts in the region whose frame is `basis`: each site's
+    /// tangent-frame layout carried onto the region's frame through its direction.
+    pub fn new(basis: &FrameBasis, sites: &[(Site, Layout)]) -> SettlementField {
+        let mut f = SettlementField::default();
+        for (site, layout) in sites {
+            let local = RegionFrame {
+                center: site.centre,
+            }
+            .basis();
+            let to_region = |p: [f64; 2]| basis.dir_to_local(local.local_to_dir(p[0], p[1]));
+            // The site's own east in the region's frame, for the footprints' turn.
+            let (Some(c), Some(e)) = (to_region([0.0, 0.0]), to_region([10.0, 0.0])) else {
+                continue;
+            };
+            let turn = -(e.1 - c.1).atan2(e.0 - c.0);
+            for b in &layout.buildings {
+                let Some(centre) = to_region(b.footprint.centre) else {
+                    continue;
+                };
+                f.add_building(Building {
+                    footprint: OrientedRect {
+                        centre: [centre.0, centre.1],
+                        yaw: b.footprint.yaw + turn,
+                        ..b.footprint
+                    },
+                    ..*b
+                });
+            }
+            for p in &layout.paths {
+                let pts: Vec<[f64; 2]> = p
+                    .points
+                    .iter()
+                    .filter_map(|&q| to_region(q).map(|(x, z)| [x, z]))
+                    .collect();
+                for w in pts.windows(2) {
+                    f.add_segment(Segment {
+                        a: w[0],
+                        b: w[1],
+                        half_m: p.width_m / 2.0,
+                    });
+                }
+            }
+        }
+        f
+    }
+
+    fn cover(&mut self, lo: [f64; 2], hi: [f64; 2], id: u32) {
+        let (i0, j0) = bucket(lo[0], lo[1]);
+        let (i1, j1) = bucket(hi[0], hi[1]);
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                self.buckets.entry((i, j)).or_default().push(id);
+            }
+        }
+    }
+
+    fn add_building(&mut self, b: Building) {
+        let r = b.footprint.half[0].hypot(b.footprint.half[1]) + RESERVE_MARGIN_M;
+        let [x, z] = b.footprint.centre;
+        let id = 2 * self.buildings.len() as u32;
+        self.buildings.push(b);
+        self.cover([x - r, z - r], [x + r, z + r], id);
+    }
+
+    fn add_segment(&mut self, s: Segment) {
+        let r = s.half_m + RESERVE_MARGIN_M;
+        let lo = [s.a[0].min(s.b[0]) - r, s.a[1].min(s.b[1]) - r];
+        let hi = [s.a[0].max(s.b[0]) + r, s.a[1].max(s.b[1]) + r];
+        let id = 2 * self.segments.len() as u32 + 1;
+        self.segments.push(s);
+        self.cover(lo, hi, id);
+    }
+
+    /// Whether region-local `(x, z)` lies in a footprint or on a path, or within
+    /// [`RESERVE_MARGIN_M`] of one.
+    pub fn reserved(&self, x: f64, z: f64) -> bool {
+        let Some(ids) = self.buckets.get(&bucket(x, z)) else {
+            return false;
+        };
+        ids.iter().any(|&id| {
+            let k = (id / 2) as usize;
+            if id % 2 == 0 {
+                self.buildings[k].footprint.contains(x, z, RESERVE_MARGIN_M)
+            } else {
+                let s = &self.segments[k];
+                segment_distance(s.a, s.b, [x, z]) <= s.half_m + RESERVE_MARGIN_M
+            }
+        })
+    }
+
+    /// The buildings whose centres lie within `r` (m) of region-local `(x, z)`.
+    pub fn buildings_near(&self, x: f64, z: f64, r: f64) -> impl Iterator<Item = &Building> + '_ {
+        let (i0, j0) = bucket(x - r, z - r);
+        let (i1, j1) = bucket(x + r, z + r);
+        let mut ids: Vec<u32> = (j0..=j1)
+            .flat_map(|j| (i0..=i1).map(move |i| (i, j)))
+            .filter_map(|key| self.buckets.get(&key))
+            .flatten()
+            .copied()
+            .filter(|id| id % 2 == 0)
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids.into_iter()
+            .map(|id| &self.buildings[(id / 2) as usize])
+            .filter(move |b| (b.footprint.centre[0] - x).hypot(b.footprint.centre[1] - z) <= r)
+    }
+
+    /// Every building, region-local.
+    pub fn buildings(&self) -> &[Building] {
+        &self.buildings
+    }
+}
+
+/// The spatial hash's bucket holding region-local `(x, z)`.
+pub(crate) fn bucket(x: f64, z: f64) -> (i64, i64) {
+    ((x / BUCKET_M).floor() as i64, (z / BUCKET_M).floor() as i64)
+}
+
+/// The distance from `p` to the segment `ab`.
+pub(crate) fn segment_distance(a: [f64; 2], b: [f64; 2], p: [f64; 2]) -> f64 {
+    let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
+    let len2 = dx * dx + dz * dz;
+    let t = if len2 > 0.0 {
+        (((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (p[0] - a[0] - t * dx).hypot(p[1] - a[1] - t * dz)
+}
