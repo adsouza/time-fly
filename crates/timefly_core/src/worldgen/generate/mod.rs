@@ -73,6 +73,7 @@ use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 
 mod detail;
 pub mod ecology;
+pub mod fine;
 mod join;
 pub mod landuse;
 mod lattice;
@@ -87,6 +88,7 @@ pub use crate::worldgen::grid::{
 use crate::worldgen::grid::{LANDUSE_NONE, local_of};
 pub use detail::coastline_clamp;
 use detail::{Detail, octaves_for, smoothstep};
+use fine::{FineGround, FineKey, FineNode};
 use lattice::{Coarse, Lattice};
 use rivers::{RegionRivers, RiverBuilder, RiverHit};
 use water::Water;
@@ -576,6 +578,23 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         }
     }
 
+    /// The fine ground ([`fine`]) at `nodes`, read through the era's cache: `None` past the
+    /// region's reach, and everywhere without a pass. Any region of the same snapshot field,
+    /// seed and inner resolution that reaches a node reads the same bits there.
+    pub fn fine_heights(&self, nodes: &[FineNode]) -> Vec<Option<f32>> {
+        let sampler = self.sampler();
+        match self.fine_ground(true) {
+            Some(mut fine) => nodes.iter().map(|&v| fine.height(&sampler, v)).collect(),
+            None => vec![None; nodes.len()],
+        }
+    }
+
+    /// The region's view of the fine ground, through the era's cache when `shared` (`None`
+    /// without a pass).
+    fn fine_ground(&self, shared: bool) -> Option<FineGround<'a>> {
+        fine_ground(&self.spec, self.spacing_m, self.basis, self.hydro, shared)
+    }
+
     /// A field's refined rivers (`None` without a pass).
     pub fn rivers(&self, kind: FieldKind) -> Option<&RegionRivers> {
         self.rivers[kind.index()].as_ref()
@@ -858,6 +877,30 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let bottom = d(r0 + 1, c0) + (d(r0 + 1, c0 + 1) - d(r0 + 1, c0)) * fu;
         top + (bottom - top) * fv
     }
+}
+
+/// The fine ground of the region `spec` with frame `basis` (`None` without a pass): its key, its
+/// reach on the era's lattice, and the era's cache when `shared`.
+fn fine_ground<'c>(
+    spec: &RegionSpec,
+    spacing_m: f64,
+    basis: FrameBasis,
+    hydro: Option<&'c EraHydrology>,
+    shared: bool,
+) -> Option<FineGround<'c>> {
+    let hydro = hydro?;
+    let key = FineKey {
+        snapshot_bits: spec.snapshot.0.to_bits(),
+        seed: spec.seed,
+        inner_res: spec.inner_res,
+        spacing_bits: spacing_m.to_bits(),
+    };
+    Some(FineGround::new(
+        key,
+        shared.then(|| hydro.fine_cache()),
+        basis,
+        FineGround::reach_m(&hydro.lattice),
+    ))
 }
 
 /// What a texel reads, borrowed from a [`RegionPrep`] or a [`RegionGenerator`].

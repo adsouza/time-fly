@@ -1001,10 +1001,6 @@ mod tests {
         }
     }
 
-    /// One lake node at a face's centre (n = 180, the deep lattice): its reach is the square
-    /// of the four cells around it. Past the square's east side the water spreads over lower
-    /// ground for `LAKE_SPREAD_SPACINGS` of a spacing, is dammed for `LAKE_EDGE_TEXELS` texels
-    /// beyond, and stops there; ground above the level stays dry at any distance.
     /// Near a cube corner two of the nodes around a texel can be one node: the local spacing
     /// there must not be 0 (the bench's coarse lattices overflowed the search's bounds).
     #[test]
@@ -1045,6 +1041,10 @@ mod tests {
         }
     }
 
+    /// One lake node at a face's centre (n = 180, the deep lattice): its reach is the square
+    /// of the four cells around it. Past the square's east side the water spreads over lower
+    /// ground for `LAKE_SPREAD_SPACINGS` of a spacing, is dammed for `LAKE_EDGE_TEXELS` texels
+    /// beyond, and stops there; ground above the level stays dry at any distance.
     #[test]
     fn a_lake_spreads_past_its_reach_then_is_dammed() {
         use crate::cube::{CubeFace, face_coords_dir};
