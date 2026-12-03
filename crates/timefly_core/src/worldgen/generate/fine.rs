@@ -17,7 +17,9 @@
 //!   nodes, in the era pass's [`FineCache`], so overlapping regions of an era compute a block
 //!   once. A block is shared only when every node of it lies within the reach of the region that
 //!   computed it, and only between regions of the same [`FineKey`], so a shared block holds the
-//!   bits any region would compute.
+//!   bits any region would compute. Scattered reads (river banks, spread along every river within
+//!   the fine floor's window) take a node alone where its block is not at hand
+//!   ([`FineGround::height_sparse`]): the same bits, without a block per bank.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
@@ -323,6 +325,31 @@ impl<'c> FineGround<'c> {
         }
         let id = self.grid.block_of(node);
         let block = self.block(sampler, id);
+        Some(block[id.index_of(node, self.grid.n)])
+    }
+
+    /// The ground at `node` (m), or `None` past the region's reach, for scattered reads (a
+    /// river's banks): from a block already computed (the region's own, or the era's cache), else
+    /// at the node alone, the bits its block would hold, without computing the rest of the block.
+    pub(super) fn height_sparse<F: CoarseField>(
+        &mut self,
+        sampler: &Sampler<'_, F>,
+        node: FineNode,
+    ) -> Option<f32> {
+        if !self.reaches(node) {
+            return None;
+        }
+        let id = self.grid.block_of(node);
+        let block = match self.own.get(&id) {
+            Some(b) => b.clone(),
+            None => match self.cache.and_then(|c| c.get(&self.key, id)) {
+                Some(b) => {
+                    self.own.insert(id, b.clone());
+                    b
+                }
+                None => return Some(fine_height(sampler, self.grid.dir(node))),
+            },
+        };
         Some(block[id.index_of(node, self.grid.n)])
     }
 

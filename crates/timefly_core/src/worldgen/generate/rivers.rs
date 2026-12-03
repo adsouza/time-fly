@@ -1653,7 +1653,11 @@ impl<'a> RiverBuilder<'a> {
     fn window_into(&self, s: usize, m_x: f64, fine: bool, best: &mut f64) {
         let seg = &self.segs[s];
         // Without the fine terms only τ counts, within its own (shorter) window.
-        let window_m = if fine { self.window_m } else { INCISION_WINDOW_M };
+        let window_m = if fine {
+            self.window_m
+        } else {
+            INCISION_WINDOW_M
+        };
         for k in (0..=seg.last_k()).rev() {
             let m = seg.m_at(k);
             if m < m_x {
