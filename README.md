@@ -18,7 +18,7 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - `[` and `]` step to the next older or younger snapshot in time.
 - A faint strip of key hints above the time slider lists the controls for the input you used last (the keys or the touch gestures). Dragging the slider also flashes a `[` Older / `]` Newer hint, until you have used either key.
 - `Backspace` climbs out of a region back to the globe.
-- `?` shows or hides a small heading-up map of the land and water in the region you are flying over and its eight neighbours, below the compass.
+- `?` shows or hides a small heading-up map of the land and water for about 1,000 km around you (the region you are flying over and three more on every side), below the compass.
 - `Esc` shows or hides the dataset credits.
 - `F12`, or the camera button, saves a screenshot with a record of where you are, for bug reports.
 
