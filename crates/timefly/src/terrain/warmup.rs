@@ -623,14 +623,14 @@ mod tests {
         assert_eq!(entities.len(), 13);
         // Its camera has no clusters (ruling R28), without the app-wide observer.
         crate::clusters::assert_no_clusters(app.world_mut());
-        // Ten textures (six height, surface and ecology fields, the two water fields the sea
-        // binds, the palette, the 1 x 1 target), six meshes (the quad, the dragonfly, a
+        // Eleven textures (six height, surface and ecology fields, the land use, the two water
+        // fields the sea binds, the palette, the 1 x 1 target), six meshes (the quad, the dragonfly, a
         // boulder, a fine field boulder, a foam collar and a plant card), one buffer, one of
         // each material, the transition cloud's included (M3 Task 5), the dragonfly's body and
         // wing materials (final review), the boulders', the field boulders' and the collars'
         // (Tasks 9 and 11c, M4 Task 10), and the plants' trunk and foliage materials (M4 Task
         // 7), over the same palette.
-        assert_eq!(asset_counts(&app), [10, 6, 1, 1, 1, 1, 1, 2, 3, 2]);
+        assert_eq!(asset_counts(&app), [11, 6, 1, 1, 1, 1, 1, 2, 3, 2]);
         {
             let world = app.world_mut();
             // Everything on its own layer, none of it the region's camera or sun.

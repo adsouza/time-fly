@@ -15,6 +15,7 @@
 //! - **Presence** (`inhabited`) always comes from the arrival table, at every age.
 
 pub mod arrival;
+pub mod parcels;
 
 #[cfg(test)]
 mod tests;

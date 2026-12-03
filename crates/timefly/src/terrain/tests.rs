@@ -529,14 +529,15 @@ fn leaving_frees_the_terrain() {
         app.update();
     }
     assert!(!patch_entities(&mut app).is_empty());
-    // Six field textures (heights, surfaces, ecology), two water textures and the palette.
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
+    // Six field textures (heights, surfaces, ecology), the land use, two water textures and the
+    // palette.
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 10);
     // A replaced region (a snapshot change) swaps the eight field textures.
     let replaced = Arc::new((*grid).clone());
     enter(&mut app, &replaced);
     app.update();
     app.update();
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 10);
     assert!(Arc::ptr_eq(
         &app.world().resource::<TerrainScene>().grid,
         &replaced
@@ -733,10 +734,11 @@ fn the_water_texture_rebuilds_blended_water() {
     assert_eq!(checked, 5);
 }
 
-/// What one upload costs: the eight field textures' bytes, as `field_texture_bytes` reports them
+/// What one upload costs: the nine field textures' bytes, as `field_texture_bytes` reports them
 /// (and the scene logs at `debug`). At the standard resolutions that is 28 B a texel over
 /// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
-/// 5.0 MiB (M3: 10.0 MiB in all), plus the heights' river-floor mips: 436,906 texels, 1.7 MiB.
+/// 5.0 MiB (M3: 10.0 MiB in all), plus the heights' river-floor mips: 436,906 texels, 1.7 MiB,
+/// and the land use (M5 Task 9), both fields side by side: 1,538 × 1,025 texels of 4 B, 6.0 MiB.
 #[test]
 fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::worldgen::{APRON_RES, REGION_RES};
@@ -750,6 +752,7 @@ fn the_field_textures_cost_28_bytes_a_texel() {
         &fields.apron_surface,
         &fields.inner_ecology,
         &fields.apron_ecology,
+        &fields.landuse,
         &fields.inner_water,
         &fields.apron_water,
     ]
@@ -760,7 +763,14 @@ fn the_field_textures_cost_28_bytes_a_texel() {
     // River-floor mips: 16² + 8² + 4² + 2² + 1 for 33 texels, 8² + 4² + 2² + 1 for 17.
     assert_eq!(
         uploaded,
-        (33 * 33 + 17 * 17) * 28 + (341 + 85) * 4 + 341 * material::WATER_TEXEL_BYTES
+        (33 * 33 + 17 * 17) * 28
+            + (341 + 85) * 4
+            + 341 * material::WATER_TEXEL_BYTES
+            + (33 + 17) * 33 * 4
+    );
+    assert_eq!(
+        ((REGION_RES + APRON_RES) * REGION_RES * 4) as usize,
+        6_305_800
     );
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);
@@ -828,6 +838,62 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
             assert_eq!(image.data.as_deref(), Some(&want[..]));
         }
     };
+    enter_owned(&mut app, marked(10.0));
+    for _ in 0..3 {
+        app.update();
+    }
+    check(&app, &marked(10.0));
+    enter_owned(&mut app, marked(200.0));
+    for _ in 0..5 {
+        app.update();
+    }
+    check(&app, &marked(200.0));
+}
+
+/// The land use (M5 Task 9) binds at 112 for the fragment only, both fields side by side: the
+/// inner field's bytes from column 0, the apron's from column `inner.res`, on entry and after a
+/// replace.
+#[test]
+fn the_landuse_texture_packs_both_fields_and_binds() {
+    let src = include_str!("../../assets/shaders/terrain.wesl");
+    assert!(src.contains(
+        "@group(constants::MATERIAL_BIND_GROUP) @binding(112) var landuse: texture_2d<f32>;"
+    ));
+    let marked = |lift: f32| {
+        let mut g = wet_grid(lift);
+        for (k, f) in [&mut g.inner, &mut g.apron].into_iter().enumerate() {
+            for (i, e) in f.landuse_mut().iter_mut().enumerate() {
+                *e = [(i % 251) as u8, k as u8, (i % 7) as u8, lift as u8];
+            }
+        }
+        g
+    };
+    let check = |app: &App, grid: &RegionGrid| {
+        let world = app.world();
+        let s = world.resource::<TerrainScene>();
+        let m = world
+            .resource::<Assets<TerrainMaterial>>()
+            .get(&s.material)
+            .unwrap();
+        assert_eq!(m.extension.landuse, s.landuse);
+        let image = world.resource::<Assets<Image>>().get(&s.landuse).unwrap();
+        let (ri, ra) = (grid.inner.res(), grid.apron.res());
+        assert_eq!((image.width(), image.height()), (ri + ra, ri.max(ra)));
+        let data = image.data.as_deref().unwrap();
+        let texel = |x: u32, y: u32| {
+            let at = ((y * (ri + ra) + x) * 4) as usize;
+            [data[at], data[at + 1], data[at + 2], data[at + 3]]
+        };
+        for (field, x0) in [(&grid.inner, 0), (&grid.apron, ri)] {
+            let res = field.res();
+            for (y, x) in [(0, 0), (res - 1, res - 1), (res / 2, 3)] {
+                assert_eq!(texel(x0 + x, y), field.landuse()[(y * res + x) as usize]);
+            }
+        }
+        // Below the apron's rows, its columns are zero.
+        assert_eq!(texel(ri, ra), [0; 4]);
+    };
+    let mut app = pool_app();
     enter_owned(&mut app, marked(10.0));
     for _ in 0..3 {
         app.update();
@@ -988,7 +1054,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             s.grid.inner.river().is_empty(),
             "the rivers freed on the swap frame"
         );
-        assert_eq!(images.len(), 7, "no water set at all");
+        assert_eq!(images.len(), 8, "no water set at all");
     }
     // The next frame: the new water, still the old heights; then a frame that uploads nothing.
     for (k, left) in [(1, 2), (2, 1)] {
@@ -1002,7 +1068,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         assert_eq!(first_f32(&app, s.inner_water.id()), new_w);
         assert_eq!(first_f32(&app, s.inner_height.id()), old_h);
         assert_eq!(s.inner_height.id(), old[0], "swap + {k}: heights untouched");
-        assert_eq!(app.world().resource::<Assets<Image>>().len(), 9);
+        assert_eq!(app.world().resource::<Assets<Image>>().len(), 10);
     }
     // The fourth: the new heights, surfaces and ecology; the old ones go.
     app.update();
@@ -1035,7 +1101,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         old[..6].iter().all(|&id| images.get(id).is_none()),
         "old fields kept"
     );
-    assert_eq!(images.len(), 9);
+    assert_eq!(images.len(), 10);
 }
 
 /// The swap frame binds no water (Task 7's stages), so the water draws nothing until the new
@@ -1254,8 +1320,8 @@ fn a_replaced_region_rebinds_the_water_textures() {
         images.get(inner).is_none() && images.get(apron).is_none(),
         "old water kept"
     );
-    // Six field textures, two water textures and the palette.
-    assert_eq!(images.len(), 9);
+    // Six field textures, the land use, two water textures and the palette.
+    assert_eq!(images.len(), 10);
 }
 
 #[test]

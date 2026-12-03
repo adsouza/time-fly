@@ -958,7 +958,8 @@ fn forest_plants(landuse: [u8; 4], class: SizeClass) -> Vec<Plant> {
 }
 
 /// M5 Task 9: the same cells with 80% of the land cleared keep about a fifth of their trees and
-/// shrubs; ground plants are left to the paint (R17).
+/// shrubs (loosely: whole parcels go, so four tiles see only a few dozen of them); ground plants
+/// are left to the paint (R17).
 #[test]
 fn cleared_land_has_fewer_trees() {
     let cleared = [100, 60, 43, 203];
@@ -970,7 +971,7 @@ fn cleared_land_has_fewer_trees() {
         let ratio = kept as f64 / wild as f64;
         println!("{class:?}: {wild} -> {kept}");
         assert!(
-            wild > 200 && (0.15..0.25).contains(&ratio),
+            wild > 200 && (0.12..0.3).contains(&ratio),
             "{class:?}: {wild} -> {kept}"
         );
     }
@@ -980,6 +981,24 @@ fn cleared_land_has_fewer_trees() {
     );
     // Fully cleared land grows no trees.
     assert!(forest_plants([254, 0, 0, 254], SizeClass::Tree).is_empty());
+}
+
+/// M5 Task 9: trees and shrubs stand only in parcels the terrain paint leaves wild, never in a
+/// farmed one, and there are still some (the wild parcels keep the forest).
+#[test]
+fn trees_stay_off_farmed_parcels() {
+    let half_farmed = [80, 47, 0, 127];
+    for class in [SizeClass::Tree, SizeClass::Shrub] {
+        let plants = forest_plants(half_farmed, class);
+        assert!(plants.len() > 40, "{class:?}: {}", plants.len());
+        for p in &plants {
+            let xz = [p.local_m.x as f32, p.local_m.z as f32];
+            assert!(
+                !crate::landuse::parcels::farmed(xz, 80.0 / 254.0, 47.0 / 254.0),
+                "{class:?} at {xz:?}"
+            );
+        }
+    }
 }
 
 /// Unknown land use (no HYDE value, a step not loaded, before HYDE) takes nothing away: the

@@ -16,6 +16,7 @@
 //! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
 //! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
 //! | 110, 111 | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
+//! | 112 | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
 //! material; the terrain does not bind them.
@@ -528,6 +529,36 @@ pub fn ecology_image(field: &Field) -> Image {
     )
 }
 
+/// Both fields' land-use bytes (`[cropland, pasture, built, clearing]`, 255 unknown; M5 Task 9)
+/// as one `Rgba8Unorm` texture, so the terrain binds one texture for them: the inner field in
+/// columns `0..inner.res`, the apron beside it from column `inner.res`, each from row 0 (rows the
+/// smaller field leaves are zero). One binding keeps the material within WebGPU's sampled
+/// textures per stage.
+pub fn landuse_image(grid: &RegionGrid) -> Image {
+    let (inner, apron) = (&grid.inner, &grid.apron);
+    let width = inner.res() + apron.res();
+    let height = inner.res().max(apron.res());
+    let mut bytes = vec![0u8; (width * height * 4) as usize];
+    for (field, x0) in [(inner, 0), (apron, inner.res())] {
+        let res = field.res() as usize;
+        for (row, texels) in field.landuse().chunks(res).enumerate() {
+            let at = (row * width as usize + x0 as usize) * 4;
+            bytes[at..at + res * 4].copy_from_slice(texels.as_flattened());
+        }
+    }
+    Image::new(
+        Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        bytes,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+}
+
 /// Bytes per texel of [`water_image`].
 pub const WATER_TEXEL_BYTES: usize = 16;
 
@@ -746,6 +777,9 @@ pub struct TerrainExtension {
     #[texture(110, dimension = "2d_array")]
     #[sampler(111)]
     pub natural: Handle<Image>,
+    /// Both fields' land use ([`landuse_image`]).
+    #[texture(112, sample_type = "float", filterable = false, visibility(fragment))]
+    pub landuse: Handle<Image>,
 }
 
 impl MaterialExtension for TerrainExtension {

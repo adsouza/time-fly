@@ -53,7 +53,7 @@ loaded from image files. Rendered on 2026-12-03 in the cloud with `examples/regi
 - **Startup.** Building the natural array took 252 ms in the cloud's debug build (logged as
   `natural textures generated`).
 - **Bindings.** The terrain binds one more texture and sampler (110, 111): its pipeline now needs
-  18 sampled textures per stage. The web build warns when the adapter allows fewer
+  18 sampled textures per stage (19 since Task 9's land-use texture at 112). The web build warns when the adapter allows fewer
   (`diagnostics/session/web.rs`). The boulders bind theirs at 105 and 106, the plants at 102 and
   103.
 - **Frame time.** Not measured here: the cloud has software Vulkan only (R9, R13). The region,
