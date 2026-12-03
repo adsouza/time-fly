@@ -65,6 +65,13 @@ pub const DATA_LAKE_DEPTH_RAMP_NODES: f64 = 2.0;
 /// inflow through, and a terminal one is a dry playa unless a river reaches it
 /// ([`RIVER_MIN_DISCHARGE_M3S`]).
 pub const MIN_LAKE_DEPTH_M: f64 = DATA_LAKE_FLAT_TOL_M;
+/// Where the terrain is today's, a terminal lake by the water balance that overlaps no
+/// present-day mapped lake needs at least this many footprint nodes; a smaller one is a pit in
+/// the lattice, a node on a ridge or a gorge the 10 km lattice cannot see, and its basin ends at
+/// its lowest node, a dry sink, as at the present. Large closed basins (Bonneville, Lahontan,
+/// Mega-Chad) still fill. At 6,895 years ago it dries 1,864 of 2,419 terminal lakes; one stood at
+/// 1,569 m over the Panj gorge (the floor about 910 m), a sheet of water in the sky.
+pub const UNMAPPED_LAKE_MIN_NODES: usize = 4;
 /// Where the terrain is today's, an open lake whose level stands more than this above the
 /// surface of the present-day mapped lake it overlaps drops to that surface (Task 8b): the
 /// lattice dammed it above the real lake.

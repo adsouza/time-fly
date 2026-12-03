@@ -143,11 +143,18 @@ fn tiles_fill_nearest_first_and_report_once() {
     assert_eq!(ready.len(), 1, "{ready:?}");
     let tiles = app.world().resource::<SettlementTiles>();
     let buildings: usize = tiles.shown().map(|(_, t)| t.layout.buildings.len()).sum();
+    let colliders: usize = tiles
+        .shown()
+        .flat_map(|(_, t)| t.layout.buildings.iter())
+        .map(|b| b.obstacles().count())
+        .sum();
     assert_eq!(ready[0].buildings as usize, buildings);
-    // Mohenjo-daro stands here, so there are buildings, each drawn twice and each a collider.
+    // Mohenjo-daro stands here, so there are buildings, each drawn twice and each a collider
+    // (a courtyard house four, one per wing round its courtyard).
     assert!(buildings > 1_000, "{buildings}");
     assert_eq!(count::<SettlementBuilding>(&mut app), 2 * buildings);
-    assert_eq!(app.world().resource::<BoxObstacles>().0.len(), buildings);
+    assert!(colliders > buildings, "no courtyard houses: {colliders}");
+    assert_eq!(app.world().resource::<BoxObstacles>().0.len(), colliders);
     // Settled: more frames change nothing and report nothing more.
     for _ in 0..3 {
         app.update();
@@ -376,4 +383,78 @@ fn raised_buildings_stand_on_their_platforms() {
     };
     assert!(platform_transform(&ground).is_none());
     assert_eq!(ground.obstacles().count(), 1);
+}
+
+/// A courtyard house's colliders are its four wings of rooms, as drawn: every point of the
+/// mesh's annulus is inside one and the courtyard is in none, at any turn and either shape.
+#[test]
+fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
+    use timefly_core::flight::obstacles::Obstacle;
+    use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
+    use timefly_core::settlement::{Building, KitId, OrientedRect};
+
+    use super::meshes::{COURTYARD_SHARE, building_transform};
+    use super::tiles::PlacedBuilding;
+
+    for (half, yaw) in [([6.0, 6.0], 0.0), ([7.0, 5.0], 0.7), ([5.0, 8.0], -2.4)] {
+        let placed = PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [30.0, -40.0],
+                    half,
+                    yaw,
+                },
+                height_m: 4.0,
+                form: FORM_COURTYARD_HOUSE,
+                material: timefly_core::settlement::MaterialId(0),
+            },
+            ground_m: 60.0,
+            seed: 7,
+            kit: KitId(0),
+            platform_base_m: None,
+        };
+        let boxes: Vec<Obstacle> = placed.obstacles().collect();
+        assert_eq!(boxes.len(), 4, "{boxes:?}");
+        // The mesh's own frame: the unit footprint, the courtyard COURTYARD_SHARE of each side.
+        let world = building_transform(&placed.building, placed.ground_m);
+        let inner = COURTYARD_SHARE / 2.0;
+        let n = 40;
+        for i in 0..=n {
+            for j in 0..=n {
+                let (u, w) = (i as f32 / n as f32 - 0.5, j as f32 / n as f32 - 0.5);
+                // Keep clear of the edges by a hair, where both answers are right.
+                let edge = |a: f32, b: f32| (a.abs() - b).abs() < 0.01;
+                if edge(u, 0.5) || edge(w, 0.5) || edge(u, inner) || edge(w, inner) {
+                    continue;
+                }
+                let p = world.transform_point(Vec3::new(u, 0.5, w)).as_dvec3();
+                let open = u.abs() < inner && w.abs() < inner;
+                let holders = boxes.iter().filter(|b| b.holds(p, 0.0)).count();
+                assert_eq!(
+                    holders,
+                    usize::from(!open),
+                    "{half:?} {yaw}: ({u}, {w}) open {open}, in {holders}"
+                );
+            }
+        }
+        // The fly, let down from above the courtyard's middle, reaches its floor.
+        let ground = 60.3;
+        let mut s = crate::fly_camera::FlyState {
+            pos_m: DVec3::new(30.0, 75.0, -40.0),
+            ..default()
+        };
+        let down = crate::fly_camera::FlyInput {
+            move_local: Vec3::new(0.0, -1.0, 0.0),
+            dt_s: 1.0 / 60.0,
+            ..default()
+        };
+        for _ in 0..1_200 {
+            s = crate::fly_camera::fly_step(s, down, |_, _| ground, &boxes);
+        }
+        assert!(
+            s.pos_m.y < f64::from(placed.ground_m) + 1.0,
+            "{half:?} {yaw}: stopped at {}",
+            s.pos_m
+        );
+    }
 }

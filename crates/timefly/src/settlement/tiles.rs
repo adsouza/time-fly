@@ -37,6 +37,7 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
+use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
 use timefly_core::settlement::{
     Building, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile, first_farming,
     layout, shipped_sites, sites_in,
@@ -45,6 +46,7 @@ use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::kits::{KitTable, shipped_kits};
+use super::meshes::COURTYARD_SHARE;
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
@@ -124,15 +126,41 @@ pub struct PlacedBuilding {
 }
 
 impl PlacedBuilding {
-    /// Its colliders: a box over its footprint from its base to its top, and its platform's.
+    /// Its colliders: a box over its footprint from its base to its top (a courtyard house's,
+    /// four, one per wing of rooms, so its courtyard stays open to the sky as drawn), and its
+    /// platform's.
     pub fn obstacles(&self) -> impl Iterator<Item = Obstacle> {
         let f = self.building.footprint;
         let h = self.building.height_m;
-        let building = Obstacle::OrientedBox {
-            centre_m: DVec3::new(f.centre[0], f64::from(self.ground_m + h / 2.0), f.centre[1]),
-            half_m: Vec3::new(f.half[0] as f32, h / 2.0, f.half[1] as f32),
+        let y = f64::from(self.ground_m + h / 2.0);
+        let (s, c) = f.yaw.sin_cos();
+        // A part `half` about `at` in the footprint's own axes, turned with it (as the drawn
+        // mesh's `Quat::from_rotation_y`).
+        let part = move |(at, half): ([f64; 2], [f64; 2])| Obstacle::OrientedBox {
+            centre_m: DVec3::new(
+                f.centre[0] + c * at[0] + s * at[1],
+                y,
+                f.centre[1] - s * at[0] + c * at[1],
+            ),
+            half_m: Vec3::new(half[0] as f32, h / 2.0, half[1] as f32),
             yaw: f.yaw as f32,
         };
+        let [hx, hz] = f.half;
+        let parts = if self.building.form == FORM_COURTYARD_HOUSE {
+            // The rooms round the open square: two wings the full width along ±z, two between
+            // them along ±x ([`super::meshes::COURTYARD_SHARE`] of each side is courtyard).
+            let k = f64::from(COURTYARD_SHARE);
+            let (mid, wing) = ((1.0 + k) / 2.0, (1.0 - k) / 2.0);
+            [
+                Some(([0.0, hz * mid], [hx, hz * wing])),
+                Some(([0.0, -hz * mid], [hx, hz * wing])),
+                Some(([hx * mid, 0.0], [hx * wing, hz * k])),
+                Some(([-hx * mid, 0.0], [hx * wing, hz * k])),
+            ]
+        } else {
+            [Some(([0.0, 0.0], f.half)), None, None, None]
+        };
+        let building = parts.into_iter().flatten().map(part);
         let platform = self.platform_base_m.map(|base| {
             let half_h = (self.ground_m - base) / 2.0;
             Obstacle::OrientedBox {
@@ -145,7 +173,7 @@ impl PlacedBuilding {
                 yaw: f.yaw as f32,
             }
         });
-        std::iter::once(building).chain(platform)
+        building.chain(platform)
     }
 }
 
