@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3.",
+ "conventions": [
+  {"rows": [2, 131], "convention": "bce"},
+  {"rows": [132, 164], "convention": "ce"}
+ ],
+ "kinds": {
+  "levant-akkadians-bce2334": "Admixture",
+  "india-aryans-bce1750": "Admixture",
+  "mesopotamia-hittites-bce1600": "Admixture",
+  "levant-hittites-bce1300": "Admixture",
+  "mesopotamia-kassites-bce1531": "Admixture",
+  "mesopotamia-elamites-bce1150": "Admixture",
+  "egypt-libyans-bce945": "Admixture",
+  "egypt-kush-bce785": "Admixture",
+  "china-barbarians-bce771": "Admixture",
+  "levant-assyrians-bce722": "Admixture",
+  "egypt-assyrians-bce671": "Admixture",
+  "levant-babylonians-bce597": "Admixture",
+  "anatolia-persians-bce546": "Admixture",
+  "levant-persians-bce539": "Admixture",
+  "egypt-persians-bce525": "Admixture",
+  "egypt-macedonians-bce332": "Admixture",
+  "india-macedonians-bce326": "Admixture",
+  "frangistan-macedonians-bce322": "Admixture",
+  "maghreb-romans-bce146": "Admixture",
+  "levant-romans-bce63": "Admixture",
+  "india-kushans-ce30": "Admixture",
+  "persia-muslims-ce651": "Admixture"
+ },
+ "polygons": {
+  "frangistan-minoans-bce2700": "aegean",
+  "frangistan-mycenaeans-bce1600": "aegean",
+  "north-america-haida-bce8000": "pacific-northwest",
+  "north-america-makah-bce2000": "pacific-northwest",
+  "north-america-cochise-bce7000": "southwest-us",
+  "north-america-oshara-bce5500": "southwest-us",
+  "north-america-hohokam-ce300": "southwest-us",
+  "north-america-ancestral-puebloans-ce100": "southwest-us",
+  "north-america-adena-bce1000": "ohio-valley",
+  "north-america-hopewell-bce100": "ohio-valley",
+  "north-america-mississippian-ce900": "mississippi",
+  "southern-africa-madagascar-settled-ce500": "madagascar",
+  "southeast-asia-austronesian-expansion-bce3000": "taiwan",
+  "andes-monte-verde-bce12500": "southern-chile"
+ },
+ "replaces": {
+  "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
+  "india-harappa-bce2610": "india-kot-diji-bce2800",
+  "frangistan-roman-republic-bce509": "frangistan-roman-kingdom-bce753",
+  "frangistan-roman-empire-bce27": "frangistan-roman-republic-bce509"
+ },
+ "ends": {
+  "mesopotamia-collapse-bce609": "mesopotamia-assyrians-bce2610"
+ },
+ "uncertain": []
+}
