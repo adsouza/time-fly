@@ -7,13 +7,15 @@ D1 and D2, Task 2).
 
 The mapping holds the convention runs (row ranges: the descending run is BCE and the ascending
 run CE, ruling O1), per-entry kind overrides (the admixtures of Appendix C, and any word-list
-miss), polygon overrides (D3), ``replaces`` links and explicit ``ends`` (Appendix B), and
+miss), polygon overrides (D3), ``replaces`` links and explicit ``ends`` (Appendix B), end
+dates (``end_dates``: a civilization's span closes at that date, as "1100 BCE" or "1450 CE"), and
 ``uncertain`` flags. Entry ids are ``<region>-<slug(name)>-<convention><year>``.
 
 Attribution follows ruling O3: a repeated name whose span is still open in its column is a
 ``Phase`` and renews that civilization; an ``End`` closes the most recent open span in its column
 unless the mapping names what it ends; a civilization that ``replaces`` another closes it; an
-``Admixture`` starts and ends nothing.
+``Admixture`` starts and ends nothing. A civilization with an end date is closed from that date: a
+later ``End`` cannot pair with it, and a later row with its name starts a new span.
 """
 
 from __future__ import annotations
@@ -176,6 +178,18 @@ def proposed_kind(name: str) -> str:
     return "Civilization"
 
 
+_END_DATE = re.compile(r"^\s*([\d,]+)\s+(BCE|CE)\s*$")
+
+
+@traced
+def parse_end_date(text: str) -> tuple[int, str]:
+    """An end date as the mapping writes it ("1100 BCE", "1,450 CE") as ``(year, convention)``."""
+    match = _END_DATE.match(text)
+    if not match:
+        raise ChronologyError(f"not an end date: {text!r} (want e.g. '1100 BCE' or '1450 CE')")
+    return parse_year(match.group(1)), match.group(2).lower()
+
+
 def _entry_id(region: str, name: str, convention: str, year: int) -> str:
     return f"{region}-{slug(name)}-{convention}{year}"
 
@@ -211,7 +225,7 @@ def build(csv_text: str, mapping: dict) -> dict:
         dupes = sorted({i for i in ids if ids.count(i) > 1})
         raise ChronologyError(f"duplicate ids: {dupes}")
     by_id = {e["id"]: e for e in entries}
-    for section in ("kinds", "polygons", "replaces", "ends"):
+    for section in ("kinds", "polygons", "replaces", "ends", "end_dates"):
         for key in mapping.get(section, {}):
             if key not in by_id:
                 raise ChronologyError(f"mapping {section}: no entry {key!r}")
@@ -226,6 +240,17 @@ def build(csv_text: str, mapping: dict) -> dict:
         by_id[key]["polygon"] = polygon
     for key in mapping.get("uncertain", []):
         by_id[key]["uncertain"] = True
+    for key, text in mapping.get("end_dates", {}).items():
+        e = by_id[key]
+        if e["kind"] != "Civilization":
+            raise ChronologyError(f"mapping end_dates: {key} is a {e['kind']}, not a Civilization")
+        year, convention = parse_end_date(text)
+        end_age = game_age(year, convention)
+        if end_age >= e["game_age"]:
+            raise ChronologyError(f"mapping end_dates: {key} ends at or before it starts ({text})")
+        e["end_year"] = year
+        e["end_convention"] = convention
+        e["end_game_age"] = end_age
     # Oldest first; within a year, column order, then id (independent of the sheet's row order).
     entries.sort(key=lambda e: (-e["game_age"], regions.index(e["region"]), e["id"]))
     _attribute(entries, regions, mapping)
@@ -249,6 +274,11 @@ def _attribute(entries: list[dict], regions: list[str], mapping: dict) -> None:
         # name -> (span start id, the game age it was last renewed)
         open_spans: dict[str, tuple[str, float]] = {}
         for entry in (e for e in entries if e["region"] == region):
+            # Spans whose end date has come are closed (at that date they are already closed).
+            for name, (start, _) in list(open_spans.items()):
+                end_age = by_id[start].get("end_game_age")
+                if end_age is not None and end_age >= entry["game_age"]:
+                    del open_spans[name]
             kind = entry["kind"]
             if kind != "Civilization" and entry["id"] in replaces:
                 raise ChronologyError(f"{entry['id']}: only a Civilization can replace another")
@@ -256,6 +286,8 @@ def _attribute(entries: list[dict], regions: list[str], mapping: dict) -> None:
                 raise ChronologyError(f"{entry['id']}: only an End can end another")
             if kind == "Civilization":
                 if entry["name"] in open_spans:
+                    if "end_game_age" in entry:
+                        raise ChronologyError(f"{entry['id']}: a phase cannot have an end date")
                     entry["kind"] = "Phase"
                     start, _ = open_spans[entry["name"]]
                     open_spans[entry["name"]] = (start, entry["game_age"])
@@ -264,6 +296,9 @@ def _attribute(entries: list[dict], regions: list[str], mapping: dict) -> None:
                     target = by_id[replaces[entry["id"]]]
                     if open_spans.get(target["name"], ("",))[0] != target["id"]:
                         raise ChronologyError(f"{entry['id']} replaces {target['id']}, not open")
+                    if "end_game_age" in target:
+                        raise ChronologyError(f"{entry['id']} replaces {target['id']}, which "
+                                              "has an end date")
                     del open_spans[target["name"]]
                     entry["replaces"] = target["id"]
                 open_spans[entry["name"]] = (entry["id"], entry["game_age"])
@@ -278,6 +313,8 @@ def _attribute(entries: list[dict], regions: list[str], mapping: dict) -> None:
                         raise ChronologyError(f"{entry['id']}: an End with no open span")
                     name = min(open_spans, key=lambda n: open_spans[n][1])
                     target_id = open_spans[name][0]
+                if "end_game_age" in by_id[target_id]:
+                    raise ChronologyError(f"{entry['id']} ends {target_id}, which has an end date")
                 entry["ends"] = target_id
                 del open_spans[name]
 
@@ -288,10 +325,10 @@ def chronology_json(chronology: dict) -> str:
     return json.dumps(chronology, ensure_ascii=False, indent=1) + "\n"
 
 
-def _display_year(entry: dict) -> str:
-    year = f"{entry['year']:,}"
+def _display_year(entry: dict, prefix: str = "") -> str:
+    year = f"{entry[prefix + 'year']:,}"
     return {"bce": f"{year} BCE", "ce": f"{year} CE", "approx_bp": f"about {year} BP"}[
-        entry["convention"]
+        entry[prefix + "convention"]
     ]
 
 
@@ -308,7 +345,7 @@ def review_table(chronology: dict) -> str:
         "it), *large region* (a column region over about 5 million km² with no smaller polygon),",
         f"*odd pairing* (an End closing a span over {int(_ODD_PAIRING_YEARS):,} years old).",
         "",
-        "| Row | Year cell | Date | Game age | Region | Name | Kind | Polygon | Ends or replaces "
+        "| Row | Year cell | Date | Game age | Region | Name | Kind | Polygon | Ends, replaces or until "
         "| Flags |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
@@ -327,6 +364,8 @@ def review_table(chronology: dict) -> str:
         elif "replaces" in e:
             target = by_id[e["replaces"]]
             link = f"replaces {target['name']} ({_display_year(target)})"
+        if "end_year" in e:
+            link = "; ".join(x for x in (link, f"until {_display_year(e, 'end_')}") if x)
         lines.append(
             f"| {e['source_row']} | {e['source_text']} | {_display_year(e)} | "
             f"{e['game_age']:,.0f} | {e['region']} | {e['name']} | {e['kind']} | {e['polygon']} | "

@@ -149,6 +149,135 @@ already taken, the entry uses the nearest free year, and its source says so.
 | collapse | Mesoamerica | 900 CE | Webster 2002, *The Fall of the Ancient Maya* (the Classic Maya collapse) |
 | Toltecs | Mesoamerica | 950 CE | Smith 2012, *The Aztecs* (Tula's height, about 950–1150 CE) |
 
+## End dates (2026-12-03)
+
+The sheet gives each civilization a start but no end, so every span stayed open to the present
+unless a collapse or a successor closed it. Poverty Point, for one, captioned all of North America
+today. The owner asked for a pass giving end dates to everything that needs one (2026-12-03).
+`mapping.json` holds them as `end_dates`; a span closes at its end date, and a collapse can no
+longer pair with it after that. Dates are approximate, as usual for these periods.
+
+These stay open, because the people or tradition continues today: first Australians (Australia), Berbers (Maghreb), Haida (North America), Makah (North America), Bantu farmers (Southern Africa), Muslims (Arabia), Swahili towns (East Africa). Civilizations already closed by a collapse or a successor (Appendix B) are unchanged.
+
+| Entry | Ends | Why |
+|---|---|---|
+| `north-america-paleo-bce21000` | 8000 BCE | The Paleoindian period ends about 8000 BCE, when the Archaic begins (Anderson & Sassaman 2012, *Recent Developments in Southeastern Archaeology*). |
+| `andes-monte-verde-bce12500` | 12,000 BCE | Monte Verde II was a short occupation about 14,500 years ago (Dillehay et al. 2015, *PLoS ONE* 10:e0141923). |
+| `levant-natufians-bce12000` | 9500 BCE | The Late Natufian gives way to the Pre-Pottery Neolithic A about 9500 BCE (Bar-Yosef 1998, *Evolutionary Anthropology* 6:159). |
+| `north-america-clovis-bce11050` | 10,800 BCE | Clovis dates to about 11,050–10,800 cal BCE (Waters & Stafford 2007, *Science* 315:1122). |
+| `north-america-folsom-bce10800` | 10,200 BCE | Folsom lasts to about 10,200 cal BCE (Holliday 2000, *Geoarchaeology* 15:227). |
+| `mesopotamia-tell-qaramel-bce9670` | 8800 BCE | Tell Qaramel's occupation ends with the Pre-Pottery Neolithic A, about 8800 BCE (Mazurowski et al. 2009, *Neo-Lithics* 2/09). |
+| `anatolia-gobekli-tepe-bce9400` | 8000 BCE | Göbekli Tepe was abandoned about 8000 BCE (Dietrich et al. 2013, *Antiquity* 87:674). |
+| `west-africa-iwo-eleru-bce9000` | 1000 BCE | Iwo Eleru's Later Stone Age layers run to about 1000 BCE (Shaw & Daniels 1984, *West African Journal of Archaeology* 14). |
+| `levant-jericho-bce9000` | 1550 BCE | Bronze Age Jericho was destroyed at the end of the Middle Bronze Age, about 1550 BCE (Kenyon 1957; Bienkowski 1986, *Jericho in the Late Bronze Age*). |
+| `north-america-dalton-bce8500` | 7900 BCE | Dalton dates to about 8500–7900 cal BCE (Goodyear 1982, *American Antiquity* 47:382, calibrated). |
+| `west-africa-kiffians-bce8000` | 6200 BCE | The Kiffian occupation of Gobero ends about 6200 BCE (Sereno et al. 2008, *PLoS ONE* 3:e2995). |
+| `anatolia-catalhoyuk-bce7000` | 5950 BCE | Çatalhöyük East was abandoned about 5950 BCE (Marciniak et al. 2015, *Antiquity* 89:154). |
+| `north-america-cochise-bce7000` | 500 BCE | The Cochise tradition is usually dated to about 7000–500 BCE (Sayles 1983, *The Cochise Cultural Sequence in Southeastern Arizona*). |
+| `mesopotamia-ubaid-bce6500` | 3800 BCE | The Ubaid period ends about 3800 BCE (Carter & Philip, eds., 2010, *Beyond the Ubaid*). |
+| `north-america-oshara-bce5500` | 600 CE | The Oshara tradition runs to about 600 CE, when Ancestral Pueblo villages take over (Irwin-Williams 1973, *The Oshara Tradition*). |
+| `frangistan-linear-pottery-bce5500` | 4500 BCE | The Linear Pottery culture lasts to about 4500 BCE (Bickle & Whittle, eds., 2013, *The First Farmers of Central Europe*). |
+| `west-africa-tenerians-bce5000` | 2500 BCE | The Tenerian occupation of Gobero ends about 2500 BCE (Sereno et al. 2008). |
+| `china-yangshao-bce5000` | 3000 BCE | The Yangshao culture lasts to about 3000 BCE (Liu & Chen 2012, *The Archaeology of China*). |
+| `frangistan-cucuteni-trypillia-bce4800` | 3000 BCE | Cucuteni–Trypillia ends about 3000 BCE (Menotti & Korvin-Piotrovskiy, eds., 2012, *The Tripolye Culture Giant-Settlements in Ukraine*). |
+| `mesopotamia-uruk-bce4500` | 3100 BCE | The Uruk period ends about 3100 BCE, when Jemdet Nasr begins (Algaze 2008, *Ancient Mesopotamia at the Dawn of Civilization*). |
+| `persia-susa-bce4395` | 3800 BCE | The entry is Susa's first settlement, the Susa I period, which ends about 3800 BCE (Potts 1999, *The Archaeology of Elam*). Elam (4000 BCE) carries the city's later history. |
+| `persia-elam-bce4000` | 539 BCE | The last Neo-Elamite kingdom fell to Cyrus about 539 BCE (Potts 1999). |
+| `andes-valdivia-bce3500` | 1800 BCE | Valdivia lasts to about 1800 BCE (Zeidler 2008, in *Handbook of South American Archaeology*). |
+| `persia-kura-araxes-bce3400` | 2000 BCE | The Kura–Araxes culture ends about 2000 BCE (Sagona 2018, *The Archaeology of the Caucasus*). |
+| `china-liangzhu-bce3300` | 2300 BCE | Liangzhu ends about 2300 BCE (Renfrew & Liu 2018, *Antiquity* 92:975). |
+| `mesopotamia-sumer-bce3300` | 2004 BCE | Sumerian rule ends with the fall of Ur III in 2004 BCE (Van De Mieroop 2015, *A History of the Ancient Near East*). |
+| `steppes-yamnaya-bce3300` | 2600 BCE | The Yamnaya horizon ends about 2600 BCE (Anthony 2007, *The Horse, the Wheel, and Language*). |
+| `arabia-dilmun-bce3000` | 600 BCE | Dilmun passed under Neo-Babylonian and then Persian rule in the 6th century BCE (Crawford 1998, *Dilmun and its Gulf Neighbours*). |
+| `frangistan-bell-beaker-bce2800` | 1800 BCE | The Bell Beaker culture ends about 1800 BCE (Fokkens & Nicolis, eds., 2012, *Background to Beakers*). |
+| `frangistan-minoans-bce2700` | 1450 BCE | Minoan palace culture ends about 1450 BCE, when Mycenaeans take Knossos (Dickinson 1994, *The Aegean Bronze Age*). |
+| `egypt-old-kingdom-bce2686` | 2181 BCE | The Old Kingdom ends about 2181 BCE (Shaw, ed., 2000, *The Oxford History of Ancient Egypt*). |
+| `china-longshan-bce2600` | 1900 BCE | The Longshan culture ends about 1900 BCE (Liu & Chen 2012). |
+| `arctic-paleo-inuit-bce2500` | 1300 CE | The Paleo-Inuit traditions end with the last Dorset, about 1300 CE, as the Thule spread (Friesen & Arnold 2008, *American Antiquity* 73:527). |
+| `nilo-saharan-kerma-punt-bce2490` | 1500 BCE | Kerma fell to Thutmose I about 1500 BCE (Bonnet 2004, *Le temple principal de la ville de Kerma*). |
+| `anatolia-hattians-bce2490` | 1700 BCE | The Hattians were absorbed into the Hittite kingdom by about 1700 BCE (Bryce 2005, *The Kingdom of the Hittites*). |
+| `mesopotamia-akkadians-bce2334` | 2154 BCE | The Akkadian empire ends about 2154 BCE (Van De Mieroop 2015). |
+| `anatolia-hurrians-bce2270` | 1200 BCE | The Hurrian states end with the Bronze Age collapse, about 1200 BCE (Wilhelm 1989, *The Hurrians*). |
+| `central-asia-oxus-civilization-bce2250` | 1700 BCE | The Oxus civilization (BMAC) ends about 1700 BCE (Lyonnet & Dubova, eds., 2020, *The World of the Oxus Civilization*). |
+| `arabia-magan-bce2200` | 1600 BCE | Magan's Wadi Suq period ends about 1600 BCE, and Magan fades from Mesopotamian texts (Magee 2014, *The Archaeology of Prehistoric Arabia*). |
+| `china-xia-bce2100` | 1600 BCE | The traditional Xia dynasty ends about 1600 BCE (Xia–Shang–Zhou Chronology Project 2000). |
+| `egypt-middle-kingdom-bce2052` | 1650 BCE | The Middle Kingdom ends about 1650 BCE (Shaw, ed., 2000). |
+| `china-erlitou-bce1900` | 1500 BCE | The Erlitou culture ends about 1500 BCE (Liu & Chen 2012). |
+| `mesopotamia-babylonians-bce1792` | 1595 BCE | The Old Babylonian dynasty ends with the Hittite sack of Babylon, about 1595 BCE (Van De Mieroop 2015). |
+| `mesopotamia-mitanni-bce1550` | 1260 BCE | Mitanni fell to Assyria about 1260 BCE (Van De Mieroop 2015). |
+| `north-america-poverty-point-bce1700` | 1100 BCE | Poverty Point was abandoned about 1100 BCE (Kidder 2002, in *The Woodland Southeast*; Gibson 2000, *The Ancient Mounds of Poverty Point*). Its polygon also moves to the Mississippi Valley. |
+| `west-africa-dhar-tichitt-bce1600` | 400 BCE | The Tichitt tradition declines by about 400 BCE (MacDonald 2011, in *Sahara*). |
+| `china-shang-bce1600` | 1046 BCE | The Zhou overthrew the Shang in 1046 BCE. |
+| `oceania-lapita-bce1350` | 500 BCE | Lapita pottery ends about 500 BCE (Kirch 2017, *On the Road of the Winds*). |
+| `mesoamerica-olmecs-bce1200` | 400 BCE | La Venta, the last Olmec centre, declines about 400 BCE (Pool 2007, *Olmec Archaeology and Early Mesoamerica*). |
+| `levant-phoenicians-bce1150` | 332 BCE | The Phoenician cities' independence ends with Alexander's siege of Tyre in 332 BCE. |
+| `china-zhou-bce1046` | 256 BCE | The Zhou dynasty ends in 256 BCE. |
+| `west-africa-nok-bce1000` | 1 CE | The Nok culture ends about the turn of the era (Breunig & Rupp 2016, *Journal of African Archaeology* 14:237). |
+| `maghreb-garamantes-bce1000` | 700 CE | The Garamantian state ends about 700 CE (Mattingly, ed., 2003–2013, *The Archaeology of Fazzan*). |
+| `north-america-adena-bce1000` | 100 CE | The Adena culture lasts to about 100 CE (Milner 2004, *The Moundbuilders*). |
+| `andes-chavin-bce900` | 200 BCE | Chavín de Huántar declines about 200 BCE (Burger 1992, *Chavín and the Origins of Andean Civilization*). |
+| `frangistan-etruscans-bce900` | 264 BCE | The last independent Etruscan city, Volsinii, fell to Rome in 264 BCE. |
+| `japan-and-korea-yayoi-bce900` | 250 CE | The Yayoi period ends about 250 CE, when the Kofun period begins (Mizoguchi 2013, *The Archaeology of Japan*). |
+| `anatolia-urartu-bce860` | 590 BCE | Urartu ends about 590 BCE (Zimansky 1985, *Ecology and Empire*). |
+| `maghreb-carthage-bce814` | 146 BCE | Rome destroyed Carthage in 146 BCE. |
+| `anatolia-phrygians-bce800` | 675 BCE | The Phrygian kingdom fell to the Cimmerians about 675 BCE. |
+| `andes-paracas-bce800` | 100 BCE | The Paracas culture gives way to Nazca about 100 BCE (Silverman & Proulx 2002, *The Nasca*). |
+| `frangistan-celts-hallstatt-bce800` | 450 BCE | The Hallstatt period ends about 450 BCE, when La Tène begins. |
+| `steppes-scythians-bce800` | 200 CE | The last Scythian kingdom, in Crimea, ends in the 3rd century CE (Cunliffe 2019, *The Scythians*). |
+| `arabia-saba-bce800` | 275 CE | Himyar conquered Saba about 275 CE. |
+| `east-africa-d-mt-bce800` | 400 BCE | D'mt ends about 400 BCE (Phillipson 2012, *Foundations of an African Civilisation*). |
+| `persia-medes-bce678` | 550 BCE | Cyrus overthrew the Medes in 550 BCE. |
+| `mesoamerica-zapotecs-bce671` | 1521 CE | Zapotec states lasted until the Spanish conquest of 1521 (Marcus & Flannery 1996, *Zapotec Civilization*). |
+| `mesopotamia-neo-babylonians-bce626` | 539 BCE | Cyrus took Babylon in 539 BCE. |
+| `central-asia-sogdians-bce550` | 722 CE | The Arab conquest of Sogdiana was complete by 722 CE (de la Vaissière 2005, *Sogdian Traders*). |
+| `southeast-asia-dong-son-bce500` | 43 CE | The Đông Sơn culture ends with the Han conquest of 43 CE. |
+| `arctic-dorset-bce500` | 1300 CE | The last Dorset disappear about 1300 CE (Friesen & Arnold 2008). |
+| `amazonia-and-caribbean-saladoid-bce500` | 600 CE | The Saladoid series ends about 600 CE (Keegan & Hofman 2017, *The Caribbean before Columbus*). |
+| `frangistan-la-tene-bce450` | 50 BCE | La Tène ends with the Roman conquest of Gaul, about 50 BCE. |
+| `india-maurya-bce322` | 185 BCE | The Maurya empire ends in 185 BCE. |
+| `arabia-nabataeans-bce312` | 106 CE | Rome annexed the Nabataean kingdom in 106 CE. |
+| `nilo-saharan-meroe-bce300` | 350 CE | The Meroitic kingdom ends about 350 CE (Edwards 2004, *The Nubian Past*). |
+| `sahel-djenne-djenno-bce250` | 1400 CE | Jenne-jeno was abandoned about 1400 CE (McIntosh 1995, *Excavations at Jenné-jeno*). |
+| `persia-parthians-bce247` | 224 CE | The Sassanids overthrew the Parthians in 224 CE. |
+| `china-qin-bce221` | 206 BCE | The Qin dynasty ends in 206 BCE. |
+| `steppes-xiongnu-bce209` | 216 CE | The last Xiongnu polity, the Southern Xiongnu, ends in 216 CE (Di Cosmo 2002, *Ancient China and Its Enemies*). |
+| `china-han-bce206` | 220 CE | The Han dynasty ends in 220 CE. |
+| `north-america-hopewell-bce100` | 500 CE | The Hopewell tradition ends about 500 CE (Milner 2004). |
+| `japan-and-korea-three-kingdoms-of-korea-bce57` | 668 CE | The Three Kingdoms period ends with Silla's unification in 668 CE. |
+| `andes-nazca-bce1` | 700 CE | The Nazca culture ends about 700 CE (Silverman & Proulx 2002). |
+| `central-asia-kushans-ce30` | 375 CE | The Kushan empire ends about 375 CE. |
+| `north-america-ancestral-puebloans-ce100` | 1300 CE | The Four Corners were abandoned about 1300 CE, and the Ancestral Puebloans' descendants are today's Pueblo peoples (Cordell & McBrinn 2012, *Archaeology of the Southwest*). |
+| `andes-moche-ce100` | 800 CE | The Moche culture ends about 800 CE (Quilter 2011, *The Moche of Ancient Peru*). |
+| `southeast-asia-funan-ce100` | 550 CE | Funan gave way to Chenla about 550 CE. |
+| `east-africa-aksum-ce100` | 940 CE | The Aksumite kingdom ends about 940 CE (Phillipson 2012). |
+| `mesoamerica-teotihuacans-ce150` | 550 CE | Teotihuacan's centre burned about 550 CE (Cowgill 2015, *Ancient Teotihuacan*). |
+| `persia-sassanids-ce224` | 651 CE | The Sassanid empire fell to the Arab conquest in 651 CE. |
+| `japan-and-korea-kofun-ce250` | 538 CE | The Kofun period ends in 538 CE, when the Asuka period begins. |
+| `north-america-hohokam-ce300` | 1450 CE | The Hohokam culture ends about 1450 CE (Cordell & McBrinn 2012). |
+| `india-gupta-ce320` | 550 CE | The Gupta empire ends about 550 CE. |
+| `steppes-huns-ce370` | 469 CE | The Hunnic empire ends with Dengizich's death in 469 CE. |
+| `amazonia-and-caribbean-marajoara-ce400` | 1400 CE | The Marajoara culture ends about 1400 CE (Schaan 2012, *Sacred Geographies of Ancient Amazonia*). |
+| `frangistan-franks-ce481` | 843 CE | The Frankish realm was divided by the Treaty of Verdun in 843 CE. |
+| `andes-wari-ce500` | 1000 CE | The Wari empire ends about 1000 CE (Isbell & Silverman, eds., 2008, *Andean Archaeology III*). |
+| `andes-tiwanaku-ce550` | 1000 CE | Tiwanaku declines about 1000 CE (Janusek 2008, *Ancient Tiwanaku*). |
+| `steppes-gokturks-ce552` | 744 CE | The Second Turkic Khaganate fell to the Uyghurs in 744 CE. |
+| `china-sui-ce581` | 618 CE | The Sui dynasty ends in 618 CE. |
+| `china-tang-ce618` | 907 CE | The Tang dynasty ends in 907 CE. |
+| `southeast-asia-srivijaya-ce671` | 1377 CE | Majapahit conquered Palembang, Srivijaya's last seat, in 1377 CE. |
+| `southern-africa-toutswe-ce700` | 1300 CE | The Toutswe tradition ends about 1300 CE (Denbow 1986, *Journal of African History* 27:3). |
+| `sahel-ghana-empire-ce750` | 1240 CE | Mali absorbed what was left of the Ghana empire in 1240 CE (Levtzion 1973, *Ancient Ghana and Mali*). |
+| `andes-sican-ce750` | 1375 CE | The Chimú conquered Sicán about 1375 CE (Shimada 2000, in *Precolumbian Gold*). |
+| `frangistan-vikings-ce793` | 1066 CE | The Viking Age is usually closed at 1066 CE. |
+| `west-africa-kanem-empire-ce799` | 1380 CE | The Sayfawa left Kanem for Bornu about 1380 CE (Lange 2004, *Ancient Kingdoms of West Africa*). |
+| `frangistan-carolingians-ce800` | 888 CE | The Carolingian empire broke up for good in 888 CE. |
+| `southeast-asia-khmer-empire-ce802` | 1431 CE | Ayutthaya sacked Angkor in 1431 CE. |
+| `andes-mantenos-guancavilcas-ce850` | 1532 CE | The Manteño–Huancavilca culture ends with the Spanish conquest, about 1532 CE. |
+| `southern-africa-schroda-ce900` | 1000 CE | Schroda was abandoned about 1000 CE, before K2 and Mapungubwe (Huffman 2007, *Handbook to the Iron Age*). |
+| `north-america-mississippian-ce900` | 1600 CE | The Mississippian culture ends about 1600 CE (Milner 2004). |
+| `andes-chimu-ce900` | 1470 CE | The Inca conquered Chimor about 1470 CE. |
+| `mesoamerica-toltecs-ce950` | 1150 CE | Tula fell about 1150 CE (Healan 2012, *Ancient Mesoamerica* 23:53). |
+| `china-song-ce960` | 1279 CE | The Song dynasty ends in 1279 CE. |
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).
