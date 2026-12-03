@@ -43,9 +43,9 @@
 //   The fragment stage tilts the normal by the same waves at every height, plus three slow,
 //   long normal-only bands, so moving light shows on the sea from high up.
 // - Swash: in the shallows the water level rises and falls (`swash_level_m`), so the edge runs
-//   a fixed reach up the beach and back, with a foam line riding it. The vertex stage pulls the
-//   shallows toward the camera by the swash's height too, so water laid over the beach still
-//   wins depth ties with the terrain there.
+//   a fixed reach up the beach and back, with a foam line riding it. The vertex stage raises the
+//   surface by the same level (`swash_level_at`), so the water laid over the beach is drawn at
+//   its own height and the ground and plants in front of it keep it out by the depth test.
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, WaterSample, blended_water, cdlod_morph, cell_local, fog_position,
@@ -210,9 +210,35 @@ fn river_tint(depth_m: f32, speed_mps: f32) -> vec3<f32> {
     return mix(base, look.deep.rgb, t * (1.0 - silt));
 }
 
-// Land vertices this far above the sea (m) still carry the swash's depth lift, so the
-// triangles that straddle the shore interpolate it.
+// Land vertices this far above the sea (m) still carry the swash's level, so the triangles
+// that straddle the shore interpolate it.
 const SWASH_LIFT_LAND_M: f32 = 25.0;
+
+// The swash's level (m) above the resting water at xz, `depth` m below the resting level, on a
+// floor of uphill `gradient`, `slope` (its length) and the swash `amplitude` there, at time `t`
+// (`swash_level_m`): eased in from SWASH_DEPTH_M to half that, so the water's thickness has no
+// seam there, only where the shore lies within SWASH_PROBE_M along the slope
+// (`swash_reach_factor`), and none on a running river (`river_w`). The vertex stage raises the
+// surface by it and the fragment stage reads the water's thickness with it, so the swash is
+// drawn where it is and the depth test against the ground (and every plant on it) is true.
+fn swash_level_at(
+    params: TerrainParams,
+    xz: vec2<f32>,
+    depth: f32,
+    gradient: vec2<f32>,
+    slope: f32,
+    amplitude: f32,
+    river_w: f32,
+    t: f32,
+) -> f32 {
+    // Toward the shore: downhill from land, uphill from the sea.
+    let toward = gradient / max(slope, 1e-9) * select(-1.0, 1.0, depth > 0.0);
+    let probe = water_at(params, xz + toward * SWASH_PROBE_M).thickness;
+    let phase = 2.0 * TAU * brush(xz, look.swash.y, 0.0, 101u);
+    let ease = 1.0 - smoothstep(0.5 * look.swash.z, look.swash.z, depth);
+    return swash_level_m(slope, t, look.swash.x, phase) * ease
+        * swash_reach_factor(depth, probe, amplitude) * (1.0 - river_w);
+}
 
 @vertex
 fn vertex(in: Vertex) -> WaterVertexOutput {
@@ -242,12 +268,12 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     }
     // How much of the depth pull applies: all of it on water, none on dry ground.
     let wet = smoothstep(-DRY_SINK_M, 0.0, w.thickness);
-    // Low down, on standing water: the swell's height, and the swash's amplitude for the depth
-    // lift below. Higher up, and on rivers, neither shows.
+    // Low down, on standing water: the swell's height. Higher up, and on rivers, it doesn't
+    // show. On standing water near the shore, at every height: the swash's level.
     // `water_vertex_spacing_m`: the patch's quad, grown by the morph.
     let spacing = params.lattice.x * f32(inst.cells.w) * (1.0 + m.k);
     var swell = 0.0;
-    var lift = 0.0;
+    var swash = 0.0;
     let height_fade = 1.0 - smoothstep(look.swell.y, look.swell.z, params.camera.y - w.level);
     if height_fade > 0.0 && w.ribbon >= RIBBON_NONE_M {
         let depth = w.thickness;
@@ -257,20 +283,26 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
             sum += swell_spacing_weight(spacing, w.z, look.swell.w) * sin(wave_phase(w, local, globals.time));
         }
         swell = look.swell.x * height_fade * smoothstep(look.bands.z, look.bands.w, depth) * sum;
-        if depth > -SWASH_LIFT_LAND_M && depth < look.swash.z {
-            lift = height_fade * swash_amplitude_m(length(floor_gradient(params, local)));
-        }
     }
-    let surface = vec3<f32>(m.xz.x, bounded + swell - drop, m.xz.y);
+    if w.ribbon >= RIBBON_NONE_M && w.thickness > -SWASH_LIFT_LAND_M && w.thickness < look.swash.z {
+        let gradient = floor_gradient(params, local);
+        let slope = length(gradient);
+        swash = swash_level_at(
+            params, local, w.thickness, gradient, slope, swash_amplitude_m(slope), 0.0, globals.time
+        );
+    }
+    // The surface stands at the swash's level, so the ground and the plants on it hide the water
+    // where they are above it, and nothing else does. (Until 2026-12-03 the surface stayed at
+    // rest and its depth was pulled toward the camera by the swash's amplitude over the ray's
+    // slope instead; along a near-level ray that is tens of metres, so the swash was drawn over
+    // the trunks, shrubs and grass in front of it: bug shots of a Lake Erie shore, 2026-12-03.)
+    let surface = vec3<f32>(m.xz.x, bounded + swell + swash - drop, m.xz.y);
     let ray = surface - view.world_position;
     let distance = length(ray);
-    // The pull of water `lift` metres higher (along the ray, `lift / sin` of its slope), so water
-    // the swash lays over the beach still wins depth ties with the terrain beneath it.
-    let lifted = lift * distance / max(abs(ray.y), 1e-3);
     // Near the eye the constant part shrinks with the distance (WATER_NEAR_PULL), so the water
     // never jumps a plant standing a hand's breadth in front of it.
     let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
-    let pull = min((constant + look.sky_horizon.w * distance + lifted) * wet, 0.5 * distance);
+    let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);
     let pulled = surface - ray * (pull / max(distance, 1e-3));
     var out: WaterVertexOutput;
     out.position = position_world_to_clip(pulled);
@@ -481,13 +513,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
         floor_slope_m = length(gradient);
         amplitude = swash_amplitude_m(floor_slope_m);
         if depth < look.swash.z {
-            // Toward the shore: downhill from land, uphill from the sea.
-            let toward = gradient / max(floor_slope_m, 1e-9) * select(-1.0, 1.0, depth > 0.0);
-            let probe = water_at(params, xz + toward * SWASH_PROBE_M).thickness;
-            let phase = 2.0 * TAU * brush(xz, look.swash.y, 0.0, 101u);
-            let ease = 1.0 - smoothstep(0.5 * look.swash.z, look.swash.z, depth);
-            level = swash_level_m(floor_slope_m, t, look.swash.x, phase) * ease
-                * swash_reach_factor(depth, probe, amplitude) * (1.0 - river_w);
+            level = swash_level_at(params, xz, depth, gradient, floor_slope_m, amplitude, river_w, t);
         }
     }
     // The water's thickness over the floor; land wherever the floor is above the water level.

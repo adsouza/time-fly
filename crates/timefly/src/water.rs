@@ -47,8 +47,13 @@
 //! - **Swash:** in the shallows the land test becomes `depth + level ≤ 0`, where the level rises
 //!   and falls by [`swash_amplitude_m`] over [`SWASH_PERIOD_S`] (zero on average, so the resting
 //!   shoreline is unchanged), limited by [`swash_reach_factor`], with a foam line riding the
-//!   edge. The vertex stage pulls the shallows toward the camera as if the sea were that much
-//!   higher, so water laid over the beach still wins depth ties with the terrain.
+//!   edge. The vertex stage raises the surface by the same level, so the water laid over the
+//!   beach is drawn at its own height: the ground and the plants in front of it hide it by the
+//!   depth test. (It used to stay at rest with its depth pulled toward the camera by the
+//!   amplitude over the view ray's slope, tens of metres along a level ray, so it was drawn over
+//!   the trunks and grass in front of it: bug shots of a Lake Erie shore, 2026-12-03.)
+//!   Plants keep out of the strip it washes over
+//!   ([`timefly_core::terrain::swash::swash_crest_m`]).
 //!
 //! The camera never goes below the water (the fly's clearance over `blended_surface_m`), so there
 //! is no underwater view. The water is opaque: the depth tint already stands for the floor
@@ -67,6 +72,10 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
+pub use timefly_core::terrain::swash::{
+    SWASH_DEPTH_M, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, SWASH_REACH_M, swash_amplitude_m,
+    swash_reach_factor,
+};
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::wind::wind_axis;
 
@@ -91,11 +100,12 @@ pub const WATER_PULL_M: f32 = 1.0;
 pub const WATER_NEAR_PULL: f32 = 0.02;
 
 /// How far (m) the water's depth is pulled toward the camera, `distance` metres away along the
-/// view ray, with the swash's `lifted` pull and the `wet` weight: `water.wesl`'s vertex stage,
-/// `min((min(WATER_PULL_M, WATER_NEAR_PULL d) + WATER_DEPTH_PULL d + lifted) wet, d / 2)`.
-pub fn water_pull_m(distance: f32, lifted: f32, wet: f32) -> f32 {
+/// view ray, with the `wet` weight: `water.wesl`'s vertex stage,
+/// `min((min(WATER_PULL_M, WATER_NEAR_PULL d) + WATER_DEPTH_PULL d) wet, d / 2)`. The swash
+/// adds none: the vertex stage raises the surface to its level instead.
+pub fn water_pull_m(distance: f32, wet: f32) -> f32 {
     let constant = WATER_PULL_M.min(WATER_NEAR_PULL * distance);
-    ((constant + WATER_DEPTH_PULL * distance + lifted) * wet).min(0.5 * distance)
+    ((constant + WATER_DEPTH_PULL * distance) * wet).min(0.5 * distance)
 }
 /// Foam lives where the sea floor is less than this deep (m), on coasts steep enough
 /// ([`foam_band_depth_m`]); on gentler ones the band is kept within [`FOAM_WIDTH_M`].
@@ -366,49 +376,9 @@ pub const BAND_PATCH_M: f32 = 6000.0;
 /// The swash's period (s): the water's edge runs up the beach and back once in this time.
 /// Divides [`crate::art::TIME_WRAP_S`].
 pub const SWASH_PERIOD_S: f32 = 8.0;
-/// How far up and down the beach the swash's edge travels (m), whatever the slope, while the
-/// beach is gentle enough for [`SWASH_MAX_AMPLITUDE_M`].
-pub const SWASH_REACH_M: f32 = 25.0;
-/// The swash's largest rise and fall of the water level (m).
-pub const SWASH_MAX_AMPLITUDE_M: f32 = 0.5;
-/// How far (m) the swash looks along the floor's slope for the sea (from land) or the land (from
-/// the sea): it floods or drains a point only if the shore lies within this distance, so the
-/// edge stays within about this far of the resting shoreline even where the floor flattens
-/// (a gentle slope near the shore's 293 m texels, then a plateau barely above the sea, would
-/// otherwise flood or drain hundreds of metres).
-pub const SWASH_PROBE_M: f32 = 40.0;
-/// The swash moves the water level only where the sea floor is shallower than this (m);
-/// offshore, the swell owns the surface.
-pub const SWASH_DEPTH_M: f32 = 3.0;
 /// The swash's phase varies along the coast with noise at this scale (m), so the whole coast
 /// doesn't pulse in lockstep.
 pub const SWASH_PHASE_SCALE_M: f32 = 800.0;
-
-/// The swash's vertical amplitude (m) on a sea floor of slope `floor_slope` (rise over run):
-/// [`SWASH_REACH_M`] times the slope, capped at [`SWASH_MAX_AMPLITUDE_M`]. So the edge travels
-/// the fixed reach on gentle beaches and less on steep ones, and a near-flat shore does not
-/// flood hundreds of metres. Mirrored by `swash_amplitude_m` in `waves.wesl`.
-pub fn swash_amplitude_m(floor_slope: f32) -> f32 {
-    (SWASH_REACH_M * floor_slope).min(SWASH_MAX_AMPLITUDE_M)
-}
-
-/// How much of the swash level applies at a point `depth_m` below the resting sea (negative on
-/// land), given the depth `probe_depth_m` found [`SWASH_PROBE_M`] along the floor's slope
-/// toward the shore (downhill from land, uphill from the sea) and the local
-/// [`swash_amplitude_m`]: all of it when the probe has crossed the shore by at least half the
-/// amplitude, none when it has not crossed at all. Mirrored by `swash_reach_factor` in
-/// `waves.wesl`.
-pub fn swash_reach_factor(depth_m: f32, probe_depth_m: f32, amplitude_m: f32) -> f32 {
-    // How far past the shore the probe landed (m of height): into the sea from land, onto land
-    // from the sea.
-    let crossed = if depth_m > 0.0 {
-        -probe_depth_m
-    } else {
-        probe_depth_m
-    };
-    let t = (crossed / (0.5 * amplitude_m).max(1e-4)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
-}
 
 /// The water thickness (m) at which the shore's foam band ends on a floor of slope `floor_slope`:
 /// [`FOAM_DEPTH_M`] on coasts steep enough for that to be within [`FOAM_WIDTH_M`] of the edge
@@ -1860,7 +1830,7 @@ mod tests {
         let constant = "let constant = min(look.pull.x, WATER_NEAR_PULL * distance);";
         assert!(WATER_WESL.contains(constant));
         assert!(WATER_WESL.contains(
-            "let pull = min((constant + look.sky_horizon.w * distance + lifted) * wet, 0.5 * distance);"
+            "let pull = min((constant + look.sky_horizon.w * distance) * wet, 0.5 * distance);"
         ));
         // Rocks above the waterline take the water's own pull, so the water never hides them.
         assert!(SCATTER_WESL.contains(constant));
@@ -1869,23 +1839,23 @@ mod tests {
         ));
         // A grass blade or shrub a few centimetres to tens of centimetres in front of the water.
         for (distance, gap) in [(1.0f32, 0.05f32), (3.0, 0.1), (10.0, 0.3), (20.0, 0.5)] {
-            let pull = water_pull_m(distance, 0.0, 1.0);
+            let pull = water_pull_m(distance, 1.0);
             assert!(pull < gap, "{distance} m: the water jumps {pull} m");
             assert!(pull > 0.0);
         }
         // Further out, the pull is unchanged: the constant metre plus the share of the distance.
         for distance in [50.0f32, 500.0, 50_000.0] {
             let old = (WATER_PULL_M + WATER_DEPTH_PULL * distance).min(0.5 * distance);
-            assert_eq!(water_pull_m(distance, 0.0, 1.0), old);
+            assert_eq!(water_pull_m(distance, 1.0), old);
         }
         // The pull never decreases with distance, and dry ground takes none.
         let mut last = 0.0;
         for k in 0..2000 {
             let d = k as f32 * 0.1;
-            let p = water_pull_m(d, 0.0, 1.0);
+            let p = water_pull_m(d, 1.0);
             assert!(p >= last, "{d} m");
             last = p;
-            assert_eq!(water_pull_m(d, 0.3, 0.0), 0.0);
+            assert_eq!(water_pull_m(d, 0.0), 0.0);
         }
     }
 
@@ -1963,7 +1933,7 @@ mod tests {
             "bounded = river_surface(inner_water, params, m.cell, inst.cells.z, level);",
             "let rel = m.xz - params.camera.xz;",
             "let local = cell_local(params, m.cell, m.slide);",
-            "let surface = vec3<f32>(m.xz.x, bounded + swell - drop, m.xz.y);",
+            "let surface = vec3<f32>(m.xz.x, bounded + swell + swash - drop, m.xz.y);",
         ] {
             assert!(vertex.contains(line), "missing: {line}");
         }

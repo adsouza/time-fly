@@ -483,6 +483,36 @@ fn the_water_rule_bites_at_the_shore() {
     );
 }
 
+/// No tree, shrub or grass stands in the strip of beach the swash floods at its top (bug shots
+/// of 2026-12-03: a Lake Erie forest whose trunks and ferns stood in the swash), and the strip
+/// is there to keep them out of: cells on the lake's shore are turned down for it.
+#[test]
+fn no_plant_stands_in_the_swash() {
+    let g = modern_water_grid();
+    let f = field_of(g);
+    let mut swash_cells = 0;
+    for class in PLANT_CLASSES {
+        for (x, z) in [(10_000.0 + 2_700.0, 0.0), (10_000.0, -2_700.0)] {
+            let t = TileRect {
+                min_m: [x - 48.0, z - 48.0],
+                size_m: 96.0,
+            };
+            for cell in lattice_cells(&f.basis, t, class.cell_m()) {
+                let d = decide(&f, class, &cell);
+                swash_cells += usize::from(d.in_swash);
+                if let Some(p) = d.plant
+                    && !matches!(p.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk)
+                {
+                    let crest = swash_crest_m(g, p.local_m.x, p.local_m.z);
+                    assert!(crest <= 0.0, "{p:?}: the swash covers it by {crest} m");
+                }
+            }
+        }
+    }
+    println!("{swash_cells} cells in the swash");
+    assert!(swash_cells > 20, "{swash_cells}");
+}
+
 /// Probing a square around a point.
 trait AnyWithin {
     fn any_within(self, f: impl Fn(f64, f64) -> bool) -> bool;

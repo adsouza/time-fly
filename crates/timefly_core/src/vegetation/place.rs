@@ -26,7 +26,8 @@
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
 //!    [`variant_height_m`], by the variant the plant draws); the yaw from a fourth.
 //! 4. **Water.** A point in drawn water (`blended_surface_m > blended_height_m + 0.05`) grows
-//!    nothing. Trees leave half their height plus two metres clear of the river bank.
+//!    nothing, nor does a point the swash washes over at the top of its waves
+//!    ([`swash_crest_m`] above 0), but for the shore plants below. Trees leave half their height plus two metres clear of the river bank.
 //!    Microbial mats and the early stalked plants grow only within [`SHORE_REACH_M`] of
 //!    drawn water ([`near_drawn_water`]).
 //! 5. **Seating.** The base stands on the full-detail drawn ground (`drawn_ground_m(.., 0)`), set
@@ -55,6 +56,7 @@ use bevy_math::DVec3;
 
 use crate::deep_time::YearsBp;
 use crate::hydrology::params::RIBBON_NONE_M;
+use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
     LodSettings, blend_weight, blended_height_m, blended_surface_m, blended_water, drawn_ground_m,
     taps,
@@ -262,6 +264,8 @@ pub(crate) struct Decision {
     pub keep: f64,
     pub kind: Option<PlantKind>,
     pub in_water: bool,
+    /// Whether the swash washes over the point at its height ([`swash_crest_m`]).
+    pub in_swash: bool,
     /// Whether the point is near drawn water (shore plants and tree clearances).
     pub near_water: Option<bool>,
     /// A boulder turned away for a rapids rock it would overlap.
@@ -279,6 +283,7 @@ impl Decision {
             keep,
             kind: None,
             in_water: false,
+            in_swash: false,
             near_water: None,
             near_rapids: false,
             plant: None,
@@ -402,6 +407,16 @@ pub(crate) fn decide_cell(
     let water = blended_water(grid, x, z);
     if water.ribbon_m >= 0.0 && water.level_m > height + DRAWN_WATER_M {
         d.in_water = true;
+        return d;
+    }
+    // The beach the swash washes over: no tree, shrub or grass stands in its water at the top of
+    // each wave (bug shots of 2026-12-03, a forest on a Lake Erie shore). The shore's own
+    // plants, which grow only by the water, may.
+    let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
+    // Standing water only: beside a river the blend of its texels' levels is no shore's.
+    let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
+    if !shore_plant && standing && swash_crest_m(grid, x, z) > 0.0 {
+        d.in_swash = true;
         return d;
     }
     let [lo, hi] = variant_height_m(entry, plant_variant(seed));
