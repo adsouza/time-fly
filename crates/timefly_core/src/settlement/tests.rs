@@ -226,7 +226,10 @@ fn none_on_ice_water_or_steep_ground() {
     for s in &sites {
         let (x, z) = local_of(&g, s.centre);
         let (ground, wet) = ground_at(&i, s.centre, x, z);
-        assert_eq!(ground.refusal(wet, true), None, "{s:?} at ({x:.0}, {z:.0})");
+        // Under the flood margin only on a platform up to it.
+        let want = s.platform_top_m.map(|_| Refusal::Flood);
+        assert_eq!(ground.refusal(wet, true), want, "{s:?} at ({x:.0}, {z:.0})");
+        assert_eq!(s.platform_top_m, ground.platform_top_m(true), "{s:?}");
     }
     // The refusals are all met somewhere in the tile.
     let mut seen = std::collections::HashSet::new();
@@ -240,7 +243,9 @@ fn none_on_ice_water_or_steep_ground() {
     }
 }
 
-/// Near fresh water, a site's ground stands above the water plus the flood allowance.
+/// Near fresh water, a site's ground stands above the water plus the flood allowance, or (for
+/// farmers, up to [`MAX_PLATFORM_M`] under it) its platform's top does; foragers' camps there are
+/// refused.
 #[test]
 fn sites_sit_above_the_flood_margin() {
     // A lake whose shore rises 1 m per 200 m.
@@ -252,23 +257,86 @@ fn sites_sit_above_the_flood_margin() {
         (60.0 + ((x + 8_000.0).hypot(z) - 3_000.0).max(0.0) / 200.0) as f32
     });
     flood(&mut g, -8_000.0, 0.0, 3_000.0, 62.0, 4.0);
-    let lu = farmed(60.0);
-    let i = inputs(&g, &lu, &[]);
     let basis = g.spec.frame().basis();
-    let mut floods = 0;
-    for cell in lattice_cells_salted(&basis, middle(), SITE_CELL_M, site_salt()) {
-        let d = decide_cell(&i, &basis, &cell, &[]);
-        floods += usize::from(d.refusal == Some(Refusal::Flood));
-        if let (Some(s), Some(g)) = (d.site, d.ground)
-            && let Some(m) = g.flood_margin_m
-        {
-            assert!(g.height_m >= m, "{s:?}: {g:?}");
-            assert!(m >= 62.0 + FLOOD_EXTRA_M, "{g:?}");
+    let farmers = farmed(60.0);
+    let foragers = |dir| LandUseSample {
+        cropland: Some(0.0),
+        ..farmers(dir)
+    };
+    let (mut raised, mut floods) = (0, 0);
+    for (lu, farming) in [
+        (&farmers as &dyn Fn(GeoDir) -> LandUseSample, true),
+        (&foragers, false),
+    ] {
+        let i = SiteInputs {
+            first_farming: None,
+            ..inputs(&g, lu, &[])
+        };
+        for cell in lattice_cells_salted(&basis, middle(), SITE_CELL_M, site_salt()) {
+            let d = decide_cell(&i, &basis, &cell, &[]);
+            floods += usize::from(d.refusal == Some(Refusal::Flood));
+            let (Some(s), Some(g)) = (d.site, d.ground) else {
+                continue;
+            };
+            assert_eq!(s.farming, farming, "{s:?}");
+            match g.flood_margin_m {
+                Some(m) if g.height_m < m => {
+                    assert!(farming && m - g.height_m <= MAX_PLATFORM_M, "{s:?}: {g:?}");
+                    assert_eq!(s.platform_top_m, Some(m), "{s:?}: {g:?}");
+                    assert!(m >= 62.0 + FLOOD_EXTRA_M, "{g:?}");
+                    raised += 1;
+                }
+                _ => assert_eq!(s.platform_top_m, None, "{s:?}: {g:?}"),
+            }
         }
     }
     assert!(
+        raised > 0,
+        "no farmers' site near the shore stood on a platform"
+    );
+    assert!(
         floods > 0,
-        "no cell near the shore was refused for the flood margin"
+        "no foragers' cell near the shore was refused for the flood margin"
+    );
+}
+
+/// The platform's top is the flood margin, for farmers on ground under it by at most
+/// [`MAX_PLATFORM_M`].
+#[test]
+fn platforms_raise_farmers_to_the_flood_margin() {
+    let g = Ground {
+        height_m: 10.0,
+        slope: 0.0,
+        ice: 0,
+        fresh_water: true,
+        coast: false,
+        flood_margin_m: Some(12.0),
+    };
+    assert_eq!(g.platform_top_m(true), Some(12.0));
+    assert_eq!(g.platform_top_m(false), None);
+    assert_eq!(
+        Ground {
+            height_m: 12.5,
+            ..g
+        }
+        .platform_top_m(true),
+        None
+    );
+    assert_eq!(
+        Ground {
+            height_m: 12.0 - MAX_PLATFORM_M - 0.1,
+            ..g
+        }
+        .platform_top_m(true),
+        None
+    );
+    assert_eq!(
+        Ground {
+            flood_margin_m: None,
+            ..g
+        }
+        .platform_top_m(true),
+        None
     );
 }
 
@@ -333,6 +401,7 @@ fn a_site(tier: Tier, seed: u32, buildings: u32, city: bool) -> Site {
         buildings,
         city,
         farming: true,
+        platform_top_m: None,
     }
 }
 
@@ -1637,11 +1706,12 @@ fn the_score_favours_water() {
             continue;
         };
         assert!(!ga.fresh_water && !ga.coast && a.refusal.is_none(), "{a:?}");
-        if gb.fresh_water && b.refusal.is_none() {
+        // A raised site's ground slopes to the water: compare those on the flat.
+        if gb.fresh_water && b.refusal.is_none() && gb.platform_top_m(true).is_none() {
             fresh += 1;
             assert!((b.p / a.p - 2.5).abs() < 1e-6, "{} vs {}", b.p, a.p);
         }
-        if gc.coast && c.refusal.is_none() {
+        if gc.coast && c.refusal.is_none() && gc.platform_top_m(true).is_none() {
             coast += 1;
             assert!((c.p / a.p - 2.5).abs() < 1e-6, "{} vs {}", c.p, a.p);
         }

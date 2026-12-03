@@ -457,6 +457,20 @@ pub fn block_mesh() -> Mesh {
     b.mesh()
 }
 
+/// A raised building's mud-brick platform: the unit footprint up to 1, brick sides with nothing
+/// painted on them, a roof-part top (the beaten floor round the house).
+pub fn platform_mesh() -> Mesh {
+    let mut b = Builder::default();
+    b.cuboid(
+        Vec3::new(-0.5, 0.0, -0.5),
+        Vec3::new(0.5, 1.0, 0.5),
+        Part::Wall,
+        Part::Roof,
+        false,
+    );
+    b.mesh()
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
@@ -488,6 +502,7 @@ mod tests {
             .map(|(f, m)| (format!("{f:?}"), m))
             .collect();
         out.push(("block".to_string(), block_mesh()));
+        out.push(("platform".to_string(), platform_mesh()));
         out
     }
 

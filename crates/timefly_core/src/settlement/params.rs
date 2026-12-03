@@ -18,6 +18,11 @@ pub const FLOOD_REACH_M: f64 = 1_000.0;
 pub const FLOOD_DEPTHS: f32 = 1.5;
 /// ...plus this (m).
 pub const FLOOD_EXTRA_M: f32 = 2.0;
+/// The highest raised platform (m) a farming site within the flood reach builds to stand above
+/// the flood margin (owner ruling, 2026-12-03: villages in flood reach stand on raised mud-brick
+/// platforms, as Harappan houses and towns did, instead of being refused). Ground further below
+/// the margin is still refused.
+pub const MAX_PLATFORM_M: f32 = 4.0;
 /// The bankfull depth (m) taken where no hydrology says otherwise.
 pub const DEFAULT_BANKFULL_DEPTH_M: f32 = 2.0;
 /// Water whose drawn level is within this of 0 m is the sea, not fresh water (the generator's

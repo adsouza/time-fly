@@ -108,25 +108,44 @@ pub fn needed_settlement_tiles(camera: DVec2, range_m: f64) -> Vec<(SettlementTi
     out
 }
 
-/// A building as drawn: region-local, seated at `ground_m`, with its seed and kit.
+/// A raised building's platform reaches this far (m) beyond its footprint on every side.
+pub const PLATFORM_MARGIN_M: f64 = 1.0;
+
+/// A building as drawn: region-local, seated at `ground_m`, with its seed and kit. On a raised
+/// site ([`Site::platform_top_m`](timefly_core::settlement::Site)) it stands on a mud-brick
+/// platform from `platform_base_m` up to `ground_m`, [`PLATFORM_MARGIN_M`] wider all round.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct PlacedBuilding {
     pub building: Building,
     pub ground_m: f32,
     pub seed: u32,
     pub kit: timefly_core::settlement::KitId,
+    pub platform_base_m: Option<f32>,
 }
 
 impl PlacedBuilding {
-    /// Its collider: a box over its footprint from its base to its top.
-    pub fn obstacle(&self) -> Obstacle {
-        let f = &self.building.footprint;
+    /// Its colliders: a box over its footprint from its base to its top, and its platform's.
+    pub fn obstacles(&self) -> impl Iterator<Item = Obstacle> {
+        let f = self.building.footprint;
         let h = self.building.height_m;
-        Obstacle::OrientedBox {
+        let building = Obstacle::OrientedBox {
             centre_m: DVec3::new(f.centre[0], f64::from(self.ground_m + h / 2.0), f.centre[1]),
             half_m: Vec3::new(f.half[0] as f32, h / 2.0, f.half[1] as f32),
             yaw: f.yaw as f32,
-        }
+        };
+        let platform = self.platform_base_m.map(|base| {
+            let half_h = (self.ground_m - base) / 2.0;
+            Obstacle::OrientedBox {
+                centre_m: DVec3::new(f.centre[0], f64::from(base + half_h), f.centre[1]),
+                half_m: Vec3::new(
+                    (f.half[0] + PLATFORM_MARGIN_M) as f32,
+                    half_h,
+                    (f.half[1] + PLATFORM_MARGIN_M) as f32,
+                ),
+                yaw: f.yaw as f32,
+            }
+        });
+        std::iter::once(building).chain(platform)
     }
 }
 
@@ -206,11 +225,19 @@ pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) 
                 .chain(b.footprint.corners())
                 .map(|[x, z]| drawn_ground_m(&source.grid, &source.settings, x, z, 0))
                 .fold(f32::MAX, f32::min);
+            let base = ground - BUILDING_EMBED_M;
+            // A raised site's buildings stand on platforms up to its flood margin, where the
+            // ground under them lies below it.
+            let (ground_m, platform_base_m) = match pair.0.platform_top_m {
+                Some(top) if top > ground => (top, Some(base)),
+                _ => (base, None),
+            };
             buildings.push(PlacedBuilding {
                 building: *b,
-                ground_m: ground - BUILDING_EMBED_M,
+                ground_m,
                 seed: building_seed(b),
                 kit: pair.0.kit,
+                platform_base_m,
             });
         }
     }

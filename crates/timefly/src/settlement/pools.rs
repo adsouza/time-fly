@@ -23,10 +23,11 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::settlement::{KitId, SettlementField};
 
 use super::material::{SettlementMaterial, building_tag, settlement_material};
-use super::meshes::{block_mesh, building_transform, form_index, form_meshes};
+use super::meshes::{block_mesh, building_transform, form_index, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
 use super::tiles::{
-    PlacedBuilding, SettlementSettings, SettlementTiles, ShownTile, TileLayout, tier_ranges,
+    PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTiles, ShownTile, TileLayout,
+    tier_ranges,
 };
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
@@ -45,6 +46,8 @@ pub struct SettlementAssets {
     /// Each form's mesh, in [`super::meshes::FORMS`] order.
     pub forms: Vec<Handle<Mesh>>,
     pub block: Handle<Mesh>,
+    /// A raised building's platform: a unit box ([`platform_mesh`]).
+    pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
     pub materials: Vec<Handle<SettlementMaterial>>,
 }
@@ -70,6 +73,7 @@ pub(super) fn load_settlement_assets(
     commands.insert_resource(SettlementAssets {
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
         block: meshes.add(block_mesh()),
+        platform: meshes.add(platform_mesh()),
         materials: kits
             .families
             .iter()
@@ -112,39 +116,74 @@ pub fn spawn_tile(
                 transform.translation -= anchor.as_vec3();
                 let tag = MeshTag::new(building_tag(b.building.material.0, b.seed));
                 let material = MeshMaterial3d(assets.material(b.kit).clone());
-                full.push(
-                    parent
-                        .spawn((
-                            SettlementBuilding { block: false },
-                            Visibility::Inherited,
-                            RenderLayers::layer(TERRAIN_LAYER),
-                            Mesh3d(assets.forms[form_index(b.building.form)].clone()),
-                            material.clone(),
-                            transform,
-                            tag.clone(),
-                            full_range.clone(),
-                        ))
-                        .id(),
-                );
-                block.push(
-                    parent
-                        .spawn((
-                            SettlementBuilding { block: true },
-                            Visibility::Inherited,
-                            RenderLayers::layer(TERRAIN_LAYER),
-                            Mesh3d(assets.block.clone()),
-                            material,
-                            transform,
-                            tag,
-                            block_range.clone(),
-                            NotShadowCaster,
-                        ))
-                        .id(),
-                );
+                let platform = platform_transform(b);
+                let mut full_building = parent.spawn((
+                    SettlementBuilding { block: false },
+                    Visibility::Inherited,
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    Mesh3d(assets.forms[form_index(b.building.form)].clone()),
+                    material.clone(),
+                    transform,
+                    tag.clone(),
+                    full_range.clone(),
+                ));
+                // The platform is the building's child, so it shows and hides with it. It casts
+                // no shadow, so the shadow passes keep R8's count of shadow-casting forms.
+                if let Some(local) = platform {
+                    full_building.with_child((
+                        Visibility::Inherited,
+                        RenderLayers::layer(TERRAIN_LAYER),
+                        Mesh3d(assets.platform.clone()),
+                        material.clone(),
+                        local,
+                        tag.clone(),
+                        full_range.clone(),
+                        NotShadowCaster,
+                    ));
+                }
+                full.push(full_building.id());
+                let mut block_building = parent.spawn((
+                    SettlementBuilding { block: true },
+                    Visibility::Inherited,
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    Mesh3d(assets.block.clone()),
+                    material.clone(),
+                    transform,
+                    tag.clone(),
+                    block_range.clone(),
+                    NotShadowCaster,
+                ));
+                if let Some(local) = platform {
+                    block_building.with_child((
+                        Visibility::Inherited,
+                        RenderLayers::layer(TERRAIN_LAYER),
+                        Mesh3d(assets.block.clone()),
+                        material,
+                        local,
+                        tag,
+                        block_range.clone(),
+                        NotShadowCaster,
+                    ));
+                }
+                block.push(block_building.id());
             }
         })
         .id();
     (tile, full, block)
+}
+
+/// A raised building's platform, in its building's unit frame: from its platform's base up to
+/// its own base, [`PLATFORM_MARGIN_M`] wider all round. `None` on the ground.
+pub(super) fn platform_transform(b: &PlacedBuilding) -> Option<Transform> {
+    let base = b.platform_base_m?;
+    let (h, f) = (b.building.height_m, &b.building.footprint);
+    let rise = b.ground_m - base;
+    let wider = |half: f64| ((half + PLATFORM_MARGIN_M) / half) as f32;
+    Some(Transform {
+        translation: Vec3::new(0.0, -rise / h, 0.0),
+        rotation: Quat::IDENTITY,
+        scale: Vec3::new(wider(f.half[0]), rise / h, wider(f.half[1])),
+    })
 }
 
 /// Installs placed tiles (at most [`TILES_INSTALLED_PER_FRAME`], nearest first), dropping stale
@@ -200,7 +239,12 @@ pub(super) fn install_settlement_tiles(
         let list: Vec<Obstacle> = tiles
             .shown
             .values()
-            .flat_map(|t| t.layout.buildings.iter().map(PlacedBuilding::obstacle))
+            .flat_map(|t| {
+                t.layout
+                    .buildings
+                    .iter()
+                    .flat_map(PlacedBuilding::obstacles)
+            })
             .collect();
         boxes.0 = Arc::new(list);
     }
