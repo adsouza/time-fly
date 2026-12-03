@@ -15,6 +15,8 @@ on:
       - 'crates/timefly/src/ui/status.rs'
       - 'packaging/stage_tiles.py'
       - 'packaging/stage_climate.py'
+      - 'packaging/stage_landuse.py'
+      - 'crates/timefly/assets/landuse/**'
   workflow_dispatch:
 
 permissions:
@@ -114,24 +116,28 @@ jobs:
       # The client fetches the tile manifest, the overview and only the tiles a region needs.
       # stage_climate.py fails unless all 35 climate grids are there and match their manifest:
       # without them the game would run on the zonal climate (ClimateIndex::fail).
+      # stage_landuse.py does the same for the committed HYDE land use (every step present and
+      # matching its manifest), without which every region would stay natural.
       - name: Assemble the site with the production globe, tiles and climate
         run: |
           echo "baked climate from cache: ${{ steps.climate-cache.outputs.cache-hit == 'true' }}"
           cp packaging/web/index.html .github/social-preview.jpg _site/
           cp packaging/linux/io.github.adsouza.TimeFly.svg _site/favicon.svg
-          rsync -a --exclude=/data/tiles/ --exclude=/data/climate/ crates/timefly/assets/ _site/assets/
+          rsync -a --exclude=/data/tiles/ --exclude=/data/climate/ --exclude=/landuse/ crates/timefly/assets/ _site/assets/
           python3 packaging/stage_tiles.py crates/timefly/assets/data/tiles _site/assets/data/tiles
           python3 packaging/stage_climate.py crates/timefly/assets/data/climate _site/assets/data/climate
+          python3 packaging/stage_landuse.py crates/timefly/assets/landuse _site/assets/landuse
           rm -f _site/assets/data/globe/bake.log _site/assets/data/tiles/bake.log
           test -f _site/assets/data/globe/manifest.json
           test -f _site/assets/data/tiles/manifest.json
           test -f _site/assets/data/climate/manifest.json
+          test -f _site/assets/landuse/manifest.json
           test ! -e _site/assets/data/climate/bake.log
 
       # GitHub Pages: at most 1 GB per site and 100 MB per file.
       - name: Check the site against the Pages limits
         run: |
-          du -sh _site _site/*.wasm _site/assets/data/*
+          du -sh _site _site/*.wasm _site/assets/data/* _site/assets/landuse
           big=$(find _site -type f -size +100M)
           if [ -n "$big" ]; then echo "files over 100 MB: $big"; exit 1; fi
           total=$(du -sk _site | cut -f1)

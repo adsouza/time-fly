@@ -295,9 +295,11 @@ fn density_sets_the_tier() {
         let sites = sites_in(&inputs(&g, &lu, &[]), middle());
         (sites.len(), sites.iter().map(|s| s.tier).max())
     };
-    let (sparse, dense) = (count(3.0), count(25.0));
+    // Farmers' density is floored at the stand-in (R22), so 3 per km² places as 12 does.
+    let (floored, sparse, dense) = (count(3.0), count(12.0), count(35.0));
+    assert_eq!(floored, sparse);
     assert!(dense.0 > sparse.0, "{sparse:?} {dense:?}");
-    assert_eq!(sparse.1, Some(Tier::Hamlet));
+    assert_eq!(sparse.1, Some(Tier::Village));
     assert_eq!(dense.1, Some(Tier::Village));
 }
 
@@ -1843,4 +1845,24 @@ fn lattice_sites_draw_their_tier_building_counts() {
         }
     }
     assert!(seen > 0);
+}
+
+/// HYDE's density where people farm is floored at the farming stand-in (ruling R22); elsewhere,
+/// and wherever it is higher, HYDE's stands; where HYDE says nothing, the stand-ins (R18).
+#[test]
+fn farmers_density_is_floored_at_the_stand_in() {
+    use crate::settlement::params::{FALLBACK_FARMING_DENSITY, FALLBACK_FORAGING_DENSITY};
+    use crate::settlement::sites::density_per_km2;
+    let lu = |d: Option<f32>| LandUseSample {
+        density_per_km2: d,
+        ..LandUseSample::default()
+    };
+    assert_eq!(
+        density_per_km2(&lu(Some(3.0)), true),
+        FALLBACK_FARMING_DENSITY
+    );
+    assert_eq!(density_per_km2(&lu(Some(80.0)), true), 80.0);
+    assert_eq!(density_per_km2(&lu(Some(3.0)), false), 3.0);
+    assert_eq!(density_per_km2(&lu(None), true), FALLBACK_FARMING_DENSITY);
+    assert_eq!(density_per_km2(&lu(None), false), FALLBACK_FORAGING_DENSITY);
 }
