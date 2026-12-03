@@ -880,10 +880,8 @@ fn a_lake_shore_follows_the_ground_contour() {
 }
 
 /// The swash's crest on a lake shore sloping 1 in 100: its top raises the shallows near the
-/// shore by the swash's amplitude (at least the slope's 0.25 m; the
-/// central difference across the dry texels' drop can raise it to the cap), floods a strip of
-/// beach at least `SWASH_REACH_M` wide, and leaves the ground above the strip and deeper water
-/// alone.
+/// shore by the swash's amplitude (the slope's 0.25 m), floods a strip of beach at least
+/// `SWASH_REACH_M` wide, and leaves the ground above the strip and deeper water alone.
 #[test]
 fn the_swash_crest_floods_a_strip_of_beach() {
     use super::swash::{
@@ -950,6 +948,65 @@ fn the_swash_crest_floods_a_strip_of_beach() {
             assert_eq!(crest, rest, "u {u}, z {z}");
         }
     }
+}
+
+/// The floor's slope at a flat shore (1 in 1,000, a tidal flat) is the ground's, on the water
+/// and on the land beside it, though the dry texels' level is their height less
+/// `NO_WATER_DROP_M`: a difference of the thickness across the edge of an all-dry cell read
+/// 0.1, so the swash rose by its cap and the foam band reached 4 m of water in texel-wide
+/// blocks (bug shots of the Hudson at 2,000 years ago, 2026-12-03). The swash then floods its
+/// reach of beach and no more.
+#[test]
+fn a_flat_shore_reads_the_grounds_slope() {
+    use super::swash::{SWASH_REACH_M, floor_gradient, swash_crest_m};
+    const L: f32 = 0.0;
+    const SLOPE: f64 = 0.001;
+    let mut grid = test_grid();
+    // At an angle to the texel rows, so the shore crosses cells of every kind.
+    let (c, s) = (0.31f64.cos(), 0.31f64.sin());
+    let ground = move |x: f64, z: f64| SLOPE * (x * c + z * s);
+    for f in [&mut grid.inner, &mut grid.apron] {
+        let elevation_m: Vec<_> = texels_of(f, |x, z| ground(x, z) as f32);
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
+        let water_level_m: Vec<_> = f
+            .elevation_m()
+            .iter()
+            .map(|&h| if h < L { L } else { h - NO_WATER_DROP_M as f32 })
+            .collect();
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
+    }
+    let texel = grid.inner.spacing_m();
+    let (mut worst, mut widest, mut wet) = (0.0f32, 0.0f64, 0);
+    for k in 0..40 {
+        // Lines across the shore (along the slope), through the inner field.
+        let t0 = -30_000.0 + 1_517.3 * f64::from(k);
+        let (ox, oz) = (-s * t0, c * t0);
+        let mut flooded = 0.0f64;
+        for j in -400..=400 {
+            // From two texels out to sea to two up the flat.
+            let u = 2.0 * texel * f64::from(j) / 400.0;
+            let (x, z) = (ox + c * u, oz + s * u);
+            let g = floor_gradient(&grid, x, z);
+            let off = (g[0] - (SLOPE * c) as f32).hypot(g[1] - (SLOPE * s) as f32);
+            worst = worst.max(off);
+            if blended_water(&grid, x, z).thickness_m > 0.0 {
+                wet += 1;
+            } else if swash_crest_m(&grid, x, z) > 0.0 {
+                flooded = flooded.max(u);
+            }
+        }
+        widest = widest.max(flooded);
+    }
+    println!("slope within {worst:e} of the ground's; the swash floods {widest:.1} m");
+    assert!(wet > 10_000, "the lines cross the water: {wet}");
+    assert!(
+        f64::from(worst) < 0.05 * SLOPE,
+        "the floor's slope is {worst} off the ground's {SLOPE}"
+    );
+    assert!(
+        widest <= f64::from(SWASH_REACH_M) + 1.0,
+        "the swash floods {widest} m of a flat whose reach is {SWASH_REACH_M} m"
+    );
 }
 
 /// Rivers keep the plain blend (Task 8b, round 2): where a river's texels meet dry banks, the
