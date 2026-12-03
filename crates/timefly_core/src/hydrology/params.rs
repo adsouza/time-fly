@@ -148,6 +148,12 @@ pub const SUBPOINT_M: f64 = 500.0;
 /// the local floor. Two such windows let the bed reach the measured valley while retaining
 /// a finite upstream dependency and a non-increasing surface across confluences.
 pub const INCISION_WINDOW_M: f64 = 60_000.0;
+
+/// How far downstream a dip in the fine ground can lower a river's bed (water-fit Task 4): the
+/// fine floor's own incision window. Longer than [`INCISION_WINDOW_M`] because the coarse pass
+/// bed runs flat for that long over a lattice depression a narrow valley cuts through (the Ohio
+/// near Madison, Indiana, at 2,000 years ago: 65 km at 191.9 m over a valley floor at 151 m).
+pub const FINE_FLOOR_WINDOW_M: f64 = 120_000.0;
 /// The water level below the bank, as a fraction of the channel depth.
 pub const LEVEL_BELOW_BED: f64 = 0.2;
 

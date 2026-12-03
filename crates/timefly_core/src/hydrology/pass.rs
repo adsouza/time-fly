@@ -4435,10 +4435,10 @@ mod tests {
         };
         assert_eq!(hydro_lattice_for(&s, 100.0, small).0, CubeLattice { n: 24 });
         assert_eq!(hydro_lattice_for(&s, 0.0, small).0, CubeLattice { n: 45 });
-        // The margin: at least the incision window plus two lattice steps and the corridor.
+        // The margin: at least the fine floor's window plus two lattice steps and the corridor.
         let m = river_tile_margin_m(&CubeLattice { n: 900 });
         let spacing = CubeLattice { n: 900 }.mean_spacing_m();
-        let outside_window = m - crate::hydrology::params::INCISION_WINDOW_M;
+        let outside_window = m - crate::hydrology::params::FINE_FLOOR_WINDOW_M;
         assert!(
             outside_window > 2.4 * spacing && outside_window < 120_000.0,
             "{m}"

@@ -464,15 +464,19 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let Some(builder) = self.builders[k].as_mut() else {
             // The gather reads no terrain: one unit.
             let floor_spacing_m = self.lattices[layer.lattice].spacing_m();
+            let (frame, half) = (self.spec.frame(), layer.size_m / 2.0);
+            // The inner rivers' beds fit the fine ground (water-fit Task 4); the apron's, seen
+            // only from afar and reaching past the fine ground's reach, keep the coarse floor.
+            let builder = if k == 0 {
+                let bank_m = crate::hydrology::params::CHANNEL_MIN_TEXELS * layer.texel_m / 2.0;
+                RiverBuilder::new_fine(hydro, &frame, half, layer.subpoint_m, layer.min_q, bank_m)
+            } else {
+                RiverBuilder::new(hydro, &frame, half, layer.subpoint_m, layer.min_q)
+            };
             self.builders[k] = Some(
-                RiverBuilder::new(
-                    hydro,
-                    &self.spec.frame(),
-                    layer.size_m / 2.0,
-                    layer.subpoint_m,
-                    layer.min_q,
-                )
-                .with_floor_spacing_m(floor_spacing_m),
+                builder
+                    .with_floor_spacing_m(floor_spacing_m)
+                    .with_lake_fits(&self.lake_fits),
             );
             *budget -= 1;
             *used_any = true;
@@ -484,7 +488,31 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let key_at =
             |d: RenderDir| detail.noise_input(&field.lattice_key(d, lattice.kind_at(field, d)));
         let before = builder.units_done();
-        let done = builder.step(&floor_at, &key_at, *budget);
+        let fine = if k == 0 {
+            fine_ground(&self.spec, self.spacing_m, self.basis, self.hydro, true)
+        } else {
+            None
+        };
+        let done = match fine {
+            Some(mut fine) => {
+                let sampler = Sampler {
+                    sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
+                    field: self.field,
+                    spacing_m: self.spacing_m,
+                    lattices: &self.lattices,
+                    layers: &self.layers,
+                    detail: &self.detail,
+                    hydro: self.hydro,
+                    rivers: &self.rivers,
+                    lake_fits: &self.lake_fits,
+                };
+                let grid = fine.grid();
+                let mut fine_at =
+                    |d: RenderDir| fine.height(&sampler, grid.nearest(d)).map(f64::from);
+                builder.step_fine(&floor_at, &key_at, &mut fine_at, *budget)
+            }
+            None => builder.step(&floor_at, &key_at, *budget),
+        };
         let used = builder.units_done() - before;
         *budget -= u32::try_from(used).unwrap_or(u32::MAX).min(*budget);
         *used_any |= used > 0;

@@ -98,9 +98,22 @@
 //!   bed(x) = min(B(x), min τ(s') over sub-points s' upstream of or at x, on every branch,
 //!            with m(x) ≥ m(s') − L).
 //!   A segment ending in the ocean also falls to zero at its first submerged coarse sub-point.
+//! Fine floor (water-fit Task 4, the inner field only): F = FINE_FLOOR_WINDOW_M. At each relaxed
+//!   sub-point s', low(s') = the lowest fine ground (h0 on the 300 m grid) at s' and at
+//!   ±max(w/2 + MEANDER_AMPLITUDE_PER_WIDTH·w, the channel's least drawn half-width) across its
+//!   course (unknown anywhere: no term), and φ(s') = max(low(s'), B(s' ⊕ F)).
+//!   bed(x) = min(the bed above, min φ(s') over sub-points s' upstream of or at x, on every
+//!            branch, with m(x) ≥ m(s') − F); the window gathers F upstream.
+//!   The coarse plan's pass bed runs flat over lattice depressions a narrow valley cuts through,
+//!   and its floor misses valleys the fine ground holds: without this the water stood up to tens
+//!   of metres above both banks (the Ohio near Madison at 2,000 years ago, 40 m).
+//! Fitted lakes (water-fit Task 4): a river ending in a lake the fine check lowered
+//!   ([`super::lakefit`]) ends at its new level, and its down bed falls to it; one ending in a
+//!   dropped lake ends at the height the basin drains to, with no receiving water (−∞).
 //!   level = bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper).
-//!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span, along the main branch upstream, clamped
-//!   at a source or a terminal end; speed and rapid by river_speed_mps.
+//!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span of the bed without the fine floor (the
+//!   valley's gradient, not the steps the fine ground's pits leave), along the main branch
+//!   upstream, clamped at a source or a terminal end; speed and rapid by river_speed_mps.
 //! Tangent (unit flow direction at a sub-point): a central difference of the meandered
 //!   centreline between nodes; at a node, the node's own meander (its A, λ and normal held)
 //!   evaluated one sub-point spacing either side along its travel bisector, so every segment
@@ -121,8 +134,9 @@
 //! ```
 //!
 //! Why the level never rises downstream: B is non-increasing, and a term τ(s') leaves the
-//! window only once m(x) < m(s') − L, where B(s' ⊕ L) ≥ B(x) already bounds it. The window and
-//! the walk compare the same `m` values, so this holds exactly in floating point.
+//! window only once m(x) < m(s') − L, where B(s' ⊕ L) ≥ B(x) already bounds it (φ(s') likewise
+//! with F). The window and the walk compare the same `m` values, so this holds exactly in
+//! floating point.
 
 use std::collections::HashMap;
 use std::f64::consts::SQRT_2;
@@ -131,10 +145,11 @@ use bevy_math::DVec3;
 
 use super::detail::smoothstep;
 use super::join::JoinGrid;
+use super::lakefit::LakeFit;
 use crate::geo::RenderDir;
 use crate::hydrology::params::{
-    BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, INCISION_WINDOW_M,
-    JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED, LOWLAND_SPEED_MS, MANNING_N,
+    BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, FINE_FLOOR_WINDOW_M,
+    INCISION_WINDOW_M, JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED, LOWLAND_SPEED_MS, MANNING_N,
     MEANDER_AMPLITUDE_PER_WIDTH, MEANDER_FLAT_SLOPE, MEANDER_MIN_WAVELENGTH_M,
     MEANDER_WAVELENGTH_PER_WIDTH, NODE_SEARCH_GRID, RAPID_SLOPE, RAPID_SPEED_BASE_MS,
     RAPID_SPEED_GAIN_MS, REROUTE_CUT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
@@ -236,7 +251,21 @@ pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
     let gather =
         gather_reach_m(w, w, relax, subpoint_m) * LOCAL_SLACK + 0.5 * GATHER_SAMPLE_M + 1.0;
     let step = MAX_STEP_SPACINGS * lattice.mean_spacing_m();
-    LOCAL_SLACK * (gather + 2.0 * step + INCISION_WINDOW_M + 2.0 * SLOPE_HALF_M + relax)
+    LOCAL_SLACK * (gather + 2.0 * step + FINE_FLOOR_WINDOW_M + 2.0 * SLOPE_HALF_M + relax)
+}
+
+/// How far beyond its region's square the end of a river segment the region refines (or
+/// reads 500 m past, for its slope) can lie: the gather's reach for the widest river, the
+/// segment's own length and the slope's baseline. A lake that such a river ends in has a
+/// footprint node this close ([`super::lakefit::lakes_near`]).
+pub fn river_end_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
+    let relax = relax_reach_m(lattice);
+    let w = width_m(f32::MAX);
+    LOCAL_SLACK
+        * (LOCAL_SLACK * gather_reach_m(w, w, relax, subpoint_m)
+            + MAX_STEP_SPACINGS * lattice.mean_spacing_m()
+            + SLOPE_HALF_M
+            + GATHER_SAMPLE_M)
 }
 
 /// How far a relaxed point can lie from its coarse chord: a node moves at most `C√2` (the
@@ -654,8 +683,12 @@ fn corridor_points(
 struct PassPath<'a> {
     hydro: &'a EraHydrology,
     /// River index → (`m` at the node: its path length to the river's end; the segment's
-    /// length; the level of the water its river ends in, −∞ at ice).
-    memo: HashMap<u32, (f64, f64, f32)>,
+    /// length; the level of the water its river ends in, −∞ at ice; the lake it ends in).
+    memo: HashMap<u32, (f64, f64, f32, Option<u16>)>,
+    /// The region's lakes after the fine check ([`super::lakefit`]), by lake: a river ending in
+    /// a lowered lake ends at its new level, one ending in a dropped lake at the height its
+    /// basin drains to, with no water there.
+    lake_fits: Vec<(u16, LakeFit)>,
 }
 
 impl<'a> PassPath<'a> {
@@ -663,7 +696,15 @@ impl<'a> PassPath<'a> {
         Self {
             hydro,
             memo: HashMap::new(),
+            lake_fits: Vec::new(),
         }
+    }
+
+    fn lake_fit(&self, lake: u16) -> Option<LakeFit> {
+        self.lake_fits
+            .binary_search_by_key(&lake, |f| f.0)
+            .ok()
+            .map(|k| self.lake_fits[k].1)
     }
 
     fn node(&self, i: u32) -> &RiverNode {
@@ -685,16 +726,16 @@ impl<'a> PassPath<'a> {
         for &j in chain.iter().rev() {
             let n = &nodes[j as usize];
             let len = self.hydro.lattice.distance_m(n.node, end_node(n, nodes));
-            let (below, level) = match n.down {
+            let (below, level, lake) = match n.down {
                 Down::River(k) => {
                     let m = self.memo[&k];
-                    (m.0, m.2)
+                    (m.0, m.2, m.3)
                 }
-                Down::Ocean(_) => (0.0, 0.0),
-                Down::Lake(l, _) => (0.0, self.hydro.lakes[l as usize].level_m),
-                Down::Ice(_) | Down::Sink(_) => (0.0, f32::NEG_INFINITY),
+                Down::Ocean(_) => (0.0, 0.0, None),
+                Down::Lake(l, _) => (0.0, self.hydro.lakes[l as usize].level_m, Some(l)),
+                Down::Ice(_) | Down::Sink(_) => (0.0, f32::NEG_INFINITY, None),
             };
-            self.memo.insert(j, (below + len, len, level));
+            self.memo.insert(j, (below + len, len, level, lake));
         }
     }
 
@@ -707,7 +748,25 @@ impl<'a> PassPath<'a> {
     }
 
     fn end_level(&self, i: u32) -> f32 {
-        self.memo[&i].2
+        let (_, _, level, lake) = self.memo[&i];
+        match lake.and_then(|l| self.lake_fit(l)) {
+            Some(LakeFit::Lowered(l)) => l,
+            Some(LakeFit::Dry(_)) => f32::NEG_INFINITY,
+            _ => level,
+        }
+    }
+
+    /// River `i`'s down bed: the graph's, or below it the level of the fitted lake it runs
+    /// into ([`LakeFit::Lowered`]) or the height a dropped lake's basin drains to.
+    fn down_bed(&self, i: u32) -> f64 {
+        let below = f64::from(self.hydro.rivers.down_bed_m(i));
+        let Down::Lake(l, _) = self.node(i).down else {
+            return below;
+        };
+        match self.lake_fit(l) {
+            Some(LakeFit::Lowered(h) | LakeFit::Dry(h)) => below.min(f64::from(h)),
+            _ => below,
+        }
     }
 
     fn m_down(&self, i: u32) -> f64 {
@@ -721,7 +780,7 @@ impl<'a> PassPath<'a> {
     fn seg_bed(&self, i: u32, m: f64) -> f64 {
         let n = self.node(i);
         let bed = f64::from(n.bed_m);
-        let below = f64::from(self.hydro.rivers.down_bed_m(i));
+        let below = self.down_bed(i);
         let frac = ((m - self.m_down(i)) / self.len(i)).clamp(0.0, 1.0);
         below + (bed - below) * frac
     }
@@ -819,6 +878,9 @@ struct Seg {
     points: Vec<DVec3>,
     floor: Vec<f64>,
     tau: Vec<f64>,
+    /// Each point's fine floor term (module docs, Fine floor), once read; empty without a
+    /// fine reader.
+    fine_tau: Vec<f64>,
 }
 
 impl Seg {
@@ -852,6 +914,8 @@ enum Phase {
     Relax(usize),
     Corridor(usize, u32),
     Bends(usize),
+    /// Lowering segment `s`'s floors onto the fine ground (when the builder has a fine reader).
+    Fine(usize),
     Points(usize, u32),
     Done,
 }
@@ -888,6 +952,12 @@ pub struct RiverBuilder<'a> {
     /// Whether `floor_at` resolves valleys within the corridor ([`floor_resolves_corridor`]);
     /// where it does not, no segment searches its corridor (module docs, Unresolved floor).
     search_corridor: bool,
+    /// The least half-width (m) across which the fine ground is read beside a channel, once
+    /// the builder lowers its beds onto the fine ground ([`with_fine_banks`](Self::with_fine_banks)).
+    fine_bank_m: Option<f64>,
+    /// How far upstream a bed's terms reach: [`INCISION_WINDOW_M`], or with the fine floor
+    /// [`FINE_FLOOR_WINDOW_M`].
+    window_m: f64,
     segs: Vec<Seg>,
     /// Lattice nodes to relax, ascending, with their relaxed directions once done.
     relaxed: Vec<(u32, DVec3)>,
@@ -911,6 +981,45 @@ impl<'a> RiverBuilder<'a> {
         subpoint_m: f64,
         min_q: f32,
     ) -> Self {
+        Self::gather(hydro, frame, half_size_m, subpoint_m, min_q, None)
+    }
+
+    /// [`new`](Self::new) for beds lowered onto the fine ground that
+    /// [`step_fine`](Self::step_fine) reads (module docs, Fine floor), read at least
+    /// `min_bank_m` to either side of a channel (half its drawn width at the region's texels).
+    /// The window gathers [`FINE_FLOOR_WINDOW_M`] upstream. Every region of an era passes the
+    /// same values, so they agree.
+    pub fn new_fine(
+        hydro: &'a EraHydrology,
+        frame: &RegionFrame,
+        half_size_m: f64,
+        subpoint_m: f64,
+        min_q: f32,
+        min_bank_m: f64,
+    ) -> Self {
+        Self::gather(
+            hydro,
+            frame,
+            half_size_m,
+            subpoint_m,
+            min_q,
+            Some(min_bank_m),
+        )
+    }
+
+    fn gather(
+        hydro: &'a EraHydrology,
+        frame: &RegionFrame,
+        half_size_m: f64,
+        subpoint_m: f64,
+        min_q: f32,
+        fine_bank_m: Option<f64>,
+    ) -> Self {
+        let window_m = if fine_bank_m.is_some() {
+            FINE_FLOOR_WINDOW_M
+        } else {
+            INCISION_WINDOW_M
+        };
         let lattice = hydro.lattice;
         let graph = &hydro.rivers;
         let nodes = graph.nodes();
@@ -971,7 +1080,7 @@ impl<'a> RiverBuilder<'a> {
         let mut work: Vec<u32> = Vec::new();
         for &j in reach.iter().chain(&downs) {
             path.ensure(j);
-            let t = path.m_start(j) + SLOPE_HALF_M + INCISION_WINDOW_M;
+            let t = path.m_start(j) + SLOPE_HALF_M + window_m;
             let e = threshold.entry(j).or_insert(f64::NEG_INFINITY);
             if t > *e {
                 *e = t;
@@ -1055,6 +1164,7 @@ impl<'a> RiverBuilder<'a> {
                     points: Vec::new(),
                     floor: Vec::new(),
                     tau: Vec::new(),
+                    fine_tau: Vec::new(),
                 }
             })
             .collect();
@@ -1094,6 +1204,8 @@ impl<'a> RiverBuilder<'a> {
         RiverBuilder {
             hydro,
             path,
+            fine_bank_m,
+            window_m,
             basis,
             subpoint_m,
             corridor,
@@ -1118,6 +1230,13 @@ impl<'a> RiverBuilder<'a> {
         self
     }
 
+    /// The region's lakes after the fine check, by lake ([`super::lakefit`]): rivers that end
+    /// in them end at their fitted levels. Lakes not listed stay as planned.
+    pub fn with_lake_fits(mut self, fits: &[(u16, LakeFit)]) -> Self {
+        self.path.lake_fits = fits.to_vec();
+        self
+    }
+
     /// Work units done so far by [`step`](Self::step): a progress measure, and what a caller
     /// time-boxing the steps charges for them.
     pub fn units_done(&self) -> u64 {
@@ -1132,6 +1251,19 @@ impl<'a> RiverBuilder<'a> {
         &mut self,
         floor_at: &impl Fn(RenderDir) -> f64,
         key_at: &impl Fn(RenderDir) -> (DVec3, u32),
+        budget: u32,
+    ) -> bool {
+        self.step_fine(floor_at, key_at, &mut |_| None, budget)
+    }
+
+    /// [`step`](Self::step) with the fine ground: `fine_at` is the ground (h0) at a direction,
+    /// `None` where unknown, the same on every call. A builder made by
+    /// [`new_fine`](Self::new_fine) lowers its beds onto it (module docs, Fine floor).
+    pub fn step_fine(
+        &mut self,
+        floor_at: &impl Fn(RenderDir) -> f64,
+        key_at: &impl Fn(RenderDir) -> (DVec3, u32),
+        fine_at: &mut impl FnMut(RenderDir) -> Option<f64>,
         budget: u32,
     ) -> bool {
         let budget = budget.max(1);
@@ -1163,11 +1295,23 @@ impl<'a> RiverBuilder<'a> {
                 }
                 Phase::Bends(s) => {
                     if s == self.segs.len() {
-                        self.phase = Phase::Points(0, 0);
+                        self.phase = if self.fine_bank_m.is_some() {
+                            Phase::Fine(0)
+                        } else {
+                            Phase::Points(0, 0)
+                        };
                         continue;
                     }
                     used = used.saturating_add(self.round_bends(s, floor_at));
                     self.phase = Phase::Bends(s + 1);
+                }
+                Phase::Fine(s) => {
+                    if s == self.segs.len() {
+                        self.phase = Phase::Points(0, 0);
+                        continue;
+                    }
+                    used = used.saturating_add(self.fit_floors(s, fine_at));
+                    self.phase = Phase::Fine(s + 1);
                 }
                 Phase::Points(r, k) => {
                     if r == self.reach.len() {
@@ -1394,28 +1538,80 @@ impl<'a> RiverBuilder<'a> {
         seg.k_max
     }
 
-    /// The smallest τ over the sub-points in the window of the point at `m_x` on segment `s`.
-    fn window_into(&self, s: usize, m_x: f64, best: &mut f64) {
+    /// Segment `s`'s fine floor terms (module docs, Fine floor): at each point, the lowest of
+    /// the fine ground at the point and to either side across its course, as wide as the
+    /// channel and its meanders could stray, held up by the pass bed [`FINE_FLOOR_WINDOW_M`]
+    /// downstream. A point whose fine ground is unknown has none (+∞). One unit per point.
+    fn fit_floors(&mut self, s: usize, fine_at: &mut impl FnMut(RenderDir) -> Option<f64>) -> u32 {
+        let min_bank = self.fine_bank_m.unwrap_or(0.0);
+        let seg = &self.segs[s];
+        let last = seg.last_k() as usize;
+        let k_max = seg.k_max as usize;
+        let mut lowered = Vec::with_capacity(last + 1);
+        for k in 0..=last {
+            let p = seg.points[k];
+            let t = seg.points[(k + 1).min(k_max)] - seg.points[k.saturating_sub(1)];
+            let across = p.cross(t).normalize_or_zero();
+            let tk = t_of(k as u32, seg.k_max) as f32;
+            let w = f64::from(hydraulic_geometry(seg.q_head + (seg.q - seg.q_head) * tk).0);
+            let bank = (w / 2.0 + MEANDER_AMPLITUDE_PER_WIDTH * w).max(min_bank);
+            let mut low = Some(f64::INFINITY);
+            let mut read = |d: DVec3| {
+                low = match (low, fine_at(RenderDir(d))) {
+                    (Some(a), Some(h)) => Some(a.min(clean(h))),
+                    _ => None,
+                };
+            };
+            read(p);
+            if across != DVec3::ZERO {
+                read(offset_point(p, across, bank));
+                read(offset_point(p, across, -bank));
+            }
+            let term = match low {
+                Some(low) => {
+                    let after = self
+                        .path
+                        .pass_bed(seg.river, seg.m_at(k as u32) - FINE_FLOOR_WINDOW_M);
+                    low.max(after)
+                }
+                None => f64::INFINITY,
+            };
+            lowered.push(term);
+        }
+        self.segs[s].fine_tau = lowered;
+        (last + 1) as u32
+    }
+
+    /// The smallest term over the sub-points in the window of the point at `m_x` on segment
+    /// `s`: τ within [`INCISION_WINDOW_M`], and with `fine` the fine floor term within
+    /// [`FINE_FLOOR_WINDOW_M`].
+    fn window_into(&self, s: usize, m_x: f64, fine: bool, best: &mut f64) {
         let seg = &self.segs[s];
         for k in (0..=seg.last_k()).rev() {
             let m = seg.m_at(k);
             if m < m_x {
                 continue;
             }
-            if m - INCISION_WINDOW_M > m_x {
+            if m - self.window_m > m_x {
                 return;
             }
-            *best = best.min(seg.tau[k as usize]);
+            if m - INCISION_WINDOW_M <= m_x {
+                *best = best.min(seg.tau[k as usize]);
+            }
+            if fine && let Some(&f) = seg.fine_tau.get(k as usize) {
+                *best = best.min(f);
+            }
         }
         for &u in &seg.ups {
-            self.window_into(u, m_x, best);
+            self.window_into(u, m_x, fine, best);
         }
     }
 
-    /// The incised bed at `m` on segment `s`.
-    fn bed_at(&self, s: usize, m: f64) -> f64 {
+    /// The incised bed at `m` on segment `s`, with the fine floor terms or (`fine` false)
+    /// without them.
+    fn bed_at(&self, s: usize, m: f64, fine: bool) -> f64 {
         let mut best = f64::INFINITY;
-        self.window_into(s, m, &mut best);
+        self.window_into(s, m, fine, &mut best);
         let seg = &self.segs[s];
         if seg.coast_m > 0.0 {
             let head = f64::from(self.path.node(seg.river).bed_m);
@@ -1458,7 +1654,7 @@ impl<'a> RiverBuilder<'a> {
         let (sd, md) = self.down_point(s, m);
         let span = mu - md;
         if span > 0.0 {
-            ((self.bed_at(su, mu) - self.bed_at(sd, md)) / span).max(0.0)
+            ((self.bed_at(su, mu, false) - self.bed_at(sd, md, false)) / span).max(0.0)
         } else {
             0.0
         }
@@ -1570,7 +1766,7 @@ impl<'a> RiverBuilder<'a> {
     fn sub_point(&self, s: usize, k: u32, key_at: &impl Fn(RenderDir) -> (DVec3, u32)) -> SubPoint {
         let seg = &self.segs[s];
         let m = seg.m_at(k);
-        let bed = self.bed_at(s, m);
+        let bed = self.bed_at(s, m, true);
         let t = t_of(k, seg.k_max) as f32;
         let (w, d) = hydraulic_geometry(seg.q_head + (seg.q - seg.q_head) * t);
         let level = bed - LEVEL_BELOW_BED * f64::from(d);
@@ -2855,8 +3051,164 @@ mod tests {
         b
     }
 
+    /// [`built`] with the fine floor (water-fit Task 4), reading the fine ground from `fine`.
+    fn built_fine<'h>(
+        hydro: &'h EraHydrology,
+        floor: &impl Fn(RenderDir) -> f64,
+        fine: &impl Fn(RenderDir) -> f64,
+    ) -> RiverBuilder<'h> {
+        let mut b = RiverBuilder::new_fine(
+            hydro,
+            &RegionFrame { center: centre() },
+            HALF,
+            SUBPOINT_M,
+            MIN_Q,
+            INNER_TEXEL_M,
+        );
+        while !b.step_fine(floor, &key, &mut |d| Some(fine(d)), 4093) {}
+        b
+    }
+
+    /// Water-fit Task 4: a pass bed that runs flat 40 m over its valley floor (a lattice
+    /// depression the coarse plan filled), falling away 75–100 km downstream of the region's
+    /// last sub-points. The coarse window (60 km) cannot see the fall, so the coarse rule leaves
+    /// the river standing on its pass bed above both banks; the fine floor's window (120 km)
+    /// lowers it into the valley.
+    #[test]
+    fn a_flat_pass_bed_over_a_lower_valley_is_lowered_onto_it() {
+        let drop = col_along(427);
+        let bed = move |a: f64| {
+            if a <= drop {
+                2000.0
+            } else {
+                (2000.0 - 100.0 * (a - drop) / 24_000.0).max(1900.0)
+            }
+        };
+        let hydro = river_hydro(LAT, &[main_chain(|_| 300.0, bed)], vec![]);
+        let floor = |d: RenderDir| 1960.0 + 0.02 * north_m(d.0).abs();
+        let near = |sp: &SubPoint| (drop - 110_000.0..=drop - 65_000.0).contains(&along_m(sp.dir));
+        let coarse = built(&hydro, &floor).finish();
+        let floating = coarse
+            .subpoints()
+            .iter()
+            .filter(|sp| near(sp) && f64::from(sp.level_m) > floor(RenderDir(sp.dir)) + 30.0)
+            .count();
+        assert!(floating > 10, "the coarse rule floats: {floating}");
+        let fine = built_fine(&hydro, &floor, &floor).finish();
+        let mut checked = 0;
+        for sp in fine.subpoints().iter().filter(|sp| near(sp)) {
+            checked += 1;
+            let ground = floor(RenderDir(sp.dir));
+            assert!(
+                f64::from(sp.level_m) <= ground + 1e-3,
+                "level {} over ground {ground}: {sp:?}",
+                sp.level_m
+            );
+        }
+        assert!(checked > 10, "{checked} sub-points checked");
+    }
+
+    /// Water-fit Task 4: a river ending in a lake the fine check lowered ends at the lake's new
+    /// level, its bed falling to it; one ending in a dropped lake ends at the height its basin
+    /// drains to, with no receiving water.
+    #[test]
+    fn a_river_ends_at_its_lakes_fitted_level() {
+        use crate::hydrology::{Lake, LakeKind};
+        let bed = |a: f64| 2000.0 - 1e-3 * (a - col_along(380));
+        let level = bed(col_along(440)) as f32 - 1.0;
+        let mut chain = main_chain(|_| 300.0, bed);
+        chain.end = Down::Lake(0, eq(441));
+        let lake = Lake {
+            level_m: level,
+            spill_m: level,
+            kind: LakeKind::Open,
+            inflow_m3s: 300.0,
+            evaporation_m3s: 10.0,
+            outflow_m3s: 290.0,
+            area_km2: 100.0,
+            exit: eq(441),
+            surplus_m3s: 0.0,
+        };
+        let hydro = river_hydro(LAT, &[chain], vec![lake]);
+        let floor = move |d: RenderDir| bed(along_m(d.0)) - 5.0 + 0.02 * north_m(d.0).abs();
+        let last = hydro
+            .rivers
+            .nodes()
+            .iter()
+            .position(|n| matches!(n.down, Down::Lake(..)))
+            .unwrap() as u32;
+        for (fit, end_level, end_bed) in [
+            (None, level, f64::from(level)),
+            (
+                Some(LakeFit::Lowered(level - 60.0)),
+                level - 60.0,
+                f64::from(level - 60.0),
+            ),
+            (
+                Some(LakeFit::Dry(level - 80.0)),
+                f32::NEG_INFINITY,
+                f64::from(level - 80.0),
+            ),
+        ] {
+            let fits: Vec<(u16, LakeFit)> = fit.map(|f| (0, f)).into_iter().collect();
+            let mut b = RiverBuilder::new(
+                &hydro,
+                &RegionFrame {
+                    center: LAT.dir(eq(434)),
+                },
+                HALF,
+                SUBPOINT_M,
+                MIN_Q,
+            )
+            .with_lake_fits(&fits);
+            while !b.step(&floor, &key, 4093) {}
+            assert_eq!(b.path.end_level(last), end_level, "{fit:?}");
+            let s = b.segs.iter().position(|g| g.river == last).unwrap();
+            let end = b.sub_point(s, b.segs[s].k_max, &key);
+            assert!(f64::from(end.bed_m) <= end_bed + 1e-3, "{fit:?}: {end:?}");
+            // The bed still never rises downstream along the terminal segment.
+            let beds: Vec<f32> = (0..=b.segs[s].k_max)
+                .map(|k| b.sub_point(s, k, &key).bed_m)
+                .collect();
+            assert!(beds.windows(2).all(|w| w[1] <= w[0]), "{fit:?}: {beds:?}");
+        }
+    }
+
     proptest! {
         #![proptest_config(ProptestConfig { cases: 16, ..ProptestConfig::default() })]
+
+        /// The fine floor keeps the level and the bed from rising downstream, through
+        /// confluences, over fine ground with pits the coarse floor does not see.
+        #[test]
+        fn the_fine_level_never_rises_downstream(
+            bumps in bump_strategy(),
+            main_slope in prop_oneof![Just(1e-4), 1e-4f64..2e-2],
+            pit_m in 0.0f64..60.0,
+        ) {
+            let hydro = tree(main_slope);
+            let floor = valley_field(bumps, (0.0, 0.0));
+            let fine = |d: RenderDir| floor(d) - pit_m * (along_m(d.0) / 3_000.0).sin().abs();
+            let b = built_fine(&hydro, &floor, &fine);
+            let points = all_points(&b);
+            let first: BTreeMap<u32, SubPoint> =
+                points.iter().map(|(s, p)| (b.segs[*s].river, p[0])).collect();
+            let mut steps = 0;
+            for (s, p) in &points {
+                for w in p.windows(2) {
+                    prop_assert!(w[1].level_m <= w[0].level_m, "{:?} -> {:?}", w[0], w[1]);
+                    prop_assert!(w[1].bed_m <= w[0].bed_m);
+                    steps += 1;
+                }
+                if let Some(down) = b.segs[*s].down
+                    && let Some(next) = first.get(&down)
+                {
+                    let last = p.last().unwrap();
+                    prop_assert!(next.level_m <= last.level_m, "{last:?} -> {next:?}");
+                    steps += 1;
+                }
+            }
+            prop_assert!(steps > 500, "{steps}");
+        }
 
         #[test]
         fn the_level_never_rises_downstream(
