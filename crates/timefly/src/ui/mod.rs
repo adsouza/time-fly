@@ -18,6 +18,8 @@ pub mod measured_speed;
 mod polygons;
 pub mod position;
 pub mod slider;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod splash;
 pub mod status;
 pub mod throttle;
 
