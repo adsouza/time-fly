@@ -104,7 +104,7 @@ The slider maps **log(years before present)** to position, with an offset so pre
 
 > present · 100 · 500 · 1 ka · 2 ka · 5 ka · 10 ka · 21 ka (Last Glacial Maximum) · 50 ka · 100 ka · 1 Ma · 5 Ma · 10 Ma · 20 Ma · 35 Ma · 50 Ma · 66 Ma · 100 Ma · 150 Ma · 200 Ma · 250 Ma · 300 Ma · 400 Ma · 540 Ma
 
-**Extra snapshots** come from the owner's civilizations CSV (§10). The years of notable rows within the last ~12 ka are added as extra stops. Which rows count as notable is left to the builder, with a cap of roughly 20–30 extra stops so the slider stays usable.
+**Extra snapshots** *(owner, 2026-12-02)*: cultural stops are spaced evenly along the slider between 1 ka and 12 ka, rather than at chosen CSV dates. The slider is logarithmic, so recent stops are closer together in years (about 90 years apart near 900 CE) and older ones farther apart (about 900 years near 9000 BCE). There are 27, each rounded to a calendar decade, and every stop, standard or cultural, sits at least 0.0025 of the slider's length from every other. On arrival, a caption says how long the culture below has already existed (M5 plan, D4 and D5).
 
 ### 6.2 Slider behaviour by level
 
@@ -232,15 +232,17 @@ The draft paired `fastnoise-lite` on the CPU with a different hash noise on the 
 
 The source is `Chronology of global human civilizations - Sheet1.csv`. Columns are regions, rows are years, and cells are cultures, events or technologies. Import it into a data asset with these fixes:
 
-- **Explicit dating convention.** Keep the owner's CSV as the source. During import, use a reviewed mapping to assign each dated row an explicit `approx_bp`, `bce`, or `ce` convention. Store the original value and convention alongside the normalized game age. Earliest rows are approximate BP (1950 reference). Resolve ambiguous rows with the owner before using them.
+- **Explicit dating convention.** Keep the owner's CSV as the source. During import, use a reviewed mapping to assign each dated row an explicit `approx_bp`, `bce`, or `ce` convention. Store the original value and convention alongside the normalized game age. In the current sheet, every row in the descending run (70,000 down to 1) is BCE and every row in the ascending run (100 to 960) is CE, so the first `100` is 100 BCE and the second is 100 CE *(owner, 2026-12-02)*. The importer keeps `approx_bp` for rows added later. Resolve ambiguous rows with the owner before using them.
 - Convert CE year `n` to game age `2026 - n`, BCE year `n` to `2026 + n - 1`, and approximate BP `n` to `n + 76`. The BCE/CE calculation accounts for the absence of a calendar year zero. Reject zero-year BCE/CE values and leave entries later than the fixed game reference year out of the slider until the reference or import policy changes *(call)*.
-- Sort by normalized age after import. Skip the empty `11,000` row and hold the undated Manteños Guancavilcas row for owner review. Test an approximate BP row and the 1 BCE / 1 CE boundary.
+- Sort by normalized age after import. Skip the empty `11,000` row. Manteños Guancavilcas starts in 850 CE (1,176 game years) *(owner, 2026-12-02)*. Test an approximate BP row and the 1 BCE / 1 CE boundary.
+- **Entry kinds** *(owner, 2026-12-02)*: a dated civilization entry is its start date. A collapse ends the most recent civilization in its region column. A conquest is admixture: it neither starts nor ends a civilization. Events and technologies are captioned but start nothing. The M5 plan (D2) lists the kinds and their caption wording.
+- **Corrections.** The owner made the sheet by hand and asked for clear errors to be corrected when spotted *(owner, 2026-12-02)*. Each correction is logged with its source in `data/culture/CORRECTIONS.md`. On 2026-12-02 that moved the Makah to North America (owner-confirmed), fixed nine dates and five spellings, and moved seven contested dates to their usual dates at the owner's request. A caption may name a smaller region than its column (the Minoans over the Aegean, not all of Europe). The CSV is the owner's own compilation with no separate licence.
 - Map region names to geographic polygons. "Frangistan" is Europe.
-- **Known gaps:** Southern Africa is empty; there are no East Asia (beyond China), Southeast Asia, or Oceania/Australia columns; nothing after 960 CE. The owner will extend the CSV. The code must cope with missing data.
+- **Known gaps:** on 2026-12-02 the owner asked for the sheet to be extended. It gained columns for Southeast Asia, Japan and Korea, Australia, Oceania, Arabia, East Africa, Central Asia, the Arctic, and Amazonia and the Caribbean, entries for Southern Africa and deep prehistory, and more entries in the existing columns, each logged with a source in `data/culture/CORRECTIONS.md`. Still missing: northern Eurasia, and anything after 960 CE. The code must cope with missing data.
 
 **Uses:**
-1. **Captions.** A faint line (e.g. *"Natufians · Levant · approx. 12,000 BP"* if the owner confirms that row as approximate BP) fades in when you enter a matching region and era, then fades out. Show dates using their source convention.
-2. **Extra snapshots** (§6.1).
+1. **Captions.** A faint line (e.g. *"Natufians · Levant · began 12,000 BCE"*, or on arriving at a stop, *"Harappa · India · for 350 years, since 2610 BCE"*) fades in when you enter a matching region and era, then fades out. Show dates using their source convention.
+2. **Arrival captions** at the extra snapshots (§6.1).
 3. **Candidates for chosen city sites** (§12).
 
 ## 11. Navigation and creature
@@ -279,9 +281,10 @@ The owner picks the final list and the first site at milestone 6. Until then, no
 
 Beyond the chosen cities, natural worlds contain **generated settlements wherever people plausibly lived in that era**.
 
-- **Where:** population density and land use for the era (HYDE, ~10 ka to present) set how likely settlement is and how big. Before ~10 ka, the human-range map allows only small, sparse camps. Placement within a cell favours plausible spots: near fresh water, on gentle slopes, above flood level, on farmland or coast. The exact spots are generated, seeded from crust position, so they're plausible rather than archaeologically real *(call)*.
+- **Where:** population density and land use for the era (HYDE, ~10 ka to present) set how likely settlement is and how big. Before ~10 ka, the human-range map allows only small, sparse camps. Placement within a cell favours plausible spots: near fresh water, on gentle slopes, above flood level, on farmland or coast. Where the archaeological record locates sites, they stand where they stood, sized from their excavated area, starting with the Harappan towns *(owner, 2026-12-02; M5 plan, O15)*. Elsewhere the exact spots are generated, so they're plausible rather than archaeologically real *(call)*. They are seeded on an era-frame cube-face lattice, like plants, rather than from crust position: within 12 ka the two frames differ by under a kilometre, and the shared lattice is what lets overlapping regions agree on houses and trees (M5 plan, D7). Before ~10 ka, an owner-reviewed table of arrival dates by landmass stands in for the human-range map.
 - **What:** size follows the era and density: hunter-gatherer camps (shelters, hearth smoke), then hamlets, villages, and market towns up to a few hundred buildings. Anything bigger is a chosen city. Fields, paths and tracks connect them to the land-use layer.
 - **How they look:** built from **vernacular kits** chosen by region, era and climate (mud brick, timber, stone, thatch, hide, reed, and so on), with the CSV's region columns supplying the cultural region. These are parametric kits generated from a small set of forms and materials, not hand-modelled per culture *(call)*. They're simpler than chosen-city kits and use the same batching and distant-block merging.
+- **Textures:** building materials use tiling textures generated in code, like the meshes, with no image files *(owner, 2026-12-02; M5 plan, O16)*.
 - **Where they live in the tree:** settlements are **features of the region's close-up detail (§7.3), not separate street worlds**. At 5–10 cm scale the creature can already fly between houses inside a region. They have **no interiors** *(call)*. If the owner later wants to enter a particular town, it can be promoted to a chosen site.
 - **The era rule still holds:** no settlements where or when the data says nobody lived, and no towns before farming.
 
@@ -305,7 +308,7 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 ## 14. Suggested build order
 
 The [pre-M5 owner checks](../../testing/pre-m5.md) cover the remaining acceptance work on one build.
-Linux/Vulkan on hardware gates M5. Chrome WebGPU is the supported browser. Safari and iPhone
+Linux/Vulkan on hardware was to gate M5; on 2026-12-02 the owner ruled that nothing waits for it for now, and M5's close-out decides whether it gates the close. Chrome WebGPU is the supported browser. Safari and iPhone
 are best effort and can open the web app regardless of browser identity.
 
 1. **Globe + slider (built):** plate-piece sphere, continuous drift, ice and sea level, painterly sky. Proves the data pipeline end to end.
@@ -326,7 +329,7 @@ are best effort and can open the web app regardless of browser identity.
    - Added by the owner during the build: bounce off obstacles (2026-11-28), the centred "Reconstructing the world as it was ..." line during long cloud holds (2026-11-28), a faster hop return and `Shift` fast descent (2026-11-29), and, on 2026-11-30, a dynamic render scale on one ladder with the terrain-noise simplification, embedded UI fonts (Atkinson Hyperlegible Next and Mono, and Source Serif 4 as "Time Fly Serif", for glyph coverage) and a web noise simplification below 28 fps.
    - Open: the Amazon canopy at 20–100 m runs at 0.70–0.90 render scale on the M4 to hold 16.67 ms (0.80–0.85 at 40 m and 100 m in Task 14's re-measure; offscreen, display-paced; the prepass's fixed 0.4–1.0 ms at sparse sites is the executor's ruling R13c-3, awaiting the owner); the Sonoran dunes stay over budget at full noise; the native hop-memory gate and the journey memory cycles are judged on the owner's shown-window bench (ruling R13c-5, with a fallback of dropping the prepass's depth copy); the Chrome WebGPU run and the owner's visual pass (`docs/testing/m4/manual-checks.md`) are the owner's.
    - Tree pop-in was fixed in #29. The final Chrome low-flight run checks tree placement on the web tier.
-5. **Captions, settlements and ships:** CSV import, captions, extra snapshots. Then generated settlements in the region's close-up detail, starting with one vernacular kit. Then ships, starting with one vessel type on one stretch of water.
+5. **Captions, settlements and ships:** CSV import, captions, extra snapshots. Then generated settlements in the region's close-up detail, starting with one vernacular kit. Then ships, starting with one vessel type on one stretch of water. One milestone in four phases *(owner, 2026-12-02)*: chronology, stops and captions; land use and the Indus slice; settlements worldwide; maritime coverage ([M5 plan](../plans/2026-12-02-milestone-5.md)).
 6. **First street site:** one kit, distant blocks, interiors. Then more sites.
 7. **Sound and polish.**
 
@@ -350,9 +353,8 @@ are best effort and can open the web app regardless of browser identity.
 - Plate mesh tessellation and the visual treatment of ocean-filled boundaries within the §7.1 lookup and overlap rules.
 - Data hosting for the web; preprocessing tool language.
 - Painterly post-process, if any.
-- Which CSV rows become extra snapshots.
 - Distribution channels and hosting for the free release.
-- Module layout. Suggested plugins: `WorldTreePlugin` (levels, zoom-and-swap), `TimePlugin` (slider, snapshots), `GlobePlugin`, `TerrainCdlodPlugin`, `VoxelDetailPlugin`, `StreetSitePlugin`, `SettlementPlugin`, `ShipsPlugin`, `WaterPlugin`, `CreaturePlugin`, `CulturePlugin` (CSV and captions), `AmbiencePlugin`. Order them with explicit `SystemSet`s. Module boundaries follow the bounded contexts in §19.
+- Module layout. Suggested plugins: `WorldTreePlugin` (levels, zoom-and-swap), `TimePlugin` (slider, snapshots), `GlobePlugin`, `TerrainCdlodPlugin`, `VoxelDetailPlugin`, `StreetSitePlugin`, `SettlementPlugin`, `ShipsPlugin`, `WaterPlugin`, `CreaturePlugin`, `CulturePlugin` (chronology and captions), `AmbiencePlugin`. Order them with explicit `SystemSet`s. Module boundaries follow the bounded contexts in §19.
 
 ## 17. Content sourcing
 
