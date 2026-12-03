@@ -17,6 +17,8 @@ import json
 import logging
 import tempfile
 import time
+from collections import deque
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 from timefly_bake import etopo, formats, koppen, log, tiles
@@ -56,15 +58,24 @@ def write_tiles(elev, koppen_codes, out, sources: dict, per_deg: int = tiles.PER
         return manifest
 
 
+def _write_tile(out, row, col, tile) -> dict:
+    path = out / f"r{row:02}c{col:02}.tfgrid"
+    formats.write_tfgrid(path, "latlon", tile)
+    blob = path.read_bytes()
+    return {"row": row, "col": col, "bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
+
+
 def _write_tile_payloads(elev, koppen_codes, out, sources, per_deg):
+    # zstd releases the GIL while it compresses, so the tiles compress on tiles.WORKERS threads.
+    # At most a few tiles per thread wait in memory, and the entries keep split_tiles' order.
     entries = []
-    for row, col, tile in tiles.split_tiles(elev, koppen_codes, per_deg):
-        path = out / f"r{row:02}c{col:02}.tfgrid"
-        formats.write_tfgrid(path, "latlon", tile)
-        blob = path.read_bytes()
-        entries.append(
-            {"row": row, "col": col, "bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
-        )
+    pending: deque[Future] = deque()
+    with ThreadPoolExecutor(tiles.WORKERS) as pool:
+        for row, col, tile in tiles.split_tiles(elev, koppen_codes, per_deg):
+            pending.append(pool.submit(_write_tile, out, row, col, tile))
+            if len(pending) >= 4 * tiles.WORKERS:
+                entries.append(pending.popleft().result())
+        entries.extend(f.result() for f in pending)
     path = out / OVERVIEW_NAME
     formats.write_tfgrid(path, "latlon", tiles.overview(elev, koppen_codes, per_deg))
     blob = path.read_bytes()
