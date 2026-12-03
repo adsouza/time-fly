@@ -36,12 +36,20 @@ jobs:
           path: crates/timefly/assets/data/globe
           key: baked-globe-${{ hashFiles('data/sources.json', 'data/paleodem_ages.csv', 'tools/bake/**') }}
 
+      # Hashes only the tile bake's modules, lock and pinned inputs
+      # (tools/bake/timefly_bake/cache_key.py), so other baker changes don't rebake the tiles.
+      - name: Tiles cache key
+        id: tiles-key
+        run: |
+          key=$(python3 -I tools/bake/timefly_bake/cache_key.py tiles)
+          echo "key=$key" >>"$GITHUB_OUTPUT"
+
       - name: Cache baked tiles
         id: tiles-cache
         uses: actions/cache@v6
         with:
           path: crates/timefly/assets/data/tiles
-          key: baked-tiles-${{ hashFiles('data/sources.json', 'tools/bake/**') }}
+          key: ${{ steps.tiles-key.outputs.key }}
 
       # Past climate (Beyer et al. 2020, 35 grids, about 2.5 MB): range-read from figshare by the
       # bake itself, so it needs no raw data.

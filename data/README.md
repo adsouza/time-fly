@@ -42,7 +42,9 @@ Sectigo Public Server Authentication Root R46). Hostname checks and the
 SHA-256 pins are unchanged (owner decision, 2026-11-22). CI
 (`.github/workflows/linux-package.yml`, `pages.yml` and `ci.yml`'s `real-data` job) runs it
 with `data/raw/` cached under the hash of `sources.json`; the three share the baked globe, tiles
-and climate caches too. The `real-data` job then runs the `#[ignore]`d tests that read the real
+and climate caches too. The tiles key hashes only the tile bake's own modules, `uv.lock` and the
+ETOPO and Köppen pins (`tools/bake/timefly_bake/cache_key.py`), so a change to another baker
+does not rebake them. The `real-data` job then runs the `#[ignore]`d tests that read the real
 bake, as listed in `tools/dev/real-data-tests.sh` (a test whose ignore reason names the real
 bake, the climate grids or `assets/` must be on its CI list or its hand-run list).
 

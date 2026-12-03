@@ -113,7 +113,9 @@ def test_configure_writes_bake_log(tmp_path):
 def test_every_public_function_is_traced():
     missing = []
     for info in pkgutil.walk_packages(timefly_bake.__path__, prefix="timefly_bake."):
-        if info.name == "timefly_bake.log":
+        # cache_key runs under the bare system Python in CI, before uv, so it imports nothing
+        # from the package.
+        if info.name in ("timefly_bake.log", "timefly_bake.cache_key"):
             continue
         module = importlib.import_module(info.name)
         for name, obj in vars(module).items():
