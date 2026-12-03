@@ -26,6 +26,16 @@ aggregates the 3 × 3 HYDE cells in it: areas are summed, density is weighted by
 The variable file names are :data:`HYDE_FILES` (HYDE 3.2's naming); the host's bot check has so
 far kept the 3.3 archive from being read from the cloud (ruling R7), so they are checked against
 it when it can be.
+
+**Where the grids come from.** ``--hyde`` names a folder holding the grids unpacked, or HYDE's own
+zips (``2000BC_lu.zip``, ``2000BC_pop.zip`` and any others) as downloaded: a grid is read from
+the plain file if there is one, else straight out of whichever zip in the folder holds a member
+of that name, so a year's 700 MB of grids never has to be unpacked to disk (:class:`HydeSource`).
+``--hyde`` may be given more than once (say, the year zips in one folder and
+``general_files.zip``, which holds the land area, in another). ``--steps`` bakes only the named
+steps; ``--skip-missing`` bakes the steps whose grids are all
+present and logs the rest. The core blends between whichever steps the manifest lists, so a
+skipped step only widens the gap its neighbours bridge.
 """
 
 from __future__ import annotations
@@ -36,6 +46,7 @@ import itertools
 import json
 import logging
 import math
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -368,29 +379,89 @@ def decode_density(code: int) -> float | None:
     return 10.0 ** (code / DENSITY_SCALE) - 1.0
 
 
+class HydeSource:
+    """The HYDE grids in one or more folders: plain files, and the members of every zip in them,
+    found by file name (a member's folders inside the zip are ignored). A plain file wins over a
+    member of the same name; two zips holding the same name is an error."""
+
+    def __init__(self, folders: Path | list[Path]):
+        self.folders = [folders] if isinstance(folders, Path) else list(folders)
+        self.members: dict[str, tuple[Path, str]] = {}
+        for zpath in [z for f in self.folders for z in sorted(f.glob("*.zip"))]:
+            try:
+                names = zipfile.ZipFile(zpath).namelist()
+            except zipfile.BadZipFile as exc:
+                raise HydeError(f"{zpath.name} is not a readable zip: {exc}") from exc
+            for member in names:
+                base = member.rsplit("/", 1)[-1]
+                if not base:
+                    continue
+                if base in self.members:
+                    raise HydeError(
+                        f"{base} is in both {self.members[base][0].name} and {zpath.name}"
+                    )
+                self.members[base] = (zpath, member)
+
+    def _plain(self, name: str) -> Path | None:
+        return next((f / name for f in self.folders if (f / name).is_file()), None)
+
+    def has(self, name: str) -> bool:
+        return self._plain(name) is not None or name in self.members
+
+    def read_text(self, name: str) -> str:
+        path = self._plain(name)
+        if path is not None:
+            return path.read_text()
+        if name in self.members:
+            zpath, member = self.members[name]
+            with zipfile.ZipFile(zpath) as z:
+                return z.read(member).decode("ascii")
+        raise HydeError(f"missing HYDE file {name}")
+
+
+def _step_files(label: str) -> list[str]:
+    return [pattern.format(label=label) for pattern in HYDE_FILES.values()] + [HYDE_LAND_AREA]
+
+
 @traced
-def read_step(hyde: Path, label: str) -> tuple[dict[str, np.ndarray], np.ndarray]:
-    """One step's four HYDE grids and the land area, from the folder ``hyde``."""
+def read_step(hyde: Path | list[Path] | HydeSource, label: str) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    """One step's four HYDE grids and the land area, from the folder (or source) ``hyde``."""
+    src = hyde if isinstance(hyde, HydeSource) else HydeSource(hyde)
     grids = {}
     for name, pattern in HYDE_FILES.items():
-        path = hyde / pattern.format(label=label)
-        if not path.is_file():
-            raise HydeError(f"missing HYDE file {path.name}")
-        grids[name] = parse_esri_ascii(path.read_text())[1]
-    land_path = hyde / HYDE_LAND_AREA
-    if not land_path.is_file():
-        raise HydeError(f"missing HYDE file {HYDE_LAND_AREA}")
-    return grids, parse_esri_ascii(land_path.read_text())[1]
+        grids[name] = parse_esri_ascii(src.read_text(pattern.format(label=label)))[1]
+    return grids, parse_esri_ascii(src.read_text(HYDE_LAND_AREA))[1]
 
 
 @traced
-def bake_landuse(hyde: Path, out: Path, steps: list[str] | None = None) -> dict:
-    """Write ``out/l<label>.tfgrid`` per step and ``out/manifest.json``; return the manifest."""
+def bake_landuse(
+    hyde: Path | list[Path],
+    out: Path, steps: list[str] | None = None, skip_missing: bool = False
+) -> dict:
+    """Write ``out/l<label>.tfgrid`` per step and ``out/manifest.json``; return the manifest.
+    With ``skip_missing``, a step whose grids aren't all present is logged and left out (at
+    least one step must be baked); otherwise it is an error."""
+    src = HydeSource(hyde)
+    labels = list(steps or STEPS)
+    for label in labels:
+        step_age_years(label)
+    if skip_missing:
+        kept = []
+        for label in labels:
+            missing = [f for f in _step_files(label) if not src.has(f)]
+            if missing:
+                _log.warning("skipping HYDE step %s: missing %s", label, ", ".join(missing))
+            else:
+                kept.append(label)
+        if not kept:
+            raise HydeError("no HYDE step has all its grids")
+        labels = kept
     out.mkdir(parents=True, exist_ok=True)
     factor = HYDE_CELLS_PER_DEG // OUT_CELLS_PER_DEG
     entries = []
-    for label in steps or STEPS:
-        grids, land = read_step(hyde, label)
+    for label in labels:
+        _log.info("baking HYDE step %s", label)
+        grids, land = read_step(src, label)
         data = encode_step(grids, land, factor)
         name = f"l{label}.tfgrid"
         blob = formats.encode_tfgrid("latlon", data)
@@ -439,16 +510,29 @@ def arrival_main(argv=None) -> int:
 
 @traced
 def landuse_main(argv=None) -> int:
-    """``timefly-bake landuse --hyde DIR --out DIR``."""
+    """``timefly-bake landuse --hyde DIR [--hyde DIR ...] --out DIR [--steps A,B,...] [--skip-missing]``."""
     parser = argparse.ArgumentParser(prog="timefly-bake landuse", description=__doc__)
-    parser.add_argument("--hyde", type=Path, required=True, help="the unpacked HYDE grids")
+    parser.add_argument(
+        "--hyde",
+        type=Path,
+        action="append",
+        required=True,
+        help="a folder of HYDE grids, unpacked or as HYDE's zips (may be given more than once)",
+    )
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--steps", default=None, help="comma-separated step labels (default: every step)"
+    )
+    parser.add_argument(
+        "--skip-missing", action="store_true", help="leave out steps whose grids are missing"
+    )
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args(argv)
     log.configure(None, args.log_level)
+    steps = [s.strip() for s in args.steps.split(",") if s.strip()] if args.steps else None
     try:
-        bake_landuse(args.hyde, args.out)
-    except HydeError as exc:
+        bake_landuse(args.hyde, args.out, steps, args.skip_missing)
+    except ValueError as exc:  # HydeError, or a bad step label
         _log.error("%s", exc)
         return 1
     return 0
