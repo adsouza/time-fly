@@ -25,8 +25,12 @@
 //!    the second hop lifts too. The cruise stays held, alone, through the whole hop: a turn could point
 //!    the wish back into the field, which ends a hop from its hold. The summary's `hop lift` line
 //!    reports each hop's lift (reported only).
-//! 3. **Climbs out** with `Backspace` after [`HOPS_PER_CYCLE`] hops, and rests on the globe for
-//!    [`LEAVE_SETTLE_SECS`] before memory is sampled.
+//! 3. **Steps the time** where the route asks for it ([`JourneyRoute::time_steps`]: the Indus
+//!    route, M5 Task 5): after the hops, hovering, it presses the younger key once per step
+//!    (the bench sets the time as the key does), and waits while the view fades out, holds at
+//!    full cover until the stop's region and its era's pass are ready, and fades back in.
+//! 4. **Climbs out** with `Backspace` after [`HOPS_PER_CYCLE`] hops (and its time steps), and
+//!    rests on the globe for [`LEAVE_SETTLE_SECS`] before memory is sampled.
 //!
 //! The script writes [`FlightIntent`] directly, never keys: [`drive_journey_intent`] runs after
 //! flight input is gathered and before navigation and the fly steps read it, with a held key's
@@ -36,7 +40,7 @@
 //! **Summary and gates** (one block, in the scrub and region benches' format):
 //!
 //! - **`hold: <transition> <ms>`** for each of a journey's transitions ([`Transition`]: the
-//!   dive, hop 1, hop 2 and the climb). The hold is the white-out the player sits through: from
+//!   dive, hop 1, hop 2, any time steps and the climb). The hold is the white-out the player sits through: from
 //!   the first frame drawn at cloud density exactly 1 to the first frame after it drawn below 1,
 //!   in real time between those frames ([`HoldClock`]). Natively each is gated at
 //!   [`HOLD_LIMIT_NATIVE_MS`]; the web reports against [`HOLD_TARGET_WEB_MS`] (design §8). The
@@ -112,7 +116,7 @@ use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
 use crate::region::{ActiveRegion, RegionState, RegionSystems};
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
-use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged, key_step};
 
 mod routes;
 pub use routes::{
@@ -139,6 +143,9 @@ const FACE_DEG: f64 = 10.0;
 pub const JOURNEY_CYCLES: u32 = 3;
 /// Hops per journey.
 pub const HOPS_PER_CYCLE: u32 = 2;
+/// The time steps of a route that steps the time ([`JourneyRoute::time_steps`]): six
+/// consecutive cultural stops (M5 Task 5, Step 4).
+pub const TIME_STEPS_PER_LEG: u32 = 6;
 /// The longest hold natively, per transition (design §11, gated).
 pub const HOLD_LIMIT_NATIVE_MS: f64 = 3_000.0;
 /// The longest hold in the headless tests ([`JourneyBenchConfig::headless`]), per transition.
@@ -186,24 +193,28 @@ pub enum Transition {
     Dive,
     /// The `n`th hop of the journey, from 1.
     Hop(u32),
+    /// The `n`th time step of the journey, from 1.
+    Step(u32),
     Climb,
 }
 
 impl Transition {
-    /// Its name in the summary: `dive`, `hop 1`, `hop 2`, `climb`.
+    /// Its name in the summary: `dive`, `hop 1`, `hop 2`, `step 1`, `climb`.
     pub fn label(self) -> String {
         match self {
             Transition::Dive => "dive".to_string(),
             Transition::Hop(n) => format!("hop {n}"),
+            Transition::Step(n) => format!("step {n}"),
             Transition::Climb => "climb".to_string(),
         }
     }
 }
 
-/// A journey's transitions, in order: the dive, `hops` hops, the climb.
-pub fn cycle_transitions(hops: u32) -> Vec<Transition> {
+/// A journey's transitions, in order: the dive, `hops` hops, `steps` time steps, the climb.
+pub fn cycle_transitions(hops: u32, steps: u32) -> Vec<Transition> {
     std::iter::once(Transition::Dive)
         .chain((1..=hops).map(Transition::Hop))
+        .chain((1..=steps).map(Transition::Step))
         .chain(std::iter::once(Transition::Climb))
         .collect()
 }
@@ -560,6 +571,7 @@ impl JourneyBenchConfig {
                 crosses: &[],
                 site: None,
                 flight_gated: true,
+                time_steps: 0,
             },
         )
     }
@@ -677,13 +689,17 @@ enum Stage {
         cycle: u32,
         since: f64,
     },
-    /// In the region, `hops` hops done: flying out along the route's heading and hopping.
+    /// In the region, `hops` hops done: flying out along the route's heading and hopping; then,
+    /// hovering, `steps` time steps done ([`JourneyRoute::time_steps`]).
     Region {
         cycle: u32,
         hops: u32,
         since: f64,
         /// Down at [`CRUISE_AGL_M`] once: from then on it flies out, whatever the ground does.
         cruising: bool,
+        steps: u32,
+        /// The stop a time step in flight goes to: done once the fly is flying in its region.
+        step_to: Option<YearsBp>,
     },
     /// `Backspace` took: climbing out and emerging over the globe.
     Climb {
@@ -892,6 +908,12 @@ fn journey_banner_lines(
         }
         Stage::Approach { .. } => "Globe flight".to_string(),
         Stage::Dive { .. } => "Dive".to_string(),
+        Stage::Region {
+            steps,
+            step_to: Some(_),
+            ..
+        } => format!("Time step {}", steps + 1),
+        Stage::Region { steps, .. } if steps > 0 => format!("Time step {steps}"),
         // The leg after each hop: before the first it flies out along the heading.
         Stage::Region { hops: 0, .. } => "Flying out".to_string(),
         Stage::Region { hops, .. } => format!("Hop {hops}"),
@@ -997,8 +1019,16 @@ fn drive_journey_intent(
                 region_dir(&bench.config.route(cycle_of(bench.stage)).region.arg),
             )
         }),
-        Stage::Region { hops, .. } if hops >= HOPS_PER_CYCLE && phase == NavPhase::Flying => {
-            leave = !bench.leave_sent;
+        // The hops done, flying: the time steps hover (no axes), then the leave.
+        Stage::Region {
+            cycle,
+            hops,
+            steps,
+            step_to,
+            ..
+        } if hops >= HOPS_PER_CYCLE && phase == NavPhase::Flying => {
+            let route_steps = bench.config.route(cycle).time_steps;
+            leave = steps >= route_steps && step_to.is_none() && !bench.leave_sent;
             None
         }
         Stage::Region {
@@ -1006,6 +1036,8 @@ fn drive_journey_intent(
             hops,
             since,
             cruising,
+            steps,
+            step_to,
         } => fly.map(|f| {
             let ground = region
                 .as_deref()
@@ -1018,6 +1050,8 @@ fn drive_journey_intent(
                 hops,
                 since,
                 cruising,
+                steps,
+                step_to,
             };
             region_axes(
                 &phase,
@@ -1186,6 +1220,8 @@ fn measure_journey(
                     hops: 0,
                     since: now,
                     cruising: false,
+                    steps: 0,
+                    step_to: None,
                 };
                 None
             }
@@ -1206,37 +1242,82 @@ fn measure_journey(
             hops,
             since,
             cruising,
+            mut steps,
+            mut step_to,
         } => {
             let hops = hops + u32::from(swapped);
             if swapped {
                 info!(cycle = cycle + 1, hop = hops, "journey bench: hopped");
+            }
+            let route_steps = bench.config.route(cycle).time_steps;
+            let shown = game.region.as_deref().map(|r| r.grid.spec.snapshot);
+            let mut step_fail = None;
+            if phase == NavPhase::Flying && hops >= HOPS_PER_CYCLE {
+                match step_to {
+                    // The step's region shows: it is done.
+                    Some(to) if shown == Some(to) => {
+                        steps += 1;
+                        step_to = None;
+                        info!(
+                            cycle = cycle + 1,
+                            step = steps,
+                            years = to.0,
+                            "journey bench: stepped the time"
+                        );
+                    }
+                    Some(_) => {}
+                    None if steps < route_steps => {
+                        // The younger key's step, as `step_time_on_keys` takes it.
+                        let from = controls.time.years();
+                        match key_step(from, false, true) {
+                            Some(to) => {
+                                controls.time.set(to, TimeChangeCause::Key);
+                                step_to = Some(to);
+                            }
+                            None => {
+                                step_fail = Some(format!(
+                                    "time step {} found no younger stop than {} years",
+                                    steps + 1,
+                                    from.0
+                                ));
+                            }
+                        }
+                    }
+                    None => {}
+                }
             }
             bench.stage = Stage::Region {
                 cycle,
                 hops,
                 since,
                 cruising,
+                steps,
+                step_to,
             };
+            let done = hops >= HOPS_PER_CYCLE && steps >= route_steps && step_to.is_none();
             match phase {
+                _ if step_fail.is_some() => step_fail,
                 NavPhase::Hopping {
                     turned_back: true, ..
                 } => Some(format!(
                     "hop {} turned back (the neighbour failed or the hold ran out)",
                     hops + 1
                 )),
-                NavPhase::Climbing { .. } if hops >= HOPS_PER_CYCLE => {
+                NavPhase::Climbing { .. } if done => {
                     info!(cycle = cycle + 1, "journey bench: climbing out");
                     bench.stage = Stage::Climb { cycle, since: now };
                     None
                 }
                 NavPhase::Climbing { .. } => Some(format!(
-                    "the fly climbed out after {hops} of {HOPS_PER_CYCLE} hops"
+                    "the fly climbed out after {hops} of {HOPS_PER_CYCLE} hops and {steps} of \
+                     {route_steps} time steps"
                 )),
                 _ if state == RegionState::Globe => {
                     Some("the region was left before its hops (see the log)".to_string())
                 }
                 _ if timed_out(since) => Some(format!(
-                    "the hops were not done in time ({hops} of {HOPS_PER_CYCLE})"
+                    "the hops were not done in time ({hops} of {HOPS_PER_CYCLE}; time steps \
+                     {steps} of {route_steps})"
                 )),
                 _ => None,
             }
@@ -1335,9 +1416,9 @@ fn record_frame(bench: &mut JourneyBench, cycle: u32, frame: Frame, region: Opti
     }
     bench.previous_clear_cycle = (density == 0.0).then_some(cycle);
     // Transitions start on the phase change into them.
-    let hops_done = match bench.stage {
-        Stage::Region { hops, .. } => hops,
-        _ => 0,
+    let (hops_done, steps_done) = match bench.stage {
+        Stage::Region { hops, steps, .. } => (hops, steps),
+        _ => (0, 0),
     };
     let entered = std::mem::discriminant(&phase) != std::mem::discriminant(&before);
     match phase {
@@ -1365,6 +1446,9 @@ fn record_frame(bench: &mut JourneyBench, cycle: u32, frame: Frame, region: Opti
                     bench.leg = FlightLeg::default();
                 }
             }
+        }
+        NavPhase::ChangingSnapshot { .. } if entered => {
+            bench.start_hold(Transition::Step(steps_done + 1), cycle);
         }
         NavPhase::Climbing { .. } if entered => bench.start_hold(Transition::Climb, cycle),
         _ => {}
@@ -1525,8 +1609,13 @@ fn finish(
     let config = &bench.config;
     let cycles = config.journeys.len();
     let place = |r: &JourneyRoute| {
+        let steps = if r.time_steps > 0 {
+            format!(", then {} time steps younger", r.time_steps)
+        } else {
+            String::new()
+        };
         format!(
-            "{} ({}, {} at {} years)",
+            "{} ({}, {} at {} years{steps})",
             r.region.name, r.region.arg.lat_deg, r.region.arg.lon_deg, r.region.arg.years
         )
     };

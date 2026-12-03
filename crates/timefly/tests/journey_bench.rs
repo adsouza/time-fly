@@ -237,6 +237,54 @@ fn a_journey_run_reaches_the_summary() {
     assert!(exits(&mut app).is_empty());
 }
 
+/// M5 Task 5: a route that steps the time steps it after its hops, one younger stop per step
+/// (850 CE, then 940 CE, then the 1 ka snapshot), each held until the stop's region shows, and
+/// each hold timed and gated as the hops' are; then it climbs out.
+#[test]
+fn a_route_steps_the_time_after_its_hops() {
+    use timefly::time::GlobeTime;
+    use timefly_core::deep_time::YearsBp;
+    let route = JourneyRoute {
+        region: BenchRegion {
+            name: "Equator steps",
+            // On the tiny bake's crust, which carries the fly to the next stop (the Alps lie
+            // off it, where a time change climbs out).
+            arg: timefly::args::RegionArg {
+                lat_deg: 0.0,
+                lon_deg: 0.0,
+                years: 1176.0,
+            },
+            ..ALPS_ROUTE.region
+        },
+        time_steps: 2,
+        ..ALPS_ROUTE
+    };
+    let mut config = JourneyBenchConfig::single(60, true, route);
+    config.journeys.truncate(1);
+    let mut app = journey_app(config);
+    let (summary, exit) = run_to_summary(&mut app, "a_route_steps_the_time_after_its_hops");
+    println!("{summary}");
+    assert!(
+        summary.contains(
+            "region: Equator steps (0, 0 at 1176 years, then 2 time steps younger), 1 cycle of a dive, 2 hops and a climb"
+        ),
+        "{summary}"
+    );
+    let holds: Vec<&str> = summary
+        .lines()
+        .filter(|l| l.starts_with("hold: "))
+        .collect();
+    let names = ["dive", "hop 1", "hop 2", "step 1", "step 2", "climb"];
+    assert_eq!(holds.len(), names.len(), "{summary}");
+    for (line, name) in holds.iter().zip(names) {
+        assert!(line.starts_with(&format!("hold: {name} ")), "{line}");
+        assert!(line.ends_with(" ms (cycle 1) -> PASS"), "{line}");
+    }
+    assert_eq!(app.world().resource::<GlobeTime>().years(), YearsBp(1000.0));
+    assert!(summary.contains("\nresult: PASS\n"), "{summary}");
+    assert_eq!(exit, vec![bench_exit(true)], "{summary}");
+}
+
 /// Runs the bench to its summary, recorded as `test`'s ([`record_summary`]: only when
 /// `TIMEFLY_BENCH_SUMMARY_DIR` is set).
 fn run_to_summary(app: &mut App, test: &str) -> (String, Vec<AppExit>) {

@@ -24,6 +24,7 @@ RUN=(
   "timefly_core real_bake_region ice_age_shelf_is_tundra_or_steppe"
   "timefly_core real_bake_region sahara_at_10_ka_is_greener_where_the_grids_are_wetter"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
+  "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
 )
 
 # Not run in CI: they print for a person to read (no assertion on the data), or time a stage.
@@ -39,6 +40,7 @@ MANUAL=(
   "timefly region_loading real_region_timing"
   "timefly region_loading aegean_time_boxed_slices"
   "timefly region_loading real_continental_pass_timing"
+  "timefly region_loading cultural_stop_holds_on_the_real_bake"
   "timefly region_bench plant_tiles_after_a_hops_fast_drop"
   "timefly plant_pop_in low_path_plant_pop_in"
 )

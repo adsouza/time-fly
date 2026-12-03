@@ -2478,6 +2478,73 @@ mod water {
         (hydro, spec_at(centre, 0.0, inner, apron), f)
     }
 
+    /// FNV-1a (64-bit) over everything a grid stores: each field's heights, surface, ecology,
+    /// water levels and river codes (inner field first), then the boulders' bits.
+    fn grid_hash(grid: &RegionGrid) -> u64 {
+        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        let mut eat = |bytes: &[u8]| {
+            for &b in bytes {
+                h ^= u64::from(b);
+                h = h.wrapping_mul(0x0000_0100_0000_01b3);
+            }
+        };
+        for f in [&grid.inner, &grid.apron] {
+            for i in 0..f.elevation_m.len() {
+                eat(&f.elevation_m[i].to_le_bytes());
+                eat(&f.surface[i]);
+                eat(&f.ecology[i]);
+                eat(&f.water_level_m[i].to_le_bytes());
+                for r in f.river[i] {
+                    eat(&r.to_le_bytes());
+                }
+            }
+        }
+        for b in &grid.boulders {
+            for x in b.dir.to_array() {
+                eat(&x.to_le_bytes());
+            }
+            eat(&b.base_m.to_le_bytes());
+            eat(&b.radius_m.to_le_bytes());
+            eat(&b.seed.to_le_bytes());
+        }
+        h
+    }
+
+    /// M5 Task 5: one region pinned at the 2260 BCE stop (4,285 game years), its era's pass run
+    /// at that age over the continent: a change to its heights, surface, ecology, water, rivers
+    /// or boulders is a generator change to explain, not a data one.
+    #[test]
+    fn a_region_at_the_2260_bce_stop_is_pinned() {
+        const AGE: YearsBp = YearsBp(4285.0);
+        const GOLDEN: u64 = 0x7f2d_59d8_c987_dbeb;
+        let c0 = DVec3::X;
+        let f = move |d: RenderDir| continent(c0, d);
+        let table = shipped_table();
+        let climate = ZonalClimate {
+            table: &table,
+            sea_level_anomaly_m: 0.0,
+        };
+        let mut prep = HydroPrep::with_lake_levels(CubeLattice { n: 419 }, AGE, &[]);
+        while !prep.step(&PassTerrain(f), &climate, &table, 1 << 20) {}
+        let hydro = prep.finish();
+        let centre = densest_rivers(&hydro, RIVER_MIN_DISCHARGE_M3S as f32);
+        let spec = spec_at(centre, AGE.myr(), 129, 65);
+        let field = FnField {
+            f,
+            spacing_m: 1852.0,
+            koppen: None,
+        };
+        let grid = RegionGenerator::new(spec, &field, Some(&hydro)).finish();
+        let rivers = grid
+            .inner
+            .river
+            .iter()
+            .filter(|&&r| r != RIVER_NONE)
+            .count();
+        assert!(rivers > 100, "{rivers} river texels");
+        assert_eq!(grid_hash(&grid), GOLDEN, "{:#018x}", grid_hash(&grid));
+    }
+
     #[test]
     fn grid_texels_equal_sample_texel_at_their_directions() {
         let (hydro, spec, f) = continent_region(129, 65);
