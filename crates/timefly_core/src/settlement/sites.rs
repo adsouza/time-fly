@@ -4,7 +4,7 @@ use bevy_math::DVec3;
 
 use super::layout::{Layout, Path, layout};
 use super::params::*;
-use super::{DocumentedSite, Site, SiteInputs, SiteOrigin, SiteTile, Tier};
+use super::{DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Tier};
 use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
@@ -310,6 +310,7 @@ pub fn decide_cell(
         city: false,
         farming: farms,
         platform_top_m,
+        setting: setting_at(inputs, RenderDir(here), tier),
     });
     d
 }
@@ -376,6 +377,8 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         farming: true,
         // The record places it; generated villages alone raise platforms (owner ruling).
         platform_top_m: None,
+        // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
+        setting: Setting::OPEN,
     }
 }
 
@@ -437,6 +440,92 @@ pub fn sites_in(inputs: &SiteInputs, tile: SiteTile) -> Vec<Site> {
         }
     }
     out
+}
+
+/// The setting of a lattice site of `tier` at `centre` ([`Setting`]), from the drawn ground
+/// probed in the site's own tangent frame (directions, so every region reads the same places):
+///
+/// - **Water** on the [`SETTING_WATER_RINGS_M`] (nearer probes weighing more) lines it up along
+///   the shore or bank, stretched fully, when the water lies mostly to one side.
+/// - Otherwise a **slope** (on the [`SETTING_RING_M`] ring) of at least [`CONTOUR_SLOPE`]'s
+///   first value lines it up along the contour, stretched more the steeper.
+/// - Otherwise **relief** across one way and not the other (a valley floor, a spur or ridge)
+///   of at least [`VALLEY_RELIEF_M`]'s first value lines it up the level way.
+/// - Otherwise it is [`Setting::OPEN`].
+pub fn setting_at(inputs: &SiteInputs, centre: RenderDir, tier: Tier) -> Setting {
+    let max_stretch = MAX_STRETCH[tier as usize];
+    if max_stretch <= 1.0 {
+        return Setting::OPEN;
+    }
+    let grid = inputs.grid;
+    let basis = grid.spec.frame().basis();
+    let local = RegionFrame { center: centre }.basis();
+    let at = |u: f64, v: f64| basis.dir_to_local(local.local_to_dir(u, v));
+    let n = SETTING_DIRECTIONS;
+    let angle = |k: usize| std::f64::consts::TAU * k as f64 / n as f64;
+    // The axis yaw along direction `a` (radians from +u towards +v), folded to one half turn.
+    let along = |a: f64| (-a).rem_euclid(std::f64::consts::PI);
+    let (mut wu, mut wv, mut weight) = (0.0, 0.0, 0.0);
+    for r in SETTING_WATER_RINGS_M {
+        for k in 0..n {
+            let a = angle(k);
+            if at(r * a.cos(), r * a.sin()).is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
+            {
+                wu += a.cos() / r;
+                wv += a.sin() / r;
+                weight += 1.0 / r;
+            }
+        }
+    }
+    if weight > 0.0 && wu.hypot(wv) > 0.3 * weight {
+        return Setting {
+            axis_yaw: Some(along(wv.atan2(wu) + std::f64::consts::FRAC_PI_2)),
+            stretch: max_stretch,
+        };
+    }
+    let Some(h0) = at(0.0, 0.0).map(|(x, z)| f64::from(blended_height_m(grid, x, z))) else {
+        return Setting::OPEN;
+    };
+    let r = SETTING_RING_M;
+    let h: Vec<f64> = (0..n)
+        .map(|k| {
+            let a = angle(k);
+            at(r * a.cos(), r * a.sin())
+                .map_or(h0, |(x, z)| f64::from(blended_height_m(grid, x, z)))
+        })
+        .collect();
+    let (mut gu, mut gv) = (0.0, 0.0);
+    for (k, hk) in h.iter().enumerate() {
+        gu += (hk - h0) * angle(k).cos();
+        gv += (hk - h0) * angle(k).sin();
+    }
+    let (gu, gv) = (2.0 * gu / (n as f64 * r), 2.0 * gv / (n as f64 * r));
+    let slope = gu.hypot(gv);
+    let ramp = |x: f64, [lo, hi]: [f64; 2]| ((x - lo) / (hi - lo)).clamp(0.0, 1.0);
+    if slope >= CONTOUR_SLOPE[0] {
+        return Setting {
+            axis_yaw: Some(along(gv.atan2(gu) + std::f64::consts::FRAC_PI_2)),
+            stretch: 1.0 + (max_stretch - 1.0) * ramp(slope, CONTOUR_SLOPE),
+        };
+    }
+    // The relief across each of the half turn's directions: the mean rise to either side.
+    let relief: Vec<f64> = (0..n / 2)
+        .map(|k| ((h[k] + h[k + n / 2]) / 2.0 - h0).abs())
+        .collect();
+    let (level, low) = relief
+        .iter()
+        .enumerate()
+        .min_by(|a, b| a.1.total_cmp(b.1).then(a.0.cmp(&b.0)))
+        .map(|(k, &v)| (k, v))
+        .unwrap_or((0, 0.0));
+    let high = relief.iter().copied().fold(0.0, f64::max);
+    if high - low >= VALLEY_RELIEF_M[0] {
+        return Setting {
+            axis_yaw: Some(along(angle(level))),
+            stretch: 1.0 + (max_stretch - 1.0) * ramp(high - low, VALLEY_RELIEF_M),
+        };
+    }
+    Setting::OPEN
 }
 
 /// The farthest a layout's buildings reach from the site's centre (m): its farthest corner.

@@ -68,10 +68,26 @@ pub const URBAN_MARGIN_M: f64 = 10.0;
 /// ([`layout_radius_m`](crate::settlement::sites::layout_radius_m)).
 pub const SITE_GAP_M: f64 = 40.0;
 /// The farthest any lattice site's buildings reach from its centre (m): a market town at its
-/// most buildings (`lattice_layouts_stay_within_the_max_radius` holds it).
-pub const MAX_LATTICE_RADIUS_M: f64 = 250.0;
+/// most buildings, stretched its most (283 m measured; `lattice_layouts_stay_within_the_max_radius`
+/// holds it).
+pub const MAX_LATTICE_RADIUS_M: f64 = 300.0;
 /// A site whose layout has more than this share of its buildings in drawn water is dropped;
 /// below it, the wet buildings, path stretches and fields are left out.
 pub const MAX_WET_SHARE: f64 = 0.25;
 /// Paths are probed for water this often (m) along their length.
 pub const PATH_PROBE_M: f64 = 8.0;
+
+/// A site's setting ([`super::Setting`]): the rings (m) on which it looks for drawn water, along
+/// whose shore or bank it lines up.
+pub const SETTING_WATER_RINGS_M: [f64; 4] = [40.0, 90.0, 150.0, 230.0];
+/// The ring (m) on which it reads the ground's slope and relief.
+pub const SETTING_RING_M: f64 = 100.0;
+/// The probe directions on each ring.
+pub const SETTING_DIRECTIONS: usize = 16;
+/// The slope at which a site starts to follow the contour, and at which it is fully stretched.
+pub const CONTOUR_SLOPE: [f64; 2] = [0.03, 0.12];
+/// The relief (m, across minus along, over [`SETTING_RING_M`]) at which a site on level ground
+/// starts to line up along a valley or spur, and at which it is fully stretched.
+pub const VALLEY_RELIEF_M: [f64; 2] = [2.0, 10.0];
+/// The most a lattice site of each tier stretches (camp, hamlet, village, market town, town).
+pub const MAX_STRETCH: [f64; 5] = [1.0, 2.0, 2.5, 1.5, 1.5];
