@@ -1,0 +1,244 @@
+# Volcanoes and Landmarks: Scope for the Volcanoes Milestone and M6
+
+> **Status:** scope and rulings, not yet a task-by-task plan. Each milestone gets its full plan
+> (like the M5 plan) when it starts, built from this file. Owner request of 2026-12-03:
+> "We should update M6 to include large human-created features like the Great Wall of China,
+> major dams (e.g. Hoover, 3 Gorges, Aswan, etc.), Stonehenge, the Easter Island heads, Mount
+> Rushmore, etc. ... We should also make sure we add well-known volcanoes before we do M6."
+> Later the same day the owner added the giant Buddha statues, the pyramids and the Sphinx,
+> then every candidate the builder listed (2.3).
+
+**Order** *(builder's call, 2026-12-03)*: M5 → **Volcanoes** → underwater → voxel tier → **M6**
+→ M7 (spec §14). Volcanoes is a milestone of its own, like rivers and lakes was, because it
+changes terrain and hydrology, not culture. It needs only M5 Phase A (the stop catalog and
+captions), so it may start while M5's Phases C and D run if a thread is free.
+
+**Dates in this file** come from general references and are for scoping. Every date and height
+that ships goes into a data file with a cited source, and corrections are logged as for the
+chronology (spec §10). A date marked *(to cite)* is a known estimate or contested, and the
+builder picks the usual scholarly value and records the range.
+
+## Part 1. The Volcanoes milestone
+
+### 1.1 Why terrain alone isn't enough
+
+Present-day terrain is ETOPO 2022 at 60″ (about 1.85 km). At that spacing a stratovolcano such
+as Fuji is a broad bump: its summit is shaved by hundreds of metres, its crater is gone, and
+the region's detail noise gives it mountain ridges instead of a cone's radial gullies. Calderas
+and crater lakes smaller than a few kilometres vanish. And the terrain is the same in every
+recent era, so a volcano born in 1943 stands in 1026, and Mount St. Helens keeps its 1980
+crater in 1926.
+
+### 1.2 What the milestone adds
+
+- **A volcano table** (`data/volcanoes/volcanoes.json`), hand-authored and cited. Each entry
+  holds a Smithsonian Global Volcanism Program (GVP) volcano number, summit position and
+  elevation, form (stratovolcano, shield, caldera, cinder cone, lava dome), base and crater or
+  caldera dimensions, the age the edifice formed, dated **era states** (below), activity, and
+  dated eruptions for captions. Source: GVP *Volcanoes of the World* (free use with citation;
+  the builder confirms the terms), plus a cited paper for each era state.
+- **An edifice stamp** in the region generator. A pure core function reshapes the terrain
+  inside a volcano's base radius to its form's profile, so the summit reaches the table's
+  height at the finest level and the crater or caldera has its real width and depth. It blends
+  into ETOPO at the base, and it is deterministic, so overlapping regions agree (spec §15).
+- **Era states.** A volcano's shape follows the age. Before its edifice formed there's no
+  stamp, and the ground is flattened to its surroundings. Dated collapses and births switch
+  shapes. A stamp may move the coastline only where its entry says so (an island born or
+  destroyed); this is the one exception to the coastline rule (M2 design §5.3) and has its own
+  test.
+- **Volcanic ground.** Stratovolcanoes get radial gully noise instead of ridged mountain noise.
+  Young lava flows and ash slopes read dark and bare, and plants thin on flanks younger than a
+  set age *(call)*. Snow follows the existing climate and elevation rules.
+- **Activity.** Volcanoes that are persistently active at a stop show a steam or ash plume, and
+  documented lava lakes glow in their craters. Activity is a dated property, so a plume shows
+  only at stops where the record has one.
+- **Eruption captions.** Major eruptions become dated events, shown through M5's caption system
+  (D5), for example "Vesuvius · erupted 79 CE, burying Pompeii". Eruptions live in the volcano
+  table, not in the owner's chronology CSV.
+- **Crater and caldera lakes** follow the era states. The present-day lake map holds today's
+  lakes in every modern-terrain era, so a lake whose caldera is younger than a stop (Crater Lake,
+  Pinatubo's lake) is suppressed at that stop.
+
+### 1.3 The volcano list
+
+Included unless the owner strikes them *(builder's list, 2026-12-03)*. Era states that change
+the shape are in the third column.
+
+| Volcano | Where | Era states and eruptions |
+|---|---|---|
+| Fuji | Japan | Current cone (Younger Fuji) from about 17 ka *(to cite)*; Hōei eruption 1707 |
+| Sakurajima | Japan | An island until the 1914 eruption joined it to the Ōsumi Peninsula |
+| Mayon | Philippines | Near-perfect cone; frequent eruptions |
+| Pinatubo | Philippines | 1991 eruption lowered the summit about 260 m and left a caldera lake |
+| Taal | Philippines | Volcano island in a caldera lake |
+| Krakatoa | Indonesia | Most of the island destroyed in 1883; Anak Krakatau rises from 1927, collapses in part in 2018 |
+| Tambora | Indonesia | 1815 eruption; summit from about 4,300 m *(to cite)* to about 2,850 m, 6 km caldera |
+| Merapi | Indonesia | Frequent eruptions |
+| Bromo and the Tengger caldera | Indonesia | Cone inside a sand-sea caldera |
+| Toba | Indonesia | Caldera lake from the eruption about 74 ka |
+| Mauna Loa, Mauna Kea | Hawaii | Shield volcanoes, the largest on Earth |
+| Kīlauea | Hawaii | Lava lake at some stops; 2018 summit collapse |
+| Taupō | New Zealand | Caldera lake; Hatepe eruption about 232 CE *(to cite)* |
+| Ruapehu, Taranaki | New Zealand | Taranaki is a near-perfect cone |
+| Tarawera | New Zealand | 1886 eruption destroyed the Pink and White Terraces |
+| Hunga Tonga–Hunga Haʻapai | Tonga | Islands joined in 2015, mostly destroyed in 2022 |
+| Mount St. Helens | USA | 1980 eruption; summit from 2,950 m to 2,549 m, horseshoe crater |
+| Rainier, Shasta, Hood | USA | Glaciated stratovolcanoes |
+| Crater Lake (Mount Mazama) | USA | Peak of about 3,700 m *(to cite)* until about 5700 BCE, then the caldera and lake |
+| Yellowstone | USA | Caldera from about 631 ka |
+| Popocatépetl, Pico de Orizaba | Mexico | Popocatépetl has a plume at recent stops |
+| Parícutin | Mexico | Born in a cornfield in 1943; 424 m cone by 1952 |
+| Cotopaxi, Chimborazo | Ecuador | Chimborazo's summit is the point farthest from Earth's centre |
+| Ojos del Salado | Chile and Argentina | The highest volcano, about 6,890 m |
+| Villarrica | Chile | Lava lake at recent stops |
+| Mount Pelée | Martinique | 1902 eruption destroyed Saint-Pierre |
+| Soufrière Hills | Montserrat | Eruptions from 1995 buried Plymouth |
+| Vesuvius | Italy | 79 CE eruption buried Pompeii and Herculaneum |
+| Etna | Italy | Persistently active; summit height varies by stop |
+| Stromboli | Italy | Constant small eruptions |
+| Santorini (Thera) | Greece | Minoan eruption about 1600 BCE *(to cite; contested)* reshaped the caldera; the Kameni islands grow from 197 BCE to 1950 |
+| Hekla, Eyjafjallajökull | Iceland | Eyjafjallajökull's 2010 ash cloud |
+| Surtsey | Iceland | Born from the sea, 1963–1967 |
+| Teide | Canary Islands | Cone inside the Las Cañadas caldera |
+| Kilimanjaro | Tanzania | Shrinking ice cap |
+| Ol Doinyo Lengai | Tanzania | Carbonatite lava that dries white |
+| Nyiragongo | DR Congo | Lava lake |
+| Erta Ale | Ethiopia | Lava lake |
+| Mount Cameroon | Cameroon | Frequent eruptions |
+| Ararat, Damavand, Elbrus | Turkey, Iran, Russia | Large dormant stratovolcanoes |
+| Klyuchevskaya Sopka | Kamchatka | Frequent eruptions |
+| Erebus | Antarctica | Lava lake |
+
+### 1.4 Rulings
+
+- **No new stops** *(owner, 2026-12-03)*: eruptions and shape changes after 1926 (Parícutin,
+  Surtsey, St. Helens, Pinatubo, Hunga Tonga) fall between the 100-year snapshot and the
+  present, so they show at the present only, and the 1926 stop shows the shape before them.
+- **Builder's call:** plumes and glow are drawn only near the volcano at region scale, not on
+  the globe.
+
+### 1.5 Checks
+
+- Every volcano's summit is within a set tolerance of its table height at the finest level,
+  and its crater is present *(tolerance a call)*.
+- **Flying into craters** *(owner question, 2026-12-03)*: the fly can descend from above into
+  a crater or caldera and down to its floor or lake, with no invisible lid. A low-flight bench
+  path drops into Fuji's summit crater and skims Crater Lake. The ground stays a height field,
+  so there is no way inside the mountain; that needs the voxel tier with carving.
+- Era states switch at the right stops: Parícutin absent in 1926 and present today; St. Helens
+  whole in 1926 and open today; Crater Lake absent before 5700 BCE.
+- Overlapping regions agree on a stamped volcano bit for bit.
+- The region, low-flight and journey benches hold their gates. Fuji, Etna and Kīlauea join
+  the capture set for the owner's playtest.
+
+## Part 2. Landmarks in M6
+
+M6 becomes **chosen sites and landmarks**. A landmark is a large human-made feature in a natural
+world: it is part of the region's close-up detail, like a settlement (spec §12.1), not a street
+world. A landmark inside a chosen site is placed by that site's layout instead.
+
+### 2.1 How landmarks work
+
+- **A landmark table** (`data/landmarks/landmarks.json`), hand-authored and cited. Each entry
+  holds a location (a point, a footprint or a line), a kind (monument, statue, carving, wall,
+  dam, earthwork, canal), dated **stages** (begun, completed, altered, ruined, destroyed, moved,
+  restored) and a caption.
+- **The era rule** (spec §12.1) holds: a landmark shows at a stop only in the stage it was in at
+  that date. Where the record dates sections (the Great Wall's dynasties), each section follows
+  its own dates.
+- **Ground:** footprints are graded and reserved, so plants skip them. Carvings (Mount Rushmore,
+  the Leshan Buddha, the Bamiyan niches) are cut into the terrain rather than placed on it.
+- **Dams make reservoirs**, every large one worldwide (2.4). A dam's reservoir becomes a lake at
+  its normal pool level from its filling date. Today's lake map drops reservoirs on purpose (it
+  checks that Lake Volta is absent), so the reservoirs come from a separate cited source, GRanD,
+  the Global Reservoir and Dam database (the builder confirms its licence, believed CC BY 4.0).
+  Flow through a reservoir is unchanged in M6, and the river reality checks keep natural flows
+  *(call)*.
+- **Meshes:** geometric landmarks (pyramids, walls, dams, stone circles, ahu platforms,
+  earthworks) are generated in code with generated textures, like the settlement kits (O16).
+  Sculpted figures (the Sphinx, the Buddhas, the moai, the Rushmore faces) come from scans (2.4).
+- **Range:** large landmarks (the Great Wall, dams and reservoirs, the pyramids) have a far tier
+  visible from region heights, within the settlement draw budgets.
+- **Collision:** the fly bounces off landmarks as off buildings, sharing `MAX_OBSTACLES`.
+- **Captions:** approaching a landmark fades in a caption in the M5 style, for example "Great
+  Pyramid of Khufu · built around 2560 BCE".
+
+### 2.2 The owner's list
+
+| Landmark | Stages to show |
+|---|---|
+| Great Pyramids of Giza | Khufu about 2560 BCE, Khafre about 2530 BCE, Menkaure about 2510 BCE *(to cite)*. Smooth white casing until it was stripped after the 1303 earthquake; stepped core after |
+| Great Sphinx of Giza | About 2500 BCE, under Khafre. Buried to the shoulders in sand at many stops; dug out in 1817 and fully in 1925–1936 *(to cite)* |
+| Great Wall of China | Early walls from the 7th century BCE; Qin walls 221–206 BCE; Han extensions; the Ming wall 1368–1644, in brick from the 16th century. Rammed earth before the Ming, masonry with watchtowers after |
+| Stonehenge | Ditch and bank about 3000 BCE; sarsen circle about 2500 BCE; bluestone rearrangements to about 1600 BCE; ruined later; some stones re-erected 1901–1964 |
+| Easter Island moai | Carved about 1250–1500 CE *(to cite)*; standing on their ahu at the 1526 stop; all toppled by about 1868, so fallen in 1926; partly re-erected from 1960 (Ahu Tongariki 1992–1996) |
+| Mount Rushmore | Carved 1927–1941 |
+| Leshan Giant Buddha | Carved 713–803 CE, 71 m |
+| Buddhas of Bamiyan | About 570 and 618 CE *(to cite)*; destroyed in March 2001, so only the empty niches show today |
+| Hoover Dam and Lake Mead | Built 1931–1936; the lake full by about 1941 |
+| Aswan dams and Lake Nasser | Low Dam 1902, raised 1912 and 1933; High Dam 1960–1970; Lake Nasser filled about 1964–1976 |
+| Three Gorges Dam | Built 1994–2006; reservoir at full level from 2010 |
+
+### 2.3 Added by the owner from the builder's list
+
+The owner added every one of these on 2026-12-03 ("Let's include all the monuments, statues,
+waterworks, bridges, canals, etc. that you suggested in M6"). They follow the same rules as
+2.2. Where one stands in a chosen site (Göbekli Tepe, Teotihuacán, Cahokia, the present-day
+city), that site's layout places it.
+
+**Ancient and medieval monuments:** Göbekli Tepe's enclosures (about 9500 BCE; already a city
+candidate), Carnac stones (about 4500 BCE), Newgrange (about 3200 BCE), Silbury Hill (about
+2400 BCE), the Step Pyramid of Djoser (about 2670 BCE), the Ziggurat of Ur (about 2100 BCE),
+Karnak (from about 2000 BCE), Abu Simbel (about 1264 BCE; moved uphill 1964–1968 for Lake
+Nasser), the Parthenon (432 BCE; ruined by an explosion in 1687), the mound of Qin Shi Huang's
+tomb (about 208 BCE), Petra's Treasury (1st century CE), the Colosseum (80 CE), Hadrian's Wall
+(122–128 CE), the Pantheon (about 125 CE), Teotihuacán's Pyramid of the Sun (about 200 CE;
+already a city candidate), Hagia Sophia (537 CE), Tikal's temples (8th century CE), Borobudur
+(about 825 CE), Chichén Itzá's El Castillo (9th–12th centuries CE), Angkor Wat (1113–1150 CE),
+Great Zimbabwe (about 1100–1450 CE), the Forbidden City (1406–1420), Machu Picchu (about
+1450 CE), the Taj Mahal (1632–1653).
+
+**Other giant statues:** the Great Buddha of Nara (752 CE), the Great Buddha of Kamakura
+(1252), the Statue of Liberty (1886), Christ the Redeemer (1931), the Spring Temple Buddha
+(2008) and the Statue of Unity (2018, the tallest statue).
+
+**Earthworks and geoglyphs** (made to be seen from above, so they suit a flyer): the Nazca lines
+(about 500 BCE–500 CE), the Uffington White Horse (late Bronze Age), Serpent Mound (date
+contested), Cahokia's Monks Mound (about 900–1200 CE; Cahokia is already a city candidate).
+
+**Canals, dams and reclaimed land:** the Grand Canal of China, which the owner singled out as
+one to be sure of, in stages: its first section, the Hangou, dug by the state of Wu in 486 BCE;
+the Sui dynasty's canals joining it into one system, 605–610 CE; the Yuan route north to
+Beijing, finished in 1293 *(to cite)*. Then the Suez Canal (1869), the Panama Canal and Gatun
+Lake (1913–1914), the Afsluitdijk and the IJsselmeer (1932), the Flevoland polders (1942–1968),
+the Delta Works (1950–1997), Grand Coulee (1942), Kariba (1959), Akosombo and Lake Volta (1965),
+Glen Canyon and Lake Powell (1966), Tarbela on the Indus (1976, near M5's slice), Itaipu (1984),
+the Grand Ethiopian Renaissance Dam (2025).
+
+**Modern structures:** the Eiffel Tower (1889), the Golden Gate Bridge (1937), the Sydney Opera
+House (1973), the Burj Khalifa (2010), Palm Jumeirah (2001–2006), and the Bingham Canyon Mine
+(open pit from 1906). Several of these stand in cities, so they may belong to the present-day
+chosen city instead; either way they're in M6.
+
+**Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
+It is not on the list, because the owner ruled out new stops (2.4).
+
+### 2.4 Rulings
+
+- **No new stops** *(owner, 2026-12-03)*. At region level the slider snaps to stops, and the
+  last century has only two: the present and 100 years ago (1926). So Hoover, Rushmore, the
+  High Dam, Three Gorges and most dams show only at the present, and a stage that falls wholly
+  between two stops shows at neither. The table still records every dated stage, so stops can be
+  added later without new data.
+- **Every large reservoir** *(owner, 2026-12-03)*: all GRanD reservoirs above a size threshold
+  of about 100 km² *(call)* appear from their filling dates, not only those behind the listed
+  dams, so the present shows the Volga cascade, Lake Volta and Kariba. With no new stops, a
+  reservoir filled after 1926 shows at the present only. The listed dams also get modelled dam
+  walls; other reservoirs get a plain generated wall.
+- **Sculpted figures from scans** *(owner, 2026-12-03)*: the Sphinx, the Buddhas, the moai and
+  the Rushmore faces use openly licensed scans (CC0 or CC BY), simplified with offline LODs and
+  credited, where one exists; otherwise a figure generated in code stands in. No-derivatives
+  scans are not used, since simplifying one makes a derivative.
+- **Builder check, the Great Wall's path:** OpenStreetMap is the likely source (ODbL: credited,
+  and the derived path file shared under the same licence). The builder confirms this fits the
+  release terms.
