@@ -24,8 +24,9 @@
 //!   applied after each, so a long boosted step follows the terrain instead of tunnelling
 //!   through a ridge, and a low one never steps over a thin trunk.
 //! - **Obstacles: bounce, or slide** (M4 design §5.5, §8 A6). After each substep the fly (a
-//!   [`FLY_RADIUS_M`] sphere) is pushed out of every trunk ([`Obstacle::Capsule`], horizontally)
-//!   and boulder ([`Obstacle::Sphere`]) it is in, along the contact normal, and its motion into
+//!   [`FLY_RADIUS_M`] sphere) is pushed out of every trunk ([`Obstacle::Capsule`], horizontally),
+//!   boulder ([`Obstacle::Sphere`]), building and hull ([`Obstacle::OrientedBox`], M5 Task 11)
+//!   it is in, along the contact normal, and its motion into
 //!   the obstacle is removed for the rest of the step: it slides. Faster than [`BOUNCE_MIN_MPS`]
 //!   into it, and with no bounce in the last [`BOUNCE_COOLDOWN_S`], it also bounces: a velocity
 //!   of [`BOUNCE_RESTITUTION`] times the speed in, along the normal, held in
@@ -36,7 +37,7 @@
 //!   reported ([`fly_step_reporting`]) and the shell
 //!   sends it as [`FlyBumped`]. A substep the push-outs cannot resolve (wedged between two
 //!   obstacles) is undone, so the fly never ends inside one. Contacts never turn the fly. The
-//!   obstacles are the drawn trunks and boulders near it, [`NearObstacles`].
+//!   obstacles are the drawn trunks, boulders, buildings and hulls near it, [`NearObstacles`].
 //! - **A soft ceiling** at [`CAMERA_CEILING_M`], the region's cloud base: climbing slows over
 //!   the last [`CEILING_EASE_M`] (to no less than [`CEILING_MIN_EASE`] of its speed) and stops
 //!   at the ceiling.
@@ -227,11 +228,13 @@ impl FlyState {
     }
 }
 
-/// What the fly bounced off: a trunk ([`Obstacle::Capsule`]) or a boulder ([`Obstacle::Sphere`]).
+/// What the fly bounced off: a trunk ([`Obstacle::Capsule`]), a boulder ([`Obstacle::Sphere`]),
+/// or a building or hull ([`Obstacle::OrientedBox`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum BumpSurface {
     Wood,
     Rock,
+    Wall,
 }
 
 /// The fly bounced off an obstacle (a domain event, sent once per bounce, for the sound
@@ -352,10 +355,11 @@ fn step_fly(
     let before = fly.pos_m;
     let (next, bump) = fly_step_reporting(*fly, input, ground, obstacles);
     if let Some(bump) = bump {
-        // Stop a latched cruise within 30 degrees of directly into the bark.
-        // A glancing impact still carries the fly along the trunk.
+        // Stop a latched cruise within 30 degrees of directly into the bark or a wall.
+        // A glancing impact still carries the fly along the trunk or the wall.
         let cruise = throttles.cruise();
-        if bump.surface == BumpSurface::Wood && cruise != 0.0 {
+        let stops = matches!(bump.surface, BumpSurface::Wood | BumpSurface::Wall);
+        if stops && cruise != 0.0 {
             let heading = Quat::from_rotation_y(next.yaw) * Vec3::NEG_Z * cruise.signum();
             if -heading.dot(bump.normal) >= 30f32.to_radians().cos() {
                 throttles.stop_cruise();

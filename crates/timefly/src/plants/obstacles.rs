@@ -1,6 +1,7 @@
 //! What the fly collides with low down (M4 design §5.5, plan Task 11): [`NearObstacles`], the
 //! trunks and boulders drawn near it, gathered from the placed plant tiles
-//! ([`crate::plants::tiles`]) and the region's rapids rocks ([`crate::boulders`]).
+//! ([`crate::plants::tiles`]) and the region's rapids rocks ([`crate::boulders`]), and the
+//! buildings and hulls drawn near it ([`BoxObstacles`], M5 Task 11), as boxes.
 //!
 //! **Only what is drawn and placed.** A tile still being placed, or placed but hidden (no
 //! longer needed, waiting in the cache), contributes nothing; nor does a plant past its class's
@@ -19,8 +20,10 @@
 //!
 //! **Rebuilt** when the fly has moved [`OBSTACLE_REBUILD_M`] since the last build or the tiles
 //! near it (or the region's rocks) change, keeping those within [`OBSTACLE_REACH_M`] of the fly,
-//! nearest first, at most [`MAX_OBSTACLES`]. Rebuilt within 5 m, a list out to 50 m holds every
-//! obstacle within 45 m of the fly, far more than a step reaches.
+//! nearest first, at most [`MAX_OBSTACLES`] across every kind. A trunk or boulder is as far as
+//! its centre, a box as its footprint's nearest point (a long wall's middle may be far while its
+//! end is beside the fly). Rebuilt within 5 m, a list out to 50 m holds every obstacle within
+//! 45 m of the fly, far more than a step reaches.
 
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
@@ -45,9 +48,15 @@ pub const OBSTACLE_REBUILD_M: f64 = 5.0;
 /// A boulder's collision sphere, as a share of its drawn radius (module docs).
 pub const BOULDER_COLLIDER_SHARE: f32 = 1.15;
 
-/// The trunks and boulders near the fly (module docs), nearest first.
+/// The trunks, boulders, buildings and hulls near the fly (module docs), nearest first.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
+
+/// The drawn buildings and hulls of the region, as [`Obstacle::OrientedBox`]es (region-local),
+/// for [`NearObstacles`] to take the nearest of. The settlement and boat drawing replace the
+/// whole list when what they draw changes; the list is compared by pointer.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct BoxObstacles(pub Arc<Vec<Obstacle>>);
 
 /// When [`NearObstacles`] was last built: where the fly was and what the tiles near it were.
 #[derive(Resource, Clone, Debug, Default)]
@@ -112,12 +121,13 @@ fn tile_near(tile: &PlacedTile, at: DVec2) -> bool {
 }
 
 /// The obstacles within [`OBSTACLE_REACH_M`] of `fly` (along the ground) among the shown
-/// tiles of `tiles` (under each class's cap distance `cap_m`) and the rapids `rocks`, nearest
-/// first, at most [`MAX_OBSTACLES`].
+/// tiles of `tiles` (under each class's cap distance `cap_m`), the rapids `rocks` and the
+/// buildings and hulls `boxes`, nearest first, at most [`MAX_OBSTACLES`].
 pub fn near_obstacles<'a>(
     tiles: impl Iterator<Item = &'a PlacedTile>,
     cap_m: impl Fn(SizeClass) -> f32,
     rocks: &[ScatterInstance],
+    boxes: &[Obstacle],
     fly: DVec3,
 ) -> Vec<Obstacle> {
     let at = fly.xz();
@@ -141,22 +151,30 @@ pub fn near_obstacles<'a>(
             found.push((d, o));
         }
     }
+    for o in boxes {
+        let d = o.ground_distance_m(at);
+        if d <= OBSTACLE_REACH_M {
+            found.push((d, *o));
+        }
+    }
     found.sort_by(|a, b| a.0.total_cmp(&b.0));
     found.truncate(MAX_OBSTACLES);
     found.into_iter().map(|(_, o)| o).collect()
 }
 
 /// What the tiles near `at` are: each shown tile within reach's key and placement order, the
-/// grid, and the rapids' rocks (by pointer).
+/// grid, the rapids' rocks and the boxes (by pointer).
 fn fingerprint<'a>(
     tiles: impl Iterator<Item = &'a PlacedTile>,
     grid: Option<*const ()>,
     rocks: Option<*const ()>,
+    boxes: Option<*const ()>,
     at: DVec2,
 ) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     grid.hash(&mut h);
     rocks.hash(&mut h);
+    boxes.hash(&mut h);
     let mut near: Vec<(u64, i64, i64, u8)> = tiles
         .filter(|t| t.shown && tile_near(t, at))
         .map(|t| (t.order, t.key.ix, t.key.iz, t.key.class as u8))
@@ -172,6 +190,7 @@ fn update_near_obstacles(
     fly: Option<Res<FlyState>>,
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
+    boxes: Option<Res<BoxObstacles>>,
     mut build: ResMut<ObstacleBuild>,
     mut near: ResMut<NearObstacles>,
 ) {
@@ -184,10 +203,12 @@ fn update_near_obstacles(
     };
     let p = fly.pos_m;
     let rock_set: &[ScatterInstance] = rocks.as_deref().map_or(&[], |r| &r.rocks);
+    let box_set: &[Obstacle] = boxes.as_deref().map_or(&[], |b| &b.0);
     let print = fingerprint(
         tiles.placed(),
         tiles.grid().map(|g| Arc::as_ptr(g).cast::<()>()),
         rocks.as_deref().map(|r| Arc::as_ptr(&r.rocks).cast::<()>()),
+        boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
         p.xz(),
     );
     let moved = build
@@ -196,7 +217,7 @@ fn update_near_obstacles(
     if !moved && print == build.fingerprint {
         return;
     }
-    let list = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, p);
+    let list = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
     if near.0 != list {
         near.0 = list;
     }
@@ -214,6 +235,7 @@ pub struct ObstacleSystems;
 /// [`NearObstacles`] and its system: in `Update`, before the fly steps.
 pub fn add_obstacle_systems(app: &mut App) {
     app.init_resource::<NearObstacles>()
+        .init_resource::<BoxObstacles>()
         .init_resource::<ObstacleBuild>()
         .configure_sets(
             Update,
@@ -317,15 +339,15 @@ mod tests {
             yaw: 0.0,
             tag: 0,
         };
-        let all = near_obstacles([&shown].into_iter(), |_| f32::INFINITY, &[rock], fly);
+        let all = near_obstacles([&shown].into_iter(), |_| f32::INFINITY, &[rock], &[], fly);
         // The rock (2 m), the trunks at 3 and 30 m; not the fern nor the tree 70 m off.
         assert_eq!(all.len(), 3, "{all:?}");
         assert!(matches!(all[0], Obstacle::Sphere { .. }));
         assert_eq!(all[1].xz(), DVec2::new(3.0, 0.0));
         // A hidden tile (cached, not drawn) gives none.
-        assert!(near_obstacles([&hidden].into_iter(), |_| f32::INFINITY, &[], fly).is_empty());
+        assert!(near_obstacles([&hidden].into_iter(), |_| f32::INFINITY, &[], &[], fly).is_empty());
         // Nor does a tree past its class's cap distance.
-        let capped = near_obstacles([&shown].into_iter(), |_| 10.0, &[], fly);
+        let capped = near_obstacles([&shown].into_iter(), |_| 10.0, &[], &[], fly);
         assert_eq!(capped.len(), 1, "{capped:?}");
     }
 
@@ -339,7 +361,7 @@ mod tests {
             })
             .collect();
         let t = tile(SizeClass::Tree, trees, true);
-        let list = near_obstacles([&t].into_iter(), |_| f32::INFINITY, &[], DVec3::ZERO);
+        let list = near_obstacles([&t].into_iter(), |_| f32::INFINITY, &[], &[], DVec3::ZERO);
         assert_eq!(list.len(), MAX_OBSTACLES);
         let d: Vec<f64> = list.iter().map(|o| o.xz().length()).collect();
         assert!(d.windows(2).all(|w| w[0] <= w[1]), "nearest first");
@@ -348,5 +370,62 @@ mod tests {
             "the nearest kept: {}",
             d[MAX_OBSTACLES - 1]
         );
+    }
+
+    /// M5 Task 11: trunks, boulders and boxes share one list, nearest first by footprint, at most
+    /// [`MAX_OBSTACLES`].
+    #[test]
+    fn the_list_keeps_the_nearest_across_trunks_boulders_and_boxes() {
+        let wall = |x: f64, z: f64, half_x: f32| Obstacle::OrientedBox {
+            centre_m: DVec3::new(x, 13.0, z),
+            half_m: Vec3::new(half_x, 3.0, 0.5),
+            yaw: 0.0,
+        };
+        let trees: Vec<Plant> = (0..400)
+            .map(|k| {
+                let a = k as f64 * 2.399;
+                let r = 1.0 + 48.0 * (k as f64 / 400.0).sqrt();
+                plant(PlantKind::BroadleafTree, r * a.cos(), r * a.sin(), 15.0)
+            })
+            .collect();
+        let rocks: Vec<ScatterInstance> = (0..200)
+            .map(|k| ScatterInstance {
+                translation: Vec3::new(2.0 + 0.24 * k as f32, 10.0, -3.0),
+                scale: 0.4,
+                yaw: 0.0,
+                tag: 0,
+            })
+            .collect();
+        // A long wall whose middle is 45 m off but whose end reaches the fly's side, many short
+        // ones, and one beyond reach.
+        let mut boxes = vec![wall(45.0, 1.0, 45.5), wall(60.0, 60.0, 2.0)];
+        boxes.extend((0..300).map(|k| wall(-5.0 - 0.15 * k as f64, 8.0, 1.0)));
+        let t = tile(SizeClass::Tree, trees, true);
+        let fly = DVec3::new(0.0, 12.0, 0.0);
+        let list = near_obstacles([&t].into_iter(), |_| f32::INFINITY, &rocks, &boxes, fly);
+        assert_eq!(list.len(), MAX_OBSTACLES);
+        let d: Vec<f64> = list.iter().map(|o| o.ground_distance_m(fly.xz())).collect();
+        assert!(d.windows(2).all(|w| w[0] <= w[1]), "nearest first");
+        // The long wall's footprint passes 0.5 m from the fly: among the nearest.
+        assert_eq!(list[0], boxes[0]);
+        // Every kind is kept, and nothing beyond reach.
+        assert!(list.iter().any(|o| matches!(o, Obstacle::Capsule { .. })));
+        assert!(list.iter().any(|o| matches!(o, Obstacle::Sphere { .. })));
+        assert!(
+            list.iter()
+                .filter(|o| matches!(o, Obstacle::OrientedBox { .. }))
+                .count()
+                > 100
+        );
+        assert!(!list.contains(&boxes[1]));
+        // The cap mattered: more than it lay within reach, and every box left out is no nearer
+        // than the farthest kept.
+        let within = boxes
+            .iter()
+            .filter(|b| b.ground_distance_m(fly.xz()) <= OBSTACLE_REACH_M);
+        assert!(400 + 200 + within.clone().count() > MAX_OBSTACLES);
+        for b in within.filter(|b| !list.contains(b)) {
+            assert!(b.ground_distance_m(fly.xz()) >= d[MAX_OBSTACLES - 1]);
+        }
     }
 }

@@ -650,6 +650,7 @@ fn a_fast_descent_onto_a_boulder_or_trunk_never_tunnels() {
                     assert!(bumps <= 1, "{o:?} at {dt} s: {bumps} bounces");
                     assert!(axis_m(&o, s.pos_m) >= 0.35 - 1e-6, "{}", s.pos_m);
                 }
+                Obstacle::OrientedBox { .. } => unreachable!("no boxes here"),
             }
         }
     }
@@ -739,6 +740,155 @@ fn low_substeps_never_tunnel_through_a_thin_trunk() {
     assert!(axis_m(&t, next.pos_m) >= 0.15 - 1e-4, "{}", next.pos_m);
 }
 
+/// M5 Task 11: a wall (a building's side) 10 m wide and 10 m tall whose face stands at
+/// `z = face_z`, facing +z, turned `yaw` about the face's middle.
+fn wall(face_z: f64, half_thick: f32) -> Obstacle {
+    Obstacle::OrientedBox {
+        centre_m: DVec3::new(0.0, 5.0, face_z - f64::from(half_thick)),
+        half_m: Vec3::new(5.0, 5.0, half_thick),
+        yaw: 0.0,
+    }
+}
+
+/// M5 Task 11 (A6): flying straight into a building's wall stops the fly on its face, with
+/// one bounce off it reported as a wall, and holding forward keeps it there.
+#[test]
+fn flying_into_a_wall_stops_on_its_face_and_bounces() {
+    let w = wall(-1.0, 2.0);
+    let mut s = low(0.0, 0.0, 0.0);
+    let mut bumps = Vec::new();
+    for frame in 0..240 {
+        let (next, bump) = fly_step_reporting(s, forward(1.0), flat(0.0), &[w]);
+        s = next;
+        assert!(!w.holds(s.pos_m, R), "frame {frame}: inside at {}", s.pos_m);
+        assert!(
+            s.pos_m.z >= -1.0 + R - 1e-6,
+            "frame {frame}: past the face at {}",
+            s.pos_m
+        );
+        bumps.extend(bump);
+    }
+    assert_eq!(bumps.len(), 1, "{bumps:?}");
+    assert_eq!(bumps[0].surface, BumpSurface::Wall);
+    assert!((bumps[0].speed_mps - 2.0).abs() < 0.05, "{bumps:?}");
+    assert!(bumps[0].normal.dot(Vec3::Z) > 0.999, "{bumps:?}");
+    // Held against the face.
+    assert!((s.pos_m.z - (-1.0 + R)).abs() < 0.02, "{}", s.pos_m);
+    assert_eq!(s.yaw, 0.0, "a contact never turns the fly");
+}
+
+/// M5 Task 11: a wall met at 30 degrees to its face slides the fly along it at the share of
+/// its speed along the face.
+#[test]
+fn a_wall_met_at_an_angle_slides_along() {
+    let w = wall(-0.5, 2.0);
+    let yaw = 30f32.to_radians();
+    let mut s = low(0.0, 0.0, yaw);
+    let mut along = Vec::new();
+    for frame in 0..240 {
+        let prev = s.pos_m;
+        s = super::fly_step(s, forward(0.3 / fly_speed(2.0)), flat(0.0), &[w]);
+        assert!(!w.holds(s.pos_m, R), "frame {frame}: inside");
+        if s.pos_m.z < -0.5 + R + 1e-3 {
+            along.push((prev.x - s.pos_m.x) / f64::from(DT));
+        }
+    }
+    assert!(
+        along.len() > 30,
+        "the fixture slides along the wall: {along:?}"
+    );
+    // 0.3 m/s at 30 degrees: 0.15 m/s along the face (slow enough not to bounce).
+    for v in &along[1..] {
+        assert!((v - 0.15).abs() < 0.01, "slid at {v} m/s: {along:?}");
+    }
+}
+
+/// M5 Task 11: boosted at 19 m above the ground (61 m/s) at a 30 cm wall, in one 0.1 s step
+/// and over many: the low substeps ([`LOW_SUBSTEP_M`]) never carry the fly through it.
+#[test]
+fn low_substeps_never_tunnel_through_a_wall_at_60_mps() {
+    let mut w = wall(-3.0, 0.15);
+    if let Obstacle::OrientedBox {
+        half_m, centre_m, ..
+    } = &mut w
+    {
+        half_m.y = 25.0;
+        centre_m.y = 25.0;
+    }
+    let mut s = FlyState {
+        pos_m: DVec3::new(0.0, 19.0, 0.0),
+        ..low(0.0, 0.0, 0.0)
+    };
+    let step = input(Vec3::new(0.0, 0.0, -4.0), 0.1);
+    assert!(fly_wish(&s, &step, &flat(0.0)).velocity.length() > 60.0);
+    for frame in 0..30 {
+        s = super::fly_step(s, step, flat(0.0), &[w]);
+        assert!(
+            s.pos_m.z >= -3.0 + R - 1e-6,
+            "frame {frame}: through to {}",
+            s.pos_m
+        );
+        assert!(!w.holds(s.pos_m, R));
+    }
+}
+
+/// M5 Task 11: [`the_fly_never_ends_inside_an_obstacle`] among buildings (boxes of every size
+/// and turn) and a few trunks.
+#[test]
+fn the_fly_never_ends_inside_a_building() {
+    use proptest::test_runner::{Config, TestRunner};
+    let strategy = (
+        (-3.0f64..3.0, -3.0f64..3.0, 0.0f64..3.0, -4.0f32..4.0),
+        prop::collection::vec(
+            (-5.0f64..5.0, -5.0f64..5.0, 2.0f32..30.0, 0.05f32..1.5),
+            0..4,
+        ),
+        prop::collection::vec(
+            (
+                -8.0f64..8.0,
+                -8.0f64..8.0,
+                (0.15f32..6.0, 1.0f32..6.0, 0.15f32..6.0),
+                -3.2f32..3.2,
+            ),
+            1..8,
+        ),
+        prop::collection::vec(
+            (
+                (-1.0f32..1.0, -0.6f32..0.3, -1.0f32..0.2),
+                -1.0f32..1.0,
+                0.0f32..=0.12,
+                any::<bool>(),
+                prop_oneof![49 => Just(0.0f32), 1 => -200.0f32..200.0],
+            ),
+            1..120,
+        ),
+    );
+    let touching = std::sync::atomic::AtomicUsize::new(0);
+    let bounced = std::sync::atomic::AtomicUsize::new(0);
+    let mut runner = TestRunner::new(Config {
+        source_file: Some(file!()),
+        ..Config::with_cases(300)
+    });
+    runner
+        .run(&strategy, |(terrain, trunks, boxes, steps)| {
+            let (n, b) = obstacle_case(terrain, trunks, vec![], boxes, steps)?;
+            touching.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
+            bounced.fetch_add(b, std::sync::atomic::Ordering::Relaxed);
+            Ok(())
+        })
+        .unwrap();
+    let (touching, bounced) = (touching.into_inner(), bounced.into_inner());
+    println!("{touching} steps ended touching an obstacle; {bounced} bounced");
+    assert!(
+        bounced > 50,
+        "only {bounced} bounces: the bounce rules are vacuous"
+    );
+    assert!(
+        touching > 500,
+        "only {touching} contacts: the property is vacuous"
+    );
+}
+
 #[test]
 fn a_fly_left_alone_after_a_bounce_settles() {
     let t = trunk(0.0, -1.0, 0.2);
@@ -806,6 +956,7 @@ fn obstacle_case(
     (a, b, above, yaw): (f64, f64, f64, f32),
     trunks: Vec<(f64, f64, f32, f32)>,
     rocks: Vec<(f64, f64, f32, f64)>,
+    boxes: Vec<(f64, f64, (f32, f32, f32), f32)>,
     steps: Vec<((f32, f32, f32), f32, f32, bool, f32)>,
 ) -> Result<(usize, usize), TestCaseError> {
     let ground = hills(a, b);
@@ -821,6 +972,14 @@ fn obstacle_case(
         obstacles.push(Obstacle::Sphere {
             centre_m: DVec3::new(dx, ground(dx, dz) + f64::from(radius) * sink, dz),
             radius_m: radius,
+        });
+    }
+    // Buildings: boxes sunk half a metre into the ground at their centre.
+    for (dx, dz, (hx, hy, hz), yaw) in boxes {
+        obstacles.push(Obstacle::OrientedBox {
+            centre_m: DVec3::new(dx, ground(dx, dz) + f64::from(hy) - 0.5, dz),
+            half_m: Vec3::new(hx, hy, hz),
+            yaw,
         });
     }
     let start = DVec3::new(0.0, ground(0.0, 0.0) + CLEARANCE + above, 0.0);
@@ -941,6 +1100,7 @@ fn wedged_between_two_boulders_the_step_is_undone() {
             (0.0, 0.798836339664461, 1.9194275, -0.45021643758923735),
             (0.0, 2.1533625677820343, 1.8928336, 0.0),
         ],
+        vec![],
         vec![
             ((0.0, 0.0, -0.6797439), 0.0, 0.08276266, true, 0.0),
             ((0.13866763, 0.0, -0.3362775), 0.0, 0.1050667, true, 0.0),
@@ -991,7 +1151,7 @@ fn the_fly_never_ends_inside_an_obstacle() {
     });
     runner
         .run(&strategy, |(terrain, trunks, rocks, steps)| {
-            let (n, b) = obstacle_case(terrain, trunks, rocks, steps)?;
+            let (n, b) = obstacle_case(terrain, trunks, rocks, vec![], steps)?;
             touching.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
             bounced.fetch_add(b, std::sync::atomic::Ordering::Relaxed);
             Ok(())
@@ -1049,7 +1209,7 @@ fn a_scroll_burst_never_puts_the_fly_inside_an_obstacle() {
     });
     runner
         .run(&strategy, |(terrain, trunks, rocks, steps)| {
-            let (n, _) = obstacle_case(terrain, trunks, rocks, steps)?;
+            let (n, _) = obstacle_case(terrain, trunks, rocks, vec![], steps)?;
             touching.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
             Ok(())
         })
@@ -2711,6 +2871,55 @@ mod chase {
         assert_eq!(rock.len(), 1, "{rock:?}");
         assert_eq!(rock[0].surface, BumpSurface::Rock);
         assert!((rock[0].speed_mps - 2.0).abs() < 0.05, "{rock:?}");
+        let wall = bumps_into(Obstacle::OrientedBox {
+            centre_m: DVec3::new(0.0, 4.0, -3.0),
+            half_m: Vec3::new(4.0, 4.0, 1.0),
+            yaw: 0.3,
+        });
+        assert_eq!(wall.len(), 1, "{wall:?}");
+        assert_eq!(wall[0].surface, BumpSurface::Wall);
+    }
+
+    /// M5 Task 11: a building's wall between the fly and where the camera wants to be: the
+    /// arm stops short of it, so the eye stays on the fly's side.
+    #[test]
+    fn the_chase_arm_stops_short_of_a_wall() {
+        use timefly_core::flight::obstacles::sweep_share;
+        let grid = grid(|_, _| 0.0);
+        let state = skimming();
+        let mut app = app(&grid, state);
+        for _ in 0..5 {
+            app.update();
+        }
+        let free = camera(&mut app).translation.as_dvec3();
+        let fly = state.pos_m;
+        assert!(
+            free.z > fly.z + 1.0,
+            "the camera sits behind (south of) the fly"
+        );
+        // A wall across the arm, halfway back, taller than the eye.
+        let face_z = (fly.z + free.z) / 2.0;
+        let wall = Obstacle::OrientedBox {
+            centre_m: DVec3::new(fly.x, 10.0, face_z + 1.0),
+            half_m: Vec3::new(20.0, 10.0, 1.0),
+            yaw: 0.0,
+        };
+        assert!(sweep_share(fly, free, CHASE_ARM_RADIUS_M, &[wall]) < 1.0);
+        app.insert_resource(crate::plants::obstacles::NearObstacles(vec![wall]));
+        for _ in 0..30 {
+            app.world_mut().insert_resource(state);
+            app.update();
+            let eye = camera(&mut app).translation.as_dvec3();
+            assert!(
+                eye.z <= face_z - CHASE_ARM_RADIUS_M + 1e-3,
+                "the eye at {eye} passed the wall"
+            );
+            assert!(!wall.holds(eye, CHASE_ARM_RADIUS_M - 1e-4), "{eye}");
+            assert_eq!(
+                sweep_share(fly, eye, CHASE_ARM_RADIUS_M - 1e-4, &[wall]),
+                1.0
+            );
+        }
     }
 
     /// Spec §5.1: the body "banks into turns and pitches with climbs" (the final review).
