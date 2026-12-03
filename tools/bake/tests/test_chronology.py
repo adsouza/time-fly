@@ -252,6 +252,76 @@ def test_the_most_recent_renewal_is_ended():
     assert out["entries"][-1]["ends"] == "north-alpha-bce900"
 
 
+def test_an_end_date_closes_a_span():
+    # Alpha has an end date before the collapse, so the collapse ends Beta, and a later Alpha row
+    # starts a new span rather than renewing the closed one.
+    text = sheet([("900", "Alpha", ""), ("800", "Beta", ""), ("700", "collapse", ""),
+                  ("600", "Alpha", "")])
+    mapping = simple_mapping(5, 5, end_dates={"north-alpha-bce900": "850 BCE"})
+    out = chron.build(text, mapping)
+    alpha = out["entries"][0]
+    assert (alpha["end_year"], alpha["end_convention"]) == (850, "bce")
+    assert alpha["end_game_age"] == chron.game_age(850, "bce")
+    assert out["entries"][2]["ends"] == "north-beta-bce800"
+    assert out["entries"][3]["kind"] == "Civilization"
+    assert "end_year" not in out["entries"][1]
+
+
+def test_bad_end_dates_are_errors():
+    text = sheet([("900", "Alpha", ""), ("800", "collapse", ""), ("700", "pottery", "")])
+    for end_dates in (
+        {"north-alpha-bce900": "950 BCE"},  # before it starts
+        {"north-alpha-bce900": "900 BCE"},  # at its start
+        {"north-alpha-bce900": "about 800"},  # not a date
+        {"north-pottery-bce700": "600 BCE"},  # not a civilization
+        {"north-nothing-bce1": "1 CE"},  # no such entry
+        {"north-alpha-bce900": "850 BCE"},  # then the collapse has nothing open
+    ):
+        with pytest.raises(ChronologyError):
+            chron.build(text, simple_mapping(4, 4, end_dates=end_dates))
+    # An End naming a span that an end date already closed.
+    with pytest.raises(ChronologyError):
+        chron.build(text, simple_mapping(4, 4, end_dates={"north-alpha-bce900": "850 BCE"},
+                                         ends={"north-collapse-bce800": "north-alpha-bce900"}))
+
+
+def test_parse_end_date():
+    assert chron.parse_end_date("1100 BCE") == (1100, "bce")
+    assert chron.parse_end_date(" 12,000 BCE ") == (12000, "bce")
+    assert chron.parse_end_date("1450 CE") == (1450, "ce")
+    for bad in ("1450", "1450 AD", "BCE 1100", ""):
+        with pytest.raises(ChronologyError):
+            chron.parse_end_date(bad)
+
+
+STILL_HERE = {
+    "australia-first-australians-bce48000", "maghreb-berbers-bce9670",
+    "north-america-haida-bce8000", "north-america-makah-bce2000",
+    "southern-africa-bantu-farmers-ce300", "arabia-muslims-ce622",
+    "east-africa-swahili-towns-ce800",
+}
+
+
+def test_every_civilization_ends_unless_still_here(shipped):
+    closed = {e.get("ends") for e in shipped["entries"]} | {
+        e.get("replaces") for e in shipped["entries"]}
+    for e in shipped["entries"]:
+        if e["kind"] != "Civilization":
+            continue
+        ends = "end_year" in e or e["id"] in closed
+        assert ends != (e["id"] in STILL_HERE), e["id"]
+        assert not ("end_year" in e and e["id"] in closed), f"{e['id']} is closed twice"
+    pp = entry(shipped, "north-america-poverty-point-bce1700")
+    assert (pp["end_year"], pp["polygon"]) == (1100, "mississippi")
+
+
+def test_the_end_dates_are_logged_with_sources():
+    log = (CULTURE / "CORRECTIONS.md").read_text(encoding="utf-8")
+    rows = _table_rows(log, ["Entry", "Ends", "Why"])
+    assert all(len(r) == 3 and r[2] for r in rows), "an end date without a source"
+    assert {r[0].strip("`"): r[1] for r in rows} == MAPPING["end_dates"]
+
+
 APPENDIX_B = {
     "andes-collapse-bce4600": "andes-las-vegas-bce8000",
     "india-collapse-bce1800": "india-harappa-bce2610",

@@ -1,8 +1,9 @@
 //! Which culture a place belongs to at an age (M5 plan, D5's attribution query; rulings O3).
 //!
-//! - **Spans.** A `Civilization` starts a span at its date. The span closes at the first later
-//!   `End` that names it, or the first later `Civilization` that `replaces` it, whichever comes
-//!   first; at that date it is already closed. Nothing is attributed before a span starts.
+//! - **Spans.** A `Civilization` starts a span at its date. The span closes at its end date (the
+//!   mapping's), the first later `End` that names it, or the first later `Civilization` that
+//!   `replaces` it, whichever comes first; at that date it is already closed. Nothing is attributed
+//!   before a span starts.
 //! - **Most recent.** Of the spans covering the age in a region, the one started or renewed most
 //!   recently wins: a `Phase` (a later row with the same name, in the same column, while the span is
 //!   open) renews its span, as O3 counts it for ends. Ties go to the later row.
@@ -52,11 +53,16 @@ pub fn span_of(chron: &Chronology, civ: EntryId) -> Span {
     let entries = chron.entries();
     let c = &entries[civ.0];
     debug_assert_eq!(c.kind, EntryKind::Civilization);
-    let end = entries[civ.0 + 1..]
+    let linked = entries[civ.0 + 1..]
         .iter()
         .filter(|e| e.ends == Some(civ) || e.replaces == Some(civ))
         .map(|e| e.game_age)
         .next();
+    // The earlier of the two closes it: the larger game age.
+    let end = match (linked, c.end) {
+        (Some(a), Some(b)) => Some(if a.0 >= b.0 { a } else { b }),
+        (a, b) => a.or(b),
+    };
     let renewals = entries
         .iter()
         .enumerate()
@@ -86,7 +92,8 @@ pub fn phase_target(chron: &Chronology, phase: EntryId) -> Option<EntryId> {
         e.kind == EntryKind::Civilization && e.region == p.region && e.name == p.name && {
             let closed = entries[i.0 + 1..phase.0]
                 .iter()
-                .any(|x| x.ends == Some(i) || x.replaces == Some(i));
+                .any(|x| x.ends == Some(i) || x.replaces == Some(i))
+                || e.end.is_some_and(|end| end.0 >= p.game_age.0);
             !closed
         }
     })

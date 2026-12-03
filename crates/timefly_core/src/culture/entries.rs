@@ -68,6 +68,9 @@ pub struct Entry {
     pub ends: Option<EntryId>,
     /// For a `Civilization`: the one it closes in its column (Appendix B).
     pub replaces: Option<EntryId>,
+    /// For a `Civilization`: the game age its span closes at, from the mapping's end dates (younger
+    /// than its start). `None` for a culture still here, or one an `End` or a successor closes.
+    pub end: Option<YearsBp>,
 }
 
 /// Why a chronology was refused.
@@ -124,7 +127,10 @@ impl Chronology {
             entry.replaces = link(replaces, "replaces")?;
             let ends_ok = (entry.kind == EntryKind::End) == entry.ends.is_some();
             let replaces_ok = entry.replaces.is_none() || entry.kind == EntryKind::Civilization;
-            if !ends_ok || !replaces_ok {
+            let end_ok = entry.end.is_none_or(|end| {
+                entry.kind == EntryKind::Civilization && end.0 < entry.game_age.0
+            });
+            if !ends_ok || !replaces_ok || !end_ok {
                 return Err(ChronologyError::BadLink(entry.id));
             }
             entries.push(entry);
@@ -166,6 +172,7 @@ impl Chronology {
                 polygon: text_of("polygon")?,
                 ends: None,
                 replaces: None,
+                end: e["end_game_age"].as_f64().map(YearsBp),
                 id,
             };
             raw.push((

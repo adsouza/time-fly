@@ -210,7 +210,10 @@
    "year": 21000,
    "game_age": 23025.0,
    "uncertain": false,
-   "polygon": "north-america"
+   "polygon": "north-america",
+   "end_year": 8000,
+   "end_convention": "bce",
+   "end_game_age": 10025.0
   },
   {
    "id": "china-pottery-bce18000",
@@ -262,7 +265,10 @@
    "year": 12500,
    "game_age": 14525.0,
    "uncertain": false,
-   "polygon": "southern-chile"
+   "polygon": "southern-chile",
+   "end_year": 12000,
+   "end_convention": "bce",
+   "end_game_age": 14025.0
   },
   {
    "id": "levant-natufians-bce12000",
@@ -275,7 +281,10 @@
    "year": 12000,
    "game_age": 14025.0,
    "uncertain": false,
-   "polygon": "levant"
+   "polygon": "levant",
+   "end_year": 9500,
+   "end_convention": "bce",
+   "end_game_age": 11525.0
   },
   {
    "id": "frangistan-dogs-bce12000",
@@ -301,7 +310,10 @@
    "year": 11050,
    "game_age": 13075.0,
    "uncertain": false,
-   "polygon": "north-america"
+   "polygon": "north-america",
+   "end_year": 10800,
+   "end_convention": "bce",
+   "end_game_age": 12825.0
   },
   {
    "id": "north-america-folsom-bce10800",
@@ -314,7 +326,10 @@
    "year": 10800,
    "game_age": 12825.0,
    "uncertain": false,
-   "polygon": "north-america"
+   "polygon": "north-america",
+   "end_year": 10200,
+   "end_convention": "bce",
+   "end_game_age": 12225.0
   },
   {
    "id": "maghreb-berbers-bce9670",
@@ -340,7 +355,10 @@
    "year": 9670,
    "game_age": 11695.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 8800,
+   "end_convention": "bce",
+   "end_game_age": 10825.0
   },
   {
    "id": "west-africa-pottery-bce9400",
@@ -366,7 +384,10 @@
    "year": 9400,
    "game_age": 11425.0,
    "uncertain": false,
-   "polygon": "anatolia"
+   "polygon": "anatolia",
+   "end_year": 8000,
+   "end_convention": "bce",
+   "end_game_age": 10025.0
   },
   {
    "id": "west-africa-iwo-eleru-bce9000",
@@ -379,7 +400,10 @@
    "year": 9000,
    "game_age": 11025.0,
    "uncertain": false,
-   "polygon": "west-africa"
+   "polygon": "west-africa",
+   "end_year": 1000,
+   "end_convention": "bce",
+   "end_game_age": 3025.0
   },
   {
    "id": "levant-jericho-bce9000",
@@ -392,7 +416,10 @@
    "year": 9000,
    "game_age": 11025.0,
    "uncertain": false,
-   "polygon": "levant"
+   "polygon": "levant",
+   "end_year": 1550,
+   "end_convention": "bce",
+   "end_game_age": 3575.0
   },
   {
    "id": "mesopotamia-barley-bce9000",
@@ -457,7 +484,10 @@
    "year": 8500,
    "game_age": 10525.0,
    "uncertain": false,
-   "polygon": "north-america"
+   "polygon": "north-america",
+   "end_year": 7900,
+   "end_convention": "bce",
+   "end_game_age": 9925.0
   },
   {
    "id": "west-africa-kiffians-bce8000",
@@ -470,7 +500,10 @@
    "year": 8000,
    "game_age": 10025.0,
    "uncertain": false,
-   "polygon": "west-africa"
+   "polygon": "west-africa",
+   "end_year": 6200,
+   "end_convention": "bce",
+   "end_game_age": 8225.0
   },
   {
    "id": "china-rice-bce8000",
@@ -574,7 +607,10 @@
    "year": 7000,
    "game_age": 9025.0,
    "uncertain": false,
-   "polygon": "anatolia"
+   "polygon": "anatolia",
+   "end_year": 5950,
+   "end_convention": "bce",
+   "end_game_age": 7975.0
   },
   {
    "id": "north-america-cochise-bce7000",
@@ -587,7 +623,10 @@
    "year": 7000,
    "game_age": 9025.0,
    "uncertain": false,
-   "polygon": "southwest-us"
+   "polygon": "southwest-us",
+   "end_year": 500,
+   "end_convention": "bce",
+   "end_game_age": 2525.0
   },
   {
    "id": "mesoamerica-corn-bce7000",
@@ -626,7 +665,10 @@
    "year": 6500,
    "game_age": 8525.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 3800,
+   "end_convention": "bce",
+   "end_game_age": 5825.0
   },
   {
    "id": "frangistan-farming-bce6500",
@@ -717,7 +759,10 @@
    "year": 5500,
    "game_age": 7525.0,
    "uncertain": false,
-   "polygon": "southwest-us"
+   "polygon": "southwest-us",
+   "end_year": 600,
+   "end_convention": "ce",
+   "end_game_age": 1426.0
   },
   {
    "id": "frangistan-linear-pottery-bce5500",
@@ -730,7 +775,10 @@
    "year": 5500,
    "game_age": 7525.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 4500,
+   "end_convention": "bce",
+   "end_game_age": 6525.0
   },
   {
    "id": "nilo-saharan-spindles-donkeys-bce5000",
@@ -756,7 +804,10 @@
    "year": 5000,
    "game_age": 7025.0,
    "uncertain": false,
-   "polygon": "west-africa"
+   "polygon": "west-africa",
+   "end_year": 2500,
+   "end_convention": "bce",
+   "end_game_age": 4525.0
   },
   {
    "id": "egypt-farming-bce5000",
@@ -795,7 +846,10 @@
    "year": 5000,
    "game_age": 7025.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 3000,
+   "end_convention": "bce",
+   "end_game_age": 5025.0
   },
   {
    "id": "oceania-farming-kuk-swamp-bce5000",
@@ -821,7 +875,10 @@
    "year": 4800,
    "game_age": 6825.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 3000,
+   "end_convention": "bce",
+   "end_game_age": 5025.0
   },
   {
    "id": "andes-collapse-bce4600",
@@ -861,7 +918,10 @@
    "year": 4500,
    "game_age": 6525.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 3100,
+   "end_convention": "bce",
+   "end_game_age": 5125.0
   },
   {
    "id": "frangistan-varna-gold-bce4500",
@@ -900,7 +960,10 @@
    "year": 4395,
    "game_age": 6420.0,
    "uncertain": false,
-   "polygon": "persia"
+   "polygon": "persia",
+   "end_year": 3800,
+   "end_convention": "bce",
+   "end_game_age": 5825.0
   },
   {
    "id": "sahel-desertification-bce4000",
@@ -939,7 +1002,10 @@
    "year": 4000,
    "game_age": 6025.0,
    "uncertain": false,
-   "polygon": "persia"
+   "polygon": "persia",
+   "end_year": 539,
+   "end_convention": "bce",
+   "end_game_age": 2564.0
   },
   {
    "id": "mesoamerica-farming-bce4000",
@@ -1056,7 +1122,10 @@
    "year": 3500,
    "game_age": 5525.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 1800,
+   "end_convention": "bce",
+   "end_game_age": 3825.0
   },
   {
    "id": "steppes-horses-botai-bce3500",
@@ -1082,7 +1151,10 @@
    "year": 3400,
    "game_age": 5425.0,
    "uncertain": false,
-   "polygon": "persia"
+   "polygon": "persia",
+   "end_year": 2000,
+   "end_convention": "bce",
+   "end_game_age": 4025.0
   },
   {
    "id": "china-liangzhu-bce3300",
@@ -1095,7 +1167,10 @@
    "year": 3300,
    "game_age": 5325.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 2300,
+   "end_convention": "bce",
+   "end_game_age": 4325.0
   },
   {
    "id": "mesopotamia-sumer-bce3300",
@@ -1108,7 +1183,10 @@
    "year": 3300,
    "game_age": 5325.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 2004,
+   "end_convention": "bce",
+   "end_game_age": 4029.0
   },
   {
    "id": "andes-caral-bce3300",
@@ -1134,7 +1212,10 @@
    "year": 3300,
    "game_age": 5325.0,
    "uncertain": false,
-   "polygon": "steppes"
+   "polygon": "steppes",
+   "end_year": 2600,
+   "end_convention": "bce",
+   "end_game_age": 4625.0
   },
   {
    "id": "egypt-writing-bce3250",
@@ -1251,7 +1332,10 @@
    "year": 3000,
    "game_age": 5025.0,
    "uncertain": false,
-   "polygon": "arabia"
+   "polygon": "arabia",
+   "end_year": 600,
+   "end_convention": "bce",
+   "end_game_age": 2625.0
   },
   {
    "id": "india-kot-diji-bce2800",
@@ -1278,7 +1362,10 @@
    "year": 2800,
    "game_age": 4825.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 1800,
+   "end_convention": "bce",
+   "end_game_age": 3825.0
   },
   {
    "id": "frangistan-minoans-bce2700",
@@ -1291,7 +1378,10 @@
    "year": 2700,
    "game_age": 4725.0,
    "uncertain": false,
-   "polygon": "aegean"
+   "polygon": "aegean",
+   "end_year": 1450,
+   "end_convention": "bce",
+   "end_game_age": 3475.0
   },
   {
    "id": "egypt-old-kingdom-bce2686",
@@ -1304,7 +1394,10 @@
    "year": 2686,
    "game_age": 4711.0,
    "uncertain": false,
-   "polygon": "egypt"
+   "polygon": "egypt",
+   "end_year": 2181,
+   "end_convention": "bce",
+   "end_game_age": 4206.0
   },
   {
    "id": "egypt-step-pyramid-bce2670",
@@ -1357,7 +1450,10 @@
    "year": 2600,
    "game_age": 4625.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 1900,
+   "end_convention": "bce",
+   "end_game_age": 3925.0
   },
   {
    "id": "egypt-great-pyramid-bce2560",
@@ -1383,7 +1479,10 @@
    "year": 2500,
    "game_age": 4525.0,
    "uncertain": false,
-   "polygon": "arctic"
+   "polygon": "arctic",
+   "end_year": 1300,
+   "end_convention": "ce",
+   "end_game_age": 726.0
   },
   {
    "id": "nilo-saharan-kerma-punt-bce2490",
@@ -1396,7 +1495,10 @@
    "year": 2490,
    "game_age": 4515.0,
    "uncertain": false,
-   "polygon": "nilo-saharan"
+   "polygon": "nilo-saharan",
+   "end_year": 1500,
+   "end_convention": "bce",
+   "end_game_age": 3525.0
   },
   {
    "id": "west-africa-copper-bce2490",
@@ -1435,7 +1537,10 @@
    "year": 2490,
    "game_age": 4515.0,
    "uncertain": false,
-   "polygon": "anatolia"
+   "polygon": "anatolia",
+   "end_year": 1700,
+   "end_convention": "bce",
+   "end_game_age": 3725.0
   },
   {
    "id": "levant-akkadians-bce2334",
@@ -1461,7 +1566,10 @@
    "year": 2334,
    "game_age": 4359.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 2154,
+   "end_convention": "bce",
+   "end_game_age": 4179.0
   },
   {
    "id": "anatolia-hurrians-bce2270",
@@ -1474,7 +1582,10 @@
    "year": 2270,
    "game_age": 4295.0,
    "uncertain": false,
-   "polygon": "anatolia"
+   "polygon": "anatolia",
+   "end_year": 1200,
+   "end_convention": "bce",
+   "end_game_age": 3225.0
   },
   {
    "id": "central-asia-oxus-civilization-bce2250",
@@ -1487,7 +1598,10 @@
    "year": 2250,
    "game_age": 4275.0,
    "uncertain": false,
-   "polygon": "central-asia"
+   "polygon": "central-asia",
+   "end_year": 1700,
+   "end_convention": "bce",
+   "end_game_age": 3725.0
   },
   {
    "id": "egypt-drought-bce2200",
@@ -1513,7 +1627,10 @@
    "year": 2200,
    "game_age": 4225.0,
    "uncertain": false,
-   "polygon": "arabia"
+   "polygon": "arabia",
+   "end_year": 1600,
+   "end_convention": "bce",
+   "end_game_age": 3625.0
   },
   {
    "id": "china-xia-bce2100",
@@ -1526,7 +1643,10 @@
    "year": 2100,
    "game_age": 4125.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 1600,
+   "end_convention": "bce",
+   "end_game_age": 3625.0
   },
   {
    "id": "steppes-chariots-sintashta-bce2100",
@@ -1552,7 +1672,10 @@
    "year": 2052,
    "game_age": 4077.0,
    "uncertain": false,
-   "polygon": "egypt"
+   "polygon": "egypt",
+   "end_year": 1650,
+   "end_convention": "bce",
+   "end_game_age": 3675.0
   },
   {
    "id": "nilo-saharan-millet-farming-bce2000",
@@ -1604,7 +1727,10 @@
    "year": 1900,
    "game_age": 3925.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 1500,
+   "end_convention": "bce",
+   "end_game_age": 3525.0
   },
   {
    "id": "egypt-alphabet-bce1800",
@@ -1698,7 +1824,10 @@
    "year": 1792,
    "game_age": 3817.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 1595,
+   "end_convention": "bce",
+   "end_game_age": 3620.0
   },
   {
    "id": "india-aryans-bce1750",
@@ -1750,7 +1879,10 @@
    "year": 1700,
    "game_age": 3725.0,
    "uncertain": false,
-   "polygon": "north-america"
+   "polygon": "mississippi",
+   "end_year": 1100,
+   "end_convention": "bce",
+   "end_game_age": 3125.0
   },
   {
    "id": "anatolia-hittites-bce1680",
@@ -1776,7 +1908,10 @@
    "year": 1600,
    "game_age": 3625.0,
    "uncertain": false,
-   "polygon": "west-africa"
+   "polygon": "west-africa",
+   "end_year": 400,
+   "end_convention": "bce",
+   "end_game_age": 2425.0
   },
   {
    "id": "china-shang-bce1600",
@@ -1789,7 +1924,10 @@
    "year": 1600,
    "game_age": 3625.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 1046,
+   "end_convention": "bce",
+   "end_game_age": 3071.0
   },
   {
    "id": "mesopotamia-hittites-bce1600",
@@ -1841,7 +1979,10 @@
    "year": 1550,
    "game_age": 3575.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 1260,
+   "end_convention": "bce",
+   "end_game_age": 3285.0
   },
   {
    "id": "mesopotamia-kassites-bce1531",
@@ -1906,7 +2047,10 @@
    "year": 1350,
    "game_age": 3375.0,
    "uncertain": false,
-   "polygon": "oceania"
+   "polygon": "oceania",
+   "end_year": 500,
+   "end_convention": "bce",
+   "end_game_age": 2525.0
   },
   {
    "id": "levant-hittites-bce1300",
@@ -1986,7 +2130,10 @@
    "year": 1200,
    "game_age": 3225.0,
    "uncertain": false,
-   "polygon": "mesoamerica"
+   "polygon": "mesoamerica",
+   "end_year": 400,
+   "end_convention": "bce",
+   "end_game_age": 2425.0
   },
   {
    "id": "frangistan-collapse-bce1200",
@@ -2026,7 +2173,10 @@
    "year": 1150,
    "game_age": 3175.0,
    "uncertain": false,
-   "polygon": "levant"
+   "polygon": "levant",
+   "end_year": 332,
+   "end_convention": "bce",
+   "end_game_age": 2357.0
   },
   {
    "id": "mesopotamia-elamites-bce1150",
@@ -2118,7 +2268,10 @@
    "year": 1046,
    "game_age": 3071.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 256,
+   "end_convention": "bce",
+   "end_game_age": 2281.0
   },
   {
    "id": "west-africa-nok-bce1000",
@@ -2131,7 +2284,10 @@
    "year": 1000,
    "game_age": 3025.0,
    "uncertain": false,
-   "polygon": "west-africa"
+   "polygon": "west-africa",
+   "end_year": 1,
+   "end_convention": "ce",
+   "end_game_age": 2025.0
   },
   {
    "id": "maghreb-garamantes-bce1000",
@@ -2144,7 +2300,10 @@
    "year": 1000,
    "game_age": 3025.0,
    "uncertain": false,
-   "polygon": "maghreb"
+   "polygon": "maghreb",
+   "end_year": 700,
+   "end_convention": "ce",
+   "end_game_age": 1326.0
   },
   {
    "id": "north-america-adena-bce1000",
@@ -2157,7 +2316,10 @@
    "year": 1000,
    "game_age": 3025.0,
    "uncertain": false,
-   "polygon": "ohio-valley"
+   "polygon": "ohio-valley",
+   "end_year": 100,
+   "end_convention": "ce",
+   "end_game_age": 1926.0
   },
   {
    "id": "mesoamerica-mayans-bce1000",
@@ -2235,7 +2397,10 @@
    "year": 900,
    "game_age": 2925.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 200,
+   "end_convention": "bce",
+   "end_game_age": 2225.0
   },
   {
    "id": "frangistan-etruscans-bce900",
@@ -2248,7 +2413,10 @@
    "year": 900,
    "game_age": 2925.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 264,
+   "end_convention": "bce",
+   "end_game_age": 2289.0
   },
   {
    "id": "japan-and-korea-yayoi-bce900",
@@ -2261,7 +2429,10 @@
    "year": 900,
    "game_age": 2925.0,
    "uncertain": false,
-   "polygon": "japan-and-korea"
+   "polygon": "japan-and-korea",
+   "end_year": 250,
+   "end_convention": "ce",
+   "end_game_age": 1776.0
   },
   {
    "id": "oceania-tonga-settled-bce900",
@@ -2287,7 +2458,10 @@
    "year": 860,
    "game_age": 2885.0,
    "uncertain": false,
-   "polygon": "anatolia"
+   "polygon": "anatolia",
+   "end_year": 590,
+   "end_convention": "bce",
+   "end_game_age": 2615.0
   },
   {
    "id": "maghreb-carthage-bce814",
@@ -2300,7 +2474,10 @@
    "year": 814,
    "game_age": 2839.0,
    "uncertain": false,
-   "polygon": "maghreb"
+   "polygon": "maghreb",
+   "end_year": 146,
+   "end_convention": "bce",
+   "end_game_age": 2171.0
   },
   {
    "id": "frangistan-greek-writing-bce814",
@@ -2352,7 +2529,10 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "anatolia"
+   "polygon": "anatolia",
+   "end_year": 675,
+   "end_convention": "bce",
+   "end_game_age": 2700.0
   },
   {
    "id": "andes-paracas-bce800",
@@ -2365,7 +2545,10 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 100,
+   "end_convention": "bce",
+   "end_game_age": 2125.0
   },
   {
    "id": "frangistan-celts-hallstatt-bce800",
@@ -2378,7 +2561,10 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 450,
+   "end_convention": "bce",
+   "end_game_age": 2475.0
   },
   {
    "id": "steppes-scythians-bce800",
@@ -2391,7 +2577,10 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "steppes"
+   "polygon": "steppes",
+   "end_year": 200,
+   "end_convention": "ce",
+   "end_game_age": 1826.0
   },
   {
    "id": "arabia-saba-bce800",
@@ -2404,7 +2593,10 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "arabia"
+   "polygon": "arabia",
+   "end_year": 275,
+   "end_convention": "ce",
+   "end_game_age": 1751.0
   },
   {
    "id": "east-africa-d-mt-bce800",
@@ -2417,7 +2609,10 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "east-africa"
+   "polygon": "east-africa",
+   "end_year": 400,
+   "end_convention": "bce",
+   "end_game_age": 2425.0
   },
   {
    "id": "egypt-kush-bce785",
@@ -2482,7 +2677,10 @@
    "year": 678,
    "game_age": 2703.0,
    "uncertain": false,
-   "polygon": "persia"
+   "polygon": "persia",
+   "end_year": 550,
+   "end_convention": "bce",
+   "end_game_age": 2575.0
   },
   {
    "id": "egypt-assyrians-bce671",
@@ -2508,7 +2706,10 @@
    "year": 671,
    "game_age": 2696.0,
    "uncertain": false,
-   "polygon": "mesoamerica"
+   "polygon": "mesoamerica",
+   "end_year": 1521,
+   "end_convention": "ce",
+   "end_game_age": 505.0
   },
   {
    "id": "mesoamerica-writing-bce650",
@@ -2547,7 +2748,10 @@
    "year": 626,
    "game_age": 2651.0,
    "uncertain": false,
-   "polygon": "mesopotamia"
+   "polygon": "mesopotamia",
+   "end_year": 539,
+   "end_convention": "bce",
+   "end_game_age": 2564.0
   },
   {
    "id": "levant-collapse-bce609",
@@ -2627,7 +2831,10 @@
    "year": 550,
    "game_age": 2575.0,
    "uncertain": false,
-   "polygon": "central-asia"
+   "polygon": "central-asia",
+   "end_year": 722,
+   "end_convention": "ce",
+   "end_game_age": 1304.0
   },
   {
    "id": "anatolia-persians-bce546",
@@ -2706,7 +2913,10 @@
    "year": 500,
    "game_age": 2525.0,
    "uncertain": false,
-   "polygon": "southeast-asia"
+   "polygon": "southeast-asia",
+   "end_year": 43,
+   "end_convention": "ce",
+   "end_game_age": 1983.0
   },
   {
    "id": "arctic-dorset-bce500",
@@ -2719,7 +2929,10 @@
    "year": 500,
    "game_age": 2525.0,
    "uncertain": false,
-   "polygon": "arctic"
+   "polygon": "arctic",
+   "end_year": 1300,
+   "end_convention": "ce",
+   "end_game_age": 726.0
   },
   {
    "id": "amazonia-and-caribbean-saladoid-bce500",
@@ -2732,7 +2945,10 @@
    "year": 500,
    "game_age": 2525.0,
    "uncertain": false,
-   "polygon": "amazonia-and-caribbean"
+   "polygon": "amazonia-and-caribbean",
+   "end_year": 600,
+   "end_convention": "ce",
+   "end_game_age": 1426.0
   },
   {
    "id": "frangistan-persian-war-bce492",
@@ -2784,7 +3000,10 @@
    "year": 450,
    "game_age": 2475.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 50,
+   "end_convention": "bce",
+   "end_game_age": 2075.0
   },
   {
    "id": "egypt-macedonians-bce332",
@@ -2837,7 +3056,10 @@
    "year": 322,
    "game_age": 2347.0,
    "uncertain": false,
-   "polygon": "india"
+   "polygon": "india",
+   "end_year": 185,
+   "end_convention": "bce",
+   "end_game_age": 2210.0
   },
   {
    "id": "frangistan-macedonians-bce322",
@@ -2863,7 +3085,10 @@
    "year": 312,
    "game_age": 2337.0,
    "uncertain": false,
-   "polygon": "arabia"
+   "polygon": "arabia",
+   "end_year": 106,
+   "end_convention": "ce",
+   "end_game_age": 1920.0
   },
   {
    "id": "nilo-saharan-meroe-bce300",
@@ -2876,7 +3101,10 @@
    "year": 300,
    "game_age": 2325.0,
    "uncertain": false,
-   "polygon": "nilo-saharan"
+   "polygon": "nilo-saharan",
+   "end_year": 350,
+   "end_convention": "ce",
+   "end_game_age": 1676.0
   },
   {
    "id": "sahel-djenne-djenno-bce250",
@@ -2889,7 +3117,10 @@
    "year": 250,
    "game_age": 2275.0,
    "uncertain": false,
-   "polygon": "sahel"
+   "polygon": "sahel",
+   "end_year": 1400,
+   "end_convention": "ce",
+   "end_game_age": 626.0
   },
   {
    "id": "persia-parthians-bce247",
@@ -2902,7 +3133,10 @@
    "year": 247,
    "game_age": 2272.0,
    "uncertain": false,
-   "polygon": "persia"
+   "polygon": "persia",
+   "end_year": 224,
+   "end_convention": "ce",
+   "end_game_age": 1802.0
   },
   {
    "id": "china-qin-bce221",
@@ -2915,7 +3149,10 @@
    "year": 221,
    "game_age": 2246.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 206,
+   "end_convention": "bce",
+   "end_game_age": 2231.0
   },
   {
    "id": "steppes-xiongnu-bce209",
@@ -2928,7 +3165,10 @@
    "year": 209,
    "game_age": 2234.0,
    "uncertain": false,
-   "polygon": "steppes"
+   "polygon": "steppes",
+   "end_year": 216,
+   "end_convention": "ce",
+   "end_game_age": 1810.0
   },
   {
    "id": "china-han-bce206",
@@ -2941,7 +3181,10 @@
    "year": 206,
    "game_age": 2231.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 220,
+   "end_convention": "ce",
+   "end_game_age": 1806.0
   },
   {
    "id": "maghreb-romans-bce146",
@@ -2967,7 +3210,10 @@
    "year": 100,
    "game_age": 2125.0,
    "uncertain": false,
-   "polygon": "ohio-valley"
+   "polygon": "ohio-valley",
+   "end_year": 500,
+   "end_convention": "ce",
+   "end_game_age": 1526.0
   },
   {
    "id": "levant-romans-bce63",
@@ -2993,7 +3239,10 @@
    "year": 57,
    "game_age": 2082.0,
    "uncertain": false,
-   "polygon": "japan-and-korea"
+   "polygon": "japan-and-korea",
+   "end_year": 668,
+   "end_convention": "ce",
+   "end_game_age": 1358.0
   },
   {
    "id": "frangistan-roman-empire-bce27",
@@ -3033,7 +3282,10 @@
    "year": 1,
    "game_age": 2026.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 700,
+   "end_convention": "ce",
+   "end_game_age": 1326.0
   },
   {
    "id": "levant-christianity-ce30",
@@ -3072,7 +3324,10 @@
    "year": 30,
    "game_age": 1996.0,
    "uncertain": false,
-   "polygon": "central-asia"
+   "polygon": "central-asia",
+   "end_year": 375,
+   "end_convention": "ce",
+   "end_game_age": 1651.0
   },
   {
    "id": "north-america-ancestral-puebloans-ce100",
@@ -3085,7 +3340,10 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "southwest-us"
+   "polygon": "southwest-us",
+   "end_year": 1300,
+   "end_convention": "ce",
+   "end_game_age": 726.0
   },
   {
    "id": "andes-moche-ce100",
@@ -3098,7 +3356,10 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 800,
+   "end_convention": "ce",
+   "end_game_age": 1226.0
   },
   {
    "id": "southeast-asia-funan-ce100",
@@ -3111,7 +3372,10 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "southeast-asia"
+   "polygon": "southeast-asia",
+   "end_year": 550,
+   "end_convention": "ce",
+   "end_game_age": 1476.0
   },
   {
    "id": "east-africa-aksum-ce100",
@@ -3124,7 +3388,10 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "east-africa"
+   "polygon": "east-africa",
+   "end_year": 940,
+   "end_convention": "ce",
+   "end_game_age": 1086.0
   },
   {
    "id": "china-paper-ce105",
@@ -3150,7 +3417,10 @@
    "year": 150,
    "game_age": 1876.0,
    "uncertain": false,
-   "polygon": "mesoamerica"
+   "polygon": "mesoamerica",
+   "end_year": 550,
+   "end_convention": "ce",
+   "end_game_age": 1476.0
   },
   {
    "id": "china-civil-war-ce220",
@@ -3176,7 +3446,10 @@
    "year": 224,
    "game_age": 1802.0,
    "uncertain": false,
-   "polygon": "persia"
+   "polygon": "persia",
+   "end_year": 651,
+   "end_convention": "ce",
+   "end_game_age": 1375.0
   },
   {
    "id": "mesoamerica-mayans-ce250",
@@ -3202,7 +3475,10 @@
    "year": 250,
    "game_age": 1776.0,
    "uncertain": false,
-   "polygon": "japan-and-korea"
+   "polygon": "japan-and-korea",
+   "end_year": 538,
+   "end_convention": "ce",
+   "end_game_age": 1488.0
   },
   {
    "id": "southern-africa-bantu-farmers-ce300",
@@ -3228,7 +3504,10 @@
    "year": 300,
    "game_age": 1726.0,
    "uncertain": false,
-   "polygon": "southwest-us"
+   "polygon": "southwest-us",
+   "end_year": 1450,
+   "end_convention": "ce",
+   "end_game_age": 576.0
   },
   {
    "id": "india-gupta-ce320",
@@ -3241,7 +3520,10 @@
    "year": 320,
    "game_age": 1706.0,
    "uncertain": false,
-   "polygon": "india"
+   "polygon": "india",
+   "end_year": 550,
+   "end_convention": "ce",
+   "end_game_age": 1476.0
   },
   {
    "id": "east-africa-christianity-ce330",
@@ -3267,7 +3549,10 @@
    "year": 370,
    "game_age": 1656.0,
    "uncertain": false,
-   "polygon": "steppes"
+   "polygon": "steppes",
+   "end_year": 469,
+   "end_convention": "ce",
+   "end_game_age": 1557.0
   },
   {
    "id": "amazonia-and-caribbean-marajoara-ce400",
@@ -3280,7 +3565,10 @@
    "year": 400,
    "game_age": 1626.0,
    "uncertain": false,
-   "polygon": "amazonia-and-caribbean"
+   "polygon": "amazonia-and-caribbean",
+   "end_year": 1400,
+   "end_convention": "ce",
+   "end_game_age": 626.0
   },
   {
    "id": "frangistan-fall-of-rome-ce476",
@@ -3307,7 +3595,10 @@
    "year": 481,
    "game_age": 1545.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 843,
+   "end_convention": "ce",
+   "end_game_age": 1183.0
   },
   {
    "id": "southern-africa-madagascar-settled-ce500",
@@ -3333,7 +3624,10 @@
    "year": 500,
    "game_age": 1526.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 1000,
+   "end_convention": "ce",
+   "end_game_age": 1026.0
   },
   {
    "id": "andes-tiwanaku-ce550",
@@ -3346,7 +3640,10 @@
    "year": 550,
    "game_age": 1476.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 1000,
+   "end_convention": "ce",
+   "end_game_age": 1026.0
   },
   {
    "id": "steppes-gokturks-ce552",
@@ -3359,7 +3656,10 @@
    "year": 552,
    "game_age": 1474.0,
    "uncertain": false,
-   "polygon": "steppes"
+   "polygon": "steppes",
+   "end_year": 744,
+   "end_convention": "ce",
+   "end_game_age": 1282.0
   },
   {
    "id": "china-sui-ce581",
@@ -3372,7 +3672,10 @@
    "year": 581,
    "game_age": 1445.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 618,
+   "end_convention": "ce",
+   "end_game_age": 1408.0
   },
   {
    "id": "china-tang-ce618",
@@ -3385,7 +3688,10 @@
    "year": 618,
    "game_age": 1408.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 907,
+   "end_convention": "ce",
+   "end_game_age": 1119.0
   },
   {
    "id": "arabia-muslims-ce622",
@@ -3437,7 +3743,10 @@
    "year": 671,
    "game_age": 1355.0,
    "uncertain": false,
-   "polygon": "southeast-asia"
+   "polygon": "southeast-asia",
+   "end_year": 1377,
+   "end_convention": "ce",
+   "end_game_age": 649.0
   },
   {
    "id": "southern-africa-toutswe-ce700",
@@ -3450,7 +3759,10 @@
    "year": 700,
    "game_age": 1326.0,
    "uncertain": false,
-   "polygon": "southern-africa"
+   "polygon": "southern-africa",
+   "end_year": 1300,
+   "end_convention": "ce",
+   "end_game_age": 726.0
   },
   {
    "id": "sahel-ghana-empire-ce750",
@@ -3463,7 +3775,10 @@
    "year": 750,
    "game_age": 1276.0,
    "uncertain": false,
-   "polygon": "sahel"
+   "polygon": "sahel",
+   "end_year": 1240,
+   "end_convention": "ce",
+   "end_game_age": 786.0
   },
   {
    "id": "andes-sican-ce750",
@@ -3476,7 +3791,10 @@
    "year": 750,
    "game_age": 1276.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 1375,
+   "end_convention": "ce",
+   "end_game_age": 651.0
   },
   {
    "id": "frangistan-vikings-ce793",
@@ -3489,7 +3807,10 @@
    "year": 793,
    "game_age": 1233.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 1066,
+   "end_convention": "ce",
+   "end_game_age": 960.0
   },
   {
    "id": "west-africa-kanem-empire-ce799",
@@ -3502,7 +3823,10 @@
    "year": 799,
    "game_age": 1227.0,
    "uncertain": false,
-   "polygon": "west-africa"
+   "polygon": "west-africa",
+   "end_year": 1380,
+   "end_convention": "ce",
+   "end_game_age": 646.0
   },
   {
    "id": "frangistan-carolingians-ce800",
@@ -3515,7 +3839,10 @@
    "year": 800,
    "game_age": 1226.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "frangistan",
+   "end_year": 888,
+   "end_convention": "ce",
+   "end_game_age": 1138.0
   },
   {
    "id": "southeast-asia-borobudur-ce800",
@@ -3554,7 +3881,10 @@
    "year": 802,
    "game_age": 1224.0,
    "uncertain": false,
-   "polygon": "southeast-asia"
+   "polygon": "southeast-asia",
+   "end_year": 1431,
+   "end_convention": "ce",
+   "end_game_age": 595.0
   },
   {
    "id": "andes-mantenos-guancavilcas-ce850",
@@ -3567,7 +3897,10 @@
    "year": 850,
    "game_age": 1176.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 1532,
+   "end_convention": "ce",
+   "end_game_age": 494.0
   },
   {
    "id": "west-africa-igbo-ukwu-bronzes-ce900",
@@ -3593,7 +3926,10 @@
    "year": 900,
    "game_age": 1126.0,
    "uncertain": false,
-   "polygon": "southern-africa"
+   "polygon": "southern-africa",
+   "end_year": 1000,
+   "end_convention": "ce",
+   "end_game_age": 1026.0
   },
   {
    "id": "north-america-mississippian-ce900",
@@ -3606,7 +3942,10 @@
    "year": 900,
    "game_age": 1126.0,
    "uncertain": false,
-   "polygon": "mississippi"
+   "polygon": "mississippi",
+   "end_year": 1600,
+   "end_convention": "ce",
+   "end_game_age": 426.0
   },
   {
    "id": "mesoamerica-collapse-ce900",
@@ -3633,7 +3972,10 @@
    "year": 900,
    "game_age": 1126.0,
    "uncertain": false,
-   "polygon": "andes"
+   "polygon": "andes",
+   "end_year": 1470,
+   "end_convention": "ce",
+   "end_game_age": 556.0
   },
   {
    "id": "mesoamerica-toltecs-ce950",
@@ -3646,7 +3988,10 @@
    "year": 950,
    "game_age": 1076.0,
    "uncertain": false,
-   "polygon": "mesoamerica"
+   "polygon": "mesoamerica",
+   "end_year": 1150,
+   "end_convention": "ce",
+   "end_game_age": 876.0
   },
   {
    "id": "china-song-ce960",
@@ -3659,7 +4004,10 @@
    "year": 960,
    "game_age": 1066.0,
    "uncertain": false,
-   "polygon": "china"
+   "polygon": "china",
+   "end_year": 1279,
+   "end_convention": "ce",
+   "end_game_age": 747.0
   }
  ]
 }

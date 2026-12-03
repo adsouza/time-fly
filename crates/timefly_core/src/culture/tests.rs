@@ -35,8 +35,12 @@ fn cultures(lat: f64, lon: f64, age: YearsBp) -> Vec<String> {
 const LIMA: (f64, f64) = (-12.05, -77.04);
 const MOHENJO_DARO: (f64, f64) = (27.33, 68.14);
 const LUXOR: (f64, f64) = (25.70, 32.65);
+const JERUSALEM: (f64, f64) = (31.78, 35.22);
 const KNOSSOS: (f64, f64) = (35.30, 25.16);
 const STOCKHOLM: (f64, f64) = (59.33, 18.07);
+const POVERTY_POINT: (f64, f64) = (32.64, -91.41);
+const YOSEMITE: (f64, f64) = (37.72, -119.64);
+const MECCA: (f64, f64) = (21.42, 39.83);
 
 #[test]
 fn the_andes_at_849_850_851_ce() {
@@ -71,6 +75,63 @@ fn an_end_closes_the_most_recent_span() {
 }
 
 #[test]
+fn an_end_date_closes_its_span() {
+    let (lat, lon) = POVERTY_POINT;
+    assert_eq!(
+        cultures(lat, lon, bce(1200.0)),
+        vec!["Poverty Point".to_string()]
+    );
+    // The span closes at its end date, and nothing older reopens after it.
+    assert!(cultures(lat, lon, bce(1100.0)).is_empty());
+    assert!(cultures(lat, lon, bce(500.0)).is_empty());
+    assert_eq!(
+        cultures(lat, lon, ce(1200.0)),
+        vec!["Mississippian".to_string()]
+    );
+    assert!(cultures(lat, lon, ce(1700.0)).is_empty());
+    let pp = chron().get(entry("north-america-poverty-point-bce1700"));
+    assert_eq!(pp.end, Some(bce(1100.0)));
+    assert_eq!(pp.polygon, "mississippi");
+}
+
+#[test]
+fn ended_cultures_stay_out_of_the_present() {
+    // Poverty Point used to caption all of North America today (2026-12-03).
+    let (lat, lon) = YOSEMITE;
+    assert!(cultures(lat, lon, YearsBp(0.0)).is_empty());
+    assert!(cultures(POVERTY_POINT.0, POVERTY_POINT.1, YearsBp(0.0)).is_empty());
+    // Peoples still here keep their spans.
+    assert_eq!(
+        cultures(MECCA.0, MECCA.1, YearsBp(0.0)),
+        vec!["Muslims".to_string()]
+    );
+    // Every civilization either ends (by date, End or successor) or is on the list of those
+    // still here.
+    let still_here = [
+        "australia-first-australians-bce48000",
+        "maghreb-berbers-bce9670",
+        "north-america-haida-bce8000",
+        "north-america-makah-bce2000",
+        "southern-africa-bantu-farmers-ce300",
+        "arabia-muslims-ce622",
+        "east-africa-swahili-towns-ce800",
+    ];
+    for (i, e) in chron().entries().iter().enumerate() {
+        if e.kind != EntryKind::Civilization {
+            continue;
+        }
+        let span = span_of(chron(), EntryId(i));
+        assert_eq!(
+            span.end.is_none(),
+            still_here.contains(&e.id.as_str()),
+            "{}: {:?}",
+            e.id,
+            span.end
+        );
+    }
+}
+
+#[test]
 fn india_after_the_harappan_collapse_has_no_civilization() {
     let (lat, lon) = MOHENJO_DARO;
     assert_eq!(cultures(lat, lon, bce(1801.0)), vec!["Harappa".to_string()]);
@@ -85,16 +146,33 @@ fn india_after_the_harappan_collapse_has_no_civilization() {
 
 #[test]
 fn an_admixture_ends_nothing() {
-    let geo = latlon_to_geo(LUXOR.0, LUXOR.1);
-    let before = culture_at(chron(), regions(), geo, bce(530.0));
-    let after = culture_at(chron(), regions(), geo, bce(520.0));
+    let geo = latlon_to_geo(JERUSALEM.0, JERUSALEM.1);
+    let before = culture_at(chron(), regions(), geo, bce(545.0));
+    let after = culture_at(chron(), regions(), geo, bce(535.0));
     assert_eq!(before.len(), 1);
     assert_eq!(after.len(), 1);
     assert_eq!(after[0].civilization, before[0].civilization);
-    let persians = entry("egypt-persians-bce525");
+    assert_eq!(after[0].civilization, entry("levant-phoenicians-bce1150"));
+    let persians = entry("levant-persians-bce539");
     assert!(!before[0].admixtures.contains(&persians));
     assert!(after[0].admixtures.contains(&persians));
-    assert!(after[0].admixtures.contains(&entry("egypt-kush-bce785")));
+    assert!(
+        after[0]
+            .admixtures
+            .contains(&entry("levant-babylonians-bce597"))
+    );
+}
+
+#[test]
+fn egypt_after_the_new_kingdom_has_no_civilization() {
+    // The earlier kingdoms have end dates, so the 1077 BCE collapse no longer reopens the Middle
+    // Kingdom (the sheet has no later Egyptian civilization).
+    let (lat, lon) = LUXOR;
+    assert_eq!(
+        cultures(lat, lon, bce(1100.0)),
+        vec!["New Kingdom".to_string()]
+    );
+    assert!(cultures(lat, lon, bce(520.0)).is_empty());
 }
 
 #[test]
@@ -279,6 +357,21 @@ fn the_constructor_rejects_bad_tables() {
     let i = at(&raw, "egypt-unification-bce3100");
     raw[i].1 = Some("egypt-old-kingdom-bce2686".into());
     assert!(Chronology::new(raw).is_err());
+    // An end date on a non-civilization, or one not younger than its start.
+    let mut raw = base();
+    let i = at(&raw, "egypt-unification-bce3100");
+    raw[i].0.end = Some(bce(3000.0));
+    assert!(matches!(
+        Chronology::new(raw),
+        Err(ChronologyError::BadLink(_))
+    ));
+    let mut raw = base();
+    let i = at(&raw, "china-song-ce960");
+    raw[i].0.end = Some(raw[i].0.game_age);
+    assert!(matches!(
+        Chronology::new(raw),
+        Err(ChronologyError::BadLink(_))
+    ));
 }
 
 #[test]
