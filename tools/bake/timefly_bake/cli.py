@@ -570,7 +570,8 @@ def main(argv=None) -> int:
     """Entry point of ``timefly-bake``; returns the process exit code. ``timefly-bake tiles ...``
     bakes the region-world tiles, ``timefly-bake climate ...`` the past-climate grids,
     ``timefly-bake lakemap ...`` the present-day lake map, ``timefly-bake rivers-today ...``
-    today's major river courses; anything else bakes the globe set."""
+    today's major river courses, ``timefly-bake chronology ...`` the culture chronology;
+    anything else bakes the globe set."""
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] == "tiles":
         return _tiles_main(argv[1:])
@@ -580,6 +581,10 @@ def main(argv=None) -> int:
         from timefly_bake import lakemap
 
         return lakemap.main(argv[1:])
+    if argv and argv[0] == "chronology":
+        from timefly_bake import chronology
+
+        return chronology.main(argv[1:])
     if argv and argv[0] == "rivers-today":
         from timefly_bake import rivers_today
 
