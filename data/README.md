@@ -17,6 +17,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Ridged steps into today's courses (rivers, recent eras) | Derived from the region tiles (ETOPO 2022 60″) and the river courses above; see [Ridged steps](#ridged-steps-into-todays-courses) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | Rivers and lakes Task 11g (`timefly --bake-ridged-steps`) |
 | Cultural chronology | `data/culture/civilizations.csv`, the owner's hand-made sheet; corrections and flagged dates in [`culture/CORRECTIONS.md`](culture/CORRECTIONS.md) | The owner's own compilation; no separate licence (owner, 2026-12-02) | Milestone 5 import |
 | Culture regions (captions, attribution) | Natural Earth 1:50m admin-0 countries and admin-1 provinces 5.1.2, selected per `culture/region_outlines.json`; see [Culture regions](#culture-regions-natural-earth) | Public domain | Milestone 5 Task 3 (`timefly_bake.regions`) |
+| Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 
 ## Pinned downloads (`data/sources.json`)
 
@@ -483,6 +484,26 @@ region's `simplify_deg`), splits edges longer than 4° and rounds to 0.01°. It 
 bounding cap reaches 90° and a table over 160,000 bytes. The committed
 `data/culture/regions.json` has 34 regions, 323 polygons and 9,525 vertices in 145,665 bytes; a
 fresh bake reproduces it byte for byte (`tools/bake/tests/test_regions.py`).
+
+## Human arrival
+
+`data/culture/human_arrival_outlines.json` is hand-written (M5 D6): 13 landmasses (Africa;
+Eurasia with Sunda and Wallacea; Japan; Sahul; the Americas; Greenland; Iceland; Madagascar with
+the Comoros; Remote Oceania; East Polynesia; Hawaii; Rapa Nui; New Zealand), each a few coarse
+rings in latitude and longitude with an earliest-occupation age in game years, the evidence and a
+source. A place in no landmass (open ocean, Antarctica, small remote islands) is unknown. The
+ages and outlines are stand-ins for the owner to review at the M5 playtest.
+
+`cd tools/bake && uv run timefly-bake arrival` (`timefly_bake.landuse`) splits edges longer than
+2° along latitude and longitude (unwrapping across the antimeridian), rounds to 0.01° and writes
+`data/culture/human_arrival.json`, which the core compiles in. It refuses a ring with fewer than
+three vertices or a bounding cap of 90° or more, a landmass without an age or a source, a repeated
+id, and any two landmasses overlapping on a 0.5° grid of points; a fresh bake reproduces the
+committed file byte for byte (`tools/bake/tests/test_landuse.py`).
+
+HYDE 3.3's land-use grids (CC BY 4.0) go through `timefly-bake landuse --hyde DIR --out DIR` once
+they can be downloaded (ruling R7): four `u8` channels per 0.25° cell (density on a log scale,
+cropland, grazing and built-up shares; 255 unknown), one `.tfgrid` per step.
 
 ## Ridged steps into today's courses
 
