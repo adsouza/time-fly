@@ -9,9 +9,12 @@
 //!   table), on dry, ice-free ground no steeper than [`MAX_SITE_SLOPE`] and above the flood
 //!   margin (a farming site up to [`MAX_PLATFORM_M`] below it stands on a raised platform),
 //!   clear of documented sites, with probability and tier from the population density.
-//!   Before farming there are only camps.
+//!   Before farming there are only camps. A site whose layout would come within [`SITE_GAP_M`]
+//!   of a neighbouring cell's larger one stands down, so layouts never meet.
 //! - **Layouts** ([`layout`]): a pure function of the site, in the site's own tangent frame, so
-//!   overlapping regions agree on every footprint.
+//!   overlapping regions agree on every footprint. [`fit_to_water`] then leaves out the
+//!   buildings, path stretches and fields in drawn water, and drops a site more than
+//!   [`MAX_WET_SHARE`] of whose buildings would stand in it.
 //! - **Reservation** ([`SettlementField`]): footprints and paths, with a margin, for plant
 //!   placement to skip.
 //!
@@ -40,7 +43,7 @@ pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_f
 pub use field::SettlementField;
 pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
 pub use params::*;
-pub use sites::{covered_documented, sites_in};
+pub use sites::{covered_documented, fit_to_water, layout_radius_m, sites_in};
 
 /// A settlement's size class (D7's table).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
