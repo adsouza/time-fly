@@ -1728,6 +1728,154 @@ mod water {
         assert!(apron_rivers > 20, "{apron_rivers} apron river probes");
     }
 
+    /// Water-fit Task 2: the fine ground of two regions 100 km apart, each computed alone (no
+    /// shared cache), agrees bit for bit wherever both reach, over blocks either side of both
+    /// squares and the face seam nearest them. Each is the terrain a bare region draws there.
+    #[test]
+    fn fine_ground_agrees_bit_for_bit_where_regions_overlap() {
+        use super::fine::{FINE_BLOCK, FineGrid, FineGround, FineNode};
+        let c0 = DVec3::new(1.0, 1.0, 0.0).normalize();
+        let hydro = pass_over(120, move |d| continent(c0, d));
+        let field = FnField {
+            f: move |d: RenderDir| continent(c0, d),
+            spacing_m: 1852.0,
+            koppen: None,
+        };
+        // A is 60 km south of the +X/+Y face seam, which runs east and west through `c0`.
+        let a = RegionFrame {
+            center: RenderDir(c0),
+        }
+        .local_to_dir(0.0, -60_000.0);
+        let frame = RegionFrame { center: a };
+        let b = frame.local_to_dir(100_000.0, 0.0);
+        let spec = |c| spec_at(c, 0.0, 129, 65);
+        let ga = RegionGenerator::new(spec(a), &field, Some(&hydro));
+        let gb = RegionGenerator::new(spec(b), &field, Some(&hydro));
+        let bare = RegionGenerator::new(spec(a), &field, None);
+        let grid = FineGrid::new();
+        let reach = FineGround::reach_m(&hydro.lattice);
+        let edge = REGION_SIZE_M / 2.0 + reach;
+        // Lines north across the seam: from A's centre, between the centres, and just inside
+        // and past each region's eastern reach.
+        let mut nodes: Vec<FineNode> = Vec::new();
+        for x in [
+            0.0,
+            50_000.0,
+            edge - 2_000.0,
+            edge + 2_000.0,
+            100_000.0 + edge + 2_000.0,
+        ] {
+            for k in 0..600 {
+                let v = grid.nearest(frame.local_to_dir(x, -10_000.0 + 250.0 * f64::from(k)));
+                if nodes.last() != Some(&v) {
+                    nodes.push(v);
+                }
+            }
+        }
+        let (sa, sb) = (ga.sampler(), gb.sampler());
+        let (mut fa, mut fb) = (
+            ga.fine_ground(false).unwrap(),
+            gb.fine_ground(false).unwrap(),
+        );
+        let (mut both, mut only_b, mut faces) = (0, 0, Vec::new());
+        for &v in &nodes {
+            let (ha, hb) = (fa.height(&sa, v), fb.height(&sb, v));
+            match (ha, hb) {
+                (Some(ha), Some(hb)) => {
+                    assert_eq!(ha.to_bits(), hb.to_bits(), "{v:?}");
+                    let texel = bare.sample_texel_in(FieldKind::Inner, grid.dir(v));
+                    assert_eq!(ha.to_bits(), texel.h.to_bits(), "{v:?} against the texel");
+                    both += 1;
+                }
+                (None, Some(_)) => only_b += 1,
+                (None, None) => {}
+                (Some(_), None) => panic!("{v:?} is in A's reach but not B's"),
+            }
+            if !faces.contains(&v.face) {
+                faces.push(v.face);
+            }
+        }
+        assert!(
+            both > 6 * FINE_BLOCK as usize,
+            "{both} nodes in both reaches"
+        );
+        assert!(
+            only_b > FINE_BLOCK as usize,
+            "{only_b} nodes past A's reach"
+        );
+        assert!(faces.len() > 1, "the probes stay on {faces:?}");
+        assert!(
+            fa.blocks_computed() >= 10,
+            "{} blocks",
+            fa.blocks_computed()
+        );
+        // The ground is no constant: the probes read real relief.
+        let hs: Vec<f32> = nodes.iter().filter_map(|&v| fa.height(&sa, v)).collect();
+        let span = hs.iter().copied().fold(f32::MIN, f32::max)
+            - hs.iter().copied().fold(f32::MAX, f32::min);
+        assert!(span > 50.0, "{span} m of relief");
+    }
+
+    /// The era's cache gives a second region exactly the bits it would compute alone, without
+    /// computing the blocks the first region shared; a block past the first region's reach is
+    /// never shared.
+    #[test]
+    fn the_era_cache_serves_a_second_region_its_own_bits() {
+        use super::fine::{FINE_BLOCK, FineGrid, FineGround};
+        let c0 = DVec3::X;
+        let hydro = pass_over(120, move |d| continent(c0, d));
+        let field = FnField {
+            f: move |d: RenderDir| continent(c0, d),
+            spacing_m: 1852.0,
+            koppen: None,
+        };
+        let a = dir(10.0, 5.0);
+        let frame = RegionFrame { center: a };
+        let b = frame.local_to_dir(0.0, 120_000.0);
+        let spec = |c| spec_at(c, 0.0, 129, 65);
+        let ga = RegionGenerator::new(spec(a), &field, Some(&hydro));
+        let gb = RegionGenerator::new(spec(b), &field, Some(&hydro));
+        let grid = FineGrid::new();
+        let edge = REGION_SIZE_M / 2.0 + FineGround::reach_m(&hydro.lattice);
+        let start = grid.nearest(frame.local_to_dir(-40_000.0, 60_000.0));
+        let mut nodes: Vec<_> = (0..4 * FINE_BLOCK as i64)
+            .flat_map(|k| [grid.step(start, k, 0), grid.step(start, 0, k)])
+            .collect();
+        // Straddling A's northern reach, inside B's: computed by A, but not shared.
+        let rim = grid.nearest(frame.local_to_dir(0.0, edge));
+        nodes.extend((-40..40).map(|k| grid.step(rim, k, 0)));
+        assert_eq!(hydro.fine_cache().blocks(), 0);
+        let from_a = ga.fine_heights(&nodes);
+        let shared = hydro.fine_cache().blocks();
+        assert!(shared >= 8, "{shared} blocks shared");
+        let (sb, mut alone, mut through) = (
+            gb.sampler(),
+            gb.fine_ground(false).unwrap(),
+            gb.fine_ground(true).unwrap(),
+        );
+        for (k, &v) in nodes.iter().enumerate() {
+            let own = alone.height(&sb, v);
+            assert_eq!(
+                through.height(&sb, v).map(f32::to_bits),
+                own.map(f32::to_bits),
+                "{v:?}"
+            );
+            if let (Some(x), Some(y)) = (from_a[k], own) {
+                assert_eq!(x.to_bits(), y.to_bits(), "{v:?}");
+            }
+        }
+        // B computed only the rim's blocks, which A could not share.
+        assert!(through.blocks_computed() > 0);
+        assert!(
+            through.blocks_computed() + shared as u64 <= alone.blocks_computed(),
+            "{} computed through the cache, {} alone, {shared} shared",
+            through.blocks_computed(),
+            alone.blocks_computed()
+        );
+        // A cloned pass starts with an empty cache.
+        assert_eq!(hydro.clone().fine_cache().blocks(), 0);
+    }
+
     /// Rivers along great circles `local z = z_i` of `frame`, west to east over ±150 km: chains
     /// of the lattice's nearest nodes (consecutive nodes are lattice steps), discharge `q`, on a
     /// bed falling `slope` eastward from 5,000 m at the centre (gentle: 1e-4), each in a V

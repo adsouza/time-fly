@@ -1041,6 +1041,7 @@ impl HydroPrep {
             anchors: Vec::new(),
             basin_routed: acc.basin_routed,
             course_cycle_cuts: self.beds.take_cycle_cuts(),
+            fine: Default::default(),
         }
     }
 

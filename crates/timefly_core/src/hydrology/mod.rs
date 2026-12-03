@@ -37,6 +37,7 @@ pub use route::{Basin, NO_BASIN, RECEIVER_EXIT, RECEIVER_NONE, Routed, Routing, 
 
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
+use crate::worldgen::generate::fine::FineCache;
 use lakes::LakeNode;
 
 /// A channel's `(width, depth)` in metres for a discharge in m³/s: `w = 5·Q^0.5`,
@@ -118,9 +119,16 @@ pub struct EraHydrology {
     basin_routed: Vec<u32>,
     /// Selected course edges removed to keep routing acyclic, sorted by source and target.
     course_cycle_cuts: Vec<(u32, u32)>,
+    /// The fine ground the era's regions have read, shared between them (water-fit Task 2).
+    fine: FineCache,
 }
 
 impl EraHydrology {
+    /// The era's fine heights, shared by its regions ([`fine`](crate::worldgen::generate::fine)).
+    pub fn fine_cache(&self) -> &FineCache {
+        &self.fine
+    }
+
     pub(crate) fn has_coast_distances(&self) -> bool {
         !self.coast.is_empty()
     }
@@ -229,6 +237,7 @@ impl EraHydrology {
             anchors: Vec::new(),
             basin_routed: Vec::new(),
             course_cycle_cuts: Vec::new(),
+            fine: FineCache::default(),
         }
     }
 

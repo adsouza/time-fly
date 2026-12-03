@@ -2238,3 +2238,119 @@ fn shot_rivers_dump() {
     }
     fs::write(out.join("inner.f32"), bytes).unwrap();
 }
+
+/// The fine-ground sampler's cost (water-fit plan, task 2): every fine node in a square 120 km
+/// on a side about the region's centre, read cold, then again through the era's cache, then by
+/// a second region 100 km east that shares the cache. The owner's Hudson bug shots at 2,000
+/// years ago (region centre and seed from the sidecars). Tiles missing from this checkout fall
+/// back to the overview. Prints the time per node and the blocks cached.
+#[test]
+#[ignore = "reads the real bake; bench, run in release"]
+fn fine_ground_bench() {
+    use std::time::Instant;
+    use timefly_core::hydrology::climate::ZonalClimate;
+    use timefly_core::hydrology::{
+        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+    };
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::fine::{FineGrid, FineNode};
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let age = 0.002;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview).unwrap();
+    let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let (lattice, mode) = hydro_lattice_for(&b.timeline, age, LatticeSizes::default());
+    let source = SnapshotSource::new(&field0, &tiles, &b.timeline, age, mode);
+    let table = climate_table();
+    let anomaly = snapshot_sea_level_anomaly_m(&b.timeline, age);
+    let zonal = ZonalClimate {
+        table: &table,
+        sea_level_anomaly_m: anomaly,
+    };
+    let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
+    while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    let h = prep.finish();
+    let centre = RenderDir(
+        bevy_math::DVec3::new(-0.7166556340013713, 0.6614363029695696, 0.2211486363693893)
+            .normalize(),
+    );
+    let east = {
+        let frame = RegionFrame { center: centre };
+        let east = frame.local_to_dir(100_000.0, 0.0);
+        RenderDir(east.0.normalize())
+    };
+    let needed: Vec<(u8, u8)> = [centre, east]
+        .into_iter()
+        .flat_map(|c| {
+            let frame = RegionFrame { center: c };
+            field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice))
+        })
+        .collect();
+    drop(field0);
+    let mut missing = 0;
+    for (r, col) in needed {
+        let path = tile_dir().join(format!("r{r:02}c{col:02}.tfgrid"));
+        match fs::read(&path) {
+            Ok(bytes) => tiles.insert(r, col, read_tfgrid(&bytes).unwrap()).unwrap(),
+            Err(_) => missing += 1,
+        }
+    }
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    println!(
+        "lattice n {} ({:.1} km), {missing} tiles missing",
+        h.lattice.n,
+        h.lattice.mean_spacing_m() / 1000.0
+    );
+    let grid = FineGrid::new();
+    const K: i64 = 200;
+    let square = |c: RenderDir| -> Vec<FineNode> {
+        let mid = grid.nearest(c);
+        (-K..=K)
+            .flat_map(|dr| (-K..=K).map(move |dc| (dc, dr)))
+            .map(|(dc, dr)| grid.step(mid, dc, dr))
+            .collect()
+    };
+    let spec = |c: RenderDir| RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: anomaly,
+        ..RegionSpec::new(c, YearsBp::from_myr(age), 0)
+    };
+    let time = |label: &str, g: &RegionGenerator<'_, _>, nodes: &[FineNode]| {
+        let t = Instant::now();
+        let heights = g.fine_heights(nodes);
+        let took = t.elapsed().as_secs_f64();
+        let served = heights.iter().filter(|v| v.is_some()).count();
+        println!(
+            "{label}: {} nodes, {served} served, {:.0} ms, {:.2} µs/node, {} blocks cached",
+            nodes.len(),
+            took * 1e3,
+            took * 1e6 / nodes.len() as f64,
+            h.fine_cache().blocks()
+        );
+        heights
+    };
+    let nodes = square(centre);
+    let g = RegionGenerator::new(spec(centre), &field, Some(&h));
+    let cold = time("cold", &g, &nodes);
+    let warm = time("warm", &g, &nodes);
+    assert_eq!(cold, warm);
+    let g2 = RegionGenerator::new(spec(east), &field, Some(&h));
+    let shared = time("second region", &g2, &nodes);
+    for (a, b) in cold.iter().zip(&shared) {
+        if let (Some(a), Some(b)) = (a, b) {
+            assert_eq!(a.to_bits(), b.to_bits());
+        }
+    }
+}
