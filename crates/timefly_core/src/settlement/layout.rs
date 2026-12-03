@@ -12,7 +12,8 @@
 //!   (give or take [`AXIS_JITTER`]) and stretches it that way. Plots are taken by that stretched
 //!   distance scaled by two slow waves round the centre, so outlines are ragged, not round, and
 //!   each street runs only as far as its plots and the spine across it.
-//! - **Camps:** shelters in a ring round a hearth, a path from each to the centre.
+//! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
+//!   joined to the hearth by paths.
 //!
 //! Each plot holds at most one building, smaller than the plot, so footprints never overlap;
 //! every street reaches a spine that crosses all the others, so the paths form one network.
@@ -103,6 +104,12 @@ const STREAM_YAW: u32 = 10;
 const STREAM_PLOT: u32 = 11;
 const STREAM_FIELDS: u32 = 12;
 const STREAM_OUTLINE: u32 = 13;
+pub(super) const STREAM_CAMP: u32 = 14;
+
+/// A crescent camp's arc (degrees), open on the rest of the turn.
+const CAMP_ARC_DEG: f64 = 200.0;
+/// The least spacing (m) between neighbouring shelters in a crescent or cluster camp.
+const CAMP_SPACING_M: f64 = 8.0;
 
 /// The most a lined-up site turns off its setting's axis (radians).
 const AXIS_JITTER: f64 = 0.1;
@@ -326,39 +333,92 @@ pub fn layout(site: &Site) -> Layout {
     out
 }
 
-/// A camp: shelters in a ring round a hearth, each joined to the centre.
+/// A camp: shelters round a hearth at the centre, laid out one of three ways by the seed, as
+/// forager camps are recorded: a ring facing the hearth, a crescent open to one side (to the
+/// view, the water or the wind), or a loose cluster.
 fn camp(site: &Site) -> Layout {
+    use std::f64::consts::{PI, TAU};
     let n = site.buildings.max(1) as usize;
-    let radius = 6.0 + 2.5 * n as f64;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = TAU * unit(STREAM_YAW, 0);
+    let shape = unit(STREAM_CAMP, 0);
+    // Each shelter's centre, its turn, and where its path from the hearth (or its neighbour)
+    // begins.
+    let mut spots: Vec<([f64; 2], f64, [f64; 2])> = Vec::with_capacity(n);
+    if shape < 2.0 / 3.0 {
+        let (radius, arc) = if shape < 1.0 / 3.0 {
+            (6.0 + 2.5 * n as f64, TAU)
+        } else {
+            let arc = CAMP_ARC_DEG.to_radians();
+            (
+                f64::max(8.0, CAMP_SPACING_M * n.saturating_sub(1) as f64 / arc),
+                arc,
+            )
+        };
+        for k in 0..n {
+            let a = if arc >= TAU {
+                turn + TAU * k as f64 / n as f64
+            } else if n == 1 {
+                turn + PI
+            } else {
+                turn + PI + arc * (k as f64 / (n - 1) as f64 - 0.5)
+            };
+            spots.push(([radius * a.cos(), radius * a.sin()], a, [0.0, 0.0]));
+        }
+    } else {
+        // A sunflower spiral round the hearth, jittered: neighbours stay at least
+        // CAMP_SPACING_M apart before the jitter, which moves each at most a metre each way.
+        let golden = PI * (3.0 - 5f64.sqrt());
+        let step = CAMP_SPACING_M / 1.6;
+        for k in 0..n {
+            let r = step * (k as f64 + 1.5).sqrt();
+            let a = turn + golden * k as f64;
+            let jitter = |i: u64| 2.0 * unit(STREAM_CAMP, 1 + 2 * k as u64 + i) - 1.0;
+            let centre = [r * a.cos() + jitter(0), r * a.sin() + jitter(1)];
+            // Its path joins the nearest shelter nearer the hearth, or the hearth itself.
+            let from = spots
+                .iter()
+                .map(|&(c, _, _)| c)
+                .filter(|c| c[0].hypot(c[1]) < centre[0].hypot(centre[1]))
+                .min_by(|p, q| {
+                    let d = |c: &[f64; 2]| (c[0] - centre[0]).hypot(c[1] - centre[1]);
+                    d(p).total_cmp(&d(q))
+                })
+                .unwrap_or([0.0, 0.0]);
+            spots.push((centre, a, from));
+        }
+    }
     let mut out = Layout::default();
-    let turn = std::f64::consts::TAU * seed_unit_at(site.seed, STREAM_YAW, 0);
-    for k in 0..n {
-        let a = turn + std::f64::consts::TAU * k as f64 / n as f64;
-        let centre = [radius * a.cos(), radius * a.sin()];
-        let size = 2.0 + 1.5 * seed_unit_at(site.seed, STREAM_PLOT, k as u64);
+    let mut reach: f64 = 0.0;
+    for (k, &(centre, yaw, from)) in spots.iter().enumerate() {
+        let size = 2.0 + 1.5 * unit(STREAM_PLOT, k as u64);
+        let r = centre[0].hypot(centre[1]);
+        reach = reach.max(r);
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre,
                 half: [size / 2.0, size / 2.0],
-                yaw: a,
+                yaw,
             },
-            height_m: 1.8 + 0.8 * seed_unit_at(site.seed, STREAM_PLOT, 100 + k as u64) as f32,
+            height_m: 1.8 + 0.8 * unit(STREAM_PLOT, 100 + k as u64) as f32,
             form: FORM_SHELTER,
             material: MATERIAL_REED,
         });
+        // In a ring or crescent a path from the hearth stops at the shelter's edge; in a
+        // cluster paths run centre to centre (under the shelters), so they join.
+        let to = if shape < 2.0 / 3.0 {
+            let t = (1.0 - size / 2.0 / r.max(size)).max(0.0);
+            [centre[0] * t, centre[1] * t]
+        } else {
+            centre
+        };
         out.paths.push(Path {
-            points: vec![
-                [0.0, 0.0],
-                [
-                    centre[0] * (1.0 - size / 2.0 / radius),
-                    centre[1] * (1.0 - size / 2.0 / radius),
-                ],
-            ],
+            points: vec![from, to],
             width_m: 1.0,
         });
     }
     if site.farming {
-        out.fields = fields(site, radius + 20.0);
+        out.fields = fields(site, reach + 20.0);
     }
     out
 }

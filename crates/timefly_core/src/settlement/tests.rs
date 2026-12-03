@@ -1161,11 +1161,12 @@ fn a_city_house_is_the_middle_of_its_ranges() {
     assert!((b.height_m - 5.5).abs() < 1e-6, "{b:?}");
 }
 
-/// A camp: shelters evenly round a ring of `6 + 2.5 n` metres, each turned to face along its
-/// spoke, a path from the hearth to its near side.
+/// A ring camp: shelters evenly round a ring of `6 + 2.5 n` metres, each turned to face along
+/// its spoke, a path from the hearth to its near side.
 #[test]
 fn camps_ring_their_hearth() {
-    for (n, seed) in [(1u32, 4u32), (3, 5), (6, 6)] {
+    let ring_seeds = (0u32..).filter(|&s| seed_unit_at(s, layout::STREAM_CAMP, 0) < 1.0 / 3.0);
+    for (n, seed) in [1u32, 3, 6].into_iter().zip(ring_seeds) {
         let l = layout(&Site {
             farming: false,
             ..a_site(Tier::Camp, seed, n, false)
@@ -1246,10 +1247,12 @@ fn fields_ring_a_farming_settlement() {
             let inside = *inner.get_or_insert(r);
             assert!((r - inside).abs() < 1e-9, "{tier:?} {k}: {a:?} vs {inside}");
             if tier == Tier::Camp {
-                assert!(
-                    (inside - (6.0 + 2.5 * f64::from(n) + 20.0)).abs() < 1e-9,
-                    "{inside}"
-                );
+                let ring = l
+                    .buildings
+                    .iter()
+                    .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+                    .fold(0.0, f64::max);
+                assert!((inside - (ring + 20.0)).abs() < 1e-9, "{inside} vs {ring}");
             }
             assert!(
                 (a.yaw + angle).abs() < 1e-9
@@ -1663,7 +1666,7 @@ fn layouts_are_pinned() {
     assert_eq!(h, LAYOUT_PIN);
 }
 
-const LAYOUT_PIN: u64 = 2_537_068_101_865_258_643;
+const LAYOUT_PIN: u64 = 3_317_152_840_331_088_315;
 
 /// The settlement lattice's salt as first recorded (2026-12-03).
 const SITE_SALT_PIN: u32 = 3_096_217_610;
@@ -2137,4 +2140,51 @@ fn stretched_layouts_run_along_their_axis() {
             assert!(along > 1.2 * across, "{tier:?} {yaw}: {along} vs {across}");
         }
     }
+}
+
+/// Camps come as rings, crescents and clusters by their seed, every shelter joined to the
+/// hearth, and none overlapping (the property tests cover overlap and joins at any size).
+#[test]
+fn camps_take_three_shapes() {
+    use std::f64::consts::TAU;
+    let (mut rings, mut crescents, mut clusters) = (0, 0, 0);
+    for seed in 0..60 {
+        let l = layout(&a_site(Tier::Camp, seed, 6, false));
+        assert_eq!(l.buildings.len(), 6);
+        let radii: Vec<f64> = l
+            .buildings
+            .iter()
+            .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+            .collect();
+        let mut angles: Vec<f64> = l
+            .buildings
+            .iter()
+            .map(|b| {
+                b.footprint.centre[1]
+                    .atan2(b.footprint.centre[0])
+                    .rem_euclid(TAU)
+            })
+            .collect();
+        angles.sort_by(f64::total_cmp);
+        let widest_gap = (0..6)
+            .map(|k| (angles[(k + 1) % 6] - angles[k]).rem_euclid(TAU))
+            .fold(0.0, f64::max);
+        let even = radii.iter().all(|r| (r - radii[0]).abs() < 1e-9);
+        if even && widest_gap < TAU / 5.0 {
+            rings += 1;
+        } else if even {
+            // The open side: 160 degrees.
+            assert!(
+                (widest_gap - 160f64.to_radians()).abs() < 1e-6,
+                "{seed}: {widest_gap}"
+            );
+            crescents += 1;
+        } else {
+            clusters += 1;
+        }
+    }
+    assert!(
+        rings >= 10 && crescents >= 10 && clusters >= 10,
+        "{rings} {crescents} {clusters}"
+    );
 }
