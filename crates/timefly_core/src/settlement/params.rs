@@ -1,0 +1,57 @@
+//! Settlement constants (M5 plan D7; the tiers' numbers are calls, tuned in Tasks 10 and 17).
+
+/// The settlement lattice's salt seed ([`hash3`](crate::worldgen::noise::hash3)), apart from the
+/// plants' (`VEGETATION_SEED`).
+pub const SETTLEMENT_SEED: u32 = 0x5E77_1E00;
+/// The candidate-site lattice's cell (m at a cube face's centre): one candidate per 0.36 km².
+pub const SITE_CELL_M: f64 = 600.0;
+
+/// No site on ground steeper than this (rise over run).
+pub const MAX_SITE_SLOPE: f32 = 0.25;
+/// No site where the ice byte (ice × 255) exceeds this.
+pub const MAX_SITE_ICE: u8 = 25;
+/// Fresh water or the coast within this distance (m) counts as near.
+pub const WATER_REACH_M: f64 = 2_000.0;
+/// Drawn water within this distance (m) sets the flood margin.
+pub const FLOOD_REACH_M: f64 = 1_000.0;
+/// The flood margin above a river's bed: this many bankfull depths...
+pub const FLOOD_DEPTHS: f32 = 1.5;
+/// ...plus this (m).
+pub const FLOOD_EXTRA_M: f32 = 2.0;
+/// The bankfull depth (m) taken where no hydrology says otherwise.
+pub const DEFAULT_BANKFULL_DEPTH_M: f32 = 2.0;
+/// Water whose drawn level is within this of 0 m is the sea, not fresh water (the generator's
+/// sea level is 0).
+pub const SEA_LEVEL_TOLERANCE_M: f32 = 0.01;
+
+/// Population density thresholds (people per km²) for the lattice tiers.
+pub const HAMLET_DENSITY: f32 = 2.0;
+pub const VILLAGE_DENSITY: f32 = 10.0;
+pub const MARKET_TOWN_DENSITY: f32 = 40.0;
+/// The density taken where HYDE gives none (ruling R18): farming land...
+pub const FALLBACK_FARMING_DENSITY: f32 = 12.0;
+/// ...and land before farming.
+pub const FALLBACK_FORAGING_DENSITY: f32 = 0.05;
+/// The people a site of each lattice tier stands for (camp, hamlet, village, market town): a
+/// cell keeps a site with probability `density × area / people`, at most [`MAX_SITE_P`].
+pub const PEOPLE_PER_SITE: [f32; 4] = [25.0, 60.0, 250.0, 1_000.0];
+pub const MAX_SITE_P: f64 = 0.8;
+
+/// Documented sites: area thresholds (ha) for a market town, a town and a chosen city.
+pub const MARKET_TOWN_HA: f32 = 3.0;
+pub const TOWN_HA: f32 = 10.0;
+pub const CITY_HA: f32 = 50.0;
+/// Buildings per hectare of a documented site (Harappan towns housed about 200–400 people a
+/// hectare).
+pub const DOCUMENTED_BUILDINGS_PER_HA: f32 = 30.0;
+/// Lattice sites keep this far (m) beyond a documented site's own radius.
+pub const DOCUMENTED_CLEARANCE_M: f64 = 2_000.0;
+/// A documented site the era's water or a slope covers moves at most this far (m).
+pub const DOCUMENTED_SHIFT_M: f64 = 1_000.0;
+/// The search for that ground steps out in rings this far apart (m)...
+pub const SHIFT_RING_M: f64 = 100.0;
+/// ...each probed in this many directions.
+pub const SHIFT_PROBES: usize = 24;
+
+/// Plants keep this far (m) outside a footprint or a path's edge.
+pub const RESERVE_MARGIN_M: f64 = 1.0;

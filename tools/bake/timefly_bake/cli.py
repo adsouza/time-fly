@@ -572,8 +572,8 @@ def main(argv=None) -> int:
     ``timefly-bake lakemap ...`` the present-day lake map, ``timefly-bake rivers-today ...``
     today's major river courses, ``timefly-bake chronology ...`` the culture chronology,
     ``timefly-bake regions ...`` the culture regions' outlines, ``timefly-bake arrival ...`` the
-    human arrival table, ``timefly-bake landuse ...`` the HYDE land-use grids;
-    anything else bakes the globe set."""
+    human arrival table, ``timefly-bake landuse ...`` the HYDE land-use grids,
+    ``timefly-bake sites ...`` a documented site table; anything else bakes the globe set."""
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] == "tiles":
         return _tiles_main(argv[1:])
@@ -599,6 +599,10 @@ def main(argv=None) -> int:
         from timefly_bake import landuse
 
         return landuse.landuse_main(argv[1:])
+    if argv and argv[0] == "sites":
+        from timefly_bake import sites
+
+        return sites.main(argv[1:])
     if argv and argv[0] == "rivers-today":
         from timefly_bake import rivers_today
 

@@ -33,4 +33,18 @@ exclude_re = [
     'timefly_core/src/flight/chase\.rs:243:14: replace > with >= in lift_above_ground',
     # A height of exactly 0 maps to 0 either way.
     'timefly_core/src/flight/chase\.rs:264:26: replace > with >= in chase_distance_m',
+    # Settlements (M5 Task 10). Every tier's blocks are two plots a side, so 2 × 2 = 2 + 2.
+    'timefly_core/src/settlement/layout\.rs:160:50: replace \* with \+ in layout',
+    # The water probes' directions are symmetric about the x axis and all of them are read, so
+    # mirroring them in z changes nothing.
+    'timefly_core/src/settlement/sites\.rs:91:68: replace \+ with - in ground_at',
+    # Exact equality of two distances at a clearance or region edge: no input lands there.
+    'timefly_core/src/settlement/sites\.rs:277:41: replace < with <= in decide_cell',
+    'timefly_core/src/settlement/sites\.rs:432:47: replace < with <= in covered_documented',
+    # A guard: the seed's unit value is below 1, so the drawn count never exceeds hi − lo.
+    'timefly_core/src/settlement/sites\.rs:284:93: replace - with \+ in decide_cell',
+    # Widening the documented sites' prefilter only: the tile test and the clearance distance
+    # filter what it passes.
+    'timefly_core/src/settlement/sites\.rs:380:52: replace \+ with \* in documented_near',
+    'timefly_core/src/settlement/sites\.rs:382:25: replace && with \|\| in documented_near',
 ]

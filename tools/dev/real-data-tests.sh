@@ -23,6 +23,7 @@ RUN=(
   "timefly_core real_bake_region ice_age_central_europe_is_tundra_or_steppe"
   "timefly_core real_bake_region ice_age_shelf_is_tundra_or_steppe"
   "timefly_core real_bake_region sahara_at_10_ka_is_greener_where_the_grids_are_wetter"
+  "timefly_core real_bake_region the_indus_in_2260_bce_has_villages_above_the_floodplain"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
 )

@@ -1,0 +1,168 @@
+//! Settlements (M5 plan D7, Task 10): where people lived at an age, and what they built.
+//!
+//! - **Documented sites** ([`documented`], O15) come first: each one occupied at the age stands at
+//!   its coordinates (moved at most [`DOCUMENTED_SHIFT_M`] off water or steep ground, or reported
+//!   by [`covered_documented`]), its tier from its area. They skip the population and farming
+//!   gates, the record outranking the model, but not the physical ones.
+//! - **Lattice sites** ([`sites`]): an era-frame cube-face lattice of [`SITE_CELL_M`] cells with
+//!   its own salt, the plants' face mapping. A cell holds a site where people lived (the arrival
+//!   table), on dry, ice-free ground no steeper than [`MAX_SITE_SLOPE`] and above the flood
+//!   margin, clear of documented sites, with probability and tier from the population density.
+//!   Before farming there are only camps.
+//! - **Layouts** ([`layout`]): a pure function of the site, in the site's own tangent frame, so
+//!   overlapping regions agree on every footprint.
+//! - **Reservation** ([`SettlementField`]): footprints and paths, with a margin, for plant
+//!   placement to skip.
+//!
+//! Eligibility reads only inputs that are the same for every region at a place: the land-use
+//! query, the era's hydrology and the region grid's heights, water and ice. It never reads the
+//! regional dryness raise or the apron climate.
+
+pub mod documented;
+pub mod field;
+pub mod layout;
+pub mod params;
+pub mod sites;
+
+#[cfg(test)]
+mod tests;
+
+use crate::culture::{Chronology, EntryKind, Regions};
+use crate::deep_time::YearsBp;
+use crate::geo::{GeoDir, RenderDir};
+use crate::hydrology::EraHydrology;
+use crate::landuse::LandUseSample;
+use crate::vegetation::lattice::{LatticeCell, TileRect};
+use crate::worldgen::grid::RegionGrid;
+
+pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_from_json};
+pub use field::SettlementField;
+pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
+pub use params::*;
+pub use sites::{covered_documented, sites_in};
+
+/// A settlement's size class (D7's table).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Tier {
+    Camp,
+    Hamlet,
+    Village,
+    MarketTown,
+    Town,
+}
+
+/// A kit family (Task 12 fills them from `kits.json`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct KitId(pub u16);
+
+/// The kit families: which kit a culture builds with.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Kits {
+    pub default: KitId,
+    by_culture: Vec<(String, KitId)>,
+}
+
+impl Kits {
+    /// One kit for every culture.
+    pub fn single() -> Kits {
+        Kits {
+            default: KitId(0),
+            by_culture: Vec::new(),
+        }
+    }
+
+    /// Kits by culture name, `default` for the rest.
+    pub fn new(default: KitId, by_culture: Vec<(String, KitId)>) -> Kits {
+        Kits {
+            default,
+            by_culture,
+        }
+    }
+
+    /// The kit of `culture` (the default for an unknown or missing one).
+    pub fn for_culture(&self, culture: Option<&str>) -> KitId {
+        culture
+            .and_then(|c| self.by_culture.iter().find(|(name, _)| name == c))
+            .map_or(self.default, |&(_, k)| k)
+    }
+}
+
+/// Where a site comes from.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum SiteOrigin {
+    Lattice(LatticeCell),
+    /// The index of a documented site in [`SiteInputs::documented`].
+    Documented(usize),
+}
+
+/// One settlement.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Site {
+    pub origin: SiteOrigin,
+    pub tier: Tier,
+    pub kit: KitId,
+    /// Its centre (unit, era frame).
+    pub centre: RenderDir,
+    /// For its layout.
+    pub seed: u32,
+    /// How many buildings its layout holds.
+    pub buildings: u32,
+    /// A chosen city (M6), drawn as identical placeholder buildings.
+    pub city: bool,
+    /// Whether people here farm (fields go round it).
+    pub farming: bool,
+}
+
+/// What site placement reads. Every input is global, apart from the grid's heights, water and
+/// ice, which overlapping regions share to their interpolation.
+pub struct SiteInputs<'a> {
+    pub grid: &'a RegionGrid,
+    /// The era's hydrology, for bankfull depths; without it a default depth is taken.
+    pub hydro: Option<&'a EraHydrology>,
+    /// The land use at a place, at the grid's snapshot age ([`crate::landuse::sample`]).
+    pub landuse: &'a dyn Fn(GeoDir) -> LandUseSample,
+    pub kits: &'a Kits,
+    pub documented: &'a [DocumentedSite],
+    /// The age of the region's first farming entry, if any.
+    pub first_farming: Option<YearsBp>,
+}
+
+impl SiteInputs<'_> {
+    /// The age sites are placed at: the grid's snapshot.
+    pub fn age(&self) -> YearsBp {
+        self.grid.spec.snapshot
+    }
+}
+
+/// A region-local square that site placement covers, as plant tiles are ([`TileRect`]).
+pub type SiteTile = TileRect;
+
+/// Crop and herd words that mark a chronology `Technology` entry as the start of farming, besides
+/// any name containing "farming".
+const FARMING_WORDS: [&str; 8] = [
+    "barley", "corn", "crops", "millet", "rice", "sorghum", "squash", "wheat",
+];
+
+/// Whether a chronology entry starts farming where it captions.
+fn starts_farming(kind: EntryKind, name: &str) -> bool {
+    let name = name.to_lowercase();
+    kind == EntryKind::Technology
+        && (name.contains("farming") || FARMING_WORDS.iter().any(|w| name == *w))
+}
+
+/// The age of the oldest farming entry captioned over a region containing `geo`, if any (D7's
+/// "the region's first farming entry"). Older ages there have only camps unless the land use
+/// shows cropland.
+pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Option<YearsBp> {
+    chron
+        .entries()
+        .iter()
+        .filter(|e| starts_farming(e.kind, &e.name))
+        .filter(|e| {
+            regions
+                .id(&e.polygon)
+                .is_some_and(|r| regions.contains(r, geo))
+        })
+        .map(|e| e.game_age)
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+}

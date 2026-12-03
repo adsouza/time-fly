@@ -1,0 +1,1787 @@
+use proptest::prelude::*;
+
+use super::layout::FORM_COURTYARD_HOUSE;
+use super::sites::{
+    Ground, Refusal, decide_cell, ground_at, lattice_tier, place_documented, seed_unit_at,
+    site_salt,
+};
+use super::*;
+use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::terrain::LodSettings;
+use crate::vegetation::continent::Continent;
+use crate::vegetation::kinds::SizeClass;
+use crate::vegetation::lattice::lattice_cells_salted;
+use crate::vegetation::place::{PlantField, class_tile_m, place_tile};
+use crate::worldgen::biome::{BiomeClass, vegetation_era};
+use crate::worldgen::frame::RegionFrame;
+use crate::worldgen::grid::{Field, RegionSpec};
+use crate::worldgen::testkit::dir;
+use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
+
+/// The Indus plain near Mohenjo-daro, 2260 BCE.
+fn centre() -> RenderDir {
+    dir(27.3, 68.1)
+}
+
+const AGE: YearsBp = YearsBp(4285.0);
+
+/// A region at `centre` whose ground is `h(direction)` (so overlapping regions share it), every
+/// texel `biome` with dryness raise `raise`, no water, no ice. Inner 129 texels, apron 65.
+fn grid_at(
+    centre: RenderDir,
+    biome: BiomeClass,
+    raise: u8,
+    h: impl Fn(RenderDir) -> f32,
+) -> RegionGrid {
+    let spec = RegionSpec {
+        inner_res: 129,
+        apron_res: 65,
+        ..RegionSpec::new(centre, AGE, 1)
+    };
+    let basis = spec.frame().basis();
+    let era = vegetation_era(AGE) as u8;
+    let field = |res: u32, size_m: f64| {
+        let n = (res * res) as usize;
+        let mut elevation = Vec::with_capacity(n);
+        let step = size_m / f64::from(res - 1);
+        for row in 0..res {
+            for col in 0..res {
+                let (x, z) = (
+                    -size_m / 2.0 + f64::from(col) * step,
+                    -size_m / 2.0 + f64::from(row) * step,
+                );
+                elevation.push(h(basis.local_to_dir(x, z)));
+            }
+        }
+        let mut f = Field::dry(
+            res,
+            size_m,
+            elevation,
+            vec![[biome as u8, era, 0, raise]; n],
+        );
+        for e in f.ecology_mut().iter_mut() {
+            *e = [0, Continent::Eurasia as u8, 60, 255];
+        }
+        f
+    };
+    RegionGrid {
+        spec,
+        inner: field(129, REGION_SIZE_M),
+        apron: field(65, APRON_SIZE_M),
+        boulders: Vec::new(),
+    }
+}
+
+/// Gently rolling ground about 60 m up, a function of the direction.
+fn rolling(d: RenderDir) -> f32 {
+    let v = d.0.normalize();
+    (60.0 + 8.0 * (v.x * 900.0).sin() * (v.z * 700.0).cos()) as f32
+}
+
+/// The flat plain with local edits: `edit(x, z, field) ` may set water levels and ice.
+fn plain() -> RegionGrid {
+    grid_at(centre(), BiomeClass::HotDesert, 0, |_| 60.0)
+}
+
+/// Land use everywhere: inhabited, `density` people per km², some farming.
+fn farmed(density: f32) -> impl Fn(GeoDir) -> LandUseSample {
+    move |_| LandUseSample {
+        density_per_km2: Some(density),
+        cropland: Some(0.3),
+        pasture: Some(0.2),
+        built: Some(0.0),
+        inhabited: Some(true),
+    }
+}
+
+fn inputs<'a>(
+    grid: &'a RegionGrid,
+    landuse: &'a dyn Fn(GeoDir) -> LandUseSample,
+    documented: &'a [DocumentedSite],
+) -> SiteInputs<'a> {
+    static KITS: std::sync::OnceLock<Kits> = std::sync::OnceLock::new();
+    SiteInputs {
+        grid,
+        hydro: None,
+        landuse,
+        kits: KITS.get_or_init(Kits::single),
+        documented,
+        first_farming: Some(YearsBp(9000.0)),
+    }
+}
+
+/// A 40 km square in the middle of the region.
+fn middle() -> SiteTile {
+    SiteTile {
+        min_m: [-20_000.0, -20_000.0],
+        size_m: 40_000.0,
+    }
+}
+
+fn local_of(grid: &RegionGrid, d: RenderDir) -> (f64, f64) {
+    grid.spec.frame().basis().dir_to_local(d).unwrap()
+}
+
+/// Sets water at `level` over every texel of both fields within `r` of local `(x, z)` whose
+/// ground lies below it, the ground there lowered to `level − depth`.
+fn flood(grid: &mut RegionGrid, x0: f64, z0: f64, r: f64, level: f32, depth: f32) {
+    for f in [&mut grid.inner, &mut grid.apron] {
+        for row in 0..f.res() {
+            for col in 0..f.res() {
+                let (x, z) = f.local_of(row, col);
+                if (x - x0).hypot(z - z0) <= r {
+                    let i = (row * f.res() + col) as usize;
+                    f.elevation_m_mut()[i] = level - depth;
+                    f.water_level_m_mut()[i] = level;
+                }
+            }
+        }
+    }
+}
+
+fn site_named(
+    name: &str,
+    lat: f64,
+    lon: f64,
+    area_ha: f32,
+    phases: &[(f64, f64)],
+) -> DocumentedSite {
+    DocumentedSite {
+        name: name.to_string(),
+        centre: latlon_to_geo(lat, lon),
+        area_ha,
+        phases: phases
+            .iter()
+            .map(|&(a, b)| (bce_age(a), bce_age(b)))
+            .collect(),
+        culture: "Harappan".to_string(),
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(16))]
+
+    /// Where nobody lived (the arrival table says not, or says nothing) no lattice site stands.
+    #[test]
+    fn no_settlement_where_nobody_lived(known in any::<bool>(), density in 0.0f32..500.0) {
+        let g = plain();
+        let lu = move |_: GeoDir| LandUseSample {
+            density_per_km2: Some(density),
+            cropland: Some(0.5),
+            inhabited: known.then_some(false),
+            ..LandUseSample::default()
+        };
+        prop_assert!(sites_in(&inputs(&g, &lu, &[]), middle()).is_empty());
+    }
+}
+
+/// Before farming (no cropland, and older than the region's first farming entry) only camps.
+#[test]
+fn no_towns_before_farming() {
+    let g = plain();
+    let lu = |_: GeoDir| LandUseSample {
+        density_per_km2: Some(80.0),
+        inhabited: Some(true),
+        ..LandUseSample::default()
+    };
+    let mut i = inputs(&g, &lu, &[]);
+    i.first_farming = Some(YearsBp(3000.0));
+    let sites = sites_in(&i, middle());
+    assert!(!sites.is_empty());
+    assert!(
+        sites.iter().all(|s| s.tier == Tier::Camp && !s.farming),
+        "{sites:?}"
+    );
+    // Once farming has come, the same density gives market towns and villages.
+    i.first_farming = Some(YearsBp(9000.0));
+    assert!(sites_in(&i, middle()).iter().any(|s| s.tier > Tier::Camp));
+}
+
+/// Every site stands on dry, ice-free ground no steeper than the limit.
+#[test]
+fn none_on_ice_water_or_steep_ground() {
+    // A lake to the west, ice to the north-east, a steep slope to the south.
+    let mut g = grid_at(centre(), BiomeClass::HotDesert, 0, |_| 60.0);
+    flood(&mut g, -10_000.0, 0.0, 6_000.0, 61.0, 3.0);
+    let basis = g.spec.frame().basis();
+    for f in [&mut g.inner, &mut g.apron] {
+        for row in 0..f.res() {
+            for col in 0..f.res() {
+                let (x, z) = f.local_of(row, col);
+                let i = (row * f.res() + col) as usize;
+                if x > 5_000.0 && z < -5_000.0 {
+                    f.surface_mut()[i][2] = 255;
+                }
+                if z > 8_000.0 {
+                    f.elevation_m_mut()[i] = (60.0 + 0.4 * (z - 8_000.0)) as f32;
+                    f.water_level_m_mut()[i] = f.elevation_m()[i] - 50.0;
+                }
+            }
+        }
+    }
+    let lu = farmed(60.0);
+    let i = inputs(&g, &lu, &[]);
+    let sites = sites_in(&i, middle());
+    assert!(sites.len() > 20, "{}", sites.len());
+    for s in &sites {
+        let (x, z) = local_of(&g, s.centre);
+        let (ground, wet) = ground_at(&i, s.centre, x, z);
+        assert_eq!(ground.refusal(wet, true), None, "{s:?} at ({x:.0}, {z:.0})");
+    }
+    // The refusals are all met somewhere in the tile.
+    let mut seen = std::collections::HashSet::new();
+    for cell in lattice_cells_salted(&basis, middle(), SITE_CELL_M, site_salt()) {
+        if let Some(r) = decide_cell(&i, &basis, &cell, &[]).refusal {
+            seen.insert(r);
+        }
+    }
+    for r in [Refusal::Water, Refusal::Ice, Refusal::Steep] {
+        assert!(seen.contains(&r), "{r:?} never refused: {seen:?}");
+    }
+}
+
+/// Near fresh water, a site's ground stands above the water plus the flood allowance.
+#[test]
+fn sites_sit_above_the_flood_margin() {
+    // A lake whose shore rises 1 m per 200 m.
+    let mut g = grid_at(centre(), BiomeClass::HotDesert, 0, move |d| {
+        let (x, z) = RegionFrame { center: centre() }
+            .basis()
+            .dir_to_local(d)
+            .unwrap();
+        (60.0 + ((x + 8_000.0).hypot(z) - 3_000.0).max(0.0) / 200.0) as f32
+    });
+    flood(&mut g, -8_000.0, 0.0, 3_000.0, 62.0, 4.0);
+    let lu = farmed(60.0);
+    let i = inputs(&g, &lu, &[]);
+    let basis = g.spec.frame().basis();
+    let mut floods = 0;
+    for cell in lattice_cells_salted(&basis, middle(), SITE_CELL_M, site_salt()) {
+        let d = decide_cell(&i, &basis, &cell, &[]);
+        floods += usize::from(d.refusal == Some(Refusal::Flood));
+        if let (Some(s), Some(g)) = (d.site, d.ground)
+            && let Some(m) = g.flood_margin_m
+        {
+            assert!(g.height_m >= m, "{s:?}: {g:?}");
+            assert!(m >= 62.0 + FLOOD_EXTRA_M, "{g:?}");
+        }
+    }
+    assert!(
+        floods > 0,
+        "no cell near the shore was refused for the flood margin"
+    );
+}
+
+/// The density picks the lattice tier (D7's table).
+#[test]
+fn density_sets_the_tier() {
+    let lu = farmed(0.0)(latlon_to_geo(0.0, 0.0));
+    assert_eq!(lattice_tier(&lu, 1.0, true, true), Tier::Camp);
+    assert_eq!(lattice_tier(&lu, 5.0, true, true), Tier::Hamlet);
+    assert_eq!(lattice_tier(&lu, 20.0, true, true), Tier::Village);
+    assert_eq!(lattice_tier(&lu, 60.0, true, true), Tier::MarketTown);
+    assert_eq!(lattice_tier(&lu, 60.0, true, false), Tier::Village);
+    assert_eq!(lattice_tier(&lu, 60.0, false, true), Tier::Camp);
+    let bare = LandUseSample {
+        cropland: Some(0.0),
+        pasture: Some(0.0),
+        ..lu
+    };
+    assert_eq!(lattice_tier(&bare, 5.0, true, true), Tier::Camp);
+    // And in placement: denser land holds more and bigger sites.
+    let g = plain();
+    let count = |d: f32| {
+        let lu = farmed(d);
+        let sites = sites_in(&inputs(&g, &lu, &[]), middle());
+        (sites.len(), sites.iter().map(|s| s.tier).max())
+    };
+    let (sparse, dense) = (count(3.0), count(25.0));
+    assert!(dense.0 > sparse.0, "{sparse:?} {dense:?}");
+    assert_eq!(sparse.1, Some(Tier::Hamlet));
+    assert_eq!(dense.1, Some(Tier::Village));
+}
+
+/// The SAT test for two oriented rectangles, shrunk by `eps` (touching is not overlapping).
+fn overlap(a: &OrientedRect, b: &OrientedRect, eps: f64) -> bool {
+    let (ca, cb) = (a.corners(), b.corners());
+    for r in [a, b] {
+        let (s, c) = r.yaw.sin_cos();
+        for axis in [[c, -s], [s, c]] {
+            let proj = |pts: &[[f64; 2]; 4]| {
+                pts.iter()
+                    .map(|p| p[0] * axis[0] + p[1] * axis[1])
+                    .fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)))
+            };
+            let ((a0, a1), (b0, b1)) = (proj(&ca), proj(&cb));
+            if a1 - eps <= b0 || b1 - eps <= a0 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+fn a_site(tier: Tier, seed: u32, buildings: u32, city: bool) -> Site {
+    Site {
+        origin: SiteOrigin::Documented(0),
+        tier,
+        kit: KitId(0),
+        centre: centre(),
+        seed,
+        buildings,
+        city,
+        farming: true,
+    }
+}
+
+fn tiers() -> impl Strategy<Value = Tier> {
+    prop_oneof![
+        Just(Tier::Camp),
+        Just(Tier::Hamlet),
+        Just(Tier::Village),
+        Just(Tier::MarketTown),
+        Just(Tier::Town),
+    ]
+}
+
+/// The distance from `p` to `r`'s outline (0 inside).
+fn rect_distance(r: &OrientedRect, p: [f64; 2]) -> f64 {
+    let [u, v] = r.to_local(p[0], p[1]);
+    let (du, dv) = (
+        (u.abs() - r.half[0]).max(0.0),
+        (v.abs() - r.half[1]).max(0.0),
+    );
+    du.hypot(dv)
+}
+
+fn segments_touch(a: &Path, b: &Path) -> bool {
+    let near = |p: &Path, q: [f64; 2]| {
+        p.points
+            .windows(2)
+            .any(|w| field::segment_distance(w[0], w[1], q) <= 0.5)
+    };
+    a.points.iter().any(|&q| near(b, q))
+        || b.points.iter().any(|&q| near(a, q))
+        || a.points
+            .windows(2)
+            .any(|s| b.points.windows(2).any(|t| crosses(s[0], s[1], t[0], t[1])))
+}
+
+fn crosses(p1: [f64; 2], p2: [f64; 2], q1: [f64; 2], q2: [f64; 2]) -> bool {
+    let cross = |a: [f64; 2], b: [f64; 2], c: [f64; 2]| {
+        (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    };
+    let (d1, d2) = (cross(q1, q2, p1), cross(q1, q2, p2));
+    let (d3, d4) = (cross(p1, p2, q1), cross(p1, p2, q2));
+    d1 * d2 < 0.0 && d3 * d4 < 0.0
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(48))]
+
+    #[test]
+    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>()) {
+        let l = layout(&a_site(tier, seed, n, city));
+        prop_assert_eq!(l.buildings.len(), n as usize);
+        for (i, a) in l.buildings.iter().enumerate() {
+            for b in &l.buildings[i + 1..] {
+                prop_assert!(!overlap(&a.footprint, &b.footprint, 1e-6), "{:?} {:?}", a, b);
+            }
+        }
+    }
+
+    /// Every building touches a path, and the paths form one network.
+    #[test]
+    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300) {
+        let l = layout(&a_site(tier, seed, n, false));
+        for b in &l.buildings {
+            prop_assert!(
+                l.paths.iter().any(|p| p.points.iter().any(|&q| rect_distance(&b.footprint, q) <= 0.5)),
+                "{:?} reaches no path", b
+            );
+        }
+        let mut reached = vec![false; l.paths.len()];
+        let mut stack = vec![0usize];
+        reached[0] = true;
+        while let Some(k) = stack.pop() {
+            for j in 0..l.paths.len() {
+                if !reached[j] && segments_touch(&l.paths[k], &l.paths[j]) {
+                    reached[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        prop_assert!(reached.iter().all(|&r| r), "{} of {} paths reached", reached.iter().filter(|&&r| r).count(), reached.len());
+    }
+}
+
+#[test]
+fn layout_is_a_pure_function_of_its_inputs() {
+    let s = a_site(Tier::Village, 7, 40, false);
+    assert_eq!(layout(&s), layout(&s));
+    assert_ne!(layout(&s), layout(&Site { seed: 8, ..s }));
+    // The centre doesn't enter: the layout is in the site's own frame.
+    assert_eq!(
+        layout(&s),
+        layout(&Site {
+            centre: dir(10.0, 10.0),
+            ..s
+        })
+    );
+    assert!(!layout(&s).fields.is_empty());
+    assert!(
+        layout(&Site {
+            farming: false,
+            ..s
+        })
+        .fields
+        .is_empty()
+    );
+}
+
+/// Plants keep off footprints and paths.
+#[test]
+fn plants_skip_reserved_ground() {
+    let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let mut site = a_site(Tier::Village, 3, 60, false);
+    site.centre = g.spec.frame().local_to_dir(100.0, 100.0);
+    let basis = g.spec.frame().basis();
+    let field = SettlementField::new(&basis, &[(site, layout(&site))]);
+    assert_eq!(field.buildings().len(), 60);
+    let plain = PlantField::new(&g, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    for class in [SizeClass::Tree, SizeClass::Shrub, SizeClass::Ground] {
+        let step = class_tile_m(class);
+        let mut skipped = 0;
+        for k in 0..((300.0 / step) as i32).max(1) {
+            for j in 0..((300.0 / step) as i32).max(1) {
+                let t = SiteTile {
+                    min_m: [-50.0 + step * f64::from(k), -50.0 + step * f64::from(j)],
+                    size_m: step,
+                };
+                let (a, b) = (place_tile(&plain, class, t), place_tile(&with, class, t));
+                assert!(b.iter().all(|p| !field.reserved(p.local_m.x, p.local_m.z)));
+                assert!(b.iter().all(|p| a.contains(p)));
+                skipped += a.len() - b.len();
+            }
+        }
+        assert!(skipped > 0, "{class:?}: nothing skipped");
+    }
+    // A building's centre is reserved, as is a point on a street; far away nothing is.
+    let b = field.buildings()[0].footprint.centre;
+    assert!(field.reserved(b[0], b[1]));
+    assert!(!field.reserved(5_000.0, 5_000.0));
+    assert_eq!(field.buildings_near(b[0], b[1], 1.0).count(), 1);
+}
+
+/// Overlapping regions decide the same sites, apart from cells whose keep value lies at the
+/// edge of their probability (the regions' slopes differ by their texel lattices), and lay
+/// out each shared site identically, in the same place.
+fn overlapping_regions_agree(dx: f64, dz: f64, phase: f64) {
+    let lu = farmed(30.0);
+    let h = move |d: RenderDir| {
+        let v = d.0.normalize();
+        (60.0 + 8.0 * (v.x * 900.0 + phase).sin() * (v.z * 700.0).cos()) as f32
+    };
+    let a = grid_at(centre(), BiomeClass::HotDesert, 0, h);
+    let b_centre = a.spec.frame().local_to_dir(dx, dz);
+    let b = grid_at(b_centre, BiomeClass::HotDesert, 0, h);
+    let (ia, ib) = (inputs(&a, &lu, &[]), inputs(&b, &lu, &[]));
+    let (ba, bb) = (a.spec.frame().basis(), b.spec.frame().basis());
+    // A tile of A's, halfway to B's centre, that lies inside both inner fields.
+    let tile = SiteTile {
+        min_m: [dx / 2.0 - 20_000.0, dz / 2.0 - 20_000.0],
+        size_m: 40_000.0,
+    };
+    let mut shared = 0;
+    for cell in lattice_cells_salted(&ba, tile, SITE_CELL_M, site_salt()) {
+        let (da, db) = (
+            decide_cell(&ia, &ba, &cell, &[]),
+            decide_cell(&ib, &bb, &cell, &[]),
+        );
+        match (da.site, db.site) {
+            (Some(sa), Some(sb)) => {
+                assert_eq!(sa, sb);
+                shared += 1;
+                let (fa, fb) = (
+                    SettlementField::new(&ba, &[(sa, layout(&sa))]),
+                    SettlementField::new(&bb, &[(sb, layout(&sb))]),
+                );
+                for (x, y) in fa.buildings().iter().zip(fb.buildings()) {
+                    let da = ba.local_to_dir(x.footprint.centre[0], x.footprint.centre[1]);
+                    let db = bb.local_to_dir(y.footprint.centre[0], y.footprint.centre[1]);
+                    assert!(sites::angle_m(da.0, db.0) < 0.05, "{x:?} {y:?}");
+                    assert_eq!(x.footprint.half, y.footprint.half);
+                }
+            }
+            (None, None) => {}
+            _ => {
+                let p = da.p.max(db.p);
+                assert!(
+                    (da.keep - p).abs() < 0.1 * p.max(0.01),
+                    "{cell:?}: {da:?} against {db:?}"
+                );
+            }
+        }
+    }
+    assert!(shared > 10, "{shared}");
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(6))]
+
+    #[test]
+    fn overlapping_regions_place_the_same_sites_and_footprints(
+        dx in -80_000.0f64..80_000.0,
+        dz in -80_000.0f64..80_000.0,
+        phase in 0.0f64..std::f64::consts::TAU,
+    ) {
+        overlapping_regions_agree(dx, dz, phase);
+    }
+}
+
+/// Sites read no climate: regions differing only in their biomes and dryness raise agree.
+#[test]
+fn sites_ignore_the_regional_dryness_raise() {
+    let lu = farmed(30.0);
+    let a = grid_at(centre(), BiomeClass::HotDesert, 0, rolling);
+    let b = grid_at(centre(), BiomeClass::Steppe, 90, rolling);
+    assert_eq!(
+        sites_in(&inputs(&a, &lu, &[]), middle()),
+        sites_in(&inputs(&b, &lu, &[]), middle())
+    );
+}
+
+#[test]
+fn documented_sites_are_placed_at_their_coordinates() {
+    let g = plain();
+    let site = site_named("Testpur", 27.35, 68.15, 20.0, &[(2600.0, 1900.0)]);
+    let lu = farmed(0.5);
+    let docs = [site.clone()];
+    let i = inputs(&g, &lu, &docs);
+    let found: Vec<Site> = sites_in(&i, middle())
+        .into_iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Documented(_)))
+        .collect();
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].centre,
+        RenderDir(geo_to_render(site.centre).0.normalize())
+    );
+    assert_eq!(found[0].tier, Tier::Town);
+    assert_eq!(found[0].buildings, 600);
+    // Documented sites skip the population gate: nobody "lives" there in the land use.
+    let empty = |_: GeoDir| LandUseSample::default();
+    let i = inputs(&g, &empty, &docs);
+    assert_eq!(sites_in(&i, middle()).len(), 1);
+}
+
+#[test]
+fn documented_sites_follow_their_phase_dates() {
+    let s = site_named(
+        "Phased",
+        27.3,
+        68.1,
+        5.0,
+        &[(3200.0, 2600.0), (2400.0, 2000.0)],
+    );
+    assert!(s.occupied(bce_age(2800.0)));
+    assert!(s.occupied(AGE)); // 2260 BCE
+    assert!(!s.occupied(bce_age(2500.0)));
+    assert!(!s.occupied(bce_age(1900.0)));
+    assert!(!s.occupied(bce_age(3300.0)));
+    let g = plain();
+    let lu = farmed(0.5);
+    let docs = [site_named("Late", 27.3, 68.1, 5.0, &[(1900.0, 1300.0)])];
+    assert!(
+        !sites_in(&inputs(&g, &lu, &docs), middle())
+            .iter()
+            .any(|s| matches!(s.origin, SiteOrigin::Documented(_)))
+    );
+}
+
+#[test]
+fn documented_tier_follows_area() {
+    let tier = |ha: f32| site_named("x", 0.0, 0.0, ha, &[(1.0, 0.0)]).tier();
+    assert_eq!(tier(1.0), Tier::Village);
+    assert_eq!(tier(4.7), Tier::MarketTown);
+    assert_eq!(tier(11.5), Tier::Town);
+    assert_eq!(tier(250.0), Tier::Town);
+    assert!(!site_named("x", 0.0, 0.0, 49.0, &[(1.0, 0.0)]).city());
+    assert!(site_named("x", 0.0, 0.0, 50.0, &[(1.0, 0.0)]).city());
+}
+
+/// A chosen city is the kit's standard house, repeated.
+#[test]
+fn cities_are_identical_placeholder_buildings() {
+    let g = plain();
+    let lu = farmed(0.5);
+    let docs = [site_named("Big", 27.3, 68.1, 120.0, &[(2600.0, 1900.0)])];
+    let i = inputs(&g, &lu, &docs);
+    let city = sites_in(&i, middle())[0];
+    assert!(city.city && city.tier == Tier::Town);
+    let l = layout(&city);
+    assert_eq!(l.buildings.len(), 3_600);
+    let first = l.buildings[0];
+    assert_eq!(first.form, FORM_COURTYARD_HOUSE);
+    for b in &l.buildings {
+        assert_eq!(
+            (
+                b.footprint.half,
+                b.footprint.yaw,
+                b.height_m,
+                b.form,
+                b.material
+            ),
+            (
+                first.footprint.half,
+                first.footprint.yaw,
+                first.height_m,
+                first.form,
+                first.material
+            )
+        );
+    }
+}
+
+#[test]
+fn generated_sites_keep_clear_of_documented_ones() {
+    let g = plain();
+    let lu = farmed(60.0);
+    // Put the documented site on a lattice site that stands without it.
+    let free = sites_in(&inputs(&g, &lu, &[]), middle());
+    assert!(free.len() > 20);
+    let taken = free[free.len() / 2].centre;
+    let mut doc = site_named("Clear", 0.0, 0.0, 40.0, &[(2600.0, 1900.0)]);
+    doc.centre = render_to_geo(taken);
+    let reach = doc.radius_m() + DOCUMENTED_CLEARANCE_M;
+    let docs = [doc];
+    let sites = sites_in(&inputs(&g, &lu, &docs), middle());
+    let lattice: Vec<&Site> = sites
+        .iter()
+        .filter(|s| matches!(s.origin, SiteOrigin::Lattice(_)))
+        .collect();
+    assert!(lattice.len() > 20);
+    for s in &lattice {
+        assert!(sites::angle_m(s.centre.0, taken.0) >= reach);
+    }
+    // Sites beyond the clearance are the ones that stood without it.
+    let beyond: Vec<RenderDir> = free
+        .iter()
+        .filter(|s| sites::angle_m(s.centre.0, taken.0) >= reach)
+        .map(|s| s.centre)
+        .collect();
+    assert_eq!(lattice.iter().map(|s| s.centre).collect::<Vec<_>>(), beyond);
+}
+
+/// A documented site the era's water covers moves to the nearest dry ground within the shift
+/// limit, or is reported by name.
+#[test]
+fn a_covered_documented_site_is_moved_or_reported() {
+    let mut g = plain();
+    let basis = g.spec.frame().basis();
+    // One lake texel a texel east of the centre wets the cells round it, from x = 0 to two
+    // texels east: Shore stands 450 m inside them, so dry ground lies 450 m west. A wide lake
+    // covers Drowned.
+    let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(450.0, 0.0)));
+    let shore = site_named("Shore", lat, lon, 5.0, &[(2600.0, 1900.0)]);
+    let deep = site_named("Drowned", 27.3, 67.7, 5.0, &[(2600.0, 1900.0)]);
+    let (dx, dz) = local_of(&g, geo_to_render(deep.centre));
+    flood(&mut g, TEXEL_M, 0.0, 100.0, 61.0, 3.0);
+    flood(&mut g, dx, dz, 9_000.0, 61.0, 3.0);
+    let lu = farmed(0.5);
+    let docs = [shore.clone(), deep.clone()];
+    let i = inputs(&g, &lu, &docs);
+    let (sx, sz) = local_of(&g, geo_to_render(shore.centre));
+    assert!(
+        ground_at(&i, geo_to_render(shore.centre), sx, sz).1,
+        "Shore is wet"
+    );
+    let moved = place_documented(&i, &basis, &shore).expect("moved");
+    let shift = sites::angle_m(moved.0, geo_to_render(shore.centre).0.normalize());
+    assert!(
+        shift > 400.0 && shift <= DOCUMENTED_SHIFT_M + 1.0,
+        "{shift}"
+    );
+    let (mx, mz) = local_of(&g, moved);
+    assert!(!ground_at(&i, moved, mx, mz).1);
+    // The first dry probe: on the fifth 100 m ring, the twelfth of 24 directions (165°).
+    let a = 165f64.to_radians();
+    let (wx, wz) = (450.0 + 500.0 * a.cos(), 500.0 * a.sin());
+    assert!(
+        (mx - wx).abs() < 1.0 && (mz - wz).abs() < 1.0,
+        "({mx}, {mz}) vs ({wx}, {wz})"
+    );
+    assert_eq!(place_documented(&i, &basis, &deep), None);
+    assert_eq!(covered_documented(&i), vec!["Drowned".to_string()]);
+}
+
+#[test]
+fn site_tables_are_checked() {
+    let one = |extra: &str| {
+        format!(
+            r#"{{"sites":[{{"name":"A","lat":27.3,"lon":68.1,"area_ha":5,"phases":[[2600,1900]],"culture":"Harappan","source":"s"{extra}}}]}}"#
+        )
+    };
+    let ok = sites_from_json(&one("")).unwrap();
+    assert_eq!(ok[0].phases, vec![(bce_age(2600.0), bce_age(1900.0))]);
+    assert_eq!(bce_age(2260.0), AGE);
+    for bad in [
+        r#"{"sites":[{"name":"A","lat":97,"lon":68,"area_ha":5,"phases":[[2600,1900]],"source":"s"}]}"#,
+        r#"{"sites":[{"name":"A","lat":27,"lon":68,"area_ha":0,"phases":[[2600,1900]],"source":"s"}]}"#,
+        r#"{"sites":[{"name":"A","lat":27,"lon":68,"area_ha":5,"phases":[],"source":"s"}]}"#,
+        r#"{"sites":[{"name":"A","lat":27,"lon":68,"area_ha":5,"phases":[[1900,2600]],"source":"s"}]}"#,
+        r#"{"sites":[{"name":"A","lat":27,"lon":68,"area_ha":5,"phases":[[2600,1900]],"source":" "}]}"#,
+    ] {
+        assert!(sites_from_json(bad).is_err(), "{bad}");
+    }
+    let _ = render_to_geo(centre());
+}
+
+/// The region's first farming entry: the oldest farming technology captioned over a region
+/// containing the place.
+#[test]
+fn first_farming_reads_the_oldest_farming_entry_over_the_place() {
+    use crate::culture::{Chronology, Regions};
+    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+    let at = |lat, lon| first_farming(chron, regions, latlon_to_geo(lat, lon)).map(|a| a.0);
+    // India's farming, 7000 BCE.
+    assert_eq!(at(27.32, 68.14), Some(9025.0));
+    // Mesopotamia's barley, 9000 BCE.
+    assert_eq!(at(33.3, 44.4), Some(11025.0));
+    // Mid South Atlantic: nothing.
+    assert_eq!(at(-40.0, -20.0), None);
+}
+
+/// The shipped table parses, and its cities are the ones D7 names.
+#[test]
+fn the_shipped_site_table_parses() {
+    let sites = shipped_sites();
+    assert!(sites.len() >= 15, "{}", sites.len());
+    let mohenjo = sites
+        .iter()
+        .find(|s| s.name == "Mohenjo-daro")
+        .expect("Mohenjo-daro");
+    assert!(mohenjo.city() && mohenjo.occupied(AGE));
+    for s in sites {
+        assert!(!s.phases.is_empty() && s.area_ha > 0.0, "{}", s.name);
+    }
+}
+
+// ---- Exact geometry and rule checks (the focused mutation run's gaps) ----
+
+#[test]
+fn an_oriented_rect_turns_counter_clockwise_from_above() {
+    let r = OrientedRect {
+        centre: [10.0, 20.0],
+        half: [3.0, 2.0],
+        yaw: 30f64.to_radians(),
+    };
+    let (s, c) = (0.5, 3f64.sqrt() / 2.0);
+    // The +u corner pair turns from +x towards −z.
+    let want = [
+        [10.0 - 3.0 * c - 2.0 * s, 20.0 + 3.0 * s - 2.0 * c],
+        [10.0 + 3.0 * c - 2.0 * s, 20.0 - 3.0 * s - 2.0 * c],
+        [10.0 + 3.0 * c + 2.0 * s, 20.0 - 3.0 * s + 2.0 * c],
+        [10.0 - 3.0 * c + 2.0 * s, 20.0 + 3.0 * s + 2.0 * c],
+    ];
+    for (got, want) in r.corners().iter().zip(want) {
+        assert!(
+            (got[0] - want[0]).abs() < 1e-12 && (got[1] - want[1]).abs() < 1e-12,
+            "{got:?} {want:?}"
+        );
+    }
+    for (k, p) in r.corners().iter().enumerate() {
+        let [u, v] = r.to_local(p[0], p[1]);
+        let sign = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]][k];
+        assert!(
+            (u - 3.0 * sign[0]).abs() < 1e-12 && (v - 2.0 * sign[1]).abs() < 1e-12,
+            "{k}: {u} {v}"
+        );
+    }
+    // Inside, on the margin, and just past it along each local axis.
+    let at = |u: f64, v: f64| [10.0 + u * c + v * s, 20.0 - u * s + v * c];
+    for (u, v, margin, inside) in [
+        (0.0, 0.0, 0.0, true),
+        (2.9, 1.9, 0.0, true),
+        (3.1, 0.0, 0.0, false),
+        (0.0, 2.1, 0.0, false),
+        (-3.1, 0.0, 0.0, false),
+        (0.0, -2.1, 0.0, false),
+        (3.4, 0.0, 0.5, true),
+        (0.0, 2.4, 0.5, true),
+        (3.6, 0.0, 0.5, false),
+        (0.0, -2.6, 0.5, false),
+    ] {
+        let p = at(u, v);
+        assert_eq!(
+            r.contains(p[0], p[1], margin),
+            inside,
+            "({u}, {v}) margin {margin}"
+        );
+    }
+}
+
+/// The grid layout's geometry, exactly: every building inside its own plot cell, set back from
+/// its street by a tenth of the plot left over, the same turn as the streets, its size and
+/// height within its tier's ranges; each spur running from the door straight to the middle of
+/// its street; parallel streets a block pitch apart and spanning every building.
+#[test]
+fn grid_layouts_follow_their_plots_and_streets() {
+    for (tier, seed, n, plot, street, fill, height, max_yaw) in [
+        (
+            Tier::Town,
+            7u32,
+            400u32,
+            18.0,
+            6.0,
+            [0.6, 0.85],
+            [4.0f32, 7.0],
+            8.0f64,
+        ),
+        (
+            Tier::MarketTown,
+            8,
+            120,
+            18.0,
+            6.0,
+            [0.6, 0.85],
+            [4.0, 7.0],
+            8.0,
+        ),
+        (
+            Tier::Village,
+            9,
+            50,
+            22.0,
+            3.0,
+            [0.4, 0.6],
+            [2.5, 4.0],
+            25.0,
+        ),
+        (
+            Tier::Village,
+            11,
+            30,
+            22.0,
+            3.0,
+            [0.4, 0.6],
+            [2.5, 4.0],
+            25.0,
+        ),
+        (
+            Tier::Hamlet,
+            10,
+            12,
+            22.0,
+            3.0,
+            [0.4, 0.6],
+            [2.5, 4.0],
+            25.0,
+        ),
+    ] {
+        let site = Site {
+            farming: false,
+            ..a_site(tier, seed, n, false)
+        };
+        let l = layout(&site);
+        assert_eq!(l.buildings.len(), n as usize);
+        assert!(l.fields.is_empty());
+        let pitch = 2.0 * plot + street;
+        let yaw = l.buildings[0].footprint.yaw;
+        assert!(yaw.abs() <= max_yaw.to_radians() + 1e-12, "{tier:?} {yaw}");
+        let (s, c) = yaw.sin_cos();
+        // Region axes back to the grid's.
+        let grid = |p: [f64; 2]| [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
+        let streets: Vec<&Path> = l.paths.iter().filter(|p| p.width_m == street).collect();
+        let spurs: Vec<&Path> = l.paths.iter().filter(|p| p.width_m == 1.5).collect();
+        assert_eq!(spurs.len(), n as usize);
+        // The streets along u sit at v = k·pitch − pitch/2 + street/2.
+        let along_u: Vec<f64> = streets
+            .iter()
+            .map(|p| (grid(p.points[0]), grid(p.points[1])))
+            .filter(|(a, b)| (a[1] - b[1]).abs() < 1e-9)
+            .map(|(a, _)| a[1])
+            .collect();
+        assert!(along_u.len() >= 3, "{tier:?}");
+        for v in &along_u {
+            let k = (v + pitch / 2.0 - street / 2.0) / pitch;
+            assert!(
+                (k - k.round()).abs() < 1e-9,
+                "{tier:?}: a street at v = {v}"
+            );
+        }
+        let reach = l
+            .buildings
+            .iter()
+            .flat_map(|b| b.footprint.corners())
+            .map(|p| grid(p)[0].abs().max(grid(p)[1].abs()))
+            .fold(0.0, f64::max);
+        for st in &streets {
+            let (a, b) = (grid(st.points[0]), grid(st.points[1]));
+            let len = (a[0] - b[0]).hypot(a[1] - b[1]);
+            assert!(
+                len > 2.0 * reach,
+                "{tier:?}: a street {len} m long, buildings reach {reach}"
+            );
+        }
+        // Exactly: (⌈√(n/4)⌉ + 1) | 1 blocks a side, a street on every block line spanning
+        // ±(blocks·pitch/2 + pitch/2), and in a village one cross street through the centre.
+        let blocks = ((f64::from(n) / 4.0).sqrt().ceil() as i64 + 1) | 1;
+        let end = blocks as f64 * pitch / 2.0 + pitch / 2.0;
+        let (mut on_u, mut on_v) = (0, 0);
+        for st in &streets {
+            let (a, b) = (grid(st.points[0]), grid(st.points[1]));
+            if (a[1] - b[1]).abs() < 1e-9 {
+                on_u += 1;
+                assert!(
+                    (a[0] + end).abs() < 1e-9 && (b[0] - end).abs() < 1e-9,
+                    "{tier:?}: {a:?} {b:?}"
+                );
+            } else {
+                on_v += 1;
+                assert!((a[0] - b[0]).abs() < 1e-9, "{tier:?}: {a:?} {b:?}");
+                assert!(
+                    (a[1] + end).abs() < 1e-9 && (b[1] - end).abs() < 1e-9,
+                    "{tier:?}: {a:?} {b:?}"
+                );
+                if plot == 22.0 {
+                    assert!(a[0].abs() < 1e-9, "{tier:?}: {a:?}");
+                }
+            }
+        }
+        assert_eq!(on_u, blocks + 1, "{tier:?}");
+        assert_eq!(on_v, if plot == 22.0 { 1 } else { blocks + 1 }, "{tier:?}");
+        for (b, spur) in l.buildings.iter().zip(&spurs) {
+            let f = b.footprint;
+            assert_eq!(f.yaw, yaw);
+            assert_eq!(
+                (b.form, b.material),
+                if plot == 18.0 {
+                    (FORM_COURTYARD_HOUSE, layout::MATERIAL_BAKED_BRICK)
+                } else {
+                    (layout::FORM_HOUSE, layout::MATERIAL_MUD_BRICK)
+                }
+            );
+            assert!((height[0]..=height[1]).contains(&b.height_m), "{b:?}");
+            let (side, depth) = (2.0 * f.half[0], 2.0 * f.half[1]);
+            for d in [side, depth] {
+                assert!(
+                    d >= fill[0] * plot - 1e-9 && d <= fill[1] * plot + 1e-9,
+                    "{tier:?} {d}"
+                );
+            }
+            // Its plot cell: [k·pitch − pitch/2 + street + i·plot, … + plot] on both axes.
+            let [u, v] = grid(f.centre);
+            let cell = |w: f64| {
+                let base = w + pitch / 2.0 - street;
+                let k = (base / pitch).floor();
+                let within = base - k * pitch;
+                let i = (within / plot).floor();
+                (k * pitch - pitch / 2.0 + street + i * plot, i)
+            };
+            let ((u0, _), (v0, row)) = (cell(u), cell(v));
+            assert!(
+                u - f.half[0] >= u0 - 1e-9 && u + f.half[0] <= u0 + plot + 1e-9,
+                "{tier:?} {b:?}"
+            );
+            assert!(
+                v - f.half[1] >= v0 - 1e-9 && v + f.half[1] <= v0 + plot + 1e-9,
+                "{tier:?} {b:?}"
+            );
+            // Set back from the street edge (low v for row 0, high for row 1) by a tenth of
+            // the plot it leaves.
+            let (edge, front, sign) = if row == 0.0 {
+                (v0, v - f.half[1], -1.0)
+            } else {
+                (v0 + plot, v + f.half[1], 1.0)
+            };
+            assert!(
+                ((edge - front).abs() - 0.1 * (plot - depth)).abs() < 1e-9,
+                "{tier:?}: set back {} for depth {depth}",
+                (edge - front).abs()
+            );
+            // The spur: from the door (the front's middle) to the street's middle line.
+            let (a, z) = (grid(spur.points[0]), grid(spur.points[1]));
+            assert!(
+                (a[0] - u).abs() < 1e-9 && (a[1] - front).abs() < 1e-9,
+                "{a:?} vs ({u}, {front})"
+            );
+            assert!((z[0] - u).abs() < 1e-9, "{z:?}");
+            assert!((z[1] - (edge + sign * street / 2.0)).abs() < 1e-9, "{z:?}");
+        }
+        // The plots nearest the centre are taken: every building within a disc holding a
+        // little over n plots.
+        let far = l
+            .buildings
+            .iter()
+            .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+            .fold(0.0, f64::max);
+        let disc = (f64::from(n) * pitch * pitch / 4.0 / std::f64::consts::PI).sqrt() + pitch;
+        assert!(far <= disc, "{tier:?}: {far} m out, a disc of {disc}");
+    }
+}
+
+/// Cities are the standard house: half the fill range, halfway up the heights.
+#[test]
+fn a_city_house_is_the_middle_of_its_ranges() {
+    let l = layout(&a_site(Tier::Town, 3, 50, true));
+    let b = l.buildings[0];
+    assert!(
+        (b.footprint.half[0] - 18.0 * 0.725 / 2.0).abs() < 1e-12,
+        "{b:?}"
+    );
+    assert!(
+        (b.footprint.half[1] - 18.0 * 0.725 / 2.0).abs() < 1e-12,
+        "{b:?}"
+    );
+    assert!((b.height_m - 5.5).abs() < 1e-6, "{b:?}");
+}
+
+/// A camp: shelters evenly round a ring of `6 + 2.5 n` metres, each turned to face along its
+/// spoke, a path from the hearth to its near side.
+#[test]
+fn camps_ring_their_hearth() {
+    for (n, seed) in [(1u32, 4u32), (3, 5), (6, 6)] {
+        let l = layout(&Site {
+            farming: false,
+            ..a_site(Tier::Camp, seed, n, false)
+        });
+        assert_eq!(l.buildings.len(), n as usize);
+        assert!(l.fields.is_empty());
+        let radius = 6.0 + 2.5 * f64::from(n);
+        let first = l.buildings[0].footprint.yaw;
+        for (k, (b, p)) in l.buildings.iter().zip(&l.paths).enumerate() {
+            let f = b.footprint;
+            let a = first + std::f64::consts::TAU * k as f64 / f64::from(n);
+            assert!((f.centre[0] - radius * a.cos()).abs() < 1e-9, "{k}: {f:?}");
+            assert!((f.centre[1] - radius * a.sin()).abs() < 1e-9, "{k}: {f:?}");
+            assert!((f.yaw - a).abs() < 1e-12);
+            let size = 2.0 * f.half[0];
+            assert_eq!(f.half[0], f.half[1]);
+            assert!((2.0..=3.5).contains(&size), "{size}");
+            assert!((1.8..=2.6).contains(&b.height_m), "{}", b.height_m);
+            assert_eq!(
+                (b.form, b.material),
+                (layout::FORM_SHELTER, layout::MATERIAL_REED)
+            );
+            assert_eq!(p.points[0], [0.0, 0.0]);
+            let end = p.points[1];
+            assert!(
+                (end[0].hypot(end[1]) - (radius - size / 2.0)).abs() < 1e-9,
+                "{end:?}"
+            );
+            assert!((end[1].atan2(end[0]) - a.sin().atan2(a.cos())).abs() < 1e-9);
+            assert_eq!(p.width_m, 1.0);
+        }
+    }
+}
+
+/// Fields: the tier's count, each turned to face the centre, in order round it, wholly at
+/// least 20 m beyond the settlement's last building.
+#[test]
+fn fields_ring_a_farming_settlement() {
+    for (tier, n, count) in [
+        (Tier::Camp, 4u32, 2usize),
+        (Tier::Hamlet, 12, 4),
+        (Tier::Village, 50, 8),
+        (Tier::MarketTown, 120, 12),
+        (Tier::Town, 400, 12),
+    ] {
+        let l = layout(&a_site(tier, 21, n, false));
+        assert_eq!(l.fields.len(), count, "{tier:?}");
+        // The ring's inside: a camp's ring plus 20 m, or the grid's half span plus a pitch.
+        let inner = if tier == Tier::Camp {
+            6.0 + 2.5 * f64::from(n) + 20.0
+        } else {
+            let pitch = if matches!(tier, Tier::Hamlet | Tier::Village) {
+                47.0
+            } else {
+                42.0
+            };
+            let blocks = ((f64::from(n) / 4.0).sqrt().ceil() as i64 + 1) | 1;
+            blocks as f64 * pitch / 2.0 + pitch
+        };
+        let built = l
+            .buildings
+            .iter()
+            .flat_map(|b| b.footprint.corners())
+            .map(|p| p[0].hypot(p[1]))
+            .fold(0.0, f64::max);
+        let mut last = f64::NEG_INFINITY;
+        for (k, f) in l.fields.iter().enumerate() {
+            let a = f.area;
+            assert!(
+                (40.0..=75.0).contains(&a.half[0]) && (30.0..=60.0).contains(&a.half[1]),
+                "{a:?}"
+            );
+            let angle = a.centre[1]
+                .atan2(a.centre[0])
+                .rem_euclid(std::f64::consts::TAU);
+            let slot = std::f64::consts::TAU / count as f64;
+            assert!(
+                angle >= k as f64 * slot - 1e-9 && angle <= (k as f64 + 0.3) * slot + 1e-9,
+                "{tier:?} {k}: {angle}"
+            );
+            assert!(angle > last);
+            last = angle;
+            // Its centre 20 m plus its half diagonal's bound beyond the inside.
+            let r = inner + 20.0 + a.half[0].max(a.half[1]) * std::f64::consts::SQRT_2;
+            assert!(
+                (a.centre[0].hypot(a.centre[1]) - r).abs() < 1e-9,
+                "{tier:?} {k}: {a:?} vs {r}"
+            );
+            assert!(
+                (a.yaw + angle).abs() < 1e-9
+                    || (a.yaw + angle - std::f64::consts::TAU).abs() < 1e-9
+            );
+            let nearest = a
+                .corners()
+                .iter()
+                .map(|p| p[0].hypot(p[1]))
+                .fold(f64::MAX, f64::min);
+            assert!(
+                nearest >= built + 20.0 - 1e-6,
+                "{tier:?}: a field {nearest} m out, buildings to {built}"
+            );
+            // Not far beyond the ring either.
+            assert!(nearest <= built + 200.0, "{tier:?}: {nearest} vs {built}");
+        }
+    }
+}
+
+/// The settlement field carries each layout onto the region: footprints' corners land where the
+/// site's frame puts them, reservation matches the footprints and paths (with the margin)
+/// point by point, and `buildings_near` finds exactly the buildings whose centres are in reach.
+#[test]
+fn the_settlement_field_matches_its_layouts() {
+    use crate::worldgen::frame::RegionFrame;
+    let g = plain();
+    let basis = g.spec.frame().basis();
+    let sites: Vec<(Site, Layout)> = [
+        (4_000.0, -2_500.0, Tier::Village, 40u32),
+        (-7_000.0, 9_000.0, Tier::Town, 150),
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(k, (x, z, tier, n))| {
+        let s = Site {
+            centre: basis.local_to_dir(x, z),
+            ..a_site(tier, 30 + k as u32, n, false)
+        };
+        (s, layout(&s))
+    })
+    .collect();
+    let field = SettlementField::new(&basis, &sites);
+    let mut k = 0;
+    for (site, l) in &sites {
+        let local = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let to_region = |p: [f64; 2]| basis.dir_to_local(local.local_to_dir(p[0], p[1])).unwrap();
+        let back = |x: f64, z: f64| local.dir_to_local(basis.local_to_dir(x, z)).unwrap();
+        for b in &l.buildings {
+            let got = field.buildings()[k];
+            k += 1;
+            for (p, q) in b.footprint.corners().iter().zip(got.footprint.corners()) {
+                let want = to_region(*p);
+                assert!(
+                    (want.0 - q[0]).abs() < 1e-3 && (want.1 - q[1]).abs() < 1e-3,
+                    "{want:?} vs {q:?}"
+                );
+            }
+        }
+        // Reservation, point by point, against the layout in the site's own frame (points
+        // within 5 cm of an edge are skipped: the frames differ by millimetres).
+        let (cx, cz) = to_region([0.0, 0.0]);
+        let mut checked = [0usize; 2];
+        for i in 0..4_000u64 {
+            // Half the points anywhere near the site, half near a building.
+            let (r, (ox, oz)) = if i % 2 == 0 {
+                (400.0 * seed_unit_at(91, 1, i).sqrt(), (cx, cz))
+            } else {
+                let b = &l.buildings[(i / 2) as usize % l.buildings.len()];
+                (
+                    25.0 * seed_unit_at(91, 1, i).sqrt(),
+                    to_region(b.footprint.centre),
+                )
+            };
+            let a = std::f64::consts::TAU * seed_unit_at(91, 2, i);
+            let (x, z) = (ox + r * a.cos(), oz + r * a.sin());
+            let (u, v) = back(x, z);
+            let dist = l
+                .buildings
+                .iter()
+                .map(|b| {
+                    // The footprint grown by the margin on every side (square corners).
+                    let [lu, lv] = b.footprint.to_local(u, v);
+                    (lu.abs() - b.footprint.half[0]).max(lv.abs() - b.footprint.half[1])
+                        - RESERVE_MARGIN_M
+                })
+                .chain(l.paths.iter().flat_map(|p| {
+                    p.points.windows(2).map(move |w| {
+                        field::segment_distance(w[0], w[1], [u, v])
+                            - p.width_m / 2.0
+                            - RESERVE_MARGIN_M
+                    })
+                }))
+                .fold(f64::MAX, f64::min);
+            if dist.abs() < 0.05 {
+                continue;
+            }
+            assert_eq!(field.reserved(x, z), dist < 0.0, "({x}, {z}): {dist}");
+            checked[usize::from(dist < 0.0)] += 1;
+        }
+        assert!(checked[0] > 200 && checked[1] > 200, "{checked:?}");
+    }
+    assert_eq!(k, field.buildings().len());
+    // Far from every site nothing is reserved.
+    assert!(!field.reserved(60_000.0, 60_000.0));
+    assert!(!field.reserved(-60_000.0, -60_000.0));
+    // buildings_near against every building, at radii across several buckets.
+    for i in 0..300u64 {
+        let x = -9_000.0 + 15_000.0 * seed_unit_at(92, 1, i);
+        let z = -4_000.0 + 15_000.0 * seed_unit_at(92, 2, i);
+        let (x, z) = if i % 3 == 0 {
+            let b = field.buildings()[(i as usize * 7) % field.buildings().len()];
+            (b.footprint.centre[0] + 30.0, b.footprint.centre[1] - 20.0)
+        } else {
+            (x, z)
+        };
+        let r = 5.0 + 300.0 * seed_unit_at(92, 3, i);
+        let mut got: Vec<[f64; 2]> = field
+            .buildings_near(x, z, r)
+            .map(|b| b.footprint.centre)
+            .collect();
+        let mut want: Vec<[f64; 2]> = field
+            .buildings()
+            .iter()
+            .filter(|b| (b.footprint.centre[0] - x).hypot(b.footprint.centre[1] - z) <= r)
+            .map(|b| b.footprint.centre)
+            .collect();
+        got.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        want.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        assert_eq!(got, want, "({x}, {z}) r {r}");
+    }
+}
+
+#[test]
+fn segment_distance_is_to_the_nearest_point_of_the_segment() {
+    let d = |p: [f64; 2]| field::segment_distance([0.0, 0.0], [10.0, 0.0], p);
+    assert_eq!(d([5.0, 3.0]), 3.0);
+    assert_eq!(d([-4.0, 3.0]), 5.0);
+    assert_eq!(d([13.0, -4.0]), 5.0);
+    assert_eq!(d([10.0, 0.0]), 0.0);
+    // A point segment.
+    assert_eq!(
+        field::segment_distance([1.0, 1.0], [1.0, 1.0], [4.0, 5.0]),
+        5.0
+    );
+}
+
+/// The physical gates at their limits: the limits themselves pass.
+#[test]
+fn gates_pass_at_their_limits() {
+    let g = Ground {
+        height_m: 10.0,
+        slope: MAX_SITE_SLOPE,
+        ice: MAX_SITE_ICE,
+        fresh_water: false,
+        coast: false,
+        flood_margin_m: Some(10.0),
+    };
+    assert_eq!(g.refusal(false, true), None);
+    assert_eq!(
+        Ground {
+            ice: MAX_SITE_ICE + 1,
+            ..g
+        }
+        .refusal(false, true),
+        Some(Refusal::Ice)
+    );
+    assert_eq!(Ground { ice: 0, ..g }.refusal(false, true), None);
+    assert_eq!(
+        Ground {
+            slope: MAX_SITE_SLOPE + 1e-4,
+            ..g
+        }
+        .refusal(false, true),
+        Some(Refusal::Steep)
+    );
+    assert_eq!(Ground { slope: 0.0, ..g }.refusal(false, true), None);
+    assert_eq!(
+        Ground {
+            height_m: 9.99,
+            ..g
+        }
+        .refusal(false, true),
+        Some(Refusal::Flood)
+    );
+    assert_eq!(
+        Ground {
+            height_m: 9.99,
+            ..g
+        }
+        .refusal(false, false),
+        None
+    );
+    assert_eq!(g.refusal(true, false), Some(Refusal::Water));
+}
+
+/// The inner field's texel spacing (m): texels sit at multiples of it from the centre.
+const TEXEL_M: f64 = REGION_SIZE_M / 128.0;
+
+/// The ground read: slope from a plane, ice from the surface layer, fresh water and the flood
+/// margin from a lake's drawn level (the highest within reach + 2 m + half the 2 m default
+/// bankfull depth), the sea as coast, and water seen in any direction. Drawn water fills the
+/// whole texel cell next to a wet texel, so the sites stand a cell further out.
+#[test]
+fn the_ground_read_is_exact_on_simple_ground() {
+    let lu = farmed(12.0);
+    // A plane rising 0.1 m per metre east (and 0.05 south).
+    let g = plain();
+    let basis = g.spec.frame().basis();
+    let tilted = grid_at(centre(), BiomeClass::HotDesert, 0, |d| {
+        let (x, z) = basis.dir_to_local(d).unwrap();
+        (60.0 + 0.1 * x + 0.05 * z) as f32
+    });
+    let i = inputs(&tilted, &lu, &[]);
+    let (ground, wet) = ground_at(&i, basis.local_to_dir(3_000.0, 1_000.0), 3_000.0, 1_000.0);
+    assert!(!wet);
+    assert!(
+        (ground.slope - 0.1f32.hypot(0.05)).abs() < 1e-3,
+        "{ground:?}"
+    );
+    assert!(
+        (ground.height_m - (60.0 + 300.0 + 50.0)).abs() < 0.5,
+        "{ground:?}"
+    );
+    assert!(!ground.fresh_water && !ground.coast && ground.flood_margin_m.is_none());
+    // Half-iced ground.
+    let mut iced = plain();
+    for f in [&mut iced.inner, &mut iced.apron] {
+        for s in f.surface_mut() {
+            s[2] = 128;
+        }
+    }
+    let i = inputs(&iced, &lu, &[]);
+    assert_eq!(ground_at(&i, centre(), 0.0, 0.0).0.ice, 128);
+    // A lake (level 61 m, its water reaching two texels from its centre) 500 m from the site
+    // in each of four directions in turn: fresh water, and the margin the highest drawn water within reach
+    // plus 2 + 1 m (about 64 m).
+    for (dx, dz) in [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
+        let mut g = plain();
+        flood(&mut g, 0.0, 0.0, 1.5 * TEXEL_M, 61.0, 3.0);
+        let i = inputs(&g, &lu, &[]);
+        let (x, z) = ((2.0 * TEXEL_M + 500.0) * dx, (2.0 * TEXEL_M + 500.0) * dz);
+        let (ground, wet) = ground_at(&i, basis.local_to_dir(x, z), x, z);
+        assert!(
+            !wet && ground.fresh_water && !ground.coast,
+            "({dx}, {dz}): {ground:?}"
+        );
+        let want = drawn_levels(&g, x, z, FLOOD_REACH_M)
+            .into_iter()
+            .fold(f32::MIN, f32::max)
+            + 3.0;
+        let margin = ground.flood_margin_m.unwrap();
+        assert!((margin - want).abs() < 1e-4, "{margin} vs {want}");
+        assert!((margin - 64.0).abs() < 0.5, "{margin}");
+        assert_eq!(ground.refusal(false, true), Some(Refusal::Flood));
+    }
+    // 1.5 km off, beyond the flood reach but within 2 km: fresh water, no margin.
+    let mut g = plain();
+    flood(&mut g, 0.0, 0.0, 1.5 * TEXEL_M, 61.0, 3.0);
+    let x = 2.0 * TEXEL_M + 1_500.0;
+    assert!(drawn_levels(&g, x, 0.0, FLOOD_REACH_M).is_empty());
+    let (ground, wet) = ground_at(&inputs(&g, &lu, &[]), basis.local_to_dir(x, 0.0), x, 0.0);
+    assert!(
+        !wet && ground.fresh_water && ground.flood_margin_m.is_none(),
+        "{ground:?}"
+    );
+    // The sea (level 0) is coast, not fresh water, and sets no margin.
+    let mut g = grid_at(centre(), BiomeClass::HotDesert, 0, |_| 2.0);
+    flood(&mut g, 0.0, 0.0, 1.5 * TEXEL_M, 0.0, 3.0);
+    let x = TEXEL_M + 2_000.0;
+    let (ground, wet) = ground_at(&inputs(&g, &lu, &[]), basis.local_to_dir(x, 0.0), x, 0.0);
+    assert!(
+        !wet && ground.coast && !ground.fresh_water && ground.flood_margin_m.is_none(),
+        "{ground:?}"
+    );
+}
+
+/// The drawn water levels the site probes see within `reach` of `(x, z)`: rings of 100 m to
+/// 2 km, 16 directions each, wet where the surface stands 5 cm above the ground.
+fn drawn_levels(g: &RegionGrid, x: f64, z: f64, reach: f64) -> Vec<f32> {
+    let mut out = Vec::new();
+    for r in [100.0, 250.0, 500.0, 1_000.0, 1_500.0, 2_000.0] {
+        if r > reach {
+            continue;
+        }
+        for k in 0..16 {
+            let a = std::f64::consts::TAU * f64::from(k) / 16.0;
+            let (px, pz) = (x + r * a.cos(), z + r * a.sin());
+            let level = crate::terrain::blended_surface_m(g, px, pz);
+            if level > crate::terrain::blended_height_m(g, px, pz) + 0.05 {
+                out.push(level);
+            }
+        }
+    }
+    out
+}
+
+/// The farming and tier rules at their edges.
+#[test]
+fn farming_and_tiers_at_their_edges() {
+    let lu = |c: Option<f32>, p: Option<f32>| LandUseSample {
+        cropland: c,
+        pasture: p,
+        ..LandUseSample::default()
+    };
+    let first = Some(YearsBp(9000.0));
+    // Cropland says farming whatever the age; none, or zero, falls back to the age.
+    assert!(sites::farming(
+        &lu(Some(0.2), None),
+        YearsBp(20_000.0),
+        first
+    ));
+    assert!(!sites::farming(
+        &lu(Some(0.0), None),
+        YearsBp(20_000.0),
+        first
+    ));
+    assert!(sites::farming(
+        &lu(Some(0.0), None),
+        YearsBp(9_000.0),
+        first
+    ));
+    assert!(!sites::farming(&lu(None, None), YearsBp(9_001.0), first));
+    assert!(!sites::farming(&lu(None, None), YearsBp(100.0), None));
+    // Pasture alone tends the land for a hamlet; zero of both doesn't.
+    assert_eq!(
+        lattice_tier(&lu(Some(0.0), Some(0.2)), 3.0, true, false),
+        Tier::Hamlet
+    );
+    assert_eq!(
+        lattice_tier(&lu(Some(0.2), Some(0.0)), 3.0, true, false),
+        Tier::Hamlet
+    );
+    assert_eq!(
+        lattice_tier(&lu(Some(0.0), Some(0.0)), 3.0, true, false),
+        Tier::Camp
+    );
+    assert_eq!(
+        lattice_tier(&lu(None, None), 3.0, true, false),
+        Tier::Hamlet
+    );
+    assert_eq!(
+        lattice_tier(&lu(None, None), HAMLET_DENSITY, true, false),
+        Tier::Hamlet
+    );
+    assert_eq!(
+        lattice_tier(&lu(None, None), VILLAGE_DENSITY, true, false),
+        Tier::Village
+    );
+    assert_eq!(
+        lattice_tier(&lu(None, None), MARKET_TOWN_DENSITY, true, false),
+        Tier::Village
+    );
+    assert_eq!(
+        lattice_tier(&lu(None, None), MARKET_TOWN_DENSITY, true, true),
+        Tier::MarketTown
+    );
+    assert_eq!(lattice_tier(&lu(None, None), 1e4, false, true), Tier::Camp);
+    // D7's building counts.
+    assert_eq!(sites::building_range(Tier::Camp), (1, 6));
+    assert_eq!(sites::building_range(Tier::Hamlet), (5, 20));
+    assert_eq!(sites::building_range(Tier::Village), (20, 80));
+    assert_eq!(sites::building_range(Tier::MarketTown), (80, 300));
+    assert_eq!(sites::building_range(Tier::Town), (300, 1_500));
+    // The lattice's salt is its own (pinned), not the plants'.
+    assert_eq!(site_salt(), SITE_SALT_PIN);
+}
+
+/// Layouts as first recorded (2026-12-03), in micrometres so the last bit of a sine cannot move
+/// them: a change to a seed stream or a rule shows here, so it is made on purpose.
+#[test]
+fn layouts_are_pinned() {
+    let mut h = 0xcbf2_9ce4_8422_2325u64;
+    let mut eat = |x: f64| {
+        h = (h ^ (x * 1e6).round() as i64 as u64).wrapping_mul(0x0100_0000_01b3);
+    };
+    for site in [
+        a_site(Tier::Town, 7, 400, false),
+        a_site(Tier::Village, 9, 30, false),
+        a_site(Tier::Camp, 5, 6, false),
+    ] {
+        let l = layout(&site);
+        let rects = l
+            .buildings
+            .iter()
+            .map(|b| (b.footprint, f64::from(b.height_m)))
+            .chain(l.fields.iter().map(|f| (f.area, 0.0)));
+        for (r, height) in rects {
+            for x in [
+                r.centre[0],
+                r.centre[1],
+                r.half[0],
+                r.half[1],
+                r.yaw,
+                height,
+            ] {
+                eat(x);
+            }
+        }
+        for p in &l.paths {
+            for q in &p.points {
+                eat(q[0]);
+                eat(q[1]);
+            }
+            eat(p.width_m);
+        }
+    }
+    assert_eq!(h, LAYOUT_PIN);
+}
+
+const LAYOUT_PIN: u64 = 16_066_981_999_272_269_960;
+
+/// The settlement lattice's salt as first recorded (2026-12-03).
+const SITE_SALT_PIN: u32 = 3_096_217_610;
+
+/// A site's chance goes with its score: water within reach (a lake or the coast) counts 1
+/// against 0.4 without, all else (tier, flat ground, cropland) equal.
+#[test]
+fn the_score_favours_water() {
+    let lu = farmed(12.0);
+    let dry = plain();
+    let mut lake = plain();
+    flood(&mut lake, 2.0 * TEXEL_M, 0.0, TEXEL_M + 100.0, 61.0, 3.0);
+    let mut sea = grid_at(centre(), BiomeClass::HotDesert, 0, |_| 2.0);
+    flood(&mut sea, 2.0 * TEXEL_M, 0.0, TEXEL_M + 100.0, 0.0, 3.0);
+    let basis = dry.spec.frame().basis();
+    let tile = SiteTile {
+        min_m: [-3_000.0, -3_000.0],
+        size_m: 6_000.0,
+    };
+    let (mut fresh, mut coast) = (0, 0);
+    // Most cells stop at their chance before reading the ground, so many salts.
+    let cells = (0..64).flat_map(|k| lattice_cells_salted(&basis, tile, SITE_CELL_M, k));
+    for cell in cells {
+        let [a, b, c] =
+            [&dry, &lake, &sea].map(|g| decide_cell(&inputs(g, &lu, &[]), &basis, &cell, &[]));
+        let (Some(ga), Some(gb), Some(gc)) = (a.ground, b.ground, c.ground) else {
+            continue;
+        };
+        assert!(!ga.fresh_water && !ga.coast && a.refusal.is_none(), "{a:?}");
+        if gb.fresh_water && b.refusal.is_none() {
+            fresh += 1;
+            assert!((b.p / a.p - 2.5).abs() < 1e-6, "{} vs {}", b.p, a.p);
+        }
+        if gc.coast && c.refusal.is_none() {
+            coast += 1;
+            assert!((c.p / a.p - 2.5).abs() < 1e-6, "{} vs {}", c.p, a.p);
+        }
+    }
+    assert!(fresh > 0 && coast > 0, "{fresh} {coast}");
+}
+
+/// The small rules at their edges: the documented tiers' area limits, a site's radius, the kit
+/// lookup, which entries start farming, and a one-year phase.
+#[test]
+fn small_rules_at_their_edges() {
+    let site = |ha: f32| site_named("x", 0.0, 0.0, ha, &[(1.0, 0.0)]);
+    assert_eq!(site(MARKET_TOWN_HA - 0.01).tier(), Tier::Village);
+    assert_eq!(site(MARKET_TOWN_HA).tier(), Tier::MarketTown);
+    assert_eq!(site(TOWN_HA - 0.01).tier(), Tier::MarketTown);
+    assert_eq!(site(TOWN_HA).tier(), Tier::Town);
+    // A hectare is a disc of radius √(10⁴ / π) m.
+    assert!((site(1.0).radius_m() - (1e4 / std::f64::consts::PI).sqrt()).abs() < 1e-9);
+    assert!((site(4.0).radius_m() - 2.0 * site(1.0).radius_m()).abs() < 1e-9);
+    let kits = Kits::new(
+        KitId(0),
+        vec![("A".to_string(), KitId(1)), ("B".to_string(), KitId(2))],
+    );
+    assert_eq!(kits.for_culture(Some("B")), KitId(2));
+    assert_eq!(kits.for_culture(Some("A")), KitId(1));
+    assert_eq!(kits.for_culture(Some("C")), KitId(0));
+    assert_eq!(kits.for_culture(None), KitId(0));
+    assert!(starts_farming(EntryKind::Technology, "Wheat"));
+    assert!(starts_farming(EntryKind::Technology, "Rice farming"));
+    assert!(!starts_farming(EntryKind::Technology, "Buckwheat"));
+    assert!(!starts_farming(EntryKind::Technology, "Pottery"));
+    assert!(!starts_farming(EntryKind::Event, "Farming"));
+    assert!(!starts_farming(EntryKind::Civilization, "Wheat"));
+    let one_year = r#"{"sites":[{"name":"A","lat":27,"lon":68,"area_ha":5,"phases":[[2000,2000]],"source":"s"}]}"#;
+    assert_eq!(
+        sites_from_json(one_year).unwrap()[0].phases,
+        vec![(bce_age(2000.0), bce_age(2000.0))]
+    );
+}
+
+/// The field's spatial hash covers every point within the margin of a footprint or a path, also
+/// across a bucket's edge (buckets are 64 m, from the region's origin).
+#[test]
+fn reservation_reaches_across_bucket_edges() {
+    let basis = plain().spec.frame().basis();
+    let site = a_site(Tier::Village, 1, 1, false);
+    let building = |x: f64, z: f64| Building {
+        footprint: OrientedRect {
+            centre: [x, z],
+            half: [0.5, 0.5],
+            yaw: 0.0,
+        },
+        height_m: 3.0,
+        form: layout::FORM_HOUSE,
+        material: layout::MATERIAL_MUD_BRICK,
+    };
+    let path = |a: [f64; 2], b: [f64; 2]| Path {
+        points: vec![a, b],
+        width_m: 2.0,
+    };
+    let l = Layout {
+        buildings: vec![building(63.0, 10.0), building(10.0, 1.0)],
+        paths: vec![
+            path([10.0, 63.0], [20.0, 63.0]),
+            path([64.5, 30.0], [70.0, 30.0]),
+        ],
+        fields: vec![],
+    };
+    let field = SettlementField::new(&basis, &[(site, l)]);
+    for (x, z) in [
+        // East of the first building, across x = 64.
+        (64.4, 10.0),
+        // North of the second, across z = 0.
+        (10.0, -0.4),
+        // Either side of the first path, across z = 64 and below it.
+        (15.0, 64.9),
+        (15.0, 61.1),
+        // West of the second path's start, across x = 64.
+        (63.1, 30.0),
+    ] {
+        assert!(field.reserved(x, z), "({x}, {z})");
+    }
+    for (x, z) in [(64.6, 10.0), (15.0, 65.1), (62.4, 30.0)] {
+        assert!(!field.reserved(x, z), "({x}, {z})");
+    }
+    assert_eq!(field::bucket(63.9, -0.1), (0, -1));
+    assert_eq!(field::bucket(64.0, 128.5), (1, 2));
+    assert_eq!(field::bucket(-64.0, -64.1), (-1, -2));
+}
+
+/// A documented site in the tile is listed however near its far edges it stands, takes its
+/// name's FNV-1a hash as its seed, and beyond the region's shift zone along one axis stands at
+/// its coordinates even on wet ground.
+#[test]
+fn documented_sites_at_tile_edges_and_beyond_the_region() {
+    let mut g = plain();
+    let basis = g.spec.frame().basis();
+    let named = |name: &str, x: f64, z: f64| {
+        let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
+        site_named(name, lat, lon, 5.0, &[(2600.0, 1900.0)])
+    };
+    let far = g.apron.size_m / 2.0 - DOCUMENTED_SHIFT_M + 20_000.0;
+    let docs = [
+        named("Mohenjo-daro", 2_500.0, 0.0),
+        named("Edge", 0.0, 2_500.0),
+        named("Far", far, 0.0),
+    ];
+    flood(&mut g, far, 0.0, 60_000.0, 61.0, 3.0);
+    let lu = farmed(0.5);
+    let i = inputs(&g, &lu, &docs);
+    let tile = SiteTile {
+        min_m: [-3_000.0, -3_000.0],
+        size_m: 6_000.0,
+    };
+    let sites = sites_in(&i, tile);
+    let fnv = |name: &str| {
+        let mut h = 0x811c_9dc5u32;
+        for b in name.bytes() {
+            h ^= u32::from(b);
+            h = h.wrapping_mul(0x0100_0193);
+        }
+        h
+    };
+    for (k, name) in ["Mohenjo-daro", "Edge"].into_iter().enumerate() {
+        let s = sites
+            .iter()
+            .find(|s| s.origin == SiteOrigin::Documented(k))
+            .unwrap_or_else(|| panic!("{name} missing"));
+        assert_eq!(s.seed, fnv(name), "{name}");
+    }
+    let at = geo_to_render(docs[2].centre);
+    let (fx, fz) = local_of(&g, at);
+    assert!(ground_at(&i, at, fx, fz).1, "Far stands in water");
+    assert_eq!(place_documented(&i, &basis, &docs[2]), Some(at));
+}
+
+/// The score: the chance falls by half from flat ground to the steepest allowed, and a farming
+/// site's goes from 0.6 with no cropland to 1 with all cropland.
+#[test]
+fn the_score_follows_slope_and_cropland() {
+    let frame = RegionSpec::new(centre(), AGE, 1).frame().basis();
+    let rise = 0.1f32;
+    let flat = plain();
+    let sloped = grid_at(centre(), BiomeClass::HotDesert, 0, |d| {
+        60.0 + rise * frame.dir_to_local(d).map_or(0.0, |(x, _)| x as f32)
+    });
+    let with = |crop: f32| {
+        move |_| LandUseSample {
+            density_per_km2: Some(12.0),
+            cropland: Some(crop),
+            pasture: Some(0.2),
+            built: Some(0.0),
+            inhabited: Some(true),
+        }
+    };
+    let (none, all) = (with(0.0), with(1.0));
+    let basis = flat.spec.frame().basis();
+    let tile = SiteTile {
+        min_m: [-3_000.0, -3_000.0],
+        size_m: 6_000.0,
+    };
+    let mut seen = 0;
+    let cells = (0..64).flat_map(|k| lattice_cells_salted(&basis, tile, SITE_CELL_M, k));
+    for cell in cells {
+        let a = decide_cell(&inputs(&flat, &none, &[]), &basis, &cell, &[]);
+        let b = decide_cell(&inputs(&flat, &all, &[]), &basis, &cell, &[]);
+        let c = decide_cell(&inputs(&sloped, &none, &[]), &basis, &cell, &[]);
+        let (Some(_), Some(_), Some(gc)) = (a.ground, b.ground, c.ground) else {
+            continue;
+        };
+        seen += 1;
+        assert!((gc.slope - rise).abs() < 1e-3, "{gc:?}");
+        assert!((b.p / a.p - 1.0 / 0.6).abs() < 1e-6, "{} vs {}", b.p, a.p);
+        let want = 1.0 - 0.5 * f64::from(gc.slope / MAX_SITE_SLOPE);
+        assert!((c.p / a.p - want).abs() < 1e-6, "{} vs {}", c.p, a.p);
+    }
+    assert!(seen > 0);
+}
+
+/// Every lattice site draws its building count uniformly from its tier's range, ends included:
+/// `lo + ⌊(hi − lo + 1) · u⌋` for its seed's buildings value `u`.
+#[test]
+fn lattice_sites_draw_their_tier_building_counts() {
+    let g = plain();
+    let lu = farmed(12.0);
+    let basis = g.spec.frame().basis();
+    let tile = SiteTile {
+        min_m: [-3_000.0, -3_000.0],
+        size_m: 6_000.0,
+    };
+    let mut seen = 0;
+    let cells = (0..64).flat_map(|k| lattice_cells_salted(&basis, tile, SITE_CELL_M, k));
+    for cell in cells {
+        if let Some(site) = decide_cell(&inputs(&g, &lu, &[]), &basis, &cell, &[]).site {
+            seen += 1;
+            let (lo, hi) = sites::building_range(site.tier);
+            assert!((lo..=hi).contains(&site.buildings), "{site:?}");
+            let u = crate::vegetation::lattice::seed_unit(cell.seed, sites::STREAM_BUILDINGS);
+            let want = lo + (f64::from(hi - lo + 1) * u) as u32;
+            assert_eq!(site.buildings, want, "{site:?}");
+        }
+    }
+    assert!(seen > 0);
+}

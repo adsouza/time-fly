@@ -1,0 +1,21 @@
+{"version": 1, "sites": [
+  {"name": "Mohenjo-daro", "lat": 27.32917, "lon": 68.13889, "area_ha": 240.0, "phases": [[2500.0, 1700.0]], "culture": "Harappan", "source": "wp-mohenjo-daro"},
+  {"name": "Harappa", "lat": 30.62889, "lon": 72.86389, "area_ha": 150.0, "phases": [[3300.0, 1300.0]], "culture": "Harappan", "source": "wp-harappa"},
+  {"name": "Rakhigarhi", "lat": 29.29306, "lon": 76.11417, "area_ha": 350.0, "phases": [[3500.0, 2600.0], [2600.0, 1900.0]], "culture": "Harappan", "source": "wp-rakhigarhi;possehl2002"},
+  {"name": "Ganweriwala", "lat": 28.59889, "lon": 71.15, "area_ha": 64.4, "phases": [[2600.0, 1900.0]], "culture": "Harappan", "source": "wp-ganweriwala;possehl2002"},
+  {"name": "Dholavira", "lat": 23.8886056, "lon": 70.2136361, "area_ha": 47.0, "phases": [[2650.0, 1900.0]], "culture": "Harappan", "source": "wp-dholavira"},
+  {"name": "Amri", "lat": 25.90972, "lon": 67.92361, "area_ha": 8.0, "phases": [[3600.0, 1300.0]], "culture": "Harappan", "source": "wp-amri"},
+  {"name": "Lothal", "lat": 22.52139, "lon": 72.24944, "area_ha": 7.0, "phases": [[2300.0, 1900.0]], "culture": "Harappan", "source": "wp-lothal;possehl2002"},
+  {"name": "Farmana", "lat": 29.067, "lon": 76.567, "area_ha": 18.5, "phases": [[2500.0, 2000.0]], "culture": "Harappan", "source": "wp-farmana"},
+  {"name": "Rehman Dheri", "lat": 31.94587, "lon": 70.88509, "area_ha": 22.0, "phases": [[3300.0, 1900.0]], "culture": "Harappan", "source": "wp-rehman-dheri"},
+  {"name": "Kot Diji", "lat": 27.34556, "lon": 68.70667, "area_ha": 2.6, "phases": [[3300.0, 2600.0]], "culture": "Harappan", "source": "wp-kot-diji"},
+  {"name": "Gola Dhoro", "lat": 23.05833, "lon": 70.61944, "area_ha": 1.92, "phases": [[2500.0, 2000.0]], "culture": "Harappan", "source": "wp-gola-dhoro"},
+  {"name": "Shikarpur (Gujarat)", "lat": 23.2375, "lon": 70.6775, "area_ha": 4.3, "phases": [[2600.0, 1900.0]], "culture": "Harappan", "source": "wp-shikarpur-gujarat;possehl2002"},
+  {"name": "Surkotada", "lat": 23.6304, "lon": 70.8407, "area_ha": 1.4, "phases": [[2100.0, 1700.0]], "culture": "Harappan", "source": "wp-surkotada"},
+  {"name": "Kuntasi", "lat": 22.89167, "lon": 70.59944, "area_ha": 2.0, "phases": [[2200.0, 1700.0]], "culture": "Harappan", "source": "wp-kuntasi"},
+  {"name": "Vejalka", "lat": 22.25, "lon": 71.87, "area_ha": 7.25, "phases": [[2600.0, 1600.0]], "culture": "Harappan", "source": "wp-vejalka"},
+  {"name": "Baror", "lat": 29.169, "lon": 73.3136, "area_ha": 3.0, "phases": [[2600.0, 1900.0]], "culture": "Harappan", "source": "wp-baror;possehl2002"},
+  {"name": "Sutkagan Dor", "lat": 25.4999222, "lon": 61.950875, "area_ha": 4.5, "phases": [[2600.0, 1900.0]], "culture": "Harappan", "source": "wp-sutkagan-dor;possehl2002"},
+  {"name": "Shortugai", "lat": 37.325, "lon": 69.525, "area_ha": 4.0, "phases": [[2000.0, 1300.0]], "culture": "Harappan", "source": "wp-shortugai;possehl2002"},
+  {"name": "Pirak", "lat": 29.4437, "lon": 67.844, "area_ha": 4.9, "phases": [[1800.0, 800.0]], "culture": "Pirak", "source": "wp-pirak"}
+]}
