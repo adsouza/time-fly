@@ -3,7 +3,7 @@
 The hidden `--hydro-check[=OUT_DIR]` runs the continental pass at 0 ka on the real bake and
 compares it with a 1′ reference pass over two boxes, eight lakes and 22 river outlets
 (`crates/timefly/src/hydro_check.rs`, bars in `CheckSpec::standard`). It also prints a
-discharge table for 18 gauges (informative, not a bar).
+discharge table for 24 gauges (informative; a gauge can be marked as a bar, and none is).
 
 ## How to run it
 
@@ -24,6 +24,71 @@ checkout's real data.
 
 Reference timings (M4, Python): Indus 6.7 s (870 × 960 nodes), Amazon 25 s (1620 × 1920 nodes).
 `indus.json` is 95,668 bytes and `amazon.json` 503,031 bytes.
+
+## Result, 2026-12-03 (M5 Task 1a: Indus gauges and delta survey)
+
+Run in the cloud on a fresh bake of today's `data/sources.json` (all 36 files verified), at
+`174dcbc` plus this task's gauge rows. The pass itself is unchanged, so the hold timings were not
+re-measured. **hydro check: PASS** (exit 0), with the five Indus rows as targets. With them
+as bars, the first run read FAIL on the four upstream stations alone.
+
+**Gauges.** Five Indus stations against natural flows, upstream of the irrigation system's
+abstractions (the modern pass has none), with a target within 2×, plus an informative Kotri row.
+Annual volumes convert at 1 MAF/yr = 39.087 m³/s.
+
+| River | Gauge (point) | Natural mean (period) | Source | Game | Ratio |
+|---|---|---|---|---|---|
+| Indus | Besham Qila (34.92, 72.88) | 2,405 m³/s | Rutschmann (2018), *Water* 10(1), 16, doi:10.3390/w10010016 | 535 | **0.22** |
+| Indus | Tarbela (34.09, 72.70) | 60.30 MAF/yr = 2,357 | Yu et al. (2013), *The Indus Basin of Pakistan*, World Bank, table 4.3 | 564 | **0.24** |
+| Jhelum | Mangla (33.14, 73.64) | 22.08 MAF/yr = 863 | Yu et al. (2013), table 4.3 | 223 | **0.26** |
+| Chenab | Marala (32.67, 74.46) | 25.48 MAF/yr = 996 | Yu et al. (2013), table 4.3 | 180 | **0.18** |
+| Kabul | Nowshera (34.02, 71.97) | 15.93 MAF/yr = 623 (1961–2010) | Yu et al. (2013), table 4.3 | 1,026 | 1.65 |
+| Indus | Kotri, informative (25.44, 68.32) | 107 km³/yr = 3,393 (1931–1954) | Inam et al. (2007), in *Large Rivers* (Wiley), p. 343 | 2,338 | 0.69 |
+
+The Kotri figure is not natural: by 1931 the Punjab canals were running and Sukkur opened in
+1932, so it is a lower bound. No naturalised Kotri mean was found. Hasan (1989, *Herald*) gives
+"over 200,000 cusecs" (about 5,700 m³/s) before the canal colonies, without a period or method,
+so the row is informative and carries no band.
+
+**Why the upstream stations miss (Step 3).** The cause is the climate grid's precipitation, not
+the runoff law:
+- The 1° grid (`bio_0ka`, Beyer et al. 2020) gives the cells over the upper Indus
+  (34–37° N, 72–80° E) a mean of 298 mm/yr at 0.3 °C. Kashmir (33–35° N, 73–76° E) gets
+  702 mm and the Chenab's cells (32–34° N, 74–77° E) 718 mm.
+- Besham's gauged mean over its 162,000 km² is about 470 mm/yr of runoff. That is more than
+  the grid's precipitation, so no change to evaporation (Turc–Pike's exponent, the PET table)
+  can reach it. The same holds for Mangla (about 820 mm/yr of runoff) and Marala (about
+  1,100 mm/yr).
+- Glacier mass balance and runoff put the upper Indus's real precipitation at about 900 mm/yr,
+  rising steeply with altitude (Immerzeel et al. 2015, *Hydrology and Earth System Sciences*
+  19, 4673–4687). Coarse gridded products built on valley gauges miss that, and snow and
+  glacier melt, which Turc–Pike doesn't model, carry much of the summer flow.
+- The Kabul's basin is lower and drier, and its grid cells (495 mm) are closer to the truth.
+  Its ratio of 1.65 is within the band.
+
+No fix has a general physical basis inside the current model: a precipitation multiplier for
+high mountains would be fitted to these gauges. The cure is a finer modern precipitation source
+for high mountains (for example CHELSA at 30″) under the past-climate anomalies, which changes
+every river and era. So the five rows stay 2× targets rather than bars (owner ruling R4 in
+`docs/testing/m5/rulings-for-review.md`), and the fix is a follow-up. The game's lower Indus
+carries about 0.7× the 1931–1954 Kotri mean, and less than half of Hasan's pre-canal figure.
+
+**Delta survey (Step 4).** The Indus delta stays one arm. Inam et al. (2007) list sixteen major
+creeks in the original delta, and name the eastern channels (Khar, Wari, Kajhar, Sir and Kori).
+Hasan (1989) names the Haidari and Ochto channels and says the river reached the sea "through
+over a dozen distributaries and creeks". Neither, nor any other source found, gives a share for
+any creek or a fixed apex, and the active channel has moved between creeks (Inam et al. note a
+recent westward shift to Khobar Creek). Without shares, a fork would be invented, so
+`data/hydrology/delta_arms.json` is unchanged. The Indus fixture and `INDUS_EXCEPTIONS` need no
+regeneration, and the Farakka test is untouched, since no new `past_only` survey was added.
+
+**Everything else, PASS:**
+- The Indus box: 84.0% within 10 km and 76/84 links, with the 8 documented exceptions.
+- The Amazon box: 92.2% within 25 km.
+- All 8 lakes and all 22 outlets. The Indus ends in the ocean 8 km from its mouth.
+- The 7 delta splits, the arid-basin bar, and the ridged joins (0 of 4,755).
+- The other 18 gauges lie between 0.36 (the Niger at Lokoja) and 1.80 (the Mississippi at
+  St. Louis). The Nile at Aswan reads 1.18, within its 2× target.
 
 ## Result, 2026-11-26 (Task 11e: tributaries join their canyons down their own valleys)
 

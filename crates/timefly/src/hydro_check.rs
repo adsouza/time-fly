@@ -28,9 +28,11 @@
 //! - **Ridged joins** (Task 11g): no joining link's step climbs more than `JOIN_RIDGE_M` over
 //!   the 60″ tiles ([`judge_ridged_joins`]).
 //!
-//! It also prints a discharge table (informative, never a bar; Task 11d): at each
-//! [`DischargeGauge`], the game's discharge ([`game_discharge`]) against the published long-term
-//! mean, flagged outside a ratio of [`DISCHARGE_FLAG_RATIO`] ([`discharge_row`]).
+//! It also prints a discharge table (informative; Task 11d): at each [`DischargeGauge`], the
+//! game's discharge ([`game_discharge`]) against the published long-term mean, flagged outside a
+//! ratio of [`DISCHARGE_FLAG_RATIO`] ([`discharge_row`]). The Indus gauges (M5 Task 1a) have
+//! targets: natural flows upstream of the irrigation system, within [`INDUS_GAUGE_RATIO`]. A
+//! gauge marked as a bar fails the check when flagged; none is, for now (ruling R4).
 //!
 //! It writes `hydro-check-<box>.svg` per box (reference blue, game red, equirectangular, a
 //! [`SCALE_BAR_KM`] scale bar) to `OUT_DIR` (the working directory without one), prints one line
@@ -81,7 +83,7 @@ use crate::data::GlobeData;
 use crate::diagnostics::Session;
 use crate::diagnostics::session::FAILED_RESULT_EXIT_CODE;
 use crate::hydro::climate::{CLIMATE_MANIFEST_PATH, ClimateManifest, climate_table};
-use crate::hydro::job::{HydroInputs, run_parallel};
+use crate::hydro::job::{HydroInputs, PassOutput, run_parallel};
 use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileManifest, tile_path};
 use crate::ridged_bake::FineTerrain;
 
@@ -176,6 +178,9 @@ pub struct DischargeGauge {
     pub mean_m3s: f64,
     /// Symmetric multiplicative tolerance. Omitting this field selects the general threefold band.
     pub ratio_limit: Option<f64>,
+    /// A judged bar (M5 Task 1a): a flagged row fails the check instead of only informing.
+    #[serde(default)]
+    pub bar: bool,
     pub source: String,
 }
 
@@ -233,7 +238,15 @@ impl CheckSpec {
             at,
             mean_m3s,
             ratio_limit: None,
+            bar: false,
             source: source.into(),
+        };
+        // M5 Task 1a: 2x targets, not bars. The 0 ka pass runs 0.18-0.26x at the four
+        // upstream stations because the 1-degree climate grid gives the upper Indus about
+        // 300 mm/yr, below its gauged runoff (owner ruling R4, reality-check.md).
+        let indus_target = |g: DischargeGauge| DischargeGauge {
+            ratio_limit: Some(INDUS_GAUGE_RATIO),
+            ..g
         };
         CheckSpec {
             recent_n: None,
@@ -653,6 +666,63 @@ impl CheckSpec {
                     9_211.0,
                     "\"Mackenzie River\", infobox (1971-2015): NOAA Arctic Report Card, River \
                      Discharge",
+                ),
+                // M5 Task 1a: the Indus against natural flows, upstream of the irrigation system's
+                // abstractions (the modern pass has none). Targets within 2x, as the Nile's.
+                // Annual volumes convert at 1 MAF/yr = 39.087 m3/s (365.25 days). The points are
+                // the gauges' sites; Yu et al. name rivers, not stations, and the stations used
+                // are the rim stations at those points.
+                indus_target(gauge(
+                    "Indus",
+                    "Besham Qila",
+                    (34.9236, 72.8789),
+                    2_405.0,
+                    "Rutschmann et al. (2018), Water 10(1), 16, doi:10.3390/w10010016, section 2 \
+                     (daily data 1969-2008)",
+                )),
+                indus_target(gauge(
+                    "Indus",
+                    "Tarbela",
+                    (34.0897, 72.6981),
+                    2_357.0,
+                    "Yu et al. (2013), The Indus Basin of Pakistan, World Bank, ch. 4, table 4.3 \
+                     (Indus inflow 1961-2010, 60.30 MAF/yr)",
+                )),
+                indus_target(gauge(
+                    "Jhelum",
+                    "Mangla",
+                    (33.1422, 73.6447),
+                    863.0,
+                    "Yu et al. (2013), The Indus Basin of Pakistan, World Bank, ch. 4, table 4.3 \
+                     (Jhelum inflow 1961-2010, 22.08 MAF/yr)",
+                )),
+                indus_target(gauge(
+                    "Chenab",
+                    "Marala",
+                    (32.6728, 74.4636),
+                    996.0,
+                    "Yu et al. (2013), The Indus Basin of Pakistan, World Bank, ch. 4, table 4.3 \
+                     (Chenab inflow 1961-2010, 25.48 MAF/yr)",
+                )),
+                indus_target(gauge(
+                    "Kabul",
+                    "Nowshera",
+                    (34.0153, 71.9747),
+                    623.0,
+                    "Yu et al. (2013), The Indus Basin of Pakistan, World Bank, ch. 4, table 4.3 \
+                     (Kabul inflow 1961-2010, 15.93 MAF/yr)",
+                )),
+                // Informative only: no naturalised Kotri mean was found. The 1931-1954 mean
+                // already had the Punjab canals and Sukkur (1932) upstream, so it is a lower
+                // bound on the natural flow, not a target.
+                gauge(
+                    "Indus",
+                    "Kotri (below the barrage site, 1931-1954, after upstream abstractions)",
+                    (25.4422, 68.3167),
+                    3393.0,
+                    "Inam et al. (2007), The Geographic, Geological and Oceanographic Setting of \
+                     the Indus River, in Large Rivers (Wiley), p. 343 (107 x 10^9 m3/yr, \
+                     1931-1954)",
                 ),
             ],
         }
@@ -1093,6 +1163,69 @@ pub fn judge_trace(
 /// DISCHARGE_FLAG_RATIO]` is flagged in the discharge table.
 pub const DISCHARGE_FLAG_RATIO: f64 = 3.0;
 
+/// The Indus gauges' band (M5 Task 1a, owner 2026-12-02): within 2x of the natural mean.
+pub const INDUS_GAUGE_RATIO: f64 = 2.0;
+
+/// The slice stops (M5 plan, O12 and O17) as game years: 2260 BCE and 2610 BCE.
+pub const SLICE_STOPS: &[(&str, f64)] = &[("2260 BCE", 4285.0), ("2610 BCE", 4635.0)];
+
+/// The slice's documented cities (M5 Task 5, Step 3), with their published centres.
+pub const SLICE_SITES: &[(&str, (f64, f64))] = &[
+    ("Mohenjo-daro", (27.33, 68.14)),
+    ("Harappa", (30.63, 72.86)),
+];
+
+/// A channel carrying at least this much counts as a river a city could stand on (m³/s).
+pub const SITE_RIVER_MIN_M3S: f64 = 50.0;
+
+/// The distance from `p` to the great-circle chord between `a` and `b` (km): the nearest point
+/// on the chord, put back on the sphere.
+pub fn segment_km(p: DVec3, a: DVec3, b: DVec3) -> f64 {
+    let ab = b - a;
+    let t = if ab.length_squared() > 0.0 {
+        ((p - a).dot(ab) / ab.length_squared()).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    km_between(p, a + ab * t)
+}
+
+/// The nearest channel to `at` carrying at least `min_m3s`: its distance (km, to the reach
+/// between a river node and the next node down) and that reach's discharge.
+pub fn nearest_channel(hydro: &EraHydrology, at: (f64, f64), min_m3s: f64) -> Option<(f64, f64)> {
+    let p = dir(at.0, at.1);
+    let nodes = hydro.rivers.nodes();
+    let lattice = &hydro.lattice;
+    nodes
+        .iter()
+        .filter(|n| f64::from(n.discharge_m3s) >= min_m3s)
+        .map(|n| {
+            let end = match n.down {
+                Down::River(j) => nodes[j as usize].node,
+                Down::Ocean(j) | Down::Lake(_, j) | Down::Ice(j) | Down::Sink(j) => j,
+            };
+            let km = segment_km(p, lattice.dir(n.node).0, lattice.dir(end).0);
+            (km, f64::from(n.discharge_m3s))
+        })
+        .min_by(|x, y| x.0.total_cmp(&y.0))
+}
+
+/// One informative line per site and stop: the nearest channel of any size, and the nearest
+/// carrying at least [`SITE_RIVER_MIN_M3S`].
+pub fn site_line(hydro: &EraHydrology, stop: &str, site: &str, at: (f64, f64)) -> String {
+    let show = |c: Option<(f64, f64)>| match c {
+        Some((km, q)) => format!("{km:.1} km ({q:.0} m3/s)"),
+        None => "none".to_string(),
+    };
+    format!(
+        "site {site} ({:.2}, {:.2}) at {stop}: nearest channel {}, nearest of {SITE_RIVER_MIN_M3S} m3/s or more {}",
+        at.0,
+        at.1,
+        show(nearest_channel(hydro, at, 0.0)),
+        show(nearest_channel(hydro, at, SITE_RIVER_MIN_M3S))
+    )
+}
+
 /// The game's discharge at a gauge: the largest of the river nodes within [`OUTLET_START_KM`]
 /// (m³/s), as an outlet's start.
 pub fn game_discharge(hydro: &EraHydrology, at: (f64, f64)) -> Option<f64> {
@@ -1116,9 +1249,10 @@ pub fn discharge_row(gauge: &DischargeGauge, game_m3s: Option<f64>) -> (bool, St
         "discharge {} at {} ({:.2}, {:.2})",
         gauge.river, gauge.gauge, gauge.at.0, gauge.at.1
     );
-    let head = match gauge.ratio_limit {
-        Some(limit) => format!("{head} [target within {limit}×]"),
-        None => head,
+    let head = match (gauge.ratio_limit, gauge.bar) {
+        (Some(limit), true) => format!("{head} [bar within {limit}×]"),
+        (Some(limit), false) => format!("{head} [target within {limit}×]"),
+        (None, _) => head,
     };
     match game_m3s {
         None => (
@@ -1565,8 +1699,8 @@ pub fn hydro_check(
     };
     let pass_out =
         run_parallel(&inputs, &AtomicBool::new(false)).map_err(|e| format!("the pass: {e}"))?;
-    let ancient_delta = if sizes.recent_n == HYDRO_RECENT_N {
-        let age = YearsBp(6000.);
+    // An earlier pass on the same inputs: the era's frames and its climate bracket.
+    let pass_at = |age: YearsBp| -> Result<PassOutput, String> {
         let mut earlier = inputs.clone();
         earlier.age = age;
         for i in frames_needed(&timeline, age.myr()) {
@@ -1574,7 +1708,9 @@ pub fn hydro_check(
                 earlier.frames[i] = Some(read_grid(&globe_dir.join(data.frame_path(i).path()))?);
             }
         }
-        let ([young, old], weight) = climate.bracket(age).ok_or("missing 6 ka climate bracket")?;
+        let ([young, old], weight) = climate
+            .bracket(age)
+            .ok_or_else(|| format!("missing climate bracket at {} years", age.0))?;
         earlier.climate = Some((
             [
                 read_grid(&root.join(young.path()))?,
@@ -1582,8 +1718,11 @@ pub fn hydro_check(
             ],
             weight,
         ));
-        let run = run_parallel(&earlier, &AtomicBool::new(false))
-            .map_err(|e| format!("6 ka delta pass: {e}"))?;
+        run_parallel(&earlier, &AtomicBool::new(false))
+            .map_err(|e| format!("pass at {} years: {e}", age.0))
+    };
+    let ancient_delta = if sizes.recent_n == HYDRO_RECENT_N {
+        let run = pass_at(YearsBp(6000.)).map_err(|e| format!("6 ka delta pass: {e}"))?;
         let nodes = run.hydrology.rivers.nodes();
         let arms = |head| {
             let i = nodes.partition_point(|n| n.node < head);
@@ -1601,6 +1740,17 @@ pub fn hydro_check(
     } else {
         None
     };
+    // Informative (M5 Task 5, Step 3): how far the slice's documented sites lie from the
+    // nearest channel at the slice stops. A site more than 10 km away is accepted and recorded.
+    let mut site_lines = Vec::new();
+    if sizes.recent_n == HYDRO_RECENT_N {
+        for &(label, years) in SLICE_STOPS {
+            let run = pass_at(YearsBp(years))?;
+            for &(site, at) in SLICE_SITES {
+                site_lines.push(site_line(&run.hydrology, label, site, at));
+            }
+        }
+    }
     drop(app);
     let hydro = &pass_out.hydrology;
     let mut lines = vec![format!(
@@ -1634,6 +1784,7 @@ pub fn hydro_check(
         pass &= ok;
         lines.push(line);
     }
+    lines.extend(site_lines);
     let mut svgs = Vec::new();
     fs::create_dir_all(out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
     for (bar, (_, reference)) in spec.boxes.iter().zip(&references) {
@@ -1679,11 +1830,12 @@ pub fn hydro_check(
         lines.push(result.line);
     }
     // Informative (Task 11d): the game's discharge at a gauge per river against its published
-    // long-term mean.
+    // long-term mean. A gauge marked as a bar (M5 Task 1a) fails the check when flagged.
     let mut flagged = 0;
     for gauge in &spec.gauges {
         let (flag, line) = discharge_row(gauge, game_discharge(hydro, gauge.at));
         flagged += usize::from(flag);
+        pass &= !(flag && gauge.bar);
         lines.push(line);
     }
     if !spec.gauges.is_empty() {
@@ -2650,9 +2802,15 @@ mod tests {
                 assert!(lake.is_some(), "{}: names no level-table lake", o.name);
             }
         }
+        // The Indus tributaries gauged at their rim stations (M5 Task 1a) have no outlet bars.
+        let rim_tributaries = ["Chenab", "Kabul"];
         for g in &spec.gauges {
             assert!(!g.source.is_empty() && g.mean_m3s > 0.0, "{g:?}");
-            assert!(named(&g.river).is_some(), "{}: no outlet bar", g.river);
+            assert!(
+                named(&g.river).is_some() || rim_tributaries.contains(&g.river.as_str()),
+                "{}: no outlet bar",
+                g.river
+            );
             check(
                 format!("{} gauge {}", g.river, g.gauge),
                 g.at,
@@ -2700,6 +2858,59 @@ mod tests {
         assert_eq!(slug("Paraná River"), "parana-river");
     }
 
+    /// M5 Task 5, Step 3: a site's distance is to the reach, not only its end nodes.
+    #[test]
+    fn segment_km_measures_to_the_nearest_point_of_the_reach() {
+        let (a, b) = (dir(27.0, 68.0), dir(28.0, 68.0));
+        // Beside the middle of a meridian reach: 0.1 degrees of longitude east.
+        let beside = segment_km(dir(27.5, 68.1), a, b);
+        let expected = 0.1_f64.to_radians() * 27.5_f64.to_radians().cos() * EARTH_RADIUS_M / 1e3;
+        assert!((beside - expected).abs() < 0.05, "{beside} vs {expected}");
+        // Past the reach's end: the distance to that end.
+        let past = segment_km(dir(28.5, 68.0), a, b);
+        assert!((past - km_between(dir(28.5, 68.0), b)).abs() < 1e-9);
+        // A zero-length reach is a point.
+        assert!((segment_km(dir(27.5, 68.0), a, a) - km_between(dir(27.5, 68.0), a)).abs() < 1e-9);
+        assert_eq!(SLICE_STOPS, &[("2260 BCE", 4285.0), ("2610 BCE", 4635.0)]);
+    }
+
+    /// M5 Task 1a: the Indus has 2x targets at its upstream gauges against natural flows, and a
+    /// gauge marked as a bar is labelled as one.
+    #[test]
+    fn the_indus_gauges_have_twofold_targets() {
+        let spec = CheckSpec::standard();
+        let targets: Vec<_> = spec
+            .gauges
+            .iter()
+            .filter(|g| g.ratio_limit == Some(INDUS_GAUGE_RATIO) && g.river != "Nile")
+            .collect();
+        let names: Vec<_> = targets.iter().map(|g| g.gauge.as_str()).collect();
+        assert_eq!(
+            names,
+            ["Besham Qila", "Tarbela", "Mangla", "Marala", "Nowshera"]
+        );
+        for g in &targets {
+            assert!(g.source.contains("doi:") || g.source.contains("World Bank"));
+        }
+        let besham = targets[0];
+        assert!(!discharge_row(besham, Some(2.0 * besham.mean_m3s)).0);
+        assert!(discharge_row(besham, Some(2.0 * besham.mean_m3s + 1.0)).0);
+        assert!(!discharge_row(besham, Some(besham.mean_m3s / 2.0)).0);
+        assert!(discharge_row(besham, Some(besham.mean_m3s / 2.0 - 1.0)).0);
+        let (_, line) = discharge_row(besham, Some(2405.0));
+        assert!(line.contains("[target within 2×]"), "{line}");
+        let bar = DischargeGauge {
+            bar: true,
+            ..besham.clone()
+        };
+        let (_, line) = discharge_row(&bar, Some(2405.0));
+        assert!(line.contains("[bar within 2×]"), "{line}");
+        assert!(spec.gauges.iter().all(|g| !g.bar));
+        assert_eq!(spec.gauges.len(), 24);
+        let kotri = spec.gauges.last().unwrap();
+        assert!(kotri.gauge.starts_with("Kotri") && !kotri.bar && kotri.ratio_limit.is_none());
+    }
+
     #[test]
     fn the_discharge_table_flags_ratios_outside_three() {
         let g = DischargeGauge {
@@ -2708,6 +2919,7 @@ mod tests {
             at: (1.0, 2.0),
             mean_m3s: 900.0,
             ratio_limit: None,
+            bar: false,
             source: "s".into(),
         };
         let spec = CheckSpec::standard();
