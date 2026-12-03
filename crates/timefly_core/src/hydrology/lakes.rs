@@ -78,7 +78,9 @@
 //!       (C_g − C_{g−1}) × (e_{g+1} − e_g) (0 when that step is 0; e_{last+1} = spill),
 //!       evaporation = Q_in, outflow = 0; sinks = nodes with e ≤ e_g; footprint = sinks minus
 //!       ice; no lake if the footprint is empty, or if level − min e < MIN_LAKE_DEPTH_M and
-//!       Q_in < RIVER_MIN_DISCHARGE_M3S (a playa).
+//!       Q_in < RIVER_MIN_DISCHARGE_M3S (a playa). Data lakes, no mapped node and fewer than
+//!       UNMAPPED_LAKE_MIN_NODES footprint nodes: no lake, and the lowest node (ties: the lowest
+//!       id) is the only sink (a pit in the lattice: a ridge node or a gorge it cannot see).
 //! Routing inside a basin, always local: sources are, for a basin that passes water on (Open,
 //!   Data lake with outflow, an Open table lake, a flat, no lake), its footprint plus its exit (a
 //!   lake with outflow adds the exit to its footprint unless ice); for any other basin
@@ -101,7 +103,7 @@ use std::collections::VecDeque;
 use super::params::{
     DATA_LAKE_FLAT_MAX_OUTLETS, DATA_LAKE_FLAT_MIN_NODES, DATA_LAKE_FLAT_TOL_M,
     DATA_LAKE_MAX_BALANCE, DATA_LAKE_MIN_BALANCE, DATA_LAKE_MIN_NODES, MIN_LAKE_DEPTH_M,
-    OPEN_LAKE_MAP_TOL_M, RIVER_MIN_DISCHARGE_M3S,
+    OPEN_LAKE_MAP_TOL_M, RIVER_MIN_DISCHARGE_M3S, UNMAPPED_LAKE_MIN_NODES,
 };
 use super::today::Today;
 use super::{HydroGraph, MappedLake, NO_BASIN, RECEIVER_EXIT, RECEIVER_NONE, Routed};
@@ -1152,12 +1154,23 @@ impl Accumulation {
                         }),
                     }
                 }
-                (_, _) => {
+                (_, main) => {
                     let sinks: Vec<bool> = e.iter().map(|&x| x <= bal.wet_through_m).collect();
                     let footprint: Vec<bool> = (0..m).map(|k| sinks[k] && !iced[k]).collect();
+                    // Today's terrain and no mapped lake: a closed basin of a few nodes is a
+                    // pit in the lattice, and ends at its lowest node, a dry sink, as at the
+                    // present.
+                    let pit = data_lakes
+                        && main.is_none()
+                        && footprint.iter().filter(|&&f| f).count() < UNMAPPED_LAKE_MIN_NODES;
+                    let sinks = if pit {
+                        (0..m).map(|k| k == kmin).collect()
+                    } else {
+                        sinks
+                    };
                     let playa =
                         bal.level_m - e_min < MIN_LAKE_DEPTH_M && q_in < RIVER_MIN_DISCHARGE_M3S;
-                    let lake = (!playa && footprint.contains(&true)).then(|| {
+                    let lake = (!playa && !pit && footprint.contains(&true)).then(|| {
                         let lake =
                             make_lake(LakeKind::Terminal, bal.level_m, q_in, 0.0, &footprint);
                         (lake, footprint)
@@ -2652,6 +2665,53 @@ mod tests {
         let (_, acc) = valley(20.0, true, &[]);
         assert_eq!(acc.lakes, reference.lakes);
         assert_eq!(acc.lake_nodes, reference.lake_nodes);
+    }
+
+    #[test]
+    fn an_unmapped_pit_of_one_node_dries_on_todays_terrain() {
+        // A 5 x 8 slope to the sea at 10 km with one node at (2, 3) sunk 60 m below its lowest
+        // neighbour: a ridge node or a gorge the lattice cannot see.
+        let g = GridGraph {
+            rows: 5,
+            cols: 8,
+            spacing_m: 10_000.0,
+        };
+        let pit = g.node(2, 3);
+        let elevation: Vec<f32> = (0..g.len())
+            .map(|i| match g.row_col(i) {
+                (_, 0) => -10.0,
+                (2, 3) => 10.0,
+                (r, c) => 10.0 * c as f32 + 50.0 + 20.0 * (r as f32 - 2.0).abs(),
+            })
+            .collect();
+        let pass = |data_lakes: bool| {
+            let mut r = route(&g, elevation.clone());
+            assert_eq!(r.basins.len(), 1);
+            assert_eq!(r.basins[0].nodes, vec![pit]);
+            let (acc, _, _) = accumulate_with(
+                &g,
+                &mut r,
+                |_| 1.0,
+                |_| 1000.0,
+                |_| false,
+                data_lakes,
+                4,
+                &[],
+                &[],
+            );
+            (r, acc)
+        };
+        // By the balance alone (a reference era) it is a terminal lake.
+        let (_, reference) = pass(false);
+        assert_eq!(reference.lakes.len(), 1);
+        assert_eq!(reference.lakes[0].kind, LakeKind::Terminal);
+        // On today's terrain with no lake on the map: no lake, and the pit is a dry sink that
+        // keeps its water.
+        let (r, acc) = pass(true);
+        assert!(acc.lakes.is_empty(), "{:?}", acc.lakes);
+        assert!(acc.lake_nodes.is_empty());
+        assert_eq!(receiver_of(&g, &r, pit), None);
+        assert!(acc.q[pit as usize] > 1.0, "{}", acc.q[pit as usize]);
     }
 
     /// A 6 x 24 grid at 10 km: ocean in column 0; a river along rows 2..=3 rising 8 m per column

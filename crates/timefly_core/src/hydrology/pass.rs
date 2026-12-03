@@ -2250,7 +2250,9 @@ mod tests {
                 Down::Ice(j) => assert!(s.is_ice(j)),
                 Down::Sink(j) => {
                     if j == n.node {
-                        assert_eq!(h.age.0, 0.0, "closed-basin sink");
+                        // At the present, or a lattice pit on today's terrain
+                        // (`UNMAPPED_LAKE_MIN_NODES`).
+                        assert!(h.age.0 == 0.0 || s.world.data_lakes, "closed-basin sink");
                     } else {
                         assert!(h.lattice.neighbours(n.node).contains(&Some(j)));
                         assert!(rivers.index_of(j).is_none(), "dry reach {j}");
@@ -3714,8 +3716,16 @@ mod tests {
         let nodes = plain.nodes();
         let end = *nodes.last().unwrap();
         for age in [PAST, YearsBp(21_000.0)] {
+            // On today's terrain the map holds no lake there, and the pit is too small to be a
+            // lake by the balance (`UNMAPPED_LAKE_MIN_NODES`): its end is dry.
             let h = plain.pass(age, true);
-            // The fixture makes the hazard: a lake at the course's end.
+            assert_eq!(h.lake_of(end), None, "{:?}", h.lakes);
+        }
+        // With a lake on the map at the course's end (at the pit's own level), the fixture makes
+        // the hazard: a lake at the course's end.
+        plain.lake = Some((8.5, 41.5));
+        for age in [PAST, YearsBp(21_000.0)] {
+            let h = plain.pass(age, true);
             let lake = h.lake_of(end).map(|l| &h.lakes[l as usize]);
             assert!(lake.is_some(), "no lake at the course's end: {:?}", h.lakes);
             for (k, l) in h.lakes.iter().enumerate() {
@@ -4133,9 +4143,9 @@ mod tests {
         #![proptest_config(proptest::prelude::ProptestConfig::with_cases(16))]
 
         /// Whatever the islands, the era and the lattice, every chain ends where a river may
-        /// (a closed-basin sink only at the present day), reaches carry flow over connected area,
-        /// beds never rise downstream, nothing flows or stands on ice, and the pass is the
-        /// same in any steps and sampled in any blocks.
+        /// (a closed-basin sink only at the present day or at a pit on today's terrain), reaches
+        /// carry flow over connected area, beds never rise downstream, nothing flows or stands
+        /// on ice, and the pass is the same in any steps and sampled in any blocks.
         #[test]
         fn any_world_passes_the_universal_checks(
             world in any_world(),
