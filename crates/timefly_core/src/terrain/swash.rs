@@ -4,7 +4,7 @@
 //! the strip it floods ([`swash_crest_m`]) and the shell's tests can check the shader's
 //! constants against them.
 
-use super::blended_water;
+use super::{blended_height_m, blended_water};
 use crate::hydrology::params::RIBBON_NONE_M;
 use crate::worldgen::grid::RegionGrid;
 
@@ -60,15 +60,23 @@ fn texel_step_m(grid: &RegionGrid, x: f64, z: f64) -> f64 {
 }
 
 /// The floor's elevation gradient under standing water (uphill, rise over run) at local
-/// `(x, z)`: minus the gradient of the water's thickness, by a central difference over one
-/// texel of the dominant field (`floor_gradient` in `water.wesl`).
+/// `(x, z)`: the gradient of the ground ([`blended_height_m`], which is `level − thickness`
+/// wherever [`blended_water`] is read), by a central difference over one texel of the dominant
+/// field (`floor_gradient` in `water.wesl`).
+///
+/// Not minus the gradient of the thickness: the level is flat only over cells with a wet tap.
+/// Over a cell whose taps are all dry it is the ground less `NO_WATER_DROP_M`, so the
+/// thickness drops by 64 m at that cell's edge, and a difference across it read a slope of
+/// about 0.1 over the whole texel beside it. On a gentle shore that set the swash to its cap
+/// and the foam band to its full 4 m of water, in strips a texel wide with straight edges along
+/// the texel rows (bug shots of the Hudson at 2,000 years ago, 2026-12-03).
 pub fn floor_gradient(grid: &RegionGrid, x: f64, z: f64) -> [f32; 2] {
     let e = texel_step_m(grid, x, z);
-    let t = |px: f64, pz: f64| blended_water(grid, px, pz).thickness_m;
-    let dx = t(x + e, z) - t(x - e, z);
-    let dz = t(x, z + e) - t(x, z - e);
+    let h = |px: f64, pz: f64| blended_height_m(grid, px, pz);
+    let dx = h(x + e, z) - h(x - e, z);
+    let dz = h(x, z + e) - h(x, z - e);
     let two_e = (2.0 * e) as f32;
-    [-dx / two_e, -dz / two_e]
+    [dx / two_e, dz / two_e]
 }
 
 /// The water's thickness (m) over the ground at local `(x, z)` at the top of the swash: the
