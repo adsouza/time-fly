@@ -67,6 +67,15 @@ impl Ground {
             None
         }
     }
+
+    /// The top of the raised platform a site here builds (the flood margin), for farmers on
+    /// ground under the margin by at most [`MAX_PLATFORM_M`]; `None` for anyone else or on ground
+    /// above it.
+    pub fn platform_top_m(&self, farming: bool) -> Option<f32> {
+        let margin = self.flood_margin_m?;
+        (farming && self.height_m < margin && margin - self.height_m <= MAX_PLATFORM_M)
+            .then_some(margin)
+    }
 }
 
 /// Whether region-local `(x, z)` lies under drawn water, and the water's level there.
@@ -259,6 +268,10 @@ pub fn decide_cell(
     let (ground, wet) = ground_at(inputs, cell.dir, x, z);
     d.ground = Some(ground);
     d.refusal = ground.refusal(wet, true);
+    let platform_top_m = ground.platform_top_m(farms);
+    if d.refusal == Some(Refusal::Flood) && platform_top_m.is_some() {
+        d.refusal = None;
+    }
     if d.refusal.is_some() {
         return d;
     }
@@ -295,6 +308,7 @@ pub fn decide_cell(
         buildings,
         city: false,
         farming: farms,
+        platform_top_m,
     });
     d
 }
@@ -359,6 +373,8 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         buildings,
         city: s.city(),
         farming: true,
+        // The record places it; generated villages alone raise platforms (owner ruling).
+        platform_top_m: None,
     }
 }
 

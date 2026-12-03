@@ -21,7 +21,7 @@
 //!   block tier's two options for [`FAR_SITES`] villages within 12 km: `far-merged` (one merged
 //!   mesh per site) and `far-instanced` (one unit box, instanced).
 //! - `kit` (M5 Task 12): the shipped Indus kit as the game draws it ([`spawn_tile`]): a Town
-//!   of [`TOWN_BUILDINGS`] courtyard houses, two villages, a camp and [`FAR_KIT_SITES`] villages
+//!   of [`TOWN_BUILDINGS`] courtyard houses, two villages on 2 m platforms (R23), a camp and [`FAR_KIT_SITES`] villages
 //!   out to 12 km, every form of the kit in view, its blocks beyond 600 m. It fails when the
 //!   settlements add more than [`WEB_SETTLEMENT_DRAWS`] draws (the plan's web budget).
 //! - `no-prepass` drops the camera's depth prepass, to count a settlement material that opts
@@ -489,7 +489,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
     use timefly::settlement::SettlementAssets;
     use timefly::settlement::kits::shipped_kits;
     use timefly::settlement::material::settlement_material;
-    use timefly::settlement::meshes::{block_mesh, form_meshes};
+    use timefly::settlement::meshes::{block_mesh, form_meshes, platform_mesh};
     use timefly::settlement::pools::spawn_tile;
     use timefly::settlement::textures::kit_texture_arrays;
     use timefly::settlement::tiles::{PlacedBuilding, TileLayout};
@@ -511,6 +511,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         form_meshes().into_iter().map(|m| meshes.add(m)).collect()
     };
     let block = world.resource_mut::<Assets<Mesh>>().add(block_mesh());
+    let platform = world.resource_mut::<Assets<Mesh>>().add(platform_mesh());
     let materials = {
         let mut m =
             world.resource_mut::<Assets<timefly::settlement::material::SettlementMaterial>>();
@@ -523,6 +524,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
     let assets = SettlementAssets {
         forms: forms.clone(),
         block,
+        platform,
         materials,
     };
     let site = |tier: Tier, seed: u32, buildings: u32| Site {
@@ -534,6 +536,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
         buildings,
         city: false,
         farming: false,
+        platform_top_m: None,
     };
     // (site, centre (x, z)): the town south of the camera, villages either side, a camp near,
     // and villages ahead out to 12 km.
@@ -554,15 +557,18 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
     }
     let mut placed = TileLayout::default();
     for (s, [cx, cz]) in sites {
+        // The two near villages stand on platforms 2 m high (R23), so the count includes them.
+        let raised = s.tier == Tier::Village && cz == -350.0;
         for mut b in layout(&s).buildings {
             b.footprint.centre[0] += cx;
             b.footprint.centre[1] += cz;
             let seed = (placed.buildings.len() as u32).wrapping_mul(2_654_435_761);
             placed.buildings.push(PlacedBuilding {
                 building: b,
-                ground_m: 0.0,
+                ground_m: if raised { 2.0 } else { 0.0 },
                 seed,
                 kit: s.kit,
+                platform_base_m: raised.then_some(-0.3),
             });
         }
     }

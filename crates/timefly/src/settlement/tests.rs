@@ -317,3 +317,63 @@ fn a_stale_result_is_dropped() {
     let tiles = app.world().resource::<SettlementTiles>();
     assert!(tiles.shown().any(|(k, _)| *k == key));
 }
+
+/// A raised building stands on its platform: the platform's mesh and collider run from the
+/// platform's base up to the building's, a margin wider than the footprint, and a building on
+/// the ground has neither.
+#[test]
+fn raised_buildings_stand_on_their_platforms() {
+    use timefly_core::flight::obstacles::Obstacle;
+    use timefly_core::settlement::{Building, KitId, OrientedRect};
+
+    use super::meshes::building_transform;
+    use super::pools::platform_transform;
+    use super::tiles::{PLATFORM_MARGIN_M, PlacedBuilding};
+
+    let building = Building {
+        footprint: OrientedRect {
+            centre: [30.0, -40.0],
+            half: [5.0, 4.0],
+            yaw: 0.3,
+        },
+        height_m: 6.0,
+        form: timefly_core::settlement::layout::FORM_HOUSE,
+        material: timefly_core::settlement::MaterialId(0),
+    };
+    let raised = PlacedBuilding {
+        building,
+        ground_m: 65.0,
+        seed: 7,
+        kit: KitId(0),
+        platform_base_m: Some(62.5),
+    };
+    let world = building_transform(&building, raised.ground_m)
+        * platform_transform(&raised).expect("a platform");
+    let lo = world.transform_point(Vec3::new(-0.5, 0.0, -0.5));
+    let hi = world.transform_point(Vec3::new(0.5, 1.0, 0.5));
+    assert!(
+        (lo.y - 62.5).abs() < 1e-4 && (hi.y - 65.0).abs() < 1e-4,
+        "{lo} {hi}"
+    );
+    let width = (world.transform_point(Vec3::X) - world.transform_point(Vec3::ZERO)).length();
+    assert!(
+        (width - (10.0 + 2.0 * PLATFORM_MARGIN_M as f32)).abs() < 1e-4,
+        "{width}"
+    );
+    let obstacles: Vec<Obstacle> = raised.obstacles().collect();
+    assert_eq!(obstacles.len(), 2);
+    let Obstacle::OrientedBox {
+        centre_m, half_m, ..
+    } = obstacles[1]
+    else {
+        panic!("{obstacles:?}");
+    };
+    assert!((centre_m.y - 63.75).abs() < 1e-4 && (half_m.y - 1.25).abs() < 1e-4);
+    assert!((half_m.x - (5.0 + PLATFORM_MARGIN_M as f32)).abs() < 1e-4);
+    let ground = PlacedBuilding {
+        platform_base_m: None,
+        ..raised
+    };
+    assert!(platform_transform(&ground).is_none());
+    assert_eq!(ground.obstacles().count(), 1);
+}

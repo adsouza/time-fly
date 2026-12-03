@@ -7,7 +7,8 @@
 //! - **Lattice sites** ([`sites`]): an era-frame cube-face lattice of [`SITE_CELL_M`] cells with
 //!   its own salt, the plants' face mapping. A cell holds a site where people lived (the arrival
 //!   table), on dry, ice-free ground no steeper than [`MAX_SITE_SLOPE`] and above the flood
-//!   margin, clear of documented sites, with probability and tier from the population density.
+//!   margin (a farming site up to [`MAX_PLATFORM_M`] below it stands on a raised platform),
+//!   clear of documented sites, with probability and tier from the population density.
 //!   Before farming there are only camps.
 //! - **Layouts** ([`layout`]): a pure function of the site, in the site's own tangent frame, so
 //!   overlapping regions agree on every footprint.
@@ -111,6 +112,10 @@ pub struct Site {
     pub city: bool,
     /// Whether people here farm (fields go round it).
     pub farming: bool,
+    /// The top (m, the grid's heights) of the raised platform its buildings stand on: the flood
+    /// margin, where the ground lies under it within the flood reach ([`MAX_PLATFORM_M`]);
+    /// `None` on ground above it.
+    pub platform_top_m: Option<f32>,
 }
 
 /// What site placement reads. Every input is global, apart from the grid's heights, water and
