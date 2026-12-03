@@ -43,7 +43,8 @@
 //!   Sub-point k (0 < k < K): the 13 samples at offsets ±C across the great circle between the
 //!   relaxed ends. Follow the interior minimum nearest the last raw offset (|j| ≤ 5, strictly
 //!   lower than samples j ± 1). Ties prefer the lower floor, then the right bank (negative).
-//!   Start on the chord and return to it where no interior minimum exists.
+//!   Start on the chord; where no interior minimum exists, hold the previous raw offset
+//!   (2026-12-03: returning to the chord there jumped the course sideways and back).
 //! Wobble (a plain, 2026-11-29): a segment that may reroute (below; so neither end is on one of
 //!   today's courses) whose corridor holds no interior minimum at any sub-point takes the raw
 //!   offsets a·sin(πt)·Σ w_i sin(2π·len·t / λ_i + φ_i) / Σ w_i instead, a =
@@ -58,6 +59,20 @@
 //!   On a plain or a slope the minimum lies at the search's edge, and taking it sent each
 //!   segment sideways out of its pinned node and back (hairpins); a real valley is an
 //!   interior minimum.
+//! Unresolved floor (2026-12-03): where the lattice behind floor_at is coarser than C (a deep
+//!   era read from the PaleoDEM: about 28 km between nodes, C about 20 km on the 51 km lattice),
+//!   floor_at is bilinear across the corridor and its interior minima are creases between cells.
+//!   The corridor is not searched: every segment takes 0 offsets, so one that may reroute
+//!   wobbles (above) instead of running ruler-straight with a kink at each crease (the owner's
+//!   Arctic shots at 66 Ma). The caller passes the floor's spacing
+//!   ([`RiverBuilder::with_floor_spacing_m`]); [`relaxed_centreline`] assumes a resolved floor.
+//! Sidestep (2026-12-03): after the wobble and the taper, the raw offsets (ends 0) are limited
+//!   so neighbouring sub-points differ by at most MAX_SIDESTEP_PER_M × the chord step: forward
+//!   from the start, then backward from the end. A course never runs more across its chord
+//!   than along it. On a plain whose interior minima are a fraction of a metre deep they come
+//!   and go along the chord, and the course jumped up to 2C sideways within one sub-point and
+//!   back: square loops, parallel channels and right-angled notches (the Gulf of Tonkin shots
+//!   at 1 Ma, C = 20 km on the 51 km lattice).
 //! Reroute (a deep cut): a segment that is not joining and has neither end on one of today's
 //!   courses, whose corridor course (above) stands more than REROUTE_CUT_M over its pass bed B
 //!   (lerped between its ends' beds by the sub-point's t) at some interior sub-point, searches
@@ -190,6 +205,14 @@ fn valley_half_width_m(w: f64, texel_m: f64) -> f64 {
 /// The relaxation corridor's half-width `C` on a lattice.
 fn corridor_m(lattice: &CubeLattice) -> f64 {
     CORRIDOR_FRACTION * lattice.mean_spacing_m()
+}
+
+/// Whether a floor whose lattice nodes lie `floor_spacing_m` apart resolves valleys within the
+/// corridor: its spacing is at most `C`. A coarser floor (a deep era's PaleoDEM, about 28 km
+/// between nodes against a 20 km corridor) is bilinear across the corridor, so its only
+/// interior minima are the creases between its cells and rounding.
+pub fn floor_resolves_corridor(lattice: &CubeLattice, floor_spacing_m: f64) -> bool {
+    floor_spacing_m <= corridor_m(lattice)
 }
 
 /// How far a segment's centreline and valley can reach from its coarse arc: the valley (texels
@@ -403,8 +426,9 @@ pub fn relax_node(lattice: &CubeLattice, node: u32, floor_at: &impl Fn(RenderDir
 
 /// The raw corridor offset at chord point `c`: the interior minimum nearest the previous
 /// offset. Ties prefer the lower floor, then the negative side. A minimum must lie
-/// strictly below both neighbours. Returns its offset or `None` when there is none (the course takes 0
-/// there; a segment with none at any sub-point lies on a plain and wobbles, [`wobble_offsets`]).
+/// strictly below both neighbours. Returns its offset or `None` when there is none (the course
+/// holds its previous offset there; a segment with none at any sub-point lies on a plain and
+/// wobbles, [`wobble_offsets`]).
 fn raw_offset(
     c: DVec3,
     normal: DVec3,
@@ -490,6 +514,34 @@ fn taper(raw: &mut [f64], start_pinned: bool, end_pinned: bool) {
             *r *= w;
         }
     }
+}
+
+/// The most a course's raw offset may change between neighbouring sub-points, per metre of
+/// chord between them (module docs, Sidestep): 1, so a course never runs more across its chord
+/// than along it.
+const MAX_SIDESTEP_PER_M: f64 = 1.0;
+
+/// Limits the raw offsets `0..=K` (ends 0) so neighbours differ by at most `max_step` (module
+/// docs, Sidestep): forward from the start, each offset is held within `max_step` of the one
+/// before, then backward from the end within `max_step` of the one after. The backward pass
+/// keeps every forward bound, so no step exceeds `max_step` (up to rounding) and the ends stay 0.
+fn limit_sidesteps(raw: &mut [f64], max_step: f64) {
+    let k_max = raw.len() - 1;
+    for k in 1..=k_max {
+        let previous = raw[k - 1];
+        raw[k] = raw[k].clamp(previous - max_step, previous + max_step);
+    }
+    raw[k_max] = 0.0;
+    for k in (1..k_max).rev() {
+        let next = raw[k + 1];
+        raw[k] = raw[k].clamp(next - max_step, next + max_step);
+    }
+}
+
+/// The largest raw offset change between neighbouring sub-points of a chord from `p0` to `p1`
+/// split in `k_max` steps ([`MAX_SIDESTEP_PER_M`]).
+fn max_sidestep_m(p0: DVec3, p1: DVec3, k_max: u32) -> f64 {
+    MAX_SIDESTEP_PER_M * angle(p0, p1) * EARTH_RADIUS_M / f64::from(k_max.max(1))
 }
 
 /// The relaxed points `0..=K` from the raw offsets (ends 0): smoothed [1, 2, 1] / 4.
@@ -588,12 +640,13 @@ fn corridor_points(
         let c = chord_point(p0, p1, t_of(k as u32, k_max));
         let found = raw_offset(c, normal, corridor, raw[k - 1], floor_at);
         has_valley |= found.is_some();
-        raw[k] = found.unwrap_or(0.0);
+        raw[k] = found.unwrap_or(raw[k - 1]);
     }
     if !has_valley && may_reroute(hydro, n) {
         raw = wobble_offsets(n.node, len, k_max);
     }
     taper(&mut raw, p0 == c0, p1 == c1);
+    limit_sidesteps(&mut raw, max_sidestep_m(p0, p1, k_max));
     smoothed_points(p0, p1, normal, &raw)
 }
 
@@ -832,6 +885,9 @@ pub struct RiverBuilder<'a> {
     basis: FrameBasis,
     subpoint_m: f64,
     corridor: f64,
+    /// Whether `floor_at` resolves valleys within the corridor ([`floor_resolves_corridor`]);
+    /// where it does not, no segment searches its corridor (module docs, Unresolved floor).
+    search_corridor: bool,
     segs: Vec<Seg>,
     /// Lattice nodes to relax, ascending, with their relaxed directions once done.
     relaxed: Vec<(u32, DVec3)>,
@@ -1041,6 +1097,7 @@ impl<'a> RiverBuilder<'a> {
             basis,
             subpoint_m,
             corridor,
+            search_corridor: true,
             segs,
             relaxed,
             reach: reach_segs,
@@ -1049,6 +1106,16 @@ impl<'a> RiverBuilder<'a> {
             out: Vec::new(),
             units: 0,
         }
+    }
+
+    /// Tells the builder how far apart the nodes of the lattice behind `floor_at` lie
+    /// (`floor_spacing_m`, metres; without it the floor resolves every valley). On a floor
+    /// coarser than the corridor ([`floor_resolves_corridor`]) no segment searches its corridor:
+    /// every one takes the plain rule (module docs, Unresolved floor). Every region of an era
+    /// passes the same spacing, so they agree.
+    pub fn with_floor_spacing_m(mut self, floor_spacing_m: f64) -> Self {
+        self.search_corridor = floor_resolves_corridor(&self.hydro.lattice, floor_spacing_m);
+        self
     }
 
     /// Work units done so far by [`step`](Self::step): a progress measure, and what a caller
@@ -1190,12 +1257,12 @@ impl<'a> RiverBuilder<'a> {
             if k == 0 {
                 self.segs[s].raw = vec![0.0; k_max as usize + 1];
                 self.segs[s].valley = false;
-            } else if k < k_max {
+            } else if k < k_max && self.search_corridor {
                 let c = chord_point(p0, p1, t_of(k, k_max));
                 let previous = self.segs[s].raw[k as usize - 1];
                 let found = raw_offset(c, normal, self.corridor, previous, floor_at);
                 self.segs[s].valley |= found.is_some();
-                self.segs[s].raw[k as usize] = found.unwrap_or(0.0);
+                self.segs[s].raw[k as usize] = found.unwrap_or(previous);
             }
             if k + 1 < k_max {
                 return (CorridorNext::More, 0);
@@ -1208,6 +1275,7 @@ impl<'a> RiverBuilder<'a> {
                 self.segs[s].raw = wobble_offsets(seg.start, len, k_max);
             }
             taper(&mut self.segs[s].raw, p0 == c0, p1 == c1);
+            limit_sidesteps(&mut self.segs[s].raw, max_sidestep_m(p0, p1, k_max));
             (smoothed_points(p0, p1, normal, &self.segs[s].raw), 0)
         };
         let mut points = points;
@@ -2490,6 +2558,114 @@ mod tests {
         assert!(same > 300, "{same} sub-points compared");
     }
 
+    /// 2026-12-03 (the Gulf of Tonkin shots at 1 Ma): a valley 3 km beside a segment's chord
+    /// that has an interior minimum only on alternate 1.5 km stretches, with ground level across
+    /// the corridor between them (no minimum). Returning to the chord wherever the minimum
+    /// vanished jumped the course 3 km sideways and back every stretch (square loops). Held,
+    /// and limited to a metre across per metre along, the course enters the valley at 45° and
+    /// stays in it.
+    #[test]
+    fn a_valley_that_comes_and_goes_keeps_the_course() {
+        let lat = CubeLattice { n: 900 };
+        let at = |col: u32| lat.node(CubeFace::PosX, col, 450);
+        let row_north = north_m(lat.dir(at(450)).0);
+        let cols: Vec<u32> = (440..=460).collect();
+        let hydro = river_hydro(
+            lat,
+            &[RiverChain {
+                nodes: cols.iter().map(|&c| at(c)).collect(),
+                q: vec![100.0; cols.len()],
+                bed: cols
+                    .iter()
+                    .map(|&c| (500.0 - 1e-3 * along_m(lat.dir(at(c)).0)) as f32)
+                    .collect(),
+                end: Down::Ocean(at(461)),
+            }],
+            vec![],
+        );
+        let axis = row_north + 3000.0;
+        let floor = move |d: RenderDir| {
+            let (a, n) = (along_m(d.0), north_m(d.0) - axis);
+            let across = if a.rem_euclid(3000.0) < 1500.0 {
+                0.05 * n.abs()
+            } else {
+                100.0
+            };
+            400.0 - 1e-3 * a + across
+        };
+        let (mut longest, mut old_longest, mut in_valley, mut points) = (0.0f64, 0.0f64, 0, 0);
+        for (river, n) in hydro.rivers.nodes().iter().enumerate() {
+            let (c0, c1) = (
+                lat.dir(n.node).0,
+                lat.dir(end_node(n, hydro.rivers.nodes())).0,
+            );
+            let normal = chord_normal(c0, c1, c0, c1);
+            let pts = corridor_points(&hydro, river as u32, (c0, c1, normal), SUBPOINT_M, &floor);
+            for w in pts.windows(2) {
+                longest = longest.max(metres_between(w[0], w[1]));
+            }
+            // Away from the pinned ends, the course runs in the valley.
+            let inner = &pts[pts.len() / 3..pts.len() * 2 / 3];
+            points += inner.len();
+            in_valley += inner
+                .iter()
+                .filter(|p| (north_m(**p) - axis).abs() < 300.0)
+                .count();
+            // The old rule: the nearest minimum, else back to the chord, unlimited.
+            let k_max = (pts.len() - 1) as u32;
+            let mut raw = vec![0.0; k_max as usize + 1];
+            for k in 1..k_max as usize {
+                let c = chord_point(c0, c1, t_of(k as u32, k_max));
+                raw[k] = raw_offset(c, normal, corridor_m(&lat), raw[k - 1], &floor).unwrap_or(0.0);
+            }
+            taper(&mut raw, true, true);
+            for w in smoothed_points(c0, c1, normal, &raw).windows(2) {
+                old_longest = old_longest.max(metres_between(w[0], w[1]));
+            }
+        }
+        assert!(
+            old_longest > 2.5 * SUBPOINT_M,
+            "the old rule's longest leg {old_longest:.0} m"
+        );
+        assert!(longest < 1.5 * SUBPOINT_M, "longest leg {longest:.0} m");
+        assert!(
+            in_valley * 10 > points * 9,
+            "{in_valley} of {points} middle points in the valley"
+        );
+    }
+
+    #[test]
+    fn sidesteps_are_limited_both_ways_and_keep_the_ends() {
+        let mut raw = vec![0.0, 900.0, 3000.0, 3000.0, -2000.0, -2000.0, 0.0];
+        limit_sidesteps(&mut raw, 1000.0);
+        assert_eq!(raw, vec![0.0, 900.0, 1900.0, 2900.0, 1900.0, 900.0, 0.0]);
+        let mut raw = vec![0.0, 0.0, 0.0, 0.0, 5000.0, 0.0];
+        limit_sidesteps(&mut raw, 1000.0);
+        assert_eq!(raw, vec![0.0, 0.0, 0.0, 0.0, 1000.0, 0.0]);
+        // Within the bound nothing moves.
+        let mut raw = vec![0.0, 500.0, 900.0, 400.0, 0.0];
+        limit_sidesteps(&mut raw, 500.0);
+        assert_eq!(raw, vec![0.0, 500.0, 900.0, 400.0, 0.0]);
+    }
+
+    proptest! {
+        #[test]
+        fn limited_sidesteps_never_exceed_the_bound(
+            mut raw in prop::collection::vec(-20_000.0f64..20_000.0, 2..80),
+            step in 1.0f64..2_000.0,
+        ) {
+            let last = raw.len() - 1;
+            raw[0] = 0.0;
+            raw[last] = 0.0;
+            limit_sidesteps(&mut raw, step);
+            prop_assert_eq!(raw[0], 0.0);
+            prop_assert_eq!(raw[last], 0.0);
+            for w in raw.windows(2) {
+                prop_assert!((w[1] - w[0]).abs() <= step * (1.0 + 1e-9));
+            }
+        }
+    }
+
     #[test]
     fn alternating_floor_depths_keep_the_previous_channel() {
         let c = DVec3::X;
@@ -3740,6 +3916,8 @@ mod tests {
     /// 40 m a node; the continent's 250 m waves), where the path cuts less, so the hashes are
     /// re-pinned at that change and each fixture is checked to hold a rerouted segment. Re-pinned
     /// again on 2026-11-29: sources grow from their head discharge and plain courses wobble.
+    /// Re-pinned on 2026-12-03: a corridor course holds its offset where the valley's minimum
+    /// vanishes and limits its sidesteps (Sidestep).
     ///
     /// The hashes are bit-exact, and the floor, the pass and the refinement all call `libm`'s
     /// transcendentals (`sin`, `cos`, `asin`, `atan2`), whose last bits differ between macOS and
@@ -3783,7 +3961,7 @@ mod tests {
         if cfg!(target_os = "macos") {
             assert_eq!(
                 (tree_hash, pass_hash),
-                (0x4ce3_9ea2_687d_4b28, 0xbd51_655e_1b6b_5e18)
+                (0x7036_e488_d122_7ea8, 0x26e6_d909_af31_0297)
             );
         } else {
             assert_eq!(

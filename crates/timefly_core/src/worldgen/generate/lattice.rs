@@ -203,6 +203,11 @@ impl Lattice {
         }
     }
 
+    /// The distance between nodes at a face centre (m): `2R / n`.
+    pub(super) fn spacing_m(&self) -> f64 {
+        2.0 * EARTH_RADIUS_M / f64::from(self.n)
+    }
+
     /// Plans up to `budget` sample points of the square; returns how many it did. When the last
     /// point is done the face blocks are sized: between sample points the footprint can reach
     /// one point step further, in nodes as small as a cube corner's (under half a face-centre

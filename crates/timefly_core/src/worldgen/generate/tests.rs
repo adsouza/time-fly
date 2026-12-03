@@ -2513,11 +2513,14 @@ mod water {
 
     /// M5 Task 5: one region pinned at the 2260 BCE stop (4,285 game years), its era's pass run
     /// at that age over the continent: a change to its heights, surface, ecology, water, rivers
-    /// or boulders is a generator change to explain, not a data one.
+    /// or boulders is a generator change to explain, not a data one. Re-pinned on 2026-12-03:
+    /// a corridor course holds its offset where the valley's minimum vanishes and never runs
+    /// more across its chord than along it (`rivers`, Sidestep), and the apron's courses, whose
+    /// floor lattice is coarser than their corridor, no longer search it (Unresolved floor).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x7f2d_59d8_c987_dbeb;
+        const GOLDEN: u64 = 0xe3b8_a251_de30_e96a;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

@@ -382,13 +382,17 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let layer = self.layers[k];
         let Some(builder) = self.builders[k].as_mut() else {
             // The gather reads no terrain: one unit.
-            self.builders[k] = Some(RiverBuilder::new(
-                hydro,
-                &self.spec.frame(),
-                layer.size_m / 2.0,
-                layer.subpoint_m,
-                layer.min_q,
-            ));
+            let floor_spacing_m = self.lattices[layer.lattice].spacing_m();
+            self.builders[k] = Some(
+                RiverBuilder::new(
+                    hydro,
+                    &self.spec.frame(),
+                    layer.size_m / 2.0,
+                    layer.subpoint_m,
+                    layer.min_q,
+                )
+                .with_floor_spacing_m(floor_spacing_m),
+            );
             *budget -= 1;
             *used_any = true;
             return false;

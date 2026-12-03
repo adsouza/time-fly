@@ -2095,3 +2095,146 @@ fn the_indus_in_2260_bce_has_villages_above_the_floodplain() {
         if documented[i].name == "Mohenjo-daro"))
     );
 }
+
+/// The owner's Gulf of Tonkin bug shots (1 Ma, 2026-12-03): dumps the inner field's heights,
+/// water levels and river ribbons (`inner.f32`: per texel, row-major from the frame's
+/// (-150 km, -150 km), little-endian `[height, water level, ribbon]`), every river sub-point
+/// (`subpoints.csv`) and the pass's lattice nodes nearby (`nodes.csv`) into `DUMP_OUT`, for
+/// plotting. `DUMP_DIR=x,y,z` (a sidecar's region centre) or `DUMP_LAT` and `DUMP_LON` pick
+/// another region and `DUMP_AGE_MYR` another age; the default is the Gulf of Tonkin region at
+/// 1 Ma. The pass uses the zonal climate. Diagnosis only.
+#[test]
+#[ignore = "reads the real bake; diagnosis"]
+fn shot_rivers_dump() {
+    use std::io::Write;
+    use timefly_core::hydrology::HydroGraph;
+    use timefly_core::hydrology::climate::ZonalClimate;
+    use timefly_core::hydrology::{
+        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+    };
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::water::decode_river as decode_river_bits;
+    let out = PathBuf::from(std::env::var("DUMP_OUT").unwrap_or("/tmp/rivers-dump".into()));
+    fs::create_dir_all(&out).unwrap();
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
+    let age = env("DUMP_AGE_MYR").unwrap_or(1.0);
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview.clone()).unwrap();
+    let field0 = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let (lattice, mode) = hydro_lattice_for(&b.timeline, age, LatticeSizes::default());
+    let source = SnapshotSource::new(&field0, &tiles, &b.timeline, age, mode);
+    let table = climate_table();
+    let anomaly = snapshot_sea_level_anomaly_m(&b.timeline, age);
+    let zonal = ZonalClimate {
+        table: &table,
+        sea_level_anomaly_m: anomaly,
+    };
+    let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
+    while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    let h = prep.finish();
+    println!(
+        "lattice n {} spacing {:.1} km mode {mode:?} anomaly {anomaly}",
+        h.lattice.n,
+        h.lattice.mean_spacing_m() / 1000.0
+    );
+    let dir_env = std::env::var("DUMP_DIR").ok().map(|v| {
+        let c: Vec<f64> = v.split(',').map(|x| x.parse().unwrap()).collect();
+        RenderDir(bevy_math::DVec3::new(c[0], c[1], c[2]))
+    });
+    let centre = match (env("DUMP_LAT"), env("DUMP_LON")) {
+        _ if dir_env.is_some() => dir_env.unwrap(),
+        (Some(lat), Some(lon)) => geo_to_render(latlon_to_geo(lat, lon)),
+        _ => RenderDir(bevy_math::DVec3::new(
+            0.8826516642899062,
+            0.35338948225913824,
+            -0.30990629770121997,
+        )),
+    };
+    let frame = RegionFrame { center: centre };
+    let needed = field0.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+    for (r, c) in needed {
+        let path = tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"));
+        tiles
+            .insert(r, c, read_tfgrid(&fs::read(path).unwrap()).unwrap())
+            .unwrap();
+    }
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let spec = RegionSpec {
+        seed: 2132672514,
+        sea_level_anomaly_m: anomaly,
+        ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
+    };
+    let g = RegionGenerator::new(spec, &field, Some(&h));
+    let rivers = g.rivers(FieldKind::Inner).expect("a pass");
+    let nodes = h.rivers.nodes();
+    let mut sp = fs::File::create(out.join("subpoints.csv")).unwrap();
+    writeln!(sp, "river,k,x,z,coarse,bed,level,hw,depth,node,down").unwrap();
+    for p in rivers.subpoints() {
+        let Some((x, z)) = frame.dir_to_local(RenderDir(p.dir)) else {
+            continue;
+        };
+        let n = &nodes[p.river as usize];
+        writeln!(
+            sp,
+            "{},{},{x:.1},{z:.1},{:.2},{:.2},{:.2},{:.1},{:.2},{},\"{:?}\"",
+            p.river, p.k, p.coarse_m, p.bed_m, p.level_m, p.half_width_m, p.depth_m, n.node, n.down
+        )
+        .unwrap();
+    }
+    // Lattice nodes near the region, with their kind (ocean, lake, river).
+    let mut ln = fs::File::create(out.join("nodes.csv")).unwrap();
+    writeln!(ln, "node,x,z,ocean,lake,river").unwrap();
+    let river_of: std::collections::HashMap<u32, u32> = nodes
+        .iter()
+        .enumerate()
+        .map(|(i, n)| (n.node, i as u32))
+        .collect();
+    for v in 0..h.lattice.len() {
+        let d = h.lattice.dir(v);
+        if d.0.dot(centre.0) < 0.99 {
+            continue;
+        }
+        let Some((x, z)) = frame.dir_to_local(d) else {
+            continue;
+        };
+        if x.abs() > 250_000.0 || z.abs() > 250_000.0 {
+            continue;
+        }
+        writeln!(
+            ln,
+            "{v},{x:.0},{z:.0},{},{:?},{:?}",
+            h.is_ocean(v),
+            h.lake_of(v),
+            river_of.get(&v)
+        )
+        .unwrap();
+    }
+    let grid = g.finish();
+    let f = &grid.inner;
+    let n = f.res() as usize;
+    let (x0, z0) = f.local_of(0, 0);
+    let (x1, z1) = f.local_of(n as u32 - 1, n as u32 - 1);
+    println!("inner res {n} from ({x0}, {z0}) to ({x1}, {z1})");
+    let mut bytes = Vec::with_capacity(n * n * 12);
+    for i in 0..n * n {
+        let [ribbon, ..] = decode_river_bits(f.river()[i]);
+        bytes.extend_from_slice(&f.elevation_m()[i].to_le_bytes());
+        bytes.extend_from_slice(&f.water_level_m()[i].to_le_bytes());
+        bytes.extend_from_slice(&ribbon.to_le_bytes());
+    }
+    fs::write(out.join("inner.f32"), bytes).unwrap();
+}
