@@ -124,11 +124,16 @@ pub(super) fn lake_spread(hydro: &EraHydrology, dir: RenderDir, h_m: f64, texel_
         };
         lattice.node(f, c, r)
     };
-    // The lattice's local spacing (m) along u and v: between the nodes around the texel.
+    // The lattice's local spacing (m) along u and v: between the nodes around the texel. At a
+    // cube corner two of them can be one node (`texel_beyond`), so each is at least a quarter
+    // of the mean spacing (a cube lattice's steps vary far less than that).
     let (i0, j0) = (u.floor() as i64, v.floor() as i64);
     let corner = lattice.dir(node(i0, j0)).0;
-    let along_u = corner.angle_between(lattice.dir(node(i0 + 1, j0)).0) * EARTH_RADIUS_M;
-    let along_v = corner.angle_between(lattice.dir(node(i0, j0 + 1)).0) * EARTH_RADIUS_M;
+    let min_step_m = 0.25 * lattice.mean_spacing_m();
+    let along_u =
+        (corner.angle_between(lattice.dir(node(i0 + 1, j0)).0) * EARTH_RADIUS_M).max(min_step_m);
+    let along_v =
+        (corner.angle_between(lattice.dir(node(i0, j0 + 1)).0) * EARTH_RADIUS_M).max(min_step_m);
     let spread_m = LAKE_SPREAD_SPACINGS * lattice.mean_spacing_m();
     let reach_m = spread_m + LAKE_EDGE_TEXELS * texel_m;
     // A node's reach is the square [i − 1, i + 1] × [j − 1, j + 1]: nodes within this many
@@ -1000,6 +1005,46 @@ mod tests {
     /// of the four cells around it. Past the square's east side the water spreads over lower
     /// ground for `LAKE_SPREAD_SPACINGS` of a spacing, is dammed for `LAKE_EDGE_TEXELS` texels
     /// beyond, and stops there; ground above the level stays dry at any distance.
+    /// Near a cube corner two of the nodes around a texel can be one node: the local spacing
+    /// there must not be 0 (the bench's coarse lattices overflowed the search's bounds).
+    #[test]
+    fn a_lake_spreads_at_every_cube_corner() {
+        use crate::cube::{CubeFace, face_coords_dir};
+        use crate::hydrology::{CubeLattice, Lake};
+        use crate::worldgen::testkit::river_hydro;
+        let lattice = CubeLattice { n: 8 };
+        let last = lattice.n - 1;
+        for face in CubeFace::ALL {
+            for (c, r) in [(0, 0), (last, 0), (0, last), (last, last)] {
+                let lake = Lake {
+                    level_m: 100.0,
+                    spill_m: 100.0,
+                    kind: LakeKind::Open,
+                    inflow_m3s: 10.0,
+                    evaporation_m3s: 1.0,
+                    outflow_m3s: 9.0,
+                    area_km2: 100.0,
+                    exit: lattice.node(face, c, r),
+                    surplus_m3s: 0.0,
+                };
+                let hydro = river_hydro(lattice, &[], vec![lake])
+                    .with_lake_nodes(&[(lattice.node(face, c, r), 0)]);
+                // Texels on a grid over the corner's quarter of the face, the corner included.
+                for a in 0..=8 {
+                    for b in 0..=8 {
+                        let s = if c == 0 { -1.0 } else { 1.0 } * (1.0 - f64::from(a) * 0.01);
+                        let t = if r == 0 { -1.0 } else { 1.0 } * (1.0 - f64::from(b) * 0.01);
+                        let spread = lake_spread(&hydro, face_coords_dir(face, s, t), 0.0, 293.0);
+                        assert!(
+                            matches!(spread, Spread::Lake(_)),
+                            "{face:?} corner ({c}, {r}) at ({s}, {t})"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn a_lake_spreads_past_its_reach_then_is_dammed() {
         use crate::cube::{CubeFace, face_coords_dir};
