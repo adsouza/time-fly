@@ -943,3 +943,126 @@ mod vegetation {
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Culture (M5 Task 3)
+// ---------------------------------------------------------------------------------------------
+
+mod culture {
+    use bevy_math::DVec3;
+    use proptest::prelude::*;
+    use timefly_core::culture::{
+        Chronology, EntryId, EntryKind, Regions, SphericalPolygon, culture_at, region_culture,
+    };
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::geo::{GeoDir, latlon_to_geo};
+
+    /// Brute-force inside test: the winding number of the polygon's great-circle edges about `p`,
+    /// summing the signed angle each edge subtends in `p`'s tangent plane. A curve winds about `p`
+    /// when it separates `p` from its antipode, so the winding alone can't tell inside from the
+    /// antipode's side; the polygon lies within 90° of its vertex mean, so inside also needs `p` in
+    /// that hemisphere.
+    fn brute_inside(vertices: &[DVec3], p: DVec3) -> bool {
+        let mean: DVec3 = vertices.iter().copied().sum::<DVec3>().normalize();
+        winding(vertices, p) != 0 && p.dot(mean) > 0.0
+    }
+
+    fn winding(vertices: &[DVec3], p: DVec3) -> i32 {
+        let n = vertices.len();
+        let mut total = 0.0;
+        for i in 0..n {
+            let (a, b) = (vertices[i], vertices[(i + 1) % n]);
+            let y = p.dot(a.cross(b));
+            let x = a.dot(b) - a.dot(p) * b.dot(p);
+            total += y.atan2(x);
+        }
+        (total / std::f64::consts::TAU).round() as i32
+    }
+
+    /// A star-shaped polygon about a centre: `n` vertices at increasing bearings, each at its own
+    /// angular radius under 60°.
+    fn star() -> impl Strategy<Value = Vec<(f64, f64)>> {
+        (
+            -80.0f64..80.0,
+            -180.0f64..180.0,
+            prop::collection::vec((0.2f64..1.0, 1.0f64..55.0), 3..24),
+        )
+            .prop_map(|(lat0, lon0, spokes)| {
+                let c = latlon_to_geo(lat0, lon0).0;
+                let east = DVec3::Z.cross(c).try_normalize().unwrap_or(DVec3::X);
+                let north = c.cross(east);
+                let n = spokes.len();
+                let mut bearing = 0.0;
+                let step = std::f64::consts::TAU / n as f64;
+                spokes
+                    .iter()
+                    .map(|&(jitter, r_deg)| {
+                        let b = bearing + step * 0.8 * jitter;
+                        bearing += step;
+                        let r = r_deg.to_radians();
+                        let v = c * r.cos() + (east * b.cos() + north * b.sin()) * r.sin();
+                        let lat = v.z.clamp(-1.0, 1.0).asin().to_degrees();
+                        let lon = v.y.atan2(v.x).to_degrees();
+                        (lat, lon)
+                    })
+                    .collect()
+            })
+    }
+
+    proptest! {
+        #[test]
+        fn point_in_polygon_agrees_with_a_winding_count(poly in star(), lat in -89.9f64..89.9, lon in -180.0f64..180.0) {
+            let Ok(polygon) = SphericalPolygon::new(&poly) else {
+                return Ok(());
+            };
+            let p = latlon_to_geo(lat, lon);
+            prop_assert_eq!(polygon.contains(p), brute_inside(polygon.vertices(), p.0));
+        }
+
+        #[test]
+        fn point_in_polygon_agrees_near_the_polygon(poly in star(), t in 0.0f64..1.0, s in 0.0f64..1.5) {
+            let Ok(polygon) = SphericalPolygon::new(&poly) else {
+                return Ok(());
+            };
+            // A point along a spoke from the first vertex's neighbourhood toward the centre and past it.
+            let v = polygon.vertices();
+            let mean: DVec3 = v.iter().copied().sum::<DVec3>().normalize();
+            let edge = v[0].lerp(v[1], t).normalize();
+            let p = GeoDir(mean.lerp(edge, s).normalize());
+            prop_assert_eq!(polygon.contains(p), brute_inside(v, p.0));
+        }
+
+        #[test]
+        fn nothing_before_a_span_starts(age in 0.0f64..20_000.0, lat in -60.0f64..75.0, lon in -180.0f64..180.0) {
+            let chron = Chronology::shipped();
+            for a in culture_at(chron, Regions::shipped(), latlon_to_geo(lat, lon), YearsBp(age)) {
+                let civ = chron.get(a.civilization);
+                prop_assert_eq!(civ.kind, EntryKind::Civilization);
+                prop_assert!(civ.game_age.0 >= age, "{} at {}", civ.id, age);
+                for m in &a.admixtures {
+                    let e = chron.get(*m);
+                    prop_assert!(e.game_age.0 >= age && e.game_age.0 <= civ.game_age.0, "{}", e.id);
+                }
+            }
+        }
+
+        #[test]
+        fn an_entry_is_never_attributed_before_its_start(pick in 0usize..278, before in 0.5f64..500.0) {
+            let chron = Chronology::shipped();
+            let regions = Regions::shipped();
+            let civs: Vec<EntryId> = (0..chron.entries().len())
+                .map(EntryId)
+                .filter(|&i| chron.get(i).kind == EntryKind::Civilization)
+                .collect();
+            let civ = civs[pick % civs.len()];
+            let e = chron.get(civ);
+            let region = regions.id(&e.polygon).unwrap();
+            let older = YearsBp(e.game_age.0 + before);
+            prop_assert!(region_culture(chron, regions, region, older).is_none_or(|a| a.civilization != civ));
+            // At its own start it is attributed unless a same-date entry closes it or starts later.
+            if let Some(a) = region_culture(chron, regions, region, e.game_age) {
+                prop_assert!(chron.get(a.civilization).game_age.0 <= e.game_age.0);
+            }
+        }
+    }
+}
