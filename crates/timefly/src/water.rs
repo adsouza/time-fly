@@ -15,7 +15,8 @@
 //!   between them moved with the camera: the owner's bouncing rivers.) Each vertex sits at the
 //!   drawn surface (the water level, or the ground where that is higher: `blended_surface_m`),
 //!   dropped by `d² / 2R` like the terrain, then pulled toward the camera along the view ray by
-//!   [`WATER_DEPTH_PULL`] of the distance (plus [`WATER_PULL_M`]). That changes only depth,
+//!   [`WATER_DEPTH_PULL`] of the distance (plus [`WATER_PULL_M`], or [`WATER_NEAR_PULL`] of the
+//!   distance where that is less: [`water_pull_m`]). That changes only depth,
 //!   never the pixel, so the water wins depth ties against the terrain at its shore instead of
 //!   z-fighting with it.
 //! - **Fragment:** the water's thickness over the ground is `blended_water`'s at the fragment's
@@ -79,8 +80,23 @@ pub const WATER_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3
 
 /// The sea's fraction of the view distance by which it is pulled toward the camera (depth only).
 pub const WATER_DEPTH_PULL: f32 = 6.0e-4;
-/// The constant part of the pull (m).
+/// The constant part of the pull (m), reached [`WATER_PULL_M`]` / `[`WATER_NEAR_PULL`] (50 m)
+/// from the eye.
 pub const WATER_PULL_M: f32 = 1.0;
+/// Nearer than that, the constant part is this share of the view distance: the water wins ties
+/// against the terrain by a few centimetres there (the finest patches follow the fields that
+/// closely), not by a metre, so a grass blade or a shrub a hand's breadth in front of a river
+/// is drawn over it, not under it (the owner's bug shot of 2026-12-03: a river's head drawn over
+/// the shrubs in its path from 1.6 m away). A `water.wesl` and `scatter.wesl` constant.
+pub const WATER_NEAR_PULL: f32 = 0.02;
+
+/// How far (m) the water's depth is pulled toward the camera, `distance` metres away along the
+/// view ray, with the swash's `lifted` pull and the `wet` weight: `water.wesl`'s vertex stage,
+/// `min((min(WATER_PULL_M, WATER_NEAR_PULL d) + WATER_DEPTH_PULL d + lifted) wet, d / 2)`.
+pub fn water_pull_m(distance: f32, lifted: f32, wet: f32) -> f32 {
+    let constant = WATER_PULL_M.min(WATER_NEAR_PULL * distance);
+    ((constant + WATER_DEPTH_PULL * distance + lifted) * wet).min(0.5 * distance)
+}
 /// Foam lives where the sea floor is less than this deep (m), on coasts steep enough
 /// ([`foam_band_depth_m`]); on gentler ones the band is kept within [`FOAM_WIDTH_M`].
 pub const FOAM_DEPTH_M: f32 = 4.0;
@@ -1824,6 +1840,53 @@ mod tests {
         assert!(!m.base.double_sided);
         // The terrain stays opaque, so it is drawn first.
         assert_eq!(StandardMaterial::default().alpha_mode, AlphaMode::Opaque);
+    }
+
+    /// Near the eye the water wins depth ties by a share of the distance, not a metre: a plant
+    /// standing in front of a river from the chase camera's 1.6 m isn't drawn under it (the
+    /// owner's bug shot of 2026-12-03: a river's head drawn over the shrubs in its path). From
+    /// 50 m on the pull is what it was.
+    #[test]
+    fn the_depth_pull_shrinks_near_the_eye() {
+        const SCATTER_WESL: &str = include_str!("../assets/shaders/scatter.wesl");
+        assert_eq!(
+            wesl_const_f32(WATER_WESL, "WATER_NEAR_PULL"),
+            WATER_NEAR_PULL
+        );
+        assert_eq!(
+            wesl_const_f32(SCATTER_WESL, "WATER_NEAR_PULL"),
+            WATER_NEAR_PULL
+        );
+        let constant = "let constant = min(look.pull.x, WATER_NEAR_PULL * distance);";
+        assert!(WATER_WESL.contains(constant));
+        assert!(WATER_WESL.contains(
+            "let pull = min((constant + look.sky_horizon.w * distance + lifted) * wet, 0.5 * distance);"
+        ));
+        // Rocks above the waterline take the water's own pull, so the water never hides them.
+        assert!(SCATTER_WESL.contains(constant));
+        assert!(SCATTER_WESL.contains(
+            "let pull = min(constant + look.pull.y * distance + look.pull.w, 0.5 * distance) * above;"
+        ));
+        // A grass blade or shrub a few centimetres to tens of centimetres in front of the water.
+        for (distance, gap) in [(1.0f32, 0.05f32), (3.0, 0.1), (10.0, 0.3), (20.0, 0.5)] {
+            let pull = water_pull_m(distance, 0.0, 1.0);
+            assert!(pull < gap, "{distance} m: the water jumps {pull} m");
+            assert!(pull > 0.0);
+        }
+        // Further out, the pull is unchanged: the constant metre plus the share of the distance.
+        for distance in [50.0f32, 500.0, 50_000.0] {
+            let old = (WATER_PULL_M + WATER_DEPTH_PULL * distance).min(0.5 * distance);
+            assert_eq!(water_pull_m(distance, 0.0, 1.0), old);
+        }
+        // The pull never decreases with distance, and dry ground takes none.
+        let mut last = 0.0;
+        for k in 0..2000 {
+            let d = k as f32 * 0.1;
+            let p = water_pull_m(d, 0.0, 1.0);
+            assert!(p >= last, "{d} m");
+            last = p;
+            assert_eq!(water_pull_m(d, 0.3, 0.0), 0.0);
+        }
     }
 
     /// Dry vertices sit `DRY_SINK_M` under the ground, unpulled, so the terrain hides the mesh
