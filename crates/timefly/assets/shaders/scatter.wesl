@@ -58,6 +58,10 @@ import bevy_pbr::render::pbr_fragment::pbr_input_from_standard_material;
 import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing};
 import bevy_pbr::render::forward_io::{VertexOutput, FragmentOutput};
 
+// `WATER_NEAR_PULL` in water.rs: near the eye the water's constant pull is this share of the
+// view distance (water.wesl), so a rock's pull matches it there too.
+const WATER_NEAR_PULL: f32 = 0.02;
+
 // `ScatterLook` in scatter.rs.
 struct ScatterLook {
     // xy: the palette texel of the kind's colour; z: the mode (SCATTER_MODE_*); w: unused.
@@ -193,7 +197,8 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     let distance = length(ray);
     let foam = look.texel.z == SCATTER_MODE_FOAM;
     let above = select(select(0.0, 1.0, wet > 0.0 && height > wet), 1.0, foam);
-    let pull = min(look.pull.x + look.pull.y * distance + look.pull.w, 0.5 * distance) * above;
+    let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
+    let pull = min(constant + look.pull.y * distance + look.pull.w, 0.5 * distance) * above;
     let pulled = world - ray * (pull / max(distance, 1e-3));
     var out: ScatterVertexOutput;
     out.position = position_world_to_clip(pulled);

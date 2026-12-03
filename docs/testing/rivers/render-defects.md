@@ -428,3 +428,26 @@ The same grid had zero afterward. A separate synthetic basin behind a coastal
 ridge stayed inland.
 
 [Compare the shoreline at the saved camera](defects/ancient-shoreline.jpg)
+
+## A river's head drawn over the shrubs in its path, 2026-12-03
+
+The bug shot at 19.484° N, 109.181° E, 1 Ma, heading 80°, looks east from the chase camera
+1.6 m behind a fly skimming the grass. A river whose head lies a few tens of metres ahead runs
+toward the camera as a hairline (its true width tapers to nothing at the source, so the
+fragment stage's one-pixel minimum draws it). The line is drawn on the faces of grass blades
+and shrubs that stand between it and the camera.
+
+The water's vertex stage pulls the surface's depth toward the camera by 1 m plus 0.06% of the
+distance, so the water wins depth ties against the terrain at its shore. Any plant less than
+about a metre in front of the water, measured along the ray, lost to it too. From 1.6 m away
+that is every blade near the river. A second shot a few hundred metres downstream (13:46 UTC,
+heading 63°) shows the river as a channel some 0.2–0.3 m wide: the grass leaning over it from
+both banks, 0.5–3 m from the camera, is cut off along the water's straight edges, and so are
+the bases of the reeds at its head.
+
+Near the eye the constant metre is now 2% of the view distance (`WATER_NEAR_PULL`), reaching
+1 m at 50 m; beyond that the pull is unchanged. The finest terrain patches follow the fields
+to centimetres, so the water still wins its ties at the shore. The rapids' rocks take the
+same pull above the waterline (`scatter.wesl`), so they stay in front of the water. Tested by
+`the_depth_pull_shrinks_near_the_eye` (`water.rs`); not replayed, since the real bake isn't
+available in the cloud.
