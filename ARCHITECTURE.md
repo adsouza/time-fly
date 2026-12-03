@@ -331,7 +331,10 @@ The same code builds for both targets. The main differences are:
 - **Tracing spans.** The `system-spans` feature wraps every system in a span on native builds only.
   On the web those spans would leak browser memory, and CI checks the wasm build has none.
 - **Storage and files.** Native builds use the platform's log, data and pictures folders and
-  remember window geometry. The web uses `localStorage` and browser downloads.
+  remember window geometry. The web uses `localStorage` and browser downloads. Both save the
+  flight as it goes (`resume`: a bug shot's sidecar in the state folder's `resume.json`, or
+  `localStorage`'s `timefly.resume`) and restore it at the next plain launch through the
+  bug-shot repro's steps.
 - **Build.** `cargo run --profile web-release --target wasm32-unknown-unknown -p timefly` from
   `crates/timefly` serves the app locally through `wasm-server-runner`. The Pages workflow builds
   the same profile, runs `wasm-bindgen`, and assembles `packaging/web/index.html` with the baked
