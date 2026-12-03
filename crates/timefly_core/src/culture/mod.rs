@@ -5,16 +5,25 @@
 //!   `data/culture/chronology.json`.
 //! - [`regions`]: [`Regions`], spherical polygons compiled in from `data/culture/regions.json`.
 //! - [`attribution`]: [`culture_at`], the spans and the most recent culture per region.
+//! - [`captions`]: [`caption_step`], which caption shows and when (D5).
 //! - Here: [`format_entry_date`] and [`caption_text`], D2's wording.
 
 pub mod attribution;
+pub mod captions;
 pub mod entries;
 pub mod regions;
 
 #[cfg(test)]
+mod caption_tests;
+#[cfg(test)]
 mod tests;
 
 pub use attribution::{Attribution, Span, culture_at, region_culture, span_of};
+pub use captions::{
+    CAPTION_FADE_IN_S, CAPTION_FADE_OUT_S, CAPTION_HOLD_S, CAPTION_OPACITY, CAPTION_TOTAL_S,
+    CAPTION_WINDOW_S, Caption, CaptionChange, CaptionInput, CaptionState, Wording, caption_line,
+    caption_step,
+};
 pub use entries::{Chronology, ChronologyError, Convention, Entry, EntryId, EntryKind};
 pub use regions::{Region, RegionError, RegionId, Regions, SphericalPolygon};
 
@@ -55,6 +64,13 @@ fn capitalised(name: &str) -> String {
     }
 }
 
+/// The display name of the region the entry captions over (its polygon id if the table lacks it).
+fn place_name<'a>(regions: &'a Regions, entry: &'a Entry) -> &'a str {
+    regions
+        .id(&entry.polygon)
+        .map_or(entry.polygon.as_str(), |r| regions.get(r).name.as_str())
+}
+
 /// The entry's caption (D2's table), placed by its polygon's region name:
 ///
 /// | Kind | Wording |
@@ -66,9 +82,7 @@ fn capitalised(name: &str) -> String {
 /// | `Event` | *Unification · Egypt · 3100 BCE* |
 /// | `Technology` | *Pottery · China · by 18,000 BCE* |
 pub fn caption_text(chron: &Chronology, regions: &Regions, entry: &Entry) -> String {
-    let place = regions
-        .id(&entry.polygon)
-        .map_or(entry.polygon.as_str(), |r| regions.get(r).name.as_str());
+    let place = place_name(regions, entry);
     let date = format_entry_date(entry);
     match entry.kind {
         EntryKind::Civilization => format!("{} · {place} · began {date}", entry.name),

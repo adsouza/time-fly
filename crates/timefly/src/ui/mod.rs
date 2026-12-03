@@ -1,6 +1,6 @@
 //! The game's UI: the time slider and the key strip above it, the loading/failure status, the
 //! credits overlay, the altitude and frame-rate readouts, the position readout and compass rose,
-//! the measured speed lines,
+//! the measured speed lines, the chronology's captions ([`caption`]),
 //! bug shots, and the copyable messages of [`copyable`], set in the embedded fonts of [`fonts`].
 //!
 //! Each plugin keeps its decisions in pure functions (unit-tested directly); the systems only
@@ -8,6 +8,7 @@
 
 pub mod altitude;
 pub mod bug_shot;
+pub mod caption;
 pub mod copyable;
 pub mod credits;
 pub mod fonts;
@@ -23,6 +24,7 @@ pub mod throttle;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
+pub use caption::CaptionUiPlugin;
 pub use credits::CreditsPlugin;
 pub use fonts::{FontRole, UiFontsPlugin};
 pub use fps::FpsOverlayPlugin;
@@ -90,6 +92,7 @@ impl Plugin for GameUiPlugins {
             measured_speed::MeasuredSpeedPlugin,
             key_strip::KeyStripPlugin,
             bug_shot::BugShotPlugin,
+            CaptionUiPlugin,
         ))
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);
