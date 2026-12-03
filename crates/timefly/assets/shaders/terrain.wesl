@@ -146,8 +146,10 @@ const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
 const TRACK_M: f32 = 3.0;
-// How far into a wild parcel its painted wood thins out (m).
+// A wood's grassy margin beside a field: its mean depth (m), and how far along the edge its
+// line wanders before it turns back (m).
 const WOOD_EDGE_M: f32 = 12.0;
+const WOOD_EDGE_SCALE_M: f32 = 30.0;
 const CROP_ROW_M: f32 = 4.0;
 const TILLED_SOIL: vec3<f32> = vec3<f32>(0.21, 0.14, 0.085);
 const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
@@ -458,9 +460,26 @@ fn fields_at(
     out.tilled = mix(tilled * is_crop, crop / 3.0, far);
     let farm = min(crop + pasture, 1.0);
     let wild_cover = clamp(out.cover / max(1.0 - farm, 1e-3), 0.0, 1.0);
-    // The wood thins over its last few metres, so its edge is not a ruled line.
-    let feather = smoothstep(0.0, WOOD_EDGE_M, edge_dist);
-    out.cover = mix(wild_cover * feather * (1.0 - is_crop - is_pasture), out.cover, far);
+    // A wood that meets a field stops at a ragged line up to two WOOD_EDGE_M inside its
+    // parcel, wandering over tens of metres, with a grassy margin out to the field; a wood that
+    // meets another wild parcel runs on unbroken. The parcel across the nearest edge decides.
+    let lo = q - vec2<f32>(parcel) * size;
+    let hi = vec2<f32>(parcel + 1) * size - q;
+    var across = parcel - vec2<i32>(1, 0);
+    var across_d = lo.x;
+    if hi.x < across_d { across = parcel + vec2<i32>(1, 0); across_d = hi.x; }
+    if lo.y < across_d { across = parcel - vec2<i32>(0, 1); across_d = lo.y; }
+    if hi.y < across_d { across = parcel + vec2<i32>(0, 1); }
+    let across_farmed = select(
+        0.0, 1.0, unit_hash(across + block * 4096, 0x51a7e7u) < crop + pasture,
+    );
+    let wild = 1.0 - is_crop - is_pasture;
+    let ragged = WOOD_EDGE_M * (1.0 + brush(xz, WOOD_EDGE_SCALE_M, 0x51a7ebu));
+    let margin = wild * across_farmed * (1.0 - smoothstep(ragged - 1.5, ragged + 1.5, edge_dist))
+        * (1.0 - far);
+    out.cover = mix(wild_cover * wild, out.cover, far) * (1.0 - margin);
+    out.colour = mix(out.colour, pasture_colour, margin);
+    out.weight = mix(out.weight, FIELD_STRENGTH, margin);
     return out;
 }
 
