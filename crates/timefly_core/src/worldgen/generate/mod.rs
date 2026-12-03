@@ -74,16 +74,17 @@ use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
 mod detail;
 pub mod ecology;
 mod join;
+pub mod landuse;
 mod lattice;
 pub mod rivers;
 pub mod water;
 
-use crate::worldgen::grid::local_of;
 pub use crate::worldgen::grid::{
     Boulder, Field, FieldKind, FieldRows, FoamSite, MAX_SNOWLINE_RAISE_M, RIVER_NONE, RegionGrid,
     RegionSpec, SURFACE_RAISE_STEPS, SURFACE_SHORE, decode_snowline_raise, encode_snowline_raise,
     foam_sites,
 };
+use crate::worldgen::grid::{LANDUSE_NONE, local_of};
 pub use detail::coastline_clamp;
 use detail::{Detail, octaves_for, smoothstep};
 use lattice::{Coarse, Lattice};
@@ -689,6 +690,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
                 elevation_m: Vec::with_capacity(total),
                 surface: Vec::with_capacity(total),
                 ecology: Vec::with_capacity(total),
+                landuse: vec![LANDUSE_NONE; total],
                 water_level_m: Vec::with_capacity(total),
                 river: Vec::with_capacity(total),
                 river_mask: Vec::new(),

@@ -139,6 +139,12 @@ impl LandUseSteps {
         Some((younger, older, (age.0 - y) / (o - y)))
     }
 
+    /// Whether every step `age` reads is loaded, so [`values`] can know anything there.
+    pub fn ready(&self, age: YearsBp) -> bool {
+        self.bracket(age)
+            .is_some_and(|(y, o, _)| self.grids[y].is_some() && self.grids[o].is_some())
+    }
+
     /// The ages of the steps `age` reads (one or two), for the shell to load.
     pub fn needed(&self, age: YearsBp) -> Vec<YearsBp> {
         match self.bracket(age) {
@@ -198,11 +204,16 @@ fn grid_value(grid: &Grid, channel: u8, lat_deg: f64, lon_deg: f64) -> Option<f3
 
 /// Land use at `geo` and `age` (see the module notes).
 pub fn sample(steps: &LandUseSteps, arrival: &Arrival, geo: GeoDir, age: YearsBp) -> LandUseSample {
-    let inhabited = arrival.inhabited(geo, age);
-    let mut out = LandUseSample {
-        inhabited,
-        ..LandUseSample::default()
-    };
+    LandUseSample {
+        inhabited: arrival.inhabited(geo, age),
+        ..values(steps, geo, age)
+    }
+}
+
+/// HYDE's values at `geo` and `age` alone, without presence (`inhabited` is `None`): what the
+/// region's land-use field holds ([`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass)).
+pub fn values(steps: &LandUseSteps, geo: GeoDir, age: YearsBp) -> LandUseSample {
+    let mut out = LandUseSample::default();
     let Some((y, o, w)) = steps.bracket(age) else {
         return out;
     };

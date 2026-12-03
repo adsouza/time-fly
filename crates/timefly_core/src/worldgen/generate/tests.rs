@@ -2319,6 +2319,7 @@ mod water {
                 elevation_m: corners.iter().map(|x| x.h).collect(),
                 surface: vec![[0; 4]; 4],
                 ecology: vec![[0; 4]; 4],
+                landuse: vec![crate::worldgen::grid::LANDUSE_NONE; 4],
                 water_level_m: corners.iter().map(|x| x.water_level_m).collect(),
                 river: corners.iter().map(|x| x.river).collect(),
                 river_mask: Vec::new(),

@@ -906,3 +906,61 @@ fn american_desert_palms_need_water() {
         sahara.len()
     );
 }
+
+/// The plants of `class` in four tiles of a broadleaf forest whose every texel holds `landuse`.
+fn forest_plants(landuse: [u8; 4], class: SizeClass) -> Vec<Plant> {
+    let mut g = grid_with(
+        dir(48.0, 10.0),
+        YearsBp(0.0),
+        BiomeClass::TemperateBroadleaf,
+        Continent::Eurasia,
+        60,
+        rolling,
+    );
+    for f in [&mut g.inner, &mut g.apron] {
+        f.landuse_mut().fill(landuse);
+    }
+    let f = field_of(&g);
+    let step = class_tile_m(class);
+    (0..4)
+        .flat_map(|k| place_tile(&f, class, tile(step * f64::from(k), 0.0, class)))
+        .collect()
+}
+
+/// M5 Task 9: the same cells with 80% of the land cleared keep about a fifth of their trees and
+/// shrubs; ground plants are left to the paint (R17).
+#[test]
+fn cleared_land_has_fewer_trees() {
+    let cleared = [100, 60, 43, 203];
+    for class in [SizeClass::Tree, SizeClass::Shrub] {
+        let (wild, kept) = (
+            forest_plants([0; 4], class).len(),
+            forest_plants(cleared, class).len(),
+        );
+        let ratio = kept as f64 / wild as f64;
+        println!("{class:?}: {wild} -> {kept}");
+        assert!(
+            wild > 200 && (0.15..0.25).contains(&ratio),
+            "{class:?}: {wild} -> {kept}"
+        );
+    }
+    assert_eq!(
+        forest_plants([0; 4], SizeClass::Ground),
+        forest_plants(cleared, SizeClass::Ground)
+    );
+    // Fully cleared land grows no trees.
+    assert!(forest_plants([254, 0, 0, 254], SizeClass::Tree).is_empty());
+}
+
+/// Unknown land use (no HYDE value, a step not loaded, before HYDE) takes nothing away: the
+/// plants equal those of land known to be uncleared.
+#[test]
+fn unknown_land_use_changes_nothing() {
+    for class in PLANT_CLASSES {
+        assert_eq!(
+            forest_plants(crate::worldgen::grid::LANDUSE_NONE, class),
+            forest_plants([0; 4], class),
+            "{class:?}"
+        );
+    }
+}
