@@ -1,11 +1,12 @@
 //! The regional minimap below the compass rose: a small translucent map of the land and the
-//! water in the region the fly is in and its eight neighbours, heading-up like the rose, toggled
-//! with `?` ([`MAP_KEY`]). It helps over a sea or a plain that look the same in every direction.
+//! water round the region the fly is in, heading-up like the rose, toggled with `?`
+//! ([`MAP_KEY`]). It helps over a sea or a plain that look the same in every direction.
 //!
-//! The map shows the 3 × 3 block of regions centred on the current one ([`BLOCK_M`] across),
-//! drawn once per region from its apron ([`block_rgba`]): water where the apron's water stands
-//! above the ground (the sea and lakes; rivers are left out, as at this scale they are threads),
-//! land elsewhere, a light coastline between, and faint lines between the nine regions. A hop's
+//! The map shows the [`REGIONS`] × [`REGIONS`] block of regions centred on the current one
+//! ([`BLOCK_M`] across, inside the region's 2,400 km apron), drawn once per region from the apron
+//! ([`block_rgba`]): water where the apron's water stands above the ground (the sea and lakes;
+//! rivers are left out, as at this scale they are threads), land elsewhere, a light coastline
+//! between, and a faint outline round the current region, whose edges a hop crosses. A hop's
 //! neighbour is centred level with where the fly crosses the edge, not on a lattice
 //! (`timefly_core::flight::hop::neighbour_centre`), so the block always follows the region shown.
 //!
@@ -35,15 +36,22 @@ use crate::terrain::TerrainScene;
 /// player's layout.
 pub const MAP_KEY: &str = "?";
 
-/// The block's side (m): the region and a neighbour on each side.
-pub const BLOCK_M: f64 = 3.0 * REGION_SIZE_M;
-/// The block's side on screen (logical pixels): 40 px a region.
-pub const BLOCK_PX: f32 = 120.0;
+/// Regions across the block: the current one and three on each side (owner's ask for a wider
+/// map, 2026-12-03; the 3 × 3 first cut was too close).
+pub const REGIONS: u32 = 7;
+/// The block's side (m): 2,100 km, inside the apron's 2,400 km.
+pub const BLOCK_M: f64 = REGIONS as f64 * REGION_SIZE_M;
+// The block lies inside the apron, the data it is drawn from.
+const _: () = assert!(BLOCK_M <= timefly_core::worldgen::APRON_SIZE_M);
+/// The block's side on screen (logical pixels): 24 px a region.
+pub const BLOCK_PX: f32 = 168.0;
 /// The map's box: the block's diagonal, so the turned block always fits and the layout never
 /// moves as it turns.
-pub const CANVAS_PX: f32 = 170.0;
-/// The block image's side (texels): twice [`BLOCK_PX`], sharp on a high-density display.
-pub const TEXELS: u32 = 240;
+pub const CANVAS_PX: f32 = 238.0;
+/// The block image's side (texels): twice [`BLOCK_PX`], sharp on a high-density display, and a
+/// whole number of texels a region.
+pub const TEXELS: u32 = 336;
+const _: () = assert!(TEXELS.is_multiple_of(REGIONS));
 // The turned block fits the box.
 const _: () = assert!(BLOCK_PX * std::f32::consts::SQRT_2 <= CANVAS_PX);
 /// The fly's dot (px).
@@ -122,12 +130,19 @@ pub fn texel_colour(share: f32) -> [u8; 4] {
     mix(base, COAST, coast).map(|c| c.round() as u8)
 }
 
-/// The 3 × 3 block's image from the region's `apron` ([`TEXELS`] square, row 0 at the north
-/// edge, RGBA8 sRGB): [`texel_colour`] at each texel's centre, with lines between the regions
-/// and round the block.
+/// The block's image from the region's `apron` ([`TEXELS`] square, row 0 at the north edge,
+/// RGBA8 sRGB): [`texel_colour`] at each texel's centre, with an outline round the current
+/// region and round the block.
 pub fn block_rgba(apron: &Field) -> Vec<u8> {
     let n = TEXELS as usize;
-    let cell = n / 3;
+    let cell = n / REGIONS as usize;
+    // The current region's texels, the middle cell, and its outline two texels wide.
+    let (lo, hi) = (
+        cell * (REGIONS as usize / 2),
+        cell * (REGIONS as usize / 2 + 1),
+    );
+    let inside = |k: usize| (lo - 1..=hi).contains(&k);
+    let on_edge = |k: usize| k == lo - 1 || k == lo || k == hi - 1 || k == hi;
     let step = BLOCK_M / f64::from(TEXELS);
     let mut out = Vec::with_capacity(n * n * 4);
     for row in 0..n {
@@ -135,10 +150,10 @@ pub fn block_rgba(apron: &Field) -> Vec<u8> {
         for col in 0..n {
             let x = -BLOCK_M / 2.0 + (col as f64 + 0.5) * step;
             let edge = |k: usize| k < 2 || k >= n - 2;
-            let line = |k: usize| k.is_multiple_of(cell) || k % cell == cell - 1;
+            let outline = (on_edge(row) && inside(col)) || (on_edge(col) && inside(row));
             let texel = if edge(row) || edge(col) {
                 BORDER
-            } else if line(row) || line(col) {
+            } else if outline {
                 let under = texel_colour(water_share(apron, x, z));
                 std::array::from_fn(|k| under[k].max(LINES[k]))
             } else {
@@ -344,24 +359,46 @@ mod tests {
         assert_eq!(at(mid + 10, 20), texel_colour(1.0), "west is sea");
         assert_eq!(at(mid + 10, TEXELS - 20), texel_colour(0.0), "east is land");
         assert_eq!(at(0, mid), BORDER, "the block's edge");
-        // The lines between the regions, a third and two thirds across.
-        let cell = TEXELS / 3;
-        assert_eq!(at(20, cell)[3], LINES[3].max(texel_colour(1.0)[3]));
-        assert_eq!(at(2 * cell, TEXELS - 20)[3], LINES[3].max(LAND[3] as u8));
+        // The current region's outline, the middle cell's edges, and nothing beyond it.
+        let cell = TEXELS / REGIONS;
+        let (lo, hi) = (cell * (REGIONS / 2), cell * (REGIONS / 2 + 1));
+        assert_eq!(at(mid - 5, lo)[3], LINES[3].max(texel_colour(1.0)[3]));
+        assert_eq!(at(hi, mid + 5)[3], LINES[3].max(LAND[3] as u8));
+        assert_eq!(
+            at(mid + 10, lo - 10),
+            texel_colour(1.0),
+            "no line west of it"
+        );
+        assert_eq!(at(20, lo), texel_colour(1.0), "no line north of it");
     }
 
     #[test]
     fn the_heading_turns_to_the_top() {
+        // Half a region (150 km) on screen.
+        let h = BLOCK_PX / REGIONS as f32 / 2.0;
+        let near = |a: Vec2, b: Vec2| (a - b).length() < 1e-4;
         // Facing north: north up, east right.
-        assert!((marker_offset(0.0, -150_000.0, 0.0) - Vec2::new(0.0, -20.0)).length() < 1e-4);
-        assert!((marker_offset(150_000.0, 0.0, 0.0) - Vec2::new(20.0, 0.0)).length() < 1e-4);
+        assert!(near(
+            marker_offset(0.0, -150_000.0, 0.0),
+            Vec2::new(0.0, -h)
+        ));
+        assert!(near(marker_offset(150_000.0, 0.0, 0.0), Vec2::new(h, 0.0)));
         // Facing east (yaw −90°, positive west): east is up, north to the left.
         let east = -std::f32::consts::FRAC_PI_2;
-        assert!((marker_offset(150_000.0, 0.0, east) - Vec2::new(0.0, -20.0)).length() < 1e-4);
-        assert!((marker_offset(0.0, -150_000.0, east) - Vec2::new(-20.0, 0.0)).length() < 1e-4);
+        assert!(near(
+            marker_offset(150_000.0, 0.0, east),
+            Vec2::new(0.0, -h)
+        ));
+        assert!(near(
+            marker_offset(0.0, -150_000.0, east),
+            Vec2::new(-h, 0.0)
+        ));
         // Facing west: west is up.
         let west = std::f32::consts::FRAC_PI_2;
-        assert!((marker_offset(-150_000.0, 0.0, west) - Vec2::new(0.0, -20.0)).length() < 1e-4);
+        assert!(near(
+            marker_offset(-150_000.0, 0.0, west),
+            Vec2::new(0.0, -h)
+        ));
     }
 
     #[test]
