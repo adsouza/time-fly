@@ -317,138 +317,209 @@ fn covered_land_fallback_survey() {
 
 /// The two-level deep path over the real bake at every standard snapshot on it (50 ka, 100 ka,
 /// 1 Ma), near its oldest end (2 Ma) and at Panama's 3 Ma (past the path: the field is the
-/// reference there): single-threaded generation time, and land/sea against
-/// the globe's reference (plus the region's sliver rule) wherever the reference is clearly land
-/// or sea (|elevation| > 150 m), across each inner field and apron. Fails on any sign miss.
+/// reference there): generation time per region, and land/sea against the globe's reference
+/// (plus the region's sliver rule) wherever the reference is clearly land or sea
+/// (|elevation| > 150 m), across each inner field and apron. Fails on any sign miss.
+///
+/// The 55 cases (5 ages x 11 regions) are independent, so they run on every core; each region
+/// still generates on one thread, and the report prints in the original order.
 #[test]
 #[ignore = "reads the real bake; run in release"]
 fn modern_path_on_the_real_bake() {
+    use std::sync::Mutex;
+    use std::sync::atomic::{AtomicUsize, Ordering};
     let globe = data().join("globe");
     let b = bake(&globe);
-    let mut total_misses = 0;
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
     // 3 Ma (Panama's bench age) is past the two-level path: the field is the reference there.
-    for age in [0.05, 0.1, 1.0, 2.0, 3.0] {
-        total_misses += modern_path_at(&b, &globe, age);
+    let ages: Vec<ModernPathAge> = [0.05, 0.1, 1.0, 2.0, 3.0]
+        .into_iter()
+        .map(|age| ModernPathAge::new(&b, &globe, age))
+        .collect();
+    let cases: Vec<(&ModernPathAge, &str, f64, f64)> = ages
+        .iter()
+        .flat_map(|a| {
+            MODERN_PATH_REGIONS
+                .iter()
+                .map(move |&(n, lat, lon)| (a, n, lat, lon))
+        })
+        .collect();
+    let results: Vec<Mutex<Option<(String, usize)>>> =
+        cases.iter().map(|_| Mutex::new(None)).collect();
+    let next = AtomicUsize::new(0);
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(cases.len());
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            scope.spawn(|| {
+                loop {
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(&(a, name, lat, lon)) = cases.get(i) else {
+                        break;
+                    };
+                    let out = modern_path_case(&b, a, &overview, name, lat, lon);
+                    *results[i].lock().unwrap() = Some(out);
+                }
+            });
+        }
+    });
+    let mut total_misses = 0;
+    for r in results {
+        let (report, misses) = r.into_inner().unwrap().expect("every case ran");
+        println!("{report}");
+        total_misses += misses;
     }
     assert_eq!(total_misses, 0, "sign misses where |reference| > 150 m");
 }
 
-/// [`modern_path_on_the_real_bake`] at one age; returns its sign misses.
-fn modern_path_at(b: &Bake, globe: &Path, age: f64) -> usize {
+/// [`modern_path_on_the_real_bake`]'s regions: name, latitude, longitude.
+const MODERN_PATH_REGIONS: [(&str, f64, f64); 11] = [
+    ("east mediterranean", 35.0, 36.0),
+    ("alps", 46.5, 10.0),
+    ("scandinavia", 63.0, 15.0),
+    ("aegean", 38.5, 25.0),
+    ("himalayas", 28.0, 86.9),
+    ("beringia", 62.0, -175.0),
+    ("rockies", 48.5, -113.5),
+    ("japan", 36.0, 138.5),
+    ("panama", 9.0, -79.5),
+    ("sundaland", 5.0, 107.0),
+    ("red sea", 20.0, 37.5),
+];
+
+/// What [`modern_path_on_the_real_bake`]'s cases at one age share.
+struct ModernPathAge {
+    age: f64,
+    grids: Vec<Option<Grid>>,
+    sampling: DeepSampling,
+    rotations: Vec<PlateRotations>,
+}
+
+impl ModernPathAge {
+    fn new(b: &Bake, globe: &Path, age: f64) -> Self {
+        let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+        for i in frames_needed(&b.timeline, age) {
+            grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+        }
+        let deep = match b.timeline.select_frames(age) {
+            FrameSelection::Deep(d) => d,
+            other => panic!("{other:?}"),
+        };
+        let sampling = DeepSampling::from_bracket(&b.timeline, age, &deep);
+        let plates = b.crust.rotations().plate_ids.len() as u32;
+        let rotations = (0..plates)
+            .map(|p| plate_rotations(b.crust.rotations(), PlateIndex(p), &sampling))
+            .collect();
+        Self {
+            age,
+            grids,
+            sampling,
+            rotations,
+        }
+    }
+}
+
+/// One region of [`modern_path_on_the_real_bake`] at one age: its report and its sign misses.
+fn modern_path_case(
+    b: &Bake,
+    at: &ModernPathAge,
+    overview: &Grid,
+    name: &str,
+    lat: f64,
+    lon: f64,
+) -> (String, usize) {
     use timefly_core::globe::shell_surface_m;
     use timefly_core::worldgen::coarse::SnapshotField;
-    let mut total = 0;
-    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
-    for i in frames_needed(&b.timeline, age) {
-        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
-    }
-    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
-    let deep = match b.timeline.select_frames(age) {
-        FrameSelection::Deep(d) => d,
-        other => panic!("{other:?}"),
-    };
-    let sampling = DeepSampling::from_bracket(&b.timeline, age, &deep);
-    let plates = b.crust.rotations().plate_ids.len() as u32;
-    let rotations: Vec<PlateRotations> = (0..plates)
-        .map(|p| plate_rotations(b.crust.rotations(), PlateIndex(p), &sampling))
-        .collect();
+    let ModernPathAge {
+        age,
+        grids,
+        sampling,
+        rotations,
+    } = at;
+    let (age, sampling, rotations) = (*age, sampling, rotations.as_slice());
     let bridge = b.timeline.bridge_frame_index();
-    for (name, lat, lon) in [
-        ("east mediterranean", 35.0, 36.0),
-        ("alps", 46.5, 10.0),
-        ("scandinavia", 63.0, 15.0),
-        ("aegean", 38.5, 25.0),
-        ("himalayas", 28.0, 86.9),
-        ("beringia", 62.0, -175.0),
-        ("rockies", 48.5, -113.5),
-        ("japan", 36.0, 138.5),
-        ("panama", 9.0, -79.5),
-        ("sundaland", 5.0, 107.0),
-        ("red sea", 20.0, 37.5),
-    ] {
-        let centre = geo_to_render(latlon_to_geo(lat, lon));
-        let frame = RegionFrame { center: centre };
-        let mut tiles = TileSet::new();
-        tiles.set_overview(overview.clone()).unwrap();
-        let probe = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
-            grids[i].as_ref().unwrap()
-        })
-        .unwrap();
-        for (r, c) in probe.tiles_needed(&frame) {
-            let path = tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"));
-            tiles
-                .insert(r, c, read_tfgrid(&fs::read(path).unwrap()).unwrap())
-                .unwrap();
-        }
-        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
-            grids[i].as_ref().unwrap()
-        })
-        .unwrap();
-        let SnapshotField::Deep(df) = &field else {
-            panic!("{age} Ma is a deep bracket")
-        };
-        let spec = RegionSpec {
-            seed: 0x7F1E_0002,
-            ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
-        };
-        let t0 = std::time::Instant::now();
-        let grid = RegionGenerator::new(spec, &field, None).finish();
-        let secs = t0.elapsed().as_secs_f64();
-        let sample = |e: usize, d: RenderDir| {
-            let mut s = cube_rg(grids[sampling.endpoints[e].frame].as_ref().unwrap(), d);
-            if sampling.endpoints[e].frame == bridge {
-                let (la, lo) = geo_to_latlon(render_to_geo(d));
-                if let Some((h, _)) = tiles.sample_overview(la, lo) {
-                    s.elevation_m = f64::from(h);
-                }
-            }
-            s
-        };
-        let (mut checked, mut misses) = (0, Vec::new());
-        let half = 1_200_000.0;
-        for a in 0..=120 {
-            for k in 0..=120 {
-                let x = -half + 2.0 * half * f64::from(a) / 120.0;
-                let z = -half + 2.0 * half * f64::from(k) / 120.0;
-                let d = frame.local_to_dir(x, z);
-                let rs = rendered_surface(&b.crust, d, &sampling, &rotations, sample);
-                let reference = match rs {
-                    RenderedSurface::Land { elevation_m, .. }
-                    | RenderedSurface::GapLand { elevation_m } => elevation_m,
-                    RenderedSurface::Ocean => df.sliver_land_m(d).unwrap_or_else(|| {
-                        shell_surface_m(&sampling, [sample(0, d), sample(1, d)]).min(0.0)
-                    }),
-                };
-                if reference.abs() <= 150.0 {
-                    continue;
-                }
-                checked += 1;
-                let region = field.sample_overview(d).elevation_m;
-                if (region > 0.0) != (reference > 0.0) {
-                    misses.push((x / 1000.0, z / 1000.0, reference, region, label(&rs)));
-                }
+    let centre = geo_to_render(latlon_to_geo(lat, lon));
+    let frame = RegionFrame { center: centre };
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview.clone()).unwrap();
+    let probe = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    for (r, c) in probe.tiles_needed(&frame) {
+        let path = tile_dir().join(format!("r{r:02}c{c:02}.tfgrid"));
+        tiles
+            .insert(r, c, read_tfgrid(&fs::read(path).unwrap()).unwrap())
+            .unwrap();
+    }
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let SnapshotField::Deep(df) = &field else {
+        panic!("{age} Ma is a deep bracket")
+    };
+    let spec = RegionSpec {
+        seed: 0x7F1E_0002,
+        ..RegionSpec::new(centre, YearsBp::from_myr(age), 0)
+    };
+    let t0 = std::time::Instant::now();
+    let grid = RegionGenerator::new(spec, &field, None).finish();
+    let secs = t0.elapsed().as_secs_f64();
+    let sample = |e: usize, d: RenderDir| {
+        let mut s = cube_rg(grids[sampling.endpoints[e].frame].as_ref().unwrap(), d);
+        if sampling.endpoints[e].frame == bridge {
+            let (la, lo) = geo_to_latlon(render_to_geo(d));
+            if let Some((h, _)) = tiles.sample_overview(la, lo) {
+                s.elevation_m = f64::from(h);
             }
         }
-        let low = |f: &timefly_core::worldgen::generate::Field| {
-            f.elevation_m().iter().copied().fold(f32::MAX, f32::min)
-        };
-        total += misses.len();
-        println!(
-            "{age} Ma {name}: {:.2} s single-threaded, {} tiles; {checked} off-node checks, {} \
-             sign misses; inner min {:.0} m",
-            secs,
-            tiles.len(),
-            misses.len(),
-            low(&grid.inner)
-        );
-        for m in misses.iter().take(5) {
-            println!(
-                "    miss at ({:.0}, {:.0}) km: reference {:.0}, region {:.0}, {}",
-                m.0, m.1, m.2, m.3, m.4
-            );
+        s
+    };
+    let (mut checked, mut misses) = (0, Vec::new());
+    let half = 1_200_000.0;
+    for a in 0..=120 {
+        for k in 0..=120 {
+            let x = -half + 2.0 * half * f64::from(a) / 120.0;
+            let z = -half + 2.0 * half * f64::from(k) / 120.0;
+            let d = frame.local_to_dir(x, z);
+            let rs = rendered_surface(&b.crust, d, sampling, rotations, sample);
+            let reference = match rs {
+                RenderedSurface::Land { elevation_m, .. }
+                | RenderedSurface::GapLand { elevation_m } => elevation_m,
+                RenderedSurface::Ocean => df.sliver_land_m(d).unwrap_or_else(|| {
+                    shell_surface_m(sampling, [sample(0, d), sample(1, d)]).min(0.0)
+                }),
+            };
+            if reference.abs() <= 150.0 {
+                continue;
+            }
+            checked += 1;
+            let region = field.sample_overview(d).elevation_m;
+            if (region > 0.0) != (reference > 0.0) {
+                misses.push((x / 1000.0, z / 1000.0, reference, region, label(&rs)));
+            }
         }
     }
-    total
+    let low = |f: &timefly_core::worldgen::generate::Field| {
+        f.elevation_m().iter().copied().fold(f32::MAX, f32::min)
+    };
+    let mut report = format!(
+        "{age} Ma {name}: {:.2} s on one thread (other cases ran alongside), {} tiles; \
+         {checked} off-node checks, {} sign misses; inner min {:.0} m",
+        secs,
+        tiles.len(),
+        misses.len(),
+        low(&grid.inner)
+    );
+    for m in misses.iter().take(5) {
+        report += &format!(
+            "\n    miss at ({:.0}, {:.0}) km: reference {:.0}, region {:.0}, {}",
+            m.0, m.1, m.2, m.3, m.4
+        );
+    }
+    (report, misses.len())
 }
 
 /// One bench-region candidate's numbers over the real bake.
