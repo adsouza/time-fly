@@ -79,6 +79,10 @@ pub struct JourneyRoute {
     /// 2026-11-25): its sand seas run near the interval at 2560 x 1440 and fail the uncapped
     /// rule whenever the display doesn't pace the run.
     pub flight_gated: bool,
+    /// Time steps after the hops (M5 Task 5): each a press of the younger key to the next stop,
+    /// held at full cover until the stop's region shows, its hold timed and gated as the hops'
+    /// are. 0 for none.
+    pub time_steps: u32,
 }
 
 /// The Alps east: M3's first journey route, now only the headless tests' (the tiny fixture).
@@ -89,6 +93,7 @@ pub const ALPS_ROUTE: JourneyRoute = JourneyRoute {
     crosses: &[],
     site: None,
     flight_gated: true,
+    time_steps: 0,
 };
 
 /// The routes, in the order a run flies them ([`JOURNEY_ORDER`]):
@@ -104,7 +109,10 @@ pub const ALPS_ROUTE: JourneyRoute = JourneyRoute {
 ///   data, the local high point), and the second lands 104–106 km from the cube corner at
 ///   35.26° N, 135° E (measured; render direction `(1, 1, −1) / √3`, with geo `(x, y, z)` = render
 ///   `(z, x, y)`), where the generator's lattice spans three cube faces.
-pub const JOURNEY_ROUTES: [JourneyRoute; 4] = [
+/// - **Indus** north from Mohenjo-daro (27.33° N, 68.14° E) at the 2260 BCE cultural stop, then
+///   [`TIME_STEPS_PER_LEG`] time steps younger through consecutive cultural stops, 1930 BCE to
+///   630 BCE (M5 Task 5): each stop runs its own continental pass.
+pub const JOURNEY_ROUTES: [JourneyRoute; 5] = [
     JourneyRoute {
         region: BenchRegion {
             name: "Andes",
@@ -121,6 +129,7 @@ pub const JOURNEY_ROUTES: [JourneyRoute; 4] = [
         crosses: &[],
         site: None,
         flight_gated: true,
+        time_steps: 0,
     },
     JourneyRoute {
         region: BENCH_REGIONS[0],
@@ -129,6 +138,7 @@ pub const JOURNEY_ROUTES: [JourneyRoute; 4] = [
         crosses: &[],
         site: None,
         flight_gated: false,
+        time_steps: 0,
     },
     JourneyRoute {
         region: BenchRegion {
@@ -152,6 +162,7 @@ pub const JOURNEY_ROUTES: [JourneyRoute; 4] = [
             kind: SiteKind::Canyon,
         }),
         flight_gated: true,
+        time_steps: 0,
     },
     JourneyRoute {
         region: BenchRegion {
@@ -175,11 +186,30 @@ pub const JOURNEY_ROUTES: [JourneyRoute; 4] = [
             kind: SiteKind::Peak,
         }),
         flight_gated: true,
+        time_steps: 0,
+    },
+    JourneyRoute {
+        region: BenchRegion {
+            name: "Indus",
+            arg: RegionArg {
+                lat_deg: 27.33,
+                lon_deg: 68.14,
+                years: 4285.0,
+            },
+            pan_from_previous: false,
+            flight_gated: true,
+        },
+        yaw: NORTH_YAW,
+        heading: "north",
+        crosses: &[],
+        site: None,
+        flight_gated: true,
+        time_steps: TIME_STEPS_PER_LEG,
     },
 ];
 /// The journeys of a run, by route: every route once, then the Andes again, so the memory
-/// cycles compare the Andes with itself (about 7 minutes natively).
-pub const JOURNEY_ORDER: [usize; 5] = [0, 1, 2, 3, 0];
+/// cycles compare the Andes with itself (about 8 minutes natively).
+pub const JOURNEY_ORDER: [usize; 6] = [0, 1, 2, 3, 4, 0];
 
 /// The great-circle distance (km) from an era-frame direction to the nearest corner of the
 /// terrain's cube sphere (the render frame's `(±1, ±1, ±1) / √3`, `crate::cube`'s face planes).

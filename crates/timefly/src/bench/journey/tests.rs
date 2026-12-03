@@ -84,7 +84,7 @@ fn holds_run_from_the_first_opaque_frame_to_the_first_frame_below_it() {
 
 #[test]
 fn a_journey_names_its_four_transitions() {
-    let transitions = cycle_transitions(HOPS_PER_CYCLE);
+    let transitions = cycle_transitions(HOPS_PER_CYCLE, 0);
     assert_eq!(
         transitions,
         [
@@ -536,6 +536,8 @@ fn the_leave_is_tapped_every_other_frame_until_the_climb_takes() {
         hops: HOPS_PER_CYCLE,
         since: 0.0,
         cruising: true,
+        steps: 0,
+        step_to: None,
     };
     // `Navigation` absent reads as the globe: not flying, so no leave yet.
     app.update();
@@ -707,6 +709,8 @@ fn the_bench_judges_each_hop_against_its_own_legs_flight() {
         hops: 0,
         since: 0.0,
         cruising: true,
+        steps: 0,
+        step_to: None,
     };
     let hop = |swapped: bool| NavPhase::Hopping {
         centre: RenderDir(DVec3::X),
@@ -792,23 +796,24 @@ fn the_bench_judges_each_hop_against_its_own_legs_flight() {
 #[test]
 fn web_hop_memory_on_the_route_set_lets_each_new_route_grow() {
     // The route set flies the Andes, Pangaea, the Grand Canyon, Mt Fuji (its second hop at the
-    // cube corner, where the lattice is 35 MiB against the Andes' 14-16), then the Andes again.
-    // wasm linear memory never shrinks, so a larger region raises it for good: growth is a
-    // leak only on a repeat visit, the second Andes journey.
+    // cube corner, where the lattice is 35 MiB against the Andes' 14-16), the Indus, then the
+    // Andes again. wasm linear memory never shrinks, so a larger region raises it for good:
+    // growth is a leak only on a repeat visit, the second Andes journey.
     let config = JourneyBenchConfig::new(60, true);
-    assert_eq!(config.journeys, [0, 1, 2, 3, 0]);
-    let repeats: Vec<bool> = (0..5).map(|c| config.is_repeat(c)).collect();
-    assert_eq!(repeats, [false, false, false, false, true]);
+    assert_eq!(config.journeys, [0, 1, 2, 3, 4, 0]);
+    let repeats: Vec<bool> = (0..6).map(|c| config.is_repeat(c)).collect();
+    assert_eq!(repeats, [false, false, false, false, false, true]);
     let mib = |m: u64| Some(m << 20);
     // (journey, linear memory before and after each of its two hops), MiB.
     let run = |andes_again: u64| {
-        let growth: [(u32, [(u64, u64); 2]); 5] = [
+        let growth: [(u32, [(u64, u64); 2]); 6] = [
             (0, [(300, 340), (340, 344)]),
             (1, [(344, 344), (344, 344)]),
             (2, [(344, 352), (352, 356)]),
             // Fuji over the coast, then the corner's larger lattice.
             (3, [(380, 400), (400, 410)]),
-            (4, [(410, 410), (410, andes_again)]),
+            (4, [(410, 410), (410, 410)]),
+            (5, [(410, 410), (410, andes_again)]),
         ];
         growth
             .iter()
@@ -829,7 +834,7 @@ fn web_memory_cycles_compare_a_repeat_with_the_memory_before_it() {
     let mib = |m: u64| Some(m << 20);
     // On the globe after each journey. Natively each route against its own first visit: the
     // Andes 500 then 520 (+4%).
-    let native = [mib(500), mib(480), mib(510), mib(560), mib(520)];
+    let native = [mib(500), mib(480), mib(510), mib(560), mib(540), mib(520)];
     let judged = config.memory_cycle_verdicts(&native, false);
     assert_eq!(judged.len(), 1, "{judged:?}");
     let (route, visits, (ok, increase)) = judged[0];
@@ -838,14 +843,14 @@ fn web_memory_cycles_compare_a_repeat_with_the_memory_before_it() {
     // On the web memory only grows: after Fuji's corner the second Andes visit reads 560 MiB,
     // +12% of the first visit's 500, over the 10% tolerance though the Andes added nothing.
     // Like with like is the memory just before the repeat (after Fuji): flat.
-    let web = [mib(500), mib(500), mib(510), mib(560), mib(560)];
+    let web = [mib(500), mib(500), mib(510), mib(560), mib(560), mib(560)];
     let natively_read = config.memory_cycle_verdicts(&web, false);
     assert!(!natively_read[0].2.0, "{natively_read:?}");
     let judged = config.memory_cycle_verdicts(&web, true);
     assert_eq!(judged.len(), 1, "{judged:?}");
     assert_eq!(judged[0], (0, 2, (true, 0.0)));
     // The repeat itself growing past the tolerance fails.
-    let leaks = [mib(500), mib(500), mib(510), mib(560), mib(620)];
+    let leaks = [mib(500), mib(500), mib(510), mib(560), mib(560), mib(620)];
     let judged = config.memory_cycle_verdicts(&leaks, true);
     assert!(!judged[0].2.0, "{judged:?}");
     assert!((judged[0].2.1 - 60.0 / 560.0).abs() < 1e-9, "{judged:?}");
@@ -870,6 +875,8 @@ fn a_retried_hop_scores_only_the_promoted_destination() {
         hops: 0,
         since: 0.0,
         cruising: true,
+        steps: 0,
+        step_to: None,
     };
     let hop = |lift: f32, swapped: bool| NavPhase::Hopping {
         centre: RenderDir(DVec3::X),
@@ -1023,12 +1030,14 @@ fn the_routes_reach_what_they_are_chosen_for() {
 fn journeys_are_named_and_their_memory_compared_by_route() {
     let config = JourneyBenchConfig::new(60, true);
     assert_eq!(config.tag(0), "cycle 1, Andes");
-    assert_eq!(config.tag(4), "cycle 5, Andes");
+    assert_eq!(config.tag(5), "cycle 6, Andes");
     assert_eq!(config.tag(3), "cycle 4, Mt Fuji");
-    let samples = [10, 20, 30, 40, 11];
+    assert_eq!(config.tag(4), "cycle 5, Indus");
+    let samples = [10, 20, 30, 40, 50, 11];
     let grouped = config.by_route(&samples);
     assert_eq!(grouped[0], (0, vec![10, 11]));
     assert_eq!(grouped[3], (3, vec![40]));
+    assert_eq!(grouped[4], (4, vec![50]));
     // One route: the old names and every cycle against the first.
     let single = JourneyBenchConfig::single(60, true, ALPS_ROUTE);
     assert_eq!(single.journeys, [0, 0, 0]);
@@ -1207,7 +1216,7 @@ fn flight_pacing_is_decided_once_per_run() {
 fn an_ungated_routes_flight_never_fails_the_run() {
     // Pangaea's flight is reported only (owner, 2026-11-25); every other route's gates.
     let gated: Vec<bool> = JOURNEY_ROUTES.iter().map(|r| r.flight_gated).collect();
-    assert_eq!(gated, [true, false, true, true]);
+    assert_eq!(gated, [true, false, true, true, true]);
     const { assert!(ALPS_ROUTE.flight_gated) };
     let verdict = |route, pass, gated| RouteFlight {
         route,
@@ -1623,6 +1632,8 @@ fn a_stage_with_no_script_overrides_stray_device_movement() {
         hops: HOPS_PER_CYCLE,
         since: 0.0,
         cruising: true,
+        steps: 0,
+        step_to: None,
     };
     app.insert_resource(Navigation {
         phase: NavPhase::Flying,
@@ -1648,8 +1659,10 @@ fn the_banner_names_each_stage() {
         hops,
         since: 0.0,
         cruising: true,
+        steps: 0,
+        step_to: None,
     };
-    let headline = "Andes · journey 1 of 5".to_string();
+    let headline = "Andes · journey 1 of 6".to_string();
     let with = |phase: &str| (headline.clone(), Some(phase.to_string()));
     let waiting = ("Waiting for the globe".to_string(), None);
     assert_eq!(banner_of(Stage::WaitingForGlobe, None), waiting);
@@ -1677,6 +1690,24 @@ fn the_banner_names_each_stage() {
     assert_eq!(banner_of(region(0), None), with("Flying out"));
     assert_eq!(banner_of(region(1), None), with("Hop 1"));
     assert_eq!(banner_of(region(2), None), with("Hop 2"));
+    // A route's time steps: the one in flight, then the last one done until the next.
+    let stepping = |steps, step_to| Stage::Region {
+        cycle: 0,
+        hops: 2,
+        since: 0.0,
+        cruising: true,
+        steps,
+        step_to,
+    };
+    assert_eq!(
+        banner_of(stepping(0, Some(YearsBp(3955.0))), None),
+        with("Time step 1")
+    );
+    assert_eq!(banner_of(stepping(1, None), None), with("Time step 1"));
+    assert_eq!(
+        banner_of(stepping(1, Some(YearsBp(3645.0))), None),
+        with("Time step 2")
+    );
     assert_eq!(
         banner_of(
             Stage::Climb {
@@ -1697,15 +1728,15 @@ fn the_banner_names_each_stage() {
         ),
         with("Back on the globe")
     );
-    // The later journeys name their own route and number: Andes again is the fifth.
-    let fifth = banner_of(
+    // The later journeys name their own route and number: Andes again is the sixth.
+    let sixth = banner_of(
         Stage::Dive {
-            cycle: 4,
+            cycle: 5,
             since: 0.0,
         },
         None,
     );
-    assert_eq!(fifth.0, "Andes · journey 5 of 5");
+    assert_eq!(sixth.0, "Andes · journey 6 of 6");
     let second = banner_of(
         Stage::Dive {
             cycle: 1,
@@ -1713,7 +1744,7 @@ fn the_banner_names_each_stage() {
         },
         None,
     );
-    assert_eq!(second.0, "Pangaea interior · journey 2 of 5");
+    assert_eq!(second.0, "Pangaea interior · journey 2 of 6");
 }
 
 #[test]

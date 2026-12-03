@@ -3361,3 +3361,276 @@ fn real_continental_pass_timing() {
         }
     }
 }
+
+/// M5 Task 5: three cultural stops over the real bake (2260 BCE near Mohenjo-daro, 3410 BCE at
+/// Uruk, 850 CE on the Ecuador coast). At each, the globe's pass for the stop finishes, a region
+/// dived into there generates with it and the era's climate grids, and two regions 100 km apart
+/// agree bit for bit where they overlap, rivers included, as at the standard stops.
+///
+/// The worktree has no globe data: point `TIMEFLY_REAL_ASSET_ROOT` at a folder whose `data`
+/// links to the main checkout's `crates/timefly/assets/data`.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
+    use timefly::region::tiles::TileManifest;
+    use timefly::time::GlobeTime;
+    use timefly_core::worldgen::coarse::{snapshot_field, snapshot_sea_level_anomaly_m};
+    use timefly_core::worldgen::frame::RegionFrame;
+    use timefly_core::worldgen::generate::{FieldKind, RegionGenerator, Texel};
+    use timefly_core::worldgen::grid::{RIVER_NONE, SURFACE_RAISE_STEPS, SURFACE_SHORE};
+
+    const STOPS: [(&str, f64, f64, f64); 3] = [
+        ("Mohenjo-daro, 2260 BCE", 27.33, 68.14, 4285.0),
+        ("Uruk, 3410 BCE", 31.32, 45.64, 5435.0),
+        ("Ecuador coast, 850 CE", -0.95, -80.72, 1176.0),
+    ];
+    // A real pass and a full-size region take seconds each in the unoptimized test build.
+    const DEADLINE: Duration = Duration::from_secs(300);
+    let root = std::env::var_os("TIMEFLY_REAL_ASSET_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets"));
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real data under {}; skipped", root.display());
+        return;
+    }
+    let manifest = TileManifest::parse(&fs::read(root.join(TILE_MANIFEST_PATH)).unwrap()).unwrap();
+    // The load clock stands still while the globe loads, so the present's pass never settles.
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+        add_hydro_sized(app, true, LatticeSizes::default());
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        16,
+    )));
+    let update_for = |app: &mut App, what: &str, done: &dyn Fn(&App) -> bool| {
+        let deadline = Instant::now() + DEADLINE;
+        while !done(app) {
+            app.update();
+            assert!(Instant::now() < deadline, "{what}: not after {DEADLINE:?}");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    };
+    for (name, lat, lon, years) in STOPS {
+        let age = YearsBp(years);
+        // The globe settles on the stop and runs its pass.
+        app.insert_resource(GlobeTime::at(age));
+        update_for(&mut app, name, &|app| {
+            hydro_seen(app).finished().iter().any(|f| f.age == age)
+        });
+        let pass = *hydro_seen(&app)
+            .finished()
+            .iter()
+            .find(|f| f.age == age)
+            .unwrap();
+        assert!(
+            pass.river_nodes > 0 && pass.beyer_rainfall,
+            "{name}: {pass:?}"
+        );
+        // A dive there generates with the pass and the era's climate.
+        app.world_mut().resource_mut::<Seen>().generated.clear();
+        request(&mut app, lat, lon, years);
+        update_for(&mut app, name, &|app| {
+            state(app) == RegionState::InRegion
+                && !app.world().resource::<Seen>().generated.is_empty()
+        });
+        let region = app.world().resource::<Seen>().generated[0];
+        assert_eq!(region.spec.snapshot, age, "{name}");
+        assert!(
+            region.hydrology && region.historical_biomes && !region.fallback,
+            "{name}: {region:?}"
+        );
+        println!("{name}: {pass:?}; region {} ms", region.millis);
+
+        // Two regions 100 km apart over the same snapshot field and pass agree in the overlap.
+        let hydro = app
+            .world_mut()
+            .resource_mut::<HydroCache>()
+            .get(age)
+            .expect("the stop's pass is cached");
+        let data = app.world().resource::<GlobeData>();
+        let (timeline, crust) = (data.timeline.clone(), data.crust.clone());
+        let read =
+            |path: &Path| Arc::new(read_tfgrid(&fs::read(root.join(path)).unwrap()).unwrap());
+        let frames: Vec<Option<Arc<Grid>>> = (0..timeline.frames().len())
+            .map(|f| Some(read(data.frame_path(f).path())))
+            .collect();
+        let a = dir(lat, lon);
+        let b = RegionFrame { center: a }.local_to_dir(100_000.0, 0.0);
+        let spec_at = |c: RenderDir| RegionSpec {
+            center: c,
+            ..region.spec
+        };
+        let margin = TILE_MARGIN_M.max(river_tile_margin_m(&hydro.lattice));
+        let mut tiles = TileSet::new();
+        for c in [a, b] {
+            for key in tiles_needed(&spec_at(c), &timeline, &crust, &frames, margin).unwrap() {
+                // The bake writes no tile where there is only ocean; the region reads the
+                // overview there, as the game does.
+                if tiles.contains(key.0, key.1) || !manifest.tiles.contains_key(&key) {
+                    continue;
+                }
+                let path = manifest.payload_path(&tile_path(key.0, key.1));
+                let grid = read(Path::new(&path)).as_ref().clone();
+                tiles.insert(key.0, key.1, grid).unwrap();
+            }
+        }
+        let overview = manifest.payload_path(OVERVIEW_PATH);
+        tiles
+            .set_overview(read(Path::new(&overview)).as_ref().clone())
+            .unwrap();
+        let field = snapshot_field(&timeline, &crust, &tiles, false, age.myr(), |i| {
+            frames[i].as_deref().unwrap()
+        })
+        .unwrap();
+        assert_eq!(
+            region.spec.sea_level_anomaly_m,
+            snapshot_sea_level_anomaly_m(&timeline, age.myr()),
+            "{name}"
+        );
+        let ga = RegionGenerator::new(spec_at(a), &field, Some(&hydro));
+        let gb = RegionGenerator::new(spec_at(b), &field, Some(&hydro));
+        let mut rivers = 0;
+        for k in 0..=40 {
+            for z in [-30_000.0, 0.0, 30_000.0] {
+                let p =
+                    RegionFrame { center: a }.local_to_dir(30_000.0 + 1_000.0 * f64::from(k), z);
+                for kind in [FieldKind::Inner, FieldKind::Apron] {
+                    let (ta, tb) = (ga.sample_texel_in(kind, p), gb.sample_texel_in(kind, p));
+                    let bits = |t: &Texel| (t.h.to_bits(), t.water_level_m.to_bits(), t.river);
+                    assert_eq!(bits(&ta), bits(&tb), "{name}: {kind:?} probe {k}, {z}");
+                    // As `assert_same_surface_but_dryness` in the generator's tests: the biome
+                    // and the snowline's dryness raise read each region's own apron (R9, R27).
+                    let (sa, sb) = (ta.surface, tb.surface);
+                    assert_eq!(sa[1], sb[1], "{name}: era byte, probe {k}");
+                    assert_eq!(
+                        sa[3] & SURFACE_SHORE,
+                        sb[3] & SURFACE_SHORE,
+                        "{name}: shore"
+                    );
+                    if sa[3] & SURFACE_RAISE_STEPS == sb[3] & SURFACE_RAISE_STEPS {
+                        assert_eq!(sa[2], sb[2], "{name}: ice, probe {k}");
+                    }
+                    rivers += usize::from(ta.river != RIVER_NONE);
+                }
+            }
+        }
+        println!("    {rivers} overlap probes on a river");
+        assert!(rivers > 0, "{name}: no river in the overlap to compare");
+        app.world_mut().write_message(RegionLeft);
+        app.update();
+    }
+}
+
+/// M5 Task 5, Step 4: the holds of six time steps in a region over the real bake, younger from
+/// the 2260 BCE stop near Mohenjo-daro through six consecutive cultural stops (1930 BCE to
+/// 630 BCE), with the continental pass on and real (wall) time. Each step is a key press: the
+/// view fades to full cover, holds until the stop's region (and its era's pass) is ready, and
+/// fades back. Prints, per step, the hold (first frame at full cover to the first below it, as
+/// the journey bench's `HoldClock`), the press to the region's generation, its wait for the
+/// pass, and the pass's own wall time, for `docs/testing/m5/stops.md`. No renderer: the holds
+/// are the CPU's part of the native ones.
+///
+/// The worktree has no globe data: point `TIMEFLY_REAL_ASSET_ROOT` at a folder whose `data`
+/// links to the main checkout's `crates/timefly/assets/data`.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/; prints the cultural stops' holds"]
+fn cultural_stop_holds_on_the_real_bake() {
+    use timefly::cloud::CloudDensity;
+    use timefly::fly_camera::FlyCameraPlugin;
+    use timefly::region::navigate::{NavPhase, Navigation, RegionNavigationPlugin};
+    use timefly::time::{GlobeTime, YOUNGER_KEY};
+
+    let root = std::env::var_os("TIMEFLY_REAL_ASSET_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets"));
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real data under {}; skipped", root.display());
+        return;
+    }
+    let start = YearsBp(4285.0);
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        app.insert_resource(GlobeTime::at(start));
+        add_hydro_sized(app, true, LatticeSizes::default());
+    });
+    app.init_resource::<ButtonInput<KeyCode>>()
+        .add_plugins((RegionNavigationPlugin, FlyCameraPlugin));
+    let phase = |app: &App| app.world().resource::<Navigation>().phase;
+    let deadline = |app: &App, since: Instant, what: &str| {
+        assert!(
+            since.elapsed() < Duration::from_secs(300),
+            "{what}: still {:?} in {:?}",
+            phase(app),
+            state(app)
+        );
+    };
+    let since = Instant::now();
+    request(&mut app, 27.33, 68.14, start.0);
+    while !(phase(&app) == NavPhase::Flying
+        && state(&app) == RegionState::InRegion
+        && active(&app).grid.spec.snapshot == start)
+    {
+        app.update();
+        deadline(&app, since, "entering at 2260 BCE");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    println!("entered at 2260 BCE in {:?}", since.elapsed());
+    let mut holds = Vec::new();
+    for step in 1..=6 {
+        let generated_before = app.world().resource::<Seen>().generated.len();
+        let finished_before = hydro_seen(&app).finished().len();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(YOUNGER_KEY);
+        let pressed = Instant::now();
+        app.update();
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.release(YOUNGER_KEY);
+            keys.clear();
+        }
+        let age = app.world().resource::<GlobeTime>().years();
+        let mut clock = timefly::bench::journey::HoldClock::default();
+        let mut generated_at = None;
+        loop {
+            app.update();
+            let now = pressed.elapsed().as_secs_f64();
+            clock.observe(now, app.world().resource::<CloudDensity>().0);
+            if generated_at.is_none()
+                && app.world().resource::<Seen>().generated.len() > generated_before
+            {
+                generated_at = Some(now);
+            }
+            if phase(&app) == NavPhase::Flying && active(&app).grid.spec.snapshot == age {
+                break;
+            }
+            deadline(&app, pressed, &format!("step {step} to {} years", age.0));
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let region = *app.world().resource::<Seen>().generated.last().unwrap();
+        let pass = hydro_seen(&app).finished()[finished_before..]
+            .iter()
+            .find(|f| f.age == age)
+            .copied();
+        let hold_ms = clock.hold_ms().unwrap_or(0.0);
+        println!(
+            "step {step} to {} years: hold {hold_ms:.0} ms; generated {:.0} ms after the press \
+             (pass wait {} ms, region {} ms, hydrology {}); the stop's pass {}; back flying {:.0} ms",
+            age.0,
+            generated_at.unwrap_or(f64::NAN) * 1000.0,
+            region.hydro_wait_ms,
+            region.millis,
+            region.hydrology,
+            pass.map_or("cached or prefetched".to_string(), |p| format!(
+                "{} ms wall",
+                p.wall_ms
+            )),
+            pressed.elapsed().as_secs_f64() * 1000.0
+        );
+        holds.push(hold_ms);
+    }
+    println!(
+        "holds: {:?} ms; the longest {:.0} ms",
+        holds.iter().map(|h| h.round()).collect::<Vec<_>>(),
+        holds.iter().copied().fold(0.0, f64::max)
+    );
+}

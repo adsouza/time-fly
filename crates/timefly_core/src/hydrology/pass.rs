@@ -268,6 +268,13 @@ impl NodeSource for SnapshotSource<'_> {
     }
 }
 
+/// Whether `age` is the present-day snapshot, where the present-only rules apply: the lake map
+/// decides every lake, today's courses burn at their present levels, and the regulated offtakes
+/// (Farakka) divert. Every other era, however recent, is past (M5 Task 5).
+pub(crate) fn is_present_day(age: YearsBp) -> bool {
+    age.0 <= 0.0
+}
+
 /// How far beyond a region's inner field its river refinement reads the terrain (m), for
 /// [`CoarseField::tiles_needed_with_margin`]: the farthest read
 /// ([`river_read_reach_m`](crate::worldgen::generate::rivers::river_read_reach_m) at
@@ -534,7 +541,10 @@ impl HydroPrep {
                             });
                         }
                         let table = table_surfaces(&self.lake_levels, source);
-                        Stage::TodayRivers(Box::new(TodayBurn::new(table, self.age.0 <= 0.)))
+                        Stage::TodayRivers(Box::new(TodayBurn::new(
+                            table,
+                            is_present_day(self.age),
+                        )))
                     } else {
                         self.route()
                     }
@@ -634,7 +644,7 @@ impl HydroPrep {
                     used += u.max(1);
                     if done {
                         if self.data_lakes && matches!(self.today, TodayTable::Shipped) {
-                            let present = self.age.0 <= 0.;
+                            let present = is_present_day(self.age);
                             acc.deltas = super::delta::Deltas::surveyed(
                                 &lattice,
                                 present,
@@ -905,7 +915,7 @@ impl HydroPrep {
 
     /// The present-day snapshot with today's terrain: the map decides every lake.
     fn present(&self) -> bool {
-        self.data_lakes && self.age.0 <= 0.0
+        self.data_lakes && is_present_day(self.age)
     }
 
     /// Lowers each strait's and gorge's nodes to its level ([`strait_levels`]), moved by the
@@ -2606,6 +2616,27 @@ mod tests {
         assert!(humid.outflow_m3s > 0.0, "{humid:?}");
         assert!(p.lakes_on(ARID).is_empty());
         assert!(shared().lakes_on(TERMINAL).len() == 1 && p.lakes_on(TERMINAL).is_empty());
+    }
+
+    /// M5 Task 5: the cultural stops are past eras, however recent. At 960 CE the lake map
+    /// decides no lake (the terminal island keeps the lake its own balance gives, as at 6 ka, where
+    /// the present has none), today's courses burn as in the past, and the Farakka offtake (the
+    /// only regulated one) does not divert, while the natural Bhagirathi offtake does. Data lakes
+    /// and the lake level table still apply, as at every recent era (ruling R12).
+    #[test]
+    fn present_only_rules_stay_present_only() {
+        let ce_960 = YearsBp(2026.0 - 960.0);
+        assert!(is_present_day(YearsBp(0.0)) && !is_present_day(ce_960));
+        let p = Shared::new(true, ce_960);
+        assert!(p.h.data_lakes);
+        assert_eq!(p.lakes_on(TERMINAL).len(), 1, "{:?}", p.h.lakes);
+        assert!(shared_present().lakes_on(TERMINAL).is_empty());
+        const FARAKKA: u32 = 217_333;
+        const BHAGIRATHI: u32 = 220_035;
+        let past = super::super::delta::surveyed_heads(is_present_day(ce_960));
+        let present = super::super::delta::surveyed_heads(true);
+        assert!(present.contains(&FARAKKA) && !present.contains(&BHAGIRATHI));
+        assert!(!past.contains(&FARAKKA) && past.contains(&BHAGIRATHI));
     }
 
     /// An ocean planet with a 1,500 km continent at (45° N, 30° E) holding a −500 m inland sea

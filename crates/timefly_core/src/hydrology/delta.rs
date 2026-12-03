@@ -38,6 +38,28 @@ struct Survey {
     arms: Vec<(f32, Vec<u32>)>,
 }
 
+impl Survey {
+    /// Whether the survey applies at the present day (`present`) or in a past era: a regulated
+    /// offtake only at the present, a natural one only in the past.
+    fn applies(&self, present: bool) -> bool {
+        if present {
+            !self.past_only
+        } else {
+            !self.present_only
+        }
+    }
+}
+
+/// The surveyed fork heads that apply at the present day (`present`) or in a past era.
+#[cfg(test)]
+pub(crate) fn surveyed_heads(present: bool) -> Vec<u32> {
+    surveys()
+        .iter()
+        .filter(|s| s.applies(present))
+        .map(|s| s.head)
+        .collect()
+}
+
 fn surveys() -> &'static [Survey] {
     static DATA: OnceLock<Vec<Survey>> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -107,8 +129,7 @@ impl Deltas {
         }
         for survey in surveys() {
             let h = survey.head;
-            if (survey.present_only && !present)
-                || (survey.past_only && present)
+            if !survey.applies(present)
                 || !available(h)
                 || !burnt(h)
                 || routed.ocean[h as usize]
