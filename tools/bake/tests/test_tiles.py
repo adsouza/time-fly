@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -63,6 +64,45 @@ def test_mode_resample_picks_majority_and_ignores_zero_ties():
     assert tiles.mode_resample(np.array([[7, 2], [2, 7]], np.uint8), 2).tolist() == [[2]]
     two_blocks = np.array([[1, 1, 9, 0], [1, 0, 9, 9]], np.uint8)
     assert tiles.mode_resample(two_blocks, 2).tolist() == [[1, 9]]
+
+
+def _brute_mode(codes, factor):
+    h, w = codes.shape
+    out = np.zeros((h // factor, w // factor), dtype=codes.dtype)
+    for i in range(h // factor):
+        for j in range(w // factor):
+            block = codes[i * factor : (i + 1) * factor, j * factor : (j + 1) * factor].ravel()
+            counts = Counter(int(c) for c in block if c != 0)
+            if counts:
+                out[i, j] = min(counts, key=lambda c: (-counts[c], c))
+    return out
+
+
+@pytest.mark.parametrize("factor", [2, 3, 5])
+@pytest.mark.parametrize("workers", [1, 4])
+def test_mode_resample_matches_a_brute_force_count(factor, workers, monkeypatch):
+    # Many classes and lots of zeros and ties, over more rows than one chunk, so both the
+    # pairwise (factor 2 and 3 with 30 classes) and per-class (factor 5) paths run threaded.
+    monkeypatch.setattr(tiles, "WORKERS", workers)
+    rng = np.random.default_rng(factor * 10 + workers)
+    rows = (tiles._CHUNK_ROWS // factor + 3) * factor
+    codes = rng.integers(0, 31, size=(rows, 12 * factor), dtype=np.uint8)
+    codes[rng.random(codes.shape) < 0.4] = 0
+    codes[: factor * 2] = 0  # whole blocks of no data
+    tie = np.array([3, 7] * (factor * factor), dtype=np.uint8)[: factor * factor]
+    codes[factor * 2 : factor * 3, :factor] = tie.reshape(factor, factor)  # a 3/7 tie block
+    assert np.array_equal(tiles.mode_resample(codes, factor), _brute_mode(codes, factor))
+
+
+def test_both_block_mode_paths_agree():
+    rng = np.random.default_rng(7)
+    for factor in (2, 3, 4):
+        block = rng.integers(0, 31, size=(40, factor, 50, factor), dtype=np.uint8)
+        block[rng.random(block.shape) < 0.5] = 0
+        classes = [int(c) for c in np.unique(block) if c != 0]
+        assert np.array_equal(
+            tiles._block_mode_pairwise(block), tiles._block_mode_by_class(block, classes)
+        )
 
 
 def test_mode_resample_nodes_centres_windows_on_lattice_nodes():

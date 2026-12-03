@@ -142,13 +142,17 @@ pub fn farming(lu: &LandUseSample, age: YearsBp, first_farming: Option<YearsBp>)
     }
 }
 
-/// The population density (per km²) a lattice site reads: HYDE's, or a stand-in (ruling R18).
+/// The population density (per km²) a lattice site reads: HYDE's, or a stand-in where HYDE says
+/// nothing (ruling R18). Where people farm, HYDE's density is floored at the farming stand-in
+/// (ruling R22): HYDE spreads a prehistoric region's people evenly over its land (about 3 per km²
+/// on the Indus plain in 2000 BCE), while farmers gathered in villages along the rivers.
 pub fn density_per_km2(lu: &LandUseSample, farming: bool) -> f32 {
-    lu.density_per_km2.unwrap_or(if farming {
-        FALLBACK_FARMING_DENSITY
-    } else {
-        FALLBACK_FORAGING_DENSITY
-    })
+    match (lu.density_per_km2, farming) {
+        (Some(d), true) => d.max(FALLBACK_FARMING_DENSITY),
+        (Some(d), false) => d,
+        (None, true) => FALLBACK_FARMING_DENSITY,
+        (None, false) => FALLBACK_FORAGING_DENSITY,
+    }
 }
 
 /// A lattice site's tier from its density (D7's table): only camps before farming; a hamlet

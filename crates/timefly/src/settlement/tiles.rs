@@ -35,6 +35,8 @@ use timefly_core::culture::{Chronology, Regions};
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
+
+use crate::landuse::LandUse;
 use timefly_core::settlement::{
     Building, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile, first_farming,
     layout, shipped_sites, sites_in,
@@ -136,7 +138,8 @@ pub struct TileLayout {
 }
 
 /// What a settlement tile is placed from, owned (for a task): the grid, its LOD lattice, the kit
-/// table, the documented sites and the region's first farming age.
+/// table, the documented sites, the region's first farming age and the land-use steps its age
+/// reads (HYDE's population density; empty where nothing is known).
 #[derive(Clone)]
 pub struct SettlementSource {
     pub grid: Arc<RegionGrid>,
@@ -144,14 +147,20 @@ pub struct SettlementSource {
     pub kits: &'static KitTable,
     pub documented: &'static [DocumentedSite],
     pub first_farming: Option<timefly_core::deep_time::YearsBp>,
+    pub landuse: LandUseSteps,
 }
 
 impl SettlementSource {
-    /// The source for `grid`: the shipped kits and sites, and the first farming entry over its
-    /// centre.
-    pub fn of(grid: Arc<RegionGrid>, settings: LodSettings) -> SettlementSource {
+    /// The source for `grid`: the shipped kits and sites, the first farming entry over its
+    /// centre, and `landuse`.
+    pub fn of(
+        grid: Arc<RegionGrid>,
+        settings: LodSettings,
+        landuse: LandUseSteps,
+    ) -> SettlementSource {
         let centre = render_to_geo(grid.spec.center);
         SettlementSource {
+            landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             grid,
             settings,
@@ -175,8 +184,7 @@ fn building_seed(b: &Building) -> u32 {
 /// placed.
 pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) -> TileLayout {
     let age = source.grid.spec.snapshot;
-    let steps = LandUseSteps::new(&[], 1.0);
-    let landuse = |g| sample(&steps, Arrival::shipped(), g, age);
+    let landuse = |g| sample(&source.landuse, Arrival::shipped(), g, age);
     let inputs = SiteInputs {
         grid: &source.grid,
         hydro: None,
@@ -339,6 +347,7 @@ pub(super) fn stream_settlement_tiles(
     mut tiles: ResMut<SettlementTiles>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut ready: MessageWriter<SettlementsReady>,
+    landuse: Option<Res<LandUse>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
@@ -380,7 +389,15 @@ pub(super) fn stream_settlement_tiles(
         }
         tiles.clear(&mut commands);
         tiles.grid = Some(view.grid.clone());
-        tiles.source = Some(SettlementSource::of(view.grid.clone(), view.settings));
+        // The region waited for the steps its age reads, so they are loaded now unless they
+        // failed (then the settlements, like the region, read no HYDE).
+        let age = view.grid.spec.snapshot;
+        let steps = landuse.map_or_else(Default::default, |l| l.steps_for(age));
+        tiles.source = Some(SettlementSource::of(
+            view.grid.clone(),
+            view.settings,
+            steps,
+        ));
     }
     let Some(source) = tiles.source.clone() else {
         return;

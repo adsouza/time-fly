@@ -66,6 +66,17 @@ Past climate for rivers, 120,000 years ago to the present
   Changes: annual mean temperature (BIO1) and annual precipitation (BIO12) regridded
   to 1 degree.
 
+Land use and population, 10,000 BCE to 2023 CE
+  HYDE 3.3, History Database of the Global Environment, K. Klein Goldewijk et al.,
+  Utrecht University. Data: https://doi.org/10.24416/UU01-94FNH0
+  Klein Goldewijk, K., Beusen, A., Doelman, J. & Stehfest, E. (2017). Anthropogenic
+  land use estimates for the Holocene - HYDE 3.2. Earth System Science Data 9, 927-953.
+  https://doi.org/10.5194/essd-9-927-2017
+  Licence: Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+  Changes: population density, cropland, grazing land and built-up area aggregated
+  from 5 arc-minutes to 0.25 degrees and stored as bytes, for 27 of HYDE's time steps.
+
 Present-day lakes for rivers
   Natural Earth, 1:10m physical vectors, lakes (version 5.0.0).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.

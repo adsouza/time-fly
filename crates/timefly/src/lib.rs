@@ -26,6 +26,7 @@ pub mod gpu;
 pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
+pub mod landuse;
 pub mod plants;
 pub mod region;
 pub mod render_origin;
@@ -231,8 +232,8 @@ pub fn app(session: &Session) -> App {
         time::TimePlugin,
         GlobeDataPlugin::default(),
         GlobePlugin,
-        // The pass shares the region plugin's tile index and frame cache.
-        (RegionPlugin, HydroPlugin),
+        // The pass and land use share the region plugin's tile index, frame cache and grid loader.
+        (RegionPlugin, HydroPlugin, landuse::LandUsePlugin),
         TerrainCdlodPlugin,
         sky::SkyPlugin,
         (

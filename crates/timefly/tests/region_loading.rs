@@ -1389,6 +1389,7 @@ fn inputs_with(app: &App, spec: RegionSpec, hydro: Option<Arc<EraHydrology>>) ->
         frames,
         hydro,
         climate: None,
+        landuse: None,
     }
 }
 
