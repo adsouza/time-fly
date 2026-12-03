@@ -1330,6 +1330,7 @@ mod water {
     };
     use crate::terrain::blended_water;
     use crate::worldgen::frame::EARTH_RADIUS_M;
+    use crate::worldgen::generate::lakefit::LakeFit;
     use crate::worldgen::generate::rivers::{RegionRivers, chord_point};
     use crate::worldgen::generate::water::decode_river;
 
@@ -4319,9 +4320,10 @@ mod water {
         data: bool,
     }
 
-    /// The region (inner and apron at 129 x 129) over a tilted lake: `(grid, lake level, the
-    /// same region without the pass)`.
-    fn tilted_lake_region(t: TiltedLake) -> (RegionGrid, f32, RegionGrid) {
+    /// The region (inner and apron at 129 x 129) over a tilted lake: `(grid, the lake's level
+    /// as drawn (`None` where the fine check found no lake), the same region without the pass,
+    /// the lake's fit)`.
+    fn tilted_lake_region(t: TiltedLake) -> (RegionGrid, Option<f32>, RegionGrid, LakeFit) {
         use crate::hydrology::{Lake, LakeKind};
         let centre = dir(12.0, 21.0);
         let frame = RegionFrame { center: centre };
@@ -4362,9 +4364,16 @@ mod water {
             koppen: Some(8),
         };
         let spec = spec_at(centre, 0.0, 129, 129);
-        let grid = RegionGenerator::new(spec, &field, Some(&hydro)).finish();
+        let g = RegionGenerator::new(spec, &field, Some(&hydro));
+        // A mapped lake is never checked: it is drawn as planned.
+        let fit = match g.lake_fits() {
+            [] => LakeFit::Held,
+            [(0, fit)] => *fit,
+            other => panic!("one lake, fits {other:?}"),
+        };
+        let grid = g.finish();
         let bare = RegionGenerator::new(spec, &field, None).finish();
-        (grid, level, bare)
+        (grid, fit.level_m(level), bare, fit)
     }
 
     /// Lake texels (water at `level`) with a 4-neighbour that is dry with ground below
@@ -4372,9 +4381,10 @@ mod water {
     /// texels whose ground the pass raised above the bare region's there are.
     fn lake_walls(
         grid: &RegionGrid,
-        level: f32,
+        level: Option<f32>,
         bare: &RegionGrid,
     ) -> (Vec<(u8, u32, u32)>, usize, usize) {
+        let level = level.unwrap_or(f32::NAN);
         let (mut walls, mut lake, mut raised) = (Vec::new(), 0, 0);
         for (k, (f, b)) in [(&grid.inner, &bare.inner), (&grid.apron, &bare.apron)]
             .into_iter()
@@ -4412,16 +4422,18 @@ mod water {
 
     #[test]
     fn a_lake_edge_over_lower_ground_is_dammed() {
-        // 3 m per km toward the east: the lake's east reach ends 100+ m above the ground.
+        // 3 m per km toward the east: the lake's east reach ends 100+ m above the ground. A
+        // mapped lake keeps its level whatever the fine ground says, so its dam holds it.
         let t = TiltedLake {
             offset: (-20_000.0, 7_000.0),
             radius_m: 60_000.0,
             rise_m: 120.0,
             slope: 0.003,
             bearing: 0.2,
-            data: false,
+            data: true,
         };
-        let (grid, level, bare) = tilted_lake_region(t);
+        let (grid, level, bare, fit) = tilted_lake_region(t);
+        assert_eq!(fit, LakeFit::Held);
         let (walls, lake, raised) = lake_walls(&grid, level, &bare);
         println!("{lake} lake texels, {raised} raised, {} walls", walls.len());
         assert!(lake > 500, "{lake} lake texels");
@@ -4432,6 +4444,136 @@ mod water {
             "walls at {:?}",
             &walls[..walls.len().min(10)]
         );
+    }
+
+    /// Water-fit Task 3: the same lake by the water balance on the tilted plane. Its basin
+    /// drains down the slope inside its own domain, so the fine check lowers it to where it
+    /// leaves (or finds no lake at all), and no water stands at the planned level.
+    #[test]
+    fn a_balance_lake_on_a_tilted_plain_drains() {
+        let t = TiltedLake {
+            offset: (-20_000.0, 7_000.0),
+            radius_m: 60_000.0,
+            rise_m: 120.0,
+            slope: 0.003,
+            bearing: 0.2,
+            data: false,
+        };
+        let (grid, level, bare, fit) = tilted_lake_region(t);
+        let planned = tilted_lake_region(TiltedLake { data: true, ..t })
+            .1
+            .unwrap();
+        println!("{fit:?}, planned {planned}");
+        assert!(
+            matches!(fit, LakeFit::Dry) || level.is_some_and(|l| l < planned - 50.0),
+            "{fit:?} against {planned}"
+        );
+        let standing = [&grid.inner, &grid.apron]
+            .iter()
+            .flat_map(|f| f.water_level_m.iter())
+            .filter(|&&w| w == planned)
+            .count();
+        assert_eq!(standing, 0, "texels at the planned level");
+        let (walls, _, _) = lake_walls(&grid, level, &bare);
+        assert!(
+            walls.is_empty(),
+            "walls at {:?}",
+            &walls[..walls.len().min(10)]
+        );
+    }
+
+    /// Water-fit Task 3: a lake the lattice holds in a bowl, drained through a gorge 2 km wide
+    /// that no lattice node sees. The fine check lowers it to the gorge's floor, and
+    /// overlapping regions that each check it find the same fit and draw the same water where
+    /// both draw it; a region whose square only one of them reaches still agrees there.
+    #[test]
+    fn a_gorge_the_lattice_misses_lowers_its_lake_alike_in_every_region() {
+        use crate::hydrology::{Lake, LakeKind};
+        let centre = dir(-8.0, 30.0);
+        let frame = RegionFrame { center: centre };
+        let (north, east) = frame.north_east();
+        let c = centre.0;
+        // A bowl 40 km across with its floor at 600 m and its rim at 900 m, on a plain at 500 m;
+        // a gorge cut east through the rim down to 700 m.
+        let ground = move |d: RenderDir| {
+            let p = d.0.normalize();
+            let (x, z) = (
+                (p - c).dot(east) * EARTH_RADIUS_M,
+                (p - c).dot(north) * EARTH_RADIUS_M,
+            );
+            let r = x.hypot(z);
+            let bowl = if r < 20_000.0 {
+                600.0 + 300.0 * (r / 20_000.0).powi(2)
+            } else if r < 30_000.0 {
+                900.0 - 400.0 * (r - 20_000.0) / 10_000.0
+            } else {
+                500.0
+            };
+            if x > 0.0 && z.abs() < 1_000.0 && r > 15_000.0 {
+                bowl.min(700.0)
+            } else {
+                bowl
+            }
+        };
+        let lattice = CubeLattice { n: 300 };
+        let nodes: Vec<(u32, u16)> = (0..lattice.len())
+            .filter(|&v| lattice.dir(v).0.angle_between(c) * EARTH_RADIUS_M < 20_000.0)
+            .map(|v| (v, 0))
+            .collect();
+        assert!(!nodes.is_empty());
+        let lake = Lake {
+            level_m: 850.0,
+            spill_m: 850.0,
+            kind: LakeKind::Open,
+            inflow_m3s: 100.0,
+            evaporation_m3s: 10.0,
+            outflow_m3s: 90.0,
+            area_km2: 1000.0,
+            exit: nodes[0].0,
+            surplus_m3s: 0.0,
+        };
+        let hydro = river_hydro(lattice, &[], vec![lake]).with_lake_nodes(&nodes);
+        let field = FnField {
+            f: ground,
+            spacing_m: 1852.0,
+            koppen: Some(8),
+        };
+        let a = frame.local_to_dir(-60_000.0, 0.0);
+        let b = frame.local_to_dir(60_000.0, 40_000.0);
+        let ga = RegionGenerator::new(spec_at(a, 0.0, 129, 65), &field, Some(&hydro));
+        assert_eq!(hydro.fine_cache().lakes(), 1, "the era keeps the fit");
+        let gb = RegionGenerator::new(spec_at(b, 0.0, 129, 65), &field, Some(&hydro));
+        // A third region checks it alone, without the era's cache.
+        let alone = EraHydrology::clone(&hydro);
+        let gc = RegionGenerator::new(spec_at(b, 0.0, 129, 65), &field, Some(&alone));
+        let fit = ga.lake_fits();
+        println!("{fit:?}");
+        // The gorge's floor, with the detail noise's relief on it (tens of metres on its steep
+        // walls), well under the planned 850 m.
+        let level = match fit {
+            [(0, LakeFit::Lowered(l))] if (690.0..800.0).contains(l) => *l,
+            _ => panic!("{fit:?}"),
+        };
+        assert_eq!(gb.lake_fits(), fit);
+        assert_eq!(gc.lake_fits(), fit);
+        // The water over the bowl's floor stands at the lowered level, alike in both regions.
+        let mut wet = 0;
+        for i in -10..=10 {
+            for j in -10..=10 {
+                let p = frame.local_to_dir(1_000.0 * f64::from(i), 1_000.0 * f64::from(j));
+                let (ta, tb) = (
+                    ga.sample_texel_in(FieldKind::Inner, p),
+                    gc.sample_texel_in(FieldKind::Inner, p),
+                );
+                assert_eq!(ta.h.to_bits(), tb.h.to_bits());
+                assert_eq!(ta.water_level_m.to_bits(), tb.water_level_m.to_bits());
+                if ta.water_level_m > ta.h {
+                    assert_eq!(ta.water_level_m, level);
+                    wet += 1;
+                }
+            }
+        }
+        assert!(wet > 100, "{wet} wet probes");
     }
 
     proptest! {
@@ -4448,7 +4590,7 @@ mod water {
             data in any::<bool>(),
         ) {
             let t = TiltedLake { offset: (ox, oz), radius_m, rise_m, slope, bearing, data };
-            let (grid, level, bare) = tilted_lake_region(t);
+            let (grid, level, bare, _) = tilted_lake_region(t);
             let (walls, _, _) = lake_walls(&grid, level, &bare);
             prop_assert!(walls.is_empty(), "{:?}: {} walls, first {:?}", t, walls.len(),
                 &walls[..walls.len().min(5)]);

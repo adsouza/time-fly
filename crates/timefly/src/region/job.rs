@@ -276,6 +276,9 @@ enum Stage {
         /// Main-thread time spent finding `needed` (the probe field).
         probe: Duration,
         pending: Vec<PendingTile>,
+        /// Whether the tiles under the lakes near the region (its lake check, water-fit Task 3)
+        /// have been added to `needed`, once the era's pass is in.
+        lake_tiles_asked: bool,
         fetched: u32,
         bytes: u64,
         /// The wait for the era's continental pass, once the tiles are in.
@@ -701,6 +704,42 @@ fn fail(
     next.set_if_different(RegionState::Globe);
 }
 
+/// Starts loading each of `tiles` the cache lacks; a tile missing from the manifest is warned
+/// about and left out (the region then falls back to globe-resolution data).
+fn queue_tiles(
+    server: &AssetServer,
+    index: &TileIndex,
+    cache: &TileCache,
+    tiles: &[(u8, u8)],
+    now_s: f64,
+) -> Vec<PendingTile> {
+    let mut pending = Vec::new();
+    let Some(manifest) = index.manifest() else {
+        return pending;
+    };
+    for &(row, col) in tiles {
+        if cache.contains((row, col)) {
+            continue;
+        }
+        let path = manifest.payload_path(&tile_path(row, col));
+        match manifest.tiles.get(&(row, col)) {
+            Some(entry) => pending.push(PendingTile {
+                key: (row, col),
+                handle: load_checked(server, &path, entry.settings()),
+                path,
+                bytes: entry.bytes,
+                started_s: now_s,
+            }),
+            None => warn!(
+                tile = path,
+                "terrain tile is not in the tile manifest; this region falls back to \
+                 globe-resolution data"
+            ),
+        }
+    }
+    pending
+}
+
 fn load_checked(server: &AssetServer, path: &str, settings: CpuGridSettings) -> Handle<CpuGrid> {
     server
         .load_builder()
@@ -775,34 +814,13 @@ pub(super) fn advance_frames(
             }
         };
     let probe = probe_started.elapsed();
-    let mut pending = Vec::new();
-    if let Some(manifest) = index.manifest() {
-        for &(row, col) in &needed {
-            if cache.contains((row, col)) {
-                continue;
-            }
-            let path = manifest.payload_path(&tile_path(row, col));
-            match manifest.tiles.get(&(row, col)) {
-                Some(entry) => pending.push(PendingTile {
-                    key: (row, col),
-                    handle: load_checked(&server, &path, entry.settings()),
-                    path,
-                    bytes: entry.bytes,
-                    started_s: now_s,
-                }),
-                None => warn!(
-                    tile = path,
-                    "terrain tile is not in the tile manifest; this region falls back to \
-                     globe-resolution data"
-                ),
-            }
-        }
-    }
+    let pending = queue_tiles(&server, &index, &cache, &needed, now_s);
     job.stage = Stage::Tiles {
         frames,
         needed,
         probe,
         pending,
+        lake_tiles_asked: false,
         fetched: 0,
         bytes: 0,
         hydro: HydroWait::default(),
@@ -869,6 +887,7 @@ pub(super) fn advance_tiles(
         needed,
         probe,
         pending,
+        lake_tiles_asked,
         fetched,
         bytes,
         hydro,
@@ -928,6 +947,28 @@ pub(super) fn advance_tiles(
             RegionJobError::GlobeUnavailable,
         );
     };
+    // The lake check reads the ground under every lake near the region, whole, so that each
+    // region checking a lake reads the same heights (water-fit Task 3): load those tiles too.
+    if !*lake_tiles_asked {
+        *lake_tiles_asked = true;
+        if let Some(h) = hydrology.as_deref() {
+            match generate::lake_tiles_needed(&spec, &globe.timeline, &globe.crust, frames, h) {
+                Ok(extra) => {
+                    let new: Vec<(u8, u8)> =
+                        extra.into_iter().filter(|t| !needed.contains(t)).collect();
+                    if !new.is_empty() {
+                        info!(tiles = new.len(), "tiles under nearby lakes");
+                        needed.extend(new.iter().copied());
+                        *pending = queue_tiles(&server, &index, &cache, &new, now_s);
+                        if !pending.is_empty() {
+                            return;
+                        }
+                    }
+                }
+                Err(e) => warn!(error = %e, "the lakes' tiles could not be listed"),
+            }
+        }
+    }
     let tiles = cache.tile_set(needed);
     let missing = tiles.missing(needed);
     let fallback = !missing.is_empty();

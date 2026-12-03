@@ -109,7 +109,62 @@ pub(super) enum Spread {
 /// is the square of the four cells around it, scaled to metres by the lattice's local spacing
 /// along each axis. It is a distance to a union of squares, so it changes by at most a step's
 /// length between neighbouring texels, which cannot cross the dam.
-pub(super) fn lake_spread(hydro: &EraHydrology, dir: RenderDir, h_m: f64, texel_m: f64) -> Spread {
+pub(super) fn lake_spread(
+    hydro: &EraHydrology,
+    dir: RenderDir,
+    h_m: f64,
+    texel_m: f64,
+    level: impl Fn(u16) -> Option<f32>,
+) -> Spread {
+    let spread_m = lake_spread_m(hydro);
+    let reach_m = spread_m + LAKE_EDGE_TEXELS * texel_m;
+    let (mut lake, mut dam): (Option<LakeTap>, Option<LakeTap>) = (None, None);
+    let higher = |best: &Option<LakeTap>, t: &LakeTap| {
+        best.is_none_or(|b| t.level_m > b.level_m || (t.level_m == b.level_m && t.lake < b.lake))
+    };
+    reach_distances(hydro, dir, reach_m, |id, d| {
+        let Some(level_m) = level(id) else {
+            return;
+        };
+        if f64::from(level_m) <= h_m {
+            return;
+        }
+        let tap = LakeTap {
+            lake: id,
+            level_m,
+            kind: hydro.lakes[id as usize].kind,
+            shore_steps: 0.0,
+        };
+        if d <= spread_m {
+            if higher(&lake, &tap) {
+                lake = Some(tap);
+            }
+        } else if higher(&dam, &tap) {
+            dam = Some(tap);
+        }
+    });
+    match (lake, dam) {
+        (Some(tap), _) => Spread::Lake(tap),
+        (None, Some(tap)) => Spread::Dam(tap),
+        (None, None) => Spread::Dry,
+    }
+}
+
+/// How far (m) a lake's water spreads past its reach: [`LAKE_SPREAD_SPACINGS`] of the lattice's
+/// mean spacing.
+pub(super) fn lake_spread_m(hydro: &EraHydrology) -> f64 {
+    LAKE_SPREAD_SPACINGS * hydro.lattice.mean_spacing_m()
+}
+
+/// Calls `f(lake, d)` for each lake footprint node whose reach (the square of the four cells
+/// around it) lies within `reach_m` of `dir`, with `d` that distance (m; 0 inside the square),
+/// measured as [`lake_spread`] describes. A lake may be named more than once.
+pub(super) fn reach_distances(
+    hydro: &EraHydrology,
+    dir: RenderDir,
+    reach_m: f64,
+    mut f: impl FnMut(u16, f64),
+) {
     let lattice = hydro.lattice;
     let n = lattice.n;
     let nf = f64::from(n);
@@ -134,50 +189,22 @@ pub(super) fn lake_spread(hydro: &EraHydrology, dir: RenderDir, h_m: f64, texel_
         (corner.angle_between(lattice.dir(node(i0 + 1, j0)).0) * EARTH_RADIUS_M).max(min_step_m);
     let along_v =
         (corner.angle_between(lattice.dir(node(i0, j0 + 1)).0) * EARTH_RADIUS_M).max(min_step_m);
-    let spread_m = LAKE_SPREAD_SPACINGS * lattice.mean_spacing_m();
-    let reach_m = spread_m + LAKE_EDGE_TEXELS * texel_m;
     // A node's reach is the square [i − 1, i + 1] × [j − 1, j + 1]: nodes within this many
     // steps of the texel can reach it.
     let ku = (reach_m / along_u).ceil() as i64 + 1;
     let kv = (reach_m / along_v).ceil() as i64 + 1;
-    let (mut lake, mut dam): (Option<LakeTap>, Option<LakeTap>) = (None, None);
-    let higher = |best: &Option<LakeTap>, t: &LakeTap| {
-        best.is_none_or(|b| t.level_m > b.level_m || (t.level_m == b.level_m && t.lake < b.lake))
-    };
     for j in (j0 - kv + 1)..=(j0 + kv) {
         for i in (i0 - ku + 1)..=(i0 + ku) {
             let Some(id) = hydro.lake_of(node(i, j)) else {
                 continue;
             };
-            let l = &hydro.lakes[id as usize];
-            if f64::from(l.level_m) <= h_m {
-                continue;
-            }
             let du = ((u - i as f64).abs() - 1.0).max(0.0) * along_u;
             let dv = ((v - j as f64).abs() - 1.0).max(0.0) * along_v;
             let d = du.hypot(dv);
-            if d > reach_m {
-                continue;
-            }
-            let tap = LakeTap {
-                lake: id,
-                level_m: l.level_m,
-                kind: l.kind,
-                shore_steps: 0.0,
-            };
-            if d <= spread_m {
-                if higher(&lake, &tap) {
-                    lake = Some(tap);
-                }
-            } else if higher(&dam, &tap) {
-                dam = Some(tap);
+            if d <= reach_m {
+                f(id, d);
             }
         }
-    }
-    match (lake, dam) {
-        (Some(tap), _) => Spread::Lake(tap),
-        (None, Some(tap)) => Spread::Dam(tap),
-        (None, None) => Spread::Dry,
     }
 }
 
@@ -980,6 +1007,11 @@ mod tests {
     use super::*;
     use crate::hydrology::params::RIBBON_NONE_M;
 
+    /// Each lake at its planned level.
+    fn planned(hydro: &EraHydrology) -> impl Fn(u16) -> Option<f32> + '_ {
+        |l| Some(hydro.lakes[l as usize].level_m)
+    }
+
     fn tap(level_m: f32, kind: LakeKind, shore_steps: f32) -> LakeTap {
         LakeTap {
             lake: 0,
@@ -1030,7 +1062,13 @@ mod tests {
                     for b in 0..=8 {
                         let s = if c == 0 { -1.0 } else { 1.0 } * (1.0 - f64::from(a) * 0.01);
                         let t = if r == 0 { -1.0 } else { 1.0 } * (1.0 - f64::from(b) * 0.01);
-                        let spread = lake_spread(&hydro, face_coords_dir(face, s, t), 0.0, 293.0);
+                        let spread = lake_spread(
+                            &hydro,
+                            face_coords_dir(face, s, t),
+                            0.0,
+                            293.0,
+                            planned(&hydro),
+                        );
                         assert!(
                             matches!(spread, Spread::Lake(_)),
                             "{face:?} corner ({c}, {r}) at ({s}, {t})"
@@ -1081,7 +1119,8 @@ mod tests {
         let spread_m = LAKE_SPREAD_SPACINGS * lattice.mean_spacing_m();
         let past = |m: f64| at(1.0 + m / step_m);
         assert!(hydro.lake_tap(past(-100.0)).is_some() && hydro.lake_tap(past(100.0)).is_none());
-        let kind = |m: f64, h: f64| match lake_spread(&hydro, past(m), h, texel_m) {
+        let kind = |m: f64, h: f64| match lake_spread(&hydro, past(m), h, texel_m, planned(&hydro))
+        {
             Spread::Dry => "dry",
             Spread::Lake(t) => {
                 assert_eq!((t.lake, t.level_m, t.shore_steps), (0, 100.0, 0.0));

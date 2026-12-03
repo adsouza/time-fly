@@ -132,6 +132,25 @@ pub fn tiles_needed(
     Ok(probe.tiles_needed_with_margin(&spec.frame(), margin_m))
 }
 
+/// The tiles under the lakes near the region that its lake check reads, whole (water-fit
+/// Task 3, [`lake_fit_tiles`](timefly_core::worldgen::generate::lakefit::lake_fit_tiles)), from a
+/// probe field built without tiles. Known only once the era's pass is in.
+pub fn lake_tiles_needed(
+    spec: &RegionSpec,
+    timeline: &Timeline,
+    crust: &CrustModel,
+    frames: &[Option<Arc<Grid>>],
+    hydro: &EraHydrology,
+) -> Result<Vec<(u8, u8)>, GenError> {
+    let empty = TileSet::new();
+    let probe = field(spec, timeline, crust, &empty, frames, false)?;
+    Ok(timefly_core::worldgen::generate::lakefit::lake_fit_tiles(
+        &probe,
+        hydro,
+        &spec.frame(),
+    ))
+}
+
 /// How far beyond the inner square a region reads its tiles: [`TILE_MARGIN_M`], or with the
 /// era's pass enabled ([`HydroSettings`](crate::hydro::HydroSettings), `hydro_sizes`), the reach
 /// of its rivers' refinement on the era's lattice ([`river_tile_margin_m`], about 116 km on the
