@@ -879,6 +879,79 @@ fn a_lake_shore_follows_the_ground_contour() {
     );
 }
 
+/// The swash's crest on a lake shore sloping 1 in 100: its top raises the shallows near the
+/// shore by the swash's amplitude (at least the slope's 0.25 m; the
+/// central difference across the dry texels' drop can raise it to the cap), floods a strip of
+/// beach at least `SWASH_REACH_M` wide, and leaves the ground above the strip and deeper water
+/// alone.
+#[test]
+fn the_swash_crest_floods_a_strip_of_beach() {
+    use super::swash::{
+        SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, SWASH_REACH_M, swash_amplitude_m, swash_crest_m,
+    };
+    const L: f32 = 100.0;
+    const SLOPE: f64 = 0.01;
+    let mut grid = test_grid();
+    // The shore (h = L) half a texel east of x = 0, so that its texels have wet neighbours.
+    let shore = grid.inner.spacing_m() / 2.0;
+    let ground = move |x: f64, _z: f64| 100.0 + SLOPE * (x - shore);
+    for f in [&mut grid.inner, &mut grid.apron] {
+        let elevation_m: Vec<_> = texels_of(f, |x, z| ground(x, z) as f32);
+        f.elevation_m_mut().copy_from_slice(&elevation_m);
+        let water_level_m: Vec<_> = f
+            .elevation_m()
+            .iter()
+            .map(|&h| if h < L { L } else { h - NO_WATER_DROP_M as f32 })
+            .collect();
+        f.water_level_m_mut().copy_from_slice(&water_level_m);
+    }
+    let least = swash_amplitude_m(SLOPE as f32);
+    assert!((least - 0.25).abs() < 1e-6);
+    for z in [-20_000.0, -3_333.3, 0.0, 12_345.6] {
+        // (resting thickness, crest) at `u` m east of the shore.
+        let at = |u: f64| {
+            let x = shore + u;
+            (
+                blended_water(&grid, x, z).thickness_m,
+                swash_crest_m(&grid, x, z),
+            )
+        };
+        let mut reach = 0.0;
+        for k in -120..=120 {
+            let u = f64::from(k) * 0.5;
+            let (rest, crest) = at(u);
+            assert!(crest >= rest, "u {u}, z {z}: rest {rest}, crest {crest}");
+            assert!(
+                crest - rest <= SWASH_MAX_AMPLITUDE_M + 1e-4,
+                "u {u}, z {z}: rest {rest}, crest {crest}"
+            );
+            // Fully where the probe lands far enough up the beach: by half the cap's height.
+            if u < 0.0
+                && u > f64::from(0.5 * SWASH_MAX_AMPLITUDE_M) / SLOPE - f64::from(SWASH_PROBE_M)
+            {
+                assert!(
+                    crest - rest >= least - 1e-3,
+                    "u {u}, z {z}: rest {rest}, crest {crest}"
+                );
+            }
+            if u > 0.0 && crest > 0.0 {
+                reach = u;
+            }
+        }
+        println!("z {z}: the swash floods {reach} m of beach");
+        assert!(
+            reach >= f64::from(SWASH_REACH_M) - 1.0
+                && reach <= f64::from(SWASH_MAX_AMPLITUDE_M) / SLOPE,
+            "z {z}: {reach} m"
+        );
+        // High above the shore, and in deep water, the crest is the resting thickness.
+        for u in [100.0, -400.0] {
+            let (rest, crest) = at(u);
+            assert_eq!(crest, rest, "u {u}, z {z}");
+        }
+    }
+}
+
 /// Rivers keep the plain blend (Task 8b, round 2): where a river's texels meet dry banks, the
 /// level blends with the banks' `h − NO_WATER_DROP_M` as before, in `blended_water` and in the
 /// fly's floor alike, before and after the river texels are freed.
