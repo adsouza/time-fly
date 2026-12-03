@@ -117,6 +117,10 @@ struct WaterVertexOutput {
     @location(1) @interpolate(flat) instance_index: u32,
 }
 
+// `WATER_NEAR_PULL` in water.rs: within WATER_PULL_M / WATER_NEAR_PULL (50 m) of the eye, the
+// constant part of the depth pull is this share of the view distance.
+const WATER_NEAR_PULL: f32 = 0.02;
+
 // `DRY_SINK_M` in water.rs: dry vertices sit this far (m) under the ground, unpulled.
 const DRY_SINK_M: f32 = 4.0;
 // `RIBBON_NONE_M` in timefly_core::hydrology::params: the ribbon of water that is not a river.
@@ -263,7 +267,10 @@ fn vertex(in: Vertex) -> WaterVertexOutput {
     // The pull of water `lift` metres higher (along the ray, `lift / sin` of its slope), so water
     // the swash lays over the beach still wins depth ties with the terrain beneath it.
     let lifted = lift * distance / max(abs(ray.y), 1e-3);
-    let pull = min((look.pull.x + look.sky_horizon.w * distance + lifted) * wet, 0.5 * distance);
+    // Near the eye the constant part shrinks with the distance (WATER_NEAR_PULL), so the water
+    // never jumps a plant standing a hand's breadth in front of it.
+    let constant = min(look.pull.x, WATER_NEAR_PULL * distance);
+    let pull = min((constant + look.sky_horizon.w * distance + lifted) * wet, 0.5 * distance);
     let pulled = surface - ray * (pull / max(distance, 1e-3));
     var out: WaterVertexOutput;
     out.position = position_world_to_clip(pulled);
