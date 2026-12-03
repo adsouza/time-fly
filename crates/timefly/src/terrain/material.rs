@@ -26,9 +26,9 @@
 //! texels in colour space, breaks them up with `noise.wesl` at 400 m, 60 m and 9 m, adds rock on
 //! slopes, snow from the ice byte and the snowline, Barren-era microbial mats at the shore, and
 //! green river banks in dry land (the ecology field's riparian byte, M4 Task 3), and close up
-//! (M4 Task 5) litter, grain and speckle with a darker canopy floor, its shading normal tilted
-//! by the vertex stage's detail relief (read from the ecology's roughness and water fade),
-//! then lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
+//! (M4 Task 5) litter, grain and speckle with a darker canopy floor in forest, its shading
+//! normal tilted by the vertex stage's detail relief (read from the ecology's roughness and water
+//! fade), then lights through Bevy PBR and repaints the light: a soft three-band ramp and a cool,
 //! era-tinted hue shift in shadow (snow keeps more light and less of the hue, so shaded snow
 //! stays pale blue).
 //!
@@ -1037,6 +1037,10 @@ mod tests {
                 f32s(&CLOSE_RANGE_FOOTPRINT_M)
             ),
             format!("const CLOSE_LITTER = vec3<f32>({});", f32s(&CLOSE_LITTER)),
+            format!(
+                "const CANOPY_FLOOR_FOREST = vec2<f32>({});",
+                f32s(&CANOPY_FLOOR_FOREST)
+            ),
         ] {
             assert!(TERRAIN_WESL.contains(&line), "terrain.wesl lacks `{line}`");
         }

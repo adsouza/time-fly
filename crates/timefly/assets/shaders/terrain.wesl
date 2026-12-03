@@ -28,7 +28,7 @@
 //   the relief), so the relief never moves a beach, a desert's edge or the snowline. Within a
 //   couple of metres per pixel, `close_range` adds litter and soil under canopy, grain on sand
 //   and speckle on rock (mean-preserving, `timefly_core::terrain::detail::close_range_tint`),
-//   and darkens the canopy floor.
+//   and darkens the canopy floor in forest.
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, cell_octave_noise,
@@ -582,6 +582,11 @@ const CLOSE_BRUSH: f32 = 0.04;
 // The canopy floor (design §5.3): up to this much darker times the canopy cover, inside the same
 // fade, the cheap stand-in for the shade under trees...
 const CANOPY_FLOOR_SHADE: f32 = 0.25;
+// ...in forest only: it comes in with the cover over these bounds, the forest stands' own gate
+// (`stands` in `paint`), so open country (savanna, scrub, sparse desert shrubs) keeps its
+// palette. Its sparse plants cannot hide the shade's edge, which drew a dark disc round the
+// camera on open sand (2026-12-03). `timefly_core::terrain::detail::CANOPY_FLOOR_FOREST`.
+const CANOPY_FLOOR_FOREST = vec2<f32>(0.6, 0.82);
 
 // ...only where the plants are drawn: it fades out with the distance from the camera over the
 // shrubs' range and crossfade band (look.plants.xy), so its edge is where the understorey's is
@@ -618,7 +623,8 @@ fn close_range(
     // relief is drawn (within about a kilometre of a low camera), which also bounds its cost.
     let fade = (1.0 - smoothstep(CLOSE_RANGE_FOOTPRINT_M.x, CLOSE_RANGE_FOOTPRINT_M.y, footprint))
         * relief;
-    let shade = CANOPY_FLOOR_SHADE * cover * fade * canopy;
+    let forest = smoothstep(CANOPY_FLOOR_FOREST.x, CANOPY_FLOOR_FOREST.y, cover);
+    let shade = CANOPY_FLOOR_SHADE * cover * forest * fade * canopy;
     let noise_fade = fade * noise_detail;
     if noise_fade <= 0.0 {
         return CloseRange(vec3<f32>(1.0), shade);
