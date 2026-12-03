@@ -37,6 +37,7 @@ pub mod scatter;
 pub mod settlement;
 pub mod sky;
 pub mod terrain;
+pub mod textures;
 pub mod time;
 pub mod ui;
 pub mod water;

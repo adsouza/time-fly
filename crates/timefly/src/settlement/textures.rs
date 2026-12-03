@@ -17,12 +17,16 @@
 //! - **Pure.** A surface's texture is a pure function of the surface (no clock, no thread), so
 //!   every run makes the same bytes.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::image::Image;
+use bevy::render::render_resource::TextureFormat;
+
+use crate::textures::{
+    TEXTURE_PX, Texel, colour_mip, fbm, hash3, mean_shade, mip_chain, mip_levels, normal_mip,
+    normal_rough_layer, periodic_noise, smooth, texels, texture_array, unit, worley,
+};
 
 /// A kit texture's side (texels).
-pub const KIT_TEXTURE_PX: u32 = 256;
+pub const KIT_TEXTURE_PX: u32 = TEXTURE_PX;
 /// The wall one texture spans (m, each way).
 pub const KIT_TEXTURE_M: f32 = 1.2;
 /// All kit textures together, mips included, stay within this many bytes (plan: 6 MB).
@@ -117,77 +121,12 @@ impl Surface {
     }
 }
 
-/// One generated texel: the shade (a multiplier of the palette colour, per channel), the height
-/// (0 to 1, for the normals) and the roughness.
-#[derive(Copy, Clone, Debug, PartialEq)]
-struct Texel {
-    shade: [f32; 3],
-    height: f32,
-    rough: f32,
-}
-
-impl Texel {
-    fn grey(shade: f32, height: f32, rough: f32) -> Texel {
-        Texel {
-            shade: [shade; 3],
-            height,
-            rough,
-        }
-    }
-}
-
 /// A surface's mip-0 layers: colour (sRGB) and normal-and-roughness bytes, row-major,
 /// [`KIT_TEXTURE_PX`]² texels each.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SurfaceTexture {
     pub colour: Vec<[u8; 4]>,
     pub normal_rough: Vec<[u8; 4]>,
-}
-
-/// A 32-bit hash of three words (PCG's output permutation over a mix).
-fn hash3(x: u32, y: u32, z: u32) -> u32 {
-    let mut v = x
-        .wrapping_mul(0x9E37_79B1)
-        .wrapping_add(y.wrapping_mul(0x85EB_CA77))
-        .wrapping_add(z.wrapping_mul(0xC2B2_AE3D));
-    v = v.wrapping_mul(747_796_405).wrapping_add(2_891_336_453);
-    let word = ((v >> ((v >> 28) + 4)) ^ v).wrapping_mul(277_803_737);
-    (word >> 22) ^ word
-}
-
-/// A hash as a value in [0, 1).
-fn unit(h: u32) -> f32 {
-    (h >> 8) as f32 / 16_777_216.0
-}
-
-fn smooth(t: f32) -> f32 {
-    t * t * (3.0 - 2.0 * t)
-}
-
-/// Value noise in [0, 1] at texture coordinates `(u, v)` (each in [0, 1), wrapping) on a lattice
-/// of `px` × `py` cells over the texture, so it tiles.
-pub fn periodic_noise(u: f32, v: f32, px: u32, py: u32, seed: u32) -> f32 {
-    let (x, y) = (u.rem_euclid(1.0) * px as f32, v.rem_euclid(1.0) * py as f32);
-    let (x0, y0) = (x.floor(), y.floor());
-    let (fx, fy) = (smooth(x - x0), smooth(y - y0));
-    let (i0, j0) = (x0 as u32 % px, y0 as u32 % py);
-    let (i1, j1) = ((i0 + 1) % px, (j0 + 1) % py);
-    let at = |i, j| unit(hash3(i, j, seed));
-    let a = at(i0, j0) + (at(i1, j0) - at(i0, j0)) * fx;
-    let b = at(i0, j1) + (at(i1, j1) - at(i0, j1)) * fx;
-    a + (b - a) * fy
-}
-
-/// Fractal [`periodic_noise`]: `octaves` octaves from `px` × `py` cells, each twice as fine and
-/// half as strong, in [0, 1].
-fn fbm(u: f32, v: f32, px: u32, py: u32, octaves: u32, seed: u32) -> f32 {
-    let (mut sum, mut weight, mut total) = (0.0, 1.0, 0.0);
-    for o in 0..octaves {
-        sum += weight * periodic_noise(u, v, px << o, py << o, seed.wrapping_add(o * 101));
-        total += weight;
-        weight *= 0.5;
-    }
-    sum / total
 }
 
 /// The distance (in course units) from a point `along` a course of bricks `pitch` long, shifted
@@ -238,38 +177,11 @@ fn baked_brick(u: f32, v: f32) -> Texel {
     }
 }
 
-/// Jittered cell points on a `cells` × `cells` lattice: the distances (in cells) to the nearest
-/// and second-nearest point, wrapping.
-fn worley(u: f32, v: f32, cells: u32, seed: u32) -> (f32, f32) {
-    let (x, y) = (u * cells as f32, v * cells as f32);
-    let (cx, cy) = (x.floor() as i32, y.floor() as i32);
-    let (mut f1, mut f2) = (f32::MAX, f32::MAX);
-    for j in -1..=1 {
-        for i in -1..=1 {
-            let (gx, gy) = (cx + i, cy + j);
-            let (wx, wy) = (
-                gx.rem_euclid(cells as i32) as u32,
-                gy.rem_euclid(cells as i32) as u32,
-            );
-            let h = hash3(wx, wy, seed);
-            let px = gx as f32 + 0.15 + 0.7 * unit(h);
-            let py = gy as f32 + 0.15 + 0.7 * unit(h.rotate_right(7));
-            let d = (px - x).hypot(py - y);
-            if d < f1 {
-                f2 = f1;
-                f1 = d;
-            } else if d < f2 {
-                f2 = d;
-            }
-        }
-    }
-    (f1, f2)
-}
-
 /// Mud plaster over mud brick: mottled, with a network of drying cracks.
 fn mud_plaster(u: f32, v: f32) -> Texel {
     let mottle = fbm(u, v, 4, 4, 4, 21);
-    let (f1, f2) = worley(u, v, 8, 22);
+    let cells = worley(u, v, 8, 22);
+    let (f1, f2) = (cells.f1, cells.f2);
     let partial = fbm(u, v, 8, 8, 2, 23);
     let crack = (1.0 - ((f2 - f1) / 0.05).clamp(0.0, 1.0))
         * smooth(((partial - 0.4) / 0.2).clamp(0.0, 1.0));
@@ -400,26 +312,10 @@ fn texel(surface: Surface, u: f32, v: f32) -> Texel {
 
 /// A surface's mip-0 layers.
 pub fn surface_texture(surface: Surface) -> SurfaceTexture {
-    let n = KIT_TEXTURE_PX as usize;
-    let texels: Vec<Texel> = (0..n * n)
-        .map(|i| {
-            let (col, row) = (i % n, i / n);
-            texel(
-                surface,
-                (col as f32 + 0.5) / n as f32,
-                (row as f32 + 0.5) / n as f32,
-            )
-        })
-        .collect();
-    let mut mean = [0.0f64; 3];
-    for t in &texels {
-        for (m, s) in mean.iter_mut().zip(t.shade) {
-            *m += f64::from(s);
-        }
-    }
-    let mean = mean.map(|m| (m / texels.len() as f64) as f32);
+    let all = texels(|u, v| texel(surface, u, v));
+    let mean = mean_shade(&all);
     let palette = surface.palette();
-    let colour = texels
+    let colour = all
         .iter()
         .map(|t| {
             let c = |k: usize| {
@@ -430,160 +326,32 @@ pub fn surface_texture(surface: Surface) -> SurfaceTexture {
             [c(0), c(1), c(2), 255]
         })
         .collect();
-    let relief = surface.relief();
-    let height = |col: usize, row: usize| texels[(row % n) * n + (col % n)].height;
-    let normal_rough = (0..n * n)
-        .map(|i| {
-            let (col, row) = (i % n, i / n);
-            let dx = height(col + 1, row) - height(col + n - 1, row);
-            let dy = height(col, row + 1) - height(col, row + n - 1);
-            let (x, y, z) = (-dx * relief, -dy * relief, 1.0);
-            let len = (x * x + y * y + z * z).sqrt();
-            let b = |c: f32| ((c / len * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
-            let r = (texels[i].rough * 255.0).round().clamp(0.0, 255.0) as u8;
-            [b(x), b(y), b(z), r]
-        })
-        .collect();
     SurfaceTexture {
         colour,
-        normal_rough,
+        normal_rough: normal_rough_layer(&all, surface.relief()),
     }
-}
-
-/// The next mip of a square `side` × `side` layer: each texel the mean of its 2 × 2, the colour
-/// averaged in linear light.
-fn colour_mip(level: &[[u8; 4]], side: usize) -> Vec<[u8; 4]> {
-    let half = side / 2;
-    let to_linear = |c: u8| {
-        let s = f32::from(c) / 255.0;
-        if s <= 0.04045 {
-            s / 12.92
-        } else {
-            ((s + 0.055) / 1.055).powf(2.4)
-        }
-    };
-    let to_srgb = |l: f32| {
-        let s = if l <= 0.003_130_8 {
-            l * 12.92
-        } else {
-            1.055 * l.powf(1.0 / 2.4) - 0.055
-        };
-        (s * 255.0).round().clamp(0.0, 255.0) as u8
-    };
-    (0..half * half)
-        .map(|i| {
-            let (col, row) = (2 * (i % half), 2 * (i / half));
-            let px = [
-                level[row * side + col],
-                level[row * side + col + 1],
-                level[(row + 1) * side + col],
-                level[(row + 1) * side + col + 1],
-            ];
-            let mut out = [0u8; 4];
-            for (k, o) in out.iter_mut().enumerate().take(3) {
-                *o = to_srgb(px.iter().map(|p| to_linear(p[k])).sum::<f32>() / 4.0);
-            }
-            out[3] = 255;
-            out
-        })
-        .collect()
-}
-
-/// The next mip of a normal-and-roughness layer: the normals averaged and renormalised, the
-/// roughness averaged.
-fn normal_mip(level: &[[u8; 4]], side: usize) -> Vec<[u8; 4]> {
-    let half = side / 2;
-    (0..half * half)
-        .map(|i| {
-            let (col, row) = (2 * (i % half), 2 * (i / half));
-            let px = [
-                level[row * side + col],
-                level[row * side + col + 1],
-                level[(row + 1) * side + col],
-                level[(row + 1) * side + col + 1],
-            ];
-            let mut n = [0.0f32; 3];
-            let mut rough = 0.0;
-            for p in px {
-                for k in 0..3 {
-                    n[k] += f32::from(p[k]) / 255.0 * 2.0 - 1.0;
-                }
-                rough += f32::from(p[3]);
-            }
-            let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-6);
-            let b = |c: f32| ((c / len * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8;
-            [b(n[0]), b(n[1]), b(n[2]), (rough / 4.0).round() as u8]
-        })
-        .collect()
-}
-
-/// One mip step: a level's texels and side to the next level's texels.
-pub type MipStep = fn(&[[u8; 4]], usize) -> Vec<[u8; 4]>;
-
-/// A layer and its mips, down to 1 × 1, in mip order.
-pub fn mip_chain(level0: &[[u8; 4]], next: MipStep) -> Vec<Vec<[u8; 4]>> {
-    let mut levels = vec![level0.to_vec()];
-    let mut side = KIT_TEXTURE_PX as usize;
-    while side > 1 {
-        let down = next(levels.last().expect("a level"), side);
-        levels.push(down);
-        side /= 2;
-    }
-    levels
 }
 
 /// Mip levels of a [`KIT_TEXTURE_PX`] texture.
 pub fn kit_mip_levels() -> u32 {
-    KIT_TEXTURE_PX.ilog2() + 1
+    mip_levels()
 }
 
 /// The two kit texture arrays (colour, normal-and-roughness), one layer per surface in
 /// [`Surface::ALL`] order, each with every mip, repeating, filtered trilinearly.
 pub fn kit_texture_arrays() -> (Image, Image) {
     let textures: Vec<SurfaceTexture> = Surface::ALL.into_iter().map(surface_texture).collect();
-    let array = |layers: Vec<Vec<Vec<[u8; 4]>>>, format: TextureFormat| {
-        // Layer-major: each layer's mips in order, then the next layer's.
-        let bytes: Vec<u8> = layers
-            .iter()
-            .flatten()
-            .flatten()
-            .flatten()
-            .copied()
-            .collect();
-        let mut image = Image::new_uninit(
-            Extent3d {
-                width: KIT_TEXTURE_PX,
-                height: KIT_TEXTURE_PX,
-                depth_or_array_layers: Surface::ALL.len() as u32,
-            },
-            TextureDimension::D2,
-            format,
-            RenderAssetUsages::RENDER_WORLD,
-        );
-        image.data = Some(bytes);
-        image.texture_descriptor.mip_level_count = kit_mip_levels();
-        image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-            address_mode_u: ImageAddressMode::Repeat,
-            address_mode_v: ImageAddressMode::Repeat,
-            mag_filter: ImageFilterMode::Linear,
-            min_filter: ImageFilterMode::Linear,
-            mipmap_filter: ImageFilterMode::Linear,
-            anisotropy_clamp: 4,
-            ..Default::default()
-        });
-        image
-    };
-    let colour = textures
+    let colour: Vec<_> = textures
         .iter()
         .map(|t| mip_chain(&t.colour, colour_mip))
         .collect();
-    let normal = textures
+    let normal: Vec<_> = textures
         .iter()
         .map(|t| mip_chain(&t.normal_rough, normal_mip))
         .collect();
     (
-        array(colour, TextureFormat::Rgba8UnormSrgb),
-        array(normal, TextureFormat::Rgba8Unorm),
+        texture_array(&colour, TextureFormat::Rgba8UnormSrgb),
+        texture_array(&normal, TextureFormat::Rgba8Unorm),
     )
 }
 

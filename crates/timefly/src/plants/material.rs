@@ -366,6 +366,11 @@ pub struct PlantExtension {
     pub palette: Handle<Image>,
     #[uniform(101)]
     pub look: PlantLook,
+    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]): bark
+    /// and leaf detail.
+    #[texture(102, dimension = "2d_array")]
+    #[sampler(103)]
+    pub natural: Handle<Image>,
     /// Its surface (not bound: the material's key, [`specialize_plant_pipeline`]).
     pub surface: PlantSurface,
 }
@@ -482,6 +487,7 @@ pub fn plant_material(palette: &Handle<Image>, surface: PlantSurface) -> PlantMa
         extension: PlantExtension {
             palette: palette.clone(),
             look: plant_look(),
+            natural: crate::textures::NATURAL_TEXTURES,
             surface,
         },
     }
@@ -530,6 +536,7 @@ impl Plugin for PlantMaterialPlugin {
         let mut shaders = app.world_mut().resource_mut::<Assets<Shader>>();
         let _ = shaders.insert(VIEW_CAPSULE_SHADER.id(), capsule);
         let _ = shaders.insert(PLANT_SHADER.id(), shader);
+        crate::textures::add_natural_textures(app);
         app.add_plugins(MaterialPlugin::<PlantMaterial>::default());
         add_plant_material_systems(app);
     }

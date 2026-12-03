@@ -15,6 +15,7 @@
 //! | 106 | uniform [`TerrainLook`]: the painterly light (shadow hue, ramp, brush, snowline latitude, snow shading), the region frame and wind (planet position, dunes) and the region sun's direction (the dune tilt bound) |
 //! | 107, 108 | inner and apron ecology, `Rgba8Unorm` (`Field::ecology`: riparian, continent, roughness, water fade), `textureLoad` ([`ecology_image`], M4 Task 3) |
 //! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
+//! | 110, 111 | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
 //! material; the terrain does not bind them.
@@ -741,6 +742,10 @@ pub struct TerrainExtension {
     pub apron_ecology: Handle<Image>,
     #[storage(109, read_only, visibility(fragment))]
     pub coarse_paint_noise: Handle<ShaderBuffer>,
+    /// The natural surfaces' generated textures ([`crate::textures::NATURAL_TEXTURES`]).
+    #[texture(110, dimension = "2d_array")]
+    #[sampler(111)]
+    pub natural: Handle<Image>,
 }
 
 impl MaterialExtension for TerrainExtension {

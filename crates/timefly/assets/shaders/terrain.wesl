@@ -29,6 +29,12 @@
 //   couple of metres per pixel, `close_range` adds litter and soil under canopy, grain on sand
 //   and speckle on rock (mean-preserving, `timefly_core::terrain::detail::close_range_tint`),
 //   and darkens the canopy floor in forest.
+// - generated detail (M5 Task 12a): within NATURAL_RANGE_M of footprint, the natural surfaces'
+//   textures (natural.wesl, bindings 110 and 111) multiply the paint and tilt the shading normal:
+//   `paint` weighs soil, grass, moss, sand, gravel and rock as it layers its colours, and the two
+//   heaviest are sampled, laid on the finest-cell lattice (so they stay put as the render origin
+//   moves) or, for rock, projected along three axes. Their factor's mean is 1, so the palette
+//   keeps the colour; snow covers them.
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, cell_octave_noise,
@@ -39,6 +45,9 @@ import package::terrain_cdlod::{
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
 import package::snowline::{snowline_m, snowline_raise_from_byte};
+import package::natural::{
+    NaturalDetail, natural_fade, natural_lod, natural_mix, natural_planar, natural_triplanar,
+};
 import bevy_pbr::render::mesh_functions::get_tag;
 import bevy_pbr::render::mesh_view_bindings::globals;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
@@ -98,6 +107,9 @@ struct CoarsePaintNoise {
     cells: array<u32>,
 }
 
+// The natural surfaces' generated textures (M5 Task 12a, `textures.rs`).
+@group(constants::MATERIAL_BIND_GROUP) @binding(110) var natural_textures: texture_2d_array<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(111) var natural_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(109)
 var<storage, read> coarse_paint_noise: CoarsePaintNoise;
 
@@ -112,6 +124,24 @@ const METRES_PER_DEGREE: f32 = 111195.0;
 const RIPARIAN_BIOME: u32 = 6u;
 // How far the riparian byte tints ground and canopy toward that green.
 const RIPARIAN_TINT: f32 = 0.8;
+
+// The natural surfaces' detail layers in the shared array (`Natural::detail_layer` in
+// textures.rs), in `Paint.natural`'s order: weights 0 to 5 are layers 0, 2, ... 10.
+const NATURAL_SOIL: u32 = 0u;
+const NATURAL_SAND: u32 = 2u;
+const NATURAL_ROCK_FACE: u32 = 4u;
+const NATURAL_GRAVEL: u32 = 6u;
+const NATURAL_GRASS: u32 = 8u;
+const NATURAL_MOSS: u32 = 10u;
+// The ground's textures repeat every this many finest cells (16 × 0.286 m = 4.6 m), the rock's
+// every NATURAL_ROCK_CELLS (9.2 m), each a power of two so the lattice wraps whole tiles.
+const NATURAL_GROUND_CELLS: u32 = 16u;
+const NATURAL_ROCK_CELLS: u32 = 32u;
+// The detail is whole below the first pixel footprint (m) and gone above the second: past it
+// the far terrain keeps the palette only (the plan's fallback, and its cost bound).
+const NATURAL_RANGE_M = vec2<f32>(0.25, 0.6);
+// How strongly the detail's normal tilts the shading (1: as generated).
+const NATURAL_NORMAL_STRENGTH: f32 = 0.5;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -649,6 +679,10 @@ struct Paint {
     snow: f32,
     sand: f32,
     dune_gradient: vec2<f32>,
+    // The natural surfaces' weights (sum 1): soil, sand, rock face (xyz of the first), gravel,
+    // grass, moss (of the second), as NATURAL_*'s order.
+    natural_a: vec3<f32>,
+    natural_b: vec3<f32>,
 }
 
 // The painted albedo (linear) at xz for the height of the drawn surface without its detail
@@ -757,6 +791,7 @@ fn paint(
         * (1.0 - riparian);
     // The planet position, once, for the desert and the strata (pixels needing neither skip it).
     var pp = vec3<f32>(0.0);
+    var stony_ground = 0.0;
     if desert_ground > 0.0 || band_ground > 0.0 {
         pp = planet_position_m(
             xz, look.frame_center.xyz, look.frame_north.xyz, look.frame_east.xyz, look.frame_center.w
@@ -771,6 +806,7 @@ fn paint(
         let erg = 1.0 + 0.2 * desert.tone;
         // Stony plain: gravel patches toward the darker, greyer rock colour, and mottling.
         let plain = desert_ground * (1.0 - sea);
+        stony_ground = plain * (0.25 + 0.5 * desert.gravel);
         let gravel = mix(c, surf.rock * 0.8, 0.35 * desert.gravel);
         let stony = gravel * (1.0 + 0.18 * desert.mottle);
         c = mix(c, stony, plain);
@@ -817,7 +853,89 @@ fn paint(
     p.snow = snow;
     p.sand = dune_sea * (1.0 - rock) * (1.0 - snow);
     p.dune_gradient = dune_gradient * p.sand;
+    // The natural surfaces, layered as the colours are: the ground (grass where its colour is
+    // green, soil elsewhere) or the canopy's floor (moss and litter), then sand (beaches and the
+    // sand seas) and the stony plain's gravel, then rock on slopes and in the strata.
+    let ground = surf.ground;
+    let green = smoothstep(1.02, 1.25, ground.g / max(max(ground.r, ground.b), 1e-3));
+    let sand = max(beach, dune_sea);
+    let rock_face = max(rock, band_weight);
+    let open = (1.0 - canopy) * (1.0 - sand) * (1.0 - stony_ground) * (1.0 - rock_face);
+    let under = canopy * (1.0 - sand) * (1.0 - stony_ground) * (1.0 - rock_face);
+    p.natural_a = vec3<f32>(
+        open * (1.0 - green),
+        sand * (1.0 - stony_ground) * (1.0 - rock_face),
+        rock_face,
+    );
+    p.natural_b = vec3<f32>(stony_ground * (1.0 - rock_face), open * green, under);
     return p;
+}
+
+// The natural surfaces' textures at a pixel (M5 Task 12a): the two heaviest of `paint`'s
+// weights, sampled and mixed by their shares, over the shading normal `n`. `cell` and `offset`
+// are the pixel's finest cells and fraction, `quad` the finest quad (m), `height` the surface's
+// height (m) for the rock's side projections, `footprint` the pixel's size (m).
+fn natural_detail(
+    weights_a: vec3<f32>,
+    weights_b: vec3<f32>,
+    cell: vec2<u32>,
+    offset: vec2<f32>,
+    quad: f32,
+    height: f32,
+    footprint: f32,
+    n: vec3<f32>,
+) -> NaturalDetail {
+    let w = array<f32, 6>(
+        weights_a.x, weights_a.y, weights_a.z, weights_b.x, weights_b.y, weights_b.z,
+    );
+    var first = 0u;
+    for (var i = 1u; i < 6u; i++) {
+        if w[i] > w[first] {
+            first = i;
+        }
+    }
+    var second = select(0u, 1u, first == 0u);
+    for (var i = 0u; i < 6u; i++) {
+        if i != first && w[i] > w[second] {
+            second = i;
+        }
+    }
+    let a = natural_surface(first, cell, offset, quad, height, footprint, n);
+    let share = w[second] / max(w[first] + w[second], 1e-6);
+    if share <= 0.02 {
+        return a;
+    }
+    let b = natural_surface(second, cell, offset, quad, height, footprint, n);
+    return natural_mix(a, b, share);
+}
+
+// Natural surface `i` (`Paint.natural`'s order) at a pixel: rock projected along three axes on
+// a lattice-wrapped position, the rest laid flat on the lattice.
+fn natural_surface(
+    i: u32,
+    cell: vec2<u32>,
+    offset: vec2<f32>,
+    quad: f32,
+    height: f32,
+    footprint: f32,
+    n: vec3<f32>,
+) -> NaturalDetail {
+    let layer = 2u * i;
+    if layer == NATURAL_ROCK_FACE {
+        let tile = f32(NATURAL_ROCK_CELLS);
+        let xz = (vec2<f32>(cell & vec2<u32>(NATURAL_ROCK_CELLS - 1u)) + offset) * quad;
+        let tile_m = tile * quad;
+        let p = vec3<f32>(xz.x, height, xz.y);
+        return natural_triplanar(
+            natural_textures, natural_sampler, layer, p, n, tile_m,
+            natural_lod(footprint, tile_m),
+        );
+    }
+    let tile = f32(NATURAL_GROUND_CELLS);
+    let uv = (vec2<f32>(cell & vec2<u32>(NATURAL_GROUND_CELLS - 1u)) + offset) / tile;
+    return natural_planar(
+        natural_textures, natural_sampler, layer, uv, natural_lod(footprint, tile * quad), n,
+    );
 }
 
 // The ramp: illumination l (1 = a surface facing the sun; level ground in the region's sun is
@@ -964,10 +1082,28 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     // own gradient, unexaggerated (the tilt is minus the rise over run).
     let base_shading = gradient * look.relief.x + curve - relief_gradient;
     let shading = base_shading + bound_dune_tilt(base_shading, painted.dune_gradient);
+    var shading_normal = normalize(vec3<f32>(shading.x, 1.0, shading.y));
+    // The natural surfaces' detail, near the camera only, under the snow.
+    let natural_strength = (1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint))
+        * (1.0 - painted.snow);
+    var detail_factor = vec3<f32>(1.0);
+    var detail_roughness = -1.0;
+    if natural_strength > 0.0 && !wireframe {
+        let detail = natural_fade(
+            natural_detail(
+                painted.natural_a, painted.natural_b, cell, offset, quad, height, footprint,
+                shading_normal,
+            ),
+            natural_strength, shading_normal, 0.95,
+        );
+        detail_factor = detail.factor;
+        shading_normal = normalize(mix(shading_normal, detail.normal, NATURAL_NORMAL_STRENGTH));
+        detail_roughness = detail.roughness;
+    }
     var mesh: VertexOutput;
     mesh.position = in.position;
     mesh.world_position = in.world_position;
-    mesh.world_normal = normalize(vec3<f32>(shading.x, 1.0, shading.y));
+    mesh.world_normal = shading_normal;
     @if(VERTEX_UVS_A)
     mesh.uv = in.grid / params.lattice.w;
     @if(VERTEX_UVS_B)
@@ -982,7 +1118,10 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     mesh.visibility_range_dither = 0;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
-    var albedo = painted.albedo;
+    var albedo = painted.albedo * detail_factor;
+    if detail_roughness >= 0.0 {
+        pbr_input.material.perceptual_roughness = detail_roughness;
+    }
     if wireframe {
         albedo = mix(albedo, lod_tint(in.lod), 0.55);
     }

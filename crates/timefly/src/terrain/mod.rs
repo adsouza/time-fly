@@ -467,6 +467,7 @@ pub struct TerrainCdlodPlugin;
 impl Plugin for TerrainCdlodPlugin {
     fn build(&self, app: &mut App) {
         add_terrain_shaders(&mut app.world_mut().resource_mut::<Assets<Shader>>());
+        crate::textures::add_natural_textures(app);
         let started = bevy::platform::time::Instant::now();
         let cache = gradient_cache();
         info!(
@@ -795,6 +796,7 @@ fn terrain_material(
             inner_ecology: fields.inner_ecology.clone(),
             apron_ecology: fields.apron_ecology.clone(),
             coarse_paint_noise: COARSE_PAINT_NOISE,
+            natural: crate::textures::NATURAL_TEXTURES,
         },
     }
 }
