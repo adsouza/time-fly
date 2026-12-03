@@ -1,7 +1,7 @@
 """Pure transforms for the region-world tiles: lattice, tile split, Koppen mode resample.
 
 Everything here works on arrays held in memory; the loaders (``etopo``, ``koppen``) and the
-writer (``cli.write_tiles``) do the I/O.
+writer (``tile_bake.write_tiles``) do the I/O.
 
 Lattice. The ETOPO 2022 60 arc-second product is cell-registered (cell centres half a step in
 from the edges). Tiles are sampled on the *node* lattice instead, with both tile edges included,
