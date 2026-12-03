@@ -12,6 +12,14 @@
 # and PR runs only restore it (per-PR copies of the large Rust target would evict
 # useful entries). Only `check` saves the Rust cache; `bench` and `real-data` restore it
 # (shared-key: check).
+#
+# rust-cache keeps only the dependencies, and every job used to rebuild our own two crates from
+# scratch (about 3.3 of a job's 8 to 10 minutes; the timefly lib alone takes about 170 s). So
+# `check` also saves their incremental build state (target/ci-test/incremental, about 0.9 GB)
+# from main, and all three jobs restore it and build with CARGO_INCREMENTAL=1: a PR then
+# rebuilds them in about 1.5 minutes (app changes) to 2.3 minutes (core changes), measured on a
+# 4-vCPU machine on 2026-12-03. After a push to main, `prune-caches` deletes the superseded
+# copies of each cache on main, so the repository's 10 GB cache quota holds one of each.
 name: ci
 
 on:
@@ -66,10 +74,27 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
+      # After Clippy, which builds the dev profile, not ci-test. See the header on this cache.
+      - name: Restore incremental build state
+        id: incremental
+        uses: actions/cache/restore@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-incremental-${{ github.sha }}
+          restore-keys: ci-test-incremental-
+
+      # rust-cache exported CARGO_INCREMENTAL=0; this later write wins for the remaining steps.
+      # Every later ci-test build must agree on it, or the Tint step would rebuild from scratch.
+      - name: Build our crates incrementally
+        run: |
+          echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
+          touch "$RUNNER_TEMP/incremental-start"
+
       # The `ci-test` profile (Cargo.toml): dependencies unoptimized, so Bevy compiles fast.
       # Every target plain `cargo test --workspace` runs, except the files in BENCH_TESTS (the
       # `bench` job's). The list comes from cargo metadata, so a new test file lands here
-      # without a workflow edit.
+      # without a workflow edit. run-test-binaries.sh runs the light binaries beside the timefly
+      # lib, then the heavy ones alone (its header says why that order).
       - name: Tests (all but the benches)
         env:
           BENCH_TESTS: journey_bench region_bench
@@ -86,8 +111,8 @@ jobs:
             | .targets[] | select(.test)
             | select(.kind == ["test"] or .kind == ["example"])
             | "\(.kind[0]) \(.name)"')
-          echo "cargo test ${args[*]}"
-          cargo test --locked --profile ci-test --workspace "${args[@]}"
+          echo "tools/dev/run-test-binaries.sh ${args[*]}"
+          tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace "${args[@]}"
           cargo test --locked --profile ci-test --workspace --doc
 
       # naga accepts shaders Chrome's compiler (Tint) rejects, and one rejected shader blanks the
@@ -100,6 +125,22 @@ jobs:
 
       - name: No trace spans on wasm (ruling R29)
         run: tools/dev/test-check-wasm-spans.sh
+
+      # Main only, like the Rust cache. Drops crate directories this run didn't build (targets
+      # since removed or renamed), so restored state doesn't pile up from run to run.
+      - name: Save incremental build state
+        if: github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        run: |
+          find target/ci-test/incremental -mindepth 1 -maxdepth 1 -type d \
+            ! -newer "$RUNNER_TEMP/incremental-start" -print -exec rm -rf {} +
+          du -sh target/ci-test/incremental
+
+      - name: Upload incremental build state
+        if: github.ref == 'refs/heads/main' && steps.incremental.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-incremental-${{ github.sha }}
 
   bench:
     runs-on: ubuntu-22.04
@@ -121,6 +162,17 @@ jobs:
         with:
           shared-key: check
           save-if: false
+
+      # `check`'s incremental build state (see the header); restore only.
+      - name: Restore incremental build state
+        uses: actions/cache/restore@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-incremental-${{ github.sha }}
+          restore-keys: ci-test-incremental-
+
+      - name: Build our crates incrementally
+        run: echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
 
       # The headless bench tests write each run's summary (holds, memory cycles) to
       # TIMEFLY_BENCH_SUMMARY_DIR, one file per test, kept below for later inspection.
@@ -327,7 +379,53 @@ jobs:
           shared-key: check
           save-if: false
 
+      # `check`'s incremental build state (see the header); restore only.
+      - name: Restore incremental build state
+        uses: actions/cache/restore@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-incremental-${{ github.sha }}
+          restore-keys: ci-test-incremental-
+
+      - name: Build our crates incrementally
+        run: echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
+
       # Same profile as `check`'s tests and --workspace feature unification (the script passes
       # it), so its cache covers this build.
       - name: Real-data tests
         run: tools/dev/real-data-tests.sh run --profile ci-test
+
+  # After a push to main, once every job above has saved what it saves: keeps only the newest
+  # cache of each family on main and deletes the rest. A family is a key without its last
+  # `-` part (the content hash or commit), so baked-tiles-<hash>, raw-data-<hash>,
+  # ci-test-incremental-<sha> and v0-rust-check-Linux-x64-<env>-<lockfile> each keep one copy,
+  # while caches whose keys differ before that part (rust-cache's per-environment keys, setup-uv's
+  # per-platform keys) are separate families. Superseded copies otherwise sat in the 10 GB quota
+  # (9.5 GB used on 2026-12-03, about 2.7 GB of it current) until GitHub evicted them, least
+  # recently used first. Other branches' caches are left alone: cache-cleanup.yml deletes a PR's
+  # when it closes, and GitHub drops any cache unused for 7 days.
+  prune-caches:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, bench, real-data]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Delete superseded caches on main
+        run: |
+          gh cache list --ref refs/heads/main --limit 1000 --json id,key,createdAt,sizeInBytes \
+            | jq -r 'map(. + {family: (.key | sub("-[^-]*$"; ""))})
+                | group_by(.family)[] | sort_by(.createdAt) | reverse | .[1:][]
+                | "\(.id) \(.sizeInBytes) \(.key)"' >"$RUNNER_TEMP/stale.txt"
+          freed=0
+          while read -r id size key; do
+            echo "delete $key ($((size / 1000000)) MB)"
+            gh cache delete "$id"
+            freed=$((freed + size))
+          done <"$RUNNER_TEMP/stale.txt"
+          echo "Deleted $(wc -l <"$RUNNER_TEMP/stale.txt") superseded caches, $((freed / 1000000)) MB." \
+            | tee -a "$GITHUB_STEP_SUMMARY"
