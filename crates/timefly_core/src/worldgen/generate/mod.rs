@@ -969,13 +969,14 @@ impl<F: CoarseField> Sampler<'_, F> {
                         && h0 < 0.0
                         && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
-            // The lake's dam where its reach ends: no water, and ground above its level.
-            if let Some(lake) = carved
-                .lake
-                .filter(|l| water::lake_edge(hydro, dir, l.lake, layer.texel_m))
-            {
-                h1 = water::dam_m(h1, &lake);
-                carved.lake = None;
+            // Past a lake's reach its water spreads over lower ground, and is dammed where the
+            // spread ends: ground above its level there, and no water.
+            if carved.lake.is_none() {
+                match water::lake_spread(hydro, dir, h1, layer.texel_m) {
+                    water::Spread::Dry => {}
+                    water::Spread::Lake(tap) => carved.lake = Some(tap),
+                    water::Spread::Dam(tap) => h1 = water::dam_m(h1, &tap),
+                }
             }
             ground = h1;
             let (h, hit) = match &self.rivers[kind.index()] {

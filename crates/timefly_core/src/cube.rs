@@ -107,7 +107,7 @@ pub(crate) fn texel_beyond(face: CubeFace, col: i64, row: i64, n: u32) -> (CubeF
 }
 
 /// The face and face coordinates `(sc, tc)` of a direction, under the shared tie rule.
-fn face_coords(dir: RenderDir) -> (CubeFace, f64, f64) {
+pub(crate) fn face_coords(dir: RenderDir) -> (CubeFace, f64, f64) {
     let DVec3 { x, y, z } = dir.0;
     let (ax, ay, az) = (x.abs(), y.abs(), z.abs());
     if ax >= ay && ax >= az {
