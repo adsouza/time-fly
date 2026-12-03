@@ -1582,7 +1582,7 @@
    "year": 2270,
    "game_age": 4295.0,
    "uncertain": false,
-   "polygon": "anatolia",
+   "polygon": "upper-mesopotamia",
    "end_year": 1200,
    "end_convention": "bce",
    "end_game_age": 3225.0
@@ -1979,7 +1979,7 @@
    "year": 1550,
    "game_age": 3575.0,
    "uncertain": false,
-   "polygon": "mesopotamia",
+   "polygon": "upper-mesopotamia",
    "end_year": 1260,
    "end_convention": "bce",
    "end_game_age": 3285.0
@@ -2413,7 +2413,7 @@
    "year": 900,
    "game_age": 2925.0,
    "uncertain": false,
-   "polygon": "frangistan",
+   "polygon": "italy",
    "end_year": 264,
    "end_convention": "bce",
    "end_game_age": 2289.0
@@ -2651,7 +2651,7 @@
    "year": 753,
    "game_age": 2778.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "italy"
   },
   {
    "id": "levant-assyrians-bce722",
@@ -2886,7 +2886,7 @@
    "year": 509,
    "game_age": 2534.0,
    "uncertain": false,
-   "polygon": "frangistan",
+   "polygon": "italy",
    "replaces": "frangistan-roman-kingdom-bce753"
   },
   {
@@ -3417,7 +3417,7 @@
    "year": 150,
    "game_age": 1876.0,
    "uncertain": false,
-   "polygon": "mesoamerica",
+   "polygon": "central-mexico",
    "end_year": 550,
    "end_convention": "ce",
    "end_game_age": 1476.0
@@ -3988,7 +3988,7 @@
    "year": 950,
    "game_age": 1076.0,
    "uncertain": false,
-   "polygon": "mesoamerica",
+   "polygon": "central-mexico",
    "end_year": 1150,
    "end_convention": "ce",
    "end_game_age": 876.0

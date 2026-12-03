@@ -102,6 +102,16 @@
      "parts": [{"countries": ["TWN"]}]},
     {"id": "southern-chile", "name": "Southern Chile",
      "why": "Chile from 38° to 44° S, around Monte Verde (41.5° S).",
-     "parts": [{"countries": ["CHL"], "clip": {"lat": [-44.0, -38.0]}}]}
+     "parts": [{"countries": ["CHL"], "clip": {"lat": [-44.0, -38.0]}}]},
+    {"id": "upper-mesopotamia", "name": "Upper Mesopotamia",
+     "why": "The Khabur and Balikh basins of northeast Syria and the Harran plain and Tur Abdin of southeast Turkey: the Hurrian heartland (Urkesh, 37.05° N 40.99° E) and Mitanni (Washukanni, about 36.8° N 40.1° E). Stops short of the Tigris, so Assyria (Ashur, Nineveh) stays in Mesopotamia.",
+     "parts": [{"countries": ["SYR"], "clip": {"lat": [35.0, 37.5], "lon": [38.5, 42.5]}},
+               {"countries": ["TUR"], "clip": {"lat": [36.6, 38.5], "lon": [37.5, 42.5]}}]},
+    {"id": "italy", "name": "Italy",
+     "why": "Modern Italy: Rome (the kingdom and the republic) and Etruria, apart from the Celtic Europe of Hallstatt and La Tène.",
+     "parts": [{"countries": ["ITA"]}]},
+    {"id": "central-mexico", "name": "Central Mexico",
+     "why": "The Basin of Mexico and its rim, around Teotihuacan (19.69° N 98.84° W) and Tula (20.06° N 99.34° W), apart from the Maya lowlands and Oaxaca.",
+     "parts": [{"countries": ["MEX"], "clip": {"lat": [18.3, 20.6], "lon": [-100.3, -97.6]}}]}
   ]
 }

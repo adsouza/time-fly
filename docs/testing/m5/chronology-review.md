@@ -117,7 +117,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 56 | 2490 | 2,490 BCE | 4,515 | anatolia | Hattians | Civilization | anatolia | until 1,700 BCE |  |
 | 57 | 2334 | 2,334 BCE | 4,359 | levant | Akkadians | Admixture | levant |  |  |
 | 57 | 2334 | 2,334 BCE | 4,359 | mesopotamia | Akkadians | Civilization | mesopotamia | until 2,154 BCE |  |
-| 58 | 2270 | 2,270 BCE | 4,295 | anatolia | Hurrians | Civilization | anatolia | until 1,200 BCE |  |
+| 58 | 2270 | 2,270 BCE | 4,295 | anatolia | Hurrians | Civilization | upper-mesopotamia | until 1,200 BCE |  |
 | 59 | 2250 | 2,250 BCE | 4,275 | central-asia | Oxus civilization | Civilization | central-asia | until 1,700 BCE | large region |
 | 60 | 2200 | 2,200 BCE | 4,225 | egypt | drought | Event | egypt |  |  |
 | 60 | 2200 | 2,200 BCE | 4,225 | arabia | Magan | Civilization | arabia | until 1,600 BCE |  |
@@ -145,7 +145,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 70 | 1600 | 1,600 BCE | 3,625 | mesopotamia | Hittites | Admixture | mesopotamia |  |  |
 | 70 | 1600 | 1,600 BCE | 3,625 | frangistan | Mycenaeans | Civilization | aegean |  |  |
 | 71 | 1554 | 1,554 BCE | 3,579 | egypt | New Kingdom | Civilization | egypt |  |  |
-| 72 | 1550 | 1,550 BCE | 3,575 | mesopotamia | Mitanni | Civilization | mesopotamia | until 1,260 BCE |  |
+| 72 | 1550 | 1,550 BCE | 3,575 | mesopotamia | Mitanni | Civilization | upper-mesopotamia | until 1,260 BCE |  |
 | 73 | 1531 | 1,531 BCE | 3,556 | mesopotamia | Kassites | Admixture | mesopotamia |  |  |
 | 74 | 1500 | 1,500 BCE | 3,525 | india | Sanskrit | Technology | india |  |  |
 | 74 | 1500 | 1,500 BCE | 3,525 | mesopotamia | Iron smelting | Technology | mesopotamia |  |  |
@@ -176,7 +176,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 89 | 911 | 911 BCE | 2,936 | mesopotamia | Assyrians | Phase | mesopotamia |  |  |
 | 90 | 900 | 900 BCE | 2,925 | mesoamerica | writing | Technology | mesoamerica |  |  |
 | 90 | 900 | 900 BCE | 2,925 | andes | Chavín | Civilization | andes | until 200 BCE |  |
-| 90 | 900 | 900 BCE | 2,925 | frangistan | Etruscans | Civilization | frangistan | until 264 BCE | large region |
+| 90 | 900 | 900 BCE | 2,925 | frangistan | Etruscans | Civilization | italy | until 264 BCE |  |
 | 90 | 900 | 900 BCE | 2,925 | japan-and-korea | Yayoi | Civilization | japan-and-korea | until 250 CE |  |
 | 90 | 900 | 900 BCE | 2,925 | oceania | Tonga settled | Event | oceania |  |  |
 | 91 | 860 | 860 BCE | 2,885 | anatolia | Urartu | Civilization | anatolia | until 590 BCE |  |
@@ -192,7 +192,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 93 | 800 | 800 BCE | 2,825 | east-africa | D'mt | Civilization | east-africa | until 400 BCE |  |
 | 94 | 785 | 785 BCE | 2,810 | egypt | Kush | Admixture | egypt |  |  |
 | 95 | 771 | 771 BCE | 2,796 | china | Barbarians | Admixture | china |  | large region |
-| 96 | 753 | 753 BCE | 2,778 | frangistan | Roman kingdom | Civilization | frangistan |  | large region |
+| 96 | 753 | 753 BCE | 2,778 | frangistan | Roman kingdom | Civilization | italy |  |  |
 | 97 | 722 | 722 BCE | 2,747 | levant | Assyrians | Admixture | levant |  |  |
 | 98 | 678 | 678 BCE | 2,703 | persia | Medes | Civilization | persia | until 550 BCE |  |
 | 99 | 671 | 671 BCE | 2,696 | egypt | Assyrians | Admixture | egypt |  |  |
@@ -209,7 +209,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 107 | 546 | 546 BCE | 2,571 | anatolia | Persians | Admixture | anatolia |  |  |
 | 108 | 539 | 539 BCE | 2,564 | levant | Persians | Admixture | levant |  |  |
 | 109 | 525 | 525 BCE | 2,550 | egypt | Persians | Admixture | egypt |  |  |
-| 110 | 509 | 509 BCE | 2,534 | frangistan | Roman Republic | Civilization | frangistan | replaces Roman kingdom (753 BCE) | large region |
+| 110 | 509 | 509 BCE | 2,534 | frangistan | Roman Republic | Civilization | italy | replaces Roman kingdom (753 BCE) |  |
 | 111 | 500 | 500 BCE | 2,525 | mesoamerica | Isthmian script | Technology | mesoamerica |  |  |
 | 111 | 500 | 500 BCE | 2,525 | southeast-asia | Dong Son | Civilization | southeast-asia | until 43 CE | large region |
 | 111 | 500 | 500 BCE | 2,525 | arctic | Dorset | Civilization | arctic | until 1,300 CE | large region |
@@ -245,7 +245,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 133 | 100 | 100 CE | 1,926 | southeast-asia | Funan | Civilization | southeast-asia | until 550 CE | large region |
 | 133 | 100 | 100 CE | 1,926 | east-africa | Aksum | Civilization | east-africa | until 940 CE |  |
 | 134 | 105 | 105 CE | 1,921 | china | paper | Technology | china |  | large region |
-| 135 | 150 | 150 CE | 1,876 | mesoamerica | Teotihuacáns | Civilization | mesoamerica | until 550 CE |  |
+| 135 | 150 | 150 CE | 1,876 | mesoamerica | Teotihuacáns | Civilization | central-mexico | until 550 CE |  |
 | 136 | 220 | 220 CE | 1,806 | china | civil war | Event | china |  | large region |
 | 137 | 224 | 224 CE | 1,802 | persia | Sassanids | Civilization | persia | until 651 CE |  |
 | 138 | 250 | 250 CE | 1,776 | mesoamerica | Mayans | Phase | mesoamerica |  |  |
@@ -283,5 +283,5 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 162 | 900 | 900 CE | 1,126 | north-america | Mississippian | Civilization | mississippi | until 1,600 CE |  |
 | 162 | 900 | 900 CE | 1,126 | mesoamerica | collapse | End | mesoamerica | ends Mayans (1,000 BCE) |  |
 | 162 | 900 | 900 CE | 1,126 | andes | Chimú | Civilization | andes | until 1,470 CE |  |
-| 163 | 950 | 950 CE | 1,076 | mesoamerica | Toltecs | Civilization | mesoamerica | until 1,150 CE |  |
+| 163 | 950 | 950 CE | 1,076 | mesoamerica | Toltecs | Civilization | central-mexico | until 1,150 CE |  |
 | 164 | 960 | 960 CE | 1,066 | china | Song | Civilization | china | until 1,279 CE | large region |

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md).",
+ "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits.",
  "conventions": [
   {"rows": [2, 131], "convention": "bce"},
   {"rows": [132, 164], "convention": "ce"}
@@ -44,7 +44,14 @@
   "north-america-poverty-point-bce1700": "mississippi",
   "southern-africa-madagascar-settled-ce500": "madagascar",
   "southeast-asia-austronesian-expansion-bce3000": "taiwan",
-  "andes-monte-verde-bce12500": "southern-chile"
+  "andes-monte-verde-bce12500": "southern-chile",
+  "anatolia-hurrians-bce2270": "upper-mesopotamia",
+  "mesopotamia-mitanni-bce1550": "upper-mesopotamia",
+  "frangistan-etruscans-bce900": "italy",
+  "frangistan-roman-kingdom-bce753": "italy",
+  "frangistan-roman-republic-bce509": "italy",
+  "mesoamerica-teotihuacans-ce150": "central-mexico",
+  "mesoamerica-toltecs-ce950": "central-mexico"
  },
  "replaces": {
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
