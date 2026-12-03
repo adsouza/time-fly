@@ -1,0 +1,202 @@
+{
+ "version": 1,
+ "cells_per_deg": 4,
+ "density_scale": 40.0,
+ "channels": [
+  "density",
+  "cropland",
+  "grazing",
+  "built"
+ ],
+ "steps": [
+  {
+   "label": "10000BC",
+   "age_years": 12025.0,
+   "file": "l10000BC.tfgrid",
+   "sha256": "6eb61b68011c96318b59e04b32ce2d866519f083c56013c276e20be1ffdd7356",
+   "bytes": 41693
+  },
+  {
+   "label": "9000BC",
+   "age_years": 11025.0,
+   "file": "l9000BC.tfgrid",
+   "sha256": "c44d9f43fabaad8541a1d2ac075f51ab722943cc64b48c2d2d03a36838835df2",
+   "bytes": 45486
+  },
+  {
+   "label": "8000BC",
+   "age_years": 10025.0,
+   "file": "l8000BC.tfgrid",
+   "sha256": "0878525035ee76e9ccfc16ae6ef58b1cf5a5d4d08eba2ecff1839f9c5caaf2ac",
+   "bytes": 50720
+  },
+  {
+   "label": "7000BC",
+   "age_years": 9025.0,
+   "file": "l7000BC.tfgrid",
+   "sha256": "09a44ad7e9cc8c2aa2e81707a05cc5dd96aa93243ffb895c998a0c52a48a8df3",
+   "bytes": 56188
+  },
+  {
+   "label": "6000BC",
+   "age_years": 8025.0,
+   "file": "l6000BC.tfgrid",
+   "sha256": "4c875aa6cd8fcc18f741b8e96c5ed068e3ca7a86aa89a286d1eaafe4805f1497",
+   "bytes": 66519
+  },
+  {
+   "label": "5000BC",
+   "age_years": 7025.0,
+   "file": "l5000BC.tfgrid",
+   "sha256": "bdea46c86a901806f1b250959e8f89839ef177cc75836ae2b41e091e2e9f2831",
+   "bytes": 80659
+  },
+  {
+   "label": "4000BC",
+   "age_years": 6025.0,
+   "file": "l4000BC.tfgrid",
+   "sha256": "a74483074c77bc07d694a8b0e3c53c3394692a96a5f3f979de503f9fe6c1ccdb",
+   "bytes": 96098
+  },
+  {
+   "label": "3000BC",
+   "age_years": 5025.0,
+   "file": "l3000BC.tfgrid",
+   "sha256": "4205d193334edddd0208bdc7cd18ae77548c408b22a14392405eb4cef8c04b0f",
+   "bytes": 110866
+  },
+  {
+   "label": "2000BC",
+   "age_years": 4025.0,
+   "file": "l2000BC.tfgrid",
+   "sha256": "1ebb7c067356a6bf2d556744e374aabab1ce0694e1636136934b8c5ec7063ea6",
+   "bytes": 138802
+  },
+  {
+   "label": "1000BC",
+   "age_years": 3025.0,
+   "file": "l1000BC.tfgrid",
+   "sha256": "2410075e01aa04c90a7efa2218aaa0018f1f316037ea9417963b25e615635c0f",
+   "bytes": 158994
+  },
+  {
+   "label": "0AD",
+   "age_years": 2026.0,
+   "file": "l0AD.tfgrid",
+   "sha256": "89169f7f76fe8b133542ab7e21cb24e5807557258bb943ade74eee64f1df2631",
+   "bytes": 194563
+  },
+  {
+   "label": "100AD",
+   "age_years": 1926.0,
+   "file": "l100AD.tfgrid",
+   "sha256": "862e3d310512b584428c6ee3e6039393b3e8571f5cf1499252e02c02ebf48b83",
+   "bytes": 199960
+  },
+  {
+   "label": "200AD",
+   "age_years": 1826.0,
+   "file": "l200AD.tfgrid",
+   "sha256": "72061c222f1660c5ec09bc05628b0a5dc0e63a161a8ebb7c49be93e3a247b5bf",
+   "bytes": 203365
+  },
+  {
+   "label": "300AD",
+   "age_years": 1726.0,
+   "file": "l300AD.tfgrid",
+   "sha256": "c25495ae997a9d2ebbdd53a47fb1e7c165279063c356588e1c0390518ede83ca",
+   "bytes": 202736
+  },
+  {
+   "label": "400AD",
+   "age_years": 1626.0,
+   "file": "l400AD.tfgrid",
+   "sha256": "e3b8b4ce68c9b3511d386c32c3ada9295aaf00457010c569aed72d0df1ea17e1",
+   "bytes": 209469
+  },
+  {
+   "label": "500AD",
+   "age_years": 1526.0,
+   "file": "l500AD.tfgrid",
+   "sha256": "747c4e3c8ce08dcb349239009049db2039eb51b13ec78aa0e304756dace3c193",
+   "bytes": 216009
+  },
+  {
+   "label": "600AD",
+   "age_years": 1426.0,
+   "file": "l600AD.tfgrid",
+   "sha256": "eef0207dfb85c35241f0ba75af1feaa7cf5c89b37db98955287c544c3583d87e",
+   "bytes": 222725
+  },
+  {
+   "label": "700AD",
+   "age_years": 1326.0,
+   "file": "l700AD.tfgrid",
+   "sha256": "7d2e6e1d305778bbb5f6a84f9a93b8f58035a40d8f2ca6b6ddf96c20f401a98f",
+   "bytes": 226687
+  },
+  {
+   "label": "800AD",
+   "age_years": 1226.0,
+   "file": "l800AD.tfgrid",
+   "sha256": "53348be04435e7712f855d25bd359c0071ce1c0233267201ace8162b224b86d5",
+   "bytes": 232296
+  },
+  {
+   "label": "900AD",
+   "age_years": 1126.0,
+   "file": "l900AD.tfgrid",
+   "sha256": "870da8b39844892fcf844086d8ccaffee5c690b9dd0138d99df5d2f339afdf1c",
+   "bytes": 240977
+  },
+  {
+   "label": "1000AD",
+   "age_years": 1026.0,
+   "file": "l1000AD.tfgrid",
+   "sha256": "9e35f6c12f54068b54f4d752030887d81545585fe1b5fa89753022d14b64f7f8",
+   "bytes": 248284
+  },
+  {
+   "label": "1100AD",
+   "age_years": 926.0,
+   "file": "l1100AD.tfgrid",
+   "sha256": "72de8d1a482a46d6d01b296ce23591b54e2f1902fe3dd60fb6d3406ebd155e3d",
+   "bytes": 265482
+  },
+  {
+   "label": "1500AD",
+   "age_years": 526.0,
+   "file": "l1500AD.tfgrid",
+   "sha256": "94da67b085e20a20b0be6855e1dc38b7b34e59b58375f7ab14d00fb233a7e025",
+   "bytes": 290654
+  },
+  {
+   "label": "1600AD",
+   "age_years": 426.0,
+   "file": "l1600AD.tfgrid",
+   "sha256": "1fea4416732d5069aad5f18aa2b3a583adace0a1e9d57866934e8bcb3e4460c7",
+   "bytes": 290193
+  },
+  {
+   "label": "1900AD",
+   "age_years": 126.0,
+   "file": "l1900AD.tfgrid",
+   "sha256": "28110c8e8b9727fdbe575c91f870a2bed6355104d4325d2c498ebb307124e9b0",
+   "bytes": 440955
+  },
+  {
+   "label": "1950AD",
+   "age_years": 76.0,
+   "file": "l1950AD.tfgrid",
+   "sha256": "5f8bdf323cd0acf2aa2bebc8a9a2ffe9f9236a2d3c29034796ebb379f00eec6d",
+   "bytes": 479070
+  },
+  {
+   "label": "2023AD",
+   "age_years": 3.0,
+   "file": "l2023AD.tfgrid",
+   "sha256": "0a1d8bd8c0f758def12b6caf9a6b1151542de399905e324b2880cfaa8cab10c2",
+   "bytes": 521495
+  }
+ ]
+}
