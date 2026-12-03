@@ -10,7 +10,8 @@
 //! - **Caps** ([`apply_caps`]): at most [`SettlementSettings::full_cap`] full meshes and
 //!   [`SettlementSettings::block_cap`] blocks within their ranges; beyond a cap the farthest are
 //!   hidden (the nearest win) and one warning is logged per region.
-//! - **Colliders:** every drawn building is an [`Obstacle::OrientedBox`] in [`BoxObstacles`].
+//! - **Colliders:** every drawn building is [`Obstacle::OrientedBox`]es in [`BoxObstacles`]: one
+//!   box, or a courtyard house's four round its open courtyard ([`PlacedBuilding::obstacles`]).
 
 use std::sync::Arc;
 
