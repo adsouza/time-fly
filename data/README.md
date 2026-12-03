@@ -17,6 +17,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Ridged steps into today's courses (rivers, recent eras) | Derived from the region tiles (ETOPO 2022 60″) and the river courses above; see [Ridged steps](#ridged-steps-into-todays-courses) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | Rivers and lakes Task 11g (`timefly --bake-ridged-steps`) |
 | Cultural chronology | `data/culture/civilizations.csv`, the owner's hand-made sheet; corrections and flagged dates in [`culture/CORRECTIONS.md`](culture/CORRECTIONS.md) | The owner's own compilation; no separate licence (owner, 2026-12-02) | Milestone 5 import |
 | Culture regions (captions, attribution) | Natural Earth 1:50m admin-0 countries and admin-1 provinces 5.1.2, selected per `culture/region_outlines.json`; see [Culture regions](#culture-regions-natural-earth) | Public domain | Milestone 5 Task 3 (`timefly_bake.regions`) |
+| Land use and population (HYDE 3.3) | HYDE 3.3, Klein Goldewijk et al., Utrecht University, doi:10.24416/UU01-94FNH0; see [Land use](#land-use-hyde-33) | CC BY 4.0; cite Klein Goldewijk et al. 2017 (ESSD 9, 927–953) | Milestone 5 Task 7 (`timefly_bake.landuse`), baked on the owner's machine and committed |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 
 ## Pinned downloads (`data/sources.json`)
@@ -503,9 +504,36 @@ three vertices or a bounding cap of 90° or more, a landmass without an age or a
 id, and any two landmasses overlapping on a 0.5° grid of points; a fresh bake reproduces the
 committed file byte for byte (`tools/bake/tests/test_landuse.py`).
 
-HYDE 3.3's land-use grids (CC BY 4.0) go through `timefly-bake landuse --hyde DIR --out DIR` once
-they can be downloaded (ruling R7): four `u8` channels per 0.25° cell (density on a log scale,
-cropland, grazing and built-up shares; 255 unknown), one `.tfgrid` per step.
+## Land use: HYDE 3.3
+
+HYDE 3.3 (History Database of the Global Environment; Klein Goldewijk et al., Utrecht University;
+CC BY 4.0) gives population, cropland, grazing land and built-up area on a 5′ grid for time steps
+from 10,000 BCE to 2023 CE. The record used is doi:10.24416/UU01-94FNH0 (published 2024-03-15),
+whose `hyde33_c7_base_mrt2023/zip/` folder holds a `<year>_lu.zip` and a `<year>_pop.zip` per
+step, and `general_files.zip` the per-cell land area (`maxln_cr.asc`, km²). There is no 3.3 paper
+yet, so the citation is HYDE 3.2's: Klein Goldewijk, K., Beusen, A., Doelman, J. & Stehfest, E.
+(2017), Anthropogenic land use estimates for the Holocene – HYDE 3.2, *Earth System Science Data*
+9, 927–953, doi:10.5194/essd-9-927-2017.
+
+**Not in `sources.json`, and baked once (ruling R21).** The archive's host answers automated
+clients with a bot check, so neither CI nor the build machine can download it. The owner fetched
+the zips in a browser, `timefly-bake landuse --hyde DIR --out crates/timefly/assets/landuse
+--skip-missing` ran on the owner's machine reading the grids straight out of the zips, and the
+output (a few MB) is committed in `crates/timefly/assets/landuse/`; the HYDE files themselves are
+never in the repository. `packaging/stage_landuse.py` copies the committed steps into Pages and
+the Linux packages and fails a build without all of them.
+
+**Steps.** 27 of D6's 33: 10,000 BCE to 0 by 1,000 years, 100 to 1100 CE by 100, then 1500, 1600,
+1900, 1950 and 2023 CE. 1200–1400, 1700, 1800 and 2000 CE were left out because no stop reads them
+(the stops after 1000 CE are 1026, 1526, 1926 and today); the core blends between whichever steps
+the manifest lists.
+
+**Grids.** Each step is one `.tfgrid`: lat-lon, 0.25° (1440 × 720), four `u8` channels: population
+density as `round(log10(1 + inhabitants/km²) × 40)`, then the cropland, grazing (pasture and
+rangeland) and built-up shares of the cell's land as `round(share × 254)`; 255 means unknown
+(HYDE's missing value, or no land). Each 0.25° cell sums the 3 × 3 HYDE cells in it, density
+weighted by land area. HYDE's files read: `popd_<year>.asc`, `cropland<year>.asc`,
+`grazing<year>.asc`, `uopp_<year>.asc` and `maxln_cr.asc`.
 
 ## Ridged steps into today's courses
 

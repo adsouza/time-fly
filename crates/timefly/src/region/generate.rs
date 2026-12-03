@@ -22,11 +22,13 @@ use timefly_core::hydrology::climate::RegionClimate;
 use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 use timefly_core::hydrology::params::MAX_BOULDERS;
 use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for, river_tile_margin_m};
+use timefly_core::landuse::LandUseSteps;
 use timefly_core::surface::Timeline;
 use timefly_core::worldgen::coarse::{
     CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
 };
 use timefly_core::worldgen::generate::ecology::EcologyPass;
+use timefly_core::worldgen::generate::landuse::LandUsePass;
 use timefly_core::worldgen::generate::{
     FieldKind, FieldRows, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
 };
@@ -43,6 +45,11 @@ pub const WEB_PREP_STEP: u32 = 256;
 /// generated row's full texel sampling, so a strip costs no more than the one-row steps the
 /// rows already take.
 pub const WEB_ECOLOGY_ROWS: u32 = 16;
+
+/// Rows of the land-use pass per step in a time-boxed slice (M5 Task 9): each texel samples two
+/// steps' four channels bilinearly, a few dozen operations, so a strip of 8 rows costs about a
+/// generated row.
+pub const WEB_LANDUSE_ROWS: u32 = 8;
 
 /// Why a region could not be generated.
 #[derive(thiserror::Error, Clone, Debug, PartialEq, Eq)]
@@ -84,6 +91,9 @@ pub struct GenInputs {
     /// [`CLIMATE_MAX_KA`] or when the climate is unavailable, and then the biome is today's
     /// Köppen or zonal one, as before.
     pub climate: Option<RegionClimate>,
+    /// The land-use steps the region's age reads (M5 Task 8), loaded; `None` where nothing is
+    /// known (no data, a failed step, older than HYDE), and then the region stays natural.
+    pub landuse: Option<Arc<LandUseSteps>>,
 }
 
 fn field<'a>(
@@ -196,6 +206,7 @@ pub(super) fn generate_until_cancelled(
     cancel: &std::sync::atomic::AtomicBool,
 ) -> Result<RegionGrid, GenError> {
     use bevy::tasks::AsyncComputeTaskPool;
+    use timefly_core::worldgen::generate::landuse::landuse_pass;
 
     use crate::diagnostics::hop_memory::trace_generation;
 
@@ -245,7 +256,11 @@ pub(super) fn generate_until_cancelled(
         blocks.iter().map(FieldRows::bytes).sum()
     });
     let apron_blocks = blocks.split_off(inner_blocks);
-    let grid = generator.assemble(blocks, apron_blocks);
+    let mut grid = generator.assemble(blocks, apron_blocks);
+    if let Some(steps) = inputs.landuse.as_deref() {
+        landuse_pass(&mut grid.inner, &inputs.spec, steps);
+        landuse_pass(&mut grid.apron, &inputs.spec, steps);
+    }
     trace_generation("assembled: grid", || grid.bytes());
     drop(owned);
     trace_generation("generator dropped", || 0);
@@ -394,6 +409,15 @@ async fn run_budgeted(
         let mut pass = EcologyPass::new(field);
         while !pass.step(field, WEB_ECOLOGY_ROWS) {
             slice.yield_if_spent().await;
+        }
+    }
+    // The land-use pass in row strips (M5 Task 9), as native runs it whole.
+    if let Some(steps) = inputs.landuse.as_deref() {
+        for field in [&mut grid.inner, &mut grid.apron] {
+            let mut pass = LandUsePass::new(&inputs.spec, steps);
+            while !pass.step(field, steps, WEB_LANDUSE_ROWS) {
+                slice.yield_if_spent().await;
+            }
         }
     }
     slice.record();

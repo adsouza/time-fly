@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "cells_per_deg": 4,
+ "density_scale": 40.0,
+ "channels": [
+  "density",
+  "cropland",
+  "grazing",
+  "built"
+ ],
+ "steps": [
+  {
+   "label": "2000BC",
+   "age_years": 4025.0,
+   "file": "l2000BC.tfgrid",
+   "sha256": "376e9ed39fc6585d05cc9891e5c8c12a733c989c89411734ce3a7f8b3f6687b0",
+   "bytes": 48
+  },
+  {
+   "label": "1000BC",
+   "age_years": 3025.0,
+   "file": "l1000BC.tfgrid",
+   "sha256": "0ca8bd5231db682e89c603a004e0c9d647ce5a19b6d12e0bd9fa98e4f2adaaa4",
+   "bytes": 48
+  }
+ ]
+}

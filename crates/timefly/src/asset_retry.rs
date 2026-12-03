@@ -65,6 +65,7 @@ pub(crate) fn classify_grid_load_error(
 
 pub(crate) fn retryable_asset_error(error: &bevy::asset::AssetLoadError) -> bool {
     use crate::hydro::climate::ClimateManifestLoadError;
+    use crate::landuse::LandUseManifestLoadError;
     use crate::region::tiles::TileManifestError;
     if let bevy::asset::AssetLoadError::AssetLoaderError(loader) = error {
         let cause = loader.error();
@@ -74,6 +75,9 @@ pub(crate) fn retryable_asset_error(error: &bevy::asset::AssetLoadError) -> bool
         ) || matches!(
             cause.downcast_ref::<ClimateManifestLoadError>(),
             Some(ClimateManifestLoadError::Io(_))
+        ) || matches!(
+            cause.downcast_ref::<LandUseManifestLoadError>(),
+            Some(LandUseManifestLoadError::Io(_))
         ) {
             return true;
         }

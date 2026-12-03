@@ -23,9 +23,10 @@ row 0 at 89.875° N, column 0 at 179.875° W), four ``u8`` channels:
 
 255 means unknown: HYDE's missing value, or a cell with no land (ocean). Each 0.25° cell
 aggregates the 3 × 3 HYDE cells in it: areas are summed, density is weighted by land area.
-The variable file names are :data:`HYDE_FILES` (HYDE 3.2's naming); the host's bot check has so
-far kept the 3.3 archive from being read from the cloud (ruling R7), so they are checked against
-it when it can be.
+The variable file names are :data:`HYDE_FILES`, checked against HYDE 3.3's zips. The archive's
+host answers automated clients with a bot check, so the steps are baked once on the owner's
+machine and the output committed in ``crates/timefly/assets/landuse/`` (ruling R21; data/README.md,
+Land use).
 
 **Where the grids come from.** ``--hyde`` names a folder holding the grids unpacked, or HYDE's own
 zips (``2000BC_lu.zip``, ``2000BC_pop.zip`` and any others) as downloaded: a grid is read from

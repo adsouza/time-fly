@@ -40,6 +40,7 @@ use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
+use crate::landuse::{LandUseGate, LandUseWait};
 use crate::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
 
 /// A load that has not finished after this long is abandoned, so a stalled fetch (not a 404,
@@ -281,6 +282,8 @@ enum Stage {
         hydro: HydroWait,
         /// The era's climate grids, loading from the start of this stage (ruling R4-3).
         climate: ClimateWait,
+        /// The land-use steps the age reads, loading alongside the climate (M5 Task 8).
+        landuse: LandUseWait,
     },
     /// The era's climate grids for its biome (M4 Task 4), once the pass is in: today's and the
     /// era's two, through the session's grid cache.
@@ -291,6 +294,7 @@ enum Stage {
         bytes_fetched: u64,
         hydro_wait: Duration,
         wait: ClimateWait,
+        landuse: LandUseWait,
         /// When this stage began and how long it may last ([`LoadClock`] seconds,
         /// [`climate_wait_max_s`]).
         since_s: f64,
@@ -803,6 +807,7 @@ pub(super) fn advance_frames(
         bytes: 0,
         hydro: HydroWait::default(),
         climate: ClimateWait::default(),
+        landuse: LandUseWait::default(),
     };
 }
 
@@ -853,6 +858,7 @@ pub(super) fn advance_tiles(
     clock: Res<LoadClock>,
     mut hydro_gate: HydroGate,
     mut climate_gate: ClimateGate,
+    mut landuse_gate: LandUseGate,
 ) {
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
@@ -867,12 +873,15 @@ pub(super) fn advance_tiles(
         bytes,
         hydro,
         climate,
+        landuse,
     } = &mut job.stage
     else {
         return;
     };
-    // The climate grids load alongside the tiles and the era's pass (ruling R4-3).
+    // The climate grids and the land-use steps load alongside the tiles and the era's pass
+    // (ruling R4-3).
     let _ = climate_gate.region_climate(spec.snapshot, climate, &server, &mut grids, now_s);
+    let _ = landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
     let mut failure = None;
     pending.retain(|tile| {
         let state = server.load_state(&tile.handle);
@@ -941,6 +950,7 @@ pub(super) fn advance_tiles(
         fallback,
         hydro: hydrology,
         climate: None,
+        landuse: None,
     };
     job.stage = Stage::Climate {
         inputs,
@@ -949,6 +959,7 @@ pub(super) fn advance_tiles(
         bytes_fetched: *bytes,
         hydro_wait,
         wait: std::mem::take(climate),
+        landuse: std::mem::take(landuse),
         since_s: now_s,
         max_s: climate_wait_max_s(hydro_wait_s),
     };
@@ -976,6 +987,7 @@ pub(super) fn advance_climate(
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
     mut gate: ClimateGate,
+    mut landuse_gate: LandUseGate,
 ) {
     let Some(mut job) = job else { return };
     let spec = job.spec;
@@ -988,6 +1000,7 @@ pub(super) fn advance_climate(
         bytes_fetched,
         hydro_wait,
         wait,
+        landuse,
         since_s,
         max_s,
     } = &mut job.stage
@@ -995,7 +1008,7 @@ pub(super) fn advance_climate(
         return;
     };
     let now_s = clock.elapsed_s;
-    let ready = if keeps_today {
+    let climate_ready = if keeps_today {
         // The shown region has today's biomes: so does its neighbour, whatever loaded since.
         debug!(
             age_years = spec.snapshot.0,
@@ -1005,27 +1018,35 @@ pub(super) fn advance_climate(
     } else {
         gate.region_climate(spec.snapshot, wait, &server, &mut grids, now_s)
     };
-    let climate = match climate_step(ready.is_some(), *since_s, *max_s, now_s) {
+    // Land use is the same for a neighbour that keeps today's biomes: it reads the age.
+    let landuse_ready =
+        landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
+    let ready = climate_ready.is_some() && landuse_ready.is_some();
+    let (climate, landuse_steps) = match climate_step(ready, *since_s, *max_s, now_s) {
         ClimateStep::Wait => return,
-        ClimateStep::Start => ready.flatten(),
+        ClimateStep::Start => (climate_ready.flatten(), landuse_ready.flatten()),
         ClimateStep::GiveUp => {
-            gate.give_up(
-                wait,
-                &format!(
-                    "the climate grids did not load within the {max_s:.1} s the hop's hold \
-                     leaves after the era's pass"
-                ),
+            let why = format!(
+                "did not load within the {max_s:.1} s the hop's hold leaves after the era's pass"
             );
-            None
+            if climate_ready.is_none() {
+                gate.give_up(wait, &format!("the climate grids {why}"));
+            }
+            if landuse_ready.is_none() {
+                landuse_gate.give_up(landuse, &format!("the land-use steps {why}"));
+            }
+            (climate_ready.flatten(), landuse_ready.flatten())
         }
     };
     debug!(
         age_years = spec.snapshot.0,
         climate = if climate.is_some() { "era" } else { "today" },
+        landuse = landuse_steps.is_some(),
         "region climate ready"
     );
     let mut inputs = inputs.clone();
     inputs.climate = climate;
+    inputs.landuse = landuse_steps;
     let (probe, fallback, hydrology) = (*probe, inputs.fallback, inputs.hydro.is_some());
     let historical_biomes = inputs.climate.is_some();
     let apron_uses_overview = inputs.tiles.has_overview()

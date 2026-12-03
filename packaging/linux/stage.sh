@@ -5,6 +5,7 @@
 #   lib/time-fly/assets/data/globe/...       baked globe data (bake.log and other files left out)
 #   lib/time-fly/assets/data/tiles/...       baked region tiles: manifest, overview, listed tiles
 #   lib/time-fly/assets/data/climate/...     baked past climate: manifest and its 35 grids
+#   lib/time-fly/assets/landuse/...          HYDE land use: manifest and its 27 steps
 #   bin/time-fly                             wrapper: exec <dir>/time-fly "$@"
 #   share/applications/io.github.adsouza.TimeFly.desktop
 #   share/icons/hicolor/scalable/apps/io.github.adsouza.TimeFly.svg
@@ -92,6 +93,11 @@ n_tiles=$(python3 "$root/packaging/stage_tiles.py" "$tiles" "$lib/assets/data/ti
 # bake.log is left out.
 n_climate=$(python3 "$root/packaging/stage_climate.py" "$climate" "$lib/assets/data/climate")
 
+# Land use (`landuse.rs`): HYDE 3.3's baked steps, committed in assets/landuse (CI can't download
+# HYDE, ruling R21): the manifest and every step it lists, size- and SHA-256-checked; without
+# them every region stays natural.
+n_landuse=$(python3 "$root/packaging/stage_landuse.py" "$assets/landuse" "$lib/assets/landuse")
+
 cat >"$out/bin/time-fly" <<'WRAPPER'
 #!/bin/sh
 # Runs Time Fly from its install directory, where Bevy finds assets/ beside the binary.
@@ -118,8 +124,8 @@ GNU Affero General Public License as published by the Free Software Foundation, 
 version 3 of the License, or (at your option) any later version (full text at the end of
 this file).
 
-The baked globe data in assets/data/globe, the region tiles in assets/data/tiles and the past
-climate in assets/data/climate are derived from the datasets credited below. Each is redistributed in baked form only, under the
+The baked globe data in assets/data/globe, the region tiles in assets/data/tiles, the past
+climate in assets/data/climate and the land use in assets/landuse are derived from the datasets credited below. Each is redistributed in baked form only, under the
 terms stated with it; the original files are not included. Provenance, checksums and licence notes: data/README.md in the source.
 
 ================================================================================
@@ -165,4 +171,4 @@ Licences and data citations: copyright (this directory).
 README
 chmod 0644 "$doc/README"
 
-echo "stage.sh: staged $(basename "$binary") with $n_frames frames, $n_tiles tiles and $n_climate climate grids into $out"
+echo "stage.sh: staged $(basename "$binary") with $n_frames frames, $n_tiles tiles, $n_climate climate grids and $n_landuse land-use steps into $out"
