@@ -925,6 +925,26 @@ fn reaching_the_globe_floor_commits_once() {
         },
     );
     assert_eq!(actions.len(), 1);
+    // A dive at 1555 BCE (3,580 years) snaps to the 1620 BCE cultural stop (M5 D4).
+    let (_, actions) = step_nav(
+        NavPhase::Globe,
+        &NavInputs {
+            time: YearsBp(3580.0),
+            ..i
+        },
+    );
+    let stop = YearsBp(3645.0);
+    assert_eq!(
+        actions,
+        vec![
+            NavAction::SnapTime(stop),
+            NavAction::Request(RegionRequested {
+                era_dir: target,
+                snapshot: stop,
+                purpose: RequestPurpose::Enter,
+            }),
+        ]
+    );
 }
 
 /// A dive whose request never starts gives up on the load clock only; one whose generation

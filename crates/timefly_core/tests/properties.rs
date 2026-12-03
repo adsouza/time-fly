@@ -9,8 +9,7 @@ use proptest::prelude::*;
 use ruzstd::encoding::{CompressionLevel, compress_to_vec};
 use timefly_core::cube::{CubeFace, bilinear_taps, dir_to_texel, texel_center_dir};
 use timefly_core::deep_time::{
-    MAX_YEARS_BP, STANDARD_SNAPSHOTS, YearsBp, format_years_bp, next_snapshot, prev_snapshot,
-    slider_to_years, years_to_slider,
+    MAX_YEARS_BP, StopCatalog, YearsBp, format_years_bp, slider_to_years, years_to_slider,
 };
 use timefly_core::formats::{DType, FormatError, GridKind, read_tfgrid, read_tfplates, read_tfrot};
 use timefly_core::geo::{
@@ -126,23 +125,40 @@ proptest! {
     }
 
     #[test]
-    fn snapshot_steps_land_on_the_nearest_snapshot(y in -1.0e3f64..6.0e8) {
-        let next = next_snapshot(YearsBp(y)).0;
-        let prev = prev_snapshot(YearsBp(y)).0;
-        prop_assert!(STANDARD_SNAPSHOTS.contains(&next));
-        prop_assert!(STANDARD_SNAPSHOTS.contains(&prev));
-        let oldest = STANDARD_SNAPSHOTS[STANDARD_SNAPSHOTS.len() - 1];
+    fn key_steps_land_on_the_next_catalog_stop(y in -1.0e3f64..6.0e8) {
+        let catalog = StopCatalog::shipped();
+        let ages: Vec<f64> = catalog.stops().iter().map(|s| s.age.0).collect();
+        let next = catalog.next(YearsBp(y)).0;
+        let prev = catalog.prev(YearsBp(y)).0;
+        prop_assert!(ages.contains(&next));
+        prop_assert!(ages.contains(&prev));
+        let oldest = ages[ages.len() - 1];
         if y < oldest {
             prop_assert!(next > y);
-            prop_assert!(!STANDARD_SNAPSHOTS.iter().any(|&s| s > y && s < next));
+            prop_assert!(!ages.iter().any(|&s| s > y && s < next));
         } else {
             prop_assert_eq!(next, oldest);
         }
         if y > 0.0 {
             prop_assert!(prev < y);
-            prop_assert!(!STANDARD_SNAPSHOTS.iter().any(|&s| s < y && s > prev));
+            prop_assert!(!ages.iter().any(|&s| s < y && s > prev));
         } else {
             prop_assert_eq!(prev, 0.0);
+        }
+    }
+
+    #[test]
+    fn nearest_is_the_nearest_stop_on_the_slider(y in -1.0e3f64..6.0e8) {
+        let catalog = StopCatalog::shipped();
+        let got = catalog.nearest(YearsBp(y));
+        let s = years_to_slider(YearsBp(y));
+        let d = |a: YearsBp| (years_to_slider(a) - s).abs();
+        for stop in catalog.stops() {
+            // None nearer; an equally near one is never younger (ties go younger).
+            prop_assert!(d(stop.age) >= d(got));
+            if d(stop.age) == d(got) {
+                prop_assert!(stop.age.0 >= got.0);
+            }
         }
     }
 

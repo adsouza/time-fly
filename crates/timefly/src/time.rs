@@ -2,9 +2,7 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use timefly_core::deep_time::{
-    STANDARD_SNAPSHOTS, YearsBp, next_snapshot, prev_snapshot, years_to_slider,
-};
+use timefly_core::deep_time::{StopCatalog, YearsBp};
 
 use crate::diagnostics::DiagnosticsContext;
 use crate::diagnostics::aspects::{DiagnosticsAppExt, DomainEventLevel};
@@ -105,7 +103,7 @@ impl DomainEventLevel for TimeChanged {
     }
 }
 
-/// `[` steps to the next older snapshot, `]` to the next younger one.
+/// `[` steps to the next older stop, `]` to the next younger one.
 pub const OLDER_KEY: KeyCode = KeyCode::BracketLeft;
 pub const YOUNGER_KEY: KeyCode = KeyCode::BracketRight;
 
@@ -123,29 +121,29 @@ impl Plugin for TimePlugin {
     }
 }
 
-/// The age after a key step, or `None` when the step changes nothing (no key, both keys, or
-/// already at the end of the snapshot list).
+/// The age after a key step through the stop catalog, or `None` when the step changes nothing
+/// (no key, both keys, or already at the end of the catalog).
 pub fn key_step(current: YearsBp, older: bool, younger: bool) -> Option<YearsBp> {
+    let catalog = StopCatalog::shipped();
     let next = match (older, younger) {
-        (true, false) => next_snapshot(current),
-        (false, true) => prev_snapshot(current),
+        (true, false) => catalog.next(current),
+        (false, true) => catalog.prev(current),
         _ => return None,
     };
     (next != current).then_some(next)
 }
 
-/// The standard snapshot nearest `age` in slider position (parent spec §6.2, §11.2), the
-/// younger one on a tie.
+/// The stop nearest `age` in slider position (parent spec §6.2, §11.2), the younger one on a
+/// tie: a standard snapshot or a cultural stop (M5 D4).
+pub fn nearest_stop(age: YearsBp) -> YearsBp {
+    StopCatalog::shipped().nearest(age)
+}
+
+/// The stop nearest `age`; renamed [`nearest_stop`] now that cultural stops sit between the
+/// snapshots.
+#[deprecated(note = "use nearest_stop")]
 pub fn nearest_snapshot(age: YearsBp) -> YearsBp {
-    let s = years_to_slider(age);
-    let distance = |y: f64| (years_to_slider(YearsBp(y)) - s).abs();
-    YearsBp(
-        STANDARD_SNAPSHOTS
-            .iter()
-            .copied()
-            .min_by(|a, b| distance(*a).total_cmp(&distance(*b)))
-            .unwrap_or(0.0),
-    )
+    nearest_stop(age)
 }
 
 fn step_time_on_keys(keys: Option<Res<ButtonInput<KeyCode>>>, mut time: GlobeTimeWriter) {
@@ -189,32 +187,44 @@ mod tests {
     }
 
     #[test]
-    fn nearest_snapshot_by_slider_position() {
+    fn nearest_stop_by_slider_position() {
+        use timefly_core::deep_time::{STANDARD_SNAPSHOTS, years_to_slider};
         let at = |y: f64| years_to_slider(YearsBp(y));
         // 30 ka lies between 21 ka and 50 ka; 21 ka is nearer on the slider.
         let (to_21, to_50) = (at(30e3) - at(21e3), at(50e3) - at(30e3));
         assert!((to_21 - 0.02198).abs() < 5e-5, "{to_21}");
         assert!((to_50 - 0.03150).abs() < 5e-5, "{to_50}");
-        assert_eq!(nearest_snapshot(YearsBp(30e3)), YearsBp(21e3));
+        assert_eq!(nearest_stop(YearsBp(30e3)), YearsBp(21e3));
         // 400 ka: nearer 100 ka in years but nearer 1 Ma on the (log) slider.
         assert!(at(1e6) - at(400e3) < at(400e3) - at(100e3));
-        assert_eq!(nearest_snapshot(YearsBp(400e3)), YearsBp(1e6));
+        assert_eq!(nearest_stop(YearsBp(400e3)), YearsBp(1e6));
         // Snapshots map to themselves; the ends hold.
         for s in STANDARD_SNAPSHOTS {
-            assert_eq!(nearest_snapshot(YearsBp(s)), YearsBp(s));
+            assert_eq!(nearest_stop(YearsBp(s)), YearsBp(s));
         }
-        assert_eq!(nearest_snapshot(YearsBp(10.0)), YearsBp(0.0));
-        assert_eq!(nearest_snapshot(YearsBp(600e6)), YearsBp(540e6));
+        assert_eq!(nearest_stop(YearsBp(10.0)), YearsBp(0.0));
+        assert_eq!(nearest_stop(YearsBp(600e6)), YearsBp(540e6));
+        // Cultural stops: 1555 BCE (3,580 years) snaps to the 1620 BCE stop.
+        assert_eq!(nearest_stop(YearsBp(3580.0)), YearsBp(3645.0));
+        #[allow(deprecated)]
+        let wrapped = nearest_snapshot(YearsBp(3580.0));
+        assert_eq!(wrapped, YearsBp(3645.0));
     }
 
     #[test]
-    fn key_step_uses_snapshot_stepping() {
+    fn key_step_uses_the_stop_catalog() {
         assert_eq!(key_step(YearsBp(0.0), true, false), Some(YearsBp(100.0)));
         assert_eq!(key_step(YearsBp(150.0), false, true), Some(YearsBp(100.0)));
         assert_eq!(key_step(YearsBp(0.0), false, true), None);
         assert_eq!(key_step(YearsBp(540.0e6), true, false), None);
         assert_eq!(key_step(YearsBp(100.0), true, true), None);
         assert_eq!(key_step(YearsBp(100.0), false, false), None);
+        // 1 ka steps to 940 CE, then 850 CE.
+        assert_eq!(key_step(YearsBp(1e3), true, false), Some(YearsBp(1086.0)));
+        assert_eq!(
+            key_step(YearsBp(1086.0), true, false),
+            Some(YearsBp(1176.0))
+        );
     }
 
     fn app() -> App {

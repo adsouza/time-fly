@@ -8,9 +8,9 @@
 //! back at once on hover, drag, scroll or a key press.
 //!
 //! On the globe the slider is continuous. While a region is generating or shown it snaps (parent
-//! spec §6.2): a drag moves the thumb and previews the snapshot it will land on in the label,
-//! and on release the time changes once, to the snapshot nearest in slider position. Region
-//! navigation then regenerates the region for it.
+//! spec §6.2): a drag moves the thumb and previews the stop it will land on in the label, and
+//! on release the time changes once, to the stop nearest in slider position (a snapshot or a
+//! cultural stop, M5 D4). Region navigation then regenerates the region for it.
 
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::picking::hover::Hovered;
@@ -27,7 +27,7 @@ use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::region::RegionState;
 use crate::region::navigate::{Navigation, NavigationSystems};
-use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, nearest_snapshot};
+use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, nearest_stop};
 
 /// Opacity of the idle UI.
 pub const IDLE_OPACITY: f32 = 0.3;
@@ -265,7 +265,7 @@ struct SliderDrag {
     pending: Option<f32>,
 }
 
-/// Whether the slider snaps to snapshots: while a region is generating or shown.
+/// Whether the slider snaps to stops: while a region is generating or shown.
 fn snapping(region: Option<&State<RegionState>>) -> bool {
     region.is_some_and(|s| *s.get() != RegionState::Globe)
 }
@@ -341,7 +341,7 @@ fn on_slider_change(
     commands.entity(change.source).insert(SliderValue(value));
     if snapping(region.as_deref()) {
         drag.pending = Some(value);
-        let preview = format_years_bp(nearest_snapshot(years_for(f64::from(value))));
+        let preview = format_years_bp(nearest_stop(years_for(f64::from(value))));
         for mut text in &mut labels {
             if text.0 != preview {
                 text.0.clone_from(&preview);
@@ -373,8 +373,8 @@ fn on_slider_change(
 }
 
 /// While the slider snaps: once the pointer is released (no drag, no button held), sets the
-/// time to the snapshot nearest the pending value, or puts the thumb and label back if that is
-/// the snapshot already shown.
+/// time to the stop nearest the pending value, or puts the thumb and label back if that is
+/// the stop already shown.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn apply_snapped_slider(
     mut drag: ResMut<SliderDrag>,
@@ -400,7 +400,7 @@ fn apply_snapped_slider(
     }
     drag.pending = None;
     let from = time.years();
-    let to = nearest_snapshot(years_for(f64::from(value)));
+    let to = nearest_stop(years_for(f64::from(value)));
     if queue_selection(nav, to) {
         time.refresh_display();
         return;
@@ -410,7 +410,7 @@ fn apply_snapped_slider(
         time.set(to, TimeChangeCause::Slider);
         return;
     }
-    // The same snapshot: the time does not change, so put the preview back by hand.
+    // The same stop: the time does not change, so put the preview back by hand.
     let value = widget_value_for(from) as f32;
     for (entity, _) in &sliders {
         commands.entity(entity).insert(SliderValue(value));
@@ -544,7 +544,7 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
 
     use super::*;
-    use crate::time::{TimePlugin, nearest_snapshot};
+    use crate::time::{TimePlugin, nearest_stop};
 
     fn app() -> App {
         let mut app = App::new();
@@ -654,8 +654,8 @@ mod tests {
         assert!((years(&app) - 540.0e6).abs() < 1.0, "{}", years(&app));
     }
 
-    /// Inside a region the slider snaps (parent spec §6.2): a drag only previews the snapshot it
-    /// will land on, and the time changes once, to that snapshot, on release.
+    /// Inside a region the slider snaps (parent spec §6.2): a drag only previews the stop it
+    /// will land on, and the time changes once, to that stop, on release.
     #[test]
     fn slider_snaps_on_release_inside_a_region() {
         use bevy::state::app::StatesPlugin;
@@ -701,11 +701,11 @@ mod tests {
         assert_eq!(years(&app), 0.0);
         assert!(changes(&mut app).is_empty());
         assert_eq!(widget_value(&mut app), 0.52);
-        let target = nearest_snapshot(years_for(0.52));
+        let target = nearest_stop(years_for(0.52));
         assert_eq!(target, YearsBp(100e3));
         assert_eq!(label(&mut app), format_years_bp(target));
 
-        // Release: one change, straight to the snapshot; the thumb sits on it.
+        // Release: one change, straight to the stop; the thumb sits on it.
         app.world_mut()
             .get_mut::<SliderDragState>(entity)
             .unwrap()
@@ -727,7 +727,7 @@ mod tests {
             "{v}"
         );
 
-        // A click (no drag) that snaps back to the same snapshot changes nothing and puts the
+        // A click (no drag) that snaps back to the same stop changes nothing and puts the
         // thumb and label back.
         drag_to(&mut app, widget_value_for(YearsBp(120e3)) as f32);
         app.update();

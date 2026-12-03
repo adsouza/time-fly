@@ -106,8 +106,10 @@ are not built yet. `data/culture/civilizations.csv` exists but no code reads it.
 ### Time
 
 `timefly_core::deep_time` owns the game age (`YearsBp`, years before 2026 CE), the log-scaled slider
-mapping, the 24 standard snapshots and the age labels. The shell's `time` module holds the current
-`GlobeTime` resource and steps snapshots with `[` and `]`. The game opens at 65 Ma.
+mapping, the 24 standard snapshots, the stop catalog (`StopCatalog`: the snapshots plus 27 cultural
+stops between 1 ka and 12 ka, M5 D4) and the age labels. The shell's `time` module holds the
+current `GlobeTime` resource and steps through the catalog's stops with `[` and `]`. The game opens
+at 65 Ma.
 
 `timefly_core::surface` turns an age into a `FrameSelection`:
 
@@ -161,7 +163,7 @@ argv and the query string into one `LaunchArgs`.
 | Plugin | Module | Responsibility |
 |---|---|---|
 | `DiagnosticsPlugin` | `diagnostics` | Session records, log files, the flight recorder, the crash notice. |
-| `TimePlugin` | `time` | `GlobeTime`, snapshot stepping, the `TimeChanged` event. |
+| `TimePlugin` | `time` | `GlobeTime`, stop stepping, the `TimeChanged` event. |
 | `GlobeDataPlugin` | `data` | Loads the globe manifest, frames, footprints and rotations; builds the `Timeline` and `CrustModel`. |
 | `GlobePlugin` | `globe` | Globe meshes, materials, cameras and render modes. |
 | `RegionPlugin`, `HydroPlugin` | `region`, `hydro` | Region generation jobs and the per-era continental water pass. |
@@ -218,7 +220,7 @@ and the globe camera chases it.
 Only one world draws at a time. `region::navigate` moves the player between the globe and a region
 behind the cloud (`cloud.rs`), and swaps views only on a frame where the cloud is fully opaque:
 
-- **Dive.** Descending over the globe to the dive altitude snaps the time to the nearest snapshot
+- **Dive.** Descending over the globe to the dive altitude snaps the time to the nearest stop
   and requests the region under the fly. When the region is ready and the cloud is opaque, the fly
   is placed in the region and eases down as the cloud clears.
 - **Climb.** Climbing to the region's cloud base, or pressing `Backspace`, gathers the cloud and
