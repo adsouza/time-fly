@@ -1936,3 +1936,123 @@ fn farmers_density_is_floored_at_the_stand_in() {
     assert_eq!(density_per_km2(&lu(None), true), FALLBACK_FARMING_DENSITY);
     assert_eq!(density_per_km2(&lu(None), false), FALLBACK_FORAGING_DENSITY);
 }
+
+/// No lattice tier's layout, at its most buildings, reaches past [`MAX_LATTICE_RADIUS_M`]: the
+/// crowding test searches no further.
+#[test]
+fn lattice_layouts_stay_within_the_max_radius() {
+    let mut widest: f64 = 0.0;
+    for tier in [Tier::Camp, Tier::Hamlet, Tier::Village, Tier::MarketTown] {
+        let (_, hi) = super::sites::building_range(tier);
+        for seed in 0..64 {
+            widest = widest.max(layout_radius_m(&layout(&a_site(tier, seed, hi, false))));
+        }
+    }
+    println!("widest lattice layout: {widest:.0} m");
+    assert!(widest <= MAX_LATTICE_RADIUS_M, "{widest}");
+}
+
+/// Lattice sites' layouts never meet: any two stand at least their radii plus [`SITE_GAP_M`]
+/// apart, however dense the land use.
+#[test]
+fn lattice_sites_keep_apart() {
+    let g = plain();
+    for density in [15.0, 60.0, 400.0] {
+        let lu = farmed(density);
+        let i = inputs(&g, &lu, &[]);
+        let tile = SiteTile {
+            min_m: [-6_000.0, -6_000.0],
+            size_m: 12_000.0,
+        };
+        let sites: Vec<(Site, f64)> = sites_in(&i, tile)
+            .into_iter()
+            .map(|s| (s, layout_radius_m(&layout(&s))))
+            .collect();
+        assert!(sites.len() >= 3, "{density}: {}", sites.len());
+        for (k, (a, ra)) in sites.iter().enumerate() {
+            for (b, rb) in &sites[k + 1..] {
+                let d = super::sites::angle_m(a.centre.0, b.centre.0);
+                assert!(
+                    d >= ra + rb + SITE_GAP_M,
+                    "{density}: {:?} and {:?} {d:.0} m apart, radii {ra:.0} and {rb:.0}",
+                    a.tier,
+                    b.tier
+                );
+            }
+        }
+    }
+}
+
+/// A fitted layout keeps no building, path or field in drawn water, and a site mostly in water
+/// is dropped.
+#[test]
+fn fitted_layouts_stay_out_of_water() {
+    let mut g = plain();
+    flood(&mut g, 0.0, 0.0, 4_000.0, 59.0, 3.0);
+    let lu = farmed(400.0);
+    let i = inputs(&g, &lu, &[]);
+    let basis = g.spec.frame().basis();
+    let wet = |site: &Site, p: [f64; 2]| {
+        let local = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let (x, z) = basis.dir_to_local(local.local_to_dir(p[0], p[1])).unwrap();
+        crate::terrain::blended_surface_m(&g, x, z)
+            > crate::terrain::blended_height_m(&g, x, z) + 0.05
+    };
+    let tile = SiteTile {
+        min_m: [-5_500.0, -5_500.0],
+        size_m: 11_000.0,
+    };
+    let (mut trimmed, mut dropped) = (0, 0);
+    let sites = sites_in(&i, tile);
+    assert!(sites.len() > 10, "{}", sites.len());
+    for s in &sites {
+        let raw = layout(s);
+        let Some(fit) = fit_to_water(&i, s, raw.clone()) else {
+            dropped += 1;
+            continue;
+        };
+        trimmed += usize::from(fit.buildings.len() < raw.buildings.len());
+        for b in &fit.buildings {
+            assert!(!wet(s, b.footprint.centre), "{s:?}");
+            assert!(
+                !b.footprint.corners().into_iter().any(|c| wet(s, c)),
+                "{s:?}"
+            );
+        }
+        for p in &fit.paths {
+            assert!(p.points.len() >= 2);
+            assert!(!p.points.iter().any(|&q| wet(s, q)), "{s:?}");
+        }
+        for f in &fit.fields {
+            assert!(!wet(s, f.area.centre));
+        }
+    }
+    println!(
+        "{} sites, {trimmed} trimmed, {dropped} dropped",
+        sites.len()
+    );
+    assert!(trimmed + dropped > 0);
+    // A village on the shore loses only its wet buildings; one standing in the lake goes.
+    let village = |x: f64| Site {
+        centre: basis.local_to_dir(x, 0.0),
+        ..a_site(Tier::Village, 5, 80, false)
+    };
+    let shore = village(4_150.0);
+    let fit = fit_to_water(&i, &shore, layout(&shore)).expect("mostly dry");
+    assert!(
+        (60..80).contains(&fit.buildings.len()),
+        "{}",
+        fit.buildings.len()
+    );
+    let lake = village(3_900.0);
+    assert_eq!(fit_to_water(&i, &lake, layout(&lake)), None);
+    // Dry ground leaves a layout as it was.
+    let dry = plain();
+    let i = inputs(&dry, &lu, &[]);
+    for s in sites_in(&i, tile).iter().take(10) {
+        assert_eq!(fit_to_water(&i, s, layout(s)), Some(layout(s)));
+    }
+}

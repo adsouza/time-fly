@@ -40,7 +40,7 @@ use crate::landuse::LandUse;
 use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
 use timefly_core::settlement::{
     Building, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile, first_farming,
-    layout, shipped_sites, sites_in,
+    fit_to_water, layout, shipped_sites, sites_in,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
@@ -243,7 +243,7 @@ pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) 
     let basis = source.grid.spec.frame().basis();
     let sites: Vec<(Site, Layout)> = sites_in(&inputs, key.rect())
         .into_iter()
-        .map(|s| (s, layout(&s)))
+        .filter_map(|s| fit_to_water(&inputs, &s, layout(&s)).map(|l| (s, l)))
         .collect();
     let mut buildings = Vec::new();
     for pair in &sites {

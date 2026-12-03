@@ -63,3 +63,15 @@ pub const RESERVE_MARGIN_M: f64 = 1.0;
 /// A town's or a city's built-up ground, which field boulders keep off, reaches this far (m)
 /// beyond its outermost buildings.
 pub const URBAN_MARGIN_M: f64 = 10.0;
+
+/// Lattice sites keep this far (m) apart beyond their layouts' radii
+/// ([`layout_radius_m`](crate::settlement::sites::layout_radius_m)).
+pub const SITE_GAP_M: f64 = 40.0;
+/// The farthest any lattice site's buildings reach from its centre (m): a market town at its
+/// most buildings (`lattice_layouts_stay_within_the_max_radius` holds it).
+pub const MAX_LATTICE_RADIUS_M: f64 = 250.0;
+/// A site whose layout has more than this share of its buildings in drawn water is dropped;
+/// below it, the wet buildings, path stretches and fields are left out.
+pub const MAX_WET_SHARE: f64 = 0.25;
+/// Paths are probed for water this often (m) along their length.
+pub const PATH_PROBE_M: f64 = 8.0;

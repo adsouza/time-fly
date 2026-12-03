@@ -2,6 +2,7 @@
 
 use bevy_math::DVec3;
 
+use super::layout::{Layout, Path, layout};
 use super::params::*;
 use super::{DocumentedSite, Site, SiteInputs, SiteOrigin, SiteTile, Tier};
 use crate::deep_time::YearsBp;
@@ -11,7 +12,7 @@ use crate::landuse::LandUseSample;
 use crate::terrain::{blended_height_m, blended_surface_m};
 use crate::vegetation::lattice::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
 use crate::vegetation::place::blended_byte;
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis};
+use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::worldgen::grid::RegionGrid;
 use crate::worldgen::noise::hash3;
 
@@ -429,11 +430,133 @@ pub fn sites_in(inputs: &SiteInputs, tile: SiteTile) -> Vec<Site> {
         })
         .collect();
     for cell in lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt()) {
-        if let Some(site) = decide_cell(inputs, &basis, &cell, &placed).site {
+        if let Some(site) = decide_cell(inputs, &basis, &cell, &placed).site
+            && !crowded(inputs, &basis, &site, &placed)
+        {
             out.push(site);
         }
     }
     out
+}
+
+/// The farthest a layout's buildings reach from the site's centre (m): its farthest corner.
+pub fn layout_radius_m(layout: &Layout) -> f64 {
+    layout
+        .buildings
+        .iter()
+        .flat_map(|b| b.footprint.corners())
+        .map(|[x, z]| x.hypot(z))
+        .fold(0.0, f64::max)
+}
+
+/// Whether lattice site `a` gives way to `b` where their layouts would meet: the larger tier
+/// wins, then the more buildings, then the larger seed (any fixed order does).
+fn gives_way(a: &Site, b: &Site) -> bool {
+    (a.tier, a.buildings, a.seed) < (b.tier, b.buildings, b.seed)
+}
+
+/// Whether lattice site `site` stands too close to a neighbouring lattice cell's site that it
+/// gives way to: their layouts' radii plus [`SITE_GAP_M`] apart or nearer. Each neighbour is
+/// decided as it would be on its own, crowding aside, so the answer depends only on the two
+/// cells and overlapping regions agree; a site that gives way to one that itself gives way still
+/// stands down, which only ever leaves a little more room.
+fn crowded(inputs: &SiteInputs, basis: &FrameBasis, site: &Site, placed: &[(DVec3, f64)]) -> bool {
+    let SiteOrigin::Lattice(own) = site.origin else {
+        return false;
+    };
+    let Some((x, z)) = basis.dir_to_local(site.centre) else {
+        return false;
+    };
+    let radius = layout_radius_m(&layout(site));
+    let reach = radius + MAX_LATTICE_RADIUS_M + SITE_GAP_M;
+    let around = SiteTile {
+        min_m: [x - reach, z - reach],
+        size_m: 2.0 * reach,
+    };
+    let here = site.centre.0;
+    lattice_cells_salted(basis, around, SITE_CELL_M, site_salt()).any(|cell| {
+        if (cell.face, cell.ij) == (own.face, own.ij) || angle_m(here, cell.dir.0) >= reach {
+            return false;
+        }
+        let Some(other) = decide_cell(inputs, basis, &cell, placed).site else {
+            return false;
+        };
+        gives_way(site, &other)
+            && angle_m(here, other.centre.0)
+                < radius + layout_radius_m(&layout(&other)) + SITE_GAP_M
+    })
+}
+
+/// `site`'s layout fitted to the region's drawn water: `None` when more than [`MAX_WET_SHARE`]
+/// of its buildings stand in water; otherwise the layout without the buildings touching water
+/// (centre or a corner), the path stretches crossing it (probed every [`PATH_PROBE_M`]) and the
+/// fields reaching it. Water is read as eligibility reads it, so overlapping regions agree to
+/// their interpolation.
+pub fn fit_to_water(inputs: &SiteInputs, site: &Site, layout: Layout) -> Option<Layout> {
+    let grid = inputs.grid;
+    let basis = grid.spec.frame().basis();
+    let local = RegionFrame {
+        center: site.centre,
+    }
+    .basis();
+    let wet = |p: [f64; 2]| {
+        basis
+            .dir_to_local(local.local_to_dir(p[0], p[1]))
+            .is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
+    };
+    let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
+    let total = layout.buildings.len();
+    let buildings: Vec<_> = layout
+        .buildings
+        .into_iter()
+        .filter(|b| !wet_rect(&b.footprint))
+        .collect();
+    if total > 0 && (total - buildings.len()) as f64 > MAX_WET_SHARE * total as f64 {
+        return None;
+    }
+    let mut paths = Vec::new();
+    for p in layout.paths {
+        let mut run: Vec<[f64; 2]> = Vec::new();
+        for w in p.points.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            let steps = ((b[0] - a[0]).hypot(b[1] - a[1]) / PATH_PROBE_M)
+                .ceil()
+                .max(1.0) as usize;
+            let dry = (0..=steps).all(|k| {
+                let t = k as f64 / steps as f64;
+                !wet([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+            });
+            if dry {
+                if run.is_empty() {
+                    run.push(a);
+                }
+                run.push(b);
+            } else if run.len() >= 2 {
+                paths.push(Path {
+                    points: std::mem::take(&mut run),
+                    width_m: p.width_m,
+                });
+            } else {
+                run.clear();
+            }
+        }
+        if run.len() >= 2 {
+            paths.push(Path {
+                points: run,
+                width_m: p.width_m,
+            });
+        }
+    }
+    let fields = layout
+        .fields
+        .into_iter()
+        .filter(|f| !wet_rect(&f.area))
+        .collect();
+    Some(Layout {
+        buildings,
+        paths,
+        fields,
+    })
 }
 
 /// The documented sites occupied at the age, in the region's inner field, that no eligible
