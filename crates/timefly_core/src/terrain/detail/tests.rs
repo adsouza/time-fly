@@ -327,4 +327,20 @@ fn the_close_range_colour_keeps_the_texel_mean() {
     );
     assert_eq!(shade(0.0, 1.0), 0.0);
     assert_eq!(shade(1.0, 0.0), 0.0);
+    // Forest only: open country's cover leaves the ground as it is, as on the open sand of the
+    // 2026-12-03 bug shot (cover about 0.4, a disc 11% darker round the camera), and the shade
+    // comes in with the forest-stand gate, rising with the cover.
+    for cover in [0.2, 0.4, CANOPY_FLOOR_FOREST[0]] {
+        assert_eq!(shade(cover, 1.0), 0.0, "cover {cover}");
+    }
+    assert_eq!(
+        shade(CANOPY_FLOOR_FOREST[1], 1.0),
+        CANOPY_FLOOR_SHADE * CANOPY_FLOOR_FOREST[1]
+    );
+    let mut last = 0.0;
+    for i in 0..=40 {
+        let s = shade(CANOPY_FLOOR_FOREST[0] + 0.01 * i as f32, 1.0);
+        assert!(s >= last, "the shade falls as the cover rises");
+        last = s;
+    }
 }

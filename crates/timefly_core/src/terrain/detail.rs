@@ -41,7 +41,7 @@
 //! terrain's flat 293 m texel colour gets litter and soil patches under canopy, grain on sand
 //! and speckle on rock, from two octaves of the same integer-cell noise (64 and 16 cells). Each
 //! term is linear in the noise, whose mean over a texel is about zero, so the texel's mean colour
-//! is kept (within 1%); the canopy floor's shade is the one deliberate darkening.
+//! is kept (within 1%); the canopy floor's shade in forest is the one deliberate darkening.
 
 use crate::worldgen::noise::gradient_noise2;
 
@@ -161,6 +161,11 @@ pub const CLOSE_BRUSH: f32 = 0.04;
 /// The canopy floor (design §5.3): the close-range ground darkens by up to this share times the
 /// canopy cover, the cheap stand-in for the shade under trees...
 pub const CANOPY_FLOOR_SHADE: f32 = 0.25;
+/// ...in forest only: the shade comes in with the cover over these bounds (a smoothstep), the
+/// terrain's forest-stand gate, so open country (savanna, scrub, sparse desert shrubs) keeps its
+/// palette. There the few drawn plants could not hide the shade's edge, which drew a dark disc
+/// round the camera on open sand (bug shot of 2026-12-03, cover about 0.4).
+pub const CANOPY_FLOOR_FOREST: [f32; 2] = [0.6, 0.82];
 
 /// ...only where the plants are drawn: the shade fades out with the distance from the camera
 /// over `range_m ± band_m / 2`, the shrubs' range and its crossfade band (ruling R5-6; the shell
@@ -198,7 +203,8 @@ pub struct CloseRange {
 ///          + CLOSE_BRUSH × n16
 /// k      = fade × (1 − snow)
 /// factor = 1 + k × (litter × CLOSE_LITTER + value)         (per channel)
-/// shade  = CANOPY_FLOOR_SHADE × cover × fade × canopy
+/// forest = smoothstep(0.60, 0.82, cover)                     (CANOPY_FLOOR_FOREST)
+/// shade  = CANOPY_FLOOR_SHADE × cover × forest × fade × canopy
 /// ```
 ///
 /// `canopy` is [`canopy_floor_fade`] of the pixel's distance from the camera.
@@ -246,7 +252,11 @@ pub fn close_range_tint(
     let k = fade * (1.0 - snow);
     CloseRange {
         factor: CLOSE_LITTER.map(|l| 1.0 + k * (litter * l + value)),
-        shade: CANOPY_FLOOR_SHADE * cover * fade * canopy,
+        shade: CANOPY_FLOOR_SHADE
+            * cover
+            * smoothstep_f32(CANOPY_FLOOR_FOREST[0], CANOPY_FLOOR_FOREST[1], cover)
+            * fade
+            * canopy,
     }
 }
 

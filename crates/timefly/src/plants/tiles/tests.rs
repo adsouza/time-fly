@@ -1079,7 +1079,7 @@ fn the_canopy_floor_ends_where_the_shrubs_do() {
     const TERRAIN_WESL: &str = include_str!("../../../assets/shaders/terrain.wesl");
     for line in [
         "look.plants.x - 0.5 * look.plants.y, look.plants.x + 0.5 * look.plants.y, distance,",
-        "let shade = CANOPY_FLOOR_SHADE * cover * fade * canopy;",
+        "let shade = CANOPY_FLOOR_SHADE * cover * forest * fade * canopy;",
         "length(in.world_position.xyz - params.camera.xyz)",
     ] {
         assert!(TERRAIN_WESL.contains(line), "{line}");
