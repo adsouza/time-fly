@@ -25,8 +25,8 @@ use bevy::time::TimeUpdateStrategy;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadState};
 use timefly::hydro::climate::{ClimateGate, ClimateWait};
 use timefly::hydro::{
-    HydroCache, HydroPassFailed, HydroPassFinished, HydroPlugin, HydroPurpose, HydroRequested,
-    HydroSettings, HydroStatus,
+    HYDRO_WAIT_MAX_S, HydroCache, HydroPassFailed, HydroPassFinished, HydroPlugin, HydroPurpose,
+    HydroRequested, HydroSettings, HydroStatus,
 };
 use timefly::region::frames::{CpuGrid, FRAME_CACHE_SLOTS, FrameCache};
 use timefly::region::generate::{BudgetedRun, GenInputs, generate_parallel, tiles_needed};
@@ -2381,7 +2381,9 @@ fn a_dive_waits_for_its_eras_pass() {
 
 /// Review Focus 1: without the climate data (an older bake, a failed fetch) the pass falls back
 /// to the zonal rule with one `warn`, finishes, and the region still gets its hydrology without
-/// waiting for any timeout.
+/// waiting for any timeout. The warning names the missing file rather than a timed-out load, and
+/// the wait stays under the region's own pass timeout. The pass itself has no wall-clock bound
+/// here: in the unoptimized `ci-test` build on a shared runner it took 5.8 s.
 #[test]
 fn missing_climate_falls_back_to_the_zonal_rule() {
     let root = tiny_copy("no-climate");
@@ -2408,7 +2410,10 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
     );
     for region in seen.generated() {
         assert!(region.hydrology, "{region:?}");
-        assert!(region.hydro_wait_ms < 5_000, "{region:?}");
+        assert!(
+            f64::from(region.hydro_wait_ms) < HYDRO_WAIT_MAX_S * 1e3,
+            "{region:?}"
+        );
     }
     assert!(seen.finished().iter().all(|event| !event.beyer_rainfall));
 }

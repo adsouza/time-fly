@@ -358,7 +358,12 @@ bytes in 66 requests (about 40 s); the 35 grids total 2,486,321 bytes. The tiny 
 
 ## Present-day coastline
 
-Natural Earth 1:10m land v5.1.1 supplies the coastline on modern terrain. From
+| File | Size (bytes) | SHA-256 |
+|---|---|---|
+| `data/raw/naturalearth/ne_10m_land.zip` | 3,269,070 | `e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc` |
+
+Natural Earth 1:10m land v5.1.1 supplies the coastline on modern terrain, URL
+`https://naciscdn.org/naturalearth/10m/physical/ne_10m_land.zip` (public domain). From
 `tools/bake`, run `uv run python -m timefly_bake.coastmask ../../data/raw/naturalearth/ne_10m_land.zip ../../data/hydrology/coast_mask.bin`.
 The bake intersects each polygon with parallels spaced one arcminute apart. It
 keeps polygon holes and merges overlapping features. The 685,016-byte table
