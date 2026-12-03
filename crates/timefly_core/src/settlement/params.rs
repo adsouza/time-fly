@@ -55,3 +55,6 @@ pub const SHIFT_PROBES: usize = 24;
 
 /// Plants keep this far (m) outside a footprint or a path's edge.
 pub const RESERVE_MARGIN_M: f64 = 1.0;
+/// A town's or a city's built-up ground, which field boulders keep off, reaches this far (m)
+/// beyond its outermost buildings.
+pub const URBAN_MARGIN_M: f64 = 10.0;

@@ -32,6 +32,7 @@ pub mod render_origin;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ridged_bake;
 pub mod scatter;
+pub mod settlement;
 pub mod sky;
 pub mod terrain;
 pub mod time;
@@ -238,6 +239,7 @@ pub fn app(session: &Session) -> App {
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
             plants::PlantPlugin,
+            settlement::SettlementPlugin,
         ),
         terrain::warmup::RegionWarmupPlugin,
         GlobeFlightPlugin,

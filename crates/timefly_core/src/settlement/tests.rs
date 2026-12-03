@@ -11,7 +11,7 @@ use crate::terrain::LodSettings;
 use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::SizeClass;
 use crate::vegetation::lattice::lattice_cells_salted;
-use crate::vegetation::place::{PlantField, class_tile_m, place_tile};
+use crate::vegetation::place::{Plant, PlantField, class_tile_m, place_tile};
 use crate::worldgen::biome::{BiomeClass, vegetation_era};
 use crate::worldgen::frame::RegionFrame;
 use crate::worldgen::grid::{Field, RegionSpec};
@@ -475,6 +475,65 @@ fn plants_skip_reserved_ground() {
     assert!(field.reserved(b[0], b[1]));
     assert!(!field.reserved(5_000.0, 5_000.0));
     assert_eq!(field.buildings_near(b[0], b[1], 1.0).count(), 1);
+}
+
+/// Field boulders keep off a town's built-up ground and off a village's footprints and paths;
+/// those outside are unchanged.
+#[test]
+fn boulders_keep_off_towns() {
+    let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let basis = g.spec.frame().basis();
+    let mut town = a_site(Tier::Town, 5, 400, false);
+    town.centre = g.spec.frame().local_to_dir(0.0, 0.0);
+    let mut village = a_site(Tier::Village, 3, 60, false);
+    village.centre = g.spec.frame().local_to_dir(1_500.0, 0.0);
+    let field = SettlementField::new(
+        &basis,
+        &[(town, layout(&town)), (village, layout(&village))],
+    );
+    // The town's buildings lie on its built-up ground; the village has none.
+    for b in field.buildings() {
+        let [x, z] = b.footprint.centre;
+        assert_eq!(field.urban(x, z), x < 750.0, "({x}, {z})");
+    }
+    assert!(!field.urban(5_000.0, 5_000.0));
+    let plain = PlantField::new(&g, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    let step = class_tile_m(SizeClass::Boulder);
+    let (mut kept, mut skipped, mut between) = (0, 0, 0);
+    for k in 0..((2_400.0 / step) as i32) {
+        for j in 0..((1_200.0 / step) as i32) {
+            let t = SiteTile {
+                min_m: [-600.0 + step * f64::from(k), -600.0 + step * f64::from(j)],
+                size_m: step,
+            };
+            let (a, b) = (
+                place_tile(&plain, SizeClass::Boulder, t),
+                place_tile(&with, SizeClass::Boulder, t),
+            );
+            let off = |p: &&Plant| {
+                !field.reserved(p.local_m.x, p.local_m.z) && !field.urban(p.local_m.x, p.local_m.z)
+            };
+            let outside: Vec<_> = a.iter().filter(off).copied().collect();
+            assert_eq!(b, outside, "{t:?}");
+            kept += b.len();
+            skipped += a.len() - b.len();
+            // Boulders that would lie between the town's houses, off its footprints and paths.
+            between += a
+                .iter()
+                .filter(|p| field.urban(p.local_m.x, p.local_m.z))
+                .filter(|p| !field.reserved(p.local_m.x, p.local_m.z))
+                .count();
+        }
+    }
+    assert!(kept > 0 && skipped > 0, "kept {kept}, skipped {skipped}");
+    assert!(
+        between > 0,
+        "no boulders between the town's houses to keep off"
+    );
 }
 
 /// Overlapping regions decide the same sites, apart from cells whose keep value lies at the

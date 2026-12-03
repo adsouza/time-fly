@@ -64,6 +64,7 @@ use bevy::platform::time::Instant;
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use bevy::tasks::Task;
+use timefly_core::settlement::SettlementField;
 use timefly_core::terrain::{LodSettings, nearby_height_bound_m};
 use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 use timefly_core::vegetation::lattice::TileRect;
@@ -89,6 +90,7 @@ use crate::scatter::{
     ScatterAnchor, ScatterInstance, ScatterKind, ScatterMaterial, ScatterPool, ScatterRange,
     ScatterSet, ScatterWater, update_scatter_pools,
 };
+use crate::settlement::SettlementTiles;
 use crate::terrain::material::palette_image;
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{TerrainScene, TerrainSceneSystems};
@@ -506,7 +508,8 @@ enum Placing {
     /// Natively, an async task (the web steps instead).
     #[cfg(not(target_arch = "wasm32"))]
     Task(Task<(Vec<Plant>, f32)>),
-    Steps(Box<TilePlacer>),
+    /// Stepped, with the settlements' reservation its tile is placed with.
+    Steps(Box<TilePlacer>, Option<Arc<SettlementField>>),
 }
 
 /// A placed tile.
@@ -930,6 +933,7 @@ fn stream_plant_tiles(
     boulder_pools: Query<&ScatterPool<ScatterMaterial>>,
     mut materials: ResMut<Assets<PlantMaterial>>,
     mut scatter_materials: ResMut<Assets<ScatterMaterial>>,
+    settlements: Option<Res<SettlementTiles>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
@@ -1021,7 +1025,7 @@ fn stream_plant_tiles(
                     }
                     None => true,
                 },
-                Placing::Steps(_) => true,
+                Placing::Steps(..) => true,
             });
             for (key, plants) in finished {
                 tiles.install(&mut commands, &assets, &settings, key, plants, camera);
@@ -1093,6 +1097,13 @@ fn stream_plant_tiles(
         if tiles.tiles.contains_key(&t.key) || tiles.placing.contains_key(&t.key) {
             continue;
         }
+        // Plants keep off the settlements: a tile waits until every settlement tile that can
+        // reach it is placed (without settlements, nothing is reserved).
+        let reserve = match settlements.as_deref().map(|s| s.field_for(t.key.rect())) {
+            None => None,
+            Some(Some(reserve)) => reserve,
+            Some(None) => continue,
+        };
         let placing = match settings.mode {
             #[cfg(not(target_arch = "wasm32"))]
             GenMode::Parallel => {
@@ -1100,7 +1111,10 @@ fn stream_plant_tiles(
                 let measure = tiles.tile_ms.is_some();
                 Placing::Task(bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
                     let start = measure.then(Instant::now);
-                    let field = PlantField::new(&grid, lod);
+                    let field = PlantField {
+                        settlements: reserve.as_deref(),
+                        ..PlantField::new(&grid, lod)
+                    };
                     let plants =
                         timefly_core::vegetation::place::place_tile(&field, key.class, key.rect());
                     (
@@ -1117,8 +1131,14 @@ fn stream_plant_tiles(
                 break;
             }
             _ => {
-                let field = PlantField::new(&view.grid, view.settings);
-                Placing::Steps(Box::new(TilePlacer::new(&field, t.key.class, t.key.rect())))
+                let field = PlantField {
+                    settlements: reserve.as_deref(),
+                    ..PlantField::new(&view.grid, view.settings)
+                };
+                Placing::Steps(
+                    Box::new(TilePlacer::new(&field, t.key.class, t.key.rect())),
+                    reserve,
+                )
             }
         };
         tiles.placing.insert(t.key, placing);
@@ -1168,7 +1188,7 @@ fn place_budgeted(
     budget: Duration,
     start: Instant,
 ) -> usize {
-    let field = PlantField::new(&view.grid, view.settings);
+    let base = PlantField::new(&view.grid, view.settings);
     let mut worked = false;
     #[cfg(test)]
     let (slowdown, work_box) = (tiles.slowdown, tiles.work_box);
@@ -1183,8 +1203,12 @@ fn place_budgeted(
         if worked && spent(used) {
             break;
         }
-        let Some(Placing::Steps(placer)) = tiles.placing.get_mut(&t.key) else {
+        let Some(Placing::Steps(placer, reserve)) = tiles.placing.get_mut(&t.key) else {
             continue;
+        };
+        let field = PlantField {
+            settlements: reserve.as_deref(),
+            ..base
         };
         if !placer.done() {
             worked = true;
@@ -1202,7 +1226,7 @@ fn place_budgeted(
         }
         if placer.done()
             && (!worked || !spent(used))
-            && let Some(Placing::Steps(placer)) = tiles.placing.remove(&t.key)
+            && let Some(Placing::Steps(placer, _)) = tiles.placing.remove(&t.key)
         {
             worked = true;
             if let Some(times) = &mut tiles.tile_ms {

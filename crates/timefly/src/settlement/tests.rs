@@ -1,0 +1,319 @@
+//! Headless tests of the settlement streaming and drawing (M5 plan Task 12, Step 2): tiles fill
+//! nearest first, the two tiers share their band on the region camera's layer, the caps hold and
+//! warn once, leaving the region despawns every building, and a stale placement is dropped.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use bevy::asset::AssetPlugin;
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
+use bevy::math::{DVec2, DVec3};
+use bevy::prelude::*;
+use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use timefly_core::settlement::bce_age;
+use timefly_core::terrain::LodSettings;
+use timefly_core::vegetation::continent::Continent;
+use timefly_core::worldgen::biome::{BiomeClass, vegetation_era};
+use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
+use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
+
+use super::material::SettlementMaterial;
+use super::pools::CapState;
+use super::tiles::{SettlementTileKey, TileLayout, needed_settlement_tiles, tier_ranges};
+use super::*;
+use crate::plants::PlantView;
+use crate::plants::obstacles::BoxObstacles;
+use crate::terrain::TERRAIN_LAYER;
+
+/// Mohenjo-daro, at the centre of the test region.
+fn mohenjo_daro() -> RenderDir {
+    geo_to_render(latlon_to_geo(27.32917, 68.13889))
+}
+
+/// A flat hot plain 60 m up round Mohenjo-daro in 2260 BCE, no water, no ice.
+fn plain() -> Arc<RegionGrid> {
+    let age = bce_age(2260.0);
+    let era = vegetation_era(age) as u8;
+    let field = |res: u32, size_m: f64| {
+        let n = (res * res) as usize;
+        let mut f = Field::dry(
+            res,
+            size_m,
+            vec![60.0; n],
+            vec![[BiomeClass::HotDesert as u8, era, 0, 0]; n],
+        );
+        for e in f.ecology_mut().iter_mut() {
+            *e = [0, Continent::Eurasia as u8, 60, 255];
+        }
+        f
+    };
+    Arc::new(RegionGrid {
+        spec: RegionSpec {
+            inner_res: 129,
+            apron_res: 65,
+            ..RegionSpec::new(mohenjo_daro(), age, 1)
+        },
+        inner: field(129, REGION_SIZE_M),
+        apron: field(65, APRON_SIZE_M),
+        boulders: Vec::new(),
+    })
+}
+
+/// The [`SettlementsReady`] messages seen.
+#[derive(Resource, Default)]
+struct Ready(Vec<SettlementsReady>);
+
+fn collect(mut read: MessageReader<SettlementsReady>, mut ready: ResMut<Ready>) {
+    ready.0.extend(read.read().copied());
+}
+
+/// A headless app with the settlement systems and `settings`.
+fn app(settings: SettlementSettings) -> App {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+        .init_asset::<Image>()
+        .init_asset::<Mesh>()
+        .init_asset::<SettlementMaterial>()
+        .init_resource::<Ready>()
+        .add_systems(Last, collect);
+    add_headless_settlement_systems(&mut app);
+    app.insert_resource(settings);
+    app
+}
+
+/// Placement on the main thread, unbounded (each frame places every tile it needs).
+fn unbounded() -> SettlementSettings {
+    SettlementSettings {
+        budgeted: Some(Duration::from_secs(600)),
+        ..default()
+    }
+}
+
+fn look_from(app: &mut App, grid: &Arc<RegionGrid>, x: f64, z: f64) {
+    app.insert_resource(PlantView {
+        grid: grid.clone(),
+        settings: LodSettings::region(),
+        camera_local_m: DVec3::new(x, 110.0, z),
+        heading: DVec2::new(0.0, 1.0),
+    });
+}
+
+/// Updates until the needed tiles are all shown (at most `frames`), returning the keys shown in
+/// the order they were installed.
+fn settle(app: &mut App, frames: usize) -> Vec<SettlementTileKey> {
+    let mut order: Vec<SettlementTileKey> = Vec::new();
+    for _ in 0..frames {
+        app.update();
+        let tiles = app.world().resource::<SettlementTiles>();
+        let mut new: Vec<SettlementTileKey> = tiles
+            .shown()
+            .map(|(k, _)| *k)
+            .filter(|k| !order.contains(k))
+            .collect();
+        new.sort();
+        order.extend(new);
+        if !app.world().resource::<Ready>().0.is_empty() {
+            return order;
+        }
+    }
+    panic!("the settlement tiles did not settle within {frames} frames");
+}
+
+fn count<C: Component>(app: &mut App) -> usize {
+    let world = app.world_mut();
+    world.query_filtered::<(), With<C>>().iter(world).count()
+}
+
+#[test]
+fn tiles_fill_nearest_first_and_report_once() {
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    let order = settle(&mut app, 60);
+    let camera = DVec2::ZERO;
+    let needed = needed_settlement_tiles(camera, f64::from(BUILDING_BLOCK_RANGE_M));
+    assert_eq!(order.len(), needed.len());
+    // Two a frame, nearest first: no tile shown before a nearer one.
+    let d: Vec<f64> = order.iter().map(|k| k.distance_m(camera)).collect();
+    for pair in d.windows(2) {
+        assert!(pair[0] <= pair[1] + 1e-9, "{d:?}");
+    }
+    let ready = app.world().resource::<Ready>().0.clone();
+    assert_eq!(ready.len(), 1, "{ready:?}");
+    let tiles = app.world().resource::<SettlementTiles>();
+    let buildings: usize = tiles.shown().map(|(_, t)| t.layout.buildings.len()).sum();
+    assert_eq!(ready[0].buildings as usize, buildings);
+    // Mohenjo-daro stands here, so there are buildings, each drawn twice and each a collider.
+    assert!(buildings > 1_000, "{buildings}");
+    assert_eq!(count::<SettlementBuilding>(&mut app), 2 * buildings);
+    assert_eq!(app.world().resource::<BoxObstacles>().0.len(), buildings);
+    // Settled: more frames change nothing and report nothing more.
+    for _ in 0..3 {
+        app.update();
+    }
+    assert_eq!(app.world().resource::<Ready>().0.len(), 1);
+}
+
+#[test]
+fn the_tiers_share_their_band() {
+    let (full, block) = tier_ranges();
+    // The full tier fades out exactly where the block tier fades in, over a band (the dither).
+    assert_eq!(full.end_margin, block.start_margin);
+    let band = full.end_margin.clone();
+    assert!(band.start < BUILDING_FULL_RANGE_M && band.end > BUILDING_FULL_RANGE_M);
+    assert!((band.end - band.start - TIER_BAND_M).abs() < 1e-6);
+    assert_eq!(full.start_margin, 0.0..0.0);
+    assert_eq!(block.end_margin.end, BUILDING_BLOCK_RANGE_M);
+
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    let world = app.world_mut();
+    let mut q = world.query::<(
+        &SettlementBuilding,
+        &VisibilityRange,
+        Has<NotShadowCaster>,
+        Option<&RenderLayers>,
+    )>();
+    let (mut fulls, mut blocks) = (0, 0);
+    for (b, range, unshadowed, layers) in q.iter(world) {
+        // The region camera draws the terrain layer only: on the default layer nothing shows.
+        assert_eq!(layers, Some(&RenderLayers::layer(TERRAIN_LAYER)));
+        if b.block {
+            blocks += 1;
+            assert!(*range == block);
+            assert!(unshadowed, "blocks cast no shadows (R8)");
+        } else {
+            fulls += 1;
+            assert!(*range == full);
+            assert!(!unshadowed);
+        }
+    }
+    assert!(fulls > 0);
+    assert_eq!(fulls, blocks);
+}
+
+#[test]
+fn caps_hold_and_warn_once() {
+    let grid = plain();
+    let mut app = app(SettlementSettings {
+        full_cap: 300,
+        block_cap: 500,
+        ..unbounded()
+    });
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    app.update();
+    let reach_full = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
+    let near_block = BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0;
+    let check = |app: &mut App, camera: DVec3| {
+        let tiles = app.world().resource::<SettlementTiles>();
+        let mut within: Vec<(Entity, bool)> = Vec::new();
+        for (_, t) in tiles.shown() {
+            for (k, b) in t.layout.buildings.iter().enumerate() {
+                let c = b.building.footprint.centre;
+                let d = DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32;
+                if d < reach_full {
+                    within.push((t.full[k], false));
+                }
+                if d < BUILDING_BLOCK_RANGE_M && d > near_block {
+                    within.push((t.block[k], true));
+                }
+            }
+        }
+        let shown = |block: bool| {
+            within
+                .iter()
+                .filter(|(e, b)| {
+                    *b == block && app.world().get::<Visibility>(*e) == Some(&Visibility::Inherited)
+                })
+                .count()
+        };
+        let (full_in, block_in) = (
+            within.iter().filter(|w| !w.1).count(),
+            within.iter().filter(|w| w.1).count(),
+        );
+        assert!(full_in > 300 && block_in > 500, "{full_in} {block_in}");
+        // Exactly the cap within each tier's reach shows; the rest (the farthest) are hidden.
+        assert_eq!(shown(false), 300);
+        assert_eq!(shown(true), 500);
+    };
+    check(&mut app, DVec3::new(0.0, 110.0, 0.0));
+    assert_eq!(app.world().resource::<CapState>().warnings, 1);
+    // Moving re-applies the caps without warning again.
+    look_from(&mut app, &grid, 40.0, 0.0);
+    app.update();
+    app.update();
+    check(&mut app, DVec3::new(40.0, 110.0, 0.0));
+    assert_eq!(app.world().resource::<CapState>().warnings, 1);
+}
+
+#[test]
+fn leaving_the_region_despawns_every_building() {
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    assert!(count::<SettlementBuilding>(&mut app) > 0);
+    app.world_mut().remove_resource::<PlantView>();
+    app.update();
+    app.update();
+    assert_eq!(count::<SettlementBuilding>(&mut app), 0);
+    assert_eq!(count::<SettlementTileEntity>(&mut app), 0);
+    assert!(app.world().resource::<BoxObstacles>().0.is_empty());
+    assert_eq!(app.world().resource::<SettlementTiles>().shown().count(), 0);
+}
+
+#[test]
+fn a_new_era_clears_the_old_buildings() {
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    let before = app.world().resource::<SettlementTiles>().generation;
+    // Another grid (a snapshot change swaps it): every old tile goes, a new generation starts.
+    let other = plain();
+    look_from(&mut app, &other, 0.0, 0.0);
+    app.update();
+    let tiles = app.world().resource::<SettlementTiles>();
+    assert!(tiles.generation > before);
+    assert!(
+        tiles.shown().count() <= 2,
+        "only the new grid's first installs"
+    );
+}
+
+#[test]
+fn a_stale_result_is_dropped() {
+    let grid = plain();
+    // A zero budget places nothing, so only the results pushed here arrive.
+    let mut app = app(SettlementSettings {
+        budgeted: Some(Duration::ZERO),
+        ..default()
+    });
+    look_from(&mut app, &grid, 0.0, 0.0);
+    app.update();
+    let key = SettlementTileKey { ix: 0, iz: 0 };
+    let generation = app.world().resource::<SettlementTiles>().generation;
+    assert!(generation > 0);
+    {
+        let mut tiles = app.world_mut().resource_mut::<SettlementTiles>();
+        tiles
+            .ready
+            .push((generation - 1, key, TileLayout::default()));
+    }
+    app.update();
+    let tiles = app.world().resource::<SettlementTiles>();
+    assert_eq!(tiles.shown().count(), 0, "the stale result was drawn");
+    assert!(tiles.ready.is_empty());
+    // The current generation's result is drawn.
+    app.world_mut()
+        .resource_mut::<SettlementTiles>()
+        .ready
+        .push((generation, key, TileLayout::default()));
+    app.update();
+    let tiles = app.world().resource::<SettlementTiles>();
+    assert!(tiles.shown().any(|(k, _)| *k == key));
+}

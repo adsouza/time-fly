@@ -37,7 +37,9 @@
 //!
 //! Boulders (Task 10) are decided by [`boulders`]: their density follows the roughness, the
 //! mid-size ones come in clusters, they keep clear of drawn water and the rapids' rocks, and each
-//! is seated under every terrain LOD that may draw it.
+//! is seated under every terrain LOD that may draw it. Like plants, they keep off settlements'
+//! footprints and paths, and also off a town's or a city's whole built-up ground (owner ruling,
+//! 2026-12-03).
 //!
 //! **Determinism.** Every input is a function of the cell (its direction and seed), the era and
 //! the grid's fields at the point; nothing depends on the order tiles are placed in, frame
@@ -302,6 +304,15 @@ pub(crate) fn decide_cell(
     exact_p: bool,
 ) -> Decision {
     if class == SizeClass::Boulder {
+        // Boulders keep off settled ground, and off a town's or a city's built-up ground.
+        let settled = |(x, z): (f64, f64)| {
+            field
+                .settlements
+                .is_some_and(|s| s.reserved(x, z) || s.urban(x, z))
+        };
+        if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
+            return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
+        }
         return boulders::decide_boulder(field, cell, rapids, exact_p);
     }
     let grid = field.grid;

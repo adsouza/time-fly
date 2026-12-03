@@ -1,12 +1,37 @@
 //! The ground settlements take in a region (D7's reservation): every building's footprint and
-//! every path, in region-local metres, for plant placement to skip and the shell to draw.
+//! every path, in region-local metres, for plant placement to skip and the shell to draw, and
+//! each town's or city's built-up ground, which field boulders keep off.
 
 use std::collections::HashMap;
 
-use super::Site;
 use super::layout::{Building, Layout, OrientedRect};
-use super::params::RESERVE_MARGIN_M;
+use super::params::{RESERVE_MARGIN_M, URBAN_MARGIN_M};
+use super::{Site, Tier};
 use crate::worldgen::frame::{FrameBasis, RegionFrame};
+
+/// A town's or a city's built-up ground in its own frame: the bounds of its buildings'
+/// corners, widened by [`URBAN_MARGIN_M`]; `None` for smaller sites or an empty layout.
+fn urban_bounds(site: &Site, layout: &Layout) -> Option<OrientedRect> {
+    if site.tier < Tier::MarketTown && !site.city {
+        return None;
+    }
+    let mut corners = layout.buildings.iter().flat_map(|b| b.footprint.corners());
+    let first = corners.next()?;
+    let (lo, hi) = corners.fold((first, first), |(lo, hi), p| {
+        (
+            [lo[0].min(p[0]), lo[1].min(p[1])],
+            [hi[0].max(p[0]), hi[1].max(p[1])],
+        )
+    });
+    Some(OrientedRect {
+        centre: [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0],
+        half: [
+            (hi[0] - lo[0]) / 2.0 + URBAN_MARGIN_M,
+            (hi[1] - lo[1]) / 2.0 + URBAN_MARGIN_M,
+        ],
+        yaw: 0.0,
+    })
+}
 
 /// The spatial hash's bucket side (m).
 const BUCKET_M: f64 = 64.0;
@@ -26,6 +51,9 @@ pub struct SettlementField {
     segments: Vec<Segment>,
     /// Bucket → indices: buildings as `2k`, segments as `2k + 1`.
     buckets: HashMap<(i64, i64), Vec<u32>>,
+    /// Each town's and city's built-up ground: its buildings' bounds in its own frame, widened
+    /// by [`URBAN_MARGIN_M`].
+    urban: Vec<OrientedRect>,
 }
 
 impl SettlementField {
@@ -44,6 +72,15 @@ impl SettlementField {
                 continue;
             };
             let turn = -(e.1 - c.1).atan2(e.0 - c.0);
+            if let Some(bounds) = urban_bounds(site, layout)
+                && let Some(centre) = to_region(bounds.centre)
+            {
+                f.urban.push(OrientedRect {
+                    centre: [centre.0, centre.1],
+                    yaw: turn,
+                    ..bounds
+                });
+            }
             for b in &layout.buildings {
                 let Some(centre) = to_region(b.footprint.centre) else {
                     continue;
@@ -117,6 +154,11 @@ impl SettlementField {
                 segment_distance(s.a, s.b, [x, z]) <= s.half_m + RESERVE_MARGIN_M
             }
         })
+    }
+
+    /// Whether region-local `(x, z)` lies on a town's or a city's built-up ground.
+    pub fn urban(&self, x: f64, z: f64) -> bool {
+        self.urban.iter().any(|r| r.contains(x, z, 0.0))
     }
 
     /// The buildings whose centres lie within `r` (m) of region-local `(x, z)`.

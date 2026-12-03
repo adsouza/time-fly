@@ -1,0 +1,559 @@
+//! The settlement forms' meshes, generated in code as the plants' are (M5 plan D7, Task 12).
+//!
+//! - **Unit forms.** Every form stands on a unit footprint, `x` and `z` in [−½, ½], from `y = 0`
+//!   up to 1; an instance scales it by its footprint and height and turns it by its yaw
+//!   ([`building_transform`]), so one mesh per form draws every building of that form.
+//! - **Closed solids.** Each mesh is a closed, outward-wound solid (every edge shared by exactly
+//!   two triangles in opposite directions), so shadows and the depth never show a gap.
+//! - **Parts** ([`Part`], `COLOR.r × 255`): walls and roofs, so a kit gives each its own
+//!   surface (a brick wall under a mud-plastered roof). `COLOR.g` is 1 on the block tier's box,
+//!   which draws each part's mean colour instead of its texture.
+//! - **World-scale UVs.** `UV_0` is the vertex's place on its face in the unit form's own
+//!   coordinates, along the face's two axes ([`face_axes`]); the shader multiplies it by the
+//!   instance's scale along those axes ([`face_uv_scale`]), so a texture's courses keep their
+//!   size on every building and meet at the corners.
+//!
+//! The forms (`timefly_core::settlement::layout`'s form ids):
+//! - **Courtyard house** ([`FORM_COURTYARD_HOUSE`]): rooms round an open square courtyard, a
+//!   flat roof over them and blank walls outside, as the Harappan house (Kenoyer 1998).
+//! - **House** ([`FORM_HOUSE`]): one block under a flat roof sunk within a low parapet.
+//! - **Shelter** ([`FORM_SHELTER`]): low walls under a gabled roof of reed or thatch.
+
+use bevy::asset::RenderAssetUsages;
+use bevy::math::{Vec2, Vec3};
+use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
+use bevy::prelude::{Quat, Transform};
+use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+use timefly_core::settlement::{Building, FormId};
+
+/// A face's part, for its surface.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Part {
+    Wall = 0,
+    Roof = 1,
+}
+
+/// The forms with meshes, in mesh order ([`form_index`]).
+pub const FORMS: [FormId; 3] = [FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER];
+
+/// The most triangles a form's mesh may have.
+pub const MAX_FORM_TRIANGLES: usize = 160;
+
+/// The courtyard's side, as a share of the house's.
+pub const COURTYARD_SHARE: f32 = 0.4;
+/// The parapet's height (share of the house's height) and thickness (share of its side).
+const PARAPET_HEIGHT: f32 = 0.12;
+const PARAPET_THICK: f32 = 0.06;
+/// A shelter's eaves, as a share of its height.
+const SHELTER_EAVES: f32 = 0.5;
+
+/// The index in [`FORMS`] of `form`, or the house for an unknown form.
+pub fn form_index(form: FormId) -> usize {
+    FORMS.iter().position(|&f| f == form).unwrap_or(1)
+}
+
+/// The two axes a face of normal `normal` (in the unit form) maps its UVs along: the
+/// horizontal one first, as `(axis index, axis index)` into `xyz`: a wall facing ±x runs along
+/// z and up, one facing ±z along x and up, a roof or floor along x and z.
+pub fn face_axes(normal: Vec3) -> (usize, usize) {
+    let a = normal.abs();
+    if a.y >= a.x && a.y >= a.z {
+        (0, 2)
+    } else if a.x >= a.z {
+        (2, 1)
+    } else {
+        (0, 1)
+    }
+}
+
+/// What a vertex's `UV_0` is multiplied by for an instance of `scale` (m along x, y and z) to
+/// give metres along its face: `settlement.wesl`'s `face_uv_scale`.
+pub fn face_uv_scale(normal: Vec3, scale: Vec3) -> Vec2 {
+    let (a, b) = face_axes(normal);
+    Vec2::new(scale[a], scale[b])
+}
+
+/// A building's instance transform: its footprint's centre (region-local metres, y the
+/// ground's height `ground_m`), its yaw, and the unit form scaled to its footprint and height.
+pub fn building_transform(b: &Building, ground_m: f32) -> Transform {
+    Transform {
+        translation: Vec3::new(
+            b.footprint.centre[0] as f32,
+            ground_m,
+            b.footprint.centre[1] as f32,
+        ),
+        rotation: Quat::from_rotation_y(b.footprint.yaw as f32),
+        scale: Vec3::new(
+            2.0 * b.footprint.half[0] as f32,
+            b.height_m,
+            2.0 * b.footprint.half[1] as f32,
+        ),
+    }
+}
+
+/// A mesh being built: flat-shaded quads and triangles.
+#[derive(Default)]
+struct Builder {
+    positions: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+    uvs: Vec<[f32; 2]>,
+    colours: Vec<[f32; 4]>,
+    indices: Vec<u32>,
+}
+
+impl Builder {
+    /// A planar polygon (convex, counter-clockwise seen from outside) as a fan.
+    fn polygon(&mut self, corners: &[Vec3], part: Part, block: bool) {
+        let normal = (corners[1] - corners[0])
+            .cross(corners[2] - corners[0])
+            .normalize();
+        let (a, b) = face_axes(normal);
+        let base = self.positions.len() as u32;
+        for c in corners {
+            self.positions.push(c.to_array());
+            self.normals.push(normal.to_array());
+            self.uvs.push([c[a], c[b]]);
+            self.colours.push([
+                part as u8 as f32 / 255.0,
+                f32::from(u8::from(block)),
+                0.0,
+                1.0,
+            ]);
+        }
+        for k in 1..corners.len() as u32 - 1 {
+            self.indices.extend([base, base + k, base + k + 1]);
+        }
+    }
+
+    /// An axis-aligned box from `lo` to `hi`, walls of `wall`, top and bottom of `top`.
+    fn cuboid(&mut self, lo: Vec3, hi: Vec3, wall: Part, top: Part, block: bool) {
+        let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+        let (x0, y0, z0, x1, y1, z1) = (lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+        // +x, −x, +z, −z walls (counter-clockwise from outside).
+        self.polygon(
+            &[v(x1, y0, z1), v(x1, y0, z0), v(x1, y1, z0), v(x1, y1, z1)],
+            wall,
+            block,
+        );
+        self.polygon(
+            &[v(x0, y0, z0), v(x0, y0, z1), v(x0, y1, z1), v(x0, y1, z0)],
+            wall,
+            block,
+        );
+        self.polygon(
+            &[v(x0, y0, z1), v(x1, y0, z1), v(x1, y1, z1), v(x0, y1, z1)],
+            wall,
+            block,
+        );
+        self.polygon(
+            &[v(x1, y0, z0), v(x0, y0, z0), v(x0, y1, z0), v(x1, y1, z0)],
+            wall,
+            block,
+        );
+        // Top and bottom.
+        self.polygon(
+            &[v(x0, y1, z0), v(x0, y1, z1), v(x1, y1, z1), v(x1, y1, z0)],
+            top,
+            block,
+        );
+        self.polygon(
+            &[v(x0, y0, z0), v(x1, y0, z0), v(x1, y0, z1), v(x0, y0, z1)],
+            top,
+            block,
+        );
+    }
+
+    fn mesh(self) -> Mesh {
+        Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.positions)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uvs)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colours)
+        .with_inserted_indices(Indices::U32(self.indices))
+    }
+}
+
+/// A square annulus prism: the square of side 1 less the centred square of side `inner`, from
+/// `y0` to `y1`, outer walls facing out and inner walls facing the hole.
+fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part) {
+    let (o, i) = (0.5, inner / 2.0);
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    // Outer walls.
+    b.polygon(
+        &[v(o, y0, o), v(o, y0, -o), v(o, y1, -o), v(o, y1, o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-o, y0, -o), v(-o, y0, o), v(-o, y1, o), v(-o, y1, -o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-o, y0, o), v(o, y0, o), v(o, y1, o), v(-o, y1, o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(o, y0, -o), v(-o, y0, -o), v(-o, y1, -o), v(o, y1, -o)],
+        wall,
+        false,
+    );
+    // Inner walls, facing the courtyard.
+    b.polygon(
+        &[v(i, y0, -i), v(i, y0, i), v(i, y1, i), v(i, y1, -i)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-i, y0, i), v(-i, y0, -i), v(-i, y1, -i), v(-i, y1, i)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(i, y0, i), v(-i, y0, i), v(-i, y1, i), v(i, y1, i)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-i, y0, -i), v(i, y0, -i), v(i, y1, -i), v(-i, y1, -i)],
+        wall,
+        false,
+    );
+    // Top and bottom: four quads each, round the hole.
+    for (y, up) in [(y1, true), (y0, false)] {
+        let rings = [
+            [v(-o, y, -o), v(-o, y, o), v(-i, y, i), v(-i, y, -i)],
+            [v(-o, y, o), v(o, y, o), v(i, y, i), v(-i, y, i)],
+            [v(o, y, o), v(o, y, -o), v(i, y, -i), v(i, y, i)],
+            [v(o, y, -o), v(-o, y, -o), v(-i, y, -i), v(i, y, -i)],
+        ];
+        for mut q in rings {
+            if !up {
+                q.reverse();
+            }
+            b.polygon(&q, top, false);
+        }
+    }
+}
+
+/// The courtyard house: an annulus of rooms under a flat roof.
+fn courtyard_house() -> Mesh {
+    let mut b = Builder::default();
+    annulus(&mut b, COURTYARD_SHARE, 0.0, 1.0, Part::Wall, Part::Roof);
+    b.mesh()
+}
+
+/// The house: a block under a flat roof sunk within a parapet, one closed solid: the outer
+/// walls up to 1, the parapet's top, its inner faces down to the roof, the roof and the floor.
+fn house() -> Mesh {
+    let mut b = Builder::default();
+    let (o, i, top) = (0.5, 0.5 - PARAPET_THICK, 1.0 - PARAPET_HEIGHT);
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    let wall = Part::Wall;
+    b.polygon(
+        &[v(o, 0.0, o), v(o, 0.0, -o), v(o, 1.0, -o), v(o, 1.0, o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, -o), v(-o, 0.0, o), v(-o, 1.0, o), v(-o, 1.0, -o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, o), v(o, 0.0, o), v(o, 1.0, o), v(-o, 1.0, o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(o, 0.0, -o), v(-o, 0.0, -o), v(-o, 1.0, -o), v(o, 1.0, -o)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(i, top, -i), v(i, top, i), v(i, 1.0, i), v(i, 1.0, -i)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-i, top, i), v(-i, top, -i), v(-i, 1.0, -i), v(-i, 1.0, i)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(i, top, i), v(-i, top, i), v(-i, 1.0, i), v(i, 1.0, i)],
+        wall,
+        false,
+    );
+    b.polygon(
+        &[v(-i, top, -i), v(i, top, -i), v(i, 1.0, -i), v(-i, 1.0, -i)],
+        wall,
+        false,
+    );
+    for q in [
+        [v(-o, 1.0, -o), v(-o, 1.0, o), v(-i, 1.0, i), v(-i, 1.0, -i)],
+        [v(-o, 1.0, o), v(o, 1.0, o), v(i, 1.0, i), v(-i, 1.0, i)],
+        [v(o, 1.0, o), v(o, 1.0, -o), v(i, 1.0, -i), v(i, 1.0, i)],
+        [v(o, 1.0, -o), v(-o, 1.0, -o), v(-i, 1.0, -i), v(i, 1.0, -i)],
+    ] {
+        b.polygon(&q, wall, false);
+    }
+    b.polygon(
+        &[v(-i, top, -i), v(-i, top, i), v(i, top, i), v(i, top, -i)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, -o), v(o, 0.0, -o), v(o, 0.0, o), v(-o, 0.0, o)],
+        wall,
+        false,
+    );
+    b.mesh()
+}
+
+/// The shelter: low walls under a gable roof whose ridge runs along x.
+fn shelter() -> Mesh {
+    let mut b = Builder::default();
+    let e = SHELTER_EAVES;
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    // Long walls (±z) up to the eaves.
+    b.polygon(
+        &[
+            v(-0.5, 0.0, 0.5),
+            v(0.5, 0.0, 0.5),
+            v(0.5, e, 0.5),
+            v(-0.5, e, 0.5),
+        ],
+        Part::Wall,
+        false,
+    );
+    b.polygon(
+        &[
+            v(0.5, 0.0, -0.5),
+            v(-0.5, 0.0, -0.5),
+            v(-0.5, e, -0.5),
+            v(0.5, e, -0.5),
+        ],
+        Part::Wall,
+        false,
+    );
+    // Gable ends (±x): pentagons up to the ridge.
+    b.polygon(
+        &[
+            v(0.5, 0.0, 0.5),
+            v(0.5, 0.0, -0.5),
+            v(0.5, e, -0.5),
+            v(0.5, 1.0, 0.0),
+            v(0.5, e, 0.5),
+        ],
+        Part::Wall,
+        false,
+    );
+    b.polygon(
+        &[
+            v(-0.5, 0.0, -0.5),
+            v(-0.5, 0.0, 0.5),
+            v(-0.5, e, 0.5),
+            v(-0.5, 1.0, 0.0),
+            v(-0.5, e, -0.5),
+        ],
+        Part::Wall,
+        false,
+    );
+    // Roof slopes.
+    b.polygon(
+        &[
+            v(-0.5, e, 0.5),
+            v(0.5, e, 0.5),
+            v(0.5, 1.0, 0.0),
+            v(-0.5, 1.0, 0.0),
+        ],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[
+            v(0.5, e, -0.5),
+            v(-0.5, e, -0.5),
+            v(-0.5, 1.0, 0.0),
+            v(0.5, 1.0, 0.0),
+        ],
+        Part::Roof,
+        false,
+    );
+    // Floor.
+    b.polygon(
+        &[
+            v(-0.5, 0.0, -0.5),
+            v(0.5, 0.0, -0.5),
+            v(0.5, 0.0, 0.5),
+            v(-0.5, 0.0, 0.5),
+        ],
+        Part::Wall,
+        false,
+    );
+    b.mesh()
+}
+
+/// Every form's mesh, in [`FORMS`] order.
+pub fn form_meshes() -> Vec<Mesh> {
+    vec![courtyard_house(), house(), shelter()]
+}
+
+/// The block and far tiers' box: the unit footprint up to 1, every face the roof part, flagged
+/// as the block (mean colours).
+pub fn block_mesh() -> Mesh {
+    let mut b = Builder::default();
+    b.cuboid(
+        Vec3::new(-0.5, 0.0, -0.5),
+        Vec3::new(0.5, 1.0, 0.5),
+        Part::Roof,
+        Part::Roof,
+        true,
+    );
+    b.mesh()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use bevy::mesh::VertexAttributeValues;
+
+    use super::*;
+
+    fn attribute3(mesh: &Mesh, a: bevy::mesh::MeshVertexAttribute) -> Vec<Vec3> {
+        match mesh.attribute(a) {
+            Some(VertexAttributeValues::Float32x3(v)) => v.iter().map(|p| Vec3::from(*p)).collect(),
+            _ => panic!("no attribute"),
+        }
+    }
+
+    fn triangles(mesh: &Mesh) -> Vec<[usize; 3]> {
+        let Some(Indices::U32(i)) = mesh.indices() else {
+            panic!("no indices")
+        };
+        i.chunks(3)
+            .map(|t| [t[0] as usize, t[1] as usize, t[2] as usize])
+            .collect()
+    }
+
+    fn all_meshes() -> Vec<(String, Mesh)> {
+        let mut out: Vec<(String, Mesh)> = FORMS
+            .iter()
+            .zip(form_meshes())
+            .map(|(f, m)| (format!("{f:?}"), m))
+            .collect();
+        out.push(("block".to_string(), block_mesh()));
+        out
+    }
+
+    /// Every edge (by position) is met by exactly one triangle in each direction.
+    #[test]
+    fn every_form_is_closed() {
+        for (name, mesh) in all_meshes() {
+            let p = attribute3(&mesh, Mesh::ATTRIBUTE_POSITION);
+            let key = |v: Vec3| (v * 1e4).round().as_ivec3().to_array();
+            let mut edges: HashMap<([i32; 3], [i32; 3]), i32> = HashMap::new();
+            for t in triangles(&mesh) {
+                for k in 0..3 {
+                    let (a, b) = (key(p[t[k]]), key(p[t[(k + 1) % 3]]));
+                    *edges.entry((a, b)).or_default() += 1;
+                }
+            }
+            // Split edges (a long edge met by two shorter ones) would break this; the forms have
+            // none.
+            for (&(a, b), &n) in &edges {
+                assert_eq!(n, 1, "{name}: edge {a:?}→{b:?} used {n} times");
+                assert_eq!(
+                    edges.get(&(b, a)),
+                    Some(&1),
+                    "{name}: edge {a:?}→{b:?} open"
+                );
+            }
+        }
+    }
+
+    /// Positive volume (outward winding), every vertex normal along its triangle's winding, and
+    /// the triangle cap.
+    #[test]
+    fn every_form_has_positive_volume_and_outward_normals() {
+        for (name, mesh) in all_meshes() {
+            let p = attribute3(&mesh, Mesh::ATTRIBUTE_POSITION);
+            let n = attribute3(&mesh, Mesh::ATTRIBUTE_NORMAL);
+            let tris = triangles(&mesh);
+            assert!(tris.len() <= MAX_FORM_TRIANGLES, "{name}: {}", tris.len());
+            let volume: f32 = tris
+                .iter()
+                .map(|t| p[t[0]].dot(p[t[1]].cross(p[t[2]])) / 6.0)
+                .sum();
+            assert!(volume > 0.1 && volume <= 1.0 + 1e-4, "{name}: {volume}");
+            for t in &tris {
+                let w = (p[t[1]] - p[t[0]]).cross(p[t[2]] - p[t[0]]).normalize();
+                for &k in t {
+                    assert!(n[k].dot(w) > 0.999, "{name}: {:?} vs {w:?}", n[k]);
+                }
+            }
+            // Everything on the unit footprint, from the ground up to 1.
+            for v in &p {
+                assert!(v.x.abs() <= 0.5 && v.z.abs() <= 0.5 && (0.0..=1.0).contains(&v.y));
+            }
+        }
+        // The courtyard house's volume: the annulus.
+        let p = attribute3(&form_meshes()[0], Mesh::ATTRIBUTE_POSITION);
+        let tris = triangles(&form_meshes()[0]);
+        let volume: f32 = tris
+            .iter()
+            .map(|t| p[t[0]].dot(p[t[1]].cross(p[t[2]])) / 6.0)
+            .sum();
+        assert!((volume - (1.0 - COURTYARD_SHARE * COURTYARD_SHARE)).abs() < 1e-5);
+    }
+
+    /// UVs times the instance's scale along the face's axes are metres on the face: for any
+    /// building size, two vertices of an axis-aligned face are as far apart in those UVs as in
+    /// the world.
+    #[test]
+    fn uvs_are_world_scale() {
+        let scale = Vec3::new(7.5, 3.2, 11.0);
+        for (name, mesh) in all_meshes() {
+            let p = attribute3(&mesh, Mesh::ATTRIBUTE_POSITION);
+            let n = attribute3(&mesh, Mesh::ATTRIBUTE_NORMAL);
+            let Some(VertexAttributeValues::Float32x2(uv)) = mesh.attribute(Mesh::ATTRIBUTE_UV_0)
+            else {
+                panic!("{name}: no UVs")
+            };
+            let mut checked = 0;
+            for t in triangles(&mesh) {
+                let normal = n[t[0]];
+                if normal.abs().max_element() < 0.999 {
+                    continue;
+                }
+                let s = face_uv_scale(normal, scale);
+                for (a, b) in [(t[0], t[1]), (t[1], t[2])] {
+                    let world = ((p[a] - p[b]) * scale).length();
+                    let in_uv = ((Vec2::from(uv[a]) - Vec2::from(uv[b])) * s).length();
+                    assert!((world - in_uv).abs() < 1e-4, "{name}: {world} vs {in_uv}");
+                    checked += 1;
+                }
+            }
+            assert!(checked > 0, "{name}");
+        }
+    }
+
+    #[test]
+    fn faces_map_along_their_own_axes() {
+        assert_eq!(face_axes(Vec3::X), (2, 1));
+        assert_eq!(face_axes(Vec3::NEG_Z), (0, 1));
+        assert_eq!(face_axes(Vec3::Y), (0, 2));
+        assert_eq!(
+            face_uv_scale(Vec3::Z, Vec3::new(2.0, 3.0, 4.0)),
+            Vec2::new(2.0, 3.0)
+        );
+        assert_eq!(form_index(FORM_SHELTER), 2);
+        assert_eq!(form_index(FormId(99)), 1);
+    }
+}
