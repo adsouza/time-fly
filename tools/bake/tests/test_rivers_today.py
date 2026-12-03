@@ -102,8 +102,9 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     assert names == [
         "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
         "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
+        "Ravi", "Ghaggar-Hakra",
     ]
-    west, south, trunk = extras[-3:]
+    west, south, trunk = extras[6:9]
     np.testing.assert_array_equal(west.points[-1], trunk.points[0])
     np.testing.assert_array_equal(south.points[-1], trunk.points[0])
     assert _km(trunk.points[0], [9.1354, 26.8646]) < 0.1
@@ -117,6 +118,13 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     ends = {tuple(r["points"][-1]) for r in shipped}
     for line in extras[:3]:
         assert tuple(line.points[0]) in ends, line.name
+    # Owner, 2026-12-03: "Add the Ravi from HydroRIVERS" (with the Ghaggar-Hakra). The Ravi
+    # passes Harappa and meets Natural Earth's Chenab; the Ghaggar-Hakra passes Kalibangan.
+    ravi, ghaggar = extras[9:11]
+    assert min(_km(p, [30.631, 72.864]) for p in ravi.points) < 12.0
+    chenab = [p for r in shipped if r["name"] == "Chenab" for p in r["points"]]
+    assert min(_km(ravi.points[-1], p) for p in chenab) < 5.0
+    assert min(_km(p, [29.4718, 74.1306]) for p in ghaggar.points) < 2.0
     # The committed table carries each, unchanged.
     for line in extras:
         assert any(
