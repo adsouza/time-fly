@@ -1,0 +1,330 @@
+//! Which caption shows, and when (M5 plan, D5; Task 6). The shell owns the text node and its fade;
+//! [`caption_step`] owns the choice.
+//!
+//! - **Point and age.** The ground point below the fly and the shown age. Only entries whose
+//!   polygon holds the point can caption, and none before its date.
+//! - **Eligible** (D5): an entry whose date is at most [`CAPTION_WINDOW_S`] older than the age in
+//!   slider position, or whose date the last age change crossed from older to younger. In a region
+//!   at a stop, also the arrival captions: the culture [`culture_at`] names first (smallest region
+//!   first), with how long it has existed, then the place's other entries dated after the next
+//!   older stop, oldest first, each with how long ago it was.
+//! - **One at a time**, in this order: the arrival caption, the arrival list (oldest first), then a
+//!   just-crossed date, then the smallest polygon, kind ([`kind_rank`]), the nearest date and the
+//!   id. The rest wait until the current one has faded out.
+//! - **Stays.** An entry shows once per stay. A new stay starts when the shell's `stay` count
+//!   changes (a hop, a region entry or exit) or the age changes; it cancels a caption in flight,
+//!   so going back across a date cancels its caption.
+//! - **The centred line.** While "Descending…" or "Reconstructing the world as it was…" shows,
+//!   nothing starts, and a caption in flight is cancelled and may show again afterwards.
+
+use std::collections::BTreeSet;
+
+use super::attribution::culture_at;
+use super::entries::{Chronology, Entry, EntryId, EntryKind};
+use super::regions::Regions;
+use super::{capitalised, caption_text, format_entry_date, place_name};
+use crate::deep_time::{StopCatalog, YearsBp, years_to_slider};
+use crate::geo::GeoDir;
+
+/// How far younger than its date, in slider position, an entry stays eligible on its own (D5).
+pub const CAPTION_WINDOW_S: f64 = 0.0025;
+/// A caption fades in over this long (seconds).
+pub const CAPTION_FADE_IN_S: f64 = 1.0;
+/// Then holds at full strength for this long.
+pub const CAPTION_HOLD_S: f64 = 5.0;
+/// Then fades out over this long.
+pub const CAPTION_FADE_OUT_S: f64 = 1.5;
+/// A caption's whole time on screen.
+pub const CAPTION_TOTAL_S: f64 = CAPTION_FADE_IN_S + CAPTION_HOLD_S + CAPTION_FADE_OUT_S;
+/// The caption line's opacity at full strength (D5: about 70%).
+pub const CAPTION_OPACITY: f32 = 0.7;
+
+/// How a caption is worded.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum Wording {
+    /// D2's table: *Natufians · Levant · began 12,000 BCE*.
+    Entry,
+    /// The culture below on arrival at a stop: *Harappa · India · for 350 years, since 2610 BCE*.
+    Arrival,
+    /// An arrival list entry: *Writing · India · 90 years ago, 3500 BCE*.
+    Ago,
+}
+
+/// One caption to show: its entry, how it is worded, and the line.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Caption {
+    pub entry: EntryId,
+    pub wording: Wording,
+    pub text: String,
+}
+
+/// What the shell should do with the caption line this frame.
+#[derive(Clone, Debug, PartialEq)]
+pub enum CaptionChange {
+    /// Start fading this caption in (replacing nothing: the line is free).
+    Show(Caption),
+    /// Take the caption in flight down at once.
+    Cancel,
+    None,
+}
+
+/// What [`caption_step`] remembers between frames.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CaptionState {
+    /// The entries shown in this stay (an arrival caption counts as its civilization's).
+    pub shown: BTreeSet<EntryId>,
+    /// The caption in flight and the time it started (seconds).
+    pub current: Option<(EntryId, f64)>,
+    /// The age at the last step.
+    pub last_age: YearsBp,
+    /// The age before the last age change (equal to `last_age` until one happens).
+    pub changed_from: YearsBp,
+    /// The shell's stay count at the last step.
+    pub stay: u32,
+}
+
+impl CaptionState {
+    /// A fresh state at `age` and stay count `stay`, nothing shown.
+    pub fn new(age: YearsBp, stay: u32) -> CaptionState {
+        CaptionState {
+            shown: BTreeSet::new(),
+            current: None,
+            last_age: age,
+            changed_from: age,
+            stay,
+        }
+    }
+}
+
+/// What the shell gathers each frame for [`caption_step`].
+#[derive(Copy, Clone, Debug)]
+pub struct CaptionInput<'a> {
+    pub chron: &'a Chronology,
+    pub regions: &'a Regions,
+    pub stops: &'a StopCatalog,
+    /// The ground point below the fly.
+    pub geo: GeoDir,
+    /// The shown age.
+    pub age: YearsBp,
+    /// The shell's stay count: it goes up on a hop, a region entry and a region exit.
+    pub stay: u32,
+    /// Whether the fly is in a region (arrival captions are a region's).
+    pub in_region: bool,
+    /// Whether the dive or reconstruction line is showing.
+    pub centred_line_busy: bool,
+    /// The clock, in seconds.
+    pub now_s: f64,
+}
+
+/// D5's kind order for ties: `Civilization`, `End`, `Admixture`, `Phase`, `Event`, `Technology`.
+pub fn kind_rank(kind: EntryKind) -> u8 {
+    match kind {
+        EntryKind::Civilization => 0,
+        EntryKind::End => 1,
+        EntryKind::Admixture => 2,
+        EntryKind::Phase => 3,
+        EntryKind::Event => 4,
+        EntryKind::Technology => 5,
+    }
+}
+
+/// Two ages closer than this (years) are the same age.
+const SAME_AGE_YEARS: f64 = 0.5;
+
+fn same_age(a: YearsBp, b: YearsBp) -> bool {
+    (a.0 - b.0).abs() < SAME_AGE_YEARS
+}
+
+/// A count of years: exact up to 1,000, then *about* and two significant figures (D2).
+pub fn years_count_text(years: f64) -> String {
+    let n = years.round().max(0.0) as u64;
+    if n == 1 {
+        return "1 year".to_string();
+    }
+    if n <= 1_000 {
+        return format!("{} years", grouped(n));
+    }
+    let magnitude = 10u64.pow(n.ilog10() - 1);
+    let rounded = (n as f64 / magnitude as f64).round() as u64 * magnitude;
+    format!("about {} years", grouped(rounded))
+}
+
+/// `n` with a comma every three digits from four digits up.
+fn grouped(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, ch) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+/// The line for `entry` worded as `wording` at `age` (D2's arrival wording), its first letter
+/// capitalised (the sheet writes `first Australians`). At the entry's own date, the arrival and ago
+/// wordings fall back to D2's table (*began 2610 BCE* at the 2610 BCE stop).
+pub fn caption_line(
+    chron: &Chronology,
+    regions: &Regions,
+    entry: &Entry,
+    wording: Wording,
+    age: YearsBp,
+) -> String {
+    let since = entry.game_age.0 - age.0;
+    if wording == Wording::Entry || since < SAME_AGE_YEARS {
+        return caption_text(chron, regions, entry);
+    }
+    let place = place_name(regions, entry);
+    let date = format_entry_date(entry);
+    let count = years_count_text(since);
+    if wording == Wording::Arrival {
+        let name = capitalised(&entry.name);
+        return format!("{name} · {place} · for {count}, since {date}");
+    }
+    // The subject as D2 words it, before its last ` · `.
+    let full = caption_text(chron, regions, entry);
+    let subject = capitalised(full.split(" · ").next().unwrap_or(&entry.name));
+    match entry.kind {
+        EntryKind::Civilization => format!("{subject} · {place} · began {count} ago, {date}"),
+        EntryKind::Technology => format!("{subject} · {place} · {count} ago, by {date}"),
+        _ => format!("{subject} · {place} · {count} ago, {date}"),
+    }
+}
+
+/// The entries whose polygon holds the point, as ids.
+fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<EntryId> {
+    let here = regions.containing(geo);
+    let ids: Vec<&str> = here.iter().map(|&r| regions.get(r).id.as_str()).collect();
+    chron
+        .entries()
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| ids.contains(&e.polygon.as_str()))
+        .map(|(i, _)| EntryId(i))
+        .collect()
+}
+
+/// The captions eligible now, in the order they should show.
+fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
+    let CaptionInput {
+        chron,
+        regions,
+        stops,
+        geo,
+        age,
+        ..
+    } = *input;
+    let here = entries_here(chron, regions, geo);
+    let mut out: Vec<Caption> = Vec::new();
+    let caption = |id: EntryId, wording: Wording| Caption {
+        entry: id,
+        wording,
+        text: caption_line(chron, regions, chron.get(id), wording, age),
+    };
+
+    let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
+    if at_stop {
+        let arrival = culture_at(chron, regions, geo, age)
+            .first()
+            .map(|a| a.civilization);
+        if let Some(civ) = arrival {
+            out.push(caption(civ, Wording::Arrival));
+        }
+        let next_older = stops.next(age);
+        let mut since: Vec<EntryId> = here
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let e = chron.get(id);
+                Some(id) != arrival && e.game_age.0 < next_older.0 && e.game_age.0 >= age.0
+            })
+            .collect();
+        // Oldest first; the chronology is sorted oldest first, so ties keep its order.
+        since.sort_by(|a, b| {
+            chron
+                .get(*b)
+                .game_age
+                .0
+                .total_cmp(&chron.get(*a).game_age.0)
+                .then(a.cmp(b))
+        });
+        out.extend(since.into_iter().map(|id| caption(id, Wording::Ago)));
+    }
+
+    let s_age = years_to_slider(age);
+    let crossed = |e: &Entry| e.game_age.0 >= age.0 && e.game_age.0 < changed_from.0;
+    let mut rest: Vec<(bool, EntryId)> = here
+        .iter()
+        .copied()
+        .filter(|id| out.iter().all(|c| c.entry != *id))
+        .filter_map(|id| {
+            let e = chron.get(id);
+            let windowed =
+                e.game_age.0 >= age.0 && years_to_slider(e.game_age) - s_age <= CAPTION_WINDOW_S;
+            (windowed || crossed(e)).then_some((crossed(e), id))
+        })
+        .collect();
+    let area = |id: EntryId| {
+        regions
+            .id(&chron.get(id).polygon)
+            .map_or(f64::INFINITY, |r| regions.area_km2(r))
+    };
+    rest.sort_by(|(ca, a), (cb, b)| {
+        let (ea, eb) = (chron.get(*a), chron.get(*b));
+        cb.cmp(ca)
+            .then(area(*a).total_cmp(&area(*b)))
+            .then(kind_rank(ea.kind).cmp(&kind_rank(eb.kind)))
+            .then((ea.game_age.0 - age.0).total_cmp(&(eb.game_age.0 - age.0)))
+            .then(a.cmp(b))
+    });
+    out.extend(rest.into_iter().map(|(_, id)| caption(id, Wording::Entry)));
+    out
+}
+
+/// One frame of D5: what the caption line should do, and the state for the next frame (see the
+/// module notes).
+pub fn caption_step(input: &CaptionInput, state: &CaptionState) -> (CaptionChange, CaptionState) {
+    let mut next = state.clone();
+    let age_changed = !same_age(input.age, state.last_age);
+    if age_changed {
+        next.changed_from = state.last_age;
+        next.last_age = input.age;
+    }
+    if age_changed || input.stay != state.stay {
+        next.stay = input.stay;
+        next.shown.clear();
+        if next.current.take().is_some() {
+            return (CaptionChange::Cancel, next);
+        }
+    }
+
+    if let Some((id, started)) = next.current {
+        if input.centred_line_busy {
+            // It may show again once the line has gone.
+            next.shown.remove(&id);
+            next.current = None;
+            return (CaptionChange::Cancel, next);
+        }
+        if input.now_s - started < CAPTION_TOTAL_S {
+            return (CaptionChange::None, next);
+        }
+        next.current = None;
+    }
+    if input.centred_line_busy {
+        return (CaptionChange::None, next);
+    }
+
+    match queue(input, next.changed_from)
+        .into_iter()
+        .find(|c| !next.shown.contains(&c.entry))
+    {
+        Some(caption) => {
+            next.shown.insert(caption.entry);
+            next.current = Some((caption.entry, input.now_s));
+            (CaptionChange::Show(caption), next)
+        }
+        None => (CaptionChange::None, next),
+    }
+}

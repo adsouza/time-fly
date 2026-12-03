@@ -1,0 +1,165 @@
+use std::time::Duration;
+
+use bevy::time::TimeUpdateStrategy;
+use timefly_core::culture::CAPTION_TOTAL_S;
+use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::worldgen::grid::RegionSpec;
+
+use super::*;
+use crate::ui::position::Place;
+
+const ECUADOR_COAST: (f64, f64) = (-0.95, -80.72);
+/// 850 CE and 750 CE, both cultural stops.
+const CE_850: f64 = 1176.0;
+const CE_750: f64 = 1276.0;
+const FRAME_S: f64 = 0.1;
+
+fn app() -> App {
+    let mut app = App::new();
+    app.add_plugins(MinimalPlugins)
+        .add_plugins(CaptionUiPlugin)
+        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(
+            FRAME_S,
+        )));
+    app.update();
+    app
+}
+
+fn place_in_region((lat, lon): (f64, f64), era: f64) -> FlyPlace {
+    FlyPlace(Some(Place {
+        world: ShotWorld::Region,
+        lat_deg: lat,
+        lon_deg: lon,
+        altitude_m: 300.0,
+        heading_deg: 0.0,
+        look_pitch_deg: 10.0,
+        era_years: era,
+    }))
+}
+
+/// The line's text and opacity when it shows.
+fn line(app: &mut App) -> Option<(String, f32)> {
+    let world = app.world_mut();
+    let display = world
+        .query_filtered::<&Node, With<CaptionLine>>()
+        .single(world)
+        .expect("the caption line")
+        .display;
+    let (text, color) = world
+        .query_filtered::<(&Text, &TextColor), With<CaptionLineText>>()
+        .single(world)
+        .expect("the caption text");
+    (display != Display::None).then(|| (text.0.clone(), color.0.alpha()))
+}
+
+/// Each frame's line over `seconds`.
+fn frames(app: &mut App, seconds: f64) -> Vec<Option<(String, f32)>> {
+    (0..(seconds / FRAME_S).round() as usize)
+        .map(|_| {
+            app.update();
+            line(app)
+        })
+        .collect()
+}
+
+/// The texts in the order they appeared (each run of frames counts once).
+fn appearances(frames: &[Option<(String, f32)>]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut last: Option<&str> = None;
+    for f in frames {
+        let now = f.as_ref().map(|(t, _)| t.as_str());
+        if let Some(t) = now
+            && last != Some(t)
+        {
+            out.push(t.to_string());
+        }
+        last = now;
+    }
+    out
+}
+
+fn entered() -> RegionEntered {
+    let (lat, lon) = ECUADOR_COAST;
+    RegionEntered {
+        spec: RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(CE_850), 1),
+        fallback: false,
+    }
+}
+
+#[test]
+fn entering_a_region_at_850_ce_on_the_ecuador_coast_shows_the_mantenos_once() {
+    let mut app = app();
+    app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));
+    app.world_mut().write_message(entered());
+    let seen = appearances(&frames(&mut app, 30.0));
+    let mantenos: Vec<&String> = seen.iter().filter(|t| t.contains("Manteños")).collect();
+    assert_eq!(
+        mantenos,
+        vec!["Manteños Guancavilcas · Andes · began 850 CE"],
+        "{seen:?}"
+    );
+
+    let mut before = self::app();
+    before.insert_resource(place_in_region(ECUADOR_COAST, CE_750));
+    let seen = appearances(&frames(&mut before, 30.0));
+    assert!(seen.iter().all(|t| !t.contains("Manteños")), "{seen:?}");
+}
+
+#[test]
+fn a_hop_cancels_a_caption_in_flight() {
+    let mut app = app();
+    app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));
+    frames(&mut app, 2.0);
+    assert!(line(&mut app).is_some(), "showing before the hop");
+    app.world_mut().write_message(entered());
+    app.update();
+    assert_eq!(line(&mut app), None);
+}
+
+#[test]
+fn the_caption_fades_in_holds_and_fades_out() {
+    let mut app = app();
+    app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));
+    let seen = frames(&mut app, 10.0);
+    let first = seen.iter().position(Option::is_some).expect("a caption");
+    let alpha_at = |s: f64| {
+        seen[first + (s / FRAME_S).round() as usize]
+            .as_ref()
+            .map(|(_, a)| *a)
+    };
+    let close = |a: Option<f32>, want: f32| a.is_some_and(|a| (a - want).abs() < 0.05);
+    assert!(
+        close(alpha_at(0.5), CAPTION_OPACITY * 0.5),
+        "{:?}",
+        alpha_at(0.5)
+    );
+    assert!(close(alpha_at(3.0), CAPTION_OPACITY), "{:?}", alpha_at(3.0));
+    assert!(
+        close(alpha_at(6.75), CAPTION_OPACITY * 0.5),
+        "{:?}",
+        alpha_at(6.75)
+    );
+    assert_eq!(alpha_at(CAPTION_TOTAL_S + 0.2), None);
+}
+
+#[test]
+fn captions_wait_while_the_cloud_is_up() {
+    let mut app = app();
+    app.insert_resource(Navigation {
+        density: 1.0,
+        ..default()
+    });
+    app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));
+    assert!(frames(&mut app, 3.0).iter().all(Option::is_none));
+    app.world_mut().resource_mut::<Navigation>().density = 0.0;
+    assert!(frames(&mut app, 1.0).iter().any(Option::is_some));
+}
+
+#[test]
+fn the_alpha_follows_the_d5_timings() {
+    assert_eq!(caption_alpha(0.0), 0.0);
+    assert!((caption_alpha(CAPTION_FADE_IN_S) - CAPTION_OPACITY).abs() < 1e-6);
+    assert!((caption_alpha(CAPTION_FADE_IN_S + CAPTION_HOLD_S) - CAPTION_OPACITY).abs() < 1e-6);
+    assert_eq!(caption_alpha(CAPTION_TOTAL_S), 0.0);
+    assert_eq!(caption_alpha(CAPTION_TOTAL_S + 5.0), 0.0);
+}

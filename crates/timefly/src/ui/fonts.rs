@@ -358,6 +358,24 @@ mod tests {
 
         // region/navigate: the dive and reconstruction captions and the fallback notice.
         add(Narrative, "caption", CAPTION_TEXT.to_string());
+
+        // ui/caption: every chronology caption, in each wording, at a few distances in time.
+        {
+            use timefly_core::culture::{Chronology, Regions, Wording, caption_line};
+            let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+            for e in chron.entries() {
+                for wording in [Wording::Entry, Wording::Arrival, Wording::Ago] {
+                    for back in [0.0, 1.0, 350.0, 21_025.0] {
+                        let age = YearsBp((e.game_age.0 - back).max(0.0));
+                        add(
+                            Narrative,
+                            "chronology caption",
+                            caption_line(chron, regions, e, wording, age),
+                        );
+                    }
+                }
+            }
+        }
         add(Ui, "fallback notice", FALLBACK_NOTICE_TEXT.to_string());
         for age in ages() {
             add(Narrative, "reconstruction line", reconstruct_text(age));
@@ -546,6 +564,7 @@ mod tests {
                 "region/navigate/mod.rs",
                 "ui/altitude.rs",
                 "ui/bug_shot.rs",
+                "ui/caption.rs",
                 "ui/copyable.rs",
                 "ui/credits.rs",
                 "ui/fps.rs",
