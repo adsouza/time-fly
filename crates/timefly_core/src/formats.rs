@@ -23,11 +23,14 @@ pub enum DType {
     F16,
     U16,
     F32,
+    /// One byte per channel (the land-use grids, M5 D6).
+    U8,
 }
 
 impl DType {
     fn size(self) -> usize {
         match self {
+            DType::U8 => 1,
             DType::F16 | DType::U16 => 2,
             DType::F32 => 4,
         }
@@ -74,11 +77,22 @@ impl Grid {
     ///
     /// Panics if the texel is out of range or the grid is `F32`.
     pub fn texel_u16(&self, face: usize, row: u32, col: u32, ch: u8) -> u16 {
-        assert!(self.dtype != DType::F32, "texel_u16 on an f32 grid");
+        assert!(
+            matches!(self.dtype, DType::F16 | DType::U16),
+            "texel_u16 on a grid that isn't 16-bit"
+        );
         u16::from_le_bytes(self.word(self.element_index(face, row, col, ch)))
     }
 
-    /// A texel as `f32`; `F16` is widened and `U16` converted numerically.
+    /// A byte texel of a `U8` grid.
+    ///
+    /// Panics if the texel is out of range or the grid isn't `U8`.
+    pub fn texel_u8(&self, face: usize, row: u32, col: u32, ch: u8) -> u8 {
+        assert!(self.dtype == DType::U8, "texel_u8 on a grid that isn't u8");
+        self.data[self.element_index(face, row, col, ch)]
+    }
+
+    /// A texel as `f32`; `F16` is widened and `U16` and `U8` converted numerically.
     ///
     /// Panics if the texel is out of range.
     pub fn texel_f32(&self, face: usize, row: u32, col: u32, ch: u8) -> f32 {
@@ -86,6 +100,7 @@ impl Grid {
         match self.dtype {
             DType::F16 => half::f16::from_le_bytes(self.word(index)).to_f32(),
             DType::U16 => f32::from(u16::from_le_bytes(self.word(index))),
+            DType::U8 => f32::from(self.data[index]),
             DType::F32 => {
                 let at = index * 4;
                 let d = &self.data;
@@ -207,6 +222,7 @@ pub fn read_tfgrid(bytes: &[u8]) -> Result<Grid, FormatError> {
         0 => DType::F16,
         1 => DType::U16,
         2 => DType::F32,
+        3 => DType::U8,
         d => return Err(FormatError::UnknownDType(d)),
     };
     let channels = head[2];
@@ -426,6 +442,19 @@ mod tests {
         o[6] = n_entries;
         o[5] = last_cell_start;
         o
+    }
+
+    #[test]
+    fn a_u8_lat_lon_grid_reads_bytes() {
+        // kind latlon, dtype u8, 2 channels, width 3, height 1.
+        let head = [1, 3, 2, 0, 3, 0, 0, 0, 1, 0, 0, 0];
+        let grid = read_tfgrid(&frame(b"TFGRID01", &head, &[1, 2, 3, 4, 255, 0])).unwrap();
+        assert_eq!(grid.dtype, DType::U8);
+        assert_eq!(grid.texel_u8(0, 0, 1, 1), 4);
+        assert_eq!(grid.texel_u8(0, 0, 2, 0), 255);
+        assert_eq!(grid.texel_f32(0, 0, 0, 1), 2.0);
+        // Too short a payload for 3 × 1 × 2 bytes.
+        assert!(read_tfgrid(&frame(b"TFGRID01", &head, &[1, 2, 3])).is_err());
     }
 
     #[test]

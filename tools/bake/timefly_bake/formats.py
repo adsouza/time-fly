@@ -21,7 +21,12 @@ import zstandard
 from timefly_bake.log import traced
 
 _KINDS = {"cube": 0, "latlon": 1}
-_DTYPES = {np.dtype("<f2"): (0, "f16"), np.dtype("<u2"): (1, "u16"), np.dtype("<f4"): (2, "f32")}
+_DTYPES = {
+    np.dtype("<f2"): (0, "f16"),
+    np.dtype("<u2"): (1, "u16"),
+    np.dtype("<f4"): (2, "f32"),
+    np.dtype("u1"): (3, "u8"),
+}
 _ENTRY = np.dtype([("plate_index", "<u4"), ("younger", "<f8"), ("older", "<f8")])
 _ZSTD_LEVEL = 19
 
@@ -47,7 +52,9 @@ def encode_tfgrid(kind: str, data: np.ndarray) -> bytes:
         raise ValueError(f"unknown grid kind {kind!r}")
     dt = np.dtype(data.dtype).newbyteorder("<")
     if dt not in _DTYPES:
-        raise ValueError(f"unsupported dtype {data.dtype}; use float16, uint16 or float32")
+        raise ValueError(
+            f"unsupported dtype {data.dtype}; use float16, uint16, float32 or uint8"
+        )
     if kind == "cube":
         if data.ndim != 4 or data.shape[0] != 6 or data.shape[1] != data.shape[2]:
             raise ValueError(f"cube data must have shape (6, n, n, c), got {data.shape}")

@@ -308,10 +308,10 @@ fn grid_head(kind: u8, dtype: u8, channels: u8, w: u32, h: u32) -> Vec<u8> {
 
 /// Grid parameters: kind, dtype, channels, width, height, and enough random bytes for the payload.
 fn grid_case() -> impl Strategy<Value = (u8, u8, u8, u32, u32, Vec<u8>)> {
-    (0u8..2, 0u8..3, 1u8..5, 1u32..6, 1u32..6).prop_flat_map(|(kind, dtype, ch, w, h)| {
+    (0u8..2, 0u8..4, 1u8..5, 1u32..6, 1u32..6).prop_flat_map(|(kind, dtype, ch, w, h)| {
         let h = if kind == 0 { w } else { h };
         let faces = if kind == 0 { 6 } else { 1 };
-        let size = if dtype == 2 { 4 } else { 2 };
+        let size = [2, 2, 4, 1][dtype as usize];
         let len = faces * (w * h) as usize * usize::from(ch) * size;
         prop::collection::vec(any::<u8>(), len).prop_map(move |data| (kind, dtype, ch, w, h, data))
     })
@@ -335,7 +335,10 @@ proptest! {
     fn tfgrid_round_trips((kind, dtype, ch, w, h, data) in grid_case(), probe in any::<u64>()) {
         let g = read_tfgrid(&frame(b"TFGRID01", &grid_head(kind, dtype, ch, w, h), &data)).unwrap();
         prop_assert_eq!(g.kind, if kind == 0 { GridKind::Cube } else { GridKind::LatLon });
-        prop_assert_eq!(g.dtype, [DType::F16, DType::U16, DType::F32][dtype as usize]);
+        prop_assert_eq!(
+            g.dtype,
+            [DType::F16, DType::U16, DType::F32, DType::U8][dtype as usize]
+        );
         prop_assert_eq!((g.channels, g.width, g.height), (ch, w, h));
         prop_assert_eq!(&g.data, &data);
         let faces = if kind == 0 { 6 } else { 1 };
@@ -352,6 +355,10 @@ proptest! {
                     let b = &data[at * 4..at * 4 + 4];
                     let want = f32::from_le_bytes([b[0], b[1], b[2], b[3]]);
                     prop_assert_eq!(g.texel_f32(f, row, col, c).to_bits(), want.to_bits());
+                }
+                DType::U8 => {
+                    prop_assert_eq!(g.texel_u8(f, row, col, c), data[at]);
+                    prop_assert_eq!(g.texel_f32(f, row, col, c), f32::from(data[at]));
                 }
                 DType::U16 | DType::F16 => {
                     let word = u16::from_le_bytes([data[at * 2], data[at * 2 + 1]]);

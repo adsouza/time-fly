@@ -1,0 +1,152 @@
+{
+  "about": "M5 D6 arrival table: when people first lived on each landmass. Outlines are coarse lat/lon rings drawn by hand around the landmasses (edges straight in latitude and longitude; `timefly-bake arrival` densifies them into data/culture/human_arrival.json). Landmasses never overlap; a place in none is unknown. Ages are game years (years before 2026 CE). Owner-reviewed at the M5 playtest.",
+  "landmasses": [
+    {
+      "id": "africa",
+      "name": "Africa",
+      "age_years": 315000,
+      "year_text": "about 315,000 years ago",
+      "evidence": "Jebel Irhoud, Morocco: the oldest Homo sapiens fossils",
+      "source": "Hublin et al. 2017, Nature 546, 289-292",
+      "polygons": [
+        [[37.5, -20], [37.5, 11], [33.5, 12], [33.5, 32.3], [29.9, 32.6], [12.6, 43.4], [12.0, 52], [-11, 41.5], [-26, 40], [-36, 30], [-36, 12], [-5, 5], [5, -28], [20, -28]]
+      ]
+    },
+    {
+      "id": "eurasia",
+      "name": "Eurasia, Sunda and Wallacea",
+      "age_years": 1800000,
+      "year_text": "about 1.8 million years ago",
+      "evidence": "Dmanisi, Georgia: the oldest hominins outside Africa (Homo erectus reached Java and Flores, and archaic hominins Luzon and Sulawesi, long before modern humans)",
+      "source": "Lordkipanidze et al. 2013, Science 342, 326-331",
+      "polygons": [
+        [[37.5, -20], [50, -12], [62, -4], [72, 10], [72, 60], [8, 60], [12.0, 52], [12.6, 43.4], [29.9, 32.6], [33.5, 32.3], [33.5, 12], [37.5, 11]],
+        [[80, 60], [80, 110], [-11, 110], [-11, 105], [4, 85], [4, 75], [8, 60]],
+        [[80, 110], [80, 150], [73, 180], [66, -169.5], [60, -178], [53, 168], [50, 160], [45.8, 143], [45.8, 140], [40, 134], [34.8, 129], [25.5, 122.5], [24, 122.6], [20, 123], [10, 127.5], [5, 127], [3, 129.5], [-12, 129.5], [-11, 110]]
+      ]
+    },
+    {
+      "id": "japan",
+      "name": "Japan",
+      "age_years": 38076,
+      "year_text": "about 38,000 years ago",
+      "evidence": "the oldest Upper Palaeolithic sites of the Japanese archipelago",
+      "source": "Izuho and Kaifu 2015, in Emergence and Diversity of Modern Human Behavior in Paleolithic Asia",
+      "polygons": [
+        [[45.8, 140], [45.8, 146.5], [42, 146.5], [35, 142], [31, 133], [24, 125.5], [24, 122.6], [25.5, 122.5], [34.8, 129], [40, 134]]
+      ]
+    },
+    {
+      "id": "sahul",
+      "name": "Sahul (Australia and New Guinea)",
+      "age_years": 50025,
+      "year_text": "about 48,000 BCE",
+      "evidence": "the earliest secure occupation of Sahul, as the chronology's First Australians (the Bismarcks and Solomons, drawn in here, were reached later, by about 40,000 and 29,000 years ago)",
+      "source": "O'Connell et al. 2018, PNAS 115, 8482-8490",
+      "polygons": [
+        [[-12, 129.5], [3, 129.5], [3, 135], [0, 145], [-1, 155], [-5, 160], [-12, 163], [-25, 156], [-45, 150], [-45, 115], [-36, 110], [-11, 110]]
+      ]
+    },
+    {
+      "id": "americas",
+      "name": "The Americas",
+      "age_years": 23025,
+      "year_text": "about 21,000 BCE",
+      "evidence": "the White Sands footprints, New Mexico, as the chronology's Paleo-Americans",
+      "source": "Bennett et al. 2021, Science 373, 1528-1531",
+      "polygons": [
+        [[73, 180], [84, -130], [84, -75], [78, -72], [70, -60], [60, -58], [47, -50], [30, -60], [15, -56], [12, -60], [12, -70], [8, -77.3], [5, -95], [20, -120], [35, -135], [50, -140], [49, -165], [50, 175], [50, 160], [53, 168], [60, -178], [66, -169.5]],
+        [[5, -95], [8, -77.3], [12, -70], [12, -60], [15, -56], [5, -30], [-10, -30], [-35, -50], [-56, -62], [-57, -70], [-50, -78], [-20, -76], [-5, -83]]
+      ]
+    },
+    {
+      "id": "greenland",
+      "name": "Greenland",
+      "age_years": 4525,
+      "year_text": "about 2500 BCE",
+      "evidence": "the first Paleo-Inuit (Independence I and Saqqaq), as the chronology's arctic Paleo-Inuit",
+      "source": "Grønnow 2017, The Frozen Saqqaq Sites of Disko Bay, West Greenland",
+      "polygons": [
+        [[60, -58], [70, -60], [78, -72], [84, -75], [84, -10], [75, -15], [70, -20], [66, -32], [59, -43]]
+      ]
+    },
+    {
+      "id": "iceland",
+      "name": "Iceland",
+      "age_years": 1152,
+      "year_text": "874 CE",
+      "evidence": "the Norse settlement (Landnám), dated by the Landnám tephra layer of about 877 CE",
+      "source": "Landnámabók (874 CE); the Landnám tephra layer dates the first farms to the 870s",
+      "polygons": [
+        [[67, -25], [67, -13], [63, -13], [63, -25]]
+      ]
+    },
+    {
+      "id": "madagascar",
+      "name": "Madagascar and the Comoros",
+      "age_years": 1526,
+      "year_text": "about 500 CE",
+      "evidence": "settled villages, as the chronology's Madagascar settlement",
+      "source": "Dewar and Wright 1993, Journal of World Prehistory 7, 417-466",
+      "polygons": [
+        [[-11.2, 42.5], [-11.2, 51], [-26, 51], [-26, 42.5]]
+      ]
+    },
+    {
+      "id": "remote-oceania",
+      "name": "Remote Oceania (the Marianas and the Lapita islands)",
+      "age_years": 3525,
+      "year_text": "about 1500 BCE",
+      "evidence": "the Marianas by about 1500 BCE, then Lapita settlers from Vanuatu and New Caledonia to Fiji, Tonga and Samoa",
+      "source": "Kirch 2017, On the Road of the Winds (2nd ed.), for the Marianas and Lapita dates",
+      "polygons": [
+        [[-12, 163.2], [-8, 165], [-8, -168], [-16, -168], [-24, -174], [-24, 163]],
+        [[21, 144], [21, 147], [12, 147], [12, 144]]
+      ]
+    },
+    {
+      "id": "east-polynesia",
+      "name": "East Polynesia",
+      "age_years": 1001,
+      "year_text": "about 1025 CE",
+      "evidence": "the first settlement of East Polynesia, in the Society Islands, about 1025-1120 CE; the rest followed by about 1190-1290 CE",
+      "source": "Wilmshurst et al. 2011, PNAS 108, 1815-1820",
+      "polygons": [
+        [[-7, -166], [-7, -137], [-20, -123], [-28, -126], [-28, -166]]
+      ]
+    },
+    {
+      "id": "hawaii",
+      "name": "Hawaii",
+      "age_years": 826,
+      "year_text": "about 1200 CE",
+      "evidence": "the remote corners of East Polynesia, settled about 1190-1290 CE",
+      "source": "Wilmshurst et al. 2011, PNAS 108, 1815-1820",
+      "polygons": [
+        [[23, -161], [23, -154], [18, -154], [18, -161]]
+      ]
+    },
+    {
+      "id": "rapa-nui",
+      "name": "Rapa Nui",
+      "age_years": 826,
+      "year_text": "about 1200 CE",
+      "evidence": "the remote corners of East Polynesia, settled about 1190-1290 CE",
+      "source": "Wilmshurst et al. 2011, PNAS 108, 1815-1820",
+      "polygons": [
+        [[-26.5, -110], [-26.5, -108.8], [-27.6, -108.8], [-27.6, -110]]
+      ]
+    },
+    {
+      "id": "new-zealand",
+      "name": "New Zealand",
+      "age_years": 746,
+      "year_text": "about 1280 CE",
+      "evidence": "the first Polynesian settlement",
+      "source": "Wilmshurst et al. 2008, PNAS 105, 7676-7680",
+      "polygons": [
+        [[-34, 166], [-34, 179], [-48, 179], [-48, 166]]
+      ]
+    }
+  ]
+}

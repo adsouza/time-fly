@@ -1,0 +1,209 @@
+import itertools
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from timefly_bake import formats, landuse
+from timefly_bake.landuse import ArrivalError, HydeError
+
+ROOT = Path(__file__).resolve().parents[3]
+OUTLINES = ROOT / "data" / "culture" / "human_arrival_outlines.json"
+SHIPPED = ROOT / "data" / "culture" / "human_arrival.json"
+
+
+# --- steps -------------------------------------------------------------------------------------
+
+
+def test_the_step_list_is_exactly_d6s():
+    bce = [f"{y}BC" for y in (10000, 9000, 8000, 7000, 6000, 5000, 4000, 3000, 2000, 1000)]
+    ce = ["0AD"] + [f"{y}AD" for y in range(100, 1800, 100)]
+    assert landuse.STEPS == bce + ce + ["1800AD", "1900AD", "1950AD", "2000AD", "2023AD"]
+    ages = [landuse.step_age_years(s) for s in landuse.STEPS]
+    assert ages == sorted(ages, reverse=True), "oldest first"
+    assert landuse.step_age_years("10000BC") == 12025.0
+    assert landuse.step_age_years("0AD") == 2026.0
+    assert landuse.step_age_years("1700AD") == 326.0
+    assert landuse.step_age_years("2023AD") == 3.0
+    with pytest.raises(ValueError):
+        landuse.step_age_years("2023")
+
+
+# --- HYDE grids --------------------------------------------------------------------------------
+
+
+def _esri(a: np.ndarray, nodata=-9999.0) -> str:
+    rows, cols = a.shape
+    head = (
+        f"ncols {cols}\nnrows {rows}\nxllcorner -180\nyllcorner -90\n"
+        f"cellsize {360 / cols}\nNODATA_value {nodata}\n"
+    )
+    body = "\n".join(" ".join(f"{v:g}" for v in row) for row in a)
+    return head + body + "\n"
+
+
+def test_esri_grids_parse_with_missing_values_as_nan():
+    a = np.array([[1.0, -9999.0], [3.5, 0.0]])
+    header, data = landuse.parse_esri_ascii(_esri(a))
+    assert header["ncols"] == 2 and header["nrows"] == 2
+    assert np.isnan(data[0, 1]) and data[1, 0] == 3.5 and data[1, 1] == 0.0
+    with pytest.raises(HydeError):
+        landuse.parse_esri_ascii("ncols 2\nnrows 2\nxllcorner 0\nyllcorner 0\ncellsize 1\n1 2 3\n")
+    with pytest.raises(HydeError):
+        landuse.parse_esri_ascii("ncols 1\nnrows 1\n1\n")
+
+
+def _fixture():
+    """Four 3 × 3 blocks: farmed land, ocean, missing values and a coast half land."""
+    land = np.full((6, 6), 10.0)
+    land[0:3, 3:6] = 0.0  # ocean block
+    land[3:6, 3:6] = [[10, 10, 0], [10, 0, 0], [0, 0, 0]]  # coast: 30 km² of land
+    popd = np.full((6, 6), 99.0)
+    popd[3:6, 0:3] = np.nan  # missing block
+    popd[3, 3], popd[3, 4], popd[4, 3] = 9.0, 9.0, 9.0
+    crop = np.full((6, 6), 5.0)  # half of each 10 km² cell
+    crop[3:6, 0:3] = np.nan
+    graz = np.full((6, 6), 2.5)
+    graz[3:6, 0:3] = np.nan
+    built = np.zeros((6, 6))
+    built[0, 0] = 9.0
+    built[3:6, 0:3] = np.nan
+    return {"popd": popd, "cropland": crop, "grazing": graz, "built": built}, land
+
+
+def test_units_convert_to_density_and_shares():
+    grids, land = _fixture()
+    out = landuse.encode_step(grids, land, 3)
+    assert out.shape == (2, 2, 4) and out.dtype == np.uint8
+    farmed = out[0, 0]
+    assert farmed[0] == round(np.log10(100.0) * landuse.DENSITY_SCALE)
+    assert landuse.decode_density(int(farmed[0])) == pytest.approx(99.0, rel=0.03)
+    assert farmed[1] == 127  # half cropland
+    assert farmed[2] == round(0.25 * 254)
+    assert farmed[3] == round(9.0 / 90.0 * 254)
+    coast = out[1, 1]
+    assert coast[0] == round(np.log10(10.0) * landuse.DENSITY_SCALE)
+    assert coast[1] == 127, "values on cells without land are ignored"
+
+
+def test_missing_values_and_ocean_are_unknown_never_zero():
+    grids, land = _fixture()
+    out = landuse.encode_step(grids, land, 3)
+    assert (out[0, 1] == 255).all(), "ocean"
+    assert (out[1, 0] == 255).all(), "HYDE's missing value"
+    assert landuse.decode_density(255) is None
+    assert landuse.decode_density(0) == 0.0
+
+
+def _write_hyde(folder: Path, labels):
+    grids, land = _fixture()
+    for label in labels:
+        for name, pattern in landuse.HYDE_FILES.items():
+            (folder / pattern.format(label=label)).write_text(_esri(grids[name]))
+    (folder / landuse.HYDE_LAND_AREA).write_text(_esri(land))
+
+
+def test_output_files_are_byte_identical_across_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(landuse, "HYDE_CELLS_PER_DEG", 12)
+    monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
+    hyde = tmp_path / "hyde"
+    hyde.mkdir()
+    _write_hyde(hyde, ["1000BC", "2000AD"])
+    a = landuse.bake_landuse(hyde, tmp_path / "a", ["1000BC", "2000AD"])
+    b = landuse.bake_landuse(hyde, tmp_path / "b", ["1000BC", "2000AD"])
+    assert a == b
+    for step in a["steps"]:
+        assert (tmp_path / "a" / step["file"]).read_bytes() == (
+            tmp_path / "b" / step["file"]
+        ).read_bytes()
+    assert [s["age_years"] for s in a["steps"]] == [3025.0, 26.0]
+    _, data = formats.read_tfgrid(tmp_path / "a" / "l1000BC.tfgrid")
+    assert data.dtype == np.uint8 and data.shape == (2, 2, 4)
+    manifest = json.loads((tmp_path / "a" / "manifest.json").read_text())
+    assert manifest["channels"] == ["density", "cropland", "grazing", "built"]
+
+
+def test_a_missing_hyde_file_is_an_error(tmp_path):
+    with pytest.raises(HydeError, match="missing HYDE file"):
+        landuse.bake_landuse(tmp_path, tmp_path / "out", ["0AD"])
+
+
+# --- the arrival table -------------------------------------------------------------------------
+
+
+def _outlines():
+    return json.loads(OUTLINES.read_text())
+
+
+def test_the_shipped_arrival_table_is_baked_from_the_outlines():
+    assert SHIPPED.read_text() == landuse.dump_arrival(landuse.bake_arrival(_outlines()))
+
+
+def test_the_arrival_table_validates_and_cites_every_age():
+    table = json.loads(SHIPPED.read_text())
+    landuse.validate_arrival(table)
+    for m in table["landmasses"]:
+        assert m["source"].strip() and m["age_years"] > 0
+        for ring in m["polygons"]:
+            assert len(ring) >= 3 and ring[0] != ring[-1], "open rings"
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon", "want"),
+    [
+        (30.0, 31.2, "africa"),
+        (27.33, 68.14, "eurasia"),
+        (35.7, 139.7, "japan"),
+        (-33.9, 151.2, "sahul"),
+        (40.7, -74.0, "americas"),
+        (-12.05, -77.04, "americas"),
+        (64.1, -21.9, "iceland"),
+        (-36.85, 174.76, "new-zealand"),
+        (21.3, -157.9, "hawaii"),
+        (-17.6, -149.4, "east-polynesia"),
+        (-18.1, 178.4, "remote-oceania"),
+        (-18.9, 47.5, "madagascar"),
+        (71.2, -179.5, "eurasia"),
+        (64.5, -165.4, "americas"),
+    ],
+)
+def test_places_fall_in_their_landmass(lat, lon, want):
+    assert landuse.containing(json.loads(SHIPPED.read_text()), lat, lon) == [want]
+
+
+def test_open_ocean_and_antarctica_are_in_no_landmass():
+    table = json.loads(SHIPPED.read_text())
+    for lat, lon in [(-45.0, -20.0), (0.0, -140.0), (-80.0, 0.0), (35.0, -40.0)]:
+        assert landuse.containing(table, lat, lon) == []
+
+
+def test_bad_tables_are_refused():
+    good = _outlines()
+
+    def bad(change):
+        t = json.loads(json.dumps(good))
+        change(t)
+        with pytest.raises(ArrivalError):
+            landuse.bake_arrival(t)
+
+    bad(lambda t: t["landmasses"][1].update(id="africa"))
+    bad(lambda t: t["landmasses"][0].update(source=""))
+    bad(lambda t: t["landmasses"][0].update(age_years=0))
+    bad(lambda t: t["landmasses"][0]["polygons"].append([[0, 0], [1, 1]]))
+    # A box straddling Africa and Eurasia overlaps both.
+    bad(lambda t: t["landmasses"][-1]["polygons"].append([[35, 25], [35, 40], [25, 40], [25, 25]]))
+    # Wider than a hemisphere: a band all the way round the equator.
+    bad(
+        lambda t: t["landmasses"][-1]["polygons"].append(
+            [[5, 0], [5, 120], [5, -120], [-5, -120], [-5, 120], [-5, 0]]
+        )
+    )
+
+
+def test_densify_takes_the_short_way_across_the_antimeridian():
+    ring = landuse.densify([(50.0, 170.0), (50.0, -170.0), (40.0, -170.0), (40.0, 170.0)])
+    lons = [p[1] for p in ring]
+    assert all(abs(lon) >= 169.99 for lon in lons), lons
+    steps = [abs(a[1] - b[1]) for a, b in itertools.pairwise(ring)]
+    assert max(min(d, 360.0 - d) for d in steps) <= 2.0 + 1e-9
