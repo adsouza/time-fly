@@ -21,7 +21,9 @@ is elevation in metres and channel 1 the Koppen code, both float16.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -36,6 +38,8 @@ OVERVIEW_FACTOR = 5  # 60 arc-second nodes per overview step: 5 arc-minutes
 OVERVIEW_ROWS = 180 * PER_DEG // OVERVIEW_FACTOR + 1
 OVERVIEW_COLS = 360 * PER_DEG // OVERVIEW_FACTOR + 1
 _OVERVIEW_CHUNK = 64  # overview rows per chunk
+# Threads for the chunked transforms; numpy releases the GIL in the array operations they use.
+WORKERS = os.cpu_count() or 1
 
 
 @traced
@@ -75,7 +79,12 @@ def split_tiles(
 @traced
 def mode_resample(codes: np.ndarray, factor: int) -> np.ndarray:
     """Most frequent non-zero code in each ``factor`` x ``factor`` block of ``codes`` (0 means
-    no data). A block of only zeros gives 0; equal counts go to the smaller code."""
+    no data). A block of only zeros gives 0; equal counts go to the smaller code.
+
+    Row chunks run on :data:`WORKERS` threads. Each chunk either counts every class over the
+    block (cost grows with the number of classes) or, for ``uint8`` codes with fewer cells per
+    block than classes, compares each cell with the others in its block; both give the same
+    answer."""
     codes = np.asarray(codes)
     h, w = codes.shape
     if factor < 1 or h % factor or w % factor:
@@ -84,18 +93,54 @@ def mode_resample(codes: np.ndarray, factor: int) -> np.ndarray:
     out = np.zeros((h // factor, w // factor), dtype=codes.dtype)
     if not classes:
         return out
+    pairwise = codes.dtype == np.uint8 and factor * factor < len(classes)
     step = max(1, _CHUNK_ROWS // factor) * factor
-    for r0 in range(0, h, step):
+
+    def chunk(r0: int) -> None:
         block = codes[r0 : r0 + step].reshape(-1, factor, w // factor, factor)
-        best = np.zeros(block.shape[:3:2], dtype=np.int32)
-        pick = np.zeros(block.shape[:3:2], dtype=codes.dtype)
-        for c in classes:
-            count = (block == c).sum(axis=(1, 3), dtype=np.int32)
-            better = count > best  # strict: ascending classes keep the smaller code on a tie
-            best = np.where(better, count, best)
-            pick = np.where(better, np.asarray(c, dtype=codes.dtype), pick)
+        pick = _block_mode_pairwise(block) if pairwise else _block_mode_by_class(block, classes)
         out[r0 // factor : (r0 + step) // factor] = pick
+
+    starts = range(0, h, step)
+    if WORKERS > 1 and len(starts) > 1:
+        with ThreadPoolExecutor(min(WORKERS, len(starts))) as pool:
+            list(pool.map(chunk, starts))
+    else:
+        for r0 in starts:
+            chunk(r0)
     return out
+
+
+def _block_mode_by_class(block: np.ndarray, classes: list[int]) -> np.ndarray:
+    """:func:`mode_resample` of ``block`` (``rows, f, cols, f``) by counting each class."""
+    best = np.zeros(block.shape[:3:2], dtype=np.int32)
+    pick = np.zeros(block.shape[:3:2], dtype=block.dtype)
+    for c in classes:
+        count = (block == c).sum(axis=(1, 3), dtype=np.int32)
+        better = count > best  # strict: ascending classes keep the smaller code on a tie
+        best = np.where(better, count, best)
+        pick = np.where(better, np.asarray(c, dtype=block.dtype), pick)
+    return pick
+
+
+def _block_mode_pairwise(block: np.ndarray) -> np.ndarray:
+    """:func:`mode_resample` of a ``uint8`` ``block`` (``rows, f, cols, f``) by counting, for
+    each cell, the cells in its block that equal it. The winner maximises
+    ``count * 256 + (255 - code)``: the highest count, then the smaller code. Zero cells score
+    nothing, so a block with no non-zero cell keeps 0."""
+    rows, f, cols, _ = block.shape
+    cells = block.transpose(0, 2, 1, 3).reshape(rows, cols, f * f)
+    best = np.zeros((rows, cols), dtype=np.int32)
+    count = np.empty((rows, cols), dtype=np.int32)
+    for k in range(f * f):
+        code = cells[..., k]
+        count.fill(0)
+        for j in range(f * f):
+            count += cells[..., j] == code
+        score = count * 256 + (255 - code.astype(np.int32))
+        score[code == 0] = 0
+        np.maximum(best, score, out=best)
+    return (255 - (best & 255)).astype(np.uint8) * (best > 0)
 
 
 @traced
