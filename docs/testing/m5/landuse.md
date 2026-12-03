@@ -86,7 +86,10 @@ The land-use field now shows: the terrain paint lays out fields, and the trees k
   no farmed strip; the wild strips keep `(1 − clearing) / (1 − farmed)` of their density, so over
   many strips the plants still keep `1 − clearing` (`trees_stay_off_farmed_parcels`,
   `cleared_land_has_fewer_trees`). The painted forest follows them: none on a farmed strip, and
-  on a wild one enough to match, thinning over its last 12 m.
+  on a wild one enough to match. Where a wild strip meets a farmed one, the wood stops at a
+  ragged line about 12 m (0 to 24 m) inside it, wandering every 30 m or so, with grass out to
+  the field; between two wild strips it runs on unbroken. (A wood that thinned to bare soil
+  over its last 12 m showed a dark rim like a ditch.)
 - **Unknown land use** (no HYDE value, a step not loaded, before 10,000 BCE) changes nothing,
   in the paint as in the plants.
 
