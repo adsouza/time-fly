@@ -171,7 +171,7 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 - **Discrete LOD** per kit piece through `VisibilityRange` with dithered transitions.
 - **Distant blocks:** each is merged into one simplified mesh on a background task, coloured with vertex colours or a small shared palette rather than baked atlases *(call)*, and swapped in with `VisibilityRange`, so a distant block costs one draw.
 - **Interiors:** chosen buildings have interiors that stay hidden until the creature approaches a **window or door opening**, revealed through portal or line-of-sight checks.
-- **Landmarks** (e.g. a ziggurat, a pyramid) can be hand-made glTF assets with offline `meshoptimizer` LODs.
+- **Landmarks** (e.g. a ziggurat, a pyramid) can be hand-made glTF assets with offline `meshoptimizer` LODs. Large landmarks outside chosen sites are features of natural worlds (§12.3).
 
 ### 7.5 Water surface
 
@@ -191,6 +191,10 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 - Carried over from the draft: Beer–Lambert depth absorption and animated caustics on terrain, voxels and buildings below the water surface.
 - When the camera is underwater, switch to dense underwater fog, colour grading and drifting particles.
 
+### 7.7 Volcanoes
+
+Present-day terrain at 60″ shaves volcano summits, loses craters and small calderas, and keeps today's shape in every recent era. A cited volcano table (about 50 well-known volcanoes) drives an edifice stamp in the region generator that restores each summit's height, form and crater, and dated era states that switch shapes at collapses and births (Mount Mazama to Crater Lake, Krakatoa in 1883, Parícutin from 1943, Mount St. Helens in 1980). Active volcanoes show plumes and lava lakes at the stops where the record has them, and major eruptions get captions. Its own milestone, after M5 and before M6 *(owner, 2026-12-03; builder's call on the placement)*; scope and list in `docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md`.
+
 ## 8. World generator and data pipeline
 
 ### 8.1 Data sources (candidates; the builder verifies licences and fitness)
@@ -206,6 +210,9 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 | Past human land use and **population density**, ~10 ka to present | HYDE 3.x (cropland, pasture, population) |
 | Watercraft by region and era | A hand-authored **maritime presence table** (waters, era range, vessel types) compiled from the literature and cross-checked with the CSV (builder compiles; owner reviews) |
 | Human presence before ~10 ka | A coarse hand-authored map of known human range per era, from the archaeological literature (builder compiles) |
+| Volcanoes: positions, heights, forms, eruptions | Smithsonian Global Volcanism Program, *Volcanoes of the World*, plus a cited paper per dated shape change (§7.7) |
+| Reservoirs and dams, with dates | GRanD (Global Reservoir and Dam database) (§12.3) |
+| Long landmark paths (the Great Wall) | OpenStreetMap (ODbL), if its terms fit the release (§12.3) |
 
 Licences: free distribution allows non-commercial-only terms. Every attribution requirement goes on the credits screen.
 
@@ -299,6 +306,10 @@ Watercraft appear on rivers, lakes, coasts and seas **only where and when the hi
 - **Models:** generated **parametric vessel kits** (hull form, length, sail rig, oars, colours) per vessel type, plus CC0 meshes where they fit, with discrete LODs and the usual batching.
 - **Creature:** ships get simple kinematic colliders only near the creature, so it flies around masts and sails, never through them.
 
+### 12.3 Landmarks
+
+Large human-made features stand in natural worlds at the stops where they stood: the pyramids of Giza and the Sphinx, the Great Wall of China, Stonehenge, the Easter Island moai, Mount Rushmore, the Leshan and Bamiyan Buddhas, and major dams with their reservoirs (Hoover, Aswan, Three Gorges) *(owner, 2026-12-03)*. The owner then added the builder's full candidate list: 53 more monuments, statues, earthworks and geoglyphs, canals, dams, reclaimed land, bridges and towers *(owner, 2026-12-03)*. Like settlements, they are features of the region's close-up detail, not street worlds. A cited landmark table gives each one's location and dated stages (built, altered, ruined, destroyed, moved, restored), so the Bamiyan Buddhas are gone today and the moai lie toppled in 1926. Every large reservoir (GRanD, over about 100 km²) becomes a lake from its filling date *(owner, 2026-12-03)*. There are no new stops after 1926, so anything built since shows at the present only *(owner, 2026-12-03)*. Sculpted figures use openly licensed scans where they exist *(owner, 2026-12-03)*. Part of M6; scope, dates, the full list and rulings in `docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md`.
+
 ## 13. Sound
 
 - Ambient soundscapes by biome and era (wind, water, insects, birds, city murmur), mixed according to altitude and the creature's surroundings.
@@ -330,7 +341,8 @@ are best effort and can open the web app regardless of browser identity.
    - Open: the Amazon canopy at 20–100 m runs at 0.70–0.90 render scale on the M4 to hold 16.67 ms (0.80–0.85 at 40 m and 100 m in Task 14's re-measure; offscreen, display-paced; the prepass's fixed 0.4–1.0 ms at sparse sites is the executor's ruling R13c-3, awaiting the owner); the Sonoran dunes stay over budget at full noise; the native hop-memory gate and the journey memory cycles are judged on the owner's shown-window bench (ruling R13c-5, with a fallback of dropping the prepass's depth copy); the Chrome WebGPU run and the owner's visual pass (`docs/testing/m4/manual-checks.md`) are the owner's.
    - Tree pop-in was fixed in #29. The final Chrome low-flight run checks tree placement on the web tier.
 5. **Captions, settlements and ships:** CSV import, captions, extra snapshots. Then generated settlements in the region's close-up detail, starting with one vernacular kit. Then ships, starting with one vessel type on one stretch of water. One milestone in four phases *(owner, 2026-12-02)*: chronology, stops and captions; land use and the Indus slice; settlements worldwide; maritime coverage ([M5 plan](../plans/2026-12-02-milestone-5.md)).
-6. **First street site:** one kit, distant blocks, interiors. Then more sites.
+   - Then **volcanoes**, a milestone of its own before M6 *(owner, 2026-12-03)*: a cited volcano table, an edifice stamp with dated era states, plumes, lava lakes and eruption captions (§7.7). It comes right after M5, before underwater and the voxel tier *(builder's call)*, and can start during M5's Phases C and D.
+6. **Chosen sites and landmarks:** the first street site (one kit, distant blocks, interiors), then more sites. Large landmarks in natural worlds, with dated stages, and dams with their reservoirs (§12.3) *(owner, 2026-12-03)*.
 7. **Sound and polish.**
 
 ## 15. Verification (each milestone)
