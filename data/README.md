@@ -16,12 +16,13 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Today's major river courses (rivers, recent eras) | Natural Earth 1:10m rivers + lake centerlines 5.1.2; see [Today's river courses](#todays-river-courses-natural-earth) | Public domain | Rivers and lakes Task 11b (`timefly_bake.rivers_today`) |
 | Ridged steps into today's courses (rivers, recent eras) | Derived from the region tiles (ETOPO 2022 60″) and the river courses above; see [Ridged steps](#ridged-steps-into-todays-courses) | NOAA NCEI public data; cite doi:10.25921/fd45-gt74 | Rivers and lakes Task 11g (`timefly --bake-ridged-steps`) |
 | Cultural chronology | `data/culture/civilizations.csv`, the owner's hand-made sheet; corrections and flagged dates in [`culture/CORRECTIONS.md`](culture/CORRECTIONS.md) | The owner's own compilation; no separate licence (owner, 2026-12-02) | Milestone 5 import |
+| Culture regions (captions, attribution) | Natural Earth 1:50m admin-0 countries and admin-1 provinces 5.1.2, selected per `culture/region_outlines.json`; see [Culture regions](#culture-regions-natural-earth) | Public domain | Milestone 5 Task 3 (`timefly_bake.regions`) |
 
 ## Pinned downloads (`data/sources.json`)
 
 `data/sources.json` lists every raw file the bake reads, with its URL, path under `data/raw/`,
 SHA-256, size in bytes and licence: the PaleoDEM archive, the two plate-model archives, the 27
-ICE-6G_C slices, the sea-level file, ETOPO 2022, the Köppen-Geiger archive, the Natural Earth lakes, rivers and land polygons (36 files). The URLs and checksums are
+ICE-6G_C slices, the sea-level file, ETOPO 2022, the Köppen-Geiger archive, the Natural Earth lakes, rivers, land polygons and 1:50m country and province borders (38 files). The URLs and checksums are
 the ones in the tables below (`tools/bake/tests/test_fetch.py` checks that they agree). The
 PaleoDEM report PDF is reference reading for the age table, not a bake input, so it is not
 listed and CI never downloads it.
@@ -456,6 +457,32 @@ the continental pass burns each course into its routing: the running minimum of 
 elevations along it, less 10 m (`TODAY_RIVER_BURN_M`), never below sea level on land. The river
 graph's bed there is the running minimum itself. Without it the lattice's routes across flat
 plains leave the real courses: the lower Indus ran about 90 km east of Sehwan.
+
+## Culture regions: Natural Earth
+
+| File | Size (bytes) | SHA-256 |
+|---|---|---|
+| `data/raw/naturalearth/ne_50m_admin_0_countries.geojson` | 3,083,490 | `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb` |
+| `data/raw/naturalearth/ne_50m_admin_1_states_provinces.geojson` | 2,325,694 | `69a0e06e640b2d505858ae1cb63034e4677f3000b35a98e16312932b98c426b9` |
+
+Natural Earth 1:50m cultural vectors, version 5.1.2, URLs
+`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson`
+and
+`https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_1_states_provinces.geojson`
+(public domain; no permission needed, credit appreciated).
+
+`data/culture/region_outlines.json` is hand-written: for each of the chronology's 26 columns and 8
+smaller caption regions (D3) it lists the countries (`ADM0_A3`) or provinces that make it up, an
+optional latitude and longitude clip box, and why. These are modern borders standing in for
+cultural areas until the owner reviews them.
+
+`cd tools/bake && uv run timefly-bake regions --raw ../../data/raw` (`timefly_bake.regions`)
+takes each part's outer rings, clips them to the box, drops islands under 5,000 km² unless one is
+its country's or province's biggest, then simplifies (Ramer–Douglas–Peucker, 0.15°, or the
+region's `simplify_deg`), splits edges longer than 4° and rounds to 0.01°. It refuses a ring whose
+bounding cap reaches 90° and a table over 160,000 bytes. The committed
+`data/culture/regions.json` has 34 regions, 323 polygons and 9,525 vertices in 145,665 bytes; a
+fresh bake reproduces it byte for byte (`tools/bake/tests/test_regions.py`).
 
 ## Ridged steps into today's courses
 

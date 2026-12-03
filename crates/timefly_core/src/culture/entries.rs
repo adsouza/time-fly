@@ -1,0 +1,203 @@
+//! The chronology's entries (M5 plan, D1 and D2), compiled in from `data/culture/chronology.json`
+//! (baked by `timefly-bake chronology` from the owner's sheet and the reviewed mapping).
+
+use std::sync::OnceLock;
+
+use crate::deep_time::YearsBp;
+
+/// What an entry is, and what it does to attribution (D2).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum EntryKind {
+    /// Starts a span.
+    Civilization,
+    /// A later row naming a civilization whose span is still open: renews it, starts nothing.
+    Phase,
+    /// Ends the span its `ends` names.
+    End,
+    /// Joins the open span's admixtures; ends nothing.
+    Admixture,
+    Event,
+    Technology,
+}
+
+impl EntryKind {
+    fn parse(s: &str) -> Option<EntryKind> {
+        Some(match s {
+            "Civilization" => EntryKind::Civilization,
+            "Phase" => EntryKind::Phase,
+            "End" => EntryKind::End,
+            "Admixture" => EntryKind::Admixture,
+            "Event" => EntryKind::Event,
+            "Technology" => EntryKind::Technology,
+            _ => return None,
+        })
+    }
+}
+
+/// How the sheet wrote the entry's year (D1).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Convention {
+    Bce,
+    Ce,
+    ApproxBp,
+}
+
+/// An entry's index in [`Chronology::entries`].
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct EntryId(pub usize);
+
+/// One row of the chronology (D1's entry fields).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Entry {
+    /// `<region>-<slug(name)>-<convention><year>`.
+    pub id: String,
+    /// The sheet's column.
+    pub region: String,
+    pub name: String,
+    pub kind: EntryKind,
+    pub convention: Convention,
+    /// The year as written, in its convention.
+    pub year: u32,
+    /// The sheet's year cell as written (`18,000`, `850`).
+    pub source_text: String,
+    pub game_age: YearsBp,
+    pub uncertain: bool,
+    /// The region whose outline it captions over: its column's, or a smaller override (D3).
+    pub polygon: String,
+    /// For an `End`: the civilization it ends.
+    pub ends: Option<EntryId>,
+    /// For a `Civilization`: the one it closes in its column (Appendix B).
+    pub replaces: Option<EntryId>,
+}
+
+/// Why a chronology was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ChronologyError {
+    Malformed(String),
+    Unsorted(String),
+    DuplicateId(String),
+    UnknownLink(String),
+    BadLink(String),
+}
+
+/// The validated chronology: entries oldest first, ids unique, and every `ends` and `replaces`
+/// naming an earlier `Civilization` in the same column.
+#[derive(Clone, Debug)]
+pub struct Chronology {
+    entries: Vec<Entry>,
+}
+
+/// A raw entry before its links resolve: `(entry, ends id, replaces id)`.
+pub type PendingEntry = (Entry, Option<String>, Option<String>);
+
+impl Chronology {
+    /// Validates `entries` with their links given as ids (see [`Chronology`]).
+    pub fn new(raw: Vec<PendingEntry>) -> Result<Chronology, ChronologyError> {
+        for pair in raw.windows(2) {
+            if pair[1].0.game_age.0 > pair[0].0.game_age.0 {
+                return Err(ChronologyError::Unsorted(pair[1].0.id.clone()));
+            }
+        }
+        let mut entries: Vec<Entry> = Vec::with_capacity(raw.len());
+        for (mut entry, ends, replaces) in raw {
+            if entries.iter().any(|e| e.id == entry.id) {
+                return Err(ChronologyError::DuplicateId(entry.id));
+            }
+            let link =
+                |target: Option<String>, what: &str| -> Result<Option<EntryId>, ChronologyError> {
+                    let Some(target) = target else {
+                        return Ok(None);
+                    };
+                    let at = entries.iter().position(|e| e.id == target).ok_or_else(|| {
+                        ChronologyError::UnknownLink(format!("{} {what} {target}", entry.id))
+                    })?;
+                    let named = &entries[at];
+                    if named.kind != EntryKind::Civilization || named.region != entry.region {
+                        return Err(ChronologyError::BadLink(format!(
+                            "{} {what} {target}",
+                            entry.id
+                        )));
+                    }
+                    Ok(Some(EntryId(at)))
+                };
+            entry.ends = link(ends, "ends")?;
+            entry.replaces = link(replaces, "replaces")?;
+            let ends_ok = (entry.kind == EntryKind::End) == entry.ends.is_some();
+            let replaces_ok = entry.replaces.is_none() || entry.kind == EntryKind::Civilization;
+            if !ends_ok || !replaces_ok {
+                return Err(ChronologyError::BadLink(entry.id));
+            }
+            entries.push(entry);
+        }
+        Ok(Chronology { entries })
+    }
+
+    /// Parses and validates a `chronology.json` table.
+    pub fn from_json(text: &str) -> Result<Chronology, ChronologyError> {
+        let bad = |what: &str| ChronologyError::Malformed(what.to_string());
+        let value: serde_json::Value =
+            serde_json::from_str(text).map_err(|e| ChronologyError::Malformed(e.to_string()))?;
+        let mut raw: Vec<PendingEntry> = Vec::new();
+        for e in value["entries"].as_array().ok_or_else(|| bad("entries"))? {
+            let text_of = |key: &str| e[key].as_str().map(str::to_string).ok_or_else(|| bad(key));
+            let id = text_of("id")?;
+            let kind =
+                EntryKind::parse(e["kind"].as_str().unwrap_or("")).ok_or_else(|| bad(&id))?;
+            let convention = match e["convention"].as_str() {
+                Some("bce") => Convention::Bce,
+                Some("ce") => Convention::Ce,
+                Some("approx_bp") => Convention::ApproxBp,
+                _ => return Err(bad(&id)),
+            };
+            let year = e["year"]
+                .as_u64()
+                .and_then(|y| u32::try_from(y).ok())
+                .ok_or_else(|| bad(&id))?;
+            let game_age = e["game_age"].as_f64().ok_or_else(|| bad(&id))?;
+            let entry = Entry {
+                region: text_of("region")?,
+                name: text_of("name")?,
+                kind,
+                convention,
+                year,
+                source_text: text_of("source_text")?,
+                game_age: YearsBp(game_age),
+                uncertain: e["uncertain"].as_bool().unwrap_or(false),
+                polygon: text_of("polygon")?,
+                ends: None,
+                replaces: None,
+                id,
+            };
+            raw.push((
+                entry,
+                e["ends"].as_str().map(str::to_string),
+                e["replaces"].as_str().map(str::to_string),
+            ));
+        }
+        Chronology::new(raw)
+    }
+
+    /// The compiled-in chronology, parsed once.
+    pub fn shipped() -> &'static Chronology {
+        static DATA: OnceLock<Chronology> = OnceLock::new();
+        DATA.get_or_init(|| {
+            Chronology::from_json(include_str!("../../../../data/culture/chronology.json"))
+                .expect("the shipped chronology")
+        })
+    }
+
+    /// Every entry, oldest first.
+    pub fn entries(&self) -> &[Entry] {
+        &self.entries
+    }
+
+    /// The entry at `id`.
+    pub fn get(&self, id: EntryId) -> &Entry {
+        &self.entries[id.0]
+    }
+
+    /// The entry with this string id.
+    pub fn find(&self, id: &str) -> Option<EntryId> {
+        self.entries.iter().position(|e| e.id == id).map(EntryId)
+    }
+}

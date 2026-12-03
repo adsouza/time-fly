@@ -1,0 +1,86 @@
+//! Culture in the core (M5 plan, D1–D5; Task 3): the chronology's entries, the regions they
+//! caption over, which culture a place belongs to at an age, and the captions' wording.
+//!
+//! - [`entries`]: [`Chronology`], the validated entries compiled in from
+//!   `data/culture/chronology.json`.
+//! - [`regions`]: [`Regions`], spherical polygons compiled in from `data/culture/regions.json`.
+//! - [`attribution`]: [`culture_at`], the spans and the most recent culture per region.
+//! - Here: [`format_entry_date`] and [`caption_text`], D2's wording.
+
+pub mod attribution;
+pub mod entries;
+pub mod regions;
+
+#[cfg(test)]
+mod tests;
+
+pub use attribution::{Attribution, Span, culture_at, region_culture, span_of};
+pub use entries::{Chronology, ChronologyError, Convention, Entry, EntryId, EntryKind};
+pub use regions::{Region, RegionError, RegionId, Regions, SphericalPolygon};
+
+/// A year with a thousands separator from five digits up, as the sheet writes it (`8000`,
+/// `18,000`).
+fn year_text(year: u32) -> String {
+    if year < 10_000 {
+        return year.to_string();
+    }
+    let digits = year.to_string();
+    let mut out = String::new();
+    for (i, ch) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+/// The entry's date in its source convention (D2): `12,000 BCE`, `850 CE`, `about 45,000 BP`.
+pub fn format_entry_date(entry: &Entry) -> String {
+    let year = year_text(entry.year);
+    match entry.convention {
+        Convention::Bce => format!("{year} BCE"),
+        Convention::Ce => format!("{year} CE"),
+        Convention::ApproxBp => format!("about {year} BP"),
+    }
+}
+
+/// The name with its first letter capitalised (the sheet writes technologies and events in lower
+/// case: `pottery`, `cold snap`).
+fn capitalised(name: &str) -> String {
+    let mut chars = name.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
+/// The entry's caption (D2's table), placed by its polygon's region name:
+///
+/// | Kind | Wording |
+/// |---|---|
+/// | `Civilization` | *Natufians · Levant · began 12,000 BCE* |
+/// | `Phase` | *Assyrians, new phase · Mesopotamia · 911 BCE* |
+/// | `End` | *End of Caral · Andes · 1800 BCE* (the civilization it ends) |
+/// | `Admixture` | *Persians arrive · Egypt · 525 BCE* |
+/// | `Event` | *Unification · Egypt · 3100 BCE* |
+/// | `Technology` | *Pottery · China · by 18,000 BCE* |
+pub fn caption_text(chron: &Chronology, regions: &Regions, entry: &Entry) -> String {
+    let place = regions
+        .id(&entry.polygon)
+        .map_or(entry.polygon.as_str(), |r| regions.get(r).name.as_str());
+    let date = format_entry_date(entry);
+    match entry.kind {
+        EntryKind::Civilization => format!("{} · {place} · began {date}", entry.name),
+        EntryKind::Phase => format!("{}, new phase · {place} · {date}", entry.name),
+        EntryKind::End => {
+            let ended = entry
+                .ends
+                .map_or(entry.name.as_str(), |e| chron.get(e).name.as_str());
+            format!("End of {ended} · {place} · {date}")
+        }
+        EntryKind::Admixture => format!("{} arrive · {place} · {date}", entry.name),
+        EntryKind::Event => format!("{} · {place} · {date}", capitalised(&entry.name)),
+        EntryKind::Technology => format!("{} · {place} · by {date}", capitalised(&entry.name)),
+    }
+}

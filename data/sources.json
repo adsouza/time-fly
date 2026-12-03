@@ -252,6 +252,20 @@
       "sha256": "e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc",
       "bytes": 3269070,
       "licence": "Public domain (Natural Earth, naturalearthdata.com; version 5.1.1 land)"
+    },
+    {
+      "path": "naturalearth/ne_50m_admin_0_countries.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+      "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+      "bytes": 3083490,
+      "licence": "Public domain (Natural Earth, naturalearthdata.com; version 5.1.2 1:50m admin-0 countries)"
+    },
+    {
+      "path": "naturalearth/ne_50m_admin_1_states_provinces.geojson",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_1_states_provinces.geojson",
+      "sha256": "69a0e06e640b2d505858ae1cb63034e4677f3000b35a98e16312932b98c426b9",
+      "bytes": 2325694,
+      "licence": "Public domain (Natural Earth, naturalearthdata.com; version 5.1.2 1:50m admin-1 states and provinces)"
     }
   ],
   "range_read": [
