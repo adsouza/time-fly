@@ -21,7 +21,8 @@
 //!         PaleoDEM shelves also admit submerged inlets connected to those marine cells.
 //!   lake  if lake:                                       (L, RIVER_NONE)
 //!   river if rt.hit with fade > 0, unless the sea is a candidate and h1 < 0 (the river has
-//!         reached the open sea):                         (hit.level, [ribbon, flow_e, flow_n, offset])
+//!         reached the open sea) or the lake is a candidate and h1 < L (it has reached the
+//!         lake):                                         (hit.level, [ribbon, flow_e, flow_n, offset])
 //! water = the highest level (ties: lake, sea, river), except that a river whose ribbon is ≤ 0
 //!   at the texel (its water is not over the texel's centre) yields to the highest lake or sea
 //!   standing above h; no candidate: (h − NO_WATER_DROP_M, RIVER_NONE).
@@ -31,7 +32,10 @@
 //! descends to sea level at its first submerged coarse sub-point, but the finer drawn coast
 //! can cross it earlier. Keeping a higher river only at texel centres inside the ribbon drew
 //! short dashes offshore at 3 Ma Panama. Testing h1 (before the carve) preserves channels cut
-//! below sea level on land.
+//! below sea level on land. A lake takes a river over its bed the same way: the river's profile
+//! comes from the coarse floor, which can stand metres above a lake the finer terrain holds,
+//! and the river drew a dotted line of water above the lake across it (66 Ma Arctic Canada,
+//! 2026-12-03).
 //!
 //! The river texel is stored as f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps,
 //! offset_m]`, with [`RIVER_NONE`] = `[RIBBON_NONE_M, 0, 0, 0]` where the water is not a river.
@@ -198,8 +202,12 @@ pub(super) fn choose_water(
         (None, true) => Some(0.0),
         (None, false) => None,
     };
-    // Past the coast a river's water is the sea's: no candidate over sea floor.
-    let river = hit.filter(|r| r.fade > 0.0 && !(sea && ground < 0.0));
+    // Past the coast a river's water is the sea's: no candidate over sea floor. Past a lake's
+    // shore it is the lake's: no candidate over the lake's bed (2026-12-03: a river whose
+    // coarse profile stood above a lake drew a dotted line of river water across it).
+    let river = hit.filter(|r| {
+        r.fade > 0.0 && !(sea && ground < 0.0) && !lake.is_some_and(|l| ground < l.level_m)
+    });
     let river_wins = match (river, standing) {
         (Some(r), Some(s)) => r.level_m > s && (r.ribbon_m > 0.0 || s <= h),
         (Some(_), None) => true,
@@ -977,9 +985,10 @@ mod tests {
             choose_water(-40.0, -40.0, true, Some(&low), None).level_m,
             0.0
         );
-        // A river over its channel beats lower standing water; its texel is encoded.
+        // A river over its channel, carved below lower standing water into land, beats it; its
+        // texel is encoded.
         let r = hit(12.0, 3.0, 1.0);
-        let w = choose_water(4.0, 4.0, true, Some(&lake), Some(&r));
+        let w = choose_water(4.0, 11.0, true, Some(&lake), Some(&r));
         assert_eq!(w.level_m, 12.0);
         assert_eq!(decode_river(w.river), [3.0, 1.5, -0.25, 8.0]);
         // Ties go to the lake, then the sea, before the river.
@@ -1018,6 +1027,21 @@ mod tests {
         assert_eq!(
             choose_water(-50.0, -50.0, false, None, Some(&above)).level_m,
             6.0
+        );
+        // Past a lake's shore the lake takes a river standing above it over the lake's bed, even
+        // inside its ribbon; a channel carved below the lake's level into land keeps its river.
+        let high = hit(14.0, 20.0, 1.0);
+        assert_eq!(
+            choose_water(-20.0, -20.0, false, Some(&lake), Some(&high)).level_m,
+            10.0
+        );
+        assert_eq!(
+            choose_water(-20.0, -20.0, false, Some(&lake), Some(&high)).river,
+            RIVER_NONE
+        );
+        assert_eq!(
+            choose_water(8.0, 11.0, false, Some(&lake), Some(&high)).level_m,
+            14.0
         );
         // A river with no fade is no candidate.
         assert_eq!(
