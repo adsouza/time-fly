@@ -1,6 +1,6 @@
 //! The time-key hint (key strip design): `[ [ ] Older   [ ] ] Newer`, flashed above the
 //! screen's centre while the player drags the time slider, so the keys that step between
-//! snapshots are learned at the moment they are needed.
+//! stops are learned at the moment they are needed.
 //!
 //! It fades in over [`HINT_FADE_IN_S`] when a drag starts, holds while dragging and for
 //! [`HINT_HOLD_S`] after the release, then fades out over [`HINT_FADE_OUT_S`] ([`hint_alpha`]).

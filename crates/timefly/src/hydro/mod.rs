@@ -47,7 +47,7 @@ use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::{ActiveRegion, LOAD_TIMEOUT_S, RegionState, RegionSystems};
-use crate::time::{GlobeTime, nearest_snapshot};
+use crate::time::{GlobeTime, nearest_stop};
 use climate::{ClimateGridCache, ClimateIndex, ClimateManifest, ClimateManifestLoader};
 
 /// The web's slice budget per frame for the continental pass on the globe. While
@@ -583,7 +583,7 @@ fn prefetch_settled_era(
     }
     let now_s = clock.elapsed_s;
     let settled = time.and_then(|time| {
-        let snapshot = nearest_snapshot(time.years());
+        let snapshot = nearest_stop(time.years());
         let since_s = match settle.0 {
             Some((s, since_s)) if s == snapshot => since_s,
             _ => {

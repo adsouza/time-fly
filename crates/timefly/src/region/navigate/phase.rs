@@ -68,7 +68,7 @@ use timefly_core::worldgen::frame::RegionFrame;
 use crate::clock::LOAD_CLOCK_MAX_DELTA_S;
 use crate::fly_camera::fly_speed;
 use crate::region::{RegionRequested, RegionState, RequestPurpose};
-use crate::time::nearest_snapshot;
+use crate::time::nearest_stop;
 
 /// The fade across a snapshot change inside a region (design §6.2: about a second).
 pub const SNAPSHOT_FADE_S: f32 = 1.0;
@@ -932,7 +932,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             } else if i.region_state == RegionState::Globe
                 && i.globe_altitude_km <= DIVE_ALTITUDE_KM
             {
-                let snapshot = nearest_snapshot(i.time);
+                let snapshot = nearest_stop(i.time);
                 if snapshot != i.time {
                     actions.push(NavAction::SnapTime(snapshot));
                 }

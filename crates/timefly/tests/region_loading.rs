@@ -1241,6 +1241,54 @@ fn stepping_back_mid_generation_finishes_the_fade() {
     assert!(seen.entered.len() >= 2, "{:?}", seen.entered);
 }
 
+/// M5 Task 4: the time keys step a shown region through the cultural stops between snapshots:
+/// 1 ka, then 940 CE (1,086 years), then 850 CE (1,176), each regenerated at its stop.
+#[test]
+fn keys_step_a_region_through_the_cultural_stops() {
+    use timefly::fly_camera::FlyCameraPlugin;
+    use timefly::region::navigate::{NavPhase, Navigation, RegionNavigationPlugin};
+    use timefly::time::{GlobeTime, OLDER_KEY, TimePlugin};
+
+    let mut app = region_app(&tiny_root(), SMALL);
+    app.insert_resource(GlobeTime::at(YearsBp(1.0e3)));
+    app.init_resource::<ButtonInput<KeyCode>>().add_plugins((
+        TimePlugin,
+        RegionNavigationPlugin,
+        FlyCameraPlugin,
+    ));
+    let phase = |app: &App| app.world().resource::<Navigation>().phase;
+    let flying_at = |app: &mut App, age: YearsBp, what: &str| {
+        let deadline = Instant::now() + REGION_TIMEOUT;
+        while !(phase(app) == NavPhase::Flying
+            && state(app) == RegionState::InRegion
+            && active(app).grid.spec.snapshot == age)
+        {
+            app.update();
+            assert!(
+                Instant::now() < deadline,
+                "{what}: still {:?} in {:?}",
+                phase(app),
+                state(app)
+            );
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    };
+    request(&mut app, 0.0, 0.0, 1.0e3);
+    flying_at(&mut app, YearsBp(1.0e3), "entering at 1 ka");
+    for (age, what) in [(1086.0, "940 CE"), (1176.0, "850 CE")] {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(OLDER_KEY);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(OLDER_KEY);
+        keys.clear();
+        assert_eq!(app.world().resource::<GlobeTime>().years(), YearsBp(age));
+        flying_at(&mut app, YearsBp(age), what);
+        assert_finite(&active(&app));
+    }
+}
+
 #[test]
 fn generates_bridge_and_deep_snapshots() {
     // 10 ka crossfades ICE-6G into the bridge frame, 30 ka is the bridge frame (modern
@@ -2346,6 +2394,33 @@ fn the_pass_runs_once_the_globe_data_is_ready() {
     let cache = app.world().resource::<HydroCache>();
     assert!(matches!(cache.status(YearsBp(0.0)), HydroStatus::Ready(h) if h.age == YearsBp(0.0)));
     assert!(cache.running().is_none());
+}
+
+/// M5 Task 4: on the globe, a time held between snapshots settles on the nearest stop, here the
+/// 1620 BCE cultural stop for 1555 BCE, and prefetches that stop's pass.
+#[test]
+fn the_globe_prefetch_settles_on_a_cultural_stop() {
+    use timefly::time::GlobeTime;
+    // The load clock stands still while the globe loads, so the present never settles.
+    let mut app = hydro_app(&tiny_root(), None, |app| {
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        16,
+    )));
+    app.insert_resource(GlobeTime::at(YearsBp(3580.0)));
+    update_until(&mut app, "the 1620 BCE pass", |app| {
+        !hydro_seen(app).finished().is_empty()
+    });
+    let stop = YearsBp(3645.0);
+    assert_eq!(
+        hydro_seen(&app).requested(),
+        [HydroRequested {
+            age: stop,
+            purpose: HydroPurpose::Prefetch
+        }]
+    );
+    assert_eq!(hydro_seen(&app).finished()[0].age, stop);
 }
 
 /// A dive at 21 ka waits for its era's pass, which it asks for once, and generates with it.

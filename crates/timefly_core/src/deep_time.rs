@@ -1,4 +1,6 @@
-//! Deep-time model: years before present, the log-spaced time slider, snapshot stepping and labels.
+//! Deep-time model: years before present, the log-spaced time slider, the stop catalog and labels.
+
+use std::sync::OnceLock;
 
 /// Years before present (the game's "now" is 2026 CE).
 #[derive(Copy, Clone, Debug, PartialEq, PartialOrd)]
@@ -48,27 +50,193 @@ pub const STANDARD_SNAPSHOTS: [f64; 24] = [
 ];
 
 /// The next snapshot strictly older than `y`; stays at the oldest snapshot.
+#[deprecated(note = "use StopCatalog::shipped().next, which includes the cultural stops")]
 pub fn next_snapshot(y: YearsBp) -> YearsBp {
-    let oldest = STANDARD_SNAPSHOTS[STANDARD_SNAPSHOTS.len() - 1];
-    YearsBp(
-        STANDARD_SNAPSHOTS
-            .iter()
-            .copied()
-            .find(|&s| s > y.0)
-            .unwrap_or(oldest),
-    )
+    StopCatalog::shipped().next(y)
 }
 
 /// The next snapshot strictly younger than `y`; stays at the present.
+#[deprecated(note = "use StopCatalog::shipped().prev, which includes the cultural stops")]
 pub fn prev_snapshot(y: YearsBp) -> YearsBp {
-    YearsBp(
-        STANDARD_SNAPSHOTS
+    StopCatalog::shipped().prev(y)
+}
+
+/// The closest two stops may sit on the slider (about 43 years at 1 ka, 407 at 10 ka).
+pub const MIN_STOP_GAP_S: f64 = 0.0025;
+/// The slider steps between the 1 ka snapshot and [`CULTURAL_STOP_MAX_AGE`] (O12).
+pub const CULTURAL_STOP_INTERVALS: u32 = 31;
+/// The oldest cultural stop's age (years BP).
+pub const CULTURAL_STOP_MAX_AGE: f64 = 12_000.0;
+/// The most cultural stops a catalog may hold.
+pub const MAX_CULTURAL_STOPS: usize = 30;
+
+/// Whether a stop is a baked snapshot or one of the cultural stops between them (M5 D4).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum StopKind {
+    Standard,
+    Cultural,
+}
+
+/// One place the time keys, the slider and the dive snap can land.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Stop {
+    pub age: YearsBp,
+    pub kind: StopKind,
+}
+
+/// Why a stop catalog was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum CatalogError {
+    /// More than [`MAX_CULTURAL_STOPS`] cultural stops.
+    TooManyCultural(usize),
+    /// A list isn't strictly ascending (the age that breaks it).
+    Unsorted(f64),
+    /// A cultural stop repeats a standard one.
+    Duplicate(f64),
+    /// Two stops closer than [`MIN_STOP_GAP_S`] on the slider.
+    TooClose(f64, f64),
+    /// No standard stops at all.
+    Empty,
+}
+
+/// Every stop, standard and cultural, ascending in age (M5 D4). The standard snapshots stay a
+/// const for the bake and the globe frames; everything that steps or snaps time asks the
+/// catalog.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StopCatalog {
+    stops: Vec<Stop>,
+}
+
+impl StopCatalog {
+    /// A catalog of `standard` snapshots and `cultural` stops, each list strictly ascending. Refused
+    /// with more than [`MAX_CULTURAL_STOPS`] cultural stops, a repeated age, or two stops closer
+    /// than [`MIN_STOP_GAP_S`] in slider position.
+    pub fn new(standard: &[f64], cultural: &[YearsBp]) -> Result<StopCatalog, CatalogError> {
+        if standard.is_empty() {
+            return Err(CatalogError::Empty);
+        }
+        if cultural.len() > MAX_CULTURAL_STOPS {
+            return Err(CatalogError::TooManyCultural(cultural.len()));
+        }
+        let ascending = |ages: &mut dyn Iterator<Item = f64>| -> Result<(), CatalogError> {
+            let mut last = f64::NEG_INFINITY;
+            for a in ages {
+                if a.partial_cmp(&last) != Some(std::cmp::Ordering::Greater) {
+                    return Err(CatalogError::Unsorted(a));
+                }
+                last = a;
+            }
+            Ok(())
+        };
+        ascending(&mut standard.iter().copied())?;
+        ascending(&mut cultural.iter().map(|c| c.0))?;
+        if let Some(c) = cultural.iter().find(|c| standard.contains(&c.0)) {
+            return Err(CatalogError::Duplicate(c.0));
+        }
+        let mut stops: Vec<Stop> = standard
             .iter()
-            .copied()
+            .map(|&a| Stop {
+                age: YearsBp(a),
+                kind: StopKind::Standard,
+            })
+            .chain(cultural.iter().map(|&age| Stop {
+                age,
+                kind: StopKind::Cultural,
+            }))
+            .collect();
+        stops.sort_by(|a, b| a.age.0.total_cmp(&b.age.0));
+        for pair in stops.windows(2) {
+            let gap = years_to_slider(pair[1].age) - years_to_slider(pair[0].age);
+            if gap < MIN_STOP_GAP_S {
+                return Err(CatalogError::TooClose(pair[0].age.0, pair[1].age.0));
+            }
+        }
+        Ok(StopCatalog { stops })
+    }
+
+    /// The standard snapshots and the cultural stop grid, built once.
+    pub fn shipped() -> &'static StopCatalog {
+        static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
+        CATALOG.get_or_init(|| {
+            StopCatalog::new(&STANDARD_SNAPSHOTS, &cultural_stop_grid())
+                .expect("the shipped stop catalog")
+        })
+    }
+
+    /// Every stop, ascending in age.
+    pub fn stops(&self) -> &[Stop] {
+        &self.stops
+    }
+
+    /// The next stop strictly older than `y`; stays at the oldest.
+    pub fn next(&self, y: YearsBp) -> YearsBp {
+        self.stops
+            .iter()
+            .map(|s| s.age)
+            .find(|s| s.0 > y.0)
+            .unwrap_or(self.stops[self.stops.len() - 1].age)
+    }
+
+    /// The next stop strictly younger than `y`; stays at the youngest.
+    pub fn prev(&self, y: YearsBp) -> YearsBp {
+        self.stops
+            .iter()
             .rev()
-            .find(|&s| s < y.0)
-            .unwrap_or(0.0),
-    )
+            .map(|s| s.age)
+            .find(|s| s.0 < y.0)
+            .unwrap_or(self.stops[0].age)
+    }
+
+    /// The stop nearest `age` in slider position (parent spec §6.2, §11.2), the younger one on a
+    /// tie.
+    pub fn nearest(&self, age: YearsBp) -> YearsBp {
+        let s = years_to_slider(age);
+        let distance = |y: YearsBp| (years_to_slider(y) - s).abs();
+        self.stops
+            .iter()
+            .map(|s| s.age)
+            .min_by(|a, b| distance(*a).total_cmp(&distance(*b)))
+            .unwrap_or(self.stops[0].age)
+    }
+}
+
+/// The cultural stops (M5 D4, O12): [`CULTURAL_STOP_INTERVALS`] even steps in slider position from
+/// the 1 ka snapshot to [`CULTURAL_STOP_MAX_AGE`]. A point closer than [`MIN_STOP_GAP_S`] to a
+/// standard snapshot is dropped (the snapshot stands in for it), and the rest are rounded to
+/// calendar decades. The chronology plays no part, so new entries never move a stop.
+pub fn cultural_stop_grid() -> Vec<YearsBp> {
+    let from = years_to_slider(YearsBp(1.0e3));
+    let step = (years_to_slider(YearsBp(CULTURAL_STOP_MAX_AGE)) - from)
+        / f64::from(CULTURAL_STOP_INTERVALS);
+    (1..=CULTURAL_STOP_INTERVALS)
+        .map(|i| from + f64::from(i) * step)
+        .filter(|&p| {
+            STANDARD_SNAPSHOTS
+                .iter()
+                .all(|&s| (years_to_slider(YearsBp(s)) - p).abs() >= MIN_STOP_GAP_S)
+        })
+        .map(|p| round_to_calendar_decade(slider_to_years(p)))
+        .collect()
+}
+
+/// `age` moved to the nearest decade of its calendar year (4,635.4 game years, 2610.4 BCE,
+/// becomes 2610 BCE), never past [`CULTURAL_STOP_MAX_AGE`]. CE n is `PRESENT_YEAR_CE - n` years
+/// ago and BCE n is `PRESENT_YEAR_CE + n - 1`. Meant for ages from 1 ka up, where every CE year
+/// rounded is at least 10 (`PRESENT_YEAR_CE` is under 2,995).
+pub fn round_to_calendar_decade(age: YearsBp) -> YearsBp {
+    let present = f64::from(PRESENT_YEAR_CE);
+    let decade = |year: f64| (year / 10.0).round() * 10.0;
+    let rounded = if age.0 <= present - 1.0 {
+        present - decade(present - age.0)
+    } else {
+        present - 1.0 + decade(age.0 - present + 1.0)
+    };
+    // Past the oldest stop's age, the younger decade instead (12,000 is 9975 BCE: 9970 BCE).
+    YearsBp(if rounded > CULTURAL_STOP_MAX_AGE {
+        rounded - 10.0
+    } else {
+        rounded
+    })
 }
 
 /// Human-readable age label for the time slider.
@@ -157,13 +325,172 @@ mod tests {
         assert_eq!(YearsBp::from_1950_bp(0.0).0, 76.0);
         assert_eq!(YearsBp::from_1950_bp(21_000.0).0, 21_076.0);
     }
+    fn catalog() -> &'static StopCatalog {
+        StopCatalog::shipped()
+    }
+
+    /// Appendix A's cultural stops, youngest first.
+    const APPENDIX_A: [f64; 27] = [
+        1086.0, 1176.0, 1276.0, 1386.0, 1506.0, 1636.0, 1776.0, 2255.0, 2445.0, 2655.0, 2875.0,
+        3115.0, 3365.0, 3645.0, 3955.0, 4285.0, 4635.0, 5435.0, 5885.0, 6365.0, 6895.0, 7465.0,
+        8075.0, 8745.0, 9465.0, 11085.0, 11995.0,
+    ];
+
+    fn cultural() -> Vec<f64> {
+        catalog()
+            .stops()
+            .iter()
+            .filter(|s| s.kind == StopKind::Cultural)
+            .map(|s| s.age.0)
+            .collect()
+    }
+
     #[test]
-    fn snapshot_stepping() {
-        assert_eq!(next_snapshot(YearsBp(0.0)).0, 100.0);
-        assert_eq!(next_snapshot(YearsBp(150.0)).0, 500.0);
-        assert_eq!(prev_snapshot(YearsBp(150.0)).0, 100.0);
-        assert_eq!(prev_snapshot(YearsBp(0.0)).0, 0.0);
-        assert_eq!(next_snapshot(YearsBp(540.0e6)).0, 540.0e6);
+    fn stop_stepping() {
+        let c = catalog();
+        assert_eq!(c.next(YearsBp(0.0)).0, 100.0);
+        assert_eq!(c.next(YearsBp(150.0)).0, 500.0);
+        assert_eq!(c.prev(YearsBp(150.0)).0, 100.0);
+        assert_eq!(c.prev(YearsBp(0.0)).0, 0.0);
+        assert_eq!(c.next(YearsBp(540.0e6)).0, 540.0e6);
+        assert_eq!(c.prev(YearsBp(540.0e6)).0, 400.0e6);
+        // 1 ka steps to 940 CE, then 850 CE; the last cultural stop steps to 21 ka.
+        assert_eq!(c.next(YearsBp(1.0e3)).0, 1086.0);
+        assert_eq!(c.next(YearsBp(1086.0)).0, 1176.0);
+        assert_eq!(c.prev(YearsBp(1086.0)).0, 1.0e3);
+        assert_eq!(c.next(YearsBp(11995.0)).0, 2.1e4);
+        assert_eq!(c.prev(YearsBp(2.1e4)).0, 11995.0);
+        // The deprecated wrappers follow the catalog.
+        #[allow(deprecated)]
+        {
+            assert_eq!(next_snapshot(YearsBp(1.0e3)).0, 1086.0);
+            assert_eq!(prev_snapshot(YearsBp(1086.0)).0, 1.0e3);
+        }
+    }
+
+    #[test]
+    fn the_catalog_holds_every_standard_snapshot() {
+        let standard: Vec<f64> = catalog()
+            .stops()
+            .iter()
+            .filter(|s| s.kind == StopKind::Standard)
+            .map(|s| s.age.0)
+            .collect();
+        assert_eq!(standard, STANDARD_SNAPSHOTS);
+        assert!(
+            catalog()
+                .stops()
+                .windows(2)
+                .all(|w| w[0].age.0 < w[1].age.0)
+        );
+    }
+
+    #[test]
+    fn twenty_seven_cultural_stops() {
+        assert_eq!(cultural(), APPENDIX_A);
+        assert_eq!(cultural_stop_grid().len(), 27);
+        assert!(cultural().len() <= MAX_CULTURAL_STOPS);
+    }
+
+    #[test]
+    fn cultural_stops_are_even_on_the_slider() {
+        // Before rounding, each grid point is a whole number of even steps from 1 ka; rounding to
+        // a decade moves it by at most 5 years, a fraction of a step.
+        let from = years_to_slider(YearsBp(1.0e3));
+        let step = (years_to_slider(YearsBp(CULTURAL_STOP_MAX_AGE)) - from)
+            / f64::from(CULTURAL_STOP_INTERVALS);
+        assert!((step - 0.00486).abs() < 1e-5, "{step}");
+        let mut taken = Vec::new();
+        for &age in &cultural() {
+            let k = (years_to_slider(YearsBp(age)) - from) / step;
+            assert!((k - k.round()).abs() < 0.1, "{age} is {k} steps from 1 ka");
+            taken.push(k.round() as u32);
+        }
+        // The steps dropped are those next to the 2 ka, 5 ka and 10 ka snapshots.
+        let dropped: Vec<u32> = (1..=CULTURAL_STOP_INTERVALS)
+            .filter(|k| !taken.contains(k))
+            .collect();
+        assert_eq!(dropped, [8, 9, 20, 29]);
+    }
+
+    #[test]
+    fn stops_round_to_calendar_decades() {
+        assert_eq!(round_to_calendar_decade(YearsBp(4635.4)), YearsBp(4635.0)); // 2610 BCE
+        assert_eq!(round_to_calendar_decade(YearsBp(1085.99)), YearsBp(1086.0)); // 940 CE
+        assert_eq!(round_to_calendar_decade(YearsBp(2257.06)), YearsBp(2255.0)); // 230 BCE
+        // Never past the oldest stop's age: 9975 BCE goes to 9970, not 9980.
+        assert_eq!(
+            round_to_calendar_decade(YearsBp(12_000.0)),
+            YearsBp(11_995.0)
+        );
+        for age in cultural() {
+            let year = if age <= 2025.0 {
+                2026.0 - age
+            } else {
+                age - 2025.0
+            };
+            assert_eq!(year % 10.0, 0.0, "{age}");
+        }
+    }
+
+    #[test]
+    fn stops_are_at_least_the_minimum_gap_apart() {
+        let stops = catalog().stops();
+        let closest = stops
+            .windows(2)
+            .map(|w| years_to_slider(w[1].age) - years_to_slider(w[0].age))
+            .fold(f64::INFINITY, f64::min);
+        assert!(closest >= MIN_STOP_GAP_S, "{closest}");
+        assert!((closest - 0.0034).abs() < 5e-5, "{closest}");
+    }
+
+    #[test]
+    fn the_constructor_rejects_close_or_unsorted_stops() {
+        let standard = [0.0, 1.0e3, 1.0e4];
+        let ok = StopCatalog::new(&standard, &[YearsBp(2.0e3)]).unwrap();
+        assert_eq!(ok.stops().len(), 4);
+        assert_eq!(
+            StopCatalog::new(&standard, &[YearsBp(1.02e3)]),
+            Err(CatalogError::TooClose(1.0e3, 1.02e3))
+        );
+        assert_eq!(
+            StopCatalog::new(&standard, &[YearsBp(3.0e3), YearsBp(2.0e3)]),
+            Err(CatalogError::Unsorted(2.0e3))
+        );
+        assert_eq!(
+            StopCatalog::new(&[0.0, 1.0e4, 1.0e3], &[]),
+            Err(CatalogError::Unsorted(1.0e3))
+        );
+        assert_eq!(
+            StopCatalog::new(&standard, &[YearsBp(1.0e3)]),
+            Err(CatalogError::Duplicate(1.0e3))
+        );
+        assert_eq!(
+            StopCatalog::new(&standard, &[YearsBp(2.0e3), YearsBp(2.0e3)]),
+            Err(CatalogError::Unsorted(2.0e3))
+        );
+        let many: Vec<YearsBp> = (0..31).map(|i| YearsBp(2.0e4 * f64::from(i + 1))).collect();
+        assert_eq!(
+            StopCatalog::new(&standard, &many),
+            Err(CatalogError::TooManyCultural(31))
+        );
+        assert_eq!(StopCatalog::new(&[], &[]), Err(CatalogError::Empty));
+        // Thirty well-spaced cultural stops are allowed.
+        let thirty: Vec<YearsBp> = (0..30).map(|i| YearsBp(2.0e4 * 1.2f64.powi(i))).collect();
+        assert!(StopCatalog::new(&standard, &thirty).is_ok());
+    }
+
+    #[test]
+    fn nearest_is_by_slider_position_and_younger_on_a_tie() {
+        let c = StopCatalog::new(&[0.0, 1.0e3, 1.0e4], &[]).unwrap();
+        // Exactly half way on the slider between 1 ka and 10 ka.
+        let mid = slider_to_years(
+            (years_to_slider(YearsBp(1.0e3)) + years_to_slider(YearsBp(1.0e4))) / 2.0,
+        );
+        assert_eq!(c.nearest(mid), YearsBp(1.0e3));
+        assert_eq!(c.nearest(YearsBp(mid.0 + 1.0)), YearsBp(1.0e4));
+        // 1555 BCE (3,580 years) snaps to the 1620 BCE stop, not 1340 BCE.
+        assert_eq!(catalog().nearest(YearsBp(3580.0)), YearsBp(3645.0));
     }
     #[test]
     fn labels() {
@@ -196,8 +523,7 @@ mod tests {
         assert_eq!(l(42_498_528.9), "42 million years ago");
     }
     #[test]
-    fn snapshots_ascending_and_prev_from_oldest() {
+    fn snapshots_ascending() {
         assert!(STANDARD_SNAPSHOTS.windows(2).all(|w| w[0] < w[1]));
-        assert_eq!(prev_snapshot(YearsBp(540.0e6)).0, 400.0e6);
     }
 }
