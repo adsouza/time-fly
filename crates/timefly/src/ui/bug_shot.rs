@@ -499,8 +499,13 @@ pub fn default_shot_folder() -> Option<PathBuf> {
 /// Reads a sidecar for `--from-shot`.
 pub fn load_shot(path: &Path) -> Result<ShotPose, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("cannot read the shot: {e}"))?;
+    parse_shot(&text)
+}
+
+/// Parses a sidecar's text (a `--from-shot` file, or the saved flight `crate::resume` keeps).
+pub fn parse_shot(text: &str) -> Result<ShotPose, String> {
     let pose: ShotPose =
-        serde_json::from_str(&text).map_err(|e| format!("not a bug-shot sidecar: {e}"))?;
+        serde_json::from_str(text).map_err(|e| format!("not a bug-shot sidecar: {e}"))?;
     if pose.version != SIDECAR_VERSION {
         return Err(format!(
             "sidecar version {} (this build reads {SIDECAR_VERSION})",
@@ -792,9 +797,9 @@ fn show_toast(
     }
 }
 
-/// What a bug shot reads, besides the place.
+/// What a bug shot reads, besides the place (also what `crate::resume` saves).
 #[derive(SystemParam)]
-struct ShotSources<'w, 's> {
+pub(crate) struct ShotSources<'w, 's> {
     place: Res<'w, FlyPlace>,
     flight: Res<'w, GlobeFlightState>,
     look: Res<'w, GlobeLook>,
@@ -811,7 +816,7 @@ struct ShotSources<'w, 's> {
 
 impl ShotSources<'_, '_> {
     /// The sidecar for a shot now, or `None` when no world shows the fly.
-    fn pose(&self, utc: UtcTime) -> Option<ShotPose> {
+    pub(crate) fn pose(&self, utc: UtcTime) -> Option<ShotPose> {
         let place = self.place.0?;
         let camera = match place.world {
             ShotWorld::Region => {
@@ -1024,11 +1029,25 @@ pub fn same_spec(generated: &RegionSpec, saved: &RegionSpec) -> bool {
         } == *saved
 }
 
-/// A `--from-shot` repro: the sidecar and its progress.
+/// Why a pose is restored.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum RestoreKind {
+    /// A `--from-shot` repro: the shot's region and camera exactly.
+    #[default]
+    Repro,
+    /// The flight saved when the player last played (`crate::resume`). The region is entered
+    /// by its centre alone (a build whose snapshots moved still resumes), the camera is held
+    /// only where the region is generated as it was saved (other ground could bury it), and a
+    /// region that fails or never comes leaves the fly over the globe where it was.
+    Resume,
+}
+
+/// A `--from-shot` repro, or a resumed flight: the pose and its progress.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct ShotRestore {
     pub pose: ShotPose,
     pub stage: RestoreStage,
+    pub kind: RestoreKind,
     /// The [`LoadClock`] when the region was asked for.
     requested_at_s: f64,
     /// Whether the region has been generating since it was asked for (so a return to the globe
@@ -1041,8 +1060,33 @@ impl ShotRestore {
         ShotRestore {
             pose,
             stage: RestoreStage::WaitGlobe,
+            kind: RestoreKind::Repro,
             requested_at_s: 0.0,
             generating_seen: false,
+        }
+    }
+
+    /// Resumes the player's saved flight ([`RestoreKind::Resume`]).
+    pub fn resume(pose: ShotPose) -> ShotRestore {
+        ShotRestore {
+            kind: RestoreKind::Resume,
+            ..ShotRestore::new(pose)
+        }
+    }
+
+    /// Whether the pose is still being restored (so the saved flight is not overwritten yet).
+    pub fn restoring(&self) -> bool {
+        matches!(
+            self.stage,
+            RestoreStage::WaitGlobe | RestoreStage::Requested
+        )
+    }
+
+    /// The prefix of the restore's log lines.
+    fn label(&self) -> &'static str {
+        match self.kind {
+            RestoreKind::Repro => "from shot",
+            RestoreKind::Resume => "resume",
         }
     }
 
@@ -1071,9 +1115,32 @@ struct RestoreWorlds<'w> {
     fly_chase: ResMut<'w, FlyChase>,
 }
 
+/// Puts the globe's fly, view drag and chase where `g` says, and returns the camera to hold: the
+/// saved one, or the chase's own where the saved altitude is below the globe's floor (an old
+/// shot), since the fly is lifted to the floor.
+fn place_globe(worlds: &mut RestoreWorlds, g: &GlobeShot, saved: CameraShot) -> CameraShot {
+    *worlds.placer.place_on_globe() = GlobeFlight {
+        dir: DVec3::from_array(g.dir),
+        heading: DVec3::from_array(g.heading),
+        altitude_km: g.altitude_km.max(GLOBE_MIN_ALTITUDE_KM),
+    };
+    worlds.look.offset_deg = g.look_offset_deg;
+    worlds.globe_chase.reset();
+    if g.altitude_km < GLOBE_MIN_ALTITUDE_KM {
+        let chase = globe_chase_pose(worlds.placer.globe(), g.look_offset_deg);
+        CameraShot::of(
+            &Transform::from_translation(chase.eye.as_vec3())
+                .looking_at(chase.target.as_vec3(), chase.up.as_vec3()),
+        )
+    } else {
+        saved
+    }
+}
+
 /// Steps a repro: the globe pose once the globe is interactive; or the region asked for, and
 /// the fly placed once it is entered. A region that fails to load, or is not flown in within
-/// [`RESTORE_GIVE_UP_S`], ends the repro with a warning.
+/// [`RESTORE_GIVE_UP_S`], ends the repro with a warning (a resume then flies on over the globe
+/// where the fly was before it went down).
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn restore_shot(
     mut restore: ResMut<ShotRestore>,
@@ -1086,6 +1153,8 @@ fn restore_shot(
     mut requests: MessageWriter<RegionRequested>,
     mut commands: Commands,
 ) {
+    let label = restore.label();
+    let resume = restore.kind == RestoreKind::Resume;
     let pose = &restore.pose;
     let mut held = HeldCamera {
         world: pose.world,
@@ -1105,7 +1174,7 @@ fn restore_shot(
             match (pose.world, &pose.region) {
                 (ShotWorld::Region, Some(region)) => {
                     let spec = region.spec();
-                    info!(file = pose.file, "from shot: entering its region");
+                    info!(file = pose.file, "{label}: entering its region");
                     requests.write(RegionRequested {
                         era_dir: spec.center,
                         snapshot: spec.snapshot,
@@ -1116,23 +1185,9 @@ fn restore_shot(
                     restore.generating_seen = false;
                 }
                 _ => {
-                    let g = &pose.globe;
-                    *worlds.placer.place_on_globe() = GlobeFlight {
-                        dir: DVec3::from_array(g.dir),
-                        heading: DVec3::from_array(g.heading),
-                        altitude_km: g.altitude_km.max(GLOBE_MIN_ALTITUDE_KM),
-                    };
-                    worlds.look.offset_deg = g.look_offset_deg;
-                    if g.altitude_km < GLOBE_MIN_ALTITUDE_KM {
-                        let chase = globe_chase_pose(worlds.placer.globe(), g.look_offset_deg);
-                        held.camera = CameraShot::of(
-                            &Transform::from_translation(chase.eye.as_vec3())
-                                .looking_at(chase.target.as_vec3(), chase.up.as_vec3()),
-                        );
-                    }
-                    worlds.globe_chase.reset();
+                    held.camera = place_globe(&mut worlds, &pose.globe, pose.camera);
                     commands.insert_resource(held);
-                    info!(file = pose.file, "from shot: over the globe");
+                    info!(file = pose.file, "{label}: over the globe");
                     restore.stage = RestoreStage::Placed;
                 }
             }
@@ -1142,10 +1197,11 @@ fn restore_shot(
                 return;
             };
             let want = saved.spec();
-            // By angle: `spec_for` normalises the saved centre again (see `same_centre`).
+            // By angle: `spec_for` normalises the saved centre again (see `same_centre`). A
+            // resume takes the region at its centre whatever snapshot this build gives it.
             let entered = region.as_ref().is_some_and(|r| {
                 same_centre(r.grid.spec.center, want.center)
-                    && r.grid.spec.snapshot == want.snapshot
+                    && (resume || r.grid.spec.snapshot == want.snapshot)
             });
             let now = state.map(|s| *s.get());
             let flying = now.is_none_or(|s| s == RegionState::InRegion)
@@ -1162,31 +1218,41 @@ fn restore_shot(
                         saved = ?want,
                         generated = ?region.as_ref().map(|r| r.grid.spec),
                         waited_s,
-                        "from shot: giving up; {}",
+                        "{label}: giving up; {}",
                         if failed {
                             "the region failed to load"
                         } else {
                             "the region never came"
                         }
                     );
+                    // A resume still flies on from where the fly was over the globe.
+                    if resume && now.is_none_or(|s| s == RegionState::Globe) {
+                        let g = pose.globe.clone();
+                        place_globe(&mut worlds, &g, pose.camera);
+                    }
                     restore.stage = RestoreStage::GaveUp;
                 }
                 restore.generating_seen = generating_seen;
                 return;
             }
-            if let Some(r) = &region
-                && !same_spec(&r.grid.spec, &want)
-            {
+            let same = region
+                .as_ref()
+                .is_none_or(|r| same_spec(&r.grid.spec, &want));
+            if !same {
                 warn!(
                     saved = ?want,
-                    generated = ?r.grid.spec,
-                    "from shot: this build generates the region with another spec"
+                    generated = ?region.as_ref().map(|r| r.grid.spec),
+                    "{label}: this build generates the region with another spec"
                 );
             }
             *worlds.placer.place_in_region() = saved.fly();
             worlds.fly_chase.reset();
-            commands.insert_resource(held);
-            info!(file = pose.file, "from shot: in its region");
+            // Another spec may raise the ground through the saved camera: a resume lets the
+            // chase place it instead (the fly's own floor lifts the fly on its first step).
+            if same || !resume {
+                commands.insert_resource(held);
+            }
+            info!(file = pose.file, "{label}: in its region");
             restore.stage = RestoreStage::Placed;
         }
         RestoreStage::Placed | RestoreStage::GaveUp => {}
@@ -1238,7 +1304,7 @@ fn release_held_camera(
     let scrolled = scroll.is_some_and(|s| s.delta != Vec2::ZERO);
     let touched = touches.is_some_and(|t| t.iter_just_pressed().next().is_some());
     if key || button || scrolled || touched {
-        info!("from shot: the camera is released");
+        info!("the held camera is released");
         commands.remove_resource::<HeldCamera>();
     }
 }

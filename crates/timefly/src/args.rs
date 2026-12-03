@@ -3,7 +3,7 @@
 //! Flags: `--diagnostics-probe <mode>` (hidden), `--check-data[=DIR]` (hidden),
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`,
-//! `--keep-going`, `--no-dunes`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
+//! `--keep-going`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
 //! `--window WxH`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
@@ -41,6 +41,10 @@ pub struct LaunchArgs {
     /// `--no-dunes` (web: `?no-dunes`): skip the terrain's dune shading, for slower machines.
     /// A bare flag: `--no-dunes=VALUE` is not it and goes to `unknown`.
     pub no_dunes: bool,
+    /// `--new-flight` (web: `?new-flight`): start at the usual opening instead of where the
+    /// player last left off (`crate::resume`). The saved flight is kept until this one saves
+    /// over it. A bare flag.
+    pub new_flight: bool,
     /// `--noise=full|simple` (web: `?noise=full|simple`): pin the terrain's adaptive noise
     /// simplification at full detail or fully simplified; absent, it adapts to the frame rate.
     /// A bad or missing value goes to `unknown`.
@@ -157,6 +161,7 @@ const LOW_FLIGHT_BENCH_FLAG: &str = "--low-flight-bench";
 const JOURNEY_BENCH_FLAG: &str = "--journey-bench";
 const KEEP_GOING_FLAG: &str = "--keep-going";
 const NO_DUNES_FLAG: &str = "--no-dunes";
+const NEW_FLIGHT_FLAG: &str = "--new-flight";
 const NOISE_FLAG: &str = "--noise";
 const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
@@ -238,6 +243,10 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
         }
         if arg == NO_DUNES_FLAG {
             parsed.no_dunes = true;
+            continue;
+        }
+        if arg == NEW_FLIGHT_FLAG {
+            parsed.new_flight = true;
             continue;
         }
         if arg == CHECK_DATA_FLAG {
@@ -483,6 +492,18 @@ mod tests {
         let web = parse_query_args("?noise=bogus");
         assert_eq!(web.noise, NoiseMode::Adaptive);
         assert_eq!(web.unknown, args(&["--noise=bogus"]));
+    }
+
+    #[test]
+    fn new_flight_is_a_bare_flag_on_both_platforms() {
+        assert!(parse_launch_args(args(&["--new-flight"])).new_flight);
+        assert!(!parse_launch_args(args(&[])).new_flight);
+        let valued = parse_launch_args(args(&["--new-flight=1"]));
+        assert!(!valued.new_flight);
+        assert_eq!(valued.unknown, args(&["--new-flight=1"]));
+        assert!(parse_query_args("?new-flight").new_flight);
+        assert!(parse_query_args("?no-dunes&new-flight").new_flight);
+        assert!(!parse_query_args("?new-flight=true").new_flight);
     }
 
     #[test]

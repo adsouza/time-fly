@@ -29,6 +29,7 @@ pub mod hydro_check;
 pub mod plants;
 pub mod region;
 pub mod render_origin;
+pub mod resume;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ridged_bake;
 pub mod scatter;
@@ -292,12 +293,32 @@ pub fn app(session: &Session) -> App {
         .insert_resource(terrain::render_scale::FrameBudget::for_fps(target_fps));
     // The GPU frame timer feeds the quality ladder in play as well as the benches' reports.
     app.add_plugins(diagnostics::gpu_time::GpuTimePlugin);
+    // A plain launch saves the flight as the player flies, and starts where it was left
+    // (`resume`); a bug shot's repro or `--region` chooses its own start.
+    let store = (bench.is_none() && resume::saves_flight(&args))
+        .then(resume::ResumeStore::for_this_machine)
+        .flatten();
+    let resumed = match (&store, &shot) {
+        (Some(store), None) if resume::resumes_flight(&args) => match resume::load(store) {
+            Ok(pose) => pose,
+            Err(e) => {
+                app.add_systems(Startup, move || {
+                    warn!(error = %e, "resume: starting at the usual place instead");
+                });
+                None
+            }
+        },
+        _ => None,
+    };
     let uses_default_opening = match &shot {
         Some(shot) => shot.is_err(),
-        None => args.region.is_none(),
+        None => args.region.is_none() && resumed.is_none(),
     };
     if bench.is_none() && uses_default_opening {
         app.insert_resource(time::GlobeTime::at(OPENING_AGE));
+    }
+    if let Some(store) = store {
+        app.add_plugins(resume::ResumePlugin { store });
     }
     // The key strip (`ui::key_strip`) is for players: the benches hide it.
     if bench.is_some() {
@@ -324,7 +345,11 @@ pub fn app(session: &Session) -> App {
                     });
                 }
                 None => {
-                    if let Some(region) = args.region {
+                    if let Some(pose) = resumed {
+                        // The saved era from the first frame, so the globe loads it once.
+                        app.insert_resource(time::GlobeTime::at(YearsBp(pose.era_years)))
+                            .insert_resource(ShotRestore::resume(pose));
+                    } else if let Some(region) = args.region {
                         app.insert_resource(LaunchRegion(region));
                     }
                 }

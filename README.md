@@ -21,6 +21,8 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 - `Esc` shows or hides the dataset credits.
 - `F12`, or the camera button, saves a screenshot with a record of where you are, for bug reports.
 
+The game remembers where you were flying, how high and which way, the time, and whether you were over the globe or in a region, and starts there the next time you play, on the desktop and in the browser alike. To start at the usual opening instead, launch with `--new-flight` (on the web, add `?new-flight` to the address).
+
 ## Touchscreen controls
 
 - Drag with one finger to turn the dragonfly and tilt the camera.
