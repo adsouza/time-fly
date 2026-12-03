@@ -139,6 +139,9 @@
 //! `<prefix>-globe-descent-b.png` [`DESCENT_SHOT_GAP`] frames later. Each shot logs a
 //! `region tour wings` line, as `descent` does.
 //!
+//! `--minimap`, anywhere among the arguments, starts with the regional minimap shown (the
+//! game's `?`), so the `bugshot` shot, which draws the HUD, shows it.
+//!
 //! `--from-shot <json>` (or `--from-shot=<json>`), anywhere among the arguments, starts the game
 //! at a bug shot's pose (the game's own `--from-shot`): the window is the shot's size unless
 //! `WxH` is given, the region and mode arguments are ignored, and once the pose is restored and
@@ -2056,7 +2059,13 @@ fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
 
 fn main() -> AppExit {
     // The flags and `--from-shot <json>` may come anywhere; the rest are positional.
-    const FLAGS: [&str; 4] = ["--no-dunes", "--offscreen", "--no-rivers", "--no-water"];
+    const FLAGS: [&str; 5] = [
+        "--no-dunes",
+        "--offscreen",
+        "--no-rivers",
+        "--no-water",
+        "--minimap",
+    ];
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
     let mut from_shot = None;
     let mut eye_agl = None;
@@ -2173,6 +2182,7 @@ fn main() -> AppExit {
         }
     };
     let offscreen = flags.iter().any(|f| f == "--offscreen");
+    let minimap = flags.iter().any(|f| f == "--minimap");
     let no_rivers = flags.iter().any(|f| f == "--no-rivers");
     let no_water = flags.iter().any(|f| f == "--no-water");
     let Some(out) = args.first().map(PathBuf::from) else {
@@ -2432,6 +2442,9 @@ fn main() -> AppExit {
             },
             caps: PlantTier::Web.caps(),
         });
+    }
+    if minimap {
+        app.insert_resource(timefly::ui::minimap::MinimapShown(true));
     }
     let exit = app.run();
     session.finish(&exit);

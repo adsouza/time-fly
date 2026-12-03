@@ -313,8 +313,10 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 ### UI and diagnostics
 
 `ui/` holds the time slider, loading and failure status, credits (`Esc`), altitude, position and
-compass readouts, frame-rate and polygon counters, and bug shots (`F12` or the camera button saves
-a screenshot plus a JSON pose that `--from-shot` can restore). Its fonts (`ui::fonts`) are subset
+compass readouts, the regional minimap (`?`: the land and water of the region and its eight
+neighbours, read from the region's apron and turned heading-up), frame-rate and polygon
+counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
+`--from-shot` can restore). Its fonts (`ui::fonts`) are subset
 OFL fonts embedded in the binary with `include_bytes!`, the same bytes natively and on the web,
 and a test checks every string the UI draws against each font's glyphs.
 
