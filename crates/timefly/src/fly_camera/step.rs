@@ -180,6 +180,7 @@ pub fn sweep_fly(
                         surface: match o {
                             Obstacle::Capsule { .. } => BumpSurface::Wood,
                             Obstacle::Sphere { .. } => BumpSurface::Rock,
+                            Obstacle::OrientedBox { .. } => BumpSurface::Wall,
                         },
                         normal: c.normal.as_vec3(),
                         speed_mps: into as f32,
@@ -225,14 +226,7 @@ pub fn heads_into(obstacle: &Obstacle, p: DVec3, velocity: DVec3) -> bool {
     let Some(dir) = velocity.try_normalize() else {
         return false;
     };
-    let (anchor, extent) = match *obstacle {
-        Obstacle::Capsule {
-            base_m,
-            height_m,
-            radius_m,
-        } => (base_m, f64::from(height_m) + f64::from(radius_m)),
-        Obstacle::Sphere { centre_m, radius_m } => (centre_m, f64::from(radius_m)),
-    };
+    let (anchor, extent) = (obstacle.anchor(), obstacle.extent_m());
     let reach = p.distance(anchor) + extent + radius;
     obstacle.sweep(p, p + dir * reach, radius).is_some()
 }
