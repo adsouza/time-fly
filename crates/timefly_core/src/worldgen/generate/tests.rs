@@ -2517,10 +2517,12 @@ mod water {
     /// a corridor course holds its offset where the valley's minimum vanishes and never runs
     /// more across its chord than along it (`rivers`, Sidestep), and the apron's courses, whose
     /// floor lattice is coarser than their corridor, no longer search it (Unresolved floor).
+    /// Re-pinned again the same day: a lake's water spreads past its reach over lower ground,
+    /// with its dam beyond the spread (`water::lake_spread`).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0xe3b8_a251_de30_e96a;
+        const GOLDEN: u64 = 0xdf9a_5af1_2ebd_6d3b;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

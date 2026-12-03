@@ -9,11 +9,11 @@
 //! h1    = h0 − s × max(0, h0 − cap) for a Data lake, else h0,
 //!         cap = L − 1 − DATA_LAKE_MAX_DEPTH_M × min(1, shore_steps / DATA_LAKE_DEPTH_RAMP_NODES)
 //!         (= min(h0, cap) wherever shore_steps ≥ 1; the depth fades in over the shore cell)
-//! edge  = the lake's reach ends within LAKE_EDGE_TEXELS texels (lake_edge): some tap is off the
-//!         lake, and one of eight probes LAKE_EDGE_TEXELS × texel_m away (E, NE, N, NW, W, SW,
-//!         S, SE in the texel's own frame) has no tap on it
-//! h1    = max(h1, L + BANK_FREEBOARD_M) on an edge (the dam: a lake's water never ends on a
-//!         lattice-cell line over lower ground), and the lake is no candidate there
+//! spread (off every lake's reach, the cells with a tap on a lake's footprint; lake_spread):
+//!         a lake whose reach lies within LAKE_SPREAD_SPACINGS lattice spacings, with L > h1:
+//!         lake = that lake's tap (the highest such, shore_steps 0); else, if one's reach lies
+//!         LAKE_EDGE_TEXELS texels farther, h1 = max(h1, L + BANK_FREEBOARD_M) (the dam:
+//!         a lake's water never ends over lower ground)
 //! rt    = rivers[field].texel(dir, h1, texel_m); h = rt.h_m   (the stored height)
 //! candidates (level, river texel):
 //!   sea   if any corner < 0 and (no pass, or an ocean node among the hydro taps, or a tap's
@@ -47,6 +47,7 @@
 use bevy_math::{DVec2, DVec3};
 
 use super::rivers::{RegionRivers, RiverHit, SubPoint, across, chord_point, offset_point};
+use crate::cube::{face_coords, texel_beyond};
 use crate::geo::RenderDir;
 use crate::hydrology::params::{
     BANK_FREEBOARD_M, BOULDER_BREAK_M, BOULDER_BREAK_SHARE, BOULDER_CLUSTER_AREA_M2,
@@ -75,41 +76,109 @@ pub(super) fn lake_bed_m(h0: f64, lake: Option<&LakeTap>) -> f64 {
     h0 - steps.min(1.0) * (h0 - cap).max(0.0)
 }
 
-/// How far (texels) [`lake_edge`] probes for the end of a lake's reach: more than one texel,
-/// so a texel's grid neighbours, a little off its own east and north, are covered.
+/// How far (lattice spacings) a lake's water spreads past the end of its reach (the cells with
+/// a tap on its footprint) over ground below its level ([`lake_spread`]). The reach ends on a
+/// lattice-cell line, so without the spread ground below the level beside it stays dry behind
+/// a dam (66 Ma Arctic Canada, 2026-12-03: a 30 m wall at a lake's straight edge, with a river
+/// propped 40 m above the hollow beyond it).
+pub const LAKE_SPREAD_SPACINGS: f64 = 0.25;
+
+/// How wide (texels) the dam beyond the end of a lake's spread is ([`lake_spread`]): more than
+/// one texel, so a texel's grid neighbours, a little off its own east and north, are covered.
 pub const LAKE_EDGE_TEXELS: f64 = 1.5;
 
-/// Whether `dir` lies within [`LAKE_EDGE_TEXELS`] texels of the end of lake `lake`'s reach
-/// (the cells with a tap on its footprint): some tap at `dir` is off the lake, and one of eight
-/// probes that far away has no tap on it. A texel there is the lake's dam ([`dam_m`]), so the
-/// lake's water never ends on a lattice-cell line while the ground beyond is lower (Task 8b).
-pub(super) fn lake_edge(hydro: &EraHydrology, dir: RenderDir, lake: u16, texel_m: f64) -> bool {
-    let on = |d: RenderDir| {
-        hydro
-            .lattice
-            .taps(d)
-            .iter()
-            .filter(|&&(v, _)| hydro.lake_of(v) == Some(lake))
-            .count()
+/// The lake at a texel off every lake's reach ([`lake_spread`]).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(super) enum Spread {
+    /// No lake's reach within the spread, or the ground stands above its level.
+    Dry,
+    /// The lake's water spreads here: its tap, with no shore distance.
+    Lake(LakeTap),
+    /// The texel is within [`LAKE_EDGE_TEXELS`] texels beyond the spread's end: the lake's dam
+    /// ([`dam_m`]), so its water never ends over lower ground.
+    Dam(LakeTap),
+}
+
+/// The water at a texel off every lake's reach with ground `h_m`: a lake whose reach lies
+/// within [`LAKE_SPREAD_SPACINGS`] lattice spacings and whose level stands above `h_m` spreads
+/// here (the highest such; ties: the lower index); within [`LAKE_EDGE_TEXELS`] texels beyond
+/// that distance it is dammed instead, so the water spreads as far in every field and the dam
+/// is at least a texel wide in each.
+///
+/// The distance is measured in the lattice's own face coordinates, where a lake node's reach
+/// is the square of the four cells around it, scaled to metres by the lattice's local spacing
+/// along each axis. It is a distance to a union of squares, so it changes by at most a step's
+/// length between neighbouring texels, which cannot cross the dam.
+pub(super) fn lake_spread(hydro: &EraHydrology, dir: RenderDir, h_m: f64, texel_m: f64) -> Spread {
+    let lattice = hydro.lattice;
+    let n = lattice.n;
+    let nf = f64::from(n);
+    let (face, sc, tc) = face_coords(dir);
+    let u = (sc + 1.0) / 2.0 * nf - 0.5;
+    let v = (tc + 1.0) / 2.0 * nf - 0.5;
+    let node = |i: i64, j: i64| {
+        let (f, c, r) = if (0..i64::from(n)).contains(&i) && (0..i64::from(n)).contains(&j) {
+            (face, i as u32, j as u32)
+        } else {
+            texel_beyond(face, i, j, n)
+        };
+        lattice.node(f, c, r)
     };
-    if on(dir) == 4 {
-        return false;
+    // The lattice's local spacing (m) along u and v: between the nodes around the texel. At a
+    // cube corner two of them can be one node (`texel_beyond`), so each is at least a quarter
+    // of the mean spacing (a cube lattice's steps vary far less than that).
+    let (i0, j0) = (u.floor() as i64, v.floor() as i64);
+    let corner = lattice.dir(node(i0, j0)).0;
+    let min_step_m = 0.25 * lattice.mean_spacing_m();
+    let along_u =
+        (corner.angle_between(lattice.dir(node(i0 + 1, j0)).0) * EARTH_RADIUS_M).max(min_step_m);
+    let along_v =
+        (corner.angle_between(lattice.dir(node(i0, j0 + 1)).0) * EARTH_RADIUS_M).max(min_step_m);
+    let spread_m = LAKE_SPREAD_SPACINGS * lattice.mean_spacing_m();
+    let reach_m = spread_m + LAKE_EDGE_TEXELS * texel_m;
+    // A node's reach is the square [i − 1, i + 1] × [j − 1, j + 1]: nodes within this many
+    // steps of the texel can reach it.
+    let ku = (reach_m / along_u).ceil() as i64 + 1;
+    let kv = (reach_m / along_v).ceil() as i64 + 1;
+    let (mut lake, mut dam): (Option<LakeTap>, Option<LakeTap>) = (None, None);
+    let higher = |best: &Option<LakeTap>, t: &LakeTap| {
+        best.is_none_or(|b| t.level_m > b.level_m || (t.level_m == b.level_m && t.lake < b.lake))
+    };
+    for j in (j0 - kv + 1)..=(j0 + kv) {
+        for i in (i0 - ku + 1)..=(i0 + ku) {
+            let Some(id) = hydro.lake_of(node(i, j)) else {
+                continue;
+            };
+            let l = &hydro.lakes[id as usize];
+            if f64::from(l.level_m) <= h_m {
+                continue;
+            }
+            let du = ((u - i as f64).abs() - 1.0).max(0.0) * along_u;
+            let dv = ((v - j as f64).abs() - 1.0).max(0.0) * along_v;
+            let d = du.hypot(dv);
+            if d > reach_m {
+                continue;
+            }
+            let tap = LakeTap {
+                lake: id,
+                level_m: l.level_m,
+                kind: l.kind,
+                shore_steps: 0.0,
+            };
+            if d <= spread_m {
+                if higher(&lake, &tap) {
+                    lake = Some(tap);
+                }
+            } else if higher(&dam, &tap) {
+                dam = Some(tap);
+            }
+        }
     }
-    let (north, east) = RegionFrame { center: dir }.north_east();
-    let r = LAKE_EDGE_TEXELS * texel_m / EARTH_RADIUS_M;
-    let d = std::f64::consts::FRAC_1_SQRT_2;
-    [
-        (1.0, 0.0),
-        (d, d),
-        (0.0, 1.0),
-        (-d, d),
-        (-1.0, 0.0),
-        (-d, -d),
-        (0.0, -1.0),
-        (d, -d),
-    ]
-    .iter()
-    .any(|&(e, n)| on(RenderDir((dir.0 + (east * e + north * n) * r).normalize())) == 0)
+    match (lake, dam) {
+        (Some(tap), _) => Spread::Lake(tap),
+        (None, Some(tap)) => Spread::Dam(tap),
+        (None, None) => Spread::Dry,
+    }
 }
 
 /// The ground on a lake's dam: at least `BANK_FREEBOARD_M` above the lake's level.
@@ -929,6 +998,111 @@ mod tests {
             fade,
             half_width_m: 11.0,
             offset_m: 11.0 - ribbon_m,
+        }
+    }
+
+    /// One lake node at a face's centre (n = 180, the deep lattice): its reach is the square
+    /// of the four cells around it. Past the square's east side the water spreads over lower
+    /// ground for `LAKE_SPREAD_SPACINGS` of a spacing, is dammed for `LAKE_EDGE_TEXELS` texels
+    /// beyond, and stops there; ground above the level stays dry at any distance.
+    /// Near a cube corner two of the nodes around a texel can be one node: the local spacing
+    /// there must not be 0 (the bench's coarse lattices overflowed the search's bounds).
+    #[test]
+    fn a_lake_spreads_at_every_cube_corner() {
+        use crate::cube::{CubeFace, face_coords_dir};
+        use crate::hydrology::{CubeLattice, Lake};
+        use crate::worldgen::testkit::river_hydro;
+        let lattice = CubeLattice { n: 8 };
+        let last = lattice.n - 1;
+        for face in CubeFace::ALL {
+            for (c, r) in [(0, 0), (last, 0), (0, last), (last, last)] {
+                let lake = Lake {
+                    level_m: 100.0,
+                    spill_m: 100.0,
+                    kind: LakeKind::Open,
+                    inflow_m3s: 10.0,
+                    evaporation_m3s: 1.0,
+                    outflow_m3s: 9.0,
+                    area_km2: 100.0,
+                    exit: lattice.node(face, c, r),
+                    surplus_m3s: 0.0,
+                };
+                let hydro = river_hydro(lattice, &[], vec![lake])
+                    .with_lake_nodes(&[(lattice.node(face, c, r), 0)]);
+                // Texels on a grid over the corner's quarter of the face, the corner included.
+                for a in 0..=8 {
+                    for b in 0..=8 {
+                        let s = if c == 0 { -1.0 } else { 1.0 } * (1.0 - f64::from(a) * 0.01);
+                        let t = if r == 0 { -1.0 } else { 1.0 } * (1.0 - f64::from(b) * 0.01);
+                        let spread = lake_spread(&hydro, face_coords_dir(face, s, t), 0.0, 293.0);
+                        assert!(
+                            matches!(spread, Spread::Lake(_)),
+                            "{face:?} corner ({c}, {r}) at ({s}, {t})"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_lake_spreads_past_its_reach_then_is_dammed() {
+        use crate::cube::{CubeFace, face_coords_dir};
+        use crate::hydrology::{CubeLattice, Lake};
+        use crate::worldgen::testkit::river_hydro;
+        let lattice = CubeLattice { n: 180 };
+        let (face, i) = (CubeFace::PosZ, 90u32);
+        let lake = Lake {
+            level_m: 100.0,
+            spill_m: 100.0,
+            kind: LakeKind::Open,
+            inflow_m3s: 10.0,
+            evaporation_m3s: 1.0,
+            outflow_m3s: 9.0,
+            area_km2: 100.0,
+            exit: lattice.node(face, i, i),
+            surplus_m3s: 0.0,
+        };
+        let hydro =
+            river_hydro(lattice, &[], vec![lake]).with_lake_nodes(&[(lattice.node(face, i, i), 0)]);
+        // A point `east` lattice steps east of the node, in its row.
+        let at = |east: f64| {
+            let n = f64::from(lattice.n);
+            let s = (f64::from(i) + east + 0.5) / n * 2.0 - 1.0;
+            let t = (f64::from(i) + 0.5) / n * 2.0 - 1.0;
+            face_coords_dir(face, s, t)
+        };
+        let step_m = lattice
+            .dir(lattice.node(face, i, i))
+            .0
+            .angle_between(lattice.dir(lattice.node(face, i + 1, i)).0)
+            * EARTH_RADIUS_M;
+        let texel_m = 293.0;
+        let spread_m = LAKE_SPREAD_SPACINGS * lattice.mean_spacing_m();
+        let past = |m: f64| at(1.0 + m / step_m);
+        assert!(hydro.lake_tap(past(-100.0)).is_some() && hydro.lake_tap(past(100.0)).is_none());
+        let kind = |m: f64, h: f64| match lake_spread(&hydro, past(m), h, texel_m) {
+            Spread::Dry => "dry",
+            Spread::Lake(t) => {
+                assert_eq!((t.lake, t.level_m, t.shore_steps), (0, 100.0, 0.0));
+                "lake"
+            }
+            Spread::Dam(_) => "dam",
+        };
+        for (m, want) in [
+            (100.0, "lake"),
+            (0.5 * spread_m, "lake"),
+            (spread_m - 50.0, "lake"),
+            (spread_m + 50.0, "dam"),
+            (spread_m + LAKE_EDGE_TEXELS * texel_m - 50.0, "dam"),
+            (spread_m + LAKE_EDGE_TEXELS * texel_m + 50.0, "dry"),
+        ] {
+            assert_eq!(kind(m, 90.0), want, "{m} m past the reach");
+            assert_eq!(
+                kind(m, 100.5),
+                "dry",
+                "{m} m past the reach, above the level"
+            );
         }
     }
 
