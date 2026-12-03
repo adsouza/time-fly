@@ -15,9 +15,13 @@
 //!
 //! The forms (`timefly_core::settlement::layout`'s form ids):
 //! - **Courtyard house** ([`FORM_COURTYARD_HOUSE`]): rooms round an open square courtyard, a
-//!   flat roof over them and blank walls outside, as the Harappan house (Kenoyer 1998).
-//! - **House** ([`FORM_HOUSE`]): one block under a flat roof sunk within a low parapet.
-//! - **Shelter** ([`FORM_SHELTER`]): low walls under a gabled roof of reed or thatch.
+//!   flat roof over them and nearly blank walls outside, as the Harappan house (Kenoyer 1998):
+//!   a doorway on the lane side and small high windows ([`Openings`]). One storey, or two for
+//!   the taller ones (`settlement.wesl` puts their outer windows upstairs only).
+//! - **House** ([`FORM_HOUSE`]): one block under a flat roof sunk within a low parapet, with the
+//!   same doorway and windows.
+//! - **Shelter** ([`FORM_SHELTER`]): low walls under a gabled roof of reed or thatch, a low
+//!   doorway and no windows.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
@@ -25,6 +29,25 @@ use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
 use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
 use timefly_core::settlement::{Building, FormId};
+
+/// What a wall face has painted on it (`COLOR.b × 255`; `settlement.wesl`'s openings), drawn
+/// as dark recesses in metres on the face, so they keep their size on every building:
+/// Harappan houses turned nearly blank walls to the street, with the door on a lane and a few
+/// small windows set high, often screened by a lattice (Kenoyer 1998; Marshall 1931).
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum Openings {
+    /// Nothing: roofs, floors, parapets, gables and the block tier.
+    #[default]
+    None = 0,
+    /// The doorway, on the house's lane side (its +z wall), and small high windows beside it.
+    Door = 1,
+    /// Small high windows with lattice screens, about one a room (the other outer walls).
+    Windows = 2,
+    /// Windows onto the courtyard, closer together, on nearly every wall (its inner walls).
+    Courtyard = 3,
+    /// A shelter's doorway, lower, under its eaves; reed walls have no windows.
+    ShelterDoor = 4,
+}
 
 /// A face's part, for its surface.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -99,6 +122,8 @@ struct Builder {
     uvs: Vec<[f32; 2]>,
     colours: Vec<[f32; 4]>,
     indices: Vec<u32>,
+    /// The openings drawn on the polygons added next ([`Openings`]).
+    openings: Openings,
 }
 
 impl Builder {
@@ -109,6 +134,8 @@ impl Builder {
             .normalize();
         let (a, b) = face_axes(normal);
         let base = self.positions.len() as u32;
+        // The face's half width along its first axis (its UVs are centred on the axis).
+        let half = corners.iter().map(|c| c[a].abs()).fold(0.0f32, f32::max);
         for c in corners {
             self.positions.push(c.to_array());
             self.normals.push(normal.to_array());
@@ -116,8 +143,8 @@ impl Builder {
             self.colours.push([
                 part as u8 as f32 / 255.0,
                 f32::from(u8::from(block)),
-                0.0,
-                1.0,
+                self.openings as u8 as f32 / 255.0,
+                half,
             ]);
         }
         for k in 1..corners.len() as u32 - 1 {
@@ -181,7 +208,8 @@ impl Builder {
 fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part) {
     let (o, i) = (0.5, inner / 2.0);
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
-    // Outer walls.
+    // Outer walls: the door on the +z side, high windows on the rest.
+    b.openings = Openings::Windows;
     b.polygon(
         &[v(o, y0, o), v(o, y0, -o), v(o, y1, -o), v(o, y1, o)],
         wall,
@@ -192,17 +220,20 @@ fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part)
         wall,
         false,
     );
+    b.openings = Openings::Door;
     b.polygon(
         &[v(-o, y0, o), v(o, y0, o), v(o, y1, o), v(-o, y1, o)],
         wall,
         false,
     );
+    b.openings = Openings::Windows;
     b.polygon(
         &[v(o, y0, -o), v(-o, y0, -o), v(-o, y1, -o), v(o, y1, -o)],
         wall,
         false,
     );
     // Inner walls, facing the courtyard.
+    b.openings = Openings::Courtyard;
     b.polygon(
         &[v(i, y0, -i), v(i, y0, i), v(i, y1, i), v(i, y1, -i)],
         wall,
@@ -224,6 +255,7 @@ fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part)
         false,
     );
     // Top and bottom: four quads each, round the hole.
+    b.openings = Openings::None;
     for (y, up) in [(y1, true), (y0, false)] {
         let rings = [
             [v(-o, y, -o), v(-o, y, o), v(-i, y, i), v(-i, y, -i)],
@@ -254,6 +286,7 @@ fn house() -> Mesh {
     let (o, i, top) = (0.5, 0.5 - PARAPET_THICK, 1.0 - PARAPET_HEIGHT);
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
     let wall = Part::Wall;
+    b.openings = Openings::Windows;
     b.polygon(
         &[v(o, 0.0, o), v(o, 0.0, -o), v(o, 1.0, -o), v(o, 1.0, o)],
         wall,
@@ -264,16 +297,20 @@ fn house() -> Mesh {
         wall,
         false,
     );
+    b.openings = Openings::Door;
     b.polygon(
         &[v(-o, 0.0, o), v(o, 0.0, o), v(o, 1.0, o), v(-o, 1.0, o)],
         wall,
         false,
     );
+    b.openings = Openings::Windows;
     b.polygon(
         &[v(o, 0.0, -o), v(-o, 0.0, -o), v(-o, 1.0, -o), v(o, 1.0, -o)],
         wall,
         false,
     );
+    // The parapet's inner faces, its top, the roof and the floor: plain.
+    b.openings = Openings::None;
     b.polygon(
         &[v(i, top, -i), v(i, top, i), v(i, 1.0, i), v(i, 1.0, -i)],
         wall,
@@ -320,7 +357,8 @@ fn shelter() -> Mesh {
     let mut b = Builder::default();
     let e = SHELTER_EAVES;
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
-    // Long walls (±z) up to the eaves.
+    // Long walls (±z) up to the eaves; the doorway on +z, and no windows in reed.
+    b.openings = Openings::ShelterDoor;
     b.polygon(
         &[
             v(-0.5, 0.0, 0.5),
@@ -331,6 +369,7 @@ fn shelter() -> Mesh {
         Part::Wall,
         false,
     );
+    b.openings = Openings::None;
     b.polygon(
         &[
             v(0.5, 0.0, -0.5),
@@ -542,6 +581,66 @@ mod tests {
             }
             assert!(checked > 0, "{name}");
         }
+    }
+
+    /// The openings each face carries (COLOR.b × 255) and its half width (COLOR.a): the door on
+    /// a house's +z wall, windows on its other outer walls and round the courtyard, nothing on
+    /// roofs, parapets, floors or the block, and a reed shelter's door with no windows.
+    #[test]
+    fn walls_carry_their_openings() {
+        let faces = |mesh: &Mesh| -> Vec<(Vec3, f32, u8, f32)> {
+            let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+            let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+            let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+            else {
+                panic!("no colours")
+            };
+            (0..p.len())
+                .map(|k| {
+                    (
+                        n[k],
+                        p[k].x.abs().max(p[k].z.abs()),
+                        (c[k][2] * 255.0).round() as u8,
+                        c[k][3],
+                    )
+                })
+                .collect()
+        };
+        let [courtyard, house, shelter] = [&form_meshes()[0], &form_meshes()[1], &form_meshes()[2]];
+        for (name, mesh) in [("courtyard", courtyard), ("house", house)] {
+            for (n, r, code, half) in faces(mesh) {
+                let outer = r > 0.499 && n.y.abs() < 0.5;
+                let expected = if !outer {
+                    None
+                } else if n.z > 0.5 {
+                    Some(Openings::Door)
+                } else {
+                    Some(Openings::Windows)
+                };
+                match expected {
+                    Some(o) => {
+                        assert_eq!(code, o as u8, "{name}: {n:?}");
+                        assert!((half - 0.5).abs() < 1e-6, "{name}: {half}");
+                    }
+                    None if name == "courtyard" && n.y.abs() < 0.5 => {
+                        // Inner walls, facing the courtyard.
+                        assert_eq!(code, Openings::Courtyard as u8);
+                        assert!((half - COURTYARD_SHARE / 2.0).abs() < 1e-6, "{half}");
+                    }
+                    None => assert_eq!(code, Openings::None as u8, "{name}: {n:?} at {r}"),
+                }
+            }
+        }
+        for (n, _, code, _) in faces(shelter) {
+            let door = n.z > 0.99;
+            let expected = if door {
+                Openings::ShelterDoor
+            } else {
+                Openings::None
+            };
+            assert_eq!(code, expected as u8, "shelter: {n:?}");
+        }
+        assert!(faces(&block_mesh()).iter().all(|f| f.2 == 0));
     }
 
     #[test]
