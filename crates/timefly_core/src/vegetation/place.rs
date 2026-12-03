@@ -18,9 +18,9 @@
 //!    [`blended_height_m`] a metre either side), the ice byte, the height, the snowline (from the
 //!    point's paleolatitude, the era's sea-level anomaly and the picked texel's dryness raise),
 //!    the riparian byte and the effective biome. The continuous bytes are read bilinearly and
-//!    blended between the fields as the heights are. Trees and shrubs then keep `1 − clearing`
-//!    of it, the clearing from the picked texel's land-use bytes ([`clearing_factor`]; nothing
-//!    where the land use is unknown, M5 Task 9).
+//!    blended between the fields as the heights are. Trees and shrubs then keep none in a
+//!    parcel the terrain paint farms and enough elsewhere to keep `1 − clearing` of themselves
+//!    overall ([`clearing_factor`]; nothing taken where the land use is unknown, M5 Task 9).
 //! 3. **The kind** by its share, from another seed stream (in the Americas' hot deserts, where
 //!    the riparian byte reaches `OASIS_RIPARIAN`, the oasis trees: fan palms; ruling R9-2), and
 //!    its height uniformly in the kind's range from a third (a barrel cactus's own range,
@@ -56,6 +56,7 @@ use bevy_math::DVec3;
 
 use crate::deep_time::YearsBp;
 use crate::hydrology::params::RIBBON_NONE_M;
+use crate::landuse::{LANDUSE_UNKNOWN, SHARE_SCALE, parcels};
 use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
     LodSettings, blend_weight, blended_height_m, blended_surface_m, blended_water, drawn_ground_m,
@@ -73,7 +74,7 @@ use crate::worldgen::biome::{
 use crate::worldgen::frame::FrameBasis;
 use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
 use crate::worldgen::grid::{Field, RegionGrid, decode_snowline_raise};
-use crate::worldgen::grid::{LANDUSE_CLEARING, decode_landuse_share};
+use crate::worldgen::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
 
 /// A plant's base is set this share of its height into the drawn ground.
 pub const PLANT_EMBED: f32 = 0.03;
@@ -383,7 +384,7 @@ pub(crate) fn decide_cell(
         riparian,
         biome,
     );
-    d.p = expected * f64::from(factor) * clearing_factor(class, f, i);
+    d.p = expected * f64::from(factor) * clearing_factor(class, grid, x, z);
     if d.keep >= d.p {
         return d;
     }
@@ -453,14 +454,29 @@ pub(crate) fn decide_cell(
     d
 }
 
-/// What land use leaves of a class (M5 Task 9): trees and shrubs `1 − clearing` from the picked
-/// texel's land-use bytes, nothing taken where the land use is unknown; ground plants keep their
-/// density (fields are the terrain paint's, ruling R17).
-pub(crate) fn clearing_factor(class: SizeClass, f: &Field, i: usize) -> f64 {
+/// What land use leaves of a class (M5 Task 9): ground plants and boulders keep their density
+/// (fields are the terrain paint's, ruling R17). Trees and shrubs keep none in a parcel the paint
+/// farms ([`parcels::farmed`]), and elsewhere `(1 − clearing) / (1 − farmed)`, so that over many
+/// parcels they still keep `1 − clearing` of themselves. The shares are read bilinearly and
+/// blended between the fields as the paint reads them, unknown texels counting as nothing
+/// cleared.
+pub(crate) fn clearing_factor(class: SizeClass, grid: &RegionGrid, x: f64, z: f64) -> f64 {
     match class {
         SizeClass::Tree | SizeClass::Shrub => {
-            let clearing = decode_landuse_share(f.landuse()[i][LANDUSE_CLEARING]).unwrap_or(0.0);
-            f64::from(1.0 - clearing.clamp(0.0, 1.0))
+            let share = |c: usize| {
+                let known = |f: &Field, i: usize| match f.landuse()[i][c] {
+                    LANDUSE_UNKNOWN => 0,
+                    b => b,
+                };
+                blended_byte(grid, x, z, known) * (255.0 / SHARE_SCALE)
+            };
+            let (crop, pasture) = (share(LANDUSE_CROPLAND), share(LANDUSE_PASTURE));
+            let farmed = (crop + pasture).min(1.0);
+            if farmed >= 1.0 || parcels::farmed([x as f32, z as f32], crop, pasture) {
+                return 0.0;
+            }
+            let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
+            f64::from(((1.0 - clearing) / (1.0 - farmed)).clamp(0.0, 1.0))
         }
         SizeClass::Ground | SizeClass::Boulder => 1.0,
     }

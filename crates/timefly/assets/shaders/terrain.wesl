@@ -35,6 +35,13 @@
 //   heaviest are sampled, laid on the finest-cell lattice (so they stay put as the render origin
 //   moves) or, for rock, projected along three axes. Their factor's mean is 1, so the palette
 //   keeps the colour; snow covers them.
+// - land use (M5 Task 9): the fields' land-use bytes (binding 112, both fields side by side)
+//   lay out parcels: a parcel is cropland, pasture or left as it was by its hash against the
+//   cropland and pasture shares, so the shares set how much of the ground is farmed. Farmed
+//   parcels lose the painted canopy, as they lose their trees, and wild ones keep enough that
+//   the canopy is thinned by the clearing share overall. Cropland is tilled
+//   soil, young crops or ripe crops in rows; pasture is short grass. Unknown land use (255)
+//   changes nothing.
 
 import package::terrain_cdlod::{
     TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, cell_octave_noise,
@@ -112,6 +119,9 @@ struct CoarsePaintNoise {
 @group(constants::MATERIAL_BIND_GROUP) @binding(111) var natural_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(109)
 var<storage, read> coarse_paint_noise: CoarsePaintNoise;
+// Both fields' land use (M5 Task 9, `landuse_image`): the inner field from column 0, the
+// apron's from column inner.res; `[cropland, pasture, built, clearing]` in 1/254, 255 unknown.
+@group(constants::MATERIAL_BIND_GROUP) @binding(112) var landuse: texture_2d<f32>;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 // Linear colours.
@@ -124,6 +134,28 @@ const METRES_PER_DEGREE: f32 = 111195.0;
 const RIPARIAN_BIOME: u32 = 6u;
 // How far the riparian byte tints ground and canopy toward that green.
 const RIPARIAN_TINT: f32 = 0.8;
+
+// Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled by 0.75 to 1.25 per
+// block, in blocks of PARCEL_BLOCK_M turned by a hashed angle, so fields meet at angles. The
+// blocks' edges wander by BLOCK_WARP_M over BLOCK_WARP_SCALE_M, as lanes do, and a track
+// TRACK_M wide runs along them. Rows run along a parcel every CROP_ROW_M. Linear colours: tilled
+// soil, young and ripe crops, pasture, the track. The layout is written twice: here and in
+// `timefly_core::landuse::parcels`, whose `farmed` keeps the trees off farmed parcels.
+const PARCEL_M = vec2<f32>(150.0, 55.0);
+const PARCEL_BLOCK_M: f32 = 700.0;
+const BLOCK_WARP_M: f32 = 110.0;
+const BLOCK_WARP_SCALE_M: f32 = 1900.0;
+const TRACK_M: f32 = 3.0;
+// How far into a wild parcel its painted wood thins out (m).
+const WOOD_EDGE_M: f32 = 12.0;
+const CROP_ROW_M: f32 = 4.0;
+const TILLED_SOIL: vec3<f32> = vec3<f32>(0.21, 0.14, 0.085);
+const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
+const RIPE_CROP: vec3<f32> = vec3<f32>(0.34, 0.28, 0.12);
+const PASTURE: vec3<f32> = vec3<f32>(0.18, 0.23, 0.085);
+const TRACK: vec3<f32> = vec3<f32>(0.25, 0.21, 0.15);
+// How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
+const FIELD_STRENGTH: f32 = 0.75;
 
 // The natural surfaces' detail layers in the shared array (`Natural::detail_layer` in
 // textures.rs), in `Paint.natural`'s order: weights 0 to 5 are layers 0, 2, ... 10.
@@ -297,6 +329,139 @@ fn riparian_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
         return outer;
     }
     return mix(field_riparian(inner_ecology, params.inner, xz), outer, s);
+}
+
+// One land-use texel as shares (0..1), unknown (255) as none.
+fn landuse_texel(at: vec2<i32>) -> vec4<f32> {
+    let v = textureLoad(landuse, at, 0) * 255.0;
+    return select(v / 254.0, vec4<f32>(0.0), v > vec4<f32>(254.5));
+}
+
+// The land-use shares of one field at xz, bilinear over its four surrounding texels like
+// field_riparian; `column` is the field's first column in the shared texture.
+fn field_landuse(field: vec4<f32>, column: i32, xz: vec2<f32>) -> vec4<f32> {
+    let last = field.z - 1.0;
+    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let c0 = min(floor(uv), vec2<f32>(last - 1.0));
+    let f = uv - c0;
+    let i = vec2<i32>(c0) + vec2<i32>(column, 0);
+    let l00 = landuse_texel(i);
+    let l10 = landuse_texel(i + vec2<i32>(1, 0));
+    let l01 = landuse_texel(i + vec2<i32>(0, 1));
+    let l11 = landuse_texel(i + vec2<i32>(1, 1));
+    return mix(mix(l00, l10, f.x), mix(l01, l11, f.x), f.y);
+}
+
+// The land-use shares `[cropland, pasture, built, clearing]` at xz, blended between the fields
+// exactly as riparian_at blends.
+fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    if s <= 0.0 {
+        return field_landuse(params.inner, 0, xz);
+    }
+    let outer = field_landuse(params.apron, i32(params.inner.z), xz);
+    if s >= 1.0 {
+        return outer;
+    }
+    return mix(field_landuse(params.inner, 0, xz), outer, s);
+}
+
+// A unit hash of a parcel or block (0..1).
+fn unit_hash(cell: vec2<i32>, seed: u32) -> f32 {
+    return f32(hash3(vec3<i32>(cell, 0), seed) >> 8u) / 16777216.0;
+}
+
+struct Fields {
+    // The farmed colour, and how much of the ground it covers (0 where the parcel is left).
+    colour: vec3<f32>,
+    weight: f32,
+    // How much of the farmed ground is bare tilled soil (the rest is grass or crops).
+    tilled: f32,
+    // What the land use leaves of the canopy cover: none on a farmed parcel, and on a wild one
+    // enough that the parcels together keep 1 - clearing, as the trees do
+    // (`timefly_core::vegetation::place::clearing_factor`).
+    cover: f32,
+}
+
+// The parcels at xz for the cropland and pasture shares, over `ground` (the pasture keeps some
+// of its hue). Rows and the parcels' edges fade as the pixel footprint (m) outgrows them; far
+// enough out, a parcel's colour fades toward the shares' mean, so the farmed land keeps its tone
+// without the parcels' sparkle.
+fn fields_at(
+    xz: vec2<f32>,
+    crop: f32,
+    pasture: f32,
+    clearing: f32,
+    ground: vec3<f32>,
+    footprint: f32,
+) -> Fields {
+    var out: Fields;
+    out.colour = ground;
+    out.weight = 0.0;
+    out.tilled = 0.0;
+    out.cover = 1.0 - clamp(clearing, 0.0, 1.0);
+    if crop + pasture <= 0.002 {
+        return out;
+    }
+    // The warped block lattice (parcels::block_coords).
+    let warp = BLOCK_WARP_M * vec2<f32>(
+        brush(xz, BLOCK_WARP_SCALE_M, 0x51a7e1u),
+        brush(xz, BLOCK_WARP_SCALE_M, 0x51a7e2u),
+    );
+    let b = (xz + warp) / PARCEL_BLOCK_M;
+    let block = vec2<i32>(floor(b));
+    let angle = unit_hash(block, 0x51a7e3u) * PI;
+    let axis = vec2<f32>(cos(angle), sin(angle));
+    let q = vec2<f32>(dot(xz, axis), dot(xz, vec2<f32>(-axis.y, axis.x)));
+    let size = PARCEL_M * (0.75 + 0.5 * unit_hash(block, 0x51a7e5u));
+    let parcel = vec2<i32>(floor(q / size));
+    let h = unit_hash(parcel + block * 4096, 0x51a7e7u);
+    let kind = unit_hash(parcel + block * 4096, 0x51a7e9u);
+    // The crop: tilled soil, young or ripe, by the parcel's own hash.
+    let crop_colour = select(
+        select(RIPE_CROP, YOUNG_CROP, kind < 0.66),
+        TILLED_SOIL,
+        kind < 0.33,
+    );
+    let tilled = select(0.0, 1.0, kind < 0.33);
+    // Rows across the parcel's short side, light and dark, faded below two pixels a row.
+    let rows = octave_weight(footprint, CROP_ROW_M);
+    let row = sin(q.y * (2.0 * PI / CROP_ROW_M));
+    let rowed = crop_colour * (1.0 + 0.14 * row * rows);
+    let pasture_colour = mix(ground, PASTURE, 0.7) * (0.92 + 0.16 * kind);
+    // The parcel's edges: a darker bund or hedge line a couple of metres wide.
+    let edge_dist = min(
+        min(q.x - f32(parcel.x) * size.x, f32(parcel.x + 1) * size.x - q.x),
+        min(q.y - f32(parcel.y) * size.y, f32(parcel.y + 1) * size.y - q.y),
+    );
+    let edge = (1.0 - smoothstep(0.8, 2.5, edge_dist)) * octave_weight(footprint, 3.0);
+    let is_crop = select(0.0, 1.0, h < crop);
+    let is_pasture = select(0.0, 1.0, h >= crop && h < crop + pasture);
+    var colour = rowed * is_crop + pasture_colour * is_pasture
+        + ground * (1.0 - is_crop - is_pasture);
+    var weight = (is_crop + is_pasture) * FIELD_STRENGTH;
+    // Far out the parcels sparkle; blend toward their mean colour and share instead.
+    let far = 1.0 - octave_weight(footprint, size.y);
+    let mean_crop = (TILLED_SOIL + YOUNG_CROP + RIPE_CROP) / 3.0;
+    let mean = (mean_crop * crop + mix(ground, PASTURE, 0.7) * pasture) / max(crop + pasture, 1e-3);
+    colour = mix(colour, mean, far);
+    weight = mix(weight, min(crop + pasture, 1.0) * FIELD_STRENGTH, far);
+    colour = colour * (1.0 - 0.25 * edge * (is_crop + is_pasture));
+    // The track along the block's edge, wherever there is farming, faded below a pixel or so.
+    let bf = fract(b) * PARCEL_BLOCK_M;
+    let track_dist = min(min(bf.x, PARCEL_BLOCK_M - bf.x), min(bf.y, PARCEL_BLOCK_M - bf.y));
+    let track = (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
+        * octave_weight(footprint, TRACK_M) * smoothstep(0.02, 0.15, crop + pasture);
+    out.colour = mix(colour, TRACK, track);
+    out.weight = mix(weight, FIELD_STRENGTH, track);
+    out.tilled = mix(tilled * is_crop, crop / 3.0, far);
+    let farm = min(crop + pasture, 1.0);
+    let wild_cover = clamp(out.cover / max(1.0 - farm, 1e-3), 0.0, 1.0);
+    // The wood thins over its last few metres, so its edge is not a ruled line.
+    let feather = smoothstep(0.0, WOOD_EDGE_M, edge_dist);
+    out.cover = mix(wild_cover * feather * (1.0 - is_crop - is_pasture), out.cover, far);
+    return out;
 }
 
 // Gradient noise at a world-space scale. noise.wesl wants an integer cell plus a fraction
@@ -723,7 +888,11 @@ fn paint(
     let lush = RIPARIAN_TINT * riparian;
     surf.ground = mix(surf.ground, surf.lush, lush);
     surf.canopy = mix(surf.canopy, surf.lush, lush);
-    let cover = surf.flags.x;
+    // Land use (M5 Task 9): the farmed parcels take the canopy, as they take the plants, and the
+    // wild ones between keep the forest.
+    let lu = landuse_at(params, xz);
+    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.ground, footprint);
+    let cover = surf.flags.x * farm.cover;
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
@@ -813,6 +982,18 @@ fn paint(
         c = c * mix(1.0, erg, dune_sea);
     }
 
+    // Fields and pasture (M5 Task 9) on open, gentle ground: not under the canopy that is
+    // left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6.
+    let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea)
+        * (1.0 - smoothstep(0.12, 0.2, slope));
+    var field_weight = 0.0;
+    var field_tilled = 0.0;
+    if farmable > 0.0 && lu.x + lu.y > 0.002 {
+        field_weight = farm.weight * farmable;
+        field_tilled = farm.tilled;
+        c = mix(c, farm.colour, field_weight);
+    }
+
     // The rock on steep slopes (its weight is above).
     c = mix(c, surf.rock, rock);
 
@@ -862,12 +1043,15 @@ fn paint(
     let rock_face = max(rock, band_weight);
     let open = (1.0 - canopy) * (1.0 - sand) * (1.0 - stony_ground) * (1.0 - rock_face);
     let under = canopy * (1.0 - sand) * (1.0 - stony_ground) * (1.0 - rock_face);
+    // Farmed ground: tilled parcels are soil, crops and pasture grass.
+    let farmed = min(field_weight / FIELD_STRENGTH, 1.0);
+    let soil_share = mix(1.0 - green, field_tilled, farmed);
     p.natural_a = vec3<f32>(
-        open * (1.0 - green),
+        open * soil_share,
         sand * (1.0 - stony_ground) * (1.0 - rock_face),
         rock_face,
     );
-    p.natural_b = vec3<f32>(stony_ground * (1.0 - rock_face), open * green, under);
+    p.natural_b = vec3<f32>(stony_ground * (1.0 - rock_face), open * (1.0 - soil_share), under);
     return p;
 }
 

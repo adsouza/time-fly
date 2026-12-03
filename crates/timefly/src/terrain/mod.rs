@@ -176,6 +176,8 @@ pub struct TerrainScene {
     /// The fields' ecology bytes ([`material::ecology_image`]).
     pub inner_ecology: Handle<Image>,
     pub apron_ecology: Handle<Image>,
+    /// Both fields' land use ([`material::landuse_image`]).
+    pub landuse: Handle<Image>,
     /// The fields' water ([`material::water_image`]), which the water's material binds. Empty
     /// (`Handle::default()`) on a replace's swap frame, before the new water is made.
     pub inner_water: Handle<Image>,
@@ -555,6 +557,7 @@ struct FieldImages {
     apron_surface: Handle<Image>,
     inner_ecology: Handle<Image>,
     apron_ecology: Handle<Image>,
+    landuse: Handle<Image>,
     inner_water: Handle<Image>,
     apron_water: Handle<Image>,
 }
@@ -564,6 +567,10 @@ struct FieldImages {
 pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     let texels = |f: &timefly_core::worldgen::generate::Field| (f.res() as usize).pow(2);
     let per_texel = 4 + 4 + 4 + material::WATER_TEXEL_BYTES; // height, surface, ecology, water
+    // The land use: both fields side by side, as tall as the larger (`material::landuse_image`).
+    let landuse = (grid.inner.res() + grid.apron.res()) as usize
+        * grid.inner.res().max(grid.apron.res()) as usize
+        * 4;
     // The heights' river-floor mips (`material::height_image`): (res >> j)² texels for j ≥ 1.
     let floors = |f: &timefly_core::worldgen::generate::Field| {
         (1..=f.res().max(1).ilog2())
@@ -573,6 +580,7 @@ pub fn field_texture_bytes(grid: &RegionGrid) -> usize {
     (texels(&grid.inner) + texels(&grid.apron)) * per_texel
         + (floors(&grid.inner) + floors(&grid.apron)) * 4
         + floors(&grid.inner) * material::WATER_TEXEL_BYTES
+        + landuse
 }
 
 #[instrument(level = "debug", skip_all, fields(inner = grid.inner.res(), apron = grid.apron.res()))]
@@ -585,6 +593,7 @@ fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
         apron_surface,
         inner_ecology,
         apron_ecology,
+        landuse,
     ] = upload_heights(grid, images);
     debug!(
         mib = format!("{:.1}", field_texture_bytes(grid) as f64 / 1_048_576.0),
@@ -597,6 +606,7 @@ fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
         apron_surface,
         inner_ecology,
         apron_ecology,
+        landuse,
         inner_water,
         apron_water,
     }
@@ -610,9 +620,9 @@ fn upload_water(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>
     ]
 }
 
-/// The height, surface and ecology textures: inner and apron heights, inner and apron surfaces,
-/// then inner and apron ecology (12 B a texel).
-fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 6] {
+/// The height, surface, ecology and land-use textures: inner and apron heights, inner and apron
+/// surfaces, inner and apron ecology (12 B a texel), then both fields' land use.
+fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 7] {
     [
         images.add(height_image(&grid.inner)),
         images.add(height_image(&grid.apron)),
@@ -620,6 +630,7 @@ fn upload_heights(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Imag
         images.add(surface_image(&grid.apron)),
         images.add(ecology_image(&grid.inner)),
         images.add(ecology_image(&grid.apron)),
+        images.add(material::landuse_image(grid)),
     ]
 }
 
@@ -745,6 +756,7 @@ fn build_scene(
         apron_surface: fields.apron_surface,
         inner_ecology: fields.inner_ecology,
         apron_ecology: fields.apron_ecology,
+        landuse: fields.landuse,
         inner_water: fields.inner_water,
         apron_water: fields.apron_water,
         palette,
@@ -797,6 +809,7 @@ fn terrain_material(
             apron_ecology: fields.apron_ecology.clone(),
             coarse_paint_noise: COARSE_PAINT_NOISE,
             natural: crate::textures::NATURAL_TEXTURES,
+            landuse: fields.landuse.clone(),
         },
     }
 }
@@ -872,6 +885,7 @@ fn finish_replace(
         &mut scene.apron_surface,
         &mut scene.inner_ecology,
         &mut scene.apron_ecology,
+        &mut scene.landuse,
     ] {
         release(images, h);
     }
@@ -882,6 +896,7 @@ fn finish_replace(
         apron_surface,
         inner_ecology,
         apron_ecology,
+        landuse,
     ] = upload_heights(&grid, images);
     if let Some(mut m) = materials.get_mut(&scene.material) {
         m.extension.inner_height = inner_height.clone();
@@ -890,6 +905,7 @@ fn finish_replace(
         m.extension.apron_surface = apron_surface.clone();
         m.extension.inner_ecology = inner_ecology.clone();
         m.extension.apron_ecology = apron_ecology.clone();
+        m.extension.landuse = landuse.clone();
         m.extension.look = look_for(&grid, options);
     }
     scene.inner_height = inner_height;
@@ -898,6 +914,7 @@ fn finish_replace(
     scene.apron_surface = apron_surface;
     scene.inner_ecology = inner_ecology;
     scene.apron_ecology = apron_ecology;
+    scene.landuse = landuse;
     scene.params = TerrainParams::new(&grid, &scene.settings);
     scene.height_range_m = height_range_m(&grid);
     info!("terrain fields replaced");

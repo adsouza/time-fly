@@ -62,3 +62,66 @@ there is zero until about 2000 BCE, when a few cells to the north show some. Rea
 plain at 2260 BCE would hold hamlets, not villages and towns, so settlements floor HYDE's density
 where people farm (ruling R22). By 1 CE HYDE farms a fifth of the land round the city, and by
 2023 nearly all of it.
+
+## On the ground (Task 9, Step 3)
+
+The land-use field now shows: the terrain paint lays out fields, and the trees keep off them.
+
+- **The texture.** Both fields' land-use bytes go to the terrain material as one `Rgba8Unorm`
+  texture, inner then apron side by side (`material::landuse_image`, binding 112, fragment only,
+  unfiltered and read bilinearly in the shader). At standard resolution it is 6,305,800 bytes.
+  The terrain pipeline now needs 19 sampled textures per stage, and the web build warns when the
+  adapter allows fewer (`diagnostics/session/web.rs`).
+- **Parcels.** The ground is cut into blocks of about 700 m, each turned its own way, whose edges
+  wander by up to about 100 m over 1.9 km, so they read as lanes rather than ruled lines; a 3 m
+  track runs along them. Each block cuts strips about 150 × 55 m (scaled 0.75 to 1.25 per
+  block). A strip's hash against the cropland and pasture shares makes it crop (tilled soil, a
+  young crop or a ripe one, with rows 4 m apart), pasture, or left wild, so the shares set how
+  much of the ground is farmed. Fields go only on open, gentle ground: not under the forest that
+  is left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6. Far off, a
+  strip's colour fades to the shares' mean, so the farmland keeps its tone without sparkling.
+- **The layout is written twice.** In `terrain.wesl` (`fields_at`) and in
+  `timefly_core::landuse::parcels`, with the same constants and seeds
+  (`the_shader_lays_out_the_same_parcels` checks the shader's text). Trees and shrubs stand in
+  no farmed strip; the wild strips keep `(1 − clearing) / (1 − farmed)` of their density, so over
+  many strips the plants still keep `1 − clearing` (`trees_stay_off_farmed_parcels`,
+  `cleared_land_has_fewer_trees`). The painted forest follows them: none on a farmed strip, and
+  on a wild one enough to match, thinning over its last 12 m.
+- **Unknown land use** (no HYDE value, a step not loaded, before 10,000 BCE) changes nothing,
+  in the paint as in the plants.
+
+### Goldens
+
+No region golden changes: the goldens pin the generated fields, and this change is all in the
+paint and the plants' thinning.
+
+### Renders
+
+Rendered on the owner's Mac (Apple GPU, debug build, `examples/region_tour.rs`, 1600 × 900) on
+2026-12-03, before on main and after on this branch. The images are on that Mac in
+`.superpowers/renders/landuse/` (`before/`, `after/`, `after2/`, `after3/`), not in the
+repository:
+
+| Scene | Where and when | Camera |
+|---|---|---|
+| `europe` | 48.30° N 1.70° E (Beauce, south-west of Paris), today | 600 m, high and shaded |
+| `europe-low` | the same | 120 m, shaded |
+| `europe-eye` | the same | 25 m, shaded |
+| `amazon` | 10.0° S 62.5° W (Rondônia), today | 1,500 m |
+| `indus` | Mohenjo-daro, 2260 BCE | 600 m |
+| `indus-27ce` | Mohenjo-daro, 27 CE | 600 m |
+| `iceage` | 48.30° N 1.70° E, 21,000 years ago | 1,500 m |
+
+The farmed scenes changed a lot: Beauce and Rondônia are patchworks of fields. The ice age and
+the Indus at 2260 BCE barely changed, since HYDE has no cropland there yet (R22). The first
+after set had three faults, fixed in the later sets: conifers stood in the middle of the fields
+(the trees were thinned evenly, not by strip), a straight seam ran where two blocks met, and
+then each wood stood on a hard-edged dark rectangle (the paint still thinned the forest evenly
+while the trees had moved into the wild strips).
+
+### Benches
+
+Not run here: the cloud has software Vulkan only, and the Mac renders were debug builds. The
+paint adds one texture read and the parcel hash per terrain pixel. The region and low-flight
+benches, native and web, run at the playtest; if a gate fails there, fade the parcels out
+nearer the camera first.
