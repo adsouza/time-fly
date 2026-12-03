@@ -2355,26 +2355,25 @@ fn fine_ground_bench() {
     }
 }
 
-/// Water-fit Task 3 on the real bake: the lakes a region at `LAKE_LAT`, `LAKE_LON` checks
-/// against the fine ground at `LAKE_AGE_YEARS` (default: the false lake near Dushanbe at 6,895
-/// years ago), with the tiles under them loaded as the shell loads them. Prints each lake's
-/// planned level, kind, area and fit. Diagnosis only.
-#[test]
-#[ignore = "reads the real bake and climate; diagnosis"]
-fn lake_fit_replay() {
-    use std::time::Instant;
+/// The real bake's era at `age` (Myr) with its hydrology, and a region at `lat`, `lon` with
+/// the tiles it and its lake checks read loaded as the shell loads them: calls `f` with the
+/// era's hydrology, the field and the region's spec. Prints the lattice and missing tiles.
+fn with_real_region<R>(
+    lat: f64,
+    lon: f64,
+    age: f64,
+    f: impl FnOnce(
+        &timefly_core::hydrology::EraHydrology,
+        &timefly_core::worldgen::coarse::SnapshotField<'_>,
+        RegionSpec,
+    ) -> R,
+) -> R {
     use timefly_core::hydrology::climate::ZonalClimate;
     use timefly_core::hydrology::{
         HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
     };
     use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::lakefit::lake_fit_tiles;
-    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
-    let (lat, lon) = (
-        env("LAKE_LAT").unwrap_or(38.5),
-        env("LAKE_LON").unwrap_or(68.6),
-    );
-    let age = env("LAKE_AGE_YEARS").unwrap_or(6_895.0) / 1e6;
     let globe = data().join("globe");
     let b = bake(&globe);
     let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
@@ -2427,60 +2426,229 @@ fn lake_fit_replay() {
         sea_level_anomaly_m: anomaly,
         ..RegionSpec::new(centre, YearsBp::from_myr(age), 7)
     };
-    let t = Instant::now();
-    let g = RegionGenerator::new(spec, &field, Some(&h));
-    println!(
-        "region prepared in {:.0} ms",
-        t.elapsed().as_secs_f64() * 1e3
+    f(&h, &field, spec)
+}
+
+/// Water-fit Task 3 on the real bake: the lakes a region at `LAKE_LAT`, `LAKE_LON` checks
+/// against the fine ground at `LAKE_AGE_YEARS` (default: the false lake near Dushanbe at 6,895
+/// years ago), with the tiles under them loaded as the shell loads them. Prints each lake's
+/// planned level, kind, area and fit. Diagnosis only.
+#[test]
+#[ignore = "reads the real bake and climate; diagnosis"]
+fn lake_fit_replay() {
+    use std::time::Instant;
+    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
+    let (lat, lon) = (
+        env("LAKE_LAT").unwrap_or(38.5),
+        env("LAKE_LON").unwrap_or(68.6),
     );
-    // Again, with the era's fits cached: the difference is about what the check costs.
-    let t = Instant::now();
-    let again = RegionGenerator::new(spec, &field, Some(&h));
-    println!(
-        "again with the era's fits: {:.0} ms",
-        t.elapsed().as_secs_f64() * 1e3
-    );
-    assert_eq!(again.lake_fits(), g.lake_fits());
-    drop(again);
-    for &(l, fit) in g.lake_fits() {
-        let lake = &h.lakes[l as usize];
-        let at = h
-            .lake_footprints()
-            .find(|&(_, k)| k == l)
-            .map(|(v, _)| geo_to_latlon(render_to_geo(h.lattice.dir(v))))
-            .unwrap();
+    let age = env("LAKE_AGE_YEARS").unwrap_or(6_895.0) / 1e6;
+    with_real_region(lat, lon, age, |h, field, spec| {
+        let t = Instant::now();
+        let g = RegionGenerator::new(spec, field, Some(h));
         println!(
-            "lake {l} at {:.2},{:.2}: {:?}, level {:.1} m, {:.0} km², fit {fit:?}",
-            at.0, at.1, lake.kind, lake.level_m, lake.area_km2
+            "region prepared in {:.0} ms",
+            t.elapsed().as_secs_f64() * 1e3
         );
-    }
-    // The inner texels each lake's water covers, as drawn.
-    let fits = g.lake_fits().to_vec();
-    let grid = g.finish();
-    let f = &grid.inner;
-    if let Ok(out) = std::env::var("DUMP_OUT") {
-        // Heights and water levels (f32, row-major), for a map.
-        let out = PathBuf::from(out);
-        fs::create_dir_all(&out).unwrap();
-        let raw = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
-        fs::write(out.join("elevation.f32"), raw(f.elevation_m())).unwrap();
-        fs::write(out.join("water.f32"), raw(f.water_level_m())).unwrap();
-    }
-    let texel_km2 = (f.spacing_m() / 1000.0).powi(2);
-    for (l, fit) in fits {
-        let planned = h.lakes[l as usize].level_m;
-        let count = |level: f32| {
-            f.water_level_m()
-                .iter()
-                .zip(f.elevation_m())
-                .filter(|&(&w, &e)| w == level && w > e)
-                .count()
+        // Again, with the era's fits cached: the difference is about what the check costs.
+        let t = Instant::now();
+        let again = RegionGenerator::new(spec, field, Some(h));
+        println!(
+            "again with the era's fits: {:.0} ms",
+            t.elapsed().as_secs_f64() * 1e3
+        );
+        assert_eq!(again.lake_fits(), g.lake_fits());
+        drop(again);
+        // And with an empty era cache (a clone holds none): the lake checks and fine reads run
+        // again, on warm tiles and code.
+        let fresh = timefly_core::hydrology::EraHydrology::clone(h);
+        let t = Instant::now();
+        let cold = RegionGenerator::new(spec, field, Some(&fresh));
+        println!(
+            "again with an empty era cache: {:.0} ms",
+            t.elapsed().as_secs_f64() * 1e3
+        );
+        assert_eq!(cold.lake_fits(), g.lake_fits());
+        drop(cold);
+        for &(l, fit) in g.lake_fits() {
+            let lake = &h.lakes[l as usize];
+            let at = h
+                .lake_footprints()
+                .find(|&(_, k)| k == l)
+                .map(|(v, _)| geo_to_latlon(render_to_geo(h.lattice.dir(v))))
+                .unwrap();
+            println!(
+                "lake {l} at {:.2},{:.2}: {:?}, level {:.1} m, {:.0} km², fit {fit:?}",
+                at.0, at.1, lake.kind, lake.level_m, lake.area_km2
+            );
+        }
+        // The inner texels each lake's water covers, as drawn.
+        let fits = g.lake_fits().to_vec();
+        let grid = g.finish();
+        let f = &grid.inner;
+        if let Ok(out) = std::env::var("DUMP_OUT") {
+            // Heights and water levels (f32, row-major), for a map.
+            let out = PathBuf::from(out);
+            fs::create_dir_all(&out).unwrap();
+            let raw = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+            fs::write(out.join("elevation.f32"), raw(f.elevation_m())).unwrap();
+            fs::write(out.join("water.f32"), raw(f.water_level_m())).unwrap();
+        }
+        let texel_km2 = (f.spacing_m() / 1000.0).powi(2);
+        for (l, fit) in fits {
+            let planned = h.lakes[l as usize].level_m;
+            let count = |level: f32| {
+                f.water_level_m()
+                    .iter()
+                    .zip(f.elevation_m())
+                    .filter(|&(&w, &e)| w == level && w > e)
+                    .count()
+            };
+            let drawn = fit.level_m(planned).map_or(0, count);
+            println!(
+                "lake {l}: {:.0} km² drawn in the inner square ({} km² at the planned level)",
+                drawn as f64 * texel_km2,
+                count(planned) as f64 * texel_km2
+            );
+        }
+    })
+}
+
+/// Water-fit Task 4 on the real bake: how the region's refined rivers sit on the fine ground
+/// (h0 at 300 m) at `RIVER_LAT`, `RIVER_LON`, `RIVER_AGE_YEARS` (default: the Sutlej at 6,895
+/// years ago). For each inner sub-point it reads the fine ground at the centreline and on
+/// both banks (half the channel's drawn width, at least a texel, across its tangent), and
+/// prints how often and how far the water stands above both banks (a floating river) and how
+/// far the channel's floor cuts below the lower bank. Diagnosis only.
+#[test]
+#[ignore = "reads the real bake and climate; diagnosis"]
+fn river_fit_survey() {
+    use timefly_core::worldgen::REGION_SIZE_M;
+    use timefly_core::worldgen::frame::EARTH_RADIUS_M;
+    use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::fine::FineGrid;
+    let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
+    let (lat, lon) = (
+        env("RIVER_LAT").unwrap_or(31.05),
+        env("RIVER_LON").unwrap_or(75.25),
+    );
+    let age = env("RIVER_AGE_YEARS").unwrap_or(6_895.0) / 1e6;
+    with_real_region(lat, lon, age, |h, field, spec| {
+        let g = RegionGenerator::new(spec, field, Some(h));
+        for &(l, fit) in g.lake_fits() {
+            let lake = &h.lakes[l as usize];
+            println!(
+                "lake {l}: {:?}, level {:.1} m, {:.0} km², fit {fit:?}",
+                lake.kind, lake.level_m, lake.area_km2
+            );
+        }
+        let Some(rivers) = g.rivers(FieldKind::Inner) else {
+            println!("no rivers");
+            return;
         };
-        let drawn = fit.level_m(planned).map_or(0, count);
+        let basis = spec.frame().basis();
+        let half = REGION_SIZE_M / 2.0;
+        let grid = FineGrid::new();
+        let texel_m = 293.0;
+        let side = |p: bevy_math::DVec3, across: bevy_math::DVec3, m: f64| {
+            (p + across * (m / EARTH_RADIUS_M)).normalize()
+        };
+        let mut rows = Vec::new();
+        for sp in rivers.subpoints() {
+            let inside = basis
+                .dir_to_local(RenderDir(sp.dir))
+                .is_some_and(|(x, z)| x.abs() <= half && z.abs() <= half);
+            if !inside || sp.tangent == bevy_math::DVec3::ZERO {
+                continue;
+            }
+            let across = sp.dir.cross(sp.tangent).normalize();
+            let b = f64::from(sp.half_width_m).max(texel_m);
+            let nodes = [
+                grid.nearest(RenderDir(sp.dir)),
+                grid.nearest(RenderDir(side(sp.dir, across, b))),
+                grid.nearest(RenderDir(side(sp.dir, across, -b))),
+            ];
+            let hs = g.fine_heights(&nodes);
+            let [Some(c), Some(l), Some(r)] = [hs[0], hs[1], hs[2]] else {
+                continue;
+            };
+            rows.push((sp, c, l, r));
+        }
+        let n = rows.len();
+        let pct = |v: &mut Vec<f32>, q: f64| {
+            v.sort_by(f32::total_cmp);
+            v[((v.len() - 1) as f64 * q) as usize]
+        };
+        let mut above_both: Vec<f32> = rows
+            .iter()
+            .map(|(sp, _, l, r)| sp.level_m - l.max(*r))
+            .collect();
+        let mut above_low: Vec<f32> = rows
+            .iter()
+            .map(|(sp, _, l, r)| sp.level_m - l.min(*r))
+            .collect();
+        let mut above_centre: Vec<f32> = rows.iter().map(|(sp, c, _, _)| sp.level_m - c).collect();
+        let mut trench: Vec<f32> = rows
+            .iter()
+            .map(|(sp, _, l, r)| l.min(*r) - (sp.level_m - sp.depth_m))
+            .collect();
+        let floating = above_both.iter().filter(|&&d| d > 1.0).count();
+        let floating5 = above_both.iter().filter(|&&d| d > 5.0).count();
         println!(
-            "lake {l}: {:.0} km² drawn in the inner square ({} km² at the planned level)",
-            drawn as f64 * texel_km2,
-            count(planned) as f64 * texel_km2
+            "{n} inner sub-points; water above both banks by > 1 m: {floating} ({:.1}%), > 5 m: \
+             {floating5}",
+            100.0 * floating as f64 / n.max(1) as f64
         );
-    }
+        if n > 0 {
+            for (name, v) in [
+                ("level - higher bank", &mut above_both),
+                ("level - lower bank", &mut above_low),
+                ("level - centre", &mut above_centre),
+                ("lower bank - channel floor", &mut trench),
+            ] {
+                println!(
+                    "{name}: p5 {:.1} p50 {:.1} p95 {:.1} max {:.1}",
+                    pct(v, 0.05),
+                    pct(v, 0.5),
+                    pct(v, 0.95),
+                    pct(v, 1.0)
+                );
+            }
+        }
+        rows.sort_by(|a, b| (b.0.level_m - b.2.max(b.3)).total_cmp(&(a.0.level_m - a.2.max(a.3))));
+        if let Some((sp, ..)) = rows.first()
+            && std::env::var_os("RIVER_WALK").is_some()
+        {
+            // The worst river's path down: each node's coarse bed and its fine ground.
+            let nodes = h.rivers.nodes();
+            let mut i = sp.river;
+            for _ in 0..40 {
+                let n = &nodes[i as usize];
+                let d = h.lattice.dir(n.node);
+                let (la, lo) = geo_to_latlon(render_to_geo(d));
+                let fine = g.fine_heights(&[grid.nearest(d)])[0];
+                println!(
+                    "    node {i} at {la:.3},{lo:.3}: bed {:.1}, q {:.0}, fine {fine:?}, down {:?}",
+                    n.bed_m, n.discharge_m3s, n.down
+                );
+                match n.down {
+                    timefly_core::hydrology::Down::River(j) => i = j,
+                    _ => break,
+                }
+            }
+        }
+        for (sp, c, l, r) in rows.iter().take(8) {
+            let (la, lo) = geo_to_latlon(render_to_geo(RenderDir(sp.dir)));
+            println!(
+                "  river {} k {} at {la:.3},{lo:.3}: level {:.1}, bed {:.1}, coarse {:.1}, \
+                 centre {c:.1}, banks {l:.1} {r:.1}, width {:.0}",
+                sp.river,
+                sp.k,
+                sp.level_m,
+                sp.bed_m,
+                sp.coarse_m,
+                2.0 * sp.half_width_m
+            );
+        }
+    });
 }

@@ -2667,11 +2667,12 @@ mod water {
     /// more across its chord than along it (`rivers`, Sidestep), and the apron's courses, whose
     /// floor lattice is coarser than their corridor, no longer search it (Unresolved floor).
     /// Re-pinned again the same day: a lake's water spreads past its reach over lower ground,
-    /// with its dam beyond the spread (`water::lake_spread`).
+    /// with its dam beyond the spread (`water::lake_spread`). And again: the inner rivers' beds
+    /// are lowered onto the fine ground (`rivers`, Fine floor, water-fit Task 4).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0xdf9a_5af1_2ebd_6d3b;
+        const GOLDEN: u64 = 0x6582_0dd4_9966_b4cd;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
@@ -4465,7 +4466,7 @@ mod water {
             .unwrap();
         println!("{fit:?}, planned {planned}");
         assert!(
-            matches!(fit, LakeFit::Dry) || level.is_some_and(|l| l < planned - 50.0),
+            matches!(fit, LakeFit::Dry(_)) || level.is_some_and(|l| l < planned - 50.0),
             "{fit:?} against {planned}"
         );
         let standing = [&grid.inner, &grid.apron]

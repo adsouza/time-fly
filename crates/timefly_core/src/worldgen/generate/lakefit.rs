@@ -16,9 +16,10 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap, HashSet};
 
 use super::fine::{FineGrid, FineNode};
+use super::rivers::river_end_reach_m;
 use super::water::{lake_spread_m, reach_distances};
 use crate::geo::RenderDir;
-use crate::hydrology::params::MIN_LAKE_DEPTH_M;
+use crate::hydrology::params::{MIN_LAKE_DEPTH_M, SUBPOINT_M};
 use crate::hydrology::{EraHydrology, LakeKind};
 use crate::worldgen::REGION_SIZE_M;
 use crate::worldgen::coarse::CoarseField;
@@ -38,8 +39,10 @@ pub enum LakeFit {
     /// stands there instead.
     Lowered(f32),
     /// The basin drains, or the lake stands on no ground below its level, or its water would be
-    /// shallower than [`MIN_LAKE_DEPTH_M`]: no lake.
-    Dry,
+    /// shallower than [`MIN_LAKE_DEPTH_M`]: no lake. The height (m) its basin drains to (where
+    /// the rivers that ran into it now end): the fine spill, the lowest fine ground of a basin
+    /// too shallow to hold water, or the planned level over no lower ground.
+    Dry(f32),
     /// The check could not finish: a height it needed was unknown, or the flood passed
     /// [`LAKE_FIT_MAX_NODES`]. The lake stays as planned.
     Unknown,
@@ -51,7 +54,7 @@ impl LakeFit {
         match self {
             LakeFit::Held | LakeFit::Unknown => Some(level_m),
             LakeFit::Lowered(l) => Some(l),
-            LakeFit::Dry => None,
+            LakeFit::Dry(_) => None,
         }
     }
 }
@@ -134,10 +137,12 @@ impl LakeDomain {
     }
 }
 
-/// The domains of the lakes a region's inner square can draw (unmapped lakes with a footprint
-/// node within its square, widened by the reach and the spread), checkable or not, by lake.
+/// The domains of the lakes a region's inner square can draw or its inner rivers can end in
+/// (unmapped lakes with a footprint node within its square, widened by the reach and the
+/// spread or by [`river_end_reach_m`], whichever is more), checkable or not, by lake.
 pub fn lakes_near(hydro: &EraHydrology, basis: &FrameBasis) -> Vec<LakeDomain> {
-    let half = REGION_SIZE_M / 2.0 + 1.5 * hydro.lattice.mean_spacing_m() + lake_spread_m(hydro);
+    let drawn = 1.5 * hydro.lattice.mean_spacing_m() + lake_spread_m(hydro);
+    let half = REGION_SIZE_M / 2.0 + drawn.max(river_end_reach_m(&hydro.lattice, SUBPOINT_M));
     let mut near: Vec<u16> = hydro
         .lake_footprints()
         .filter(|&(v, _)| {
@@ -228,7 +233,7 @@ pub fn fit_lake(
     }
     if heap.is_empty() {
         // Every seed stands at or above the level: the lake is over no fine ground.
-        return LakeFit::Dry;
+        return LakeFit::Dry(level_m);
     }
     while let Some((_, _, k, w)) = heap.pop() {
         let (v, w) = (nodes[k], f32::from_bits(w));
@@ -273,7 +278,7 @@ pub fn fit_lake(
         }
     }
     if level_m - lowest < MIN_LAKE_DEPTH_M as f32 {
-        LakeFit::Dry
+        LakeFit::Dry(lowest)
     } else {
         LakeFit::Held
     }
@@ -282,7 +287,7 @@ pub fn fit_lake(
 /// The lake after its basin opens at `spill_m`, over fine ground as low as `lowest_m`.
 fn settle(spill_m: f32, lowest_m: f32) -> LakeFit {
     if spill_m - lowest_m < MIN_LAKE_DEPTH_M as f32 {
-        LakeFit::Dry
+        LakeFit::Dry(spill_m)
     } else {
         LakeFit::Lowered(spill_m)
     }
@@ -386,13 +391,13 @@ mod tests {
             }
         };
         let p = Patch::new(40, drained);
-        assert_eq!(p.fit(90.0, &[(0, 0)]), LakeFit::Dry);
+        assert_eq!(p.fit(90.0, &[(0, 0)]), LakeFit::Dry(40.2));
     }
 
     #[test]
     fn a_lake_over_no_lower_ground_is_no_lake_and_unknown_ground_keeps_it() {
         let p = Patch::new(40, |_, _| 120.0);
-        assert_eq!(p.fit(90.0, &[(0, 0)]), LakeFit::Dry);
+        assert_eq!(p.fit(90.0, &[(0, 0)]), LakeFit::Dry(90.0));
         let grid = FineGrid::new();
         let mid = grid.nearest(crate::geo::RenderDir(bevy_math::DVec3::Z));
         let fit = fit_lake(
@@ -409,7 +414,7 @@ mod tests {
     fn a_plain_with_no_rim_drains_at_its_own_height() {
         // Ground falling gently to the east everywhere: the lake leaves the domain at once.
         let p = Patch::new(20, |dc, _| 50.0 - 0.1 * dc as f32);
-        assert_eq!(p.fit(60.0, &[(0, 0)]), LakeFit::Dry);
+        assert_eq!(p.fit(60.0, &[(0, 0)]), LakeFit::Dry(50.0));
         // A tilted plain with a 10 m pit: the pit fills to its lip (the lowest ground beside it, one
         // node east of it at 49.7 m) and the rest drains.
         let pit = |dc: i64, dr: i64| {

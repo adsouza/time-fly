@@ -35,6 +35,7 @@ MANUAL=(
   "timefly_core real_bake_region bench_region_candidates"
   "timefly_core real_bake_region fine_ground_bench"
   "timefly_core real_bake_region lake_fit_replay"
+  "timefly_core real_bake_region river_fit_survey"
   "timefly_core real_bake_region grand_canyon_map"
   "timefly_core real_bake_region holocene_cooling_against_today"
   "timefly_core real_bake_region climate_cost_over_the_sea"
