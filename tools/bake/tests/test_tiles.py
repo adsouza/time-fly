@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pytest
 
-from timefly_bake import cli, formats, tiles
+from timefly_bake import formats, tile_bake, tiles
 
 
 def test_tile_bounds_cover_the_globe_once():
@@ -101,7 +101,7 @@ def test_elevation_is_exact_in_f16_range():
 
 def test_manifest_lists_every_tile_with_hashes(tmp_path):
     elev, kop = _ramp()
-    manifest = cli.write_tiles(elev, kop, tmp_path, {"etopo": "e" * 64, "koppen": "k" * 64}, per_deg=1)
+    manifest = tile_bake.write_tiles(elev, kop, tmp_path, {"etopo": "e" * 64, "koppen": "k" * 64}, per_deg=1)
     on_disk = json.loads((tmp_path / "manifest.json").read_text())
     assert on_disk == manifest
     assert manifest["version"] == 2 and manifest["tile_deg"] == 5 and manifest["samples"] == 6
@@ -153,7 +153,7 @@ def test_overview_is_the_block_mean_and_mode():
 
 def test_manifest_lists_the_overview(tmp_path):
     elev, kop = _ramp()
-    manifest = cli.write_tiles(elev, kop, tmp_path, {"etopo": "e" * 64, "koppen": "k" * 64}, per_deg=1)
+    manifest = tile_bake.write_tiles(elev, kop, tmp_path, {"etopo": "e" * 64, "koppen": "k" * 64}, per_deg=1)
     blob = (tmp_path / manifest["generation"] / "overview.tfgrid").read_bytes()
     assert manifest["overview"] == {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
     header, data = formats.read_tfgrid(tmp_path / manifest["generation"] / "overview.tfgrid")
@@ -184,7 +184,7 @@ def test_everest_survives_the_f16_tile_without_clipping():
 
 def test_failed_rebake_preserves_published_generation(tmp_path, monkeypatch):
     elev, kop = _ramp()
-    first = cli.write_tiles(elev, kop, tmp_path, {}, per_deg=1)
+    first = tile_bake.write_tiles(elev, kop, tmp_path, {}, per_deg=1)
     active = tmp_path / "manifest.json"
     original = active.read_bytes()
     with monkeypatch.context() as patch:
@@ -193,14 +193,14 @@ def test_failed_rebake_preserves_published_generation(tmp_path, monkeypatch):
 
         patch.setattr(tiles, "overview", fail_overview)
         with pytest.raises(OSError, match="interrupted"):
-            cli.write_tiles(elev + 50, kop, tmp_path, {}, per_deg=1)
+            tile_bake.write_tiles(elev + 50, kop, tmp_path, {}, per_deg=1)
     assert active.read_bytes() == original
     previous = tmp_path / first["generation"]
     for entry in first["tiles"]:
         path = previous / f"r{entry['row']:02}c{entry['col']:02}.tfgrid"
         assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"]
     assert hashlib.sha256((previous / "overview.tfgrid").read_bytes()).hexdigest() == first["overview"]["sha256"]
-    second = cli.write_tiles(elev + 50, kop, tmp_path, {}, per_deg=1)
+    second = tile_bake.write_tiles(elev + 50, kop, tmp_path, {}, per_deg=1)
     assert second["generation"] != first["generation"]
     assert json.loads(active.read_text()) == second
     assert previous.is_dir()
