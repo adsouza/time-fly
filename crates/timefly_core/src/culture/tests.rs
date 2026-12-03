@@ -41,6 +41,13 @@ const STOCKHOLM: (f64, f64) = (59.33, 18.07);
 const POVERTY_POINT: (f64, f64) = (32.64, -91.41);
 const YOSEMITE: (f64, f64) = (37.72, -119.64);
 const MECCA: (f64, f64) = (21.42, 39.83);
+const HATTUSA: (f64, f64) = (40.02, 34.62);
+const WASHUKANNI: (f64, f64) = (36.80, 40.10);
+const ASHUR: (f64, f64) = (35.46, 43.26);
+const HALLSTATT: (f64, f64) = (47.56, 13.65);
+const ROME: (f64, f64) = (41.90, 12.50);
+const TEOTIHUACAN: (f64, f64) = (19.69, -98.84);
+const TIKAL: (f64, f64) = (17.22, -89.62);
 
 #[test]
 fn the_andes_at_849_850_851_ce() {
@@ -190,6 +197,65 @@ fn minoans_caption_over_the_aegean_not_scandinavia() {
     assert!(!regions().contains(aegean, latlon_to_geo(STOCKHOLM.0, STOCKHOLM.1)));
 }
 
+/// The owner's 2026-12-03 split: two cultures that held a region at once each get their part of
+/// it, so neither always loses to the newer one at the stops.
+#[test]
+fn split_regions_show_both_neighbours() {
+    let first = |p: (f64, f64), age| cultures(p.0, p.1, age).into_iter().next();
+    let some = |s: &str| Some(s.to_string());
+    // The 2260 and 1930 BCE stops: the Hattians in Anatolia, the Hurrians in the Jazira.
+    for age in [bce(2260.0), bce(1930.0)] {
+        assert_eq!(first(HATTUSA, age), some("Hattians"), "{age:?}");
+        assert_eq!(first(WASHUKANNI, age), some("Hurrians"), "{age:?}");
+    }
+    // 1340 BCE: Mitanni on the Khabur, the Assyrians on the Tigris.
+    assert_eq!(first(WASHUKANNI, bce(1340.0)), some("Mitanni"));
+    assert_eq!(first(ASHUR, bce(1340.0)), some("Assyrians"));
+    // 630 BCE: Hallstatt north of the Alps, the Roman kingdom in Italy.
+    assert_eq!(first(HALLSTATT, bce(630.0)), some("Celts (Hallstatt)"));
+    assert_eq!(first(ROME, bce(630.0)), some("Roman kingdom"));
+    // 420 and 230 BCE: La Tène beyond the Alps, the Republic in Italy.
+    for age in [bce(420.0), bce(230.0)] {
+        assert_eq!(first(HALLSTATT, age), some("La Tène"), "{age:?}");
+        assert_eq!(first(ROME, age), some("Roman Republic"), "{age:?}");
+    }
+    // 250, 390 and 520 CE: Teotihuacan in the Basin of Mexico, the Maya at Tikal.
+    for age in [ce(250.0), ce(390.0), ce(520.0)] {
+        assert_eq!(first(TEOTIHUACAN, age), some("Teotihuacáns"), "{age:?}");
+        assert_eq!(first(TIKAL, age), some("Mayans"), "{age:?}");
+    }
+    // Past Italy's own cultures, Rome falls back to Europe's: the Roman Empire.
+    assert_eq!(first(ROME, ce(100.0)), some("Roman Empire"));
+}
+
+/// Every civilization whose span holds a stop is its region's culture at one of them; only spans
+/// shorter than the gap between stops go unseen (the owner left those as arrival-list lines).
+#[test]
+fn every_civilization_spanning_a_stop_shows_at_one() {
+    use crate::deep_time::StopCatalog;
+    let stops: Vec<YearsBp> = StopCatalog::shipped()
+        .stops()
+        .iter()
+        .map(|s| s.age)
+        .collect();
+    let (c, r) = (chron(), regions());
+    let mut shown = std::collections::HashSet::new();
+    for &age in &stops {
+        for i in 0..r.all().len() {
+            if let Some(a) = attribution::region_culture(c, r, RegionId(i), age) {
+                shown.insert(a.civilization);
+            }
+        }
+    }
+    let hidden: Vec<&str> = (0..c.entries().len())
+        .map(EntryId)
+        .filter(|&i| c.get(i).kind == EntryKind::Civilization && !shown.contains(&i))
+        .filter(|&i| stops.iter().any(|&a| attribution::span_of(c, i).covers(a)))
+        .map(|i| c.get(i).id.as_str())
+        .collect();
+    assert!(hidden.is_empty(), "{hidden:?}");
+}
+
 #[test]
 fn a_point_in_no_polygon_has_no_culture() {
     let south_atlantic = latlon_to_geo(-30.0, -15.0);
@@ -262,7 +328,7 @@ fn the_shipped_chronology_and_regions_validate() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 34);
+    assert_eq!(r.all().len(), 37);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
@@ -425,8 +491,7 @@ fn regions_list_smallest_first() {
 
 #[test]
 fn phases_renew_their_span() {
-    // Mesopotamia at 800 BCE: the Assyrians, renewed in 911 BCE, rather than older spans still
-    // open (the Mitanni of 1550 BCE; the Kassites are an admixture).
+    // Mesopotamia at 800 BCE: the Assyrians, renewed in 911 BCE (the Kassites are an admixture).
     let baghdad = (33.3, 44.4);
     assert_eq!(
         cultures(baghdad.0, baghdad.1, bce(800.0)),
@@ -435,9 +500,14 @@ fn phases_renew_their_span() {
     let span = span_of(chron(), entry("mesopotamia-assyrians-bce2610"));
     assert_eq!(span.renewals, vec![bce(1392.0), bce(911.0)]);
     assert_eq!(span.end, Some(bce(609.0)));
-    // Before the 1392 BCE renewal, a later start wins.
+    // Before the 1392 BCE renewal, the Mitanni's later start wins in their own region, Upper
+    // Mesopotamia (the owner's 2026-12-03 split), and Baghdad keeps the Assyrians.
+    assert_eq!(
+        cultures(WASHUKANNI.0, WASHUKANNI.1, bce(1500.0)),
+        vec!["Mitanni".to_string(), "Assyrians".to_string()]
+    );
     assert_eq!(
         cultures(baghdad.0, baghdad.1, bce(1500.0)),
-        vec!["Mitanni".to_string()]
+        vec!["Assyrians".to_string()]
     );
 }

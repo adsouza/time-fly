@@ -278,6 +278,28 @@ These stay open, because the people or tradition continues today: first Australi
 | `mesoamerica-toltecs-ce950` | 1150 CE | Tula fell about 1150 CE (Healan 2012, *Ancient Mesoamerica* 23:53). |
 | `china-song-ce960` | 1279 CE | The Song dynasty ends in 1279 CE. |
 
+## Region splits (2026-12-03)
+
+With the end dates in, five civilizations still never showed at any stop: each held a stop inside
+its span, but shared its region with a culture that started later, and the most recent start wins
+a region. The owner asked to split those regions (2026-12-03). Three new regions, drawn like the
+others from Natural Earth countries clipped to boxes (`region_outlines.json` says why each is drawn
+as it is), take one culture of each pair:
+
+| Region | Entries moved there | Was | Now shown at |
+|---|---|---|---|
+| Upper Mesopotamia (northeast Syria, southeast Turkey) | `anatolia-hurrians-bce2270`, `mesopotamia-mitanni-bce1550` | Anatolia, Mesopotamia | Hattians in Anatolia at 2260 and 1930 BCE; Mitanni on the Khabur at 1340 BCE |
+| Italy | `frangistan-etruscans-bce900`, `frangistan-roman-kingdom-bce753`, `frangistan-roman-republic-bce509` | Europe | Hallstatt beyond the Alps at 630 BCE; the Roman Republic in Italy at 420 and 230 BCE |
+| Central Mexico (the Basin of Mexico and its rim) | `mesoamerica-teotihuacans-ce150`, `mesoamerica-toltecs-ce950` | Mesoamerica | Teotihuacan at 250, 390 and 520 CE |
+
+The Etruscans and the Toltecs move with their neighbours, since they too were one culture of a
+region held by several. Upper Mesopotamia stops short of the Tigris, so Assyria keeps Ashur and
+Nineveh. Italy after 27 BCE falls back to Europe's Roman Empire.
+
+Eight shorter civilizations still fall between stops (Monte Verde, Clovis, Folsom, Kot Diji, the
+Phrygians, the Neo-Babylonians, Qin and Sui). The owner left them as they are: each still gets a
+line in the arrival list at the next stop.
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).
