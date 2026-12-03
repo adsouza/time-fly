@@ -1,5 +1,6 @@
 import itertools
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -127,6 +128,104 @@ def test_output_files_are_byte_identical_across_runs(tmp_path, monkeypatch):
 def test_a_missing_hyde_file_is_an_error(tmp_path):
     with pytest.raises(HydeError, match="missing HYDE file"):
         landuse.bake_landuse(tmp_path, tmp_path / "out", ["0AD"])
+
+
+def _zip_hyde(folder: Path, labels):
+    """The fixture as HYDE ships it: per step a land-use zip and a population zip (members
+    in a sub-folder, as some archives have), and the land area in a zip of its own."""
+    grids, land = _fixture()
+    for label in labels:
+        for kind, names in (("lu", ["cropland", "grazing"]), ("pop", ["popd", "built"])):
+            with zipfile.ZipFile(folder / f"{label}_{kind}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+                for name in names:
+                    member = landuse.HYDE_FILES[name].format(label=label)
+                    z.writestr(f"{label}/{member}", _esri(grids[name]))
+    with zipfile.ZipFile(folder / "general_files.zip", "w") as z:
+        z.writestr(f"general_files/{landuse.HYDE_LAND_AREA}", _esri(land))
+
+
+def test_grids_are_read_straight_from_hydes_zips(tmp_path, monkeypatch):
+    monkeypatch.setattr(landuse, "HYDE_CELLS_PER_DEG", 12)
+    monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
+    plain, zipped = tmp_path / "plain", tmp_path / "zipped"
+    plain.mkdir()
+    zipped.mkdir()
+    _write_hyde(plain, ["1000BC", "2000AD"])
+    _zip_hyde(zipped, ["1000BC", "2000AD"])
+    a = landuse.bake_landuse(plain, tmp_path / "a", ["1000BC", "2000AD"])
+    b = landuse.bake_landuse(zipped, tmp_path / "b", ["1000BC", "2000AD"])
+    assert a == b
+    for step in a["steps"]:
+        assert (tmp_path / "a" / step["file"]).read_bytes() == (
+            tmp_path / "b" / step["file"]
+        ).read_bytes()
+    # Nothing was unpacked next to the zips.
+    assert sorted(p.suffix for p in zipped.iterdir()) == [".zip"] * 5
+
+
+def test_the_land_area_can_sit_in_another_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(landuse, "HYDE_CELLS_PER_DEG", 12)
+    monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
+    years, general = tmp_path / "years", tmp_path / "general"
+    years.mkdir()
+    general.mkdir()
+    _zip_hyde(years, ["2000AD"])
+    (years / "general_files.zip").rename(general / "general_files.zip")
+    with pytest.raises(HydeError, match="missing HYDE file maxln_cr.asc"):
+        landuse.bake_landuse(years, tmp_path / "a", ["2000AD"])
+    out = tmp_path / "out"
+    args = ["--hyde", str(years), "--hyde", str(general), "--out", str(out), "--steps", "2000AD"]
+    assert landuse.landuse_main(args) == 0
+    assert (out / "l2000AD.tfgrid").is_file()
+
+
+def test_tab_separated_lower_case_headers_parse():
+    """HYDE's garea_cr.asc separates its header with tabs and writes ``nodata_value``."""
+    text = "ncols\t2\nnrows\t1\nxllcorner\t-180\nyllcorner\t-90\ncellsize\t180\nnodata_value\t-9999\n1 -9999\n"
+    header, data = landuse.parse_esri_ascii(text)
+    assert header["ncols"] == 2 and data[0, 0] == 1.0 and np.isnan(data[0, 1])
+
+
+def test_a_name_in_two_zips_is_an_error(tmp_path):
+    _zip_hyde(tmp_path, ["0AD"])
+    with zipfile.ZipFile(tmp_path / "extra.zip", "w") as z:
+        z.writestr(landuse.HYDE_LAND_AREA, "x")
+    with pytest.raises(HydeError, match="is in both"):
+        landuse.HydeSource(tmp_path)
+
+
+def test_skip_missing_bakes_only_the_complete_steps(tmp_path, monkeypatch, caplog):
+    monkeypatch.setattr(landuse, "HYDE_CELLS_PER_DEG", 12)
+    monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
+    hyde = tmp_path / "hyde"
+    hyde.mkdir()
+    _zip_hyde(hyde, ["1000BC", "2000AD"])
+    with zipfile.ZipFile(hyde / "1500AD_lu.zip", "w") as z:  # its population zip never came
+        z.writestr("cropland1500AD.asc", "x")
+    steps = ["1000BC", "1500AD", "2000AD"]
+    with pytest.raises(HydeError, match="missing HYDE file"):
+        landuse.bake_landuse(hyde, tmp_path / "strict", steps)
+    m = landuse.bake_landuse(hyde, tmp_path / "out", steps, skip_missing=True)
+    assert [s["label"] for s in m["steps"]] == ["1000BC", "2000AD"]
+    assert "skipping HYDE step 1500AD" in caplog.text
+    assert not (tmp_path / "out" / "l1500AD.tfgrid").exists()
+    with pytest.raises(HydeError, match="no HYDE step"):
+        landuse.bake_landuse(hyde, tmp_path / "none", ["1500AD"], skip_missing=True)
+
+
+def test_the_landuse_command_takes_steps_and_skip_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(landuse, "HYDE_CELLS_PER_DEG", 12)
+    monkeypatch.setattr(landuse, "OUT_CELLS_PER_DEG", 4)
+    hyde = tmp_path / "hyde"
+    hyde.mkdir()
+    _zip_hyde(hyde, ["2000AD"])
+    out = tmp_path / "out"
+    args = ["--hyde", str(hyde), "--out", str(out), "--steps", "1900AD, 2000AD"]
+    assert landuse.landuse_main(args) == 1
+    assert landuse.landuse_main(args + ["--skip-missing"]) == 0
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert [s["label"] for s in manifest["steps"]] == ["2000AD"]
+    assert landuse.landuse_main(["--hyde", str(hyde), "--out", str(out), "--steps", "1900"]) == 1
 
 
 # --- the arrival table -------------------------------------------------------------------------
