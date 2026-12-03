@@ -177,16 +177,25 @@ fn water_at(params: TerrainParams, xz: vec2<f32>) -> WaterSample {
     return blended_water(inner_water, apron_water, params, xz);
 }
 
-// The floor's elevation gradient under standing water (uphill, rise over run) at xz: minus the
-// gradient of the water's thickness (its level is flat), by a central difference over one texel
-// of the dominant field, so it varies smoothly across texel edges.
+// The ground under the water at xz: the level less the thickness, which is the blended height
+// over wet and dry texels alike (a dry texel's level is its height less NO_WATER_DROP_M, and its
+// thickness that drop).
+fn floor_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let w = water_at(params, xz);
+    return w.level - w.thickness;
+}
+
+// The floor's elevation gradient under standing water (uphill, rise over run) at xz: the
+// gradient of the ground (`floor_at`), by a central difference over one texel of the dominant
+// field, so it varies smoothly across texel edges (`floor_gradient` in timefly_core's swash.rs).
+// Not minus the thickness's gradient: the level drops 64 m at the edge of a cell whose taps are
+// all dry, which read as a slope of 0.1 over the texel beside it and drew foam and swash in
+// texel-wide blocks on flat shores.
 fn floor_gradient(params: TerrainParams, xz: vec2<f32>) -> vec2<f32> {
     let e = texel_step(params, xz);
-    let dx = water_at(params, xz + vec2<f32>(e, 0.0)).thickness
-        - water_at(params, xz - vec2<f32>(e, 0.0)).thickness;
-    let dz = water_at(params, xz + vec2<f32>(0.0, e)).thickness
-        - water_at(params, xz - vec2<f32>(0.0, e)).thickness;
-    return -vec2<f32>(dx, dz) / (2.0 * e);
+    let dx = floor_at(params, xz + vec2<f32>(e, 0.0)) - floor_at(params, xz - vec2<f32>(e, 0.0));
+    let dz = floor_at(params, xz + vec2<f32>(0.0, e)) - floor_at(params, xz - vec2<f32>(0.0, e));
+    return vec2<f32>(dx, dz) / (2.0 * e);
 }
 
 // `rapid_from_speed` in timefly_core: how much of a rapid a river flowing at this speed is.

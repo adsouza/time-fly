@@ -1011,6 +1011,23 @@ mod tests {
     }
 
     #[test]
+    fn floor_gradient_differences_the_ground() {
+        // As `timefly_core::terrain::swash::floor_gradient`: the ground (level less thickness),
+        // not the thickness, whose level drops 64 m at the edge of an all-dry cell.
+        assert!(
+            WATER_WESL
+                .contains("    let w = water_at(params, xz);\n    return w.level - w.thickness;")
+        );
+        for axis in ["vec2<f32>(e, 0.0)", "vec2<f32>(0.0, e)"] {
+            assert!(WATER_WESL.contains(&format!(
+                "floor_at(params, xz + {axis}) - floor_at(params, xz - {axis})"
+            )));
+        }
+        assert!(WATER_WESL.contains("return vec2<f32>(dx, dz) / (2.0 * e);"));
+        assert!(!WATER_WESL.contains("+ vec2<f32>(e, 0.0)).thickness"));
+    }
+
+    #[test]
     fn swell_is_resolved_where_displaced() {
         use timefly_core::terrain::{LodSettings, select_patches};
         // Ruling R2: the shortest displaced wavelength has at least SWELL_MIN_VERTICES vertices
