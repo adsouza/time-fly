@@ -45,6 +45,13 @@ pub fn later_draw_wins_ties(compare: CompareFunction) -> bool {
 pub const ATTRIBUTE_PIECE: MeshVertexAttribute =
     MeshVertexAttribute::new("TimeflyPiece", 0x7f1e_0901, VertexFormat::Uint32x3);
 
+/// Per-vertex seam weight (`globe.wesl`'s continuous detail): 1 at a corner where plates meet
+/// or overlap, 0 inside a single plate. The detail noise keys on the era-frame direction near
+/// seams and on the plate-fixed crust inside, so plates that meet never draw two noise fields
+/// side by side along a footprint cell's straight edge.
+pub const ATTRIBUTE_SEAM: MeshVertexAttribute =
+    MeshVertexAttribute::new("TimeflySeam", 0x7f1e_0902, VertexFormat::Float32);
+
 /// Plate-index bit of a skirt's foot: the vertex sits on the ocean shell instead of the
 /// displaced surface (`SKIRT_FOOT` in `globe.wesl`).
 pub const SKIRT_FOOT: u32 = 1 << 31;
@@ -157,6 +164,8 @@ pub struct PlatePieces {
     pub positions: Vec<[f32; 3]>,
     /// Per vertex: `[plate index (| SKIRT_FOOT), cell interval list, corner interval list]`.
     pub pieces: Vec<[u32; 3]>,
+    /// Per vertex: [`ATTRIBUTE_SEAM`]'s weight, 1 at a corner where plates meet, else 0.
+    pub seams: Vec<f32>,
     pub indices: Vec<u32>,
     /// Interval lists by id; the GPU gets one validity flag word per list.
     pub lists: Vec<IntervalList>,
@@ -188,6 +197,10 @@ impl PlatePieces {
         .with_inserted_attribute(
             ATTRIBUTE_PIECE,
             VertexAttributeValues::Uint32x3(self.pieces.clone()),
+        )
+        .with_inserted_attribute(
+            ATTRIBUTE_SEAM,
+            VertexAttributeValues::Float32(self.seams.clone()),
         )
         .with_inserted_indices(Indices::U32(self.indices.clone()))
     }
@@ -286,6 +299,38 @@ pub fn build_plate_pieces(
             }
         }
     }
+    // Seams: a corner whose occupied cells don't all list exactly one and the same plate.
+    let mut cell_plates: HashMap<usize, Vec<u32>> = HashMap::new();
+    for &(cell, plate, _) in &occupied {
+        let plates = cell_plates.entry(cell).or_default();
+        if !plates.contains(&plate) {
+            plates.push(plate);
+        }
+    }
+    let mut corner_cells: HashMap<CornerKey, Vec<usize>> = HashMap::new();
+    for &cell in cell_plates.keys() {
+        for quad in sub_quads(cell) {
+            for key in quad {
+                let cells = corner_cells.entry(key).or_default();
+                if !cells.contains(&cell) {
+                    cells.push(cell);
+                }
+            }
+        }
+    }
+    let seam = |key: CornerKey| -> f32 {
+        let cells = &corner_cells[&key];
+        let first = &cell_plates[&cells[0]];
+        let single = |c: &usize| {
+            let plates = &cell_plates[c];
+            plates.len() == 1 && plates[0] == first[0]
+        };
+        if first.len() == 1 && cells.iter().all(single) {
+            0.0
+        } else {
+            1.0
+        }
+    };
     let corner_list = |plate: u32, key: CornerKey| -> u32 {
         let (face, col, row) = dir_to_texel(RenderDir(key_dir_f64(key)), n);
         let tie_cell = (face as usize * n as usize + row as usize) * n as usize + col as usize;
@@ -361,6 +406,7 @@ pub fn build_plate_pieces(
     let mut corner_lists: HashMap<(u32, CornerKey), u32> = HashMap::new();
     let mut positions = Vec::new();
     let mut pieces: Vec<[u32; 3]> = Vec::new();
+    let mut seams: Vec<f32> = Vec::new();
     let mut indices = Vec::new();
     for &(cell, plate, list) in &occupied {
         for quad in sub_quads(cell) {
@@ -371,6 +417,7 @@ pub fn build_plate_pieces(
                         .or_insert_with(|| corner_list(plate, key));
                     positions.push(key_dir(key));
                     pieces.push([plate, list, corner]);
+                    seams.push(seam(key));
                     positions.len() as u32 - 1
                 })
             });
@@ -381,9 +428,11 @@ pub fn build_plate_pieces(
         for (a, b) in rim_edges(cell, plate) {
             let mut foot = |key: CornerKey| {
                 *feet.entry((plate, list, key)).or_insert_with(|| {
-                    let top = pieces[vertices[&(plate, list, key)] as usize];
+                    let top = vertices[&(plate, list, key)] as usize;
+                    let piece = pieces[top];
+                    seams.push(seams[top]);
                     positions.push(foot_dir(plate, list, key));
-                    pieces.push([top[0] | SKIRT_FOOT, top[1], top[2]]);
+                    pieces.push([piece[0] | SKIRT_FOOT, piece[1], piece[2]]);
                     positions.len() as u32 - 1
                 })
             };
@@ -395,6 +444,7 @@ pub fn build_plate_pieces(
     PlatePieces {
         positions,
         pieces,
+        seams,
         indices,
         lists,
     }
@@ -560,6 +610,35 @@ mod tests {
                 p.lists[a[2] as usize].plate.0, a[0],
                 "corner list of the same plate"
             );
+        }
+    }
+
+    #[test]
+    fn seams_mark_corners_where_plates_meet_and_nowhere_else() {
+        // Plate 0 west of x = 0, plate 1 east of it: only corners on the meridian x = 0 touch
+        // both plates' cells.
+        let f = footprints(8, |d| vec![(u32::from(d.x >= 0.0), 0.0, 540.0)]);
+        let p = build_plate_pieces(&f, &[0, 1], 2);
+        assert_eq!(p.seams.len(), p.positions.len());
+        let mut seen = [false; 2];
+        for ((pos, piece), &seam) in p.positions.iter().zip(&p.pieces).zip(&p.seams) {
+            let on_meridian = pos[0].abs() < 1e-6;
+            if piece[0] & SKIRT_FOOT == 0 {
+                assert_eq!(seam, f32::from(u8::from(on_meridian)), "{pos:?}");
+                seen[usize::from(on_meridian)] = true;
+            }
+        }
+        assert_eq!(
+            seen,
+            [true, true],
+            "the fixture has interior and seam corners"
+        );
+        // Where two plates overlap in one cell, every corner of that cell is a seam.
+        let p = build_plate_pieces(&two_plates(), &[1, 0], 1);
+        for ((pos, piece), &seam) in p.positions.iter().zip(&p.pieces).zip(&p.seams) {
+            if pos[0] > 0.5 && pos[2] > 0.5 && piece[0] & SKIRT_FOOT == 0 {
+                assert_eq!(seam, 1.0, "overlap corner {pos:?}");
+            }
         }
     }
 

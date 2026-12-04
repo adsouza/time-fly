@@ -416,7 +416,7 @@ fn plate_source_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>, ov: f3
 // The plate's detailed elevation (m) at plate-fixed `p` for a pixel `footprint_m` wide: the
 // region generator's height rule (terrain(): coarse + detail through the coastline rule) at the
 // levels the pixel resolves, and the frames' own elevation from orbit.
-fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, footprint_m: f32) -> f32 {
+fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, era: vec3<f32>, seam: f32, footprint_m: f32) -> f32 {
     let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
     let bits = u32(params.detail.y);
     let etopo = select(0.0, weights.x, (bits & 1u) != 0u) + select(0.0, weights.y, (bits & 2u) != 0u);
@@ -435,7 +435,17 @@ fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, footprint_m: f32) 
         plate_source_elevation(plate, weights, cd[2], ov),
         plate_source_elevation(plate, weights, cd[3], ov)
     );
-    let d = detail_m(p, plate.detail_seed, spacing, center, corner_slope(c, spacing), footprint_m);
+    // The plate's own detail inside it (keyed to its crust, as regions key it); near a seam the
+    // era-frame direction's, which every plate drawn at a pixel shares, so no plate boundary or
+    // overlap draws a straight edge between two noise fields (the region blends its keys there).
+    let slope = corner_slope(c, spacing);
+    var d = 0.0;
+    if seam < 1.0 {
+        d += (1.0 - seam) * detail_m(p, plate.detail_seed, spacing, center, slope, footprint_m);
+    }
+    if seam > 0.0 {
+        d += seam * detail_m(era, params.seeds.x, spacing, center, slope, footprint_m);
+    }
     let h = select(coastline_clamp(center + d, c), paleo_height(center, d, c), paleo);
     return mix(center, h, first);
 }
@@ -470,6 +480,8 @@ struct PieceVertex {
     @location(0) position: vec3<f32>,
     // (plate index, cell interval list, corner interval list)
     @location(1) piece: vec3<u32>,
+    // 1 at a corner where plates meet or overlap, 0 inside one plate (mesh::ATTRIBUTE_SEAM).
+    @location(2) seam: f32,
 }
 
 struct PieceOut {
@@ -478,6 +490,7 @@ struct PieceOut {
     // (plate index | SKIRT_FOOT on skirts, cell interval list)
     @location(1) @interpolate(flat) piece: vec2<u32>,
     @location(2) world: vec3<f32>,
+    @location(3) seam: f32,
 }
 
 struct PieceFragment {
@@ -491,6 +504,7 @@ struct PieceFragment {
 fn vertex(v: PieceVertex) -> PieceOut {
     var out: PieceOut;
     out.plate_dir = v.position;
+    out.seam = v.seam;
     let foot = (v.piece.x & SKIRT_FOOT) != 0u;
     let plate_index = v.piece.x & ~SKIRT_FOOT;
     out.piece = v.piece.xy;
@@ -566,7 +580,9 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let dpy = dpdy(p);
     let footprint = pixel_footprint_m(dpx, dpy);
     let elev = plate_elevation(plate, w, p);
-    let fine = plate_fine(plate, w, p, footprint);
+    // The era direction every plate at this pixel shares (pixel_era_dir uses no derivatives).
+    let d_rank = pixel_era_dir(in.clip, in.world);
+    let fine = plate_fine(plate, w, p, d_rank, clamp(in.seam, 0.0, 1.0), footprint);
     // The detail's extra lift over the frames' (km), which only shades: the vertices stay put.
     let extra = (max(fine, 0.0) - max(elev, 0.0)) * params.shape.y / 1000.0;
     let dhx = dpdx(extra);
@@ -579,8 +595,7 @@ fn fragment(in: PieceOut) -> PieceFragment {
     if w.x + w.y <= 0.0 {
         discard;
     }
-    // Rank overlaps by the elevation at the pixel's common era direction.
-    let d_rank = pixel_era_dir(in.clip, in.world);
+    // Rank overlaps by the elevation at the pixel's common era direction (d_rank, above).
     if skirt {
         // A skirt uncovers the frames' own land at the pixel, as the ocean shell draws gap
         // land, where the shell would otherwise show ocean under a texel a piece should cover.

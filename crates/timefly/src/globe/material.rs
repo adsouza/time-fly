@@ -37,7 +37,7 @@ use crate::region::REGION_SEED;
 
 pub use timefly_core::globe::EARTH_RADIUS_KM;
 
-use super::mesh::{ATTRIBUTE_PIECE, IntervalList, PIECE_DEPTH_COMPARE};
+use super::mesh::{ATTRIBUTE_PIECE, ATTRIBUTE_SEAM, IntervalList, PIECE_DEPTH_COMPARE};
 
 /// `globe.wesl`, embedded so the globe renders from any asset root.
 pub const GLOBE_SHADER: Handle<Shader> = uuid_handle!("6f2d0f0e-7a4b-4c2e-9d61-3b1f9a0c9e01");
@@ -347,6 +347,7 @@ impl Material for PlateMaterial {
         descriptor.vertex.buffers = vec![layout.0.get_layout(&[
             Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
             ATTRIBUTE_PIECE.at_shader_location(1),
+            ATTRIBUTE_SEAM.at_shader_location(2),
         ])?];
         Ok(())
     }
