@@ -1064,9 +1064,16 @@ fn obstacle_case(
                 state.bounce
             );
         } else {
-            // Between bounces it only fades (or loses what pushes into an obstacle).
+            // Between bounces it only fades (or loses what pushes into an obstacle). Measured in
+            // f64 and within a few f32 ulps: the bounce is stored in f32, so a flick's 60 m/s
+            // bounce projected off a trunk can round a hair longer (f32 spacing there is
+            // 7.6e-6 m/s) though the projection itself never lengthens it.
+            let (now, was) = (
+                state.bounce.as_dvec3().length(),
+                before.bounce.as_dvec3().length(),
+            );
             prop_assert!(
-                state.bounce.length() <= before.bounce.length() + 1e-6,
+                now <= was * (1.0 + 1e-6) + 1e-9,
                 "{:?} grew from {:?}",
                 state.bounce,
                 before.bounce
