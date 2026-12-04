@@ -35,11 +35,12 @@ on a banner with its result (`... bench finished: PASS` or `FAIL`), and prints a
 | Bench | Takes about | What is new in M5 |
 |---|---|---|
 | `--region-bench` | M4's 15 minutes plus two stops | two stops at the end: Indus at Mohenjo-daro, Mature Harappan (flight gated) and Harappa on the Ravi, Mature Harappan (flight reported only), both at 2260 BCE. 12 stops, the globe pan counted |
-| `--low-flight-bench` | M4's 15 minutes plus two skims | two skims at 2260 BCE: a village near Mohenjo-daro and Mohenjo-daro town, the town pose for the budgets (both flight gated) |
+| `--low-flight-bench` | M4's 15 minutes plus three skims | two skims at 2260 BCE, a village near Mohenjo-daro and Mohenjo-daro town, and one of today over the Ganges town near Patna, the densest town pose worldwide and the town pose for the budgets (Task 18; all flight gated) |
 | `--journey-bench` | M4's 6 minutes plus the Indus route | the Indus route north from Mohenjo-daro at 2260 BCE, with its time steps (R13) |
 
 To repeat one region, add `--region=LAT,LON,AGE_YEARS` (one flight, no pan or memory cycles):
-`--low-flight-bench --region=27.29365,68.13889,4285` is the town pose alone.
+`--low-flight-bench --region=25.68683,85.09301,0` is the town pose alone, and
+`--low-flight-bench --region=27.29365,68.13889,4285` Mohenjo-daro town.
 
 ### What to record
 
@@ -49,7 +50,7 @@ Write the second run's figures under a "Task 15" heading in this folder's `perfo
 | Figure | Where it is in the summary | Budget |
 |---|---|---|
 | Frame time | the `regions (R14 frame rate)` line and each region's block (p95, uncapped) | 16.67 ms p95 where gated |
-| The town pose | the Mohenjo-daro town block of the low-flight bench | 16.67 ms p95 at 2560 × 1440, render scale ≥ 0.85 |
+| The town pose | the Ganges town near Patna block of the low-flight bench (Mohenjo-daro town's too) | 16.67 ms p95 at 2560 × 1440, render scale ≥ 0.85 |
 | Render scale | each block's `render scale over flight frames` line | ≥ 0.85 at the town pose |
 | Draw calls | not in the summary: an Xcode Metal frame capture at the town pose, against the `town_draws` figures in [`town-draws.md`](town-draws.md) | at most 40 added by settlements and vessels |
 | Colliders | each block's `obstacles` count | at most 512 (`MAX_OBSTACLES`) |

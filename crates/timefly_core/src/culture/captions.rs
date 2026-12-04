@@ -3,6 +3,9 @@
 //!
 //! - **Point and age.** The ground point below the fly and the shown age. Only entries whose
 //!   polygon holds the point can caption, and none before its date.
+//! - **The epoch first.** Older than the Holocene, a stay's first caption names the geologic
+//!   epoch ([`epoch_at`]): *Late Cretaceous · Mesozoic era · 100.5 to 66 million years ago*, on the
+//!   globe and in a region (owner, 2026-12-04).
 //! - **Cultures only.** Captions name civilizations, their phases, ends and arrivals. Inventions
 //!   and one-off events and finds never caption (owner, 2026-12-04): they read as the name of the
 //!   place in the caption line.
@@ -14,9 +17,10 @@
 //!   at a stop, also the arrival captions: the culture [`culture_at`] names first (smallest region
 //!   first), with how long it has existed, then the place's other entries dated after the next
 //!   older stop, oldest first, each with how long before the age it was (*years earlier*; *years
-//!   ago* at the present). A civilization that began and ended in that time shows its dates (*Kot
-//!   Diji · Indus Valley · 2800 BCE to 2610 BCE*).
-//! - **One at a time**, in this order: the arrival caption, the arrival list (oldest first), then a
+//!   ago* at the present). A civilization that began and ended in that time stays in the data but
+//!   not in the list, nor does its end (owner, 2026-12-04).
+//! - **One at a time**, in this order: the epoch, the arrival caption, the arrival list (oldest
+//!   first), then a
 //!   just-crossed date, then the smallest polygon, kind ([`kind_rank`]), the nearest date and the
 //!   id. The rest wait until the current one has faded out.
 //! - **Stays.** An entry shows once per stay. A new stay starts when the shell's `stay` count
@@ -29,8 +33,9 @@ use std::collections::BTreeSet;
 
 use super::attribution::{culture_at, span_of};
 use super::entries::{Chronology, Entry, EntryId, EntryKind};
+use super::epochs::{epoch_at, epoch_caption};
 use super::regions::Regions;
-use super::{age_year_text, capitalised, caption_text, format_entry_date, place_name};
+use super::{capitalised, caption_text, format_entry_date, place_name};
 use crate::deep_time::{StopCatalog, YearsBp, years_to_slider};
 use crate::geo::GeoDir;
 
@@ -57,14 +62,34 @@ pub enum Wording {
     Arrival,
     /// An arrival list entry: *Aryans arrive · South Asia · 90 years earlier, 1750 BCE*.
     Ago,
+    /// The geologic epoch: *Late Cretaceous · Mesozoic era · 100.5 to 66 million years ago*.
+    Epoch,
 }
 
-/// One caption to show: its entry, how it is worded, and the line.
+/// What a caption names: a chronology entry, or an epoch (an index into
+/// [`EPOCHS`](super::epochs::EPOCHS)).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Subject {
+    Entry(EntryId),
+    Epoch(usize),
+}
+
+/// One caption to show: what it names, how it is worded, and the line.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Caption {
-    pub entry: EntryId,
+    pub subject: Subject,
     pub wording: Wording,
     pub text: String,
+}
+
+impl Caption {
+    /// The entry it names, unless it names an epoch.
+    pub fn entry(&self) -> Option<EntryId> {
+        match self.subject {
+            Subject::Entry(id) => Some(id),
+            Subject::Epoch(_) => None,
+        }
+    }
 }
 
 /// What the shell should do with the caption line this frame.
@@ -80,10 +105,10 @@ pub enum CaptionChange {
 /// What [`caption_step`] remembers between frames.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CaptionState {
-    /// The entries shown in this stay (an arrival caption counts as its civilization's).
-    pub shown: BTreeSet<EntryId>,
+    /// What was shown in this stay (an arrival caption counts as its civilization's).
+    pub shown: BTreeSet<Subject>,
     /// The caption in flight and the time it started (seconds).
-    pub current: Option<(EntryId, f64)>,
+    pub current: Option<(Subject, f64)>,
     /// The age at the last step.
     pub last_age: YearsBp,
     /// The age before the last age change (equal to `last_age` until one happens).
@@ -173,7 +198,8 @@ fn grouped(n: u64) -> String {
 
 /// The line for `entry` worded as `wording` at `age` (D2's arrival wording), its first letter
 /// capitalised (the sheet writes `first Australians`). At the entry's own date, the arrival and ago
-/// wordings fall back to D2's table (*began 2610 BCE* at the 2610 BCE stop).
+/// wordings fall back to D2's table (*began 2610 BCE* at the 2610 BCE stop), and so does the epoch
+/// wording, which names no entry.
 pub fn caption_line(
     chron: &Chronology,
     regions: &Regions,
@@ -182,7 +208,7 @@ pub fn caption_line(
     age: YearsBp,
 ) -> String {
     let since = entry.game_age.0 - age.0;
-    if wording == Wording::Entry || since < SAME_AGE_YEARS {
+    if matches!(wording, Wording::Entry | Wording::Epoch) || since < SAME_AGE_YEARS {
         return caption_text(chron, regions, entry);
     }
     let place = place_name(regions, entry);
@@ -195,13 +221,6 @@ pub fn caption_line(
     // The subject as D2 words it, before its last ` · `.
     let full = caption_text(chron, regions, entry);
     let subject = capitalised(full.split(" · ").next().unwrap_or(entry.display_name()));
-    if entry.kind == EntryKind::Civilization
-        && let Some(end) = span_of(chron, chron.find(&entry.id).expect("its own entry")).end
-        && end.0 >= age.0
-    {
-        // Over by the age: its dates, not how long ago it began.
-        return format!("{subject} · {place} · {date} to {}", age_year_text(end));
-    }
     // Before the shown age, which is the present only at the present.
     let ago = if age.0 < SAME_AGE_YEARS {
         "ago"
@@ -240,10 +259,33 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     } = *input;
     let here = entries_here(chron, regions, geo);
     let mut out: Vec<Caption> = Vec::new();
+    if let Some(epoch) = epoch_at(age) {
+        out.push(Caption {
+            subject: Subject::Epoch(epoch),
+            wording: Wording::Epoch,
+            text: epoch_caption(epoch),
+        });
+    }
     let caption = |id: EntryId, wording: Wording| Caption {
-        entry: id,
+        subject: Subject::Entry(id),
         wording,
         text: caption_line(chron, regions, chron.get(id), wording, age),
+    };
+    let next_older = stops.next(age);
+    // Began and ended since the next older stop, or the end of one that did: kept in the data,
+    // left out of captions (owner, 2026-12-04).
+    let came_and_went = |id: EntryId| {
+        let e = chron.get(id);
+        match e.kind {
+            EntryKind::Civilization => {
+                e.game_age.0 < next_older.0
+                    && span_of(chron, id).end.is_some_and(|end| end.0 >= age.0)
+            }
+            EntryKind::End => e
+                .ends
+                .is_some_and(|civ| chron.get(civ).game_age.0 < next_older.0),
+            _ => false,
+        }
     };
 
     let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
@@ -254,13 +296,15 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
         if let Some(civ) = arrival {
             out.push(caption(civ, Wording::Arrival));
         }
-        let next_older = stops.next(age);
         let mut since: Vec<EntryId> = here
             .iter()
             .copied()
             .filter(|&id| {
                 let e = chron.get(id);
-                Some(id) != arrival && e.game_age.0 < next_older.0 && e.game_age.0 >= age.0
+                Some(id) != arrival
+                    && e.game_age.0 < next_older.0
+                    && e.game_age.0 >= age.0
+                    && !came_and_went(id)
             })
             .collect();
         // Oldest first; the chronology is sorted oldest first, so ties keep its order.
@@ -277,9 +321,8 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
 
     let s_age = years_to_slider(age);
     // Only since the next older stop: a long jump forward crosses whole eras.
-    let since_stop = stops.next(age);
     let crossed = |e: &Entry| {
-        e.game_age.0 >= age.0 && e.game_age.0 < changed_from.0 && e.game_age.0 < since_stop.0
+        e.game_age.0 >= age.0 && e.game_age.0 < changed_from.0 && e.game_age.0 < next_older.0
     };
     // A civilization only while it lasts.
     let current = |id: EntryId| {
@@ -288,8 +331,8 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let mut rest: Vec<(bool, EntryId)> = here
         .iter()
         .copied()
-        .filter(|id| out.iter().all(|c| c.entry != *id))
-        .filter(|&id| current(id))
+        .filter(|id| out.iter().all(|c| c.entry() != Some(*id)))
+        .filter(|&id| current(id) && !came_and_went(id))
         .filter_map(|id| {
             let e = chron.get(id);
             let windowed =
@@ -349,11 +392,11 @@ pub fn caption_step(input: &CaptionInput, state: &CaptionState) -> (CaptionChang
 
     match queue(input, next.changed_from)
         .into_iter()
-        .find(|c| !next.shown.contains(&c.entry))
+        .find(|c| !next.shown.contains(&c.subject))
     {
         Some(caption) => {
-            next.shown.insert(caption.entry);
-            next.current = Some((caption.entry, input.now_s));
+            next.shown.insert(caption.subject);
+            next.current = Some((caption.subject, input.now_s));
             (CaptionChange::Show(caption), next)
         }
         None => (CaptionChange::None, next),

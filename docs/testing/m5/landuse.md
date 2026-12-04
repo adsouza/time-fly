@@ -55,7 +55,7 @@ are small because most of their land is still zero.
 | 1950AD | 76 | 479,070 |
 | 2023AD | 3 | 521,495 |
 
-## The KK09 clearing floor (ruling R36)
+## The KK09 clearing floor (ruling R38)
 
 HYDE leaves pre-industrial Europe mostly wooded: Cambridgeshire at 1300 CE was about 0.3 cleared
 (HYDE's 1100 and 1500 CE steps, both around a quarter cropland and 8% grazing), and the cell by

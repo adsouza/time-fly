@@ -46,11 +46,12 @@ use crate::worldgen::biome::BiomeClass;
 use crate::worldgen::grid::RegionGrid;
 
 pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_from_json};
-pub use field::SettlementField;
+pub use field::{SettlementField, SiteCarry};
 pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
 pub use params::*;
 pub use sites::{
-    climate_at, covered_documented, fit_to_water, layout_radius_m, setting_at, sites_in,
+    SiteScan, WaterFit, climate_at, covered_documented, fit_to_water, layout_radius_m, setting_at,
+    sites_in,
 };
 pub use styles::{style_at, style_for_culture};
 
@@ -230,6 +231,13 @@ pub enum Style {
     Colonial,
     /// The modern town: dense blocks of three to six storeys wall to wall along the streets.
     Modern,
+    /// Round houses in rings round an open plaza, as [`Style::Ring`], with stone spheres set in
+    /// a line across the plaza (the Diquís chiefdoms of southern Costa Rica, Finca 6).
+    Spheres,
+    /// Round houses each on its own level terrace walled in stone, in rows along the slope
+    /// joined by stone paths (the Tairona towns of the Sierra Nevada de Santa Marta, Ciudad
+    /// Perdida).
+    Terraces,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

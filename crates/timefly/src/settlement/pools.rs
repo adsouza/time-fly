@@ -29,6 +29,7 @@ use bevy::math::DVec3;
 use bevy::mesh::MeshTag;
 use bevy::prelude::*;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
 use timefly_core::settlement::{KitId, SettlementField};
 
 use super::material::{SettlementMaterial, building_tag, settlement_material};
@@ -158,6 +159,13 @@ pub fn spawn_building(
     // The platform is the building's child, so it shows and hides with it. It casts no shadow,
     // so the shadow passes keep R8's count of shadow-casting forms.
     if let Some(local) = platform_transform(b) {
+        // A stone-faced platform is walled in the kit's baked brick (the Tairona's terraces,
+        // the Diquís cobble-faced mounds).
+        let tag = if b.stone_platform {
+            MeshTag::new(building_tag(MATERIAL_BAKED_BRICK.0, b.seed))
+        } else {
+            tag
+        };
         let platform = if block {
             assets.block.clone()
         } else {

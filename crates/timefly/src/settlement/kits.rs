@@ -6,7 +6,9 @@
 //! ([`timefly_core::settlement::Kits`]): a family's index is its [`KitId`], and a culture no
 //! family names takes the table's default.
 
-use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
+use timefly_core::settlement::layout::{
+    MATERIAL_BAKED_BRICK, MATERIAL_MONUMENT, MATERIAL_MUD_BRICK, MATERIAL_REED,
+};
 use timefly_core::settlement::{Climate, FormId, KitId, Kits, MaterialId};
 
 use crate::settlement::meshes::{FORMS, form_index, mesh_index};
@@ -18,6 +20,9 @@ pub const MATERIAL_NAMES: [(MaterialId, &str); 3] = [
     (MATERIAL_MUD_BRICK, "mud_brick"),
     (MATERIAL_REED, "reed"),
 ];
+/// The material a family may name besides those (`kits.json`'s "monument": a carved stone
+/// monument's stone); a family that doesn't draws it as its baked brick.
+pub const OPTIONAL_MATERIAL: (MaterialId, &str) = (MATERIAL_MONUMENT, "monument");
 /// The most materials a kit has (the shader's table holds this many, each a wall and a roof).
 pub const MAX_KIT_MATERIALS: usize = 4;
 
@@ -131,7 +136,12 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
             return Err(err("an era ending before it starts"));
         }
         let mut materials = Vec::new();
-        for (mid, name) in MATERIAL_NAMES {
+        let (optional, optional_name) = OPTIONAL_MATERIAL;
+        let named = f["materials"][optional_name].is_object();
+        for (mid, name) in MATERIAL_NAMES
+            .into_iter()
+            .chain(named.then_some(OPTIONAL_MATERIAL))
+        {
             let m = &f["materials"][name];
             if m.is_null() {
                 return Err(err(&format!("no material {name}")));
@@ -148,6 +158,13 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
                 roof: surface("roof")?,
                 wall_tint: tint(&m["wall_tint"], &err(name))?,
                 roof_tint: tint(&m["roof_tint"], &err(name))?,
+            });
+        }
+        if !named {
+            let brick = materials[0].clone();
+            materials.push(KitMaterial {
+                id: optional,
+                ..brick
             });
         }
         // Each form its own mesh, unless `meshes` names one (for every climate, or one each).
@@ -563,7 +580,53 @@ mod tests {
         assert_eq!(mesh(FORM_SHELTER), "hide_tent");
         let tent = ar.material(MATERIAL_REED);
         assert_eq!(tent.wall, Surface::Hide);
+        // Sod and turf roofs draw as earth tinted green: as thatch they read as straw (the Mac's
+        // Point Hope render, 2026-12-04).
+        let winter = ar.material(MATERIAL_MUD_BRICK);
+        assert_eq!(winter.roof, Surface::MudPlaster);
+        let [r, g, b] = winter.roof_tint;
+        assert!(g > r && g > b, "{:?}", winter.roof_tint);
         assert!(ar.references.iter().any(|r| r.contains("McGhee")));
+    }
+
+    #[test]
+    fn the_chibchan_kit_draws_round_houses_terraces_and_spheres() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("chibchan");
+        assert_ne!(id, t.kits.default);
+        let ch = t.family(id);
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER, FORM_SPHERE};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(ch.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "round_house");
+        assert_eq!(mesh(FORM_SHELTER), "round_house");
+        assert_eq!(mesh(FORM_SPHERE), "sphere");
+        // Terraces walled in stone with earth tops; the spheres smooth and grey.
+        let terrace = ch.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (terrace.wall, terrace.roof),
+            (Surface::Stone, Surface::MudPlaster)
+        );
+        let sphere = ch.material(MATERIAL_MONUMENT);
+        assert_eq!(sphere.id, MATERIAL_MONUMENT);
+        assert_eq!(sphere.wall, Surface::Whitewash);
+        assert!(sphere.wall_tint.iter().all(|&c| c < 0.7));
+        for cited in ["Cooke", "Lothrop", "Reichel-Dolmatoff"] {
+            assert!(ch.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+        // A family without a monument material draws one as its baked brick.
+        let indus = t.family(t.kits.for_family("indus"));
+        let (brick, monument) = (
+            indus.material(MATERIAL_BAKED_BRICK),
+            indus.material(MATERIAL_MONUMENT),
+        );
+        assert_eq!(monument.id, MATERIAL_MONUMENT);
+        assert_eq!((monument.wall, monument.roof), (brick.wall, brick.roof));
+        assert!(
+            t.families
+                .iter()
+                .all(|f| f.materials.len() <= MAX_KIT_MATERIALS)
+        );
     }
 
     #[test]

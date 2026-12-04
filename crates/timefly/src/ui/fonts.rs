@@ -376,6 +376,14 @@ mod tests {
                 }
             }
         }
+        // ui/caption: every geologic epoch's caption.
+        for i in 0..timefly_core::culture::EPOCHS.len() {
+            add(
+                Narrative,
+                "epoch caption",
+                timefly_core::culture::epoch_caption(i),
+            );
+        }
         add(Ui, "fallback notice", FALLBACK_NOTICE_TEXT.to_string());
         for age in ages() {
             add(Narrative, "reconstruction line", reconstruct_text(age));

@@ -530,8 +530,8 @@ cultural areas until the owner reviews them.
 takes each part's outer rings, clips them to the box, drops islands under 5,000 km² unless one is
 its country's or province's biggest, then simplifies (Ramer–Douglas–Peucker, 0.15°, or the
 region's `simplify_deg`), splits edges longer than 4° and rounds to 0.01°. It refuses a ring whose
-bounding cap reaches 90° and a table over 160,000 bytes. The committed
-`data/culture/regions.json` has 34 regions, 323 polygons and 9,525 vertices in 145,665 bytes; a
+bounding cap reaches 90° and a table over 180,000 bytes. The committed
+`data/culture/regions.json` has 51 regions, 383 polygons and 11,151 vertices in 171,641 bytes; a
 fresh bake reproduces it byte for byte (`tools/bake/tests/test_regions.py`).
 
 ## Human arrival

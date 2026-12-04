@@ -48,6 +48,13 @@
 //! - **Medina:** the Islamic town of courtyard houses on narrow lanes and cul-de-sacs round the
 //!   congregational mosque (Bianca 2000; Hakim 1986): the Muslims' Arabia, the Swahili stone
 //!   towns, and the lands of the conquests after them ([`REGION_ERA_STYLES`]).
+//! - **Spheres:** the Diquís villages of southern Costa Rica, round houses round a plaza with
+//!   stone spheres of up to 2.57 m set in lines across it, as at Finca 6 and Palmar Sur
+//!   (Lothrop 1963; Quilter & Hoopes 2003). Gran Coclé's villages round their plazas (El Caño,
+//!   Sitio Conte: Cooke 2005) are rings without the spheres.
+//! - **Terraces:** the Tairona towns of the Sierra Nevada de Santa Marta, round houses on
+//!   terraces walled in stone along the slopes, joined by stone paths and stairs (Ciudad
+//!   Perdida, Pueblito: Reichel-Dolmatoff 1951; Oyuela-Caycedo 1986).
 
 use super::{Style, Tier};
 use crate::culture::{Chronology, RegionId, Regions, culture_at};
@@ -85,6 +92,9 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Yangshao", Style::Ring),
     ("Poverty Point", Style::Ring),
     ("Yayoi", Style::Ring),
+    ("Gran Coclé", Style::Ring),
+    ("Diquís", Style::Spheres),
+    ("Tairona", Style::Terraces),
     ("Ubaid", Style::Tell),
     ("Uruk", Style::Tell),
     ("Sumer", Style::Tell),
@@ -182,7 +192,8 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
 ///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
 ///   Southern and Great Lakes Africa, and Russia east of the Urals from 1950.
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
-///   codified their plan), Panama from 1519 and the Río de la Plata from Asunción (1537),
+///   codified their plan), Panama from 1519, the Río de la Plata from Asunción (1537) and the
+///   Sierra Nevada de Santa Marta from the Tairona's conquest (about 1600),
 ///   Australia from 1788, North America from the Land Ordinance's survey (1785).
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
@@ -218,6 +229,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("central-africa", 76.0, true, Style::Modern),
     ("southern-cone", 76.0, true, Style::Modern),
     ("isthmus", 76.0, true, Style::Modern),
+    ("sierra-nevada", 76.0, true, Style::Modern),
     ("northern-eurasia", 76.0, true, Style::Modern),
     ("india", 76.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
@@ -230,6 +242,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("central-mexico", 505.0, false, Style::Colonial),
     ("andes", 505.0, false, Style::Colonial),
     ("isthmus", 507.0, false, Style::Colonial),
+    ("sierra-nevada", 426.0, false, Style::Colonial),
     ("southern-cone", 489.0, false, Style::Colonial),
     ("frangistan", 1550.0, false, Style::Medieval),
     ("arabia", 1394.0, false, Style::Medina),

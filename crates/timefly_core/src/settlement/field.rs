@@ -67,22 +67,61 @@ pub struct SettlementField {
     clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
 }
 
+/// A site's tangent frame carried onto a region's: its points and its buildings' footprints,
+/// turned by the site's own east as the region's frame sees it.
+#[derive(Copy, Clone)]
+pub struct SiteCarry {
+    local: FrameBasis,
+    /// The turn (radians) a footprint's yaw takes.
+    pub turn: f64,
+}
+
+impl SiteCarry {
+    /// `site`'s carry into the region whose frame is `basis`; `None` where its centre or its
+    /// east has no place in the region.
+    pub fn new(basis: &FrameBasis, site: &Site) -> Option<SiteCarry> {
+        let local = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        let to_region = |p: [f64; 2]| basis.dir_to_local(local.local_to_dir(p[0], p[1]));
+        let (c, e) = (to_region([0.0, 0.0])?, to_region([10.0, 0.0])?);
+        Some(SiteCarry {
+            local,
+            turn: -(e.1 - c.1).atan2(e.0 - c.0),
+        })
+    }
+
+    /// The site's point `p` in the region's frame.
+    pub fn point(&self, basis: &FrameBasis, p: [f64; 2]) -> Option<(f64, f64)> {
+        basis.dir_to_local(self.local.local_to_dir(p[0], p[1]))
+    }
+
+    /// The site's building `b` in the region's frame ([`SettlementField::buildings`]'s).
+    pub fn building(&self, basis: &FrameBasis, b: &Building) -> Option<Building> {
+        let centre = self.point(basis, b.footprint.centre)?;
+        Some(Building {
+            footprint: OrientedRect {
+                centre: [centre.0, centre.1],
+                yaw: b.footprint.yaw + self.turn,
+                ..b.footprint
+            },
+            ..*b
+        })
+    }
+}
+
 impl SettlementField {
     /// The field of `sites` and their layouts in the region whose frame is `basis`: each site's
     /// tangent-frame layout carried onto the region's frame through its direction.
     pub fn new(basis: &FrameBasis, sites: &[(Site, Layout)]) -> SettlementField {
         let mut f = SettlementField::default();
         for (site, layout) in sites {
-            let local = RegionFrame {
-                center: site.centre,
-            }
-            .basis();
-            let to_region = |p: [f64; 2]| basis.dir_to_local(local.local_to_dir(p[0], p[1]));
-            // The site's own east in the region's frame, for the footprints' turn.
-            let (Some(c), Some(e)) = (to_region([0.0, 0.0]), to_region([10.0, 0.0])) else {
+            let Some(carry) = SiteCarry::new(basis, site) else {
                 continue;
             };
-            let turn = -(e.1 - c.1).atan2(e.0 - c.0);
+            let to_region = |p: [f64; 2]| carry.point(basis, p);
+            let turn = carry.turn;
             if let Some(bounds) = urban_bounds(site, layout)
                 && let Some(centre) = to_region(bounds.centre)
             {
@@ -102,17 +141,9 @@ impl SettlementField {
                 });
             }
             for b in &layout.buildings {
-                let Some(centre) = to_region(b.footprint.centre) else {
-                    continue;
-                };
-                f.add_building(Building {
-                    footprint: OrientedRect {
-                        centre: [centre.0, centre.1],
-                        yaw: b.footprint.yaw + turn,
-                        ..b.footprint
-                    },
-                    ..*b
-                });
+                if let Some(b) = carry.building(basis, b) {
+                    f.add_building(b);
+                }
             }
             for p in &layout.paths {
                 let pts: Vec<[f64; 2]> = p

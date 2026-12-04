@@ -321,10 +321,20 @@ fn shown(app: &mut App) -> Shown {
     Shown { buildings, boats }
 }
 
-/// Updates until every needed settlement tile is drawn and the boats are built (at most
-/// `frames`), handing the era's routes over after `routes_after` frames.
+/// How long [`settle`] keeps updating past its frames while placement tasks are still running:
+/// natively a tile's placement runs on the task pool, so on a slow, unoptimised build the
+/// frames can run out before the work does.
+const SETTLE_WALL: std::time::Duration = std::time::Duration::from_secs(90);
+
+/// Updates until every needed settlement tile is drawn and the boats are built (at least
+/// `frames` frames, and at least [`SETTLE_WALL`] of wall time, before giving up), handing the
+/// era's routes over after `routes_after` frames.
 fn settle(app: &mut App, routes_after: usize, frames: usize) -> Shown {
-    for f in 0..frames {
+    let start = std::time::Instant::now();
+    for f in 0.. {
+        if f >= frames && start.elapsed() >= SETTLE_WALL {
+            break;
+        }
         if f == routes_after
             && let Some(view) = app.world().get_resource::<PlantView>()
         {
@@ -337,7 +347,7 @@ fn settle(app: &mut App, routes_after: usize, frames: usize) -> Shown {
             return shown(app);
         }
     }
-    panic!("the world did not settle within {frames} frames");
+    panic!("the world did not settle within {frames} frames and {SETTLE_WALL:?}");
 }
 
 fn count<C: Component>(app: &mut App) -> usize {
@@ -442,8 +452,19 @@ fn a_superseded_job_never_spawns_buildings_or_boats() {
         let early = region(Land::Floodplain, bce_age(early_bce));
         let mut app = app_with(&early);
         app.insert_resource(routes_for(&early));
-        for _ in 0..4 {
+        // Mid-generation: the first tiles drawn (and in the boat's era its boats), on the task
+        // pool's time, not a count of frames.
+        let start = std::time::Instant::now();
+        for f in 0.. {
             app.update();
+            let drawn = app.world().resource::<SettlementTiles>().shown().count() > 0;
+            if drawn && (early_bce != 2260.0 || count::<Ship>(&mut app) > 0) {
+                break;
+            }
+            assert!(
+                f < 400 || start.elapsed() < SETTLE_WALL,
+                "{early_bce} BCE: nothing drawn"
+            );
         }
         let tiles = app.world().resource::<SettlementTiles>();
         assert!(
@@ -458,10 +479,13 @@ fn a_superseded_job_never_spawns_buildings_or_boats() {
         change_date(&mut app, &early, &late);
         // The early date's routes arrive after the change (its pass was slow).
         app.insert_resource(routes_for(&early));
-        for _ in 0..400 {
+        let start = std::time::Instant::now();
+        for f in 0.. {
             app.update();
             assert_eq!(count::<Ship>(&mut app), 0);
-            if app.world().resource::<SettlementTiles>().settled() {
+            if app.world().resource::<SettlementTiles>().settled()
+                || (f >= 400 && start.elapsed() >= SETTLE_WALL)
+            {
                 break;
             }
         }
@@ -513,8 +537,15 @@ fn an_interrupted_generation_leaves_no_partial_settlement() {
     let grid = region(Land::Floodplain, bce_age(2260.0));
     let mut app = app_with(&grid);
     app.insert_resource(routes_for(&grid));
-    for _ in 0..4 {
+    // The web's time-boxed placement takes a tile over several frames (Task 18): leave as soon
+    // as some are drawn, while the rest are still being placed.
+    let start = std::time::Instant::now();
+    for f in 0.. {
         app.update();
+        if count::<SettlementBuilding>(&mut app) > 0 || (f >= 400 && start.elapsed() >= SETTLE_WALL)
+        {
+            break;
+        }
     }
     assert!(count::<SettlementBuilding>(&mut app) > 0);
     leave(&mut app);

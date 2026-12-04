@@ -38,16 +38,16 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
 use timefly_core::settlement::city;
-use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND};
+use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND, FORM_SPHERE};
 use timefly_core::settlement::{
-    Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile,
-    climate_at, first_farming, fit_to_water, layout, shipped_sites, sites_in,
+    Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
+    SiteScan, SiteTile, Style, WaterFit, climate_at, first_farming, layout, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::kits::{KitTable, shipped_kits};
-use super::meshes::COURTYARD_SHARE;
+use super::meshes::{COURTYARD_SHARE, height_scale};
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
@@ -127,6 +127,36 @@ pub struct PlacedBuilding {
     /// Its mesh's index in [`super::meshes::MESHES`].
     pub mesh: u16,
     pub platform_base_m: Option<f32>,
+    /// Its platform is faced in stone (the kit's baked brick), not mud brick: a Tairona
+    /// terrace ([`terrace_levels`]) or a Diquís house mound faced with river cobbles.
+    pub stone_platform: bool,
+}
+
+/// A terrace's least height (m) above the highest ground under its house: the Tairona's
+/// terrace walls rise from under a metre to several (Giraldo 2010).
+pub const TERRACE_MIN_M: f32 = 0.6;
+
+/// A Tairona house's seat on its terrace: (its base, the terrace's foot). The terrace is
+/// level at least [`TERRACE_MIN_M`] over the highest ground under the house (`ground_at` a
+/// point's drawn height), and walled down to [`BUILDING_EMBED_M`] below the lowest under the
+/// terrace's edge, [`PLATFORM_MARGIN_M`] beyond the house.
+pub fn terrace_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32, Option<f32>) {
+    let f = b.footprint;
+    let high = std::iter::once(f.centre)
+        .chain(f.corners())
+        .map(&ground_at)
+        .fold(f32::MIN, f32::max);
+    let edge = timefly_core::settlement::OrientedRect {
+        half: [f.half[0] + PLATFORM_MARGIN_M, f.half[1] + PLATFORM_MARGIN_M],
+        ..f
+    };
+    let low = edge
+        .corners()
+        .into_iter()
+        .chain(f.corners())
+        .map(&ground_at)
+        .fold(f32::MAX, f32::min);
+    (high + TERRACE_MIN_M, Some(low - BUILDING_EMBED_M))
 }
 
 impl PlacedBuilding {
@@ -232,72 +262,250 @@ fn building_seed(b: &Building) -> u32 {
 }
 
 /// Places tile `key` (module docs): pure, so a tile is the same whenever and wherever it is
-/// placed.
+/// placed. [`TileJob`]'s steps, run to the end.
 pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) -> TileLayout {
+    let mut job = TileJob::new(source, key);
+    while !job.step(source) {}
+    job.finish()
+}
+
+/// Buildings tested against the water, or seated on the ground, in one [`TileJob::step`]: a few
+/// hundredths of a millisecond each.
+pub const BUILDINGS_PER_STEP: usize = 24;
+
+/// The time-boxed placement stops before a step while the longest step of late would overrun
+/// the budget; that estimate keeps this share of itself from one frame to the next, so one long
+/// step makes the next frames careful and then fades.
+pub const STEP_ESTIMATE_DECAY: f64 = 0.95;
+/// A further step runs only while the time spent plus this many times the longest step of late
+/// fits the budget: a step may run somewhat longer than any before it.
+pub const STEP_HEADROOM: f64 = 1.5;
+
+/// [`SiteInputs`] over `source`, for `f`.
+fn with_inputs<R>(source: &SettlementSource, f: impl FnOnce(&SiteInputs) -> R) -> R {
     let age = source.grid.spec.snapshot;
     let landuse = |g| sample(&source.landuse, Arrival::shipped(), g, age);
-    let inputs = SiteInputs {
+    f(&SiteInputs {
         grid: &source.grid,
         hydro: None,
         landuse: &landuse,
         kits: &source.kits.kits,
         documented: source.documented,
         first_farming: source.first_farming,
-    };
-    let basis = source.grid.spec.frame().basis();
-    let sites: Vec<(Site, Layout)> = sites_in(&inputs, key.rect())
-        .into_iter()
-        .filter_map(|s| fit_to_water(&inputs, &s, layout(&s)).map(|l| (s, l)))
-        .collect();
-    let mut buildings = Vec::new();
-    for pair in &sites {
-        let field = SettlementField::new(&basis, std::slice::from_ref(pair));
-        let family = source.kits.family(pair.0.kit);
-        let climate = basis
-            .dir_to_local(pair.0.centre)
-            .map_or(Climate::Temperate, |(x, z)| {
-                climate_at(&source.grid, age, x, z, pair.0.seed)
-            });
-        let first = buildings.len();
-        for b in field.buildings() {
-            let ground = std::iter::once(b.footprint.centre)
-                .chain(b.footprint.corners())
-                .map(|[x, z]| drawn_ground_m(&source.grid, &source.settings, x, z, 0))
-                .fold(f32::MAX, f32::min);
-            let base = ground - BUILDING_EMBED_M;
-            // A raised site's buildings stand on platforms up to its flood margin, where the
-            // ground under them lies below it.
-            let (ground_m, platform_base_m) = match pair.0.platform_top_m {
-                Some(top) if top > ground => (top, Some(base)),
-                _ => (base, None),
-            };
-            buildings.push(PlacedBuilding {
-                building: *b,
-                ground_m,
-                seed: building_seed(b),
-                kit: pair.0.kit,
-                mesh: family.mesh(b.form, climate),
-                platform_base_m,
-            });
-        }
-        // A city's buildings on its citadel mound stand on the mound's top.
-        let site_buildings = &mut buildings[first..];
-        let mounds: Vec<(Building, f32)> = site_buildings
-            .iter()
-            .filter(|p| p.building.form == FORM_MOUND)
-            .map(|p| (p.building, p.ground_m + p.building.height_m))
-            .collect();
-        for placed in site_buildings.iter_mut() {
-            if let Some(&(_, top)) = mounds
-                .iter()
-                .find(|(m, _)| city::stands_on(m, &placed.building))
-            {
-                placed.ground_m = top;
-                placed.platform_base_m = None;
-            }
+    })
+}
+
+/// A tile being placed a step at a time (M5 Task 18): the web places the nearest tile on the
+/// main thread for as long as [`WEB_SETTLEMENT_BUDGET_MS`] lasts, and a dense tile of today
+/// (thousands of buildings) takes tens of milliseconds, so it is placed over several frames.
+/// Each [`TileJob::step`] is one lattice cell ([`SiteScan`]), one site's layout, up to
+/// [`BUILDINGS_PER_STEP`] buildings tested against the water or seated on the ground, one path,
+/// or one site's field.
+#[derive(Clone)]
+pub struct TileJob {
+    key: SettlementTileKey,
+    stage: Stage,
+    /// The sites found, last first (popped in the scan's order).
+    found: Vec<Site>,
+    /// The sites fitted to the water, with their layouts.
+    sites: Vec<(Site, Layout)>,
+    buildings: Vec<PlacedBuilding>,
+}
+
+#[derive(Clone)]
+enum Stage {
+    Scan(SiteScan),
+    /// Laying out the next found site.
+    Layout,
+    Fit(Site, WaterFit),
+    /// Seating site `next` (its field next).
+    Field {
+        next: usize,
+    },
+    Seat(Seating),
+    Done,
+}
+
+/// Site `index`'s buildings being seated, carried into the region's frame by `carry`.
+#[derive(Clone)]
+struct Seating {
+    index: usize,
+    carry: SiteCarry,
+    climate: Climate,
+    /// Its first building in the tile's list, and its next to seat.
+    first: usize,
+    next: usize,
+}
+
+impl TileJob {
+    /// The job placing `key`.
+    pub fn new(source: &SettlementSource, key: SettlementTileKey) -> TileJob {
+        let scan = with_inputs(source, |inputs| SiteScan::new(inputs, key.rect()));
+        TileJob {
+            key,
+            stage: Stage::Scan(scan),
+            found: Vec::new(),
+            sites: Vec::new(),
+            buildings: Vec::new(),
         }
     }
-    TileLayout { sites, buildings }
+
+    /// The tile it places.
+    pub fn key(&self) -> SettlementTileKey {
+        self.key
+    }
+
+    /// What its next step does (for reports).
+    pub fn stage(&self) -> &'static str {
+        match self.stage {
+            Stage::Scan(_) => "scan",
+            Stage::Layout => "layout",
+            Stage::Fit(..) => "water",
+            Stage::Field { .. } => "field",
+            Stage::Seat(_) => "seat",
+            Stage::Done => "done",
+        }
+    }
+
+    /// One step; `true` once the tile is placed ([`TileJob::finish`]).
+    pub fn step(&mut self, source: &SettlementSource) -> bool {
+        let basis = source.grid.spec.frame().basis();
+        let stage = std::mem::replace(&mut self.stage, Stage::Done);
+        self.stage = match stage {
+            Stage::Scan(mut scan) => {
+                if with_inputs(source, |inputs| scan.step(inputs)) {
+                    self.found = scan.into_sites();
+                    self.found.reverse();
+                    Stage::Layout
+                } else {
+                    Stage::Scan(scan)
+                }
+            }
+            Stage::Layout => match self.found.pop() {
+                Some(site) => {
+                    let laid = layout(&site);
+                    Stage::Fit(site, WaterFit::new(&site, laid))
+                }
+                None => Stage::Field { next: 0 },
+            },
+            Stage::Fit(site, mut fit) => {
+                match with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP)) {
+                    Some(fitted) => {
+                        if let Some(l) = fitted {
+                            self.sites.push((site, l));
+                        }
+                        Stage::Layout
+                    }
+                    None => Stage::Fit(site, fit),
+                }
+            }
+            Stage::Field { next } => match self.sites.get(next) {
+                // A site with no place in the region seats nothing.
+                Some(pair) => match SiteCarry::new(&basis, &pair.0) {
+                    None => Stage::Field { next: next + 1 },
+                    Some(carry) => {
+                        let age = source.grid.spec.snapshot;
+                        let climate = basis
+                            .dir_to_local(pair.0.centre)
+                            .map_or(Climate::Temperate, |(x, z)| {
+                                climate_at(&source.grid, age, x, z, pair.0.seed)
+                            });
+                        Stage::Seat(Seating {
+                            index: next,
+                            carry,
+                            climate,
+                            first: self.buildings.len(),
+                            next: 0,
+                        })
+                    }
+                },
+                None => Stage::Done,
+            },
+            Stage::Seat(mut seat) => {
+                let (site, laid) = &self.sites[seat.index];
+                let family = source.kits.family(site.kit);
+                let all = &laid.buildings;
+                let end = (seat.next + BUILDINGS_PER_STEP).min(all.len());
+                for b in all[seat.next..end]
+                    .iter()
+                    .filter_map(|b| seat.carry.building(&basis, b))
+                {
+                    let ground_at =
+                        |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
+                    let ground = std::iter::once(b.footprint.centre)
+                        .chain(b.footprint.corners())
+                        .map(ground_at)
+                        .fold(f32::MAX, f32::min);
+                    let base = ground - BUILDING_EMBED_M;
+                    let terrace = site.style == Style::Terraces;
+                    // A raised site's buildings stand on platforms up to its flood margin, where
+                    // the ground under them lies below it; a Tairona house on its own terrace,
+                    // level with the highest ground under it, walled down to the lowest under
+                    // the terrace's edge. A stone sphere rests on the ground itself.
+                    let (ground_m, platform_base_m) = match site.platform_top_m {
+                        _ if b.form == FORM_SPHERE => (base, None),
+                        Some(top) if top > ground => (top, Some(base)),
+                        _ if terrace => terrace_levels(&b, ground_at),
+                        _ => (base, None),
+                    };
+                    let stone_platform = matches!(site.style, Style::Terraces | Style::Spheres);
+                    let mesh = family.mesh(b.form, seat.climate);
+                    // Drawn (and collided) at its mesh's height: a house on stilts stands taller
+                    // than the layout's house.
+                    let b = Building {
+                        height_m: b.height_m * height_scale(mesh),
+                        ..b
+                    };
+                    self.buildings.push(PlacedBuilding {
+                        building: b,
+                        ground_m,
+                        seed: building_seed(&b),
+                        kit: site.kit,
+                        mesh,
+                        platform_base_m,
+                        stone_platform,
+                    });
+                }
+                seat.next = end;
+                if end < all.len() {
+                    Stage::Seat(seat)
+                } else {
+                    stand_on_mounds(&mut self.buildings[seat.first..]);
+                    Stage::Field {
+                        next: seat.index + 1,
+                    }
+                }
+            }
+            Stage::Done => Stage::Done,
+        };
+        matches!(self.stage, Stage::Done)
+    }
+
+    /// The placed tile (all of it once [`TileJob::step`] has said it is done).
+    pub fn finish(self) -> TileLayout {
+        TileLayout {
+            sites: self.sites,
+            buildings: self.buildings,
+        }
+    }
+}
+
+/// A city's buildings on its citadel mound stand on the mound's top.
+fn stand_on_mounds(site_buildings: &mut [PlacedBuilding]) {
+    let mounds: Vec<(Building, f32)> = site_buildings
+        .iter()
+        .filter(|p| p.building.form == FORM_MOUND)
+        .map(|p| (p.building, p.ground_m + p.building.height_m))
+        .collect();
+    for placed in site_buildings.iter_mut() {
+        if let Some(&(_, top)) = mounds
+            .iter()
+            .find(|(m, _)| city::stands_on(m, &placed.building))
+        {
+            placed.ground_m = top;
+            placed.platform_base_m = None;
+        }
+    }
 }
 
 /// How settlements are placed.
@@ -350,6 +558,12 @@ pub struct SettlementTiles {
     placing: HashMap<SettlementTileKey, Task<(u64, TileLayout)>>,
     /// Placed but not yet drawn (time-boxed, or a task's result before the install).
     pub(super) ready: Vec<(u64, SettlementTileKey, TileLayout)>,
+    /// The tile being placed a step at a time (time-boxed placement), with its generation.
+    job: Option<(u64, TileJob)>,
+    /// How long the last frame's time-boxed placement took.
+    pub frame_placing: Duration,
+    /// The longest time-boxed step of late, decaying by [`STEP_ESTIMATE_DECAY`] a frame.
+    longest_step: Duration,
     awaiting: Option<timefly_core::worldgen::generate::RegionSpec>,
     source: Option<SettlementSource>,
     /// Whether the needed tiles have all been placed since the last change.
@@ -373,16 +587,20 @@ impl SettlementTiles {
         self.shown.iter()
     }
 
-    /// The reservation for plant tile `rect` (region-local): the sites of every shown tile
-    /// within [`SITE_REACH_M`] of it, or `None` while one of those tiles is not yet placed.
-    /// With no region placed (no source) nothing is reserved.
+    /// The reservation for plant tile `rect` (region-local) on `grid`: the sites of every shown
+    /// tile within [`SITE_REACH_M`] of it, or `None` while one of those tiles is not yet placed,
+    /// or while the settlements are not yet placed from `grid` itself (after a snapshot change
+    /// they wait for the new grid, and plants placed meanwhile would keep off nothing: the Fiji
+    /// render's trees stood among the houses).
     pub fn field_for(
         &self,
         rect: timefly_core::vegetation::lattice::TileRect,
+        grid: &Arc<RegionGrid>,
     ) -> Option<Option<Arc<SettlementField>>> {
-        let Some(source) = &self.source else {
-            return Some(None);
-        };
+        let source = self
+            .source
+            .as_ref()
+            .filter(|s| Arc::ptr_eq(&s.grid, grid))?;
         let lo = DVec2::from(rect.min_m) - SITE_REACH_M;
         let hi = DVec2::from(rect.min_m) + rect.size_m + SITE_REACH_M;
         let (k0, k1) = (
@@ -411,6 +629,7 @@ impl SettlementTiles {
         }
         self.placing.clear();
         self.ready.clear();
+        self.job = None;
         self.generation += 1;
         self.grid = None;
         self.source = None;
@@ -526,16 +745,46 @@ pub(super) fn stream_settlement_tiles(
     };
     match settings.budgeted {
         Some(budget) => {
+            // Steps of the nearest pending tile's job while the budget lasts, stopping before a
+            // further step as long as the longest of late would overrun it.
             let start = Instant::now();
-            for (k, _) in &needed {
-                if start.elapsed() >= budget {
-                    break;
+            let mut longest = tiles.longest_step.mul_f64(STEP_ESTIMATE_DECAY);
+            if tiles
+                .job
+                .as_ref()
+                .is_some_and(|(g, j)| *g != generation || !keep.contains(&j.key()))
+            {
+                tiles.job = None;
+            }
+            let mut stepped = false;
+            'tiles: for (k, _) in &needed {
+                let current = tiles.job.as_ref().is_some_and(|(_, j)| j.key() == *k);
+                if !current && (tiles.job.is_some() || !pending(tiles, k)) {
+                    continue;
                 }
-                if pending(tiles, k) {
-                    let layout = place_settlement_tile(&source, *k);
-                    tiles.ready.push((generation, *k, layout));
+                loop {
+                    let spent = start.elapsed();
+                    // The frame's first step always runs (unless the budget is nothing).
+                    if spent >= budget
+                        || (stepped && spent + longest.mul_f64(STEP_HEADROOM) > budget)
+                    {
+                        break 'tiles;
+                    }
+                    stepped = true;
+                    let (_, job) = tiles
+                        .job
+                        .get_or_insert_with(|| (generation, TileJob::new(&source, *k)));
+                    let done = job.step(&source);
+                    longest = longest.max(start.elapsed() - spent);
+                    if done {
+                        let (_, job) = tiles.job.take().expect("the job just stepped");
+                        tiles.ready.push((generation, *k, job.finish()));
+                        continue 'tiles;
+                    }
                 }
             }
+            tiles.frame_placing = start.elapsed();
+            tiles.longest_step = longest;
         }
         None => {
             for (k, _) in &needed {
@@ -556,7 +805,8 @@ pub(super) fn stream_settlement_tiles(
     // Report once every needed tile is placed after a change.
     let all = needed.iter().all(|(k, _)| tiles.shown.contains_key(k))
         && tiles.ready.is_empty()
-        && tiles.placing.is_empty();
+        && tiles.placing.is_empty()
+        && tiles.job.is_none();
     if tiles.dirty {
         tiles.settled = false;
         tiles.dirty = false;

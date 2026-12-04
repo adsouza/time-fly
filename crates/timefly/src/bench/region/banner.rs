@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(
             low(BannerKey::In(4, Some(Segment::Climb))),
             (
-                "Carboniferous swamp · 310 million years ago · 5 of 8".to_string(),
+                "Carboniferous swamp · 310 million years ago · 5 of 9".to_string(),
                 Some("skim".to_string())
             )
         );

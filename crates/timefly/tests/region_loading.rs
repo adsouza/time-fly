@@ -3849,6 +3849,355 @@ fn kit_poses() {
     }
 }
 
+/// M5 Task 18: the densest market towns near candidate places on the real data, for the town
+/// pose of the budgets. `TIMEFLY_DENSE_POSES` lists `LAT,LON,AGE_YEARS` places separated by `;`.
+/// For each it places the 12 × 12 settlement tiles round the centre, times each placement (the
+/// web places a tile on the main thread), and prints the tiers' counts, the slowest and busiest
+/// tiles, and the market towns with the most buildings within the block tier's 2 km and the
+/// full tier's 600 m.
+#[test]
+#[ignore = "probe: prints the densest market towns near a place; reads the real bake"]
+fn dense_town_poses() {
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::geo::{geo_to_latlon, render_to_geo};
+    use timefly_core::settlement::Tier;
+    use timefly_core::terrain::LodSettings;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let places = std::env::var("TIMEFLY_DENSE_POSES").unwrap_or_else(|_| "23.7,90.4,0".into());
+    for place in places.split(';') {
+        let v: Vec<f64> = place
+            .split(',')
+            .map(|x| x.trim().parse().unwrap())
+            .collect();
+        let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+            use timefly::time::TimePlugin;
+            app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+        });
+        let age = YearsBp(v[2]);
+        request(&mut app, v[0], v[1], age.0);
+        let deadline = Instant::now() + Duration::from_secs(900);
+        while state(&app) != RegionState::InRegion {
+            app.update();
+            assert!(Instant::now() < deadline, "no region");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let grid = active(&app).grid.clone();
+        let steps = app.world().resource::<LandUse>().steps_for(age);
+        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+        let basis = grid.spec.frame().basis();
+        let mut towns = Vec::new();
+        let mut all: Vec<[f64; 2]> = Vec::new();
+        let mut tiers = [0usize; 5];
+        let mut times = Vec::new();
+        for iz in -6..6 {
+            for ix in -6..6 {
+                let t0 = Instant::now();
+                let layout = place_settlement_tile(&source, SettlementTileKey { ix, iz });
+                let ms = t0.elapsed().as_secs_f64() * 1e3;
+                times.push((ms, layout.buildings.len(), layout.sites.len(), ix, iz));
+                for (site, _) in &layout.sites {
+                    tiers[site.tier as usize] += 1;
+                    if site.tier >= Tier::MarketTown
+                        && let Some((x, z)) = basis.dir_to_local(site.centre)
+                    {
+                        towns.push((x, z, site.tier, site.buildings));
+                    }
+                }
+                all.extend(layout.buildings.iter().map(|b| b.building.footprint.centre));
+            }
+        }
+        times.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let total: f64 = times.iter().map(|t| t.0).sum();
+        println!(
+            "== {place}: {} buildings; tiers (camp..town) {tiers:?}; placing {total:.0} ms, \
+             median {:.1} ms",
+            all.len(),
+            times[times.len() / 2].0
+        );
+        for (ms, b, s, ix, iz) in times.iter().take(3) {
+            println!("slow tile ({ix}, {iz}): {ms:.1} ms, {s} sites, {b} buildings");
+        }
+        let busiest = times.iter().map(|t| t.1).max().unwrap_or(0);
+        println!("busiest tile: {busiest} buildings");
+        let near = |x: f64, z: f64, r: f64| {
+            all.iter()
+                .filter(|c| (c[0] - x).hypot(c[1] - z) < r)
+                .count()
+        };
+        let mut ranked: Vec<_> = towns
+            .iter()
+            .map(|&(x, z, tier, b)| (near(x, z, 2_000.0), near(x, z, 600.0), x, z, tier, b))
+            .collect();
+        ranked.sort_by_key(|r| std::cmp::Reverse(r.0));
+        for (n2, n6, x, z, tier, b) in ranked.iter().take(4) {
+            let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(*x, *z)));
+            println!(
+                "town {tier:?} ({b} buildings) at x {x:.0} z {z:.0} ({lat:.5},{lon:.5}): \
+                 {n2} within 2 km, {n6} within 600 m"
+            );
+        }
+    }
+}
+
+/// M5 Task 18: the web's settlement placement keeps within `WEB_SETTLEMENT_BUDGET_MS` at the
+/// densest poses. The web places tiles a step at a time on the main thread ([`TileJob`]), each
+/// frame stepping while the budget lasts and stopping before a step as long as the longest of
+/// late would overrun it (`STEP_ESTIMATE_DECAY`, `STEP_HEADROOM`). This replays that over the 6 × 6 tiles round
+/// each pose, timing every step natively (a long one again on copies of the job, keeping the
+/// least, as the cloud's shared CPU interrupts some), and prints the frames' times and the
+/// longest steps.
+/// It fails if a frame's placement exceeds the budget, except for a frame that lays out a
+/// documented city's plan in its one step (ruling R36), which must stay within
+/// `CITY_LAYOUT_MS`. `TIMEFLY_WEB_POSES` lists `LAT,LON,AGE_YEARS` places separated by `;`
+/// (default: the Ganges town of today and Mohenjo-daro).
+#[test]
+#[ignore = "needs the real bake, climate and tiles under assets/; times the web's placement"]
+fn web_settlement_budget() {
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{
+        STEP_ESTIMATE_DECAY, STEP_HEADROOM, SettlementSource, SettlementTileKey, TileJob,
+        WEB_SETTLEMENT_BUDGET_MS,
+    };
+    // A documented city's plan in one step (ruling R36), at most (ms).
+    const CITY_LAYOUT_MS: f64 = 6.0;
+    use timefly_core::terrain::LodSettings;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let places = std::env::var("TIMEFLY_WEB_POSES")
+        .unwrap_or_else(|_| "25.68683,85.09301,0;27.29365,68.13889,4285".into());
+    let budget = Duration::from_secs_f64(WEB_SETTLEMENT_BUDGET_MS / 1000.0);
+    let ms = |d: Duration| d.as_secs_f64() * 1e3;
+    // As the app does at startup.
+    let t = Instant::now();
+    timefly::settlement::warm_settlement_tables();
+    println!("tables warmed in {:.0} ms", ms(t.elapsed()));
+    let mut over = Vec::new();
+    for place in places.split(';') {
+        let v: Vec<f64> = place
+            .split(',')
+            .map(|x| x.trim().parse().unwrap())
+            .collect();
+        let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+            use timefly::time::TimePlugin;
+            app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+        });
+        let age = YearsBp(v[2]);
+        request(&mut app, v[0], v[1], age.0);
+        let deadline = Instant::now() + Duration::from_secs(900);
+        while state(&app) != RegionState::InRegion {
+            app.update();
+            assert!(Instant::now() < deadline, "no region");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let grid = active(&app).grid.clone();
+        let steps = app.world().resource::<LandUse>().steps_for(age);
+        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+        // The region's own background work would time-share the steps (the web has no other
+        // threads): drop it and let the pools drain.
+        drop(app);
+        std::thread::sleep(Duration::from_secs(2));
+        let mut frames: Vec<Duration> = Vec::new();
+        let mut longest_step = Duration::ZERO;
+        let mut estimate = Duration::ZERO;
+        let mut city_frames = Vec::new();
+        let mut buildings = 0;
+        let mut worst_tile = (0, SettlementTileKey { ix: 0, iz: 0 });
+        for iz in -3..3 {
+            for ix in -3..3 {
+                let key = SettlementTileKey { ix, iz };
+                let mut job: Option<TileJob> = None;
+                let mut tile_frames = 0;
+                // One frame: steps while the budget lasts, as `update_settlement_tiles` does.
+                'frames: loop {
+                    tile_frames += 1;
+                    // The frame's time: its steps' (each as retimed).
+                    let mut spent = Duration::ZERO;
+                    let mut longest = estimate.mul_f64(STEP_ESTIMATE_DECAY);
+                    let (mut city, mut stepped, mut done) = (false, false, false);
+                    loop {
+                        if spent >= budget
+                            || (stepped && spent + longest.mul_f64(STEP_HEADROOM) > budget)
+                        {
+                            break;
+                        }
+                        stepped = true;
+                        let fresh = job.is_none();
+                        let j = job.get_or_insert_with(|| TileJob::new(&source, key));
+                        let stage = if fresh { "new" } else { j.stage() };
+                        let before = j.clone();
+                        let t = Instant::now();
+                        done = j.step(&source);
+                        let mut step = t.elapsed();
+                        // The cloud's CPU is shared, so a step the host interrupted reads long:
+                        // a long step is timed again on copies of the job, keeping the least.
+                        if step > budget / 4 {
+                            for _ in 0..3 {
+                                let mut again = before.clone();
+                                let t = Instant::now();
+                                again.step(&source);
+                                step = step.min(t.elapsed());
+                            }
+                        }
+                        if step > budget / 2 {
+                            println!("long step: {key:?} {stage} {:.3} ms", ms(step));
+                        }
+                        // A documented city's plan (more buildings than any lattice site).
+                        city |= stage == "layout" && step > budget;
+                        spent += step;
+                        longest = longest.max(step);
+                        longest_step = longest_step.max(step);
+                        if done {
+                            buildings += job.take().unwrap().finish().buildings.len();
+                            break;
+                        }
+                    }
+                    estimate = longest;
+                    if city {
+                        city_frames.push(spent);
+                    } else {
+                        frames.push(spent);
+                    }
+                    if done {
+                        break 'frames;
+                    }
+                }
+                worst_tile = worst_tile.max((tile_frames, key));
+            }
+        }
+        frames.sort();
+        let p95 = frames[frames.len() * 95 / 100];
+        let worst = *frames.last().unwrap();
+        println!(
+            "== {place}: {buildings} buildings over {} frames; frame p95 {:.3} ms, worst {:.3} ms; \
+             longest step {:.3} ms; slowest tile {:?} over {} frames",
+            frames.len(),
+            ms(p95),
+            ms(worst),
+            ms(longest_step),
+            worst_tile.1,
+            worst_tile.0
+        );
+        if worst > budget {
+            over.push(format!("{place}: worst frame {:.3} ms", ms(worst)));
+        }
+        for f in &city_frames {
+            println!("a city's plan: {:.3} ms", ms(*f));
+            if ms(*f) > CITY_LAYOUT_MS {
+                over.push(format!("{place}: a city's plan took {:.3} ms", ms(*f)));
+            }
+        }
+    }
+    assert!(over.is_empty(), "over the web's budget: {over:?}");
+}
+
+/// M5 Task 17 follow-up (the Fiji render showed trunks among the houses): the plants placed in
+/// the clearing of the site nearest a place, by class and height. `TIMEFLY_CLEARING_POSE` is
+/// `LAT,LON,AGE_YEARS` (default: the Fiji render's village).
+#[test]
+#[ignore = "probe: prints the plants in a site's clearing; reads the real bake"]
+fn clearing_plants() {
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::settlement::SettlementField;
+    use timefly_core::terrain::LodSettings;
+    use timefly_core::vegetation::kinds::SizeClass;
+    use timefly_core::vegetation::place::{PlantField, class_tile_m, place_tile};
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let pose =
+        std::env::var("TIMEFLY_CLEARING_POSE").unwrap_or_else(|_| "-17.87037,177.97474,725".into());
+    let v: Vec<f64> = pose.split(',').map(|x| x.trim().parse().unwrap()).collect();
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        use timefly::time::TimePlugin;
+        app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+    });
+    let age = YearsBp(v[2]);
+    request(&mut app, v[0], v[1], age.0);
+    let deadline = Instant::now() + Duration::from_secs(900);
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(Instant::now() < deadline, "no region");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let grid = active(&app).grid.clone();
+    let steps = app.world().resource::<LandUse>().steps_for(age);
+    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+    let basis = grid.spec.frame().basis();
+    let mut sites = Vec::new();
+    for iz in -2..2 {
+        for ix in -2..2 {
+            sites.extend(place_settlement_tile(&source, SettlementTileKey { ix, iz }).sites);
+        }
+    }
+    let field = SettlementField::new(&basis, &sites);
+    let nearest = field
+        .buildings()
+        .iter()
+        .min_by(|a, b| {
+            let d = |b: &&timefly_core::settlement::Building| {
+                b.footprint.centre[0].hypot(b.footprint.centre[1])
+            };
+            d(a).total_cmp(&d(b))
+        })
+        .expect("a building near the centre");
+    let [cx, cz] = nearest.footprint.centre;
+    println!(
+        "{} sites; nearest building at x {cx:.0} z {cz:.0}",
+        sites.len()
+    );
+    let plain = PlantField::new(&grid, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    for class in [SizeClass::Tree, SizeClass::Shrub] {
+        let step = class_tile_m(class);
+        let (mut cleared, mut near, mut tall, mut total) = (0, 0, 0, 0);
+        let mut kinds = std::collections::BTreeMap::new();
+        let k0 = ((cx - 400.0) / step).floor() as i64;
+        let j0 = ((cz - 400.0) / step).floor() as i64;
+        for k in k0..k0 + (800.0 / step) as i64 + 1 {
+            for j in j0..j0 + (800.0 / step) as i64 + 1 {
+                let t = timefly_core::vegetation::lattice::TileRect {
+                    min_m: [step * k as f64, step * j as f64],
+                    size_m: step,
+                };
+                for p in place_tile(&with, class, t) {
+                    let (x, z) = (p.local_m.x, p.local_m.z);
+                    if (x - cx).hypot(z - cz) > 400.0 {
+                        continue;
+                    }
+                    total += 1;
+                    if field.cleared(x, z) {
+                        cleared += 1;
+                        *kinds.entry(format!("{:?}", p.kind)).or_insert(0) += 1;
+                        if p.height_m > 4.0 {
+                            tall += 1;
+                        }
+                    }
+                    if field.buildings_near(x, z, 15.0).next().is_some() {
+                        near += 1;
+                    }
+                }
+            }
+        }
+        println!(
+            "{class:?}: {total} within 400 m, {cleared} in clearings ({tall} over 4 m), {near} within 15 m of a building; in clearings by kind {kinds:?}"
+        );
+    }
+}
+
 /// M5 Task 15 (the owner saw the town skim slam into a wall): the low-flight bench's
 /// Mohenjo-daro town skim over the real layout. Generates the bench region, places the
 /// settlement tiles under the low path, flies the path's frames at 60 fps through

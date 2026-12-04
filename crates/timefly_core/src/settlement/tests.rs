@@ -433,6 +433,8 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Medina),
         Just(Style::Colonial),
         Just(Style::Modern),
+        Just(Style::Spheres),
+        Just(Style::Terraces),
     ]
 }
 
@@ -2854,4 +2856,117 @@ fn a_climate_follows_its_biome() {
     }
     let names: Vec<&str> = Climate::ALL.iter().map(|c| c.name()).collect();
     assert_eq!(names, ["cold", "temperate", "warm"]);
+}
+
+/// Lower Central America's chiefdoms caption where they lived and build in their styles: Gran
+/// Coclé's plaza rings round the Gulf of Parita, the Diquís spheres in southern Costa Rica, the
+/// Tairona terraces in the Sierra Nevada de Santa Marta; each ends when its towns turn colonial.
+#[test]
+fn the_chibchan_chiefdoms_caption_and_build_where_they_lived() {
+    use crate::culture::{Chronology, Regions, culture_at};
+    let (chron, regions) = (Chronology::shipped(), Regions::shipped());
+    let names = |lat: f64, lon: f64, bce: f64| -> Vec<String> {
+        culture_at(chron, regions, latlon_to_geo(lat, lon), bce_age(bce))
+            .iter()
+            .map(|a| chron.get(a.civilization).name.clone())
+            .collect()
+    };
+    let at = |lat: f64, lon: f64, bce: f64| {
+        style_at(latlon_to_geo(lat, lon), bce_age(bce), Tier::Village)
+    };
+    // El Caño (Coclé), Palmar Sur (the Diquís delta) and Ciudad Perdida.
+    let (cano, palmar, teyuna) = ((8.42, -80.52), (8.95, -83.47), (11.04, -73.93));
+    for (place, name, style, bce, gone) in [
+        (cano, "Gran Coclé", Style::Ring, -800.0, -1550.0),
+        (palmar, "Diquís", Style::Spheres, -1000.0, -1550.0),
+        (teyuna, "Tairona", Style::Terraces, -1200.0, -1650.0),
+    ] {
+        assert!(
+            names(place.0, place.1, bce).contains(&name.to_string()),
+            "{name}"
+        );
+        assert_eq!(at(place.0, place.1, bce), style, "{name}");
+        assert!(
+            !names(place.0, place.1, gone).contains(&name.to_string()),
+            "{name}"
+        );
+        assert_eq!(at(place.0, place.1, gone), Style::Colonial, "{name}");
+    }
+    // Each only where it lived: no Tairona in Panama, no Diquís in the Sierra.
+    assert!(!names(cano.0, cano.1, -1200.0).contains(&"Tairona".to_string()));
+    assert!(!names(teyuna.0, teyuna.1, -1000.0).contains(&"Diquís".to_string()));
+}
+
+/// A Diquís village's spheres take the place of some houses: in a line across the plaza, inside
+/// the ring of houses, as wide as tall within the known sizes; a small village has none.
+#[test]
+fn diquis_villages_set_spheres_across_their_plaza() {
+    use super::layout::{FORM_SPHERE, MATERIAL_MONUMENT, SPHERE_DIAMETER_M};
+    for seed in 0..12 {
+        let site = Site {
+            style: Style::Spheres,
+            ..a_site(Tier::Village, seed, 48, false)
+        };
+        let l = layout(&site);
+        assert_eq!(l.buildings.len(), 48);
+        let (spheres, houses): (Vec<&Building>, Vec<&Building>) =
+            l.buildings.iter().partition(|b| b.form == FORM_SPHERE);
+        assert_eq!(spheres.len(), 6, "{seed}");
+        let r = |b: &Building| b.footprint.centre[0].hypot(b.footprint.centre[1]);
+        let nearest_house = houses.iter().map(|b| r(b)).fold(f64::MAX, f64::min);
+        for s in &spheres {
+            let d = 2.0 * s.footprint.half[0];
+            assert_eq!(s.footprint.half[0], s.footprint.half[1]);
+            assert!((d - f64::from(s.height_m)).abs() < 1e-5);
+            assert!((SPHERE_DIAMETER_M[0]..=SPHERE_DIAMETER_M[1]).contains(&d));
+            assert_eq!(s.material, MATERIAL_MONUMENT);
+            assert!(
+                r(s) + d < nearest_house,
+                "{seed}: {} vs {nearest_house}",
+                r(s)
+            );
+        }
+        // One line through the centre.
+        let [a, b] = [spheres[0].footprint.centre, spheres[1].footprint.centre];
+        for s in &spheres[2..] {
+            let [x, y] = s.footprint.centre;
+            let cross = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+            assert!(cross.abs() < 1e-6, "{seed}");
+        }
+        assert_eq!(
+            layout(&Site {
+                style: Style::Ring,
+                ..site
+            })
+            .buildings
+            .iter()
+            .filter(|b| b.form == FORM_SPHERE)
+            .count(),
+            0
+        );
+    }
+    let small = layout(&Site {
+        style: Style::Spheres,
+        ..a_site(Tier::Hamlet, 3, 6, false)
+    });
+    assert!(small.buildings.iter().all(|b| b.form != FORM_SPHERE));
+}
+
+/// A Tairona town is rows of round houses (the kit's house) of daub, each on its own plot for
+/// its terrace.
+#[test]
+fn tairona_towns_are_rows_of_round_houses() {
+    use super::layout::{FORM_HOUSE, MATERIAL_MUD_BRICK};
+    for tier in [Tier::Village, Tier::Town] {
+        let l = layout(&Site {
+            style: Style::Terraces,
+            ..a_site(tier, 5, 120, false)
+        });
+        assert_eq!(l.buildings.len(), 120);
+        assert!(
+            l.buildings
+                .iter()
+                .all(|b| b.form == FORM_HOUSE && b.material == MATERIAL_MUD_BRICK)
+        );
+    }
 }
