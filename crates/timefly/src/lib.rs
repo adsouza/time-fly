@@ -44,6 +44,8 @@ pub mod ui;
 pub mod water;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod window_memory;
+#[cfg(test)]
+mod world_consistency;
 
 use args::LaunchArgs;
 use bench::ScrubBenchPlugin;

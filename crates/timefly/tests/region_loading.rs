@@ -1089,6 +1089,49 @@ fn a_superseding_request_wins() {
     assert_eq!(app.world().resource::<Seen>().generated.len(), 1);
 }
 
+/// M5 Task 14: in a region at 2260 BCE, a date change to 2610 BCE is still generating when 3410
+/// BCE supersedes it. 2610 BCE's region is never shown, generated or announced, so nothing that
+/// reads the shown region (the settlement tiles, the boats) ever sees it: every frame shows
+/// 2260 BCE until 3410 BCE replaces it, and the one change announced goes from 2260 to 3410 BCE.
+#[test]
+fn a_superseded_date_change_is_never_shown() {
+    use timefly_core::settlement::bce_age;
+    let [shown, superseded, wanted] = [2260.0, 2610.0, 3410.0].map(bce_age);
+    let mut app = region_app(&tiny_root(), ONE_SLICE_A_FRAME);
+    request(&mut app, 0.0, 0.0, shown.0);
+    run_until(&mut app, RegionState::InRegion);
+    *app.world_mut().resource_mut::<Seen>() = Seen::default();
+    request(&mut app, 0.0, 0.0, superseded.0);
+    // The old date stays shown while the new one generates.
+    for _ in 0..3 {
+        app.update();
+        assert_eq!(active(&app).grid.spec.snapshot, shown);
+    }
+    request(&mut app, 0.0, 0.0, wanted.0);
+    let deadline = Instant::now() + REGION_TIMEOUT;
+    while active(&app).grid.spec.snapshot != wanted {
+        app.update();
+        assert!(
+            [shown, wanted].contains(&active(&app).grid.spec.snapshot),
+            "{:?} shown",
+            active(&app).grid.spec.snapshot
+        );
+        assert!(Instant::now() < deadline, "3410 BCE never shown");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    settle(&mut app, 200);
+    let seen = app.world().resource::<Seen>();
+    assert_eq!(seen.changed.len(), 1, "{:?}", seen.changed);
+    assert_eq!((seen.changed[0].from, seen.changed[0].to), (shown, wanted));
+    assert!(
+        seen.generated.iter().all(|g| g.spec.snapshot == wanted),
+        "{:?}",
+        seen.generated
+    );
+    assert!(seen.entered.is_empty());
+    assert_eq!(active(&app).grid.spec.snapshot, wanted);
+}
+
 /// A region at the snapshot just left (the bench's Beringia → Rockies pan, both 21 ka) takes its
 /// frames from the frame cache: `RegionGenerated::frames_fetched` is 0.
 #[test]
