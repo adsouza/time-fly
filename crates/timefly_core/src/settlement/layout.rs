@@ -24,7 +24,9 @@
 //!   platforms on its sides in a larger town, among house lots with yards. Medieval villages
 //!   line one street or face a green ([`medieval_village`]); medieval towns are burgage plots
 //!   on their streets round a market place and church; medinas pack courtyard houses round
-//!   the great mosque. A landmark takes the place of one house, only in a town of at
+//!   the great mosque. Colonial towns lay lots with detached houses on the compass round a
+//!   square with its church or courthouse; modern towns pack blocks of several storeys wall
+//!   to wall along wide streets. A landmark takes the place of one house, only in a town of at
 //!   least `LANDMARK_MIN_BUILDINGS` buildings.
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
 //!   joined to the hearth by paths.
@@ -223,6 +225,9 @@ enum Centre {
     Market,
     /// The congregational mosque round its courtyard in the central block (a medina's).
     Mosque,
+    /// An open square in the central block, the church or courthouse in its middle (a
+    /// colonial town's).
+    Square,
 }
 
 /// A town grid's defaults, before a style's changes.
@@ -398,6 +403,34 @@ fn grid_for(site: &Site) -> Grid {
                 base
             }
         }
+        // Lots with detached gabled houses set back from wide streets, on the compass, round
+        // a square with its church or courthouse.
+        Style::Colonial => Grid {
+            plot_m: [12.0, 26.0],
+            street_m: 8.0,
+            max_yaw: 2f64.to_radians(),
+            fill: [0.55, 0.75],
+            fill_v: [0.3, 0.42],
+            height_m: [6.0, 8.5],
+            form: FORM_SHELTER,
+            material: MATERIAL_MUD_BRICK,
+            rows_only: false,
+            centre: Centre::Square,
+            cardinal: true,
+            ..village_grid()
+        },
+        // Dense blocks wall to wall along the streets, several storeys, flat roofs.
+        Style::Modern if town => Grid {
+            plot_m: [10.0, 20.0],
+            street_m: 12.0,
+            max_yaw: 10f64.to_radians(),
+            fill: [0.96, 1.0],
+            fill_v: [0.6, 0.8],
+            height_m: [10.0, 20.0],
+            form: FORM_HOUSE,
+            material: MATERIAL_BAKED_BRICK,
+            ..town_grid()
+        },
         _ if town => town_grid(),
         _ => village_grid(),
     }
@@ -537,6 +570,19 @@ fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>,
                 vec![(-1, 0), (0, 0), (1, 0)],
             )
         }
+        Centre::Square => (
+            vec![at(
+                0,
+                0,
+                k * pu * 0.7,
+                k * pv * 0.35,
+                c0,
+                0,
+                FORM_HOUSE,
+                12.0,
+            )],
+            vec![(0, 0)],
+        ),
         Centre::Mosque => (
             vec![at(
                 0,

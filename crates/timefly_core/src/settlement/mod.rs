@@ -167,6 +167,11 @@ pub enum Style {
     /// The Islamic town: courtyard houses wall to wall on narrow, wandering lanes round the
     /// great mosque.
     Medina,
+    /// The colonial grid on the compass: lots with detached gabled houses set back from wide
+    /// streets, round a central square with its church or courthouse.
+    Colonial,
+    /// The modern town: dense blocks of three to six storeys wall to wall along the streets.
+    Modern,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

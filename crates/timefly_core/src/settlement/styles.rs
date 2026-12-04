@@ -36,11 +36,18 @@
 //!   medieval Europe, and the planned market towns of burgage plots, long and narrow, on their
 //!   streets, a market place and church off the main street (Beresford 1967; Slater 1981).
 //!   All of Europe after Rome fell ([`REGION_ERA_STYLES`]).
+//! - **Colonial:** the grid on the compass round a central square of the Spanish colonial towns
+//!   (the Laws of the Indies, 1573), the American township grid towns round a courthouse
+//!   square, and the Australian survey towns: lots with detached gabled houses set back from
+//!   wide streets.
+//! - **Modern:** the industrial and modern city's dense blocks, three to six storeys wall to
+//!   wall along the streets (Haussmann's Paris, Cerdà's Barcelona, the Manhattan grid), in
+//!   market towns and towns.
 //! - **Medina:** the Islamic town of courtyard houses on narrow lanes and cul-de-sacs round the
 //!   congregational mosque (Bianca 2000; Hakim 1986): the Muslims' Arabia, the Swahili stone
 //!   towns, and the lands of the conquests after them ([`REGION_ERA_STYLES`]).
 
-use super::Style;
+use super::{Style, Tier};
 use crate::culture::{Chronology, Regions, culture_at};
 use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
@@ -163,22 +170,60 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
 
 /// Regions whose later eras build in one style, whatever culture the chronology gives (it
 /// leaves most of these spans closed, or open under an ancient name): from the age given
-/// (years before present) onward, a place in the region takes the style. The smallest
-/// containing region with a rule for the age wins. Europe is medieval from Rome's fall
-/// (476 CE); the Near East, Egypt, Iran, the Maghreb, Transoxiana and Anatolia build medinas
-/// from the Islamic conquests (Arabia 632, the Levant 636, Mesopotamia 637, Egypt 641, Persia
-/// 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071).
-pub const REGION_ERA_STYLES: &[(&str, f64, Style)] = &[
-    ("frangistan", 1550.0, Style::Medieval),
-    ("arabia", 1394.0, Style::Medina),
-    ("levant", 1390.0, Style::Medina),
-    ("mesopotamia", 1389.0, Style::Medina),
-    ("upper-mesopotamia", 1389.0, Style::Medina),
-    ("egypt", 1385.0, Style::Medina),
-    ("persia", 1375.0, Style::Medina),
-    ("maghreb", 1356.0, Style::Medina),
-    ("central-asia", 1314.0, Style::Medina),
-    ("anatolia", 955.0, Style::Medina),
+/// (years before present) onward, a site in the region takes the style, or only a market
+/// town or town where the rule says so. The smallest containing region with a rule for the
+/// age and tier wins, and the first such rule in the table, latest first:
+///
+/// - **Modern** towns of dense blocks: Europe from 1850, North America and Australia from
+///   1880, Latin America, the Near East, China, Japan and Korea and India from 1950.
+/// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
+///   codified their plan), Australia from 1788, North America from the Land Ordinance's
+///   survey (1785).
+/// - **Medieval** Europe from Rome's fall (476 CE).
+/// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
+///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071.
+pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
+    ("frangistan", 176.0, true, Style::Modern),
+    ("north-america", 146.0, true, Style::Modern),
+    ("mississippi", 146.0, true, Style::Modern),
+    ("ohio-valley", 146.0, true, Style::Modern),
+    ("southwest-us", 146.0, true, Style::Modern),
+    ("pacific-northwest", 146.0, true, Style::Modern),
+    ("australia", 146.0, true, Style::Modern),
+    ("mesoamerica", 76.0, true, Style::Modern),
+    ("central-mexico", 76.0, true, Style::Modern),
+    ("andes", 76.0, true, Style::Modern),
+    ("arabia", 76.0, true, Style::Modern),
+    ("levant", 76.0, true, Style::Modern),
+    ("mesopotamia", 76.0, true, Style::Modern),
+    ("upper-mesopotamia", 76.0, true, Style::Modern),
+    ("egypt", 76.0, true, Style::Modern),
+    ("persia", 76.0, true, Style::Modern),
+    ("maghreb", 76.0, true, Style::Modern),
+    ("central-asia", 76.0, true, Style::Modern),
+    ("anatolia", 76.0, true, Style::Modern),
+    ("china", 76.0, true, Style::Modern),
+    ("japan-and-korea", 76.0, true, Style::Modern),
+    ("india", 76.0, true, Style::Modern),
+    ("north-america", 241.0, false, Style::Colonial),
+    ("mississippi", 241.0, false, Style::Colonial),
+    ("ohio-valley", 241.0, false, Style::Colonial),
+    ("southwest-us", 241.0, false, Style::Colonial),
+    ("pacific-northwest", 241.0, false, Style::Colonial),
+    ("australia", 238.0, false, Style::Colonial),
+    ("mesoamerica", 505.0, false, Style::Colonial),
+    ("central-mexico", 505.0, false, Style::Colonial),
+    ("andes", 505.0, false, Style::Colonial),
+    ("frangistan", 1550.0, false, Style::Medieval),
+    ("arabia", 1394.0, false, Style::Medina),
+    ("levant", 1390.0, false, Style::Medina),
+    ("mesopotamia", 1389.0, false, Style::Medina),
+    ("upper-mesopotamia", 1389.0, false, Style::Medina),
+    ("egypt", 1385.0, false, Style::Medina),
+    ("persia", 1375.0, false, Style::Medina),
+    ("maghreb", 1356.0, false, Style::Medina),
+    ("central-asia", 1314.0, false, Style::Medina),
+    ("anatolia", 955.0, false, Style::Medina),
 ];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
@@ -193,19 +238,22 @@ pub fn style_for_culture(name: &str) -> Style {
 /// centre's style, so every region agrees and the lookup is made once a cell and age.
 pub const STYLE_CELL_DEG: f64 = 0.25;
 
-/// The style at `geo` and `age`: that of the culture of the smallest region with a covering
-/// span ([`culture_at`] in the shipped chronology) at the centre of `geo`'s
-/// [`STYLE_CELL_DEG`] cell, else [`Style::Grid`].
-pub fn style_at(geo: GeoDir, age: YearsBp) -> Style {
+/// The style of a site of `tier` at `geo` and `age`, read at the centre of `geo`'s
+/// [`STYLE_CELL_DEG`] cell: a [`REGION_ERA_STYLES`] rule's if one holds, else that of the
+/// culture of the smallest region with a covering span ([`culture_at`] in the shipped
+/// chronology), else [`Style::Grid`].
+pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
     thread_local! {
-        static CACHE: RefCell<HashMap<(i32, i32, u64), Style>> = RefCell::new(HashMap::new());
+        static CACHE: RefCell<HashMap<(i32, i32, u64, bool), Style>> =
+            RefCell::new(HashMap::new());
     }
+    let town = matches!(tier, Tier::MarketTown | Tier::Town);
     let (lat, lon) = geo_to_latlon(geo);
     let cell = (
         (lat / STYLE_CELL_DEG).floor() as i32,
         (lon / STYLE_CELL_DEG).floor() as i32,
     );
-    let key = (cell.0, cell.1, age.0.to_bits());
+    let key = (cell.0, cell.1, age.0.to_bits(), town);
     if let Some(s) = CACHE.with(|c| c.borrow().get(&key).copied()) {
         return s;
     }
@@ -219,8 +267,8 @@ pub fn style_at(geo: GeoDir, age: YearsBp) -> Style {
         let id = &regions.get(r).id;
         REGION_ERA_STYLES
             .iter()
-            .find(|&&(rid, from, _)| rid == id && age.0 <= from)
-            .map(|&(_, _, s)| s)
+            .find(|&&(rid, from, towns, _)| rid == id && age.0 <= from && (town || !towns))
+            .map(|&(_, _, _, s)| s)
     });
     let style = by_region.unwrap_or_else(|| {
         culture_at(chron, regions, centre, age)

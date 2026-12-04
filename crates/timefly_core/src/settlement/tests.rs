@@ -431,6 +431,8 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Plaza),
         Just(Style::Medieval),
         Just(Style::Medina),
+        Just(Style::Colonial),
+        Just(Style::Modern),
     ]
 }
 
@@ -1970,6 +1972,8 @@ fn lattice_layouts_stay_within_the_max_radius() {
                 (Setting::OPEN, Style::Medieval),
                 (most, Style::Medieval),
                 (most, Style::Medina),
+                (most, Style::Colonial),
+                (most, Style::Modern),
             ] {
                 let site = Site {
                     setting,
@@ -2235,7 +2239,12 @@ fn cultures_pick_their_styles() {
             "{name} is no civilization in the chronology"
         );
     }
-    let at = |lat: f64, lon: f64, bce: f64| style_at(latlon_to_geo(lat, lon), bce_age(bce));
+    let at = |lat: f64, lon: f64, bce: f64| {
+        style_at(latlon_to_geo(lat, lon), bce_age(bce), Tier::Village)
+    };
+    let town_at = |lat: f64, lon: f64, bce: f64| {
+        style_at(latlon_to_geo(lat, lon), bce_age(bce), Tier::MarketTown)
+    };
     // Çatalhöyük, 6500 BCE.
     assert_eq!(at(37.67, 32.83, 6500.0), Style::Packed);
     // The Linear Pottery heartland, 5200 BCE.
@@ -2264,7 +2273,16 @@ fn cultures_pick_their_styles() {
     assert_eq!(at(30.05, 31.25, -1200.0), Style::Medina);
     assert_eq!(at(32.65, 51.67, -1100.0), Style::Medina);
     assert_eq!(at(21.42, 39.83, -700.0), Style::Medina);
-    for (id, _, _) in styles::REGION_ERA_STYLES {
+    // New York's villages and towns, 1700, 1800 and 1925; Mexico City's, 1700.
+    assert_eq!(at(40.75, -73.9, -1800.0), Style::Colonial);
+    assert_eq!(at(40.75, -73.9, -1925.0), Style::Colonial);
+    assert_eq!(town_at(40.75, -73.9, -1925.0), Style::Modern);
+    assert_eq!(town_at(40.75, -73.9, -1800.0), Style::Colonial);
+    assert_eq!(town_at(19.43, -99.13, -1700.0), Style::Colonial);
+    // Europe's villages stay medieval while its towns grow dense.
+    assert_eq!(at(48.85, 2.35, -1900.0), Style::Medieval);
+    assert_eq!(town_at(48.85, 2.35, -1900.0), Style::Modern);
+    for (id, _, _, _) in styles::REGION_ERA_STYLES {
         assert!(
             crate::culture::Regions::shipped().id(id).is_some(),
             "{id} is no region"
@@ -2546,5 +2564,36 @@ fn market_towns_and_medinas_hold_their_centres() {
         let mosque = l.buildings[0];
         assert_eq!(mosque.form, FORM_COURTYARD_HOUSE);
         assert!(mosque.footprint.half[0] > 10.0, "{:?}", mosque.footprint);
+    }
+}
+
+/// A colonial site stays on the compass round its square; a modern town's blocks stand wall
+/// to wall, several storeys high.
+#[test]
+fn colonial_and_modern_towns() {
+    for seed in 0..10 {
+        let l = layout(&Site {
+            style: Style::Colonial,
+            setting: Setting {
+                axis_yaw: Some(1.0),
+                stretch: 2.0,
+            },
+            ..a_site(Tier::MarketTown, seed, 150, false)
+        });
+        assert_eq!(l.buildings.len(), 150);
+        assert_eq!(l.buildings[0].height_m, 12.0);
+        assert!(
+            l.buildings
+                .iter()
+                .all(|b| b.footprint.yaw.abs() <= 2f64.to_radians() + 1e-12)
+        );
+        let l = layout(&Site {
+            style: Style::Modern,
+            ..a_site(Tier::Town, seed, 600, false)
+        });
+        assert_eq!(l.buildings.len(), 600);
+        for b in &l.buildings {
+            assert!(b.height_m >= 10.0 && b.footprint.half[0] >= 0.96 * 5.0 - 1e-9);
+        }
     }
 }

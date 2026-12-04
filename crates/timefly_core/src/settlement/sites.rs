@@ -316,7 +316,7 @@ pub fn decide_cell(
         style: if tier == Tier::Camp {
             Style::Grid
         } else {
-            style_at(render_to_geo(cell.dir), age)
+            style_at(render_to_geo(cell.dir), age, tier)
         },
     });
     d
