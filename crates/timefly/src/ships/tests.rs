@@ -463,10 +463,9 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
     }
 }
 
-/// Kitted types on rivers sail in their eras; until Task 20 routes lakes, coasts and lanes,
-/// the rest stay off the water.
+/// Every type has a kit, so every vessel sails in its era, on any water.
 #[test]
-fn kitted_river_types_sail() {
+fn vessels_sail_in_their_eras() {
     let age = bce_age(2260.0);
     let by_id = |id: &str| shipped_vessels().iter().find(|v| v.id == id).unwrap();
     for id in [
@@ -476,8 +475,8 @@ fn kitted_river_types_sail() {
     ] {
         assert!(sails(by_id(id), age), "{id}");
     }
-    // In its era, but on a sea lane.
-    assert!(by_id("aegean-galley").in_era(bce_age(1340.0)));
-    assert!(!sails(by_id("aegean-galley"), bce_age(1340.0)));
+    // A sea lane's.
+    assert!(sails(by_id("aegean-galley"), bce_age(1340.0)));
+    assert!(!sails(by_id("aegean-galley"), bce_age(2975.0)));
     assert!(!sails(by_id("harappan-river-boat"), bce_age(1340.0)));
 }

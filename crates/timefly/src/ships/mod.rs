@@ -2,12 +2,13 @@
 //!
 //! - **Routes** ([`VesselRoutes`]): once the shown region's era has its continental pass (the
 //!   [`HydroCache`]), each vessel that [`sails`] at that age gets its route on the era's rivers
-//!   ([`river_route`]). A route that fails validation draws no traffic and logs one `info`.
-//!   Only types with a kit ([`kits::kit`]) on rivers sail until Task 20 routes lakes, coasts and
-//!   sea lanes.
-//! - **In the region** ([`Ships`]): each valid route that enters the region is traced along the
-//!   region's drawn river ([`trace`]) from its first point inside, keeping a hull's corners clear
-//!   of the banks, and gets [`Vessel::count_on`] boats for the traced length.
+//!   ([`vessel_route`]): its river's, its coast's or sea lane's, or its lake's. A route that
+//!   fails validation draws no traffic and logs one `info`.
+//! - **In the region** ([`Ships`]): each valid route that enters the region is drawn there: a
+//!   river traced along the region's drawn river ([`trace`]) from its first point inside, keeping
+//!   a hull's corners clear of the banks; a coast or lane along its chord on the drawn sea, stepped
+//!   offshore round the shallows ([`lane_path`]); a lake as a loop about its point
+//!   ([`lake_path`]). Each gets [`Vessel::count_on`] boats for the drawn length.
 //! - **Each frame** ([`pose_ships`]): every boat's place on its traced path is a function of its
 //!   slot and the virtual clock ([`travel`]); it floats at the drawn water's level with its heave,
 //!   roll and pitch, its sail swaying ([`sway`]), its wake trailing at its heading. Boat and wake
@@ -38,7 +39,12 @@ use bevy::prelude::*;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::geo::RenderDir;
+use timefly_core::hydrology::EraHydrology;
 use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace};
+use timefly_core::maritime::lanes::{
+    SHOAL_MARGIN_M, lake_path, lake_route, lane_path, lane_route, standing_depth_at,
+};
 use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
 use timefly_core::maritime::{Vessel, Water, shipped_vessels};
@@ -56,10 +62,19 @@ use crate::terrain::TERRAIN_LAYER;
 use crate::terrain::view::RegionCamera;
 use crate::water::water_pull_m;
 
-/// Whether `v` sails at `age`: its era holds the age, its type has a kit ([`kits::kit`]) and
-/// its water is a river (lakes, coasts and sea lanes are routed in Task 20).
+/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]).
 pub fn sails(v: &Vessel, age: YearsBp) -> bool {
-    v.in_era(age) && kits::kit(&v.type_id).is_some() && matches!(v.water, Water::River { .. })
+    v.in_era(age) && kits::kit(&v.type_id).is_some()
+}
+
+/// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
+/// ([`lane_route`]) or its lake's ([`lake_route`]).
+pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError> {
+    match &v.water {
+        Water::River { .. } => river_route(&era.lattice, &era.rivers, &v.water, &v.hull),
+        Water::Coast { .. } | Water::SeaLane { .. } => lane_route(&v.water, |d| era.ocean_tap(d)),
+        Water::Lake { .. } => lake_route(&v.water, |d| era.lake_tap(d).is_some()),
+    }
 }
 
 /// The mast's (or funnel's) collider radius (m).
@@ -356,7 +371,7 @@ fn route_vessels(
         .enumerate()
         .filter(|(_, v)| sails(v, age))
         .map(|(k, v)| {
-            let route = river_route(&era.lattice, &era.rivers, &v.water, &v.hull);
+            let route = vessel_route(v, &era);
             match &route {
                 Ok(r) => info!(
                     vessel = v.id,
@@ -407,8 +422,26 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
             if !v.in_era(age) {
                 return None;
             }
-            let local = route_in_region(grid, r.as_ref().ok()?)?;
-            let path = trace(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?;
+            let route = r.as_ref().ok()?;
+            let need_m = v.hull.draft_m + SHOAL_MARGIN_M;
+            let depth = |p| standing_depth_at(grid, p);
+            let path = match &v.water {
+                Water::River { .. } => {
+                    let local = route_in_region(grid, route)?;
+                    trace(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?
+                }
+                Water::Coast { .. } | Water::SeaLane { .. } => {
+                    lane_path(depth, &route_in_region(grid, route)?, inside, need_m)?
+                }
+                Water::Lake { .. } => {
+                    let (x, z) = grid
+                        .spec
+                        .frame()
+                        .basis()
+                        .dir_to_local(RenderDir(route.points()[0]))?;
+                    lake_path(depth, DVec2::new(x, z), inside, need_m)?
+                }
+            };
             Some(ShownRoute {
                 vessel: *k,
                 path: Arc::new(path),
@@ -479,7 +512,7 @@ fn stream_ships(
             vessel = v.id,
             km = shown.path.length_m() / 1e3,
             boats = count,
-            "boats on the drawn river"
+            "boats on the drawn water"
         );
         for slot in 0..count {
             let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel);

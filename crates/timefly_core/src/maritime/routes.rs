@@ -58,8 +58,17 @@ pub enum RouteError {
     MissedEnd { nearest_m: f64 },
     /// A reach to the mouth whose river ends in a lake, a closed basin or the ice.
     NotToSea,
-    /// The water is not a river (a lake, coast or sea lane; routed in Task 20).
+    /// The water is not a river (a lake, coast or sea lane: [`super::lanes`]).
     NotARiver,
+    /// The water is not a coast or sea lane.
+    NotALane,
+    /// The water is not a lake.
+    NotALake,
+    /// A lake's point on none of the era's lakes.
+    NoLake,
+    /// A lane crossing land for [`LAND_RUN_M`](super::lanes::LAND_RUN_M) or more from this far
+    /// along (km), or a waypoint on land.
+    OnLand { at_km: f64 },
 }
 
 /// Checks that `chain` can carry `hull` (module docs). `adjacent(a, b)` says whether two
