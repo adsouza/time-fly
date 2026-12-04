@@ -50,7 +50,7 @@
 //!   towns, and the lands of the conquests after them ([`REGION_ERA_STYLES`]).
 
 use super::{Style, Tier};
-use crate::culture::{Chronology, Regions, culture_at};
+use crate::culture::{Chronology, RegionId, Regions, culture_at};
 use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use std::cell::RefCell;
@@ -251,9 +251,45 @@ pub fn style_for_culture(name: &str) -> Style {
         .map_or(Style::Grid, |&(_, s)| s)
 }
 
-/// The cells (degrees of latitude and longitude) the style is read at: a site takes its cell
-/// centre's style, so every region agrees and the lookup is made once a cell and age.
-pub const STYLE_CELL_DEG: f64 = 0.25;
+/// The cells (degrees of latitude and longitude) the style and kit family are read at: a site
+/// takes its cell centre's, so every region agrees and the lookup is made once a cell and age.
+/// About 1 km, so a coastal site reads the land it stands on: at 0.25° a cell's centre could
+/// lie out at sea, where only a large region's outline reaches (Pompeii's villages read
+/// Frangistan's row at 79 CE). A lookup takes about 1.5 µs.
+pub const STYLE_CELL_DEG: f64 = 0.01;
+
+/// Where no region's outline holds a site's cell centre (the outlines are simplified, so they
+/// cut off some shores: Queens and Brooklyn fall outside North America's), the centre of the
+/// coarser cell of this size holding it is read instead.
+pub const STYLE_SHORE_CELL_DEG: f64 = 0.25;
+
+/// A site's [`STYLE_CELL_DEG`] cell (the lookup's cache key) at `geo`.
+pub(crate) fn style_cell(geo: GeoDir) -> (i32, i32) {
+    let (lat, lon) = geo_to_latlon(geo);
+    (
+        (lat / STYLE_CELL_DEG).floor() as i32,
+        (lon / STYLE_CELL_DEG).floor() as i32,
+    )
+}
+
+/// The point a site in `cell` reads its region at, and the regions holding it: the cell's
+/// centre, or the centre of its [`STYLE_SHORE_CELL_DEG`] cell where no region holds that.
+pub(crate) fn style_regions(regions: &Regions, cell: (i32, i32)) -> (GeoDir, Vec<RegionId>) {
+    let (lat, lon) = (
+        (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
+        (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
+    );
+    let centre = latlon_to_geo(lat, lon);
+    let holding = regions.containing(centre);
+    if !holding.is_empty() {
+        return (centre, holding);
+    }
+    let shore = latlon_to_geo(
+        ((lat / STYLE_SHORE_CELL_DEG).floor() + 0.5) * STYLE_SHORE_CELL_DEG,
+        ((lon / STYLE_SHORE_CELL_DEG).floor() + 0.5) * STYLE_SHORE_CELL_DEG,
+    );
+    (shore, regions.containing(shore))
+}
 
 /// The style of a site of `tier` at `geo` and `age`, read at the centre of `geo`'s
 /// [`STYLE_CELL_DEG`] cell: a [`REGION_ERA_STYLES`] rule's if one holds, else that of the
@@ -265,22 +301,15 @@ pub fn style_at(geo: GeoDir, age: YearsBp, tier: Tier) -> Style {
             RefCell::new(HashMap::new());
     }
     let town = matches!(tier, Tier::MarketTown | Tier::Town);
-    let (lat, lon) = geo_to_latlon(geo);
-    let cell = (
-        (lat / STYLE_CELL_DEG).floor() as i32,
-        (lon / STYLE_CELL_DEG).floor() as i32,
-    );
+    let cell = style_cell(geo);
     let key = (cell.0, cell.1, age.0.to_bits(), town);
     if let Some(s) = CACHE.with(|c| c.borrow().get(&key).copied()) {
         return s;
     }
-    let centre = latlon_to_geo(
-        (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
-        (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
-    );
     let chron = Chronology::shipped();
     let regions = Regions::shipped();
-    let by_region = regions.containing(centre).into_iter().find_map(|r| {
+    let (centre, holding) = style_regions(regions, cell);
+    let by_region = holding.into_iter().find_map(|r| {
         let id = &regions.get(r).id;
         REGION_ERA_STYLES
             .iter()

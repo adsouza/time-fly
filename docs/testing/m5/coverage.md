@@ -41,8 +41,8 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   stayed thatch after the colonial towns; Siberia's reindeer herders kept their tents after the
   Russian log villages came; Japan's Yayoi built raised granaries the camps family doesn't have.
 - **Which row a site reads** (`coverage::family_at`): the smallest region holding the site
-  (read at the centre of its 0.25° cell) with a row for the site's band. Places in no region
-  (the Sahara south of 24° N in Libya and Western Sahara, southern Afghanistan, remote islands)
+  (read at the centre of its 0.01° cell, about 1 km) with a row for the site's band. Places in
+  no region (the Sahara south of 24° N in Libya and Western Sahara, southern Afghanistan, remote islands)
   build camps.
 
 ## The kit families
