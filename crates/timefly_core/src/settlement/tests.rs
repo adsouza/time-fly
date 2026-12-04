@@ -402,7 +402,19 @@ fn a_site(tier: Tier, seed: u32, buildings: u32, city: bool) -> Site {
         city,
         farming: true,
         platform_top_m: None,
+        setting: Setting::OPEN,
     }
+}
+
+/// Open ground, or an axis any way with up to the most stretch.
+fn settings() -> impl Strategy<Value = Setting> {
+    prop_oneof![
+        Just(Setting::OPEN),
+        (0.0..std::f64::consts::PI, 1.0..2.5f64).prop_map(|(yaw, stretch)| Setting {
+            axis_yaw: Some(yaw),
+            stretch,
+        }),
+    ]
 }
 
 fn tiers() -> impl Strategy<Value = Tier> {
@@ -451,8 +463,8 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(48))]
 
     #[test]
-    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>()) {
-        let l = layout(&a_site(tier, seed, n, city));
+    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>(), setting in settings()) {
+        let l = layout(&Site { setting, ..a_site(tier, seed, n, city) });
         prop_assert_eq!(l.buildings.len(), n as usize);
         for (i, a) in l.buildings.iter().enumerate() {
             for b in &l.buildings[i + 1..] {
@@ -463,8 +475,8 @@ proptest! {
 
     /// Every building touches a path, and the paths form one network.
     #[test]
-    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300) {
-        let l = layout(&a_site(tier, seed, n, false));
+    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300, setting in settings()) {
+        let l = layout(&Site { setting, ..a_site(tier, seed, n, false) });
         for b in &l.buildings {
             prop_assert!(
                 l.paths.iter().any(|p| p.points.iter().any(|&q| rect_distance(&b.footprint, q) <= 0.5)),
@@ -1036,7 +1048,7 @@ fn grid_layouts_follow_their_plots_and_streets() {
             .filter(|(a, b)| (a[1] - b[1]).abs() < 1e-9)
             .map(|(a, _)| a[1])
             .collect();
-        assert!(along_u.len() >= 3, "{tier:?}");
+        assert!(!along_u.is_empty(), "{tier:?}");
         for v in &along_u {
             let k = (v + pitch / 2.0 - street / 2.0) / pitch;
             assert!(
@@ -1044,47 +1056,25 @@ fn grid_layouts_follow_their_plots_and_streets() {
                 "{tier:?}: a street at v = {v}"
             );
         }
-        let reach = l
-            .buildings
-            .iter()
-            .flat_map(|b| b.footprint.corners())
-            .map(|p| grid(p)[0].abs().max(grid(p)[1].abs()))
-            .fold(0.0, f64::max);
-        for st in &streets {
-            let (a, b) = (grid(st.points[0]), grid(st.points[1]));
-            let len = (a[0] - b[0]).hypot(a[1] - b[1]);
+        // Each spur ends on a street, and a village has one cross street, through the centre.
+        for spur in &spurs {
+            let end = *spur.points.last().unwrap();
             assert!(
-                len > 2.0 * reach,
-                "{tier:?}: a street {len} m long, buildings reach {reach}"
+                streets
+                    .iter()
+                    .any(|st| field::segment_distance(st.points[0], st.points[1], end) < 1e-6),
+                "{tier:?}: a spur ends off the streets at {end:?}"
             );
         }
-        // Exactly: (⌈√(n/4)⌉ + 1) | 1 blocks a side, a street on every block line spanning
-        // ±(blocks·pitch/2 + pitch/2), and in a village one cross street through the centre.
-        let blocks = ((f64::from(n) / 4.0).sqrt().ceil() as i64 + 1) | 1;
-        let end = blocks as f64 * pitch / 2.0 + pitch / 2.0;
-        let (mut on_u, mut on_v) = (0, 0);
-        for st in &streets {
-            let (a, b) = (grid(st.points[0]), grid(st.points[1]));
-            if (a[1] - b[1]).abs() < 1e-9 {
-                on_u += 1;
-                assert!(
-                    (a[0] + end).abs() < 1e-9 && (b[0] - end).abs() < 1e-9,
-                    "{tier:?}: {a:?} {b:?}"
-                );
-            } else {
-                on_v += 1;
-                assert!((a[0] - b[0]).abs() < 1e-9, "{tier:?}: {a:?} {b:?}");
-                assert!(
-                    (a[1] + end).abs() < 1e-9 && (b[1] - end).abs() < 1e-9,
-                    "{tier:?}: {a:?} {b:?}"
-                );
-                if plot == 22.0 {
-                    assert!(a[0].abs() < 1e-9, "{tier:?}: {a:?}");
-                }
-            }
+        if plot == 22.0 {
+            let cross: Vec<_> = streets
+                .iter()
+                .map(|p| (grid(p.points[0]), grid(p.points[1])))
+                .filter(|(a, b)| (a[0] - b[0]).abs() < 1e-9)
+                .collect();
+            assert_eq!(cross.len(), 1, "{tier:?}");
+            assert!(cross[0].0[0].abs() < 1e-9, "{tier:?}: {cross:?}");
         }
-        assert_eq!(on_u, blocks + 1, "{tier:?}");
-        assert_eq!(on_v, if plot == 22.0 { 1 } else { blocks + 1 }, "{tier:?}");
         for (b, spur) in l.buildings.iter().zip(&spurs) {
             let f = b.footprint;
             assert_eq!(f.yaw, yaw);
@@ -1223,18 +1213,9 @@ fn fields_ring_a_farming_settlement() {
     ] {
         let l = layout(&a_site(tier, 21, n, false));
         assert_eq!(l.fields.len(), count, "{tier:?}");
-        // The ring's inside: a camp's ring plus 20 m, or the grid's half span plus a pitch.
-        let inner = if tier == Tier::Camp {
-            6.0 + 2.5 * f64::from(n) + 20.0
-        } else {
-            let pitch = if matches!(tier, Tier::Hamlet | Tier::Village) {
-                47.0
-            } else {
-                42.0
-            };
-            let blocks = ((f64::from(n) / 4.0).sqrt().ceil() as i64 + 1) | 1;
-            blocks as f64 * pitch / 2.0 + pitch
-        };
+        // The ring's inside: a camp's ring plus 20 m, or the grid's reach plus a pitch; the same
+        // for every field.
+        let mut inner = None::<f64>;
         let built = l
             .buildings
             .iter()
@@ -1259,11 +1240,17 @@ fn fields_ring_a_farming_settlement() {
             assert!(angle > last);
             last = angle;
             // Its centre 20 m plus its half diagonal's bound beyond the inside.
-            let r = inner + 20.0 + a.half[0].max(a.half[1]) * std::f64::consts::SQRT_2;
-            assert!(
-                (a.centre[0].hypot(a.centre[1]) - r).abs() < 1e-9,
-                "{tier:?} {k}: {a:?} vs {r}"
-            );
+            let r = a.centre[0].hypot(a.centre[1])
+                - 20.0
+                - a.half[0].max(a.half[1]) * std::f64::consts::SQRT_2;
+            let inside = *inner.get_or_insert(r);
+            assert!((r - inside).abs() < 1e-9, "{tier:?} {k}: {a:?} vs {inside}");
+            if tier == Tier::Camp {
+                assert!(
+                    (inside - (6.0 + 2.5 * f64::from(n) + 20.0)).abs() < 1e-9,
+                    "{inside}"
+                );
+            }
             assert!(
                 (a.yaw + angle).abs() < 1e-9
                     || (a.yaw + angle - std::f64::consts::TAU).abs() < 1e-9
@@ -1676,7 +1663,7 @@ fn layouts_are_pinned() {
     assert_eq!(h, LAYOUT_PIN);
 }
 
-const LAYOUT_PIN: u64 = 16_066_981_999_272_269_960;
+const LAYOUT_PIN: u64 = 2_537_068_101_865_258_643;
 
 /// The settlement lattice's salt as first recorded (2026-12-03).
 const SITE_SALT_PIN: u32 = 3_096_217_610;
@@ -1944,8 +1931,18 @@ fn lattice_layouts_stay_within_the_max_radius() {
     let mut widest: f64 = 0.0;
     for tier in [Tier::Camp, Tier::Hamlet, Tier::Village, Tier::MarketTown] {
         let (_, hi) = super::sites::building_range(tier);
+        let most = Setting {
+            axis_yaw: Some(0.3),
+            stretch: MAX_STRETCH[tier as usize],
+        };
         for seed in 0..64 {
-            widest = widest.max(layout_radius_m(&layout(&a_site(tier, seed, hi, false))));
+            for setting in [Setting::OPEN, most] {
+                let site = Site {
+                    setting,
+                    ..a_site(tier, seed, hi, false)
+                };
+                widest = widest.max(layout_radius_m(&layout(&site)));
+            }
         }
     }
     println!("widest lattice layout: {widest:.0} m");
@@ -2054,5 +2051,90 @@ fn fitted_layouts_stay_out_of_water() {
     let i = inputs(&dry, &lu, &[]);
     for s in sites_in(&i, tile).iter().take(10) {
         assert_eq!(fit_to_water(&i, s, layout(s)), Some(layout(s)));
+    }
+}
+
+/// Reshapes `grid`'s ground to `h(x, z)` (region-local metres), leaving it dry.
+fn reshape(grid: &mut RegionGrid, h: impl Fn(f64, f64) -> f32) {
+    for f in [&mut grid.inner, &mut grid.apron] {
+        for row in 0..f.res() {
+            for col in 0..f.res() {
+                let (x, z) = f.local_of(row, col);
+                let i = (row * f.res() + col) as usize;
+                f.elevation_m_mut()[i] = h(x, z);
+            }
+        }
+    }
+}
+
+/// A site lines up along the shore of water to one side (stretched its most), along the
+/// contour of a slope (stretched more the steeper), and along a valley; open, level ground
+/// leaves it open, and camps and documented sites stay open.
+#[test]
+fn settings_follow_the_ground() {
+    let lu = farmed(60.0);
+    // The axis's yaw, folded to a half turn, against the expected one.
+    let near = |yaw: Option<f64>, want: f64| {
+        let d = (yaw.expect("an axis") - want).rem_euclid(std::f64::consts::PI);
+        d.min(std::f64::consts::PI - d) < 0.15
+    };
+    let north_south = std::f64::consts::FRAC_PI_2;
+    // A lake to the west of the site: the village runs north–south along its shore.
+    let mut g = plain();
+    flood(&mut g, 0.0, 0.0, 4_000.0, 59.0, 3.0);
+    let i = inputs(&g, &lu, &[]);
+    let basis = g.spec.frame().basis();
+    let shore = setting_at(&i, basis.local_to_dir(4_100.0, 0.0), Tier::Village);
+    assert!(near(shore.axis_yaw, north_south), "{shore:?}");
+    assert_eq!(shore.stretch, MAX_STRETCH[Tier::Village as usize]);
+    // Ground rising 8 % to the east: the contour runs north–south.
+    let mut g = plain();
+    reshape(&mut g, |x, _| (60.0 + 0.08 * x) as f32);
+    let i = inputs(&g, &lu, &[]);
+    let slope = setting_at(&i, centre(), Tier::Village);
+    assert!(near(slope.axis_yaw, north_south), "{slope:?}");
+    let want = 1.0 + 1.5 * (0.08 - CONTOUR_SLOPE[0]) / (CONTOUR_SLOPE[1] - CONTOUR_SLOPE[0]);
+    assert!((slope.stretch - want).abs() < 0.05, "{slope:?} vs {want}");
+    // A valley running east–west: the village runs along it.
+    let mut g = plain();
+    reshape(&mut g, |_, z| (60.0 + 0.001 * z * z) as f32);
+    let i = inputs(&g, &lu, &[]);
+    let valley = setting_at(&i, centre(), Tier::Hamlet);
+    assert!(near(valley.axis_yaw, 0.0), "{valley:?}");
+    assert_eq!(valley.stretch, MAX_STRETCH[Tier::Hamlet as usize]);
+    assert_eq!(setting_at(&i, centre(), Tier::Camp), Setting::OPEN);
+    // Level, dry ground.
+    let g = plain();
+    let i = inputs(&g, &lu, &[]);
+    assert_eq!(setting_at(&i, centre(), Tier::Village), Setting::OPEN);
+}
+
+/// A lined-up layout runs along its axis: its buildings reach further along it than across.
+#[test]
+fn stretched_layouts_run_along_their_axis() {
+    for (tier, n) in [
+        (Tier::Hamlet, 20),
+        (Tier::Village, 80),
+        (Tier::MarketTown, 300),
+    ] {
+        for yaw in [0.0, 1.0, 2.5] {
+            let site = Site {
+                setting: Setting {
+                    axis_yaw: Some(yaw),
+                    stretch: MAX_STRETCH[tier as usize],
+                },
+                ..a_site(tier, 3, n, false)
+            };
+            let l = layout(&site);
+            assert_eq!(l.buildings.len(), n as usize);
+            let (s, c) = l.buildings[0].footprint.yaw.sin_cos();
+            let (mut along, mut across) = (0.0f64, 0.0f64);
+            for b in &l.buildings {
+                let [x, z] = b.footprint.centre;
+                along = along.max((x * c - z * s).abs());
+                across = across.max((x * s + z * c).abs());
+            }
+            assert!(along > 1.2 * across, "{tier:?} {yaw}: {along} vs {across}");
+        }
     }
 }

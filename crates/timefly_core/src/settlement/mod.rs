@@ -12,7 +12,9 @@
 //!   Before farming there are only camps. A site whose layout would come within [`SITE_GAP_M`]
 //!   of a neighbouring cell's larger one stands down, so layouts never meet.
 //! - **Layouts** ([`layout`]): a pure function of the site, in the site's own tangent frame, so
-//!   overlapping regions agree on every footprint. [`fit_to_water`] then leaves out the
+//!   overlapping regions agree on every footprint. The site's [`Setting`], read from the ground
+//!   where it is placed, lines a lattice site up along the shore or bank of water nearby, the
+//!   contour of a slope, or a valley or spur, and stretches it that way. [`fit_to_water`] then leaves out the
 //!   buildings, path stretches and fields in drawn water, and drops a site more than
 //!   [`MAX_WET_SHARE`] of whose buildings would stand in it.
 //! - **Reservation** ([`SettlementField`]): footprints and paths, with a margin, for plant
@@ -43,7 +45,7 @@ pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_f
 pub use field::SettlementField;
 pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
 pub use params::*;
-pub use sites::{covered_documented, fit_to_water, layout_radius_m, sites_in};
+pub use sites::{covered_documented, fit_to_water, layout_radius_m, setting_at, sites_in};
 
 /// A settlement's size class (D7's table).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -119,6 +121,29 @@ pub struct Site {
     /// margin, where the ground lies under it within the flood reach ([`MAX_PLATFORM_M`]);
     /// `None` on ground above it.
     pub platform_top_m: Option<f32>,
+    /// How the ground round it shapes its layout.
+    pub setting: Setting,
+}
+
+/// How the ground round a site shapes its layout: read once, where the site is placed, from the
+/// drawn ground in the site's own tangent frame ([`sites::setting_at`]), so the layout itself
+/// still reads no ground (R18) and overlapping regions agree to their interpolation.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Setting {
+    /// The yaw (radians, as [`OrientedRect`]'s) of the layout's long axis: along the shore or
+    /// bank of the water nearby, else along the contour of a slope, else along a valley or a
+    /// spur; `None` on open, level ground, where the site's seed turns it.
+    pub axis_yaw: Option<f64>,
+    /// How many times longer than wide the layout is (at least 1).
+    pub stretch: f64,
+}
+
+impl Setting {
+    /// Open, level ground: no axis, no stretch.
+    pub const OPEN: Setting = Setting {
+        axis_yaw: None,
+        stretch: 1.0,
+    };
 }
 
 /// What site placement reads. Every input is global, apart from the grid's heights, water and
