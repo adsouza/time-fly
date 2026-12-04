@@ -296,6 +296,56 @@
         "Brunskill, R. W. (2000). Illustrated Handbook of Vernacular Architecture (4th ed.). Faber and Faber.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "chinese-earth-timber",
+      "name": "Chinese rammed earth and timber",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "China, and Japan, Korea and Taiwan where they fall back to it (coverage table)",
+      "climate": "monsoon temperate to subtropical: loess uplands and river plains",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [0.78, 1.02, 1.25],
+          "roof_tint": [0.6, 1.0, 1.45],
+          "note": "Town houses and halls of grey brick (fired in reduction) on a timber frame, under grey pan-and-cover tile."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.08, 1.04, 0.9],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Village houses of rammed loess or mud brick, yellow-buff, under thatch of millet or rice straw."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 1.0, 0.88],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Half-sunken houses of the first farmers (Banpo, Jiangzhai): a floor dug into the loess under a roof of poles, reeds and clay."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms round a courtyard behind a blank wall, the main hall to the north facing south (the siheyuan), drawn as the courtyard block under a flat roof; its pitched tile roofs are not yet drawn.",
+        "house": "A hall of three bays under a gable of grey tile or thatch, the door in the south-facing long side.",
+        "shelter": "A half-sunken house under a low hipped roof of poles and thatch (Banpo).",
+        "stepped": "A hall's rammed-earth platform (tai), drawn as tiers without its hall."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "pit_house"
+      },
+      "streets": "Towns: walled wards on a cardinal grid, gates on the main streets (Chang'an, Pingyao); villages: lanes between courtyards; Yangshao villages in a ring round a plaza.",
+      "not_yet_drawn": "Upturned eaves and roof ridges, bracket sets, town walls and gate towers, pagodas, the siheyuan's pitched roofs; Japan's thatched minka and Korea's hanok draw as Chinese houses.",
+      "references": [
+        "Liu, L. & Chen, X. (2012). The Archaeology of China: From the Late Paleolithic to the Early Bronze Age. Cambridge University Press.",
+        "Steinhardt, N. S. (1990). Chinese Imperial City Planning. University of Hawaii Press.",
+        "Knapp, R. G. (2000). China's Old Dwellings. University of Hawaii Press.",
+        "Liang, S. (1984). A Pictorial History of Chinese Architecture (W. Fairbank, ed.). MIT Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

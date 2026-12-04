@@ -391,6 +391,40 @@ mod tests {
     }
 
     #[test]
+    fn china_builds_grey_brick_and_tile_loess_and_thatch() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("chinese-earth-timber");
+        assert_ne!(id, t.kits.default);
+        let cn = t.family(id);
+        let town = cn.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (town.wall, town.roof),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        // Grey tile: the terracotta palette tinted toward blue.
+        let tile = Surface::RoofTile.palette();
+        let grey: Vec<f32> = (0..3)
+            .map(|k| f32::from(tile[k]) * town.roof_tint[k])
+            .collect();
+        assert!((grey[0] - grey[2]).abs() < 10.0, "{grey:?}");
+        let village = cn.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        // Halls under tile; the first farmers' half-sunken houses.
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh = |form| {
+            crate::settlement::meshes::MESHES[usize::from(cn.mesh(form, Climate::Temperate))]
+        };
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_SHELTER), "pit_house");
+        for cited in ["Liu", "Steinhardt", "Knapp"] {
+            assert!(cn.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {
