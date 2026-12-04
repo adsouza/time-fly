@@ -2,10 +2,12 @@
 # committed fixtures), and the real-data tests on the full bake (`real-data`), on every PR
 # against main and every push to main. No secrets. The GPU tests stay #[ignore]d everywhere.
 #
-# Three jobs run in parallel on separate runners: `bench` runs the two headless bench test files
-# (journey_bench, region_bench: about 3.5 of the 5.5 minutes of test run time), `real-data` runs
-# the #[ignore]d real-bake tests on the baked data set, and `check` runs everything else. The benches gate fixed-step holds that race wall-time jobs, so they get a
-# runner of their own instead of sharing its 4 vCPUs with the unit tests.
+# The jobs run in parallel on separate runners: `bench` runs the two headless bench test files,
+# one per runner (journey_bench and region_bench, about 2.5 and 3 minutes on 2026-12-03),
+# `real-data` runs the #[ignore]d real-bake tests on the baked data set, and `check` runs
+# everything else. The benches gate fixed-step holds that race wall-time jobs, so they get
+# runners of their own instead of sharing `check`'s 4 vCPUs with the unit tests. Together on one
+# runner they made `bench` the slowest job (about 9 minutes).
 #
 # Caching: a PR run can restore only caches saved by its own PR or by main, never those that
 # linux-package's dispatch runs save on feature branches. So pushes to main save the Rust cache
@@ -184,10 +186,15 @@ jobs:
           key: ci-test-incremental-${{ github.sha }}
 
   bench:
+    name: bench (${{ matrix.test }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [journey_bench, region_bench]
     steps:
       - uses: actions/checkout@v7
 
@@ -220,12 +227,10 @@ jobs:
       # The headless bench tests write each run's summary (holds, memory cycles) to
       # TIMEFLY_BENCH_SUMMARY_DIR, one file per test, kept below for later inspection.
       # --workspace keeps dependency features unified as in `check`, so the cache matches.
-      - name: Bench tests (journey_bench, region_bench)
+      - name: Bench test (${{ matrix.test }})
         env:
           TIMEFLY_BENCH_SUMMARY_DIR: ${{ runner.temp }}/bench-summaries
-        run: >-
-          cargo test --locked --profile ci-test --workspace
-          --test journey_bench --test region_bench
+        run: cargo test --locked --profile ci-test --workspace --test ${{ matrix.test }}
 
       # Pass or fail: the journey tests' hold lines (dives, hops, climbs, with cycle and route)
       # and memory-cycle lines on the run page.
@@ -256,7 +261,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: bench-summaries
+          name: bench-summaries-${{ matrix.test }}
           path: ${{ runner.temp }}/bench-summaries/
           if-no-files-found: warn
           retention-days: 30

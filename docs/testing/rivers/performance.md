@@ -279,10 +279,11 @@ on 29.4 passes headless and fails the bench's configuration; +8.6 MiB, +29%, fai
 
 **Recorded in CI (`2808c55`).** With `TIMEFLY_BENCH_SUMMARY_DIR` set, the headless journey and
 region bench tests write each run's full summary to `<dir>/<test name>.txt`
-(`bench::record_summary`; unset, nothing is written). CI's `Tests` step sets it; afterwards,
-pass or fail, the hold lines (dives, hops and climbs, with cycle and route) and the journey
-memory-cycle lines go to the run page's step summary, and the folder is uploaded as the
-`bench-summaries` artifact, kept 30 days. So the dives' holds under the `ci-test` profile can be
+(`bench::record_summary`; unset, nothing is written). CI's `bench` jobs set it, one per bench
+test file; afterwards, pass or fail, the hold lines (dives, hops and climbs, with cycle and
+route) and the journey memory-cycle lines go to the run page's step summary, and the folder is
+uploaded as the `bench-summaries-journey_bench` and `bench-summaries-region_bench` artifacts
+(one `bench-summaries` artifact before 2026-12-03), kept 30 days. So the dives' holds under the `ci-test` profile can be
 read from any run.
 
 ### Scrub bench (once, as the plan asks; `9814212`)
