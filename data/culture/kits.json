@@ -102,6 +102,52 @@
         "Habu, J. (2004). Ancient Jomon of Japan. Cambridge University Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "near-east-mud-brick",
+      "name": "Mesopotamian and Levantine mud brick",
+      "cultures": [],
+      "era_bce": [10000, -1950],
+      "region": "Mesopotamia, the Levant, Anatolia, Iran, Arabia, Central Asia and the Sahel's mud-brick towns (coverage table)",
+      "climate": "arid and semi-arid plains and foothills",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "mud_plaster",
+          "wall_tint": [1.12, 1.06, 0.9],
+          "roof_tint": [1.04, 1.0, 0.92],
+          "note": "Kiln-fired brick, yellow-buff, laid in bitumen or mud for temples, palaces and the better houses; flat roofs of palm trunks, reed matting and packed mud."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [1.06, 1.0, 0.9],
+          "roof_tint": [1.0, 0.96, 0.88],
+          "note": "Sun-dried brick of the alluvium, plastered with mud and chopped straw, renewed each year; flat roofs of beams, reed and mud."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "reed",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.02, 1.0, 0.96],
+          "note": "Houses of bundled reed bent into arches and covered with reed mats, as the marsh villages of southern Iraq built them."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms round a central court open to the sky, blank walls to the lane and a single door, one or two storeys (Ur's Old Babylonian houses).",
+        "house": "A block of rooms under a flat roof, a door to the lane and small high windows.",
+        "shelter": "A reed hut under an arched or gabled roof of reed matting.",
+        "stepped": "A ziggurat or temple platform in shrinking tiers of mud brick faced with baked brick."
+      },
+      "streets": "Crooked lanes and cul-de-sacs between blocks of houses built wall to wall, round a temple.",
+      "not_yet_drawn": "Town walls and gates, the temple's buttressed facades, the arched reed guest houses (mudhif).",
+      "references": [
+        "Postgate, J. N. (1992). Early Mesopotamia: Society and Economy at the Dawn of History. Routledge.",
+        "Woolley, C. L. & Mallowan, M. (1976). Ur Excavations VII: The Old Babylonian Period. British Museum Publications.",
+        "Moorey, P. R. S. (1994). Ancient Mesopotamian Materials and Industries: The Archaeological Evidence. Clarendon Press.",
+        "Akkermans, P. M. M. G. & Schwartz, G. M. (2003). The Archaeology of Syria. Cambridge University Press.",
+        "Ochsenschlager, E. L. (2004). Iraq's Marsh Arabs in the Garden of Eden. University of Pennsylvania Museum."
+      ]
     }
   ]
 }

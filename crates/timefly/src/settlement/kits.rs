@@ -292,6 +292,43 @@ mod tests {
     }
 
     #[test]
+    fn the_near_east_builds_in_mud_and_baked_brick() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("near-east-mud-brick");
+        assert_ne!(id, t.kits.default);
+        let ne = t.family(id);
+        // Sun-dried brick under mud plaster, kiln brick for the temples and better houses,
+        // reed huts in the marshes.
+        let mud = ne.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (mud.wall, mud.roof),
+            (Surface::MudPlaster, Surface::MudPlaster)
+        );
+        let brick = ne.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(brick.wall, Surface::BakedBrick);
+        let reed = ne.material(MATERIAL_REED);
+        assert_eq!((reed.wall, reed.roof), (Surface::Reed, Surface::Reed));
+        for form in ["courtyard_house", "house", "shelter", "stepped"] {
+            assert!(ne.forms.iter().any(|f| f == form), "{form}");
+        }
+        for cited in ["Postgate", "Woolley", "Moorey"] {
+            assert!(ne.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn every_shipped_family_is_one_the_coverage_table_names() {
+        use timefly_core::settlement::coverage::KIT_FAMILIES;
+        for f in &shipped_kits().families {
+            assert!(
+                KIT_FAMILIES.iter().any(|(id, _)| *id == f.id),
+                "{} is not in KIT_FAMILIES",
+                f.id
+            );
+        }
+    }
+
+    #[test]
     fn bad_tables_are_refused() {
         let good = include_str!("../../../../data/culture/kits.json");
         assert!(kits_from_json(good).is_ok());
