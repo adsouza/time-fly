@@ -234,6 +234,7 @@ These stay open, because the people or tradition continues today: first Australi
 | `arctic-dorset-bce500` | 1300 CE | The last Dorset disappear about 1300 CE (Friesen & Arnold 2008). |
 | `amazonia-and-caribbean-saladoid-bce500` | 600 CE | The Saladoid series ends about 600 CE (Keegan & Hofman 2017, *The Caribbean before Columbus*). |
 | `frangistan-la-tene-bce450` | 50 BCE | La Tène ends with the Roman conquest of Gaul, about 50 BCE. |
+| `frangistan-greek-classical-bce480` | 27 BCE | Greece becomes the Roman province of Achaea in 27 BCE, when Europe's Roman Empire begins (Alcock 1993, *Graecia Capta*). |
 | `india-maurya-bce322` | 185 BCE | The Maurya empire ends in 185 BCE. |
 | `arabia-nabataeans-bce312` | 106 CE | Rome annexed the Nabataean kingdom in 106 CE. |
 | `nilo-saharan-meroe-bce300` | 350 CE | The Meroitic kingdom ends about 350 CE (Edwards 2004, *The Nubian Past*). |
@@ -299,6 +300,21 @@ Nineveh. Italy after 27 BCE falls back to Europe's Roman Empire.
 Eight shorter civilizations still fall between stops (Monte Verde, Clovis, Folsom, Kot Diji, the
 Phrygians, the Neo-Babylonians, Qin and Sui). The owner left them as they are: each still gets a
 line in the arrival list at the next stop.
+
+## Greece (2026-12-04)
+
+The sheet's later Greek rows were events drawn over all of Europe, so after the Mycenaeans every
+place in Greece took Europe's culture: Hallstatt and then La Tène longhouses, and no planned Greek
+towns. The owner asked for Greece to be treated on its own (2026-12-04). Two rows become
+civilizations on the Aegean outline, which already holds the Minoans and the Mycenaeans:
+
+| Entry | Before | After | Why |
+|---|---|---|---|
+| `frangistan-greek-dark-age-bce1100` | Event, Europe | Civilization, Aegean, until Greek classical | The Greek communities after the Mycenaean collapse, through the Archaic period (Osborne 2009, *Greece in the Making*) |
+| `frangistan-greek-classical-bce480` | Event, Europe | Civilization, Aegean, replaces Greek dark age, until 27 BCE | Classical and Hellenistic Greece, to the Roman province of Achaea; Miletus was rebuilt on Hippodamus's plan after 479 BCE (Hoepfner & Schwandner 1994, *Haus und Stadt im klassischen Griechenland*) |
+
+La Tène keeps its Europe outline: the Aegean is the smaller region, so its culture comes first at a
+place in Greece. After 27 BCE Greece falls back to Europe's Roman Empire.
 
 ## Flagged, not changed
 

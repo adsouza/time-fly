@@ -2195,14 +2195,14 @@
    "id": "frangistan-greek-dark-age-bce1100",
    "region": "frangistan",
    "name": "Greek dark age",
-   "kind": "Event",
+   "kind": "Civilization",
    "source_row": 82,
    "source_text": "1100",
    "convention": "bce",
    "year": 1100,
    "game_age": 3125.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "aegean"
   },
   {
    "id": "egypt-collapse-bce1077",
@@ -2980,14 +2980,18 @@
    "id": "frangistan-greek-classical-bce480",
    "region": "frangistan",
    "name": "Greek classical",
-   "kind": "Event",
+   "kind": "Civilization",
    "source_row": 113,
    "source_text": "480",
    "convention": "bce",
    "year": 480,
    "game_age": 2505.0,
    "uncertain": false,
-   "polygon": "frangistan"
+   "polygon": "aegean",
+   "end_year": 27,
+   "end_convention": "bce",
+   "end_game_age": 2052.0,
+   "replaces": "frangistan-greek-dark-age-bce1100"
   },
   {
    "id": "frangistan-la-tene-bce450",

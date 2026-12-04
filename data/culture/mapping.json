@@ -6,6 +6,8 @@
   {"rows": [132, 164], "convention": "ce"}
  ],
  "kinds": {
+  "frangistan-greek-dark-age-bce1100": "Civilization",
+  "frangistan-greek-classical-bce480": "Civilization",
   "levant-akkadians-bce2334": "Admixture",
   "india-aryans-bce1750": "Admixture",
   "mesopotamia-hittites-bce1600": "Admixture",
@@ -31,6 +33,8 @@
  },
  "polygons": {
   "frangistan-minoans-bce2700": "aegean",
+  "frangistan-greek-dark-age-bce1100": "aegean",
+  "frangistan-greek-classical-bce480": "aegean",
   "frangistan-mycenaeans-bce1600": "aegean",
   "north-america-haida-bce8000": "pacific-northwest",
   "north-america-makah-bce2000": "pacific-northwest",
@@ -57,7 +61,8 @@
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
   "india-harappa-bce2610": "india-kot-diji-bce2800",
   "frangistan-roman-republic-bce509": "frangistan-roman-kingdom-bce753",
-  "frangistan-roman-empire-bce27": "frangistan-roman-republic-bce509"
+  "frangistan-roman-empire-bce27": "frangistan-roman-republic-bce509",
+  "frangistan-greek-classical-bce480": "frangistan-greek-dark-age-bce1100"
  },
  "ends": {
   "mesopotamia-collapse-bce609": "mesopotamia-assyrians-bce2610"
@@ -136,6 +141,7 @@
   "arctic-dorset-bce500": "1300 CE",
   "amazonia-and-caribbean-saladoid-bce500": "600 CE",
   "frangistan-la-tene-bce450": "50 BCE",
+  "frangistan-greek-classical-bce480": "27 BCE",
   "india-maurya-bce322": "185 BCE",
   "arabia-nabataeans-bce312": "106 CE",
   "nilo-saharan-meroe-bce300": "350 CE",
