@@ -159,8 +159,9 @@ pub fn spawn_building(
     // The platform is the building's child, so it shows and hides with it. It casts no shadow,
     // so the shadow passes keep R8's count of shadow-casting forms.
     if let Some(local) = platform_transform(b) {
-        // A terrace is walled in the kit's baked brick (the Tairona's stone).
-        let tag = if b.terrace {
+        // A stone-faced platform is walled in the kit's baked brick (the Tairona's terraces,
+        // the Diquís cobble-faced mounds).
+        let tag = if b.stone_platform {
             MeshTag::new(building_tag(MATERIAL_BAKED_BRICK.0, b.seed))
         } else {
             tag

@@ -38,7 +38,7 @@ use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
 use timefly_core::settlement::city;
-use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND};
+use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND, FORM_SPHERE};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
     SiteScan, SiteTile, Style, WaterFit, climate_at, first_farming, layout, shipped_sites,
@@ -127,9 +127,9 @@ pub struct PlacedBuilding {
     /// Its mesh's index in [`super::meshes::MESHES`].
     pub mesh: u16,
     pub platform_base_m: Option<f32>,
-    /// Its platform is a terrace walled in stone (the kit's baked brick, [`terrace_levels`]),
-    /// not mud brick.
-    pub terrace: bool,
+    /// Its platform is faced in stone (the kit's baked brick), not mud brick: a Tairona
+    /// terrace ([`terrace_levels`]) or a Diquís house mound faced with river cobbles.
+    pub stone_platform: bool,
 }
 
 /// A terrace's least height (m) above the highest ground under its house: the Tairona's
@@ -441,12 +441,14 @@ impl TileJob {
                     // A raised site's buildings stand on platforms up to its flood margin, where
                     // the ground under them lies below it; a Tairona house on its own terrace,
                     // level with the highest ground under it, walled down to the lowest under
-                    // the terrace's edge.
+                    // the terrace's edge. A stone sphere rests on the ground itself.
                     let (ground_m, platform_base_m) = match site.platform_top_m {
+                        _ if b.form == FORM_SPHERE => (base, None),
                         Some(top) if top > ground => (top, Some(base)),
                         _ if terrace => terrace_levels(&b, ground_at),
                         _ => (base, None),
                     };
+                    let stone_platform = matches!(site.style, Style::Terraces | Style::Spheres);
                     let mesh = family.mesh(b.form, seat.climate);
                     // Drawn (and collided) at its mesh's height: a house on stilts stands taller
                     // than the layout's house.
@@ -461,7 +463,7 @@ impl TileJob {
                         kit: site.kit,
                         mesh,
                         platform_base_m,
-                        terrace,
+                        stone_platform,
                     });
                 }
                 seat.next = end;

@@ -464,7 +464,7 @@ fn raised_buildings_stand_on_their_platforms() {
         kit: KitId(0),
         mesh: 1,
         platform_base_m: Some(62.5),
-        terrace: false,
+        stone_platform: false,
     };
     let world = building_transform(&building, raised.ground_m)
         * platform_transform(&raised).expect("a platform");
@@ -555,7 +555,7 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
             kit: KitId(0),
             mesh: 0,
             platform_base_m: None,
-            terrace: false,
+            stone_platform: false,
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         assert_eq!(boxes.len(), 4, "{boxes:?}");
