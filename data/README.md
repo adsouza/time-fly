@@ -18,6 +18,7 @@ Datasets baked by `tools/bake` (rows filled in as the bake tasks land).
 | Cultural chronology | `data/culture/civilizations.csv`, the owner's hand-made sheet; corrections and flagged dates in [`culture/CORRECTIONS.md`](culture/CORRECTIONS.md) | The owner's own compilation; no separate licence (owner, 2026-12-02) | Milestone 5 import |
 | Culture regions (captions, attribution) | Natural Earth 1:50m admin-0 countries and admin-1 provinces 5.1.2, selected per `culture/region_outlines.json`; see [Culture regions](#culture-regions-natural-earth) | Public domain | Milestone 5 Task 3 (`timefly_bake.regions`) |
 | Land use and population (HYDE 3.3) | HYDE 3.3, Klein Goldewijk et al., Utrecht University, doi:10.24416/UU01-94FNH0; see [Land use](#land-use-hyde-33) | CC BY 4.0; cite Klein Goldewijk et al. 2017 (ESSD 9, 927–953) | Milestone 5 Task 7 (`timefly_bake.landuse`), baked on the owner's machine and committed |
+| Forest clearance floor (KK09) | KK09 anthropogenic land cover change scenarios for Europe, Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758; see [Clearing floor](#clearing-floor-kk09) | CC BY 3.0; cite Kaplan, Krumhardt & Zimmermann 2009 (QSR 28, 3016–3034) | `timefly-bake landuse-kk09` (`timefly_bake.landuse`), read on the owner's machine and applied to the committed steps |
 | Human arrival (land use before HYDE, presence) | Hand-drawn landmass outlines in `culture/human_arrival_outlines.json`, each with a cited earliest-occupation age; see [Human arrival](#human-arrival) | Facts with citations; the outlines are the project's own | Milestone 5 Task 7 (`timefly_bake.landuse`) |
 
 ## Pinned downloads (`data/sources.json`)
@@ -583,6 +584,35 @@ rangeland) and built-up shares of the cell's land as `round(share × 254)`; 255 
 (HYDE's missing value, or no land). Each 0.25° cell sums the 3 × 3 HYDE cells in it, density
 weighted by land area. HYDE's files read: `popd_<year>.asc`, `cropland<year>.asc`,
 `grazing<year>.asc`, `uopp_<year>.asc` and `maxln_cr.asc`.
+
+### Clearing floor (KK09)
+
+HYDE undercounts open land before industry: it spreads its people over land at about
+mid-20th-century land use per head, so at 1300 CE it leaves Cambridgeshire about 70% wooded and
+at 79 CE the plain round Pompeii mostly wild. Pollen-based land cover (REVEALS) has both largely
+open, and finds HYDE's pre-industrial open land about a quarter short across northern and
+central Europe while the KK models track it (Kaplan et al. 2017, *Land* 6, 91,
+doi:10.3390/land6040091). So every step from 1000 BCE to 1600 CE has its clearing (cropland +
+grazing + built-up) raised to KK09's land-use fraction where KK09 is higher.
+
+KK09 (Kaplan, J.O. & Krumhardt, K.M., 2018, PANGAEA, doi:10.1594/PANGAEA.893758, CC BY 3.0) is
+the European run of the population-to-clearing model of Kaplan, Krumhardt & Zimmermann (2009),
+*Quaternary Science Reviews* 28, 3016–3034, doi:10.1016/j.quascirev.2009.09.028: one 1.1 GB
+NetCDF file, `land_use_low`, `land_use_high` and `land_use_tech` (lower and upper population
+bounds, and the technology scenario), 5′ cells from 25° W to 88° E and 14° N to 77° N, every
+decade from 2950 BP (1000 BCE) to 1850 CE, in "years before AD 1950". The scenario used is in
+the manifest's `clearing_floor`. Each 0.25° cell takes the mean of its known 5′ cells; the new
+clearing goes to cropland and grazing in HYDE's proportion over the 1.25° square round the cell
+(evenly where HYDE farms nothing there; HYDE's own split can be odd cell by cell, 39 parts
+grazing to 1 of crops by Pompeii), and HYDE's density and built-up shares stay. Places outside KK09's grid or
+without a value there, and steps outside its years, stay as HYDE has them.
+
+`tools/bake/scripts/extract_kk09.py` read the years needed straight from
+`https://hs.pangaea.de/model/ALCC/KK09.nc` with HTTP range requests on the owner's machine (the
+cloud's network policy refuses the host; nothing but a 12.7 MB `.npz` is written), then
+`timefly-bake landuse-kk09 --kk09 kk09_years.npz --scenario <name>` rewrote the floored steps
+and the manifest. Like HYDE, neither file is in the repository; applying the floor twice changes
+nothing.
 
 ## Ridged steps into today's courses
 

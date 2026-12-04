@@ -471,6 +471,7 @@ def main(argv=None) -> int:
     today's major river courses, ``timefly-bake chronology ...`` the culture chronology,
     ``timefly-bake regions ...`` the culture regions' outlines, ``timefly-bake arrival ...`` the
     human arrival table, ``timefly-bake landuse ...`` the HYDE land-use grids,
+    ``timefly-bake landuse-kk09 ...`` their KK09 clearing floor,
     ``timefly-bake sites ...`` a documented site table; anything else bakes the globe set."""
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv and argv[0] == "tiles":
@@ -503,6 +504,10 @@ def main(argv=None) -> int:
         from timefly_bake import landuse
 
         return landuse.landuse_main(argv[1:])
+    if argv and argv[0] == "landuse-kk09":
+        from timefly_bake import landuse
+
+        return landuse.kk09_main(argv[1:])
     if argv and argv[0] == "sites":
         from timefly_bake import sites
 

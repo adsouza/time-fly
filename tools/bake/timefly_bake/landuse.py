@@ -37,6 +37,22 @@ of that name, so a year's 700 MB of grids never has to be unpacked to disk (:cla
 steps; ``--skip-missing`` bakes the steps whose grids are all
 present and logs the rest. The core blends between whichever steps the manifest lists, so a
 skipped step only widens the gap its neighbours bridge.
+
+**The clearing floor (KK09).** HYDE undercounts pre-industrial open land: it spreads its people
+over land at roughly mid-20th-century land use per head, so medieval England and Roman Campania
+come out mostly wooded, where pollen (REVEALS; Kaplan et al. 2017, *Land* 6, 91) has them largely
+open. ``timefly-bake landuse-kk09`` raises each baked step's clearing (cropland + grazing +
+built-up) to KK09's land-use fraction where KK09 is higher (:func:`floor_clearing`). KK09
+(Kaplan & Krumhardt 2018, doi:10.1594/PANGAEA.893758, CC BY 3.0) covers Europe and its
+neighbours (25° W to 88° E, 14° N to 77° N) from 1000 BCE to 1850 CE by decades, at 5′; it is the
+European run of the population-to-clearing model behind KK10 (Kaplan, Krumhardt & Zimmermann
+2009, *QSR* 28, 3016–3034). Each 0.25° cell takes the mean of its known 5′ cells. The new clearing
+is split between cropland and grazing as HYDE splits the land round the cell (evenly where HYDE
+farms nothing there),
+and HYDE's density and built-up shares are kept. Steps outside KK09's span, and places outside its
+grid, stay as HYDE has them. ``tools/bake/scripts/extract_kk09.py`` reads the years needed out of
+KK09's 1.1 GB file by HTTP range requests and writes the small ``.npz`` this step reads; neither
+file is in the repository.
 """
 
 from __future__ import annotations
@@ -488,6 +504,129 @@ def bake_landuse(
 
 
 # ---------------------------------------------------------------------------------------------
+# The clearing floor (KK09)
+
+#: KK09's calendar span (astronomical years: 1 BCE is 0): 2950 BP to 1850 CE, by decades.
+KK09_FIRST_YEAR = -1000
+KK09_LAST_YEAR = 1850
+#: The furthest a HYDE step may sit from the KK09 year it is floored with.
+KK09_YEAR_TOLERANCE = 5
+#: The cropland share of new clearing where HYDE farms nothing in the cell.
+KK09_EVEN_SPLIT = 0.5
+#: How far (in 0.25° cells) round a cell HYDE's cropland-to-grazing split is read for its new
+#: clearing: 2, a 1.25° square.
+KK09_SPLIT_RADIUS = 2
+KK09_SOURCE = (
+    "KK09, Kaplan & Krumhardt (2018), doi:10.1594/PANGAEA.893758, CC BY 3.0; "
+    "method: Kaplan, Krumhardt & Zimmermann (2009), QSR 28, 3016-3034"
+)
+
+
+@traced
+def step_year(label: str) -> int:
+    """A HYDE step's astronomical year: ``0AD`` (1 BCE) is 0, ``1000BC`` is -999."""
+    if label.endswith("BC"):
+        return 1 - int(label[:-2])
+    if label.endswith("AD"):
+        return int(label[:-2])
+    raise ValueError(f"not a HYDE step label: {label!r}")
+
+
+@traced
+def kk09_to_quarter_degree(code: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
+    """KK09's land-use fraction (``round(fraction × 254)`` bytes, 255 unknown, on its own 5′
+    grid with cell-centre ``lat`` and ``lon``) as the mean of the known fine cells in each 0.25°
+    cell of the land-use grid (720 × 1440, row 0 at 90° N); NaN where none is known."""
+    rows = np.floor((90.0 - np.asarray(lat, np.float64)) * OUT_CELLS_PER_DEG).astype(np.int64)
+    cols = np.floor((np.asarray(lon, np.float64) + 180.0) * OUT_CELLS_PER_DEG).astype(np.int64)
+    h, w = 180 * OUT_CELLS_PER_DEG, 360 * OUT_CELLS_PER_DEG
+    rows = np.clip(rows, 0, h - 1)
+    cols = np.mod(cols, w)
+    rr, cc = np.meshgrid(rows, cols, indexing="ij")
+    known = code != UNKNOWN
+    total = np.zeros((h, w))
+    count = np.zeros((h, w))
+    np.add.at(total, (rr[known], cc[known]), code[known].astype(np.float64) / 254.0)
+    np.add.at(count, (rr[known], cc[known]), 1.0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(count > 0, total / np.maximum(count, 1.0), np.nan)
+
+
+def _box_sum(a: np.ndarray, r: int) -> np.ndarray:
+    """Each cell's sum over the (2r + 1)² cells round it, wrapping east-west and clipped at the
+    poles."""
+    padded = np.pad(a, ((r, r), (0, 0)))
+    padded = np.concatenate([padded[:, -r:], padded, padded[:, :r]], axis=1) if r else padded
+    c = np.cumsum(np.cumsum(padded, axis=0), axis=1)
+    c = np.pad(c, ((1, 0), (1, 0)))
+    n = 2 * r + 1
+    return c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]
+
+
+@traced
+def floor_clearing(grid: np.ndarray, cleared: np.ndarray) -> np.ndarray:
+    """``grid`` (a step, ``(h, w, 4)`` bytes) with each cell's clearing (cropland + grazing +
+    built, at most 254) raised to ``cleared`` (a fraction, NaN where unknown) where it is lower.
+    The new clearing goes to cropland and grazing in HYDE's proportion over the cells within
+    :data:`KK09_SPLIT_RADIUS` of the cell (HYDE's own split can be odd cell by cell: by Pompeii it
+    grazes 39 parts to 1 of crops), or evenly (:data:`KK09_EVEN_SPLIT`) where HYDE farms nothing
+    there; density and built-up are kept, and so is every cell where a share is unknown. Worked in
+    bytes, so a floored cell needs nothing more and applying it twice changes nothing."""
+    out = grid.copy()
+    crop, graze, built = (grid[..., ch].astype(np.int64) for ch in (1, 2, 3))
+    known = (crop != UNKNOWN) & (graze != UNKNOWN) & (built != UNKNOWN) & np.isfinite(cleared)
+    target = np.round(np.clip(np.nan_to_num(cleared), 0.0, 1.0) * 254.0).astype(np.int64)
+    have = np.minimum(254, crop + graze + built)
+    extra = np.where(known, np.maximum(0, target - have), 0)
+    shares_known = (crop != UNKNOWN) & (graze != UNKNOWN)
+    crop_sum = _box_sum(np.where(shares_known, crop, 0), KK09_SPLIT_RADIUS)
+    graze_sum = _box_sum(np.where(shares_known, graze, 0), KK09_SPLIT_RADIUS)
+    farmed = crop_sum + graze_sum
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ratio = np.where(farmed > 0, crop_sum / np.maximum(farmed, 1), KK09_EVEN_SPLIT)
+    add_crop = np.round(extra * ratio).astype(np.int64)
+    out[..., 1] = np.where(extra > 0, crop + add_crop, crop).astype(np.uint8)
+    out[..., 2] = np.where(extra > 0, graze + extra - add_crop, graze).astype(np.uint8)
+    return out
+
+
+@traced
+def apply_kk09(landuse_dir: Path, kk09: dict, scenario: str) -> dict:
+    """Floor the clearing of every step in ``landuse_dir`` that KK09 covers (within
+    :data:`KK09_YEAR_TOLERANCE` years) with KK09's ``scenario``; rewrite those steps and the
+    manifest (hashes, sizes and a ``clearing_floor`` note); return the manifest. ``kk09`` holds
+    ``years`` (astronomical), ``lat``, ``lon`` and the scenario's ``(years, lat, lon)`` bytes,
+    as ``tools/bake/scripts/extract_kk09.py`` writes them."""
+    if scenario not in kk09:
+        raise HydeError(f"KK09 has no scenario {scenario!r}")
+    years = [int(y) for y in kk09["years"]]
+    data = kk09[scenario]
+    manifest = json.loads((landuse_dir / "manifest.json").read_text())
+    floored = []
+    for entry in manifest["steps"]:
+        year = step_year(entry["label"])
+        if not KK09_FIRST_YEAR - KK09_YEAR_TOLERANCE <= year <= KK09_LAST_YEAR:
+            continue
+        k = min(range(len(years)), key=lambda i: abs(years[i] - year))
+        if abs(years[k] - year) > KK09_YEAR_TOLERANCE:
+            raise HydeError(f"KK09 has no year near {entry['label']} ({year})")
+        path = landuse_dir / entry["file"]
+        _, grid = formats.read_tfgrid(path)
+        cleared = kk09_to_quarter_degree(data[k], kk09["lat"], kk09["lon"])
+        blob = formats.encode_tfgrid("latlon", floor_clearing(grid, cleared))
+        path.write_bytes(blob)
+        entry["sha256"] = hashlib.sha256(blob).hexdigest()
+        entry["bytes"] = len(blob)
+        floored.append(entry["label"])
+        _log.info("floored %s with KK09 %s at %d", entry["label"], scenario, years[k])
+    if not floored:
+        raise HydeError("no land-use step falls in KK09's span")
+    manifest["clearing_floor"] = {"source": KK09_SOURCE, "scenario": scenario, "steps": floored}
+    (landuse_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return manifest
+
+
+# ---------------------------------------------------------------------------------------------
 # Entry points
 
 
@@ -534,6 +673,26 @@ def landuse_main(argv=None) -> int:
     try:
         bake_landuse(args.hyde, args.out, steps, args.skip_missing)
     except ValueError as exc:  # HydeError, or a bad step label
+        _log.error("%s", exc)
+        return 1
+    return 0
+
+
+@traced
+def kk09_main(argv=None) -> int:
+    """``timefly-bake landuse-kk09 --kk09 FILE.npz --scenario NAME [--landuse DIR]``."""
+    parser = argparse.ArgumentParser(prog="timefly-bake landuse-kk09", description=__doc__)
+    parser.add_argument("--kk09", type=Path, required=True, help="extract_kk09.py's .npz")
+    parser.add_argument("--scenario", required=True, help="the KK09 land_use variable to use")
+    parser.add_argument("--landuse", type=Path, default=REPO / "crates/timefly/assets/landuse")
+    parser.add_argument("--log-level", default="INFO")
+    args = parser.parse_args(argv)
+    log.configure(None, args.log_level)
+    try:
+        with np.load(args.kk09) as z:
+            kk09 = {k: z[k] for k in z.files if k != "info"}
+        apply_kk09(args.landuse, kk09, args.scenario)
+    except (OSError, ValueError) as exc:
         _log.error("%s", exc)
         return 1
     return 0

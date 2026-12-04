@@ -1,3 +1,4 @@
+import hashlib
 import itertools
 import json
 import zipfile
@@ -306,3 +307,167 @@ def test_densify_takes_the_short_way_across_the_antimeridian():
     assert all(abs(lon) >= 169.99 for lon in lons), lons
     steps = [abs(a[1] - b[1]) for a, b in itertools.pairwise(ring)]
     assert max(min(d, 360.0 - d) for d in steps) <= 2.0 + 1e-9
+
+
+# --- the KK09 clearing floor -------------------------------------------------------------------
+
+
+def test_step_years_are_astronomical():
+    assert landuse.step_year("0AD") == 0
+    assert landuse.step_year("1000BC") == -999
+    assert landuse.step_year("1300AD") == 1300
+    with pytest.raises(ValueError):
+        landuse.step_year("1300")
+
+
+def _kk09_patch():
+    """KK09 bytes on a 5′ patch of 6 × 6 cells: 52.5° to 52° N, 0° to 0.5° E, so 2 × 2 of the
+    land-use grid's 0.25° cells; the north-west block is half unknown."""
+    lat = 52.5 - (np.arange(6) + 0.5) / 12.0
+    lon = (np.arange(6) + 0.5) / 12.0
+    code = np.full((6, 6), 127, np.uint8)  # 0.5
+    code[3:, 3:] = 254  # south-east: 1.0
+    code[:3, :3] = 0  # north-west: 0, ...
+    code[0, :] = 255  # ... with its top row unknown
+    code[0:3, 0] = 255
+    return code, lat, lon
+
+
+def test_kk09_averages_its_known_fine_cells_into_quarter_degrees():
+    code, lat, lon = _kk09_patch()
+    q = landuse.kk09_to_quarter_degree(code, lat, lon)
+    assert q.shape == (720, 1440)
+    r, c = int((90 - 52.5) * 4), 180 * 4
+    assert q[r, c] == 0.0  # the north-west block's known cells are all 0
+    assert q[r, c + 1] == pytest.approx(127 / 254)
+    assert q[r + 1, c] == pytest.approx(127 / 254)
+    assert q[r + 1, c + 1] == 1.0
+    assert np.isnan(q[r - 1, c]) and np.isnan(q[0, 0])
+    assert np.count_nonzero(np.isfinite(q)) == 4
+
+
+def _step(cells, gap=6):
+    """A 1-row step grid holding ``cells`` of (density, crop, graze, built) bytes ``gap`` columns
+    apart (beyond the split's reach of each other), unknown between them."""
+    g = np.full((1, gap * len(cells), 4), 255, np.uint8)
+    for i, cell in enumerate(cells):
+        g[0, i * gap] = cell
+    return g
+
+
+def test_the_floor_raises_clearing_in_hydes_proportion_round_the_cell():
+    grid = _step([(50, 30, 10, 0), (50, 0, 0, 4), (50, 200, 54, 0), (50, 20, 20, 0)])
+    cleared = np.full(grid.shape[:2], np.nan)
+    cleared[0, ::6] = [0.8, 0.5, 0.3, np.nan]
+    out = landuse.floor_clearing(grid, cleared)
+    # Clearing 40 → 203 (0.8 × 254): cropland keeps three quarters of it.
+    assert out[0, 0].tolist() == [50, 30 + 122, 10 + 41, 0]
+    # Nothing farmed: the 123 new bytes split evenly; built-up stays and counts.
+    assert out[0, 6, 0] == 50 and out[0, 6, 3] == 4
+    assert int(out[0, 6, 1]) + int(out[0, 6, 2]) == 127 - 4
+    assert abs(int(out[0, 6, 1]) - int(out[0, 6, 2])) <= 1
+    # Already more cleared than KK09: unchanged; KK09 unknown or HYDE unknown: unchanged.
+    assert (out[0, 12:] == grid[0, 12:]).all()
+    assert (out[0, 1:6] == 255).all()
+
+
+def test_the_split_follows_the_land_round_the_cell():
+    """By Pompeii HYDE grazes 39 parts to 1 of crops in one cell while its neighbours are mostly
+    crops: the new clearing follows the neighbourhood."""
+    grid = np.full((5, 5, 4), 255, np.uint8)
+    grid[..., :] = (80, 120, 10, 0)
+    grid[2, 2] = (100, 1, 39, 0)
+    cleared = np.full((5, 5), np.nan)
+    cleared[2, 2] = 0.9
+    out = landuse.floor_clearing(grid, cleared)
+    crop, graze = int(out[2, 2, 1]), int(out[2, 2, 2])
+    assert crop + graze == round(0.9 * 254)
+    assert crop > 3 * graze
+    assert (np.delete(out.reshape(25, 4), 12, axis=0) == np.delete(grid.reshape(25, 4), 12, axis=0)).all()
+
+
+def test_the_floor_never_lowers_and_applies_once():
+    rng = np.random.default_rng(3)
+    grid = rng.integers(0, 120, size=(40, 40, 4)).astype(np.uint8)
+    grid[::7, ::5, 1] = 255
+    cleared = rng.uniform(0, 1, size=(40, 40))
+    cleared[::3, ::4] = np.nan
+    once = landuse.floor_clearing(grid, cleared)
+    twice = landuse.floor_clearing(once, cleared)
+    assert (twice == once).all()
+    shares = lambda g: g[..., 1:].astype(int).sum(axis=-1)
+    known = (grid[..., 1:] != 255).all(axis=-1)
+    assert (shares(once)[known] >= shares(grid)[known]).all()
+    assert (once[..., 0] == grid[..., 0]).all() and (once[..., 3] == grid[..., 3]).all()
+    want = np.round(np.nan_to_num(cleared) * 254)
+    raised = known & np.isfinite(cleared) & (want > shares(grid))
+    assert (shares(once)[raised] == want[raised]).all()
+
+
+def _landuse_dir(root: Path, labels) -> Path:
+    root.mkdir(parents=True)
+    grid = np.full((720, 1440, 4), 255, np.uint8)
+    grid[150:152, 720:722] = (40, 25, 25, 0)  # about 52.4° N, 0.1° E: clearing 50 of 254
+    steps = []
+    for label in labels:
+        blob = formats.encode_tfgrid("latlon", grid)
+        name = f"l{label}.tfgrid"
+        (root / name).write_bytes(blob)
+        steps.append({"label": label, "age_years": landuse.step_age_years(label), "file": name,
+                      "sha256": "x", "bytes": len(blob)})
+    manifest = {"version": 1, "cells_per_deg": 4, "density_scale": 40.0,
+                "channels": ["density", "cropland", "grazing", "built"], "steps": steps}
+    (root / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return root
+
+
+def _kk09(years):
+    code, lat, lon = _kk09_patch()
+    return {"years": np.array(years), "lat": lat, "lon": lon,
+            "land_use_high": np.stack([code] * len(years))}
+
+
+def test_kk09_floors_only_the_steps_in_its_span(tmp_path):
+    root = _landuse_dir(tmp_path / "landuse", ["2000BC", "1000BC", "1100AD", "1900AD"])
+    before = {p.name: p.read_bytes() for p in root.glob("*.tfgrid")}
+    manifest = landuse.apply_kk09(root, _kk09([-1000, 0, 1100, 1850]), "land_use_high")
+    assert manifest["clearing_floor"]["steps"] == ["1000BC", "1100AD"]
+    assert manifest["clearing_floor"]["scenario"] == "land_use_high"
+    assert "PANGAEA.893758" in manifest["clearing_floor"]["source"]
+    assert json.loads((root / "manifest.json").read_text()) == manifest
+    for entry in manifest["steps"]:
+        blob = (root / entry["file"]).read_bytes()
+        changed = blob != before[entry["file"]]
+        assert changed == (entry["label"] in ("1000BC", "1100AD")), entry["label"]
+        if changed:
+            assert entry["sha256"] == hashlib.sha256(blob).hexdigest()
+            assert entry["bytes"] == len(blob)
+    _, g = formats.read_tfgrid(root / "l1100AD.tfgrid")
+    # The south-east KK09 block (fully used) sits on the farmed cell at row 151, column 721.
+    assert g[151, 721].tolist() == [40, 127, 127, 0]
+    # Where KK09 is 0.5 (127 bytes) the clearing rises from 50 to 127, half each.
+    assert g[150, 721].tolist() == [40, 64, 63, 0] or g[150, 721].tolist() == [40, 63, 64, 0]
+    # Where KK09 says 0 the cell keeps HYDE's 50.
+    assert g[150, 720].tolist() == [40, 25, 25, 0]
+    # Applying it again changes nothing.
+    again = landuse.apply_kk09(root, _kk09([-1000, 0, 1100, 1850]), "land_use_high")
+    assert again == manifest
+
+
+def test_kk09_refuses_a_missing_scenario_or_year(tmp_path):
+    root = _landuse_dir(tmp_path / "landuse", ["1100AD"])
+    with pytest.raises(HydeError):
+        landuse.apply_kk09(root, _kk09([1100]), "land_use_low")
+    with pytest.raises(HydeError):
+        landuse.apply_kk09(root, _kk09([1000, 1200]), "land_use_high")
+
+
+def test_the_kk09_command_reads_the_extract(tmp_path):
+    root = _landuse_dir(tmp_path / "landuse", ["1100AD"])
+    npz = tmp_path / "kk09.npz"
+    np.savez_compressed(npz, info=np.array("{}"), **_kk09([1100]))
+    assert landuse.kk09_main(["--kk09", str(npz), "--scenario", "land_use_high",
+                              "--landuse", str(root)]) == 0
+    assert "clearing_floor" in json.loads((root / "manifest.json").read_text())
+    assert landuse.kk09_main(["--kk09", str(npz), "--scenario", "nope",
+                              "--landuse", str(root)]) == 1
