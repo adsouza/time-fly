@@ -44,6 +44,8 @@ const MECCA: (f64, f64) = (21.42, 39.83);
 const HATTUSA: (f64, f64) = (40.02, 34.62);
 const WASHUKANNI: (f64, f64) = (36.80, 40.10);
 const ASHUR: (f64, f64) = (35.46, 43.26);
+const UR: (f64, f64) = (30.96, 46.10);
+const ATHENS_NORTH: (f64, f64) = (38.05, 23.80);
 const HALLSTATT: (f64, f64) = (47.56, 13.65);
 const ROME: (f64, f64) = (41.90, 12.50);
 const TEOTIHUACAN: (f64, f64) = (19.69, -98.84);
@@ -226,6 +228,16 @@ fn split_regions_show_both_neighbours() {
     }
     // Past Italy's own cultures, Rome falls back to Europe's: the Roman Empire.
     assert_eq!(first(ROME, ce(100.0)), some("Roman Empire"));
+    // The 2026-12-04 splits. 2500 BCE: Sumer at Ur, the Assyrians at Ashur; after Ur III the
+    // south falls back to Mesopotamia's cultures.
+    assert_eq!(first(UR, bce(2500.0)), some("Sumer"));
+    assert_eq!(first(ASHUR, bce(2500.0)), some("Assyrians"));
+    assert_eq!(first(UR, bce(1750.0)), some("Babylonians"));
+    // Greece after the Mycenaeans: its own cultures, not Europe's, until Rome.
+    assert_eq!(first(ATHENS_NORTH, bce(800.0)), some("Greek dark age"));
+    assert_eq!(first(ATHENS_NORTH, bce(400.0)), some("Greek classical"));
+    assert_eq!(first(HALLSTATT, bce(400.0)), some("La Tène"));
+    assert_eq!(first(ATHENS_NORTH, ce(100.0)), some("Roman Empire"));
 }
 
 /// Every civilization whose span holds a stop is its region's culture at one of them; only spans
@@ -328,7 +340,7 @@ fn the_shipped_chronology_and_regions_validate() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 37);
+    assert_eq!(r.all().len(), 38);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),

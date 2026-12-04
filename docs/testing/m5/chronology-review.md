@@ -89,7 +89,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 42 | 3500 | 3,500 BCE | 5,525 | steppes | horses (Botai) | Technology | steppes |  | large region |
 | 43 | 3400 | 3,400 BCE | 5,425 | persia | Kura–Araxes | Civilization | persia | until 2,000 BCE |  |
 | 44 | 3300 | 3,300 BCE | 5,325 | china | Liangzhu | Civilization | china | until 2,300 BCE | large region |
-| 44 | 3300 | 3,300 BCE | 5,325 | mesopotamia | Sumer | Civilization | mesopotamia | until 2,004 BCE |  |
+| 44 | 3300 | 3,300 BCE | 5,325 | mesopotamia | Sumer | Civilization | sumer | until 2,004 BCE |  |
 | 44 | 3300 | 3,300 BCE | 5,325 | andes | Caral | Civilization | andes |  |  |
 | 44 | 3300 | 3,300 BCE | 5,325 | steppes | Yamnaya | Civilization | steppes | until 2,600 BCE | large region |
 | 45 | 3250 | 3,250 BCE | 5,275 | egypt | writing | Technology | egypt |  |  |
