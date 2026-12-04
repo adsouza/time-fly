@@ -1001,6 +1001,76 @@ fn trees_stay_off_farmed_parcels() {
     }
 }
 
+/// Nor in the grassy margin where a wood meets a field: the paint stops the wood at a ragged
+/// line inside the wild parcel and draws grass out to the field, and trees standing on that grass
+/// read as trees in the field (bug shots of Finland, 2026-12-04). The layout has margins to keep
+/// out of: over a 2 km square, well over a thousand sample points fall in one.
+#[test]
+fn trees_stay_out_of_the_woods_grass_margin() {
+    use crate::landuse::parcels::in_wood_margin;
+    let (crop, pasture) = (80.0 / 254.0, 47.0 / 254.0);
+    // Points in the margin exist on this layout.
+    let mut margin_points = 0;
+    for i in 0..300 {
+        for j in 0..300 {
+            let xz = [i as f32 * 7.3 - 1_000.0, j as f32 * 6.1 - 900.0];
+            margin_points += usize::from(in_wood_margin(xz, crop, pasture));
+        }
+    }
+    assert!(margin_points > 1_000, "{margin_points} points in a margin");
+    for class in [SizeClass::Tree, SizeClass::Shrub] {
+        let plants = forest_plants([80, 47, 0, 127], class);
+        assert!(plants.len() > 40, "{class:?}: {}", plants.len());
+        for p in &plants {
+            let xz = [p.local_m.x as f32, p.local_m.z as f32];
+            assert!(!in_wood_margin(xz, crop, pasture), "{class:?} at {xz:?}");
+        }
+    }
+}
+
+/// At the sea's edge the paint lays no field and gives the canopy back, so the trees come back
+/// too: on a farmed coast sloping 1 in 100 (shore flag set), every point the field rule clears
+/// (`field_sea_margin` < 0.5) keeps `1 − clearing` of its trees, and inland the farmed parcels
+/// still clear them (bug shot of the Strait of Gibraltar, 2026-12-04: removed fields left bare
+/// outlines).
+#[test]
+fn trees_come_back_where_the_sea_keeps_the_fields_off() {
+    use super::{clearing_factor, field_sea_margin};
+    let mut g = grid_with(
+        dir(36.0, -5.5),
+        YearsBp(0.0),
+        BiomeClass::TemperateBroadleaf,
+        Continent::Eurasia,
+        60,
+        |x, _z| (0.01 * x) as f32,
+    );
+    let lu = [100u8, 60, 0, 160];
+    for f in [&mut g.inner, &mut g.apron] {
+        f.landuse_mut().fill(lu);
+        for t in f.surface_mut().iter_mut() {
+            t[3] |= crate::worldgen::grid::SURFACE_SHORE;
+        }
+    }
+    let share = (100.0 + 60.0) / 254.0;
+    let (mut kept, mut cleared) = (0, 0);
+    for i in 0..400 {
+        let x = f64::from(i) * 2.5 - 200.0;
+        for z in [-3_000.0, 0.0, 1_777.7] {
+            let k = clearing_factor(SizeClass::Tree, &g, x, z);
+            if x > 0.0 && field_sea_margin(&g, x, z, share) < 0.5 {
+                assert!(
+                    (k - (1.0 - 160.0 / 254.0)).abs() < 1e-3,
+                    "x {x}, z {z}: {k}"
+                );
+                kept += 1;
+            } else if x > 500.0 && k == 0.0 {
+                cleared += 1;
+            }
+        }
+    }
+    assert!(kept > 50 && cleared > 10, "{kept} kept, {cleared} cleared");
+}
+
 /// Unknown land use (no HYDE value, a step not loaded, before HYDE) takes nothing away: the
 /// plants equal those of land known to be uncleared.
 #[test]

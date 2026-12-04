@@ -83,6 +83,8 @@ The land-use field now shows: the terrain paint lays out fields, and the trees k
   70 m to stand 0.75 to 1.5 m above the sea, clear of the swash's 0.5 m rise
   (`parcels::sea_margin`, `fields_keep_off_the_strip_the_swash_floods`; bug shot of the Strait of
   Gibraltar at 500 years ago, 2026-12-04). Lake shores and low plains inland keep their fields.
+  There the parcels give back the canopy and trees they took (`vegetation::place::field_sea_margin`,
+  `trees_come_back_where_the_sea_keeps_the_fields_off`), so a removed field leaves no bare outline.
   Far off, a strip's colour fades to the shares' mean, so the farmland keeps its tone without
   sparkling.
 - **The layout is written twice.** In `terrain.wesl` (`fields_at`) and in
@@ -94,7 +96,12 @@ The land-use field now shows: the terrain paint lays out fields, and the trees k
   on a wild one enough to match. Where a wild strip meets a farmed one, the wood stops at a
   ragged line about 12 m (0 to 24 m) inside it, wandering every 30 m or so, with grass out to
   the field; between two wild strips it runs on unbroken. (A wood that thinned to bare soil
-  over its last 12 m showed a dark rim like a ditch.)
+  over its last 12 m showed a dark rim like a ditch.) Trees and shrubs keep out of that grass
+  (`parcels::in_wood_margin`, `trees_stay_out_of_the_woods_grass_margin`), and the rest of the
+  wild ground carries the margin's share of the wood (`parcels::wood_margin_share`), so the
+  totals still follow the clearing. The margin needs a wood to stop: it fades in over a canopy
+  cover of 0.1 to 0.4, so open country gets no pale halo round its fields (bug shots of Harappa
+  and Finland, 2026-12-04).
 - **Unknown land use** (no HYDE value, a step not loaded, before 10,000 BCE) changes nothing,
   in the paint as in the plants.
 
