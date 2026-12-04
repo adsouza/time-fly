@@ -446,6 +446,57 @@
         "Millon, R. (1973). Urbanization at Teotihuacan, Mexico, Volume 1: The Teotihuacan Map. University of Texas Press.",
         "Protzen, J.-P. (1993). Inca Architecture and Construction at Ollantaytambo. Oxford University Press."
       ]
+    },
+    {
+      "id": "north-american",
+      "name": "North American longhouse, pueblo and earth lodge",
+      "cultures": [],
+      "era_bce": [4000, -1950],
+      "region": "North America, the Pacific Northwest, the Southwest, the Ohio and Mississippi valleys, and the Guaraní longhouses that fall back to it (coverage table)",
+      "climate": "every climate, each with its own house: the Plains and the north, the eastern woods, the desert Southwest",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.1, 1.04, 0.94],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "A town's great houses: the Pueblo great houses of coursed sandstone under mud plaster (Chaco), the Mississippian chiefs' houses of wattle and daub on the mounds."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.94, 0.82],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of adobe and stone in the Southwest, of wattle and daub or bark in the eastern woods, of earth over timber on the Plains, under thatch, bark or earth."
+        },
+        "reed": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [1.06, 1.02, 0.96],
+          "roof_tint": [0.98, 0.96, 0.92],
+          "note": "Tipis of buffalo hide on the Plains (the hide tent draws as the wall part); wigwams and wickiups of bark, mats or brush in the woods and the desert (as the roof part)."
+        }
+      },
+      "forms": {
+        "house": "For its climate: an earth lodge or pit house roofed with timber and earth on the Plains and in the north (the Mandan and Hidatsa, the plateau), a longhouse or wattle-and-daub house under a steep roof in the eastern woods and on the Northwest Coast (the Iroquois, Cahokia, the Haida), a flat-roofed room block of adobe and stone in the desert (the Pueblos).",
+        "shelter": "For its climate: a tipi on the Plains and in the north, a domed wigwam in the eastern woods, a wickiup of brush in the desert.",
+        "courtyard_house": "A pueblo's room block round its plaza, drawn as the courtyard block under a flat roof.",
+        "stepped": "A platform mound in tiers (Cahokia's Monks Mound, the Hohokam platform mounds), its temple not yet drawn."
+      },
+      "meshes": {
+        "house": {"cold": "pit_house", "temperate": "thatched_house", "warm": "house"},
+        "shelter": {"cold": "hide_tent", "temperate": "brush_hut", "warm": "brush_hut"}
+      },
+      "streets": "Houses round a plaza and its mound (the Mississippians), longhouses inside a palisade (the Iroquois), plank houses in a row along the beach (the Northwest Coast), room blocks stepped round a plaza (the Pueblos).",
+      "not_yet_drawn": "Palisades, kivas, ladders and the pueblos' stepped storeys, the longhouses' barrel roofs of bark, the Northwest Coast's cedar planks and carved poles, the mounds' temples.",
+      "references": [
+        "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
+        "Ames, K. M. & Maschner, H. D. G. (1999). Peoples of the Northwest Coast: Their Archaeology and Prehistory. Thames & Hudson.",
+        "Lekson, S. H. (1984). Great Pueblo Architecture of Chaco Canyon, New Mexico. National Park Service.",
+        "Pauketat, T. R. (2004). Ancient Cahokia and the Mississippians. Cambridge University Press.",
+        "Snow, D. R. (1994). The Iroquois. Blackwell.",
+        "Wilson, G. L. (1934). The Hidatsa Earthlodge. Anthropological Papers of the American Museum of Natural History 33(5)."
+      ]
     }
   ]
 }

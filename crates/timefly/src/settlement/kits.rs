@@ -473,6 +473,26 @@ mod tests {
     }
 
     #[test]
+    fn north_america_builds_for_each_climate() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("north-american");
+        assert_ne!(id, t.kits.default);
+        let na = t.family(id);
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh = |form, c| crate::settlement::meshes::MESHES[usize::from(na.mesh(form, c))];
+        // Earth lodges on the Plains, longhouses in the eastern woods, pueblos in the desert.
+        assert_eq!(mesh(FORM_HOUSE, Climate::Cold), "pit_house");
+        assert_eq!(mesh(FORM_HOUSE, Climate::Temperate), "thatched_house");
+        assert_eq!(mesh(FORM_HOUSE, Climate::Warm), "house");
+        // Tipis, wigwams and wickiups.
+        assert_eq!(mesh(FORM_SHELTER, Climate::Cold), "hide_tent");
+        assert_eq!(mesh(FORM_SHELTER, Climate::Temperate), "brush_hut");
+        for cited in ["Nabokov", "Chaco", "Cahokia"] {
+            assert!(na.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {
