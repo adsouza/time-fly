@@ -23,11 +23,10 @@ use timefly_core::flight::cloud::globe_exaggeration;
 use timefly_core::formats::read_tfgrid;
 
 use super::{
-    EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin,
-    GlobeRenderStatus,
+    EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin, GlobeRenderStatus,
 };
-use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest};
 use crate::data::GlobeDataPlugin;
+use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin};
 
 /// Rendering, loading and capture together must finish within this.
