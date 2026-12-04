@@ -11,6 +11,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod capture;
+pub mod dive_outline;
 pub mod material;
 pub mod mesh;
 

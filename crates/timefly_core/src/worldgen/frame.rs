@@ -55,6 +55,29 @@ impl RegionFrame {
     pub fn dir_to_local(&self, d: RenderDir) -> Option<(f64, f64)> {
         self.basis().dir_to_local(d)
     }
+
+    /// The edge of the square `size_m` across centred on the frame (north up, as the region's
+    /// local axes are), as era-frame directions: `per_side` evenly spaced points along each
+    /// side, starting at the north-west corner and going clockwise seen from above (east along
+    /// the north edge first). The ring is open: the last point is one step before the first
+    /// corner, so a caller closing it draws each side once. `per_side` below 1 counts as 1
+    /// (the four corners).
+    pub fn square_outline(&self, size_m: f64, per_side: usize) -> Vec<RenderDir> {
+        let basis = self.basis();
+        let n = per_side.max(1);
+        let h = size_m / 2.0;
+        // Corners in local (x east, z south) metres: NW, NE, SE, SW.
+        let corners = [(-h, -h), (h, -h), (h, h), (-h, h)];
+        let mut ring = Vec::with_capacity(4 * n);
+        for (i, &(x0, z0)) in corners.iter().enumerate() {
+            let (x1, z1) = corners[(i + 1) % 4];
+            for k in 0..n {
+                let t = k as f64 / n as f64;
+                ring.push(basis.local_to_dir(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t));
+            }
+        }
+        ring
+    }
 }
 
 /// A [`RegionFrame`]'s unit centre and its `(north, east)` tangents, as [`RegionFrame::basis`]
@@ -167,6 +190,44 @@ mod tests {
             assert!((n - DVec3::Z).length() < 1e-12, "lat {lat}: {n:?}");
             assert!(e.dot(DVec3::Y).abs() < 1e-12);
         }
+    }
+
+    #[test]
+    fn the_square_outline_runs_clockwise_from_the_north_west_corner_along_the_edge() {
+        let f = frame_at(35.0, -120.0);
+        let size = 300_000.0;
+        let ring = f.square_outline(size, 4);
+        assert_eq!(ring.len(), 16);
+        let local: Vec<(f64, f64)> = ring
+            .iter()
+            .map(|&d| f.dir_to_local(d).expect("near the centre"))
+            .collect();
+        let near = |(x, z): (f64, f64), (ex, ez): (f64, f64)| {
+            (x - ex).abs() < 1e-6 && (z - ez).abs() < 1e-6
+        };
+        // The corners, north-west first, then clockwise seen from above (north is -z).
+        assert!(near(local[0], (-150_000.0, -150_000.0)), "{:?}", local[0]);
+        assert!(near(local[4], (150_000.0, -150_000.0)), "{:?}", local[4]);
+        assert!(near(local[8], (150_000.0, 150_000.0)), "{:?}", local[8]);
+        assert!(near(local[12], (-150_000.0, 150_000.0)), "{:?}", local[12]);
+        // Every point is on the edge, evenly spaced: a quarter of a side apart.
+        for (i, &(x, z)) in local.iter().enumerate() {
+            let on_edge = (x.abs() - 150_000.0).abs() < 1e-6 || (z.abs() - 150_000.0).abs() < 1e-6;
+            assert!(on_edge, "{i}: ({x}, {z})");
+            let (nx, nz) = local[(i + 1) % local.len()];
+            assert!(((nx - x).hypot(nz - z) - 75_000.0).abs() < 1e-6, "{i}");
+        }
+        // North-west is north and west of the centre.
+        let (n, e) = f.north_east();
+        let nw = ring[0].0 - f.center.0;
+        assert!(nw.dot(n) > 0.0 && nw.dot(e) < 0.0);
+    }
+
+    #[test]
+    fn a_square_outline_needs_at_least_its_corners() {
+        let f = frame_at(-10.0, 50.0);
+        assert_eq!(f.square_outline(1000.0, 0), f.square_outline(1000.0, 1));
+        assert_eq!(f.square_outline(1000.0, 1).len(), 4);
     }
 
     #[test]
