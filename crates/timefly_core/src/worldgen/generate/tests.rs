@@ -1366,14 +1366,16 @@ mod water {
 
     /// [`m3_hash`] of each fixture of `overlap_agreement` and `prep_in_steps_matches_new`, from
     /// the generator at 273e20b (before any rivers code; 65259b5 gave the same values), the
-    /// shore bit hashed as M3 set it.
+    /// shore bit hashed as M3 set it. The four that read the zonal rule's classes were re-pinned
+    /// when `class_warp` bent the class lines (2026-12-04); with the warp off they still match
+    /// the M3 values.
     const M3_GOLDEN: [(&str, u64); 8] = [
-        ("prep deep", 0xcf7a_d1e5_75c8_6cc5),
-        ("prep recent", 0x466a_35e7_a875_f082),
+        ("prep deep", 0xd723_ce7e_f649_db6e),
+        ("prep recent", 0x097d_92e7_ab5c_fbc9),
         ("overlap recent a", 0xeef6_b23a_3b2e_c482),
         ("overlap recent b", 0xeef6_b23a_3b2e_c482),
-        ("overlap deep a", 0x3fac_4f39_6d56_a2f9),
-        ("overlap deep b", 0xaf69_2e55_0455_ce33),
+        ("overlap deep a", 0x2b78_9ca0_8ec2_2bb9),
+        ("overlap deep b", 0xb0e1_2e10_55b3_940f),
         ("overlap 1 Ma", 0x484c_04de_cc0b_1670),
         ("1 Ma 129/65", 0x3622_e244_e4c5_8987),
     ];
@@ -2670,11 +2672,12 @@ mod water {
     /// with its dam beyond the spread (`water::lake_spread`). And again: the inner rivers' beds
     /// are lowered onto the fine ground (`rivers`, Fine floor, water-fit Task 4). Re-pinned on
     /// 2026-12-04: a river wider than about 150 m greens its floodplain past the 3 km bank band
-    /// (`ecology`, the owner's Harappan playtest); only the ecology bytes changed.
+    /// (`ecology`, the owner's Harappan playtest); only the ecology bytes changed. And again:
+    /// the zonal classes are read through `class_warp`, so their lines bend.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x313e_a39e_f8c7_5e7d;
+        const GOLDEN: u64 = 0xe565_e10e_1d26_fecb;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
@@ -5087,4 +5090,57 @@ fn river_compaction_preserves_samples_and_rejects_invalid_indices() {
     assert!(f.validate_shape().is_err());
     f.river_mask[1] &= !(1 << 17);
     assert!(f.validate_shape().is_err());
+}
+
+/// The class warp (Harappa's straight dune line, 2026-12-04) moves a direction by at most its
+/// octaves' summed amplitude, the same way every time, and by different amounts at points a
+/// climate cell apart, so class lines bend.
+#[test]
+fn the_class_warp_is_bounded_and_planet_fixed() {
+    let bound: f64 = CLASS_WARP.iter().map(|&(_, amp)| amp).sum::<f64>() * 3f64.sqrt();
+    let mut shifts = Vec::new();
+    for i in 0..64 {
+        let dir = RenderDir(
+            DVec3::new(
+                (f64::from(i) * 0.37).sin(),
+                0.3 + f64::from(i % 7) * 0.1,
+                0.8,
+            )
+            .normalize(),
+        );
+        let warped = class_warp(dir);
+        assert_eq!(warped, class_warp(dir));
+        let moved = dir.0.angle_between(warped.0) * EARTH_RADIUS_M;
+        assert!(moved <= bound, "moved {moved} m");
+        shifts.push(moved);
+    }
+    let mean = shifts.iter().sum::<f64>() / shifts.len() as f64;
+    assert!(mean > 2_000.0, "the warp barely moves anything ({mean} m)");
+    assert!(
+        shifts.iter().any(|&s| (s - mean).abs() > 1_000.0),
+        "the warp is a uniform shift"
+    );
+}
+
+/// The surveyed water's bed deepens away from the surveyed line and shoals back to the
+/// survey's shallow −0.25 m by the ramp's reach, without steps.
+#[test]
+fn the_survey_bed_ramps_without_steps() {
+    use crate::geo::{geo_to_render, latlon_to_geo};
+    let mut last = f64::NAN;
+    for i in 0..400 {
+        let lat = 36.06 - f64::from(i) * 0.0001;
+        let bed = survey_bed_m(geo_to_render(latlon_to_geo(lat, -5.50)));
+        assert!(
+            (-SURVEY_RAMP_DEPTH_M - 1e-9..=-0.25).contains(&bed),
+            "bed {bed} at {lat}"
+        );
+        if last.is_finite() {
+            assert!(
+                (bed - last).abs() < 0.75,
+                "bed steps {last} -> {bed} at {lat}"
+            );
+        }
+        last = bed;
+    }
 }
