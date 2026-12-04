@@ -55,6 +55,27 @@ are small because most of their land is still zero.
 | 1950AD | 76 | 479,070 |
 | 2023AD | 3 | 521,495 |
 
+## The KK09 clearing floor (ruling R36)
+
+HYDE leaves pre-industrial Europe mostly wooded: Cambridgeshire at 1300 CE was about 0.3 cleared
+(HYDE's 1100 and 1500 CE steps, both around a quarter cropland and 8% grazing), and the cell by
+Pompeii at 79 CE was 0.4% cropland. `timefly-bake landuse-kk09` floors the steps from 1000 BCE to
+1600 CE with KK09's `land_use_high` (provenance and method in `data/README.md`, Clearing floor),
+so the sizes in the table above are those of the HYDE-only bake; the manifest has the current ones.
+KK09 on the land-use grid's 0.25° cells, as read on the owner's machine (fraction under land use):
+
+| Place | 1000 BCE | 1 CE | 1000 CE | 1100 CE | 1500 CE | 1600 CE |
+|---|---:|---:|---:|---:|---:|---:|
+| Cambridge | 0.29 | 0.67 | 0.68 | 0.70 | 0.75 | 0.76 |
+| Pompeii | 0.67 | 0.93 | 0.80 | 0.83 | 0.93 | 0.93 |
+| Paris | 0.51 | 0.78 | 0.77 | 0.78 | 0.81 | 0.82 |
+| England and Wales (mean) | 0.23 | 0.54 | 0.55 | 0.58 | 0.63 | 0.64 |
+| Italy (mean) | 0.52 | 0.77 | 0.65 | 0.68 | 0.76 | 0.77 |
+
+KK09 has no values in South Asia (east of 65° E it starts at 54.5° N), and reads 0.01 on the Nile
+and about 0.09 in Mesopotamia, below HYDE there, so the floor leaves the Indus slice, Egypt and
+Mesopotamia as HYDE has them.
+
 ## What HYDE says of the slice
 
 Round Mohenjo-daro HYDE has about 3 people per km² in 2000 BCE, spread evenly, and its cropland

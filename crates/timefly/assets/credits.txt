@@ -77,6 +77,17 @@ Land use and population, 10,000 BCE to 2023 CE
   Changes: population density, cropland, grazing land and built-up area aggregated
   from 5 arc-minutes to 0.25 degrees and stored as bytes, for 27 of HYDE's time steps.
 
+Forest clearance in Europe and its neighbours, 1000 BCE to 1850 CE
+  KK09 anthropogenic land cover change scenarios for Europe, J.O. Kaplan and
+  K.M. Krumhardt (2018). PANGAEA. Data: https://doi.org/10.1594/PANGAEA.893758
+  Kaplan, J.O., Krumhardt, K.M. & Zimmermann, N. (2009). The prehistoric and
+  preindustrial deforestation of Europe. Quaternary Science Reviews 28, 3016-3034.
+  https://doi.org/10.1016/j.quascirev.2009.09.028
+  Licence: Creative Commons Attribution 3.0 Unported (CC BY 3.0),
+  https://creativecommons.org/licenses/by/3.0/
+  Changes: land-use fraction averaged from 5 arc-minutes to 0.25 degrees and used as a
+  floor under HYDE's cleared share (cropland, grazing and built-up) at HYDE's steps.
+
 Present-day lakes for rivers
   Natural Earth, 1:10m physical vectors, lakes (version 5.0.0).
   Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.

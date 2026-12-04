@@ -1,6 +1,7 @@
 //! The committed HYDE 3.3 land use (`crates/timefly/assets/landuse/`, ruling R21) read through the
 //! core query (M5 plan, Task 8): the Indus valley is farmed and peopled in 2260 BCE, the open sea
-//! is unknown, and the Americas hold no farms before people arrived.
+//! is unknown, the Americas hold no farms before people arrived, and KK09's floor clears medieval
+//! England and Roman Campania (data/README.md, Clearing floor).
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -8,7 +9,7 @@ use std::sync::Arc;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::read_tfgrid;
 use timefly_core::geo::latlon_to_geo;
-use timefly_core::landuse::{Arrival, LandUseSteps, sample, values};
+use timefly_core::landuse::{Arrival, LandUseSteps, clearing, sample, values};
 
 fn landuse_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../timefly/assets/landuse")
@@ -84,4 +85,21 @@ fn no_farms_in_the_americas_at_10000_bce_but_farms_today() {
     assert!(early.cropland.is_none_or(|c| c < 0.01), "{early:?}");
     let today = values(&steps, iowa, YearsBp(3.0));
     assert!(today.cropland.unwrap() > 0.3, "{today:?}");
+}
+
+/// HYDE alone left Cambridgeshire at 1300 CE about 70% wooded and the plain by Pompeii at 79 CE
+/// mostly wild; KK09's floor has both mostly cleared, as pollen records do.
+#[test]
+fn medieval_england_and_roman_campania_are_mostly_cleared() {
+    let steps = committed_steps();
+    for (name, lat, lon, age) in [
+        ("Cambridge, 1300 CE", 52.194, 0.146, 726.0),
+        ("Pompeii, 79 CE", 40.751, 14.482, 1947.0),
+        ("Paris basin, 1300 CE", 48.8, 2.3, 726.0),
+    ] {
+        let s = values(&steps, latlon_to_geo(lat, lon), YearsBp(age));
+        let cleared = clearing(&s).expect("land use is known there");
+        assert!(cleared > 0.6, "{name}: cleared {cleared}: {s:?}");
+        assert!(s.cropland.unwrap() > 0.3, "{name}: {s:?}");
+    }
 }

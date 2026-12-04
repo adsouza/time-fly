@@ -116,3 +116,18 @@ def test_the_committed_bake_stages(tmp_path):
     labels = [s["label"] for s in manifest["steps"]]
     unread = {"1200AD", "1300AD", "1400AD", "1700AD", "1800AD", "2000AD"}
     assert labels == [s for s in landuse.STEPS if s not in unread]
+
+
+def test_the_committed_bake_carries_the_kk09_floor():
+    """Every step KK09 covers (1000 BCE to 1600 CE) is floored with its upper-bound scenario."""
+    manifest = json.loads((SHIPPED / "manifest.json").read_text())
+    floor = manifest["clearing_floor"]
+    assert floor["scenario"] == "land_use_high"
+    assert "PANGAEA.893758" in floor["source"]
+    covered = [
+        s["label"]
+        for s in manifest["steps"]
+        if landuse.KK09_FIRST_YEAR - 5 <= landuse.step_year(s["label"]) <= landuse.KK09_LAST_YEAR
+    ]
+    assert floor["steps"] == covered
+    assert covered[0] == "1000BC" and covered[-1] == "1600AD"
