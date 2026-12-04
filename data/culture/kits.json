@@ -655,17 +655,17 @@
       "materials": {
         "baked_brick": {
           "wall": "timber",
-          "roof": "thatch",
+          "roof": "mud_plaster",
           "wall_tint": [0.84, 0.8, 0.76],
-          "roof_tint": [0.74, 0.78, 0.6],
+          "roof_tint": [0.6, 0.76, 0.46],
           "note": "Log houses and the Norse Greenland farms' halls of turf and stone, roofed with turf (the Yakut balagan, Brattahlíð)."
         },
         "mud_brick": {
           "wall": "mud_plaster",
-          "roof": "thatch",
+          "roof": "mud_plaster",
           "wall_tint": [0.82, 0.8, 0.7],
-          "roof_tint": [0.72, 0.76, 0.58],
-          "note": "Winter houses dug into the ground, framed with whalebone or driftwood and roofed with sod and turf (the Thule qarmaq, the Dorset and Aleut houses); the turf draws as the thatch surface, tinted to grass and moss."
+          "roof_tint": [0.58, 0.72, 0.44],
+          "note": "Winter houses dug into the ground, framed with whalebone or driftwood and roofed with sod and turf (the Thule qarmaq, the Dorset and Aleut houses); the turf draws as the earth surface, tinted to grass and moss (thatch read as straw at Point Hope)."
         },
         "reed": {
           "wall": "hide",

@@ -4098,6 +4098,106 @@ fn web_settlement_budget() {
     assert!(over.is_empty(), "over the web's budget: {over:?}");
 }
 
+/// M5 Task 17 follow-up (the Fiji render showed trunks among the houses): the plants placed in
+/// the clearing of the site nearest a place, by class and height. `TIMEFLY_CLEARING_POSE` is
+/// `LAT,LON,AGE_YEARS` (default: the Fiji render's village).
+#[test]
+#[ignore = "probe: prints the plants in a site's clearing; reads the real bake"]
+fn clearing_plants() {
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::settlement::SettlementField;
+    use timefly_core::terrain::LodSettings;
+    use timefly_core::vegetation::kinds::SizeClass;
+    use timefly_core::vegetation::place::{PlantField, class_tile_m, place_tile};
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let pose =
+        std::env::var("TIMEFLY_CLEARING_POSE").unwrap_or_else(|_| "-17.87037,177.97474,725".into());
+    let v: Vec<f64> = pose.split(',').map(|x| x.trim().parse().unwrap()).collect();
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        use timefly::time::TimePlugin;
+        app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+    });
+    let age = YearsBp(v[2]);
+    request(&mut app, v[0], v[1], age.0);
+    let deadline = Instant::now() + Duration::from_secs(900);
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(Instant::now() < deadline, "no region");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let grid = active(&app).grid.clone();
+    let steps = app.world().resource::<LandUse>().steps_for(age);
+    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+    let basis = grid.spec.frame().basis();
+    let mut sites = Vec::new();
+    for iz in -2..2 {
+        for ix in -2..2 {
+            sites.extend(place_settlement_tile(&source, SettlementTileKey { ix, iz }).sites);
+        }
+    }
+    let field = SettlementField::new(&basis, &sites);
+    let nearest = field
+        .buildings()
+        .iter()
+        .min_by(|a, b| {
+            let d = |b: &&timefly_core::settlement::Building| {
+                b.footprint.centre[0].hypot(b.footprint.centre[1])
+            };
+            d(a).total_cmp(&d(b))
+        })
+        .expect("a building near the centre");
+    let [cx, cz] = nearest.footprint.centre;
+    println!(
+        "{} sites; nearest building at x {cx:.0} z {cz:.0}",
+        sites.len()
+    );
+    let plain = PlantField::new(&grid, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    for class in [SizeClass::Tree, SizeClass::Shrub] {
+        let step = class_tile_m(class);
+        let (mut cleared, mut near, mut tall, mut total) = (0, 0, 0, 0);
+        let mut kinds = std::collections::BTreeMap::new();
+        let k0 = ((cx - 400.0) / step).floor() as i64;
+        let j0 = ((cz - 400.0) / step).floor() as i64;
+        for k in k0..k0 + (800.0 / step) as i64 + 1 {
+            for j in j0..j0 + (800.0 / step) as i64 + 1 {
+                let t = timefly_core::vegetation::lattice::TileRect {
+                    min_m: [step * k as f64, step * j as f64],
+                    size_m: step,
+                };
+                for p in place_tile(&with, class, t) {
+                    let (x, z) = (p.local_m.x, p.local_m.z);
+                    if (x - cx).hypot(z - cz) > 400.0 {
+                        continue;
+                    }
+                    total += 1;
+                    if field.cleared(x, z) {
+                        cleared += 1;
+                        *kinds.entry(format!("{:?}", p.kind)).or_insert(0) += 1;
+                        if p.height_m > 4.0 {
+                            tall += 1;
+                        }
+                    }
+                    if field.buildings_near(x, z, 15.0).next().is_some() {
+                        near += 1;
+                    }
+                }
+            }
+        }
+        println!(
+            "{class:?}: {total} within 400 m, {cleared} in clearings ({tall} over 4 m), {near} within 15 m of a building; in clearings by kind {kinds:?}"
+        );
+    }
+}
+
 /// M5 Task 15 (the owner saw the town skim slam into a wall): the low-flight bench's
 /// Mohenjo-daro town skim over the real layout. Generates the bench region, places the
 /// settlement tiles under the low path, flies the path's frames at 60 fps through

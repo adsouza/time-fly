@@ -377,6 +377,31 @@ fn a_new_era_clears_the_old_buildings() {
     );
 }
 
+/// Plants keep off only the settlements of their own grid: while the settlements are placed
+/// from another grid (after a date jump they wait for the new one), a plant tile waits rather
+/// than being placed with no reservation (the Fiji render's trees stood among the houses).
+#[test]
+fn plants_wait_for_their_own_grids_settlements() {
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 50);
+    let rect = timefly_core::vegetation::lattice::TileRect {
+        min_m: [0.0, 0.0],
+        size_m: 256.0,
+    };
+    let tiles = app.world().resource::<SettlementTiles>();
+    assert!(tiles.field_for(rect, &grid).is_some(), "its own grid's");
+    let other = plain();
+    assert!(!Arc::ptr_eq(&grid, &other));
+    assert!(tiles.field_for(rect, &other).is_none(), "another grid's");
+    // Nothing placed yet: wait.
+    assert!(
+        SettlementTiles::default().field_for(rect, &grid).is_none(),
+        "before any settlement is placed"
+    );
+}
+
 #[test]
 fn a_stale_result_is_dropped() {
     let grid = plain();

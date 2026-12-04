@@ -149,8 +149,24 @@ the block tier's reach of the camera skimming it.
 
 The Ganges town near Patna is the town pose for the budgets: the low-flight bench's ninth region,
 centred 3.95 km south of it as Mohenjo-daro town's is (`LOW_FLIGHT_REGIONS`). Mohenjo-daro town
-(7,708 buildings in reach, most of them its own 7,200) stays as the densest documented city. Its
-frame time, draw calls and render scale on the M4 are the next native bench run's.
+(7,708 buildings in reach, most of them its own 7,200) stays as the densest documented city.
+
+### The town pose on the M4 (#142, 9c77084)
+
+`--low-flight-bench --region=25.68683,85.09301,0`, shown window, 2560 × 1440, MSAA 4, second run
+(the first had a cold Metal cache). 39–41 settlement tiles in reach, 63,063–78,537 buildings.
+
+| Flight median / p95 / worst | Stalls > 33 ms | Missed > 25 ms | GPU median / p95 | Render scale | Bounces |
+|---|---|---|---|---|---|
+| 16.66 / 26.29 / 46.68 ms (display-paced) | 66 | 328 (7.3%) | 2.69 / 4.14 ms | 1.00 throughout | 1 |
+
+- **The GPU holds the budget with room to spare:** 2.7 ms median at the densest town worldwide,
+  so the caps, the block tier and the far merge need no tuning, and the draw calls are not
+  what costs (a Metal capture to count them was not taken).
+- **The frame time fails on the CPU,** as every low-flight region did at Task 15: the plants'
+  streaming on the main thread (p95 12.97 ms, worst 39.29 ms; one frame wrote 467 pool slots in
+  20.11 ms) lines up with the stalls. That is the plants' streaming, not the settlements', and
+  is left to the end-of-M5 playtest with the other regions' R14 failures.
 
 ### The web's placement (`WEB_SETTLEMENT_BUDGET_MS` = 1 ms)
 

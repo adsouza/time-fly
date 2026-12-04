@@ -1099,7 +1099,10 @@ fn stream_plant_tiles(
         }
         // Plants keep off the settlements: a tile waits until every settlement tile that can
         // reach it is placed (without settlements, nothing is reserved).
-        let reserve = match settlements.as_deref().map(|s| s.field_for(t.key.rect())) {
+        let reserve = match settlements
+            .as_deref()
+            .map(|s| s.field_for(t.key.rect(), &view.grid))
+        {
             None => None,
             Some(Some(reserve)) => reserve,
             Some(None) => continue,
