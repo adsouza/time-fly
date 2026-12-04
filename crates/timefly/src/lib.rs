@@ -35,6 +35,7 @@ pub mod resume;
 pub mod ridged_bake;
 pub mod scatter;
 pub mod settlement;
+pub mod ships;
 pub mod sky;
 pub mod terrain;
 pub mod textures;
@@ -243,6 +244,7 @@ pub fn app(session: &Session) -> App {
             boulders::BoulderPlugin,
             plants::PlantPlugin,
             settlement::SettlementPlugin,
+            ships::ShipsPlugin,
         ),
         terrain::warmup::RegionWarmupPlugin,
         GlobeFlightPlugin,

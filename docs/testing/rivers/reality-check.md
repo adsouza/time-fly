@@ -1790,3 +1790,17 @@ Against the regenerated 1′ fixtures, the Indus has 84.0% of samples within
 lowland Amazon has 92.2% within 25 km and 453 of 476 links matched. All 18
 gauges fall within their respective tolerances, all 22 outlet routes pass,
 and all eight lake-level checks pass.
+
+## The Indus boat's route, 2026-12-04 (M5 Task 13)
+
+The check now judges every vessel whose era holds a slice stop: its route on that stop's rivers
+must validate (no gap, no ice, a channel at least three beams wide and the draft plus 0.3 m
+deep) and, for a reach to the mouth, end in the ocean. Run in the cloud on the real bake:
+
+- `vessel harappan-river-boat at 2260 BCE: 47 nodes, 605 km, ending in the sea at (24.06, 67.49) - PASS`
+- 2610 BCE is before the boat's era (2600–1900 BCE), so it has no line.
+
+The same run's Indus box read 75 of 84 links with its eight named exceptions (84.1% within
+10 km), one link short of the bar's "every link". The last recorded run had 76. Nothing in the
+boat's change touches the pass, so this is from an earlier change to main and is left for its
+own look.

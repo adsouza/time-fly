@@ -36,6 +36,11 @@
 //! `bugshot` is the game's own, so its `.json` sidecar is the game's and carries the noise state
 //! (no second sidecar writer). `--from-shot` restores the shot's noise unless `--noise=` is given.
 //!
+//! `--boat=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the region's
+//! first boat (M5 Task 13), `AZ` degrees round from astern (0 astern, 90 to starboard; default
+//! 30) and `0.35 D` above its waterline, facing it, every frame once the boats are on the
+//! water, so the chase camera frames the boat and the plants and buildings stream round it.
+//!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
 //! shot's log line also names the scale at its capture frame, the bug shot's sidecar records it,
@@ -2050,6 +2055,55 @@ fn macro_eye(
     }
 }
 
+/// `--boat=D[,AZ]`: the fly held `D` metres from the region's first boat, `AZ` degrees round
+/// from astern and `0.35 D` above its waterline, facing it.
+#[derive(Resource, Copy, Clone)]
+struct BoatFollow {
+    distance_m: f64,
+    azimuth_deg: f64,
+}
+
+fn follow_boat(
+    follow: Res<BoatFollow>,
+    ships: Res<timefly::ships::Ships>,
+    boats: Query<&timefly::ships::Ship>,
+    time: Res<Time<Virtual>>,
+    fly: Option<ResMut<FlyState>>,
+    mut logged: Local<bool>,
+) {
+    let (Some(mut fly), Some(grid)) = (fly, ships.grid()) else {
+        return;
+    };
+    let Some(ship) = boats.iter().min_by_key(|s| (s.route, s.slot)) else {
+        return;
+    };
+    let Some(shown) = ships.shown().get(ship.route) else {
+        return;
+    };
+    let v = &timefly_core::maritime::shipped_vessels()[shown.vessel];
+    let pose = timefly::ships::boat_pose(grid, &shown.path, v, ship, time.elapsed_secs_f64());
+    let az = follow.azimuth_deg.to_radians();
+    // Astern is −heading; turning toward starboard (the heading's right, +z in the hull's axes).
+    let astern = -pose.heading;
+    let starboard = DVec2::new(-pose.heading.y, pose.heading.x);
+    let out = astern * az.cos() + starboard * az.sin();
+    let at = DVec3::new(
+        pose.at_m.x + out.x * follow.distance_m,
+        pose.at_m.y + 0.35 * follow.distance_m,
+        pose.at_m.z + out.y * follow.distance_m,
+    );
+    let look = -out;
+    fly.pos_m = at;
+    // The fly's yaw: about +y from north (−z), positive turning west.
+    fly.yaw = (-look.x).atan2(-look.y) as f32;
+    if !*logged {
+        *logged = true;
+        let dir = grid.spec.frame().local_to_dir(pose.at_m.x, pose.at_m.z);
+        let (lat, lon) = timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(dir));
+        info!(lat, lon, local = ?pose.at_m, "region tour boat");
+    }
+}
+
 /// `time` mode: vsync off, as `--region-bench` sets it, so frame times show the real cost.
 fn uncap_frames(mut windows: Query<&mut Window, With<PrimaryWindow>>) {
     for mut window in &mut windows {
@@ -2086,6 +2140,32 @@ fn main() -> AppExit {
             Ok(v) if v.is_finite() => drift_m = Some(v),
             _ => {
                 eprintln!("bad {flag:?}: want --drift=<metres>");
+                return AppExit::error();
+            }
+        }
+    }
+    let mut boat_follow = None;
+    if let Some(i) = argv.iter().position(|a| a.starts_with("--boat=")) {
+        let flag = argv.remove(i);
+        let parts: Vec<Option<f64>> = flag["--boat=".len()..]
+            .split(',')
+            .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite()))
+            .collect();
+        match parts.as_slice() {
+            [Some(d)] if *d > 0.0 => {
+                boat_follow = Some(BoatFollow {
+                    distance_m: *d,
+                    azimuth_deg: 30.0,
+                })
+            }
+            [Some(d), Some(az)] if *d > 0.0 => {
+                boat_follow = Some(BoatFollow {
+                    distance_m: *d,
+                    azimuth_deg: *az,
+                })
+            }
+            _ => {
+                eprintln!("bad {flag:?}: want --boat=<metres>[,<degrees>]");
                 return AppExit::error();
             }
         }
@@ -2383,6 +2463,10 @@ fn main() -> AppExit {
     if let Some(view) = macro_view {
         app.insert_resource(view)
             .add_systems(Update, macro_eye.after(FlySystems::Apply));
+    }
+    if let Some(follow) = boat_follow {
+        app.insert_resource(follow)
+            .add_systems(Update, follow_boat.before(FlySystems::Step));
     }
     if matches!(mode, Mode::Bug { .. }) {
         // The game's shots go to the tour's folder.

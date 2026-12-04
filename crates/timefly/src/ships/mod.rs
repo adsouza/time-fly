@@ -1,0 +1,599 @@
+//! Boats in region worlds (M5 plan D8, Task 13): the shell over [`timefly_core::maritime`].
+//!
+//! - **Routes** ([`VesselRoutes`]): once the shown region's era has its continental pass (the
+//!   [`HydroCache`]), each vessel whose era range holds that age gets its route on the era's
+//!   rivers ([`river_route`]). A route that fails validation draws no traffic and logs one
+//!   `info`.
+//! - **In the region** ([`Ships`]): each valid route that enters the region is traced along the
+//!   region's drawn river ([`trace`]) from its first point inside, keeping a hull's corners clear
+//!   of the banks, and gets [`Vessel::count_on`] boats for the traced length.
+//! - **Each frame** ([`pose_ships`]): every boat's place on its traced path is a function of its
+//!   slot and the virtual clock ([`travel`]); it floats at the drawn water's level with its heave,
+//!   roll and pitch, its sail swaying ([`sway`]), its wake trailing at its heading. Its hull and
+//!   mast, within [`OBSTACLE_REACH_M`] of the fly, are rewritten into [`MovingObstacles`] as an
+//!   oriented box and a capsule.
+//! - **Era changes.** A [`RegionSnapshotChanged`], a new region grid or leaving the region
+//!   despawns every boat at once, before the new world shows; the new grid's boats are built
+//!   only once it is the one shown, so a 1340 BCE stop never shows a 2260 BCE boat.
+//!
+//! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
+//! the renderer's material plugin, for tests.
+
+pub mod meshes;
+pub mod wake;
+
+#[cfg(test)]
+mod tests;
+
+use std::sync::Arc;
+
+use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
+use bevy::math::{DVec2, DVec3};
+use bevy::prelude::*;
+use bevy::render::render_resource::Face;
+use bevy::transform::TransformSystems;
+use timefly_core::deep_time::YearsBp;
+use timefly_core::flight::obstacles::Obstacle;
+use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace};
+use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
+use timefly_core::maritime::routes::{Route, RouteError, river_route};
+use timefly_core::maritime::{Vessel, shipped_vessels};
+use timefly_core::terrain::blended_water;
+use timefly_core::worldgen::REGION_SIZE_M;
+use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
+
+use crate::fly_camera::FlyState;
+use crate::hydro::{HydroCache, HydroStatus};
+use crate::plants::PlantView;
+use crate::plants::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
+use crate::region::RegionSnapshotChanged;
+use crate::render_origin::RenderOrigin;
+use crate::terrain::TERRAIN_LAYER;
+
+/// Boats draw out to this distance (m), fading over the last [`SHIP_FADE_M`].
+pub const SHIP_RANGE_M: f32 = 8_000.0;
+pub const SHIP_FADE_M: f32 = 400.0;
+/// A traced path keeps this far inside the region's inner field (m).
+pub const EDGE_MARGIN_M: f64 = 2_000.0;
+/// The wake floats this far above the water (m).
+pub const WAKE_LIFT_M: f32 = 0.04;
+
+/// Each vessel's route on the shown age's rivers, by index into [`shipped_vessels`]: only
+/// vessels whose era holds the age. Tests insert it directly.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct VesselRoutes {
+    pub age: Option<YearsBp>,
+    pub routes: Vec<(usize, Result<Route, RouteError>)>,
+}
+
+/// A route traced in the shown region.
+#[derive(Clone, Debug)]
+pub struct ShownRoute {
+    /// Index into [`shipped_vessels`].
+    pub vessel: usize,
+    pub path: Arc<DrawnPath>,
+}
+
+/// A boat: its route in [`Ships::shown`], its slot's seed and phase, and its wake.
+#[derive(Component, Clone, Debug)]
+pub struct Ship {
+    pub route: usize,
+    pub slot: u32,
+    pub seed: u64,
+    pub phase_m: f64,
+    pub wake: Entity,
+}
+
+/// The boats of the shown region (module docs).
+#[derive(Resource, Default)]
+pub struct Ships {
+    grid: Option<Arc<RegionGrid>>,
+    awaiting: Option<RegionSpec>,
+    built: bool,
+    shown: Vec<ShownRoute>,
+    entities: Vec<Entity>,
+}
+
+impl Ships {
+    /// The region grid the boats are on.
+    pub fn grid(&self) -> Option<&Arc<RegionGrid>> {
+        self.grid.as_ref()
+    }
+
+    /// The routes traced in the shown region.
+    pub fn shown(&self) -> &[ShownRoute] {
+        &self.shown
+    }
+
+    /// Despawns every boat and forgets the region.
+    fn clear(&mut self, commands: &mut Commands) {
+        for e in self.entities.drain(..) {
+            commands.entity(e).despawn();
+        }
+        self.shown.clear();
+        self.grid = None;
+        self.built = false;
+    }
+}
+
+/// The boats' meshes and materials: a hull per vessel, by index into [`shipped_vessels`].
+#[derive(Resource, Clone)]
+pub struct ShipAssets {
+    pub hulls: Vec<Handle<Mesh>>,
+    pub sail: Handle<Mesh>,
+    pub cabin: Handle<Mesh>,
+    pub spar: Handle<Mesh>,
+    pub wake: Handle<Mesh>,
+    pub wood: Handle<StandardMaterial>,
+    pub matting: Handle<StandardMaterial>,
+    pub cloth: Handle<StandardMaterial>,
+    pub foam: Handle<StandardMaterial>,
+}
+
+fn load_ship_assets(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let two_sided = |colour: Color, roughness: f32| StandardMaterial {
+        base_color: colour,
+        perceptual_roughness: roughness,
+        double_sided: true,
+        cull_mode: None,
+        ..default()
+    };
+    commands.insert_resource(ShipAssets {
+        hulls: shipped_vessels()
+            .iter()
+            .map(|v| meshes.add(meshes::hull_mesh(&v.hull)))
+            .collect(),
+        sail: meshes.add(meshes::sail_mesh()),
+        cabin: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
+        spar: meshes.add(Cylinder::new(1.0, 1.0)),
+        wake: meshes.add(wake::wake_mesh()),
+        // Reed-bundled or planked hull, tarred dark; matting for the cabin; undyed cotton sail.
+        wood: materials.add(two_sided(Color::srgb(0.36, 0.26, 0.17), 0.85)),
+        matting: materials.add(StandardMaterial {
+            cull_mode: Some(Face::Back),
+            ..two_sided(Color::srgb(0.62, 0.52, 0.34), 0.95)
+        }),
+        cloth: materials.add(two_sided(Color::srgb(0.86, 0.82, 0.71), 0.9)),
+        foam: materials.add(StandardMaterial {
+            base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
+            alpha_mode: AlphaMode::Blend,
+            unlit: true,
+            cull_mode: None,
+            ..default()
+        }),
+    });
+}
+
+/// Boats: their assets and systems.
+pub struct ShipsPlugin;
+
+impl Plugin for ShipsPlugin {
+    fn build(&self, app: &mut App) {
+        add_headless_ship_systems(app);
+    }
+}
+
+/// Everything (tests): the app needs `Assets<Mesh>` and `Assets<StandardMaterial>`, and a
+/// [`PlantView`] the test writes.
+pub fn add_headless_ship_systems(app: &mut App) {
+    app.add_message::<RegionSnapshotChanged>()
+        .init_resource::<VesselRoutes>()
+        .init_resource::<Ships>()
+        .init_resource::<MovingObstacles>()
+        .add_systems(Startup, load_ship_assets)
+        .configure_sets(PostUpdate, ShipSystems.before(TransformSystems::Propagate))
+        .add_systems(
+            PostUpdate,
+            (route_vessels, stream_ships, pose_ships)
+                .chain()
+                .in_set(ShipSystems),
+        );
+}
+
+/// The boats' systems (in `PostUpdate`, before the transforms propagate).
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ShipSystems;
+
+/// Fills [`VesselRoutes`] for the shown region's age once its continental pass is ready.
+fn route_vessels(
+    view: Option<Res<PlantView>>,
+    hydro: Option<Res<HydroCache>>,
+    mut routes: ResMut<VesselRoutes>,
+) {
+    let (Some(view), Some(hydro)) = (view, hydro) else {
+        return;
+    };
+    let age = view.grid.spec.snapshot;
+    if routes.age == Some(age) {
+        return;
+    }
+    let HydroStatus::Ready(era) = hydro.status(age) else {
+        return;
+    };
+    routes.age = Some(age);
+    routes.routes = shipped_vessels()
+        .iter()
+        .enumerate()
+        .filter(|(_, v)| v.in_era(age))
+        .map(|(k, v)| {
+            let route = river_route(&era.lattice, &era.rivers, &v.water, &v.hull);
+            match &route {
+                Ok(r) => info!(
+                    vessel = v.id,
+                    km = r.length_m() / 1e3,
+                    to_sea = r.ends_at_sea,
+                    "vessel route"
+                ),
+                Err(e) => info!(vessel = v.id, reason = ?e, "vessel route refused: no traffic"),
+            }
+            (k, route)
+        })
+        .collect();
+}
+
+/// Whether region-local `p` lies inside the inner field, [`EDGE_MARGIN_M`] from its edge.
+fn inside(p: DVec2) -> bool {
+    p.x.abs().max(p.y.abs()) < REGION_SIZE_M / 2.0 - EDGE_MARGIN_M
+}
+
+/// `route` in `grid`'s region-local metres, from its first point inside the region on (points
+/// the frame cannot place end it). `None` when fewer than two points remain.
+pub fn route_in_region(grid: &RegionGrid, route: &Route) -> Option<Vec<DVec2>> {
+    let basis = grid.spec.frame().basis();
+    let local: Vec<Option<DVec2>> = route
+        .points()
+        .iter()
+        .map(|p| {
+            basis
+                .dir_to_local(timefly_core::geo::RenderDir(*p))
+                .map(|(x, z)| DVec2::new(x, z))
+        })
+        .collect();
+    let first = local.iter().position(|p| p.is_some_and(inside))?;
+    let pts: Vec<DVec2> = local[first..].iter().map_while(|p| *p).collect();
+    (pts.len() >= 2).then_some(pts)
+}
+
+/// The traced paths of the valid `routes` of vessels in their era at `grid`'s age that enter
+/// it.
+pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute> {
+    let vessels = shipped_vessels();
+    let age = grid.spec.snapshot;
+    routes
+        .routes
+        .iter()
+        .filter_map(|(k, r)| {
+            let v: &Vessel = vessels.get(*k)?;
+            if !v.in_era(age) {
+                return None;
+            }
+            let local = route_in_region(grid, r.as_ref().ok()?)?;
+            let path = trace(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?;
+            Some(ShownRoute {
+                vessel: *k,
+                path: Arc::new(path),
+            })
+        })
+        .collect()
+}
+
+/// Despawns the boats on a change and builds the shown region's (module docs).
+fn stream_ships(
+    mut commands: Commands,
+    view: Option<Res<PlantView>>,
+    routes: Res<VesselRoutes>,
+    assets: Option<Res<ShipAssets>>,
+    mut ships: ResMut<Ships>,
+    mut snapshots: MessageReader<RegionSnapshotChanged>,
+    mut moving: ResMut<MovingObstacles>,
+) {
+    let changed_to = snapshots.read().last().map(|m| m.spec);
+    let ships = &mut *ships;
+    let Some(view) = view else {
+        ships.awaiting = None;
+        if ships.grid.is_some() {
+            ships.clear(&mut commands);
+            moving.0.clear();
+        }
+        return;
+    };
+    if let Some(spec) = changed_to
+        && ships.grid.as_ref().is_none_or(|g| g.spec != spec)
+    {
+        if !ships.entities.is_empty() {
+            info!(
+                boats = ships.entities.len() / 2,
+                "boats cleared: a snapshot change"
+            );
+        }
+        ships.clear(&mut commands);
+        moving.0.clear();
+        ships.awaiting = (view.grid.spec != spec).then_some(spec);
+    }
+    if ships.awaiting.is_some_and(|spec| view.grid.spec != spec) {
+        return;
+    }
+    ships.awaiting = None;
+    if !ships
+        .grid
+        .as_ref()
+        .is_some_and(|g| Arc::ptr_eq(g, &view.grid))
+    {
+        ships.clear(&mut commands);
+        moving.0.clear();
+        ships.grid = Some(view.grid.clone());
+    }
+    if ships.built || routes.age != Some(view.grid.spec.snapshot) {
+        return;
+    }
+    let Some(assets) = assets else {
+        return;
+    };
+    ships.built = true;
+    ships.shown = trace_routes(&view.grid, &routes);
+    let vessels = shipped_vessels();
+    for (r, shown) in ships.shown.iter().enumerate() {
+        let v = &vessels[shown.vessel];
+        let count = v.count_on(shown.path.length_m());
+        info!(
+            vessel = v.id,
+            km = shown.path.length_m() / 1e3,
+            boats = count,
+            "boats on the drawn river"
+        );
+        for slot in 0..count {
+            let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel, v);
+            commands.entity(root).insert(Ship {
+                route: r,
+                slot,
+                seed: slot_seed(&v.id, slot),
+                phase_m: phase_m(&v.id, slot, shown.path.length_m()),
+                wake,
+            });
+            ships.entities.push(root);
+            ships.entities.push(wake);
+        }
+    }
+}
+
+/// The sail's entity, a child of its boat.
+#[derive(Component, Copy, Clone, Debug)]
+pub struct ShipSail;
+
+/// Spawns one boat of vessel `index` (its root, with the hull, cabin, mast, oar and sail as
+/// children) and its wake, both hidden until posed.
+fn spawn_boat(
+    commands: &mut Commands,
+    assets: &ShipAssets,
+    index: usize,
+    v: &Vessel,
+) -> (Entity, Entity) {
+    let range = VisibilityRange {
+        start_margin: 0.0..0.0,
+        end_margin: SHIP_RANGE_M - SHIP_FADE_M..SHIP_RANGE_M,
+        use_aabb: false,
+    };
+    let layer = RenderLayers::layer(TERRAIN_LAYER);
+    let (cabin_at, cabin_size) = meshes::cabin(&v.hull);
+    let mast = meshes::mast_foot(&v.hull);
+    let (oar_at, oar_len, oar_rot) = meshes::steering_oar(&v.hull);
+    let root = commands
+        .spawn((Transform::default(), Visibility::Hidden))
+        .with_children(|b| {
+            let part = |mesh: &Handle<Mesh>, material: &Handle<StandardMaterial>, t: Transform| {
+                (
+                    Mesh3d(mesh.clone()),
+                    MeshMaterial3d(material.clone()),
+                    t,
+                    Visibility::Inherited,
+                    layer.clone(),
+                    range.clone(),
+                )
+            };
+            b.spawn(part(
+                &assets.hulls[index],
+                &assets.wood,
+                Transform::IDENTITY,
+            ));
+            b.spawn(part(
+                &assets.cabin,
+                &assets.matting,
+                Transform::from_translation(cabin_at).with_scale(cabin_size),
+            ));
+            b.spawn(part(
+                &assets.spar,
+                &assets.wood,
+                Transform::from_translation(mast + Vec3::Y * (meshes::MAST_HEIGHT_M / 2.0))
+                    .with_scale(Vec3::new(
+                        meshes::MAST_RADIUS_M,
+                        meshes::MAST_HEIGHT_M,
+                        meshes::MAST_RADIUS_M,
+                    )),
+            ));
+            b.spawn(part(
+                &assets.spar,
+                &assets.wood,
+                Transform::from_translation(oar_at)
+                    .with_rotation(oar_rot)
+                    .with_scale(Vec3::new(0.07, oar_len, 0.07)),
+            ));
+            b.spawn((
+                ShipSail,
+                part(
+                    &assets.sail,
+                    &assets.cloth,
+                    Transform::from_translation(mast),
+                ),
+                NotShadowCaster,
+            ));
+        })
+        .id();
+    let wake = commands
+        .spawn((
+            Mesh3d(assets.wake.clone()),
+            MeshMaterial3d(assets.foam.clone()),
+            Transform::default(),
+            Visibility::Hidden,
+            layer,
+            range,
+            NotShadowCaster,
+        ))
+        .id();
+    (root, wake)
+}
+
+/// A boat's pose (region-local): where it floats, which way it heads, and its sway.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct BoatPose {
+    /// Its waterline's centre (region-local m), heave included.
+    pub at_m: DVec3,
+    /// The water's level there (m).
+    pub level_m: f32,
+    /// Its heading (unit, region-local `(x, z)`).
+    pub heading: DVec2,
+    pub roll: f32,
+    pub pitch: f32,
+    pub sail: f32,
+}
+
+impl BoatPose {
+    /// Its yaw about the vertical, as `Quat::from_rotation_y` (local `+x` along the heading).
+    pub fn yaw(&self) -> f32 {
+        (-self.heading.y).atan2(self.heading.x) as f32
+    }
+
+    /// Its hull's box and its mast's capsule (region-local).
+    pub fn obstacles(&self, v: &Vessel) -> [Obstacle; 2] {
+        let h = &v.hull;
+        let top = meshes::DECK_M;
+        let bottom = -h.draft_m as f32;
+        let hull = Obstacle::OrientedBox {
+            centre_m: DVec3::new(
+                self.at_m.x,
+                self.at_m.y + f64::from((top + bottom) / 2.0),
+                self.at_m.z,
+            ),
+            half_m: Vec3::new(
+                h.length_m as f32 / 2.0,
+                (top - bottom) / 2.0,
+                h.beam_m as f32 / 2.0,
+            ),
+            yaw: self.yaw(),
+        };
+        let foot = meshes::mast_foot(h);
+        let (s, c) = self.yaw().sin_cos();
+        let mast = Obstacle::Capsule {
+            base_m: DVec3::new(
+                self.at_m.x + f64::from(c * foot.x),
+                self.at_m.y + f64::from(foot.y),
+                self.at_m.z - f64::from(s * foot.x),
+            ),
+            height_m: meshes::MAST_HEIGHT_M,
+            radius_m: meshes::MAST_RADIUS_M * 2.0,
+        };
+        [hull, mast]
+    }
+}
+
+/// Where slot `ship` floats on `path` in `grid` at `elapsed_s` (module docs).
+pub fn boat_pose(
+    grid: &RegionGrid,
+    path: &DrawnPath,
+    v: &Vessel,
+    ship: &Ship,
+    elapsed_s: f64,
+) -> BoatPose {
+    let t = travel(path.length_m(), ship.phase_m, elapsed_s, v.speed_mps);
+    let (p, ahead) = path.at(t.along_m);
+    let heading = if t.downstream { ahead } else { -ahead };
+    let level_m = blended_water(grid, p.x, p.y).level_m;
+    let s = sway(elapsed_s, ship.seed);
+    BoatPose {
+        at_m: DVec3::new(p.x, f64::from(level_m) + s.heave_m, p.y),
+        level_m,
+        heading,
+        roll: s.roll as f32,
+        pitch: s.pitch as f32,
+        sail: s.sail as f32,
+    }
+}
+
+/// The boats' roots: their slot, their parts and their pose.
+type BoatQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static Ship,
+        &'static Children,
+        &'static mut Transform,
+        &'static mut Visibility,
+    ),
+    Without<ShipSail>,
+>;
+/// The wakes: every posed entity that is neither a boat nor a sail.
+type WakeQuery<'w, 's> = Query<
+    'w,
+    's,
+    (&'static mut Transform, &'static mut Visibility),
+    (Without<Ship>, Without<ShipSail>),
+>;
+
+/// Poses every boat for this frame and rewrites [`MovingObstacles`] (module docs).
+#[allow(clippy::too_many_arguments)]
+pub fn pose_ships(
+    time: Res<Time<Virtual>>,
+    ships: Res<Ships>,
+    origin: Option<Res<RenderOrigin>>,
+    fly: Option<Res<FlyState>>,
+    mut boats: BoatQuery,
+    mut sails: Query<&mut Transform, With<ShipSail>>,
+    mut wakes: WakeQuery,
+    mut moving: ResMut<MovingObstacles>,
+) {
+    let Some(grid) = ships.grid.as_ref() else {
+        return;
+    };
+    let origin = origin.map(|o| *o).unwrap_or_default();
+    let elapsed = time.elapsed_secs_f64();
+    let vessels = shipped_vessels();
+    let mut obstacles = Vec::new();
+    for (ship, children, mut transform, mut visibility) in &mut boats {
+        let Some(shown) = ships.shown.get(ship.route) else {
+            continue;
+        };
+        let v = &vessels[shown.vessel];
+        let pose = boat_pose(grid, &shown.path, v, ship, elapsed);
+        let yaw = Quat::from_rotation_y(pose.yaw());
+        *transform = Transform::from_translation(origin.to_render(pose.at_m)).with_rotation(
+            yaw * Quat::from_rotation_x(pose.roll) * Quat::from_rotation_z(pose.pitch),
+        );
+        *visibility = Visibility::Inherited;
+        for child in children.iter() {
+            if let Ok(mut sail) = sails.get_mut(child) {
+                sail.rotation = Quat::from_rotation_y(pose.sail);
+            }
+        }
+        if let Ok((mut wake, mut wake_visibility)) = wakes.get_mut(ship.wake) {
+            let stern = pose.at_m
+                - DVec3::new(pose.heading.x, 0.0, pose.heading.y) * (v.hull.length_m / 2.0);
+            let at = DVec3::new(stern.x, f64::from(pose.level_m + WAKE_LIFT_M), stern.z);
+            *wake = Transform::from_translation(origin.to_render(at)).with_rotation(yaw);
+            *wake_visibility = Visibility::Inherited;
+        }
+        if let Some(fly) = fly.as_deref() {
+            for o in pose.obstacles(v) {
+                if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
+                    obstacles.push(o);
+                }
+            }
+        }
+    }
+    if moving.0 != obstacles {
+        moving.0 = obstacles;
+    }
+}

@@ -1,0 +1,593 @@
+//! The vessel table, routes, the drawn path and motion (M5 plan Task 13, Step 2).
+
+use bevy_math::{DVec2, DVec3};
+use proptest::prelude::*;
+
+use super::drawn::{DrawnWater, drawn_water_at, trace};
+use super::motion::{phase_m, slot_seed, sway, travel};
+use super::routes::{ChainNode, Route, RouteError, river_route, validate_chain};
+use super::*;
+use crate::geo::{geo_to_render, latlon_to_geo};
+use crate::hydrology::params::{DEPTH_COEFF, DEPTH_EXP, HYDRO_RECENT_N, WIDTH_COEFF, WIDTH_EXP};
+use crate::hydrology::{CubeLattice, Down, HydroGraph, RiverGraph};
+use crate::worldgen::generate::{Field, RegionGrid, RegionSpec};
+use crate::worldgen::grid::encode_river;
+use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
+
+fn indus_boat() -> &'static Vessel {
+    shipped_vessels()
+        .iter()
+        .find(|v| v.id == "harappan-river-boat")
+        .expect("the Harappan river boat")
+}
+
+const HULL: Hull = Hull {
+    length_m: 12.0,
+    beam_m: 3.0,
+    draft_m: 0.5,
+};
+
+/// The discharge (m³/s) whose channel is `w` wide.
+fn q_for_width(w: f64) -> f32 {
+    (w / WIDTH_COEFF).powf(1.0 / WIDTH_EXP) as f32
+}
+
+/// The discharge (m³/s) whose channel is `d` deep.
+fn q_for_depth(d: f64) -> f32 {
+    (d / DEPTH_COEFF).powf(1.0 / DEPTH_EXP) as f32
+}
+
+#[test]
+fn the_shipped_table_holds_the_cited_indus_boat() {
+    let v = indus_boat();
+    assert_eq!(v.culture, "Harappan");
+    assert_eq!(v.hull, HULL);
+    assert!(v.citations.len() >= 2, "{:?}", v.citations);
+    assert!(v.citations.iter().any(|c| c.contains("Mohenjo-daro")));
+    assert!(v.citations.iter().any(|c| c.contains("Lothal")));
+    let Water::River { river, to, .. } = &v.water;
+    assert_eq!(river, "Indus");
+    assert_eq!(*to, None, "the reach runs to the mouth");
+    // 2600 to 1900 BCE, both ends included: the 2260 BCE slice stop has boats, 2610 BCE (before
+    // the Mature Harappan) and 1340 BCE (after the collapse) have none.
+    assert!(v.in_era(bce_age(2600.0)) && v.in_era(bce_age(1900.0)));
+    assert!(v.in_era(bce_age(2260.0)));
+    assert!(!v.in_era(bce_age(2610.0)));
+    assert!(!v.in_era(bce_age(1340.0)));
+}
+
+#[test]
+fn a_vessel_table_refuses_bad_entries() {
+    let entry = |patch: &dyn Fn(&mut serde_json::Value)| {
+        let mut v: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/culture/maritime.json")).unwrap();
+        patch(&mut v["vessels"][0]);
+        vessels_from_json(&v.to_string())
+    };
+    assert!(entry(&|_| {}).is_ok());
+    let refused = |patch: &dyn Fn(&mut serde_json::Value), why: &str| {
+        assert_eq!(
+            entry(patch),
+            Err(VesselsError::Vessel(
+                "harappan-river-boat".into(),
+                match why {
+                    "no citation" => "no citation",
+                    "era" => "an era ending before it starts",
+                    "beam" => "hull beam",
+                    "range" => "coordinates out of range",
+                    "kind" => "water kind",
+                    _ => unreachable!(),
+                }
+            ))
+        );
+    };
+    refused(&|v| v["citations"] = serde_json::json!([]), "no citation");
+    refused(
+        &|v| v["citations"] = serde_json::json!(["  "]),
+        "no citation",
+    );
+    refused(&|v| v["era_bce"] = serde_json::json!([1900, 2600]), "era");
+    refused(&|v| v["hull"]["beam_m"] = serde_json::json!(0.0), "beam");
+    refused(
+        &|v| v["water"]["from"] = serde_json::json!([95.0, 68.0]),
+        "range",
+    );
+    refused(&|v| v["water"]["kind"] = serde_json::json!("ocean"), "kind");
+    assert!(matches!(
+        vessels_from_json("{}"),
+        Err(VesselsError::Malformed(_))
+    ));
+}
+
+#[test]
+fn traffic_scales_with_the_route_and_is_never_zero() {
+    let v = indus_boat();
+    assert_eq!(v.count_on(0.0), 1);
+    assert_eq!(v.count_on(100_000.0), v.traffic_per_100km.round() as u32);
+    assert_eq!(
+        v.count_on(300_000.0),
+        (3.0 * v.traffic_per_100km).round() as u32
+    );
+}
+
+/// A wide, deep channel's node.
+fn wide(node: u32) -> ChainNode {
+    ChainNode {
+        node,
+        discharge_m3s: 2_000.0,
+        ice: false,
+    }
+}
+
+/// Nodes `0, 1, 2, …` on a line are neighbours when consecutive.
+fn line(a: u32, b: u32) -> bool {
+    a.abs_diff(b) == 1
+}
+
+#[test]
+fn routes_follow_connected_water() {
+    let chain: Vec<ChainNode> = (0..6).map(wide).collect();
+    assert_eq!(validate_chain(&chain, line, &HULL), Ok(()));
+    // A gap: node 3 skipped.
+    let gap: Vec<ChainNode> = [0, 1, 2, 4, 5].into_iter().map(wide).collect();
+    assert_eq!(
+        validate_chain(&gap, line, &HULL),
+        Err(RouteError::Gap { from: 2, to: 4 })
+    );
+    // An ice node.
+    let mut ice = chain.clone();
+    ice[4].ice = true;
+    assert_eq!(
+        validate_chain(&ice, line, &HULL),
+        Err(RouteError::Ice { node: 4 })
+    );
+    // Too short to sail.
+    assert_eq!(
+        validate_chain(&chain[..1], line, &HULL),
+        Err(RouteError::Empty)
+    );
+}
+
+#[test]
+fn narrow_or_shallow_reaches_are_rejected() {
+    // Width: three beams. A shallow-draft hull, so only the width decides.
+    let raft = Hull {
+        draft_m: 0.05,
+        ..HULL
+    };
+    let q_w = q_for_width(3.0 * raft.beam_m);
+    let with = |q: f32, at: usize| {
+        let mut chain: Vec<ChainNode> = (0..5).map(wide).collect();
+        chain[at].discharge_m3s = q;
+        chain
+    };
+    assert_eq!(validate_chain(&with(q_w * 1.01, 2), line, &raft), Ok(()));
+    assert!(matches!(
+        validate_chain(&with(q_w * 0.99, 2), line, &raft),
+        Err(RouteError::Narrow { node: 2, width_m }) if width_m < 9.0
+    ));
+    // Depth: the draft plus 0.3 m. A narrow hull, so only the depth decides.
+    let canoe = Hull {
+        beam_m: 0.5,
+        ..HULL
+    };
+    let q_d = q_for_depth(canoe.draft_m + 0.3);
+    assert_eq!(validate_chain(&with(q_d * 1.01, 3), line, &canoe), Ok(()));
+    assert!(matches!(
+        validate_chain(&with(q_d * 0.99, 3), line, &canoe),
+        Err(RouteError::Shallow { node: 3, depth_m }) if depth_m < 0.8
+    ));
+    // The first fault downstream is the one reported.
+    let mut both = with(q_w * 0.5, 1);
+    both[3].ice = true;
+    assert!(matches!(
+        validate_chain(&both, line, &HULL),
+        Err(RouteError::Narrow { node: 1, .. })
+    ));
+}
+
+/// The production lattice.
+fn lattice() -> CubeLattice {
+    CubeLattice { n: HYDRO_RECENT_N }
+}
+
+/// A river of `len` lattice nodes running south from the node at `(lat, lon)`, each step a
+/// lattice neighbour, carrying `q` (m³/s) and ending as `end` says at the node past its last.
+/// Returns the graph and the chain's lattice nodes (its end node last).
+fn river(lat: f64, lon: f64, len: usize, q: f32, end: fn(u32) -> Down) -> (RiverGraph, Vec<u32>) {
+    let l = lattice();
+    let mut chain = vec![l.nearest(geo_to_render(latlon_to_geo(lat, lon)))];
+    for _ in 0..len {
+        let here = *chain.last().unwrap();
+        // The neighbour farthest south.
+        let next = l
+            .neighbours(here)
+            .into_iter()
+            .flatten()
+            .min_by(|a, b| {
+                let lat = |n: u32| crate::worldgen::testkit::latlon(l.dir(n)).0;
+                lat(*a).total_cmp(&lat(*b))
+            })
+            .unwrap();
+        chain.push(next);
+    }
+    let rivers: Vec<u32> = {
+        let mut r = chain[..len].to_vec();
+        r.sort_unstable();
+        r
+    };
+    let c = chain.clone();
+    let graph = RiverGraph::build(
+        &l,
+        rivers,
+        move |v| {
+            let k = c.iter().position(|&n| n == v).unwrap();
+            if k + 1 < len {
+                Down::River(c[k + 1])
+            } else {
+                end(c[k + 1])
+            }
+        },
+        |_| (q, 1e5, 10.0),
+        &[],
+    );
+    (graph, chain)
+}
+
+/// A reach from `(lat, lon)` to the mouth.
+fn to_mouth(lat: f64, lon: f64) -> Water {
+    Water::River {
+        river: "Test".into(),
+        from: latlon_to_geo(lat, lon),
+        to: None,
+    }
+}
+
+#[test]
+fn indus_delta_arms_reach_the_sea() {
+    // The Indus's delta stays one arm (ruling R5: no source gives the creeks' shares), so a
+    // route down it is the main channel to the ocean node it enters.
+    let (graph, chain) = river(27.7, 68.87, 40, 1_500.0, Down::Ocean);
+    let route = river_route(&lattice(), &graph, &to_mouth(27.7, 68.87), &HULL).unwrap();
+    assert!(route.ends_at_sea);
+    assert_eq!(route.points().len(), chain.len());
+    let l = lattice();
+    assert!(
+        route
+            .points()
+            .last()
+            .unwrap()
+            .distance(l.dir(*chain.last().unwrap()).0.normalize())
+            < 1e-12
+    );
+    // 40 lattice steps of 10 to 16 km (some diagonal).
+    assert!(
+        (300_000.0..800_000.0).contains(&route.length_m()),
+        "{}",
+        route.length_m()
+    );
+    // A river that ends in a closed basin or on the ice never reaches the sea.
+    let (sink, _) = river(27.7, 68.87, 40, 1_500.0, Down::Sink);
+    assert_eq!(
+        river_route(&l, &sink, &to_mouth(27.7, 68.87), &HULL),
+        Err(RouteError::NotToSea)
+    );
+    let (ice, chain) = river(27.7, 68.87, 40, 1_500.0, Down::Ice);
+    assert_eq!(
+        river_route(&l, &ice, &to_mouth(27.7, 68.87), &HULL),
+        Err(RouteError::Ice {
+            node: *chain.last().unwrap()
+        })
+    );
+}
+
+#[test]
+fn a_reach_with_a_downstream_end_stops_there() {
+    let (graph, chain) = river(27.7, 68.87, 40, 1_500.0, Down::Ocean);
+    let l = latlon_of(chain[20]);
+    let reach = Water::River {
+        river: "Test".into(),
+        from: latlon_to_geo(27.7, 68.87),
+        to: Some(latlon_to_geo(l.0, l.1 + 0.05)),
+    };
+    let route = river_route(&lattice(), &graph, &reach, &HULL).unwrap();
+    assert!(!route.ends_at_sea);
+    assert_eq!(route.points().len(), 21);
+    // An end the river never comes near.
+    let far = Water::River {
+        river: "Test".into(),
+        from: latlon_to_geo(27.7, 68.87),
+        to: Some(latlon_to_geo(26.0, 72.0)),
+    };
+    assert!(matches!(
+        river_route(&lattice(), &graph, &far, &HULL),
+        Err(RouteError::MissedEnd { .. })
+    ));
+}
+
+fn latlon_of(node: u32) -> (f64, f64) {
+    crate::worldgen::testkit::latlon(lattice().dir(node))
+}
+
+#[test]
+fn no_boats_outside_the_era_range_or_on_a_dry_reach() {
+    let v = indus_boat();
+    // Outside the era range.
+    for bce in [3000.0, 2601.0, 1899.0, 1340.0, 0.0] {
+        assert!(!v.in_era(bce_age(bce)), "{bce} BCE");
+    }
+    // A dry reach: no river near the upstream end.
+    let (graph, _) = river(27.7, 68.87, 40, 1_500.0, Down::Ocean);
+    assert_eq!(
+        river_route(&lattice(), &graph, &to_mouth(20.0, 60.0), &v.hull),
+        Err(RouteError::NoRiver)
+    );
+    // A reach too small for the hull.
+    let (trickle, _) = river(27.7, 68.87, 40, 2.0, Down::Ocean);
+    assert!(matches!(
+        river_route(&lattice(), &trickle, &to_mouth(27.7, 68.87), &v.hull),
+        Err(RouteError::Narrow { .. })
+    ));
+    // The route starts at the largest river near the upstream end, not a tributary.
+    let (main, chain) = river(27.7, 68.87, 40, 1_500.0, Down::Ocean);
+    let route = river_route(&lattice(), &main, &to_mouth(27.75, 68.9), &v.hull).unwrap();
+    assert!(
+        route.points()[0].distance(lattice().dir(chain[0]).0.normalize()) < 1e-12
+            || route.points().len() < chain.len()
+    );
+}
+
+#[test]
+fn pose_is_a_function_of_route_and_clock() {
+    let length = 250_000.0;
+    let v = 1.5;
+    let phase = phase_m("harappan-river-boat", 3, length);
+    assert!((0.0..2.0 * length).contains(&phase));
+    // The same route, slot and clock give the same place, however the clock got there: a
+    // vessel left at t = 100 s and found again at t = 3,700 s is where the clock says.
+    let at = |t: f64| travel(length, phase, t, v);
+    let left = at(100.0);
+    let back = at(3_700.0);
+    assert_eq!(back, travel(length, phase, 3_700.0, v));
+    let moved = (back.along_m - left.along_m).abs();
+    assert!(moved <= 3_600.0 * v + 1e-6, "{moved}");
+    // Down the river for half the cycle, then back up.
+    let start = travel(length, 0.0, 0.0, v);
+    assert_eq!(start.along_m, 0.0);
+    assert!(start.downstream);
+    let down = travel(length, 0.0, length / v * 0.5, v);
+    assert!((down.along_m - length * 0.5).abs() < 1e-6 && down.downstream);
+    let up = travel(length, 0.0, length / v * 1.5, v);
+    assert!((up.along_m - length * 0.5).abs() < 1e-6 && !up.downstream);
+    // A full cycle returns.
+    let cycle = travel(length, phase, 2.0 * length / v + 100.0, v);
+    let same = travel(length, phase, 100.0, v);
+    assert!((cycle.along_m - same.along_m).abs() < 1e-6);
+    // Slots differ.
+    assert_ne!(
+        slot_seed("harappan-river-boat", 0),
+        slot_seed("harappan-river-boat", 1)
+    );
+    assert_ne!(phase_m("a", 0, length), phase_m("a", 1, length));
+    // The hull's motion depends on the clock and the slot alone, and stays small.
+    let s = sway(12.5, slot_seed("harappan-river-boat", 2));
+    assert_eq!(s, sway(12.5, slot_seed("harappan-river-boat", 2)));
+    assert!(s.heave_m.abs() <= motion::HEAVE_M && s.roll.abs() <= motion::ROLL_RAD);
+}
+
+#[test]
+fn a_route_measures_along_its_points() {
+    let a = geo_to_render(latlon_to_geo(27.0, 68.0)).0;
+    let b = geo_to_render(latlon_to_geo(26.0, 68.0)).0;
+    let route = Route::new(vec![a, b], true);
+    // One degree of latitude.
+    assert!(
+        (route.length_m() - 111_195.0).abs() < 200.0,
+        "{}",
+        route.length_m()
+    );
+    assert!(route.point_at(-5.0).distance(a.normalize()) < 1e-12);
+    assert!(route.point_at(1e9).distance(b.normalize()) < 1e-12);
+    let mid = crate::worldgen::testkit::latlon(crate::geo::RenderDir(
+        route.point_at(route.length_m() / 2.0),
+    ));
+    assert!((mid.0 - 26.5).abs() < 1e-3, "{mid:?}");
+}
+
+/// The test channel's centreline: `z = A sin(2πx / λ)` (region-local m).
+const MEANDER_A_M: f64 = 3_000.0;
+const MEANDER_L_M: f64 = 25_000.0;
+
+fn centreline_z(x: f64) -> f64 {
+    MEANDER_A_M * (std::f64::consts::TAU * x / MEANDER_L_M).sin()
+}
+
+fn centreline_slope(x: f64) -> f64 {
+    MEANDER_A_M * std::f64::consts::TAU / MEANDER_L_M
+        * (std::f64::consts::TAU * x / MEANDER_L_M).cos()
+}
+
+/// A region at Mohenjo-daro whose plain stands 20 m up, crossed west to east by a meandering
+/// river `2 × half_width_m` wide whose water stands at 10 m, running from x = −100 km to the sea
+/// (standing water at 0 m) east of x = 100 km. River texels carry the channel's ribbon and
+/// signed offset as the generator writes them (the offset positive on the left bank looking
+/// downstream, here north, −z), out to two texels past the banks.
+fn meander_grid(half_width_m: f64) -> RegionGrid {
+    let spec = RegionSpec::new(
+        geo_to_render(latlon_to_geo(27.33, 68.14)),
+        bce_age(2260.0),
+        1,
+    );
+    let mut inner = Field::dry(
+        spec.inner_res,
+        REGION_SIZE_M,
+        vec![20.0; (spec.inner_res * spec.inner_res) as usize],
+        vec![[0; 4]; (spec.inner_res * spec.inner_res) as usize],
+    );
+    let band = half_width_m + 2.0 * inner.spacing_m();
+    let res = inner.res();
+    for row in 0..res {
+        for col in 0..res {
+            let (x, z) = inner.local_of(row, col);
+            let i = (row * res + col) as usize;
+            if x > 100_000.0 {
+                inner.elevation_m_mut()[i] = -5.0;
+                inner.water_level_m_mut()[i] = 0.0;
+                continue;
+            }
+            if x < -100_000.0 {
+                continue;
+            }
+            let cos = 1.0 / (1.0 + centreline_slope(x).powi(2)).sqrt();
+            let offset = (centreline_z(x) - z) * cos;
+            if offset.abs() <= band {
+                inner.elevation_m_mut()[i] = 7.0;
+                inner.water_level_m_mut()[i] = 10.0;
+                inner.river_mut()[i] = encode_river(
+                    (half_width_m - offset.abs()) as f32,
+                    0.0,
+                    0.0,
+                    offset as f32,
+                );
+            }
+        }
+    }
+    let apron_n = (spec.apron_res * spec.apron_res) as usize;
+    let apron = Field::dry(
+        spec.apron_res,
+        APRON_SIZE_M,
+        vec![20.0; apron_n],
+        vec![[0; 4]; apron_n],
+    );
+    let mut grid = RegionGrid {
+        spec,
+        inner,
+        apron,
+        boulders: Vec::new(),
+    };
+    // As the shown grid: flow freed, geometry kept.
+    grid.inner.free_rivers();
+    grid.apron.free_rivers();
+    grid
+}
+
+/// The continental route's chords across the test region: lattice-like steps of 10 km along
+/// z = 0 from x = −100 km to the sea.
+fn chords() -> Vec<DVec2> {
+    (0..=22)
+        .map(|k| DVec2::new(-100_000.0 + 10_000.0 * f64::from(k), 0.0))
+        .collect()
+}
+
+fn inside(p: DVec2) -> bool {
+    p.x.abs().max(p.y.abs()) < REGION_SIZE_M / 2.0 - 2_000.0
+}
+
+#[test]
+fn boats_stay_on_drawn_water() {
+    let grid = meander_grid(60.0);
+    let hull = indus_boat().hull;
+    let path =
+        trace(|p| drawn_water_at(&grid, p), &chords(), inside, hull.beam_m).expect("a drawn path");
+    // It follows the river from its start to the sea: 200 km of chord, longer for the meanders.
+    let (first, last) = (path.points()[0], *path.points().last().unwrap());
+    assert!(first.x < -99_000.0, "{first:?}");
+    assert!(last.x > 99_000.0, "{last:?}");
+    assert!(path.length_m() > 200_000.0, "{}", path.length_m());
+    // Every hull position along it, either way: all four corners over the drawn river and at
+    // least half a beam inside its banks.
+    let mut s = 0.0;
+    while s <= path.length_m() {
+        let (p, ahead) = path.at(s);
+        let across = ahead.perp();
+        for (u, w) in [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)] {
+            let corner = p + ahead * (u * hull.length_m / 2.0) + across * (w * hull.beam_m / 2.0);
+            match drawn_water_at(&grid, corner) {
+                DrawnWater::River { ribbon_m } => assert!(
+                    f64::from(ribbon_m) >= hull.beam_m / 2.0,
+                    "at {s} m, a corner {ribbon_m} m inside the bank"
+                ),
+                // The last hull lengths may reach the sea.
+                DrawnWater::Standing if s > path.length_m() - hull.length_m => {}
+                other => panic!("at {s} m, a corner over {other:?}"),
+            }
+        }
+        // On the centreline (up to the mouth).
+        let off = (p.y - centreline_z(p.x)).abs();
+        assert!(
+            p.x > 99_000.0 || off < 15.0,
+            "at {s} m ({p:?}), {off} m off the centreline"
+        );
+        s += 25.0;
+    }
+}
+
+#[test]
+fn a_channel_narrower_than_the_hull_needs_draws_no_path() {
+    // Half-width 2 m: a 3 m beam needs 3 m either side of the path.
+    let grid = meander_grid(2.0);
+    assert_eq!(
+        trace(|p| drawn_water_at(&grid, p), &chords(), inside, 3.0),
+        None
+    );
+    // No river near the route.
+    let dry = meander_grid(60.0);
+    let far: Vec<DVec2> = chords()
+        .iter()
+        .map(|p| *p + DVec2::new(0.0, 60_000.0))
+        .collect();
+    assert_eq!(trace(|p| drawn_water_at(&dry, p), &far, inside, 3.0), None);
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(256))]
+
+    /// The distance along stays in [0, length] and moves no faster than the vessel does.
+    #[test]
+    fn travel_stays_on_the_route_and_is_continuous(
+        length in 1.0f64..1e6,
+        phase_share in 0.0f64..1.0,
+        t in 0.0f64..1e7,
+        dt in 0.0f64..100.0,
+        v in 0.1f64..5.0,
+    ) {
+        let phase = phase_share * 2.0 * length;
+        let a = travel(length, phase, t, v);
+        let b = travel(length, phase, t + dt, v);
+        prop_assert!((0.0..=length).contains(&a.along_m));
+        prop_assert!((0.0..=length).contains(&b.along_m));
+        // f64 rounding of `phase + t·v` at 1e7 s.
+        let slack = 1e-6 * (phase + (t + dt) * v).max(1.0);
+        prop_assert!((b.along_m - a.along_m).abs() <= dt * v + slack);
+    }
+
+    /// The hull's motion is continuous in time and within its bounds.
+    #[test]
+    fn sway_is_bounded_and_continuous(seed in any::<u64>(), t in 0.0f64..1e6) {
+        let a = sway(t, seed);
+        let b = sway(t + 0.01, seed);
+        prop_assert!(a.heave_m.abs() <= motion::HEAVE_M + 1e-12);
+        prop_assert!(a.roll.abs() <= motion::ROLL_RAD + 1e-12);
+        prop_assert!(a.pitch.abs() <= motion::PITCH_RAD + 1e-12);
+        prop_assert!(a.sail.abs() <= motion::SAIL_SWAY_RAD + 1e-12);
+        prop_assert!((a.heave_m - b.heave_m).abs() < 0.01);
+        prop_assert!((a.roll - b.roll).abs() < 0.01);
+    }
+
+    /// A route's point at any distance lies between its ends' points on the chord.
+    #[test]
+    fn route_points_stay_on_the_route(s in -1e5f64..1e6) {
+        let pts = [(27.0, 68.0), (26.5, 68.2), (26.0, 68.1)]
+            .map(|(a, b)| geo_to_render(latlon_to_geo(a, b)).0)
+            .to_vec();
+        let route = Route::new(pts.clone(), false);
+        let p = route.point_at(s);
+        prop_assert!((p.length() - 1.0).abs() < 1e-12);
+        let near = pts.windows(2).any(|w| {
+            let (a, b) = (w[0].normalize(), w[1].normalize());
+            routes::arc_m(a, p) + routes::arc_m(p, b) <= routes::arc_m(a, b) + 1e-3
+        });
+        prop_assert!(near);
+        let _ = DVec3::ZERO;
+    }
+}
