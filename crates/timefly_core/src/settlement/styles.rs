@@ -28,6 +28,10 @@
 //! - **Wards:** the walled ward (fang/li) cities, square to the compass with the palace to the
 //!   north (Erlitou's walled palace, Zhou ritual plans, Han and Tang Chang'an), with Gyeongju
 //!   and Angkor Thom laid the same way.
+//! - **Plaza:** the Mesoamerican centres, a plaza with a temple pyramid and house lots round it
+//!   (La Venta, Monte Albán, Tikal, Teotihuacan, Tula); the Andean platform mounds and sunken
+//!   plazas from Caral to Chavín, Moche, Tiwanaku and Chan Chan; the Adena, Hopewell and
+//!   Mississippian mounds round a plaza (Cahokia), and the Hohokam platform mounds.
 
 use super::Style;
 use crate::culture::{Chronology, Regions, culture_at};
@@ -129,6 +133,25 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Song", Style::Wards),
     ("Three Kingdoms of Korea", Style::Wards),
     ("Khmer Empire", Style::Wards),
+    ("Caral", Style::Plaza),
+    ("Olmecs", Style::Plaza),
+    ("Mayans", Style::Plaza),
+    ("Zapotecs", Style::Plaza),
+    ("Chavín", Style::Plaza),
+    ("Paracas", Style::Plaza),
+    ("Nazca", Style::Plaza),
+    ("Moche", Style::Plaza),
+    ("Teotihuacáns", Style::Plaza),
+    ("Wari", Style::Plaza),
+    ("Tiwanaku", Style::Plaza),
+    ("Sicán", Style::Plaza),
+    ("Manteños Guancavilcas", Style::Plaza),
+    ("Chimú", Style::Plaza),
+    ("Toltecs", Style::Plaza),
+    ("Adena", Style::Plaza),
+    ("Hopewell", Style::Plaza),
+    ("Hohokam", Style::Plaza),
+    ("Mississippian", Style::Plaza),
 ];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).

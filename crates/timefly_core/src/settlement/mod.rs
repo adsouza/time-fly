@@ -158,6 +158,9 @@ pub enum Style {
     /// Large square wards on broad streets laid square to the compass, the palace just north
     /// of the centre (the Chinese capitals and those that followed them; walls not drawn).
     Wards,
+    /// House lots with yards round an open plaza, a stepped pyramid or platform mound on its
+    /// north side (Mesoamerica, the Andes, the Mississippian towns).
+    Plaza,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

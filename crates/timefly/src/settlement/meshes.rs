@@ -22,12 +22,17 @@
 //!   same doorway and windows.
 //! - **Shelter** ([`FORM_SHELTER`]): low walls under a gabled roof of reed or thatch, a low
 //!   doorway and no windows.
+//! - **Stepped platform** ([`FORM_STEPPED`]): [`STEPS`] solid tiers, each smaller than the
+//!   one below, flat terraces between and a flat top: the ziggurats and temple platforms of
+//!   the tell towns, the Mesoamerican and Andean pyramids, the platform mounds. Blank walls.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
-use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+use timefly_core::settlement::layout::{
+    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED,
+};
 use timefly_core::settlement::{Building, FormId};
 
 /// What a wall face has painted on it (`COLOR.b × 255`; `settlement.wesl`'s openings), drawn
@@ -57,7 +62,7 @@ pub enum Part {
 }
 
 /// The forms with meshes, in mesh order ([`form_index`]).
-pub const FORMS: [FormId; 3] = [FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER];
+pub const FORMS: [FormId; 4] = [FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED];
 
 /// The most triangles a form's mesh may have.
 pub const MAX_FORM_TRIANGLES: usize = 160;
@@ -69,6 +74,10 @@ const PARAPET_HEIGHT: f32 = 0.12;
 const PARAPET_THICK: f32 = 0.06;
 /// A shelter's eaves, as a share of its height.
 const SHELTER_EAVES: f32 = 0.5;
+/// A stepped platform's tiers, and how far each steps in from the one below on every side
+/// (share of the footprint's side).
+pub const STEPS: usize = 4;
+const STEP_INSET: f32 = 0.09;
 
 /// The index in [`FORMS`] of `form`, or the house for an unknown form.
 pub fn form_index(form: FormId) -> usize {
@@ -438,9 +447,70 @@ fn shelter() -> Mesh {
     b.mesh()
 }
 
+/// The stepped platform, one closed solid: each tier's walls, the terrace round the next tier
+/// (the roof part), the top and the floor.
+fn stepped() -> Mesh {
+    let mut b = Builder::default();
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    let half = |k: usize| 0.5 - STEP_INSET * k as f32;
+    let rise = 1.0 / STEPS as f32;
+    for k in 0..STEPS {
+        let (h, y0, y1) = (half(k), k as f32 * rise, (k + 1) as f32 * rise);
+        b.polygon(
+            &[v(h, y0, h), v(h, y0, -h), v(h, y1, -h), v(h, y1, h)],
+            Part::Wall,
+            false,
+        );
+        b.polygon(
+            &[v(-h, y0, -h), v(-h, y0, h), v(-h, y1, h), v(-h, y1, -h)],
+            Part::Wall,
+            false,
+        );
+        b.polygon(
+            &[v(-h, y0, h), v(h, y0, h), v(h, y1, h), v(-h, y1, h)],
+            Part::Wall,
+            false,
+        );
+        b.polygon(
+            &[v(h, y0, -h), v(-h, y0, -h), v(-h, y1, -h), v(h, y1, -h)],
+            Part::Wall,
+            false,
+        );
+        if k + 1 < STEPS {
+            // The terrace: four quads round the next tier's foot.
+            let (o, i, y) = (h, half(k + 1), y1);
+            for q in [
+                [v(-o, y, -o), v(-o, y, o), v(-i, y, i), v(-i, y, -i)],
+                [v(-o, y, o), v(o, y, o), v(i, y, i), v(-i, y, i)],
+                [v(o, y, o), v(o, y, -o), v(i, y, -i), v(i, y, i)],
+                [v(o, y, -o), v(-o, y, -o), v(-i, y, -i), v(i, y, -i)],
+            ] {
+                b.polygon(&q, Part::Roof, false);
+            }
+        }
+    }
+    let t = half(STEPS - 1);
+    b.polygon(
+        &[v(-t, 1.0, -t), v(-t, 1.0, t), v(t, 1.0, t), v(t, 1.0, -t)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[
+            v(-0.5, 0.0, -0.5),
+            v(0.5, 0.0, -0.5),
+            v(0.5, 0.0, 0.5),
+            v(-0.5, 0.0, 0.5),
+        ],
+        Part::Wall,
+        false,
+    );
+    b.mesh()
+}
+
 /// Every form's mesh, in [`FORMS`] order.
 pub fn form_meshes() -> Vec<Mesh> {
-    vec![courtyard_house(), house(), shelter()]
+    vec![courtyard_house(), house(), shelter(), stepped()]
 }
 
 /// The block and far tiers' box: the unit footprint up to 1, every face the roof part, flagged
@@ -668,6 +738,7 @@ mod tests {
             Vec2::new(2.0, 3.0)
         );
         assert_eq!(form_index(FORM_SHELTER), 2);
+        assert_eq!(form_index(FORM_STEPPED), 3);
         assert_eq!(form_index(FormId(99)), 1);
     }
 }

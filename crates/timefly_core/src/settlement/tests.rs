@@ -428,6 +428,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Hippodamian),
         Just(Style::Castrum),
         Just(Style::Wards),
+        Just(Style::Plaza),
     ]
 }
 
@@ -1963,6 +1964,7 @@ fn lattice_layouts_stay_within_the_max_radius() {
                 (most, Style::Hippodamian),
                 (most, Style::Castrum),
                 (most, Style::Wards),
+                (most, Style::Plaza),
             ] {
                 let site = Site {
                     setting,
@@ -2248,6 +2250,9 @@ fn cultures_pick_their_styles() {
     assert_eq!(at(41.9, 12.5, -100.0), Style::Castrum);
     // Chang'an, 700 CE.
     assert_eq!(at(34.27, 108.94, -700.0), Style::Wards);
+    // Tikal, 700 CE, and Cahokia, 1100 CE.
+    assert_eq!(at(17.22, -89.62, -700.0), Style::Plaza);
+    assert_eq!(at(38.66, -90.06, -1100.0), Style::Plaza);
 }
 
 /// A town of a style with a landmark gives it the place of one house: the largest building,
@@ -2259,6 +2264,7 @@ fn towns_hold_their_landmark() {
         (Style::Hippodamian, 9.0),
         (Style::Castrum, 9.0),
         (Style::Wards, 9.0),
+        (Style::Plaza, 20.0),
     ] {
         for seed in 0..12 {
             let l = layout(&Site {
@@ -2273,7 +2279,7 @@ fn towns_hold_their_landmark() {
                 l.buildings[1..].iter().all(|b| area(b) < area(&first)),
                 "{style:?} {seed}"
             );
-            if style == Style::Wards {
+            if matches!(style, Style::Wards | Style::Plaza) {
                 assert!(first.footprint.centre[1] < -10.0, "{:?}", first.footprint);
             }
         }
@@ -2411,6 +2417,38 @@ fn ring_villages_keep_an_open_centre() {
             let out = [f.centre[0], f.centre[1]];
             let cos = (along[0] * out[0] + along[1] * out[1]) / out[0].hypot(out[1]);
             assert!(cos.abs() > 0.999, "{f:?}");
+        }
+    }
+}
+
+/// A plaza town leaves its centre open: no building stands within the plaza block, the pyramid
+/// faces it from the north, and a larger town closes its sides with lower platforms.
+#[test]
+fn plaza_towns_keep_their_plaza_open() {
+    for (tier, n, marks) in [(Tier::Village, 40u32, 1), (Tier::Town, 200, 3)] {
+        for seed in 0..10 {
+            let l = layout(&Site {
+                style: Style::Plaza,
+                ..a_site(tier, seed, n, false)
+            });
+            assert_eq!(l.buildings.len(), n as usize);
+            let stepped: Vec<_> = l
+                .buildings
+                .iter()
+                .filter(|b| b.form == super::layout::FORM_STEPPED)
+                .collect();
+            assert_eq!(stepped.len(), marks, "{tier:?} {seed}");
+            assert!(stepped[0].footprint.centre[1] < 0.0);
+            // Nothing within 8 m of the plaza's centre (the block's centre, near the origin).
+            let plaza = [stepped[0].footprint.centre[0], 10.0];
+            for b in &l.buildings {
+                let c = b.footprint.centre;
+                assert!(
+                    (c[0] - plaza[0]).hypot(c[1] - plaza[1]) > 8.0,
+                    "{tier:?} {seed}: {:?}",
+                    b.footprint
+                );
+            }
         }
     }
 }

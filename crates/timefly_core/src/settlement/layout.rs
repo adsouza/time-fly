@@ -19,7 +19,9 @@
 //!   open, a large temple in the central block. The planned towns hold their grid near the
 //!   cardinal directions whatever the ground: long Greek blocks round an agora, square Roman
 //!   blocks round a forum, and Chinese wards on broad streets with a palace compound in the
-//!   block north of the centre. A landmark takes the place of one house, only in a town of at
+//!   block north of the centre. Plaza towns (Mesoamerica, the Andes, the Mississippian towns)
+//!   leave the central block open with a stepped pyramid or mound north of it, lower
+//!   platforms on its sides in a larger town, among house lots with yards. A landmark takes the place of one house, only in a town of at
 //!   least `LANDMARK_MIN_BUILDINGS` buildings.
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
 //!   joined to the hearth by paths.
@@ -40,6 +42,9 @@ pub struct MaterialId(pub u16);
 pub const FORM_COURTYARD_HOUSE: FormId = FormId(0);
 pub const FORM_HOUSE: FormId = FormId(1);
 pub const FORM_SHELTER: FormId = FormId(2);
+/// A solid platform in shrinking tiers, flat on top: a ziggurat, a temple platform, a stepped
+/// pyramid or a platform mound.
+pub const FORM_STEPPED: FormId = FormId(3);
 pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
 pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
 pub const MATERIAL_REED: MaterialId = MaterialId(2);
@@ -117,6 +122,11 @@ pub(super) const STREAM_CAMP: u32 = 14;
 const STREAM_EMPTY: u32 = 15;
 const STREAM_BLOCK: u32 = 16;
 
+/// A plaza's pyramid's height (m), in a village and in a town, and the side platforms' height.
+const PLAZA_PYRAMID_M: [f32; 2] = [6.0, 20.0];
+const PLAZA_SIDE_M: f32 = 7.0;
+/// The fewest buildings a site needs before platforms close its plaza's sides.
+const PLAZA_SIDES_MIN_BUILDINGS: usize = 80;
 /// The fewest buildings a town needs before its central block holds a landmark.
 const LANDMARK_MIN_BUILDINGS: usize = 20;
 
@@ -186,6 +196,10 @@ enum Centre {
     Agora,
     /// A walled palace compound in the block north of the centre (a Chinese capital's).
     Palace,
+    /// An open plaza in the central block, a stepped pyramid or platform mound facing it from
+    /// the north, and in a larger town lower platforms on its east and west (Mesoamerica, the
+    /// Andes, the Mississippian towns).
+    Plaza,
 }
 
 /// A town grid's defaults, before a style's changes.
@@ -297,8 +311,149 @@ fn grid_for(site: &Site) -> Grid {
             cardinal: true,
             ..town_grid()
         },
+        // House lots with yards round a plaza and its pyramid or mound, loosely aligned.
+        Style::Plaza => {
+            let base = if town {
+                Grid {
+                    street_m: 4.0,
+                    ..town_grid()
+                }
+            } else {
+                village_grid()
+            };
+            Grid {
+                fill: [0.35, 0.55],
+                fill_v: [0.35, 0.55],
+                height_m: [3.0, 5.0],
+                form: FORM_HOUSE,
+                material: MATERIAL_MUD_BRICK,
+                centre: Centre::Plaza,
+                block_turn: 0.1,
+                empty_share: 0.12,
+                ..base
+            }
+        }
         _ if town => town_grid(),
         _ => village_grid(),
+    }
+}
+
+/// A building of a town's own in place of a block's houses: its centre and size in grid axes
+/// (metres), the lane line its door fronts, its form and height.
+struct Landmark {
+    u: f64,
+    v: f64,
+    w: f64,
+    d: f64,
+    line: i64,
+    form: FormId,
+    height_m: f32,
+}
+
+/// The landmarks of a grid site of `n` buildings with block pitches `pitch`, and the blocks
+/// that hold no houses (theirs, and a plaza's). None below [`LANDMARK_MIN_BUILDINGS`].
+fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>, Vec<(i64, i64)>) {
+    if g.centre == Centre::Houses || n < LANDMARK_MIN_BUILDINGS {
+        return (Vec::new(), Vec::new());
+    }
+    let [pu, pv] = g.plot_m;
+    let k = g.plots_per_block as f64;
+    // Block (bi, bj)'s centre; its lane lines are bj (low v side) and bj + 1 (high v side).
+    let centre = |bi: i64, bj: i64| {
+        [
+            bi as f64 * pitch[0] - pitch[0] / 2.0 + g.street_m + k * pu / 2.0,
+            bj as f64 * pitch[1] - pitch[1] / 2.0 + g.street_m + k * pv / 2.0,
+        ]
+    };
+    let block_v0 = |bj: i64| bj as f64 * pitch[1] - pitch[1] / 2.0 + g.street_m;
+    let town = matches!(tier, Tier::Town | Tier::MarketTown);
+    let at = |bi: i64, bj: i64, w: f64, d: f64, v: f64, line: i64, form, height_m| Landmark {
+        u: centre(bi, bj)[0],
+        v,
+        w,
+        d,
+        line,
+        form,
+        height_m,
+    };
+    let [_, c0] = centre(0, 0);
+    let [_, cn] = centre(0, -1);
+    match g.centre {
+        Centre::Houses => unreachable!(),
+        // The temple fills the central block, its door on the lane to the north (the spine).
+        Centre::Temple => (
+            vec![at(0, 0, 1.7 * pu, 1.7 * pv, c0, 0, FORM_STEPPED, 13.0)],
+            vec![(0, 0)],
+        ),
+        // The basilica along the forum's north side, the square open south of it.
+        Centre::Forum => (
+            vec![at(
+                0,
+                0,
+                1.8 * pu,
+                0.8 * pv,
+                block_v0(0) + 0.5 * pv,
+                0,
+                FORM_HOUSE,
+                9.0,
+            )],
+            vec![(0, 0)],
+        ),
+        // The stoa along the agora's north side.
+        Centre::Agora => (
+            vec![at(
+                0,
+                0,
+                1.9 * pu,
+                0.5 * pv,
+                block_v0(0) + 0.3 * pv,
+                0,
+                FORM_HOUSE,
+                9.0,
+            )],
+            vec![(0, 0)],
+        ),
+        // The palace compound north of the centre, its gate on the spine to the south.
+        Centre::Palace => (
+            vec![at(
+                0,
+                -1,
+                1.8 * pu,
+                1.8 * pv,
+                cn,
+                0,
+                FORM_COURTYARD_HOUSE,
+                9.0,
+            )],
+            vec![(0, -1)],
+        ),
+        // The pyramid north of the open plaza, facing it across the spine; in a larger town
+        // lower platforms close the plaza's east and west sides.
+        Centre::Plaza => {
+            let height = if town {
+                PLAZA_PYRAMID_M[1]
+            } else {
+                PLAZA_PYRAMID_M[0]
+            };
+            let mut marks = vec![at(0, -1, 1.7 * pu, 1.7 * pv, cn, 0, FORM_STEPPED, height)];
+            let mut open = vec![(0, -1), (0, 0)];
+            if n >= PLAZA_SIDES_MIN_BUILDINGS {
+                for bi in [-1, 1] {
+                    marks.push(at(
+                        bi,
+                        0,
+                        1.2 * pu,
+                        1.2 * pv,
+                        c0,
+                        0,
+                        FORM_STEPPED,
+                        PLAZA_SIDE_M,
+                    ));
+                    open.push((bi, 0));
+                }
+            }
+            (marks, open)
+        }
     }
 }
 
@@ -320,21 +475,14 @@ pub fn layout(site: &Site) -> Layout {
         (None, None) => (turn * g.max_yaw, site.setting.stretch.max(1.0)),
     };
     let n = site.buildings.max(1) as usize;
-    // A town's central block (or the one north of it), if it holds something of its own.
-    let landmark = (g.centre != Centre::Houses && n >= LANDMARK_MIN_BUILDINGS).then(|| {
-        if g.centre == Centre::Palace {
-            (0i64, -1i64)
-        } else {
-            (0, 0)
-        }
-    });
-    let houses = n - usize::from(landmark.is_some());
     let (s, c) = yaw.sin_cos();
     let rot = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
     let per_block = (g.plots_per_block * g.plots_per_block) as f64;
     let [pu, pv] = g.plot_m;
     let pitch_u = pu * g.plots_per_block as f64 + g.street_m;
     let pitch_v = pv * g.plots_per_block as f64 + g.street_m;
+    let (landmarks, open_blocks) = landmarks(&g, site.tier, n, [pitch_u, pitch_v]);
+    let houses = n - landmarks.len();
     // A rectangle of blocks, `stretch` times longer along u than v (in metres), with room to
     // spare for the ragged outline below.
     let need = n as f64 / per_block;
@@ -389,7 +537,7 @@ pub fn layout(site: &Site) -> Layout {
     // The block a plot belongs to, as a seed key.
     let block_key = |bi: i64, bj: i64| ((bi + 4096) as u64) << 16 | (bj + 4096) as u64;
     plots.retain(|&(_, bj, bi, pj, pi, _)| {
-        landmark != Some((bi, bj))
+        !open_blocks.contains(&(bi, bj))
             && unit(STREAM_EMPTY, 4 * block_key(bi, bj) + (2 * pj + pi) as u64) >= g.empty_share
     });
     plots.truncate(houses);
@@ -407,24 +555,10 @@ pub fn layout(site: &Site) -> Layout {
         let e = cross.entry(bi + pi as i64).or_insert([f64::MAX, f64::MIN]);
         *e = [e[0].min(v - half_pv), e[1].max(v + half_pv)];
     }
-    // The landmark fronts the lane on its block's south side (line bj + 1) in a palace, else
-    // the lane on its block's north side (line bj), which is the spine.
-    let landmark = landmark.map(|(bi, bj)| {
-        let (u0, v0) = (
-            bi as f64 * pitch_u - pitch_u / 2.0 + g.street_m,
-            bj as f64 * pitch_v - pitch_v / 2.0 + g.street_m,
-        );
-        let (w, d, cv, line) = match g.centre {
-            Centre::Temple => (1.7 * pu, 1.7 * pv, v0 + pv, bj),
-            Centre::Forum => (1.8 * pu, 0.8 * pv, v0 + 0.5 * pv, bj),
-            Centre::Agora => (1.9 * pu, 0.5 * pv, v0 + 0.3 * pv, bj),
-            _ => (1.8 * pu, 1.8 * pv, v0 + pv, bj + 1),
-        };
-        let cu = u0 + pu;
-        let e = lanes.entry(line).or_insert([f64::MAX, f64::MIN]);
-        *e = [e[0].min(cu - w / 2.0), e[1].max(cu + w / 2.0)];
-        (cu, cv, w, d, line)
-    });
+    for m in &landmarks {
+        let e = lanes.entry(m.line).or_insert([f64::MAX, f64::MIN]);
+        *e = [e[0].min(m.u - m.w / 2.0), e[1].max(m.u + m.w / 2.0)];
+    }
     // The spines: the cross street at u = 0 in a village (or in the gap between blocks where
     // the plots fill their blocks), the street lines nearest the centre in a town.
     let (spine_u, spine_v) = if g.rows_only && !g.cross_in_gap {
@@ -477,32 +611,28 @@ pub fn layout(site: &Site) -> Layout {
     }
     let identical = site.city;
     let mut extent: f64 = 0.0;
-    if let Some((cu, cv, w, d, line)) = landmark {
-        let (form, height) = match g.centre {
-            Centre::Temple => (FORM_HOUSE, 13.0),
-            Centre::Palace => (FORM_COURTYARD_HOUSE, 9.0),
-            _ => (FORM_HOUSE, 9.0),
-        };
+    for m in &landmarks {
         out.buildings.push(Building {
             footprint: OrientedRect {
-                centre: rot(cu, cv),
-                half: [w / 2.0, d / 2.0],
+                centre: rot(m.u, m.v),
+                half: [m.w / 2.0, m.d / 2.0],
                 yaw,
             },
-            height_m: height,
-            form,
+            height_m: m.height_m,
+            form: m.form,
             material: g.material,
         });
-        let (door, lane) = if line_v(line) < cv {
-            (cv - d / 2.0, line_v(line))
+        let lane = line_v(m.line);
+        let door = if lane < m.v {
+            m.v - m.d / 2.0
         } else {
-            (cv + d / 2.0, line_v(line))
+            m.v + m.d / 2.0
         };
         out.paths.push(Path {
-            points: vec![rot(cu, door), rot(cu, lane)],
+            points: vec![rot(m.u, door), rot(m.u, lane)],
             width_m: 1.5,
         });
-        extent = extent.max((cu.abs() + w / 2.0).max(cv.abs() + d / 2.0));
+        extent = extent.max((m.u.abs() + m.w / 2.0).max(m.v.abs() + m.d / 2.0));
     }
     for (k, &(_, bj, bi, pj, _, [u, v])) in plots.iter().enumerate() {
         let k = k as u64;
