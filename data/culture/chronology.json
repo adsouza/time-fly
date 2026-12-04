@@ -145,7 +145,10 @@
    "year": 48000,
    "game_age": 50025.0,
    "uncertain": false,
-   "polygon": "australia"
+   "polygon": "australia",
+   "end_year": 1788,
+   "end_convention": "ce",
+   "end_game_age": 238.0
   },
   {
    "id": "frangistan-modern-humans-arrive-bce43000",
@@ -342,7 +345,10 @@
    "year": 9670,
    "game_age": 11695.0,
    "uncertain": false,
-   "polygon": "maghreb"
+   "polygon": "maghreb",
+   "end_year": 670,
+   "end_convention": "ce",
+   "end_game_age": 1356.0
   },
   {
    "id": "mesopotamia-tell-qaramel-bce9670",
@@ -529,7 +535,10 @@
    "year": 8000,
    "game_age": 10025.0,
    "uncertain": false,
-   "polygon": "pacific-northwest"
+   "polygon": "pacific-northwest",
+   "end_year": 1785,
+   "end_convention": "ce",
+   "end_game_age": 241.0
   },
   {
    "id": "andes-las-vegas-bce8000",
@@ -1715,7 +1724,10 @@
    "year": 2000,
    "game_age": 4025.0,
    "uncertain": false,
-   "polygon": "pacific-northwest"
+   "polygon": "pacific-northwest",
+   "end_year": 1785,
+   "end_convention": "ce",
+   "end_game_age": 241.0
   },
   {
    "id": "china-erlitou-bce1900",
@@ -3122,7 +3134,7 @@
    "year": 250,
    "game_age": 2275.0,
    "uncertain": false,
-   "polygon": "sahel",
+   "polygon": "western-sahel",
    "end_year": 1400,
    "end_convention": "ce",
    "end_game_age": 626.0
@@ -3709,7 +3721,10 @@
    "year": 622,
    "game_age": 1404.0,
    "uncertain": false,
-   "polygon": "arabia"
+   "polygon": "arabia",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "persia-muslims-ce651",
@@ -3780,7 +3795,7 @@
    "year": 750,
    "game_age": 1276.0,
    "uncertain": false,
-   "polygon": "sahel",
+   "polygon": "western-sahel",
    "end_year": 1240,
    "end_convention": "ce",
    "end_game_age": 786.0

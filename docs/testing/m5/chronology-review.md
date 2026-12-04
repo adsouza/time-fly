@@ -15,7 +15,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 7 | 48,000 | 48,000 BCE | 50,025 | nilo-saharan | bow & arrow | Technology | nilo-saharan |  | large region |
 | 7 | 48,000 | 48,000 BCE | 50,025 | egypt | atlatl | Technology | egypt |  |  |
 | 7 | 48,000 | 48,000 BCE | 50,025 | levant | atlatl | Technology | levant |  |  |
-| 7 | 48,000 | 48,000 BCE | 50,025 | australia | first Australians | Civilization | australia |  | large region |
+| 7 | 48,000 | 48,000 BCE | 50,025 | australia | first Australians | Civilization | australia | until 1,788 CE | large region |
 | 8 | 43,000 | 43,000 BCE | 45,025 | frangistan | modern humans arrive | Event | frangistan |  | large region |
 | 9 | 40,000 | 40,000 BCE | 42,025 | australia | Lake Mungo burials | Event | australia |  | large region |
 | 10 | 38,000 | 38,000 BCE | 40,025 | frangistan | Neanderthals vanish | Event | frangistan |  | large region |
@@ -29,7 +29,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 17 | 12,000 | 12,000 BCE | 14,025 | frangistan | dogs | Technology | frangistan |  | large region |
 | 19 | 11,050 | 11,050 BCE | 13,075 | north-america | Clovis | Civilization | north-america | until 10,800 BCE | large region |
 | 20 | 10,800 | 10,800 BCE | 12,825 | north-america | Folsom | Civilization | north-america | until 10,200 BCE | large region |
-| 21 | 9670 | 9,670 BCE | 11,695 | maghreb | Berbers | Civilization | maghreb |  |  |
+| 21 | 9670 | 9,670 BCE | 11,695 | maghreb | Berbers | Civilization | maghreb | until 670 CE |  |
 | 21 | 9670 | 9,670 BCE | 11,695 | mesopotamia | Tell Qaramel | Civilization | mesopotamia | until 8,800 BCE |  |
 | 22 | 9400 | 9,400 BCE | 11,425 | west-africa | pottery | Technology | west-africa |  | large region |
 | 22 | 9400 | 9,400 BCE | 11,425 | anatolia | Göbekli Tepe | Civilization | anatolia | until 8,000 BCE |  |
@@ -42,7 +42,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 24 | 8500 | 8,500 BCE | 10,525 | north-america | Dalton | Civilization | north-america | until 7,900 BCE | large region |
 | 25 | 8000 | 8,000 BCE | 10,025 | west-africa | Kiffians | Civilization | west-africa | until 6,200 BCE | large region |
 | 25 | 8000 | 8,000 BCE | 10,025 | china | rice | Technology | china |  | large region |
-| 25 | 8000 | 8,000 BCE | 10,025 | north-america | Haida | Civilization | pacific-northwest |  |  |
+| 25 | 8000 | 8,000 BCE | 10,025 | north-america | Haida | Civilization | pacific-northwest | until 1,785 CE |  |
 | 25 | 8000 | 8,000 BCE | 10,025 | andes | Las Vegas | Civilization | andes |  |  |
 | 26 | 7570 | 7,570 BCE | 9,595 | anatolia | copper | Technology | anatolia |  |  |
 | 27 | 7000 | 7,000 BCE | 9,025 | nilo-saharan | cattle farming | Technology | nilo-saharan |  | large region |
@@ -126,7 +126,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 62 | 2052 | 2,052 BCE | 4,077 | egypt | Middle Kingdom | Civilization | egypt | until 1,650 BCE |  |
 | 63 | 2000 | 2,000 BCE | 4,025 | nilo-saharan | millet farming | Technology | nilo-saharan |  | large region |
 | 63 | 2000 | 2,000 BCE | 4,025 | mesopotamia | Elamites | Civilization | mesopotamia |  |  |
-| 63 | 2000 | 2,000 BCE | 4,025 | north-america | Makah | Civilization | pacific-northwest |  |  |
+| 63 | 2000 | 2,000 BCE | 4,025 | north-america | Makah | Civilization | pacific-northwest | until 1,785 CE |  |
 | 64 | 1900 | 1,900 BCE | 3,925 | china | Erlitou | Civilization | china | until 1,500 BCE | large region |
 | 65 | 1800 | 1,800 BCE | 3,825 | egypt | alphabet | Technology | egypt |  |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | india | collapse | End | indus-valley | ends Harappa (2,610 BCE) |  |
@@ -225,7 +225,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 118 | 322 | 322 BCE | 2,347 | frangistan | Macedonians | Admixture | frangistan |  | large region |
 | 119 | 312 | 312 BCE | 2,337 | arabia | Nabataeans | Civilization | arabia | until 106 CE |  |
 | 120 | 300 | 300 BCE | 2,325 | nilo-saharan | Meroë | Civilization | nilo-saharan | until 350 CE | large region |
-| 121 | 250 | 250 BCE | 2,275 | sahel | Djenné-Djenno | Civilization | sahel | until 1,400 CE | large region |
+| 121 | 250 | 250 BCE | 2,275 | sahel | Djenné-Djenno | Civilization | western-sahel | until 1,400 CE |  |
 | 122 | 247 | 247 BCE | 2,272 | persia | Parthians | Civilization | persia | until 224 CE |  |
 | 123 | 221 | 221 BCE | 2,246 | china | Qin | Civilization | china | until 206 BCE | large region |
 | 124 | 209 | 209 BCE | 2,234 | steppes | Xiongnu | Civilization | steppes | until 216 CE | large region |
@@ -264,12 +264,12 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 148 | 552 | 552 CE | 1,474 | steppes | Göktürks | Civilization | steppes | until 744 CE | large region |
 | 149 | 581 | 581 CE | 1,445 | china | Sui | Civilization | china | until 618 CE | large region |
 | 150 | 618 | 618 CE | 1,408 | china | Tang | Civilization | china | until 907 CE | large region |
-| 151 | 622 | 622 CE | 1,404 | arabia | Muslims | Civilization | arabia |  |  |
+| 151 | 622 | 622 CE | 1,404 | arabia | Muslims | Civilization | arabia | until 1,950 CE |  |
 | 152 | 651 | 651 CE | 1,375 | persia | Muslims | Admixture | persia |  |  |
 | 153 | 668 | 668 CE | 1,358 | japan-and-korea | Silla unification | Event | korea |  |  |
 | 154 | 671 | 671 CE | 1,355 | southeast-asia | Srivijaya | Civilization | southeast-asia | until 1,377 CE | large region |
 | 155 | 700 | 700 CE | 1,326 | southern-africa | Toutswe | Civilization | southern-africa | until 1,300 CE |  |
-| 158 | 750 | 750 CE | 1,276 | sahel | Ghana empire | Civilization | sahel | until 1,240 CE | large region |
+| 158 | 750 | 750 CE | 1,276 | sahel | Ghana empire | Civilization | western-sahel | until 1,240 CE |  |
 | 158 | 750 | 750 CE | 1,276 | andes | Sicán | Civilization | andes | until 1,375 CE |  |
 | 156 | 793 | 793 CE | 1,233 | frangistan | Vikings | Civilization | frangistan | until 1,066 CE | large region |
 | 157 | 799 | 799 CE | 1,227 | west-africa | Kanem empire | Civilization | west-africa | until 1,380 CE | large region |

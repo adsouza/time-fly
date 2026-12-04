@@ -122,6 +122,9 @@
     {"id": "indus-valley", "name": "Indus Valley",
      "why": "The Indus and Ghaggar-Hakra plains with Balochistan and Gujarat: Mehrgarh, the Hakra Wares, Kot Diji and the Harappan towns (Harappa, Mohenjo-daro, Rakhigarhi, Kalibangan, Dholavira, Lothal). Pakistan below 36.5° N with India's Punjab, Haryana, Delhi, Chandigarh, Rajasthan and Gujarat, so sites in Pakistan aren't named India.",
      "parts": [{"countries": ["PAK"], "clip": {"lat": [23.0, 36.5]}},
-               {"admin1": {"IND": ["Punjab", "Haryana", "Delhi", "Chandigarh", "Rajasthan", "Gujarat"]}}]}
+               {"admin1": {"IND": ["Punjab", "Haryana", "Delhi", "Chandigarh", "Rajasthan", "Gujarat"]}}]},
+    {"id": "western-sahel", "name": "Western Sahel",
+     "why": "The Sahel west of 0° (Mauritania, Senegal, Mali and Burkina Faso, 11–20° N): the Ghana empire (Koumbi Saleh, 15.77° N 7.97° W) and Djenné-Djenno (13.89° N 4.55° W) in the Inland Niger Delta, apart from the eastern Sahel and Sudan's Red Sea coast.",
+     "parts": [{"countries": ["MRT", "SEN", "MLI", "BFA"], "clip": {"lat": [11.0, 20.0], "lon": [-18.0, 0.0]}}]}
   ]
 }

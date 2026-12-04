@@ -329,7 +329,7 @@ cultures (the Babylonians, the Assyrians), while Ashur and Nineveh keep the Assy
 
 The 4 Dec bench shots showed captions that didn't fit the date or the place: Gupta, Yayoi and the
 Three Kingdoms of Korea at the present, Hakra Wares at the Mature Harappan stop, "Harappa" over
-Mohenjo-daro, Pakistani sites named India, and inventions read as the name of the place. The owner
+Mohenjo-daro, Pakistani sites named India, the Ghana empire by the Red Sea, and inventions read as the name of the place. The owner
 chose to keep inventions and events out of captions (2026-12-04). Nothing in the sheet changed:
 
 | Change | Entries | Why |
@@ -337,6 +337,7 @@ chose to keep inventions and events out of captions (2026-12-04). Nothing in the
 | New region, Indus Valley (Pakistan below 36.5° N with India's Punjab, Haryana, Delhi, Chandigarh, Rajasthan and Gujarat) | `india-hakra-wares-bce3800`, `india-kot-diji-bce2800`, `india-harappa-bce2610`, `india-collapse-bce1800` | Harappa and Mohenjo-daro are in Pakistan, so the Indus cultures no longer caption as India. |
 | India's region shows as South Asia | the India column | It holds Pakistan, Bangladesh, Nepal, Bhutan and Sri Lanka as well. |
 | New region, Korea; the Japan and Korea region is Japan alone | `japan-and-korea-three-kingdoms-of-korea-bce57`, `japan-and-korea-silla-unification-ce668` | The Korean kingdoms captioned over Japan. |
+| New region, Western Sahel (Mauritania, Senegal, Mali and Burkina Faso west of 0°, 11–20° N) | `sahel-djenne-djenno-bce250`, `sahel-ghana-empire-ce750` | The Sahel column runs to Sudan's Red Sea coast, so the Ghana empire captioned near the Red Sea (owner, 2026-12-04). |
 | Caption label "Harappan civilization" (mapping `labels`) | `india-harappa-bce2610` | "Harappa" over Mohenjo-daro reads as the city about 590 km away. The settlements still match the sheet's name. |
 
 The rest is in the caption rules (D5): a long jump forward captions only what is younger than the
@@ -346,8 +347,25 @@ which read against the slider's date, as in "Chauvet cave art · about 15,000 ye
 21,000 years ago), and a civilization that began and ended since the last stop shows its dates
 ("Kot Diji · Indus Valley · 2800 BCE to 2610 BCE").
 
-Seven civilizations still have no end, as before: first Australians, Berbers, Haida, Makah, Bantu
-farmers, Muslims and Swahili towns, whose peoples or traditions continue today.
+### Captions follow the settlements (2026-12-04)
+
+The owner ruled that captions describe the civilization the game shows, in its settlements, not
+whether a people is still alive (2026-12-04, on the Maya: "the Mayan people are still around too,
+although their high civilization did fall"). So five of the seven spans left open on 2026-12-03
+now close when the game's settlements there turn to another style (`REGION_ERA_STYLES` in
+`settlement/styles.rs`):
+
+| Entry | Ends | Why |
+|---|---|---|
+| `maghreb-berbers-bce9670` | 670 CE | The Maghreb's towns are medinas from Kairouan's founding in 670 CE, after the Arab conquest (Abun-Nasr 1987, *A History of the Maghrib in the Islamic Period*). |
+| `arabia-muslims-ce622` | 1950 CE | Arabia's towns are the game's modern towns from 1950, after the oil boom (Al-Rasheed 2010, *A History of Saudi Arabia*). |
+| `north-america-haida-bce8000` | 1785 CE | North America's settlements are the colonial township grids from the Land Ordinance of 1785; the game has no later style for the Northwest Coast's plank-house villages. |
+| `north-america-makah-bce2000` | 1785 CE | As for the Haida. |
+| `australia-first-australians-bce48000` | 1788 CE | Australia's settlements are colonial survey towns from the First Fleet, 1788. |
+
+Bantu farmers (Southern Africa) and Swahili towns (East Africa) stay open: the game still builds
+their homesteads and stone towns there today, as no later style replaces them. The Maya already
+close at the Classic collapse, 900 CE.
 
 ## Flagged, not changed
 

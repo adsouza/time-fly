@@ -208,6 +208,7 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("anatolia", 76.0, true, Style::Modern),
     ("china", 76.0, true, Style::Modern),
     ("japan-and-korea", 76.0, true, Style::Modern),
+    ("korea", 76.0, true, Style::Modern),
     ("india", 76.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
     ("mississippi", 241.0, false, Style::Colonial),

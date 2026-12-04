@@ -305,12 +305,9 @@ def test_parse_end_date():
             chron.parse_end_date(bad)
 
 
-STILL_HERE = {
-    "australia-first-australians-bce48000", "maghreb-berbers-bce9670",
-    "north-america-haida-bce8000", "north-america-makah-bce2000",
-    "southern-africa-bantu-farmers-ce300", "arabia-muslims-ce622",
-    "east-africa-swahili-towns-ce800",
-}
+# Cultures the game's settlements still show today (owner, 2026-12-04: captions follow the
+# settlements).
+STILL_HERE = {"southern-africa-bantu-farmers-ce300", "east-africa-swahili-towns-ce800"}
 
 
 def test_every_civilization_ends_unless_still_here(shipped):
