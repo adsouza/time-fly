@@ -130,6 +130,14 @@
      "why": "The coast from Mogadishu to Kilwa, with Zanzibar, Pemba and Mafia: the Swahili stone towns (Mogadishu 2.04° N 45.34° E, Lamu, Malindi, Mombasa, Zanzibar, Kilwa 8.96° S 39.51° E). Drawn as three boxes along the shore, each reaching about 100 km inland and out over the islands, since the towns stand on the shore and on islands a simplified outline drops; apart from Aksum's Ethiopian highlands.",
      "parts": [{"box": {"lat": [-1.0, 2.6], "lon": [42.3, 46.0]}},
                {"box": {"lat": [-4.7, -1.0], "lon": [39.2, 41.9]}},
-               {"box": {"lat": [-10.5, -4.7], "lon": [38.6, 40.0]}}]}
+               {"box": {"lat": [-10.5, -4.7], "lon": [38.6, 40.0]}}]},
+    {"id": "great-lakes", "name": "Great Lakes",
+     "why": "The lands round Lake Victoria and the western rift lakes: Uganda, Rwanda, Burundi and northwest Tanzania to 5° S, with the Haya ironworks of Kagera (Katuruka, 1.31° S 31.70° E; Kemondo Bay, 1.48° S 31.74° E), apart from the coast and Aksum's highlands.",
+     "parts": [{"countries": ["UGA", "RWA", "BDI"]},
+               {"countries": ["TZA"], "clip": {"lat": [-5.0, -0.9], "lon": [29.3, 34.5]}}]},
+    {"id": "ethiopian-highlands", "name": "Ethiopian Highlands",
+     "why": "Eritrea and northern Ethiopia above 9° N: D'mt (Yeha, 14.29° N 39.02° E) and Aksum (14.13° N 38.72° E) with its Red Sea port Adulis, apart from the Great Lakes and the Swahili coast, which East Africa's region also holds.",
+     "parts": [{"countries": ["ERI"]},
+               {"countries": ["ETH"], "clip": {"lat": [9.0, 15.0]}}]}
   ]
 }

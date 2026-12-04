@@ -374,6 +374,23 @@ inland, since the towns stand on the shore and on islands that a simplified outl
 Aksum's Ethiopian highlands, and from 800 CE the Swahili towns, the newer start, took them from
 Aksum (100 to 940 CE).
 
+## The Haya (2026-12-04)
+
+The owner asked to add the Haya (2026-12-04), whose furnaces west of Lake Victoria made carbon
+steel about 2,000 years ago. With the Swahili towns on their coast, inland East Africa had no
+culture. They take the free East Africa cell of the 500 BCE row and caption over a new region,
+the Great Lakes (Uganda, Rwanda, Burundi and northwest Tanzania). D'mt and Aksum move to another new
+region, the Ethiopian Highlands (Eritrea and northern Ethiopia), since East Africa's region put
+them over Uganda and Tanzania too.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Haya ironworkers | East Africa | 500 BCE | Schmidt & Avery 1978, *Science* 201:1085 (preheated forced-draught furnaces at Kemondo Bay and Katuruka, Kagera); Schmidt 1997, *Iron Technology in East Africa* (Katuruka's smelting from about 500 BCE) |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `east-africa-haya-ironworkers-bce500` | 1950 CE | The Great Lakes' towns are the game's modern towns from 1950, as for East Africa (captions follow the settlements). |
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).

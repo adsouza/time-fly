@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast and labels the 2026-12-04 label fixes.",
+ "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast, the Great Lakes, the Ethiopian Highlands and labels the 2026-12-04 label fixes.",
  "conventions": [
   {"rows": [2, 131], "convention": "bce"},
   {"rows": [132, 164], "convention": "ce"}
@@ -65,7 +65,10 @@
   "japan-and-korea-silla-unification-ce668": "korea",
   "sahel-djenne-djenno-bce250": "western-sahel",
   "sahel-ghana-empire-ce750": "western-sahel",
-  "east-africa-swahili-towns-ce800": "swahili-coast"
+  "east-africa-swahili-towns-ce800": "swahili-coast",
+  "east-africa-haya-ironworkers-bce500": "great-lakes",
+  "east-africa-d-mt-bce800": "ethiopian-highlands",
+  "east-africa-aksum-ce100": "ethiopian-highlands"
  },
  "replaces": {
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -201,7 +204,8 @@
   "north-america-makah-bce2000": "1785 CE",
   "australia-first-australians-bce48000": "1788 CE",
   "east-africa-swahili-towns-ce800": "1950 CE",
-  "southern-africa-bantu-farmers-ce300": "1950 CE"
+  "southern-africa-bantu-farmers-ce300": "1950 CE",
+  "east-africa-haya-ironworkers-bce500": "1950 CE"
  },
  "labels": {
   "india-harappa-bce2610": "Harappan civilization"

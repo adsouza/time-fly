@@ -189,7 +189,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 93 | 800 | 800 BCE | 2,825 | frangistan | Celts (Hallstatt) | Civilization | frangistan | until 450 BCE | large region |
 | 93 | 800 | 800 BCE | 2,825 | steppes | Scythians | Civilization | steppes | until 200 CE | large region |
 | 93 | 800 | 800 BCE | 2,825 | arabia | Saba | Civilization | arabia | until 275 CE |  |
-| 93 | 800 | 800 BCE | 2,825 | east-africa | D'mt | Civilization | east-africa | until 400 BCE |  |
+| 93 | 800 | 800 BCE | 2,825 | east-africa | D'mt | Civilization | ethiopian-highlands | until 400 BCE |  |
 | 94 | 785 | 785 BCE | 2,810 | egypt | Kush | Admixture | egypt |  |  |
 | 95 | 771 | 771 BCE | 2,796 | china | Barbarians | Admixture | china |  | large region |
 | 96 | 753 | 753 BCE | 2,778 | frangistan | Roman kingdom | Civilization | italy |  |  |
@@ -212,6 +212,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 110 | 509 | 509 BCE | 2,534 | frangistan | Roman Republic | Civilization | italy | replaces Roman kingdom (753 BCE) |  |
 | 111 | 500 | 500 BCE | 2,525 | mesoamerica | Isthmian script | Technology | mesoamerica |  |  |
 | 111 | 500 | 500 BCE | 2,525 | southeast-asia | Dong Son | Civilization | southeast-asia | until 43 CE | large region |
+| 111 | 500 | 500 BCE | 2,525 | east-africa | Haya ironworkers | Civilization | great-lakes | until 1,950 CE |  |
 | 111 | 500 | 500 BCE | 2,525 | arctic | Dorset | Civilization | arctic | until 1,300 CE | large region |
 | 111 | 500 | 500 BCE | 2,525 | amazonia-and-caribbean | Saladoid | Civilization | amazonia-and-caribbean | until 600 CE | large region |
 | 112 | 492 | 492 BCE | 2,517 | frangistan | Persian war | Event | frangistan |  | large region |
@@ -243,7 +244,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 133 | 100 | 100 CE | 1,926 | north-america | Ancestral Puebloans | Civilization | southwest-us | until 1,300 CE |  |
 | 133 | 100 | 100 CE | 1,926 | andes | Moche | Civilization | andes | until 800 CE |  |
 | 133 | 100 | 100 CE | 1,926 | southeast-asia | Funan | Civilization | southeast-asia | until 550 CE | large region |
-| 133 | 100 | 100 CE | 1,926 | east-africa | Aksum | Civilization | east-africa | until 940 CE |  |
+| 133 | 100 | 100 CE | 1,926 | east-africa | Aksum | Civilization | ethiopian-highlands | until 940 CE |  |
 | 134 | 105 | 105 CE | 1,921 | china | paper | Technology | china |  | large region |
 | 135 | 150 | 150 CE | 1,876 | mesoamerica | Teotihuacáns | Civilization | central-mexico | until 550 CE |  |
 | 136 | 220 | 220 CE | 1,806 | china | civil war | Event | china |  | large region |

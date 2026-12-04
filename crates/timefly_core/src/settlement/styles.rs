@@ -179,8 +179,8 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
 /// age and tier wins, and the first such rule in the table, latest first:
 ///
 /// - **Modern** towns of dense blocks: Europe from 1850, North America and Australia from
-///   1880, Latin America, the Near East, China, Japan and Korea, India, and East and Southern
-///   Africa from 1950.
+///   1880, Latin America, the Near East, China, Japan and Korea, India, and East, Southern and
+///   Great Lakes Africa from 1950.
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
 ///   codified their plan), Australia from 1788, North America from the Land Ordinance's
 ///   survey (1785).
@@ -213,6 +213,8 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("east-africa", 76.0, true, Style::Modern),
     ("swahili-coast", 76.0, true, Style::Modern),
     ("southern-africa", 76.0, true, Style::Modern),
+    ("great-lakes", 76.0, true, Style::Modern),
+    ("ethiopian-highlands", 76.0, true, Style::Modern),
     ("india", 76.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
     ("mississippi", 241.0, false, Style::Colonial),

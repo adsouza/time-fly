@@ -242,6 +242,23 @@ fn aksum_keeps_its_highlands_after_the_swahili_towns_begin() {
     assert!(cultures(KILWA.0, KILWA.1, YearsBp(0.0)).is_empty());
 }
 
+/// The Haya ironworkers hold the lands west of Lake Victoria (owner, 2026-12-04).
+#[test]
+fn the_haya_hold_the_great_lakes() {
+    const KATURUKA: (f64, f64) = (-1.31, 31.70);
+    const KAMPALA: (f64, f64) = (0.35, 32.58);
+    for (lat, lon) in [KATURUKA, KAMPALA] {
+        let here = cultures(lat, lon, ce(1000.0));
+        assert_eq!(
+            here.first().map(String::as_str),
+            Some("Haya ironworkers"),
+            "{here:?}"
+        );
+        assert!(cultures(lat, lon, bce(600.0)).is_empty());
+        assert!(cultures(lat, lon, YearsBp(0.0)).is_empty());
+    }
+}
+
 /// The owner's 2026-12-03 split: two cultures that held a region at once each get their part of
 /// it, so neither always loses to the newer one at the stops.
 #[test]
@@ -378,12 +395,12 @@ fn dates_keep_their_source_convention() {
 #[test]
 fn the_shipped_chronology_and_regions_validate() {
     let (c, r) = (chron(), regions());
-    assert_eq!(c.entries().len(), 278);
+    assert_eq!(c.entries().len(), 279);
     for e in c.entries() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 42);
+    assert_eq!(r.all().len(), 44);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),
