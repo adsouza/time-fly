@@ -364,6 +364,33 @@ mod tests {
     }
 
     #[test]
+    fn europe_builds_timber_and_daub_under_steep_thatch() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("european-timber");
+        assert_ne!(id, t.kits.default);
+        let eu = t.family(id);
+        let village = eu.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        let long = eu.material(MATERIAL_REED);
+        assert_eq!((long.wall, long.roof), (Surface::Timber, Surface::Thatch));
+        let town = eu.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(town.roof, Surface::RoofTile);
+        // Cottages and the Linear Pottery longhouses under the same steep gable.
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        for form in [FORM_HOUSE, FORM_SHELTER] {
+            let m =
+                crate::settlement::meshes::MESHES[usize::from(eu.mesh(form, Climate::Temperate))];
+            assert_eq!(m, "thatched_house");
+        }
+        for cited in ["Bickle", "Grenville", "Brunskill"] {
+            assert!(eu.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

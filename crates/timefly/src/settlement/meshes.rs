@@ -76,7 +76,7 @@ pub const FORMS: [FormId; 5] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 9] = [
+pub const MESHES: [&str; 10] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -86,6 +86,7 @@ pub const MESHES: [&str; 9] = [
     "brush_hut",
     "pit_house",
     "gabled_house",
+    "thatched_house",
 ];
 
 /// The index in [`MESHES`] of the mesh named `name`.
@@ -116,6 +117,9 @@ const SHELTER_EAVES: f32 = 0.5;
 /// A gabled house's eaves, as a share of its height: a roof of about 25 degrees over a house
 /// as tall as it is deep, the pitch of Mediterranean tile.
 const GABLED_EAVES: f32 = 0.75;
+/// A thatched house's eaves, as a share of its height: low walls under a roof of about 45
+/// degrees, as steep as thatch must be to shed the rain.
+const THATCH_EAVES: f32 = 0.45;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -417,6 +421,14 @@ fn shelter() -> Mesh {
 /// the others (Greek and Roman village houses, Europe's and China's, the modern town's).
 fn gabled_house() -> Mesh {
     gabled(GABLED_EAVES, Openings::Door, Openings::Windows)
+}
+
+/// The thatched house: low walls of wattle and daub or timber up to [`THATCH_EAVES`] under a
+/// steep thatched gable whose ridge runs along x, the doorway in its +z side, a loft window
+/// high in the gables (the Linear Pottery longhouse drawn on a long plot, the medieval
+/// cottage and longhouse, the Mapuche ruka).
+fn thatched_house() -> Mesh {
+    gabled(THATCH_EAVES, Openings::Door, Openings::Windows)
 }
 
 /// Walls up to `e` under a gable roof whose ridge runs along x at 1: the +z wall carrying
@@ -730,6 +742,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         brush_hut(),
         pit_house(),
         gabled_house(),
+        thatched_house(),
     ]
 }
 
@@ -1028,5 +1041,23 @@ mod tests {
             }
         }
         assert!((roof_low - GABLED_EAVES).abs() < 1e-6);
+    }
+
+    /// The thatched house is the gabled house with low walls: its roof starts at
+    /// [`THATCH_EAVES`].
+    #[test]
+    fn the_thatched_house_has_low_walls_under_a_steep_roof() {
+        let mesh = &form_meshes()[mesh_index("thatched_house").unwrap()];
+        let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+        let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+        let roof_low = (0..p.len())
+            .filter(|&k| n[k].y > 0.1)
+            .map(|k| p[k].y)
+            .fold(f32::MAX, f32::min);
+        assert!((roof_low - THATCH_EAVES).abs() < 1e-6);
+        // About 45 degrees on a house as deep as it is tall.
+        let slope = n.iter().find(|v| v.y > 0.1).unwrap();
+        let pitch = slope.y.acos().to_degrees();
+        assert!((40.0..=60.0).contains(&pitch), "{pitch}");
     }
 }

@@ -245,6 +245,57 @@
         "Adam, J.-P. (1994). Roman Building: Materials and Techniques. Batsford.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "european-timber",
+      "name": "Temperate European timber and thatch",
+      "cultures": [],
+      "era_bce": [5500, -1950],
+      "region": "Europe north of the Mediterranean, and the colonial lands, southern Chile and northern Eurasia that fall back to it (coverage table)",
+      "climate": "temperate: cool wet winters, oak and beech woods",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.97, 0.9],
+          "roof_tint": [0.82, 0.8, 0.8],
+          "note": "Town houses of timber frame filled with wattle and daub or brick, limewashed, under tile weathered dark (the burgage-plot towns of the twelfth century and after)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.06, 1.02, 0.96],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Village houses of posts or crucks walled with wattle and daub under thatch of straw or reed."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Longhouses and outbuildings of split timber under thatch darkened by smoke, from the Linear Pottery longhouses to the Norse and Frisian halls."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A farmstead or merchant's house round a yard, drawn as the courtyard block under a flat roof; its pitched roofs are not yet drawn.",
+        "house": "A cottage or town house: low walls under a steep thatched or tiled gable, the door in the long side and a loft window in the gable.",
+        "shelter": "A longhouse on its long plot (the Linear Pottery houses, 20 to 40 m long), or a barn or byre: the same steep thatched gable.",
+        "stepped": "A church or a hillfort's rampart, drawn as stepped tiers until its own form is built."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house"
+      },
+      "streets": "Villages: houses along a street or round a green; towns: long narrow burgage plots behind the street front, round a market place; Linear Pottery houses in parallel rows.",
+      "not_yet_drawn": "Half-timbering's frame on the walls, the Iron Age roundhouses (Britain, Gaul), churches and their towers, town walls, the courtyard farm's pitched roofs, the log izba's notched corners.",
+      "references": [
+        "Bickle, P. & Whittle, A. (eds.) (2013). The First Farmers of Central Europe: Diversity in LBK Lifeways. Oxbow Books.",
+        "Harding, D. W. (2009). The Iron Age Round-House: Later Prehistoric Building in Britain and Beyond. Oxford University Press.",
+        "Grenville, J. (1997). Medieval Housing. Leicester University Press.",
+        "Beresford, M. & Hurst, J. G. (eds.) (1971). Deserted Medieval Villages. Lutterworth Press.",
+        "Brunskill, R. W. (2000). Illustrated Handbook of Vernacular Architecture (4th ed.). Faber and Faber.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }
