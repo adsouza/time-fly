@@ -536,6 +536,20 @@ mod tests {
     }
 
     #[test]
+    fn the_pacific_builds_pole_and_thatch_and_stilts() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("pacific-islands");
+        assert_ne!(id, t.kits.default);
+        let pa = t.family(id);
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(pa.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(FORM_SHELTER), "stilt_house");
+        assert!(pa.references.iter().any(|r| r.contains("Kirch")));
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

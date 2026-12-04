@@ -595,6 +595,55 @@
         "Bellwood, P. (2007). Prehistory of the Indo-Malaysian Archipelago (3rd ed.). ANU E Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "pacific-islands",
+      "name": "Pacific islands",
+      "cultures": [],
+      "era_bce": [8000, -1950],
+      "region": "Oceania: New Guinea, Island Melanesia, Micronesia, Polynesia and New Zealand (coverage table)",
+      "climate": "tropical islands and the temperate south (New Zealand)",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.86, 0.8, 0.74],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Chiefs' and meeting houses of carved hardwood posts and planks under thick thatch (the Fijian bure, the Māori whare whakairo)."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.98, 0.9],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of woven coconut or pandanus mats on a pole frame under thatch of sago, pandanus or coconut leaf."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.86],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Lapita's and New Guinea's coastal houses of poles and mats on stilts over the shore or the swamp."
+        }
+      },
+      "forms": {
+        "house": "A house of a pole frame and mats under a steep thatched roof down low (the Samoan fale, the Māori whare, the highland New Guinea house).",
+        "shelter": "A house on stilts over the shore or the swamp (Lapita, the Papuan Gulf).",
+        "courtyard_house": "A chief's compound, drawn as the courtyard block under a flat roof.",
+        "stepped": "A marae's or heiau's stepped stone platform (Tahiti, Hawai'i), or a paved house platform."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "stilt_house"
+      },
+      "streets": "Houses round an open ground (the malae, the marae), in rows along the beach, or scattered on ridges among gardens; pā on hilltops in New Zealand.",
+      "not_yet_drawn": "Open-sided fale on their stone platforms, carved posts and gables, canoe houses, the moai, terraced pā.",
+      "references": [
+        "Kirch, P. V. (2000). On the Road of the Winds: An Archaeological History of the Pacific Islands before European Contact. University of California Press.",
+        "Spriggs, M. (1997). The Island Melanesians. Blackwell.",
+        "Best, E. (1924). The Maori As He Was: A Brief Account of Maori Life as It Was in Pre-European Days. Dominion Museum.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }
