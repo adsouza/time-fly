@@ -508,7 +508,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
                 };
                 let grid = fine.grid();
                 let mut fine_at =
-                    |d: RenderDir| fine.height(&sampler, grid.nearest(d)).map(f64::from);
+                    |d: RenderDir| fine.height_sparse(&sampler, grid.nearest(d)).map(f64::from);
                 builder.step_fine(&floor_at, &key_at, &mut fine_at, *budget)
             }
             None => builder.step(&floor_at, &key_at, *budget),
