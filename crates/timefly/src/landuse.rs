@@ -257,6 +257,12 @@ impl LandUse {
         }
     }
 
+    /// Land use with `steps` in place and no manifest or loads (tests).
+    #[cfg(test)]
+    pub(crate) fn with_steps(steps: LandUseSteps) -> LandUse {
+        LandUse { steps, ..default() }
+    }
+
     /// The steps with whatever is loaded now, for a reader that can't wait (the settlement
     /// tiles, whose region already waited for the steps its age reads).
     pub fn steps_for(&self, age: YearsBp) -> LandUseSteps {
