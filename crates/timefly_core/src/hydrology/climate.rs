@@ -193,6 +193,18 @@ pub trait ClimateSource: Sync {
     fn needs_coast_km(&self) -> bool {
         false
     }
+
+    /// Today's climate at `dir` from the same source, where it has one: what the past eras'
+    /// closed basins are anchored to (today's lake map against today's climate, see
+    /// [`super::lakes`]). `None` by default, and then no basin is anchored.
+    fn today(&self, _dir: RenderDir, _elevation_m: f32, _coast_km: f32) -> Option<Climate> {
+        None
+    }
+
+    /// Whether [`ClimateSource::today`] gives a climate.
+    fn has_today(&self) -> bool {
+        false
+    }
 }
 
 /// The deep zonal rule ([`zonal_biome`]) mapped through the table's biome rows.
@@ -244,6 +256,8 @@ pub struct BeyerClimate<'a> {
     grids: [&'a Grid; 2],
     older_weight: f64,
     zonal: ZonalClimate<'a>,
+    /// The 0 ka grid, for [`ClimateSource::today`].
+    today: Option<&'a Grid>,
 }
 
 impl<'a> BeyerClimate<'a> {
@@ -258,7 +272,43 @@ impl<'a> BeyerClimate<'a> {
             grids,
             older_weight,
             zonal,
+            today: None,
         }
+    }
+
+    /// The same climate, with Beyer's 0 ka grid as today's. Panics unless it passes
+    /// [`is_climate_grid`].
+    pub fn with_today(self, today: &'a Grid) -> Self {
+        assert!(is_climate_grid(today), "not a baked climate grid");
+        Self {
+            today: Some(today),
+            ..self
+        }
+    }
+
+    /// `(precipitation, temperature)` from one grid, bilinear; a tap with no value takes the
+    /// zonal climate at the node.
+    fn sample(&self, grid: &Grid, dir: RenderDir, elevation_m: f32, coast_km: f32) -> (f64, f64) {
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        let mut zonal: Option<Climate> = None;
+        let (mut p, mut t) = (0.0f64, 0.0f64);
+        for (row, col, w) in climate_taps(lat, lon) {
+            if w == 0.0 {
+                continue;
+            }
+            let tc = grid.texel_f32(0, row, col, 0);
+            let pm = grid.texel_f32(0, row, col, 1);
+            let (tc, pm) = if tc.is_nan() || pm.is_nan() {
+                let z =
+                    *zonal.get_or_insert_with(|| self.zonal.climate(dir, elevation_m, coast_km));
+                (z.temp_c, z.precip_mm)
+            } else {
+                (tc, pm)
+            };
+            t += w * f64::from(tc);
+            p += w * f64::from(pm);
+        }
+        (p, t)
     }
 }
 
@@ -288,33 +338,10 @@ fn climate_taps(lat_deg: f64, lon_deg: f64) -> [(u32, u32, f64); 4] {
 
 impl ClimateSource for BeyerClimate<'_> {
     fn climate(&self, dir: RenderDir, elevation_m: f32, coast_km: f32) -> Climate {
-        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-        let taps = climate_taps(lat, lon);
-        let mut zonal: Option<Climate> = None;
-        let mut sample = |grid: &Grid| {
-            let (mut p, mut t) = (0.0f64, 0.0f64);
-            for (row, col, w) in taps {
-                if w == 0.0 {
-                    continue;
-                }
-                let tc = grid.texel_f32(0, row, col, 0);
-                let pm = grid.texel_f32(0, row, col, 1);
-                let (tc, pm) = if tc.is_nan() || pm.is_nan() {
-                    let z = *zonal
-                        .get_or_insert_with(|| self.zonal.climate(dir, elevation_m, coast_km));
-                    (z.temp_c, z.precip_mm)
-                } else {
-                    (tc, pm)
-                };
-                t += w * f64::from(tc);
-                p += w * f64::from(pm);
-            }
-            (p, t)
-        };
-        let (mut p, mut t) = sample(self.grids[0]);
+        let (mut p, mut t) = self.sample(self.grids[0], dir, elevation_m, coast_km);
         let w = self.older_weight;
         if w != 0.0 {
-            let (po, to) = sample(self.grids[1]);
+            let (po, to) = self.sample(self.grids[1], dir, elevation_m, coast_km);
             p += (po - p) * w;
             t += (to - t) * w;
         }
@@ -322,6 +349,19 @@ impl ClimateSource for BeyerClimate<'_> {
             precip_mm: p.max(0.0) as f32,
             temp_c: t as f32,
         }
+    }
+
+    fn today(&self, dir: RenderDir, elevation_m: f32, coast_km: f32) -> Option<Climate> {
+        let grid = self.today?;
+        let (p, t) = self.sample(grid, dir, elevation_m, coast_km);
+        Some(Climate {
+            precip_mm: p.max(0.0) as f32,
+            temp_c: t as f32,
+        })
+    }
+
+    fn has_today(&self) -> bool {
+        self.today.is_some()
     }
 }
 
@@ -655,6 +695,20 @@ pub(crate) mod tests {
         let got = beyer.climate(dir(12.3, -71.9), 200.0, 0.0);
         assert!((got.precip_mm - 1250.0).abs() < 1e-3, "{got:?}");
         assert!((got.temp_c - 11.0).abs() < 1e-5, "{got:?}");
+
+        // Today's climate: none until given, then the 0 ka grid's own, whatever the era's.
+        let d = dir(12.3, -71.9);
+        assert!(!beyer.has_today());
+        assert_eq!(beyer.today(d, 200.0, 0.0), None);
+        let now = climate_grid(|_, _| (25.0, 400.0));
+        let beyer = beyer.with_today(&now);
+        assert!(beyer.has_today());
+        let today = beyer.today(d, 200.0, 0.0).unwrap();
+        assert!((today.precip_mm - 400.0).abs() < 1e-3, "{today:?}");
+        assert!((today.temp_c - 25.0).abs() < 1e-5, "{today:?}");
+        assert_eq!(beyer.climate(d, 200.0, 0.0), got);
+        // The zonal rule has no today.
+        assert!(!zonal.has_today());
     }
 
     #[test]

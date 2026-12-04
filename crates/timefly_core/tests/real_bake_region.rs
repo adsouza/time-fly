@@ -2652,3 +2652,152 @@ fn river_fit_survey() {
         }
     });
 }
+
+/// The continental pass at `ka` on the real overview and Beyer's bracketing grids, as the game
+/// runs it: anchored to today's lake map under Beyer's 0 ka grid, or not.
+fn past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
+    use timefly_core::hydrology::climate::{BeyerClimate, ZonalClimate, climate_bracket};
+    use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let age = ka / 1000.0;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, age) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
+    let mut tiles = TileSet::new();
+    tiles.set_overview(overview).unwrap();
+    let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, age, |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let (lattice, mode) = hydro_lattice_for(&b.timeline, age, LatticeSizes::default());
+    let source = SnapshotSource::new(&field, &tiles, &b.timeline, age, mode);
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(data().join("climate/manifest.json")).unwrap()).unwrap();
+    let ages: Vec<f64> = manifest["ages_ka"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a.as_f64().unwrap())
+        .collect();
+    let (young, old, w) = climate_bracket(&ages, YearsBp(ka * 1000.0)).unwrap();
+    let (young, old) = (climate_grid_at(ages[young]), climate_grid_at(ages[old]));
+    let table = climate_table();
+    let zonal = ZonalClimate {
+        table: &table,
+        sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, age),
+    };
+    let today = climate_grid_at(0.0);
+    let climate = BeyerClimate::new([&young, &old], w, zonal);
+    let climate = if anchored {
+        climate.with_today(&today)
+    } else {
+        climate
+    };
+    let mut prep = HydroPrep::new(lattice, YearsBp(ka * 1000.0));
+    while !prep.step(&source, &climate, &table, 1 << 22) {}
+    let h = prep.finish();
+    println!("{ka} ka: mode {mode:?}, data lakes {}", h.data_lakes);
+    h
+}
+
+/// Closed basins and lakes the past-lake checks tap: `(name, lat, lon)`.
+const BASIN_TAPS: [(&str, f64, f64); 17] = [
+    ("Konya plain (Catalhoyuk)", 37.67, 32.83),
+    ("Konya basin centre", 37.6, 33.3),
+    ("Tuz Golu", 38.8, 33.4),
+    ("Great Salt Lake", 41.1, -112.5),
+    ("Bonneville flats", 40.8, -113.6),
+    ("Sevier", 39.0, -113.2),
+    ("Lahontan (Carson Sink)", 39.8, -118.5),
+    ("Pyramid Lake", 40.0, -119.55),
+    ("Lake Urmia", 37.7, 45.4),
+    ("Aral", 45.0, 60.0),
+    ("Balkhash", 46.5, 75.0),
+    ("Chad", 13.0, 14.5),
+    ("Eyre", -28.4, 137.3),
+    ("Qinghai", 36.9, 100.2),
+    ("Titicaca", -15.8, -69.4),
+    ("Dead Sea", 31.5, 35.5),
+    ("Van", 38.6, 42.9),
+];
+
+/// Prints the largest lakes and the lake at each of [`BASIN_TAPS`]; returns each tap's lake
+/// area (km², 0 for none), by name.
+fn basin_lakes(h: &timefly_core::hydrology::EraHydrology) -> Vec<(&'static str, f64)> {
+    let mut big: Vec<&timefly_core::hydrology::Lake> = h.lakes.iter().collect();
+    big.sort_by(|a, b| b.area_km2.total_cmp(&a.area_km2));
+    let show = |l: &timefly_core::hydrology::Lake| {
+        let (la, lo) = geo_to_latlon(render_to_geo(h.lattice.dir(l.exit)));
+        format!(
+            "{:?} {:7.1} m (spill {:7.1}) {:8.0} km2 in {:9.1} evap {:9.1} out {:8.1} at ({la:.2}, {lo:.2})",
+            l.kind,
+            l.level_m,
+            l.spill_m,
+            l.area_km2,
+            l.inflow_m3s,
+            l.evaporation_m3s,
+            l.outflow_m3s
+        )
+    };
+    for l in big.iter().take(40) {
+        println!("  {}", show(l));
+    }
+    BASIN_TAPS
+        .iter()
+        .map(|&(name, lat, lon)| {
+            let lake = h
+                .lake_tap(geo_to_render(latlon_to_geo(lat, lon)))
+                .map(|t| &h.lakes[t.lake as usize]);
+            println!("{name}: {}", lake.map_or_else(|| "no lake".into(), show));
+            (name, lake.map_or(0.0, |l| l.area_km2))
+        })
+        .collect()
+}
+
+/// The continental pass at a past age (`PAST_KA`, default 8.5) on the real overview, anchored
+/// unless `PAST_NO_ANCHOR` is set: prints the largest lakes and the lakes over the closed basins
+/// of [`BASIN_TAPS`]. For diagnosis.
+/// `cargo test --release -p timefly_core --test real_bake_region -- --ignored --nocapture
+/// past_lakes`.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn past_lakes_on_the_real_overview() {
+    let ka: f64 = std::env::var("PAST_KA")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(8.5);
+    let h = past_pass(ka, std::env::var_os("PAST_NO_ANCHOR").is_none());
+    basin_lakes(&h);
+}
+
+/// Past eras' closed basins against today's lake map (the anchor): the Konya plain was dry by
+/// the early Holocene (Çatalhöyük stood on its alluvial fan, Roberts et al. 1999, *The
+/// Holocene* 9), the Great Salt Lake and the Lahontan lakes stayed near today's size, the Dead
+/// Sea, Urmia and Van held water, and the African Humid Period filled Mega-Chad at 8.5 ka.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn past_closed_basins_keep_to_todays_lakes() {
+    for ka in [1.0, 8.5] {
+        let h = past_pass(ka, true);
+        let got = basin_lakes(&h);
+        let area = |name: &str| got.iter().find(|g| g.0.starts_with(name)).unwrap().1;
+        assert_eq!(area("Konya plain"), 0.0, "{ka} ka");
+        assert!(area("Konya basin") < 2_000.0, "{ka} ka");
+        let gsl = area("Great Salt Lake");
+        assert!((2_000.0..12_000.0).contains(&gsl), "{ka} ka: {gsl}");
+        let lahontan = area("Lahontan");
+        assert!(lahontan < 5_000.0, "{ka} ka: {lahontan}");
+        for lake in ["Dead Sea", "Van", "Aral"] {
+            assert!(area(lake) > 500.0, "{ka} ka: {lake} {}", area(lake));
+        }
+        if ka == 1.0 {
+            assert!(area("Lake Urmia") > 1_000.0);
+        } else {
+            assert!(area("Chad") > 20_000.0, "{}", area("Chad"));
+        }
+    }
+}

@@ -78,6 +78,12 @@ pub const MIN_LAKE_DEPTH_M: f64 = DATA_LAKE_FLAT_TOL_M;
 /// Mega-Chad) still fill. At 6,895 years ago it dries 1,864 of 2,419 terminal lakes; one stood at
 /// 1,569 m over the Panj gorge (the floor about 910 m), a sheet of water in the sky.
 pub const UNMAPPED_LAKE_MIN_NODES: usize = 4;
+/// Closed basins that past eras leave to the water balance alone, though they anchor every other
+/// closed basin to today's lake map (`lakes.rs`'s anchor): lakes the map holds only as a modern
+/// remnant. Name, latitude, longitude of a point in the basin. The Aral Sea covered about
+/// 67,000 km² until irrigation took the Amu Darya and Syr Darya from 1960; the map's 10 m
+/// outline holds about 8,000 km² of it (Micklin 2007, *Annu. Rev. Earth Planet. Sci.* 35).
+pub const UNANCHORED_LAKES: [(&str, f64, f64); 1] = [("Aral Sea", 45.0, 59.5)];
 /// Where the terrain is today's, an open lake whose level stands more than this above the
 /// surface of the present-day mapped lake it overlaps drops to that surface (Task 8b): the
 /// lattice dammed it above the real lake.

@@ -104,6 +104,12 @@ Success, as the owner described it, means:
   4. Resolve lakes with a simple **water balance**: a basin fills only until evaporation over its
      surface (by climate) matches its inflow. Arid basins hold small lakes or salt flats, or stay
      dry. Humid basins spill to their outlet.
+     - **Anchored to today's lakes** (2026-12-04): the 1° climate spreads mountain rain into
+       rain-shadow basins, which filled the Konya plain under Çatalhöyük at 6500 BCE and the
+       Great Basin even at 1 ka. On today's terrain, a past era's closed basin takes today's
+       mapped lake plus the era's change in inflow against today's (Beyer's 0 ka grid), so it
+       grows only where the era is wetter than today (Mega-Chad at 8.5 ka). The Aral Sea is
+       left to the balance, since the map holds only its modern remnant.
 - **Output.** A river graph: segments between lattice nodes, each carrying discharge. A lake list
   with each lake's level, outlet and footprint on the lattice. Plus a per-node "ocean-connected"
   flag for sea water.

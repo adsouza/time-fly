@@ -56,11 +56,15 @@ impl BiomeClass {
 
 /// Collapses a Beck et al. (2018) Köppen-Geiger code (1 = Af ... 30 = EF) to a biome class.
 /// Code 0 (ocean or no data) and anything above 30 give `None`.
+///
+/// Am (tropical monsoon) is forest, not savanna: its short dry season still carries tropical
+/// moist (semi-evergreen) forest, as at Tikal, the Western Ghats' coast, Manaus's fringe and the
+/// Guinea coast. Only Aw, the long dry season, opens into savanna.
 pub fn biome_from_koppen(code: u8) -> Option<BiomeClass> {
     use BiomeClass::*;
     Some(match code {
-        1 => TropicalRainforest,        // Af
-        2 | 3 => MonsoonSavanna,        // Am, Aw
+        1 | 2 => TropicalRainforest,    // Af, Am
+        3 => MonsoonSavanna,            // Aw
         4 => HotDesert,                 // BWh
         5 => ColdDesert,                // BWk
         6 | 7 => Steppe,                // BSh, BSk
@@ -567,7 +571,7 @@ mod tests {
         // Beck et al. 2018 legend order, codes 1..=30.
         let expected = [
             TropicalRainforest,  // 1 Af
-            MonsoonSavanna,      // 2 Am
+            TropicalRainforest,  // 2 Am
             MonsoonSavanna,      // 3 Aw
             HotDesert,           // 4 BWh
             ColdDesert,          // 5 BWk
