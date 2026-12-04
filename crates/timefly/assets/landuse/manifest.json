@@ -76,106 +76,106 @@
    "label": "1000BC",
    "age_years": 3025.0,
    "file": "l1000BC.tfgrid",
-   "sha256": "2410075e01aa04c90a7efa2218aaa0018f1f316037ea9417963b25e615635c0f",
-   "bytes": 158994
+   "sha256": "47d8264f4028ed51dfe0ee751e931dd67f319cab9e726bddef7ec402dc291055",
+   "bytes": 186191
   },
   {
    "label": "0AD",
    "age_years": 2026.0,
    "file": "l0AD.tfgrid",
-   "sha256": "89169f7f76fe8b133542ab7e21cb24e5807557258bb943ade74eee64f1df2631",
-   "bytes": 194563
+   "sha256": "46f41fda9fe736f22d94b7d9cb87045112e19be68d67b13e37ba681322df5d1f",
+   "bytes": 223060
   },
   {
    "label": "100AD",
    "age_years": 1926.0,
    "file": "l100AD.tfgrid",
-   "sha256": "862e3d310512b584428c6ee3e6039393b3e8571f5cf1499252e02c02ebf48b83",
-   "bytes": 199960
+   "sha256": "0f105b900efc5bfd587da74c430a11500e470d0441dc7bb9f77d6bbaaca32ec3",
+   "bytes": 227688
   },
   {
    "label": "200AD",
    "age_years": 1826.0,
    "file": "l200AD.tfgrid",
-   "sha256": "72061c222f1660c5ec09bc05628b0a5dc0e63a161a8ebb7c49be93e3a247b5bf",
-   "bytes": 203365
+   "sha256": "530ab9d96a182841905879606ab4182f61073c9784941f44291eba1296e22969",
+   "bytes": 231263
   },
   {
    "label": "300AD",
    "age_years": 1726.0,
    "file": "l300AD.tfgrid",
-   "sha256": "c25495ae997a9d2ebbdd53a47fb1e7c165279063c356588e1c0390518ede83ca",
-   "bytes": 202736
+   "sha256": "4acb2d9ffda3e3211350f8d1475c886342aa215f686a378a3102231021d81655",
+   "bytes": 231398
   },
   {
    "label": "400AD",
    "age_years": 1626.0,
    "file": "l400AD.tfgrid",
-   "sha256": "e3b8b4ce68c9b3511d386c32c3ada9295aaf00457010c569aed72d0df1ea17e1",
-   "bytes": 209469
+   "sha256": "ef76d4bded80543fbbfc09dbd54ccb5cf60afde65ab26cb35c9a3600d5a98d15",
+   "bytes": 238868
   },
   {
    "label": "500AD",
    "age_years": 1526.0,
    "file": "l500AD.tfgrid",
-   "sha256": "747c4e3c8ce08dcb349239009049db2039eb51b13ec78aa0e304756dace3c193",
-   "bytes": 216009
+   "sha256": "e6d778fb92db31e30238f1238d2f3814a983a8dc50466a7c4f55c5ad01837b28",
+   "bytes": 244627
   },
   {
    "label": "600AD",
    "age_years": 1426.0,
    "file": "l600AD.tfgrid",
-   "sha256": "eef0207dfb85c35241f0ba75af1feaa7cf5c89b37db98955287c544c3583d87e",
-   "bytes": 222725
+   "sha256": "d6bf626a309f2c47f5cdce20e0213a0473c4c6323d03e5775485de7028227735",
+   "bytes": 249789
   },
   {
    "label": "700AD",
    "age_years": 1326.0,
    "file": "l700AD.tfgrid",
-   "sha256": "7d2e6e1d305778bbb5f6a84f9a93b8f58035a40d8f2ca6b6ddf96c20f401a98f",
-   "bytes": 226687
+   "sha256": "043f77ca66a49c1d7b4c2968c94c3225a514eb7914a7a3355c56a6972bd25c2e",
+   "bytes": 252656
   },
   {
    "label": "800AD",
    "age_years": 1226.0,
    "file": "l800AD.tfgrid",
-   "sha256": "53348be04435e7712f855d25bd359c0071ce1c0233267201ace8162b224b86d5",
-   "bytes": 232296
+   "sha256": "51154f5a650c3d8891820545f5cffdfa1e7b76090afc29e201f6b5e0df970588",
+   "bytes": 258903
   },
   {
    "label": "900AD",
    "age_years": 1126.0,
    "file": "l900AD.tfgrid",
-   "sha256": "870da8b39844892fcf844086d8ccaffee5c690b9dd0138d99df5d2f339afdf1c",
-   "bytes": 240977
+   "sha256": "a9ced9783409486395df80ae3b5e6122766c1df4ae60780bebb9c2b52a33439a",
+   "bytes": 265825
   },
   {
    "label": "1000AD",
    "age_years": 1026.0,
    "file": "l1000AD.tfgrid",
-   "sha256": "9e35f6c12f54068b54f4d752030887d81545585fe1b5fa89753022d14b64f7f8",
-   "bytes": 248284
+   "sha256": "2aff65865835c09446092c3475866ea570af869f0e40e6c4ff35d04a4d5417f9",
+   "bytes": 274448
   },
   {
    "label": "1100AD",
    "age_years": 926.0,
    "file": "l1100AD.tfgrid",
-   "sha256": "72de8d1a482a46d6d01b296ce23591b54e2f1902fe3dd60fb6d3406ebd155e3d",
-   "bytes": 265482
+   "sha256": "ae1d0bc5f5f92f50f3441ee2cb092ae6a1b0cf38bcc0126cf7ee0bca87d07604",
+   "bytes": 289411
   },
   {
    "label": "1500AD",
    "age_years": 526.0,
    "file": "l1500AD.tfgrid",
-   "sha256": "94da67b085e20a20b0be6855e1dc38b7b34e59b58375f7ab14d00fb233a7e025",
-   "bytes": 290654
+   "sha256": "528dc86f5b8b0bc15ec11998c25803477f7b14480d6c090bba14d94cf6a6d445",
+   "bytes": 315516
   },
   {
    "label": "1600AD",
    "age_years": 426.0,
    "file": "l1600AD.tfgrid",
-   "sha256": "1fea4416732d5069aad5f18aa2b3a583adace0a1e9d57866934e8bcb3e4460c7",
-   "bytes": 290193
+   "sha256": "4afa1fcc03115ebd9cdf7b0cac2ac20b7eca613c76685c194f08c2e5a2b5ed0c",
+   "bytes": 314533
   },
   {
    "label": "1900AD",
@@ -198,5 +198,26 @@
    "sha256": "0a1d8bd8c0f758def12b6caf9a6b1151542de399905e324b2880cfaa8cab10c2",
    "bytes": 521495
   }
- ]
+ ],
+ "clearing_floor": {
+  "source": "KK09, Kaplan & Krumhardt (2018), doi:10.1594/PANGAEA.893758, CC BY 3.0; method: Kaplan, Krumhardt & Zimmermann (2009), QSR 28, 3016-3034",
+  "scenario": "land_use_high",
+  "steps": [
+   "1000BC",
+   "0AD",
+   "100AD",
+   "200AD",
+   "300AD",
+   "400AD",
+   "500AD",
+   "600AD",
+   "700AD",
+   "800AD",
+   "900AD",
+   "1000AD",
+   "1100AD",
+   "1500AD",
+   "1600AD"
+  ]
+ }
 }
