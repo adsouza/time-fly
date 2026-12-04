@@ -102,7 +102,7 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     assert names == [
         "Yangtze estuary", "Hau (Bassac)", "Tien", "Rio Grande (Orinoco)", "Shyok", "Arghandab",
         "Lol western branch at Nyamlel", "Lol southern branch at Nyamlel", "Lol at Nyamlel",
-        "Ravi", "Ghaggar-Hakra",
+        "Ravi", "Ghaggar-Hakra", "Little Colorado",
     ]
     west, south, trunk = extras[6:9]
     np.testing.assert_array_equal(west.points[-1], trunk.points[0])
@@ -125,6 +125,12 @@ def test_the_hand_added_channels_are_cited_and_reach_their_mouths():
     chenab = [p for r in shipped if r["name"] == "Chenab" for p in r["points"]]
     assert min(_km(ravi.points[-1], p) for p in chenab) < 5.0
     assert min(_km(p, [29.4718, 74.1306]) for p in ghaggar.points) < 2.0
+    # Owner, 2026-12-04 (leftover water cases): the Little Colorado drains the valley a false
+    # lake filled at 2 ka; it passes Cameron and meets Natural Earth's Colorado.
+    little = extras[11]
+    assert min(_km(p, [35.92, -111.45]) for p in little.points) < 3.0
+    colorado = [p for r in shipped if r["name"] == "Colorado" for p in r["points"]]
+    assert min(_km(little.points[-1], p) for p in colorado) < 6.0
     # The committed table carries each, unchanged.
     for line in extras:
         assert any(

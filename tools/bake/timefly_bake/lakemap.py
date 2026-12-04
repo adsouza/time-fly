@@ -2,10 +2,12 @@
 equirectangular grid, with surface levels from HydroLAKES, the cited override table and an ETOPO fallback.
 
 ``ne_10m_lakes.zip`` holds a polygon shapefile (``ne_10m_lakes.shp`` and ``.dbf``, lon/lat
-degrees). Only features whose ``featurecla`` is a lake (:data:`LAKE_CLASSES`) are kept;
-reservoirs are dropped (dams are not in the terrain the game samples, and the game spans the
-past). The shapefile is read straight from the zip by the small reader here (polygons and dBase
-attributes only; nothing is unpacked or executed).
+degrees). Only features whose ``featurecla`` is a lake (:data:`LAKE_CLASSES`) are kept, and
+the reservoirs that are natural lakes a dam regulates or raised (:data:`NATURAL_LAKES`: Mjøsa,
+Lake Il'men', Lac Saint-Jean and others, which stood before their dams); other reservoirs are
+dropped (dams are not in the terrain the game samples, and the game spans the past). The
+shapefile is read straight from the zip by the small reader here (polygons and dBase attributes
+only; nothing is unpacked or executed).
 
 Rasterising: a cell is a lake's when its centre lies inside the lake's rings (even-odd over all
 the feature's rings, so islands are holes). Cell ``(row, col)`` has its centre at latitude
@@ -43,6 +45,49 @@ CELL_DEG = 0.05
 WIDTH = 7200
 HEIGHT = 3600
 LAKE_CLASSES = frozenset({"Lake", "Alkaline Lake"})
+RESERVOIR_CLASS = "Reservoir"
+
+# Natural Earth reservoirs that are natural lakes, regulated or raised by a dam: Natural Earth
+# names, checked against each lake's own history. They are not reservoirs for the past,
+# and the present-day lake map keeps them as lakes.
+NATURAL_LAKES = frozenset(
+    {
+        "Akkajaure",
+        "Cedar Lake",
+        "Kemijärvi",
+        "Koitere",
+        "Lac Bermen",
+        "Lac Saint-Jean",
+        "Lac Seul",
+        "Lake Abitibi",
+        "Lake Chelan",
+        "Lake Coleridge",
+        "Lake Habbaniyah",
+        "Lake Hawea",
+        "Lake Il'Men'",
+        "Lake Imandra",
+        "Lake Kovdozero",
+        "Lake Manapouri",
+        "Lake Monowai",
+        "Lake Pukaki",
+        "Lake Te Anau",
+        "Lake Waikaremoana",
+        "Lake Zaysan",
+        "Lower Arrow Lake",
+        "Mjøsa",
+        "Ondozero",
+        "Ossokmanuan Lake",
+        "Oulujärvi",
+        "Ozero Kubenskoye",
+        "Rikkavesi",
+        "Sipiwesk Lac",
+        "Southern Indian Lake",
+        "Stora Lulevatten",
+        "Umbozero Lake",
+        "Umfreville Lake",
+        "Upper Arrow Lake",
+    }
+)
 SHP_MEMBER = "ne_10m_lakes.shp"
 DBF_MEMBER = "ne_10m_lakes.dbf"
 ETOPO_CELL_DEG = 1.0 / 60.0
@@ -123,10 +168,19 @@ def _read_dbf(blob: bytes) -> list[dict]:
 
 
 @traced
+def is_lake(attrs: dict) -> bool:
+    """Whether a feature is a lake on today's map: a lake, or a natural lake that Natural Earth
+    classes as a reservoir."""
+    cla = attrs.get("featurecla")
+    return cla in LAKE_CLASSES or (cla == RESERVOIR_CLASS and attrs.get("name") in NATURAL_LAKES)
+
+
+@traced
 def lake_features(zip_path) -> list[tuple[dict, list[np.ndarray]]]:
-    """The shapefile's lakes (``featurecla`` in :data:`LAKE_CLASSES`), in file order."""
+    """The shapefile's lakes (``featurecla`` in :data:`LAKE_CLASSES`, or a reservoir in
+    :data:`NATURAL_LAKES`), in file order."""
     features = read_shapefile(zip_path)
-    kept = [(a, rings) for a, rings in features if a.get("featurecla") in LAKE_CLASSES and rings]
+    kept = [(a, rings) for a, rings in features if is_lake(a) and rings]
     classes: dict[str, int] = {}
     for a, _ in features:
         classes[a.get("featurecla", "")] = classes.get(a.get("featurecla", ""), 0) + 1

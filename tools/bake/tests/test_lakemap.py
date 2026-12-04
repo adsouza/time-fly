@@ -70,6 +70,23 @@ def test_reader_keeps_lakes_and_rasterises_holes(tmp_path):
     assert ids[lakemap.cell_of(20.5, 20.5)] == 0
 
 
+def test_natural_lakes_classed_as_reservoirs_are_kept(tmp_path):
+    zip_path = tmp_path / "lakes.zip"
+    zip_path.write_bytes(
+        _shapefile_zip(
+            [
+                ("Reservoir", "Mjøsa", [_square(10.0, 60.0, 0.5)]),
+                ("Reservoir", "Dammed", [_square(20.0, 20.0, 0.5)]),
+                ("Lake", "Lake Te Anau", [_square(167.5, -45.5, 0.2)]),
+            ]
+        )
+    )
+    kept = lakemap.lake_features(zip_path)
+    assert [a["name"] for a, _ in kept] == ["Mjøsa", "Lake Te Anau"]
+    assert lakemap.is_lake({"featurecla": "Reservoir", "name": "Lac Saint-Jean"})
+    assert not lakemap.is_lake({"featurecla": "Reservoir", "name": "Lake Powell"})
+
+
 def test_lake_map_round_trips():
     rng = np.random.default_rng(7)
     ids = np.zeros((40, 80), dtype=np.uint16)
