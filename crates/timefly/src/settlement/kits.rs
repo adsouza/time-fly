@@ -515,6 +515,27 @@ mod tests {
     }
 
     #[test]
+    fn southeast_asia_builds_on_stilts() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("asian-stilts");
+        assert_ne!(id, t.kits.default);
+        let sa = t.family(id);
+        let village = sa.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::Reed, Surface::Thatch)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        for form in [FORM_HOUSE, FORM_SHELTER] {
+            let m = crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, Climate::Warm))];
+            assert_eq!(m, "stilt_house");
+        }
+        for cited in ["Higham", "Waterson"] {
+            assert!(sa.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

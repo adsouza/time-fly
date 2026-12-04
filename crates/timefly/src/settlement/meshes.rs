@@ -76,7 +76,7 @@ pub const FORMS: [FormId; 5] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 12] = [
+pub const MESHES: [&str; 13] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -89,6 +89,7 @@ pub const MESHES: [&str; 12] = [
     "thatched_house",
     "round_house",
     "yurt",
+    "stilt_house",
 ];
 
 /// The index in [`MESHES`] of the mesh named `name`.
@@ -129,6 +130,12 @@ const ROUND_EAVES: f32 = 0.42;
 /// A yurt's wall, as a share of its height: a lattice wall about 1.5 m high under a roof
 /// rising to the crown at about 2.7 m.
 const YURT_EAVES: f32 = 0.55;
+/// A stilt house's floor and eaves (shares of its height), and its posts' side and inset
+/// (shares of the footprint's side): a floor a man's height up on four corner posts.
+const STILT_FLOOR: f32 = 0.3;
+const STILT_EAVES: f32 = 0.6;
+const STILT_POST: f32 = 0.08;
+const STILT_POST_INSET: f32 = 0.04;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -440,17 +447,52 @@ fn thatched_house() -> Mesh {
     gabled(THATCH_EAVES, Openings::Door, Openings::Windows)
 }
 
+/// A stilt house: a house of bamboo or planks raised on four corner posts to
+/// [`STILT_FLOOR`], walls to [`STILT_EAVES`] under a steep thatched gable whose ridge runs
+/// along x (Southeast Asia, Lapita; Waterson 1990). Its door is up a ladder at floor level,
+/// which the openings can't draw, so its long walls are plain and the gables carry windows.
+fn stilt_house() -> Mesh {
+    let mut b = Builder::default();
+    gabled_into(
+        &mut b,
+        STILT_FLOOR,
+        STILT_EAVES,
+        Openings::None,
+        Openings::Windows,
+    );
+    b.openings = Openings::None;
+    let (lo, hi) = (0.5 - STILT_POST_INSET - STILT_POST, 0.5 - STILT_POST_INSET);
+    for (sx, sz) in [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)] {
+        let (x0, x1) = if sx > 0.0 { (lo, hi) } else { (-hi, -lo) };
+        let (z0, z1) = if sz > 0.0 { (lo, hi) } else { (-hi, -lo) };
+        b.cuboid(
+            Vec3::new(x0, 0.0, z0),
+            Vec3::new(x1, STILT_FLOOR, z1),
+            Part::Wall,
+            Part::Wall,
+            false,
+        );
+    }
+    b.mesh()
+}
+
 /// Walls up to `e` under a gable roof whose ridge runs along x at 1: the +z wall carrying
 /// `front`, the others `rest`, one closed solid.
 fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
     let mut b = Builder::default();
+    gabled_into(&mut b, 0.0, e, front, rest);
+    b.mesh()
+}
+
+/// [`gabled`] into `b`, its floor raised to `y0`.
+fn gabled_into(b: &mut Builder, y0: f32, e: f32, front: Openings, rest: Openings) {
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
     // Long walls (±z) up to the eaves.
     b.openings = front;
     b.polygon(
         &[
-            v(-0.5, 0.0, 0.5),
-            v(0.5, 0.0, 0.5),
+            v(-0.5, y0, 0.5),
+            v(0.5, y0, 0.5),
             v(0.5, e, 0.5),
             v(-0.5, e, 0.5),
         ],
@@ -460,8 +502,8 @@ fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
     b.openings = rest;
     b.polygon(
         &[
-            v(0.5, 0.0, -0.5),
-            v(-0.5, 0.0, -0.5),
+            v(0.5, y0, -0.5),
+            v(-0.5, y0, -0.5),
             v(-0.5, e, -0.5),
             v(0.5, e, -0.5),
         ],
@@ -471,8 +513,8 @@ fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
     // Gable ends (±x): pentagons up to the ridge.
     b.polygon(
         &[
-            v(0.5, 0.0, 0.5),
-            v(0.5, 0.0, -0.5),
+            v(0.5, y0, 0.5),
+            v(0.5, y0, -0.5),
             v(0.5, e, -0.5),
             v(0.5, 1.0, 0.0),
             v(0.5, e, 0.5),
@@ -482,8 +524,8 @@ fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
     );
     b.polygon(
         &[
-            v(-0.5, 0.0, -0.5),
-            v(-0.5, 0.0, 0.5),
+            v(-0.5, y0, -0.5),
+            v(-0.5, y0, 0.5),
             v(-0.5, e, 0.5),
             v(-0.5, 1.0, 0.0),
             v(-0.5, e, -0.5),
@@ -515,15 +557,14 @@ fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
     );
     b.polygon(
         &[
-            v(-0.5, 0.0, -0.5),
-            v(0.5, 0.0, -0.5),
-            v(0.5, 0.0, 0.5),
-            v(-0.5, 0.0, 0.5),
+            v(-0.5, y0, -0.5),
+            v(0.5, y0, -0.5),
+            v(0.5, y0, 0.5),
+            v(-0.5, y0, 0.5),
         ],
         Part::Wall,
         false,
     );
-    b.mesh()
 }
 
 /// The stepped platform, one closed solid: each tier's walls, the terrace round the next tier
@@ -806,6 +847,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         thatched_house(),
         round_house(),
         yurt(),
+        stilt_house(),
     ]
 }
 
@@ -1171,5 +1213,26 @@ mod tests {
         let cone = n.iter().find(|v| v.y > 0.1).unwrap();
         let pitch = cone.y.acos().to_degrees();
         assert!(pitch < 45.0, "{pitch}");
+    }
+
+    /// The stilt house: its floor raised to [`STILT_FLOOR`] over four posts, nothing else
+    /// below it.
+    #[test]
+    fn the_stilt_house_stands_on_four_posts() {
+        let mesh = &form_meshes()[mesh_index("stilt_house").unwrap()];
+        let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+        let low: Vec<&Vec3> = p.iter().filter(|q| q.y < STILT_FLOOR - 1e-6).collect();
+        // Below the floor only the posts: their corners sit in the footprint's corners.
+        assert!(!low.is_empty());
+        for q in &low {
+            assert!(
+                q.x.abs() >= 0.5 - STILT_POST_INSET - STILT_POST - 1e-6,
+                "{q:?}"
+            );
+            assert!(
+                q.z.abs() >= 0.5 - STILT_POST_INSET - STILT_POST - 1e-6,
+                "{q:?}"
+            );
+        }
     }
 }

@@ -546,6 +546,55 @@
         "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
         "Humphrey, C. & Sneath, D. (1999). The End of Nomadism? Society, State and the Environment in Inner Asia. Duke University Press."
       ]
+    },
+    {
+      "id": "asian-stilts",
+      "name": "South and Southeast Asian timber on stilts",
+      "cultures": [],
+      "era_bce": [4000, -1950],
+      "region": "Southeast Asia, Taiwan's Austronesian villages and Madagascar (coverage table)",
+      "climate": "monsoon tropics: floods in the wet season, river banks and coasts",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.88, 0.84],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Town houses and halls of hardwood planks on posts, under tile for the better ones (Angkor's and Ayutthaya's towns), round temples of brick and stone."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.04, 1.0, 0.92],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Village houses of woven bamboo and split palm on hardwood posts, under steep thatch of nipa or sago palm or alang-alang grass."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.86],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Field huts and granaries of bamboo on posts under thatch."
+        }
+      },
+      "forms": {
+        "house": "A house raised on posts a man's height above the floods, the space beneath for animals and work, walls of bamboo or planks under a steep gable of thatch (Ban Chiang, Khok Phanom Di, the Dong Son drums' houses).",
+        "shelter": "A granary or field hut on posts.",
+        "courtyard_house": "A walled compound of a town, drawn as the courtyard block under a flat roof.",
+        "stepped": "A temple mountain in tiers of brick or stone (Angkor, Borobudur, Pagan), its towers not yet drawn."
+      },
+      "meshes": {
+        "house": "stilt_house",
+        "shelter": "stilt_house"
+      },
+      "streets": "Houses in lines along a river, a canal or the shore, or scattered among gardens and palms round a temple.",
+      "not_yet_drawn": "Ladders, saddle-backed and upswept roof ridges (the Toraja, the Batak, the Minangkabau), temple towers, house boats.",
+      "references": [
+        "Higham, C. (2002). Early Cultures of Mainland Southeast Asia. River Books.",
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Bellwood, P. (2007). Prehistory of the Indo-Malaysian Archipelago (3rd ed.). ANU E Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }
