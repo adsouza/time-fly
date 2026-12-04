@@ -317,6 +317,29 @@ mod tests {
     }
 
     #[test]
+    fn egypt_builds_in_dark_nile_mud_and_whitewash() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("egyptian-mud-brick");
+        assert_ne!(id, t.kits.default);
+        let eg = t.family(id);
+        // The better houses whitewashed; village houses of dark silt brick under mud plaster,
+        // darker than the Near East's alluvium.
+        let better = eg.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (better.wall, better.roof),
+            (Surface::Whitewash, Surface::MudPlaster)
+        );
+        let mud = eg.material(MATERIAL_MUD_BRICK);
+        let ne = t.family(t.kits.for_family("near-east-mud-brick"));
+        let ne_mud = ne.material(MATERIAL_MUD_BRICK);
+        assert_eq!(mud.wall, Surface::MudPlaster);
+        assert!(mud.wall_tint.iter().sum::<f32>() < ne_mud.wall_tint.iter().sum::<f32>());
+        for cited in ["Kemp", "Bruyère", "Edwards"] {
+            assert!(eg.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

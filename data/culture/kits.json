@@ -148,6 +148,52 @@
         "Akkermans, P. M. M. G. & Schwartz, G. M. (2003). The Archaeology of Syria. Cambridge University Press.",
         "Ochsenschlager, E. L. (2004). Iraq's Marsh Arabs in the Garden of Eden. University of Pennsylvania Museum."
       ]
+    },
+    {
+      "id": "egyptian-mud-brick",
+      "name": "Egyptian riverside mud brick",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "Egypt and the Nubian Nile (coverage table)",
+      "climate": "hot desert along the Nile's floodplain",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "mud_plaster",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [1.04, 1.0, 0.92],
+          "note": "The better houses of mud brick under whitewash (Amarna's villas, Deir el-Medina's terraces), flat roofs of palm logs, reed and mud, used as terraces."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.92, 0.86, 0.78],
+          "roof_tint": [0.9, 0.84, 0.76],
+          "note": "Sun-dried brick of dark Nile silt, plastered with mud; flat roofs of beams, reed and mud."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "reed",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Huts and shelters of reed and palm-rib matting, as in the first farming villages and the fields."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A walled house round a court, the larger villa's rooms on its sides.",
+        "house": "A narrow block of three or four rooms one behind the other under a flat roof terrace, the door to the street (Deir el-Medina, the Amarna workmen's village).",
+        "shelter": "A hut of reed matting.",
+        "stepped": "A temple platform or a step pyramid's tiers."
+      },
+      "streets": "Straight streets in the planned workmen's villages, crooked lanes in the towns that grew.",
+      "not_yet_drawn": "Pylons, obelisks, granaries' domes, the towns' enclosure walls and the stone temples.",
+      "references": [
+        "Kemp, B. J. (2006). Ancient Egypt: Anatomy of a Civilization (2nd ed.). Routledge.",
+        "Kemp, B. J. & Stevens, A. (2010). Busy Lives at Amarna: Excavations in the Main City (Grid 12 and the House of Ranefer, N49.18). Egypt Exploration Society.",
+        "Lacovara, P. (1997). The New Kingdom Royal City. Kegan Paul International.",
+        "Bruyère, B. (1939). Rapport sur les fouilles de Deir el Médineh (1934–1935). Institut français d'archéologie orientale.",
+        "Edwards, D. N. (2004). The Nubian Past: An Archaeology of the Sudan. Routledge."
+      ]
     }
   ]
 }
