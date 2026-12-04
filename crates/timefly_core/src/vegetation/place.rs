@@ -330,6 +330,10 @@ pub(crate) fn decide_cell(
     if field.settlements.is_some_and(|s| s.reserved(x, z)) {
         return d;
     }
+    // Trees keep off every site's clearing: no wood grows through a town or a camp.
+    if class == SizeClass::Tree && field.settlements.is_some_and(|s| s.cleared(x, z)) {
+        return d;
+    }
     // The texel's categories.
     let (f, i) = pick_texel(grid, x, z, seed);
     let era = vegetation_era(field.age);
