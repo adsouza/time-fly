@@ -2258,6 +2258,14 @@ fn cultures_pick_their_styles() {
     assert_eq!(at(30.96, 46.10, 2500.0), Style::Tell);
     // Mycenae, 1300 BCE.
     assert_eq!(at(37.73, 22.75, 1300.0), Style::Tell);
+    // Attica (Athens's own cell centre is in the Saronic Gulf), 800 BCE; Attica, Corinth,
+    // Miletus and Olynthus, 400 BCE; Corinth under Rome, 100 CE.
+    assert_eq!(at(38.05, 23.8, 800.0), Style::Packed);
+    assert_eq!(at(38.05, 23.8, 400.0), Style::Hippodamian);
+    assert_eq!(at(37.91, 22.88, 400.0), Style::Hippodamian);
+    assert_eq!(at(37.53, 27.28, 400.0), Style::Hippodamian);
+    assert_eq!(at(40.29, 23.35, 400.0), Style::Hippodamian);
+    assert_eq!(at(37.91, 22.88, -100.0), Style::Castrum);
     // Carthage's hinterland, 300 BCE.
     assert_eq!(at(36.6, 10.1, 300.0), Style::Hippodamian);
     // Rome, 100 CE.

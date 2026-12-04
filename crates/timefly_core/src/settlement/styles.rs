@@ -6,7 +6,9 @@
 //!
 //! - **Packed:** Jericho's and Tell Qaramel's clustered houses; Çatalhöyük's houses entered from
 //!   the roof, wall to wall (Hodder 2006); the Kura–Araxes villages of clustered houses; the
-//!   Minoan towns' agglutinated blocks (Gournia); the Ancestral Puebloan room blocks.
+//!   Minoan towns' agglutinated blocks (Gournia); the Greek villages after the Mycenaeans,
+//!   stone houses packed along lanes (Zagora on Andros, Emporio on Chios); the Ancestral
+//!   Puebloan room blocks.
 //! - **Longhouses:** the Linear Pottery houses, 20–40 m long and parallel (Bickle & Whittle
 //!   2013); Bell Beaker, Hallstatt and La Tène farmsteads; Frankish and Viking halls; the
 //!   Haida and Makah plank houses in rows along the beach.
@@ -20,9 +22,9 @@
 //!   Arabian, Ethiopian and Saharan towns; Jenne-jeno and the Sahel towns; the Persian and
 //!   Central Asian towns, the early Islamic towns and the Swahili stone towns, the Mauryan and
 //!   Gupta towns. Medinas and the Islamic town come later with their own style.
-//! - **Hippodamian:** Carthage's grid on the Byrsa slope; the Etruscan grid at Marzabotto. (The
-//!   planned Greek towns, Miletus, Priene and Olynthus, would be here too, but the chronology
-//!   has no classical Greek civilization: Greece falls to La Tène by then.)
+//! - **Hippodamian:** the planned Greek towns, Miletus rebuilt on Hippodamus's plan after 479
+//!   BCE, Priene and Olynthus (Hoepfner & Schwandner 1994); Carthage's grid on the Byrsa slope;
+//!   the Etruscan grid at Marzabotto.
 //! - **Castrum:** the Roman camp town, two main streets (cardo and decumanus) crossing at the
 //!   forum in square blocks (Timgad, Silchester, Aosta).
 //! - **Wards:** the walled ward (fang/li) cities, square to the compass with the palace to the
@@ -62,6 +64,7 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Çatalhöyük", Style::Packed),
     ("Kura–Araxes", Style::Packed),
     ("Minoans", Style::Packed),
+    ("Greek dark age", Style::Packed),
     ("Ancestral Puebloans", Style::Packed),
     ("Linear Pottery", Style::Longhouses),
     ("Bell Beaker", Style::Longhouses),
@@ -130,6 +133,7 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Swahili towns", Style::Medina),
     ("Maurya", Style::Tell),
     ("Gupta", Style::Tell),
+    ("Greek classical", Style::Hippodamian),
     ("Carthage", Style::Hippodamian),
     ("Etruscans", Style::Hippodamian),
     ("Roman kingdom", Style::Castrum),

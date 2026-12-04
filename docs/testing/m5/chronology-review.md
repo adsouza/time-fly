@@ -161,7 +161,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 80 | 1188 | 1,188 BCE | 3,213 | egypt | civil war | Event | egypt |  |  |
 | 81 | 1150 | 1,150 BCE | 3,175 | levant | Phoenicians | Civilization | levant | until 332 BCE |  |
 | 81 | 1150 | 1,150 BCE | 3,175 | mesopotamia | Elamites | Admixture | mesopotamia |  |  |
-| 82 | 1100 | 1,100 BCE | 3,125 | frangistan | Greek dark age | Event | frangistan |  | large region |
+| 82 | 1100 | 1,100 BCE | 3,125 | frangistan | Greek dark age | Civilization | aegean |  |  |
 | 83 | 1077 | 1,077 BCE | 3,102 | egypt | collapse | End | egypt | ends New Kingdom (1,554 BCE) |  |
 | 84 | 1075 | 1,075 BCE | 3,100 | egypt | Division | Event | egypt |  |  |
 | 85 | 1050 | 1,050 BCE | 3,075 | levant | Phoenician alphabet | Technology | levant |  |  |
@@ -216,7 +216,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 111 | 500 | 500 BCE | 2,525 | amazonia-and-caribbean | Saladoid | Civilization | amazonia-and-caribbean | until 600 CE | large region |
 | 112 | 492 | 492 BCE | 2,517 | frangistan | Persian war | Event | frangistan |  | large region |
 | 113 | 480 | 480 BCE | 2,505 | india | Buddhism | Event | india |  |  |
-| 113 | 480 | 480 BCE | 2,505 | frangistan | Greek classical | Event | frangistan |  | large region |
+| 113 | 480 | 480 BCE | 2,505 | frangistan | Greek classical | Civilization | aegean | replaces Greek dark age (1,100 BCE); until 27 BCE |  |
 | 114 | 450 | 450 BCE | 2,475 | frangistan | La Tène | Civilization | frangistan | until 50 BCE | large region |
 | 115 | 332 | 332 BCE | 2,357 | egypt | Macedonians | Admixture | egypt |  |  |
 | 116 | 329 | 329 BCE | 2,354 | persia | fall | End | persia | ends Achaemenids (550 BCE) |  |
