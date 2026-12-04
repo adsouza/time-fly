@@ -437,6 +437,7 @@ fn raised_buildings_stand_on_their_platforms() {
         ground_m: 65.0,
         seed: 7,
         kit: KitId(0),
+        mesh: 1,
         platform_base_m: Some(62.5),
     };
     let world = building_transform(&building, raised.ground_m)
@@ -496,6 +497,7 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
             ground_m: 60.0,
             seed: 7,
             kit: KitId(0),
+            mesh: 0,
             platform_base_m: None,
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();

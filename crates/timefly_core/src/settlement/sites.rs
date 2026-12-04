@@ -2,10 +2,13 @@
 
 use bevy_math::DVec3;
 
+use super::coverage::family_at;
 use super::layout::{Layout, Path, layout};
 use super::params::*;
 use super::styles::{style_at, style_for_culture};
-use super::{DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Style, Tier};
+use super::{
+    Climate, DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Style, Tier,
+};
 use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
@@ -13,6 +16,7 @@ use crate::landuse::LandUseSample;
 use crate::terrain::{blended_height_m, blended_surface_m};
 use crate::vegetation::lattice::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
 use crate::vegetation::place::blended_byte;
+use crate::worldgen::biome::{BiomeClass, effective_biome, vegetation_era};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::worldgen::grid::RegionGrid;
 use crate::worldgen::noise::hash3;
@@ -84,6 +88,16 @@ impl Ground {
 fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
     let level = blended_surface_m(grid, x, z);
     (level > blended_height_m(grid, x, z) + WET_M).then_some(level)
+}
+
+/// The climate of the site at region-local `(x, z)` at `age`: the biome of the texel the plants
+/// would read there for `seed` ([`crate::vegetation::place::pick_texel`]), as that era's
+/// vegetation sees it.
+pub fn climate_at(grid: &RegionGrid, age: YearsBp, x: f64, z: f64, seed: u32) -> Climate {
+    let (f, i) = crate::vegetation::place::pick_texel(grid, x, z, seed);
+    let biome =
+        BiomeClass::from_u8(f.surface()[i][0]).map(|b| effective_biome(vegetation_era(age), b));
+    Climate::of(biome)
 }
 
 /// The ground at region-local `(x, z)` (direction `dir`) and whether the point itself is wet.
@@ -298,13 +312,21 @@ pub fn decide_cell(
         d.near_documented = true;
         return d;
     }
+    // A camp keeps its own shapes whatever the culture.
+    let style = if tier == Tier::Camp {
+        Style::Grid
+    } else {
+        style_at(render_to_geo(cell.dir), age, tier)
+    };
     let (lo, hi) = building_range(tier);
     let buildings = lo
         + ((f64::from(hi - lo + 1) * seed_unit(cell.seed, STREAM_BUILDINGS)) as u32).min(hi - lo);
     d.site = Some(Site {
         origin: SiteOrigin::Lattice(*cell),
         tier,
-        kit: inputs.kits.for_culture(None),
+        kit: inputs
+            .kits
+            .for_family(family_at(render_to_geo(cell.dir), age, tier, style)),
         centre: RenderDir(here),
         seed: hash3([cell.seed as i32, STREAM_LAYOUT as i32, 0], SETTLEMENT_SEED),
         buildings,
@@ -312,12 +334,7 @@ pub fn decide_cell(
         farming: farms,
         platform_top_m,
         setting: setting_at(inputs, RenderDir(here), tier),
-        // A camp keeps its own shapes whatever the culture.
-        style: if tier == Tier::Camp {
-            Style::Grid
-        } else {
-            style_at(render_to_geo(cell.dir), age, tier)
-        },
+        style,
     });
     d
 }
