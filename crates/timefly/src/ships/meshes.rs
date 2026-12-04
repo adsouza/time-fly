@@ -1,50 +1,139 @@
-//! The Harappan river boat, generated in code (M5 plan Task 13): a flat-bottomed hull whose prow
-//! and stern sweep up high, a cabin amidships, a mast with a yard and a square sail, and a
-//! steering oar at the stern, as the boat on the Mohenjo-daro tablet and the Lothal models show
-//! it. The sizes are calls (the evidence gives shapes, not sizes).
+//! Vessel geometry, generated in code from a type's kit ([`super::kits`], M5 plan Tasks 13 and
+//! 20): the hull from its form (a planked or reed hull swept up at the ends, a square-ended junk,
+//! a round quffa), the spars, cabins, deckhouses, funnels and paddle wheels as boxes and prisms,
+//! and each mast's sail (square, battened lug, lateen) about the mast's axis, so the shell can
+//! sway it.
 //!
 //! Local axes: `+x` toward the prow, `+y` up, `+z` to starboard; the waterline's centre at the
-//! origin. The hull spans `±length / 2` and `±beam / 2` and reaches the draft below the water.
-//! The sail and yard are their own mesh, about the mast's axis, so the shell can sway them.
+//! origin. Every part keeps within the hull's `±length / 2` and `±beam / 2` (a steering oar or a
+//! yard may reach a little past the sides, as the real ones did), and the hull reaches the
+//! draft below the water. Faces are flat-shaded, every triangle its own vertices.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
 
-/// Rings along the hull, prow to stern.
+use super::kits::{Ends, HullForm, Rig, VesselKit};
+
+/// Rings along a long hull, stern to prow.
 const HULL_RINGS: usize = 24;
-/// The deck's height above the waterline amidships (m).
-pub const DECK_M: f32 = 0.6;
-/// How high the prow and stern rise above the deck (m).
-pub const END_RISE_M: f32 = 2.2;
-/// The mast: its position along the hull (share of the half-length, forward of amidships),
-/// height above the deck and radius (m).
-pub const MAST_AT: f32 = 0.2;
-pub const MAST_HEIGHT_M: f32 = 7.0;
-pub const MAST_RADIUS_M: f32 = 0.1;
-/// The sail's width (across the hull) and height (m), its foot this far above the deck.
-pub const SAIL_WIDTH_M: f32 = 4.2;
-pub const SAIL_HEIGHT_M: f32 = 4.0;
-pub const SAIL_FOOT_M: f32 = 2.4;
+/// Segments round a round hull, and its rings from the keel to the rim.
+const BOWL_SIDES: usize = 16;
+const BOWL_RINGS: usize = 3;
+/// Sides of a mast, oar or funnel prism.
+const PRISM_SIDES: usize = 6;
 
-/// The hull's half-beam at `u` (−1 stern, 1 prow) as a share of the half-beam: full amidships,
-/// drawing in toward the ends.
-fn half_beam_share(u: f32) -> f32 {
-    (1.0 - u.abs().powi(4)).max(0.0).sqrt().max(0.06)
+/// Triangles in flat-shaded positions, built up part by part.
+#[derive(Default, Clone)]
+pub struct Builder {
+    positions: Vec<Vec3>,
+    triangles: Vec<[usize; 3]>,
 }
 
-/// The sheer (the hull's top edge) at `u` above the waterline (m): the deck amidships, sweeping
-/// up to [`END_RISE_M`] more at the ends.
-fn sheer_m(u: f32) -> f32 {
-    DECK_M + END_RISE_M * u.abs().powi(3)
-}
+impl Builder {
+    /// Adds `points` and triangles indexing them (from 0).
+    fn add(&mut self, points: &[Vec3], triangles: &[[usize; 3]]) {
+        let base = self.positions.len();
+        self.positions.extend_from_slice(points);
+        self.triangles
+            .extend(triangles.iter().map(|t| t.map(|i| base + i)));
+    }
 
-/// The bottom at `u` (m): flat at the draft amidships, curving up toward the waterline past
-/// 60 % of the half-length.
-fn bottom_m(u: f32, draft: f32) -> f32 {
-    let t = ((u.abs() - 0.6) / 0.4).clamp(0.0, 1.0);
-    -draft + (draft + 0.3) * t * t
+    /// A box of `size` centred at `centre`, turned by `rotation`.
+    pub fn cuboid(&mut self, centre: Vec3, size: Vec3, rotation: Quat) {
+        let h = size / 2.0;
+        let corner =
+            |x: f32, y: f32, z: f32| centre + rotation * Vec3::new(x * h.x, y * h.y, z * h.z);
+        let p: Vec<Vec3> = [
+            (-1., -1., -1.),
+            (1., -1., -1.),
+            (1., 1., -1.),
+            (-1., 1., -1.),
+            (-1., -1., 1.),
+            (1., -1., 1.),
+            (1., 1., 1.),
+            (-1., 1., 1.),
+        ]
+        .iter()
+        .map(|&(x, y, z)| corner(x, y, z))
+        .collect();
+        self.add(
+            &p,
+            &[
+                [0, 2, 1],
+                [0, 3, 2],
+                [4, 5, 6],
+                [4, 6, 7],
+                [0, 1, 5],
+                [0, 5, 4],
+                [3, 7, 6],
+                [3, 6, 2],
+                [0, 4, 7],
+                [0, 7, 3],
+                [1, 2, 6],
+                [1, 6, 5],
+            ],
+        );
+    }
+
+    /// A closed prism of `radius` from `a` to `b` ([`PRISM_SIDES`] sides).
+    pub fn prism(&mut self, a: Vec3, b: Vec3, radius: f32) {
+        let axis = (b - a).normalize_or(Vec3::Y);
+        let side = if axis.y.abs() < 0.9 { Vec3::Y } else { Vec3::X };
+        let u = axis.cross(side).normalize() * radius;
+        let v = axis.cross(u).normalize() * radius;
+        let mut p = Vec::new();
+        for k in 0..PRISM_SIDES {
+            let t = std::f32::consts::TAU * k as f32 / PRISM_SIDES as f32;
+            let r = u * t.cos() + v * t.sin();
+            p.push(a + r);
+            p.push(b + r);
+        }
+        p.push(a);
+        p.push(b);
+        let (ca, cb) = (2 * PRISM_SIDES, 2 * PRISM_SIDES + 1);
+        let mut tris = Vec::new();
+        for k in 0..PRISM_SIDES {
+            let (i, j) = (2 * k, 2 * ((k + 1) % PRISM_SIDES));
+            tris.push([i, j, j + 1]);
+            tris.push([i, j + 1, i + 1]);
+            tris.push([ca, j, i]);
+            tris.push([cb, i + 1, j + 1]);
+        }
+        self.add(&p, &tris);
+    }
+
+    /// A quad strip grid of `rows × cols` cells over `at(s, t)` for `s, t` in `[0, 1]`.
+    fn sheet(&mut self, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
+        let mut p = Vec::new();
+        for r in 0..=rows {
+            for c in 0..=cols {
+                p.push(at(c as f32 / cols as f32, r as f32 / rows as f32));
+            }
+        }
+        let idx = |r: usize, c: usize| r * (cols + 1) + c;
+        let mut tris = Vec::new();
+        for r in 0..rows {
+            for c in 0..cols {
+                tris.push([idx(r, c), idx(r, c + 1), idx(r + 1, c + 1)]);
+                tris.push([idx(r, c), idx(r + 1, c + 1), idx(r + 1, c)]);
+            }
+        }
+        self.add(&p, &tris);
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.triangles.is_empty()
+    }
+
+    pub fn positions(&self) -> &[Vec3] {
+        &self.positions
+    }
+
+    pub fn mesh(&self) -> Mesh {
+        flat_mesh(&self.positions, &self.triangles)
+    }
 }
 
 /// A mesh from positions and triangles, with flat normals per face (every triangle its own
@@ -70,130 +159,324 @@ fn flat_mesh(positions: &[Vec3], triangles: &[[usize; 3]]) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
 }
 
-/// The hull: rings of four points (port sheer, port chine, starboard chine, starboard sheer)
-/// from stern to prow, joined into the two sides and the bottom, with a deck between the sheers
-/// where they run level. Drawn two-sided, so the open ends read from inside too.
-pub fn hull_mesh(hull: &Hull) -> Mesh {
+/// The hull's half-beam at `u` (−1 stern, 1 prow) as a share of the half-beam: full amidships,
+/// drawing in toward the ends to `form.end_share`.
+pub fn half_beam_share(form: &HullForm, u: f32) -> f32 {
+    (1.0 - u.abs().powf(form.fineness))
+        .max(0.0)
+        .sqrt()
+        .max(form.end_share)
+}
+
+/// The sheer (the hull's top edge) at `u` above the waterline (m): the deck amidships, rising
+/// toward the prow and the stern by the form's rises.
+pub fn sheer_m(form: &HullForm, u: f32) -> f32 {
+    let rise = if u >= 0.0 {
+        form.prow_rise_m
+    } else {
+        form.stern_rise_m
+    };
+    form.deck_m + rise * u.abs().powf(form.rise_power)
+}
+
+/// The bottom at `u` (m): flat at the draft amidships, curving up toward the waterline past
+/// `form.flat_to` of the half-length.
+pub fn bottom_m(form: &HullForm, u: f32, draft: f32) -> f32 {
+    let t = ((u.abs() - form.flat_to) / (1.0 - form.flat_to).max(1e-3)).clamp(0.0, 1.0);
+    -draft + (draft + 0.3 * form.deck_m.min(1.0)) * t * t
+}
+
+/// The hull (module docs) into `b`.
+pub fn hull(b: &mut Builder, hull: &Hull, form: &HullForm) {
+    match form.ends {
+        Ends::Round => bowl(b, hull, form),
+        Ends::Pointed | Ends::Square => long_hull(b, hull, form),
+    }
+}
+
+/// A long hull: rings of four points (port sheer, port chine, starboard chine, starboard sheer)
+/// from stern to prow, joined into the two sides and the bottom, closed at square ends by a
+/// transom, with a deck between the sheers where they run level. Drawn two-sided.
+fn long_hull(b: &mut Builder, hull: &Hull, form: &HullForm) {
     let (half_l, half_b, draft) = (
         hull.length_m as f32 / 2.0,
         hull.beam_m as f32 / 2.0,
         hull.draft_m as f32,
     );
-    let mut positions = Vec::new();
+    let ring_u = |k: usize| -1.0 + 2.0 * k as f32 / HULL_RINGS as f32;
+    let mut points = Vec::new();
     for k in 0..=HULL_RINGS {
-        let u = -1.0 + 2.0 * k as f32 / HULL_RINGS as f32;
+        let u = ring_u(k);
         let x = u * half_l;
-        let b = half_b * half_beam_share(u);
-        let (top, bottom) = (sheer_m(u), bottom_m(u, draft));
-        positions.extend([
-            Vec3::new(x, top, -b),
-            Vec3::new(x, bottom, -b * 0.8),
-            Vec3::new(x, bottom, b * 0.8),
-            Vec3::new(x, top, b),
+        let w = half_b * half_beam_share(form, u);
+        let (top, bottom) = (sheer_m(form, u), bottom_m(form, u, draft));
+        points.extend([
+            Vec3::new(x, top, -w),
+            Vec3::new(x, bottom, -w * form.chine),
+            Vec3::new(x, bottom, w * form.chine),
+            Vec3::new(x, top, w),
         ]);
     }
-    let mut triangles = Vec::new();
+    let mut tris = Vec::new();
     for k in 0..HULL_RINGS {
-        let (a, b) = (4 * k, 4 * (k + 1));
+        let (a, c) = (4 * k, 4 * (k + 1));
         for s in 0..3 {
-            triangles.push([a + s, b + s, b + s + 1]);
-            triangles.push([a + s, b + s + 1, a + s + 1]);
+            tris.push([a + s, c + s, c + s + 1]);
+            tris.push([a + s, c + s + 1, a + s + 1]);
         }
     }
-    // The deck, at the deck's height wherever the sheer is within 0.3 m of it.
-    let deck: Vec<usize> = (0..=HULL_RINGS)
-        .filter(|&k| {
-            let u = -1.0 + 2.0 * k as f32 / HULL_RINGS as f32;
-            sheer_m(u) < DECK_M + 0.3
-        })
+    if form.ends == Ends::Square {
+        for a in [0, 4 * HULL_RINGS] {
+            tris.push([a, a + 1, a + 2]);
+            tris.push([a, a + 2, a + 3]);
+        }
+    }
+    b.add(&points, &tris);
+    // The deck, wherever the sheer is within 0.3 m of the deck's height.
+    let level: Vec<usize> = (0..=HULL_RINGS)
+        .filter(|&k| sheer_m(form, ring_u(k)) < form.deck_m + 0.3)
         .collect();
-    for w in deck.windows(2) {
-        let base = positions.len();
-        for &k in w {
-            let p = positions[4 * k];
-            let q = positions[4 * k + 3];
-            positions.push(Vec3::new(p.x, DECK_M, p.z * 0.97));
-            positions.push(Vec3::new(q.x, DECK_M, q.z * 0.97));
+    for w in level.windows(2) {
+        if w[1] != w[0] + 1 {
+            continue;
         }
-        triangles.push([base, base + 2, base + 3]);
-        triangles.push([base, base + 3, base + 1]);
+        let deck: Vec<Vec3> = w
+            .iter()
+            .flat_map(|&k| {
+                let (p, q) = (points[4 * k], points[4 * k + 3]);
+                [
+                    Vec3::new(p.x, form.deck_m - form.deck_drop_m, p.z * 0.97),
+                    Vec3::new(q.x, form.deck_m - form.deck_drop_m, q.z * 0.97),
+                ]
+            })
+            .collect();
+        b.add(&deck, &[[0, 2, 3], [0, 3, 1]]);
     }
-    flat_mesh(&positions, &triangles)
 }
 
-/// The sail and its yard about the mast's axis (the local origin at the mast's foot on deck):
-/// a square sail [`SAIL_WIDTH_M`] across the hull and [`SAIL_HEIGHT_M`] tall, bellied slightly
-/// forward, its foot [`SAIL_FOOT_M`] above the deck, and the yard along its head.
-pub fn sail_mesh() -> Mesh {
-    let (w, h, foot) = (SAIL_WIDTH_M / 2.0, SAIL_HEIGHT_M, SAIL_FOOT_M);
-    let cols = 6;
-    let rows = 4;
-    let mut positions = Vec::new();
-    for r in 0..=rows {
-        for c in 0..=cols {
-            let (s, t) = (c as f32 / cols as f32, r as f32 / rows as f32);
-            let z = -w + 2.0 * w * s;
-            let belly = 0.35 * (std::f32::consts::PI * s).sin() * (std::f32::consts::PI * t).sin();
-            positions.push(Vec3::new(0.15 + belly, foot + h * t, z));
-        }
-    }
-    let mut triangles = Vec::new();
-    let at = |r: usize, c: usize| r * (cols + 1) + c;
-    for r in 0..rows {
-        for c in 0..cols {
-            triangles.push([at(r, c), at(r, c + 1), at(r + 1, c + 1)]);
-            triangles.push([at(r, c), at(r + 1, c + 1), at(r + 1, c)]);
+/// A round hull (the quffa): a bowl of [`BOWL_SIDES`] segments from the keel to a rim at the
+/// deck's height, its widest at the rim, with a flat floor inside just under the rim.
+fn bowl(b: &mut Builder, hull: &Hull, form: &HullForm) {
+    let radius = (hull.length_m.min(hull.beam_m) / 2.0) as f32;
+    let draft = hull.draft_m as f32;
+    let mut points = vec![Vec3::new(0.0, -draft, 0.0)];
+    for r in 1..=BOWL_RINGS {
+        let t = r as f32 / BOWL_RINGS as f32;
+        // A shallow bowl: wide at the bottom, rounding up to the rim.
+        let ring_r = radius * (1.0 - (1.0 - t).powi(2) * 0.6);
+        let y = -draft + (form.deck_m + draft) * t.powf(1.6);
+        for s in 0..BOWL_SIDES {
+            let a = std::f32::consts::TAU * s as f32 / BOWL_SIDES as f32;
+            points.push(Vec3::new(ring_r * a.cos(), y, ring_r * a.sin()));
         }
     }
-    // The yard: a thin square spar along the sail's head.
-    let top = foot + h + 0.08;
-    let base = positions.len();
-    for (y, x) in [
-        (top - 0.08, 0.07),
-        (top + 0.08, 0.07),
-        (top + 0.08, 0.23),
-        (top - 0.08, 0.23),
-    ] {
-        positions.push(Vec3::new(x, y, -w - 0.2));
-        positions.push(Vec3::new(x, y, w + 0.2));
+    let ring = |r: usize, s: usize| 1 + (r - 1) * BOWL_SIDES + s % BOWL_SIDES;
+    let mut tris = Vec::new();
+    for s in 0..BOWL_SIDES {
+        tris.push([0, ring(1, s + 1), ring(1, s)]);
+        for r in 1..BOWL_RINGS {
+            tris.push([ring(r, s), ring(r, s + 1), ring(r + 1, s + 1)]);
+            tris.push([ring(r, s), ring(r + 1, s + 1), ring(r + 1, s)]);
+        }
     }
-    for s in 0..4 {
-        let (a, b) = (base + 2 * s, base + 2 * ((s + 1) % 4));
-        triangles.push([a, b, b + 1]);
-        triangles.push([a, b + 1, a + 1]);
+    // The floor.
+    let floor_y = form.deck_m - form.deck_drop_m;
+    let centre = points.len();
+    points.push(Vec3::new(0.0, floor_y, 0.0));
+    for s in 0..BOWL_SIDES {
+        let a = std::f32::consts::TAU * s as f32 / BOWL_SIDES as f32;
+        points.push(Vec3::new(
+            0.95 * radius * a.cos(),
+            floor_y,
+            0.95 * radius * a.sin(),
+        ));
     }
-    flat_mesh(&positions, &triangles)
+    for s in 0..BOWL_SIDES {
+        tris.push([centre, centre + 1 + (s + 1) % BOWL_SIDES, centre + 1 + s]);
+    }
+    b.add(&points, &tris);
 }
 
-/// Where the mast stands on the hull (local): its foot on the deck.
-pub fn mast_foot(hull: &Hull) -> Vec3 {
-    Vec3::new(MAST_AT * hull.length_m as f32 / 2.0, DECK_M, 0.0)
+/// The sail of `rig` about its mast's axis (the local origin at the mast's foot on deck) into
+/// `b`, its yard (and battens) with it.
+pub fn sail(b: &mut Builder, rig: &Rig) {
+    use std::f32::consts::PI;
+    match *rig {
+        Rig::None => {}
+        Rig::Square {
+            width_m,
+            height_m,
+            foot_m,
+        } => {
+            let w = width_m / 2.0;
+            b.sheet(4, 6, |s, t| {
+                let belly = 0.08 * width_m * (PI * s).sin() * (PI * t).sin();
+                Vec3::new(0.15 + belly, foot_m + height_m * t, -w + width_m * s)
+            });
+            let top = foot_m + height_m + 0.08;
+            b.cuboid(
+                Vec3::new(0.15, top, 0.0),
+                Vec3::new(0.16, 0.16, width_m + 0.4),
+                Quat::IDENTITY,
+            );
+        }
+        Rig::Lug {
+            width_m,
+            height_m,
+            foot_m,
+            battens,
+        } => {
+            // Fore-and-aft along the hull, its luff a little ahead of the mast, its head peaked
+            // up aft; flat between the battens.
+            let fore = 0.25 * width_m;
+            let corner = |s: f32, t: f32| {
+                let x = fore - width_m * s;
+                let peak = 0.25 * height_m * s * t;
+                Vec3::new(x, foot_m + height_m * t + peak, 0.1)
+            };
+            b.sheet(battens.max(1) as usize, 2, corner);
+            for k in 0..=battens.max(1) {
+                let t = k as f32 / battens.max(1) as f32;
+                b.prism(corner(0.0, t), corner(1.0, t), 0.06);
+            }
+        }
+        Rig::Lateen {
+            yard_m,
+            foot_m,
+            peak_m,
+        } => {
+            // A triangle under a long yard slung from low forward to high aft.
+            let tack = Vec3::new(0.45 * yard_m, foot_m, 0.1);
+            let peak = Vec3::new(-0.55 * yard_m, foot_m + peak_m, 0.1);
+            let clew = Vec3::new(-0.35 * yard_m, foot_m, 0.1);
+            b.add(&[tack, peak, clew], &[[0, 1, 2]]);
+            b.prism(tack - (peak - tack) * 0.05, peak, 0.08);
+        }
+    }
 }
 
-/// The cabin amidships, a little aft of the mast: `(centre, size)` of its box (local).
-pub fn cabin(hull: &Hull) -> (Vec3, Vec3) {
-    let size = Vec3::new(0.25 * hull.length_m as f32, 1.4, 0.65 * hull.beam_m as f32);
-    (
-        Vec3::new(-0.15 * hull.length_m as f32, DECK_M + size.y / 2.0, 0.0),
-        size,
-    )
+/// What a kit draws (module docs), by colour: the body's parts as `(colour index, mesh)` (the
+/// hull, spars, cabins, deckhouses and funnels, merged per colour) and each mast's sail with its
+/// foot (local).
+pub struct KitGeometry {
+    pub body: Vec<(usize, Builder)>,
+    pub sails: Vec<(Builder, Vec3)>,
 }
 
-/// The steering oar: `(centre, length, rotation)` of its shaft (local), over the starboard
-/// quarter, raking down astern into the water.
-pub fn steering_oar(hull: &Hull) -> (Vec3, f32, Quat) {
-    let length = 0.4 * hull.length_m as f32;
-    let rake = 0.6;
-    let rotation = Quat::from_rotation_z(rake - std::f32::consts::FRAC_PI_2);
-    let centre = Vec3::new(
-        -0.45 * hull.length_m as f32,
-        DECK_M - 0.1,
-        0.42 * hull.beam_m as f32,
-    );
-    (centre, length, rotation)
+/// The kit's geometry for `hull` (module docs).
+pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
+    let colours = kit.colours.len();
+    let mut body: Vec<Builder> = vec![Builder::default(); colours];
+    let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
+    let deck = kit.form.deck_m;
+    hull(&mut body[kit.hull_colour], h, &kit.form);
+    // Outriggers and twin hulls: a float on booms, or a second hull, inside the beam.
+    if let Some(float_colour) = kit.outrigger {
+        let float_len = 0.6 * h.length_m as f32;
+        let z = half_b * 0.85;
+        body[float_colour].cuboid(
+            Vec3::new(0.0, 0.1, z),
+            Vec3::new(float_len, 0.35, 0.35),
+            Quat::IDENTITY,
+        );
+        for x in [-0.2 * half_l, 0.2 * half_l] {
+            body[float_colour].cuboid(
+                Vec3::new(x, deck + 0.1, z / 2.0),
+                Vec3::new(0.15, 0.12, z),
+                Quat::IDENTITY,
+            );
+        }
+    }
+    for c in &kit.cabins {
+        let size = Vec3::new(
+            c.length_share * h.length_m as f32,
+            c.height_m,
+            c.beam_share * h.beam_m as f32,
+        );
+        body[c.colour].cuboid(
+            Vec3::new(
+                c.at * half_l,
+                deck - kit.form.deck_drop_m + c.base_m + size.y / 2.0,
+                0.0,
+            ),
+            size,
+            Quat::IDENTITY,
+        );
+    }
+    for f in &kit.funnels {
+        let foot = Vec3::new(f.at * half_l, deck + f.base_m, f.z_share * half_b);
+        body[f.colour].prism(foot, foot + Vec3::Y * f.height_m, f.radius_m);
+    }
+    if let Some(w) = &kit.paddle_wheel {
+        // A drum of paddles across the stern.
+        let x = -half_l + w.radius_m;
+        let centre = Vec3::new(x, w.radius_m * 0.55, 0.0);
+        body[w.colour].prism(
+            centre - Vec3::Z * (w.width_share * half_b),
+            centre + Vec3::Z * (w.width_share * half_b),
+            w.radius_m,
+        );
+    }
+    let mut sails = Vec::new();
+    for m in &kit.masts {
+        let foot = Vec3::new(m.at * half_l, deck, 0.0);
+        body[kit.spar_colour].prism(foot, foot + Vec3::Y * m.height_m, m.radius_m);
+        let mut s = Builder::default();
+        sail(&mut s, &m.rig);
+        if !s.is_empty() {
+            sails.push((s, foot));
+        }
+    }
+    if let Some(oar) = &kit.steering_oar {
+        // Over the starboard quarter, raking down astern into the water.
+        let top = Vec3::new(-0.35 * half_l, deck + 0.4, 0.8 * half_b);
+        let blade = Vec3::new(-0.95 * half_l, -0.4, 0.85 * half_b);
+        let len = top.distance(blade);
+        let end = top + (blade - top) * (oar.length_share * h.length_m as f32 / len).min(1.0);
+        body[kit.spar_colour].prism(top, end, 0.07);
+    }
+    KitGeometry {
+        body: body
+            .into_iter()
+            .enumerate()
+            .filter(|(_, b)| !b.is_empty())
+            .collect(),
+        sails,
+    }
 }
 
-/// Triangle counts, for the draw budget: the hull and the sail with its yard.
+/// The highest point of the kit's masts, funnels and cabins above the waterline, and its foot's
+/// `x` (local): what the fly's mast capsule stands on.
+pub fn tallest(kit: &VesselKit, h: &Hull) -> (f32, f32) {
+    let half_l = h.length_m as f32 / 2.0;
+    let deck = kit.form.deck_m;
+    let mut best = (deck, 0.0);
+    for m in &kit.masts {
+        best = best.max_by_height((deck + m.height_m, m.at * half_l));
+    }
+    for f in &kit.funnels {
+        best = best.max_by_height((deck + f.base_m + f.height_m, f.at * half_l));
+    }
+    for c in &kit.cabins {
+        best = best.max_by_height((
+            deck - kit.form.deck_drop_m + c.base_m + c.height_m,
+            c.at * half_l,
+        ));
+    }
+    best
+}
+
+trait ByHeight {
+    fn max_by_height(self, other: Self) -> Self;
+}
+
+impl ByHeight for (f32, f32) {
+    fn max_by_height(self, other: Self) -> Self {
+        if other.0 > self.0 { other } else { self }
+    }
+}
+
+/// Triangle counts, for the draw budget.
 pub fn triangle_count(mesh: &Mesh) -> usize {
     match mesh.indices() {
         Some(Indices::U32(i)) => i.len() / 3,

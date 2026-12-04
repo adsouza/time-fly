@@ -3,8 +3,8 @@
 //! - **Routes** ([`VesselRoutes`]): once the shown region's era has its continental pass (the
 //!   [`HydroCache`]), each vessel that [`sails`] at that age gets its route on the era's rivers
 //!   ([`river_route`]). A route that fails validation draws no traffic and logs one `info`.
-//!   Only types with a kit ([`KITTED_TYPES`]) on rivers sail until Task 20 gives the table's
-//!   other types their kits and routes lakes, coasts and sea lanes.
+//!   Only types with a kit ([`kits::kit`]) on rivers sail until Task 20 routes lakes, coasts and
+//!   sea lanes.
 //! - **In the region** ([`Ships`]): each valid route that enters the region is traced along the
 //!   region's drawn river ([`trace`]) from its first point inside, keeping a hull's corners clear
 //!   of the banks, and gets [`Vessel::count_on`] boats for the traced length.
@@ -22,6 +22,7 @@
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
 
+pub mod kits;
 pub mod meshes;
 pub mod wake;
 
@@ -34,7 +35,6 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use bevy::render::render_resource::Face;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::obstacles::Obstacle;
@@ -56,16 +56,14 @@ use crate::terrain::TERRAIN_LAYER;
 use crate::terrain::view::RegionCamera;
 use crate::water::water_pull_m;
 
-/// The vessel types with a kit (M5 Task 13; Task 20 adds the rest of the table's).
-pub const KITTED_TYPES: &[&str] = &["harappan-river-boat"];
-
-/// Whether `v` sails at `age`: its era holds the age, its type has a kit and its water is a
-/// river (lakes, coasts and sea lanes are routed in Task 20).
+/// Whether `v` sails at `age`: its era holds the age, its type has a kit ([`kits::kit`]) and
+/// its water is a river (lakes, coasts and sea lanes are routed in Task 20).
 pub fn sails(v: &Vessel, age: YearsBp) -> bool {
-    v.in_era(age)
-        && KITTED_TYPES.contains(&v.type_id.as_str())
-        && matches!(v.water, Water::River { .. })
+    v.in_era(age) && kits::kit(&v.type_id).is_some() && matches!(v.water, Water::River { .. })
 }
+
+/// The mast's (or funnel's) collider radius (m).
+pub const MAST_COLLIDER_RADIUS_M: f32 = 0.2;
 
 /// Boats draw out to this distance (m), fading over the last [`SHIP_FADE_M`].
 pub const SHIP_RANGE_M: f32 = 8_000.0;
@@ -181,18 +179,68 @@ impl Ships {
     }
 }
 
-/// The boats' meshes and materials: a hull per vessel, by index into [`shipped_vessels`].
+/// One vessel's drawn parts: its body meshes with their materials, and each sail with its
+/// mast's foot (local).
+#[derive(Clone)]
+pub struct KitAssets {
+    pub body: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
+    pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+}
+
+/// A kitted vessel's heights, for its colliders.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct KitHeights {
+    /// The sheer's height amidships above the waterline (m).
+    pub deck_m: f32,
+    /// The tallest mast, funnel or cabin top above the waterline (m), and its foot's `x`
+    /// (local).
+    pub top_m: f32,
+    pub top_x_m: f32,
+}
+
+/// Each vessel's [`KitHeights`], by index into [`shipped_vessels`] (`None` without a kit),
+/// worked out once.
+pub fn kit_heights() -> &'static [Option<KitHeights>] {
+    static HEIGHTS: std::sync::OnceLock<Vec<Option<KitHeights>>> = std::sync::OnceLock::new();
+    HEIGHTS.get_or_init(|| {
+        shipped_vessels()
+            .iter()
+            .map(|v| {
+                let kit = kits::kit(&v.type_id)?;
+                let (top_m, top_x_m) = meshes::tallest(&kit, &v.hull);
+                Some(KitHeights {
+                    deck_m: kit.form.deck_m,
+                    top_m,
+                    top_x_m,
+                })
+            })
+            .collect()
+    })
+}
+
+/// The boats' meshes and materials: each kitted vessel's parts, by index into
+/// [`shipped_vessels`], and the wake.
 #[derive(Resource, Clone)]
 pub struct ShipAssets {
-    pub hulls: Vec<Handle<Mesh>>,
-    pub sail: Handle<Mesh>,
-    pub cabin: Handle<Mesh>,
-    pub spar: Handle<Mesh>,
+    pub kits: Vec<Option<KitAssets>>,
     pub wake: Handle<Mesh>,
-    pub wood: Handle<StandardMaterial>,
-    pub matting: Handle<StandardMaterial>,
-    pub cloth: Handle<StandardMaterial>,
     pub foam: Handle<StandardMaterial>,
+}
+
+/// A two-sided material in `paint` with the shade floor, transmissive for a sail.
+fn kit_material(paint: &kits::Paint, sail: bool) -> StandardMaterial {
+    let [r, g, b] = paint.srgb;
+    let colour = Color::srgb(r, g, b);
+    StandardMaterial {
+        base_color: colour,
+        perceptual_roughness: paint.roughness,
+        double_sided: true,
+        cull_mode: None,
+        emissive: shade_floor_emissive(colour),
+        // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
+        diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
+        ..default()
+    }
 }
 
 fn load_ship_assets(
@@ -200,41 +248,52 @@ fn load_ship_assets(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let two_sided = |colour: Color, roughness: f32| StandardMaterial {
-        base_color: colour,
-        perceptual_roughness: roughness,
-        double_sided: true,
-        cull_mode: None,
-        emissive: shade_floor_emissive(colour),
-        ..default()
+    // One material per distinct paint (and per sail paint), shared by every kit.
+    let mut made: Vec<(kits::Paint, bool, Handle<StandardMaterial>)> = Vec::new();
+    let mut material = |paint: &kits::Paint, sail: bool| {
+        if let Some((_, _, h)) = made.iter().find(|(p, s, _)| p == paint && *s == sail) {
+            return h.clone();
+        }
+        let h = materials.add(kit_material(paint, sail));
+        made.push((*paint, sail, h.clone()));
+        h
     };
+    let kits = shipped_vessels()
+        .iter()
+        .map(|v| {
+            let kit = kits::kit(&v.type_id)?;
+            let geometry = meshes::kit_geometry(&kit, &v.hull);
+            Some(KitAssets {
+                body: geometry
+                    .body
+                    .iter()
+                    .map(|(c, b)| (meshes.add(b.mesh()), material(&kit.colours[*c], false)))
+                    .collect(),
+                sails: geometry
+                    .sails
+                    .iter()
+                    .map(|(b, foot)| {
+                        (
+                            meshes.add(b.mesh()),
+                            material(&kit.colours[kit.sail_colour], true),
+                            *foot,
+                        )
+                    })
+                    .collect(),
+            })
+        })
+        .collect();
+    let foam = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        cull_mode: None,
+        ..default()
+    });
     commands.insert_resource(ShipAssets {
-        hulls: shipped_vessels()
-            .iter()
-            .map(|v| meshes.add(meshes::hull_mesh(&v.hull)))
-            .collect(),
-        sail: meshes.add(meshes::sail_mesh()),
-        cabin: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
-        spar: meshes.add(Cylinder::new(1.0, 1.0)),
+        kits,
         wake: meshes.add(wake::wake_mesh()),
-        // Reed-bundled or planked hull, tarred dark; matting for the cabin; undyed cotton sail.
-        wood: materials.add(two_sided(Color::srgb(0.36, 0.26, 0.17), 0.85)),
-        matting: materials.add(StandardMaterial {
-            cull_mode: Some(Face::Back),
-            ..two_sided(Color::srgb(0.62, 0.52, 0.34), 0.95)
-        }),
-        // Thin cotton: lit through from the sunny side, so its shaded face isn't black.
-        cloth: materials.add(StandardMaterial {
-            diffuse_transmission: SAIL_TRANSMISSION,
-            ..two_sided(Color::srgb(0.86, 0.82, 0.71), 0.9)
-        }),
-        foam: materials.add(StandardMaterial {
-            base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
-            alpha_mode: AlphaMode::Blend,
-            unlit: true,
-            cull_mode: None,
-            ..default()
-        }),
+        foam,
     });
 }
 
@@ -416,7 +475,7 @@ fn stream_ships(
             "boats on the drawn river"
         );
         for slot in 0..count {
-            let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel, v);
+            let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel);
             commands.entity(root).insert(Ship {
                 route: r,
                 slot,
@@ -434,23 +493,16 @@ fn stream_ships(
 #[derive(Component, Copy, Clone, Debug)]
 pub struct ShipSail;
 
-/// Spawns one boat of vessel `index` (its root, with the hull, cabin, mast, oar and sail as
+/// Spawns one boat of vessel `index` (its root, with its kit's body parts and sails as
 /// children) and its wake, both hidden until posed.
-fn spawn_boat(
-    commands: &mut Commands,
-    assets: &ShipAssets,
-    index: usize,
-    v: &Vessel,
-) -> (Entity, Entity) {
+fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (Entity, Entity) {
     let range = VisibilityRange {
         start_margin: 0.0..0.0,
         end_margin: SHIP_RANGE_M - SHIP_FADE_M..SHIP_RANGE_M,
         use_aabb: false,
     };
     let layer = RenderLayers::layer(TERRAIN_LAYER);
-    let (cabin_at, cabin_size) = meshes::cabin(&v.hull);
-    let mast = meshes::mast_foot(&v.hull);
-    let (oar_at, oar_len, oar_rot) = meshes::steering_oar(&v.hull);
+    let kit = assets.kits[index].as_ref();
     let root = commands
         .spawn((Transform::default(), Visibility::Hidden))
         .with_children(|b| {
@@ -464,42 +516,16 @@ fn spawn_boat(
                     range.clone(),
                 )
             };
-            b.spawn(part(
-                &assets.hulls[index],
-                &assets.wood,
-                Transform::IDENTITY,
-            ));
-            b.spawn(part(
-                &assets.cabin,
-                &assets.matting,
-                Transform::from_translation(cabin_at).with_scale(cabin_size),
-            ));
-            b.spawn(part(
-                &assets.spar,
-                &assets.wood,
-                Transform::from_translation(mast + Vec3::Y * (meshes::MAST_HEIGHT_M / 2.0))
-                    .with_scale(Vec3::new(
-                        meshes::MAST_RADIUS_M,
-                        meshes::MAST_HEIGHT_M,
-                        meshes::MAST_RADIUS_M,
-                    )),
-            ));
-            b.spawn(part(
-                &assets.spar,
-                &assets.wood,
-                Transform::from_translation(oar_at)
-                    .with_rotation(oar_rot)
-                    .with_scale(Vec3::new(0.07, oar_len, 0.07)),
-            ));
-            b.spawn((
-                ShipSail,
-                part(
-                    &assets.sail,
-                    &assets.cloth,
-                    Transform::from_translation(mast),
-                ),
-                NotShadowCaster,
-            ));
+            for (mesh, material) in kit.iter().flat_map(|k| &k.body) {
+                b.spawn(part(mesh, material, Transform::IDENTITY));
+            }
+            for (mesh, material, foot) in kit.iter().flat_map(|k| &k.sails) {
+                b.spawn((
+                    ShipSail,
+                    part(mesh, material, Transform::from_translation(*foot)),
+                    NotShadowCaster,
+                ));
+            }
         })
         .id();
     let wake = commands
@@ -536,10 +562,11 @@ impl BoatPose {
         (-self.heading.y).atan2(self.heading.x) as f32
     }
 
-    /// Its hull's box and its mast's capsule (region-local).
-    pub fn obstacles(&self, v: &Vessel) -> [Obstacle; 2] {
+    /// Its hull's box and its tallest mast's or funnel's capsule (region-local), for a vessel
+    /// of `heights`.
+    pub fn obstacles(&self, v: &Vessel, heights: &KitHeights) -> [Obstacle; 2] {
         let h = &v.hull;
-        let top = meshes::DECK_M;
+        let top = heights.deck_m;
         let bottom = -h.draft_m as f32;
         let hull = Obstacle::OrientedBox {
             centre_m: DVec3::new(
@@ -554,7 +581,7 @@ impl BoatPose {
             ),
             yaw: self.yaw(),
         };
-        let foot = meshes::mast_foot(h);
+        let foot = Vec3::new(heights.top_x_m, heights.deck_m, 0.0);
         let (s, c) = self.yaw().sin_cos();
         let mast = Obstacle::Capsule {
             base_m: DVec3::new(
@@ -562,8 +589,8 @@ impl BoatPose {
                 self.at_m.y + f64::from(foot.y),
                 self.at_m.z - f64::from(s * foot.x),
             ),
-            height_m: meshes::MAST_HEIGHT_M,
-            radius_m: meshes::MAST_RADIUS_M * 2.0,
+            height_m: (heights.top_m - heights.deck_m).max(0.5),
+            radius_m: MAST_COLLIDER_RADIUS_M,
         };
         [hull, mast]
     }
@@ -664,8 +691,8 @@ pub fn pose_ships(
                 .with_scale(Vec3::splat(scale));
             *wake_visibility = Visibility::Inherited;
         }
-        if let Some(fly) = fly.as_deref() {
-            for o in pose.obstacles(v) {
+        if let (Some(fly), Some(heights)) = (fly.as_deref(), &kit_heights()[shown.vessel]) {
+            for o in pose.obstacles(v, heights) {
                 if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
                     obstacles.push(o);
                 }

@@ -155,7 +155,7 @@ fn boats_sail_their_drawn_river_in_their_era() {
             assert!((pose.at_m.y - 10.0).abs() < 0.1, "{}", pose.at_m.y);
             assert!((pose.heading.length() - 1.0).abs() < 1e-9);
             // Its hull and mast: the box about it, turned to its heading.
-            let [hull, mast] = pose.obstacles(v);
+            let [hull, mast] = pose.obstacles(v, kit_heights()[indus()].as_ref().unwrap());
             let Obstacle::OrientedBox {
                 centre_m, half_m, ..
             } = hull
@@ -314,32 +314,82 @@ fn app_with(grid: &Arc<RegionGrid>) -> App {
     app
 }
 
+/// Every kit's hull keeps to its type's length and beam and reaches its draft; its spars,
+/// cabins, funnels and sails keep to its length; and a boat stays a handful of draws of at most
+/// a couple of thousand triangles.
 #[test]
-fn the_meshes_keep_to_the_hull() {
-    let v = &shipped_vessels()[indus()];
-    let hull = meshes::hull_mesh(&v.hull);
-    let positions = hull
-        .attribute(Mesh::ATTRIBUTE_POSITION)
-        .and_then(|a| a.as_float3())
-        .unwrap();
-    let (half_l, half_b) = (v.hull.length_m as f32 / 2.0, v.hull.beam_m as f32 / 2.0);
-    let mut lowest = f32::MAX;
-    for p in positions {
+fn every_kit_keeps_to_its_hull() {
+    let table = timefly_core::maritime::shipped_table();
+    let mut kitted = Vec::new();
+    for t in &table.types {
+        let Some(kit) = kits::kit(&t.id) else {
+            continue;
+        };
+        kitted.push(t.id.as_str());
+        let (half_l, half_b) = (t.hull.length_m as f32 / 2.0, t.hull.beam_m as f32 / 2.0);
+        let mut hull = meshes::Builder::default();
+        meshes::hull(&mut hull, &t.hull, &kit.form);
+        let mut lowest = f32::MAX;
+        for p in hull.positions() {
+            assert!(
+                p.x.abs() <= half_l + 1e-3 && p.z.abs() <= half_b + 1e-3,
+                "{}: {p:?}",
+                t.id
+            );
+            lowest = lowest.min(p.y);
+        }
         assert!(
-            p[0].abs() <= half_l + 1e-4 && p[2].abs() <= half_b + 1e-4,
-            "{p:?}"
+            (lowest + t.hull.draft_m as f32).abs() < 1e-3,
+            "{}: {lowest}",
+            t.id
         );
-        lowest = lowest.min(p[1]);
+        let g = meshes::kit_geometry(&kit, &t.hull);
+        let mut triangles = 0;
+        for (_, b) in &g.body {
+            triangles += meshes::triangle_count(&b.mesh());
+            for p in b.positions() {
+                assert!(p.x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
+            }
+        }
+        for (b, foot) in &g.sails {
+            triangles += meshes::triangle_count(&b.mesh());
+            for p in b.positions() {
+                assert!((*p + *foot).x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
+            }
+        }
+        assert!(
+            g.body.len() + g.sails.len() <= 8,
+            "{}: {} draws",
+            t.id,
+            g.body.len() + g.sails.len()
+        );
+        assert!(triangles < 2_000, "{}: {triangles}", t.id);
     }
-    assert!((lowest + v.hull.draft_m as f32).abs() < 1e-4, "{lowest}");
-    // The prow and stern rise above the deck.
-    let highest = positions.iter().map(|p| p[1]).fold(f32::MIN, f32::max);
-    assert!(highest > meshes::DECK_M + 1.5, "{highest}");
-    // Small: a boat is a handful of draws of a few hundred triangles.
-    let triangles = meshes::triangle_count(&hull)
-        + meshes::triangle_count(&meshes::sail_mesh())
-        + meshes::triangle_count(&wake::wake_mesh());
-    assert!(triangles < 400, "{triangles}");
+    // The river types sail first.
+    for id in [
+        "harappan-river-boat",
+        "nile-reed-skiff",
+        "egyptian-plank-boat",
+        "mesopotamian-reed-boat",
+        "quffa",
+        "chinese-junk",
+        "river-paddle-steamer",
+        "dugout-canoe",
+        "birchbark-canoe",
+    ] {
+        assert!(kitted.contains(&id), "{id}");
+    }
+    // The Harappan prow and stern rise above its deck.
+    let harappan = kits::kit("harappan-river-boat").unwrap();
+    let v = &shipped_vessels()[indus()];
+    let mut hull = meshes::Builder::default();
+    meshes::hull(&mut hull, &v.hull, &harappan.form);
+    let highest = hull
+        .positions()
+        .iter()
+        .map(|p| p.y)
+        .fold(f32::MIN, f32::max);
+    assert!(highest > harappan.form.deck_m + 1.5, "{highest}");
 }
 
 /// The boat renders of 2026-12-04: a boat 8 km off floated 5 m over the curved water, and the
@@ -413,17 +463,21 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
     }
 }
 
-/// Until Task 20 gives them kits and routes their lakes, coasts and lanes, the table's other
-/// types stay off the water: at the 2260 BCE stop the Indus boat sails, the Nile skiff and the
-/// Euphrates reed boat, in their eras, do not.
+/// Kitted types on rivers sail in their eras; until Task 20 routes lakes, coasts and lanes,
+/// the rest stay off the water.
 #[test]
-fn only_kitted_river_types_sail() {
+fn kitted_river_types_sail() {
     let age = bce_age(2260.0);
     let by_id = |id: &str| shipped_vessels().iter().find(|v| v.id == id).unwrap();
-    assert!(sails(by_id("harappan-river-boat"), age));
-    for id in ["nile-reed-skiff", "euphrates-reed-boat"] {
-        assert!(by_id(id).in_era(age), "{id}");
-        assert!(!sails(by_id(id), age), "{id}");
+    for id in [
+        "harappan-river-boat",
+        "nile-reed-skiff",
+        "euphrates-reed-boat",
+    ] {
+        assert!(sails(by_id(id), age), "{id}");
     }
+    // In its era, but on a sea lane.
+    assert!(by_id("aegean-galley").in_era(bce_age(1340.0)));
+    assert!(!sails(by_id("aegean-galley"), bce_age(1340.0)));
     assert!(!sails(by_id("harappan-river-boat"), bce_age(1340.0)));
 }

@@ -1230,14 +1230,15 @@ pub fn site_line(hydro: &EraHydrology, stop: &str, site: &str, at: (f64, f64)) -
     )
 }
 
-/// One judged line per vessel that sails at `age` ([`crate::ships::sails`], M5 Task 13): its
+/// One judged line per Harappan vessel that sails at `age` ([`crate::ships::sails`], M5 Task
+/// 13; the slice's boats): its
 /// route on the era's rivers ([`river_route`](timefly_core::maritime::routes::river_route))
 /// must validate, and a reach to the mouth must end in the ocean.
 pub fn vessel_lines(hydro: &EraHydrology, stop: &str, age: YearsBp) -> Vec<(bool, String)> {
     use timefly_core::maritime::routes::river_route;
     timefly_core::maritime::shipped_vessels()
         .iter()
-        .filter(|v| crate::ships::sails(v, age))
+        .filter(|v| v.culture == "Harappan" && crate::ships::sails(v, age))
         .map(
             |v| match river_route(&hydro.lattice, &hydro.rivers, &v.water, &v.hull) {
                 Ok(r) => {

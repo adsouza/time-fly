@@ -218,7 +218,9 @@ fn route(grid: &RegionGrid) -> Route {
     Route::new(points, true)
 }
 
-/// The era's routes, once its continental pass is in: what `route_vessels` writes.
+/// The era's routes, once its continental pass is in: what `route_vessels` writes, for the
+/// Indus boat (the cases are the Indus slice's; the other river craft's routes are the same
+/// mock route and would only crowd it).
 fn routes_for(grid: &RegionGrid) -> VesselRoutes {
     let age = grid.spec.snapshot;
     VesselRoutes {
@@ -226,7 +228,7 @@ fn routes_for(grid: &RegionGrid) -> VesselRoutes {
         routes: shipped_vessels()
             .iter()
             .enumerate()
-            .filter(|(_, v)| crate::ships::sails(v, age))
+            .filter(|(_, v)| v.id == "harappan-river-boat" && crate::ships::sails(v, age))
             .map(|(k, _)| (k, Ok(route(grid))))
             .collect(),
     }
