@@ -37,7 +37,8 @@
 //! (no second sidecar writer). `--from-shot` restores the shot's noise unless `--noise=` is given.
 //!
 //! `--boat=D[,AZ[,TYPE]]`, anywhere among the arguments, keeps the fly `D` metres from the
-//! region's first boat (M5 Task 13), or its first boat of vessel type or entry `TYPE` (Task 20),
+//! region's boat nearest its centre (M5 Task 13), or that of vessel type or entry `TYPE` (Task
+//! 20),
 //! `AZ` degrees round from astern (0 astern, 90 to starboard; default 30) and `0.35 D` above
 //! its waterline, facing it, every frame once the boats are on the water, so the chase camera
 //! frames the boat and the plants and buildings stream round it.
@@ -2060,8 +2061,8 @@ fn macro_eye(
     }
 }
 
-/// `--boat=D[,AZ[,TYPE]]`: the fly held `D` metres from the region's first boat (of vessel type
-/// or entry `TYPE`), `AZ` degrees round from astern and `0.35 D` above its waterline, facing it.
+/// `--boat=D[,AZ[,TYPE]]`: the fly held `D` metres from the region's boat nearest its centre (of
+/// vessel type or entry `TYPE`), `AZ` degrees round from astern and `0.35 D` above its waterline, facing it.
 #[derive(Resource, Clone)]
 struct BoatFollow {
     distance_m: f64,
@@ -2076,6 +2077,7 @@ fn follow_boat(
     time: Res<Time<Virtual>>,
     fly: Option<ResMut<FlyState>>,
     mut logged: Local<bool>,
+    mut chosen: Local<Option<(usize, u32)>>,
 ) {
     let (Some(mut fly), Some(grid)) = (fly, ships.grid()) else {
         return;
@@ -2089,18 +2091,36 @@ fn follow_boat(
                 .is_some_and(|r| vessels[r.vessel].type_id == t || vessels[r.vessel].id == t)
         })
     };
-    let Some(ship) = boats
-        .iter()
-        .filter(wanted)
-        .min_by_key(|s| (s.route, s.slot))
-    else {
+    // The boat nearest the region's centre when the boats first show, where the terrain is
+    // drawn in full (the first boat of a long route can sit near the region's edge); kept after.
+    let elapsed = time.elapsed_secs_f64();
+    let pose_of = |ship: &timefly::ships::Ship| {
+        let shown = ships.shown().get(ship.route)?;
+        let v = &vessels[shown.vessel];
+        Some(timefly::ships::boat_pose(
+            grid,
+            &shown.path,
+            v,
+            ship,
+            elapsed,
+        ))
+    };
+    if chosen.is_none_or(|c| !boats.iter().any(|s| (s.route, s.slot) == c)) {
+        *chosen = boats
+            .iter()
+            .filter(wanted)
+            .filter_map(|s| pose_of(s).map(|p| ((s.route, s.slot), p.at_m.xz().length())))
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(c, _)| c);
+    }
+    let Some(pose) = chosen.and_then(|c| {
+        boats
+            .iter()
+            .find(|s| (s.route, s.slot) == c)
+            .and_then(pose_of)
+    }) else {
         return;
     };
-    let Some(shown) = ships.shown().get(ship.route) else {
-        return;
-    };
-    let v = &timefly_core::maritime::shipped_vessels()[shown.vessel];
-    let pose = timefly::ships::boat_pose(grid, &shown.path, v, ship, time.elapsed_secs_f64());
     let az = follow.azimuth_deg.to_radians();
     // Astern is −heading; turning toward starboard (the heading's right, +z in the hull's axes).
     let astern = -pose.heading;

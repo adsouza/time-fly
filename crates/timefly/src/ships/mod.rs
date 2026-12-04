@@ -121,6 +121,13 @@ pub fn wake_placement(at: Vec3, camera: Vec3) -> (Vec3, f32) {
 /// arm.
 pub const WAKE_REACH_M: f32 = wake::WAKE_LENGTH_M + 2.0;
 
+/// The wake's size for a hull `length_m` long, as a share of the mesh's: the mesh is a 12 m
+/// boat's, a canoe's is a third of it. Never larger, so [`WAKE_REACH_M`] bounds every wake (the
+/// big ships' wakes are drawn at the 12 m boat's).
+pub fn wake_size(length_m: f64) -> f32 {
+    ((length_m / 12.0) as f32).clamp(0.35, 1.0)
+}
+
 /// Each vessel's route on the shown age's rivers, by index into [`shipped_vessels`]: only
 /// vessels whose era holds the age. Tests insert it directly.
 #[derive(Resource, Clone, Debug, Default)]
@@ -688,7 +695,7 @@ pub fn pose_ships(
             let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c));
             *wake = Transform::from_translation(at)
                 .with_rotation(yaw)
-                .with_scale(Vec3::splat(scale));
+                .with_scale(Vec3::splat(scale * wake_size(v.hull.length_m)));
             *wake_visibility = Visibility::Inherited;
         }
         if let (Some(fly), Some(heights)) = (fly.as_deref(), &kit_heights()[shown.vessel]) {
