@@ -265,13 +265,88 @@ pub fn row_blocks(rows: u32, block: u32) -> Vec<Range<u32>> {
 #[cfg(not(target_arch = "wasm32"))]
 #[instrument(level = "debug", skip_all, fields(snapshot_myr = inputs.spec.snapshot.myr(), fallback = inputs.fallback), err)]
 pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
-    generate_until_cancelled(inputs, &std::sync::atomic::AtomicBool::new(false)).map(|g| g.0)
+    generate_until_cancelled(inputs, None, &std::sync::atomic::AtomicBool::new(false)).map(|g| g.0)
 }
 
-/// [`generate_parallel`] until `cancel` is set, with the prep's time in each stage.
+/// Lattice nodes per run of a parallel fill: about 1 to 4 ms of sampling each, and a region's
+/// up to 4 million nodes in at most about 130 runs.
+#[cfg(not(target_arch = "wasm32"))]
+const FILL_RUN_NODES: usize = 32_768;
+
+/// Samples the rest of `prep`'s lattice fill in runs across the
+/// [`AsyncComputeTaskPool`](bevy::tasks::AsyncComputeTaskPool), then stores them in order, so
+/// the lattices are exactly what its own steps would fill; false if `cancel` was set first.
+#[cfg(not(target_arch = "wasm32"))]
+fn fill_in_parallel<F: CoarseField + Sync>(
+    prep: &mut RegionPrep<'_, F>,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> bool {
+    use bevy::tasks::AsyncComputeTaskPool;
+
+    let runs = prep.fill_runs(FILL_RUN_NODES);
+    let filled = {
+        let sampler = prep.fill_sampler();
+        let sampler = &sampler;
+        AsyncComputeTaskPool::get().scope(|s| {
+            for run in &runs {
+                s.spawn(
+                    async move { (!cancel.load(Ordering::Relaxed)).then(|| sampler.sample(run)) },
+                );
+            }
+        })
+    };
+    let Some(filled) = filled.into_iter().collect::<Option<Vec<_>>>() else {
+        return false;
+    };
+    for run in filled {
+        prep.add_fill(run);
+    }
+    true
+}
+
+/// A region's lattices planned and filled ahead of its run, from its inputs before the era's
+/// continental pass is in: the fill reads only the field, so the job does it while the pass
+/// runs. `fallback` is the inputs' own, since it shapes the field.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) struct EarlyFill {
+    pub(super) lattices: timefly_core::worldgen::generate::FilledLattices,
+    pub(super) fallback: bool,
+    pub(super) took: Duration,
+}
+
+/// The plan and fill of [`generate_until_cancelled`] alone, on `inputs` (their pass, climate and
+/// land use unread); `None` if cancelled or the field cannot be built.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn fill_until_cancelled(
+    inputs: &GenInputs,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Option<EarlyFill> {
+    let started = Instant::now();
+    let field = inputs.field().ok()?;
+    let mut prep = RegionPrep::new(inputs.spec, &field, None, None);
+    while prep.stage() == PrepStage::Plan {
+        if cancel.load(Ordering::Relaxed) {
+            return None;
+        }
+        prep.step(WEB_PREP_STEP * 16);
+    }
+    if !fill_in_parallel(&mut prep, cancel) {
+        return None;
+    }
+    Some(EarlyFill {
+        lattices: prep.into_filled()?,
+        fallback: inputs.fallback,
+        took: started.elapsed(),
+    })
+}
+
+/// [`generate_parallel`] until `cancel` is set, with the prep's time in each stage. `early` is
+/// this region's [`fill_until_cancelled`], taken up when it was filled with the same `fallback`;
+/// its time is logged apart, as it overlapped the wait for the era's pass.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn generate_until_cancelled(
     inputs: &GenInputs,
+    early: Option<EarlyFill>,
     cancel: &std::sync::atomic::AtomicBool,
 ) -> Result<(RegionGrid, PrepTimes), GenError> {
     use bevy::tasks::AsyncComputeTaskPool;
@@ -287,10 +362,23 @@ pub(super) fn generate_until_cancelled(
         inputs.hydro.as_deref(),
         inputs.climate.as_ref(),
     );
+    let early = early.filter(|e| e.fallback == inputs.fallback);
+    let early_fill_ms = early.as_ref().map(|e| e.took.as_secs_f64() * 1e3);
+    if let Some(early) = early {
+        prep = prep.with_filled(early.lattices);
+    }
     let mut times = PrepTimes::default();
     loop {
         if cancel.load(Ordering::Relaxed) {
             return Err(GenError::Cancelled);
+        }
+        if prep.stage() == PrepStage::Fill {
+            let started = Instant::now();
+            if !fill_in_parallel(&mut prep, cancel) {
+                return Err(GenError::Cancelled);
+            }
+            times.add(PrepStage::Fill, started.elapsed());
+            continue;
         }
         if times.step(&mut prep, WEB_PREP_STEP * 16) {
             break;
@@ -339,6 +427,7 @@ pub(super) fn generate_until_cancelled(
         rows_ms = format!("{:.0}", started.elapsed().as_secs_f64() * 1e3 - prep_ms),
         threads = AsyncComputeTaskPool::get().thread_num(),
         stages_ms = %times,
+        early_fill_ms = early_fill_ms.map(|ms| format!("{ms:.0}")),
         "region generated in parallel"
     );
     Ok((grid, times))

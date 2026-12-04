@@ -253,6 +253,12 @@ impl Lattice {
         end - start
     }
 
+    /// Whether `other` covers the same nodes from the same source: a lattice of the same size,
+    /// level and reach.
+    pub(super) fn same_layout(&self, other: &Lattice) -> bool {
+        self.n == other.n && self.level == other.level && self.half_m == other.half_m
+    }
+
     pub(super) fn planned(&self) -> bool {
         self.next_point == PLAN_UNITS
     }
@@ -294,6 +300,78 @@ impl Lattice {
             }
         }
         used
+    }
+
+    /// The nodes [`fill`](Self::fill) has yet to sample, in its order, in runs of at most
+    /// `chunk` nodes within one face: `(face index, node indices in its block)`.
+    pub(super) fn fill_runs(&self, chunk: usize) -> Vec<(usize, std::ops::Range<usize>)> {
+        let mut runs = Vec::new();
+        for (face, block) in self.blocks.iter().enumerate().skip(self.fill_face) {
+            let Some(block) = block.as_ref() else {
+                continue;
+            };
+            let mut start = block.nodes.len();
+            while start < block.len() {
+                let end = (start + chunk.max(1)).min(block.len());
+                runs.push((face, start..end));
+                start = end;
+            }
+        }
+        runs
+    }
+
+    /// The nodes of one of [`fill_runs`](Self::fill_runs)' runs, sampled as [`fill`](Self::fill)
+    /// samples them; reads only the field, so runs can be sampled side by side.
+    pub(super) fn sample_run<F: CoarseField>(
+        &self,
+        field: &F,
+        face: usize,
+        nodes: std::ops::Range<usize>,
+    ) -> Vec<Node> {
+        let Some(block) = self.blocks[face].as_ref() else {
+            return Vec::new();
+        };
+        nodes
+            .map(|k| {
+                let k = k as u32;
+                let (col, row) = (block.c0 + k % block.w, block.r0 + k / block.w);
+                sample_node(field, self.level, CubeFace::ALL[face], col, row, self.n)
+            })
+            .collect()
+    }
+
+    /// Stores a sampled run, which must start where the face's filled nodes end (runs added in
+    /// [`fill_runs`](Self::fill_runs)' order), exactly as [`fill`](Self::fill) would have.
+    pub(super) fn add_run(&mut self, face: usize, start: usize, nodes: Vec<Node>) {
+        let Some(block) = self.blocks[face].as_mut() else {
+            return;
+        };
+        assert_eq!(start, block.nodes.len(), "fill runs are added in order");
+        for node in nodes {
+            let kind = match self.kinds.iter().rposition(|&k| k == node.kind) {
+                Some(i) => i,
+                None => {
+                    self.kinds.push(node.kind);
+                    self.kinds.len() - 1
+                }
+            };
+            block.nodes.push(
+                PackedNode {
+                    elevation_m: node.elevation_m,
+                    ice: node.ice,
+                    koppen: node.koppen,
+                    kind: u16::try_from(kind).expect("fewer than 65,536 plates"),
+                },
+                block.len(),
+            );
+        }
+        while self.fill_face < 6
+            && self.blocks[self.fill_face]
+                .as_ref()
+                .is_none_or(|b| b.nodes.len() == b.len())
+        {
+            self.fill_face += 1;
+        }
     }
 
     pub(super) fn filled(&self) -> bool {
