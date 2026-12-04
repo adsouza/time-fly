@@ -732,7 +732,7 @@ struct RegionRun {
     failed_gates: Vec<String>,
     /// The plants while flying the path.
     plants: PlantRun,
-    /// The low path: bounces off trunks and boulders, and the lowest height above the flight
+    /// The low path: bounces off trunks, boulders and buildings, and the lowest height above the flight
     /// surface the fly was at.
     bumps: u32,
     lowest_agl_m: Option<f64>,
@@ -1853,7 +1853,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
     if kind == PathKind::Low {
         out.push(low_path_line());
         out.push(format!(
-            "  bounces off trunks and boulders: {}; lowest height above the flight surface: {}",
+            "  bounces off obstacles (trunks, boulders, buildings): {}; lowest height above the flight surface: {}",
             r.bumps,
             r.lowest_agl_m
                 .map_or("not flown".to_string(), |m| format!("{m:.2} m"))
