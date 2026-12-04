@@ -143,6 +143,9 @@ const STREET_VILLAGE_MAX: usize = 30;
 /// A green's length to width, and its least half-length (m).
 const GREEN_RATIO: f64 = 2.5;
 const GREEN_MIN_M: f64 = 40.0;
+/// The most houses round a green (a green about 150 m long); the rest line the road through,
+/// beyond the green's ends.
+const GREEN_MAX_HOUSES: usize = 24;
 /// A market town's church: length, width and ridge height (m).
 const MARKET_CHURCH_M: [f64; 3] = [30.0, 12.0, 16.0];
 /// The fewest buildings a site needs before platforms close its plaza's sides.
@@ -983,8 +986,10 @@ fn medieval_village(site: &Site) -> Layout {
         reach = reach.max(end);
     } else {
         // The lane round the green: an ellipse GREEN_RATIO times longer than wide, long enough
-        // for every house's frontage, the houses set back from it facing in.
-        let need = n as f64 * VILLAGE_FRONTAGE_M;
+        // for the frontage of the houses round it (at most GREEN_MAX_HOUSES), the houses set
+        // back from it facing in. The rest line the road through, beyond the green's ends.
+        let ring = n.min(GREEN_MAX_HOUSES);
+        let need = ring as f64 * VILLAGE_FRONTAGE_M;
         let ellipse_perimeter =
             |a: f64, b: f64| PI * (3.0 * (a + b) - ((3.0 * a + b) * (a + 3.0 * b)).sqrt());
         let ratio = GREEN_RATIO;
@@ -1006,9 +1011,9 @@ fn medieval_village(site: &Site) -> Layout {
         }
         let total = arc[SAMPLES];
         let phase = unit(STREAM_OUTLINE, 0);
-        for k in 0..n {
+        for k in 0..ring {
             let (w, d, h) = size(k);
-            let target = total * ((k as f64 + phase) / n as f64);
+            let target = total * ((k as f64 + phase) / ring as f64);
             let j = arc.partition_point(|&x| x < target).clamp(1, SAMPLES);
             let along = (target - arc[j - 1]) / (arc[j] - arc[j - 1]).max(1e-9);
             let t = TAU * (j as f64 - 1.0 + along.clamp(0.0, 1.0)) / SAMPLES as f64;
@@ -1050,8 +1055,42 @@ fn medieval_village(site: &Site) -> Layout {
                 .collect(),
             width_m: VILLAGE_STREET_M,
         });
+        // The houses along the road through: alternate ends, then alternate sides, clear of
+        // the houses round the green's ends.
+        let front = VILLAGE_STREET_M / 2.0 + VILLAGE_SETBACK_M;
+        let start = a + front + d0 * 1.15 + VILLAGE_SETBACK_M;
+        let mut slots = 0usize;
+        for k in ring..n {
+            let (w, d, h) = size(k);
+            let j = k - ring;
+            let end_sign = if j.is_multiple_of(2) { 1.0 } else { -1.0 };
+            let side = if (j / 2).is_multiple_of(2) { 1.0 } else { -1.0 };
+            let slot = j / 4;
+            slots = slots.max(slot + 1);
+            let u = end_sign * (start + (slot as f64 + 0.5) * VILLAGE_FRONTAGE_M);
+            let v = side * (front + d / 2.0);
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: rot(u, v),
+                    half: [w / 2.0, d / 2.0],
+                    yaw,
+                },
+                height_m: h,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![rot(u, side * front), rot(u, 0.0)],
+                width_m: 1.5,
+            });
+            reach = reach.max(u.abs().hypot(v.abs() + d / 2.0) + w / 2.0);
+        }
         // The road through the village, along its length.
-        let end = a + d0 + VILLAGE_FRONTAGE_M;
+        let end = if slots == 0 {
+            a + d0 + VILLAGE_FRONTAGE_M
+        } else {
+            start + (slots as f64 + 1.0) * VILLAGE_FRONTAGE_M
+        };
         out.paths.push(Path {
             points: vec![rot(-end, 0.0), rot(-a, 0.0)],
             width_m: VILLAGE_STREET_M,

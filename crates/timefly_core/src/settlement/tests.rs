@@ -2533,6 +2533,13 @@ fn medieval_villages_line_a_street_or_a_green() {
                 assert!(n <= 30);
             } else {
                 greens += 1;
+                // A village-sized green, however many houses: the lane round it stays within
+                // 80 m of the centre, the rest of the houses lining the road through.
+                let lane = l.paths.iter().find(|p| p.points.len() > 2).unwrap();
+                assert!(
+                    lane.points.iter().all(|p| p[0].hypot(p[1]) < 80.0),
+                    "{seed}"
+                );
                 // Nothing on the green: no house within 20 m of the centre.
                 for b in &l.buildings {
                     let c = b.footprint.centre;

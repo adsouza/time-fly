@@ -316,6 +316,15 @@ civilizations on the Aegean outline, which already holds the Minoans and the Myc
 La Tène keeps its Europe outline: the Aegean is the smaller region, so its culture comes first at a
 place in Greece. After 27 BCE Greece falls back to Europe's Roman Empire.
 
+## Sumer (2026-12-04)
+
+The sheet starts the Assyrians in 2610 BCE on all of Mesopotamia, so their later start beat Sumer
+everywhere, and Ur captioned "Assyrians" from 2610 BCE to the fall of Ur III. Like the
+2026-12-03 splits, Sumer moves to a region of its own (southern Iraq below Baghdad, from Kish and
+Nippur to the Gulf; `region_outlines.json` says why), `mesopotamia-sumer-bce3300` with it. The
+smaller region comes first, so Ur shows Sumer until 2004 BCE and then falls back to Mesopotamia's
+cultures (the Babylonians, the Assyrians), while Ashur and Nineveh keep the Assyrians throughout.
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).
