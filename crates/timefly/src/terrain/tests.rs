@@ -850,6 +850,26 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
     check(&app, &marked(200.0));
 }
 
+/// Water-fit Task 5: the water is drawn only within a river's own width, and the rest of its
+/// dish (the river floors' lowering, `river_drop`) is painted as wet bank: darker and glossier,
+/// ramped in over the first metre of lowering and faded under snow. The paint itself still reads
+/// the ground's own height, so the dish keeps the colours of the land around it.
+#[test]
+fn the_dish_beside_a_river_is_painted_as_wet_bank() {
+    let src = include_str!("../../assets/shaders/terrain.wesl");
+    for line in [
+        "const WET_BANK_DROP_M = vec2<f32>(0.0, 1.0);",
+        "smoothstep(WET_BANK_DROP_M.x, WET_BANK_DROP_M.y, in.river_drop) * (1.0 - painted.snow);",
+        "albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;",
+        "mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);",
+        "- in.relief + in.river_drop;",
+    ] {
+        assert!(src.contains(line), "terrain.wesl lacks {line:?}");
+    }
+    let water = include_str!("../../assets/shaders/water.wesl");
+    assert!(water.contains("w.ribbon + 0.5 * bank_pixel_m < 0.0"));
+}
+
 /// The land use (M5 Task 9) binds at 112 for the fragment only, both fields side by side: the
 /// inner field's bytes from column 0, the apron's from column `inner.res`, on entry and after a
 /// replace.
