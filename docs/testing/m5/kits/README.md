@@ -125,3 +125,30 @@ These at 30 m with `--eye-agl=30` (the yurt camp at 12), each region centred abo
 a site found by the `kit_poses` probe (the yurt camp about 33 m). Ur above was rendered again
 after the mud-plaster fix. Fiji was also tried at `--eye-agl=60`, about 220 m south, but from
 there the forest hid the village, so the 30 m view stays.
+
+## chibchan
+
+Lower Central America's chiefdoms: round houses of cane and daub under thatch, stone-faced
+platforms and terraces, and the Diquís stone spheres (ruling R37).
+
+- Diquís: a village near Palmar Sur at 1000 CE (centre 8.96184,-83.50968), six spheres in a line
+  across its plaza, the flood-plain houses on stone-faced mounds.
+
+  ![Diquís spheres near Palmar Sur, 1000 CE](chibchan-diquis-palmar-shaded.jpg)
+
+  ![The same village from higher up](chibchan-diquis-palmar-high-shaded.jpg)
+
+- Tairona: a village in the Sierra Nevada de Santa Marta at 1200 CE (centre 10.95534,-73.93458),
+  each round house on its own stone-walled terrace.
+
+  ![Tairona terraces, 1200 CE](chibchan-tairona-sierra-low-shaded.jpg)
+
+  ![The same village from higher up](chibchan-tairona-sierra-shaded.jpg)
+
+- Gran Coclé: a ring village near El Caño at 800 CE (centre 8.41985,-80.53069). The ground here
+  draws as desert with cacti, a biome to look at in the playtest.
+
+  ![A Gran Coclé ring village, 800 CE](chibchan-grancocle-cano-shaded.jpg)
+
+Rendered on the Mac with `region_tour` (shaded, 30 m), each region centred about 33 m south of a
+site found by the `kit_poses` probe; the low views at `--eye-agl=12`, the others at 30.
