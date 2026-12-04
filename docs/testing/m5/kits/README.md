@@ -90,3 +90,38 @@ These six at 30 m with `--eye-agl=30`, each region centred about 90 m south of a
 the `kit_poses` probe; Cambridge at `--eye-agl=60`, about 220 m south (its village is hidden in
 the forest). Pompeii and the Jōmon pit-house camp above were rendered again after the
 tree fix (trees keep off a settlement's clearing).
+
+## american-adobe-stone
+
+- A Maya village near Tikal at 800 CE (centre 17.19244,-89.69714). ![A Maya village, 800 CE](americas-maya-shaded.jpg)
+- A village by Teotihuacan at 500 CE (centre 19.69384,-98.83866). ![A village by Teotihuacan, 500 CE](americas-teotihuacan-shaded.jpg)
+
+## north-american
+
+- A Mississippian village by Cahokia at 1200 CE (centre 38.66501,-90.07691). ![A village by Cahokia, 1200 CE](na-cahokia-shaded.jpg)
+- An Ancestral Puebloan village near Chaco at 1100 CE (centre 36.05431,-107.92173). ![A village near Chaco, 1100 CE](na-chaco-shaded.jpg)
+
+## steppe-yurt
+
+- A herders' camp of yurts near Ulaanbaatar at 1300 CE (centre 47.95683,106.81899). ![Yurts, 1300 CE](steppe-yurts-shaded.jpg)
+
+## asian-stilts
+
+- A village near Ban Chiang at 500 BCE (centre 17.39769,103.28540). ![Houses on stilts, 500 BCE](sea-banchiang-shaded.jpg)
+
+## pacific-islands
+
+- A village on Viti Levu, Fiji, at 1300 CE (centre -17.87037,177.97474). ![A Fijian village, 1300 CE](pacific-fiji-shaded.jpg)
+
+## northern-arctic
+
+- A Thule village at Point Hope, Alaska, at 1300 CE (centre 68.33570,-166.49113). ![Winter houses at Point Hope, 1300 CE](arctic-pointhope-shaded.jpg)
+
+## modern
+
+- A market town by Oxford at 1900 CE (centre 51.74148,-1.23040). ![A modern market town, 1900 CE](modern-oxford-shaded.jpg)
+
+These at 30 m with `--eye-agl=30` (the yurt camp at 12), each region centred about 90 m south of
+a site found by the `kit_poses` probe (the yurt camp about 33 m). Ur above was rendered again
+after the mud-plaster fix. Fiji was also tried at `--eye-agl=60`, about 220 m south, but from
+there the forest hid the village, so the 30 m view stays.
