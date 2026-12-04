@@ -404,7 +404,7 @@ def test_overrides_apply(shipped):
 
 def test_ids_are_unique_and_stable(shipped):
     ids = [e["id"] for e in shipped["entries"]]
-    assert len(ids) == len(set(ids)) == 279
+    assert len(ids) == len(set(ids)) == 282
     for e in shipped["entries"]:
         assert e["id"] == f"{e['region']}-{chron.slug(e['name'])}-{e['convention']}{e['year']}"
     assert chron.slug("Çatalhöyük") == "catalhoyuk"

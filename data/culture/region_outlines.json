@@ -152,6 +152,15 @@
      "parts": [{"countries": ["COD", "COG", "GAB", "CAF", "AGO", "GNQ"]}]},
     {"id": "isthmus", "name": "Lower Central America",
      "why": "Costa Rica, Panama and Colombia's Caribbean north between Mesoamerica and the Andes: the Chibchan chiefdoms (Gran Coclé, Diquís, Tairona). No column of the sheet covers it (M5 Task 16).",
-     "parts": [{"countries": ["CRI", "PAN"]}, {"countries": ["COL"], "clip": {"lat": [5.0, 13.0], "lon": [-80.0, -74.0]}}]}
+     "parts": [{"countries": ["CRI", "PAN"]}, {"countries": ["COL"], "clip": {"lat": [5.0, 13.0], "lon": [-80.0, -74.0]}}]},
+    {"id": "central-panama", "name": "Central Panama",
+     "why": "Panama's central provinces round the Gulf of Parita (Coclé, Herrera, Los Santos, Veraguas): the Gran Coclé chiefdoms of Sitio Conte, El Caño and Cerro Juan Díaz (Cooke 2005).",
+     "parts": [{"countries": ["PAN"], "clip": {"lon": [-81.6, -79.8]}}]},
+    {"id": "southern-costa-rica", "name": "Southern Costa Rica",
+     "why": "The Diquís delta, the Osa peninsula and the General valley: the Diquís chiefdoms and their stone spheres (Palmar Sur, Finca 6, Batambal; Quilter & Hoopes 2003).",
+     "parts": [{"countries": ["CRI"], "clip": {"lat": [8.0, 9.7], "lon": [-84.2, -82.5]}}]},
+    {"id": "sierra-nevada", "name": "Sierra Nevada de Santa Marta",
+     "why": "Colombia's coastal massif: the Tairona towns of stone terraces and paths (Ciudad Perdida, Pueblito; Reichel-Dolmatoff 1951).",
+     "parts": [{"countries": ["COL"], "clip": {"lat": [10.0, 11.4], "lon": [-74.4, -72.8]}}]}
   ]
 }

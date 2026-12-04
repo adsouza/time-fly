@@ -68,7 +68,10 @@
   "east-africa-swahili-towns-ce800": "swahili-coast",
   "east-africa-haya-ironworkers-bce500": "great-lakes",
   "east-africa-d-mt-bce800": "ethiopian-highlands",
-  "east-africa-aksum-ce100": "ethiopian-highlands"
+  "east-africa-aksum-ce100": "ethiopian-highlands",
+  "andes-gran-cocle-ce250": "central-panama",
+  "amazonia-and-caribbean-diquis-ce500": "southern-costa-rica",
+  "amazonia-and-caribbean-tairona-ce900": "sierra-nevada"
  },
  "replaces": {
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -205,7 +208,10 @@
   "australia-first-australians-bce48000": "1788 CE",
   "east-africa-swahili-towns-ce800": "1950 CE",
   "southern-africa-bantu-farmers-ce300": "1950 CE",
-  "east-africa-haya-ironworkers-bce500": "1950 CE"
+  "east-africa-haya-ironworkers-bce500": "1950 CE",
+  "andes-gran-cocle-ce250": "1519 CE",
+  "amazonia-and-caribbean-diquis-ce500": "1519 CE",
+  "amazonia-and-caribbean-tairona-ce900": "1600 CE"
  },
  "labels": {
   "india-harappa-bce2610": "Harappan civilization"

@@ -174,6 +174,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("pacific-islands", "Pacific islands"),
     ("northern-arctic", "Northern and Arctic forms"),
     ("modern", "Modern towns"),
+    ("chibchan", "Chibchan stone, cane and thatch"),
 ];
 
 /// Where and when people lived in a region: the oldest arrival over its ground, and its first
@@ -2045,12 +2046,11 @@ pub const COVERAGE: &[CoverageRow] = &[
         COOKE,
         "Chibchan villages of round houses on low mounds."
     ),
-    fallback!(
+    fam!(
         "isthmus",
         Ce500,
-        "african-round-house",
-        COOKE,
-        "Gran Coclé, Diquís and Tairona: round houses on stone-faced platforms."
+        "chibchan",
+        "Gran Coclé, Diquís and Tairona: round houses of cane and daub under conical thatch, on stone-faced platforms and terraces (Cooke 2005)."
     ),
     fallback!(
         "isthmus",
@@ -2122,6 +2122,107 @@ pub const COVERAGE: &[CoverageRow] = &[
         Ce1500,
         "african-round-house",
         "Villages of round tukuls of stone or wattle under conical thatch; Gondar's castles; modern towns from 1950."
+    ),
+    // Central Panama (Gran Coclé).
+    fam!(
+        "central-panama",
+        BeforeFarming,
+        "camps",
+        "Paleoindian and Archaic foragers (Cueva de los Vampiros, Aguadulce)."
+    ),
+    fallback!(
+        "central-panama",
+        Bce4000,
+        "african-round-house",
+        COOKE,
+        "Villages of round pole-and-thatch houses (Monagrillo)."
+    ),
+    fallback!(
+        "central-panama",
+        Bce1000,
+        "african-round-house",
+        COOKE,
+        "Villages of round houses round the Gulf of Parita."
+    ),
+    fam!(
+        "central-panama",
+        Ce500,
+        "chibchan",
+        "Gran Coclé: villages of round houses round a plaza (El Caño, Cerro Juan Díaz; Cooke 2005)."
+    ),
+    fallback!(
+        "central-panama",
+        Ce1500,
+        "mediterranean-stone",
+        OLIVER,
+        "Spanish colonial towns of stone and adobe (Natá) from 1519; modern towns from 1950."
+    ),
+    // Southern Costa Rica (Diquís).
+    fam!(
+        "southern-costa-rica",
+        BeforeFarming,
+        "camps",
+        "Paleoindian and Archaic foragers."
+    ),
+    fallback!(
+        "southern-costa-rica",
+        Bce4000,
+        "african-round-house",
+        COOKE,
+        "Villages of round pole-and-thatch houses."
+    ),
+    fallback!(
+        "southern-costa-rica",
+        Bce1000,
+        "african-round-house",
+        COOKE,
+        "Aguas Buenas villages of round houses."
+    ),
+    fam!(
+        "southern-costa-rica",
+        Ce500,
+        "chibchan",
+        "Diquís: round houses on cobble-faced mounds round plazas with stone spheres (Finca 6, Batambal; Cooke 2005)."
+    ),
+    fallback!(
+        "southern-costa-rica",
+        Ce1500,
+        "mediterranean-stone",
+        OLIVER,
+        "Spanish colonial towns of stone and adobe from 1519; modern towns from 1950."
+    ),
+    // The Sierra Nevada de Santa Marta (Tairona).
+    fam!(
+        "sierra-nevada",
+        BeforeFarming,
+        "camps",
+        "Archaic foragers of the Caribbean coast."
+    ),
+    fallback!(
+        "sierra-nevada",
+        Bce4000,
+        "african-round-house",
+        COOKE,
+        "Shell-midden villages of round pole-and-thatch houses (Puerto Hormiga, Monsú)."
+    ),
+    fallback!(
+        "sierra-nevada",
+        Bce1000,
+        "african-round-house",
+        COOKE,
+        "Nahuange villages of round houses on the coast and the lower slopes."
+    ),
+    fam!(
+        "sierra-nevada",
+        Ce500,
+        "chibchan",
+        "Tairona: round houses on stone-walled terraces joined by stone paths and stairs (Ciudad Perdida, Pueblito; Cooke 2005)."
+    ),
+    fam!(
+        "sierra-nevada",
+        Ce1500,
+        "chibchan",
+        "Tairona towns until the conquest of 1600, then colonial grids; the Kogi and Arhuaco villages of round thatched houses in the Sierra; modern towns from 1950."
     ),
 ];
 
