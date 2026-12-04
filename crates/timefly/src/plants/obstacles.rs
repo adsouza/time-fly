@@ -48,6 +48,25 @@ pub const OBSTACLE_REBUILD_M: f64 = 5.0;
 /// A boulder's collision sphere, as a share of its drawn radius (module docs).
 pub const BOULDER_COLLIDER_SHARE: f32 = 1.15;
 
+/// A tree near the fly, for what keeps clear of crowns rather than trunks (the low-flight
+/// bench's treetop run): where it stands (region-local `x, z`), its top (m, region-local `y`)
+/// and how far its crown reaches from its trunk (m).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct TreeTop {
+    pub xz: DVec2,
+    pub top_m: f64,
+    pub crown_m: f64,
+}
+
+/// A tree's crown reaches about this share of its height from its trunk (the broadleaf's lobes
+/// sit up to about 0.24 out and 0.2 across; conifers and palms reach less).
+pub const CROWN_REACH_SHARE: f64 = 0.3;
+
+/// The tops of the trees drawn within [`OBSTACLE_REACH_M`] of the fly, rebuilt with
+/// [`NearObstacles`] (nearest first).
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct NearTreeTops(pub Vec<TreeTop>);
+
 /// The trunks, boulders, buildings and hulls near the fly (module docs), nearest first.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct NearObstacles(pub Vec<Obstacle>);
@@ -130,6 +149,40 @@ pub fn plant_obstacle(p: &Plant) -> Option<Obstacle> {
         height_m: p.height_m * height,
         radius_m: p.height_m * radius,
     })
+}
+
+/// `p`'s top, if it is a tree.
+pub fn tree_top(p: &Plant) -> Option<TreeTop> {
+    (p.kind.class() == SizeClass::Tree).then(|| TreeTop {
+        xz: p.local_m.xz(),
+        top_m: p.local_m.y + f64::from(p.height_m),
+        crown_m: CROWN_REACH_SHARE * f64::from(p.height_m),
+    })
+}
+
+/// The tops of the trees within [`OBSTACLE_REACH_M`] of `fly` (along the ground) among the
+/// shown tiles of `tiles`, under each class's cap distance `cap_m`, nearest first.
+pub fn near_tree_tops<'a>(
+    tiles: impl Iterator<Item = &'a PlacedTile>,
+    cap_m: impl Fn(SizeClass) -> f32,
+    fly: DVec3,
+) -> Vec<TreeTop> {
+    let at = fly.xz();
+    let mut found: Vec<(f64, TreeTop)> = Vec::new();
+    for tile in tiles.filter(|t| t.shown && t.key.class == SizeClass::Tree && tile_near(t, at)) {
+        let cap = f64::from(cap_m(tile.key.class));
+        for p in tile.plants.iter() {
+            let d = (p.local_m.xz() - at).length();
+            if d <= OBSTACLE_REACH_M
+                && d < cap
+                && let Some(t) = tree_top(p)
+            {
+                found.push((d, t));
+            }
+        }
+    }
+    found.sort_by(|a, b| a.0.total_cmp(&b.0));
+    found.into_iter().map(|(_, t)| t).collect()
 }
 
 /// A rapids rock's obstacle: its drawn instance (centre and radius, region-local).
@@ -220,11 +273,14 @@ fn update_near_obstacles(
     boxes: Option<Res<BoxObstacles>>,
     moving: Option<Res<MovingObstacles>>,
     mut build: ResMut<ObstacleBuild>,
-    mut near: ResMut<NearObstacles>,
+    (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
     let (Some(fly), Some(tiles)) = (fly, tiles) else {
         if !near.0.is_empty() {
             near.0.clear();
+        }
+        if !tops.0.is_empty() {
+            tops.0.clear();
         }
         *build = ObstacleBuild::default();
         return;
@@ -245,6 +301,10 @@ fn update_near_obstacles(
         .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);
     if moved || print != build.fingerprint {
         build.fixed = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
+        let found = near_tree_tops(tiles.placed(), |c| tiles.cap_m(c), p);
+        if tops.0 != found {
+            tops.0 = found;
+        }
         build.at = Some(p);
         build.fingerprint = print;
     } else if moving_set.is_empty() && !build.had_moving {
@@ -266,6 +326,7 @@ pub struct ObstacleSystems;
 /// [`NearObstacles`] and its system: in `Update`, before the fly steps.
 pub fn add_obstacle_systems(app: &mut App) {
     app.init_resource::<NearObstacles>()
+        .init_resource::<NearTreeTops>()
         .init_resource::<BoxObstacles>()
         .init_resource::<MovingObstacles>()
         .init_resource::<ObstacleBuild>()
@@ -352,6 +413,30 @@ mod tests {
             assert_eq!(kind.class(), SizeClass::Ground);
             assert!(plant_obstacle(&plant(kind, 0.0, 0.0, 2.0)).is_none());
         }
+    }
+
+    #[test]
+    fn only_trees_shown_within_reach_and_the_cap_give_tops() {
+        let trees = vec![
+            plant(PlantKind::BroadleafTree, 30.0, 0.0, 40.0),
+            plant(PlantKind::ConiferTree, 3.0, 0.0, 20.0),
+            plant(PlantKind::BroadleafTree, 60.0, 0.0, 40.0),
+        ];
+        let shrubs = vec![plant(PlantKind::Shrub, 1.0, 0.0, 3.0)];
+        let tiles = [
+            tile(SizeClass::Tree, trees.clone(), true),
+            tile(SizeClass::Tree, trees, false),
+            tile(SizeClass::Shrub, shrubs, true),
+        ];
+        let tops = near_tree_tops(tiles.iter(), |_| f32::INFINITY, DVec3::ZERO);
+        assert_eq!(tops.len(), 2, "{tops:?}");
+        // Nearest first: the conifer, then the broadleaf, its top on its base.
+        assert_eq!(tops[0].xz, DVec2::new(3.0, 0.0));
+        assert_eq!(tops[1].top_m, 50.0);
+        assert_eq!(tops[1].crown_m, CROWN_REACH_SHARE * 40.0);
+        // Past the cap, nothing.
+        assert!(near_tree_tops(tiles.iter(), |_| 2.0, DVec3::ZERO).is_empty());
+        assert!(tree_top(&plant(PlantKind::Moss, 0.0, 0.0, 0.1)).is_none());
     }
 
     #[test]

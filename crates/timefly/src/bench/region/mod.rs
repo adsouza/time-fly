@@ -72,7 +72,7 @@ use crate::fly_camera::{FlySystems, flight_surface_m};
 use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightSystems;
 use crate::hydro::HydroPassFinished;
-use crate::plants::obstacles::NearObstacles;
+use crate::plants::obstacles::{NearObstacles, NearTreeTops};
 use crate::plants::{PlantMaterial, PlantSettings, PlantTier, PlantTiles, PlantsChanged};
 use crate::region::launch::launch_request;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
@@ -944,6 +944,7 @@ struct Plants<'w, 's> {
     boulder_pools: Option<Res<'w, ScatterPoolStats<ScatterMaterial>>>,
     changed: MessageReader<'w, 's, PlantsChanged>,
     near: Option<Res<'w, NearObstacles>>,
+    tops: Option<Res<'w, NearTreeTops>>,
     msaa: Query<'w, 's, &'static Msaa, With<RegionCamera>>,
 }
 
@@ -1322,7 +1323,7 @@ fn start_region(bench: &mut RegionBench, region: usize, now: f64, controls: &mut
 
 /// Puts the fly at the path's pose at `script` seconds: on the high path there; on the low path
 /// moved toward it over the frame's `dt` seconds through `fly_step`'s sweep, against the trunks
-/// and boulders near it ([`path::follow_low_path`]).
+/// and boulders near it, over the tree tops near it in the treetop run ([`path::follow_low_path`]).
 fn fly(
     bench: &mut RegionBench,
     region: usize,
@@ -1342,10 +1343,11 @@ fn fly(
         let settings = LodSettings::region();
         let surface = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
         let near = game.plants.near.as_deref().map_or(&[][..], |n| &n.0);
+        let tops = game.plants.tops.as_deref().map_or(&[][..], |t| &t.0);
         let (next, bump) = if script <= 0.0 {
             (low.at(0.0, surface), None)
         } else {
-            path::follow_low_path(low, *fly, script, dt, surface, near)
+            path::follow_low_path(low, *fly, script, dt, surface, near, tops)
         };
         let run = &mut bench.runs[region];
         run.bumps += u32::from(bump.is_some());

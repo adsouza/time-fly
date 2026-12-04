@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
 use super::PlantVariantMeshes;
-use crate::plants::material::{PlantPart, pcg, plant_vertex_colour};
+use crate::plants::material::{PlantPart, pcg, plant_part_of, plant_vertex_colour};
 
 /// A seeded random source: PCG over a counter, so a kind's variant is the same every run.
 pub(super) struct Rng(u32);
@@ -91,6 +91,15 @@ impl Buffers {
             .map(|p| (*p * scale).to_array())
             .collect();
         let normals: Vec<[f32; 3]> = self.normals.iter().map(|n| n.to_array()).collect();
+        // Bark's lengths (its UV's `v` and its colour's round) scale with the mesh.
+        let mut uvs = self.uvs;
+        let mut colours = self.colours;
+        for (uv, c) in uvs.iter_mut().zip(colours.iter_mut()) {
+            if plant_part_of(*c) == Some(PlantPart::Bark) {
+                uv[1] *= scale;
+                c[3] *= scale;
+            }
+        }
         // Kept in the main world too (the default usages), so pooled slots get their bounds.
         Some(
             Mesh::new(
@@ -99,8 +108,8 @@ impl Buffers {
             )
             .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
             .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uvs)
-            .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colours)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
             .with_inserted_indices(Indices::U32(self.indices)),
         )
     }
@@ -150,6 +159,29 @@ impl PlantBuilder {
         uv: Vec2,
         sway: f32,
     ) -> Vx {
+        self.vertex_with(part, card, p, n, uv.clamp(Vec2::ZERO, Vec2::ONE), sway, 1.0)
+    }
+
+    /// A bark vertex of a [`PlantBuilder::tube`]: `uv` its share of the way round (0 to 1) and
+    /// its length up the tube's spine (mesh units, unclamped), and `round` the tube's
+    /// circumference (mesh units, in its colour's alpha). Both scale with the mesh
+    /// ([`PlantBuilder::finish`]), so `plants.wesl` wraps the bark round each stem and up it
+    /// at its own size, whichever way the stem runs.
+    fn bark_vertex(&mut self, p: Vec3, n: Vec3, uv: Vec2, sway: f32, round: f32) -> Vx {
+        self.vertex_with(PlantPart::Bark, false, p, n, uv, sway, round)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn vertex_with(
+        &mut self,
+        part: PlantPart,
+        card: bool,
+        p: Vec3,
+        n: Vec3,
+        uv: Vec2,
+        sway: f32,
+        round: f32,
+    ) -> Vx {
         let p = Vec3::new(p.x, p.y.max(0.0), p.z);
         let sway = if p.y <= 0.0 { 0.0 } else { sway };
         let facing = n.normalize_or(Vec3::Y);
@@ -168,9 +200,10 @@ impl PlantBuilder {
         b.positions.push(p);
         b.normals.push(n);
         b.facing.push(facing);
-        b.uvs.push(uv.clamp(Vec2::ZERO, Vec2::ONE).to_array());
-        b.colours
-            .push(plant_vertex_colour(part, sway.clamp(0.0, 1.0), card));
+        b.uvs.push(uv.to_array());
+        let mut colour = plant_vertex_colour(part, sway.clamp(0.0, 1.0), card);
+        colour[3] = round;
+        b.colours.push(colour);
         Vx {
             foliage,
             i: b.positions.len() as u32 - 1,
@@ -227,9 +260,29 @@ impl PlantBuilder {
     /// `t.sway`, each ring vertex's radius times `shape(ring, side)` (ribs, teeth, lumps).
     /// Normals are radial, tilted by the radius's slope along the spine (soft, as a lathe's);
     /// `top` closes the last ring with a fan to a point `top` radii further along.
+    ///
+    /// Bark takes the tube's own coordinates ([`PlantBuilder::bark_vertex`]): its rings close
+    /// with a seam vertex (the first again, a whole turn round), so the way round runs 0 to 1
+    /// without wrapping back inside a face; other parts' UVs are shares of the way round and
+    /// along.
     pub fn tube(&mut self, part: PlantPart, t: &Tube, shape: impl Fn(usize, usize) -> f32) {
         let n = t.spine.len();
         assert!(n >= 2 && t.radius.len() == n && t.sway.len() == n && t.sides >= 3);
+        let bark = part == PlantPart::Bark;
+        // The bark's length up the spine at each point, and the tube's mean circumference.
+        let mut along = Vec::with_capacity(n);
+        let mut run = 0.0f32;
+        for i in 0..n {
+            if i > 0 {
+                run += (t.spine[i] - t.spine[i - 1]).length();
+            }
+            along.push(run);
+        }
+        let rings_r: Vec<f32> = t.radius.iter().copied().filter(|r| *r > 1e-6).collect();
+        let round =
+            std::f32::consts::TAU * rings_r.iter().sum::<f32>() / rings_r.len().max(1) as f32;
+        // A bark ring's last vertex repeats its first, a whole turn on.
+        let ring_len = if bark { t.sides + 1 } else { t.sides };
         let mut rings: Vec<Vec<Vx>> = Vec::with_capacity(n);
         for i in 0..n {
             let (prev, next) = (t.spine[i.saturating_sub(1)], t.spine[(i + 1).min(n - 1)]);
@@ -240,52 +293,62 @@ impl PlantBuilder {
             let (x, z) = (turn * Vec3::X, turn * Vec3::Z);
             let v = i as f32 / (n - 1) as f32;
             if t.radius[i] <= 1e-6 {
-                let vx = self.vertex(
-                    part,
-                    false,
-                    t.spine[i],
-                    tangent * if i == 0 { -1.0 } else { 1.0 },
-                    Vec2::new(0.5, v),
-                    t.sway[i],
-                );
-                rings.push(vec![vx]);
-                continue;
-            }
-            let ring = (0..t.sides)
-                .map(|j| {
-                    let a = t.phase + std::f32::consts::TAU * j as f32 / t.sides as f32;
-                    let radial = x * a.cos() + z * a.sin();
-                    let r = t.radius[i] * shape(i, j);
-                    let normal = radial - tangent * slope;
+                let normal = tangent * if i == 0 { -1.0 } else { 1.0 };
+                let vx = if bark {
+                    let uv = Vec2::new(0.5, along[i]);
+                    self.bark_vertex(t.spine[i], normal, uv, t.sway[i], round)
+                } else {
                     self.vertex(
                         part,
                         false,
-                        t.spine[i] + radial * r,
+                        t.spine[i],
                         normal,
-                        Vec2::new(j as f32 / t.sides as f32, v),
+                        Vec2::new(0.5, v),
                         t.sway[i],
                     )
+                };
+                rings.push(vec![vx]);
+                continue;
+            }
+            let ring = (0..ring_len)
+                .map(|j| {
+                    let a = t.phase + std::f32::consts::TAU * j as f32 / t.sides as f32;
+                    let radial = x * a.cos() + z * a.sin();
+                    let r = t.radius[i] * shape(i, j % t.sides);
+                    let normal = radial - tangent * slope;
+                    let p = t.spine[i] + radial * r;
+                    let u = j as f32 / t.sides as f32;
+                    if bark {
+                        let uv = Vec2::new(u, along[i]);
+                        self.bark_vertex(p, normal, uv, t.sway[i], round)
+                    } else {
+                        self.vertex(part, false, p, normal, Vec2::new(u, v), t.sway[i])
+                    }
                 })
                 .collect();
             rings.push(ring);
         }
+        // The faces round a ring: to the next vertex, past the last back to the first unless
+        // the ring closes with a seam vertex.
+        let faces = |len: usize| if bark { len - 1 } else { len };
+        let after = |j: usize, len: usize| if bark { j + 1 } else { (j + 1) % len };
         for i in 0..n - 1 {
             let (a, b) = (rings[i].clone(), rings[i + 1].clone());
             match (a.len(), b.len()) {
                 (1, 1) => {}
                 (1, _) => {
-                    for j in 0..b.len() {
-                        self.triangle(a[0], b[j], b[(j + 1) % b.len()]);
+                    for j in 0..faces(b.len()) {
+                        self.triangle(a[0], b[j], b[after(j, b.len())]);
                     }
                 }
                 (_, 1) => {
-                    for j in 0..a.len() {
-                        self.triangle(a[j], a[(j + 1) % a.len()], b[0]);
+                    for j in 0..faces(a.len()) {
+                        self.triangle(a[j], a[after(j, a.len())], b[0]);
                     }
                 }
                 _ => {
-                    for j in 0..a.len() {
-                        let k = (j + 1) % a.len();
+                    for j in 0..faces(a.len()) {
+                        let k = after(j, a.len());
                         self.quad(a[j], a[k], b[k], b[j]);
                     }
                 }
@@ -296,16 +359,21 @@ impl PlantBuilder {
             if last.len() > 1 {
                 let tangent = (t.spine[n - 1] - t.spine[n - 2]).normalize_or(Vec3::Y);
                 let tip = t.spine[n - 1] + tangent * t.radius[n - 1] * bulge;
-                let apex = self.vertex(
-                    part,
-                    false,
-                    tip,
-                    tangent,
-                    Vec2::new(0.5, 1.0),
-                    t.sway[n - 1],
-                );
-                for j in 0..last.len() {
-                    self.triangle(last[j], last[(j + 1) % last.len()], apex);
+                let apex = if bark {
+                    let uv = Vec2::new(0.5, along[n - 1] + t.radius[n - 1] * bulge);
+                    self.bark_vertex(tip, tangent, uv, t.sway[n - 1], round)
+                } else {
+                    self.vertex(
+                        part,
+                        false,
+                        tip,
+                        tangent,
+                        Vec2::new(0.5, 1.0),
+                        t.sway[n - 1],
+                    )
+                };
+                for j in 0..faces(last.len()) {
+                    self.triangle(last[j], last[after(j, last.len())], apex);
                 }
             }
         }

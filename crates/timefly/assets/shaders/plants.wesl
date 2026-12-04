@@ -35,10 +35,19 @@
 // the shade floored as the terrain floors it (look.light.x), and fog.
 //
 // Near the camera (M5 Task 12a, natural.wesl, bindings 102 and 103) bark takes the generated
-// bark detail, wrapped round the stem about the mesh's own up axis (BARK_AROUND times) and
-// repeating every BARK_TILE_M up it, its ridges tilting the normal; leaf cards take the leaf
-// detail over the card (LEAF_REPEAT times each way). The factor's mean is 1, so the colours
-// above stay; the detail fades out with the pixel footprint and as the far colour comes in.
+// bark detail in its tube's own coordinates (the uv `build.rs` gives bark: the share of the way
+// round each stem, and the length up its spine; the colour's alpha the stem's circumference):
+// wrapped round each stem a whole number of times, as near BARK_TILE_M across as it can be, and
+// repeating every BARK_TILE_M up it, whichever way the stem runs, its ridges tilting the normal
+// along the stem's own frame (from the screen-space derivatives); leaf cards take the leaf
+// detail over the card, LEAF_REPEAT times each way or a leaf every LEAF_TILE_M on big cards;
+// moss its detail laid over the cushion from above, every MOSS_TILE_M. The factor's mean is 1,
+// so the colours above stay; the detail fades out with the pixel footprint and as the far colour
+// comes in.
+//
+// A big leaf card (a tall tree's: LEAF_CARD_SHARE of its height across) fades out near the
+// camera over a band scaled to its size (`card_near_band`), so a camera in a crown sees through
+// the cards round it rather than filling the screen with them.
 
 import bevy_pbr::render::mesh_functions::{get_world_from_local, get_tag, mesh_normal_local_to_world};
 @if(VISIBILITY_RANGE_DITHER)
@@ -59,7 +68,8 @@ import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, main_pass_post_ligh
 import bevy_pbr::render::forward_io::VertexOutput;
 @if(!PREPASS_PIPELINE)
 import package::natural::{
-    NaturalDetail, natural_fade, natural_lod, natural_tangent_normal, natural_texels,
+    NaturalDetail, natural_fade, natural_lod, natural_planar, natural_tangent_normal,
+    natural_texels,
     NATURAL_DETAIL_SCALE,
 };
 // The prepass: its view layout has the globals at binding 1 (`bevy_pbr::prepass`).
@@ -98,16 +108,21 @@ struct PlantLook {
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var natural_textures: texture_2d_array<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var natural_sampler: sampler;
 
-// Bark and leaf in the shared array (`Natural::detail_layer` in textures.rs).
+// Moss, bark and leaf in the shared array (`Natural::detail_layer` in textures.rs).
+const NATURAL_MOSS: u32 = 10u;
 const NATURAL_BARK: u32 = 14u;
 const NATURAL_LEAF: u32 = 16u;
-// Bark wraps round a stem this many times and repeats every BARK_TILE_M (m) up it.
-const BARK_AROUND: f32 = 2.0;
+// Bark's texture is about this wide round a stem and repeats every this far up it (m).
 const BARK_TILE_M: f32 = 1.5;
-// A leaf card holds this many leaf textures each way; a card is about LEAF_CARD_SHARE of its
-// plant's height across (for the mip).
+// A leaf card holds at least LEAF_REPEAT leaf textures each way, and on a big card one every
+// LEAF_TILE_M (m); a card is about LEAF_CARD_SHARE of its plant's height across.
 const LEAF_REPEAT: f32 = 2.0;
+const LEAF_TILE_M: f32 = 1.0;
 const LEAF_CARD_SHARE: f32 = 0.3;
+// A leaf card's near fade band (look.fade.xy) grows with the card past this size (m).
+const CARD_FADE_M: f32 = 1.0;
+// Moss's texture repeats every this far over a cushion (m).
+const MOSS_TILE_M: f32 = 0.4;
 // The detail is whole below the first pixel footprint (m) and gone above the second.
 const NATURAL_RANGE_M = vec2<f32>(0.03, 0.1);
 
@@ -118,6 +133,7 @@ const PART_GRASS: u32 = 2u;
 const PART_CAP: u32 = 3u;
 const PART_ROCK: u32 = 4u;
 const PART_FROND: u32 = 5u;
+const PART_MOSS: u32 = 6u;
 
 // `PaletteKind` in terrain/material.rs: a biome's three palette columns.
 const PALETTE_CANOPY: u32 = 1u;
@@ -168,9 +184,11 @@ struct PlantVertexOutput {
     // distance from the camera (m).
     @location(8) @interpolate(flat) fade: f32,
     @location(9) @interpolate(flat) distance: f32,
-    // xyz: the mesh's own position, before the sway, times the plant's height (m): the bark's
-    // frame; w: the plant's height (m).
+    // xyz: the mesh's own position, before the sway, times the plant's height (m); w: the
+    // plant's height (m).
     @location(10) local: vec4<f32>,
+    // Bark: its stem's circumference (mesh units: the colour's alpha).
+    @location(11) round: f32,
 }
 
 // A camera with a depth prepass uses the coverage already stored in depth.
@@ -250,6 +268,7 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     out.instance_index = in.instance_index;
     out.part = u32(round(in.color.r * 255.0));
     out.card = in.color.b;
+    out.round = in.color.a;
     // The instance's distance and fade, at its origin, so the whole plant fades as one.
     let origin = world_from_local[3].xz - view.world_position.xz;
     out.distance = length(origin);
@@ -350,12 +369,22 @@ fn base_shade(y: f32) -> f32 {
     return mix(BASE_SHADE, 1.0, smoothstep(0.0, BASE_SHADE_HEIGHT, y));
 }
 
+// `card_near_band` in plants/material.rs: the near fade band `fade` (xy: gone at or nearer
+// than x m, whole from y) for a fragment of a plant `height` m tall, on a leaf card if `card`:
+// a card bigger than CARD_FADE_M (LEAF_CARD_SHARE of the height across) scales the band by its
+// size over CARD_FADE_M; zw stay.
+fn card_near_band(fade: vec4<f32>, card: f32, height: f32) -> vec4<f32> {
+    let scale = select(1.0, max(LEAF_CARD_SHARE * height / CARD_FADE_M, 1.0), card > 0.5);
+    return vec4<f32>(fade.xy * scale, fade.zw);
+}
+
 // Both a depth prepass and a camera drawing plants in one pass need this exact coverage.
 fn coverage_mask(in: PlantVertexOutput) -> u32 {
     let seed = get_tag(in.instance_index) & 0xFFFFFFu;
     return plant_samples(
         in.part, in.card, in.uv, seed, in.fade, in.world_position.xyz,
-        view.world_position, in.position.xy, look.fade, look.view,
+        view.world_position, in.position.xy, card_near_band(look.fade, in.card, in.local.w),
+        look.view,
     );
 }
 
@@ -378,38 +407,79 @@ fn pixel_footprint(distance: f32) -> f32 {
     return distance * 2.0 / max(view.clip_from_view[1][1] * view.viewport.w, 1e-6);
 }
 
-// The bark's or a leaf card's detail (`card`) at a fragment, over its normal `n` (world space).
-// Bark: the angle about the mesh's up axis and the height up it; its ridges tilt the normal
-// along the stem's tangent and up axis. A card: its own uv; its normal stays (its veins are
-// shade only).
+// The screen-space derivatives of a fragment's position and uv, taken before anything can
+// discard or branch (derivatives need uniform control flow): the bark's frame.
+struct PlantDerivatives {
+    dp_dx: vec3<f32>,
+    dp_dy: vec3<f32>,
+    duv_dx: vec2<f32>,
+    duv_dy: vec2<f32>,
+}
+
+// The unit directions along which `uv`'s u and v grow on the surface of normal `n` (world
+// space), from the derivatives (the cotangent frame); the frame `fallback` where they vanish.
 @if(!PREPASS_PIPELINE)
-fn plant_detail(in: PlantVertexOutput, card: bool, footprint: f32, n: vec3<f32>) -> NaturalDetail {
+fn uv_frame(d: PlantDerivatives, n: vec3<f32>, fallback: mat2x3<f32>) -> mat2x3<f32> {
+    let dp2perp = cross(d.dp_dy, n);
+    let dp1perp = cross(n, d.dp_dx);
+    let t = dp2perp * d.duv_dx.x + dp1perp * d.duv_dy.x;
+    let b = dp2perp * d.duv_dx.y + dp1perp * d.duv_dy.y;
+    if dot(t, t) < 1e-20 || dot(b, b) < 1e-20 {
+        return fallback;
+    }
+    return mat2x3<f32>(normalize(t), normalize(b));
+}
+
+// The bark's, a leaf card's (`card`) or moss's detail at a fragment, over its normal `n` (world
+// space). Bark: its tube's uv, wrapped round a whole number of times and scaled up the stem
+// (module docs); its ridges tilt the normal along the stem's frame. A card: its own uv; its
+// normal stays (its veins are shade only). Moss: laid over the cushion from above.
+@if(!PREPASS_PIPELINE)
+fn plant_detail(
+    in: PlantVertexOutput, d: PlantDerivatives, card: bool, footprint: f32, n: vec3<f32>,
+) -> NaturalDetail {
     var out: NaturalDetail;
+    let height = in.local.w;
     if card {
+        let card_m = LEAF_CARD_SHARE * height;
+        let repeat = max(LEAF_REPEAT, card_m / LEAF_TILE_M);
         let t = natural_texels(
-            natural_textures, natural_sampler, NATURAL_LEAF, in.uv * LEAF_REPEAT,
-            natural_lod(footprint, LEAF_CARD_SHARE * in.local.w / LEAF_REPEAT),
+            natural_textures, natural_sampler, NATURAL_LEAF, in.uv * repeat,
+            natural_lod(footprint, card_m / repeat),
         );
         out.factor = t[0].rgb * NATURAL_DETAIL_SCALE;
         out.normal = n;
         out.roughness = t[1].a;
         return out;
     }
-    let angle = atan2(in.local.z, in.local.x);
-    let uv = vec2<f32>(angle / TAU * BARK_AROUND, in.local.y / BARK_TILE_M);
-    // The texture's span round the stem (m): the mip follows the finer of its two spans.
-    let around_m = max(TAU * length(in.local.xz) / BARK_AROUND, 0.01);
+    if in.part == PART_MOSS {
+        let seed = get_tag(in.instance_index) & 0xFFFFFFu;
+        let shift = vec2<f32>(f32(seed & 1023u), f32((seed >> 10u) & 1023u)) / 1024.0;
+        return natural_planar(
+            natural_textures, natural_sampler, NATURAL_MOSS, in.local.xz / MOSS_TILE_M + shift,
+            natural_lod(footprint, MOSS_TILE_M), n,
+        );
+    }
+    // Round the stem a whole number of times, each as near BARK_TILE_M across as it can be.
+    let around_m = max(in.round * height, 0.01);
+    let wraps = max(round(around_m / BARK_TILE_M), 1.0);
+    let uv = vec2<f32>(in.uv.x * wraps, in.uv.y * height / BARK_TILE_M);
     let t = natural_texels(
         natural_textures, natural_sampler, NATURAL_BARK, uv,
-        natural_lod(footprint, min(BARK_TILE_M, around_m)),
+        natural_lod(footprint, min(BARK_TILE_M, around_m / wraps)),
     );
     let tn = natural_tangent_normal(t[1]);
-    let tangent = normalize(mesh_normal_local_to_world(
-        vec3<f32>(-sin(angle), 0.0, cos(angle)), in.instance_index,
-    ));
-    let up = normalize(mesh_normal_local_to_world(vec3<f32>(0.0, 1.0, 0.0), in.instance_index));
+    // The mesh's own frame round its up axis where the derivatives give none.
+    let angle = atan2(in.local.z, in.local.x);
+    let fallback = mat2x3<f32>(
+        normalize(mesh_normal_local_to_world(
+            vec3<f32>(-sin(angle), 0.0, cos(angle)), in.instance_index,
+        )),
+        normalize(mesh_normal_local_to_world(vec3<f32>(0.0, 1.0, 0.0), in.instance_index)),
+    );
+    let frame = uv_frame(d, n, fallback);
     out.factor = t[0].rgb * NATURAL_DETAIL_SCALE;
-    out.normal = normalize(tangent * tn.x + up * tn.y + n * tn.z);
+    out.normal = normalize(frame[0] * tn.x + frame[1] * tn.y + n * tn.z);
     out.roughness = t[1].a;
     return out;
 }
@@ -418,6 +488,12 @@ fn plant_detail(in: PlantVertexOutput, card: bool, footprint: f32, n: vec3<f32>)
 @if(!PREPASS_PIPELINE)
 @fragment
 fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> PlantFragmentOutput {
+    // First, before anything discards: the bark's frame.
+    var derivatives: PlantDerivatives;
+    derivatives.dp_dx = dpdx(in.world_position.xyz);
+    derivatives.dp_dy = dpdy(in.world_position.xyz);
+    derivatives.duv_dx = dpdx(in.uv);
+    derivatives.duv_dy = dpdy(in.uv);
     // Bevy's LOD dither, as in the prepass, but not in foliage's pass: its depth test already
     // keeps only the samples the prepass drew.
     @if(VISIBILITY_RANGE_DITHER && !PLANT_PREPASSED)
@@ -434,7 +510,8 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     }
     let hue = signed_unit(seed) * look.light.y;
     let value = 1.0 + signed_unit(seed ^ 0x9E3779u) * look.light.z;
-    let grounded = in.part == PART_BARK || in.part == PART_ROCK || in.part == PART_GRASS;
+    let grounded = in.part == PART_BARK || in.part == PART_ROCK || in.part == PART_GRASS
+        || in.part == PART_MOSS;
     let shade = select(1.0, base_shade(in.height), grounded);
     let base = part_colour(in.part, biome, era);
     // Far away the plant takes the terrain's painted canopy look: the flat canopy colour, lit
@@ -449,8 +526,8 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let strength = (1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint))
         * (1.0 - far);
     let card = in.part == PART_LEAF && in.card > 0.5;
-    if strength > 0.0 && (in.part == PART_BARK || card) {
-        let detail = plant_detail(in, card, footprint, world_normal);
+    if strength > 0.0 && (in.part == PART_BARK || in.part == PART_MOSS || card) {
+        let detail = plant_detail(in, derivatives, card, footprint, world_normal);
         let faded = natural_fade(detail, strength, world_normal, select(0.9, 0.8, card));
         albedo *= faded.factor;
         world_normal = faded.normal;
