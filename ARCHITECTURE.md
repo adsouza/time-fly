@@ -213,7 +213,10 @@ reference of its sampling rules is `timefly_core::globe::rendered_surface`, used
 generator, the coastline diagnostic example and the fixture tests.
 
 `globe_flight.rs` flies the dragonfly over the sphere (a direction, heading and altitude in f64),
-and the globe camera chases it.
+and the globe camera chases it. `globe::dive_outline` draws a red square on the globe around the
+ground under the fly: the region a dive from there would request (`RegionFrame::square_outline`),
+pulled toward the eye along each sight line so the exaggerated relief can't hide it and the fly
+stays in front.
 
 ### Navigation: zoom and swap
 

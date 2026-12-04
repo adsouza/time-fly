@@ -235,7 +235,7 @@ pub fn app(session: &Session) -> App {
         clusters::NoClusteringPlugin,
         time::TimePlugin,
         GlobeDataPlugin::default(),
-        GlobePlugin,
+        (GlobePlugin, globe::dive_outline::DiveOutlinePlugin),
         // The pass and land use share the region plugin's tile index, frame cache and grid loader.
         (RegionPlugin, HydroPlugin, landuse::LandUsePlugin),
         TerrainCdlodPlugin,
