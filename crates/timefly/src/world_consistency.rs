@@ -452,8 +452,19 @@ fn a_superseded_job_never_spawns_buildings_or_boats() {
         let early = region(Land::Floodplain, bce_age(early_bce));
         let mut app = app_with(&early);
         app.insert_resource(routes_for(&early));
-        for _ in 0..4 {
+        // Mid-generation: the first tiles drawn (and in the boat's era its boats), on the task
+        // pool's time, not a count of frames.
+        let start = std::time::Instant::now();
+        for f in 0.. {
             app.update();
+            let drawn = app.world().resource::<SettlementTiles>().shown().count() > 0;
+            if drawn && (early_bce != 2260.0 || count::<Ship>(&mut app) > 0) {
+                break;
+            }
+            assert!(
+                f < 400 || start.elapsed() < SETTLE_WALL,
+                "{early_bce} BCE: nothing drawn"
+            );
         }
         let tiles = app.world().resource::<SettlementTiles>();
         assert!(
@@ -468,10 +479,13 @@ fn a_superseded_job_never_spawns_buildings_or_boats() {
         change_date(&mut app, &early, &late);
         // The early date's routes arrive after the change (its pass was slow).
         app.insert_resource(routes_for(&early));
-        for _ in 0..400 {
+        let start = std::time::Instant::now();
+        for f in 0.. {
             app.update();
             assert_eq!(count::<Ship>(&mut app), 0);
-            if app.world().resource::<SettlementTiles>().settled() {
+            if app.world().resource::<SettlementTiles>().settled()
+                || (f >= 400 && start.elapsed() >= SETTLE_WALL)
+            {
                 break;
             }
         }
@@ -525,9 +539,11 @@ fn an_interrupted_generation_leaves_no_partial_settlement() {
     app.insert_resource(routes_for(&grid));
     // The web's time-boxed placement takes a tile over several frames (Task 18): leave as soon
     // as some are drawn, while the rest are still being placed.
-    for _ in 0..400 {
+    let start = std::time::Instant::now();
+    for f in 0.. {
         app.update();
-        if count::<SettlementBuilding>(&mut app) > 0 {
+        if count::<SettlementBuilding>(&mut app) > 0 || (f >= 400 && start.elapsed() >= SETTLE_WALL)
+        {
             break;
         }
     }
