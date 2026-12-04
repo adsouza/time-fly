@@ -176,6 +176,14 @@ const NATURAL_ROCK_CELLS: u32 = 32u;
 const NATURAL_RANGE_M = vec2<f32>(0.25, 0.6);
 // How strongly the detail's normal tilts the shading (1: as generated).
 const NATURAL_NORMAL_STRENGTH: f32 = 0.5;
+// Wet bank (water-fit Task 5): a channel's dish is at least 2 texels wide, wider than a small
+// river, and the water is drawn only within the river's own width, so the rest of the dish is
+// ground below the river's level. It is painted wet: darker by WET_BANK_DARKEN and as glossy as
+// WET_BANK_ROUGHNESS, fully where the river floors lowered the ground by WET_BANK_DROP_M.y or
+// more, not at all where they did not lower it (`river_drop`), and less under snow.
+const WET_BANK_DROP_M = vec2<f32>(0.0, 1.0);
+const WET_BANK_DARKEN: f32 = 0.45;
+const WET_BANK_ROUGHNESS: f32 = 0.35;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -1325,6 +1333,11 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     if detail_roughness >= 0.0 {
         pbr_input.material.perceptual_roughness = detail_roughness;
     }
+    let wet_bank =
+        smoothstep(WET_BANK_DROP_M.x, WET_BANK_DROP_M.y, in.river_drop) * (1.0 - painted.snow);
+    albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;
+    pbr_input.material.perceptual_roughness =
+        mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);
     if wireframe {
         albedo = mix(albedo, lod_tint(in.lod), 0.55);
     }
