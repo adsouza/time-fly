@@ -470,22 +470,29 @@ fn state(app: &App) -> RegionState {
     *app.world().resource::<State<RegionState>>().get()
 }
 
-/// Updates until the region state is `target` after a `Generating` phase; returns the number of
-/// updates spent generating.
+/// Updates until the region state is `target` after a generation: a `Generating` phase seen, or
+/// a new `RegionGenerated`. A job whose frames and tiles are all cached can admit, generate and
+/// finish in the frame it starts (its tiny generation done on the async pool before the same
+/// frame's poll), so the state goes straight to `target` and `Generating` is never applied.
+/// Returns the number of updates spent generating.
 fn run_until(app: &mut App, target: RegionState) -> u32 {
     let deadline = Instant::now() + REGION_TIMEOUT;
+    let generated_before = app.world().resource::<Seen>().generated.len();
     let mut updates = 0;
     loop {
         app.update();
         updates += 1;
-        let seen = &app.world().resource::<Seen>().states;
-        if state(app) == target && seen.contains(&RegionState::Generating) {
+        let seen = app.world().resource::<Seen>();
+        let generated = seen.states.contains(&RegionState::Generating)
+            || seen.generated.len() > generated_before;
+        if state(app) == target && generated {
             return updates;
         }
         assert!(
             Instant::now() < deadline,
-            "still {:?} after {REGION_TIMEOUT:?} (states {seen:?})",
-            state(app)
+            "still {:?} after {REGION_TIMEOUT:?} (states {:?})",
+            state(app),
+            seen.states
         );
         std::thread::sleep(Duration::from_millis(1));
     }
