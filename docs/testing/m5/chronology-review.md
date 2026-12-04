@@ -250,6 +250,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 136 | 220 | 220 CE | 1,806 | china | civil war | Event | china |  | large region |
 | 137 | 224 | 224 CE | 1,802 | persia | Sassanids | Civilization | persia | until 651 CE |  |
 | 138 | 250 | 250 CE | 1,776 | mesoamerica | Mayans | Phase | mesoamerica |  |  |
+| 138 | 250 | 250 CE | 1,776 | andes | Gran Coclé | Civilization | central-panama | until 1,519 CE |  |
 | 138 | 250 | 250 CE | 1,776 | japan-and-korea | Kofun | Civilization | japan-and-korea | until 538 CE |  |
 | 139 | 300 | 300 CE | 1,726 | southern-africa | Bantu farmers | Civilization | southern-africa | until 1,950 CE |  |
 | 139 | 300 | 300 CE | 1,726 | north-america | Hohokam | Civilization | southwest-us | until 1,450 CE |  |
@@ -261,6 +262,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 145 | 481 | 481 CE | 1,545 | frangistan | Franks | Civilization | frangistan | until 843 CE | large region |
 | 146 | 500 | 500 CE | 1,526 | southern-africa | Madagascar settled | Event | madagascar |  |  |
 | 146 | 500 | 500 CE | 1,526 | andes | Wari | Civilization | andes | until 1,000 CE |  |
+| 146 | 500 | 500 CE | 1,526 | amazonia-and-caribbean | Diquís | Civilization | southern-costa-rica | until 1,519 CE |  |
 | 147 | 550 | 550 CE | 1,476 | andes | Tiwanaku | Civilization | andes | until 1,000 CE |  |
 | 148 | 552 | 552 CE | 1,474 | steppes | Göktürks | Civilization | steppes | until 744 CE | large region |
 | 149 | 581 | 581 CE | 1,445 | china | Sui | Civilization | china | until 618 CE | large region |
@@ -284,5 +286,6 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 162 | 900 | 900 CE | 1,126 | north-america | Mississippian | Civilization | mississippi | until 1,600 CE |  |
 | 162 | 900 | 900 CE | 1,126 | mesoamerica | collapse | End | mesoamerica | ends Mayans (1,000 BCE) |  |
 | 162 | 900 | 900 CE | 1,126 | andes | Chimú | Civilization | andes | until 1,470 CE |  |
+| 162 | 900 | 900 CE | 1,126 | amazonia-and-caribbean | Tairona | Civilization | sierra-nevada | until 1,600 CE |  |
 | 163 | 950 | 950 CE | 1,076 | mesoamerica | Toltecs | Civilization | central-mexico | until 1,150 CE |  |
 | 164 | 960 | 960 CE | 1,066 | china | Song | Civilization | china | until 1,279 CE | large region |

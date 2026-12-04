@@ -391,6 +391,27 @@ them over Uganda and Tanzania too.
 |---|---|---|
 | `east-africa-haya-ironworkers-bce500` | 1950 CE | The Great Lakes' towns are the game's modern towns from 1950, as for East Africa (captions follow the settlements). |
 
+## Lower Central America (2026-12-04)
+
+Lower Central America had no culture: no column of the sheet covers Costa Rica, Panama and
+Colombia's Caribbean north. The owner asked for its Chibchan chiefdoms (2026-12-04), with the
+Diquís spheres and the Tairona's terraced towns drawn. Each takes a free cell of an existing row
+and captions over a new region where it lived: Central Panama (Gran Coclé), Southern Costa Rica
+(Diquís) and the Sierra Nevada de Santa Marta (Tairona). The columns are only where the cells are
+free; no later End in them can close these spans.
+
+| Entry | Region | Date | Source |
+|---|---|---|---|
+| Gran Coclé | Andes | 250 CE | Cooke 2005, *Journal of Archaeological Research* 13:129 (the Gran Coclé tradition's chiefdoms round the Gulf of Parita, from the Tonosí phase); Lothrop 1937, *Coclé: An Archaeological Study of Central Panama* (Sitio Conte) |
+| Diquís | Amazonia and Caribbean | 500 CE | UNESCO 2014, *Precolumbian Chiefdom Settlements with Stone Spheres of the Diquís* (Finca 6, Batambal, El Silencio, Grijalba-2; 500 to 1500 CE); Lothrop 1963, *Archaeology of the Diquís Delta, Costa Rica*; Quilter & Hoopes (eds.) 2003, *Gold and Power in Ancient Costa Rica, Panama, and Colombia* |
+| Tairona | Amazonia and Caribbean | 900 CE | Reichel-Dolmatoff 1951, *Datos histórico-culturales sobre las tribus de la antigua Gobernación de Santa Marta*; Giraldo 2010, *Lords of the Snowy Ranges* (Ciudad Perdida and Pueblito, the Tairona period after Nahuange) |
+
+| Entry | Ends | Why |
+|---|---|---|
+| `andes-gran-cocle-ce250` | 1519 CE | Lower Central America's settlements are the colonial grids from Panamá's founding in 1519 (captions follow the settlements). |
+| `amazonia-and-caribbean-diquis-ce500` | 1519 CE | As for Gran Coclé: Southern Costa Rica lies in Lower Central America, whose towns turn colonial in 1519, though the Spanish reached the Diquís only in the 1560s. |
+| `amazonia-and-caribbean-tairona-ce900` | 1600 CE | The Sierra Nevada's settlements turn colonial when the Spanish put down the Tairona's last rising, 1599 to 1600 (Reichel-Dolmatoff 1951); their descendants, the Kogi and Arhuaco, still live in the Sierra. |
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).

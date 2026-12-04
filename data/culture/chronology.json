@@ -3498,6 +3498,22 @@
    "polygon": "mesoamerica"
   },
   {
+   "id": "andes-gran-cocle-ce250",
+   "region": "andes",
+   "name": "Gran Coclé",
+   "kind": "Civilization",
+   "source_row": 138,
+   "source_text": "250",
+   "convention": "ce",
+   "year": 250,
+   "game_age": 1776.0,
+   "uncertain": false,
+   "polygon": "central-panama",
+   "end_year": 1519,
+   "end_convention": "ce",
+   "end_game_age": 507.0
+  },
+  {
    "id": "japan-and-korea-kofun-ce250",
    "region": "japan-and-korea",
    "name": "Kofun",
@@ -3664,6 +3680,22 @@
    "end_year": 1000,
    "end_convention": "ce",
    "end_game_age": 1026.0
+  },
+  {
+   "id": "amazonia-and-caribbean-diquis-ce500",
+   "region": "amazonia-and-caribbean",
+   "name": "Diquís",
+   "kind": "Civilization",
+   "source_row": 146,
+   "source_text": "500",
+   "convention": "ce",
+   "year": 500,
+   "game_age": 1526.0,
+   "uncertain": false,
+   "polygon": "southern-costa-rica",
+   "end_year": 1519,
+   "end_convention": "ce",
+   "end_game_age": 507.0
   },
   {
    "id": "andes-tiwanaku-ce550",
@@ -4018,6 +4050,22 @@
    "end_year": 1470,
    "end_convention": "ce",
    "end_game_age": 556.0
+  },
+  {
+   "id": "amazonia-and-caribbean-tairona-ce900",
+   "region": "amazonia-and-caribbean",
+   "name": "Tairona",
+   "kind": "Civilization",
+   "source_row": 162,
+   "source_text": "900",
+   "convention": "ce",
+   "year": 900,
+   "game_age": 1126.0,
+   "uncertain": false,
+   "polygon": "sierra-nevada",
+   "end_year": 1600,
+   "end_convention": "ce",
+   "end_game_age": 426.0
   },
   {
    "id": "mesoamerica-toltecs-ce950",

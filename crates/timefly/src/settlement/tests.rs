@@ -464,6 +464,7 @@ fn raised_buildings_stand_on_their_platforms() {
         kit: KitId(0),
         mesh: 1,
         platform_base_m: Some(62.5),
+        stone_platform: false,
     };
     let world = building_transform(&building, raised.ground_m)
         * platform_transform(&raised).expect("a platform");
@@ -496,6 +497,36 @@ fn raised_buildings_stand_on_their_platforms() {
     assert_eq!(ground.obstacles().count(), 1);
 }
 
+/// A Tairona house stands on its own terrace: level a little over the highest ground under the
+/// house, walled down to below the lowest under the terrace's edge.
+#[test]
+fn tairona_houses_stand_on_their_terraces() {
+    use timefly_core::settlement::{Building, OrientedRect};
+
+    use super::tiles::{BUILDING_EMBED_M, PLATFORM_MARGIN_M, TERRACE_MIN_M, terrace_levels};
+
+    let house = Building {
+        footprint: OrientedRect {
+            centre: [100.0, 0.0],
+            half: [4.0, 4.0],
+            yaw: 0.0,
+        },
+        height_m: 5.0,
+        form: timefly_core::settlement::layout::FORM_HOUSE,
+        material: timefly_core::settlement::layout::MATERIAL_MUD_BRICK,
+    };
+    // A slope of one in five down to the west.
+    let slope = |[x, _]: [f64; 2]| (0.2 * x) as f32;
+    let (top, foot) = terrace_levels(&house, slope);
+    assert!((top - (0.2 * 104.0 + TERRACE_MIN_M)).abs() < 1e-4, "{top}");
+    let edge = 0.2 * (96.0 - PLATFORM_MARGIN_M as f32);
+    assert!((foot.expect("a terrace") - (edge - BUILDING_EMBED_M)).abs() < 1e-4);
+    // On the flat, still a low terrace.
+    let (top, foot) = terrace_levels(&house, |_| 10.0);
+    assert!((top - (10.0 + TERRACE_MIN_M)).abs() < 1e-6);
+    assert!((foot.expect("a terrace") - (10.0 - BUILDING_EMBED_M)).abs() < 1e-6);
+}
+
 /// A courtyard house's colliders are its four wings of rooms, as drawn: every point of the
 /// mesh's annulus is inside one and the courtyard is in none, at any turn and either shape.
 #[test]
@@ -524,6 +555,7 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
             kit: KitId(0),
             mesh: 0,
             platform_base_m: None,
+            stone_platform: false,
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         assert_eq!(boxes.len(), 4, "{boxes:?}");

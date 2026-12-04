@@ -26,7 +26,9 @@
 //!   on their streets round a market place and church; medinas pack courtyard houses round
 //!   the great mosque. Colonial towns lay lots with detached houses on the compass round a
 //!   square with its church or courthouse; modern towns pack blocks of several storeys wall
-//!   to wall along wide streets. A landmark takes the place of one house, only in a town of at
+//!   to wall along wide streets. Diquís villages are rings with stone spheres in a line
+//!   across the plaza ([`SPHERE_DIAMETER_M`]); Tairona towns are rows of round houses along the
+//!   slope (the shell sets each on its own stone terrace). A landmark takes the place of one house, only in a town of at
 //!   least `LANDMARK_MIN_BUILDINGS` buildings.
 //! - **Chosen cities** ([`super::city`]): a citadel mound to the west with the great
 //!   buildings on it, and a lower town of superblocks split by uneven lanes into houses of
@@ -56,9 +58,15 @@ pub const FORM_STEPPED: FormId = FormId(3);
 /// A raised mound of mud brick behind a battered baked-brick revetment, flat on top: a
 /// Harappan city's citadel ([`super::city`]), the buildings on it seated on its top.
 pub const FORM_MOUND: FormId = FormId(4);
+/// A stone sphere resting on the ground, as wide as it is tall: the Diquís spheres
+/// ([`Style::Spheres`]).
+pub const FORM_SPHERE: FormId = FormId(5);
 pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
 pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
 pub const MATERIAL_REED: MaterialId = MaterialId(2);
+/// A carved stone monument's stone (the Diquís spheres' granodiorite); a kit without one draws
+/// it as its baked brick.
+pub const MATERIAL_MONUMENT: MaterialId = MaterialId(3);
 
 /// A rectangle turned `yaw` radians (counter-clockwise seen from above, from `+x` towards
 /// `−z`) about its centre.
@@ -173,6 +181,17 @@ const RING_LANE_M: f64 = 3.0;
 /// The open centre's radius (m) before it grows with the root of the house count.
 const RING_CENTRE_M: f64 = 18.0;
 const RING_HEIGHT_M: [f32; 2] = [3.5, 5.5];
+
+/// A Diquís sphere's diameter (m): from under a metre to the largest known, 2.57 m (Lothrop
+/// 1963; Quilter & Hoopes 2003).
+pub const SPHERE_DIAMETER_M: [f64; 2] = [0.8, 2.5];
+/// The fewest buildings a Diquís village needs before spheres stand in its plaza, and how many
+/// buildings each sphere comes with (they take the place of houses), up to [`SPHERES_MAX`].
+const SPHERES_MIN_BUILDINGS: usize = 8;
+const BUILDINGS_PER_SPHERE: usize = 8;
+const SPHERES_MAX: usize = 6;
+/// The spacing (m) of the spheres along their line, centre to centre.
+const SPHERE_SPACING_M: f64 = 4.0;
 
 /// The most a lined-up site turns off its setting's axis (radians).
 const AXIS_JITTER: f64 = 0.1;
@@ -440,6 +459,20 @@ fn grid_for(site: &Site) -> Grid {
             material: MATERIAL_BAKED_BRICK,
             ..town_grid()
         },
+        // Round houses in rows along the slope, each on its terrace (the shell walls it), on
+        // stone paths; a town only has more rows (Ciudad Perdida's 169 terraces).
+        Style::Terraces => Grid {
+            plot_m: [15.0, 15.0],
+            street_m: 2.5,
+            max_yaw: 30f64.to_radians(),
+            fill: [0.5, 0.62],
+            fill_v: [0.5, 0.62],
+            height_m: [4.0, 6.0],
+            form: FORM_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+            rows_only: true,
+            ..village_grid()
+        },
         _ if town => town_grid(),
         _ => village_grid(),
     }
@@ -616,7 +649,7 @@ pub fn layout(site: &Site) -> Layout {
     if site.city && site.buildings >= super::city::CITY_MIN_BUILDINGS {
         return super::city::city(site, site.buildings as usize);
     }
-    if site.style == Style::Ring {
+    if matches!(site.style, Style::Ring | Style::Spheres) {
         return ring(site);
     }
     if site.style == Style::Medieval && !matches!(site.tier, Tier::Town | Tier::MarketTown) {
@@ -856,7 +889,14 @@ fn ring(site: &Site) -> Layout {
     let mut r_lane = RING_CENTRE_M + 2.0 * (n as f64).sqrt();
     let mut placed = 0;
     let mut reach: f64 = 0.0;
-    while placed < n {
+    // A Diquís village's spheres take the place of some of its houses.
+    let spheres = if site.style == Style::Spheres && n >= SPHERES_MIN_BUILDINGS {
+        (n / BUILDINGS_PER_SPHERE).min(SPHERES_MAX)
+    } else {
+        0
+    };
+    let houses = n - spheres;
+    while placed < houses {
         let r_in = r_lane + lane / 2.0;
         // Slots round the ring, spaced for the houses' inner ends; those a radial lane passes
         // through stay empty.
@@ -871,7 +911,7 @@ fn ring(site: &Site) -> Layout {
                 })
             })
             .collect();
-        let take = usable.len().min(n - placed);
+        let take = usable.len().min(houses - placed);
         for i in 0..take {
             let a = usable[i * usable.len() / take];
             let k = placed as u64;
@@ -920,10 +960,49 @@ fn ring(site: &Site) -> Layout {
             width_m: lane,
         });
     }
+    if spheres > 0 {
+        sphere_line(site, spheres, turn + PI / 4.0, &mut out);
+    }
     if site.farming {
         out.fields = fields(site, reach + 20.0);
     }
     out
+}
+
+/// A Diquís village's `count` spheres in a line across its plaza along `angle`, between the
+/// radial lanes, alternately either side of the centre (the alignments at Finca 6 and Palmar
+/// Sur: Quilter & Hoopes 2003), on a cobbled walk through the centre.
+fn sphere_line(site: &Site, count: usize, angle: f64, out: &mut Layout) {
+    let unit = |k: u64| seed_unit_at(site.seed, STREAM_PLOT, 0x5f00 + k);
+    let (c, s) = (angle.cos(), angle.sin());
+    // Far enough out that the largest sphere clears the radial lanes, 45 degrees off the line.
+    let first = (RING_LANE_M / 2.0 + SPHERE_DIAMETER_M[1] / 2.0 + 0.5) * std::f64::consts::SQRT_2;
+    let mut along: Vec<f64> = (0..count)
+        .map(|k| {
+            let side = if k % 2 == 0 { 1.0 } else { -1.0 };
+            side * (first + (k / 2) as f64 * SPHERE_SPACING_M)
+        })
+        .collect();
+    for (k, &t) in along.iter().enumerate() {
+        let [lo, hi] = SPHERE_DIAMETER_M;
+        let d = lo + (hi - lo) * unit(k as u64).powi(2);
+        out.buildings.push(Building {
+            footprint: OrientedRect {
+                centre: [t * c, t * s],
+                half: [d / 2.0, d / 2.0],
+                yaw: -angle,
+            },
+            height_m: d as f32,
+            form: FORM_SPHERE,
+            material: MATERIAL_MONUMENT,
+        });
+    }
+    along.push(0.0);
+    along.sort_by(f64::total_cmp);
+    out.paths.push(Path {
+        points: along.iter().map(|&t| [t * c, t * s]).collect(),
+        width_m: 1.5,
+    });
 }
 
 /// A medieval village, one of two by the seed (a small one always the first): a street

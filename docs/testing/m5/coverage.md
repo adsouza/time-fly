@@ -69,6 +69,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Pacific islands | `pacific-islands` |
 | Northern and Arctic forms | `northern-arctic` |
 | Modern towns | `modern` |
+| Chibchan stone, cane and thatch | `chibchan` |
 
 ## The table
 
@@ -334,10 +335,25 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Lower Central America | before farming | Pre-farming camps | family | Paleoindian and Archaic foragers. |
 | Lower Central America | 4000–1000 BCE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Villages of round pole-and-thatch houses. |
 | Lower Central America | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Chibchan villages of round houses on low mounds. |
-| Lower Central America | 500–1500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Gran Coclé, Diquís and Tairona: round houses on stone-faced platforms. |
+| Lower Central America | 500–1500 CE | Chibchan stone, cane and thatch | family | Gran Coclé, Diquís and Tairona: round houses of cane and daub under conical thatch, on stone-faced platforms and terraces (Cooke 2005). |
 | Lower Central America | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Spanish colonial towns of stone and adobe (Panamá Viejo, Cartagena) from 1519; modern towns from 1950. |
+| Central Panama | before farming | Pre-farming camps | family | Paleoindian and Archaic foragers (Cueva de los Vampiros, Aguadulce). |
+| Central Panama | 4000–1000 BCE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Villages of round pole-and-thatch houses (Monagrillo). |
+| Central Panama | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Villages of round houses round the Gulf of Parita. |
+| Central Panama | 500–1500 CE | Chibchan stone, cane and thatch | family | Gran Coclé: villages of round houses round a plaza (El Caño, Cerro Juan Díaz; Cooke 2005). |
+| Central Panama | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Spanish colonial towns of stone and adobe (Natá) from 1519; modern towns from 1950. |
+| Southern Costa Rica | before farming | Pre-farming camps | family | Paleoindian and Archaic foragers. |
+| Southern Costa Rica | 4000–1000 BCE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Villages of round pole-and-thatch houses. |
+| Southern Costa Rica | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Aguas Buenas villages of round houses. |
+| Southern Costa Rica | 500–1500 CE | Chibchan stone, cane and thatch | family | Diquís: round houses on cobble-faced mounds round plazas with stone spheres (Finca 6, Batambal; Cooke 2005). |
+| Southern Costa Rica | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Spanish colonial towns of stone and adobe from 1519; modern towns from 1950. |
+| Sierra Nevada de Santa Marta | before farming | Pre-farming camps | family | Archaic foragers of the Caribbean coast. |
+| Sierra Nevada de Santa Marta | 4000–1000 BCE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Shell-midden villages of round pole-and-thatch houses (Puerto Hormiga, Monsú). |
+| Sierra Nevada de Santa Marta | 1000 BCE–500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Nahuange villages of round houses on the coast and the lower slopes. |
+| Sierra Nevada de Santa Marta | 500–1500 CE | Chibchan stone, cane and thatch | family | Tairona: round houses on stone-walled terraces joined by stone paths and stairs (Ciudad Perdida, Pueblito; Cooke 2005). |
+| Sierra Nevada de Santa Marta | 1500 CE–present | Chibchan stone, cane and thatch | family | Tairona towns until the conquest of 1600, then colonial grids; the Kogi and Arhuaco villages of round thatched houses in the Sierra; modern towns from 1950. |
 
-262 combinations: 194 with their own family, 68 with a fallback, 0 gaps.
+277 combinations: 202 with their own family, 75 with a fallback, 0 gaps.
 
 ### References
 
