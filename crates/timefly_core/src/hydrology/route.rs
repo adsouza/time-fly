@@ -15,6 +15,13 @@
 //!   the sea up estuaries. The labelling itself is unchanged. Each course's corridor ends at its
 //!   first such node below [`OPEN_SEA_M`] (open sea: a line drawn past the coast), which
 //!   becomes one of the ends an inland node may drain to.
+//! - **Estuary mouths** ([`Routing::with_mouths`], 2026-12-04): after the corridor, a course's
+//!   end that surveyed water covers (the pass decides which) and that is not ocean turns ocean,
+//!   at `min(e, 0)`, where some ocean node lies within `ceil(SURVEYED_SEA_REACH_M / spacing)`
+//!   graph steps through any node. A mapped river whose course stops at the head of an estuary
+//!   narrower than the lattice (the Hudson's at Peekskill) meets the sea there, instead of
+//!   routing on over the land to the lattice's own ocean (through New Jersey's Hackensack
+//!   valley, and on across Brooklyn).
 //! - **Course order** ([`Routing::with_courses`], Task 11d fix round 4): after the corridor,
 //!   each burnt course's interior node that is land, whose course successor is its neighbour and
 //!   land or a course's end, is *held*: the flood reaches it from its successor alone, so its
@@ -50,7 +57,7 @@
 //!   before node).
 
 use super::HydroGraph;
-use super::params::{DEPRESSION_EPS_M, OCEAN_STRAIT_M, OPEN_SEA_M};
+use super::params::{DEPRESSION_EPS_M, OCEAN_STRAIT_M, OPEN_SEA_M, SURVEYED_SEA_REACH_M};
 use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
@@ -226,6 +233,8 @@ pub struct Routing {
     /// Each course's interior nodes below the sea, in course order: `(node, land elevation,
     /// own elevation)`.
     corridor: Vec<Vec<(u32, f32, f32)>>,
+    /// Course ends in surveyed water, sorted ([`Routing::with_mouths`]).
+    mouths: Vec<u32>,
     /// Non-ocean nodes the flood has reached.
     reached: u32,
     /// The corridor's nodes made land (sorted), while it is applied.
@@ -286,6 +295,7 @@ impl Routing {
             inland: Vec::new(),
             ends: Vec::new(),
             corridor: Vec::new(),
+            mouths: Vec::new(),
             reached: 0,
             made_land: Vec::new(),
             courses: Vec::new(),
@@ -328,6 +338,15 @@ impl Routing {
     /// elevation, up to the course's first open-sea node (Task 11d fix round 3).
     pub fn with_corridor(mut self, corridor: Vec<Vec<(u32, f32, f32)>>) -> Self {
         self.corridor = corridor;
+        self
+    }
+
+    /// The router, with course ends that surveyed water covers (sorted; each also in
+    /// [`Routing::with_inland`]'s `ends`): any that is not ocean, with an ocean node within
+    /// [`SURVEYED_SEA_REACH_M`] of graph steps, turns ocean (the module's rules).
+    pub fn with_mouths(mut self, mouths: Vec<u32>) -> Self {
+        debug_assert!(mouths.is_sorted());
+        self.mouths = mouths;
         self
     }
 
@@ -405,6 +424,7 @@ impl Routing {
             + self.basin_of.capacity()
             + self.inland.capacity()
             + self.ends.capacity()
+            + self.mouths.capacity()
             + self.made_land.capacity()
             + 2 * self.courses.capacity()
             + self.held.capacity()
@@ -528,7 +548,7 @@ impl Routing {
                 self.steps = Vec::with_capacity(self.elevation.len());
                 self.phase = Phase::Steps { c: c as u32 };
             }
-            None => self.end_ocean(),
+            None => self.end_ocean(g),
         }
     }
 
@@ -588,7 +608,7 @@ impl Routing {
     /// expanded again when it does, so the result is the fixed point whatever the visit order.
     fn dilate(&mut self, g: &impl HydroGraph) -> u32 {
         let Some(v) = self.queue.pop_front() else {
-            self.end_ocean();
+            self.end_ocean(g);
             return 1;
         };
         let d = self.steps[v as usize];
@@ -610,7 +630,7 @@ impl Routing {
         cost
     }
 
-    fn end_ocean(&mut self) {
+    fn end_ocean(&mut self, g: &impl HydroGraph) {
         self.coast_land = Vec::new();
         // The course corridor: interior course nodes the sea reached are land, up to each
         // course's first open-sea node, which ends it. A node another course already made land
@@ -639,6 +659,7 @@ impl Routing {
             }
         }
         self.made_land = Vec::new();
+        self.open_mouths(g);
         self.component = Vec::new();
         self.component_start = Vec::new();
         self.component_nodes = Vec::new();
@@ -651,6 +672,52 @@ impl Routing {
         self.parent = vec![NO_PARENT; len];
         self.order = Vec::with_capacity(len - self.ocean_count as usize);
         self.phase = Phase::Courses { k: 0 };
+    }
+
+    /// Turns each mouth ocean that has an ocean node within the inlet reach (the module's
+    /// rules). Mouths are few (a course's end each, at most), so this is one unit.
+    fn open_mouths(&mut self, g: &impl HydroGraph) {
+        if !self.any_ocean {
+            self.mouths = Vec::new();
+            return;
+        }
+        let reach = (SURVEYED_SEA_REACH_M / g.mean_spacing_m()).ceil() as usize;
+        let mut open = Vec::new();
+        for &v in &self.mouths {
+            if self.ocean[v as usize] {
+                continue;
+            }
+            let mut seen = vec![v];
+            let mut ring = vec![v];
+            let mut found = false;
+            for _ in 0..reach {
+                let mut next = Vec::new();
+                for &u in &ring {
+                    for w in g.neighbours(u).into_iter().flatten() {
+                        if !seen.contains(&w) {
+                            seen.push(w);
+                            found |= self.ocean[w as usize];
+                            next.push(w);
+                        }
+                    }
+                }
+                if found || next.is_empty() {
+                    break;
+                }
+                ring = next;
+            }
+            if found {
+                open.push(v);
+            }
+        }
+        // Decided against the ocean before any mouth opens, so the order does not matter.
+        for v in open {
+            let i = v as usize;
+            self.ocean[i] = true;
+            self.ocean_count += 1;
+            self.elevation[i] = self.elevation[i].min(0.0);
+        }
+        self.mouths = Vec::new();
     }
 
     /// Up to [`BLOCK_UNITS`] course nodes from the `k`-th: a land node whose successor is a
@@ -1002,6 +1069,52 @@ mod tests {
         for v in (0..g.len()).filter(|&v| v != inland) {
             assert_eq!(r.ocean[v as usize], plain.ocean[v as usize]);
         }
+    }
+
+    /// 2026-12-04 (the Hudson at Peekskill): a course that ends in surveyed water within the
+    /// inlet reach of the ocean meets the sea there, not over the land below it; past the
+    /// reach, it routes on as before.
+    #[test]
+    fn a_course_ending_in_an_estuary_meets_the_sea_there() {
+        // 10 km spacing: the reach is 8 steps. The sea fills the last row; the land falls
+        // 1 m a row toward it, with a valley 2 m deep down column 2. The course runs down the
+        // valley from row 0 to its end at row 8.
+        let run = |rows: u32, mouths: Vec<u32>, budget: u32| {
+            let g = GridGraph {
+                rows,
+                cols: 5,
+                spacing_m: 10_000.0,
+            };
+            let elevation: Vec<f32> = (0..g.len())
+                .map(|i| match g.row_col(i) {
+                    (r, _) if r == rows - 1 => -10.0,
+                    (r, c) => 10.0 + (rows - r) as f32 - if c == 2 { 2.0 } else { 0.0 },
+                })
+                .collect();
+            let course: Vec<u32> = (0..=8).map(|r| g.node(r, 2)).collect();
+            let successors: Vec<(u32, u32)> = course.windows(2).map(|w| (w[0], w[1])).collect();
+            let mut routing = Routing::new(elevation)
+                .with_inland(course[..8].to_vec(), vec![course[8]])
+                .with_mouths(mouths)
+                .with_courses(successors);
+            while !routing.step(&g, budget) {}
+            (g, course, routing.finish())
+        };
+        // Ocean 7 steps below the end: within reach.
+        let (g, course, plain) = run(16, Vec::new(), u32::MAX);
+        let end = course[8];
+        let below = g.node(9, 2);
+        assert!(!plain.ocean[end as usize]);
+        assert!(path(&g, &plain, course[0]).contains(&below));
+        let (_, _, r) = run(16, vec![end], u32::MAX);
+        assert!(r.ocean[end as usize]);
+        assert_eq!(r.elevation_m[end as usize], 0.0);
+        assert_eq!(path(&g, &r, course[0]), course);
+        assert_eq!(run(16, vec![end], 3).2, r);
+        // Ocean 11 steps below the end: past the reach, nothing changes.
+        let (_, _, far_plain) = run(20, Vec::new(), u32::MAX);
+        let (_, _, far) = run(20, vec![end], u32::MAX);
+        assert_eq!(far, far_plain);
     }
 
     #[test]

@@ -876,15 +876,42 @@ impl HydroPrep {
             }
             water
         });
+        let mouths = self.estuary_mouths();
         Stage::Route(Box::new(
             Routing::new(std::mem::take(&mut self.elevation))
                 .with_coast_land(&land)
                 .with_inland(self.beds.inland(), self.beds.ends())
+                .with_mouths(mouths)
                 .with_corridor(self.beds.corridor())
                 .with_courses(self.beds.successors())
                 .with_sinks(sinks)
                 .with_blocked(self.blocked_steps()),
         ))
+    }
+
+    /// The courses' ends that surveyed water covers this era, inside no other course (sorted;
+    /// routing opens those near the ocean to the sea, [`Routing::with_mouths`]): where the
+    /// survey's water overrides the DEM ([`super::coastmask::water`]: surveyed water the DEM
+    /// reads as ground, while the sea has fallen no more than
+    /// [`super::coastmask::SURVEYED_WATER_DEPTH_M`]), or agrees with it below the sea. With data
+    /// lakes only. Call after `coast_corrections` keeps only its water.
+    fn estuary_mouths(&self) -> Vec<u32> {
+        if !self.data_lakes {
+            return Vec::new();
+        }
+        let inland = self.beds.inland();
+        self.beds
+            .ends()
+            .into_iter()
+            .filter(|v| inland.binary_search(v).is_err())
+            .filter(|&v| {
+                self.coast_corrections
+                    .binary_search_by_key(&v, |c| c.0)
+                    .is_ok()
+                    || (self.elevation[v as usize] < 0.0
+                        && super::coastmask::surveyed_water(self.lattice.dir(v)))
+            })
+            .collect()
     }
 
     /// The ridged steps routing forbids (Task 11g, [`super::ridged`]): the shipped ones where the
