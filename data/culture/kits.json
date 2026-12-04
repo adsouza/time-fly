@@ -15,7 +15,7 @@
           "roof": "mud_plaster",
           "wall_tint": [1.0, 1.0, 1.0],
           "roof_tint": [1.02, 1.0, 0.96],
-          "note": "Town houses of standard kiln-fired brick, 7 x 14 x 28 cm (1:2:4), laid in English bond; flat roofs of timber and reed under mud plaster."
+          "note": "Town houses of standard kiln-fired brick, 7 x 14 x 28 cm (1:2:4), laid in English bond in mud mortar, the bricks buff to red to purple-brown by their firing, weathered; flat roofs of timber and reed under mud plaster. Windows small and high, screened by lattices of terracotta or alabaster in timber frames."
         },
         "mud_brick": {
           "wall": "mud_plaster",
@@ -36,10 +36,11 @@
         "courtyard_house": "Rooms around an open courtyard under a flat roof terrace, one storey or, for the taller ones, two; nearly blank outer walls: a doorway on the lane side and small high windows with lattice screens, about one a room, set in the upper storey, and more of them onto the courtyard.",
         "house": "A single block under a flat roof within a low parapet, a doorway on the lane side and small high lattice windows, about one a room.",
         "shelter": "Low walls of reed under a gabled roof, a low doorway and no windows.",
-        "stepped": "A solid platform in four shrinking tiers of brick, flat terraces between and a flat top, for a town's temple or a platform mound; blank walls, the stair not yet drawn."
+        "stepped": "A solid platform in four shrinking tiers of brick, flat terraces between and a flat top, for a town's temple or a platform mound; blank walls, the stair not yet drawn.",
+        "mound": "A city's citadel: a mound of mud brick about 11 m high behind a battered baked-brick revetment, flat on top, the Great Bath, the Great Hall, the college, the pillared hall and houses standing on it (Mohenjo-daro's western mound); its ramps not yet drawn."
       },
-      "streets": "Streets on a rough grid of blocks, lanes to each door; wells and covered drains are not drawn yet.",
-      "not_yet_drawn": "Raised brick platforms, the walled mound (citadel), wells and drains: placeholders until the chosen cities of M6.",
+      "streets": "Towns: streets on a rough grid of blocks, lanes to each door. Cities: superblocks on main streets near the cardinal directions, every other north-south one about 10 m wide, split by uneven lanes 1.8-3 m wide into houses of every size wall to wall, doors on the lanes and blank walls to the main streets; wells and covered drains are not drawn yet.",
+      "not_yet_drawn": "Wells, covered drains, the citadel's ramps and the Great Bath's pool: until the chosen cities of M6.",
       "references": [
         "Kenoyer, J. M. (1998). Ancient Cities of the Indus Valley Civilization. Oxford University Press / American Institute of Pakistan Studies.",
         "Possehl, G. L. (2002). The Indus Civilization: A Contemporary Perspective. AltaMira Press.",

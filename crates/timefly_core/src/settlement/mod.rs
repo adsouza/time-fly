@@ -24,6 +24,7 @@
 //! query, the era's hydrology and the region grid's heights, water and ice. It never reads the
 //! regional dryness raise or the apron climate.
 
+pub mod city;
 pub mod documented;
 pub mod field;
 pub mod layout;
@@ -115,7 +116,8 @@ pub struct Site {
     pub seed: u32,
     /// How many buildings its layout holds.
     pub buildings: u32,
-    /// A chosen city (M6), drawn as identical placeholder buildings.
+    /// A chosen city: laid out on the Harappan cities' plan ([`city`]) until M6 gives each its
+    /// own.
     pub city: bool,
     /// Whether people here farm (fields go round it).
     pub farming: bool,

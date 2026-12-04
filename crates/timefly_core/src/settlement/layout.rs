@@ -28,6 +28,9 @@
 //!   square with its church or courthouse; modern towns pack blocks of several storeys wall
 //!   to wall along wide streets. A landmark takes the place of one house, only in a town of at
 //!   least `LANDMARK_MIN_BUILDINGS` buildings.
+//! - **Chosen cities** ([`super::city`]): a citadel mound to the west with the great
+//!   buildings on it, and a lower town of superblocks split by uneven lanes into houses of
+//!   every size, wall to wall (the Harappan cities, the only ones in the table so far).
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
 //!   joined to the hearth by paths.
 //!
@@ -50,6 +53,9 @@ pub const FORM_SHELTER: FormId = FormId(2);
 /// A solid platform in shrinking tiers, flat on top: a ziggurat, a temple platform, a stepped
 /// pyramid or a platform mound.
 pub const FORM_STEPPED: FormId = FormId(3);
+/// A raised mound of mud brick behind a battered baked-brick revetment, flat on top: a
+/// Harappan city's citadel ([`super::city`]), the buildings on it seated on its top.
+pub const FORM_MOUND: FormId = FormId(4);
 pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
 pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
 pub const MATERIAL_REED: MaterialId = MaterialId(2);
@@ -607,6 +613,9 @@ pub fn layout(site: &Site) -> Layout {
     if site.tier == Tier::Camp {
         return camp(site);
     }
+    if site.city && site.buildings >= super::city::CITY_MIN_BUILDINGS {
+        return super::city::city(site, site.buildings as usize);
+    }
     if site.style == Style::Ring {
         return ring(site);
     }
@@ -757,7 +766,6 @@ pub fn layout(site: &Site) -> Layout {
             street([cross_span[0], spine_v], [cross_span[1], spine_v]);
         }
     }
-    let identical = site.city;
     let mut extent: f64 = 0.0;
     for m in &landmarks {
         out.buildings.push(Building {
@@ -784,13 +792,7 @@ pub fn layout(site: &Site) -> Layout {
     }
     for (k, &(_, bj, bi, pj, _, [u, v])) in plots.iter().enumerate() {
         let k = k as u64;
-        let pick = |i: u64| {
-            if identical {
-                0.5
-            } else {
-                unit(STREAM_PLOT, 4 * k + i)
-            }
-        };
+        let pick = |i: u64| unit(STREAM_PLOT, 4 * k + i);
         let side = pu * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
         let depth = pv * (g.fill_v[0] + (g.fill_v[1] - g.fill_v[0]) * pick(1));
         let block_yaw = if g.block_turn > 0.0 {
@@ -1198,7 +1200,7 @@ fn camp(site: &Site) -> Layout {
 }
 
 /// Field patches in a ring outside `inner_m`.
-fn fields(site: &Site, inner_m: f64) -> Vec<FieldPatch> {
+pub(super) fn fields(site: &Site, inner_m: f64) -> Vec<FieldPatch> {
     let count = match site.tier {
         Tier::Camp => 2,
         Tier::Hamlet => 4,

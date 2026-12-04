@@ -37,7 +37,8 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::landuse::{Arrival, LandUseSteps, sample};
 
 use crate::landuse::LandUse;
-use timefly_core::settlement::layout::FORM_COURTYARD_HOUSE;
+use timefly_core::settlement::city;
+use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND};
 use timefly_core::settlement::{
     Building, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile, first_farming,
     fit_to_water, layout, shipped_sites, sites_in,
@@ -248,6 +249,7 @@ pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) 
     let mut buildings = Vec::new();
     for pair in &sites {
         let field = SettlementField::new(&basis, std::slice::from_ref(pair));
+        let first = buildings.len();
         for b in field.buildings() {
             let ground = std::iter::once(b.footprint.centre)
                 .chain(b.footprint.corners())
@@ -267,6 +269,22 @@ pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) 
                 kit: pair.0.kit,
                 platform_base_m,
             });
+        }
+        // A city's buildings on its citadel mound stand on the mound's top.
+        let site_buildings = &mut buildings[first..];
+        let mounds: Vec<(Building, f32)> = site_buildings
+            .iter()
+            .filter(|p| p.building.form == FORM_MOUND)
+            .map(|p| (p.building, p.ground_m + p.building.height_m))
+            .collect();
+        for placed in site_buildings.iter_mut() {
+            if let Some(&(_, top)) = mounds
+                .iter()
+                .find(|(m, _)| city::stands_on(m, &placed.building))
+            {
+                placed.ground_m = top;
+                placed.platform_base_m = None;
+            }
         }
     }
     TileLayout { sites, buildings }

@@ -40,7 +40,7 @@ pub struct KitFamily {
     /// Its era, years BCE (start, end).
     pub era_bce: (f64, f64),
     pub materials: Vec<KitMaterial>,
-    /// Its forms' names (`courtyard_house`, `house`, `shelter`, `stepped`).
+    /// Its forms' names (`courtyard_house`, `house`, `shelter`, `stepped`, `mound`).
     pub forms: Vec<String>,
     pub references: Vec<String>,
 }
@@ -199,7 +199,7 @@ mod tests {
         );
         let reed = indus.material(MATERIAL_REED);
         assert_eq!((reed.wall, reed.roof), (Surface::Reed, Surface::Thatch));
-        for form in ["courtyard_house", "house", "shelter", "stepped"] {
+        for form in ["courtyard_house", "house", "shelter", "stepped", "mound"] {
             assert!(indus.forms.iter().any(|f| f == form), "{form}");
         }
         for cited in [
