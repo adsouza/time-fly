@@ -17,9 +17,10 @@
 //! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
 //! | 110, 111 | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
 //! | 112 | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
+//! | 113 | the inner field's water ([`inner_water_image`], `Rgba32Uint`, the water's own texture), fragment only, `textureLoad`: the wet bank beside a river follows the river's ribbon; [`no_water_image`] while a replace swaps the water |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
-//! material; the terrain does not bind them.
+//! material; the terrain binds only the inner one, for the wet bank.
 //!
 //! None of the textures has a sampler: `R32Float` is not filterable in baseline WebGPU, and the
 //! codes and palette are looked up texel by texel.
@@ -599,6 +600,34 @@ pub fn inner_water_image(field: &Field) -> Image {
     )
 }
 
+/// A 1×1 water texture with no river and no water (its level [`NO_WATER_DROP_M`] under a
+/// ground of 0): the terrain's stand-in for the inner water while a replace swaps it. Its size
+/// differs from every field's, which tells the terrain's `wet_bank_at` to paint no wet bank.
+///
+/// [`NO_WATER_DROP_M`]: timefly_core::hydrology::params::NO_WATER_DROP_M
+pub fn no_water_image() -> Image {
+    let level = -(timefly_core::hydrology::params::NO_WATER_DROP_M as f32);
+    let [ribbon, east, north, offset] = timefly_core::worldgen::grid::RIVER_NONE;
+    let words = [
+        level.to_bits(),
+        level.to_bits(),
+        u32::from(ribbon) | u32::from(offset) << 16,
+        u32::from(east) | (u32::from(north) ^ 0x8000) << 16,
+    ];
+    let mut image = Image::new_uninit(
+        Extent3d {
+            width: 1,
+            height: 1,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        TextureFormat::Rgba32Uint,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.data = Some(bytemuck::bytes_of(&words).to_vec());
+    image
+}
+
 fn pack_water_image(field: &Field, levels: &[Vec<f32>]) -> Image {
     const SIGN: u32 = 0x8000;
     let mut bytes = Vec::with_capacity(
@@ -780,6 +809,10 @@ pub struct TerrainExtension {
     /// Both fields' land use ([`landuse_image`]).
     #[texture(112, sample_type = "float", filterable = false, visibility(fragment))]
     pub landuse: Handle<Image>,
+    /// The inner field's water ([`inner_water_image`]), for the wet bank; [`no_water_image`]
+    /// while a replace swaps the water.
+    #[texture(113, sample_type = "u_int", visibility(fragment))]
+    pub inner_water: Handle<Image>,
 }
 
 impl MaterialExtension for TerrainExtension {

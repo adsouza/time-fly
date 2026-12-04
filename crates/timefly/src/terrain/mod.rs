@@ -182,6 +182,9 @@ pub struct TerrainScene {
     /// (`Handle::default()`) on a replace's swap frame, before the new water is made.
     pub inner_water: Handle<Image>,
     pub apron_water: Handle<Image>,
+    /// The terrain's stand-in for the inner water while a replace swaps it
+    /// ([`material::no_water_image`]).
+    pub no_water: Handle<Image>,
     pub palette: Handle<Image>,
     /// The header without the per-frame camera and debug values.
     pub params: TerrainParams,
@@ -702,6 +705,7 @@ fn sync_terrain_scene(
                 &mut scene,
                 &mut region.bypass_change_detection().grid,
                 &mut images,
+                &mut materials,
             );
         }
         (SceneAction::Teardown, _, Some(scene)) => {
@@ -759,6 +763,7 @@ fn build_scene(
         landuse: fields.landuse,
         inner_water: fields.inner_water,
         apron_water: fields.apron_water,
+        no_water: images.add(material::no_water_image()),
         palette,
         params,
         height_range_m,
@@ -810,6 +815,7 @@ fn terrain_material(
             coarse_paint_noise: COARSE_PAINT_NOISE,
             natural: crate::textures::NATURAL_TEXTURES,
             landuse: fields.landuse.clone(),
+            inner_water: fields.inner_water.clone(),
         },
     }
 }
@@ -823,8 +829,18 @@ fn terrain_material(
 /// frame without uploads while the water's staging drains; then the heights, surface codes and
 /// ecology,
 /// with the patches' header, the bounds and the look. The terrain draws the old heights until
-/// then; the same material and pool throughout.
-fn begin_replace(scene: &mut TerrainScene, grid: &mut Arc<RegionGrid>, images: &mut Assets<Image>) {
+/// then; the same material and pool throughout. The terrain's wet bank reads the inner water, so
+/// its material binds the stand-in ([`material::no_water_image`]: no wet bank) from the swap
+/// frame until the heights, and the new water with them.
+fn begin_replace(
+    scene: &mut TerrainScene,
+    grid: &mut Arc<RegionGrid>,
+    images: &mut Assets<Image>,
+    materials: &mut Assets<TerrainMaterial>,
+) {
+    if let Some(mut m) = materials.get_mut(&scene.material) {
+        m.extension.inner_water = scene.no_water.clone();
+    }
     release(images, &mut scene.inner_water);
     release(images, &mut scene.apron_water);
     let water = Box::new([
@@ -906,6 +922,7 @@ fn finish_replace(
         m.extension.inner_ecology = inner_ecology.clone();
         m.extension.apron_ecology = apron_ecology.clone();
         m.extension.landuse = landuse.clone();
+        m.extension.inner_water = scene.inner_water.clone();
         m.extension.look = look_for(&grid, options);
     }
     scene.inner_height = inner_height;

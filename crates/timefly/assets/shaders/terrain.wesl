@@ -44,10 +44,9 @@
 //   changes nothing.
 
 import package::terrain_cdlod::{
-    TerrainBuffer, TerrainParams, blended_height, cdlod_vertex, cell_octave_noise,
-    detail_coarse_weight, detail_relief_gradient, fog_position, grid_index_of,
-    origin_cells,
-    terrain_normal, to_local,
+    TAP_RIBBON_NONE_M, TerrainBuffer, TerrainParams, blended_height, cdlod_vertex,
+    cell_octave_noise, detail_coarse_weight, detail_relief_gradient, field_water, fog_position,
+    grid_index_of, origin_cells, terrain_normal, to_local,
 };
 import package::noise::{fade, gradient_noise2, gradient_noise3, hash3, GRADIENTS, NOISE_SCALE};
 import package::planet::planet_position_m;
@@ -122,6 +121,9 @@ var<storage, read> coarse_paint_noise: CoarsePaintNoise;
 // Both fields' land use (M5 Task 9, `landuse_image`): the inner field from column 0, the
 // apron's from column inner.res; `[cropland, pasture, built, clearing]` in 1/254, 255 unknown.
 @group(constants::MATERIAL_BIND_GROUP) @binding(112) var landuse: texture_2d<f32>;
+// The inner field's water (`inner_water_image`, the water's own binding 101), for the wet bank;
+// a 1×1 stand-in while a replace swaps the water (`wet_bank_at` then paints none).
+@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
 // Linear colours.
@@ -184,11 +186,18 @@ const NATURAL_RANGE_M = vec2<f32>(0.25, 0.6);
 // How strongly the detail's normal tilts the shading (1: as generated).
 const NATURAL_NORMAL_STRENGTH: f32 = 0.5;
 // Wet bank (water-fit Task 5): a channel's dish is at least 2 texels wide, wider than a small
-// river, and the water is drawn only within the river's own width, so the rest of the dish is
-// ground below the river's level. It is painted wet: darker by WET_BANK_DARKEN and as glossy as
-// WET_BANK_ROUGHNESS, fully where the river floors lowered the ground by WET_BANK_DROP_M.y or
-// more, not at all where they did not lower it (`river_drop`), and less under snow.
-const WET_BANK_DROP_M = vec2<f32>(0.0, 1.0);
+// river, and the water is drawn only within the river's own width, so the ground beside the
+// water is painted wet: darker by WET_BANK_DARKEN and as glossy as WET_BANK_ROUGHNESS, fully
+// within WET_BANK_REACH_M.x of the water's edge and not at all past WET_BANK_REACH_M.y, read from
+// the river's ribbon exactly as the water draws its edge (`wet_bank_at`), so the bank follows
+// the river's own smooth line at every distance. Less on steep ground (WET_BANK_SLOPE, rise over
+// run: a gorge's walls stay dry) and under snow. (It once followed the coarse vertices' river
+// floors, `river_drop`, which lower every quad a river crosses: from a few km up it painted
+// stair-stepped dark bands as wide as two quads, 2026-12-04.)
+const WET_BANK_REACH_M = vec2<f32>(20.0, 250.0);
+const WET_BANK_SLOPE = vec2<f32>(0.3, 0.6);
+// Ribbons this far over 0 are standing water's (`TAP_RIBBON_NONE_M`), not a river's.
+const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);
 const WET_BANK_DARKEN: f32 = 0.45;
 const WET_BANK_ROUGHNESS: f32 = 0.35;
 
@@ -388,6 +397,26 @@ fn field_sea_margin(params: TerrainParams, xz: vec2<f32>) -> f32 {
     low = min(low, blended_height(inner_height, apron_height, params, xz + vec2<f32>(0.0, r)));
     low = min(low, blended_height(inner_height, apron_height, params, xz - vec2<f32>(0.0, r)));
     return smoothstep(FIELD_SEA_CLEARANCE_M.x, FIELD_SEA_CLEARANCE_M.y, low);
+}
+
+// How wet the bank is at xz (0..1): 1 at a river's water's edge (and under its water), falling
+// to 0 at WET_BANK_REACH_M.y from it, from the inner field's ribbon as `blended_water` rebuilds
+// it (half-width less |offset|, both interpolated, so the edge is the drawn water's own),
+// faded out over the apron blend. None over standing water or where no river is near (a dry tap
+// beside a river reads -TAP_RIBBON_NONE_M), and none while `inner_water` is the stand-in.
+fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let a = max(abs(xz.x), abs(xz.y));
+    let inner = 1.0 - smoothstep(params.inner.w, params.apron.w, a);
+    if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
+        return 0.0;
+    }
+    let w = field_water(inner_water, params.inner, xz).a;
+    let ribbon = w.z - abs(w.w);
+    let bank = 1.0 - smoothstep(WET_BANK_REACH_M.x, WET_BANK_REACH_M.y, -ribbon);
+    let river = 1.0 - smoothstep(
+        WET_BANK_STANDING.x * TAP_RIBBON_NONE_M, WET_BANK_STANDING.y * TAP_RIBBON_NONE_M, ribbon,
+    );
+    return bank * river * inner;
 }
 
 // One land-use texel as shares (0..1), unknown (255) as none.
@@ -1389,8 +1418,8 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
     if detail_roughness >= 0.0 {
         pbr_input.material.perceptual_roughness = detail_roughness;
     }
-    let wet_bank =
-        smoothstep(WET_BANK_DROP_M.x, WET_BANK_DROP_M.y, in.river_drop) * (1.0 - painted.snow);
+    let wet_bank = wet_bank_at(params, xz)
+        * (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);
     albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;
     pbr_input.material.perceptual_roughness =
         mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);
