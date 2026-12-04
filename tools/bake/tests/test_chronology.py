@@ -307,7 +307,7 @@ def test_parse_end_date():
 
 # Cultures the game's settlements still show today (owner, 2026-12-04: captions follow the
 # settlements).
-STILL_HERE = {"southern-africa-bantu-farmers-ce300", "east-africa-swahili-towns-ce800"}
+STILL_HERE: set[str] = set()
 
 
 def test_every_civilization_ends_unless_still_here(shipped):

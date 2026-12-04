@@ -362,10 +362,17 @@ now close when the game's settlements there turn to another style (`REGION_ERA_S
 | `north-america-haida-bce8000` | 1785 CE | North America's settlements are the colonial township grids from the Land Ordinance of 1785; the game has no later style for the Northwest Coast's plank-house villages. |
 | `north-america-makah-bce2000` | 1785 CE | As for the Haida. |
 | `australia-first-australians-bce48000` | 1788 CE | Australia's settlements are colonial survey towns from the First Fleet, 1788. |
+| `east-africa-swahili-towns-ce800` | 1950 CE | East Africa's towns are the game's modern towns from 1950, as in the Near East and India (the owner, 2026-12-04: "Does it make sense for the game to still show Swahili towns in the present?"). |
+| `southern-africa-bantu-farmers-ce300` | 1950 CE | Southern Africa's towns are the game's modern towns from 1950, as for East Africa. |
 
-Bantu farmers (Southern Africa) and Swahili towns (East Africa) stay open: the game still builds
-their homesteads and stone towns there today, as no later style replaces them. The Maya already
-close at the Classic collapse, 900 CE.
+So no civilization is open today. East and Southern Africa gained the modern-town rule from 1950
+for this, and the Maya already close at the Classic collapse, 900 CE.
+
+The Swahili towns also move to a new region, the Swahili Coast (the coast from Mogadishu to
+Kilwa with Zanzibar, Pemba and Mafia, drawn as three boxes along the shore reaching about 100 km
+inland, since the towns stand on the shore and on islands that a simplified outline drops). East Africa's region also holds
+Aksum's Ethiopian highlands, and from 800 CE the Swahili towns, the newer start, took them from
+Aksum (100 to 940 CE).
 
 ## Flagged, not changed
 

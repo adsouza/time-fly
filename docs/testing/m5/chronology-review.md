@@ -250,7 +250,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 137 | 224 | 224 CE | 1,802 | persia | Sassanids | Civilization | persia | until 651 CE |  |
 | 138 | 250 | 250 CE | 1,776 | mesoamerica | Mayans | Phase | mesoamerica |  |  |
 | 138 | 250 | 250 CE | 1,776 | japan-and-korea | Kofun | Civilization | japan-and-korea | until 538 CE |  |
-| 139 | 300 | 300 CE | 1,726 | southern-africa | Bantu farmers | Civilization | southern-africa |  |  |
+| 139 | 300 | 300 CE | 1,726 | southern-africa | Bantu farmers | Civilization | southern-africa | until 1,950 CE |  |
 | 139 | 300 | 300 CE | 1,726 | north-america | Hohokam | Civilization | southwest-us | until 1,450 CE |  |
 | 140 | 320 | 320 CE | 1,706 | india | Gupta | Civilization | india | until 550 CE |  |
 | 141 | 330 | 330 CE | 1,696 | east-africa | Christianity | Event | east-africa |  |  |
@@ -275,7 +275,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 157 | 799 | 799 CE | 1,227 | west-africa | Kanem empire | Civilization | west-africa | until 1,380 CE | large region |
 | 159 | 800 | 800 CE | 1,226 | frangistan | Carolingians | Civilization | frangistan | until 888 CE | large region |
 | 159 | 800 | 800 CE | 1,226 | southeast-asia | Borobudur | Event | southeast-asia |  | large region |
-| 159 | 800 | 800 CE | 1,226 | east-africa | Swahili towns | Civilization | east-africa |  |  |
+| 159 | 800 | 800 CE | 1,226 | east-africa | Swahili towns | Civilization | swahili-coast | until 1,950 CE |  |
 | 160 | 802 | 802 CE | 1,224 | southeast-asia | Khmer Empire | Civilization | southeast-asia | until 1,431 CE | large region |
 | 161 | 850 | 850 CE | 1,176 | andes | Manteños Guancavilcas | Civilization | andes | until 1,532 CE |  |
 | 162 | 900 | 900 CE | 1,126 | west-africa | Igbo-Ukwu bronzes | Technology | west-africa |  | large region |

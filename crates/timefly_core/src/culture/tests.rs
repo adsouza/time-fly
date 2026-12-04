@@ -118,10 +118,7 @@ fn ended_cultures_stay_out_of_the_present() {
     );
     // Every civilization either ends (by date, End or successor) or is one the game's
     // settlements still show today.
-    let still_here = [
-        "southern-africa-bantu-farmers-ce300",
-        "east-africa-swahili-towns-ce800",
-    ];
+    let still_here: [&str; 0] = [];
     for (i, e) in chron().entries().iter().enumerate() {
         if e.kind != EntryKind::Civilization {
             continue;
@@ -219,6 +216,30 @@ fn ghana_stays_in_the_western_sahel() {
             "{lat},{lon}: {here:?}"
         );
     }
+}
+
+/// The Swahili towns hold the coast, not Aksum's highlands (owner, 2026-12-04).
+#[test]
+fn aksum_keeps_its_highlands_after_the_swahili_towns_begin() {
+    const AKSUM: (f64, f64) = (14.13, 38.72);
+    const KILWA: (f64, f64) = (-8.96, 39.51);
+    const LAMU: (f64, f64) = (-2.27, 40.90);
+    let age = ce(900.0);
+    let aksum = cultures(AKSUM.0, AKSUM.1, age);
+    assert_eq!(
+        aksum.first().map(String::as_str),
+        Some("Aksum"),
+        "{aksum:?}"
+    );
+    for (lat, lon) in [KILWA, LAMU] {
+        let here = cultures(lat, lon, age);
+        assert_eq!(
+            here.first().map(String::as_str),
+            Some("Swahili towns"),
+            "{here:?}"
+        );
+    }
+    assert!(cultures(KILWA.0, KILWA.1, YearsBp(0.0)).is_empty());
 }
 
 /// The owner's 2026-12-03 split: two cultures that held a region at once each get their part of
@@ -362,7 +383,7 @@ fn the_shipped_chronology_and_regions_validate() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 41);
+    assert_eq!(r.all().len(), 42);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),

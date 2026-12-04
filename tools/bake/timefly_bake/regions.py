@@ -6,7 +6,9 @@ admin-0 countries and admin-1 states and provinces (version 5.1.2, public domain
 
 - **Outlines follow cited borders.** Each region lists *parts*: modern countries (by Natural
   Earth's ``ADM0_A3``), or states and provinces (by ``adm0_a3`` and ``name``; Natural Earth's 1:50m
-  admin-1 covers nine countries), each optionally clipped to a latitude and longitude box. The
+  admin-1 covers nine countries), each optionally clipped to a latitude and longitude box, or a
+  plain ``box`` of latitude and longitude, for a coast whose towns sit on the shore and its
+  islands (the Swahili Coast), where a simplified country outline would leave them out. The
   file says why each region is drawn as it is. The culture areas don't follow modern borders, so
   these are stand-ins for the owner to review, not claims about ancient extents.
 - **Polygons, not a union.** A region is the set of its parts' outer rings: overlaps are allowed
@@ -256,6 +258,13 @@ def part_rings(part: dict, admin0: list[dict], admin1: list[dict]) -> list[Ring]
     """The clipped outer rings one outline part selects, small islands dropped: a ring under
     :data:`MIN_RING_KM2` stays only when it is its country's or province's biggest (Tonga,
     Samoa, Bahrain)."""
+    if "box" in part:
+        if set(part) != {"box"}:
+            raise OutlineError(f"part {part}: a box stands alone")
+        (s, n), (w, e) = part["box"]["lat"], part["box"]["lon"]
+        if not (-90.0 <= s < n <= 90.0 and -180.0 <= w < e <= 180.0):
+            raise OutlineError(f"part {part}: a bad box")
+        return [[(w, s), (e, s), (e, n), (w, n)]]
     features: list[dict] = []
     for code in part.get("countries", []):
         found = [f for f in admin0 if f["properties"]["ADM0_A3"] == code]

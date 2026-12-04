@@ -3508,7 +3508,10 @@
    "year": 300,
    "game_age": 1726.0,
    "uncertain": false,
-   "polygon": "southern-africa"
+   "polygon": "southern-africa",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "north-america-hohokam-ce300",
@@ -3888,7 +3891,10 @@
    "year": 800,
    "game_age": 1226.0,
    "uncertain": false,
-   "polygon": "east-africa"
+   "polygon": "swahili-coast",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "southeast-asia-khmer-empire-ce802",

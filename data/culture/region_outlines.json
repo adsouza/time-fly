@@ -125,6 +125,11 @@
                {"admin1": {"IND": ["Punjab", "Haryana", "Delhi", "Chandigarh", "Rajasthan", "Gujarat"]}}]},
     {"id": "western-sahel", "name": "Western Sahel",
      "why": "The Sahel west of 0° (Mauritania, Senegal, Mali and Burkina Faso, 11–20° N): the Ghana empire (Koumbi Saleh, 15.77° N 7.97° W) and Djenné-Djenno (13.89° N 4.55° W) in the Inland Niger Delta, apart from the eastern Sahel and Sudan's Red Sea coast.",
-     "parts": [{"countries": ["MRT", "SEN", "MLI", "BFA"], "clip": {"lat": [11.0, 20.0], "lon": [-18.0, 0.0]}}]}
+     "parts": [{"countries": ["MRT", "SEN", "MLI", "BFA"], "clip": {"lat": [11.0, 20.0], "lon": [-18.0, 0.0]}}]},
+    {"id": "swahili-coast", "name": "Swahili Coast",
+     "why": "The coast from Mogadishu to Kilwa, with Zanzibar, Pemba and Mafia: the Swahili stone towns (Mogadishu 2.04° N 45.34° E, Lamu, Malindi, Mombasa, Zanzibar, Kilwa 8.96° S 39.51° E). Drawn as three boxes along the shore, each reaching about 100 km inland and out over the islands, since the towns stand on the shore and on islands a simplified outline drops; apart from Aksum's Ethiopian highlands.",
+     "parts": [{"box": {"lat": [-1.0, 2.6], "lon": [42.3, 46.0]}},
+               {"box": {"lat": [-4.7, -1.0], "lon": [39.2, 41.9]}},
+               {"box": {"lat": [-10.5, -4.7], "lon": [38.6, 40.0]}}]}
   ]
 }
