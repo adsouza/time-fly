@@ -58,6 +58,8 @@ pub enum RouteError {
     MissedEnd { nearest_m: f64 },
     /// A reach to the mouth whose river ends in a lake, a closed basin or the ice.
     NotToSea,
+    /// The water is not a river (a lake, coast or sea lane; routed in Task 20).
+    NotARiver,
 }
 
 /// Checks that `chain` can carry `hull` (module docs). `adjacent(a, b)` says whether two
@@ -189,7 +191,9 @@ pub fn river_route(
     water: &Water,
     hull: &Hull,
 ) -> Result<Route, RouteError> {
-    let Water::River { from, to, .. } = water;
+    let Water::River { from, to, .. } = water else {
+        return Err(RouteError::NotARiver);
+    };
     let start = largest_near(
         lattice,
         rivers,

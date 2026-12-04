@@ -226,7 +226,7 @@ fn routes_for(grid: &RegionGrid) -> VesselRoutes {
         routes: shipped_vessels()
             .iter()
             .enumerate()
-            .filter(|(_, v)| v.in_era(age))
+            .filter(|(_, v)| crate::ships::sails(v, age))
             .map(|(k, _)| (k, Ok(route(grid))))
             .collect(),
     }

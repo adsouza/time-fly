@@ -412,3 +412,18 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
         );
     }
 }
+
+/// Until Task 20 gives them kits and routes their lakes, coasts and lanes, the table's other
+/// types stay off the water: at the 2260 BCE stop the Indus boat sails, the Nile skiff and the
+/// Euphrates reed boat, in their eras, do not.
+#[test]
+fn only_kitted_river_types_sail() {
+    let age = bce_age(2260.0);
+    let by_id = |id: &str| shipped_vessels().iter().find(|v| v.id == id).unwrap();
+    assert!(sails(by_id("harappan-river-boat"), age));
+    for id in ["nile-reed-skiff", "euphrates-reed-boat"] {
+        assert!(by_id(id).in_era(age), "{id}");
+        assert!(!sails(by_id(id), age), "{id}");
+    }
+    assert!(!sails(by_id("harappan-river-boat"), bce_age(1340.0)));
+}

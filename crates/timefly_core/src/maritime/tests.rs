@@ -45,7 +45,9 @@ fn the_shipped_table_holds_the_cited_indus_boat() {
     assert!(v.citations.len() >= 2, "{:?}", v.citations);
     assert!(v.citations.iter().any(|c| c.contains("Mohenjo-daro")));
     assert!(v.citations.iter().any(|c| c.contains("Lothal")));
-    let Water::River { river, to, .. } = &v.water;
+    let Water::River { river, to, .. } = &v.water else {
+        panic!("the Indus boat sails a river");
+    };
     assert_eq!(river, "Indus");
     assert_eq!(*to, None, "the reach runs to the mouth");
     // 2600 to 1900 BCE, both ends included: the 2260 BCE slice stop has boats, 2610 BCE (before
@@ -64,6 +66,12 @@ fn a_vessel_table_refuses_bad_entries() {
         patch(&mut v["vessels"][0]);
         vessels_from_json(&v.to_string())
     };
+    let ty = |patch: &dyn Fn(&mut serde_json::Value)| {
+        let mut v: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/culture/maritime.json")).unwrap();
+        patch(&mut v["types"][0]);
+        vessels_from_json(&v.to_string())
+    };
     assert!(entry(&|_| {}).is_ok());
     let refused = |patch: &dyn Fn(&mut serde_json::Value), why: &str| {
         assert_eq!(
@@ -73,7 +81,6 @@ fn a_vessel_table_refuses_bad_entries() {
                 match why {
                     "no citation" => "no citation",
                     "era" => "an era ending before it starts",
-                    "beam" => "hull beam",
                     "range" => "coordinates out of range",
                     "kind" => "water kind",
                     _ => unreachable!(),
@@ -86,8 +93,17 @@ fn a_vessel_table_refuses_bad_entries() {
         &|v| v["citations"] = serde_json::json!(["  "]),
         "no citation",
     );
-    refused(&|v| v["era_bce"] = serde_json::json!([1900, 2600]), "era");
-    refused(&|v| v["hull"]["beam_m"] = serde_json::json!(0.0), "beam");
+    refused(
+        &|v| v["era"] = serde_json::json!(["1900 BCE", "2600 BCE"]),
+        "era",
+    );
+    assert_eq!(
+        ty(&|t| t["hull"]["beam_m"] = serde_json::json!(0.0)),
+        Err(VesselsError::Type(
+            "harappan-river-boat".into(),
+            "hull beam"
+        ))
+    );
     refused(
         &|v| v["water"]["from"] = serde_json::json!([95.0, 68.0]),
         "range",
