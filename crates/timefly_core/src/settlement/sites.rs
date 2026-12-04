@@ -4,7 +4,8 @@ use bevy_math::DVec3;
 
 use super::layout::{Layout, Path, layout};
 use super::params::*;
-use super::{DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Tier};
+use super::styles::{style_at, style_for_culture};
+use super::{DocumentedSite, Setting, Site, SiteInputs, SiteOrigin, SiteTile, Style, Tier};
 use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
@@ -311,6 +312,12 @@ pub fn decide_cell(
         farming: farms,
         platform_top_m,
         setting: setting_at(inputs, RenderDir(here), tier),
+        // A camp keeps its own shapes whatever the culture.
+        style: if tier == Tier::Camp {
+            Style::Grid
+        } else {
+            style_at(render_to_geo(cell.dir), age)
+        },
     });
     d
 }
@@ -379,6 +386,7 @@ fn documented_site(inputs: &SiteInputs, index: usize, centre: RenderDir) -> Site
         platform_top_m: None,
         // Its plan is the record's (the Harappan towns' grids run near the cardinal directions).
         setting: Setting::OPEN,
+        style: style_for_culture(&s.culture),
     }
 }
 

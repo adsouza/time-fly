@@ -12,6 +12,9 @@
 //!   (give or take [`AXIS_JITTER`]) and stretches it that way. Plots are taken by that stretched
 //!   distance scaled by two slow waves round the centre, so outlines are ragged, not round, and
 //!   each street runs only as far as its plots and the spine across it.
+//! - **Styles** ([`Style`]): packed terraces two houses deep (the early Near East, pueblos),
+//!   long houses all turned the same way in rows (Linear Pottery and after), and houses in
+//!   rings round an open centre ([`ring`]: Trypillia, Bantu, Amazonian, early Chinese).
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
 //!   joined to the hearth by paths.
 //!
@@ -19,7 +22,7 @@
 //! every street reaches a spine that crosses all the others, so the paths form one network.
 
 use super::sites::seed_unit_at;
-use super::{Site, Tier};
+use super::{Site, Style, Tier};
 
 /// A building form (Task 12's kit forms).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -111,6 +114,16 @@ const CAMP_ARC_DEG: f64 = 200.0;
 /// The least spacing (m) between neighbouring shelters in a crescent or cluster camp.
 const CAMP_SPACING_M: f64 = 8.0;
 
+/// A ring village's houses (m, before a ±10 % jitter): length across the ring and width along
+/// it.
+const RING_HOUSE_M: [f64; 2] = [11.0, 7.0];
+/// The gap (m) between neighbouring houses' inner ends, and between rings.
+const RING_GAP_M: f64 = 3.0;
+const RING_LANE_M: f64 = 3.0;
+/// The open centre's radius (m) before it grows with the root of the house count.
+const RING_CENTRE_M: f64 = 18.0;
+const RING_HEIGHT_M: [f32; 2] = [3.5, 5.5];
+
 /// The most a lined-up site turns off its setting's axis (radians).
 const AXIS_JITTER: f64 = 0.1;
 /// The depth of each wave in a site's outline (a share of its radius).
@@ -118,45 +131,88 @@ const LOBE_DEPTH: f64 = 0.12;
 
 /// How a tier lays out its plots.
 struct Grid {
-    /// Plot side (m).
-    plot_m: f64,
+    /// Plot sides (m): along the lanes (u) and across them (v).
+    plot_m: [f64; 2],
     /// Streets every this many plots (2: every plot on a street).
     plots_per_block: usize,
     street_m: f64,
     /// Largest turn from the cardinal directions (radians).
     max_yaw: f64,
-    /// Building size as a share of the plot: `[lo, hi]`.
+    /// A turn every site of the style shares, give or take its second value (radians),
+    /// ignoring the setting.
+    fixed_yaw: Option<(f64, f64)>,
+    /// Building size as a share of the plot, along u and across: `[lo, hi]`.
     fill: [f64; 2],
+    fill_v: [f64; 2],
     height_m: [f32; 2],
     form: FormId,
     material: MaterialId,
     /// Lanes along one axis only (villages).
     rows_only: bool,
+    /// The cross street runs in the gap between blocks, not through the middle of one
+    /// (where buildings fill their plots).
+    cross_in_gap: bool,
 }
 
 fn grid_for(site: &Site) -> Grid {
-    match site.tier {
-        Tier::Town | Tier::MarketTown => Grid {
-            plot_m: 18.0,
+    let town = matches!(site.tier, Tier::Town | Tier::MarketTown);
+    match site.style {
+        Style::Packed => Grid {
+            plot_m: [6.5, 6.5],
             plots_per_block: 2,
-            street_m: 6.0,
-            max_yaw: 8f64.to_radians(),
-            fill: [0.6, 0.85],
-            height_m: [4.0, 7.0],
-            form: FORM_COURTYARD_HOUSE,
-            material: MATERIAL_BAKED_BRICK,
-            rows_only: false,
-        },
-        Tier::Village | Tier::Hamlet | Tier::Camp => Grid {
-            plot_m: 22.0,
-            plots_per_block: 2,
-            street_m: 3.0,
+            street_m: 2.0,
             max_yaw: 25f64.to_radians(),
-            fill: [0.4, 0.6],
+            fixed_yaw: None,
+            fill: [0.9, 1.0],
+            fill_v: [0.9, 1.0],
             height_m: [2.5, 4.0],
             form: FORM_HOUSE,
             material: MATERIAL_MUD_BRICK,
             rows_only: true,
+            cross_in_gap: true,
+        },
+        Style::Longhouses => Grid {
+            plot_m: [34.0, 12.0],
+            plots_per_block: 2,
+            street_m: 4.0,
+            max_yaw: 0.0,
+            // North-west to south-east, as the Linear Pottery houses mostly ran.
+            fixed_yaw: Some((0.75 * std::f64::consts::PI, 0.3)),
+            fill: [0.5, 0.85],
+            fill_v: [0.42, 0.5],
+            height_m: [5.0, 7.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_REED,
+            rows_only: true,
+            cross_in_gap: true,
+        },
+        Style::Grid | Style::Ring if town => Grid {
+            plot_m: [18.0, 18.0],
+            plots_per_block: 2,
+            street_m: 6.0,
+            max_yaw: 8f64.to_radians(),
+            fixed_yaw: None,
+            fill: [0.6, 0.85],
+            fill_v: [0.6, 0.85],
+            height_m: [4.0, 7.0],
+            form: FORM_COURTYARD_HOUSE,
+            material: MATERIAL_BAKED_BRICK,
+            rows_only: false,
+            cross_in_gap: false,
+        },
+        Style::Grid | Style::Ring => Grid {
+            plot_m: [22.0, 22.0],
+            plots_per_block: 2,
+            street_m: 3.0,
+            max_yaw: 25f64.to_radians(),
+            fixed_yaw: None,
+            fill: [0.4, 0.6],
+            fill_v: [0.4, 0.6],
+            height_m: [2.5, 4.0],
+            form: FORM_HOUSE,
+            material: MATERIAL_MUD_BRICK,
+            rows_only: true,
+            cross_in_gap: false,
         },
     }
 }
@@ -166,26 +222,36 @@ pub fn layout(site: &Site) -> Layout {
     if site.tier == Tier::Camp {
         return camp(site);
     }
+    if site.style == Style::Ring {
+        return ring(site);
+    }
     let g = grid_for(site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = 2.0 * unit(STREAM_YAW, 0) - 1.0;
-    let yaw = match site.setting.axis_yaw {
-        Some(axis) => axis + turn * AXIS_JITTER,
-        None => turn * g.max_yaw,
+    let (yaw, stretch) = match (g.fixed_yaw, site.setting.axis_yaw) {
+        (Some((base, jitter)), _) => (base + turn * jitter, 1.0),
+        (None, Some(axis)) => (axis + turn * AXIS_JITTER, site.setting.stretch.max(1.0)),
+        (None, None) => (turn * g.max_yaw, site.setting.stretch.max(1.0)),
     };
-    let stretch = site.setting.stretch.max(1.0);
     let (s, c) = yaw.sin_cos();
     let rot = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
     let n = site.buildings.max(1) as usize;
     let per_block = (g.plots_per_block * g.plots_per_block) as f64;
-    // A rectangle of blocks, `stretch` times longer along u than v, with room to spare for the
-    // ragged outline below.
+    let [pu, pv] = g.plot_m;
+    let pitch_u = pu * g.plots_per_block as f64 + g.street_m;
+    let pitch_v = pv * g.plots_per_block as f64 + g.street_m;
+    // A rectangle of blocks, `stretch` times longer along u than v (in metres), with room to
+    // spare for the ragged outline below.
     let need = n as f64 / per_block;
     let span = |share: f64| ((need * share).sqrt().ceil() as i64 + 2) | 1;
-    let (half_u, half_v) = (span(stretch) / 2, span(1.0 / stretch) / 2);
-    let pitch = g.plot_m * g.plots_per_block as f64 + g.street_m;
-    // The block lines (streets) at index k lie at k * pitch - pitch / 2 + street / 2.
-    let line = |k: i64| k as f64 * pitch - pitch / 2.0 + g.street_m / 2.0;
+    let (half_u, half_v) = (
+        span(stretch * pitch_v / pitch_u) / 2,
+        span(pitch_u / pitch_v / stretch) / 2,
+    );
+    // The block lines (streets) at index k lie at k * pitch - pitch / 2 + street / 2: lanes
+    // (along u) at v = line_v(k), cross streets (along v) at u = line_u(k).
+    let line_u = |k: i64| k as f64 * pitch_u - pitch_u / 2.0 + g.street_m / 2.0;
+    let line_v = |k: i64| k as f64 * pitch_v - pitch_v / 2.0 + g.street_m / 2.0;
     // The outline: plots are taken by an elliptical distance (stretched along u) scaled by a
     // few slow waves round the centre, so no two sites share a round or square edge.
     let lobes: [(f64, f64, f64); 2] = [2.0, 3.0].map(|m| {
@@ -213,9 +279,9 @@ pub fn layout(site: &Site) -> Layout {
                 for pi in 0..g.plots_per_block {
                     // Plot centre in grid axes: the block's street on its low sides.
                     let u =
-                        bi as f64 * pitch - pitch / 2.0 + g.street_m + (pi as f64 + 0.5) * g.plot_m;
+                        bi as f64 * pitch_u - pitch_u / 2.0 + g.street_m + (pi as f64 + 0.5) * pu;
                     let v =
-                        bj as f64 * pitch - pitch / 2.0 + g.street_m + (pj as f64 + 0.5) * g.plot_m;
+                        bj as f64 * pitch_v - pitch_v / 2.0 + g.street_m + (pj as f64 + 0.5) * pv;
                     plots.push((key(u, v), bj, bi, pj, pi, [u, v]));
                 }
             }
@@ -231,28 +297,28 @@ pub fn layout(site: &Site) -> Layout {
     // so the paths form one network. A plot fronts the lane (along u) at line bj + pj, and a
     // town's plot the street (along v) at line bi + pi.
     let reach = |lo: f64, hi: f64, spine: f64| [lo.min(spine), hi.max(spine)];
-    let half_plot = g.plot_m / 2.0;
+    let (half_pu, half_pv) = (pu / 2.0, pv / 2.0);
     let mut lanes: std::collections::BTreeMap<i64, [f64; 2]> = Default::default();
     let mut cross: std::collections::BTreeMap<i64, [f64; 2]> = Default::default();
     for &(_, bj, bi, pj, pi, [u, v]) in &plots {
         let e = lanes.entry(bj + pj as i64).or_insert([f64::MAX, f64::MIN]);
-        *e = [e[0].min(u - half_plot), e[1].max(u + half_plot)];
+        *e = [e[0].min(u - half_pu), e[1].max(u + half_pu)];
         let e = cross.entry(bi + pi as i64).or_insert([f64::MAX, f64::MIN]);
-        *e = [e[0].min(v - half_plot), e[1].max(v + half_plot)];
+        *e = [e[0].min(v - half_pv), e[1].max(v + half_pv)];
     }
-    // The spines: the cross street at u = 0 in a village, the street lines nearest the centre
-    // in a town.
-    let (spine_u, spine_v) = if g.rows_only {
-        (0.0, line(0))
+    // The spines: the cross street at u = 0 in a village (or in the gap between blocks where
+    // the plots fill their blocks), the street lines nearest the centre in a town.
+    let (spine_u, spine_v) = if g.rows_only && !g.cross_in_gap {
+        (0.0, line_v(0))
     } else {
-        (line(0), line(0))
+        (line_u(0), line_v(0))
     };
-    let lane_vs: Vec<f64> = lanes.keys().map(|&k| line(k)).collect();
+    let lane_vs: Vec<f64> = lanes.keys().map(|&k| line_v(k)).collect();
     let lane_span = [
         lane_vs.iter().copied().fold(spine_v, f64::min),
         lane_vs.iter().copied().fold(spine_v, f64::max),
     ];
-    let cross_us: Vec<f64> = cross.keys().map(|&k| line(k)).collect();
+    let cross_us: Vec<f64> = cross.keys().map(|&k| line_u(k)).collect();
     let cross_span = [
         cross_us.iter().copied().fold(spine_u, f64::min),
         cross_us.iter().copied().fold(spine_u, f64::max),
@@ -264,24 +330,24 @@ pub fn layout(site: &Site) -> Layout {
         })
     };
     for (&k, &[lo, hi]) in &lanes {
-        let [lo, hi] = if line(k) == spine_v && !g.rows_only {
+        let [lo, hi] = if line_v(k) == spine_v && !g.rows_only {
             reach(lo.min(cross_span[0]), hi.max(cross_span[1]), spine_u)
         } else {
             reach(lo, hi, spine_u)
         };
-        street([lo, line(k)], [hi, line(k)]);
+        street([lo, line_v(k)], [hi, line_v(k)]);
     }
     if g.rows_only {
         // A cross street joins the lanes even in a village.
-        street([0.0, lane_span[0]], [0.0, lane_span[1]]);
+        street([spine_u, lane_span[0]], [spine_u, lane_span[1]]);
     } else {
         for (&k, &[lo, hi]) in &cross {
-            let [lo, hi] = if line(k) == spine_u {
+            let [lo, hi] = if line_u(k) == spine_u {
                 reach(lo.min(lane_span[0]), hi.max(lane_span[1]), spine_v)
             } else {
                 reach(lo, hi, spine_v)
             };
-            street([line(k), lo], [line(k), hi]);
+            street([line_u(k), lo], [line_u(k), hi]);
         }
         if !cross.contains_key(&0) {
             street([spine_u, lane_span[0]], [spine_u, lane_span[1]]);
@@ -301,13 +367,13 @@ pub fn layout(site: &Site) -> Layout {
                 unit(STREAM_PLOT, 4 * k + i)
             }
         };
-        let side = g.plot_m * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
-        let depth = g.plot_m * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(1));
+        let side = pu * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
+        let depth = pv * (g.fill_v[0] + (g.fill_v[1] - g.fill_v[0]) * pick(1));
         // Set back against the plot's street side (its low v edge for row pj = 0, high for 1).
         let street_side = if pj == 0 { -1.0 } else { 1.0 };
-        let cv = v + street_side * (g.plot_m - depth) / 2.0 * 0.8;
+        let cv = v + street_side * (pv - depth) / 2.0 * 0.8;
         let centre = rot(u, cv);
-        extent = extent.max(u.abs().max(v.abs()) + half_plot);
+        extent = extent.max((u.abs() + half_pu).max(v.abs() + half_pv));
         let height = g.height_m[0] + (g.height_m[1] - g.height_m[0]) * pick(2) as f32;
         out.buildings.push(Building {
             footprint: OrientedRect {
@@ -320,7 +386,7 @@ pub fn layout(site: &Site) -> Layout {
             material: g.material,
         });
         // A spur from the door to the street line on that side.
-        let street_v = v + street_side * g.plot_m / 2.0 + street_side * g.street_m / 2.0;
+        let street_v = v + street_side * pv / 2.0 + street_side * g.street_m / 2.0;
         let door_v = cv + street_side * depth / 2.0;
         out.paths.push(Path {
             points: vec![rot(u, door_v), rot(u, street_v)],
@@ -328,7 +394,95 @@ pub fn layout(site: &Site) -> Layout {
         });
     }
     if site.farming {
-        out.fields = fields(site, extent + pitch);
+        out.fields = fields(site, extent + pitch_u.max(pitch_v));
+    }
+    out
+}
+
+/// A ring village (Cucuteni–Trypillia, Bantu homesteads, Amazonian and early Chinese
+/// villages): houses in rings round an open centre, each with its long side across the ring
+/// and a path from its inner end to the lane inside the ring; four radial lanes run out from
+/// the centre through gaps left in every ring, so the paths form one network. A hamlet's few
+/// houses spread evenly round its one ring.
+fn ring(site: &Site) -> Layout {
+    use std::f64::consts::{PI, TAU};
+    let n = site.buildings.max(1) as usize;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = TAU * unit(STREAM_YAW, 0);
+    let (len, wid) = (RING_HOUSE_M[0], RING_HOUSE_M[1]);
+    let lane = RING_LANE_M;
+    let radials: Vec<f64> = (0..4).map(|k| turn + k as f64 * PI / 2.0).collect();
+    let mut out = Layout::default();
+    let mut lane_radii = Vec::new();
+    let mut r_lane = RING_CENTRE_M + 2.0 * (n as f64).sqrt();
+    let mut placed = 0;
+    let mut reach: f64 = 0.0;
+    while placed < n {
+        let r_in = r_lane + lane / 2.0;
+        // Slots round the ring, spaced for the houses' inner ends; those a radial lane passes
+        // through stay empty.
+        let slots = ((TAU * r_in / (wid + RING_GAP_M)).floor() as usize).max(4);
+        let clear = (wid / 2.0 + lane / 2.0 + 0.5) / r_in;
+        let usable: Vec<f64> = (0..slots)
+            .map(|j| turn + (j as f64 + 0.5) * TAU / slots as f64)
+            .filter(|a| {
+                radials.iter().all(|r| {
+                    let d = (a - r).rem_euclid(TAU);
+                    d.min(TAU - d) >= clear
+                })
+            })
+            .collect();
+        let take = usable.len().min(n - placed);
+        for i in 0..take {
+            let a = usable[i * usable.len() / take];
+            let k = placed as u64;
+            let (c, s) = (a.cos(), a.sin());
+            let size = |i: u64| 0.9 + 0.2 * unit(STREAM_PLOT, 4 * k + i);
+            let (l, w) = (len * size(0), wid * size(1));
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: [(r_in + l / 2.0) * c, (r_in + l / 2.0) * s],
+                    half: [l / 2.0, w / 2.0],
+                    yaw: -a,
+                },
+                height_m: RING_HEIGHT_M[0]
+                    + (RING_HEIGHT_M[1] - RING_HEIGHT_M[0]) * unit(STREAM_PLOT, 4 * k + 2) as f32,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![[r_in * c, r_in * s], [r_lane * c, r_lane * s]],
+                width_m: 1.5,
+            });
+            reach = reach.max(r_in + l);
+            placed += 1;
+        }
+        lane_radii.push(r_lane);
+        r_lane = r_in + len * 1.1 + RING_GAP_M + lane / 2.0;
+    }
+    // The ring lanes, as closed polylines close enough to the circle (0.3 m) that the paths
+    // ending on them meet them.
+    for &r in &lane_radii {
+        let segments = ((PI / (1.0 - 0.3 / r).acos()).ceil() as usize).max(24);
+        out.paths.push(Path {
+            points: (0..=segments)
+                .map(|j| {
+                    let a = turn + TAU * j as f64 / segments as f64;
+                    [r * a.cos(), r * a.sin()]
+                })
+                .collect(),
+            width_m: lane,
+        });
+    }
+    let outer = lane_radii.last().copied().unwrap_or(0.0);
+    for &a in &radials {
+        out.paths.push(Path {
+            points: vec![[0.0, 0.0], [outer * a.cos(), outer * a.sin()]],
+            width_m: lane,
+        });
+    }
+    if site.farming {
+        out.fields = fields(site, reach + 20.0);
     }
     out
 }

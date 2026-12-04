@@ -403,6 +403,7 @@ fn a_site(tier: Tier, seed: u32, buildings: u32, city: bool) -> Site {
         farming: true,
         platform_top_m: None,
         setting: Setting::OPEN,
+        style: Style::Grid,
     }
 }
 
@@ -414,6 +415,15 @@ fn settings() -> impl Strategy<Value = Setting> {
             axis_yaw: Some(yaw),
             stretch,
         }),
+    ]
+}
+
+fn styles() -> impl Strategy<Value = Style> {
+    prop_oneof![
+        Just(Style::Grid),
+        Just(Style::Packed),
+        Just(Style::Longhouses),
+        Just(Style::Ring),
     ]
 }
 
@@ -463,8 +473,8 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(48))]
 
     #[test]
-    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>(), setting in settings()) {
-        let l = layout(&Site { setting, ..a_site(tier, seed, n, city) });
+    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>(), setting in settings(), style in styles()) {
+        let l = layout(&Site { setting, style, ..a_site(tier, seed, n, city) });
         prop_assert_eq!(l.buildings.len(), n as usize);
         for (i, a) in l.buildings.iter().enumerate() {
             for b in &l.buildings[i + 1..] {
@@ -475,8 +485,8 @@ proptest! {
 
     /// Every building touches a path, and the paths form one network.
     #[test]
-    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300, setting in settings()) {
-        let l = layout(&Site { setting, ..a_site(tier, seed, n, false) });
+    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300, setting in settings(), style in styles()) {
+        let l = layout(&Site { setting, style, ..a_site(tier, seed, n, false) });
         for b in &l.buildings {
             prop_assert!(
                 l.paths.iter().any(|p| p.points.iter().any(|&q| rect_distance(&b.footprint, q) <= 0.5)),
@@ -1939,9 +1949,16 @@ fn lattice_layouts_stay_within_the_max_radius() {
             stretch: MAX_STRETCH[tier as usize],
         };
         for seed in 0..64 {
-            for setting in [Setting::OPEN, most] {
+            for (setting, style) in [
+                (Setting::OPEN, Style::Grid),
+                (most, Style::Grid),
+                (most, Style::Packed),
+                (most, Style::Longhouses),
+                (most, Style::Ring),
+            ] {
                 let site = Site {
                     setting,
+                    style,
                     ..a_site(tier, seed, hi, false)
                 };
                 widest = widest.max(layout_radius_m(&layout(&site)));
@@ -2187,4 +2204,87 @@ fn camps_take_three_shapes() {
         rings >= 10 && crescents >= 10 && clusters >= 10,
         "{rings} {crescents} {clusters}"
     );
+}
+
+/// Every culture given a style is a civilization in the shipped chronology, and the styles
+/// land where the archaeology puts them.
+#[test]
+fn cultures_pick_their_styles() {
+    let chron = crate::culture::Chronology::shipped();
+    for (name, _) in styles::CULTURE_STYLES {
+        assert!(
+            chron
+                .entries()
+                .iter()
+                .any(|e| e.kind == crate::culture::EntryKind::Civilization && e.name == *name),
+            "{name} is no civilization in the chronology"
+        );
+    }
+    let at = |lat: f64, lon: f64, bce: f64| style_at(latlon_to_geo(lat, lon), bce_age(bce));
+    // Çatalhöyük, 6500 BCE.
+    assert_eq!(at(37.67, 32.83, 6500.0), Style::Packed);
+    // The Linear Pottery heartland, 5200 BCE.
+    assert_eq!(at(50.5, 10.0, 5200.0), Style::Longhouses);
+    // Trypillia's mega-sites, 3900 BCE.
+    assert_eq!(at(48.8, 30.5, 3900.0), Style::Ring);
+    // Mohenjo-daro, 2260 BCE.
+    assert_eq!(at(27.3, 68.1, 2260.0), Style::Grid);
+    assert_eq!(style_for_culture("Harappan"), Style::Grid);
+}
+
+/// Longhouses: long, narrow and all turned the same way, within the shared orientation.
+#[test]
+fn longhouses_run_parallel() {
+    for seed in 0..20 {
+        let l = layout(&Site {
+            style: Style::Longhouses,
+            ..a_site(Tier::Village, seed, 40, false)
+        });
+        assert_eq!(l.buildings.len(), 40);
+        let yaw = l.buildings[0].footprint.yaw;
+        assert!(
+            (yaw - 0.75 * std::f64::consts::PI).abs() <= 0.3 + 1e-12,
+            "{yaw}"
+        );
+        for b in &l.buildings {
+            let f = b.footprint;
+            assert_eq!(f.yaw, yaw);
+            assert!(f.half[0] >= 2.5 * f.half[1], "{f:?}");
+            assert!(
+                (17.0 - 1e-9..=29.0 + 1e-9).contains(&(2.0 * f.half[0])),
+                "{f:?}"
+            );
+        }
+    }
+}
+
+/// A ring village keeps its centre open and sets its houses on rings, long side across.
+#[test]
+fn ring_villages_keep_an_open_centre() {
+    for (tier, n) in [
+        (Tier::Hamlet, 6u32),
+        (Tier::Village, 80),
+        (Tier::MarketTown, 300),
+    ] {
+        let l = layout(&Site {
+            style: Style::Ring,
+            ..a_site(tier, 11, n, false)
+        });
+        assert_eq!(l.buildings.len(), n as usize);
+        let open = 18.0 + 2.0 * f64::from(n).sqrt();
+        for b in &l.buildings {
+            let f = b.footprint;
+            let nearest = f
+                .corners()
+                .iter()
+                .map(|c| c[0].hypot(c[1]))
+                .fold(f64::MAX, f64::min);
+            assert!(nearest >= open, "{tier:?}: {f:?} within {open}");
+            // Long side across the ring: the long axis points at the centre.
+            let along = [f.yaw.cos(), -f.yaw.sin()];
+            let out = [f.centre[0], f.centre[1]];
+            let cos = (along[0] * out[0] + along[1] * out[1]) / out[0].hypot(out[1]);
+            assert!(cos.abs() > 0.999, "{f:?}");
+        }
+    }
 }
