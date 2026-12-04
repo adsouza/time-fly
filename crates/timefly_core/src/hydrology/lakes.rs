@@ -81,6 +81,10 @@
 //!       Q_in < RIVER_MIN_DISCHARGE_M3S (a playa). Data lakes, no mapped node and fewer than
 //!       UNMAPPED_LAKE_MIN_NODES footprint nodes: no lake, and the lowest node (ties: the lowest
 //!       id) is the only sink (a pit in the lattice: a ridge node or a gorge it cannot see).
+//!       Data lakes, no mapped node, and at least half the non-ice nodes with e ≤ e_g on a
+//!       reservoir yet to fill in the era (today's reservoir map, before its dam year; none at
+//!       the present day; water-fit Task 8): no lake, breached as above (Q_in passes through
+//!       the spill). This comes first.
 //! Routing inside a basin, always local: sources are, for a basin that passes water on (Open,
 //!   Data lake with outflow, an Open table lake, a flat, no lake), its footprint plus its exit (a
 //!   lake with outflow adds the exit to its footprint unless ice); for any other basin
@@ -259,6 +263,9 @@ pub(crate) struct Accumulation {
     /// The nodes a present-day mapped lake holds, sorted by node ([`Accumulation::set_mapped`]).
     /// Empty without data lakes.
     mapped: Vec<(u32, MappedLake)>,
+    /// The nodes on today's reservoirs yet to fill in the era, sorted
+    /// ([`Accumulation::set_dammed`]).
+    dammed: Vec<u32>,
     /// The present-day snapshot with today's terrain: the map decides every lake
     /// ([`super::today`]).
     present: bool,
@@ -597,6 +604,7 @@ struct BasinInputs {
     cap: Vec<f64>,
     inside: Vec<[u32; 8]>,
     mapped: Vec<Option<MappedLake>>,
+    dammed: Vec<bool>,
     q_in: f64,
 }
 
@@ -610,6 +618,7 @@ impl BasinInputs {
             cap: Vec::with_capacity(m),
             inside: Vec::with_capacity(m),
             mapped: Vec::with_capacity(m),
+            dammed: Vec::with_capacity(m),
             q_in: 0.0,
         }
     }
@@ -624,6 +633,7 @@ impl BasinInputs {
             + 16 * self.area.capacity()
             + 32 * self.inside.capacity()
             + self.mapped.capacity() * std::mem::size_of::<Option<MappedLake>>()
+            + self.dammed.capacity()
     }
 }
 
@@ -637,6 +647,7 @@ impl Accumulation {
             levels: Vec::new(),
             endorheic: Vec::new(),
             mapped: Vec::new(),
+            dammed: Vec::new(),
             present: false,
             own: None,
             today: None,
@@ -676,6 +687,13 @@ impl Accumulation {
         self.mapped = mapped;
     }
 
+    /// Sets the nodes on today's reservoirs yet to fill in the era, sorted (only used with data
+    /// lakes; water-fit Task 8).
+    pub fn set_dammed(&mut self, dammed: Vec<u32>) {
+        debug_assert!(dammed.windows(2).all(|w| w[0] < w[1]));
+        self.dammed = dammed;
+    }
+
     /// Present mode, with data lakes at the present-day snapshot: the walk makes no lake but
     /// the table's, and the map's lakes come after it ([`super::today`]).
     pub fn set_present(&mut self, present: bool) {
@@ -693,6 +711,7 @@ impl Accumulation {
     pub fn working_bytes(&self) -> usize {
         self.deltas.order_bytes()
             + 12 * self.mapped.capacity()
+            + 4 * self.dammed.capacity()
             + self
                 .own
                 .as_ref()
@@ -892,6 +911,9 @@ impl Accumulation {
             inputs
                 .mapped
                 .push(if data_lakes { self.mapped_at(v) } else { None });
+            inputs
+                .dammed
+                .push(data_lakes && self.dammed.binary_search(&v).is_ok());
         }
         ((end - start) as u32 * GATHER_NODE_UNITS).max(1)
     }
@@ -915,6 +937,7 @@ impl Accumulation {
             cap,
             inside,
             mapped,
+            dammed,
             q_in,
         } = inputs;
         let Routed {
@@ -1115,6 +1138,13 @@ impl Accumulation {
         } else {
             let bal = balance(&e, &cap, spill, q_in);
             let tol = OPEN_LAKE_MAP_TOL_M as f32;
+            // Whether at least half the non-ice nodes wet through `level` lie on a reservoir
+            // yet to fill.
+            let behind_a_dam = |level: f32| {
+                let wet = (0..m).filter(|&k| e[k] <= level && !iced[k]);
+                let (n, on) = wet.fold((0, 0), |(n, on), k| (n + 1, on + usize::from(dammed[k])));
+                n > 0 && 2 * on >= n
+            };
             match (bal.kind, main_lake) {
                 // Today's terrain and no mapped lake: the lattice dammed the valley. Breached:
                 // the inflow passes through the spill.
@@ -1154,15 +1184,21 @@ impl Accumulation {
                         }),
                     }
                 }
+                // Today's terrain, no mapped lake, and a reservoir yet to fill under at least
+                // half the wet nodes: the lattice holds the water behind a dam the era lacks,
+                // in a gorge it cannot see (Lake Powell 2,000 years ago; water-fit Task 8).
+                // Breached, as an open basin with no mapped lake.
+                (_, None) if data_lakes && behind_a_dam(bal.wet_through_m) => {
+                    Outcome::Spill { lake: None }
+                }
                 (_, main) => {
                     let sinks: Vec<bool> = e.iter().map(|&x| x <= bal.wet_through_m).collect();
                     let footprint: Vec<bool> = (0..m).map(|k| sinks[k] && !iced[k]).collect();
                     // Today's terrain and no mapped lake: a closed basin of a few nodes is a
                     // pit in the lattice, and ends at its lowest node, a dry sink, as at the
                     // present.
-                    let pit = data_lakes
-                        && main.is_none()
-                        && footprint.iter().filter(|&&f| f).count() < UNMAPPED_LAKE_MIN_NODES;
+                    let wet = footprint.iter().filter(|&&f| f).count();
+                    let pit = data_lakes && main.is_none() && wet < UNMAPPED_LAKE_MIN_NODES;
                     let sinks = if pit {
                         (0..m).map(|k| k == kmin).collect()
                     } else {
@@ -2712,6 +2748,82 @@ mod tests {
         assert!(acc.lake_nodes.is_empty());
         assert_eq!(receiver_of(&g, &r, pit), None);
         assert!(acc.q[pit as usize] > 1.0, "{}", acc.q[pit as usize]);
+    }
+
+    #[test]
+    fn a_basin_on_a_reservoir_yet_to_fill_is_breached() {
+        // A 6 x 8 slope to the sea at 10 km with a closed basin of 6 nodes, rows 2..=3 and
+        // columns 3..=5, 5 m apart and sunk below its rim: a reservoir behind a dam in a gorge
+        // the lattice cannot see. Runoff falls on the basin alone (25 m³/s a node, 150 in all)
+        // and each node evaporates 40: terminal, wet through its 4 lowest nodes.
+        let g = GridGraph {
+            rows: 6,
+            cols: 8,
+            spacing_m: 10_000.0,
+        };
+        // Lowest first.
+        let basin: Vec<u32> = (2..=3)
+            .flat_map(|r| (3..=5).map(move |c| (r, c)))
+            .map(|(r, c)| g.node(r, c))
+            .collect();
+        let elevation: Vec<f32> = (0..g.len())
+            .map(
+                |i| match (basin.iter().position(|&v| v == i), g.row_col(i)) {
+                    (Some(k), _) => 30.0 + 5.0 * k as f32,
+                    (None, (_, 0)) => -10.0,
+                    (None, (r, c)) => 10.0 * c as f32 + 100.0 + 20.0 * (r as f32 - 2.5).abs(),
+                },
+            )
+            .collect();
+        let on_basin = |i: u32| basin.contains(&i);
+        let pass = |dammed: &[u32]| {
+            let mut r = route(&g, elevation.clone());
+            assert_eq!(r.basins.len(), 1);
+            let mut nodes = r.basins[0].nodes.clone();
+            nodes.sort_unstable();
+            let mut want = basin.clone();
+            want.sort_unstable();
+            assert_eq!(nodes, want);
+            let mut flats = Flats::new(g.len());
+            while !flats.step(&g, &r, &|_| false, 4).0 {}
+            let first_flat = flats.register(&g, &mut r);
+            let mut acc = Accumulation::new(g.len(), first_flat);
+            let mut dammed = dammed.to_vec();
+            dammed.sort_unstable();
+            acc.set_dammed(dammed);
+            while !acc
+                .init_step(&g, &r, |i, _| if on_basin(i) { 25.0 } else { 0.0 }, 4)
+                .0
+            {}
+            while !acc
+                .walk_step(
+                    &g,
+                    &mut r,
+                    &|_| false,
+                    |i, _, _| if on_basin(i) { 40.0 } else { 0.0 },
+                    &|_, _, _, _| 0.0,
+                    true,
+                    4,
+                )
+                .0
+            {}
+            (r, acc)
+        };
+        // Today's terrain with no reservoir: a terminal lake by the balance.
+        let (_, open) = pass(&[]);
+        assert_eq!(open.lakes.len(), 1, "{:?}", open.lakes);
+        assert_eq!(open.lakes[0].kind, LakeKind::Terminal);
+        // A reservoir yet to fill under half its wet nodes: no lake, and its water passes on
+        // through the spill toward the sea.
+        let (r, acc) = pass(&basin[..2]);
+        assert!(acc.lakes.is_empty(), "{:?}", acc.lakes);
+        assert!(acc.lake_nodes.is_empty());
+        assert!(basin.iter().all(|&v| receiver_of(&g, &r, v).is_some()));
+        // Under fewer than half, or only above the water: the lake stands.
+        let (_, few) = pass(&basin[..1]);
+        assert_eq!(few.lakes.len(), 1, "{:?}", few.lakes);
+        let (_, few) = pass(&basin[4..]);
+        assert_eq!(few.lakes.len(), 1, "{:?}", few.lakes);
     }
 
     /// A 6 x 24 grid at 10 km: ocean in column 0; a river along rows 2..=3 rising 8 m per column

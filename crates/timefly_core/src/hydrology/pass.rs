@@ -14,7 +14,7 @@ use std::ops::Range;
 
 use super::climate::{Climate, ClimateSource, ClimateTable, SECONDS_PER_YEAR};
 use super::graph::{Down, GraphBuild, RiverGraph};
-use super::lakemap::shipped_lake_map;
+use super::lakemap::{shipped_lake_map, shipped_reservoir_map};
 use super::lakes::{Accumulation, Flats, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
@@ -27,7 +27,7 @@ use super::straits::{Strait, shipped_straits, strait_levels};
 use super::today_rivers::TodayRiver;
 use super::today_rivers::{BurntNodes, TodayBurn, TodayTable, table_surfaces};
 use super::{CubeLattice, EraHydrology, HydroGraph, NO_BASIN, Routed, Routing, receiver_of};
-use crate::deep_time::YearsBp;
+use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
 use crate::surface::{FrameSelection, Timeline};
 use crate::worldgen::coarse::{CoarseField, SnapshotField, snapshot_sea_level_anomaly_m};
@@ -81,6 +81,13 @@ pub trait NodeSource: Sync {
     /// [`NodeSource::data_lakes`] holds.
     fn mapped_lake(&self, dir: RenderDir) -> bool {
         self.mapped(dir).is_some()
+    }
+
+    /// Today's reservoir at `dir` ([`lakemap`](super::lakemap)'s reservoir map), by its id there:
+    /// the terrain holds its flat surface and the gorge its dam closes (water-fit Task 8). `None`
+    /// where the map holds none, and everywhere unless [`NodeSource::data_lakes`] holds.
+    fn reservoir(&self, _dir: RenderDir) -> Option<u16> {
+        None
     }
 }
 
@@ -266,6 +273,15 @@ impl NodeSource for SnapshotSource<'_> {
             surface_m: level + shift,
         })
     }
+
+    /// The shipped reservoir map's reservoir.
+    fn reservoir(&self, dir: RenderDir) -> Option<u16> {
+        if !self.data_lakes() {
+            return None;
+        }
+        let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+        shipped_reservoir_map().reservoir_at(lat, lon)
+    }
 }
 
 /// Whether `age` is the present-day snapshot, where the present-only rules apply: the lake map
@@ -293,6 +309,9 @@ pub struct NodeBlock {
     pub data_lakes: bool,
     /// The block's nodes the lake map holds, ascending; empty without data lakes.
     pub mapped: Vec<(u32, MappedLake)>,
+    /// The block's nodes on today's reservoirs, ascending, with each reservoir's id; empty
+    /// without data lakes ([`NodeSource::reservoir`]).
+    pub reservoirs: Vec<(u32, u16)>,
 }
 
 /// A chamfer distance from the ocean, resumable.
@@ -412,6 +431,9 @@ pub struct HydroPrep {
     /// The nodes the lake map holds, ascending, with data lakes only ([`NodeSource::mapped`]);
     /// moved into the accumulation.
     mapped: Vec<(u32, MappedLake)>,
+    /// The nodes on today's reservoirs, ascending, with data lakes only
+    /// ([`NodeSource::reservoir`]); those yet to fill in the era go to the accumulation.
+    reservoirs: Vec<(u32, u16)>,
     /// The seaways burnt into the elevation with data lakes ([`super::straits`]).
     straits: Vec<Strait>,
     /// Today's river courses, burnt with data lakes ([`super::today_rivers`]).
@@ -477,6 +499,7 @@ impl HydroPrep {
             elevation: Vec::with_capacity(len as usize),
             ice: vec![0; len.div_ceil(64) as usize],
             mapped: Vec::new(),
+            reservoirs: Vec::new(),
             straits: shipped_straits().to_vec(),
             today: TodayTable::Shipped,
             beds: BurntNodes::default(),
@@ -520,6 +543,11 @@ impl HydroPrep {
                             && let Some(lake) = source.mapped(dir)
                         {
                             self.mapped.push((i, lake));
+                        }
+                        if self.data_lakes
+                            && let Some(r) = source.reservoir(dir)
+                        {
+                            self.reservoirs.push((i, r));
                         }
                     }
                     used += (end - start).max(1);
@@ -910,7 +938,24 @@ impl HydroPrep {
         acc.set_endorheic(self.endorheic_basins.clone());
         acc.set_mapped(std::mem::take(&mut self.mapped));
         acc.set_present(self.present());
+        acc.set_dammed(self.dammed());
         acc
+    }
+
+    /// The nodes on today's reservoirs yet to fill in the era, ascending (water-fit Task 8):
+    /// none at the present day, where the map decides every lake.
+    fn dammed(&mut self) -> Vec<u32> {
+        let reservoirs = std::mem::take(&mut self.reservoirs);
+        if self.present() {
+            return Vec::new();
+        }
+        let year_ce = f64::from(PRESENT_YEAR_CE) - self.age.0;
+        let map = shipped_reservoir_map();
+        reservoirs
+            .into_iter()
+            .filter(|&(_, id)| map.unfilled_in(id, year_ce))
+            .map(|(v, _)| v)
+            .collect()
     }
 
     /// The present-day snapshot with today's terrain: the map decides every lake.
@@ -1052,13 +1097,19 @@ impl HydroPrep {
         range: Range<u32>,
     ) -> NodeBlock {
         let data_lakes = source.data_lakes();
-        let mapped = if data_lakes {
-            range
-                .clone()
-                .filter_map(|i| source.mapped(lattice.dir(i)).map(|l| (i, l)))
-                .collect()
+        let (mapped, reservoirs) = if data_lakes {
+            (
+                range
+                    .clone()
+                    .filter_map(|i| source.mapped(lattice.dir(i)).map(|l| (i, l)))
+                    .collect(),
+                range
+                    .clone()
+                    .filter_map(|i| source.reservoir(lattice.dir(i)).map(|r| (i, r)))
+                    .collect(),
+            )
         } else {
-            Vec::new()
+            (Vec::new(), Vec::new())
         };
         let mut coast_corrections = Vec::new();
         let samples = range
@@ -1078,6 +1129,7 @@ impl HydroPrep {
             samples,
             data_lakes,
             mapped,
+            reservoirs,
         }
     }
 
@@ -1100,6 +1152,7 @@ impl HydroPrep {
         }
         if self.data_lakes {
             self.mapped.extend_from_slice(&block.mapped);
+            self.reservoirs.extend_from_slice(&block.reservoirs);
         }
         self.coast_corrections.extend(block.coast_corrections);
         self.units += block.samples.len() as u64;
@@ -1128,7 +1181,7 @@ impl HydroPrep {
     /// The bytes the pass holds now, by capacity.
     pub fn working_bytes(&self) -> usize {
         let own = 4 * self.elevation.capacity()
-            + 8 * (self.ice.capacity() + self.mapped.capacity())
+            + 8 * (self.ice.capacity() + self.mapped.capacity() + self.reservoirs.capacity())
             + self.coast_corrections.capacity() * size_of::<(u32, bool)>()
             + self.beds.bytes()
             + 32 * self.anchors.capacity();

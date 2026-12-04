@@ -401,6 +401,18 @@ grid (7,200 × 3,600, row 0 north, islands are holes). The shipped map holds 1,0
 54,152 cells and occupies 74,562 bytes. The shores and binary format are the same as the
 previous bake. The surface level occupies four bytes per lake.
 
+`cd tools/bake && uv run timefly-bake reservoirs --zip <ne_10m_lakes.zip> --out ../../data/hydrology/reservoir_map.bin`
+(`timefly_bake.reservoirmap`, water-fit Task 8) bakes the reservoirs from the same zip into
+the same grid and format, with each reservoir's dam year (Natural Earth's `year`, CE; 0 where
+it gives none) in place of a level. It leaves out 34 reservoirs that are natural lakes a dam
+regulates or raised (Mjøsa, Lac Saint-Jean, Lake Il'men, Lake Zaysan and others; the list is
+`NATURAL_LAKES`), and grows each reservoir by one cell, since a drowned canyon is narrower
+than the 10 km lattice. The terrain is today's, so it holds each reservoir's flat surface and
+the gorge its dam closes; in a past era before the dam year, the pass breaches a closed basin
+that lies on the reservoir instead of filling it (Lake Powell drew 2,000 years ago). The
+shipped map holds 196 reservoirs (36 undated, taken to postdate every past era) in 21,833
+cells and occupies 33,004 bytes.
+
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
 feature ID, HydroLAKES parent ID and elevation for 841 matched features (16,221 bytes).
 `lake_levels.json` overrides a lake and bays sharing its parent. For example, Whitefish Bay
