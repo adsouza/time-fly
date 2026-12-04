@@ -29,9 +29,12 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
 
 ## How the table is read
 
-- **Camps are always camps.** A camp is built from the camps family whatever the band; the
-  band's entry is what hamlets, villages and towns build. That is why a forager band (Australia
-  before 1788, the Jōmon) names the camps family: nothing else stands there.
+- **Camps are camps, but for herders and the Arctic.** A camp is built from the camps family
+  whatever the band, unless the band's entry is the steppe yurt or the northern and Arctic
+  family (`coverage::CAMP_FAMILIES`): the steppe's herders and the Arctic's hunters live in
+  camps of yurts, tents and winter houses. Otherwise the band's entry is what hamlets, villages
+  and towns build. That is why a forager band (Australia before 1788, the Jōmon) names the camps
+  family: nothing else stands there.
 - **Modern towns.** In the band from 1500 CE, a market town or town where the style rules give
   modern blocks (`REGION_ERA_STYLES`: Europe from 1850, North America and Australia from 1880,
   most of the rest from 1950) builds from the modern family; villages keep the band's family.

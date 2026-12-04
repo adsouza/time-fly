@@ -397,6 +397,350 @@
         "Phillipson, D. W. (2005). African Archaeology (3rd ed.). Cambridge University Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "american-adobe-stone",
+      "name": "Mesoamerican and Andean adobe and stone",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "Mesoamerica, Central Mexico and the Andes (coverage table)",
+      "climate": "tropical lowlands to cold highland valleys",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "mud_plaster",
+          "wall_tint": [1.14, 1.12, 1.08],
+          "roof_tint": [1.1, 1.06, 1.0],
+          "note": "Temples, palaces and compounds of stone set in mud, faced with lime plaster in the lowlands and fitted fieldstone or ashlar in the Andes, under flat roofs of beams and packed earth."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.96, 0.86],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of adobe or wattle and daub on low stone footings under steep thatch of palm or ichu grass."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Pole-and-cane huts under thatch, as the first villages and the fields' shelters built them."
+        }
+      },
+      "forms": {
+        "courtyard_house": "An apartment compound round patios behind blank walls under flat roofs (Teotihuacan), or an Andean kancha's rooms round a court.",
+        "house": "A rectangular house of adobe or daub on a stone footing under a steep thatched gable, the door in the long side (the Maya house, the Andean highland house).",
+        "shelter": "A pole-and-cane hut under thatch.",
+        "stepped": "A temple pyramid in stepped tiers on the plaza, its stair not yet drawn (the Maya, Teotihuacan, the Andean platform mounds)."
+      },
+      "meshes": {
+        "house": "thatched_house"
+      },
+      "streets": "Houses round patios on low platforms, scattered among gardens round the plaza and its pyramid; Teotihuacan's compounds on its grid; Inca towns on a grid of walled kancha.",
+      "not_yet_drawn": "Pyramid stairs and temples on top, ball courts, the Maya's roof combs and corbel vaults, Andean terraces, plaster colours.",
+      "references": [
+        "Evans, S. T. (2013). Ancient Mexico and Central America: Archaeology and Culture History (3rd ed.). Thames & Hudson.",
+        "Moseley, M. E. (2001). The Incas and Their Ancestors: The Archaeology of Peru (rev. ed.). Thames & Hudson.",
+        "Wauchope, R. (1938). Modern Maya Houses: A Study of Their Archaeological Significance. Carnegie Institution of Washington.",
+        "Millon, R. (1973). Urbanization at Teotihuacan, Mexico, Volume 1: The Teotihuacan Map. University of Texas Press.",
+        "Protzen, J.-P. (1993). Inca Architecture and Construction at Ollantaytambo. Oxford University Press."
+      ]
+    },
+    {
+      "id": "north-american",
+      "name": "North American longhouse, pueblo and earth lodge",
+      "cultures": [],
+      "era_bce": [4000, -1950],
+      "region": "North America, the Pacific Northwest, the Southwest, the Ohio and Mississippi valleys, and the Guaraní longhouses that fall back to it (coverage table)",
+      "climate": "every climate, each with its own house: the Plains and the north, the eastern woods, the desert Southwest",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.1, 1.04, 0.94],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "A town's great houses: the Pueblo great houses of coursed sandstone under mud plaster (Chaco), the Mississippian chiefs' houses of wattle and daub on the mounds."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.94, 0.82],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of adobe and stone in the Southwest, of wattle and daub or bark in the eastern woods, of earth over timber on the Plains, under thatch, bark or earth."
+        },
+        "reed": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [1.06, 1.02, 0.96],
+          "roof_tint": [0.98, 0.96, 0.92],
+          "note": "Tipis of buffalo hide on the Plains (the hide tent draws as the wall part); wigwams and wickiups of bark, mats or brush in the woods and the desert (as the roof part)."
+        }
+      },
+      "forms": {
+        "house": "For its climate: a longhouse or wattle-and-daub house under a steep roof in the eastern woods and on the Northwest Coast (the Iroquois, Cahokia, the Haida); a flat-roofed room block of adobe and stone in the arid west, cold or hot (the Pueblos of the Colorado Plateau's steppe, the Hohokam of the Sonoran desert), where the Plains' earth lodges also draw flat-roofed until their domed form is built.",
+        "shelter": "For its climate: a tipi on the Plains and in the north, a domed wigwam in the eastern woods, a wickiup of brush in the desert.",
+        "courtyard_house": "A pueblo's room block round its plaza, drawn as the courtyard block under a flat roof.",
+        "stepped": "A platform mound in tiers (Cahokia's Monks Mound, the Hohokam platform mounds), its temple not yet drawn."
+      },
+      "meshes": {
+        "house": {"cold": "house", "temperate": "thatched_house", "warm": "house"},
+        "shelter": {"cold": "hide_tent", "temperate": "brush_hut", "warm": "brush_hut"}
+      },
+      "streets": "Houses round a plaza and its mound (the Mississippians), longhouses inside a palisade (the Iroquois), plank houses in a row along the beach (the Northwest Coast), room blocks stepped round a plaza (the Pueblos).",
+      "not_yet_drawn": "The Plains' domed earth lodges (the Mandan and Hidatsa), palisades, kivas, ladders and the pueblos' stepped storeys, the longhouses' barrel roofs of bark, the Northwest Coast's cedar planks and carved poles, the mounds' temples.",
+      "references": [
+        "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
+        "Ames, K. M. & Maschner, H. D. G. (1999). Peoples of the Northwest Coast: Their Archaeology and Prehistory. Thames & Hudson.",
+        "Lekson, S. H. (1984). Great Pueblo Architecture of Chaco Canyon, New Mexico. National Park Service.",
+        "Pauketat, T. R. (2004). Ancient Cahokia and the Mississippians. Cambridge University Press.",
+        "Snow, D. R. (1994). The Iroquois. Blackwell.",
+        "Wilson, G. L. (1934). The Hidatsa Earthlodge. Anthropological Papers of the American Museum of Natural History 33(5)."
+      ]
+    },
+    {
+      "id": "steppe-yurt",
+      "name": "Steppe yurts",
+      "cultures": [],
+      "era_bce": [1000, -1950],
+      "region": "The Eurasian steppes (coverage table)",
+      "climate": "cold semi-arid grassland: long cold winters, hot dry summers",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [1.04, 1.0, 0.92],
+          "roof_tint": [1.0, 0.96, 0.9],
+          "note": "The few towns of the steppe empires (Karakorum, Saray, the Khazar and Uyghur capitals) of mud brick and rammed earth round their palaces."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Yurts of white felt over a folding lattice wall and roof poles, tied round with bands; the felt greys with smoke at the crown. Felt draws as the whitewash surface, the nearest of the kit's nine."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.88, 0.84, 0.78],
+          "roof_tint": [0.84, 0.8, 0.74],
+          "note": "Smaller yurts and felt tents of the poorer herders and the summer pastures, their felt older and browner."
+        }
+      },
+      "forms": {
+        "house": "A yurt: a round lattice wall of felt under a low cone of roof poles and felt, the door facing south (Mongol ger, Kazakh kiyiz üy).",
+        "shelter": "A smaller yurt or a felt tent.",
+        "courtyard_house": "A palace or caravanserai of mud brick round a court in one of the steppe empires' towns.",
+        "stepped": "A kurgan's mound, drawn as tiers."
+      },
+      "meshes": {
+        "house": "yurt",
+        "shelter": "yurt"
+      },
+      "streets": "Yurts in a loose camp along a river or round the chief's, the herds round them; towns of streets round a palace.",
+      "not_yet_drawn": "Wagons and wagon-tents (the Scythians), the felt's bands and the crown ring, herds and corrals, kurgans, the Russian log villages of the north from the 1700s.",
+      "references": [
+        "Anthony, D. W. (2007). The Horse, the Wheel, and Language: How Bronze-Age Riders from the Eurasian Steppes Shaped the Modern World. Princeton University Press.",
+        "Andrews, P. A. (1999). Felt Tents and Pavilions: The Nomadic Tradition and its Interaction with Princely Tentage. Melisende.",
+        "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
+        "Humphrey, C. & Sneath, D. (1999). The End of Nomadism? Society, State and the Environment in Inner Asia. Duke University Press."
+      ]
+    },
+    {
+      "id": "asian-stilts",
+      "name": "South and Southeast Asian timber on stilts",
+      "cultures": [],
+      "era_bce": [4000, -1950],
+      "region": "Southeast Asia, Taiwan's Austronesian villages and Madagascar (coverage table)",
+      "climate": "monsoon tropics: floods in the wet season, river banks and coasts",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "roof_tile",
+          "wall_tint": [0.92, 0.88, 0.84],
+          "roof_tint": [0.86, 0.84, 0.82],
+          "note": "Town houses and halls of hardwood planks on posts, under tile for the better ones (Angkor's and Ayutthaya's towns), round temples of brick and stone."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.04, 1.0, 0.92],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Village houses of woven bamboo and split palm on hardwood posts, under steep thatch of nipa or sago palm or alang-alang grass."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.86],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Field huts and granaries of bamboo on posts under thatch."
+        }
+      },
+      "forms": {
+        "house": "A house raised on posts a man's height above the floods, the space beneath for animals and work, walls of bamboo or planks under a steep gable of thatch (Ban Chiang, Khok Phanom Di, the Dong Son drums' houses).",
+        "shelter": "A granary or field hut on posts.",
+        "courtyard_house": "A walled compound of a town, drawn as the courtyard block under a flat roof.",
+        "stepped": "A temple mountain in tiers of brick or stone (Angkor, Borobudur, Pagan), its towers not yet drawn."
+      },
+      "meshes": {
+        "house": "stilt_house",
+        "shelter": "stilt_house"
+      },
+      "streets": "Houses in lines along a river, a canal or the shore, or scattered among gardens and palms round a temple.",
+      "not_yet_drawn": "Ladders, saddle-backed and upswept roof ridges (the Toraja, the Batak, the Minangkabau), temple towers, house boats.",
+      "references": [
+        "Higham, C. (2002). Early Cultures of Mainland Southeast Asia. River Books.",
+        "Waterson, R. (1990). The Living House: An Anthropology of Architecture in South-East Asia. Oxford University Press.",
+        "Bellwood, P. (2007). Prehistory of the Indo-Malaysian Archipelago (3rd ed.). ANU E Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "pacific-islands",
+      "name": "Pacific islands",
+      "cultures": [],
+      "era_bce": [8000, -1950],
+      "region": "Oceania: New Guinea, Island Melanesia, Micronesia, Polynesia and New Zealand (coverage table)",
+      "climate": "tropical islands and the temperate south (New Zealand)",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.86, 0.8, 0.74],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Chiefs' and meeting houses of carved hardwood posts and planks under thick thatch (the Fijian bure, the Māori whare whakairo)."
+        },
+        "mud_brick": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.98, 0.9],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of woven coconut or pandanus mats on a pole frame under thatch of sago, pandanus or coconut leaf."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.92, 0.86],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Lapita's and New Guinea's coastal houses of poles and mats on stilts over the shore or the swamp."
+        }
+      },
+      "forms": {
+        "house": "A house of a pole frame and mats under a steep thatched roof down low (the Samoan fale, the Māori whare, the highland New Guinea house).",
+        "shelter": "A house on stilts over the shore or the swamp (Lapita, the Papuan Gulf).",
+        "courtyard_house": "A chief's compound, drawn as the courtyard block under a flat roof.",
+        "stepped": "A marae's or heiau's stepped stone platform (Tahiti, Hawai'i), or a paved house platform."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "stilt_house"
+      },
+      "streets": "Houses round an open ground (the malae, the marae), in rows along the beach, or scattered on ridges among gardens; pā on hilltops in New Zealand.",
+      "not_yet_drawn": "Open-sided fale on their stone platforms, carved posts and gables, canoe houses, the moai, terraced pā.",
+      "references": [
+        "Kirch, P. V. (2000). On the Road of the Winds: An Archaeological History of the Pacific Islands before European Contact. University of California Press.",
+        "Spriggs, M. (1997). The Island Melanesians. Blackwell.",
+        "Best, E. (1924). The Maori As He Was: A Brief Account of Maori Life as It Was in Pre-European Days. Dominion Museum.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "northern-arctic",
+      "name": "Northern and Arctic forms",
+      "cultures": [],
+      "era_bce": [30000, -1950],
+      "region": "The Arctic and the northern Eurasian taiga (coverage table)",
+      "climate": "tundra and taiga: long dark winters, permafrost",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.84, 0.8, 0.76],
+          "roof_tint": [0.74, 0.78, 0.6],
+          "note": "Log houses and the Norse Greenland farms' halls of turf and stone, roofed with turf (the Yakut balagan, Brattahlíð)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [0.82, 0.8, 0.7],
+          "roof_tint": [0.72, 0.76, 0.58],
+          "note": "Winter houses dug into the ground, framed with whalebone or driftwood and roofed with sod and turf (the Thule qarmaq, the Dorset and Aleut houses); the turf draws as the thatch surface, tinted to grass and moss."
+        },
+        "reed": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.9, 0.9, 0.86],
+          "note": "Summer tents of sealskin or caribou hide (the tupiq), and the taiga's conical tents of birch bark and reindeer hide (the Evenki dyu, the chum)."
+        }
+      },
+      "forms": {
+        "house": "A winter house half dug into the ground under a low roof of sod and turf on whalebone or driftwood.",
+        "shelter": "A conical tent of hide or bark.",
+        "courtyard_house": "A Norse farm's turf hall round its yard, or a log house: drawn as the winter house.",
+        "stepped": "Not built here; drawn as tiers if a layout asks."
+      },
+      "meshes": {
+        "house": "pit_house",
+        "shelter": "hide_tent",
+        "courtyard_house": "pit_house"
+      },
+      "streets": "A few winter houses along a beach or a river mouth, entrances facing the sea; tents scattered in summer camps.",
+      "not_yet_drawn": "Snow houses (igloos), the winter houses' entrance tunnels, kayak racks and drying frames, the log houses' notched corners.",
+      "references": [
+        "McGhee, R. (1996). Ancient People of the Arctic. UBC Press.",
+        "Dawson, P. C. (2001). Interpreting Variability in Thule Inuit Architecture: A Case Study from the Canadian High Arctic. American Antiquity 66(3), 453–470.",
+        "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "modern",
+      "name": "Modern towns",
+      "cultures": [],
+      "era_bce": [-1500, -2025],
+      "region": "Worldwide: market towns and towns the style rules make modern, from 1500 CE (coverage table)",
+      "climate": "every climate",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.98, 0.96, 0.92],
+          "roof_tint": [0.84, 0.8, 0.78],
+          "note": "Rendered or painted brick and concrete, under tile or sheet roofs."
+        },
+        "mud_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.06, 1.0, 0.96],
+          "roof_tint": [0.78, 0.76, 0.76],
+          "note": "Houses of machine-made brick under tile or slate, weathered dark."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "stone",
+          "wall_tint": [0.94, 0.92, 0.9],
+          "roof_tint": [0.86, 0.88, 0.92],
+          "note": "Sheds and garages of boards under sheet roofing, drawn as grey coursed stone."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A city block of flats round a yard, its walls rendered and windowed.",
+        "house": "A detached or terraced house under a gable roof, the door to the street and windows on every side.",
+        "shelter": "A shed, garage or workshop.",
+        "stepped": "A modern block's stepped setbacks, drawn as tiers."
+      },
+      "meshes": {
+        "house": "gabled_house"
+      },
+      "streets": "A street grid with sidewalks and plots of the same size, the continuous city fabric left to Milestone 6.",
+      "not_yet_drawn": "Glass, balconies, flat-roofed apartment towers, street furniture, cars; window glass is drawn as the kit's lattice screens.",
+      "references": [
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Jackson, K. T. (1985). Crabgrass Frontier: The Suburbanization of the United States. Oxford University Press.",
+        "Muthesius, S. (1982). The English Terraced House. Yale University Press."
+      ]
     }
   ]
 }

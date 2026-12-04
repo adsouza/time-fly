@@ -447,6 +447,158 @@ mod tests {
     }
 
     #[test]
+    fn the_americas_build_stone_and_adobe_round_pyramids() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("american-adobe-stone");
+        assert_ne!(id, t.kits.default);
+        let am = t.family(id);
+        let elite = am.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (elite.wall, elite.roof),
+            (Surface::Stone, Surface::MudPlaster)
+        );
+        let village = am.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_STEPPED};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(am.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(FORM_STEPPED), "stepped");
+        for cited in ["Evans", "Moseley", "Teotihuacan"] {
+            assert!(am.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn north_america_builds_for_each_climate() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("north-american");
+        assert_ne!(id, t.kits.default);
+        let na = t.family(id);
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh = |form, c| crate::settlement::meshes::MESHES[usize::from(na.mesh(form, c))];
+        // Longhouses in the eastern woods, pueblos on the Colorado Plateau's steppe (cold) and
+        // in the Sonoran desert (warm).
+        assert_eq!(mesh(FORM_HOUSE, Climate::Cold), "house");
+        assert_eq!(mesh(FORM_HOUSE, Climate::Temperate), "thatched_house");
+        assert_eq!(mesh(FORM_HOUSE, Climate::Warm), "house");
+        // Tipis, wigwams and wickiups.
+        assert_eq!(mesh(FORM_SHELTER, Climate::Cold), "hide_tent");
+        assert_eq!(mesh(FORM_SHELTER, Climate::Temperate), "brush_hut");
+        for cited in ["Nabokov", "Chaco", "Cahokia"] {
+            assert!(na.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn the_steppe_lives_in_felt_yurts() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("steppe-yurt");
+        assert_ne!(id, t.kits.default);
+        let st = t.family(id);
+        let felt = st.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (felt.wall, felt.roof),
+            (Surface::Whitewash, Surface::Whitewash)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        for form in [FORM_HOUSE, FORM_SHELTER] {
+            let m = crate::settlement::meshes::MESHES[usize::from(st.mesh(form, Climate::Cold))];
+            assert_eq!(m, "yurt");
+        }
+        for cited in ["Anthony", "Andrews"] {
+            assert!(st.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn southeast_asia_builds_on_stilts() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("asian-stilts");
+        assert_ne!(id, t.kits.default);
+        let sa = t.family(id);
+        let village = sa.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::Reed, Surface::Thatch)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        for form in [FORM_HOUSE, FORM_SHELTER] {
+            let m = crate::settlement::meshes::MESHES[usize::from(sa.mesh(form, Climate::Warm))];
+            assert_eq!(m, "stilt_house");
+        }
+        for cited in ["Higham", "Waterson"] {
+            assert!(sa.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn the_pacific_builds_pole_and_thatch_and_stilts() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("pacific-islands");
+        assert_ne!(id, t.kits.default);
+        let pa = t.family(id);
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(pa.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(FORM_SHELTER), "stilt_house");
+        assert!(pa.references.iter().any(|r| r.contains("Kirch")));
+    }
+
+    #[test]
+    fn the_arctic_builds_winter_houses_and_tents() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("northern-arctic");
+        assert_ne!(id, t.kits.default);
+        let ar = t.family(id);
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(ar.mesh(form, Climate::Cold))];
+        assert_eq!(mesh(FORM_HOUSE), "pit_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "pit_house");
+        assert_eq!(mesh(FORM_SHELTER), "hide_tent");
+        let tent = ar.material(MATERIAL_REED);
+        assert_eq!(tent.wall, Surface::Hide);
+        assert!(ar.references.iter().any(|r| r.contains("McGhee")));
+    }
+
+    #[test]
+    fn modern_towns_build_brick_and_render_under_tile() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("modern");
+        assert_ne!(id, t.kits.default);
+        let mo = t.family(id);
+        let brick = mo.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (brick.wall, brick.roof),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE};
+        let mesh = |form| {
+            crate::settlement::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))]
+        };
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
+    }
+
+    /// Every family the coverage table names is built (Task 17 complete).
+    #[test]
+    fn every_coverage_family_is_built() {
+        use timefly_core::settlement::coverage::KIT_FAMILIES;
+        let t = shipped_kits();
+        for (id, _) in KIT_FAMILIES {
+            assert!(
+                t.families.iter().any(|f| f.id == *id),
+                "{id} is not in kits.json"
+            );
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {
