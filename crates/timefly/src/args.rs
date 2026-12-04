@@ -4,7 +4,7 @@
 //! `--hydro-check[=OUT_DIR]` (hidden), `--scrub-bench`, `--region-bench`, `--low-flight-bench`,
 //! `--journey-bench`,
 //! `--keep-going`, `--no-dunes`, `--new-flight`, `--noise=full|simple`, `--render-scale=S`, `--target-fps N`,
-//! `--window WxH`,
+//! `--window WxH`, `--async-threads N`,
 //! `--region LAT,LON,AGE_YEARS` and `--from-shot <json>`. A value
 //! may follow its flag as `--flag=value` or as the next argument; a next argument that starts
 //! with `--` is the next flag, never a value.
@@ -58,6 +58,9 @@ pub struct LaunchArgs {
     /// `--window WxH`: the window's size in logical pixels (native only): on a 2× display a
     /// 1280x720 window is 2560 × 1440 physical pixels.
     pub window: Option<(u32, u32)>,
+    /// `--async-threads N`: the async compute pool's threads, from 1 to 64 (native only), in
+    /// place of [`crate::task_pools`]' share of the cores; for comparing pool sizes.
+    pub async_threads: Option<usize>,
     /// Hidden `--check-data[=DIR]` (native only): load the globe data headlessly and exit.
     pub check_data: Option<DataCheck>,
     /// Hidden `--hydro-check[=OUT_DIR]` (native only): the rivers' reality check, headless
@@ -166,6 +169,7 @@ const NOISE_FLAG: &str = "--noise";
 const RENDER_SCALE_FLAG: &str = "--render-scale";
 const TARGET_FPS_FLAG: &str = "--target-fps";
 const WINDOW_FLAG: &str = "--window";
+const ASYNC_THREADS_FLAG: &str = "--async-threads";
 const REGION_FLAG: &str = "--region";
 const FROM_SHOT_FLAG: &str = "--from-shot";
 
@@ -211,6 +215,11 @@ pub fn parse_window_size(text: &str) -> Option<(u32, u32)> {
 /// A frame rate from 1 to 1000.
 fn parse_fps(text: &str) -> Option<u32> {
     text.parse::<u32>().ok().filter(|f| (1..=1000).contains(f))
+}
+
+/// A thread count from 1 to 64.
+fn parse_threads(text: &str) -> Option<usize> {
+    text.parse::<usize>().ok().filter(|n| (1..=64).contains(n))
 }
 
 /// Parses native arguments, without the program name (`std::env::args().skip(1)`).
@@ -306,6 +315,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
             RENDER_SCALE_FLAG,
             TARGET_FPS_FLAG,
             WINDOW_FLAG,
+            ASYNC_THREADS_FLAG,
             REGION_FLAG,
             FROM_SHOT_FLAG,
         ]
@@ -326,6 +336,7 @@ pub fn parse_launch_args<I: IntoIterator<Item = String>>(args: I) -> LaunchArgs 
                     RenderScaleArg::parse(v).map(|s| parsed.render_scale = Some(s))
                 }
                 TARGET_FPS_FLAG => parse_fps(v).map(|f| parsed.target_fps = Some(f)),
+                ASYNC_THREADS_FLAG => parse_threads(v).map(|n| parsed.async_threads = Some(n)),
                 REGION_FLAG => parse_region(v).map(|r| parsed.region = Some(r)),
                 FROM_SHOT_FLAG => (!v.is_empty()).then(|| parsed.from_shot = Some(v.to_string())),
                 _ => parse_window_size(v).map(|s| parsed.window = Some(s)),
@@ -753,6 +764,20 @@ mod tests {
         assert_eq!(parsed.window, None);
         assert!(parsed.scrub_bench);
         assert_eq!(parsed.unknown, args(&["--window"]));
+    }
+
+    #[test]
+    fn async_threads_flag() {
+        let parsed = parse_launch_args(args(&["--async-threads", "6", "--journey-bench"]));
+        assert_eq!(parsed.async_threads, Some(6));
+        assert!(parsed.journey_bench);
+        assert!(parsed.unknown.is_empty(), "{:?}", parsed.unknown);
+        let parsed = parse_launch_args(args(&["--async-threads=0", "--async-threads=65"]));
+        assert_eq!(parsed.async_threads, None);
+        assert_eq!(
+            parsed.unknown,
+            args(&["--async-threads=0", "--async-threads=65"])
+        );
     }
 
     #[test]

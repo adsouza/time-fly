@@ -37,6 +37,8 @@ pub mod scatter;
 pub mod settlement;
 pub mod ships;
 pub mod sky;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod task_pools;
 pub mod terrain;
 pub mod textures;
 pub mod time;
@@ -228,6 +230,11 @@ pub fn app(session: &Session) -> App {
             meta_check: AssetMetaCheck::Never,
             ..default()
         });
+    // A wider async compute pool for the era's pass and the region's prep.
+    #[cfg(not(target_arch = "wasm32"))]
+    let pool_sizes = task_pools::sizes_here(args.async_threads);
+    #[cfg(not(target_arch = "wasm32"))]
+    let plugins = plugins.set(task_pools::plugin(pool_sizes));
     // Bevy's web panic handler replaces the panic hook; ours chains console_error_panic_hook.
     #[cfg(target_arch = "wasm32")]
     let plugins = plugins.disable::<bevy::app::PanicHandlerPlugin>();
@@ -257,6 +264,8 @@ pub fn app(session: &Session) -> App {
         GameUiPlugins,
     ));
     app.add_plugins(ShotRestorePlugin);
+    #[cfg(not(target_arch = "wasm32"))]
+    app.add_systems(Startup, task_pools::log_sizes(pool_sizes));
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(path) = remembered {
         app.add_plugins(window_memory::WindowMemoryPlugin { path });
