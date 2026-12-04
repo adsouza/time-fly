@@ -78,8 +78,13 @@ The land-use field now shows: the terrain paint lays out fields, and the trees k
   block). A strip's hash against the cropland and pasture shares makes it crop (tilled soil, a
   young crop or a ripe one, with rows 4 m apart), pasture, or left wild, so the shares set how
   much of the ground is farmed. Fields go only on open, gentle ground: not under the forest that
-  is left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6. Far off, a
-  strip's colour fades to the shares' mean, so the farmland keeps its tone without sparkling.
+  is left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6. Nor at the
+  sea's edge: on the sea's shore (the unwarped shore flag), a field needs the lowest ground within
+  70 m to stand 0.75 to 1.5 m above the sea, clear of the swash's 0.5 m rise
+  (`parcels::sea_margin`, `fields_keep_off_the_strip_the_swash_floods`; bug shot of the Strait of
+  Gibraltar at 500 years ago, 2026-12-04). Lake shores and low plains inland keep their fields.
+  Far off, a strip's colour fades to the shares' mean, so the farmland keeps its tone without
+  sparkling.
 - **The layout is written twice.** In `terrain.wesl` (`fields_at`) and in
   `timefly_core::landuse::parcels`, with the same constants and seeds
   (`the_shader_lays_out_the_same_parcels` checks the shader's text). Trees and shrubs stand in

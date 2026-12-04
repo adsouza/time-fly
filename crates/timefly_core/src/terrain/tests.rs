@@ -950,6 +950,81 @@ fn the_swash_crest_floods_a_strip_of_beach() {
     }
 }
 
+/// Fields keep off the sea's edge (bug shot of the Strait of Gibraltar's shore at 500 years
+/// ago, 2026-12-04: parcels painted down to the waterline, washed over by the swash): on sea
+/// shores from a tidal flat to a steep beach, at an angle to the texel rows, no point the swash
+/// reaches keeps any field ([`sea_margin`] is 0 wherever [`swash_crest_m`] is positive), and the
+/// bare strip is no wider than the probe plus the run to the clearance's top.
+#[test]
+fn fields_keep_off_the_strip_the_swash_floods() {
+    use super::swash::swash_crest_m;
+    use crate::landuse::parcels::{FIELD_SEA_CLEARANCE_M, FIELD_SEA_PROBE_M, sea_margin};
+    for slope in [0.001f64, 0.01, 0.05] {
+        let mut grid = test_grid();
+        let (c, s) = (0.31f64.cos(), 0.31f64.sin());
+        let ground = move |x: f64, z: f64| slope * (x * c + z * s);
+        for f in [&mut grid.inner, &mut grid.apron] {
+            let elevation_m: Vec<_> = texels_of(f, |x, z| ground(x, z) as f32);
+            f.elevation_m_mut().copy_from_slice(&elevation_m);
+            let water_level_m: Vec<_> = f
+                .elevation_m()
+                .iter()
+                .map(|&h| {
+                    if h < 0.0 {
+                        0.0
+                    } else {
+                        h - NO_WATER_DROP_M as f32
+                    }
+                })
+                .collect();
+            f.water_level_m_mut().copy_from_slice(&water_level_m);
+        }
+        let margin = |x: f64, z: f64| {
+            sea_margin([x as f32, z as f32], |p| {
+                blended_height_m(&grid, f64::from(p[0]), f64::from(p[1]))
+            })
+        };
+        let bound = f64::from(FIELD_SEA_PROBE_M) + f64::from(FIELD_SEA_CLEARANCE_M[1]) / slope;
+        let (mut washed, mut widest) = (0, 0.0f64);
+        for k in 0..12 {
+            let t0 = -20_000.0 + 3_517.3 * f64::from(k);
+            let (ox, oz) = (-s * t0, c * t0);
+            let mut last_bare = f64::NEG_INFINITY;
+            for j in -200..=1_200 {
+                let u = f64::from(j) * 0.5 + 0.25 * f64::from(k % 2);
+                let (x, z) = (ox + c * u, oz + s * u);
+                let m = margin(x, z);
+                if u > 0.0 && swash_crest_m(&grid, x, z) > 0.0 {
+                    washed += 1;
+                    assert_eq!(m, 0.0, "slope {slope}: a field {u} m up a washed beach");
+                }
+                if m < 1.0 {
+                    last_bare = u;
+                }
+            }
+            // Past the bound, up to where the lines stop.
+            for u in [bound + 1.0, bound + 50.0, bound + 400.0] {
+                let (x, z) = (ox + c * u, oz + s * u);
+                assert_eq!(
+                    margin(x, z),
+                    1.0,
+                    "slope {slope}: no field {u} m up the shore"
+                );
+            }
+            widest = widest.max(last_bare);
+        }
+        println!("slope {slope}: {washed} washed points, fields from {widest:.1} m");
+        assert!(
+            washed > 100,
+            "slope {slope}: the swash washes the beach: {washed}"
+        );
+        assert!(
+            widest <= bound,
+            "slope {slope}: a bare strip {widest} m wide"
+        );
+    }
+}
+
 /// The floor's slope at a flat shore (1 in 1,000, a tidal flat) is the ground's, on the water
 /// and on the land beside it, though the dry texels' level is their height less
 /// `NO_WATER_DROP_M`: a difference of the thickness across the edge of an all-dry cell read
