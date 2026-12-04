@@ -102,6 +102,149 @@
         "Habu, J. (2004). Ancient Jomon of Japan. Cambridge University Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "near-east-mud-brick",
+      "name": "Mesopotamian and Levantine mud brick",
+      "cultures": [],
+      "era_bce": [10000, -1950],
+      "region": "Mesopotamia, the Levant, Anatolia, Iran, Arabia, Central Asia and the Sahel's mud-brick towns (coverage table)",
+      "climate": "arid and semi-arid plains and foothills",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "mud_plaster",
+          "wall_tint": [1.12, 1.06, 0.9],
+          "roof_tint": [1.04, 1.0, 0.92],
+          "note": "Kiln-fired brick, yellow-buff, laid in bitumen or mud for temples, palaces and the better houses; flat roofs of palm trunks, reed matting and packed mud."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [1.06, 1.0, 0.9],
+          "roof_tint": [1.0, 0.96, 0.88],
+          "note": "Sun-dried brick of the alluvium, plastered with mud and chopped straw, renewed each year; flat roofs of beams, reed and mud."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "reed",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.02, 1.0, 0.96],
+          "note": "Houses of bundled reed bent into arches and covered with reed mats, as the marsh villages of southern Iraq built them."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms round a central court open to the sky, blank walls to the lane and a single door, one or two storeys (Ur's Old Babylonian houses).",
+        "house": "A block of rooms under a flat roof, a door to the lane and small high windows.",
+        "shelter": "A reed hut under an arched or gabled roof of reed matting.",
+        "stepped": "A ziggurat or temple platform in shrinking tiers of mud brick faced with baked brick."
+      },
+      "streets": "Crooked lanes and cul-de-sacs between blocks of houses built wall to wall, round a temple.",
+      "not_yet_drawn": "Town walls and gates, the temple's buttressed facades, the arched reed guest houses (mudhif).",
+      "references": [
+        "Postgate, J. N. (1992). Early Mesopotamia: Society and Economy at the Dawn of History. Routledge.",
+        "Woolley, C. L. & Mallowan, M. (1976). Ur Excavations VII: The Old Babylonian Period. British Museum Publications.",
+        "Moorey, P. R. S. (1994). Ancient Mesopotamian Materials and Industries: The Archaeological Evidence. Clarendon Press.",
+        "Akkermans, P. M. M. G. & Schwartz, G. M. (2003). The Archaeology of Syria. Cambridge University Press.",
+        "Ochsenschlager, E. L. (2004). Iraq's Marsh Arabs in the Garden of Eden. University of Pennsylvania Museum."
+      ]
+    },
+    {
+      "id": "egyptian-mud-brick",
+      "name": "Egyptian riverside mud brick",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "Egypt and the Nubian Nile (coverage table)",
+      "climate": "hot desert along the Nile's floodplain",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "mud_plaster",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [1.04, 1.0, 0.92],
+          "note": "The better houses of mud brick under whitewash (Amarna's villas, Deir el-Medina's terraces), flat roofs of palm logs, reed and mud, used as terraces."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [0.92, 0.86, 0.78],
+          "roof_tint": [0.9, 0.84, 0.76],
+          "note": "Sun-dried brick of dark Nile silt, plastered with mud; flat roofs of beams, reed and mud."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "reed",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Huts and shelters of reed and palm-rib matting, as in the first farming villages and the fields."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A walled house round a court, the larger villa's rooms on its sides.",
+        "house": "A narrow block of three or four rooms one behind the other under a flat roof terrace, the door to the street (Deir el-Medina, the Amarna workmen's village).",
+        "shelter": "A hut of reed matting.",
+        "stepped": "A temple platform or a step pyramid's tiers."
+      },
+      "streets": "Straight streets in the planned workmen's villages, crooked lanes in the towns that grew.",
+      "not_yet_drawn": "Pylons, obelisks, granaries' domes, the towns' enclosure walls and the stone temples.",
+      "references": [
+        "Kemp, B. J. (2006). Ancient Egypt: Anatomy of a Civilization (2nd ed.). Routledge.",
+        "Kemp, B. J. & Stevens, A. (2010). Busy Lives at Amarna: Excavations in the Main City (Grid 12 and the House of Ranefer, N49.18). Egypt Exploration Society.",
+        "Lacovara, P. (1997). The New Kingdom Royal City. Kegan Paul International.",
+        "Bruyère, B. (1939). Rapport sur les fouilles de Deir el Médineh (1934–1935). Institut français d'archéologie orientale.",
+        "Edwards, D. N. (2004). The Nubian Past: An Archaeology of the Sudan. Routledge."
+      ]
+    },
+    {
+      "id": "mediterranean-stone",
+      "name": "Mediterranean stone",
+      "cultures": [],
+      "era_bce": [6500, -1950],
+      "region": "The Aegean, Italy, western Anatolia and Roman Africa, and the colonial and stone towns that fall back to it (coverage table)",
+      "climate": "Mediterranean: hot dry summers, mild wet winters, limestone hills",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "roof_tile",
+          "wall_tint": [1.18, 1.16, 1.12],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Town houses of coursed limestone or rubble faced with dressed stone, under roofs of fired tile, flat pans with round covers over the joints (the Corinthian and Laconian tile of Greece, the Roman tegula and imbrex)."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.99, 0.96],
+          "roof_tint": [0.96, 0.94, 0.92],
+          "note": "Village houses of mud brick or rubble on stone footings, limewashed, under weathered tile."
+        },
+        "reed": {
+          "wall": "stone",
+          "roof": "thatch",
+          "wall_tint": [1.05, 1.03, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Field huts and shepherds' shelters of dry stone under thatch."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms round a court open to the sky, blank walls to the street and one door (the Olynthus and Priene houses, the Pompeian atrium house), under a flat roof terrace here; the court's pent roofs of tile are not yet drawn.",
+        "house": "A block of one or two rooms deep, its door to the street and small windows, under a gable roof of tile pitched at about 25 degrees.",
+        "shelter": "A dry-stone hut under a thatched gable.",
+        "stepped": "A temple on its stepped platform (the crepidoma), drawn as tiers without its columns."
+      },
+      "meshes": {
+        "house": "gabled_house"
+      },
+      "streets": "Towns: Hippodamian grids of streets and blocks in the planned towns (Miletus, Priene, Olynthus) and the Roman street grid; lanes climbing the hill in the towns that grew.",
+      "not_yet_drawn": "Columns, porticoes and temple roofs; town walls; the courtyard's pent roofs; the Neolithic and Bronze Age houses' flat roofs of earth and reed draw as tile; the Ottoman timber-framed upper storeys.",
+      "references": [
+        "Broodbank, C. (2013). The Making of the Middle Sea: A History of the Mediterranean from the Beginning to the Emergence of the Classical World. Thames & Hudson.",
+        "Robinson, D. M. & Graham, J. W. (1938). Excavations at Olynthus, Part VIII: The Hellenic House. Johns Hopkins Press.",
+        "Hoepfner, W. & Schwandner, E.-L. (1994). Haus und Stadt im klassischen Griechenland (2nd ed.). Deutscher Kunstverlag.",
+        "Nevett, L. C. (1999). House and Society in the Ancient Greek World. Cambridge University Press.",
+        "Wallace-Hadrill, A. (1994). Houses and Society in Pompeii and Herculaneum. Princeton University Press.",
+        "Adam, J.-P. (1994). Roman Building: Materials and Techniques. Batsford.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

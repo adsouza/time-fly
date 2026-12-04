@@ -292,6 +292,90 @@ mod tests {
     }
 
     #[test]
+    fn the_near_east_builds_in_mud_and_baked_brick() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("near-east-mud-brick");
+        assert_ne!(id, t.kits.default);
+        let ne = t.family(id);
+        // Sun-dried brick under mud plaster, kiln brick for the temples and better houses,
+        // reed huts in the marshes.
+        let mud = ne.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (mud.wall, mud.roof),
+            (Surface::MudPlaster, Surface::MudPlaster)
+        );
+        let brick = ne.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(brick.wall, Surface::BakedBrick);
+        let reed = ne.material(MATERIAL_REED);
+        assert_eq!((reed.wall, reed.roof), (Surface::Reed, Surface::Reed));
+        for form in ["courtyard_house", "house", "shelter", "stepped"] {
+            assert!(ne.forms.iter().any(|f| f == form), "{form}");
+        }
+        for cited in ["Postgate", "Woolley", "Moorey"] {
+            assert!(ne.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn egypt_builds_in_dark_nile_mud_and_whitewash() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("egyptian-mud-brick");
+        assert_ne!(id, t.kits.default);
+        let eg = t.family(id);
+        // The better houses whitewashed; village houses of dark silt brick under mud plaster,
+        // darker than the Near East's alluvium.
+        let better = eg.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (better.wall, better.roof),
+            (Surface::Whitewash, Surface::MudPlaster)
+        );
+        let mud = eg.material(MATERIAL_MUD_BRICK);
+        let ne = t.family(t.kits.for_family("near-east-mud-brick"));
+        let ne_mud = ne.material(MATERIAL_MUD_BRICK);
+        assert_eq!(mud.wall, Surface::MudPlaster);
+        assert!(mud.wall_tint.iter().sum::<f32>() < ne_mud.wall_tint.iter().sum::<f32>());
+        for cited in ["Kemp", "Bruyère", "Edwards"] {
+            assert!(eg.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn the_mediterranean_builds_stone_under_tile() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("mediterranean-stone");
+        assert_ne!(id, t.kits.default);
+        let med = t.family(id);
+        let town = med.material(MATERIAL_BAKED_BRICK);
+        assert_eq!((town.wall, town.roof), (Surface::Stone, Surface::RoofTile));
+        let village = med.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::Whitewash, Surface::RoofTile)
+        );
+        // Houses under a gable of tile; courtyard houses keep their flat terrace.
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(med.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
+        for cited in ["Broodbank", "Olynthus", "Pompeii"] {
+            assert!(med.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn every_shipped_family_is_one_the_coverage_table_names() {
+        use timefly_core::settlement::coverage::KIT_FAMILIES;
+        for f in &shipped_kits().families {
+            assert!(
+                KIT_FAMILIES.iter().any(|(id, _)| *id == f.id),
+                "{} is not in KIT_FAMILIES",
+                f.id
+            );
+        }
+    }
+
+    #[test]
     fn bad_tables_are_refused() {
         let good = include_str!("../../../../data/culture/kits.json");
         assert!(kits_from_json(good).is_ok());

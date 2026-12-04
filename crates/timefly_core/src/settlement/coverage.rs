@@ -22,10 +22,10 @@ use std::sync::OnceLock;
 
 use crate::culture::{Chronology, RegionId, Regions};
 use crate::deep_time::YearsBp;
-use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
+use crate::geo::{GeoDir, latlon_to_geo};
 use crate::landuse::Arrival;
 
-use super::styles::STYLE_CELL_DEG;
+use super::styles::{style_cell, style_regions};
 use super::{Style, Tier, first_farming};
 
 /// An era band of the coverage table (Task 16).
@@ -302,8 +302,10 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 
 /// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
 /// camp; the modern family for a market town or town in modern blocks from 1500 CE; else the
-/// coverage row of the smallest region holding the site's [`STYLE_CELL_DEG`] cell centre that
-/// has one for its band; camps where no region does.
+/// coverage row of the smallest region holding the centre of the site's
+/// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
+/// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
+/// does.
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
     thread_local! {
         static CACHE: RefCell<HashMap<(i32, i32, u64), &'static str>> =
@@ -318,22 +320,14 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
     {
         return "modern";
     }
-    let (lat, lon) = geo_to_latlon(geo);
-    let cell = (
-        (lat / STYLE_CELL_DEG).floor() as i32,
-        (lon / STYLE_CELL_DEG).floor() as i32,
-    );
+    let cell = style_cell(geo);
     let key = (cell.0, cell.1, age.0.to_bits());
     if let Some(f) = CACHE.with(|c| c.borrow().get(&key).copied()) {
         return f;
     }
-    let centre = latlon_to_geo(
-        (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
-        (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
-    );
     let regions = Regions::shipped();
     let profiles = shipped_profiles();
-    let mut holding = regions.containing(centre);
+    let (_, mut holding) = style_regions(regions, cell);
     holding.sort_by(|&a, &b| regions.area_km2(a).total_cmp(&regions.area_km2(b)));
     let family = holding
         .into_iter()

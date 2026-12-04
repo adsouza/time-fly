@@ -49,7 +49,10 @@ loaded from image files. Rendered on 2026-12-03 in the cloud with `examples/regi
 
 - **Memory.** The natural array is 6,291,432 bytes with mips, the kit's two arrays
   5,592,384, together 11.3 MiB of the 12 MiB `GENERATED_TEXTURE_BUDGET_BYTES`
-  (`all_generated_textures_fit_the_budget`).
+  (`all_generated_textures_fit_the_budget`). Task 17 added the kit's ninth surface, roof tile:
+  its arrays are now 6,291,432 bytes too, and the two together 12,582,864, 48 bytes inside the
+  budget. The kit has no room for a tenth surface at 256 px; a later family needing one
+  reuses a surface under its tint, or the budget is ruled on again.
 - **Startup.** Building the natural array took 252 ms in the cloud's debug build (logged as
   `natural textures generated`).
 - **Bindings.** The terrain binds one more texture and sampler (110, 111): its pipeline now needs

@@ -76,7 +76,7 @@ pub const FORMS: [FormId; 5] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 8] = [
+pub const MESHES: [&str; 9] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -85,6 +85,7 @@ pub const MESHES: [&str; 8] = [
     "hide_tent",
     "brush_hut",
     "pit_house",
+    "gabled_house",
 ];
 
 /// The index in [`MESHES`] of the mesh named `name`.
@@ -112,6 +113,9 @@ const PARAPET_HEIGHT: f32 = 0.12;
 const PARAPET_THICK: f32 = 0.06;
 /// A shelter's eaves, as a share of its height.
 const SHELTER_EAVES: f32 = 0.5;
+/// A gabled house's eaves, as a share of its height: a roof of about 25 degrees over a house
+/// as tall as it is deep, the pitch of Mediterranean tile.
+const GABLED_EAVES: f32 = 0.75;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -405,11 +409,23 @@ fn house() -> Mesh {
 
 /// The shelter: low walls under a gable roof whose ridge runs along x.
 fn shelter() -> Mesh {
+    gabled(SHELTER_EAVES, Openings::ShelterDoor, Openings::None)
+}
+
+/// The gabled house: walls of stone, brick or timber up to [`GABLED_EAVES`] under a gable
+/// roof of tile or thatch whose ridge runs along x, the doorway on its +z side and windows on
+/// the others (Greek and Roman village houses, Europe's and China's, the modern town's).
+fn gabled_house() -> Mesh {
+    gabled(GABLED_EAVES, Openings::Door, Openings::Windows)
+}
+
+/// Walls up to `e` under a gable roof whose ridge runs along x at 1: the +z wall carrying
+/// `front`, the others `rest`, one closed solid.
+fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
     let mut b = Builder::default();
-    let e = SHELTER_EAVES;
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
-    // Long walls (±z) up to the eaves; the doorway on +z, and no windows in reed.
-    b.openings = Openings::ShelterDoor;
+    // Long walls (±z) up to the eaves.
+    b.openings = front;
     b.polygon(
         &[
             v(-0.5, 0.0, 0.5),
@@ -420,7 +436,7 @@ fn shelter() -> Mesh {
         Part::Wall,
         false,
     );
-    b.openings = Openings::None;
+    b.openings = rest;
     b.polygon(
         &[
             v(0.5, 0.0, -0.5),
@@ -454,7 +470,8 @@ fn shelter() -> Mesh {
         Part::Wall,
         false,
     );
-    // Roof slopes.
+    // Roof slopes and the floor: plain.
+    b.openings = Openings::None;
     b.polygon(
         &[
             v(-0.5, e, 0.5),
@@ -475,7 +492,6 @@ fn shelter() -> Mesh {
         Part::Roof,
         false,
     );
-    // Floor.
     b.polygon(
         &[
             v(-0.5, 0.0, -0.5),
@@ -713,6 +729,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         hide_tent(),
         brush_hut(),
         pit_house(),
+        gabled_house(),
     ]
 }
 
@@ -981,5 +998,35 @@ mod tests {
             }
             assert_eq!(doors.len(), door_faces, "{name}");
         }
+    }
+
+    /// The gabled house: its doorway on the +z wall, windows on the other walls, the roof
+    /// slopes the roof part, and its eaves at [`GABLED_EAVES`].
+    #[test]
+    fn the_gabled_house_has_its_door_windows_and_tile_roof() {
+        let mesh = &form_meshes()[mesh_index("gabled_house").unwrap()];
+        let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+        let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+        let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours")
+        };
+        let mut roof_low = f32::MAX;
+        for (k, c) in c.iter().enumerate() {
+            let part = (c[0] * 255.0).round() as u8;
+            let code = (c[2] * 255.0).round() as u8;
+            let up = n[k].y;
+            if up > 0.1 {
+                assert_eq!(part, Part::Roof as u8, "{:?}", n[k]);
+                roof_low = roof_low.min(p[k].y);
+            } else if up < -0.5 {
+                assert_eq!(code, Openings::None as u8);
+            } else if n[k].z > 0.5 {
+                assert_eq!(code, Openings::Door as u8);
+            } else {
+                assert_eq!(code, Openings::Windows as u8, "{:?}", n[k]);
+            }
+        }
+        assert!((roof_low - GABLED_EAVES).abs() < 1e-6);
     }
 }
