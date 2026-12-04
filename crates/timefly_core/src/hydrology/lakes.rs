@@ -10,8 +10,11 @@
 //! Present mode (data lakes at the present-day snapshot, round 2 of Task 8b): the map decides
 //! every lake. No data flats are looked for; table lakes are as below; every other basin makes
 //! no lake: Open by the balance, it passes Q_in through its spill (as a breached basin); else
-//! it ends at its lowest node (its only sink, a dry one; ties: the lowest id), which keeps the
-//! water. The map's lakes then come after the walk ([`super::today`]'s rules).
+//! it ends at one sink, which keeps the water: its lowest non-ice mapped node if it has one, so
+//! the map's lake there takes the basin's rivers and a lake above it overflows into it
+//! (2026-12-04: the Omo, the Amu Darya, the Ili and the Chari had ended in dry hollows beside
+//! Turkana, the Aral, Balkhash and Lake Chad), else its lowest node (a dry sink); ties: the
+//! lowest id. The map's lakes then come after the walk ([`super::today`]'s rules).
 //!
 //! The anchor (a past era with data lakes, when the climate has today's:
 //! [`Accumulation::set_anchored`]): the 1° climate smears the mountains' rain into the
@@ -1196,12 +1199,20 @@ impl Accumulation {
             table
         } else if present {
             // The map decides every lake (super::today): an open basin passes its water through
-            // its spill; a closed one ends at its lowest node, a dry sink.
+            // its spill; a closed one ends at a single sink, a dry one unless the map lays a
+            // lake on it: its lowest non-ice mapped node if it has one, else its lowest node.
+            // On the lattice a river's delta can be lower than the lake it feeds (the Omo
+            // beside Turkana, the Amu Darya beside the Aral's remnant), and ending there left
+            // the lake without its river. The lowest mapped node, not the biggest lake's, so a
+            // chain of lakes (Titicaca over Poopó) still overflows down to the last.
             match balance(&e, &cap, spill, q_in).kind {
                 LakeKind::Open => Outcome::Spill { lake: None },
                 _ => {
+                    let lake_sink = (0..m)
+                        .filter(|&k| mapped[k].is_some() && !iced[k])
+                        .min_by(|&a, &b| e[a].total_cmp(&e[b]).then(a.cmp(&b)));
                     let mut sinks = vec![false; m];
-                    sinks[kmin] = true;
+                    sinks[lake_sink.unwrap_or(kmin)] = true;
                     Outcome::Sink {
                         lake: None,
                         sinks,
@@ -3403,9 +3414,14 @@ mod tests {
             } else {
                 // Arid: the basin is closed. B evaporates all it gets...
                 assert_eq!(lb.outflow_m3s, 0.0, "{lb:?}");
-                // ... and the basin's sink, unmapped, holds no lake: water ends there dry.
+                // ... and the basin ends in its lowest mapped lake, A, not at its lowest node,
+                // which is unmapped: that node holds no lake and drains on into A, which keeps
+                // everything it gets (2026-12-04: the Omo had ended dry beside Turkana).
                 assert!(acc.lake_nodes.iter().all(|n| n.node != sink));
-                assert_eq!(receiver_of(&g, &r, sink), None);
+                assert!(receiver_of(&g, &r, sink).is_some());
+                assert_eq!(la.outflow_m3s, 0.0, "{la:?}");
+                assert!(acc.q[sink as usize] > 0.0);
+                assert!(la.inflow_m3s >= f64::from(acc.q[sink as usize]), "{la:?}");
             }
             // Conservation: own runoff = what reaches the sea + what evaporates.
             let mut out = 0.0;
