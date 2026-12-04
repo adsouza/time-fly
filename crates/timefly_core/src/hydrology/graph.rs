@@ -6,13 +6,24 @@
 //! nodes' beds, so beds never rise downstream. Every chain of [`Down::River`] links ends in the
 //! ocean, a lake, the ice or a closed basin's dry sink.
 //!
+//! Graded flats (water-fit Task 9): where those beds run flat for longer than
+//! [`FINE_FLOOR_WINDOW_M`] (a lattice depression a narrow valley cuts through, which the pass
+//! filled) and then fall, the flat is graded down a straight line from its top to the foot of
+//! the drop that ends it: of the nodes within [`FLAT_DROP_MAX_M`] below the flat, the one the
+//! steepest line from the top reaches, so every bed between lies on or above the line. The line
+//! runs on down the drop to the foot, and beds take the minimum downstream again. Without it the
+//! region's fine floor could not reach a valley more than its window above the drop (the Ohio
+//! near Cincinnati at 2,000 years ago held 30–50 m over its valley floor for 300 km above a
+//! lattice drop of 48 m at Louisville).
+//!
 //! [`RIVER_MIN_DISCHARGE_M3S`]: super::params::RIVER_MIN_DISCHARGE_M3S
 
 use std::collections::{BTreeMap, VecDeque};
 
 use bevy_math::DVec3;
 
-use super::{CubeLattice, Lake};
+use super::params::{FINE_FLOOR_WINDOW_M, FLAT_DROP_MAX_M};
+use super::{CubeLattice, HydroGraph, Lake};
 use crate::geo::RenderDir;
 use crate::worldgen::frame::EARTH_RADIUS_M;
 
@@ -163,6 +174,11 @@ enum BuildPhase {
     Seed,
     /// Beds, upstream first.
     Beds,
+    /// Grading long flats (water-fit Task 9): each node's longest flat run upstream (upstream
+    /// first), the graded beds (downstream first), then the beds' minimum again over every link.
+    FlatRuns,
+    Grade,
+    Remin,
     DownBed,
     /// Bucketing the nodes for [`RiverGraph::near`]: counts, prefix sums, items, caps.
     BucketCount,
@@ -189,6 +205,16 @@ pub(crate) struct GraphBuild {
     upstream: Vec<u32>,
     pending: Vec<u32>,
     queue: VecDeque<usize>,
+    /// The nodes in the order the beds settled (upstream first).
+    order: Vec<u32>,
+    /// Per node, while grading: its bed before grading, its flat run's longest path upstream
+    /// (m), and its flat's grade `(the foot's bed, path to the foot (m), the grade's longest
+    /// path (m), the flat's own longest path (m))`.
+    flat_bed: Vec<f32>,
+    run_up: Vec<f64>,
+    flat_end: Vec<(f32, f64, f64, f64)>,
+    /// Per node, while grading: the graded line through it `(slope, path to its foot (m))`.
+    line: Vec<(f64, f64)>,
     down_bed: Vec<f32>,
     bucket_start: Vec<u32>,
     bucket_items: Vec<u32>,
@@ -224,6 +250,11 @@ impl GraphBuild {
             upstream: Vec::new(),
             pending: Vec::new(),
             queue: VecDeque::new(),
+            order: Vec::new(),
+            flat_bed: Vec::new(),
+            run_up: Vec::new(),
+            flat_end: Vec::new(),
+            line: Vec::new(),
             down_bed: Vec::new(),
             bucket_start: Vec::new(),
             bucket_items: Vec::new(),
@@ -403,11 +434,13 @@ impl GraphBuild {
                         );
                         self.pending = Vec::new();
                         self.queue = VecDeque::new();
-                        self.down_bed = Vec::with_capacity(r);
-                        self.phase = BuildPhase::DownBed;
+                        self.flat_bed = self.nodes.iter().map(|n| n.bed_m).collect();
+                        self.run_up = vec![0.0; r];
+                        self.phase = BuildPhase::FlatRuns;
                         self.next = 0;
                         continue;
                     };
+                    self.order.push(k as u32);
                     for t in outgoing(&self.river_nodes, k, self.nodes[k].down) {
                         let t = t as usize;
                         self.nodes[t].bed_m = self.nodes[t].bed_m.min(self.nodes[k].bed_m);
@@ -417,6 +450,115 @@ impl GraphBuild {
                         }
                     }
                     continue;
+                }
+                BuildPhase::FlatRuns => {
+                    if k == self.order.len() {
+                        self.flat_end = vec![(0.0, 0.0, 0.0, 0.0); r];
+                        self.line = vec![(0.0, 0.0); r];
+                        self.phase = BuildPhase::Grade;
+                        self.next = 0;
+                        continue;
+                    }
+                    let v = self.order[k] as usize;
+                    let bed = self.flat_bed[v];
+                    let ups = self.upstream_start[v] as usize..self.upstream_start[v + 1] as usize;
+                    let mut run = 0.0f64;
+                    for &u in &self.upstream[ups] {
+                        let u = u as usize;
+                        if self.nodes[u].down == Down::River(v as u32) && self.flat_bed[u] == bed {
+                            let step = lattice.distance_m(self.nodes[u].node, self.nodes[v].node);
+                            run = run.max(self.run_up[u] + step);
+                        }
+                    }
+                    self.run_up[v] = run;
+                }
+                BuildPhase::Grade => {
+                    if k == self.order.len() {
+                        self.run_up = Vec::new();
+                        self.phase = BuildPhase::Remin;
+                        self.next = 0;
+                        continue;
+                    }
+                    // Downstream first: the reverse of the beds' order.
+                    let v = self.order[self.order.len() - 1 - k] as usize;
+                    let bed = self.flat_bed[v];
+                    let end = match self.nodes[v].down {
+                        Down::River(t) => {
+                            let t = t as usize;
+                            let step = lattice.distance_m(self.nodes[v].node, self.nodes[t].node);
+                            if self.flat_bed[t] < bed {
+                                // The flat ends at `v`: its foot is the point within
+                                // FLAT_DROP_MAX_M below it that the steepest line from the
+                                // flat's top reaches, so every bed between lies on or above it.
+                                let top = self.run_up[v];
+                                let mut foot = (self.flat_bed[t], step);
+                                let mut z = t;
+                                let mut path = step;
+                                while let Down::River(n) = self.nodes[z].down {
+                                    let n = n as usize;
+                                    path +=
+                                        lattice.distance_m(self.nodes[z].node, self.nodes[n].node);
+                                    if path > FLAT_DROP_MAX_M {
+                                        break;
+                                    }
+                                    let steeper = f64::from(bed - self.flat_bed[n])
+                                        * (top + foot.1)
+                                        > f64::from(bed - foot.0) * (top + path);
+                                    if steeper {
+                                        foot = (self.flat_bed[n], path);
+                                    }
+                                    z = n;
+                                }
+                                (foot.0, foot.1, top + foot.1, top + step)
+                            } else {
+                                let (below, to_end, longest, flat) = self.flat_end[t];
+                                (below, to_end + step, longest, flat)
+                            }
+                        }
+                        _ => (bed, 0.0, 0.0, 0.0),
+                    };
+                    self.flat_end[v] = end;
+                    let (below, to_end, longest, flat) = end;
+                    if flat > FINE_FLOOR_WINDOW_M && below < bed {
+                        let slope = f64::from(bed - below) / longest;
+                        let graded = f64::from(below) + slope * to_end;
+                        self.nodes[v].bed_m = (graded as f32).min(bed);
+                        self.line[v] = (slope, to_end);
+                    }
+                }
+                BuildPhase::Remin => {
+                    if k == self.order.len() {
+                        self.order = Vec::new();
+                        self.flat_bed = Vec::new();
+                        self.flat_end = Vec::new();
+                        self.line = Vec::new();
+                        self.down_bed = Vec::with_capacity(r);
+                        self.phase = BuildPhase::DownBed;
+                        self.next = 0;
+                        continue;
+                    }
+                    let v = self.order[k] as usize;
+                    let bed = self.nodes[v].bed_m;
+                    // A graded flat's line runs on down its drop to the foot.
+                    let (slope, to_end) = self.line[v];
+                    if let Down::River(t) = self.nodes[v].down
+                        && slope > 0.0
+                    {
+                        let t = t as usize;
+                        let step = lattice.distance_m(self.nodes[v].node, self.nodes[t].node);
+                        let rest = to_end - step;
+                        if rest > 0.0 {
+                            let on_line = f64::from(bed) - slope * step;
+                            if (on_line as f32) < self.nodes[t].bed_m {
+                                self.nodes[t].bed_m = on_line as f32;
+                                self.line[t] = (slope, rest);
+                            }
+                        }
+                    }
+                    for t in outgoing(&self.river_nodes, v, self.nodes[v].down) {
+                        let t = t as usize;
+                        self.nodes[t].bed_m = self.nodes[t].bed_m.min(bed);
+                    }
                 }
                 BuildPhase::DownBed => {
                     if k == r {
@@ -512,5 +654,82 @@ impl GraphBuild {
             bucket_items: self.bucket_items,
             bucket_caps: self.bucket_caps,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::worldgen::testkit::{RiverChain, river_hydro};
+
+    const N: u32 = 819;
+    const LAT: CubeLattice = CubeLattice { n: N };
+
+    fn eq(col: u32) -> u32 {
+        LAT.node(crate::cube::CubeFace::PosX, col, 409)
+    }
+
+    /// The beds down a chain east along an equator row, `bed(k)` at its k-th node.
+    fn beds(count: u32, bed: impl Fn(u32) -> f32) -> Vec<f32> {
+        let cols: Vec<u32> = (380..380 + count).collect();
+        let chain = RiverChain {
+            nodes: cols.iter().map(|&c| eq(c)).collect(),
+            q: vec![500.0; cols.len()],
+            bed: (0..count).map(&bed).collect(),
+            end: Down::Ocean(eq(380 + count)),
+        };
+        let hydro = river_hydro(LAT, &[chain], vec![]);
+        let graph = &hydro.rivers;
+        cols.iter()
+            .map(|&c| {
+                let n = graph
+                    .nodes()
+                    .iter()
+                    .find(|n| n.node == eq(c))
+                    .expect("a river node");
+                n.bed_m
+            })
+            .collect()
+    }
+
+    /// A 24-node flat (about 370 km at 15.6 km a step) at 200 m that falls to 150 m over two
+    /// steps grades evenly from its top to the foot; the beds below keep theirs.
+    #[test]
+    fn a_long_flat_grades_down_to_the_foot_of_its_drop() {
+        let bed = |k: u32| match k {
+            0..=23 => 200.0,
+            24 => 180.0,
+            25 => 150.0,
+            k => 150.0 - (k - 25) as f32,
+        };
+        let got = beds(32, bed);
+        assert_eq!(got[0], 200.0, "the flat's top keeps its bed");
+        let step = 50.0 / 25.0;
+        for k in 1..=25 {
+            let want = 200.0 - step * k as f32;
+            assert!(
+                (got[k] - want).abs() < 0.5,
+                "node {k}: {} vs {want}: {got:?}",
+                got[k]
+            );
+        }
+        for k in 26..32 {
+            assert_eq!(got[k], bed(k as u32), "below the foot: {got:?}");
+        }
+    }
+
+    /// A flat no longer than the fine floor's window keeps its beds, as does a long flat that
+    /// ends in the ocean.
+    #[test]
+    fn short_flats_and_flats_into_the_sea_keep_their_beds() {
+        // 7 steps of 15.6 km, 109 km.
+        let short = |k: u32| match k {
+            0..=6 => 200.0,
+            k => 100.0 - k as f32,
+        };
+        let got = beds(12, short);
+        assert!((0..12).all(|k| got[k] == short(k as u32)), "{got:?}");
+        let got = beds(30, |_| 200.0);
+        assert!(got.iter().all(|&b| b == 200.0), "{got:?}");
     }
 }

@@ -109,7 +109,8 @@
 //!   (hundreds of km between nodes on small lattices) read no fine ground.
 //!   The coarse plan's pass bed runs flat over lattice depressions a narrow valley cuts through,
 //!   and its floor misses valleys the fine ground holds: without this the water stood up to tens
-//!   of metres above both banks (the Ohio near Madison at 2,000 years ago, 40 m).
+//!   of metres above both banks (the Ohio near Madison at 2,000 years ago, 40 m). A flat longer
+//!   than F the window cannot see past; the river graph grades those (water-fit Task 9).
 //! Fitted lakes (water-fit Task 4): a river ending in a lake the fine check lowered
 //!   ([`super::lakefit`]) ends at its new level, and its down bed falls to it; one ending in a
 //!   dropped lake ends at the height the basin drains to, with no receiving water (−∞).
@@ -3140,16 +3141,19 @@ mod tests {
         b
     }
 
-    /// Water-fit Task 4: a pass bed that runs flat 40 m over its valley floor (a lattice
-    /// depression the coarse plan filled), falling away 85–110 km downstream of the region's
-    /// square. The coarse window (60 km) cannot see the fall, so the coarse rule leaves the
-    /// river standing on its pass bed above both banks in the square's last 20 km; the fine
-    /// floor's window (120 km) lowers it into the valley.
+    /// Water-fit Task 4: a pass bed that runs flat 40 m over its valley floor for 100 km (a
+    /// lattice depression the coarse plan filled; too short for the graph to grade it, Task 9),
+    /// falling away 85–110 km downstream of the region's square. The coarse window (60 km)
+    /// cannot see the fall, so the coarse rule leaves the river standing on its pass bed above
+    /// both banks in the square's last 20 km; the fine floor's window (120 km) lowers it into
+    /// the valley.
     #[test]
     fn a_flat_pass_bed_over_a_lower_valley_is_lowered_onto_it() {
         let drop = col_along(423);
         let bed = move |a: f64| {
-            if a <= drop {
+            if a <= drop - 100_000.0 {
+                2000.0 + 1e-4 * (drop - 100_000.0 - a)
+            } else if a <= drop {
                 2000.0
             } else {
                 (2000.0 - 100.0 * (a - drop) / 24_000.0).max(1900.0)

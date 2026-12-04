@@ -154,6 +154,10 @@ pub const INCISION_WINDOW_M: f64 = 60_000.0;
 /// bed runs flat for that long over a lattice depression a narrow valley cuts through (the Ohio
 /// near Madison, Indiana, at 2,000 years ago: 65 km at 191.9 m over a valley floor at 151 m).
 pub const FINE_FLOOR_WINDOW_M: f64 = 120_000.0;
+/// How far below a flat in the pass bed longer than [`FINE_FLOOR_WINDOW_M`] its grade may reach
+/// for the foot of the drop that ends it (water-fit Task 9): the Ohio's flat above Madison ends
+/// in a lattice drop of 48 m over 32 km to the Falls at Louisville.
+pub const FLAT_DROP_MAX_M: f64 = 40_000.0;
 /// The water level below the bank, as a fraction of the channel depth.
 pub const LEVEL_BELOW_BED: f64 = 0.2;
 
