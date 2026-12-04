@@ -19,7 +19,14 @@ use bevy::winit::WinitPlugin;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
 
-use super::{EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobePlugin, GlobeRenderStatus};
+use timefly_core::flight::cloud::globe_exaggeration;
+use timefly_core::formats::read_tfgrid;
+
+use super::{
+    EARTH_RADIUS_KM, GlobeCamera, GlobeDebugView, GlobeExaggeration, GlobePlugin,
+    GlobeRenderStatus,
+};
+use crate::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest};
 use crate::data::GlobeDataPlugin;
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimePlugin};
 
@@ -153,6 +160,11 @@ impl CaptureSession {
             GlobePlugin,
         ))
         .insert_resource(GlobeDebugView(verification_view));
+        // The globe's continuous detail reads the 5′ overview, which the region loader keeps in
+        // the game; read it straight from the bake when there is one.
+        if let Some(tiles) = overview_cache(asset_root) {
+            app.insert_resource(tiles);
+        }
         while app.plugins_state() == PluginsState::Adding {
             bevy::tasks::tick_global_task_pools_on_main_thread();
         }
@@ -244,6 +256,9 @@ impl CaptureSession {
                     .map_err(|e| format!("setting capture age: {e}"))?;
             }
             if !placed {
+                // Relief as globe flight draws it from the eye's altitude.
+                let altitude_km = f64::from(eye.length()) - EARTH_RADIUS_KM;
+                world.insert_resource(GlobeExaggeration(globe_exaggeration(altitude_km) as f32));
                 let mut q = world.query_filtered::<&mut Transform, With<GlobeCamera>>();
                 for mut t in q.iter_mut(world) {
                     *t = Transform::from_translation(eye).looking_at(target, up);
@@ -290,6 +305,17 @@ impl CaptureSession {
             }
         }
     }
+}
+
+/// The tile cache holding just the bake's overview under `asset_root`, if it has one.
+fn overview_cache(asset_root: &std::path::Path) -> Option<TileCache> {
+    let manifest = std::fs::read(asset_root.join(TILE_MANIFEST_PATH)).ok()?;
+    let manifest = TileManifest::parse(&manifest).ok()?;
+    let bytes = std::fs::read(asset_root.join(manifest.payload_path(OVERVIEW_PATH))).ok()?;
+    let grid = read_tfgrid(&bytes).ok()?;
+    let mut cache = TileCache::default();
+    cache.set_overview(Arc::new(grid)).ok()?;
+    Some(cache)
 }
 
 /// Renders the globe headless at the requested age and returns the image.

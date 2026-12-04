@@ -9,6 +9,7 @@
 import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::mesh_view_bindings::view;
+import package::noise::gradient_noise3;
 
 struct GlobeParams {
     // World direction toward the sun.
@@ -20,6 +21,11 @@ struct GlobeParams {
     shape: vec4<f32>,
     // x > 0.5: verification view (plate pieces draw their plate index, the ocean shell blue).
     debug: vec4<f32>,
+    // Continuous detail: (x > 0.5 once the 5' overview is bound, y the deep endpoints that read
+    // present-day ETOPO: bit 0 younger, bit 1 older, 0, 0).
+    detail: vec4<f32>,
+    // Detail seeds: (region seed for geographic keys, 0, 0, 0).
+    seeds: vec4<u32>,
 }
 
 fn debug_view() -> bool {
@@ -43,6 +49,18 @@ fn plate_id_color(index: u32) -> vec4<f32> {
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var sampler_a: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3) var frame_b: texture_cube<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(4) var sampler_b: sampler;
+}
+
+@if(PLATE_PIECES || RECENT_GLOBE) {
+// The 5' present-day overview (R16Float, its node lattice as texels).
+@group(constants::MATERIAL_BIND_GROUP) @binding(7) var overview: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(8) var overview_sampler: sampler;
+}
+
+@if(RECENT_GLOBE) {
+// The present-day ICE-6G frame (timeline frame 0).
+@group(constants::MATERIAL_BIND_GROUP) @binding(5) var present_frame: texture_cube<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(6) var present_sampler: sampler;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -149,6 +167,165 @@ fn sun() -> vec3<f32> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Continuous detail (owner's option A, 2026-12-04): close up, the globe draws finer than its
+// 1-degree frames, fading each finer level in only once the pixels can resolve it, so the
+// land stays sharp down to the dive and never shimmers from orbit.
+//   - Present-day terrain comes from the 5' overview where the region reads ETOPO too: the
+//     recent globe (overview + Topo_era - Topo_present, RecentField) and the deep bridge
+//     endpoint (DeepField::endpoint_sample).
+//   - Below the source spacing, the region's own detail noise (Detail::detail_m, same
+//     constants, seeds and lattice keys) adds relief, and the coastline rule lets it draw
+//     fractal coasts only where the source data is uncertain.
+
+@if(PLATE_PIECES || RECENT_GLOBE) {
+// timefly_core::worldgen::frame::EARTH_RADIUS_M.
+const EARTH_RADIUS_M: f32 = 6371000.0;
+// timefly_core::worldgen::coarse::DEEP_SPACING_M: the PaleoDEMs' spacing.
+const DEEP_SPACING_M: f32 = 111000.0;
+// The 5' overview's node spacing (TileSet::overview_spacing_m of the baked 2161 x 4321 grid).
+const OVERVIEW_SPACING_M: f32 = 9266.244;
+// timefly_core::worldgen::generate::detail_mirror (Detail::detail_m).
+const PLAINS_RELIEF: f32 = 0.004;
+const PLAINS_FULL_M: f32 = 500.0;
+const PLAINS_FLOOR: f32 = 0.1;
+const MOUNTAIN_RELIEF: f32 = 0.02;
+const MOUNTAIN_START_M: f32 = 1000.0;
+const MOUNTAIN_FULL_M: f32 = 2000.0;
+const SLOPE_START: f32 = 0.01;
+const SLOPE_FULL: f32 = 0.03;
+const RIDGED_MEAN: f32 = 0.678;
+const RIDGE_SALT: u32 = 0xC2B2AE35u;
+// timefly_core::worldgen::noise::octave_seed's step.
+const OCTAVE_SEED_STEP: u32 = 0x9E3779B9u;
+// The finest detail octave: past 10 below 111 km (about 110 m) nothing on the globe resolves it.
+const DETAIL_MAX_OCTAVES: u32 = 11u;
+
+fn overview_bound() -> bool {
+    return params.detail.x > 0.5;
+}
+
+// How much of a level with features `spacing_m` apart a pixel `footprint_m` wide shows: none
+// below two pixels a feature (it would alias), all from four. The region keeps octaves down to
+// two texels (octaves_for); this is that rule made continuous.
+fn level_weight(spacing_m: f32, footprint_m: f32) -> f32 {
+    return smoothstep(2.0 * footprint_m, 4.0 * footprint_m, spacing_m);
+}
+
+// The ground width of one pixel (m) at unit direction `p`, from its screen-space change. Taken
+// along the steeper screen axis, so an oblique view never aliases.
+fn pixel_footprint_m(dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
+    return max(length(dpx), length(dpy)) * EARTH_RADIUS_M;
+}
+
+// The overview's present-day elevation (m) at render direction `d`: node (row, col) at
+// lat 90 - row / per_deg, lon col / per_deg - 180, sampled at texel centres (TileSet's
+// sample_overview, render axes as timefly_core::geo).
+fn overview_m(d: vec3<f32>) -> f32 {
+    let dims = vec2<f32>(textureDimensions(overview));
+    let per_deg = (dims.y - 1.0) / 180.0;
+    let lat = degrees(asin(clamp(d.y, -1.0, 1.0)));
+    let lon = degrees(atan2(d.x, d.z));
+    let node = vec2<f32>((lon + 180.0) * per_deg, (90.0 - lat) * per_deg);
+    return textureSampleLevel(overview, overview_sampler, (node + 0.5) / dims, 0.0).r;
+}
+
+// Gradient noise of one octave: `cells` lattice cells per Earth radius along unit `p`.
+fn octave_noise(p: vec3<f32>, cells: f32, seed: u32) -> f32 {
+    let s = p * cells;
+    let c = floor(s);
+    return gradient_noise3(vec3<i32>(c), s - c, seed);
+}
+
+// Detail::detail_m with each octave weighted by level_weight instead of a fixed count: raw
+// fBm octaves on plains, ridged ones in mountains (high or steep land), from `spacing_m` down.
+fn detail_m(p: vec3<f32>, seed: u32, spacing_m: f32, coarse_m: f32, slope: f32, footprint_m: f32) -> f32 {
+    var mountain = 0.0;
+    if coarse_m > 0.0 {
+        mountain = max(
+            smoothstep(MOUNTAIN_START_M, MOUNTAIN_FULL_M, coarse_m),
+            smoothstep(SLOPE_START, SLOPE_FULL, slope)
+        );
+    }
+    var plains = 0.0;
+    var ridges = 0.0;
+    var amp = 1.0;
+    var cell_m = spacing_m;
+    for (var i = 0u; i < DETAIL_MAX_OCTAVES; i++) {
+        let w = level_weight(cell_m, footprint_m);
+        if w <= 0.0 {
+            break;
+        }
+        let cells = EARTH_RADIUS_M / cell_m;
+        if mountain < 1.0 {
+            plains += w * amp * octave_noise(p, cells, seed + i * OCTAVE_SEED_STEP);
+        }
+        if mountain > 0.0 {
+            let r = 1.0 - abs(octave_noise(p, cells, (seed ^ RIDGE_SALT) + i * OCTAVE_SEED_STEP));
+            ridges += w * amp * (r * r - RIDGED_MEAN);
+        }
+        amp *= 0.5;
+        cell_m *= 0.5;
+    }
+    let plains_amp = PLAINS_RELIEF * spacing_m * clamp(abs(coarse_m) / PLAINS_FULL_M, PLAINS_FLOOR, 1.0);
+    return (1.0 - mountain) * plains_amp * plains + mountain * MOUNTAIN_RELIEF * spacing_m * ridges;
+}
+
+// timefly_core::worldgen::generate::coastline_clamp.
+fn coastline_clamp(h: f32, c: vec4<f32>) -> f32 {
+    if all(c > vec4<f32>(0.0)) {
+        return max(h, 1.0);
+    }
+    if all(c < vec4<f32>(0.0)) {
+        return min(h, -1.0);
+    }
+    return h;
+}
+
+// detail::paleo_height: relief limited by the neighbourhood's, so a trough between land
+// corners survives.
+fn paleo_height(center: f32, detail: f32, c: vec4<f32>) -> f32 {
+    let low = min(center, min(min(c.x, c.y), min(c.z, c.w)));
+    let high = max(center, max(max(c.x, c.y), max(c.z, c.w)));
+    let lo = min(low, 1.0) + min(detail, 0.0) * smoothstep(0.0, 1.0, -low);
+    let hi = max(high, -1.0) + max(detail, 0.0) * smoothstep(0.0, 1.0, high);
+    return clamp(center + detail, lo, hi);
+}
+
+// The four coastline corners' directions: `spacing_m / 2` along both tangents of `p`.
+fn corner_dirs(p: vec3<f32>, spacing_m: f32) -> array<vec3<f32>, 4> {
+    let f = tangent_frame(p);
+    let off = spacing_m / (2.0 * EARTH_RADIUS_M);
+    return array<vec3<f32>, 4>(
+        normalize(p + (f[0] + f[1]) * off),
+        normalize(p + (-f[0] + f[1]) * off),
+        normalize(p + (f[0] - f[1]) * off),
+        normalize(p + (-f[0] - f[1]) * off)
+    );
+}
+
+// The coarse slope (m/m) from the corners, as the region's terrain() reckons it.
+fn corner_slope(c: vec4<f32>, spacing_m: f32) -> f32 {
+    let gx = ((c.x + c.z) - (c.y + c.w)) / (2.0 * spacing_m);
+    let gz = ((c.x + c.y) - (c.z + c.w)) / (2.0 * spacing_m);
+    return length(vec2<f32>(gx, gz));
+}
+
+// Bump-mapped normal (Mikkelsen 2010, surface gradient from screen derivatives): `n` the
+// coarse normal, `dpx`/`dpy` the surface position's and `dhx`/`dhy` the extra radial lift's
+// screen derivatives (km).
+fn bump_normal(n: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>, dhx: f32, dhy: f32) -> vec3<f32> {
+    let r1 = cross(dpy, n);
+    let r2 = cross(n, dpx);
+    let det = dot(dpx, r1);
+    if abs(det) < 1e-12 {
+        return n;
+    }
+    let grad = sign(det) * (dhx * r1 + dhy * r2);
+    return normalize(abs(det) * n - grad);
+}
+}
+
+// ---------------------------------------------------------------------------------------------
 // Rigid plate pieces.
 
 @if(PLATE_PIECES) {
@@ -161,7 +338,8 @@ struct Plate {
     relative_a: vec4<f32>,
     relative_b: vec4<f32>,
     flags: u32,
-    pad_a: u32,
+    // The region detail seed of the plate's tracked crust (detail_mirror::tracked_seed).
+    detail_seed: u32,
     pad_b: u32,
     pad_c: u32,
 }
@@ -209,6 +387,57 @@ fn plate_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>) -> f32 {
         e += weights.y * (textureSampleLevel(frame_b, sampler_b, d, 0.0).r - params.endpoint.y);
     }
     return e;
+}
+
+// plate_elevation with the endpoints that read present-day ETOPO (GlobeParams.detail.y) taking
+// the overview by `ov` instead of their cube, as DeepField::endpoint_sample does.
+fn plate_source_elevation(plate: Plate, weights: vec2<f32>, p: vec3<f32>, ov: f32) -> f32 {
+    let bits = u32(params.detail.y);
+    var e = 0.0;
+    if weights.x > 0.0 {
+        let d = quat_rotate(plate.source_a, p);
+        var h = textureSampleLevel(frame_a, sampler_a, d, 0.0).r;
+        if (bits & 1u) != 0u && ov > 0.0 {
+            h = mix(h, overview_m(d), ov);
+        }
+        e += weights.x * (h - params.endpoint.x);
+    }
+    if weights.y > 0.0 {
+        let d = quat_rotate(plate.source_b, p);
+        var h = textureSampleLevel(frame_b, sampler_b, d, 0.0).r;
+        if (bits & 2u) != 0u && ov > 0.0 {
+            h = mix(h, overview_m(d), ov);
+        }
+        e += weights.y * (h - params.endpoint.y);
+    }
+    return e;
+}
+
+// The plate's detailed elevation (m) at plate-fixed `p` for a pixel `footprint_m` wide: the
+// region generator's height rule (terrain(): coarse + detail through the coastline rule) at the
+// levels the pixel resolves, and the frames' own elevation from orbit.
+fn plate_fine(plate: Plate, weights: vec2<f32>, p: vec3<f32>, footprint_m: f32) -> f32 {
+    let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
+    let bits = u32(params.detail.y);
+    let etopo = select(0.0, weights.x, (bits & 1u) != 0u) + select(0.0, weights.y, (bits & 2u) != 0u);
+    // DeepField::source_spacing_m: the PaleoDEMs' unless ETOPO dominates.
+    let paleo = etopo < 0.5;
+    let spacing = select(OVERVIEW_SPACING_M, DEEP_SPACING_M, paleo);
+    let center = plate_source_elevation(plate, weights, p, ov);
+    let first = level_weight(spacing, footprint_m);
+    if first <= 0.0 {
+        return center;
+    }
+    let cd = corner_dirs(p, spacing);
+    let c = vec4<f32>(
+        plate_source_elevation(plate, weights, cd[0], ov),
+        plate_source_elevation(plate, weights, cd[1], ov),
+        plate_source_elevation(plate, weights, cd[2], ov),
+        plate_source_elevation(plate, weights, cd[3], ov)
+    );
+    let d = detail_m(p, plate.detail_seed, spacing, center, corner_slope(c, spacing), footprint_m);
+    let h = select(coastline_clamp(center + d, c), paleo_height(center, d, c), paleo);
+    return mix(center, h, first);
 }
 
 // plate_elevation for an era-frame direction, through the relative rotations.
@@ -327,14 +556,26 @@ fn surface_depth(d: vec3<f32>, elev: f32) -> f32 {
 fn fragment(in: PieceOut) -> PieceFragment {
     var out: PieceFragment;
     let skirt = (in.piece.x & SKIRT_FOOT) != 0u;
+    let plate_index = in.piece.x & ~SKIRT_FOOT;
+    let plate = plates[plate_index];
+    let w = endpoint_weights(plate.flags, list_flags[in.piece.y]);
+    let p = normalize(in.plate_dir);
+    // The continuous detail comes first, before any branch: its screen-space derivatives need
+    // uniform control flow.
+    let dpx = dpdx(p);
+    let dpy = dpdy(p);
+    let footprint = pixel_footprint_m(dpx, dpy);
+    let elev = plate_elevation(plate, w, p);
+    let fine = plate_fine(plate, w, p, footprint);
+    // The detail's extra lift over the frames' (km), which only shades: the vertices stay put.
+    let extra = (max(fine, 0.0) - max(elev, 0.0)) * params.shape.y / 1000.0;
+    let dhx = dpdx(extra);
+    let dhy = dpdy(extra);
     // A skirt takes a near-side depth below, so one on the far hemisphere that faces the eye
     // would show through the globe: keep only skirt points above their own horizon.
     if skirt && dot(in.world, view.world_position) <= dot(in.world, in.world) {
         discard;
     }
-    let plate_index = in.piece.x & ~SKIRT_FOOT;
-    let plate = plates[plate_index];
-    let w = endpoint_weights(plate.flags, list_flags[in.piece.y]);
     if w.x + w.y <= 0.0 {
         discard;
     }
@@ -359,10 +600,9 @@ fn fragment(in: PieceOut) -> PieceFragment {
         );
         return out;
     }
-    let p = normalize(in.plate_dir);
-    let elev = plate_elevation(plate, w, p);
-    // Below sea level (or NaN): not land; the ocean shell shows through (visible_land_m).
-    if !(elev > 0.0) {
+    // Below sea level (or NaN): not land; the ocean shell shows through (visible_land_m). Close
+    // up the detailed height decides, so coasts sharpen as the fly descends.
+    if !(fine > 0.0) {
         discard;
     }
     let elev_rank = era_elevation(plate, w, d_rank);
@@ -378,8 +618,10 @@ fn fragment(in: PieceOut) -> PieceFragment {
         - lift_km(plate_elevation(plate, w, normalize(p - frame[0] * eps)));
     let dh2 = lift_km(plate_elevation(plate, w, normalize(p + frame[1] * eps)))
         - lift_km(plate_elevation(plate, w, normalize(p - frame[1] * eps)));
-    let n = quat_rotate(plate.current, normal_from_lifts(p, frame, dh1, dh2, eps));
-    out.color = vec4<f32>(painterly(land_albedo(elev), n, sun(), p), 1.0);
+    let coarse_n = normal_from_lifts(p, frame, dh1, dh2, eps);
+    let r = params.shape.x;
+    let n = quat_rotate(plate.current, bump_normal(coarse_n, dpx * r, dpy * r, dhx, dhy));
+    out.color = vec4<f32>(painterly(land_albedo(fine), n, sun(), p), 1.0);
     return out;
 }
 }
@@ -459,6 +701,39 @@ fn recent_sample(d: vec3<f32>) -> vec3<f32> {
     return mix(a, b, params.endpoint.z);
 }
 
+// The recent elevation with the overview's present-day detail by `ov`: RecentField's
+// `etopo + Topo_era - Topo_present`, with `s_x` the frames' Topo_era at `d`.
+fn recent_source_m(d: vec3<f32>, s_x: f32, ov: f32) -> f32 {
+    if ov <= 0.0 {
+        return s_x;
+    }
+    let present = textureSampleLevel(present_frame, present_sampler, d, 0.0).r;
+    return s_x + ov * (overview_m(d) - present);
+}
+
+// The recent globe's detailed elevation (m) at `d` for a pixel `footprint_m` wide (see
+// plate_fine); `s_x` is the frames' Topo_era there. The detail starts at the overview's spacing,
+// or the cube's before the overview loads (RecentField::source_spacing_m's fallback).
+fn recent_fine(d: vec3<f32>, s_x: f32, footprint_m: f32) -> vec2<f32> {
+    let ov = select(0.0, level_weight(OVERVIEW_SPACING_M, footprint_m), overview_bound());
+    let cube_spacing = 1.5707964 * EARTH_RADIUS_M / max(params.endpoint.w, 1.0);
+    let spacing = select(cube_spacing, OVERVIEW_SPACING_M, overview_bound());
+    let center = recent_source_m(d, s_x, ov);
+    let first = level_weight(spacing, footprint_m);
+    if first <= 0.0 {
+        return vec2<f32>(center, 0.0);
+    }
+    let cd = corner_dirs(d, spacing);
+    let c = vec4<f32>(
+        recent_source_m(cd[0], recent_sample(cd[0]).x, ov),
+        recent_source_m(cd[1], recent_sample(cd[1]).x, ov),
+        recent_source_m(cd[2], recent_sample(cd[2]).x, ov),
+        recent_source_m(cd[3], recent_sample(cd[3]).x, ov)
+    );
+    let detail = detail_m(d, params.seeds.x, spacing, center, corner_slope(c, spacing), footprint_m);
+    return vec2<f32>(mix(center, coastline_clamp(center + detail, c), first), first);
+}
+
 // Positive topography on land is displaced; open ocean and floating ice stay at sea level.
 fn recent_lift_km(s: vec3<f32>) -> f32 {
     return lift_km(s.x) * smoothstep(0.35, 0.65, s.y);
@@ -478,14 +753,25 @@ fn vertex(v: SphereVertex) -> SphereOut {
 @fragment
 fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let d = normalize(in.dir);
+    // The continuous detail first, before any branch (screen derivatives; see the plates).
+    let dpx = dpdx(d);
+    let dpy = dpdy(d);
+    let s = recent_sample(d);
+    let fine = recent_fine(d, s.x, pixel_footprint_m(dpx, dpy));
+    let elev = fine.x;
+    // Inland and open sea keep the frames' land fraction; along the coast, as the detail fades
+    // in, the detailed height's sign draws the shore.
+    let coastal = smoothstep(0.0, 0.05, s.y) * (1.0 - smoothstep(0.95, 1.0, s.y));
+    let land = mix(smoothstep(0.4, 0.6, s.y), select(0.0, 1.0, elev > 0.0), coastal * fine.y);
+    let extra = (max(elev, 0.0) - max(s.x, 0.0)) * land * params.shape.y / 1000.0;
+    let dhx = dpdx(extra);
+    let dhy = dpdy(extra);
     if debug_view() {
         return vec4<f32>(0.0, 1.0, 0.0, 1.0);
     }
-    let s = recent_sample(d);
-    let land = smoothstep(0.4, 0.6, s.y);
     let ice = smoothstep(0.4, 0.6, s.z);
-    let water = water_albedo(min(s.x, -1.0));
-    var albedo = mix(water, land_albedo(max(s.x, 0.0)), land);
+    let water = water_albedo(min(elev, -1.0));
+    var albedo = mix(water, land_albedo(max(elev, 0.0)), land);
     // Grounded ice shades the elevated land; floating ice overlays water at sea level.
     albedo = mix(albedo, ice_albedo(), ice * land);
     albedo = mix(albedo, mix(ice_albedo(), water, 0.2), ice * (1.0 - land));
@@ -495,7 +781,8 @@ fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
         - recent_lift_km(recent_sample(normalize(d - frame[0] * eps)));
     let dh2 = recent_lift_km(recent_sample(normalize(d + frame[1] * eps)))
         - recent_lift_km(recent_sample(normalize(d - frame[1] * eps)));
-    let n = normal_from_lifts(d, frame, dh1, dh2, eps);
+    let r = params.shape.x;
+    let n = bump_normal(normal_from_lifts(d, frame, dh1, dh2, eps), dpx * r, dpy * r, dhx, dhy);
     return vec4<f32>(painterly(albedo, n, sun(), d), 1.0);
 }
 }

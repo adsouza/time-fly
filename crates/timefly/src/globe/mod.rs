@@ -34,6 +34,7 @@ use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
 use timefly_core::flight::chase::globe_chase_pose;
 use timefly_core::globe::{DeepSampling, source_id_ranks};
 use timefly_core::surface::{FrameSelection, Timeline};
+use timefly_core::worldgen::coarse::is_present_endpoint;
 use tracing::instrument;
 
 use crate::clock::{LoadClock, add_load_clock};
@@ -43,10 +44,12 @@ use crate::data::{GlobeData, GlobeLoadError, GlobeLoadState};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::diagnostics::{DiagnosticsContext, FirstInteractiveFrame};
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
+use crate::region::tiles::TileCache;
 use crate::time::GlobeTime;
 use material::{
     AtmosphereMaterial, CompositeMaterial, GlobeParams, OceanMaterial, PlateMaterial,
-    RecentGlobeMaterial, add_globe_shaders, list_flags, plate_gpu_data,
+    RecentGlobeMaterial, add_globe_shaders, list_flags, overview_image, overview_placeholder,
+    plate_gpu_data,
 };
 use mesh::{
     IntervalList, PlatePieces, build_plate_pieces, cube_sphere, fullscreen_triangle,
@@ -346,6 +349,10 @@ struct GlobeScene {
     applied_age_myr: Option<f64>,
     applied_debug: bool,
     view: Option<GlobeView>,
+    /// The 5′ overview the plate and recent materials sample (a 1 × 1 placeholder until
+    /// [`upload_overview`] replaces it).
+    overview: Handle<Image>,
+    overview_ready: bool,
 }
 
 /// Plate geometry ready to attach to the scene on the next frame.
@@ -408,6 +415,8 @@ impl Plugin for GlobePlugin {
                 // follows the time until it is back, then catches up at once.
                 update_globe_view.run_if(globe_camera_active),
                 sync_exaggeration.in_set(GlobeExaggerationSync),
+                upload_overview,
+                sync_detail,
                 sync_sun,
                 sync_bridge_cameras.in_set(GlobeCameraSync),
                 track_render_status,
@@ -562,6 +571,7 @@ fn assemble_globe(
         .ok()
         .and_then(Camera::physical_target_size)
         .unwrap_or(UVec2::new(1280, 720));
+    let overview = queue_scene_asset(&mut scene, &images, overview_placeholder());
     let recent_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
     let deep_target = queue_scene_asset(&mut scene, &images, bridge_target(size));
 
@@ -574,6 +584,7 @@ fn assemble_globe(
             older: deep_image.clone(),
             plates: plates_buffer.clone(),
             list_flags: list_buffer.clone(),
+            overview: overview.clone(),
         },
     );
     let ocean = queue_scene_asset(
@@ -591,7 +602,9 @@ fn assemble_globe(
         RecentGlobeMaterial {
             params: GlobeParams::recent(0.0, data.cube_size, sun),
             younger: first.clone(),
+            present: first.clone(),
             older: first,
+            overview: overview.clone(),
         },
     );
     let composite = queue_scene_asset(
@@ -713,6 +726,8 @@ fn assemble_globe(
         applied_age_myr: None,
         applied_debug: false,
         view: None,
+        overview,
+        overview_ready: false,
     });
     commands.remove_resource::<GlobePlateGeometry>();
     commands.insert_resource(PendingGlobeScene(pending));
@@ -866,6 +881,74 @@ fn sync_exaggeration(
     }
 }
 
+/// Binds the 5′ overview to the plate and recent materials once the region loader has it
+/// (`TileCache`, loaded when the globe is ready), for the globe's continuous detail.
+fn upload_overview(
+    tiles: Option<Res<TileCache>>,
+    mut scene: ResMut<GlobeScene>,
+    mut images: ResMut<Assets<Image>>,
+) {
+    if scene.overview_ready {
+        return;
+    }
+    let Some(grid) = tiles.as_ref().and_then(|t| t.overview()) else {
+        return;
+    };
+    let Some(image) = overview_image(grid) else {
+        warn!("the overview is not a 16-bit lat-lon grid; the globe keeps its frames' detail");
+        scene.overview_ready = true;
+        return;
+    };
+    if let Some(mut slot) = images.get_mut(&scene.overview) {
+        *slot = image;
+        scene.overview_ready = true;
+        info!(
+            width = grid.width,
+            height = grid.height,
+            "globe detail reads the overview"
+        );
+    }
+}
+
+/// The deep endpoints that read present-day ETOPO, as `GlobeParams.detail.y` bits.
+fn etopo_endpoints(timeline: &Timeline, deep: Option<&DeepSampling>) -> u32 {
+    deep.map_or(0, |d| {
+        (0..2)
+            .filter(|&e| is_present_endpoint(timeline, d.endpoints[e].frame))
+            .fold(0, |bits, e| bits | (1 << e))
+    })
+}
+
+/// Copies the continuous detail's inputs into the plate and recent materials, writing only a
+/// material whose value differs (the view for the age rebuilds their parameters).
+fn sync_detail(
+    data: Res<GlobeData>,
+    scene: Res<GlobeScene>,
+    mut plates_m: ResMut<Assets<PlateMaterial>>,
+    mut recents_m: ResMut<Assets<RecentGlobeMaterial>>,
+    images: Res<Assets<Image>>,
+) {
+    // The overview counts once its image is in place (a failed upload leaves the placeholder).
+    let ready = scene.overview_ready && images.get(&scene.overview).is_some_and(|i| i.width() > 1);
+    let bits = etopo_endpoints(
+        &data.timeline,
+        scene.view.as_ref().and_then(|v| v.deep.as_ref()),
+    );
+    let want = |p: GlobeParams| p.with_detail(ready, bits).detail;
+    if let Some(m) = plates_m.get(&scene.plate)
+        && m.params.detail != want(m.params)
+        && let Some(mut m) = plates_m.get_mut(&scene.plate)
+    {
+        m.params = m.params.with_detail(ready, bits);
+    }
+    if let Some(m) = recents_m.get(&scene.recent)
+        && m.params.detail != want(m.params)
+        && let Some(mut m) = recents_m.get_mut(&scene.recent)
+    {
+        m.params = m.params.with_detail(ready, 0);
+    }
+}
+
 /// Test support: a [`GlobeScene`] with real surface materials (and placeholders for the rest)
 /// and [`sync_exaggeration`], without the render plugins or globe data. Returns the plate,
 /// ocean and recent material handles.
@@ -898,6 +981,7 @@ pub(crate) fn add_exaggeration_test_scene(
             older: default(),
             plates: default(),
             list_flags: default(),
+            overview: default(),
         });
     let ocean = world
         .resource_mut::<Assets<OceanMaterial>>()
@@ -912,6 +996,8 @@ pub(crate) fn add_exaggeration_test_scene(
             params,
             younger: default(),
             older: default(),
+            present: default(),
+            overview: default(),
         });
     world.insert_resource(GlobeScene {
         plate: plate.clone(),
@@ -929,6 +1015,8 @@ pub(crate) fn add_exaggeration_test_scene(
         applied_age_myr: None,
         applied_debug: false,
         view: None,
+        overview: default(),
+        overview_ready: false,
     });
     (plate, ocean, recent)
 }
@@ -1260,6 +1348,19 @@ mod tests {
             vec![(0.0, 0.0), (0.03, -120.0)],
         )
         .unwrap()
+    }
+
+    #[test]
+    fn the_bridge_endpoint_reads_etopo_for_the_detail() {
+        let t = timeline();
+        // 20 Ma: the bridge frame (0.03 Ma, rotation age 0) and the 66 Ma frame.
+        let deep = globe_view(&t, 20.0).deep.expect("a deep view");
+        assert_eq!(deep.endpoints.map(|e| e.frame), [3, 4]);
+        assert_eq!(etopo_endpoints(&t, Some(&deep)), 1);
+        // 100 Ma: 66 and 540 Ma, neither present-day.
+        let deep = globe_view(&t, 100.0).deep.expect("a deep view");
+        assert_eq!(etopo_endpoints(&t, Some(&deep)), 0);
+        assert_eq!(etopo_endpoints(&t, None), 0);
     }
 
     #[test]

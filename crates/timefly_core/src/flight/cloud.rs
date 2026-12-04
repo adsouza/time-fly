@@ -4,7 +4,7 @@ use super::altitudes::*;
 use crate::globe::ELEVATION_EXAGGERATION;
 
 /// The altitude where relief reaches its close-up exaggeration.
-const GLOBE_EXAGGERATION_NEAR_KM: f64 = 2_500.0;
+const GLOBE_EXAGGERATION_NEAR_KM: f64 = CLOUD_TOP_KM;
 
 /// Hermite smoothstep: 0 at/below `e0`, 1 at/above `e1`. Also valid for `e0 > e1` (falling edge).
 pub(crate) fn smoothstep(e0: f64, e1: f64, x: f64) -> f64 {

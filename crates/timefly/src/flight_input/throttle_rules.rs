@@ -36,7 +36,7 @@ impl Default for ThrottleLimits {
 impl ThrottleLimits {
     /// The globe's limits at `altitude_km`: the floor at [`GLOBE_MIN_ALTITUDE_KM`], the ceiling
     /// at [`GLOBE_MAX_ALTITUDE_KM`], and the cruise capped at the largest whole
-    /// [`THROTTLE_STEP`] under [`globe_max_cruise_multiple`] (2.5 at the dive, 1.0 at the top).
+    /// [`THROTTLE_STEP`] under [`globe_max_cruise_multiple`] (4.0, the throttle's own limit, at the dive; 1.0 at the top).
     pub(crate) fn globe(altitude_km: f64) -> ThrottleLimits {
         let step = f64::from(THROTTLE_STEP);
         let cap = (globe_max_cruise_multiple(altitude_km) / step).floor() * step;

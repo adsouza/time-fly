@@ -123,11 +123,11 @@ pub fn chase_pose_at(
 }
 
 /// How far the globe chase's framing has gone from the dive's to the top's at `altitude_km`: 0
-/// at and below [`DIVE_ALTITUDE_KM`], 1 at [`GLOBE_MAX_ALTITUDE_KM`], smoothstep in
+/// at and below [`GLOBE_FRAMING_LOW_KM`] (down to the dive), 1 at [`GLOBE_MAX_ALTITUDE_KM`], smoothstep in
 /// `ln(altitude)` between (controller rulings, Task 4).
 fn globe_framing(altitude_km: f64) -> f64 {
     smoothstep(
-        DIVE_ALTITUDE_KM.ln(),
+        GLOBE_FRAMING_LOW_KM.ln(),
         GLOBE_MAX_ALTITUDE_KM.ln(),
         altitude_km.max(f64::MIN_POSITIVE).ln(),
     )
@@ -483,7 +483,7 @@ mod tests {
         assert!(
             (globe_look_pitch_deg(GLOBE_MAX_ALTITUDE_KM) - CHASE_GLOBE_TOP_PITCH_DEG).abs() < 1e-12
         );
-        let (lo, hi) = (DIVE_ALTITUDE_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
+        let (lo, hi) = (GLOBE_FRAMING_LOW_KM.ln(), GLOBE_MAX_ALTITUDE_KM.ln());
         let mut prev = dive;
         for i in 1..100 {
             let alt = (lo + (hi - lo) * f64::from(i) / 100.0).exp();

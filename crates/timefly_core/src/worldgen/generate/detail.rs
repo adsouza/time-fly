@@ -9,23 +9,23 @@ use crate::worldgen::noise::{fbm, hash3, ridged};
 
 /// Detail relief per metre of source spacing: the first octave's amplitude on plains (scaled
 /// down on low ground and up to full at [`PLAINS_FULL_M`]) and in mountains.
-const PLAINS_RELIEF: f64 = 0.004;
-const PLAINS_FULL_M: f64 = 500.0;
-const PLAINS_FLOOR: f64 = 0.1;
-const MOUNTAIN_RELIEF: f64 = 0.02;
+pub const PLAINS_RELIEF: f64 = 0.004;
+pub const PLAINS_FULL_M: f64 = 500.0;
+pub const PLAINS_FLOOR: f64 = 0.1;
+pub const MOUNTAIN_RELIEF: f64 = 0.02;
 /// Ridged octaves fade in between these coarse elevations, or these coarse gradients (on land).
-const MOUNTAIN_START_M: f64 = 1000.0;
-const MOUNTAIN_FULL_M: f64 = 2000.0;
-const SLOPE_START: f64 = 0.01;
-const SLOPE_FULL: f64 = 0.03;
+pub const MOUNTAIN_START_M: f64 = 1000.0;
+pub const MOUNTAIN_FULL_M: f64 = 2000.0;
+pub const SLOPE_START: f64 = 0.01;
+pub const SLOPE_FULL: f64 = 0.03;
 /// The long-run mean of [`ridged`] (0.678 over 400,000 random points on the sphere, the same for
 /// any octave count), removed so detail does not shift the coarse trend.
-const RIDGED_MEAN: f64 = 0.678;
+pub const RIDGED_MEAN: f64 = 0.678;
 const MAX_OCTAVES: u32 = 16;
 
-const PLATE_SALT: u32 = 0x9E37_79B9;
+pub const PLATE_SALT: u32 = 0x9E37_79B9;
 const ERA_SALT: u32 = 0x85EB_CA6B;
-const RIDGE_SALT: u32 = 0xC2B2_AE35;
+pub const RIDGE_SALT: u32 = 0xC2B2_AE35;
 
 /// The coastline rule (design spec §5.3): where all four corner samples are land the height
 /// stays at least +1 m; where all are sea, at most −1 m; mixed corners leave it unchanged.
@@ -66,6 +66,12 @@ pub(super) fn octaves_for(spacing_m: f64, texel_m: f64) -> u32 {
     } else {
         0
     }
+}
+
+/// The detail seed of a plate's tracked crust ([`Detail::noise_input`] for
+/// [`LatticeKey::Tracked`]), which the globe's shader reads per plate.
+pub fn tracked_seed(plate_id: crate::geodynamics::PlateId, seed: u32) -> u32 {
+    hash3([plate_id.0 as i32, 0, 0], seed ^ PLATE_SALT)
 }
 
 /// The detail generator of one region: source spacing and seeds.

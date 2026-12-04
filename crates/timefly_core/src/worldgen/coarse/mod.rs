@@ -342,7 +342,10 @@ pub fn apron_reads_present_terrain(timeline: &Timeline, age_myr: f64) -> bool {
     }
 }
 
-fn is_present_endpoint(timeline: &Timeline, frame: usize) -> bool {
+/// Whether deep endpoint `frame` is the bridge frame, which reads present-day ETOPO (the tiles
+/// or the overview) instead of its cube (ruling R5). The globe's detail reads the overview there
+/// too.
+pub fn is_present_endpoint(timeline: &Timeline, frame: usize) -> bool {
     frame == timeline.bridge_frame_index()
         && timeline.frames()[frame].source
             == (FrameSource::PaleoDem {
