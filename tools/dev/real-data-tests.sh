@@ -52,6 +52,8 @@ MANUAL=(
   "timefly region_loading indus_bench_poses"
   "timefly region_loading indus_town_low_path"
   "timefly region_loading kit_poses"
+  "timefly region_loading dense_town_poses"
+  "timefly region_loading web_settlement_budget"
   "timefly region_bench plant_tiles_after_a_hops_fast_drop"
   "timefly plant_pop_in low_path_plant_pop_in"
 )

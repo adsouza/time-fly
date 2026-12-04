@@ -321,10 +321,20 @@ fn shown(app: &mut App) -> Shown {
     Shown { buildings, boats }
 }
 
-/// Updates until every needed settlement tile is drawn and the boats are built (at most
-/// `frames`), handing the era's routes over after `routes_after` frames.
+/// How long [`settle`] keeps updating past its frames while placement tasks are still running:
+/// natively a tile's placement runs on the task pool, so on a slow, unoptimised build the
+/// frames can run out before the work does.
+const SETTLE_WALL: std::time::Duration = std::time::Duration::from_secs(90);
+
+/// Updates until every needed settlement tile is drawn and the boats are built (at least
+/// `frames` frames, and at least [`SETTLE_WALL`] of wall time, before giving up), handing the
+/// era's routes over after `routes_after` frames.
 fn settle(app: &mut App, routes_after: usize, frames: usize) -> Shown {
-    for f in 0..frames {
+    let start = std::time::Instant::now();
+    for f in 0.. {
+        if f >= frames && start.elapsed() >= SETTLE_WALL {
+            break;
+        }
         if f == routes_after
             && let Some(view) = app.world().get_resource::<PlantView>()
         {
@@ -337,7 +347,7 @@ fn settle(app: &mut App, routes_after: usize, frames: usize) -> Shown {
             return shown(app);
         }
     }
-    panic!("the world did not settle within {frames} frames");
+    panic!("the world did not settle within {frames} frames and {SETTLE_WALL:?}");
 }
 
 fn count<C: Component>(app: &mut App) -> usize {
