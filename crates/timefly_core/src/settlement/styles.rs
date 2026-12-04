@@ -14,6 +14,20 @@
 //!   Central Cattle Pattern of Bantu, Schroda and Toutswe homesteads (Huffman 2001); Valdivia,
 //!   Saladoid and Marajoara villages round a plaza; Yangshao's Banpo and Jiangzhai round a
 //!   central open space; Poverty Point's concentric ridges; Yayoi's ditched ring villages.
+//! - **Tell:** the mud-brick towns of Mesopotamia, the Levant, Anatolia and Iran, built over
+//!   their own ruins along crooked lanes round a temple or citadel (Ur, Nippur, Hattusa); the
+//!   Egyptian and Nubian towns; the Indus towns before the planned grids (Kot Diji); the Gulf,
+//!   Arabian, Ethiopian and Saharan towns; Jenne-jeno and the Sahel towns; the Persian and
+//!   Central Asian towns, the early Islamic towns and the Swahili stone towns, the Mauryan and
+//!   Gupta towns. Medinas and the Islamic town come later with their own style.
+//! - **Hippodamian:** Carthage's grid on the Byrsa slope; the Etruscan grid at Marzabotto. (The
+//!   planned Greek towns, Miletus, Priene and Olynthus, would be here too, but the chronology
+//!   has no classical Greek civilization: Greece falls to La Tène by then.)
+//! - **Castrum:** the Roman camp town, two main streets (cardo and decumanus) crossing at the
+//!   forum in square blocks (Timgad, Silchester, Aosta).
+//! - **Wards:** the walled ward (fang/li) cities, square to the compass with the palace to the
+//!   north (Erlitou's walled palace, Zhou ritual plans, Han and Tang Chang'an), with Gyeongju
+//!   and Angkor Thom laid the same way.
 
 use super::Style;
 use crate::culture::{Chronology, Regions, culture_at};
@@ -50,6 +64,71 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Yangshao", Style::Ring),
     ("Poverty Point", Style::Ring),
     ("Yayoi", Style::Ring),
+    ("Ubaid", Style::Tell),
+    ("Uruk", Style::Tell),
+    ("Sumer", Style::Tell),
+    ("Akkadians", Style::Tell),
+    ("Assyrians", Style::Tell),
+    ("Babylonians", Style::Tell),
+    ("Neo-Babylonians", Style::Tell),
+    ("Elamites", Style::Tell),
+    ("Elam", Style::Tell),
+    ("Susa", Style::Tell),
+    ("Hurrians", Style::Tell),
+    ("Mitanni", Style::Tell),
+    ("Canaanites", Style::Tell),
+    ("Israel", Style::Tell),
+    ("Phoenicians", Style::Tell),
+    ("Hattians", Style::Tell),
+    ("Hittites", Style::Tell),
+    ("Phrygians", Style::Tell),
+    ("Urartu", Style::Tell),
+    ("Old Kingdom", Style::Tell),
+    ("Middle Kingdom", Style::Tell),
+    ("New Kingdom", Style::Tell),
+    ("Kot Diji", Style::Tell),
+    ("Hakra Wares", Style::Tell),
+    ("Dilmun", Style::Tell),
+    ("Magan", Style::Tell),
+    ("Oxus civilization", Style::Tell),
+    ("Mycenaeans", Style::Tell),
+    ("Saba", Style::Tell),
+    ("Nabataeans", Style::Tell),
+    ("D'mt", Style::Tell),
+    ("Aksum", Style::Tell),
+    ("Kerma & Punt", Style::Tell),
+    ("Meroë", Style::Tell),
+    ("Djenné-Djenno", Style::Tell),
+    ("Ghana empire", Style::Tell),
+    ("Kanem empire", Style::Tell),
+    ("Garamantes", Style::Tell),
+    ("Sogdians", Style::Tell),
+    ("Kushans", Style::Tell),
+    ("Medes", Style::Tell),
+    ("Achaemenids", Style::Tell),
+    ("Parthians", Style::Tell),
+    ("Sassanids", Style::Tell),
+    ("Muslims", Style::Tell),
+    ("Swahili towns", Style::Tell),
+    ("Maurya", Style::Tell),
+    ("Gupta", Style::Tell),
+    ("Carthage", Style::Hippodamian),
+    ("Etruscans", Style::Hippodamian),
+    ("Roman kingdom", Style::Castrum),
+    ("Roman Republic", Style::Castrum),
+    ("Roman Empire", Style::Castrum),
+    ("Longshan", Style::Wards),
+    ("Erlitou", Style::Wards),
+    ("Xia", Style::Wards),
+    ("Shang", Style::Wards),
+    ("Zhou", Style::Wards),
+    ("Qin", Style::Wards),
+    ("Han", Style::Wards),
+    ("Sui", Style::Wards),
+    ("Tang", Style::Wards),
+    ("Song", Style::Wards),
+    ("Three Kingdoms of Korea", Style::Wards),
+    ("Khmer Empire", Style::Wards),
 ];
 
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).

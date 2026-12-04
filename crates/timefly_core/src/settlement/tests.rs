@@ -424,6 +424,10 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Packed),
         Just(Style::Longhouses),
         Just(Style::Ring),
+        Just(Style::Tell),
+        Just(Style::Hippodamian),
+        Just(Style::Castrum),
+        Just(Style::Wards),
     ]
 }
 
@@ -1955,6 +1959,10 @@ fn lattice_layouts_stay_within_the_max_radius() {
                 (most, Style::Packed),
                 (most, Style::Longhouses),
                 (most, Style::Ring),
+                (most, Style::Tell),
+                (most, Style::Hippodamian),
+                (most, Style::Castrum),
+                (most, Style::Wards),
             ] {
                 let site = Site {
                     setting,
@@ -2230,6 +2238,124 @@ fn cultures_pick_their_styles() {
     // Mohenjo-daro, 2260 BCE.
     assert_eq!(at(27.3, 68.1, 2260.0), Style::Grid);
     assert_eq!(style_for_culture("Harappan"), Style::Grid);
+    // Ur, 2500 BCE.
+    assert_eq!(at(30.96, 46.10, 2500.0), Style::Tell);
+    // Mycenae, 1300 BCE.
+    assert_eq!(at(37.73, 22.75, 1300.0), Style::Tell);
+    // Carthage's hinterland, 300 BCE.
+    assert_eq!(at(36.6, 10.1, 300.0), Style::Hippodamian);
+    // Rome, 100 CE.
+    assert_eq!(at(41.9, 12.5, -100.0), Style::Castrum);
+    // Chang'an, 700 CE.
+    assert_eq!(at(34.27, 108.94, -700.0), Style::Wards);
+}
+
+/// A town of a style with a landmark gives it the place of one house: the largest building,
+/// first, and a palace north of the centre.
+#[test]
+fn towns_hold_their_landmark() {
+    for (style, height) in [
+        (Style::Tell, 13.0),
+        (Style::Hippodamian, 9.0),
+        (Style::Castrum, 9.0),
+        (Style::Wards, 9.0),
+    ] {
+        for seed in 0..12 {
+            let l = layout(&Site {
+                style,
+                ..a_site(Tier::Town, seed, 200, false)
+            });
+            assert_eq!(l.buildings.len(), 200, "{style:?}");
+            let first = l.buildings[0];
+            assert_eq!(first.height_m, height, "{style:?}");
+            let area = |b: &Building| b.footprint.half[0] * b.footprint.half[1];
+            assert!(
+                l.buildings[1..].iter().all(|b| area(b) < area(&first)),
+                "{style:?} {seed}"
+            );
+            if style == Style::Wards {
+                assert!(first.footprint.centre[1] < -10.0, "{:?}", first.footprint);
+            }
+        }
+        // A village of the same style has none.
+        let l = layout(&Site {
+            style,
+            ..a_site(Tier::Town, 3, 12, false)
+        });
+        assert!(l.buildings.iter().all(|b| b.height_m < height), "{style:?}");
+    }
+}
+
+/// The planned towns keep near the cardinal directions, unstretched, whatever the ground.
+#[test]
+fn planned_towns_ignore_the_ground() {
+    let steep = Setting {
+        axis_yaw: Some(1.0),
+        stretch: 2.5,
+    };
+    for style in [Style::Hippodamian, Style::Castrum, Style::Wards] {
+        for seed in 0..20 {
+            let l = layout(&Site {
+                style,
+                setting: steep,
+                ..a_site(Tier::Town, seed, 150, false)
+            });
+            for b in &l.buildings {
+                assert!(
+                    b.footprint.yaw.abs() <= 4f64.to_radians() + 1e-12,
+                    "{style:?}: {:?}",
+                    b.footprint
+                );
+            }
+            let (lo, hi) = l
+                .buildings
+                .iter()
+                .fold(([0.0f64; 2], [0.0f64; 2]), |(lo, hi), b| {
+                    let c = b.footprint.centre;
+                    (
+                        [lo[0].min(c[0]), lo[1].min(c[1])],
+                        [hi[0].max(c[0]), hi[1].max(c[1])],
+                    )
+                });
+            let (w, d) = (hi[0] - lo[0], hi[1] - lo[1]);
+            assert!(
+                w.max(d) / w.min(d) < 1.8,
+                "{style:?} {seed}: {w:.0} by {d:.0}"
+            );
+        }
+    }
+}
+
+/// A tell town's blocks each turn their own way, within the limit, and some plots stay open.
+#[test]
+fn tell_blocks_turn_and_leave_gaps() {
+    for seed in 0..10 {
+        let site = Site {
+            style: Style::Tell,
+            ..a_site(Tier::Town, seed, 200, false)
+        };
+        let l = layout(&site);
+        let houses = &l.buildings[1..];
+        let mut yaws: Vec<f64> = houses.iter().map(|b| b.footprint.yaw).collect();
+        yaws.sort_by(f64::total_cmp);
+        yaws.dedup();
+        assert!(yaws.len() >= 4, "{seed}: {yaws:?}");
+        assert!(
+            yaws[yaws.len() - 1] - yaws[0] <= 0.24 + 1e-12,
+            "{seed}: {yaws:?}"
+        );
+        // Open plots push the town out: it reaches further than the same town without them.
+        let grid = layout(&Site {
+            style: Style::Grid,
+            ..site
+        });
+        assert!(
+            layout_radius_m(&l) >= layout_radius_m(&grid),
+            "{seed}: {} < {}",
+            layout_radius_m(&l),
+            layout_radius_m(&grid)
+        );
+    }
 }
 
 /// Longhouses: long, narrow and all turned the same way, within the shared orientation.

@@ -145,6 +145,19 @@ pub enum Style {
     /// Houses in rings round an open centre (Cucuteni–Trypillia, Bantu homesteads round the
     /// cattle pen, Amazonian and Caribbean villages, Yangshao).
     Ring,
+    /// Mud-brick houses packed along crooked lanes on a rising mound, blocks turned a little
+    /// each, the odd plot left open, a temple at the centre of a town (Mesopotamia, the Levant,
+    /// Anatolia, Egypt, Iran and the Indus before the planned towns, and the Sahel after).
+    Tell,
+    /// Streets square to the compass in long blocks round an open agora (the planned Greek
+    /// towns, Carthage, the Etruscans).
+    Hippodamian,
+    /// Square blocks square to the compass, the forum where the two main streets cross (the
+    /// Roman camp town).
+    Castrum,
+    /// Large square wards on broad streets laid square to the compass, the palace just north
+    /// of the centre (the Chinese capitals and those that followed them; walls not drawn).
+    Wards,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

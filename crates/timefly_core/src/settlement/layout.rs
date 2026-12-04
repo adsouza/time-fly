@@ -15,6 +15,12 @@
 //! - **Styles** ([`Style`]): packed terraces two houses deep (the early Near East, pueblos),
 //!   long houses all turned the same way in rows (Linear Pottery and after), and houses in
 //!   rings round an open centre ([`ring`]: Trypillia, Bantu, Amazonian, early Chinese).
+//!   Tell towns keep the grid but turn each block a little its own way and leave some plots
+//!   open, a large temple in the central block. The planned towns hold their grid near the
+//!   cardinal directions whatever the ground: long Greek blocks round an agora, square Roman
+//!   blocks round a forum, and Chinese wards on broad streets with a palace compound in the
+//!   block north of the centre. A landmark takes the place of one house, only in a town of at
+//!   least `LANDMARK_MIN_BUILDINGS` buildings.
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
 //!   joined to the hearth by paths.
 //!
@@ -108,6 +114,11 @@ const STREAM_PLOT: u32 = 11;
 const STREAM_FIELDS: u32 = 12;
 const STREAM_OUTLINE: u32 = 13;
 pub(super) const STREAM_CAMP: u32 = 14;
+const STREAM_EMPTY: u32 = 15;
+const STREAM_BLOCK: u32 = 16;
+
+/// The fewest buildings a town needs before its central block holds a landmark.
+const LANDMARK_MIN_BUILDINGS: usize = 20;
 
 /// A crescent camp's arc (degrees), open on the rest of the turn.
 const CAMP_ARC_DEG: f64 = 200.0;
@@ -152,6 +163,73 @@ struct Grid {
     /// The cross street runs in the gap between blocks, not through the middle of one
     /// (where buildings fill their plots).
     cross_in_gap: bool,
+    /// What a town puts in its central block instead of houses.
+    centre: Centre,
+    /// The most each block's buildings turn off the grid (radians), all the block's alike.
+    block_turn: f64,
+    /// The share of plots left open (yards, gardens, waste ground).
+    empty_share: f64,
+    /// Kept near the cardinal directions and unstretched, whatever the ground.
+    cardinal: bool,
+}
+
+/// What a town's central block holds.
+#[derive(Copy, Clone, PartialEq)]
+enum Centre {
+    /// Houses, like any other block.
+    Houses,
+    /// One large temple (a tell town's).
+    Temple,
+    /// An open square with a basilica along one side (a Roman forum).
+    Forum,
+    /// An open square with a stoa along one side (a Greek agora).
+    Agora,
+    /// A walled palace compound in the block north of the centre (a Chinese capital's).
+    Palace,
+}
+
+/// A town grid's defaults, before a style's changes.
+fn town_grid() -> Grid {
+    Grid {
+        plot_m: [18.0, 18.0],
+        plots_per_block: 2,
+        street_m: 6.0,
+        max_yaw: 8f64.to_radians(),
+        fixed_yaw: None,
+        fill: [0.6, 0.85],
+        fill_v: [0.6, 0.85],
+        height_m: [4.0, 7.0],
+        form: FORM_COURTYARD_HOUSE,
+        material: MATERIAL_BAKED_BRICK,
+        rows_only: false,
+        cross_in_gap: false,
+        centre: Centre::Houses,
+        block_turn: 0.0,
+        empty_share: 0.0,
+        cardinal: false,
+    }
+}
+
+/// A village grid's defaults.
+fn village_grid() -> Grid {
+    Grid {
+        plot_m: [22.0, 22.0],
+        plots_per_block: 2,
+        street_m: 3.0,
+        max_yaw: 25f64.to_radians(),
+        fixed_yaw: None,
+        fill: [0.4, 0.6],
+        fill_v: [0.4, 0.6],
+        height_m: [2.5, 4.0],
+        form: FORM_HOUSE,
+        material: MATERIAL_MUD_BRICK,
+        rows_only: true,
+        cross_in_gap: false,
+        centre: Centre::Houses,
+        block_turn: 0.0,
+        empty_share: 0.0,
+        cardinal: false,
+    }
 }
 
 fn grid_for(site: &Site) -> Grid {
@@ -159,21 +237,15 @@ fn grid_for(site: &Site) -> Grid {
     match site.style {
         Style::Packed => Grid {
             plot_m: [6.5, 6.5],
-            plots_per_block: 2,
             street_m: 2.0,
-            max_yaw: 25f64.to_radians(),
-            fixed_yaw: None,
             fill: [0.9, 1.0],
             fill_v: [0.9, 1.0],
             height_m: [2.5, 4.0],
-            form: FORM_HOUSE,
-            material: MATERIAL_MUD_BRICK,
-            rows_only: true,
             cross_in_gap: true,
+            ..village_grid()
         },
         Style::Longhouses => Grid {
             plot_m: [34.0, 12.0],
-            plots_per_block: 2,
             street_m: 4.0,
             max_yaw: 0.0,
             // North-west to south-east, as the Linear Pottery houses mostly ran.
@@ -183,37 +255,50 @@ fn grid_for(site: &Site) -> Grid {
             height_m: [5.0, 7.0],
             form: FORM_SHELTER,
             material: MATERIAL_REED,
-            rows_only: true,
             cross_in_gap: true,
+            ..village_grid()
         },
-        Style::Grid | Style::Ring if town => Grid {
-            plot_m: [18.0, 18.0],
-            plots_per_block: 2,
-            street_m: 6.0,
-            max_yaw: 8f64.to_radians(),
-            fixed_yaw: None,
-            fill: [0.6, 0.85],
-            fill_v: [0.6, 0.85],
-            height_m: [4.0, 7.0],
-            form: FORM_COURTYARD_HOUSE,
-            material: MATERIAL_BAKED_BRICK,
-            rows_only: false,
-            cross_in_gap: false,
+        // Lanes that wander block by block, yards and waste plots between, and in a town a
+        // temple at the core.
+        Style::Tell => {
+            let base = if town { town_grid() } else { village_grid() };
+            Grid {
+                fill: [0.55, 0.78],
+                fill_v: [0.55, 0.78],
+                material: MATERIAL_MUD_BRICK,
+                centre: if town { Centre::Temple } else { Centre::Houses },
+                block_turn: 0.12,
+                empty_share: 0.12,
+                ..base
+            }
+        }
+        // Long blocks of houses back to back on a near-cardinal grid round an agora.
+        Style::Hippodamian if town => Grid {
+            plot_m: [24.0, 15.0],
+            max_yaw: 4f64.to_radians(),
+            centre: Centre::Agora,
+            cardinal: true,
+            ..town_grid()
         },
-        Style::Grid | Style::Ring => Grid {
-            plot_m: [22.0, 22.0],
-            plots_per_block: 2,
-            street_m: 3.0,
-            max_yaw: 25f64.to_radians(),
-            fixed_yaw: None,
-            fill: [0.4, 0.6],
-            fill_v: [0.4, 0.6],
-            height_m: [2.5, 4.0],
-            form: FORM_HOUSE,
-            material: MATERIAL_MUD_BRICK,
-            rows_only: true,
-            cross_in_gap: false,
+        // Insulae round a forum where the two main streets cross.
+        Style::Castrum if town => Grid {
+            plot_m: [20.0, 20.0],
+            max_yaw: 3f64.to_radians(),
+            centre: Centre::Forum,
+            cardinal: true,
+            ..town_grid()
         },
+        // Walled wards of courtyard houses, square to the compass, the palace to the north.
+        Style::Wards if town => Grid {
+            street_m: 7.5,
+            max_yaw: 1f64.to_radians(),
+            height_m: [3.5, 6.0],
+            centre: Centre::Palace,
+            cardinal: true,
+            ..town_grid()
+        },
+        _ if town => town_grid(),
+        _ => village_grid(),
     }
 }
 
@@ -230,12 +315,22 @@ pub fn layout(site: &Site) -> Layout {
     let turn = 2.0 * unit(STREAM_YAW, 0) - 1.0;
     let (yaw, stretch) = match (g.fixed_yaw, site.setting.axis_yaw) {
         (Some((base, jitter)), _) => (base + turn * jitter, 1.0),
+        _ if g.cardinal => (turn * g.max_yaw, 1.0),
         (None, Some(axis)) => (axis + turn * AXIS_JITTER, site.setting.stretch.max(1.0)),
         (None, None) => (turn * g.max_yaw, site.setting.stretch.max(1.0)),
     };
+    let n = site.buildings.max(1) as usize;
+    // A town's central block (or the one north of it), if it holds something of its own.
+    let landmark = (g.centre != Centre::Houses && n >= LANDMARK_MIN_BUILDINGS).then(|| {
+        if g.centre == Centre::Palace {
+            (0i64, -1i64)
+        } else {
+            (0, 0)
+        }
+    });
+    let houses = n - usize::from(landmark.is_some());
     let (s, c) = yaw.sin_cos();
     let rot = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
-    let n = site.buildings.max(1) as usize;
     let per_block = (g.plots_per_block * g.plots_per_block) as f64;
     let [pu, pv] = g.plot_m;
     let pitch_u = pu * g.plots_per_block as f64 + g.street_m;
@@ -291,7 +386,13 @@ pub fn layout(site: &Site) -> Layout {
         a.0.total_cmp(&b.0)
             .then((a.1, a.2, a.3, a.4).cmp(&(b.1, b.2, b.3, b.4)))
     });
-    plots.truncate(n);
+    // The block a plot belongs to, as a seed key.
+    let block_key = |bi: i64, bj: i64| ((bi + 4096) as u64) << 16 | (bj + 4096) as u64;
+    plots.retain(|&(_, bj, bi, pj, pi, _)| {
+        landmark != Some((bi, bj))
+            && unit(STREAM_EMPTY, 4 * block_key(bi, bj) + (2 * pj + pi) as u64) >= g.empty_share
+    });
+    plots.truncate(houses);
     let mut out = Layout::default();
     // Streets run only as far as the plots along them, and each reaches the spine across it,
     // so the paths form one network. A plot fronts the lane (along u) at line bj + pj, and a
@@ -306,6 +407,24 @@ pub fn layout(site: &Site) -> Layout {
         let e = cross.entry(bi + pi as i64).or_insert([f64::MAX, f64::MIN]);
         *e = [e[0].min(v - half_pv), e[1].max(v + half_pv)];
     }
+    // The landmark fronts the lane on its block's south side (line bj + 1) in a palace, else
+    // the lane on its block's north side (line bj), which is the spine.
+    let landmark = landmark.map(|(bi, bj)| {
+        let (u0, v0) = (
+            bi as f64 * pitch_u - pitch_u / 2.0 + g.street_m,
+            bj as f64 * pitch_v - pitch_v / 2.0 + g.street_m,
+        );
+        let (w, d, cv, line) = match g.centre {
+            Centre::Temple => (1.7 * pu, 1.7 * pv, v0 + pv, bj),
+            Centre::Forum => (1.8 * pu, 0.8 * pv, v0 + 0.5 * pv, bj),
+            Centre::Agora => (1.9 * pu, 0.5 * pv, v0 + 0.3 * pv, bj),
+            _ => (1.8 * pu, 1.8 * pv, v0 + pv, bj + 1),
+        };
+        let cu = u0 + pu;
+        let e = lanes.entry(line).or_insert([f64::MAX, f64::MIN]);
+        *e = [e[0].min(cu - w / 2.0), e[1].max(cu + w / 2.0)];
+        (cu, cv, w, d, line)
+    });
     // The spines: the cross street at u = 0 in a village (or in the gap between blocks where
     // the plots fill their blocks), the street lines nearest the centre in a town.
     let (spine_u, spine_v) = if g.rows_only && !g.cross_in_gap {
@@ -358,7 +477,34 @@ pub fn layout(site: &Site) -> Layout {
     }
     let identical = site.city;
     let mut extent: f64 = 0.0;
-    for (k, &(_, _, _, pj, _, [u, v])) in plots.iter().enumerate() {
+    if let Some((cu, cv, w, d, line)) = landmark {
+        let (form, height) = match g.centre {
+            Centre::Temple => (FORM_HOUSE, 13.0),
+            Centre::Palace => (FORM_COURTYARD_HOUSE, 9.0),
+            _ => (FORM_HOUSE, 9.0),
+        };
+        out.buildings.push(Building {
+            footprint: OrientedRect {
+                centre: rot(cu, cv),
+                half: [w / 2.0, d / 2.0],
+                yaw,
+            },
+            height_m: height,
+            form,
+            material: g.material,
+        });
+        let (door, lane) = if line_v(line) < cv {
+            (cv - d / 2.0, line_v(line))
+        } else {
+            (cv + d / 2.0, line_v(line))
+        };
+        out.paths.push(Path {
+            points: vec![rot(cu, door), rot(cu, lane)],
+            width_m: 1.5,
+        });
+        extent = extent.max((cu.abs() + w / 2.0).max(cv.abs() + d / 2.0));
+    }
+    for (k, &(_, bj, bi, pj, _, [u, v])) in plots.iter().enumerate() {
         let k = k as u64;
         let pick = |i: u64| {
             if identical {
@@ -369,9 +515,17 @@ pub fn layout(site: &Site) -> Layout {
         };
         let side = pu * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
         let depth = pv * (g.fill_v[0] + (g.fill_v[1] - g.fill_v[0]) * pick(1));
-        // Set back against the plot's street side (its low v edge for row pj = 0, high for 1).
+        let block_yaw = if g.block_turn > 0.0 {
+            (2.0 * unit(STREAM_BLOCK, block_key(bi, bj)) - 1.0) * g.block_turn
+        } else {
+            0.0
+        };
+        // Set back against the plot's street side (its low v edge for row pj = 0, high for 1),
+        // keeping clear of the plot's edge however the block turns.
+        let (bs, bc) = block_yaw.abs().sin_cos();
+        let turned = side / 2.0 * bs + depth / 2.0 * (bc - 1.0);
         let street_side = if pj == 0 { -1.0 } else { 1.0 };
-        let cv = v + street_side * (pv - depth) / 2.0 * 0.8;
+        let cv = v + street_side * ((pv - depth) / 2.0 - turned).max(0.0) * 0.8;
         let centre = rot(u, cv);
         extent = extent.max((u.abs() + half_pu).max(v.abs() + half_pv));
         let height = g.height_m[0] + (g.height_m[1] - g.height_m[0]) * pick(2) as f32;
@@ -379,7 +533,7 @@ pub fn layout(site: &Site) -> Layout {
             footprint: OrientedRect {
                 centre,
                 half: [side / 2.0, depth / 2.0],
-                yaw,
+                yaw: yaw + block_yaw,
             },
             height_m: height,
             form: g.form,
