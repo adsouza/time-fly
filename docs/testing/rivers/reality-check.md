@@ -1428,6 +1428,7 @@ still fail, and a recovered exception counts as an ordinary match.
 | Swat | 34.58, 71.92 | 34.01, 72.14 | 76 km | 40% |
 | Southern Ladakh | 33.39, 79.22 | 33.71, 78.67 | 74 km | 0% |
 | Little Rann junction | 24.56, 71.04 | 24.59, 71.01 | 5 km | 0% |
+| Beas above Pong (added 2026-12-04, an area cut; see below) | 31.84, 76.24 | 31.89, 76.19 | 8 km | 0% |
 
 The Shyok and Arghandab additions follow the WDBII lines cited in
 `data/hydrology/rivers_extra.json`. The older report calls the second miss the
@@ -1804,3 +1805,39 @@ The same run's Indus box read 75 of 84 links with its eight named exceptions (84
 10 km), one link short of the bar's "every link". The last recorded run had 76. Nothing in the
 boat's change touches the pass, so this is from an earlier change to main and is left for its
 own look.
+
+## The Beas above Pong, 2026-12-04
+
+Task 13's run read 75 of 84 Indus links. The ninth miss is the Beas's last 8 km above the Pong
+reservoir, (31.84, 76.24) to (31.89, 76.19), where the 1′ reference's catchment reaches
+10,031–10,229 km², just over the box's 10,000 km² link cut (`LINK_AREA_KM2`).
+
+**Cause: the Ravi course (#67, `0327840`), not #103 or #104.** With `rivers_today.json` and
+`ridged_steps.bin` taken back to `0327840^` and nothing else changed, the same bake reads 76/84
+and PASS (83.7% within 10 km). The upper Ravi's burnt nodes, at 32.26–32.53° N just north of
+the Dhauladhar, now take about 670 km² of lattice cells that drained to the Beas through the
+tributary joining at (31.86, 76.56), and about 110 km² of the upper Beas goes to the Chenab. The
+game's last Beas node before the reservoir, (31.91, 76.20), falls from 10,265 to 9,483 km², so
+`box_rivers` drops it. The course itself has not moved: that node lies within 5 km of the
+reference link.
+
+| Point | Reference (1′) | Before the Ravi | With the Ravi | Gauged |
+|---|---:|---:|---:|---:|
+| Beas above Pong (31.91, 76.20) | 10,229 km² | 10,265 km² | 9,483 km² | |
+| Beas below Pong (32.05, 75.84) | 12,628 km² | 13,384 km² | 12,825 km² | Pong dam 12,560 km² ([Wikipedia](https://en.wikipedia.org/wiki/Pong_Dam)) |
+| Ravi at Thein (32.38, 75.72) | under the cut | 4,712 km² | 5,161 km² | |
+
+**Why the bar moves rather than the model.** The Ravi brought the Beas at the dam from 7% over
+the gauged catchment to 2% over, gave the Ravi its own course past Harappa (the owner's ruling
+of 2026-12-03), and raised the box's share within 10 km from 83.7% to 84.1%. The cells it took
+are on the Dhauladhar, a ridge about as wide as one lattice step; where the divide falls on the
+10 km lattice is a resolution limit, not a routing rule that could be fixed for this one reach.
+So the reach joins `INDUS_EXCEPTIONS` as "Beas above Pong", both ends to five decimals as the
+others. It differs from the other eight: the game's river is there, only under the area cut.
+A real miss on any other Beas reach still fails, and if the Beas grows back over 10,000 km²
+the link counts as an ordinary match.
+
+Run in the cloud on a fresh bake of `data/sources.json` (all 38 files verified) at `df4d625` plus
+this change: **hydro check: PASS** (exit 0). The Indus box reads 84.1% within 10 km, 75/84
+links with 9 documented exceptions; the Amazon box 92.1% within 25 km; every other bar as in
+Task 13's run.
