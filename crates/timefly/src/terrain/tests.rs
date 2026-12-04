@@ -529,15 +529,15 @@ fn leaving_frees_the_terrain() {
         app.update();
     }
     assert!(!patch_entities(&mut app).is_empty());
-    // Six field textures (heights, surfaces, ecology), the land use, two water textures and the
-    // palette.
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 10);
+    // Six field textures (heights, surfaces, ecology), the land use, two water textures, the
+    // wet bank's stand-in for the water and the palette.
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 11);
     // A replaced region (a snapshot change) swaps the eight field textures.
     let replaced = Arc::new((*grid).clone());
     enter(&mut app, &replaced);
     app.update();
     app.update();
-    assert_eq!(app.world().resource::<Assets<Image>>().len(), 10);
+    assert_eq!(app.world().resource::<Assets<Image>>().len(), 11);
     assert!(Arc::ptr_eq(
         &app.world().resource::<TerrainScene>().grid,
         &replaced
@@ -850,24 +850,47 @@ fn the_ecology_textures_bind_for_terrain_and_prepass() {
     check(&app, &marked(200.0));
 }
 
-/// Water-fit Task 5: the water is drawn only within a river's own width, and the rest of its
-/// dish (the river floors' lowering, `river_drop`) is painted as wet bank: darker and glossier,
-/// ramped in over the first metre of lowering and faded under snow. The paint itself still reads
-/// the ground's own height, so the dish keeps the colours of the land around it.
+/// Water-fit Task 5: the water is drawn only within a river's own width, and the ground beside
+/// it is painted as wet bank: darker and glossier, by the distance from the water's edge read
+/// from the river's ribbon exactly as the water rebuilds it (`field_water` over the inner water,
+/// binding 113), faded on steep ground and under snow. Never from the coarse vertices' river
+/// floors (`river_drop`): they lower every quad a river crosses, and from a few km up the wet
+/// bank followed those quads in stair-stepped dark bands (bench shots of 2026-12-04). The paint
+/// itself still reads the ground's own height, so the bank keeps the colours of the land around
+/// it.
 #[test]
-fn the_dish_beside_a_river_is_painted_as_wet_bank() {
+fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
     let src = include_str!("../../assets/shaders/terrain.wesl");
     for line in [
-        "const WET_BANK_DROP_M = vec2<f32>(0.0, 1.0);",
-        "smoothstep(WET_BANK_DROP_M.x, WET_BANK_DROP_M.y, in.river_drop) * (1.0 - painted.snow);",
+        "@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;",
+        "const WET_BANK_REACH_M = vec2<f32>(20.0, 250.0);",
+        "if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {",
+        "let w = field_water(inner_water, params.inner, xz).a;",
+        "let ribbon = w.z - abs(w.w);",
+        "let bank = 1.0 - smoothstep(WET_BANK_REACH_M.x, WET_BANK_REACH_M.y, -ribbon);",
+        "let wet_bank = wet_bank_at(params, xz)",
+        "* (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);",
         "albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;",
         "mix(pbr_input.material.perceptual_roughness, WET_BANK_ROUGHNESS, wet_bank);",
         "- in.relief + in.river_drop;",
     ] {
         assert!(src.contains(line), "terrain.wesl lacks {line:?}");
     }
+    let fragment = &src[src.find("fn fragment(").unwrap()..];
+    assert!(
+        !fragment.contains("smoothstep(WET_BANK_DROP_M"),
+        "the wet bank must not follow the coarse river floors"
+    );
     let water = include_str!("../../assets/shaders/water.wesl");
     assert!(water.contains("w.ribbon + 0.5 * bank_pixel_m < 0.0"));
+    // The stand-in is smaller than any field, so the shader paints no wet bank with it.
+    let image = material::no_water_image();
+    assert_eq!((image.width(), image.height()), (1, 1));
+    let words: &[u32] = bytemuck::cast_slice(image.data.as_deref().unwrap());
+    assert_eq!(
+        words[2] & 0xFFFF,
+        u32::from(timefly_core::worldgen::grid::RIVER_NONE[0])
+    );
 }
 
 /// The land use (M5 Task 9) binds at 112 for the fragment only, both fields side by side: the
@@ -1074,7 +1097,15 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
             s.grid.inner.river().is_empty(),
             "the rivers freed on the swap frame"
         );
-        assert_eq!(images.len(), 8, "no water set at all");
+        assert_eq!(images.len(), 9, "no water set at all (the stand-in aside)");
+        // The terrain's wet bank reads the stand-in, never the freed water.
+        let m = app
+            .world()
+            .resource::<Assets<TerrainMaterial>>()
+            .get(&s.material)
+            .unwrap();
+        assert_eq!(m.extension.inner_water, s.no_water);
+        assert!(images.get(&s.no_water).is_some());
     }
     // The next frame: the new water, still the old heights; then a frame that uploads nothing.
     for (k, left) in [(1, 2), (2, 1)] {
@@ -1088,7 +1119,16 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         assert_eq!(first_f32(&app, s.inner_water.id()), new_w);
         assert_eq!(first_f32(&app, s.inner_height.id()), old_h);
         assert_eq!(s.inner_height.id(), old[0], "swap + {k}: heights untouched");
-        assert_eq!(app.world().resource::<Assets<Image>>().len(), 10);
+        assert_eq!(app.world().resource::<Assets<Image>>().len(), 11);
+        let m = app
+            .world()
+            .resource::<Assets<TerrainMaterial>>()
+            .get(&s.material)
+            .unwrap();
+        assert_eq!(
+            m.extension.inner_water, s.no_water,
+            "swap + {k}: the old heights' stand-in"
+        );
     }
     // The fourth: the new heights, surfaces and ecology; the old ones go.
     app.update();
@@ -1107,6 +1147,10 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
     assert_eq!(m.extension.apron_surface, s.apron_surface);
     assert_eq!(m.extension.inner_ecology, s.inner_ecology);
     assert_eq!(m.extension.apron_ecology, s.apron_ecology);
+    assert_eq!(
+        m.extension.inner_water, s.inner_water,
+        "the wet bank reads the new water"
+    );
     assert_eq!(s.height_range_m, height_range_m(&s.grid));
     // The water binds the new water (it reads no heights).
     let water = world.resource::<RegionWater>();
@@ -1121,7 +1165,7 @@ fn a_replace_frees_the_old_water_before_making_the_new() {
         old[..6].iter().all(|&id| images.get(id).is_none()),
         "old fields kept"
     );
-    assert_eq!(images.len(), 10);
+    assert_eq!(images.len(), 11);
 }
 
 /// The swap frame binds no water (Task 7's stages), so the water draws nothing until the new
@@ -1340,8 +1384,8 @@ fn a_replaced_region_rebinds_the_water_textures() {
         images.get(inner).is_none() && images.get(apron).is_none(),
         "old water kept"
     );
-    // Six field textures, the land use, two water textures and the palette.
-    assert_eq!(images.len(), 10);
+    // Six field textures, the land use, two water textures, the stand-in and the palette.
+    assert_eq!(images.len(), 11);
 }
 
 #[test]
