@@ -149,10 +149,13 @@ fn tiles_fill_nearest_first_and_report_once() {
         .map(|b| b.obstacles().count())
         .sum();
     assert_eq!(ready[0].buildings as usize, buildings);
-    // Mohenjo-daro stands here, so there are buildings, each drawn twice and each a collider
-    // (a courtyard house four, one per wing round its courtyard).
+    // Mohenjo-daro stands here, so there are buildings, each a collider (a courtyard house four,
+    // one per wing round its courtyard), drawn in the tiers whose reach it is in.
     assert!(buildings > 1_000, "{buildings}");
-    assert_eq!(count::<SettlementBuilding>(&mut app), 2 * buildings);
+    app.update();
+    let (full, block) = drawn_in_tiers(&app, DVec3::new(0.0, 110.0, 0.0));
+    assert!(full > 0 && block > 0 && full + block < 2 * buildings);
+    assert_eq!(count::<SettlementBuilding>(&mut app), full + block);
     assert!(colliders > buildings, "no courtyard houses: {colliders}");
     assert_eq!(app.world().resource::<BoxObstacles>().0.len(), colliders);
     // Settled: more frames change nothing and report nothing more.
@@ -160,6 +163,85 @@ fn tiles_fill_nearest_first_and_report_once() {
         app.update();
     }
     assert_eq!(app.world().resource::<Ready>().0.len(), 1);
+}
+
+/// How many buildings of the shown tiles are within the full tier's reach and the block tier's,
+/// seen from `camera`.
+fn drawn_in_tiers(app: &App, camera: DVec3) -> (usize, usize) {
+    let (mut full, mut block) = (0, 0);
+    for (_, t) in app.world().resource::<SettlementTiles>().shown() {
+        for b in &t.layout.buildings {
+            let c = b.building.footprint.centre;
+            let d = DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32;
+            full += usize::from(d < BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0);
+            block += usize::from(
+                d > BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0 && d < BUILDING_BLOCK_RANGE_M,
+            );
+        }
+    }
+    (full, block)
+}
+
+/// M5 Task 15 (the journey bench's memory): a building has an entity in a tier only while it is
+/// in that tier's reach (plus `SLOT_KEEP_M`), so moving away despawns the near buildings' full
+/// meshes, and coming back spawns them again.
+#[test]
+fn only_buildings_in_a_tiers_reach_have_entities() {
+    use super::pools::SLOT_KEEP_M;
+    let grid = plain();
+    let mut app = app(unbounded());
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    app.update();
+    let full_reach = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
+    let check = |app: &mut App, camera: DVec3| {
+        let tiles = app.world().resource::<SettlementTiles>();
+        let (mut spawned, mut missing) = (0, 0);
+        for (_, t) in tiles.shown() {
+            for (k, b) in t.layout.buildings.iter().enumerate() {
+                let c = b.building.footprint.centre;
+                let d = DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32;
+                if let Some(e) = t.full[k] {
+                    spawned += 1;
+                    assert!(d < full_reach + SLOT_KEEP_M, "a full mesh {d} m away");
+                    assert!(app.world().get_entity(e).is_ok());
+                } else if d < full_reach {
+                    missing += 1;
+                }
+            }
+        }
+        assert_eq!(missing, 0, "buildings in the full reach without their mesh");
+        spawned
+    };
+    let near = check(&mut app, DVec3::new(0.0, 110.0, 0.0));
+    assert!(near > 0);
+    // 2 km east: none of the centre's full meshes are left.
+    look_from(&mut app, &grid, 2_000.0, 0.0);
+    for _ in 0..3 {
+        app.update();
+    }
+    check(&mut app, DVec3::new(2_000.0, 110.0, 0.0));
+    let world = app.world_mut();
+    let fulls = world
+        .query::<&SettlementBuilding>()
+        .iter(world)
+        .filter(|b| !b.block)
+        .count();
+    let tiles = app.world().resource::<SettlementTiles>();
+    let listed: usize = tiles
+        .shown()
+        .map(|(_, t)| t.full.iter().flatten().count())
+        .sum();
+    assert_eq!(
+        fulls, listed,
+        "a despawned mesh is still listed, or the reverse"
+    );
+    // Back at the centre: the same full meshes again.
+    look_from(&mut app, &grid, 0.0, 0.0);
+    for _ in 0..3 {
+        app.update();
+    }
+    assert_eq!(check(&mut app, DVec3::new(0.0, 110.0, 0.0)), near);
 }
 
 #[test]
@@ -199,7 +281,7 @@ fn the_tiers_share_their_band() {
         }
     }
     assert!(fulls > 0);
-    assert_eq!(fulls, blocks);
+    assert!(blocks > 0);
 }
 
 #[test]
@@ -217,7 +299,7 @@ fn caps_hold_and_warn_once() {
     let near_block = BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0;
     let check = |app: &mut App, camera: DVec3| {
         let tiles = app.world().resource::<SettlementTiles>();
-        let mut within: Vec<(Entity, bool)> = Vec::new();
+        let mut within: Vec<(Option<Entity>, bool)> = Vec::new();
         for (_, t) in tiles.shown() {
             for (k, b) in t.layout.buildings.iter().enumerate() {
                 let c = b.building.footprint.centre;
@@ -234,7 +316,10 @@ fn caps_hold_and_warn_once() {
             within
                 .iter()
                 .filter(|(e, b)| {
-                    *b == block && app.world().get::<Visibility>(*e) == Some(&Visibility::Inherited)
+                    *b == block
+                        && e.is_some_and(|e| {
+                            app.world().get::<Visibility>(e) == Some(&Visibility::Inherited)
+                        })
                 })
                 .count()
         };

@@ -306,9 +306,10 @@ pub struct ShownTile {
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,
     pub entity: Entity,
-    /// Each building's full and block entities, in the layout's order.
-    pub full: Vec<Entity>,
-    pub block: Vec<Entity>,
+    /// Each building's full and block entities, in the layout's order: only while drawn in that
+    /// tier (`super::pools::apply_caps`).
+    pub full: Vec<Option<Entity>>,
+    pub block: Vec<Option<Entity>>,
 }
 
 /// The streamed settlement tiles (module docs).
