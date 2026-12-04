@@ -563,6 +563,12 @@ mod tests {
         assert_eq!(mesh(FORM_SHELTER), "hide_tent");
         let tent = ar.material(MATERIAL_REED);
         assert_eq!(tent.wall, Surface::Hide);
+        // Sod and turf roofs draw as earth tinted green: as thatch they read as straw (the Mac's
+        // Point Hope render, 2026-12-04).
+        let winter = ar.material(MATERIAL_MUD_BRICK);
+        assert_eq!(winter.roof, Surface::MudPlaster);
+        let [r, g, b] = winter.roof_tint;
+        assert!(g > r && g > b, "{:?}", winter.roof_tint);
         assert!(ar.references.iter().any(|r| r.contains("McGhee")));
     }
 

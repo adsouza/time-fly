@@ -133,6 +133,19 @@ const YURT_EAVES: f32 = 0.55;
 /// A stilt house's floor and eaves (shares of its height), and its posts' side and inset
 /// (shares of the footprint's side): a floor a man's height up on four corner posts.
 const STILT_FLOOR: f32 = 0.3;
+/// A stilt house is drawn this many times its layout's height, so that its floor stands a man's
+/// height up under a steep roof: at a village house's 2.5–4 m it read as a low slab on short
+/// posts (the Mac's Ban Chiang render, 2026-12-04).
+pub const STILT_HEIGHT_SCALE: f32 = 1.8;
+
+/// How many times its layout's height mesh `mesh` (an index in [`MESHES`]) is drawn.
+pub fn height_scale(mesh: u16) -> f32 {
+    if MESHES[usize::from(mesh)] == "stilt_house" {
+        STILT_HEIGHT_SCALE
+    } else {
+        1.0
+    }
+}
 const STILT_EAVES: f32 = 0.6;
 const STILT_POST: f32 = 0.08;
 const STILT_POST_INSET: f32 = 0.04;
@@ -1213,6 +1226,21 @@ mod tests {
         let cone = n.iter().find(|v| v.y > 0.1).unwrap();
         let pitch = cone.y.acos().to_degrees();
         assert!(pitch < 45.0, "{pitch}");
+    }
+
+    /// Only the stilt house is drawn taller than its layout's height.
+    #[test]
+    fn only_the_stilt_house_stands_taller() {
+        for (i, name) in MESHES.iter().enumerate() {
+            let want = if *name == "stilt_house" {
+                STILT_HEIGHT_SCALE
+            } else {
+                1.0
+            };
+            assert_eq!(height_scale(i as u16), want, "{name}");
+        }
+        // A floor a man's height up, even at a village house's lowest.
+        const { assert!(STILT_HEIGHT_SCALE * STILT_FLOOR * 2.5 >= 1.3) };
     }
 
     /// The stilt house: its floor raised to [`STILT_FLOOR`] over four posts, nothing else

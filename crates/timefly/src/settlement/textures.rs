@@ -207,15 +207,16 @@ fn mud_plaster(u: f32, v: f32) -> Texel {
     let cells = worley(u, v, 8, 22);
     let (f1, f2) = (cells.f1, cells.f2);
     let partial = fbm(u, v, 8, 8, 2, 23);
-    // Hairline cracks, faint and in patches: darker or denser ones repeat every texture
-    // (1.2 m) and read from a street's distance as a woven mat, not plaster (Mac renders of
-    // Ur and Thebes, 2026-12-04).
+    // Hairline cracks, faint and in patches, over a gentle mottle: anything stronger repeats
+    // every texture (1.2 m) and reads from a street's distance, or on a flat roof seen from
+    // above, as a woven mat or a diamond lattice, not plaster (Mac renders of Ur and Thebes,
+    // 2026-12-04).
     let crack = (1.0 - ((f2 - f1) / 0.03).clamp(0.0, 1.0))
         * smooth(((partial - 0.5) / 0.2).clamp(0.0, 1.0));
-    let shade = (0.82 + 0.36 * mottle) * (1.0 - 0.22 * crack);
+    let shade = (0.9 + 0.2 * mottle) * (1.0 - 0.15 * crack);
     Texel {
         shade: [shade * 1.02, shade, shade * 0.97],
-        height: 0.55 + 0.3 * mottle - 0.3 * crack,
+        height: 0.55 + 0.15 * mottle - 0.15 * crack,
         rough: 0.92,
     }
 }

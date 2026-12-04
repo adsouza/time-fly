@@ -47,7 +47,7 @@ use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::kits::{KitTable, shipped_kits};
-use super::meshes::COURTYARD_SHARE;
+use super::meshes::{COURTYARD_SHARE, height_scale};
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
@@ -411,12 +411,19 @@ impl TileJob {
                         Some(top) if top > ground => (top, Some(base)),
                         _ => (base, None),
                     };
+                    let mesh = family.mesh(b.form, seat.climate);
+                    // Drawn (and collided) at its mesh's height: a house on stilts stands taller
+                    // than the layout's house.
+                    let b = Building {
+                        height_m: b.height_m * height_scale(mesh),
+                        ..b
+                    };
                     self.buildings.push(PlacedBuilding {
                         building: b,
                         ground_m,
                         seed: building_seed(&b),
                         kit: site.kit,
-                        mesh: family.mesh(b.form, seat.climate),
+                        mesh,
                         platform_base_m,
                     });
                 }
@@ -541,16 +548,20 @@ impl SettlementTiles {
         self.shown.iter()
     }
 
-    /// The reservation for plant tile `rect` (region-local): the sites of every shown tile
-    /// within [`SITE_REACH_M`] of it, or `None` while one of those tiles is not yet placed.
-    /// With no region placed (no source) nothing is reserved.
+    /// The reservation for plant tile `rect` (region-local) on `grid`: the sites of every shown
+    /// tile within [`SITE_REACH_M`] of it, or `None` while one of those tiles is not yet placed,
+    /// or while the settlements are not yet placed from `grid` itself (after a snapshot change
+    /// they wait for the new grid, and plants placed meanwhile would keep off nothing: the Fiji
+    /// render's trees stood among the houses).
     pub fn field_for(
         &self,
         rect: timefly_core::vegetation::lattice::TileRect,
+        grid: &Arc<RegionGrid>,
     ) -> Option<Option<Arc<SettlementField>>> {
-        let Some(source) = &self.source else {
-            return Some(None);
-        };
+        let source = self
+            .source
+            .as_ref()
+            .filter(|s| Arc::ptr_eq(&s.grid, grid))?;
         let lo = DVec2::from(rect.min_m) - SITE_REACH_M;
         let hi = DVec2::from(rect.min_m) + rect.size_m + SITE_REACH_M;
         let (k0, k1) = (
