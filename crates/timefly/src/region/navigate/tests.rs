@@ -2270,6 +2270,7 @@ fn snapshot_change_regenerates_around_the_carried_position() {
         hydrology: false,
         apron_uses_overview: false,
         historical_biomes: false,
+        prep_ms: Default::default(),
     });
     app.world_mut().write_message(RegionSnapshotChanged {
         from: YearsBp(0.0),
@@ -2530,6 +2531,7 @@ fn fake_job(
         hydrology: false,
         apron_uses_overview: false,
         historical_biomes: false,
+        prep_ms: Default::default(),
     });
     changed.write(RegionSnapshotChanged {
         from: active.map_or(YearsBp(0.0), |a| a.grid.spec.snapshot),
@@ -3381,6 +3383,7 @@ fn a_low_snapshot_change_keeps_the_fly_above_the_drawn_ground() {
         hydrology: false,
         apron_uses_overview: false,
         historical_biomes: false,
+        prep_ms: Default::default(),
     });
     app.world_mut().write_message(RegionSnapshotChanged {
         from: YearsBp(0.0),

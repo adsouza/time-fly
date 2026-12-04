@@ -244,6 +244,8 @@ pub struct RegionGenerated {
     pub apron_uses_overview: bool,
     /// The biome pass received historical climate grids.
     pub historical_biomes: bool,
+    /// How long the prep took in each of its stages ([`generate::PrepTimes`]).
+    pub prep_ms: generate::PrepTimes,
 }
 
 /// Domain event: the player entered a region from the globe (or from a region at the same

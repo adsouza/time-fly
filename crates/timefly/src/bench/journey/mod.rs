@@ -69,6 +69,8 @@
 //! - **Continental passes and GPU frame time** (reported only): each pass that finished during
 //!   the run ([`pass_lines`]), and the GPU frame times read on flight frames, per route
 //!   ([`gpu_frame_line`]; a reading arrives a few frames after the frame it times).
+//! - **Region generation** (reported only): each region generated during the run, with the time
+//!   its prep spent in each stage ([`generated_line`]), so a slow hold shows which stage grew.
 //!
 //! **Stopping early.** A stop is a journey. A gate decided within one ends the run as soon as it
 //! fails ([`failed_journey_gate`]): a hold or a swap frame over its native gate, a hop's memory
@@ -114,7 +116,7 @@ use crate::globe::GlobeRenderStatus;
 use crate::globe_flight::GlobeFlightState;
 use crate::hydro::HydroPassFinished;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems, World};
-use crate::region::{ActiveRegion, RegionState, RegionSystems};
+use crate::region::{ActiveRegion, RegionGenerated, RegionState, RegionSystems};
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged, key_step};
 
@@ -810,6 +812,8 @@ pub struct JourneyBench {
     gpu: Option<GpuFrameTime>,
     /// The continental passes that finished during the run, in order.
     passes: Vec<HydroPassFinished>,
+    /// The regions generated during the run, in order (their prep's stages for the summary).
+    generated: Vec<RegionGenerated>,
     holds: Vec<HoldRecord>,
     swaps: Vec<SwapRecord>,
     hops: Vec<HopRecord>,
@@ -840,6 +844,7 @@ impl JourneyBench {
             gpu_cycle: Vec::new(),
             gpu: None,
             passes: Vec::new(),
+            generated: Vec::new(),
             holds: Vec::new(),
             swaps: Vec::new(),
             hops: Vec::new(),
@@ -969,6 +974,7 @@ impl Plugin for JourneyBenchPlugin {
             .init_resource::<GlobeTime>()
             // Read whether or not the pass and the GPU timer run in this app.
             .add_message::<HydroPassFinished>()
+            .add_message::<RegionGenerated>()
             .init_resource::<GpuBenchmarkScope>()
             .add_message::<GpuFrameMeasured>()
             .add_systems(Startup, spawn_journey_banner)
@@ -977,6 +983,7 @@ impl Plugin for JourneyBenchPlugin {
                 (
                     measure_journey.after(NavigationSystems),
                     update_journey_banner.after(measure_journey),
+                    record_generated,
                 ),
             );
         add_journey_driver(app);
@@ -1092,6 +1099,23 @@ struct Controls<'w> {
     gpu_scope: ResMut<'w, GpuBenchmarkScope>,
     time: GlobeTimeWriter<'w>,
     exit: MessageWriter<'w, AppExit>,
+}
+
+/// Keeps each region generated, for the summary's prep lines.
+fn record_generated(
+    mut bench: ResMut<JourneyBench>,
+    mut generated: MessageReader<RegionGenerated>,
+) {
+    bench.generated.extend(generated.read().copied());
+}
+
+/// A region's generation line: `region generated: <ms> ms (prep stages, ms: plan 12, ...)`,
+/// to show which stage of its prep grew when a hold does.
+fn generated_line(g: &RegionGenerated) -> String {
+    format!(
+        "region generated: {} ms (prep stages, ms: {})",
+        g.millis, g.prep_ms
+    )
 }
 
 /// Records this frame (after navigation decided it) and moves the script on.
@@ -2073,6 +2097,7 @@ fn finish(
         ));
     }
     out.extend(pass_lines(&bench.passes));
+    out.extend(bench.generated.iter().map(generated_line));
     if gpu_on {
         out.push(gpu_status_line(bench.gpu.as_ref()));
     }
