@@ -282,10 +282,16 @@ pub const BENCH_REGIONS: [BenchRegion; 11] = [
 ///   The low path runs north from the centre and is about 4 km out at the weave
 ///   ([`LowPath`]), so the region is centred 3.95 km south of the village.
 /// - **Mohenjo-daro town** (2260 BCE): the same through the densest documented town in reach,
-///   Mohenjo-daro (240 ha, 7,200 buildings: the town pose for the budgets).
+///   Mohenjo-daro (240 ha, 7,200 buildings).
+/// - **Ganges town near Patna** (today, M5 Task 18): the densest town pose worldwide, the
+///   town pose for the budgets: a 237-building market town at 25.72242° N, 85.09301° E with
+///   5,080 buildings within 2 km (the Ganges plain, Dhaka, the Nile delta, Kanto, Java, the
+///   Netherlands, Sichuan, Henan and Kerala compared). The region is centred 3.95 km south of
+///   it, as Mohenjo-daro's is.
 ///
-/// Both poses come from `tests/region_loading.rs`'s `indus_bench_poses` on the real data.
-pub const LOW_FLIGHT_REGIONS: [BenchRegion; 8] = [
+/// The Indus poses come from `tests/region_loading.rs`'s `indus_bench_poses`, the Ganges one from
+/// its `dense_town_poses`, on the real data.
+pub const LOW_FLIGHT_REGIONS: [BenchRegion; 9] = [
     BenchRegion {
         name: "Boreal Finland",
         arg: RegionArg {
@@ -362,6 +368,16 @@ pub const LOW_FLIGHT_REGIONS: [BenchRegion; 8] = [
             lat_deg: 27.29365,
             lon_deg: 68.13889,
             years: 4_285.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Ganges town near Patna",
+        arg: RegionArg {
+            lat_deg: 25.68683,
+            lon_deg: 85.09301,
+            years: 0.0,
         },
         pan_from_previous: false,
         flight_gated: true,
@@ -2834,6 +2850,13 @@ mod tests {
                     true,
                     false
                 ),
+                // M5 Task 18: the densest town pose worldwide.
+                (
+                    "Ganges town near Patna",
+                    arg(25.68683, 85.09301, 0.0),
+                    true,
+                    false
+                ),
             ]
         );
         let config = RegionBenchConfig::low_flight(60, true);
@@ -2841,9 +2864,9 @@ mod tests {
         assert_eq!(bench.cycle_region(), Some(0));
         assert_eq!(bench.cycle_region_name(), "Boreal Finland");
         assert_eq!(bench.name(), "low-flight bench");
-        assert_eq!(bench.stop_count(), 8);
+        assert_eq!(bench.stop_count(), 9);
         assert!(bench.low.is_some());
-        assert_eq!(regions_line(&config), "regions: all 8 (low-flight)");
+        assert_eq!(regions_line(&config), "regions: all 9 (low-flight)");
         let single = RegionBenchConfig::low_flight_single(60, true, LOW_FLIGHT_REGIONS[2].arg);
         assert_eq!(single.path, PathKind::Low);
         assert_eq!(

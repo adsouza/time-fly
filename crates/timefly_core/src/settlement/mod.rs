@@ -46,11 +46,12 @@ use crate::worldgen::biome::BiomeClass;
 use crate::worldgen::grid::RegionGrid;
 
 pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_from_json};
-pub use field::SettlementField;
+pub use field::{SettlementField, SiteCarry};
 pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
 pub use params::*;
 pub use sites::{
-    climate_at, covered_documented, fit_to_water, layout_radius_m, setting_at, sites_in,
+    SiteScan, WaterFit, climate_at, covered_documented, fit_to_water, layout_radius_m, setting_at,
+    sites_in,
 };
 pub use styles::{style_at, style_for_culture};
 

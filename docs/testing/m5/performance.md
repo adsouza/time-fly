@@ -122,3 +122,58 @@ their frame times are display-paced and left out, and with the Mac under memory 
   tiles' load, or a continental pass that reuses its buffers) is left as a follow-up.
 - The date steps' cached blocks were not chased further: with the settlements fixed, the memory
   cycles gate passes without it.
+
+## Task 18: the densest town worldwide, and the web's placement budget
+
+Measured on 2026-12-04 in the cloud (release build, the real bake), with
+`tests/region_loading.rs`'s `dense_town_poses` and `web_settlement_budget` (both ignored; run
+with `--ignored --nocapture`).
+
+### The densest town pose
+
+At today's stop (the youngest), the 12 × 12 settlement tiles (48 km square) round ten of the
+densest plains of HYDE's 2023 grid. "Within 2 km" counts the buildings round each market town,
+the block tier's reach of the camera skimming it.
+
+| Centre | Buildings | Market towns | Slowest tile | Densest market town | Within 2 km | Within 600 m |
+|---|---|---|---|---|---|---|
+| Ganges plain, Patna (25.6, 85.1) | 217,076 | 599 | 80 ms | 25.72242, 85.09301 | **5,080** | 408 |
+| Kanto (35.9, 139.7) | 249,676 | 284 | 83 ms | 35.79566, 139.80649 | 4,736 | 493 |
+| Nile delta (30.8, 31.0) | 278,451 | 422 | 95 ms | 30.81321, 31.22005 | 4,316 | 484 |
+| Dhaka (23.7, 90.4) | 195,617 | 528 | 285 ms (the first) | 23.52481, 90.56550 | 4,219 | 447 |
+| Henan (34.7, 113.6) | 178,200 | 65 | 80 ms | 34.89980, 113.68567 | 3,851 | 498 |
+| Sichuan (30.7, 104.0) | 169,871 | 275 | 64 ms | 30.60014, 104.06983 | 3,669 | 329 |
+| Kerala (10.0, 76.3) | 115,962 | 438 | 58 ms | 10.12974, 76.20277 | 3,509 | 362 |
+| Central Java (−7.8, 110.4) | 112,653 | 79 | 35 ms | −7.94064, 110.26725 | 2,195 | 163 |
+| Netherlands (52.1, 4.9) | 95,384 | 145 | 43 ms | 51.91632, 4.57873 | 2,082 | 233 |
+
+The Ganges town near Patna is the town pose for the budgets: the low-flight bench's ninth region,
+centred 3.95 km south of it as Mohenjo-daro town's is (`LOW_FLIGHT_REGIONS`). Mohenjo-daro town
+(7,708 buildings in reach, most of them its own 7,200) stays as the densest documented city. Its
+frame time, draw calls and render scale on the M4 are the next native bench run's.
+
+### The web's placement (`WEB_SETTLEMENT_BUDGET_MS` = 1 ms)
+
+**Before:** the web placed the nearest tile whole on the main thread, whatever the budget: a tile
+of these plains took 15–40 ms (median), up to 95 ms, and the session's first 240 ms, all in one
+frame. Where the time went in a 58 ms tile: the lattice scan 10 ms, the layouts 1.6 ms, fitting
+them to the water 23.5 ms, carrying them into the region 3 ms, seating the buildings on the ground
+20 ms.
+
+**After (R36):** tiles are placed a step at a time (`TileJob`), and the tables the first tile
+paid for are worked out at startup (200 ms). Natively the tiles stay on the async pool, the same
+code run to the end. Replaying the web's loop over the 6 × 6 tiles round each pose (a step the
+cloud's shared CPU interrupted timed again on copies, keeping the least), two runs:
+
+| Pose | Buildings | Frames | Frame p95 | Worst frame | Longest step |
+|---|---|---|---|---|---|
+| Ganges town near Patna, today | 72,100 | 1,379 / 1,294 | 0.892 / 0.900 ms | 0.994 / 0.984 ms | 0.363 / 0.259 ms |
+| Mohenjo-daro, 2260 BCE | 7,708 | 200 / 202 | 0.942 / 0.930 ms | 0.953 / 0.945 ms | 2.577 / 2.476 ms (its city's plan) |
+
+- Every frame stays within 1 ms but the one that lays out Mohenjo-daro's plan (7,200 buildings),
+  2.6 ms once per region entry (R36).
+- A dense tile of today takes about 36 frames on the web (0.6 s at 60 fps), so the 12 km of tiles
+  round the fly fill over about 20 s at the Ganges pose. The nearest tiles come first.
+- The cloud's CPU is not the M4's, nor a browser's: wasm runs slower than native, the M4 faster
+  than the cloud, so these are a guide. The owner's Chrome bench (`manual-checks.md`) is the real
+  figure.
