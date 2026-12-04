@@ -395,28 +395,30 @@ through, and one standing above its mapped surface drops to it.
 
 `cd tools/bake && uv run timefly-bake lakemap --zip <ne_10m_lakes.zip> --etopo ../../data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc --out ../../data/hydrology/lake_map.bin`
 (`timefly_bake.lakemap`) reads the shapefile straight from the zip with its own small reader,
-keeps the lakes (`Lake`, `Alkaline Lake`; reservoirs are dropped, since dams are not in the
-terrain and the game spans the past), rasterises them at cell centres onto a 3′ equirectangular
-grid (7,200 × 3,600, row 0 north, islands are holes). The shipped map holds 1,059 lakes in
-54,152 cells and occupies 74,562 bytes. The shores and binary format are the same as the
-previous bake. The surface level occupies four bytes per lake.
+keeps the lakes (`Lake`, `Alkaline Lake`, and the 34 reservoirs that are natural lakes a dam
+regulates or raised, `NATURAL_LAKES`: Mjøsa, Lac Saint-Jean, Lake Il'men and others; other
+reservoirs are dropped, since dams are not in the terrain and the game spans the past),
+rasterises them at cell centres onto a 3′ equirectangular grid (7,200 × 3,600, row 0 north,
+islands are holes). The shipped map holds 1,093 lakes in 55,542 cells and occupies 77,158 bytes.
+The shores and binary format are the same as the previous bake. The surface level occupies four
+bytes per lake.
 
 `cd tools/bake && uv run timefly-bake reservoirs --zip <ne_10m_lakes.zip> --out ../../data/hydrology/reservoir_map.bin`
-(`timefly_bake.reservoirmap`, water-fit Task 8) bakes the reservoirs from the same zip into
-the same grid and format, with each reservoir's dam year (Natural Earth's `year`, CE; 0 where
-it gives none) in place of a level. It leaves out 34 reservoirs that are natural lakes a dam
+(`timefly_bake.reservoirmap`, water-fit Task 8) bakes the reservoirs from the same zip into the
+same grid and format, with each reservoir's dam year (Natural Earth's `year`, CE; 0 where it
+gives none) in place of a level. It leaves out the 34 reservoirs that are natural lakes a dam
 regulates or raised (Mjøsa, Lac Saint-Jean, Lake Il'men, Lake Zaysan and others; the list is
-`NATURAL_LAKES`), and grows each reservoir by one cell, since a drowned canyon is narrower
-than the 10 km lattice. The terrain is today's, so it holds each reservoir's flat surface and
-the gorge its dam closes; in a past era before the dam year, the pass breaches a closed basin
-that lies on the reservoir instead of filling it (Lake Powell drew 2,000 years ago). The
-shipped map holds 196 reservoirs (36 undated, taken to postdate every past era) in 21,833
-cells and occupies 33,004 bytes.
+`NATURAL_LAKES`), which the lake map holds as lakes, and grows each reservoir by one cell, since
+a drowned canyon is narrower than the 10 km lattice. The terrain is today's, so it holds each
+reservoir's flat surface and the gorge its dam closes; in a past era before the dam year, the
+pass breaches a closed basin that lies on the reservoir instead of filling it (Lake Powell drew
+2,000 years ago). The shipped map holds 196 reservoirs (36 undated, taken to postdate every past
+era) in 21,833 cells and occupies 33,004 bytes.
 
 The offline lookup `data/hydrology/hydrolakes_surfaces.csv` contains only the Natural Earth
-feature ID, HydroLAKES parent ID and elevation for 841 matched features (16,221 bytes).
+feature ID, HydroLAKES parent ID and elevation for 873 matched features (16,842 bytes).
 `lake_levels.json` overrides a lake and bays sharing its parent. For example, Whitefish Bay
-and Lake Superior both stand at 183.4 m. The 218 unmatched footprints keep their previous
+and Lake Superior both stand at 183.4 m. The 220 unmatched footprints keep their previous
 ETOPO 60″ median estimates. The HydroLAKES v1.0 Dead Sea elevation (−415 m) refers to the
 source dataset's epoch. Titicaca reads 3,815 m and Baikal uses the cited override of 455.5 m.
 
@@ -459,8 +461,8 @@ Natural Earth 1:10m physical vectors, rivers + lake centerlines, version 5.1.2, 
 centrelines outside mapped lakes and the cited additions in `rivers_extra.json`. Cited flow
 directions, connections and local ETOPO end heights determine upstream order. Ranks 0–7 use
 1 km great-circle Ramer–Douglas–Peucker simplification. Rank 8 keeps all vertices at the
-table's coordinate precision of 0.001°. The result has 1,932 courses and 105,707 points in
-1,827,535 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
+table's coordinate precision of 0.001°. The result has 1,919 courses and 105,715 points in
+1,827,265 bytes. The Shyok and Arghandab lines come from WDBII/GSHHG 2.3.6. Their provenance
 is in `rivers_extra.json` and their licence texts are in `data/hydrology/attribution/gshhg/`.
 
 The Lol junction at Nyamlel adds three short, downstream-oriented HydroRIVERS v1.0
@@ -476,6 +478,13 @@ the confluence with a larger river, by a stdlib-only script run on the owner's c
 `29780b0a75f90024f22e7e2029e5e3045f7325cda0528db65c5cc4c864b98525`, not in the repository). The
 reach IDs are in `rivers_extra.json`. The Ghaggar-Hakra is seasonal today; its course ends
 where HydroRIVERS joins it to a larger network near Suratgarh.
+
+The Little Colorado is a third (2026-12-04, one of the owner's leftover water cases): without it
+the pass filled a false terminal lake about 200 m deep in its valley near 36.2 N, 111.6 W at 2
+ka, since ETOPO 60″ cannot see the gorge it leaves by. It was traced the same way from a seed
+reach near Cameron (35.92 N, 111.45 W) to the Colorado, on the owner's copy of
+`HydroRIVERS_v10_na_shp.zip` (North America, 66,335,898 bytes, SHA-256
+`47c2e30041b1a6e07ba3c1d82f07c70f2bfdd376a263153699902cf96ea006ea`, not in the repository).
 
 Where the terrain is today's (recent eras; rivers and lakes Task 11b, owner ruling 2026-11-26),
 the continental pass burns each course into its routing: the running minimum of the era's node
@@ -560,8 +569,8 @@ weighted by land area. HYDE's files read: `popd_<year>.asc`, `cropland<year>.asc
 
 | File | Size (bytes) | Steps |
 |---|---|---|
-| `data/hydrology/ridged_steps.bin` | 198,972 | 24,868 |
-| `data/hydrology/course_floors.bin` | 117,204 | 37,561 floors |
+| `data/hydrology/ridged_steps.bin` | 198,436 | 24,801 |
+| `data/hydrology/course_floors.bin` | 117,098 | 37,525 floors |
 
 The steps a tributary may not take into a burnt course (rivers and lakes Task 11g, owner ruling
 2026-11-26): every lattice step from a node off the shipped courses into a course node, at the

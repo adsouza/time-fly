@@ -29,50 +29,13 @@ from timefly_bake.log import traced
 
 _log = logging.getLogger(__name__)
 
-RESERVOIR_CLASS = "Reservoir"
+RESERVOIR_CLASS = lakemap.RESERVOIR_CLASS
 
-# Natural Earth reservoirs that are natural lakes, regulated or raised by a dam: Natural Earth
-# names, checked against each lake's own history. They are not reservoirs for the past.
-NATURAL_LAKES = frozenset(
-    {
-        "Akkajaure",
-        "Cedar Lake",
-        "Kemijärvi",
-        "Koitere",
-        "Lac Bermen",
-        "Lac Saint-Jean",
-        "Lac Seul",
-        "Lake Abitibi",
-        "Lake Chelan",
-        "Lake Coleridge",
-        "Lake Habbaniyah",
-        "Lake Hawea",
-        "Lake Il'Men'",
-        "Lake Imandra",
-        "Lake Kovdozero",
-        "Lake Manapouri",
-        "Lake Monowai",
-        "Lake Pukaki",
-        "Lake Te Anau",
-        "Lake Waikaremoana",
-        "Lake Zaysan",
-        "Lower Arrow Lake",
-        "Mjøsa",
-        "Ondozero",
-        "Ossokmanuan Lake",
-        "Oulujärvi",
-        "Ozero Kubenskoye",
-        "Rikkavesi",
-        "Sipiwesk Lac",
-        "Southern Indian Lake",
-        "Stora Lulevatten",
-        "Umbozero Lake",
-        "Umfreville Lake",
-        "Upper Arrow Lake",
-    }
-)
+# The natural lakes among Natural Earth's reservoirs: the lake map keeps them, this map does not.
+NATURAL_LAKES = lakemap.NATURAL_LAKES
 
 
+@traced
 def dam_year(attrs: dict) -> int:
     """The feature's dam year (CE), or 0 where Natural Earth gives none."""
     try:
@@ -95,6 +58,7 @@ def reservoir_features(zip_path) -> list[tuple[dict, list[np.ndarray]]]:
     return kept
 
 
+@traced
 def grow(ids: np.ndarray) -> np.ndarray:
     """``ids`` with every empty cell beside a reservoir (in the eight directions, wrapping east
     to west) taking the highest id among its neighbours. Cells already held keep their id."""
@@ -135,6 +99,7 @@ def bake_reservoir_map(zip_path, out_path) -> dict:
     return summary
 
 
+@traced
 def main(argv=None) -> int:
     """``timefly-bake reservoirs --zip ne_10m_lakes.zip --out FILE``."""
     import argparse
