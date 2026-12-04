@@ -567,6 +567,38 @@ mod tests {
     }
 
     #[test]
+    fn modern_towns_build_brick_and_render_under_tile() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("modern");
+        assert_ne!(id, t.kits.default);
+        let mo = t.family(id);
+        let brick = mo.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (brick.wall, brick.roof),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE};
+        let mesh = |form| {
+            crate::settlement::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))]
+        };
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
+    }
+
+    /// Every family the coverage table names is built (Task 17 complete).
+    #[test]
+    fn every_coverage_family_is_built() {
+        use timefly_core::settlement::coverage::KIT_FAMILIES;
+        let t = shipped_kits();
+        for (id, _) in KIT_FAMILIES {
+            assert!(
+                t.families.iter().any(|f| f.id == *id),
+                "{id} is not in kits.json"
+            );
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

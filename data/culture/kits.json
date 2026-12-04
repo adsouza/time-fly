@@ -694,6 +694,53 @@
         "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "modern",
+      "name": "Modern towns",
+      "cultures": [],
+      "era_bce": [-1500, -2025],
+      "region": "Worldwide: market towns and towns the style rules make modern, from 1500 CE (coverage table)",
+      "climate": "every climate",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.98, 0.96, 0.92],
+          "roof_tint": [0.84, 0.8, 0.78],
+          "note": "Rendered or painted brick and concrete, under tile or sheet roofs."
+        },
+        "mud_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [1.06, 1.0, 0.96],
+          "roof_tint": [0.78, 0.76, 0.76],
+          "note": "Houses of machine-made brick under tile or slate, weathered dark."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "stone",
+          "wall_tint": [0.94, 0.92, 0.9],
+          "roof_tint": [0.86, 0.88, 0.92],
+          "note": "Sheds and garages of boards under sheet roofing, drawn as grey coursed stone."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A city block of flats round a yard, its walls rendered and windowed.",
+        "house": "A detached or terraced house under a gable roof, the door to the street and windows on every side.",
+        "shelter": "A shed, garage or workshop.",
+        "stepped": "A modern block's stepped setbacks, drawn as tiers."
+      },
+      "meshes": {
+        "house": "gabled_house"
+      },
+      "streets": "A street grid with sidewalks and plots of the same size, the continuous city fabric left to Milestone 6.",
+      "not_yet_drawn": "Glass, balconies, flat-roofed apartment towers, street furniture, cars; window glass is drawn as the kit's lattice screens.",
+      "references": [
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press.",
+        "Jackson, K. T. (1985). Crabgrass Frontier: The Suburbanization of the United States. Oxford University Press.",
+        "Muthesius, S. (1982). The English Terraced House. Yale University Press."
+      ]
     }
   ]
 }
