@@ -11,6 +11,8 @@
 pub mod climate;
 pub(crate) mod coastmask;
 pub mod compare;
+pub mod course_floor;
+pub mod course_lines;
 mod delta;
 mod floodplain;
 mod graph;

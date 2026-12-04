@@ -45,6 +45,19 @@
 //!   lower than samples j ± 1). Ties prefer the lower floor, then the right bank (negative).
 //!   Start on the chord; where no interior minimum exists, hold the previous raw offset
 //!   (2026-12-03: returning to the chord there jumped the course sideways and back).
+//! Course line (2026-12-04): a segment whose node and down node (a river node, relaxed) both
+//!   have anchors, where one of today's mapped courses runs from the first anchor to the second
+//!   ([`crate::hydrology::course_lines`]) and stays within H − COURSE_CORRIDOR_M of the great
+//!   circle between them, follows that line instead of the corridor: K = ceil(line length /
+//!   subpoint) points at equal steps along it, each moved across the line (its polyline
+//!   segment's plane) onto the interior minimum nearest the last within ±COURSE_CORRIDOR_M
+//!   (13 samples, the corridor's rule) where the floor's spacing is at most COURSE_CORRIDOR_M;
+//!   then tapered at both ends, limited and smoothed as below. K counts the line's length, and
+//!   m, B, τ and the rest follow as for any segment. Between anchors 10 km apart the corridor
+//!   (±C about the chord) could not hold a meandering valley, so the river crossed the hills
+//!   beside it: the Ohio below Portsmouth (38.67 N, 83.56 W) ran 3.7 km off its course, on
+//!   ground 80 m over its level, once the pass seated it on the valley floor
+//!   ([`crate::hydrology::course_floor`]).
 //! Wobble (a plain, 2026-11-29): a segment that may reroute (below; so neither end is on one of
 //!   today's courses) whose corridor holds no interior minimum at any sub-point takes the raw
 //!   offsets a·sin(πt)·Σ w_i sin(2π·len·t / λ_i + φ_i) / Σ w_i instead, a =
@@ -151,12 +164,13 @@ use super::detail::smoothstep;
 use super::join::JoinGrid;
 use super::lakefit::LakeFit;
 use crate::geo::RenderDir;
+use crate::hydrology::course_lines::shipped_course_lines;
 use crate::hydrology::params::{
-    BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, FINE_FLOOR_WINDOW_M,
-    INCISION_WINDOW_M, JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED, LOWLAND_SPEED_MS, MANNING_N,
-    MEANDER_AMPLITUDE_PER_WIDTH, MEANDER_FLAT_SLOPE, MEANDER_MIN_WAVELENGTH_M,
-    MEANDER_WAVELENGTH_PER_WIDTH, NODE_SEARCH_GRID, RAPID_SLOPE, RAPID_SPEED_BASE_MS,
-    RAPID_SPEED_GAIN_MS, REROUTE_CUT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
+    BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, COURSE_CORRIDOR_M,
+    FINE_FLOOR_WINDOW_M, INCISION_WINDOW_M, JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED,
+    LOWLAND_SPEED_MS, MANNING_N, MEANDER_AMPLITUDE_PER_WIDTH, MEANDER_FLAT_SLOPE,
+    MEANDER_MIN_WAVELENGTH_M, MEANDER_WAVELENGTH_PER_WIDTH, NODE_SEARCH_GRID, RAPID_SLOPE,
+    RAPID_SPEED_BASE_MS, RAPID_SPEED_GAIN_MS, REROUTE_CUT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
     VALLEY_HALF_WIDTH_PER_WIDTH, VALLEY_WALL_SLOPE, WOBBLE_AMPLITUDE_FRACTION,
     WOBBLE_WAVELENGTHS_M, WOBBLE_WEIGHTS,
 };
@@ -633,6 +647,9 @@ pub fn relaxed_centreline(
         let grid = JoinGrid::new(p0, p1, normal, subpoint_m, join_half_m(&lattice), None);
         return grid.centreline(&grid.read_all(floor_at), subpoint_m);
     }
+    if let Some(path) = course_line(hydro, n) {
+        return course_points(&path, subpoint_m, true, floor_at);
+    }
     let points = corridor_points(hydro, river, (p0, p1, normal), subpoint_m, floor_at);
     if may_reroute(hydro, n) {
         let k_max = (points.len() - 1) as u32;
@@ -689,6 +706,85 @@ fn corridor_points(
     taper(&mut raw, p0 == c0, p1 == c1);
     limit_sidesteps(&mut raw, max_sidestep_m(p0, p1, k_max));
     smoothed_points(p0, p1, normal, &raw)
+}
+
+/// The mapped course line of river node `n`'s segment (module docs, Course line): where its
+/// node and its down node, a river node, both have anchors on one of today's courses and the
+/// course runs from the one to the other ([`shipped_course_lines`]), staying within
+/// `H − COURSE_CORRIDOR_M` of the great circle between them so the gather's reach holds it.
+fn course_line(hydro: &EraHydrology, n: &RiverNode) -> Option<Vec<DVec3>> {
+    let Down::River(j) = n.down else {
+        return None;
+    };
+    let a = hydro.anchor(n.node)?;
+    let b = hydro.anchor(hydro.rivers.nodes()[j as usize].node)?;
+    let line = shipped_course_lines().between(a, b)?;
+    let stray_m = join_half_m(&hydro.lattice) - COURSE_CORRIDOR_M;
+    line.iter()
+        .all(|&p| arc_distance(p, a, b).0 <= stray_m)
+        .then_some(line)
+}
+
+/// The centreline along a course line `path` (module docs, Course line): `K + 1` points at
+/// equal steps along it, `K = ceil(length / subpoint_m)`, each moved across the line onto the
+/// interior minimum of `floor_at` nearest the last within [`COURSE_CORRIDOR_M`] where `search`,
+/// the offsets tapered at both (anchored) ends, limited and smoothed like a corridor's.
+fn course_points(
+    path: &[DVec3],
+    subpoint_m: f64,
+    search: bool,
+    floor_at: &impl Fn(RenderDir) -> f64,
+) -> Vec<DVec3> {
+    let lens: Vec<f64> = path
+        .windows(2)
+        .map(|w| angle(w[0], w[1]) * EARTH_RADIUS_M)
+        .collect();
+    let total: f64 = lens.iter().sum();
+    let k_max = sub_count(total, subpoint_m);
+    // Each step's point on the line and its plane's normal.
+    let mut base = Vec::with_capacity(k_max as usize + 1);
+    let (mut seg, mut before) = (0usize, 0.0);
+    for k in 0..=k_max {
+        let m = total * t_of(k, k_max);
+        while seg + 1 < lens.len() && before + lens[seg] < m {
+            before += lens[seg];
+            seg += 1;
+        }
+        let (a, b) = (path[seg], path[seg + 1]);
+        let p = if k == 0 {
+            path[0]
+        } else if k == k_max {
+            path[path.len() - 1]
+        } else {
+            let t = ((m - before) / lens[seg]).clamp(0.0, 1.0);
+            chord_point(a, b, t)
+        };
+        base.push((p, a.cross(b).normalize()));
+    }
+    let mut raw = vec![0.0; k_max as usize + 1];
+    if search {
+        for k in 1..k_max as usize {
+            let (c, normal) = base[k];
+            raw[k] = raw_offset(c, normal, COURSE_CORRIDOR_M, raw[k - 1], floor_at)
+                .unwrap_or(raw[k - 1]);
+        }
+    }
+    taper(&mut raw, true, true);
+    limit_sidesteps(&mut raw, MAX_SIDESTEP_PER_M * total / f64::from(k_max));
+    (0..=k_max as usize)
+        .map(|k| {
+            let (c, normal) = base[k];
+            if k == 0 || k == k_max as usize {
+                return c;
+            }
+            let s = (raw[k - 1] + 2.0 * raw[k] + raw[k + 1]) * 0.25;
+            if s == 0.0 {
+                c
+            } else {
+                offset_point(c, across(c, normal), s)
+            }
+        })
+        .collect()
 }
 
 /// Path lengths and pass beds along the global graph, memoised.
@@ -964,6 +1060,9 @@ pub struct RiverBuilder<'a> {
     /// Whether `floor_at` resolves valleys within the corridor ([`floor_resolves_corridor`]);
     /// where it does not, no segment searches its corridor (module docs, Unresolved floor).
     search_corridor: bool,
+    /// Whether `floor_at` resolves valleys across a course line's corridor: its spacing is at
+    /// most [`COURSE_CORRIDOR_M`] (module docs, Course line).
+    search_course: bool,
     /// The least half-width (m) across which the fine ground is read beside a channel, once
     /// the builder lowers its beds onto the fine ground ([`new_fine`](Self::new_fine)).
     fine_bank_m: Option<f64>,
@@ -1231,6 +1330,7 @@ impl<'a> RiverBuilder<'a> {
             subpoint_m,
             corridor,
             search_corridor: true,
+            search_course: true,
             segs,
             relaxed,
             reach: reach_segs,
@@ -1248,6 +1348,7 @@ impl<'a> RiverBuilder<'a> {
     /// passes the same spacing, so they agree.
     pub fn with_floor_spacing_m(mut self, floor_spacing_m: f64) -> Self {
         self.search_corridor = floor_resolves_corridor(&self.hydro.lattice, floor_spacing_m);
+        self.search_course = floor_spacing_m <= COURSE_CORRIDOR_M;
         self
     }
 
@@ -1418,6 +1519,18 @@ impl<'a> RiverBuilder<'a> {
             seg.k_max = (points.len() - 1) as u32;
             let extra = u32::try_from(grid.len() / JOIN_SEARCH_POINTS_PER_UNIT).unwrap_or(u32::MAX);
             (points, extra)
+        } else if let Some(path) = (k == 0 && self.segs[s].end_relaxed)
+            .then(|| {
+                let n = &self.hydro.rivers.nodes()[self.segs[s].river as usize];
+                course_line(self.hydro, n)
+            })
+            .flatten()
+        {
+            let points = course_points(&path, self.subpoint_m, self.search_course, floor_at);
+            let k_max = (points.len() - 1) as u32;
+            self.segs[s].k_max = k_max;
+            // One unit per sub-point, as the corridor takes.
+            (points, k_max.saturating_sub(1))
         } else {
             let k_max = self.segs[s].k_max;
             if k == 0 {
@@ -2356,6 +2469,46 @@ mod tests {
 
     fn north_m(d: DVec3) -> f64 {
         d.y.clamp(-1.0, 1.0).asin() * EARTH_RADIUS_M
+    }
+
+    /// The point `east_m` east and `north_m` north of the PosX face centre (on the equator).
+    fn at_m(east_m: f64, north_m: f64) -> DVec3 {
+        let (lon, lat) = (east_m / EARTH_RADIUS_M, north_m / EARTH_RADIUS_M);
+        DVec3::new(lat.cos() * lon.cos(), lat.sin(), -lat.cos() * lon.sin())
+    }
+
+    #[test]
+    fn a_course_line_is_followed_round_its_bends_and_onto_its_valley() {
+        // On a plain: the line itself, its bend kept, at equal steps.
+        let path = [at_m(0.0, 0.0), at_m(6_000.0, 0.0), at_m(9_000.0, 4_000.0)];
+        let flat = |_: RenderDir| 100.0;
+        let points = course_points(&path, 250.0, true, &flat);
+        assert_eq!(points.len(), 45, "11 km at 250 m");
+        assert_eq!((points[0], points[44]), (path[0], path[2]));
+        for &p in &points {
+            let off = arc_distance(p, path[0], path[1])
+                .0
+                .min(arc_distance(p, path[1], path[2]).0);
+            assert!(off < 0.01, "{off} m off the line");
+        }
+        assert!(points.iter().any(|&p| metres_between(p, path[1]) < 1.0));
+        // A valley 1 km left of a straight line: the course moves onto it between the
+        // anchored ends, and only where the floor resolves the corridor.
+        let path = [at_m(0.0, 0.0), at_m(10_000.0, 0.0)];
+        let valley = |d: RenderDir| (north_m(d.0) - 1_000.0).abs();
+        let points = course_points(&path, 250.0, true, &valley);
+        let k_max = points.len() - 1;
+        assert_eq!((points[0], points[k_max]), (path[0], path[1]));
+        for &p in &points[8..k_max - 8] {
+            assert!((north_m(p) - 1_000.0).abs() < 1.0, "{} m north", north_m(p));
+        }
+        assert!(
+            points
+                .windows(2)
+                .all(|w| metres_between(w[0], w[1]) < 400.0)
+        );
+        let blind = course_points(&path, 250.0, false, &valley);
+        assert!(blind.iter().all(|&p| north_m(p).abs() < 0.01));
     }
 
     fn col_along(col: u32) -> f64 {

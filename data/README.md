@@ -561,6 +561,7 @@ weighted by land area. HYDE's files read: `popd_<year>.asc`, `cropland<year>.asc
 | File | Size (bytes) | Steps |
 |---|---|---|
 | `data/hydrology/ridged_steps.bin` | 198,972 | 24,868 |
+| `data/hydrology/course_floors.bin` | 117,204 | 37,561 floors |
 
 The steps a tributary may not take into a burnt course (rivers and lakes Task 11g, owner ruling
 2026-11-26): every lattice step from a node off the shipped courses into a course node, at the
@@ -581,6 +582,22 @@ FNV-1a hash, the lattice size and the threshold; `the_shipped_ridged_steps_match
 fails when the table changes, so a course change forces a re-bake. Format and rule:
 `timefly_core::hydrology::ridged`. The pass forbids a step only where that era burnt its course
 node, in routing and in the lakes' basin rewrites.
+
+The same bake writes the **course floors** (2026-12-04, owner choice "seat mapped rivers on the
+valley floor"): for each course node, the lowest 60″ ground along its stretch of course, the
+polyline sampled every 250 m with points 500 m to either side, kept where it lies at least 2 m
+under the node's unburnt elevation (a node on land never below 0 m). The pass reads a course
+node at the lower of its overview elevation and its floor, so a valley narrower than the 10 km
+lattice no longer holds the reach above it up like a dam: the Ohio below Portsmouth stood at
+196 m over 165 m ground (30% of the region's river points above both banks at 2 ka; now 0%).
+Stamped with the course table's hash and the lattice size like the steps
+(`the_shipped_floors_match_the_course_table`); format and rule:
+`timefly_core::hydrology::course_floor`.
+
+ETOPO 2022 60″ averages a valley narrower than its cells with the bluffs beside it: the Ohio's
+floor reads about 200 m near Maysville, against a real pool near 150 m. A river seated on the
+lowest ground therefore sits 30 to 40 m below the drawn valley, and the regions carve its channel
+and walls into it.
 
 ## Performance and memory (Task 10)
 

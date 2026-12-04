@@ -25,6 +25,7 @@ use std::sync::OnceLock;
 use bevy_math::DVec3;
 use serde_json::Value;
 
+use super::course_floor::shipped_course_floors;
 use super::params::{DEPRESSION_EPS_M, TODAY_RIVER_BURN_M};
 use super::{CubeLattice, HydroGraph, MappedLake, NodeSource};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
@@ -504,6 +505,8 @@ pub fn course_beds<S: NodeSource>(
             }
         }
     }
+    // The floors, as the pass reads them for the shipped courses on their lattice.
+    let floors = Some(shipped_course_floors()).filter(|f| f.n == lattice.n);
     let mut out: Vec<CourseBed> = Vec::new();
     let mut at: HashMap<u32, usize> = HashMap::new();
     for (k, river) in rivers.iter().enumerate() {
@@ -525,7 +528,8 @@ pub fn course_beds<S: NodeSource>(
         let mut levels: Vec<(u32, f32, bool)> = Vec::new();
         for (i, &(v, _)) in nodes.iter().enumerate() {
             let near = lake_surface_near(lattice, v, &mut lake);
-            let e = course_height(routed(v, own[i].0), near, start.filter(|_| i == 0));
+            let floored = floors.map_or(own[i].0, |f| f.floored(v, own[i].0));
+            let e = course_height(routed(v, floored), near, start.filter(|_| i == 0));
             let pinned = below_sea && e >= 0.0;
             below_sea |= e < 0.0;
             levels.push((v, e, pinned));
@@ -1137,6 +1141,10 @@ impl TodayBurn {
                 let (course, start) = self.course.take().expect("a course");
                 let nodes = course.finish_with_anchors();
                 used += LEVEL_UNITS * nodes.len() as u32;
+                // The shipped courses read their nodes' floors where the lattice is theirs.
+                let floors = matches!(table, TodayTable::Shipped)
+                    .then(shipped_course_floors)
+                    .filter(|f| f.n == lattice.n);
                 let burnable = |v: u32| !is_ice(v) && source.todays_terrain(lattice.dir(v));
                 let table = &self.table;
                 let lake = |u: u32| {
@@ -1153,7 +1161,9 @@ impl TodayBurn {
                     |v| {
                         let near = lake_surface_near(lattice, v, lake);
                         let start = start.filter(|_| Some(v) == first);
-                        course_height(elevation[v as usize], near, start)
+                        let e = elevation[v as usize];
+                        let e = floors.map_or(e, |f| f.floored(v, e));
+                        course_height(e, near, start)
                     },
                     burnable,
                     |a, b| lattice.distance_m(a, b),
