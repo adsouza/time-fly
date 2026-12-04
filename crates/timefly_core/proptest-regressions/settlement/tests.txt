@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc be9db391fa4c9577602c96256a33e4076caeec35eda171d6b3da82cb48bd9f90 # shrinks to tier = Hamlet, seed = 0, n = 267, city = false, setting = Setting { axis_yaw: None, stretch: 1.0 }, style = Medieval
+cc da8d896a860881156e782d8b2255af63ec53a700b6667550335a94706e7328d7 # shrinks to tier = Hamlet, seed = 1751194469, n = 380, city = false, setting = Setting { axis_yaw: None, stretch: 1.0 }, style = Medina

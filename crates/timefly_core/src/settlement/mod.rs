@@ -29,6 +29,7 @@ pub mod field;
 pub mod layout;
 pub mod params;
 pub mod sites;
+pub mod styles;
 
 #[cfg(test)]
 mod tests;
@@ -46,6 +47,7 @@ pub use field::SettlementField;
 pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
 pub use params::*;
 pub use sites::{covered_documented, fit_to_water, layout_radius_m, setting_at, sites_in};
+pub use styles::{style_at, style_for_culture};
 
 /// A settlement's size class (D7's table).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -123,6 +125,53 @@ pub struct Site {
     pub platform_top_m: Option<f32>,
     /// How the ground round it shapes its layout.
     pub setting: Setting,
+    /// How its culture lays it out.
+    pub style: Style,
+}
+
+/// How a culture lays out its settlements (the styles the owner approved on 2026-12-03;
+/// [`styles::style_for_culture`] picks one).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Style {
+    /// Streets in a grid near the cardinal directions with blocks of four plots (towns, as the
+    /// Harappan towns were), or rows of plots along lanes (villages): the default.
+    Grid,
+    /// Flat-roofed houses wall to wall in terraces two deep, narrow lanes between (the early
+    /// farming villages of the Near East, Çatalhöyük, the pueblos).
+    Packed,
+    /// Long houses all turned the same way in loose rows along tracks (Linear Pottery, and the
+    /// timber halls of northern Europe and the Pacific Northwest after it).
+    Longhouses,
+    /// Houses in rings round an open centre (Cucuteni–Trypillia, Bantu homesteads round the
+    /// cattle pen, Amazonian and Caribbean villages, Yangshao).
+    Ring,
+    /// Mud-brick houses packed along crooked lanes on a rising mound, blocks turned a little
+    /// each, the odd plot left open, a temple at the centre of a town (Mesopotamia, the Levant,
+    /// Anatolia, Egypt, Iran and the Indus before the planned towns, and the Sahel after).
+    Tell,
+    /// Streets square to the compass in long blocks round an open agora (the planned Greek
+    /// towns, Carthage, the Etruscans).
+    Hippodamian,
+    /// Square blocks square to the compass, the forum where the two main streets cross (the
+    /// Roman camp town).
+    Castrum,
+    /// Large square wards on broad streets laid square to the compass, the palace just north
+    /// of the centre (the Chinese capitals and those that followed them; walls not drawn).
+    Wards,
+    /// House lots with yards round an open plaza, a stepped pyramid or platform mound on its
+    /// north side (Mesoamerica, the Andes, the Mississippian towns).
+    Plaza,
+    /// Medieval Europe: villages along one street or round a green, market towns of narrow
+    /// burgage plots on their streets with a market place and church off the main street.
+    Medieval,
+    /// The Islamic town: courtyard houses wall to wall on narrow, wandering lanes round the
+    /// great mosque.
+    Medina,
+    /// The colonial grid on the compass: lots with detached gabled houses set back from wide
+    /// streets, round a central square with its church or courthouse.
+    Colonial,
+    /// The modern town: dense blocks of three to six storeys wall to wall along the streets.
+    Modern,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

@@ -12,13 +12,30 @@
 //!   (give or take [`AXIS_JITTER`]) and stretches it that way. Plots are taken by that stretched
 //!   distance scaled by two slow waves round the centre, so outlines are ragged, not round, and
 //!   each street runs only as far as its plots and the spine across it.
-//! - **Camps:** shelters in a ring round a hearth, a path from each to the centre.
+//! - **Styles** ([`Style`]): packed terraces two houses deep (the early Near East, pueblos),
+//!   long houses all turned the same way in rows (Linear Pottery and after), and houses in
+//!   rings round an open centre ([`ring`]: Trypillia, Bantu, Amazonian, early Chinese).
+//!   Tell towns keep the grid but turn each block a little its own way and leave some plots
+//!   open, a large temple in the central block. The planned towns hold their grid near the
+//!   cardinal directions whatever the ground: long Greek blocks round an agora, square Roman
+//!   blocks round a forum, and Chinese wards on broad streets with a palace compound in the
+//!   block north of the centre. Plaza towns (Mesoamerica, the Andes, the Mississippian towns)
+//!   leave the central block open with a stepped pyramid or mound north of it, lower
+//!   platforms on its sides in a larger town, among house lots with yards. Medieval villages
+//!   line one street or face a green ([`medieval_village`]); medieval towns are burgage plots
+//!   on their streets round a market place and church; medinas pack courtyard houses round
+//!   the great mosque. Colonial towns lay lots with detached houses on the compass round a
+//!   square with its church or courthouse; modern towns pack blocks of several storeys wall
+//!   to wall along wide streets. A landmark takes the place of one house, only in a town of at
+//!   least `LANDMARK_MIN_BUILDINGS` buildings.
+//! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
+//!   joined to the hearth by paths.
 //!
 //! Each plot holds at most one building, smaller than the plot, so footprints never overlap;
 //! every street reaches a spine that crosses all the others, so the paths form one network.
 
 use super::sites::seed_unit_at;
-use super::{Site, Tier};
+use super::{Site, Style, Tier};
 
 /// A building form (Task 12's kit forms).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -30,6 +47,9 @@ pub struct MaterialId(pub u16);
 pub const FORM_COURTYARD_HOUSE: FormId = FormId(0);
 pub const FORM_HOUSE: FormId = FormId(1);
 pub const FORM_SHELTER: FormId = FormId(2);
+/// A solid platform in shrinking tiers, flat on top: a ziggurat, a temple platform, a stepped
+/// pyramid or a platform mound.
+pub const FORM_STEPPED: FormId = FormId(3);
 pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
 pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
 pub const MATERIAL_REED: MaterialId = MaterialId(2);
@@ -103,6 +123,47 @@ const STREAM_YAW: u32 = 10;
 const STREAM_PLOT: u32 = 11;
 const STREAM_FIELDS: u32 = 12;
 const STREAM_OUTLINE: u32 = 13;
+pub(super) const STREAM_CAMP: u32 = 14;
+const STREAM_EMPTY: u32 = 15;
+const STREAM_BLOCK: u32 = 16;
+
+/// A plaza's pyramid's height (m), in a village and in a town, and the side platforms' height.
+const PLAZA_PYRAMID_M: [f32; 2] = [6.0, 20.0];
+const PLAZA_SIDE_M: f32 = 7.0;
+/// A medieval cottage's frontage and depth (m, each ±15% by the seed) and its ridge height.
+const COTTAGE_M: [f64; 2] = [8.0, 11.0];
+const COTTAGE_HEIGHT_M: [f32; 2] = [5.0, 7.0];
+/// A medieval village's frontage per house along its street or lane, the street's width, and
+/// the houses' setback from it (m).
+const VILLAGE_FRONTAGE_M: f64 = 14.0;
+const VILLAGE_STREET_M: f64 = 4.0;
+const VILLAGE_SETBACK_M: f64 = 3.0;
+/// The most houses a street village has (more take a green).
+const STREET_VILLAGE_MAX: usize = 30;
+/// A green's length to width, and its least half-length (m).
+const GREEN_RATIO: f64 = 2.5;
+const GREEN_MIN_M: f64 = 40.0;
+/// A market town's church: length, width and ridge height (m).
+const MARKET_CHURCH_M: [f64; 3] = [30.0, 12.0, 16.0];
+/// The fewest buildings a site needs before platforms close its plaza's sides.
+const PLAZA_SIDES_MIN_BUILDINGS: usize = 80;
+/// The fewest buildings a town needs before its central block holds a landmark.
+const LANDMARK_MIN_BUILDINGS: usize = 20;
+
+/// A crescent camp's arc (degrees), open on the rest of the turn.
+const CAMP_ARC_DEG: f64 = 200.0;
+/// The least spacing (m) between neighbouring shelters in a crescent or cluster camp.
+const CAMP_SPACING_M: f64 = 8.0;
+
+/// A ring village's houses (m, before a ±10 % jitter): length across the ring and width along
+/// it.
+const RING_HOUSE_M: [f64; 2] = [11.0, 7.0];
+/// The gap (m) between neighbouring houses' inner ends, and between rings.
+const RING_GAP_M: f64 = 3.0;
+const RING_LANE_M: f64 = 3.0;
+/// The open centre's radius (m) before it grows with the root of the house count.
+const RING_CENTRE_M: f64 = 18.0;
+const RING_HEIGHT_M: [f32; 2] = [3.5, 5.5];
 
 /// The most a lined-up site turns off its setting's axis (radians).
 const AXIS_JITTER: f64 = 0.1;
@@ -111,46 +172,430 @@ const LOBE_DEPTH: f64 = 0.12;
 
 /// How a tier lays out its plots.
 struct Grid {
-    /// Plot side (m).
-    plot_m: f64,
+    /// Plot sides (m): along the lanes (u) and across them (v).
+    plot_m: [f64; 2],
     /// Streets every this many plots (2: every plot on a street).
     plots_per_block: usize,
     street_m: f64,
     /// Largest turn from the cardinal directions (radians).
     max_yaw: f64,
-    /// Building size as a share of the plot: `[lo, hi]`.
+    /// A turn every site of the style shares, give or take its second value (radians),
+    /// ignoring the setting.
+    fixed_yaw: Option<(f64, f64)>,
+    /// Building size as a share of the plot, along u and across: `[lo, hi]`.
     fill: [f64; 2],
+    fill_v: [f64; 2],
     height_m: [f32; 2],
     form: FormId,
     material: MaterialId,
     /// Lanes along one axis only (villages).
     rows_only: bool,
+    /// The cross street runs in the gap between blocks, not through the middle of one
+    /// (where buildings fill their plots).
+    cross_in_gap: bool,
+    /// What a town puts in its central block instead of houses.
+    centre: Centre,
+    /// The most each block's buildings turn off the grid (radians), all the block's alike.
+    block_turn: f64,
+    /// The share of plots left open (yards, gardens, waste ground).
+    empty_share: f64,
+    /// Kept near the cardinal directions and unstretched, whatever the ground.
+    cardinal: bool,
+}
+
+/// What a town's central block holds.
+#[derive(Copy, Clone, PartialEq)]
+enum Centre {
+    /// Houses, like any other block.
+    Houses,
+    /// One large temple (a tell town's).
+    Temple,
+    /// An open square with a basilica along one side (a Roman forum).
+    Forum,
+    /// An open square with a stoa along one side (a Greek agora).
+    Agora,
+    /// A walled palace compound in the block north of the centre (a Chinese capital's).
+    Palace,
+    /// An open plaza in the central block, a stepped pyramid or platform mound facing it from
+    /// the north, and in a larger town lower platforms on its east and west (Mesoamerica, the
+    /// Andes, the Mississippian towns).
+    Plaza,
+    /// A market place opening off the main street, the church at its head (a medieval
+    /// market town's).
+    Market,
+    /// The congregational mosque round its courtyard in the central block (a medina's).
+    Mosque,
+    /// An open square in the central block, the church or courthouse in its middle (a
+    /// colonial town's).
+    Square,
+}
+
+/// A town grid's defaults, before a style's changes.
+fn town_grid() -> Grid {
+    Grid {
+        plot_m: [18.0, 18.0],
+        plots_per_block: 2,
+        street_m: 6.0,
+        max_yaw: 8f64.to_radians(),
+        fixed_yaw: None,
+        fill: [0.6, 0.85],
+        fill_v: [0.6, 0.85],
+        height_m: [4.0, 7.0],
+        form: FORM_COURTYARD_HOUSE,
+        material: MATERIAL_BAKED_BRICK,
+        rows_only: false,
+        cross_in_gap: false,
+        centre: Centre::Houses,
+        block_turn: 0.0,
+        empty_share: 0.0,
+        cardinal: false,
+    }
+}
+
+/// A village grid's defaults.
+fn village_grid() -> Grid {
+    Grid {
+        plot_m: [22.0, 22.0],
+        plots_per_block: 2,
+        street_m: 3.0,
+        max_yaw: 25f64.to_radians(),
+        fixed_yaw: None,
+        fill: [0.4, 0.6],
+        fill_v: [0.4, 0.6],
+        height_m: [2.5, 4.0],
+        form: FORM_HOUSE,
+        material: MATERIAL_MUD_BRICK,
+        rows_only: true,
+        cross_in_gap: false,
+        centre: Centre::Houses,
+        block_turn: 0.0,
+        empty_share: 0.0,
+        cardinal: false,
+    }
 }
 
 fn grid_for(site: &Site) -> Grid {
-    match site.tier {
-        Tier::Town | Tier::MarketTown => Grid {
-            plot_m: 18.0,
-            plots_per_block: 2,
-            street_m: 6.0,
-            max_yaw: 8f64.to_radians(),
-            fill: [0.6, 0.85],
-            height_m: [4.0, 7.0],
-            form: FORM_COURTYARD_HOUSE,
-            material: MATERIAL_BAKED_BRICK,
-            rows_only: false,
-        },
-        Tier::Village | Tier::Hamlet | Tier::Camp => Grid {
-            plot_m: 22.0,
-            plots_per_block: 2,
-            street_m: 3.0,
-            max_yaw: 25f64.to_radians(),
-            fill: [0.4, 0.6],
+    let town = matches!(site.tier, Tier::Town | Tier::MarketTown);
+    match site.style {
+        Style::Packed => Grid {
+            plot_m: [6.5, 6.5],
+            street_m: 2.0,
+            fill: [0.9, 1.0],
+            fill_v: [0.9, 1.0],
             height_m: [2.5, 4.0],
-            form: FORM_HOUSE,
+            cross_in_gap: true,
+            ..village_grid()
+        },
+        Style::Longhouses => Grid {
+            plot_m: [34.0, 12.0],
+            street_m: 4.0,
+            max_yaw: 0.0,
+            // North-west to south-east, as the Linear Pottery houses mostly ran.
+            fixed_yaw: Some((0.75 * std::f64::consts::PI, 0.3)),
+            fill: [0.5, 0.85],
+            fill_v: [0.42, 0.5],
+            height_m: [5.0, 7.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_REED,
+            cross_in_gap: true,
+            ..village_grid()
+        },
+        // Lanes that wander block by block, yards and waste plots between, and in a town a
+        // temple at the core.
+        Style::Tell => {
+            let base = if town { town_grid() } else { village_grid() };
+            Grid {
+                fill: [0.55, 0.78],
+                fill_v: [0.55, 0.78],
+                material: MATERIAL_MUD_BRICK,
+                centre: if town { Centre::Temple } else { Centre::Houses },
+                block_turn: 0.12,
+                empty_share: 0.12,
+                ..base
+            }
+        }
+        // Long blocks of houses back to back on a near-cardinal grid round an agora.
+        Style::Hippodamian if town => Grid {
+            plot_m: [24.0, 15.0],
+            max_yaw: 4f64.to_radians(),
+            centre: Centre::Agora,
+            cardinal: true,
+            ..town_grid()
+        },
+        // Insulae round a forum where the two main streets cross.
+        Style::Castrum if town => Grid {
+            plot_m: [20.0, 20.0],
+            max_yaw: 3f64.to_radians(),
+            centre: Centre::Forum,
+            cardinal: true,
+            ..town_grid()
+        },
+        // Walled wards of courtyard houses, square to the compass, the palace to the north.
+        Style::Wards if town => Grid {
+            street_m: 7.5,
+            max_yaw: 1f64.to_radians(),
+            height_m: [3.5, 6.0],
+            centre: Centre::Palace,
+            cardinal: true,
+            ..town_grid()
+        },
+        // House lots with yards round a plaza and its pyramid or mound, loosely aligned.
+        Style::Plaza => {
+            let base = if town {
+                Grid {
+                    street_m: 4.0,
+                    ..town_grid()
+                }
+            } else {
+                village_grid()
+            };
+            Grid {
+                fill: [0.35, 0.55],
+                fill_v: [0.35, 0.55],
+                height_m: [3.0, 5.0],
+                form: FORM_HOUSE,
+                material: MATERIAL_MUD_BRICK,
+                centre: Centre::Plaza,
+                block_turn: 0.1,
+                empty_share: 0.12,
+                ..base
+            }
+        }
+        // Burgage plots: narrow frontages on the streets, the houses wall to wall along them,
+        // long yards behind; a market place off the main street with the church.
+        Style::Medieval if town => Grid {
+            plot_m: [9.0, 34.0],
+            street_m: 6.0,
+            max_yaw: 25f64.to_radians(),
+            fill: [0.82, 0.96],
+            fill_v: [0.3, 0.42],
+            height_m: [6.0, 9.0],
+            form: FORM_SHELTER,
             material: MATERIAL_MUD_BRICK,
             rows_only: true,
+            cross_in_gap: true,
+            centre: Centre::Market,
+            ..town_grid()
         },
+        // Courtyard houses wall to wall on narrow lanes that wander block by block, the great
+        // mosque at the centre.
+        Style::Medina => {
+            let base = Grid {
+                plot_m: [13.0, 13.0],
+                street_m: 2.5,
+                fill: [0.9, 1.0],
+                fill_v: [0.9, 1.0],
+                material: MATERIAL_MUD_BRICK,
+                cross_in_gap: true,
+                block_turn: 0.12,
+                empty_share: 0.03,
+                ..village_grid()
+            };
+            if town {
+                Grid {
+                    form: FORM_COURTYARD_HOUSE,
+                    height_m: [4.0, 7.0],
+                    centre: Centre::Mosque,
+                    rows_only: false,
+                    ..base
+                }
+            } else {
+                base
+            }
+        }
+        // Lots with detached gabled houses set back from wide streets, on the compass, round
+        // a square with its church or courthouse.
+        Style::Colonial => Grid {
+            plot_m: [12.0, 26.0],
+            street_m: 8.0,
+            max_yaw: 2f64.to_radians(),
+            fill: [0.55, 0.75],
+            fill_v: [0.3, 0.42],
+            height_m: [6.0, 8.5],
+            form: FORM_SHELTER,
+            material: MATERIAL_MUD_BRICK,
+            rows_only: false,
+            centre: Centre::Square,
+            cardinal: true,
+            ..village_grid()
+        },
+        // Dense blocks wall to wall along the streets, several storeys, flat roofs.
+        Style::Modern if town => Grid {
+            plot_m: [10.0, 20.0],
+            street_m: 12.0,
+            max_yaw: 10f64.to_radians(),
+            fill: [0.96, 1.0],
+            fill_v: [0.6, 0.8],
+            height_m: [10.0, 20.0],
+            form: FORM_HOUSE,
+            material: MATERIAL_BAKED_BRICK,
+            ..town_grid()
+        },
+        _ if town => town_grid(),
+        _ => village_grid(),
+    }
+}
+
+/// A building of a town's own in place of a block's houses: its centre and size in grid axes
+/// (metres), the lane line its door fronts, its form and height.
+struct Landmark {
+    u: f64,
+    v: f64,
+    w: f64,
+    d: f64,
+    line: i64,
+    form: FormId,
+    height_m: f32,
+}
+
+/// The landmarks of a grid site of `n` buildings with block pitches `pitch`, and the blocks
+/// that hold no houses (theirs, and a plaza's). None below [`LANDMARK_MIN_BUILDINGS`].
+fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>, Vec<(i64, i64)>) {
+    if g.centre == Centre::Houses || n < LANDMARK_MIN_BUILDINGS {
+        return (Vec::new(), Vec::new());
+    }
+    let [pu, pv] = g.plot_m;
+    let k = g.plots_per_block as f64;
+    // Block (bi, bj)'s centre; its lane lines are bj (low v side) and bj + 1 (high v side).
+    let centre = |bi: i64, bj: i64| {
+        [
+            bi as f64 * pitch[0] - pitch[0] / 2.0 + g.street_m + k * pu / 2.0,
+            bj as f64 * pitch[1] - pitch[1] / 2.0 + g.street_m + k * pv / 2.0,
+        ]
+    };
+    let block_v0 = |bj: i64| bj as f64 * pitch[1] - pitch[1] / 2.0 + g.street_m;
+    let town = matches!(tier, Tier::Town | Tier::MarketTown);
+    let at = |bi: i64, bj: i64, w: f64, d: f64, v: f64, line: i64, form, height_m| Landmark {
+        u: centre(bi, bj)[0],
+        v,
+        w,
+        d,
+        line,
+        form,
+        height_m,
+    };
+    let [_, c0] = centre(0, 0);
+    let [_, cn] = centre(0, -1);
+    match g.centre {
+        Centre::Houses => unreachable!(),
+        // The temple fills the central block, its door on the lane to the north (the spine).
+        Centre::Temple => (
+            vec![at(0, 0, 1.7 * pu, 1.7 * pv, c0, 0, FORM_STEPPED, 13.0)],
+            vec![(0, 0)],
+        ),
+        // The basilica along the forum's north side, the square open south of it.
+        Centre::Forum => (
+            vec![at(
+                0,
+                0,
+                1.8 * pu,
+                0.8 * pv,
+                block_v0(0) + 0.5 * pv,
+                0,
+                FORM_HOUSE,
+                9.0,
+            )],
+            vec![(0, 0)],
+        ),
+        // The stoa along the agora's north side.
+        Centre::Agora => (
+            vec![at(
+                0,
+                0,
+                1.9 * pu,
+                0.5 * pv,
+                block_v0(0) + 0.3 * pv,
+                0,
+                FORM_HOUSE,
+                9.0,
+            )],
+            vec![(0, 0)],
+        ),
+        // The palace compound north of the centre, its gate on the spine to the south.
+        Centre::Palace => (
+            vec![at(
+                0,
+                -1,
+                1.8 * pu,
+                1.8 * pv,
+                cn,
+                0,
+                FORM_COURTYARD_HOUSE,
+                9.0,
+            )],
+            vec![(0, -1)],
+        ),
+        // The pyramid north of the open plaza, facing it across the spine; in a larger town
+        // lower platforms close the plaza's east and west sides.
+        Centre::Plaza => {
+            let height = if town {
+                PLAZA_PYRAMID_M[1]
+            } else {
+                PLAZA_PYRAMID_M[0]
+            };
+            let mut marks = vec![at(0, -1, 1.7 * pu, 1.7 * pv, cn, 0, FORM_STEPPED, height)];
+            let mut open = vec![(0, -1), (0, 0)];
+            if n >= PLAZA_SIDES_MIN_BUILDINGS {
+                for bi in [-1, 1] {
+                    marks.push(at(
+                        bi,
+                        0,
+                        1.2 * pu,
+                        1.2 * pv,
+                        c0,
+                        0,
+                        FORM_STEPPED,
+                        PLAZA_SIDE_M,
+                    ));
+                    open.push((bi, 0));
+                }
+            }
+            (marks, open)
+        }
+        // The church along the head of the market place, its door on the main street; the
+        // market opens off the street across three blocks.
+        Centre::Market => {
+            let u = centre(0, 0)[0] + pitch[0] / 2.0;
+            let v = block_v0(0) + MARKET_CHURCH_M[1] / 2.0 + 2.0;
+            (
+                vec![Landmark {
+                    u,
+                    v,
+                    w: MARKET_CHURCH_M[0],
+                    d: MARKET_CHURCH_M[1],
+                    line: 0,
+                    form: FORM_SHELTER,
+                    height_m: MARKET_CHURCH_M[2] as f32,
+                }],
+                vec![(-1, 0), (0, 0), (1, 0)],
+            )
+        }
+        Centre::Square => (
+            vec![at(
+                0,
+                0,
+                k * pu * 0.7,
+                k * pv * 0.35,
+                c0,
+                0,
+                FORM_HOUSE,
+                12.0,
+            )],
+            vec![(0, 0)],
+        ),
+        Centre::Mosque => (
+            vec![at(
+                0,
+                0,
+                1.85 * pu,
+                1.85 * pv,
+                c0,
+                0,
+                FORM_COURTYARD_HOUSE,
+                9.0,
+            )],
+            vec![(0, 0)],
+        ),
     }
 }
 
@@ -159,26 +604,42 @@ pub fn layout(site: &Site) -> Layout {
     if site.tier == Tier::Camp {
         return camp(site);
     }
+    if site.style == Style::Ring {
+        return ring(site);
+    }
+    if site.style == Style::Medieval && !matches!(site.tier, Tier::Town | Tier::MarketTown) {
+        return medieval_village(site);
+    }
     let g = grid_for(site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
     let turn = 2.0 * unit(STREAM_YAW, 0) - 1.0;
-    let yaw = match site.setting.axis_yaw {
-        Some(axis) => axis + turn * AXIS_JITTER,
-        None => turn * g.max_yaw,
+    let (yaw, stretch) = match (g.fixed_yaw, site.setting.axis_yaw) {
+        (Some((base, jitter)), _) => (base + turn * jitter, 1.0),
+        _ if g.cardinal => (turn * g.max_yaw, 1.0),
+        (None, Some(axis)) => (axis + turn * AXIS_JITTER, site.setting.stretch.max(1.0)),
+        (None, None) => (turn * g.max_yaw, site.setting.stretch.max(1.0)),
     };
-    let stretch = site.setting.stretch.max(1.0);
+    let n = site.buildings.max(1) as usize;
     let (s, c) = yaw.sin_cos();
     let rot = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
-    let n = site.buildings.max(1) as usize;
     let per_block = (g.plots_per_block * g.plots_per_block) as f64;
-    // A rectangle of blocks, `stretch` times longer along u than v, with room to spare for the
-    // ragged outline below.
+    let [pu, pv] = g.plot_m;
+    let pitch_u = pu * g.plots_per_block as f64 + g.street_m;
+    let pitch_v = pv * g.plots_per_block as f64 + g.street_m;
+    let (landmarks, open_blocks) = landmarks(&g, site.tier, n, [pitch_u, pitch_v]);
+    let houses = n - landmarks.len();
+    // A rectangle of blocks, `stretch` times longer along u than v (in metres), with room to
+    // spare for the ragged outline below.
     let need = n as f64 / per_block;
     let span = |share: f64| ((need * share).sqrt().ceil() as i64 + 2) | 1;
-    let (half_u, half_v) = (span(stretch) / 2, span(1.0 / stretch) / 2);
-    let pitch = g.plot_m * g.plots_per_block as f64 + g.street_m;
-    // The block lines (streets) at index k lie at k * pitch - pitch / 2 + street / 2.
-    let line = |k: i64| k as f64 * pitch - pitch / 2.0 + g.street_m / 2.0;
+    let (half_u, half_v) = (
+        span(stretch * pitch_v / pitch_u) / 2,
+        span(pitch_u / pitch_v / stretch) / 2,
+    );
+    // The block lines (streets) at index k lie at k * pitch - pitch / 2 + street / 2: lanes
+    // (along u) at v = line_v(k), cross streets (along v) at u = line_u(k).
+    let line_u = |k: i64| k as f64 * pitch_u - pitch_u / 2.0 + g.street_m / 2.0;
+    let line_v = |k: i64| k as f64 * pitch_v - pitch_v / 2.0 + g.street_m / 2.0;
     // The outline: plots are taken by an elliptical distance (stretched along u) scaled by a
     // few slow waves round the centre, so no two sites share a round or square edge.
     let lobes: [(f64, f64, f64); 2] = [2.0, 3.0].map(|m| {
@@ -206,9 +667,9 @@ pub fn layout(site: &Site) -> Layout {
                 for pi in 0..g.plots_per_block {
                     // Plot centre in grid axes: the block's street on its low sides.
                     let u =
-                        bi as f64 * pitch - pitch / 2.0 + g.street_m + (pi as f64 + 0.5) * g.plot_m;
+                        bi as f64 * pitch_u - pitch_u / 2.0 + g.street_m + (pi as f64 + 0.5) * pu;
                     let v =
-                        bj as f64 * pitch - pitch / 2.0 + g.street_m + (pj as f64 + 0.5) * g.plot_m;
+                        bj as f64 * pitch_v - pitch_v / 2.0 + g.street_m + (pj as f64 + 0.5) * pv;
                     plots.push((key(u, v), bj, bi, pj, pi, [u, v]));
                 }
             }
@@ -218,34 +679,44 @@ pub fn layout(site: &Site) -> Layout {
         a.0.total_cmp(&b.0)
             .then((a.1, a.2, a.3, a.4).cmp(&(b.1, b.2, b.3, b.4)))
     });
-    plots.truncate(n);
+    // The block a plot belongs to, as a seed key.
+    let block_key = |bi: i64, bj: i64| ((bi + 4096) as u64) << 16 | (bj + 4096) as u64;
+    plots.retain(|&(_, bj, bi, pj, pi, _)| {
+        !open_blocks.contains(&(bi, bj))
+            && unit(STREAM_EMPTY, 4 * block_key(bi, bj) + (2 * pj + pi) as u64) >= g.empty_share
+    });
+    plots.truncate(houses);
     let mut out = Layout::default();
     // Streets run only as far as the plots along them, and each reaches the spine across it,
     // so the paths form one network. A plot fronts the lane (along u) at line bj + pj, and a
     // town's plot the street (along v) at line bi + pi.
     let reach = |lo: f64, hi: f64, spine: f64| [lo.min(spine), hi.max(spine)];
-    let half_plot = g.plot_m / 2.0;
+    let (half_pu, half_pv) = (pu / 2.0, pv / 2.0);
     let mut lanes: std::collections::BTreeMap<i64, [f64; 2]> = Default::default();
     let mut cross: std::collections::BTreeMap<i64, [f64; 2]> = Default::default();
     for &(_, bj, bi, pj, pi, [u, v]) in &plots {
         let e = lanes.entry(bj + pj as i64).or_insert([f64::MAX, f64::MIN]);
-        *e = [e[0].min(u - half_plot), e[1].max(u + half_plot)];
+        *e = [e[0].min(u - half_pu), e[1].max(u + half_pu)];
         let e = cross.entry(bi + pi as i64).or_insert([f64::MAX, f64::MIN]);
-        *e = [e[0].min(v - half_plot), e[1].max(v + half_plot)];
+        *e = [e[0].min(v - half_pv), e[1].max(v + half_pv)];
     }
-    // The spines: the cross street at u = 0 in a village, the street lines nearest the centre
-    // in a town.
-    let (spine_u, spine_v) = if g.rows_only {
-        (0.0, line(0))
+    for m in &landmarks {
+        let e = lanes.entry(m.line).or_insert([f64::MAX, f64::MIN]);
+        *e = [e[0].min(m.u - m.w / 2.0), e[1].max(m.u + m.w / 2.0)];
+    }
+    // The spines: the cross street at u = 0 in a village (or in the gap between blocks where
+    // the plots fill their blocks), the street lines nearest the centre in a town.
+    let (spine_u, spine_v) = if g.rows_only && !g.cross_in_gap {
+        (0.0, line_v(0))
     } else {
-        (line(0), line(0))
+        (line_u(0), line_v(0))
     };
-    let lane_vs: Vec<f64> = lanes.keys().map(|&k| line(k)).collect();
+    let lane_vs: Vec<f64> = lanes.keys().map(|&k| line_v(k)).collect();
     let lane_span = [
         lane_vs.iter().copied().fold(spine_v, f64::min),
         lane_vs.iter().copied().fold(spine_v, f64::max),
     ];
-    let cross_us: Vec<f64> = cross.keys().map(|&k| line(k)).collect();
+    let cross_us: Vec<f64> = cross.keys().map(|&k| line_u(k)).collect();
     let cross_span = [
         cross_us.iter().copied().fold(spine_u, f64::min),
         cross_us.iter().copied().fold(spine_u, f64::max),
@@ -257,24 +728,24 @@ pub fn layout(site: &Site) -> Layout {
         })
     };
     for (&k, &[lo, hi]) in &lanes {
-        let [lo, hi] = if line(k) == spine_v && !g.rows_only {
+        let [lo, hi] = if line_v(k) == spine_v && !g.rows_only {
             reach(lo.min(cross_span[0]), hi.max(cross_span[1]), spine_u)
         } else {
             reach(lo, hi, spine_u)
         };
-        street([lo, line(k)], [hi, line(k)]);
+        street([lo, line_v(k)], [hi, line_v(k)]);
     }
     if g.rows_only {
         // A cross street joins the lanes even in a village.
-        street([0.0, lane_span[0]], [0.0, lane_span[1]]);
+        street([spine_u, lane_span[0]], [spine_u, lane_span[1]]);
     } else {
         for (&k, &[lo, hi]) in &cross {
-            let [lo, hi] = if line(k) == spine_u {
+            let [lo, hi] = if line_u(k) == spine_u {
                 reach(lo.min(lane_span[0]), hi.max(lane_span[1]), spine_v)
             } else {
                 reach(lo, hi, spine_v)
             };
-            street([line(k), lo], [line(k), hi]);
+            street([line_u(k), lo], [line_u(k), hi]);
         }
         if !cross.contains_key(&0) {
             street([spine_u, lane_span[0]], [spine_u, lane_span[1]]);
@@ -285,7 +756,30 @@ pub fn layout(site: &Site) -> Layout {
     }
     let identical = site.city;
     let mut extent: f64 = 0.0;
-    for (k, &(_, _, _, pj, _, [u, v])) in plots.iter().enumerate() {
+    for m in &landmarks {
+        out.buildings.push(Building {
+            footprint: OrientedRect {
+                centre: rot(m.u, m.v),
+                half: [m.w / 2.0, m.d / 2.0],
+                yaw,
+            },
+            height_m: m.height_m,
+            form: m.form,
+            material: g.material,
+        });
+        let lane = line_v(m.line);
+        let door = if lane < m.v {
+            m.v - m.d / 2.0
+        } else {
+            m.v + m.d / 2.0
+        };
+        out.paths.push(Path {
+            points: vec![rot(m.u, door), rot(m.u, lane)],
+            width_m: 1.5,
+        });
+        extent = extent.max((m.u.abs() + m.w / 2.0).max(m.v.abs() + m.d / 2.0));
+    }
+    for (k, &(_, bj, bi, pj, _, [u, v])) in plots.iter().enumerate() {
         let k = k as u64;
         let pick = |i: u64| {
             if identical {
@@ -294,26 +788,39 @@ pub fn layout(site: &Site) -> Layout {
                 unit(STREAM_PLOT, 4 * k + i)
             }
         };
-        let side = g.plot_m * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
-        let depth = g.plot_m * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(1));
-        // Set back against the plot's street side (its low v edge for row pj = 0, high for 1).
+        let side = pu * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
+        let depth = pv * (g.fill_v[0] + (g.fill_v[1] - g.fill_v[0]) * pick(1));
+        let block_yaw = if g.block_turn > 0.0 {
+            (2.0 * unit(STREAM_BLOCK, block_key(bi, bj)) - 1.0) * g.block_turn
+        } else {
+            0.0
+        };
+        // Set back against the plot's street side (its low v edge for row pj = 0, high for 1),
+        // keeping clear of the plot's edge however the block turns.
+        let (bs, bc) = block_yaw.abs().sin_cos();
+        // A turned building shrinks until its corners stay within its plot.
+        let fit = (pu / (side * bc + depth * bs))
+            .min(pv / (side * bs + depth * bc))
+            .min(1.0);
+        let (side, depth) = (side * fit, depth * fit);
+        let turned = side / 2.0 * bs + depth / 2.0 * (bc - 1.0);
         let street_side = if pj == 0 { -1.0 } else { 1.0 };
-        let cv = v + street_side * (g.plot_m - depth) / 2.0 * 0.8;
+        let cv = v + street_side * ((pv - depth) / 2.0 - turned).max(0.0) * 0.8;
         let centre = rot(u, cv);
-        extent = extent.max(u.abs().max(v.abs()) + half_plot);
+        extent = extent.max((u.abs() + half_pu).max(v.abs() + half_pv));
         let height = g.height_m[0] + (g.height_m[1] - g.height_m[0]) * pick(2) as f32;
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre,
                 half: [side / 2.0, depth / 2.0],
-                yaw,
+                yaw: yaw + block_yaw,
             },
             height_m: height,
             form: g.form,
             material: g.material,
         });
         // A spur from the door to the street line on that side.
-        let street_v = v + street_side * g.plot_m / 2.0 + street_side * g.street_m / 2.0;
+        let street_v = v + street_side * pv / 2.0 + street_side * g.street_m / 2.0;
         let door_v = cv + street_side * depth / 2.0;
         out.paths.push(Path {
             points: vec![rot(u, door_v), rot(u, street_v)],
@@ -321,44 +828,332 @@ pub fn layout(site: &Site) -> Layout {
         });
     }
     if site.farming {
-        out.fields = fields(site, extent + pitch);
+        out.fields = fields(site, extent + pitch_u.max(pitch_v));
     }
     out
 }
 
-/// A camp: shelters in a ring round a hearth, each joined to the centre.
-fn camp(site: &Site) -> Layout {
+/// A ring village (Cucuteni–Trypillia, Bantu homesteads, Amazonian and early Chinese
+/// villages): houses in rings round an open centre, each with its long side across the ring
+/// and a path from its inner end to the lane inside the ring; four radial lanes run out from
+/// the centre through gaps left in every ring, so the paths form one network. A hamlet's few
+/// houses spread evenly round its one ring.
+fn ring(site: &Site) -> Layout {
+    use std::f64::consts::{PI, TAU};
     let n = site.buildings.max(1) as usize;
-    let radius = 6.0 + 2.5 * n as f64;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = TAU * unit(STREAM_YAW, 0);
+    let (len, wid) = (RING_HOUSE_M[0], RING_HOUSE_M[1]);
+    let lane = RING_LANE_M;
+    let radials: Vec<f64> = (0..4).map(|k| turn + k as f64 * PI / 2.0).collect();
     let mut out = Layout::default();
-    let turn = std::f64::consts::TAU * seed_unit_at(site.seed, STREAM_YAW, 0);
-    for k in 0..n {
-        let a = turn + std::f64::consts::TAU * k as f64 / n as f64;
-        let centre = [radius * a.cos(), radius * a.sin()];
-        let size = 2.0 + 1.5 * seed_unit_at(site.seed, STREAM_PLOT, k as u64);
+    let mut lane_radii = Vec::new();
+    let mut r_lane = RING_CENTRE_M + 2.0 * (n as f64).sqrt();
+    let mut placed = 0;
+    let mut reach: f64 = 0.0;
+    while placed < n {
+        let r_in = r_lane + lane / 2.0;
+        // Slots round the ring, spaced for the houses' inner ends; those a radial lane passes
+        // through stay empty.
+        let slots = ((TAU * r_in / (wid + RING_GAP_M)).floor() as usize).max(4);
+        let clear = (wid / 2.0 + lane / 2.0 + 0.5) / r_in;
+        let usable: Vec<f64> = (0..slots)
+            .map(|j| turn + (j as f64 + 0.5) * TAU / slots as f64)
+            .filter(|a| {
+                radials.iter().all(|r| {
+                    let d = (a - r).rem_euclid(TAU);
+                    d.min(TAU - d) >= clear
+                })
+            })
+            .collect();
+        let take = usable.len().min(n - placed);
+        for i in 0..take {
+            let a = usable[i * usable.len() / take];
+            let k = placed as u64;
+            let (c, s) = (a.cos(), a.sin());
+            let size = |i: u64| 0.9 + 0.2 * unit(STREAM_PLOT, 4 * k + i);
+            let (l, w) = (len * size(0), wid * size(1));
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: [(r_in + l / 2.0) * c, (r_in + l / 2.0) * s],
+                    half: [l / 2.0, w / 2.0],
+                    yaw: -a,
+                },
+                height_m: RING_HEIGHT_M[0]
+                    + (RING_HEIGHT_M[1] - RING_HEIGHT_M[0]) * unit(STREAM_PLOT, 4 * k + 2) as f32,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![[r_in * c, r_in * s], [r_lane * c, r_lane * s]],
+                width_m: 1.5,
+            });
+            reach = reach.max(r_in + l);
+            placed += 1;
+        }
+        lane_radii.push(r_lane);
+        r_lane = r_in + len * 1.1 + RING_GAP_M + lane / 2.0;
+    }
+    // The ring lanes, as closed polylines close enough to the circle (0.3 m) that the paths
+    // ending on them meet them.
+    for &r in &lane_radii {
+        let segments = ((PI / (1.0 - 0.3 / r).acos()).ceil() as usize).max(24);
+        out.paths.push(Path {
+            points: (0..=segments)
+                .map(|j| {
+                    let a = turn + TAU * j as f64 / segments as f64;
+                    [r * a.cos(), r * a.sin()]
+                })
+                .collect(),
+            width_m: lane,
+        });
+    }
+    let outer = lane_radii.last().copied().unwrap_or(0.0);
+    for &a in &radials {
+        out.paths.push(Path {
+            points: vec![[0.0, 0.0], [outer * a.cos(), outer * a.sin()]],
+            width_m: lane,
+        });
+    }
+    if site.farming {
+        out.fields = fields(site, reach + 20.0);
+    }
+    out
+}
+
+/// A medieval village, one of two by the seed (a small one always the first): a street
+/// village, its houses along both sides of one street; or a green village, its houses round
+/// a long green, facing it across the lane that circles it. Cottages with gabled roofs of
+/// thatch, each with a path to the street or lane; the street runs along the site's axis.
+fn medieval_village(site: &Site) -> Layout {
+    use std::f64::consts::{PI, TAU};
+    let n = site.buildings.max(1) as usize;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = 2.0 * unit(STREAM_YAW, 0) - 1.0;
+    let yaw = match site.setting.axis_yaw {
+        Some(axis) => axis + turn * AXIS_JITTER,
+        None => turn * PI,
+    };
+    let (s, c) = yaw.sin_cos();
+    let rot = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
+    let [w0, d0] = COTTAGE_M;
+    let size = |k: usize| {
+        let k = k as u64;
+        let w = w0 * (0.85 + 0.3 * unit(STREAM_PLOT, 4 * k));
+        let d = d0 * (0.85 + 0.3 * unit(STREAM_PLOT, 4 * k + 1));
+        let h = COTTAGE_HEIGHT_M[0]
+            + (COTTAGE_HEIGHT_M[1] - COTTAGE_HEIGHT_M[0]) * unit(STREAM_PLOT, 4 * k + 2) as f32;
+        (w, d, h)
+    };
+    let mut out = Layout::default();
+    let mut reach: f64 = 0.0;
+    let street = n <= STREET_VILLAGE_MAX && unit(STREAM_CAMP, 0) < 0.5;
+    if street {
+        // Plots alternate sides along the street, FRONTAGE_M apart on each side.
+        let per_side = n.div_ceil(2);
+        let half_len = per_side as f64 * VILLAGE_FRONTAGE_M / 2.0;
+        for k in 0..n {
+            let (w, d, h) = size(k);
+            let side = if k % 2 == 0 { -1.0 } else { 1.0 };
+            let slot = (k / 2) as f64;
+            let u = -half_len + (slot + 0.5) * VILLAGE_FRONTAGE_M + side * VILLAGE_FRONTAGE_M / 4.0;
+            let front = VILLAGE_STREET_M / 2.0 + VILLAGE_SETBACK_M;
+            let v = side * (front + d / 2.0);
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: rot(u, v),
+                    half: [w / 2.0, d / 2.0],
+                    yaw,
+                },
+                height_m: h,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![rot(u, side * front), rot(u, 0.0)],
+                width_m: 1.5,
+            });
+            reach = reach.max(u.abs().hypot(v.abs() + d / 2.0) + w / 2.0);
+        }
+        let end = half_len + VILLAGE_FRONTAGE_M;
+        out.paths.push(Path {
+            points: vec![rot(-end, 0.0), rot(end, 0.0)],
+            width_m: VILLAGE_STREET_M,
+        });
+        reach = reach.max(end);
+    } else {
+        // The lane round the green: an ellipse GREEN_RATIO times longer than wide, long enough
+        // for every house's frontage, the houses set back from it facing in.
+        let need = n as f64 * VILLAGE_FRONTAGE_M;
+        let ellipse_perimeter =
+            |a: f64, b: f64| PI * (3.0 * (a + b) - ((3.0 * a + b) * (a + 3.0 * b)).sqrt());
+        let ratio = GREEN_RATIO;
+        let mut a = GREEN_MIN_M;
+        while ellipse_perimeter(a, a / ratio) < need {
+            a += 2.0;
+        }
+        let b = (a / ratio).max(GREEN_MIN_M / ratio);
+        // Arc length along the lane, sampled finely, to space the houses evenly by it.
+        const SAMPLES: usize = 720;
+        let point = |t: f64| [a * t.cos(), b * t.sin()];
+        let mut arc = vec![0.0f64; SAMPLES + 1];
+        for j in 1..=SAMPLES {
+            let (p, q) = (
+                point(TAU * (j - 1) as f64 / SAMPLES as f64),
+                point(TAU * j as f64 / SAMPLES as f64),
+            );
+            arc[j] = arc[j - 1] + (q[0] - p[0]).hypot(q[1] - p[1]);
+        }
+        let total = arc[SAMPLES];
+        let phase = unit(STREAM_OUTLINE, 0);
+        for k in 0..n {
+            let (w, d, h) = size(k);
+            let target = total * ((k as f64 + phase) / n as f64);
+            let j = arc.partition_point(|&x| x < target).clamp(1, SAMPLES);
+            let along = (target - arc[j - 1]) / (arc[j] - arc[j - 1]).max(1e-9);
+            let t = TAU * (j as f64 - 1.0 + along.clamp(0.0, 1.0)) / SAMPLES as f64;
+            let p = point(t);
+            // The outward normal of the ellipse at t.
+            let (nx, ny) = (b * t.cos(), a * t.sin());
+            let len = nx.hypot(ny);
+            let (nx, ny) = (nx / len, ny / len);
+            let front = VILLAGE_STREET_M / 2.0 + VILLAGE_SETBACK_M;
+            let r = front + d / 2.0;
+            let centre = [p[0] + nx * r, p[1] + ny * r];
+            // Facing the green: the footprint's depth (v) along the normal.
+            let a_n = ny.atan2(nx);
+            let house_yaw = yaw - (a_n - PI / 2.0);
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: rot(centre[0], centre[1]),
+                    half: [w / 2.0, d / 2.0],
+                    yaw: house_yaw,
+                },
+                height_m: h,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![rot(p[0] + nx * front, p[1] + ny * front), rot(p[0], p[1])],
+                width_m: 1.5,
+            });
+            reach = reach.max(centre[0].hypot(centre[1]) + w.hypot(d) / 2.0);
+        }
+        // The lane as a closed polyline through the ellipse's samples, close enough (well
+        // under 0.3 m) that the paths ending on it meet it.
+        out.paths.push(Path {
+            points: (0..=SAMPLES)
+                .map(|j| {
+                    let p = point(TAU * j as f64 / SAMPLES as f64);
+                    rot(p[0], p[1])
+                })
+                .collect(),
+            width_m: VILLAGE_STREET_M,
+        });
+        // The road through the village, along its length.
+        let end = a + d0 + VILLAGE_FRONTAGE_M;
+        out.paths.push(Path {
+            points: vec![rot(-end, 0.0), rot(-a, 0.0)],
+            width_m: VILLAGE_STREET_M,
+        });
+        out.paths.push(Path {
+            points: vec![rot(a, 0.0), rot(end, 0.0)],
+            width_m: VILLAGE_STREET_M,
+        });
+        reach = reach.max(end);
+    }
+    if site.farming {
+        out.fields = fields(site, reach + 20.0);
+    }
+    out
+}
+
+/// A camp: shelters round a hearth at the centre, laid out one of three ways by the seed, as
+/// forager camps are recorded: a ring facing the hearth, a crescent open to one side (to the
+/// view, the water or the wind), or a loose cluster.
+fn camp(site: &Site) -> Layout {
+    use std::f64::consts::{PI, TAU};
+    let n = site.buildings.max(1) as usize;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = TAU * unit(STREAM_YAW, 0);
+    let shape = unit(STREAM_CAMP, 0);
+    // Each shelter's centre, its turn, and where its path from the hearth (or its neighbour)
+    // begins.
+    let mut spots: Vec<([f64; 2], f64, [f64; 2])> = Vec::with_capacity(n);
+    if shape < 2.0 / 3.0 {
+        let (radius, arc) = if shape < 1.0 / 3.0 {
+            (6.0 + 2.5 * n as f64, TAU)
+        } else {
+            let arc = CAMP_ARC_DEG.to_radians();
+            (
+                f64::max(8.0, CAMP_SPACING_M * n.saturating_sub(1) as f64 / arc),
+                arc,
+            )
+        };
+        for k in 0..n {
+            let a = if arc >= TAU {
+                turn + TAU * k as f64 / n as f64
+            } else if n == 1 {
+                turn + PI
+            } else {
+                turn + PI + arc * (k as f64 / (n - 1) as f64 - 0.5)
+            };
+            spots.push(([radius * a.cos(), radius * a.sin()], a, [0.0, 0.0]));
+        }
+    } else {
+        // A sunflower spiral round the hearth, jittered: neighbours stay at least
+        // CAMP_SPACING_M apart before the jitter, which moves each at most a metre each way.
+        let golden = PI * (3.0 - 5f64.sqrt());
+        let step = CAMP_SPACING_M / 1.6;
+        for k in 0..n {
+            let r = step * (k as f64 + 1.5).sqrt();
+            let a = turn + golden * k as f64;
+            let jitter = |i: u64| 2.0 * unit(STREAM_CAMP, 1 + 2 * k as u64 + i) - 1.0;
+            let centre = [r * a.cos() + jitter(0), r * a.sin() + jitter(1)];
+            // Its path joins the nearest shelter nearer the hearth, or the hearth itself.
+            let from = spots
+                .iter()
+                .map(|&(c, _, _)| c)
+                .filter(|c| c[0].hypot(c[1]) < centre[0].hypot(centre[1]))
+                .min_by(|p, q| {
+                    let d = |c: &[f64; 2]| (c[0] - centre[0]).hypot(c[1] - centre[1]);
+                    d(p).total_cmp(&d(q))
+                })
+                .unwrap_or([0.0, 0.0]);
+            spots.push((centre, a, from));
+        }
+    }
+    let mut out = Layout::default();
+    let mut reach: f64 = 0.0;
+    for (k, &(centre, yaw, from)) in spots.iter().enumerate() {
+        let size = 2.0 + 1.5 * unit(STREAM_PLOT, k as u64);
+        let r = centre[0].hypot(centre[1]);
+        reach = reach.max(r);
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre,
                 half: [size / 2.0, size / 2.0],
-                yaw: a,
+                yaw,
             },
-            height_m: 1.8 + 0.8 * seed_unit_at(site.seed, STREAM_PLOT, 100 + k as u64) as f32,
+            height_m: 1.8 + 0.8 * unit(STREAM_PLOT, 100 + k as u64) as f32,
             form: FORM_SHELTER,
             material: MATERIAL_REED,
         });
+        // In a ring or crescent a path from the hearth stops at the shelter's edge; in a
+        // cluster paths run centre to centre (under the shelters), so they join.
+        let to = if shape < 2.0 / 3.0 {
+            let t = (1.0 - size / 2.0 / r.max(size)).max(0.0);
+            [centre[0] * t, centre[1] * t]
+        } else {
+            centre
+        };
         out.paths.push(Path {
-            points: vec![
-                [0.0, 0.0],
-                [
-                    centre[0] * (1.0 - size / 2.0 / radius),
-                    centre[1] * (1.0 - size / 2.0 / radius),
-                ],
-            ],
+            points: vec![from, to],
             width_m: 1.0,
         });
     }
     if site.farming {
-        out.fields = fields(site, radius + 20.0);
+        out.fields = fields(site, reach + 20.0);
     }
     out
 }

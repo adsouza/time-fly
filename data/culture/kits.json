@@ -35,7 +35,8 @@
       "forms": {
         "courtyard_house": "Rooms around an open courtyard under a flat roof terrace, one storey or, for the taller ones, two; nearly blank outer walls: a doorway on the lane side and small high windows with lattice screens, about one a room, set in the upper storey, and more of them onto the courtyard.",
         "house": "A single block under a flat roof within a low parapet, a doorway on the lane side and small high lattice windows, about one a room.",
-        "shelter": "Low walls of reed under a gabled roof, a low doorway and no windows."
+        "shelter": "Low walls of reed under a gabled roof, a low doorway and no windows.",
+        "stepped": "A solid platform in four shrinking tiers of brick, flat terraces between and a flat top, for a town's temple or a platform mound; blank walls, the stair not yet drawn."
       },
       "streets": "Streets on a rough grid of blocks, lanes to each door; wells and covered drains are not drawn yet.",
       "not_yet_drawn": "Raised brick platforms, the walled mound (citadel), wells and drains: placeholders until the chosen cities of M6.",

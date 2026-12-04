@@ -1,6 +1,6 @@
 use proptest::prelude::*;
 
-use super::layout::FORM_COURTYARD_HOUSE;
+use super::layout::{FORM_COURTYARD_HOUSE, FORM_SHELTER};
 use super::sites::{
     Ground, Refusal, decide_cell, ground_at, lattice_tier, place_documented, seed_unit_at,
     site_salt,
@@ -403,6 +403,7 @@ fn a_site(tier: Tier, seed: u32, buildings: u32, city: bool) -> Site {
         farming: true,
         platform_top_m: None,
         setting: Setting::OPEN,
+        style: Style::Grid,
     }
 }
 
@@ -414,6 +415,24 @@ fn settings() -> impl Strategy<Value = Setting> {
             axis_yaw: Some(yaw),
             stretch,
         }),
+    ]
+}
+
+fn styles() -> impl Strategy<Value = Style> {
+    prop_oneof![
+        Just(Style::Grid),
+        Just(Style::Packed),
+        Just(Style::Longhouses),
+        Just(Style::Ring),
+        Just(Style::Tell),
+        Just(Style::Hippodamian),
+        Just(Style::Castrum),
+        Just(Style::Wards),
+        Just(Style::Plaza),
+        Just(Style::Medieval),
+        Just(Style::Medina),
+        Just(Style::Colonial),
+        Just(Style::Modern),
     ]
 }
 
@@ -463,8 +482,8 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(48))]
 
     #[test]
-    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>(), setting in settings()) {
-        let l = layout(&Site { setting, ..a_site(tier, seed, n, city) });
+    fn footprints_never_overlap(tier in tiers(), seed in any::<u32>(), n in 1u32..400, city in any::<bool>(), setting in settings(), style in styles()) {
+        let l = layout(&Site { setting, style, ..a_site(tier, seed, n, city) });
         prop_assert_eq!(l.buildings.len(), n as usize);
         for (i, a) in l.buildings.iter().enumerate() {
             for b in &l.buildings[i + 1..] {
@@ -475,8 +494,8 @@ proptest! {
 
     /// Every building touches a path, and the paths form one network.
     #[test]
-    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300, setting in settings()) {
-        let l = layout(&Site { setting, ..a_site(tier, seed, n, false) });
+    fn paths_connect_every_building(tier in tiers(), seed in any::<u32>(), n in 1u32..300, setting in settings(), style in styles()) {
+        let l = layout(&Site { setting, style, ..a_site(tier, seed, n, false) });
         for b in &l.buildings {
             prop_assert!(
                 l.paths.iter().any(|p| p.points.iter().any(|&q| rect_distance(&b.footprint, q) <= 0.5)),
@@ -1161,11 +1180,12 @@ fn a_city_house_is_the_middle_of_its_ranges() {
     assert!((b.height_m - 5.5).abs() < 1e-6, "{b:?}");
 }
 
-/// A camp: shelters evenly round a ring of `6 + 2.5 n` metres, each turned to face along its
-/// spoke, a path from the hearth to its near side.
+/// A ring camp: shelters evenly round a ring of `6 + 2.5 n` metres, each turned to face along
+/// its spoke, a path from the hearth to its near side.
 #[test]
 fn camps_ring_their_hearth() {
-    for (n, seed) in [(1u32, 4u32), (3, 5), (6, 6)] {
+    let ring_seeds = (0u32..).filter(|&s| seed_unit_at(s, layout::STREAM_CAMP, 0) < 1.0 / 3.0);
+    for (n, seed) in [1u32, 3, 6].into_iter().zip(ring_seeds) {
         let l = layout(&Site {
             farming: false,
             ..a_site(Tier::Camp, seed, n, false)
@@ -1246,10 +1266,12 @@ fn fields_ring_a_farming_settlement() {
             let inside = *inner.get_or_insert(r);
             assert!((r - inside).abs() < 1e-9, "{tier:?} {k}: {a:?} vs {inside}");
             if tier == Tier::Camp {
-                assert!(
-                    (inside - (6.0 + 2.5 * f64::from(n) + 20.0)).abs() < 1e-9,
-                    "{inside}"
-                );
+                let ring = l
+                    .buildings
+                    .iter()
+                    .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+                    .fold(0.0, f64::max);
+                assert!((inside - (ring + 20.0)).abs() < 1e-9, "{inside} vs {ring}");
             }
             assert!(
                 (a.yaw + angle).abs() < 1e-9
@@ -1663,7 +1685,7 @@ fn layouts_are_pinned() {
     assert_eq!(h, LAYOUT_PIN);
 }
 
-const LAYOUT_PIN: u64 = 2_537_068_101_865_258_643;
+const LAYOUT_PIN: u64 = 3_317_152_840_331_088_315;
 
 /// The settlement lattice's salt as first recorded (2026-12-03).
 const SITE_SALT_PIN: u32 = 3_096_217_610;
@@ -1936,9 +1958,26 @@ fn lattice_layouts_stay_within_the_max_radius() {
             stretch: MAX_STRETCH[tier as usize],
         };
         for seed in 0..64 {
-            for setting in [Setting::OPEN, most] {
+            for (setting, style) in [
+                (Setting::OPEN, Style::Grid),
+                (most, Style::Grid),
+                (most, Style::Packed),
+                (most, Style::Longhouses),
+                (most, Style::Ring),
+                (most, Style::Tell),
+                (most, Style::Hippodamian),
+                (most, Style::Castrum),
+                (most, Style::Wards),
+                (most, Style::Plaza),
+                (Setting::OPEN, Style::Medieval),
+                (most, Style::Medieval),
+                (most, Style::Medina),
+                (most, Style::Colonial),
+                (most, Style::Modern),
+            ] {
                 let site = Site {
                     setting,
+                    style,
                     ..a_site(tier, seed, hi, false)
                 };
                 widest = widest.max(layout_radius_m(&layout(&site)));
@@ -2135,6 +2174,426 @@ fn stretched_layouts_run_along_their_axis() {
                 across = across.max((x * s + z * c).abs());
             }
             assert!(along > 1.2 * across, "{tier:?} {yaw}: {along} vs {across}");
+        }
+    }
+}
+
+/// Camps come as rings, crescents and clusters by their seed, every shelter joined to the
+/// hearth, and none overlapping (the property tests cover overlap and joins at any size).
+#[test]
+fn camps_take_three_shapes() {
+    use std::f64::consts::TAU;
+    let (mut rings, mut crescents, mut clusters) = (0, 0, 0);
+    for seed in 0..60 {
+        let l = layout(&a_site(Tier::Camp, seed, 6, false));
+        assert_eq!(l.buildings.len(), 6);
+        let radii: Vec<f64> = l
+            .buildings
+            .iter()
+            .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+            .collect();
+        let mut angles: Vec<f64> = l
+            .buildings
+            .iter()
+            .map(|b| {
+                b.footprint.centre[1]
+                    .atan2(b.footprint.centre[0])
+                    .rem_euclid(TAU)
+            })
+            .collect();
+        angles.sort_by(f64::total_cmp);
+        let widest_gap = (0..6)
+            .map(|k| (angles[(k + 1) % 6] - angles[k]).rem_euclid(TAU))
+            .fold(0.0, f64::max);
+        let even = radii.iter().all(|r| (r - radii[0]).abs() < 1e-9);
+        if even && widest_gap < TAU / 5.0 {
+            rings += 1;
+        } else if even {
+            // The open side: 160 degrees.
+            assert!(
+                (widest_gap - 160f64.to_radians()).abs() < 1e-6,
+                "{seed}: {widest_gap}"
+            );
+            crescents += 1;
+        } else {
+            clusters += 1;
+        }
+    }
+    assert!(
+        rings >= 10 && crescents >= 10 && clusters >= 10,
+        "{rings} {crescents} {clusters}"
+    );
+}
+
+/// Every culture given a style is a civilization in the shipped chronology, and the styles
+/// land where the archaeology puts them.
+#[test]
+fn cultures_pick_their_styles() {
+    let chron = crate::culture::Chronology::shipped();
+    for (name, _) in styles::CULTURE_STYLES {
+        assert!(
+            chron
+                .entries()
+                .iter()
+                .any(|e| e.kind == crate::culture::EntryKind::Civilization && e.name == *name),
+            "{name} is no civilization in the chronology"
+        );
+    }
+    let at = |lat: f64, lon: f64, bce: f64| {
+        style_at(latlon_to_geo(lat, lon), bce_age(bce), Tier::Village)
+    };
+    let town_at = |lat: f64, lon: f64, bce: f64| {
+        style_at(latlon_to_geo(lat, lon), bce_age(bce), Tier::MarketTown)
+    };
+    // Çatalhöyük, 6500 BCE.
+    assert_eq!(at(37.67, 32.83, 6500.0), Style::Packed);
+    // The Linear Pottery heartland, 5200 BCE.
+    assert_eq!(at(50.5, 10.0, 5200.0), Style::Longhouses);
+    // Trypillia's mega-sites, 3900 BCE.
+    assert_eq!(at(48.8, 30.5, 3900.0), Style::Ring);
+    // Mohenjo-daro, 2260 BCE.
+    assert_eq!(at(27.3, 68.1, 2260.0), Style::Grid);
+    assert_eq!(style_for_culture("Harappan"), Style::Grid);
+    // Ur, 2500 BCE.
+    assert_eq!(at(30.96, 46.10, 2500.0), Style::Tell);
+    // Mycenae, 1300 BCE.
+    assert_eq!(at(37.73, 22.75, 1300.0), Style::Tell);
+    // Carthage's hinterland, 300 BCE.
+    assert_eq!(at(36.6, 10.1, 300.0), Style::Hippodamian);
+    // Rome, 100 CE.
+    assert_eq!(at(41.9, 12.5, -100.0), Style::Castrum);
+    // Chang'an, 700 CE.
+    assert_eq!(at(34.27, 108.94, -700.0), Style::Wards);
+    // Paris and Cologne, 1200 CE; Rome after its fall.
+    assert_eq!(at(48.85, 2.35, -1200.0), Style::Medieval);
+    assert_eq!(at(50.94, 6.96, -1200.0), Style::Medieval);
+    assert_eq!(at(41.9, 12.5, -900.0), Style::Medieval);
+    // Baghdad, 900 CE; Cairo, 1200 CE; Isfahan, 1100 CE; Mecca, 700 CE.
+    assert_eq!(at(33.31, 44.36, -900.0), Style::Medina);
+    assert_eq!(at(30.05, 31.25, -1200.0), Style::Medina);
+    assert_eq!(at(32.65, 51.67, -1100.0), Style::Medina);
+    assert_eq!(at(21.42, 39.83, -700.0), Style::Medina);
+    // New York's villages and towns, 1700, 1800 and 1925; Mexico City's, 1700.
+    assert_eq!(at(40.75, -73.9, -1800.0), Style::Colonial);
+    assert_eq!(at(40.75, -73.9, -1925.0), Style::Colonial);
+    assert_eq!(town_at(40.75, -73.9, -1925.0), Style::Modern);
+    assert_eq!(town_at(40.75, -73.9, -1800.0), Style::Colonial);
+    assert_eq!(town_at(19.43, -99.13, -1700.0), Style::Colonial);
+    // Europe's villages stay medieval while its towns grow dense.
+    assert_eq!(at(48.85, 2.35, -1900.0), Style::Medieval);
+    assert_eq!(town_at(48.85, 2.35, -1900.0), Style::Modern);
+    for (id, _, _, _) in styles::REGION_ERA_STYLES {
+        assert!(
+            crate::culture::Regions::shipped().id(id).is_some(),
+            "{id} is no region"
+        );
+    }
+    // Tikal, 700 CE, and Cahokia, 1100 CE.
+    assert_eq!(at(17.22, -89.62, -700.0), Style::Plaza);
+    assert_eq!(at(38.66, -90.06, -1100.0), Style::Plaza);
+}
+
+/// A town of a style with a landmark gives it the place of one house: the largest building,
+/// first, and a palace north of the centre.
+#[test]
+fn towns_hold_their_landmark() {
+    for (style, height) in [
+        (Style::Tell, 13.0),
+        (Style::Hippodamian, 9.0),
+        (Style::Castrum, 9.0),
+        (Style::Wards, 9.0),
+        (Style::Plaza, 20.0),
+    ] {
+        for seed in 0..12 {
+            let l = layout(&Site {
+                style,
+                ..a_site(Tier::Town, seed, 200, false)
+            });
+            assert_eq!(l.buildings.len(), 200, "{style:?}");
+            let first = l.buildings[0];
+            assert_eq!(first.height_m, height, "{style:?}");
+            let area = |b: &Building| b.footprint.half[0] * b.footprint.half[1];
+            assert!(
+                l.buildings[1..].iter().all(|b| area(b) < area(&first)),
+                "{style:?} {seed}"
+            );
+            if matches!(style, Style::Wards | Style::Plaza) {
+                assert!(first.footprint.centre[1] < -10.0, "{:?}", first.footprint);
+            }
+        }
+        // A village of the same style has none.
+        let l = layout(&Site {
+            style,
+            ..a_site(Tier::Town, 3, 12, false)
+        });
+        assert!(l.buildings.iter().all(|b| b.height_m < height), "{style:?}");
+    }
+}
+
+/// The planned towns keep near the cardinal directions, unstretched, whatever the ground.
+#[test]
+fn planned_towns_ignore_the_ground() {
+    let steep = Setting {
+        axis_yaw: Some(1.0),
+        stretch: 2.5,
+    };
+    for style in [Style::Hippodamian, Style::Castrum, Style::Wards] {
+        for seed in 0..20 {
+            let l = layout(&Site {
+                style,
+                setting: steep,
+                ..a_site(Tier::Town, seed, 150, false)
+            });
+            for b in &l.buildings {
+                assert!(
+                    b.footprint.yaw.abs() <= 4f64.to_radians() + 1e-12,
+                    "{style:?}: {:?}",
+                    b.footprint
+                );
+            }
+            let (lo, hi) = l
+                .buildings
+                .iter()
+                .fold(([0.0f64; 2], [0.0f64; 2]), |(lo, hi), b| {
+                    let c = b.footprint.centre;
+                    (
+                        [lo[0].min(c[0]), lo[1].min(c[1])],
+                        [hi[0].max(c[0]), hi[1].max(c[1])],
+                    )
+                });
+            let (w, d) = (hi[0] - lo[0], hi[1] - lo[1]);
+            assert!(
+                w.max(d) / w.min(d) < 1.8,
+                "{style:?} {seed}: {w:.0} by {d:.0}"
+            );
+        }
+    }
+}
+
+/// A tell town's blocks each turn their own way, within the limit, and some plots stay open.
+#[test]
+fn tell_blocks_turn_and_leave_gaps() {
+    for seed in 0..10 {
+        let site = Site {
+            style: Style::Tell,
+            ..a_site(Tier::Town, seed, 200, false)
+        };
+        let l = layout(&site);
+        let houses = &l.buildings[1..];
+        let mut yaws: Vec<f64> = houses.iter().map(|b| b.footprint.yaw).collect();
+        yaws.sort_by(f64::total_cmp);
+        yaws.dedup();
+        assert!(yaws.len() >= 4, "{seed}: {yaws:?}");
+        assert!(
+            yaws[yaws.len() - 1] - yaws[0] <= 0.24 + 1e-12,
+            "{seed}: {yaws:?}"
+        );
+        // Open plots push the town out: it reaches further than the same town without them.
+        let grid = layout(&Site {
+            style: Style::Grid,
+            ..site
+        });
+        assert!(
+            layout_radius_m(&l) >= layout_radius_m(&grid),
+            "{seed}: {} < {}",
+            layout_radius_m(&l),
+            layout_radius_m(&grid)
+        );
+    }
+}
+
+/// Longhouses: long, narrow and all turned the same way, within the shared orientation.
+#[test]
+fn longhouses_run_parallel() {
+    for seed in 0..20 {
+        let l = layout(&Site {
+            style: Style::Longhouses,
+            ..a_site(Tier::Village, seed, 40, false)
+        });
+        assert_eq!(l.buildings.len(), 40);
+        let yaw = l.buildings[0].footprint.yaw;
+        assert!(
+            (yaw - 0.75 * std::f64::consts::PI).abs() <= 0.3 + 1e-12,
+            "{yaw}"
+        );
+        for b in &l.buildings {
+            let f = b.footprint;
+            assert_eq!(f.yaw, yaw);
+            assert!(f.half[0] >= 2.5 * f.half[1], "{f:?}");
+            assert!(
+                (17.0 - 1e-9..=29.0 + 1e-9).contains(&(2.0 * f.half[0])),
+                "{f:?}"
+            );
+        }
+    }
+}
+
+/// A ring village keeps its centre open and sets its houses on rings, long side across.
+#[test]
+fn ring_villages_keep_an_open_centre() {
+    for (tier, n) in [
+        (Tier::Hamlet, 6u32),
+        (Tier::Village, 80),
+        (Tier::MarketTown, 300),
+    ] {
+        let l = layout(&Site {
+            style: Style::Ring,
+            ..a_site(tier, 11, n, false)
+        });
+        assert_eq!(l.buildings.len(), n as usize);
+        let open = 18.0 + 2.0 * f64::from(n).sqrt();
+        for b in &l.buildings {
+            let f = b.footprint;
+            let nearest = f
+                .corners()
+                .iter()
+                .map(|c| c[0].hypot(c[1]))
+                .fold(f64::MAX, f64::min);
+            assert!(nearest >= open, "{tier:?}: {f:?} within {open}");
+            // Long side across the ring: the long axis points at the centre.
+            let along = [f.yaw.cos(), -f.yaw.sin()];
+            let out = [f.centre[0], f.centre[1]];
+            let cos = (along[0] * out[0] + along[1] * out[1]) / out[0].hypot(out[1]);
+            assert!(cos.abs() > 0.999, "{f:?}");
+        }
+    }
+}
+
+/// A plaza town leaves its centre open: no building stands within the plaza block, the pyramid
+/// faces it from the north, and a larger town closes its sides with lower platforms.
+#[test]
+fn plaza_towns_keep_their_plaza_open() {
+    for (tier, n, marks) in [(Tier::Village, 40u32, 1), (Tier::Town, 200, 3)] {
+        for seed in 0..10 {
+            let l = layout(&Site {
+                style: Style::Plaza,
+                ..a_site(tier, seed, n, false)
+            });
+            assert_eq!(l.buildings.len(), n as usize);
+            let stepped: Vec<_> = l
+                .buildings
+                .iter()
+                .filter(|b| b.form == super::layout::FORM_STEPPED)
+                .collect();
+            assert_eq!(stepped.len(), marks, "{tier:?} {seed}");
+            assert!(stepped[0].footprint.centre[1] < 0.0);
+            // Nothing within 8 m of the plaza's centre (the block's centre, near the origin).
+            let plaza = [stepped[0].footprint.centre[0], 10.0];
+            for b in &l.buildings {
+                let c = b.footprint.centre;
+                assert!(
+                    (c[0] - plaza[0]).hypot(c[1] - plaza[1]) > 8.0,
+                    "{tier:?} {seed}: {:?}",
+                    b.footprint
+                );
+            }
+        }
+    }
+}
+
+/// A medieval village: a street village's houses line one street, a green village's face an
+/// open green; every house a thatched cottage.
+#[test]
+fn medieval_villages_line_a_street_or_a_green() {
+    let (mut streets, mut greens) = (0, 0);
+    for seed in 0..40 {
+        for (tier, n) in [(Tier::Hamlet, 12u32), (Tier::Village, 70)] {
+            let site = Site {
+                style: Style::Medieval,
+                ..a_site(tier, seed, n, false)
+            };
+            let l = layout(&site);
+            assert_eq!(l.buildings.len(), n as usize);
+            assert!(l.buildings.iter().all(|b| b.form == FORM_SHELTER));
+            // A street village's houses all stand within a few metres of its street's line.
+            let road = l.paths.iter().max_by(|a, b| {
+                let len = |p: &Path| {
+                    let (a, b) = (p.points[0], p.points[p.points.len() - 1]);
+                    (a[0] - b[0]).hypot(a[1] - b[1])
+                };
+                len(a).total_cmp(&len(b))
+            });
+            let road = road.unwrap();
+            let (a, b) = (road.points[0], road.points[road.points.len() - 1]);
+            let dir = [(b[0] - a[0]), (b[1] - a[1])];
+            let len = dir[0].hypot(dir[1]);
+            let off = |c: [f64; 2]| ((c[0] - a[0]) * dir[1] - (c[1] - a[1]) * dir[0]).abs() / len;
+            let straight = road.points.len() == 2
+                && l.buildings.iter().all(|b| off(b.footprint.centre) < 12.0);
+            if straight {
+                streets += 1;
+                assert!(n <= 30);
+            } else {
+                greens += 1;
+                // Nothing on the green: no house within 20 m of the centre.
+                for b in &l.buildings {
+                    let c = b.footprint.centre;
+                    assert!(c[0].hypot(c[1]) > 20.0, "{seed}: {:?}", b.footprint);
+                }
+            }
+        }
+    }
+    assert!(streets >= 10 && greens >= 40, "{streets} {greens}");
+}
+
+/// A medieval market town: narrow houses wall to wall on their streets, a market place with
+/// the church; a medina's courtyard houses round the great mosque.
+#[test]
+fn market_towns_and_medinas_hold_their_centres() {
+    for seed in 0..10 {
+        let l = layout(&Site {
+            style: Style::Medieval,
+            ..a_site(Tier::MarketTown, seed, 200, false)
+        });
+        assert_eq!(l.buildings.len(), 200);
+        assert_eq!(l.buildings[0].height_m, 16.0);
+        for b in &l.buildings[1..] {
+            let [w, d] = b.footprint.half;
+            assert!(
+                w <= 9.0 / 2.0 && d <= 34.0 * 0.42 / 2.0 + 1e-9,
+                "{:?}",
+                b.footprint
+            );
+            assert_eq!(b.form, FORM_SHELTER);
+        }
+        let l = layout(&Site {
+            style: Style::Medina,
+            ..a_site(Tier::Town, seed, 400, false)
+        });
+        assert_eq!(l.buildings.len(), 400);
+        let mosque = l.buildings[0];
+        assert_eq!(mosque.form, FORM_COURTYARD_HOUSE);
+        assert!(mosque.footprint.half[0] > 10.0, "{:?}", mosque.footprint);
+    }
+}
+
+/// A colonial site stays on the compass round its square; a modern town's blocks stand wall
+/// to wall, several storeys high.
+#[test]
+fn colonial_and_modern_towns() {
+    for seed in 0..10 {
+        let l = layout(&Site {
+            style: Style::Colonial,
+            setting: Setting {
+                axis_yaw: Some(1.0),
+                stretch: 2.0,
+            },
+            ..a_site(Tier::MarketTown, seed, 150, false)
+        });
+        assert_eq!(l.buildings.len(), 150);
+        assert_eq!(l.buildings[0].height_m, 12.0);
+        assert!(
+            l.buildings
+                .iter()
+                .all(|b| b.footprint.yaw.abs() <= 2f64.to_radians() + 1e-12)
+        );
+        let l = layout(&Site {
+            style: Style::Modern,
+            ..a_site(Tier::Town, seed, 600, false)
+        });
+        assert_eq!(l.buildings.len(), 600);
+        for b in &l.buildings {
+            assert!(b.height_m >= 10.0 && b.footprint.half[0] >= 0.96 * 5.0 - 1e-9);
         }
     }
 }
