@@ -151,7 +151,11 @@ pub fn pan_globe(from: (f64, f64), to: (f64, f64), altitude_km: f64, t_s: f64) -
 /// - **Beringia** (21 ka): land below today's sea level and its 21 ka coast.
 /// - a globe pan to the **Rockies ice margin** (21 ka): ice edge and the glacial snowline.
 /// - **Panama** (era frame, 3 Ma): the closing isthmus where plate pieces meet.
-pub const BENCH_REGIONS: [BenchRegion; 9] = [
+/// - **Indus at Mohenjo-daro, Mature Harappan** (2260 BCE, M5 Task 15): the Indus, its boats and
+///   the Harappan settlements, Mohenjo-daro's 7,200 buildings at the centre. Flight-gated.
+/// - **Harappa on the Ravi, Mature Harappan** (2260 BCE): the second city and its river,
+///   reported only (the plan gates the Mohenjo-daro region alone).
+pub const BENCH_REGIONS: [BenchRegion; 11] = [
     BenchRegion {
         name: "Pangaea interior",
         arg: RegionArg {
@@ -242,6 +246,26 @@ pub const BENCH_REGIONS: [BenchRegion; 9] = [
         pan_from_previous: false,
         flight_gated: true,
     },
+    BenchRegion {
+        name: "Indus at Mohenjo-daro, Mature Harappan",
+        arg: RegionArg {
+            lat_deg: 27.33,
+            lon_deg: 68.14,
+            years: 4_285.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Harappa on the Ravi, Mature Harappan",
+        arg: RegionArg {
+            lat_deg: 30.63,
+            lon_deg: 72.86,
+            years: 4_285.0,
+        },
+        pan_from_previous: false,
+        flight_gated: false,
+    },
 ];
 
 /// The low-flight bench's regions (`--low-flight-bench`, M4 Task 13), every flight gated:
@@ -253,7 +277,15 @@ pub const BENCH_REGIONS: [BenchRegion; 9] = [
 /// - **Carboniferous swamp** (310 Ma, era frame): Task 9's coal-swamp point (the plan's 40° N
 ///   83° W was open ocean then; ruling R9-3 moved it to land at −13°, −48°).
 /// - **Ice-age Europe** (21 ka): the climate biome's glacial steppe and tundra (Task 4).
-pub const LOW_FLIGHT_REGIONS: [BenchRegion; 6] = [
+/// - **Village near Mohenjo-daro** (2260 BCE, M5 Task 15): the skim and the 5 m weave pass
+///   through a 58-house lattice village 6 km west of Mohenjo-daro (27.33598° N, 68.07729° E).
+///   The low path runs north from the centre and is about 4 km out at the weave
+///   ([`LowPath`]), so the region is centred 3.95 km south of the village.
+/// - **Mohenjo-daro town** (2260 BCE): the same through the densest documented town in reach,
+///   Mohenjo-daro (240 ha, 7,200 buildings: the town pose for the budgets).
+///
+/// Both poses come from `tests/region_loading.rs`'s `indus_bench_poses` on the real data.
+pub const LOW_FLIGHT_REGIONS: [BenchRegion; 8] = [
     BenchRegion {
         name: "Boreal Finland",
         arg: RegionArg {
@@ -310,6 +342,26 @@ pub const LOW_FLIGHT_REGIONS: [BenchRegion; 6] = [
             lat_deg: 50.0,
             lon_deg: 15.0,
             years: 21_000.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Village near Mohenjo-daro",
+        arg: RegionArg {
+            lat_deg: 27.30046,
+            lon_deg: 68.07729,
+            years: 4_285.0,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Mohenjo-daro town",
+        arg: RegionArg {
+            lat_deg: 27.29365,
+            lon_deg: 68.13889,
+            years: 4_285.0,
         },
         pan_from_previous: false,
         flight_gated: true,
@@ -521,7 +573,7 @@ pub(crate) fn insert_settings_lines(
     insert_after_spans(out, dunes_line(dunes));
 }
 
-/// The summary's line naming what was benched: `regions: all 9` or
+/// The summary's line naming what was benched: `regions: all 11` or
 /// `regions: single (LAT, LON at AGE years)`.
 pub fn regions_line(config: &RegionBenchConfig) -> String {
     let low = config.path == PathKind::Low;
@@ -2416,7 +2468,9 @@ mod tests {
                 "Japan",
                 "Beringia",
                 "Rockies ice margin",
-                "Panama"
+                "Panama",
+                "Indus at Mohenjo-daro, Mature Harappan",
+                "Harappa on the Ravi, Mature Harappan"
             ]
         );
         let arg = |lat_deg, lon_deg, years| RegionArg {
@@ -2442,20 +2496,26 @@ mod tests {
                 arg(62.0, -175.0, 21_000.0),
                 arg(48.5, -113.5, 21_000.0),
                 arg(9.0, -79.5, 3.0e6),
+                // M5 Task 15: the Mature Harappan towns on the Indus and the Ravi (2260 BCE).
+                arg(27.33, 68.14, 4_285.0),
+                arg(30.63, 72.86, 4_285.0),
             ]
         );
         // Only the Rockies are reached by a pan, from Beringia at the same snapshot.
         let pans: Vec<_> = BENCH_REGIONS.iter().map(|r| r.pan_from_previous).collect();
         assert_eq!(
             pans,
-            [false, false, false, false, false, false, false, true, false]
+            [
+                false, false, false, false, false, false, false, true, false, false, false
+            ]
         );
         assert_eq!(BENCH_REGIONS[6].arg.years, BENCH_REGIONS[7].arg.years);
-        assert_eq!(stop_count(&BENCH_REGIONS), 10);
+        assert_eq!(stop_count(&BENCH_REGIONS), 12);
         assert_eq!(after_region(0, 9, 10), Next::Region(1));
         assert_eq!(after_region(7, 9, 10), Next::Region(8));
         assert_eq!(after_region(8, 9, 10), Next::Cycle(0));
         assert_eq!(after_region(8, 9, 0), Next::Summary);
+        assert_eq!(after_region(10, 11, 10), Next::Cycle(0));
         // A single-region run goes from its one region straight to the summary.
         assert_eq!(after_region(0, 1, 0), Next::Summary);
     }
@@ -2508,9 +2568,10 @@ mod tests {
     }
 
     #[test]
-    fn only_the_red_sea_and_pangaea_have_an_ungated_flight() {
+    fn only_the_red_sea_pangaea_and_harappa_have_an_ungated_flight() {
         // Owner, 2026-11-25: their uncapped p95 is the terrain's cost (Red Sea 18.15 ms,
-        // Pangaea 20.06 ms at 2560 x 1440); every other region's flight gates.
+        // Pangaea 20.06 ms at 2560 x 1440); M5 Task 15: Harappa's flight is reported only.
+        // Every other region's flight gates.
         let gated: Vec<(&str, bool)> = BENCH_REGIONS
             .iter()
             .map(|r| (r.name, r.flight_gated))
@@ -2527,6 +2588,9 @@ mod tests {
                 ("Beringia", true),
                 ("Rockies ice margin", true),
                 ("Panama", true),
+                // M5 Task 15: Mohenjo-daro's town gates; Harappa's flight is reported only.
+                ("Indus at Mohenjo-daro, Mature Harappan", true),
+                ("Harappa on the Ravi, Mature Harappan", false),
             ]
         );
         // A region picked with --region keeps its flight gated, even at the Red Sea's place.
@@ -2592,20 +2656,20 @@ mod tests {
         let [at, run, skipped] = stopped_early_lines(&stop, &names, Some("the 10 memory cycles"));
         assert_eq!(
             at,
-            "stopped early at stop 9 of 10, Rockies ice margin: globe pan frame rate FAIL; --keep-going runs every stop"
+            "stopped early at stop 9 of 12, Rockies ice margin: globe pan frame rate FAIL; --keep-going runs every stop"
         );
         assert!(
-            run.starts_with("stops run: 9 of 10: Pangaea interior, ")
+            run.starts_with("stops run: 9 of 12: Pangaea interior, ")
                 && run.ends_with(", Rockies ice margin"),
             "{run}"
         );
         assert_eq!(
             skipped,
-            "stops skipped: 1: Panama; and the 10 memory cycles"
+            "stops skipped: 3: Panama, Indus at Mohenjo-daro, Mature Harappan, Harappa on the Ravi, Mature Harappan; and the 10 memory cycles"
         );
         // The last stop: nothing skipped.
         let last = EarlyStop {
-            stops_run: 10,
+            stops_run: 12,
             gate: "x".to_string(),
         };
         assert_eq!(
@@ -2710,11 +2774,11 @@ mod tests {
         assert_eq!(regions_line(&c), "regions: single (20, 37.5 at 0 years)");
         assert_eq!(
             regions_line(&RegionBenchConfig::new(30, true)),
-            "regions: all 9"
+            "regions: all 11"
         );
         // The full bench is unchanged.
         let full = RegionBench::new(RegionBenchConfig::new(30, true));
-        assert_eq!(full.stop_count(), 10);
+        assert_eq!(full.stop_count(), 12);
         assert_eq!(full.config.regions, BENCH_REGIONS.to_vec());
     }
 
@@ -2755,6 +2819,19 @@ mod tests {
                     false
                 ),
                 ("Ice-age Europe", arg(50.0, 15.0, 21_000.0), true, false),
+                // M5 Task 15: the skims over a Mature Harappan village and Mohenjo-daro.
+                (
+                    "Village near Mohenjo-daro",
+                    arg(27.30046, 68.07729, 4_285.0),
+                    true,
+                    false
+                ),
+                (
+                    "Mohenjo-daro town",
+                    arg(27.29365, 68.13889, 4_285.0),
+                    true,
+                    false
+                ),
             ]
         );
         let config = RegionBenchConfig::low_flight(60, true);
@@ -2762,9 +2839,9 @@ mod tests {
         assert_eq!(bench.cycle_region(), Some(0));
         assert_eq!(bench.cycle_region_name(), "Boreal Finland");
         assert_eq!(bench.name(), "low-flight bench");
-        assert_eq!(bench.stop_count(), 6);
+        assert_eq!(bench.stop_count(), 8);
         assert!(bench.low.is_some());
-        assert_eq!(regions_line(&config), "regions: all 6 (low-flight)");
+        assert_eq!(regions_line(&config), "regions: all 8 (low-flight)");
         let single = RegionBenchConfig::low_flight_single(60, true, LOW_FLIGHT_REGIONS[2].arg);
         assert_eq!(single.path, PathKind::Low);
         assert_eq!(

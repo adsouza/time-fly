@@ -3679,3 +3679,90 @@ fn cultural_stop_holds_on_the_real_bake() {
         holds.iter().copied().fold(0.0, f64::max)
     );
 }
+
+/// M5 Task 15: where the Indus low-flight skims go. Generates the real region at Mohenjo-daro in
+/// 2260 BCE with its rivers and HYDE, places the settlement tiles round it, and prints every
+/// site of a village or larger within 25 km (its place, tier and buildings), and where the
+/// low-flight path is at the start, middle and end of its 5 m weave, for `bench/region`'s
+/// `LOW_FLIGHT_REGIONS` and `docs/testing/m5/indus.md`.
+#[test]
+#[ignore = "needs the real bake, climate and tiles under assets/; prints the Indus bench poses"]
+fn indus_bench_poses() {
+    use timefly::bench::region::{LowPath, SCRIPT_SECS};
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::geo::{geo_to_latlon, render_to_geo};
+    use timefly_core::settlement::{Tier, bce_age};
+    use timefly_core::terrain::LodSettings;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        use timefly::time::TimePlugin;
+        app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+    });
+    let age = bce_age(2260.0);
+    request(&mut app, 27.32917, 68.13889, age.0);
+    let deadline = Instant::now() + Duration::from_secs(900);
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(Instant::now() < deadline, "no region");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let region = active(&app);
+    let grid = region.grid.clone();
+    println!("hydrology: {:?}", generated(&app).hydrology);
+    let steps = app.world().resource::<LandUse>().steps_for(age);
+    let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+    let basis = grid.spec.frame().basis();
+    let latlon = |x: f64, z: f64| geo_to_latlon(render_to_geo(basis.local_to_dir(x, z)));
+    let mut found = Vec::new();
+    for iz in -7..7 {
+        for ix in -7..7 {
+            let layout = place_settlement_tile(&source, SettlementTileKey { ix, iz });
+            for (site, _) in &layout.sites {
+                if site.tier < Tier::Village {
+                    continue;
+                }
+                let Some((x, z)) = basis.dir_to_local(site.centre) else {
+                    continue;
+                };
+                if x.hypot(z) > 25_000.0 {
+                    continue;
+                }
+                let buildings = layout
+                    .buildings
+                    .iter()
+                    .filter(|b| {
+                        (b.building.footprint.centre[0] - x)
+                            .hypot(b.building.footprint.centre[1] - z)
+                            < 2_000.0
+                    })
+                    .count();
+                found.push((
+                    x.hypot(z),
+                    x,
+                    z,
+                    site.tier,
+                    buildings,
+                    site.buildings,
+                    format!("{:?}", site.origin),
+                ));
+            }
+        }
+    }
+    found.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (d, x, z, tier, near, buildings, origin) in &found {
+        let (lat, lon) = latlon(*x, *z);
+        println!(
+            "site {origin} {tier:?} at x {x:.0} z {z:.0} ({d:.0} m; {lat:.5}, {lon:.5}), {buildings} buildings, {near} drawn within 2 km"
+        );
+    }
+    let path = LowPath::plan();
+    for t in [0.0, 15.0, 30.0, 37.5, 45.0, SCRIPT_SECS] {
+        let p = path.at(t, |_, _| 0.0).pos_m;
+        println!("low path at {t} s: x {:.0} z {:.0}", p.x, p.z);
+    }
+}

@@ -212,7 +212,7 @@ fn region_bench_reports_all_regions() {
         "{summary}"
     );
     for line in [
-        "regions (R14 frame rate): Pangaea interior PASS (flight PASS, reported only), Red Sea PASS (flight PASS, reported only), Himalayas PASS, Indus tributaries PASS, Sundaland PASS, Japan PASS, Beringia PASS, Rockies ice margin PASS, Panama PASS",
+        "regions (R14 frame rate): Pangaea interior PASS (flight PASS, reported only), Red Sea PASS (flight PASS, reported only), Himalayas PASS, Indus tributaries PASS, Sundaland PASS, Japan PASS, Beringia PASS, Rockies ice margin PASS, Panama PASS, Indus at Mohenjo-daro, Mature Harappan PASS, Harappa on the Ravi, Mature Harappan PASS (flight PASS, reported only)",
         "first-region worst frame (R11",
         "warm generation (2 re-entries of Himalayas",
         "first entries (cold tiles; reported only natively): Pangaea interior ",
@@ -240,12 +240,13 @@ fn region_bench_reports_all_regions() {
     // The banner followed the stops, the pan and the result, and kept the result.
     let shown = &app.world().resource::<BannerTexts>().0;
     for text in [
-        "Next: Pangaea interior · 250 million years ago · 1 of 10",
-        "Pangaea interior · 250 million years ago · 1 of 10",
-        "Indus tributaries · Present · 4 of 10",
-        "Sundaland · 21 thousand years ago · 5 of 10",
+        "Next: Pangaea interior · 250 million years ago · 1 of 12",
+        "Pangaea interior · 250 million years ago · 1 of 12",
+        "Indus tributaries · Present · 4 of 12",
+        "Sundaland · 21 thousand years ago · 5 of 12",
         "Globe · Beringia to Rockies ice margin",
-        "Panama · 3 million years ago · 10 of 10",
+        "Panama · 3 million years ago · 10 of 12",
+        "Harappa on the Ravi, Mature Harappan · 4,285 years ago · 12 of 12",
         "Memory cycles · Himalayas · 1 of 2",
     ] {
         assert!(
@@ -628,7 +629,7 @@ fn plant_view_at_the_fly(
     }
 }
 
-/// M4 Task 13: the low-flight bench flies its five low segments in each of its six regions,
+/// M4 Task 13: the low-flight bench flies its five low segments in each of its regions,
 /// then the memory cycles over its first, and reports under its own titles with the same gates.
 #[test]
 fn low_flight_bench_reports_all_regions() {
@@ -691,8 +692,8 @@ fn low_flight_bench_reports_all_regions() {
         "{summary}"
     );
     for line in [
-        "\nregions: all 6 (low-flight)\n",
-        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS\n",
+        "\nregions: all 8 (low-flight)\n",
+        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS, Village near Mohenjo-daro PASS, Mohenjo-daro town PASS\n",
         "\nwarm generation (2 re-entries of Boreal Finland",
         "\nmemory cycles",
         "\ncontinental pass (0 ka): ",
@@ -706,9 +707,9 @@ fn low_flight_bench_reports_all_regions() {
     assert_eq!(exit, vec![bench_exit(pass)], "{summary}");
     let shown = &app.world().resource::<BannerTexts>().0;
     for text in [
-        "Next: Boreal Finland · Present · 1 of 6",
-        "Carboniferous swamp · 310 million years ago · 5 of 6",
-        "Ice-age Europe · 21 thousand years ago · 6 of 6",
+        "Next: Boreal Finland · Present · 1 of 8",
+        "Carboniferous swamp · 310 million years ago · 5 of 8",
+        "Ice-age Europe · 21 thousand years ago · 6 of 8",
         "Memory cycles · Boreal Finland · 1 of 2",
     ] {
         assert!(

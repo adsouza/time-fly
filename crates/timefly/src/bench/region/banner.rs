@@ -1,5 +1,5 @@
 //! The region bench's banner (owner request): a translucent panel at the top centre naming
-//! where the bench is: the region (`Sundaland · 21 thousand years ago · 4 of 9`), the globe pan
+//! where the bench is: the region (`Sundaland · 21 thousand years ago · 5 of 12`), the globe pan
 //! (`Globe · Beringia to Rockies ice margin`: the UI font has no arrow), the next stop while on the globe (`Next: …`), the
 //! memory cycles, and at the end the summary's result. A smaller second line names the path
 //! segment while flying. It exists only with the bench plugin, and its text is written only
@@ -219,13 +219,13 @@ mod tests {
 
     #[test]
     fn stops_count_the_pan() {
-        assert_eq!(stop_count(&BENCH_REGIONS), 10);
+        assert_eq!(stop_count(&BENCH_REGIONS), 12);
         let numbers: Vec<_> = (0..BENCH_REGIONS.len())
             .map(|r| stop_number(r, &BENCH_REGIONS))
             .collect();
         // Pangaea, Red Sea, Himalayas, Indus tributaries, Sundaland, Japan, Beringia, (pan = 8),
-        // Rockies, Panama.
-        assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 9, 10]);
+        // Rockies, Panama, Indus at Mohenjo-daro, Harappa.
+        assert_eq!(numbers, [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12]);
     }
 
     #[test]
@@ -233,7 +233,7 @@ mod tests {
         assert_eq!(
             banner_lines(BannerKey::In(4, None), &BENCH_REGIONS),
             (
-                "Sundaland · 21 thousand years ago · 5 of 10".to_string(),
+                "Sundaland · 21 thousand years ago · 5 of 12".to_string(),
                 None
             )
         );
@@ -243,13 +243,13 @@ mod tests {
         );
         assert_eq!(
             banner_lines(BannerKey::Next(2), &BENCH_REGIONS).0,
-            "Next: Himalayas · Present · 3 of 10"
+            "Next: Himalayas · Present · 3 of 12"
         );
         assert_eq!(
             banner_lines(BannerKey::Pan(7), &BENCH_REGIONS),
             (
                 "Globe · Beringia to Rockies ice margin".to_string(),
-                Some("8 of 10".to_string())
+                Some("8 of 12".to_string())
             )
         );
         assert_eq!(
@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(
             low(BannerKey::In(4, Some(Segment::Climb))),
             (
-                "Carboniferous swamp · 310 million years ago · 5 of 6".to_string(),
+                "Carboniferous swamp · 310 million years ago · 5 of 8".to_string(),
                 Some("skim".to_string())
             )
         );

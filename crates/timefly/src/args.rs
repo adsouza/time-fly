@@ -22,12 +22,12 @@ pub struct LaunchArgs {
     pub diagnostics_probe: Option<ProbeMode>,
     /// `--scrub-bench` (web: `?scrub-bench`): run the automated scrub benchmark and report.
     pub scrub_bench: bool,
-    /// `--region-bench` (web: `?region-bench`): fly the scripted path in the eight bench regions,
+    /// `--region-bench` (web: `?region-bench`): fly the scripted path in the eleven bench regions,
     /// then the enter/leave memory cycles, and report. It takes precedence over `--scrub-bench`.
     /// With `--region` it benches only that region: one flight, no globe pan or memory cycles.
     pub region_bench: bool,
     /// `--low-flight-bench` (web: `?low-flight-bench`, M4 Task 13): the region bench's stages
-    /// and gates over the low path (descend, skim, weave, treetop, climb) in the six low-flight
+    /// and gates over the low path (descend, skim, weave, treetop, climb) in the eight low-flight
     /// regions. A bare flag. It takes precedence over the journey and scrub benches, the region
     /// bench over it; with `--region` it flies only that region.
     pub low_flight_bench: bool,
