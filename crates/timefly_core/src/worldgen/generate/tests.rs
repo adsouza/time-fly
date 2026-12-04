@@ -3929,6 +3929,62 @@ mod water {
         assert_eq!(all_bits(&prep.finish().finish()), whole);
     }
 
+    /// Plans `prep` and fills it through [`RegionPrep::fill_runs`], sampling the runs last first
+    /// (as parallel workers might finish) and adding them in order.
+    fn fill_by_runs<F: CoarseField>(prep: &mut RegionPrep<'_, F>, chunk: usize) {
+        while prep.stage() == PrepStage::Plan {
+            prep.step(u32::MAX);
+        }
+        assert_eq!(prep.stage(), PrepStage::Fill);
+        let runs = prep.fill_runs(chunk);
+        assert!(runs.len() > 1, "{} runs", runs.len());
+        let sampler = prep.fill_sampler();
+        let mut filled: Vec<_> = runs.iter().rev().map(|r| sampler.sample(r)).collect();
+        filled.reverse();
+        for f in filled {
+            prep.add_fill(f);
+        }
+        assert_eq!(prep.stage(), PrepStage::Lakes);
+        assert!(prep.fill_runs(chunk).is_empty());
+    }
+
+    #[test]
+    fn a_fill_in_runs_or_handed_over_matches_one_in_steps() {
+        let (hydro, floor) = equator_river(150.0, steep_bed, 0.05);
+        let field = FnField {
+            f: floor,
+            spacing_m: 1852.0,
+            koppen: Some(26),
+        };
+        let spec = spec_at(LAT.dir(eq(405)), 0.0, 65, 17);
+        let whole = all_bits(&RegionGenerator::new(spec, &field, Some(&hydro)).finish());
+        for chunk in [1, 37, 1 << 20] {
+            let mut prep = RegionPrep::new(spec, &field, Some(&hydro), None);
+            fill_by_runs(&mut prep, chunk);
+            assert_eq!(all_bits(&prep.finish().finish()), whole, "runs of {chunk}");
+        }
+        // Filled without the pass (as the job does while the era's pass runs), then handed to
+        // the prep that has it.
+        let mut early = RegionPrep::new(spec, &field, None, None);
+        fill_by_runs(&mut early, 97);
+        let filled = early.into_filled().expect("filled");
+        let prep = RegionPrep::new(spec, &field, Some(&hydro), None).with_filled(filled);
+        assert_eq!(prep.stage(), PrepStage::Lakes);
+        assert_eq!(all_bits(&prep.finish().finish()), whole, "handed over");
+        // Another region's lattices are not taken up, nor is an unfilled prep handed over.
+        let mut other = RegionPrep::new(spec_at(LAT.dir(eq(407)), 0.0, 65, 17), &field, None, None);
+        fill_by_runs(&mut other, 1 << 20);
+        let prep = RegionPrep::new(spec, &field, Some(&hydro), None)
+            .with_filled(other.into_filled().expect("filled"));
+        assert_eq!(prep.stage(), PrepStage::Plan);
+        assert_eq!(all_bits(&prep.finish().finish()), whole, "kept its own");
+        assert!(
+            RegionPrep::new(spec, &field, None, None)
+                .into_filled()
+                .is_none()
+        );
+    }
+
     #[test]
     fn rows_carry_the_water_fields_in_any_order() {
         let (hydro, floor) = equator_river(150.0, steep_bed, 0.05);

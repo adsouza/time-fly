@@ -50,7 +50,7 @@
 //! paint, the ecology pass and the plants all read. The snowline, ice and cap rules follow
 //! unchanged, and the shoreline and ice still come from the coarse field (ICE-6G).
 
-use std::ops::Range;
+use std::ops::{Not, Range};
 
 use tracing::instrument;
 
@@ -259,6 +259,46 @@ pub struct RegionPrep<'a, F: CoarseField> {
     units_done: u64,
 }
 
+/// One run of a region's lattice fill ([`RegionPrep::fill_runs`]): nodes of one lattice's face.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FillRun {
+    lattice: usize,
+    face: usize,
+    nodes: Range<usize>,
+}
+
+/// A [`FillRun`]'s nodes, sampled ([`FillSampler::sample`]), for [`RegionPrep::add_fill`].
+pub struct FilledRun {
+    run: FillRun,
+    nodes: Vec<lattice::Node>,
+}
+
+/// Samples [`FillRun`]s from a region's planned lattices; it reads only the field, so runs can be
+/// sampled side by side ([`RegionPrep::fill_sampler`]).
+pub struct FillSampler<'p, F: CoarseField> {
+    field: &'p F,
+    lattices: &'p [Lattice],
+}
+
+impl<F: CoarseField> FillSampler<'_, F> {
+    /// The run's nodes, exactly as the prep's own fill samples them.
+    pub fn sample(&self, run: &FillRun) -> FilledRun {
+        FilledRun {
+            run: run.clone(),
+            nodes: self.lattices[run.lattice].sample_run(self.field, run.face, run.nodes.clone()),
+        }
+    }
+}
+
+/// A region's lattices once planned and filled ([`RegionPrep::into_filled`]): the prep's
+/// field-only work, which a later prep of the same spec and field takes up
+/// ([`RegionPrep::with_filled`]) instead of sampling again. The region job does it while the
+/// era's continental pass runs, since neither needs the other.
+pub struct FilledLattices {
+    spec: RegionSpec,
+    lattices: Vec<Lattice>,
+}
+
 impl<'a, F: CoarseField> RegionPrep<'a, F> {
     /// Sizes the lattices. Cheap: no field samples. `hydro` is the era's continental pass; with
     /// `None` the region has no rivers, lakes or boulders, and its heights are M3's. `climate` is
@@ -365,6 +405,84 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             rivers: &self.rivers,
             lake_fits: &self.lake_fits,
         }
+    }
+
+    /// The fill's remaining nodes in runs of at most `chunk` nodes, in the order its own steps
+    /// would sample them; empty outside [`PrepStage::Fill`]. Sample them in any order (and side
+    /// by side) with [`fill_sampler`](Self::fill_sampler), then hand them back in this order to
+    /// [`add_fill`](Self::add_fill): the lattices come out exactly as [`step`](Self::step) fills
+    /// them.
+    pub fn fill_runs(&self, chunk: usize) -> Vec<FillRun> {
+        let Phase::Fill(first) = self.phase else {
+            return Vec::new();
+        };
+        (first..self.lattices.len())
+            .flat_map(|lattice| {
+                self.lattices[lattice]
+                    .fill_runs(chunk)
+                    .into_iter()
+                    .map(move |(face, nodes)| FillRun {
+                        lattice,
+                        face,
+                        nodes,
+                    })
+            })
+            .collect()
+    }
+
+    /// Samples [`fill_runs`](Self::fill_runs)' runs.
+    pub fn fill_sampler(&self) -> FillSampler<'_, F> {
+        FillSampler {
+            field: self.field,
+            lattices: &self.lattices,
+        }
+    }
+
+    /// Stores a sampled run; runs go back in [`fill_runs`](Self::fill_runs)' order. Once the
+    /// last is in, the prep moves on to [`PrepStage::Lakes`].
+    pub fn add_fill(&mut self, filled: FilledRun) {
+        let FilledRun { run, nodes } = filled;
+        self.lattices[run.lattice].add_run(run.face, run.nodes.start, nodes);
+        while let Phase::Fill(i) = self.phase {
+            if !self.lattices[i].filled() {
+                break;
+            }
+            self.phase = if i + 1 < self.lattices.len() {
+                Phase::Fill(i + 1)
+            } else {
+                Phase::Lakes
+            };
+        }
+    }
+
+    /// The planned and filled lattices, for a later prep of the same spec and field; `None`
+    /// before the fill is done.
+    pub fn into_filled(self) -> Option<FilledLattices> {
+        matches!(self.phase, Phase::Plan(_) | Phase::Fill(_))
+            .not()
+            .then_some(FilledLattices {
+                spec: self.spec,
+                lattices: self.lattices,
+            })
+    }
+
+    /// Takes up `filled` (from a prep of the same spec, over the same field) in place of its own
+    /// plan and fill, so its first step checks the lakes. A prep that has started, or `filled`
+    /// from another spec, keeps its own.
+    #[must_use]
+    pub fn with_filled(mut self, filled: FilledLattices) -> Self {
+        let same = filled.spec == self.spec
+            && filled.lattices.len() == self.lattices.len()
+            && filled
+                .lattices
+                .iter()
+                .zip(&self.lattices)
+                .all(|(a, b)| a.same_layout(b));
+        if same && self.phase == Phase::Plan(0) && self.units_done == 0 {
+            self.lattices = filled.lattices;
+            self.phase = Phase::Lakes;
+        }
+        self
     }
 
     /// The stage the next [`step`](Self::step) works in.

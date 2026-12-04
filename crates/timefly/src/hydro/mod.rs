@@ -1,6 +1,6 @@
 //! The continental water pass in the shell (rivers and lakes design §4.1, Task 4): Task 3's
 //! [`HydroPrep`](timefly_core::hydrology::HydroPrep) run once per era and kept in a
-//! [`HydroCache`] of [`HYDRO_CACHE_ERAS`] eras.
+//! [`HydroCache`] of [`CACHE_ERAS`] eras.
 //!
 //! - **Prefetch.** On the globe, once the snapshot nearest [`GlobeTime`] has not changed for
 //!   [`HYDRO_SETTLE_S`] on the [`LoadClock`], the plugin asks for its pass
@@ -39,7 +39,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::hydrology::params::{HYDRO_CACHE_ERAS, HYDRO_SETTLE_S};
+use timefly_core::hydrology::params::{HYDRO_CACHE_ERAS, HYDRO_CACHE_ERAS_WEB, HYDRO_SETTLE_S};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 
 use crate::asset_retry::{AssetRetry, classify_grid_load_error};
@@ -242,7 +242,15 @@ struct FailedEra {
     retry: AssetRetry,
 }
 
-/// Finished passes, least recently used first out, at most [`HYDRO_CACHE_ERAS`] eras keyed by
+/// The eras [`HydroCache`] keeps: [`HYDRO_CACHE_ERAS`] natively, [`HYDRO_CACHE_ERAS_WEB`] on the
+/// web.
+pub const CACHE_ERAS: usize = if cfg!(target_arch = "wasm32") {
+    HYDRO_CACHE_ERAS_WEB
+} else {
+    HYDRO_CACHE_ERAS
+};
+
+/// Finished passes, least recently used first out, at most [`CACHE_ERAS`] eras keyed by
 /// `age.0.to_bits()`; plus the pass in flight and the eras whose pass failed.
 #[derive(Resource, Default, Debug)]
 pub struct HydroCache {
@@ -282,7 +290,7 @@ impl HydroCache {
     }
 
     /// Adds an era's result (keyed by its age), then evicts the least recently used eras down
-    /// to [`HYDRO_CACHE_ERAS`].
+    /// to [`CACHE_ERAS`].
     pub fn insert(&mut self, hydrology: Arc<EraHydrology>) {
         self.insert_missing(hydrology, MissingInputs::default());
     }
@@ -300,7 +308,7 @@ impl HydroCache {
             missing,
             stale: false,
         });
-        while self.eras.len() > HYDRO_CACHE_ERAS {
+        while self.eras.len() > CACHE_ERAS {
             let oldest = (0..self.eras.len())
                 .min_by_key(|&i| self.eras[i].last_used)
                 .expect("not empty");
@@ -807,23 +815,31 @@ mod tests {
     }
 
     #[test]
-    fn the_cache_keeps_two_eras() {
-        assert_eq!(HYDRO_CACHE_ERAS, 2);
+    fn the_cache_keeps_its_eras() {
+        assert_eq!(CACHE_ERAS, 4);
         let mut cache = HydroCache::default();
         let (a, b, c) = (YearsBp(0.0), YearsBp(21.0e3), YearsBp(1.0e6));
+        let more = [YearsBp(6.0e3), YearsBp(11.0e3)];
         assert_eq!(cache.status(a), HydroStatus::Absent);
         cache.insert(era(a.0));
         cache.insert(era(b.0));
+        for m in more {
+            cache.insert(era(m.0));
+        }
         // `a` is used again, so `b` is the least recently used.
         assert!(cache.get(a).is_some());
         cache.insert(era(c.0));
-        assert_eq!(cache.len(), HYDRO_CACHE_ERAS);
+        assert_eq!(cache.len(), CACHE_ERAS);
         assert!(matches!(cache.status(a), HydroStatus::Ready(h) if h.age == a));
         assert_eq!(cache.status(b), HydroStatus::Absent);
         assert!(matches!(cache.status(c), HydroStatus::Ready(_)));
+        assert!(
+            more.iter()
+                .all(|&m| matches!(cache.status(m), HydroStatus::Ready(_)))
+        );
         // Re-inserting an era replaces it rather than holding it twice.
         cache.insert(era(c.0));
-        assert_eq!(cache.len(), 2);
+        assert_eq!(cache.len(), CACHE_ERAS);
         // Running and failed eras.
         cache.running = Some(RunningPass {
             age: b,

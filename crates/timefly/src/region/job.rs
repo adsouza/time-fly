@@ -268,6 +268,26 @@ impl Drop for Running {
     }
 }
 
+/// A region's lattice fill running ahead of its run ([`generate::fill_until_cancelled`]), from
+/// the tiles stage on: it reads only the tiles and frames, so it overlaps the waits for the era's
+/// pass and the climate. Dropping it (the job replaced) cancels it.
+#[cfg(not(target_arch = "wasm32"))]
+struct EarlyFillTask {
+    task: Option<Task<Option<generate::EarlyFill>>>,
+    /// Shared with the run that takes the fill up, so cancelling either stops both.
+    cancel: Arc<std::sync::atomic::AtomicBool>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Drop for EarlyFillTask {
+    fn drop(&mut self) {
+        if self.task.is_some() {
+            self.cancel
+                .store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+}
+
 enum Stage {
     Frames(FrameLoads),
     Tiles {
@@ -287,6 +307,9 @@ enum Stage {
         climate: ClimateWait,
         /// The land-use steps the age reads, loading alongside the climate (M5 Task 8).
         landuse: LandUseWait,
+        /// The lattice fill, started once the tiles are in (native, parallel runs).
+        #[cfg(not(target_arch = "wasm32"))]
+        early: Option<EarlyFillTask>,
     },
     /// The era's climate grids for its biome (M4 Task 4), once the pass is in: today's and the
     /// era's two, through the session's grid cache.
@@ -302,6 +325,8 @@ enum Stage {
         /// [`climate_wait_max_s`]).
         since_s: f64,
         max_s: f64,
+        #[cfg(not(target_arch = "wasm32"))]
+        early: Option<EarlyFillTask>,
     },
     Running {
         run: Running,
@@ -826,6 +851,8 @@ pub(super) fn advance_frames(
         hydro: HydroWait::default(),
         climate: ClimateWait::default(),
         landuse: LandUseWait::default(),
+        #[cfg(not(target_arch = "wasm32"))]
+        early: None,
     };
 }
 
@@ -877,6 +904,7 @@ pub(super) fn advance_tiles(
     mut hydro_gate: HydroGate,
     mut climate_gate: ClimateGate,
     mut landuse_gate: LandUseGate,
+    settings: Res<RegionSettings>,
 ) {
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
@@ -893,6 +921,8 @@ pub(super) fn advance_tiles(
         hydro,
         climate,
         landuse,
+        #[cfg(not(target_arch = "wasm32"))]
+        early,
     } = &mut job.stage
     else {
         return;
@@ -932,6 +962,36 @@ pub(super) fn advance_tiles(
     if !pending.is_empty() || !index.overview_settled() {
         return;
     }
+    // The lattice fill needs only the tiles and frames: start it now, alongside the era's pass.
+    #[cfg(not(target_arch = "wasm32"))]
+    if early.is_none()
+        && settings.mode == GenMode::Parallel
+        && let Some(globe) = globe.as_deref()
+    {
+        let tiles = cache.tile_set(needed);
+        let fallback = !tiles.missing(needed).is_empty();
+        let inputs = GenInputs {
+            spec,
+            timeline: globe.timeline.clone(),
+            crust: globe.crust.clone(),
+            tiles,
+            frames: frames.clone(),
+            fallback,
+            hydro: None,
+            climate: None,
+            landuse: None,
+        };
+        let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let worker_cancel = cancel.clone();
+        let task = bevy::tasks::AsyncComputeTaskPool::get()
+            .spawn(async move { generate::fill_until_cancelled(&inputs, &worker_cancel) });
+        *early = Some(EarlyFillTask {
+            task: Some(task),
+            cancel,
+        });
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = &settings;
     // The era's continental pass: ready, or this job waits for it (and asks for it once).
     let shown_neighbour = purpose == RequestPurpose::Neighbour;
     let Some(hydrology) = hydro_gate.wait(spec.snapshot, hydro, now_s, shown_neighbour) else {
@@ -1003,6 +1063,8 @@ pub(super) fn advance_tiles(
         landuse: std::mem::take(landuse),
         since_s: now_s,
         max_s: climate_wait_max_s(hydro_wait_s),
+        #[cfg(not(target_arch = "wasm32"))]
+        early: early.take(),
     };
 }
 
@@ -1044,6 +1106,8 @@ pub(super) fn advance_climate(
         landuse,
         since_s,
         max_s,
+        #[cfg(not(target_arch = "wasm32"))]
+        early,
     } = &mut job.stage
     else {
         return;
@@ -1098,10 +1162,20 @@ pub(super) fn advance_climate(
     let run = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
-            let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            // The run takes up the lattice fill started with the tiles, waiting for it if need
+            // be, and shares its cancel flag.
+            let (fill, cancel) = match early.take() {
+                Some(mut e) => (e.task.take(), e.cancel.clone()),
+                None => (None, Arc::new(std::sync::atomic::AtomicBool::new(false))),
+            };
             let worker_cancel = cancel.clone();
-            let task = bevy::tasks::AsyncComputeTaskPool::get()
-                .spawn(async move { generate::generate_until_cancelled(&inputs, &worker_cancel) });
+            let task = bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
+                let early = match fill {
+                    Some(fill) => fill.await,
+                    None => None,
+                };
+                generate::generate_until_cancelled(&inputs, early, &worker_cancel)
+            });
             Running::Task { task, cancel }
         }
         #[cfg(target_arch = "wasm32")]
