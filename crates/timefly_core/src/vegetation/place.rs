@@ -484,7 +484,7 @@ pub(crate) fn clearing_factor(class: SizeClass, grid: &RegionGrid, x: f64, z: f6
 
 /// The texel a cell's categories come from: the inner or apron field by the blend weight, then
 /// one of its four bilinear taps with probability its weight, both from the cell's seed.
-pub(super) fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
+pub(crate) fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
     let s = f64::from(blend_weight(grid, x, z));
     let f = if seed_unit(seed, STREAM_FIELD) < s {
         &grid.apron

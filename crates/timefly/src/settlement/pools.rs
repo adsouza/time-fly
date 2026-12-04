@@ -32,7 +32,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::settlement::{KitId, SettlementField};
 
 use super::material::{SettlementMaterial, building_tag, settlement_material};
-use super::meshes::{block_mesh, building_transform, form_index, form_meshes, platform_mesh};
+use super::meshes::{block_mesh, building_transform, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
 use super::tiles::{
     PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey, SettlementTiles,
@@ -57,7 +57,7 @@ pub const SLOTS_SPAWNED_PER_FRAME: usize = 4_096;
 /// The meshes and the kits' materials, built once at startup.
 #[derive(Resource, Debug)]
 pub struct SettlementAssets {
-    /// Each form's mesh, in [`super::meshes::FORMS`] order.
+    /// Every mesh, in [`super::meshes::MESHES`] order.
     pub forms: Vec<Handle<Mesh>>,
     pub block: Handle<Mesh>,
     /// A raised building's platform: a unit box ([`platform_mesh`]).
@@ -138,10 +138,7 @@ pub fn spawn_building(
     let (mesh, range) = if block {
         (assets.block.clone(), block_range)
     } else {
-        (
-            assets.forms[form_index(b.building.form)].clone(),
-            full_range,
-        )
+        (assets.forms[usize::from(b.mesh)].clone(), full_range)
     };
     let mut building = commands.spawn((
         SettlementBuilding { block },

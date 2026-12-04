@@ -42,13 +42,16 @@ use crate::geo::{GeoDir, RenderDir};
 use crate::hydrology::EraHydrology;
 use crate::landuse::LandUseSample;
 use crate::vegetation::lattice::{LatticeCell, TileRect};
+use crate::worldgen::biome::BiomeClass;
 use crate::worldgen::grid::RegionGrid;
 
 pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_from_json};
 pub use field::SettlementField;
 pub use layout::{Building, FieldPatch, FormId, Layout, MaterialId, OrientedRect, Path, layout};
 pub use params::*;
-pub use sites::{covered_documented, fit_to_water, layout_radius_m, setting_at, sites_in};
+pub use sites::{
+    climate_at, covered_documented, fit_to_water, layout_radius_m, setting_at, sites_in,
+};
 pub use styles::{style_at, style_for_culture};
 
 /// A settlement's size class (D7's table).
@@ -59,6 +62,40 @@ pub enum Tier {
     Village,
     MarketTown,
     Town,
+}
+
+/// The broad climate a site's shelters answer (Task 17): a kit family may give each its own
+/// mesh, as foragers built hide tents on the steppe and tundra, pit houses where winters bite in
+/// the temperate woods, and brush huts in the warm lands.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Climate {
+    Cold,
+    Temperate,
+    Warm,
+}
+
+impl Climate {
+    /// Every climate, in index order.
+    pub const ALL: [Climate; 3] = [Climate::Cold, Climate::Temperate, Climate::Warm];
+
+    /// The climate of `biome` (temperate where it is unknown).
+    pub fn of(biome: Option<BiomeClass>) -> Climate {
+        use BiomeClass::*;
+        match biome {
+            Some(Tundra | Boreal | IceCap | Alpine | ColdDesert | Steppe) => Climate::Cold,
+            Some(TropicalRainforest | MonsoonSavanna | HotDesert | Mediterranean) => Climate::Warm,
+            Some(TemperateBroadleaf | TemperateRainforest) | None => Climate::Temperate,
+        }
+    }
+
+    /// Its name in `kits.json`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Climate::Cold => "cold",
+            Climate::Temperate => "temperate",
+            Climate::Warm => "warm",
+        }
+    }
 }
 
 /// A kit family (Task 12 fills them from `kits.json`).

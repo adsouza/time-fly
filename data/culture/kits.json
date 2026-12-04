@@ -50,6 +50,58 @@
         "Rao, S. R. (1979, 1985). Lothal: A Harappan Port Town (1955-62). Memoirs of the Archaeological Survey of India 78.",
         "Bisht, R. S. (2015). Excavations at Dholavira (1989-90 to 2004-05). Archaeological Survey of India."
       ]
+    },
+    {
+      "id": "camps",
+      "name": "Pre-farming camps",
+      "cultures": [],
+      "era_bce": [300000, -1900],
+      "region": "worldwide",
+      "climate": "every climate, each with its own shelter",
+      "materials": {
+        "baked_brick": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Foragers fired no brick: the same shelters as the reed material."
+        },
+        "mud_brick": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [0.96, 0.94, 0.92],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Foragers made no brick: the same shelters, a little darker with smoke and age."
+        },
+        "reed": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Tents of sewn hides on a cone of poles (the hide tent draws as the wall part); huts of brush, grass or bark and pit-house roofs of poles under earth and thatch (both draw as the roof part)."
+        }
+      },
+      "forms": {
+        "shelter": "A camp's shelter for its climate: a conical hide tent where it is cold (the tundra, the taiga, the steppe and the mountains: the mammoth-steppe hunters, the chum and the tipi), a pit house roofed with poles, earth and thatch in the temperate woods (the Jōmon, the Basketmakers, the plateau), a low dome of bent poles under brush or bark in the warm lands (the wurley and gunyah, the wickiup, the San's grass huts).",
+        "house": "A forager band's larger dwelling: the same shelter for its climate, as big as the plot.",
+        "courtyard_house": "No courtyard houses: the same shelter for its climate."
+      },
+      "meshes": {
+        "shelter": {"cold": "hide_tent", "temperate": "pit_house", "warm": "brush_hut"},
+        "house": {"cold": "hide_tent", "temperate": "pit_house", "warm": "brush_hut"},
+        "courtyard_house": {"cold": "hide_tent", "temperate": "pit_house", "warm": "brush_hut"}
+      },
+      "streets": "Paths from each shelter to the hearth, in a ring, a crescent or a loose cluster.",
+      "not_yet_drawn": "Hearths, drying racks, windbreaks and the mammoth-bone walls of the Russian Plain.",
+      "references": [
+        "Binford, L. R. (2001). Constructing Frames of Reference: An Analytical Method for Archaeological Theory Building Using Hunter-Gatherer and Environmental Data Sets. University of California Press.",
+        "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
+        "Soffer, O. (1985). The Upper Paleolithic of the Central Russian Plain. Academic Press.",
+        "Memmott, P. (2007). Gunyah, Goondie and Wurley: The Aboriginal Architecture of Australia. University of Queensland Press.",
+        "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
+        "Habu, J. (2004). Ancient Jomon of Japan. Cambridge University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }
