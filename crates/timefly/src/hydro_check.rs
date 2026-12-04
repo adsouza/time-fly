@@ -1226,6 +1226,46 @@ pub fn site_line(hydro: &EraHydrology, stop: &str, site: &str, at: (f64, f64)) -
     )
 }
 
+/// One judged line per vessel whose era holds `age` (M5 Task 13): its route on the era's rivers
+/// ([`river_route`](timefly_core::maritime::routes::river_route)) must validate, and a reach to
+/// the mouth must end in the ocean.
+pub fn vessel_lines(hydro: &EraHydrology, stop: &str, age: YearsBp) -> Vec<(bool, String)> {
+    use timefly_core::maritime::routes::river_route;
+    timefly_core::maritime::shipped_vessels()
+        .iter()
+        .filter(|v| v.in_era(age))
+        .map(
+            |v| match river_route(&hydro.lattice, &hydro.rivers, &v.water, &v.hull) {
+                Ok(r) => {
+                    let end = r.points().last().map(|p| {
+                        let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(*p)));
+                        format!("({lat:.2}, {lon:.2})")
+                    });
+                    (
+                        true,
+                        format!(
+                            "vessel {} at {stop}: {} nodes, {:.0} km, ending {}{} - PASS",
+                            v.id,
+                            r.points().len(),
+                            r.length_m() / 1e3,
+                            if r.ends_at_sea {
+                                "in the sea at "
+                            } else {
+                                "at "
+                            },
+                            end.unwrap_or_default()
+                        ),
+                    )
+                }
+                Err(e) => (
+                    false,
+                    format!("vessel {} at {stop}: refused, {e:?} - FAIL", v.id),
+                ),
+            },
+        )
+        .collect()
+}
+
 /// The game's discharge at a gauge: the largest of the river nodes within [`OUTLET_START_KM`]
 /// (m³/s), as an outlet's start.
 pub fn game_discharge(hydro: &EraHydrology, at: (f64, f64)) -> Option<f64> {
@@ -1743,12 +1783,16 @@ pub fn hydro_check(
     // Informative (M5 Task 5, Step 3): how far the slice's documented sites lie from the
     // nearest channel at the slice stops. A site more than 10 km away is accepted and recorded.
     let mut site_lines = Vec::new();
+    // Judged (M5 Task 13): every vessel whose era holds a slice stop has a route there that
+    // validates (the Indus boat's runs down the Indus to the sea).
+    let mut boat_lines = Vec::new();
     if sizes.recent_n == HYDRO_RECENT_N {
         for &(label, years) in SLICE_STOPS {
             let run = pass_at(YearsBp(years))?;
             for &(site, at) in SLICE_SITES {
                 site_lines.push(site_line(&run.hydrology, label, site, at));
             }
+            boat_lines.extend(vessel_lines(&run.hydrology, label, YearsBp(years)));
         }
     }
     drop(app);
@@ -1785,6 +1829,10 @@ pub fn hydro_check(
         lines.push(line);
     }
     lines.extend(site_lines);
+    for (ok, line) in boat_lines {
+        pass &= ok;
+        lines.push(line);
+    }
     let mut svgs = Vec::new();
     fs::create_dir_all(out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
     for (bar, (_, reference)) in spec.boxes.iter().zip(&references) {

@@ -58,11 +58,38 @@ pub struct NearObstacles(pub Vec<Obstacle>);
 #[derive(Resource, Clone, Debug, Default)]
 pub struct BoxObstacles(pub Arc<Vec<Obstacle>>);
 
-/// When [`NearObstacles`] was last built: where the fly was and what the tiles near it were.
+/// The moving hulls and masts of the region (region-local), rewritten every frame from the
+/// boats' poses (`crate::ships`, M5 Task 13): [`NearObstacles`] takes those within reach of the
+/// fly every frame, on top of its list of fixed obstacles.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct MovingObstacles(pub Vec<Obstacle>);
+
+/// When [`NearObstacles`] was last built: where the fly was, what the tiles near it were, the
+/// fixed obstacles it found then, and whether moving ones were added since.
 #[derive(Resource, Clone, Debug, Default)]
 struct ObstacleBuild {
     at: Option<DVec3>,
     fingerprint: u64,
+    fixed: Vec<Obstacle>,
+    had_moving: bool,
+}
+
+/// `fixed` with the `moving` obstacles within [`OBSTACLE_REACH_M`] of `fly`, nearest first, at
+/// most [`MAX_OBSTACLES`].
+pub fn with_moving(fixed: &[Obstacle], moving: &[Obstacle], fly: DVec3) -> Vec<Obstacle> {
+    if moving.is_empty() {
+        return fixed.to_vec();
+    }
+    let at = fly.xz();
+    let mut found: Vec<(f64, Obstacle)> = fixed
+        .iter()
+        .chain(moving)
+        .map(|o| (o.ground_distance_m(at), *o))
+        .filter(|(d, _)| *d <= OBSTACLE_REACH_M)
+        .collect();
+    found.sort_by(|a, b| a.0.total_cmp(&b.0));
+    found.truncate(MAX_OBSTACLES);
+    found.into_iter().map(|(_, o)| o).collect()
 }
 
 /// A trunk's `(radius, height)` as shares of its plant's height, for `kind`'s mesh `variant`,
@@ -191,6 +218,7 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     boxes: Option<Res<BoxObstacles>>,
+    moving: Option<Res<MovingObstacles>>,
     mut build: ResMut<ObstacleBuild>,
     mut near: ResMut<NearObstacles>,
 ) {
@@ -211,20 +239,23 @@ fn update_near_obstacles(
         boxes.as_deref().map(|b| Arc::as_ptr(&b.0).cast::<()>()),
         p.xz(),
     );
+    let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
     let moved = build
         .at
         .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);
-    if !moved && print == build.fingerprint {
+    if moved || print != build.fingerprint {
+        build.fixed = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
+        build.at = Some(p);
+        build.fingerprint = print;
+    } else if moving_set.is_empty() && !build.had_moving {
         return;
     }
-    let list = near_obstacles(tiles.placed(), |c| tiles.cap_m(c), rock_set, box_set, p);
+    // Moving hulls are taken every frame, from where they are now.
+    let list = with_moving(&build.fixed, moving_set, p);
+    build.had_moving = !moving_set.is_empty();
     if near.0 != list {
         near.0 = list;
     }
-    *build = ObstacleBuild {
-        at: Some(p),
-        fingerprint: print,
-    };
 }
 
 /// The system that rebuilds [`NearObstacles`]: after navigation has placed the fly, before
@@ -236,6 +267,7 @@ pub struct ObstacleSystems;
 pub fn add_obstacle_systems(app: &mut App) {
     app.init_resource::<NearObstacles>()
         .init_resource::<BoxObstacles>()
+        .init_resource::<MovingObstacles>()
         .init_resource::<ObstacleBuild>()
         .configure_sets(
             Update,
