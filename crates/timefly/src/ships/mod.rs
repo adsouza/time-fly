@@ -9,9 +9,11 @@
 //!   of the banks, and gets [`Vessel::count_on`] boats for the traced length.
 //! - **Each frame** ([`pose_ships`]): every boat's place on its traced path is a function of its
 //!   slot and the virtual clock ([`travel`]); it floats at the drawn water's level with its heave,
-//!   roll and pitch, its sail swaying ([`sway`]), its wake trailing at its heading. Its hull and
-//!   mast, within [`OBSTACLE_REACH_M`] of the fly, are rewritten into [`MovingObstacles`] as an
-//!   oriented box and a capsule.
+//!   roll and pitch, its sail swaying ([`sway`]), its wake trailing at its heading. Boat and wake
+//!   drop by the Earth's curvature for their distance from the camera, as the terrain and the
+//!   water drop ([`dropped`]); the wake is also drawn over the water's depth pull
+//!   ([`wake_placement`]). Its hull and mast, within [`OBSTACLE_REACH_M`] of the fly, are
+//!   rewritten into [`MovingObstacles`] as an oriented box and a capsule.
 //! - **Era changes.** A [`RegionSnapshotChanged`], a new region grid or leaving the region
 //!   despawns every boat at once, before the new world shows; the new grid's boats are built
 //!   only once it is the one shown, so a 1340 BCE stop never shows a 2260 BCE boat.
@@ -39,7 +41,7 @@ use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace};
 use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
 use timefly_core::maritime::{Vessel, shipped_vessels};
-use timefly_core::terrain::blended_water;
+use timefly_core::terrain::{blended_water, curvature_drop_m};
 use timefly_core::worldgen::REGION_SIZE_M;
 use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
@@ -50,6 +52,8 @@ use crate::plants::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::region::RegionSnapshotChanged;
 use crate::render_origin::RenderOrigin;
 use crate::terrain::TERRAIN_LAYER;
+use crate::terrain::view::RegionCamera;
+use crate::water::water_pull_m;
 
 /// Boats draw out to this distance (m), fading over the last [`SHIP_FADE_M`].
 pub const SHIP_RANGE_M: f32 = 8_000.0;
@@ -58,6 +62,33 @@ pub const SHIP_FADE_M: f32 = 400.0;
 pub const EDGE_MARGIN_M: f64 = 2_000.0;
 /// The wake floats this far above the water (m).
 pub const WAKE_LIFT_M: f32 = 0.04;
+/// The share of the light on the sail that passes through the cloth (Bevy's diffuse
+/// transmission): its shaded face shows the sun through it.
+pub const SAIL_TRANSMISSION: f32 = 0.4;
+
+/// A render-space point `at` dropped by the Earth's curvature for its horizontal distance from
+/// a camera at `camera`, as the terrain, the water and the settlements drop in their shaders.
+pub fn dropped(at: Vec3, camera: Vec3) -> Vec3 {
+    let d = f64::from(at.xz().distance(camera.xz()));
+    at - Vec3::Y * curvature_drop_m(d) as f32
+}
+
+/// Where a wake whose apex is at render-space `at` (already [`dropped`]) is drawn for a camera
+/// at `camera`, and its scale: moved toward the camera along the view ray by the water's depth
+/// pull at that distance ([`water_pull_m`]) and scaled about the camera by the same factor, so
+/// it covers the same pixels but is no longer hidden by the water, whose depth `water.wesl`
+/// pulls toward the eye by up to a metre (a wake [`WAKE_LIFT_M`] above it was drawn under it:
+/// the boat renders of 2026-12-04 showed none). Within 50 m of the eye the pull is a share of
+/// the distance, so the scaling matches it at every point of the wake; farther it is near it.
+pub fn wake_placement(at: Vec3, camera: Vec3) -> (Vec3, f32) {
+    let ray = at - camera;
+    let distance = ray.length();
+    if distance <= f32::EPSILON {
+        return (at, 1.0);
+    }
+    let k = 1.0 - water_pull_m(distance, 1.0) / distance;
+    (camera + ray * k, k)
+}
 
 /// Each vessel's route on the shown age's rivers, by index into [`shipped_vessels`]: only
 /// vessels whose era holds the age. Tests insert it directly.
@@ -158,7 +189,11 @@ fn load_ship_assets(
             cull_mode: Some(Face::Back),
             ..two_sided(Color::srgb(0.62, 0.52, 0.34), 0.95)
         }),
-        cloth: materials.add(two_sided(Color::srgb(0.86, 0.82, 0.71), 0.9)),
+        // Thin cotton: lit through from the sunny side, so its shaded face isn't black.
+        cloth: materials.add(StandardMaterial {
+            diffuse_transmission: SAIL_TRANSMISSION,
+            ..two_sided(Color::srgb(0.86, 0.82, 0.71), 0.9)
+        }),
         foam: materials.add(StandardMaterial {
             base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
             alpha_mode: AlphaMode::Blend,
@@ -554,11 +589,15 @@ pub fn pose_ships(
     mut sails: Query<&mut Transform, With<ShipSail>>,
     mut wakes: WakeQuery,
     mut moving: ResMut<MovingObstacles>,
+    cameras: Query<&GlobalTransform, With<RegionCamera>>,
 ) {
     let Some(grid) = ships.grid.as_ref() else {
         return;
     };
     let origin = origin.map(|o| *o).unwrap_or_default();
+    // Last frame's camera (the transforms propagate after this): a few metres off at most,
+    // which moves the drop and the pull by far less than a centimetre.
+    let camera = cameras.iter().next().map(GlobalTransform::translation);
     let elapsed = time.elapsed_secs_f64();
     let vessels = shipped_vessels();
     let mut obstacles = Vec::new();
@@ -569,7 +608,9 @@ pub fn pose_ships(
         let v = &vessels[shown.vessel];
         let pose = boat_pose(grid, &shown.path, v, ship, elapsed);
         let yaw = Quat::from_rotation_y(pose.yaw());
-        *transform = Transform::from_translation(origin.to_render(pose.at_m)).with_rotation(
+        let at = origin.to_render(pose.at_m);
+        let at = camera.map_or(at, |c| dropped(at, c));
+        *transform = Transform::from_translation(at).with_rotation(
             yaw * Quat::from_rotation_x(pose.roll) * Quat::from_rotation_z(pose.pitch),
         );
         *visibility = Visibility::Inherited;
@@ -582,7 +623,11 @@ pub fn pose_ships(
             let stern = pose.at_m
                 - DVec3::new(pose.heading.x, 0.0, pose.heading.y) * (v.hull.length_m / 2.0);
             let at = DVec3::new(stern.x, f64::from(pose.level_m + WAKE_LIFT_M), stern.z);
-            *wake = Transform::from_translation(origin.to_render(at)).with_rotation(yaw);
+            let at = origin.to_render(at);
+            let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c));
+            *wake = Transform::from_translation(at)
+                .with_rotation(yaw)
+                .with_scale(Vec3::splat(scale));
             *wake_visibility = Visibility::Inherited;
         }
         if let Some(fly) = fly.as_deref() {
