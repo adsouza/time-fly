@@ -285,6 +285,17 @@ def test_bad_end_dates_are_errors():
                                          ends={"north-collapse-bce800": "north-alpha-bce900"}))
 
 
+def test_labels_name_an_entry_for_captions():
+    text = sheet([("900", "Alpha", ""), ("800", "Beta", "")])
+    out = chron.build(text, simple_mapping(3, 3, labels={"north-alpha-bce900": "Alphans"}))
+    assert out["entries"][0]["label"] == "Alphans"
+    assert out["entries"][0]["name"] == "Alpha"
+    assert "label" not in out["entries"][1]
+    for labels in ({"north-nothing-bce1": "X"}, {"north-alpha-bce900": " "}):
+        with pytest.raises(ChronologyError):
+            chron.build(text, simple_mapping(3, 3, labels=labels))
+
+
 def test_parse_end_date():
     assert chron.parse_end_date("1100 BCE") == (1100, "bce")
     assert chron.parse_end_date(" 12,000 BCE ") == (12000, "bce")
@@ -294,12 +305,9 @@ def test_parse_end_date():
             chron.parse_end_date(bad)
 
 
-STILL_HERE = {
-    "australia-first-australians-bce48000", "maghreb-berbers-bce9670",
-    "north-america-haida-bce8000", "north-america-makah-bce2000",
-    "southern-africa-bantu-farmers-ce300", "arabia-muslims-ce622",
-    "east-africa-swahili-towns-ce800",
-}
+# Cultures the game's settlements still show today (owner, 2026-12-04: captions follow the
+# settlements).
+STILL_HERE: set[str] = set()
 
 
 def test_every_civilization_ends_unless_still_here(shipped):

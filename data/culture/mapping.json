@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits.",
+ "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea, the Western Sahel, the Swahili Coast and labels the 2026-12-04 label fixes.",
  "conventions": [
   {"rows": [2, 131], "convention": "bce"},
   {"rows": [132, 164], "convention": "ce"}
@@ -56,7 +56,16 @@
   "frangistan-roman-kingdom-bce753": "italy",
   "frangistan-roman-republic-bce509": "italy",
   "mesoamerica-teotihuacans-ce150": "central-mexico",
-  "mesoamerica-toltecs-ce950": "central-mexico"
+  "mesoamerica-toltecs-ce950": "central-mexico",
+  "india-hakra-wares-bce3800": "indus-valley",
+  "india-kot-diji-bce2800": "indus-valley",
+  "india-harappa-bce2610": "indus-valley",
+  "india-collapse-bce1800": "indus-valley",
+  "japan-and-korea-three-kingdoms-of-korea-bce57": "korea",
+  "japan-and-korea-silla-unification-ce668": "korea",
+  "sahel-djenne-djenno-bce250": "western-sahel",
+  "sahel-ghana-empire-ce750": "western-sahel",
+  "east-africa-swahili-towns-ce800": "swahili-coast"
  },
  "replaces": {
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -185,7 +194,17 @@
   "north-america-mississippian-ce900": "1600 CE",
   "andes-chimu-ce900": "1470 CE",
   "mesoamerica-toltecs-ce950": "1150 CE",
-  "china-song-ce960": "1279 CE"
+  "china-song-ce960": "1279 CE",
+  "maghreb-berbers-bce9670": "670 CE",
+  "arabia-muslims-ce622": "1950 CE",
+  "north-america-haida-bce8000": "1785 CE",
+  "north-america-makah-bce2000": "1785 CE",
+  "australia-first-australians-bce48000": "1788 CE",
+  "east-africa-swahili-towns-ce800": "1950 CE",
+  "southern-africa-bantu-farmers-ce300": "1950 CE"
+ },
+ "labels": {
+  "india-harappa-bce2610": "Harappan civilization"
  },
  "uncertain": []
 }

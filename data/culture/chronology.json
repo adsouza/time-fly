@@ -145,7 +145,10 @@
    "year": 48000,
    "game_age": 50025.0,
    "uncertain": false,
-   "polygon": "australia"
+   "polygon": "australia",
+   "end_year": 1788,
+   "end_convention": "ce",
+   "end_game_age": 238.0
   },
   {
    "id": "frangistan-modern-humans-arrive-bce43000",
@@ -342,7 +345,10 @@
    "year": 9670,
    "game_age": 11695.0,
    "uncertain": false,
-   "polygon": "maghreb"
+   "polygon": "maghreb",
+   "end_year": 670,
+   "end_convention": "ce",
+   "end_game_age": 1356.0
   },
   {
    "id": "mesopotamia-tell-qaramel-bce9670",
@@ -529,7 +535,10 @@
    "year": 8000,
    "game_age": 10025.0,
    "uncertain": false,
-   "polygon": "pacific-northwest"
+   "polygon": "pacific-northwest",
+   "end_year": 1785,
+   "end_convention": "ce",
+   "end_game_age": 241.0
   },
   {
    "id": "andes-las-vegas-bce8000",
@@ -1044,7 +1053,7 @@
    "year": 3800,
    "game_age": 5825.0,
    "uncertain": false,
-   "polygon": "india"
+   "polygon": "indus-valley"
   },
   {
    "id": "frangistan-maltese-temples-bce3600",
@@ -1348,7 +1357,7 @@
    "year": 2800,
    "game_age": 4825.0,
    "uncertain": false,
-   "polygon": "india",
+   "polygon": "indus-valley",
    "replaces": "india-hakra-wares-bce3800"
   },
   {
@@ -1423,7 +1432,8 @@
    "year": 2610,
    "game_age": 4635.0,
    "uncertain": false,
-   "polygon": "india",
+   "polygon": "indus-valley",
+   "label": "Harappan civilization",
    "replaces": "india-kot-diji-bce2800"
   },
   {
@@ -1714,7 +1724,10 @@
    "year": 2000,
    "game_age": 4025.0,
    "uncertain": false,
-   "polygon": "pacific-northwest"
+   "polygon": "pacific-northwest",
+   "end_year": 1785,
+   "end_convention": "ce",
+   "end_game_age": 241.0
   },
   {
    "id": "china-erlitou-bce1900",
@@ -1756,7 +1769,7 @@
    "year": 1800,
    "game_age": 3825.0,
    "uncertain": false,
-   "polygon": "india",
+   "polygon": "indus-valley",
    "ends": "india-harappa-bce2610"
   },
   {
@@ -3121,7 +3134,7 @@
    "year": 250,
    "game_age": 2275.0,
    "uncertain": false,
-   "polygon": "sahel",
+   "polygon": "western-sahel",
    "end_year": 1400,
    "end_convention": "ce",
    "end_game_age": 626.0
@@ -3243,7 +3256,7 @@
    "year": 57,
    "game_age": 2082.0,
    "uncertain": false,
-   "polygon": "japan-and-korea",
+   "polygon": "korea",
    "end_year": 668,
    "end_convention": "ce",
    "end_game_age": 1358.0
@@ -3495,7 +3508,10 @@
    "year": 300,
    "game_age": 1726.0,
    "uncertain": false,
-   "polygon": "southern-africa"
+   "polygon": "southern-africa",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "north-america-hohokam-ce300",
@@ -3708,7 +3724,10 @@
    "year": 622,
    "game_age": 1404.0,
    "uncertain": false,
-   "polygon": "arabia"
+   "polygon": "arabia",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "persia-muslims-ce651",
@@ -3734,7 +3753,7 @@
    "year": 668,
    "game_age": 1358.0,
    "uncertain": false,
-   "polygon": "japan-and-korea"
+   "polygon": "korea"
   },
   {
    "id": "southeast-asia-srivijaya-ce671",
@@ -3779,7 +3798,7 @@
    "year": 750,
    "game_age": 1276.0,
    "uncertain": false,
-   "polygon": "sahel",
+   "polygon": "western-sahel",
    "end_year": 1240,
    "end_convention": "ce",
    "end_game_age": 786.0
@@ -3872,7 +3891,10 @@
    "year": 800,
    "game_age": 1226.0,
    "uncertain": false,
-   "polygon": "east-africa"
+   "polygon": "swahili-coast",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "southeast-asia-khmer-empire-ce802",

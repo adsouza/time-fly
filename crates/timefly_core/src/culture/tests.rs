@@ -109,22 +109,16 @@ fn ended_cultures_stay_out_of_the_present() {
     let (lat, lon) = YOSEMITE;
     assert!(cultures(lat, lon, YearsBp(0.0)).is_empty());
     assert!(cultures(POVERTY_POINT.0, POVERTY_POINT.1, YearsBp(0.0)).is_empty());
-    // Peoples still here keep their spans.
+    // Captions follow the settlements (owner, 2026-12-04): Mecca's towns are modern today, so
+    // no culture names them; the Muslims hold it while its towns are medinas.
+    assert!(cultures(MECCA.0, MECCA.1, YearsBp(0.0)).is_empty());
     assert_eq!(
-        cultures(MECCA.0, MECCA.1, YearsBp(0.0)),
+        cultures(MECCA.0, MECCA.1, ce(1900.0)),
         vec!["Muslims".to_string()]
     );
-    // Every civilization either ends (by date, End or successor) or is on the list of those
-    // still here.
-    let still_here = [
-        "australia-first-australians-bce48000",
-        "maghreb-berbers-bce9670",
-        "north-america-haida-bce8000",
-        "north-america-makah-bce2000",
-        "southern-africa-bantu-farmers-ce300",
-        "arabia-muslims-ce622",
-        "east-africa-swahili-towns-ce800",
-    ];
+    // Every civilization either ends (by date, End or successor) or is one the game's
+    // settlements still show today.
+    let still_here: [&str; 0] = [];
     for (i, e) in chron().entries().iter().enumerate() {
         if e.kind != EntryKind::Civilization {
             continue;
@@ -197,6 +191,55 @@ fn minoans_caption_over_the_aegean_not_scandinavia() {
     let aegean = regions().id("aegean").unwrap();
     assert!(regions().contains(aegean, latlon_to_geo(KNOSSOS.0, KNOSSOS.1)));
     assert!(!regions().contains(aegean, latlon_to_geo(STOCKHOLM.0, STOCKHOLM.1)));
+}
+
+/// The Sahel column ran to Sudan's Red Sea coast, so the Ghana empire captioned there (owner,
+/// 2026-12-04). It and Djenné-Djenno now hold only the western Sahel.
+#[test]
+fn ghana_stays_in_the_western_sahel() {
+    const KOUMBI_SALEH: (f64, f64) = (15.77, -7.97);
+    const PORT_SUDAN: (f64, f64) = (19.6, 37.2);
+    const KHARTOUM: (f64, f64) = (15.6, 32.5);
+    let age = ce(1000.0);
+    let ghana = cultures(KOUMBI_SALEH.0, KOUMBI_SALEH.1, age);
+    assert_eq!(
+        ghana.first().map(String::as_str),
+        Some("Ghana empire"),
+        "{ghana:?}"
+    );
+    for (lat, lon) in [PORT_SUDAN, KHARTOUM] {
+        let here = cultures(lat, lon, age);
+        assert!(
+            !here
+                .iter()
+                .any(|n| n == "Ghana empire" || n == "Djenné-Djenno"),
+            "{lat},{lon}: {here:?}"
+        );
+    }
+}
+
+/// The Swahili towns hold the coast, not Aksum's highlands (owner, 2026-12-04).
+#[test]
+fn aksum_keeps_its_highlands_after_the_swahili_towns_begin() {
+    const AKSUM: (f64, f64) = (14.13, 38.72);
+    const KILWA: (f64, f64) = (-8.96, 39.51);
+    const LAMU: (f64, f64) = (-2.27, 40.90);
+    let age = ce(900.0);
+    let aksum = cultures(AKSUM.0, AKSUM.1, age);
+    assert_eq!(
+        aksum.first().map(String::as_str),
+        Some("Aksum"),
+        "{aksum:?}"
+    );
+    for (lat, lon) in [KILWA, LAMU] {
+        let here = cultures(lat, lon, age);
+        assert_eq!(
+            here.first().map(String::as_str),
+            Some("Swahili towns"),
+            "{here:?}"
+        );
+    }
+    assert!(cultures(KILWA.0, KILWA.1, YearsBp(0.0)).is_empty());
 }
 
 /// The owner's 2026-12-03 split: two cultures that held a region at once each get their part of
@@ -340,7 +383,7 @@ fn the_shipped_chronology_and_regions_validate() {
         assert!(r.id(&e.region).is_some(), "{} column {}", e.id, e.region);
         assert!(r.id(&e.polygon).is_some(), "{} polygon {}", e.id, e.polygon);
     }
-    assert_eq!(r.all().len(), 38);
+    assert_eq!(r.all().len(), 42);
     for region in r.all() {
         assert!(
             region.polygons.iter().all(|p| p.vertices().len() <= 400),

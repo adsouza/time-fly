@@ -98,6 +98,18 @@ def test_part_rings_keep_big_rings_and_each_countrys_biggest():
     assert max(p[1] for r in clipped for p in r) == 2
 
 
+def test_a_box_part_is_its_own_ring():
+    assert regions.part_rings({"box": {"lat": [-2.0, 1.0], "lon": [40.0, 42.0]}}, [], []) == [
+        [(40.0, -2.0), (42.0, -2.0), (42.0, 1.0), (40.0, 1.0)]
+    ]
+    for bad in (
+        {"box": {"lat": [1.0, -2.0], "lon": [40.0, 42.0]}},
+        {"box": {"lat": [-2.0, 1.0], "lon": [40.0, 42.0]}, "countries": ["AAA"]},
+    ):
+        with pytest.raises(regions.OutlineError):
+            regions.part_rings(bad, [], [])
+
+
 def test_the_bake_writes_the_table(tmp_path):
     raw = tmp_path / "raw"
     (raw / "naturalearth").mkdir(parents=True)

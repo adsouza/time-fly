@@ -71,6 +71,24 @@ pub struct Entry {
     /// For a `Civilization`: the game age its span closes at, from the mapping's end dates (younger
     /// than its start). `None` for a culture still here, or one an `End` or a successor closes.
     pub end: Option<YearsBp>,
+    /// The name captions show, where the sheet's reads as something else (the mapping's
+    /// `labels`: *Harappa* reads as the city, so the civilization shows as *Harappan
+    /// civilization*). `None` shows [`Entry::name`].
+    pub label: Option<String>,
+}
+
+impl Entry {
+    /// The name captions show: the label if the mapping gives one, else the sheet's name.
+    pub fn display_name(&self) -> &str {
+        self.label.as_deref().unwrap_or(&self.name)
+    }
+
+    /// Whether captions name it: civilizations, their phases, ends and arrivals. Inventions
+    /// (`Technology`) and one-off events and finds (`Event`) stay out of captions (owner,
+    /// 2026-12-04); farming and settlements still read them.
+    pub fn is_captioned(&self) -> bool {
+        !matches!(self.kind, EntryKind::Technology | EntryKind::Event)
+    }
 }
 
 /// Why a chronology was refused.
@@ -173,6 +191,7 @@ impl Chronology {
                 ends: None,
                 replaces: None,
                 end: e["end_game_age"].as_f64().map(YearsBp),
+                label: e["label"].as_str().map(str::to_string),
                 id,
             };
             raw.push((

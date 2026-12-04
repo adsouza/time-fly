@@ -3,11 +3,19 @@
 //!
 //! - **Point and age.** The ground point below the fly and the shown age. Only entries whose
 //!   polygon holds the point can caption, and none before its date.
+//! - **Cultures only.** Captions name civilizations, their phases, ends and arrivals. Inventions
+//!   and one-off events and finds never caption (owner, 2026-12-04): they read as the name of the
+//!   place in the caption line.
 //! - **Eligible** (D5): an entry whose date is at most [`CAPTION_WINDOW_S`] older than the age in
-//!   slider position, or whose date the last age change crossed from older to younger. In a region
+//!   slider position, or whose date the last age change crossed from older to younger, as long as
+//!   it is younger than the next older stop: a long jump forward (21 ka to 4,285 years, or to the
+//!   present) crosses thousands of years, and their entries are history by then. A civilization
+//!   shows this way only while its span still covers the age. In a region
 //!   at a stop, also the arrival captions: the culture [`culture_at`] names first (smallest region
 //!   first), with how long it has existed, then the place's other entries dated after the next
-//!   older stop, oldest first, each with how long ago it was.
+//!   older stop, oldest first, each with how long before the age it was (*years earlier*; *years
+//!   ago* at the present). A civilization that began and ended in that time shows its dates (*Kot
+//!   Diji · Indus Valley · 2800 BCE to 2610 BCE*).
 //! - **One at a time**, in this order: the arrival caption, the arrival list (oldest first), then a
 //!   just-crossed date, then the smallest polygon, kind ([`kind_rank`]), the nearest date and the
 //!   id. The rest wait until the current one has faded out.
@@ -19,10 +27,10 @@
 
 use std::collections::BTreeSet;
 
-use super::attribution::culture_at;
+use super::attribution::{culture_at, span_of};
 use super::entries::{Chronology, Entry, EntryId, EntryKind};
 use super::regions::Regions;
-use super::{capitalised, caption_text, format_entry_date, place_name};
+use super::{age_year_text, capitalised, caption_text, format_entry_date, place_name};
 use crate::deep_time::{StopCatalog, YearsBp, years_to_slider};
 use crate::geo::GeoDir;
 
@@ -44,9 +52,10 @@ pub const CAPTION_OPACITY: f32 = 0.7;
 pub enum Wording {
     /// D2's table: *Natufians · Levant · began 12,000 BCE*.
     Entry,
-    /// The culture below on arrival at a stop: *Harappa · India · for 350 years, since 2610 BCE*.
+    /// The culture below on arrival at a stop: *Harappan civilization · Indus Valley · for 350
+    /// years, since 2610 BCE*.
     Arrival,
-    /// An arrival list entry: *Writing · India · 90 years ago, 3500 BCE*.
+    /// An arrival list entry: *Aryans arrive · South Asia · 90 years earlier, 1750 BCE*.
     Ago,
 }
 
@@ -180,20 +189,33 @@ pub fn caption_line(
     let date = format_entry_date(entry);
     let count = years_count_text(since);
     if wording == Wording::Arrival {
-        let name = capitalised(&entry.name);
+        let name = capitalised(entry.display_name());
         return format!("{name} · {place} · for {count}, since {date}");
     }
     // The subject as D2 words it, before its last ` · `.
     let full = caption_text(chron, regions, entry);
-    let subject = capitalised(full.split(" · ").next().unwrap_or(&entry.name));
+    let subject = capitalised(full.split(" · ").next().unwrap_or(entry.display_name()));
+    if entry.kind == EntryKind::Civilization
+        && let Some(end) = span_of(chron, chron.find(&entry.id).expect("its own entry")).end
+        && end.0 >= age.0
+    {
+        // Over by the age: its dates, not how long ago it began.
+        return format!("{subject} · {place} · {date} to {}", age_year_text(end));
+    }
+    // Before the shown age, which is the present only at the present.
+    let ago = if age.0 < SAME_AGE_YEARS {
+        "ago"
+    } else {
+        "earlier"
+    };
     match entry.kind {
-        EntryKind::Civilization => format!("{subject} · {place} · began {count} ago, {date}"),
-        EntryKind::Technology => format!("{subject} · {place} · {count} ago, by {date}"),
-        _ => format!("{subject} · {place} · {count} ago, {date}"),
+        EntryKind::Civilization => format!("{subject} · {place} · began {count} {ago}, {date}"),
+        EntryKind::Technology => format!("{subject} · {place} · {count} {ago}, by {date}"),
+        _ => format!("{subject} · {place} · {count} {ago}, {date}"),
     }
 }
 
-/// The entries whose polygon holds the point, as ids.
+/// The captioned entries whose polygon holds the point, as ids.
 fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<EntryId> {
     let here = regions.containing(geo);
     let ids: Vec<&str> = here.iter().map(|&r| regions.get(r).id.as_str()).collect();
@@ -201,7 +223,7 @@ fn entries_here(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Vec<Entry
         .entries()
         .iter()
         .enumerate()
-        .filter(|(_, e)| ids.contains(&e.polygon.as_str()))
+        .filter(|(_, e)| e.is_captioned() && ids.contains(&e.polygon.as_str()))
         .map(|(i, _)| EntryId(i))
         .collect()
 }
@@ -254,11 +276,20 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     }
 
     let s_age = years_to_slider(age);
-    let crossed = |e: &Entry| e.game_age.0 >= age.0 && e.game_age.0 < changed_from.0;
+    // Only since the next older stop: a long jump forward crosses whole eras.
+    let since_stop = stops.next(age);
+    let crossed = |e: &Entry| {
+        e.game_age.0 >= age.0 && e.game_age.0 < changed_from.0 && e.game_age.0 < since_stop.0
+    };
+    // A civilization only while it lasts.
+    let current = |id: EntryId| {
+        chron.get(id).kind != EntryKind::Civilization || span_of(chron, id).covers(age)
+    };
     let mut rest: Vec<(bool, EntryId)> = here
         .iter()
         .copied()
         .filter(|id| out.iter().all(|c| c.entry != *id))
+        .filter(|&id| current(id))
         .filter_map(|id| {
             let e = chron.get(id);
             let windowed =

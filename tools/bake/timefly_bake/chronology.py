@@ -8,8 +8,9 @@ D1 and D2, Task 2).
 The mapping holds the convention runs (row ranges: the descending run is BCE and the ascending
 run CE, ruling O1), per-entry kind overrides (the admixtures of Appendix C, and any word-list
 miss), polygon overrides (D3), ``replaces`` links and explicit ``ends`` (Appendix B), end
-dates (``end_dates``: a civilization's span closes at that date, as "1100 BCE" or "1450 CE"), and
-``uncertain`` flags. Entry ids are ``<region>-<slug(name)>-<convention><year>``.
+dates (``end_dates``: a civilization's span closes at that date, as "1100 BCE" or "1450 CE"),
+caption labels (``labels``: the name captions show where the sheet's reads as something else, as
+"Harappa" reads as the city), and ``uncertain`` flags. Entry ids are ``<region>-<slug(name)>-<convention><year>``.
 
 Attribution follows ruling O3: a repeated name whose span is still open in its column is a
 ``Phase`` and renews that civilization; an ``End`` closes the most recent open span in its column
@@ -225,7 +226,7 @@ def build(csv_text: str, mapping: dict) -> dict:
         dupes = sorted({i for i in ids if ids.count(i) > 1})
         raise ChronologyError(f"duplicate ids: {dupes}")
     by_id = {e["id"]: e for e in entries}
-    for section in ("kinds", "polygons", "replaces", "ends", "end_dates"):
+    for section in ("kinds", "polygons", "replaces", "ends", "end_dates", "labels"):
         for key in mapping.get(section, {}):
             if key not in by_id:
                 raise ChronologyError(f"mapping {section}: no entry {key!r}")
@@ -240,6 +241,10 @@ def build(csv_text: str, mapping: dict) -> dict:
         by_id[key]["polygon"] = polygon
     for key in mapping.get("uncertain", []):
         by_id[key]["uncertain"] = True
+    for key, label in mapping.get("labels", {}).items():
+        if not label.strip():
+            raise ChronologyError(f"mapping labels: {key} has an empty label")
+        by_id[key]["label"] = label
     for key, text in mapping.get("end_dates", {}).items():
         e = by_id[key]
         if e["kind"] != "Civilization":
