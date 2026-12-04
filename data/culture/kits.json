@@ -741,6 +741,64 @@
         "Jackson, K. T. (1985). Crabgrass Frontier: The Suburbanization of the United States. Oxford University Press.",
         "Muthesius, S. (1982). The English Terraced House. Yale University Press."
       ]
+    },
+    {
+      "id": "chibchan",
+      "name": "Chibchan stone, cane and thatch",
+      "cultures": [],
+      "era_bce": [-500, -1600],
+      "region": "Lower Central America and the Sierra Nevada de Santa Marta: Gran Coclé, Diquís and Tairona (coverage table)",
+      "climate": "humid tropical lowlands to cool mountain slopes",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "mud_plaster",
+          "wall_tint": [0.92, 0.92, 0.9],
+          "roof_tint": [0.96, 0.88, 0.76],
+          "note": "Terrace walls and house rings of fitted river cobbles and slabs, the terrace tops of beaten earth (Ciudad Perdida, the Diquís house mounds)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.02, 0.92, 0.8],
+          "roof_tint": [0.96, 0.98, 0.9],
+          "note": "Round houses of cane plastered with clay under steep conical thatch of palm."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.9],
+          "roof_tint": [0.96, 0.98, 0.9],
+          "note": "Round houses of upright cane under conical thatch, the plaza villages' houses."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.5, 0.5, 0.48],
+          "roof_tint": [0.5, 0.5, 0.48],
+          "note": "The Diquís spheres, ground and polished smooth from granodiorite and gabbro, grey."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A chief's house compound, drawn as the courtyard block on its stone footing.",
+        "house": "A round house: a wall of cane or daub under a conical thatch overhanging it, standing on its own terrace in the Tairona towns.",
+        "shelter": "The plaza village's round house, the same, round the open plaza.",
+        "stepped": "A cobble-faced platform mound.",
+        "sphere": "A Diquís stone sphere, 0.8 to 2.5 m across, set in a line across the plaza."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "round_house"
+      },
+      "streets": "Round houses round open plazas with stone spheres in lines (Diquís) or round a plaza (Gran Coclé); in the Tairona towns, terraces along the slopes joined by paths and stairs of flat stones.",
+      "not_yet_drawn": "Stone stairs and paved paths, round terrace rings, the Diquís mounds' cobble facings, El Caño's basalt columns, gold.",
+      "references": [
+        "Cooke, R. (2005). Prehistory of Native Americans on the Central American land bridge. Journal of Archaeological Research 13, 129–187.",
+        "Lothrop, S. K. (1963). Archaeology of the Diquís Delta, Costa Rica. Papers of the Peabody Museum 51. Harvard University.",
+        "Quilter, J. & Hoopes, J. W. (eds.) (2003). Gold and Power in Ancient Costa Rica, Panama, and Colombia. Dumbarton Oaks.",
+        "Reichel-Dolmatoff, G. (1951). Datos histórico-culturales sobre las tribus de la antigua Gobernación de Santa Marta. Instituto Etnológico del Magdalena.",
+        "Giraldo, S. (2010). Lords of the Snowy Ranges: Politics, Place, and Landscape Transformation in Two Tairona Towns in the Sierra Nevada de Santa Marta, Colombia. PhD dissertation, University of Chicago."
+      ]
     }
   ]
 }

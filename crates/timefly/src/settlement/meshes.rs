@@ -28,13 +28,16 @@
 //! - **Mound** ([`FORM_MOUND`]): a Harappan citadel's mound, flat-topped, its blank brick
 //!   revetment battered in by [`MOUND_BATTER`] of each side; the shell seats the buildings on
 //!   it on its top.
+//! - **Sphere** ([`FORM_SPHERE`]): a ball faceted in [`SPHERE_SIDES`] round and
+//!   [`SPHERE_LATITUDES`] up, its foot cut flat where it sits a little into the ground: the
+//!   Diquís stone spheres. One surface all over.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
 use timefly_core::settlement::layout::{
-    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_SHELTER, FORM_STEPPED,
+    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_SHELTER, FORM_SPHERE, FORM_STEPPED,
 };
 use timefly_core::settlement::{Building, FormId};
 
@@ -66,22 +69,24 @@ pub enum Part {
 
 /// The forms the layout names (its roles), in mesh order ([`form_index`]): the first meshes of
 /// [`MESHES`], each a role's default mesh.
-pub const FORMS: [FormId; 5] = [
+pub const FORMS: [FormId; 6] = [
     FORM_COURTYARD_HOUSE,
     FORM_HOUSE,
     FORM_SHELTER,
     FORM_STEPPED,
     FORM_MOUND,
+    FORM_SPHERE,
 ];
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 13] = [
+pub const MESHES: [&str; 14] = [
     "courtyard_house",
     "house",
     "shelter",
     "stepped",
     "mound",
+    "sphere",
     "hide_tent",
     "brush_hut",
     "pit_house",
@@ -157,6 +162,12 @@ const STEP_INSET: f32 = 0.09;
 /// and 8 m on Mohenjo-daro's 200 m by 400 m citadel, inside the edge its buildings keep
 /// (`timefly_core::settlement::city::MOUND_EDGE_M`).
 pub const MOUND_BATTER: f32 = 0.02;
+
+/// A sphere's facets: sides round, and the latitudes (degrees) of its rings from the flat foot
+/// (where it sits [`SPHERE_FOOT`] of its height into the ground) to the cap round the pole.
+pub const SPHERE_SIDES: usize = 12;
+pub const SPHERE_LATITUDES: [f32; 4] = [-30.0, 0.0, 30.0, 60.0];
+const SPHERE_FOOT: f32 = 0.04;
 
 /// The index in [`FORMS`] of `form`, or the house for an unknown form.
 pub fn form_index(form: FormId) -> usize {
@@ -845,6 +856,54 @@ fn pit_house() -> Mesh {
     b.mesh()
 }
 
+/// The stone sphere: rings of [`SPHERE_SIDES`] facets at its [`SPHERE_LATITUDES`] between a
+/// flat foot and a cap of triangles round the pole, every face wall (the kit's monument
+/// stone), flat-shaded as every form is.
+pub fn sphere() -> Mesh {
+    use std::f32::consts::{FRAC_PI_2, TAU};
+    // Just inside the unit footprint, so the equator's rounding stays on it.
+    let radius = 0.4999;
+    let foot = (2.0 * SPHERE_FOOT - 1.0).asin();
+    let ring = |lat: f32| -> Vec<Vec3> {
+        (0..SPHERE_SIDES)
+            .map(|k| {
+                let a = TAU * k as f32 / SPHERE_SIDES as f32;
+                Vec3::new(
+                    radius * lat.cos() * a.cos(),
+                    0.5 + 0.5 * lat.sin(),
+                    radius * lat.cos() * a.sin(),
+                )
+            })
+            .collect()
+    };
+    let mut b = Builder::default();
+    // Each face wound to face out from the centre.
+    let face = |b: &mut Builder, mut corners: Vec<Vec3>| {
+        let normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]);
+        let mid = corners.iter().copied().sum::<Vec3>() / corners.len() as f32;
+        if normal.dot(mid - Vec3::new(0.0, 0.5, 0.0)) < 0.0 {
+            corners.reverse();
+        }
+        b.polygon(&corners, Part::Wall, false);
+    };
+    let mut rings = vec![ring(foot)];
+    rings.extend(SPHERE_LATITUDES.iter().map(|d| ring(d.to_radians())));
+    face(&mut b, rings[0].clone());
+    for pair in rings.windows(2) {
+        let (lo, hi) = (&pair[0], &pair[1]);
+        for k in 0..SPHERE_SIDES {
+            let j = (k + 1) % SPHERE_SIDES;
+            face(&mut b, vec![lo[k], lo[j], hi[j], hi[k]]);
+        }
+    }
+    let top = rings.last().expect("rings");
+    let pole = Vec3::new(0.0, 0.5 + 0.5 * FRAC_PI_2.sin(), 0.0);
+    for k in 0..SPHERE_SIDES {
+        face(&mut b, vec![top[k], top[(k + 1) % SPHERE_SIDES], pole]);
+    }
+    b.mesh()
+}
+
 /// Every mesh, in [`MESHES`] order (the roles' own first, in [`FORMS`] order).
 pub fn form_meshes() -> Vec<Mesh> {
     vec![
@@ -853,6 +912,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         shelter(),
         stepped(),
         mound(),
+        sphere(),
         hide_tent(),
         brush_hut(),
         pit_house(),
@@ -1098,7 +1158,9 @@ mod tests {
             assert_eq!(form_index(f), k);
         }
         assert_eq!(mesh_index("shelter"), Some(2));
-        assert_eq!(mesh_index("hide_tent"), Some(5));
+        assert_eq!(form_index(FORM_SPHERE), 5);
+        assert_eq!(mesh_index("sphere"), Some(5));
+        assert_eq!(mesh_index("hide_tent"), Some(6));
         assert_eq!(mesh_index("glass_tower"), None);
         assert_eq!(form_meshes().len(), MESHES.len());
     }

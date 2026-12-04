@@ -41,7 +41,7 @@ use timefly_core::settlement::city;
 use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
-    SiteScan, SiteTile, WaterFit, climate_at, first_farming, layout, shipped_sites,
+    SiteScan, SiteTile, Style, WaterFit, climate_at, first_farming, layout, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
@@ -127,6 +127,36 @@ pub struct PlacedBuilding {
     /// Its mesh's index in [`super::meshes::MESHES`].
     pub mesh: u16,
     pub platform_base_m: Option<f32>,
+    /// Its platform is a terrace walled in stone (the kit's baked brick, [`terrace_levels`]),
+    /// not mud brick.
+    pub terrace: bool,
+}
+
+/// A terrace's least height (m) above the highest ground under its house: the Tairona's
+/// terrace walls rise from under a metre to several (Giraldo 2010).
+pub const TERRACE_MIN_M: f32 = 0.6;
+
+/// A Tairona house's seat on its terrace: (its base, the terrace's foot). The terrace is
+/// level at least [`TERRACE_MIN_M`] over the highest ground under the house (`ground_at` a
+/// point's drawn height), and walled down to [`BUILDING_EMBED_M`] below the lowest under the
+/// terrace's edge, [`PLATFORM_MARGIN_M`] beyond the house.
+pub fn terrace_levels(b: &Building, ground_at: impl Fn([f64; 2]) -> f32) -> (f32, Option<f32>) {
+    let f = b.footprint;
+    let high = std::iter::once(f.centre)
+        .chain(f.corners())
+        .map(&ground_at)
+        .fold(f32::MIN, f32::max);
+    let edge = timefly_core::settlement::OrientedRect {
+        half: [f.half[0] + PLATFORM_MARGIN_M, f.half[1] + PLATFORM_MARGIN_M],
+        ..f
+    };
+    let low = edge
+        .corners()
+        .into_iter()
+        .chain(f.corners())
+        .map(&ground_at)
+        .fold(f32::MAX, f32::min);
+    (high + TERRACE_MIN_M, Some(low - BUILDING_EMBED_M))
 }
 
 impl PlacedBuilding {
@@ -400,15 +430,21 @@ impl TileJob {
                     .iter()
                     .filter_map(|b| seat.carry.building(&basis, b))
                 {
+                    let ground_at =
+                        |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
                     let ground = std::iter::once(b.footprint.centre)
                         .chain(b.footprint.corners())
-                        .map(|[x, z]| drawn_ground_m(&source.grid, &source.settings, x, z, 0))
+                        .map(ground_at)
                         .fold(f32::MAX, f32::min);
                     let base = ground - BUILDING_EMBED_M;
+                    let terrace = site.style == Style::Terraces;
                     // A raised site's buildings stand on platforms up to its flood margin, where
-                    // the ground under them lies below it.
+                    // the ground under them lies below it; a Tairona house on its own terrace,
+                    // level with the highest ground under it, walled down to the lowest under
+                    // the terrace's edge.
                     let (ground_m, platform_base_m) = match site.platform_top_m {
                         Some(top) if top > ground => (top, Some(base)),
+                        _ if terrace => terrace_levels(&b, ground_at),
                         _ => (base, None),
                     };
                     let mesh = family.mesh(b.form, seat.climate);
@@ -425,6 +461,7 @@ impl TileJob {
                         kit: site.kit,
                         mesh,
                         platform_base_m,
+                        terrace,
                     });
                 }
                 seat.next = end;
