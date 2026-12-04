@@ -123,6 +123,12 @@ impl Builder {
         self.add(&p, &tris);
     }
 
+    /// Appends `other` moved by `offset`.
+    pub fn append_shifted(&mut self, other: &Builder, offset: Vec3) {
+        let moved: Vec<Vec3> = other.positions.iter().map(|p| *p + offset).collect();
+        self.add(&moved, &other.triangles);
+    }
+
     pub fn is_empty(&self) -> bool {
         self.triangles.is_empty()
     }
@@ -320,6 +326,28 @@ pub fn sail(b: &mut Builder, rig: &Rig) {
                 Quat::IDENTITY,
             );
         }
+        Rig::SquareStack {
+            width_m,
+            height_m,
+            foot_m,
+            courses,
+        } => {
+            // Courses one over another on their yards, each narrower than the one below.
+            let mut foot = foot_m;
+            for k in 0..courses {
+                let narrow = 0.82f32.powi(k as i32);
+                let course_h = height_m * if k == 0 { 1.0 } else { 0.85 };
+                sail(
+                    b,
+                    &Rig::Square {
+                        width_m: width_m * narrow,
+                        height_m: course_h,
+                        foot_m: foot,
+                    },
+                );
+                foot += course_h + 0.3;
+            }
+        }
         Rig::Lug {
             width_m,
             height_m,
@@ -369,8 +397,44 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
     let mut body: Vec<Builder> = vec![Builder::default(); colours];
     let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
     let deck = kit.form.deck_m;
-    hull(&mut body[kit.hull_colour], h, &kit.form);
-    // Outriggers and twin hulls: a float on booms, or a second hull, inside the beam.
+    if kit.twin || kit.outrigger.is_some() {
+        // A narrow hull (two, joined by a deck, for a double canoe; one, with a float on booms
+        // to starboard, for an outrigger) inside the beam.
+        let narrow = Hull {
+            beam_m: h.beam_m * 0.32,
+            ..*h
+        };
+        let mut one = Builder::default();
+        hull(&mut one, &narrow, &kit.form);
+        let offsets: &[f32] = if kit.twin { &[-0.66, 0.66] } else { &[-0.45] };
+        for z in offsets {
+            body[kit.hull_colour].append_shifted(&one, Vec3::Z * (z * half_b));
+        }
+        if kit.twin {
+            body[kit.spar_colour].cuboid(
+                Vec3::new(0.0, deck + 0.1, 0.0),
+                Vec3::new(0.5 * h.length_m as f32, 0.2, 1.5 * half_b),
+                Quat::IDENTITY,
+            );
+        }
+    } else {
+        hull(&mut body[kit.hull_colour], h, &kit.form);
+    }
+    if let Some(oars) = &kit.oars {
+        // Banks of oars along the middle of the hull, out from the gunwale and down into the
+        // water.
+        for k in 0..oars.per_side {
+            let u = -0.55 + 1.1 * (k as f32 + 0.5) / oars.per_side as f32;
+            let w = half_b * half_beam_share(&kit.form, u);
+            for side in [-1.0f32, 1.0] {
+                let inboard = Vec3::new(u * half_l, sheer_m(&kit.form, u), side * w);
+                let blade =
+                    inboard + Vec3::new(-0.15, -0.55, side * 0.8).normalize() * oars.length_m;
+                body[kit.spar_colour].prism(inboard, blade, 0.05);
+            }
+        }
+    }
+    // An outrigger's float on booms to starboard.
     if let Some(float_colour) = kit.outrigger {
         let float_len = 0.6 * h.length_m as f32;
         let z = half_b * 0.85;
@@ -381,8 +445,8 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
         );
         for x in [-0.2 * half_l, 0.2 * half_l] {
             body[float_colour].cuboid(
-                Vec3::new(x, deck + 0.1, z / 2.0),
-                Vec3::new(0.15, 0.12, z),
+                Vec3::new(x, deck + 0.1, 0.2 * half_b),
+                Vec3::new(0.15, 0.12, 1.3 * half_b),
                 Quat::IDENTITY,
             );
         }
