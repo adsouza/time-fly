@@ -341,3 +341,66 @@ fn the_meshes_keep_to_the_hull() {
         + meshes::triangle_count(&wake::wake_mesh());
     assert!(triangles < 400, "{triangles}");
 }
+
+/// The boat renders of 2026-12-04: a boat 8 km off floated 5 m over the curved water, and the
+/// wake, 4 cm over a surface whose depth is pulled up to a metre toward the eye, never showed.
+#[test]
+fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
+    // The sagitta at the boats' range.
+    let c = Vec3::new(0.0, 60.0, 0.0);
+    let far = dropped(Vec3::new(SHIP_RANGE_M, 10.0, 0.0), c);
+    assert!((far.y - (10.0 - 5.023)).abs() < 0.01, "{}", far.y);
+    assert_eq!(dropped(Vec3::new(0.0, 10.0, 0.0), c).y, 10.0);
+    // The wake keeps its pixels (the same view ray) and comes nearer by the water's pull.
+    for at in [
+        Vec3::new(30.0, 10.0, 20.0),
+        Vec3::new(-400.0, 10.0, 900.0),
+        Vec3::new(5_000.0, 8.0, -2_000.0),
+    ] {
+        let (placed, k) = wake_placement(at, c);
+        let (ray, distance) = ((at - c).normalize(), (at - c).length());
+        assert!((placed - c).normalize().dot(ray) > 1.0 - 1e-6);
+        let pulled = (placed - c).length();
+        assert!((distance - pulled - water_pull_m(distance, 1.0)).abs() < 1e-3);
+        assert!((k - pulled / distance).abs() < 1e-5);
+        assert!(k < 1.0);
+    }
+    assert_eq!(wake_placement(c, c), (c, 1.0));
+
+    // In the app: a camera 3 km off the route drops every boat by its own distance.
+    let grid = river_grid(bce_age(2260.0));
+    let mut app = app_with(&grid);
+    let camera = Vec3::new(0.0, 200.0, 3_000.0);
+    app.world_mut().spawn((
+        RegionCamera,
+        GlobalTransform::from(Transform::from_translation(camera)),
+    ));
+    app.update();
+    let world = app.world_mut();
+    let posed: Vec<(Transform, Entity)> = world
+        .query::<(&Ship, &Transform)>()
+        .iter(world)
+        .map(|(s, t)| (*t, s.wake))
+        .collect();
+    assert!(!posed.is_empty());
+    for (boat, wake) in posed {
+        let d = boat.translation.xz().distance(camera.xz());
+        let drop = curvature_drop_m(f64::from(d)) as f32;
+        assert!(drop > 0.7, "{d}");
+        // Level 10 m, give or take the heave.
+        assert!((boat.translation.y - (10.0 - drop)).abs() < 0.1, "{boat:?}");
+        let wake = *world.get::<Transform>(wake).unwrap();
+        assert!(wake.scale.x < 1.0 && wake.scale.x > 0.99, "{wake:?}");
+        // Undoing the pull finds the stern's point: on the water, dropped by its own distance.
+        let stern = camera + (wake.translation - camera) / wake.scale.x;
+        let stern_drop = curvature_drop_m(f64::from(stern.xz().distance(camera.xz()))) as f32;
+        assert!(
+            (stern.y - (10.0 + WAKE_LIFT_M - stern_drop)).abs() < 0.02,
+            "{stern:?}"
+        );
+        assert!(
+            stern.xz().distance(boat.translation.xz()) < 7.0,
+            "{stern:?}"
+        );
+    }
+}

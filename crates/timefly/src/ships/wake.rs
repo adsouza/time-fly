@@ -11,9 +11,9 @@ pub const WAKE_LENGTH_M: f32 = 30.0;
 /// The half-angle of the V (radians): the Kelvin wedge's 19.47°.
 pub const KELVIN_HALF_ANGLE: f32 = 0.3398;
 /// Each arm's width at the stern and at its far end (m).
-const ARM_WIDTH_M: [f32; 2] = [0.8, 2.5];
+const ARM_WIDTH_M: [f32; 2] = [1.0, 3.0];
 /// The foam's opacity at the stern.
-pub const WAKE_ALPHA: f32 = 0.55;
+pub const WAKE_ALPHA: f32 = 0.7;
 /// Segments along each arm.
 const SEGMENTS: usize = 8;
 
