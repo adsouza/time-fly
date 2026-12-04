@@ -493,6 +493,27 @@ mod tests {
     }
 
     #[test]
+    fn the_steppe_lives_in_felt_yurts() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("steppe-yurt");
+        assert_ne!(id, t.kits.default);
+        let st = t.family(id);
+        let felt = st.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (felt.wall, felt.roof),
+            (Surface::Whitewash, Surface::Whitewash)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        for form in [FORM_HOUSE, FORM_SHELTER] {
+            let m = crate::settlement::meshes::MESHES[usize::from(st.mesh(form, Climate::Cold))];
+            assert_eq!(m, "yurt");
+        }
+        for cited in ["Anthony", "Andrews"] {
+            assert!(st.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

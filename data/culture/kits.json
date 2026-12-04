@@ -497,6 +497,55 @@
         "Snow, D. R. (1994). The Iroquois. Blackwell.",
         "Wilson, G. L. (1934). The Hidatsa Earthlodge. Anthropological Papers of the American Museum of Natural History 33(5)."
       ]
+    },
+    {
+      "id": "steppe-yurt",
+      "name": "Steppe yurts",
+      "cultures": [],
+      "era_bce": [1000, -1950],
+      "region": "The Eurasian steppes (coverage table)",
+      "climate": "cold semi-arid grassland: long cold winters, hot dry summers",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "mud_plaster",
+          "wall_tint": [1.04, 1.0, 0.92],
+          "roof_tint": [1.0, 0.96, 0.9],
+          "note": "The few towns of the steppe empires (Karakorum, Saray, the Khazar and Uyghur capitals) of mud brick and rammed earth round their palaces."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Yurts of white felt over a folding lattice wall and roof poles, tied round with bands; the felt greys with smoke at the crown. Felt draws as the whitewash surface, the nearest of the kit's nine."
+        },
+        "reed": {
+          "wall": "whitewash",
+          "roof": "whitewash",
+          "wall_tint": [0.88, 0.84, 0.78],
+          "roof_tint": [0.84, 0.8, 0.74],
+          "note": "Smaller yurts and felt tents of the poorer herders and the summer pastures, their felt older and browner."
+        }
+      },
+      "forms": {
+        "house": "A yurt: a round lattice wall of felt under a low cone of roof poles and felt, the door facing south (Mongol ger, Kazakh kiyiz üy).",
+        "shelter": "A smaller yurt or a felt tent.",
+        "courtyard_house": "A palace or caravanserai of mud brick round a court in one of the steppe empires' towns.",
+        "stepped": "A kurgan's mound, drawn as tiers."
+      },
+      "meshes": {
+        "house": "yurt",
+        "shelter": "yurt"
+      },
+      "streets": "Yurts in a loose camp along a river or round the chief's, the herds round them; towns of streets round a palace.",
+      "not_yet_drawn": "Wagons and wagon-tents (the Scythians), the felt's bands and the crown ring, herds and corrals, kurgans, the Russian log villages of the north from the 1700s.",
+      "references": [
+        "Anthony, D. W. (2007). The Horse, the Wheel, and Language: How Bronze-Age Riders from the Eurasian Steppes Shaped the Modern World. Princeton University Press.",
+        "Andrews, P. A. (1999). Felt Tents and Pavilions: The Nomadic Tradition and its Interaction with Princely Tentage. Melisende.",
+        "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
+        "Humphrey, C. & Sneath, D. (1999). The End of Nomadism? Society, State and the Environment in Inner Asia. Duke University Press."
+      ]
     }
   ]
 }

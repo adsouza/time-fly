@@ -76,7 +76,7 @@ pub const FORMS: [FormId; 5] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 11] = [
+pub const MESHES: [&str; 12] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -88,6 +88,7 @@ pub const MESHES: [&str; 11] = [
     "gabled_house",
     "thatched_house",
     "round_house",
+    "yurt",
 ];
 
 /// The index in [`MESHES`] of the mesh named `name`.
@@ -125,6 +126,9 @@ const THATCH_EAVES: f32 = 0.45;
 /// cylinder of mud or wattle under a conical thatch that overhangs it to the footprint's edge.
 const ROUND_WALL: f32 = 0.82;
 const ROUND_EAVES: f32 = 0.42;
+/// A yurt's wall, as a share of its height: a lattice wall about 1.5 m high under a roof
+/// rising to the crown at about 2.7 m.
+const YURT_EAVES: f32 = 0.55;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -666,10 +670,24 @@ fn hide_tent() -> Mesh {
 /// conical thatch overhanging it to the footprint's edge, its doorway on the +z face (the
 /// round houses of the savanna, the Sahel and the Bantu homestead; Denyer 1978).
 fn round_house() -> Mesh {
+    round_hut(ROUND_WALL, ROUND_EAVES)
+}
+
+/// A yurt: a round lattice wall of felt the footprint's full width up to [`YURT_EAVES`],
+/// under a low cone of roof poles and felt, its door on the +z face (the Mongol ger, the
+/// Kazakh kiyiz üy; Andrews 1999).
+fn yurt() -> Mesh {
+    round_hut(1.0, YURT_EAVES)
+}
+
+/// An octagonal wall `wall` of the footprint's side up to `eaves`, under a cone to the apex
+/// at 1 whose foot spans the footprint, closed by the cone's underside where it overhangs
+/// the wall; the doorway on the +z face.
+fn round_hut(wall: f32, eaves: f32) -> Mesh {
     let mut b = Builder::default();
-    let foot = octagon(0.0, ROUND_WALL);
-    let wall_top = octagon(ROUND_EAVES, ROUND_WALL);
-    let eave = octagon(ROUND_EAVES, 1.0);
+    let foot = octagon(0.0, wall);
+    let wall_top = octagon(eaves, wall);
+    let eave = octagon(eaves, 1.0);
     let apex = Vec3::new(0.0, 1.0, 0.0);
     for k in 0..ROUND_SIDES {
         let j = (k + 1) % ROUND_SIDES;
@@ -684,13 +702,14 @@ fn round_house() -> Mesh {
             Part::Wall,
             false,
         );
-        // The thatch's underside over the wall, then its cone.
         b.openings = Openings::None;
-        b.polygon(
-            &[wall_top[k], wall_top[j], eave[j], eave[k]],
-            Part::Roof,
-            false,
-        );
+        if wall < 1.0 {
+            b.polygon(
+                &[wall_top[k], wall_top[j], eave[j], eave[k]],
+                Part::Roof,
+                false,
+            );
+        }
         b.polygon(&[eave[k], eave[j], apex], Part::Roof, false);
     }
     let mut ring = foot;
@@ -786,6 +805,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         gabled_house(),
         thatched_house(),
         round_house(),
+        yurt(),
     ]
 }
 
@@ -1132,5 +1152,24 @@ mod tests {
         }
         assert_eq!(doors, 4);
         assert_eq!(underside, 4 * ROUND_SIDES);
+    }
+
+    /// The yurt: its wall the footprint's full width up to [`YURT_EAVES`], no underside, a
+    /// low cone and the door on +z.
+    #[test]
+    fn the_yurt_has_a_full_width_wall_under_a_low_cone() {
+        let mesh = &form_meshes()[mesh_index("yurt").unwrap()];
+        let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+        let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+        // Only the floor faces down: the octagon's eight corners.
+        assert_eq!(n.iter().filter(|v| v.y < -0.9).count(), ROUND_SIDES);
+        let wall_top = (0..p.len())
+            .filter(|&k| n[k].y.abs() < 0.1)
+            .map(|k| p[k].y)
+            .fold(0.0f32, f32::max);
+        assert!((wall_top - YURT_EAVES).abs() < 1e-6);
+        let cone = n.iter().find(|v| v.y > 0.1).unwrap();
+        let pitch = cone.y.acos().to_degrees();
+        assert!(pitch < 45.0, "{pitch}");
     }
 }
