@@ -19,7 +19,7 @@ use super::lakes::{Accumulation, Flats, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
     HYDRO_DEEP_N, HYDRO_RECENT_N, ICE_NODE_FRACTION, PRESENT_FRAME_MAX_MYR,
-    RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS,
+    RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS, UNANCHORED_LAKES,
 };
 use super::ridged::shipped_ridged_steps;
 use super::straits::{Strait, shipped_straits, strait_levels};
@@ -419,6 +419,9 @@ pub struct HydroPrep {
     /// The index of the first basin that is a data flat, not a depression.
     coast_corrections: Vec<(u32, bool)>,
     first_flat: u32,
+    /// Whether the climate gives today's too ([`ClimateSource::has_today`]): a past era with
+    /// data lakes then anchors its closed basins to today's map ([`Accumulation::set_anchored`]).
+    anchor_today: bool,
     /// The lake level table, and its placement once routing and the flats are done.
     lake_levels: Vec<LakeLevel>,
     placed_levels: Vec<(u32, f32)>,
@@ -493,6 +496,7 @@ impl HydroPrep {
             units: 0,
             data_lakes: false,
             first_flat: 0,
+            anchor_today: false,
             biome_coast: Vec::new(),
             floodplains: Default::default(),
             coast_corrections: Vec::new(),
@@ -521,6 +525,7 @@ impl HydroPrep {
     ) -> bool {
         let len = self.lattice.len();
         let mut used: u32 = 0;
+        self.anchor_today = climate.has_today();
         while used < max_units {
             let left = max_units - used;
             let lattice = self.lattice;
@@ -623,7 +628,10 @@ impl HydroPrep {
                     let (done, u) = coast.step(&lattice, &routed, left);
                     used += u;
                     if done {
-                        Stage::Runoff(routed, coast.cost, self.new_accumulation())
+                        {
+                            let acc = self.new_accumulation(&routed);
+                            Stage::Runoff(routed, coast.cost, acc)
+                        }
                     } else {
                         Stage::Coast(routed, coast)
                     }
@@ -642,7 +650,27 @@ impl HydroPrep {
                         };
                         (mm * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32
                     };
-                    let (done, u) = acc.init_step(&lattice, &routed, own, left);
+                    // Today's runoff and capacity, for the anchor (read only when anchored).
+                    let today = |i: u32, area_m2: f64| {
+                        if bit(ice, i) {
+                            let mm = f64::from(table.ice_melt_runoff_mm);
+                            return ((mm * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32, 0.0);
+                        }
+                        let e = routed.elevation_m[i as usize];
+                        let dir = lattice.dir(i);
+                        let Some(c) = node_today_climate(&lattice, dir, climate, &coast, i, e)
+                        else {
+                            return (0.0, 0.0);
+                        };
+                        let latitude = dir.0.y.clamp(-1.0, 1.0).asin().to_degrees();
+                        let runoff = f64::from(table.land_runoff_mm(c, latitude));
+                        let net = f64::from(table.net_evaporation_mm(c));
+                        (
+                            (runoff * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32,
+                            net * 1e-3 * area_m2 / SECONDS_PER_YEAR,
+                        )
+                    };
+                    let (done, u) = acc.init_today_step(&lattice, &routed, own, today, left);
                     used += u;
                     if done {
                         Stage::Floodplain(routed, coast, acc)
@@ -928,17 +956,31 @@ impl HydroPrep {
         if needs_coast_km {
             Stage::Coast(routed, Coast::new(self.lattice.len()))
         } else {
-            Stage::Runoff(routed, Vec::new(), self.new_accumulation())
+            {
+                let acc = self.new_accumulation(&routed);
+                Stage::Runoff(routed, Vec::new(), acc)
+            }
         }
     }
 
-    fn new_accumulation(&mut self) -> Accumulation {
+    fn new_accumulation(&mut self, routed: &Routed) -> Accumulation {
         let mut acc = Accumulation::new(self.lattice.len(), self.first_flat);
         acc.set_levels(self.placed_levels.clone());
         acc.set_endorheic(self.endorheic_basins.clone());
         acc.set_mapped(std::mem::take(&mut self.mapped));
         acc.set_present(self.present());
         acc.set_dammed(self.dammed());
+        if self.data_lakes && !self.present() && self.anchor_today {
+            let unanchored = UNANCHORED_LAKES
+                .iter()
+                .map(|&(_, lat, lon)| {
+                    let v = self.lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+                    routed.basin_of[v as usize]
+                })
+                .filter(|&b| b != NO_BASIN)
+                .collect();
+            acc.set_anchored(unanchored);
+        }
         acc
     }
 
@@ -1234,6 +1276,24 @@ fn node_climate(
         Some(&c) => (f64::from(c) * 0.5 * lattice.mean_spacing_m() * 1e-3) as f32,
     };
     climate.climate(dir, elevation_m, coast_km)
+}
+
+/// Today's climate at node `i` ([`ClimateSource::today`]), with its coast distance as
+/// [`node_climate`] reads it.
+fn node_today_climate(
+    lattice: &CubeLattice,
+    dir: RenderDir,
+    climate: &impl ClimateSource,
+    coast: &[u16],
+    i: u32,
+    elevation_m: f32,
+) -> Option<Climate> {
+    let coast_km = match coast.get(i as usize) {
+        None => 0.0,
+        Some(&NO_COAST) => f32::INFINITY,
+        Some(&c) => (f64::from(c) * 0.5 * lattice.mean_spacing_m() * 1e-3) as f32,
+    };
+    climate.today(dir, elevation_m, coast_km)
 }
 
 /// `p` moved toward `c` (unit vectors) until it lies within `reach` radians of it.

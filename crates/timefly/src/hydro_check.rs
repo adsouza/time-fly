@@ -1695,6 +1695,7 @@ pub fn hydro_check(
         tiles: overview_only,
         frames: frames.clone(),
         climate: Some((grids.clone(), w)),
+        climate_today: None,
         table: climate_table(),
     };
     let pass_out =
@@ -1718,6 +1719,10 @@ pub fn hydro_check(
             ],
             weight,
         ));
+        earlier.climate_today = climate
+            .today()
+            .map(|t| read_grid(&root.join(t.path())))
+            .transpose()?;
         run_parallel(&earlier, &AtomicBool::new(false))
             .map_err(|e| format!("pass at {} years: {e}", age.0))
     };

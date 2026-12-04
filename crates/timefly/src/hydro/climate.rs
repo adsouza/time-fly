@@ -211,6 +211,12 @@ impl ClimateManifest {
         let (younger, older, w) = climate_bracket(&self.ages_ka, age)?;
         Some(([&self.files[younger], &self.files[older]], w))
     }
+
+    /// The present-day (0 ka) file, if the manifest holds one: past passes anchor their closed
+    /// basins to today's lake map under it.
+    pub fn today(&self) -> Option<&ClimateFile> {
+        (self.ages_ka.first() == Some(&0.0)).then(|| &self.files[0])
+    }
 }
 
 #[derive(Default, TypePath)]

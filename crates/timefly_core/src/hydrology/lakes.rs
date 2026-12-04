@@ -13,6 +13,18 @@
 //! it ends at its lowest node (its only sink, a dry one; ties: the lowest id), which keeps the
 //! water. The map's lakes then come after the walk ([`super::today`]'s rules).
 //!
+//! The anchor (a past era with data lakes, when the climate has today's:
+//! [`Accumulation::set_anchored`]): the 1° climate smears the mountains' rain into the
+//! rain-shadow basins, so the balance alone filled Konya, the Great Basin and the Gobi even at
+//! 1 ka, and underfed the Dead Sea and Urmia; no global knob fixes both. Each basin's lake is
+//! therefore corrected against today's: a shadow discharge of today's runoff (Q_today) follows
+//! the era's routing, taking each loss, delta split and basin outflow in the era's proportion;
+//! C_map = today's capacity of the basin's mapped non-ice nodes, less reservoirs yet to fill.
+//! Where the balance on Q_in is not Open, it is rerun on Q_lake = max(Q_in − Q_today + C_map,
+//! C_map × Q_in / Q_today, 0) for the level, the footprint and the playa test (an Open result
+//! passes on at most Q_in); the lake still evaporates Q_in. The basins over `UNANCHORED_LAKES`
+//! (the Aral Sea, whose mapped outline is its modern remnant) keep the balance alone.
+//!
 //! ```text
 //! Data flats (only if data_lakes), before discharge, after routing:
 //!   eligible: non-ocean, non-ice, in no depression basin.
@@ -238,6 +250,15 @@ pub(super) fn after_loss(q: f32, demand: f32, evaporated: &mut f64) -> f32 {
     out
 }
 
+/// The share of a flow `before` that is left as `after` (1 where there was none to lose).
+fn kept(after: f32, before: f32) -> f32 {
+    if before > 0.0 {
+        (after / before).clamp(0.0, 1.0)
+    } else {
+        1.0
+    }
+}
+
 /// Discharge (m³/s) and drainage area (km²) per node, resumable: [`Accumulation::init_step`]
 /// until it returns true, then [`Accumulation::walk_step`] until it returns true.
 pub(crate) struct Accumulation {
@@ -275,6 +296,15 @@ pub(crate) struct Accumulation {
     today: Option<Box<Today>>,
     /// A large basin being gathered ([`GATHER_AT_ONCE`]); the walk waits for it.
     gathering: Option<Box<BasinInputs>>,
+    /// Past eras on today's terrain with today's climate ([`Accumulation::set_anchored`]):
+    /// each node's discharge under today's climate, carried along the era's own routing (its
+    /// losses, lakes and splits taken in proportion). Empty otherwise.
+    shadow: Vec<f32>,
+    /// Today's evaporation capacity (m³/s) of each node in `mapped`, by index there.
+    mapped_today_cap: Vec<f64>,
+    /// Basins left to the balance alone though anchored, sorted
+    /// ([`UNANCHORED_LAKES`](super::params::UNANCHORED_LAKES)).
+    unanchored: Vec<u32>,
 }
 
 /// Places lake level table points `(nearest node, level)`: each point whose node lies in a
@@ -606,6 +636,10 @@ struct BasinInputs {
     mapped: Vec<Option<MappedLake>>,
     dammed: Vec<bool>,
     q_in: f64,
+    /// The anchor's terms ([`Accumulation::set_anchored`]): today's inflow (the shadow's) and
+    /// today's capacity of the basin's mapped non-ice nodes.
+    today_q_in: f64,
+    today_mapped_cap: f64,
 }
 
 impl BasinInputs {
@@ -620,6 +654,8 @@ impl BasinInputs {
             mapped: Vec::with_capacity(m),
             dammed: Vec::with_capacity(m),
             q_in: 0.0,
+            today_q_in: 0.0,
+            today_mapped_cap: 0.0,
         }
     }
 
@@ -652,6 +688,9 @@ impl Accumulation {
             own: None,
             today: None,
             gathering: None,
+            shadow: Vec::new(),
+            mapped_today_cap: Vec::new(),
+            unanchored: Vec::new(),
             q: vec![0.0; len as usize],
             area_km2: vec![0.0; len as usize],
             lakes: Vec::new(),
@@ -700,6 +739,25 @@ impl Accumulation {
         self.present = present;
     }
 
+    /// Anchors the closed basins to today's lake map (a past era on today's terrain, with
+    /// today's climate): [`Accumulation::init_today_step`] then sets each node's runoff and each
+    /// mapped node's capacity under today's climate. Call after [`Accumulation::set_mapped`].
+    /// The `unanchored` basins keep the balance alone
+    /// ([`UNANCHORED_LAKES`](super::params::UNANCHORED_LAKES)).
+    pub fn set_anchored(&mut self, mut unanchored: Vec<u32>) {
+        debug_assert!(!self.present, "the present needs no anchor");
+        self.shadow = vec![0.0; self.q.len()];
+        self.mapped_today_cap = vec![0.0; self.mapped.len()];
+        unanchored.sort_unstable();
+        unanchored.dedup();
+        self.unanchored = unanchored;
+    }
+
+    /// Whether the closed basins are anchored to today's map.
+    pub fn anchored(&self) -> bool {
+        !self.shadow.is_empty()
+    }
+
     /// The mapped lake at `node`, if the map holds it.
     pub(super) fn mapped_at(&self, node: u32) -> Option<MappedLake> {
         self.mapped
@@ -718,27 +776,51 @@ impl Accumulation {
                 .map_or(0, |(q, a)| 4 * (q.capacity() + a.capacity()))
             + self.today.as_ref().map_or(0, |t| t.working_bytes())
             + self.gathering.as_ref().map_or(0, |i| i.bytes())
-            + 4 * (self.q.capacity() + self.area_km2.capacity())
+            + 4 * (self.q.capacity() + self.area_km2.capacity() + self.shadow.capacity())
+            + 8 * self.mapped_today_cap.capacity()
             + self.lakes.capacity() * std::mem::size_of::<Lake>()
             + self.lake_nodes.capacity() * std::mem::size_of::<LakeNode>()
     }
 
     /// Sets each land node's own runoff (`own(i, area m²)`, m³/s) and area. Returns
     /// `(done, units used)`.
+    #[cfg(test)]
     pub fn init_step(
         &mut self,
         g: &impl HydroGraph,
         routed: &Routed,
+        own: impl FnMut(u32, f64) -> f32,
+        budget: u32,
+    ) -> (bool, u32) {
+        self.init_today_step(g, routed, own, |_, _| (0.0, 0.0), budget)
+    }
+
+    /// [`Accumulation::init_step`], with `today(i, area m²)`: a land node's own runoff (m³/s)
+    /// and evaporation capacity (m³/s, 0 on ice) under today's climate, read only when anchored
+    /// ([`Accumulation::set_anchored`]).
+    pub fn init_today_step(
+        &mut self,
+        g: &impl HydroGraph,
+        routed: &Routed,
         mut own: impl FnMut(u32, f64) -> f32,
+        mut today: impl FnMut(u32, f64) -> (f32, f64),
         budget: u32,
     ) -> (bool, u32) {
         let mut used = 0;
+        let anchored = self.anchored();
         while used < budget && self.next_init < g.len() {
             let i = self.next_init;
             if !routed.ocean[i as usize] {
                 let area = g.area_m2(i);
                 self.q[i as usize] = own(i, area);
                 self.area_km2[i as usize] = (area * 1e-6) as f32;
+                if anchored {
+                    let (runoff, cap) = today(i, area);
+                    self.shadow[i as usize] = runoff;
+                    if let Ok(k) = self.mapped.binary_search_by_key(&i, |&(n, _)| n) {
+                        self.mapped_today_cap[k] = cap;
+                    }
+                }
             }
             self.next_init += 1;
             used += 1;
@@ -797,18 +879,34 @@ impl Accumulation {
                         loss(i, j, &routed.elevation_m, qi),
                         &mut self.evaporated_m3s,
                     );
+                    // Today's water loses the same share.
+                    if let Some(s) = self.shadow.get_mut(i as usize) {
+                        *s *= kept(self.q[i as usize], qi);
+                    }
                 }
                 if let Some(j) = to {
-                    let mut main = (self.q[i as usize], self.area_km2[i as usize]);
+                    let q_left = self.q[i as usize];
+                    let s_left = self.shadow.get(i as usize).copied().unwrap_or(0.0);
+                    let mut main = (q_left, self.area_km2[i as usize]);
                     if !self.present && !self.deltas.forks.is_empty() {
                         main = self.deltas.distribute(i, main.0, main.1, |arm, q, a| {
                             self.q[arm as usize] += q;
                             self.area_km2[arm as usize] += a;
+                            if let Some(s) = self.shadow.get_mut(arm as usize) {
+                                *s += if q_left > 0.0 {
+                                    s_left * q / q_left
+                                } else {
+                                    0.0
+                                };
+                            }
                         });
                     }
                     if !routed.ocean[j as usize] {
                         self.q[j as usize] += main.0;
                         self.area_km2[j as usize] += main.1;
+                        if let Some(s) = self.shadow.get_mut(j as usize) {
+                            *s += s_left * kept(main.0, q_left);
+                        }
                     }
                 }
             } else if routed.basins[b as usize].exit == i {
@@ -904,6 +1002,16 @@ impl Accumulation {
                 .cap
                 .push(if iced { 0.0 } else { capacity(v, e, area) });
             inputs.q_in += f64::from(self.q[v as usize]);
+            if let Some(&s) = self.shadow.get(v as usize) {
+                inputs.today_q_in += f64::from(s);
+                // A reservoir yet to fill held no water in the era.
+                if !iced
+                    && self.dammed.binary_search(&v).is_err()
+                    && let Ok(k) = self.mapped.binary_search_by_key(&v, |&(n, _)| n)
+                {
+                    inputs.today_mapped_cap += self.mapped_today_cap[k];
+                }
+            }
             inputs.inside.push(g.neighbours(v).map(|j| match j {
                 None => ABSENT,
                 Some(j) => nodes.binary_search(&j).map_or(NOT_IN, |k| k as u32),
@@ -939,7 +1047,10 @@ impl Accumulation {
             mapped,
             dammed,
             q_in,
+            today_q_in,
+            today_mapped_cap,
         } = inputs;
+        let anchored = self.anchored() && self.unanchored.binary_search(&(b as u32)).is_err();
         let Routed {
             ocean,
             receiver,
@@ -1136,7 +1247,27 @@ impl Accumulation {
                 }
             }
         } else {
-            let bal = balance(&e, &cap, spill, q_in);
+            let mut bal = balance(&e, &cap, spill, q_in);
+            // The anchor (a past era on today's terrain): a closed basin's lake takes today's
+            // real inflow, what its mapped lakes evaporate under today's climate, plus the
+            // era's change in inflow against today's. The coarse climate smears the mountains'
+            // rain into the rain-shadow basins, so the balance alone filled Konya, the Great
+            // Basin and the Gobi at 1 ka where today they hold little or no water.
+            //
+            // That added change can take a lake whose modelled inflow far exceeds its real one
+            // dry in an era a little drier than today (Van at 8.5 ka), so the lake keeps at
+            // least today's real inflow scaled by the era's ratio to today's.
+            let mut q_lake = q_in;
+            if anchored && bal.kind != LakeKind::Open {
+                let added = q_in - today_q_in + today_mapped_cap;
+                let scaled = if today_q_in > 0.0 {
+                    today_mapped_cap * q_in / today_q_in
+                } else {
+                    0.0
+                };
+                q_lake = added.max(scaled).max(0.0);
+                bal = balance(&e, &cap, spill, q_lake);
+            }
             let tol = OPEN_LAKE_MAP_TOL_M as f32;
             // Whether at least half the non-ice nodes wet through `level` lie on a reservoir
             // yet to fill.
@@ -1171,13 +1302,21 @@ impl Accumulation {
                 (LakeKind::Open, _) => {
                     let footprint: Vec<bool> = iced.iter().map(|&i| !i).collect();
                     let deep = f64::from(spill) - e_min >= MIN_LAKE_DEPTH_M;
+                    // An anchored lake evaporates and passes on the water that reached it, no
+                    // more: its level is the anchor's, its budget the era's.
+                    let (evaporation, outflow) = if q_lake == q_in {
+                        (bal.evaporation_m3s, bal.outflow_m3s)
+                    } else {
+                        let outflow = bal.outflow_m3s.min(q_in);
+                        (q_in - outflow, outflow)
+                    };
                     Outcome::Spill {
                         lake: (deep && footprint.contains(&true)).then(|| {
                             let lake = make_lake(
                                 LakeKind::Open,
                                 bal.level_m,
-                                bal.evaporation_m3s,
-                                bal.outflow_m3s,
+                                evaporation,
+                                outflow,
                                 &footprint,
                             );
                             (lake, footprint)
@@ -1205,7 +1344,7 @@ impl Accumulation {
                         sinks
                     };
                     let playa =
-                        bal.level_m - e_min < MIN_LAKE_DEPTH_M && q_in < RIVER_MIN_DISCHARGE_M3S;
+                        bal.level_m - e_min < MIN_LAKE_DEPTH_M && q_lake < RIVER_MIN_DISCHARGE_M3S;
                     let lake = (!playa && !pit && footprint.contains(&true)).then(|| {
                         let lake =
                             make_lake(LakeKind::Terminal, bal.level_m, q_in, 0.0, &footprint);
@@ -1419,6 +1558,15 @@ impl Accumulation {
             if let Some(j) = down.filter(|&j| !ocean[j as usize]) {
                 self.q[j as usize] += out;
                 self.area_km2[j as usize] += self.area_km2[exit];
+                // Today's water leaves the basin in the share the era's does.
+                if let Some(s) = self.shadow.get_mut(j as usize) {
+                    let left = if q_in > 0.0 {
+                        f64::from(out) / q_in
+                    } else {
+                        1.0
+                    };
+                    *s += (today_q_in * left.clamp(0.0, 1.0)) as f32;
+                }
             }
         } else {
             self.evaporated_m3s += (sink_evaporation - channel_evaporation).max(0.0);
@@ -1564,6 +1712,30 @@ mod tests {
         points: &[(u32, f32)],
         mapped: &[(u32, f32)],
     ) -> (Accumulation, Vec<(u32, f32)>, Vec<usize>) {
+        accumulate_anchor(
+            g, routed, own, capacity, ice, data_lakes, present, budget, points, mapped, None,
+        )
+    }
+
+    /// Today's runoff and capacity per node, and the basins left unanchored.
+    type Anchor<'a> = (&'a dyn Fn(u32) -> (f32, f64), &'a [u32]);
+
+    /// [`accumulate_full`], anchored to today's map with `anchor` (a past era on today's
+    /// terrain only, as the pass runs it).
+    #[allow(clippy::too_many_arguments)]
+    fn accumulate_anchor(
+        g: &impl HydroGraph,
+        routed: &mut Routed,
+        own: impl Fn(u32) -> f32,
+        capacity: impl Fn(u32) -> f64,
+        ice: impl Fn(u32) -> bool,
+        data_lakes: bool,
+        present: bool,
+        budget: u32,
+        points: &[(u32, f32)],
+        mapped: &[(u32, f32)],
+        anchor: Option<Anchor>,
+    ) -> (Accumulation, Vec<(u32, f32)>, Vec<usize>) {
         let data_lakes = data_lakes || present;
         let first_flat = if data_lakes && !present {
             let mut flats = Flats::new(g.len());
@@ -1582,7 +1754,17 @@ mod tests {
         acc.set_present(present);
         // Set even without data lakes: the pass must then ignore them.
         acc.set_mapped(mapped_lakes(mapped));
-        while !acc.init_step(g, routed, |i, _| own(i), budget).0 {}
+        let today = anchor
+            .filter(|_| data_lakes && !present)
+            .map(|(today, unanchored)| {
+                acc.set_anchored(unanchored.to_vec());
+                today
+            });
+        let today = |i: u32, _| today.map_or((0.0, 0.0), |t| t(i));
+        while !acc
+            .init_today_step(g, routed, |i, _| own(i), today, budget)
+            .0
+        {}
         while !acc
             .walk_step(
                 g,
@@ -1862,6 +2044,8 @@ mod tests {
             table in prop::collection::vec((0u32..132, -3i32..14), 0..4),
             mapped in prop::collection::vec((0u32..132, -3i32..14), 0..24),
             present in any::<bool>(),
+            today in prop::collection::vec((0.0f32..4.0, 0.0f64..3.0), 132),
+            anchor in any::<bool>(),
         ) {
             // An 11 x 12 grid at 10 km: flats, pits, ice and several outlets.
             let g = GridGraph { rows: 11, cols: 12, spacing_m: 10_000.0 };
@@ -1874,8 +2058,11 @@ mod tests {
             // Mapped lake surfaces, off the 3 m grid too.
             let mapped: Vec<(u32, f32)> =
                 mapped.iter().map(|&(n, l)| (n, l as f32 * 3.0 + 0.4)).collect();
-            let (acc, placed, _) = accumulate_full(&g, &mut r, |i| 1.0 + (i % 3) as f32,
-                |i| evap[i as usize], iced, data_lakes, present, 5, &points, &mapped);
+            // Anchored or not to a today with its own runoff and capacity (past eras only).
+            let today = |i: u32| today[i as usize];
+            let anchor = anchor.then_some((&today as &dyn Fn(u32) -> (f32, f64), &[][..]));
+            let (acc, placed, _) = accumulate_anchor(&g, &mut r, |i| 1.0 + (i % 3) as f32,
+                |i| evap[i as usize], iced, data_lakes, present, 5, &points, &mapped, anchor);
             let table_exits: Vec<u32> =
                 placed.iter().map(|&(b, _)| r.basins[b as usize].exit).collect();
             let mut own = 0.0;
@@ -2699,6 +2886,125 @@ mod tests {
         assert_eq!(reference.lakes[0].kind, LakeKind::Terminal);
         // Unmapped on today's terrain: a terminal lake stays (Mega-Chad, Bonneville).
         let (_, acc) = valley(20.0, true, &[]);
+        assert_eq!(acc.lakes, reference.lakes);
+        assert_eq!(acc.lake_nodes, reference.lake_nodes);
+    }
+
+    /// The valley as a past era on today's terrain, anchored to a today with `runoff` per
+    /// node and `today_cap` per node, the era's capacity `capacity` and runoff 1 m3/s per node;
+    /// the `unanchored` basins keep the balance alone.
+    fn anchored_valley(
+        capacity: f64,
+        runoff: f32,
+        today_cap: f64,
+        mapped: &[(u32, f32)],
+        unanchored: &[u32],
+    ) -> Accumulation {
+        let (g, elevation) = dammed_valley();
+        let mut r = route(&g, elevation);
+        let today = |_| (runoff, today_cap);
+        accumulate_anchor(
+            &g,
+            &mut r,
+            |_| 1.0,
+            |_| capacity,
+            |_| false,
+            true,
+            false,
+            4,
+            &[],
+            mapped,
+            Some((&today, unanchored)),
+        )
+        .0
+    }
+
+    /// The lake's footprint, by node.
+    fn footprint(acc: &Accumulation) -> Vec<u32> {
+        acc.lake_nodes.iter().map(|n| n.node).collect()
+    }
+
+    /// The valley's mapped lake: its three lowest floor nodes, surface 115 m.
+    fn small_mapped_lake(g: &GridGraph) -> Vec<(u32, f32)> {
+        floor_below(g, 120.0)
+            .into_iter()
+            .map(|v| (v, 115.0))
+            .collect()
+    }
+
+    #[test]
+    fn an_anchored_basin_as_wet_as_today_keeps_its_mapped_lake() {
+        let (g, _) = dammed_valley();
+        let mapped = small_mapped_lake(&g);
+        // The hazard: the balance alone fills the arid basin past the map (Konya at 1 ka).
+        let (_, reference) = valley(20.0, true, &mapped);
+        assert_eq!(reference.lakes[0].kind, LakeKind::Terminal);
+        assert!(reference.lake_nodes.len() > 6, "{:?}", reference.lakes);
+        // Anchored, with an era like today: the mapped lake's three nodes.
+        let acc = anchored_valley(20.0, 1.0, 20.0, &mapped, &[]);
+        assert_eq!(acc.lakes.len(), 1, "{:?}", acc.lakes);
+        let lake = &acc.lakes[0];
+        assert_eq!(lake.kind, LakeKind::Terminal);
+        let own: Vec<u32> = mapped.iter().map(|m| m.0).collect();
+        assert_eq!(footprint(&acc), own);
+        // It still evaporates the era's whole inflow.
+        assert_eq!(lake.inflow_m3s, reference.lakes[0].inflow_m3s);
+        assert_eq!(lake.evaporation_m3s, lake.inflow_m3s);
+        assert_eq!(acc.evaporated_m3s, reference.evaporated_m3s);
+    }
+
+    #[test]
+    fn an_unmapped_basin_no_wetter_than_today_dries() {
+        let (_, reference) = valley(20.0, true, &[]);
+        assert_eq!(reference.lakes.len(), 1);
+        for runoff in [1.0, 1.5] {
+            let acc = anchored_valley(20.0, runoff, 20.0, &[], &[]);
+            assert!(acc.lakes.is_empty(), "{runoff}: {:?}", acc.lakes);
+            assert!(acc.lake_nodes.is_empty());
+            assert_eq!(acc.evaporated_m3s, reference.evaporated_m3s);
+        }
+    }
+
+    #[test]
+    fn a_wetter_era_grows_the_anchored_lake_past_the_map() {
+        let (g, _) = dammed_valley();
+        let mapped = small_mapped_lake(&g);
+        let (_, reference) = valley(20.0, true, &mapped);
+        // Today has half the era's runoff: the lake gains the era's extra inflow.
+        let acc = anchored_valley(20.0, 0.5, 20.0, &mapped, &[]);
+        let n = acc.lake_nodes.len();
+        assert!(n > mapped.len() && n < reference.lake_nodes.len(), "{n}");
+        let q_in = acc.lakes[0].inflow_m3s;
+        let want = (q_in / 2.0 + 60.0) / 20.0;
+        assert_eq!(n, want.ceil() as usize, "{q_in}");
+        // An unmapped basin as wet grows a lake too (a pluvial Lahontan).
+        let unmapped = anchored_valley(20.0, 0.5, 20.0, &[], &[]);
+        assert_eq!(
+            unmapped.lake_nodes.len(),
+            (q_in / 2.0 / 20.0).ceil() as usize
+        );
+    }
+
+    #[test]
+    fn a_drier_era_keeps_a_scaled_lake() {
+        let (g, _) = dammed_valley();
+        let mapped = small_mapped_lake(&g);
+        // Today has twice the era's runoff. The era's change alone would take the lake dry;
+        // it keeps today's lake scaled by the era's share of today's inflow, half of 60 m3/s.
+        let acc = anchored_valley(20.0, 2.0, 20.0, &mapped, &[]);
+        assert_eq!(acc.lakes.len(), 1, "{:?}", acc.lakes);
+        assert_eq!(
+            footprint(&acc),
+            mapped[..2].iter().map(|m| m.0).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn an_unanchored_basin_keeps_the_balance() {
+        let (g, _) = dammed_valley();
+        let mapped = small_mapped_lake(&g);
+        let (_, reference) = valley(20.0, true, &mapped);
+        let acc = anchored_valley(20.0, 1.0, 20.0, &mapped, &[0]);
         assert_eq!(acc.lakes, reference.lakes);
         assert_eq!(acc.lake_nodes, reference.lake_nodes);
     }

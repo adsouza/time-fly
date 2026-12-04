@@ -78,14 +78,14 @@ fn fixture_elevation(lat: f64, lon: f64) -> f32 {
     (25.0 * (h / 25.0).round()) as f32
 }
 
-/// Köppen code: 0 at sea, 1 (Af) north of the equator, 2 (Am) south of it.
+/// Köppen code: 0 at sea, 1 (Af) north of the equator, 3 (Aw) south of it.
 fn fixture_koppen(lat: f64, lon: f64) -> f32 {
     if fixture_elevation(lat, lon) <= 0.0 {
         0.0
     } else if lat >= 0.0 {
         1.0
     } else {
-        2.0
+        3.0
     }
 }
 
@@ -1482,7 +1482,7 @@ fn a_budgeted_region_writes_the_same_ecology_as_a_parallel_one() {
     let spec = RegionSpec {
         inner_res: 257,
         apron_res: 129,
-        // South of the equator, where the fixture's Köppen is Am (monsoon savanna: rocky enough
+        // South of the equator, where the fixture's Köppen is Aw (monsoon savanna: rocky enough
         // for roughness), on the coast.
         ..RegionSpec::new(dir(-0.6, 1.0), YearsBp(0.0), 7)
     };
@@ -3313,6 +3313,7 @@ fn real_continental_pass_timing() {
             tiles: tiles.clone(),
             frames: frames.clone(),
             climate: Some(([read(&y.path()), read(&o.path())], w)),
+            climate_today: climate.today().map(|t| read(&t.path())),
             table: climate_table(),
         };
         println!("== {} years", age.0);

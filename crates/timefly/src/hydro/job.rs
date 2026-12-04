@@ -81,6 +81,9 @@ pub struct HydroInputs {
     /// The Beyer et al. 2020 grids around the age (`[younger, older]`) and the older one's
     /// weight; `None` for the zonal rule.
     pub climate: Option<([Arc<Grid>; 2], f64)>,
+    /// Beyer's 0 ka grid, for a past pass on today's terrain to anchor its closed basins to
+    /// today's lake map; used only with `climate`.
+    pub climate_today: Option<Arc<Grid>>,
     pub table: ClimateTable,
 }
 
@@ -115,9 +118,13 @@ impl HydroInputs {
     }
 
     fn beyer(&self) -> Option<BeyerClimate<'_>> {
-        self.climate
-            .as_ref()
-            .map(|(g, w)| BeyerClimate::new([&g[0], &g[1]], *w, self.zonal()))
+        self.climate.as_ref().map(|(g, w)| {
+            let beyer = BeyerClimate::new([&g[0], &g[1]], *w, self.zonal());
+            match &self.climate_today {
+                Some(today) => beyer.with_today(today),
+                None => beyer,
+            }
+        })
     }
 }
 
@@ -637,13 +644,16 @@ impl HydroTasks {
 enum ClimateLoads {
     /// For the climate manifest to settle.
     Manifest,
-    /// Through the session's [`ClimateGridCache`]: `[younger, older]` and each grid once in.
+    /// Through the session's [`ClimateGridCache`]: `[younger, older]`, then today's (0 ka) file
+    /// for a past age, and each grid once in.
     Grids {
         files: [ClimateFile; 2],
-        grids: [Option<Arc<Grid>>; 2],
+        today: Option<ClimateFile>,
+        grids: [Option<Arc<Grid>>; 3],
         weight: f64,
     },
-    Ready(Option<([Arc<Grid>; 2], f64)>),
+    /// The bracket and its weight, and today's grid.
+    Ready(Option<([Arc<Grid>; 2], f64)>, Option<Arc<Grid>>),
 }
 
 enum Stage {
@@ -825,27 +835,29 @@ fn advance_climate(
         }
         let Some(manifest) = index.manifest() else {
             missing.climate_manifest = true;
-            *loads = ClimateLoads::Ready(None);
+            *loads = ClimateLoads::Ready(None, None);
             return;
         };
         *loads = match manifest.bracket(age) {
-            None => ClimateLoads::Ready(None),
+            None => ClimateLoads::Ready(None, None),
             Some(([younger, older], weight)) => ClimateLoads::Grids {
                 files: [younger.clone(), older.clone()],
-                grids: [None, None],
+                today: manifest.today().filter(|_| age.0 > 0.0).cloned(),
+                grids: [None, None, None],
                 weight,
             },
         };
     }
     let ClimateLoads::Grids {
         files,
+        today,
         grids: got,
         weight,
     } = loads
     else {
         return;
     };
-    for (slot, file) in files.iter().enumerate() {
+    for (slot, file) in files.iter().chain(today.as_ref()).enumerate() {
         if got[slot].is_some() {
             continue;
         }
@@ -854,13 +866,15 @@ fn advance_climate(
             GridFetch::Pending => {}
             GridFetch::Failed => {
                 missing.climate_grids.push(file.path());
-                *loads = ClimateLoads::Ready(None);
+                *loads = ClimateLoads::Ready(None, None);
                 return;
             }
         }
     }
-    if let [Some(young), Some(old)] = &*got {
-        *loads = ClimateLoads::Ready(Some(([young.clone(), old.clone()], *weight)));
+    if let [Some(young), Some(old), now] = &*got
+        && (today.is_none() || now.is_some())
+    {
+        *loads = ClimateLoads::Ready(Some(([young.clone(), old.clone()], *weight)), now.clone());
     }
 }
 
@@ -922,7 +936,7 @@ pub(super) fn advance_hydro_job(
         &mut grids,
         now_s,
     );
-    let ClimateLoads::Ready(beyer) = &mut **climate else {
+    let ClimateLoads::Ready(beyer, beyer_today) = &mut **climate else {
         return;
     };
     // Never two passes at once: a replaced task must have stopped first.
@@ -951,6 +965,7 @@ pub(super) fn advance_hydro_job(
         tiles,
         frames: ready.take().expect("checked above"),
         climate: beyer.take(),
+        climate_today: beyer_today.take(),
         table: climate_table(),
     };
     let run = if cfg!(target_arch = "wasm32") {
@@ -1185,6 +1200,7 @@ mod tests {
             tiles,
             frames,
             climate: Some(([Arc::new(read(&y.path())), Arc::new(read(&o.path()))], w)),
+            climate_today: climate.today().map(|t| Arc::new(read(&t.path()))),
             table: climate_table(),
         }
     }
