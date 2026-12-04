@@ -2141,7 +2141,31 @@ fn shot_rivers_dump() {
         sea_level_anomaly_m: anomaly,
     };
     let mut prep = HydroPrep::new(lattice, YearsBp::from_myr(age));
-    while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    // DUMP_BEYER=1: Beyer's bracketing grids anchored to today's, as the game runs the pass
+    // (the zonal climate otherwise).
+    if std::env::var_os("DUMP_BEYER").is_some() {
+        use timefly_core::hydrology::climate::{BeyerClimate, climate_bracket};
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(data().join("climate/manifest.json")).unwrap())
+                .unwrap();
+        let ages: Vec<f64> = manifest["ages_ka"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| a.as_f64().unwrap())
+            .collect();
+        let (young, old, w) = climate_bracket(&ages, YearsBp::from_myr(age)).unwrap();
+        let (young, old) = (climate_grid_at(ages[young]), climate_grid_at(ages[old]));
+        let today = climate_grid_at(0.0);
+        let zonal = ZonalClimate {
+            table: &table,
+            sea_level_anomaly_m: anomaly,
+        };
+        let climate = BeyerClimate::new([&young, &old], w, zonal).with_today(&today);
+        while !prep.step(&source, &climate, &table, 1 << 22) {}
+    } else {
+        while !prep.step(&source, &zonal, &table, 1 << 22) {}
+    }
     let h = prep.finish();
     println!(
         "lattice n {} spacing {:.1} km mode {mode:?} anomaly {anomaly}",
