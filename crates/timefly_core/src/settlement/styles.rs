@@ -32,6 +32,13 @@
 //!   (La Venta, Monte Albán, Tikal, Teotihuacan, Tula); the Andean platform mounds and sunken
 //!   plazas from Caral to Chavín, Moche, Tiwanaku and Chan Chan; the Adena, Hopewell and
 //!   Mississippian mounds round a plaza (Cahokia), and the Hohokam platform mounds.
+//! - **Medieval:** the street villages (Strassendorf) and green villages (Angerdorf) of
+//!   medieval Europe, and the planned market towns of burgage plots, long and narrow, on their
+//!   streets, a market place and church off the main street (Beresford 1967; Slater 1981).
+//!   All of Europe after Rome fell ([`REGION_ERA_STYLES`]).
+//! - **Medina:** the Islamic town of courtyard houses on narrow lanes and cul-de-sacs round the
+//!   congregational mosque (Bianca 2000; Hakim 1986): the Muslims' Arabia, the Swahili stone
+//!   towns, and the lands of the conquests after them ([`REGION_ERA_STYLES`]).
 
 use super::Style;
 use crate::culture::{Chronology, Regions, culture_at};
@@ -112,8 +119,8 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Achaemenids", Style::Tell),
     ("Parthians", Style::Tell),
     ("Sassanids", Style::Tell),
-    ("Muslims", Style::Tell),
-    ("Swahili towns", Style::Tell),
+    ("Muslims", Style::Medina),
+    ("Swahili towns", Style::Medina),
     ("Maurya", Style::Tell),
     ("Gupta", Style::Tell),
     ("Carthage", Style::Hippodamian),
@@ -154,6 +161,26 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Mississippian", Style::Plaza),
 ];
 
+/// Regions whose later eras build in one style, whatever culture the chronology gives (it
+/// leaves most of these spans closed, or open under an ancient name): from the age given
+/// (years before present) onward, a place in the region takes the style. The smallest
+/// containing region with a rule for the age wins. Europe is medieval from Rome's fall
+/// (476 CE); the Near East, Egypt, Iran, the Maghreb, Transoxiana and Anatolia build medinas
+/// from the Islamic conquests (Arabia 632, the Levant 636, Mesopotamia 637, Egypt 641, Persia
+/// 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071).
+pub const REGION_ERA_STYLES: &[(&str, f64, Style)] = &[
+    ("frangistan", 1550.0, Style::Medieval),
+    ("arabia", 1394.0, Style::Medina),
+    ("levant", 1390.0, Style::Medina),
+    ("mesopotamia", 1389.0, Style::Medina),
+    ("upper-mesopotamia", 1389.0, Style::Medina),
+    ("egypt", 1385.0, Style::Medina),
+    ("persia", 1375.0, Style::Medina),
+    ("maghreb", 1356.0, Style::Medina),
+    ("central-asia", 1314.0, Style::Medina),
+    ("anatolia", 955.0, Style::Medina),
+];
+
 /// The style of the culture named `name` ([`Style::Grid`] for one not listed).
 pub fn style_for_culture(name: &str) -> Style {
     CULTURE_STYLES
@@ -187,11 +214,21 @@ pub fn style_at(geo: GeoDir, age: YearsBp) -> Style {
         (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
     );
     let chron = Chronology::shipped();
-    let style = culture_at(chron, Regions::shipped(), centre, age)
-        .first()
-        .map_or(Style::Grid, |a| {
-            style_for_culture(&chron.get(a.civilization).name)
-        });
+    let regions = Regions::shipped();
+    let by_region = regions.containing(centre).into_iter().find_map(|r| {
+        let id = &regions.get(r).id;
+        REGION_ERA_STYLES
+            .iter()
+            .find(|&&(rid, from, _)| rid == id && age.0 <= from)
+            .map(|&(_, _, s)| s)
+    });
+    let style = by_region.unwrap_or_else(|| {
+        culture_at(chron, regions, centre, age)
+            .first()
+            .map_or(Style::Grid, |a| {
+                style_for_culture(&chron.get(a.civilization).name)
+            })
+    });
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= 4096 {

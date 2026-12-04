@@ -1,6 +1,6 @@
 use proptest::prelude::*;
 
-use super::layout::FORM_COURTYARD_HOUSE;
+use super::layout::{FORM_COURTYARD_HOUSE, FORM_SHELTER};
 use super::sites::{
     Ground, Refusal, decide_cell, ground_at, lattice_tier, place_documented, seed_unit_at,
     site_salt,
@@ -429,6 +429,8 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Castrum),
         Just(Style::Wards),
         Just(Style::Plaza),
+        Just(Style::Medieval),
+        Just(Style::Medina),
     ]
 }
 
@@ -1965,6 +1967,9 @@ fn lattice_layouts_stay_within_the_max_radius() {
                 (most, Style::Castrum),
                 (most, Style::Wards),
                 (most, Style::Plaza),
+                (Setting::OPEN, Style::Medieval),
+                (most, Style::Medieval),
+                (most, Style::Medina),
             ] {
                 let site = Site {
                     setting,
@@ -2250,6 +2255,21 @@ fn cultures_pick_their_styles() {
     assert_eq!(at(41.9, 12.5, -100.0), Style::Castrum);
     // Chang'an, 700 CE.
     assert_eq!(at(34.27, 108.94, -700.0), Style::Wards);
+    // Paris and Cologne, 1200 CE; Rome after its fall.
+    assert_eq!(at(48.85, 2.35, -1200.0), Style::Medieval);
+    assert_eq!(at(50.94, 6.96, -1200.0), Style::Medieval);
+    assert_eq!(at(41.9, 12.5, -900.0), Style::Medieval);
+    // Baghdad, 900 CE; Cairo, 1200 CE; Isfahan, 1100 CE; Mecca, 700 CE.
+    assert_eq!(at(33.31, 44.36, -900.0), Style::Medina);
+    assert_eq!(at(30.05, 31.25, -1200.0), Style::Medina);
+    assert_eq!(at(32.65, 51.67, -1100.0), Style::Medina);
+    assert_eq!(at(21.42, 39.83, -700.0), Style::Medina);
+    for (id, _, _) in styles::REGION_ERA_STYLES {
+        assert!(
+            crate::culture::Regions::shipped().id(id).is_some(),
+            "{id} is no region"
+        );
+    }
     // Tikal, 700 CE, and Cahokia, 1100 CE.
     assert_eq!(at(17.22, -89.62, -700.0), Style::Plaza);
     assert_eq!(at(38.66, -90.06, -1100.0), Style::Plaza);
@@ -2450,5 +2470,81 @@ fn plaza_towns_keep_their_plaza_open() {
                 );
             }
         }
+    }
+}
+
+/// A medieval village: a street village's houses line one street, a green village's face an
+/// open green; every house a thatched cottage.
+#[test]
+fn medieval_villages_line_a_street_or_a_green() {
+    let (mut streets, mut greens) = (0, 0);
+    for seed in 0..40 {
+        for (tier, n) in [(Tier::Hamlet, 12u32), (Tier::Village, 70)] {
+            let site = Site {
+                style: Style::Medieval,
+                ..a_site(tier, seed, n, false)
+            };
+            let l = layout(&site);
+            assert_eq!(l.buildings.len(), n as usize);
+            assert!(l.buildings.iter().all(|b| b.form == FORM_SHELTER));
+            // A street village's houses all stand within a few metres of its street's line.
+            let road = l.paths.iter().max_by(|a, b| {
+                let len = |p: &Path| {
+                    let (a, b) = (p.points[0], p.points[p.points.len() - 1]);
+                    (a[0] - b[0]).hypot(a[1] - b[1])
+                };
+                len(a).total_cmp(&len(b))
+            });
+            let road = road.unwrap();
+            let (a, b) = (road.points[0], road.points[road.points.len() - 1]);
+            let dir = [(b[0] - a[0]), (b[1] - a[1])];
+            let len = dir[0].hypot(dir[1]);
+            let off = |c: [f64; 2]| ((c[0] - a[0]) * dir[1] - (c[1] - a[1]) * dir[0]).abs() / len;
+            let straight = road.points.len() == 2
+                && l.buildings.iter().all(|b| off(b.footprint.centre) < 12.0);
+            if straight {
+                streets += 1;
+                assert!(n <= 30);
+            } else {
+                greens += 1;
+                // Nothing on the green: no house within 20 m of the centre.
+                for b in &l.buildings {
+                    let c = b.footprint.centre;
+                    assert!(c[0].hypot(c[1]) > 20.0, "{seed}: {:?}", b.footprint);
+                }
+            }
+        }
+    }
+    assert!(streets >= 10 && greens >= 40, "{streets} {greens}");
+}
+
+/// A medieval market town: narrow houses wall to wall on their streets, a market place with
+/// the church; a medina's courtyard houses round the great mosque.
+#[test]
+fn market_towns_and_medinas_hold_their_centres() {
+    for seed in 0..10 {
+        let l = layout(&Site {
+            style: Style::Medieval,
+            ..a_site(Tier::MarketTown, seed, 200, false)
+        });
+        assert_eq!(l.buildings.len(), 200);
+        assert_eq!(l.buildings[0].height_m, 16.0);
+        for b in &l.buildings[1..] {
+            let [w, d] = b.footprint.half;
+            assert!(
+                w <= 9.0 / 2.0 && d <= 34.0 * 0.42 / 2.0 + 1e-9,
+                "{:?}",
+                b.footprint
+            );
+            assert_eq!(b.form, FORM_SHELTER);
+        }
+        let l = layout(&Site {
+            style: Style::Medina,
+            ..a_site(Tier::Town, seed, 400, false)
+        });
+        assert_eq!(l.buildings.len(), 400);
+        let mosque = l.buildings[0];
+        assert_eq!(mosque.form, FORM_COURTYARD_HOUSE);
+        assert!(mosque.footprint.half[0] > 10.0, "{:?}", mosque.footprint);
     }
 }

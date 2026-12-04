@@ -161,6 +161,12 @@ pub enum Style {
     /// House lots with yards round an open plaza, a stepped pyramid or platform mound on its
     /// north side (Mesoamerica, the Andes, the Mississippian towns).
     Plaza,
+    /// Medieval Europe: villages along one street or round a green, market towns of narrow
+    /// burgage plots on their streets with a market place and church off the main street.
+    Medieval,
+    /// The Islamic town: courtyard houses wall to wall on narrow, wandering lanes round the
+    /// great mosque.
+    Medina,
 }
 
 /// How the ground round a site shapes its layout: read once, where the site is placed, from the

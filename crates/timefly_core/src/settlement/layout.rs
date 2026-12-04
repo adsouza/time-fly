@@ -21,7 +21,10 @@
 //!   blocks round a forum, and Chinese wards on broad streets with a palace compound in the
 //!   block north of the centre. Plaza towns (Mesoamerica, the Andes, the Mississippian towns)
 //!   leave the central block open with a stepped pyramid or mound north of it, lower
-//!   platforms on its sides in a larger town, among house lots with yards. A landmark takes the place of one house, only in a town of at
+//!   platforms on its sides in a larger town, among house lots with yards. Medieval villages
+//!   line one street or face a green ([`medieval_village`]); medieval towns are burgage plots
+//!   on their streets round a market place and church; medinas pack courtyard houses round
+//!   the great mosque. A landmark takes the place of one house, only in a town of at
 //!   least `LANDMARK_MIN_BUILDINGS` buildings.
 //! - **Camps:** shelters round a hearth, in a ring, a crescent or a loose cluster by the seed,
 //!   joined to the hearth by paths.
@@ -125,6 +128,21 @@ const STREAM_BLOCK: u32 = 16;
 /// A plaza's pyramid's height (m), in a village and in a town, and the side platforms' height.
 const PLAZA_PYRAMID_M: [f32; 2] = [6.0, 20.0];
 const PLAZA_SIDE_M: f32 = 7.0;
+/// A medieval cottage's frontage and depth (m, each ±15% by the seed) and its ridge height.
+const COTTAGE_M: [f64; 2] = [8.0, 11.0];
+const COTTAGE_HEIGHT_M: [f32; 2] = [5.0, 7.0];
+/// A medieval village's frontage per house along its street or lane, the street's width, and
+/// the houses' setback from it (m).
+const VILLAGE_FRONTAGE_M: f64 = 14.0;
+const VILLAGE_STREET_M: f64 = 4.0;
+const VILLAGE_SETBACK_M: f64 = 3.0;
+/// The most houses a street village has (more take a green).
+const STREET_VILLAGE_MAX: usize = 30;
+/// A green's length to width, and its least half-length (m).
+const GREEN_RATIO: f64 = 2.5;
+const GREEN_MIN_M: f64 = 40.0;
+/// A market town's church: length, width and ridge height (m).
+const MARKET_CHURCH_M: [f64; 3] = [30.0, 12.0, 16.0];
 /// The fewest buildings a site needs before platforms close its plaza's sides.
 const PLAZA_SIDES_MIN_BUILDINGS: usize = 80;
 /// The fewest buildings a town needs before its central block holds a landmark.
@@ -200,6 +218,11 @@ enum Centre {
     /// the north, and in a larger town lower platforms on its east and west (Mesoamerica, the
     /// Andes, the Mississippian towns).
     Plaza,
+    /// A market place opening off the main street, the church at its head (a medieval
+    /// market town's).
+    Market,
+    /// The congregational mosque round its courtyard in the central block (a medina's).
+    Mosque,
 }
 
 /// A town grid's defaults, before a style's changes.
@@ -333,6 +356,48 @@ fn grid_for(site: &Site) -> Grid {
                 ..base
             }
         }
+        // Burgage plots: narrow frontages on the streets, the houses wall to wall along them,
+        // long yards behind; a market place off the main street with the church.
+        Style::Medieval if town => Grid {
+            plot_m: [9.0, 34.0],
+            street_m: 6.0,
+            max_yaw: 25f64.to_radians(),
+            fill: [0.82, 0.96],
+            fill_v: [0.3, 0.42],
+            height_m: [6.0, 9.0],
+            form: FORM_SHELTER,
+            material: MATERIAL_MUD_BRICK,
+            rows_only: true,
+            cross_in_gap: true,
+            centre: Centre::Market,
+            ..town_grid()
+        },
+        // Courtyard houses wall to wall on narrow lanes that wander block by block, the great
+        // mosque at the centre.
+        Style::Medina => {
+            let base = Grid {
+                plot_m: [13.0, 13.0],
+                street_m: 2.5,
+                fill: [0.9, 1.0],
+                fill_v: [0.9, 1.0],
+                material: MATERIAL_MUD_BRICK,
+                cross_in_gap: true,
+                block_turn: 0.12,
+                empty_share: 0.03,
+                ..village_grid()
+            };
+            if town {
+                Grid {
+                    form: FORM_COURTYARD_HOUSE,
+                    height_m: [4.0, 7.0],
+                    centre: Centre::Mosque,
+                    rows_only: false,
+                    ..base
+                }
+            } else {
+                base
+            }
+        }
         _ if town => town_grid(),
         _ => village_grid(),
     }
@@ -454,6 +519,37 @@ fn landmarks(g: &Grid, tier: Tier, n: usize, pitch: [f64; 2]) -> (Vec<Landmark>,
             }
             (marks, open)
         }
+        // The church along the head of the market place, its door on the main street; the
+        // market opens off the street across three blocks.
+        Centre::Market => {
+            let u = centre(0, 0)[0] + pitch[0] / 2.0;
+            let v = block_v0(0) + MARKET_CHURCH_M[1] / 2.0 + 2.0;
+            (
+                vec![Landmark {
+                    u,
+                    v,
+                    w: MARKET_CHURCH_M[0],
+                    d: MARKET_CHURCH_M[1],
+                    line: 0,
+                    form: FORM_SHELTER,
+                    height_m: MARKET_CHURCH_M[2] as f32,
+                }],
+                vec![(-1, 0), (0, 0), (1, 0)],
+            )
+        }
+        Centre::Mosque => (
+            vec![at(
+                0,
+                0,
+                1.85 * pu,
+                1.85 * pv,
+                c0,
+                0,
+                FORM_COURTYARD_HOUSE,
+                9.0,
+            )],
+            vec![(0, 0)],
+        ),
     }
 }
 
@@ -464,6 +560,9 @@ pub fn layout(site: &Site) -> Layout {
     }
     if site.style == Style::Ring {
         return ring(site);
+    }
+    if site.style == Style::Medieval && !matches!(site.tier, Tier::Town | Tier::MarketTown) {
+        return medieval_village(site);
     }
     let g = grid_for(site);
     let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
@@ -653,6 +752,11 @@ pub fn layout(site: &Site) -> Layout {
         // Set back against the plot's street side (its low v edge for row pj = 0, high for 1),
         // keeping clear of the plot's edge however the block turns.
         let (bs, bc) = block_yaw.abs().sin_cos();
+        // A turned building shrinks until its corners stay within its plot.
+        let fit = (pu / (side * bc + depth * bs))
+            .min(pv / (side * bs + depth * bc))
+            .min(1.0);
+        let (side, depth) = (side * fit, depth * fit);
         let turned = side / 2.0 * bs + depth / 2.0 * (bc - 1.0);
         let street_side = if pj == 0 { -1.0 } else { 1.0 };
         let cv = v + street_side * ((pv - depth) / 2.0 - turned).max(0.0) * 0.8;
@@ -764,6 +868,153 @@ fn ring(site: &Site) -> Layout {
             points: vec![[0.0, 0.0], [outer * a.cos(), outer * a.sin()]],
             width_m: lane,
         });
+    }
+    if site.farming {
+        out.fields = fields(site, reach + 20.0);
+    }
+    out
+}
+
+/// A medieval village, one of two by the seed (a small one always the first): a street
+/// village, its houses along both sides of one street; or a green village, its houses round
+/// a long green, facing it across the lane that circles it. Cottages with gabled roofs of
+/// thatch, each with a path to the street or lane; the street runs along the site's axis.
+fn medieval_village(site: &Site) -> Layout {
+    use std::f64::consts::{PI, TAU};
+    let n = site.buildings.max(1) as usize;
+    let unit = |stream: u32, k: u64| seed_unit_at(site.seed, stream, k);
+    let turn = 2.0 * unit(STREAM_YAW, 0) - 1.0;
+    let yaw = match site.setting.axis_yaw {
+        Some(axis) => axis + turn * AXIS_JITTER,
+        None => turn * PI,
+    };
+    let (s, c) = yaw.sin_cos();
+    let rot = |u: f64, v: f64| [u * c + v * s, -u * s + v * c];
+    let [w0, d0] = COTTAGE_M;
+    let size = |k: usize| {
+        let k = k as u64;
+        let w = w0 * (0.85 + 0.3 * unit(STREAM_PLOT, 4 * k));
+        let d = d0 * (0.85 + 0.3 * unit(STREAM_PLOT, 4 * k + 1));
+        let h = COTTAGE_HEIGHT_M[0]
+            + (COTTAGE_HEIGHT_M[1] - COTTAGE_HEIGHT_M[0]) * unit(STREAM_PLOT, 4 * k + 2) as f32;
+        (w, d, h)
+    };
+    let mut out = Layout::default();
+    let mut reach: f64 = 0.0;
+    let street = n <= STREET_VILLAGE_MAX && unit(STREAM_CAMP, 0) < 0.5;
+    if street {
+        // Plots alternate sides along the street, FRONTAGE_M apart on each side.
+        let per_side = n.div_ceil(2);
+        let half_len = per_side as f64 * VILLAGE_FRONTAGE_M / 2.0;
+        for k in 0..n {
+            let (w, d, h) = size(k);
+            let side = if k % 2 == 0 { -1.0 } else { 1.0 };
+            let slot = (k / 2) as f64;
+            let u = -half_len + (slot + 0.5) * VILLAGE_FRONTAGE_M + side * VILLAGE_FRONTAGE_M / 4.0;
+            let front = VILLAGE_STREET_M / 2.0 + VILLAGE_SETBACK_M;
+            let v = side * (front + d / 2.0);
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: rot(u, v),
+                    half: [w / 2.0, d / 2.0],
+                    yaw,
+                },
+                height_m: h,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![rot(u, side * front), rot(u, 0.0)],
+                width_m: 1.5,
+            });
+            reach = reach.max(u.abs().hypot(v.abs() + d / 2.0) + w / 2.0);
+        }
+        let end = half_len + VILLAGE_FRONTAGE_M;
+        out.paths.push(Path {
+            points: vec![rot(-end, 0.0), rot(end, 0.0)],
+            width_m: VILLAGE_STREET_M,
+        });
+        reach = reach.max(end);
+    } else {
+        // The lane round the green: an ellipse GREEN_RATIO times longer than wide, long enough
+        // for every house's frontage, the houses set back from it facing in.
+        let need = n as f64 * VILLAGE_FRONTAGE_M;
+        let ellipse_perimeter =
+            |a: f64, b: f64| PI * (3.0 * (a + b) - ((3.0 * a + b) * (a + 3.0 * b)).sqrt());
+        let ratio = GREEN_RATIO;
+        let mut a = GREEN_MIN_M;
+        while ellipse_perimeter(a, a / ratio) < need {
+            a += 2.0;
+        }
+        let b = (a / ratio).max(GREEN_MIN_M / ratio);
+        // Arc length along the lane, sampled finely, to space the houses evenly by it.
+        const SAMPLES: usize = 720;
+        let point = |t: f64| [a * t.cos(), b * t.sin()];
+        let mut arc = vec![0.0f64; SAMPLES + 1];
+        for j in 1..=SAMPLES {
+            let (p, q) = (
+                point(TAU * (j - 1) as f64 / SAMPLES as f64),
+                point(TAU * j as f64 / SAMPLES as f64),
+            );
+            arc[j] = arc[j - 1] + (q[0] - p[0]).hypot(q[1] - p[1]);
+        }
+        let total = arc[SAMPLES];
+        let phase = unit(STREAM_OUTLINE, 0);
+        for k in 0..n {
+            let (w, d, h) = size(k);
+            let target = total * ((k as f64 + phase) / n as f64);
+            let j = arc.partition_point(|&x| x < target).clamp(1, SAMPLES);
+            let along = (target - arc[j - 1]) / (arc[j] - arc[j - 1]).max(1e-9);
+            let t = TAU * (j as f64 - 1.0 + along.clamp(0.0, 1.0)) / SAMPLES as f64;
+            let p = point(t);
+            // The outward normal of the ellipse at t.
+            let (nx, ny) = (b * t.cos(), a * t.sin());
+            let len = nx.hypot(ny);
+            let (nx, ny) = (nx / len, ny / len);
+            let front = VILLAGE_STREET_M / 2.0 + VILLAGE_SETBACK_M;
+            let r = front + d / 2.0;
+            let centre = [p[0] + nx * r, p[1] + ny * r];
+            // Facing the green: the footprint's depth (v) along the normal.
+            let a_n = ny.atan2(nx);
+            let house_yaw = yaw - (a_n - PI / 2.0);
+            out.buildings.push(Building {
+                footprint: OrientedRect {
+                    centre: rot(centre[0], centre[1]),
+                    half: [w / 2.0, d / 2.0],
+                    yaw: house_yaw,
+                },
+                height_m: h,
+                form: FORM_SHELTER,
+                material: MATERIAL_REED,
+            });
+            out.paths.push(Path {
+                points: vec![rot(p[0] + nx * front, p[1] + ny * front), rot(p[0], p[1])],
+                width_m: 1.5,
+            });
+            reach = reach.max(centre[0].hypot(centre[1]) + w.hypot(d) / 2.0);
+        }
+        // The lane as a closed polyline through the ellipse's samples, close enough (well
+        // under 0.3 m) that the paths ending on it meet it.
+        out.paths.push(Path {
+            points: (0..=SAMPLES)
+                .map(|j| {
+                    let p = point(TAU * j as f64 / SAMPLES as f64);
+                    rot(p[0], p[1])
+                })
+                .collect(),
+            width_m: VILLAGE_STREET_M,
+        });
+        // The road through the village, along its length.
+        let end = a + d0 + VILLAGE_FRONTAGE_M;
+        out.paths.push(Path {
+            points: vec![rot(-end, 0.0), rot(-a, 0.0)],
+            width_m: VILLAGE_STREET_M,
+        });
+        out.paths.push(Path {
+            points: vec![rot(a, 0.0), rot(end, 0.0)],
+            width_m: VILLAGE_STREET_M,
+        });
+        reach = reach.max(end);
     }
     if site.farming {
         out.fields = fields(site, reach + 20.0);
