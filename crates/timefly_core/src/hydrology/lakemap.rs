@@ -235,9 +235,79 @@ pub fn shipped_lake_map() -> &'static LakeMap {
     MAP.get_or_init(|| LakeMap::parse(LAKE_MAP).expect("the shipped lake map decodes"))
 }
 
+/// The shipped reservoir map's bytes (water-fit Task 8, `timefly-bake reservoirs`,
+/// `tools/bake/timefly_bake/reservoirmap.py`): Natural Earth 1:10m reservoirs that are not
+/// regulated natural lakes, grown by one cell, in the lake map's format with each reservoir's
+/// dam year (CE; 0 where unknown) in place of a level.
+pub const RESERVOIR_MAP: &[u8] = include_bytes!("../../../../data/hydrology/reservoir_map.bin");
+
+/// Today's reservoirs and their dam years. The terrain the pass reads where it is today's holds
+/// each reservoir's flat surface and the gorge its dam closes, which the lattice cannot see; a
+/// past era before the dam must not hold the water ([`super::lakes`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReservoirMap(LakeMap);
+
+impl ReservoirMap {
+    /// Decodes a reservoir map file, checking its structure.
+    pub fn parse(bytes: &[u8]) -> Result<ReservoirMap, String> {
+        LakeMap::parse(bytes).map(ReservoirMap)
+    }
+
+    /// The number of reservoirs.
+    pub fn reservoirs(&self) -> usize {
+        self.0.lakes()
+    }
+
+    /// The reservoir id (1-based) of the cell holding (lat, lon) degrees, if any.
+    pub fn reservoir_at(&self, lat: f64, lon: f64) -> Option<u16> {
+        self.0.lake_at(lat, lon)
+    }
+
+    /// Reservoir `id`'s dam year (CE), `None` where unknown. Panics on an id the map lacks.
+    pub fn year(&self, id: u16) -> Option<i32> {
+        let year = self.0.level(id) as i32;
+        (year > 0).then_some(year)
+    }
+
+    /// Whether reservoir `id` is yet to fill in the year `year_ce`: its dam is later, or its
+    /// year is unknown (taken to postdate every past era).
+    pub fn unfilled_in(&self, id: u16, year_ce: f64) -> bool {
+        self.year(id).is_none_or(|y| f64::from(y) > year_ce)
+    }
+}
+
+/// The shipped reservoir map, decoded once. Its tests guarantee it decodes.
+pub fn shipped_reservoir_map() -> &'static ReservoirMap {
+    static MAP: OnceLock<ReservoirMap> = OnceLock::new();
+    MAP.get_or_init(|| {
+        ReservoirMap::parse(RESERVOIR_MAP).expect("the shipped reservoir map decodes")
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_shipped_reservoir_map_dates_todays_dams() {
+        let map = shipped_reservoir_map();
+        assert!(
+            RESERVOIR_MAP.len() <= 128 * 1024,
+            "{} bytes",
+            RESERVOIR_MAP.len()
+        );
+        assert!(map.reservoirs() > 150, "{} reservoirs", map.reservoirs());
+        let at = |lat, lon| map.reservoir_at(lat, lon).expect("a reservoir there");
+        // Lake Powell (Glen Canyon Dam, 1966) and Gatun Lake (1913).
+        let powell = at(37.06, -111.25);
+        assert_eq!(map.year(powell), Some(1966));
+        assert!(map.unfilled_in(powell, 2026.0 - 2000.0));
+        assert!(!map.unfilled_in(powell, 1966.0));
+        assert_eq!(map.year(at(9.2, -79.9)), Some(1913));
+        // Not a natural lake, regulated or not: Lake Superior, Mjøsa.
+        assert_eq!(map.reservoir_at(47.5, -87.5), None);
+        assert_eq!(map.reservoir_at(60.8, 10.7), None);
+    }
 
     #[test]
     fn the_shipped_map_holds_todays_lakes_at_their_baked_surface() {

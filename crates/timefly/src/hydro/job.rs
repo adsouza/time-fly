@@ -252,6 +252,7 @@ pub fn run_parallel(inputs: &HydroInputs, cancel: &AtomicBool) -> Result<PassOut
                         coast_corrections: Vec::new(),
                         data_lakes: false,
                         mapped: Vec::new(),
+                        reservoirs: Vec::new(),
                     };
                 }
                 HydroPrep::sample_range(&lattice, shared, range)
