@@ -301,24 +301,39 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 }
 
 /// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
-/// camp; the modern family for a market town or town in modern blocks from 1500 CE; else the
+/// camp, unless its row names one of the [`CAMP_FAMILIES`]; the modern family for a market town or town in modern blocks from 1500 CE; else the
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
 /// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
 /// does.
 pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
-    thread_local! {
-        static CACHE: RefCell<HashMap<(i32, i32, u64), &'static str>> =
-            RefCell::new(HashMap::new());
-    }
     if tier == Tier::Camp {
-        return "camps";
+        let row = row_family(geo, age);
+        return if CAMP_FAMILIES.contains(&row) {
+            row
+        } else {
+            "camps"
+        };
     }
     if style == Style::Modern
         && matches!(tier, Tier::MarketTown | Tier::Town)
         && EraBand::at(age, None) == EraBand::Ce1500
     {
         return "modern";
+    }
+    row_family(geo, age)
+}
+
+/// The families whose people live in camps: a camp in a band one of these names builds with
+/// it (the herders' yurts, the Arctic's tents and winter houses), not the foragers' camps.
+pub const CAMP_FAMILIES: [&str; 2] = ["steppe-yurt", "northern-arctic"];
+
+/// The family the coverage row at `geo` and `age` names (the smallest region holding the
+/// site's cell with a row for its band), camps where none does.
+fn row_family(geo: GeoDir, age: YearsBp) -> &'static str {
+    thread_local! {
+        static CACHE: RefCell<HashMap<(i32, i32, u64), &'static str>> =
+            RefCell::new(HashMap::new());
     }
     let cell = style_cell(geo);
     let key = (cell.0, cell.1, age.0.to_bits());
@@ -2344,8 +2359,18 @@ mod tests {
             at(27.33, 68.14, 2260.0, Tier::Village, Style::Grid),
             "indus"
         );
-        // A camp is a camp anywhere.
+        // A camp is a forager camp, but for the herders' yurts on the steppe and the
+        // Arctic's tents and winter houses.
         assert_eq!(at(27.33, 68.14, 2260.0, Tier::Camp, Style::Grid), "camps");
+        assert_eq!(
+            at(47.9, 106.9, -1300.0, Tier::Camp, Style::Grid),
+            "steppe-yurt"
+        );
+        assert_eq!(
+            at(67.0, -50.7, -1300.0, Tier::Camp, Style::Grid),
+            "northern-arctic"
+        );
+        assert_eq!(at(-25.0, 134.0, -1300.0, Tier::Camp, Style::Grid), "camps");
         // Medieval England, Egypt under the pharaohs, Heian Kyoto.
         assert_eq!(
             at(51.5, -0.1, -1100.0, Tier::Village, Style::Medieval),
