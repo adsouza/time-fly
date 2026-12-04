@@ -1,9 +1,10 @@
 //! Boats in region worlds (M5 plan D8, Task 13): the shell over [`timefly_core::maritime`].
 //!
 //! - **Routes** ([`VesselRoutes`]): once the shown region's era has its continental pass (the
-//!   [`HydroCache`]), each vessel whose era range holds that age gets its route on the era's
-//!   rivers ([`river_route`]). A route that fails validation draws no traffic and logs one
-//!   `info`.
+//!   [`HydroCache`]), each vessel that [`sails`] at that age gets its route on the era's rivers
+//!   ([`river_route`]). A route that fails validation draws no traffic and logs one `info`.
+//!   Only types with a kit ([`KITTED_TYPES`]) on rivers sail until Task 20 gives the table's
+//!   other types their kits and routes lakes, coasts and sea lanes.
 //! - **In the region** ([`Ships`]): each valid route that enters the region is traced along the
 //!   region's drawn river ([`trace`]) from its first point inside, keeping a hull's corners clear
 //!   of the banks, and gets [`Vessel::count_on`] boats for the traced length.
@@ -40,7 +41,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace};
 use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
-use timefly_core::maritime::{Vessel, shipped_vessels};
+use timefly_core::maritime::{Vessel, Water, shipped_vessels};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
 use timefly_core::worldgen::REGION_SIZE_M;
 use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
@@ -54,6 +55,17 @@ use crate::render_origin::RenderOrigin;
 use crate::terrain::TERRAIN_LAYER;
 use crate::terrain::view::RegionCamera;
 use crate::water::water_pull_m;
+
+/// The vessel types with a kit (M5 Task 13; Task 20 adds the rest of the table's).
+pub const KITTED_TYPES: &[&str] = &["harappan-river-boat"];
+
+/// Whether `v` sails at `age`: its era holds the age, its type has a kit and its water is a
+/// river (lakes, coasts and sea lanes are routed in Task 20).
+pub fn sails(v: &Vessel, age: YearsBp) -> bool {
+    v.in_era(age)
+        && KITTED_TYPES.contains(&v.type_id.as_str())
+        && matches!(v.water, Water::River { .. })
+}
 
 /// Boats draw out to this distance (m), fading over the last [`SHIP_FADE_M`].
 pub const SHIP_RANGE_M: f32 = 8_000.0;
@@ -276,7 +288,7 @@ fn route_vessels(
     routes.routes = shipped_vessels()
         .iter()
         .enumerate()
-        .filter(|(_, v)| v.in_era(age))
+        .filter(|(_, v)| sails(v, age))
         .map(|(k, v)| {
             let route = river_route(&era.lattice, &era.rivers, &v.water, &v.hull);
             match &route {

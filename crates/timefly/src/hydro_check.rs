@@ -1230,14 +1230,14 @@ pub fn site_line(hydro: &EraHydrology, stop: &str, site: &str, at: (f64, f64)) -
     )
 }
 
-/// One judged line per vessel whose era holds `age` (M5 Task 13): its route on the era's rivers
-/// ([`river_route`](timefly_core::maritime::routes::river_route)) must validate, and a reach to
-/// the mouth must end in the ocean.
+/// One judged line per vessel that sails at `age` ([`crate::ships::sails`], M5 Task 13): its
+/// route on the era's rivers ([`river_route`](timefly_core::maritime::routes::river_route))
+/// must validate, and a reach to the mouth must end in the ocean.
 pub fn vessel_lines(hydro: &EraHydrology, stop: &str, age: YearsBp) -> Vec<(bool, String)> {
     use timefly_core::maritime::routes::river_route;
     timefly_core::maritime::shipped_vessels()
         .iter()
-        .filter(|v| v.in_era(age))
+        .filter(|v| crate::ships::sails(v, age))
         .map(
             |v| match river_route(&hydro.lattice, &hydro.rivers, &v.water, &v.hull) {
                 Ok(r) => {
@@ -1268,6 +1268,91 @@ pub fn vessel_lines(hydro: &EraHydrology, stop: &str, age: YearsBp) -> Vec<(bool
             },
         )
         .collect()
+}
+
+/// `age` as a calendar year: "2260 BCE", "1526 CE" or "present".
+fn calendar(age: YearsBp) -> String {
+    let present = f64::from(timefly_core::deep_time::PRESENT_YEAR_CE);
+    if age.0 <= 0.0 {
+        "present".into()
+    } else if age.0 <= present - 1.0 {
+        format!("{:.0} CE", present - age.0)
+    } else {
+        format!("{:.0} BCE", age.0 - present + 1.0)
+    }
+}
+
+/// One judged line per entry of the vessel table (M5 Task 19): its water
+/// ([`water_at`](timefly_core::maritime::table::water_at)) is there at some stop in its era.
+/// The stops are tried youngest first, each era's pass run once (`today` at the present,
+/// `pass_at` for the rest) and only while some entry still waits on it.
+pub fn maritime_lines(
+    today: &EraHydrology,
+    mut pass_at: impl FnMut(YearsBp) -> Result<EraHydrology, String>,
+) -> Result<Vec<(bool, String)>, String> {
+    use timefly_core::deep_time::StopCatalog;
+    use timefly_core::maritime::shipped_table;
+    use timefly_core::maritime::table::{WaterFault, water_at};
+    let vessels = &shipped_table().vessels;
+    let mut found: Vec<Option<YearsBp>> = vec![None; vessels.len()];
+    let mut faults: Vec<Vec<(YearsBp, WaterFault)>> = vec![Vec::new(); vessels.len()];
+    for stop in StopCatalog::shipped().stops().iter().map(|s| s.age) {
+        let waiting: Vec<usize> = (0..vessels.len())
+            .filter(|&k| found[k].is_none() && vessels[k].in_era(stop))
+            .collect();
+        if waiting.is_empty() {
+            continue;
+        }
+        let owned;
+        let hydro = if stop.0 <= 0.0 {
+            today
+        } else {
+            owned = pass_at(stop)?;
+            &owned
+        };
+        for k in waiting {
+            match water_at(&vessels[k], hydro) {
+                Ok(()) => found[k] = Some(stop),
+                Err(e) => faults[k].push((stop, e)),
+            }
+        }
+        if found.iter().all(Option::is_some) {
+            break;
+        }
+    }
+    Ok(vessels
+        .iter()
+        .zip(found.iter().zip(&faults))
+        .map(|(v, (at, faults))| {
+            let head = format!("vessel table {} ({}, {})", v.id, v.type_id, v.water.kind());
+            match at {
+                Some(at) => (
+                    true,
+                    format!(
+                        "{head}: water at {}{} - PASS",
+                        calendar(*at),
+                        if faults.is_empty() {
+                            String::new()
+                        } else {
+                            format!(" (none at {} younger stops)", faults.len())
+                        }
+                    ),
+                ),
+                None => (
+                    false,
+                    format!(
+                        "{head}: no water at any of its {} stops: {} - FAIL",
+                        faults.len(),
+                        faults
+                            .iter()
+                            .map(|(age, e)| format!("{} {e:?}", calendar(*age)))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ),
+                ),
+            }
+        })
+        .collect())
 }
 
 /// The game's discharge at a gauge: the largest of the river nodes within [`OUTLET_START_KM`]
@@ -1803,6 +1888,11 @@ pub fn hydro_check(
             }
             boat_lines.extend(vessel_lines(&run.hydrology, label, YearsBp(years)));
         }
+        // Judged (M5 Task 19): every entry of the vessel table has its water at some stop in
+        // its era.
+        boat_lines.extend(maritime_lines(&pass_out.hydrology, |age| {
+            pass_at(age).map(|run| run.hydrology)
+        })?);
     }
     drop(app);
     let hydro = &pass_out.hydrology;

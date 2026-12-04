@@ -1,9 +1,404 @@
 {
-  "version": 1,
-  "vessels": [
+  "version": 2,
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "types": [
     {
       "id": "harappan-river-boat",
       "name": "Harappan river boat",
+      "era": ["2600 BCE", "1900 BCE"],
+      "hull": { "length_m": 12.0, "beam_m": 3.0, "draft_m": 0.5 },
+      "speed_mps": 1.5,
+      "look": "A flat-bottomed hull, its prow and stern raised high, with a cabin amidships, a mast with a square sail and a steering oar at the stern.",
+      "calls": [
+        "size: the evidence gives shapes, not sizes; 12 m by 3 m with a 0.5 m draft is a call",
+        "speed: 1.5 m/s, a slow walk, under sail or poled"
+      ],
+      "citations": [
+        "Mackay, E. J. H. (1938). Further Excavations at Mohenjo-daro. Delhi: Government of India. (The moulded tablet showing a flat-bottomed boat with a cabin, high prow and stern and steering oars.)",
+        "Rao, S. R. (1979). Lothal: A Harappan Port Town (1955-62), vol. 1. Memoirs of the Archaeological Survey of India 78. (The terracotta boat models, one with a socket for a mast and holes for its rigging.)",
+        "Kenoyer, J. M. (1998). Ancient Cities of the Indus Valley Civilization. Karachi: Oxford University Press. (Riverine transport on the Indus.)"
+      ]
+    },
+    {
+      "id": "nile-reed-skiff",
+      "name": "Nile papyrus skiff",
+      "era": ["4000 BCE", "30 BCE"],
+      "hull": { "length_m": 5.0, "beam_m": 1.2, "draft_m": 0.3 },
+      "speed_mps": 1.0,
+      "look": "Bundles of papyrus lashed into a slim, flat hull whose ends curl up, paddled or poled by one or two people.",
+      "calls": [
+        "size: 5 m by 1.2 m, a skiff for fishing and fowling",
+        "speed: 1 m/s, paddled or poled"
+      ],
+      "citations": [
+        "Ward, C. A. (2000). Sacred and Secular: Ancient Egyptian Ships and Boats. Archaeological Institute of America Monographs, New Series 5. Boston: Archaeological Institute of America.",
+        "Landström, B. (1970). Ships of the Pharaohs: 4000 Years of Egyptian Shipbuilding. London: Allen & Unwin. (Papyrus skiffs from Predynastic paintings onward; plank boats with square sails.)"
+      ]
+    },
+    {
+      "id": "egyptian-plank-boat",
+      "name": "Egyptian plank boat",
+      "era": ["3000 BCE", "30 BCE"],
+      "hull": { "length_m": 18.0, "beam_m": 4.5, "draft_m": 0.8 },
+      "speed_mps": 2.0,
+      "look": "A long, shallow wooden hull with spoon-shaped ends, a tall square sail on a mast amidships, rowers along the sides and steering oars at the stern.",
+      "calls": [
+        "size: 18 m by 4.5 m, a cargo boat; the royal and ceremonial boats were larger",
+        "speed: 2 m/s, sailing south on the north wind or rowing and drifting north"
+      ],
+      "citations": [
+        "Ward, C. A. (2000). Sacred and Secular: Ancient Egyptian Ships and Boats. Archaeological Institute of America Monographs, New Series 5. Boston: Archaeological Institute of America.",
+        "Landström, B. (1970). Ships of the Pharaohs: 4000 Years of Egyptian Shipbuilding. London: Allen & Unwin. (Papyrus skiffs from Predynastic paintings onward; plank boats with square sails.)",
+        "Vinson, S. (1994). Egyptian Boats and Ships. Shire Egyptology 20. Princes Risborough: Shire. (Nile traffic: sailing south on the north wind, rowing or drifting north on the current.)"
+      ]
+    },
+    {
+      "id": "mesopotamian-reed-boat",
+      "name": "Mesopotamian reed boat",
+      "era": ["5500 BCE", "1950 CE"],
+      "hull": { "length_m": 9.0, "beam_m": 1.8, "draft_m": 0.4 },
+      "speed_mps": 1.0,
+      "look": "A long, narrow hull of bundled reeds coated in bitumen, its prow curving up, punted or paddled.",
+      "calls": [
+        "size: 9 m by 1.8 m",
+        "speed: 1 m/s, punted or paddled",
+        "range: from the Ubaid reed boat remains of about 5500 BCE to the marsh boats Thesiger saw in the 1950s"
+      ],
+      "citations": [
+        "Carter, R. (2006). Boat remains and maritime trade in the Persian Gulf during the sixth and fifth millennia BC. Antiquity 80(307): 52-63. (Bitumen-coated reed boat remains at H3, As-Sabiyah, Kuwait, of the Ubaid period.)",
+        "Potts, D. T. (1997). Mesopotamian Civilization: The Material Foundations. London: Athlone Press. (Chapter on watercraft: reed boats, rafts and round boats on the Tigris and Euphrates.)",
+        "Thesiger, W. (1964). The Marsh Arabs. London: Longmans. (Reed and bitumen boats of the southern marshes in the 1950s.)"
+      ]
+    },
+    {
+      "id": "quffa",
+      "name": "Quffa",
+      "era": ["900 BCE", "1950 CE"],
+      "hull": { "length_m": 4.0, "beam_m": 4.0, "draft_m": 0.4 },
+      "speed_mps": 0.8,
+      "look": "A round basket boat of woven reeds or willow, coated in bitumen, paddled and drifted downstream with its load.",
+      "calls": [
+        "size: 4 m across",
+        "speed: 0.8 m/s, drifting downstream and paddled",
+        "range: from the round boats on Assyrian reliefs of the 9th century BCE to the 20th-century quffas of Baghdad"
+      ],
+      "citations": [
+        "Herodotus, Histories 1.194. (Round boats of hide over willow frames, steered by two men, coming down the Euphrates to Babylon.)",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)",
+        "Agius, D. A. (2008). Classic Ships of Islam: From Mesopotamia to the Indian Ocean. Leiden: Brill. (The quffa of Baghdad and Mosul, and the dhows of the Gulf and the Indian Ocean.)"
+      ]
+    },
+    {
+      "id": "bronze-age-galley",
+      "name": "Bronze Age galley",
+      "era": ["2000 BCE", "1100 BCE"],
+      "hull": { "length_m": 22.0, "beam_m": 3.5, "draft_m": 0.8 },
+      "speed_mps": 2.5,
+      "look": "A long, low oared hull with a raised stern and a projecting bow, a square sail on a mast amidships and a canopy aft.",
+      "calls": [
+        "size: 22 m by 3.5 m, after the Thera flotilla's larger ships",
+        "speed: 2.5 m/s, rowed or under sail"
+      ],
+      "citations": [
+        "Wachsmann, S. (1998). Seagoing Ships and Seamanship in the Bronze Age Levant. College Station: Texas A&M University Press. (Minoan, Mycenaean and Levantine galleys and merchant ships.)",
+        "Doumas, C. (1992). The Wall-Paintings of Thera. Athens: Thera Foundation. (The flotilla fresco of the West House, Akrotiri: oared and sailing galleys.)"
+      ]
+    },
+    {
+      "id": "bronze-age-merchant-ship",
+      "name": "Bronze Age merchant ship",
+      "era": ["1500 BCE", "1100 BCE"],
+      "hull": { "length_m": 15.0, "beam_m": 5.0, "draft_m": 1.6 },
+      "speed_mps": 2.0,
+      "look": "A beamy round-hulled ship with a single square sail, a wickerwork fence along the rails and a deck cargo of copper ingots and jars.",
+      "calls": [
+        "size: 15 m by 5 m, as the Uluburun ship",
+        "speed: 2 m/s under sail"
+      ],
+      "citations": [
+        "Pulak, C. (1998). The Uluburun shipwreck: an overview. International Journal of Nautical Archaeology 27(3): 188-224. (A merchant ship of about 15 m, sunk off Lycia about 1300 BCE with copper, tin and glass from the Levant and Cyprus.)",
+        "Bass, G. F. (1967). Cape Gelidonya: A Bronze Age Shipwreck. Transactions of the American Philosophical Society 57(8). (A small merchant ship of about 1200 BCE carrying Cypriot copper.)",
+        "Wachsmann, S. (1998). Seagoing Ships and Seamanship in the Bronze Age Levant. College Station: Texas A&M University Press. (Minoan, Mycenaean and Levantine galleys and merchant ships.)"
+      ]
+    },
+    {
+      "id": "classical-galley",
+      "name": "Classical galley",
+      "era": ["700 BCE", "500 CE"],
+      "hull": { "length_m": 37.0, "beam_m": 5.5, "draft_m": 1.1 },
+      "speed_mps": 3.0,
+      "look": "A long, slender oared warship with three banks of oars, a bronze ram at the waterline and a square sail.",
+      "calls": [
+        "size: 37 m by 5.5 m, as the Olympias trireme reconstruction",
+        "speed: 3 m/s, a cruising pace under oar"
+      ],
+      "citations": [
+        "Morrison, J. S., Coates, J. F. & Rankov, N. B. (2000). The Athenian Trireme: The History and Reconstruction of an Ancient Greek Warship. 2nd ed. Cambridge: Cambridge University Press. (The trireme and the Olympias reconstruction: 36.9 m by 5.5 m.)",
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)"
+      ]
+    },
+    {
+      "id": "classical-merchantman",
+      "name": "Classical merchantman",
+      "era": ["700 BCE", "500 CE"],
+      "hull": { "length_m": 25.0, "beam_m": 7.0, "draft_m": 2.2 },
+      "speed_mps": 2.2,
+      "look": "A broad, round-hulled sailing ship with a big square mainsail, a small foresail on a raked foremast and a goose-neck sternpost.",
+      "calls": [
+        "size: 25 m by 7 m, between the Kyrenia ship and the largest grain carriers",
+        "speed: 2.2 m/s under sail"
+      ],
+      "citations": [
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)",
+        "Steffy, J. R. (1985). The Kyrenia ship: an interim report on its hull construction. American Journal of Archaeology 89(1): 71-101. (A Greek merchantman of the late 4th century BCE.)",
+        "Rickman, G. (1980). The Corn Supply of Ancient Rome. Oxford: Clarendon Press. (The Alexandrian grain fleet to Puteoli and Ostia.)"
+      ]
+    },
+    {
+      "id": "dhow",
+      "name": "Dhow",
+      "era": ["1 CE", "present"],
+      "hull": { "length_m": 20.0, "beam_m": 5.5, "draft_m": 2.0 },
+      "speed_mps": 2.5,
+      "look": "A wooden hull with a raking prow and a high stern, one or two masts carrying large lateen sails.",
+      "calls": [
+        "size: 20 m by 5.5 m",
+        "speed: 2.5 m/s with the monsoon",
+        "look: the early ships were sewn-plank; the lateen-rigged dhow is drawn for the whole range"
+      ],
+      "citations": [
+        "Casson, L. (1989). The Periplus Maris Erythraei: Text with Introduction, Translation, and Commentary. Princeton: Princeton University Press. (1st-century CE trade from the Red Sea and the Gulf to India and down the East African coast to Rhapta, in sewn boats among others.)",
+        "Hourani, G. F. (1951). Arab Seafaring in the Indian Ocean in Ancient and Early Medieval Times. Princeton: Princeton University Press. (The monsoon voyages from Siraf and Oman to Malabar, and down the East African coast.)",
+        "Flecker, M. (2001). A ninth-century AD Arab or Indian shipwreck in Indonesia: first evidence for direct trade with China. World Archaeology 32(3): 335-354. (The Belitung wreck: a sewn-plank ship of about 18 m.)",
+        "Agius, D. A. (2008). Classic Ships of Islam: From Mesopotamia to the Indian Ocean. Leiden: Brill. (The quffa of Baghdad and Mosul, and the dhows of the Gulf and the Indian Ocean.)"
+      ]
+    },
+    {
+      "id": "outrigger-canoe",
+      "name": "Austronesian outrigger canoe",
+      "era": ["2000 BCE", "present"],
+      "hull": { "length_m": 10.0, "beam_m": 3.5, "draft_m": 0.4 },
+      "speed_mps": 3.0,
+      "look": "A slim dugout hull built up with planks, a float on booms to one or both sides and a crab-claw or lateen sail.",
+      "calls": [
+        "size: 10 m long, 3.5 m across the outrigger",
+        "speed: 3 m/s; outriggers are fast"
+      ],
+      "citations": [
+        "Bellwood, P. (2007). Prehistory of the Indo-Malaysian Archipelago. 3rd ed. Canberra: ANU E Press. (The Austronesian dispersal through the Philippines and Sulawesi from about 2000 BCE.)",
+        "Haddon, A. C. & Hornell, J. (1936-1938). Canoes of Oceania. 3 vols. Honolulu: Bishop Museum Press. (Outrigger and double canoes across the Pacific.)",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
+      ]
+    },
+    {
+      "id": "polynesian-voyaging-canoe",
+      "name": "Polynesian voyaging canoe",
+      "era": ["1500 BCE", "1850 CE"],
+      "hull": { "length_m": 18.0, "beam_m": 5.0, "draft_m": 0.8 },
+      "speed_mps": 2.5,
+      "look": "Two hulls joined by crossbeams and a deck with a small shelter, with one or two crab-claw sails and a steering paddle.",
+      "calls": [
+        "size: 18 m long, 5 m across both hulls",
+        "speed: 2.5 m/s, about five knots",
+        "range: dated by the arrival table, and ending when the double canoes went out of use in the 19th century"
+      ],
+      "citations": [
+        "Haddon, A. C. & Hornell, J. (1936-1938). Canoes of Oceania. 3 vols. Honolulu: Bishop Museum Press. (Outrigger and double canoes across the Pacific.)",
+        "Kirch, P. V. (2017). On the Road of the Winds: An Archaeological History of the Pacific Islands before European Contact. 2nd ed. Berkeley: University of California Press. (Lapita voyaging from the Bismarcks to Fiji, Tonga and Samoa, and the settlement of East Polynesia.)",
+        "Finney, B. (1994). Voyage of Rediscovery: A Cultural Odyssey through Polynesia. Berkeley: University of California Press. (Double-hulled voyaging canoes and their sailing performance.)"
+      ]
+    },
+    {
+      "id": "norse-longship",
+      "name": "Norse longship",
+      "era": ["800 CE", "1100 CE"],
+      "hull": { "length_m": 30.0, "beam_m": 3.8, "draft_m": 0.9 },
+      "speed_mps": 3.0,
+      "look": "A long, low clinker-built hull with a high curved stem and stern, a row of shields along the sides, oars and a broad square sail.",
+      "calls": [
+        "size: 30 m by 3.8 m, as Skuldelev 2",
+        "speed: 3 m/s"
+      ],
+      "citations": [
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)"
+      ]
+    },
+    {
+      "id": "norse-knarr",
+      "name": "Norse knarr",
+      "era": ["870 CE", "1400 CE"],
+      "hull": { "length_m": 16.0, "beam_m": 4.8, "draft_m": 1.3 },
+      "speed_mps": 2.5,
+      "look": "A deep, broad clinker-built cargo ship with an open hold amidships, a few oars fore and aft and a square sail.",
+      "calls": [
+        "size: 16 m by 4.8 m, as Skuldelev 1",
+        "speed: 2.5 m/s",
+        "range: from the settlement of Iceland to the last voyages to the Greenland settlements"
+      ],
+      "citations": [
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)",
+        "Seaver, K. A. (1996). The Frozen Echo: Greenland and the Exploration of North America, ca. A.D. 1000-1500. Stanford: Stanford University Press. (Sailing between Norway, Iceland and the Greenland settlements.)"
+      ]
+    },
+    {
+      "id": "chinese-junk",
+      "name": "Chinese junk",
+      "era": ["900 CE", "1900 CE"],
+      "hull": { "length_m": 30.0, "beam_m": 9.0, "draft_m": 3.0 },
+      "speed_mps": 2.5,
+      "look": "A flat-bottomed, square-ended hull with a high stern, two or three masts carrying battened lug sails and a large stern rudder.",
+      "calls": [
+        "size: 30 m by 9 m, near the Quanzhou ship",
+        "speed: 2.5 m/s"
+      ],
+      "citations": [
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)",
+        "Green, J. (1983). The Song dynasty shipwreck at Quanzhou, Fujian Province, People's Republic of China. International Journal of Nautical Archaeology 12(3): 253-261. (A seagoing junk of the 1270s, about 34 m by 11 m.)",
+        "Worcester, G. R. G. (1971). The Junks and Sampans of the Yangtze. Annapolis: Naval Institute Press."
+      ]
+    },
+    {
+      "id": "european-sailing-ship",
+      "name": "European sailing ship",
+      "era": ["1500 CE", "1900 CE"],
+      "hull": { "length_m": 35.0, "beam_m": 10.0, "draft_m": 4.0 },
+      "speed_mps": 2.5,
+      "look": "A full-rigged ship with high castles fore and aft (later a flush deck), three masts of square sails and a lateen or spanker on the mizzen.",
+      "calls": [
+        "size: 35 m by 10 m, a carrack, galleon or East Indiaman",
+        "speed: 2.5 m/s",
+        "look: one ship stands for four centuries; the kit may change rig by century"
+      ],
+      "citations": [
+        "Unger, R. W. (1980). The Ship in the Medieval Economy, 600-1600. London: Croom Helm. (The carrack and the full-rigged ship.)",
+        "Boxer, C. R. (1969). The Portuguese Seaborne Empire, 1415-1825. London: Hutchinson. (The Carreira da Índia from Lisbon round the Cape to Goa.)",
+        "Chaunu, H. & Chaunu, P. (1955-1959). Séville et l'Atlantique (1504-1650). Paris: SEVPEN. (The Carrera de Indias between Seville or Cádiz and the Caribbean.)"
+      ]
+    },
+    {
+      "id": "steamship",
+      "name": "Steamship",
+      "era": ["1850 CE", "1950 CE"],
+      "hull": { "length_m": 120.0, "beam_m": 15.0, "draft_m": 7.0 },
+      "speed_mps": 6.0,
+      "look": "A long iron or steel hull with a straight stem, one or two tall funnels amidships and a few masts.",
+      "calls": [
+        "size: 120 m by 15 m",
+        "speed: 6 m/s, about twelve knots"
+      ],
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press.",
+        "Fletcher, M. E. (1958). The Suez Canal and world shipping, 1869-1914. Journal of Economic History 18(4): 556-573."
+      ]
+    },
+    {
+      "id": "river-paddle-steamer",
+      "name": "River paddle steamer",
+      "era": ["1820 CE", "1950 CE"],
+      "hull": { "length_m": 70.0, "beam_m": 12.0, "draft_m": 1.5 },
+      "speed_mps": 4.0,
+      "look": "A long, shallow hull with tiers of decks, twin tall smokestacks and a paddle wheel at the stern or on each side.",
+      "calls": [
+        "size: 70 m by 12 m with a 1.5 m draft",
+        "speed: 4 m/s"
+      ],
+      "citations": [
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)",
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)"
+      ]
+    },
+    {
+      "id": "cargo-ship",
+      "name": "Container ship",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 300.0, "beam_m": 45.0, "draft_m": 13.0 },
+      "speed_mps": 8.0,
+      "look": "A long steel hull stacked with coloured containers, the bridge and funnel near the stern.",
+      "calls": [
+        "size: 300 m by 45 m",
+        "speed: 8 m/s, about sixteen knots",
+        "range: from 1950, though container ships proper start in 1956"
+      ],
+      "citations": [
+        "Levinson, M. (2006). The Box: How the Shipping Container Made the World Smaller and the World Economy Bigger. Princeton: Princeton University Press.",
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)",
+        "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)"
+      ]
+    },
+    {
+      "id": "ferry",
+      "name": "Ferry",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 150.0, "beam_m": 28.0, "draft_m": 6.0 },
+      "speed_mps": 8.0,
+      "look": "A tall white steel hull with several passenger decks, a bow door and a funnel aft.",
+      "calls": [
+        "size: 150 m by 28 m",
+        "speed: 8 m/s"
+      ],
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "dugout-canoe",
+      "name": "Dugout canoe",
+      "era": ["8000 BCE", "present"],
+      "hull": { "length_m": 7.0, "beam_m": 0.7, "draft_m": 0.25 },
+      "speed_mps": 1.2,
+      "look": "A single log hollowed out, with a blunt or tapered end, paddled by one to four people.",
+      "calls": [
+        "size: 7 m by 0.7 m",
+        "speed: 1.2 m/s, paddled",
+        "range: from the Pesse logboat of about 8000 BCE; dugouts are still in use"
+      ],
+      "citations": [
+        "Lanting, J. N. (1997/1998). Dates for origin and diffusion of the European logboat. Palaeohistoria 39/40: 627-650. (The Pesse logboat of about 8000 BCE and later European dugouts.)",
+        "Arnold, B. (1995). Pirogues monoxyles d'Europe centrale: construction, typologie, évolution. Archéologie neuchâteloise 20-21. Neuchâtel: Musée cantonal d'archéologie.",
+        "Breunig, P. (1996). The 8000-year-old dugout canoe from Dufuna (NE Nigeria). In Pwiti, G. & Soper, R. (eds.), Aspects of African Archaeology, 461-468. Harare: University of Zimbabwe Publications.",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
+      ]
+    },
+    {
+      "id": "birchbark-canoe",
+      "name": "Birchbark canoe",
+      "era": ["1000 CE", "1900 CE"],
+      "hull": { "length_m": 8.0, "beam_m": 1.2, "draft_m": 0.3 },
+      "speed_mps": 1.5,
+      "look": "A light open canoe of birch bark sewn over cedar ribs, its ends curved up, paddled by two to eight people.",
+      "calls": [
+        "size: 8 m by 1.2 m, a canot du nord",
+        "speed: 1.5 m/s",
+        "range: bark rots, so no early canoes survive; 1000 CE is a call for long before contact"
+      ],
+      "citations": [
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. United States National Museum Bulletin 230. Washington: Smithsonian Institution.",
+        "Biggar, H. P. (ed.) (1922-1936). The Works of Samuel de Champlain. 6 vols. Toronto: Champlain Society. (Birchbark canoes on the St. Lawrence and the Ottawa from 1603.)"
+      ]
+    },
+    {
+      "id": "totora-reed-boat",
+      "name": "Totora reed boat",
+      "era": ["500 CE", "present"],
+      "hull": { "length_m": 5.0, "beam_m": 1.5, "draft_m": 0.3 },
+      "speed_mps": 1.0,
+      "look": "Two or three thick bundles of totora reed lashed into a boat with upturned, pointed ends, sometimes with a reed sail.",
+      "calls": [
+        "size: 5 m by 1.5 m",
+        "speed: 1 m/s",
+        "range: from Tiwanaku, about 500 CE; reed boats may be older on the lake"
+      ],
+      "citations": [
+        "Bandelier, A. F. (1910). The Islands of Titicaca and Koati. New York: Hispanic Society of America. (Totora reed boats, balsas, on the lake.)",
+        "Orlove, B. (2002). Lines in the Water: Nature and Culture at Lake Titicaca. Berkeley: University of California Press. (Totora and the lake's reed boats.)",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
+      ]
+    }
+  ],
+  "vessels": [
+    {
+      "id": "harappan-river-boat",
+      "type": "harappan-river-boat",
       "culture": "Harappan",
       "water": {
         "kind": "river",
@@ -11,22 +406,976 @@
         "from": [27.7, 68.87],
         "from_note": "Rohri and Sukkur, above Mohenjo-daro: the Rohri hills' flint went down the river to the cities",
         "to": null,
-        "to_note": "the mouth: the route runs on down the Indus to the sea, wherever that era's coast stands"
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era_bce": [2600, 1900],
-      "hull": { "length_m": 12.0, "beam_m": 3.0, "draft_m": 0.5 },
-      "speed_mps": 1.5,
+      "era": ["2600 BCE", "1900 BCE"],
       "traffic_per_100km": 2.0,
-      "look": "A flat-bottomed hull, its prow and stern raised high, with a cabin amidships, a mast with a square sail and a steering oar at the stern.",
       "calls": [
-        "size: the evidence gives shapes, not sizes; 12 m by 3 m with a 0.5 m draft is a call",
-        "speed: 1.5 m/s, a slow walk, under sail or poled",
         "traffic: two boats per 100 km of river"
       ],
       "citations": [
         "Mackay, E. J. H. (1938). Further Excavations at Mohenjo-daro. Delhi: Government of India. (The moulded tablet showing a flat-bottomed boat with a cabin, high prow and stern and steering oars.)",
         "Rao, S. R. (1979). Lothal: A Harappan Port Town (1955-62), vol. 1. Memoirs of the Archaeological Survey of India 78. (The terracotta boat models, one with a socket for a mast and holes for its rigging.)",
         "Kenoyer, J. M. (1998). Ancient Cities of the Indus Valley Civilization. Karachi: Oxford University Press. (Riverine transport on the Indus.)"
+      ]
+    },
+    {
+      "id": "nile-reed-skiff",
+      "type": "nile-reed-skiff",
+      "culture": "Egyptian",
+      "water": {
+        "kind": "river",
+        "river": "Nile",
+        "from": [24.09, 32.89],
+        "from_note": "Aswan, at the First Cataract",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["4000 BCE", "1000 BCE"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Ward, C. A. (2000). Sacred and Secular: Ancient Egyptian Ships and Boats. Archaeological Institute of America Monographs, New Series 5. Boston: Archaeological Institute of America.",
+        "Landström, B. (1970). Ships of the Pharaohs: 4000 Years of Egyptian Shipbuilding. London: Allen & Unwin. (Papyrus skiffs from Predynastic paintings onward; plank boats with square sails.)"
+      ]
+    },
+    {
+      "id": "nile-plank-boat",
+      "type": "egyptian-plank-boat",
+      "culture": "Egyptian",
+      "water": {
+        "kind": "river",
+        "river": "Nile",
+        "from": [24.09, 32.89],
+        "from_note": "Aswan, at the First Cataract",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["3000 BCE", "30 BCE"],
+      "traffic_per_100km": 3.0,
+      "citations": [
+        "Vinson, S. (1994). Egyptian Boats and Ships. Shire Egyptology 20. Princes Risborough: Shire. (Nile traffic: sailing south on the north wind, rowing or drifting north on the current.)",
+        "Ward, C. A. (2000). Sacred and Secular: Ancient Egyptian Ships and Boats. Archaeological Institute of America Monographs, New Series 5. Boston: Archaeological Institute of America."
+      ]
+    },
+    {
+      "id": "punt-ship",
+      "type": "egyptian-plank-boat",
+      "culture": "Egyptian",
+      "water": {
+        "kind": "coast",
+        "name": "Red Sea, Mersa Gawasis to Punt",
+        "points": [
+          [26.5, 34.2],
+          [24.0, 35.9],
+          [21.0, 37.8],
+          [18.5, 38.8],
+          [16.0, 39.9]
+        ],
+        "note": "from the Middle Kingdom harbour at Mersa Gawasis south along the African shore toward Punt, about the coast of Eritrea"
+      },
+      "era": ["2000 BCE", "1450 BCE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Bard, K. A. & Fattovich, R. (2007). Harbor of the Pharaohs to the Land of Punt: Archaeological Investigations at Mersa/Wadi Gawasis, Egypt, 2001-2005. Naples: Università degli Studi di Napoli \"L'Orientale\". (Middle Kingdom ship timbers and the Red Sea voyages to Punt.)"
+      ]
+    },
+    {
+      "id": "euphrates-reed-boat",
+      "type": "mesopotamian-reed-boat",
+      "culture": "Mesopotamian",
+      "water": {
+        "kind": "river",
+        "river": "Euphrates",
+        "from": [33.63, 42.83],
+        "from_note": "Hit, whose bitumen seeps coated the boats",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["5000 BCE", "1950 CE"],
+      "traffic_per_100km": 3.0,
+      "citations": [
+        "Potts, D. T. (1997). Mesopotamian Civilization: The Material Foundations. London: Athlone Press. (Chapter on watercraft: reed boats, rafts and round boats on the Tigris and Euphrates.)",
+        "Carter, R. (2006). Boat remains and maritime trade in the Persian Gulf during the sixth and fifth millennia BC. Antiquity 80(307): 52-63. (Bitumen-coated reed boat remains at H3, As-Sabiyah, Kuwait, of the Ubaid period.)"
+      ]
+    },
+    {
+      "id": "tigris-reed-boat",
+      "type": "mesopotamian-reed-boat",
+      "culture": "Mesopotamian",
+      "water": {
+        "kind": "river",
+        "river": "Tigris",
+        "from": [33.34, 44.39],
+        "from_note": "Baghdad",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["5000 BCE", "1950 CE"],
+      "traffic_per_100km": 3.0,
+      "citations": [
+        "Potts, D. T. (1997). Mesopotamian Civilization: The Material Foundations. London: Athlone Press. (Chapter on watercraft: reed boats, rafts and round boats on the Tigris and Euphrates.)",
+        "Thesiger, W. (1964). The Marsh Arabs. London: Longmans. (Reed and bitumen boats of the southern marshes in the 1950s.)"
+      ]
+    },
+    {
+      "id": "tigris-quffa",
+      "type": "quffa",
+      "culture": "Mesopotamian",
+      "water": {
+        "kind": "river",
+        "river": "Tigris",
+        "from": [36.34, 43.13],
+        "from_note": "Mosul, opposite Nineveh",
+        "to": [33.34, 44.39],
+        "to_note": "Baghdad"
+      },
+      "era": ["900 BCE", "1950 CE"],
+      "traffic_per_100km": 3.0,
+      "citations": [
+        "Agius, D. A. (2008). Classic Ships of Islam: From Mesopotamia to the Indian Ocean. Leiden: Brill. (The quffa of Baghdad and Mosul, and the dhows of the Gulf and the Indian Ocean.)",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
+      ]
+    },
+    {
+      "id": "aegean-galley",
+      "type": "bronze-age-galley",
+      "culture": "Minoan and Mycenaean",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Crete to Thera and the Argolid",
+        "points": [
+          [35.45, 25.15],
+          [36.25, 25.35],
+          [36.8, 24.4],
+          [37.2, 23.4],
+          [37.45, 22.85]
+        ],
+        "note": "from the north coast of Crete by Thera and the Cyclades to the Argolic Gulf below Mycenae"
+      },
+      "era": ["2000 BCE", "1100 BCE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Wachsmann, S. (1998). Seagoing Ships and Seamanship in the Bronze Age Levant. College Station: Texas A&M University Press. (Minoan, Mycenaean and Levantine galleys and merchant ships.)",
+        "Doumas, C. (1992). The Wall-Paintings of Thera. Athens: Thera Foundation. (The flotilla fresco of the West House, Akrotiri: oared and sailing galleys.)"
+      ]
+    },
+    {
+      "id": "uluburun-route",
+      "type": "bronze-age-merchant-ship",
+      "culture": "Late Bronze Age Levant and Aegean",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Ugarit to Cyprus, Lycia and Crete",
+        "points": [
+          [35.6, 35.65],
+          [35.1, 34.3],
+          [34.5, 33.0],
+          [36.05, 29.7],
+          [35.85, 28.0],
+          [35.0, 26.4],
+          [34.85, 24.75]
+        ],
+        "note": "the anticlockwise route the Uluburun ship was sailing: from Ugarit by Cyprus and the Lycian coast toward Crete"
+      },
+      "era": ["1500 BCE", "1100 BCE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Pulak, C. (1998). The Uluburun shipwreck: an overview. International Journal of Nautical Archaeology 27(3): 188-224. (A merchant ship of about 15 m, sunk off Lycia about 1300 BCE with copper, tin and glass from the Levant and Cyprus.)",
+        "Bass, G. F. (1967). Cape Gelidonya: A Bronze Age Shipwreck. Transactions of the American Philosophical Society 57(8). (A small merchant ship of about 1200 BCE carrying Cypriot copper.)"
+      ]
+    },
+    {
+      "id": "saronic-trireme",
+      "type": "classical-galley",
+      "culture": "Greek and Roman",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Piraeus to Delos",
+        "points": [
+          [37.88, 23.55],
+          [37.6, 24.2],
+          [37.4, 25.05]
+        ],
+        "note": "from the Piraeus across the Saronic Gulf and through the Cyclades to Delos"
+      },
+      "era": ["700 BCE", "500 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Morrison, J. S., Coates, J. F. & Rankov, N. B. (2000). The Athenian Trireme: The History and Reconstruction of an Ancient Greek Warship. 2nd ed. Cambridge: Cambridge University Press. (The trireme and the Olympias reconstruction: 36.9 m by 5.5 m.)"
+      ]
+    },
+    {
+      "id": "alexandrian-grain-fleet",
+      "type": "classical-merchantman",
+      "culture": "Greek and Roman",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Alexandria to Ostia",
+        "points": [
+          [31.3, 29.85],
+          [34.6, 25.0],
+          [36.4, 14.5],
+          [39.5, 12.5],
+          [41.7, 12.1]
+        ],
+        "note": "the grain fleet's route from Alexandria by Crete and south of Sicily to Ostia"
+      },
+      "era": ["300 BCE", "500 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Rickman, G. (1980). The Corn Supply of Ancient Rome. Oxford: Clarendon Press. (The Alexandrian grain fleet to Puteoli and Ostia.)",
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)"
+      ]
+    },
+    {
+      "id": "gulf-malabar-dhow",
+      "type": "dhow",
+      "culture": "Arabian, Persian and Indian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "The Gulf to Malabar",
+        "points": [
+          [27.4, 52.5],
+          [26.4, 56.6],
+          [24.0, 59.5],
+          [18.0, 66.0],
+          [11.25, 75.5]
+        ],
+        "note": "from Siraf through the Strait of Hormuz and across the Arabian Sea on the monsoon to Calicut"
+      },
+      "era": ["1 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Casson, L. (1989). The Periplus Maris Erythraei: Text with Introduction, Translation, and Commentary. Princeton: Princeton University Press. (1st-century CE trade from the Red Sea and the Gulf to India and down the East African coast to Rhapta, in sewn boats among others.)",
+        "Hourani, G. F. (1951). Arab Seafaring in the Indian Ocean in Ancient and Early Medieval Times. Princeton: Princeton University Press. (The monsoon voyages from Siraf and Oman to Malabar, and down the East African coast.)",
+        "Flecker, M. (2001). A ninth-century AD Arab or Indian shipwreck in Indonesia: first evidence for direct trade with China. World Archaeology 32(3): 335-354. (The Belitung wreck: a sewn-plank ship of about 18 m.)"
+      ]
+    },
+    {
+      "id": "swahili-coast-dhow",
+      "type": "dhow",
+      "culture": "Swahili and Arabian",
+      "water": {
+        "kind": "coast",
+        "name": "The East African coast",
+        "points": [
+          [2.0, 45.5],
+          [-2.4, 41.2],
+          [-6.1, 39.75],
+          [-8.9, 39.65]
+        ],
+        "note": "down the coast from Mogadishu by Lamu and Zanzibar to Kilwa"
+      },
+      "era": ["1 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Casson, L. (1989). The Periplus Maris Erythraei: Text with Introduction, Translation, and Commentary. Princeton: Princeton University Press. (1st-century CE trade from the Red Sea and the Gulf to India and down the East African coast to Rhapta, in sewn boats among others.)",
+        "Villiers, A. (1940). Sons of Sinbad. New York: Scribner. (A 1938-39 voyage in a Kuwaiti boom from the Gulf to Zanzibar and back.)"
+      ]
+    },
+    {
+      "id": "celebes-outrigger",
+      "type": "outrigger-canoe",
+      "culture": "Austronesian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "The Celebes Sea",
+        "points": [
+          [6.9, 121.9],
+          [4.5, 122.5],
+          [1.6, 124.7]
+        ],
+        "note": "from southwest Mindanao across the Celebes Sea to the north tip of Sulawesi, on the Austronesian route south from the Philippines"
+      },
+      "era": ["2000 BCE", "present"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Bellwood, P. (2007). Prehistory of the Indo-Malaysian Archipelago. 3rd ed. Canberra: ANU E Press. (The Austronesian dispersal through the Philippines and Sulawesi from about 2000 BCE.)"
+      ]
+    },
+    {
+      "id": "vezo-outrigger",
+      "type": "outrigger-canoe",
+      "culture": "Malagasy",
+      "water": {
+        "kind": "coast",
+        "name": "Southwest Madagascar",
+        "points": [
+          [-23.4, 43.4],
+          [-22.0, 43.1],
+          [-20.3, 44.0]
+        ],
+        "note": "the Vezo coast from Toliara north toward Morondava; the arrival table's Madagascar date"
+      },
+      "era": ["500 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Astuti, R. (1995). People of the Sea: Identity and Descent among the Vezo of Madagascar. Cambridge: Cambridge University Press. (The Vezo's outrigger canoes on the southwest coast.)",
+        "Dewar, R. E. & Wright, H. T. (1993). The culture history of Madagascar. Journal of World Prehistory 7(4): 417-466. (Austronesian settlement of Madagascar by about 500 CE.)"
+      ]
+    },
+    {
+      "id": "marianas-proa",
+      "type": "outrigger-canoe",
+      "culture": "Chamorro",
+      "water": {
+        "kind": "coast",
+        "name": "The Mariana Islands",
+        "points": [
+          [13.3, 144.45],
+          [14.15, 145.0],
+          [15.0, 145.45]
+        ],
+        "note": "from Guam by Rota to Tinian and Saipan; the arrival table's Remote Oceania date, ending with the Spanish conquest"
+      },
+      "era": ["1500 BCE", "1700 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Carson, M. T. (2014). First Settlement of Remote Oceania: Earliest Sites in the Mariana Islands. Cham: Springer. (The Marianas settled about 1500 BCE.)",
+        "Cunningham, L. J. (1992). Ancient Chamorro Society. Honolulu: Bess Press. (The flying proa of the Marianas.)"
+      ]
+    },
+    {
+      "id": "lapita-voyaging",
+      "type": "polynesian-voyaging-canoe",
+      "culture": "Lapita and Polynesian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Vanuatu to Fiji, Tonga and Samoa",
+        "points": [
+          [-17.7, 168.8],
+          [-17.7, 176.9],
+          [-20.95, -175.2],
+          [-14.15, -171.8]
+        ],
+        "note": "the Lapita voyages from Vanuatu to Fiji, Tonga and Samoa; the arrival table's Remote Oceania date"
+      },
+      "era": ["1500 BCE", "1450 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Kirch, P. V. (2017). On the Road of the Winds: An Archaeological History of the Pacific Islands before European Contact. 2nd ed. Berkeley: University of California Press. (Lapita voyaging from the Bismarcks to Fiji, Tonga and Samoa, and the settlement of East Polynesia.)",
+        "Haddon, A. C. & Hornell, J. (1936-1938). Canoes of Oceania. 3 vols. Honolulu: Bishop Museum Press. (Outrigger and double canoes across the Pacific.)"
+      ]
+    },
+    {
+      "id": "east-polynesia-voyaging",
+      "type": "polynesian-voyaging-canoe",
+      "culture": "Polynesian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Samoa to the Society Islands",
+        "points": [
+          [-14.15, -171.8],
+          [-21.0, -159.8],
+          [-17.4, -149.7]
+        ],
+        "note": "from Samoa by the Cook Islands to Tahiti; the arrival table's East Polynesia date"
+      },
+      "era": ["1025 CE", "1450 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": [
+        "range: the Hawaii, Rapa Nui and New Zealand voyages (about 1200-1450 CE) fall between the game's stops, so they have no lane; Hawaii's canoes sail its coast instead"
+      ],
+      "citations": [
+        "Wilmshurst, J. M., Hunt, T. L., Lipo, C. P. & Anderson, A. J. (2011). High-precision radiocarbon dating shows recent and rapid initial human colonization of East Polynesia. Proceedings of the National Academy of Sciences 108(5): 1815-1820. (The Society Islands settled about 1025-1120 CE.)",
+        "Kirch, P. V. (2017). On the Road of the Winds: An Archaeological History of the Pacific Islands before European Contact. 2nd ed. Berkeley: University of California Press. (Lapita voyaging from the Bismarcks to Fiji, Tonga and Samoa, and the settlement of East Polynesia.)"
+      ]
+    },
+    {
+      "id": "hawaii-double-canoe",
+      "type": "polynesian-voyaging-canoe",
+      "culture": "Hawaiian",
+      "water": {
+        "kind": "coast",
+        "name": "The Hawaiian Islands",
+        "points": [
+          [20.05, -155.95],
+          [20.85, -156.75],
+          [21.25, -157.95]
+        ],
+        "note": "from Kawaihae on Hawaii by Maui to Oahu; the arrival table's Hawaii date, to the end of the double canoes"
+      },
+      "era": ["1200 CE", "1850 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Holmes, T. (1981). The Hawaiian Canoe. Hanalei: Editions Limited. (The double canoe, wa'a kaulua, in use until the 19th century.)",
+        "Beaglehole, J. C. (ed.) (1967). The Journals of Captain James Cook on His Voyages of Discovery, vol. 3: The Voyage of the Resolution and Discovery, 1776-1780. Cambridge: Hakluyt Society. (Hawaiian double canoes in 1778-79.)"
+      ]
+    },
+    {
+      "id": "tahiti-double-canoe",
+      "type": "polynesian-voyaging-canoe",
+      "culture": "Tahitian",
+      "water": {
+        "kind": "coast",
+        "name": "The Society Islands",
+        "points": [
+          [-17.45, -149.7],
+          [-16.7, -151.3]
+        ],
+        "note": "from Tahiti and Moorea to Raiatea; the arrival table's East Polynesia date"
+      },
+      "era": ["1025 CE", "1850 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Beaglehole, J. C. (ed.) (1955). The Journals of Captain James Cook on His Voyages of Discovery, vol. 1: The Voyage of the Endeavour, 1768-1771. Cambridge: Hakluyt Society. (Tahitian double canoes in 1769.)",
+        "Haddon, A. C. & Hornell, J. (1936-1938). Canoes of Oceania. 3 vols. Honolulu: Bishop Museum Press. (Outrigger and double canoes across the Pacific.)"
+      ]
+    },
+    {
+      "id": "north-sea-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Norway to Lindisfarne and the Thames",
+        "points": [
+          [60.4, 4.6],
+          [59.4, -1.0],
+          [55.7, -1.6],
+          [51.6, 1.6]
+        ],
+        "note": "from western Norway past Orkney and Lindisfarne down the English coast to the Thames estuary"
+      },
+      "era": ["800 CE", "1100 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "The Anglo-Saxon Chronicle, entry for 793. (The raid on Lindisfarne.)",
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)"
+      ]
+    },
+    {
+      "id": "iceland-knarr",
+      "type": "norse-knarr",
+      "culture": "Norse",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Norway to Iceland",
+        "points": [
+          [61.0, 4.5],
+          [61.0, -3.0],
+          [61.3, -6.8],
+          [63.5, -21.5]
+        ],
+        "note": "from western Norway by the Faroes to Iceland's southwest coast"
+      },
+      "era": ["874 CE", "1400 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Seaver, K. A. (1996). The Frozen Echo: Greenland and the Exploration of North America, ca. A.D. 1000-1500. Stanford: Stanford University Press. (Sailing between Norway, Iceland and the Greenland settlements.)",
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)"
+      ]
+    },
+    {
+      "id": "greenland-knarr",
+      "type": "norse-knarr",
+      "culture": "Norse",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Iceland to Greenland",
+        "points": [
+          [64.6, -24.0],
+          [61.5, -38.0],
+          [59.5, -43.5],
+          [60.5, -47.2]
+        ],
+        "note": "from western Iceland round Cape Farewell to the Eastern Settlement"
+      },
+      "era": ["985 CE", "1400 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Seaver, K. A. (1996). The Frozen Echo: Greenland and the Exploration of North America, ca. A.D. 1000-1500. Stanford: Stanford University Press. (Sailing between Norway, Iceland and the Greenland settlements.)"
+      ]
+    },
+    {
+      "id": "south-china-sea-junk",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Quanzhou to the Strait of Malacca",
+        "points": [
+          [24.7, 118.9],
+          [21.8, 114.2],
+          [16.0, 111.5],
+          [12.0, 110.0],
+          [8.0, 106.5],
+          [2.0, 105.3]
+        ],
+        "note": "from Quanzhou by Guangzhou and the Champa coast to the approaches of the Strait of Malacca"
+      },
+      "era": ["900 CE", "1900 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Green, J. (1983). The Song dynasty shipwreck at Quanzhou, Fujian Province, People's Republic of China. International Journal of Nautical Archaeology 12(3): 253-261. (A seagoing junk of the 1270s, about 34 m by 11 m.)",
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)"
+      ]
+    },
+    {
+      "id": "east-china-sea-junk",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Ningbo to Hakata",
+        "points": [
+          [29.9, 122.4],
+          [31.5, 126.0],
+          [33.8, 130.0]
+        ],
+        "note": "from Ningbo across the East China Sea to Hakata Bay"
+      },
+      "era": ["900 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Verschuer, C. von (2006). Across the Perilous Sea: Japanese Trade with China and Korea from the Seventh to the Sixteenth Centuries. Ithaca: Cornell East Asia Series. (Chinese merchant junks between Ningbo and Hakata.)"
+      ]
+    },
+    {
+      "id": "yangtze-junk",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {
+        "kind": "river",
+        "river": "Yangtze",
+        "from": [30.58, 114.3],
+        "from_note": "Wuhan",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["900 CE", "1900 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Worcester, G. R. G. (1971). The Junks and Sampans of the Yangtze. Annapolis: Naval Institute Press."
+      ]
+    },
+    {
+      "id": "carreira-da-india",
+      "type": "european-sailing-ship",
+      "culture": "Portuguese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon round the Cape to Goa",
+        "points": [
+          [38.6, -9.6],
+          [30.0, -15.0],
+          [13.5, -23.0],
+          [0.0, -25.0],
+          [-20.0, -28.0],
+          [-35.0, -5.0],
+          [-36.0, 18.5],
+          [-34.0, 30.0],
+          [-25.0, 37.0],
+          [-15.0, 41.2],
+          [-5.0, 50.0],
+          [15.5, 73.5]
+        ],
+        "note": "the Carreira da Índia: out to the Cape Verdes, a wide loop through the South Atlantic, round the Cape and up the Mozambique Channel to Goa"
+      },
+      "era": ["1500 CE", "1900 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Boxer, C. R. (1969). The Portuguese Seaborne Empire, 1415-1825. London: Hutchinson. (The Carreira da Índia from Lisbon round the Cape to Goa.)"
+      ]
+    },
+    {
+      "id": "carrera-de-indias",
+      "type": "european-sailing-ship",
+      "culture": "Spanish",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Cádiz to Havana",
+        "points": [
+          [36.4, -6.6],
+          [28.0, -16.0],
+          [16.0, -50.0],
+          [15.2, -61.35],
+          [16.0, -68.0],
+          [17.0, -76.0],
+          [19.0, -82.0],
+          [21.8, -85.8],
+          [23.0, -84.8],
+          [23.3, -82.4]
+        ],
+        "note": "the Carrera de Indias: by the Canaries across the Atlantic into the Caribbean, south of Jamaica and round western Cuba to Havana"
+      },
+      "era": ["1500 CE", "1900 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Chaunu, H. & Chaunu, P. (1955-1959). Séville et l'Atlantique (1504-1650). Paris: SEVPEN. (The Carrera de Indias between Seville or Cádiz and the Caribbean.)"
+      ]
+    },
+    {
+      "id": "mediterranean-steamer",
+      "type": "steamship",
+      "culture": "British and European",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Southampton to Port Said",
+        "points": [
+          [50.2, -1.5],
+          [48.5, -5.6],
+          [43.0, -10.0],
+          [36.0, -6.5],
+          [35.95, -5.75],
+          [37.5, 11.3],
+          [35.5, 15.0],
+          [31.4, 32.3]
+        ],
+        "note": "down the Channel, past Finisterre and through the Strait of Gibraltar to Port Said"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "red-sea-steamer",
+      "type": "steamship",
+      "culture": "British and European",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Suez to Bombay",
+        "points": [
+          [29.0, 32.9],
+          [20.0, 38.5],
+          [12.6, 43.45],
+          [12.6, 45.0],
+          [18.9, 72.6]
+        ],
+        "note": "from Suez down the Red Sea by Aden across the Arabian Sea to Bombay; the canal itself is too narrow for the lattice's sea, so it splits the route"
+      },
+      "era": ["1869 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Fletcher, M. E. (1958). The Suez Canal and world shipping, 1869-1914. Journal of Economic History 18(4): 556-573."
+      ]
+    },
+    {
+      "id": "north-atlantic-steamer",
+      "type": "steamship",
+      "culture": "British and American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Liverpool to New York",
+        "points": [
+          [53.6, -3.5],
+          [52.0, -5.8],
+          [51.2, -9.8],
+          [45.0, -40.0],
+          [40.4, -69.5],
+          [40.45, -73.85]
+        ],
+        "note": "from the Mersey by St George's Channel and Fastnet across the Atlantic to New York's lower bay"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "mississippi-steamboat",
+      "type": "river-paddle-steamer",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [38.63, -90.18],
+        "from_note": "St. Louis",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1820 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)"
+      ]
+    },
+    {
+      "id": "rhine-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "German and Dutch",
+      "water": {
+        "kind": "river",
+        "river": "Rhine",
+        "from": [50.0, 8.27],
+        "from_note": "Mainz",
+        "to": [51.86, 6.1],
+        "to_note": "Lobith, at the Dutch border"
+      },
+      "era": ["1825 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)"
+      ]
+    },
+    {
+      "id": "asia-europe-container",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Shanghai to Suez",
+        "points": [
+          [31.0, 122.5],
+          [22.0, 115.0],
+          [10.0, 110.0],
+          [1.3, 104.6],
+          [2.6, 100.9],
+          [5.5, 98.0],
+          [5.5, 80.5],
+          [12.5, 46.0],
+          [12.6, 43.45],
+          [20.0, 38.5],
+          [29.0, 32.9]
+        ],
+        "note": "the Asia-Europe container route from Shanghai by Singapore and the Strait of Malacca, Sri Lanka and Bab-el-Mandeb up the Red Sea to Suez"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
+        "Levinson, M. (2006). The Box: How the Shipping Container Made the World Smaller and the World Economy Bigger. Princeton: Princeton University Press."
+      ]
+    },
+    {
+      "id": "mediterranean-container",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Port Said to Rotterdam",
+        "points": [
+          [31.4, 32.3],
+          [35.5, 15.0],
+          [37.5, 11.3],
+          [35.95, -5.75],
+          [36.0, -6.5],
+          [43.0, -10.0],
+          [48.5, -5.6],
+          [50.5, 0.5],
+          [52.0, 3.9]
+        ],
+        "note": "on from Port Said through the Mediterranean and the Strait of Gibraltar, up the Channel to Rotterdam"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)"
+      ]
+    },
+    {
+      "id": "trans-pacific-container",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Shanghai to Los Angeles",
+        "points": [
+          [31.0, 123.0],
+          [30.0, 132.0],
+          [40.0, 180.0],
+          [36.0, -130.0],
+          [33.6, -118.4]
+        ],
+        "note": "the trans-Pacific route from Shanghai south of Japan across the North Pacific to Los Angeles"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "dover-calais-ferry",
+      "type": "ferry",
+      "culture": "British and French",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dover to Calais",
+        "points": [
+          [51.08, 1.4],
+          [50.99, 1.8]
+        ],
+        "note": "across the Strait of Dover"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "helsinki-tallinn-ferry",
+      "type": "ferry",
+      "culture": "Finnish and Estonian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Helsinki to Tallinn",
+        "points": [
+          [60.05, 24.95],
+          [59.5, 24.75]
+        ],
+        "note": "across the Gulf of Finland"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "rhine-logboat",
+      "type": "dugout-canoe",
+      "culture": "Mesolithic to medieval Europe",
+      "water": {
+        "kind": "river",
+        "river": "Rhine",
+        "from": [50.94, 6.96],
+        "from_note": "Cologne",
+        "to": [51.86, 6.1],
+        "to_note": "Lobith"
+      },
+      "era": ["7000 BCE", "1000 CE"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Lanting, J. N. (1997/1998). Dates for origin and diffusion of the European logboat. Palaeohistoria 39/40: 627-650. (The Pesse logboat of about 8000 BCE and later European dugouts.)",
+        "Arnold, B. (1995). Pirogues monoxyles d'Europe centrale: construction, typologie, évolution. Archéologie neuchâteloise 20-21. Neuchâtel: Musée cantonal d'archéologie."
+      ]
+    },
+    {
+      "id": "niger-pirogue",
+      "type": "dugout-canoe",
+      "culture": "Middle Niger",
+      "water": {
+        "kind": "river",
+        "river": "Niger",
+        "from": [13.45, -6.26],
+        "from_note": "Ségou",
+        "to": [13.96, -5.36],
+        "to_note": "Ké-Macina, above the inland delta (the game's Niger misses Mopti, on the Bani, by 48 km)"
+      },
+      "era": ["250 BCE", "present"],
+      "traffic_per_100km": 6.0,
+      "citations": [
+        "McIntosh, R. J. (1998). The Peoples of the Middle Niger: The Island of Gold. Oxford: Blackwell. (Boat traffic on the Middle Niger since Jenne-jeno, from about 250 BCE.)",
+        "Breunig, P. (1996). The 8000-year-old dugout canoe from Dufuna (NE Nigeria). In Pwiti, G. & Soper, R. (eds.), Aspects of African Archaeology, 461-468. Harare: University of Zimbabwe Publications."
+      ]
+    },
+    {
+      "id": "amazon-canoe",
+      "type": "dugout-canoe",
+      "culture": "Amazonian",
+      "water": {
+        "kind": "river",
+        "river": "Amazon",
+        "from": [-3.13, -60.02],
+        "from_note": "Manaus, where the Negro meets the Solimões",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1000 BCE", "present"],
+      "traffic_per_100km": 4.0,
+      "calls": [
+        "range: dugouts rot in the tropics; 1000 BCE is a call for the riverine societies before Carvajal's fleets"
+      ],
+      "citations": [
+        "Medina, J. T. (ed.) (1934). The Discovery of the Amazon according to the Account of Friar Gaspar de Carvajal and Other Documents. New York: American Geographical Society, Special Publication 17. (Fleets of canoes on the Amazon in 1542.)",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
+      ]
+    },
+    {
+      "id": "mississippian-dugout",
+      "type": "dugout-canoe",
+      "culture": "Mississippian",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [38.63, -90.18],
+        "from_note": "St. Louis, by Cahokia",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["800 CE", "1700 CE"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Clayton, L. A., Knight, V. J. & Moore, E. C. (eds.) (1993). The De Soto Chronicles: The Expedition of Hernando de Soto to North America in 1539-1543. Tuscaloosa: University of Alabama Press. (Fleets of large dugouts on the Mississippi in 1541.)",
+        "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
+      ]
+    },
+    {
+      "id": "st-lawrence-canoe",
+      "type": "birchbark-canoe",
+      "culture": "Algonquian and Iroquoian",
+      "water": {
+        "kind": "river",
+        "river": "St. Lawrence",
+        "from": [45.5, -73.55],
+        "from_note": "Montreal",
+        "to": [46.81, -71.21],
+        "to_note": "Quebec"
+      },
+      "era": ["1000 CE", "1900 CE"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Biggar, H. P. (ed.) (1922-1936). The Works of Samuel de Champlain. 6 vols. Toronto: Champlain Society. (Birchbark canoes on the St. Lawrence and the Ottawa from 1603.)",
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. United States National Museum Bulletin 230. Washington: Smithsonian Institution."
+      ]
+    },
+    {
+      "id": "ottawa-canoe",
+      "type": "birchbark-canoe",
+      "culture": "Algonquin and the fur trade",
+      "water": {
+        "kind": "river",
+        "river": "Ottawa",
+        "from": [46.32, -78.7],
+        "from_note": "Mattawa",
+        "to": [45.45, -73.95],
+        "to_note": "the Lake of Two Mountains, above Montreal"
+      },
+      "era": ["1000 CE", "1900 CE"],
+      "traffic_per_100km": 4.0,
+      "citations": [
+        "Nute, G. L. (1931). The Voyageur. New York: D. Appleton. (The fur trade's canoe routes, up the Ottawa and across Lake Superior.)",
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. United States National Museum Bulletin 230. Washington: Smithsonian Institution."
+      ]
+    },
+    {
+      "id": "superior-canoe",
+      "type": "birchbark-canoe",
+      "culture": "Ojibwe and the fur trade",
+      "water": {
+        "kind": "lake",
+        "lake": "Superior",
+        "at": [47.6, -87.5],
+        "at_note": "the open lake off the Keweenaw Peninsula"
+      },
+      "era": ["1000 CE", "1900 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Nute, G. L. (1931). The Voyageur. New York: D. Appleton. (The fur trade's canoe routes, up the Ottawa and across Lake Superior.)",
+        "Adney, E. T. & Chapelle, H. I. (1964). The Bark Canoes and Skin Boats of North America. United States National Museum Bulletin 230. Washington: Smithsonian Institution."
+      ]
+    },
+    {
+      "id": "titicaca-balsa",
+      "type": "totora-reed-boat",
+      "culture": "Tiwanaku, Aymara and Uru",
+      "water": {
+        "kind": "lake",
+        "lake": "Titicaca",
+        "at": [-15.75, -69.45],
+        "at_note": "the main lake, between Puno and the Island of the Sun"
+      },
+      "era": ["500 CE", "present"],
+      "traffic_per_100km": 6.0,
+      "citations": [
+        "Bandelier, A. F. (1910). The Islands of Titicaca and Koati. New York: Hispanic Society of America. (Totora reed boats, balsas, on the lake.)",
+        "Orlove, B. (2002). Lines in the Water: Nature and Culture at Lake Titicaca. Berkeley: University of California Press. (Totora and the lake's reed boats.)"
       ]
     }
   ]
