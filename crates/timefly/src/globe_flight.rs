@@ -948,12 +948,12 @@ mod tests {
         scroll_once(&mut app, MouseScrollUnit::Line, 4.0);
         throttle(&mut app, 0.0, -1.0);
         for _ in 0..60 {
-            assert!(flight(&app).altitude_km >= 2_000.0);
+            assert!(flight(&app).altitude_km >= DIVE_ALTITUDE_KM);
             app.update();
         }
 
         let altitude_km = flight(&app).altitude_km;
-        assert_eq!(altitude_km, 2_000.0);
+        assert_eq!(altitude_km, DIVE_ALTITUDE_KM);
         assert_eq!(globe_density(altitude_km), 1.0);
     }
 

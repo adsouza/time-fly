@@ -12,21 +12,28 @@
 //! interpolated on the CPU too (shortest-path slerp) and normalised before upload; the shader
 //! never interpolates quaternions.
 
+use bevy::asset::RenderAssetUsages;
 use bevy::asset::uuid_handle;
-use bevy::math::{Quat, Vec3, Vec4};
+use bevy::image::ImageSampler;
+use bevy::math::{Quat, UVec4, Vec3, Vec4};
 use bevy::mesh::MeshVertexBufferLayoutRef;
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     AsBindGroup, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
 };
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::{ShaderDefVal, ShaderRef};
 use bytemuck::{Pod, Zeroable};
+use timefly_core::formats::{DType, Grid, GridKind};
 use timefly_core::geodynamics::{CrustModel, PlateIndex, interval_accepts};
 use timefly_core::globe::{
     DeepSampling, ELEVATION_EXAGGERATION, OCEAN_GAP_FALLBACK_M, plate_rotations, relative_rotation,
 };
+use timefly_core::worldgen::generate::detail_mirror::tracked_seed;
+
+use crate::region::REGION_SEED;
 
 pub use timefly_core::globe::EARTH_RADIUS_KM;
 
@@ -69,7 +76,10 @@ pub struct PlateGpu {
     /// exactly the identity for a frame shown at its own source age.
     pub relative: [[f32; 4]; 2],
     pub flags: u32,
-    pub _pad: [u32; 3],
+    /// The region detail seed of the plate's tracked crust ([`tracked_seed`]), so the globe's
+    /// continuous detail draws the relief its regions generate.
+    pub detail_seed: u32,
+    pub _pad: [u32; 2],
 }
 
 /// Every plate's GPU record for a deep sampling, indexed by plate index.
@@ -98,7 +108,8 @@ pub fn plate_gpu_data(crust: &CrustModel, sampling: &DeepSampling) -> Vec<PlateG
                 sources: r.sources.map(array),
                 relative,
                 flags,
-                _pad: [0; 3],
+                detail_seed: tracked_seed(rotations.plate_ids[plate as usize], REGION_SEED),
+                _pad: [0; 2],
             }
         })
         .collect()
@@ -181,6 +192,11 @@ pub struct GlobeParams {
     pub shape: Vec4,
     /// `x = 1`: verification view (pieces draw their plate index, see [`decode_plate_id`]).
     pub debug: Vec4,
+    /// Continuous detail ([`GlobeParams::with_detail`]): `x = 1` once the 5′ overview is bound,
+    /// `y` the deep endpoints that read present-day ETOPO (bit 0 younger, bit 1 older).
+    pub detail: Vec4,
+    /// Detail seeds: `x` the region seed (geographic keys, the recent globe).
+    pub seeds: UVec4,
 }
 
 impl GlobeParams {
@@ -195,6 +211,8 @@ impl GlobeParams {
                 OCEAN_SHELL_DEPTH_KM,
             ),
             debug: Vec4::ZERO,
+            detail: Vec4::ZERO,
+            seeds: UVec4::new(REGION_SEED, 0, 0, 0),
         }
     }
 
@@ -232,6 +250,19 @@ impl GlobeParams {
 
     pub fn with_debug(mut self, debug: bool) -> GlobeParams {
         self.debug = Vec4::new(if debug { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0);
+        self
+    }
+
+    /// The continuous detail's inputs: whether the overview is bound, and which deep endpoints
+    /// read present-day ETOPO (bit 0 younger, bit 1 older; see
+    /// [`timefly_core::worldgen::coarse::is_present_endpoint`]).
+    pub fn with_detail(mut self, overview: bool, etopo_endpoints: u32) -> GlobeParams {
+        self.detail = Vec4::new(
+            if overview { 1.0 } else { 0.0 },
+            etopo_endpoints as f32,
+            0.0,
+            0.0,
+        );
         self
     }
 
@@ -284,6 +315,10 @@ pub struct PlateMaterial {
     /// One flag word per interval list.
     #[storage(6, read_only)]
     pub list_flags: Handle<ShaderBuffer>,
+    /// The 5′ present-day overview ([`overview_image`]), for the endpoints that read ETOPO.
+    #[texture(7)]
+    #[sampler(8)]
+    pub overview: Handle<Image>,
 }
 
 impl Material for PlateMaterial {
@@ -365,6 +400,15 @@ pub struct RecentGlobeMaterial {
     #[texture(3, dimension = "cube")]
     #[sampler(4)]
     pub older: Handle<Image>,
+    /// The present-day ICE-6G frame (timeline frame 0): close up the globe draws
+    /// `overview + Topo_era − Topo_present`, as `RecentField` does.
+    #[texture(5, dimension = "cube")]
+    #[sampler(6)]
+    pub present: Handle<Image>,
+    /// The 5′ present-day overview ([`overview_image`]).
+    #[texture(7)]
+    #[sampler(8)]
+    pub overview: Handle<Image>,
 }
 
 impl Material for RecentGlobeMaterial {
@@ -463,8 +507,60 @@ impl Material for AtmosphereMaterial {
     }
 }
 
+/// The overview's elevation channel as a GPU image (R16Float, its node lattice as texels, linear
+/// filtering): `globe.wesl` samples node `(row, col)` at the texel's centre, so the duplicated
+/// antimeridian column joins seamlessly.
+pub fn overview_image(grid: &Grid) -> Option<Image> {
+    if grid.dtype != DType::F16 || grid.channels == 0 || grid.kind == GridKind::Cube {
+        return None;
+    }
+    let (w, h, c) = (
+        grid.width as usize,
+        grid.height as usize,
+        grid.channels as usize,
+    );
+    if grid.data.len() != w * h * c * 2 {
+        return None;
+    }
+    let mut data = Vec::with_capacity(w * h * 2);
+    for texel in grid.data.chunks_exact(2 * c) {
+        data.extend_from_slice(&texel[..2]);
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width: grid.width,
+            height: grid.height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::R16Float,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::linear();
+    Some(image)
+}
+
+/// A 1 × 1 stand-in for the overview until it loads (`GlobeParams.detail.x` is 0 meanwhile).
+pub fn overview_placeholder() -> Image {
+    let mut image = Image::new(
+        Extent3d {
+            width: 1,
+            height: 1,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        vec![0; 2],
+        TextureFormat::R16Float,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::linear();
+    image
+}
+
 /// Adds the embedded globe shaders to the shader assets.
 pub fn add_globe_shaders(shaders: &mut Assets<Shader>) {
+    crate::terrain::material::add_noise_shader(shaders);
     let globe = Shader::from_wesl(
         include_str!("../../assets/shaders/globe.wesl"),
         "embedded://timefly/globe.wesl",
@@ -482,6 +578,7 @@ mod tests {
     use super::*;
     use bevy::math::{Quat, Vec3};
     use timefly_core::cube::{CubeFace, texel_center_dir};
+    use timefly_core::formats::{DType, Grid, GridKind};
     use timefly_core::geodynamics::{
         CrustModel, FootprintEntry, PlateFootprints, PlateId, PlateIndex, RotationTable,
     };
@@ -646,6 +743,117 @@ mod tests {
         assert_eq!(decode_plate_id([0, 0, 255]), IdPixel::Ocean);
         assert_eq!(decode_plate_id([0, 255, 255]), IdPixel::GapLand);
         assert_eq!(decode_plate_id([9, 10, 18]), IdPixel::Other);
+    }
+
+    #[test]
+    fn plates_carry_their_region_detail_seed() {
+        let c = crust(vec![]);
+        let data = plate_gpu_data(&c, &sampling(5.0, [0.0, 10.0]));
+        assert_eq!(data[0].detail_seed, tracked_seed(PlateId(300), REGION_SEED));
+        assert_eq!(data[1].detail_seed, tracked_seed(PlateId(100), REGION_SEED));
+        assert_ne!(data[0].detail_seed, data[1].detail_seed);
+    }
+
+    fn latlon_grid(width: u32, height: u32, channels: u8, dtype: DType) -> Grid {
+        let bytes = match dtype {
+            DType::F32 => 4,
+            DType::U8 => 1,
+            _ => 2,
+        };
+        let mut data = Vec::new();
+        for i in 0..(width * height) {
+            for ch in 0..channels {
+                let v = if ch == 0 { i as f32 * 10.0 - 50.0 } else { 7.0 };
+                match dtype {
+                    DType::F16 => data.extend(half::f16::from_f32(v).to_le_bytes()),
+                    _ => data.extend(std::iter::repeat_n(0, bytes)),
+                }
+            }
+        }
+        Grid {
+            kind: GridKind::LatLon,
+            dtype,
+            channels,
+            width,
+            height,
+            data,
+        }
+    }
+
+    #[test]
+    fn the_overview_image_keeps_the_elevation_channel() {
+        let grid = latlon_grid(5, 3, 2, DType::F16);
+        let image = overview_image(&grid).expect("a 16-bit lat-lon grid");
+        assert_eq!((image.width(), image.height()), (5, 3));
+        assert_eq!(image.texture_descriptor.format, TextureFormat::R16Float);
+        let data = image.data.as_ref().unwrap();
+        assert_eq!(data.len(), 5 * 3 * 2);
+        for (i, texel) in data.as_chunks::<2>().0.iter().enumerate() {
+            let v = half::f16::from_le_bytes([texel[0], texel[1]]).to_f32();
+            assert_eq!(v, i as f32 * 10.0 - 50.0, "texel {i}");
+        }
+        assert!(overview_image(&latlon_grid(5, 3, 2, DType::F32)).is_none());
+        let mut cube = latlon_grid(5, 5, 2, DType::F16);
+        cube.kind = GridKind::Cube;
+        assert!(overview_image(&cube).is_none());
+        let mut short = latlon_grid(5, 3, 2, DType::F16);
+        short.data.pop();
+        assert!(overview_image(&short).is_none());
+        assert_eq!(overview_placeholder().width(), 1);
+    }
+
+    /// The value of `const NAME: f32 = X;` (or `u32`, `X` decimal or `0x...u`) in `globe.wesl`.
+    fn wesl_const(name: &str) -> f64 {
+        let src = include_str!("../../assets/shaders/globe.wesl");
+        let line = src
+            .lines()
+            .find(|l| l.trim_start().starts_with(&format!("const {name}:")))
+            .unwrap_or_else(|| panic!("no const {name} in globe.wesl"));
+        let value = line.split('=').nth(1).unwrap().trim().trim_end_matches(';');
+        if let Some(hex) = value.strip_prefix("0x") {
+            f64::from(u32::from_str_radix(hex.trim_end_matches('u'), 16).unwrap())
+        } else {
+            value.trim_end_matches('u').parse().unwrap()
+        }
+    }
+
+    #[test]
+    fn the_shader_detail_mirrors_the_region_detail() {
+        use timefly_core::worldgen::coarse::DEEP_SPACING_M;
+        use timefly_core::worldgen::frame::EARTH_RADIUS_M;
+        use timefly_core::worldgen::generate::detail_mirror as d;
+        let close = |name: &str, want: f64| {
+            let got = wesl_const(name);
+            assert!(
+                (got - want).abs() <= want.abs() * 1e-6,
+                "{name}: globe.wesl {got}, Rust {want}"
+            );
+        };
+        close("EARTH_RADIUS_M", EARTH_RADIUS_M);
+        close("DEEP_SPACING_M", DEEP_SPACING_M);
+        // The baked overview's 5' nodes: 12 per degree.
+        let overview_m = EARTH_RADIUS_M * 1f64.to_radians() / 12.0;
+        assert!((wesl_const("OVERVIEW_SPACING_M") - overview_m).abs() < 0.1);
+        close("PLAINS_RELIEF", d::PLAINS_RELIEF);
+        close("PLAINS_FULL_M", d::PLAINS_FULL_M);
+        close("PLAINS_FLOOR", d::PLAINS_FLOOR);
+        close("MOUNTAIN_RELIEF", d::MOUNTAIN_RELIEF);
+        close("MOUNTAIN_START_M", d::MOUNTAIN_START_M);
+        close("MOUNTAIN_FULL_M", d::MOUNTAIN_FULL_M);
+        close("SLOPE_START", d::SLOPE_START);
+        close("SLOPE_FULL", d::SLOPE_FULL);
+        close("RIDGED_MEAN", d::RIDGED_MEAN);
+        assert_eq!(wesl_const("RIDGE_SALT"), f64::from(d::RIDGE_SALT));
+        assert_eq!(wesl_const("OCTAVE_SEED_STEP"), f64::from(0x9E37_79B9u32));
+    }
+
+    #[test]
+    fn detail_params_pack_the_overview_and_etopo_endpoints() {
+        let p = GlobeParams::recent(0.0, 128, Vec3::Y);
+        assert_eq!(p.detail, Vec4::ZERO);
+        assert_eq!(p.seeds.x, REGION_SEED);
+        let p = p.with_detail(true, 2).with_debug(true).with_sun(Vec3::X);
+        assert_eq!(p.detail, Vec4::new(1.0, 2.0, 0.0, 0.0));
     }
 
     #[test]

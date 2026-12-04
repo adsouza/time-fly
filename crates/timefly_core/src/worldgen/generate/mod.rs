@@ -88,6 +88,15 @@ pub use crate::worldgen::grid::{
 };
 use crate::worldgen::grid::{LANDUSE_NONE, local_of};
 pub use detail::coastline_clamp;
+
+/// What the globe's continuous detail (`globe.wesl`, `detail_m`) mirrors of the region's
+/// detail noise, so the relief seen from the globe is the relief a dive arrives in.
+pub mod detail_mirror {
+    pub use super::detail::{
+        MOUNTAIN_FULL_M, MOUNTAIN_RELIEF, MOUNTAIN_START_M, PLAINS_FLOOR, PLAINS_FULL_M,
+        PLAINS_RELIEF, RIDGE_SALT, RIDGED_MEAN, SLOPE_FULL, SLOPE_START, tracked_seed,
+    };
+}
 use detail::{Detail, octaves_for, smoothstep};
 use fine::{FineGround, FineKey, FineNode};
 use lattice::{Coarse, Lattice};

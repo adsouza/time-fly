@@ -185,15 +185,17 @@ fn apply_limits_stops_and_clamps() {
 #[test]
 fn the_globe_limits_follow_the_altitude() {
     let bottom = ThrottleLimits::globe(GLOBE_MIN_ALTITUDE_KM);
-    assert_eq!(GLOBE_MIN_ALTITUDE_KM, 2_000.0);
+    assert_eq!(GLOBE_MIN_ALTITUDE_KM, 800.0);
+    // At 800 km the turn-rate cap (5.87x) is above the throttle's own limit.
     assert_eq!(
         bottom,
         ThrottleLimits {
             at_floor: true,
             at_ceiling: false,
-            max_cruise: 2.5
+            max_cruise: CRUISE_RANGE.1
         }
     );
+    assert_eq!(ThrottleLimits::globe(2_000.0).max_cruise, 2.5);
     let top = ThrottleLimits::globe(GLOBE_MAX_ALTITUDE_KM);
     assert_eq!(
         top,
@@ -270,7 +272,7 @@ fn the_globe_cruise_clamps_to_the_cap_step() {
     app.world_mut()
         .resource_mut::<GlobeFlightState>()
         .0
-        .altitude_km = GLOBE_MIN_ALTITUDE_KM;
+        .altitude_km = 2_000.0;
     app.update();
     app.world_mut().resource_mut::<Throttles>().set(4.0, 0.0);
     app.update();

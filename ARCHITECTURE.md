@@ -208,7 +208,13 @@ file as a GPU image through a custom `.tfgrid` asset loader. `globe/` draws:
   the globe camera,
 - an atmosphere, drawn once by the globe camera in every mode.
 
-All globe surfaces share `assets/shaders/globe.wesl`, specialised by shader defines. The CPU
+All globe surfaces share `assets/shaders/globe.wesl`, specialised by shader defines. Close up
+they draw finer than the 1° frames (continuous detail, owner's option A, 2026-12-04): the recent
+globe and the deep bridge endpoint read the 5′ overview (bound once the region loader has it), and
+below the source spacing the region generator's own detail noise and coastline rule add relief,
+mirrored constant for constant and seeded per plate as regions are. Each finer level fades in only
+once a pixel can resolve it, so the land stays sharp down to the 800 km dive without shimmering
+from orbit. The detail only shades: the vertices and the CPU height query keep the frames'. The CPU
 reference of its sampling rules is `timefly_core::globe::rendered_surface`, used by the region
 generator, the coastline diagnostic example and the fixture tests.
 
