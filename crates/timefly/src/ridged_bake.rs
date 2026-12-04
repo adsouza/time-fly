@@ -5,6 +5,9 @@
 //! `data/hydrology/ridged_steps.bin`). Deterministic: the same tiles, overview and table give
 //! the same bytes. Exits 0 when written, 1 when it cannot run or the file would pass its size
 //! limit ([`MAX_BYTES`]).
+//!
+//! It bakes the course floors too ([`timefly_core::hydrology::course_floor`]), from the same
+//! tiles and table, into `course_floors.bin` beside the ridged steps: a course change needs both.
 
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -17,6 +20,7 @@ use bevy::prelude::*;
 use timefly_core::formats::{Grid, read_tfgrid};
 use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::hydrology::CubeLattice;
+use timefly_core::hydrology::course_floor::{CourseFloors, course_floors};
 use timefly_core::hydrology::params::{HYDRO_RECENT_N, JOIN_RIDGE_M};
 use timefly_core::hydrology::ridged::{
     RidgedSteps, course_nodes, ridged_steps, shipped_table_hash,
@@ -125,6 +129,7 @@ impl FineTerrain {
 /// What a bake found.
 pub struct RidgedBakeReport {
     pub steps: RidgedSteps,
+    pub floors: CourseFloors,
     pub course_nodes: usize,
     pub tiles_read: usize,
 }
@@ -137,6 +142,13 @@ pub fn bake_ridged_steps(root: &Path) -> Result<RidgedBakeReport, String> {
     let fine_at = |d: DVec3| terrain.at(d);
     let course = course_nodes(&lattice, shipped_today_rivers());
     let steps = ridged_steps(&lattice, &course, &unburnt, &fine_at, JOIN_RIDGE_M);
+    let floors = course_floors(
+        &lattice,
+        shipped_today_rivers(),
+        &course,
+        &unburnt,
+        &fine_at,
+    );
     if let Some(e) = terrain.error() {
         return Err(e);
     }
@@ -146,6 +158,11 @@ pub fn bake_ridged_steps(root: &Path) -> Result<RidgedBakeReport, String> {
             ridge_m: JOIN_RIDGE_M as f32,
             table_hash: shipped_table_hash(),
             steps,
+        },
+        floors: CourseFloors {
+            n: lattice.n,
+            table_hash: shipped_table_hash(),
+            floors,
         },
         course_nodes: course.len(),
         tiles_read: terrain.tiles_tried(),
@@ -166,9 +183,19 @@ pub fn run_ridged_bake(session: Session, bake: &RidgedBake) -> AppExit {
             ));
         }
         fs::write(&out, &bytes).map_err(|e| format!("{}: {e}", out.display()))?;
+        let floors = report.floors.to_bytes();
+        if floors.len() > MAX_BYTES {
+            return Err(format!(
+                "{} course floors make {} bytes, over the {MAX_BYTES}-byte limit",
+                report.floors.floors.len(),
+                floors.len()
+            ));
+        }
+        let floors_out = out.with_file_name("course_floors.bin");
+        fs::write(&floors_out, &floors).map_err(|e| format!("{}: {e}", floors_out.display()))?;
         Ok(format!(
             "ridged steps: {} steps into {} course nodes at n = {}, threshold {} m, table hash \
-             {:016x}; {} tiles read; {} bytes to {} in {:.1} s",
+             {:016x}; {} tiles read; {} bytes to {}; {} course floors, {} bytes to {}; in {:.1} s",
             report.steps.steps.len(),
             report.course_nodes,
             report.steps.n,
@@ -177,6 +204,9 @@ pub fn run_ridged_bake(session: Session, bake: &RidgedBake) -> AppExit {
             report.tiles_read,
             bytes.len(),
             out.display(),
+            report.floors.floors.len(),
+            floors.len(),
+            floors_out.display(),
             started.elapsed().as_secs_f64()
         ))
     });

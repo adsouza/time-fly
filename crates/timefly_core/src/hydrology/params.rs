@@ -125,6 +125,11 @@ pub const RAPID_SLOPE: [f64; 2] = [0.008, 0.03];
 /// The corridor's half-width as a fraction of the lattice's mean spacing.
 pub const CORRIDOR_FRACTION: f64 = 0.4;
 pub const CORRIDOR_SAMPLES: u32 = 13;
+/// The corridor's half-width (m) across one of today's mapped course lines between two
+/// anchored nodes ([`crate::hydrology::course_lines`]): wide enough for the bends a polyline
+/// with vertices about 4 km apart cuts (Natural Earth's 10 m rivers), narrow enough to keep a
+/// side valley from taking the river.
+pub const COURSE_CORRIDOR_M: f64 = 2_000.0;
 /// The search grid around a node is `NODE_SEARCH_GRID x NODE_SEARCH_GRID`.
 pub const NODE_SEARCH_GRID: u32 = 7;
 
