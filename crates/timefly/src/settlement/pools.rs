@@ -1,6 +1,14 @@
 //! Drawing the placed settlement tiles (M5 plan D7, ruling R8): one entity per tile anchored at
 //! its corner ([`ScatterAnchor`], so a recentre of the render origin moves one transform), and
-//! under it each building twice, as instances of shared meshes under its kit's one material.
+//! under it each building drawn in a tier, as instances of shared meshes under its kit's one
+//! material.
+//!
+//! - **Drawn buildings only** (M5 Task 15): a building has an entity in a tier only while it is
+//!   within that tier's reach and its cap ([`apply_caps`]), plus [`SLOT_KEEP_M`] so a camera
+//!   moving back and forth doesn't respawn it. Bevy never returns an entity table's memory, so
+//!   an entity for every building of a dense region (Mt Fuji today: about 89,000, two entities
+//!   each) stayed resident after leaving it; now a region holds at most about the caps' worth.
+//!   At most [`SLOTS_SPAWNED_PER_FRAME`] are spawned a frame, nearest first.
 //!
 //! - **Full tier:** the building's form mesh, out to [`BUILDING_FULL_RANGE_M`], casting shadows.
 //! - **Block tier:** the unit box ([`super::meshes::block_mesh`]) in the roof's mean colour, from
@@ -27,8 +35,8 @@ use super::material::{SettlementMaterial, building_tag, settlement_material};
 use super::meshes::{block_mesh, building_transform, form_index, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
 use super::tiles::{
-    PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTiles, ShownTile, TileLayout,
-    tier_ranges,
+    PLATFORM_MARGIN_M, PlacedBuilding, SettlementSettings, SettlementTileKey, SettlementTiles,
+    ShownTile, TileLayout, tier_ranges,
 };
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
@@ -40,6 +48,11 @@ use crate::terrain::TERRAIN_LAYER;
 pub const TILES_INSTALLED_PER_FRAME: usize = 2;
 /// The caps are re-applied once the camera has moved this far (m) or the tiles change.
 pub const CAP_REFRESH_M: f64 = 25.0;
+/// A building's entity in a tier is kept this far (m) past where it would be spawned (hidden
+/// there when past its cap), so it isn't despawned and respawned as the camera moves.
+pub const SLOT_KEEP_M: f32 = 2.0 * CAP_REFRESH_M as f32;
+/// The most building entities spawned in one frame (the nearest first); the rest follow.
+pub const SLOTS_SPAWNED_PER_FRAME: usize = 4_096;
 
 /// The meshes and the kits' materials, built once at startup.
 #[derive(Resource, Debug)]
@@ -93,83 +106,109 @@ pub struct SettlementBuilding {
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct SettlementTileEntity;
 
-/// Spawns `layout`'s tile entity, anchored at `anchor` (region-local), with each building's full
-/// and block entities.
-pub fn spawn_tile(
-    commands: &mut Commands,
-    assets: &SettlementAssets,
-    anchor: DVec3,
-    layout: &TileLayout,
-) -> (Entity, Vec<Entity>, Vec<Entity>) {
-    let (full_range, block_range) = tier_ranges();
-    let mut full = Vec::with_capacity(layout.buildings.len());
-    let mut block = Vec::with_capacity(layout.buildings.len());
-    let tile = commands
+/// Spawns a tile's entity, anchored at `anchor` (region-local), with no buildings yet:
+/// [`apply_caps`] spawns the drawn ones under it ([`spawn_building`]).
+pub fn spawn_tile_entity(commands: &mut Commands, anchor: DVec3) -> Entity {
+    commands
         .spawn((
             SettlementTileEntity,
             ScatterAnchor { local_m: anchor },
             Transform::default(),
             Visibility::Visible,
         ))
-        .with_children(|parent| {
-            for b in &layout.buildings {
-                let mut transform = building_transform(&b.building, b.ground_m);
-                transform.translation -= anchor.as_vec3();
-                let tag = MeshTag::new(building_tag(b.building.material.0, b.seed));
-                let material = MeshMaterial3d(assets.material(b.kit).clone());
-                let platform = platform_transform(b);
-                let mut full_building = parent.spawn((
-                    SettlementBuilding { block: false },
+        .id()
+}
+
+/// Spawns building `b`'s entity in the block tier (`block`) or the full tier under `tile`
+/// (anchored at `anchor`), shown or hidden (`visibility`), with its platform as its child.
+pub fn spawn_building(
+    commands: &mut Commands,
+    assets: &SettlementAssets,
+    tile: Entity,
+    anchor: DVec3,
+    b: &PlacedBuilding,
+    block: bool,
+    visibility: Visibility,
+) -> Entity {
+    let (full_range, block_range) = tier_ranges();
+    let mut transform = building_transform(&b.building, b.ground_m);
+    transform.translation -= anchor.as_vec3();
+    let tag = MeshTag::new(building_tag(b.building.material.0, b.seed));
+    let material = MeshMaterial3d(assets.material(b.kit).clone());
+    let (mesh, range) = if block {
+        (assets.block.clone(), block_range)
+    } else {
+        (
+            assets.forms[form_index(b.building.form)].clone(),
+            full_range,
+        )
+    };
+    let mut building = commands.spawn((
+        SettlementBuilding { block },
+        visibility,
+        RenderLayers::layer(TERRAIN_LAYER),
+        Mesh3d(mesh),
+        material.clone(),
+        transform,
+        tag.clone(),
+        range.clone(),
+        ChildOf(tile),
+    ));
+    // Blocks cast no shadows (R8).
+    if block {
+        building.insert(NotShadowCaster);
+    }
+    // The platform is the building's child, so it shows and hides with it. It casts no shadow,
+    // so the shadow passes keep R8's count of shadow-casting forms.
+    if let Some(local) = platform_transform(b) {
+        let platform = if block {
+            assets.block.clone()
+        } else {
+            assets.platform.clone()
+        };
+        building.with_child((
+            Visibility::Inherited,
+            RenderLayers::layer(TERRAIN_LAYER),
+            Mesh3d(platform),
+            material,
+            local,
+            tag,
+            range,
+            NotShadowCaster,
+        ));
+    }
+    building.id()
+}
+
+/// Spawns `layout`'s tile entity, anchored at `anchor` (region-local), with every building in
+/// both tiers: the worst case the game no longer draws (`examples/town_draws.rs` measures it).
+/// Returns the tile and each building's full and block entities.
+pub fn spawn_tile(
+    commands: &mut Commands,
+    assets: &SettlementAssets,
+    anchor: DVec3,
+    layout: &TileLayout,
+) -> (Entity, Vec<Entity>, Vec<Entity>) {
+    let tile = spawn_tile_entity(commands, anchor);
+    let mut tier = |block| {
+        layout
+            .buildings
+            .iter()
+            .map(|b| {
+                spawn_building(
+                    commands,
+                    assets,
+                    tile,
+                    anchor,
+                    b,
+                    block,
                     Visibility::Inherited,
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    Mesh3d(assets.forms[form_index(b.building.form)].clone()),
-                    material.clone(),
-                    transform,
-                    tag.clone(),
-                    full_range.clone(),
-                ));
-                // The platform is the building's child, so it shows and hides with it. It casts
-                // no shadow, so the shadow passes keep R8's count of shadow-casting forms.
-                if let Some(local) = platform {
-                    full_building.with_child((
-                        Visibility::Inherited,
-                        RenderLayers::layer(TERRAIN_LAYER),
-                        Mesh3d(assets.platform.clone()),
-                        material.clone(),
-                        local,
-                        tag.clone(),
-                        full_range.clone(),
-                        NotShadowCaster,
-                    ));
-                }
-                full.push(full_building.id());
-                let mut block_building = parent.spawn((
-                    SettlementBuilding { block: true },
-                    Visibility::Inherited,
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    Mesh3d(assets.block.clone()),
-                    material.clone(),
-                    transform,
-                    tag.clone(),
-                    block_range.clone(),
-                    NotShadowCaster,
-                ));
-                if let Some(local) = platform {
-                    block_building.with_child((
-                        Visibility::Inherited,
-                        RenderLayers::layer(TERRAIN_LAYER),
-                        Mesh3d(assets.block.clone()),
-                        material,
-                        local,
-                        tag,
-                        block_range.clone(),
-                        NotShadowCaster,
-                    ));
-                }
-                block.push(block_building.id());
-            }
-        })
-        .id();
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let full = tier(false);
+    let block = tier(true);
     (tile, full, block)
 }
 
@@ -192,12 +231,10 @@ pub(super) fn platform_transform(b: &PlacedBuilding) -> Option<Transform> {
 pub(super) fn install_settlement_tiles(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
-    assets: Option<Res<SettlementAssets>>,
     mut tiles: ResMut<SettlementTiles>,
     mut boxes: ResMut<BoxObstacles>,
 ) {
     let tiles = &mut *tiles;
-    let Some(assets) = assets else { return };
     if let Some(view) = &view {
         let camera = bevy::math::DVec2::new(view.camera_local_m.x, view.camera_local_m.z);
         tiles
@@ -217,7 +254,8 @@ pub(super) fn install_settlement_tiles(
         }
         let r = key.rect();
         let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
-        let (entity, full, block) = spawn_tile(&mut commands, &assets, anchor, &layout);
+        let entity = spawn_tile_entity(&mut commands, anchor);
+        let n = layout.buildings.len();
         let field = match &tiles.grid {
             Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites),
             None => SettlementField::default(),
@@ -228,8 +266,8 @@ pub(super) fn install_settlement_tiles(
                 layout: Arc::new(layout),
                 field: Arc::new(field),
                 entity,
-                full,
-                block,
+                full: vec![None; n],
+                block: vec![None; n],
             },
         );
         tiles.dirty = true;
@@ -268,19 +306,27 @@ pub(super) struct CapState {
     generation: u64,
     warned: bool,
     tiles: usize,
+    /// More building entities wait to be spawned ([`SLOTS_SPAWNED_PER_FRAME`]).
+    pending: bool,
     /// The warnings logged so far (tests).
     pub(super) warnings: u32,
 }
 
-/// Hides the farthest full meshes and blocks beyond their caps (module docs).
+/// Spawns the entities of the buildings drawn in each tier (within its reach and its cap, the
+/// nearest first), despawns those past it by more than [`SLOT_KEEP_M`], and hides the ones
+/// between (module docs).
 pub(super) fn apply_caps(
+    mut commands: Commands,
     view: Option<Res<PlantView>>,
     settings: Res<SettlementSettings>,
-    tiles: Res<SettlementTiles>,
+    assets: Option<Res<SettlementAssets>>,
+    mut tiles: ResMut<SettlementTiles>,
     mut state: ResMut<CapState>,
     mut visibility: Query<&mut Visibility, With<SettlementBuilding>>,
 ) {
-    let Some(view) = view else { return };
+    let (Some(view), Some(assets)) = (view, assets) else {
+        return;
+    };
     let camera = view.camera_local_m;
     if state.generation != tiles.generation {
         *state = CapState {
@@ -290,7 +336,7 @@ pub(super) fn apply_caps(
         };
     }
     let moved = state.at.is_none_or(|a| a.distance(camera) >= CAP_REFRESH_M);
-    if !moved && state.tiles == tiles.shown.len() && !tiles.is_changed() {
+    if !moved && !state.pending && state.tiles == tiles.shown.len() && !tiles.is_changed() {
         return;
     }
     state.at = Some(camera);
@@ -300,6 +346,7 @@ pub(super) fn apply_caps(
         DVec3::new(c[0], f64::from(b.ground_m), c[1]).distance(camera) as f32
     };
     let full_reach = BUILDING_FULL_RANGE_M + TIER_BAND_M / 2.0;
+    let near_block = BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0;
     let mut full_d = Vec::new();
     let mut block_d = Vec::new();
     for t in tiles.shown.values() {
@@ -308,7 +355,7 @@ pub(super) fn apply_caps(
             if d < full_reach {
                 full_d.push(d);
             }
-            if d < BUILDING_BLOCK_RANGE_M && d > BUILDING_FULL_RANGE_M - TIER_BAND_M / 2.0 {
+            if d < BUILDING_BLOCK_RANGE_M && d > near_block {
                 block_d.push(d);
             }
         }
@@ -326,21 +373,77 @@ pub(super) fn apply_caps(
             "settlement caps bind: the farthest buildings are hidden"
         );
     }
-    for t in tiles.shown.values() {
+    // Each tier: shown within its reach and cap, kept (hidden past the cap) up to SLOT_KEEP_M
+    // further, despawned beyond. The block tier's inner edge is kept the same way.
+    let tiers = [
+        (false, 0.0f32, full_reach.min(full_cap), full_cap),
+        (
+            true,
+            near_block,
+            BUILDING_BLOCK_RANGE_M.min(block_cap),
+            block_cap,
+        ),
+    ];
+    // Bevy's change detection would see the entity bookkeeping as a change of the tiles.
+    let tiles = tiles.bypass_change_detection();
+    let mut spawns: Vec<(f32, SettlementTileKey, usize, bool)> = Vec::new();
+    for (key, t) in tiles.shown.iter_mut() {
         for (k, b) in t.layout.buildings.iter().enumerate() {
             let d = far(b);
-            for (entity, cap) in [(t.full[k], full_cap), (t.block[k], block_cap)] {
-                let want = if d < cap {
-                    Visibility::Inherited
+            for (block, inner, outer, cap) in tiers {
+                let slot = if block {
+                    &mut t.block[k]
                 } else {
-                    Visibility::Hidden
+                    &mut t.full[k]
                 };
-                if let Ok(mut v) = visibility.get_mut(entity)
-                    && *v != want
-                {
-                    *v = want;
+                let wanted = d > inner && d < outer;
+                let kept = d > inner - SLOT_KEEP_M && d < outer + SLOT_KEEP_M;
+                match *slot {
+                    Some(entity) if !kept => {
+                        commands.entity(entity).despawn();
+                        *slot = None;
+                    }
+                    Some(entity) => {
+                        let want = if d < cap {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        };
+                        if let Ok(mut v) = visibility.get_mut(entity)
+                            && *v != want
+                        {
+                            *v = want;
+                        }
+                    }
+                    None if wanted => spawns.push((d, *key, k, block)),
+                    None => {}
                 }
             }
+        }
+    }
+    spawns.sort_by(|a, b| a.0.total_cmp(&b.0));
+    state.pending = spawns.len() > SLOTS_SPAWNED_PER_FRAME;
+    spawns.truncate(SLOTS_SPAWNED_PER_FRAME);
+    for (_, key, k, block) in spawns {
+        let Some(t) = tiles.shown.get_mut(&key) else {
+            continue;
+        };
+        let r = key.rect();
+        let anchor = DVec3::new(r.min_m[0], 0.0, r.min_m[1]);
+        let b = &t.layout.buildings[k];
+        let entity = spawn_building(
+            &mut commands,
+            &assets,
+            t.entity,
+            anchor,
+            b,
+            block,
+            Visibility::Inherited,
+        );
+        if block {
+            t.block[k] = Some(entity);
+        } else {
+            t.full[k] = Some(entity);
         }
     }
 }
