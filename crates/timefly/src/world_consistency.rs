@@ -513,8 +513,13 @@ fn an_interrupted_generation_leaves_no_partial_settlement() {
     let grid = region(Land::Floodplain, bce_age(2260.0));
     let mut app = app_with(&grid);
     app.insert_resource(routes_for(&grid));
-    for _ in 0..4 {
+    // The web's time-boxed placement takes a tile over several frames (Task 18): leave as soon
+    // as some are drawn, while the rest are still being placed.
+    for _ in 0..400 {
         app.update();
+        if count::<SettlementBuilding>(&mut app) > 0 {
+            break;
+        }
     }
     assert!(count::<SettlementBuilding>(&mut app) > 0);
     leave(&mut app);

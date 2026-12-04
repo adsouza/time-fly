@@ -48,9 +48,29 @@ pub struct SettlementPlugin;
 
 impl Plugin for SettlementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(material::SettlementMaterialPlugin);
+        app.add_plugins(material::SettlementMaterialPlugin)
+            .add_systems(Startup, start_warming_settlement_tables);
         add_settlement_systems(app);
     }
+}
+
+/// Works out the tables settlement placement reads once (the kits, the documented sites, and
+/// each culture region's profile: about 240 ms in the cloud, M5 Task 18), so that the first
+/// tile placed does not pay for them: a frame's worth on the web, where placement runs on the
+/// main thread for [`tiles::WEB_SETTLEMENT_BUDGET_MS`] a frame.
+pub fn warm_settlement_tables() {
+    kits::shipped_kits();
+    timefly_core::settlement::shipped_sites();
+    timefly_core::settlement::coverage::shipped_profiles();
+}
+
+/// [`warm_settlement_tables`] at startup: natively on a thread of its own, on the web (no
+/// threads) while the globe loads.
+fn start_warming_settlement_tables() {
+    #[cfg(target_arch = "wasm32")]
+    warm_settlement_tables();
+    #[cfg(not(target_arch = "wasm32"))]
+    std::thread::spawn(warm_settlement_tables);
 }
 
 /// Everything but the renderer (headless tests): the app needs `Assets<Mesh>`, `Assets<Image>`

@@ -3,7 +3,7 @@
 use bevy_math::DVec3;
 
 use super::coverage::family_at;
-use super::layout::{Layout, Path, layout};
+use super::layout::{Building, Layout, Path, layout};
 use super::params::*;
 use super::styles::{style_at, style_for_culture};
 use super::{
@@ -440,31 +440,156 @@ fn documented_near(
 /// The sites whose centres fall in the region-local `tile`: documented ones first, in the
 /// table's order, then the lattice's, in lattice order.
 pub fn sites_in(inputs: &SiteInputs, tile: SiteTile) -> Vec<Site> {
-    let basis = inputs.grid.spec.frame().basis();
-    let documented = documented_near(inputs, &basis, tile, DOCUMENTED_CLEARANCE_M);
-    let mut out: Vec<Site> = documented
-        .iter()
-        .filter_map(|&(i, c)| {
-            let c = c?;
-            let (x, z) = basis.dir_to_local(c)?;
-            tile.contains(x, z).then(|| documented_site(inputs, i, c))
-        })
-        .collect();
-    let placed: Vec<(DVec3, f64)> = documented
-        .iter()
-        .map(|&(i, c)| {
-            let centre = c.unwrap_or_else(|| geo_to_render(inputs.documented[i].centre));
-            (centre.0.normalize(), inputs.documented[i].radius_m())
-        })
-        .collect();
-    for cell in lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt()) {
-        if let Some(site) = decide_cell(inputs, &basis, &cell, &placed).site
-            && !crowded(inputs, &basis, &site, &placed)
-        {
-            out.push(site);
+    let mut scan = SiteScan::new(inputs, tile);
+    while !scan.step(inputs) {}
+    scan.into_sites()
+}
+
+/// [`sites_in`] a step at a time, for the web's time-boxed placement (M5 Task 18): each
+/// [`SiteScan::step`] decides one lattice cell of the tile, or one neighbouring cell a kept site
+/// may give way to. Each cell's decision is kept, so a neighbour shared by several sites is
+/// decided once.
+///
+/// **Crowding.** A lattice site stands down when a neighbouring lattice cell's site that it gives
+/// way to stands too close: their layouts' radii plus [`SITE_GAP_M`] apart or nearer. Each
+/// neighbour is decided as it would be on its own, crowding aside, so the answer depends only on
+/// the two cells and overlapping regions agree; a site that gives way to one that itself gives
+/// way still stands down, which only ever leaves a little more room.
+#[derive(Clone)]
+pub struct SiteScan {
+    basis: FrameBasis,
+    placed: Vec<(DVec3, f64)>,
+    cells: Vec<LatticeCell>,
+    next: usize,
+    /// The kept lattice site being tested against its neighbours.
+    checking: Option<CrowdCheck>,
+    decided: std::collections::HashMap<(u8, [i64; 2]), Decided>,
+    out: Vec<Site>,
+}
+
+/// A decided cell's site, and its layout's radius once read.
+type Decided = (Option<Site>, Option<f64>);
+
+/// A kept lattice site, its layout's radius, and the neighbouring cells within its reach left
+/// to test.
+#[derive(Clone)]
+struct CrowdCheck {
+    site: Site,
+    radius: f64,
+    neighbours: Vec<LatticeCell>,
+    next: usize,
+}
+
+impl SiteScan {
+    /// The scan of `tile`: its documented sites (placed now) and its lattice cells.
+    pub fn new(inputs: &SiteInputs, tile: SiteTile) -> SiteScan {
+        let basis = inputs.grid.spec.frame().basis();
+        let documented = documented_near(inputs, &basis, tile, DOCUMENTED_CLEARANCE_M);
+        let out: Vec<Site> = documented
+            .iter()
+            .filter_map(|&(i, c)| {
+                let c = c?;
+                let (x, z) = basis.dir_to_local(c)?;
+                tile.contains(x, z).then(|| documented_site(inputs, i, c))
+            })
+            .collect();
+        let placed: Vec<(DVec3, f64)> = documented
+            .iter()
+            .map(|&(i, c)| {
+                let centre = c.unwrap_or_else(|| geo_to_render(inputs.documented[i].centre));
+                (centre.0.normalize(), inputs.documented[i].radius_m())
+            })
+            .collect();
+        let cells = lattice_cells_salted(&basis, tile, SITE_CELL_M, site_salt()).collect();
+        SiteScan {
+            basis,
+            placed,
+            cells,
+            next: 0,
+            checking: None,
+            decided: Default::default(),
+            out,
         }
     }
-    out
+
+    /// Cell `cell`'s site, crowding aside ([`decide_cell`]), decided once.
+    fn site_of(&mut self, inputs: &SiteInputs, cell: &LatticeCell) -> Option<Site> {
+        let (basis, placed) = (&self.basis, &self.placed);
+        self.decided
+            .entry((cell.face, cell.ij))
+            .or_insert_with(|| (decide_cell(inputs, basis, cell, placed).site, None))
+            .0
+    }
+
+    /// The radius of cell `cell`'s site's layout, read once.
+    fn radius_of(&mut self, cell: &LatticeCell, site: &Site) -> f64 {
+        let entry = self
+            .decided
+            .get_mut(&(cell.face, cell.ij))
+            .expect("decided before its radius");
+        *entry
+            .1
+            .get_or_insert_with(|| layout_radius_m(&layout(site)))
+    }
+
+    /// One step; `true` once the scan is done ([`SiteScan::into_sites`]).
+    pub fn step(&mut self, inputs: &SiteInputs) -> bool {
+        if let Some(mut check) = self.checking.take() {
+            let Some(cell) = check.neighbours.get(check.next).copied() else {
+                // No neighbour it gives way to stands near enough: it stays.
+                self.out.push(check.site);
+                return false;
+            };
+            check.next += 1;
+            let here = check.site.centre.0;
+            if let Some(other) = self.site_of(inputs, &cell)
+                && gives_way(&check.site, &other)
+                && angle_m(here, other.centre.0)
+                    < check.radius + self.radius_of(&cell, &other) + SITE_GAP_M
+            {
+                // Crowded: it stands down.
+                return false;
+            }
+            self.checking = Some(check);
+            return false;
+        }
+        let Some(cell) = self.cells.get(self.next).copied() else {
+            return true;
+        };
+        self.next += 1;
+        let Some(site) = self.site_of(inputs, &cell) else {
+            return false;
+        };
+        // Only a lattice site with a place in the region can be crowded.
+        let (SiteOrigin::Lattice(own), Some((x, z))) =
+            (site.origin, self.basis.dir_to_local(site.centre))
+        else {
+            self.out.push(site);
+            return false;
+        };
+        let radius = self.radius_of(&cell, &site);
+        let reach = radius + MAX_LATTICE_RADIUS_M + SITE_GAP_M;
+        let around = SiteTile {
+            min_m: [x - reach, z - reach],
+            size_m: 2.0 * reach,
+        };
+        let here = site.centre.0;
+        let neighbours = lattice_cells_salted(&self.basis, around, SITE_CELL_M, site_salt())
+            .filter(|c| (c.face, c.ij) != (own.face, own.ij) && angle_m(here, c.dir.0) < reach)
+            .collect();
+        self.checking = Some(CrowdCheck {
+            site,
+            radius,
+            neighbours,
+            next: 0,
+        });
+        false
+    }
+
+    /// The sites found ([`sites_in`]'s, once [`SiteScan::step`] says the scan is done).
+    pub fn into_sites(self) -> Vec<Site> {
+        self.out
+    }
 }
 
 /// The setting of a lattice site of `tier` at `centre` ([`Setting`]), from the drawn ground
@@ -569,108 +694,138 @@ fn gives_way(a: &Site, b: &Site) -> bool {
     (a.tier, a.buildings, a.seed) < (b.tier, b.buildings, b.seed)
 }
 
-/// Whether lattice site `site` stands too close to a neighbouring lattice cell's site that it
-/// gives way to: their layouts' radii plus [`SITE_GAP_M`] apart or nearer. Each neighbour is
-/// decided as it would be on its own, crowding aside, so the answer depends only on the two
-/// cells and overlapping regions agree; a site that gives way to one that itself gives way still
-/// stands down, which only ever leaves a little more room.
-fn crowded(inputs: &SiteInputs, basis: &FrameBasis, site: &Site, placed: &[(DVec3, f64)]) -> bool {
-    let SiteOrigin::Lattice(own) = site.origin else {
-        return false;
-    };
-    let Some((x, z)) = basis.dir_to_local(site.centre) else {
-        return false;
-    };
-    let radius = layout_radius_m(&layout(site));
-    let reach = radius + MAX_LATTICE_RADIUS_M + SITE_GAP_M;
-    let around = SiteTile {
-        min_m: [x - reach, z - reach],
-        size_m: 2.0 * reach,
-    };
-    let here = site.centre.0;
-    lattice_cells_salted(basis, around, SITE_CELL_M, site_salt()).any(|cell| {
-        if (cell.face, cell.ij) == (own.face, own.ij) || angle_m(here, cell.dir.0) >= reach {
-            return false;
-        }
-        let Some(other) = decide_cell(inputs, basis, &cell, placed).site else {
-            return false;
-        };
-        gives_way(site, &other)
-            && angle_m(here, other.centre.0)
-                < radius + layout_radius_m(&layout(&other)) + SITE_GAP_M
-    })
-}
-
 /// `site`'s layout fitted to the region's drawn water: `None` when more than [`MAX_WET_SHARE`]
 /// of its buildings stand in water; otherwise the layout without the buildings touching water
 /// (centre or a corner), the path stretches crossing it (probed every [`PATH_PROBE_M`]) and the
 /// fields reaching it. Water is read as eligibility reads it, so overlapping regions agree to
 /// their interpolation.
 pub fn fit_to_water(inputs: &SiteInputs, site: &Site, layout: Layout) -> Option<Layout> {
-    let grid = inputs.grid;
-    let basis = grid.spec.frame().basis();
-    let local = RegionFrame {
-        center: site.centre,
+    let mut fit = WaterFit::new(site, layout);
+    loop {
+        if let Some(fitted) = fit.step(inputs, usize::MAX) {
+            return fitted;
+        }
     }
-    .basis();
-    let wet = |p: [f64; 2]| {
-        basis
-            .dir_to_local(local.local_to_dir(p[0], p[1]))
-            .is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
-    };
-    let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
-    let total = layout.buildings.len();
-    let buildings: Vec<_> = layout
-        .buildings
-        .into_iter()
-        .filter(|b| !wet_rect(&b.footprint))
-        .collect();
-    if total > 0 && (total - buildings.len()) as f64 > MAX_WET_SHARE * total as f64 {
-        return None;
+}
+
+/// [`fit_to_water`] a piece at a time, for the web's time-boxed placement (M5 Task 18): each
+/// [`WaterFit::step`] tests up to so many buildings, probes along a path, or fields.
+#[derive(Clone)]
+pub struct WaterFit {
+    local: FrameBasis,
+    total: usize,
+    buildings: std::vec::IntoIter<Building>,
+    kept: Vec<Building>,
+    wet: usize,
+    paths: std::vec::IntoIter<Path>,
+    /// The path being probed: its next segment and the dry run so far.
+    path: Option<(Path, usize, Vec<[f64; 2]>)>,
+    kept_paths: Vec<Path>,
+    fields: std::vec::IntoIter<super::FieldPatch>,
+    kept_fields: Vec<super::FieldPatch>,
+}
+
+impl WaterFit {
+    /// The fit of `site`'s `layout`.
+    pub fn new(site: &Site, layout: Layout) -> WaterFit {
+        WaterFit {
+            local: RegionFrame {
+                center: site.centre,
+            }
+            .basis(),
+            total: layout.buildings.len(),
+            buildings: layout.buildings.into_iter(),
+            kept: Vec::new(),
+            wet: 0,
+            paths: layout.paths.into_iter(),
+            path: None,
+            kept_paths: Vec::new(),
+            fields: layout.fields.into_iter(),
+            kept_fields: Vec::new(),
+        }
     }
-    let mut paths = Vec::new();
-    for p in layout.paths {
-        let mut run: Vec<[f64; 2]> = Vec::new();
-        for w in p.points.windows(2) {
-            let (a, b) = (w[0], w[1]);
-            let steps = ((b[0] - a[0]).hypot(b[1] - a[1]) / PATH_PROBE_M)
-                .ceil()
-                .max(1.0) as usize;
-            let dry = (0..=steps).all(|k| {
-                let t = k as f64 / steps as f64;
-                !wet([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
-            });
-            if dry {
-                if run.is_empty() {
-                    run.push(a);
+
+    /// Tests up to `n` buildings, or up to `n` probes along a path, or up to `n` fields: `Some` once done, holding
+    /// [`fit_to_water`]'s answer.
+    pub fn step(&mut self, inputs: &SiteInputs, n: usize) -> Option<Option<Layout>> {
+        let grid = inputs.grid;
+        let basis = grid.spec.frame().basis();
+        let local = &self.local;
+        let wet = |p: [f64; 2]| {
+            basis
+                .dir_to_local(local.local_to_dir(p[0], p[1]))
+                .is_some_and(|(x, z)| drawn_water(grid, x, z).is_some())
+        };
+        let wet_rect = |r: &super::OrientedRect| wet(r.centre) || r.corners().into_iter().any(wet);
+        let too_wet = |w: usize| self.total > 0 && w as f64 > MAX_WET_SHARE * self.total as f64;
+        if self.buildings.len() > 0 {
+            for b in self.buildings.by_ref().take(n) {
+                if wet_rect(&b.footprint) {
+                    self.wet += 1;
+                } else {
+                    self.kept.push(b);
                 }
-                run.push(b);
+            }
+            // Past the share it can only stay past it.
+            return too_wet(self.wet).then_some(None);
+        }
+        // A path's stretches, up to `n` probes' worth a step.
+        if self.path.is_none() {
+            self.path = self.paths.next().map(|p| (p, 0, Vec::new()));
+        }
+        if let Some((p, mut i, mut run)) = self.path.take() {
+            let mut probes = 0;
+            while i + 1 < p.points.len() && probes < n {
+                let (a, b) = (p.points[i], p.points[i + 1]);
+                i += 1;
+                let steps = ((b[0] - a[0]).hypot(b[1] - a[1]) / PATH_PROBE_M)
+                    .ceil()
+                    .max(1.0) as usize;
+                probes += steps + 1;
+                let dry = (0..=steps).all(|k| {
+                    let t = k as f64 / steps as f64;
+                    !wet([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+                });
+                if dry {
+                    if run.is_empty() {
+                        run.push(a);
+                    }
+                    run.push(b);
+                } else if run.len() >= 2 {
+                    self.kept_paths.push(Path {
+                        points: std::mem::take(&mut run),
+                        width_m: p.width_m,
+                    });
+                } else {
+                    run.clear();
+                }
+            }
+            if i + 1 < p.points.len() {
+                self.path = Some((p, i, run));
             } else if run.len() >= 2 {
-                paths.push(Path {
-                    points: std::mem::take(&mut run),
+                self.kept_paths.push(Path {
+                    points: run,
                     width_m: p.width_m,
                 });
-            } else {
-                run.clear();
+            }
+            return None;
+        }
+        if self.fields.len() > 0 {
+            for f in self.fields.by_ref().take(n) {
+                if !wet_rect(&f.area) {
+                    self.kept_fields.push(f);
+                }
+            }
+            if self.fields.len() > 0 {
+                return None;
             }
         }
-        if run.len() >= 2 {
-            paths.push(Path {
-                points: run,
-                width_m: p.width_m,
-            });
-        }
+        Some(Some(Layout {
+            buildings: std::mem::take(&mut self.kept),
+            paths: std::mem::take(&mut self.kept_paths),
+            fields: std::mem::take(&mut self.kept_fields),
+        }))
     }
-    let fields = layout
-        .fields
-        .into_iter()
-        .filter(|f| !wet_rect(&f.area))
-        .collect();
-    Some(Layout {
-        buildings,
-        paths,
-        fields,
-    })
 }
 
 /// The documented sites occupied at the age, in the region's inner field, that no eligible
