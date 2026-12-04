@@ -104,6 +104,9 @@
 //!   course (unknown anywhere: no term), and φ(s') = max(low(s'), B(s' ⊕ F)).
 //!   bed(x) = min(the bed above, min φ(s') over sub-points s' upstream of or at x, on every
 //!            branch, with m(x) ≥ m(s') − F); the window gathers F upstream.
+//!   Only the terms in some window of a sub-point that can shape the region's texels (within
+//!   fine_near_m of its square) are read; the rest stand at +∞, so far reaches of long segments
+//!   (hundreds of km between nodes on small lattices) read no fine ground.
 //!   The coarse plan's pass bed runs flat over lattice depressions a narrow valley cuts through,
 //!   and its floor misses valleys the fine ground holds: without this the water stood up to tens
 //!   of metres above both banks (the Ohio near Madison at 2,000 years ago, 40 m).
@@ -252,6 +255,14 @@ pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
         gather_reach_m(w, w, relax, subpoint_m) * LOCAL_SLACK + 0.5 * GATHER_SAMPLE_M + 1.0;
     let step = MAX_STEP_SPACINGS * lattice.mean_spacing_m();
     LOCAL_SLACK * (gather + 2.0 * step + FINE_FLOOR_WINDOW_M + 2.0 * SLOPE_HALF_M + relax)
+}
+
+/// How far beyond its region's square (m, local) a relaxed sub-point can lie and still shape
+/// one of its texels: the widest valley and its meanders, and the sub-segment it starts. Only
+/// the windows of such sub-points need fine floor terms ([`RiverBuilder::fit_floors`]).
+fn fine_near_m(subpoint_m: f64) -> f64 {
+    let w = width_m(f32::MAX);
+    LOCAL_SLACK * (gather_reach_m(w, w, 0.0, subpoint_m) + subpoint_m)
 }
 
 /// How far beyond its region's square the end of a river segment the region refines (or
@@ -953,11 +964,18 @@ pub struct RiverBuilder<'a> {
     /// where it does not, no segment searches its corridor (module docs, Unresolved floor).
     search_corridor: bool,
     /// The least half-width (m) across which the fine ground is read beside a channel, once
-    /// the builder lowers its beds onto the fine ground ([`with_fine_banks`](Self::with_fine_banks)).
+    /// the builder lowers its beds onto the fine ground ([`new_fine`](Self::new_fine)).
     fine_bank_m: Option<f64>,
     /// How far upstream a bed's terms reach: [`INCISION_WINDOW_M`], or with the fine floor
     /// [`FINE_FLOOR_WINDOW_M`].
     window_m: f64,
+    /// The half side (m, local) of the square around the region whose sub-points can shape
+    /// its texels ([`fine_near_m`]): only their windows need fine floor terms.
+    fine_near_m: f64,
+    /// Per segment, the `m` of the first sub-point at or below its head, on its way down, that
+    /// lies within [`fine_near_m`](Self::fine_near_m) (−∞ where none does); filled when the
+    /// fine floor starts ([`mark_fine_needs`](Self::mark_fine_needs)).
+    near_head_m: Vec<f64>,
     segs: Vec<Seg>,
     /// Lattice nodes to relax, ascending, with their relaxed directions once done.
     relaxed: Vec<(u32, DVec3)>,
@@ -1206,6 +1224,8 @@ impl<'a> RiverBuilder<'a> {
             path,
             fine_bank_m,
             window_m,
+            fine_near_m: half_size_m + fine_near_m(subpoint_m),
+            near_head_m: Vec::new(),
             basis,
             subpoint_m,
             corridor,
@@ -1296,6 +1316,7 @@ impl<'a> RiverBuilder<'a> {
                 Phase::Bends(s) => {
                     if s == self.segs.len() {
                         self.phase = if self.fine_bank_m.is_some() {
+                            self.mark_fine_needs();
                             Phase::Fine(0)
                         } else {
                             Phase::Points(0, 0)
@@ -1538,17 +1559,61 @@ impl<'a> RiverBuilder<'a> {
         seg.k_max
     }
 
+    /// Whether segment `s`'s point `k` lies where its sub-point can shape the region's texels:
+    /// within [`fine_near_m`](Self::fine_near_m) of its centre, in local metres.
+    fn near_region(&self, s: usize, k: usize) -> bool {
+        let near = self.fine_near_m;
+        self.basis
+            .dir_to_local(RenderDir(self.segs[s].points[k]))
+            .is_some_and(|(x, z)| x.abs() <= near && z.abs() <= near)
+    }
+
+    /// Fills [`near_head_m`](Self::near_head_m): downstream segments first (a smaller `m` at
+    /// their ends), so each segment's own value can fall back on its down segment's.
+    fn mark_fine_needs(&mut self) {
+        let mut order: Vec<usize> = (0..self.segs.len()).collect();
+        order.sort_by(|&a, &b| self.segs[a].m_down.total_cmp(&self.segs[b].m_down));
+        self.near_head_m = vec![f64::NEG_INFINITY; self.segs.len()];
+        for s in order {
+            let seg = &self.segs[s];
+            let below = seg
+                .down_seg
+                .map_or(f64::NEG_INFINITY, |d| self.near_head_m[d]);
+            let first = (0..=seg.last_k()).find(|&k| self.near_region(s, k as usize));
+            self.near_head_m[s] = first.map_or(below, |k| seg.m_at(k));
+        }
+    }
+
     /// Segment `s`'s fine floor terms (module docs, Fine floor): at each point, the lowest of
     /// the fine ground at the point and to either side across its course, as wide as the
     /// channel and its meanders could stray, held up by the pass bed [`FINE_FLOOR_WINDOW_M`]
-    /// downstream. A point whose fine ground is unknown has none (+∞). One unit per point.
+    /// downstream. A point whose fine ground is unknown has none (+∞), and so does one in no
+    /// window of a sub-point near the region (module docs, Fine floor), unread. One unit per
+    /// point read, at least one.
     fn fit_floors(&mut self, s: usize, fine_at: &mut impl FnMut(RenderDir) -> Option<f64>) -> u32 {
         let min_bank = self.fine_bank_m.unwrap_or(0.0);
+        let last = self.segs[s].last_k() as usize;
+        // The `m` of the first near sub-point at or below each point, on its way down.
+        let mut next = self.segs[s]
+            .down_seg
+            .map_or(f64::NEG_INFINITY, |d| self.near_head_m[d]);
+        let mut needed = vec![false; last + 1];
+        for k in (0..=last).rev() {
+            if self.near_region(s, k) {
+                next = self.segs[s].m_at(k as u32);
+            }
+            needed[k] = self.segs[s].m_at(k as u32) - FINE_FLOOR_WINDOW_M <= next;
+        }
         let seg = &self.segs[s];
-        let last = seg.last_k() as usize;
         let k_max = seg.k_max as usize;
         let mut lowered = Vec::with_capacity(last + 1);
+        let mut reads = 0;
         for k in 0..=last {
+            if !needed[k] {
+                lowered.push(f64::INFINITY);
+                continue;
+            }
+            reads += 1;
             let p = seg.points[k];
             let t = seg.points[(k + 1).min(k_max)] - seg.points[k.saturating_sub(1)];
             let across = p.cross(t).normalize_or_zero();
@@ -1579,7 +1644,7 @@ impl<'a> RiverBuilder<'a> {
             lowered.push(term);
         }
         self.segs[s].fine_tau = lowered;
-        (last + 1) as u32
+        reads.max(1)
     }
 
     /// The smallest term over the sub-points in the window of the point at `m_x` on segment
@@ -1587,12 +1652,18 @@ impl<'a> RiverBuilder<'a> {
     /// [`FINE_FLOOR_WINDOW_M`].
     fn window_into(&self, s: usize, m_x: f64, fine: bool, best: &mut f64) {
         let seg = &self.segs[s];
+        // Without the fine terms only τ counts, within its own (shorter) window.
+        let window_m = if fine {
+            self.window_m
+        } else {
+            INCISION_WINDOW_M
+        };
         for k in (0..=seg.last_k()).rev() {
             let m = seg.m_at(k);
             if m < m_x {
                 continue;
             }
-            if m - self.window_m > m_x {
+            if m - window_m > m_x {
                 return;
             }
             if m - INCISION_WINDOW_M <= m_x {
@@ -3070,13 +3141,13 @@ mod tests {
     }
 
     /// Water-fit Task 4: a pass bed that runs flat 40 m over its valley floor (a lattice
-    /// depression the coarse plan filled), falling away 75–100 km downstream of the region's
-    /// last sub-points. The coarse window (60 km) cannot see the fall, so the coarse rule leaves
-    /// the river standing on its pass bed above both banks; the fine floor's window (120 km)
-    /// lowers it into the valley.
+    /// depression the coarse plan filled), falling away 85–110 km downstream of the region's
+    /// square. The coarse window (60 km) cannot see the fall, so the coarse rule leaves the
+    /// river standing on its pass bed above both banks in the square's last 20 km; the fine
+    /// floor's window (120 km) lowers it into the valley.
     #[test]
     fn a_flat_pass_bed_over_a_lower_valley_is_lowered_onto_it() {
-        let drop = col_along(427);
+        let drop = col_along(423);
         let bed = move |a: f64| {
             if a <= drop {
                 2000.0
@@ -3086,7 +3157,16 @@ mod tests {
         };
         let hydro = river_hydro(LAT, &[main_chain(|_| 300.0, bed)], vec![]);
         let floor = |d: RenderDir| 1960.0 + 0.02 * north_m(d.0).abs();
-        let near = |sp: &SubPoint| (drop - 110_000.0..=drop - 65_000.0).contains(&along_m(sp.dir));
+        // In the region's square (the sub-points it draws), 65–110 km above the fall.
+        let basis = RegionFrame { center: centre() }.basis();
+        let inside = |sp: &SubPoint| {
+            basis
+                .dir_to_local(RenderDir(sp.dir))
+                .is_some_and(|(x, z)| x.abs() <= HALF && z.abs() <= HALF)
+        };
+        let near = |sp: &SubPoint| {
+            inside(sp) && (drop - 110_000.0..=drop - 65_000.0).contains(&along_m(sp.dir))
+        };
         let coarse = built(&hydro, &floor).finish();
         let floating = coarse
             .subpoints()
