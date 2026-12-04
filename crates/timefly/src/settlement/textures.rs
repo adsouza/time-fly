@@ -1,8 +1,9 @@
 //! Generated kit textures (M5 plan D7, owner ruling O16): every settlement material's tiling
 //! texture is made in code from its parameters, with no image files.
 //!
-//! - **Surfaces** ([`Surface`]): baked brick in 1:2:4 proportions laid in English bond, mud
-//!   plaster with cracks, whitewash, bundled reed, thatch, timber planks, coursed stone and hide.
+//! - **Surfaces** ([`Surface`]): weathered baked brick in 1:2:4 proportions laid in English
+//!   bond in mud mortar, mud plaster with cracks, whitewash, bundled reed, thatch, timber
+//!   planks, coursed stone and hide.
 //! - **Layers.** Each surface is a colour layer (`Rgba8UnormSrgb`) and a normal-and-roughness
 //!   layer (`Rgba8Unorm`: the tangent-space normal's x and y in red and green, z in blue, the
 //!   roughness in alpha) of [`KIT_TEXTURE_PX`]², with a full mip chain, packed into two texture
@@ -98,7 +99,7 @@ impl Surface {
     /// draw it with, so the switch at the full-mesh range keeps the colour.
     pub fn palette(self) -> [u8; 3] {
         match self {
-            Surface::BakedBrick => [166, 98, 70],
+            Surface::BakedBrick => [150, 102, 78],
             Surface::MudPlaster => [176, 148, 112],
             Surface::Whitewash => [224, 219, 204],
             Surface::Reed => [172, 154, 100],
@@ -139,32 +140,51 @@ fn brick_cell(along: f32, pitch: f32, offset: f32, courses: f32) -> (f32, u32) {
     (within.min(pitch - within), index as u32)
 }
 
-/// Baked brick in English bond: header courses (two units a brick) between stretcher courses
-/// (four), the stretchers' joints falling over the headers' middles, with lime-mud joints.
+/// Baked brick in English bond, as the Harappan walls stand: header courses (two units a brick)
+/// between stretcher courses (four), the stretchers' joints falling near the headers' middles
+/// but laid by hand, each course shifted a little and wavering, in mud mortar, darker than the
+/// brick and worn back from its face. The bricks range from underfired buff through red to
+/// overfired purple-brown, their arrises worn round and chipped, the faces dusted with silt.
 fn baked_brick(u: f32, v: f32) -> Texel {
     let n = BRICK_COURSES as f32;
-    let (x, y) = (u * n, v * n);
+    // The courses waver by up to a twentieth of a course along the wall.
+    let y = v * n + 0.05 * (2.0 * periodic_noise(u, v, 6, 1, 14) - 1.0);
+    let x = u * n;
     let fy = y - y.floor();
     let course = y.floor().rem_euclid(n);
     let header = (course as u32).is_multiple_of(2);
-    let (pitch, offset) = if header { (2.0, 0.0) } else { (4.0, 1.0) };
+    let lay = 0.35 * (2.0 * unit(hash3(course as u32, 0, 17)) - 1.0);
+    let (pitch, offset) = if header { (2.0, lay) } else { (4.0, 1.0 + lay) };
     let (dx, index) = brick_cell(x, pitch, offset, n);
-    let edge = dx.min(fy.min(1.0 - fy));
+    // Worn, chipped arrises: the edge distance eaten by fine noise.
+    let chip = 0.035 * fbm(u, v, 64, 64, 2, 15);
+    let edge = dx.min(fy.min(1.0 - fy)) - chip;
     let brick = smooth(((edge - BRICK_JOINT * 0.35) / (BRICK_JOINT * 0.3)).clamp(0.0, 1.0));
     let id = hash3(index, course as u32, 11);
-    let fire = 0.82 + 0.3 * unit(id);
-    let grain = 0.9 + 0.2 * fbm(u, v, 32, 32, 3, 12);
-    let worn = 0.85 + 0.15 * smooth(((edge / 0.25).min(1.0)).clamp(0.0, 1.0));
-    let red = fire * grain * worn;
-    // Darker headers, burnt harder at the kiln's heart, now and then.
-    let burnt = if header && unit(id >> 3) < 0.25 {
-        0.8
+    // The firing: 0 underfired buff, 1 overfired; most bricks a middling red.
+    let fire = unit(id);
+    let tone = 0.82 + 0.26 * unit(hash3(id, 5, 18));
+    let hue = if fire < 0.16 {
+        // Buff: yellower, lighter.
+        [1.08, 1.09, 1.05]
+    } else if fire > 0.95 {
+        // Overfired: darker, purple-brown.
+        [0.84, 0.74, 0.74]
     } else {
-        1.0
+        [1.0, 0.95, 0.92]
     };
-    let brick_shade = [red * burnt, red * burnt * 0.97, red * burnt * 0.95];
-    let mortar = 0.95 + 0.1 * fbm(u, v, 64, 64, 2, 13);
-    let mortar_shade = [1.05 * mortar, 1.55 * mortar, 1.9 * mortar];
+    let grain = 0.88 + 0.24 * fbm(u, v, 32, 32, 3, 12);
+    let worn = 0.86 + 0.14 * smooth((edge / 0.25).clamp(0.0, 1.0));
+    // Silt dusting the faces, lighter and yellower, in drifts.
+    let dust = smooth(((fbm(u, v, 4, 4, 3, 16) - 0.45) / 0.35).clamp(0.0, 1.0)) * 0.35;
+    let red = tone * grain * worn;
+    let brick_shade = [0, 1, 2].map(|k| {
+        let b = red * hue[k];
+        b + (b.max(0.9) * [1.12, 1.08, 0.98][k] - b) * dust
+    });
+    // Mud mortar, set back and in shadow: a dull grey-brown below the brick's tone.
+    let mortar = 0.62 + 0.14 * fbm(u, v, 64, 64, 2, 13);
+    let mortar_shade = [0.86 * mortar, 0.9 * mortar, 0.92 * mortar];
     let mix = |a: f32, b: f32| b + (a - b) * brick;
     Texel {
         shade: [
@@ -172,8 +192,8 @@ fn baked_brick(u: f32, v: f32) -> Texel {
             mix(brick_shade[1], mortar_shade[1]),
             mix(brick_shade[2], mortar_shade[2]),
         ],
-        height: 0.25 + 0.65 * brick + 0.1 * grain,
-        rough: 0.95 - 0.12 * brick,
+        height: 0.1 + 0.8 * brick + 0.1 * grain,
+        rough: 0.97 - 0.1 * brick,
     }
 }
 

@@ -775,9 +775,10 @@ fn documented_tier_follows_area() {
     assert!(site_named("x", 0.0, 0.0, 50.0, &[(1.0, 0.0)]).city());
 }
 
-/// A chosen city is the kit's standard house, repeated.
+/// A chosen city takes the Harappan plan: a citadel mound in the west with its great buildings
+/// on it, and a lower town of houses of many sizes and both forms, every building counted.
 #[test]
-fn cities_are_identical_placeholder_buildings() {
+fn cities_are_laid_out_on_the_harappan_plan() {
     let g = plain();
     let lu = farmed(0.5);
     let docs = [site_named("Big", 27.3, 68.1, 120.0, &[(2600.0, 1900.0)])];
@@ -786,25 +787,198 @@ fn cities_are_identical_placeholder_buildings() {
     assert!(city.city && city.tier == Tier::Town);
     let l = layout(&city);
     assert_eq!(l.buildings.len(), 3_600);
-    let first = l.buildings[0];
-    assert_eq!(first.form, FORM_COURTYARD_HOUSE);
-    for b in &l.buildings {
-        assert_eq!(
-            (
-                b.footprint.half,
-                b.footprint.yaw,
-                b.height_m,
-                b.form,
-                b.material
-            ),
-            (
-                first.footprint.half,
-                first.footprint.yaw,
-                first.height_m,
-                first.form,
-                first.material
-            )
-        );
+    let mounds: Vec<_> = l
+        .buildings
+        .iter()
+        .filter(|b| b.form == layout::FORM_MOUND)
+        .collect();
+    assert_eq!(mounds.len(), 1);
+    let mound = mounds[0];
+    assert!((mound.height_m - city::MOUND_HEIGHT_M).abs() < 1e-6);
+    let on: Vec<_> = l
+        .buildings
+        .iter()
+        .filter(|b| city::stands_on(mound, b))
+        .collect();
+    // The four halls and houses along the citadel's street, all inside its edge.
+    assert!(on.len() >= 10, "{}", on.len());
+    for b in &on {
+        for [x, z] in b.footprint.corners() {
+            let [u, v] = mound.footprint.to_local(x, z);
+            assert!(
+                u.abs() <= mound.footprint.half[0] - city::MOUND_EDGE_M + 1e-6
+                    && v.abs() <= mound.footprint.half[1] - city::MOUND_EDGE_M + 1e-6,
+                "{b:?}"
+            );
+        }
+    }
+    // The citadel lies west of the lower town.
+    let town: Vec<_> = l
+        .buildings
+        .iter()
+        .filter(|b| b.form != layout::FORM_MOUND && !city::stands_on(mound, b))
+        .collect();
+    let mean_x = town.iter().map(|b| b.footprint.centre[0]).sum::<f64>() / town.len() as f64;
+    assert!(mound.footprint.centre[0] < mean_x - 200.0);
+    // Houses of many sizes, both forms, one storey and two.
+    let areas: Vec<f64> = town
+        .iter()
+        .map(|b| 4.0 * b.footprint.half[0] * b.footprint.half[1])
+        .collect();
+    let (lo, hi) = areas
+        .iter()
+        .fold((f64::MAX, 0.0f64), |(lo, hi), &a| (lo.min(a), hi.max(a)));
+    assert!(lo < 80.0 && hi > 400.0, "{lo} {hi}");
+    let mut distinct: Vec<i64> = areas.iter().map(|a| (a / 10.0) as i64).collect();
+    distinct.sort_unstable();
+    distinct.dedup();
+    assert!(distinct.len() > 30, "{}", distinct.len());
+    let courtyards = town
+        .iter()
+        .filter(|b| b.form == FORM_COURTYARD_HOUSE)
+        .count();
+    let blocks = town.iter().filter(|b| b.form == layout::FORM_HOUSE).count();
+    assert!(
+        courtyards > town.len() / 10 && blocks > town.len() / 10,
+        "{courtyards} {blocks}"
+    );
+    assert!(town.iter().any(|b| b.height_m < 5.0) && town.iter().any(|b| b.height_m > 6.0));
+}
+
+/// A city's footprints never overlap, but for the buildings on the mound; every building
+/// touches a path, the paths form one network, and the plan stays within the shell's reach
+/// (`SITE_REACH_M`, 2 km) at the largest city in the table (Rakhigarhi, 350 ha).
+#[test]
+fn a_citys_footprints_and_paths_hold_together() {
+    for (seed, n) in [(5u32, 600u32), (7, 1_932), (11, 10_500)] {
+        let site = Site {
+            city: true,
+            ..a_site(Tier::Town, seed, n, true)
+        };
+        let l = layout(&site);
+        assert_eq!(l.buildings.len(), n as usize);
+        let mound = *l
+            .buildings
+            .iter()
+            .find(|b| b.form == layout::FORM_MOUND)
+            .expect("mound");
+        // Footprints by grid cell, so the pairs checked are only near ones.
+        let cell = 60.0;
+        let mut cells: std::collections::HashMap<(i64, i64), Vec<usize>> = Default::default();
+        for (k, b) in l.buildings.iter().enumerate() {
+            if b.form == layout::FORM_MOUND {
+                continue;
+            }
+            let [x, z] = b.footprint.centre;
+            cells
+                .entry(((x / cell).floor() as i64, (z / cell).floor() as i64))
+                .or_default()
+                .push(k);
+        }
+        for (&(cx, cz), ks) in &cells {
+            for &a in ks {
+                for dx in -1..=1 {
+                    for dz in -1..=1 {
+                        for &b in cells.get(&(cx + dx, cz + dz)).into_iter().flatten() {
+                            if b > a {
+                                let (fa, fb) =
+                                    (&l.buildings[a].footprint, &l.buildings[b].footprint);
+                                assert!(!overlap(fa, fb, 1e-6), "{fa:?} {fb:?}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for b in &l.buildings {
+            if b.form != layout::FORM_MOUND && !city::stands_on(&mound, b) {
+                assert!(!overlap(&mound.footprint, &b.footprint, 1e-6), "{b:?}");
+            }
+        }
+        // Every building touches a path (by grid cell of path points too).
+        let mut points: std::collections::HashMap<(i64, i64), Vec<[f64; 2]>> = Default::default();
+        for p in &l.paths {
+            for w in p.points.windows(2) {
+                let len = (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]);
+                let steps = (len / 0.5).ceil().max(1.0) as usize;
+                for k in 0..=steps {
+                    let t = k as f64 / steps as f64;
+                    let q = [
+                        w[0][0] + (w[1][0] - w[0][0]) * t,
+                        w[0][1] + (w[1][1] - w[0][1]) * t,
+                    ];
+                    points
+                        .entry(((q[0] / cell).floor() as i64, (q[1] / cell).floor() as i64))
+                        .or_default()
+                        .push(q);
+                }
+            }
+        }
+        for b in &l.buildings {
+            let [x, z] = b.footprint.centre;
+            let (cx, cz) = ((x / cell).floor() as i64, (z / cell).floor() as i64);
+            let reach = (b.footprint.half[0].hypot(b.footprint.half[1]) / cell).ceil() as i64 + 1;
+            let touches = (-reach..=reach).any(|dx| {
+                (-reach..=reach).any(|dz| {
+                    points
+                        .get(&(cx + dx, cz + dz))
+                        .into_iter()
+                        .flatten()
+                        .any(|&q| rect_distance(&b.footprint, q) <= 0.5)
+                })
+            });
+            assert!(touches, "{b:?} reaches no path");
+        }
+        // One network: union the paths whose segments touch (near ones by cell).
+        let mut parent: Vec<usize> = (0..l.paths.len()).collect();
+        fn find(p: &mut [usize], k: usize) -> usize {
+            let mut r = k;
+            while p[r] != r {
+                r = p[r];
+            }
+            p[k] = r;
+            r
+        }
+        let mut by_cell: std::collections::HashMap<(i64, i64), Vec<usize>> = Default::default();
+        for (k, p) in l.paths.iter().enumerate() {
+            let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+            for q in &p.points {
+                lo = [lo[0].min(q[0]), lo[1].min(q[1])];
+                hi = [hi[0].max(q[0]), hi[1].max(q[1])];
+            }
+            for cx in (lo[0] / cell).floor() as i64..=(hi[0] / cell).floor() as i64 {
+                for cz in (lo[1] / cell).floor() as i64..=(hi[1] / cell).floor() as i64 {
+                    by_cell.entry((cx, cz)).or_default().push(k);
+                }
+            }
+        }
+        for ks in by_cell.values() {
+            for (i, &a) in ks.iter().enumerate() {
+                for &b in &ks[i + 1..] {
+                    if find(&mut parent, a) != find(&mut parent, b)
+                        && segments_touch(&l.paths[a], &l.paths[b])
+                    {
+                        let (ra, rb) = (find(&mut parent, a), find(&mut parent, b));
+                        parent[ra] = rb;
+                    }
+                }
+            }
+        }
+        let root = find(&mut parent, 0);
+        let apart = (0..l.paths.len())
+            .filter(|&k| find(&mut parent, k) != root)
+            .count();
+        assert_eq!(apart, 0, "{apart} of {} paths apart", l.paths.len());
+        let reach = layout_radius_m(&l);
+        assert!(reach < 2_000.0, "{n}: {reach}");
+    }
+}
+
+/// Every chosen city in the shipped table is Harappan, the plan [`city`] draws.
+#[test]
+fn every_shipped_city_is_harappan() {
+    for s in shipped_sites().iter().filter(|s| s.city()) {
+        assert_eq!(s.culture, "Harappan", "{}", s.name);
     }
 }
 
@@ -1164,20 +1338,15 @@ fn grid_layouts_follow_their_plots_and_streets() {
     }
 }
 
-/// Cities are the standard house: half the fill range, halfway up the heights.
+/// A small "city" below the plan's least building count takes the town grid, its houses
+/// varied like any town's.
 #[test]
-fn a_city_house_is_the_middle_of_its_ranges() {
+fn a_small_city_takes_the_town_grid() {
     let l = layout(&a_site(Tier::Town, 3, 50, true));
-    let b = l.buildings[0];
-    assert!(
-        (b.footprint.half[0] - 18.0 * 0.725 / 2.0).abs() < 1e-12,
-        "{b:?}"
-    );
-    assert!(
-        (b.footprint.half[1] - 18.0 * 0.725 / 2.0).abs() < 1e-12,
-        "{b:?}"
-    );
-    assert!((b.height_m - 5.5).abs() < 1e-6, "{b:?}");
+    assert_eq!(l.buildings.len(), 50);
+    assert!(l.buildings.iter().all(|b| b.form != layout::FORM_MOUND));
+    let first = l.buildings[0].footprint.half;
+    assert!(l.buildings.iter().any(|b| b.footprint.half != first));
 }
 
 /// A ring camp: shelters evenly round a ring of `6 + 2.5 n` metres, each turned to face along

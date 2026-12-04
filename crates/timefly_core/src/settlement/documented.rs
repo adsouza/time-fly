@@ -38,8 +38,8 @@ impl DocumentedSite {
         }
     }
 
-    /// Whether it is a chosen city (M6, O11), drawn until then as identical placeholder
-    /// buildings.
+    /// Whether it is a chosen city (M6, O11): laid out on the Harappan cities' plan
+    /// ([`super::city`]) until then.
     pub fn city(&self) -> bool {
         self.area_ha >= CITY_HA
     }

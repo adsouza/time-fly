@@ -25,13 +25,16 @@
 //! - **Stepped platform** ([`FORM_STEPPED`]): [`STEPS`] solid tiers, each smaller than the
 //!   one below, flat terraces between and a flat top: the ziggurats and temple platforms of
 //!   the tell towns, the Mesoamerican and Andean pyramids, the platform mounds. Blank walls.
+//! - **Mound** ([`FORM_MOUND`]): a Harappan citadel's mound, flat-topped, its blank brick
+//!   revetment battered in by [`MOUND_BATTER`] of each side; the shell seats the buildings on
+//!   it on its top.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
 use timefly_core::settlement::layout::{
-    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED,
+    FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_SHELTER, FORM_STEPPED,
 };
 use timefly_core::settlement::{Building, FormId};
 
@@ -62,7 +65,13 @@ pub enum Part {
 }
 
 /// The forms with meshes, in mesh order ([`form_index`]).
-pub const FORMS: [FormId; 4] = [FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED];
+pub const FORMS: [FormId; 5] = [
+    FORM_COURTYARD_HOUSE,
+    FORM_HOUSE,
+    FORM_SHELTER,
+    FORM_STEPPED,
+    FORM_MOUND,
+];
 
 /// The most triangles a form's mesh may have.
 pub const MAX_FORM_TRIANGLES: usize = 160;
@@ -78,6 +87,10 @@ const SHELTER_EAVES: f32 = 0.5;
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
 const STEP_INSET: f32 = 0.09;
+/// How far a mound's top steps in from its foot on every side (share of the side): about 4 m
+/// and 8 m on Mohenjo-daro's 200 m by 400 m citadel, inside the edge its buildings keep
+/// (`timefly_core::settlement::city::MOUND_EDGE_M`).
+pub const MOUND_BATTER: f32 = 0.02;
 
 /// The index in [`FORMS`] of `form`, or the house for an unknown form.
 pub fn form_index(form: FormId) -> usize {
@@ -508,9 +521,47 @@ fn stepped() -> Mesh {
     b.mesh()
 }
 
+/// The citadel mound: a frustum, its walls battered in by [`MOUND_BATTER`], a flat top.
+fn mound() -> Mesh {
+    let mut b = Builder::default();
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    let (o, t) = (0.5, 0.5 - MOUND_BATTER);
+    b.polygon(
+        &[v(o, 0.0, o), v(o, 0.0, -o), v(t, 1.0, -t), v(t, 1.0, t)],
+        Part::Wall,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, -o), v(-o, 0.0, o), v(-t, 1.0, t), v(-t, 1.0, -t)],
+        Part::Wall,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, o), v(o, 0.0, o), v(t, 1.0, t), v(-t, 1.0, t)],
+        Part::Wall,
+        false,
+    );
+    b.polygon(
+        &[v(o, 0.0, -o), v(-o, 0.0, -o), v(-t, 1.0, -t), v(t, 1.0, -t)],
+        Part::Wall,
+        false,
+    );
+    b.polygon(
+        &[v(-t, 1.0, -t), v(-t, 1.0, t), v(t, 1.0, t), v(t, 1.0, -t)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, -o), v(o, 0.0, -o), v(o, 0.0, o), v(-o, 0.0, o)],
+        Part::Wall,
+        false,
+    );
+    b.mesh()
+}
+
 /// Every form's mesh, in [`FORMS`] order.
 pub fn form_meshes() -> Vec<Mesh> {
-    vec![courtyard_house(), house(), shelter(), stepped()]
+    vec![courtyard_house(), house(), shelter(), stepped(), mound()]
 }
 
 /// The block and far tiers' box: the unit footprint up to 1, every face the roof part, flagged
@@ -653,7 +704,8 @@ mod tests {
             let mut checked = 0;
             for t in triangles(&mesh) {
                 let normal = n[t[0]];
-                if normal.abs().max_element() < 0.999 {
+                // Axis-aligned faces only (a mound's battered walls lean a little).
+                if normal.abs().max_element() < 1.0 - 1e-6 {
                     continue;
                 }
                 let s = face_uv_scale(normal, scale);
@@ -739,6 +791,7 @@ mod tests {
         );
         assert_eq!(form_index(FORM_SHELTER), 2);
         assert_eq!(form_index(FORM_STEPPED), 3);
+        assert_eq!(form_index(FORM_MOUND), 4);
         assert_eq!(form_index(FormId(99)), 1);
     }
 }

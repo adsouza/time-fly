@@ -543,3 +543,38 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
         );
     }
 }
+
+/// Mohenjo-daro's buildings on its citadel stand on the mound's top, the rest on the plain.
+#[test]
+fn a_citys_citadel_buildings_stand_on_its_mound() {
+    use super::tiles::{BUILDING_EMBED_M, SettlementSource, place_settlement_tile};
+    use timefly_core::settlement::city::{MOUND_HEIGHT_M, stands_on};
+    use timefly_core::settlement::layout::FORM_MOUND;
+
+    let source = SettlementSource::of(plain(), LodSettings::region(), Default::default());
+    let tile = needed_settlement_tiles(DVec2::ZERO, 2_000.0)
+        .into_iter()
+        .map(|(key, _)| place_settlement_tile(&source, key))
+        .find(|t| t.buildings.iter().any(|b| b.building.form == FORM_MOUND))
+        .expect("Mohenjo-daro's mound");
+    let mound = *tile
+        .buildings
+        .iter()
+        .find(|b| b.building.form == FORM_MOUND)
+        .unwrap();
+    // The plain's drawn ground is within a metre of its 60 m (the LOD's interpolation).
+    let plain_m = 60.0 - BUILDING_EMBED_M;
+    assert!((mound.ground_m - plain_m).abs() < 1.0, "{}", mound.ground_m);
+    let top = mound.ground_m + MOUND_HEIGHT_M;
+    let mut on = 0;
+    for b in &tile.buildings {
+        if stands_on(&mound.building, &b.building) {
+            on += 1;
+            assert!((b.ground_m - top).abs() < 1e-3, "{b:?}");
+            assert!(b.platform_base_m.is_none());
+        } else {
+            assert!((b.ground_m - plain_m).abs() < 1.0, "{b:?}");
+        }
+    }
+    assert!(on >= 10, "{on}");
+}

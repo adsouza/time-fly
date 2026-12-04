@@ -17,8 +17,9 @@
 // normal (its tangent along the face's first axis, its bitangent along the second) and sets the
 // roughness. Wall faces then paint their openings (`Openings` in settlement/meshes.rs, COLOR.b ×
 // 255; COLOR.a the face's half width in the unit form): a doorway under a timber lintel and a few
-// small high windows screened by a lattice, as dark recesses in metres on the face, placed by the
-// building's seed. The block tier's box (COLOR.g = 1) draws the entry's mean colour instead
+// small high windows behind a timber-framed diagonal lattice screen, in metres on the face,
+// placed by the building's seed; walls also weather (`weathering`): a tone that wanders over a
+// few metres and a darker foot. The block tier's box (COLOR.g = 1) draws the entry's mean colour instead
 // (look.means), so the switch at the full-mesh range keeps the colour. Then Bevy's PBR lighting,
 // the shade floored as the terrain floors it (look.params.y), and fog. The full and block tiers
 // crossfade by Bevy's visibility-range dither (VISIBILITY_RANGE_DITHER), applied first.
@@ -90,6 +91,15 @@ const TWO_STOREYS_M: f32 = 5.5;
 const GROUND_WINDOW_SILL: f32 = 1.2;
 const RECESS: vec3<f32> = vec3<f32>(0.045, 0.035, 0.03);
 const TIMBER: vec3<f32> = vec3<f32>(0.30, 0.20, 0.12);
+// A window's timber frame, and its lattice: the bars' spacing along each diagonal and their
+// share of it (m).
+const WINDOW_FRAME: f32 = 0.05;
+const LATTICE_PITCH: f32 = 0.12;
+const LATTICE_BAR: f32 = 0.45;
+// Weathering on walls: the tone wanders by up to this share over a few metres, and the foot of
+// a wall, up to this height (m), is darkened and dulled by splashed mud and damp.
+const WEATHER_TONE: f32 = 0.12;
+const WEATHER_FOOT_M: f32 = 0.8;
 
 // Whether `p` (metres on a wall face: across from its centre, up from the ground) is in an
 // opening (x = 1) or on timber, a lintel or a lattice bar (y = 1), for a face of openings `code`
@@ -142,12 +152,15 @@ fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f
     if unit(seed ^ (u32(k) * 0x85ebca6bu) ^ (code * 0xc2b2ae35u) ^ (u32(y0 * 8.0) * 0x27d4eb2fu)) >= chance {
         return vec2<f32>(0.0);
     }
-    // The lattice: four panes across, three up.
-    let q = vec2<f32>(
-        (p.x - centre) / WINDOW_WIDTH + 0.5,
-        (p.y - y0) / WINDOW_HEIGHT,
-    );
-    let bar = fract(q.x * 4.0) < 0.2 || fract(q.y * 3.0) < 0.2;
+    // The screen: a timber frame round a lattice of diagonal bars, thick, with small lozenge
+    // holes between (the Harappan screens of terracotta and alabaster, Mackay 1938).
+    let q = vec2<f32>(p.x - centre, p.y - y0);
+    let frame = abs(q.x) > 0.5 * WINDOW_WIDTH - WINDOW_FRAME
+        || q.y < WINDOW_FRAME
+        || q.y > WINDOW_HEIGHT - WINDOW_FRAME;
+    let a = fract((q.x + q.y) / LATTICE_PITCH);
+    let b = fract((q.x - q.y) / LATTICE_PITCH);
+    let bar = frame || a < LATTICE_BAR || b < LATTICE_BAR;
     return select(vec2<f32>(1.0, 0.0), vec2<f32>(0.0, 1.0), bar);
 }
 
@@ -161,6 +174,31 @@ fn pcg(v: u32) -> u32 {
 // A hash of `seed` as a value in [0, 1).
 fn unit(seed: u32) -> f32 {
     return f32(pcg(seed) >> 8u) / 16777216.0;
+}
+
+// A lattice point's value in [0, 1) for value noise, on the building of `seed`.
+fn corner(i: vec2<f32>, seed: u32) -> f32 {
+    let c = vec2<i32>(i);
+    return unit(seed ^ (u32(c.x) * 0x8da6b343u) ^ (u32(c.y) * 0xd8163841u));
+}
+
+// Value noise in [0, 1] over `p` (cells of 1), on the building of `seed`.
+fn value_noise(p: vec2<f32>, seed: u32) -> f32 {
+    let i = floor(p);
+    let f = p - i;
+    let s = f * f * (3.0 - 2.0 * f);
+    let a = mix(corner(i, seed), corner(i + vec2<f32>(1.0, 0.0), seed), s.x);
+    let b = mix(corner(i + vec2<f32>(0.0, 1.0), seed), corner(i + vec2<f32>(1.0, 1.0), seed), s.x);
+    return mix(a, b, s.y);
+}
+
+// Weathering's shade on a wall at `p` (metres on its face: across, up) of the building of
+// `seed`: a tone wandering over a few metres, darker and duller at the foot.
+fn weathering(p: vec2<f32>, seed: u32) -> vec3<f32> {
+    let n = 0.6 * value_noise(p / 3.0, seed) + 0.4 * value_noise(p / 1.1, seed ^ 0x68e31da4u);
+    let tone = 1.0 + WEATHER_TONE * (2.0 * n - 1.0);
+    let foot = 1.0 - smoothstep(0.0, WEATHER_FOOT_M, p.y);
+    return tone * mix(vec3<f32>(1.0), vec3<f32>(0.72, 0.68, 0.64), foot);
 }
 
 // `face_axes` in settlement/meshes.rs: the two unit-form axes a face of local normal `n` maps
@@ -252,8 +290,9 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     );
     let painted = max(o.x, o.y) > 0.5;
     let opening_colour = select(RECESS, TIMBER * jitter, o.y > 0.5);
+    let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
     let albedo = select(
-        select(texel * surface.yzw * jitter, opening_colour, painted),
+        select(texel * surface.yzw * jitter * weather, opening_colour, painted),
         look.means[entry].rgb,
         block,
     );
