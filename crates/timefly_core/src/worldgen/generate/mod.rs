@@ -110,6 +110,34 @@ pub const SHORE_BAND_M: f64 = 15.0;
 pub const COAST_UNKNOWN_KM: f32 = 1.0e6;
 /// Snow fades in over this many metres either side of the snowline.
 const SNOW_RAMP_M: f64 = 150.0;
+/// The rise (m per m) of the ground from a surveyed coastline the survey cuts into the DEM's
+/// land, on both sides of it ([`Sampler::survey_ramp_m`]).
+const SURVEY_RAMP: f64 = 0.05;
+/// How far (m) from such a line the land's ramp reaches.
+const SURVEY_RAMP_M: f64 = 600.0;
+/// The deepest (m) the water side's ramp goes before it shoals back to the survey's shallow
+/// bed between [`SURVEY_SHOAL_M`] and [`SURVEY_RAMP_M`] from the line.
+const SURVEY_RAMP_DEPTH_M: f64 = 3.0;
+const SURVEY_SHOAL_M: f64 = 400.0;
+/// Surveyed water over ground from [`SURVEYED_CHANNEL_GROUND_M`] up to this height (m) lowers it
+/// part of the way, all of it at the bottom of the band and none at the top.
+///
+/// [`SURVEYED_CHANNEL_GROUND_M`]: crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
+const SURVEY_HILL_M: f64 = 35.0;
+
+/// The bed (m) of surveyed water the DEM reads as ground: −0.25 m, a shallow bed where only the
+/// mapped water covers the sampled ground, and within [`SURVEY_RAMP_M`] of the surveyed line
+/// deeper away from it, as the land beside it rises ([`Sampler::survey_ramp_m`]), so the drawn
+/// shore follows the line rather than the texels.
+fn survey_bed_m(dir: RenderDir) -> f64 {
+    let Some(coast) = crate::hydrology::coastmask::surveyed_coast(dir, SURVEY_RAMP_M) else {
+        return -0.25;
+    };
+    let away = (-coast.margin_m).max(0.0);
+    let ramp = (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25);
+    let shoal = smoothstep(SURVEY_SHOAL_M, SURVEY_RAMP_M, away);
+    ramp + (-0.25 - ramp) * shoal
+}
 /// The least height of surveyed land that the one-arcminute DEM reads as sea floor (the
 /// coastline clamp's 1 m).
 const SURVEYED_LAND_FLOOR_M: f64 = 1.0;
@@ -1142,11 +1170,14 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let raise_m = decode_snowline_raise(raise_byte);
         let biome = match coarse.koppen.and_then(biome_from_koppen) {
             Some(b) => b,
-            None => zonal_biome(lat, h, coast_km, self.spec.sea_level_anomaly_m),
+            None => {
+                let class_lat = self.field.paleolat(class_warp(dir));
+                zonal_biome(class_lat, h, coast_km, self.spec.sea_level_anomaly_m)
+            }
         };
         let biome = match self.climate {
             Some(climate) => {
-                let (today, era) = climate.climates(dir);
+                let (today, era) = climate.climates(class_warp(dir));
                 era_biome(biome, today, era)
             }
             None => biome,
@@ -1203,6 +1234,40 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let bottom = d(r0 + 1, c0) + (d(r0 + 1, c0 + 1) - d(r0 + 1, c0)) * fu;
         top + (bottom - top) * fv
     }
+}
+
+/// The octaves of [`class_warp`]: (noise cell, amplitude) in metres.
+const CLASS_WARP: [(f64, f64); 4] = [
+    (90_000.0, 30_000.0),
+    (30_000.0, 12_000.0),
+    (9_000.0, 4_000.0),
+    (3_000.0, 1_200.0),
+];
+const CLASS_WARP_SEED: u32 = 0x5EED_C1A5;
+
+/// Where a texel reads the coarse class fields: the half-degree climate grids (the era's biome)
+/// and, in deep time, the zonal rule's paleolatitude. Both vary smoothly over tens of
+/// kilometres (a climate cell is about 55 km), so a class read at the texel itself changes along
+/// straight lines: a dune sea met a green plain along one diagonal tens of kilometres long at
+/// Harappa, 4,285 years ago (bench shots, 2026-12-04). Displaced by planet-fixed noise (up to
+/// about 35 km at 90 km, with finer octaves) the boundaries wander, as the grids cannot resolve
+/// them anyway. A function of the direction alone, so overlapping regions agree. Today's Köppen
+/// class, the snowline and the ice stay at the texel.
+fn class_warp(dir: RenderDir) -> RenderDir {
+    use crate::worldgen::noise::{gradient_noise3, lattice_split};
+    let p = dir.0.normalize() * EARTH_RADIUS_M;
+    let mut d = bevy_math::DVec3::ZERO;
+    for (k, &(cell_m, amp_m)) in CLASS_WARP.iter().enumerate() {
+        let (cell, frac) = lattice_split(p, cell_m);
+        let seed = CLASS_WARP_SEED.wrapping_add(3 * k as u32);
+        d += amp_m
+            * bevy_math::DVec3::new(
+                f64::from(gradient_noise3(cell, frac, seed)),
+                f64::from(gradient_noise3(cell, frac, seed + 1)),
+                f64::from(gradient_noise3(cell, frac, seed + 2)),
+            );
+    }
+    RenderDir((p + d).normalize())
 }
 
 /// The fine ground of the region `spec` with frame `basis` (`None` without a pass): its key, its
@@ -1320,6 +1385,60 @@ impl<F: CoarseField> Sampler<'_, F> {
         }
     }
 
+    /// The most a land texel may stand (m) beside water the survey cuts into the DEM's land
+    /// (`surveyed_sea` in [`texel`](Self::texel)): it rises from the surveyed line at
+    /// [`SURVEY_RAMP`] and steepens without bound by [`SURVEY_RAMP_M`]. `None` where no such
+    /// water lies across the line, or the line is farther.
+    ///
+    /// The survey flooded whole texels down to −0.25 m beside land the one-arcminute DEM holds
+    /// at up to 30 m, so the drawn coast ran along texel edges, with square jogs where the line
+    /// crossed a row (the Strait of Gibraltar at 500 years ago, bench shots, 2026-12-04). With
+    /// heights near the line about proportional to the distance from it on both sides, the
+    /// bilinear terrain meets the sea on the line itself.
+    fn survey_ramp_m(
+        &self,
+        kind: FieldKind,
+        dir: RenderDir,
+        hydro: &EraHydrology,
+        texel_m: f64,
+    ) -> Option<f64> {
+        use crate::hydrology::coastmask;
+        let coast = coastmask::surveyed_coast(dir, SURVEY_RAMP_M)?;
+        let m = coast.margin_m;
+        if !(0.0..SURVEY_RAMP_M).contains(&m) {
+            return None;
+        }
+        // Water the survey cut into the DEM's land: half a texel across the line, or at a
+        // neighbouring texel.
+        let cut = |q: RenderDir| {
+            if !coastmask::surveyed_water(q) {
+                return false;
+            }
+            let (_, h0, below) = self.terrain(kind, q);
+            if h0 <= -0.25 {
+                return false;
+            }
+            let correction = coastmask::water(q, below, || {
+                self.field.coast_shift_m(q, self.sea_level_anomaly_m)
+            });
+            let surveyed = correction == Some(true)
+                || (correction.is_none() && below && h0 < coastmask::SURVEYED_CHANNEL_GROUND_M);
+            surveyed && water::ocean_near(hydro, q)
+        };
+        let p = dir.0.normalize();
+        let toward = |t: bevy_math::DVec3, d_m: f64| {
+            let angle = d_m / EARTH_RADIUS_M;
+            RenderDir((p * angle.cos() + t * angle.sin()).normalize())
+        };
+        let (north, east) = RegionFrame { center: dir }.north_east();
+        let near = [coast.seaward, east, -east, north, -north];
+        let across = [m + 0.5 * texel_m, texel_m, texel_m, texel_m, texel_m];
+        near.into_iter()
+            .zip(across)
+            .any(|(t, d)| cut(toward(t, d)))
+            .then(|| SURVEY_RAMP * m / (1.0 - m / SURVEY_RAMP_M))
+    }
+
     /// The texel at a direction: its terrain and its water.
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
@@ -1395,9 +1514,29 @@ impl<F: CoarseField> Sampler<'_, F> {
                 if hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0) {
                     carved.sea = false;
                 } else {
-                    ground = ground.min(-0.25);
+                    // Deeper away from the surveyed line, as the land beside it rises
+                    // (survey_ramp_m), so the drawn shore follows the line, not the texels.
+                    ground = ground.min(survey_bed_m(dir));
                     carved.h = carved.h.min(ground);
                 }
+            } else if carved.sea
+                && hydro.data_lakes
+                && correction.is_none()
+                && carved.lake.is_none()
+                && !hit.is_some_and(|r| r.fade > 0.0)
+                && h0 < SURVEY_HILL_M
+                && crate::hydrology::coastmask::surveyed_water(dir)
+            {
+                // Surveyed water over ground just above what it floods: lowered part of the way,
+                // so the flooding fades out over a band of heights rather than stepping at one.
+                let keep = smoothstep(
+                    crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M,
+                    SURVEY_HILL_M,
+                    h0,
+                );
+                let lowered = ground.min(survey_bed_m(dir));
+                ground = lowered + (ground - lowered) * keep;
+                carved.h = carved.h.min(ground);
             } else if correction == Some(false)
                 && carved.lake.is_none()
                 && !hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0)
@@ -1407,6 +1546,18 @@ impl<F: CoarseField> Sampler<'_, F> {
                 // along the mesh.
                 ground = ground.max(SURVEYED_LAND_FLOOR_M);
                 carved.h = carved.h.max(SURVEYED_LAND_FLOOR_M);
+            }
+            // Land beside water the survey cut into the DEM's land ramps down to it.
+            if hydro.data_lakes
+                && !surveyed_sea
+                && correction != Some(true)
+                && carved.lake.is_none()
+                && !hit.is_some_and(|r| r.fade > 0.0)
+                && carved.h > 0.0
+                && let Some(cap) = self.survey_ramp_m(kind, dir, hydro, layer.texel_m)
+            {
+                ground = ground.min(cap);
+                carved.h = carved.h.min(cap);
             }
         }
         let water = water::choose_water(
