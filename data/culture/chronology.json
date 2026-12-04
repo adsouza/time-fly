@@ -2622,7 +2622,7 @@
    "year": 800,
    "game_age": 2825.0,
    "uncertain": false,
-   "polygon": "east-africa",
+   "polygon": "ethiopian-highlands",
    "end_year": 400,
    "end_convention": "bce",
    "end_game_age": 2425.0
@@ -2930,6 +2930,22 @@
    "end_year": 43,
    "end_convention": "ce",
    "end_game_age": 1983.0
+  },
+  {
+   "id": "east-africa-haya-ironworkers-bce500",
+   "region": "east-africa",
+   "name": "Haya ironworkers",
+   "kind": "Civilization",
+   "source_row": 111,
+   "source_text": "500",
+   "convention": "bce",
+   "year": 500,
+   "game_age": 2525.0,
+   "uncertain": false,
+   "polygon": "great-lakes",
+   "end_year": 1950,
+   "end_convention": "ce",
+   "end_game_age": 76.0
   },
   {
    "id": "arctic-dorset-bce500",
@@ -3405,7 +3421,7 @@
    "year": 100,
    "game_age": 1926.0,
    "uncertain": false,
-   "polygon": "east-africa",
+   "polygon": "ethiopian-highlands",
    "end_year": 940,
    "end_convention": "ce",
    "end_game_age": 1086.0

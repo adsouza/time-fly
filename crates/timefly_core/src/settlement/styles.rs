@@ -179,11 +179,11 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
 /// age and tier wins, and the first such rule in the table, latest first:
 ///
 /// - **Modern** towns of dense blocks: Europe from 1850, North America and Australia from
-///   1880, Latin America, the Near East, China, Japan and Korea, India, and East and Southern
-///   Africa from 1950.
+///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
+///   Southern and Great Lakes Africa, and Russia east of the Urals from 1950.
 /// - **Colonial** grids round a square: the Spanish Americas from 1521 (the Laws of the Indies
-///   codified their plan), Australia from 1788, North America from the Land Ordinance's
-///   survey (1785).
+///   codified their plan), Panama from 1519 and the Río de la Plata from Asunción (1537),
+///   Australia from 1788, North America from the Land Ordinance's survey (1785).
 /// - **Medieval** Europe from Rome's fall (476 CE).
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
 ///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071.
@@ -213,6 +213,12 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("east-africa", 76.0, true, Style::Modern),
     ("swahili-coast", 76.0, true, Style::Modern),
     ("southern-africa", 76.0, true, Style::Modern),
+    ("great-lakes", 76.0, true, Style::Modern),
+    ("ethiopian-highlands", 76.0, true, Style::Modern),
+    ("central-africa", 76.0, true, Style::Modern),
+    ("southern-cone", 76.0, true, Style::Modern),
+    ("isthmus", 76.0, true, Style::Modern),
+    ("northern-eurasia", 76.0, true, Style::Modern),
     ("india", 76.0, true, Style::Modern),
     ("north-america", 241.0, false, Style::Colonial),
     ("mississippi", 241.0, false, Style::Colonial),
@@ -223,6 +229,8 @@ pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
     ("mesoamerica", 505.0, false, Style::Colonial),
     ("central-mexico", 505.0, false, Style::Colonial),
     ("andes", 505.0, false, Style::Colonial),
+    ("isthmus", 507.0, false, Style::Colonial),
+    ("southern-cone", 489.0, false, Style::Colonial),
     ("frangistan", 1550.0, false, Style::Medieval),
     ("arabia", 1394.0, false, Style::Medina),
     ("levant", 1390.0, false, Style::Medina),

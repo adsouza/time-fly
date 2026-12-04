@@ -1070,7 +1070,7 @@ mod culture {
         }
 
         #[test]
-        fn an_entry_is_never_attributed_before_its_start(pick in 0usize..278, before in 0.5f64..500.0) {
+        fn an_entry_is_never_attributed_before_its_start(pick in 0usize..279, before in 0.5f64..500.0) {
             let chron = Chronology::shipped();
             let regions = Regions::shipped();
             let civs: Vec<EntryId> = (0..chron.entries().len())

@@ -445,7 +445,7 @@ proptest! {
 
     #[test]
     fn no_caption_before_its_date(
-        pick in 0usize..278,
+        pick in 0usize..279,
         jitter_lat in -3.0f64..3.0,
         jitter_lon in -3.0f64..3.0,
         from in 0usize..40,

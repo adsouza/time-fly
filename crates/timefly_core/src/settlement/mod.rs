@@ -25,6 +25,7 @@
 //! regional dryness raise or the apron climate.
 
 pub mod city;
+pub mod coverage;
 pub mod documented;
 pub mod field;
 pub mod layout;
