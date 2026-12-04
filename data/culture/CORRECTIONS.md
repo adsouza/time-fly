@@ -325,6 +325,30 @@ Nippur to the Gulf; `region_outlines.json` says why), `mesopotamia-sumer-bce3300
 smaller region comes first, so Ur shows Sumer until 2004 BCE and then falls back to Mesopotamia's
 cultures (the Babylonians, the Assyrians), while Ashur and Nineveh keep the Assyrians throughout.
 
+## Caption fixes (2026-12-04)
+
+The 4 Dec bench shots showed captions that didn't fit the date or the place: Gupta, Yayoi and the
+Three Kingdoms of Korea at the present, Hakra Wares at the Mature Harappan stop, "Harappa" over
+Mohenjo-daro, Pakistani sites named India, and inventions read as the name of the place. The owner
+chose to keep inventions and events out of captions (2026-12-04). Nothing in the sheet changed:
+
+| Change | Entries | Why |
+|---|---|---|
+| New region, Indus Valley (Pakistan below 36.5° N with India's Punjab, Haryana, Delhi, Chandigarh, Rajasthan and Gujarat) | `india-hakra-wares-bce3800`, `india-kot-diji-bce2800`, `india-harappa-bce2610`, `india-collapse-bce1800` | Harappa and Mohenjo-daro are in Pakistan, so the Indus cultures no longer caption as India. |
+| India's region shows as South Asia | the India column | It holds Pakistan, Bangladesh, Nepal, Bhutan and Sri Lanka as well. |
+| New region, Korea; the Japan and Korea region is Japan alone | `japan-and-korea-three-kingdoms-of-korea-bce57`, `japan-and-korea-silla-unification-ce668` | The Korean kingdoms captioned over Japan. |
+| Caption label "Harappan civilization" (mapping `labels`) | `india-harappa-bce2610` | "Harappa" over Mohenjo-daro reads as the city about 590 km away. The settlements still match the sheet's name. |
+
+The rest is in the caption rules (D5): a long jump forward captions only what is younger than the
+next older stop, and a civilization only while its span lasts; inventions (`Technology`) and
+one-off events and finds (`Event`) never caption; an arrival list says "years earlier" (not "ago",
+which read against the slider's date, as in "Chauvet cave art · about 15,000 years ago" at
+21,000 years ago), and a civilization that began and ended since the last stop shows its dates
+("Kot Diji · Indus Valley · 2800 BCE to 2610 BCE").
+
+Seven civilizations still have no end, as before: first Australians, Berbers, Haida, Makah, Bantu
+farmers, Muslims and Swahili towns, whose peoples or traditions continue today.
+
 ## Flagged, not changed
 
 - **horses (Botai), 3500 BCE.** Whether the Botai people rode or herded horses is disputed (Gaunitz et al. 2018).

@@ -79,7 +79,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 39 | 4000 | 4,000 BCE | 6,025 | persia | Elam | Civilization | persia | until 539 BCE |  |
 | 39 | 4000 | 4,000 BCE | 6,025 | mesoamerica | farming | Technology | mesoamerica |  |  |
 | 40 | 3800 | 3,800 BCE | 5,825 | levant | Canaanites | Civilization | levant |  |  |
-| 40 | 3800 | 3,800 BCE | 5,825 | india | Hakra Wares | Civilization | india |  |  |
+| 40 | 3800 | 3,800 BCE | 5,825 | india | Hakra Wares | Civilization | indus-valley |  |  |
 | 41 | 3600 | 3,600 BCE | 5,625 | frangistan | Maltese temples | Event | frangistan |  | large region |
 | 42 | 3500 | 3,500 BCE | 5,525 | west-africa | sorghum farming | Technology | west-africa |  | large region |
 | 42 | 3500 | 3,500 BCE | 5,525 | maghreb | desertification | Event | maghreb |  |  |
@@ -101,12 +101,12 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 47 | 3000 | 3,000 BCE | 5,025 | frangistan | Stonehenge | Event | frangistan |  | large region |
 | 47 | 3000 | 3,000 BCE | 5,025 | southeast-asia | Austronesian expansion | Event | taiwan |  |  |
 | 47 | 3000 | 3,000 BCE | 5,025 | arabia | Dilmun | Civilization | arabia | until 600 BCE |  |
-| 48 | 2800 | 2,800 BCE | 4,825 | india | Kot Diji | Civilization | india | replaces Hakra Wares (3,800 BCE) |  |
+| 48 | 2800 | 2,800 BCE | 4,825 | india | Kot Diji | Civilization | indus-valley | replaces Hakra Wares (3,800 BCE) |  |
 | 48 | 2800 | 2,800 BCE | 4,825 | frangistan | Bell Beaker | Civilization | frangistan | until 1,800 BCE | large region |
 | 49 | 2700 | 2,700 BCE | 4,725 | frangistan | Minoans | Civilization | aegean | until 1,450 BCE |  |
 | 50 | 2686 | 2,686 BCE | 4,711 | egypt | Old Kingdom | Civilization | egypt | until 2,181 BCE |  |
 | 51 | 2670 | 2,670 BCE | 4,695 | egypt | Step pyramid | Event | egypt |  |  |
-| 52 | 2610 | 2,610 BCE | 4,635 | india | Harappa | Civilization | india | replaces Kot Diji (2,800 BCE) |  |
+| 52 | 2610 | 2,610 BCE | 4,635 | india | Harappa | Civilization | indus-valley | replaces Kot Diji (2,800 BCE) |  |
 | 52 | 2610 | 2,610 BCE | 4,635 | mesopotamia | Assyrians | Civilization | mesopotamia |  |  |
 | 53 | 2600 | 2,600 BCE | 4,625 | china | Longshan | Civilization | china | until 1,900 BCE | large region |
 | 54 | 2560 | 2,560 BCE | 4,585 | egypt | Great pyramid | Event | egypt |  |  |
@@ -129,7 +129,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 63 | 2000 | 2,000 BCE | 4,025 | north-america | Makah | Civilization | pacific-northwest |  |  |
 | 64 | 1900 | 1,900 BCE | 3,925 | china | Erlitou | Civilization | china | until 1,500 BCE | large region |
 | 65 | 1800 | 1,800 BCE | 3,825 | egypt | alphabet | Technology | egypt |  |  |
-| 65 | 1800 | 1,800 BCE | 3,825 | india | collapse | End | india | ends Harappa (2,610 BCE) |  |
+| 65 | 1800 | 1,800 BCE | 3,825 | india | collapse | End | indus-valley | ends Harappa (2,610 BCE) |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | mesopotamia | collapse | End | mesopotamia | ends Elamites (2,000 BCE) |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | anatolia | iron | Technology | anatolia |  |  |
 | 65 | 1800 | 1,800 BCE | 3,825 | north-america | farming | Technology | north-america |  | large region |
@@ -233,7 +233,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 126 | 146 | 146 BCE | 2,171 | maghreb | Romans | Admixture | maghreb |  |  |
 | 127 | 100 | 100 BCE | 2,125 | north-america | Hopewell | Civilization | ohio-valley | until 500 CE |  |
 | 128 | 63 | 63 BCE | 2,088 | levant | Romans | Admixture | levant |  |  |
-| 129 | 57 | 57 BCE | 2,082 | japan-and-korea | Three Kingdoms of Korea | Civilization | japan-and-korea | until 668 CE |  |
+| 129 | 57 | 57 BCE | 2,082 | japan-and-korea | Three Kingdoms of Korea | Civilization | korea | until 668 CE |  |
 | 130 | 27 | 27 BCE | 2,052 | frangistan | Roman Empire | Civilization | frangistan | replaces Roman Republic (509 BCE) | large region |
 | 131 | 1 | 1 BCE | 2,026 | west-africa | money | Technology | west-africa |  | large region |
 | 131 | 1 | 1 BCE | 2,026 | andes | Nazca | Civilization | andes | until 700 CE |  |
@@ -266,7 +266,7 @@ it), *large region* (a column region over about 5 million km² with no smaller p
 | 150 | 618 | 618 CE | 1,408 | china | Tang | Civilization | china | until 907 CE | large region |
 | 151 | 622 | 622 CE | 1,404 | arabia | Muslims | Civilization | arabia |  |  |
 | 152 | 651 | 651 CE | 1,375 | persia | Muslims | Admixture | persia |  |  |
-| 153 | 668 | 668 CE | 1,358 | japan-and-korea | Silla unification | Event | japan-and-korea |  |  |
+| 153 | 668 | 668 CE | 1,358 | japan-and-korea | Silla unification | Event | korea |  |  |
 | 154 | 671 | 671 CE | 1,355 | southeast-asia | Srivijaya | Civilization | southeast-asia | until 1,377 CE | large region |
 | 155 | 700 | 700 CE | 1,326 | southern-africa | Toutswe | Civilization | southern-africa | until 1,300 CE |  |
 | 158 | 750 | 750 CE | 1,276 | sahel | Ghana empire | Civilization | sahel | until 1,240 CE | large region |

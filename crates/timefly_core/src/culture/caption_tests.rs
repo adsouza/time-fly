@@ -115,13 +115,19 @@ fn crossing_850_ce_in_the_andes_shows_the_mantenos() {
         other => panic!("{other:?}"),
     }
 
-    // A long jump crosses it too, though 1000 CE is outside the window: Chimú (900 CE) is the
-    // nearer date, so it goes first.
+    // A long jump crosses only what is younger than the next older stop: older dates are
+    // history by then (the 4 Dec bench shots showed Gupta and Yayoi at the present).
     let mut far = Fly::new(ECUADOR_COAST, ce(750.0), false);
     far.step(0.1);
     far.age = ce(1000.0);
-    let shown: Vec<EntryId> = far.shows_over(20.0).iter().map(|c| c.entry).collect();
-    assert_eq!(shown, vec![entry("andes-chimu-ce900"), mantenos]);
+    let since = StopCatalog::shipped().next(ce(1000.0));
+    for c in far.shows_over(20.0) {
+        assert!(chron().get(c.entry).game_age.0 < since.0, "{c:?}");
+    }
+    let mut to_now = Fly::new(ECUADOR_COAST, ce(750.0), false);
+    to_now.step(0.1);
+    to_now.age = YearsBp(0.0);
+    assert!(to_now.shows_over(20.0).is_empty());
 
     // Arriving at 1000 CE from the younger side crosses nothing.
     let mut back = Fly::new(ECUADOR_COAST, YearsBp(0.0), false);
@@ -148,13 +154,13 @@ fn arrival_names_the_culture_and_its_age() {
     let texts = fly.texts_over(10.0);
     assert_eq!(
         texts.first().map(String::as_str),
-        Some("Harappa · India · for 350 years, since 2610 BCE")
+        Some("Harappan civilization · Indus Valley · for 350 years, since 2610 BCE")
     );
     // At Harappa's own stop it simply began.
     let mut at_start = Fly::new(MOHENJO_DARO, bce(2610.0), true);
     assert_eq!(
         at_start.texts_over(1.0),
-        vec!["Harappa · India · began 2610 BCE".to_string()]
+        vec!["Harappan civilization · Indus Valley · began 2610 BCE".to_string()]
     );
     // On the globe there is no arrival caption.
     let mut globe = Fly::new(MOHENJO_DARO, bce(2260.0), false);
@@ -187,10 +193,9 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
     assert_eq!(
         levant,
         vec![
-            "End of Israel · Levant · 189 years ago, 609 BCE",
-            "Babylonians arrive · Levant · 177 years ago, 597 BCE",
-            "Tyre surrenders · Levant · 152 years ago, 572 BCE",
-            "Persians arrive · Levant · 119 years ago, 539 BCE",
+            "End of Israel · Levant · 189 years earlier, 609 BCE",
+            "Babylonians arrive · Levant · 177 years earlier, 597 BCE",
+            "Persians arrive · Levant · 119 years earlier, 539 BCE",
         ]
     );
     for c in &ago {
@@ -213,25 +218,133 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
         "{starts:?}"
     );
 
-    // At the 2976 BCE snapshot near Mohenjo-daro: the culture, then the wheel 25 years before.
+    // At the 2976 BCE snapshot near Mohenjo-daro: the culture, and not the wheel 25 years
+    // before (inventions don't caption).
     let mut india = Fly::new(MOHENJO_DARO, YearsBp(5000.0), true);
     let texts = india.texts_over(20.0);
+    assert_eq!(
+        texts,
+        vec!["Hakra Wares · Indus Valley · for 825 years, since 3800 BCE".to_string()]
+    );
+    // At Harappa's start (4,635 years ago, the next older stop 5,000): Kot Diji began and ended
+    // in between, so it shows its dates rather than how long ago it began.
+    let mut kot_diji = Fly::new(MOHENJO_DARO, bce(2610.0), true);
+    let texts = kot_diji.texts_over(20.0);
     assert!(
-        texts.contains(&"Wheels · India · 25 years ago, by 3000 BCE".to_string()),
+        texts.contains(&"Kot Diji · Indus Valley · 2800 BCE to 2610 BCE".to_string()),
         "{texts:?}"
     );
+}
+
+/// Every caption shown at `(lat, lon)` over a minute, arriving at `age` from `from`.
+fn shown_after_jump(
+    (lat, lon): (f64, f64),
+    from: YearsBp,
+    age: YearsBp,
+    in_region: bool,
+) -> Vec<String> {
+    let mut fly = Fly::new((lat, lon), from, in_region);
+    fly.step(0.1);
+    fly.age = age;
+    fly.stay += 1;
+    fly.texts_over(60.0)
+}
+
+#[test]
+fn a_long_jump_forward_shows_only_what_fits_the_age() {
+    // The 4 Dec bench shots, each arriving from the bench's stop before.
+    const PUNJAB: (f64, f64) = (32.49, 74.49);
+    const JAPAN_ALPS: (f64, f64) = (35.45, 138.41);
+    const MONTANA: (f64, f64) = (48.5, -113.5);
+    let none: Vec<String> = Vec::new();
+    // Present over the Punjab (from 4,285 years ago): no Gupta, Maurya or Harappans.
+    assert_eq!(
+        shown_after_jump(PUNJAB, YearsBp(4285.0), YearsBp(0.0), true),
+        none
+    );
+    // Present over Japan (from 21 ka): no Yayoi, Kofun or Korean kingdoms.
+    assert_eq!(
+        shown_after_jump(JAPAN_ALPS, YearsBp(21_000.0), YearsBp(0.0), true),
+        none
+    );
+    // Present on the globe over Montana: no farming from 1800 BCE.
+    assert_eq!(
+        shown_after_jump(MONTANA, YearsBp(21_000.0), YearsBp(0.0), false),
+        none
+    );
+    // Mature Harappan at Mohenjo-daro (from 21 ka): the Harappans, under their own name and
+    // place, then Kot Diji's dates; no Hakra Wares and no copper.
+    let texts = shown_after_jump(MOHENJO_DARO, YearsBp(21_000.0), YearsBp(4285.0), true);
+    assert_eq!(
+        texts.first().map(String::as_str),
+        Some("Harappan civilization · Indus Valley · for 350 years, since 2610 BCE"),
+        "{texts:?}"
+    );
+    for t in &texts {
+        assert!(
+            !t.contains("Hakra") && !t.contains("India") && !t.contains("Copper"),
+            "{texts:?}"
+        );
+    }
+}
+
+#[test]
+fn korea_and_japan_caption_apart() {
+    const SEOUL: (f64, f64) = (37.57, 126.98);
+    const NARA: (f64, f64) = (34.69, 135.80);
+    let at = |place, age| shown_after_jump(place, age, age, true);
+    // A stop while Kofun Japan (250 to 538 CE) and the Three Kingdoms (to 668 CE) both last.
+    let stop = StopCatalog::shipped()
+        .stops()
+        .iter()
+        .map(|s| s.age)
+        .find(|a| a.0 > ce(538.0).0 && a.0 < ce(250.0).0)
+        .expect("a stop between 250 and 538 CE");
+    let korea = at(SEOUL, stop);
+    assert!(
+        korea
+            .first()
+            .is_some_and(|t| t.starts_with("Three Kingdoms of Korea · Korea · ")),
+        "{korea:?}"
+    );
+    let japan = at(NARA, stop);
+    assert!(
+        japan
+            .first()
+            .is_some_and(|t| t.starts_with("Kofun · Japan · ")),
+        "{japan:?}"
+    );
+    assert!(japan.iter().all(|t| !t.contains("Korea")), "{japan:?}");
+}
+
+#[test]
+fn inventions_and_events_never_caption() {
+    // Scrub across copper in Anatolia and the Great Pyramid in Egypt, and sit at a stop.
+    for (place, before, after) in [
+        ((38.0, 32.5), bce(7571.0), bce(7569.0)),
+        ((29.98, 31.13), bce(2561.0), bce(2559.0)),
+    ] {
+        let mut fly = Fly::new(place, before, false);
+        fly.step(0.1);
+        fly.age = after;
+        for c in fly.shows_over(30.0) {
+            assert!(chron().get(c.entry).is_captioned(), "{c:?}");
+        }
+    }
+    let mut at_stop = Fly::new(LAKE_MUNGO, YearsBp(21_000.0), true);
+    for c in at_stop.shows_over(60.0) {
+        let kind = chron().get(c.entry).kind;
+        assert!(
+            kind != EntryKind::Technology && kind != EntryKind::Event,
+            "{c:?}"
+        );
+    }
 }
 
 #[test]
 fn deep_prehistory_captions_at_the_snapshots() {
     let mut fly = Fly::new(LAKE_MUNGO, YearsBp(21_000.0), true);
     let texts = fly.texts_over(30.0);
-    assert!(
-        texts.contains(
-            &"Lake Mungo burials · Australia · about 21,000 years ago, 40,000 BCE".to_string()
-        ),
-        "{texts:?}"
-    );
     assert_eq!(
         texts.first().map(String::as_str),
         Some("First Australians · Australia · for about 29,000 years, since 48,000 BCE")

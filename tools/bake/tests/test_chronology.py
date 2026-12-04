@@ -285,6 +285,17 @@ def test_bad_end_dates_are_errors():
                                          ends={"north-collapse-bce800": "north-alpha-bce900"}))
 
 
+def test_labels_name_an_entry_for_captions():
+    text = sheet([("900", "Alpha", ""), ("800", "Beta", "")])
+    out = chron.build(text, simple_mapping(3, 3, labels={"north-alpha-bce900": "Alphans"}))
+    assert out["entries"][0]["label"] == "Alphans"
+    assert out["entries"][0]["name"] == "Alpha"
+    assert "label" not in out["entries"][1]
+    for labels in ({"north-nothing-bce1": "X"}, {"north-alpha-bce900": " "}):
+        with pytest.raises(ChronologyError):
+            chron.build(text, simple_mapping(3, 3, labels=labels))
+
+
 def test_parse_end_date():
     assert chron.parse_end_date("1100 BCE") == (1100, "bce")
     assert chron.parse_end_date(" 12,000 BCE ") == (12000, "bce")

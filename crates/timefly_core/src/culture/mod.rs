@@ -18,6 +18,8 @@ mod caption_tests;
 #[cfg(test)]
 mod tests;
 
+use crate::deep_time::YearsBp;
+
 pub use attribution::{Attribution, Span, culture_at, region_culture, span_of};
 pub use captions::{
     CAPTION_FADE_IN_S, CAPTION_FADE_OUT_S, CAPTION_HOLD_S, CAPTION_OPACITY, CAPTION_TOTAL_S,
@@ -54,6 +56,21 @@ pub fn format_entry_date(entry: &Entry) -> String {
     }
 }
 
+/// A game age as a calendar year (`2610 BCE`, `550 CE`), for a span's end, which the core keeps
+/// only as a game age. The present is [`PRESENT_CE`].
+fn age_year_text(age: YearsBp) -> String {
+    let years = age.0.round();
+    if years >= PRESENT_CE {
+        // 1 BCE is game age PRESENT_CE: there is no year 0.
+        format!("{} BCE", year_text((years - PRESENT_CE + 1.0) as u32))
+    } else {
+        format!("{} CE", year_text((PRESENT_CE - years) as u32))
+    }
+}
+
+/// The calendar year the game's present is (the chronology's `present_ce`).
+const PRESENT_CE: f64 = 2026.0;
+
 /// The name with its first letter capitalised (the sheet writes technologies and events in lower
 /// case: `pottery`, `cold snap`).
 fn capitalised(name: &str) -> String {
@@ -85,15 +102,15 @@ pub fn caption_text(chron: &Chronology, regions: &Regions, entry: &Entry) -> Str
     let place = place_name(regions, entry);
     let date = format_entry_date(entry);
     match entry.kind {
-        EntryKind::Civilization => format!("{} · {place} · began {date}", entry.name),
-        EntryKind::Phase => format!("{}, new phase · {place} · {date}", entry.name),
+        EntryKind::Civilization => format!("{} · {place} · began {date}", entry.display_name()),
+        EntryKind::Phase => format!("{}, new phase · {place} · {date}", entry.display_name()),
         EntryKind::End => {
             let ended = entry
                 .ends
-                .map_or(entry.name.as_str(), |e| chron.get(e).name.as_str());
+                .map_or(entry.display_name(), |e| chron.get(e).display_name());
             format!("End of {ended} · {place} · {date}")
         }
-        EntryKind::Admixture => format!("{} arrive · {place} · {date}", entry.name),
+        EntryKind::Admixture => format!("{} arrive · {place} · {date}", entry.display_name()),
         EntryKind::Event => format!("{} · {place} · {date}", capitalised(&entry.name)),
         EntryKind::Technology => format!("{} · {place} · by {date}", capitalised(&entry.name)),
     }

@@ -248,7 +248,7 @@ The source is `Chronology of global human civilizations - Sheet1.csv`. Columns a
 - **Known gaps:** on 2026-12-02 the owner asked for the sheet to be extended. It gained columns for Southeast Asia, Japan and Korea, Australia, Oceania, Arabia, East Africa, Central Asia, the Arctic, and Amazonia and the Caribbean, entries for Southern Africa and deep prehistory, and more entries in the existing columns, each logged with a source in `data/culture/CORRECTIONS.md`. Still missing: northern Eurasia, and anything after 960 CE. The code must cope with missing data.
 
 **Uses:**
-1. **Captions.** A faint line (e.g. *"Natufians · Levant · began 12,000 BCE"*, or on arriving at a stop, *"Harappa · India · for 350 years, since 2610 BCE"*) fades in when you enter a matching region and era, then fades out. Show dates using their source convention.
+1. **Captions.** A faint line (e.g. *"Natufians · Levant · began 12,000 BCE"*, or on arriving at a stop, *"Harappan civilization · Indus Valley · for 350 years, since 2610 BCE"*) fades in when you enter a matching region and era, then fades out. Show dates using their source convention.
 2. **Arrival captions** at the extra snapshots (§6.1).
 3. **Candidates for chosen city sites** (§12).
 

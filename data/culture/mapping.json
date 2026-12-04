@@ -1,6 +1,6 @@
 {
  "version": 1,
- "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits.",
+ "notes": "Hand-written and reviewed (M5 plan D1). Row ranges are CSV lines with the header as row 1. Kinds override the importer's word lists; Phase is never set by hand. Admixtures follow Appendix C, ends and replaces Appendix B, polygons D3, end dates the 2026-12-03 pass (sources in CORRECTIONS.md); Upper Mesopotamia, Italy and Central Mexico are the 2026-12-03 region splits; the Indus Valley, Korea and labels the 2026-12-04 label fixes.",
  "conventions": [
   {"rows": [2, 131], "convention": "bce"},
   {"rows": [132, 164], "convention": "ce"}
@@ -56,7 +56,13 @@
   "frangistan-roman-kingdom-bce753": "italy",
   "frangistan-roman-republic-bce509": "italy",
   "mesoamerica-teotihuacans-ce150": "central-mexico",
-  "mesoamerica-toltecs-ce950": "central-mexico"
+  "mesoamerica-toltecs-ce950": "central-mexico",
+  "india-hakra-wares-bce3800": "indus-valley",
+  "india-kot-diji-bce2800": "indus-valley",
+  "india-harappa-bce2610": "indus-valley",
+  "india-collapse-bce1800": "indus-valley",
+  "japan-and-korea-three-kingdoms-of-korea-bce57": "korea",
+  "japan-and-korea-silla-unification-ce668": "korea"
  },
  "replaces": {
   "india-kot-diji-bce2800": "india-hakra-wares-bce3800",
@@ -186,6 +192,9 @@
   "andes-chimu-ce900": "1470 CE",
   "mesoamerica-toltecs-ce950": "1150 CE",
   "china-song-ce960": "1279 CE"
+ },
+ "labels": {
+  "india-harappa-bce2610": "Harappan civilization"
  },
  "uncertain": []
 }

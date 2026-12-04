@@ -22,8 +22,8 @@
     {"id": "sahel", "name": "Sahel",
      "why": "The Sahel belt, 11–20° N from the Atlantic to the Nile: Djenné-Djenno and the Ghana empire.",
      "parts": [{"countries": ["MRT", "SEN", "MLI", "BFA", "NER", "TCD", "NGA", "SDN"], "clip": {"lat": [11.0, 20.0]}}]},
-    {"id": "india", "name": "India",
-     "why": "South Asia: the Indus valley in Pakistan (Hakra Wares, Kot Diji, Harappa) and the subcontinent.",
+    {"id": "india", "name": "South Asia",
+     "why": "South Asia: the subcontinent with Pakistan, Bangladesh, Nepal, Bhutan and Sri Lanka, so it is named for the whole rather than India (the sheet's India column). The Indus valley's own cultures caption over the smaller Indus Valley.",
      "parts": [{"countries": ["IND", "PAK", "BGD", "NPL", "BTN", "LKA"]}]},
     {"id": "china", "name": "China",
      "why": "Modern China, Hong Kong and Macao; Taiwan is its own region.",
@@ -55,9 +55,9 @@
     {"id": "southeast-asia", "name": "Southeast Asia",
      "why": "Mainland and island Southeast Asia: Ban Chiang, Dong Son, Funan, Srivijaya, Borobudur and the Khmer.",
      "parts": [{"countries": ["MMR", "THA", "LAO", "KHM", "VNM", "MYS", "SGP", "BRN", "IDN", "PHL", "TLS"]}]},
-    {"id": "japan-and-korea", "name": "Japan and Korea",
-     "why": "Japan and the Korean peninsula.",
-     "parts": [{"countries": ["JPN", "KOR", "PRK"]}]},
+    {"id": "japan-and-korea", "name": "Japan",
+     "why": "Japan (the sheet's Japan and Korea column). The Korean peninsula is its own region, Korea, so Korean kingdoms don't caption over Japan.",
+     "parts": [{"countries": ["JPN"]}]},
     {"id": "australia", "name": "Australia",
      "why": "Australia.",
      "parts": [{"countries": ["AUS"]}]},
@@ -115,6 +115,13 @@
      "parts": [{"countries": ["ITA"]}]},
     {"id": "central-mexico", "name": "Central Mexico",
      "why": "The Basin of Mexico and its rim, around Teotihuacan (19.69° N 98.84° W) and Tula (20.06° N 99.34° W), apart from the Maya lowlands and Oaxaca.",
-     "parts": [{"countries": ["MEX"], "clip": {"lat": [18.3, 20.6], "lon": [-100.3, -97.6]}}]}
+     "parts": [{"countries": ["MEX"], "clip": {"lat": [18.3, 20.6], "lon": [-100.3, -97.6]}}]},
+    {"id": "korea", "name": "Korea",
+     "why": "The Korean peninsula: the Three Kingdoms and Silla's unification, apart from Japan's Yayoi and Kofun.",
+     "parts": [{"countries": ["KOR", "PRK"]}]},
+    {"id": "indus-valley", "name": "Indus Valley",
+     "why": "The Indus and Ghaggar-Hakra plains with Balochistan and Gujarat: Mehrgarh, the Hakra Wares, Kot Diji and the Harappan towns (Harappa, Mohenjo-daro, Rakhigarhi, Kalibangan, Dholavira, Lothal). Pakistan below 36.5° N with India's Punjab, Haryana, Delhi, Chandigarh, Rajasthan and Gujarat, so sites in Pakistan aren't named India.",
+     "parts": [{"countries": ["PAK"], "clip": {"lat": [23.0, 36.5]}},
+               {"admin1": {"IND": ["Punjab", "Haryana", "Delhi", "Chandigarh", "Rajasthan", "Gujarat"]}}]}
   ]
 }
