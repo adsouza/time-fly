@@ -85,7 +85,7 @@ pub const FOLIAGE_FADE_M: [f32; 2] = [0.3, 1.5];
 pub const LEAF_CARD_SHARE: f32 = 0.3;
 /// A leaf card bigger than this (m) fades out near the camera over a band scaled by its size
 /// over this ([`card_near_band`]; `plants.wesl`'s `CARD_FADE_M`).
-pub const CARD_FADE_M: f32 = 2.0;
+pub const CARD_FADE_M: f32 = 1.0;
 /// Foliage within the first distance (m) of the line from the camera toward the fly is gone,
 /// and whole from the second (ruling R7-1, [`view_capsule_fade`]): the chase sits up to about
 /// 10 m behind the fly low down, and leaves on that line would hide it.
@@ -808,10 +808,10 @@ mod tests {
         // A shrub's cards and every non-card fragment keep the band.
         assert_eq!(card_near_band(fade, true, 3.0), fade);
         assert_eq!(card_near_band(fade, false, 40.0), fade);
-        // A 35 m rainforest tree's 10.5 m cards: gone within about 1.6 m, whole from about 8 m.
+        // A 35 m rainforest tree's 10.5 m cards: gone within about 3 m, whole from about 16 m.
         let big = card_near_band(fade, true, 35.0);
         assert!(
-            (big.x - 0.3 * 5.25).abs() < 1e-4 && (big.y - 1.5 * 5.25).abs() < 1e-4,
+            (big.x - 0.3 * 10.5).abs() < 1e-4 && (big.y - 1.5 * 10.5).abs() < 1e-4,
             "{big}"
         );
         assert_eq!(big.zw(), fade.zw());

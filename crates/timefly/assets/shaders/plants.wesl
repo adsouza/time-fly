@@ -120,7 +120,7 @@ const LEAF_REPEAT: f32 = 2.0;
 const LEAF_TILE_M: f32 = 1.0;
 const LEAF_CARD_SHARE: f32 = 0.3;
 // A leaf card's near fade band (look.fade.xy) grows with the card past this size (m).
-const CARD_FADE_M: f32 = 2.0;
+const CARD_FADE_M: f32 = 1.0;
 // Moss's texture repeats every this far over a cushion (m).
 const MOSS_TILE_M: f32 = 0.4;
 // The detail is whole below the first pixel footprint (m) and gone above the second.
