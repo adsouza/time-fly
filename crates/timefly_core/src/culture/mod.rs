@@ -6,11 +6,13 @@
 //! - [`regions`]: [`Regions`], spherical polygons compiled in from `data/culture/regions.json`.
 //! - [`attribution`]: [`culture_at`], the spans and the most recent culture per region.
 //! - [`captions`]: [`caption_step`], which caption shows and when (D5).
+//! - [`epochs`]: the geologic epoch at a deep-time age, and its caption.
 //! - Here: [`format_entry_date`] and [`caption_text`], D2's wording.
 
 pub mod attribution;
 pub mod captions;
 pub mod entries;
+pub mod epochs;
 pub mod regions;
 
 #[cfg(test)]
@@ -18,15 +20,14 @@ mod caption_tests;
 #[cfg(test)]
 mod tests;
 
-use crate::deep_time::YearsBp;
-
 pub use attribution::{Attribution, Span, culture_at, region_culture, span_of};
 pub use captions::{
     CAPTION_FADE_IN_S, CAPTION_FADE_OUT_S, CAPTION_HOLD_S, CAPTION_OPACITY, CAPTION_TOTAL_S,
-    CAPTION_WINDOW_S, Caption, CaptionChange, CaptionInput, CaptionState, Wording, caption_line,
-    caption_step,
+    CAPTION_WINDOW_S, Caption, CaptionChange, CaptionInput, CaptionState, Subject, Wording,
+    caption_line, caption_step,
 };
 pub use entries::{Chronology, ChronologyError, Convention, Entry, EntryId, EntryKind};
+pub use epochs::{EPOCHS, Epoch, epoch_at, epoch_caption};
 pub use regions::{Region, RegionError, RegionId, Regions, SphericalPolygon};
 
 /// A year with a thousands separator from five digits up, as the sheet writes it (`8000`,
@@ -55,21 +56,6 @@ pub fn format_entry_date(entry: &Entry) -> String {
         Convention::ApproxBp => format!("about {year} BP"),
     }
 }
-
-/// A game age as a calendar year (`2610 BCE`, `550 CE`), for a span's end, which the core keeps
-/// only as a game age. The present is [`PRESENT_CE`].
-fn age_year_text(age: YearsBp) -> String {
-    let years = age.0.round();
-    if years >= PRESENT_CE {
-        // 1 BCE is game age PRESENT_CE: there is no year 0.
-        format!("{} BCE", year_text((years - PRESENT_CE + 1.0) as u32))
-    } else {
-        format!("{} CE", year_text((PRESENT_CE - years) as u32))
-    }
-}
-
-/// The calendar year the game's present is (the chronology's `present_ce`).
-const PRESENT_CE: f64 = 2026.0;
 
 /// The name with its first letter capitalised (the sheet writes technologies and events in lower
 /// case: `pottery`, `cold snap`).

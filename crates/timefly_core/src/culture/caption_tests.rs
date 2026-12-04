@@ -109,7 +109,7 @@ fn crossing_850_ce_in_the_andes_shows_the_mantenos() {
     fly.age = ce(851.0);
     match fly.step(0.1) {
         CaptionChange::Show(c) => {
-            assert_eq!(c.entry, mantenos);
+            assert_eq!(c.entry().expect("an entry"), mantenos);
             assert_eq!(c.text, "Manteños Guancavilcas · Andes · began 850 CE");
         }
         other => panic!("{other:?}"),
@@ -122,7 +122,10 @@ fn crossing_850_ce_in_the_andes_shows_the_mantenos() {
     far.age = ce(1000.0);
     let since = StopCatalog::shipped().next(ce(1000.0));
     for c in far.shows_over(20.0) {
-        assert!(chron().get(c.entry).game_age.0 < since.0, "{c:?}");
+        assert!(
+            chron().get(c.entry().expect("an entry")).game_age.0 < since.0,
+            "{c:?}"
+        );
     }
     let mut to_now = Fly::new(ECUADOR_COAST, ce(750.0), false);
     to_now.step(0.1);
@@ -179,7 +182,7 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
     );
     let ages: Vec<f64> = ago
         .iter()
-        .map(|c| chron().get(c.entry).game_age.0)
+        .map(|c| chron().get(c.entry().expect("an entry")).game_age.0)
         .collect();
     assert!(
         ages.windows(2).all(|w| w[0] >= w[1]),
@@ -187,7 +190,7 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
     );
     let levant: Vec<&str> = ago
         .iter()
-        .filter(|c| chron().get(c.entry).polygon == "levant")
+        .filter(|c| chron().get(c.entry().expect("an entry")).polygon == "levant")
         .map(|c| c.text.as_str())
         .collect();
     assert_eq!(
@@ -199,7 +202,7 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
         ]
     );
     for c in &ago {
-        let age = chron().get(c.entry).game_age.0;
+        let age = chron().get(c.entry().expect("an entry")).game_age.0;
         assert!(age < bce(630.0).0 && age >= bce(420.0).0, "{c:?}");
     }
 
@@ -227,12 +230,12 @@ fn arrival_lists_what_happened_since_the_next_older_stop() {
         vec!["Hakra Wares · Indus Valley · for 825 years, since 3800 BCE".to_string()]
     );
     // At Harappa's start (4,635 years ago, the next older stop 5,000): Kot Diji began and ended
-    // in between, so it shows its dates rather than how long ago it began.
+    // in between, so it stays out of the list (owner, 2026-12-04).
     let mut kot_diji = Fly::new(MOHENJO_DARO, bce(2610.0), true);
     let texts = kot_diji.texts_over(20.0);
-    assert!(
-        texts.contains(&"Kot Diji · Indus Valley · 2800 BCE to 2610 BCE".to_string()),
-        "{texts:?}"
+    assert_eq!(
+        texts,
+        vec!["Harappan civilization · Indus Valley · began 2610 BCE".to_string()]
     );
 }
 
@@ -327,28 +330,63 @@ fn inventions_and_events_never_caption() {
         let mut fly = Fly::new(place, before, false);
         fly.step(0.1);
         fly.age = after;
-        for c in fly.shows_over(30.0) {
-            assert!(chron().get(c.entry).is_captioned(), "{c:?}");
+        for id in fly.shows_over(30.0).iter().filter_map(Caption::entry) {
+            assert!(chron().get(id).is_captioned(), "{:?}", chron().get(id));
         }
     }
     let mut at_stop = Fly::new(LAKE_MUNGO, YearsBp(21_000.0), true);
-    for c in at_stop.shows_over(60.0) {
-        let kind = chron().get(c.entry).kind;
+    for id in at_stop.shows_over(60.0).iter().filter_map(Caption::entry) {
+        let kind = chron().get(id).kind;
         assert!(
             kind != EntryKind::Technology && kind != EntryKind::Event,
-            "{c:?}"
+            "{:?}",
+            chron().get(id)
         );
     }
 }
 
 #[test]
 fn deep_prehistory_captions_at_the_snapshots() {
+    // The epoch, then the culture.
     let mut fly = Fly::new(LAKE_MUNGO, YearsBp(21_000.0), true);
     let texts = fly.texts_over(30.0);
     assert_eq!(
-        texts.first().map(String::as_str),
-        Some("First Australians · Australia · for about 29,000 years, since 48,000 BCE")
+        texts.iter().take(2).map(String::as_str).collect::<Vec<_>>(),
+        [
+            "Late Pleistocene · Quaternary period · 129,000 to 11,700 years ago",
+            "First Australians · Australia · for about 29,000 years, since 48,000 BCE",
+        ]
     );
+}
+
+#[test]
+fn deep_time_names_the_epoch_once_per_stay() {
+    // On the globe over open sea at 66 Ma: the epoch alone, once.
+    let mut fly = Fly::new(SOUTH_ATLANTIC, YearsBp(66.0e6), false);
+    let shows = fly.shows_over(30.0);
+    assert_eq!(
+        shows.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(),
+        ["Late Cretaceous · Mesozoic era · 100.5 to 66 million years ago"]
+    );
+    assert_eq!(shows[0].wording, Wording::Epoch);
+    // A step to 200 Ma names the new epoch; a dive (a new stay) names it again.
+    fly.age = YearsBp(200.0e6);
+    let texts = fly.texts_over(10.0);
+    assert_eq!(
+        texts,
+        ["Early Jurassic · Mesozoic era · 201.4 to 174.7 million years ago"]
+    );
+    fly.stay += 1;
+    fly.in_region = true;
+    assert_eq!(fly.texts_over(10.0), texts);
+}
+
+#[test]
+fn history_has_no_epoch_caption() {
+    for age in [0.0, 500.0, 5_000.0, 10_000.0] {
+        let mut fly = Fly::new(SOUTH_ATLANTIC, YearsBp(age), true);
+        assert!(fly.shows_over(10.0).is_empty(), "at {age}");
+    }
 }
 
 #[test]
@@ -363,7 +401,10 @@ fn one_caption_at_a_time_by_priority() {
         fly.age = bce(3300.0);
         let first = fly.shows_over(CAPTION_TOTAL_S - 0.5);
         assert_eq!(
-            first.iter().map(|c| c.entry).collect::<Vec<_>>(),
+            first
+                .iter()
+                .map(|c| c.entry().expect("an entry"))
+                .collect::<Vec<_>>(),
             vec![entry(want)]
         );
     }
@@ -409,11 +450,16 @@ fn waits_while_the_centred_line_shows() {
 }
 
 #[test]
-fn a_place_outside_every_polygon_never_captions() {
+fn a_place_outside_every_polygon_shows_only_the_epoch() {
     for stop in StopCatalog::shipped().stops() {
         for in_region in [false, true] {
             let mut fly = Fly::new(SOUTH_ATLANTIC, stop.age, in_region);
-            assert!(fly.shows_over(1.0).is_empty(), "at {:?}", stop.age);
+            let shows = fly.shows_over(30.0);
+            assert!(
+                shows.iter().all(|c| c.entry().is_none()),
+                "at {:?}: {shows:?}",
+                stop.age
+            );
         }
     }
 }
@@ -458,12 +504,12 @@ proptest! {
         let ages = ages();
         let (from, to) = (ages[from % ages.len()], ages[to % ages.len()]);
         let mut fly = Fly::new((lat + jitter_lat, lon + jitter_lon), from, in_region);
-        for c in fly.shows_over(8.0) {
-            prop_assert!(chron().get(c.entry).game_age.0 >= from.0 - 0.5, "{c:?} at {from:?}");
+        for id in fly.shows_over(8.0).iter().filter_map(Caption::entry) {
+            prop_assert!(chron().get(id).game_age.0 >= from.0 - 0.5, "{id:?} at {from:?}");
         }
         fly.age = to;
-        for c in fly.shows_over(16.0) {
-            prop_assert!(chron().get(c.entry).game_age.0 >= to.0 - 0.5, "{c:?} at {to:?}");
+        for id in fly.shows_over(16.0).iter().filter_map(Caption::entry) {
+            prop_assert!(chron().get(id).game_age.0 >= to.0 - 0.5, "{id:?} at {to:?}");
         }
     }
 }
