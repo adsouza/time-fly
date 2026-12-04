@@ -889,29 +889,40 @@ impl HydroPrep {
         ))
     }
 
-    /// The courses' ends that surveyed water covers this era, inside no other course (sorted;
-    /// routing opens those near the ocean to the sea, [`Routing::with_mouths`]): where the
-    /// survey's water overrides the DEM ([`super::coastmask::water`]: surveyed water the DEM
-    /// reads as ground, while the sea has fallen no more than
-    /// [`super::coastmask::SURVEYED_WATER_DEPTH_M`]), or agrees with it below the sea. With data
-    /// lakes only. Call after `coast_corrections` keeps only its water.
+    /// The nodes that surveyed water covers this era, inside no course (sorted; routing opens
+    /// those near the ocean to the sea, [`Routing::with_mouths`]): where the survey's water
+    /// overrides the DEM ([`super::coastmask::water`]: surveyed water the DEM reads as ground,
+    /// while the sea has fallen no more than [`super::coastmask::SURVEYED_WATER_DEPTH_M`]), and a
+    /// course's end where it agrees with the DEM below the sea. Away from a course's end, only
+    /// ground below [`super::coastmask::SURVEYED_CHANNEL_GROUND_M`], where regions draw that
+    /// water: higher ground is a hill the survey and the DEM disagree about. A course's end may
+    /// stand higher (the Hudson's at Peekskill, a gorge between highlands). A course's interior
+    /// keeps its river through an estuary (the corridor). With data lakes only. Call after
+    /// `coast_corrections` keeps only its water.
     fn estuary_mouths(&self) -> Vec<u32> {
         if !self.data_lakes {
             return Vec::new();
         }
         let inland = self.beds.inland();
-        self.beds
-            .ends()
-            .into_iter()
-            .filter(|v| inland.binary_search(v).is_err())
+        let ends = self.beds.ends();
+        let outside = |v: &u32| inland.binary_search(v).is_err();
+        let mut mouths: Vec<u32> = self
+            .coast_corrections
+            .iter()
+            .map(|&(v, _)| v)
+            .filter(outside)
             .filter(|&v| {
-                self.coast_corrections
-                    .binary_search_by_key(&v, |c| c.0)
-                    .is_ok()
-                    || (self.elevation[v as usize] < 0.0
-                        && super::coastmask::surveyed_water(self.lattice.dir(v)))
+                f64::from(self.elevation[v as usize]) < super::coastmask::SURVEYED_CHANNEL_GROUND_M
+                    || ends.binary_search(&v).is_ok()
             })
-            .collect()
+            .collect();
+        mouths.extend(ends.iter().copied().filter(outside).filter(|&v| {
+            self.elevation[v as usize] < 0.0
+                && super::coastmask::surveyed_water(self.lattice.dir(v))
+        }));
+        mouths.sort_unstable();
+        mouths.dedup();
+        mouths
     }
 
     /// The ridged steps routing forbids (Task 11g, [`super::ridged`]): the shipped ones where the
