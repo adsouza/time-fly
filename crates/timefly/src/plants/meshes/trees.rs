@@ -200,7 +200,7 @@ pub(super) fn broadleaf(v: usize, lod: PlantLod) -> PlantVariantMeshes {
                 l.base_r * 0.6,
                 bark_sway(0.45),
             );
-            low::blob_crown(&mut b, crown, extent, 3, true, |y| 0.1 + 0.45 * y);
+            low::dome_crown(&mut b, crown, extent, |y| 0.1 + 0.45 * y);
             b.finish()
         }
     }

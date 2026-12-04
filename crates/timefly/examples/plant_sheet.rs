@@ -3,6 +3,10 @@
 //!
 //! `cargo run -p timefly --example plant_sheet -- <out.png> [width height]`
 //!
+//! `PLANT_SHEET_KINDS` (kind names, comma-separated, e.g. `BroadleafTree,PalmTree`) limits the
+//! sheet to those kinds; `PLANT_SHEET_PITCH` (degrees, default 30; 90 looks straight down)
+//! tilts the camera.
+//!
 //! - **Layout.** One block per kind, in `PlantKind` order from the top left, two blocks a row: the three full
 //!   variants, a gap, then the three low ones (ground kinds have only the full). Each plant is
 //!   scaled to fit its cell (a unit tall, or narrower for wide mats and moss), so kinds are not
@@ -127,7 +131,20 @@ fn main() -> Result<(), String> {
         "{:<14} {:>5} {:>5} {:>5}   {:>5} {:>5} {:>5}",
         "kind", "full", "", "", "low", "", ""
     );
-    for (b, kind) in PlantKind::ALL.iter().copied().enumerate() {
+    let only = std::env::var("PLANT_SHEET_KINDS").ok();
+    let kinds: Vec<PlantKind> = PlantKind::ALL
+        .iter()
+        .copied()
+        .filter(|k| {
+            only.as_deref()
+                .is_none_or(|o| o.split(',').any(|n| n.trim() == format!("{k:?}")))
+        })
+        .collect();
+    let pitch_deg = std::env::var("PLANT_SHEET_PITCH")
+        .ok()
+        .and_then(|s| s.parse::<f32>().ok())
+        .unwrap_or(PITCH_DEG);
+    for (b, kind) in kinds.iter().copied().enumerate() {
         let origin = Vec3::new(
             (b % COLUMNS) as f32 * BLOCK_CELLS * CELL,
             0.0,
@@ -283,13 +300,13 @@ fn main() -> Result<(), String> {
         Transform::from_translation(REGION_SUN_DIRECTION.normalize())
             .looking_at(Vec3::ZERO, Vec3::Y),
     ));
-    let rows = PlantKind::ALL.len().div_ceil(COLUMNS);
+    let rows = kinds.len().div_ceil(COLUMNS);
     let sheet_w = COLUMNS as f32 * BLOCK_CELLS * CELL;
     let sheet_d = rows as f32 * ROW;
     let centre = Vec3::new(sheet_w / 2.0, 0.0, (sheet_d - ROW) / 2.0);
-    let pitch = PITCH_DEG.to_radians();
+    let pitch = pitch_deg.to_radians();
     let eye = centre + Vec3::new(0.0, pitch.sin(), pitch.cos()) * 60.0;
-    let view_h = sheet_d * pitch.sin() + 0.5;
+    let view_h = sheet_d * pitch.sin().max(0.3) + 0.5 + if pitch_deg > 60.0 { ROW } else { 0.0 };
     let view_w = sheet_w + 0.4;
     let aspect = width as f32 / height as f32;
     let (vw, vh) = if view_w / view_h > aspect {
@@ -326,7 +343,14 @@ fn main() -> Result<(), String> {
                 brightness: REGION_AMBIENT,
                 ..default()
             },
-            Transform::from_translation(eye).looking_at(centre, Vec3::Y),
+            Transform::from_translation(eye).looking_at(
+                centre,
+                if pitch_deg > 80.0 {
+                    Vec3::NEG_Z
+                } else {
+                    Vec3::Y
+                },
+            ),
         ))
         .id();
 
