@@ -38,7 +38,11 @@
 //! water over it), exactly, and it moves at the fly's boosted cruise for its height
 //! ([`BOOST`] × [`fly_speed`]), as a player at the top cruise throttle would. The bench moves the fly
 //! toward the path's point each frame through `fly_step`'s sweep ([`follow_low_path`]), so it
-//! slides round a trunk or over a boulder and never passes through one.
+//! slides round a trunk or over a boulder and never passes through one. A wall is too wide to
+//! slide round (M5 Task 15: the town skim pressed into the same wall until its point had passed
+//! the house), so the path's point never goes below [`roof_floor_m`]: it climbs to
+//! [`ROOF_CLEARANCE_M`] over each building or hull near it, at no more than [`ROOF_CLIMB_MPS`]
+//! ([`roof_slope`]), and dips into the yards and streets between them that are wide enough.
 
 use std::f32::consts::{PI, TAU};
 
@@ -193,6 +197,33 @@ pub const TREETOP_AGL_M: f32 = 20.0;
 const LOW_EASE_S: f32 = 2.0;
 /// The low path's track is integrated at this step (s).
 const LOW_TRACK_DT_S: f64 = 1.0 / 240.0;
+/// The low path crosses a building or a hull this far above its top (m)...
+pub const ROOF_CLEARANCE_M: f64 = 1.5;
+/// ...and climbs to it or sinks away from it at no more than this (m/s, owner 2026-12-04: a fly
+/// can't dip into a yard at speed), so at the skim's 8 m/s it drops only into wide yards and
+/// streets between roofs, and faster it rides over the rooftops...
+pub const ROOF_CLIMB_MPS: f64 = 5.0;
+/// ...and never steeper than this rise per metre of ground.
+pub const ROOF_SLOPE_MAX: f64 = 1.5;
+
+/// The low path's rise per metre of ground over roofs at `script_s`: [`ROOF_CLIMB_MPS`] at the
+/// path's speed, at most [`ROOF_SLOPE_MAX`].
+pub fn roof_slope(script_s: f32) -> f64 {
+    let speed = f64::from(CRUISE_RANGE.1 * fly_speed(low_agl_m(script_s)));
+    (ROOF_CLIMB_MPS / speed.max(1e-3)).min(ROOF_SLOPE_MAX)
+}
+
+/// The lowest the low path's point may be at `at` (local `(x, z)`, m) among `obstacles`: over
+/// each building or hull ([`Obstacle::OrientedBox`]), [`ROOF_CLEARANCE_M`] above its top,
+/// falling away at `slope` (rise per metre) with the ground distance from its footprint; `−∞`
+/// with none. Trunks and boulders are left to the sweep, which slides round them.
+pub fn roof_floor_m(at: DVec2, obstacles: &[Obstacle], slope: f64) -> f64 {
+    obstacles
+        .iter()
+        .filter(|o| matches!(o, Obstacle::OrientedBox { .. }))
+        .map(|o| o.top_m() + ROOF_CLEARANCE_M - slope * o.ground_distance_m(at))
+        .fold(f64::NEG_INFINITY, f64::max)
+}
 
 /// The low-flight bench's path (module docs): a track along the ground planned once, the same
 /// for every region, and heights over each region's flight surface.
@@ -307,9 +338,9 @@ fn low_look_deg(script_s: f32) -> f32 {
 }
 
 /// One bench frame on the low path: the fly moved from `state` toward the path's point at
-/// `script_s` over the frame's `dt_s` through `fly_step`'s sweep ([`sweep_fly`]) against
-/// `obstacles`, so it never ends inside a trunk or a boulder; its heading and pitch the path's.
-/// Also the bounce it started, if any.
+/// `script_s`, raised to [`roof_floor_m`], over the frame's `dt_s` through `fly_step`'s sweep
+/// ([`sweep_fly`]) against `obstacles`, so it never ends inside a trunk, a boulder or a building;
+/// its heading and pitch the path's. Also the bounce it started, if any.
 pub fn follow_low_path(
     path: &LowPath,
     state: FlyState,
@@ -318,7 +349,12 @@ pub fn follow_low_path(
     surface: impl Fn(f64, f64) -> f64,
     obstacles: &[Obstacle],
 ) -> (FlyState, Option<FlyBumped>) {
-    let want = path.at(script_s, &surface);
+    let mut want = path.at(script_s, &surface);
+    let xz = DVec2::new(want.pos_m.x, want.pos_m.z);
+    want.pos_m.y = want
+        .pos_m
+        .y
+        .max(roof_floor_m(xz, obstacles, roof_slope(script_s)));
     let dt = dt_s.max(1e-4);
     let velocity = (want.pos_m - state.pos_m) / f64::from(dt);
     let (moved, bump) = sweep_fly(state, velocity, dt, false, surface, obstacles);
@@ -1102,6 +1138,87 @@ mod tests {
                 state.pos_m
             );
         }
+    }
+
+    /// M5 Task 15 (the owner saw the town skim slam into a wall again and again): a row of
+    /// 6 m houses across the skim, 4 m streets between them and one 30 m yard. The fly hops the
+    /// roofs without a bounce, never sinks or climbs faster than [`ROOF_CLIMB_MPS`], stays over
+    /// the roofs across a narrow street and drops back to the skim in the wide yard.
+    #[test]
+    fn the_low_path_hops_roofs_and_dips_only_into_wide_yards() {
+        use crate::fly_camera::FLY_RADIUS_M;
+        let r = f64::from(FLY_RADIUS_M);
+        let path = LowPath::plan();
+        let flat = |_: f64, _: f64| 0.0;
+        let origin = path.at(15.5, flat).pos_m.xz();
+        let north = DVec2::NEG_Y;
+        // House centres along the skim (m from `origin`), 8 m deep: 4 m streets, and a 30 m
+        // yard between the houses at 36 and 74 m.
+        let along = [0.0, 12.0, 24.0, 36.0, 74.0, 86.0, 98.0];
+        let houses: Vec<Obstacle> = along
+            .iter()
+            .map(|s| {
+                let c = origin + north * *s;
+                Obstacle::OrientedBox {
+                    centre_m: DVec3::new(c.x, 3.0, c.y),
+                    half_m: Vec3::new(6.0, 3.0, 4.0),
+                    yaw: 0.0,
+                }
+            })
+            .collect();
+        assert!(houses.iter().all(|h| h.top_m() == 6.0));
+        let dt = 1.0 / 60.0;
+        let mut state = path.at(0.0, flat);
+        let mut t = 0.0f32;
+        let (mut bumps, mut fastest, mut samples) = (0usize, 0.0f64, Vec::new());
+        while t < 2.0 * SEGMENT_SECS {
+            t += dt;
+            let (next, bump) = follow_low_path(&path, state, t, dt, flat, &houses);
+            bumps += usize::from(bump.is_some());
+            for h in &houses {
+                assert!(
+                    !h.holds(next.pos_m, r),
+                    "{t} s: {} inside {h:?}",
+                    next.pos_m
+                );
+            }
+            if t > SEGMENT_SECS + 1.0 {
+                fastest = fastest.max((next.pos_m.y - state.pos_m.y).abs() / f64::from(dt));
+                samples.push(((next.pos_m.xz() - origin).dot(north), next.pos_m.y));
+            }
+            state = next;
+        }
+        assert_eq!(bumps, 0, "no bounce off a wall");
+        assert!(
+            fastest <= ROOF_CLIMB_MPS + 0.05,
+            "climbs or sinks at {fastest} m/s"
+        );
+        let height_at = |s: f64| {
+            samples
+                .iter()
+                .min_by(|a, b| (a.0 - s).abs().total_cmp(&(b.0 - s).abs()))
+                .unwrap()
+                .1
+        };
+        // Over a roof, and over the 4 m street between two.
+        assert!(height_at(12.0) >= 6.0 + ROOF_CLEARANCE_M - 1e-6);
+        assert!(height_at(6.0) > 6.0, "{} m in the street", height_at(6.0));
+        // Down to the skim in the middle of the yard.
+        let yard = height_at(55.0);
+        assert!(
+            (yard - f64::from(SKIM_AGL_M)).abs() < 0.05,
+            "{yard} m in the yard"
+        );
+        // Faster, the path dips less: the weave's slope is gentler than the skim's.
+        assert!(roof_slope(2.5 * SEGMENT_SECS) < roof_slope(1.5 * SEGMENT_SECS));
+        assert!(roof_slope(1.5 * SEGMENT_SECS) <= ROOF_SLOPE_MAX);
+        // Trunks and boulders don't raise it.
+        let trunk = Obstacle::Capsule {
+            base_m: DVec3::ZERO,
+            height_m: 20.0,
+            radius_m: 0.5,
+        };
+        assert_eq!(roof_floor_m(DVec2::ZERO, &[trunk], 1.0), f64::NEG_INFINITY);
     }
 
     #[test]

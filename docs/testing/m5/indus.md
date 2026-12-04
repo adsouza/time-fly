@@ -76,5 +76,8 @@ real data by the ignored test `indus_bench_poses` in `crates/timefly/tests/regio
 
 The low path heads north from the region's centre and is about 4 km out during the 5 m weave
 (30 to 45 s, from 3.92 to 4.08 km), so each low-flight region is centred about 3.95 km south of
-its target. Mohenjo-daro (240 ha) is the densest documented town in reach; Amri, the next
+its target. In a town the path climbs over each roof and dips into the yards and streets
+between them, no faster than 5 m/s up or down, so at the skim's 8 m/s it drops only about a metre
+below the roofs into Mohenjo-daro's streets (`indus_town_low_path` prints the profile; 0 bounces).
+Mohenjo-daro (240 ha) is the densest documented town in reach; Amri, the next
 documented site, is about 159 km away, outside the inner field.

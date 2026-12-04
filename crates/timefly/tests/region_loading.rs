@@ -3766,3 +3766,110 @@ fn indus_bench_poses() {
         println!("low path at {t} s: x {:.0} z {:.0}", p.x, p.z);
     }
 }
+
+/// M5 Task 15 (the owner saw the town skim slam into a wall): the low-flight bench's
+/// Mohenjo-daro town skim over the real layout. Generates the bench region, places the
+/// settlement tiles under the low path, flies the path's frames at 60 fps through
+/// `follow_low_path` against the buildings near the fly, as the bench does, and prints the
+/// bounces and the height profile over the skim and the weave: how high above the ground, and
+/// whether below the roofs round it (dipped into a yard or street).
+#[test]
+#[ignore = "needs the real bake, climate and tiles under assets/; prints the town skim's profile"]
+fn indus_town_low_path() {
+    use timefly::bench::region::path::{SEGMENT_SECS, follow_low_path};
+    use timefly::bench::region::{LowPath, SCRIPT_SECS};
+    use timefly::fly_camera::{Obstacle, flight_surface_m};
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::settlement::bce_age;
+    use timefly_core::terrain::LodSettings;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        use timefly::time::TimePlugin;
+        app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+    });
+    let age = bce_age(2260.0);
+    // `LOW_FLIGHT_REGIONS`' Mohenjo-daro town.
+    request(&mut app, 27.29365, 68.13889, age.0);
+    let deadline = Instant::now() + Duration::from_secs(900);
+    while state(&app) != RegionState::InRegion {
+        app.update();
+        assert!(Instant::now() < deadline, "no region");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    let grid = active(&app).grid.clone();
+    let settings = LodSettings::region();
+    let surface = |x: f64, z: f64| flight_surface_m(&grid, &settings, x, z);
+    let path = LowPath::plan();
+    let track: Vec<_> = (0..=(SCRIPT_SECS * 4.0) as u32)
+        .map(|i| path.at(i as f32 / 4.0, |_, _| 0.0).pos_m)
+        .collect();
+    let steps = app.world().resource::<LandUse>().steps_for(age);
+    let source = SettlementSource::of(grid.clone(), settings, steps);
+    let mut buildings: Vec<Obstacle> = Vec::new();
+    for iz in -7..7 {
+        for ix in -7..7 {
+            let layout = place_settlement_tile(&source, SettlementTileKey { ix, iz });
+            for b in &layout.buildings {
+                let c = b.building.footprint.centre;
+                if track.iter().any(|p| (p.x - c[0]).hypot(p.z - c[1]) < 80.0) {
+                    buildings.extend(b.obstacles());
+                }
+            }
+        }
+    }
+    println!(
+        "{} building parts within 80 m of the track",
+        buildings.len()
+    );
+    let dt = 1.0 / 60.0;
+    let mut state_ = path.at(0.0, surface);
+    let (mut t, mut bumps, mut dipped, mut low_frames) = (0.0f32, 0usize, 0usize, 0usize);
+    let mut last_print = -1.0f32;
+    while t < SCRIPT_SECS {
+        t = (t + dt).min(SCRIPT_SECS);
+        let near: Vec<Obstacle> = buildings
+            .iter()
+            .copied()
+            .filter(|o| o.xz().distance(state_.pos_m.xz()) <= 50.0)
+            .collect();
+        let (next, bump) = follow_low_path(&path, state_, t, dt, surface, &near);
+        bumps += usize::from(bump.is_some());
+        let p = next.pos_m;
+        let ground = surface(p.x, p.z);
+        // The tallest roof within 10 m that the fly is not over.
+        let roof_round = near
+            .iter()
+            .filter(|o| o.ground_distance_m(p.xz()) < 10.0)
+            .map(|o| o.top_m())
+            .fold(f64::NEG_INFINITY, f64::max);
+        let over = near.iter().any(|o| o.ground_distance_m(p.xz()) == 0.0);
+        let below_roofs = !over && p.y < roof_round;
+        if (SEGMENT_SECS..3.0 * SEGMENT_SECS).contains(&t) {
+            low_frames += 1;
+            dipped += usize::from(below_roofs);
+            if t - last_print >= 0.5 {
+                last_print = t;
+                println!(
+                    "{t:5.1} s: {:5.2} m above the ground, roofs round {}, {}{}",
+                    p.y - ground,
+                    if roof_round.is_finite() {
+                        format!("{:5.2} m", roof_round - ground)
+                    } else {
+                        "none".to_string()
+                    },
+                    if over { "over a roof" } else { "in the open" },
+                    if below_roofs { ", below the roofs" } else { "" }
+                );
+            }
+        }
+        state_ = next;
+    }
+    println!(
+        "bounces {bumps}; below the roofs round it in {dipped} of {low_frames} skim and weave frames"
+    );
+}
