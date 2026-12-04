@@ -177,7 +177,7 @@ fn sun() -> vec3<f32> {
 //     constants, seeds and lattice keys) adds relief, and the coastline rule lets it draw
 //     fractal coasts only where the source data is uncertain.
 
-@if(PLATE_PIECES || RECENT_GLOBE) {
+@if(PLATE_PIECES || RECENT_GLOBE || OCEAN_SHELL) {
 // timefly_core::worldgen::frame::EARTH_RADIUS_M.
 const EARTH_RADIUS_M: f32 = 6371000.0;
 // timefly_core::worldgen::coarse::DEEP_SPACING_M: the PaleoDEMs' spacing.
@@ -215,18 +215,6 @@ fn level_weight(spacing_m: f32, footprint_m: f32) -> f32 {
 // along the steeper screen axis, so an oblique view never aliases.
 fn pixel_footprint_m(dpx: vec3<f32>, dpy: vec3<f32>) -> f32 {
     return max(length(dpx), length(dpy)) * EARTH_RADIUS_M;
-}
-
-// The overview's present-day elevation (m) at render direction `d`: node (row, col) at
-// lat 90 - row / per_deg, lon col / per_deg - 180, sampled at texel centres (TileSet's
-// sample_overview, render axes as timefly_core::geo).
-fn overview_m(d: vec3<f32>) -> f32 {
-    let dims = vec2<f32>(textureDimensions(overview));
-    let per_deg = (dims.y - 1.0) / 180.0;
-    let lat = degrees(asin(clamp(d.y, -1.0, 1.0)));
-    let lon = degrees(atan2(d.x, d.z));
-    let node = vec2<f32>((lon + 180.0) * per_deg, (90.0 - lat) * per_deg);
-    return textureSampleLevel(overview, overview_sampler, (node + 0.5) / dims, 0.0).r;
 }
 
 // Gradient noise of one octave: `cells` lattice cells per Earth radius along unit `p`.
@@ -322,6 +310,57 @@ fn bump_normal(n: vec3<f32>, dpx: vec3<f32>, dpy: vec3<f32>, dhx: f32, dhy: f32)
     }
     let grad = sign(det) * (dhx * r1 + dhy * r2);
     return normalize(abs(det) * n - grad);
+}
+}
+
+@if(PLATE_PIECES || RECENT_GLOBE) {
+// The overview's present-day elevation (m) at render direction `d`: node (row, col) at
+// lat 90 - row / per_deg, lon col / per_deg - 180, sampled at texel centres (TileSet's
+// sample_overview, render axes as timefly_core::geo).
+fn overview_m(d: vec3<f32>) -> f32 {
+    let dims = vec2<f32>(textureDimensions(overview));
+    let per_deg = (dims.y - 1.0) / 180.0;
+    let lat = degrees(asin(clamp(d.y, -1.0, 1.0)));
+    let lon = degrees(atan2(d.x, d.z));
+    let node = vec2<f32>((lon + 180.0) * per_deg, (90.0 - lat) * per_deg);
+    return textureSampleLevel(overview, overview_sampler, (node + 0.5) / dims, 0.0).r;
+}
+}
+
+@if(PLATE_PIECES || OCEAN_SHELL) {
+// Gap land's detailed elevation (m) at era direction `d` for a pixel `footprint_m` wide: what
+// plate pieces draw near a seam (the region seed's detail at the era direction, through the
+// coastline rule), on the frames' own elevation (gap_base_m), so the land skirts and the ocean
+// shell uncover between plates carries the same relief as the plates around it.
+fn gap_fine(d: vec3<f32>, footprint_m: f32) -> f32 {
+    let w = params.endpoint.z;
+    let bits = u32(params.detail.y);
+    let etopo = select(0.0, 1.0 - w, (bits & 1u) != 0u) + select(0.0, w, (bits & 2u) != 0u);
+    let paleo = etopo < 0.5;
+    let spacing = select(OVERVIEW_SPACING_M, DEEP_SPACING_M, paleo);
+    let center = gap_base_m(d);
+    let first = level_weight(spacing, footprint_m);
+    if first <= 0.0 {
+        return center;
+    }
+    let cd = corner_dirs(d, spacing);
+    let c = vec4<f32>(gap_base_m(cd[0]), gap_base_m(cd[1]), gap_base_m(cd[2]), gap_base_m(cd[3]));
+    let detail = detail_m(d, params.seeds.x, spacing, center, corner_slope(c, spacing), footprint_m);
+    let h = select(coastline_clamp(center + detail, c), paleo_height(center, detail, c), paleo);
+    return mix(center, h, first);
+}
+
+// Gap land's (normal, detailed elevation m) at era direction `d`: the normal from central
+// differences a pixel apart, since the callers branch (no screen derivatives there).
+fn gap_shade(d: vec3<f32>, footprint_m: f32) -> vec4<f32> {
+    let fine = gap_fine(d, footprint_m);
+    let eps = max(footprint_m, 1.0) / EARTH_RADIUS_M;
+    let frame = tangent_frame(d);
+    let dh1 = lift_km(gap_fine(normalize(d + frame[0] * eps), footprint_m))
+        - lift_km(gap_fine(normalize(d - frame[0] * eps), footprint_m));
+    let dh2 = lift_km(gap_fine(normalize(d + frame[1] * eps), footprint_m))
+        - lift_km(gap_fine(normalize(d - frame[1] * eps), footprint_m));
+    return vec4<f32>(normal_from_lifts(d, frame, dh1, dh2, eps), fine);
 }
 }
 
@@ -464,6 +503,11 @@ fn era_elevation(plate: Plate, weights: vec2<f32>, d: vec3<f32>) -> f32 {
     return e;
 }
 
+// What gap_fine details in plate pieces' skirts: the frames' own elevation.
+fn gap_base_m(d: vec3<f32>) -> f32 {
+    return frame_elevation(d);
+}
+
 // The frames' own elevation at era direction `d`, mixed by the older weight, ignoring coverage:
 // what the ocean shell draws as gap land (shell_surface_m) where no piece covers the frame.
 fn frame_elevation(d: vec3<f32>) -> f32 {
@@ -582,6 +626,8 @@ fn fragment(in: PieceOut) -> PieceFragment {
     let elev = plate_elevation(plate, w, p);
     // The era direction every plate at this pixel shares (pixel_era_dir uses no derivatives).
     let d_rank = pixel_era_dir(in.clip, in.world);
+    // A skirt's pixel footprint on the surface it uncovers (the skirt itself is a wall).
+    let rank_footprint = pixel_footprint_m(dpdx(d_rank), dpdy(d_rank));
     let fine = plate_fine(plate, w, p, d_rank, clamp(in.seam, 0.0, 1.0), footprint);
     // The detail's extra lift over the frames' (km), which only shades: the vertices stay put.
     let extra = (max(fine, 0.0) - max(elev, 0.0)) * params.shape.y / 1000.0;
@@ -605,11 +651,17 @@ fn fragment(in: PieceOut) -> PieceFragment {
         if !(e > 0.0) || !(era_elevation(plate, w, d_rank) > 0.0) {
             discard;
         }
+        // Close up the land carries the plates' relief (gap_fine), not a flat footprint cell.
+        let gap = gap_shade(d_rank, rank_footprint);
+        if !(gap.w > 0.0) {
+            discard;
+        }
         // Fill only: halfway down to the ocean shell, behind every plate surface (all at or
         // above sea level at d_rank) and in front of the shell, so a skirt shows only in a crack.
         out.depth = radial_depth(d_rank, params.shape.x - 0.5 * params.shape.w);
+        let n = select(gap.xyz, d_rank, !(rank_footprint > 0.0));
         out.color = select(
-            vec4<f32>(painterly(land_albedo(e), d_rank, sun(), d_rank), 1.0),
+            vec4<f32>(painterly(land_albedo(gap.w), n, sun(), d_rank), 1.0),
             vec4<f32>(0.0, 1.0, 1.0, 1.0),
             debug_view()
         );
@@ -680,6 +732,11 @@ fn shell_elevation(d: vec3<f32>) -> f32 {
     return mix(a, b, w);
 }
 
+// What gap_fine details on the shell: its own gap land (covered texels are ocean).
+fn gap_base_m(d: vec3<f32>) -> f32 {
+    return shell_elevation(d);
+}
+
 @vertex
 fn vertex(v: SphereVertex) -> SphereOut {
     var out: SphereOut;
@@ -694,14 +751,23 @@ fn vertex(v: SphereVertex) -> SphereOut {
 @fragment
 fn fragment(in: SphereOut) -> @location(0) vec4<f32> {
     let d = normalize(in.dir);
+    // Before any branch: screen derivatives need uniform control flow.
+    let footprint = pixel_footprint_m(dpdx(d), dpdy(d));
     let e = shell_elevation(d);
-    let gap_land = e > 0.0;
     if debug_view() {
-        return select(vec4<f32>(0.0, 0.0, 1.0, 1.0), vec4<f32>(0.0, 1.0, 1.0, 1.0), gap_land);
+        return select(vec4<f32>(0.0, 0.0, 1.0, 1.0), vec4<f32>(0.0, 1.0, 1.0, 1.0), e > 0.0);
     }
-    // Gap land is drawn flat on the shell, in the land palette.
-    let albedo = select(water_albedo(select(e, params.shape.z, !(e <= 0.0))), land_albedo(e), gap_land);
-    return vec4<f32>(painterly(albedo, d, sun(), d), 1.0);
+    if e > 0.0 {
+        // Gap land, in the land palette with the plates' relief close up (gap_shade); where the
+        // detail dips below sea level it is shallow water, as at a plate's own coast.
+        let gap = gap_shade(d, footprint);
+        if gap.w > 0.0 {
+            let n = select(gap.xyz, d, !(footprint > 0.0));
+            return vec4<f32>(painterly(land_albedo(gap.w), n, sun(), d), 1.0);
+        }
+        return vec4<f32>(painterly(water_albedo(params.shape.z), d, sun(), d), 1.0);
+    }
+    return vec4<f32>(painterly(water_albedo(select(e, params.shape.z, !(e <= 0.0))), d, sun(), d), 1.0);
 }
 }
 
