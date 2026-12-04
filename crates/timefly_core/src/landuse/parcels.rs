@@ -44,11 +44,17 @@ pub const FIELD_SEA_PROBE_M: f32 = 70.0;
 /// would be steeper than any field.
 pub const FIELD_SEA_CHECK_M: f32 = 15.0;
 
+/// A wood's grassy margin beside a field: its mean depth (m), and how far along the edge its
+/// line wanders before it turns back (m).
+pub const WOOD_EDGE_M: f32 = 12.0;
+pub const WOOD_EDGE_SCALE_M: f32 = 30.0;
+
 /// The hash seeds, as the shader has them.
 pub const SEED_WARP: [u32; 2] = [0x51a7e1, 0x51a7e2];
 pub const SEED_ANGLE: u32 = 0x51a7e3;
 pub const SEED_SIZE: u32 = 0x51a7e5;
 pub const SEED_FARMED: u32 = 0x51a7e7;
+pub const SEED_WOOD_EDGE: u32 = 0x51a7eb;
 
 /// A unit hash of a block or parcel, in [0, 1): `terrain.wesl`'s `unit_hash`.
 pub fn unit_hash(cell: [i32; 2], seed: u32) -> f32 {
@@ -90,6 +96,12 @@ pub struct Parcel {
 
 /// The parcel under region-local `xz` (m).
 pub fn parcel_at(xz: [f32; 2]) -> Parcel {
+    parcel_frame(xz).0
+}
+
+/// The parcel under region-local `xz` (m), with `xz` in its block's turned frame and the
+/// block's parcel size (m): `fields_at`'s `q` and `size`.
+fn parcel_frame(xz: [f32; 2]) -> (Parcel, [f32; 2], [f32; 2]) {
     let b = block_coords(xz);
     let block = [b[0].floor() as i32, b[1].floor() as i32];
     let angle = unit_hash(block, SEED_ANGLE) * std::f32::consts::PI;
@@ -104,15 +116,71 @@ pub fn parcel_at(xz: [f32; 2]) -> Parcel {
         (q[0] / size[0]).floor() as i32,
         (q[1] / size[1]).floor() as i32,
     ];
+    let parcel = Parcel {
+        block,
+        cell,
+        h: parcel_hash(block, cell),
+    };
+    (parcel, q, size)
+}
+
+/// A parcel's hash against the crop and pasture shares.
+fn parcel_hash(block: [i32; 2], cell: [i32; 2]) -> f32 {
     let keyed = [
         cell[0].wrapping_add(block[0].wrapping_mul(4096)),
         cell[1].wrapping_add(block[1].wrapping_mul(4096)),
     ];
-    Parcel {
-        block,
-        cell,
-        h: unit_hash(keyed, SEED_FARMED),
+    unit_hash(keyed, SEED_FARMED)
+}
+
+/// About how much of the wild parcels' ground lies in a wood's grassy margin where the farmed
+/// share is `share`: the ground within the margin's mean depth (plus its fade) of a parcel's
+/// edge, on a parcel of the nominal [`PARCEL_M`], times the chance that the parcel across that
+/// edge is farmed. The trees and the painted wood divide by `1 − this` in the rest of the wild
+/// ground, so their totals still follow the land use.
+pub fn wood_margin_share(share: f32) -> f32 {
+    let d = 2.0 * (WOOD_EDGE_M + 1.5);
+    let [l, w] = PARCEL_M;
+    let near_edge = 1.0 - ((l - d) * (w - d)) / (l * w);
+    near_edge * share.clamp(0.0, 1.0)
+}
+
+/// Whether region-local `xz` (m) lies in a wood's grassy margin: in a wild parcel, within the
+/// ragged line [`WOOD_EDGE_M`] × (1 + noise over [`WOOD_EDGE_SCALE_M`]) of its nearest edge
+/// (plus the paint's 1.5 m fade), where the parcel across that edge is farmed. The paint draws
+/// grass there and stops the painted wood (`fields_at`'s `margin`); the trees keep out of it too.
+pub fn in_wood_margin(xz: [f32; 2], crop: f32, pasture: f32) -> bool {
+    let share = crop + pasture;
+    if share <= MIN_FARMED {
+        return false;
     }
+    let (parcel, q, size) = parcel_frame(xz);
+    if parcel.h < share {
+        return false;
+    }
+    let lo = [
+        q[0] - parcel.cell[0] as f32 * size[0],
+        q[1] - parcel.cell[1] as f32 * size[1],
+    ];
+    let hi = [
+        (parcel.cell[0] + 1) as f32 * size[0] - q[0],
+        (parcel.cell[1] + 1) as f32 * size[1] - q[1],
+    ];
+    // The nearest edge and the parcel across it, in the shader's order.
+    let c = parcel.cell;
+    let (mut across, mut d) = ([c[0] - 1, c[1]], lo[0]);
+    if hi[0] < d {
+        (across, d) = ([c[0] + 1, c[1]], hi[0]);
+    }
+    if lo[1] < d {
+        (across, d) = ([c[0], c[1] - 1], lo[1]);
+    }
+    if hi[1] < d {
+        across = [c[0], c[1] + 1];
+    }
+    let edge_dist = lo[0].min(hi[0]).min(lo[1].min(hi[1]));
+    let ragged = WOOD_EDGE_M * (1.0 + brush(xz, WOOD_EDGE_SCALE_M, SEED_WOOD_EDGE));
+    parcel_hash(parcel.block, across) < share && edge_dist < ragged + 1.5
 }
 
 /// Whether the parcel under region-local `xz` (m) is farmed (crop or pasture) where the land-use
@@ -206,12 +274,22 @@ mod tests {
             "const FIELD_SEA_CHECK_M: f32 = {FIELD_SEA_CHECK_M:.1};"
         ));
         has(format!("crop + pasture <= {MIN_FARMED}"));
+        has(format!("const WOOD_EDGE_M: f32 = {WOOD_EDGE_M:.1};"));
+        has(format!(
+            "const WOOD_MARGIN_NEAR_EDGE: f32 = {:.4};",
+            wood_margin_share(1.0)
+        ));
+        has(format!(
+            "const WOOD_EDGE_SCALE_M: f32 = {WOOD_EDGE_SCALE_M:.1};"
+        ));
         for (seed, what) in [
             (SEED_WARP[0], "BLOCK_WARP_SCALE_M"),
             (SEED_WARP[1], "BLOCK_WARP_SCALE_M"),
             (SEED_ANGLE, "unit_hash(block"),
             (SEED_SIZE, "unit_hash(block"),
             (SEED_FARMED, "unit_hash(parcel + block * 4096"),
+            (SEED_FARMED, "unit_hash(across + block * 4096"),
+            (SEED_WOOD_EDGE, "WOOD_EDGE_SCALE_M"),
         ] {
             has(format!("{what}, {seed:#x}u)"));
         }

@@ -73,7 +73,7 @@ use crate::worldgen::biome::{
 };
 use crate::worldgen::frame::FrameBasis;
 use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
-use crate::worldgen::grid::{Field, RegionGrid, decode_snowline_raise};
+use crate::worldgen::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
 use crate::worldgen::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
 
 /// A plant's base is set this share of its height into the drawn ground.
@@ -456,8 +456,10 @@ pub(crate) fn decide_cell(
 
 /// What land use leaves of a class (M5 Task 9): ground plants and boulders keep their density
 /// (fields are the terrain paint's, ruling R17). Trees and shrubs keep none in a parcel the paint
-/// farms ([`parcels::farmed`]), and elsewhere `(1 − clearing) / (1 − farmed)`, so that over many
-/// parcels they still keep `1 − clearing` of themselves. The shares are read bilinearly and
+/// farms ([`parcels::farmed`]) nor in the grassy margin where a wood meets one
+/// ([`parcels::in_wood_margin`]), and elsewhere `(1 − clearing) / ((1 − farmed)(1 − margin))`
+/// ([`parcels::wood_margin_share`]), so that over many parcels they still keep `1 − clearing` of
+/// themselves. The shares are read bilinearly and
 /// blended between the fields as the paint reads them, unknown texels counting as nothing
 /// cleared.
 pub(crate) fn clearing_factor(class: SizeClass, grid: &RegionGrid, x: f64, z: f64) -> f64 {
@@ -471,15 +473,44 @@ pub(crate) fn clearing_factor(class: SizeClass, grid: &RegionGrid, x: f64, z: f6
                 blended_byte(grid, x, z, known) * (255.0 / SHARE_SCALE)
             };
             let (crop, pasture) = (share(LANDUSE_CROPLAND), share(LANDUSE_PASTURE));
+            let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
+            // At the sea's edge the paint lays no field and gives the canopy back
+            // (`parcels::sea_margin`): the trees take it back too.
+            if field_sea_margin(grid, x, z, crop + pasture) < 0.5 {
+                return f64::from(1.0 - clearing);
+            }
             let farmed = (crop + pasture).min(1.0);
-            if farmed >= 1.0 || parcels::farmed([x as f32, z as f32], crop, pasture) {
+            let xz = [x as f32, z as f32];
+            if farmed >= 1.0
+                || parcels::farmed(xz, crop, pasture)
+                || parcels::in_wood_margin(xz, crop, pasture)
+            {
                 return 0.0;
             }
-            let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
-            f64::from(((1.0 - clearing) / (1.0 - farmed)).clamp(0.0, 1.0))
+            let open = (1.0 - farmed) * (1.0 - parcels::wood_margin_share(farmed));
+            f64::from(((1.0 - clearing) / open.max(1e-3)).clamp(0.0, 1.0))
         }
         SizeClass::Ground | SizeClass::Boulder => 1.0,
     }
+}
+
+/// How much of the fields the paint keeps at local `(x, z)` on the sea's shore
+/// ([`parcels::sea_margin`]), as `terrain.wesl` decides it: only where some land use is farmed,
+/// the ground is below [`parcels::FIELD_SEA_CHECK_M`] and a texel round the point carries the
+/// shore flag; 1 elsewhere.
+pub(crate) fn field_sea_margin(grid: &RegionGrid, x: f64, z: f64, share: f32) -> f32 {
+    if share <= parcels::MIN_FARMED || blended_height_m(grid, x, z) >= parcels::FIELD_SEA_CHECK_M {
+        return 1.0;
+    }
+    let shore = blended_byte(grid, x, z, |f: &Field, i: usize| {
+        f.surface()[i][3] & SURFACE_SHORE
+    });
+    if shore <= 0.0 {
+        return 1.0;
+    }
+    parcels::sea_margin([x as f32, z as f32], |p| {
+        blended_height_m(grid, f64::from(p[0]), f64::from(p[1]))
+    })
 }
 
 /// The texel a cell's categories come from: the inner or apron field by the blend weight, then

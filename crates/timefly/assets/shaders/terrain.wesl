@@ -152,6 +152,11 @@ const TRACK_M: f32 = 3.0;
 // line wanders before it turns back (m).
 const WOOD_EDGE_M: f32 = 12.0;
 const WOOD_EDGE_SCALE_M: f32 = 30.0;
+// The canopy cover over which the margin fades in: none in open country, all of it in woodland.
+const WOOD_MARGIN_COVER = vec2<f32>(0.1, 0.4);
+// The share of a nominal parcel within the margin's mean depth (plus its fade) of an edge
+// (`parcels::wood_margin_share` at a farmed share of 1).
+const WOOD_MARGIN_NEAR_EDGE: f32 = 0.5825;
 const CROP_ROW_M: f32 = 4.0;
 const TILLED_SOIL: vec3<f32> = vec3<f32>(0.21, 0.14, 0.085);
 const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
@@ -481,6 +486,7 @@ fn fields_at(
     crop: f32,
     pasture: f32,
     clearing: f32,
+    wood: f32,
     ground: vec3<f32>,
     footprint: f32,
 ) -> Fields {
@@ -545,7 +551,13 @@ fn fields_at(
     out.weight = mix(weight, FIELD_STRENGTH, track);
     out.tilled = mix(tilled * is_crop, crop / 3.0, far);
     let farm = min(crop + pasture, 1.0);
-    let wild_cover = clamp(out.cover / max(1.0 - farm, 1e-3), 0.0, 1.0);
+    // Only where there is a wood to stop (the biome's canopy cover, `wood`) does a wild parcel
+    // keep a grassy margin beside a field: in open country it read as a pale halo round every
+    // field (bug shots of Harappa, 2026-12-04). The rest of the wild ground carries the margin's
+    // share of the wood (`parcels::wood_margin_share`), as the trees do.
+    let wooded = smoothstep(WOOD_MARGIN_COVER.x, WOOD_MARGIN_COVER.y, wood);
+    let margin_share = WOOD_MARGIN_NEAR_EDGE * farm * wooded;
+    let wild_cover = clamp(out.cover / max((1.0 - farm) * (1.0 - margin_share), 1e-3), 0.0, 1.0);
     // A wood that meets a field stops at a ragged line up to two WOOD_EDGE_M inside its
     // parcel, wandering over tens of metres, with a grassy margin out to the field; a wood that
     // meets another wild parcel runs on unbroken. The parcel across the nearest edge decides.
@@ -562,7 +574,7 @@ fn fields_at(
     let wild = 1.0 - is_crop - is_pasture;
     let ragged = WOOD_EDGE_M * (1.0 + brush(xz, WOOD_EDGE_SCALE_M, 0x51a7ebu));
     let margin = wild * across_farmed * (1.0 - smoothstep(ragged - 1.5, ragged + 1.5, edge_dist))
-        * (1.0 - far);
+        * (1.0 - far) * wooded;
     out.cover = mix(wild_cover * wild, out.cover, far) * (1.0 - margin);
     out.colour = mix(out.colour, pasture_colour, margin);
     out.weight = mix(out.weight, FIELD_STRENGTH, margin);
@@ -996,8 +1008,15 @@ fn paint(
     // Land use (M5 Task 9): the farmed parcels take the canopy, as they take the plants, and the
     // wild ones between keep the forest.
     let lu = landuse_at(params, xz);
-    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.ground, footprint);
-    let cover = surf.flags.x * farm.cover;
+    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint);
+    // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
+    // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
+    // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
+    var sea_margin = 1.0;
+    if lu.x + lu.y > 0.002 && height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
+        sea_margin = field_sea_margin(params, xz);
+    }
+    let cover = surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, sea_margin);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
@@ -1095,12 +1114,6 @@ fn paint(
     var field_weight = 0.0;
     var field_tilled = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
-        // Off the sea's edge: no field in the strip the swash washes over (the shore flag is
-        // read unwarped, so lake shores and low plains inland keep theirs).
-        var sea_margin = 1.0;
-        if height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
-            sea_margin = field_sea_margin(params, xz);
-        }
         field_weight = farm.weight * farmable * sea_margin;
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);

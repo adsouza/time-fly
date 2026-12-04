@@ -43,6 +43,11 @@
 //! the house), so the path's point never goes below [`roof_floor_m`]: it climbs to
 //! [`ROOF_CLEARANCE_M`] over each building or hull near it, at no more than [`ROOF_CLIMB_MPS`]
 //! ([`roof_slope`]), and dips into the yards and streets between them that are wide enough.
+//! The treetop run skims the trees' tops, not a fixed height: from its start (eased in over
+//! [`LOW_EASE_S`]) and through the climb the point never goes below [`canopy_floor_m`],
+//! [`CANOPY_CLEARANCE_M`] over the tops of the trees near it, so in a tall rainforest it rides
+//! over the crowns instead of through them (owner 2026-12-04: the Amazon's treetop run flew
+//! through the canopy).
 
 use std::f32::consts::{PI, TAU};
 
@@ -57,6 +62,7 @@ use crate::fly_camera::{
     EDGE_M, FlyBumped, FlyState, Obstacle, START_PITCH_DEG, fly_speed, pitch_for_look_deg,
     sweep_fly,
 };
+use crate::plants::obstacles::TreeTop;
 use crate::region::CAMERA_START_ALTITUDE_M;
 
 /// Seconds of each [`Segment`].
@@ -225,6 +231,36 @@ pub fn roof_floor_m(at: DVec2, obstacles: &[Obstacle], slope: f64) -> f64 {
         .fold(f64::NEG_INFINITY, f64::max)
 }
 
+/// The treetop run and the climb keep this far (m) above the tops of the trees near them...
+pub const CANOPY_CLEARANCE_M: f64 = 4.0;
+/// ...each tree's floor falling away this steeply (m per m) past its crown's reach, so the run
+/// rises over a crown ahead and settles past it rather than stepping.
+pub const CANOPY_SHOULDER: f64 = 1.0;
+
+/// The canopy floor at `at` (`x, z`) under the trees `tops` near it: over each,
+/// [`CANOPY_CLEARANCE_M`] above its top within its crown's reach, falling by [`CANOPY_SHOULDER`]
+/// per metre past it; the highest. `−∞` with no trees.
+pub fn canopy_floor_m(at: DVec2, tops: &[TreeTop]) -> f64 {
+    tops.iter()
+        .map(|t| {
+            t.top_m + CANOPY_CLEARANCE_M
+                - CANOPY_SHOULDER * (t.xz.distance(at) - t.crown_m).max(0.0)
+        })
+        .fold(f64::NEG_INFINITY, f64::max)
+}
+
+/// How much of the canopy floor the low path keeps to at `script_s`: none before the treetop
+/// run (the skim and the weave fly under the crowns, among the trunks), eased in over its
+/// first [`LOW_EASE_S`], all of it from then through the climb.
+pub fn canopy_weight(script_s: f32) -> f64 {
+    let u = script_s - 3.0 * SEGMENT_SECS;
+    if u <= 0.0 {
+        0.0
+    } else {
+        f64::from(smoothstep(u / LOW_EASE_S))
+    }
+}
+
 /// The low-flight bench's path (module docs): a track along the ground planned once, the same
 /// for every region, and heights over each region's flight surface.
 #[derive(Clone, Debug, PartialEq)]
@@ -348,6 +384,7 @@ pub fn follow_low_path(
     dt_s: f32,
     surface: impl Fn(f64, f64) -> f64,
     obstacles: &[Obstacle],
+    tops: &[TreeTop],
 ) -> (FlyState, Option<FlyBumped>) {
     let mut want = path.at(script_s, &surface);
     let xz = DVec2::new(want.pos_m.x, want.pos_m.z);
@@ -355,6 +392,10 @@ pub fn follow_low_path(
         .pos_m
         .y
         .max(roof_floor_m(xz, obstacles, roof_slope(script_s)));
+    let canopy = canopy_floor_m(xz, tops);
+    if canopy > want.pos_m.y {
+        want.pos_m.y += canopy_weight(script_s) * (canopy - want.pos_m.y);
+    }
     let dt = dt_s.max(1e-4);
     let velocity = (want.pos_m - state.pos_m) / f64::from(dt);
     let (moved, bump) = sweep_fly(state, velocity, dt, false, surface, obstacles);
@@ -1110,7 +1151,7 @@ mod tests {
                     .filter(|o| o.xz().distance(state.pos_m.xz()) <= 50.0)
                     .collect();
                 hazards += usize::from(near.iter().any(|o| o.holds(want, r)));
-                let (next, bump) = follow_low_path(&path, state, t, dt, surface, &near);
+                let (next, bump) = follow_low_path(&path, state, t, dt, surface, &near, &[]);
                 bumps += usize::from(bump.is_some());
                 for o in &near {
                     assert!(
@@ -1173,7 +1214,7 @@ mod tests {
         let (mut bumps, mut fastest, mut samples) = (0usize, 0.0f64, Vec::new());
         while t < 2.0 * SEGMENT_SECS {
             t += dt;
-            let (next, bump) = follow_low_path(&path, state, t, dt, flat, &houses);
+            let (next, bump) = follow_low_path(&path, state, t, dt, flat, &houses, &[]);
             bumps += usize::from(bump.is_some());
             for h in &houses {
                 assert!(
@@ -1219,6 +1260,81 @@ mod tests {
             radius_m: 0.5,
         };
         assert_eq!(roof_floor_m(DVec2::ZERO, &[trunk], 1.0), f64::NEG_INFINITY);
+    }
+
+    /// A rainforest of 30-45 m trees along the path (owner 2026-12-04: the Amazon's treetop run
+    /// flew through the crowns): the skim and the weave stay among the trunks, under the
+    /// canopy; the treetop run, once eased in, and the climb keep over every crown near them.
+    #[test]
+    fn the_treetop_run_rides_over_a_tall_canopy() {
+        let path = LowPath::plan();
+        let surface = bumpy(inland);
+        let track: Vec<DVec2> = (0..=3000)
+            .map(|k| path.at(SCRIPT_SECS * k as f32 / 3000.0, surface).pos_m.xz())
+            .collect();
+        let jitter = |i: u64, salt: u64| {
+            (crate::plants::material::pcg(((i * 0x9E37) ^ salt) as u32) >> 8) as f64 / 16_777_216.0
+        };
+        // Trees every 12 m near the track.
+        let mut trees: Vec<TreeTop> = Vec::new();
+        let (lo, hi) = track.iter().fold((DVec2::MAX, DVec2::MIN), |(lo, hi), p| {
+            (lo.min(*p), hi.max(*p))
+        });
+        let mut i = 0u64;
+        let mut z = lo.y - 60.0;
+        while z < hi.y + 60.0 {
+            let mut x = lo.x - 60.0;
+            while x < hi.x + 60.0 {
+                i += 1;
+                let at = DVec2::new(x + 4.0 * jitter(i, 3), z + 4.0 * jitter(i, 7));
+                if track.iter().any(|p| p.distance(at) < 60.0) {
+                    let h = 30.0 + 15.0 * jitter(i, 11);
+                    trees.push(TreeTop {
+                        xz: at,
+                        top_m: surface(at.x, at.y) + h,
+                        crown_m: 0.3 * h,
+                    });
+                }
+                x += 12.0;
+            }
+            z += 12.0;
+        }
+        assert!(trees.len() > 500, "{} trees", trees.len());
+        let dt = 1.0 / 60.0;
+        let mut state = path.at(0.0, surface);
+        let mut t = 0.0f32;
+        let (mut under, mut over) = (0usize, 0usize);
+        while t < SCRIPT_SECS {
+            t = (t + dt).min(SCRIPT_SECS);
+            let tops: Vec<TreeTop> = trees
+                .iter()
+                .copied()
+                .filter(|o| o.xz.distance(state.pos_m.xz()) <= 50.0)
+                .collect();
+            let (next, _) = follow_low_path(&path, state, t, dt, surface, &[], &tops);
+            let p = next.pos_m;
+            let crowns = canopy_floor_m(p.xz(), &tops) - CANOPY_CLEARANCE_M;
+            match low_segment(t) {
+                // Among the trunks, under the canopy's crowns.
+                1 | 2 => {
+                    assert!(p.y < crowns, "{t} s: {p} over the crowns at {crowns}");
+                    under += 1;
+                }
+                // Over every crown once the run has eased in, and through the climb.
+                3 | 4 if t >= 3.0 * SEGMENT_SECS + LOW_EASE_S + 0.5 => {
+                    assert!(p.y >= crowns + 1.0, "{t} s: {p} in the crowns at {crowns}");
+                    over += 1;
+                }
+                _ => {}
+            }
+            state = next;
+        }
+        assert!(under > 1000 && over > 1000, "{under} {over}");
+        // No trees, no floor; no floor before the treetop run.
+        assert_eq!(canopy_floor_m(DVec2::ZERO, &[]), f64::NEG_INFINITY);
+        assert_eq!(canopy_weight(2.9 * SEGMENT_SECS), 0.0);
+        assert_eq!(canopy_weight(3.0 * SEGMENT_SECS + LOW_EASE_S), 1.0);
+        assert_eq!(canopy_weight(4.5 * SEGMENT_SECS), 1.0);
     }
 
     #[test]

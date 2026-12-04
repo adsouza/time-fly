@@ -175,17 +175,29 @@ fn parts_are_coded() {
                     assert_eq!(part.is_foliage(), foliage, "{kind:?} {lod:?} {i}: {part:?}");
                     assert!((0.0..=1.0).contains(&c[1]), "sway weight {}", c[1]);
                     assert!(c[2] == 0.0 || c[2] == 1.0, "card flag {}", c[2]);
-                    assert_eq!(c[3], 1.0);
                     // Leaf cards only in the foliage mesh, only leaves, their UVs spanning
-                    // the card; every other UV inside it too.
+                    // the card; every other UV inside it too, but bark's: the share of the way
+                    // round its stem, and its length up it (mesh units), its alpha the stem's
+                    // circumference.
                     if c[2] == 1.0 {
                         assert!(foliage && part == PlantPart::Leaf, "{kind:?} {lod:?} {i}");
                     }
                     let uv = p.uvs[k];
-                    assert!(
-                        uv.iter().all(|u| (0.0..=1.0).contains(u)),
-                        "{kind:?} {lod:?} {i}: uv {uv:?}"
-                    );
+                    if part == PlantPart::Bark {
+                        assert!(
+                            c[3] > 0.0 && c[3] < 2.0,
+                            "{kind:?} {lod:?} {i}: round {}",
+                            c[3]
+                        );
+                        assert!((0.0..=1.0).contains(&uv[0]), "{kind:?} {lod:?} {i}: {uv:?}");
+                        assert!((0.0..=1.6).contains(&uv[1]), "{kind:?} {lod:?} {i}: {uv:?}");
+                    } else {
+                        assert_eq!(c[3], 1.0);
+                        assert!(
+                            uv.iter().all(|u| (0.0..=1.0).contains(u)),
+                            "{kind:?} {lod:?} {i}: uv {uv:?}"
+                        );
+                    }
                     let n = p.normals[k];
                     assert!((n.length() - 1.0).abs() < 1e-3, "{kind:?} {lod:?} {i}: {n}");
                 }
@@ -214,11 +226,11 @@ fn trunks_have_no_sway_at_the_base() {
                     most = most.max(c[1]);
                 }
             }
-            // Every plant sways a little (mats and boulders are not plants that sway).
-            if kind != PlantKind::MicrobialMat {
+            // Every plant sways a little (mats, moss cushions and boulders do not).
+            if !matches!(kind, PlantKind::MicrobialMat | PlantKind::Moss) {
                 assert!(most > 0.1, "{kind:?} {lod:?} {i}: no sway");
             } else {
-                assert_eq!(most, 0.0, "{kind:?}: a mat is rigid");
+                assert_eq!(most, 0.0, "{kind:?}: rigid");
             }
         }
     }
@@ -295,7 +307,8 @@ fn kinds_are_built_from_their_parts() {
             }
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
-            GrassTuft | Moss | EarlyStalk => &[Grass],
+            GrassTuft | EarlyStalk => &[Grass],
+            PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
             Mushroom | Prototaxites => &[Cap],
             MicrobialMat => &[Rock],

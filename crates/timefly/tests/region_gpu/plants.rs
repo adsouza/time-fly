@@ -530,7 +530,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     let mut rng = SplitMix(0x13C_5A3E);
     let mut queries: Vec<[f32; 4]> = Vec::new();
     for k in 0..32_768 {
-        let part = PlantPart::ALL[rng.below(6) as usize];
+        let part = PlantPart::ALL[rng.below(PlantPart::ALL.len() as u32) as usize];
         let card = part == PlantPart::Leaf && rng.below(2) == 0;
         let uv = [rng.unit(), rng.unit()];
         let seed = rng.next() as u32 & 0xFF_FFFF;

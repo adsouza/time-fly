@@ -483,6 +483,21 @@ elevations along it, less 10 m (`TODAY_RIVER_BURN_M`), never below sea level on 
 graph's bed there is the running minimum itself. Without it the lattice's routes across flat
 plains leave the real courses: the lower Indus ran about 90 km east of Sehwan.
 
+## Past river courses: hand-traced
+
+`data/hydrology/rivers_past.json` holds courses that ran only for a span of the past, for the
+Harappan towns of Milestone 5 (owner, 2026-12-04, R33 in `docs/testing/m5/rulings-for-review.md`):
+the Ravi's old bed beside Harappa and the Indus beside Mohenjo-daro (detours of today's courses),
+and the Hakra through Cholistan and the Chautang (Drishadvati) past Rakhigarhi, both dry today.
+Each entry gives its span in calendar years BCE, its cited waypoints and their sources. Its points
+are the least-cost path through the waypoints over ETOPO 2022 60″ cells, a step costing its length
+× (1 + 2 × the cell's height above the lowest cell within 8 cells), simplified to 0.004° and
+rounded to 0.001°:
+`uv run --project tools/bake python tools/dev/trace_past_rivers.py data/hydrology/rivers_past.json data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc`.
+A pass whose age falls in a course's span burns it as it burns today's courses: a detour in place
+of the stretch of today's course between its ends, a whole course after today's. The ridged steps
+(`ridged_steps.bin`) are baked from today's courses only.
+
 ## Culture regions: Natural Earth
 
 | File | Size (bytes) | SHA-256 |

@@ -2825,3 +2825,117 @@ fn past_closed_basins_keep_to_todays_lakes() {
         }
     }
 }
+
+/// The Harappan towns this check measures, with the farthest the drawn water may lie from each
+/// (km): every one stood on a river or a flood channel (`data/hydrology/rivers_past.json`).
+const HARAPPAN_RIVER_TOWNS: [(&str, f64); 5] = [
+    ("Mohenjo-daro", 5.0),
+    ("Harappa", 3.0),
+    ("Rakhigarhi", 3.0),
+    ("Ganweriwala", 3.0),
+    ("Baror", 3.0),
+];
+
+/// The distance (m) from the inner field's centre to its nearest texel of drawn river water
+/// (a river texel inside its ribbon), `f64::INFINITY` with none.
+fn nearest_river_water_m(f: &timefly_core::worldgen::generate::Field) -> f64 {
+    use timefly_core::worldgen::grid::decode_river;
+    let n = f.res() as usize;
+    let mut best = f64::INFINITY;
+    for i in 0..n * n {
+        if f.is_river(i) && decode_river(f.river_at(i))[0] >= 0.0 {
+            let (x, z) = f.local_of((i / n) as u32, (i % n) as u32);
+            best = best.min(x.hypot(z));
+        }
+    }
+    best
+}
+
+/// The Harappan cities by their rivers (the owner's playtest, 2026-12-04: "the cities are in the
+/// middle of the desert instead of by rivers"). In 2260 BCE, with the game's pass (Beyer's grids
+/// anchored to today's), each of [`HARAPPAN_RIVER_TOWNS`] has drawn river water within its
+/// reach: the Indus by Mohenjo-daro, the Ravi's old bed by Harappa, the Chautang by Rakhigarhi
+/// and the Hakra by Ganweriwala and Baror; and the Indus' floodplain is green 4 km either side
+/// of Mohenjo-daro. Prints each town's distance, the discharge of the pass's nearest river node
+/// and the riparian byte along the town's row.
+#[test]
+#[ignore = "needs the real bake, tiles and climate under assets/"]
+fn harappan_towns_stand_by_their_rivers() {
+    use timefly_core::hydrology::river_tile_margin_m;
+    use timefly_core::settlement::{bce_age, shipped_sites};
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    let age = bce_age(2260.0);
+    let h = past_pass(age.0 / 1000.0, true);
+    let climate = baked_region_climate(4.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = age.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let mut failed = Vec::new();
+    for (name, reach_km) in HARAPPAN_RIVER_TOWNS {
+        let site = shipped_sites()
+            .iter()
+            .find(|s| s.name == name)
+            .unwrap_or_else(|| panic!("{name} is a documented site"));
+        let centre = geo_to_render(site.centre);
+        let frame = RegionFrame { center: centre };
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 0x7F1E_0003,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+            ..RegionSpec::new(centre, age, 0)
+        };
+        let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+            .finish()
+            .finish();
+        let d_m = nearest_river_water_m(&grid.inner);
+        let f = &grid.inner;
+        let n = f.res() as usize;
+        let green = |x_km: f64| {
+            let c = ((x_km * 1000.0 + f.size_m / 2.0) / f.spacing_m()).round() as usize;
+            f.ecology()[(n / 2) * n + c][0]
+        };
+        println!(
+            "{name}: riparian west to east {:?}",
+            [-12.0, -8.0, -4.0, -2.0, 0.0, 2.0, 4.0, 8.0, 12.0].map(green)
+        );
+        let q = h
+            .rivers
+            .nodes()
+            .iter()
+            .map(|n| {
+                (
+                    h.lattice.dir(n.node).0.angle_between(centre.0),
+                    n.discharge_m3s,
+                )
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(a, q)| (a * 6_371.0, q));
+        println!(
+            "{name}: drawn water {:.1} km, nearest river node {q:?} (km, m3/s)",
+            d_m / 1000.0
+        );
+        if d_m > reach_km * 1000.0 {
+            failed.push(name);
+        }
+        // The Indus' floodplain: green, not dunes, 4 km either side of the city.
+        if name == "Mohenjo-daro" {
+            assert!(green(-4.0) >= 120 && green(4.0) >= 120, "a dry floodplain");
+        }
+    }
+    assert!(failed.is_empty(), "no river within reach of {failed:?}");
+}

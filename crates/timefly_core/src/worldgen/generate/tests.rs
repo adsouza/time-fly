@@ -2668,11 +2668,13 @@ mod water {
     /// floor lattice is coarser than their corridor, no longer search it (Unresolved floor).
     /// Re-pinned again the same day: a lake's water spreads past its reach over lower ground,
     /// with its dam beyond the spread (`water::lake_spread`). And again: the inner rivers' beds
-    /// are lowered onto the fine ground (`rivers`, Fine floor, water-fit Task 4).
+    /// are lowered onto the fine ground (`rivers`, Fine floor, water-fit Task 4). Re-pinned on
+    /// 2026-12-04: a river wider than about 150 m greens its floodplain past the 3 km bank band
+    /// (`ecology`, the owner's Harappan playtest); only the ecology bytes changed.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x6582_0dd4_9966_b4cd;
+        const GOLDEN: u64 = 0x313e_a39e_f8c7_5e7d;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();
