@@ -447,6 +447,32 @@ mod tests {
     }
 
     #[test]
+    fn the_americas_build_stone_and_adobe_round_pyramids() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("american-adobe-stone");
+        assert_ne!(id, t.kits.default);
+        let am = t.family(id);
+        let elite = am.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (elite.wall, elite.roof),
+            (Surface::Stone, Surface::MudPlaster)
+        );
+        let village = am.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_STEPPED};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(am.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "thatched_house");
+        assert_eq!(mesh(FORM_STEPPED), "stepped");
+        for cited in ["Evans", "Moseley", "Teotihuacan"] {
+            assert!(am.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

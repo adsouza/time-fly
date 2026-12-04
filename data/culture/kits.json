@@ -397,6 +397,55 @@
         "Phillipson, D. W. (2005). African Archaeology (3rd ed.). Cambridge University Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "american-adobe-stone",
+      "name": "Mesoamerican and Andean adobe and stone",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "Mesoamerica, Central Mexico and the Andes (coverage table)",
+      "climate": "tropical lowlands to cold highland valleys",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "mud_plaster",
+          "wall_tint": [1.14, 1.12, 1.08],
+          "roof_tint": [1.1, 1.06, 1.0],
+          "note": "Temples, palaces and compounds of stone set in mud, faced with lime plaster in the lowlands and fitted fieldstone or ashlar in the Andes, under flat roofs of beams and packed earth."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 0.96, 0.86],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Houses of adobe or wattle and daub on low stone footings under steep thatch of palm or ichu grass."
+        },
+        "reed": {
+          "wall": "reed",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Pole-and-cane huts under thatch, as the first villages and the fields' shelters built them."
+        }
+      },
+      "forms": {
+        "courtyard_house": "An apartment compound round patios behind blank walls under flat roofs (Teotihuacan), or an Andean kancha's rooms round a court.",
+        "house": "A rectangular house of adobe or daub on a stone footing under a steep thatched gable, the door in the long side (the Maya house, the Andean highland house).",
+        "shelter": "A pole-and-cane hut under thatch.",
+        "stepped": "A temple pyramid in stepped tiers on the plaza, its stair not yet drawn (the Maya, Teotihuacan, the Andean platform mounds)."
+      },
+      "meshes": {
+        "house": "thatched_house"
+      },
+      "streets": "Houses round patios on low platforms, scattered among gardens round the plaza and its pyramid; Teotihuacan's compounds on its grid; Inca towns on a grid of walled kancha.",
+      "not_yet_drawn": "Pyramid stairs and temples on top, ball courts, the Maya's roof combs and corbel vaults, Andean terraces, plaster colours.",
+      "references": [
+        "Evans, S. T. (2013). Ancient Mexico and Central America: Archaeology and Culture History (3rd ed.). Thames & Hudson.",
+        "Moseley, M. E. (2001). The Incas and Their Ancestors: The Archaeology of Peru (rev. ed.). Thames & Hudson.",
+        "Wauchope, R. (1938). Modern Maya Houses: A Study of Their Archaeological Significance. Carnegie Institution of Washington.",
+        "Millon, R. (1973). Urbanization at Teotihuacan, Mexico, Volume 1: The Teotihuacan Map. University of Texas Press.",
+        "Protzen, J.-P. (1993). Inca Architecture and Construction at Ollantaytambo. Oxford University Press."
+      ]
     }
   ]
 }
