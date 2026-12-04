@@ -351,19 +351,27 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
     let far = dropped(Vec3::new(SHIP_RANGE_M, 10.0, 0.0), c);
     assert!((far.y - (10.0 - 5.023)).abs() < 0.01, "{}", far.y);
     assert_eq!(dropped(Vec3::new(0.0, 10.0, 0.0), c).y, 10.0);
-    // The wake keeps its pixels (the same view ray) and comes nearer by the water's pull.
+    // The wake keeps its pixels (each point on its own view ray) and every point of it comes
+    // nearer by at least the water's pull there: seen from astern too, where its arms reach
+    // toward the camera (the renders' wake lost its near arms when the share was the apex's).
     for at in [
         Vec3::new(30.0, 10.0, 20.0),
+        Vec3::new(0.0, 10.0, 75.0),
         Vec3::new(-400.0, 10.0, 900.0),
         Vec3::new(5_000.0, 8.0, -2_000.0),
     ] {
         let (placed, k) = wake_placement(at, c);
         let (ray, distance) = ((at - c).normalize(), (at - c).length());
         assert!((placed - c).normalize().dot(ray) > 1.0 - 1e-6);
-        let pulled = (placed - c).length();
-        assert!((distance - pulled - water_pull_m(distance, 1.0)).abs() < 1e-3);
-        assert!((k - pulled / distance).abs() < 1e-5);
-        assert!(k < 1.0);
+        assert!(((placed - c).length() - k * distance).abs() < 1e-2);
+        assert!((0.5..1.0).contains(&k));
+        for i in 0..64 {
+            let a = i as f32 / 64.0 * std::f32::consts::TAU;
+            let r = WAKE_REACH_M * (i % 4) as f32 / 3.0;
+            let p = at + Vec3::new(a.cos() * r, 0.0, a.sin() * r);
+            let d = (p - c).length();
+            assert!((1.0 - k) * d >= water_pull_m(d, 1.0) - 1e-4, "{at} {p}");
+        }
     }
     assert_eq!(wake_placement(c, c), (c, 1.0));
 

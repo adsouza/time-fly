@@ -66,6 +66,17 @@ pub const WAKE_LIFT_M: f32 = 0.04;
 /// transmission): its shaded face shows the sun through it.
 pub const SAIL_TRANSMISSION: f32 = 0.4;
 
+/// The light a boat's face shows with no sun on it: its colour times the shade floor that the
+/// boulders, plants and settlements keep (exposure applied, so the emissive's alpha is 0 and
+/// Bevy doesn't scale it by the exposure again). Without it the hull's and cabin's faces turned
+/// from the sun drew near-black (the boat renders of 2026-12-04).
+pub fn shade_floor_emissive(colour: Color) -> LinearRgba {
+    let floor =
+        crate::boulders::BOULDER_SHADE_FLOOR * crate::terrain::view::full_sun_illumination();
+    let c = colour.to_linear();
+    LinearRgba::new(c.red * floor, c.green * floor, c.blue * floor, 0.0)
+}
+
 /// A render-space point `at` dropped by the Earth's curvature for its horizontal distance from
 /// a camera at `camera`, as the terrain, the water and the settlements drop in their shaders.
 pub fn dropped(at: Vec3, camera: Vec3) -> Vec3 {
@@ -78,17 +89,27 @@ pub fn dropped(at: Vec3, camera: Vec3) -> Vec3 {
 /// pull at that distance ([`water_pull_m`]) and scaled about the camera by the same factor, so
 /// it covers the same pixels but is no longer hidden by the water, whose depth `water.wesl`
 /// pulls toward the eye by up to a metre (a wake [`WAKE_LIFT_M`] above it was drawn under it:
-/// the boat renders of 2026-12-04 showed none). Within 50 m of the eye the pull is a share of
-/// the distance, so the scaling matches it at every point of the wake; farther it is near it.
+/// the boat renders of 2026-12-04 showed none). Scaling about the camera pulls each point by
+/// the same share of its distance; the water's pull is the largest share of the distance
+/// nearest the eye ([`water_pull_m`] over the distance falls with it), so the share is taken at
+/// the wake's nearest possible point, [`WAKE_REACH_M`] nearer than its apex: every point is
+/// pulled at least as far as the water under it. (Taken at the apex, a wake seen from astern
+/// lost its near arms under the water.)
 pub fn wake_placement(at: Vec3, camera: Vec3) -> (Vec3, f32) {
     let ray = at - camera;
     let distance = ray.length();
     if distance <= f32::EPSILON {
         return (at, 1.0);
     }
-    let k = 1.0 - water_pull_m(distance, 1.0) / distance;
+    let nearest = (distance - WAKE_REACH_M).max(1.0);
+    // At most a half (`water_pull_m` keeps to half the distance).
+    let k = 1.0 - water_pull_m(nearest, 1.0) / nearest;
     (camera + ray * k, k)
 }
+
+/// The farthest any point of the wake lies from its apex (m): its length plus half its widest
+/// arm.
+pub const WAKE_REACH_M: f32 = wake::WAKE_LENGTH_M + 2.0;
 
 /// Each vessel's route on the shown age's rivers, by index into [`shipped_vessels`]: only
 /// vessels whose era holds the age. Tests insert it directly.
@@ -172,6 +193,7 @@ fn load_ship_assets(
         perceptual_roughness: roughness,
         double_sided: true,
         cull_mode: None,
+        emissive: shade_floor_emissive(colour),
         ..default()
     };
     commands.insert_resource(ShipAssets {
