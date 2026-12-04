@@ -3844,7 +3844,7 @@ fn indus_town_low_path() {
             .copied()
             .filter(|o| o.xz().distance(state_.pos_m.xz()) <= 50.0)
             .collect();
-        let (next, bump) = follow_low_path(&path, state_, t, dt, surface, &near);
+        let (next, bump) = follow_low_path(&path, state_, t, dt, surface, &near, &[]);
         bumps += usize::from(bump.is_some());
         let p = next.pos_m;
         let ground = surface(p.x, p.z);

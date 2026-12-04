@@ -228,7 +228,7 @@ use timefly::fly_camera::{
 use timefly::globe::{GlobeCamera, GlobeRenderStatus};
 use timefly::globe_flight::{GlobeFlightState, GlobeLook};
 use timefly::hydro::HydroSettings;
-use timefly::plants::obstacles::NearObstacles;
+use timefly::plants::obstacles::{NearObstacles, NearTreeTops};
 use timefly::plants::tiles::web_plant_budget;
 use timefly::plants::{PlantSettings, PlantTier, PlantTiles};
 use timefly::region::GenMode;
@@ -712,7 +712,10 @@ fn log_chase_view(label: &str, camera: &Transform, fly: &FlyState, origin: &Rend
 
 /// The tour's view of obstacles, bumps and the plant and settlement tiles.
 type Skim<'w, 's> = (
-    Option<Res<'w, NearObstacles>>,
+    (
+        Option<Res<'w, NearObstacles>>,
+        Option<Res<'w, NearTreeTops>>,
+    ),
     MessageReader<'w, 's, FlyBumped>,
     Option<Res<'w, PlantTiles>>,
     Option<Res<'w, SettlementTiles>>,
@@ -743,7 +746,7 @@ fn tour(
     skim: Skim<'_, '_>,
 ) {
     let (nav, mut fly, region, time) = flight;
-    let (near, mut bumped, plants, settlements) = skim;
+    let ((near, tops), mut bumped, plants, settlements) = skim;
     let bumps: Vec<FlyBumped> = bumped.read().copied().collect();
     for b in &bumps {
         info!(surface = ?b.surface, speed_mps = b.speed_mps, pos = ?fly.pos_m, "region tour bump");
@@ -1329,7 +1332,8 @@ fn tour(
             tour.low_frame += 1;
             let t = tour.low_frame as f32 / 60.0;
             let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
-            let (next, _) = follow_low_path(&low, *fly, t, 1.0 / 60.0, surface, obstacles);
+            let tops = tops.as_deref().map_or(&[][..], |t| &t.0);
+            let (next, _) = follow_low_path(&low, *fly, t, 1.0 / 60.0, surface, obstacles, tops);
             *fly = next;
             if let Some(p) = plants.as_deref()
                 && trees > tour.low_trees_placed

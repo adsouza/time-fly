@@ -129,22 +129,44 @@ pub(super) fn mushroom(v: usize) -> PlantVariantMeshes {
     b.finish()
 }
 
-/// A moss cushion: a lumpy low dome at `at`, `radius` across and `height` high.
-fn cushion(b: &mut PlantBuilder, rng: &mut Rng, at: Vec3, radius: f32, height: f32, sides: usize) {
-    let lumps: Vec<f32> = (0..sides * 3).map(|_| rng.range(0.8, 1.2)).collect();
-    let spine = vec![at, at + Vec3::Y * (height * 0.55), at + Vec3::Y * height];
-    b.tube(
-        PlantPart::Grass,
-        &Tube::along(spine, vec![radius, radius * 0.75, 0.0], sides, |p| {
-            0.3 * p.y.clamp(0.0, 1.0)
-        }),
-        |ring, side| {
-            if ring == 0 {
-                lumps[side]
+/// A moss cushion: a lumpy dome at `at`, `radius` across and `height` high, `sides` round, its
+/// outline and flanks irregular so it reads as a clump of moss, not a disc. `domed` adds a ring
+/// so its flanks round over (5 triangles a side against 3). Rigid: moss does not sway.
+#[allow(clippy::too_many_arguments)]
+fn cushion(
+    b: &mut PlantBuilder,
+    rng: &mut Rng,
+    at: Vec3,
+    radius: f32,
+    height: f32,
+    sides: usize,
+    domed: bool,
+) {
+    let (heights, radii): (&[f32], &[f32]) = if domed {
+        (&[0.0, 0.4, 0.8, 1.0], &[1.0, 0.88, 0.55, 0.0])
+    } else {
+        (&[0.0, 0.55, 1.0], &[1.0, 0.68, 0.0])
+    };
+    let rings = heights.len();
+    // The rim wanders most, so the outline is a ragged patch; the flanks less.
+    let lumps: Vec<f32> = (0..sides * rings)
+        .map(|k| {
+            if k < sides {
+                rng.range(0.8, 1.2)
             } else {
-                lumps[sides + side].sqrt()
+                rng.range(0.85, 1.15)
             }
-        },
+        })
+        .collect();
+    let spine = heights
+        .iter()
+        .map(|y| at + Vec3::Y * (height * y))
+        .collect();
+    let radius = radii.iter().map(|r| radius * r).collect();
+    b.tube(
+        PlantPart::Moss,
+        &Tube::along(spine, radius, sides, |_| 0.0),
+        |ring, side| lumps[ring * sides + side],
     );
 }
 
@@ -152,17 +174,29 @@ pub(super) fn moss(v: usize) -> PlantVariantMeshes {
     let mut rng = Rng::new(PlantKind::Moss, v);
     let mut b = PlantBuilder::new(Normals::AsGiven);
     match v {
-        // One cushion.
-        0 => cushion(&mut b, &mut rng, Vec3::ZERO, 3.5, 1.0, 9),
-        // Three run together.
+        // One rounded polster.
+        0 => cushion(&mut b, &mut rng, Vec3::ZERO, 1.8, 1.0, 11, true),
+        // Three hummocks run together.
         1 => {
             let turn = rng.range(0.0, TAU);
-            cushion(&mut b, &mut rng, Vec3::ZERO, 2.6, 1.0, 6);
-            cushion(&mut b, &mut rng, heading(turn) * 2.4, 2.0, 0.75, 6);
-            cushion(&mut b, &mut rng, heading(turn + 2.2) * 2.2, 1.7, 0.6, 6);
+            cushion(&mut b, &mut rng, Vec3::ZERO, 1.4, 1.0, 6, false);
+            cushion(&mut b, &mut rng, heading(turn) * 1.6, 1.1, 0.8, 6, false);
+            cushion(
+                &mut b,
+                &mut rng,
+                heading(turn + 2.2) * 1.5,
+                0.9,
+                0.65,
+                6,
+                false,
+            );
         }
-        // A flat carpet.
-        _ => cushion(&mut b, &mut rng, Vec3::ZERO, 5.0, 1.0, 10),
+        // A ragged low mound with a hummock rising from its side.
+        _ => {
+            let turn = rng.range(0.0, TAU);
+            cushion(&mut b, &mut rng, Vec3::ZERO, 2.1, 0.7, 12, false);
+            cushion(&mut b, &mut rng, heading(turn) * 1.0, 1.0, 1.0, 6, false);
+        }
     }
     b.finish()
 }

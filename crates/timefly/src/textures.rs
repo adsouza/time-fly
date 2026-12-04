@@ -814,7 +814,7 @@ mod tests {
             (
                 "plants.wesl",
                 include_str!("../assets/shaders/plants.wesl"),
-                &[Natural::Bark, Natural::Leaf][..],
+                &[Natural::Moss, Natural::Bark, Natural::Leaf][..],
             ),
         ] {
             for s in surfaces {

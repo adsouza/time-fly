@@ -80,6 +80,12 @@ pub const SWAY_SALT: u32 = 0x5A17_0B1D;
 /// Foliage is gone at or nearer than the first distance (m) from the camera and whole from the
 /// second.
 pub const FOLIAGE_FADE_M: [f32; 2] = [0.3, 1.5];
+/// A leaf card is about this share of its plant's height across (`plants.wesl`'s
+/// `LEAF_CARD_SHARE`).
+pub const LEAF_CARD_SHARE: f32 = 0.3;
+/// A leaf card bigger than this (m) fades out near the camera over a band scaled by its size
+/// over this ([`card_near_band`]; `plants.wesl`'s `CARD_FADE_M`).
+pub const CARD_FADE_M: f32 = 2.0;
 /// Foliage within the first distance (m) of the line from the camera toward the fly is gone,
 /// and whole from the second (ruling R7-1, [`view_capsule_fade`]): the chase sits up to about
 /// 10 m behind the fly low down, and leaves on that line would hide it.
@@ -123,16 +129,19 @@ pub enum PlantPart {
     Cap = 3,
     Rock = 4,
     Frond = 5,
+    /// A moss cushion: solid, coloured as grass, and given the moss detail near the camera.
+    Moss = 6,
 }
 
 impl PlantPart {
-    pub const ALL: [PlantPart; 6] = [
+    pub const ALL: [PlantPart; 7] = [
         PlantPart::Bark,
         PlantPart::Leaf,
         PlantPart::Grass,
         PlantPart::Cap,
         PlantPart::Rock,
         PlantPart::Frond,
+        PlantPart::Moss,
     ];
 
     /// Leaves, fronds and grass: alpha-masked, and dithered out near the camera.
@@ -140,13 +149,17 @@ impl PlantPart {
         matches!(self, PlantPart::Leaf | PlantPart::Frond | PlantPart::Grass)
     }
 
-    /// Bark, rock and grass: darkened toward their base ([`base_shade`]).
+    /// Bark, rock, grass and moss: darkened toward their base ([`base_shade`]).
     pub fn darkens_at_base(self) -> bool {
-        matches!(self, PlantPart::Bark | PlantPart::Rock | PlantPart::Grass)
+        matches!(
+            self,
+            PlantPart::Bark | PlantPart::Rock | PlantPart::Grass | PlantPart::Moss
+        )
     }
 }
 
-/// A plant vertex's `COLOR`: `part / 255`, the sway weight, 1 on a leaf card, and 1.
+/// A plant vertex's `COLOR`: `part / 255`, the sway weight, 1 on a leaf card, and 1 (on bark
+/// from a tube, the mesh builder sets the stem's circumference there instead).
 pub fn plant_vertex_colour(part: PlantPart, sway_weight: f32, card: bool) -> [f32; 4] {
     [
         f32::from(part as u8) / 255.0,
@@ -210,6 +223,20 @@ fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
 /// [`FOLIAGE_FADE_M`], 1 past the second, smooth between.
 pub fn foliage_fade(distance_m: f32) -> f32 {
     smoothstep(FOLIAGE_FADE_M[0], FOLIAGE_FADE_M[1], distance_m)
+}
+
+/// The near fade band `fade` (`xy`: gone at or nearer than `x` m, whole from `y`; `zw` the
+/// view capsule's, kept) for a fragment of a plant `height_m` tall, on a leaf card if `card`:
+/// a card bigger than [`CARD_FADE_M`] ([`LEAF_CARD_SHARE`] of the height across) scales the
+/// band by its size over [`CARD_FADE_M`], so a camera inside a tall tree's crown sees through
+/// the cards round it instead of a screen of them. `plants.wesl`'s `card_near_band`.
+pub fn card_near_band(fade: Vec4, card: bool, height_m: f32) -> Vec4 {
+    let scale = if card {
+        (LEAF_CARD_SHARE * height_m / CARD_FADE_M).max(1.0)
+    } else {
+        1.0
+    };
+    Vec4::new(fade.x * scale, fade.y * scale, fade.z, fade.w)
 }
 
 /// How much of foliage at `p` shows for the eye at `eye` chasing the fly at `fly` (one space),
@@ -764,8 +791,45 @@ mod tests {
             .collect();
         assert_eq!(
             darkened,
-            [PlantPart::Bark, PlantPart::Grass, PlantPart::Rock]
+            [
+                PlantPart::Bark,
+                PlantPart::Grass,
+                PlantPart::Rock,
+                PlantPart::Moss
+            ]
         );
+    }
+
+    /// A tall tree's leaf cards fade out over a band scaled to their size; small plants', other
+    /// foliage's and the view capsule's bands stay; the shader mirrors it.
+    #[test]
+    fn big_leaf_cards_fade_out_further_from_the_camera() {
+        let fade = plant_look().fade;
+        // A shrub's cards and every non-card fragment keep the band.
+        assert_eq!(card_near_band(fade, true, 3.0), fade);
+        assert_eq!(card_near_band(fade, false, 40.0), fade);
+        // A 35 m rainforest tree's 10.5 m cards: gone within about 1.6 m, whole from about 8 m.
+        let big = card_near_band(fade, true, 35.0);
+        assert!(
+            (big.x - 0.3 * 5.25).abs() < 1e-4 && (big.y - 1.5 * 5.25).abs() < 1e-4,
+            "{big}"
+        );
+        assert_eq!(big.zw(), fade.zw());
+        // Never shrinking, growing with the tree.
+        let mut last = 0.0;
+        for h in [1.0, 5.0, 10.0, 20.0, 40.0, 60.0] {
+            let b = card_near_band(fade, true, h);
+            assert!(b.y >= last && b.y >= fade.y, "{h}: {b}");
+            last = b.y;
+        }
+        assert!(PLANTS_WESL.contains(&format!(
+            "const LEAF_CARD_SHARE: f32 = {LEAF_CARD_SHARE:?};"
+        )));
+        assert!(PLANTS_WESL.contains(&format!("const CARD_FADE_M: f32 = {CARD_FADE_M:?};")));
+        assert!(
+            PLANTS_WESL.contains("max(LEAF_CARD_SHARE * height / CARD_FADE_M, 1.0), card > 0.5)")
+        );
+        assert!(PLANTS_WESL.contains("card_near_band(look.fade, in.card, in.local.w)"));
     }
 
     /// The Rust uniform and its WESL mirror agree, and so do the part codes and fixed colours.
