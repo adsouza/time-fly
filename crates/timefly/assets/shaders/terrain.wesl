@@ -138,13 +138,11 @@ const RIPARIAN_BIOME: u32 = 6u;
 // How far the riparian byte tints ground and canopy toward that green.
 const RIPARIAN_TINT: f32 = 0.8;
 // The desert (sand sea and stony plain) is gone from a river's bank where the riparian byte
-// reaches this weight, and fades in over the band's outer edge below it. Painted over the green
-// by (1 - riparian) alone, a sand sea kept dunes to the water's edge: its sand covers the green
-// outright where the stony plain's gravel only tints it, so a bank on an erg read as bare beside
-// a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04). At 0.4 the
-// erg's bank stayed half the plain's width; at 0.15 both keep their green to the band's last
-// fifth or so.
-const RIPARIAN_DESERT_GONE: f32 = 0.15;
+// reaches this weight, and fades in over the band's outer reaches below it. Painted over the
+// green by (1 - riparian) alone, a sand sea kept dunes to the water's edge: its sand covers the
+// green outright where the stony plain's gravel only tints it, so a bank on an erg read as bare
+// beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
+const RIPARIAN_DESERT_GONE: f32 = 0.4;
 
 // Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled by 0.75 to 1.25 per
 // block, in blocks of PARCEL_BLOCK_M turned by a hashed angle, so fields meet at angles. The
