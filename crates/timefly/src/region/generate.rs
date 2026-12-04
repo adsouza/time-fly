@@ -30,7 +30,7 @@ use timefly_core::worldgen::coarse::{
 use timefly_core::worldgen::generate::ecology::EcologyPass;
 use timefly_core::worldgen::generate::landuse::LandUsePass;
 use timefly_core::worldgen::generate::{
-    FieldKind, FieldRows, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
+    FieldKind, FieldRows, PrepStage, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
 };
 use timefly_core::worldgen::tiles::{TILE_MARGIN_M, TileSet};
 use tracing::{info, instrument, warn};
@@ -94,6 +94,55 @@ pub struct GenInputs {
     /// The land-use steps the region's age reads (M5 Task 8), loaded; `None` where nothing is
     /// known (no data, a failed step, older than HYDE), and then the region stays natural.
     pub landuse: Option<Arc<LandUseSteps>>,
+}
+
+/// How long a region's prep spent in each of its stages ([`PrepStage::ALL`]), summed over its
+/// steps: the time inside [`RegionPrep::step`] only, so a time-boxed run's yields between
+/// frames don't count. A step works in one stage only, so each step's time is that stage's.
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub struct PrepTimes {
+    ms: [f64; PrepStage::ALL.len()],
+}
+
+impl PrepTimes {
+    /// Runs one prep step of `budget` units, timing it; true once the prep is complete.
+    pub fn step<F: CoarseField>(&mut self, prep: &mut RegionPrep<'_, F>, budget: u32) -> bool {
+        let stage = prep.stage();
+        let started = Instant::now();
+        let done = prep.step(budget);
+        self.add(stage, started.elapsed());
+        done
+    }
+
+    /// Adds `spent` to `stage` (nothing for [`PrepStage::Done`]).
+    pub fn add(&mut self, stage: PrepStage, spent: Duration) {
+        if let Some(i) = stage.index() {
+            self.ms[i] += spent.as_secs_f64() * 1e3;
+        }
+    }
+
+    /// The milliseconds spent in `stage`.
+    pub fn ms(&self, stage: PrepStage) -> f64 {
+        stage.index().map_or(0.0, |i| self.ms[i])
+    }
+
+    /// The milliseconds spent in every stage.
+    pub fn total_ms(&self) -> f64 {
+        self.ms.iter().sum()
+    }
+}
+
+/// `plan 12, fill 340, lakes 0, ...` (whole milliseconds, every stage in order).
+impl std::fmt::Display for PrepTimes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for (k, stage) in PrepStage::ALL.into_iter().enumerate() {
+            if k > 0 {
+                f.write_str(", ")?;
+            }
+            write!(f, "{} {:.0}", stage.name(), self.ms(stage))?;
+        }
+        Ok(())
+    }
 }
 
 fn field<'a>(
@@ -216,14 +265,15 @@ pub fn row_blocks(rows: u32, block: u32) -> Vec<Range<u32>> {
 #[cfg(not(target_arch = "wasm32"))]
 #[instrument(level = "debug", skip_all, fields(snapshot_myr = inputs.spec.snapshot.myr(), fallback = inputs.fallback), err)]
 pub fn generate_parallel(inputs: &GenInputs) -> Result<RegionGrid, GenError> {
-    generate_until_cancelled(inputs, &std::sync::atomic::AtomicBool::new(false))
+    generate_until_cancelled(inputs, &std::sync::atomic::AtomicBool::new(false)).map(|g| g.0)
 }
 
+/// [`generate_parallel`] until `cancel` is set, with the prep's time in each stage.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn generate_until_cancelled(
     inputs: &GenInputs,
     cancel: &std::sync::atomic::AtomicBool,
-) -> Result<RegionGrid, GenError> {
+) -> Result<(RegionGrid, PrepTimes), GenError> {
     use bevy::tasks::AsyncComputeTaskPool;
     use timefly_core::worldgen::generate::landuse::landuse_pass;
 
@@ -237,11 +287,12 @@ pub(super) fn generate_until_cancelled(
         inputs.hydro.as_deref(),
         inputs.climate.as_ref(),
     );
+    let mut times = PrepTimes::default();
     loop {
         if cancel.load(Ordering::Relaxed) {
             return Err(GenError::Cancelled);
         }
-        if prep.step(WEB_PREP_STEP * 16) {
+        if times.step(&mut prep, WEB_PREP_STEP * 16) {
             break;
         }
     }
@@ -287,9 +338,10 @@ pub(super) fn generate_until_cancelled(
         prep_ms = format!("{prep_ms:.0}"),
         rows_ms = format!("{:.0}", started.elapsed().as_secs_f64() * 1e3 - prep_ms),
         threads = AsyncComputeTaskPool::get().thread_num(),
+        stages_ms = %times,
         "region generated in parallel"
     );
-    Ok(grid)
+    Ok((grid, times))
 }
 
 /// A future that is pending once: it hands control back to whoever polls the run.
@@ -393,6 +445,7 @@ async fn run_budgeted(
     inputs: GenInputs,
     budget: SharedBudget,
     earlier: Duration,
+    times: Arc<Mutex<PrepTimes>>,
 ) -> Result<RegionGrid, GenError> {
     let started = Instant::now();
     let mut slice = Slice::new(budget);
@@ -405,9 +458,13 @@ async fn run_budgeted(
         inputs.hydro.as_deref(),
         inputs.climate.as_ref(),
     );
-    while !prep.step(WEB_PREP_STEP) {
+    let mut stages = PrepTimes::default();
+    while !stages.step(&mut prep, WEB_PREP_STEP) {
         slice.yield_if_spent().await;
     }
+    *times
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = stages;
     slice.yield_if_spent().await;
     // Done stepping, so this does no lattice work; timed like everything else.
     let generator = prep.finish();
@@ -444,6 +501,8 @@ async fn run_budgeted(
         slices = slice.count,
         longest_ms = format!("{:.1}", slice.longest.as_secs_f64() * 1e3),
         total_ms = format!("{:.0}", started.elapsed().as_secs_f64() * 1e3),
+        prep_ms = format!("{:.0}", stages.total_ms()),
+        stages_ms = %stages,
         "region generated in time-boxed slices"
     );
     Ok(grid)
@@ -465,6 +524,8 @@ pub struct BudgetedRun {
     /// The budget it was started with.
     base: Duration,
     budget: SharedBudget,
+    /// The prep's time in each stage, once the prep is done.
+    times: Arc<Mutex<PrepTimes>>,
 }
 
 impl BudgetedRun {
@@ -472,10 +533,17 @@ impl BudgetedRun {
     /// probe), reported with the slices.
     pub fn new(inputs: GenInputs, budget: Duration, earlier: Duration) -> BudgetedRun {
         let shared = SharedBudget::new(budget);
+        let times = Arc::new(Mutex::new(PrepTimes::default()));
         BudgetedRun {
-            future: Mutex::new(Box::pin(run_budgeted(inputs, shared.clone(), earlier))),
+            future: Mutex::new(Box::pin(run_budgeted(
+                inputs,
+                shared.clone(),
+                earlier,
+                times.clone(),
+            ))),
             base: budget,
             budget: shared,
+            times,
         }
     }
 
@@ -492,6 +560,14 @@ impl BudgetedRun {
     /// The budget the next slice gets.
     pub fn budget(&self) -> Duration {
         self.budget.get()
+    }
+
+    /// The prep's time in each stage: all zero until the prep is done.
+    pub fn prep_times(&self) -> PrepTimes {
+        *self
+            .times
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Runs one slice; `Some` when the run has finished.

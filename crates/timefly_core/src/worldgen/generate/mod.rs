@@ -153,6 +153,64 @@ enum Phase {
     Done,
 }
 
+/// What a region's prep is doing ([`RegionPrep::stage`]): the shell times each
+/// [`RegionPrep::step`] by the stage it ran in, since a step never crosses from one stage into
+/// the next.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PrepStage {
+    /// Planning which lattice nodes the fields touch.
+    Plan,
+    /// Sampling those nodes.
+    Fill,
+    /// Checking the lakes near the inner square against the fine ground.
+    Lakes,
+    /// Refining the inner field's rivers.
+    InnerRivers,
+    /// Refining the apron's rivers.
+    ApronRivers,
+    /// The inner field's boulders.
+    Boulders,
+    /// The apron's coarse land mask.
+    Mask,
+    /// The coast-distance transform.
+    Chamfer,
+    Done,
+}
+
+impl PrepStage {
+    /// Every stage that does work, in order.
+    pub const ALL: [PrepStage; 8] = [
+        PrepStage::Plan,
+        PrepStage::Fill,
+        PrepStage::Lakes,
+        PrepStage::InnerRivers,
+        PrepStage::ApronRivers,
+        PrepStage::Boulders,
+        PrepStage::Mask,
+        PrepStage::Chamfer,
+    ];
+
+    /// The stage's place in [`ALL`](Self::ALL) (`None` for [`Done`](Self::Done)).
+    pub fn index(self) -> Option<usize> {
+        Self::ALL.iter().position(|&s| s == self)
+    }
+
+    /// A short name for logs and summaries.
+    pub fn name(self) -> &'static str {
+        match self {
+            PrepStage::Plan => "plan",
+            PrepStage::Fill => "fill",
+            PrepStage::Lakes => "lakes",
+            PrepStage::InnerRivers => "inner rivers",
+            PrepStage::ApronRivers => "apron rivers",
+            PrepStage::Boulders => "boulders",
+            PrepStage::Mask => "mask",
+            PrepStage::Chamfer => "chamfer",
+            PrepStage::Done => "done",
+        }
+    }
+}
+
 /// A region generator under construction (ruling R8). [`new`](Self::new) samples nothing;
 /// [`step`](Self::step) does about `max_nodes` units of work (one unit is a planning point, a
 /// lattice node, a river sub-point, a boulder or an apron mask texel; a river node's relaxation
@@ -297,8 +355,25 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         }
     }
 
-    /// Does up to `max_nodes` units of work (at least one); returns true when construction is
-    /// complete. The coast-distance transform runs in a step of its own, whatever `max_nodes`.
+    /// The stage the next [`step`](Self::step) works in.
+    pub fn stage(&self) -> PrepStage {
+        match self.phase {
+            Phase::Plan(_) => PrepStage::Plan,
+            Phase::Fill(_) => PrepStage::Fill,
+            Phase::Lakes => PrepStage::Lakes,
+            Phase::Rivers(0) => PrepStage::InnerRivers,
+            Phase::Rivers(_) => PrepStage::ApronRivers,
+            Phase::Boulders => PrepStage::Boulders,
+            Phase::Mask => PrepStage::Mask,
+            Phase::Chamfer => PrepStage::Chamfer,
+            Phase::Done => PrepStage::Done,
+        }
+    }
+
+    /// Does up to `max_nodes` units of work; returns true when construction is complete. A
+    /// step works in one [`stage`](Self::stage) only: it returns once that stage is done, with
+    /// budget to spare (and may then have done no units, finishing a stage with nothing to
+    /// do). The coast-distance transform runs in a step of its own, whatever `max_nodes`.
     pub fn step(&mut self, max_nodes: u32) -> bool {
         let start = max_nodes.max(1);
         let mut budget = start;
@@ -309,7 +384,11 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
 
     fn run(&mut self, budget: &mut u32) -> bool {
         let mut used_any = false;
+        let stage = self.stage();
         while *budget > 0 {
+            if self.stage() != stage {
+                return self.phase == Phase::Done;
+            }
             match self.phase {
                 Phase::Plan(i) => {
                     let used = self.lattices[i].plan(&self.basis, *budget);

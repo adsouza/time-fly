@@ -21,9 +21,9 @@ use timefly_core::worldgen::generate::RegionSpec;
 use tracing::instrument;
 
 use super::frames::{CpuGrid, CpuGridSettings, FrameCache, FrameLoads, take_grid};
-#[cfg(not(target_arch = "wasm32"))]
-use super::generate::GenError;
 use super::generate::{self, BudgetedRun, GenInputs};
+#[cfg(not(target_arch = "wasm32"))]
+use super::generate::{GenError, PrepTimes};
 use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, tile_path};
 #[cfg(target_arch = "wasm32")]
 use super::web_budget;
@@ -253,7 +253,7 @@ struct PendingTile {
 enum Running {
     #[cfg(not(target_arch = "wasm32"))]
     Task {
-        task: Task<Result<RegionGrid, GenError>>,
+        task: Task<Result<(RegionGrid, PrepTimes), GenError>>,
         cancel: Arc<std::sync::atomic::AtomicBool>,
     },
     Budgeted(BudgetedRun),
@@ -1164,11 +1164,12 @@ pub(super) fn poll_generation(
                 run.set_budget(budget);
             }
             run.poll_slice()
+                .map(|r| r.map(|grid| (grid, run.prep_times())))
         }
     };
     let Some(result) = result else { return };
-    let grid = match result {
-        Ok(grid) => grid,
+    let (grid, prep_ms) = match result {
+        Ok(done) => done,
         Err(e) => {
             return fail(
                 &mut commands,
@@ -1211,6 +1212,7 @@ pub(super) fn poll_generation(
         hydrology: *hydrology,
         apron_uses_overview: *apron_uses_overview,
         historical_biomes: *historical_biomes,
+        prep_ms,
     });
     commands.remove_resource::<RegionJob>();
     let Finish::Show(announce) = finish else {

@@ -1767,6 +1767,7 @@ fn region_block(bench: &mut RegionBench, region: usize, game: &Game, display: &S
                 }
             ));
             out.push(sources_line(g));
+            out.push(format!("  prep stages (ms): {}", g.prep_ms));
         }
         None => out.push("generation: no region generated".to_string()),
     }
@@ -2192,6 +2193,7 @@ mod tests {
             hydrology: true,
             apron_uses_overview,
             historical_biomes,
+            prep_ms: Default::default(),
         };
         assert_eq!(
             sources_line(&g(true, true)),
@@ -2496,6 +2498,7 @@ mod tests {
             hydrology: true,
             apron_uses_overview: false,
             historical_biomes: false,
+            prep_ms: Default::default(),
         };
         assert_eq!(generation_ms(&g), 517);
         // The wait never changes the figure.
