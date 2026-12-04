@@ -158,6 +158,13 @@ const PASTURE: vec3<f32> = vec3<f32>(0.18, 0.23, 0.085);
 const TRACK: vec3<f32> = vec3<f32>(0.25, 0.21, 0.15);
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
+// Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
+// shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
+// FIELD_SEA_CLEARANCE_M (m above the sea), clear of the swash's 0.5 m rise. Ground higher than
+// FIELD_SEA_CHECK_M skips the test.
+const FIELD_SEA_CLEARANCE_M = vec2<f32>(0.75, 1.50);
+const FIELD_SEA_PROBE_M: f32 = 70.0;
+const FIELD_SEA_CHECK_M: f32 = 15.0;
 
 // The natural surfaces' detail layers in the shared array (`Natural::detail_layer` in
 // textures.rs), in `Paint.natural`'s order: weights 0 to 5 are layers 0, 2, ... 10.
@@ -339,6 +346,48 @@ fn riparian_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
         return outer;
     }
     return mix(field_riparian(inner_ecology, params.inner, xz), outer, s);
+}
+
+// Whether any of the four texels round xz in one field carries the shore flag (the sea's
+// coast, `SURFACE_SHORE`), read where the pixel is, not through the paint's warp.
+fn field_shore(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> bool {
+    let last = field.z - 1.0;
+    let uv = clamp((xz + vec2<f32>(field.x * 0.5)) / field.y, vec2<f32>(0.0), vec2<f32>(last));
+    let i = vec2<i32>(min(floor(uv), vec2<f32>(last - 1.0)));
+    let w = vec4<f32>(
+        textureLoad(tex, i, 0).w,
+        textureLoad(tex, i + vec2<i32>(1, 0), 0).w,
+        textureLoad(tex, i + vec2<i32>(0, 1), 0).w,
+        textureLoad(tex, i + vec2<i32>(1, 1), 0).w,
+    );
+    return any(round(w * 255.0) >= vec4<f32>(128.0));
+}
+
+// Whether xz lies on the sea's shore, in whichever field shows there.
+fn shore_near(params: TerrainParams, xz: vec2<f32>) -> bool {
+    let a = max(abs(xz.x), abs(xz.y));
+    let s = smoothstep(params.inner.w, params.apron.w, a);
+    if s <= 0.0 {
+        return field_shore(inner_surface, params.inner, xz);
+    }
+    if s >= 1.0 {
+        return field_shore(apron_surface, params.apron, xz);
+    }
+    return field_shore(inner_surface, params.inner, xz)
+        || field_shore(apron_surface, params.apron, xz);
+}
+
+// How much of the fields stays at xz on the sea's shore (`parcels::sea_margin`): a smoothstep
+// over FIELD_SEA_CLEARANCE_M of the lowest blended ground at xz and FIELD_SEA_PROBE_M east,
+// west, north and south of it.
+fn field_sea_margin(params: TerrainParams, xz: vec2<f32>) -> f32 {
+    let r = FIELD_SEA_PROBE_M;
+    var low = blended_height(inner_height, apron_height, params, xz);
+    low = min(low, blended_height(inner_height, apron_height, params, xz + vec2<f32>(r, 0.0)));
+    low = min(low, blended_height(inner_height, apron_height, params, xz - vec2<f32>(r, 0.0)));
+    low = min(low, blended_height(inner_height, apron_height, params, xz + vec2<f32>(0.0, r)));
+    low = min(low, blended_height(inner_height, apron_height, params, xz - vec2<f32>(0.0, r)));
+    return smoothstep(FIELD_SEA_CLEARANCE_M.x, FIELD_SEA_CLEARANCE_M.y, low);
 }
 
 // One land-use texel as shares (0..1), unknown (255) as none.
@@ -1010,13 +1059,20 @@ fn paint(
     }
 
     // Fields and pasture (M5 Task 9) on open, gentle ground: not under the canopy that is
-    // left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6.
+    // left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6, nor at the
+    // sea's edge.
     let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea)
         * (1.0 - smoothstep(0.12, 0.2, slope));
     var field_weight = 0.0;
     var field_tilled = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
-        field_weight = farm.weight * farmable;
+        // Off the sea's edge: no field in the strip the swash washes over (the shore flag is
+        // read unwarped, so lake shores and low plains inland keep theirs).
+        var sea_margin = 1.0;
+        if height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
+            sea_margin = field_sea_margin(params, xz);
+        }
+        field_weight = farm.weight * farmable * sea_margin;
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);
     }
