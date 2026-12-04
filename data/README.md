@@ -500,12 +500,16 @@ the Ravi's old bed beside Harappa and the Indus beside Mohenjo-daro (detours of 
 and the Hakra through Cholistan and the Chautang (Drishadvati) past Rakhigarhi, both dry today.
 Each entry gives its span in calendar years BCE, its cited waypoints and their sources. Its points
 are the least-cost path through the waypoints over ETOPO 2022 60″ cells, a step costing its length
-× (1 + 2 × the cell's height above the lowest cell within 8 cells), simplified to 0.004° and
-rounded to 0.001°:
+× (1 + 2 × the cell's height above the lowest cell within 8 cells). That path runs along the grid
+in straight runs and 45° bends, so it is resampled every 100 m, smoothed (a Gaussian of 900 m, its
+ends held) and given meanders (550 m across, a fixed sum of sines of 3.6, 6.1 and 11.3 km
+wavelength with phases from the river's name, faded out within 2.5 km of each waypoint), then
+simplified to 0.0007° and rounded to 0.001°:
 `uv run --project tools/bake python tools/dev/trace_past_rivers.py data/hydrology/rivers_past.json data/raw/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc`.
 A pass whose age falls in a course's span burns it as it burns today's courses: a detour in place
-of the stretch of today's course between its ends, a whole course after today's. The ridged steps
-(`ridged_steps.bin`) are baked from today's courses only.
+of the stretch of today's course between its ends, a whole course after today's. The regions draw
+a river along the era's courses, past ones included (`hydrology::course_lines::course_lines_at`).
+The ridged steps (`ridged_steps.bin`) are baked from today's courses only.
 
 ## Culture regions: Natural Earth
 

@@ -3,7 +3,14 @@
 Each course is the least-cost path over ETOPO 2022 60 arc-second cells through its cited
 waypoints, in order. A step costs its length times (1 + 2 * h), where h is the cell's height
 (m) above the lowest cell within RELIEF_CELLS of it, so the path keeps to the low ground of a
-dry bed or a flood channel without following the regional slope. The path is simplified to
+dry bed or a flood channel without following the regional slope.
+
+The least-cost path runs along the 60" grid, in straight runs and 45-degree bends, which the
+game drew as a ruler-straight river with sharp corners (Harappa, 2026-12-04). So the path is
+resampled every STEP_M, smoothed with a Gaussian of SMOOTH_M (its two ends held), and given
+meanders: an offset across it of MEANDER_M times a fixed sum of sines (MEANDER_WAVES, phases
+from the river's name), faded to nothing within MEANDER_FADE_M of each waypoint so the course
+still passes its towns and the detours still meet today's course. Then it is simplified to
 SIMPLIFY_DEG and rounded to 0.001 degrees. A ``"detour"`` starts and ends on points of today's
 course of its name (rivers_today.json), and the game splices it into that course.
 
@@ -18,6 +25,7 @@ It rewrites each course's "points" in place and leaves every other field as it i
 import heapq
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -25,8 +33,68 @@ import netCDF4
 import numpy as np
 
 RELIEF_CELLS = 8
-SIMPLIFY_DEG = 0.004
+SIMPLIFY_DEG = 0.0007
 MARGIN_DEG = 0.4
+STEP_M = 100.0
+SMOOTH_M = 900.0
+MEANDER_M = 550.0
+# (wavelength m, weight): a lowland river's bends, a few km apart, on a longer swing.
+MEANDER_WAVES = [(3_600.0, 1.0), (6_100.0, 0.7), (11_300.0, 0.5)]
+MEANDER_FADE_M = 2_500.0
+M_PER_DEG = 111_195.0
+
+
+def smoothstep(e0, e1, x):
+    t = min(max((x - e0) / (e1 - e0), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def meander(pts, ways, name):
+    """The path `pts` ((lat, lon), passing through each of `ways`) resampled, smoothed and
+    given meanders (module docs). Returns (lat, lon) points."""
+    lat0 = sum(p[0] for p in pts) / len(pts)
+    kx = M_PER_DEG * math.cos(math.radians(lat0))
+    xy = np.array([((p[1] * kx), (p[0] * M_PER_DEG)) for p in pts])
+    seg = np.hypot(*np.diff(xy, axis=0).T)
+    s = np.concatenate([[0.0], np.cumsum(seg)])
+    total = s[-1]
+    n = max(int(math.ceil(total / STEP_M)), 2)
+    t = np.linspace(0.0, total, n + 1)
+    xs, ys = np.interp(t, s, xy[:, 0]), np.interp(t, s, xy[:, 1])
+    # Each waypoint's arc position: the first path point at it, in order.
+    way_s, k = [], 0
+    for w in ways:
+        while k < len(pts) and (abs(pts[k][0] - w[0]) > 1e-9 or abs(pts[k][1] - w[1]) > 1e-9):
+            k += 1
+        assert k < len(pts), f"{name}: waypoint {w} not on the path"
+        way_s.append(s[k])
+    # Gaussian smoothing, the ends held (mirror padding about each end).
+    r = int(3 * SMOOTH_M / STEP_M)
+    g = np.exp(-0.5 * (np.arange(-r, r + 1) * STEP_M / SMOOTH_M) ** 2)
+    g /= g.sum()
+
+    def smooth(v):
+        pad = np.concatenate([2 * v[0] - v[r:0:-1], v, 2 * v[-1] - v[-2 : -r - 2 : -1]])
+        return np.convolve(pad, g, mode="valid")
+
+    xs_s, ys_s = smooth(xs), smooth(ys)
+    xs_s[0], ys_s[0], xs_s[-1], ys_s[-1] = xs[0], ys[0], xs[-1], ys[-1]
+    # Meanders across the smoothed line.
+    rng = random.Random(name)
+    phases = [rng.uniform(0.0, 2.0 * math.pi) for _ in MEANDER_WAVES]
+    wsum = sum(w for _, w in MEANDER_WAVES)
+    wave = sum(
+        w * np.sin(2.0 * math.pi * t / lam + ph) for (lam, w), ph in zip(MEANDER_WAVES, phases)
+    ) / wsum
+    near = np.min(np.abs(t[:, None] - np.array(way_s)[None, :]), axis=1)
+    fade = np.array([smoothstep(0.0, MEANDER_FADE_M, d) for d in near])
+    dx, dy = np.gradient(xs_s), np.gradient(ys_s)
+    norm = np.hypot(dx, dy)
+    norm[norm == 0] = 1.0
+    off = MEANDER_M * wave * fade
+    xm, ym = xs_s - dy / norm * off, ys_s + dx / norm * off
+    xm[0], ym[0], xm[-1], ym[-1] = xs[0], ys[0], xs[-1], ys[-1]
+    return [(y / M_PER_DEG, x / kx) for x, y in zip(xm, ym)]
 
 
 def window_min(z, k):
@@ -118,7 +186,9 @@ def main(table_path, etopo_path):
             path = least_cost(cost, lat, lon, cell(a), cell(b))
             pts += [(float(lat[i]), float(lon[j])) for i, j in path[1:-1]]
             pts.append(b)
+        pts = meander(pts, ways, river["name"])
         pts = rdp(pts, SIMPLIFY_DEG)
+        pts[0], pts[-1] = ways[0], ways[-1]
         if river.get("detour"):
             ends = [list(ways[0]), list(ways[-1])]
             assert any(

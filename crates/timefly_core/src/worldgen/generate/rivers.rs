@@ -46,8 +46,9 @@
 //!   Start on the chord; where no interior minimum exists, hold the previous raw offset
 //!   (2026-12-03: returning to the chord there jumped the course sideways and back).
 //! Course line (2026-12-04): a segment whose node and down node (a river node, relaxed) both
-//!   have anchors, where one of today's mapped courses runs from the first anchor to the second
-//!   ([`crate::hydrology::course_lines`]) and stays within H − COURSE_CORRIDOR_M of the great
+//!   have anchors, where one of the era's mapped courses (today's and its past ones) runs from
+//!   the first anchor to the second ([`crate::hydrology::course_lines`]) and stays within
+//!   H − COURSE_CORRIDOR_M of the great
 //!   circle between them, follows that line instead of the corridor: K = ceil(line length /
 //!   subpoint) points at equal steps along it, each moved across the line (its polyline
 //!   segment's plane) onto the interior minimum nearest the last within ±COURSE_CORRIDOR_M
@@ -164,7 +165,7 @@ use super::detail::smoothstep;
 use super::join::JoinGrid;
 use super::lakefit::LakeFit;
 use crate::geo::RenderDir;
-use crate::hydrology::course_lines::shipped_course_lines;
+use crate::hydrology::course_lines::course_lines_at;
 use crate::hydrology::params::{
     BANK_FREEBOARD_M, CHANNEL_MIN_TEXELS, CORRIDOR_FRACTION, CORRIDOR_SAMPLES, COURSE_CORRIDOR_M,
     FINE_FLOOR_WINDOW_M, INCISION_WINDOW_M, JOIN_PATH_HALF_WIDTH_FRACTION, LEVEL_BELOW_BED,
@@ -710,7 +711,7 @@ fn corridor_points(
 
 /// The mapped course line of river node `n`'s segment (module docs, Course line): where its
 /// node and its down node, a river node, both have anchors on one of today's courses and the
-/// course runs from the one to the other ([`shipped_course_lines`]), staying within
+/// course runs from the one to the other ([`course_lines_at`] the era), staying within
 /// `H − COURSE_CORRIDOR_M` of the great circle between them so the gather's reach holds it.
 fn course_line(hydro: &EraHydrology, n: &RiverNode) -> Option<Vec<DVec3>> {
     let Down::River(j) = n.down else {
@@ -718,7 +719,7 @@ fn course_line(hydro: &EraHydrology, n: &RiverNode) -> Option<Vec<DVec3>> {
     };
     let a = hydro.anchor(n.node)?;
     let b = hydro.anchor(hydro.rivers.nodes()[j as usize].node)?;
-    let line = shipped_course_lines().between(a, b)?;
+    let line = course_lines_at(hydro.age).between(a, b)?;
     let stray_m = join_half_m(&hydro.lattice) - COURSE_CORRIDOR_M;
     line.iter()
         .all(|&p| arc_distance(p, a, b).0 <= stray_m)

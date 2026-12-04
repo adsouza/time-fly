@@ -277,6 +277,22 @@ pub fn past_rivers_at(age: YearsBp) -> impl Iterator<Item = &'static PastRiver> 
     shipped_past_rivers().iter().filter(move |p| p.runs_at(age))
 }
 
+/// The shipped courses as the pass burns them at `age` ([`TodayBurn`]): today's in table order,
+/// each with the era's detour of it, then the era's whole past courses.
+pub fn era_courses(age: YearsBp) -> Vec<TodayRiver> {
+    let (detours, past): (Vec<&PastRiver>, Vec<_>) = past_rivers_at(age).partition(|p| p.detour);
+    shipped_today_rivers()
+        .iter()
+        .map(|r| {
+            detours
+                .iter()
+                .find_map(|d| d.detoured(r))
+                .unwrap_or_else(|| r.clone())
+        })
+        .chain(past.iter().map(|p| p.river.clone()))
+        .collect()
+}
+
 /// A course's lattice nodes, found a step at a time ([`today_river_nodes`]).
 pub struct RiverNodes {
     dirs: Vec<DVec3>,
@@ -1443,8 +1459,13 @@ mod tests {
         let detoured = past[0].detoured(ravi).unwrap();
         assert_eq!(detoured.points.first(), ravi.points.first());
         assert_eq!(detoured.points.last(), ravi.points.last());
-        assert!(detoured.points.contains(&(30.642, 72.864)));
-        assert!(!ravi.points.contains(&(30.642, 72.864)));
+        // The old bed passes Harappa (30.629 N, 72.864 E) a little north of the town.
+        let by_harappa = |pts: &[(f64, f64)]| {
+            pts.iter()
+                .any(|&(la, lo)| (la - 30.642).abs() < 0.01 && (lo - 72.864).abs() < 0.01)
+        };
+        assert!(by_harappa(&detoured.points));
+        assert!(!by_harappa(&ravi.points));
     }
 
     /// Harappa's age (2260 BCE) burns the detoured Ravi and Indus and the Hakra and Chautang

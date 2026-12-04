@@ -1,4 +1,4 @@
-//! Course lines: today's mapped courses between two of their anchors, for the regions' rivers.
+//! Course lines: the era's mapped courses between two of their anchors, for the regions' rivers.
 //!
 //! **Why.** A river node on one of today's burnt courses relaxes to its *anchor*, the nearest
 //! point on its course ([`super::EraHydrology::anchor`]). Between two such nodes, 10 km apart,
@@ -14,13 +14,20 @@
 //! passes twice, two courses that share a stretch), the shortest wins, ties to the earlier
 //! course in the table. A line longer than [`MAX_SINUOSITY`] times the great circle between the
 //! points is refused: that is a course looping back past itself, not one valley.
+//!
+//! **The era's courses.** The lines are the courses the pass burns at the region's age
+//! ([`era_courses`]): today's, each with the era's detour, then the era's whole past courses
+//! (2026-12-04: the old Ravi by Harappa and the Hakra by Ganweriwala, on no line of today's,
+//! were drawn through the ±C corridor around each 10 km chord, as straight runs meeting in
+//! sharp bends).
 
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use bevy_math::DVec3;
 
-use super::today_rivers::{TodayRiver, shipped_today_rivers};
+use super::today_rivers::{TodayRiver, era_courses, shipped_past_rivers, shipped_today_rivers};
+use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::worldgen::frame::EARTH_RADIUS_M;
 
@@ -188,6 +195,29 @@ pub fn shipped_course_lines() -> &'static CourseLines {
     LINES.get_or_init(|| CourseLines::new(shipped_today_rivers()))
 }
 
+/// The lines of the courses burnt at `age` ([module docs](self)): today's alone where no past
+/// course runs, else built once per set of running past courses.
+pub fn course_lines_at(age: YearsBp) -> &'static CourseLines {
+    let running: Vec<usize> = shipped_past_rivers()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.runs_at(age))
+        .map(|(k, _)| k)
+        .collect();
+    if running.is_empty() {
+        return shipped_course_lines();
+    }
+    type Eras = Vec<(Vec<usize>, &'static CourseLines)>;
+    static ERAS: Mutex<Eras> = Mutex::new(Vec::new());
+    let mut eras = ERAS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, lines)) = eras.iter().find(|(k, _)| *k == running) {
+        return lines;
+    }
+    let lines: &'static CourseLines = Box::leak(Box::new(CourseLines::new(&era_courses(age))));
+    eras.push((running, lines));
+    lines
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -241,6 +271,36 @@ mod tests {
             (10.02, 20.0),
         ])]);
         assert!(lines.between(dir(10.0, 20.01), dir(10.02, 20.01)).is_none());
+    }
+
+    /// At Harappa's age the lines follow the era's courses: the old Ravi's bed by Harappa and
+    /// the Hakra; today's lines and the present day's have neither.
+    #[test]
+    fn the_eras_lines_follow_its_past_courses() {
+        use crate::hydrology::today_rivers::past_rivers_at;
+        let age = YearsBp(4285.0);
+        let lines = course_lines_at(age);
+        assert!(std::ptr::eq(course_lines_at(age), lines), "built once");
+        assert!(std::ptr::eq(
+            course_lines_at(YearsBp(0.0)),
+            shipped_course_lines()
+        ));
+        let mut past: Vec<_> = past_rivers_at(age).collect();
+        assert_eq!(past.len(), 4);
+        for p in past.drain(..) {
+            let pts = &p.river.points;
+            let (a, b) = (pts[2], pts[pts.len() - 3]);
+            let (a, b) = (dir(a.0, a.1), dir(b.0, b.1));
+            let line = lines
+                .between(a, b)
+                .unwrap_or_else(|| panic!("{}", p.river.name));
+            assert_eq!(line.len(), pts.len() - 4, "{}", p.river.name);
+            assert!(
+                shipped_course_lines().between(a, b).is_none(),
+                "{}",
+                p.river.name
+            );
+        }
     }
 
     #[test]

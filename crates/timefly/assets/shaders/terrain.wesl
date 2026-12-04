@@ -20,7 +20,8 @@
 // - river banks in dry land (M4 Task 3): ground and canopy tinted toward the era's
 //   TemperateBroadleaf canopy green by 0.8 x the ecology field's riparian byte (bindings 107 and
 //   108), read bilinearly at the pixel's own position (not through the class warp, so the band
-//   stays on its river); the strata, rock bands and desert overlays fade out by the same byte.
+//   stays on its river); the strata and rock bands fade out by the same byte, and the desert
+//   overlays are gone where it reaches RIPARIAN_DESERT_GONE.
 // - close up (M4 Task 5): the vertex stage adds the detail relief (terrain_cdlod.wesl), and the
 //   fragment tilts its shading normal by the relief's own analytic gradient at the pixel, read at
 //   the pixel's whole finest cells and fraction (rebuilt from the vertex's cells, never from its
@@ -136,6 +137,12 @@ const METRES_PER_DEGREE: f32 = 111195.0;
 const RIPARIAN_BIOME: u32 = 6u;
 // How far the riparian byte tints ground and canopy toward that green.
 const RIPARIAN_TINT: f32 = 0.8;
+// The desert (sand sea and stony plain) is gone from a river's bank where the riparian byte
+// reaches this weight, and fades in over the band's outer reaches below it. Painted over the
+// green by (1 - riparian) alone, a sand sea kept dunes to the water's edge: its sand covers the
+// green outright where the stony plain's gravel only tints it, so a bank on an erg read as bare
+// beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
+const RIPARIAN_DESERT_GONE: f32 = 0.4;
 
 // Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled by 0.75 to 1.25 per
 // block, in blocks of PARCEL_BLOCK_M turned by a hashed angle, so fields meet at angles. The
@@ -1078,10 +1085,11 @@ fn paint(
     // Deserts (spec §5.3): sand seas with creeping dunes, and stony plain elsewhere. The sand
     // weight blends like every other surface value, so desert edges stay soft. No dunes under
     // the sea (the water plane covers height < 0) or on beaches; rock and snow are masked below.
+    // Nor on a river's green bank (RIPARIAN_DESERT_GONE).
     var dune_sea = 0.0;
     var dune_gradient = vec2<f32>(0.0);
     let desert_ground = surf.sand * (1.0 - canopy) * (1.0 - beach) * smoothstep(0.0, 2.0, height)
-        * (1.0 - riparian);
+        * (1.0 - smoothstep(0.0, RIPARIAN_DESERT_GONE, riparian));
     // The planet position, once, for the desert and the strata (pixels needing neither skip it).
     var pp = vec3<f32>(0.0);
     var stony_ground = 0.0;
