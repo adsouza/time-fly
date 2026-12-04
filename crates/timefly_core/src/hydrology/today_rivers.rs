@@ -28,6 +28,7 @@ use serde_json::Value;
 use super::course_floor::shipped_course_floors;
 use super::params::{DEPRESSION_EPS_M, TODAY_RIVER_BURN_M};
 use super::{CubeLattice, HydroGraph, MappedLake, NodeSource};
+use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 /// The shipped table's JSON.
@@ -178,6 +179,102 @@ pub fn parse_today_rivers(json: &str) -> Result<Vec<TodayRiver>, String> {
 pub fn shipped_today_rivers() -> &'static [TodayRiver] {
     static RIVERS: OnceLock<Vec<TodayRiver>> = OnceLock::new();
     RIVERS.get_or_init(|| parse_today_rivers(TODAY_RIVERS_JSON).expect("the shipped rivers parse"))
+}
+
+/// The shipped past courses' JSON (`data/hydrology/rivers_past.json`).
+pub const PAST_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_past.json");
+
+/// A course that ran only for a span of the past: a river's bed since abandoned, or a channel
+/// since dried, such as the Ravi beside Harappa or the Hakra through Cholistan. Where the terrain
+/// is today's, a pass whose age falls in its span burns it: a whole course after today's, or a
+/// [`detour`](Self::detour) in place of the stretch of today's course it bypasses.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PastRiver {
+    /// The course; a detour's first and last points are points of today's course.
+    pub river: TodayRiver,
+    /// Its span, in years before the present: the oldest age first.
+    pub span: (YearsBp, YearsBp),
+    /// Whether it is a detour of today's course of the same name: during its span that course
+    /// runs from its first point along this one's points to its last point.
+    pub detour: bool,
+}
+
+impl PastRiver {
+    /// Whether it ran at `age`.
+    pub fn runs_at(&self, age: YearsBp) -> bool {
+        (self.span.1.0..=self.span.0.0).contains(&age.0)
+    }
+
+    /// `course` with this detour in place of the stretch between the detour's ends, if `course`
+    /// is the today's course it detours (its name, and both ends among its points in order).
+    pub fn detoured(&self, course: &TodayRiver) -> Option<TodayRiver> {
+        let pts = &self.river.points;
+        if !self.detour || course.name != self.river.name {
+            return None;
+        }
+        let (first, last) = (pts.first()?, pts.last()?);
+        let from = course.points.iter().position(|p| p == first)?;
+        let to = from + course.points[from..].iter().position(|p| p == last)?;
+        let points = course.points[..from]
+            .iter()
+            .chain(pts)
+            .chain(&course.points[to + 1..])
+            .copied()
+            .collect();
+        Some(TodayRiver {
+            points,
+            ..course.clone()
+        })
+    }
+}
+
+/// Years before the present of the calendar year `bce` BCE.
+fn bce_to_bp(bce: f64) -> YearsBp {
+    YearsBp(f64::from(PRESENT_YEAR_CE) + bce - 1.0)
+}
+
+/// Parses `{ "comment", "rivers": [{ "name", "scalerank", "bce": [from, to], "detour": bool,
+/// "points": [[lat, lon], …], … }] }`: each course as in today's table, with the calendar years
+/// (BCE, `from` the older) it ran, and whether it is a detour of today's course of its name
+/// (`"detour"`, false when absent).
+pub fn parse_past_rivers(json: &str) -> Result<Vec<PastRiver>, String> {
+    let v: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    let rivers = v["rivers"].as_array().ok_or("no \"rivers\" array")?;
+    rivers
+        .iter()
+        .enumerate()
+        .map(|(k, r)| {
+            let river = river_from(k, r)?;
+            let years: Option<Vec<Option<f64>>> = r["bce"]
+                .as_array()
+                .map(|a| a.iter().map(Value::as_f64).collect());
+            let span = match years.as_deref() {
+                Some(&[Some(from), Some(to)]) if from > to => (bce_to_bp(from), bce_to_bp(to)),
+                _ => return Err(format!("past river {k}: \"bce\" needs [older, younger]")),
+            };
+            let detour = match &r["detour"] {
+                Value::Null => false,
+                Value::Bool(b) => *b,
+                _ => return Err(format!("past river {k}: \"detour\" is not a bool")),
+            };
+            Ok(PastRiver {
+                river,
+                span,
+                detour,
+            })
+        })
+        .collect()
+}
+
+/// The shipped past courses, parsed once. Its tests guarantee it parses.
+pub fn shipped_past_rivers() -> &'static [PastRiver] {
+    static RIVERS: OnceLock<Vec<PastRiver>> = OnceLock::new();
+    RIVERS.get_or_init(|| parse_past_rivers(PAST_RIVERS_JSON).expect("the past rivers parse"))
+}
+
+/// The past courses that ran at `age`.
+pub fn past_rivers_at(age: YearsBp) -> impl Iterator<Item = &'static PastRiver> {
+    shipped_past_rivers().iter().filter(move |p| p.runs_at(age))
 }
 
 /// A course's lattice nodes, found a step at a time ([`today_river_nodes`]).
@@ -979,6 +1076,11 @@ pub(crate) enum TodayTable {
 /// lowered ([`TODAY_RIVER_BURN_M`] below its level, never across sea level).
 pub(crate) struct TodayBurn {
     present: bool,
+    /// The past courses the era burns after today's ([`past_rivers_at`]), and the next of them.
+    past: Vec<&'static TodayRiver>,
+    next_past: usize,
+    /// The era's detours of today's courses.
+    detours: Vec<&'static PastRiver>,
     reader: TodayRiverReader<'static>,
     /// The next of [`TodayTable::Given`]'s courses.
     next: usize,
@@ -1059,11 +1161,16 @@ fn course_read_units(river: &TodayRiver) -> u32 {
 const LEVEL_UNITS: u32 = 2;
 
 impl TodayBurn {
-    /// The burn, with the level table's lakes by map id ([`table_surfaces`]).
-    pub(crate) fn new(table: Vec<(u16, f32)>, present: bool) -> Self {
+    /// The burn at `age`, with the level table's lakes by map id ([`table_surfaces`]).
+    pub(crate) fn new(table: Vec<(u16, f32)>, age: YearsBp) -> Self {
+        let (detours, past): (Vec<&'static PastRiver>, Vec<_>) =
+            past_rivers_at(age).partition(|p| p.detour);
         Self {
             table,
-            present,
+            present: super::pass::is_present_day(age),
+            detours,
+            past: past.iter().map(|p| &p.river).collect(),
+            next_past: 0,
             reader: TodayRiverReader::new(TODAY_RIVERS_JSON),
             next: 0,
             course: None,
@@ -1075,6 +1182,27 @@ impl TodayBurn {
 
     pub(crate) fn bytes(&self) -> usize {
         self.burnt.bytes() + self.course.as_ref().map_or(0, |c| c.0.bytes())
+    }
+
+    /// The shipped table's next course at the burn's age: today's courses in table order, each
+    /// with the era's detour of it, then the era's whole past courses.
+    fn next_shipped(&mut self) -> Option<TodayRiver> {
+        match self
+            .reader
+            .next_river()
+            .expect("the shipped rivers parse (their tests say so)")
+        {
+            Some(r) => Some(
+                self.detours
+                    .iter()
+                    .find_map(|d| d.detoured(&r))
+                    .unwrap_or(r),
+            ),
+            None => {
+                self.next_past += 1;
+                self.past.get(self.next_past - 1).map(|&r| r.clone())
+            }
+        }
     }
 
     /// The burnt nodes and their levels, for the river graph's beds.
@@ -1172,10 +1300,7 @@ impl TodayBurn {
                 continue;
             }
             let river = match table {
-                TodayTable::Shipped => self
-                    .reader
-                    .next_river()
-                    .expect("the shipped rivers parse (their tests say so)"),
+                TodayTable::Shipped => self.next_shipped(),
                 TodayTable::Given(rivers) => {
                     self.next += 1;
                     rivers.get(self.next - 1).cloned()
@@ -1286,6 +1411,87 @@ mod tests {
         }
         assert_eq!(k, rivers.len());
         assert_eq!(reader.next_river(), Ok(None));
+    }
+
+    /// The shipped past courses parse; each detour fits exactly one of today's courses of its
+    /// name, and the Hakra and the Chautang join the Ghaggar's course, so the burn chains them.
+    #[test]
+    fn the_past_courses_fit_todays() {
+        let past = shipped_past_rivers();
+        let names: Vec<&str> = past.iter().map(|p| p.river.name.as_str()).collect();
+        assert_eq!(names, ["Ravi", "Indus", "Hakra", "Chautang"]);
+        let today = shipped_today_rivers();
+        for p in past {
+            assert!(
+                p.span.0.0 > p.span.1.0 && p.span.1.0 > 0.0,
+                "{}",
+                p.river.name
+            );
+            let fits = today.iter().filter_map(|r| p.detoured(r)).count();
+            assert_eq!(fits, usize::from(p.detour), "{}", p.river.name);
+        }
+        let ghaggar = &today
+            .iter()
+            .find(|r| r.name == "Ghaggar-Hakra")
+            .expect("the Ghaggar")
+            .points;
+        let course = |name: &str| &past.iter().find(|p| p.river.name == name).unwrap().river;
+        assert_eq!(course("Hakra").points.first(), ghaggar.last());
+        assert!(ghaggar.contains(course("Chautang").points.last().unwrap()));
+        // A detour keeps the course's ends and replaces only the stretch between its own.
+        let ravi = today.iter().find(|r| r.name == "Ravi").unwrap();
+        let detoured = past[0].detoured(ravi).unwrap();
+        assert_eq!(detoured.points.first(), ravi.points.first());
+        assert_eq!(detoured.points.last(), ravi.points.last());
+        assert!(detoured.points.contains(&(30.642, 72.864)));
+        assert!(!ravi.points.contains(&(30.642, 72.864)));
+    }
+
+    /// Harappa's age (2260 BCE) burns the detoured Ravi and Indus and the Hakra and Chautang
+    /// after today's courses; the present day and 1000 BCE burn today's courses alone.
+    #[test]
+    fn the_burn_takes_the_eras_past_courses() {
+        let courses = |age: YearsBp| {
+            let mut burn = TodayBurn::new(Vec::new(), age);
+            std::iter::from_fn(move || burn.next_shipped()).collect::<Vec<_>>()
+        };
+        let today = shipped_today_rivers();
+        for age in [YearsBp(0.0), bce_to_bp(1000.0)] {
+            assert_eq!(courses(age), today, "{age:?}");
+        }
+        let harappan = courses(bce_to_bp(2260.0));
+        assert_eq!(harappan.len(), today.len() + 2);
+        let tail: Vec<&str> = harappan[today.len()..]
+            .iter()
+            .map(|r| r.name.as_str())
+            .collect();
+        assert_eq!(tail, ["Hakra", "Chautang"]);
+        let changed: Vec<&str> = harappan
+            .iter()
+            .zip(today)
+            .filter(|(a, b)| a != b)
+            .map(|(a, _)| a.name.as_str())
+            .collect();
+        assert_eq!(changed, ["Indus", "Ravi"]);
+    }
+
+    #[test]
+    fn bad_past_tables_are_errors() {
+        let table = |extra: &str| {
+            format!(
+                r#"{{"rivers": [{{"name": "a", "scalerank": 8, "points": [[1, 2], [3, 4]]{extra}}}]}}"#
+            )
+        };
+        assert!(parse_past_rivers(&table(r#", "bce": [2000, 1000]"#)).is_ok());
+        assert!(parse_past_rivers(&table("")).is_err());
+        assert!(parse_past_rivers(&table(r#", "bce": [1000, 2000]"#)).is_err());
+        assert!(parse_past_rivers(&table(r#", "bce": [2000]"#)).is_err());
+        assert!(parse_past_rivers(&table(r#", "bce": [2000, 1000], "detour": 1"#)).is_err());
+        let p = parse_past_rivers(&table(r#", "bce": [2000, 1000], "detour": true"#)).unwrap();
+        assert!(p[0].detour);
+        assert!(p[0].runs_at(bce_to_bp(1500.0)));
+        assert!(p[0].runs_at(bce_to_bp(2000.0)) && p[0].runs_at(bce_to_bp(1000.0)));
+        assert!(!p[0].runs_at(bce_to_bp(2001.0)) && !p[0].runs_at(bce_to_bp(999.0)));
     }
 
     #[test]

@@ -17,13 +17,21 @@
 //!     smoothstep(0, DETAIL_WATER_MARGIN_M, d))`.
 //!   - **Riparian reach**, from rivers and lakes only (ruling R3-1): the sea, standing water at
 //!     level 0 (the generator's sea level; a lake whose level is exactly 0 counts as sea), is no
-//!     source. Each source carries its own band, `clamp(RIPARIAN_BAND_PER_WIDTH · width,
-//!     RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M)` (`width` twice a river's half-width, 0 for a
-//!     lake), and the transform keeps the least *normalised* distance `d / band` (ruling R3-3),
-//!     compared exactly as `d₁ · band₂ < d₂ · band₁`; ties go to the wider band. So a narrow
-//!     tributary nearer than a wide river never cuts the wide river's band short.
-//!     `riparian = round(255 · dryness(biome) · era_vegetation(era) · (1 − smoothstep(0, 1,
-//!     d / band)))` on land (and on dry river texels). Ruling R3-2: a sea texel writes 0, and a
+//!     source. Each source carries its own floodplain band `B = clamp(FLOODPLAIN_BAND_PER_WIDTH
+//!     · width, 2 · RIPARIAN_MIN_BAND_M, FLOODPLAIN_MAX_BAND_M)` (`width` twice a river's
+//!     half-width, 0 for a lake) and its water level, and the transform keeps the least
+//!     *normalised* distance `d / B` (ruling R3-3), compared exactly as `d₁ · B₂ < d₂ · B₁`; ties
+//!     go to the wider band. So a narrow tributary nearer than a wide river never cuts the wide
+//!     river's band short. The bank band is `band = clamp(B / 2, RIPARIAN_MIN_BAND_M,
+//!     RIPARIAN_MAX_BAND_M)`, which is `clamp(RIPARIAN_BAND_PER_WIDTH · width, …)`.
+//!     `riparian = round(255 · dryness(biome) · era_vegetation(era) · max(1 − smoothstep(0, 1,
+//!     d / band), flood))` on land (and on dry river texels). `flood` is the floodplain of a
+//!     river wider than about 150 m (the Indus and the Nile through their deserts are farmed
+//!     tens of km across, the owner's Harappan playtest of 2026-12-04): `smoothstep(6 km, 12 km,
+//!     B) · (1 − smoothstep(0, 1, d / B)) · (1 − smoothstep(FLOODPLAIN_RISE_M, h))`, `h` the
+//!     texel's height above the source's water level, so the green spreads over the flats beside
+//!     a big river and never up its valley sides or terraces. For every narrower river and lake
+//!     `flood` is 0 and the band is as before. Ruling R3-2: a sea texel writes 0, and a
 //!     texel under any other drawn water writes the highest riparian of its land neighbours (0
 //!     with none), so the shader's bilinear read never ramps the water's own full value out over
 //!     the bank.
@@ -54,6 +62,13 @@ pub const RIPARIAN_BAND_PER_WIDTH: f64 = 20.0;
 pub const RIPARIAN_MIN_BAND_M: f64 = 300.0;
 /// The widest riparian band (m).
 pub const RIPARIAN_MAX_BAND_M: f64 = 3_000.0;
+/// A river's floodplain band is this many river widths wide (twice the riparian band's).
+pub const FLOODPLAIN_BAND_PER_WIDTH: f64 = 2.0 * RIPARIAN_BAND_PER_WIDTH;
+/// The widest floodplain band (m): the Indus in Sindh (about 310 m wide in the regions) reaches
+/// it, green to about 6 km from its banks and fading out by 12 km.
+pub const FLOODPLAIN_MAX_BAND_M: f64 = 12_000.0;
+/// The floodplain's green fades out over this height above its river's water level (m).
+pub const FLOODPLAIN_RISE_M: (f64, f64) = (3.0, 12.0);
 
 /// Distances are whole centimetres.
 const UNITS_PER_M: f64 = 100.0;
@@ -87,9 +102,11 @@ pub struct EcologyPass {
     /// The distance (cm) to the nearest water source so far, the sea included.
     dist: Vec<u32>,
     /// The riparian transform: the distance (cm) along the best label's path so far and that
-    /// label's band (cm; 0 where no river or lake has reached).
+    /// label's floodplain band `B` (cm; 0 where no river or lake has reached) and its water level
+    /// (m).
     reach: Vec<u32>,
     band: Vec<u32>,
+    level: Vec<f32>,
 }
 
 impl EcologyPass {
@@ -111,6 +128,7 @@ impl EcologyPass {
             dist: vec![FAR; n],
             reach: vec![FAR; n],
             band: vec![0; n],
+            level: vec![0.0; n],
         }
     }
 
@@ -140,6 +158,7 @@ impl EcologyPass {
                         self.dist = Vec::new();
                         self.reach = Vec::new();
                         self.band = Vec::new();
+                        self.level = Vec::new();
                     } else {
                         self.row += 1;
                     }
@@ -169,7 +188,7 @@ impl EcologyPass {
     /// Takes the riparian label `(d, band)` (cm) at texel `i` where its normalised distance
     /// `d / band` is less, or equal from a wider band (so the result does not depend on the order
     /// labels arrive in). Exact: `d₁ · band₂ < d₂ · band₁` in 64 bits.
-    fn relax_reach(&mut self, i: usize, d: u32, band: u32) {
+    fn relax_reach(&mut self, i: usize, d: u32, band: u32, level: f32) {
         let (d0, b0) = (self.reach[i], self.band[i]);
         let take = b0 == 0 || {
             let (lhs, rhs) = (
@@ -181,16 +200,17 @@ impl EcologyPass {
         if take {
             self.reach[i] = d;
             self.band[i] = band;
+            self.level[i] = level;
         }
     }
 
     /// A wide source can win again beyond a narrower source, where propagating only
     /// the local winner would lose it. Visit its finite band using the sweep's metric.
     /// Minimum-width sources cannot regain a lead along a path after losing it.
-    fn seed_band(&mut self, r: usize, c: usize, d0: u32, band: u32) {
+    fn seed_band(&mut self, r: usize, c: usize, d0: u32, band: u32, level: f32) {
         let n = self.res as usize;
-        self.relax_reach(r * n + c, d0, band);
-        if band <= (RIPARIAN_MIN_BAND_M * UNITS_PER_M) as u32 || d0 >= band {
+        self.relax_reach(r * n + c, d0, band, level);
+        if band <= (2.0 * RIPARIAN_MIN_BAND_M * UNITS_PER_M) as u32 || d0 >= band {
             return;
         }
         let radius = (band - d0)
@@ -205,7 +225,7 @@ impl EcologyPass {
                     + dx.min(dy) * u64::from(self.diagonal)
                     + dx.abs_diff(dy) * u64::from(self.straight);
                 if distance < u64::from(band) {
-                    self.relax_reach(row * n + col, distance as u32, band);
+                    self.relax_reach(row * n + col, distance as u32, band, level);
                 }
             }
         }
@@ -217,7 +237,12 @@ impl EcologyPass {
             self.relax(i, self.dist[j].saturating_add(w));
         }
         if self.band[j] != 0 {
-            self.relax_reach(i, self.reach[j].saturating_add(w), self.band[j]);
+            self.relax_reach(
+                i,
+                self.reach[j].saturating_add(w),
+                self.band[j],
+                self.level[j],
+            );
         }
     }
 
@@ -232,7 +257,8 @@ impl EcologyPass {
                 let d0 = (src.d0_m * UNITS_PER_M).round() as u32;
                 self.relax(i, d0);
                 if let Some(band_m) = src.band_m {
-                    self.seed_band(r, c, d0, (band_m * UNITS_PER_M).round() as u32);
+                    let band = (band_m * UNITS_PER_M).round() as u32;
+                    self.seed_band(r, c, d0, band, field.water_level_m[i]);
                 }
             }
         }
@@ -280,8 +306,19 @@ impl EcologyPass {
         if self.band[i] == 0 {
             return 0.0;
         }
-        let normalised = f64::from(self.reach[i]) / f64::from(self.band[i]);
-        green(field.surface[i]) * (1.0 - smoothstep(0.0, 1.0, normalised))
+        let d = f64::from(self.reach[i]) / UNITS_PER_M;
+        let flood_band = f64::from(self.band[i]) / UNITS_PER_M;
+        let band = (flood_band / 2.0).clamp(RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M);
+        let bank = 1.0 - smoothstep(0.0, 1.0, d / band);
+        let wide = smoothstep(2.0 * RIPARIAN_MAX_BAND_M, FLOODPLAIN_MAX_BAND_M, flood_band);
+        let flood = if wide > 0.0 {
+            let rise = f64::from(field.elevation_m[i] - self.level[i]);
+            wide * (1.0 - smoothstep(0.0, 1.0, d / flood_band))
+                * (1.0 - smoothstep(FLOODPLAIN_RISE_M.0, FLOODPLAIN_RISE_M.1, rise))
+        } else {
+            0.0
+        };
+        green(field.surface[i]) * bank.max(flood)
     }
 
     /// Texel `(r, c)`'s riparian value: 0 at sea; under other drawn water, the highest of its
@@ -418,14 +455,15 @@ fn water_kind(field: &Field, i: usize) -> WaterKind {
 struct Source {
     /// Its distance (m) to the water's edge: 0 under drawn water.
     d0_m: f64,
-    /// Its riparian band (m), `None` for the sea (ruling R3-1).
+    /// Its floodplain band `B` (m), `None` for the sea (ruling R3-1).
     band_m: Option<f64>,
 }
 
 /// Texel `i`'s water source, if it is one.
 fn source(field: &Field, i: usize) -> Option<Source> {
     let band = |width_m: f64| {
-        (RIPARIAN_BAND_PER_WIDTH * width_m).clamp(RIPARIAN_MIN_BAND_M, RIPARIAN_MAX_BAND_M)
+        (FLOODPLAIN_BAND_PER_WIDTH * width_m)
+            .clamp(2.0 * RIPARIAN_MIN_BAND_M, FLOODPLAIN_MAX_BAND_M)
     };
     if field.is_river(i) {
         let [ribbon, _, _, offset] = decode_river(field.sampled_river(i));
@@ -574,6 +612,94 @@ mod tests {
         // Every row alike: the river runs straight down the field.
         let row0: Vec<u8> = (0..RES as usize).map(|c| f.ecology[c][0]).collect();
         assert_eq!(row0, profile.iter().map(|p| p.1).collect::<Vec<_>>());
+    }
+
+    /// A field 32 km across (200 m texels) at 100 m, with a straight river `width_m` wide down
+    /// its centre column whose valley's river texels (out to four widths each side) carry the
+    /// river's level, 100.5 m, as the generator writes them; the ground beyond `terrace_from_m`
+    /// of the centre stands at `terrace_m`.
+    fn wide_river_field(width_m: f64, terrace_from_m: f64, terrace_m: f32) -> (Field, Vec<f64>) {
+        const N: u32 = 161;
+        const TEXEL_M: f64 = 200.0;
+        let x_of = |c: u32| (f64::from(c) - f64::from(N - 1) / 2.0) * TEXEL_M;
+        let n = (N * N) as usize;
+        let mut elevation = vec![100.0f32; n];
+        for r in 0..N {
+            for c in 0..N {
+                if x_of(c).abs() >= terrace_from_m {
+                    elevation[(r * N + c) as usize] = terrace_m;
+                }
+            }
+        }
+        let surface = [
+            BiomeClass::HotDesert as u8,
+            VegetationEra::Modern as u8,
+            0,
+            0,
+        ];
+        let mut f = Field::dry(N, TEXEL_M * f64::from(N - 1), elevation, vec![surface; n]);
+        let hw = width_m / 2.0;
+        for r in 0..N {
+            for c in 0..N {
+                let x = x_of(c);
+                if x.abs() > 4.0 * width_m {
+                    continue;
+                }
+                let i = (r * N + c) as usize;
+                f.river[i] = encode_river((hw - x.abs()) as f32, 0.5, 0.0, x as f32);
+                f.water_level_m[i] = 100.5;
+            }
+        }
+        let edge: Vec<f64> = (0..N).map(|c| x_of(c).abs() - hw).collect();
+        (f, edge)
+    }
+
+    /// The owner's Harappan playtest (2026-12-04): a river wider than about 150 m greens its
+    /// floodplain far past the 3 km bank band, by the floodplain rule, on ground near its level.
+    #[test]
+    fn a_wide_desert_river_greens_its_floodplain() {
+        let (mut f, edge) = wide_river_field(400.0, f64::INFINITY, 0.0);
+        ecology_pass(&mut f);
+        let r = 80usize;
+        let row: Vec<u8> = (0..161)
+            .map(|c| f.ecology[r * 161 + c][ECOLOGY_RIPARIAN])
+            .collect();
+        // B = clamp(40 × 400, 600, 12,000) = 12,000 m, a full floodplain.
+        for (c, &d) in edge.iter().enumerate() {
+            if d <= 0.0 {
+                continue;
+            }
+            let bank = 1.0 - smoothstep(0.0, RIPARIAN_MAX_BAND_M, d);
+            let flood = 1.0 - smoothstep(0.0, FLOODPLAIN_MAX_BAND_M, d);
+            assert_eq!(row[c], (255.0 * bank.max(flood)).round() as u8, "{d} m");
+        }
+        let at = |m: f64| row[edge.iter().position(|&d| d == m).unwrap()];
+        assert!(at(4_000.0) >= 180, "{}", at(4_000.0));
+        assert_eq!(at(12_000.0), 0);
+    }
+
+    /// The floodplain stays on the flats: ground 20 m above the river's level gets only the bank
+    /// band, and a 100 m river keeps its 2 km band whatever the ground.
+    #[test]
+    fn the_floodplain_keeps_off_terraces_and_narrow_rivers() {
+        let (mut f, edge) = wide_river_field(400.0, 2_000.0, 120.0);
+        ecology_pass(&mut f);
+        let row: Vec<u8> = (0..161)
+            .map(|c| f.ecology[80 * 161 + c][ECOLOGY_RIPARIAN])
+            .collect();
+        for (c, &d) in edge.iter().enumerate() {
+            if d > 1_800.0 {
+                let bank = 1.0 - smoothstep(0.0, RIPARIAN_MAX_BAND_M, d);
+                assert_eq!(row[c], (255.0 * bank).round() as u8, "{d} m");
+            }
+        }
+        let (mut f, edge) = wide_river_field(100.0, f64::INFINITY, 0.0);
+        ecology_pass(&mut f);
+        for (c, &d) in edge.iter().enumerate() {
+            if d >= 2_000.0 {
+                assert_eq!(f.ecology[80 * 161 + c][ECOLOGY_RIPARIAN], 0, "{d} m");
+            }
+        }
     }
 
     /// A river narrower than a texel draws no water over any texel centre, and still gets its

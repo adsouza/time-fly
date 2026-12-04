@@ -574,10 +574,7 @@ impl HydroPrep {
                             });
                         }
                         let table = table_surfaces(&self.lake_levels, source);
-                        Stage::TodayRivers(Box::new(TodayBurn::new(
-                            table,
-                            is_present_day(self.age),
-                        )))
+                        Stage::TodayRivers(Box::new(TodayBurn::new(table, self.age)))
                     } else {
                         self.route()
                     }
