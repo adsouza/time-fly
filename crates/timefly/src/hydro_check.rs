@@ -847,8 +847,11 @@ fn parallel_reaches(hydro: &EraHydrology, reference: &Reference) -> Vec<(f64, f6
     candidates
 }
 
-/// The eight measured misses of the shipped 60″ Indus fixture. Keep both ends so
-/// another reach on the same river still has to pass. See reality-check.md.
+/// The nine measured misses of the shipped 60″ Indus fixture. Keep both ends so
+/// another reach on the same river still has to pass. See reality-check.md. The ninth, the
+/// Beas above Pong, is an area cut, not a course miss: the game's Beas runs along it at
+/// 9,000–9,500 km², under [`LINK_AREA_KM2`], since the Ravi's course took a Dhauladhar
+/// tributary (2026-12-04).
 const INDUS_EXCEPTIONS: &[(&str, [f64; 4])] = &[
     ("Shyok", [33.94167, 78.44167, 35.225, 75.90833]),
     (
@@ -870,6 +873,7 @@ const INDUS_EXCEPTIONS: &[(&str, [f64; 4])] = &[
         "Little Rann junction",
         [24.55833, 71.04167, 24.59167, 71.00833],
     ),
+    ("Beas above Pong", [31.84167, 76.24167, 31.89167, 76.19167]),
 ];
 
 fn indus_exception(bar: &BoxBar, endpoints: [f64; 4]) -> Option<&'static str> {
