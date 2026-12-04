@@ -9,6 +9,14 @@
 //! - **Which are farmed.** A parcel's own hash `h` in [0, 1): crop below the cropland share,
 //!   pasture below cropland plus pasture, left wild above.
 //!
+//! - **Off the sea's edge.** On the sea's shore, a parcel is farmed only where the lowest ground
+//!   within [`FIELD_SEA_PROBE_M`] stands [`FIELD_SEA_CLEARANCE_M`] above the sea
+//!   ([`sea_margin`]), so no field reaches the strip the swash washes over (it rises up to
+//!   `SWASH_MAX_AMPLITUDE_M` and runs about `SWASH_PROBE_M` up a beach). The shader applies it
+//!   where the unwarped shore flag is set, so lake shores and low plains inland keep their
+//!   fields; the trees, which already keep off every farmed parcel, ignore it, so the strip is
+//!   open ground (bug shot of the Strait of Gibraltar's shore at 500 years ago, 2026-12-04).
+//!
 //! Both copies use only `f32` arithmetic and [`hash3`]/[`gradient_noise3`], so they agree but
 //! for points within float rounding of a parcel or block edge (the GPU's sine and cosine differ
 //! from Rust's in the last bits).
@@ -25,6 +33,16 @@ pub const BLOCK_WARP_M: f32 = 110.0;
 pub const BLOCK_WARP_SCALE_M: f32 = 1_900.0;
 /// The share of crop and pasture together below which nothing is farmed.
 pub const MIN_FARMED: f32 = 0.002;
+
+/// The ground's height above the sea (m) over which fields fade in at the sea's shore: above
+/// the swash's highest rise (0.5 m), with room to spare.
+pub const FIELD_SEA_CLEARANCE_M: [f32; 2] = [0.75, 1.5];
+/// How far (m) round a point the shore test looks for lower ground: past the swash's probe
+/// (40 m) even on the diagonals between the four probes (70 m × cos 45° = 49 m).
+pub const FIELD_SEA_PROBE_M: f32 = 70.0;
+/// Ground this high (m) above the sea skips the shore test: within the probe of the sea it
+/// would be steeper than any field.
+pub const FIELD_SEA_CHECK_M: f32 = 15.0;
 
 /// The hash seeds, as the shader has them.
 pub const SEED_WARP: [u32; 2] = [0x51a7e1, 0x51a7e2];
@@ -103,6 +121,21 @@ pub fn farmed(xz: [f32; 2], crop: f32, pasture: f32) -> bool {
     crop + pasture > MIN_FARMED && parcel_at(xz).h < crop + pasture
 }
 
+/// How much of the fields stays at region-local `xz` (m) on the sea's shore, 0..1, given the
+/// ground's height above the sea `height_m` (the blended surface, 0 at the sea): a smoothstep
+/// over [`FIELD_SEA_CLEARANCE_M`] of the lowest of the point and four points
+/// [`FIELD_SEA_PROBE_M`] east, west, north and south of it. `terrain.wesl`'s `field_sea_margin`.
+pub fn sea_margin(xz: [f32; 2], height_m: impl Fn([f32; 2]) -> f32) -> f32 {
+    let r = FIELD_SEA_PROBE_M;
+    let low = [[0.0, 0.0], [r, 0.0], [-r, 0.0], [0.0, r], [0.0, -r]]
+        .into_iter()
+        .map(|d| height_m([xz[0] + d[0], xz[1] + d[1]]))
+        .fold(f32::INFINITY, f32::min);
+    let [e0, e1] = FIELD_SEA_CLEARANCE_M;
+    let t = ((low - e0) / (e1 - e0)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,6 +195,16 @@ mod tests {
             "const BLOCK_WARP_SCALE_M: f32 = {BLOCK_WARP_SCALE_M:.1};"
         ));
         has(format!("lu.x + lu.y > {MIN_FARMED}"));
+        has(format!(
+            "const FIELD_SEA_CLEARANCE_M = vec2<f32>({:.2}, {:.2});",
+            FIELD_SEA_CLEARANCE_M[0], FIELD_SEA_CLEARANCE_M[1]
+        ));
+        has(format!(
+            "const FIELD_SEA_PROBE_M: f32 = {FIELD_SEA_PROBE_M:.1};"
+        ));
+        has(format!(
+            "const FIELD_SEA_CHECK_M: f32 = {FIELD_SEA_CHECK_M:.1};"
+        ));
         has(format!("crop + pasture <= {MIN_FARMED}"));
         for (seed, what) in [
             (SEED_WARP[0], "BLOCK_WARP_SCALE_M"),
