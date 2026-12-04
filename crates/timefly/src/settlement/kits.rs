@@ -425,6 +425,28 @@ mod tests {
     }
 
     #[test]
+    fn africa_builds_round_houses_under_conical_thatch() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("african-round-house");
+        assert_ne!(id, t.kits.default);
+        let af = t.family(id);
+        let village = af.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(af.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "round_house");
+        // The ring villages' shelters too (Mapungubwe's homesteads round the byre).
+        assert_eq!(mesh(FORM_SHELTER), "round_house");
+        for cited in ["Denyer", "Jenné-jeno", "Huffman"] {
+            assert!(af.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {

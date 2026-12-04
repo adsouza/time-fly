@@ -76,7 +76,7 @@ pub const FORMS: [FormId; 5] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 10] = [
+pub const MESHES: [&str; 11] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -87,6 +87,7 @@ pub const MESHES: [&str; 10] = [
     "pit_house",
     "gabled_house",
     "thatched_house",
+    "round_house",
 ];
 
 /// The index in [`MESHES`] of the mesh named `name`.
@@ -120,6 +121,10 @@ const GABLED_EAVES: f32 = 0.75;
 /// A thatched house's eaves, as a share of its height: low walls under a roof of about 45
 /// degrees, as steep as thatch must be to shed the rain.
 const THATCH_EAVES: f32 = 0.45;
+/// A round house's wall (share of the footprint's side) and eaves (share of its height): a
+/// cylinder of mud or wattle under a conical thatch that overhangs it to the footprint's edge.
+const ROUND_WALL: f32 = 0.82;
+const ROUND_EAVES: f32 = 0.42;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -657,6 +662,43 @@ fn hide_tent() -> Mesh {
     b.mesh()
 }
 
+/// A round house: an octagonal wall of mud, daub or reed up to [`ROUND_EAVES`] under a
+/// conical thatch overhanging it to the footprint's edge, its doorway on the +z face (the
+/// round houses of the savanna, the Sahel and the Bantu homestead; Denyer 1978).
+fn round_house() -> Mesh {
+    let mut b = Builder::default();
+    let foot = octagon(0.0, ROUND_WALL);
+    let wall_top = octagon(ROUND_EAVES, ROUND_WALL);
+    let eave = octagon(ROUND_EAVES, 1.0);
+    let apex = Vec3::new(0.0, 1.0, 0.0);
+    for k in 0..ROUND_SIDES {
+        let j = (k + 1) % ROUND_SIDES;
+        // The face from the last corner to the first faces +z: the door.
+        b.openings = if j == 0 {
+            Openings::ShelterDoor
+        } else {
+            Openings::None
+        };
+        b.polygon(
+            &[foot[k], foot[j], wall_top[j], wall_top[k]],
+            Part::Wall,
+            false,
+        );
+        // The thatch's underside over the wall, then its cone.
+        b.openings = Openings::None;
+        b.polygon(
+            &[wall_top[k], wall_top[j], eave[j], eave[k]],
+            Part::Roof,
+            false,
+        );
+        b.polygon(&[eave[k], eave[j], apex], Part::Roof, false);
+    }
+    let mut ring = foot;
+    ring.reverse();
+    b.polygon(&ring, Part::Wall, false);
+    b.mesh()
+}
+
 /// A brush hut: a low dome of bent poles under brush, grass or bark, steep sides drawn in to a
 /// rounded top (the wurley and gunyah, the wickiup; Memmott 2007).
 fn brush_hut() -> Mesh {
@@ -743,6 +785,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         pit_house(),
         gabled_house(),
         thatched_house(),
+        round_house(),
     ]
 }
 
@@ -1059,5 +1102,35 @@ mod tests {
         let slope = n.iter().find(|v| v.y > 0.1).unwrap();
         let pitch = slope.y.acos().to_degrees();
         assert!((40.0..=60.0).contains(&pitch), "{pitch}");
+    }
+
+    /// The round house: a wall ring with its door facing +z, a thatch underside over the wall
+    /// facing down, and the cone, all inside the footprint.
+    #[test]
+    fn the_round_house_has_a_wall_eaves_and_cone() {
+        let mesh = &form_meshes()[mesh_index("round_house").unwrap()];
+        let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+        let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+        let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours")
+        };
+        let (mut doors, mut underside) = (0, 0);
+        for k in 0..p.len() {
+            let part = (c[k][0] * 255.0).round() as u8;
+            if (c[k][2] * 255.0).round() as u8 == Openings::ShelterDoor as u8 {
+                assert!(n[k].z > 0.9, "{:?}", n[k]);
+                doors += 1;
+            }
+            if part == Part::Roof as u8 && n[k].y < -0.9 {
+                assert!((p[k].y - ROUND_EAVES).abs() < 1e-6);
+                underside += 1;
+            }
+            if part == Part::Wall as u8 && n[k].y.abs() < 0.1 {
+                assert!(p[k].x.abs().max(p[k].z.abs()) <= 0.5 * ROUND_WALL + 1e-6);
+            }
+        }
+        assert_eq!(doors, 4);
+        assert_eq!(underside, 4 * ROUND_SIDES);
     }
 }

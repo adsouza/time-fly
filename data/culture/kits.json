@@ -346,6 +346,57 @@
         "Liang, S. (1984). A Pictorial History of Chinese Architecture (W. Fairbank, ed.). MIT Press.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "african-round-house",
+      "name": "Sub-Saharan thatch round houses",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "West Africa, the Sahel, East and southern Africa, and the Neolithic Sudan and the Caribbean's round-house villages that fall back to it (coverage table)",
+      "climate": "savanna and Sahel: a long dry season and summer rains",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.9, 0.8],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Town compounds of puddled mud (Jenne-jeno, the Hausa cities), the walls smoothed and burnished, under thatch or flat mud roofs."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.06, 0.88, 0.74],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Homestead round houses of laterite mud or daub on a frame of poles, red-brown, under conical grass thatch."
+        },
+        "reed": {
+          "wall": "thatch",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Herders' and granary huts of grass and reed mats on bent poles, thatched to the ground."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A walled compound or a forest town's rectangular court house (Benin, Asante, the Hausa cities), drawn as the courtyard block under a flat roof.",
+        "house": "A round house: a wall of mud or daub under a conical thatch overhanging it, the doorway low under the eaves.",
+        "shelter": "The ring village's round house, round the cattle byre (the Central Cattle Pattern) or an open centre: the same round house, smaller.",
+        "stepped": "A stone enclosure's platform or a mosque's mound, drawn as tiers."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "round_house"
+      },
+      "streets": "Homesteads of round houses round a cattle byre (the Central Cattle Pattern), compounds walled together along lanes in the towns.",
+      "not_yet_drawn": "Compound walls, granaries on legs, cattle byres, the herders' beehive grass huts, Great Zimbabwe's stone walls, the Sahel's mud mosques.",
+      "references": [
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "McIntosh, S. K. (ed.) (1995). Excavations at Jenné-jeno, Hambarketolo, and Kaniana (Inland Niger Delta, Mali), the 1981 Season. University of California Press.",
+        "Huffman, T. N. (2007). Handbook to the Iron Age: The Archaeology of Pre-Colonial Farming Societies in Southern Africa. University of KwaZulu-Natal Press.",
+        "Prussin, L. (1969). Architecture in Northern Ghana: A Study of Forms and Functions. University of California Press.",
+        "Phillipson, D. W. (2005). African Archaeology (3rd ed.). Cambridge University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }
