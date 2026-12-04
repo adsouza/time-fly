@@ -3,7 +3,7 @@
 //!
 //! - **Surfaces** ([`Surface`]): weathered baked brick in 1:2:4 proportions laid in English
 //!   bond in mud mortar, mud plaster with cracks, whitewash, bundled reed, thatch, timber
-//!   planks, coursed stone and hide.
+//!   planks, coursed stone, hide and fired roof tile (pan and cover).
 //! - **Layers.** Each surface is a colour layer (`Rgba8UnormSrgb`) and a normal-and-roughness
 //!   layer (`Rgba8Unorm`: the tangent-space normal's x and y in red and green, z in blue, the
 //!   roughness in alpha) of [`KIT_TEXTURE_PX`]², with a full mip chain, packed into two texture
@@ -56,11 +56,12 @@ pub enum Surface {
     Timber,
     Stone,
     Hide,
+    RoofTile,
 }
 
 impl Surface {
     /// Every surface, in layer order (`ALL[i].layer() == i`).
-    pub const ALL: [Surface; 8] = [
+    pub const ALL: [Surface; 9] = [
         Surface::BakedBrick,
         Surface::MudPlaster,
         Surface::Whitewash,
@@ -69,6 +70,7 @@ impl Surface {
         Surface::Timber,
         Surface::Stone,
         Surface::Hide,
+        Surface::RoofTile,
     ];
 
     /// Its layer in the texture arrays.
@@ -87,6 +89,7 @@ impl Surface {
             Surface::Timber => "timber",
             Surface::Stone => "stone",
             Surface::Hide => "hide",
+            Surface::RoofTile => "roof_tile",
         }
     }
 
@@ -107,6 +110,7 @@ impl Surface {
             Surface::Timber => [124, 90, 60],
             Surface::Stone => [150, 141, 126],
             Surface::Hide => [148, 114, 84],
+            Surface::RoofTile => [164, 94, 66],
         }
     }
 
@@ -114,7 +118,7 @@ impl Surface {
     fn relief(self) -> f32 {
         match self {
             Surface::BakedBrick | Surface::Stone => 3.0,
-            Surface::Reed | Surface::Thatch => 2.5,
+            Surface::Reed | Surface::Thatch | Surface::RoofTile => 2.5,
             Surface::Timber => 1.5,
             Surface::MudPlaster | Surface::Hide => 1.2,
             Surface::Whitewash => 0.6,
@@ -317,6 +321,49 @@ fn hide(u: f32, v: f32) -> Texel {
     }
 }
 
+/// Tile channels across the texture (each a flat pan and a round cover), and tile rows down
+/// it: covers 20 cm apart and rows 40 cm deep, the Roman tegula and imbrex, the Greek and
+/// Chinese pan-and-cover roof.
+pub const TILE_CHANNELS: u32 = 6;
+pub const TILE_ROWS: u32 = 3;
+
+/// Fired roof tile: channels of flat pans along `v` (down the slope, on a roof whose ridge
+/// runs along `u`) between rounded covers, each row overlapping the one below with a shadowed
+/// lip, every tile's firing a little different.
+fn roof_tile(u: f32, v: f32) -> Texel {
+    let x = u * TILE_CHANNELS as f32;
+    let y = v * TILE_ROWS as f32;
+    let (channel, fx) = (x.floor(), x - x.floor());
+    let (row, fy) = (y.floor(), y - y.floor());
+    // The cover over the joint between pans, a half round 0.35 of the channel wide.
+    let off = (fx - 0.5).abs() / 0.175;
+    let cover = if off < 1.0 {
+        (1.0 - off * off).sqrt()
+    } else {
+        0.0
+    };
+    // Each row's lower lip casts a short shadow on the row below.
+    let lip = smooth((fy / 0.08).clamp(0.0, 1.0));
+    let id = hash3(
+        (channel as u32) % TILE_CHANNELS,
+        (row as u32) % TILE_ROWS,
+        91,
+    );
+    let tone = 0.86 + 0.28 * unit(id);
+    let grime = 0.9 + 0.2 * fbm(u, v, 8, 8, 3, 92);
+    let lit = if cover > 0.0 {
+        0.92 + 0.2 * cover
+    } else {
+        0.95
+    };
+    let shade = tone * grime * lit * (0.7 + 0.3 * lip);
+    Texel {
+        shade: [shade, shade * 0.97, shade * 0.95],
+        height: 0.25 + 0.5 * cover + 0.25 * lip,
+        rough: 0.8,
+    }
+}
+
 fn texel(surface: Surface, u: f32, v: f32) -> Texel {
     match surface {
         Surface::BakedBrick => baked_brick(u, v),
@@ -327,6 +374,7 @@ fn texel(surface: Surface, u: f32, v: f32) -> Texel {
         Surface::Timber => timber(u, v),
         Surface::Stone => stone(u, v),
         Surface::Hide => hide(u, v),
+        Surface::RoofTile => roof_tile(u, v),
     }
 }
 

@@ -194,6 +194,57 @@
         "Bruyère, B. (1939). Rapport sur les fouilles de Deir el Médineh (1934–1935). Institut français d'archéologie orientale.",
         "Edwards, D. N. (2004). The Nubian Past: An Archaeology of the Sudan. Routledge."
       ]
+    },
+    {
+      "id": "mediterranean-stone",
+      "name": "Mediterranean stone",
+      "cultures": [],
+      "era_bce": [6500, -1950],
+      "region": "The Aegean, Italy, western Anatolia and Roman Africa, and the colonial and stone towns that fall back to it (coverage table)",
+      "climate": "Mediterranean: hot dry summers, mild wet winters, limestone hills",
+      "materials": {
+        "baked_brick": {
+          "wall": "stone",
+          "roof": "roof_tile",
+          "wall_tint": [1.18, 1.16, 1.12],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Town houses of coursed limestone or rubble faced with dressed stone, under roofs of fired tile, flat pans with round covers over the joints (the Corinthian and Laconian tile of Greece, the Roman tegula and imbrex)."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.99, 0.96],
+          "roof_tint": [0.96, 0.94, 0.92],
+          "note": "Village houses of mud brick or rubble on stone footings, limewashed, under weathered tile."
+        },
+        "reed": {
+          "wall": "stone",
+          "roof": "thatch",
+          "wall_tint": [1.05, 1.03, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Field huts and shepherds' shelters of dry stone under thatch."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms round a court open to the sky, blank walls to the street and one door (the Olynthus and Priene houses, the Pompeian atrium house), under a flat roof terrace here; the court's pent roofs of tile are not yet drawn.",
+        "house": "A block of one or two rooms deep, its door to the street and small windows, under a gable roof of tile pitched at about 25 degrees.",
+        "shelter": "A dry-stone hut under a thatched gable.",
+        "stepped": "A temple on its stepped platform (the crepidoma), drawn as tiers without its columns."
+      },
+      "meshes": {
+        "house": "gabled_house"
+      },
+      "streets": "Towns: Hippodamian grids of streets and blocks in the planned towns (Miletus, Priene, Olynthus) and the Roman street grid; lanes climbing the hill in the towns that grew.",
+      "not_yet_drawn": "Columns, porticoes and temple roofs; town walls; the courtyard's pent roofs; the Neolithic and Bronze Age houses' flat roofs of earth and reed draw as tile; the Ottoman timber-framed upper storeys.",
+      "references": [
+        "Broodbank, C. (2013). The Making of the Middle Sea: A History of the Mediterranean from the Beginning to the Emergence of the Classical World. Thames & Hudson.",
+        "Robinson, D. M. & Graham, J. W. (1938). Excavations at Olynthus, Part VIII: The Hellenic House. Johns Hopkins Press.",
+        "Hoepfner, W. & Schwandner, E.-L. (1994). Haus und Stadt im klassischen Griechenland (2nd ed.). Deutscher Kunstverlag.",
+        "Nevett, L. C. (1999). House and Society in the Ancient Greek World. Cambridge University Press.",
+        "Wallace-Hadrill, A. (1994). Houses and Society in Pompeii and Herculaneum. Princeton University Press.",
+        "Adam, J.-P. (1994). Roman Building: Materials and Techniques. Batsford.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

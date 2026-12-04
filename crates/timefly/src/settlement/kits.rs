@@ -340,6 +340,30 @@ mod tests {
     }
 
     #[test]
+    fn the_mediterranean_builds_stone_under_tile() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("mediterranean-stone");
+        assert_ne!(id, t.kits.default);
+        let med = t.family(id);
+        let town = med.material(MATERIAL_BAKED_BRICK);
+        assert_eq!((town.wall, town.roof), (Surface::Stone, Surface::RoofTile));
+        let village = med.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::Whitewash, Surface::RoofTile)
+        );
+        // Houses under a gable of tile; courtyard houses keep their flat terrace.
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(med.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
+        for cited in ["Broodbank", "Olynthus", "Pompeii"] {
+            assert!(med.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {
