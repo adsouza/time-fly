@@ -14,6 +14,12 @@ pub const PRESENT_FRAME_MAX_MYR: f64 = 0.2;
 
 /// Below-sea-level water within this distance of the ocean counts as ocean (a strait).
 pub const OCEAN_STRAIT_M: f64 = 25_000.0;
+
+/// How far up surveyed water (Natural Earth's land polygons leave a hole there) a region's
+/// sea reaches from the pass's nearest ocean node: the Hudson's tidal estuary runs about 65 km
+/// above New York's Upper Bay, past [`OCEAN_STRAIT_M`], in channels no lattice node lands in.
+/// The only inland hole, the Caspian, lies hundreds of kilometres from the ocean.
+pub const SURVEYED_SEA_REACH_M: f64 = 80_000.0;
 /// A node is in a depression when the filled surface stands more than this above it.
 pub const DEPRESSION_EPS_M: f64 = 0.01;
 /// A burnt course's corridor (Task 11d fix round 3) ends at its first interior node that the

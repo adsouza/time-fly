@@ -101,6 +101,9 @@ pub const SHORE_BAND_M: f64 = 15.0;
 pub const COAST_UNKNOWN_KM: f32 = 1.0e6;
 /// Snow fades in over this many metres either side of the snowline.
 const SNOW_RAMP_M: f64 = 150.0;
+/// The least height of surveyed land that the one-arcminute DEM reads as sea floor (the
+/// coastline clamp's 1 m).
+const SURVEYED_LAND_FLOOR_M: f64 = 1.0;
 
 /// Everything a field stores at one texel, as [`RegionGenerator::sample_texel_in`] gives it.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -1219,7 +1222,10 @@ impl<F: CoarseField> Sampler<'_, F> {
                 && (water::ocean_near(hydro, dir)
                     || (self.paleo_coast()
                         && h0 < 0.0
-                        && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1)));
+                        && water::submerged_inlet(hydro, dir, |d| self.terrain(kind, d).1))
+                    || (hydro.data_lakes
+                        && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
+                        && water::surveyed_inlet(hydro, dir)));
             let mut h1 = water::lake_bed_m(h0, carved.lake.as_ref());
             // Past a lake's reach its water spreads over lower ground, and is dammed where the
             // spread ends: ground above its level there, and no water.
@@ -1244,7 +1250,18 @@ impl<F: CoarseField> Sampler<'_, F> {
             };
             carved.h = if h.is_finite() { h } else { -1.0 };
             carved.hit = hit;
-            if carved.sea && correction == Some(true) {
+            // Surveyed water the sea covers, whether the survey overrode the DEM's sign or
+            // agreed with a corner below the sea: the texel's own height can still stand above
+            // the sea (a channel a cell wide, averaged with its banks), which drew the Hudson
+            // beside Manhattan as broken pools. Where the survey agrees, only ground a channel
+            // can read: a corner below the sea half a source cell away does not sink a hill.
+            let surveyed_sea = carved.sea
+                && hydro.data_lakes
+                && (correction == Some(true)
+                    || (correction.is_none()
+                        && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
+                        && crate::hydrology::coastmask::surveyed_water(dir)));
+            if surveyed_sea {
                 // A wide river may also be a hole in the land polygon. Keep its
                 // carved channel through the estuary; lay down a shallow bed
                 // where only the mapped tidal water covers the sampled ground.
@@ -1254,6 +1271,15 @@ impl<F: CoarseField> Sampler<'_, F> {
                     ground = ground.min(-0.25);
                     carved.h = carved.h.min(ground);
                 }
+            } else if correction == Some(false)
+                && carved.lake.is_none()
+                && !hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0)
+            {
+                // Surveyed land the DEM reads as sea floor (a barrier island a cell wide):
+                // stand it above the sea, or the sea's surface cuts its edges into teeth
+                // along the mesh.
+                ground = ground.max(SURVEYED_LAND_FLOOR_M);
+                carved.h = carved.h.max(SURVEYED_LAND_FLOOR_M);
             }
         }
         let water = water::choose_water(

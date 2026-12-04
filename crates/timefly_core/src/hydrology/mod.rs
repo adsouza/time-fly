@@ -121,6 +121,36 @@ pub struct EraHydrology {
     course_cycle_cuts: Vec<(u32, u32)>,
     /// The fine ground the era's regions have read, shared between them (water-fit Task 2).
     fine: FineCache,
+    /// Which nodes lie within [`SURVEYED_SEA_REACH_M`](params::SURVEYED_SEA_REACH_M) of an
+    /// ocean node, filled as regions ask.
+    inlets: InletCache,
+}
+
+/// Per node, two bits: whether [`EraHydrology::ocean_within_inlet_reach`] has been worked out
+/// and its answer. Filled lazily and lock-free, since every region texel on surveyed water
+/// away from the ocean taps asks (the whole Caspian). Like [`FineCache`], a clone starts empty
+/// and every cache equals every other: it holds nothing a region could not compute.
+#[derive(Default)]
+struct InletCache {
+    bits: std::sync::OnceLock<Vec<std::sync::atomic::AtomicU64>>,
+}
+
+impl Clone for InletCache {
+    fn clone(&self) -> InletCache {
+        InletCache::default()
+    }
+}
+
+impl PartialEq for InletCache {
+    fn eq(&self, _: &InletCache) -> bool {
+        true
+    }
+}
+
+impl std::fmt::Debug for InletCache {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "InletCache")
+    }
 }
 
 impl EraHydrology {
@@ -142,6 +172,44 @@ impl EraHydrology {
             .map(|(v, w)| f64::from(self.coast[v as usize]) * w)
             .sum();
         (steps * self.lattice.mean_spacing_m() * 0.0005) as f32
+    }
+
+    /// Whether an ocean node lies within [`SURVEYED_SEA_REACH_M`](params::SURVEYED_SEA_REACH_M)
+    /// of `node`, counted in lattice steps (any of the eight neighbours).
+    pub(crate) fn ocean_within_inlet_reach(&self, node: u32) -> bool {
+        use std::sync::atomic::Ordering::Relaxed;
+        let bits = self.inlets.bits.get_or_init(|| {
+            (0..(self.lattice.len() as usize * 2).div_ceil(64))
+                .map(|_| std::sync::atomic::AtomicU64::new(0))
+                .collect()
+        });
+        let (word, shift) = ((node as usize * 2) / 64, (node as usize * 2) % 64);
+        let known = bits[word].load(Relaxed) >> shift;
+        if known & 1 == 1 {
+            return known & 2 == 2;
+        }
+        let steps = (params::SURVEYED_SEA_REACH_M / self.lattice.mean_spacing_m()).ceil() as usize;
+        let mut seen = vec![node];
+        let mut ring = vec![node];
+        let mut found = self.is_ocean(node);
+        for _ in 0..steps {
+            if found || ring.is_empty() {
+                break;
+            }
+            let mut next = Vec::new();
+            for &v in &ring {
+                for u in self.lattice.neighbours(v).into_iter().flatten() {
+                    if !seen.contains(&u) {
+                        seen.push(u);
+                        found |= self.is_ocean(u);
+                        next.push(u);
+                    }
+                }
+            }
+            ring = next;
+        }
+        bits[word].fetch_or((1 | if found { 2 } else { 0 }) << shift, Relaxed);
+        found
     }
 
     pub fn is_ocean(&self, node: u32) -> bool {
@@ -251,6 +319,7 @@ impl EraHydrology {
             basin_routed: Vec::new(),
             course_cycle_cuts: Vec::new(),
             fine: FineCache::default(),
+            inlets: InletCache::default(),
         }
     }
 
@@ -312,5 +381,33 @@ impl EraHydrology {
     /// rewrite changed ([`route::Routed::held`]).
     pub fn basin_routed(&self, node: u32) -> bool {
         self.basin_routed.binary_search(&node).is_ok()
+    }
+}
+
+#[cfg(test)]
+mod inlet_tests {
+    use super::*;
+    use crate::geo::{geo_to_render, latlon_to_geo};
+
+    #[test]
+    fn inlet_reach_counts_lattice_steps_to_the_ocean() {
+        let lattice = CubeLattice { n: 900 };
+        let mut h = EraHydrology::with_rivers(lattice, Vec::new(), RiverGraph::default());
+        // One ocean node at New York's Upper Bay.
+        let bay = lattice.nearest(geo_to_render(latlon_to_geo(40.66, -74.05)));
+        h.ocean[(bay / 64) as usize] |= 1 << (bay % 64);
+        let at = |lat: f64, lon: f64| lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+        // The Hudson at the Tappan Zee, about 50 km up: past the 25 km strait rule, within reach.
+        assert!(h.ocean_within_inlet_reach(at(41.07, -73.89)));
+        // Asked again, the cached answer agrees.
+        assert!(h.ocean_within_inlet_reach(at(41.07, -73.89)));
+        assert!(h.ocean_within_inlet_reach(bay));
+        // Albany, about 220 km up, and the Caspian, far from any ocean node.
+        assert!(!h.ocean_within_inlet_reach(at(42.65, -73.75)));
+        assert!(!h.ocean_within_inlet_reach(at(42.0, 50.5)));
+        // A clone starts with an empty cache and gives the same answers.
+        let c = h.clone();
+        assert!(c.ocean_within_inlet_reach(at(41.07, -73.89)));
+        assert!(!c.ocean_within_inlet_reach(at(42.65, -73.75)));
     }
 }

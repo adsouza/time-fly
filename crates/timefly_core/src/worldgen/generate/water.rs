@@ -239,6 +239,22 @@ pub(super) fn ocean_near(hydro: &EraHydrology, dir: RenderDir) -> bool {
     })
 }
 
+/// Surveyed water (a hole in Natural Earth's land) within
+/// [`SURVEYED_SEA_REACH_M`](crate::hydrology::params::SURVEYED_SEA_REACH_M) of the pass's
+/// ocean: an estuary narrower than a lattice cell that runs past [`ocean_near`]'s reach, such
+/// as the Hudson beside Manhattan. The caller asks only where the ground stands less than
+/// [`SURVEYED_CHANNEL_GROUND_M`](crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M)
+/// above the sea: a channel averaged with its banks, not a hill the survey and the DEM
+/// disagree about.
+pub(super) fn surveyed_inlet(hydro: &EraHydrology, dir: RenderDir) -> bool {
+    crate::hydrology::coastmask::surveyed_water(dir)
+        && hydro
+            .lattice
+            .taps(dir)
+            .iter()
+            .any(|&(v, _)| hydro.ocean_within_inlet_reach(v))
+}
+
 /// A PaleoDEM inlet can extend past the last marine tap of the continental pass.
 pub(super) fn submerged_inlet(
     hydro: &EraHydrology,
