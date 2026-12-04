@@ -570,6 +570,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
                 ground_m: if raised { 2.0 } else { 0.0 },
                 seed,
                 kit: s.kit,
+                mesh: timefly::settlement::meshes::form_index(b.form) as u16,
                 platform_base_m: raised.then_some(-0.3),
             });
         }

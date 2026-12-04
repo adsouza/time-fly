@@ -3774,6 +3774,81 @@ fn indus_bench_poses() {
     }
 }
 
+/// M5 Task 17: the settlements nearest a place on the real data, with the kit family and the
+/// mesh each draws with, for the kit families' `region_tour` renders. `TIMEFLY_KIT_POSES` lists
+/// `LAT,LON,AGE_YEARS` places separated by `;` (default: the camps' three climates).
+#[test]
+#[ignore = "probe: prints the settlements near a place; reads the real bake"]
+fn kit_poses() {
+    use timefly::landuse::{LandUse, LandUsePlugin};
+    use timefly::settlement::meshes::MESHES;
+    use timefly::settlement::tiles::{SettlementSource, SettlementTileKey, place_settlement_tile};
+    use timefly_core::geo::{geo_to_latlon, render_to_geo};
+    use timefly_core::terrain::LodSettings;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let places = std::env::var("TIMEFLY_KIT_POSES")
+        .unwrap_or_else(|_| "48.9,16.6,26000;-12.5,131.0,6025;40.8,140.7,5025".to_string());
+    for place in places.split(';') {
+        let v: Vec<f64> = place
+            .split(',')
+            .map(|x| x.trim().parse().unwrap())
+            .collect();
+        let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+            use timefly::time::TimePlugin;
+            app.add_plugins((TimePlugin, HydroPlugin, LandUsePlugin));
+        });
+        let age = YearsBp(v[2]);
+        request(&mut app, v[0], v[1], age.0);
+        let deadline = Instant::now() + Duration::from_secs(900);
+        while state(&app) != RegionState::InRegion {
+            app.update();
+            assert!(Instant::now() < deadline, "no region");
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        let grid = active(&app).grid.clone();
+        let steps = app.world().resource::<LandUse>().steps_for(age);
+        let source = SettlementSource::of(grid.clone(), LodSettings::region(), steps);
+        let basis = grid.spec.frame().basis();
+        let mut found = Vec::new();
+        for iz in -6..6 {
+            for ix in -6..6 {
+                let layout = place_settlement_tile(&source, SettlementTileKey { ix, iz });
+                for (site, _) in &layout.sites {
+                    let Some((x, z)) = basis.dir_to_local(site.centre) else {
+                        continue;
+                    };
+                    let mut meshes: Vec<&str> = layout
+                        .buildings
+                        .iter()
+                        .filter(|b| {
+                            (b.building.footprint.centre[0] - x)
+                                .hypot(b.building.footprint.centre[1] - z)
+                                < 300.0
+                        })
+                        .map(|b| MESHES[usize::from(b.mesh)])
+                        .collect();
+                    meshes.sort_unstable();
+                    meshes.dedup();
+                    let family = &source.kits.family(site.kit).id;
+                    found.push((x.hypot(z), x, z, site.tier, family.clone(), meshes));
+                }
+            }
+        }
+        found.sort_by(|a, b| a.0.total_cmp(&b.0));
+        println!("== {place}: {} sites", found.len());
+        for (d, x, z, tier, family, meshes) in found.iter().take(12) {
+            let (lat, lon) = geo_to_latlon(render_to_geo(basis.local_to_dir(*x, *z)));
+            println!(
+                "site {tier:?} {family} {meshes:?} at x {x:.0} z {z:.0} ({d:.0} m; {lat:.5},{lon:.5})"
+            );
+        }
+    }
+}
+
 /// M5 Task 15 (the owner saw the town skim slam into a wall): the low-flight bench's
 /// Mohenjo-daro town skim over the real layout. Generates the bench region, places the
 /// settlement tiles under the low path, flies the path's frames at 60 fps through

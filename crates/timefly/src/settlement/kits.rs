@@ -7,8 +7,9 @@
 //! family names takes the table's default.
 
 use timefly_core::settlement::layout::{MATERIAL_BAKED_BRICK, MATERIAL_MUD_BRICK, MATERIAL_REED};
-use timefly_core::settlement::{KitId, Kits, MaterialId};
+use timefly_core::settlement::{Climate, FormId, KitId, Kits, MaterialId};
 
+use crate::settlement::meshes::{FORMS, form_index, mesh_index};
 use crate::settlement::textures::Surface;
 
 /// The layout's materials (`timefly_core::settlement::layout`), by their `kits.json` names.
@@ -42,10 +43,19 @@ pub struct KitFamily {
     pub materials: Vec<KitMaterial>,
     /// Its forms' names (`courtyard_house`, `house`, `shelter`, `stepped`, `mound`).
     pub forms: Vec<String>,
+    /// The mesh ([`crate::settlement::meshes::MESHES`] index) each layout form is drawn with,
+    /// by form ([`FORMS`] order) and [`Climate`]: the form's own unless `meshes` names another.
+    pub meshes: [[u16; 3]; FORMS.len()],
     pub references: Vec<String>,
 }
 
 impl KitFamily {
+    /// The mesh a building of `form` is drawn with in `climate`.
+    pub fn mesh(&self, form: FormId, climate: Climate) -> u16 {
+        let c = Climate::ALL.iter().position(|&k| k == climate).unwrap_or(1);
+        self.meshes[form_index(form)][c]
+    }
+
     /// The material `id`, or the family's first for an unknown one.
     pub fn material(&self, id: MaterialId) -> &KitMaterial {
         self.materials
@@ -140,6 +150,32 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
                 roof_tint: tint(&m["roof_tint"], &err(name))?,
             });
         }
+        // Each form its own mesh, unless `meshes` names one (for every climate, or one each).
+        let mut meshes: [[u16; 3]; FORMS.len()] = std::array::from_fn(|k| [k as u16; 3]);
+        if let Some(named) = f["meshes"].as_object() {
+            for (form, choice) in named {
+                let k = FORMS
+                    .iter()
+                    .position(|&id| mesh_index(form) == Some(form_index(id)))
+                    .ok_or_else(|| err(&format!("meshes: no form {form}")))?;
+                let pick = |name: Option<&str>| -> Result<u16, String> {
+                    name.and_then(mesh_index)
+                        .map(|m| m as u16)
+                        .ok_or_else(|| err(&format!("meshes: {form}: an unknown mesh")))
+                };
+                meshes[k] = match choice {
+                    serde_json::Value::String(name) => [pick(Some(name))?; 3],
+                    serde_json::Value::Object(by) => {
+                        let mut out = [0; 3];
+                        for (o, c) in out.iter_mut().zip(Climate::ALL) {
+                            *o = pick(by.get(c.name()).and_then(|v| v.as_str()))?;
+                        }
+                        out
+                    }
+                    _ => return Err(err(&format!("meshes: {form}"))),
+                };
+            }
+        }
         let forms: Vec<String> = f["forms"]
             .as_object()
             .ok_or_else(|| err("forms"))?
@@ -153,6 +189,7 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
             era_bce: (start, end),
             materials,
             forms,
+            meshes,
             references,
         });
     }
@@ -231,6 +268,30 @@ mod tests {
     }
 
     #[test]
+    fn the_camps_draw_each_climates_shelter() {
+        let t = shipped_kits();
+        let camps = t.family(t.kits.for_family("camps"));
+        assert_eq!(camps.id, "camps");
+        let mesh = |form, climate| {
+            crate::settlement::meshes::MESHES[usize::from(camps.mesh(form, climate))]
+        };
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER, FORM_STEPPED};
+        assert_eq!(mesh(FORM_SHELTER, Climate::Cold), "hide_tent");
+        assert_eq!(mesh(FORM_SHELTER, Climate::Temperate), "pit_house");
+        assert_eq!(mesh(FORM_SHELTER, Climate::Warm), "brush_hut");
+        // A forager band's hamlet builds the same shelters, and a form it doesn't name keeps
+        // its own mesh.
+        assert_eq!(mesh(FORM_HOUSE, Climate::Warm), "brush_hut");
+        assert_eq!(mesh(FORM_STEPPED, Climate::Cold), "stepped");
+        // Tents of hide, huts and pit houses under thatch.
+        let reed = camps.material(MATERIAL_REED);
+        assert_eq!((reed.wall, reed.roof), (Surface::Hide, Surface::Thatch));
+        // The Indus family draws each form as itself.
+        let indus = t.family(t.kits.for_family("indus"));
+        assert_eq!(indus.mesh(FORM_SHELTER, Climate::Cold), 2);
+    }
+
+    #[test]
     fn bad_tables_are_refused() {
         let good = include_str!("../../../../data/culture/kits.json");
         assert!(kits_from_json(good).is_ok());
@@ -242,6 +303,8 @@ mod tests {
                 "\"wall_tint\": [1.0, 1.0, 1.0]",
                 "\"wall_tint\": [1.0, 1.0]",
             ),
+            ("\"cold\": \"hide_tent\"", "\"cold\": \"igloo_tower\""),
+            ("\"shelter\": {\"cold\"", "\"belfry\": {\"cold\""),
         ] {
             let bad = good.replacen(from, to, 1);
             assert_ne!(bad, good, "{from}");

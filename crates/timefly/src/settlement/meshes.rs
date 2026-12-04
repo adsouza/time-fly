@@ -64,7 +64,8 @@ pub enum Part {
     Roof = 1,
 }
 
-/// The forms with meshes, in mesh order ([`form_index`]).
+/// The forms the layout names (its roles), in mesh order ([`form_index`]): the first meshes of
+/// [`MESHES`], each a role's default mesh.
 pub const FORMS: [FormId; 5] = [
     FORM_COURTYARD_HOUSE,
     FORM_HOUSE,
@@ -72,6 +73,34 @@ pub const FORMS: [FormId; 5] = [
     FORM_STEPPED,
     FORM_MOUND,
 ];
+
+/// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
+/// roles' own ([`FORMS`]) first, then the families' (Task 17).
+pub const MESHES: [&str; 8] = [
+    "courtyard_house",
+    "house",
+    "shelter",
+    "stepped",
+    "mound",
+    "hide_tent",
+    "brush_hut",
+    "pit_house",
+];
+
+/// The index in [`MESHES`] of the mesh named `name`.
+pub fn mesh_index(name: &str) -> Option<usize> {
+    MESHES.iter().position(|&m| m == name)
+}
+
+/// The sides of a round form (a tent, a hut): an octagon whose faces touch the unit square,
+/// one facing each way along the axes and one along each diagonal.
+const ROUND_SIDES: usize = 8;
+/// A brush hut's dome: where its steep sides meet its rounded top (share of its height) and
+/// how far in (share of the footprint's half side).
+const HUT_SHOULDER_Y: f32 = 0.6;
+const HUT_SHOULDER_IN: f32 = 0.78;
+/// A pit house's ridge, as a share of the footprint's side along x.
+const PIT_RIDGE: f32 = 0.35;
 
 /// The most triangles a form's mesh may have.
 pub const MAX_FORM_TRIANGLES: usize = 160;
@@ -559,9 +588,132 @@ fn mound() -> Mesh {
     b.mesh()
 }
 
-/// Every form's mesh, in [`FORMS`] order.
+/// The octagon's corners at height `y`, `scale` of the full size, counter-clockwise seen from
+/// above (from +z towards +x), starting at the +z face's corner on the +x side, so the +z face
+/// runs from the last corner to the first.
+fn octagon(y: f32, scale: f32) -> [Vec3; ROUND_SIDES] {
+    let step = std::f32::consts::TAU / ROUND_SIDES as f32;
+    let r = 0.5 * scale / (step / 2.0).cos();
+    let h = 0.5 * scale;
+    std::array::from_fn(|k| {
+        let a = (k as f32 + 0.5) * step;
+        Vec3::new((r * a.sin()).clamp(-h, h), y, (r * a.cos()).clamp(-h, h))
+    })
+}
+
+/// The octagon's floor, facing down.
+fn octagon_floor(b: &mut Builder, part: Part) {
+    let mut ring = octagon(0.0, 1.0);
+    ring.reverse();
+    b.openings = Openings::None;
+    b.polygon(&ring, part, false);
+}
+
+/// A hide tent: a cone of hide on poles over an octagon, its doorway on the +z face (the
+/// conical tents of the reindeer and steppe hunters, the tipi, the chum; Faegre 1979).
+fn hide_tent() -> Mesh {
+    let mut b = Builder::default();
+    let ring = octagon(0.0, 1.0);
+    let apex = Vec3::new(0.0, 1.0, 0.0);
+    for k in 0..ROUND_SIDES {
+        let next = (k + 1) % ROUND_SIDES;
+        // The face from the last corner to the first faces +z: the door.
+        b.openings = if next == 0 {
+            Openings::ShelterDoor
+        } else {
+            Openings::None
+        };
+        b.polygon(&[ring[k], ring[next], apex], Part::Wall, false);
+    }
+    octagon_floor(&mut b, Part::Wall);
+    b.mesh()
+}
+
+/// A brush hut: a low dome of bent poles under brush, grass or bark, steep sides drawn in to a
+/// rounded top (the wurley and gunyah, the wickiup; Memmott 2007).
+fn brush_hut() -> Mesh {
+    let mut b = Builder::default();
+    let foot = octagon(0.0, 1.0);
+    let shoulder = octagon(HUT_SHOULDER_Y, HUT_SHOULDER_IN);
+    let apex = Vec3::new(0.0, 1.0, 0.0);
+    b.openings = Openings::None;
+    for k in 0..ROUND_SIDES {
+        let j = (k + 1) % ROUND_SIDES;
+        b.polygon(
+            &[foot[k], foot[j], shoulder[j], shoulder[k]],
+            Part::Roof,
+            false,
+        );
+        b.polygon(&[shoulder[k], shoulder[j], apex], Part::Roof, false);
+    }
+    octagon_floor(&mut b, Part::Roof);
+    b.mesh()
+}
+
+/// A pit house: a hipped roof of poles under earth and thatch rising straight from the ground
+/// over its sunken floor, the ridge along x (the pit houses of the Jōmon, the Basketmakers and
+/// the plateau; Habu 2004; Nabokov & Easton 1989).
+fn pit_house() -> Mesh {
+    let mut b = Builder::default();
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    let r = PIT_RIDGE / 2.0;
+    b.openings = Openings::None;
+    // The long slopes (±z) and the hipped ends (±x).
+    b.polygon(
+        &[
+            v(-0.5, 0.0, 0.5),
+            v(0.5, 0.0, 0.5),
+            v(r, 1.0, 0.0),
+            v(-r, 1.0, 0.0),
+        ],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[
+            v(0.5, 0.0, -0.5),
+            v(-0.5, 0.0, -0.5),
+            v(-r, 1.0, 0.0),
+            v(r, 1.0, 0.0),
+        ],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(0.5, 0.0, 0.5), v(0.5, 0.0, -0.5), v(r, 1.0, 0.0)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(-0.5, 0.0, -0.5), v(-0.5, 0.0, 0.5), v(-r, 1.0, 0.0)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[
+            v(-0.5, 0.0, -0.5),
+            v(0.5, 0.0, -0.5),
+            v(0.5, 0.0, 0.5),
+            v(-0.5, 0.0, 0.5),
+        ],
+        Part::Roof,
+        false,
+    );
+    b.mesh()
+}
+
+/// Every mesh, in [`MESHES`] order (the roles' own first, in [`FORMS`] order).
 pub fn form_meshes() -> Vec<Mesh> {
-    vec![courtyard_house(), house(), shelter(), stepped(), mound()]
+    vec![
+        courtyard_house(),
+        house(),
+        shelter(),
+        stepped(),
+        mound(),
+        hide_tent(),
+        brush_hut(),
+        pit_house(),
+    ]
 }
 
 /// The block and far tiers' box: the unit footprint up to 1, every face the roof part, flagged
@@ -617,10 +769,10 @@ mod tests {
     }
 
     fn all_meshes() -> Vec<(String, Mesh)> {
-        let mut out: Vec<(String, Mesh)> = FORMS
+        let mut out: Vec<(String, Mesh)> = MESHES
             .iter()
             .zip(form_meshes())
-            .map(|(f, m)| (format!("{f:?}"), m))
+            .map(|(f, m)| (f.to_string(), m))
             .collect();
         out.push(("block".to_string(), block_mesh()));
         out.push(("platform".to_string(), platform_mesh()));
@@ -793,5 +945,41 @@ mod tests {
         assert_eq!(form_index(FORM_STEPPED), 3);
         assert_eq!(form_index(FORM_MOUND), 4);
         assert_eq!(form_index(FormId(99)), 1);
+        // The roles' meshes come first, under their own names.
+        for (k, &f) in FORMS.iter().enumerate() {
+            assert_eq!(form_index(f), k);
+        }
+        assert_eq!(mesh_index("shelter"), Some(2));
+        assert_eq!(mesh_index("hide_tent"), Some(5));
+        assert_eq!(mesh_index("glass_tower"), None);
+        assert_eq!(form_meshes().len(), MESHES.len());
+    }
+
+    /// The camps' round forms: a tent's door on its +z face only, nothing painted on a hut or a
+    /// pit house; every face of a tent the wall part (its hide) and of a hut or a pit house the
+    /// roof part (brush, earth and thatch to the ground).
+    #[test]
+    fn the_camp_forms_carry_their_parts_and_door() {
+        for (name, door_faces, part) in [
+            ("hide_tent", 1, Part::Wall),
+            ("brush_hut", 0, Part::Roof),
+            ("pit_house", 0, Part::Roof),
+        ] {
+            let mesh = &form_meshes()[mesh_index(name).unwrap()];
+            let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+            let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+            else {
+                panic!("no colours")
+            };
+            let mut doors = std::collections::HashSet::new();
+            for (k, c) in c.iter().enumerate() {
+                assert_eq!((c[0] * 255.0).round() as u8, part as u8, "{name}");
+                if (c[2] * 255.0).round() as u8 == Openings::ShelterDoor as u8 {
+                    assert!(n[k].z > 0.5 && n[k].y > 0.0, "{name}: {:?}", n[k]);
+                    doors.insert((n[k] * 1e3).round().as_ivec3().to_array());
+                }
+            }
+            assert_eq!(doors.len(), door_faces, "{name}");
+        }
     }
 }

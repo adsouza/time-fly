@@ -40,8 +40,8 @@ use crate::landuse::LandUse;
 use timefly_core::settlement::city;
 use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND};
 use timefly_core::settlement::{
-    Building, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile, first_farming,
-    fit_to_water, layout, shipped_sites, sites_in,
+    Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteInputs, SiteTile,
+    climate_at, first_farming, fit_to_water, layout, shipped_sites, sites_in,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
@@ -114,7 +114,8 @@ pub fn needed_settlement_tiles(camera: DVec2, range_m: f64) -> Vec<(SettlementTi
 /// A raised building's platform reaches this far (m) beyond its footprint on every side.
 pub const PLATFORM_MARGIN_M: f64 = 1.0;
 
-/// A building as drawn: region-local, seated at `ground_m`, with its seed and kit. On a raised
+/// A building as drawn: region-local, seated at `ground_m`, with its seed, kit and mesh (its
+/// kit's mesh for its form in its site's climate, [`super::kits::KitFamily::mesh`]). On a raised
 /// site ([`Site::platform_top_m`](timefly_core::settlement::Site)) it stands on a mud-brick
 /// platform from `platform_base_m` up to `ground_m`, [`PLATFORM_MARGIN_M`] wider all round.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -123,6 +124,8 @@ pub struct PlacedBuilding {
     pub ground_m: f32,
     pub seed: u32,
     pub kit: timefly_core::settlement::KitId,
+    /// Its mesh's index in [`super::meshes::MESHES`].
+    pub mesh: u16,
     pub platform_base_m: Option<f32>,
 }
 
@@ -249,6 +252,12 @@ pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) 
     let mut buildings = Vec::new();
     for pair in &sites {
         let field = SettlementField::new(&basis, std::slice::from_ref(pair));
+        let family = source.kits.family(pair.0.kit);
+        let climate = basis
+            .dir_to_local(pair.0.centre)
+            .map_or(Climate::Temperate, |(x, z)| {
+                climate_at(&source.grid, age, x, z, pair.0.seed)
+            });
         let first = buildings.len();
         for b in field.buildings() {
             let ground = std::iter::once(b.footprint.centre)
@@ -267,6 +276,7 @@ pub fn place_settlement_tile(source: &SettlementSource, key: SettlementTileKey) 
                 ground_m,
                 seed: building_seed(b),
                 kit: pair.0.kit,
+                mesh: family.mesh(b.form, climate),
                 platform_base_m,
             });
         }

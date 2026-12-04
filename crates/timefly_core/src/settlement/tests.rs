@@ -2781,3 +2781,24 @@ fn colonial_and_modern_towns() {
         }
     }
 }
+
+#[test]
+fn a_climate_follows_its_biome() {
+    use super::Climate;
+    use crate::worldgen::biome::BiomeClass;
+    assert_eq!(Climate::of(Some(BiomeClass::Tundra)), Climate::Cold);
+    assert_eq!(Climate::of(Some(BiomeClass::Steppe)), Climate::Cold);
+    assert_eq!(
+        Climate::of(Some(BiomeClass::TemperateBroadleaf)),
+        Climate::Temperate
+    );
+    assert_eq!(Climate::of(Some(BiomeClass::MonsoonSavanna)), Climate::Warm);
+    assert_eq!(Climate::of(Some(BiomeClass::Mediterranean)), Climate::Warm);
+    assert_eq!(Climate::of(None), Climate::Temperate);
+    // Every biome has a climate, and the names are the kit table's.
+    for b in BiomeClass::ALL {
+        let _ = Climate::of(Some(b));
+    }
+    let names: Vec<&str> = Climate::ALL.iter().map(|c| c.name()).collect();
+    assert_eq!(names, ["cold", "temperate", "warm"]);
+}
