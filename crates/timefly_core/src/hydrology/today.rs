@@ -1,7 +1,7 @@
 //! The present day's lakes from the map (rivers Task 8b, round 2: at the present-day snapshot
 //! the map decides every lake). Runs after the walk, resumably, when [`Accumulation`] is in
 //! present mode. The walk has then made no lake but the table's: an open basin passes its water
-//! through its spill, a closed one ends at its lowest node (its sink).
+//! through its spill, a closed one ends at one sink (its lowest mapped node, else its lowest node).
 //!
 //! ```text
 //! next(v)  = v's receiver after the walk (a basin exit for RECEIVER_EXIT), none for the ocean,
