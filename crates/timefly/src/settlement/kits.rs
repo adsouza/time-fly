@@ -166,8 +166,13 @@ pub fn kits_from_json(text: &str) -> Result<KitTable, String> {
         .enumerate()
         .flat_map(|(k, f)| f.cultures.iter().map(move |c| (c.clone(), KitId(k as u16))))
         .collect();
+    let by_family = families
+        .iter()
+        .enumerate()
+        .map(|(k, f)| (f.id.clone(), KitId(k as u16)))
+        .collect();
     Ok(KitTable {
-        kits: Kits::new(KitId(index as u16), by_culture),
+        kits: Kits::new(KitId(index as u16), by_culture).with_families(by_family),
         families,
     })
 }
@@ -215,8 +220,13 @@ mod tests {
                 "{cited}"
             );
         }
-        // An unknown culture takes the default.
+        // An unknown culture takes the default, and so does a family not built yet.
         assert_eq!(t.kits.for_culture(Some("Minoan")), t.kits.default);
+        assert_eq!(
+            t.kits.for_family("indus"),
+            t.kits.for_culture(Some("Harappan"))
+        );
+        assert_eq!(t.kits.for_family("nowhere"), t.kits.default);
         assert!(MATERIAL_NAMES.len() <= MAX_KIT_MATERIALS);
     }
 

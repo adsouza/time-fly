@@ -3,8 +3,9 @@
 //!
 //! - **Combinations.** Every region of the shipped table × every [`EraBand`] in which the arrival
 //!   table says people lived somewhere in the region ([`region_profile`]). The band before
-//!   farming runs until the region's first farming entry; the band of early farming runs from it
-//!   to 4000 BCE, and exists only where farming began before then.
+//!   farming runs until the region's first farming entry or 4000 BCE, whichever is older; the
+//!   band of early farming runs from that entry to 4000 BCE, and exists only where farming
+//!   began before then. Foraging after 4000 BCE falls in the fixed bands.
 //! - **Entries** ([`COVERAGE`]): a [`Cover::Family`] built for that place and time, a
 //!   [`Cover::Fallback`] to the nearest family by climate and era, with the reason and a
 //!   citation, or a recorded [`Cover::Gap`]. The families are Task 17's ([`KIT_FAMILIES`]).
@@ -15,17 +16,23 @@
 //!
 //! `docs/testing/m5/coverage.md` is the readable table, written from this one.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
 use crate::culture::{Chronology, RegionId, Regions};
 use crate::deep_time::YearsBp;
-use crate::geo::latlon_to_geo;
+use crate::geo::{GeoDir, geo_to_latlon, latlon_to_geo};
 use crate::landuse::Arrival;
 
-use super::first_farming;
+use super::styles::STYLE_CELL_DEG;
+use super::{Style, Tier, first_farming};
 
 /// An era band of the coverage table (Task 16).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum EraBand {
-    /// Before the region's first farming entry: foragers' camps.
+    /// Before the region's first farming entry, or 4000 BCE if that is sooner: foragers'
+    /// camps. Foraging after 4000 BCE falls in the fixed bands.
     BeforeFarming,
     /// From the region's first farming entry to 4000 BCE.
     EarlyFarming,
@@ -56,6 +63,28 @@ impl EraBand {
         EraBand::Ce1500,
     ];
 
+    /// The band holding `age` in a region whose first farming entry is `first_farming`: before
+    /// farming until it (and until 4000 BCE), early farming from it to 4000 BCE, then the
+    /// fixed bands, which hold any foraging after 4000 BCE too.
+    pub fn at(age: YearsBp, first_farming: Option<YearsBp>) -> EraBand {
+        let age = age.0;
+        if age > BCE_4000 {
+            return match first_farming {
+                Some(f) if age <= f.0 => EraBand::EarlyFarming,
+                _ => EraBand::BeforeFarming,
+            };
+        }
+        if age > BCE_1000 {
+            EraBand::Bce4000
+        } else if age > CE_500 {
+            EraBand::Bce1000
+        } else if age > CE_1500 {
+            EraBand::Ce500
+        } else {
+            EraBand::Ce1500
+        }
+    }
+
     /// The band's heading in the readable table.
     pub fn label(self) -> &'static str {
         match self {
@@ -74,7 +103,7 @@ impl EraBand {
     pub fn ages(self, first_farming: Option<YearsBp>) -> Option<(f64, f64)> {
         let farming = first_farming.map(|f| f.0);
         match self {
-            EraBand::BeforeFarming => Some((f64::INFINITY, farming.unwrap_or(0.0))),
+            EraBand::BeforeFarming => Some((f64::INFINITY, farming.unwrap_or(0.0).max(BCE_4000))),
             EraBand::EarlyFarming => farming.filter(|&f| f > BCE_4000).map(|f| (f, BCE_4000)),
             EraBand::Bce4000 => Some((BCE_4000, BCE_1000)),
             EraBand::Bce1000 => Some((BCE_1000, CE_500)),
@@ -251,6 +280,76 @@ pub fn region_profile(
         profile.first_farming = older(profile.first_farming, first_farming(chron, regions, geo));
     }
     profile
+}
+
+/// The shipped regions' profiles, in the regions table's order, worked out once.
+pub fn shipped_profiles() -> &'static [RegionProfile] {
+    static PROFILES: OnceLock<Vec<RegionProfile>> = OnceLock::new();
+    PROFILES.get_or_init(|| {
+        let (chron, regions, arrival) = (
+            Chronology::shipped(),
+            Regions::shipped(),
+            Arrival::shipped(),
+        );
+        (0..regions.all().len())
+            .map(|i| {
+                let id = regions.id(&regions.all()[i].id).expect("a shipped region");
+                region_profile(chron, regions, arrival, id)
+            })
+            .collect()
+    })
+}
+
+/// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
+/// camp; the modern family for a market town or town in modern blocks from 1500 CE; else the
+/// coverage row of the smallest region holding the site's [`STYLE_CELL_DEG`] cell centre that
+/// has one for its band; camps where no region does.
+pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'static str {
+    thread_local! {
+        static CACHE: RefCell<HashMap<(i32, i32, u64), &'static str>> =
+            RefCell::new(HashMap::new());
+    }
+    if tier == Tier::Camp {
+        return "camps";
+    }
+    if style == Style::Modern
+        && matches!(tier, Tier::MarketTown | Tier::Town)
+        && EraBand::at(age, None) == EraBand::Ce1500
+    {
+        return "modern";
+    }
+    let (lat, lon) = geo_to_latlon(geo);
+    let cell = (
+        (lat / STYLE_CELL_DEG).floor() as i32,
+        (lon / STYLE_CELL_DEG).floor() as i32,
+    );
+    let key = (cell.0, cell.1, age.0.to_bits());
+    if let Some(f) = CACHE.with(|c| c.borrow().get(&key).copied()) {
+        return f;
+    }
+    let centre = latlon_to_geo(
+        (f64::from(cell.0) + 0.5) * STYLE_CELL_DEG,
+        (f64::from(cell.1) + 0.5) * STYLE_CELL_DEG,
+    );
+    let regions = Regions::shipped();
+    let profiles = shipped_profiles();
+    let mut holding = regions.containing(centre);
+    holding.sort_by(|&a, &b| regions.area_km2(a).total_cmp(&regions.area_km2(b)));
+    let family = holding
+        .into_iter()
+        .find_map(|r| {
+            let band = EraBand::at(age, profiles[r.0].first_farming);
+            coverage(&regions.get(r).id, band).and_then(|row| row.cover.family())
+        })
+        .unwrap_or("camps");
+    CACHE.with(|c| {
+        let mut c = c.borrow_mut();
+        if c.len() >= 4096 {
+            c.clear();
+        }
+        c.insert(key, family);
+    });
+    family
 }
 
 /// The row for `region` and `band`, if the table has one.
@@ -1448,12 +1547,6 @@ pub const COVERAGE: &[CoverageRow] = &[
         "Colonial farms and towns of timber frame and log; modern towns from 1880."
     ),
     // Madagascar.
-    fam!(
-        "madagascar",
-        BeforeFarming,
-        "camps",
-        "The island's first foragers."
-    ),
     fallback!(
         "madagascar",
         Ce500,
@@ -2215,16 +2308,73 @@ mod tests {
         assert_eq!(EraBand::EarlyFarming.ages(None), None);
         assert_eq!(
             EraBand::BeforeFarming.ages(None),
-            Some((f64::INFINITY, 0.0))
+            Some((f64::INFINITY, 6025.0))
+        );
+        assert_eq!(
+            EraBand::BeforeFarming.ages(Some(YearsBp(3825.0))),
+            Some((f64::INFINITY, 6025.0))
         );
         // Madagascar: people from about 500 CE, no farming entry.
         let p = RegionProfile {
             arrival: Some(YearsBp(1526.0)),
             first_farming: None,
         };
+        assert_eq!(p.inhabited_bands(), vec![EraBand::Ce500, EraBand::Ce1500]);
+    }
+
+    #[test]
+    fn every_inhabited_band_is_found_again_from_an_age_in_it() {
+        for (i, p) in shipped_profiles().iter().enumerate() {
+            let region = &Regions::shipped().all()[i].id;
+            for band in p.inhabited_bands() {
+                let (old, young) = band.ages(p.first_farming).unwrap();
+                let old = old.min(p.arrival.unwrap().0);
+                let age = YearsBp(0.5 * (old.min(young + 20_000.0) + young));
+                assert_eq!(EraBand::at(age, p.first_farming), band, "{region} {age:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_site_builds_with_its_places_family() {
+        let at = |lat: f64, lon: f64, bce: f64, tier: Tier, style: Style| {
+            family_at(
+                latlon_to_geo(lat, lon),
+                YearsBp(2026.0 + bce - 1.0),
+                tier,
+                style,
+            )
+        };
+        // Mohenjo-daro at the Mature Harappan stop: the Indus Valley's own row.
         assert_eq!(
-            p.inhabited_bands(),
-            vec![EraBand::BeforeFarming, EraBand::Ce500, EraBand::Ce1500]
+            at(27.33, 68.14, 2260.0, Tier::Village, Style::Grid),
+            "indus"
+        );
+        // A camp is a camp anywhere.
+        assert_eq!(at(27.33, 68.14, 2260.0, Tier::Camp, Style::Grid), "camps");
+        // Medieval England, Egypt under the pharaohs, Heian Kyoto.
+        assert_eq!(
+            at(51.5, -0.1, -1100.0, Tier::Village, Style::Medieval),
+            "european-timber"
+        );
+        assert_eq!(
+            at(30.0, 31.2, 2000.0, Tier::Village, Style::Tell),
+            "egyptian-mud-brick"
+        );
+        assert_eq!(
+            at(35.0, 135.8, -900.0, Tier::Village, Style::Wards),
+            "chinese-earth-timber"
+        );
+        // A modern town builds modern blocks; its villages keep the band's family.
+        assert_eq!(at(51.5, -0.1, -1950.0, Tier::Town, Style::Modern), "modern");
+        assert_eq!(
+            at(51.5, -0.1, -1950.0, Tier::Village, Style::Grid),
+            "european-timber"
+        );
+        // Mid-Pacific, in no region: camps.
+        assert_eq!(
+            at(10.0, -150.0, -1900.0, Tier::Village, Style::Grid),
+            "camps"
         );
     }
 

@@ -2,6 +2,7 @@
 
 use bevy_math::DVec3;
 
+use super::coverage::family_at;
 use super::layout::{Layout, Path, layout};
 use super::params::*;
 use super::styles::{style_at, style_for_culture};
@@ -298,13 +299,21 @@ pub fn decide_cell(
         d.near_documented = true;
         return d;
     }
+    // A camp keeps its own shapes whatever the culture.
+    let style = if tier == Tier::Camp {
+        Style::Grid
+    } else {
+        style_at(render_to_geo(cell.dir), age, tier)
+    };
     let (lo, hi) = building_range(tier);
     let buildings = lo
         + ((f64::from(hi - lo + 1) * seed_unit(cell.seed, STREAM_BUILDINGS)) as u32).min(hi - lo);
     d.site = Some(Site {
         origin: SiteOrigin::Lattice(*cell),
         tier,
-        kit: inputs.kits.for_culture(None),
+        kit: inputs
+            .kits
+            .for_family(family_at(render_to_geo(cell.dir), age, tier, style)),
         centre: RenderDir(here),
         seed: hash3([cell.seed as i32, STREAM_LAYOUT as i32, 0], SETTLEMENT_SEED),
         buildings,
@@ -312,12 +321,7 @@ pub fn decide_cell(
         farming: farms,
         platform_top_m,
         setting: setting_at(inputs, RenderDir(here), tier),
-        // A camp keeps its own shapes whatever the culture.
-        style: if tier == Tier::Camp {
-            Style::Grid
-        } else {
-            style_at(render_to_geo(cell.dir), age, tier)
-        },
+        style,
     });
     d
 }

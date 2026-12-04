@@ -16,9 +16,11 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   Congo basin and Angola) and **Lower Central America** (Costa Rica, Panama and Colombia's
   Caribbean north). They hold no chronology entries, so they caption nothing; their settlements
   need them for their kits, and each has its own modern-town (and colonial) style rule.
-- **Era bands:** before farming; early farming (from the region's first farming entry to
-  4000 BCE, only where farming began before then); 4000–1000 BCE; 1000 BCE–500 CE; 500–1500 CE;
-  1500 CE to the present.
+- **Era bands:** before farming (to the region's first farming entry, or to 4000 BCE if that
+  is sooner); early farming (from the region's first farming entry to 4000 BCE, only where
+  farming began before then); 4000–1000 BCE; 1000 BCE–500 CE; 500–1500 CE; 1500 CE to the
+  present. Foraging after 4000 BCE falls in the fixed bands, whose entry is then the camps
+  family.
 - **Inhabited:** the arrival table (`data/culture/human_arrival.json`) has people somewhere in
   the region before the band ends. The region's first farming entry is the oldest one captioned
   over its ground, as the settlement placement reads it (`settlement::first_farming`), so a
@@ -38,8 +40,10 @@ table below differs from the data. For the owner's review (Q8) at the end-of-M5 
   east built in timber and thatch, not the Indus family's mud brick; the Amazon's forest villages
   stayed thatch after the colonial towns; Siberia's reindeer herders kept their tents after the
   Russian log villages came; Japan's Yayoi built raised granaries the camps family doesn't have.
-- **Places in no region** (the Sahara south of 24° N in Libya and Western Sahara, southern
-  Afghanistan, remote islands) have no row; Task 17 gives them the nearest region's family.
+- **Which row a site reads** (`coverage::family_at`): the smallest region holding the site
+  (read at the centre of its 0.25° cell) with a row for the site's band. Places in no region
+  (the Sahara south of 24° N in Libya and Western Sahara, southern Afghanistan, remote islands)
+  build camps.
 
 ## The kit families
 
@@ -241,7 +245,6 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Mississippi Valley | 1000 BCE–500 CE | North American longhouse, pueblo and earth lodge | family | Woodland villages; Hopewell. |
 | Mississippi Valley | 500–1500 CE | North American longhouse, pueblo and earth lodge | family | Mississippian towns of wattle and daub round mounds and plazas (Cahokia). |
 | Mississippi Valley | 1500 CE–present | Temperate European timber and thatch | fallback (Oliver 1997) | Colonial farms and towns of timber frame and log; modern towns from 1880. |
-| Madagascar | before farming | Pre-farming camps | family | The island's first foragers. |
 | Madagascar | 500–1500 CE | South and Southeast Asian timber on stilts | fallback (Dewar 1993) | Rectangular houses of timber and plant fibre in the Austronesian manner, some on piles. |
 | Madagascar | 1500 CE–present | South and Southeast Asian timber on stilts | fallback (Dewar 1993) | Merina and Sakalava towns and villages of timber and fibre, later of brick in the highlands. |
 | Taiwan | before farming | Pre-farming camps | family | Palaeolithic foragers (Changbin). |
@@ -331,7 +334,7 @@ Task 17 builds them in this order, after the Indus family of Task 12:
 | Lower Central America | 500–1500 CE | Sub-Saharan thatch round houses | fallback (Cooke 2005) | Gran Coclé, Diquís and Tairona: round houses on stone-faced platforms. |
 | Lower Central America | 1500 CE–present | Mediterranean stone | fallback (Oliver 1997) | Spanish colonial towns of stone and adobe (Panamá Viejo, Cartagena) from 1519; modern towns from 1950. |
 
-263 combinations: 195 with their own family, 68 with a fallback, 0 gaps.
+262 combinations: 194 with their own family, 68 with a fallback, 0 gaps.
 
 ### References
 
