@@ -480,8 +480,9 @@ mod tests {
         let na = t.family(id);
         use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
         let mesh = |form, c| crate::settlement::meshes::MESHES[usize::from(na.mesh(form, c))];
-        // Earth lodges on the Plains, longhouses in the eastern woods, pueblos in the desert.
-        assert_eq!(mesh(FORM_HOUSE, Climate::Cold), "pit_house");
+        // Longhouses in the eastern woods, pueblos on the Colorado Plateau's steppe (cold) and
+        // in the Sonoran desert (warm).
+        assert_eq!(mesh(FORM_HOUSE, Climate::Cold), "house");
         assert_eq!(mesh(FORM_HOUSE, Climate::Temperate), "thatched_house");
         assert_eq!(mesh(FORM_HOUSE, Climate::Warm), "house");
         // Tipis, wigwams and wickiups.

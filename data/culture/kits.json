@@ -478,17 +478,17 @@
         }
       },
       "forms": {
-        "house": "For its climate: an earth lodge or pit house roofed with timber and earth on the Plains and in the north (the Mandan and Hidatsa, the plateau), a longhouse or wattle-and-daub house under a steep roof in the eastern woods and on the Northwest Coast (the Iroquois, Cahokia, the Haida), a flat-roofed room block of adobe and stone in the desert (the Pueblos).",
+        "house": "For its climate: a longhouse or wattle-and-daub house under a steep roof in the eastern woods and on the Northwest Coast (the Iroquois, Cahokia, the Haida); a flat-roofed room block of adobe and stone in the arid west, cold or hot (the Pueblos of the Colorado Plateau's steppe, the Hohokam of the Sonoran desert), where the Plains' earth lodges also draw flat-roofed until their domed form is built.",
         "shelter": "For its climate: a tipi on the Plains and in the north, a domed wigwam in the eastern woods, a wickiup of brush in the desert.",
         "courtyard_house": "A pueblo's room block round its plaza, drawn as the courtyard block under a flat roof.",
         "stepped": "A platform mound in tiers (Cahokia's Monks Mound, the Hohokam platform mounds), its temple not yet drawn."
       },
       "meshes": {
-        "house": {"cold": "pit_house", "temperate": "thatched_house", "warm": "house"},
+        "house": {"cold": "house", "temperate": "thatched_house", "warm": "house"},
         "shelter": {"cold": "hide_tent", "temperate": "brush_hut", "warm": "brush_hut"}
       },
       "streets": "Houses round a plaza and its mound (the Mississippians), longhouses inside a palisade (the Iroquois), plank houses in a row along the beach (the Northwest Coast), room blocks stepped round a plaza (the Pueblos).",
-      "not_yet_drawn": "Palisades, kivas, ladders and the pueblos' stepped storeys, the longhouses' barrel roofs of bark, the Northwest Coast's cedar planks and carved poles, the mounds' temples.",
+      "not_yet_drawn": "The Plains' domed earth lodges (the Mandan and Hidatsa), palisades, kivas, ladders and the pueblos' stepped storeys, the longhouses' barrel roofs of bark, the Northwest Coast's cedar planks and carved poles, the mounds' temples.",
       "references": [
         "Nabokov, P. & Easton, R. (1989). Native American Architecture. Oxford University Press.",
         "Ames, K. M. & Maschner, H. D. G. (1999). Peoples of the Northwest Coast: Their Archaeology and Prehistory. Thames & Hudson.",
