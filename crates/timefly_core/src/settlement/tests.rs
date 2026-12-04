@@ -638,6 +638,59 @@ fn boulders_keep_off_towns() {
     );
 }
 
+/// Trees keep off a village's clearing, between its houses and a few metres beyond, and
+/// stand as before outside it; shrubs and ground cover still grow between the houses.
+#[test]
+fn trees_keep_off_clearings() {
+    let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let basis = g.spec.frame().basis();
+    let mut village = a_site(Tier::Village, 3, 60, false);
+    village.centre = g.spec.frame().local_to_dir(100.0, 100.0);
+    let field = SettlementField::new(&basis, &[(village, layout(&village))]);
+    for b in field.buildings() {
+        let [x, z] = b.footprint.centre;
+        assert!(field.cleared(x, z));
+    }
+    assert!(!field.cleared(5_000.0, 5_000.0));
+    let plain = PlantField::new(&g, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    let open = |p: &&Plant| !field.reserved(p.local_m.x, p.local_m.z);
+    for (class, felled) in [(SizeClass::Tree, true), (SizeClass::Shrub, false)] {
+        let step = class_tile_m(class);
+        let (mut kept, mut cleared_kept) = (0, 0);
+        for k in 0..((400.0 / step) as i32).max(1) {
+            for j in 0..((400.0 / step) as i32).max(1) {
+                let t = SiteTile {
+                    min_m: [-100.0 + step * f64::from(k), -100.0 + step * f64::from(j)],
+                    size_m: step,
+                };
+                let (a, b) = (place_tile(&plain, class, t), place_tile(&with, class, t));
+                let expected: Vec<_> = a
+                    .iter()
+                    .filter(open)
+                    .filter(|p| !felled || !field.cleared(p.local_m.x, p.local_m.z))
+                    .copied()
+                    .collect();
+                assert_eq!(b, expected, "{class:?} {t:?}");
+                kept += b.len();
+                cleared_kept += b
+                    .iter()
+                    .filter(|p| field.cleared(p.local_m.x, p.local_m.z))
+                    .count();
+            }
+        }
+        assert!(kept > 0, "{class:?}");
+        assert_eq!(
+            cleared_kept == 0,
+            felled,
+            "{class:?}: {cleared_kept} in the clearing"
+        );
+    }
+}
+
 /// Overlapping regions decide the same sites, apart from cells whose keep value lies at the
 /// edge of their probability (the regions' slopes differ by their texel lattices), and lay
 /// out each shared site identically, in the same place.

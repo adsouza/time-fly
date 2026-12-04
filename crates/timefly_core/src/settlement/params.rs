@@ -63,6 +63,10 @@ pub const RESERVE_MARGIN_M: f64 = 1.0;
 /// A town's or a city's built-up ground, which field boulders keep off, reaches this far (m)
 /// beyond its outermost buildings.
 pub const URBAN_MARGIN_M: f64 = 10.0;
+/// Every site's clearing, which trees keep off, reaches this far (m) beyond its outermost
+/// buildings: no trees stand between the houses or right behind them (a camp, a village and a
+/// town alike), and the woods begin a few metres out.
+pub const CLEARING_MARGIN_M: f64 = 8.0;
 
 /// Lattice sites keep this far (m) apart beyond their layouts' radii
 /// ([`layout_radius_m`](crate::settlement::sites::layout_radius_m)).

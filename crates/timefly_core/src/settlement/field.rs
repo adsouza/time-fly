@@ -1,11 +1,12 @@
 //! The ground settlements take in a region (D7's reservation): every building's footprint and
-//! every path, in region-local metres, for plant placement to skip and the shell to draw, and
-//! each town's or city's built-up ground, which field boulders keep off.
+//! every path, in region-local metres, for plant placement to skip and the shell to draw; each
+//! town's or city's built-up ground, which field boulders keep off; and every site's clearing,
+//! which trees keep off.
 
 use std::collections::HashMap;
 
 use super::layout::{Building, Layout, OrientedRect};
-use super::params::{RESERVE_MARGIN_M, URBAN_MARGIN_M};
+use super::params::{CLEARING_MARGIN_M, RESERVE_MARGIN_M, URBAN_MARGIN_M};
 use super::{Site, Tier};
 use crate::worldgen::frame::{FrameBasis, RegionFrame};
 
@@ -15,6 +16,12 @@ fn urban_bounds(site: &Site, layout: &Layout) -> Option<OrientedRect> {
     if site.tier < Tier::MarketTown && !site.city {
         return None;
     }
+    built_bounds(layout, URBAN_MARGIN_M)
+}
+
+/// The bounds of a layout's buildings' corners in its own frame, widened by `margin` (m);
+/// `None` for an empty layout.
+fn built_bounds(layout: &Layout, margin: f64) -> Option<OrientedRect> {
     let mut corners = layout.buildings.iter().flat_map(|b| b.footprint.corners());
     let first = corners.next()?;
     let (lo, hi) = corners.fold((first, first), |(lo, hi), p| {
@@ -26,8 +33,8 @@ fn urban_bounds(site: &Site, layout: &Layout) -> Option<OrientedRect> {
     Some(OrientedRect {
         centre: [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0],
         half: [
-            (hi[0] - lo[0]) / 2.0 + URBAN_MARGIN_M,
-            (hi[1] - lo[1]) / 2.0 + URBAN_MARGIN_M,
+            (hi[0] - lo[0]) / 2.0 + margin,
+            (hi[1] - lo[1]) / 2.0 + margin,
         ],
         yaw: 0.0,
     })
@@ -54,6 +61,10 @@ pub struct SettlementField {
     /// Each town's and city's built-up ground: its buildings' bounds in its own frame, widened
     /// by [`URBAN_MARGIN_M`].
     urban: Vec<OrientedRect>,
+    /// Every site's clearing: its buildings' bounds in its own frame, widened by
+    /// [`CLEARING_MARGIN_M`], and the buckets each covers.
+    clearings: Vec<OrientedRect>,
+    clearing_buckets: HashMap<(i64, i64), Vec<u32>>,
 }
 
 impl SettlementField {
@@ -76,6 +87,15 @@ impl SettlementField {
                 && let Some(centre) = to_region(bounds.centre)
             {
                 f.urban.push(OrientedRect {
+                    centre: [centre.0, centre.1],
+                    yaw: turn,
+                    ..bounds
+                });
+            }
+            if let Some(bounds) = built_bounds(layout, CLEARING_MARGIN_M)
+                && let Some(centre) = to_region(bounds.centre)
+            {
+                f.add_clearing(OrientedRect {
                     centre: [centre.0, centre.1],
                     yaw: turn,
                     ..bounds
@@ -130,6 +150,20 @@ impl SettlementField {
         self.cover([x - r, z - r], [x + r, z + r], id);
     }
 
+    fn add_clearing(&mut self, r: OrientedRect) {
+        let reach = r.half[0].hypot(r.half[1]);
+        let [x, z] = r.centre;
+        let id = self.clearings.len() as u32;
+        self.clearings.push(r);
+        let (i0, j0) = bucket(x - reach, z - reach);
+        let (i1, j1) = bucket(x + reach, z + reach);
+        for j in j0..=j1 {
+            for i in i0..=i1 {
+                self.clearing_buckets.entry((i, j)).or_default().push(id);
+            }
+        }
+    }
+
     fn add_segment(&mut self, s: Segment) {
         let r = s.half_m + RESERVE_MARGIN_M;
         let lo = [s.a[0].min(s.b[0]) - r, s.a[1].min(s.b[1]) - r];
@@ -159,6 +193,15 @@ impl SettlementField {
     /// Whether region-local `(x, z)` lies on a town's or a city's built-up ground.
     pub fn urban(&self, x: f64, z: f64) -> bool {
         self.urban.iter().any(|r| r.contains(x, z, 0.0))
+    }
+
+    /// Whether region-local `(x, z)` lies in a site's clearing: within [`CLEARING_MARGIN_M`] of
+    /// the bounds of its buildings, where trees were felled for timber, fuel and fields.
+    pub fn cleared(&self, x: f64, z: f64) -> bool {
+        self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
+            ids.iter()
+                .any(|&k| self.clearings[k as usize].contains(x, z, 0.0))
+        })
     }
 
     /// The buildings whose centres lie within `r` (m) of region-local `(x, z)`.

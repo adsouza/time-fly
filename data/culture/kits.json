@@ -245,6 +245,158 @@
         "Adam, J.-P. (1994). Roman Building: Materials and Techniques. Batsford.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "european-timber",
+      "name": "Temperate European timber and thatch",
+      "cultures": [],
+      "era_bce": [5500, -1950],
+      "region": "Europe north of the Mediterranean, and the colonial lands, southern Chile and northern Eurasia that fall back to it (coverage table)",
+      "climate": "temperate: cool wet winters, oak and beech woods",
+      "materials": {
+        "baked_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [1.0, 0.97, 0.9],
+          "roof_tint": [0.82, 0.8, 0.8],
+          "note": "Town houses of timber frame filled with wattle and daub or brick, limewashed, under tile weathered dark (the burgage-plot towns of the twelfth century and after)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.06, 1.02, 0.96],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Village houses of posts or crucks walled with wattle and daub under thatch of straw or reed."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [0.94, 0.92, 0.88],
+          "note": "Longhouses and outbuildings of split timber under thatch darkened by smoke, from the Linear Pottery longhouses to the Norse and Frisian halls."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A farmstead or merchant's house round a yard, drawn as the courtyard block under a flat roof; its pitched roofs are not yet drawn.",
+        "house": "A cottage or town house: low walls under a steep thatched or tiled gable, the door in the long side and a loft window in the gable.",
+        "shelter": "A longhouse on its long plot (the Linear Pottery houses, 20 to 40 m long), or a barn or byre: the same steep thatched gable.",
+        "stepped": "A church or a hillfort's rampart, drawn as stepped tiers until its own form is built."
+      },
+      "meshes": {
+        "house": "thatched_house",
+        "shelter": "thatched_house"
+      },
+      "streets": "Villages: houses along a street or round a green; towns: long narrow burgage plots behind the street front, round a market place; Linear Pottery houses in parallel rows.",
+      "not_yet_drawn": "Half-timbering's frame on the walls, the Iron Age roundhouses (Britain, Gaul), churches and their towers, town walls, the courtyard farm's pitched roofs, the log izba's notched corners.",
+      "references": [
+        "Bickle, P. & Whittle, A. (eds.) (2013). The First Farmers of Central Europe: Diversity in LBK Lifeways. Oxbow Books.",
+        "Harding, D. W. (2009). The Iron Age Round-House: Later Prehistoric Building in Britain and Beyond. Oxford University Press.",
+        "Grenville, J. (1997). Medieval Housing. Leicester University Press.",
+        "Beresford, M. & Hurst, J. G. (eds.) (1971). Deserted Medieval Villages. Lutterworth Press.",
+        "Brunskill, R. W. (2000). Illustrated Handbook of Vernacular Architecture (4th ed.). Faber and Faber.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "chinese-earth-timber",
+      "name": "Chinese rammed earth and timber",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "China, and Japan, Korea and Taiwan where they fall back to it (coverage table)",
+      "climate": "monsoon temperate to subtropical: loess uplands and river plains",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "roof_tile",
+          "wall_tint": [0.78, 1.02, 1.25],
+          "roof_tint": [0.6, 1.0, 1.45],
+          "note": "Town houses and halls of grey brick (fired in reduction) on a timber frame, under grey pan-and-cover tile."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.08, 1.04, 0.9],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Village houses of rammed loess or mud brick, yellow-buff, under thatch of millet or rice straw."
+        },
+        "reed": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.04, 1.0, 0.88],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Half-sunken houses of the first farmers (Banpo, Jiangzhai): a floor dug into the loess under a roof of poles, reeds and clay."
+        }
+      },
+      "forms": {
+        "courtyard_house": "Rooms round a courtyard behind a blank wall, the main hall to the north facing south (the siheyuan), drawn as the courtyard block under a flat roof; its pitched tile roofs are not yet drawn.",
+        "house": "A hall of three bays under a gable of grey tile or thatch, the door in the south-facing long side.",
+        "shelter": "A half-sunken house under a low hipped roof of poles and thatch (Banpo).",
+        "stepped": "A hall's rammed-earth platform (tai), drawn as tiers without its hall."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "shelter": "pit_house"
+      },
+      "streets": "Towns: walled wards on a cardinal grid, gates on the main streets (Chang'an, Pingyao); villages: lanes between courtyards; Yangshao villages in a ring round a plaza.",
+      "not_yet_drawn": "Upturned eaves and roof ridges, bracket sets, town walls and gate towers, pagodas, the siheyuan's pitched roofs; Japan's thatched minka and Korea's hanok draw as Chinese houses.",
+      "references": [
+        "Liu, L. & Chen, X. (2012). The Archaeology of China: From the Late Paleolithic to the Early Bronze Age. Cambridge University Press.",
+        "Steinhardt, N. S. (1990). Chinese Imperial City Planning. University of Hawaii Press.",
+        "Knapp, R. G. (2000). China's Old Dwellings. University of Hawaii Press.",
+        "Liang, S. (1984). A Pictorial History of Chinese Architecture (W. Fairbank, ed.). MIT Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
+    },
+    {
+      "id": "african-round-house",
+      "name": "Sub-Saharan thatch round houses",
+      "cultures": [],
+      "era_bce": [7000, -1950],
+      "region": "West Africa, the Sahel, East and southern Africa, and the Neolithic Sudan and the Caribbean's round-house villages that fall back to it (coverage table)",
+      "climate": "savanna and Sahel: a long dry season and summer rains",
+      "materials": {
+        "baked_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.9, 0.8],
+          "roof_tint": [0.96, 0.94, 0.9],
+          "note": "Town compounds of puddled mud (Jenne-jeno, the Hausa cities), the walls smoothed and burnished, under thatch or flat mud roofs."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [1.06, 0.88, 0.74],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Homestead round houses of laterite mud or daub on a frame of poles, red-brown, under conical grass thatch."
+        },
+        "reed": {
+          "wall": "thatch",
+          "roof": "thatch",
+          "wall_tint": [1.0, 1.0, 1.0],
+          "roof_tint": [1.0, 1.0, 1.0],
+          "note": "Herders' and granary huts of grass and reed mats on bent poles, thatched to the ground."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A walled compound or a forest town's rectangular court house (Benin, Asante, the Hausa cities), drawn as the courtyard block under a flat roof.",
+        "house": "A round house: a wall of mud or daub under a conical thatch overhanging it, the doorway low under the eaves.",
+        "shelter": "The ring village's round house, round the cattle byre (the Central Cattle Pattern) or an open centre: the same round house, smaller.",
+        "stepped": "A stone enclosure's platform or a mosque's mound, drawn as tiers."
+      },
+      "meshes": {
+        "house": "round_house",
+        "shelter": "round_house"
+      },
+      "streets": "Homesteads of round houses round a cattle byre (the Central Cattle Pattern), compounds walled together along lanes in the towns.",
+      "not_yet_drawn": "Compound walls, granaries on legs, cattle byres, the herders' beehive grass huts, Great Zimbabwe's stone walls, the Sahel's mud mosques.",
+      "references": [
+        "Denyer, S. (1978). African Traditional Architecture. Heinemann.",
+        "McIntosh, S. K. (ed.) (1995). Excavations at Jenné-jeno, Hambarketolo, and Kaniana (Inland Niger Delta, Mali), the 1981 Season. University of California Press.",
+        "Huffman, T. N. (2007). Handbook to the Iron Age: The Archaeology of Pre-Colonial Farming Societies in Southern Africa. University of KwaZulu-Natal Press.",
+        "Prussin, L. (1969). Architecture in Northern Ghana: A Study of Forms and Functions. University of California Press.",
+        "Phillipson, D. W. (2005). African Archaeology (3rd ed.). Cambridge University Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

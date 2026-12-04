@@ -364,6 +364,89 @@ mod tests {
     }
 
     #[test]
+    fn europe_builds_timber_and_daub_under_steep_thatch() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("european-timber");
+        assert_ne!(id, t.kits.default);
+        let eu = t.family(id);
+        let village = eu.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        let long = eu.material(MATERIAL_REED);
+        assert_eq!((long.wall, long.roof), (Surface::Timber, Surface::Thatch));
+        let town = eu.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(town.roof, Surface::RoofTile);
+        // Cottages and the Linear Pottery longhouses under the same steep gable.
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        for form in [FORM_HOUSE, FORM_SHELTER] {
+            let m =
+                crate::settlement::meshes::MESHES[usize::from(eu.mesh(form, Climate::Temperate))];
+            assert_eq!(m, "thatched_house");
+        }
+        for cited in ["Bickle", "Grenville", "Brunskill"] {
+            assert!(eu.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn china_builds_grey_brick_and_tile_loess_and_thatch() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("chinese-earth-timber");
+        assert_ne!(id, t.kits.default);
+        let cn = t.family(id);
+        let town = cn.material(MATERIAL_BAKED_BRICK);
+        assert_eq!(
+            (town.wall, town.roof),
+            (Surface::BakedBrick, Surface::RoofTile)
+        );
+        // Grey tile: the terracotta palette tinted toward blue.
+        let tile = Surface::RoofTile.palette();
+        let grey: Vec<f32> = (0..3)
+            .map(|k| f32::from(tile[k]) * town.roof_tint[k])
+            .collect();
+        assert!((grey[0] - grey[2]).abs() < 10.0, "{grey:?}");
+        let village = cn.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        // Halls under tile; the first farmers' half-sunken houses.
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh = |form| {
+            crate::settlement::meshes::MESHES[usize::from(cn.mesh(form, Climate::Temperate))]
+        };
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_SHELTER), "pit_house");
+        for cited in ["Liu", "Steinhardt", "Knapp"] {
+            assert!(cn.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
+    fn africa_builds_round_houses_under_conical_thatch() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("african-round-house");
+        assert_ne!(id, t.kits.default);
+        let af = t.family(id);
+        let village = af.material(MATERIAL_MUD_BRICK);
+        assert_eq!(
+            (village.wall, village.roof),
+            (Surface::MudPlaster, Surface::Thatch)
+        );
+        use timefly_core::settlement::layout::{FORM_HOUSE, FORM_SHELTER};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(af.mesh(form, Climate::Warm))];
+        assert_eq!(mesh(FORM_HOUSE), "round_house");
+        // The ring villages' shelters too (Mapungubwe's homesteads round the byre).
+        assert_eq!(mesh(FORM_SHELTER), "round_house");
+        for cited in ["Denyer", "Jenné-jeno", "Huffman"] {
+            assert!(af.references.iter().any(|r| r.contains(cited)), "{cited}");
+        }
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {
