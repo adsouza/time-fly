@@ -211,9 +211,24 @@ fn flow_phase_weights(t_s: f32, jitter: f32) -> vec2<f32> {
     return vec2<f32>(1.0 - abs(2.0 * p - 1.0), 1.0 - abs(2.0 * q - 1.0));
 }
 
+// How silty a river flowing at `speed_mps` is (`river_silt` in water.rs).
+fn river_silt(speed_mps: f32) -> f32 {
+    return 1.0 - smoothstep(look.river_clear.w, look.river_silty.w, speed_mps);
+}
+
+// The least share of the sky the water reflects (`water_sheen` in water.rs, water-fit Task 6):
+// WATER_SHEEN_MIN for water thinner than WATER_SHEEN_DEPTH_M (eased out by then) and for a
+// silty river at any depth, so neither reads as bare ground from above.
+const WATER_SHEEN_MIN: f32 = 0.12;
+const WATER_SHEEN_DEPTH_M: f32 = 1.0;
+fn water_sheen(depth_m: f32, silt: f32) -> f32 {
+    let shallow = 1.0 - smoothstep(0.0, WATER_SHEEN_DEPTH_M, depth_m);
+    return WATER_SHEEN_MIN * max(shallow, silt);
+}
+
 // `river_tint` in water.rs: clear to silty by the speed; the clear part darkens with depth.
 fn river_tint(depth_m: f32, speed_mps: f32) -> vec3<f32> {
-    let silt = 1.0 - smoothstep(look.river_clear.w, look.river_silty.w, speed_mps);
+    let silt = river_silt(speed_mps);
     let base = mix(look.river_clear.rgb, look.river_silty.rgb, silt);
     let t = 1.0 - exp(-max(depth_m, 0.0) / look.shallow.w);
     return mix(base, look.deep.rgb, t * (1.0 - silt));
@@ -672,7 +687,8 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let fresnel = f0 + (1.0 - f0) * pow(1.0 - cos_theta, 5.0);
     let r = reflect(-v, normal);
     let sky = mix(look.sky_horizon.rgb, look.sky_zenith.rgb, 1.0 - pow(1.0 - clamp(r.y, 0.0, 1.0), 3.0));
-    let reflection = mix(fresnel, 1.0, current);
+    let sheen = water_sheen(water, river_w * river_silt(length(w.flow)));
+    let reflection = max(mix(fresnel, 1.0, current), sheen);
     color = vec4<f32>(mix(color.rgb, sky, reflection * (1.0 - foam)), 1.0);
 
     var out: FragmentOutput;

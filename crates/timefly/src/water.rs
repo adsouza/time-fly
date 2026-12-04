@@ -317,6 +317,25 @@ pub fn river_silt(speed_mps: f32) -> f32 {
     1.0 - t * t * (3.0 - 2.0 * t)
 }
 
+/// The least share of the sky the water reflects (water-fit Task 6). From above the Fresnel
+/// reflection is about [`WATER_F0`], so shallow water and a slow river's opaque silt
+/// ([`RIVER_SILTY`]) showed their own colour alone and read as bare ground. A `water.wesl`
+/// constant.
+pub const WATER_SHEEN_MIN: f32 = 0.12;
+/// Water thinner than this (m) reflects at least [`WATER_SHEEN_MIN`] of the sky, eased out by
+/// this depth. A `water.wesl` constant.
+pub const WATER_SHEEN_DEPTH_M: f32 = 1.0;
+
+/// The least reflection of water `depth_m` thick whose silt (a river's [`river_silt`] times its
+/// share of the river look, 0 on standing water) is `silt`: [`WATER_SHEEN_MIN`] for thin water
+/// and for silt, eased out over [`WATER_SHEEN_DEPTH_M`] of clear water. The fragment reflects
+/// the sky by at least this. Mirrored by `water_sheen` in `water.wesl`.
+pub fn water_sheen(depth_m: f32, silt: f32) -> f32 {
+    let t = (depth_m / WATER_SHEEN_DEPTH_M).clamp(0.0, 1.0);
+    let shallow = 1.0 - t * t * (3.0 - 2.0 * t);
+    WATER_SHEEN_MIN * shallow.max(silt)
+}
+
 /// A river's own colour `depth_m` deep, flowing at `speed_mps`, before lighting: from
 /// [`RIVER_CLEAR`] to [`RIVER_SILTY`] by [`river_silt`]; the clear part darkens with depth as
 /// [`water_tint`] does (toward [`WATER_DEEP`] by `1 − e^(−d/scale)`), while silt keeps the
@@ -1298,6 +1317,41 @@ mod tests {
             wesl_const_f32(WATER_WESL, "RIBBON_NONE_M"),
             timefly_core::hydrology::params::RIBBON_NONE_M as f32
         );
+    }
+
+    /// Water-fit Task 6: thin water and silty rivers keep a floor of sky reflection, so a
+    /// shallow edge or a brown lowland river never reads as bare ground from above; deep clear
+    /// water and fast rivers keep the plain Fresnel reflection. The shader mirrors the rule.
+    #[test]
+    fn thin_water_and_silty_rivers_keep_a_sheen() {
+        assert_eq!(water_sheen(0.0, 0.0), WATER_SHEEN_MIN);
+        assert_eq!(water_sheen(WATER_SHEEN_DEPTH_M, 0.0), 0.0);
+        assert_eq!(water_sheen(30.0, 0.0), 0.0);
+        // A slow river at any depth; a fast one only where it is thin.
+        assert_eq!(water_sheen(30.0, river_silt(0.5)), WATER_SHEEN_MIN);
+        assert_eq!(water_sheen(30.0, river_silt(4.0)), 0.0);
+        let mut last = f32::MAX;
+        for k in 0..=40 {
+            let s = water_sheen(k as f32 * 0.05, 0.0);
+            assert!(s <= last && (0.0..=WATER_SHEEN_MIN).contains(&s), "{k}");
+            last = s;
+        }
+        // It is a floor well above the Fresnel reflection seen from straight above.
+        const { assert!(WATER_SHEEN_MIN > 4.0 * WATER_F0) };
+        for name in ["WATER_SHEEN_MIN", "WATER_SHEEN_DEPTH_M"] {
+            let rust = match name {
+                "WATER_SHEEN_MIN" => WATER_SHEEN_MIN,
+                _ => WATER_SHEEN_DEPTH_M,
+            };
+            assert_eq!(wesl_const_f32(WATER_WESL, name), rust, "{name}");
+        }
+        for line in [
+            "    let shallow = 1.0 - smoothstep(0.0, WATER_SHEEN_DEPTH_M, depth_m);\n    return WATER_SHEEN_MIN * max(shallow, silt);",
+            "    let sheen = water_sheen(water, river_w * river_silt(length(w.flow)));\n    let reflection = max(mix(fresnel, 1.0, current), sheen);",
+            "    let silt = river_silt(speed_mps);",
+        ] {
+            assert!(WATER_WESL.contains(line), "water.wesl lacks {line:?}");
+        }
     }
 
     /// `const NAME: vec3<f32> = vec3<f32>(r, g, b);` in a WESL source.
