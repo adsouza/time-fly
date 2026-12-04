@@ -70,20 +70,42 @@ pub(crate) fn land_at(lat: f64, lon: f64) -> bool {
     a + (b - a) * y.fract() > 0.0
 }
 
+/// Whether the survey (Natural Earth's land) holds water at `dir`.
+pub(crate) fn surveyed_water(dir: RenderDir) -> bool {
+    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
+    !land_at(lat, lon)
+}
+
+/// How deep surveyed water stands where the one-arcminute DEM reads it as ground. A channel
+/// a cell or two wide (the Hudson and East River at New York, Newark Bay, the Arthur Kill) is
+/// averaged with its banks into a cell at about 0 m, though it is 10 to 20 m deep. Sea level
+/// must fall further than this before the survey's water becomes dry ground; a few metres of
+/// fall (New York's 3 m at 1.8 ka) no longer drains every estuary.
+pub(crate) const SURVEYED_WATER_DEPTH_M: f64 = 10.0;
+
+/// The highest ground a region still floods where the survey holds water: a channel a cell or
+/// two wide reads up to about this beside its bluffs (the Hudson under the Palisades, 10 to
+/// 20 m). Higher ground is a hill the survey and the DEM disagree about, and stays dry.
+pub(crate) const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
+
 /// Reconcile a surveyed coastline with DEM sign. Preserve flooding where relative sea
-/// level has risen and exposed shelves where it has fallen since the survey.
+/// level has risen and exposed shelves where it has fallen since the survey by more than
+/// [`SURVEYED_WATER_DEPTH_M`].
 pub(crate) fn water(
     dir: RenderDir,
     below: bool,
     shift: impl FnOnce() -> Option<f64>,
 ) -> Option<bool> {
-    let (lat, lon) = geo_to_latlon(render_to_geo(dir));
-    let surveyed = !land_at(lat, lon);
+    let surveyed = surveyed_water(dir);
     if surveyed == below {
         return None;
     }
     let shift = shift()?;
-    let water = if surveyed { shift <= 0.0 } else { shift < 0.0 };
+    let water = if surveyed {
+        shift <= SURVEYED_WATER_DEPTH_M
+    } else {
+        shift < 0.0
+    };
     (water != below).then_some(water)
 }
 
@@ -106,7 +128,21 @@ mod tests {
         assert_eq!(water(polder, true, || Some(0.0)), Some(false));
         assert_eq!(water(polder, true, || Some(-10.0)), None);
         assert_eq!(water(sea, false, || Some(0.0)), Some(true));
-        assert_eq!(water(sea, false, || Some(10.0)), None);
+        // A few metres of fall keep a channel the DEM averaged away; a shelf-scale fall
+        // exposes it.
+        assert_eq!(water(sea, false, || Some(3.0)), Some(true));
+        assert_eq!(
+            water(sea, false, || Some(SURVEYED_WATER_DEPTH_M)),
+            Some(true)
+        );
+        assert_eq!(
+            water(sea, false, || Some(SURVEYED_WATER_DEPTH_M + 0.5)),
+            None
+        );
+        assert_eq!(water(sea, false, || Some(120.0)), None);
+        // The Hudson beside Manhattan, which the DEM reads as ground.
+        let hudson = geo_to_render(latlon_to_geo(40.75, -74.015));
+        assert_eq!(water(hudson, false, || Some(3.0)), Some(true));
         assert_eq!(land_at(-16.4, 179.3), land_at(-16.4, -180.7));
     }
 }
