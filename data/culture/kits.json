@@ -644,6 +644,56 @@
         "Best, E. (1924). The Maori As He Was: A Brief Account of Maori Life as It Was in Pre-European Days. Dominion Museum.",
         "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
       ]
+    },
+    {
+      "id": "northern-arctic",
+      "name": "Northern and Arctic forms",
+      "cultures": [],
+      "era_bce": [30000, -1950],
+      "region": "The Arctic and the northern Eurasian taiga (coverage table)",
+      "climate": "tundra and taiga: long dark winters, permafrost",
+      "materials": {
+        "baked_brick": {
+          "wall": "timber",
+          "roof": "thatch",
+          "wall_tint": [0.84, 0.8, 0.76],
+          "roof_tint": [0.74, 0.78, 0.6],
+          "note": "Log houses and the Norse Greenland farms' halls of turf and stone, roofed with turf (the Yakut balagan, Brattahlíð)."
+        },
+        "mud_brick": {
+          "wall": "mud_plaster",
+          "roof": "thatch",
+          "wall_tint": [0.82, 0.8, 0.7],
+          "roof_tint": [0.72, 0.76, 0.58],
+          "note": "Winter houses dug into the ground, framed with whalebone or driftwood and roofed with sod and turf (the Thule qarmaq, the Dorset and Aleut houses); the turf draws as the thatch surface, tinted to grass and moss."
+        },
+        "reed": {
+          "wall": "hide",
+          "roof": "thatch",
+          "wall_tint": [1.0, 0.98, 0.94],
+          "roof_tint": [0.9, 0.9, 0.86],
+          "note": "Summer tents of sealskin or caribou hide (the tupiq), and the taiga's conical tents of birch bark and reindeer hide (the Evenki dyu, the chum)."
+        }
+      },
+      "forms": {
+        "house": "A winter house half dug into the ground under a low roof of sod and turf on whalebone or driftwood.",
+        "shelter": "A conical tent of hide or bark.",
+        "courtyard_house": "A Norse farm's turf hall round its yard, or a log house: drawn as the winter house.",
+        "stepped": "Not built here; drawn as tiers if a layout asks."
+      },
+      "meshes": {
+        "house": "pit_house",
+        "shelter": "hide_tent",
+        "courtyard_house": "pit_house"
+      },
+      "streets": "A few winter houses along a beach or a river mouth, entrances facing the sea; tents scattered in summer camps.",
+      "not_yet_drawn": "Snow houses (igloos), the winter houses' entrance tunnels, kayak racks and drying frames, the log houses' notched corners.",
+      "references": [
+        "McGhee, R. (1996). Ancient People of the Arctic. UBC Press.",
+        "Dawson, P. C. (2001). Interpreting Variability in Thule Inuit Architecture: A Case Study from the Canadian High Arctic. American Antiquity 66(3), 453–470.",
+        "Faegre, T. (1979). Tents: Architecture of the Nomads. Anchor Press.",
+        "Oliver, P. (ed.) (1997). Encyclopedia of Vernacular Architecture of the World. Cambridge University Press."
+      ]
     }
   ]
 }

@@ -550,6 +550,23 @@ mod tests {
     }
 
     #[test]
+    fn the_arctic_builds_winter_houses_and_tents() {
+        let t = shipped_kits();
+        let id = t.kits.for_family("northern-arctic");
+        assert_ne!(id, t.kits.default);
+        let ar = t.family(id);
+        use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER};
+        let mesh =
+            |form| crate::settlement::meshes::MESHES[usize::from(ar.mesh(form, Climate::Cold))];
+        assert_eq!(mesh(FORM_HOUSE), "pit_house");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "pit_house");
+        assert_eq!(mesh(FORM_SHELTER), "hide_tent");
+        let tent = ar.material(MATERIAL_REED);
+        assert_eq!(tent.wall, Surface::Hide);
+        assert!(ar.references.iter().any(|r| r.contains("McGhee")));
+    }
+
+    #[test]
     fn every_shipped_family_is_one_the_coverage_table_names() {
         use timefly_core::settlement::coverage::KIT_FAMILIES;
         for f in &shipped_kits().families {
