@@ -5,7 +5,7 @@
 //!   ([`vessel_route`]): its river's, its coast's or sea lane's, or its lake's. A route that
 //!   fails validation draws no traffic and logs one `info`.
 //! - **In the region** ([`Ships`]): each valid route that enters the region is drawn there: a
-//!   river traced along the region's drawn river ([`trace`]) from its first point inside, keeping
+//!   river traced along the region's drawn river ([`trace_longest`]) from its first point inside, keeping
 //!   a hull's corners clear of the banks; a coast or lane along its chord on the drawn sea, stepped
 //!   offshore round the shallows ([`lane_path`]); a lake as a loop about its point
 //!   ([`lake_path`]). Each gets [`Vessel::count_on`] boats for the drawn length.
@@ -45,7 +45,7 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::RenderDir;
 use timefly_core::hydrology::EraHydrology;
-use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace};
+use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace_longest};
 use timefly_core::maritime::lanes::{
     SHOAL_MARGIN_M, lake_path, lake_route, lane_path, lane_route, standing_depth_at,
 };
@@ -442,7 +442,7 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
             let path = match &v.water {
                 Water::River { .. } => {
                     let local = route_in_region(grid, route)?;
-                    trace(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?
+                    trace_longest(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?
                 }
                 Water::Coast { .. } | Water::SeaLane { .. } => {
                     lane_path(depth, &route_in_region(grid, route)?, inside, need_m)?

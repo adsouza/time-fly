@@ -134,6 +134,8 @@ pub fn moor_boats(
             continue;
         }
         let mut boats = Vec::new();
+        // Why the tile's harbour-sized settlements moored nothing, for the log.
+        let (mut sized, mut no_shore, mut no_vessel) = (0u32, 0u32, 0u32);
         for (site, layout) in &tile.layout.sites {
             let count = berths_for(site.tier);
             let Some((x, z)) = basis.dir_to_local(site.centre) else {
@@ -142,11 +144,14 @@ pub fn moor_boats(
             if count == 0 || !inside(DVec2::new(x, z)) {
                 continue;
             }
+            sized += 1;
             let water = |p: DVec2| water_at(&grid, p);
             let Some(shore) = shore(&water, DVec2::new(x, z), layout_radius_m(layout)) else {
+                no_shore += 1;
                 continue;
             };
             let Some(vessel) = harbour_vessel(&ships.shown, shore.at_m, shore.standing) else {
+                no_vessel += 1;
                 continue;
             };
             let v = &vessels[vessel];
@@ -163,10 +168,13 @@ pub fn moor_boats(
                 boats.push(root);
             }
         }
-        if !boats.is_empty() {
+        if sized > 0 {
             info!(
                 tile = ?key,
                 boats = boats.len(),
+                villages_and_towns = sized,
+                no_shore,
+                no_vessel,
                 "boats moored at the tile's harbours"
             );
         }

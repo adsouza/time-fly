@@ -33,6 +33,8 @@ pub const SEED_REACH_M: f64 = 15_000.0;
 pub const SEED_STEP_M: f64 = 150.0;
 /// A river reading is checked this far (m, at most half its ribbon) to each side ([`genuine`]).
 pub const GENUINE_REACH_M: f64 = 150.0;
+/// [`trace_longest`] tries at most this many starts.
+pub const TRACE_STARTS: usize = 8;
 /// A trace step's bounds (m).
 pub const MIN_STEP_M: f64 = 10.0;
 pub const MAX_STEP_M: f64 = 150.0;
@@ -234,9 +236,9 @@ pub fn trace(
                 continue;
             }
             let p = route[0] + d;
-            if let Some(r) = genuine(&sample, p)
-                && seed.is_none_or(|(_, best)| r > best)
+            if ribbon(sample(p)).is_some_and(|r| seed.is_none_or(|(_, best)| r > best))
                 && inside(p)
+                && let Some(r) = genuine(&sample, p)
             {
                 seed = Some((p, r));
             }
@@ -282,6 +284,29 @@ pub fn trace(
         .map(|(&p, &w)| ribbon(sample(p)).unwrap_or(0.0).min(w))
         .collect();
     Some(DrawnPath::new(points, half_width_m))
+}
+
+/// The longest of [`trace`]s started at up to [`TRACE_STARTS`] of `route`'s points inside the
+/// region, spread evenly along it, each tracing the route from there on. A single trace from the
+/// route's first point in the region could end within kilometres (a side channel, a stretch where
+/// the drawn river lies more than [`SEED_REACH_M`] off the route's chords) and leave the river
+/// through the middle of the region bare: the boat renders of 2026-12-05 found the Nile at Luxor,
+/// the Yangtze at Anqing and the Mississippi at Memphis traced only near the region's edge.
+pub fn trace_longest(
+    sample: impl Fn(DVec2) -> DrawnWater,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    min_half_width_m: f64,
+) -> Option<DrawnPath> {
+    let starts: Vec<usize> = (0..route.len().saturating_sub(1))
+        .filter(|&k| inside(route[k]))
+        .collect();
+    let stride = starts.len().div_ceil(TRACE_STARTS).max(1);
+    starts
+        .iter()
+        .step_by(stride)
+        .filter_map(|&k| trace(&sample, &route[k..], &inside, min_half_width_m))
+        .max_by(|a, b| a.length_m().total_cmp(&b.length_m()))
 }
 
 /// `raw` (at least two points) resampled every [`RESAMPLE_M`] or so along it and averaged
