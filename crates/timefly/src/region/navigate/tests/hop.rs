@@ -6,7 +6,7 @@ use proptest::prelude::*;
 use super::*;
 
 use crate::bench::region::path::{BenchPath, SCRIPT_SECS};
-use crate::region::{PendingRegion, RegionPreloadCancelRequested, RegionPreloadFailed};
+use crate::region::{PendingRegion, RegionPreloadCancelRequested};
 use timefly_core::flight::altitudes::{
     EXPECTED_GEN_S_NATIVE, EXPECTED_GEN_S_WEB, HOP_ALTITUDE_M, LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M,
     PRELOAD_MIN_M,
@@ -857,7 +857,7 @@ fn the_lift_takes_the_vertical_controls_and_the_hold_slows_the_fly() {
 // cameras.
 
 /// A stand-in for the region job's neighbour preload: a `Neighbour` request becomes a flat grid
-/// in [`PendingRegion`] `after` updates later, or a `RegionPreloadFailed` with `fail`; a
+/// in [`PendingRegion`] `after` updates later, or a failed `RegionOutcome` with `fail`; a
 /// `RegionPreloadCancelRequested` or another request drops it. `made` keeps a weak reference to every
 /// grid it made, to count the live ones.
 #[derive(Resource)]
@@ -866,7 +866,7 @@ struct FakeNeighbours {
     fail: bool,
     /// The neighbours it makes fell back (a tile they need missing).
     fallback: bool,
-    pending: Option<(RegionRequested, u32)>,
+    pending: Option<(RegionRequested, RequestId, u32)>,
     made: Vec<std::sync::Weak<RegionGrid>>,
 }
 
@@ -875,29 +875,32 @@ fn fake_neighbours(
     mut requests: MessageReader<RegionRequested>,
     mut cancelled: MessageReader<RegionPreloadCancelRequested>,
     mut pending: ResMut<PendingRegion>,
-    mut failed: MessageWriter<RegionPreloadFailed>,
+    mut failed: MessageWriter<RegionOutcome>,
 ) {
     if cancelled.read().count() > 0 {
         job.pending = None;
         pending.region = None;
     }
-    for r in requests.read() {
+    for (r, id) in requests.read_with_id() {
         pending.region = None;
-        job.pending = (r.purpose == RequestPurpose::Neighbour).then_some((*r, job.after));
+        job.pending =
+            (r.purpose == RequestPurpose::Neighbour).then_some((*r, RequestId(id.id), job.after));
     }
     let fail = job.fail;
-    let Some((r, left)) = job.pending.as_mut() else {
+    let Some((r, id, left)) = job.pending.as_mut() else {
         return;
     };
     if *left > 0 {
         *left -= 1;
         return;
     }
-    let r = *r;
+    let (r, id) = (*r, *id);
     job.pending = None;
     if fail {
-        failed.write(RegionPreloadFailed {
-            reason: crate::region::RegionJobError::GlobeUnavailable,
+        failed.write(RegionOutcome {
+            id,
+            purpose: RequestPurpose::Neighbour,
+            result: RegionResult::Failed(crate::region::RegionJobError::GlobeUnavailable),
         });
         return;
     }

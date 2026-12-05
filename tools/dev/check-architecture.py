@@ -38,12 +38,16 @@ def violations():
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"],
         cwd=CORE,
     ))
+    flow = next(p for p in metadata["packages"] if p["name"] == "timefly_flow")
+    for dep in flow["dependencies"]:
+        if dep["kind"] != "dev" and dep["name"] != "serde":
+            yield f"flow decisions cannot depend on {dep['name']}"
     core = next(p for p in metadata["packages"] if p["name"] == "timefly_core")
     for dep in core["dependencies"]:
         if dep["kind"] == "dev":
             continue
         package = dep["name"]
-        if package in ("timefly", "bevy") or (
+        if package in ("timefly", "timefly_flow", "bevy") or (
             package.startswith("bevy_") and package != "bevy_math"
         ):
             yield f"core cannot depend on {package}"

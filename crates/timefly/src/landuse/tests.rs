@@ -209,7 +209,8 @@ fn the_gate_settles_once_and_works_without_the_plugin() {
     ));
     let mut given_up = LandUseWait::default();
     gate.give_up(&mut given_up, "hold");
-    assert!(matches!(given_up.0, Some(None)));
+    assert!(matches!(given_up.settled, Some(None)));
+    assert_eq!(given_up.fallback, timefly_flow::Fallback::Deadline);
 }
 
 /// Through the plugin: the manifest loads once the globe data is ready, and the steps follow.

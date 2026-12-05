@@ -659,6 +659,15 @@ mod tests {
         assert_eq!(load_shot(&path).unwrap(), pose.clone());
         std::fs::write(&path, json.replace("\"version\": 1", "\"version\": 2")).unwrap();
         assert!(matches!(load_shot(&path), Err(SnapshotError::Version(2))));
+        assert!(matches!(
+            parse_shot(r#"{"version":42,"different_schema":true}"#),
+            Err(SnapshotError::Version(42))
+        ));
+        let mut legacy = serde_json::to_value(&pose).unwrap();
+        legacy.as_object_mut().unwrap().remove("noise");
+        legacy.as_object_mut().unwrap().remove("render_scale");
+        let migrated = RestorePose::from(parse_shot(&legacy.to_string()).unwrap());
+        assert_eq!(migrated, RestorePose::from(pose.clone()));
         std::fs::write(&path, "{}").unwrap();
         assert!(load_shot(&path).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
@@ -1244,13 +1253,14 @@ mod tests {
             let Some(saved) = restore.pose.region.as_ref() else {
                 return;
             };
-            for request in requests.read() {
+            for (request, id) in requests.read_with_id() {
                 let spec = RegionSpec {
                     center: RenderDir(request.era_dir.0.normalize_or_zero()),
                     snapshot: request.snapshot,
-                    ..saved.spec()
+                    ..saved.0
                 };
                 let field = |size_m| Field::dry(2, size_m, vec![0.0; 4], vec![[0; 4]; 4]);
+                commands.write_message(crate::region::shown_fixture(id.id, spec));
                 commands.insert_resource(ActiveRegion {
                     grid: Arc::new(RegionGrid {
                         spec,
@@ -1317,11 +1327,20 @@ mod tests {
             let mut app = asked(Some(RegionState::Globe));
             app.update();
             assert_eq!(stage(&app), RestoreStage::Requested);
-            // Generating, then the globe again: the load failed.
-            app.insert_resource(State::new(RegionState::Generating));
+            // A stale failure cannot abort this restore. Its own rejection is immediate.
+            let id = app.world().resource::<ShotRestore>().pending.id.unwrap();
+            let rejected = |id| crate::region::RegionOutcome {
+                id,
+                purpose: crate::region::RequestPurpose::Enter,
+                result: crate::region::RegionResult::Rejected(
+                    crate::region::RegionJobError::InvalidDirection,
+                ),
+            };
+            app.world_mut()
+                .write_message(rejected(timefly_flow::RequestId(id.0 + 1)));
             app.update();
             assert_eq!(stage(&app), RestoreStage::Requested);
-            app.insert_resource(State::new(RegionState::Globe));
+            app.world_mut().write_message(rejected(id));
             app.update();
             assert_eq!(stage(&app), RestoreStage::GaveUp);
             assert!(app.world().get_resource::<HeldCamera>().is_none());

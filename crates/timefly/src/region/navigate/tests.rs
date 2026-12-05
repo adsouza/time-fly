@@ -3812,10 +3812,12 @@ fn a_throttle_set_in_an_opaque_hold_stops_on_turnback() {
     };
     app.update();
     app.world_mut().resource_mut::<Throttles>().set(1.0, -1.0);
-    app.world_mut()
-        .write_message(crate::region::RegionPreloadFailed {
-            reason: crate::region::RegionJobError::GlobeUnavailable,
-        });
+    app.world_mut().resource_mut::<HopRequest>().0 = Some(RequestId(17));
+    app.world_mut().write_message(RegionOutcome {
+        id: RequestId(17),
+        purpose: RequestPurpose::Neighbour,
+        result: RegionResult::Failed(crate::region::RegionJobError::GlobeUnavailable),
+    });
     app.update();
     assert!(matches!(
         phase(&app),

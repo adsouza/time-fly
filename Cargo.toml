@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/timefly_core", "crates/timefly"]
+members = ["crates/timefly_flow", "crates/timefly_core", "crates/timefly"]
 resolver = "3"
 
 [profile.dev]

@@ -5689,6 +5689,7 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "timefly_core",
+ "timefly_flow",
  "tracing",
  "tracing-appender",
  "ttf-parser",
@@ -5708,6 +5709,14 @@ dependencies = [
  "ruzstd",
  "serde_json",
  "tracing",
+]
+
+[[package]]
+name = "timefly_flow"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

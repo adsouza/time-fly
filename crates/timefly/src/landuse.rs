@@ -436,7 +436,21 @@ pub fn poll_landuse_manifest(
 
 /// A region job's land use once settled ([`LandUseGate::region_landuse`]).
 #[derive(Debug, Default)]
-pub struct LandUseWait(Option<Option<Arc<LandUseSteps>>>);
+pub struct LandUseWait {
+    settled: Option<Option<Arc<LandUseSteps>>>,
+    fallback: timefly_flow::Fallback,
+}
+
+impl LandUseWait {
+    pub(crate) fn source(&self, age: YearsBp) -> timefly_flow::Input<Vec<f64>> {
+        match &self.settled {
+            Some(Some(steps)) => {
+                timefly_flow::Input::Used(steps.needed(age).into_iter().map(|a| a.0).collect())
+            }
+            _ => timefly_flow::Input::Fallback(self.fallback),
+        }
+    }
+}
 
 /// What a region job needs for its land use. Works without the [`LandUsePlugin`]: then a region
 /// never waits and stays natural.
@@ -457,26 +471,36 @@ impl LandUseGate<'_> {
         grids: &mut Assets<CpuGrid>,
         now_s: f64,
     ) -> Option<Option<Arc<LandUseSteps>>> {
-        if let Some(settled) = &wait.0 {
+        if let Some(settled) = &wait.settled {
             return Some(settled.clone());
         }
         let Some(landuse) = self.landuse.as_mut() else {
-            wait.0 = Some(None);
+            wait.settled = Some(None);
             return Some(None);
         };
         let settled = match landuse.fetch(age, server, grids, now_s) {
             LandUseFetch::Ready(steps) => Some(Arc::new(steps)),
-            LandUseFetch::Unavailable => None,
+            LandUseFetch::Unavailable => {
+                wait.fallback = if landuse.manifest().is_none() {
+                    timefly_flow::Fallback::Manifest
+                } else if landuse.steps.needed(age).is_empty() {
+                    timefly_flow::Fallback::OutsideCoverage
+                } else {
+                    timefly_flow::Fallback::Grid
+                };
+                None
+            }
             LandUseFetch::Pending => return None,
         };
-        wait.0 = Some(settled.clone());
+        wait.settled = Some(settled.clone());
         Some(settled)
     }
 
     /// The hop's hold ran out first: the region goes natural; unclaimed loads are released after polling stops.
     pub fn give_up(&self, wait: &mut LandUseWait, why: &str) {
         warn!(reason = why, "region entered without land use");
-        wait.0 = Some(None);
+        wait.fallback = timefly_flow::Fallback::Deadline;
+        wait.settled = Some(None);
     }
 }
 
