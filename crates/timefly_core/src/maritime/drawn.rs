@@ -9,7 +9,9 @@
 //! centreline). So [`trace`]:
 //!
 //! - **Seeds** at the route's first point inside the region: the river point with the widest
-//!   ribbon within [`SEED_REACH_M`] (searched every [`SEED_STEP_M`]), the main stem there.
+//!   ribbon within [`SEED_REACH_M`] (searched every [`SEED_STEP_M`]), the main stem there. Only
+//!   a river's own readings count, here and when re-centring: not the strip the blend reads
+//!   where a river meets wet ground that is no river ([`genuine`]).
 //! - **Steps** along its heading by half the channel's half-width (within [`MIN_STEP_M`] and
 //!   [`MAX_STEP_M`]), then re-centres across the heading on the ribbon's peak, searching
 //!   1.5 half-widths either side, and turns its heading halfway toward the step it took.
@@ -29,6 +31,10 @@ use crate::worldgen::generate::RegionGrid;
 /// The seed search's reach (m) about the route's first point in the region, and its step (m).
 pub const SEED_REACH_M: f64 = 15_000.0;
 pub const SEED_STEP_M: f64 = 150.0;
+/// A river reading is checked this far (m, at most half its ribbon) to each side ([`genuine`]).
+pub const GENUINE_REACH_M: f64 = 150.0;
+/// [`trace_longest`] tries at most this many starts.
+pub const TRACE_STARTS: usize = 8;
 /// A trace step's bounds (m).
 pub const MIN_STEP_M: f64 = 10.0;
 pub const MAX_STEP_M: f64 = 150.0;
@@ -88,6 +94,20 @@ pub struct DrawnPath {
 }
 
 impl DrawnPath {
+    /// A path through `points` (at least two) with the channel's half-width at each.
+    pub fn new(points: Vec<DVec2>, half_width_m: Vec<f64>) -> DrawnPath {
+        assert!(points.len() >= 2 && half_width_m.len() == points.len());
+        let mut along_m = vec![0.0];
+        for w in points.windows(2) {
+            along_m.push(along_m.last().unwrap() + (w[1] - w[0]).length());
+        }
+        DrawnPath {
+            points,
+            along_m,
+            half_width_m,
+        }
+    }
+
     pub fn points(&self) -> &[DVec2] {
         &self.points
     }
@@ -115,6 +135,24 @@ impl DrawnPath {
     }
 }
 
+/// The ribbon at `p` when it is a river's own: half the ribbon (at most [`GENUINE_REACH_M`])
+/// away on each of four sides the water is still a river, its ribbon at most that distance and
+/// a half more. Where a river texel meets a wet texel that is no river (a lake, an oxbow, a
+/// flooded floodplain), the blend carries the half-width toward [`RIBBON_NONE_M`] and reads a
+/// "river" climbing to just under half of it in a strip along the join, wider than any channel
+/// near it; the trace seeded there and climbed along it onto a side channel (the boat renders
+/// of 2026-12-04: Nile, Mississippi). A channel's ribbon falls one metre per metre toward its
+/// banks, which lie `r` from a reading of `r`; the strip's climbs several times faster, and
+/// half a ribbon on reads standing water or dry ground.
+fn genuine(sample: &impl Fn(DVec2) -> DrawnWater, p: DVec2) -> Option<f64> {
+    let r = ribbon(sample(p))?;
+    let d = (0.5 * r).min(GENUINE_REACH_M);
+    [DVec2::X, DVec2::NEG_X, DVec2::Y, DVec2::NEG_Y]
+        .iter()
+        .all(|&u| ribbon(sample(p + u * d)).is_some_and(|q| q <= r + 1.5 * d))
+        .then_some(r)
+}
+
 /// The ribbon's peak across `heading` at `at`, searching `half_m` either side: the best sample,
 /// refined by a parabola through it and its neighbours. `None` with no river sample.
 fn centre_across(
@@ -126,7 +164,7 @@ fn centre_across(
     let across = heading.perp();
     let h = half_m / f64::from(ACROSS_SAMPLES);
     let read: Vec<Option<f64>> = (-ACROSS_SAMPLES..=ACROSS_SAMPLES)
-        .map(|k| ribbon(sample(at + across * (h * f64::from(k)))))
+        .map(|k| genuine(sample, at + across * (h * f64::from(k))))
         .collect();
     let (best, r) = read
         .iter()
@@ -151,7 +189,7 @@ fn centre_across(
         }
     }
     let p = at + across * (h * offset);
-    Some((p, ribbon(sample(p)).unwrap_or(r)))
+    Some((p, genuine(sample, p).unwrap_or(r)))
 }
 
 /// The distance (m) from `p` to the polyline `line` and how far along it its nearest point is.
@@ -198,9 +236,9 @@ pub fn trace(
                 continue;
             }
             let p = route[0] + d;
-            if let Some(r) = ribbon(sample(p))
-                && seed.is_none_or(|(_, best)| r > best)
+            if ribbon(sample(p)).is_some_and(|r| seed.is_none_or(|(_, best)| r > best))
                 && inside(p)
+                && let Some(r) = genuine(&sample, p)
             {
                 seed = Some((p, r));
             }
@@ -239,7 +277,43 @@ pub fn trace(
     if raw.len() < 3 {
         return None;
     }
-    // Resample every RESAMPLE_M along the raw trace, then smooth with the ends held.
+    let (points, widths) = resample_smoothed(&raw, &widths);
+    let half_width_m = points
+        .iter()
+        .zip(&widths)
+        .map(|(&p, &w)| ribbon(sample(p)).unwrap_or(0.0).min(w))
+        .collect();
+    Some(DrawnPath::new(points, half_width_m))
+}
+
+/// The longest of [`trace`]s started at up to [`TRACE_STARTS`] of `route`'s points inside the
+/// region, spread evenly along it, each tracing the route from there on. A single trace from the
+/// route's first point in the region could end within kilometres (a side channel, a stretch where
+/// the drawn river lies more than [`SEED_REACH_M`] off the route's chords) and leave the river
+/// through the middle of the region bare: the boat renders of 2026-12-05 found the Nile at Luxor,
+/// the Yangtze at Anqing and the Mississippi at Memphis traced only near the region's edge.
+pub fn trace_longest(
+    sample: impl Fn(DVec2) -> DrawnWater,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    min_half_width_m: f64,
+) -> Option<DrawnPath> {
+    let starts: Vec<usize> = (0..route.len().saturating_sub(1))
+        .filter(|&k| inside(route[k]))
+        .collect();
+    let stride = starts.len().div_ceil(TRACE_STARTS).max(1);
+    starts
+        .iter()
+        .step_by(stride)
+        .filter_map(|&k| trace(&sample, &route[k..], &inside, min_half_width_m))
+        .max_by(|a, b| a.length_m().total_cmp(&b.length_m()))
+}
+
+/// `raw` (at least two points) resampled every [`RESAMPLE_M`] or so along it and averaged
+/// `[1, 2, 1] / 4` [`SMOOTH_PASSES`] times with the ends held, with `widths` (one per raw
+/// point) interpolated at the resampled points before smoothing.
+pub fn resample_smoothed(raw: &[DVec2], widths: &[f64]) -> (Vec<DVec2>, Vec<f64>) {
+    assert!(raw.len() >= 2 && widths.len() == raw.len());
     let mut along = vec![0.0];
     for w in raw.windows(2) {
         along.push(along.last().unwrap() + (w[1] - w[0]).length());
@@ -255,28 +329,14 @@ pub fn trace(
             widths[k - 1] + (widths[k] - widths[k - 1]) * t,
         )
     };
-    let samples: Vec<(DVec2, f64)> = (0..=count)
+    let (mut points, widths): (Vec<DVec2>, Vec<f64>) = (0..=count)
         .map(|k| at(total * k as f64 / count as f64))
-        .collect();
-    let mut points: Vec<DVec2> = samples.iter().map(|s| s.0).collect();
+        .unzip();
     for _ in 0..SMOOTH_PASSES {
         let prev = points.clone();
         for k in 1..points.len() - 1 {
             points[k] = (prev[k - 1] + prev[k] * 2.0 + prev[k + 1]) * 0.25;
         }
     }
-    let half_width_m = points
-        .iter()
-        .zip(&samples)
-        .map(|(&p, s)| ribbon(sample(p)).unwrap_or(0.0).min(s.1))
-        .collect();
-    let mut along_m = vec![0.0];
-    for w in points.windows(2) {
-        along_m.push(along_m.last().unwrap() + (w[1] - w[0]).length());
-    }
-    Some(DrawnPath {
-        points,
-        along_m,
-        half_width_m,
-    })
+    (points, widths)
 }

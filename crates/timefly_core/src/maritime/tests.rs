@@ -555,6 +555,86 @@ fn a_channel_narrower_than_the_hull_needs_draws_no_path() {
     assert_eq!(trace(|p| drawn_water_at(&dry, p), &far, inside, 3.0), None);
 }
 
+/// A river drawn only from 40 km along its route on: a trace from the route's first point finds
+/// nothing, the longest of several starts finds the river.
+#[test]
+fn the_longest_trace_finds_the_river_past_a_bare_entry() {
+    use super::drawn::trace_longest;
+    let sample = |p: DVec2| {
+        if p.x > -60_000.0 && p.y.abs() < 150.0 {
+            DrawnWater::River {
+                ribbon_m: (150.0 - p.y.abs()) as f32,
+            }
+        } else {
+            DrawnWater::Dry
+        }
+    };
+    let route: Vec<DVec2> = (0..=20)
+        .map(|k| DVec2::new(-100_000.0 + 10_000.0 * f64::from(k), 0.0))
+        .collect();
+    assert_eq!(trace(sample, &route, |_| true, 3.0), None);
+    let path = trace_longest(sample, &route, |_| true, 3.0).expect("a path");
+    assert!(path.length_m() > 140_000.0, "{}", path.length_m());
+}
+
+/// A lane keeps to the drawn sea, deep enough for its draft.
+#[test]
+fn a_lane_keeps_to_the_drawn_sea() {
+    use super::lanes::{lane_path, standing_depth_at};
+    // The sea, 5 m deep, beyond x = 100 km.
+    let grid = meander_grid(60.0);
+    let depth = |p| standing_depth_at(&grid, p);
+    let at_sea = depth(DVec2::new(120_000.0, 0.0)).expect("the sea");
+    assert!((at_sea - 5.0).abs() < 0.01, "{at_sea}");
+    assert_eq!(depth(DVec2::new(0.0, 50_000.0)), None);
+    let route = [
+        DVec2::new(110_000.0, -100_000.0),
+        DVec2::new(110_000.0, 100_000.0),
+    ];
+    let path = lane_path(depth, &route, inside, 3.0).expect("a lane");
+    assert!(path.length_m() > 190_000.0, "{}", path.length_m());
+    assert!(path.points().iter().all(|p| p.x > 100_000.0));
+    // Deeper than the sea: no lane.
+    assert!(lane_path(depth, &route, inside, 6.0).is_none());
+}
+
+/// Where a river meets standing water the blend reads a "river" just under half of
+/// RIBBON_NONE_M wide in a strip along the join; the trace must seed on the river itself, not
+/// there (the boat renders of 2026-12-04 sat on a side channel 15 km off the Nile).
+#[test]
+fn the_trace_seeds_on_the_river_not_beside_a_lake() {
+    // A river 300 m wide along z = 0; beyond z = 2,000 m a lake, or wet ground that reads as dry;
+    // between them the blend's strip, its half-width climbing from 0 to 499 m over 100 m.
+    for beyond in [DrawnWater::Standing, DrawnWater::Dry] {
+        let sample = |p: DVec2| {
+            if p.y >= 2_000.0 {
+                beyond
+            } else if p.y > 1_900.0 {
+                DrawnWater::River {
+                    ribbon_m: ((p.y - 1_900.0) * 4.99) as f32,
+                }
+            } else if p.y.abs() < 150.0 {
+                DrawnWater::River {
+                    ribbon_m: (150.0 - p.y.abs()) as f32,
+                }
+            } else {
+                DrawnWater::Dry
+            }
+        };
+        let route = [
+            DVec2::new(-10_000.0, 1_000.0),
+            DVec2::new(10_000.0, 1_000.0),
+        ];
+        let path = trace(sample, &route, |_| true, 3.0).expect("a path");
+        assert!(
+            path.points().iter().all(|p| p.y.abs() < 10.0),
+            "{beyond:?}: {:?}",
+            path.points()[0]
+        );
+        assert!(path.length_m() > 15_000.0, "{}", path.length_m());
+    }
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(256))]
 

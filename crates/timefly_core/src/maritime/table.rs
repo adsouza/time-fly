@@ -7,10 +7,11 @@
 //!   citations, with a bad era, an unknown type or out-of-range points.
 //! - **Water** ([`water_at`]): a river entry's route must validate on the era's rivers
 //!   ([`river_route`]); a lake entry's point must lie on one of the era's lakes; every waypoint of
-//!   a coast or sea lane must be at sea. The real-data check (the app's hydro check) asks this at
-//!   the entry's stops until one holds: the water exists at some stop in its range. The lanes
-//!   between waypoints are Task 20's (ocean mask and depth).
+//!   a coast or sea lane must be at sea, and the lane between them may cross land only briefly
+//!   ([`lane_route`]). The real-data check (the app's hydro check) asks this at the entry's stops
+//!   until one holds: the water exists at some stop in its range.
 
+use super::lanes::lane_route;
 use super::routes::{Route, RouteError, river_route};
 use super::{Hull, Vessel, VesselTable, Water};
 use crate::deep_time::{StopCatalog, YearsBp};
@@ -107,10 +108,12 @@ pub fn water_holds(
             }
         }
         Water::Coast { points, .. } | Water::SeaLane { points, .. } => {
-            match points.iter().position(|p| !sea(geo_to_render(*p))) {
-                Some(point) => Err(WaterFault::Land { point }),
-                None => Ok(()),
+            if let Some(point) = points.iter().position(|p| !sea(geo_to_render(*p))) {
+                return Err(WaterFault::Land { point });
             }
+            lane_route(&v.water, &sea)
+                .map(|_| ())
+                .map_err(WaterFault::Route)
         }
     }
 }
@@ -278,6 +281,18 @@ mod tests {
             refused(&|v| v["vessels"][0]["era"] = serde_json::json!(["2600 BC", "1900 BCE"])),
             VesselsError::Vessel("harappan-river-boat".into(), "era")
         );
+    }
+
+    /// Open-sea traffic stays sparse (the plan's call): a lane's boats spread evenly put at
+    /// most two within sight, 8 km either way, of any point on it.
+    #[test]
+    fn open_sea_traffic_stays_sparse() {
+        for v in &shipped_table().vessels {
+            if matches!(v.water, Water::SeaLane { .. } | Water::Coast { .. }) {
+                assert!(v.count_on(16_000.0) <= 2, "{}", v.id);
+                assert!(v.traffic_per_100km * 0.16 <= 2.0, "{}", v.id);
+            }
+        }
     }
 
     #[test]

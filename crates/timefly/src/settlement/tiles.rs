@@ -582,6 +582,11 @@ impl SettlementTiles {
         self.settled
     }
 
+    /// The region grid the tiles are placed from.
+    pub fn grid(&self) -> Option<&Arc<RegionGrid>> {
+        self.grid.as_ref()
+    }
+
     /// The tiles shown.
     pub fn shown(&self) -> impl Iterator<Item = (&SettlementTileKey, &ShownTile)> {
         self.shown.iter()

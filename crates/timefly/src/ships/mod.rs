@@ -2,12 +2,13 @@
 //!
 //! - **Routes** ([`VesselRoutes`]): once the shown region's era has its continental pass (the
 //!   [`HydroCache`]), each vessel that [`sails`] at that age gets its route on the era's rivers
-//!   ([`river_route`]). A route that fails validation draws no traffic and logs one `info`.
-//!   Only types with a kit ([`KITTED_TYPES`]) on rivers sail until Task 20 gives the table's
-//!   other types their kits and routes lakes, coasts and sea lanes.
-//! - **In the region** ([`Ships`]): each valid route that enters the region is traced along the
-//!   region's drawn river ([`trace`]) from its first point inside, keeping a hull's corners clear
-//!   of the banks, and gets [`Vessel::count_on`] boats for the traced length.
+//!   ([`vessel_route`]): its river's, its coast's or sea lane's, or its lake's. A route that
+//!   fails validation draws no traffic and logs one `info`.
+//! - **In the region** ([`Ships`]): each valid route that enters the region is drawn there: a
+//!   river traced along the region's drawn river ([`trace_longest`]) from its first point inside, keeping
+//!   a hull's corners clear of the banks; a coast or lane along its chord on the drawn sea, stepped
+//!   offshore round the shallows ([`lane_path`]); a lake as a loop about its point
+//!   ([`lake_path`]). Each gets [`Vessel::count_on`] boats for the drawn length.
 //! - **Each frame** ([`pose_ships`]): every boat's place on its traced path is a function of its
 //!   slot and the virtual clock ([`travel`]); it floats at the drawn water's level with its heave,
 //!   roll and pitch, its sail swaying ([`sway`]), its wake trailing at its heading. Boat and wake
@@ -19,9 +20,14 @@
 //!   despawns every boat at once, before the new world shows; the new grid's boats are built
 //!   only once it is the one shown, so a 1340 BCE stop never shows a 2260 BCE boat.
 //!
+//! - **Harbours** ([`harbour`]): settlements at water moor boats of the vessel drawn nearest on
+//!   their water.
+//!
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
 
+pub mod harbour;
+pub mod kits;
 pub mod meshes;
 pub mod wake;
 
@@ -34,11 +40,15 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use bevy::render::render_resource::Face;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::obstacles::Obstacle;
-use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace};
+use timefly_core::geo::RenderDir;
+use timefly_core::hydrology::EraHydrology;
+use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace_longest};
+use timefly_core::maritime::lanes::{
+    SHOAL_MARGIN_M, lake_path, lake_route, lane_path, lane_route, standing_depth_at,
+};
 use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
 use timefly_core::maritime::{Vessel, Water, shipped_vessels};
@@ -56,16 +66,23 @@ use crate::terrain::TERRAIN_LAYER;
 use crate::terrain::view::RegionCamera;
 use crate::water::water_pull_m;
 
-/// The vessel types with a kit (M5 Task 13; Task 20 adds the rest of the table's).
-pub const KITTED_TYPES: &[&str] = &["harappan-river-boat"];
-
-/// Whether `v` sails at `age`: its era holds the age, its type has a kit and its water is a
-/// river (lakes, coasts and sea lanes are routed in Task 20).
+/// Whether `v` sails at `age`: its era holds the age and its type has a kit ([`kits::kit`]).
 pub fn sails(v: &Vessel, age: YearsBp) -> bool {
-    v.in_era(age)
-        && KITTED_TYPES.contains(&v.type_id.as_str())
-        && matches!(v.water, Water::River { .. })
+    v.in_era(age) && kits::kit(&v.type_id).is_some()
 }
+
+/// `v`'s route on an era's continental pass: its river's ([`river_route`]), its lane's
+/// ([`lane_route`]) or its lake's ([`lake_route`]).
+pub fn vessel_route(v: &Vessel, era: &EraHydrology) -> Result<Route, RouteError> {
+    match &v.water {
+        Water::River { .. } => river_route(&era.lattice, &era.rivers, &v.water, &v.hull),
+        Water::Coast { .. } | Water::SeaLane { .. } => lane_route(&v.water, |d| era.ocean_tap(d)),
+        Water::Lake { .. } => lake_route(&v.water, |d| era.lake_tap(d).is_some()),
+    }
+}
+
+/// The mast's (or funnel's) collider radius (m).
+pub const MAST_COLLIDER_RADIUS_M: f32 = 0.2;
 
 /// Boats draw out to this distance (m), fading over the last [`SHIP_FADE_M`].
 pub const SHIP_RANGE_M: f32 = 8_000.0;
@@ -104,24 +121,34 @@ pub fn dropped(at: Vec3, camera: Vec3) -> Vec3 {
 /// the boat renders of 2026-12-04 showed none). Scaling about the camera pulls each point by
 /// the same share of its distance; the water's pull is the largest share of the distance
 /// nearest the eye ([`water_pull_m`] over the distance falls with it), so the share is taken at
-/// the wake's nearest possible point, [`WAKE_REACH_M`] nearer than its apex: every point is
-/// pulled at least as far as the water under it. (Taken at the apex, a wake seen from astern
-/// lost its near arms under the water.)
-pub fn wake_placement(at: Vec3, camera: Vec3) -> (Vec3, f32) {
+/// the wake's nearest possible point, [`WAKE_REACH_M`] times its `size` ([`wake_size`]) nearer
+/// than its apex: every point is pulled at least as far as the water under it. (Taken at the
+/// apex, a wake seen from astern lost its near arms under the water.)
+pub fn wake_placement(at: Vec3, camera: Vec3, size: f32) -> (Vec3, f32) {
     let ray = at - camera;
     let distance = ray.length();
     if distance <= f32::EPSILON {
         return (at, 1.0);
     }
-    let nearest = (distance - WAKE_REACH_M).max(1.0);
+    let nearest = (distance - WAKE_REACH_M * size).max(1.0);
     // At most a half (`water_pull_m` keeps to half the distance).
     let k = 1.0 - water_pull_m(nearest, 1.0) / nearest;
     (camera + ray * k, k)
 }
 
-/// The farthest any point of the wake lies from its apex (m): its length plus half its widest
-/// arm.
+/// The farthest any point of the wake mesh lies from its apex (m): its length plus half its
+/// widest arm.
 pub const WAKE_REACH_M: f32 = wake::WAKE_LENGTH_M + 2.0;
+
+/// The wake's size for a hull `length_m` long, as a share of the mesh's: the mesh is a 12 m
+/// boat's, a canoe's is a third of it, a 120 m steamship's ten times it (and no more: the
+/// 150 m ferry's drawn at the 12 m boat's was hidden under its hull).
+pub fn wake_size(length_m: f64) -> f32 {
+    ((length_m / 12.0) as f32).clamp(0.35, WAKE_MAX_SIZE)
+}
+
+/// The largest wake, as a share of the mesh's.
+pub const WAKE_MAX_SIZE: f32 = 10.0;
 
 /// Each vessel's route on the shown age's rivers, by index into [`shipped_vessels`]: only
 /// vessels whose era holds the age. Tests insert it directly.
@@ -181,18 +208,68 @@ impl Ships {
     }
 }
 
-/// The boats' meshes and materials: a hull per vessel, by index into [`shipped_vessels`].
+/// One vessel's drawn parts: its body meshes with their materials, and each sail with its
+/// mast's foot (local).
+#[derive(Clone)]
+pub struct KitAssets {
+    pub body: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
+    pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+}
+
+/// A kitted vessel's heights, for its colliders.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct KitHeights {
+    /// The sheer's height amidships above the waterline (m).
+    pub deck_m: f32,
+    /// The tallest mast, funnel or cabin top above the waterline (m), and its foot's `x`
+    /// (local).
+    pub top_m: f32,
+    pub top_x_m: f32,
+}
+
+/// Each vessel's [`KitHeights`], by index into [`shipped_vessels`] (`None` without a kit),
+/// worked out once.
+pub fn kit_heights() -> &'static [Option<KitHeights>] {
+    static HEIGHTS: std::sync::OnceLock<Vec<Option<KitHeights>>> = std::sync::OnceLock::new();
+    HEIGHTS.get_or_init(|| {
+        shipped_vessels()
+            .iter()
+            .map(|v| {
+                let kit = kits::kit(&v.type_id)?;
+                let (top_m, top_x_m) = meshes::tallest(&kit, &v.hull);
+                Some(KitHeights {
+                    deck_m: kit.form.deck_m,
+                    top_m,
+                    top_x_m,
+                })
+            })
+            .collect()
+    })
+}
+
+/// The boats' meshes and materials: each kitted vessel's parts, by index into
+/// [`shipped_vessels`], and the wake.
 #[derive(Resource, Clone)]
 pub struct ShipAssets {
-    pub hulls: Vec<Handle<Mesh>>,
-    pub sail: Handle<Mesh>,
-    pub cabin: Handle<Mesh>,
-    pub spar: Handle<Mesh>,
+    pub kits: Vec<Option<KitAssets>>,
     pub wake: Handle<Mesh>,
-    pub wood: Handle<StandardMaterial>,
-    pub matting: Handle<StandardMaterial>,
-    pub cloth: Handle<StandardMaterial>,
     pub foam: Handle<StandardMaterial>,
+}
+
+/// A two-sided material in `paint` with the shade floor, transmissive for a sail.
+fn kit_material(paint: &kits::Paint, sail: bool) -> StandardMaterial {
+    let [r, g, b] = paint.srgb;
+    let colour = Color::srgb(r, g, b);
+    StandardMaterial {
+        base_color: colour,
+        perceptual_roughness: paint.roughness,
+        double_sided: true,
+        cull_mode: None,
+        emissive: shade_floor_emissive(colour),
+        // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
+        diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
+        ..default()
+    }
 }
 
 fn load_ship_assets(
@@ -200,41 +277,52 @@ fn load_ship_assets(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let two_sided = |colour: Color, roughness: f32| StandardMaterial {
-        base_color: colour,
-        perceptual_roughness: roughness,
-        double_sided: true,
-        cull_mode: None,
-        emissive: shade_floor_emissive(colour),
-        ..default()
+    // One material per distinct paint (and per sail paint), shared by every kit.
+    let mut made: Vec<(kits::Paint, bool, Handle<StandardMaterial>)> = Vec::new();
+    let mut material = |paint: &kits::Paint, sail: bool| {
+        if let Some((_, _, h)) = made.iter().find(|(p, s, _)| p == paint && *s == sail) {
+            return h.clone();
+        }
+        let h = materials.add(kit_material(paint, sail));
+        made.push((*paint, sail, h.clone()));
+        h
     };
+    let kits = shipped_vessels()
+        .iter()
+        .map(|v| {
+            let kit = kits::kit(&v.type_id)?;
+            let geometry = meshes::kit_geometry(&kit, &v.hull);
+            Some(KitAssets {
+                body: geometry
+                    .body
+                    .iter()
+                    .map(|(c, b)| (meshes.add(b.mesh()), material(&kit.colours[*c], false)))
+                    .collect(),
+                sails: geometry
+                    .sails
+                    .iter()
+                    .map(|(b, foot)| {
+                        (
+                            meshes.add(b.mesh()),
+                            material(&kit.colours[kit.sail_colour], true),
+                            *foot,
+                        )
+                    })
+                    .collect(),
+            })
+        })
+        .collect();
+    let foam = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        cull_mode: None,
+        ..default()
+    });
     commands.insert_resource(ShipAssets {
-        hulls: shipped_vessels()
-            .iter()
-            .map(|v| meshes.add(meshes::hull_mesh(&v.hull)))
-            .collect(),
-        sail: meshes.add(meshes::sail_mesh()),
-        cabin: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
-        spar: meshes.add(Cylinder::new(1.0, 1.0)),
+        kits,
         wake: meshes.add(wake::wake_mesh()),
-        // Reed-bundled or planked hull, tarred dark; matting for the cabin; undyed cotton sail.
-        wood: materials.add(two_sided(Color::srgb(0.36, 0.26, 0.17), 0.85)),
-        matting: materials.add(StandardMaterial {
-            cull_mode: Some(Face::Back),
-            ..two_sided(Color::srgb(0.62, 0.52, 0.34), 0.95)
-        }),
-        // Thin cotton: lit through from the sunny side, so its shaded face isn't black.
-        cloth: materials.add(StandardMaterial {
-            diffuse_transmission: SAIL_TRANSMISSION,
-            ..two_sided(Color::srgb(0.86, 0.82, 0.71), 0.9)
-        }),
-        foam: materials.add(StandardMaterial {
-            base_color: Color::srgba(1.0, 1.0, 1.0, 1.0),
-            alpha_mode: AlphaMode::Blend,
-            unlit: true,
-            cull_mode: None,
-            ..default()
-        }),
+        foam,
     });
 }
 
@@ -253,12 +341,19 @@ pub fn add_headless_ship_systems(app: &mut App) {
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<VesselRoutes>()
         .init_resource::<Ships>()
+        .init_resource::<harbour::Harbours>()
         .init_resource::<MovingObstacles>()
         .add_systems(Startup, load_ship_assets)
         .configure_sets(PostUpdate, ShipSystems.before(TransformSystems::Propagate))
         .add_systems(
             PostUpdate,
-            (route_vessels, stream_ships, pose_ships)
+            (
+                route_vessels,
+                stream_ships,
+                harbour::moor_boats,
+                pose_ships,
+                harbour::pose_moored,
+            )
                 .chain()
                 .in_set(ShipSystems),
         );
@@ -290,7 +385,7 @@ fn route_vessels(
         .enumerate()
         .filter(|(_, v)| sails(v, age))
         .map(|(k, v)| {
-            let route = river_route(&era.lattice, &era.rivers, &v.water, &v.hull);
+            let route = vessel_route(v, &era);
             match &route {
                 Ok(r) => info!(
                     vessel = v.id,
@@ -341,8 +436,26 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
             if !v.in_era(age) {
                 return None;
             }
-            let local = route_in_region(grid, r.as_ref().ok()?)?;
-            let path = trace(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?;
+            let route = r.as_ref().ok()?;
+            let need_m = v.hull.draft_m + SHOAL_MARGIN_M;
+            let depth = |p| standing_depth_at(grid, p);
+            let path = match &v.water {
+                Water::River { .. } => {
+                    let local = route_in_region(grid, route)?;
+                    trace_longest(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?
+                }
+                Water::Coast { .. } | Water::SeaLane { .. } => {
+                    lane_path(depth, &route_in_region(grid, route)?, inside, need_m)?
+                }
+                Water::Lake { .. } => {
+                    let (x, z) = grid
+                        .spec
+                        .frame()
+                        .basis()
+                        .dir_to_local(RenderDir(route.points()[0]))?;
+                    lake_path(depth, DVec2::new(x, z), inside, need_m)?
+                }
+            };
             Some(ShownRoute {
                 vessel: *k,
                 path: Arc::new(path),
@@ -413,10 +526,10 @@ fn stream_ships(
             vessel = v.id,
             km = shown.path.length_m() / 1e3,
             boats = count,
-            "boats on the drawn river"
+            "boats on the drawn water"
         );
         for slot in 0..count {
-            let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel, v);
+            let (root, wake) = spawn_boat(&mut commands, &assets, shown.vessel);
             commands.entity(root).insert(Ship {
                 route: r,
                 slot,
@@ -434,24 +547,40 @@ fn stream_ships(
 #[derive(Component, Copy, Clone, Debug)]
 pub struct ShipSail;
 
-/// Spawns one boat of vessel `index` (its root, with the hull, cabin, mast, oar and sail as
+/// Spawns one boat of vessel `index` (its root, with its kit's body parts and sails as
 /// children) and its wake, both hidden until posed.
-fn spawn_boat(
-    commands: &mut Commands,
-    assets: &ShipAssets,
-    index: usize,
-    v: &Vessel,
-) -> (Entity, Entity) {
-    let range = VisibilityRange {
+fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (Entity, Entity) {
+    let root = spawn_hull(commands, assets, index);
+    let wake = commands
+        .spawn((
+            Mesh3d(assets.wake.clone()),
+            MeshMaterial3d(assets.foam.clone()),
+            Transform::default(),
+            Visibility::Hidden,
+            RenderLayers::layer(TERRAIN_LAYER),
+            ship_range(),
+            NotShadowCaster,
+        ))
+        .id();
+    (root, wake)
+}
+
+/// Boats draw out to [`SHIP_RANGE_M`], fading over the last [`SHIP_FADE_M`].
+fn ship_range() -> VisibilityRange {
+    VisibilityRange {
         start_margin: 0.0..0.0,
         end_margin: SHIP_RANGE_M - SHIP_FADE_M..SHIP_RANGE_M,
         use_aabb: false,
-    };
+    }
+}
+
+/// A boat of vessel `index` without its wake: its body parts and its sails at their mast feet
+/// (hidden until posed).
+fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize) -> Entity {
+    let range = ship_range();
     let layer = RenderLayers::layer(TERRAIN_LAYER);
-    let (cabin_at, cabin_size) = meshes::cabin(&v.hull);
-    let mast = meshes::mast_foot(&v.hull);
-    let (oar_at, oar_len, oar_rot) = meshes::steering_oar(&v.hull);
-    let root = commands
+    let kit = assets.kits[index].as_ref();
+    commands
         .spawn((Transform::default(), Visibility::Hidden))
         .with_children(|b| {
             let part = |mesh: &Handle<Mesh>, material: &Handle<StandardMaterial>, t: Transform| {
@@ -464,56 +593,18 @@ fn spawn_boat(
                     range.clone(),
                 )
             };
-            b.spawn(part(
-                &assets.hulls[index],
-                &assets.wood,
-                Transform::IDENTITY,
-            ));
-            b.spawn(part(
-                &assets.cabin,
-                &assets.matting,
-                Transform::from_translation(cabin_at).with_scale(cabin_size),
-            ));
-            b.spawn(part(
-                &assets.spar,
-                &assets.wood,
-                Transform::from_translation(mast + Vec3::Y * (meshes::MAST_HEIGHT_M / 2.0))
-                    .with_scale(Vec3::new(
-                        meshes::MAST_RADIUS_M,
-                        meshes::MAST_HEIGHT_M,
-                        meshes::MAST_RADIUS_M,
-                    )),
-            ));
-            b.spawn(part(
-                &assets.spar,
-                &assets.wood,
-                Transform::from_translation(oar_at)
-                    .with_rotation(oar_rot)
-                    .with_scale(Vec3::new(0.07, oar_len, 0.07)),
-            ));
-            b.spawn((
-                ShipSail,
-                part(
-                    &assets.sail,
-                    &assets.cloth,
-                    Transform::from_translation(mast),
-                ),
-                NotShadowCaster,
-            ));
+            for (mesh, material) in kit.iter().flat_map(|k| &k.body) {
+                b.spawn(part(mesh, material, Transform::IDENTITY));
+            }
+            for (mesh, material, foot) in kit.iter().flat_map(|k| &k.sails) {
+                b.spawn((
+                    ShipSail,
+                    part(mesh, material, Transform::from_translation(*foot)),
+                    NotShadowCaster,
+                ));
+            }
         })
-        .id();
-    let wake = commands
-        .spawn((
-            Mesh3d(assets.wake.clone()),
-            MeshMaterial3d(assets.foam.clone()),
-            Transform::default(),
-            Visibility::Hidden,
-            layer,
-            range,
-            NotShadowCaster,
-        ))
-        .id();
-    (root, wake)
+        .id()
 }
 
 /// A boat's pose (region-local): where it floats, which way it heads, and its sway.
@@ -536,10 +627,11 @@ impl BoatPose {
         (-self.heading.y).atan2(self.heading.x) as f32
     }
 
-    /// Its hull's box and its mast's capsule (region-local).
-    pub fn obstacles(&self, v: &Vessel) -> [Obstacle; 2] {
+    /// Its hull's box and its tallest mast's or funnel's capsule (region-local), for a vessel
+    /// of `heights`.
+    pub fn obstacles(&self, v: &Vessel, heights: &KitHeights) -> [Obstacle; 2] {
         let h = &v.hull;
-        let top = meshes::DECK_M;
+        let top = heights.deck_m;
         let bottom = -h.draft_m as f32;
         let hull = Obstacle::OrientedBox {
             centre_m: DVec3::new(
@@ -554,7 +646,7 @@ impl BoatPose {
             ),
             yaw: self.yaw(),
         };
-        let foot = meshes::mast_foot(h);
+        let foot = Vec3::new(heights.top_x_m, heights.deck_m, 0.0);
         let (s, c) = self.yaw().sin_cos();
         let mast = Obstacle::Capsule {
             base_m: DVec3::new(
@@ -562,8 +654,8 @@ impl BoatPose {
                 self.at_m.y + f64::from(foot.y),
                 self.at_m.z - f64::from(s * foot.x),
             ),
-            height_m: meshes::MAST_HEIGHT_M,
-            radius_m: meshes::MAST_RADIUS_M * 2.0,
+            height_m: (heights.top_m - heights.deck_m).max(0.5),
+            radius_m: MAST_COLLIDER_RADIUS_M,
         };
         [hull, mast]
     }
@@ -624,6 +716,7 @@ pub fn pose_ships(
     mut wakes: WakeQuery,
     mut moving: ResMut<MovingObstacles>,
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
+    moored: Query<&harbour::Moored>,
 ) {
     let Some(grid) = ships.grid.as_ref() else {
         return;
@@ -658,14 +751,28 @@ pub fn pose_ships(
                 - DVec3::new(pose.heading.x, 0.0, pose.heading.y) * (v.hull.length_m / 2.0);
             let at = DVec3::new(stern.x, f64::from(pose.level_m + WAKE_LIFT_M), stern.z);
             let at = origin.to_render(at);
-            let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c));
+            let size = wake_size(v.hull.length_m);
+            let (at, scale) = camera.map_or((at, 1.0), |c| wake_placement(dropped(at, c), c, size));
             *wake = Transform::from_translation(at)
                 .with_rotation(yaw)
-                .with_scale(Vec3::splat(scale));
+                .with_scale(Vec3::splat(scale * size));
             *wake_visibility = Visibility::Inherited;
         }
-        if let Some(fly) = fly.as_deref() {
-            for o in pose.obstacles(v) {
+        if let (Some(fly), Some(heights)) = (fly.as_deref(), &kit_heights()[shown.vessel]) {
+            for o in pose.obstacles(v, heights) {
+                if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
+                    obstacles.push(o);
+                }
+            }
+        }
+    }
+    if let Some(fly) = fly.as_deref() {
+        for m in &moored {
+            let Some(heights) = &kit_heights()[m.vessel] else {
+                continue;
+            };
+            let pose = harbour::moored_pose(grid, m, elapsed);
+            for o in pose.obstacles(&vessels[m.vessel], heights) {
                 if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
                     obstacles.push(o);
                 }

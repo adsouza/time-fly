@@ -36,10 +36,12 @@
 //! `bugshot` is the game's own, so its `.json` sidecar is the game's and carries the noise state
 //! (no second sidecar writer). `--from-shot` restores the shot's noise unless `--noise=` is given.
 //!
-//! `--boat=D[,AZ]`, anywhere among the arguments, keeps the fly `D` metres from the region's
-//! first boat (M5 Task 13), `AZ` degrees round from astern (0 astern, 90 to starboard; default
-//! 30) and `0.35 D` above its waterline, facing it, every frame once the boats are on the
-//! water, so the chase camera frames the boat and the plants and buildings stream round it.
+//! `--boat=D[,AZ[,TYPE]]`, anywhere among the arguments, keeps the fly `D` metres from the
+//! region's boat nearest its centre (M5 Task 13), or that of vessel type or entry `TYPE` (Task
+//! 20),
+//! `AZ` degrees round from astern (0 astern, 90 to starboard; default 30) and `0.35 D` above
+//! its waterline, facing it, every frame once the boats are on the water, so the chase camera
+//! frames the boat and the plants and buildings stream round it.
 //!
 //! `--render-scale=S`, anywhere among the arguments, pins the region view's render scale at `S`
 //! (0.25 to 1) as the game's flag does (M4 Task 13d); absent, it adapts to the load. Every saved
@@ -2059,33 +2061,91 @@ fn macro_eye(
     }
 }
 
-/// `--boat=D[,AZ]`: the fly held `D` metres from the region's first boat, `AZ` degrees round
-/// from astern and `0.35 D` above its waterline, facing it.
-#[derive(Resource, Copy, Clone)]
+/// `--boat=D[,AZ[,TYPE[,moored]]]`: the fly held `D` metres from the region's boat nearest its
+/// centre (of vessel type or entry `TYPE`, any when empty; a moored one with `moored`), `AZ` degrees round from
+/// astern and `0.35 D` above its waterline, facing it.
+#[derive(Resource, Clone)]
 struct BoatFollow {
     distance_m: f64,
     azimuth_deg: f64,
+    vessel: Option<String>,
+    moored: bool,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn follow_boat(
     follow: Res<BoatFollow>,
     ships: Res<timefly::ships::Ships>,
     boats: Query<&timefly::ships::Ship>,
+    moored: Query<(Entity, &timefly::ships::harbour::Moored)>,
     time: Res<Time<Virtual>>,
     fly: Option<ResMut<FlyState>>,
     mut logged: Local<bool>,
+    mut chosen: Local<Option<(usize, u32)>>,
+    mut chosen_moored: Local<Option<Entity>>,
 ) {
     let (Some(mut fly), Some(grid)) = (fly, ships.grid()) else {
         return;
     };
-    let Some(ship) = boats.iter().min_by_key(|s| (s.route, s.slot)) else {
+    let vessels = timefly_core::maritime::shipped_vessels();
+    let wanted = |s: &&timefly::ships::Ship| {
+        follow.vessel.as_deref().is_none_or(|t| {
+            ships
+                .shown()
+                .get(s.route)
+                .is_some_and(|r| vessels[r.vessel].type_id == t || vessels[r.vessel].id == t)
+        })
+    };
+    // The boat nearest the region's centre when the boats first show, where the terrain is
+    // drawn in full (the first boat of a long route can sit near the region's edge); kept after.
+    let elapsed = time.elapsed_secs_f64();
+    let pose_of = |ship: &timefly::ships::Ship| {
+        let shown = ships.shown().get(ship.route)?;
+        let v = &vessels[shown.vessel];
+        Some(timefly::ships::boat_pose(
+            grid,
+            &shown.path,
+            v,
+            ship,
+            elapsed,
+        ))
+    };
+    let of_type = |k: usize| {
+        follow
+            .vessel
+            .as_deref()
+            .is_none_or(|t| vessels[k].type_id == t || vessels[k].id == t)
+    };
+    let pose = if follow.moored {
+        if chosen_moored.is_none_or(|e| moored.get(e).is_err()) {
+            *chosen_moored = moored
+                .iter()
+                .filter(|(_, m)| of_type(m.vessel))
+                .min_by(|a, b| a.1.berth.at_m.length().total_cmp(&b.1.berth.at_m.length()))
+                .map(|(e, _)| e);
+        }
+        chosen_moored
+            .and_then(|e| moored.get(e).ok())
+            .map(|(_, m)| timefly::ships::harbour::moored_pose(grid, m, elapsed))
+    } else {
+        if chosen.is_none_or(|c| !boats.iter().any(|s| (s.route, s.slot) == c)) {
+            *chosen = boats
+                .iter()
+                .filter(wanted)
+                .filter_map(|s| pose_of(s).map(|p| ((s.route, s.slot), p.at_m.xz().length())))
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(c, _)| c);
+        }
+        chosen.and_then(|c| {
+            boats
+                .iter()
+                .find(|s| (s.route, s.slot) == c)
+                .and_then(pose_of)
+        })
+    };
+    let Some(pose) = pose else {
         return;
     };
-    let Some(shown) = ships.shown().get(ship.route) else {
-        return;
-    };
-    let v = &timefly_core::maritime::shipped_vessels()[shown.vessel];
-    let pose = timefly::ships::boat_pose(grid, &shown.path, v, ship, time.elapsed_secs_f64());
     let az = follow.azimuth_deg.to_radians();
     // Astern is −heading; turning toward starboard (the heading's right, +z in the hull's axes).
     let astern = -pose.heading;
@@ -2151,25 +2211,29 @@ fn main() -> AppExit {
     let mut boat_follow = None;
     if let Some(i) = argv.iter().position(|a| a.starts_with("--boat=")) {
         let flag = argv.remove(i);
-        let parts: Vec<Option<f64>> = flag["--boat=".len()..]
-            .split(',')
-            .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite()))
-            .collect();
-        match parts.as_slice() {
-            [Some(d)] if *d > 0.0 => {
+        let raw: Vec<&str> = flag["--boat=".len()..].split(',').collect();
+        let number = |k: usize| {
+            raw.get(k)
+                .and_then(|v| v.parse::<f64>().ok())
+                .filter(|v| v.is_finite())
+        };
+        match (number(0), raw.len()) {
+            (Some(d), 1..=4)
+                if d > 0.0
+                    && (raw.len() < 2 || number(1).is_some())
+                    && raw.get(3).is_none_or(|m| *m == "moored") =>
+            {
                 boat_follow = Some(BoatFollow {
-                    distance_m: *d,
-                    azimuth_deg: 30.0,
-                })
-            }
-            [Some(d), Some(az)] if *d > 0.0 => {
-                boat_follow = Some(BoatFollow {
-                    distance_m: *d,
-                    azimuth_deg: *az,
+                    distance_m: d,
+                    azimuth_deg: number(1).unwrap_or(30.0),
+                    vessel: raw.get(2).filter(|t| !t.is_empty()).map(|t| t.to_string()),
+                    moored: raw.len() == 4,
                 })
             }
             _ => {
-                eprintln!("bad {flag:?}: want --boat=<metres>[,<degrees>]");
+                eprintln!(
+                    "bad {flag:?}: want --boat=<metres>[,<degrees>[,<vessel type>[,moored]]]"
+                );
                 return AppExit::error();
             }
         }
