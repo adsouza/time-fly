@@ -8,7 +8,9 @@
 //!   on that water at that date. A river bank with no river route near, within [`MOUTH_REACH_M`]
 //!   of a coast's or sea lane's, moors the sea craft: a river mouth or estuary (owner,
 //!   2026-12-05: "let sea vessels moor in river mouths"), where a berth still has to fit the
-//!   hull. A harbour with no such route near moors nothing.
+//!   hull. Where the nearest craft finds no berth (a deep-draught ship off a shallow river), the
+//!   harbour moors the next nearest that does (owner, 2026-12-05: "moor local river craft when
+//!   the lane's ship can't fit"). A harbour with no such route near moors nothing.
 //! - **Streaming.** Harbours follow the shown settlement tiles: a tile's boats are moored when the
 //!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
 //!   the tiles are not yet placed from it.
@@ -21,7 +23,7 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
-use timefly_core::maritime::harbours::{Berth, Shore, berths, berths_for};
+use timefly_core::maritime::harbours::{Berth, Shore, WaterAt, berths, berths_for};
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::settlement::{Landing, Site};
@@ -81,11 +83,13 @@ fn water_at(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
     (w, depth)
 }
 
-/// The route of `shown` whose vessel a harbour on `standing` water at `at` moors (module docs).
-pub fn harbour_vessel(shown: &[ShownRoute], at: DVec2, standing: bool) -> Option<usize> {
+/// The vessels a harbour on `standing` water at `at` may moor, in the order it tries them
+/// (module docs): its kind of water's routes nearest first, then, for a river bank, the sea
+/// routes within a river mouth's reach nearest first; each vessel once.
+pub fn harbour_vessels(shown: &[ShownRoute], at: DVec2, standing: bool) -> Vec<usize> {
     let vessels = shipped_vessels();
-    let nearest = |river: bool, reach: f64| {
-        shown
+    let near = |river: bool, reach: f64| {
+        let mut found: Vec<(usize, f64)> = shown
             .iter()
             .filter(|r| river == matches!(vessels[r.vessel].water, Water::River { .. }))
             .filter_map(|r| {
@@ -97,14 +101,39 @@ pub fn harbour_vessel(shown: &[ShownRoute], at: DVec2, standing: bool) -> Option
                     .fold(f64::INFINITY, f64::min);
                 (d <= reach).then_some((r.vessel, d))
             })
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(v, _)| v)
+            .collect();
+        found.sort_by(|a, b| a.1.total_cmp(&b.1));
+        found.into_iter().map(|(v, _)| v)
     };
-    if standing {
-        nearest(false, MOOR_REACH_M)
+    let mut order: Vec<usize> = Vec::new();
+    let tiers: Vec<(bool, f64)> = if standing {
+        vec![(false, MOOR_REACH_M)]
     } else {
-        nearest(true, MOOR_REACH_M).or_else(|| nearest(false, MOUTH_REACH_M))
+        vec![(true, MOOR_REACH_M), (false, MOUTH_REACH_M)]
+    };
+    for (river, reach) in tiers {
+        for v in near(river, reach) {
+            if !order.contains(&v) {
+                order.push(v);
+            }
+        }
     }
+    order
+}
+
+/// The first of `vessels` (indices into [`shipped_vessels`]) that finds a berth at `shore`, and
+/// its berths.
+fn first_fit(
+    water: WaterAt,
+    shore: &Shore,
+    vessels: &[usize],
+    count: u32,
+) -> Option<(usize, Vec<Berth>)> {
+    let all = shipped_vessels();
+    vessels.iter().find_map(|&v| {
+        let found = berths(water, shore, &all[v].hull, count);
+        (!found.is_empty()).then_some((v, found))
+    })
 }
 
 /// How far `p` lies from the segment `a`–`b`.
@@ -175,15 +204,16 @@ pub fn moor_boats(
                 no_shore += 1;
                 continue;
             };
-            let Some(vessel) = harbour_vessel(&ships.shown, shore.at_m, shore.standing) else {
+            let near = harbour_vessels(&ships.shown, shore.at_m, shore.standing);
+            if near.is_empty() {
                 no_vessel += 1;
+                continue;
+            }
+            let Some((vessel, found)) = first_fit(&water, &shore, &near, count) else {
+                no_berth += 1;
                 continue;
             };
             let v = &vessels[vessel];
-            let found = berths(&water, &shore, &v.hull, count);
-            if found.is_empty() {
-                no_berth += 1;
-            }
             for (k, berth) in found.into_iter().enumerate() {
                 let root = spawn_hull(&mut commands, &assets, vessel, true);
                 commands.entity(root).insert(Moored {
@@ -304,19 +334,20 @@ mod tests {
             route("aegean-galley", 20_000.0),
         ];
         let bank = DVec2::new(0.0, 2_500.0);
+        // Nearest first; the galley's lane lies beyond a river mouth's reach.
         assert_eq!(
-            harbour_vessel(&shown, bank, false),
-            Some(index("nile-plank-boat"))
+            harbour_vessels(&shown, bank, false),
+            vec![index("nile-plank-boat"), index("nile-reed-skiff")]
         );
         // A shore on standing water moors the lane's galley, though the river boats are nearer.
         assert_eq!(
-            harbour_vessel(&shown, bank, true),
-            Some(index("aegean-galley"))
+            harbour_vessels(&shown, bank, true),
+            vec![index("aegean-galley")]
         );
         // No route within reach.
         let far = DVec2::new(0.0, -40_000.0);
-        assert_eq!(harbour_vessel(&shown, far, false), None);
-        assert_eq!(harbour_vessel(&shown, far, true), None);
+        assert!(harbour_vessels(&shown, far, false).is_empty());
+        assert!(harbour_vessels(&shown, far, true).is_empty());
         // A river mouth: a bank with no river craft near moors the sea lane's within reach.
         let lanes = [
             route("nile-reed-skiff", -60_000.0),
@@ -324,12 +355,33 @@ mod tests {
         ];
         let mouth = DVec2::new(0.0, 8_000.0);
         assert_eq!(
-            harbour_vessel(&lanes, mouth, false),
-            Some(index("aegean-galley"))
+            harbour_vessels(&lanes, mouth, false),
+            vec![index("aegean-galley")]
         );
-        assert_eq!(
-            harbour_vessel(&lanes, DVec2::new(0.0, -10_000.0), false),
-            None
-        );
+        assert!(harbour_vessels(&lanes, DVec2::new(0.0, -10_000.0), false).is_empty());
+    }
+
+    #[test]
+    fn a_ship_too_deep_for_the_water_gives_way_to_the_next_craft() {
+        use timefly_core::maritime::drawn::DrawnWater;
+        // A shallow river mouth: standing water 3 m deep east of x = 0.
+        let shallow = |p: DVec2| {
+            if p.x > 0.0 {
+                (DrawnWater::Standing, 3.0)
+            } else {
+                (DrawnWater::Dry, 0.0)
+            }
+        };
+        let shore = Shore {
+            at_m: DVec2::new(20.0, 0.0),
+            out: DVec2::X,
+            standing: true,
+        };
+        let nau = index("carreira-da-india");
+        let dhow = index("konkan-coast-dhow");
+        let (v, berths) = first_fit(&shallow, &shore, &[nau, dhow], 2).expect("the dhow fits");
+        assert_eq!(v, dhow);
+        assert_eq!(berths.len(), 2);
+        assert!(first_fit(&shallow, &shore, &[nau], 2).is_none());
     }
 }
