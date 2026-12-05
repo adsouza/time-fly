@@ -2022,7 +2022,7 @@ impl<'a> RiverBuilder<'a> {
             return 0;
         };
         let k = 2 * (branches.len() - 1 - rank) as u32;
-        if k <= down.k_max / 2 && k <= self.segs[s].k_max / 4 {
+        if k > 0 && k <= down.k_max / 2 && k <= self.segs[s].k_max / 4 {
             k
         } else {
             0
@@ -2036,12 +2036,12 @@ impl<'a> RiverBuilder<'a> {
         let count = seg.last_k() + 1;
         let first = self.subpoints.len() as u32 - count;
         let mut drawn = self.drawn_pairs(s);
-        // Preserve a genuine earlier merge. A cut in the last two intervals
-        // belongs to the old junction and is superseded by the new mouth.
+        // Keep earlier merges unless the last bend can safely reach a new mouth.
         let junction = seg
             .down_seg
             .filter(|&d| self.segs[d].ups.len() >= 3 && drawn + 2 >= count);
-        let mouth = junction.map_or(0, |d| self.mouth_k(s, d));
+        let mut mouth = junction.map_or(0, |d| self.mouth_k(s, d));
+        let early_end = drawn;
         if junction.is_some() {
             drawn = count;
         }
@@ -2056,6 +2056,7 @@ impl<'a> RiverBuilder<'a> {
             let span = (mouth * 2).max(6).min(count - 1);
             let start = (first + count - span) as usize;
             let anchor = self.subpoints[start].dir;
+            let original = self.subpoints[start..].to_vec();
             for (i, point) in self.subpoints[start..].iter_mut().enumerate().skip(1) {
                 let t = i as f64 / f64::from(span);
                 point.dir = chord_point(point.dir, chord_point(anchor, end_dir, t), t * (2.0 - t));
@@ -2064,6 +2065,23 @@ impl<'a> RiverBuilder<'a> {
                 let weight = (t * (2.0 - t)) as f32;
                 point.level_m += weight * (target.level_m - point.level_m).min(0.0);
                 point.bed_m += weight * (target.bed_m - point.bed_m).min(0.0);
+            }
+            // A shortcut across another incoming branch would reintroduce a
+            // crossing. Keep the original early join in that case.
+            let crosses = self.segs[d].ups.iter().any(|&other| {
+                other != s
+                    && self.subpoints[start..].iter().rev().skip(1).any(|point| {
+                        self.segs[other].points.windows(2).any(|pair| {
+                            arc_distance(point.dir, pair[0], pair[1]).0 < 0.4 * self.subpoint_m
+                        })
+                    })
+            });
+            if crosses {
+                self.subpoints[start..].copy_from_slice(&original);
+                drawn = early_end;
+                mouth = 0;
+                end_dir = self.meander(s, seg.k_max, key_at);
+                next = Some(self.sub_point(d, 0, key_at));
             }
         }
         let mut dirs: Vec<DVec3> = self.subpoints[first as usize..]
@@ -2109,7 +2127,7 @@ impl<'a> RiverBuilder<'a> {
             count,
             next,
             drawn,
-            multi_join: junction.is_some(),
+            multi_join: junction.is_some() && drawn == count,
             end_dir,
             end_level_m: self.path.end_level(seg.river),
         });
