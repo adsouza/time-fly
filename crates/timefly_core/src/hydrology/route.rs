@@ -28,7 +28,14 @@
 //!   land or a course's end, is *held*: the flood reaches it from its successor alone, so its
 //!   parent and its receiver are the successor and its filled level is never below the
 //!   successor's. The successors hold no loop, so every held node is reached; should the flood
-//!   reseed at one, it is held no more.
+//!   reseed at one, it is held no more. Submerged (2026-12-05): a held node below the sea that
+//!   the flood meets from another neighbour at a level more than `DEPRESSION_EPS_M` over it is
+//!   reached from that neighbour and held no more ([`Routed::submerged`] keeps its successor for
+//!   the basin's rewrite). The Jordan, reached only up from the Dead Sea at its 138 m rim, cut
+//!   the Sea of Galilee's basin off from it, and the lake spilled west to the Mediterranean at
+//!   132 m. Only below the sea (rifts and the Caspian's rivers): on every course it rerouted
+//!   about 900 nodes through the lattice's depressions and shrank Athabasca from 6,190 to
+//!   377 km² at 100 years ago.
 //! - **Inland nodes** ([`Routing::with_inland`]): an ocean node that ends no course pushes no
 //!   inland neighbour in the flood, so an inland node's parent is never such an ocean node.
 //!   Should the flood run out with nodes unreached, the lowest of them seeds it again.
@@ -113,6 +120,10 @@ pub struct Routed {
     /// The nodes held to their course successors ([`Routing::with_courses`]), sorted: a basin's
     /// rewrite keeps such a receiver where it leads a step closer to the basin's lake.
     pub held: Vec<u32>,
+    /// Held nodes the flood reached from beside, under its level, so held no more, each with
+    /// its course successor's neighbour slot, sorted: a basin's rewrite keeps that successor
+    /// where it leads a step closer to the basin's lake, as for a held node.
+    pub submerged: Vec<(u32, u8)>,
     /// The ridged steps ([`Routing::with_blocked`]), sorted: a basin's rewrite takes none of
     /// them where it has another way (Task 11g).
     pub blocked: Vec<(u32, u32)>,
@@ -244,6 +255,9 @@ pub struct Routing {
     courses: Vec<(u32, u32)>,
     /// The nodes held to them, sorted.
     held: Vec<u32>,
+    /// Held nodes the flood reached from beside, under its level, with their successor's
+    /// neighbour slot; sorted once the flood ends (see `flood`).
+    submerged: Vec<(u32, u8)>,
     /// Endorheic lakes' `(node, level)`, and once grown, each node's sink flag (empty with none).
     sink_points: Vec<(u32, f32)>,
     sink: Vec<bool>,
@@ -301,6 +315,7 @@ impl Routing {
             made_land: Vec::new(),
             courses: Vec::new(),
             held: Vec::new(),
+            submerged: Vec::new(),
             sink_points: Vec::new(),
             sink: Vec::new(),
             blocked: Cow::Borrowed(&[]),
@@ -429,6 +444,7 @@ impl Routing {
             + self.made_land.capacity()
             + 2 * self.courses.capacity()
             + self.held.capacity()
+            + 8 * self.submerged.capacity()
             + 3 * self.corridor.iter().map(Vec::capacity).sum::<usize>()
             + 2 * self.sink_points.capacity())
             + self.sink.capacity()
@@ -459,6 +475,7 @@ impl Routing {
             basins: self.basins,
             basin_of: self.basin_of,
             held: self.held,
+            submerged: self.submerged,
             blocked: self.blocked.into_owned(),
         }
     }
@@ -851,6 +868,7 @@ impl Routing {
             self.heap = BinaryHeap::new();
             self.visited = Vec::new();
             self.receiver = vec![RECEIVER_NONE; self.elevation.len()];
+            self.submerged.sort_unstable();
             self.phase = Phase::Receivers { next: 0 };
             return 1;
         };
@@ -869,14 +887,22 @@ impl Routing {
             {
                 continue;
             }
-            // A node held to its course successor is reached from it alone.
+            // A node held to its course successor is reached from it alone, unless it lies below
+            // the sea and the flood's level here stands over it (module docs, Course order).
+            let mut hold = FORCED;
             if self.is_held(u) && g.neighbours(u)[self.parent_index(u)] != Some(c) {
-                continue;
+                if self.elevation[uu] >= 0.0
+                    || f64::from(level) - f64::from(self.elevation[uu]) <= DEPRESSION_EPS_M
+                {
+                    continue;
+                }
+                self.submerged.push((u, self.parent[uu] & NEIGHBOUR_BITS));
+                hold = 0;
             }
             self.visited[uu] = true;
             self.reached += 1;
             self.filled[uu] = max_total(self.elevation[uu], level);
-            self.parent[uu] = (self.parent[uu] & FORCED) | back_index(g, u, c);
+            self.parent[uu] = (self.parent[uu] & hold) | back_index(g, u, c);
             self.push(u);
         }
         1
@@ -1120,6 +1146,53 @@ mod tests {
         let (_, _, far_plain) = run(20, Vec::new(), u32::MAX);
         let (_, _, far) = run(20, vec![end], u32::MAX);
         assert_eq!(far, far_plain);
+    }
+
+    /// 2026-12-05 (the Sea of Galilee over the Jordan): a held course below the sea that a
+    /// neighbouring depression's flood stands over joins that depression and still drains down
+    /// its course; one above the sea stays held, reached from its successor alone.
+    #[test]
+    fn a_course_below_the_sea_joins_the_depression_over_it() {
+        // One row at 10 km: the sea, a low rim, a lake's node, the course's head and its next
+        // node, the course's end, a higher rim, the sea. Each rim is four nodes wide, past the
+        // strait's reach, and each sea six, more than the depression's four.
+        let g = GridGraph {
+            rows: 1,
+            cols: 24,
+            spacing_m: 10_000.0,
+        };
+        let run = |shift: f32| {
+            let elevation: Vec<f32> = (0..24)
+                .map(|c| match c {
+                    0..=5 | 18.. => -10.0,
+                    6..=9 => 50.0 + shift,
+                    10 => -100.0 + shift,
+                    11 => -200.0 + shift,
+                    12 => -250.0 + shift,
+                    13 => -300.0 + shift,
+                    _ => 80.0 + shift,
+                })
+                .collect();
+            let mut routing = Routing::new(elevation)
+                .with_inland(vec![11, 12], vec![13])
+                .with_courses(vec![(11, 12), (12, 13)]);
+            while !routing.step(&g, u32::MAX) {}
+            routing.finish()
+        };
+        let slot =
+            |u: u32, s: u32| g.neighbours(u).iter().position(|&j| j == Some(s)).unwrap() as u8;
+        let r = run(0.0);
+        assert_eq!(r.submerged, vec![(11, slot(11, 12)), (12, slot(12, 13))]);
+        // One depression filled to the low rim: the lake's node, the course and its end.
+        let b = r.basin_of[10];
+        assert!(b != NO_BASIN && (11..=13).all(|v| r.basin_of[v] == b));
+        assert_eq!(r.basins[b as usize].spill_m, 50.0);
+        // Above the sea the course is held: its depression fills to its own, higher rim.
+        let r = run(400.0);
+        assert!(r.submerged.is_empty());
+        assert_ne!(r.basin_of[10], r.basin_of[13]);
+        assert_eq!(r.filled_m[13], 480.0);
+        assert_eq!(receiver_of(&g, &r, 11), Some(12));
     }
 
     #[test]

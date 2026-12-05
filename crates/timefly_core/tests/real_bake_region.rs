@@ -3156,3 +3156,51 @@ fn sibling_streams_do_not_run_side_by_side() {
     }
     assert!(failed.is_empty(), "siblings run side by side in {failed:?}");
 }
+
+/// The Sea of Galilee drains down the Jordan into the Dead Sea (2026-12-05, the owner's shots
+/// at 100 years ago): the Jordan's burnt course was reached only up from the Dead Sea's basin,
+/// whose rim stands at 138 m, so the lake's own basin spilled west over a 132 m rim and its
+/// 24 m³/s crossed the Jezreel Valley to Haifa Bay as a river cut through the hills. The
+/// Dead Sea got 10 m³/s. Today and 100 years ago: Galilee is a lake that overflows, the Dead
+/// Sea is another that receives at least that overflow, and no river of the graph crosses
+/// the Jezreel Valley.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn the_sea_of_galilee_drains_down_the_jordan() {
+    use timefly_core::hydrology::params::RIVER_MIN_DISCHARGE_M3S;
+    let mut failed = Vec::new();
+    for ka in [0.0, 0.1] {
+        let h = past_pass(ka, true);
+        let at = |lat: f64, lon: f64| h.lattice.nearest(geo_to_render(latlon_to_geo(lat, lon)));
+        let galilee = h.lake_of(at(32.82, 35.59)).map(|l| &h.lakes[l as usize]);
+        let dead_sea = h.lake_of(at(31.5, 35.5)).map(|l| &h.lakes[l as usize]);
+        let jezreel: Vec<(f64, f64, f32)> = h
+            .rivers
+            .nodes()
+            .iter()
+            .filter(|n| n.discharge_m3s >= RIVER_MIN_DISCHARGE_M3S as f32)
+            .filter_map(|n| {
+                let (lat, lon) = geo_to_latlon(render_to_geo(h.lattice.dir(n.node)));
+                ((32.45..32.85).contains(&lat) && (34.95..35.45).contains(&lon)).then_some((
+                    lat,
+                    lon,
+                    n.discharge_m3s,
+                ))
+            })
+            .collect();
+        println!("{ka} ka: Galilee {galilee:?}\nDead Sea {dead_sea:?}\nJezreel rivers {jezreel:?}");
+        let ok = match (galilee, dead_sea) {
+            (Some(g), Some(d)) => {
+                !std::ptr::eq(g, d) && g.outflow_m3s > 0.0 && d.inflow_m3s >= g.outflow_m3s
+            }
+            _ => false,
+        };
+        if !ok || !jezreel.is_empty() {
+            failed.push(ka);
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "Galilee does not drain down the Jordan at {failed:?} ka"
+    );
+}

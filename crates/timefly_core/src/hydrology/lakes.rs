@@ -112,6 +112,17 @@
 //!   (ascending id) and redirects it to the exit; the outflow (the lake's, or q[exit] with no
 //!   lake) and the exit's area go to the exit's receiver (the rim, or a lower neighbour outside),
 //!   unless ocean. Sinks of any other basin keep their water and have no receiver.
+//! Perched lakes (2026-12-05; a past era with data lakes, not a flat): each map id in the basin
+//!   whose nodes include no source and no node of the basin's lake, with at least
+//!   DATA_LAKE_MIN_NODES non-ice nodes, is a lake of its own: Data, at the highest surface of its
+//!   nodes, over those non-ice nodes. Its outlet is its node with the least BFS distance to the
+//!   sources (ties: the highest id). In the re-accumulation its other nodes add their q and area
+//!   to the outlet, which takes Q_in = q there, passes max(0, Q_in − Σ_footprint c) on to its
+//!   target and evaporates the rest (counted with the channels' losses, so the basin's lake
+//!   receives less). It is kept only if Q_in ≥ DATA_LAKE_MIN_BALANCE × Σ_footprint c (else a
+//!   playa); kept lakes follow the basin's lake in the lake list, in map id order. A basin holds
+//!   one lake by the rules above, and the Sea of Galilee, once its basin joined the Dead Sea's
+//!   (`route`'s Submerged rule), vanished; so did Titicaca above Poopó at 100 years ago.
 //! Shore steps: 1 on a footprint node with a neighbour that is off the footprint (in the basin
 //!   or outside it); a missing neighbour (a cube corner's duplicate, a grid's edge) does not
 //!   count. Then BFS inward.
@@ -1059,6 +1070,7 @@ impl Accumulation {
             receiver,
             basins,
             held,
+            submerged,
             blocked,
             ..
         } = routed;
@@ -1426,10 +1438,15 @@ impl Accumulation {
         let mut target = vec![usize::MAX; m];
         for k in (0..m).filter(|&k| !sources[k]) {
             // A course node held to its successor keeps it where the successor is a step closer
-            // (Task 11d fix round 4).
+            // (Task 11d fix round 4); so does one the flood reached from beside, under its level
+            // (`Routed::submerged`).
+            let sunk = submerged
+                .binary_search_by_key(&nodes[k], |&(v, _)| v)
+                .ok()
+                .map(|i| usize::from(submerged[i].1));
             let is_held = held.binary_search(&nodes[k]).is_ok();
             let kept = is_held
-                .then(|| usize::from(receiver[nodes[k] as usize]))
+                .then(|| sunk.unwrap_or(usize::from(receiver[nodes[k] as usize])))
                 .filter(|&slot| slot < 8)
                 .and_then(|slot| neighbours_in(k)[slot].map(|j| (slot, j)))
                 .filter(|&(_, j)| dist[j] < dist[k]);
@@ -1465,6 +1482,43 @@ impl Accumulation {
                 .min_by(|&a, &b| dist[a].cmp(&dist[b]).then(b.cmp(&a)))
                 .expect("a footprint")
         });
+        // Perched lakes (2026-12-05): in a past era on today's terrain, each other mapped lake
+        // of the basin, apart from its lake and its sources, stands at its mapped surface over
+        // its own non-ice nodes. Its water gathers at its outlet, its node nearest the sources
+        // (ties: the highest id), which passes on what its surface does not evaporate.
+        let mut perched: Vec<(Lake, Vec<bool>, usize, f64)> = Vec::new();
+        let mut perched_of: Vec<Option<usize>> = vec![None; m];
+        if data_lakes && !present && !is_flat {
+            let taken = |k: usize| sources[k] || lake.as_ref().is_some_and(|(_, f)| f[k]);
+            let mut ids: Vec<u16> = mapped.iter().flatten().map(|l| l.id).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            for id in ids {
+                let of = |k: usize| mapped[k].filter(|l| l.id == id);
+                let own: Vec<bool> = (0..m).map(|k| of(k).is_some() && !iced[k]).collect();
+                let count = own.iter().filter(|&&o| o).count();
+                if count < DATA_LAKE_MIN_NODES as usize
+                    || (0..m).any(|k| of(k).is_some() && taken(k))
+                {
+                    continue;
+                }
+                let surface = (0..m)
+                    .filter_map(of)
+                    .map(|l| l.surface_m)
+                    .fold(f32::NEG_INFINITY, f32::max);
+                let capacity: f64 = (0..m).filter(|&k| own[k]).map(|k| cap[k]).sum();
+                let o = (0..m)
+                    .filter(|&k| own[k])
+                    .min_by(|&a, &b| dist[a].cmp(&dist[b]).then(b.cmp(&a)))
+                    .expect("a footprint");
+                for k in (0..m).filter(|&k| own[k]) {
+                    perched_of[k] = Some(perched.len());
+                }
+                let mut l = make_lake(LakeKind::Data, f64::from(surface), 0.0, 0.0, &own);
+                l.exit = nodes[o];
+                perched.push((l, own, o, capacity));
+            }
+        }
         let overflow = |q_lake: f32, lake: &mut Option<(Lake, Vec<bool>)>| -> f32 {
             let capacity = through.expect("a lake passed through");
             let (l, _) = lake.as_mut().expect("a lake passed through");
@@ -1479,6 +1533,24 @@ impl Accumulation {
         for k in by_dist {
             let (from, to) = (nodes[k] as usize, nodes[target[k]] as usize);
             let in_lake = through.is_some() && lake.as_ref().is_some_and(|(_, f)| f[k]);
+            if let Some(p) = perched_of[k] {
+                let o = perched[p].2;
+                if k != o {
+                    let o = nodes[o] as usize;
+                    self.q[o] += self.q[from];
+                    self.area_km2[o] += self.area_km2[from];
+                    continue;
+                }
+                let (l, _, _, capacity) = &mut perched[p];
+                l.inflow_m3s = f64::from(self.q[from]);
+                l.outflow_m3s = (l.inflow_m3s - *capacity).max(0.0);
+                l.evaporation_m3s = l.inflow_m3s - l.outflow_m3s;
+                channel_evaporation += l.evaporation_m3s;
+                self.q[from] = l.outflow_m3s as f32;
+                self.q[to] += self.q[from];
+                self.area_km2[to] += self.area_km2[from];
+                continue;
+            }
             let pass = match outlet {
                 // The footprint gathers at the outlet (which every one of its nodes precedes).
                 Some(o) if in_lake && k != o => {
@@ -1589,6 +1661,41 @@ impl Accumulation {
         if let Some((lake, footprint)) = lake {
             let id = u16::try_from(lake_id).expect("at most 65,535 lakes per era");
             // Shore distance: 1 where a neighbour is not lake, then BFS inward.
+            let mut steps = vec![0u16; m];
+            let mut queue = VecDeque::new();
+            for k in (0..m).filter(|&k| footprint[k]) {
+                let shore = inside[k]
+                    .iter()
+                    .any(|&j| j == NOT_IN || (j < ABSENT && !footprint[j as usize]));
+                if shore {
+                    steps[k] = 1;
+                    queue.push_back(k);
+                }
+            }
+            while let Some(k) = queue.pop_front() {
+                for j in neighbours_in(k).into_iter().flatten() {
+                    if footprint[j] && steps[j] == 0 {
+                        steps[j] = steps[k].saturating_add(1);
+                        queue.push_back(j);
+                    }
+                }
+            }
+            for k in (0..m).filter(|&k| footprint[k]) {
+                self.lake_nodes.push(LakeNode {
+                    node: nodes[k],
+                    lake: id,
+                    shore_steps: steps[k],
+                });
+            }
+            self.lakes.push(lake);
+        }
+        // A perched lake its inflow cannot keep wet is a playa: its water evaporates there, and
+        // it makes no lake (Eyre's and Frome's salt pans).
+        for (lake, footprint, _, _) in perched
+            .into_iter()
+            .filter(|(l, _, _, c)| l.inflow_m3s >= DATA_LAKE_MIN_BALANCE * c)
+        {
+            let id = u16::try_from(self.lakes.len()).expect("at most 65,535 lakes per era");
             let mut steps = vec![0u16; m];
             let mut queue = VecDeque::new();
             for k in (0..m).filter(|&k| footprint[k]) {
@@ -3307,14 +3414,17 @@ mod tests {
                 .iter()
                 .all(|&v| 10.0 * (g.row_col(v).1 as f32) < VALLEY_SPILL - 60.0)
         );
-        // A past era: one lake per basin, the mapped lake with the most basin nodes, over its
-        // own nodes alone.
+        // A past era: the basin's lake is the mapped lake with the most basin nodes, over its own
+        // nodes alone; the other stands perched over its own (module docs, Perched lakes).
         let (_, past) = valley_at(0.01, false, &mapped);
-        assert_eq!(past.lakes.len(), 1, "{:?}", past.lakes);
+        assert_eq!(past.lakes.len(), 2, "{:?}", past.lakes);
         assert_eq!(past.lakes[0].level_m, VALLEY_SPILL - 60.0);
-        // Its own nodes alone, never the basin's exit (fix round 1).
+        assert_eq!(past.lakes[1].level_m, VALLEY_SPILL - 40.0);
+        // Their own nodes alone, never the basin's exit (fix round 1).
         let footprint: Vec<u32> = past.lake_nodes.iter().map(|n| n.node).collect();
-        assert_eq!(footprint, a);
+        let mut both = [a.clone(), b.clone()].concat();
+        both.sort_unstable();
+        assert_eq!(footprint, both);
         // The present day: each mapped lake over its own nodes, at its own surface.
         let (_, today) = valley_at(0.01, true, &mapped);
         assert_eq!(today.lakes.len(), 2, "{:?}", today.lakes);
@@ -3326,6 +3436,51 @@ mod tests {
         both.sort_unstable();
         assert_eq!(footprint, both);
         assert!(between.iter().all(|v| !footprint.contains(v)));
+    }
+
+    /// 2026-12-05 (the Sea of Galilee above the Dead Sea): in a past era, a closed basin keeps
+    /// a mapped lake upstream of its sinks as a lake of its own, which passes on what it does
+    /// not evaporate toward the basin's lake.
+    #[test]
+    fn a_closed_basin_keeps_its_perched_lake() {
+        let (g, elevation) = dammed_valley();
+        let (mapped, a, b) = two_lakes(&g);
+        // Arid enough to close the basin, wet enough for the upper lake to overflow.
+        let (r, acc) = valley_at(25.0, false, &mapped);
+        let lake_on = |nodes: &[u32]| acc.lakes.iter().find(|l| nodes.contains(&l.exit));
+        let upper = lake_on(&b).expect("the perched lake");
+        assert_eq!(
+            (upper.kind, upper.level_m),
+            (LakeKind::Data, VALLEY_SPILL - 40.0)
+        );
+        assert!(
+            (upper.evaporation_m3s - 25.0 * b.len() as f64).abs() < 1e-6,
+            "{upper:?}"
+        );
+        assert!(upper.outflow_m3s > 0.0, "{upper:?}");
+        let lower = acc
+            .lakes
+            .iter()
+            .find(|l| l.kind == LakeKind::Terminal)
+            .expect("the basin's lake");
+        assert!(lower.inflow_m3s >= upper.outflow_m3s, "{lower:?} {upper:?}");
+        assert!(lake_on(&a).is_none_or(|l| l.kind == LakeKind::Terminal));
+        // No river leaves the basin: everything evaporates.
+        let own: f64 = (0..g.len())
+            .filter(|&v| elevation[v as usize] >= 0.0)
+            .count() as f64;
+        let exit = r.basins[0].exit;
+        assert_eq!(receiver_of(&g, &r, exit), None);
+        let sea: f64 = (0..g.len())
+            .filter(|&v| !r.ocean[v as usize])
+            .filter(|&v| receiver_of(&g, &r, v).is_some_and(|j| r.ocean[j as usize]))
+            .map(|v| f64::from(acc.q[v as usize]))
+            .sum();
+        assert!(
+            (sea + acc.evaporated_m3s - own).abs() < 1e-3 * own,
+            "{sea} {}",
+            acc.evaporated_m3s
+        );
     }
 
     #[test]
