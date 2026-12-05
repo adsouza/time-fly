@@ -5124,15 +5124,23 @@ fn the_class_warp_is_bounded_and_planet_fixed() {
     );
 }
 
-/// The surveyed water's bed deepens away from the surveyed line and shoals back to the
-/// survey's shallow −0.25 m by the ramp's reach, without steps.
+/// The surveyed water's bed deepens away from the surveyed line without steps.
 #[test]
 fn the_survey_bed_ramps_without_steps() {
     use crate::geo::{geo_to_render, latlon_to_geo};
+    // The synthetic shelf off Bioko used to shoal back to 25 cm deep.
+    let offshore = geo_to_render(latlon_to_geo(3.77, 8.90));
+    assert!(crate::hydrology::coastmask::surveyed_water(offshore));
+    assert!(survey_bed_m(offshore) < -4.0);
     let mut last = f64::NAN;
     for i in 0..400 {
         let lat = 36.06 - f64::from(i) * 0.0001;
-        let bed = survey_bed_m(geo_to_render(latlon_to_geo(lat, -5.50)));
+        let dir = geo_to_render(latlon_to_geo(lat, -5.50));
+        if !crate::hydrology::coastmask::surveyed_water(dir) {
+            last = f64::NAN;
+            continue;
+        }
+        let bed = survey_bed_m(dir);
         assert!(
             (-SURVEY_RAMP_DEPTH_M - 1e-9..=-0.25).contains(&bed),
             "bed {bed} at {lat}"

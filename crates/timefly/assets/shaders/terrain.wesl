@@ -144,13 +144,13 @@ const RIPARIAN_TINT: f32 = 0.8;
 // beside a green one on the plain (Ganweriwala's Hakra, the owner's playtest of 2026-12-04).
 const RIPARIAN_DESERT_GONE: f32 = 0.4;
 
-// Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled by 0.75 to 1.25 per
+// Land use (M5 Task 9). Parcels are PARCEL_M (long by short side, m) scaled independently on each axis per
 // block, in blocks of PARCEL_BLOCK_M turned by a hashed angle, so fields meet at angles. The
 // blocks' edges wander by BLOCK_WARP_M over BLOCK_WARP_SCALE_M, as lanes do, and a track
 // TRACK_M wide runs along them. Rows run along a parcel every CROP_ROW_M. Linear colours: tilled
 // soil, young and ripe crops, pasture, the track. The layout is written twice: here and in
 // `timefly_core::landuse::parcels`, whose `farmed` keeps the trees off farmed parcels.
-const PARCEL_M = vec2<f32>(150.0, 55.0);
+const PARCEL_M = vec2<f32>(95.0, 56.0);
 const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
@@ -163,7 +163,7 @@ const WOOD_EDGE_SCALE_M: f32 = 30.0;
 const WOOD_MARGIN_COVER = vec2<f32>(0.1, 0.4);
 // The share of a nominal parcel within the margin's mean depth (plus its fade) of an edge
 // (`parcels::wood_margin_share` at a farmed share of 1).
-const WOOD_MARGIN_NEAR_EDGE: f32 = 0.5825;
+const WOOD_MARGIN_NEAR_EDGE: f32 = 0.5064;
 const CROP_ROW_M: f32 = 4.0;
 const TILLED_SOIL: vec3<f32> = vec3<f32>(0.21, 0.14, 0.085);
 const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
@@ -529,6 +529,13 @@ fn unit_hash(cell: vec2<i32>, seed: u32) -> f32 {
     return f32(hash3(vec3<i32>(cell, 0), seed) >> 8u) / 16777216.0;
 }
 
+// parcels::parcel_hash. Arithmetic shift rounds negative coordinates down too.
+fn parcel_hash(keyed: vec2<i32>) -> f32 {
+    let h = unit_hash(keyed, 0x51a7e7u);
+    let group = keyed >> vec2<u32>(1u);
+    return select(unit_hash(group, 0x51a7e8u), h / 0.375, h < 0.375);
+}
+
 struct Fields {
     // The farmed colour, and how much of the ground it covers (0 where the parcel is left).
     colour: vec3<f32>,
@@ -572,9 +579,12 @@ fn fields_at(
     let angle = unit_hash(block, 0x51a7e3u) * PI;
     let axis = vec2<f32>(cos(angle), sin(angle));
     let q = vec2<f32>(dot(xz, axis), dot(xz, vec2<f32>(-axis.y, axis.x)));
-    let size = PARCEL_M * (0.75 + 0.5 * unit_hash(block, 0x51a7e5u));
+    let size = PARCEL_M * vec2<f32>(
+        0.6 + 0.8 * unit_hash(block, 0x51a7e5u),
+        0.7 + 0.6 * unit_hash(block, 0x51a7e6u),
+    );
     let parcel = vec2<i32>(floor(q / size));
-    let h = unit_hash(parcel + block * 4096, 0x51a7e7u);
+    let h = parcel_hash(parcel + block * 4096);
     let kind = unit_hash(parcel + block * 4096, 0x51a7e9u);
     // The crop: tilled soil, young or ripe, by the parcel's own hash.
     let crop_colour = select(
@@ -633,7 +643,7 @@ fn fields_at(
     if lo.y < across_d { across = parcel - vec2<i32>(0, 1); across_d = lo.y; }
     if hi.y < across_d { across = parcel + vec2<i32>(0, 1); }
     let across_farmed = select(
-        0.0, 1.0, unit_hash(across + block * 4096, 0x51a7e7u) < crop + pasture,
+        0.0, 1.0, parcel_hash(across + block * 4096) < crop + pasture,
     );
     let wild = 1.0 - is_crop - is_pasture;
     let ragged = WOOD_EDGE_M * (1.0 + brush(xz, WOOD_EDGE_SCALE_M, 0x51a7ebu));
@@ -1080,10 +1090,12 @@ fn paint(
     if lu.x + lu.y > 0.002 && height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
         sea_margin = field_sea_margin(params, xz);
     }
+    // Give the canopy back where the slope excludes cultivation, just as on beaches.
+    let field_margin = sea_margin * (1.0 - smoothstep(0.075, 0.16, slope));
     // A settlement's clearing carries neither forest nor fields: its own open ground.
     let settled = settlement_clearing(xz);
     let cover =
-        surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, sea_margin) * (1.0 - settled);
+        surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, field_margin) * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
@@ -1107,12 +1119,16 @@ fn paint(
 
     // As clusters shrink away, maintain the visible pattern of dense forest on
     // the ground. The cover gates this layer so open country keeps its palette.
-    let stands = look.plants.z * smoothstep(0.60, 0.82, cover) * canopy
+    let stands = look.plants.z * smoothstep(0.32, 0.72, cover) * canopy
         * smoothstep(600.0, 2200.0, camera_distance);
     if stands > 0.0 {
-        c *= 1.0 + stands * (0.46 * stand_noise(xz, 58.0, footprint, 619u)
-            + 0.27 * stand_noise(xz, 215.0, footprint, 631u));
+        c *= 1.0 + stands * (0.62 * stand_noise(xz, 34.0, footprint, 619u)
+            + 0.36 * stand_noise(xz, 135.0, footprint, 631u));
     }
+
+    // Keep crown-scale contrast as the last tree meshes fade. The simplified tier
+    // drops both fine brush octaves, so carry the pattern through to the fields too.
+    let grain = stand_noise(xz, 13.0, footprint, 641u);
 
     // Sand along non-Barren shores, just above the sea. The shore flag marks texels near sea
     // level in a coast's coarse cells, where the sea may stand (the generator's own sea test),
@@ -1175,17 +1191,17 @@ fn paint(
     }
 
     // Fields and pasture (M5 Task 9) on open, gentle ground: not under the canopy that is
-    // left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6, nor at the
+    // left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 7, nor at the
     // sea's edge.
-    let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea)
-        * (1.0 - smoothstep(0.12, 0.2, slope));
+    let farmable = (1.0 - canopy) * (1.0 - beach) * (1.0 - mats) * (1.0 - dune_sea);
     var field_weight = 0.0;
     var field_tilled = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
-        field_weight = farm.weight * farmable * sea_margin * (1.0 - settled);
+        field_weight = farm.weight * farmable * field_margin * (1.0 - settled);
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);
     }
+    c *= 1.0 + grain * (0.16 * reduction + 0.78 * stands + 0.22 * field_weight);
     // The clearing is the village's own ground: grass, as pasture is, where the land grows
     // wood, and its bare ground in dry country; never field or forest.
     if settled > 0.0 {
@@ -1326,9 +1342,9 @@ fn natural_surface(
 // about 0.55 with the ambient) pulled toward three soft bands: shade, half-light and full light.
 // Level ground sits inside the middle band, so slopes turned to or from the sun step out of it.
 //
-// `floor_level` is the shade band's level (0.16 for everything but snow) and `lift` the height
+// `floor_level` is the shade band's level (0.27 for everything but snow) and `lift` the height
 // of the first step; the half-light band stays at 0.58 and full light at 1.0 (floor + lift = 0.58),
-// so only the shade is lifted. For snow = 0 this is the original ramp.
+// so only the shade is lifted.
 fn ramp(l: f32, floor_level: f32, lift: f32) -> f32 {
     let banded = floor_level + lift * smoothstep(0.22, 0.38, l) + 0.42 * smoothstep(0.70, 0.86, l);
     let bands = banded + max(l - 1.0, 0.0);
@@ -1340,8 +1356,8 @@ fn ramp(l: f32, floor_level: f32, lift: f32) -> f32 {
 // look.relief.w of the shadow hue.
 fn paint_light(lit: vec3<f32>, albedo: vec3<f32>, snow: f32) -> vec3<f32> {
     let l = dot(lit, LUMA) / max(dot(albedo, LUMA), 1e-4) / max(look.light.x, 1e-6);
-    let lift = mix(0.42, 0.58 - look.relief.z, snow);
-    let ramp_level = ramp(l, mix(0.16, look.relief.z, snow), lift);
+    let lift = mix(0.31, 0.58 - look.relief.z, snow);
+    let ramp_level = ramp(l, mix(0.27, look.relief.z, snow), lift);
     // In deep shade `lit` is nearly all blue sky ambient, and scaling it up to the ramp's floor
     // would amplify that blue (vivid blotches on shaded cliffs). Below l = 0.15 the colour comes
     // from the albedo in full-sun light instead, at the same luminance; at and above 0.15 it is

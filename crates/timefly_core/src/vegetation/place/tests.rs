@@ -937,7 +937,7 @@ fn american_desert_palms_need_water() {
     );
 }
 
-/// The plants of `class` in four tiles of a broadleaf forest whose every texel holds `landuse`.
+/// The plants of `class` in a 4 × 4 patch of broadleaf forest whose every texel holds `landuse`.
 fn forest_plants(landuse: [u8; 4], class: SizeClass) -> Vec<Plant> {
     let mut g = grid_with(
         dir(48.0, 10.0),
@@ -952,13 +952,20 @@ fn forest_plants(landuse: [u8; 4], class: SizeClass) -> Vec<Plant> {
     }
     let f = field_of(&g);
     let step = class_tile_m(class);
-    (0..4)
-        .flat_map(|k| place_tile(&f, class, tile(step * f64::from(k), 0.0, class)))
+    // Sample both axes so a single row of grouped holdings cannot dominate.
+    (0..16)
+        .flat_map(|k| {
+            place_tile(
+                &f,
+                class,
+                tile(step * f64::from(k % 4), step * f64::from(k / 4), class),
+            )
+        })
         .collect()
 }
 
 /// M5 Task 9: the same cells with 80% of the land cleared keep about a fifth of their trees and
-/// shrubs (loosely: whole parcels go, so four tiles see only a few dozen of them); ground plants
+/// shrubs (loosely: whole parcels go, so nearby plants share a decision); ground plants
 /// are left to the paint (R17).
 #[test]
 fn cleared_land_has_fewer_trees() {
@@ -1056,7 +1063,7 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
     for i in 0..400 {
         let x = f64::from(i) * 2.5 - 200.0;
         for z in [-3_000.0, 0.0, 1_777.7] {
-            let k = clearing_factor(SizeClass::Tree, &g, x, z);
+            let k = clearing_factor(SizeClass::Tree, &g, x, z, 0.01);
             if x > 0.0 && field_sea_margin(&g, x, z, share) < 0.5 {
                 assert!(
                     (k - (1.0 - 160.0 / 254.0)).abs() < 1e-3,
@@ -1064,6 +1071,8 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
                 );
                 kept += 1;
             } else if x > 500.0 && k == 0.0 {
+                let steep = clearing_factor(SizeClass::Tree, &g, x, z, 0.2);
+                assert!((steep - (1.0 - 160.0 / 254.0)).abs() < 1e-3);
                 cleared += 1;
             }
         }

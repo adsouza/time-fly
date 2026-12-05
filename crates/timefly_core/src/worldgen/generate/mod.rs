@@ -115,28 +115,21 @@ const SNOW_RAMP_M: f64 = 150.0;
 const SURVEY_RAMP: f64 = 0.05;
 /// How far (m) from such a line the land's ramp reaches.
 const SURVEY_RAMP_M: f64 = 600.0;
-/// The deepest (m) the water side's ramp goes before it shoals back to the survey's shallow
-/// bed between [`SURVEY_SHOAL_M`] and [`SURVEY_RAMP_M`] from the line.
-const SURVEY_RAMP_DEPTH_M: f64 = 3.0;
-const SURVEY_SHOAL_M: f64 = 400.0;
+/// Keep the synthetic bed below the four-metre surf band beyond the beach.
+const SURVEY_RAMP_DEPTH_M: f64 = 5.0;
 /// Surveyed water over ground from [`SURVEYED_CHANNEL_GROUND_M`] up to this height (m) lowers it
 /// part of the way, all of it at the bottom of the band and none at the top.
 ///
 /// [`SURVEYED_CHANNEL_GROUND_M`]: crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
-const SURVEY_HILL_M: f64 = 35.0;
+const SURVEY_HILL_M: f64 = 70.0;
 
-/// The bed (m) of surveyed water the DEM reads as ground: −0.25 m, a shallow bed where only the
-/// mapped water covers the sampled ground, and within [`SURVEY_RAMP_M`] of the surveyed line
-/// deeper away from it, as the land beside it rises ([`Sampler::survey_ramp_m`]), so the drawn
-/// shore follows the line rather than the texels.
+/// Continue the beach slope underwater. Returning to a shallow shelf offshore
+/// made the foam shader draw a second shoreline across open water.
 fn survey_bed_m(dir: RenderDir) -> f64 {
-    let Some(coast) = crate::hydrology::coastmask::surveyed_coast(dir, SURVEY_RAMP_M) else {
-        return -0.25;
-    };
-    let away = (-coast.margin_m).max(0.0);
-    let ramp = (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25);
-    let shoal = smoothstep(SURVEY_SHOAL_M, SURVEY_RAMP_M, away);
-    ramp + (-0.25 - ramp) * shoal
+    let reach = SURVEY_RAMP_DEPTH_M / SURVEY_RAMP;
+    let away = crate::hydrology::coastmask::surveyed_coast(dir, reach)
+        .map_or(reach, |coast| -coast.margin_m);
+    (-SURVEY_RAMP * away).clamp(-SURVEY_RAMP_DEPTH_M, -0.25)
 }
 /// The least height of surveyed land that the one-arcminute DEM reads as sea floor (the
 /// coastline clamp's 1 m).
@@ -1421,8 +1414,8 @@ impl<F: CoarseField> Sampler<'_, F> {
             let correction = coastmask::water(q, below, || {
                 self.field.coast_shift_m(q, self.sea_level_anomaly_m)
             });
-            let surveyed = correction == Some(true)
-                || (correction.is_none() && below && h0 < coastmask::SURVEYED_CHANNEL_GROUND_M);
+            let surveyed =
+                (correction == Some(true) || below) && h0 < coastmask::SURVEYED_CHANNEL_GROUND_M;
             surveyed && water::ocean_near(hydro, q)
         };
         let p = dir.0.normalize();
@@ -1496,17 +1489,13 @@ impl<F: CoarseField> Sampler<'_, F> {
             };
             carved.h = if h.is_finite() { h } else { -1.0 };
             carved.hit = hit;
-            // Surveyed water the sea covers, whether the survey overrode the DEM's sign or
-            // agreed with a corner below the sea: the texel's own height can still stand above
-            // the sea (a channel a cell wide, averaged with its banks), which drew the Hudson
-            // beside Manhattan as broken pools. Where the survey agrees, only ground a channel
-            // can read: a corner below the sea half a source cell away does not sink a hill.
-            let surveyed_sea = carved.sea
-                && hydro.data_lakes
-                && (correction == Some(true)
-                    || (correction.is_none()
-                        && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M
-                        && crate::hydrology::coastmask::surveyed_water(dir)));
+            // Apply the same height limit on both sides of a DEM corner sign change.
+            // Otherwise all-positive cells are flooded even on hills while neighbouring
+            // mixed cells stay dry, cutting a rectangular channel behind the coast.
+            let surveyed_water =
+                carved.sea && hydro.data_lakes && crate::hydrology::coastmask::surveyed_water(dir);
+            let surveyed_sea =
+                surveyed_water && h0 < crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
             if surveyed_sea {
                 // A wide river may also be a hole in the land polygon. Keep its
                 // carved channel through the estuary; lay down a shallow bed
@@ -1526,13 +1515,10 @@ impl<F: CoarseField> Sampler<'_, F> {
                     ground = ground.min(survey_bed_m(dir));
                     carved.h = carved.h.min(ground);
                 }
-            } else if carved.sea
-                && hydro.data_lakes
-                && correction.is_none()
+            } else if surveyed_water
                 && carved.lake.is_none()
                 && !hit.is_some_and(|r| r.fade > 0.0)
                 && h0 < SURVEY_HILL_M
-                && crate::hydrology::coastmask::surveyed_water(dir)
             {
                 // Surveyed water over ground just above what it floods: lowered part of the way,
                 // so the flooding fades out over a band of heights rather than stepping at one.
@@ -1542,7 +1528,11 @@ impl<F: CoarseField> Sampler<'_, F> {
                     h0,
                 );
                 let lowered = ground.min(survey_bed_m(dir));
-                ground = lowered + (ground - lowered) * keep;
+                // Start with the DEM's own gradient. Blending directly from a flat
+                // bed to the full hill over 10 m amplified slopes into cliffs.
+                let rise = h0 - crate::hydrology::coastmask::SURVEYED_CHANNEL_GROUND_M;
+                let beach = (lowered + rise).min(ground);
+                ground = beach + (ground - beach) * keep;
                 carved.h = carved.h.min(ground);
             } else if correction == Some(false)
                 && carved.lake.is_none()

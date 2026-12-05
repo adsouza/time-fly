@@ -36,7 +36,7 @@ use timefly_core::settlement::SettlementField;
 const TILE_M: f64 = 768.0;
 pub(super) fn range_m(tier: PlantTier) -> f32 {
     match tier {
-        PlantTier::Native => 4_000.0,
+        PlantTier::Native => 5_000.0,
         PlantTier::Web => 2_400.0,
     }
 }

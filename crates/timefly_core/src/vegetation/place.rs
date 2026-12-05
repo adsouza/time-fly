@@ -389,7 +389,7 @@ pub(crate) fn decide_cell(
         riparian,
         biome,
     );
-    d.p = expected * f64::from(factor) * clearing_factor(class, grid, x, z);
+    d.p = expected * f64::from(factor) * clearing_factor(class, grid, x, z, slope);
     if d.keep >= d.p {
         return d;
     }
@@ -467,7 +467,13 @@ pub(crate) fn decide_cell(
 /// themselves. The shares are read bilinearly and
 /// blended between the fields as the paint reads them, unknown texels counting as nothing
 /// cleared.
-pub(crate) fn clearing_factor(class: SizeClass, grid: &RegionGrid, x: f64, z: f64) -> f64 {
+pub(crate) fn clearing_factor(
+    class: SizeClass,
+    grid: &RegionGrid,
+    x: f64,
+    z: f64,
+    slope: f32,
+) -> f64 {
     match class {
         SizeClass::Tree | SizeClass::Shrub => {
             let share = |c: usize| {
@@ -481,7 +487,8 @@ pub(crate) fn clearing_factor(class: SizeClass, grid: &RegionGrid, x: f64, z: f6
             let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
             // At the sea's edge the paint lays no field and gives the canopy back
             // (`parcels::sea_margin`): the trees take it back too.
-            if field_sea_margin(grid, x, z, crop + pasture) < 0.5 {
+            // Midpoint of the terrain shader’s slope fade (0.075 to 0.16).
+            if slope >= 0.1175 || field_sea_margin(grid, x, z, crop + pasture) < 0.5 {
                 return f64::from(1.0 - clearing);
             }
             let farmed = (crop + pasture).min(1.0);

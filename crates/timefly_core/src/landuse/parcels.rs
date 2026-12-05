@@ -5,7 +5,7 @@
 //!   bent by low gradient noise ([`BLOCK_WARP_M`] over [`BLOCK_WARP_SCALE_M`]) so they wander as
 //!   lanes do rather than running dead straight across the region.
 //! - **Parcels.** Each block turns its own way and cuts strips about [`PARCEL_M`] long and wide,
-//!   scaled 0.75 to 1.25 by the block's hash.
+//!   scaled independently along each axis by the block’s hashes.
 //! - **Which are farmed.** A parcel's own hash `h` in [0, 1): crop below the cropland share,
 //!   pasture below cropland plus pasture, left wild above.
 //!
@@ -24,7 +24,7 @@
 use crate::worldgen::noise::{gradient_noise3, hash3};
 
 /// A parcel's nominal length and width (m).
-pub const PARCEL_M: [f32; 2] = [150.0, 55.0];
+pub const PARCEL_M: [f32; 2] = [95.0, 56.0];
 /// A block of parcels sharing one orientation (m).
 pub const PARCEL_BLOCK_M: f32 = 700.0;
 /// How far the block edges wander (m).
@@ -52,7 +52,9 @@ pub const WOOD_EDGE_SCALE_M: f32 = 30.0;
 /// The hash seeds, as the shader has them.
 pub const SEED_WARP: [u32; 2] = [0x51a7e1, 0x51a7e2];
 pub const SEED_ANGLE: u32 = 0x51a7e3;
+pub const SEED_WIDTH: u32 = 0x51a7e6;
 pub const SEED_SIZE: u32 = 0x51a7e5;
+pub const SEED_GROUP: u32 = 0x51a7e8;
 pub const SEED_FARMED: u32 = 0x51a7e7;
 pub const SEED_WOOD_EDGE: u32 = 0x51a7eb;
 
@@ -110,8 +112,10 @@ fn parcel_frame(xz: [f32; 2]) -> (Parcel, [f32; 2], [f32; 2]) {
         xz[0] * axis[0] + xz[1] * axis[1],
         xz[0] * -axis[1] + xz[1] * axis[0],
     ];
-    let scale = 0.75 + 0.5 * unit_hash(block, SEED_SIZE);
-    let size = [PARCEL_M[0] * scale, PARCEL_M[1] * scale];
+    let size = [
+        PARCEL_M[0] * (0.6 + 0.8 * unit_hash(block, SEED_SIZE)),
+        PARCEL_M[1] * (0.7 + 0.6 * unit_hash(block, SEED_WIDTH)),
+    ];
     let cell = [
         (q[0] / size[0]).floor() as i32,
         (q[1] / size[1]).floor() as i32,
@@ -130,7 +134,14 @@ fn parcel_hash(block: [i32; 2], cell: [i32; 2]) -> f32 {
         cell[0].wrapping_add(block[0].wrapping_mul(4096)),
         cell[1].wrapping_add(block[1].wrapping_mul(4096)),
     ];
-    unit_hash(keyed, SEED_FARMED)
+    // Neighbours often share a holding. Split a uniform draw into independent
+    // and grouped parcels, rescaling the independent part to retain area shares.
+    let h = unit_hash(keyed, SEED_FARMED);
+    if h < 0.375 {
+        h / 0.375
+    } else {
+        unit_hash(keyed.map(|v| v.div_euclid(2)), SEED_GROUP)
+    }
 }
 
 /// About how much of the wild parcels' ground lies in a wood's grassy margin where the farmed
@@ -142,7 +153,10 @@ pub fn wood_margin_share(share: f32) -> f32 {
     let d = 2.0 * (WOOD_EDGE_M + 1.5);
     let [l, w] = PARCEL_M;
     let near_edge = 1.0 - ((l - d) * (w - d)) / (l * w);
-    near_edge * share.clamp(0.0, 1.0)
+    // Half the edges stay within a 2x2 holding. If both parcels take its
+    // shared draw, a wild parcel cannot have a farm across that edge.
+    let independent = 1.0 - 0.5 * 0.625 * 0.625;
+    near_edge * independent * share.clamp(0.0, 1.0)
 }
 
 /// Whether region-local `xz` (m) lies in a wood's grassy margin: in a wild parcel, within the
@@ -287,8 +301,9 @@ mod tests {
             (SEED_WARP[1], "BLOCK_WARP_SCALE_M"),
             (SEED_ANGLE, "unit_hash(block"),
             (SEED_SIZE, "unit_hash(block"),
-            (SEED_FARMED, "unit_hash(parcel + block * 4096"),
-            (SEED_FARMED, "unit_hash(across + block * 4096"),
+            (SEED_WIDTH, "unit_hash(block"),
+            (SEED_FARMED, "unit_hash(keyed"),
+            (SEED_GROUP, "unit_hash(group"),
             (SEED_WOOD_EDGE, "WOOD_EDGE_SCALE_M"),
         ] {
             has(format!("{what}, {seed:#x}u)"));
