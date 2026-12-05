@@ -67,6 +67,10 @@ pub const URBAN_MARGIN_M: f64 = 10.0;
 /// buildings: no trees stand between the houses or right behind them (a camp, a village and a
 /// town alike), and the woods begin a few metres out.
 pub const CLEARING_MARGIN_M: f64 = 8.0;
+/// Trees stand this far (m) beyond a site's clearing, so their crowns (a broadleaf's reaches
+/// about half its height round its trunk) stay off its houses: the distant crowns of the bug
+/// shot of 2026-12-05 stood just outside a ring village's clearing and leaned over its houses.
+pub const CROWN_CLEARANCE_M: f64 = 10.0;
 
 /// Lattice sites keep this far (m) apart beyond their layouts' radii
 /// ([`layout_radius_m`](crate::settlement::sites::layout_radius_m)).

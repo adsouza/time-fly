@@ -640,8 +640,9 @@ fn boulders_keep_off_towns() {
     );
 }
 
-/// Trees keep off a village's clearing, between its houses and a few metres beyond, and
-/// stand as before outside it; shrubs and ground cover still grow between the houses.
+/// Trees keep off a village's clearing, between its houses and a few metres beyond, and their
+/// crowns' clearance round it, and stand as before outside that; shrubs and ground cover still
+/// grow between the houses.
 #[test]
 fn trees_keep_off_clearings() {
     let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
@@ -673,7 +674,7 @@ fn trees_keep_off_clearings() {
                 let expected: Vec<_> = a
                     .iter()
                     .filter(open)
-                    .filter(|p| !felled || !field.cleared(p.local_m.x, p.local_m.z))
+                    .filter(|p| !felled || !field.in_crown_reach(p.local_m.x, p.local_m.z))
                     .copied()
                     .collect();
                 assert_eq!(b, expected, "{class:?} {t:?}");
@@ -691,6 +692,49 @@ fn trees_keep_off_clearings() {
             "{class:?}: {cleared_kept} in the clearing"
         );
     }
+}
+
+/// The distant crowns keep off a village's clearing as the near trees do (the bug shot of
+/// 2026-12-05: crowns stood among a Fenland ring village's houses), and stand as before
+/// outside it.
+#[test]
+fn distant_crowns_keep_off_clearings() {
+    use crate::vegetation::lattice::TileRect;
+    use crate::vegetation::place::TilePlacer;
+    let g = grid_at(centre(), BiomeClass::TemperateBroadleaf, 0, rolling);
+    let basis = g.spec.frame().basis();
+    let mut village = a_site(Tier::Village, 3, 60, false);
+    village.centre = g.spec.frame().local_to_dir(100.0, 100.0);
+    let field = SettlementField::new(&basis, &[(village, layout(&village))]);
+    let plain = PlantField::new(&g, LodSettings::region());
+    let with = PlantField {
+        settlements: Some(&field),
+        ..plain
+    };
+    let crowns = |f: &PlantField, tile: TileRect| {
+        let mut placer = TilePlacer::canopy(f, tile);
+        while !placer.step(f, 64) {}
+        placer.finish()
+    };
+    let (mut kept, mut felled) = (0, 0);
+    for k in 0..4 {
+        for j in 0..4 {
+            let tile = TileRect {
+                min_m: [-300.0 + 192.0 * f64::from(k), -300.0 + 192.0 * f64::from(j)],
+                size_m: 192.0,
+            };
+            let (a, b) = (crowns(&plain, tile), crowns(&with, tile));
+            let open = |p: &&Plant| {
+                !field.reserved(p.local_m.x, p.local_m.z)
+                    && !field.in_crown_reach(p.local_m.x, p.local_m.z)
+            };
+            let expected: Vec<_> = a.iter().filter(open).copied().collect();
+            assert_eq!(b, expected, "{tile:?}");
+            kept += b.len();
+            felled += a.len() - b.len();
+        }
+    }
+    assert!(kept > 0 && felled > 0, "kept {kept}, felled {felled}");
 }
 
 /// Overlapping regions decide the same sites, apart from cells whose keep value lies at the

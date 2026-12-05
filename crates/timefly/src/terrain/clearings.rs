@@ -1,0 +1,340 @@
+//! Settlement clearings in the terrain's paint: the ground a site takes (its buildings' bounds
+//! and [`CLEARING_MARGIN_M`] round them, the clearing trees keep off,
+//! [`timefly_core::settlement::SettlementField::cleared`]) carries no field parcel and no
+//! painted canopy, so a village stands on its own open ground, not on a ploughed strip or the
+//! forest floor (Tony's bug shot of 2026-12-05, two Fenland villages at 100 years ago).
+//!
+//! The clearings ride in the patch buffer (binding 100) after its [`MAX_TERRAIN_PATCHES`]
+//! patch slots, so the material needs no binding of its own (WebGPU's per-stage storage-buffer
+//! limit). The section is [`CLEARING_SLOTS`] slots of the patch stride, all of them read by
+//! `settlement_clearing` in `terrain.wesl`:
+//!
+//! | slots | content |
+//! |---|---|
+//! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
+//! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
+//! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, 0, 0]` as `f32` bits, `morph = [centre x, centre z, half x, half z]` |
+//!
+//! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
+//! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
+//! the paint reads at most a bucket's few rects a pixel, and none outside the window.
+//!
+//! [`CLEARING_MARGIN_M`]: timefly_core::settlement::params::CLEARING_MARGIN_M
+//! [`MAX_TERRAIN_PATCHES`]: super::MAX_TERRAIN_PATCHES
+
+use bevy::prelude::*;
+use timefly_core::settlement::layout::OrientedRect;
+
+use super::material::PatchInstance;
+
+/// The most clearings the paint knows at once (the nearest the window's centre are kept).
+pub const MAX_CLEARINGS: usize = 512;
+/// Buckets along each side of the window.
+pub const CLEARING_BUCKETS: usize = 16;
+/// A bucket's side (m).
+pub const CLEARING_BUCKET_M: f32 = 2_000.0;
+/// The most bucket references (a rect is referenced by every bucket it may reach).
+pub const MAX_CLEARING_REFS: usize = 2_048;
+/// Slots holding the bucket table.
+pub const CLEARING_BUCKET_SLOTS: usize = CLEARING_BUCKETS * CLEARING_BUCKETS / 4;
+/// Slots holding the references.
+pub const CLEARING_REF_SLOTS: usize = MAX_CLEARING_REFS / 4;
+/// The section's slots: the header, the buckets, the references and the rects.
+pub const CLEARING_SLOTS: usize = 1 + CLEARING_BUCKET_SLOTS + CLEARING_REF_SLOTS + MAX_CLEARINGS;
+/// The paint's soft edge reaches this far (m) outside a rect (the noise wobble included), so a
+/// bucket references every rect within it.
+pub const CLEARING_EDGE_M: f32 = 6.0;
+/// The paint clears fully this far (m) inside a rect, fading to nothing at its edge (the
+/// shader's `CLEARING_FADE_M`; the edge wobbles by its `CLEARING_WOBBLE_M` about it).
+pub const CLEARING_FADE_M: f32 = 4.0;
+/// The edge's wobble (m; the shader's `CLEARING_WOBBLE_M`).
+pub const CLEARING_WOBBLE_M: f32 = 2.5;
+
+/// The settlements' clearings the terrain paints, region-local, and a version bumped whenever
+/// they change (the terrain rewrites the buffer's section then).
+#[derive(Resource, Debug, Default, Clone, PartialEq)]
+pub struct TerrainClearings {
+    pub rects: Vec<OrientedRect>,
+    /// The window's centre (region-local x, z; m).
+    pub centre_m: [f64; 2],
+    pub version: u64,
+}
+
+impl TerrainClearings {
+    /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
+    pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
+        if rects == self.rects && centre_m == self.centre_m {
+            return;
+        }
+        self.rects = rects;
+        self.centre_m = centre_m;
+        self.version += 1;
+    }
+}
+
+/// The window's minimum corner for a centre: snapped to whole buckets, so a small move of the
+/// centre keeps the same buckets.
+pub fn clearing_window_min(centre_m: [f64; 2]) -> [f32; 2] {
+    let side = f64::from(CLEARING_BUCKET_M);
+    let half = CLEARING_BUCKETS as f64 / 2.0;
+    centre_m.map(|c| (((c / side).round() - half) * side) as f32)
+}
+
+/// The buffer section for `rects` in the window round `centre_m` (module docs): always
+/// [`CLEARING_SLOTS`] slots. The rects nearest the centre are kept when there are more than
+/// [`MAX_CLEARINGS`] or their references overflow [`MAX_CLEARING_REFS`]; rects wholly outside
+/// the window are left out. Without a clearing the section is all zeros.
+pub fn clearing_slots(rects: &[OrientedRect], centre_m: [f64; 2]) -> Vec<PatchInstance> {
+    let mut slots = vec![PatchInstance::default(); CLEARING_SLOTS];
+    let min = clearing_window_min(centre_m);
+    let n = CLEARING_BUCKETS as i64;
+    let side = CLEARING_BUCKET_M;
+    // Each rect's buckets: its bounding square, widened by the edge, clipped to the window.
+    let reach = |r: &OrientedRect| -> Option<[i64; 4]> {
+        let radius = r.half[0].hypot(r.half[1]) as f32 + CLEARING_EDGE_M;
+        let lo = [0, 1].map(|a| ((r.centre[a] as f32 - radius - min[a]) / side).floor() as i64);
+        let hi = [0, 1].map(|a| ((r.centre[a] as f32 + radius - min[a]) / side).floor() as i64);
+        if hi[0] < 0 || hi[1] < 0 || lo[0] >= n || lo[1] >= n {
+            return None;
+        }
+        Some([
+            lo[0].max(0),
+            lo[1].max(0),
+            hi[0].min(n - 1),
+            hi[1].min(n - 1),
+        ])
+    };
+    let mut order: Vec<(f64, usize, [i64; 4])> = rects
+        .iter()
+        .enumerate()
+        .filter_map(|(i, r)| {
+            let d = (r.centre[0] - centre_m[0]).hypot(r.centre[1] - centre_m[1]);
+            reach(r).map(|b| (d, i, b))
+        })
+        .collect();
+    order.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    // Which rects each bucket references, nearest first, within the limits.
+    let mut buckets: Vec<Vec<u32>> = vec![Vec::new(); CLEARING_BUCKETS * CLEARING_BUCKETS];
+    let (mut kept, mut refs) = (Vec::new(), 0usize);
+    for (_, i, [x0, z0, x1, z1]) in order {
+        let cost = ((x1 - x0 + 1) * (z1 - z0 + 1)) as usize;
+        if kept.len() == MAX_CLEARINGS || refs + cost > MAX_CLEARING_REFS {
+            break;
+        }
+        let k = kept.len() as u32;
+        kept.push(i);
+        refs += cost;
+        for z in z0..=z1 {
+            for x in x0..=x1 {
+                buckets[(z * n + x) as usize].push(k);
+            }
+        }
+    }
+    // No clearings: the section stays zeros (the shader reads no rect count).
+    if kept.is_empty() {
+        return slots;
+    }
+    slots[0] = PatchInstance {
+        cells: [kept.len() as u32, refs as u32, 0, 0],
+        morph: [min[0], min[1], side, CLEARING_BUCKETS as f32],
+    };
+    let (bucket0, ref0) = (1, 1 + CLEARING_BUCKET_SLOTS);
+    let rect0 = ref0 + CLEARING_REF_SLOTS;
+    let mut next = 0usize;
+    for (b, list) in buckets.iter().enumerate() {
+        slots[bucket0 + b / 4].cells[b % 4] = ((next as u32) << 16) | list.len() as u32;
+        for &k in list {
+            slots[ref0 + next / 4].cells[next % 4] = k;
+            next += 1;
+        }
+    }
+    for (k, &i) in kept.iter().enumerate() {
+        let r = &rects[i];
+        let (s, c) = r.yaw.sin_cos();
+        slots[rect0 + k] = PatchInstance {
+            cells: [(c as f32).to_bits(), (s as f32).to_bits(), 0, 0],
+            morph: [
+                r.centre[0] as f32,
+                r.centre[1] as f32,
+                r.half[0] as f32,
+                r.half[1] as f32,
+            ],
+        };
+    }
+    slots
+}
+
+/// How much `(x, z)` is cleared, as the shader reads `slots` without its noise wobble: 1 inside
+/// a rect, fading to 0 over the [`CLEARING_EDGE_M`]'s inner part, and 0 beyond (the tests'
+/// mirror of `settlement_clearing`).
+#[cfg(test)]
+pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
+    let head = slots[0];
+    if head.cells[0] == 0 {
+        return 0.0;
+    }
+    let n = head.morph[3] as i64;
+    let bx = ((x - head.morph[0]) / head.morph[2]).floor() as i64;
+    let bz = ((z - head.morph[1]) / head.morph[2]).floor() as i64;
+    if bx < 0 || bz < 0 || bx >= n || bz >= n {
+        return 0.0;
+    }
+    let b = (bz * n + bx) as usize;
+    let packed = slots[1 + b / 4].cells[b % 4];
+    let (start, count) = ((packed >> 16) as usize, (packed & 0xffff) as usize);
+    let ref0 = 1 + CLEARING_BUCKET_SLOTS;
+    let rect0 = ref0 + CLEARING_REF_SLOTS;
+    let mut cleared = 0.0f32;
+    for r in start..start + count {
+        let k = slots[ref0 + r / 4].cells[r % 4] as usize;
+        let rect = slots[rect0 + k];
+        let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
+        let (dx, dz) = (x - rect.morph[0], z - rect.morph[1]);
+        let (u, v) = (dx * c - dz * s, dx * s + dz * c);
+        let out = (u.abs() - rect.morph[2]).max(v.abs() - rect.morph[3]);
+        cleared = cleared.max(clearing_fade(out));
+    }
+    cleared
+}
+
+/// The paint's fade by the signed distance outside a rect (m): 1 a few metres in, 0 at the edge
+/// (`terrain.wesl`'s `clearing_fade`).
+#[cfg(test)]
+fn clearing_fade(out_m: f32) -> f32 {
+    let t = ((out_m + CLEARING_FADE_M) / CLEARING_FADE_M).clamp(0.0, 1.0);
+    1.0 - t * t * (3.0 - 2.0 * t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rect(x: f64, z: f64, hx: f64, hz: f64, yaw: f64) -> OrientedRect {
+        OrientedRect {
+            centre: [x, z],
+            half: [hx, hz],
+            yaw,
+        }
+    }
+
+    /// The section reads back as the rects: inside each (turned by its yaw) is cleared, a few
+    /// metres outside is not, nor is open ground or anything beyond the window.
+    #[test]
+    fn the_section_reads_back_as_the_rects() {
+        let centre = [-61_800.0, -59_700.0];
+        let rects = vec![
+            rect(-61_000.0, -59_000.0, 120.0, 40.0, 0.0),
+            rect(-63_990.0, -60_010.0, 60.0, 25.0, 0.7),
+            // Across a bucket edge.
+            rect(-62_000.0, -58_000.0, 80.0, 80.0, -1.2),
+            // Beyond the window.
+            rect(-61_800.0 + 40_000.0, -59_700.0, 50.0, 50.0, 0.0),
+        ];
+        let slots = clearing_slots(&rects, centre);
+        assert_eq!(slots.len(), CLEARING_SLOTS);
+        assert_eq!(slots[0].cells[0], 3);
+        for r in &rects[..3] {
+            // Points well inside, in the rect's own axes.
+            for (u, v) in [(0.0, 0.0), (0.8, 0.8), (-0.8, 0.5), (0.5, -0.8)] {
+                let (lu, lv) = (u * (r.half[0] - 5.0), v * (r.half[1] - 5.0));
+                let (s, c) = r.yaw.sin_cos();
+                // Inverse of OrientedRect::to_local.
+                let x = r.centre[0] + lu * c + lv * s;
+                let z = r.centre[1] - lu * s + lv * c;
+                assert!(r.contains(x, z, 0.0));
+                assert_eq!(
+                    cleared_at(&slots, x as f32, z as f32),
+                    1.0,
+                    "{r:?} ({u}, {v})"
+                );
+            }
+            // Outside along each axis.
+            let (s, c) = r.yaw.sin_cos();
+            let lu = r.half[0] + 1.0;
+            let (x, z) = (r.centre[0] + lu * c, r.centre[1] - lu * s);
+            assert_eq!(cleared_at(&slots, x as f32, z as f32), 0.0, "{r:?}");
+        }
+        assert_eq!(cleared_at(&slots, -60_000.0, -61_000.0), 0.0);
+        assert_eq!(
+            cleared_at(&slots, -61_800.0 + 40_000.0, -59_700.0),
+            0.0,
+            "beyond the window"
+        );
+        // No clearings: all zeros, nothing cleared.
+        let none = clearing_slots(&[], centre);
+        assert!(none.iter().all(|s| *s == PatchInstance::default()));
+        assert_eq!(cleared_at(&none, -61_000.0, -59_000.0), 0.0);
+    }
+
+    /// The shader reads the section where it is written, with the same fade and a wobble the
+    /// buckets' edge allowance holds.
+    #[test]
+    fn the_shader_reads_the_same_section() {
+        let src = include_str!("../../assets/shaders/terrain.wesl");
+        for (name, v) in [
+            ("CLEARING_SLOT", super::super::MAX_TERRAIN_PATCHES),
+            ("CLEARING_BUCKET_SLOTS", CLEARING_BUCKET_SLOTS),
+            ("CLEARING_REF_SLOTS", CLEARING_REF_SLOTS),
+        ] {
+            let line = format!("const {name}: u32 = {v}u;");
+            assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
+        }
+        for (name, v) in [
+            ("CLEARING_FADE_M", CLEARING_FADE_M),
+            ("CLEARING_WOBBLE_M", CLEARING_WOBBLE_M),
+        ] {
+            let line = format!("const {name}: f32 = {v:?};");
+            assert!(src.contains(&line), "terrain.wesl lacks `{line}`");
+        }
+        // Gradient noise stays within about ±1, so the wobbled edge stays within the allowance.
+        const { assert!(CLEARING_WOBBLE_M * 1.5 <= CLEARING_EDGE_M) };
+        // A building stands CLEARING_MARGIN_M inside its clearing's edge: wholly on cleared ground.
+        let margin = timefly_core::settlement::params::CLEARING_MARGIN_M as f32;
+        assert!(CLEARING_FADE_M + CLEARING_WOBBLE_M * 1.5 <= margin);
+    }
+
+    /// Past the limits the nearest rects are kept and every kept one still reads back.
+    #[test]
+    fn the_nearest_rects_are_kept_past_the_limits() {
+        let centre = [0.0, 0.0];
+        let rects: Vec<OrientedRect> = (0..(MAX_CLEARINGS + 200))
+            .map(|i| {
+                let a = i as f64 * 0.37;
+                let d = 50.0 + i as f64 * 25.0;
+                rect(d * a.cos(), d * a.sin(), 20.0, 10.0, a)
+            })
+            .filter(|r| r.centre[0].abs() < 15_000.0 && r.centre[1].abs() < 15_000.0)
+            .collect();
+        let slots = clearing_slots(&rects, centre);
+        let kept = slots[0].cells[0] as usize;
+        assert!(kept > 0 && kept <= MAX_CLEARINGS);
+        assert!(slots[0].cells[1] as usize <= MAX_CLEARING_REFS);
+        // The first `kept` (they are made nearest first) read back; the rest do not.
+        for (i, r) in rects.iter().enumerate() {
+            let got = cleared_at(&slots, r.centre[0] as f32, r.centre[1] as f32);
+            assert_eq!(got, if i < kept { 1.0 } else { 0.0 }, "rect {i}");
+        }
+    }
+
+    /// The window snaps to whole buckets and holds the settlements' block range round the
+    /// camera whatever the camera's place within its bucket.
+    #[test]
+    fn the_window_covers_the_block_range() {
+        let range = f64::from(crate::settlement::BUILDING_BLOCK_RANGE_M);
+        for c in [
+            [0.0, 0.0],
+            [999.0, -999.0],
+            [-61_809.1, -59_720.9],
+            [1_001.0, 3_000.0],
+        ] {
+            let min = clearing_window_min(c);
+            let side = CLEARING_BUCKET_M * CLEARING_BUCKETS as f32;
+            for a in 0..2 {
+                assert_eq!(min[a] % CLEARING_BUCKET_M, 0.0);
+                assert!(f64::from(min[a]) <= c[a] - range, "{c:?}");
+                assert!(f64::from(min[a] + side) >= c[a] + range, "{c:?}");
+            }
+        }
+    }
+}
