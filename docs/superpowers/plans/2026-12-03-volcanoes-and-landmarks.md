@@ -209,7 +209,8 @@ contested), Cahokia's Monks Mound (about 900–1200 CE; Cahokia is already a cit
 **Canals, dams and reclaimed land:** the Grand Canal of China, which the owner singled out as
 one to be sure of, in stages: its first section, the Hangou, dug by the state of Wu in 486 BCE;
 the Sui dynasty's canals joining it into one system, 605–610 CE; the Yuan route north to
-Beijing, finished in 1293 *(to cite)*. Then the Suez Canal (1869), the Panama Canal and Gatun
+Beijing, finished in 1293 *(to cite)*. Canals not on this list still show at the stops where they
+were in use (2.5). Then the Suez Canal (1869), the Panama Canal and Gatun
 Lake (1913–1914), the Afsluitdijk and the IJsselmeer (1932), the Flevoland polders (1942–1968),
 the Delta Works (1950–1997), Grand Coulee (1942), Kariba (1959), Akosombo and Lake Volta (1965),
 Glen Canyon and Lake Powell (1966), Tarbela on the Indus (1976, near M5's slice), Itaipu (1984),
@@ -242,3 +243,74 @@ It is not on the list, because the owner ruled out new stops (2.4).
 - **Builder check, the Great Wall's path:** OpenStreetMap is the likely source (ODbL: credited,
   and the derived path file shared under the same licence). The builder confirms this fits the
   release terms.
+
+### 2.5 Canals for the period
+
+> Owner request of 2026-12-05: "The game should draw canals where appropriate for the period.
+> Let's add that to M6."
+
+The canals in 2.3 are landmarks in their own right. This rule goes wider: at every stop, the
+canals in use at that date are drawn, whether or not they are on the landmark list. A canal is
+drawn water with a fixed level, not a river, so it gets its own small table and generator rather
+than a landmark entry each.
+
+**Three kinds, three sources:**
+
+- **Navigation canals** (barges and ships) come from a cited canal table,
+  `data/landmarks/canals.json`. Each entry has a path, a width and depth, and dated stages: dug,
+  enlarged, disused or silted, filled in. The path is traced from OpenStreetMap
+  `waterway=canal`, under the ODbL terms already checked for the Great Wall (2.4). Candidates,
+  for the builder to finish and cite:
+  - Ancient and medieval: Xerxes' canal across Athos (480 BCE); the Nile–Red Sea canal (Necho
+    and Darius, about 500 BCE, reopened and silted several times *(to cite)*); the Lingqu
+    (214 BCE); the Grand Canal in its 2.3 stages; the Naviglio Grande (1177).
+  - Early modern: the Canal du Midi (1681); the Bridgewater Canal (1761) and the British
+    network to about 1830; the Erie Canal (1825); the Rideau and Göta canals (1832).
+  - Industrial and modern: the Suez Canal (1869); the Corinth Canal (1893); the Manchester Ship
+    Canal (1894); the Kiel Canal (1895); the Panama Canal (1914); the White Sea–Baltic Canal
+    (1933); the Volga–Don Canal (1952); the St Lawrence Seaway (1959); the Rhine–Main–Danube
+    Canal (1992).
+- **Irrigation canals** are generated, not listed. They appear where the region's farmland was
+  irrigated at that date. The likely signal is HYDE's irrigated-cropland layers (irrigated rice
+  and other irrigated crops), from the same dataset that already places settlements; the builder
+  confirms those layers cover the cultural stops. Where it says yes, the generator takes water
+  off a river at a diversion point and runs a main canal along the contour, with distributaries
+  down into the painted fields. The record behind it includes southern Mesopotamia, the Nile
+  valley, the Hohokam of Arizona (about 300–1450 CE), coastal Peru, Sichuan's Dujiangyan
+  (256 BCE), the oases of Central Asia, and the Punjab canal colonies (from the 1880s, near
+  M5's Indus slice).
+- **City canals** (Venice, Amsterdam, Suzhou, Bangkok's khlongs, Tenochtitlan) belong to
+  chosen sites, so each site's layout places them, as with landmarks inside a site (Part 2).
+
+**How canals look and behave:**
+
+- **Water:** canals use the river water shader, with still water and no rapids. Each stretch
+  between locks holds one level. A navigation canal steps through simple generated lock gates
+  where its level changes.
+- **Banks:** a trapezoid cut, a towpath on navigation canals, and embankments where the canal
+  crosses low ground. Footprints are graded and reserved, so plants and fields skip them.
+- **Range:** navigation canals are drawn from region heights at true width, like rivers.
+  Irrigation channels, 1–10 m wide, are drawn only in close-up detail, within the settlement
+  draw budgets.
+- **Hydrology:** canal water does not join the river network, so river flows and the reality
+  checks are unchanged *(call, matching the reservoir rule in 2.1)*.
+- **Boats:** the maritime table may put craft on a canal, as it does on a river: junks on the
+  Grand Canal, narrowboats on the British canals, ships through Suez and Panama.
+- **Era rule:** a canal shows only in the stage it was in at that stop. A disused canal shows
+  as a silted, reed-filled cut until it is filled in. With no new stops (2.4), the canals of the
+  last century show at 1926 or the present only.
+
+**Examples at the stops:**
+
+- **1526:** the Grand Canal, Milan's navigli, and irrigation across Mesopotamia, Egypt and the
+  Punjab.
+- **1926:** adds the European canal networks, Erie, Suez, Kiel, Corinth and Panama.
+- **The present:** adds Volga–Don, the St Lawrence Seaway and Rhine–Main–Danube.
+
+**Acceptance:**
+
+- Each listed navigation canal appears at the first stop after it was dug, and not before.
+- Irrigation canals appear around Ur and along the Nile at the cultural stops where HYDE shows
+  irrigated land, and not in unirrigated farmland.
+- Overlapping regions agree on a canal's course and level bit for bit.
+- The region, low-flight and journey benches hold their gates with canals on.
