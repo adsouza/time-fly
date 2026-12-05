@@ -29,6 +29,7 @@ RUN=(
   "timefly_core real_bake_region rivers_stop_at_the_coast"
   "timefly_core real_bake_region sibling_streams_do_not_run_side_by_side"
   "timefly_core real_bake_region the_sea_of_galilee_drains_down_the_jordan"
+  "timefly_core real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
 )
