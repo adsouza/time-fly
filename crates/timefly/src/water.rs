@@ -1347,7 +1347,8 @@ mod tests {
         }
         for line in [
             "    let shallow = 1.0 - smoothstep(0.0, WATER_SHEEN_DEPTH_M, depth_m);\n    return WATER_SHEEN_MIN * max(shallow, silt);",
-            "    let sheen = water_sheen(water, river_w * river_silt(length(w.flow)));\n    let reflection = max(mix(fresnel, 1.0, current), sheen);",
+            "    let plume = 0.72 * w.estuary * (1.0 - river_w);",
+            "    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));\n    let reflection = max(mix(fresnel, 1.0, current), sheen);",
             "    let silt = river_silt(speed_mps);",
         ] {
             assert!(WATER_WESL.contains(line), "water.wesl lacks {line:?}");

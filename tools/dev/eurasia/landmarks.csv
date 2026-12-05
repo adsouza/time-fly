@@ -1,0 +1,14 @@
+river,current_mouth_km,prototype_mouth_km,current_worst_via_km,prototype_worst_via_km,current_pass,prototype_pass
+Brahmaputra,95.09,121.64,6.40,6.40,true,true
+Danube,7.14,1.95,0.27,0.32,true,true
+Ganges,95.09,121.64,3.33,3.33,true,true
+Indus,7.78,15.50,0.00,0.00,true,true
+Jhelum,7.78,15.50,1.12,1.12,true,true
+Lena,72.38,244.81,0.36,0.36,true,false
+Mekong,102.60,102.60,7.60,15.70,true,false
+Ob,81.75,71.21,9.10,9.10,true,true
+Pearl,16.81,63.89,2.72,2.72,true,true
+Volga,70.30,29.12,13.04,3.78,true,true
+Yangtze,161.51,167.26,3.45,3.45,false,false
+Yellow River,16.99,13.33,1.41,1.41,true,true
+Yenisei,190.62,190.62,1.85,1.85,false,false

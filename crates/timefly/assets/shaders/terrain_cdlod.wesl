@@ -490,6 +490,7 @@ struct WaterSample {
     // The river's flow (m/s), (east, -north) in each texel's own frame, read as region (+x, +z)
     // (`water_image`).
     flow: vec2<f32>,
+    estuary: f32,
 }
 
 // One field's water before the fields are mixed: (level, thickness, half-width, offset) and the
@@ -497,6 +498,7 @@ struct WaterSample {
 struct FieldWater {
     a: vec4<f32>,
     flow: vec2<f32>,
+    estuary: f32,
 }
 
 // `CROSSING_REACH_TEXELS` in timefly_core::terrain: taps whose centreline offsets differ in sign
@@ -534,6 +536,12 @@ fn water_texel(w: vec4<u32>, any_river: bool) -> vec4<f32> {
     return vec4<f32>(bitcast<f32>(w.x), bitcast<f32>(w.y), river.x + abs(river.y), river.y);
 }
 
+// Decode the unused flow slot on standing water separately, before interpolation.
+fn flow_and_estuary(w: vec4<u32>) -> vec3<f32> {
+    let q = unpack2x16float(w.w);
+    return select(vec3<f32>(q, 0.0), vec3<f32>(0.0, 0.0, q.x), w.z == RIVER_NONE_WORD);
+}
+
 // One field's water at xz, read as `field_height` reads heights, with `blended_water`'s
 // crossing guard: offsets of both signs further apart than CROSSING_REACH_TEXELS texels are two
 // rivers, so the field gives its interpolated ribbons (as the half-width, offset 0) instead.
@@ -558,10 +566,10 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
     let top = a00 + (a10 - a00) * f.x;
     let bottom = a01 + (a11 - a01) * f.x;
     var a = top + (bottom - top) * f.y;
-    let q00 = unpack2x16float(w00.w);
-    let q10 = unpack2x16float(w10.w);
-    let q01 = unpack2x16float(w01.w);
-    let q11 = unpack2x16float(w11.w);
+    let q00 = flow_and_estuary(w00);
+    let q10 = flow_and_estuary(w10);
+    let q01 = flow_and_estuary(w01);
+    let q11 = flow_and_estuary(w11);
     let flow_top = q00 + (q10 - q00) * f.x;
     let flow_bottom = q01 + (q11 - q01) * f.x;
     let flow = flow_top + (flow_bottom - flow_top) * f.y;
@@ -604,7 +612,7 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
         let r_bottom = r01 + (r11 - r01) * f.x;
         a = vec4<f32>(a.x, a.y, r_top + (r_bottom - r_top) * f.y, 0.0);
     }
-    return FieldWater(a, flow);
+    return FieldWater(a, flow.xy, flow.z);
 }
 
 // `blended_water`: each field's water, mixed quantity by quantity with `blended_height`'s
@@ -627,9 +635,9 @@ fn blended_water(
     } else {
         let wi = field_water(inner, params.inner, xz);
         let wa = field_water(apron, params.apron, xz);
-        w = FieldWater(wi.a + (wa.a - wi.a) * s, wi.flow + (wa.flow - wi.flow) * s);
+        w = FieldWater(wi.a + (wa.a - wi.a) * s, wi.flow + (wa.flow - wi.flow) * s, mix(wi.estuary, wa.estuary, s));
     }
-    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow);
+    return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.estuary);
 }
 
 // One texel of the field that dominates at xz: the inner field's inside the blend's end, the

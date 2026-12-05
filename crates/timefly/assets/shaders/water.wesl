@@ -673,7 +673,10 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     mesh.visibility_range_dither = 0;
 
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
-    let own = mix(water_tint(water), river_tint(water, length(w.flow)), river_w);
+    // A silt plume over tidal water retains the sea's waves and foam.
+    let plume = 0.72 * w.estuary * (1.0 - river_w);
+    let tidal = mix(water_tint(water), look.river_silty.rgb, plume);
+    let own = mix(tidal, river_tint(water, length(w.flow)), river_w);
     let foam_colour = mix(vec3<f32>(0.85, 0.88, 0.86), WHITE_WATER, river_w);
     let albedo = mix(own, foam_colour, foam);
     pbr_input.material.base_color = vec4<f32>(albedo, 1.0) * pbr_input.material.base_color;
@@ -687,7 +690,7 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     let fresnel = f0 + (1.0 - f0) * pow(1.0 - cos_theta, 5.0);
     let r = reflect(-v, normal);
     let sky = mix(look.sky_horizon.rgb, look.sky_zenith.rgb, 1.0 - pow(1.0 - clamp(r.y, 0.0, 1.0), 3.0));
-    let sheen = water_sheen(water, river_w * river_silt(length(w.flow)));
+    let sheen = water_sheen(water, plume + river_w * river_silt(length(w.flow)));
     let reflection = max(mix(fresnel, 1.0, current), sheen);
     color = vec4<f32>(mix(color.rgb, sky, reflection * (1.0 - foam)), 1.0);
 

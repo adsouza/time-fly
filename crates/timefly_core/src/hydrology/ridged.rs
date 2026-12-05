@@ -194,7 +194,7 @@ mod tests {
     #[test]
     fn the_shipped_ridged_steps_match_the_course_table() {
         assert!(
-            RIDGED_STEPS.len() <= 256 * 1024,
+            RIDGED_STEPS.len() <= 544 * 1024,
             "{} bytes",
             RIDGED_STEPS.len()
         );

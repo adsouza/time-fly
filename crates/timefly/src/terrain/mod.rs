@@ -29,6 +29,7 @@
 
 pub mod clearings;
 mod coarse_paint;
+mod estuaries;
 pub mod material;
 mod noise_quality;
 pub mod render_scale;
@@ -623,10 +624,15 @@ fn upload_fields(grid: &RegionGrid, images: &mut Assets<Image>) -> FieldImages {
 
 /// The water textures, inner and apron (16 B a texel).
 fn upload_water(grid: &RegionGrid, images: &mut Assets<Image>) -> [Handle<Image>; 2] {
-    [
-        images.add(material::inner_water_image(&grid.inner)),
-        images.add(water_image(&grid.apron)),
-    ]
+    water_images(grid).map(|image| images.add(image))
+}
+
+fn water_images(grid: &RegionGrid) -> [Image; 2] {
+    let mut inner = material::inner_water_image(&grid.inner);
+    let mut apron = water_image(&grid.apron);
+    estuaries::tint(&grid.spec, &grid.inner, &mut inner);
+    estuaries::tint(&grid.spec, &grid.apron, &mut apron);
+    [inner, apron]
 }
 
 /// The height, surface, ecology and land-use textures: inner and apron heights, inner and apron
@@ -849,10 +855,7 @@ fn begin_replace(
     }
     release(images, &mut scene.inner_water);
     release(images, &mut scene.apron_water);
-    let water = Box::new([
-        material::inner_water_image(&grid.inner),
-        water_image(&grid.apron),
-    ]);
+    let water = Box::new(water_images(grid));
     free_rivers(grid);
     scene.grid = grid.clone();
     // The same camera point can have a different ground height in the replacement grid.

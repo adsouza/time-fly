@@ -236,7 +236,7 @@ mod tests {
             "the course table changed: re-bake with `timefly --bake-ridged-steps`"
         );
         assert_eq!(CourseFloors::parse(&f.to_bytes()).as_ref(), Ok(f));
-        assert!(COURSE_FLOORS.len() <= 256 * 1024);
+        assert!(COURSE_FLOORS.len() <= 320 * 1024);
     }
 
     #[test]
