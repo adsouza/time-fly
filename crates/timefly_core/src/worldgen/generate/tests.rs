@@ -2673,11 +2673,13 @@ mod water {
     /// are lowered onto the fine ground (`rivers`, Fine floor, water-fit Task 4). Re-pinned on
     /// 2026-12-04: a river wider than about 150 m greens its floodplain past the 3 km bank band
     /// (`ecology`, the owner's Harappan playtest); only the ecology bytes changed. And again:
-    /// the zonal classes are read through `class_warp`, so their lines bend.
+    /// the zonal classes are read through `class_warp`, so their lines bend. Re-pinned on
+    /// 2026-12-05: a smaller stream stops drawing where it first reaches a larger sibling
+    /// (`rivers`, Early join).
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0xe565_e10e_1d26_fecb;
+        const GOLDEN: u64 = 0x882d_282f_c3a0_70c1;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

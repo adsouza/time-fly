@@ -3035,3 +3035,124 @@ fn rivers_stop_at_the_coast() {
     }
     assert!(failed.is_empty(), "rivers run out to sea in {failed:?}");
 }
+
+/// Two streams that drain to the same node join where the smaller first reaches the larger's
+/// course (2026-12-04, the owner's Fens shot near King's Lynn at 100 years ago): on flat ground
+/// both had followed the same drain and run side by side, crossing twice, before the node.
+/// Counts the smaller sibling's drawn sub-points (all but its last) within 200 m of the larger
+/// one's drawn course, over lowland regions where 1 in 7 sibling pairs did this; none may.
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn sibling_streams_do_not_run_side_by_side() {
+    use std::collections::HashMap;
+    use timefly_core::hydrology::{Down, HydroGraph, river_tile_margin_m};
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::FieldKind;
+    let years = YearsBp(100.0);
+    let h = past_pass(years.0 / 1000.0, true);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = years.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let nodes = h.rivers.nodes();
+    let regions = [
+        (
+            "the Fens",
+            RenderDir(bevy_math::DVec3::new(
+                0.010746105691486733,
+                0.7895383613028951,
+                0.6136071196161323,
+            )),
+        ),
+        ("Po valley", geo_to_render(latlon_to_geo(45.0, 10.5))),
+        ("Bengal delta", geo_to_render(latlon_to_geo(23.8, 90.3))),
+        (
+            "Great Hungarian Plain",
+            geo_to_render(latlon_to_geo(47.0, 20.0)),
+        ),
+    ];
+    let mut failed = Vec::new();
+    for (name, centre) in regions {
+        let frame = RegionFrame { center: centre };
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 2132672514,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+            ..RegionSpec::new(centre, years, 0)
+        };
+        let g = RegionGenerator::new(spec, &field, Some(&h));
+        let rivers = g.rivers(FieldKind::Inner).expect("a pass");
+        // Each river's drawn course, in local metres.
+        let mut course: HashMap<u32, Vec<(f64, f64)>> = HashMap::new();
+        for (a, b) in rivers.sub_segments() {
+            let line = course.entry(a.river).or_default();
+            for p in [a, b] {
+                if let Some(l) = frame.dir_to_local(RenderDir(p.dir)) {
+                    if line.last() != Some(&l) {
+                        line.push(l);
+                    }
+                }
+            }
+        }
+        let dist = |p: (f64, f64), line: &[(f64, f64)]| {
+            line.windows(2)
+                .map(|ab| {
+                    let ((ax, az), (bx, bz)) = (ab[0], ab[1]);
+                    let (dx, dz) = (bx - ax, bz - az);
+                    let l2 = dx * dx + dz * dz;
+                    let u = if l2 > 0.0 {
+                        (((p.0 - ax) * dx + (p.1 - az) * dz) / l2).clamp(0.0, 1.0)
+                    } else {
+                        0.0
+                    };
+                    (p.0 - ax - u * dx).hypot(p.1 - az - u * dz)
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let mut by_down: HashMap<u32, Vec<u32>> = HashMap::new();
+        for &r in course.keys() {
+            if let Down::River(d) = nodes[r as usize].down {
+                by_down.entry(d).or_default().push(r);
+            }
+        }
+        let (mut pairs, mut close) = (0, 0);
+        for sibs in by_down.values() {
+            for &s in sibs {
+                for &l in sibs {
+                    let (qs, ql) = (
+                        nodes[s as usize].discharge_m3s,
+                        nodes[l as usize].discharge_m3s,
+                    );
+                    if !(ql > qs || (ql == qs && l < s)) {
+                        continue;
+                    }
+                    pairs += 1;
+                    let small = &course[&s];
+                    let n = small.len().saturating_sub(2);
+                    close += small[..n]
+                        .iter()
+                        .filter(|&&p| dist(p, &course[&l]) < 200.0)
+                        .count();
+                }
+            }
+        }
+        println!("{name}: {pairs} sibling pairs, {close} sub-points side by side");
+        if close > 0 {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "siblings run side by side in {failed:?}");
+}
