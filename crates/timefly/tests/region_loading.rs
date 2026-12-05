@@ -4375,3 +4375,187 @@ fn indus_town_low_path() {
         "bounces {bumps}; below the roofs round it in {dipped} of {low_frames} skim and weave frames"
     );
 }
+
+/// M5 Task 21 (owner, 2026-12-05: "Both: fast in CI, regions by hand"): every vessel table
+/// entry drawn in a region, in one run. For each entry, youngest stop of its era first, the
+/// region at its water's start (a river's `from`, a lane's first waypoint, a lake's point) is
+/// generated, the entry's route found on the era's pass and traced as the region draws it
+/// ([`trace_routes`]); the entry passes where some path is drawn and its boats, sampled every
+/// 100 m along every path, lie on drawn water. `TIMEFLY_VESSELS` (comma-separated ids) limits
+/// the run. Prints one line per entry and the failures at the end; on the MANUAL list.
+#[test]
+#[ignore = "needs the real bake, climate and tiles under assets/; every vessel drawn in a region"]
+fn every_vessel_is_drawn_on_water_in_its_region() {
+    use timefly::ships::{VesselRoutes, route_in_region, trace_routes, vessel_route};
+    use timefly_core::deep_time::StopCatalog;
+    use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
+    use timefly_core::maritime::{Water, shipped_vessels};
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
+    if !root.join(TILE_MANIFEST_PATH).exists() {
+        eprintln!("no real tiles under {}; skipped", root.display());
+        return;
+    }
+    let only: Option<Vec<String>> = std::env::var("TIMEFLY_VESSELS")
+        .ok()
+        .map(|s| s.split(',').map(|x| x.trim().to_string()).collect());
+    let mut app = region_app_with(&root, RegionSettings::default(), None, |app| {
+        use timefly::time::TimePlugin;
+        app.add_plugins((TimePlugin, HydroPlugin));
+    });
+    let vessels = shipped_vessels();
+    let mut stops: Vec<YearsBp> = StopCatalog::shipped()
+        .stops()
+        .iter()
+        .map(|s| s.age)
+        .collect();
+    stops.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let latlon = |g: timefly_core::geo::GeoDir| timefly_core::geo::geo_to_latlon(g);
+    let mut failed = Vec::new();
+    let started = Instant::now();
+    // Youngest first stop first, so consecutive entries share the era's pass.
+    let mut order: Vec<usize> = (0..vessels.len()).collect();
+    let first_stop = |v: &timefly_core::maritime::Vessel| {
+        stops
+            .iter()
+            .find(|a| v.in_era(**a))
+            .map_or(f64::MAX, |a| a.0)
+    };
+    order.sort_by(|&a, &b| first_stop(&vessels[a]).total_cmp(&first_stop(&vessels[b])));
+    for k in order {
+        let v = &vessels[k];
+        if only.as_ref().is_some_and(|o| !o.contains(&v.id)) {
+            continue;
+        }
+        let at = match &v.water {
+            Water::River { from, .. } => *from,
+            Water::Lake { at, .. } => *at,
+            Water::Coast { points, .. } | Water::SeaLane { points, .. } => points[0],
+        };
+        let (lat, lon) = latlon(at);
+        let mut verdict: Option<String> = None;
+        let mut why = Vec::new();
+        for &stop in stops.iter().filter(|&&a| v.in_era(a)).take(4) {
+            if state(&app) != RegionState::Globe {
+                app.world_mut().write_message(RegionLeft);
+                let deadline = Instant::now() + Duration::from_secs(60);
+                while state(&app) != RegionState::Globe {
+                    app.update();
+                    assert!(Instant::now() < deadline, "{} was not left", v.id);
+                }
+            }
+            request(&mut app, lat, lon, stop.0);
+            let deadline = Instant::now() + Duration::from_secs(900);
+            while state(&app) != RegionState::InRegion {
+                app.update();
+                assert!(
+                    Instant::now() < deadline,
+                    "{}: no region at {}",
+                    v.id,
+                    stop.0
+                );
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            let grid = active(&app).grid.clone();
+            let era = loop {
+                match app.world().resource::<HydroCache>().status(stop) {
+                    timefly::hydro::HydroStatus::Ready(e) => break e,
+                    timefly::hydro::HydroStatus::Failed => panic!("{}: pass failed", v.id),
+                    _ => {
+                        app.update();
+                        std::thread::sleep(Duration::from_millis(1));
+                    }
+                }
+            };
+            let route = match vessel_route(v, &era) {
+                Ok(r) => r,
+                Err(e) => {
+                    why.push(format!("{:.0} ya: no route ({e:?})", stop.0));
+                    continue;
+                }
+            };
+            let km = route.length_m() / 1e3;
+            // The route's length inside the region's inner field, short of the trace's margin.
+            let half = timefly_core::worldgen::REGION_SIZE_M / 2.0 - timefly::ships::EDGE_MARGIN_M;
+            let within = |p: bevy::math::DVec2| p.x.abs().max(p.y.abs()) < half;
+            let inside_km = route_in_region(&grid, &route).map_or(0.0, |pts| {
+                pts.windows(2)
+                    .filter(|w| within(w[0]) && within(w[1]))
+                    .map(|w| w[0].distance(w[1]))
+                    .sum::<f64>()
+                    / 1e3
+            });
+            let routes = VesselRoutes {
+                age: Some(stop),
+                routes: vec![(k, Ok(route))],
+            };
+            let shown = trace_routes(&grid, &routes);
+            let (mut samples, mut dry, mut drawn_m) = (0usize, 0usize, 0.0);
+            let mut first_dry = None;
+            for s in &shown {
+                let len = s.path.length_m();
+                drawn_m += len;
+                let n = (len / 100.0).ceil().max(1.0) as usize;
+                for i in 0..=n {
+                    let (p, _) = s.path.at(len * i as f64 / n as f64);
+                    samples += 1;
+                    if drawn_water_at(&grid, p) == DrawnWater::Dry {
+                        dry += 1;
+                        first_dry.get_or_insert(p);
+                    }
+                }
+            }
+            let line = format!(
+                "{:.0} ya: {} path(s), {:.1} km drawn of a {km:.0} km route ({inside_km:.0} km \
+                 of it in the region), {dry} of {samples} samples on dry ground",
+                stop.0,
+                shown.len(),
+                drawn_m / 1e3
+            );
+            // A river drawn along less than half its course through the region (the Thames
+            // at London, 2026-12-05) shows its boats on a stub.
+            let short = matches!(v.water, Water::River { .. })
+                && inside_km > 10.0
+                && drawn_m / 1e3 < 0.5 * inside_km;
+            if short {
+                failed.push(format!(
+                    "{}: {line}; drawn along under half its course",
+                    v.id
+                ));
+            }
+            if dry * 50 > samples {
+                let basis = grid.spec.frame().basis();
+                let where_dry = first_dry.map(|p| {
+                    timefly_core::geo::geo_to_latlon(timefly_core::geo::render_to_geo(
+                        basis.local_to_dir(p.x, p.y),
+                    ))
+                });
+                failed.push(format!("{}: {line}; first dry at {where_dry:?}", v.id));
+            }
+            verdict = Some(line);
+            break;
+        }
+        match verdict {
+            Some(line) => println!("{} ({}): {line}", v.id, v.water.kind()),
+            None => {
+                println!(
+                    "{} ({}): NOT DRAWN: {}",
+                    v.id,
+                    v.water.kind(),
+                    why.join("; ")
+                );
+                failed.push(format!(
+                    "{}: not drawn at any stop: {}",
+                    v.id,
+                    why.join("; ")
+                ));
+            }
+        }
+    }
+    println!(
+        "{} entries in {:.0} s; {} failures",
+        vessels.len(),
+        started.elapsed().as_secs_f64(),
+        failed.len()
+    );
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

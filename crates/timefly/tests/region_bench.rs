@@ -240,13 +240,14 @@ fn region_bench_reports_all_regions() {
     // The banner followed the stops, the pan and the result, and kept the result.
     let shown = &app.world().resource::<BannerTexts>().0;
     for text in [
-        "Next: Pangaea interior · 250 million years ago · 1 of 12",
-        "Pangaea interior · 250 million years ago · 1 of 12",
-        "Indus tributaries · Present · 4 of 12",
-        "Sundaland · 21 thousand years ago · 5 of 12",
+        "Next: Pangaea interior · 250 million years ago · 1 of 14",
+        "Pangaea interior · 250 million years ago · 1 of 14",
+        "Indus tributaries · Present · 4 of 14",
+        "Sundaland · 21 thousand years ago · 5 of 14",
         "Globe · Beringia to Rockies ice margin",
-        "Panama · 3 million years ago · 10 of 12",
-        "Harappa on the Ravi, Mature Harappan · 4,285 years ago · 12 of 12",
+        "Panama · 3 million years ago · 10 of 14",
+        "Harappa on the Ravi, Mature Harappan · 4,285 years ago · 12 of 14",
+        "Strait of Dover · Present · 14 of 14",
         "Memory cycles · Himalayas · 1 of 2",
     ] {
         assert!(
@@ -692,8 +693,8 @@ fn low_flight_bench_reports_all_regions() {
         "{summary}"
     );
     for line in [
-        "\nregions: all 9 (low-flight)\n",
-        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS, Village near Mohenjo-daro PASS, Mohenjo-daro town PASS, Ganges town near Patna PASS\n",
+        "\nregions: all 11 (low-flight)\n",
+        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS, Village near Mohenjo-daro PASS, Mohenjo-daro town PASS, Ganges town near Patna PASS, New Orleans harbour, 1926 PASS (flight PASS, reported only), Strait of Dover PASS (flight PASS, reported only)\n",
         "\nwarm generation (2 re-entries of Boreal Finland",
         "\nmemory cycles",
         "\ncontinental pass (0 ka): ",
@@ -707,9 +708,9 @@ fn low_flight_bench_reports_all_regions() {
     assert_eq!(exit, vec![bench_exit(pass)], "{summary}");
     let shown = &app.world().resource::<BannerTexts>().0;
     for text in [
-        "Next: Boreal Finland · Present · 1 of 9",
-        "Carboniferous swamp · 310 million years ago · 5 of 9",
-        "Ice-age Europe · 21 thousand years ago · 6 of 9",
+        "Next: Boreal Finland · Present · 1 of 11",
+        "Carboniferous swamp · 310 million years ago · 5 of 11",
+        "Ice-age Europe · 21 thousand years ago · 6 of 11",
         "Memory cycles · Boreal Finland · 1 of 2",
     ] {
         assert!(

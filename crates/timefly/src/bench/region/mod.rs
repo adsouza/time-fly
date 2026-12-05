@@ -155,7 +155,12 @@ pub fn pan_globe(from: (f64, f64), to: (f64, f64), altitude_km: f64, t_s: f64) -
 ///   the Harappan settlements, Mohenjo-daro's 7,200 buildings at the centre. Flight-gated.
 /// - **Harappa on the Ravi, Mature Harappan** (2260 BCE): the second city and its river,
 ///   reported only (the plan gates the Mohenjo-daro region alone).
-pub const BENCH_REGIONS: [BenchRegion; 11] = [
+/// - **New Orleans harbour, 1926** (M5 Task 21, ruling R47): the harbour pose, the Mississippi's
+///   steamboats on 364 km of drawn river and 88 boats moored at 34 tiles' villages and towns.
+///   Reported only.
+/// - **Strait of Dover** (today, M5 Task 21): the open-sea route, the container ships, the
+///   Dover-Calais ferries and the North Sea cargo lane through the strait. Reported only.
+pub const BENCH_REGIONS: [BenchRegion; 13] = [
     BenchRegion {
         name: "Pangaea interior",
         arg: RegionArg {
@@ -266,9 +271,30 @@ pub const BENCH_REGIONS: [BenchRegion; 11] = [
         pan_from_previous: false,
         flight_gated: false,
     },
+    BenchRegion {
+        name: "New Orleans harbour, 1926",
+        arg: RegionArg {
+            lat_deg: 29.95,
+            lon_deg: -90.07,
+            years: 100.0,
+        },
+        pan_from_previous: false,
+        flight_gated: false,
+    },
+    BenchRegion {
+        name: "Strait of Dover",
+        arg: RegionArg {
+            lat_deg: 51.0,
+            lon_deg: 1.4,
+            years: 0.0,
+        },
+        pan_from_previous: false,
+        flight_gated: false,
+    },
 ];
 
-/// The low-flight bench's regions (`--low-flight-bench`, M4 Task 13), every flight gated:
+/// The low-flight bench's regions (`--low-flight-bench`, M4 Task 13), every flight gated but
+/// M5 Task 21's two:
 /// - **Boreal Finland** (0 ka): dense conifer forest and lakes; the memory cycles' region
 ///   ([`LOW_CYCLE_REGION`]).
 /// - **Amazon** (0 ka): the densest trees, rainforest.
@@ -288,10 +314,14 @@ pub const BENCH_REGIONS: [BenchRegion; 11] = [
 ///   5,080 buildings within 2 km (the Ganges plain, Dhaka, the Nile delta, Kanto, Java, the
 ///   Netherlands, Sichuan, Henan and Kerala compared). The region is centred 3.95 km south of
 ///   it, as Mohenjo-daro's is.
+/// - **New Orleans harbour, 1926** and **Strait of Dover** (M5 Task 21, ruling R47): the harbour
+///   pose and the open-sea route at creature scale, reported only. New Orleans is centred
+///   3.95 km south of the riverfront at 29.95° N, so the skim and the weave cross the
+///   Mississippi and its moorings.
 ///
 /// The Indus poses come from `tests/region_loading.rs`'s `indus_bench_poses`, the Ganges one from
 /// its `dense_town_poses`, on the real data.
-pub const LOW_FLIGHT_REGIONS: [BenchRegion; 9] = [
+pub const LOW_FLIGHT_REGIONS: [BenchRegion; 11] = [
     BenchRegion {
         name: "Boreal Finland",
         arg: RegionArg {
@@ -381,6 +411,26 @@ pub const LOW_FLIGHT_REGIONS: [BenchRegion; 9] = [
         },
         pan_from_previous: false,
         flight_gated: true,
+    },
+    BenchRegion {
+        name: "New Orleans harbour, 1926",
+        arg: RegionArg {
+            lat_deg: 29.91442,
+            lon_deg: -90.07,
+            years: 100.0,
+        },
+        pan_from_previous: false,
+        flight_gated: false,
+    },
+    BenchRegion {
+        name: "Strait of Dover",
+        arg: RegionArg {
+            lat_deg: 51.0,
+            lon_deg: 1.4,
+            years: 0.0,
+        },
+        pan_from_previous: false,
+        flight_gated: false,
     },
 ];
 
@@ -2488,7 +2538,9 @@ mod tests {
                 "Rockies ice margin",
                 "Panama",
                 "Indus at Mohenjo-daro, Mature Harappan",
-                "Harappa on the Ravi, Mature Harappan"
+                "Harappa on the Ravi, Mature Harappan",
+                "New Orleans harbour, 1926",
+                "Strait of Dover",
             ]
         );
         let arg = |lat_deg, lon_deg, years| RegionArg {
@@ -2517,6 +2569,9 @@ mod tests {
                 // M5 Task 15: the Mature Harappan towns on the Indus and the Ravi (2260 BCE).
                 arg(27.33, 68.14, 4_285.0),
                 arg(30.63, 72.86, 4_285.0),
+                // M5 Task 21: the harbour pose and the open-sea route.
+                arg(29.95, -90.07, 100.0),
+                arg(51.0, 1.4, 0.0),
             ]
         );
         // Only the Rockies are reached by a pan, from Beringia at the same snapshot.
@@ -2524,11 +2579,12 @@ mod tests {
         assert_eq!(
             pans,
             [
-                false, false, false, false, false, false, false, true, false, false, false
+                false, false, false, false, false, false, false, true, false, false, false, false,
+                false
             ]
         );
         assert_eq!(BENCH_REGIONS[6].arg.years, BENCH_REGIONS[7].arg.years);
-        assert_eq!(stop_count(&BENCH_REGIONS), 12);
+        assert_eq!(stop_count(&BENCH_REGIONS), 14);
         assert_eq!(after_region(0, 9, 10), Next::Region(1));
         assert_eq!(after_region(7, 9, 10), Next::Region(8));
         assert_eq!(after_region(8, 9, 10), Next::Cycle(0));
@@ -2586,9 +2642,10 @@ mod tests {
     }
 
     #[test]
-    fn only_the_red_sea_pangaea_and_harappa_have_an_ungated_flight() {
+    fn only_the_red_sea_pangaea_harappa_and_the_boats_have_an_ungated_flight() {
         // Owner, 2026-11-25: their uncapped p95 is the terrain's cost (Red Sea 18.15 ms,
-        // Pangaea 20.06 ms at 2560 x 1440); M5 Task 15: Harappa's flight is reported only.
+        // Pangaea 20.06 ms at 2560 x 1440); M5 Task 15: Harappa's flight is reported only;
+        // M5 Task 21 (R47): so are the harbour and open-sea poses.
         // Every other region's flight gates.
         let gated: Vec<(&str, bool)> = BENCH_REGIONS
             .iter()
@@ -2609,6 +2666,9 @@ mod tests {
                 // M5 Task 15: Mohenjo-daro's town gates; Harappa's flight is reported only.
                 ("Indus at Mohenjo-daro, Mature Harappan", true),
                 ("Harappa on the Ravi, Mature Harappan", false),
+                // M5 Task 21 (R47): the harbour and open-sea poses are reported only.
+                ("New Orleans harbour, 1926", false),
+                ("Strait of Dover", false),
             ]
         );
         // A region picked with --region keeps its flight gated, even at the Red Sea's place.
@@ -2674,20 +2734,20 @@ mod tests {
         let [at, run, skipped] = stopped_early_lines(&stop, &names, Some("the 10 memory cycles"));
         assert_eq!(
             at,
-            "stopped early at stop 9 of 12, Rockies ice margin: globe pan frame rate FAIL; --keep-going runs every stop"
+            "stopped early at stop 9 of 14, Rockies ice margin: globe pan frame rate FAIL; --keep-going runs every stop"
         );
         assert!(
-            run.starts_with("stops run: 9 of 12: Pangaea interior, ")
+            run.starts_with("stops run: 9 of 14: Pangaea interior, ")
                 && run.ends_with(", Rockies ice margin"),
             "{run}"
         );
         assert_eq!(
             skipped,
-            "stops skipped: 3: Panama, Indus at Mohenjo-daro, Mature Harappan, Harappa on the Ravi, Mature Harappan; and the 10 memory cycles"
+            "stops skipped: 5: Panama, Indus at Mohenjo-daro, Mature Harappan, Harappa on the Ravi, Mature Harappan, New Orleans harbour, 1926, Strait of Dover; and the 10 memory cycles"
         );
         // The last stop: nothing skipped.
         let last = EarlyStop {
-            stops_run: 12,
+            stops_run: 14,
             gate: "x".to_string(),
         };
         assert_eq!(
@@ -2792,11 +2852,11 @@ mod tests {
         assert_eq!(regions_line(&c), "regions: single (20, 37.5 at 0 years)");
         assert_eq!(
             regions_line(&RegionBenchConfig::new(30, true)),
-            "regions: all 11"
+            "regions: all 13"
         );
         // The full bench is unchanged.
         let full = RegionBench::new(RegionBenchConfig::new(30, true));
-        assert_eq!(full.stop_count(), 12);
+        assert_eq!(full.stop_count(), 14);
         assert_eq!(full.config.regions, BENCH_REGIONS.to_vec());
     }
 
@@ -2811,7 +2871,8 @@ mod tests {
     }
 
     /// M4 Task 13: the low-flight regions, pinned (plan values; the Carboniferous swamp at Task
-    /// 9's land point), every flight gated, no pans, the cycles over the boreal forest.
+    /// 9's land point), every flight gated but M5 Task 21's two, no pans, the cycles over the
+    /// boreal forest.
     #[test]
     fn the_low_flight_regions_are_pinned() {
         let arg = |lat_deg, lon_deg, years| RegionArg {
@@ -2857,6 +2918,14 @@ mod tests {
                     true,
                     false
                 ),
+                // M5 Task 21 (R47): the harbour pose and the open-sea route, reported only.
+                (
+                    "New Orleans harbour, 1926",
+                    arg(29.91442, -90.07, 100.0),
+                    false,
+                    false
+                ),
+                ("Strait of Dover", arg(51.0, 1.4, 0.0), false, false),
             ]
         );
         let config = RegionBenchConfig::low_flight(60, true);
@@ -2864,9 +2933,9 @@ mod tests {
         assert_eq!(bench.cycle_region(), Some(0));
         assert_eq!(bench.cycle_region_name(), "Boreal Finland");
         assert_eq!(bench.name(), "low-flight bench");
-        assert_eq!(bench.stop_count(), 9);
+        assert_eq!(bench.stop_count(), 11);
         assert!(bench.low.is_some());
-        assert_eq!(regions_line(&config), "regions: all 9 (low-flight)");
+        assert_eq!(regions_line(&config), "regions: all 11 (low-flight)");
         let single = RegionBenchConfig::low_flight_single(60, true, LOW_FLIGHT_REGIONS[2].arg);
         assert_eq!(single.path, PathKind::Low);
         assert_eq!(

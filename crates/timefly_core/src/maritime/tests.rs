@@ -625,6 +625,40 @@ fn the_longest_trace_finds_the_river_past_a_bare_entry() {
     assert!(path.length_m() > 140_000.0, "{}", path.length_m());
 }
 
+/// A river whose drawn channel narrows under the hull at 40 km and again at 100 km: the longest
+/// trace keeps one stretch, `trace_all` every stretch, each once (the region sweep of
+/// 2026-12-05: the Thames drawn along 6.5 of its 47 km by London).
+#[test]
+fn every_stretch_of_a_broken_river_is_traced_once() {
+    use super::drawn::{DrawnPath, trace_all, trace_longest};
+    let sample = |p: DVec2| {
+        let narrow = (p.x - -60_000.0).abs() < 500.0 || p.x.abs() < 500.0;
+        let half = if narrow { 2.0 } else { 150.0 };
+        if p.y.abs() < half {
+            DrawnWater::River {
+                ribbon_m: (half - p.y.abs()) as f32,
+            }
+        } else {
+            DrawnWater::Dry
+        }
+    };
+    let route: Vec<DVec2> = (0..=20)
+        .map(|k| DVec2::new(-100_000.0 + 10_000.0 * f64::from(k), 0.0))
+        .collect();
+    let longest = trace_longest(sample, &route, |_| true, 3.0).expect("a path");
+    assert!(longest.length_m() < 110_000.0, "{}", longest.length_m());
+    let all = trace_all(sample, &route, |_| true, 3.0);
+    assert_eq!(
+        all.len(),
+        3,
+        "{:?}",
+        all.iter().map(DrawnPath::length_m).collect::<Vec<_>>()
+    );
+    let total: f64 = all.iter().map(DrawnPath::length_m).sum();
+    // Each stretch once: about the 200 km of route, not twice it.
+    assert!(total > 185_000.0 && total < 215_000.0, "{total}");
+}
+
 /// A lane keeps to the drawn sea, deep enough for its draft.
 #[test]
 fn a_lane_keeps_to_the_drawn_sea() {

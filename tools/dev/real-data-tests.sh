@@ -31,6 +31,7 @@ RUN=(
   "timefly_core real_bake_region sibling_streams_do_not_run_side_by_side"
   "timefly_core real_bake_region the_sea_of_galilee_drains_down_the_jordan"
   "timefly_core real_bake_region the_mississippi_reaches_the_gulf_past_new_orleans"
+  "timefly_core real_bake_region every_vessel_sails_its_water_in_its_era_and_not_outside_it"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
 )
@@ -62,6 +63,7 @@ MANUAL=(
   "timefly region_loading clearing_plants"
   "timefly region_bench plant_tiles_after_a_hops_fast_drop"
   "timefly plant_pop_in low_path_plant_pop_in"
+  "timefly region_loading every_vessel_is_drawn_on_water_in_its_region"
 )
 
 # Ignore reasons that mark a test as reading the real bake.
