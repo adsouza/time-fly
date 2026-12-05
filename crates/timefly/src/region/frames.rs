@@ -46,6 +46,7 @@ pub enum FrameLoadError {
 /// session and is not cleared when a region is left: it is bounded, and re-entering is common.
 #[derive(Resource, Default, Debug)]
 pub struct FrameCache {
+    revision: Option<String>,
     frames: Vec<CachedFrame>,
     clock: u64,
 }
@@ -62,6 +63,14 @@ struct CachedFrame {
 }
 
 impl FrameCache {
+    /// Slot numbers have meaning only within the bake that assigned them.
+    fn select_revision(&mut self, digest: &str) {
+        if self.revision.as_deref() != Some(digest) {
+            self.frames.clear();
+            self.revision = Some(digest.to_owned());
+        }
+    }
+
     pub fn len(&self) -> usize {
         self.frames.len()
     }
@@ -160,6 +169,7 @@ impl FrameLoads {
         cache: &mut FrameCache,
         now_s: f64,
     ) -> FrameLoads {
+        cache.select_revision(&globe.revision.manifest_sha256);
         let timeline = &globe.timeline;
         let mut frames = vec![None; timeline.frames().len()];
         let mut slots = Vec::new();
@@ -310,6 +320,18 @@ mod tests {
         out.extend_from_slice(&(z.len() as u32).to_le_bytes());
         out.extend_from_slice(&z);
         out
+    }
+
+    #[test]
+    fn slot_cache_is_scoped_to_its_bake() {
+        let mut cache = FrameCache::default();
+        cache.select_revision("one");
+        let grid = decode_cpu_grid(&tiny_tfgrid(), &CpuGridSettings::default(), "fixture").unwrap();
+        cache.insert(5, Arc::new(grid.0), &[]);
+        cache.select_revision("one");
+        assert!(cache.peek(5).is_some());
+        cache.select_revision("two");
+        assert!(cache.peek(5).is_none());
     }
 
     #[test]

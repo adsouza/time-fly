@@ -55,6 +55,7 @@ pub(crate) struct Slice<N = fn() -> Instant> {
     budget: SharedBudget,
     started: Instant,
     pub(crate) count: u32,
+    pub(crate) overruns: u32,
     pub(crate) longest: Duration,
     /// The time of every slice so far, the current one up to its last [`Slice::record`].
     pub(crate) total: Duration,
@@ -76,6 +77,7 @@ impl<N: Fn() -> Instant> Slice<N> {
             now,
             started,
             count: 1,
+            overruns: 0,
             longest: Duration::ZERO,
             total: Duration::ZERO,
             done: Duration::ZERO,
@@ -97,7 +99,9 @@ impl<N: Fn() -> Instant> Slice<N> {
     /// Yields when the slice's budget is spent and starts the next slice on resuming.
     pub(crate) async fn yield_if_spent(&mut self) {
         let spent = self.record();
-        if spent >= self.budget.get() {
+        let limit = self.budget.get();
+        if spent >= limit {
+            self.overruns += u32::from(spent > limit);
             self.done += spent;
             YieldOnce(false).await;
             self.started = self.now();

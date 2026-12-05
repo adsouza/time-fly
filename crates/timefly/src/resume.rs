@@ -29,8 +29,8 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use timefly_core::deep_time::MAX_YEARS_BP;
 use timefly_core::worldgen::REGION_SIZE_M;
+use timefly_core::{deep_time::YearsBp, geo::Coordinates};
 
 use crate::application::position::{FlyPlace, Place, ShotWorld};
 use crate::application::snapshot::{ShotPose, ShotRestore, ShotSources, parse_shot};
@@ -139,6 +139,8 @@ pub enum ResumeError {
 
 #[derive(Debug, PartialEq, thiserror::Error)]
 pub enum PoseError {
+    #[error("saved coordinates are outside the globe")]
+    Coordinates,
     #[error("{0} is not finite")]
     NonFinite(&'static str),
     #[error("{0} is not a unit vector")]
@@ -153,6 +155,32 @@ pub enum PoseError {
     Snapshot(f64),
     #[error("the region fly {0:?} is outside its region")]
     OutsideRegion([f64; 3]),
+}
+
+/// Validated values at the save boundary. Globe distances are kilometres,
+/// while local positions and elevations are metres.
+#[derive(Debug, PartialEq)]
+struct SavedAltitudeKm(f64);
+impl SavedAltitudeKm {
+    fn checked(value: f64) -> Result<Self, PoseError> {
+        (0.0..=MAX_GLOBE_ALTITUDE_KM)
+            .contains(&value)
+            .then_some(Self(value))
+            .ok_or(PoseError::Altitude(value))
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct SavedPositionM([f64; 3]);
+impl SavedPositionM {
+    fn checked(position: [f64; 3]) -> Result<Self, PoseError> {
+        let [x, y, z] = position;
+        (x.abs().max(z.abs()) <= MAX_REGION_OFFSET_M
+            && y.abs() <= MAX_REGION_HEIGHT_M
+            && position.iter().all(|v| v.is_finite()))
+        .then_some(Self(position))
+        .ok_or(PoseError::OutsideRegion(position))
+    }
 }
 
 /// Whether a saved pose can be restored: every number finite and in range, unit directions,
@@ -182,16 +210,15 @@ pub fn plausible(pose: &ShotPose) -> Result<(), PoseError> {
             pose.look_pitch_deg,
         ],
     )?;
-    if !(0.0..=MAX_YEARS_BP).contains(&pose.era_years) {
+    Coordinates::degrees(pose.lat_deg, pose.lon_deg).ok_or(PoseError::Coordinates)?;
+    if YearsBp::checked(pose.era_years).is_none() {
         return Err(PoseError::Era(pose.era_years));
     }
     let g = &pose.globe;
     unit("the globe direction", g.dir)?;
     unit("the globe heading", g.heading)?;
     finite("the globe view", &[g.altitude_km, g.look_offset_deg])?;
-    if !(0.0..=MAX_GLOBE_ALTITUDE_KM).contains(&g.altitude_km) {
-        return Err(PoseError::Altitude(g.altitude_km));
-    }
+    SavedAltitudeKm::checked(g.altitude_km)?;
     let c = &pose.camera;
     finite("the camera", &[c.eye, c.target, c.up].concat())?;
     finite("the camera rotation", &c.rotation)?;
@@ -201,7 +228,7 @@ pub fn plausible(pose: &ShotPose) -> Result<(), PoseError> {
     }
     if let Some(r) = &pose.region {
         unit("the region centre", r.center)?;
-        if !(0.0..=MAX_YEARS_BP).contains(&r.snapshot_years) {
+        if YearsBp::checked(r.snapshot_years).is_none() {
             return Err(PoseError::Snapshot(r.snapshot_years));
         }
         finite("the region fly", &r.fly_pos_m)?;
@@ -209,10 +236,7 @@ pub fn plausible(pose: &ShotPose) -> Result<(), PoseError> {
             "the region view",
             &[r.yaw_rad, r.pitch_rad, r.sea_level_anomaly_m],
         )?;
-        let [x, y, z] = r.fly_pos_m;
-        if x.abs().max(z.abs()) > MAX_REGION_OFFSET_M || y.abs() > MAX_REGION_HEIGHT_M {
-            return Err(PoseError::OutsideRegion(r.fly_pos_m));
-        }
+        SavedPositionM::checked(r.fly_pos_m)?;
     }
     Ok(())
 }

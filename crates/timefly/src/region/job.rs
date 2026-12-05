@@ -134,7 +134,7 @@ impl TileIndex {
         }
     }
 
-    fn manifest(&self) -> Option<&TileManifest> {
+    pub(crate) fn manifest(&self) -> Option<&TileManifest> {
         match &self.manifest {
             ManifestState::Ready(m) => Some(m),
             _ => None,
@@ -489,6 +489,7 @@ pub(super) fn start_region_request(
 /// Starts the tile manifest's load once the globe data is ready (before any region request:
 /// the continental pass reads the overview), and takes it in when it arrives.
 pub(super) fn poll_tile_manifest(
+    mut cache: ResMut<TileCache>,
     mut index: ResMut<TileIndex>,
     server: Res<AssetServer>,
     mut manifests: ResMut<Assets<TileManifest>>,
@@ -513,7 +514,12 @@ pub(super) fn poll_tile_manifest(
                     overview = manifest.overview.is_some(),
                     "tile manifest loaded"
                 );
-                ManifestState::Ready(Arc::new(manifest))
+                let manifest = Arc::new(manifest);
+                if cache.reconcile(manifest.clone()) {
+                    index.overview = OverviewState::Idle;
+                    index.overview_retry = AssetRetry::default();
+                }
+                ManifestState::Ready(manifest)
             }
             None => {
                 index.manifest_retry.record(true, clock.elapsed_s);
@@ -594,8 +600,12 @@ pub(super) fn poll_overview(
                 }
             },
             Err(error) => {
-                error.record(&mut index.overview_retry, now_s);
-                warn!(path=OVERVIEW_PATH,%error,"terrain overview unavailable; region aprons use the globe frames");
+                error.recover(
+                    OVERVIEW_PATH,
+                    crate::grid_load::GridFallback::GlobeFrames,
+                    &mut index.overview_retry,
+                    now_s,
+                );
                 OverviewState::Failed
             }
         },
@@ -1012,6 +1022,8 @@ pub(crate) fn climate_wait_max_s(hydro_wait_s: f64) -> f64 {
 /// never blocks a frame.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn advance_climate(
+    globe: Option<Res<GlobeData>>,
+    index: Res<TileIndex>,
     trace: Option<ResMut<ReplayTrace>>,
     job: Option<ResMut<RegionJob>>,
     active: Option<Res<ActiveRegion>>,
@@ -1102,6 +1114,21 @@ pub(super) fn advance_climate(
             spec.snapshot.myr(),
         );
     let provenance = RegionProvenance {
+        contract: super::GenerationContract {
+            generator: super::GENERATOR_VERSION,
+            hydrology_resolution: inputs.hydro.as_ref().map(|h| h.lattice.n),
+            historical_climate: historical_biomes,
+            land_use_loaded: inputs.landuse.is_some(),
+            overview_used: apron_uses_overview,
+            missing_tiles: missing_tiles.clone(),
+            globe_sha256: globe
+                .as_ref()
+                .map(|g| g.revision.manifest_sha256.clone())
+                .unwrap_or_default(),
+            terrain_sha256: index.manifest().map(|m| m.manifest_sha256.clone()),
+            climate_sha256: gate.manifest_revision(),
+            land_use_sha256: landuse_gate.manifest_revision(),
+        },
         spec,
         frame_indices: inputs
             .frames
@@ -1256,6 +1283,13 @@ pub(super) fn poll_generation(
             Finish::Show(_) => RegionResult::Shown(provenance.clone()),
         },
     });
+    info!(request_id = id.0, ?purpose, millis, grid_bytes = prep_ms.grid_bytes,
+        cache_hits = provenance.terrain_tiles.len().saturating_sub(*tiles_fetched as usize),
+        fetched = *tiles_fetched, missing = provenance.missing_tiles.len(), fallback = *fallback,
+        slice_overruns = prep_ms.slice_overruns, ecology_ms = prep_ms.ecology_ms,
+        land_use_ms = prep_ms.land_use_ms, prep_ms = prep_ms.total_ms(),
+        climate = ?provenance.climate, land_use = ?provenance.land_use, hydro = ?provenance.hydrology,
+        "region generation metrics");
     generated.write(RegionGenerated {
         spec,
         millis,

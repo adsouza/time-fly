@@ -65,6 +65,8 @@ pub struct NoiseShot {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ShotPose {
     pub version: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generation: Option<crate::region::GenerationContract>,
     /// The PNG's file name.
     pub file: String,
     /// When the shot was taken (RFC 3339, UTC).

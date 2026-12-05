@@ -963,6 +963,15 @@ fn each_request_has_one_correlated_terminal_outcome() {
     assert_eq!(inputs, app.world().resource::<RegionProvenance>());
     assert_eq!(inputs.spec, active(&app).grid.spec);
     assert!(!inputs.frame_indices.is_empty());
+    assert_eq!(
+        inputs.contract.generator,
+        timefly::region::GENERATOR_VERSION
+    );
+    assert_eq!(
+        inputs.contract.globe_sha256,
+        app.world().resource::<GlobeData>().revision.manifest_sha256
+    );
+    assert_eq!(inputs.contract.terrain_sha256.as_ref().unwrap().len(), 64);
     assert!(
         inputs
             .terrain_tiles
@@ -1464,7 +1473,9 @@ fn budgeted_generation_matches_parallel() {
         let mut app = region_app(&tiny_root(), RegionSettings { mode, ..SMALL });
         request(&mut app, 0.0, 0.0, 0.0);
         updates.push(run_until(&mut app, RegionState::InRegion));
-        grids.push(active(&app).grid);
+        let grid = active(&app).grid;
+        assert_eq!(generated(&app).prep_ms.grid_bytes, grid.bytes());
+        grids.push(grid);
     }
     assert_eq!(grids[0], grids[1]);
     assert!(

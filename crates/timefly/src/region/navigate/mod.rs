@@ -359,6 +359,8 @@ impl Plugin for RegionNavigationPlugin {
         add_cloud_density(app);
         add_placement_clearance(app);
         app.init_resource::<Navigation>()
+            .init_resource::<NavigationNotices>()
+            .add_systems(Update, present_notices.after(NavigationSystems))
             .init_resource::<HopRequest>()
             .add_message::<RegionOutcome>()
             .init_resource::<TerrainSettings>()
@@ -666,7 +668,8 @@ fn navigate(
     mut time: GlobeTimeWriter,
     mut flies: Flies,
     mut out: NavWriters,
-    mut ui: NavUi,
+    mut trace: Option<ResMut<crate::application::simulation::SimulationTrace>>,
+    mut notices: ResMut<NavigationNotices>,
 ) {
     let now_s = real.elapsed_secs_f64();
     let dt_s = real.delta_secs();
@@ -684,6 +687,14 @@ fn navigate(
 
     // The slider waits during a transition: a change since last frame is queued and put back.
     let (held, slider) = hold_slider(nav.phase.holds_time(), time.years(), nav.slider);
+    if let Some(trace) = trace.as_deref_mut() {
+        trace.time(
+            nav.phase.holds_time(),
+            time.years(),
+            nav.slider,
+            (held, slider),
+        );
+    }
     time.set(held, TimeChangeCause::Held);
     nav.slider = slider;
 
@@ -778,7 +789,11 @@ fn navigate(
     let (phase, actions) = if world.held_camera.is_some() {
         (before, Vec::new())
     } else {
-        step_nav(before, &inputs)
+        let decision = step_nav(before, &inputs);
+        if let Some(trace) = trace.as_deref_mut() {
+            trace.navigation(before, inputs, decision.0, &decision.1);
+        }
+        decision
     };
 
     // Apply.
@@ -794,6 +809,14 @@ fn navigate(
     nav.phase = phase;
     // Entering a transition holds the time it starts at; leaving one applies a queued change.
     let (shown_time, slider) = hold_slider(phase.holds_time(), time.years(), nav.slider);
+    if let Some(mut trace) = trace {
+        trace.time(
+            phase.holds_time(),
+            time.years(),
+            nav.slider,
+            (shown_time, slider),
+        );
+    }
     time.set(shown_time, TimeChangeCause::Held);
     nav.slider = slider;
 
@@ -842,7 +865,29 @@ fn navigate(
         nav.reconstruct_since = since;
     }
     let show_reconstruct = !climbing && reconstruct_shown(since, now_s);
-    if let Some(age) = building.filter(|_| show_reconstruct) {
+    let show_caption = !climbing
+        && !show_reconstruct
+        && caption_shown(
+            nav.generating_since.map(|since| now_s - since),
+            phase.hop_hold_s(),
+        );
+    let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
+    notices.set_if_neq(NavigationNotices {
+        caption: show_caption,
+        notice: show_notice,
+        age: building.filter(|_| show_reconstruct),
+    });
+}
+
+#[derive(Resource, Default, PartialEq)]
+struct NavigationNotices {
+    caption: bool,
+    notice: bool,
+    age: Option<YearsBp>,
+}
+
+fn present_notices(notices: Res<NavigationNotices>, mut ui: NavUi) {
+    if let Some(age) = notices.age {
         let line = reconstruct_text(age);
         for mut text in &mut ui.reconstruct_text {
             if text.0 != line {
@@ -851,20 +896,13 @@ fn navigate(
         }
     }
     for mut node in &mut ui.reconstruct {
-        show_node(&mut node, show_reconstruct);
+        show_node(&mut node, notices.age.is_some());
     }
-    let show_caption = !climbing
-        && !show_reconstruct
-        && caption_shown(
-            nav.generating_since.map(|since| now_s - since),
-            phase.hop_hold_s(),
-        );
     for mut node in &mut ui.caption {
-        show_node(&mut node, show_caption);
+        show_node(&mut node, notices.caption);
     }
-    let show_notice = fallback_notice_shown(nav.fallback_since, now_s, shown && !climbing);
     for mut node in &mut ui.notice {
-        show_node(&mut node, show_notice);
+        show_node(&mut node, notices.notice);
     }
 }
 

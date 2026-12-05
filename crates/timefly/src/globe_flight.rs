@@ -228,6 +228,7 @@ pub fn dive_horizontal_scale(altitude_km: f64, multiple: f64) -> f64 {
 
 /// Applies flight intent while navigation gives the globe fly control.
 fn step_globe_flight(
+    trace: Option<ResMut<crate::application::simulation::SimulationTrace>>,
     intent: Res<FlightIntent>,
     mut flight: ResMut<GlobeFlightState>,
     mut look: ResMut<GlobeLook>,
@@ -257,6 +258,9 @@ fn step_globe_flight(
         input.forward == 0.0 && input.strafe == 0.0 && input.climb == 0.0 && input.turn_rad == 0.0;
     if !neutral {
         let next = globe_fly_step(flight.0, input);
+        if let Some(mut trace) = trace {
+            trace.globe(flight.0, input, next);
+        }
         if next != flight.0 {
             flight.0 = next;
         }

@@ -15,6 +15,29 @@ pub struct GeoDir(pub DVec3);
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct RenderDir(pub DVec3);
 
+/// Checked geographic coordinates at launch and persistence boundaries.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Coordinates {
+    latitude: f64,
+    longitude: f64,
+}
+impl Coordinates {
+    pub fn degrees(latitude: f64, longitude: f64) -> Option<Self> {
+        ((-90.0..=90.0).contains(&latitude) && (-180.0..=180.0).contains(&longitude)).then_some(
+            Self {
+                latitude,
+                longitude,
+            },
+        )
+    }
+    pub fn lat_lon(self) -> (f64, f64) {
+        (self.latitude, self.longitude)
+    }
+    pub fn direction(self) -> GeoDir {
+        latlon_to_geo(self.latitude, self.longitude)
+    }
+}
+
 /// Unit direction for a latitude and longitude in degrees.
 pub fn latlon_to_geo(lat_deg: f64, lon_deg: f64) -> GeoDir {
     let (lat, lon) = (lat_deg.to_radians(), lon_deg.to_radians());

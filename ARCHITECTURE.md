@@ -151,6 +151,47 @@ raw assets and player identifiers. Run the checked-in example from the repositor
 cargo run --locked -p timefly_flow --example replay < crates/timefly_flow/examples/recovery.json
 ```
 
+## Generation contracts and performance
+
+The dependency table in `tools/dev/check-architecture.py` lists the allowed contexts for
+each core feature. Geodynamics owns plates, hydrology owns the continental water pass,
+land use owns historical interpolation, and vegetation owns placement. Settlement and
+maritime own sites and water traffic respectively. Flight consumes geographic and frame
+types. The checker rejects cycles among feature rules. Shared world generation APIs are
+listed separately because feature modules read the same terrain types they help produce.
+The source check cannot resolve arbitrary macros or aliases.
+
+`RegionPrep` steps the lattice and water stages. Both execution modes then join row blocks
+and run the same `PostPass` state machine for each field. An ecology strip processes up to
+16 rows. Land use follows in strips of 8 rows when data is available. Native workers check
+cancellation between strips. The time-sliced runner checks its budget between strips.
+`RegionGenerated.prep_ms` carries preparation times, post-pass times, output bytes and
+slice overruns. The generation log also records terrain reuse, missing tiles and fallbacks.
+Output bytes measure the completed grid. Peak process memory is outside this metric.
+CI compares native and time-sliced grids and checks the existing slice time limit.
+
+A new `GenerationContract` accompanies each generated region. It records the generator
+version, manifest hashes, hydrology resolution, missing tiles and optional inputs used.
+The region spec carries the seed, snapshot and field resolutions. Shots and saved flights
+include the contract when the drawn region matches the active provenance. An older
+sidecar without this field remains readable. On restore, a mismatch logs a warning.
+Reproducing an old world still requires its matching build and data. Increment
+`GENERATOR_VERSION` when generation intentionally changes for the same spec and data.
+
+Frame slots belong to the globe manifest digest. Terrain tiles survive a manifest change
+only if their file entries still match. The overview is checked independently. Climate,
+land use and overview failures share retry classification and fallback diagnostics.
+
+### Flight replay
+
+Insert `application::simulation::SimulationTrace::default()` before the flight to capture
+globe controls, local movement, sampled ground, nearby obstacles, navigation decisions
+and slider holds. `first_divergence()` reruns each step with its recorded inputs and
+returns the first mismatching index. Capture stops at an estimated 8 MiB of samples.
+This in-memory trace complements the JSON request replay above. It does not retain
+terrain grids or reproduce rendering. Navigation publishes a notice model that a
+separate presentation system uses to update captions and fallback messages.
+
 ## The world model
 
 The game has two levels:

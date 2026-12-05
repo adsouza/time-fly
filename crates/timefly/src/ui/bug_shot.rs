@@ -663,6 +663,14 @@ mod tests {
             parse_shot(r#"{"version":42,"different_schema":true}"#),
             Err(SnapshotError::Version(42))
         ));
+        let mut versioned = pose.clone();
+        versioned.generation = Some(crate::region::GenerationContract {
+            generator: crate::region::GENERATOR_VERSION,
+            globe_sha256: "a".repeat(64),
+            ..default()
+        });
+        let decoded = parse_shot(&serde_json::to_string(&versioned).unwrap()).unwrap();
+        assert_eq!(decoded, versioned);
         let mut legacy = serde_json::to_value(&pose).unwrap();
         legacy.as_object_mut().unwrap().remove("noise");
         legacy.as_object_mut().unwrap().remove("render_scale");

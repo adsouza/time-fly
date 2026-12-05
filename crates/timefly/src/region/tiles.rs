@@ -56,6 +56,7 @@ impl FileEntry {
 /// The parsed `data/tiles/manifest.json`.
 #[derive(Asset, TypePath, Clone, Debug, PartialEq)]
 pub struct TileManifest {
+    pub manifest_sha256: String,
     generation: Option<String>,
     pub overview: Option<FileEntry>,
     pub tiles: HashMap<(u8, u8), FileEntry>,
@@ -158,6 +159,7 @@ impl TileManifest {
             tiles.insert((t.row, t.col), t.entry);
         }
         Ok(TileManifest {
+            manifest_sha256: timefly_core::sha256::sha256_hex(bytes),
             generation: file.generation,
             overview: file.overview,
             tiles,
@@ -204,12 +206,30 @@ struct CachedTile {
 /// region needs are never evicted.
 #[derive(Resource, Default, Debug)]
 pub struct TileCache {
+    manifest: Option<Arc<TileManifest>>,
     tiles: HashMap<(u8, u8), CachedTile>,
     overview: Option<Arc<Grid>>,
     clock: u64,
 }
 
 impl TileCache {
+    /// Retain decoded assets only while their checked byte count and digest still match.
+    pub(crate) fn reconcile(&mut self, next: Arc<TileManifest>) -> bool {
+        let Some(old) = self.manifest.replace(next.clone()) else {
+            return false;
+        };
+        self.tiles.retain(|key, _| {
+            next.tiles
+                .get(key)
+                .is_some_and(|entry| old.tiles.get(key) == Some(entry))
+        });
+        let changed = old.overview != next.overview;
+        if changed {
+            self.overview = None;
+        }
+        changed
+    }
+
     /// The limit while a region needing `needed` tiles is current.
     pub fn capacity_for(needed: usize) -> usize {
         TILE_CACHE_TILES.max(needed + TILE_CACHE_SLACK)
@@ -326,6 +346,30 @@ mod tests {
         RegionFrame {
             center: geo_to_render(latlon_to_geo(lat, lon)),
         }
+    }
+
+    #[test]
+    fn manifest_revision_evicts_only_changed_dependencies() {
+        let entry = FileEntry {
+            bytes: 9,
+            sha256: "a".repeat(64),
+        };
+        let mut m = TileManifest {
+            manifest_sha256: "first".into(),
+            generation: None,
+            overview: None,
+            tiles: HashMap::from([((1, 1), entry.clone()), ((1, 2), entry)]),
+        };
+        let mut cache = TileCache::default();
+        cache.reconcile(Arc::new(m.clone()));
+        for key in [(1, 1), (1, 2)] {
+            cache.insert(key, tile_grid(), &[]).unwrap();
+        }
+        m.manifest_sha256 = "second".into();
+        m.tiles.get_mut(&(1, 2)).unwrap().sha256 = "b".repeat(64);
+        cache.reconcile(Arc::new(m));
+        assert!(cache.contains((1, 1)));
+        assert!(!cache.contains((1, 2)));
     }
 
     #[test]

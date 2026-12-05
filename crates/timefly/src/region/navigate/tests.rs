@@ -423,6 +423,7 @@ fn a_snapshot_change_hold_shows_the_new_age() {
 #[test]
 fn a_dive_hold_shows_the_line_in_place_of_the_caption() {
     let mut app = worlds_app();
+    app.init_resource::<crate::application::simulation::SimulationTrace>();
     app.insert_resource(FakeJob {
         after: 40,
         ground_m: 500.0,
@@ -446,6 +447,11 @@ fn a_dive_hold_shows_the_line_in_place_of_the_caption() {
             break;
         }
     }
+    let trace = app
+        .world()
+        .resource::<crate::application::simulation::SimulationTrace>();
+    assert!(!trace.is_empty() && !trace.truncated);
+    assert_eq!(trace.first_divergence(), None);
     let want = reconstruct_text(YearsBp(0.0));
     assert!(want.contains("today"));
     assert!(

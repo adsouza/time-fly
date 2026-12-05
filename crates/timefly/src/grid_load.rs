@@ -177,14 +177,45 @@ pub(crate) enum GridFailure {
     #[error("{0}")]
     Shape(&'static str),
 }
+/// The response to a missing optional grid. The data owner applies this fallback.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum GridFallback {
+    Natural,
+    Today,
+    GlobeFrames,
+}
+
+impl GridFallback {
+    fn message(self) -> &'static str {
+        match self {
+            Self::Natural => "land-use step unavailable; regions that read it stay natural",
+            Self::Today => "climate data unavailable for this grid",
+            Self::GlobeFrames => "terrain overview unavailable; region aprons use the globe frames",
+        }
+    }
+}
+
 impl GridFailure {
-    pub(crate) fn record(&self, retry: &mut AssetRetry, now: f64) {
-        let transient = match self {
-            Self::Asset { source, .. } => classify_grid_load_error(source).retryable,
-            Self::Vanished | Self::Timeout(_) => true,
-            Self::Shape(_) => false,
-        };
-        retry.record(transient, now);
+    fn policy(&self) -> FailurePolicy {
+        match self {
+            Self::Asset { source, .. } => classify_grid_load_error(source),
+            Self::Vanished => FailurePolicy::new("grid_vanished", true),
+            Self::Timeout(_) => FailurePolicy::new("grid_timeout", true),
+            Self::Shape(_) => FailurePolicy::new("grid_shape", false),
+        }
+    }
+
+    pub(crate) fn recover(
+        &self,
+        path: &str,
+        fallback: GridFallback,
+        retry: &mut AssetRetry,
+        now: f64,
+    ) {
+        let policy = self.policy();
+        retry.record(policy.retryable, now);
+        warn!(path, error = %self, failure_kind = policy.kind, retry_at_s = retry.retry_at_s,
+              ?fallback, "{}", fallback.message());
     }
 }
 pub(crate) fn classify_grid_load_error(source: &AssetLoadError) -> FailurePolicy {
