@@ -157,7 +157,7 @@ pub fn moor_boats(
         }
         let mut boats = Vec::new();
         // Why the tile's harbour-sized settlements moored nothing, for the log.
-        let (mut sized, mut no_shore, mut no_vessel) = (0u32, 0u32, 0u32);
+        let (mut sized, mut no_shore, mut no_vessel, mut no_berth) = (0u32, 0u32, 0u32, 0u32);
         for (site, layout) in &tile.layout.sites {
             let count = berths_for(site.tier);
             let Some((x, z)) = basis.dir_to_local(site.centre) else {
@@ -180,10 +180,11 @@ pub fn moor_boats(
                 continue;
             };
             let v = &vessels[vessel];
-            for (k, berth) in berths(&water, &shore, &v.hull, count)
-                .into_iter()
-                .enumerate()
-            {
+            let found = berths(&water, &shore, &v.hull, count);
+            if found.is_empty() {
+                no_berth += 1;
+            }
+            for (k, berth) in found.into_iter().enumerate() {
                 let root = spawn_hull(&mut commands, &assets, vessel);
                 commands.entity(root).insert(Moored {
                     vessel,
@@ -200,6 +201,7 @@ pub fn moor_boats(
                 villages_and_towns = sized,
                 no_shore,
                 no_vessel,
+                no_berth,
                 "boats moored at the tile's harbours"
             );
         }

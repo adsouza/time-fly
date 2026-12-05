@@ -30,8 +30,9 @@ pub const SHORE_REACH_M: f64 = 2_000.0;
 /// (m).
 pub const MIN_RIVER_HALF_M: f64 = 4.0;
 pub const MIN_STANDING_M: f64 = 1.5;
-/// A berth may lie at most this far (m) out from the shore point.
-pub const MAX_BERTH_OUT_M: f64 = 200.0;
+/// A berth may lie at most this far (m) out from the shore point: a small boat finds water close
+/// in, while a deep-draught ship rides at anchor out in the stream, as carracks did off Belém.
+pub const MAX_BERTH_OUT_M: f64 = 2_000.0;
 /// A berth is searched outward this often (m).
 const BERTH_STEP_M: f64 = 5.0;
 
@@ -192,7 +193,7 @@ mod tests {
         assert!((gap - 40.0 / 3.0).abs() < 1e-6, "{gap}");
         // A hull too deep for the shallows within reach finds no berth.
         let deep = Hull {
-            draft_m: 20.0,
+            draft_m: 120.0,
             ..BOAT
         };
         assert!(berths(&sea, &s, &deep, 2).is_empty());
