@@ -16,7 +16,8 @@ Time Fly has three parts:
    into compact binary assets under `crates/timefly/assets/data/`.
 2. **`timefly_core`** (Rust) is the functional core: pure functions and validated values for deep
    time, plate tectonics, the paleo-surface timeline, region generation, rivers and lakes,
-   vegetation and flight. It has no Bevy app or ECS, and no I/O, clocks or globals.
+   vegetation, flight, and the people of the last 12,000 years: the chronology and its captions,
+   land use, settlements and boats. It has no Bevy app or ECS, and no I/O, clocks or globals.
 3. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
@@ -26,6 +27,9 @@ data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake─�
                                                                    ├─ globe/    (frames, plates, rotations)
                                                                    ├─ tiles/    (present-day 5° tiles + overview)
                                                                    └─ climate/  (past climate grids, 0–120 ka)
+                                                                            │
+HYDE 3.3 (owner's machine) ──timefly-bake landuse──▶ crates/timefly/assets/landuse/ (committed)
+data/culture/ (committed tables, compiled in) ─────────────────────────────┤
                                                                             │
                                          timefly (Bevy shell) ◀── loads ────┘
                                                   │ calls
@@ -40,11 +44,12 @@ data/sources.json ──timefly-fetch──▶ data/raw/ ──timefly-bake─�
 | `crates/timefly_core/` | The functional core library. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
+| `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
 | `crates/timefly/tests/assets/` | A tiny committed bake and fixture tiles that the tests run against. |
 | `tools/bake/` | The Python bake tool (`timefly-fetch`, `timefly-bake`, `timefly-hydro-ref`), managed with `uv`. |
 | `tools/dev/` | Developer scripts: the `target/` disk guard, the real-data test lists, the browser shader check, screenshot helpers. |
 | `tools/shader-check/` | The browser shader check's Node script, with its pinned `webgpu` package (`npm ci`). |
-| `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and small committed data compiled into the game (`hydrology/`). |
+| `data/` | Dataset pins (`sources.json`), dataset documentation (`README.md`) and small committed data compiled into the game (`hydrology/`, and `culture/`: the chronology, culture regions, human arrival, documented sites, settlement kits and the vessel table). |
 | `packaging/` | The web page (`web/index.html`), Linux `.deb` and Flatpak packaging, and scripts that stage tiles and climate for shipping. |
 | `docs/` | Design specs and plans (`superpowers/`), test evidence and performance notes (`testing/`), and developer notes (`dev/`). |
 | `.github/workflows/` | CI (`ci.yml`), the GitHub Pages deploy (`pages.yml`), Linux packages (`linux-package.yml`) and cache cleanup. |
@@ -90,7 +95,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
 
 ## The world model
 
-The game has two levels today:
+The game has two levels:
 
 - **The globe**: the whole planet at any age from the present back to 540 million years ago (Ma),
   drawn from the baked frames.
@@ -99,9 +104,9 @@ The game has two levels today:
   the globe and can hop to a neighbouring region by flying off the edge.
 
 Close up, a region is its own detail: Milestone 4 adds detail relief, plants and boulders down to
-grass height in the region itself, with no separate "Local" level to swap to. The design spec
-also describes street-level sites that hang off a region, settlements and cultural data. Those
-are not built yet. `data/culture/civilizations.csv` exists but no code reads it.
+grass height in the region itself, with no separate "Local" level to swap to. Milestone 5 puts
+people in it: farmland, settlements and boats at the ages they existed, and captions naming what
+happened at the place below (see [People](#people-culture-land-use-settlements-and-boats)).
 
 ### Time
 
@@ -124,6 +129,37 @@ and resolves positions both ways: a crust position (plate ID plus plate-fixed la
 to an era-frame direction, and back. Coordinate frames and the cube-map convention, shared with the
 bake tool, are in `geo` and `cube`.
 
+### People: culture, land use, settlements and boats
+
+Milestone 5 (plan: `docs/superpowers/plans/2026-12-02-milestone-5.md`, design sections D1–D8)
+adds four contexts to the core. Each is pure and reads committed tables compiled in with
+`include_str!`, so a place and an age always give the same answer on every region that covers it.
+
+- **Culture** (`timefly_core::culture`): the chronology (`data/culture/chronology.json`, baked by
+  `timefly-bake chronology` from the owner's `civilizations.csv` and the reviewed `mapping.json`),
+  the culture regions as spherical polygons (`regions.json`), which culture a place belongs to at
+  an age (`attribution`), the geologic epoch at a deep-time age (`epochs`), and which caption
+  shows and when (`captions::caption_step`, D5).
+- **Land use** (`timefly_core::landuse`): HYDE 3.3's population density and cropland, grazing and
+  built-up shares at a point and an age, bilinear within a step and linear between steps, with
+  the KK09 clearing floor applied at bake time. Whether people lived there at all comes from the
+  human arrival table (`landuse::arrival`, `human_arrival.json`), at every age. `landuse::parcels`
+  lays out the field parcels, a CPU twin of the terrain shader's `fields_at`, so trees stay off
+  farmed ground.
+- **Settlements** (`timefly_core::settlement`): documented sites first (`data/culture/sites/`,
+  baked by `timefly-bake sites`; the largest Harappan ones get a city plan, `settlement::city`),
+  then an era-frame lattice of candidate sites gated by arrival, ground, water and population
+  density. A layout is a pure function of its site in the site's own tangent frame, so
+  overlapping regions agree on every footprint. Each culture builds in a layout style
+  (`styles`) and with a kit family (`coverage`, `data/culture/kits.json`). The reserved
+  footprints (`SettlementField`) keep plants out of buildings, paths and fields.
+- **Watercraft** (`timefly_core::maritime`): the cited vessel table (`maritime.json`): hull types
+  with a speed and span of use, and entries putting a type on a river reach, a lake, a coast or a
+  sea lane for an era. `routes` builds and validates a river route on the era's river graph,
+  `lanes` coasts, sea lanes and lake loops on the era's water, `drawn` the part a region draws,
+  `motion` a boat's place, bob, roll and sway at a clock, and `harbours` where a settlement at
+  water moors boats.
+
 ## Data pipeline
 
 The bake tool is documented in detail in [`data/README.md`](data/README.md). In short:
@@ -135,6 +171,8 @@ The bake tool is documented in detail in [`data/README.md`](data/README.md). In 
 | `timefly-bake tiles` | `assets/data/tiles/` | 2,592 present-day 5° tiles (ETOPO 2022 elevation and Köppen-Geiger climate class) plus an overview, for region terrain. |
 | `timefly-bake climate` | `assets/data/climate/` | Past temperature and rainfall grids (Beyer et al. 2020) for 0 to 120 ka, read with HTTP range requests. |
 | `timefly-bake lakemap`, `rivers-today` | `data/hydrology/` | Present-day lakes and river courses, committed and compiled into the game. |
+| `timefly-bake chronology`, `regions`, `arrival`, `sites` | `data/culture/` | The chronology, culture regions, human arrival table and documented sites, committed and compiled into the game. |
+| `timefly-bake landuse`, `landuse-kk09` | `assets/landuse/` | HYDE 3.3 land-use steps with the KK09 clearing floor. Run on the owner's machine from HYDE files fetched in a browser; the output is committed. |
 
 The binary formats (`.tfgrid`, `.tfrot`, `.tfplates`) are each a small header plus one zstd frame.
 The Python writers are in `tools/bake/timefly_bake/formats.py` and the Rust readers in
@@ -166,16 +204,18 @@ argv and the query string into one `LaunchArgs`.
 | `TimePlugin` | `time` | `GlobeTime`, stop stepping, the `TimeChanged` event. |
 | `GlobeDataPlugin` | `data` | Loads the globe manifest, frames, footprints and rotations; builds the `Timeline` and `CrustModel`. |
 | `GlobePlugin` | `globe` | Globe meshes, materials, cameras and render modes. |
-| `RegionPlugin`, `HydroPlugin` | `region`, `hydro` | Region generation jobs and the per-era continental water pass. |
+| `RegionPlugin`, `HydroPlugin`, `LandUsePlugin` | `region`, `hydro`, `landuse` | Region generation jobs, the per-era continental water pass, and the land-use steps a region's age reads. |
 | `TerrainCdlodPlugin` | `terrain` | Draws the active region's terrain with CDLOD patches. |
 | `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly. |
+| `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
+| `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. |
 | `RegionWarmupPlugin` | `terrain::warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
 | `GlobeFlightPlugin`, `FlyCameraPlugin` | `globe_flight`, `fly_camera` | The dragonfly's flight and chase camera over the globe and in a region. |
 | `RegionNavigationPlugin` | `region::navigate` | Diving, climbing, hopping and snapshot changes between the two worlds. |
 | `CreaturePlugin` | `creature` | The dragonfly's mesh and animation. |
 | `CloudPlugin` | `cloud` | The full-screen cloud every transition hides behind. |
-| `GameUiPlugins` | `ui` | Time slider, loading status, credits, altitude, position and compass, measured speeds, frame-rate readouts, bug shots. |
+| `GameUiPlugins` | `ui` | Time slider, captions, loading status, credits, altitude, position and compass, measured speeds, frame-rate readouts, bug shots. |
 
 Benchmarks (`--scrub-bench`, `--region-bench`, `--low-flight-bench`, `--journey-bench`) add their
 own plugins from `bench/`. The low-flight bench flies the region bench's machinery low over the
@@ -249,7 +289,9 @@ A `RegionRequested` event runs one job at a time through these stages (`region/j
    notice, never a failure.
 3. **Water pass.** Wait for the era's continental water pass (`hydro`). It runs once per era and
    is cached. On the globe it is prefetched once the slider settles.
-4. **Climate.** For ages up to 120 ka, read the era's climate grids for biomes.
+4. **Climate and land use.** For ages up to 120 ka, read the era's climate grids for biomes.
+   Wait for the land-use steps bracketing the age (`landuse::LandUseGate`); a step that fails to
+   load leaves the region natural.
 5. **Generation.** Run `timefly_core::worldgen::generate`. Natively this runs on Bevy's async
    compute pool. On the web it runs in time-boxed slices each frame, since there are no threads.
 
@@ -316,12 +358,30 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   the window's size, stretched back up under a full-resolution HUD). Going back up, the scale
   restores first and the noise last. The controllers are pure (`timefly_core::render_scale`),
   and `--noise=` and `--render-scale=` pin either rung.
+- **Generated textures** (`textures.rs`, owner ruling O16): every surface texture is made in
+  code, a pure function of its surface that tiles seamlessly. The natural surfaces (soil, sand,
+  rock, grass, bark, leaves) are detail layers that multiply the biome palette; the settlement
+  kits have their own arrays (`settlement::textures`). All of it fits a 12 MB budget.
+- **Farmland** (`terrain.wesl`): where land use says people farmed, the terrain paints field
+  parcels, cropland and grazing at HYDE's shares, matching `landuse::parcels` on the CPU.
+- **Settlements** (`settlement/`): tiles of sites stream around the camera, placed by the pure
+  `timefly_core::settlement`, and drawn as instanced building forms generated in code with the
+  culture's kit material (`settlement.wesl`, one material per kit). Far buildings collapse to one
+  instanced block tier. The tiles hand the plants their reservation.
+- **Boats** (`ships/`): once the era's continental water pass is in, each vessel sailing at that
+  age gets a route; the part entering the region is traced along the drawn river, offshore along
+  the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.
+  Settlements at water moor the craft of the nearest route (`ships::harbour`). A date or region
+  change despawns every boat before the new world shows, and `world_consistency.rs` tests that
+  settlements and boats always follow the grid on screen.
 - **Flight** (`fly_camera.rs`): the dragonfly's region flight and chase camera. Speed scales with
   height above the ground, and the fly collides with the drawn ground, water, trunks and boulders.
 
 ### UI and diagnostics
 
-`ui/` holds the time slider, loading and failure status, credits (`Esc`), altitude, position and
+`ui/` holds the time slider, the captions (`ui::caption`: one fading line in the lower third
+naming the culture or geologic epoch below the fly, chosen by the core's `caption_step`, and held
+back while a transition line or the cloud shows), loading and failure status, credits (`Esc`), altitude, position and
 compass readouts, the regional minimap (`?`: the land and water of the 7 × 7 regions round the
 current one, read from the region's apron and turned heading-up), frame-rate and polygon
 counters, and bug shots (`F12` or the camera button saves a screenshot plus a JSON pose that
@@ -359,7 +419,9 @@ The same code builds for both targets. The main differences are:
   functions and the water pass, shared with the Python side.
 - **Integration tests** in `crates/timefly/tests/` run the real plugins headless against the tiny
   committed bake in `crates/timefly/tests/assets/`. These cover data loading, region loading,
-  plants, the benches, crash detection and shader compilation through `naga`.
+  plants, the benches, crash detection and shader compilation through `naga`. Headless
+  settlement and ship systems (`add_headless_settlement_systems`, `add_headless_ship_systems`)
+  let the consistency tests drive settlements and boats without a renderer.
 - **Browser shader check:** `tools/dev/tint-check.sh` compiles every composed shader variant with
   Tint, Chrome's WebGPU shader compiler, through Dawn's Node bindings (`tools/shader-check/`, no GPU
   needed). Tint enforces rules `naga` skips (fragment-stage uniformity for derivatives, f32 literal
@@ -370,7 +432,8 @@ The same code builds for both targets. The main differences are:
   keeps the list of which ones CI runs, and CI's `real-data` job bakes (with caching) and runs them.
 - **Bake tool tests** use `pytest` under `tools/bake/tests` (run by `linux-package.yml`).
 - **Examples** in `crates/timefly/examples/` render review images: `globe_shot`, `region_tour`,
-  `ui_tour`, `plant_sheet` and `coastline_diagnostic`.
+  `ui_tour`, `plant_sheet` and `coastline_diagnostic`. `town_draws` counts the draw calls a dense
+  town adds under the web renderer's limits.
 
 CI (`ci.yml`) runs formatting, Clippy, the test suite, the browser shader check, a wasm build
 check, the benches headless and the real-data job. Builds use the `ci-test` profile. The optional pre-commit hook in `.githooks/`
@@ -381,5 +444,8 @@ runs the water shader's tests when a `.wesl` file is staged (`git config core.ho
 - To change what the player sees, find the pure decision in `timefly_core` or the module's pure
   function first. The Bevy system around it is usually a thin gather and apply.
 - To change a shader that has a CPU twin, change both and run the tests that compare them.
+- To add a culture, settlement or vessel fact, edit the committed table in `data/culture/` with
+  its citation (rebaking with the matching `timefly-bake` subcommand where one produces it), and
+  run the core's table tests.
 - To add a dataset, pin it in `data/sources.json`, bake it in `tools/bake`, document it in
   `data/README.md`, and add its credit to `crates/timefly/assets/credits.txt`.
