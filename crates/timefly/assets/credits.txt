@@ -12,7 +12,7 @@ Volcanoes
   Smithsonian Institution, Global Volcanism Program, Volcanoes of the World.
   https://volcano.si.edu/ (283030, 321050, 341060 and 322160).
   NASA Earth Observatory, USGS, National Park Service, Geological Survey of Japan,
-  Tokyo Metropolitan Government and Universidad Michoacana de San Nicolás de Hidalgo.
+  Tokyo Metropolitan Government and Universidad Michoacana de San Nicolas de Hidalgo.
   Time Fly reconstructs simplified terrain from these sources. Site references
   and model assumptions are in data/volcanoes/.
 
