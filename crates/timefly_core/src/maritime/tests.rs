@@ -826,3 +826,32 @@ fn every_major_port_has_craft_at_every_stop_of_its_era() {
     }
     assert!(gaps.is_empty(), "{} gaps: {}", gaps.len(), gaps.join(", "));
 }
+
+#[test]
+fn ferry_traffic_stays_sparse_through_both_turns() {
+    let ferry = shipped_vessels()
+        .iter()
+        .find(|v| v.id == "helsinki-tallinn-ferry")
+        .unwrap();
+    for length in [1_000., 24_000., 60_000., 160_000., 300_000.] {
+        let count = ferry.count_among(length, Some(160.));
+        if length == 60_000. {
+            assert_eq!(count, 7);
+        }
+        let phases: Vec<_> = (0..count)
+            .map(|k| ferry.starting_phase_m(k, count, length))
+            .collect();
+        for tick in 0..=512 {
+            let t = 2.0 * length * f64::from(tick) / 512.0;
+            let mut positions: Vec<_> = phases
+                .iter()
+                .map(|&p| travel(length, p, t, 1.0).along_m)
+                .collect();
+            positions.sort_by(f64::total_cmp);
+            assert!(
+                positions.windows(3).all(|w| w[2] - w[0] > 2.0 * SIGHT_M),
+                "{length} {t} {positions:?}"
+            );
+        }
+    }
+}

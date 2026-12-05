@@ -117,11 +117,27 @@ impl Vessel {
     /// [`traffic_factor`], at least one. On a coast or sea lane, at most
     /// [`OPEN_WATER_PER_SIGHT`] within [`SIGHT_M`] (open-sea traffic stays sparse).
     pub fn count_among(&self, length_m: f64, density_per_km2: Option<f32>) -> u32 {
-        let mut per_100km = self.traffic_per_100km * traffic_factor(density_per_km2);
-        if matches!(self.water, Water::Coast { .. } | Water::SeaLane { .. }) {
-            per_100km = per_100km.min(OPEN_WATER_PER_SIGHT * 100_000.0 / (2.0 * SIGHT_M));
+        let per_100km = self.traffic_per_100km * traffic_factor(density_per_km2);
+        let count = ((per_100km * length_m / 100_000.0).round() as u32).max(1);
+        if !matches!(self.water, Water::Coast { .. } | Water::SeaLane { .. }) {
+            return count;
         }
-        ((per_100km * length_m / 100_000.0).round() as u32).max(1)
+        // On each leg of the ping-pong cycle, adjacent slots must be strictly
+        // farther apart than a full sight window, including both endpoints.
+        let limit = ((length_m / SIGHT_M).ceil() as u32).saturating_sub(1);
+        count.min(limit.max(OPEN_WATER_PER_SIGHT as u32))
+    }
+
+    /// Even spacing on the full cycle gives at most one boat per direction
+    /// in any sight window. Other waters retain independent slot phases.
+    pub fn starting_phase_m(&self, slot: u32, count: u32, length_m: f64) -> f64 {
+        if matches!(self.water, Water::Coast { .. } | Water::SeaLane { .. }) && count > 1 {
+            let cycle = 2.0 * length_m;
+            (motion::phase_m(&self.id, 0, length_m) + cycle * f64::from(slot) / f64::from(count))
+                % cycle
+        } else {
+            motion::phase_m(&self.id, slot, length_m)
+        }
     }
 }
 

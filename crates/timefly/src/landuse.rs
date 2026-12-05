@@ -236,6 +236,8 @@ pub struct LandUse {
     /// The loaded steps' ages, most recently fetched last.
     recent: Vec<YearsBp>,
     loading: Vec<StepLoad>,
+    /// The single region job still needs these handles this frame.
+    waiting_this_frame: bool,
     failures: HashMap<String, AssetRetry>,
 }
 
@@ -300,29 +302,36 @@ impl LandUse {
             return LandUseFetch::Unavailable;
         };
         let needed = self.steps.needed(age);
+        self.loading.retain(|load| needed.contains(&load.age));
         if needed.is_empty() {
             return LandUseFetch::Unavailable;
         }
+        // Protect both brackets before inserting either one, even if the other fails.
+        self.recent.retain(|a| !needed.contains(a));
+        self.recent
+            .extend(needed.iter().copied().filter(|a| self.steps.loaded(*a)));
         let mut pending = false;
         for &step in &needed {
             if self.steps.loaded(step) {
                 continue;
             }
             match self.poll_step(&manifest, step, server, grids, now_s) {
-                StepPoll::Loaded => {}
+                StepPoll::Loaded => {
+                    self.recent.push(step);
+                    if self.recent.len() > LANDUSE_CACHE_STEPS {
+                        self.steps.remove(self.recent.remove(0));
+                    }
+                }
                 StepPoll::Pending => pending = true,
-                StepPoll::Failed => return LandUseFetch::Unavailable,
+                StepPoll::Failed => {
+                    self.loading.clear();
+                    return LandUseFetch::Unavailable;
+                }
             }
         }
         if pending {
+            self.waiting_this_frame = true;
             return LandUseFetch::Pending;
-        }
-        // Most recently fetched last; drop the oldest beyond the cache, never a needed step.
-        self.recent.retain(|a| !needed.contains(a));
-        self.recent.extend(needed.iter().copied());
-        while self.recent.len() > LANDUSE_CACHE_STEPS {
-            let old = self.recent.remove(0);
-            self.steps.remove(old);
         }
         LandUseFetch::Ready(self.steps.clone())
     }
@@ -487,10 +496,20 @@ impl LandUseGate<'_> {
         Some(settled)
     }
 
-    /// The hop's hold ran out first: the region goes natural; the loads carry on for the next.
+    /// The hop's hold ran out first: the region goes natural; unclaimed loads are released after polling stops.
     pub fn give_up(&self, wait: &mut LandUseWait, why: &str) {
         warn!(reason = why, "region entered without land use");
         wait.0 = Some(None);
+    }
+}
+
+/// A cancelled job stops polling. Drop its strong handles even if no other region follows.
+fn release_abandoned_steps(mut landuse: ResMut<LandUse>) {
+    if !landuse.waiting_this_frame && !landuse.loading.is_empty() {
+        landuse.loading.clear();
+    }
+    if landuse.waiting_this_frame {
+        landuse.waiting_this_frame = false;
     }
 }
 
@@ -503,7 +522,8 @@ impl Plugin for LandUsePlugin {
         app.init_asset::<LandUseManifest>()
             .init_asset_loader::<LandUseManifestLoader>()
             .init_resource::<LandUse>()
-            .add_systems(Update, poll_landuse_manifest.before(RegionSystems));
+            .add_systems(Update, poll_landuse_manifest.before(RegionSystems))
+            .add_systems(Last, release_abandoned_steps);
         crate::clock::add_load_clock(app);
     }
 }

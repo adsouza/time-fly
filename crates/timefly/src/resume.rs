@@ -287,8 +287,8 @@ pub struct ResumeSaver {
     pub store: ResumeStore,
     /// The place last saved, so a fly at rest is not saved again.
     last_place: Option<Place>,
-    /// When it was saved (real seconds).
-    last_save_s: Option<f64>,
+    /// When a write was last attempted (real seconds), including failures.
+    last_attempt_s: Option<f64>,
     /// A failed write is logged once, not every second.
     warned: bool,
 }
@@ -298,7 +298,7 @@ impl ResumeSaver {
         ResumeSaver {
             store,
             last_place: None,
-            last_save_s: None,
+            last_attempt_s: None,
             warned: false,
         }
     }
@@ -348,7 +348,7 @@ fn save_flight(
     }
     let now = time.elapsed_secs_f64();
     let due = saver
-        .last_save_s
+        .last_attempt_s
         .is_none_or(|at| now - at >= SAVE_INTERVAL_S);
     if !(due || exiting) {
         return;
@@ -365,10 +365,12 @@ fn save_flight(
             return;
         }
     };
-    saver.last_place = Some(now_place);
-    saver.last_save_s = Some(now);
+    saver.last_attempt_s = Some(now);
     match saver.store.write(&json) {
-        Ok(()) => saver.warned = false,
+        Ok(()) => {
+            saver.last_place = Some(now_place);
+            saver.warned = false;
+        }
         Err(e) if !saver.warned => {
             warn!(error = %e, "resume: the flight was not saved");
             saver.warned = true;

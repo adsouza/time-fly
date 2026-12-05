@@ -4477,13 +4477,13 @@ fn every_vessel_is_drawn_on_water_in_its_region() {
             // The route's length inside the region's inner field, short of the trace's margin.
             let half = timefly_core::worldgen::REGION_SIZE_M / 2.0 - timefly::ships::EDGE_MARGIN_M;
             let within = |p: bevy::math::DVec2| p.x.abs().max(p.y.abs()) < half;
-            let inside_km = route_in_region(&grid, &route).map_or(0.0, |pts| {
-                pts.windows(2)
-                    .filter(|w| within(w[0]) && within(w[1]))
-                    .map(|w| w[0].distance(w[1]))
-                    .sum::<f64>()
-                    / 1e3
-            });
+            let inside_km = route_in_region(&grid, &route)
+                .iter()
+                .flat_map(|pts| pts.windows(2))
+                .filter(|w| within(w[0]) && within(w[1]))
+                .map(|w| w[0].distance(w[1]))
+                .sum::<f64>()
+                / 1e3;
             let routes = VesselRoutes {
                 age: Some(stop),
                 routes: vec![(k, Ok(route))],
