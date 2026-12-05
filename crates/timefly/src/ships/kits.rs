@@ -1084,11 +1084,11 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 ])
                 .collect(),
             funnels: vec![Funnel {
-                at: -0.93,
+                at: -0.86,
                 z_share: 0.0,
-                height_m: 9.0,
-                radius_m: 0.8,
-                base_m: 0.0,
+                height_m: 4.5,
+                radius_m: 1.4,
+                base_m: 6.9,
                 colour: 0,
             }],
             ..bare(

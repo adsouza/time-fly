@@ -15,8 +15,10 @@
 use bevy_math::DVec2;
 
 use super::Hull;
-use super::drawn::DrawnWater;
+use super::drawn::{DrawnWater, drawn_water_at};
 use crate::settlement::Tier;
+use crate::terrain::blended_water;
+use crate::worldgen::generate::RegionGrid;
 
 /// Boats moored by a village, a market town and a town.
 pub const VILLAGE_BERTHS: u32 = 2;
@@ -33,11 +35,25 @@ pub const MIN_STANDING_M: f64 = 1.5;
 /// A berth may lie at most this far (m) out from the shore point: a small boat finds water close
 /// in, while a deep-draught ship rides at anchor out in the stream, as carracks did off Belém.
 pub const MAX_BERTH_OUT_M: f64 = 2_000.0;
+/// A berth's water must be this much deeper than the hull's draft (m).
+pub const BERTH_CLEARANCE_M: f64 = 0.5;
 /// A berth is searched outward this often (m).
 const BERTH_STEP_M: f64 = 5.0;
 
-/// The drawn water at a point as a berth reads it: its kind and its depth (m).
+/// The drawn water at a point as a berth reads it: its kind and its depth (m), the water's
+/// thickness over the ground (no more than zero where the ground rises through it, as at a
+/// river's banks, where the water is not drawn).
 pub type WaterAt<'a> = &'a dyn Fn(DVec2) -> (DrawnWater, f64);
+
+/// The drawn water at local `p` in `grid` and its depth (m), as [`WaterAt`] reads it.
+pub fn drawn_water_depth(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
+    let w = drawn_water_at(grid, p);
+    let depth = match w {
+        DrawnWater::Dry => 0.0,
+        _ => f64::from(blended_water(grid, p.x, p.y).thickness_m),
+    };
+    (w, depth)
+}
 
 /// How many boats a settlement of `tier` moors.
 pub fn berths_for(tier: Tier) -> u32 {
@@ -61,7 +77,9 @@ pub struct Shore {
 /// Whether a boat could lie at a point (module docs), and whether its water stands.
 fn mooring_water(water: WaterAt, p: DVec2) -> Option<bool> {
     match water(p) {
-        (DrawnWater::River { ribbon_m }, _) if f64::from(ribbon_m) >= MIN_RIVER_HALF_M => {
+        (DrawnWater::River { ribbon_m }, depth)
+            if f64::from(ribbon_m) >= MIN_RIVER_HALF_M && depth > 0.0 =>
+        {
             Some(false)
         }
         (DrawnWater::Standing, depth) if depth >= MIN_STANDING_M => Some(true),
@@ -100,16 +118,20 @@ pub fn shore(water: WaterAt, centre: DVec2, radius_m: f64) -> Option<Shore> {
 }
 
 /// Whether a hull `hull` lying at `at` along `along` (unit) fits the water: its ends and its
-/// sides' midpoints are all on water at least the draft deep (standing) or inside a channel
-/// (a river reading at the ends and sides).
+/// sides' midpoints are all on drawn water at least the draft plus [`BERTH_CLEARANCE_M`] deep, on
+/// a river inside its channel too. The depth is the water's thickness over the ground: inside a
+/// river's ribbon the bank still rises through the shallows (a 3.5 m-draught ship moored in
+/// under a metre at Nanjing looked beached, the waterline hidden behind its hull).
 pub fn berth_fits(water: WaterAt, hull: &Hull, at: DVec2, along: DVec2) -> bool {
     let half_l = along * (hull.length_m / 2.0);
     let half_b = along.perp() * (hull.beam_m / 2.0 + 1.0);
     [at, at + half_l, at - half_l, at + half_b, at - half_b]
         .iter()
         .all(|&p| match water(p) {
-            (DrawnWater::River { ribbon_m }, _) => ribbon_m >= 0.0,
-            (DrawnWater::Standing, depth) => depth >= hull.draft_m + 0.5,
+            (DrawnWater::River { ribbon_m }, depth) => {
+                ribbon_m >= 0.0 && depth >= hull.draft_m + BERTH_CLEARANCE_M
+            }
+            (DrawnWater::Standing, depth) => depth >= hull.draft_m + BERTH_CLEARANCE_M,
             (DrawnWater::Dry, _) => false,
         })
 }

@@ -22,8 +22,10 @@ use std::sync::Arc;
 
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
-use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
-use timefly_core::maritime::harbours::{Berth, Shore, WaterAt, berths, berths_for};
+
+use timefly_core::maritime::harbours::{
+    Berth, Shore, WaterAt, berths, berths_for, drawn_water_depth,
+};
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::{Water, shipped_vessels};
 use timefly_core::settlement::{Landing, Site};
@@ -71,16 +73,6 @@ impl Harbours {
             commands.entity(e).despawn();
         }
     }
-}
-
-/// The drawn water at a point and its depth (m), as a berth reads it.
-fn water_at(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
-    let w = drawn_water_at(grid, p);
-    let depth = match w {
-        DrawnWater::Standing => f64::from(blended_water(grid, p.x, p.y).thickness_m),
-        _ => 0.0,
-    };
-    (w, depth)
 }
 
 /// The vessels a harbour on `standing` water at `at` may moor, in the order it tries them
@@ -196,7 +188,7 @@ pub fn moor_boats(
                 continue;
             }
             sized += 1;
-            let water = |p: DVec2| water_at(&grid, p);
+            let water = |p: DVec2| drawn_water_depth(&grid, p);
             let Some(shore) = layout
                 .landing
                 .and_then(|l| landing_shore(&site_basis(site), &basis, &l))
