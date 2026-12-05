@@ -4,10 +4,10 @@ Run `bash tools/dev/hybrid/run.sh` from the checkout root with the
 [regional dependencies](../south-america/README.md) and the HydroRIVERS v1
 af, sa, eu, as, si and au shapefile ZIPs in ~/Data. Add `--install` to replace
 the three routing assets after comparison. The script prints its scratch
-directory. Past snapshots continue to use rivers_today.json with historical_course_floors.bin
+directory. Snapshots through 250 years BP use the hybrid courses. Older snapshots use rivers_today.json with historical_course_floors.bin
 and historical_ridged_steps.bin. These are the curated tables from 592740f.
 Regenerate them together if the curated baseline changes. The modern bake
-only replaces the present-day set.
+only replaces the hybrid set. The estuary overlay and Farakka diversion remain present-only.
 
 The regional bakes select reaches at ≥20 m³/s. The merge retains courses
 outside the three regions and a named set of major courses and hand additions.

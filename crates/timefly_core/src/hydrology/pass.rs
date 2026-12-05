@@ -927,7 +927,7 @@ impl HydroPrep {
     /// where this era burnt its course node.
     fn blocked_steps(&self) -> Vec<(u32, u32)> {
         let shipped = || {
-            let s = if is_present_day(self.age) {
+            let s = if super::today_rivers::uses_hybrid(self.age) {
                 shipped_ridged_steps()
             } else {
                 super::ridged::historical_ridged_steps()

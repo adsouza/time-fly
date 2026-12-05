@@ -195,7 +195,7 @@ pub fn shipped_course_lines() -> &'static CourseLines {
     LINES.get_or_init(|| CourseLines::new(shipped_today_rivers()))
 }
 
-/// The lines of the courses burnt at `age` ([module docs](self)): the hybrid at present, the curated baseline where no past
+/// The lines of the courses burnt at `age` ([module docs](self)): the hybrid through 250 years BP, the curated baseline where no past
 /// course runs, else built once per set of running past courses.
 pub fn course_lines_at(age: YearsBp) -> &'static CourseLines {
     let running: Vec<usize> = shipped_past_rivers()
@@ -204,7 +204,7 @@ pub fn course_lines_at(age: YearsBp) -> &'static CourseLines {
         .filter(|(_, p)| p.runs_at(age))
         .map(|(k, _)| k)
         .collect();
-    if super::pass::is_present_day(age) {
+    if super::today_rivers::uses_hybrid(age) {
         return shipped_course_lines();
     }
     type Eras = Vec<(Vec<usize>, &'static CourseLines)>;

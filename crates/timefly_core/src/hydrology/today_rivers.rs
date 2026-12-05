@@ -33,6 +33,12 @@ use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 /// The shipped table's JSON.
 pub const TODAY_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_hybrid.json");
 
+/// Reuse surveyed geography through 250 years BP. Modern engineered
+/// diversions and reservoir rules keep their own present-day gate.
+pub(super) fn uses_hybrid(age: YearsBp) -> bool {
+    age.0 <= 250.0
+}
+
 const HISTORICAL_JSON: &str = include_str!("../../../../data/hydrology/rivers_today.json");
 
 fn historical_rivers() -> &'static [TodayRiver] {
@@ -296,7 +302,7 @@ pub fn past_rivers_at(age: YearsBp) -> impl Iterator<Item = &'static PastRiver> 
 /// each with the era's detour of it, then the era's whole past courses.
 pub fn era_courses(age: YearsBp) -> Vec<TodayRiver> {
     let (detours, past): (Vec<&PastRiver>, Vec<_>) = past_rivers_at(age).partition(|p| p.detour);
-    (if super::pass::is_present_day(age) {
+    (if uses_hybrid(age) {
         shipped_today_rivers()
     } else {
         historical_rivers()
@@ -1120,7 +1126,7 @@ pub(crate) enum TodayTable {
 /// gathered ([`BurntNodes`]) while the elevation stays the era's own, then every burnt node is
 /// lowered ([`TODAY_RIVER_BURN_M`] below its level, never across sea level).
 pub(crate) struct TodayBurn {
-    present: bool,
+    age: YearsBp,
     /// The past courses the era burns after today's ([`past_rivers_at`]), and the next of them.
     past: Vec<&'static TodayRiver>,
     next_past: usize,
@@ -1212,11 +1218,11 @@ impl TodayBurn {
             past_rivers_at(age).partition(|p| p.detour);
         Self {
             table,
-            present: super::pass::is_present_day(age),
+            age,
             detours,
             past: past.iter().map(|p| &p.river).collect(),
             next_past: 0,
-            reader: TodayRiverReader::new(if super::pass::is_present_day(age) {
+            reader: TodayRiverReader::new(if uses_hybrid(age) {
                 TODAY_RIVERS_JSON
             } else {
                 HISTORICAL_JSON
@@ -1321,7 +1327,7 @@ impl TodayBurn {
                 // The shipped courses read their nodes' floors where the lattice is theirs.
                 let floors = matches!(table, TodayTable::Shipped)
                     .then(|| {
-                        if self.present {
+                        if uses_hybrid(self.age) {
                             shipped_course_floors()
                         } else {
                             super::course_floor::historical_course_floors()
@@ -1365,7 +1371,7 @@ impl TodayBurn {
                 Some(mut river) => {
                     used += course_read_units(&river);
                     // Retain the Bhagirathi downstream of the feeder junction.
-                    if !self.present
+                    if !super::pass::is_present_day(self.age)
                         && river.name == "Ganges"
                         && river.points.first() == Some(&(24.806, 87.938))
                         && let Some(junction) =
@@ -1509,14 +1515,17 @@ mod tests {
     }
 
     /// Harappa's age (2260 BCE) burns the detoured Ravi and Indus and the Hakra and Chautang
-    /// after the curated courses. Only the present uses the modern hybrid.
+    /// after the curated courses. The last 250 years use the modern hybrid.
     #[test]
     fn the_burn_takes_the_eras_past_courses() {
         let courses = |age: YearsBp| {
             let mut burn = TodayBurn::new(Vec::new(), age);
             std::iter::from_fn(move || burn.next_shipped()).collect::<Vec<_>>()
         };
-        assert_eq!(courses(YearsBp(0.0)), shipped_today_rivers());
+        for age in [0.0, 100.0, 250.0] {
+            assert_eq!(courses(YearsBp(age)), shipped_today_rivers());
+        }
+        assert_eq!(courses(YearsBp(251.0)), historical_rivers());
         let baseline = historical_rivers();
         assert_eq!(courses(bce_to_bp(1000.0)), baseline);
         let hash = crate::hydrology::ridged::table_hash(HISTORICAL_JSON);
