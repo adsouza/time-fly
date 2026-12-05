@@ -6,6 +6,8 @@ Explore the last 540 million years of Earth's history as a dragonfly flying over
 
 [Play Time Fly in a WebGPU browser](https://adsouza.github.io/time-fly/).
 
+Over the last 12,000 years the world has people in it. Between the standard snapshots, `[` and `]` also stop at cultural moments, and a caption in the lower third names the culture that lived below you at that date (or, in deep time, the geologic epoch, such as the Late Cretaceous). Fly low in a region to see farmland laid out where people farmed, villages and towns built in the style and materials of their culture, and boats of their era sailing its rivers, lakes and coasts or moored at its harbours. The settlements, crops and craft follow cited sources: HYDE 3.3 for land use and population, and the archaeological record for sites, buildings and vessels.
+
 ## Keyboard and mouse controls
 
 - `Shift` + `↑` / `↓` set the cruise throttle: each press steps it a quarter, from flying backward at 1x to forward at 4x. The dragonfly keeps flying at that speed with no key held.
@@ -52,6 +54,8 @@ cargo install --locked wasm-server-runner
 cd crates/timefly
 cargo run --locked --profile web-release --target wasm32-unknown-unknown -p timefly
 ```
+
+The land-use data (HYDE 3.3) and the cultural tables are already committed, so they need no bake step.
 
 [data/README.md](data/README.md) describes each dataset and what each bake step writes.
 
