@@ -1203,11 +1203,17 @@ pub const INDUS_GAUGE_RATIO: f64 = 2.0;
 /// The slice stops (M5 plan, O12 and O17) as game years: 2260 BCE and 2610 BCE.
 pub const SLICE_STOPS: &[(&str, f64)] = &[("2260 BCE", 4285.0), ("2610 BCE", 4635.0)];
 
-/// The slice's documented cities (M5 Task 5, Step 3), with their published centres.
-pub const SLICE_SITES: &[(&str, (f64, f64))] = &[
-    ("Mohenjo-daro", (27.33, 68.14)),
-    ("Harappa", (30.63, 72.86)),
-];
+/// Measure published centres before the settlement placer adjusts them for water.
+/// Keep Mohenjo-daro at 2610 BCE as the plan's explicit pre-occupation comparison.
+fn slice_sites(
+    age: YearsBp,
+) -> impl Iterator<Item = &'static timefly_core::settlement::DocumentedSite> {
+    timefly_core::settlement::shipped_sites()
+        .iter()
+        .filter(move |site| {
+            site.occupied(age) || (site.name == "Mohenjo-daro" && age == YearsBp(4635.0))
+        })
+}
 
 /// A channel carrying at least this much counts as a river a city could stand on (m³/s).
 pub const SITE_RIVER_MIN_M3S: f64 = 50.0;
@@ -1915,8 +1921,18 @@ pub fn hydro_check(
     if sizes.recent_n == HYDRO_RECENT_N {
         for &(label, years) in SLICE_STOPS {
             let run = pass_at(YearsBp(years))?;
-            for &(site, at) in SLICE_SITES {
-                site_lines.push(site_line(&run.hydrology, label, site, at));
+            for site in slice_sites(YearsBp(years)) {
+                let name = if site.occupied(YearsBp(years)) {
+                    site.name.clone()
+                } else {
+                    format!("{} (pre-occupation comparison)", site.name)
+                };
+                site_lines.push(site_line(
+                    &run.hydrology,
+                    label,
+                    &name,
+                    geo_to_latlon(site.centre),
+                ));
             }
             boat_lines.extend(vessel_lines(&run.hydrology, label, YearsBp(years)));
         }
@@ -3085,6 +3101,24 @@ mod tests {
         // A zero-length reach is a point.
         assert!((segment_km(dir(27.5, 68.0), a, a) - km_between(dir(27.5, 68.0), a)).abs() < 1e-9);
         assert_eq!(SLICE_STOPS, &[("2260 BCE", 4285.0), ("2610 BCE", 4635.0)]);
+    }
+
+    #[test]
+    fn slice_measurements_follow_occupation_and_keep_the_earlier_city_comparison() {
+        let names = |age| {
+            slice_sites(YearsBp(age))
+                .map(|s| s.name.as_str())
+                .collect::<Vec<_>>()
+        };
+        let later = names(4285.0);
+        let earlier = names(4635.0);
+        assert_eq!((later.len(), earlier.len()), (14, 7));
+        assert!(later.contains(&"Lothal") && !earlier.contains(&"Lothal"));
+        assert!(earlier.contains(&"Kot Diji") && !later.contains(&"Kot Diji"));
+        for sites in [later, earlier] {
+            assert!(sites.contains(&"Mohenjo-daro") && sites.contains(&"Harappa"));
+            assert!(!sites.contains(&"Pirak"));
+        }
     }
 
     /// M5 Task 1a: the Indus has 2x targets at its upstream gauges against natural flows, and a
