@@ -3250,3 +3250,27 @@ fn the_mississippi_reaches_the_gulf_past_new_orleans() {
         "the Mississippi misses New Orleans or the Gulf at {failed:?} ka"
     );
 }
+
+/// The 2026-12-05 Bioko capture showed a strip of raised terrain separated from
+/// the island by a spurious channel. Cross the north coast from land to sea.
+#[test]
+#[ignore = "reads the real bake and climate"]
+fn bioko_has_one_shoreline() {
+    with_real_region(3.76688, 8.9032, 0.0001, |hydro, field, mut spec| {
+        spec.seed = 2132672514;
+        let region = RegionGenerator::new(spec, field, Some(hydro));
+        for lon in [8.89, 8.895, 8.90, 8.905, 8.91] {
+            let profile: Vec<_> = (0..=50)
+                .map(|i| {
+                    let dir = geo_to_render(latlon_to_geo(3.735 + f64::from(i) * 0.001, lon));
+                    region.sample_point(dir).0
+                })
+                .collect();
+            assert!(profile[0] > 0.0 && profile[50] < -4.0, "{lon}: {profile:?}");
+            assert!(
+                profile.windows(2).all(|p| p[0] > 0.0 || p[1] <= 0.0),
+                "{lon}: {profile:?}"
+            );
+        }
+    });
+}

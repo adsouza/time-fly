@@ -277,7 +277,7 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
         // Crowns share a tile mesh. Evaluate their fades at the geometry, in 3D,
         // so gaining altitude or crossing a tile boundary never reveals a whole tile.
         out.distance = length(world - view.world_position);
-        let outer = smoothstep(0.75 * look.far.w, look.far.w, out.distance);
+        let outer = smoothstep(0.55 * look.far.w, look.far.w, out.distance);
         out.fade = smoothstep(look.far.x, look.far.y, out.distance)
             * (1.0 - outer) * (f32(tag & 255u) / 255.0);
     }

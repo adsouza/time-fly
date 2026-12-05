@@ -94,7 +94,7 @@ pub const BRUSH_STRENGTH: f32 = 0.08;
 /// only; the geometry and the slope rules (rock, snow) use the true slope.
 pub const RELIEF_EXAGGERATION: f32 = 1.8;
 
-/// The ramp's shade level for snow (others keep 0.16): lifted so snow in shadow is paler than
+/// The ramp's shade level for snow (others use 0.27): lifted so snow in shadow is paler than
 /// before (darkest 5 % over brightest 20 % of a snowfield: 0.57, against 0.45 with the plain
 /// floor). The half-light (0.58) and full-light (1.0) bands do not move, so sunlit snow is
 /// unchanged and relief stays readable.
