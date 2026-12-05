@@ -243,13 +243,14 @@
     {
       "id": "chinese-junk",
       "name": "Chinese junk",
-      "era": ["900 CE", "1900 CE"],
+      "era": ["200 BCE", "1950 CE"],
       "hull": { "length_m": 30.0, "beam_m": 9.0, "draft_m": 3.0 },
       "speed_mps": 2.5,
       "look": "A flat-bottomed, square-ended hull with a high stern, two or three masts carrying battened lug sails and a large stern rudder.",
       "calls": [
         "size: 30 m by 9 m, near the Quanzhou ship",
-        "speed: 2.5 m/s"
+        "speed: 2.5 m/s",
+        "range: from the Han, whose river boats already had the stern rudder (the Guangzhou pottery model, 1st century CE), to the 1950s, when Worcester still recorded the Yangtze's junks; the sea routes keep 900 to 1900 CE"
       ],
       "citations": [
         "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)",
@@ -305,6 +306,21 @@
       "citations": [
         "Hunter, L. C. (1949). Steamboats on the Western Rivers: An Economic and Technological History. Cambridge, MA: Harvard University Press. (Mississippi steamboats from the 1810s.)",
         "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)"
+      ]
+    },
+    {
+      "id": "river-cargo-ship",
+      "name": "River cargo ship",
+      "era": ["1950 CE", "present"],
+      "hull": { "length_m": 90.0, "beam_m": 16.0, "draft_m": 3.5 },
+      "speed_mps": 4.0,
+      "look": "A long, low steel hull of covered holds, a white deckhouse and bridge at the stern with a short funnel.",
+      "calls": [
+        "size: 90 m by 16 m with a 3.5 m draft, a self-propelled Yangtze bulk or container ship of a few thousand tonnes",
+        "speed: 4 m/s"
+      ],
+      "citations": [
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
       ]
     },
     {
@@ -984,6 +1000,24 @@
       ]
     },
     {
+      "id": "yangtze-dugout",
+      "type": "dugout-canoe",
+      "culture": "Neolithic Chinese",
+      "water": {
+        "kind": "river",
+        "river": "Yangtze",
+        "from": [30.58, 114.3],
+        "from_note": "Wuhan",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["6000 BCE", "200 BCE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Jiang, L. & Liu, L. (2005). The discovery of an 8000-year-old dugout canoe at Kuahuqiao in the Lower Yangzi River, China. Antiquity 79(305), Project Gallery. (Neolithic dugouts and paddles of the lower Yangzi.)"
+      ]
+    },
+    {
       "id": "yangtze-junk",
       "type": "chinese-junk",
       "culture": "Chinese",
@@ -995,10 +1029,72 @@
         "to": null,
         "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
       },
-      "era": ["900 CE", "1900 CE"],
+      "era": ["200 BCE", "1950 CE"],
       "traffic_per_100km": 1.0,
       "citations": [
-        "Worcester, G. R. G. (1971). The Junks and Sampans of the Yangtze. Annapolis: Naval Institute Press."
+        "Worcester, G. R. G. (1971). The Junks and Sampans of the Yangtze. Annapolis: Naval Institute Press.",
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)"
+      ]
+    },
+    {
+      "id": "yangtze-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "Chinese and British",
+      "water": {
+        "kind": "river",
+        "river": "Yangtze",
+        "from": [30.58, 114.3],
+        "from_note": "Wuhan",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1870 CE", "1950 CE"],
+      "traffic_per_100km": 0.5,
+      "calls": [
+        "look: most Yangtze steamers were screw-driven; the river steamer kit stands for them"
+      ],
+      "citations": [
+        "Reinhardt, A. (2018). Navigating Semi-colonialism: Shipping, Sovereignty, and Nation-Building in China, 1860-1937. Cambridge, MA: Harvard University Asia Center. (Steamers on the Yangtze from Shanghai to Hankou from the 1860s and up to Yichang and the Gorges later.)"
+      ]
+    },
+    {
+      "id": "yangtze-cargo-ship",
+      "type": "river-cargo-ship",
+      "culture": "Chinese",
+      "water": {
+        "kind": "river",
+        "river": "Yangtze",
+        "from": [30.58, 114.3],
+        "from_note": "Wuhan",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 3.0,
+      "citations": [
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "yellow-river-junk",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {
+        "kind": "river",
+        "river": "Yellow River",
+        "from": [34.8, 111.4],
+        "from_note": "below the Sanmenxia gorge, whose rapids stopped through traffic",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["200 BCE", "1900 CE"],
+      "traffic_per_100km": 0.5,
+      "calls": [
+        "course: the river runs its present course; its older courses to the sea (south of Shandong 1128 to 1855) are M6's"
+      ],
+      "citations": [
+        "Pietz, D. A. (2015). The Yellow River: The Problem of Water in Modern China. Cambridge, MA: Harvard University Press. (Grain and salt boats on the lower Yellow River, the Sanmenxia gorge that stopped through traffic, and the river's shifting course.)",
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)"
       ]
     },
     {

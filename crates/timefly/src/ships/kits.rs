@@ -1046,6 +1046,66 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.15, 0.18, 0.25, 0.6),
             )
         },
+        // A long, low steel hull of covered holds, a white deckhouse and bridge at the stern
+        // with a short funnel.
+        "river-cargo-ship" => VesselKit {
+            colours: vec![
+                paint(0.12, 0.12, 0.13, 0.6),
+                paint(0.92, 0.92, 0.9, 0.7),
+                paint(0.2, 0.4, 0.3, 0.7),
+            ],
+            cabins: [-0.45f32, -0.15, 0.15, 0.45]
+                .into_iter()
+                .map(|at| Cabin {
+                    at,
+                    length_share: 0.27,
+                    beam_share: 0.85,
+                    height_m: 1.2,
+                    base_m: 0.0,
+                    colour: 2,
+                })
+                .chain([
+                    Cabin {
+                        at: -0.86,
+                        length_share: 0.1,
+                        beam_share: 0.9,
+                        height_m: 4.5,
+                        base_m: 0.0,
+                        colour: 1,
+                    },
+                    Cabin {
+                        at: -0.86,
+                        length_share: 0.07,
+                        beam_share: 1.0,
+                        height_m: 2.4,
+                        base_m: 4.5,
+                        colour: 1,
+                    },
+                ])
+                .collect(),
+            funnels: vec![Funnel {
+                at: -0.93,
+                z_share: 0.0,
+                height_m: 9.0,
+                radius_m: 0.8,
+                base_m: 0.0,
+                colour: 0,
+            }],
+            ..bare(
+                HullForm {
+                    deck_m: 1.6,
+                    prow_rise_m: 1.2,
+                    stern_rise_m: 0.4,
+                    rise_power: 3.0,
+                    fineness: 5.0,
+                    end_share: 0.08,
+                    flat_to: 0.85,
+                    chine: 0.95,
+                    ..BASE_FORM
+                },
+                paint(0.12, 0.12, 0.13, 0.6),
+            )
+        },
         // A tall white hull with passenger decks, the bridge forward and a funnel aft.
         "ferry" => VesselKit {
             colours: vec![paint(0.92, 0.92, 0.92, 0.6), paint(0.15, 0.25, 0.55, 0.6)],
