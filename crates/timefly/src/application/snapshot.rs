@@ -295,6 +295,7 @@ pub fn shot_pose(inputs: ShotInputs) -> ShotPose {
     let id = bevy::asset::uuid::Uuid::new_v4();
     ShotPose {
         version: SIDECAR_VERSION,
+        generation: None,
         file: format!("{stem}+{id}.png"),
         utc: inputs.utc.rfc3339(),
         world: place.world,
@@ -397,6 +398,7 @@ impl Plugin for ShotRestorePlugin {
 /// What a bug shot reads, besides the place (also what `crate::resume` saves).
 #[derive(SystemParam)]
 pub(crate) struct ShotSources<'w, 's> {
+    provenance: Option<Res<'w, crate::region::RegionProvenance>>,
     place: Res<'w, FlyPlace>,
     flight: Res<'w, GlobeFlightState>,
     look: Res<'w, GlobeLook>,
@@ -439,7 +441,7 @@ impl ShotSources<'_, '_> {
         let (session_id, build) = self.session.as_ref().map_or(("unknown", "unknown"), |s| {
             (s.id.as_str(), s.build.as_str())
         });
-        Some(shot_pose(ShotInputs {
+        let mut pose = shot_pose(ShotInputs {
             place,
             globe: self.flight.0,
             look_offset_deg: self.look.offset_deg,
@@ -451,7 +453,17 @@ impl ShotSources<'_, '_> {
             window,
             noise: self.noise.as_deref().map(noise_shot),
             render_scale: self.render_scale.as_deref().map(RenderScale::scale),
-        }))
+        });
+        if place.world == ShotWorld::Region
+            && let Some(source) = &self.provenance
+            && pose
+                .region
+                .as_ref()
+                .is_some_and(|r| r.spec() == source.spec)
+        {
+            pose.generation = Some(source.contract.clone());
+        }
+        Some(pose)
     }
 }
 
@@ -493,6 +505,7 @@ pub enum RestoreKind {
 /// Only placement data crosses from the saved schema into the live restoration.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RestorePose {
+    pub generation: Option<crate::region::GenerationContract>,
     pub file: String,
     pub era: YearsBp,
     pub globe: GlobeFlight,
@@ -508,6 +521,7 @@ impl From<ShotPose> for RestorePose {
             .filter(|_| saved.world == ShotWorld::Region)
             .map(|r| (r.spec(), r.fly()));
         Self {
+            generation: saved.generation,
             file: saved.file,
             era: YearsBp(saved.era_years),
             globe: GlobeFlight {
@@ -529,7 +543,7 @@ pub struct ShotRestore {
     pub stage: RestoreStage,
     pub kind: RestoreKind,
     /// The [`LoadClock`] when the region was asked for.
-    requested_at_s: f64,
+    requested_at: Option<std::time::Duration>,
     pub pending: PendingRestore,
 }
 
@@ -539,7 +553,7 @@ impl ShotRestore {
             pose: pose.into(),
             stage: RestoreStage::WaitGlobe,
             kind: RestoreKind::Repro,
-            requested_at_s: 0.0,
+            requested_at: None,
             pending: PendingRestore::default(),
         }
     }
@@ -639,6 +653,17 @@ fn restore_shot(
     let mut failed = false;
     for event in outcomes.read() {
         let shown = matches!(event.result, RegionResult::Shown(_));
+        if restore.pending.id == Some(event.id)
+            && let RegionResult::Shown(inputs) = &event.result
+            && let Some(saved) = &pose.generation
+            && saved != &inputs.contract
+        {
+            warn!(
+                saved_generator = saved.generator,
+                current_generator = inputs.contract.generator,
+                "saved region generation inputs differ from this build"
+            );
+        }
         if restore.stage == RestoreStage::Requested
             && let Some(trace) = trace.as_deref_mut()
         {
@@ -656,7 +681,10 @@ fn restore_shot(
                     && (resume || r.grid.spec.snapshot == want.snapshot)
             })
         });
-    let waited_s = clock.elapsed_s - restore.requested_at_s;
+    let now_load = std::time::Duration::try_from_secs_f64(clock.elapsed_s).unwrap_or_default();
+    let waited_s = restore
+        .requested_at
+        .map_or(0.0, |start| now_load.saturating_sub(start).as_secs_f64());
     let observation = Observation {
         interactive: matches!(
             status.as_deref(),
@@ -704,7 +732,7 @@ fn restore_shot(
                 });
             }
             restore.pending.id = Some(RequestId(id.id));
-            restore.requested_at_s = clock.elapsed_s;
+            restore.requested_at = Some(now_load);
             info!(
                 file = pose.file,
                 request_id = id.id,

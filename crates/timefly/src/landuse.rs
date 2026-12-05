@@ -74,6 +74,7 @@ impl LandUseFile {
 /// The parsed `landuse/manifest.json`.
 #[derive(Asset, TypePath, Clone, Debug, PartialEq)]
 pub struct LandUseManifest {
+    pub manifest_sha256: String,
     pub density_scale: f32,
     /// In the manifest's order (the bake writes the oldest first).
     pub steps: Vec<LandUseFile>,
@@ -152,6 +153,7 @@ impl LandUseManifest {
             return Err(LandUseManifestError::Filename(s.file.clone()));
         }
         Ok(LandUseManifest {
+            manifest_sha256: timefly_core::sha256::sha256_hex(bytes),
             density_scale: file.density_scale,
             steps: file.steps,
         })
@@ -370,9 +372,12 @@ impl LandUse {
         };
         let load = self.loading.remove(k);
         let failure = self.failures.entry(load.path.clone()).or_default();
-        problem.record(failure, now_s);
-        warn!(path = %load.path, error = %problem, retry_at_s = failure.retry_at_s,
-            "land-use step unavailable; regions that read it stay natural");
+        problem.recover(
+            &load.path,
+            crate::grid_load::GridFallback::Natural,
+            failure,
+            now_s,
+        );
         StepPoll::Failed
     }
 }
@@ -460,6 +465,12 @@ pub struct LandUseGate<'w> {
 }
 
 impl LandUseGate<'_> {
+    pub(crate) fn manifest_revision(&self) -> Option<String> {
+        self.landuse
+            .as_ref()?
+            .manifest()
+            .map(|m| m.manifest_sha256.clone())
+    }
     /// `Some(steps)` once the steps the age reads are loaded, `Some(None)` where nothing can be
     /// known (no plugin, no manifest, a failed step, an age older than HYDE), `None` while
     /// loading. Once settled, the result stays in `wait`.

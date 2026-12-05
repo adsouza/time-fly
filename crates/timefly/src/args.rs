@@ -10,8 +10,8 @@
 //! with `--` is the next flag, never a value.
 //! `--check-data` and `--hydro-check` take their optional values only as `--flag=VALUE`.
 
-use timefly_core::deep_time::MAX_YEARS_BP;
 use timefly_core::render_scale::RENDER_SCALE_PIN_MIN;
+use timefly_core::{deep_time::YearsBp, geo::Coordinates};
 
 use crate::diagnostics::ProbeMode;
 
@@ -195,13 +195,11 @@ pub fn parse_region(text: &str) -> Option<RegionArg> {
     let [lat_deg, lon_deg, years] = values[..] else {
         return None;
     };
-    let ok = (-90.0..=90.0).contains(&lat_deg)
-        && (-180.0..=180.0).contains(&lon_deg)
-        && (0.0..=MAX_YEARS_BP).contains(&years);
-    ok.then_some(RegionArg {
+    let (lat_deg, lon_deg) = Coordinates::degrees(lat_deg, lon_deg)?.lat_lon();
+    Some(RegionArg {
         lat_deg,
         lon_deg,
-        years,
+        years: YearsBp::checked(years)?.0,
     })
 }
 

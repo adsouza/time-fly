@@ -1,6 +1,7 @@
 //! Application state and operations shared by flight, persistence and presentation.
 pub mod placement;
 pub mod position;
+pub mod simulation;
 pub mod snapshot;
 
 /// Optional diagnostic capture. Retain a complete prefix so dropped events cannot

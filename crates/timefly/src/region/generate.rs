@@ -55,6 +55,51 @@ pub const WEB_ECOLOGY_ROWS: u32 = 16;
 /// generated row.
 pub const WEB_LANDUSE_ROWS: u32 = 8;
 
+/// Shared post-processing pipeline. Each transition consumes at most one strip.
+/// Ecology supplies the natural field before the optional historical overlay.
+enum PostPass {
+    Ecology(Box<EcologyPass>),
+    LandUse(LandUsePass),
+    Done,
+}
+
+impl PostPass {
+    fn start(field: &timefly_core::worldgen::generate::Field) -> Self {
+        Self::Ecology(Box::new(EcologyPass::new(field)))
+    }
+
+    fn step(
+        &mut self,
+        field: &mut timefly_core::worldgen::generate::Field,
+        inputs: &GenInputs,
+        times: &mut PrepTimes,
+    ) -> bool {
+        let started = Instant::now();
+        match self {
+            Self::Ecology(pass) => {
+                if pass.step(field, WEB_ECOLOGY_ROWS) {
+                    *self = inputs.landuse.as_deref().map_or(Self::Done, |steps| {
+                        Self::LandUse(LandUsePass::new(&inputs.spec, steps))
+                    });
+                }
+                times.ecology_ms += started.elapsed().as_secs_f64() * 1000.0;
+            }
+            Self::LandUse(pass) => {
+                let steps = inputs
+                    .landuse
+                    .as_deref()
+                    .expect("land-use stage requires steps");
+                if pass.step(field, steps, WEB_LANDUSE_ROWS) {
+                    *self = Self::Done;
+                }
+                times.land_use_ms += started.elapsed().as_secs_f64() * 1000.0;
+            }
+            Self::Done => {}
+        }
+        matches!(self, Self::Done)
+    }
+}
+
 /// Why a region could not be generated.
 #[derive(thiserror::Error, Clone, Debug, PartialEq, Eq)]
 pub enum GenError {
@@ -106,6 +151,10 @@ pub struct GenInputs {
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct PrepTimes {
     ms: [f64; PrepStage::ALL.len()],
+    pub ecology_ms: f64,
+    pub land_use_ms: f64,
+    pub grid_bytes: usize,
+    pub slice_overruns: u32,
 }
 
 impl PrepTimes {
@@ -354,7 +403,6 @@ pub(super) fn generate_until_cancelled(
     cancel: &std::sync::atomic::AtomicBool,
 ) -> Result<(RegionGrid, PrepTimes), GenError> {
     use bevy::tasks::AsyncComputeTaskPool;
-    use timefly_core::worldgen::generate::landuse::landuse_pass;
 
     use crate::diagnostics::hop_memory::trace_generation;
 
@@ -418,11 +466,19 @@ pub(super) fn generate_until_cancelled(
         blocks.iter().map(FieldRows::bytes).sum()
     });
     let apron_blocks = blocks.split_off(inner_blocks);
-    let mut grid = generator.assemble(blocks, apron_blocks);
-    if let Some(steps) = inputs.landuse.as_deref() {
-        landuse_pass(&mut grid.inner, &inputs.spec, steps);
-        landuse_pass(&mut grid.apron, &inputs.spec, steps);
+    let mut grid = generator.join_rows(blocks, apron_blocks);
+    for field in [&mut grid.inner, &mut grid.apron] {
+        let mut pass = PostPass::start(field);
+        loop {
+            if cancel.load(Ordering::Relaxed) {
+                return Err(GenError::Cancelled);
+            }
+            if pass.step(field, inputs, &mut times) {
+                break;
+            }
+        }
     }
+    times.grid_bytes = grid.bytes();
     trace_generation("assembled: grid", || grid.bytes());
     drop(owned);
     trace_generation("generator dropped", || 0);
@@ -478,23 +534,18 @@ async fn run_budgeted(
     let [inner, apron] = done;
     let mut grid = generator.join_rows(inner, apron);
     slice.yield_if_spent().await;
-    // The ecology post-pass in row strips (`assemble` runs it whole on native).
     for field in [&mut grid.inner, &mut grid.apron] {
-        let mut pass = EcologyPass::new(field);
-        while !pass.step(field, WEB_ECOLOGY_ROWS) {
+        let mut pass = PostPass::start(field);
+        while !pass.step(field, &inputs, &mut stages) {
             slice.yield_if_spent().await;
         }
     }
-    // The land-use pass in row strips (M5 Task 9), as native runs it whole.
-    if let Some(steps) = inputs.landuse.as_deref() {
-        for field in [&mut grid.inner, &mut grid.apron] {
-            let mut pass = LandUsePass::new(&inputs.spec, steps);
-            while !pass.step(field, steps, WEB_LANDUSE_ROWS) {
-                slice.yield_if_spent().await;
-            }
-        }
-    }
     slice.record();
+    stages.grid_bytes = grid.bytes();
+    stages.slice_overruns = slice.overruns;
+    *times
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = stages;
     info!(
         slices = slice.count,
         longest_ms = format!("{:.1}", slice.longest.as_secs_f64() * 1e3),

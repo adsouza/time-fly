@@ -97,6 +97,23 @@ pub enum RegionState {
 
 pub use timefly_flow::{RequestId, RequestPurpose};
 
+/// Bump when an identical spec and bake intentionally produce a different world.
+pub const GENERATOR_VERSION: u32 = 1;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct GenerationContract {
+    pub generator: u32,
+    pub hydrology_resolution: Option<u32>,
+    pub historical_climate: bool,
+    pub land_use_loaded: bool,
+    pub overview_used: bool,
+    pub missing_tiles: Vec<(u8, u8)>,
+    pub globe_sha256: String,
+    pub terrain_sha256: Option<String>,
+    pub climate_sha256: Option<String>,
+    pub land_use_sha256: Option<String>,
+}
+
 /// One terminal result for the message ID returned by writing RegionRequested.
 #[derive(Message, Clone, Debug)]
 pub struct RegionOutcome {
@@ -116,6 +133,7 @@ pub enum RegionResult {
 
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct RegionProvenance {
+    pub contract: GenerationContract,
     pub spec: RegionSpec,
     /// Timeline frames and full-resolution terrain tiles supplied to the generator.
     pub frame_indices: Vec<usize>,
@@ -150,6 +168,7 @@ pub(crate) fn shown_fixture(id: usize, spec: RegionSpec) -> RegionOutcome {
         purpose: RequestPurpose::Enter,
         result: RegionResult::Shown(RegionProvenance {
             spec,
+            contract: GenerationContract::default(),
             frame_indices: Vec::new(),
             terrain_tiles: Vec::new(),
             missing_tiles: Vec::new(),

@@ -127,6 +127,7 @@ impl ClimateFile {
 /// The parsed `data/climate/manifest.json`: the baked ages (ka, ascending) and their files.
 #[derive(Asset, TypePath, Clone, Debug, PartialEq)]
 pub struct ClimateManifest {
+    pub manifest_sha256: String,
     pub ages_ka: Vec<f64>,
     pub files: Vec<ClimateFile>,
 }
@@ -204,6 +205,7 @@ impl ClimateManifest {
             return Err(ClimateManifestError::Filename(f.file.clone()));
         }
         Ok(ClimateManifest {
+            manifest_sha256: timefly_core::sha256::sha256_hex(bytes),
             ages_ka: file.ages_ka,
             files: file.files,
         })
@@ -452,9 +454,12 @@ impl ClimateGridCache {
         };
         let load = self.loading.remove(k);
         let failure = self.failures.entry(load.path.clone()).or_default();
-        problem.record(failure, now_s);
-        warn!(path = %load.path, error = %problem, retry_at_s = failure.retry_at_s,
-            "climate data unavailable for this grid");
+        problem.recover(
+            &load.path,
+            crate::grid_load::GridFallback::Today,
+            failure,
+            now_s,
+        );
         GridFetch::Failed
     }
 }
@@ -489,6 +494,12 @@ pub struct ClimateGate<'w> {
 }
 
 impl ClimateGate<'_> {
+    pub(crate) fn manifest_revision(&self) -> Option<String> {
+        self.index
+            .as_ref()?
+            .manifest()
+            .map(|m| m.manifest_sha256.clone())
+    }
     /// `Some(climate)` once the job may generate: today's grid and the era's bracket, or `None`
     /// at the present, beyond [`CLIMATE_MAX_KA`], or when a required climate input is unavailable. `None`
     /// while the manifest or a grid is loading; every load is bounded by its timeout. The job

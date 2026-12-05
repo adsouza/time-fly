@@ -310,6 +310,7 @@ impl Plugin for FlyCameraPlugin {
 /// Applies flight intent while navigation gives the region fly control.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system’s parameters")]
 fn step_fly(
+    trace: Option<ResMut<crate::application::simulation::SimulationTrace>>,
     nav: Option<Res<Navigation>>,
     region: Option<Res<ActiveRegion>>,
     intent: Res<FlightIntent>,
@@ -353,7 +354,10 @@ fn step_fly(
     let obstacles = near.as_deref().map_or(&[][..], |n| &n.0);
     // Inside the inner field (`input.confined`): past its edge only under a hop's opaque cloud.
     let before = fly.pos_m;
-    let (next, bump) = fly_step_reporting(*fly, input, ground, obstacles);
+    let (next, bump) = match trace {
+        Some(mut trace) => trace.region(*fly, input, ground, obstacles),
+        None => fly_step_reporting(*fly, input, ground, obstacles),
+    };
     if let Some(bump) = bump {
         // Stop a latched cruise within 30 degrees of directly into the bark or a wall.
         // A glancing impact still carries the fly along the trunk or the wall.

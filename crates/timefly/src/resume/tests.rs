@@ -4,7 +4,7 @@ use std::time::Duration;
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll};
 use bevy::math::DVec3;
 use bevy::time::TimeUpdateStrategy;
-use timefly_core::deep_time::YearsBp;
+use timefly_core::deep_time::{MAX_YEARS_BP, YearsBp};
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
@@ -192,6 +192,9 @@ fn a_damaged_or_foreign_saved_flight_is_refused() {
 
 #[test]
 fn implausible_poses_are_refused() {
+    let mut invalid = globe_pose();
+    invalid.lat_deg = 90.01;
+    assert_eq!(plausible(&invalid), Err(PoseError::Coordinates));
     assert_eq!(plausible(&globe_pose()), Ok(()));
     assert_eq!(plausible(&region_pose()), Ok(()));
     type Spoil = fn(&mut ShotPose);

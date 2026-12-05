@@ -12,6 +12,11 @@ pub fn bce_age(year_bce: f64) -> YearsBp {
 }
 
 impl YearsBp {
+    /// Accept only playable ages at external input boundaries.
+    pub fn checked(years: f64) -> Option<Self> {
+        (0.0..=MAX_YEARS_BP).contains(&years).then_some(Self(years))
+    }
+
     pub fn from_myr(m: f64) -> YearsBp {
         YearsBp(m * 1.0e6)
     }
