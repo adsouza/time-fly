@@ -283,6 +283,18 @@ mod tests {
         );
     }
 
+    /// Open-sea traffic stays sparse (the plan's call): a lane's boats spread evenly put at
+    /// most two within sight, 8 km either way, of any point on it.
+    #[test]
+    fn open_sea_traffic_stays_sparse() {
+        for v in &shipped_table().vessels {
+            if matches!(v.water, Water::SeaLane { .. } | Water::Coast { .. }) {
+                assert!(v.count_on(16_000.0) <= 2, "{}", v.id);
+                assert!(v.traffic_per_100km * 0.16 <= 2.0, "{}", v.id);
+            }
+        }
+    }
+
     #[test]
     fn water_holds_on_its_river_lake_or_sea() {
         let table = shipped_table();

@@ -14,6 +14,7 @@
 //!   coasts and sea lanes are routed in Task 20; until then only the river kits sail.
 
 pub mod drawn;
+pub mod harbours;
 pub mod lanes;
 pub mod motion;
 pub mod routes;

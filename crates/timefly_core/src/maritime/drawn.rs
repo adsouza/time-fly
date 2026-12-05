@@ -11,7 +11,7 @@
 //! - **Seeds** at the route's first point inside the region: the river point with the widest
 //!   ribbon within [`SEED_REACH_M`] (searched every [`SEED_STEP_M`]), the main stem there. Only
 //!   a river's own readings count, here and when re-centring: not the strip the blend reads
-//!   where a river meets standing water ([`genuine`]).
+//!   where a river meets wet ground that is no river ([`genuine`]).
 //! - **Steps** along its heading by half the channel's half-width (within [`MIN_STEP_M`] and
 //!   [`MAX_STEP_M`]), then re-centres across the heading on the ribbon's peak, searching
 //!   1.5 half-widths either side, and turns its heading halfway toward the step it took.
@@ -31,9 +31,8 @@ use crate::worldgen::generate::RegionGrid;
 /// The seed search's reach (m) about the route's first point in the region, and its step (m).
 pub const SEED_REACH_M: f64 = 15_000.0;
 pub const SEED_STEP_M: f64 = 150.0;
-/// A river reading this near standing water (m, at most half its ribbon) is the blend's strip,
-/// not a channel ([`genuine`]).
-pub const STANDING_CLEAR_M: f64 = 150.0;
+/// A river reading is checked this far (m, at most half its ribbon) to each side ([`genuine`]).
+pub const GENUINE_REACH_M: f64 = 150.0;
 /// A trace step's bounds (m).
 pub const MIN_STEP_M: f64 = 10.0;
 pub const MAX_STEP_M: f64 = 150.0;
@@ -134,20 +133,22 @@ impl DrawnPath {
     }
 }
 
-/// The ribbon at `p` when it is a river's own: no standing water lies within half the ribbon
-/// (at most [`STANDING_CLEAR_M`]) of it on any of four sides. Where a river texel meets a wet
-/// texel that is no river (a lake, an oxbow, the sea), the blend carries the half-width toward
-/// standing water's [`RIBBON_NONE_M`] and reads a "river" just under half of it in a strip along
-/// the join, wider than any channel near it; the trace seeded there and climbed along it onto a
-/// side channel (the boat renders of 2026-12-04: Nile, Mississippi). A true reading of `r` lies
-/// `r` from its bank, so standing water that near is not beside its channel but the strip.
+/// The ribbon at `p` when it is a river's own: half the ribbon (at most [`GENUINE_REACH_M`])
+/// away on each of four sides the water is still a river, its ribbon at most that distance and
+/// a half more. Where a river texel meets a wet texel that is no river (a lake, an oxbow, a
+/// flooded floodplain), the blend carries the half-width toward [`RIBBON_NONE_M`] and reads a
+/// "river" climbing to just under half of it in a strip along the join, wider than any channel
+/// near it; the trace seeded there and climbed along it onto a side channel (the boat renders
+/// of 2026-12-04: Nile, Mississippi). A channel's ribbon falls one metre per metre toward its
+/// banks, which lie `r` from a reading of `r`; the strip's climbs several times faster, and
+/// half a ribbon on reads standing water or dry ground.
 fn genuine(sample: &impl Fn(DVec2) -> DrawnWater, p: DVec2) -> Option<f64> {
     let r = ribbon(sample(p))?;
-    let d = (0.5 * r).min(STANDING_CLEAR_M);
-    let beside = [DVec2::X, DVec2::NEG_X, DVec2::Y, DVec2::NEG_Y]
+    let d = (0.5 * r).min(GENUINE_REACH_M);
+    [DVec2::X, DVec2::NEG_X, DVec2::Y, DVec2::NEG_Y]
         .iter()
-        .any(|&u| sample(p + u * d) == DrawnWater::Standing);
-    (!beside).then_some(r)
+        .all(|&u| ribbon(sample(p + u * d)).is_some_and(|q| q <= r + 1.5 * d))
+        .then_some(r)
 }
 
 /// The ribbon's peak across `heading` at `at`, searching `half_m` either side: the best sample,

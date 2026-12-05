@@ -581,32 +581,36 @@ fn a_lane_keeps_to_the_drawn_sea() {
 /// there (the boat renders of 2026-12-04 sat on a side channel 15 km off the Nile).
 #[test]
 fn the_trace_seeds_on_the_river_not_beside_a_lake() {
-    // A river 300 m wide along z = 0; a lake for z > 2,000 m, with the blend's strip, read as
-    // a river 499 m wide, along its shore; dry ground between.
-    let sample = |p: DVec2| {
-        if p.y > 2_000.0 {
-            DrawnWater::Standing
-        } else if p.y > 1_940.0 {
-            DrawnWater::River { ribbon_m: 499.0 }
-        } else if p.y.abs() < 150.0 {
-            DrawnWater::River {
-                ribbon_m: (150.0 - p.y.abs()) as f32,
+    // A river 300 m wide along z = 0; beyond z = 2,000 m a lake, or wet ground that reads as dry;
+    // between them the blend's strip, its half-width climbing from 0 to 499 m over 100 m.
+    for beyond in [DrawnWater::Standing, DrawnWater::Dry] {
+        let sample = |p: DVec2| {
+            if p.y >= 2_000.0 {
+                beyond
+            } else if p.y > 1_900.0 {
+                DrawnWater::River {
+                    ribbon_m: ((p.y - 1_900.0) * 4.99) as f32,
+                }
+            } else if p.y.abs() < 150.0 {
+                DrawnWater::River {
+                    ribbon_m: (150.0 - p.y.abs()) as f32,
+                }
+            } else {
+                DrawnWater::Dry
             }
-        } else {
-            DrawnWater::Dry
-        }
-    };
-    let route = [
-        DVec2::new(-10_000.0, 1_000.0),
-        DVec2::new(10_000.0, 1_000.0),
-    ];
-    let path = trace(sample, &route, |_| true, 3.0).expect("a path");
-    assert!(
-        path.points().iter().all(|p| p.y.abs() < 10.0),
-        "{:?}",
-        path.points()[0]
-    );
-    assert!(path.length_m() > 15_000.0, "{}", path.length_m());
+        };
+        let route = [
+            DVec2::new(-10_000.0, 1_000.0),
+            DVec2::new(10_000.0, 1_000.0),
+        ];
+        let path = trace(sample, &route, |_| true, 3.0).expect("a path");
+        assert!(
+            path.points().iter().all(|p| p.y.abs() < 10.0),
+            "{beyond:?}: {:?}",
+            path.points()[0]
+        );
+        assert!(path.length_m() > 15_000.0, "{}", path.length_m());
+    }
 }
 
 proptest! {

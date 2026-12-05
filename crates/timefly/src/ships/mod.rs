@@ -20,9 +20,13 @@
 //!   despawns every boat at once, before the new world shows; the new grid's boats are built
 //!   only once it is the one shown, so a 1340 BCE stop never shows a 2260 BCE boat.
 //!
+//! - **Harbours** ([`harbour`]): settlements at water moor boats of the vessel drawn nearest on
+//!   their water.
+//!
 //! [`ShipsPlugin`] is all of it; [`add_headless_ship_systems`] the same without assets that need
 //! the renderer's material plugin, for tests.
 
+pub mod harbour;
 pub mod kits;
 pub mod meshes;
 pub mod wake;
@@ -334,12 +338,19 @@ pub fn add_headless_ship_systems(app: &mut App) {
     app.add_message::<RegionSnapshotChanged>()
         .init_resource::<VesselRoutes>()
         .init_resource::<Ships>()
+        .init_resource::<harbour::Harbours>()
         .init_resource::<MovingObstacles>()
         .add_systems(Startup, load_ship_assets)
         .configure_sets(PostUpdate, ShipSystems.before(TransformSystems::Propagate))
         .add_systems(
             PostUpdate,
-            (route_vessels, stream_ships, pose_ships)
+            (
+                route_vessels,
+                stream_ships,
+                harbour::moor_boats,
+                pose_ships,
+                harbour::pose_moored,
+            )
                 .chain()
                 .in_set(ShipSystems),
         );
@@ -536,14 +547,37 @@ pub struct ShipSail;
 /// Spawns one boat of vessel `index` (its root, with its kit's body parts and sails as
 /// children) and its wake, both hidden until posed.
 fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (Entity, Entity) {
-    let range = VisibilityRange {
+    let root = spawn_hull(commands, assets, index);
+    let wake = commands
+        .spawn((
+            Mesh3d(assets.wake.clone()),
+            MeshMaterial3d(assets.foam.clone()),
+            Transform::default(),
+            Visibility::Hidden,
+            RenderLayers::layer(TERRAIN_LAYER),
+            ship_range(),
+            NotShadowCaster,
+        ))
+        .id();
+    (root, wake)
+}
+
+/// Boats draw out to [`SHIP_RANGE_M`], fading over the last [`SHIP_FADE_M`].
+fn ship_range() -> VisibilityRange {
+    VisibilityRange {
         start_margin: 0.0..0.0,
         end_margin: SHIP_RANGE_M - SHIP_FADE_M..SHIP_RANGE_M,
         use_aabb: false,
-    };
+    }
+}
+
+/// A boat of vessel `index` without its wake: its body parts and its sails at their mast feet
+/// (hidden until posed).
+fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize) -> Entity {
+    let range = ship_range();
     let layer = RenderLayers::layer(TERRAIN_LAYER);
     let kit = assets.kits[index].as_ref();
-    let root = commands
+    commands
         .spawn((Transform::default(), Visibility::Hidden))
         .with_children(|b| {
             let part = |mesh: &Handle<Mesh>, material: &Handle<StandardMaterial>, t: Transform| {
@@ -567,19 +601,7 @@ fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (En
                 ));
             }
         })
-        .id();
-    let wake = commands
-        .spawn((
-            Mesh3d(assets.wake.clone()),
-            MeshMaterial3d(assets.foam.clone()),
-            Transform::default(),
-            Visibility::Hidden,
-            layer,
-            range,
-            NotShadowCaster,
-        ))
-        .id();
-    (root, wake)
+        .id()
 }
 
 /// A boat's pose (region-local): where it floats, which way it heads, and its sway.
@@ -691,6 +713,7 @@ pub fn pose_ships(
     mut wakes: WakeQuery,
     mut moving: ResMut<MovingObstacles>,
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
+    moored: Query<&harbour::Moored>,
 ) {
     let Some(grid) = ships.grid.as_ref() else {
         return;
@@ -733,6 +756,19 @@ pub fn pose_ships(
         }
         if let (Some(fly), Some(heights)) = (fly.as_deref(), &kit_heights()[shown.vessel]) {
             for o in pose.obstacles(v, heights) {
+                if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
+                    obstacles.push(o);
+                }
+            }
+        }
+    }
+    if let Some(fly) = fly.as_deref() {
+        for m in &moored {
+            let Some(heights) = &kit_heights()[m.vessel] else {
+                continue;
+            };
+            let pose = harbour::moored_pose(grid, m, elapsed);
+            for o in pose.obstacles(&vessels[m.vessel], heights) {
                 if o.ground_distance_m(fly.pos_m.xz()) <= OBSTACLE_REACH_M {
                     obstacles.push(o);
                 }

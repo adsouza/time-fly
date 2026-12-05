@@ -2061,23 +2061,28 @@ fn macro_eye(
     }
 }
 
-/// `--boat=D[,AZ[,TYPE]]`: the fly held `D` metres from the region's boat nearest its centre (of
-/// vessel type or entry `TYPE`), `AZ` degrees round from astern and `0.35 D` above its waterline, facing it.
+/// `--boat=D[,AZ[,TYPE[,moored]]]`: the fly held `D` metres from the region's boat nearest its
+/// centre (of vessel type or entry `TYPE`, any when empty; a moored one with `moored`), `AZ` degrees round from
+/// astern and `0.35 D` above its waterline, facing it.
 #[derive(Resource, Clone)]
 struct BoatFollow {
     distance_m: f64,
     azimuth_deg: f64,
     vessel: Option<String>,
+    moored: bool,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn follow_boat(
     follow: Res<BoatFollow>,
     ships: Res<timefly::ships::Ships>,
     boats: Query<&timefly::ships::Ship>,
+    moored: Query<(Entity, &timefly::ships::harbour::Moored)>,
     time: Res<Time<Virtual>>,
     fly: Option<ResMut<FlyState>>,
     mut logged: Local<bool>,
     mut chosen: Local<Option<(usize, u32)>>,
+    mut chosen_moored: Local<Option<Entity>>,
 ) {
     let (Some(mut fly), Some(grid)) = (fly, ships.grid()) else {
         return;
@@ -2105,20 +2110,40 @@ fn follow_boat(
             elapsed,
         ))
     };
-    if chosen.is_none_or(|c| !boats.iter().any(|s| (s.route, s.slot) == c)) {
-        *chosen = boats
-            .iter()
-            .filter(wanted)
-            .filter_map(|s| pose_of(s).map(|p| ((s.route, s.slot), p.at_m.xz().length())))
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(c, _)| c);
-    }
-    let Some(pose) = chosen.and_then(|c| {
-        boats
-            .iter()
-            .find(|s| (s.route, s.slot) == c)
-            .and_then(pose_of)
-    }) else {
+    let of_type = |k: usize| {
+        follow
+            .vessel
+            .as_deref()
+            .is_none_or(|t| vessels[k].type_id == t || vessels[k].id == t)
+    };
+    let pose = if follow.moored {
+        if chosen_moored.is_none_or(|e| moored.get(e).is_err()) {
+            *chosen_moored = moored
+                .iter()
+                .filter(|(_, m)| of_type(m.vessel))
+                .min_by(|a, b| a.1.berth.at_m.length().total_cmp(&b.1.berth.at_m.length()))
+                .map(|(e, _)| e);
+        }
+        chosen_moored
+            .and_then(|e| moored.get(e).ok())
+            .map(|(_, m)| timefly::ships::harbour::moored_pose(grid, m, elapsed))
+    } else {
+        if chosen.is_none_or(|c| !boats.iter().any(|s| (s.route, s.slot) == c)) {
+            *chosen = boats
+                .iter()
+                .filter(wanted)
+                .filter_map(|s| pose_of(s).map(|p| ((s.route, s.slot), p.at_m.xz().length())))
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(c, _)| c);
+        }
+        chosen.and_then(|c| {
+            boats
+                .iter()
+                .find(|s| (s.route, s.slot) == c)
+                .and_then(pose_of)
+        })
+    };
+    let Some(pose) = pose else {
         return;
     };
     let az = follow.azimuth_deg.to_radians();
@@ -2193,15 +2218,22 @@ fn main() -> AppExit {
                 .filter(|v| v.is_finite())
         };
         match (number(0), raw.len()) {
-            (Some(d), 1..=3) if d > 0.0 && (raw.len() < 2 || number(1).is_some()) => {
+            (Some(d), 1..=4)
+                if d > 0.0
+                    && (raw.len() < 2 || number(1).is_some())
+                    && raw.get(3).is_none_or(|m| *m == "moored") =>
+            {
                 boat_follow = Some(BoatFollow {
                     distance_m: d,
                     azimuth_deg: number(1).unwrap_or(30.0),
-                    vessel: raw.get(2).map(|t| t.to_string()),
+                    vessel: raw.get(2).filter(|t| !t.is_empty()).map(|t| t.to_string()),
+                    moored: raw.len() == 4,
                 })
             }
             _ => {
-                eprintln!("bad {flag:?}: want --boat=<metres>[,<degrees>[,<vessel type>]]");
+                eprintln!(
+                    "bad {flag:?}: want --boat=<metres>[,<degrees>[,<vessel type>[,moored]]]"
+                );
                 return AppExit::error();
             }
         }

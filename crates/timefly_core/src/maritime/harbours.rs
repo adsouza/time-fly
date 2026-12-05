@@ -1,0 +1,218 @@
+//! Harbours (M5 plan Task 20): where a settlement at water moors its boats.
+//!
+//! - **Which settlements** ([`berths_for`]): villages moor [`VILLAGE_BERTHS`] boats, market towns
+//!   [`MARKET_TOWN_BERTHS`] and towns [`TOWN_BERTHS`]; camps and hamlets none.
+//! - **The shore** ([`shore`]): along [`SHORE_RAYS`] rays from the settlement's centre, every
+//!   [`SHORE_STEP_M`] out to its layout's radius plus [`SHORE_REACH_M`], the first point on water a
+//!   boat can lie in: a river's channel at least [`MIN_RIVER_HALF_M`] either side of it, or standing
+//!   water at least [`MIN_STANDING_M`] deep. The nearest such point over all rays is the shore, with
+//!   the ray's direction pointing out over the water. A settlement with none moors nothing.
+//! - **The berths** ([`berths`]): along the shore (across the ray), one hull length and a third
+//!   apart and centred on the shore point, each moved out from the shore point until its hull lies
+//!   in water deep and wide enough for it ([`berth_fits`]), and dropped where no point within
+//!   [`MAX_BERTH_OUT_M`] fits. Each lies along the shore, bow alternating.
+
+use bevy_math::DVec2;
+
+use super::Hull;
+use super::drawn::DrawnWater;
+use crate::settlement::Tier;
+
+/// Boats moored by a village, a market town and a town.
+pub const VILLAGE_BERTHS: u32 = 2;
+pub const MARKET_TOWN_BERTHS: u32 = 4;
+pub const TOWN_BERTHS: u32 = 6;
+/// The shore search's rays, its step (m) and its reach (m) past the layout's radius.
+pub const SHORE_RAYS: usize = 32;
+pub const SHORE_STEP_M: f64 = 20.0;
+pub const SHORE_REACH_M: f64 = 600.0;
+/// A shore point's river channel must be this wide either side (m), its standing water this deep
+/// (m).
+pub const MIN_RIVER_HALF_M: f64 = 4.0;
+pub const MIN_STANDING_M: f64 = 1.5;
+/// A berth may lie at most this far (m) out from the shore point.
+pub const MAX_BERTH_OUT_M: f64 = 200.0;
+/// A berth is searched outward this often (m).
+const BERTH_STEP_M: f64 = 5.0;
+
+/// The drawn water at a point as a berth reads it: its kind and its depth (m).
+pub type WaterAt<'a> = &'a dyn Fn(DVec2) -> (DrawnWater, f64);
+
+/// How many boats a settlement of `tier` moors.
+pub fn berths_for(tier: Tier) -> u32 {
+    match tier {
+        Tier::Camp | Tier::Hamlet => 0,
+        Tier::Village => VILLAGE_BERTHS,
+        Tier::MarketTown => MARKET_TOWN_BERTHS,
+        Tier::Town => TOWN_BERTHS,
+    }
+}
+
+/// A settlement's shore (module docs): the point and the unit direction out over the water,
+/// and whether the water there stands (the sea or a lake) or flows (a river).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Shore {
+    pub at_m: DVec2,
+    pub out: DVec2,
+    pub standing: bool,
+}
+
+/// Whether a boat could lie at a point (module docs), and whether its water stands.
+fn mooring_water(water: WaterAt, p: DVec2) -> Option<bool> {
+    match water(p) {
+        (DrawnWater::River { ribbon_m }, _) if f64::from(ribbon_m) >= MIN_RIVER_HALF_M => {
+            Some(false)
+        }
+        (DrawnWater::Standing, depth) if depth >= MIN_STANDING_M => Some(true),
+        _ => None,
+    }
+}
+
+/// The shore of a settlement centred at `centre` (region-local) whose layout reaches `radius_m`
+/// (module docs).
+pub fn shore(water: WaterAt, centre: DVec2, radius_m: f64) -> Option<Shore> {
+    let reach = radius_m + SHORE_REACH_M;
+    let steps = (reach / SHORE_STEP_M).ceil() as usize;
+    let mut best: Option<(f64, Shore)> = None;
+    for k in 0..SHORE_RAYS {
+        let out = DVec2::from_angle(std::f64::consts::TAU * k as f64 / SHORE_RAYS as f64);
+        for s in 0..=steps {
+            let r = s as f64 * SHORE_STEP_M;
+            if best.is_some_and(|(b, _)| r >= b) {
+                break;
+            }
+            let p = centre + out * r;
+            if let Some(standing) = mooring_water(water, p) {
+                best = Some((
+                    r,
+                    Shore {
+                        at_m: p,
+                        out,
+                        standing,
+                    },
+                ));
+                break;
+            }
+        }
+    }
+    best.map(|(_, s)| s)
+}
+
+/// Whether a hull `hull` lying at `at` along `along` (unit) fits the water: its ends and its
+/// sides' midpoints are all on water at least the draft deep (standing) or inside a channel
+/// (a river reading at the ends and sides).
+pub fn berth_fits(water: WaterAt, hull: &Hull, at: DVec2, along: DVec2) -> bool {
+    let half_l = along * (hull.length_m / 2.0);
+    let half_b = along.perp() * (hull.beam_m / 2.0 + 1.0);
+    [at, at + half_l, at - half_l, at + half_b, at - half_b]
+        .iter()
+        .all(|&p| match water(p) {
+            (DrawnWater::River { ribbon_m }, _) => ribbon_m >= 0.0,
+            (DrawnWater::Standing, depth) => depth >= hull.draft_m + 0.5,
+            (DrawnWater::Dry, _) => false,
+        })
+}
+
+/// A moored boat: where it lies (region-local) and its heading (unit).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Berth {
+    pub at_m: DVec2,
+    pub heading: DVec2,
+}
+
+/// Up to `count` berths for `hull` along `shore` (module docs).
+pub fn berths(water: WaterAt, shore: &Shore, hull: &Hull, count: u32) -> Vec<Berth> {
+    let along = shore.out.perp();
+    let spacing = hull.length_m * 4.0 / 3.0;
+    let steps = (MAX_BERTH_OUT_M / BERTH_STEP_M) as usize;
+    (0..count)
+        .filter_map(|k| {
+            let offset = (f64::from(k) - f64::from(count - 1) / 2.0) * spacing;
+            let base = shore.at_m + along * offset;
+            let at = (0..=steps)
+                .map(|s| base + shore.out * (s as f64 * BERTH_STEP_M))
+                .find(|&p| berth_fits(water, hull, p, along))?;
+            let heading = if k % 2 == 0 { along } else { -along };
+            Some(Berth { at_m: at, heading })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const BOAT: Hull = Hull {
+        length_m: 10.0,
+        beam_m: 3.0,
+        draft_m: 0.8,
+    };
+
+    /// The sea beyond x = 300 m, deepening 1 m per 20 m out.
+    fn sea(p: DVec2) -> (DrawnWater, f64) {
+        if p.x > 300.0 {
+            (DrawnWater::Standing, (p.x - 300.0) / 20.0)
+        } else {
+            (DrawnWater::Dry, 0.0)
+        }
+    }
+
+    #[test]
+    fn villages_and_towns_moor_boats_camps_and_hamlets_none() {
+        assert_eq!(berths_for(Tier::Camp), 0);
+        assert_eq!(berths_for(Tier::Hamlet), 0);
+        assert!(berths_for(Tier::Village) > 0);
+        assert!(berths_for(Tier::MarketTown) > berths_for(Tier::Village));
+        assert!(berths_for(Tier::Town) > berths_for(Tier::MarketTown));
+    }
+
+    #[test]
+    fn the_shore_is_the_nearest_water_a_boat_can_lie_in() {
+        let s = shore(&sea, DVec2::ZERO, 100.0).expect("a shore");
+        assert!(s.standing);
+        assert!((s.out - DVec2::X).length() < 1e-9, "{:?}", s.out);
+        // The first 20 m step at least 1.5 m deep: 340 m out.
+        assert!((s.at_m.x - 340.0).abs() < 1e-6, "{:?}", s.at_m);
+        // Too far from the water.
+        assert_eq!(shore(&sea, DVec2::new(-1_000.0, 0.0), 100.0), None);
+    }
+
+    #[test]
+    fn berths_lie_along_the_shore_in_water_that_fits_them() {
+        let s = shore(&sea, DVec2::ZERO, 100.0).unwrap();
+        let b = berths(&sea, &s, &BOAT, 4);
+        assert_eq!(b.len(), 4);
+        for berth in &b {
+            assert!(berth_fits(&sea, &BOAT, berth.at_m, berth.heading));
+            assert!(berth.heading.x.abs() < 1e-9, "along the shore");
+            assert!(berth.at_m.x - s.at_m.x <= MAX_BERTH_OUT_M);
+        }
+        // One hull length and a third apart.
+        let gap = (b[1].at_m.y - b[0].at_m.y).abs();
+        assert!((gap - 40.0 / 3.0).abs() < 1e-6, "{gap}");
+        // A hull too deep for the shallows within reach finds no berth.
+        let deep = Hull {
+            draft_m: 20.0,
+            ..BOAT
+        };
+        assert!(berths(&sea, &s, &deep, 2).is_empty());
+    }
+
+    #[test]
+    fn a_river_bank_moors_in_its_channel() {
+        // A river 60 m wide along z = 200.
+        let river = |p: DVec2| {
+            let r = 30.0 - (p.y - 200.0).abs();
+            if r >= 0.0 {
+                (DrawnWater::River { ribbon_m: r as f32 }, 2.0)
+            } else {
+                (DrawnWater::Dry, 0.0)
+            }
+        };
+        let s = shore(&river, DVec2::ZERO, 100.0).expect("the bank");
+        assert!(!s.standing);
+        let b = berths(&river, &s, &BOAT, 2);
+        assert_eq!(b.len(), 2);
+        assert!(b.iter().all(|x| (x.at_m.y - 200.0).abs() <= 30.0));
+    }
+}

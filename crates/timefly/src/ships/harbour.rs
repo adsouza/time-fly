@@ -1,0 +1,259 @@
+//! Moored boats (M5 plan Task 20): each shown settlement at water moors the boats its tier
+//! holds ([`berths_for`]) along its shore ([`shore`], [`berths`]).
+//!
+//! - **Which boats.** A harbour moors the vessel of the nearest route drawn in the region on its
+//!   kind of water (a river bank a river route's vessel; a sea or lake shore a coast's, a sea
+//!   lane's or a lake's), within [`MOOR_REACH_M`] of its shore: the craft the vessel table puts on
+//!   that water at that date. A harbour with no such route near moors nothing.
+//! - **Streaming.** Harbours follow the shown settlement tiles: a tile's boats are moored when the
+//!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
+//!   the tiles are not yet placed from it.
+//! - **Each frame** ([`pose_moored`]) a moored boat floats at the drawn water's level at its
+//!   berth, heaving and rolling at half a sailing boat's motion, its sail furled still.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use bevy::math::{DVec2, DVec3};
+use bevy::prelude::*;
+use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
+use timefly_core::maritime::harbours::{Berth, berths, berths_for, shore};
+use timefly_core::maritime::motion::{slot_seed, sway};
+use timefly_core::maritime::{Water, shipped_vessels};
+use timefly_core::settlement::sites::layout_radius_m;
+use timefly_core::terrain::blended_water;
+use timefly_core::worldgen::generate::RegionGrid;
+
+use super::{BoatPose, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
+use crate::render_origin::RenderOrigin;
+use crate::settlement::SettlementTiles;
+use crate::settlement::tiles::SettlementTileKey;
+use crate::terrain::view::RegionCamera;
+
+/// A harbour moors the vessel of a route drawn within this far (m) of its shore.
+pub const MOOR_REACH_M: f64 = 25_000.0;
+/// A moored boat's motion, as a share of a sailing boat's.
+pub const MOORED_MOTION: f64 = 0.5;
+
+/// A moored boat: its vessel (index into [`shipped_vessels`]), its berth and its seed.
+#[derive(Component, Clone, Debug)]
+pub struct Moored {
+    pub vessel: usize,
+    pub berth: Berth,
+    pub seed: u64,
+}
+
+/// The moored boats of the shown settlement tiles.
+#[derive(Resource, Default)]
+pub struct Harbours {
+    grid: Option<Arc<RegionGrid>>,
+    by_tile: HashMap<SettlementTileKey, Vec<Entity>>,
+}
+
+impl Harbours {
+    /// How many boats are moored.
+    pub fn moored(&self) -> usize {
+        self.by_tile.values().map(Vec::len).sum()
+    }
+
+    fn clear(&mut self, commands: &mut Commands) {
+        for e in self.by_tile.drain().flat_map(|(_, v)| v) {
+            commands.entity(e).despawn();
+        }
+    }
+}
+
+/// The drawn water at a point and its depth (m), as a berth reads it.
+fn water_at(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
+    let w = drawn_water_at(grid, p);
+    let depth = match w {
+        DrawnWater::Standing => f64::from(blended_water(grid, p.x, p.y).thickness_m),
+        _ => 0.0,
+    };
+    (w, depth)
+}
+
+/// The route of `shown` whose vessel a harbour on `standing` water at `at` moors (module docs).
+pub fn harbour_vessel(shown: &[ShownRoute], at: DVec2, standing: bool) -> Option<usize> {
+    let vessels = shipped_vessels();
+    shown
+        .iter()
+        .filter(|r| standing != matches!(vessels[r.vessel].water, Water::River { .. }))
+        .filter_map(|r| {
+            let d = r
+                .path
+                .points()
+                .iter()
+                .map(|p| p.distance(at))
+                .fold(f64::INFINITY, f64::min);
+            (d <= MOOR_REACH_M).then_some((r.vessel, d))
+        })
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(v, _)| v)
+}
+
+/// Moors and casts off boats as the shown settlement tiles change (module docs).
+pub fn moor_boats(
+    mut commands: Commands,
+    ships: Res<Ships>,
+    tiles: Option<Res<SettlementTiles>>,
+    assets: Option<Res<ShipAssets>>,
+    mut harbours: ResMut<Harbours>,
+) {
+    let same_grid = |a: Option<&Arc<RegionGrid>>, b: Option<&Arc<RegionGrid>>| match (a, b) {
+        (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+        _ => false,
+    };
+    let ready = ships.built
+        && tiles
+            .as_deref()
+            .is_some_and(|t| same_grid(t.grid(), ships.grid.as_ref()));
+    if !ready || !same_grid(harbours.grid.as_ref(), ships.grid.as_ref()) {
+        harbours.clear(&mut commands);
+        harbours.grid = ships.grid.clone();
+    }
+    let (Some(tiles), Some(assets), Some(grid), true) = (tiles, assets, ships.grid.clone(), ready)
+    else {
+        return;
+    };
+    let vessels = shipped_vessels();
+    let basis = grid.spec.frame().basis();
+    harbours
+        .by_tile
+        .retain(|key, boats| match tiles.shown().any(|(k, _)| k == key) {
+            true => true,
+            false => {
+                for e in boats.drain(..) {
+                    commands.entity(e).despawn();
+                }
+                false
+            }
+        });
+    for (key, tile) in tiles.shown() {
+        if harbours.by_tile.contains_key(key) {
+            continue;
+        }
+        let mut boats = Vec::new();
+        for (site, layout) in &tile.layout.sites {
+            let count = berths_for(site.tier);
+            let Some((x, z)) = basis.dir_to_local(site.centre) else {
+                continue;
+            };
+            if count == 0 || !inside(DVec2::new(x, z)) {
+                continue;
+            }
+            let water = |p: DVec2| water_at(&grid, p);
+            let Some(shore) = shore(&water, DVec2::new(x, z), layout_radius_m(layout)) else {
+                continue;
+            };
+            let Some(vessel) = harbour_vessel(&ships.shown, shore.at_m, shore.standing) else {
+                continue;
+            };
+            let v = &vessels[vessel];
+            for (k, berth) in berths(&water, &shore, &v.hull, count)
+                .into_iter()
+                .enumerate()
+            {
+                let root = spawn_hull(&mut commands, &assets, vessel);
+                commands.entity(root).insert(Moored {
+                    vessel,
+                    berth,
+                    seed: slot_seed(&format!("{}-moored-{}", v.id, site.seed), k as u32),
+                });
+                boats.push(root);
+            }
+        }
+        if !boats.is_empty() {
+            info!(
+                tile = ?key,
+                boats = boats.len(),
+                "boats moored at the tile's harbours"
+            );
+        }
+        harbours.by_tile.insert(*key, boats);
+    }
+}
+
+/// Where a moored boat floats in `grid` at `elapsed_s` (module docs).
+pub fn moored_pose(grid: &RegionGrid, m: &Moored, elapsed_s: f64) -> BoatPose {
+    let p = m.berth.at_m;
+    let level_m = blended_water(grid, p.x, p.y).level_m;
+    let s = sway(elapsed_s, m.seed);
+    BoatPose {
+        at_m: DVec3::new(p.x, f64::from(level_m) + s.heave_m * MOORED_MOTION, p.y),
+        level_m,
+        heading: m.berth.heading,
+        roll: (s.roll * MOORED_MOTION) as f32,
+        pitch: (s.pitch * MOORED_MOTION) as f32,
+        sail: 0.0,
+    }
+}
+
+/// Poses every moored boat for this frame.
+pub fn pose_moored(
+    time: Res<Time<Virtual>>,
+    ships: Res<Ships>,
+    origin: Option<Res<RenderOrigin>>,
+    mut boats: Query<(&Moored, &mut Transform, &mut Visibility)>,
+    cameras: Query<&GlobalTransform, With<RegionCamera>>,
+) {
+    let Some(grid) = ships.grid.as_ref() else {
+        return;
+    };
+    let origin = origin.map(|o| *o).unwrap_or_default();
+    let camera = cameras.iter().next().map(GlobalTransform::translation);
+    let elapsed = time.elapsed_secs_f64();
+    for (m, mut transform, mut visibility) in &mut boats {
+        let pose = moored_pose(grid, m, elapsed);
+        let at = origin.to_render(pose.at_m);
+        let at = camera.map_or(at, |c| dropped(at, c));
+        *transform = Transform::from_translation(at).with_rotation(
+            Quat::from_rotation_y(pose.yaw())
+                * Quat::from_rotation_x(pose.roll)
+                * Quat::from_rotation_z(pose.pitch),
+        );
+        *visibility = Visibility::Inherited;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use timefly_core::maritime::drawn::DrawnPath;
+
+    use super::*;
+
+    fn index(id: &str) -> usize {
+        shipped_vessels().iter().position(|v| v.id == id).unwrap()
+    }
+
+    fn route(id: &str, z: f64) -> ShownRoute {
+        let points = vec![DVec2::new(-10_000.0, z), DVec2::new(10_000.0, z)];
+        ShownRoute {
+            vessel: index(id),
+            path: Arc::new(DrawnPath::new(points, vec![50.0; 2])),
+        }
+    }
+
+    #[test]
+    fn a_harbour_moors_the_nearest_vessel_on_its_kind_of_water() {
+        let shown = [
+            route("nile-reed-skiff", 0.0),
+            route("nile-plank-boat", 3_000.0),
+            route("aegean-galley", 20_000.0),
+        ];
+        let bank = DVec2::new(0.0, 2_500.0);
+        assert_eq!(
+            harbour_vessel(&shown, bank, false),
+            Some(index("nile-plank-boat"))
+        );
+        // A shore on standing water moors the lane's galley, though the river boats are nearer.
+        assert_eq!(
+            harbour_vessel(&shown, bank, true),
+            Some(index("aegean-galley"))
+        );
+        // No route within reach.
+        let far = DVec2::new(0.0, -40_000.0);
+        assert_eq!(harbour_vessel(&shown, far, false), None);
+        assert_eq!(harbour_vessel(&shown, far, true), None);
+    }
+}
