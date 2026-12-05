@@ -400,6 +400,64 @@ fn plants_wait_for_their_own_grids_settlements() {
         SettlementTiles::default().field_for(rect, &grid).is_none(),
         "before any settlement is placed"
     );
+    // `placed_for` (the distant crowns' cheap check) agrees with `field_for`.
+    assert!(tiles.placed_for(rect, &grid));
+    assert!(!tiles.placed_for(rect, &other));
+    assert!(!SettlementTiles::default().placed_for(rect, &grid));
+}
+
+/// The terrain paints every shown site's clearing without fields or forest (the bug shot of
+/// 2026-12-05: two Fenland villages stood on ploughed strips and forest floor): the clearings
+/// it is handed are the shown tiles' own, every building stands on fully cleared paint, and
+/// leaving the region hands it none.
+#[test]
+fn the_terrain_paints_every_sites_clearing() {
+    use crate::terrain::clearings::{TerrainClearings, cleared_at, clearing_slots};
+    let grid = plain();
+    let mut app = app(unbounded());
+    app.init_resource::<TerrainClearings>();
+    look_from(&mut app, &grid, 0.0, 0.0);
+    settle(&mut app, 60);
+    app.update();
+    let world = app.world();
+    let clearings = world.resource::<TerrainClearings>();
+    let tiles = world.resource::<SettlementTiles>();
+    let expected: usize = tiles.shown().map(|(_, t)| t.field.clearings().len()).sum();
+    assert!(expected > 0);
+    assert_eq!(clearings.rects.len(), expected);
+    for (_, t) in tiles.shown() {
+        for r in t.field.clearings() {
+            assert!(clearings.rects.contains(r), "{r:?}");
+        }
+    }
+    let version = clearings.version;
+    assert!(version > 0);
+    let slots = clearing_slots(&clearings.rects, clearings.centre_m);
+    let mut seen = 0;
+    for (_, t) in tiles.shown() {
+        for b in t.field.buildings() {
+            let [x, z] = b.footprint.centre;
+            if x.hypot(z) > 10_000.0 {
+                continue;
+            }
+            for [cx, cz] in b.footprint.corners() {
+                assert_eq!(
+                    cleared_at(&slots, cx as f32, cz as f32),
+                    1.0,
+                    "({cx}, {cz})"
+                );
+            }
+            seen += 1;
+        }
+    }
+    assert!(seen > 1_000, "{seen}");
+    // Settled: further frames hand over nothing new.
+    app.update();
+    assert_eq!(app.world().resource::<TerrainClearings>().version, version);
+    // No region: no clearings.
+    app.world_mut().remove_resource::<PlantView>();
+    app.update();
+    assert!(app.world().resource::<TerrainClearings>().rects.is_empty());
 }
 
 #[test]

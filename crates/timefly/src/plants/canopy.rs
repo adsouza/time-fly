@@ -1,6 +1,10 @@
 //! A distant forest tile batches groups of real tree crowns into one mesh per palette entry.
 //! Placement samples the same tree lattice as the near meshes. The plant shader fades the
 //! crowns by their own 3D distance, including the outer transition to painted terrain.
+//!
+//! Like the near trees, the crowns keep off the settlements' footprints and clearings: a tile
+//! waits until every settlement tile that can reach it is placed
+//! ([`SettlementTiles::field_for`]), and is placed with their reservation.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
@@ -25,7 +29,9 @@ use super::tiles::{
 };
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
+use crate::settlement::SettlementTiles;
 use crate::terrain::TERRAIN_LAYER;
+use timefly_core::settlement::SettlementField;
 
 const TILE_M: f64 = 768.0;
 pub(super) fn range_m(tier: PlantTier) -> f32 {
@@ -124,7 +130,8 @@ struct Canopy {
     active: bool,
     tiles: HashMap<Key, Vec<Entity>>,
     pending: Vec<Key>,
-    placing: Option<(Key, TilePlacer)>,
+    /// The tile being placed, with the settlements' reservation it is placed with.
+    placing: Option<(Key, TilePlacer, Option<Arc<SettlementField>>)>,
 }
 
 impl Canopy {
@@ -150,7 +157,7 @@ impl Canopy {
                 let key = (centre.0 + x, centre.1 + z);
                 needed.insert(key);
                 if !self.tiles.contains_key(&key)
-                    && self.placing.as_ref().is_none_or(|(k, _)| *k != key)
+                    && self.placing.as_ref().is_none_or(|(k, ..)| *k != key)
                 {
                     let ahead = f64::from(x) * heading.x + f64::from(z) * heading.y;
                     pending.push((f64::from(x * x + z * z) - 0.65 * ahead, key));
@@ -169,7 +176,7 @@ impl Canopy {
         if self
             .placing
             .as_ref()
-            .is_some_and(|(key, _)| !needed.contains(key))
+            .is_some_and(|(key, ..)| !needed.contains(key))
         {
             self.placing = None;
         }
@@ -178,12 +185,14 @@ impl Canopy {
     }
 }
 
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn stream(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     trees: Res<PlantTiles>,
     settings: Res<PlantSettings>,
     assets: Option<Res<PlantAssets>>,
+    settlements: Option<Res<SettlementTiles>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut state: ResMut<Canopy>,
 ) {
@@ -247,16 +256,33 @@ fn stream(
     };
     while start.elapsed().as_secs_f64() < budget {
         if state.placing.is_none() {
-            let Some(key) = state.pending.pop() else {
+            // The first pending tile (by priority, from the back) whose settlements are placed.
+            let Some(at) = state
+                .pending
+                .iter()
+                .rposition(|&k| reservation_ready(settlements.as_deref(), rect(k), &view.grid))
+            else {
                 break;
             };
-            state.placing = Some((key, TilePlacer::canopy(&field, rect(key))));
+            let key = state.pending.remove(at);
+            let reserve = settlements
+                .as_deref()
+                .and_then(|s| s.field_for(rect(key), &view.grid).flatten());
+            let reserved = PlantField {
+                settlements: reserve.as_deref(),
+                ..field
+            };
+            state.placing = Some((key, TilePlacer::canopy(&reserved, rect(key)), reserve));
         }
-        let (_, work) = state.placing.as_mut().unwrap();
-        if !work.step(&field, 32) {
+        let (_, work, reserve) = state.placing.as_mut().unwrap();
+        let reserved = PlantField {
+            settlements: reserve.as_deref(),
+            ..field
+        };
+        if !work.step(&reserved, 32) {
             continue;
         }
-        let (key, work) = state.placing.take().unwrap();
+        let (key, work, _) = state.placing.take().unwrap();
         let [x, z] = rect(key).min_m;
         let anchor = DVec3::new(x, 0.0, z);
         let mut groups = BTreeMap::<u32, Crowns>::new();
@@ -284,6 +310,16 @@ fn stream(
             .collect();
         state.tiles.insert(key, entities);
     }
+}
+
+/// Whether a crown tile over `rect` may be placed: without settlements always, otherwise once
+/// every settlement tile that can reach it is placed.
+fn reservation_ready(
+    settlements: Option<&SettlementTiles>,
+    rect: TileRect,
+    grid: &Arc<RegionGrid>,
+) -> bool {
+    settlements.is_none_or(|s| s.placed_for(rect, grid))
 }
 
 pub(super) fn add_systems(app: &mut App) {

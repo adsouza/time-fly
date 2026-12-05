@@ -103,5 +103,9 @@ fn add_settlement_systems(app: &mut App) {
             )
                 .chain()
                 .in_set(SettlementTileSystems),
+        )
+        .add_systems(
+            PostUpdate,
+            tiles::paint_clearings.after(SettlementTileSystems),
         );
 }

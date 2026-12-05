@@ -52,6 +52,7 @@ use super::meshes::{COURTYARD_SHARE, height_scale};
 use super::{BUILDING_BLOCK_RANGE_M, BUILDING_FULL_RANGE_M, TIER_BAND_M};
 use crate::plants::PlantView;
 use crate::region::RegionSnapshotChanged;
+use crate::terrain::clearings::{CLEARING_BUCKET_M, TerrainClearings};
 
 /// A settlement tile's side (m).
 pub const SETTLEMENT_TILE_M: f64 = 4_000.0;
@@ -608,25 +609,29 @@ impl SettlementTiles {
             .source
             .as_ref()
             .filter(|s| Arc::ptr_eq(&s.grid, grid))?;
-        let lo = DVec2::from(rect.min_m) - SITE_REACH_M;
-        let hi = DVec2::from(rect.min_m) + rect.size_m + SITE_REACH_M;
-        let (k0, k1) = (
-            (lo / SETTLEMENT_TILE_M).floor(),
-            (hi / SETTLEMENT_TILE_M).floor(),
-        );
         let mut sites = Vec::new();
-        for iz in k0.y as i64..=k1.y as i64 {
-            for ix in k0.x as i64..=k1.x as i64 {
-                let key = SettlementTileKey { ix, iz };
-                let tile = self.shown.get(&key)?;
-                sites.extend(tile.layout.sites.iter().cloned());
-            }
+        for key in reaching_tiles(rect) {
+            let tile = self.shown.get(&key)?;
+            sites.extend(tile.layout.sites.iter().cloned());
         }
         if sites.is_empty() {
             return Some(None);
         }
         let basis = source.grid.spec.frame().basis();
         Some(Some(Arc::new(SettlementField::new(&basis, &sites))))
+    }
+
+    /// Whether [`SettlementTiles::field_for`] would answer for `rect` (every settlement tile that
+    /// can reach it is placed, for `grid`), without building the field.
+    pub fn placed_for(
+        &self,
+        rect: timefly_core::vegetation::lattice::TileRect,
+        grid: &Arc<RegionGrid>,
+    ) -> bool {
+        self.source
+            .as_ref()
+            .is_some_and(|s| Arc::ptr_eq(&s.grid, grid))
+            && reaching_tiles(rect).all(|key| self.shown.contains_key(&key))
     }
 
     /// Despawns every tile and starts a new generation.
@@ -643,6 +648,59 @@ impl SettlementTiles {
         self.settled = false;
         self.dirty = true;
     }
+}
+
+/// The settlement tiles whose sites can reach `rect` (within [`SITE_REACH_M`] of it).
+fn reaching_tiles(
+    rect: timefly_core::vegetation::lattice::TileRect,
+) -> impl Iterator<Item = SettlementTileKey> {
+    let lo = DVec2::from(rect.min_m) - SITE_REACH_M;
+    let hi = DVec2::from(rect.min_m) + rect.size_m + SITE_REACH_M;
+    let (k0, k1) = (
+        (lo / SETTLEMENT_TILE_M).floor(),
+        (hi / SETTLEMENT_TILE_M).floor(),
+    );
+    (k0.y as i64..=k1.y as i64)
+        .flat_map(move |iz| (k0.x as i64..=k1.x as i64).map(move |ix| SettlementTileKey { ix, iz }))
+}
+
+/// What the clearings handed to the terrain were made from: the tiles' generation, the shown
+/// tiles and the window's centre.
+type ClearingSignature = (u64, Vec<SettlementTileKey>, [f64; 2]);
+
+/// Hands the shown tiles' clearings to the terrain's paint ([`TerrainClearings`]), so no field
+/// parcel or painted forest runs under a settlement (as no tree stands in its clearing), with
+/// the paint's window round the camera, snapped to its buckets. Rebuilt only when the shown
+/// tiles, their generation or the window change.
+pub(super) fn paint_clearings(
+    tiles: Res<SettlementTiles>,
+    view: Option<Res<PlantView>>,
+    clearings: Option<ResMut<TerrainClearings>>,
+    mut last: Local<Option<ClearingSignature>>,
+) {
+    let Some(mut clearings) = clearings else {
+        return;
+    };
+    let Some(view) = view else {
+        *last = None;
+        clearings.set(Vec::new(), [0.0; 2]);
+        return;
+    };
+    let side = f64::from(CLEARING_BUCKET_M);
+    let centre = [view.camera_local_m.x, view.camera_local_m.z].map(|c| (c / side).round() * side);
+    let mut keys: Vec<SettlementTileKey> = tiles.shown.keys().copied().collect();
+    keys.sort_unstable();
+    let signature = (tiles.generation, keys, centre);
+    if last.as_ref() == Some(&signature) {
+        return;
+    }
+    let rects = signature
+        .1
+        .iter()
+        .flat_map(|k| tiles.shown[k].field.clearings().iter().copied())
+        .collect();
+    clearings.set(rects, centre);
+    *last = Some(signature);
 }
 
 /// The streaming's set (in `PostUpdate`, before the anchors are placed).
