@@ -403,18 +403,40 @@ mod apps {
     fn a_region_that_never_loads_resumes_over_the_globe() {
         let pose = region_pose();
         let mut app = globe_app(None);
+        app.init_resource::<crate::application::ReplayTrace>();
         app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
             .insert_resource(ShotRestore::resume(pose.clone()))
             .insert_resource(State::new(RegionState::Globe));
         app.update();
         let stage = |app: &App| app.world().resource::<ShotRestore>().stage;
         assert_eq!(stage(&app), RestoreStage::Requested);
-        // The load starts, then fails back to the globe.
-        app.insert_resource(State::new(RegionState::Generating));
+        // A stale failure cannot abort this restore. Its own rejection is immediate.
+        let id = app.world().resource::<ShotRestore>().pending.id.unwrap();
+        let rejected = |id| crate::region::RegionOutcome {
+            id,
+            purpose: crate::region::RequestPurpose::Enter,
+            result: crate::region::RegionResult::Rejected(
+                crate::region::RegionJobError::InvalidDirection,
+            ),
+        };
+        app.world_mut()
+            .write_message(rejected(timefly_flow::RequestId(id.0 + 1)));
         app.update();
-        app.insert_resource(State::new(RegionState::Globe));
+        assert_eq!(stage(&app), RestoreStage::Requested);
+        app.world_mut().write_message(rejected(id));
         app.update();
         assert_eq!(stage(&app), RestoreStage::GaveUp);
+        let trace = app.world().resource::<crate::application::ReplayTrace>();
+        assert!(!trace.truncated());
+        let json = serde_json::to_string(trace.events()).unwrap();
+        let events: Vec<timefly_flow::replay::Event> = serde_json::from_str(&json).unwrap();
+        let decisions = timefly_flow::replay::replay(&events);
+        assert_eq!(
+            decisions.last(),
+            Some(&timefly_flow::replay::Decision::Restore(
+                timefly_flow::RestoreAction::GiveUp
+            ))
+        );
         let f = app.world().resource::<GlobeFlightState>().0;
         assert_eq!(f.dir.to_array(), pose.globe.dir);
         assert_eq!(f.altitude_km, pose.globe.altitude_km);
@@ -446,14 +468,15 @@ mod regions {
         restore: Res<ShotRestore>,
         mut commands: Commands,
     ) {
-        let saved = restore.pose.region.as_ref().unwrap().spec();
-        for request in requests.read() {
+        let saved = restore.pose.region.unwrap().0;
+        for (request, id) in requests.read_with_id() {
             let spec = RegionSpec {
                 center: request.era_dir,
                 snapshot: snapshot.0,
                 ..saved
             };
             let field = |size_m| Field::dry(2, size_m, vec![0.0; 4], vec![[0; 4]; 4]);
+            commands.write_message(crate::region::shown_fixture(id.id, spec));
             commands.insert_resource(ActiveRegion {
                 grid: Arc::new(RegionGrid {
                     spec,

@@ -33,6 +33,8 @@ use super::{
     RegionPreloadFailed, RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState,
     RegionSwapRequested, RequestPurpose, ShownBiomes, gen_budget,
 };
+use super::{RegionOutcome, RegionProvenance, RegionResult, RequestId};
+use crate::application::ReplayTrace;
 use crate::asset_retry::{AssetRetry, retryable_manifest_error};
 use crate::clock::LoadClock;
 #[cfg(test)]
@@ -43,32 +45,12 @@ use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
 use crate::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
+use timefly_flow::replay::Event as ReplayEvent;
+use timefly_flow::{ClimateStep, Fallback, Input, climate_step};
 
 // ---- The job's policy: pure decisions over what its systems gather each frame. ----
 
-/// A pending tile's load, as the tiles stage sees it this frame.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(crate) enum TileLoad {
-    Loading,
-    Loaded,
-    Failed,
-}
-
-/// What the tiles stage does with a pending tile this frame.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(crate) enum TileStep {
-    /// Leave it loading.
-    Wait,
-    /// Take it in: into the cache when it loaded; when it failed or timed out, as a gap the
-    /// region fills with globe-resolution data.
-    Take { timed_out: bool },
-    /// Fail the job: a neighbour that fell back would pop in at the swap with coarse
-    /// terrain, so a slow preload is a failed one, not a degraded one.
-    FailJob,
-}
-
-/// What the tiles stage does with a tile `bytes` long whose load started at `started_s`, at
-/// `now_s` ([`LoadClock`] seconds). A finished load is taken whatever the clock says.
+use timefly_flow::{Announce, Finish, TileLoad, TileStep, finish_step};
 pub(crate) fn tile_step(
     purpose: RequestPurpose,
     load: TileLoad,
@@ -76,66 +58,7 @@ pub(crate) fn tile_step(
     bytes: u64,
     now_s: f64,
 ) -> TileStep {
-    if load != TileLoad::Loading {
-        return TileStep::Take { timed_out: false };
-    }
-    if !load_timed_out(started_s, now_s, Some(bytes)) {
-        TileStep::Wait
-    } else if purpose == RequestPurpose::Neighbour {
-        TileStep::FailJob
-    } else {
-        TileStep::Take { timed_out: true }
-    }
-}
-
-/// What the climate stage does this frame.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
-pub(crate) enum ClimateStep {
-    Wait,
-    /// Start the run with the climate in hand (the era's grids, or none needed).
-    Start,
-    /// Start the run with today's biomes: the grids took longer than the hold allows.
-    GiveUp,
-}
-
-/// What the climate stage, begun at `since_s` and allowed `max_s` ([`climate_wait_max_s`]),
-/// does at `now_s` when its climate is `ready` (in, or not needed) or not.
-pub(crate) fn climate_step(ready: bool, since_s: f64, max_s: f64, now_s: f64) -> ClimateStep {
-    if ready {
-        ClimateStep::Start
-    } else if now_s - since_s >= max_s {
-        ClimateStep::GiveUp
-    } else {
-        ClimateStep::Wait
-    }
-}
-
-/// What a finished run does with its region.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub(crate) enum Finish {
-    /// Keep it in [`PendingRegion`] for a [`RegionSwapRequested`]: the region and the state
-    /// stay.
-    Stash,
-    /// Show it as the [`ActiveRegion`], announce it, and be in the region.
-    Show(Announce),
-}
-
-/// How a shown region is announced.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub(crate) enum Announce {
-    /// [`RegionEntered`].
-    Entered,
-    /// [`RegionSnapshotChanged`] from the snapshot the job replaces.
-    Changed { from: YearsBp },
-}
-
-/// What a finished run for `purpose` does, replacing the shown snapshot `replaces` (if any).
-pub(crate) fn finish_step(purpose: RequestPurpose, replaces: Option<YearsBp>) -> Finish {
-    match (purpose, replaces) {
-        (RequestPurpose::Neighbour, _) => Finish::Stash,
-        (_, Some(from)) => Finish::Show(Announce::Changed { from }),
-        (_, None) => Finish::Show(Announce::Entered),
-    }
+    timefly_flow::decide_tile(purpose, load, load_timed_out(started_s, now_s, Some(bytes)))
 }
 
 /// A load in flight: its handle and when it started ([`LoadClock`] seconds).
@@ -274,6 +197,9 @@ enum Stage {
     /// era's two, through the session's grid cache.
     Climate {
         inputs: GenInputs,
+        needed_tiles: Vec<(u8, u8)>,
+        missing_tiles: Vec<(u8, u8)>,
+        hydro_source: Input<f64>,
         probe: Duration,
         tiles_fetched: u32,
         bytes_fetched: u64,
@@ -289,6 +215,7 @@ enum Stage {
     },
     Running {
         run: Running,
+        provenance: RegionProvenance,
         tiles_fetched: u32,
         bytes_fetched: u64,
         fallback: bool,
@@ -304,6 +231,7 @@ enum Stage {
 /// its loads and its run.
 #[derive(Resource)]
 pub(crate) struct RegionJob {
+    id: RequestId,
     spec: RegionSpec,
     purpose: RequestPurpose,
     started: Instant,
@@ -315,6 +243,14 @@ pub(crate) struct RegionJob {
 }
 
 impl RegionJob {
+    fn cancel(&self, commands: &mut Commands) {
+        commands.write_message(RegionOutcome {
+            id: self.id,
+            purpose: self.purpose,
+            result: RegionResult::Cancelled,
+        });
+    }
+
     /// Its purpose and stage, for diagnostics: `neighbour/frames`, `enter/running`,
     /// `snapshot/hydro` (waiting for the era's continental pass) and so on.
     pub(crate) fn describe(&self) -> &'static str {
@@ -362,6 +298,7 @@ pub(super) fn spec_for(
 
 pub(super) fn leave_region(
     mut left: MessageReader<RegionLeaveRequested>,
+    job: Option<Res<RegionJob>>,
     mut commands: Commands,
     mut pending: ResMut<PendingRegion>,
     mut next: ResMut<NextState<RegionState>>,
@@ -370,9 +307,14 @@ pub(super) fn leave_region(
         return;
     }
     commands.remove_resource::<ActiveRegion>();
+    commands.remove_resource::<RegionProvenance>();
+    if let Some(job) = job {
+        job.cancel(&mut commands);
+    }
     // Any job: an enter or snapshot one, or a neighbour's. A ready neighbour goes too.
     commands.remove_resource::<RegionJob>();
     pending.region = None;
+    pending.provenance = None;
     next.set_if_different(RegionState::Globe);
     commands.write_message(super::RegionLeft);
 }
@@ -388,10 +330,12 @@ pub(super) fn cancel_preload(
     if cancelled.read().count() == 0 {
         return;
     }
-    if job.is_some_and(|j| j.purpose == RequestPurpose::Neighbour) {
+    if let Some(job) = job.filter(|j| j.purpose == RequestPurpose::Neighbour) {
+        job.cancel(&mut commands);
         commands.remove_resource::<RegionJob>();
     }
     pending.region = None;
+    pending.provenance = None;
 }
 
 /// [`RegionSwapRequested`]: promotes the pending neighbour to the active region in this frame
@@ -416,12 +360,18 @@ pub(super) fn swap_region(
         fallback: pending.fallback,
     });
     shown.0 = Some((region.grid.spec, pending.historical_biomes));
+    if let Some(inputs) = pending.provenance.take() {
+        commands.insert_resource(inputs);
+    } else {
+        commands.remove_resource::<RegionProvenance>();
+    }
     commands.insert_resource(region);
     next.set_if_different(RegionState::InRegion);
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn start_region_request(
+    trace: Option<ResMut<ReplayTrace>>,
     mut requests: MessageReader<RegionRequested>,
     mut commands: Commands,
     globe: Option<Res<GlobeData>>,
@@ -436,75 +386,81 @@ pub(super) fn start_region_request(
     clock: Res<LoadClock>,
 ) {
     let now_s = clock.elapsed_s;
-    // The last enter or snapshot request wins over any neighbour one in the same frame; else the
-    // last neighbour request.
-    let (mut main, mut neighbour) = (None, None);
-    for request in requests.read().copied() {
-        match request.purpose {
-            RequestPurpose::Neighbour => neighbour = Some(request),
-            _ => main = Some(request),
-        }
-    }
-    // Every neighbour request is answered, ready or failed: one the job will not take fails
-    // at once, so whoever asked (a hop) never waits on it.
-    if main.is_some()
-        && let Some(dropped) = neighbour
-    {
-        debug!(request = ?dropped, "neighbour requested with an enter or snapshot request; dropped");
-        failed.write(RegionPreloadFailed {
-            reason: RegionJobError::Superseded,
-        });
-    }
-    let Some(request) = main.or(neighbour) else {
+    use timefly_flow::{Admission, admit, winner};
+    let batch: Vec<_> = requests
+        .read_with_id()
+        .map(|(r, id)| (*r, RequestId(id.id)))
+        .collect();
+    let Some(selected) = winner(batch.iter().map(|(r, _)| r.purpose)) else {
         return;
     };
+    let (request, id) = batch[selected];
     let purpose = request.purpose;
     let preload = purpose == RequestPurpose::Neighbour;
-    if preload {
-        // The concurrency rule: a neighbour never competes with an enter or snapshot job, and
-        // needs a region to be a neighbour of. A neighbour job in flight is replaced below.
-        let busy = job.is_some_and(|j| j.purpose != RequestPurpose::Neighbour);
-        if busy || active.is_none() {
-            debug!(
-                ?request,
-                "neighbour requested while a region job runs or no region is active; ignored"
-            );
+    for (i, (other, other_id)) in batch.iter().copied().enumerate() {
+        if i == selected {
+            continue;
+        }
+        commands.write_message(RegionOutcome {
+            id: other_id,
+            purpose: other.purpose,
+            result: RegionResult::Rejected(RegionJobError::Superseded),
+        });
+        // A replacement neighbour still satisfies the legacy preload notification contract.
+        if !preload && other.purpose == RequestPurpose::Neighbour {
             failed.write(RegionPreloadFailed {
-                reason: if busy {
-                    RegionJobError::Busy
-                } else {
-                    RegionJobError::NoActiveRegion
-                },
+                reason: RegionJobError::Superseded,
             });
-            return;
         }
     }
-    let Some(globe) = globe else {
-        warn!(
-            ?request,
-            "region requested before the globe data loaded; ignored"
-        );
+    let spec = globe
+        .as_ref()
+        .and_then(|g| spec_for(&request, &settings, &g.timeline));
+    let busy = job
+        .as_ref()
+        .is_some_and(|j| j.purpose != RequestPurpose::Neighbour);
+    if let Some(mut trace) = trace {
+        trace.record(ReplayEvent::Requests {
+            purposes: batch.iter().map(|(r, _)| r.purpose).collect(),
+            busy,
+            active: active.is_some(),
+            globe: globe.is_some(),
+            valid: spec.is_some(),
+        });
+    }
+    let admission = admit(
+        purpose,
+        busy,
+        active.is_some(),
+        globe.is_some(),
+        spec.is_some(),
+    );
+    let (Admission::Start, Some(globe), Some(spec)) = (admission, globe, spec) else {
+        let reason = match admission {
+            Admission::Busy => RegionJobError::Busy,
+            Admission::NoActiveRegion => RegionJobError::NoActiveRegion,
+            Admission::GlobeUnavailable => RegionJobError::GlobeUnavailable,
+            Admission::InvalidDirection => RegionJobError::InvalidDirection,
+            Admission::Start => unreachable!("admission requires globe data and a valid spec"),
+        };
+        commands.write_message(RegionOutcome {
+            id,
+            purpose,
+            result: RegionResult::Rejected(reason.clone()),
+        });
         if preload {
-            failed.write(RegionPreloadFailed {
-                reason: RegionJobError::GlobeUnavailable,
-            });
+            failed.write(RegionPreloadFailed { reason });
+        } else {
+            warn!(request_id = id.0, ?purpose, error = %reason, "region request rejected");
         }
         return;
     };
-    let Some(spec) = spec_for(&request, &settings, &globe.timeline) else {
-        warn!(
-            ?request,
-            "region requested at an invalid direction; ignored"
-        );
-        if preload {
-            failed.write(RegionPreloadFailed {
-                reason: RegionJobError::InvalidDirection,
-            });
-        }
-        return;
-    };
+    if let Some(job) = job {
+        job.cancel(&mut commands);
+    }
     // A new job supersedes any ready neighbour, which may be at another snapshot.
     pending.region = None;
+    pending.provenance = None;
     let loads = FrameLoads::start(
         &globe,
         spec.snapshot.myr(),
@@ -517,6 +473,7 @@ pub(super) fn start_region_request(
         .map(|a| a.grid.spec.snapshot)
         .filter(|&s| s != spec.snapshot);
     commands.insert_resource(RegionJob {
+        id,
         spec,
         purpose,
         started: Instant::now(),
@@ -654,10 +611,16 @@ fn fail(
     commands: &mut Commands,
     next: &mut NextState<RegionState>,
     preload_failed: &mut MessageWriter<RegionPreloadFailed>,
+    id: RequestId,
     purpose: RequestPurpose,
     why: RegionJobError,
 ) {
     commands.remove_resource::<RegionJob>();
+    commands.write_message(RegionOutcome {
+        id,
+        purpose,
+        result: RegionResult::Failed(why.clone()),
+    });
     if purpose == RequestPurpose::Neighbour {
         // Logged once, by the event's own logger.
         preload_failed.write(RegionPreloadFailed { reason: why });
@@ -668,6 +631,7 @@ fn fail(
         reason: why,
     });
     commands.remove_resource::<ActiveRegion>();
+    commands.remove_resource::<RegionProvenance>();
     next.set_if_different(RegionState::Globe);
 }
 
@@ -725,6 +689,7 @@ pub(super) fn advance_frames(
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
     let spec = job.spec;
+    let id = job.id;
     let purpose = job.purpose;
     let Stage::Frames(loads) = &mut job.stage else {
         return;
@@ -740,6 +705,7 @@ pub(super) fn advance_frames(
                 &mut commands,
                 &mut next,
                 &mut preload_failed,
+                id,
                 purpose,
                 why.into(),
             );
@@ -751,6 +717,7 @@ pub(super) fn advance_frames(
             &mut commands,
             &mut next,
             &mut preload_failed,
+            id,
             purpose,
             RegionJobError::GlobeUnavailable,
         );
@@ -768,6 +735,7 @@ pub(super) fn advance_frames(
                     &mut commands,
                     &mut next,
                     &mut preload_failed,
+                    id,
                     purpose,
                     e.into(),
                 );
@@ -826,6 +794,7 @@ fn receive_tile(
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn advance_tiles(
+    mut trace: Option<ResMut<ReplayTrace>>,
     job: Option<ResMut<RegionJob>>,
     server: Res<AssetServer>,
     mut grids: ResMut<Assets<CpuGrid>>,
@@ -844,6 +813,7 @@ pub(super) fn advance_tiles(
     let now_s = clock.elapsed_s;
     let Some(mut job) = job else { return };
     let spec = job.spec;
+    let id = job.id;
     let purpose = job.purpose;
     let Stage::Tiles {
         frames,
@@ -874,7 +844,17 @@ pub(super) fn advance_tiles(
             LoadState::Failed(_) => TileLoad::Failed,
             _ => TileLoad::Loading,
         };
-        match tile_step(purpose, load, tile.started_s, tile.bytes, now_s) {
+        let step = tile_step(purpose, load, tile.started_s, tile.bytes, now_s);
+        if step != TileStep::Wait
+            && let Some(trace) = trace.as_deref_mut()
+        {
+            trace.record(ReplayEvent::Tile {
+                purpose,
+                load,
+                timed_out: load_timed_out(tile.started_s, now_s, Some(tile.bytes)),
+            });
+        }
+        match step {
             TileStep::Wait => return true,
             TileStep::FailJob => {
                 failure = Some(RegionJobError::TileTimedOut {
@@ -892,7 +872,14 @@ pub(super) fn advance_tiles(
         false
     });
     if let Some(why) = failure {
-        return fail(&mut commands, &mut next, &mut preload_failed, purpose, why);
+        return fail(
+            &mut commands,
+            &mut next,
+            &mut preload_failed,
+            id,
+            purpose,
+            why,
+        );
     }
     if !pending.is_empty() || !index.overview_settled() {
         return;
@@ -938,6 +925,7 @@ pub(super) fn advance_tiles(
             &mut commands,
             &mut next,
             &mut preload_failed,
+            id,
             purpose,
             RegionJobError::GlobeUnavailable,
         );
@@ -989,6 +977,13 @@ pub(super) fn advance_tiles(
         landuse: None,
     };
     job.stage = Stage::Climate {
+        needed_tiles: std::mem::take(needed),
+        missing_tiles: missing,
+        hydro_source: if inputs.hydro.is_some() {
+            Input::Used(spec.snapshot.0)
+        } else {
+            Input::Fallback(hydro.fallback)
+        },
         inputs,
         probe: *probe,
         tiles_fetched: *fetched,
@@ -1017,6 +1012,7 @@ pub(crate) fn climate_wait_max_s(hydro_wait_s: f64) -> f64 {
 /// never blocks a frame.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn advance_climate(
+    trace: Option<ResMut<ReplayTrace>>,
     job: Option<ResMut<RegionJob>>,
     active: Option<Res<ActiveRegion>>,
     shown: Res<ShownBiomes>,
@@ -1032,6 +1028,9 @@ pub(super) fn advance_climate(
     let keeps_today = job.purpose == RequestPurpose::Neighbour
         && shown.neighbour_keeps_today(active.as_deref(), spec.snapshot);
     let Stage::Climate {
+        needed_tiles,
+        missing_tiles,
+        hydro_source,
         inputs,
         probe,
         tiles_fetched,
@@ -1062,6 +1061,14 @@ pub(super) fn advance_climate(
     let landuse_ready =
         landuse_gate.region_landuse(spec.snapshot, landuse, &server, &mut grids, now_s);
     let ready = climate_ready.is_some() && landuse_ready.is_some();
+    if let Some(mut trace) = trace {
+        trace.record(ReplayEvent::Climate {
+            ready,
+            since_s: *since_s,
+            max_s: *max_s,
+            now_s,
+        });
+    }
     let (climate, landuse_steps) = match climate_step(ready, *since_s, *max_s, now_s) {
         ClimateStep::Wait => return,
         ClimateStep::Start => (climate_ready.flatten(), landuse_ready.flatten()),
@@ -1094,6 +1101,28 @@ pub(super) fn advance_climate(
             &inputs.timeline,
             spec.snapshot.myr(),
         );
+    let provenance = RegionProvenance {
+        spec,
+        frame_indices: inputs
+            .frames
+            .iter()
+            .enumerate()
+            .filter_map(|(i, grid)| grid.as_ref().map(|_| i))
+            .collect(),
+        terrain_tiles: std::mem::take(needed_tiles)
+            .into_iter()
+            .filter(|&(row, col)| inputs.tiles.contains(row, col))
+            .collect(),
+        missing_tiles: std::mem::take(missing_tiles),
+        overview: apron_uses_overview,
+        hydrology: hydro_source.clone(),
+        climate: if keeps_today {
+            Input::Fallback(Fallback::KeepShownBiomes)
+        } else {
+            wait.source()
+        },
+        land_use: landuse.source(spec.snapshot),
+    };
     let run = match settings.mode {
         #[cfg(not(target_arch = "wasm32"))]
         GenMode::Parallel => {
@@ -1121,6 +1150,7 @@ pub(super) fn advance_climate(
         GenMode::Budgeted { budget } => Running::Budgeted(BudgetedRun::new(inputs, budget, probe)),
     };
     job.stage = Stage::Running {
+        provenance,
         run,
         tiles_fetched: *tiles_fetched,
         bytes_fetched: *bytes_fetched,
@@ -1147,8 +1177,10 @@ pub(super) fn poll_generation(
 ) {
     let Some(mut job) = job else { return };
     let job = &mut *job;
+    let id = job.id;
     let purpose = job.purpose;
     let Stage::Running {
+        provenance,
         run,
         tiles_fetched,
         bytes_fetched,
@@ -1187,6 +1219,7 @@ pub(super) fn poll_generation(
                 &mut commands,
                 &mut next,
                 &mut preload_failed,
+                id,
                 purpose,
                 e.into(),
             );
@@ -1204,15 +1237,25 @@ pub(super) fn poll_generation(
     let finish = finish_step(purpose, job.replaces);
     match finish {
         Finish::Stash => {
+            pending.provenance = Some(provenance.clone());
             pending.region = Some(region);
             pending.fallback = *fallback;
             pending.historical_biomes = *historical_biomes;
         }
         Finish::Show(_) => {
+            commands.insert_resource(provenance.clone());
             shown.0 = Some((spec, *historical_biomes));
             commands.insert_resource(region);
         }
     }
+    commands.write_message(RegionOutcome {
+        id,
+        purpose,
+        result: match finish {
+            Finish::Stash => RegionResult::Preloaded(provenance.clone()),
+            Finish::Show(_) => RegionResult::Shown(provenance.clone()),
+        },
+    });
     generated.write(RegionGenerated {
         spec,
         millis,

@@ -262,6 +262,7 @@ fn dir(lat: f64, lon: f64) -> RenderDir {
 
 #[derive(Resource, Default)]
 struct Seen {
+    outcomes: Vec<timefly::region::RegionOutcome>,
     generated: Vec<RegionGenerated>,
     entered: Vec<RegionEntered>,
     changed: Vec<RegionSnapshotChanged>,
@@ -271,12 +272,14 @@ struct Seen {
 
 fn record(
     mut seen: ResMut<Seen>,
+    mut outcomes: MessageReader<timefly::region::RegionOutcome>,
     mut generated: MessageReader<RegionGenerated>,
     mut entered: MessageReader<RegionEntered>,
     mut changed: MessageReader<RegionSnapshotChanged>,
     mut failed: MessageReader<RegionPreloadFailed>,
     state: Res<State<RegionState>>,
 ) {
+    seen.outcomes.extend(outcomes.read().cloned());
     seen.failed.extend(failed.read().cloned());
     seen.generated.extend(generated.read().copied());
     seen.entered.extend(entered.read().copied());
@@ -917,6 +920,70 @@ fn corrupt_tile_falls_back_with_warning() {
 }
 
 #[test]
+fn each_request_has_one_correlated_terminal_outcome() {
+    use timefly::region::{RegionProvenance, RegionResult, RequestId};
+    let mut app = region_app(&tiny_root(), SMALL);
+    app.init_resource::<timefly::application::ReplayTrace>();
+    let send = |app: &mut App, era_dir| {
+        RequestId(
+            app.world_mut()
+                .write_message(RegionRequested {
+                    era_dir,
+                    snapshot: YearsBp(0.0),
+                    purpose: RequestPurpose::Enter,
+                })
+                .unwrap()
+                .id,
+        )
+    };
+    let first = send(&mut app, dir(0.0, 0.0));
+    let invalid = send(&mut app, RenderDir(bevy::math::DVec3::ZERO));
+    app.update();
+    let cancelled = send(&mut app, dir(0.0, 0.0));
+    app.update();
+    app.world_mut().write_message(RegionLeaveRequested);
+    app.update();
+    let good = send(&mut app, dir(1.0, 1.0));
+    run_until(&mut app, RegionState::InRegion);
+    let results = &app.world().resource::<Seen>().outcomes;
+    assert_eq!(results.len(), 4);
+    let result = |id| &results.iter().find(|r| r.id == id).unwrap().result;
+    assert!(matches!(
+        result(first),
+        RegionResult::Rejected(RegionJobError::Superseded)
+    ));
+    assert!(matches!(
+        result(invalid),
+        RegionResult::Rejected(RegionJobError::InvalidDirection)
+    ));
+    assert!(matches!(result(cancelled), RegionResult::Cancelled));
+    let RegionResult::Shown(inputs) = result(good) else {
+        panic!("no shown result")
+    };
+    assert_eq!(inputs, app.world().resource::<RegionProvenance>());
+    assert_eq!(inputs.spec, active(&app).grid.spec);
+    assert!(!inputs.frame_indices.is_empty());
+    assert!(
+        inputs
+            .terrain_tiles
+            .iter()
+            .all(|t| !inputs.missing_tiles.contains(t))
+    );
+    let trace = app.world().resource::<timefly::application::ReplayTrace>();
+    assert_eq!(
+        timefly_flow::replay::replay(trace.events()).first(),
+        Some(&timefly_flow::replay::Decision::Request(Some((
+            1,
+            timefly_flow::Admission::InvalidDirection
+        ))))
+    );
+    assert_eq!(
+        inputs.land_use,
+        timefly_flow::Input::Fallback(timefly_flow::Fallback::Disabled)
+    );
+}
+
+#[test]
 fn leaving_frees_the_region() {
     let mut app = region_app(&tiny_root(), SMALL);
     request(&mut app, 0.0, 0.0, 0.0);
@@ -930,6 +997,11 @@ fn leaving_frees_the_region() {
     app.update();
     assert_eq!(state(&app), RegionState::Globe);
     assert!(app.world().get_resource::<ActiveRegion>().is_none());
+    assert!(
+        app.world()
+            .get_resource::<timefly::region::RegionProvenance>()
+            .is_none()
+    );
     assert!(grid.upgrade().is_none(), "something still holds the grid");
     assert_eq!(app.world().resource::<Assets<CpuGrid>>().len(), 0);
     let server = app.world().resource::<AssetServer>();
@@ -1742,11 +1814,32 @@ fn a_neighbour_generates_without_replacing_the_active_region() {
     );
     assert_eq!(app.world().resource::<Seen>().entered.len(), 1);
     let ready = pending(&app).unwrap();
+    assert_eq!(
+        app.world()
+            .resource::<timefly::region::RegionProvenance>()
+            .spec,
+        before.grid.spec
+    );
+    assert_eq!(
+        app.world()
+            .resource::<PendingRegion>()
+            .provenance
+            .as_ref()
+            .unwrap()
+            .spec,
+        ready.grid.spec
+    );
     assert!(centred(&ready, 0.0, 0.3));
     assert!(!centred(&before, 0.0, 0.3));
 
     app.world_mut().write_message(RegionSwapRequested);
     app.update();
+    assert_eq!(
+        app.world()
+            .resource::<timefly::region::RegionProvenance>()
+            .spec,
+        ready.grid.spec
+    );
     // The promote happens in the frame the message is read.
     assert!(centred(&active(&app), 0.0, 0.3));
     assert!(pending(&app).is_none());
@@ -2809,6 +2902,12 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     app.world_mut().resource_mut::<LoadClock>().elapsed_s = timeout;
     run_until(&mut app, RegionState::InRegion);
     let degraded = (*active(&app).grid).clone();
+    assert_eq!(
+        app.world()
+            .resource::<timefly::region::RegionProvenance>()
+            .climate,
+        timefly_flow::Input::Fallback(timefly_flow::Fallback::Grid)
+    );
     assert!(
         warnings_naming("climate data unavailable for this grid")
             .iter()

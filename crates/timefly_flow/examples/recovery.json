@@ -1,0 +1,11 @@
+[
+  {"Requests":{"purposes":["Neighbour","Enter"],"busy":false,"active":true,"globe":true,"valid":true}},
+  {"BeginRestore":{"id":42}},
+  {"Outcome":{"id":41,"shown":false}},
+  {"Outcome":{"id":42,"shown":false}},
+  {"BeginRestore":{"id":43}},
+  {"Tile":{"purpose":"Neighbour","load":"Loading","timed_out":true}},
+  {"Climate":{"ready":false,"since_s":8.0,"max_s":2.0,"now_s":10.0}},
+  {"Outcome":{"id":43,"shown":true}},
+  {"Frame":{"entered":true,"flying":true,"waited_s":3.0}}
+]

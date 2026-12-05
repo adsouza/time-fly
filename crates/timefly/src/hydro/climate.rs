@@ -464,8 +464,20 @@ impl ClimateGridCache {
 /// fetched, so the cache may drop it.
 #[derive(Debug, Default)]
 pub struct ClimateWait {
+    bracket_years: Option<[f64; 2]>,
+    fallback: timefly_flow::Fallback,
     got: [Option<Arc<Grid>>; 3],
     settled: Option<Option<RegionClimate>>,
+}
+
+impl ClimateWait {
+    pub(crate) fn source(&self) -> timefly_flow::Input<[f64; 2]> {
+        if let (Some(Some(_)), Some(ages)) = (&self.settled, self.bracket_years) {
+            timefly_flow::Input::Used(ages)
+        } else {
+            timefly_flow::Input::Fallback(self.fallback)
+        }
+    }
 }
 
 /// What a region job needs for its climate (M4 Task 4). Works without the
@@ -501,6 +513,7 @@ impl ClimateGate<'_> {
     /// The hop exhausted its own hold budget. Other jobs can still use these loads.
     pub fn give_up(&self, wait: &mut ClimateWait, why: &str) {
         warn!(reason = why, "region entered with today's biomes");
+        wait.fallback = timefly_flow::Fallback::Deadline;
         wait.settled = Some(None);
     }
 
@@ -516,12 +529,14 @@ impl ClimateGate<'_> {
         let (Some(index), Some(cache)) = (self.index.as_mut(), self.cache.as_mut()) else {
             return Some(None);
         };
+        wait.fallback = timefly_flow::Fallback::OutsideCoverage;
         if !(ka > 0.0 && ka <= CLIMATE_MAX_KA) {
             return Some(None);
         }
         if !index.settled() {
             return None;
         }
+        wait.fallback = timefly_flow::Fallback::Manifest;
         let Some(manifest) = index.manifest().cloned() else {
             return Some(None);
         };
@@ -535,6 +550,8 @@ impl ClimateGate<'_> {
             );
             return Some(None);
         };
+        wait.fallback = timefly_flow::Fallback::Grid;
+        wait.bracket_years = Some([younger.age_ka * 1000.0, older.age_ka * 1000.0]);
         for (slot, file) in [today, younger, older].into_iter().enumerate() {
             if wait.got[slot].is_some() {
                 continue;

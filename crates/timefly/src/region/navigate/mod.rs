@@ -60,9 +60,9 @@ use tracing::instrument;
 use super::frames::FrameCache;
 use super::{
     ActiveRegion, LargeGenBudget, PendingRegion, RegionEntered, RegionGenerated,
-    RegionLeaveRequested, RegionPreloadCancelRequested, RegionPreloadFailed, RegionRequested,
-    RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems, RegionSystems,
-    RequestPurpose,
+    RegionLeaveRequested, RegionOutcome, RegionPreloadCancelRequested, RegionRequested,
+    RegionResult, RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems,
+    RegionSystems, RequestId, RequestPurpose,
 };
 use crate::application::placement::{FlyPlacements, FlyPlacer};
 use crate::clock::LoadClock;
@@ -359,6 +359,8 @@ impl Plugin for RegionNavigationPlugin {
         add_cloud_density(app);
         add_placement_clearance(app);
         app.init_resource::<Navigation>()
+            .init_resource::<HopRequest>()
+            .add_message::<RegionOutcome>()
             .init_resource::<TerrainSettings>()
             .init_resource::<GlobeFlightState>()
             .init_resource::<GlobeLook>()
@@ -614,10 +616,15 @@ struct Flies<'w> {
     clearance: ResMut<'w, PlacementClearance>,
 }
 
+/// Only the latest hop can turn the fly back. Older jobs can finish while retargeting.
+#[derive(Resource, Default)]
+struct HopRequest(Option<RequestId>);
+
 /// What navigation writes.
 #[derive(SystemParam)]
 struct NavWriters<'w> {
     requests: MessageWriter<'w, RegionRequested>,
+    hop: ResMut<'w, HopRequest>,
     left: MessageWriter<'w, RegionLeaveRequested>,
     cancels: MessageWriter<'w, RegionPreloadCancelRequested>,
     swaps: MessageWriter<'w, RegionSwapRequested>,
@@ -654,7 +661,7 @@ fn navigate(
         MessageReader<RegionEntered>,
         MessageReader<RegionGenerated>,
         MessageReader<RegionSnapshotChanged>,
-        MessageReader<RegionPreloadFailed>,
+        MessageReader<RegionOutcome>,
     ),
     mut time: GlobeTimeWriter,
     mut flies: Flies,
@@ -734,7 +741,9 @@ fn navigate(
         region_pos_m: xz,
         region_vel_mps: velocity,
         neighbour: pending.map(|r| (r.frame.center, r.grid.spec.snapshot)),
-        preload_failed: events.3.read().count() > 0,
+        preload_failed: events.3.read().any(|event| {
+            Some(event.id) == out.hop.0 && !matches!(event.result, RegionResult::Preloaded(_))
+        }),
         vertical_held: vertical != 0.0,
         descending: vertical < 0.0,
         time_queued: nav.slider.queued.is_some(),
@@ -961,14 +970,16 @@ fn apply_action(
         }
         NavAction::Preload(era_dir) => {
             if let Some(region) = region {
-                out.requests.write(RegionRequested {
+                let id = out.requests.write(RegionRequested {
                     era_dir,
                     snapshot: region.grid.spec.snapshot,
                     purpose: RequestPurpose::Neighbour,
                 });
+                out.hop.0 = Some(RequestId(id.id));
             }
         }
         NavAction::CancelPreload => {
+            out.hop.0 = None;
             out.cancels.write(RegionPreloadCancelRequested);
         }
         NavAction::LiftTo { height_m } => {

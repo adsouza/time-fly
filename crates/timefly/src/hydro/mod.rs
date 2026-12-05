@@ -440,6 +440,7 @@ pub fn admit(running: Option<RunningPass>, settled: bool, request: &HydroRequest
 /// A region job's wait for its era's pass ([`HydroGate::wait`]).
 #[derive(Debug, Default)]
 pub struct HydroWait {
+    pub(crate) fallback: timefly_flow::Fallback,
     /// When the wait began (wall clock, and [`LoadClock`] seconds for its bound).
     since: Option<(Instant, f64)>,
     requested: bool,
@@ -514,7 +515,10 @@ impl HydroGate<'_> {
                 let hydro = cache.get(age);
                 Some(wait.finish(hydro, now_s))
             }
-            HydroStatus::Failed => Some(wait.finish(None, now_s)),
+            HydroStatus::Failed => {
+                wait.fallback = timefly_flow::Fallback::PassFailed;
+                Some(wait.finish(None, now_s))
+            }
             status => {
                 let (_, since_s) = *wait.since.get_or_insert((Instant::now(), now_s));
                 if status == HydroStatus::Absent
@@ -528,6 +532,7 @@ impl HydroGate<'_> {
                     wait.requested = true;
                 }
                 if now_s - since_s >= HYDRO_WAIT_MAX_S {
+                    wait.fallback = timefly_flow::Fallback::Deadline;
                     warn!(
                         age_years = age.0,
                         wait_s = HYDRO_WAIT_MAX_S,

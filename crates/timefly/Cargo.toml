@@ -19,6 +19,7 @@ default = ["system-spans"]
 system-spans = ["dep:bevy_internal", "bevy_internal/trace", "bevy_internal/debug"]
 
 [dependencies]
+timefly_flow = { path = "../timefly_flow" }
 half = "2"
 # `system_clipboard`: the Copy buttons and the selectable error messages write to the OS
 # clipboard (`ui::copyable`); without it `bevy_clipboard` keeps an in-process buffer.

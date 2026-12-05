@@ -10,7 +10,7 @@ Module docs (`//!`) in the code cite those specs by section, for example "M3 des
 
 ## The big picture
 
-Time Fly has three parts:
+Time Fly has four parts.
 
 1. **The bake tool** (`tools/bake`, Python) downloads pinned scientific datasets and converts them
    into compact binary assets under `crates/timefly/assets/data/`.
@@ -18,7 +18,9 @@ Time Fly has three parts:
    time, plate tectonics, the paleo-surface timeline, region generation, rivers and lakes,
    vegetation, flight, and the people of the last 12,000 years: the chronology and its captions,
    land use, settlements and boats. It has no Bevy app or ECS, and no I/O, clocks or globals.
-3. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
+3. **`timefly_flow`** (Rust) decides which region request wins, how loading proceeds and
+   how a saved flight returns to the world. The game and headless replay share the decisions.
+4. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
 
@@ -34,7 +36,7 @@ data/culture/ (committed tables, compiled in) ───────────�
                                          timefly (Bevy shell) ◀── loads ────┘
                                                   │ calls
                                                   ▼
-                                         timefly_core (pure logic)
+                                         timefly_core + timefly_flow (pure logic)
 ```
 
 ## Repository layout
@@ -42,6 +44,7 @@ data/culture/ (committed tables, compiled in) ───────────�
 | Path | What it holds |
 |---|---|
 | `crates/timefly_core/` | The functional core library. |
+| `crates/timefly_flow/` | Pure application decisions and a JSON replay example. |
 | `crates/timefly/` | The game binary and library: Bevy plugins, shaders (`assets/shaders/*.wesl`), examples and integration tests. |
 | `crates/timefly/assets/data/` | Baked data (git-ignored; produced by the bake tool). |
 | `crates/timefly/assets/landuse/` | HYDE 3.3 land-use steps, baked on the owner's machine and committed (HYDE's host blocks automated downloads, ruling R21). |
@@ -118,6 +121,35 @@ These come from the design spec (§19 and §20) and are followed throughout:
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
 checks core dependencies, direct module references and Bevy resource writers. Aliases,
 macros and writes through an exclusive world still need review.
+
+## Region outcomes and replay
+
+A `RegionRequested` writer gets a Bevy message ID. Wrap its numeric value in `RequestId`
+to match the single terminal `RegionOutcome` for that command in the current world. The
+result is shown, preloaded, rejected, cancelled or failed. A ready preload has finished its
+request even if the player later discards it. A swap promotes its provenance with its grid.
+Restoration waits for its own successful result and a flyable region. A rejection ends the
+wait immediately. The 120-second deadline covers missing responses and stalled transitions.
+
+`RegionProvenance` records the spec, timeline indices, available and missing terrain tiles,
+overview use, climate bracket, land-use steps and hydrology age. Ages are in years before
+present. A fallback identifies the reason an optional input was omitted. The provenance
+describes the inputs supplied to generation, without retaining grid handles.
+
+`application::snapshot::wire` owns the saved version and JSON fields. Its decoder reads
+the version first. The v1 reader accepts earlier saves without noise or render scale.
+`RestorePose::from` converts the saved record to live flight, region and camera state.
+Keep migrations at this boundary so restore decisions remain independent of the file layout.
+
+For a headless reproduction, insert `application::ReplayTrace::default()` into the app
+before the scenario. Serialize `trace.events()` with `serde_json`. Capture stops at 16,384
+events and `trace.truncated()` reports an incomplete recording. The trace includes request
+arbitration, tile results, climate deadlines and region restoration. It omits rendered frames,
+raw assets and player identifiers. Run the checked-in example from the repository root.
+
+```sh
+cargo run --locked -p timefly_flow --example replay < crates/timefly_flow/examples/recovery.json
+```
 
 ## The world model
 
