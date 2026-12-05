@@ -165,6 +165,17 @@ pub fn shipped_course_floors() -> &'static CourseFloors {
     })
 }
 
+/// Historical terrain stamps belong to the curated baseline, before the modern survey.
+pub(super) fn historical_course_floors() -> &'static CourseFloors {
+    static TABLE: OnceLock<CourseFloors> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        CourseFloors::parse(include_bytes!(
+            "../../../../data/hydrology/historical_course_floors.bin"
+        ))
+        .expect("historical course_floors")
+    })
+}
+
 /// The floors of `rivers`' courses on `lattice` ([module docs](self)) at `course`, their nodes
 /// (sorted; a sample nearest another node is dropped): `unburnt` is a node's unburnt elevation,
 /// `fine_at` the 60″ ground at a point. Ascending by node.

@@ -33,6 +33,13 @@ use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 /// The shipped table's JSON.
 pub const TODAY_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_hybrid.json");
 
+const HISTORICAL_JSON: &str = include_str!("../../../../data/hydrology/rivers_today.json");
+
+fn historical_rivers() -> &'static [TodayRiver] {
+    static BASE: OnceLock<Vec<TodayRiver>> = OnceLock::new();
+    BASE.get_or_init(|| parse_today_rivers(HISTORICAL_JSON).expect("curated historical baseline"))
+}
+
 /// One course: its name (empty where Natural Earth gives none) and its centreline (lat, lon
 /// degrees), upstream first.
 #[derive(Clone, Debug, PartialEq)]
@@ -289,16 +296,20 @@ pub fn past_rivers_at(age: YearsBp) -> impl Iterator<Item = &'static PastRiver> 
 /// each with the era's detour of it, then the era's whole past courses.
 pub fn era_courses(age: YearsBp) -> Vec<TodayRiver> {
     let (detours, past): (Vec<&PastRiver>, Vec<_>) = past_rivers_at(age).partition(|p| p.detour);
-    shipped_today_rivers()
-        .iter()
-        .map(|r| {
-            detours
-                .iter()
-                .find_map(|d| d.detoured(r))
-                .unwrap_or_else(|| r.clone())
-        })
-        .chain(past.iter().map(|p| p.river.clone()))
-        .collect()
+    (if super::pass::is_present_day(age) {
+        shipped_today_rivers()
+    } else {
+        historical_rivers()
+    })
+    .iter()
+    .map(|r| {
+        detours
+            .iter()
+            .find_map(|d| d.detoured(r))
+            .unwrap_or_else(|| r.clone())
+    })
+    .chain(past.iter().map(|p| p.river.clone()))
+    .collect()
 }
 
 /// A course's lattice nodes, found a step at a time ([`today_river_nodes`]).
@@ -1205,7 +1216,11 @@ impl TodayBurn {
             detours,
             past: past.iter().map(|p| &p.river).collect(),
             next_past: 0,
-            reader: TodayRiverReader::new(TODAY_RIVERS_JSON),
+            reader: TodayRiverReader::new(if super::pass::is_present_day(age) {
+                TODAY_RIVERS_JSON
+            } else {
+                HISTORICAL_JSON
+            }),
             next: 0,
             course: None,
             burnt: BurntNodes::default(),
@@ -1305,7 +1320,13 @@ impl TodayBurn {
                 used += LEVEL_UNITS * nodes.len() as u32;
                 // The shipped courses read their nodes' floors where the lattice is theirs.
                 let floors = matches!(table, TodayTable::Shipped)
-                    .then(shipped_course_floors)
+                    .then(|| {
+                        if self.present {
+                            shipped_course_floors()
+                        } else {
+                            super::course_floor::historical_course_floors()
+                        }
+                    })
                     .filter(|f| f.n == lattice.n);
                 let burnable = |v: u32| !is_ice(v) && source.todays_terrain(lattice.dir(v));
                 let table = &self.table;
@@ -1488,27 +1509,35 @@ mod tests {
     }
 
     /// Harappa's age (2260 BCE) burns the detoured Ravi and Indus and the Hakra and Chautang
-    /// after today's courses; the present day and 1000 BCE burn today's courses alone.
+    /// after the curated courses. Only the present uses the modern hybrid.
     #[test]
     fn the_burn_takes_the_eras_past_courses() {
         let courses = |age: YearsBp| {
             let mut burn = TodayBurn::new(Vec::new(), age);
             std::iter::from_fn(move || burn.next_shipped()).collect::<Vec<_>>()
         };
-        let today = shipped_today_rivers();
-        for age in [YearsBp(0.0), bce_to_bp(1000.0)] {
-            assert_eq!(courses(age), today, "{age:?}");
-        }
+        assert_eq!(courses(YearsBp(0.0)), shipped_today_rivers());
+        let baseline = historical_rivers();
+        assert_eq!(courses(bce_to_bp(1000.0)), baseline);
+        let hash = crate::hydrology::ridged::table_hash(HISTORICAL_JSON);
+        assert_eq!(
+            crate::hydrology::ridged::historical_ridged_steps().table_hash,
+            hash
+        );
+        assert_eq!(
+            crate::hydrology::course_floor::historical_course_floors().table_hash,
+            hash
+        );
         let harappan = courses(bce_to_bp(2260.0));
-        assert_eq!(harappan.len(), today.len() + 2);
-        let tail: Vec<&str> = harappan[today.len()..]
+        assert_eq!(harappan.len(), baseline.len() + 2);
+        let tail: Vec<&str> = harappan[baseline.len()..]
             .iter()
             .map(|r| r.name.as_str())
             .collect();
         assert_eq!(tail, ["Hakra", "Chautang"]);
         let changed: Vec<&str> = harappan
             .iter()
-            .zip(today)
+            .zip(baseline)
             .filter(|(a, b)| a != b)
             .map(|(a, _)| a.name.as_str())
             .collect();

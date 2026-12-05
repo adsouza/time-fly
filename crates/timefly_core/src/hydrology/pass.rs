@@ -927,7 +927,11 @@ impl HydroPrep {
     /// where this era burnt its course node.
     fn blocked_steps(&self) -> Vec<(u32, u32)> {
         let shipped = || {
-            let s = shipped_ridged_steps();
+            let s = if is_present_day(self.age) {
+                shipped_ridged_steps()
+            } else {
+                super::ridged::historical_ridged_steps()
+            };
             (matches!(self.today, TodayTable::Shipped) && s.n == self.lattice.n)
                 .then_some(s.steps.as_slice())
         };
