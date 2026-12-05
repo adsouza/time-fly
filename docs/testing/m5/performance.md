@@ -193,3 +193,82 @@ cloud's shared CPU interrupted timed again on copies, keeping the least), two ru
 - The cloud's CPU is not the M4's, nor a browser's: wasm runs slower than native, the M4 faster
   than the cloud, so these are a guide. The owner's Chrome bench (`manual-checks.md`) is the real
   figure.
+
+## Task 21: the harbour and open-sea poses
+
+Measured on 2026-12-05 on the M4, report-only (ruling R47).
+
+### How they were run
+
+- **Build.** `release` at `e260de6` (this branch's first commit, on `fd92385`), copied out of
+  `target/`; the bench header's `build:` line names it.
+- **Machine.** Apple M4 (Metal), macOS 27.2.1, the 3840 × 2160 monitor; every run rendered
+  2560 × 1440 with MSAA 4. No `cargo` or `rustc` ran; ChatGPT's Codex helpers used about 17% of
+  a core throughout.
+- **Launch.** As Task 15: a scratch `.app` with `open -n -W`, so the window opened in front, a
+  fresh `TIMEFLY_LOG_DIR` per run, `TIMEFLY_LOG=warn,timefly=info,timefly::hop_memory=trace`,
+  `--keep-going --target-fps 60 --window 2560x1440`, under `caffeinate -dimsu`. The screen stayed
+  unlocked (`CGSSessionScreenIsLocked` absent before and after every run).
+- **Poses.** `--region-bench --region=29.95,-90.07,100` (New Orleans harbour, 1926),
+  `--region-bench --region=51.0,1.4,0` (Strait of Dover, today),
+  `--low-flight-bench --region=29.91442,-90.07,100` and `--low-flight-bench --region=51.0,1.4,0`.
+  Each ran twice in turn; the tables are the second runs. The first runs read the same within
+  noise, except for a cold-cache 712 ms worst frame in New Orleans' first region-bench run.
+- **Pacing.** Every run was display-paced (`AutoNoVsync` requested, 60 Hz, flight medians 16.67
+  ms), unlike Task 15's uncapped shown-window runs, so the pass rule is the missed-frame one.
+  GPU medians of 13–15 ms show that the main pass drew.
+
+### The region bench
+
+| Pose | Generation | Load (worst frame) | Flight median / p95 / worst | Stalls | Missed > 25 ms | GPU median / p95 | Memory before → peak | Result |
+|---|---|---|---|---|---|---|---|---|
+| New Orleans, 1926 | 1017 ms (+1584 ms continental pass wait) | 5.63 s (106.11 ms) | 16.67 / 17.15 / 65.65 ms | 6 | 144 (3.26%) | 14.86 / 17.85 ms | 1204.8 → 1679.0 MiB | FAIL |
+| Dover, today | 583 ms (+383 ms) | 4.00 s (545.46 ms) | 16.67 / 16.93 / 68.88 ms | 3 | 6 (0.13%) | 14.39 / 15.80 ms | 1208.0 → 1597.2 MiB | PASS |
+
+Segments (frames, median, worst in ms):
+
+| Pose | Low pass | Climb | Coast run | Apron sweep | High pass |
+|---|---|---|---|---|---|
+| New Orleans | 843, 16.67, 65.65 | 899, 16.66, 33.62 | 877, 16.68, 46.75 | 896, 16.67, 32.91 | 901, 16.66, 19.09 |
+| Dover | 894, 16.67, 68.88 | 900, 16.67, 18.81 | 900, 16.67, 19.29 | 900, 16.67, 17.57 | 900, 16.67, 33.02 |
+
+### The low-flight bench
+
+| Pose | Generation | Load (worst frame) | Flight median / p95 / worst | Stalls | Missed > 25 ms | GPU median / p95 | Render scale | Memory before → peak | Bounces | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| New Orleans, 1926 | 1016 ms (+1601 ms) | 5.64 s (100.37 ms) | **17.46 / 33.58** / 41.87 ms | 709 | **1443 (47.03%)** | 13.32 / 20.84 ms | 0.55–1.00, median 0.65, 8 switches | 1210.8 → 1869.3 MiB | 1 | FAIL |
+| Dover, today | 584 ms (+383 ms) | 4.00 s (545.81 ms) | 16.67 / 16.93 / 65.29 ms | 4 | 5 (0.11%) | 14.31 / 14.94 ms | 1.00 | 1205.4 → 1593.6 MiB | 0 | PASS |
+
+Segments (frames, median, worst in ms):
+
+| Pose | Descend | Skim | Weave | Treetop | Climb |
+|---|---|---|---|---|---|
+| New Orleans | 687, 16.87, 35.25 | 595, **32.31**, 33.85 | 480, **33.30**, 35.73 | 747, 16.77, 41.87 | 559, **33.14**, 37.44 |
+| Dover | 896, 16.67, 43.22 | 900, 16.68, 18.60 | 900, 16.67, 17.29 | 900, 16.66, 17.20 | 898, 16.67, 65.29 |
+
+### The boats
+
+From each run's session log. The route lines cover the era's whole table; the drawn-water lines
+are the region's; harbours are summed over the distinct settlement tiles the run loaded, each
+counted once.
+
+| Pose | Era's routes | Drawn in the region | Harbours: tiles, with boats, boats |
+|---|---|---|---|
+| New Orleans, region bench | 55 (Amazon canoe refused: no river) | Mississippi steamboat: 8 stretches, 417.2 km, 14 boats (the longest 283.9 km, 7 boats) | 201, 42, 192 |
+| New Orleans, low flight | 55 | Mississippi steamboat: 7 stretches, 457.0 km, 14 boats (the longest 364.8 km, 8 boats) | 47, 20, 120 |
+| Dover, region bench | 53 (none refused) | Mediterranean container 355.2 km, 4; Hanse west cargo 355.1 km, 2; Dover–Calais ferry 29.7 km, 4; Thames motor barge 2 stretches, 46.0 km, 4 | 674, 19, 135 |
+| Dover, low flight | 53 | the same | 10, 6, 50 |
+
+- **Every stretch the hull fits is drawn.** Before this branch (`3e5777a`, `region_tour` at the
+  same centres) the Thames barge drew 11.1 km with 1 boat at Dover and the Mississippi steamboat
+  one 364.2 km stretch with 8 boats at New Orleans; now the barge draws 36.7 + 9.3 km with 4
+  boats, and the steamboat 8 stretches (283.9 km with 7 boats and seven short reaches of 1 each).
+- **The New Orleans skim is held by the GPU.** The skim, weave and climb ran at every other
+  vsync (medians 32–33 ms) while the render-scale ladder dropped to 0.55; even at a median scale
+  of 0.65 the GPU's p95 was 20.84 ms. The main thread was not the limit (plant streaming p95 3.03
+  ms, worst 6.27 ms). The first run read the same (median 18.58, p95 33.59 ms; GPU 13.32 / 20.81
+  ms). What draws there (the delta's water, its plants, the boats) was not split out.
+- **The New Orleans region bench misses 3.26% of frames** against the 1% rule, with a GPU p95 of
+  17.85 ms. Dover passes both benches.
+- **Dover's load has a 545 ms frame** (R11 is gated only in Chrome) and New Orleans' a 1.6 s
+  continental-pass wait for 1926 (1566 ms wall, reported against 1000 ms).
