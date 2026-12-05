@@ -114,8 +114,10 @@ mod tests {
                     .data
                     .as_ref()
                     .unwrap()
-                    .chunks_exact(16)
-                    .zip(bytes.chunks_exact(16))
+                    .as_chunks::<16>()
+                    .0
+                    .iter()
+                    .zip(bytes.as_chunks::<16>().0.iter())
                 {
                     assert_eq!(old[..12], new[..12]);
                     assert_eq!(old[14..], new[14..]);
