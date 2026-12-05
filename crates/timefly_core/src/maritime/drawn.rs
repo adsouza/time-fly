@@ -252,6 +252,7 @@ pub fn trace(
     }
     let mut raw = vec![p];
     let mut widths = vec![hw];
+    let (mut furthest, mut walked) = (0.0f64, 0.0f64);
     for _ in 0..MAX_STEPS {
         let step = (0.5 * hw).clamp(MIN_STEP_M, MAX_STEP_M);
         let q = p + heading * step;
@@ -264,10 +265,14 @@ pub fn trace(
             || !inside(c)
             || drift > MAX_DRIFT_M
             || along >= route_len
+            || along < furthest - MAX_BACKTRACK_M
+            || walked > MAX_WANDER * (c - raw[0]).length() + MAX_BACKTRACK_M
             || (c - p).length() < 0.25 * step
         {
             break;
         }
+        furthest = furthest.max(along);
+        walked += (c - p).length();
         heading = (heading + (c - p).normalize()).normalize_or(heading);
         p = c;
         hw = w;
@@ -307,6 +312,65 @@ pub fn trace_longest(
         .step_by(stride)
         .filter_map(|&k| trace(&sample, &route[k..], &inside, min_half_width_m))
         .max_by(|a, b| a.length_m().total_cmp(&b.length_m()))
+}
+
+/// A trace ends where it falls back this far (m) along its route from the furthest it reached:
+/// it is circling (the Tigris quffa's trace ran 1,300 km through the marshes' channels in a
+/// 300 km region, the sweep of 2026-12-05).
+pub const MAX_BACKTRACK_M: f64 = 5_000.0;
+
+/// A trace ends once it has walked this many times as far as it lies from its seed (plus
+/// [`MAX_BACKTRACK_M`]): it is wandering back and forth across a marsh or braid. A meandering
+/// river's sinuosity stays under it.
+pub const MAX_WANDER: f64 = 3.0;
+
+/// A traced stretch of river shorter than this (m) is no path ([`trace_all`]).
+pub const MIN_RIVER_PATH_M: f64 = 2_000.0;
+
+/// Every stretch of the drawn river along `route` (region-local, upstream first; at least two
+/// points): a [`trace`] from each of `route`'s points inside the region that no path so far
+/// covers, kept where it is at least [`MIN_RIVER_PATH_M`] long and mostly beside the stretches
+/// already kept. A river's drawn channel breaks where it narrows under the hull or runs more
+/// than [`SEED_REACH_M`] off the route's chords, and the longest trace alone ([`trace_longest`])
+/// left the rest of the river bare: the region sweep of 2026-12-05 found the Thames drawn along
+/// 6.5 of its 47 km by London, the Delaware 2.7 of 32 and the Indus 66 of 252.
+pub fn trace_all(
+    sample: impl Fn(DVec2) -> DrawnWater,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    min_half_width_m: f64,
+) -> Vec<DrawnPath> {
+    let mut along = vec![0.0];
+    for w in route.windows(2) {
+        along.push(along.last().copied().unwrap_or(0.0) + (w[1] - w[0]).length());
+    }
+    let mut covered: Vec<(f64, f64)> = Vec::new();
+    let mut paths = Vec::new();
+    let is_covered =
+        |covered: &[(f64, f64)], a: f64| covered.iter().any(|&(lo, hi)| (lo..=hi).contains(&a));
+    for k in 0..route.len().saturating_sub(1) {
+        if !inside(route[k]) || is_covered(&covered, along[k]) {
+            continue;
+        }
+        let Some(path) = trace(&sample, &route[k..], &inside, min_half_width_m) else {
+            continue;
+        };
+        if path.length_m() < MIN_RIVER_PATH_M {
+            continue;
+        }
+        let pts = path.points();
+        let span: Vec<f64> = pts.iter().map(|&p| project(route, p).1).collect();
+        let lo = span.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = span.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        // Mostly over a kept stretch: its seed found the same channel again.
+        let over = span.iter().filter(|&&a| is_covered(&covered, a)).count();
+        covered.push((lo.min(along[k]), hi.max(along[k])));
+        if over * 2 > span.len() {
+            continue;
+        }
+        paths.push(path);
+    }
+    paths
 }
 
 /// Its people are read every this often (m) along a path, and this far (m) either side of it.

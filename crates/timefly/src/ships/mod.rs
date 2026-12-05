@@ -5,7 +5,7 @@
 //!   ([`vessel_route`]): its river's, its coast's or sea lane's, or its lake's. A route that
 //!   fails validation draws no traffic and logs one `info`.
 //! - **In the region** ([`Ships`]): each valid route that enters the region is drawn there: a
-//!   river traced along the region's drawn river ([`trace_longest`]) from its first point inside, keeping
+//!   river traced along the region's drawn river, every stretch of it ([`trace_all`]), keeping
 //!   a hull's corners clear of the banks; a coast or lane along its chord on the drawn sea, stepped
 //!   offshore round the shallows, every deep stretch of it ([`lane_paths`]); a lake as a loop about its point
 //!   ([`lake_path`]). Each gets [`Vessel::count_on`] boats for the drawn length.
@@ -48,7 +48,7 @@ use timefly_core::geo::render_to_geo;
 use timefly_core::hydrology::EraHydrology;
 use timefly_core::landuse::{self, LandUseSteps};
 use timefly_core::maritime::drawn::{
-    DrawnPath, DrawnWater, drawn_water_at, people_along, trace_longest,
+    DrawnPath, DrawnWater, drawn_water_at, people_along, trace_all,
 };
 use timefly_core::maritime::lanes::{
     SHOAL_MARGIN_M, lake_path, lake_route, lane_paths, lane_route, standing_depth_at,
@@ -446,13 +446,17 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
             let depth = |p| standing_depth_at(grid, p);
             let paths = match &v.water {
                 Water::River { .. } => {
+                    // The drawn river's channel, then, where the hull fits it somewhere, the
+                    // stretches of its course over the drawn sea or a lake, as a lane's: an
+                    // estuary (the Thames below London). A channel too narrow for the hull
+                    // anywhere draws none.
                     let local = route_in_region(grid, route)?;
-                    vec![trace_longest(
-                        |p| drawn_water_at(grid, p),
-                        &local,
-                        inside,
-                        v.hull.beam_m,
-                    )?]
+                    let mut paths =
+                        trace_all(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m);
+                    if !paths.is_empty() {
+                        paths.extend(lane_paths(depth, &local, inside, need_m));
+                    }
+                    paths
                 }
                 // Every deep stretch, so a port beside a short one still sees the lane.
                 Water::Coast { .. } | Water::SeaLane { .. } => {

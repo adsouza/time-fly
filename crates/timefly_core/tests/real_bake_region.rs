@@ -3274,3 +3274,73 @@ fn bioko_has_one_shoreline() {
         }
     });
 }
+
+/// M5 Task 21 (coverage cases): every vessel table entry has a supported case, the youngest stop
+/// of its era at which its water holds a route on the era's continental pass (river, lane or
+/// lake), and an exclusion case, the stops just outside its era, at which it sails nowhere.
+#[test]
+#[ignore = "needs the real bake"]
+fn every_vessel_sails_its_water_in_its_era_and_not_outside_it() {
+    use timefly_core::deep_time::StopCatalog;
+    use timefly_core::maritime::shipped_table;
+    use timefly_core::maritime::table::water_at;
+    let vessels = &shipped_table().vessels;
+    let stops: Vec<YearsBp> = StopCatalog::shipped()
+        .stops()
+        .iter()
+        .map(|s| s.age)
+        .collect();
+    let mut failed = Vec::new();
+    // Exclusion: the nearest stop on either side of its era, where there is one.
+    for v in vessels {
+        let younger = stops
+            .iter()
+            .filter(|a| a.0 < v.era.1.0)
+            .max_by(|a, b| a.0.total_cmp(&b.0));
+        let older = stops
+            .iter()
+            .filter(|a| a.0 > v.era.0.0)
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        for a in younger.into_iter().chain(older) {
+            if v.in_era(*a) {
+                failed.push(format!(
+                    "{} sails at {:.0} years ago, outside its era",
+                    v.id, a.0
+                ));
+            }
+        }
+    }
+    // Supported: youngest stop first, each pass built once.
+    let mut left: Vec<usize> = (0..vessels.len()).collect();
+    let mut found = Vec::new();
+    let mut ordered = stops.clone();
+    ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for stop in ordered {
+        let here: Vec<usize> = left
+            .iter()
+            .copied()
+            .filter(|&k| vessels[k].in_era(stop))
+            .collect();
+        if here.is_empty() {
+            continue;
+        }
+        let h = past_pass(stop.0 / 1000.0, true);
+        for k in here {
+            if water_at(&vessels[k], &h).is_ok() {
+                found.push((k, stop));
+                left.retain(|&j| j != k);
+            }
+        }
+        if left.is_empty() {
+            break;
+        }
+    }
+    println!("{} entries sail at a stop of their era", found.len());
+    for k in left {
+        failed.push(format!(
+            "{}: its water holds no route at any stop of its era",
+            vessels[k].id
+        ));
+    }
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}

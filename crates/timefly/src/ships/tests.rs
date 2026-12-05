@@ -138,13 +138,16 @@ fn boats_sail_their_drawn_river_in_their_era() {
     app.update();
     let ships = boats(&mut app);
     let shown = app.world().resource::<Ships>().shown().to_vec();
-    assert_eq!(shown.len(), 1);
+    // The river, and its course on past the mouth over the sea (an estuary's stretch).
+    assert_eq!(shown.len(), 2);
     let length = shown[0].path.length_m();
     assert!(length > 200_000.0, "{length}");
+    assert!(shown[1].path.points().iter().all(|p| p.x > 100_000.0));
     let v = &shipped_vessels()[indus()];
-    assert_eq!(ships.len() as u32, v.count_on(length));
-    // Every boat floats on the drawn river, at its level, heading along it.
-    for ship in &ships {
+    let count: u32 = shown.iter().map(|s| v.count_on(s.path.length_m())).sum();
+    assert_eq!(ships.len() as u32, count);
+    // Every boat on the river floats on it, at its level, heading along it.
+    for ship in ships.iter().filter(|s| s.route == 0) {
         for t in [0.0, 600.0, 86_400.0] {
             let pose = boat_pose(&grid, &shown[0].path, v, ship, t);
             let at = DVec2::new(pose.at_m.x, pose.at_m.z);
@@ -446,7 +449,11 @@ fn boats_drop_with_the_curvature_and_wakes_are_drawn_over_the_pulled_water() {
         .map(|(s, t)| (*t, s.wake))
         .collect();
     assert!(!posed.is_empty());
-    for (boat, wake) in posed {
+    // The river's boats (those past its mouth float at the sea's level).
+    for (boat, wake) in posed
+        .into_iter()
+        .filter(|(b, _)| b.translation.x < 100_000.0)
+    {
         let d = boat.translation.xz().distance(camera.xz());
         let drop = curvature_drop_m(f64::from(d)) as f32;
         assert!(drop > 0.7, "{d}");
