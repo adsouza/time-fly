@@ -856,7 +856,8 @@ fn a_hop_clears_the_old_region_plants() {
 /// budget and must then finish (ruling M-1), measured here, in the same process and under the
 /// same load as the run it bounds: a tile's placer made (its boundary projected), one step of
 /// [`CELLS_PER_STEP`] cells, and one placed tile installed (its pools built), over the tiles
-/// round the camera of every streamed class.
+/// round the camera of every streamed class. Timed on the thread's CPU clock
+/// ([`thread_cpu_time`]), as [`time_box_holds`] times the frames it bounds.
 fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3, slowdown: u32) -> f64 {
     use bevy::ecs::system::RunSystemOnce;
     let mode = GenMode::Budgeted {
@@ -870,16 +871,16 @@ fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3, slowdown: u32) -
     });
     app.update();
     let field = PlantField::new(grid, LodSettings::region());
-    let ms = |t: Instant| t.elapsed().as_secs_f64() * 1e3;
+    let ms = |t: Duration| thread_cpu_time().saturating_sub(t).as_secs_f64() * 1e3;
     let mut longest = 0.0f64;
     for class in STREAMED_CLASSES {
         for (ix, iz) in [(0, 0), (-1, 0), (0, -1), (-1, -1)] {
             let key = TileKey { class, ix, iz };
-            let t = Instant::now();
+            let t = thread_cpu_time();
             let mut placer = slowed(slowdown, || TilePlacer::new(&field, class, key.rect()));
             longest = longest.max(ms(t));
             loop {
-                let t = Instant::now();
+                let t = thread_cpu_time();
                 let done = slowed(slowdown, || placer.step(&field, CELLS_PER_STEP));
                 longest = longest.max(ms(t));
                 if done {
@@ -894,7 +895,7 @@ fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3, slowdown: u32) -
                           assets: Res<PlantAssets>,
                           settings: Res<PlantSettings>,
                           mut tiles: ResMut<PlantTiles>| {
-                        let t = Instant::now();
+                        let t = thread_cpu_time();
                         slowed(slowdown, || {
                             tiles.install(
                                 &mut commands,
@@ -924,13 +925,18 @@ fn longest_place_unit_ms(grid: &Arc<RegionGrid>, camera: DVec3, slowdown: u32) -
 /// that allows (CI's `ci-test` profile builds the dependencies unoptimised: a 1.7 ms unit on
 /// its 4-vCPU runner), passed through [`GenMode::Budgeted`]; the production budget itself is
 /// Task 13's wasm bench. The unit is measured in the same run, under the same load, as the
-/// median of three measurements (so one preempted step does not stand for it). Under the
-/// parallel suite some frames still pass the bound: a frame preempted for a millisecond or more
-/// (seen at up to 9.9 ms) and, on a Mac, units measured on a performance core and run on an
-/// efficiency core (the measured unit is bimodal, about 0.3 or 0.6 ms); over 18 parallel runs
-/// 0–11 frames of about 270 busy ones did. So up to one busy frame in ten (at least two) may
-/// (ruling M-1). A placement with no time box finishes every tile in flight in the frame it
-/// meets them, and fails.
+/// median of three measurements (so one preempted step does not stand for it). Frames and units
+/// are timed on the stream thread's CPU clock ([`thread_cpu_time`]), not the wall clock: the
+/// box itself stops on the wall clock, so preemption only ends a frame's placing sooner, but on
+/// a loaded runner a preempted frame's wall time is the other tests' work, not the
+/// placement's. On the wall clock, CI's 4-vCPU check job (the suite's own threads plus the
+/// light test binaries beside it) failed with 52 of 229 busy frames over, the bookkeeping that
+/// places nothing stalling 6.5 ms against 0.5 ms alone (2026-12-05). Some frames may still
+/// pass the bound: on a Mac, units measured on a performance core and run on an efficiency core
+/// (the measured unit is bimodal, about 0.3 or 0.6 ms); over 18 parallel runs 0–11 frames of
+/// about 270 busy ones did. So up to one busy frame in ten (at least two) may (ruling M-1). A
+/// placement with no time box finishes every tile in flight in the frame it meets them, and
+/// fails.
 #[test]
 fn placement_never_blocks_a_frame_on_the_web() {
     time_box_holds(1);
@@ -969,15 +975,18 @@ fn time_box_holds(slowdown: u32) {
     enter(&mut app, &grid);
     place_camera(&mut app, 0.0, 0.0, 2.0, DVec2::X);
     let bound = budget_ms + unit;
-    let (mut worst, mut busy, mut frames, mut stream, mut over) = (0.0f64, 0, 0, 0.0f64, 0);
+    let (mut worst, mut worst_wall, mut busy, mut frames, mut stream, mut over) =
+        (0.0f64, 0.0f64, 0, 0, 0.0f64, 0);
     loop {
         app.update();
         frames += 1;
         let tiles = app.world().resource::<PlantTiles>();
-        worst = worst.max(tiles.place_ms());
-        over += usize::from(tiles.place_ms() > bound);
+        let place = tiles.place_cpu_ms();
+        worst = worst.max(place);
+        worst_wall = worst_wall.max(tiles.place_ms());
+        over += usize::from(place > bound);
         stream = stream.max(tiles.stream_ms() - tiles.place_ms());
-        busy += usize::from(tiles.place_ms() > 0.5 * budget_ms);
+        busy += usize::from(place > 0.5 * budget_ms);
         if tiles.settled() {
             break;
         }
@@ -985,7 +994,8 @@ fn time_box_holds(slowdown: u32) {
     }
     println!(
         "slowdown {slowdown}: {frames} frames, {busy} busy, {over} over {bound:.3} ms (a {budget_ms:.3} ms budget and \
-         a {unit:.3} ms unit), worst {worst:.3} ms placing, {stream:.3} ms most bookkeeping"
+         a {unit:.3} ms unit), worst {worst:.3} ms placing ({worst_wall:.3} ms wall), {stream:.3} ms most \
+         bookkeeping (wall)"
     );
     // Not vacuous: the work took many frames of the budget.
     assert!(busy > 10, "{busy} busy frames");
