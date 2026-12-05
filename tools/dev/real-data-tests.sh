@@ -26,6 +26,7 @@ RUN=(
   "timefly_core real_bake_region sahara_at_10_ka_is_greener_where_the_grids_are_wetter"
   "timefly_core real_bake_region the_indus_in_2260_bce_has_villages_above_the_floodplain"
   "timefly_core real_bake_region harappan_towns_stand_by_their_rivers"
+  "timefly_core real_bake_region rivers_stop_at_the_coast"
   "timefly region_bench bench_coast_runs_follow_real_coasts"
   "timefly region_loading regions_at_the_cultural_stops_take_their_pass_and_agree"
 )

@@ -730,6 +730,10 @@ pub struct PlantTiles {
     /// quarter cell a plant), the same on any runner, for tests of what a slow placement shows.
     #[cfg(test)]
     pub(crate) work_box: Option<usize>,
+    /// Test hook: [`PlantTiles::place_ms`] on the stream system's thread's own CPU clock
+    /// ([`thread_cpu_time`]), which does not run while the thread is preempted.
+    #[cfg(test)]
+    place_cpu_ms: f64,
 }
 
 impl Default for PlantTiles {
@@ -759,6 +763,8 @@ impl Default for PlantTiles {
             slowdown: 1,
             #[cfg(test)]
             work_box: None,
+            #[cfg(test)]
+            place_cpu_ms: 0.0,
         }
     }
 }
@@ -784,6 +790,13 @@ impl PlantTiles {
     /// placements and starting new ones, not the tiles' bookkeeping.
     pub fn place_ms(&self) -> f64 {
         self.place_ms
+    }
+
+    /// [`PlantTiles::place_ms`] in the stream system's thread's CPU time (ms): the placement's
+    /// own work, without the time the thread waited preempted on a loaded machine.
+    #[cfg(test)]
+    pub(crate) fn place_cpu_ms(&self) -> f64 {
+        self.place_cpu_ms
     }
 
     /// How long the last frame's streaming took in all (ms): placing, plus the needed tiles,
@@ -978,6 +991,8 @@ fn stream_plant_tiles(
     }
     tiles.frame += 1;
     let start = Instant::now();
+    #[cfg(test)]
+    let cpu_start = thread_cpu_time();
 
     // What the camera needs, every class in one priority order: the soonest reached first.
     let camera = view.camera_local_m;
@@ -1061,6 +1076,8 @@ fn stream_plant_tiles(
     // The placement's own time so far: the frame's time box counts placing, not the
     // bookkeeping below.
     let placed_for = start.elapsed();
+    #[cfg(test)]
+    let cpu_placed_for = thread_cpu_time().saturating_sub(cpu_start);
     tiles.show_needed(&mut commands);
     tiles.thin_and_cap(
         &mut commands,
@@ -1082,6 +1099,8 @@ fn stream_plant_tiles(
     tiles.stepped_ms.retain(|k, _| placing.contains_key(k));
     // New placements, by priority.
     let creating = Instant::now();
+    #[cfg(test)]
+    let cpu_creating = thread_cpu_time();
     #[cfg(test)]
     let work_box = tiles.work_box;
     #[cfg(not(test))]
@@ -1147,6 +1166,11 @@ fn stream_plant_tiles(
         tiles.placing.insert(t.key, placing);
     }
     tiles.place_ms = (placed_for + creating.elapsed()).as_secs_f64() * 1e3;
+    #[cfg(test)]
+    {
+        let cpu = cpu_placed_for + thread_cpu_time().saturating_sub(cpu_creating);
+        tiles.place_cpu_ms = cpu.as_secs_f64() * 1e3;
+    }
     tiles.evict(&mut commands, &needed_per_class);
     tiles.stream_ms = start.elapsed().as_secs_f64() * 1e3;
 
@@ -1245,6 +1269,29 @@ fn place_budgeted(
         }
     }
     used
+}
+
+/// The calling thread's CPU time so far (test hook): a clock that stops while the thread is
+/// preempted, so a test of the time box on a loaded runner counts the placement's own work and
+/// not the other tests' (unix: `CLOCK_THREAD_CPUTIME_ID`; elsewhere the wall clock).
+#[cfg(test)]
+pub(crate) fn thread_cpu_time() -> Duration {
+    #[cfg(unix)]
+    {
+        let mut ts = libc::timespec {
+            tv_sec: 0,
+            tv_nsec: 0,
+        };
+        // SAFETY: `ts` is a valid, writable timespec for the call to fill.
+        let ok = unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts) } == 0;
+        assert!(ok, "the thread CPU clock reads");
+        Duration::new(ts.tv_sec as u64, ts.tv_nsec as u32)
+    }
+    #[cfg(not(unix))]
+    {
+        static EPOCH: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+        EPOCH.get_or_init(Instant::now).elapsed()
+    }
 }
 
 /// Runs `work`, then, with a `slowdown` over 1 (a test hook, ruling M-3), spins for

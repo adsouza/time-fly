@@ -2939,3 +2939,99 @@ fn harappan_towns_stand_by_their_rivers() {
     }
     assert!(failed.is_empty(), "no river within reach of {failed:?}");
 }
+
+/// Regions at 100 years ago whose rivers reach the sea over flats the hydro lattice reads as
+/// land: `(name, region centre)`. The owner's Indus delta bug shot (2026-12-04, centre from its
+/// sidecar), the Fens beside the Wash (same evening) and the Ganges–Brahmaputra delta.
+const RIVER_MOUTH_REGIONS: [(&str, [f64; 3]); 3] = [
+    (
+        "Indus delta",
+        [0.8438986535769548, 0.4117262855728006, 0.3439716968871531],
+    ),
+    (
+        "the Fens",
+        [0.010746105691486733, 0.7895383613028951, 0.6136071196161323],
+    ),
+    ("Bengal delta", [f64::NAN, 23.8, 90.3]),
+];
+
+/// A river's channel stops at the coast (2026-12-04): its last segment runs on to the hydro
+/// lattice's ocean node, which on a delta lies kilometres past the drawn coast, and the estuary
+/// rule (a river kept where the survey marks water) drew it across the sea floor: the Indus ran
+/// 16 km out to sea. Counts river-channel texels over open sea floor (below the sea, with no
+/// ground at or above it within four texels); at most one per region (a texel at a channel's
+/// mouth can qualify).
+#[test]
+#[ignore = "reads the real bake (frames, tiles, climate grids)"]
+fn rivers_stop_at_the_coast() {
+    use timefly_core::hydrology::river_tile_margin_m;
+    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::grid::{RIVER_NONE, decode_river};
+    let years = YearsBp(100.0);
+    let h = past_pass(years.0 / 1000.0, true);
+    let climate = baked_region_climate(0.0);
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let myr = years.0 / 1e6;
+    let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, myr) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let mut failed = Vec::new();
+    for (name, c) in RIVER_MOUTH_REGIONS {
+        let centre = if c[0].is_nan() {
+            geo_to_render(latlon_to_geo(c[1], c[2]))
+        } else {
+            RenderDir(bevy_math::DVec3::new(c[0], c[1], c[2]))
+        };
+        let frame = RegionFrame { center: centre };
+        let empty = TileSet::new();
+        let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let needed = probe.tiles_needed_with_margin(&frame, river_tile_margin_m(&h.lattice));
+        let tiles = load_probe_tiles(&data().join("tiles"), &needed);
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, myr, |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            seed: 2132672514,
+            sea_level_anomaly_m: snapshot_sea_level_anomaly_m(&b.timeline, myr),
+            ..RegionSpec::new(centre, years, 0)
+        };
+        let grid = RegionPrep::new(spec, &field, Some(&h), Some(&climate))
+            .finish()
+            .finish();
+        let f = &grid.inner;
+        let n = f.res() as usize;
+        let hgt = f.elevation_m();
+        const R: usize = 4;
+        let mut offshore = Vec::new();
+        for r in R..n - R {
+            for c in R..n - R {
+                let i = r * n + c;
+                let bits = f.river()[i];
+                if bits == RIVER_NONE || decode_river(bits)[0] < 0.0 || hgt[i] >= 0.0 {
+                    continue;
+                }
+                let land =
+                    (r - R..=r + R).any(|rr| (c - R..=c + R).any(|cc| hgt[rr * n + cc] >= 0.0));
+                if !land {
+                    offshore.push(f.local_of(r as u32, c as u32));
+                }
+            }
+        }
+        println!(
+            "{name}: {} river texels over open sea floor, first {:?}",
+            offshore.len(),
+            offshore.first()
+        );
+        if offshore.len() > 1 {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "rivers run out to sea in {failed:?}");
+}
