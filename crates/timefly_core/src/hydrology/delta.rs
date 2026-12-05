@@ -382,6 +382,7 @@ mod tests {
             basins: vec![],
             basin_of: vec![NO_BASIN; 6],
             held: vec![],
+            submerged: vec![],
             blocked: vec![],
         };
         let mut d = Deltas::default();
@@ -496,6 +497,7 @@ mod tests {
             basins: vec![],
             basin_of: vec![NO_BASIN; 6],
             held: vec![],
+            submerged: vec![],
             blocked: vec![],
         };
         let mut d = Deltas::default();
