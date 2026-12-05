@@ -117,6 +117,17 @@ pub fn shipped_ridged_steps() -> &'static RidgedSteps {
     STEPS.get_or_init(|| RidgedSteps::parse(RIDGED_STEPS).expect("the shipped ridged steps decode"))
 }
 
+/// Historical terrain stamps belong to the curated baseline, before the modern survey.
+pub(super) fn historical_ridged_steps() -> &'static RidgedSteps {
+    static TABLE: OnceLock<RidgedSteps> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        RidgedSteps::parse(include_bytes!(
+            "../../../../data/hydrology/historical_ridged_steps.bin"
+        ))
+        .expect("historical ridged_steps")
+    })
+}
+
 /// The stamp of a course table: FNV-1a (64-bit) over its JSON's bytes.
 pub fn table_hash(json: &str) -> u64 {
     json.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| {
@@ -194,7 +205,7 @@ mod tests {
     #[test]
     fn the_shipped_ridged_steps_match_the_course_table() {
         assert!(
-            RIDGED_STEPS.len() <= 256 * 1024,
+            RIDGED_STEPS.len() <= 544 * 1024,
             "{} bytes",
             RIDGED_STEPS.len()
         );

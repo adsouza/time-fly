@@ -1,0 +1,77 @@
+region,id,discharge,lon,lat,status,name,km,water_pct,max_dry_m,gap_km,alignment,score,reason,decision,decision_reason
+af,10555383,28.254,-15.79792,12.01042,High,Rio Mansoa,51.66,100.0,0,0.11,0.992,99,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10868987,62.493,8.82292,4.67292,High,Andokat,13.52,100.0,0,0.042,0.998,99,passed geometric screen,exclude,Ends in a side channel with uncertain identity
+sa,60008920,33.749,-62.44375,9.92708,High,Río Guanipa,16.96,100.0,0,0.038,0.988,99,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60192310,299.498,-51.53958,4.15625,High,Rio Uaçá,21.75,100.0,0,0.104,0.975,99,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60499037,119.773,-49.08958,-1.52292,High,Rio Atuá,12.53,100.0,0,0.002,0.999,99,passed geometric screen,exclude,Angular turn into adjacent waterway
+sa,61064290,35.156,-37.38958,-11.37292,High,Rio Piauí,12.4,100.0,0,0.051,0.998,99,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,61494133,6422.978,-58.10208,-32.94375,High,Río Uruguay,131.82,100.0,0,0.017,0.998,99,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10815909,444.489,5.29375,5.91458,High,Benin River,30.96,100.0,0,0.034,0.999,98,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10863329,64.996,6.72292,4.82708,High,Sombreiro River,61.11,99.929,43,0.257,0.999,97,passed geometric screen,include,Mapped line tracks the visible waterway
+af,11284000,103.437,47.97708,-14.78958,High,Loza,52.57,100.0,0,0.163,1.0,97,passed geometric screen,exclude,Abrupt hook around a headland
+af,11310034,1620.981,46.46458,-15.97292,High,Betsiboka,27.63,99.537,119,0.001,1.0,97,passed geometric screen,exclude,119 m dry segment in a braided delta
+sa,61117809,125.635,-38.91458,-12.73542,High,Rio Paraguaçu,33.29,100.0,0,0.345,1.0,97,passed geometric screen,include,Mapped line tracks the visible waterway
+af,11137695,39636.766,12.46458,-6.06875,High,Congo,11.37,100.0,0,0.504,0.994,96,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,61070413,20.07,-37.47292,-11.52292,High,Rio Real,17.68,100.0,0,0.05,0.996,96,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10536863,85.983,-16.37292,12.56042,High,Casamance,48.33,100.0,0,0.665,0.985,95,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60575428,107.984,-42.69792,-2.63125,High,Rio Preguiças,14.89,99.16,118,0.275,1.0,95,passed geometric screen,exclude,118 m nonwater near outlet
+sa,61618512,42.572,-67.77708,-53.82708,High,Río Grande,12.31,100.0,0,0.148,0.994,95,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,61507976,46.924,-58.57708,-34.28542,High,Río Paraná de las Palmas,11.93,100.0,0,0.071,0.992,94,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10873100,384.019,7.53125,4.54792,High,Imo River,13.33,99.035,128,0.513,1.0,93,passed geometric screen,exclude,128 m nonwater across tidal flats
+sa,60512300,23.652,-50.11458,-1.72292,High,Rio Mutuacá,11.15,100.0,0,0.188,0.999,93,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60527398,128.861,-49.85208,-1.93125,High,Rio Araticu,12.37,100.0,0,0.541,0.999,93,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,61608832,80.302,-69.56042,-51.61458,High,Río Gallegos,20.22,99.433,131,0.521,0.997,93,passed geometric screen,exclude,131 m nonwater near shore
+af,10823409,25.511,5.33542,5.75208,High,Nana Creek,18.05,100.0,0,0.165,0.999,92,passed geometric screen,exclude,Creek identity unresolved at branching junction
+sa,60106256,584.496,-57.13542,5.78958,High,Courantyne,14.69,100.0,0,0.137,0.996,92,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10428478,125.878,-16.47708,16.06458,High,Sénégal نهر السنغال,15.01,100.0,0,0.078,0.983,90,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10557099,126.977,-14.98958,11.96458,High,Rio Geba,64.96,100.0,0,0.035,0.982,90,passed geometric screen,include,Mapped line tracks the visible waterway
+af,10833215,29.21,5.67292,5.53542,High,Warri River,32.56,100.0,0,0.098,0.96,90,passed geometric screen,exclude,Ends within an inland branch
+af,11385768,594.225,34.66042,-19.67292,High,Rio Púnguè,29.71,100.0,0,0.09,0.954,90,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60483750,572.831,-46.16042,-1.28542,High,Rio Gurupi,21.73,100.0,0,0.026,1.0,90,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60550596,151.031,-44.77708,-2.28958,High,Rio Pericumã,13.11,100.0,0,0.1,0.999,90,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60463497,73.451,-46.70208,-0.96042,High,Baia do Caeté,10.73,100.0,0,0.194,0.951,89,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,60478310,90.149,-48.77292,-1.20625,High,Rio Arari,19.61,100.0,0,0.555,0.992,89,passed geometric screen,exclude,Straight extension into open bay lacks downstream control
+sa,60587404,442.086,-44.17708,-2.81875,High,Rio Itapecuru,18.72,100.0,0,0.308,0.997,89,passed geometric screen,include,Mapped line tracks the visible waterway
+af,11337486,21.056,38.07292,-17.19792,High,Rio Moniga,13.46,100.0,0,0.238,0.98,88,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,61603772,710.555,-68.61458,-49.97292,High,Río Santa Cruz,31.17,100.0,0,0.81,0.944,85,passed geometric screen,include,Mapped line tracks the visible waterway
+sa,61504467,18311.289,-58.52292,-33.93542,Review,Río Sauce,10.66,100.0,0,0.154,0.997,99,name conflicts with Paraná,exclude,Sauce is not the Paraná
+af,10866431,46.603,6.95208,4.74375,Review,New Calabar River,39.44,100.0,0,0.003,0.811,95,poor direction,include,Continuous tidal channel with a near-zero join
+sa,60849674,34.824,-34.88542,-7.08542,Review,Rio Paraíba,15.22,100.0,0,0.072,0.841,95,poor direction,include,Continuous mapped channel to sea despite local bend
+sa,61563356,105.026,-73.41042,-41.50625,Review,Río Maullín,11.03,98.033,172,0.557,0.964,91,water below 99%,exclude,water below 99%
+sa,60524076,21.649,-49.66042,-1.87708,Review,Rio Cupijó,10.71,97.59,263,0.569,0.992,89,"water below 99%, dry crossing",exclude,Dry crossing on connector
+af,10873857,40.287,6.24792,4.52292,Review,Onitoru,16.97,100.0,0,0.123,0.965,88,short overlap,include,Continuous tidal channel despite short overlap
+af,10633048,639.879,-13.68958,9.94792,Review,Konkouré,20.42,98.504,308,0.071,0.971,87,"water below 99%, dry crossing",exclude,"water below 99%, dry crossing"
+af,10862854,22.901,5.63958,4.83958,Review,Dodo River,29.44,100.0,0,0.012,0.969,87,short overlap,exclude,Long parallel coastal path with short overlap
+af,10886323,617.645,9.69375,4.06875,Review,Wouri,24.34,100.0,0,0.023,0.913,87,short overlap,include,Continuous Wouri estuary to bay
+af,11353485,231.796,36.90208,-17.93125,Review,Rio dos Bons Sinais,15.71,100.0,0,0.088,0.997,87,short overlap,include,Follows channel through final bend to coast
+sa,60527667,145.411,-50.43125,-1.94375,Review,Rio Jacundá,23.56,100.0,0,0.626,0.9,87,poor direction,exclude,Straight chord across bay with poor direction
+af,10623835,312.371,-14.02708,10.16875,Review,Rio Pongo,15.17,100.0,0,0.126,0.967,86,short overlap,include,Direct tidal continuation to bay
+sa,60516156,36.203,-48.94375,-1.77708,Review,Rio Maratauira,14.87,100.0,0,0.241,0.994,86,short overlap,include,Continuous centerline to wider channel
+af,10588694,289.348,-14.69792,11.06875,Review,Kogon,59.82,100.0,0,0.119,0.91,85,short overlap,include,Follows widening estuary to sea
+sa,60557376,1059.269,-79.83958,-2.39792,Review,Río Guayas,48.05,100.0,0,0.545,0.993,85,short overlap,include,Continuous winding estuary to gulf
+sa,60587719,994.215,-41.84375,-2.80208,Review,Rio Parnaíba,10.67,99.593,44,0.305,0.921,85,short overlap,include,Coherent coastal outlet with a single short mask miss
+sa,61498719,951.743,-58.35208,-33.38542,Review,Río Negro,11.07,100.0,0,0.063,0.879,85,"poor direction, short overlap",exclude,Ends at another major river
+af,10583084,49.711,-15.21875,11.21875,Review,Rio Combidjam,14.46,100.0,0,0.107,0.851,83,"poor direction, short overlap",exclude,Poor upstream agreement in narrow channel
+sa,60189196,939.183,-51.61042,4.20208,Review,Oyapock,14.0,100.0,0,1.279,0.993,83,gap above 1 km,include,Join remains within broad estuary
+sa,60116052,1842.235,-54.01458,5.58542,Review,Maroni,19.63,100.0,0,1.28,1.0,82,gap above 1 km,include,Join stays inside the main channel
+af,11468314,159.353,32.73125,-25.76875,Review,Rio Incomáti,11.68,100.0,0,0.052,1.0,80,ambiguous name,include,Komati and Incomáti agree at same outlet
+sa,61509564,28.007,-58.51875,-34.44375,Review,Río Luján,15.38,99.524,73,0.182,0.907,80,tile edge,exclude,Cut at a tile boundary
+af,10545790,93.419,-16.13542,12.29375,Review,Rio Cacheu,34.41,99.25,252,0.756,0.998,79,dry crossing,exclude,dry crossing
+af,11473786,112.082,32.67708,-26.34792,Review,Rio Maputo,19.08,100.0,0,0.087,1.0,79,ambiguous name,include,Maputo label variants have matching endpoints
+sa,60078950,3934.729,-58.59375,6.44792,Review,Essequibo River,67.91,100.0,0,1.132,0.991,79,"short overlap, gap above 1 km",include,Broad continuous channel with offshore end
+sa,60212547,422.989,-51.18125,3.73958,Review,Rio Cassiporé,21.24,98.56,264,0.28,0.91,79,"water below 99%, dry crossing, short overlap",exclude,"water below 99%, dry crossing, short overlap"
+af,10680378,843.491,-13.09792,8.83958,Review,Little Scarcies,11.3,97.71,254,0.72,0.988,78,"water below 99%, dry crossing, short overlap",exclude,"water below 99%, dry crossing, short overlap"
+af,10816106,411.875,5.26875,5.91042,Review,Benin River,29.27,100.0,0,0.952,0.375,77,poor direction,exclude,Duplicates part of Benin main channel
+af,10508677,143.101,-16.14792,13.43542,Review,Gambia River,62.54,100.0,0,0.523,0.999,76,ambiguous name,include,Gambia label variants agree at the same outlet
+sa,60622264,605.681,-44.81042,-3.32708,Review,Rio Mearim,127.01,99.516,622,0.189,0.998,76,dry crossing,exclude,dry crossing
+af,10877687,6858.671,6.06875,4.39375,Review,Le Niger,13.69,98.423,189,0.226,1.0,74,"water below 99%, ambiguous name",exclude,"water below 99%, ambiguous name"
+af,10865254,132.769,8.54375,4.77708,Review,Akpakorum,21.15,98.144,385,1.198,0.997,73,"water below 99%, dry crossing, gap above 1 km",exclude,"water below 99%, dry crossing, gap above 1 km"
+sa,60023012,37053.332,-60.98125,8.57708,Review,Río Orinoco,10.88,100.0,0,0.311,0.459,72,"poor direction, short overlap",exclude,Stops inside the Orinoco delta with weak alignment
+af,10862404,110.628,8.27708,4.85208,Review,Cross,20.08,100.0,0,0.168,0.99,71,ambiguous name,exclude,Overlaps adjacent Cross outlet
+sa,60500340,910.679,-48.50208,-1.53125,Review,Rio Acará,56.44,100.0,0,0.471,0.973,71,ambiguous name,exclude,Competing channel leads to a different outlet
+af,10863651,2465.538,8.25208,4.81875,Review,Cross,11.4,100.0,0,0.142,0.982,70,ambiguous name,exclude,Overlaps adjacent Cross outlet
+af,10819417,204.825,5.14375,5.83958,Review,Benin River,79.76,99.783,173,1.212,0.591,68,"poor direction, gap above 1 km",exclude,Upstream-looking duplicate of Benin
+sa,60409921,164.788,-50.38125,-0.12292,Review,Rio Amazonas,135.54,100.0,0,4.414,0.783,68,"poor direction, short overlap, gap above 1 km",exclude,Wrong Amazon branch and a 4.4 km gap
+sa,60440371,369.09,-50.66875,-0.63125,Review,Rio Anajás,18.85,100.0,0,0.309,0.899,63,"ambiguous name, poor direction, short overlap",exclude,Anajás branch is ambiguous
+sa,60440650,29.615,-50.67708,-0.63542,Review,Rio Anajás,18.71,100.0,0,0.623,0.612,53,"ambiguous name, poor direction, short overlap",exclude,Anajás branch is ambiguous
+sa,60443230,205603.688,-51.08125,-0.66875,Reference,Amazon,612.61,100,0,1.91,,100,Previously checked two-branch OSM overlay,include,Mapped line tracks the visible waterway

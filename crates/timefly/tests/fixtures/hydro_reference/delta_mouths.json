@@ -1,0 +1,45 @@
+{
+  "Nile": {
+    "reach": 10047863,
+    "mouths": [
+      ["Damietta", [31.5125, 31.82555556]],
+      ["Rosetta", [31.443, 30.399]]
+    ],
+    "source": "Ras El Bar at the Damietta mouth (31°30′45″ N, 31°49′32″ E) and Natural Earth 1:10m Rosetta Branch downstream endpoint."
+  },
+  "Niger": {
+    "reach": 10877687,
+    "mouths": [
+      ["Nun", [4.31666667, 6.06666667]],
+      ["Forcados", [5.38333333, 5.21666667]],
+      ["Brass", [4.31666667, 6.25]],
+      ["Ramos", [5.13333333, 5.36666667]],
+      ["Sombreiro", [4.36666667, 6.88333333]]
+    ],
+    "source": "Nun, Forcados and Brass entrance stations https://academic.oup.com/view-large/118560064 . Ramos and Sambreiro entrances in NGA Sailing Directions Pub. 123, sectors 2–3. Distributaries identified in https://doi.org/10.3390/coasts2030010 ."
+  },
+  "Amazon": {
+    "reach": 60443230,
+    "mouths": [
+      ["Canal do Norte", [0.70778, -50.08944]],
+      ["Canal do Sul", [-0.12, -49.20]]
+    ],
+    "source": "North Channel from Amazon River infobox. South Channel approximate offshore cross-section north of Marajó and south of Mexiana, using Natural Earth 1:10m coastline and NGA Sailing Directions Pub. 124 §1.46."
+  },
+  "Orinoco": {
+    "reach": 60023012,
+    "mouths": [
+      ["Boca Grande", [8.60722222, -60.41083333]],
+      ["Boca de Macareo", [9.8586111, -61.6080556]]
+    ],
+    "source": "Barima Point on Boca Grande, and Boca de Macareo locality as a mouth proxy https://tierra.tutiempo.net/venezuela/ve_48.html ."
+  },
+  "Paraná": {
+    "reach": 61504467,
+    "mouths": [
+      ["Paraná Guazú", [-34.00138889, -58.39361111]],
+      ["Paraná de las Palmas", [-34.32284, -58.47986]]
+    ],
+    "source": "Paraná Guazú at the Río de la Plata and the mouth of Paraná de las Palmas https://www.wikidata.org/wiki/Q21827396 ."
+  }
+}

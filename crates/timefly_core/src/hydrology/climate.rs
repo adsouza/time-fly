@@ -56,7 +56,7 @@ pub struct ClimateTable {
     pub turc_pike_n: f32,
     /// Calibrated exponent for year-round warm tropical land.
     pub tropical_turc_pike_n: f32,
-    /// Runoff from an ice node (melt), mm/yr.
+    /// Maximum annual meltwater runoff from ice, mm/yr.
     pub ice_melt_runoff_mm: f32,
     /// A typical climate per biome, indexed by `BiomeClass as usize` ([`BIOME_ORDER`]).
     pub biome_climate: [Climate; 12],
@@ -98,6 +98,13 @@ impl ClimateTable {
     /// Negative precipitation counts as none.
     pub fn runoff_mm(&self, c: Climate) -> f32 {
         self.runoff_with_exponent(c, f64::from(self.turc_pike_n))
+    }
+
+    /// Approximate summer melt from mean annual temperature. Allow seasonal thaw
+    /// below freezing, tapering to zero in cold interiors at −10 °C. The endpoints
+    /// are modeling assumptions, not a calibrated seasonal mass balance.
+    pub fn ice_runoff_mm(&self, temp_c: f32) -> f32 {
+        self.ice_melt_runoff_mm * ((temp_c + 10.0) / 10.0).clamp(0.0, 1.0)
     }
 
     /// Annual land runoff for the era's climate and geographic latitude. The
@@ -537,6 +544,16 @@ pub(crate) mod tests {
             ice_melt_runoff_mm: v["ice_melt_runoff_mm"].as_f64().unwrap() as f32,
             biome_climate,
         }
+    }
+
+    #[test]
+    fn ice_runoff_tracks_temperature_and_respects_the_table_cap() {
+        let mut table = shipped_table();
+        for (temp, expected) in [(-30., 0.), (-10., 0.), (-5., 150.), (0., 300.), (5., 300.)] {
+            assert_eq!(table.ice_runoff_mm(temp), expected);
+        }
+        table.ice_melt_runoff_mm = 80.;
+        assert_eq!(table.ice_runoff_mm(-5.), 40.);
     }
 
     fn c(precip_mm: f32, temp_c: f32) -> Climate {

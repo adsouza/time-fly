@@ -64,7 +64,7 @@ use crate::hydrology::{EraHydrology, LakeTap};
 use crate::vegetation::continent::{Continent, continent_of_key};
 use crate::worldgen::biome::{
     BiomeClass, VegetationEra, biome_from_koppen, effective_biome, era_biome, snowline_raise_m,
-    snowline_with_raise_m, vegetation_era, zonal_biome,
+    snowline_with_raise_m, vegetation_era, zonal_biome_with_raise,
 };
 use crate::worldgen::coarse::{CoarseField, KeyKind};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
@@ -1165,7 +1165,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             Some(b) => b,
             None => {
                 let class_lat = self.field.paleolat(class_warp(dir));
-                zonal_biome(class_lat, h, coast_km, self.spec.sea_level_anomaly_m)
+                zonal_biome_with_raise(
+                    class_lat,
+                    h,
+                    coast_km,
+                    self.spec.sea_level_anomaly_m,
+                    raise_m,
+                )
             }
         };
         let biome = match self.climate {

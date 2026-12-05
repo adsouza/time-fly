@@ -157,6 +157,9 @@ pub struct OutletBar {
     #[serde(default)]
     pub vias: Vec<(String, (f64, f64))>,
     pub sea: (f64, f64),
+    /// Other documented distributaries of this river, using the same tolerance.
+    #[serde(default)]
+    pub other_mouths: Vec<(String, (f64, f64))>,
     /// This river's own allowance at its mouth (km), in place of [`OUTLET_SEA_KM`].
     #[serde(default)]
     pub sea_km: Option<f64>,
@@ -223,14 +226,33 @@ impl CheckSpec {
             lat,
             lon,
         };
-        let outlet = |name: &str, from, vias: &[(&str, (f64, f64))], sea, source: &str| OutletBar {
-            name: name.into(),
-            from,
-            vias: vias.iter().map(|&(n, p)| (n.to_string(), p)).collect(),
-            sea,
-            sea_km: None,
-            ends_in: OutletEnd::Ocean,
-            source: format!("English Wikipedia, read 2026-11-26: {source}"),
+        #[derive(Deserialize)]
+        struct Delta {
+            mouths: Vec<(String, (f64, f64))>,
+            source: String,
+        }
+        let deltas: std::collections::HashMap<String, Delta> = serde_json::from_str(include_str!(
+            "../tests/fixtures/hydro_reference/delta_mouths.json"
+        ))
+        .expect("delta mouth references");
+        let outlet = |name: &str, from, vias: &[(&str, (f64, f64))], sea, source: &str| {
+            let delta = deltas.get(name);
+            if let Some(d) = delta {
+                assert_eq!(d.mouths[0].1, sea, "{name} primary mouth");
+            }
+            OutletBar {
+                name: name.into(),
+                from,
+                vias: vias.iter().map(|&(n, p)| (n.to_string(), p)).collect(),
+                sea,
+                other_mouths: delta.map(|d| d.mouths[1..].to_vec()).unwrap_or_default(),
+                sea_km: None,
+                ends_in: OutletEnd::Ocean,
+                source: format!(
+                    "English Wikipedia, read 2026-11-26: {source}{}",
+                    delta.map(|d| format!(". {}", d.source)).unwrap_or_default()
+                ),
+            }
         };
         let gauge = |river: &str, gauge: &str, at, mean_m3s, source: &str| DischargeGauge {
             river: river.into(),
@@ -430,9 +452,9 @@ impl CheckSpec {
                         ("Timbuktu (Kabara)", (16.70695, -2.9853)),
                         ("Lokoja", (7.80194444, 6.74416667)),
                     ],
-                    (5.32222222, 6.46916667),
+                    (4.31666667, 6.06666667),
                     "from \"Bamako\"; via \"Inner Niger Delta\", \"Kabara, Mali\", \"Lokoja\"; \
-                     mouth \"Niger River\" (infobox)",
+                     mouth at Nun entrance (see stations below)",
                 ),
                 outlet(
                     "Mississippi",
@@ -1109,7 +1131,15 @@ pub fn judge_trace(
     let (pass, line) = match trace {
         None => (false, format!("no river within {OUTLET_START_KM} km")),
         Some(t) => {
-            let sea_km = km_between(t.end_dir, dir(outlet.sea.0, outlet.sea.1));
+            let mut sea_km = km_between(t.end_dir, dir(outlet.sea.0, outlet.sea.1));
+            let mut nearest = "its mouth";
+            for (label, (lat, lon)) in &outlet.other_mouths {
+                let km = km_between(t.end_dir, dir(*lat, *lon));
+                if km < sea_km {
+                    sea_km = km;
+                    nearest = label;
+                }
+            }
             let (lat, lon) = latlon(t.end_dir);
             let end_ok = match outlet.ends_in {
                 OutletEnd::Ocean => matches!(t.end, Down::Ocean(_)),
@@ -1148,7 +1178,7 @@ pub fn judge_trace(
                 end_ok && via_ok && sea_km <= outlet.sea_allowance_km(),
                 format!(
                     "{} river nodes through {} lakes, {via_text}ends in {end}{wants} at ({lat:.2}, \
-                     {lon:.2}), {sea_km:.0} km from its mouth ({} km allowed)",
+                     {lon:.2}), {sea_km:.0} km from {nearest} ({} km allowed)",
                     t.nodes,
                     t.lakes,
                     outlet.sea_allowance_km()
@@ -1633,6 +1663,7 @@ pub fn outlet_svg(
     let mut marks = vec![(format!("{} start", outlet.name), outlet.from)];
     marks.extend(outlet.vias.iter().map(|(name, at)| (name.clone(), *at)));
     marks.push((format!("{} mouth", outlet.name), outlet.sea));
+    marks.extend(outlet.other_mouths.iter().cloned());
     let all = path.iter().chain(marks.iter().map(|(_, p)| p));
     let (mut n, mut w, mut s, mut e) = (f64::MIN, f64::MAX, f64::MAX, f64::MIN);
     for &(lat, lon) in all {
@@ -2683,6 +2714,39 @@ mod tests {
         );
     }
 
+    #[test]
+    fn delta_outlets_still_require_the_right_sea_and_route() {
+        let spec = CheckSpec::standard();
+        let mut bar = spec
+            .outlets
+            .iter()
+            .find(|o| o.name == "Nile")
+            .unwrap()
+            .clone();
+        bar.sea_km = Some(20.);
+        let via = vec![Some(0.); bar.vias.len()];
+        let mut trace = OutletTrace {
+            start: 0,
+            nodes: 1,
+            lakes: 0,
+            via_km: None,
+            end: Down::Ocean(1),
+            end_dir: dir(31.443, 30.399),
+        };
+        let result = judge_trace(&bar, Some(&trace), &via);
+        assert!(result.pass && result.line.contains("Rosetta"));
+        assert!(!judge_trace(&bar, Some(&trace), &vec![None; via.len()]).pass);
+        trace.end = Down::Lake(0, 1);
+        assert!(!judge_trace(&bar, Some(&trace), &via).pass);
+        trace.end = Down::Ocean(1);
+        trace.end_dir = dir(31., 31.);
+        assert!(!judge_trace(&bar, Some(&trace), &via).pass);
+        assert_eq!(
+            spec.outlets.iter().find(|o| o.name == "Niger").unwrap().sea,
+            (4.31666667, 6.06666667)
+        );
+    }
+
     /// Task 11d fix round 4 (the controller's ruling, as the owner chose for the Orinoco): the
     /// Nile's mouth is where its Damietta branch meets the sea, at Ras El Bar, not the delta's
     /// head, and its allowance stays 150 km.
@@ -2976,6 +3040,7 @@ mod tests {
             from: (1.0, 1.0),
             vias: vec![("V & W".into(), (0.5, 1.5))],
             sea: (0.0, 2.0),
+            other_mouths: vec![],
             sea_km: None,
             ends_in: OutletEnd::Ocean,
             source: "s".into(),
@@ -3113,6 +3178,7 @@ mod tests {
             from: (56.0, 44.0),
             vias: vec![("A".into(), (50.0, 45.0)), ("B".into(), (48.7, 44.5))],
             sea: mouth,
+            other_mouths: vec![],
             sea_km: None,
             ends_in,
             source: "s".into(),

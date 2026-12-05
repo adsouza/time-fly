@@ -7,7 +7,7 @@
 //! - **Coast distance** is a chamfer distance on the lattice: 2 per straight step, 3 per diagonal,
 //!   from the ocean, so `km = cost / 2 × mean spacing`. Exact integers, so any visit order agrees.
 //! - **Own runoff** per land node: [`ClimateTable::land_runoff_mm`] of its climate, or
-//!   `ice_melt_runoff_mm` on an ice node (ice fraction ≥ [`ICE_NODE_FRACTION`]), times its area.
+//!   [`ClimateTable::ice_runoff_mm`] on ice (ice fraction ≥ [`ICE_NODE_FRACTION`]), times its area.
 //!   A basin node's evaporation capacity is its climate's net evaporation times its area, 0 on ice.
 
 use std::ops::Range;
@@ -636,12 +636,12 @@ impl HydroPrep {
                 Stage::Runoff(routed, coast, mut acc) => {
                     let ice = &self.ice;
                     let own = |i: u32, area_m2: f64| {
+                        let e = routed.elevation_m[i as usize];
+                        let dir = lattice.dir(i);
+                        let c = node_climate(&lattice, dir, climate, &coast, i, e);
                         let mm = if bit(ice, i) {
-                            f64::from(table.ice_melt_runoff_mm)
+                            f64::from(table.ice_runoff_mm(c.temp_c))
                         } else {
-                            let e = routed.elevation_m[i as usize];
-                            let dir = lattice.dir(i);
-                            let c = node_climate(&lattice, dir, climate, &coast, i, e);
                             let latitude = dir.0.y.clamp(-1.0, 1.0).asin().to_degrees();
                             f64::from(table.land_runoff_mm(c, latitude))
                         };
@@ -649,16 +649,16 @@ impl HydroPrep {
                     };
                     // Today's runoff and capacity, for the anchor (read only when anchored).
                     let today = |i: u32, area_m2: f64| {
-                        if bit(ice, i) {
-                            let mm = f64::from(table.ice_melt_runoff_mm);
-                            return ((mm * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32, 0.0);
-                        }
                         let e = routed.elevation_m[i as usize];
                         let dir = lattice.dir(i);
                         let Some(c) = node_today_climate(&lattice, dir, climate, &coast, i, e)
                         else {
                             return (0.0, 0.0);
                         };
+                        if bit(ice, i) {
+                            let mm = f64::from(table.ice_runoff_mm(c.temp_c));
+                            return ((mm * 1e-3 * area_m2 / SECONDS_PER_YEAR) as f32, 0.0);
+                        }
                         let latitude = dir.0.y.clamp(-1.0, 1.0).asin().to_degrees();
                         let runoff = f64::from(table.land_runoff_mm(c, latitude));
                         let net = f64::from(table.net_evaporation_mm(c));
@@ -927,7 +927,11 @@ impl HydroPrep {
     /// where this era burnt its course node.
     fn blocked_steps(&self) -> Vec<(u32, u32)> {
         let shipped = || {
-            let s = shipped_ridged_steps();
+            let s = if super::today_rivers::uses_hybrid(self.age) {
+                shipped_ridged_steps()
+            } else {
+                super::ridged::historical_ridged_steps()
+            };
             (matches!(self.today, TodayTable::Shipped) && s.n == self.lattice.n)
                 .then_some(s.steps.as_slice())
         };

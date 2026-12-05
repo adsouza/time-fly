@@ -1,6 +1,5 @@
-//! Today's major river courses (rivers Task 11b): Natural Earth 1:10m river centrelines of
-//! scalerank ≤ 8, upstream first, compiled in from `data/hydrology/rivers_today.json`
-//! (`timefly-bake rivers-today`, `tools/bake/timefly_bake/rivers_today.py`).
+//! Hybrid modern courses: HydroRIVERS ≥20 m³/s in Africa, South America and Eurasia,
+//! with curated exceptions and Natural Earth elsewhere. See tools/dev/hybrid.
 //!
 //! Where the terrain is today's ([`NodeSource::todays_terrain`](super::NodeSource)), the pass
 //! burns each course into its routing after the straits: along the course's nodes
@@ -15,7 +14,7 @@
 //! flat plains by its own lines: the lower Indus ran about 90 km east of its course through the
 //! Sindh (Task 11's reality check).
 //!
-//! The table is under 1.9 MB, so the time-boxed pass reads it one river at a time
+//! The time-boxed pass reads it one river at a time
 //! ([`TodayRiverReader`]) and finds each course's nodes in blocks ([`RiverNodes`]).
 
 use std::collections::HashMap;
@@ -32,7 +31,20 @@ use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
 
 /// The shipped table's JSON.
-pub const TODAY_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_today.json");
+pub const TODAY_RIVERS_JSON: &str = include_str!("../../../../data/hydrology/rivers_hybrid.json");
+
+/// Reuse surveyed geography through 250 years BP. Modern engineered
+/// diversions and reservoir rules keep their own present-day gate.
+pub(super) fn uses_hybrid(age: YearsBp) -> bool {
+    age.0 <= 250.0
+}
+
+const HISTORICAL_JSON: &str = include_str!("../../../../data/hydrology/rivers_today.json");
+
+fn historical_rivers() -> &'static [TodayRiver] {
+    static BASE: OnceLock<Vec<TodayRiver>> = OnceLock::new();
+    BASE.get_or_init(|| parse_today_rivers(HISTORICAL_JSON).expect("curated historical baseline"))
+}
 
 /// One course: its name (empty where Natural Earth gives none) and its centreline (lat, lon
 /// degrees), upstream first.
@@ -178,7 +190,16 @@ pub fn parse_today_rivers(json: &str) -> Result<Vec<TodayRiver>, String> {
 /// The shipped table, parsed once. Its tests guarantee it parses.
 pub fn shipped_today_rivers() -> &'static [TodayRiver] {
     static RIVERS: OnceLock<Vec<TodayRiver>> = OnceLock::new();
-    RIVERS.get_or_init(|| parse_today_rivers(TODAY_RIVERS_JSON).expect("the shipped rivers parse"))
+    RIVERS.get_or_init(|| {
+        // Validate the full document in tests. Avoid building a second, JSON-shaped
+        // copy of half a million vertices when first creating the spatial index.
+        let mut reader = TodayRiverReader::new(TODAY_RIVERS_JSON);
+        let mut rivers = Vec::new();
+        while let Some(river) = reader.next_river().expect("the shipped rivers parse") {
+            rivers.push(river);
+        }
+        rivers
+    })
 }
 
 /// The shipped past courses' JSON (`data/hydrology/rivers_past.json`).
@@ -281,16 +302,20 @@ pub fn past_rivers_at(age: YearsBp) -> impl Iterator<Item = &'static PastRiver> 
 /// each with the era's detour of it, then the era's whole past courses.
 pub fn era_courses(age: YearsBp) -> Vec<TodayRiver> {
     let (detours, past): (Vec<&PastRiver>, Vec<_>) = past_rivers_at(age).partition(|p| p.detour);
-    shipped_today_rivers()
-        .iter()
-        .map(|r| {
-            detours
-                .iter()
-                .find_map(|d| d.detoured(r))
-                .unwrap_or_else(|| r.clone())
-        })
-        .chain(past.iter().map(|p| p.river.clone()))
-        .collect()
+    (if uses_hybrid(age) {
+        shipped_today_rivers()
+    } else {
+        historical_rivers()
+    })
+    .iter()
+    .map(|r| {
+        detours
+            .iter()
+            .find_map(|d| d.detoured(r))
+            .unwrap_or_else(|| r.clone())
+    })
+    .chain(past.iter().map(|p| p.river.clone()))
+    .collect()
 }
 
 /// A course's lattice nodes, found a step at a time ([`today_river_nodes`]).
@@ -685,7 +710,8 @@ pub enum CourseStep {
     /// A node several courses pass through, draining to another course's successor there (the
     /// node's owner: `BurntNodes`).
     SharedNode,
-    /// Following this selected edge would close a loop between rasterized courses.
+    /// The node's single selected edge was removed to break a loop. This releases
+    /// every course sharing the node, including those with another preferred edge.
     CycleCut,
     /// It is ocean: past its course's open-sea end (`route`'s corridor).
     Ocean,
@@ -769,10 +795,19 @@ pub fn course_steps<S: NodeSource>(
                 match to {
                     Some(j) if j == s => CourseStep::Follows,
                     Some(j) if successors[&v].contains(&j) => CourseStep::SharedNode,
-                    Some(_) if h.course_cycle_cuts.binary_search(&(v, s)).is_ok() => {
+                    Some(_)
+                        if h.course_cycle_cuts
+                            .binary_search_by_key(&v, |&(node, _)| node)
+                            .is_ok() =>
+                    {
                         CourseStep::CycleCut
                     }
                     Some(_) if h.is_ocean(s) => CourseStep::PastSeaEnd,
+                    // A shared cell may follow a different course to open water.
+                    // Beyond its corridor the router can pick another ocean neighbour.
+                    Some(j) if h.is_ocean(j) && successors[&v].iter().any(|&t| h.is_ocean(t)) => {
+                        CourseStep::PastSeaEnd
+                    }
                     Some(_) if h.basin_routed(v) => CourseStep::BasinRoute,
                     Some(j) if !lattice.neighbours(v).contains(&Some(j)) => CourseStep::BasinExit,
                     Some(_) => CourseStep::Other,
@@ -1091,7 +1126,7 @@ pub(crate) enum TodayTable {
 /// gathered ([`BurntNodes`]) while the elevation stays the era's own, then every burnt node is
 /// lowered ([`TODAY_RIVER_BURN_M`] below its level, never across sea level).
 pub(crate) struct TodayBurn {
-    present: bool,
+    age: YearsBp,
     /// The past courses the era burns after today's ([`past_rivers_at`]), and the next of them.
     past: Vec<&'static TodayRiver>,
     next_past: usize,
@@ -1183,11 +1218,15 @@ impl TodayBurn {
             past_rivers_at(age).partition(|p| p.detour);
         Self {
             table,
-            present: super::pass::is_present_day(age),
+            age,
             detours,
             past: past.iter().map(|p| &p.river).collect(),
             next_past: 0,
-            reader: TodayRiverReader::new(TODAY_RIVERS_JSON),
+            reader: TodayRiverReader::new(if uses_hybrid(age) {
+                TODAY_RIVERS_JSON
+            } else {
+                HISTORICAL_JSON
+            }),
             next: 0,
             course: None,
             burnt: BurntNodes::default(),
@@ -1287,7 +1326,13 @@ impl TodayBurn {
                 used += LEVEL_UNITS * nodes.len() as u32;
                 // The shipped courses read their nodes' floors where the lattice is theirs.
                 let floors = matches!(table, TodayTable::Shipped)
-                    .then(shipped_course_floors)
+                    .then(|| {
+                        if uses_hybrid(self.age) {
+                            shipped_course_floors()
+                        } else {
+                            super::course_floor::historical_course_floors()
+                        }
+                    })
                     .filter(|f| f.n == lattice.n);
                 let burnable = |v: u32| !is_ice(v) && source.todays_terrain(lattice.dir(v));
                 let table = &self.table;
@@ -1326,7 +1371,7 @@ impl TodayBurn {
                 Some(mut river) => {
                     used += course_read_units(&river);
                     // Retain the Bhagirathi downstream of the feeder junction.
-                    if !self.present
+                    if !super::pass::is_present_day(self.age)
                         && river.name == "Ganges"
                         && river.points.first() == Some(&(24.806, 87.938))
                         && let Some(junction) =
@@ -1410,12 +1455,13 @@ mod tests {
     #[test]
     fn the_shipped_table_parses() {
         assert!(
-            TODAY_RIVERS_JSON.len() <= 1_900_000,
+            TODAY_RIVERS_JSON.len() <= 10_500_000,
             "{}",
             TODAY_RIVERS_JSON.len()
         );
         let rivers = shipped_today_rivers();
-        assert!(rivers.len() >= 1000, "{}", rivers.len());
+        assert_eq!(parse_today_rivers(TODAY_RIVERS_JSON).unwrap(), rivers);
+        assert!(rivers.len() >= 15_000, "{}", rivers.len());
         assert!(rivers.iter().any(|r| r.name == "Indus"));
         assert!(rivers.iter().any(|r| r.name == "Jhelum"));
         // The reader alone reads the same rivers.
@@ -1469,27 +1515,38 @@ mod tests {
     }
 
     /// Harappa's age (2260 BCE) burns the detoured Ravi and Indus and the Hakra and Chautang
-    /// after today's courses; the present day and 1000 BCE burn today's courses alone.
+    /// after the curated courses. The last 250 years use the modern hybrid.
     #[test]
     fn the_burn_takes_the_eras_past_courses() {
         let courses = |age: YearsBp| {
             let mut burn = TodayBurn::new(Vec::new(), age);
             std::iter::from_fn(move || burn.next_shipped()).collect::<Vec<_>>()
         };
-        let today = shipped_today_rivers();
-        for age in [YearsBp(0.0), bce_to_bp(1000.0)] {
-            assert_eq!(courses(age), today, "{age:?}");
+        for age in [0.0, 100.0, 250.0] {
+            assert_eq!(courses(YearsBp(age)), shipped_today_rivers());
         }
+        assert_eq!(courses(YearsBp(251.0)), historical_rivers());
+        let baseline = historical_rivers();
+        assert_eq!(courses(bce_to_bp(1000.0)), baseline);
+        let hash = crate::hydrology::ridged::table_hash(HISTORICAL_JSON);
+        assert_eq!(
+            crate::hydrology::ridged::historical_ridged_steps().table_hash,
+            hash
+        );
+        assert_eq!(
+            crate::hydrology::course_floor::historical_course_floors().table_hash,
+            hash
+        );
         let harappan = courses(bce_to_bp(2260.0));
-        assert_eq!(harappan.len(), today.len() + 2);
-        let tail: Vec<&str> = harappan[today.len()..]
+        assert_eq!(harappan.len(), baseline.len() + 2);
+        let tail: Vec<&str> = harappan[baseline.len()..]
             .iter()
             .map(|r| r.name.as_str())
             .collect();
         assert_eq!(tail, ["Hakra", "Chautang"]);
         let changed: Vec<&str> = harappan
             .iter()
-            .zip(today)
+            .zip(baseline)
             .filter(|(a, b)| a != b)
             .map(|(a, _)| a.name.as_str())
             .collect();

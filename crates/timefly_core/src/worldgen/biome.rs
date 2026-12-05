@@ -152,8 +152,25 @@ pub fn zonal_biome(
     coast_distance_km: f64,
     sea_level_anomaly_m: f64,
 ) -> BiomeClass {
+    zonal_biome_with_raise(
+        paleolat_deg,
+        elevation_m,
+        coast_distance_km,
+        sea_level_anomaly_m,
+        snowline_raise_m(None, coast_distance_km),
+    )
+}
+
+/// Region surfaces must classify ice caps with the same quantized raise as
+/// the snow ramp. Other callers can use the continuous raise in zonal_biome.
+pub(super) fn zonal_biome_with_raise(
+    paleolat_deg: f64,
+    elevation_m: f64,
+    coast_distance_km: f64,
+    sea_level_anomaly_m: f64,
+    raise: f64,
+) -> BiomeClass {
     let lat = paleolat_deg.abs();
-    let raise = snowline_raise_m(None, coast_distance_km);
     if elevation_m > snowline_with_raise_m(lat, sea_level_anomaly_m, raise) {
         return if lat > 60.0 {
             BiomeClass::IceCap
