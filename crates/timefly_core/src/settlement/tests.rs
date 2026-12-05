@@ -2012,6 +2012,7 @@ fn reservation_reaches_across_bucket_edges() {
             path([64.5, 30.0], [70.0, 30.0]),
         ],
         fields: vec![],
+        landing: None,
     };
     let field = SettlementField::new(&basis, &[(site, l)]);
     for (x, z) in [
@@ -2968,5 +2969,58 @@ fn tairona_towns_are_rows_of_round_houses() {
                 .iter()
                 .all(|b| b.form == FORM_HOUSE && b.material == MATERIAL_MUD_BRICK)
         );
+    }
+}
+
+/// A village within 2 km of a lake gets a landing at its shore and a dry path down to it; a
+/// hamlet, or a village farther off, gets none.
+#[test]
+fn a_village_near_water_gets_a_landing_and_a_path_down_to_it() {
+    use super::sites::{LANDING_APRON_M, LANDING_PATH_M, add_landing};
+    let mut g = plain();
+    flood(&mut g, 0.0, 0.0, 4_000.0, 59.0, 8.0);
+    let lu = farmed(400.0);
+    let i = inputs(&g, &lu, &[]);
+    let basis = g.spec.frame().basis();
+    let at = |tier: Tier, x: f64| Site {
+        centre: basis.local_to_dir(x, 0.0),
+        ..a_site(tier, 5, 30, false)
+    };
+    let to_region = |site: &Site, p: [f64; 2]| {
+        let local = RegionFrame {
+            center: site.centre,
+        }
+        .basis();
+        basis.dir_to_local(local.local_to_dir(p[0], p[1])).unwrap()
+    };
+    let near = at(Tier::Village, 5_500.0);
+    let mut l = fit_to_water(&i, &near, layout(&near)).unwrap();
+    let paths_before = l.paths.len();
+    add_landing(&i, &near, &mut l);
+    let landing = l.landing.expect("a landing");
+    assert!(landing.standing);
+    let (x, z) = to_region(&near, landing.at);
+    assert!((3_900.0..4_050.0).contains(&x.hypot(z)), "{x} {z}");
+    assert!(landing.out[0] < -0.9, "{:?}", landing.out);
+    // A path down and an apron along the shore, on dry ground.
+    assert_eq!(l.paths.len(), paths_before + 2);
+    let apron = &l.paths[l.paths.len() - 1];
+    assert_eq!(apron.width_m, LANDING_APRON_M[0]);
+    let path = &l.paths[l.paths.len() - 2];
+    assert_eq!(path.width_m, LANDING_PATH_M);
+    for p in path.points.iter().chain(&apron.points) {
+        let (x, z) = to_region(&near, *p);
+        assert!(
+            crate::terrain::blended_surface_m(&g, x, z)
+                <= crate::terrain::blended_height_m(&g, x, z) + 0.05,
+            "{p:?} wet"
+        );
+    }
+    for (tier, x) in [(Tier::Hamlet, 5_500.0), (Tier::Village, 9_000.0)] {
+        let s = at(tier, x);
+        let mut l = layout(&s);
+        let before = l.clone();
+        add_landing(&i, &s, &mut l);
+        assert_eq!(l, before, "{tier:?} at {x}");
     }
 }
