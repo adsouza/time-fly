@@ -136,6 +136,14 @@
 //!   centreline between nodes; at a node, the node's own meander (its A, λ and normal held)
 //!   evaluated one sub-point spacing either side along its travel bisector, so every segment
 //!   meeting there gives the same bits; one-sided at a terminal end.
+//! Early join (2026-12-05): a segment draws its sub-segments only up to where its course
+//!   (the pre-meander points) first comes within ½·subpoint + MEANDER_AMPLITUDE_PER_WIDTH·w_o
+//!   + ½·w of the course of a larger sibling o (same down segment; more discharge, ties lower
+//!   river index), measured at each point and each sub-segment's midpoint: it stops at
+//!   whichever end of that sub-segment lies nearer the sibling. Its level, bed and the rest
+//!   are unchanged; only which sub-segments reach the texel test. Two streams meeting at one
+//!   lattice node often run side by side for kilometres before it, and drew two channels and
+//!   a loop where they crossed (the Fens near King's Lynn, 2026-12-04).
 //! Texel: candidates are the sub-segments within their valley half-width V = max(4w,
 //!   w_eff/2 + 3·texel), w_eff = max(w, CHANNEL_MIN_TEXELS × texel), at great-circle distance
 //!   d; level and speed lerp along the sub-segment, w and depth are its start's.
@@ -1045,6 +1053,9 @@ struct RiverSeg {
     count: u32,
     /// The down segment's first sub-point, which closes this one's last sub-segment.
     next: Option<SubPoint>,
+    /// How many of its sub-segments are drawn (module docs, Early join): all of them unless it
+    /// meets a larger sibling's course first.
+    drawn: u32,
     /// This segment's own meandered point at t = 1 (equal to `next.dir` where there is one).
     end_dir: DVec3,
     end_level_m: f32,
@@ -2015,14 +2026,54 @@ impl<'a> RiverBuilder<'a> {
         if let Some(n) = &mut next {
             n.tangent = self.node_tangent(seg.down_seg.expect("next has a segment"), key_at);
         }
+        let drawn = self.drawn_pairs(s);
+        let seg = &self.segs[s];
         self.out.push(RiverSeg {
             river: seg.river,
             first,
             count,
             next,
+            drawn,
             end_dir,
             end_level_m: self.path.end_level(seg.river),
         });
+    }
+
+    /// How many of reach segment `s`'s sub-segments are drawn (module docs, Early join): up to
+    /// its first sub-point within reach of a larger sibling's course, else all of them.
+    fn drawn_pairs(&self, s: usize) -> u32 {
+        let seg = &self.segs[s];
+        let pairs = seg.last_k() + u32::from(seg.down_seg.is_some());
+        let Some(d) = seg.down_seg else {
+            return pairs;
+        };
+        let w = width_m(seg.q);
+        let mut end = pairs as usize;
+        for &b in &self.segs[d].ups {
+            let o = &self.segs[b];
+            if b == s || !(o.q > seg.q || (o.q == seg.q && o.river < seg.river)) {
+                continue;
+            }
+            let reach =
+                0.5 * self.subpoint_m + MEANDER_AMPLITUDE_PER_WIDTH * width_m(o.q) + 0.5 * w;
+            let dist = |p: DVec3| {
+                o.points
+                    .windows(2)
+                    .map(|ab| arc_distance(p, ab[0], ab[1]).0)
+                    .fold(f64::INFINITY, f64::min)
+            };
+            let mut d_k = dist(seg.points[0]);
+            for k in 0..end {
+                let d_next = dist(seg.points[k + 1]);
+                let mid = dist(chord_point(seg.points[k], seg.points[k + 1], 0.5));
+                if d_k.min(mid).min(d_next) <= reach {
+                    end = if d_k <= d_next { k } else { k + 1 };
+                    break;
+                }
+                d_k = d_next;
+            }
+        }
+        end as u32
     }
 
     /// The refined rivers. Debug builds check that [`step`](Self::step) returned `true`.
@@ -2198,8 +2249,7 @@ impl RegionRivers {
         };
         let texel_bound = 2.0 * subpoint_m;
         for (si, seg) in rivers.segs.iter().enumerate() {
-            let pairs = seg.count - 1 + u32::from(seg.next.is_some());
-            for j in 0..pairs {
+            for j in 0..seg.drawn {
                 let (a, b) = rivers.pair(si, j);
                 let (Some(la), Some(lb)) = (
                     basis.dir_to_local(RenderDir(a.dir)),
@@ -2295,10 +2345,10 @@ impl RegionRivers {
     /// Every sub-segment's ends, by segment then `k`: consecutive sub-points, and each
     /// non-terminal segment's last sub-point with the down segment's first.
     pub fn sub_segments(&self) -> impl Iterator<Item = (&SubPoint, &SubPoint)> + '_ {
-        self.segs.iter().enumerate().flat_map(move |(si, seg)| {
-            let pairs = seg.count - 1 + u32::from(seg.next.is_some());
-            (0..pairs).map(move |j| self.pair(si, j))
-        })
+        self.segs
+            .iter()
+            .enumerate()
+            .flat_map(move |(si, seg)| (0..seg.drawn).map(move |j| self.pair(si, j)))
     }
 
     /// The ends of sub-segment `j` of segment `seg`.
