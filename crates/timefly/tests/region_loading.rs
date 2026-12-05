@@ -644,16 +644,30 @@ fn frozen_load_clock(app: &mut App) {
 }
 
 /// Times out the first load of the stalled `path` on a frozen load clock: waits until its read is
-/// in flight, then moves the clock past the load timeout. Its first retry is due 2 s later.
+/// in flight and the other inputs that load with the globe (the terrain overview, the climate
+/// manifest) are in, then moves the clock past the load timeout. Its first retry is due 2 s
+/// later. Moving the clock while another of those reads is still in flight times that one out
+/// too: on a busy runner the overview could still be loading behind a stalled climate manifest,
+/// and the recovered region then drew its apron without it (CI run 47436935076).
 fn time_out_first_load(app: &mut App, path: &str) {
     update_until(app, "the stalled read in flight", |app| {
         let server = app.world().resource::<AssetServer>();
-        server.get_path_id(path.to_string()).is_some_and(|id| {
+        let stalled = server.get_path_id(path.to_string()).is_some_and(|id| {
             matches!(
                 server.get_load_state(id),
                 Some(bevy::asset::LoadState::Loading)
             )
-        })
+        });
+        // The overview waits on the tile manifest, so a stall of either holds it back.
+        let overview = path == OVERVIEW_PATH
+            || path == TILE_MANIFEST_PATH
+            || app.world().resource::<TileCache>().overview().is_some();
+        let climate = path == timefly::hydro::climate::CLIMATE_MANIFEST_PATH
+            || app
+                .world()
+                .get_resource::<timefly::hydro::climate::ClimateIndex>()
+                .is_none_or(|index| index.settled());
+        stalled && overview && climate
     });
     app.world_mut().resource_mut::<LoadClock>().elapsed_s += LOAD_TIMEOUT_S;
     app.update();
@@ -2561,6 +2575,55 @@ fn climate_app(root: &Path, settings: RegionSettings) -> App {
     region_app_with(root, settings, None, |app| add_hydro(app, false))
 }
 
+/// Where two regions differ, field by field (texels that differ), for an assertion's message.
+fn grid_diff(a: &RegionGrid, b: &RegionGrid) -> String {
+    fn count<T: PartialEq>(x: &[T], y: &[T]) -> String {
+        if x.len() == y.len() {
+            x.iter().zip(y).filter(|(p, q)| p != q).count().to_string()
+        } else {
+            format!("lengths {} and {}", x.len(), y.len())
+        }
+    }
+    let field = |name: &str,
+                 f: &timefly_core::worldgen::generate::Field,
+                 g: &timefly_core::worldgen::generate::Field| {
+        format!(
+            "{name}: elevation {}, surface {}, ecology {}, landuse {}, water {}, river {}",
+            count(f.elevation_m(), g.elevation_m()),
+            count(f.surface(), g.surface()),
+            count(f.ecology(), g.ecology()),
+            count(f.landuse(), g.landuse()),
+            count(f.water_level_m(), g.water_level_m()),
+            count(f.river(), g.river()),
+        )
+    };
+    format!(
+        "regions differ ({}; {}; boulders {} and {}; specs equal: {})",
+        field("inner", &a.inner, &b.inner),
+        field("apron", &a.apron, &b.apron),
+        a.boulders.len(),
+        b.boulders.len(),
+        a.spec == b.spec,
+    )
+}
+
+/// The region a healthy climate app generates at `years`, to compare a recovered one with. Its
+/// load clock is frozen, as the recovering apps' are: on the real clock a slow runner's grid
+/// loads can outlast the hop's hold (`climate_wait_max_s`), and the reference then gives up on
+/// the era's climate and draws today's biomes (CI run 47436935076 failed that way).
+fn climate_reference(root: &Path, settings: RegionSettings, years: f64) -> RegionGrid {
+    let mut app = region_app_with(root, settings, None, |app| {
+        add_hydro(app, false);
+        frozen_load_clock(app);
+    });
+    let grid = region_at(&mut app, years);
+    assert!(
+        generated(&app).historical_biomes,
+        "the reference region reads the era's climate"
+    );
+    grid
+}
+
 /// Review Focus 4: a climate grid that will not load (a failed fetch, an older bake) leaves paint
 /// and plants on the same path as no climate at all, with one `warn` for the session. The
 /// fixture's grids do repaint the region at 21 ka (its synthetic temperature drops 5.25 °C:
@@ -2570,7 +2633,7 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
     // No climate at all: regions without the pass's plugin.
     let none = |years: f64| region_at(&mut region_app(&tiny_root(), SMALL), years);
     let (none_21, none_10) = (none(21.0e3), none(10.0e3));
-    let era = region_at(&mut climate_app(&tiny_root(), SMALL), 21.0e3);
+    let era = climate_reference(&tiny_root(), SMALL, 21.0e3);
     let changed = era
         .inner
         .surface()
@@ -2584,7 +2647,7 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
         ..SMALL
     };
     assert!(
-        region_at(&mut climate_app(&tiny_root(), web), 21.0e3) == era,
+        climate_reference(&tiny_root(), web, 21.0e3) == era,
         "the time-boxed run paints another ice age"
     );
 
@@ -2644,16 +2707,18 @@ fn a_later_historical_visit_recovers_a_stalled_climate_manifest() {
     });
     app.world_mut().write_message(RegionLeft);
     let recovered = region_at(&mut app, 21_000.0);
+    let event = app.world().resource::<Seen>().generated.last().unwrap();
     assert!(
-        app.world()
-            .resource::<Seen>()
-            .generated
-            .last()
-            .unwrap()
-            .historical_biomes
+        event.historical_biomes && event.apron_uses_overview && !event.fallback,
+        "{event:?}"
     );
     assert!(first != recovered);
-    assert!(recovered == region_at(&mut climate_app(&root, SMALL), 21_000.0));
+    let reference = climate_reference(&root, SMALL, 21_000.0);
+    assert!(
+        recovered == reference,
+        "{}",
+        grid_diff(&recovered, &reference)
+    );
 }
 
 #[test]
@@ -2742,7 +2807,8 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
 
     app.world_mut().write_message(RegionLeft);
     let healthy = region_at(&mut app, 10_000.0);
-    assert!(healthy == region_at(&mut climate_app(&root, SMALL), 10_000.0));
+    let reference = climate_reference(&root, SMALL, 10_000.0);
+    assert!(healthy == reference, "{}", grid_diff(&healthy, &reference));
     assert!(
         app.world()
             .resource::<ClimateGridCache>()
@@ -2755,7 +2821,12 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     app.world_mut().write_message(RegionLeft);
     let recovered = region_at(&mut app, 21_000.0);
     assert!(recovered != degraded);
-    assert!(recovered == region_at(&mut climate_app(&root, SMALL), 21_000.0));
+    let reference = climate_reference(&root, SMALL, 21_000.0);
+    assert!(
+        recovered == reference,
+        "{}",
+        grid_diff(&recovered, &reference)
+    );
 }
 
 /// The climate manifest's file for `age_ka`.
