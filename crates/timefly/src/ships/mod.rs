@@ -573,7 +573,7 @@ pub struct ShipSail;
 /// Spawns one boat of vessel `index` (its root, with its kit's body parts and sails as
 /// children) and its wake, both hidden until posed.
 fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (Entity, Entity) {
-    let root = spawn_hull(commands, assets, index);
+    let root = spawn_hull(commands, assets, index, false);
     let wake = commands
         .spawn((
             Mesh3d(assets.wake.clone()),
@@ -598,8 +598,8 @@ fn ship_range() -> VisibilityRange {
 }
 
 /// A boat of vessel `index` without its wake: its body parts and its sails at their mast feet
-/// (hidden until posed).
-fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize) -> Entity {
+/// (hidden until posed). A `furled` boat's sails are taken in: not drawn.
+fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled: bool) -> Entity {
     let range = ship_range();
     let layer = RenderLayers::layer(TERRAIN_LAYER);
     let kit = assets.kits[index].as_ref();
@@ -620,11 +620,11 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize) -> Ent
                 b.spawn(part(mesh, material, Transform::IDENTITY));
             }
             for (mesh, material, foot) in kit.iter().flat_map(|k| &k.sails) {
-                b.spawn((
-                    ShipSail,
-                    part(mesh, material, Transform::from_translation(*foot)),
-                    NotShadowCaster,
-                ));
+                let mut sail = part(mesh, material, Transform::from_translation(*foot));
+                if furled {
+                    sail.3 = Visibility::Hidden;
+                }
+                b.spawn((ShipSail, sail, NotShadowCaster));
             }
         })
         .id()
