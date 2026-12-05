@@ -1511,7 +1511,14 @@ impl<F: CoarseField> Sampler<'_, F> {
                 // A wide river may also be a hole in the land polygon. Keep its
                 // carved channel through the estuary; lay down a shallow bed
                 // where only the mapped tidal water covers the sampled ground.
-                if hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0) {
+                // Only where the survey overrode the DEM (ground it reads as land) and the
+                // river stands above the sea. Where both read sea the river has reached the sea:
+                // its last segment runs on to the lattice's ocean node, and it drew a channel
+                // across the sea floor (2026-12-04: the Indus 16 km past its delta's coast). A
+                // river below the sea is the sea's water too (dashes off Bangladesh's coast).
+                if correction == Some(true)
+                    && hit.is_some_and(|r| r.fade > 0.0 && r.ribbon_m > 0.0 && r.level_m > 0.0)
+                {
                     carved.sea = false;
                 } else {
                     // Deeper away from the surveyed line, as the land beside it rises
