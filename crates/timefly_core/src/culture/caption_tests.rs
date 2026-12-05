@@ -513,3 +513,19 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn volcano_caption_is_local_once_and_only_after_the_eruption() {
+    let lines = |place, age, region| {
+        Fly::new(place, YearsBp(age), region)
+            .texts_over(35.)
+            .into_iter()
+            .filter(|s| s.contains("Parícutin"))
+            .count()
+    };
+    let cone = (19.49306, -102.25139);
+    assert_eq!(lines(cone, 0., true), 1);
+    assert_eq!(lines(cone, 100., true), 0);
+    assert_eq!(lines(cone, 0., false), 0);
+    assert_eq!(lines((19.6, -102.25), 0., true), 0);
+}

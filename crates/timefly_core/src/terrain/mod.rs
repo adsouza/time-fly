@@ -66,7 +66,8 @@ pub fn blended_height_m(grid: &RegionGrid, x_m: f64, z_m: f64) -> f32 {
     let s = blend_weight(grid, x_m, z_m);
     let hi = sample_clamped(&grid.inner, x_m, z_m);
     let ha = sample_clamped(&grid.apron, x_m, z_m);
-    hi + (ha - hi) * s
+    grid.crater()
+        .height(x_m as f32, z_m as f32, hi + (ha - hi) * s)
 }
 
 /// Upper bound on bilinear terrain height within a square centred on (x, z).
@@ -85,15 +86,23 @@ pub fn nearby_height_bound_m(grid: &RegionGrid, x: f64, z: f64, radius: f64) -> 
             })
             .fold(f32::NEG_INFINITY, f32::max)
     };
+    let [cx, cz, r, rim] = grid.crater().center_radius_rim;
+    let peak = if r > 0.
+        && (x - f64::from(cx)).abs().max((z - f64::from(cz)).abs()) <= radius + f64::from(r) + 400.
+    {
+        rim
+    } else {
+        f32::NEG_INFINITY
+    };
     if blend_weight(
         grid,
         (x.abs() - radius).max(0.0),
         (z.abs() - radius).max(0.0),
     ) >= 1.0
     {
-        return bound(&grid.apron);
+        return bound(&grid.apron).max(peak);
     }
-    let inner = bound(&grid.inner);
+    let inner = bound(&grid.inner).max(peak);
     if blend_weight(grid, x.abs() + radius, z.abs() + radius) > 0.0 {
         inner.max(bound(&grid.apron))
     } else {
@@ -328,7 +337,7 @@ pub fn curvature_drop_m(horizontal_distance_m: f64) -> f64 {
 /// from the camera by about `d / R` (9° at 1,000 km).
 ///
 /// Exact formula (mirrored by `terrain_normal` in `terrain_cdlod.wesl`):
-/// - `e` is one texel of the field that dominates at `(x, z)`: the inner spacing where
+/// - `e` is 8 m around a small crater. Else it is one texel of the field that dominates at `(x, z)`: the inner spacing where
 ///   `max(|x|, |z|) < e1` (the blend's end), the apron spacing elsewhere;
 /// - `west, east, north, south` are [`blended_height_m`] at `(x ∓ e, z)` and `(x, z ∓ e)`;
 /// - `(dx, dz) = (x, z) − camera_xz`, in f32;
@@ -336,7 +345,11 @@ pub fn curvature_drop_m(horizontal_distance_m: f64) -> f64 {
 ///   of `h − (dx² + dz²) / 2R`, whose slope is `−d/R` along the line from the camera.
 pub fn surface_normal(grid: &RegionGrid, camera_xz: [f64; 2], x_m: f64, z_m: f64) -> [f32; 3] {
     let e1 = grid.inner.size_m / 2.0;
-    let e = if x_m.abs().max(z_m.abs()) < e1 {
+    let [cx, cz, r, _] = grid.crater().center_radius_rim;
+    let e = if r > 0. && (x_m - cx as f64).abs().max((z_m - cz as f64).abs()) < f64::from(r) + 400.
+    {
+        8.
+    } else if x_m.abs().max(z_m.abs()) < e1 {
         grid.inner.spacing_m()
     } else {
         grid.apron.spacing_m()

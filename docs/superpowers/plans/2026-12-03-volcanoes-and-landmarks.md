@@ -8,10 +8,10 @@
 > Later the same day the owner added the giant Buddha statues, the pyramids and the Sphinx,
 > then every candidate the builder listed (2.3).
 
-**Order** *(builder's call, 2026-12-03)*: M5 → **Volcanoes** → underwater → voxel tier → **M6**
-→ M7 (spec §14). Volcanoes is a milestone of its own, like rivers and lakes was, because it
-changes terrain and hydrology, not culture. It needs only M5 Phase A (the stop catalog and
-captions), so it may start while M5's Phases C and D run if a thread is free.
+**Order** (owner, 2026-12-05) runs from M5 Tasks 1–21 through **Volcanoes**, then
+M5 Task 22, underwater, the voxel tier, **M6** and M7. Volcanoes uses the stop catalog and
+captions from M5 Phase A. The [first four sites](../../testing/volcanoes.md) exercise the
+terrain and flight paths before expanding the catalog.
 
 **Dates in this file** come from general references and are for scoping. Every date and height
 that ships goes into a data file with a cited source, and corrections are logged as for the

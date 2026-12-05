@@ -1,0 +1,41 @@
+[
+  {
+    "name": "Fuji", "gvp": 283030, "lat": 35.361, "lon": 138.728,
+    "radius_m": 14000, "base_m": 900,
+    "states": [
+      {"through_years_ago": 17000, "form": "cone", "rim_m": 3776, "radius_m": 250, "depth_m": 250}
+    ],
+    "event_years_ago": 319, "caption": "Fuji · the Hōei eruption spread ash to Edo in 1707",
+    "sources": ["https://volcano.si.edu/volcano.cfm?vn=283030", "https://science.nasa.gov/earth/earth-observatory/mt-fuji-japan-4286/", "https://gbank.gsj.jp/volcano/Act_Vol/fujisan/text/eng/exp-1e.html", "https://www.fujisan-kouhai.metro.tokyo.lg.jp/en/fuji-eruption_en/"]
+  },
+  {
+    "name": "Mount St. Helens", "gvp": 321050, "lat": 46.2, "lon": -122.18,
+    "radius_m": 7500, "base_m": 1050,
+    "states": [
+      {"through_years_ago": 46, "form": "breach_north", "rim_m": 2549, "radius_m": 970, "depth_m": 635},
+      {"through_years_ago": 12000, "form": "cone", "rim_m": 2950, "radius_m": 0, "depth_m": 0}
+    ],
+    "event_years_ago": 46, "caption": "Mount St. Helens · the north flank collapsed in 1980",
+    "sources": ["https://volcano.si.edu/volcano.cfm?vn=321050", "https://pubs.usgs.gov/fs/2000/fs036-00/", "https://pubs.usgs.gov/of/2002/of02-468/"]
+  },
+  {
+    "name": "Parícutin", "gvp": 341060, "lat": 19.49306, "lon": -102.25139,
+    "radius_m": 1400, "base_m": 2385,
+    "states": [
+      {"through_years_ago": 83, "form": "cinder", "rim_m": 2809, "radius_m": 200, "depth_m": 100},
+      {"through_years_ago": 100000, "form": "plain", "rim_m": 2385, "radius_m": 0, "depth_m": 0}
+    ],
+    "event_years_ago": 83, "caption": "Parícutin · a new volcano rose in a cornfield in 1943",
+    "sources": ["https://volcano.si.edu/volcano.cfm?vn=341060", "https://www.paricutin.umich.mx/3_Paricutin_Volcan.html", "https://pubs.usgs.gov/bul/965/report.pdf"]
+  },
+  {
+    "name": "Crater Lake", "gvp": 322160, "lat": 42.942, "lon": -122.107,
+    "radius_m": 12500, "base_m": 1550,
+    "states": [
+      {"through_years_ago": 7725, "form": "caldera", "rim_m": 2487, "radius_m": 5000, "depth_m": 1198, "lake_m": 1883},
+      {"through_years_ago": 100000, "form": "cone", "rim_m": 3700, "radius_m": 0, "depth_m": 0}
+    ],
+    "event_years_ago": 7725, "caption": "Mount Mazama · the peak collapsed around 5700 BCE, forming the basin of Crater Lake",
+    "sources": ["https://volcano.si.edu/volcano.cfm?vn=322160", "https://www.nps.gov/crla/learn/nature/mountmazamageology.htm", "https://www.nps.gov/crla/learn/nature/crater-lake.htm"]
+  }
+]

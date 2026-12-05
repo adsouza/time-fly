@@ -274,7 +274,7 @@ pub fn terrain_look(
 pub type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainExtension>;
 
 /// Bytes of [`TerrainParams`]: the patch array starts here.
-pub const TERRAIN_PARAMS_BYTES: usize = 96;
+pub const TERRAIN_PARAMS_BYTES: usize = 128;
 /// Bytes of one [`PatchInstance`] (the array stride).
 pub const PATCH_INSTANCE_BYTES: usize = 32;
 
@@ -316,6 +316,8 @@ pub struct TerrainParams {
     /// ([`ViewRanges::first_cascade_m`]): the prepass draws the detail relief into that cascade
     /// only (M4 Task 5, ruling R5-4); 0 until the ranges are set, which draws it into none.
     pub shading: [f32; 4],
+    pub crater: [f32; 4],
+    pub crater_shape: [f32; 4],
 }
 
 impl TerrainParams {
@@ -358,6 +360,8 @@ impl TerrainParams {
             apron: field(&grid.apron, e1),
             origin: [0.0; 4],
             shading: [0.0, 0.0, 1.0, 0.0],
+            crater: grid.crater().center_radius_rim,
+            crater_shape: grid.crater().depth_slope,
         }
         .with_origin([settings.centre_cells(); 2])
     }
@@ -1255,6 +1259,8 @@ mod tests {
             (offset_of!(TerrainParams, apron), "apron"),
             (offset_of!(TerrainParams, origin), "origin"),
             (offset_of!(TerrainParams, shading), "shading"),
+            (offset_of!(TerrainParams, crater), "crater"),
+            (offset_of!(TerrainParams, crater_shape), "crater_shape"),
         ];
         // The shader declares the same fields, in the same order, as 16-byte vectors.
         let wesl = wesl_fields("TerrainParams");

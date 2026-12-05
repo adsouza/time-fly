@@ -3344,3 +3344,57 @@ fn every_vessel_sails_its_water_in_its_era_and_not_outside_it() {
     }
     assert!(failed.is_empty(), "{}", failed.join("\n"));
 }
+
+/// Production grid spacing with ETOPO and ICE-6G. Sample the LOD 0 flight ground
+/// and standing water separately so a dry crater cannot hide a false water lid.
+#[test]
+#[ignore = "reads the real bake and tiles"]
+fn volcano_flight_floors_on_real_tiles() {
+    use timefly_core::terrain::{LodSettings, blended_water, drawn_ground_m};
+    let settings = LodSettings::region();
+    for (name, lat, lon, years, floor, rim) in [
+        ("Fuji", 35.361, 138.728, 0., 3526., Some((250., 3776.))),
+        (
+            "Paricutin",
+            19.49306,
+            -102.25139,
+            0.,
+            2709.,
+            Some((200., 2809.)),
+        ),
+        ("Paricutin plain", 19.49306, -102.25139, 100., 2385., None),
+        ("St Helens", 46.2, -122.18, 0., 1914., None),
+        (
+            "St Helens before collapse",
+            46.2,
+            -122.18,
+            100.,
+            2950.,
+            None,
+        ),
+        ("Mazama", 42.942, -122.107, 8000., 3700., None),
+        ("Crater Lake", 42.942, -122.107, 0., 1289., None),
+    ] {
+        let (grid, _, _) = climate_region_grid(lat, lon, years, None);
+        let ground = |x| drawn_ground_m(&grid, &settings, x, 0., 0);
+        let water = blended_water(&grid, 0., 0.);
+        eprintln!(
+            "{name}: floor {} m, water {} m, depth {} m",
+            ground(0.),
+            water.level_m,
+            water.thickness_m
+        );
+        // The older local ICE-6G displacement is relative to modern ETOPO.
+        let tolerance = if years == 0. { 3. } else { 25. };
+        assert!((ground(0.) - floor).abs() < tolerance, "{name}");
+        if let Some((r, h)) = rim {
+            assert!((ground(r) - h).abs() < 3., "{name} rim");
+        }
+        if name == "Crater Lake" {
+            assert_eq!(water.level_m, 1883.);
+            assert!(water.thickness_m > 590.);
+        } else {
+            assert!(water.thickness_m < 0., "{name}");
+        }
+    }
+}
