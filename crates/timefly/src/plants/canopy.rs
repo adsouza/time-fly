@@ -27,10 +27,12 @@ use super::material::{PlantPart, plant_tag, plant_vertex_colour};
 use super::tiles::{
     PlantAssets, PlantSettings, PlantTier, PlantTileSystems, PlantTiles, PlantView,
 };
+use crate::diagnostics::gpu_time::GpuFrameMeasured;
 use crate::render_origin::RenderOriginSystems;
 use crate::scatter::ScatterAnchor;
 use crate::settlement::SettlementTiles;
 use crate::terrain::TERRAIN_LAYER;
+use crate::terrain::render_scale::FrameBudget;
 use timefly_core::settlement::SettlementField;
 
 const TILE_M: f64 = 768.0;
@@ -38,6 +40,53 @@ pub(super) fn range_m(tier: PlantTier) -> f32 {
     match tier {
         PlantTier::Native => 5_000.0,
         PlantTier::Web => 2_400.0,
+    }
+}
+
+// Count fresh GPU readings only. A single long frame (loading or shader
+// compilation) cannot move the range. Recovery needs sustained headroom.
+#[derive(Default)]
+struct RangeControl {
+    steps_down: u8,
+    samples: u8,
+    over: u8,
+    spare: u8,
+    cool_windows: u8,
+}
+
+impl RangeControl {
+    fn observe(&mut self, ms: f32, budget: f32) {
+        if !ms.is_finite() || ms <= 0.0 {
+            return;
+        }
+        self.samples += 1;
+        self.over += u8::from(ms > budget);
+        self.spare += u8::from(ms < budget * 0.88);
+        if self.samples < 30 {
+            return;
+        }
+        if self.over >= 20 {
+            self.steps_down = (self.steps_down + 1).min(4);
+        }
+        self.cool_windows = if self.spare >= 24 {
+            self.cool_windows + 1
+        } else {
+            0
+        };
+        if self.cool_windows == 3 {
+            self.steps_down = self.steps_down.saturating_sub(1);
+            self.cool_windows = 0;
+        }
+        self.samples = 0;
+        self.over = 0;
+        self.spare = 0;
+    }
+
+    fn target(&self, tier: PlantTier) -> f32 {
+        match tier {
+            PlantTier::Native => range_m(tier) - 250.0 * f32::from(self.steps_down),
+            PlantTier::Web => range_m(tier),
+        }
     }
 }
 
@@ -126,6 +175,8 @@ fn fade_in(
 struct Canopy {
     grid: Option<Arc<RegionGrid>>,
     centre: Option<Key>,
+    control: RangeControl,
+    requested_m: f64,
     upper_m: f64,
     active: bool,
     tiles: HashMap<Key, Vec<Entity>>,
@@ -195,7 +246,12 @@ fn stream(
     settlements: Option<Res<SettlementTiles>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut state: ResMut<Canopy>,
+    mut readings: MessageReader<GpuFrameMeasured>,
+    budget: Res<FrameBudget>,
+    time: Res<Time<Real>>,
+    mut materials: ResMut<Assets<super::PlantMaterial>>,
 ) {
+    let samples = readings.read();
     let view = view
         .as_deref()
         .filter(|v| trees.grid.as_ref().is_some_and(|g| Arc::ptr_eq(g, &v.grid)));
@@ -214,6 +270,7 @@ fn stream(
     {
         state.clear(&mut commands);
         state.centre = None;
+        state.control = RangeControl::default();
         state.grid = Some(view.grid.clone());
     }
     if !vegetation_era(view.grid.spec.snapshot).has_forests() {
@@ -224,8 +281,26 @@ fn stream(
         (cam.x / TILE_M).floor() as i32,
         (cam.z / TILE_M).floor() as i32,
     );
-    let moved = state.centre != Some(centre);
-    let range = f64::from(range_m(settings.tier));
+    if settings.tier == PlantTier::Native {
+        for frame in samples {
+            state.control.observe(frame.ms, budget.ms);
+        }
+    }
+    let target = state.control.target(settings.tier);
+    // The outer ring is prefetched. Ease the shader through each step without
+    // rebuilding the tile queue every frame, even when the camera is stationary.
+    if let Some(material) = materials.get(&assets.canopy) {
+        let current = material.extension.look.far.w;
+        if current != target {
+            let limit = 500.0 * time.delta_secs().min(0.1);
+            let next = current + (target - current).clamp(-limit, limit);
+            if let Some(mut material) = materials.get_mut(&assets.canopy) {
+                material.extension.look.far.w = next;
+            }
+        }
+    }
+    let range = f64::from(target);
+    let moved = state.centre != Some(centre) || state.requested_m != range;
     if moved {
         let [x, z] = rect(centre).min_m;
         state.upper_m = f64::from(nearby_height_bound_m(
@@ -235,6 +310,7 @@ fn stream(
             range + TILE_M,
         )) + 100.0;
         state.centre = Some(centre);
+        state.requested_m = range;
     }
     if cam.y - state.upper_m > range + TILE_M {
         if state.active {
@@ -335,6 +411,42 @@ pub(super) fn add_systems(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn range_tracks_sustained_gpu_load_and_recovers_slowly() {
+        let mut c = RangeControl::default();
+        let native = PlantTier::Native;
+        assert_eq!(c.target(native), 5000.0);
+        for ms in [f32::NAN, 0.0, -1.0, 200.0] {
+            c.observe(ms, 16.67);
+        }
+        for _ in 0..29 {
+            c.observe(16.0, 16.67);
+        }
+        assert_eq!(c.target(native), 5000.0);
+        for _ in 0..30 {
+            c.observe(18.0, 16.67);
+        }
+        assert_eq!(c.target(native), 4750.0);
+        for _ in 0..150 {
+            c.observe(18.0, 16.67);
+        }
+        assert_eq!(c.target(native), 4000.0);
+        assert_eq!(c.target(PlantTier::Web), 2400.0);
+        for _ in 0..90 {
+            c.observe(16.0, 16.67);
+        }
+        for _ in 0..89 {
+            c.observe(18.0, 33.33);
+        }
+        assert_eq!(c.target(native), 4000.0);
+        c.observe(18.0, 33.33);
+        assert_eq!(c.target(native), 4250.0);
+        for _ in 0..360 {
+            c.observe(10.0, 16.67);
+        }
+        assert_eq!(c.target(native), 5000.0);
+    }
 
     #[test]
     fn crossing_a_tile_retains_overlap_and_leaving_a_region_drops_the_meshes() {
