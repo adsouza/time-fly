@@ -3204,3 +3204,49 @@ fn the_sea_of_galilee_drains_down_the_jordan() {
         "Galilee does not drain down the Jordan at {failed:?} ka"
     );
 }
+
+/// 2026-12-05 (New Orleans): #164 let Lake Pontchartrain's depression take the Mississippi's
+/// burnt bed, which lies below the sea there, and the river ended in the lake 22.7 km from the
+/// city instead of in the Gulf. The hydro check's outlet bar: traced from Minneapolis, it passes
+/// within 15 km of New Orleans and ends in the ocean within 150 km of its mouth.
+#[test]
+#[ignore = "needs the real bake"]
+fn the_mississippi_reaches_the_gulf_past_new_orleans() {
+    use timefly_core::hydrology::Down;
+    use timefly_core::hydrology::compare::trace_outlet;
+    let dir = |lat: f64, lon: f64| geo_to_render(latlon_to_geo(lat, lon)).0;
+    let km = |a: bevy_math::DVec3, b: bevy_math::DVec3| {
+        a.normalize().angle_between(b.normalize()) * 6_371.0
+    };
+    let mut failed = Vec::new();
+    for ka in [0.0, 0.1] {
+        let h = past_pass(ka, true);
+        let t = trace_outlet(
+            &h,
+            dir(44.98194444, -93.26916667),
+            30.0,
+            Some(dir(29.9761, -90.0783)),
+        );
+        let ok = t.as_ref().is_some_and(|t| {
+            let (lat, lon) = geo_to_latlon(render_to_geo(RenderDir(t.end_dir)));
+            let sea_km = km(t.end_dir, dir(29.15111111, -89.25333333));
+            println!(
+                "{ka} ka: {} river nodes, {:.1} km from New Orleans, ends at ({lat:.2}, {lon:.2}) \
+                 {:?}, {sea_km:.0} km from the mouth",
+                t.nodes,
+                t.via_km.unwrap_or(f64::NAN),
+                t.end
+            );
+            t.via_km.is_some_and(|v| v <= 15.0)
+                && matches!(t.end, Down::Ocean(_))
+                && sea_km <= 150.0
+        });
+        if !ok {
+            failed.push(ka);
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "the Mississippi misses New Orleans or the Gulf at {failed:?} ka"
+    );
+}

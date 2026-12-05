@@ -35,7 +35,8 @@
 //!   the Sea of Galilee's basin off from it, and the lake spilled west to the Mediterranean at
 //!   132 m. Only below the sea (rifts and the Caspian's rivers): on every course it rerouted
 //!   about 900 nodes through the lattice's depressions and shrank Athabasca from 6,190 to
-//!   377 km² at 100 years ago.
+//!   377 km² at 100 years ago. Not where the course runs on down to an ocean node (New Orleans,
+//!   2026-12-05): the Mississippi's burnt bed below the sea there drained to Lake Pontchartrain.
 //! - **Inland nodes** ([`Routing::with_inland`]): an ocean node that ends no course pushes no
 //!   inland neighbour in the flood, so an inland node's parent is never such an ocean node.
 //!   Should the flood run out with nodes unreached, the lowest of them seeds it again.
@@ -255,6 +256,9 @@ pub struct Routing {
     courses: Vec<(u32, u32)>,
     /// The nodes held to them, sorted.
     held: Vec<u32>,
+    /// Held nodes below the sea whose course runs on down to the ocean, sorted: the flood never
+    /// reaches them from beside (module docs, Course order).
+    seaward: Vec<u32>,
     /// Held nodes the flood reached from beside, under its level, with their successor's
     /// neighbour slot; sorted once the flood ends (see `flood`).
     submerged: Vec<(u32, u8)>,
@@ -315,6 +319,7 @@ impl Routing {
             made_land: Vec::new(),
             courses: Vec::new(),
             held: Vec::new(),
+            seaward: Vec::new(),
             submerged: Vec::new(),
             sink_points: Vec::new(),
             sink: Vec::new(),
@@ -444,6 +449,7 @@ impl Routing {
             + self.made_land.capacity()
             + 2 * self.courses.capacity()
             + self.held.capacity()
+            + self.seaward.capacity()
             + 8 * self.submerged.capacity()
             + 3 * self.corridor.iter().map(Vec::capacity).sum::<usize>()
             + 2 * self.sink_points.capacity())
@@ -758,12 +764,49 @@ impl Routing {
             }
         }
         self.phase = if end == self.courses.len() {
+            self.mark_seaward(g);
             self.courses = Vec::new();
             Phase::Sinks
         } else {
             Phase::Courses { k: end as u32 }
         };
         (end as u32 - k).max(1)
+    }
+
+    /// Finds the held nodes below the sea whose course successors lead on to an ocean node, or
+    /// to a course's end beside one: such a course already meets the sea, so no depression
+    /// beside it takes it (the Mississippi below New Orleans, whose burnt bed lies under the sea
+    /// beside Lake Pontchartrain). A course ending inland (the Jordan in the Dead Sea, the Volga
+    /// in the Caspian) is left to the flood. One unit: about 200 held nodes lie below the sea,
+    /// each walking its course once.
+    fn mark_seaward(&mut self, g: &impl HydroGraph) {
+        let below: Vec<u32> = self
+            .held
+            .iter()
+            .copied()
+            .filter(|&v| self.elevation[v as usize] < 0.0)
+            .collect();
+        for v in below {
+            let mut at = v;
+            for _ in 0..self.courses.len() {
+                let Ok(k) = self.courses.binary_search_by_key(&at, |&(n, _)| n) else {
+                    break;
+                };
+                at = self.courses[k].1;
+                let coast = || {
+                    self.is_end(at)
+                        && g.neighbours(at)
+                            .into_iter()
+                            .flatten()
+                            .any(|n| self.ocean[n as usize])
+                };
+                if self.ocean[at as usize] || coast() {
+                    self.seaward.push(v);
+                    break;
+                }
+            }
+        }
+        self.seaward.sort_unstable();
     }
 
     /// Whether `i` is held to its course successor ([`Routing::hold_courses`]).
@@ -892,6 +935,7 @@ impl Routing {
             let mut hold = FORCED;
             if self.is_held(u) && g.neighbours(u)[self.parent_index(u)] != Some(c) {
                 if self.elevation[uu] >= 0.0
+                    || self.seaward.binary_search(&u).is_ok()
                     || f64::from(level) - f64::from(self.elevation[uu]) <= DEPRESSION_EPS_M
                 {
                     continue;
@@ -1193,6 +1237,38 @@ mod tests {
         assert_ne!(r.basin_of[10], r.basin_of[13]);
         assert_eq!(r.filled_m[13], 480.0);
         assert_eq!(receiver_of(&g, &r, 11), Some(12));
+    }
+
+    /// 2026-12-05 (New Orleans): a course below the sea that runs on down to the ocean stays
+    /// held although a depression beside it stands over it: #164 let Lake Pontchartrain's shore
+    /// take the Mississippi's burnt bed, and the river ended in the lake 22.7 km from the city.
+    #[test]
+    fn a_course_below_the_sea_that_reaches_the_ocean_stays_held() {
+        // One row at 10 km: a sea, a low shore four nodes wide, the course's two burnt nodes, a
+        // bar on the course above the sea, then the sea the course ends in.
+        let g = GridGraph {
+            rows: 1,
+            cols: 24,
+            spacing_m: 10_000.0,
+        };
+        let elevation: Vec<f32> = (0..24)
+            .map(|c| match c {
+                0..=5 | 13.. => -20.0,
+                6..=9 => 1.0,
+                10 | 11 => -30.0,
+                _ => 3.0,
+            })
+            .collect();
+        let mut routing = Routing::new(elevation)
+            .with_corridor(vec![vec![(10, -30.0, -5.0), (11, -30.0, -5.0)]])
+            .with_inland(vec![10, 11, 12], vec![13])
+            .with_courses(vec![(10, 11), (11, 12), (12, 13)]);
+        while !routing.step(&g, u32::MAX) {}
+        let r = routing.finish();
+        assert!(r.submerged.is_empty(), "{:?}", r.submerged);
+        assert_eq!(receiver_of(&g, &r, 10), Some(11));
+        assert_eq!(receiver_of(&g, &r, 11), Some(12));
+        assert_eq!(r.filled_m[10], 3.0);
     }
 
     #[test]
