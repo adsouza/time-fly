@@ -1051,12 +1051,14 @@ struct RiverSeg {
     /// Its sub-points: `subpoints[first..first + count]`.
     first: u32,
     count: u32,
-    /// The down segment's first sub-point, which closes this one's last sub-segment.
+    /// The receiving channel sample that closes the last sub-segment.
     next: Option<SubPoint>,
     /// How many of its sub-segments are drawn (module docs, Early join): all of them unless it
     /// meets a larger sibling's course first.
     drawn: u32,
-    /// This segment's own meandered point at t = 1 (equal to `next.dir` where there is one).
+    /// The closing pair reaches one of the mouths of a multi-way junction.
+    multi_join: bool,
+    /// Meandered endpoint, including any stagger at a multi-way junction.
     end_dir: DVec3,
     end_level_m: f32,
 }
@@ -1988,14 +1990,82 @@ impl<'a> RiverBuilder<'a> {
         }
     }
 
+    /// Leave the main stem and one tributary at the node. Move the other mouths
+    /// downstream, nearest approach first, so opposing tributaries form separate Ys.
+    fn mouth_k(&self, s: usize, d: usize) -> u32 {
+        let down = &self.segs[d];
+        if down.ups.len() < 3
+            || down.main_up == Some(s)
+            || down.k_max < 6
+            || self.segs[s].k_max < 12
+        {
+            return 0;
+        }
+        // Measure from outside the bend we will replace. Break ties by river id.
+        let distance = |i: usize| {
+            let branch = &self.segs[i];
+            let approach = branch.points[branch.k_max.saturating_sub(6) as usize];
+            approach.distance_squared(down.points[2])
+        };
+        let mut branches: Vec<_> = down
+            .ups
+            .iter()
+            .copied()
+            .filter(|&i| Some(i) != down.main_up)
+            .collect();
+        branches.sort_by(|&a, &b| {
+            distance(a)
+                .total_cmp(&distance(b))
+                .then_with(|| self.segs[a].river.cmp(&self.segs[b].river))
+        });
+        let Some(rank) = branches.iter().position(|&i| i == s) else {
+            return 0;
+        };
+        let k = 2 * (branches.len() - 1 - rank) as u32;
+        if k <= down.k_max / 2 && k <= self.segs[s].k_max / 4 {
+            k
+        } else {
+            0
+        }
+    }
+
     /// Finishes reach segment `s` once its sub-points are out: its end point, the next
     /// segment's start, and the tangents.
     fn close_segment(&mut self, s: usize, key_at: &impl Fn(RenderDir) -> (DVec3, u32)) {
         let seg = &self.segs[s];
         let count = seg.last_k() + 1;
         let first = self.subpoints.len() as u32 - count;
-        let end_dir = self.meander(s, seg.k_max, key_at);
-        let mut next = seg.down_seg.map(|v| self.sub_point(v, 0, key_at));
+        let mut drawn = self.drawn_pairs(s);
+        // Preserve a genuine earlier merge. A cut in the last two intervals
+        // belongs to the old junction and is superseded by the new mouth.
+        let junction = seg
+            .down_seg
+            .filter(|&d| self.segs[d].ups.len() >= 3 && drawn + 2 >= count);
+        let mouth = junction.map_or(0, |d| self.mouth_k(s, d));
+        if junction.is_some() {
+            drawn = count;
+        }
+        let mut next = seg.down_seg.map(|d| self.sub_point(d, mouth, key_at));
+        let mut end_dir = self.meander(s, seg.k_max, key_at);
+        if mouth > 0 {
+            let d = seg.down_seg.unwrap();
+            let target = next.as_mut().unwrap();
+            target.dir = self.meander(d, mouth, key_at);
+            end_dir = target.dir;
+            // Ease the approach onto the receiving channel over the final bend.
+            let span = (mouth * 2).max(6).min(count - 1);
+            let start = (first + count - span) as usize;
+            let anchor = self.subpoints[start].dir;
+            for (i, point) in self.subpoints[start..].iter_mut().enumerate().skip(1) {
+                let t = i as f64 / f64::from(span);
+                point.dir = chord_point(point.dir, chord_point(anchor, end_dir, t), t * (2.0 - t));
+                // Spread the drop to the receiving water over the bend. A step
+                // in the last interval can leave a dry bank across the mouth.
+                let weight = (t * (2.0 - t)) as f32;
+                point.level_m += weight * (target.level_m - point.level_m).min(0.0);
+                point.bed_m += weight * (target.bed_m - point.bed_m).min(0.0);
+            }
+        }
         let mut dirs: Vec<DVec3> = self.subpoints[first as usize..]
             .iter()
             .map(|p| p.dir)
@@ -2024,9 +2094,14 @@ impl<'a> RiverBuilder<'a> {
             self.subpoints[first as usize + k].tangent = if k == 0 { start } else { tangent(k) };
         }
         if let Some(n) = &mut next {
-            n.tangent = self.node_tangent(seg.down_seg.expect("next has a segment"), key_at);
+            let d = seg.down_seg.expect("next has a segment");
+            n.tangent = if mouth == 0 {
+                self.node_tangent(d, key_at)
+            } else {
+                let delta = self.meander(d, mouth + 1, key_at) - self.meander(d, mouth - 1, key_at);
+                (delta - n.dir * n.dir.dot(delta)).normalize_or_zero()
+            };
         }
-        let drawn = self.drawn_pairs(s);
         let seg = &self.segs[s];
         self.out.push(RiverSeg {
             river: seg.river,
@@ -2034,6 +2109,7 @@ impl<'a> RiverBuilder<'a> {
             count,
             next,
             drawn,
+            multi_join: junction.is_some(),
             end_dir,
             end_level_m: self.path.end_level(seg.river),
         });
@@ -2343,7 +2419,7 @@ impl RegionRivers {
     }
 
     /// Every sub-segment's ends, by segment then `k`: consecutive sub-points, and each
-    /// non-terminal segment's last sub-point with the down segment's first.
+    /// non-terminal segment's last sub-point with its receiving channel sample.
     pub fn sub_segments(&self) -> impl Iterator<Item = (&SubPoint, &SubPoint)> + '_ {
         self.segs
             .iter()
@@ -2408,6 +2484,7 @@ impl RegionRivers {
         let mut carved = h_m;
         let mut channel_bed = f64::INFINITY;
         let mut best: Option<Best> = None;
+        let mut mouth_width = 0.0_f64;
         for &id in &self.items[self.start[c] as usize..self.start[c + 1] as usize] {
             let ss = &self.subsegs[id as usize];
             if plane_distance([x, z], ss.a, ss.b) > ss.reach_m {
@@ -2434,7 +2511,22 @@ impl RegionRivers {
                 bank + (h_m - bank) * blend
             };
             carved = carved.min(cut);
-            let ribbon = w / 2.0 - d;
+            // At a confluence the signed offsets of different branches can
+            // cancel or reinforce each other across a texel. Give the mouth
+            // a continuous patch inside the already carved channel, tapering
+            // back to its physical width along the approach.
+            let segment = &self.segs[ss.seg as usize];
+            let half_width = w / 2.0;
+            if segment.multi_join && ss.j + 1 == segment.count {
+                let mouth = segment
+                    .next
+                    .as_ref()
+                    .expect("a junction has a downstream sample");
+                let radius = p.distance(mouth.dir) * EARTH_RADIUS_M;
+                let coverage = 1.0 - smoothstep(texel_m, 3.0 * texel_m, radius);
+                mouth_width = mouth_width.max(0.44 * texel_m * coverage);
+            }
+            let ribbon = half_width - d;
             let left = a.dir.cross(b.dir).dot(p) >= 0.0;
             let better = best.as_ref().is_none_or(|b| {
                 ribbon > b.ribbon || (ribbon == b.ribbon && (a.river, a.k) < (b.river, b.k))
@@ -2450,12 +2542,17 @@ impl RegionRivers {
                     speed: sa + (sb - sa) * u,
                     tangent: flow_tangent(p, a.tangent, b.tangent, u, travel),
                     end_level: self.segs[ss.seg as usize].end_level_m,
-                    half_width: w / 2.0,
+                    half_width,
                     offset: if left { d } else { -d },
                 });
             }
         }
-        if let Some(b) = best {
+        if let Some(mut b) = best {
+            // Both banks must use the same taper whichever branch wins.
+            if mouth_width > b.half_width {
+                b.half_width = mouth_width;
+                b.ribbon = mouth_width - b.offset.abs();
+            }
             let fade = b.fade as f32;
             if channel_bed.is_finite() && h_m >= f64::from(b.end_level) {
                 // Seat the channel on its modeled bed even where fine terrain dips
@@ -3265,6 +3362,35 @@ mod tests {
             ],
             vec![],
         )
+    }
+
+    #[test]
+    fn opposing_tributaries_meet_the_main_stem_at_distinct_samples() {
+        let main = main_chain(|_| 2000.0, |_| 100.0);
+        let tributary = |row, step| RiverChain {
+            nodes: lattice_walk(&LAT, LAT.node(CubeFace::PosX, 400, row), step, 9),
+            q: vec![400.0; 10],
+            bed: vec![110.0; 10],
+            end: Down::River(eq(400)),
+        };
+        let hydro = river_hydro(LAT, &[main, tributary(399, 6), tributary(419, 2)], vec![]);
+        let rivers = build(&hydro, &|_| 100.0);
+        let nodes = hydro.rivers.nodes();
+        let mut joins = Vec::new();
+        for (a, b) in rivers.sub_segments() {
+            if a.river != b.river && nodes[b.river as usize].node == eq(400) {
+                let sample = rivers
+                    .subpoints()
+                    .iter()
+                    .find(|p| p.river == b.river && p.k == b.k)
+                    .unwrap();
+                assert_eq!(sample.dir, b.dir);
+                assert_eq!(sample.level_m, b.level_m);
+                joins.push(b.k);
+            }
+        }
+        joins.sort_unstable();
+        assert_eq!(joins, [0, 0, 2]);
     }
 
     /// A rolling valley field: a plane falling east, walls, and random pits and humps.
