@@ -109,8 +109,44 @@ impl Vessel {
     /// How many of it sail a route `length_m` long: its traffic density over that length,
     /// rounded, and at least one on any route.
     pub fn count_on(&self, length_m: f64) -> u32 {
-        ((self.traffic_per_100km * length_m / 100_000.0).round() as u32).max(1)
+        self.count_among(length_m, None)
     }
+
+    /// How many of it sail a route `length_m` long whose shores hold `density_per_km2` people
+    /// (HYDE's, the mean along the route; `None` where unknown): its traffic times
+    /// [`traffic_factor`], at least one. On a coast or sea lane, at most
+    /// [`OPEN_WATER_PER_SIGHT`] within [`SIGHT_M`] (open-sea traffic stays sparse).
+    pub fn count_among(&self, length_m: f64, density_per_km2: Option<f32>) -> u32 {
+        let mut per_100km = self.traffic_per_100km * traffic_factor(density_per_km2);
+        if matches!(self.water, Water::Coast { .. } | Water::SeaLane { .. }) {
+            per_100km = per_100km.min(OPEN_WATER_PER_SIGHT * 100_000.0 / (2.0 * SIGHT_M));
+        }
+        ((per_100km * length_m / 100_000.0).round() as u32).max(1)
+    }
+}
+
+/// The population density (people per km²) at which a route carries the table's traffic.
+pub const REFERENCE_DENSITY_PER_KM2: f64 = 10.0;
+/// The traffic factor's bounds.
+pub const TRAFFIC_FACTOR_RANGE: (f64, f64) = (0.25, 4.0);
+/// A boat is in sight this far (m) either way along a lane, and open water keeps to this many in
+/// sight.
+pub const SIGHT_M: f64 = 8_000.0;
+pub const OPEN_WATER_PER_SIGHT: f64 = 2.0;
+
+/// How much busier than the table's traffic a route is whose shores hold `density_per_km2`
+/// people: the square root of the density over [`REFERENCE_DENSITY_PER_KM2`], within
+/// [`TRAFFIC_FACTOR_RANGE`]; 1 where the density is unknown. A route through a valley of 160
+/// people per km² (the New Kingdom Nile) carries four times the table's boats; one through
+/// forest of half a person per km², a quarter.
+pub fn traffic_factor(density_per_km2: Option<f32>) -> f64 {
+    let Some(d) = density_per_km2 else {
+        return 1.0;
+    };
+    let (lo, hi) = TRAFFIC_FACTOR_RANGE;
+    (f64::from(d.max(0.0)) / REFERENCE_DENSITY_PER_KM2)
+        .sqrt()
+        .clamp(lo, hi)
 }
 
 /// The vessel table: its types and its entries.
