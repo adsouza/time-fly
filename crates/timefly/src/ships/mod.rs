@@ -44,20 +44,25 @@ use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::geo::RenderDir;
+use timefly_core::geo::render_to_geo;
 use timefly_core::hydrology::EraHydrology;
-use timefly_core::maritime::drawn::{DrawnPath, drawn_water_at, trace_longest};
+use timefly_core::landuse::{self, LandUseSteps};
+use timefly_core::maritime::drawn::{
+    DrawnPath, DrawnWater, drawn_water_at, people_along, trace_longest,
+};
 use timefly_core::maritime::lanes::{
     SHOAL_MARGIN_M, lake_path, lake_route, lane_path, lane_route, standing_depth_at,
 };
 use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
-use timefly_core::maritime::{Vessel, Water, shipped_vessels};
+use timefly_core::maritime::{Vessel, Water, shipped_vessels, traffic_factor};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
 use timefly_core::worldgen::REGION_SIZE_M;
 use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
 
 use crate::fly_camera::FlyState;
 use crate::hydro::{HydroCache, HydroStatus};
+use crate::landuse::LandUse;
 use crate::plants::PlantView;
 use crate::plants::obstacles::{MovingObstacles, OBSTACLE_REACH_M};
 use crate::region::RegionSnapshotChanged;
@@ -465,6 +470,7 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
 }
 
 /// Despawns the boats on a change and builds the shown region's (module docs).
+#[allow(clippy::too_many_arguments)]
 fn stream_ships(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
@@ -473,6 +479,7 @@ fn stream_ships(
     mut ships: ResMut<Ships>,
     mut snapshots: MessageReader<RegionSnapshotChanged>,
     mut moving: ResMut<MovingObstacles>,
+    landuse: Option<Res<LandUse>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let ships = &mut *ships;
@@ -519,12 +526,28 @@ fn stream_ships(
     ships.built = true;
     ships.shown = trace_routes(&view.grid, &routes);
     let vessels = shipped_vessels();
+    let age = view.grid.spec.snapshot;
+    // The region waited for the land-use steps its age reads; without them (deep time, a failed
+    // load) every route carries the table's traffic.
+    let steps = landuse.map_or_else(LandUseSteps::default, |l| l.steps_for(age));
+    let grid = &view.grid;
+    let basis = grid.spec.frame().basis();
+    let density = |p: DVec2| {
+        if !matches!(drawn_water_at(grid, p), DrawnWater::Dry) {
+            return None;
+        }
+        let dir = basis.local_to_dir(p.x, p.y);
+        landuse::values(&steps, render_to_geo(dir), age).density_per_km2
+    };
     for (r, shown) in ships.shown.iter().enumerate() {
         let v = &vessels[shown.vessel];
-        let count = v.count_on(shown.path.length_m());
+        let people = people_along(&shown.path, density);
+        let count = v.count_among(shown.path.length_m(), people);
         info!(
             vessel = v.id,
             km = shown.path.length_m() / 1e3,
+            people_per_km2 = people,
+            factor = traffic_factor(people),
             boats = count,
             "boats on the drawn water"
         );

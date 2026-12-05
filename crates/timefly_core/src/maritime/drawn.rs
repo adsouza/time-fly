@@ -309,6 +309,29 @@ pub fn trace_longest(
         .max_by(|a, b| a.length_m().total_cmp(&b.length_m()))
 }
 
+/// Its people are read every this often (m) along a path, and this far (m) either side of it.
+pub const PEOPLE_STEP_M: f64 = 2_000.0;
+pub const PEOPLE_REACH_M: f64 = 5_000.0;
+
+/// The mean population density (people per km²) along `path`: `density` read every
+/// [`PEOPLE_STEP_M`] along it, on it and [`PEOPLE_REACH_M`] and half that to either side, over the
+/// readings it knows (`None` on water and where the land-use data says nothing). `None` when it
+/// knows none. Feeds [`super::Vessel::count_among`].
+pub fn people_along(path: &DrawnPath, density: impl Fn(DVec2) -> Option<f32>) -> Option<f32> {
+    let n = (path.length_m() / PEOPLE_STEP_M).ceil().max(1.0) as usize;
+    let (mut sum, mut count) = (0.0f64, 0u32);
+    for k in 0..=n {
+        let (p, heading) = path.at(path.length_m() * k as f64 / n as f64);
+        for f in [-1.0, -0.5, 0.0, 0.5, 1.0] {
+            if let Some(d) = density(p + heading.perp() * (f * PEOPLE_REACH_M)) {
+                sum += f64::from(d.max(0.0));
+                count += 1;
+            }
+        }
+    }
+    (count > 0).then(|| (sum / f64::from(count)) as f32)
+}
+
 /// `raw` (at least two points) resampled every [`RESAMPLE_M`] or so along it and averaged
 /// `[1, 2, 1] / 4` [`SMOOTH_PASSES`] times with the ends held, with `widths` (one per raw
 /// point) interpolated at the resampled points before smoothing.

@@ -555,6 +555,54 @@ fn a_channel_narrower_than_the_hull_needs_draws_no_path() {
     assert_eq!(trace(|p| drawn_water_at(&dry, p), &far, inside, 3.0), None);
 }
 
+/// Traffic grows with the people along a route: the table's at the reference density, more
+/// where the shores are crowded, fewer where they are empty, never none.
+#[test]
+fn traffic_grows_with_the_people_along_the_route() {
+    let v = indus_boat();
+    assert_eq!(traffic_factor(None), 1.0);
+    assert_eq!(traffic_factor(Some(REFERENCE_DENSITY_PER_KM2 as f32)), 1.0);
+    assert_eq!(traffic_factor(Some(160.0)), 4.0);
+    assert_eq!(traffic_factor(Some(10_000.0)), TRAFFIC_FACTOR_RANGE.1);
+    assert_eq!(traffic_factor(Some(0.0)), TRAFFIC_FACTOR_RANGE.0);
+    assert_eq!(traffic_factor(Some(-3.0)), TRAFFIC_FACTOR_RANGE.0);
+    let length = 400_000.0;
+    let table = v.count_on(length);
+    assert_eq!(v.count_among(length, Some(10.0)), table);
+    assert_eq!(v.count_among(length, None), table);
+    assert!(v.count_among(length, Some(90.0)) >= 3 * table - 1);
+    assert!(v.count_among(length, Some(0.5)) < table);
+    assert!(v.count_among(1_000.0, Some(0.0)) >= 1);
+    let mut last = 0;
+    for d in [0.0, 1.0, 5.0, 10.0, 40.0, 100.0, 1_000.0] {
+        let n = v.count_among(length, Some(d));
+        assert!(n >= last, "{d}");
+        last = n;
+    }
+}
+
+/// The people along a path: the mean of what is known within its reach, nothing where nothing is.
+#[test]
+fn people_along_a_path_are_the_mean_of_its_shores() {
+    use super::drawn::{DrawnPath, people_along};
+    let path = DrawnPath::new(
+        vec![DVec2::new(0.0, 0.0), DVec2::new(20_000.0, 0.0)],
+        vec![50.0; 2],
+    );
+    // Water along the path itself, 40 people per km² on its north bank, 0 on its south.
+    let banks = |p: DVec2| match p.y {
+        y if y.abs() < 100.0 => None,
+        y if y < 0.0 => Some(40.0),
+        _ => Some(0.0),
+    };
+    let mean = people_along(&path, banks).unwrap();
+    assert!((mean - 20.0).abs() < 1e-3, "{mean}");
+    // A town past the reach doesn't count.
+    let far_town = |p: DVec2| Some(if p.y < -6_000.0 { 1_000.0 } else { 10.0 });
+    assert_eq!(people_along(&path, far_town), Some(10.0));
+    assert_eq!(people_along(&path, |_| None), None);
+}
+
 /// A river drawn only from 40 km along its route on: a trace from the route's first point finds
 /// nothing, the longest of several starts finds the river.
 #[test]

@@ -291,6 +291,15 @@ mod tests {
             if matches!(v.water, Water::SeaLane { .. } | Water::Coast { .. }) {
                 assert!(v.count_on(16_000.0) <= 2, "{}", v.id);
                 assert!(v.traffic_per_100km * 0.16 <= 2.0, "{}", v.id);
+                // However crowded its shores.
+                for length in [16_000.0, 160_000.0, 300_000.0] {
+                    let n = f64::from(v.count_among(length, Some(10_000.0)));
+                    assert!(
+                        n <= (2.0 * length / 16_000.0).max(1.0) + 0.5,
+                        "{} {length}",
+                        v.id
+                    );
+                }
             }
         }
     }
