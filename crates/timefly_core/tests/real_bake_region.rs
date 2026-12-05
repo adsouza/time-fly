@@ -3045,7 +3045,7 @@ fn rivers_stop_at_the_coast() {
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn sibling_streams_do_not_run_side_by_side() {
     use std::collections::HashMap;
-    use timefly_core::hydrology::{Down, HydroGraph, river_tile_margin_m};
+    use timefly_core::hydrology::{Down, river_tile_margin_m};
     use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::FieldKind;
     let years = YearsBp(100.0);
@@ -3100,10 +3100,10 @@ fn sibling_streams_do_not_run_side_by_side() {
         for (a, b) in rivers.sub_segments() {
             let line = course.entry(a.river).or_default();
             for p in [a, b] {
-                if let Some(l) = frame.dir_to_local(RenderDir(p.dir)) {
-                    if line.last() != Some(&l) {
-                        line.push(l);
-                    }
+                if let Some(l) = frame.dir_to_local(RenderDir(p.dir))
+                    && line.last() != Some(&l)
+                {
+                    line.push(l);
                 }
             }
         }
