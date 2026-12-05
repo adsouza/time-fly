@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use super::layout::{Building, Layout, OrientedRect};
-use super::params::{CLEARING_MARGIN_M, RESERVE_MARGIN_M, URBAN_MARGIN_M};
+use super::params::{CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, URBAN_MARGIN_M};
 use super::{Site, Tier};
 use crate::worldgen::frame::{FrameBasis, RegionFrame};
 
@@ -182,7 +182,8 @@ impl SettlementField {
     }
 
     fn add_clearing(&mut self, r: OrientedRect) {
-        let reach = r.half[0].hypot(r.half[1]);
+        // Its buckets reach as far as a tree's crown clearance beyond it.
+        let reach = r.half[0].hypot(r.half[1]) + CROWN_CLEARANCE_M;
         let [x, z] = r.centre;
         let id = self.clearings.len() as u32;
         self.clearings.push(r);
@@ -235,6 +236,15 @@ impl SettlementField {
         })
     }
 
+    /// Whether a tree standing at region-local `(x, z)` would reach a site's houses: within
+    /// [`CROWN_CLEARANCE_M`] of its clearing (trees keep off this; shrubs only off the footprints).
+    pub fn in_crown_reach(&self, x: f64, z: f64) -> bool {
+        self.clearing_buckets.get(&bucket(x, z)).is_some_and(|ids| {
+            ids.iter()
+                .any(|&k| self.clearings[k as usize].contains(x, z, CROWN_CLEARANCE_M))
+        })
+    }
+
     /// The buildings whose centres lie within `r` (m) of region-local `(x, z)`.
     pub fn buildings_near(&self, x: f64, z: f64, r: f64) -> impl Iterator<Item = &Building> + '_ {
         let (i0, j0) = bucket(x - r, z - r);
@@ -256,6 +266,12 @@ impl SettlementField {
     /// Every building, region-local.
     pub fn buildings(&self) -> &[Building] {
         &self.buildings
+    }
+
+    /// Every site's clearing, region-local ([`SettlementField::cleared`]'s rects): the ground the
+    /// terrain paints without fields or forest.
+    pub fn clearings(&self) -> &[OrientedRect] {
+        &self.clearings
     }
 }
 

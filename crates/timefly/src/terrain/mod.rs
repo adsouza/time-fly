@@ -27,6 +27,7 @@
 //!
 //! `F2` toggles the wireframe view ([`TerrainSettings::wireframe`]).
 
+pub mod clearings;
 mod coarse_paint;
 pub mod material;
 mod noise_quality;
@@ -53,11 +54,13 @@ use tracing::instrument;
 
 use crate::region::ActiveRegion;
 use crate::render_origin::{RenderOrigin, add_render_origin};
+use clearings::{TerrainClearings, clearing_slots};
 use coarse_paint::{COARSE_PAINT_NOISE, gradient_cache};
 use material::{
-    PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension, TerrainLook, TerrainMaterial,
-    TerrainParams, add_terrain_shaders, ecology_image, height_image, palette_image, patch_instance,
-    surface_image, terrain_buffer_bytes, terrain_look, water_image, write_patch_slots,
+    PATCH_INSTANCE_BYTES, PatchInstance, TERRAIN_PARAMS_BYTES, TerrainExtension, TerrainLook,
+    TerrainMaterial, TerrainParams, add_terrain_shaders, ecology_image, height_image,
+    palette_image, patch_instance, surface_image, terrain_buffer_bytes, terrain_look, water_image,
+    write_patch_slots,
 };
 pub use noise_quality::{NoiseQuality, NoiseTally, WEB_NOISE_SIMPLIFY_BELOW_FPS};
 pub use render_scale::{RenderScale, ScaleTally};
@@ -288,6 +291,8 @@ struct PatchCache {
     plan: PatchPlan,
     header: Option<TerrainParams>,
     visible: Option<bool>,
+    /// The [`TerrainClearings`] version the buffer's clearing section holds.
+    clearings: Option<u64>,
 }
 
 impl PatchCache {
@@ -499,6 +504,7 @@ pub(crate) fn add_terrain_systems(app: &mut App) {
     add_render_origin(app);
     app.init_resource::<TerrainSettings>()
         .init_resource::<NoiseQuality>()
+        .init_resource::<TerrainClearings>()
         .add_systems(
             Update,
             (
@@ -776,12 +782,12 @@ fn build_scene(
     }
 }
 
-/// The patch buffer: the header and up to [`MAX_TERRAIN_PATCHES`] instances.
+/// The patch buffer: the header, up to [`MAX_TERRAIN_PATCHES`] instances, then the settlement
+/// clearings' section ([`clearings`], empty until the settlements set it).
 fn patch_buffer(params: &TerrainParams, instances: &[PatchInstance]) -> ShaderBuffer {
-    let mut buffer = ShaderBuffer::new(
-        terrain_buffer_bytes(params, instances, MAX_TERRAIN_PATCHES),
-        RenderAssetUsages::default(),
-    );
+    let mut bytes = terrain_buffer_bytes(params, instances, MAX_TERRAIN_PATCHES);
+    bytes.extend_from_slice(bytemuck::cast_slice(&clearing_slots(&[], [0.0; 2])));
+    let mut buffer = ShaderBuffer::new(bytes, RenderAssetUsages::default());
     buffer.buffer_usage = BufferUsages::STORAGE | BufferUsages::COPY_DST;
     buffer.label = "terrain patches".into();
     buffer
@@ -950,6 +956,7 @@ fn update_patches(
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut patches: Query<(&TerrainPatch, &mut Visibility, &mut Aabb)>,
     noise_quality: Res<NoiseQuality>,
+    clearings: Option<Res<TerrainClearings>>,
 ) {
     let Some(mut scene) = scene else {
         return;
@@ -984,7 +991,9 @@ fn update_patches(
         .with_noise_reduction(noise_quality.reduction());
     let header_changed = cached.header != Some(params);
     let visibility_changed = cached.visible != Some(settings.visible);
-    if !geometry_changed && !header_changed && !visibility_changed {
+    let clearings_version = clearings.as_ref().map_or(0, |c| c.version);
+    let clearings_changed = cached.clearings != Some(clearings_version);
+    if !geometry_changed && !header_changed && !visibility_changed && !clearings_changed {
         return;
     }
 
@@ -1005,17 +1014,26 @@ fn update_patches(
             "more terrain patches selected than the pool holds; the farthest are not drawn"
         );
     }
-    if (header_changed || slots_changed)
+    if (header_changed || slots_changed || clearings_changed)
         && let Some(mut buffer) = buffers.get_mut(&scene.buffer)
         && let Some(data) = buffer.cast_slice_mut::<u8>()
     {
-        let (header, slots) = data.split_at_mut(TERRAIN_PARAMS_BYTES);
+        let (header, rest) = data.split_at_mut(TERRAIN_PARAMS_BYTES);
+        let (slots, section) = rest.split_at_mut(MAX_TERRAIN_PATCHES * PATCH_INSTANCE_BYTES);
         if header_changed {
             header.copy_from_slice(bytemuck::bytes_of(&params));
             cached.header = Some(params);
         }
         if slots_changed {
             write_patch_slots(slots, &plan.instances, previous_slots);
+        }
+        if clearings_changed {
+            let written = match clearings.as_deref() {
+                Some(c) => clearing_slots(&c.rects, c.centre_m),
+                None => clearing_slots(&[], [0.0; 2]),
+            };
+            section.copy_from_slice(bytemuck::cast_slice(&written));
+            cached.clearings = Some(clearings_version);
         }
     }
     let visibility_changed = visibility_changed || previous_slots != plan.instances.len();
