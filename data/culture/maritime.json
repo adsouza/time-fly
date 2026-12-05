@@ -658,6 +658,40 @@
       ]
     },
     {
+      "id": "konkan-coast-dhow",
+      "type": "dhow",
+      "culture": "Indian, Arabian and Portuguese",
+      "water": {
+        "kind": "coast",
+        "name": "The Konkan and Malabar coasts",
+        "points": [
+          [20.6, 71.0],
+          [20.4, 72.7],
+          [18.9, 72.7],
+          [18.5, 72.8],
+          [17.55, 73.05],
+          [15.85, 73.55],
+          [15.45, 73.73],
+          [14.8, 74.0],
+          [13.95, 74.45],
+          [12.85, 74.75],
+          [11.25, 75.7],
+          [9.97, 76.15]
+        ],
+        "note": "coastal craft from Diu by Bombay, Chaul, Dabhol and Goa down to Calicut and Cochin: the local boats that carried the coast's trade and, under the Portuguese, sailed in the cafilas and lightered cargo up the Mandovi to Goa"
+      },
+      "era": ["1 CE", "present"],
+      "traffic_per_100km": 1.0,
+      "calls": [
+        "hull: the dhow's, drawn for the coast's pattamars and smaller country craft"
+      ],
+      "citations": [
+        "Pearson, M. N. (1987). The Portuguese in India. The New Cambridge History of India I.1. Cambridge: Cambridge University Press. (The cafilas: convoys of local coastal craft along the Konkan and Malabar coasts, supplying Goa.)",
+        "Pearson, M. N. (2003). The Indian Ocean. London: Routledge. (Coastal shipping in local craft along India's west coast, beside the long-distance monsoon routes.)",
+        "Casson, L. (1989). The Periplus Maris Erythraei: Text with Introduction, Translation, and Commentary. Princeton: Princeton University Press. (1st-century CE trade from the Red Sea and the Gulf to India and down the East African coast to Rhapta, in sewn boats among others.)"
+      ]
+    },
+    {
       "id": "swahili-coast-dhow",
       "type": "dhow",
       "culture": "Swahili and Arabian",
