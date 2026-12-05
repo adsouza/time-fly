@@ -145,9 +145,16 @@ pub(crate) const SURVEYED_WATER_DEPTH_M: f64 = 10.0;
 /// 20 m). Higher ground is a hill the survey and the DEM disagree about, and stays dry.
 pub(crate) const SURVEYED_CHANNEL_GROUND_M: f64 = 25.0;
 
+/// How far the sea must stand above today's before surveyed land the DEM reads as sea floor
+/// floods. Tidal flats and polders (the Indus delta, the Fens) sit a metre or two below the
+/// sea on the one-arcminute DEM; when any rise at all flooded them, a 6 mm rise at 100 years
+/// ago gave the Indus mouth square pools of the DEM's cells, with no surf on their straight
+/// edges, beside the survey's curved coast (2026-12-04). It matches the coastline clamp's 1 m.
+pub(crate) const SURVEYED_LAND_RISE_M: f64 = 1.0;
+
 /// Reconcile a surveyed coastline with DEM sign. Preserve flooding where relative sea
-/// level has risen and exposed shelves where it has fallen since the survey by more than
-/// [`SURVEYED_WATER_DEPTH_M`].
+/// level has risen by more than [`SURVEYED_LAND_RISE_M`], and exposed shelves where it has
+/// fallen since the survey by more than [`SURVEYED_WATER_DEPTH_M`].
 pub(crate) fn water(
     dir: RenderDir,
     below: bool,
@@ -161,7 +168,7 @@ pub(crate) fn water(
     let water = if surveyed {
         shift <= SURVEYED_WATER_DEPTH_M
     } else {
-        shift < 0.0
+        shift < -SURVEYED_LAND_RISE_M
     };
     (water != below).then_some(water)
 }
@@ -184,6 +191,16 @@ mod tests {
         let polder = geo_to_render(latlon_to_geo(52.50, 5.48));
         assert_eq!(water(polder, true, || Some(0.0)), Some(false));
         assert_eq!(water(polder, true, || Some(-10.0)), None);
+        // A rise of millimetres (the Indus delta at 100 years ago) keeps the survey's land.
+        assert_eq!(water(polder, true, || Some(-0.006)), Some(false));
+        assert_eq!(
+            water(polder, true, || Some(-SURVEYED_LAND_RISE_M)),
+            Some(false)
+        );
+        assert_eq!(
+            water(polder, true, || Some(-SURVEYED_LAND_RISE_M - 0.1)),
+            None
+        );
         assert_eq!(water(sea, false, || Some(0.0)), Some(true));
         // A few metres of fall keep a channel the DEM averaged away; a shelf-scale fall
         // exposes it.
