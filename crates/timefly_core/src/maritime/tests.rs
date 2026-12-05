@@ -735,3 +735,60 @@ proptest! {
         let _ = DVec3::ZERO;
     }
 }
+
+/// A port is served when a vessel in its era sails within this far (m) of it (the harbours'
+/// [`MOOR_REACH_M`](crate::maritime::harbours) in the shell).
+const PORT_REACH_M: f64 = 25_000.0;
+
+#[test]
+fn every_major_port_has_craft_at_every_stop_of_its_era() {
+    use super::lanes::lane_route;
+    use super::routes::arc_m;
+    use crate::deep_time::StopCatalog;
+    let ports: serde_json::Value =
+        serde_json::from_str(include_str!("../../../../data/culture/ports.json")).unwrap();
+    let vessels = shipped_vessels();
+    // Each lane's great circles, a point every few km (the sea is not consulted here; the hydro
+    // check holds the lanes to the era's sea).
+    let lanes: Vec<(&Vessel, Vec<DVec3>)> = vessels
+        .iter()
+        .filter_map(|v| {
+            lane_route(&v.water, |_| true)
+                .ok()
+                .map(|r| (v, r.points().iter().map(|p| p.normalize()).collect()))
+        })
+        .collect();
+    let stops: Vec<YearsBp> = StopCatalog::shipped()
+        .stops()
+        .iter()
+        .map(|s| s.age)
+        .filter(|a| a.0 <= 5_000.0)
+        .collect();
+    let mut gaps = Vec::new();
+    for p in ports["ports"].as_array().unwrap() {
+        let name = p["name"].as_str().unwrap();
+        let at = geo_to_render(latlon_to_geo(
+            p["at"][0].as_f64().unwrap(),
+            p["at"][1].as_f64().unwrap(),
+        ))
+        .0
+        .normalize();
+        let from = parse_year(p["era"][0].as_str().unwrap()).unwrap();
+        let to = parse_year(p["era"][1].as_str().unwrap()).unwrap();
+        let river = p["river"].as_str();
+        for &age in stops.iter().filter(|a| a.0 <= from.0 && a.0 >= to.0) {
+            let by_sea = lanes
+                .iter()
+                .any(|(v, pts)| v.in_era(age) && pts.iter().any(|q| arc_m(*q, at) <= PORT_REACH_M));
+            let by_river = river.is_some_and(|r| {
+                vessels.iter().any(|v| {
+                    v.in_era(age) && matches!(&v.water, Water::River { river, .. } if river == r)
+                })
+            });
+            if !by_sea && !by_river {
+                gaps.push(format!("{name} at {:.0} BP", age.0));
+            }
+        }
+    }
+    assert!(gaps.is_empty(), "{} gaps: {}", gaps.len(), gaps.join(", "));
+}
