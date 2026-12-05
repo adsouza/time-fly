@@ -13,7 +13,7 @@
 //!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
 //!   the tiles are not yet placed from it.
 //! - **Each frame** ([`pose_moored`]) a moored boat floats at the drawn water's level at its
-//!   berth, heaving and rolling at half a sailing boat's motion, its sail furled still.
+//!   berth, heaving and rolling at half a sailing boat's motion, its sails furled (not drawn).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -185,7 +185,7 @@ pub fn moor_boats(
                 no_berth += 1;
             }
             for (k, berth) in found.into_iter().enumerate() {
-                let root = spawn_hull(&mut commands, &assets, vessel);
+                let root = spawn_hull(&mut commands, &assets, vessel, true);
                 commands.entity(root).insert(Moored {
                     vessel,
                     berth,
