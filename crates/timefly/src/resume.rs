@@ -32,13 +32,13 @@ use bevy::prelude::*;
 use timefly_core::deep_time::MAX_YEARS_BP;
 use timefly_core::worldgen::REGION_SIZE_M;
 
+use crate::application::position::{FlyPlace, Place, ShotWorld};
+use crate::application::snapshot::{ShotPose, ShotRestore, ShotSources, parse_shot};
 use crate::args::LaunchArgs;
 use crate::diagnostics::session::UtcTime;
 use crate::globe::GlobeRenderStatus;
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
-use crate::ui::bug_shot::{ShotPose, ShotRestore, ShotSources, parse_shot};
-use crate::ui::position::{FlyPlace, Place, ShotWorld};
 
 /// The saved flight's file inside the state folder (native).
 pub const RESUME_FILE: &str = "resume.json";
@@ -105,90 +105,72 @@ impl ResumeStore {
         }
     }
 
-    /// The saved text, `None` if nothing is saved.
-    pub fn read(&self) -> Result<Option<String>, String> {
+    pub fn read(&self) -> Result<Option<String>, crate::storage::StorageError> {
+        use crate::storage::{Scope, StorageError};
         match self {
-            ResumeStore::File(path) => match std::fs::read_to_string(path) {
+            Self::File(path) => match std::fs::read_to_string(path) {
                 Ok(text) => Ok(Some(text)),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-                Err(e) => Err(format!("cannot read {}: {e}", path.display())),
+                Err(e) => Err(StorageError::Read(e)),
             },
-            ResumeStore::Browser => browser::get(),
+            Self::Browser => Scope::Local.read(RESUME_KEY),
         }
     }
-
-    /// Saves `text`: natively a temporary file renamed over the old one (so a crash mid-write
-    /// leaves the last flight whole), creating the folder if needed.
-    pub fn write(&self, text: &str) -> Result<(), String> {
+    pub fn write(&self, text: &str) -> Result<(), crate::storage::StorageError> {
+        use crate::storage::{Scope, StorageError};
         match self {
-            ResumeStore::File(path) => {
-                let write = || -> std::io::Result<()> {
-                    if let Some(dir) = path.parent() {
-                        std::fs::create_dir_all(dir)?;
-                    }
-                    let tmp = path.with_extension("json.tmp");
-                    std::fs::write(&tmp, text)?;
-                    std::fs::rename(&tmp, path)
-                };
-                write().map_err(|e| format!("cannot write {}: {e}", path.display()))
+            Self::File(path) => {
+                crate::storage::replace(path, text.as_bytes()).map_err(StorageError::Write)
             }
-            ResumeStore::Browser => browser::set(text),
+            Self::Browser => Scope::Local.write(RESUME_KEY, text),
         }
     }
 }
 
-#[cfg(target_arch = "wasm32")]
-mod browser {
-    use super::RESUME_KEY;
-
-    fn storage() -> Result<web_sys::Storage, String> {
-        web_sys::window()
-            .and_then(|w| w.local_storage().ok().flatten())
-            .ok_or_else(|| "localStorage is unavailable".to_string())
-    }
-
-    pub(super) fn get() -> Result<Option<String>, String> {
-        storage()?
-            .get_item(RESUME_KEY)
-            .map_err(|_| "localStorage refused the read".to_string())
-    }
-
-    pub(super) fn set(text: &str) -> Result<(), String> {
-        storage()?
-            .set_item(RESUME_KEY, text)
-            .map_err(|_| "localStorage refused the write".to_string())
-    }
+#[derive(Debug, thiserror::Error)]
+pub enum ResumeError {
+    #[error(transparent)]
+    Storage(#[from] crate::storage::StorageError),
+    #[error(transparent)]
+    Snapshot(#[from] crate::application::snapshot::SnapshotError),
+    #[error("invalid saved flight: {0}")]
+    InvalidPose(#[from] PoseError),
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-mod browser {
-    const NO_BROWSER: &str = "no browser storage outside the web";
-
-    pub(super) fn get() -> Result<Option<String>, String> {
-        Err(NO_BROWSER.to_string())
-    }
-
-    pub(super) fn set(_: &str) -> Result<(), String> {
-        Err(NO_BROWSER.to_string())
-    }
+#[derive(Debug, PartialEq, thiserror::Error)]
+pub enum PoseError {
+    #[error("{0} is not finite")]
+    NonFinite(&'static str),
+    #[error("{0} is not a unit vector")]
+    Direction(&'static str),
+    #[error("the era {0} is out of range")]
+    Era(f64),
+    #[error("the globe altitude {0} km is out of range")]
+    Altitude(f64),
+    #[error("the camera rotation is not a unit quaternion")]
+    Rotation,
+    #[error("the region snapshot {0} is out of range")]
+    Snapshot(f64),
+    #[error("the region fly {0:?} is outside its region")]
+    OutsideRegion([f64; 3]),
 }
 
 /// Whether a saved pose can be restored: every number finite and in range, unit directions,
 /// and a region's fly near its centre. Anything else is a damaged or foreign file.
-pub fn plausible(pose: &ShotPose) -> Result<(), String> {
-    let finite = |name: &str, values: &[f64]| {
+pub fn plausible(pose: &ShotPose) -> Result<(), PoseError> {
+    let finite = |name: &'static str, values: &[f64]| {
         values
             .iter()
             .all(|v| v.is_finite())
             .then_some(())
-            .ok_or_else(|| format!("{name} is not finite"))
+            .ok_or(PoseError::NonFinite(name))
     };
-    let unit = |name: &str, v: [f64; 3]| {
+    let unit = |name: &'static str, v: [f64; 3]| {
         finite(name, &v)?;
         let length = Vec3::from_array(v.map(|c| c as f32)).length();
         ((length - 1.0).abs() < 1e-3)
             .then_some(())
-            .ok_or_else(|| format!("{name} is not a unit vector"))
+            .ok_or(PoseError::Direction(name))
     };
     finite(
         "the place",
@@ -201,32 +183,26 @@ pub fn plausible(pose: &ShotPose) -> Result<(), String> {
         ],
     )?;
     if !(0.0..=MAX_YEARS_BP).contains(&pose.era_years) {
-        return Err(format!("the era {} is out of range", pose.era_years));
+        return Err(PoseError::Era(pose.era_years));
     }
     let g = &pose.globe;
     unit("the globe direction", g.dir)?;
     unit("the globe heading", g.heading)?;
     finite("the globe view", &[g.altitude_km, g.look_offset_deg])?;
     if !(0.0..=MAX_GLOBE_ALTITUDE_KM).contains(&g.altitude_km) {
-        return Err(format!(
-            "the globe altitude {} km is out of range",
-            g.altitude_km
-        ));
+        return Err(PoseError::Altitude(g.altitude_km));
     }
     let c = &pose.camera;
     finite("the camera", &[c.eye, c.target, c.up].concat())?;
     finite("the camera rotation", &c.rotation)?;
     let q = c.rotation;
     if (Vec4::from_array(q.map(|v| v as f32)).length() - 1.0).abs() > 1e-3 {
-        return Err("the camera rotation is not a unit quaternion".to_string());
+        return Err(PoseError::Rotation);
     }
     if let Some(r) = &pose.region {
         unit("the region centre", r.center)?;
         if !(0.0..=MAX_YEARS_BP).contains(&r.snapshot_years) {
-            return Err(format!(
-                "the region snapshot {} is out of range",
-                r.snapshot_years
-            ));
+            return Err(PoseError::Snapshot(r.snapshot_years));
         }
         finite("the region fly", &r.fly_pos_m)?;
         finite(
@@ -235,10 +211,7 @@ pub fn plausible(pose: &ShotPose) -> Result<(), String> {
         )?;
         let [x, y, z] = r.fly_pos_m;
         if x.abs().max(z.abs()) > MAX_REGION_OFFSET_M || y.abs() > MAX_REGION_HEIGHT_M {
-            return Err(format!(
-                "the region fly {:?} is outside its region",
-                r.fly_pos_m
-            ));
+            return Err(PoseError::OutsideRegion(r.fly_pos_m));
         }
     }
     Ok(())
@@ -246,7 +219,7 @@ pub fn plausible(pose: &ShotPose) -> Result<(), String> {
 
 /// The saved flight in `store`: `Ok(None)` when nothing is saved, `Err` with the reason when
 /// what is saved cannot be restored.
-pub fn load(store: &ResumeStore) -> Result<Option<ShotPose>, String> {
+pub fn load(store: &ResumeStore) -> Result<Option<ShotPose>, ResumeError> {
     let Some(text) = store.read()? else {
         return Ok(None);
     };
@@ -306,6 +279,7 @@ impl ResumeSaver {
 
 impl Plugin for ResumePlugin {
     fn build(&self, app: &mut App) {
+        crate::application::position::install(app);
         app.insert_resource(ResumeSaver::new(self.store.clone()))
             .add_systems(Last, save_flight);
     }

@@ -89,9 +89,8 @@ pub const STREAM_KIND: u32 = 3;
 pub const STREAM_HEIGHT: u32 = 4;
 pub const STREAM_YAW: u32 = 5;
 /// Which field (inner or apron) the categories come from, by the blend weight...
-pub const STREAM_FIELD: u32 = 6;
-/// ...and which of its four bilinear taps, by their weights.
-pub const STREAM_TAP: u32 = 7;
+pub use crate::spatial::{STREAM_FIELD, STREAM_TAP};
+use crate::spatial::{blended_byte, pick_texel};
 
 /// A class's tile side (m): tiles are squares aligned to multiples of it in region-local
 /// metres (plan Global Constraints).
@@ -523,54 +522,6 @@ pub(crate) fn field_sea_margin(grid: &RegionGrid, x: f64, z: f64, share: f32) ->
     parcels::sea_margin([x as f32, z as f32], |p| {
         blended_height_m(grid, f64::from(p[0]), f64::from(p[1]))
     })
-}
-
-/// The texel a cell's categories come from: the inner or apron field by the blend weight, then
-/// one of its four bilinear taps with probability its weight, both from the cell's seed.
-pub(crate) fn pick_texel(grid: &RegionGrid, x: f64, z: f64, seed: u32) -> (&Field, usize) {
-    let s = f64::from(blend_weight(grid, x, z));
-    let f = if seed_unit(seed, STREAM_FIELD) < s {
-        &grid.apron
-    } else {
-        &grid.inner
-    };
-    let (idx, fu, fv) = taps(f, x, z);
-    let (fu, fv) = (f64::from(fu), f64::from(fv));
-    let w = [
-        (1.0 - fu) * (1.0 - fv),
-        fu * (1.0 - fv),
-        (1.0 - fu) * fv,
-        fu * fv,
-    ];
-    let u = seed_unit(seed, STREAM_TAP);
-    let mut acc = 0.0;
-    for k in 0..3 {
-        acc += w[k];
-        if u < acc {
-            return (f, idx[k]);
-        }
-    }
-    (f, idx[3])
-}
-
-/// A byte of every texel (`byte(field, index)`, over 255) read bilinearly in each field and
-/// blended between them as [`blended_height_m`] blends heights.
-pub(crate) fn blended_byte(
-    grid: &RegionGrid,
-    x: f64,
-    z: f64,
-    byte: impl Fn(&Field, usize) -> u8,
-) -> f32 {
-    let read = |f: &Field| {
-        let ([i00, i10, i01, i11], fu, fv) = taps(f, x, z);
-        let at = |i: usize| f32::from(byte(f, i)) / 255.0;
-        let top = at(i00) + (at(i10) - at(i00)) * fu;
-        let bottom = at(i01) + (at(i11) - at(i01)) * fu;
-        top + (bottom - top) * fv
-    };
-    let s = blend_weight(grid, x, z);
-    let (hi, ha) = (read(&grid.inner), read(&grid.apron));
-    hi + (ha - hi) * s
 }
 
 /// Probe directions around a point for [`near_drawn_water`].

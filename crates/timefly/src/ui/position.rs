@@ -22,24 +22,28 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::flight::chase::{globe_look_offset_range, globe_look_pitch_deg};
+#[cfg(test)]
 use timefly_core::flight::globe::GlobeFlight;
+#[cfg(test)]
+use timefly_core::flight::position::compass_bearing_deg;
 use timefly_core::flight::position::{
-    compass_bearing_deg, region_bearing_deg, rose_angle_deg, rose_offset, whole_degrees,
-    write_heading_label, write_lat_lon,
+    rose_angle_deg, rose_offset, whole_degrees, write_heading_label, write_lat_lon,
 };
-use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
-use timefly_core::worldgen::frame::RegionFrame;
+#[cfg(test)]
 use timefly_core::worldgen::generate::RegionSpec;
 
-use super::altitude::{Altitude, FlyAltitude, HudColumn, spawn_altitude};
+use super::altitude::{HudColumn, spawn_altitude};
 use super::fonts::FontRole;
 use super::throttle::{ThrottleKind, spawn_throttle_line};
 use super::{HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
-use crate::fly_camera::{FlyState, FlySystems, chase_look_pitch_deg};
-use crate::globe_flight::{GlobeFlightState, GlobeFlightSystems, GlobeLook};
-use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
-use crate::terrain::TerrainScene;
+pub use crate::application::position::*;
+
+#[cfg(test)]
+use crate::fly_camera::{FlyState, chase_look_pitch_deg};
+
+#[cfg(test)]
+use crate::globe_flight::{GlobeFlightState, GlobeLook};
+#[cfg(test)]
 use crate::time::GlobeTime;
 
 /// How often the latitude and longitude refresh, with the altitude.
@@ -56,77 +60,6 @@ const MARK_RADIUS_PX: f64 = 15.0;
 const MARK_PX: f32 = 12.0;
 /// North stands out from the other marks.
 const NORTH_COLOR: Color = Color::srgb(1.0, 0.42, 0.34);
-
-/// Which world shows the fly.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ShotWorld {
-    Globe,
-    Region,
-}
-
-/// The fly's place, as the HUD shows it and a bug shot is named.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Place {
-    pub world: ShotWorld,
-    /// The era frame's latitude and longitude (degrees).
-    pub lat_deg: f64,
-    pub lon_deg: f64,
-    /// Metres above sea level.
-    pub altitude_m: f64,
-    /// True compass bearing of the fly's heading (degrees clockwise from north).
-    pub heading_deg: f64,
-    /// How far below the horizontal the chase camera looks (degrees).
-    pub look_pitch_deg: f64,
-    /// The era shown: the region's snapshot in a region, the globe's time on the globe.
-    pub era_years: f64,
-}
-
-impl Place {
-    /// Whether the era's frame differs from today's, so the readout carries [`THEN_LABEL`].
-    pub fn in_a_past_frame(&self) -> bool {
-        self.era_years > GEOGRAPHIC_FRAME_MAX_YEARS
-    }
-}
-
-/// The fly's place this frame, or `None` when no world shows the fly. Written after the
-/// worlds place their cameras.
-#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
-pub struct FlyPlace(pub Option<Place>);
-
-/// The fly's place over the globe.
-pub fn globe_place(flight: &GlobeFlight, look_offset_deg: f64, era: YearsBp) -> Place {
-    let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(RenderDir(flight.dir)));
-    let (lo, hi) = globe_look_offset_range(flight.altitude_km);
-    Place {
-        world: ShotWorld::Globe,
-        lat_deg,
-        lon_deg,
-        altitude_m: flight.altitude_km * 1000.0,
-        heading_deg: compass_bearing_deg(flight.dir, flight.heading),
-        look_pitch_deg: globe_look_pitch_deg(flight.altitude_km) + look_offset_deg.clamp(lo, hi),
-        era_years: era.0,
-    }
-}
-
-/// The fly's place in the region `spec` describes.
-pub fn region_place(fly: &FlyState, spec: &RegionSpec) -> Place {
-    let frame = RegionFrame {
-        center: spec.center,
-    }
-    .basis();
-    let (x, z) = (fly.pos_m.x, fly.pos_m.z);
-    let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(frame.local_to_dir(x, z)));
-    Place {
-        world: ShotWorld::Region,
-        lat_deg,
-        lon_deg,
-        altitude_m: fly.pos_m.y,
-        heading_deg: region_bearing_deg(&frame, x, z, f64::from(fly.yaw)),
-        look_pitch_deg: chase_look_pitch_deg(fly.pitch),
-        era_years: spec.snapshot.0,
-    }
-}
 
 /// Appends the readout for `place` to `out`: `22.87° N  71.42° E`, labelled ` (then)` in a
 /// past era's frame.
@@ -170,14 +103,8 @@ pub(super) struct PositionOverlayPlugin;
 
 impl Plugin for PositionOverlayPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<FlyPlace>()
-            .add_systems(Startup, spawn_position.after(spawn_altitude))
-            .add_systems(
-                Update,
-                update_fly_place
-                    .after(FlySystems::Apply)
-                    .after(GlobeFlightSystems::Apply),
-            )
+        crate::application::position::install(app);
+        app.add_systems(Startup, spawn_position.after(spawn_altitude))
             .add_systems(PostUpdate, (update_readout, update_rose));
     }
 }
@@ -276,30 +203,6 @@ pub(super) fn spawn_position(mut commands: Commands, column: Single<Entity, With
     commands
         .entity(*column)
         .add_children(&[readout, cruise, climb, rose]);
-}
-
-/// Writes [`FlyPlace`] from whichever world shows the fly.
-pub(crate) fn update_fly_place(
-    altitude: Res<FlyAltitude>,
-    fly: Res<FlyState>,
-    scene: Option<Res<TerrainScene>>,
-    flight: Res<GlobeFlightState>,
-    look: Res<GlobeLook>,
-    time: Option<Res<GlobeTime>>,
-    mut place: ResMut<FlyPlace>,
-) {
-    let next = match altitude.0 {
-        Some(Altitude::Metres(_)) => scene.map(|s| region_place(&fly, &s.grid.spec)),
-        Some(Altitude::Kilometres(_)) => Some(globe_place(
-            &flight.0,
-            look.offset_deg,
-            time.map_or(YearsBp(0.0), |t| t.years()),
-        )),
-        None => None,
-    };
-    if place.0 != next {
-        place.0 = next;
-    }
 }
 
 /// Refreshes the readout twice a second, rebuilding its text in a reused buffer.

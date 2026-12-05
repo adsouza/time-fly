@@ -6,21 +6,23 @@
 //! loader and `server.load::<Image>(path)` the image loader, for the same `.tfgrid` file, with
 //! no label (see the Task 5 report, "Deviations").
 
-use std::fmt;
 use std::sync::Arc;
 
-use bevy::asset::io::Reader;
-use bevy::asset::{AssetLoader, LoadContext, LoadState};
+use bevy::asset::LoadState;
 use bevy::prelude::*;
-use serde::{Deserialize, Serialize};
-use timefly_core::formats::{FormatError, Grid, read_tfgrid};
+
+use timefly_core::formats::Grid;
+#[cfg(test)]
 use timefly_core::sha256::sha256_hex;
 use timefly_core::surface::Timeline;
 use timefly_core::worldgen::coarse::frames_needed;
-use tracing::instrument;
 
-use super::job::{LOAD_TIMEOUT_S, load_timed_out};
 use crate::data::{GlobeData, describe_load_error};
+pub(crate) use crate::grid_load::take_grid;
+pub use crate::grid_load::{
+    CpuGrid, CpuGridError, CpuGridLoader, CpuGridSettings, decode_cpu_grid,
+};
+use crate::grid_load::{LOAD_TIMEOUT_S, load_timed_out};
 
 /// Why loading a required timeline frame stopped the job.
 #[derive(Debug, Clone, thiserror::Error)]
@@ -35,112 +37,6 @@ pub enum FrameLoadError {
     },
     #[error("{path}: the load timed out after {LOAD_TIMEOUT_S:.0} s")]
     TimedOut { frame: usize, path: String },
-}
-
-/// A decoded `.tfgrid` kept on the CPU. It never becomes an [`Image`]. The region plugin takes
-/// each one out of `Assets<CpuGrid>` as soon as it loads, so it holds no handle afterwards.
-#[derive(Asset, TypePath, Debug)]
-pub struct CpuGrid(pub Grid);
-
-/// What a [`CpuGridLoader`] checks before decoding. Tiles and the overview pass their manifest
-/// entry; the globe frames (whose manifest lists no hashes) pass nothing.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct CpuGridSettings {
-    /// The expected file size.
-    pub bytes: Option<u64>,
-    /// The expected lowercase hex SHA-256 of the file.
-    pub sha256: Option<String>,
-}
-
-/// Why a CPU grid failed to load. Messages name no file path: the caller logs the asset path.
-#[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
-pub enum CpuGridError {
-    Io(String),
-    /// The file's size differs from the manifest's (a truncated or partial download).
-    Size {
-        expected: u64,
-        got: u64,
-    },
-    /// The file's SHA-256 differs from the manifest's.
-    Sha256 {
-        expected: String,
-        got: String,
-    },
-    Format(#[source] FormatError),
-}
-
-impl fmt::Display for CpuGridError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            CpuGridError::Io(e) => write!(f, "could not read: {e}"),
-            CpuGridError::Size { expected, got } => {
-                write!(f, "size {got} B does not match the manifest's {expected} B")
-            }
-            CpuGridError::Sha256 { expected, got } => write!(
-                f,
-                "sha256 {} does not match the manifest's {}",
-                &got[..16.min(got.len())],
-                &expected[..16.min(expected.len())]
-            ),
-            CpuGridError::Format(e) => write!(f, "{e}"),
-        }
-    }
-}
-
-/// Loads a `.tfgrid` as a [`CpuGrid`], checking its size and SHA-256 when the settings give
-/// them.
-#[derive(Default, TypePath)]
-pub struct CpuGridLoader;
-
-impl AssetLoader for CpuGridLoader {
-    type Asset = CpuGrid;
-    type Settings = CpuGridSettings;
-    type Error = CpuGridError;
-
-    async fn load(
-        &self,
-        reader: &mut dyn Reader,
-        settings: &CpuGridSettings,
-        load_context: &mut LoadContext<'_>,
-    ) -> Result<CpuGrid, CpuGridError> {
-        let mut bytes = Vec::new();
-        reader
-            .read_to_end(&mut bytes)
-            .await
-            .map_err(|e| CpuGridError::Io(e.to_string()))?;
-        decode_cpu_grid(&bytes, settings, &load_context.path().to_string())
-    }
-
-    fn extensions(&self) -> &[&str] {
-        &["tfgrid"]
-    }
-}
-
-/// Checks `bytes` against `settings` and decodes them.
-#[instrument(level = "debug", skip_all, fields(path = %path, len = bytes.len()), err)]
-pub fn decode_cpu_grid(
-    bytes: &[u8],
-    settings: &CpuGridSettings,
-    path: &str,
-) -> Result<CpuGrid, CpuGridError> {
-    if let Some(expected) = settings.bytes {
-        let got = bytes.len() as u64;
-        if got != expected {
-            return Err(CpuGridError::Size { expected, got });
-        }
-    }
-    if let Some(expected) = &settings.sha256 {
-        let got = sha256_hex(bytes);
-        if !got.eq_ignore_ascii_case(expected) {
-            return Err(CpuGridError::Sha256 {
-                expected: expected.clone(),
-                got,
-            });
-        }
-    }
-    read_tfgrid(bytes)
-        .map(CpuGrid)
-        .map_err(CpuGridError::Format)
 }
 
 /// Decoded globe frames kept between requests (ruling R11), so a snapshot change or a new
@@ -219,15 +115,6 @@ impl FrameCache {
             }
         }
     }
-}
-
-/// Takes a loaded CPU grid out of the asset storage (dropping the caller's handle afterwards
-/// leaves no copy behind).
-pub(crate) fn take_grid(
-    grids: &mut Assets<CpuGrid>,
-    handle: &Handle<CpuGrid>,
-) -> Option<Arc<Grid>> {
-    grids.remove(handle).map(|CpuGrid(grid)| Arc::new(grid))
 }
 
 /// The frame files a snapshot reads: each image slot once, with the timeline frames it serves.

@@ -42,10 +42,11 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::hydrology::params::{HYDRO_CACHE_ERAS, HYDRO_CACHE_ERAS_WEB, HYDRO_SETTLE_S};
 use timefly_core::hydrology::{EraHydrology, LatticeSizes};
 
-use crate::asset_retry::{AssetRetry, classify_grid_load_error};
+use crate::asset_retry::{AssetRetry, FailurePolicy};
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::diagnostics::aspects::DiagnosticsAppExt;
+use crate::grid_load::classify_grid_load_error;
 use crate::region::{ActiveRegion, LOAD_TIMEOUT_S, RegionState, RegionSystems};
 use crate::time::{GlobeTime, nearest_stop};
 use climate::{ClimateGridCache, ClimateIndex, ClimateManifest, ClimateManifestLoader};
@@ -107,16 +108,22 @@ pub enum HydroFailure {
 
 impl HydroFailure {
     /// Stable diagnostic kind and whether another load can reasonably succeed.
-    fn classification(&self) -> (&'static str, bool) {
+    fn classification(&self) -> FailurePolicy {
         use crate::region::frames::FrameLoadError;
         match self {
-            Self::Frame(FrameLoadError::TimedOut { .. }) => ("frame_timeout", true),
-            Self::Frame(FrameLoadError::Vanished { .. }) => ("frame_vanished", true),
+            Self::Frame(FrameLoadError::TimedOut { .. }) => {
+                FailurePolicy::new("frame_timeout", true)
+            }
+            Self::Frame(FrameLoadError::Vanished { .. }) => {
+                FailurePolicy::new("frame_vanished", true)
+            }
             Self::Frame(FrameLoadError::Asset { source, .. }) => classify_grid_load_error(source),
-            Self::GlobeUnavailable => ("globe_unavailable", true),
-            Self::Pass(job::PassError::MissingFrame(_)) => ("missing_frame", false),
-            Self::Pass(job::PassError::Field(_)) => ("invalid_field", false),
-            Self::Pass(job::PassError::Cancelled { .. }) => ("cancelled", false),
+            Self::GlobeUnavailable => FailurePolicy::new("globe_unavailable", true),
+            Self::Pass(job::PassError::MissingFrame(_)) => {
+                FailurePolicy::new("missing_frame", false)
+            }
+            Self::Pass(job::PassError::Field(_)) => FailurePolicy::new("invalid_field", false),
+            Self::Pass(job::PassError::Cancelled { .. }) => FailurePolicy::new("cancelled", false),
         }
     }
 }
@@ -134,7 +141,7 @@ pub struct HydroPassFailed {
 impl HydroPassFailed {
     pub(crate) fn log(&self) {
         warn!(event = std::any::type_name::<Self>(), age_years = self.age.0,
-            failure_kind = self.reason.classification().0, retry_at_s = self.retry_at_s,
+            failure_kind = self.reason.classification().kind, retry_at_s = self.retry_at_s,
             error = %self.reason, "continental pass failed");
     }
 }
@@ -375,7 +382,7 @@ impl HydroCache {
             .iter()
             .position(|f| f.key == key)
             .map_or_else(AssetRetry::default, |i| self.failed.remove(i).retry);
-        retry.record(reason.classification().1, now_s);
+        retry.record(reason.classification().retryable, now_s);
         let retry_at_s = retry.retry_at_s;
         self.failed.push(FailedEra { key, retry });
         if self.failed.len() > FAILED_ERAS {
@@ -637,6 +644,7 @@ impl Plugin for HydroPlugin {
             .init_resource::<HydroCache>()
             .init_resource::<ClimateIndex>()
             .init_resource::<ClimateGridCache>()
+            .add_systems(Last, climate::release_abandoned_grids)
             .init_resource::<Settle>()
             .init_resource::<job::HydroTasks>()
             .add_domain_event::<HydroRequested>()
@@ -810,7 +818,10 @@ mod tests {
                     AssetReaderError::HttpError(code),
                 )),
             });
-            assert_eq!(failure.classification(), ("frame_http", retry));
+            assert_eq!(
+                failure.classification(),
+                FailurePolicy::new("frame_http", retry)
+            );
         }
     }
 

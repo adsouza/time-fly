@@ -35,6 +35,7 @@ use bevy::prelude::*;
 use timefly_core::flight::globe::GlobeFlight;
 
 use super::position::{FlyPlace, ShotWorld, update_fly_place};
+pub use crate::application::placement::{FlyPlacements, FlyPlacer};
 use crate::fly_camera::{FlyState, MAX_STEP_S};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::globe_flight::GlobeFlightState;
@@ -61,74 +62,6 @@ pub struct MeasuredSpeeds {
     pub climb_mps: f64,
 }
 
-/// How many times the fly has been **placed**: put somewhere without flying there (see the
-/// module docs for who places it). Each placement is recorded through [`FlyPlacer`] in the
-/// frame it moves the fly, so the step across it is skipped.
-#[derive(Resource, Default, Copy, Clone, Debug, PartialEq, Eq)]
-pub struct FlyPlacements(pub u32);
-
-impl FlyPlacements {
-    /// Records a placement.
-    pub fn record(&mut self) {
-        self.0 = self.0.wrapping_add(1);
-    }
-}
-
-/// The fly's two poses (the region's [`FlyState`], the globe's [`GlobeFlightState`]) for a
-/// system that may **place** the fly, as [`GlobeTimeWriter`](crate::time::GlobeTimeWriter) is
-/// for the age: [`FlyPlacer::place_in_region`] and [`FlyPlacer::place_on_globe`] record the
-/// placement in the same call that hands out the pose to place, so the speed meter always skips
-/// the jump. [`FlyPlacer::fly_mut`] and [`FlyPlacer::globe_mut`] are for flight (an ease, a
-/// lift, a bench's scripted path), which the meter reads as speed.
-///
-/// Without [`FlyPlacements`] (an app with no speed meter) placements are not recorded.
-#[derive(bevy::ecs::system::SystemParam)]
-pub struct FlyPlacer<'w> {
-    fly: ResMut<'w, FlyState>,
-    flight: ResMut<'w, GlobeFlightState>,
-    placements: Option<ResMut<'w, FlyPlacements>>,
-}
-
-impl FlyPlacer<'_> {
-    /// The region's fly.
-    pub fn fly(&self) -> &FlyState {
-        &self.fly
-    }
-
-    /// The globe's fly.
-    pub fn globe(&self) -> &GlobeFlight {
-        &self.flight.0
-    }
-
-    /// The region's fly, to fly it (not a placement).
-    pub fn fly_mut(&mut self) -> &mut FlyState {
-        &mut self.fly
-    }
-
-    /// The globe's fly, to fly it (not a placement).
-    pub fn globe_mut(&mut self) -> &mut GlobeFlight {
-        &mut self.flight.0
-    }
-
-    /// Records a placement of the region's fly and returns it to place.
-    pub fn place_in_region(&mut self) -> &mut FlyState {
-        self.record();
-        &mut self.fly
-    }
-
-    /// Records a placement of the globe's fly and returns it to place.
-    pub fn place_on_globe(&mut self) -> &mut GlobeFlight {
-        self.record();
-        &mut self.flight.0
-    }
-
-    fn record(&mut self) {
-        if let Some(placements) = self.placements.as_mut() {
-            placements.record();
-        }
-    }
-}
-
 /// The fly as the meter samples it in one frame.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct FlySample {
@@ -151,7 +84,7 @@ impl FlySample {
         let yaw = f64::from(fly.yaw);
         FlySample {
             world: ShotWorld::Region,
-            placements: placements.0,
+            placements: placements.count(),
             pos_m: fly.pos_m,
             heading: DVec3::new(-yaw.sin(), 0.0, -yaw.cos()),
             up: DVec3::Y,
@@ -164,7 +97,7 @@ impl FlySample {
         let up = flight.dir.normalize();
         FlySample {
             world: ShotWorld::Globe,
-            placements: placements.0,
+            placements: placements.count(),
             pos_m: up * (EARTH_RADIUS_KM + flight.altitude_km) * 1000.0,
             heading: horizontal(flight.heading, up).unwrap_or(DVec3::ZERO),
             up,
@@ -566,7 +499,7 @@ mod tests {
                 dt_s: 0.05,
             },
         );
-        let sample = |f| FlySample::globe(&f, FlyPlacements(0));
+        let sample = |f| FlySample::globe(&f, FlyPlacements::fixture(0));
         assert_eq!(
             step_speeds(
                 Some(sample(flight)),
@@ -586,7 +519,7 @@ mod tests {
         let next = timefly_core::flight::globe::globe_fly_step(flight, input);
         let speed = (next.altitude_km - flight.altitude_km) * 1000.0 / dt;
         assert!(speed < -MAX_PLAUSIBLE_MPS);
-        let sample = |f| FlySample::globe(&f, FlyPlacements(0));
+        let sample = |f| FlySample::globe(&f, FlyPlacements::fixture(0));
         let measured = step_or_skip(
             Some(sample(flight)),
             sample(next),
@@ -606,7 +539,7 @@ mod tests {
             altitude_km: 2_000.0,
             ..GlobeFlight::start(35.0, -40.0)
         };
-        let placements = FlyPlacements(2);
+        let placements = FlyPlacements::fixture(2);
         let mut sample = FlySample::globe(&flight, placements);
         let mut speeds = MeasuredSpeeds::default();
         let radius_m = (EARTH_RADIUS_KM + 2_000.0) * 1000.0;
@@ -718,10 +651,6 @@ mod tests {
             spiked.climb_mps > 50.0 && spiked.cruise_mps < -500.0,
             "{spiked:?}"
         );
-        // FlyPlacements::record is what changes the tag.
-        let mut placements = FlyPlacements(u32::MAX);
-        placements.record();
-        assert_eq!(placements, FlyPlacements(0));
     }
 
     /// The bound is above every real flight (with a margin): the globe's fastest descent with
@@ -746,7 +675,7 @@ mod tests {
             yaw: std::f32::consts::FRAC_PI_2,
             ..default()
         };
-        let s = FlySample::region(&fly, FlyPlacements(4));
+        let s = FlySample::region(&fly, FlyPlacements::fixture(4));
         assert_eq!(
             (s.world, s.placements, s.pos_m),
             (ShotWorld::Region, 4, fly.pos_m)
@@ -757,7 +686,7 @@ mod tests {
             altitude_km: 1_000.0,
             ..GlobeFlight::start(10.0, 20.0)
         };
-        let g = FlySample::globe(&flight, FlyPlacements(5));
+        let g = FlySample::globe(&flight, FlyPlacements::fixture(5));
         assert_eq!((g.world, g.placements), (ShotWorld::Globe, 5));
         let want = flight.dir * (EARTH_RADIUS_KM + 1_000.0) * 1000.0;
         assert!((g.pos_m - want).length() < 1e-6, "{}", g.pos_m);
@@ -785,7 +714,7 @@ mod properties {
                         yaw,
                         ..default()
                     },
-                    FlyPlacements(placements),
+                    FlyPlacements::fixture(placements),
                 )
             })
     }
@@ -835,7 +764,7 @@ mod properties {
             held in speeds(),
         ) {
             let flight = GlobeFlight { dir, heading: dir.any_orthonormal_vector(), altitude_km };
-            let now = FlySample::globe(&flight, FlyPlacements(0));
+            let now = FlySample::globe(&flight, FlyPlacements::fixture(0));
             prop_assert_eq!(step_speeds(Some(prev), now, dt_s, held), held);
         }
 
@@ -855,7 +784,7 @@ mod properties {
                 yaw,
                 ..default()
             };
-            let now = FlySample::region(&fly, FlyPlacements(0));
+            let now = FlySample::region(&fly, FlyPlacements::fixture(0));
             let out = step_speeds(Some(prev), now, dt_s, held);
             let moved = now.pos_m - prev.pos_m;
             let climb = moved.y / dt_s;

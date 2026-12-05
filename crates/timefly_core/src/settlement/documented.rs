@@ -1,7 +1,7 @@
 //! Documented sites (O15, D7): towns placed where they stood, from a cited table compiled by the
 //! bake (`timefly-bake sites`, `data/culture/sites/indus.csv`).
 
-use crate::deep_time::YearsBp;
+use crate::deep_time::{YearsBp, bce_age};
 use crate::geo::{GeoDir, latlon_to_geo};
 use crate::settlement::Tier;
 use crate::settlement::params::{CITY_HA, MARKET_TOWN_HA, TOWN_HA};
@@ -48,11 +48,6 @@ impl DocumentedSite {
     pub fn radius_m(&self) -> f64 {
         (f64::from(self.area_ha) * 1e4 / std::f64::consts::PI).sqrt()
     }
-}
-
-/// The game age of a year BCE (`n` BCE is `2026 + n − 1` years ago).
-pub fn bce_age(year_bce: f64) -> YearsBp {
-    YearsBp(2026.0 + year_bce - 1.0)
 }
 
 /// Why a site table was refused.

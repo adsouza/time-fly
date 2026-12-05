@@ -1666,11 +1666,11 @@ mod chase {
     use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
     use super::super::*;
+    use crate::application::position::{Altitude, FlyAltitude};
     use crate::creature::FlyPose;
     use crate::terrain::add_terrain_systems;
     use crate::terrain::material::TerrainMaterial;
     use crate::terrain::view::{REGION_FOV_DEG, RegionCamera};
-    use crate::ui::altitude::{Altitude, FlyAltitude};
     use timefly_core::terrain::{blended_height_m, blended_surface_m, blended_water};
 
     const STEP: std::time::Duration = std::time::Duration::from_micros(16_667);

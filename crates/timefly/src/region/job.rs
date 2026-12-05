@@ -20,7 +20,7 @@ use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::RegionSpec;
 use tracing::instrument;
 
-use super::frames::{CpuGrid, CpuGridSettings, FrameCache, FrameLoads, take_grid};
+use super::frames::{CpuGrid, FrameCache, FrameLoads, take_grid};
 use super::generate::{self, BudgetedRun, GenInputs};
 #[cfg(not(target_arch = "wasm32"))]
 use super::generate::{GenError, PrepTimes};
@@ -29,42 +29,20 @@ use super::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, TileManifest, t
 use super::web_budget;
 use super::{
     ActiveRegion, GenMode, LargeGenBudget, PendingRegion, REGION_SEED, RegionEntered,
-    RegionGenerated, RegionJobError, RegionLeft, RegionPreloadCancelled, RegionPreloadFailed,
-    RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState, RegionSwapRequested,
-    RequestPurpose, ShownBiomes, gen_budget,
+    RegionGenerated, RegionJobError, RegionLeaveRequested, RegionPreloadCancelRequested,
+    RegionPreloadFailed, RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState,
+    RegionSwapRequested, RequestPurpose, ShownBiomes, gen_budget,
 };
-use crate::asset_retry::{AssetRetry, retryable_asset_error};
+use crate::asset_retry::{AssetRetry, retryable_manifest_error};
 use crate::clock::LoadClock;
 #[cfg(test)]
 use crate::clock::{LOAD_CLOCK_MAX_DELTA_S, advance_load_clock};
 use crate::data::{GlobeData, describe_load_error};
+use crate::grid_load::{GridLoad, LOAD_TIMEOUT_S, load_checked, load_timed_out, load_timeout_s};
 use crate::hydro::climate::{ClimateGate, ClimateWait};
 use crate::hydro::{HydroGate, HydroSettings, HydroWait};
 use crate::landuse::{LandUseGate, LandUseWait};
 use crate::region::navigate::{EXPECTED_GEN_S, HOLD_MAX_S};
-
-/// A load that has not finished after this long is abandoned, so a stalled fetch (not a 404,
-/// which fails at once) never leaves "Descending..." up: a tile or the overview counts as
-/// missing, the manifest as unavailable, and a frame fails the request. Measured on the
-/// [`LoadClock`]: 20 s of running frames, so a paused or throttled page (a hidden tab, a laptop
-/// asleep, a host that stops `requestAnimationFrame`) does not time out its loads.
-pub const LOAD_TIMEOUT_S: f64 = 20.0;
-/// The slowest transfer a large file is allowed before it times out (bytes per second, about
-/// 4 Mbit/s): the 12.4 MB overview gets about 25 s, the tiles (about 100 kB) the plain
-/// [`LOAD_TIMEOUT_S`].
-pub const MIN_LOAD_RATE_BYTES_PER_S: f64 = 500_000.0;
-
-/// How long a load of a `bytes`-long file may take (unknown size: [`LOAD_TIMEOUT_S`]).
-pub fn load_timeout_s(bytes: Option<u64>) -> f64 {
-    bytes.map_or(LOAD_TIMEOUT_S, |b| {
-        LOAD_TIMEOUT_S.max(b as f64 / MIN_LOAD_RATE_BYTES_PER_S)
-    })
-}
-
-/// Whether a load started at `started_s` has timed out at `now_s` ([`LoadClock`] seconds).
-pub fn load_timed_out(started_s: f64, now_s: f64, bytes: Option<u64>) -> bool {
-    now_s - started_s >= load_timeout_s(bytes)
-}
 
 // ---- The job's policy: pure decisions over what its systems gather each frame. ----
 
@@ -183,7 +161,7 @@ enum OverviewState {
     #[default]
     Idle,
     /// With the file's size from the manifest.
-    Loading(Loading<CpuGrid>, u64),
+    Loading(GridLoad<()>),
     /// In the [`TileCache`].
     Ready,
     /// Unavailable for this job: aprons use the
@@ -254,18 +232,9 @@ enum Running {
     #[cfg(not(target_arch = "wasm32"))]
     Task {
         task: Task<Result<(RegionGrid, PrepTimes), GenError>>,
-        cancel: Arc<std::sync::atomic::AtomicBool>,
+        _cancel: crate::work::CancelOnDrop,
     },
     Budgeted(BudgetedRun),
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-impl Drop for Running {
-    fn drop(&mut self) {
-        if let Self::Task { cancel, .. } = self {
-            cancel.store(true, std::sync::atomic::Ordering::Relaxed);
-        }
-    }
 }
 
 /// A region's lattice fill running ahead of its run ([`generate::fill_until_cancelled`]), from
@@ -275,17 +244,7 @@ impl Drop for Running {
 struct EarlyFillTask {
     task: Option<Task<Option<generate::EarlyFill>>>,
     /// Shared with the run that takes the fill up, so cancelling either stops both.
-    cancel: Arc<std::sync::atomic::AtomicBool>,
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-impl Drop for EarlyFillTask {
-    fn drop(&mut self) {
-        if self.task.is_some() {
-            self.cancel
-                .store(true, std::sync::atomic::Ordering::Relaxed);
-        }
-    }
+    cancel: crate::work::CancelOnDrop,
 }
 
 enum Stage {
@@ -402,7 +361,7 @@ pub(super) fn spec_for(
 }
 
 pub(super) fn leave_region(
-    mut left: MessageReader<RegionLeft>,
+    mut left: MessageReader<RegionLeaveRequested>,
     mut commands: Commands,
     mut pending: ResMut<PendingRegion>,
     mut next: ResMut<NextState<RegionState>>,
@@ -415,12 +374,13 @@ pub(super) fn leave_region(
     commands.remove_resource::<RegionJob>();
     pending.region = None;
     next.set_if_different(RegionState::Globe);
+    commands.write_message(super::RegionLeft);
 }
 
-/// [`RegionPreloadCancelled`]: drops the neighbour job in flight (never an enter or snapshot
+/// [`RegionPreloadCancelRequested`]: drops the neighbour job in flight (never an enter or snapshot
 /// job) and a ready [`PendingRegion`]. The active region and the state are untouched.
 pub(super) fn cancel_preload(
-    mut cancelled: MessageReader<RegionPreloadCancelled>,
+    mut cancelled: MessageReader<RegionPreloadCancelRequested>,
     job: Option<Res<RegionJob>>,
     mut pending: ResMut<PendingRegion>,
     mut commands: Commands,
@@ -604,9 +564,12 @@ pub(super) fn poll_tile_manifest(
             }
         },
         LoadState::Failed(e) => {
-            index
-                .manifest_retry
-                .record(retryable_asset_error(&e), clock.elapsed_s);
+            index.manifest_retry.record(
+                retryable_manifest_error(&e, |cause| {
+                    matches!(cause, super::tiles::TileManifestError::Io(_))
+                }),
+                clock.elapsed_s,
+            );
             let error = describe_load_error(TILE_MANIFEST_PATH, &e);
             warn!(
                 path = TILE_MANIFEST_PATH,
@@ -646,17 +609,13 @@ pub(super) fn poll_overview(
     let next = match &index.overview {
         OverviewState::Idle => match &index.manifest {
             ManifestState::Ready(manifest) => match &manifest.overview {
-                Some(entry) => OverviewState::Loading(
-                    Loading {
-                        handle: load_checked(
-                            &server,
-                            &manifest.payload_path(OVERVIEW_PATH),
-                            entry.settings(),
-                        ),
-                        started_s: now_s,
-                    },
-                    entry.bytes,
-                ),
+                Some(entry) => OverviewState::Loading(GridLoad::start(
+                    &server,
+                    (),
+                    manifest.payload_path(OVERVIEW_PATH),
+                    entry.settings(),
+                    now_s,
+                )),
                 None => {
                     warn!(
                         "the tile manifest lists no overview; region aprons use the globe frames"
@@ -667,42 +626,22 @@ pub(super) fn poll_overview(
             ManifestState::Failed => OverviewState::Failed,
             _ => return,
         },
-        OverviewState::Loading(Loading { handle, started_s }, bytes) => {
-            let problem = match server.load_state(handle) {
-                LoadState::Loaded => match take_grid(&mut grids, handle) {
-                    Some(grid) => match cache.set_overview(grid) {
-                        Ok(()) => None,
-                        Err(e) => Some((e.to_string(), false)),
-                    },
-                    None => Some(("the grid vanished after loading".to_string(), true)),
-                },
-                LoadState::Failed(e) => Some((
-                    describe_load_error(OVERVIEW_PATH, &e)
-                        .trim_end()
-                        .to_string(),
-                    retryable_asset_error(&e),
-                )),
-                _ if load_timed_out(*started_s, now_s, Some(*bytes)) => Some((
-                    format!(
-                        "the load timed out after {:.0} s",
-                        load_timeout_s(Some(*bytes))
-                    ),
-                    true,
-                )),
-                _ => return,
-            };
-            match problem {
-                None => OverviewState::Ready,
-                Some((error, transient)) => {
-                    index.overview_retry.record(transient, now_s);
-                    warn!(
-                        path = OVERVIEW_PATH,
-                        error, "terrain overview unavailable; region aprons use the globe frames"
-                    );
+        OverviewState::Loading(load) => match load.poll(&server, &mut grids, now_s) {
+            Ok(None) => return,
+            Ok(Some(grid)) => match cache.set_overview(grid) {
+                Ok(()) => OverviewState::Ready,
+                Err(error) => {
+                    index.overview_retry.record(false, now_s);
+                    warn!(path=OVERVIEW_PATH,%error,"invalid terrain overview; region aprons use the globe frames");
                     OverviewState::Failed
                 }
+            },
+            Err(error) => {
+                error.record(&mut index.overview_retry, now_s);
+                warn!(path=OVERVIEW_PATH,%error,"terrain overview unavailable; region aprons use the globe frames");
+                OverviewState::Failed
             }
-        }
+        },
         OverviewState::Ready | OverviewState::Failed => return,
     };
     index.overview = next;
@@ -724,7 +663,10 @@ fn fail(
         preload_failed.write(RegionPreloadFailed { reason: why });
         return;
     }
-    warn!(error = %why, "region generation failed; back to the globe");
+    commands.write_message(super::RegionGenerationFailed {
+        purpose,
+        reason: why,
+    });
     commands.remove_resource::<ActiveRegion>();
     next.set_if_different(RegionState::Globe);
 }
@@ -763,13 +705,6 @@ fn queue_tiles(
         }
     }
     pending
-}
-
-fn load_checked(server: &AssetServer, path: &str, settings: CpuGridSettings) -> Handle<CpuGrid> {
-    server
-        .load_builder()
-        .with_settings(move |s: &mut CpuGridSettings| *s = settings.clone())
-        .load::<CpuGrid>(path.to_string())
 }
 
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -987,7 +922,7 @@ pub(super) fn advance_tiles(
             .spawn(async move { generate::fill_until_cancelled(&inputs, &worker_cancel) });
         *early = Some(EarlyFillTask {
             task: Some(task),
-            cancel,
+            cancel: crate::work::CancelOnDrop(cancel),
         });
     }
     #[cfg(target_arch = "wasm32")]
@@ -1165,10 +1100,10 @@ pub(super) fn advance_climate(
             // The run takes up the lattice fill started with the tiles, waiting for it if need
             // be, and shares its cancel flag.
             let (fill, cancel) = match early.take() {
-                Some(mut e) => (e.task.take(), e.cancel.clone()),
-                None => (None, Arc::new(std::sync::atomic::AtomicBool::new(false))),
+                Some(e) => (e.task, e.cancel),
+                None => (None, crate::work::CancelOnDrop(Arc::default())),
             };
-            let worker_cancel = cancel.clone();
+            let worker_cancel = cancel.0.clone();
             let task = bevy::tasks::AsyncComputeTaskPool::get().spawn(async move {
                 let early = match fill {
                     Some(fill) => fill.await,
@@ -1176,7 +1111,10 @@ pub(super) fn advance_climate(
                 };
                 generate::generate_until_cancelled(&inputs, early, &worker_cancel)
             });
-            Running::Task { task, cancel }
+            Running::Task {
+                task,
+                _cancel: cancel,
+            }
         }
         #[cfg(target_arch = "wasm32")]
         GenMode::Parallel => Running::Budgeted(BudgetedRun::new(inputs, web_budget(), probe)),

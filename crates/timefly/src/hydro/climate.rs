@@ -9,7 +9,7 @@
 //! A missing or corrupt manifest disables historical climate for the session. A grid failure
 //! only affects consumers of that file. Transient failures can retry on a later request.
 
-use crate::asset_retry::{AssetRetry, retryable_asset_error};
+use crate::asset_retry::{AssetRetry, retryable_manifest_error};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -28,7 +28,8 @@ use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 
 use crate::clock::LoadClock;
 use crate::data::{GlobeData, describe_load_error};
-use crate::region::frames::{CpuGrid, CpuGridSettings, take_grid};
+use crate::grid_load::{GridLoad, admit};
+use crate::region::frames::{CpuGrid, CpuGridSettings};
 use crate::region::{LOAD_TIMEOUT_S, load_timed_out};
 
 /// The climate manifest, relative to the asset root.
@@ -145,14 +146,28 @@ struct GridShape {
 }
 
 /// Why the climate manifest could not be used.
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-#[error("{0}")]
-pub struct ClimateManifestError(pub String);
+#[derive(Debug, thiserror::Error)]
+pub enum ClimateManifestError {
+    #[error("invalid climate manifest: {0}")]
+    Decode(#[from] serde_json::Error),
+    #[error("climate manifest version {0} is not supported (expected {CLIMATE_MANIFEST_VERSION})")]
+    Version(u32),
+    #[error(
+        "a {0} x {1} climate grid is not supported (expected {CLIMATE_GRID_ROWS} x {CLIMATE_GRID_COLS})"
+    )]
+    Shape(u32, u32),
+    #[error("the climate ages are not finite and ascending")]
+    Ages,
+    #[error("the climate files do not match the ages")]
+    FileAges,
+    #[error("{0:?} is not a plain file name")]
+    Filename(String),
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum ClimateManifestLoadError {
     #[error("could not read: {0}")]
-    Io(String),
+    Io(#[source] std::io::Error),
     #[error(transparent)]
     Invalid(#[from] ClimateManifestError),
 }
@@ -161,27 +176,16 @@ impl ClimateManifest {
     /// Parses and checks a manifest: version [`CLIMATE_MANIFEST_VERSION`], the 1° grid, ages
     /// finite and strictly ascending, one plain file name per age.
     pub fn parse(bytes: &[u8]) -> Result<ClimateManifest, ClimateManifestError> {
-        let err = ClimateManifestError;
-        let file: ManifestFile = serde_json::from_slice(bytes)
-            .map_err(|e| err(format!("invalid climate manifest: {e}")))?;
+        let file: ManifestFile = serde_json::from_slice(bytes)?;
         if file.version != CLIMATE_MANIFEST_VERSION {
-            return Err(err(format!(
-                "climate manifest version {} is not supported (expected {CLIMATE_MANIFEST_VERSION})",
-                file.version
-            )));
+            return Err(ClimateManifestError::Version(file.version));
         }
         if (file.grid.rows, file.grid.cols) != (CLIMATE_GRID_ROWS, CLIMATE_GRID_COLS) {
-            return Err(err(format!(
-                "a {} x {} climate grid is not supported (expected {CLIMATE_GRID_ROWS} x \
-                 {CLIMATE_GRID_COLS})",
-                file.grid.rows, file.grid.cols
-            )));
+            return Err(ClimateManifestError::Shape(file.grid.rows, file.grid.cols));
         }
         let ascending = file.ages_ka.windows(2).all(|w| w[0] < w[1]);
         if file.ages_ka.is_empty() || !ascending || file.ages_ka.iter().any(|a| !a.is_finite()) {
-            return Err(err(
-                "the climate ages are not finite and ascending".to_string()
-            ));
+            return Err(ClimateManifestError::Ages);
         }
         let matches = file.files.len() == file.ages_ka.len()
             && file
@@ -190,14 +194,14 @@ impl ClimateManifest {
                 .zip(&file.ages_ka)
                 .all(|(f, &a)| f.age_ka == a);
         if !matches {
-            return Err(err("the climate files do not match the ages".to_string()));
+            return Err(ClimateManifestError::FileAges);
         }
         if let Some(f) = file
             .files
             .iter()
             .find(|f| f.file.is_empty() || f.file.contains(['/', '\\']) || f.file.starts_with('.'))
         {
-            return Err(err(format!("{:?} is not a plain file name", f.file)));
+            return Err(ClimateManifestError::Filename(f.file.clone()));
         }
         Ok(ClimateManifest {
             ages_ka: file.ages_ka,
@@ -237,7 +241,7 @@ impl AssetLoader for ClimateManifestLoader {
         reader
             .read_to_end(&mut bytes)
             .await
-            .map_err(|e| ClimateManifestLoadError::Io(e.to_string()))?;
+            .map_err(ClimateManifestLoadError::Io)?;
         Ok(ClimateManifest::parse(&bytes)?)
     }
 
@@ -341,7 +345,13 @@ pub(super) fn poll_climate_manifest(
             },
             LoadState::Failed(e) => {
                 let why = describe_load_error(CLIMATE_MANIFEST_PATH, &e);
-                index.failed_load(why.trim_end(), retryable_asset_error(&e), now_s);
+                index.failed_load(
+                    why.trim_end(),
+                    retryable_manifest_error(&e, |cause| {
+                        matches!(cause, ClimateManifestLoadError::Io(_))
+                    }),
+                    now_s,
+                );
             }
             _ if load_timed_out(*started_s, now_s, None) => index.failed_load(
                 &format!("the load timed out after {LOAD_TIMEOUT_S:.0} s"),
@@ -365,25 +375,23 @@ pub(crate) enum GridFetch {
     Failed,
 }
 
-/// A climate grid loading for the cache.
-struct CacheLoad {
-    path: String,
-    bytes: u64,
-    handle: Handle<CpuGrid>,
-    started_s: f64,
-}
-
 /// The session's climate grids, shared by the continental pass and the region jobs (M4 Task 4):
 /// the last [`CLIMATE_CACHE_GRIDS`] loaded (least recently fetched dropped first) and the loads
 /// in flight. Every climate grid load goes through it, so two jobs reading one file share its
-/// load instead of taking it from each other ([`take_grid`] removes the asset).
+/// load instead of taking it from each other (`take_grid` removes the asset).
 #[derive(Resource, Default)]
 pub struct ClimateGridCache {
     /// Most recently fetched last.
     ready: Vec<(String, Arc<Grid>)>,
-    loading: Vec<CacheLoad>,
+    loading: Vec<GridLoad<()>>,
     // Paths come exclusively from the session’s validated climate manifest.
     failures: HashMap<String, AssetRetry>,
+}
+
+pub(super) fn release_abandoned_grids(mut cache: ResMut<ClimateGridCache>) {
+    if !cache.loading.is_empty() {
+        GridLoad::release_abandoned(&mut cache.loading);
+    }
 }
 
 impl ClimateGridCache {
@@ -421,49 +429,30 @@ impl ClimateGridCache {
                 {
                     return GridFetch::Failed;
                 }
-                self.loading.push(CacheLoad {
-                    handle: load_grid(server, file),
-                    path,
-                    bytes: file.bytes,
-                    started_s: now_s,
-                });
+                self.loading
+                    .push(GridLoad::start(server, (), path, file.settings(), now_s));
                 self.loading.len() - 1
             }
         };
-        let load = &self.loading[k];
-        let (problem, retryable) = match server.load_state(&load.handle) {
-            LoadState::Loaded => match take_grid(grids, &load.handle) {
-                Some(grid) if is_climate_grid(&grid) => {
-                    let load = self.loading.remove(k);
-                    if self.ready.len() >= CLIMATE_CACHE_GRIDS {
-                        self.ready.remove(0);
-                    }
-                    self.failures.remove(&load.path);
-                    self.ready.push((load.path, grid.clone()));
-                    return GridFetch::Ready(grid);
-                }
-                Some(_) => (
-                    "not a 1-degree, two-channel climate grid".to_string(),
-                    false,
-                ),
-                None => ("the grid vanished after loading".to_string(), true),
-            },
-            LoadState::Failed(e) => (
-                describe_load_error(&load.path, &e).trim_end().to_string(),
-                retryable_asset_error(&e),
-            ),
-            _ if load_timed_out(load.started_s, now_s, Some(load.bytes)) => (
-                format!(
-                    "the load timed out after {:.0} s",
-                    crate::region::load_timeout_s(Some(load.bytes))
-                ),
-                true,
-            ),
-            _ => return GridFetch::Pending,
+        let problem = match self.loading[k].poll_validated(
+            server,
+            grids,
+            now_s,
+            is_climate_grid,
+            "not a 1-degree, two-channel climate grid",
+        ) {
+            Ok(None) => return GridFetch::Pending,
+            Ok(Some(grid)) => {
+                let load = self.loading.remove(k);
+                self.failures.remove(&load.path);
+                admit::<_, CLIMATE_CACHE_GRIDS>(&mut self.ready, (load.path, grid.clone()));
+                return GridFetch::Ready(grid);
+            }
+            Err(e) => e,
         };
         let load = self.loading.remove(k);
         let failure = self.failures.entry(load.path.clone()).or_default();
-        failure.record(retryable, now_s);
+        problem.record(failure, now_s);
         warn!(path = %load.path, error = %problem, retry_at_s = failure.retry_at_s,
             "climate data unavailable for this grid");
         GridFetch::Failed
@@ -565,15 +554,6 @@ impl ClimateGate<'_> {
             _ => None,
         }
     }
-}
-
-/// Loads a climate grid checked against its manifest entry. Only [`ClimateGridCache`] calls it.
-fn load_grid(server: &AssetServer, file: &ClimateFile) -> Handle<CpuGrid> {
-    let settings = file.settings();
-    server
-        .load_builder()
-        .with_settings(move |s: &mut CpuGridSettings| *s = settings.clone())
-        .load::<CpuGrid>(file.path())
 }
 
 #[cfg(test)]
@@ -697,7 +677,7 @@ mod tests {
     fn bad_climate_manifests_are_errors() {
         let bad = |edit: fn(&mut serde_json::Value), says: &str| {
             let e = ClimateManifest::parse(&manifest_json(edit)).unwrap_err();
-            assert!(e.0.contains(says), "{e}");
+            assert!(e.to_string().contains(says), "{e}");
         };
         bad(|v| v["version"] = 2.into(), "version 2");
         bad(|v| v["grid"]["rows"] = 90.into(), "90 x 360");

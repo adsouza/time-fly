@@ -6,7 +6,7 @@ use proptest::prelude::*;
 use super::*;
 
 use crate::bench::region::path::{BenchPath, SCRIPT_SECS};
-use crate::region::{PendingRegion, RegionPreloadCancelled, RegionPreloadFailed};
+use crate::region::{PendingRegion, RegionPreloadCancelRequested, RegionPreloadFailed};
 use timefly_core::flight::altitudes::{
     EXPECTED_GEN_S_NATIVE, EXPECTED_GEN_S_WEB, HOP_ALTITUDE_M, LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M,
     PRELOAD_MIN_M,
@@ -858,7 +858,7 @@ fn the_lift_takes_the_vertical_controls_and_the_hold_slows_the_fly() {
 
 /// A stand-in for the region job's neighbour preload: a `Neighbour` request becomes a flat grid
 /// in [`PendingRegion`] `after` updates later, or a `RegionPreloadFailed` with `fail`; a
-/// `RegionPreloadCancelled` or another request drops it. `made` keeps a weak reference to every
+/// `RegionPreloadCancelRequested` or another request drops it. `made` keeps a weak reference to every
 /// grid it made, to count the live ones.
 #[derive(Resource)]
 struct FakeNeighbours {
@@ -873,7 +873,7 @@ struct FakeNeighbours {
 fn fake_neighbours(
     mut job: ResMut<FakeNeighbours>,
     mut requests: MessageReader<RegionRequested>,
-    mut cancelled: MessageReader<RegionPreloadCancelled>,
+    mut cancelled: MessageReader<RegionPreloadCancelRequested>,
     mut pending: ResMut<PendingRegion>,
     mut failed: MessageWriter<RegionPreloadFailed>,
 ) {

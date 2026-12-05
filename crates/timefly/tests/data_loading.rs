@@ -68,7 +68,7 @@ fn load(asset_root: &Path) -> App {
         let error = app
             .world()
             .get_resource::<GlobeLoadError>()
-            .map(|e| e.0.clone());
+            .map(|e| e.to_string());
         panic!("expected Ready, got {state:?}: {error:?}");
     }
     app
@@ -82,8 +82,7 @@ fn load_failure(asset_root: &Path) -> String {
     app.world()
         .get_resource::<GlobeLoadError>()
         .expect("a failed load records its error")
-        .0
-        .clone()
+        .to_string()
 }
 
 #[test]

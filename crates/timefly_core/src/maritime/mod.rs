@@ -23,9 +23,9 @@ pub mod table;
 #[cfg(test)]
 mod tests;
 
+use crate::deep_time::bce_age;
 use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{GeoDir, latlon_to_geo};
-use crate::settlement::bce_age;
 
 /// A hull's size (m).
 #[derive(Copy, Clone, Debug, PartialEq)]

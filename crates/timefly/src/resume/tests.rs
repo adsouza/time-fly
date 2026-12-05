@@ -10,16 +10,16 @@ use timefly_core::geo::RenderDir;
 use timefly_core::worldgen::generate::RegionSpec;
 
 use super::*;
-use crate::diagnostics::DiagnosticsContext;
-use crate::fly_camera::{FlyChase, FlyState, FlySystems};
-use crate::globe::GlobeCamera;
-use crate::globe_flight::{GlobeFlightPlugin, GlobeFlightState, GlobeFlightSystems, GlobeLook};
-use crate::time::GlobeTime;
-use crate::ui::bug_shot::{
+use crate::application::position::{globe_place, region_place};
+use crate::application::snapshot::{
     CameraShot, HeldCamera, RestoreKind, RestoreStage, ShotInputs, ShotRestorePlugin, WindowShot,
     shot_pose,
 };
-use crate::ui::position::{globe_place, region_place};
+use crate::diagnostics::DiagnosticsContext;
+use crate::fly_camera::{FlyChase, FlyState};
+use crate::globe::GlobeCamera;
+use crate::globe_flight::{GlobeFlightPlugin, GlobeFlightState, GlobeLook};
+use crate::time::GlobeTime;
 
 const STEP: Duration = Duration::from_micros(16_667);
 
@@ -146,18 +146,18 @@ fn a_saved_flight_round_trips_through_its_file() {
     let path = temp_file();
     let store = ResumeStore::File(path.clone());
     // Nothing saved yet: nothing to resume, and no error.
-    assert_eq!(load(&store), Ok(None));
+    assert_eq!(load(&store).unwrap(), None);
     let mut last = None;
     for pose in [globe_pose(), region_pose()] {
         store
             .write(&serde_json::to_string_pretty(&pose).unwrap())
             .unwrap();
-        assert_eq!(load(&store), Ok(Some(pose.clone())));
+        assert_eq!(load(&store).unwrap(), Some(pose.clone()));
         assert!(!path.with_extension("json.tmp").exists());
         last = Some(pose);
     }
     // The file is a sidecar: `--from-shot` reads it too.
-    assert_eq!(crate::ui::bug_shot::load_shot(&path).ok(), last);
+    assert_eq!(crate::application::snapshot::load_shot(&path).ok(), last);
 }
 
 #[test]
@@ -169,13 +169,25 @@ fn a_damaged_or_foreign_saved_flight_is_refused() {
     };
     refused("");
     refused("{\"version\": 1}");
-    refused("not json at all");
+    assert!(matches!(
+        refused("not json at all"),
+        ResumeError::Snapshot(crate::application::snapshot::SnapshotError::Decode(_))
+    ));
+    let mut invalid = globe_pose();
+    invalid.globe.heading = [0.0; 3];
+    assert!(matches!(
+        refused(&serde_json::to_string(&invalid).unwrap()),
+        ResumeError::InvalidPose(PoseError::Direction("the globe heading"))
+    ));
     let newer = serde_json::to_string(&ShotPose {
-        version: crate::ui::bug_shot::SIDECAR_VERSION + 1,
+        version: crate::application::snapshot::SIDECAR_VERSION + 1,
         ..globe_pose()
     })
     .unwrap();
-    assert!(refused(&newer).contains("version"));
+    assert!(matches!(
+        refused(&newer),
+        ResumeError::Snapshot(crate::application::snapshot::SnapshotError::Version(_))
+    ));
 }
 
 #[test]
@@ -280,14 +292,8 @@ mod apps {
             .init_resource::<FlyState>()
             .init_resource::<FlyChase>()
             .add_plugins(GlobeFlightPlugin)
-            .add_plugins(ShotRestorePlugin)
-            .init_resource::<FlyPlace>()
-            .add_systems(
-                Update,
-                crate::ui::position::update_fly_place
-                    .after(FlySystems::Apply)
-                    .after(GlobeFlightSystems::Apply),
-            );
+            .add_plugins(ShotRestorePlugin);
+        crate::application::position::install(&mut app);
         if let Some(store) = store {
             app.add_plugins(ResumePlugin { store });
         }

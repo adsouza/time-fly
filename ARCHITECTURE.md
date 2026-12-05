@@ -93,6 +93,32 @@ These come from the design spec (§19 and §20) and are followed throughout:
 - **Diagnostics as an aspect.** Registering a domain event or state also registers its logger
   (`diagnostics::aspects`), so call sites don't log by hand.
 
+## Ownership and dependency checks
+
+- In the core, `spatial` owns deterministic lattice sampling and `deep_time` owns calendar
+  conversion. Vegetation and settlements use the same spatial rules. Maritime owns shore
+  geometry and hulls. Settlement decides how many berths a settlement supports.
+- In the game, `application::placement` owns discontinuous moves and their counter.
+  `application::position` projects the active flight for consumers including the HUD and
+  resume saver. `application::snapshot` owns the sidecar format and restoration. The UI
+  owns screenshot capture, downloads, buttons and toasts.
+- Commands describe intent. Navigation requests a leave with `RegionLeaveRequested`.
+  The region system queues `RegionLeft` after removing the active region and job.
+  A failed generation carries its purpose and typed cause in `RegionGenerationFailed`.
+  Consumers can respond without parsing log messages.
+- `grid_load` checks bytes, hashes and timeouts. Climate and land use supply their shape
+  checks, cache capacities and fallback rules. Each frame they release pending handles
+  that no consumer polled. `work` shares slice timing, frame admission and cancellation
+  on drop. Each job chooses its own budget and points where work can stop.
+- `storage` shares native file replacement and browser storage access. Diagnostics choose
+  tab storage when locks are unavailable. Resume uses local storage across launches.
+  Storage, snapshot, manifest and globe failures keep typed causes until callers decide
+  how to recover or display them.
+
+Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
+checks core dependencies, direct module references and Bevy resource writers. Aliases,
+macros and writes through an exclusive world still need review.
+
 ## The world model
 
 The game has two levels:

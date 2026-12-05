@@ -14,7 +14,7 @@
 
 pub mod continent;
 pub mod kinds;
-pub mod lattice;
+pub use crate::spatial as lattice;
 pub mod mix;
 pub mod params;
 pub mod place;

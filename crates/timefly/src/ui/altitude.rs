@@ -7,25 +7,12 @@
 
 use std::time::Duration;
 
+pub use crate::application::position::{Altitude, FlyAltitude};
 use bevy::prelude::*;
 
 use super::{GUTTER_PX, HUD_READOUT_COLOR, TEXT_COLOR, hud_readout_node};
 
 const REFRESH: Duration = Duration::from_millis(500);
-
-/// The fly's altitude above sea level, in the active world's units.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum Altitude {
-    /// In a region (local metres above sea level).
-    Metres(f32),
-    /// On the globe.
-    Kilometres(f64),
-}
-
-/// The fly's altitude for the overlay, written by whichever world shows the fly; `None` when
-/// neither does.
-#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
-pub struct FlyAltitude(pub Option<Altitude>);
 
 #[derive(Component)]
 struct AltitudeText;

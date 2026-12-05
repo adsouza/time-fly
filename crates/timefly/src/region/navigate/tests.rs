@@ -866,7 +866,7 @@ fn reaching_the_globe_floor_commits_once() {
     // The dive starts once the fly reaches the floor.
     assert_eq!(step_nav(NavPhase::Globe, &i), (NavPhase::Globe, vec![]));
     i.globe_altitude_km = DIVE_ALTITUDE_KM;
-    // Not while a region is still up (the climb's `RegionLeft` not yet handled).
+    // Not while a region is still up (the climb's `RegionLeaveRequested` not yet handled).
     let up = NavInputs {
         region_state: RegionState::InRegion,
         ..i
@@ -1955,8 +1955,8 @@ struct Seen {
 fn record(
     mut seen: ResMut<Seen>,
     mut requests: MessageReader<RegionRequested>,
-    mut left: MessageReader<RegionLeft>,
-    mut cancelled: MessageReader<crate::region::RegionPreloadCancelled>,
+    mut left: MessageReader<RegionLeaveRequested>,
+    mut cancelled: MessageReader<crate::region::RegionPreloadCancelRequested>,
     mut swaps: MessageReader<crate::region::RegionSwapRequested>,
 ) {
     seen.requests.extend(requests.read().copied());
@@ -2030,7 +2030,7 @@ fn grid(center: RenderDir, snapshot: YearsBp, ground_m: f32) -> Arc<RegionGrid> 
 }
 
 /// A headless app with navigation and the globe data (the synthetic crust). With
-/// `region_plugin`, the real region plugin handles `RegionLeft`; without it, requests are only
+/// `region_plugin`, the real region plugin handles `RegionLeaveRequested`; without it, requests are only
 /// recorded.
 fn nav_app(region_plugin: bool) -> App {
     let mut app = App::new();
@@ -2041,10 +2041,10 @@ fn nav_app(region_plugin: bool) -> App {
         app.add_logged_state::<RegionState>()
             .add_domain_event::<RegionRequested>()
             .add_domain_event::<RegionEntered>()
-            .add_domain_event::<RegionLeft>()
+            .add_domain_event::<RegionLeaveRequested>()
             .add_domain_event::<RegionSnapshotChanged>()
             .add_domain_event::<RegionGenerated>()
-            .add_domain_event::<crate::region::RegionPreloadCancelled>()
+            .add_domain_event::<crate::region::RegionPreloadCancelRequested>()
             .add_domain_event::<crate::region::RegionSwapRequested>()
             .add_domain_event::<crate::region::RegionPreloadFailed>()
             .init_resource::<crate::region::PendingRegion>()
@@ -2202,7 +2202,7 @@ fn snapshot_change_to_missing_crust_climbs_out() {
     run_until(&mut app, 40, |a| phase(a) == NavPhase::Globe);
     assert_eq!(region_state(&app), RegionState::Globe);
     let seen = app.world().resource::<Seen>();
-    assert_eq!(seen.left, 1, "RegionLeft once");
+    assert_eq!(seen.left, 1, "RegionLeaveRequested once");
     assert!(
         seen.requests.is_empty(),
         "no region at 250 Ma: {:?}",
@@ -3025,7 +3025,7 @@ fn the_climb_swaps_worlds_under_the_cloud() {
     assert_eq!(
         app.world().resource::<Seen>().left,
         1,
-        "RegionLeft at the swap"
+        "RegionLeaveRequested at the swap"
     );
     // Over the fly's place at the dive altitude, heading as it did, the drag offset gone; the
     // globe camera exactly at its wanted pose, at the dive's default look.
@@ -3554,8 +3554,8 @@ fn placements_are_recorded_and_flight_moves_are_not() {
             )
             .expect("the action runs");
         let after = *app.world().resource::<FlyPlacements>();
-        let want = before.0 + u32::from(placed(&action));
-        assert_eq!(after.0, want, "{action:?}");
+        let want = before.count() + u32::from(placed(&action));
+        assert_eq!(after.count(), want, "{action:?}");
     }
 }
 

@@ -116,15 +116,10 @@ pub fn load_geometry(path: &Path) -> Option<WindowGeometry> {
 /// Writes the geometry atomically (a temporary file renamed over the old one), creating the
 /// folder if needed.
 pub fn save_geometry(path: &Path, geometry: &WindowGeometry) -> io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let tmp = path.with_extension("json.tmp");
-    std::fs::write(
-        &tmp,
-        serde_json::to_vec(geometry).map_err(io::Error::other)?,
-    )?;
-    std::fs::rename(&tmp, path)
+    crate::storage::replace(
+        path,
+        &serde_json::to_vec(geometry).map_err(io::Error::other)?,
+    )
 }
 
 /// Whether at least [`MIN_VISIBLE_PX`] of the window's top-left corner lies on one of the

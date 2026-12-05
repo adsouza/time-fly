@@ -44,6 +44,7 @@ use timefly_core::flight::globe::{
     GlobeFlight, GlobeInput, SPEED_PER_ALTITUDE, globe_fly_step, globe_speed_km_s,
 };
 
+use crate::application::position::{Altitude, FlyAltitude};
 use crate::creature::FlyPose;
 use crate::diagnostics::DiagnosticsContext;
 use crate::flight_input::{
@@ -59,7 +60,6 @@ use crate::globe::{
 use crate::region::RegionState;
 use crate::region::navigate::{NavPhase, Navigation};
 use crate::terrain::RegionViewSystems;
-use crate::ui::altitude::{Altitude, FlyAltitude};
 
 /// Trackpad pixels per scroll line.
 pub const PIXELS_PER_LINE: f32 = 24.0;

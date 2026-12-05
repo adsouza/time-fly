@@ -14,6 +14,7 @@ pub mod maritime;
 pub mod render_scale;
 pub mod settlement;
 pub mod sha256;
+pub mod spatial;
 pub mod surface;
 pub mod terrain;
 pub mod vegetation;

@@ -12,7 +12,7 @@ pub const BOULDER_CELL_M: f64 = 5.0;
 
 /// The seed every vegetation lattice hashes from; each class salts it with its cell size
 /// ([`lattice_salt`](super::lattice::lattice_salt)).
-pub const VEGETATION_SEED: u32 = 0x7E6E_7A71;
+pub const VEGETATION_SEED: u32 = crate::spatial::LATTICE_SEED;
 
 /// Palms grow only at ages below this (Ma).
 pub const PALM_MAX_MA: f64 = 80.0;

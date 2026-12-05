@@ -6,10 +6,14 @@
 //! Inputs are owned (`Arc`s and a [`TileSet`] of `Arc`s), so a run can leave the main thread;
 //! the field, the prep and the generator borrow from them inside one future or task.
 
+#[cfg(test)]
+use crate::work::YieldOnce;
+use crate::work::{SharedBudget, Slice};
 use std::future::Future;
 use std::ops::Range;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 use std::time::Duration;
@@ -431,101 +435,6 @@ pub(super) fn generate_until_cancelled(
         "region generated in parallel"
     );
     Ok((grid, times))
-}
-
-/// A future that is pending once: it hands control back to whoever polls the run.
-pub(crate) struct YieldOnce(pub(crate) bool);
-
-impl Future for YieldOnce {
-    type Output = ();
-
-    fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<()> {
-        if self.0 {
-            Poll::Ready(())
-        } else {
-            self.0 = true;
-            Poll::Pending
-        }
-    }
-}
-
-/// A slice budget the run reads at every check and its owner may change between slices
-/// ([`BudgetedRun::set_budget`]), in nanoseconds.
-#[derive(Clone, Debug)]
-pub(crate) struct SharedBudget(Arc<AtomicU64>);
-
-impl SharedBudget {
-    pub(crate) fn new(budget: Duration) -> SharedBudget {
-        let b = SharedBudget(Arc::new(AtomicU64::new(0)));
-        b.set(budget);
-        b
-    }
-
-    pub(crate) fn set(&self, budget: Duration) {
-        let nanos = u64::try_from(budget.as_nanos()).unwrap_or(u64::MAX);
-        self.0.store(nanos, Ordering::Relaxed);
-    }
-
-    pub(crate) fn get(&self) -> Duration {
-        Duration::from_nanos(self.0.load(Ordering::Relaxed))
-    }
-}
-
-/// The time spent in the current slice, and the slices so far.
-pub(crate) struct Slice<N = fn() -> Instant> {
-    now: N,
-    budget: SharedBudget,
-    started: Instant,
-    pub(crate) count: u32,
-    pub(crate) longest: Duration,
-    /// The time of every slice so far, the current one up to its last [`Slice::record`].
-    pub(crate) total: Duration,
-    /// The time of the finished slices.
-    done: Duration,
-}
-
-impl Slice {
-    pub(crate) fn new(budget: SharedBudget) -> Slice {
-        Slice::with_clock(budget, Instant::now)
-    }
-}
-
-impl<N: Fn() -> Instant> Slice<N> {
-    pub(crate) fn with_clock(budget: SharedBudget, now: N) -> Self {
-        let started = now();
-        Slice {
-            budget,
-            now,
-            started,
-            count: 1,
-            longest: Duration::ZERO,
-            total: Duration::ZERO,
-            done: Duration::ZERO,
-        }
-    }
-
-    pub(crate) fn now(&self) -> Instant {
-        (self.now)()
-    }
-
-    /// Counts the time spent so far in this slice towards the longest slice and the total.
-    pub(crate) fn record(&mut self) -> Duration {
-        let spent = self.now() - self.started;
-        self.longest = self.longest.max(spent);
-        self.total = self.done + spent;
-        spent
-    }
-
-    /// Yields when the slice's budget is spent and starts the next slice on resuming.
-    pub(crate) async fn yield_if_spent(&mut self) {
-        let spent = self.record();
-        if spent >= self.budget.get() {
-            self.done += spent;
-            YieldOnce(false).await;
-            self.started = self.now();
-            self.count += 1;
-        }
-    }
 }
 
 /// `earlier` is main-thread work for this region done before the run (the tile probe), which
