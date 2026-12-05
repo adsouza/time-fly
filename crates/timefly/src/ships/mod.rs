@@ -53,7 +53,7 @@ use timefly_core::maritime::drawn::{
 use timefly_core::maritime::lanes::{
     SHOAL_MARGIN_M, lake_path, lake_route, lane_paths, lane_route, standing_depth_at,
 };
-use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
+use timefly_core::maritime::motion::{slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
 use timefly_core::maritime::{Vessel, Water, shipped_vessels, traffic_factor};
 use timefly_core::terrain::{blended_water, curvature_drop_m};
@@ -410,22 +410,29 @@ fn inside(p: DVec2) -> bool {
     p.x.abs().max(p.y.abs()) < REGION_SIZE_M / 2.0 - EDGE_MARGIN_M
 }
 
-/// `route` in `grid`'s region-local metres, from its first point inside the region on (points
-/// the frame cannot place end it). `None` when fewer than two points remain.
-pub fn route_in_region(grid: &RegionGrid, route: &Route) -> Option<Vec<DVec2>> {
+/// Separate nearby runs so an excursion outside the region never becomes
+/// a straight shortcut across it. Keep a margin for tracing and offshore offsets.
+/// Both the river lattice and the 5 km lane samples are finer than this margin.
+pub fn route_in_region(grid: &RegionGrid, route: &Route) -> Vec<Vec<DVec2>> {
     let basis = grid.spec.frame().basis();
-    let local: Vec<Option<DVec2>> = route
-        .points()
-        .iter()
-        .map(|p| {
-            basis
-                .dir_to_local(timefly_core::geo::RenderDir(*p))
-                .map(|(x, z)| DVec2::new(x, z))
-        })
-        .collect();
-    let first = local.iter().position(|p| p.is_some_and(inside))?;
-    let pts: Vec<DVec2> = local[first..].iter().map_while(|p| *p).collect();
-    (pts.len() >= 2).then_some(pts)
+    let bound = REGION_SIZE_M / 2.0 - EDGE_MARGIN_M + timefly_core::maritime::drawn::MAX_DRIFT_M;
+    let mut runs = Vec::new();
+    let mut run = Vec::new();
+    for p in route.points() {
+        if let Some((x, z)) = basis.dir_to_local(RenderDir(*p))
+            && x.abs().max(z.abs()) <= bound
+        {
+            run.push(DVec2::new(x, z));
+        } else if run.len() >= 2 {
+            runs.push(std::mem::take(&mut run));
+        } else {
+            run.clear();
+        }
+    }
+    if run.len() >= 2 {
+        runs.push(run);
+    }
+    runs
 }
 
 /// The traced paths of the valid `routes` of vessels in their era at `grid`'s age that enter
@@ -450,18 +457,26 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
                     // stretches of its course over the drawn sea or a lake, as a lane's: an
                     // estuary (the Thames below London). A channel too narrow for the hull
                     // anywhere draws none.
-                    let local = route_in_region(grid, route)?;
-                    let mut paths =
-                        trace_all(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m);
+                    let runs = route_in_region(grid, route);
+                    let mut paths: Vec<_> = runs
+                        .iter()
+                        .flat_map(|local| {
+                            trace_all(|p| drawn_water_at(grid, p), local, inside, v.hull.beam_m)
+                        })
+                        .collect();
                     if !paths.is_empty() {
-                        paths.extend(lane_paths(depth, &local, inside, need_m));
+                        paths.extend(
+                            runs.iter()
+                                .flat_map(|local| lane_paths(depth, local, inside, need_m)),
+                        );
                     }
                     paths
                 }
                 // Every deep stretch, so a port beside a short one still sees the lane.
-                Water::Coast { .. } | Water::SeaLane { .. } => {
-                    lane_paths(depth, &route_in_region(grid, route)?, inside, need_m)
-                }
+                Water::Coast { .. } | Water::SeaLane { .. } => route_in_region(grid, route)
+                    .iter()
+                    .flat_map(|local| lane_paths(depth, local, inside, need_m))
+                    .collect(),
                 Water::Lake { .. } => {
                     let (x, z) = grid
                         .spec
@@ -568,7 +583,7 @@ fn stream_ships(
                 route: r,
                 slot,
                 seed: slot_seed(&v.id, slot),
-                phase_m: phase_m(&v.id, slot, shown.path.length_m()),
+                phase_m: v.starting_phase_m(slot, count, shown.path.length_m()),
                 wake,
             });
             ships.entities.push(root);

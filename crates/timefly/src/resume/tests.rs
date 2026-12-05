@@ -305,6 +305,25 @@ mod apps {
     }
 
     #[test]
+    fn exit_retries_a_failed_save_without_moving() {
+        let path = temp_file();
+        std::fs::create_dir_all(&path).unwrap(); // A directory blocks the rename.
+        let mut app = globe_app(Some(ResumeStore::File(path.clone())));
+        app.insert_resource(GlobeRenderStatus::Interactive { first_frame: 1 })
+            .insert_resource(GlobeTime::at(YearsBp(250.0e6)));
+        app.world_mut().resource_mut::<GlobeFlightState>().0 = globe_flight();
+        app.update();
+        assert!(app.world().resource::<ResumeSaver>().warned);
+        std::fs::remove_dir(&path).unwrap();
+        app.update();
+        assert!(!path.exists(), "retry respects the save interval");
+        app.world_mut().write_message(AppExit::Success);
+        app.update();
+        assert_eq!(saved(&path).unwrap().globe.altitude_km, 3_000.0);
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+
+    #[test]
     fn the_flight_saves_as_it_moves_and_resumes_where_it_was() {
         let path = temp_file();
         let store = ResumeStore::File(path.clone());

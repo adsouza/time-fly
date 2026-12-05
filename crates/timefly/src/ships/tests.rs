@@ -492,3 +492,17 @@ fn vessels_sail_in_their_eras() {
     assert!(!sails(by_id("aegean-galley"), bce_age(2975.0)));
     assert!(!sails(by_id("harappan-river-boat"), bce_age(1340.0)));
 }
+
+#[test]
+fn distant_route_points_are_dropped_without_joining_separate_visits() {
+    let grid = river_grid(bce_age(2260.0));
+    let basis = grid.spec.frame().basis();
+    let points = (0..=300)
+        .chain((0..300).rev())
+        .map(|k| basis.local_to_dir(f64::from(k) * 10_000.0, 0.0).0)
+        .collect();
+    let runs = route_in_region(&grid, &Route::new(points, false));
+    assert_eq!(runs.len(), 2);
+    assert_eq!(runs[0].len(), 18);
+    assert!(runs[0].iter().eq(runs[1].iter().rev()));
+}

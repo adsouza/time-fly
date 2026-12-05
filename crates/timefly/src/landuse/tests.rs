@@ -295,3 +295,61 @@ fn the_cache_drops_the_least_recent_steps() {
     ));
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn abandoned_interpolation_releases_both_handles() {
+    let mut app = app_with(LandUseManifest::parse(&manifest_json(|_| {})).unwrap());
+    app.add_systems(Last, release_abandoned_steps);
+    let world = app.world_mut();
+    let server = world.resource::<AssetServer>().clone();
+    world.resource_scope(|world, mut landuse: Mut<LandUse>| {
+        let mut grids = world.resource_mut::<Assets<CpuGrid>>();
+        assert!(matches!(
+            landuse.fetch(YearsBp(3525.0), &server, &mut grids, 0.0),
+            LandUseFetch::Pending
+        ));
+    });
+    app.update();
+    assert_eq!(app.world().resource::<LandUse>().loading.len(), 2);
+    app.update();
+    assert!(app.world().resource::<LandUse>().loading.is_empty());
+    assert!(matches!(
+        fetch_until_settled(&mut app, YOUNGER),
+        LandUseFetch::Ready(_)
+    ));
+}
+
+#[test]
+fn a_completed_bracket_is_accounted_for_when_its_partner_fails() {
+    let mut app = app_with(LandUseManifest::parse(&manifest_json(|_| {})).unwrap());
+    let server = app.world().resource::<AssetServer>().clone();
+    let handle = app
+        .world_mut()
+        .resource_scope(|world, mut landuse: Mut<LandUse>| {
+            let mut grids = world.resource_mut::<Assets<CpuGrid>>();
+            assert!(matches!(
+                landuse.fetch(YOUNGER, &server, &mut grids, 0.0),
+                LandUseFetch::Pending
+            ));
+            landuse
+                .failures
+                .entry("landuse/l2000BC.tfgrid".into())
+                .or_default()
+                .record(false, 0.0);
+            landuse.loading[0].handle.clone()
+        });
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    while !server.is_loaded(&handle) {
+        assert!(std::time::Instant::now() < deadline);
+        app.update();
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(matches!(
+        fetch_until_settled(&mut app, YearsBp(3525.0)),
+        LandUseFetch::Unavailable
+    ));
+    let landuse = app.world().resource::<LandUse>();
+    assert!(landuse.steps.loaded(YOUNGER));
+    assert_eq!(landuse.recent, [YOUNGER]);
+    assert!(landuse.loading.is_empty());
+}
