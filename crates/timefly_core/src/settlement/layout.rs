@@ -130,6 +130,18 @@ pub struct Layout {
     pub buildings: Vec<Building>,
     pub paths: Vec<Path>,
     pub fields: Vec<FieldPatch>,
+    /// Where its boats moor, for a village or town at water ([`super::sites::add_landing`]).
+    pub landing: Option<Landing>,
+}
+
+/// A settlement's landing (site-local): the shore point where water a boat can lie in begins,
+/// the unit direction out over the water, and whether that water stands (the sea or a lake) or
+/// flows (a river).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Landing {
+    pub at: [f64; 2],
+    pub out: [f64; 2],
+    pub standing: bool,
 }
 
 /// The layout's seed streams.

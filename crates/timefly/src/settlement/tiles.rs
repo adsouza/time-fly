@@ -41,7 +41,8 @@ use timefly_core::settlement::city;
 use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND, FORM_SPHERE};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
-    SiteScan, SiteTile, Style, WaterFit, climate_at, first_farming, layout, shipped_sites,
+    SiteScan, SiteTile, Style, WaterFit, add_landing, climate_at, first_farming, layout,
+    shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
@@ -391,7 +392,8 @@ impl TileJob {
             Stage::Fit(site, mut fit) => {
                 match with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP)) {
                     Some(fitted) => {
-                        if let Some(l) = fitted {
+                        if let Some(mut l) = fitted {
+                            with_inputs(source, |inputs| add_landing(inputs, &site, &mut l));
                             self.sites.push((site, l));
                         }
                         Stage::Layout

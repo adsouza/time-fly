@@ -684,6 +684,7 @@ pub fn city(site: &Site, n: usize) -> Layout {
         buildings,
         paths,
         fields,
+        landing: None,
     }
 }
 

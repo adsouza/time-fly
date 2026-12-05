@@ -25,7 +25,7 @@ pub const TOWN_BERTHS: u32 = 6;
 /// The shore search's rays, its step (m) and its reach (m) past the layout's radius.
 pub const SHORE_RAYS: usize = 32;
 pub const SHORE_STEP_M: f64 = 20.0;
-pub const SHORE_REACH_M: f64 = 600.0;
+pub const SHORE_REACH_M: f64 = 2_000.0;
 /// A shore point's river channel must be this wide either side (m), its standing water this deep
 /// (m).
 pub const MIN_RIVER_HALF_M: f64 = 4.0;
@@ -174,7 +174,7 @@ mod tests {
         // The first 20 m step at least 1.5 m deep: 340 m out.
         assert!((s.at_m.x - 340.0).abs() < 1e-6, "{:?}", s.at_m);
         // Too far from the water.
-        assert_eq!(shore(&sea, DVec2::new(-1_000.0, 0.0), 100.0), None);
+        assert_eq!(shore(&sea, DVec2::new(-3_000.0, 0.0), 100.0), None);
     }
 
     #[test]

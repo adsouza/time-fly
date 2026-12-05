@@ -1,6 +1,6 @@
 //! Where sites stand (D7): documented sites first, then the lattice's candidates.
 
-use bevy_math::DVec3;
+use bevy_math::{DVec2, DVec3};
 
 use super::coverage::family_at;
 use super::layout::{Building, Layout, Path, layout};
@@ -824,8 +824,115 @@ impl WaterFit {
             buildings: std::mem::take(&mut self.kept),
             paths: std::mem::take(&mut self.kept_paths),
             fields: std::mem::take(&mut self.kept_fields),
+            landing: None,
         }))
     }
+}
+
+/// A landing's path is this wide (m); its apron along the shore this wide and long (m), set this
+/// far back from the water's edge (m).
+pub const LANDING_PATH_M: f64 = 2.5;
+pub const LANDING_APRON_M: [f64; 2] = [8.0, 30.0];
+pub const LANDING_SETBACK_M: f64 = 6.0;
+/// A landing path is probed for water this often (m).
+const LANDING_PROBE_M: f64 = 10.0;
+
+/// Gives a village or town at water its landing (M5 plan Task 20; owner, 2026-12-05: "stretch
+/// the reach to 2 km and draw a path down to a landing"): the shore its boats moor at
+/// ([`harbours::shore`], out to [`harbours::SHORE_REACH_M`] past its layout), a path from its
+/// own paths' point nearest the shore (else its centre) down to it, and an apron along the shore
+/// there, so the plants keep off both. A camp or hamlet, or a site with no shore that near, gets
+/// none. The path ends just short of the water's edge, back from where a boat can lie towards
+/// the centre, and keeps to dry ground; where the straight way from the
+/// nearest path point crosses water, it runs from the centre, along the ray the shore was found
+/// on, instead.
+///
+/// [`harbours::shore`]: crate::maritime::harbours::shore
+/// [`harbours::SHORE_REACH_M`]: crate::maritime::harbours::SHORE_REACH_M
+pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
+    use crate::maritime::drawn::{DrawnWater, drawn_water_at};
+    use crate::maritime::harbours::{berths_for, shore};
+    if berths_for(site.tier) == 0 {
+        return;
+    }
+    let grid = inputs.grid;
+    let region = grid.spec.frame().basis();
+    let local = RegionFrame {
+        center: site.centre,
+    }
+    .basis();
+    let Some((cx, cz)) = region.dir_to_local(site.centre) else {
+        return;
+    };
+    let water = |p: DVec2| {
+        let w = drawn_water_at(grid, p);
+        let depth = match w {
+            DrawnWater::Standing => {
+                f64::from(crate::terrain::blended_water(grid, p.x, p.y).thickness_m)
+            }
+            _ => 0.0,
+        };
+        (w, depth)
+    };
+    let centre = DVec2::new(cx, cz);
+    let Some(found) = shore(&water, centre, layout_radius_m(layout)) else {
+        return;
+    };
+    // Region-local to site-local and back.
+    let to_local = |p: DVec2| {
+        local
+            .dir_to_local(region.local_to_dir(p.x, p.y))
+            .map(|(x, z)| DVec2::new(x, z))
+    };
+    let to_region = |p: DVec2| {
+        region
+            .dir_to_local(local.local_to_dir(p.x, p.y))
+            .map(|(x, z)| DVec2::new(x, z))
+    };
+    let (Some(at), Some(ahead)) = (
+        to_local(found.at_m),
+        to_local(found.at_m + found.out * 10.0),
+    ) else {
+        return;
+    };
+    let out = (ahead - at).normalize_or(found.out);
+    let is_dry = |p: DVec2| to_region(p).is_some_and(|p| matches!(water(p).0, DrawnWater::Dry));
+    // The water's edge: back from the mooring point towards the centre to the first dry ground.
+    let back = (at.length() / LANDING_PROBE_M).ceil() as usize;
+    let Some(edge) = (0..=back)
+        .map(|k| at - out * (k as f64 * LANDING_PROBE_M))
+        .find(|&p| is_dry(p))
+    else {
+        return;
+    };
+    let foot = edge - out * LANDING_SETBACK_M;
+    let dry_to_foot = |from: DVec2| {
+        let n = (from.distance(foot) / LANDING_PROBE_M).ceil().max(1.0) as usize;
+        (0..=n).all(|k| is_dry(from.lerp(foot, k as f64 / n as f64)))
+    };
+    let nearest = layout
+        .paths
+        .iter()
+        .flat_map(|p| p.points.iter())
+        .map(|&[x, z]| DVec2::new(x, z))
+        .min_by(|a, b| a.distance(foot).total_cmp(&b.distance(foot)));
+    let start = nearest.filter(|&p| dry_to_foot(p)).unwrap_or(DVec2::ZERO);
+    if start.distance(foot) > 1.0 {
+        layout.paths.push(Path {
+            points: vec![start.to_array(), foot.to_array()],
+            width_m: LANDING_PATH_M,
+        });
+    }
+    let along = out.perp() * (LANDING_APRON_M[1] / 2.0);
+    layout.paths.push(Path {
+        points: vec![(foot - along).to_array(), (foot + along).to_array()],
+        width_m: LANDING_APRON_M[0],
+    });
+    layout.landing = Some(super::layout::Landing {
+        at: at.to_array(),
+        out: out.to_array(),
+        standing: found.standing,
+    });
 }
 
 /// The documented sites occupied at the age, in the region's inner field, that no eligible

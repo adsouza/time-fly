@@ -1,10 +1,14 @@
-//! Moored boats (M5 plan Task 20): each shown settlement at water moors the boats its tier
-//! holds ([`berths_for`]) along its shore ([`shore`], [`berths`]).
+//! Moored boats (M5 plan Task 20): each shown settlement with a landing (its layout's, from
+//! [`add_landing`](timefly_core::settlement::add_landing)) moors the boats its tier holds
+//! ([`berths_for`]) along the shore there ([`berths`]).
 //!
 //! - **Which boats.** A harbour moors the vessel of the nearest route drawn in the region on its
 //!   kind of water (a river bank a river route's vessel; a sea or lake shore a coast's, a sea
-//!   lane's or a lake's), within [`MOOR_REACH_M`] of its shore: the craft the vessel table puts on
-//!   that water at that date. A harbour with no such route near moors nothing.
+//!   lane's or a lake's), within [`MOOR_REACH_M`] of its landing: the craft the vessel table puts
+//!   on that water at that date. A river bank with no river route near, within [`MOUTH_REACH_M`]
+//!   of a coast's or sea lane's, moors the sea craft: a river mouth or estuary (owner,
+//!   2026-12-05: "let sea vessels moor in river mouths"), where a berth still has to fit the
+//!   hull. A harbour with no such route near moors nothing.
 //! - **Streaming.** Harbours follow the shown settlement tiles: a tile's boats are moored when the
 //!   tile shows and cast off when it goes, and all of them when the boats' region grid changes or
 //!   the tiles are not yet placed from it.
@@ -17,11 +21,12 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::maritime::drawn::{DrawnWater, drawn_water_at};
-use timefly_core::maritime::harbours::{Berth, berths, berths_for, shore};
+use timefly_core::maritime::harbours::{Berth, Shore, berths, berths_for};
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::{Water, shipped_vessels};
-use timefly_core::settlement::sites::layout_radius_m;
+use timefly_core::settlement::{Landing, Site};
 use timefly_core::terrain::blended_water;
+use timefly_core::worldgen::frame::{FrameBasis, RegionFrame};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::{BoatPose, ShipAssets, Ships, ShownRoute, dropped, inside, spawn_hull};
@@ -32,6 +37,9 @@ use crate::terrain::view::RegionCamera;
 
 /// A harbour moors the vessel of a route drawn within this far (m) of its shore.
 pub const MOOR_REACH_M: f64 = 25_000.0;
+/// A river bank moors a coast's or sea lane's craft drawn within this far (m), with no river
+/// craft near.
+pub const MOUTH_REACH_M: f64 = 15_000.0;
 /// A moored boat's motion, as a share of a sailing boat's.
 pub const MOORED_MOTION: f64 = 0.5;
 
@@ -76,20 +84,34 @@ fn water_at(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
 /// The route of `shown` whose vessel a harbour on `standing` water at `at` moors (module docs).
 pub fn harbour_vessel(shown: &[ShownRoute], at: DVec2, standing: bool) -> Option<usize> {
     let vessels = shipped_vessels();
-    shown
-        .iter()
-        .filter(|r| standing != matches!(vessels[r.vessel].water, Water::River { .. }))
-        .filter_map(|r| {
-            let d = r
-                .path
-                .points()
-                .iter()
-                .map(|p| p.distance(at))
-                .fold(f64::INFINITY, f64::min);
-            (d <= MOOR_REACH_M).then_some((r.vessel, d))
-        })
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(v, _)| v)
+    let nearest = |river: bool, reach: f64| {
+        shown
+            .iter()
+            .filter(|r| river == matches!(vessels[r.vessel].water, Water::River { .. }))
+            .filter_map(|r| {
+                let d = r
+                    .path
+                    .points()
+                    .windows(2)
+                    .map(|w| segment_distance(w[0], w[1], at))
+                    .fold(f64::INFINITY, f64::min);
+                (d <= reach).then_some((r.vessel, d))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(v, _)| v)
+    };
+    if standing {
+        nearest(false, MOOR_REACH_M)
+    } else {
+        nearest(true, MOOR_REACH_M).or_else(|| nearest(false, MOUTH_REACH_M))
+    }
+}
+
+/// How far `p` lies from the segment `a`–`b`.
+fn segment_distance(a: DVec2, b: DVec2, p: DVec2) -> f64 {
+    let ab = b - a;
+    let t = ((p - a).dot(ab) / ab.length_squared().max(f64::EPSILON)).clamp(0.0, 1.0);
+    p.distance(a + ab * t)
 }
 
 /// Moors and casts off boats as the shown settlement tiles change (module docs).
@@ -146,7 +168,10 @@ pub fn moor_boats(
             }
             sized += 1;
             let water = |p: DVec2| water_at(&grid, p);
-            let Some(shore) = shore(&water, DVec2::new(x, z), layout_radius_m(layout)) else {
+            let Some(shore) = layout
+                .landing
+                .and_then(|l| landing_shore(&site_basis(site), &basis, &l))
+            else {
                 no_shore += 1;
                 continue;
             };
@@ -180,6 +205,33 @@ pub fn moor_boats(
         }
         harbours.by_tile.insert(*key, boats);
     }
+}
+
+/// The frame of a site's layout.
+fn site_basis(site: &Site) -> FrameBasis {
+    RegionFrame {
+        center: site.centre,
+    }
+    .basis()
+}
+
+/// A layout's landing (site-local, `local`) as a region-local shore (`region`).
+fn landing_shore(local: &FrameBasis, region: &FrameBasis, l: &Landing) -> Option<Shore> {
+    let to_region = |p: DVec2| {
+        region
+            .dir_to_local(local.local_to_dir(p.x, p.y))
+            .map(|(x, z)| DVec2::new(x, z))
+    };
+    let at = DVec2::from_array(l.at);
+    let (a, b) = (
+        to_region(at)?,
+        to_region(at + DVec2::from_array(l.out) * 10.0)?,
+    );
+    Some(Shore {
+        at_m: a,
+        out: (b - a).normalize_or(DVec2::from_array(l.out)),
+        standing: l.standing,
+    })
 }
 
 /// Where a moored boat floats in `grid` at `elapsed_s` (module docs).
@@ -263,5 +315,19 @@ mod tests {
         let far = DVec2::new(0.0, -40_000.0);
         assert_eq!(harbour_vessel(&shown, far, false), None);
         assert_eq!(harbour_vessel(&shown, far, true), None);
+        // A river mouth: a bank with no river craft near moors the sea lane's within reach.
+        let lanes = [
+            route("nile-reed-skiff", -60_000.0),
+            route("aegean-galley", 20_000.0),
+        ];
+        let mouth = DVec2::new(0.0, 8_000.0);
+        assert_eq!(
+            harbour_vessel(&lanes, mouth, false),
+            Some(index("aegean-galley"))
+        );
+        assert_eq!(
+            harbour_vessel(&lanes, DVec2::new(0.0, -10_000.0), false),
+            None
+        );
     }
 }
