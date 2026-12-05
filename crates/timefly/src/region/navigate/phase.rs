@@ -14,7 +14,7 @@
 //!   horizontal flight is damped to a drift ([`NavPhase::damps_dive_drift`]).
 //! - **The climb** (§7.2). Climbing to the cloud base ([`CLIMB_OUT_M`], ruling P3) or pressing
 //!   `Backspace` gathers the cloud over [`CLOUD_GATHER_S`] ([`NavPhase::Climbing`]). After a
-//!   frame at exactly full density the views swap: `RegionLeft`, and the fly over the globe at the dive altitude
+//!   frame at exactly full density the views swap: `RegionLeaveRequested`, and the fly over the globe at the dive altitude
 //!   above its place in the region, its heading carried ([`NavAction::PlaceOnGlobe`]). Then
 //!   [`NavPhase::Emerging`] climbs it to the cloud top over [`EMERGE_S`].
 //! - **Snapshot changes** inside a region keep M2's rules behind a [`Fade`] through the cloud; a
@@ -681,9 +681,9 @@ pub enum NavAction {
     /// Set the globe time (the snap to a snapshot as the dive commits).
     SnapTime(YearsBp),
     Request(RegionRequested),
-    /// Write `RegionLeft` at the swap back to the globe.
+    /// Write `RegionLeaveRequested` at the swap back to the globe.
     Leave,
-    /// Drop the dive's request (`RegionLeft` cancels the generation or removes the region).
+    /// Drop the dive's request (`RegionLeaveRequested` cancels the generation or removes the region).
     CancelRequest,
     /// Put the fly camera at the region's start pose (a region entered without a dive: the
     /// launch argument, the bench).
@@ -716,7 +716,7 @@ pub enum NavAction {
     /// Request the neighbour centred here, at the region's snapshot (a newer request replaces
     /// an older one).
     Preload(RenderDir),
-    /// Drop the neighbour (`RegionPreloadCancelled`): its job, or a ready one.
+    /// Drop the neighbour (`RegionPreloadCancelRequested`): its job, or a ready one.
     CancelPreload,
     /// Put the region's fly at `height_m` above sea level: the lift.
     LiftTo {

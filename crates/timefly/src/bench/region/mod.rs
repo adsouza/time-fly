@@ -5,7 +5,7 @@
 //! [`BENCH_REGIONS`] in turn, as the launch argument does: it sets the globe's time to the
 //! region's age and sends [`RegionRequested`]. Navigation fades in; once the player is flying
 //! and a settle has passed at the start pose, the bench drives [`FlyState`] along the region's
-//! scripted path ([`BenchPath`], [`SCRIPT_SECS`] of flight), then writes [`RegionLeft`] and
+//! scripted path ([`BenchPath`], [`SCRIPT_SECS`] of flight), then writes [`RegionLeaveRequested`] and
 //! waits on the globe. A region marked `pan_from_previous` is reached by an 8 s globe pan
 //! from the one before ([`pan_globe`]). It then re-enters [`CYCLE_REGION`] [`MEMORY_CYCLES`]
 //! times, sampling memory on the globe after each leave.
@@ -64,6 +64,7 @@ use super::{
     header_lines_titled, memory, mib, missed_frames, on_failure_line, pacing, pass_lines, passes,
     stall_count, stopped_early_lines,
 };
+use crate::application::placement::FlyPlacer;
 use crate::args::RegionArg;
 use crate::data::GlobeData;
 use crate::diagnostics::SessionInfo;
@@ -77,13 +78,13 @@ use crate::plants::{PlantMaterial, PlantSettings, PlantTier, PlantTiles, PlantsC
 use crate::region::launch::launch_request;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{
-    ActiveRegion, RegionGenerated, RegionLeft, RegionRequested, RegionState, RegionSystems,
+    ActiveRegion, RegionGenerated, RegionLeaveRequested, RegionRequested, RegionState,
+    RegionSystems,
 };
 use crate::scatter::{ScatterMaterial, ScatterPoolStats};
 use crate::terrain::view::RegionCamera;
 use crate::terrain::{NoiseQuality, NoiseTally, RenderScale, ScaleTally, TerrainOptions};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, TimeChanged};
-use crate::ui::measured_speed::FlyPlacer;
 pub use path::{BenchPath, Coast, LowPath, PathKind, SCRIPT_SECS, Segment};
 use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
 use timefly_core::flight::globe::GlobeFlight;
@@ -745,7 +746,7 @@ enum Stage {
         since: f64,
         from: (f64, f64),
     },
-    /// [`RegionLeft`] was written; waiting for the globe. `cycle` is the cycle that left.
+    /// [`RegionLeaveRequested`] was written; waiting for the globe. `cycle` is the cycle that left.
     Leaving {
         next: Next,
         cycle: Option<u32>,
@@ -1043,7 +1044,7 @@ struct Controls<'w> {
     /// Both flies, when the app has them; the pan's lift and the poise are placements.
     placer: Option<FlyPlacer<'w>>,
     requests: MessageWriter<'w, RegionRequested>,
-    leave: MessageWriter<'w, RegionLeft>,
+    leave: MessageWriter<'w, RegionLeaveRequested>,
     exit: MessageWriter<'w, AppExit>,
 }
 
@@ -1223,7 +1224,7 @@ fn drive_region_bench(
                 let block = region_block(bench, region, &game, &display);
                 emit(&block);
                 bench.reports.push(block);
-                controls.leave.write(RegionLeft);
+                controls.leave.write(RegionLeaveRequested);
                 after_stop(bench, region, now, &game, &display, &mut controls);
             } else {
                 let dt = game.real.delta_secs();
@@ -1343,7 +1344,7 @@ fn drive_region_bench(
                 if let Some(record) = bench.cycles.get_mut(cycle as usize) {
                     record.in_region = cycle_memory();
                 }
-                controls.leave.write(RegionLeft);
+                controls.leave.write(RegionLeaveRequested);
                 let next = if cycle + 1 < bench.config.cycles {
                     Next::Cycle(cycle + 1)
                 } else {
@@ -1511,7 +1512,7 @@ fn fail_region(
     emit(&block);
     bench.reports.push(block);
     if game.state() != RegionState::Globe {
-        controls.leave.write(RegionLeft);
+        controls.leave.write(RegionLeaveRequested);
     }
     after_stop(bench, region, now, game, display, controls);
 }
@@ -2287,9 +2288,9 @@ fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::application::placement::FlyPlacements;
     use crate::fly_camera::FlyState;
     use crate::globe_flight::GlobeFlightState;
-    use crate::ui::measured_speed::FlyPlacements;
 
     /// The report says which inputs the region was generated from, so a bench run shows a
     /// degraded region (the review of #37: the fields reached only the tests).
@@ -2334,7 +2335,7 @@ mod tests {
         app.init_resource::<Time<Real>>()
             .add_message::<RegionGenerated>()
             .add_message::<RegionRequested>()
-            .add_message::<RegionLeft>()
+            .add_message::<RegionLeaveRequested>()
             .add_plugins(RegionBenchPlugin(RegionBenchConfig::new(60, false)));
         app.world_mut().resource_mut::<RegionBench>().stage = Stage::Settling {
             since: -SETTLE_SECS,
@@ -2370,7 +2371,7 @@ mod tests {
             .add_message::<HydroPassFinished>()
             .add_message::<GpuFrameMeasured>()
             .add_message::<RegionRequested>()
-            .add_message::<RegionLeft>()
+            .add_message::<RegionLeaveRequested>()
             .add_message::<PlantsChanged>()
             .add_message::<TimeChanged>()
             .init_resource::<GlobeTime>()
@@ -2417,7 +2418,7 @@ mod tests {
             .add_message::<HydroPassFinished>()
             .add_message::<GpuFrameMeasured>()
             .add_message::<RegionRequested>()
-            .add_message::<RegionLeft>()
+            .add_message::<RegionLeaveRequested>()
             .add_message::<PlantsChanged>()
             .add_message::<TimeChanged>()
             .init_resource::<GlobeTime>()
@@ -2427,7 +2428,7 @@ mod tests {
                 .resource_mut::<Time<Real>>()
                 .advance_by(Duration::from_millis(100));
             app.update();
-            app.world().resource::<FlyPlacements>().0
+            app.world().resource::<FlyPlacements>().count()
         };
         // The pan's first frame lifts the globe fly to the pan altitude: a placement, so the
         // HUD's meter skips that frame instead of reading the jump as a speed.

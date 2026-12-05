@@ -42,7 +42,7 @@ fn the_landuse_manifest_parses() {
 fn bad_landuse_manifests_are_errors() {
     let bad = |edit: fn(&mut serde_json::Value), says: &str| {
         let e = LandUseManifest::parse(&manifest_json(edit)).unwrap_err();
-        assert!(e.0.contains(says), "{e}");
+        assert!(e.to_string().contains(says), "{e}");
     };
     bad(|v| v["version"] = 2.into(), "version 2");
     bad(|v| v["cells_per_deg"] = 12.into(), "12 cells per degree");

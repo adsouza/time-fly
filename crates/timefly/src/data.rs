@@ -77,8 +77,20 @@ impl GlobeData {
 }
 
 /// Why the globe data failed to load, for the "data failed to load" message.
-#[derive(Resource, Clone, Debug)]
-pub struct GlobeLoadError(pub String);
+#[derive(Resource, Clone, Debug, thiserror::Error)]
+pub enum GlobeLoadError {
+    #[error("{}",describe_load_error(path,source).trim_end())]
+    Asset {
+        path: String,
+        source: Arc<AssetLoadError>,
+    },
+    #[error("a frame image failed to load")]
+    Image,
+    #[error("the manifest asset is missing after loading")]
+    MissingManifest,
+    #[error("{0}")]
+    Invalid(#[source] Arc<GlobeDataError>),
+}
 
 /// Everything that can go wrong loading the globe data.
 #[derive(thiserror::Error, Debug)]
@@ -644,7 +656,10 @@ fn poll_globe_load(
             }
             return;
         }
-        LoadProgress::ManifestFailed(e) => Err(describe_load_error(&path.0, &e)),
+        LoadProgress::ManifestFailed(source) => Err(GlobeLoadError::Asset {
+            path: path.0.clone(),
+            source,
+        }),
         LoadProgress::ImageFailed => Err(manifests
             .get(&load.manifest)
             .and_then(|manifest| {
@@ -654,17 +669,17 @@ fn poll_globe_load(
                     .find_map(|h| match server.get_load_state(h) {
                         Some(LoadState::Failed(e)) => {
                             let image_path = server.get_path(h).map(|p| p.to_string());
-                            Some(describe_load_error(
-                                image_path.as_deref().unwrap_or("?"),
-                                &e,
-                            ))
+                            Some(GlobeLoadError::Asset {
+                                path: image_path.unwrap_or_else(|| "?".into()),
+                                source: e,
+                            })
                         }
                         _ => None,
                     })
             })
-            .unwrap_or_else(|| "a frame image failed to load".to_string())),
+            .unwrap_or(GlobeLoadError::Image)),
         LoadProgress::Loaded => match manifests.get(&load.manifest) {
-            None => Err("the manifest asset is missing after loading".to_string()),
+            None => Err(GlobeLoadError::MissingManifest),
             Some(manifest) => {
                 let infos: Vec<Option<ImageInfo>> = manifest
                     .images
@@ -672,7 +687,7 @@ fn poll_globe_load(
                     .map(|h| images.get(h).map(ImageInfo::of))
                     .collect();
                 check_frame_images(&manifest.timeline, manifest.cube_size, &infos)
-                    .map_err(|e| e.to_string())
+                    .map_err(|e| GlobeLoadError::Invalid(Arc::new(e)))
             }
         },
     };
@@ -704,15 +719,13 @@ fn poll_globe_load(
             GlobeLoadState::Ready
         }
         Err(error) => {
-            // `BevyError` (loader errors) ends its message with a newline.
-            let error = error.trim_end().to_string();
             error!(
                 startup_stage = "globe data loading",
                 elapsed_ms = load.started_at.elapsed().as_millis(),
                 %error,
                 "globe data failed to load"
             );
-            commands.insert_resource(GlobeLoadError(error));
+            commands.insert_resource(error);
             GlobeLoadState::Failed
         }
     };

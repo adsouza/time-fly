@@ -23,11 +23,10 @@ use std::sync::Arc;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 
-use timefly_core::maritime::harbours::{
-    Berth, Shore, WaterAt, berths, berths_for, drawn_water_depth,
-};
+use timefly_core::maritime::harbours::{Berth, Shore, WaterAt, berths, drawn_water_depth};
 use timefly_core::maritime::motion::{slot_seed, sway};
 use timefly_core::maritime::{Water, shipped_vessels};
+use timefly_core::settlement::berths_for;
 use timefly_core::settlement::{Landing, Site};
 use timefly_core::terrain::blended_water;
 use timefly_core::worldgen::frame::{FrameBasis, RegionFrame};

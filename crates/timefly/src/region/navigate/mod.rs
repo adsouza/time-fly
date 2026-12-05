@@ -11,7 +11,7 @@
 //! - **Decide** with [`step_nav`].
 //! - **Apply** the [`NavAction`]s to [`FlyState`] and [`GlobeFlightState`] (the placements
 //!   reset the chase cameras' smoothing and the globe's drag offset, so neither drifts after a
-//!   swap), write `RegionRequested` and `RegionLeft`, and raise the cloud
+//!   swap), write `RegionRequested` and `RegionLeaveRequested`, and raise the cloud
 //!   ([`NavPhase::cloud_density`], from the state after the actions).
 //! - **The slider** waits during a transition ([`hold_slider`]): a change is queued in
 //!   [`Navigation::slider`] and the time put back, then applied once on return to flying or the
@@ -19,7 +19,7 @@
 //! - **The hop** ([`NavPhase::Hopping`]): the fly's velocity is measured from its motion between
 //!   frames (a jump faster than it can fly, [`PLACEMENT_MPS`], is a placement and counts as
 //!   none). The neighbour is requested with `RegionRequested { purpose: Neighbour }` and
-//!   dropped with `RegionPreloadCancelled`; the swap writes `RegionSwapRequested` and carries the
+//!   dropped with `RegionPreloadCancelRequested`; the swap writes `RegionSwapRequested` and carries the
 //!   fly in the same frame, and the region swap ([`RegionSwapSystems`]) runs right after
 //!   navigation, before the terrain scene and the fly camera, so that frame draws the new
 //!   region with the fly in it, under the opaque cloud.
@@ -59,10 +59,12 @@ use tracing::instrument;
 
 use super::frames::FrameCache;
 use super::{
-    ActiveRegion, LargeGenBudget, PendingRegion, RegionEntered, RegionGenerated, RegionLeft,
-    RegionPreloadCancelled, RegionPreloadFailed, RegionRequested, RegionSnapshotChanged,
-    RegionState, RegionSwapRequested, RegionSwapSystems, RegionSystems, RequestPurpose,
+    ActiveRegion, LargeGenBudget, PendingRegion, RegionEntered, RegionGenerated,
+    RegionLeaveRequested, RegionPreloadCancelRequested, RegionPreloadFailed, RegionRequested,
+    RegionSnapshotChanged, RegionState, RegionSwapRequested, RegionSwapSystems, RegionSystems,
+    RequestPurpose,
 };
+use crate::application::placement::{FlyPlacements, FlyPlacer};
 use crate::clock::LoadClock;
 use crate::cloud::{CloudDensity, add_cloud_density};
 use crate::data::GlobeData;
@@ -78,7 +80,6 @@ use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use crate::ui::TEXT_COLOR;
 use crate::ui::fonts::FontRole;
-use crate::ui::measured_speed::{FlyPlacements, FlyPlacer};
 use timefly_core::flight::obstacles::clear_height_m;
 
 mod phase;
@@ -617,8 +618,8 @@ struct Flies<'w> {
 #[derive(SystemParam)]
 struct NavWriters<'w> {
     requests: MessageWriter<'w, RegionRequested>,
-    left: MessageWriter<'w, RegionLeft>,
-    cancels: MessageWriter<'w, RegionPreloadCancelled>,
+    left: MessageWriter<'w, RegionLeaveRequested>,
+    cancels: MessageWriter<'w, RegionPreloadCancelRequested>,
     swaps: MessageWriter<'w, RegionSwapRequested>,
     terrain: ResMut<'w, TerrainSettings>,
     large_budget: Option<ResMut<'w, LargeGenBudget>>,
@@ -628,7 +629,7 @@ struct NavWriters<'w> {
 /// What navigation reads of the region and the globe.
 #[derive(SystemParam)]
 struct NavWorld<'w> {
-    held_camera: Option<Res<'w, crate::ui::bug_shot::HeldCamera>>,
+    held_camera: Option<Res<'w, crate::application::snapshot::HeldCamera>>,
     region_state: Res<'w, State<RegionState>>,
     globe: Option<Res<'w, GlobeData>>,
     region: Option<Res<'w, ActiveRegion>>,
@@ -889,7 +890,7 @@ fn apply_action(
             out.requests.write(request);
         }
         NavAction::Leave | NavAction::CancelRequest => {
-            out.left.write(RegionLeft);
+            out.left.write(RegionLeaveRequested);
         }
         NavAction::PlaceAtStart => {
             if let Some(region) = region {
@@ -968,7 +969,7 @@ fn apply_action(
             }
         }
         NavAction::CancelPreload => {
-            out.cancels.write(RegionPreloadCancelled);
+            out.cancels.write(RegionPreloadCancelRequested);
         }
         NavAction::LiftTo { height_m } => {
             let p = flies.placer.fly().pos_m;

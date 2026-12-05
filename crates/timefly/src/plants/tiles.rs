@@ -1222,9 +1222,10 @@ fn place_budgeted(
     #[cfg(not(test))]
     let (slowdown, work_box) = (1, None::<usize>);
     let mut used = 0usize;
+    let window = crate::work::FrameWindow::new(start, budget);
     let spent = |used: usize| match work_box {
         Some(cells) => used >= cells,
-        None => start.elapsed() >= budget,
+        None => window.spent(),
     };
     for t in needed {
         if worked && spent(used) {

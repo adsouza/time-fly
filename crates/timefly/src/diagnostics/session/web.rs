@@ -29,26 +29,23 @@ thread_local! {
     static TAB_STORAGE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-fn storage() -> Option<web_sys::Storage> {
-    let window = web_sys::window()?;
+fn scope() -> crate::storage::Scope {
     if TAB_STORAGE.get() {
-        window.session_storage().ok()?
+        crate::storage::Scope::Tab
     } else {
-        window.local_storage().ok()?
+        crate::storage::Scope::Local
     }
 }
-
-pub fn get(key: &str) -> Option<String> {
-    storage()?.get_item(key).ok()?
+fn storage() -> Option<web_sys::Storage> {
+    scope().storage().ok()
 }
-
-/// Stores `value`. Errors (no storage, quota exceeded) are returned for the caller to report:
-/// some callers run before the log subscriber exists.
+pub fn get(key: &str) -> Option<String> {
+    scope().read(key).ok().flatten()
+}
 pub fn set(key: &str, value: &str) -> Result<(), String> {
-    storage()
-        .ok_or_else(|| "localStorage is unavailable".to_string())?
-        .set_item(key, value)
-        .map_err(|_| format!("could not save {key} to localStorage"))
+    scope()
+        .write(key, value)
+        .map_err(|e| format!("could not save {key}: {e}"))
 }
 
 fn remove(key: &str) {

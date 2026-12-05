@@ -31,9 +31,7 @@ pub fn read_record(dir: &Path) -> Option<SessionRecord> {
 /// a record.
 pub fn write_record(dir: &Path, record: &SessionRecord) -> io::Result<()> {
     let json = serde_json::to_vec_pretty(record).map_err(io::Error::other)?;
-    let tmp = dir.join(format!("{RECORD_FILE}.tmp"));
-    fs::write(&tmp, json)?;
-    fs::rename(tmp, dir.join(RECORD_FILE))
+    crate::storage::replace(&dir.join(RECORD_FILE), &json)
 }
 
 /// Marks a previous session's crash as answered, so its notice doesn't show again.

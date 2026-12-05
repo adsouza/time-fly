@@ -41,11 +41,12 @@ use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, RenderDir};
 use crate::hydrology::EraHydrology;
 use crate::landuse::LandUseSample;
-use crate::vegetation::lattice::{LatticeCell, TileRect};
+use crate::spatial::{LatticeCell, TileRect};
 use crate::worldgen::biome::BiomeClass;
 use crate::worldgen::grid::RegionGrid;
 
-pub use documented::{DocumentedSite, SitesError, bce_age, shipped_sites, sites_from_json};
+pub use crate::deep_time::bce_age;
+pub use documented::{DocumentedSite, SitesError, shipped_sites, sites_from_json};
 pub use field::{SettlementField, SiteCarry};
 pub use layout::{
     Building, FieldPatch, FormId, Landing, Layout, MaterialId, OrientedRect, Path, layout,
@@ -315,4 +316,27 @@ pub fn first_farming(chron: &Chronology, regions: &Regions, geo: GeoDir) -> Opti
         })
         .map(|e| e.game_age)
         .max_by(|a, b| a.0.total_cmp(&b.0))
+}
+
+/// Boats moored by a village, a market town and a town.
+pub const VILLAGE_BERTHS: u32 = 2;
+pub const MARKET_TOWN_BERTHS: u32 = 4;
+pub const TOWN_BERTHS: u32 = 6;
+/// How many boats a settlement of `tier` moors.
+pub fn berths_for(tier: Tier) -> u32 {
+    match tier {
+        Tier::Camp | Tier::Hamlet => 0,
+        Tier::Village => VILLAGE_BERTHS,
+        Tier::MarketTown => MARKET_TOWN_BERTHS,
+        Tier::Town => TOWN_BERTHS,
+    }
+}
+
+#[test]
+fn villages_and_towns_moor_boats_camps_and_hamlets_none() {
+    assert_eq!(berths_for(Tier::Camp), 0);
+    assert_eq!(berths_for(Tier::Hamlet), 0);
+    assert!(berths_for(Tier::Village) > 0);
+    assert!(berths_for(Tier::MarketTown) > berths_for(Tier::Village));
+    assert!(berths_for(Tier::Town) > berths_for(Tier::MarketTown));
 }

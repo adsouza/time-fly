@@ -813,6 +813,7 @@ pub(super) fn stream_settlement_tiles(
             // Steps of the nearest pending tile's job while the budget lasts, stopping before a
             // further step as long as the longest of late would overrun it.
             let start = Instant::now();
+            let window = crate::work::FrameWindow::new(start, budget);
             let mut longest = tiles.longest_step.mul_f64(STEP_ESTIMATE_DECAY);
             if tiles
                 .job
@@ -830,9 +831,12 @@ pub(super) fn stream_settlement_tiles(
                 loop {
                     let spent = start.elapsed();
                     // The frame's first step always runs (unless the budget is nothing).
-                    if spent >= budget
-                        || (stepped && spent + longest.mul_f64(STEP_HEADROOM) > budget)
-                    {
+                    let reserve = if stepped {
+                        longest.mul_f64(STEP_HEADROOM)
+                    } else {
+                        Duration::ZERO
+                    };
+                    if !window.permits(spent, reserve) {
                         break 'tiles;
                     }
                     stepped = true;

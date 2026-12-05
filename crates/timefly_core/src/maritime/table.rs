@@ -134,8 +134,8 @@ mod tests {
 
     use super::*;
     use crate::deep_time::PRESENT_YEAR_CE;
+    use crate::deep_time::bce_age;
     use crate::maritime::{VesselsError, parse_year, shipped_table, table_from_json};
-    use crate::settlement::bce_age;
 
     fn patched(patch: &dyn Fn(&mut serde_json::Value)) -> VesselTable {
         let mut v: serde_json::Value =

@@ -301,12 +301,12 @@ mod tests {
     }
 
     fn banners(with_bench: bool) -> usize {
-        use crate::region::{RegionGenerated, RegionLeft, RegionRequested};
+        use crate::region::{RegionGenerated, RegionLeaveRequested, RegionRequested};
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .add_message::<RegionGenerated>()
             .add_message::<RegionRequested>()
-            .add_message::<RegionLeft>();
+            .add_message::<RegionLeaveRequested>();
         if with_bench {
             app.add_plugins(RegionBenchPlugin(RegionBenchConfig::new(60, false)));
         }

@@ -33,9 +33,9 @@ use timefly::region::generate::{BudgetedRun, GenInputs, generate_parallel, tiles
 use timefly::region::tiles::{OVERVIEW_PATH, TILE_MANIFEST_PATH, TileCache, tile_path};
 use timefly::region::{
     ActiveRegion, GenMode, LOAD_TIMEOUT_S, LargeGenBudget, LoadClock, PendingRegion, RegionEntered,
-    RegionGenerated, RegionJobError, RegionLeft, RegionPlugin, RegionPreloadCancelled,
-    RegionPreloadFailed, RegionRequested, RegionSettings, RegionSnapshotChanged, RegionState,
-    RegionSwapRequested, RequestPurpose,
+    RegionGenerated, RegionJobError, RegionLeaveRequested, RegionPlugin,
+    RegionPreloadCancelRequested, RegionPreloadFailed, RegionRequested, RegionSettings,
+    RegionSnapshotChanged, RegionState, RegionSwapRequested, RequestPurpose,
 };
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::{Grid, read_tfgrid};
@@ -802,7 +802,7 @@ fn recover_terrain_input(path: &str) {
     update_until(&mut app, "the retried input", |app| {
         app.world().resource::<TileCache>().overview().is_some()
     });
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let recovered = region_at(&mut app, 0.0);
     let event = app.world().resource::<Seen>().generated.last().unwrap();
     assert!(event.apron_uses_overview && !event.fallback, "{event:?}");
@@ -922,9 +922,11 @@ fn leaving_frees_the_region() {
     request(&mut app, 0.0, 0.0, 0.0);
     run_until(&mut app, RegionState::InRegion);
     let grid = Arc::downgrade(&active(&app).grid);
-
-    app.world_mut().write_message(RegionLeft);
+    type Left = bevy::ecs::message::Messages<timefly::region::RegionLeft>;
+    app.world_mut().write_message(RegionLeaveRequested);
+    assert!(app.world().resource::<Left>().is_empty());
     app.update();
+    assert_eq!(app.world().resource::<Left>().len(), 1);
     app.update();
     assert_eq!(state(&app), RegionState::Globe);
     assert!(app.world().get_resource::<ActiveRegion>().is_none());
@@ -1003,6 +1005,16 @@ fn a_frame_that_will_not_load_returns_to_the_globe() {
     run_until(&mut app, RegionState::Globe);
     assert!(app.world().get_resource::<ActiveRegion>().is_none());
     assert!(app.world().resource::<Seen>().generated.is_empty());
+    let failures = app
+        .world()
+        .resource::<Messages<timefly::region::RegionGenerationFailed>>();
+    let mut reader = failures.get_cursor();
+    let failure = reader
+        .read(failures)
+        .next()
+        .expect("entry failure is observable");
+    assert!(matches!(failure.reason, RegionJobError::Frame(_)));
+    assert_eq!(failure.purpose, RequestPurpose::Enter);
     let warnings = warnings_naming(&path);
     assert!(
         warnings
@@ -1019,7 +1031,7 @@ fn leaving_while_generating_cancels_the_job() {
     app.update();
     app.update();
     assert_eq!(state(&app), RegionState::Generating);
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let until = Instant::now() + Duration::from_secs(2);
     while Instant::now() < until {
         app.update();
@@ -1058,7 +1070,7 @@ fn a_cancelled_job_keeps_the_overview() {
         until_overview_in_flight(&mut app);
         match cancel {
             "leave" => {
-                app.world_mut().write_message(RegionLeft);
+                app.world_mut().write_message(RegionLeaveRequested);
                 // State changes apply in the next update's transition schedule.
                 app.update();
                 app.update();
@@ -1099,7 +1111,7 @@ fn a_superseding_request_wins() {
     // A leave in the middle of a load leaves no CPU grid behind once the loads settle.
     request(&mut app, 0.0, 0.0, 10.0e3);
     app.update();
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let until = Instant::now() + Duration::from_secs(1);
     while Instant::now() < until {
         app.update();
@@ -1162,7 +1174,7 @@ fn a_same_snapshot_entry_fetches_no_frames() {
     run_until(&mut app, RegionState::InRegion);
     let first = generated(&app);
     assert!(first.frames_fetched > 0, "{first:?}");
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     app.update();
     app.update();
     app.world_mut().resource_mut::<Seen>().generated.clear();
@@ -1664,7 +1676,7 @@ fn real_region_timing() {
         {
             println!("    {line}");
         }
-        app.world_mut().write_message(RegionLeft);
+        app.world_mut().write_message(RegionLeaveRequested);
         app.update();
     }
 }
@@ -1686,7 +1698,7 @@ fn aegean_time_boxed_slices() {
     run_until(&mut app, RegionState::InRegion);
     let mut counts = Vec::new();
     for budget_ms in [6.0, 12.0] {
-        app.world_mut().write_message(RegionLeft);
+        app.world_mut().write_message(RegionLeaveRequested);
         app.update();
         app.world_mut().resource_mut::<RegionSettings>().mode = GenMode::Budgeted {
             budget: Duration::from_secs_f64(budget_ms / 1000.0),
@@ -1790,7 +1802,7 @@ fn cancelling_a_preload_keeps_the_region() {
         pending(&app).is_none(),
         "the neighbour must still be in flight when it is cancelled"
     );
-    app.world_mut().write_message(RegionPreloadCancelled);
+    app.world_mut().write_message(RegionPreloadCancelRequested);
     settle(&mut app, 500);
     assert!(pending(&app).is_none(), "a cancelled job must not land");
     assert_eq!(app.world().resource::<Seen>().generated.len(), 1);
@@ -1801,7 +1813,7 @@ fn cancelling_a_preload_keeps_the_region() {
     neighbour(&mut app, 0.0, 0.3);
     run_until_pending(&mut app);
     let weak = Arc::downgrade(&pending(&app).unwrap().grid);
-    app.world_mut().write_message(RegionPreloadCancelled);
+    app.world_mut().write_message(RegionPreloadCancelRequested);
     app.update();
     assert!(pending(&app).is_none());
     assert!(weak.upgrade().is_none(), "the cancelled grid leaked");
@@ -1875,7 +1887,7 @@ fn leaving_drops_a_neighbour_in_flight_and_a_ready_one() {
     let mut app = app_in_region(SMALL);
     neighbour(&mut app, 0.0, 0.3);
     app.update();
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     settle(&mut app, 500);
     assert_eq!(state(&app), RegionState::Globe);
     assert!(pending(&app).is_none(), "a stale neighbour landed");
@@ -1886,7 +1898,7 @@ fn leaving_drops_a_neighbour_in_flight_and_a_ready_one() {
     neighbour(&mut app, 0.0, 0.3);
     run_until_pending(&mut app);
     let weak = Arc::downgrade(&pending(&app).unwrap().grid);
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     app.update();
     app.update();
     assert!(pending(&app).is_none());
@@ -2532,7 +2544,7 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
     request(&mut app, 0.0, 0.0, 21.0e3);
     run_until(&mut app, RegionState::InRegion);
     // Another era, so a second pass also meets the missing climate.
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     request(&mut app, 0.0, 0.0, 10.0e3);
     app.world_mut().resource_mut::<Seen>().states.clear();
     run_until(&mut app, RegionState::InRegion);
@@ -2663,7 +2675,7 @@ fn missing_climate_keeps_today_biomes_for_paint_and_plants() {
         region_at(&mut app, 21.0e3) == none_21,
         "21 ka took another path"
     );
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     assert!(
         region_at(&mut app, 10.0e3) == none_10,
         "10 ka took another path"
@@ -2705,7 +2717,7 @@ fn a_later_historical_visit_recovers_a_stalled_climate_manifest() {
             .manifest()
             .is_some()
     });
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let recovered = region_at(&mut app, 21_000.0);
     let event = app.world().resource::<Seen>().generated.last().unwrap();
     assert!(
@@ -2738,7 +2750,7 @@ fn an_unsupported_climate_manifest_stays_on_fallback_after_backoff() {
     for _ in 0..40 {
         app.update();
     }
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     region_at(&mut app, 10_000.0);
     assert!(
         !app.world()
@@ -2778,7 +2790,7 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     });
     // Warm the shared terrain inputs before exercising the historical climate load.
     region_at(&mut app, 0.0);
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     app.world_mut().resource_mut::<Seen>().states.clear();
     let start = app.world().resource::<LoadClock>().elapsed_s;
     request(&mut app, 0.0, 0.0, 21_000.0);
@@ -2805,7 +2817,7 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
     assert!(degraded == region_at(&mut region_app(&root, SMALL), 21_000.0));
     assert!(app.world().resource::<ClimateIndex>().manifest().is_some());
 
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let healthy = region_at(&mut app, 10_000.0);
     let reference = climate_reference(&root, SMALL, 10_000.0);
     assert!(healthy == reference, "{}", grid_diff(&healthy, &reference));
@@ -2818,7 +2830,7 @@ fn transient_climate_grid_failure_is_local_and_recovers_on_revisit() {
 
     stalls.lock().unwrap().clear();
     app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let recovered = region_at(&mut app, 21_000.0);
     assert!(recovered != degraded);
     let reference = climate_reference(&root, SMALL, 21_000.0);
@@ -2884,7 +2896,7 @@ fn a_pass_that_did_without_a_failed_climate_grid_runs_again_once_it_loads() {
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::ZERO));
     app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
     region_at(&mut app, 21_000.0);
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     let later = region_at(&mut app, 21_000.0);
     assert_eq!(passes(&app).last(), Some(&true), "{:?}", passes(&app));
     assert!(later == region_at(&mut hydro_app(&root, None, |_| {}), 21_000.0));
@@ -2981,7 +2993,7 @@ fn neighbours_keep_the_shown_regions_inputs_until_the_next_entry() {
     assert_eq!(passes(&app), [false], "the neighbour's rivers differ");
 
     // The next entry gets the recovered inputs.
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     region_at(&mut app, 21_000.0);
     assert_eq!(passes(&app), [false, true]);
     assert!(last(&app).historical_biomes);
@@ -3007,7 +3019,7 @@ fn a_terrain_retry_in_flight_never_holds_up_a_region() {
     app.world_mut().resource_mut::<LoadClock>().elapsed_s += 2.0;
     let last = |app: &App| *app.world().resource::<Seen>().generated.last().unwrap();
     for years in [100.0e6, 0.0] {
-        app.world_mut().write_message(RegionLeft);
+        app.world_mut().write_message(RegionLeaveRequested);
         region_at(&mut app, years);
         let region = last(&app);
         assert_eq!(region.spec.snapshot, YearsBp(years));
@@ -3018,7 +3030,7 @@ fn a_terrain_retry_in_flight_never_holds_up_a_region() {
     update_until(&mut app, "the retried overview", |app| {
         app.world().resource::<TileCache>().overview().is_some()
     });
-    app.world_mut().write_message(RegionLeft);
+    app.world_mut().write_message(RegionLeaveRequested);
     region_at(&mut app, 0.0);
     assert!(last(&app).apron_uses_overview);
 }
@@ -3639,7 +3651,7 @@ fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
         }
         println!("    {rivers} overlap probes on a river");
         assert!(rivers > 0, "{name}: no river in the overlap to compare");
-        app.world_mut().write_message(RegionLeft);
+        app.world_mut().write_message(RegionLeaveRequested);
         app.update();
     }
 }
@@ -4436,7 +4448,7 @@ fn every_vessel_is_drawn_on_water_in_its_region() {
         let mut why = Vec::new();
         for &stop in stops.iter().filter(|&&a| v.in_era(a)).take(4) {
             if state(&app) != RegionState::Globe {
-                app.world_mut().write_message(RegionLeft);
+                app.world_mut().write_message(RegionLeaveRequested);
                 let deadline = Instant::now() + Duration::from_secs(60);
                 while state(&app) != RegionState::Globe {
                     app.update();

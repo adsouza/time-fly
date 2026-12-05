@@ -1,7 +1,5 @@
 //! Harbours (M5 plan Task 20): where a settlement at water moors its boats.
 //!
-//! - **Which settlements** ([`berths_for`]): villages moor [`VILLAGE_BERTHS`] boats, market towns
-//!   [`MARKET_TOWN_BERTHS`] and towns [`TOWN_BERTHS`]; camps and hamlets none.
 //! - **The shore** ([`shore`]): along [`SHORE_RAYS`] rays from the settlement's centre, every
 //!   [`SHORE_STEP_M`] out to its layout's radius plus [`SHORE_REACH_M`], the first point on water a
 //!   boat can lie in: a river's channel at least [`MIN_RIVER_HALF_M`] either side of it, or standing
@@ -16,14 +14,10 @@ use bevy_math::DVec2;
 
 use super::Hull;
 use super::drawn::{DrawnWater, drawn_water_at};
-use crate::settlement::Tier;
+
 use crate::terrain::blended_water;
 use crate::worldgen::generate::RegionGrid;
 
-/// Boats moored by a village, a market town and a town.
-pub const VILLAGE_BERTHS: u32 = 2;
-pub const MARKET_TOWN_BERTHS: u32 = 4;
-pub const TOWN_BERTHS: u32 = 6;
 /// The shore search's rays, its step (m) and its reach (m) past the layout's radius.
 pub const SHORE_RAYS: usize = 32;
 pub const SHORE_STEP_M: f64 = 20.0;
@@ -53,16 +47,6 @@ pub fn drawn_water_depth(grid: &RegionGrid, p: DVec2) -> (DrawnWater, f64) {
         _ => f64::from(blended_water(grid, p.x, p.y).thickness_m),
     };
     (w, depth)
-}
-
-/// How many boats a settlement of `tier` moors.
-pub fn berths_for(tier: Tier) -> u32 {
-    match tier {
-        Tier::Camp | Tier::Hamlet => 0,
-        Tier::Village => VILLAGE_BERTHS,
-        Tier::MarketTown => MARKET_TOWN_BERTHS,
-        Tier::Town => TOWN_BERTHS,
-    }
 }
 
 /// A settlement's shore (module docs): the point and the unit direction out over the water,
@@ -178,15 +162,6 @@ mod tests {
         } else {
             (DrawnWater::Dry, 0.0)
         }
-    }
-
-    #[test]
-    fn villages_and_towns_moor_boats_camps_and_hamlets_none() {
-        assert_eq!(berths_for(Tier::Camp), 0);
-        assert_eq!(berths_for(Tier::Hamlet), 0);
-        assert!(berths_for(Tier::Village) > 0);
-        assert!(berths_for(Tier::MarketTown) > berths_for(Tier::Village));
-        assert!(berths_for(Tier::Town) > berths_for(Tier::MarketTown));
     }
 
     #[test]

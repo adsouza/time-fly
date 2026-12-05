@@ -25,11 +25,12 @@ use serde::Deserialize;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::landuse::{LandUseSteps, is_landuse_grid};
 
-use crate::asset_retry::{AssetRetry, retryable_asset_error};
+use crate::asset_retry::{AssetRetry, retryable_manifest_error};
 use crate::clock::LoadClock;
 use crate::data::{GlobeData, describe_load_error};
-use crate::region::frames::{CpuGrid, CpuGridSettings, take_grid};
-use crate::region::{LOAD_TIMEOUT_S, RegionSystems, load_timed_out, load_timeout_s};
+use crate::grid_load::{GridLoad, admit};
+use crate::region::frames::{CpuGrid, CpuGridSettings};
+use crate::region::{LOAD_TIMEOUT_S, RegionSystems, load_timed_out};
 
 /// The land-use manifest, relative to the asset root.
 pub const LANDUSE_MANIFEST_PATH: &str = "landuse/manifest.json";
@@ -88,14 +89,30 @@ struct ManifestFile {
 }
 
 /// Why the land-use manifest could not be used.
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-#[error("{0}")]
-pub struct LandUseManifestError(pub String);
+#[derive(Debug, thiserror::Error)]
+pub enum LandUseManifestError {
+    #[error("invalid land-use manifest: {0}")]
+    Decode(#[from] serde_json::Error),
+    #[error("land-use manifest version {0} is not supported (expected {LANDUSE_MANIFEST_VERSION})")]
+    Version(u32),
+    #[error("{0} cells per degree is not supported (expected {LANDUSE_CELLS_PER_DEG})")]
+    Resolution(u32),
+    #[error("the channels {0:?} are not supported (expected {LANDUSE_CHANNELS:?})")]
+    Channels(Vec<String>),
+    #[error("the density scale must be finite and positive")]
+    DensityScale,
+    #[error("the land-use manifest lists no steps")]
+    Empty,
+    #[error("the land-use ages are not finite, nonnegative and distinct")]
+    Ages,
+    #[error("{0:?} is not a plain file name")]
+    Filename(String),
+}
 
 #[derive(Debug, thiserror::Error)]
 pub enum LandUseManifestLoadError {
     #[error("could not read: {0}")]
-    Io(String),
+    Io(#[source] std::io::Error),
     #[error(transparent)]
     Invalid(#[from] LandUseManifestError),
 }
@@ -105,48 +122,34 @@ impl LandUseManifest {
     /// [`LANDUSE_CHANNELS`], a positive density scale, at least one step, ages finite, not
     /// negative and all different, and plain file names.
     pub fn parse(bytes: &[u8]) -> Result<LandUseManifest, LandUseManifestError> {
-        let err = LandUseManifestError;
-        let file: ManifestFile = serde_json::from_slice(bytes)
-            .map_err(|e| err(format!("invalid land-use manifest: {e}")))?;
+        let file: ManifestFile = serde_json::from_slice(bytes)?;
         if file.version != LANDUSE_MANIFEST_VERSION {
-            return Err(err(format!(
-                "land-use manifest version {} is not supported (expected \
-                 {LANDUSE_MANIFEST_VERSION})",
-                file.version
-            )));
+            return Err(LandUseManifestError::Version(file.version));
         }
         if file.cells_per_deg != LANDUSE_CELLS_PER_DEG {
-            return Err(err(format!(
-                "{} cells per degree is not supported (expected {LANDUSE_CELLS_PER_DEG})",
-                file.cells_per_deg
-            )));
+            return Err(LandUseManifestError::Resolution(file.cells_per_deg));
         }
         if file.channels != LANDUSE_CHANNELS {
-            return Err(err(format!(
-                "the channels {:?} are not supported (expected {LANDUSE_CHANNELS:?})",
-                file.channels
-            )));
+            return Err(LandUseManifestError::Channels(file.channels));
         }
         if !(file.density_scale.is_finite() && file.density_scale > 0.0) {
-            return Err(err("the density scale must be finite and positive".into()));
+            return Err(LandUseManifestError::DensityScale);
         }
         if file.steps.is_empty() {
-            return Err(err("the land-use manifest lists no steps".into()));
+            return Err(LandUseManifestError::Empty);
         }
         let mut ages: Vec<f64> = file.steps.iter().map(|s| s.age_years).collect();
         ages.sort_by(f64::total_cmp);
         if ages.iter().any(|a| !a.is_finite() || *a < 0.0) || ages.windows(2).any(|w| w[0] == w[1])
         {
-            return Err(err(
-                "the land-use ages are not finite, nonnegative and distinct".into(),
-            ));
+            return Err(LandUseManifestError::Ages);
         }
         if let Some(s) = file
             .steps
             .iter()
             .find(|s| s.file.is_empty() || s.file.contains(['/', '\\']) || s.file.starts_with('.'))
         {
-            return Err(err(format!("{:?} is not a plain file name", s.file)));
+            return Err(LandUseManifestError::Filename(s.file.clone()));
         }
         Ok(LandUseManifest {
             density_scale: file.density_scale,
@@ -184,7 +187,7 @@ impl AssetLoader for LandUseManifestLoader {
         reader
             .read_to_end(&mut bytes)
             .await
-            .map_err(|e| LandUseManifestLoadError::Io(e.to_string()))?;
+            .map_err(LandUseManifestLoadError::Io)?;
         Ok(LandUseManifest::parse(&bytes)?)
     }
 
@@ -204,15 +207,6 @@ enum ManifestState {
     Ready(Arc<LandUseManifest>),
     /// Land use is unknown until a later request can retry.
     Failed,
-}
-
-/// A step loading.
-struct StepLoad {
-    age: YearsBp,
-    path: String,
-    bytes: u64,
-    handle: Handle<CpuGrid>,
-    started_s: f64,
 }
 
 /// What [`LandUse::fetch`] finds for an age.
@@ -235,9 +229,7 @@ pub struct LandUse {
     steps: LandUseSteps,
     /// The loaded steps' ages, most recently fetched last.
     recent: Vec<YearsBp>,
-    loading: Vec<StepLoad>,
-    /// The single region job still needs these handles this frame.
-    waiting_this_frame: bool,
+    loading: Vec<GridLoad<YearsBp>>,
     failures: HashMap<String, AssetRetry>,
 }
 
@@ -302,7 +294,7 @@ impl LandUse {
             return LandUseFetch::Unavailable;
         };
         let needed = self.steps.needed(age);
-        self.loading.retain(|load| needed.contains(&load.age));
+        self.loading.retain(|load| needed.contains(&load.key));
         if needed.is_empty() {
             return LandUseFetch::Unavailable;
         }
@@ -317,9 +309,8 @@ impl LandUse {
             }
             match self.poll_step(&manifest, step, server, grids, now_s) {
                 StepPoll::Loaded => {
-                    self.recent.push(step);
-                    if self.recent.len() > LANDUSE_CACHE_STEPS {
-                        self.steps.remove(self.recent.remove(0));
+                    if let Some(old) = admit::<_, LANDUSE_CACHE_STEPS>(&mut self.recent, step) {
+                        self.steps.remove(old);
                     }
                 }
                 StepPoll::Pending => pending = true,
@@ -330,7 +321,6 @@ impl LandUse {
             }
         }
         if pending {
-            self.waiting_this_frame = true;
             return LandUseFetch::Pending;
         }
         LandUseFetch::Ready(self.steps.clone())
@@ -344,7 +334,7 @@ impl LandUse {
         grids: &mut Assets<CpuGrid>,
         now_s: f64,
     ) -> StepPoll {
-        let k = match self.loading.iter().position(|l| l.age.0 == age.0) {
+        let k = match self.loading.iter().position(|l| l.key == age) {
             Some(k) => k,
             None => {
                 let Some(file) = manifest.file_at(age) else {
@@ -356,50 +346,31 @@ impl LandUse {
                 {
                     return StepPoll::Failed;
                 }
-                let settings = file.settings();
-                let handle = server
-                    .load_builder()
-                    .with_settings(move |s: &mut CpuGridSettings| *s = settings.clone())
-                    .load::<CpuGrid>(path.clone());
-                self.loading.push(StepLoad {
-                    age,
-                    path,
-                    bytes: file.bytes,
-                    handle,
-                    started_s: now_s,
-                });
+                self.loading
+                    .push(GridLoad::start(server, age, path, file.settings(), now_s));
                 self.loading.len() - 1
             }
         };
-        let load = &self.loading[k];
-        let (problem, retryable) = match server.load_state(&load.handle) {
-            LoadState::Loaded => match take_grid(grids, &load.handle) {
-                Some(grid) if is_landuse_grid(&grid) => {
-                    let load = self.loading.remove(k);
-                    self.failures.remove(&load.path);
-                    self.steps.insert(load.age, grid);
-                    debug!(path = %load.path, "land-use step loaded");
-                    return StepPoll::Loaded;
-                }
-                Some(_) => ("not a four-channel u8 land-use grid".to_string(), false),
-                None => ("the grid vanished after loading".to_string(), true),
-            },
-            LoadState::Failed(e) => (
-                describe_load_error(&load.path, &e).trim_end().to_string(),
-                retryable_asset_error(&e),
-            ),
-            _ if load_timed_out(load.started_s, now_s, Some(load.bytes)) => (
-                format!(
-                    "the load timed out after {:.0} s",
-                    load_timeout_s(Some(load.bytes))
-                ),
-                true,
-            ),
-            _ => return StepPoll::Pending,
+        let problem = match self.loading[k].poll_validated(
+            server,
+            grids,
+            now_s,
+            is_landuse_grid,
+            "not a four-channel u8 land-use grid",
+        ) {
+            Ok(None) => return StepPoll::Pending,
+            Ok(Some(grid)) => {
+                let load = self.loading.remove(k);
+                self.failures.remove(&load.path);
+                self.steps.insert(load.key, grid);
+                debug!(path=%load.path,"land-use step loaded");
+                return StepPoll::Loaded;
+            }
+            Err(e) => e,
         };
         let load = self.loading.remove(k);
         let failure = self.failures.entry(load.path.clone()).or_default();
-        failure.record(retryable, now_s);
+        problem.record(failure, now_s);
         warn!(path = %load.path, error = %problem, retry_at_s = failure.retry_at_s,
             "land-use step unavailable; regions that read it stay natural");
         StepPoll::Failed
@@ -444,7 +415,13 @@ pub fn poll_landuse_manifest(
             },
             LoadState::Failed(e) => {
                 let why = describe_load_error(LANDUSE_MANIFEST_PATH, &e);
-                landuse.failed_manifest(why.trim_end(), retryable_asset_error(&e), now_s);
+                landuse.failed_manifest(
+                    why.trim_end(),
+                    retryable_manifest_error(&e, |cause| {
+                        matches!(cause, LandUseManifestLoadError::Io(_))
+                    }),
+                    now_s,
+                );
             }
             _ if load_timed_out(*started_s, now_s, None) => landuse.failed_manifest(
                 &format!("the load timed out after {LOAD_TIMEOUT_S:.0} s"),
@@ -505,11 +482,8 @@ impl LandUseGate<'_> {
 
 /// A cancelled job stops polling. Drop its strong handles even if no other region follows.
 fn release_abandoned_steps(mut landuse: ResMut<LandUse>) {
-    if !landuse.waiting_this_frame && !landuse.loading.is_empty() {
-        landuse.loading.clear();
-    }
-    if landuse.waiting_this_frame {
-        landuse.waiting_this_frame = false;
+    if !landuse.loading.is_empty() {
+        GridLoad::release_abandoned(&mut landuse.loading);
     }
 }
 

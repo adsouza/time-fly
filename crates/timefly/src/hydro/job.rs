@@ -41,9 +41,11 @@ use super::{
 use crate::clock::LoadClock;
 use crate::data::GlobeData;
 use crate::region::frames::{CpuGrid, FrameCache, FrameLoads};
-use crate::region::generate::{SharedBudget, Slice};
 use crate::region::tiles::TileCache;
 use crate::region::{LargeGenBudget, TileIndex, gen_budget};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::work::CancelOnDrop;
+use crate::work::{SharedBudget, Slice};
 
 /// Nodes per parallel sampling block on native.
 pub const SAMPLE_BLOCK_NODES: u32 = 4096;
@@ -538,25 +540,6 @@ impl HydroRun {
             Poll::Ready(result) => Some(result),
             Poll::Pending => None,
         }
-    }
-}
-
-/// A native task's cancel flag, also set when dropped (an app shutting down mid-pass): the
-/// task stops within one sample block or one step.
-#[cfg(not(target_arch = "wasm32"))]
-struct CancelOnDrop(Arc<AtomicBool>);
-
-#[cfg(not(target_arch = "wasm32"))]
-impl CancelOnDrop {
-    fn cancel(&self) {
-        self.0.store(true, Ordering::Relaxed);
-    }
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-impl Drop for CancelOnDrop {
-    fn drop(&mut self) {
-        self.cancel();
     }
 }
 

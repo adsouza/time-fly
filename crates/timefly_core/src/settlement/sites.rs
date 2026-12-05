@@ -13,9 +13,9 @@ use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
 use crate::landuse::LandUseSample;
+use crate::spatial::blended_byte;
+use crate::spatial::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
 use crate::terrain::{blended_height_m, blended_surface_m};
-use crate::vegetation::lattice::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
-use crate::vegetation::place::blended_byte;
 use crate::worldgen::biome::{BiomeClass, effective_biome, vegetation_era};
 use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
 use crate::worldgen::grid::RegionGrid;
@@ -91,10 +91,10 @@ fn drawn_water(grid: &RegionGrid, x: f64, z: f64) -> Option<f32> {
 }
 
 /// The climate of the site at region-local `(x, z)` at `age`: the biome of the texel the plants
-/// would read there for `seed` ([`crate::vegetation::place::pick_texel`]), as that era's
+/// would read there for `seed` ([`crate::spatial::pick_texel`]), as that era's
 /// vegetation sees it.
 pub fn climate_at(grid: &RegionGrid, age: YearsBp, x: f64, z: f64, seed: u32) -> Climate {
-    let (f, i) = crate::vegetation::place::pick_texel(grid, x, z, seed);
+    let (f, i) = crate::spatial::pick_texel(grid, x, z, seed);
     let biome =
         BiomeClass::from_u8(f.surface()[i][0]).map(|b| effective_biome(vegetation_era(age), b));
     Climate::of(biome)
@@ -850,8 +850,9 @@ const LANDING_PROBE_M: f64 = 10.0;
 /// [`harbours::shore`]: crate::maritime::harbours::shore
 /// [`harbours::SHORE_REACH_M`]: crate::maritime::harbours::SHORE_REACH_M
 pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
+    use super::berths_for;
     use crate::maritime::drawn::DrawnWater;
-    use crate::maritime::harbours::{berths_for, drawn_water_depth, shore};
+    use crate::maritime::harbours::{drawn_water_depth, shore};
     if berths_for(site.tier) == 0 {
         return;
     }

@@ -100,7 +100,7 @@ pub(crate) fn settle(app: &mut App, timeout: Duration) -> Result<DataSummary, St
                 return Err(app
                     .world()
                     .get_resource::<GlobeLoadError>()
-                    .map_or_else(|| "unknown error".to_string(), |e| e.0.clone()));
+                    .map_or_else(|| "unknown error".to_string(), |e| e.to_string()));
             }
             GlobeLoadState::Loading if Instant::now() >= deadline => {
                 return Err(format!("still loading after {timeout:?}"));

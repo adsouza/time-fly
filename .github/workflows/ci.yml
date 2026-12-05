@@ -109,6 +109,9 @@ jobs:
       - name: Format
         run: cargo fmt --all --check
 
+      - name: Architecture boundaries
+        run: python3 tools/dev/check-architecture.py
+
       - uses: Swatinem/rust-cache@v2
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}

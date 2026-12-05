@@ -774,7 +774,7 @@ fn activate_globe(
 fn report_load_failure(error: Option<Res<GlobeLoadError>>, mut status: ResMut<GlobeRenderStatus>) {
     let message = error.map_or_else(
         || "the globe data failed to load".to_string(),
-        |e| e.0.clone(),
+        |e| e.to_string(),
     );
     *status = GlobeRenderStatus::Failed(message);
 }

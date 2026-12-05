@@ -6,6 +6,11 @@ use std::sync::OnceLock;
 #[derive(Copy, Clone, Debug, PartialEq, PartialOrd)]
 pub struct YearsBp(pub f64);
 
+/// The game age of a year BCE (`n` BCE is `2026 + n − 1` years ago).
+pub fn bce_age(year_bce: f64) -> YearsBp {
+    YearsBp(2026.0 + year_bce - 1.0)
+}
+
 impl YearsBp {
     pub fn from_myr(m: f64) -> YearsBp {
         YearsBp(m * 1.0e6)

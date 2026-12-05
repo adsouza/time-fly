@@ -28,16 +28,34 @@ impl AssetRetry {
     }
 }
 
-/// Diagnostic kind and retry policy for the checked grid loader shared by frames and climate.
-pub(crate) fn classify_grid_load_error(
-    source: &bevy::asset::AssetLoadError,
-) -> (&'static str, bool) {
-    use crate::region::frames::CpuGridError;
+/// Transport errors follow the shared retry policy. Each manifest owns its decode errors.
+pub(crate) fn retryable_manifest_error<E: std::error::Error + 'static>(
+    error: &bevy::asset::AssetLoadError,
+    is_io: fn(&E) -> bool,
+) -> bool {
+    if let bevy::asset::AssetLoadError::AssetLoaderError(loader) = error {
+        return loader.error().downcast_ref::<E>().is_some_and(is_io);
+    }
+    transport_failure(error).retryable
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct FailurePolicy {
+    pub(crate) kind: &'static str,
+    pub(crate) retryable: bool,
+}
+impl FailurePolicy {
+    pub(crate) fn new(kind: &'static str, retryable: bool) -> Self {
+        Self { kind, retryable }
+    }
+}
+
+pub(crate) fn transport_failure(source: &bevy::asset::AssetLoadError) -> FailurePolicy {
     use bevy::asset::{AssetLoadError, io::AssetReaderError};
     match source {
         AssetLoadError::AssetReaderError(AssetReaderError::Io(e)) => {
             use std::io::ErrorKind::*;
-            (
+            FailurePolicy::new(
                 "frame_io",
                 !matches!(
                     e.kind(),
@@ -46,41 +64,11 @@ pub(crate) fn classify_grid_load_error(
             )
         }
         AssetLoadError::AssetReaderError(AssetReaderError::HttpError(code)) => {
-            ("frame_http", matches!(code, 408 | 429 | 500..=599))
+            FailurePolicy::new("frame_http", matches!(code, 408 | 429 | 500..=599))
         }
         AssetLoadError::AssetReaderError(AssetReaderError::NotFound(_)) => {
-            ("frame_not_found", false)
+            FailurePolicy::new("frame_not_found", false)
         }
-        AssetLoadError::AssetLoaderError(e) => match e.error().downcast_ref::<CpuGridError>() {
-            Some(CpuGridError::Io(_)) => ("frame_io", true),
-            Some(CpuGridError::Format(_)) => ("frame_format", false),
-            Some(CpuGridError::Size { .. } | CpuGridError::Sha256 { .. }) => {
-                ("frame_integrity", false)
-            }
-            None => ("frame_asset", false),
-        },
-        _ => ("frame_asset", false),
+        _ => FailurePolicy::new("frame_asset", false),
     }
-}
-
-pub(crate) fn retryable_asset_error(error: &bevy::asset::AssetLoadError) -> bool {
-    use crate::hydro::climate::ClimateManifestLoadError;
-    use crate::landuse::LandUseManifestLoadError;
-    use crate::region::tiles::TileManifestError;
-    if let bevy::asset::AssetLoadError::AssetLoaderError(loader) = error {
-        let cause = loader.error();
-        if matches!(
-            cause.downcast_ref::<TileManifestError>(),
-            Some(TileManifestError::Io(_))
-        ) || matches!(
-            cause.downcast_ref::<ClimateManifestLoadError>(),
-            Some(ClimateManifestLoadError::Io(_))
-        ) || matches!(
-            cause.downcast_ref::<LandUseManifestLoadError>(),
-            Some(LandUseManifestLoadError::Io(_))
-        ) {
-            return true;
-        }
-    }
-    classify_grid_load_error(error).1
 }

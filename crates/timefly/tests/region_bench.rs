@@ -843,7 +843,7 @@ fn bench_coast_runs_follow_real_coasts() {
     use timefly::bench::region::path::coast_run_distance;
     use timefly::bench::region::{BenchPath, Coast};
     use timefly::region::launch::launch_request;
-    use timefly::region::{ActiveRegion, RegionLeft, RegionState};
+    use timefly::region::{ActiveRegion, RegionLeaveRequested, RegionState};
     use timefly_core::terrain::{blended_height_m, blended_surface_m};
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
@@ -877,7 +877,7 @@ fn bench_coast_runs_follow_real_coasts() {
     for region in &BENCH_REGIONS {
         let deadline = Instant::now() + WALL_LIMIT;
         if region_state(&app) != RegionState::Globe {
-            app.world_mut().write_message(RegionLeft);
+            app.world_mut().write_message(RegionLeaveRequested);
             while region_state(&app) != RegionState::Globe {
                 app.update();
                 assert!(Instant::now() < deadline, "{} was not left", region.name);

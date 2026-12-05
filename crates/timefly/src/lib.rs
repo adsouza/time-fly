@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowResolution};
 use timefly_core::deep_time::YearsBp;
 
+pub mod application;
 pub mod args;
 pub mod art;
 mod asset_retry;
@@ -23,6 +24,7 @@ pub mod fly_camera;
 pub mod globe;
 pub mod globe_flight;
 pub mod gpu;
+mod grid_load;
 pub mod hydro;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod hydro_check;
@@ -37,6 +39,7 @@ pub mod scatter;
 pub mod settlement;
 pub mod ships;
 pub mod sky;
+pub mod storage;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod task_pools;
 pub mod terrain;
@@ -46,9 +49,11 @@ pub mod ui;
 pub mod water;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod window_memory;
+mod work;
 #[cfg(test)]
 mod world_consistency;
 
+use application::snapshot::{ShotPose, ShotRestore, ShotRestorePlugin};
 use args::LaunchArgs;
 use bench::ScrubBenchPlugin;
 use bench::journey::{JourneyBenchConfig, JourneyBenchPlugin};
@@ -65,7 +70,6 @@ use region::launch::LaunchRegion;
 use region::navigate::RegionNavigationPlugin;
 use terrain::TerrainCdlodPlugin;
 use ui::GameUiPlugins;
-use ui::bug_shot::{ShotPose, ShotRestore, ShotRestorePlugin};
 
 /// Reverse-DNS application ID, shared with `packaging/linux` and `packaging/flatpak`.
 pub const APP_ID: &str = "io.github.adsouza.TimeFly";
@@ -179,7 +183,9 @@ fn shot_to_restore(args: &LaunchArgs) -> Option<Result<ShotPose, String>> {
     let path = args.from_shot.as_deref()?;
     #[cfg(not(target_arch = "wasm32"))]
     {
-        Some(ui::bug_shot::load_shot(std::path::Path::new(path)))
+        Some(
+            application::snapshot::load_shot(std::path::Path::new(path)).map_err(|e| e.to_string()),
+        )
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -194,7 +200,7 @@ pub fn app(session: &Session) -> App {
     // A repro opens a window of its shot's (logical) size unless `--window` chooses another.
     let shot = shot_to_restore(&args);
     if let Some(Ok(pose)) = &shot {
-        ui::bug_shot::repro_window(&mut args, pose);
+        application::snapshot::repro_window(&mut args, pose);
     }
     let mut app = App::new();
     let (flight, look) = opening_globe_flight();
@@ -263,6 +269,7 @@ pub fn app(session: &Session) -> App {
         cloud::CloudPlugin,
         GameUiPlugins,
     ));
+    application::position::install(&mut app);
     app.add_plugins(ShotRestorePlugin);
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(Startup, task_pools::log_sizes(pool_sizes));
@@ -285,7 +292,7 @@ pub fn app(session: &Session) -> App {
     // `--noise` pins the terrain's noise simplification in play and every bench; a repro of a
     // bug shot pins the shot's own reduction unless `--noise` was given.
     let noise = match &shot {
-        Some(Ok(pose)) if bench.is_none() => ui::bug_shot::repro_noise(args.noise, pose),
+        Some(Ok(pose)) if bench.is_none() => application::snapshot::repro_noise(args.noise, pose),
         _ => terrain::NoiseQuality::new(args.noise),
     };
     // The web simplifies the noise below 28 fps, not at its 30 fps budget (owner, 2026-11-30).
@@ -300,7 +307,7 @@ pub fn app(session: &Session) -> App {
     // both on the frame budget.
     let render_scale = match &shot {
         Some(Ok(pose)) if bench.is_none() => {
-            ui::bug_shot::repro_render_scale(args.render_scale, pose)
+            application::snapshot::repro_render_scale(args.render_scale, pose)
         }
         _ => launch_render_scale(&args, bench.as_ref()),
     };
