@@ -850,8 +850,8 @@ const LANDING_PROBE_M: f64 = 10.0;
 /// [`harbours::shore`]: crate::maritime::harbours::shore
 /// [`harbours::SHORE_REACH_M`]: crate::maritime::harbours::SHORE_REACH_M
 pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
-    use crate::maritime::drawn::{DrawnWater, drawn_water_at};
-    use crate::maritime::harbours::{berths_for, shore};
+    use crate::maritime::drawn::DrawnWater;
+    use crate::maritime::harbours::{berths_for, drawn_water_depth, shore};
     if berths_for(site.tier) == 0 {
         return;
     }
@@ -864,16 +864,7 @@ pub fn add_landing(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     let Some((cx, cz)) = region.dir_to_local(site.centre) else {
         return;
     };
-    let water = |p: DVec2| {
-        let w = drawn_water_at(grid, p);
-        let depth = match w {
-            DrawnWater::Standing => {
-                f64::from(crate::terrain::blended_water(grid, p.x, p.y).thickness_m)
-            }
-            _ => 0.0,
-        };
-        (w, depth)
-    };
+    let water = |p: DVec2| drawn_water_depth(grid, p);
     let centre = DVec2::new(cx, cz);
     let Some(found) = shore(&water, centre, layout_radius_m(layout)) else {
         return;
