@@ -487,7 +487,9 @@ fn patch_pool_reuses_entities() {
     assert_eq!(params.origin[2], ground, "{params:?}");
     assert_eq!(
         bytes.len(),
-        material::TERRAIN_PARAMS_BYTES + MAX_TERRAIN_PATCHES * material::PATCH_INSTANCE_BYTES
+        material::TERRAIN_PARAMS_BYTES
+            + (MAX_TERRAIN_PATCHES + super::clearings::CLEARING_SLOTS)
+                * material::PATCH_INSTANCE_BYTES
     );
 }
 

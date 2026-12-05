@@ -172,6 +172,18 @@ const PASTURE: vec3<f32> = vec3<f32>(0.18, 0.23, 0.085);
 const TRACK: vec3<f32> = vec3<f32>(0.25, 0.21, 0.15);
 // How much of a farmed parcel's colour replaces the ground's (the rest keeps its brush).
 const FIELD_STRENGTH: f32 = 0.75;
+// Settlement clearings (`crate::terrain::clearings`): the section of the patch buffer after its
+// MAX_TERRAIN_PATCHES slots (CLEARING_SLOT), its bucket table's and references' slots, the
+// fade's inner reach (m) and the edge's wobble (m, over CLEARING_WOBBLE_SCALE_M). Cleared ground
+// is grass as pasture is where the land's canopy cover passes CLEARING_GRASS_COVER (faded over
+// it), its own bare ground in dry country.
+const CLEARING_SLOT: u32 = 1344u;
+const CLEARING_BUCKET_SLOTS: u32 = 64u;
+const CLEARING_REF_SLOTS: u32 = 512u;
+const CLEARING_FADE_M: f32 = 4.0;
+const CLEARING_WOBBLE_M: f32 = 2.5;
+const CLEARING_WOBBLE_SCALE_M: f32 = 35.0;
+const CLEARING_GRASS_COVER = vec2<f32>(0.15, 0.45);
 // Fields keep off the sea's edge (`timefly_core::landuse::parcels::sea_margin`): on the sea's
 // shore they fade in as the lowest ground within FIELD_SEA_PROBE_M (m) rises over
 // FIELD_SEA_CLEARANCE_M (m above the sea), clear of the swash's 0.5 m rise. Ground higher than
@@ -465,6 +477,51 @@ fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
         return outer;
     }
     return mix(field_landuse(params.inner, 0, xz), outer, s);
+}
+
+// How much region-local xz lies in a settlement's clearing (0..1): 1 a few metres inside one of
+// the rects in its bucket of the window, fading out at the rect's wobbled edge, 0 elsewhere and
+// outside the window (`crate::terrain::clearings::cleared_at` mirrors it without the wobble).
+fn settlement_clearing(xz: vec2<f32>) -> f32 {
+    let head = terrain.patches[CLEARING_SLOT];
+    if head.cells.x == 0u {
+        return 0.0;
+    }
+    let n = i32(head.morph.w);
+    let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
+    if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
+        return 0.0;
+    }
+    let bucket = u32(b.y * n + b.x);
+    let packed = terrain.patches[CLEARING_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
+    let count = packed & 0xffffu;
+    if count == 0u {
+        return 0.0;
+    }
+    let start = packed >> 16u;
+    let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
+    let rects = refs + CLEARING_REF_SLOTS;
+    let wobble = CLEARING_WOBBLE_M * brush(xz, CLEARING_WOBBLE_SCALE_M, 0x5e771eu);
+    var cleared = 0.0;
+    for (var k = 0u; k < count; k++) {
+        let r = start + k;
+        let i = terrain.patches[refs + r / 4u].cells[r % 4u];
+        let rect = terrain.patches[rects + i];
+        let c = bitcast<f32>(rect.cells.x);
+        let s = bitcast<f32>(rect.cells.y);
+        let d = xz - rect.morph.xy;
+        // OrientedRect::to_local.
+        let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
+        let out = abs(uv) - rect.morph.zw;
+        cleared = max(cleared, clearing_fade(max(out.x, out.y) + wobble));
+    }
+    return cleared;
+}
+
+// The clearing's fade by the signed distance outside a rect (m): 1 CLEARING_FADE_M inside it,
+// 0 at its edge.
+fn clearing_fade(out_m: f32) -> f32 {
+    return 1.0 - smoothstep(-CLEARING_FADE_M, 0.0, out_m);
 }
 
 // A unit hash of a parcel or block (0..1).
@@ -1023,7 +1080,10 @@ fn paint(
     if lu.x + lu.y > 0.002 && height < FIELD_SEA_CHECK_M && shore_near(params, xz) {
         sea_margin = field_sea_margin(params, xz);
     }
-    let cover = surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, sea_margin);
+    // A settlement's clearing carries neither forest nor fields: its own open ground.
+    let settled = settlement_clearing(xz);
+    let cover =
+        surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, sea_margin) * (1.0 - settled);
     let ice = surf.flags.y;
     let shore = surf.flags.z;
     let barren = surf.flags.w;
@@ -1122,9 +1182,16 @@ fn paint(
     var field_weight = 0.0;
     var field_tilled = 0.0;
     if farmable > 0.0 && lu.x + lu.y > 0.002 {
-        field_weight = farm.weight * farmable * sea_margin;
+        field_weight = farm.weight * farmable * sea_margin * (1.0 - settled);
         field_tilled = farm.tilled;
         c = mix(c, farm.colour, field_weight);
+    }
+    // The clearing is the village's own ground: grass, as pasture is, where the land grows
+    // wood, and its bare ground in dry country; never field or forest.
+    if settled > 0.0 {
+        let grassy = smoothstep(CLEARING_GRASS_COVER.x, CLEARING_GRASS_COVER.y, surf.flags.x);
+        let green = mix(surf.ground, mix(surf.ground, PASTURE, 0.7), grassy);
+        c = mix(c, green, settled * FIELD_STRENGTH);
     }
 
     // The rock on steep slopes (its weight is above).
