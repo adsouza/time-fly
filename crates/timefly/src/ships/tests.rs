@@ -375,6 +375,8 @@ fn every_kit_keeps_to_its_hull() {
         "chinese-junk",
         "river-paddle-steamer",
         "river-cargo-ship",
+        "european-river-barge",
+        "motor-barge",
         "dugout-canoe",
         "birchbark-canoe",
     ] {

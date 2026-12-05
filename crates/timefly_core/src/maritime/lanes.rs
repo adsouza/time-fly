@@ -12,9 +12,9 @@
 //!   sampled every [`LANE_SAMPLE_M`] along and across, it takes the cheapest way through deep
 //!   points that moves at most one sample across per sample along (at most 45° off the chord),
 //!   paying for standing off and for each turn, so it eases out before a headland. Deep means standing water at least the draft plus [`SHOAL_MARGIN_M`] deep, with the same
-//!   [`SHORE_CLEAR_M`] away on all four sides, so a hull keeps off the shore. The longest
-//!   unbroken run inside the region, at least [`MIN_LANE_M`] long, is the path, smoothed as a
-//!   traced river is.
+//!   [`SHORE_CLEAR_M`] away on all four sides, so a hull keeps off the shore. Every unbroken run
+//!   inside the region at least [`MIN_LANE_M`] long is a path ([`lane_paths`]), smoothed as a
+//!   traced river is, so a port beside a short deep stretch still sees the lane pass.
 //! - **In a region, a lake** ([`lake_path`]) is a loop about the deep point nearest the lake's
 //!   point: in each of [`LOOP_RAYS`] directions out to [`LOOP_REACH_M`], a share of the way to the
 //!   shore, halved until the whole smoothed loop is deep.
@@ -187,17 +187,29 @@ fn smoothed_path(
     (points.len() >= 2).then_some(points)
 }
 
-/// The lane `route` (region-local) as the region's drawn water carries a hull needing `need_m`
-/// of depth (module docs); `depth` is [`standing_depth_at`] on the shown grid. `None` when no
-/// run of at least [`MIN_LANE_M`] is deep.
+/// The longest of [`lane_paths`]. `None` when no run of at least [`MIN_LANE_M`] is deep.
 pub fn lane_path(
     depth: impl Fn(DVec2) -> Option<f64>,
     route: &[DVec2],
     inside: impl Fn(DVec2) -> bool,
     need_m: f64,
 ) -> Option<DrawnPath> {
+    lane_paths(depth, route, inside, need_m)
+        .into_iter()
+        .max_by(|a, b| a.length_m().total_cmp(&b.length_m()))
+}
+
+/// The lane `route` (region-local) as the region's drawn water carries a hull needing `need_m`
+/// of depth (module docs), one path per deep run of at least [`MIN_LANE_M`], in order along the
+/// route; `depth` is [`standing_depth_at`] on the shown grid.
+pub fn lane_paths(
+    depth: impl Fn(DVec2) -> Option<f64>,
+    route: &[DVec2],
+    inside: impl Fn(DVec2) -> bool,
+    need_m: f64,
+) -> Vec<DrawnPath> {
     if route.len() < 2 {
-        return None;
+        return Vec::new();
     }
     let reach = (OFFSHORE_REACH_M / LANE_SAMPLE_M) as i32;
     let offsets: Vec<f64> = (-reach..=reach)
@@ -212,7 +224,7 @@ pub fn lane_path(
     let off_cost = |o: f64| OFF_CHORD_COST * o.abs() / LANE_SAMPLE_M;
     // Each run: the cheapest offsets through its samples (a Viterbi pass): each sample moves at
     // most one offset across from the last, onto a clear point.
-    let mut longest: Vec<DVec2> = Vec::new();
+    let mut runs: Vec<Vec<DVec2>> = Vec::new();
     let mut close = |back: &[Vec<i8>], cost: &[f64], end: usize| {
         let Some(mut j) = (0..cost.len())
             .filter(|&j| cost[j].is_finite())
@@ -227,9 +239,7 @@ pub fn lane_path(
             j = (j as i32 + i32::from(from[j])) as usize;
         }
         run.reverse();
-        if length_m(&run) > length_m(&longest) {
-            longest = run;
-        }
+        runs.push(run);
     };
     let m = offsets.len();
     let mut cost = vec![f64::INFINITY; m];
@@ -279,15 +289,15 @@ pub fn lane_path(
     if !back.is_empty() {
         close(&back, &cost, samples.len() - 1);
     }
-    if longest.len() < 2 {
-        return None;
-    }
-    let points = smoothed_path(&depth, &longest, need_m)?;
-    if length_m(&points) < MIN_LANE_M {
-        return None;
-    }
-    let widths = vec![SHORE_CLEAR_M; points.len()];
-    Some(DrawnPath::new(points, widths))
+    runs.into_iter()
+        .filter(|run| length_m(run) >= MIN_LANE_M)
+        .filter_map(|run| smoothed_path(&depth, &run, need_m))
+        .filter(|points| length_m(points) >= MIN_LANE_M)
+        .map(|points| {
+            let widths = vec![SHORE_CLEAR_M; points.len()];
+            DrawnPath::new(points, widths)
+        })
+        .collect()
 }
 
 /// The lake loop about region-local `at` for a hull needing `need_m` of depth (module docs).
@@ -465,6 +475,15 @@ mod tests {
         let path = lane_path(strait, &route, |_| true, 3.0).expect("a path");
         assert!(path.points().iter().all(|p| p.x > 10_000.0));
         assert!(path.length_m() > 19_000.0);
+        // Both stretches are paths, the 5 km one before the land too: a port beside it sees
+        // the lane pass.
+        let paths = lane_paths(strait, &route, |_| true, 3.0);
+        assert_eq!(paths.len(), 2);
+        assert!(paths[0].points().iter().all(|p| p.x < 0.0));
+        assert!(paths[1].points().iter().all(|p| p.x > 10_000.0));
+        // A stretch under MIN_LANE_M is no path.
+        let short = [DVec2::new(-1_000.0, 0.0), DVec2::new(30_000.0, 0.0)];
+        assert_eq!(lane_paths(strait, &short, |_| true, 3.0).len(), 1);
     }
 
     #[test]

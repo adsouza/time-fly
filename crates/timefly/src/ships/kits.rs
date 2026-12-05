@@ -654,6 +654,96 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.45, 0.32, 0.2, 0.85),
             )
         },
+        // A long, low galley with a spur at the bow, two lateen-rigged masts and a bank of
+        // oars each side: the Byzantine dromon and the Venetian and Genoese galleys.
+        "medieval-galley" => VesselKit {
+            colours: vec![
+                paint(0.22, 0.15, 0.1, 0.8),
+                paint(0.6, 0.15, 0.1, 0.8),
+                COTTON,
+            ],
+            sail_colour: 2,
+            masts: vec![
+                Mast {
+                    at: 0.25,
+                    height_m: 14.0,
+                    radius_m: 0.22,
+                    rig: Rig::Lateen {
+                        yard_m: 18.0,
+                        foot_m: 2.0,
+                        peak_m: 12.0,
+                    },
+                },
+                Mast {
+                    at: -0.2,
+                    height_m: 10.0,
+                    radius_m: 0.18,
+                    rig: Rig::Lateen {
+                        yard_m: 12.0,
+                        foot_m: 2.0,
+                        peak_m: 8.0,
+                    },
+                },
+            ],
+            cabins: vec![Cabin {
+                at: -0.82,
+                length_share: 0.1,
+                beam_share: 0.8,
+                height_m: 1.6,
+                base_m: 0.0,
+                colour: 1,
+            }],
+            oars: Some(Oars {
+                per_side: 25,
+                length_m: 7.0,
+            }),
+            ..bare(
+                HullForm {
+                    deck_m: 1.3,
+                    prow_rise_m: 1.2,
+                    stern_rise_m: 2.0,
+                    rise_power: 2.5,
+                    fineness: 5.0,
+                    end_share: 0.05,
+                    flat_to: 0.6,
+                    chine: 0.7,
+                    ..BASE_FORM
+                },
+                paint(0.22, 0.15, 0.1, 0.8),
+            )
+        },
+        // A flat-bottomed, square-ended plank barge with one mast and a square sail, steered
+        // from the stern: the Blackfriars barge, and the river barges and lighters after it.
+        "european-river-barge" => VesselKit {
+            colours: vec![DARK_WOOD, paint(0.62, 0.5, 0.36, 0.95)],
+            sail_colour: 1,
+            masts: vec![Mast {
+                at: 0.2,
+                height_m: 9.0,
+                radius_m: 0.15,
+                rig: Rig::Square {
+                    width_m: 5.5,
+                    height_m: 5.0,
+                    foot_m: 1.5,
+                },
+            }],
+            steering_oar: Some(SteeringOar { length_share: 0.25 }),
+            ..bare(
+                HullForm {
+                    ends: Ends::Square,
+                    deck_m: 0.8,
+                    prow_rise_m: 0.5,
+                    stern_rise_m: 0.4,
+                    rise_power: 2.0,
+                    fineness: 2.0,
+                    end_share: 0.12,
+                    flat_to: 0.8,
+                    chine: 0.9,
+                    ..BASE_FORM
+                },
+                DARK_WOOD,
+            )
+        },
         // A raking prow and a high stern, two lateen sails and a poop aft.
         "dhow" => VesselKit {
             colours: vec![
@@ -1104,6 +1194,63 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                     ..BASE_FORM
                 },
                 paint(0.12, 0.12, 0.13, 0.6),
+            )
+        },
+        // A long, low steel barge: one open hold under hatch covers, a small wheelhouse over
+        // the cabin aft and a short exhaust stack.
+        "motor-barge" => VesselKit {
+            colours: vec![
+                paint(0.15, 0.17, 0.2, 0.6),
+                paint(0.9, 0.9, 0.88, 0.7),
+                paint(0.35, 0.22, 0.12, 0.7),
+            ],
+            cabins: vec![
+                Cabin {
+                    at: 0.05,
+                    length_share: 0.7,
+                    beam_share: 0.85,
+                    height_m: 0.7,
+                    base_m: 0.0,
+                    colour: 2,
+                },
+                Cabin {
+                    at: -0.86,
+                    length_share: 0.12,
+                    beam_share: 0.9,
+                    height_m: 1.6,
+                    base_m: 0.0,
+                    colour: 1,
+                },
+                Cabin {
+                    at: -0.86,
+                    length_share: 0.08,
+                    beam_share: 0.6,
+                    height_m: 1.5,
+                    base_m: 1.6,
+                    colour: 1,
+                },
+            ],
+            funnels: vec![Funnel {
+                at: -0.94,
+                z_share: 0.3,
+                height_m: 2.0,
+                radius_m: 0.2,
+                base_m: 1.6,
+                colour: 0,
+            }],
+            ..bare(
+                HullForm {
+                    deck_m: 1.0,
+                    prow_rise_m: 0.4,
+                    stern_rise_m: 0.2,
+                    rise_power: 3.0,
+                    fineness: 2.5,
+                    end_share: 0.06,
+                    flat_to: 0.9,
+                    chine: 0.95,
+                    ..BASE_FORM
+                },
+                paint(0.15, 0.17, 0.2, 0.6),
             )
         },
         // A tall white hull with passenger decks, the bridge forward and a funnel aft.

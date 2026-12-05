@@ -7,7 +7,7 @@
 //! - **In the region** ([`Ships`]): each valid route that enters the region is drawn there: a
 //!   river traced along the region's drawn river ([`trace_longest`]) from its first point inside, keeping
 //!   a hull's corners clear of the banks; a coast or lane along its chord on the drawn sea, stepped
-//!   offshore round the shallows ([`lane_path`]); a lake as a loop about its point
+//!   offshore round the shallows, every deep stretch of it ([`lane_paths`]); a lake as a loop about its point
 //!   ([`lake_path`]). Each gets [`Vessel::count_on`] boats for the drawn length.
 //! - **Each frame** ([`pose_ships`]): every boat's place on its traced path is a function of its
 //!   slot and the virtual clock ([`travel`]); it floats at the drawn water's level with its heave,
@@ -51,7 +51,7 @@ use timefly_core::maritime::drawn::{
     DrawnPath, DrawnWater, drawn_water_at, people_along, trace_longest,
 };
 use timefly_core::maritime::lanes::{
-    SHOAL_MARGIN_M, lake_path, lake_route, lane_path, lane_route, standing_depth_at,
+    SHOAL_MARGIN_M, lake_path, lake_route, lane_paths, lane_route, standing_depth_at,
 };
 use timefly_core::maritime::motion::{phase_m, slot_seed, sway, travel};
 use timefly_core::maritime::routes::{Route, RouteError, river_route};
@@ -444,13 +444,19 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
             let route = r.as_ref().ok()?;
             let need_m = v.hull.draft_m + SHOAL_MARGIN_M;
             let depth = |p| standing_depth_at(grid, p);
-            let path = match &v.water {
+            let paths = match &v.water {
                 Water::River { .. } => {
                     let local = route_in_region(grid, route)?;
-                    trace_longest(|p| drawn_water_at(grid, p), &local, inside, v.hull.beam_m)?
+                    vec![trace_longest(
+                        |p| drawn_water_at(grid, p),
+                        &local,
+                        inside,
+                        v.hull.beam_m,
+                    )?]
                 }
+                // Every deep stretch, so a port beside a short one still sees the lane.
                 Water::Coast { .. } | Water::SeaLane { .. } => {
-                    lane_path(depth, &route_in_region(grid, route)?, inside, need_m)?
+                    lane_paths(depth, &route_in_region(grid, route)?, inside, need_m)
                 }
                 Water::Lake { .. } => {
                     let (x, z) = grid
@@ -458,14 +464,15 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
                         .frame()
                         .basis()
                         .dir_to_local(RenderDir(route.points()[0]))?;
-                    lake_path(depth, DVec2::new(x, z), inside, need_m)?
+                    vec![lake_path(depth, DVec2::new(x, z), inside, need_m)?]
                 }
             };
-            Some(ShownRoute {
+            Some(paths.into_iter().map(|path| ShownRoute {
                 vessel: *k,
                 path: Arc::new(path),
-            })
+            }))
         })
+        .flatten()
         .collect()
 }
 

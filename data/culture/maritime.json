@@ -140,18 +140,37 @@
     {
       "id": "classical-merchantman",
       "name": "Classical merchantman",
-      "era": ["700 BCE", "500 CE"],
+      "era": ["1100 BCE", "500 CE"],
       "hull": { "length_m": 25.0, "beam_m": 7.0, "draft_m": 2.2 },
       "speed_mps": 2.2,
       "look": "A broad, round-hulled sailing ship with a big square mainsail, a small foresail on a raked foremast and a goose-neck sternpost.",
       "calls": [
         "size: 25 m by 7 m, between the Kyrenia ship and the largest grain carriers",
-        "speed: 2.2 m/s under sail"
+        "speed: 2.2 m/s under sail",
+        "range: from about 1100 BCE, when Phoenician round ships sailed from Tyre to Carthage and Gadir"
       ],
       "citations": [
         "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)",
         "Steffy, J. R. (1985). The Kyrenia ship: an interim report on its hull construction. American Journal of Archaeology 89(1): 71-101. (A Greek merchantman of the late 4th century BCE.)",
-        "Rickman, G. (1980). The Corn Supply of Ancient Rome. Oxford: Clarendon Press. (The Alexandrian grain fleet to Puteoli and Ostia.)"
+        "Rickman, G. (1980). The Corn Supply of Ancient Rome. Oxford: Clarendon Press. (The Alexandrian grain fleet to Puteoli and Ostia.)",
+        "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)"
+      ]
+    },
+    {
+      "id": "medieval-galley",
+      "name": "Medieval galley",
+      "era": ["500 CE", "1600 CE"],
+      "hull": { "length_m": 40.0, "beam_m": 5.0, "draft_m": 1.5 },
+      "speed_mps": 3.0,
+      "look": "A long, low oared hull with a spur at the bow, one or two lateen-rigged masts and a raised stern: the Byzantine dromon, then the war and merchant galleys of Venice, Genoa and Barcelona.",
+      "calls": [
+        "size: 40 m by 5 m, between the dromon and Venice's great galleys",
+        "speed: 3 m/s, rowed or under sail",
+        "look: one galley stands for eleven centuries"
+      ],
+      "citations": [
+        "Pryor, J. H. & Jeffreys, E. M. (2006). The Age of the ΔΡΟΜΩΝ: The Byzantine Navy ca 500-1204. Leiden: Brill. (The dromon and the oared galleys after it.)",
+        "Lane, F. C. (1973). Venice: A Maritime Republic. Baltimore: Johns Hopkins University Press. (The merchant galleys' voyages from Venice to Alexandria, Constantinople and the west.)"
       ]
     },
     {
@@ -320,6 +339,38 @@
         "speed: 4 m/s"
       ],
       "citations": [
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "european-river-barge",
+      "name": "European river barge",
+      "era": ["1 CE", "1900 CE"],
+      "hull": { "length_m": 18.0, "beam_m": 4.5, "draft_m": 1.0 },
+      "speed_mps": 1.5,
+      "look": "A flat-bottomed, square-ended plank barge with one mast and a square sail, steered by an oar at the stern, sailed, rowed or towed from the bank.",
+      "calls": [
+        "size: 18 m by 4.5 m, about the Blackfriars and County Hall barges; later lighters and sailing barges were larger",
+        "speed: 1.5 m/s"
+      ],
+      "citations": [
+        "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "motor-barge",
+      "name": "Motor barge",
+      "era": ["1900 CE", "present"],
+      "hull": { "length_m": 38.0, "beam_m": 5.0, "draft_m": 1.2 },
+      "speed_mps": 3.0,
+      "look": "A long, low steel barge, its hold under hatch covers, with a small wheelhouse over the cabin aft and a short exhaust stack.",
+      "calls": [
+        "size: 38 m by 5 m, the Freycinet gauge; drawn part-loaded at a 1.2 m draught, as on small rivers and tidal reaches",
+        "speed: 3 m/s"
+      ],
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
         "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
       ]
     },
@@ -655,15 +706,18 @@
         "kind": "sea_lane",
         "name": "The Gulf to Malabar",
         "points": [
+          [27.6, 52.35],
           [27.4, 52.5],
           [26.6, 53.2],
           [26.0, 54.6],
+          [26.98, 56.55],
           [26.4, 56.6],
-          [24.0, 59.5],
+          [23.7, 58.65],
+          [22.6, 60.0],
           [18.0, 66.0],
           [11.25, 75.5]
         ],
-        "note": "from Siraf through the Strait of Hormuz and across the Arabian Sea on the monsoon to Calicut"
+        "note": "from Siraf by Hormuz through the strait, down the Oman coast to Muscat and across the Arabian Sea on the monsoon to Calicut"
       },
       "era": ["1 CE", "present"],
       "traffic_per_100km": 0.5,
@@ -682,6 +736,9 @@
         "name": "The Konkan and Malabar coasts",
         "points": [
           [20.6, 71.0],
+          [21.2, 72.2],
+          [21.5, 72.5],
+          [21.05, 72.55],
           [20.4, 72.7],
           [18.9, 72.7],
           [18.5, 72.8],
@@ -694,7 +751,7 @@
           [11.25, 75.7],
           [9.97, 76.15]
         ],
-        "note": "coastal craft from Diu by Bombay, Chaul, Dabhol and Goa down to Calicut and Cochin: the local boats that carried the coast's trade and, under the Portuguese, sailed in the cafilas and lightered cargo up the Mandovi to Goa"
+        "note": "coastal craft from Diu up the Gulf of Khambhat to Bharuch's roadstead and Surat's, then by Bombay, Chaul, Dabhol and Goa down to Calicut and Cochin: the local boats that carried the coast's trade and, under the Portuguese, sailed in the cafilas and lightered cargo up the Mandovi to Goa"
       },
       "era": ["1 CE", "present"],
       "traffic_per_100km": 1.0,
@@ -715,12 +772,23 @@
         "kind": "coast",
         "name": "The East African coast",
         "points": [
-          [2.0, 45.5],
-          [-2.4, 41.2],
-          [-6.1, 39.75],
-          [-8.9, 39.65]
+          [2.0, 45.4],
+          [-2.4, 41.1],
+          [-4.1, 39.75],
+          [-5.5, 39.35],
+          [-6.15, 39.1],
+          [-6.6, 39.25],
+          [-7.3, 40.0],
+          [-8.3, 40.0],
+          [-8.9, 39.65],
+          [-11.0, 40.9],
+          [-15.0, 40.95],
+          [-16.2, 40.5],
+          [-17.2, 39.2],
+          [-19.3, 36.4],
+          [-20.15, 34.85]
         ],
-        "note": "down the coast from Mogadishu by Lamu and Zanzibar to Kilwa"
+        "note": "down the coast from Mogadishu by Lamu, Mombasa and Zanzibar to Kilwa, and on past Mozambique to Sofala"
       },
       "era": ["1 CE", "present"],
       "traffic_per_100km": 0.5,
@@ -964,18 +1032,22 @@
           [23.2, 117.5],
           [22.4, 116.0],
           [21.8, 114.2],
-          [16.0, 111.5],
+          [15.95, 108.5],
+          [15.3, 109.0],
+          [14.2, 109.4],
+          [13.5, 109.6],
           [12.0, 110.0],
           [8.0, 106.5],
           [2.0, 105.3]
         ],
-        "note": "from Quanzhou by Guangzhou and the Champa coast to the approaches of the Strait of Malacca"
+        "note": "from Quanzhou past the Pearl River's mouth, outside Hainan to Hội An and down the Champa coast to the approaches of the Strait of Malacca"
       },
-      "era": ["900 CE", "1900 CE"],
+      "era": ["600 CE", "1900 CE"],
       "traffic_per_100km": 0.5,
       "citations": [
         "Green, J. (1983). The Song dynasty shipwreck at Quanzhou, Fujian Province, People's Republic of China. International Journal of Nautical Archaeology 12(3): 253-261. (A seagoing junk of the 1270s, about 34 m by 11 m.)",
-        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)"
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)",
+        "Li Tana (1998). Nguyễn Cochinchina: Southern Vietnam in the Seventeenth and Eighteenth Centuries. Ithaca: Cornell Southeast Asia Program. (Hội An as the port of the Chinese and Japanese junk trade.)"
       ]
     },
     {
@@ -986,17 +1058,22 @@
         "kind": "sea_lane",
         "name": "Ningbo to Hakata",
         "points": [
+          [30.45, 121.1],
+          [30.3, 121.5],
+          [29.97, 121.75],
           [29.95, 121.9],
           [29.9, 122.4],
           [31.5, 126.0],
-          [33.8, 130.0]
+          [33.8, 130.0],
+          [33.66, 130.32]
         ],
-        "note": "from Ningbo across the East China Sea to Hakata Bay"
+        "note": "from Hangzhou Bay by Ningbo's port at Zhenhai across the East China Sea to Hakata Bay"
       },
-      "era": ["900 CE", "1900 CE"],
+      "era": ["600 CE", "1900 CE"],
       "traffic_per_100km": 0.3,
       "citations": [
-        "Verschuer, C. von (2006). Across the Perilous Sea: Japanese Trade with China and Korea from the Seventh to the Sixteenth Centuries. Ithaca: Cornell East Asia Series. (Chinese merchant junks between Ningbo and Hakata.)"
+        "Verschuer, C. von (2006). Across the Perilous Sea: Japanese Trade with China and Korea from the Seventh to the Sixteenth Centuries. Ithaca: Cornell East Asia Series. (Chinese merchant junks between Ningbo and Hakata.)",
+        "Batten, B. L. (2006). Gateway to Japan: Hakata in War and Peace, 500-1300. Honolulu: University of Hawai'i Press. (Hakata as Japan's port for China and Korea, and the envoy ships' passage between Hakata and Naniwa.)"
       ]
     },
     {
@@ -1544,6 +1621,2768 @@
       "citations": [
         "Bandelier, A. F. (1910). The Islands of Titicaca and Koati. New York: Hispanic Society of America. (Totora reed boats, balsas, on the lake.)",
         "Orlove, B. (2002). Lines in the Water: Nature and Culture at Lake Titicaca. Berkeley: University of California Press. (Totora and the lake's reed boats.)"
+      ]
+    },
+    {
+      "id": "med-west-merchantman",
+      "type": "classical-merchantman",
+      "culture": "Phoenician, Greek and Roman",
+      "water": {
+        "kind": "coast",
+        "name": "Cádiz to Barcelona, Marseille, Genoa and Ostia",
+        "points": [
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75],
+          [36.35, -4.3],
+          [36.6, -2.05],
+          [37.55, -0.5],
+          [38.7, 0.45],
+          [41.3, 2.3],
+          [41.5, 2.7],
+          [41.9, 3.4],
+          [42.35, 3.45],
+          [43.2, 5.3],
+          [43.0, 6.6],
+          [44.3, 8.95],
+          [43.05, 9.6],
+          [42.55, 10.55],
+          [42.15, 11.3],
+          [41.7, 12.15]
+        ],
+        "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"
+      },
+      "era": ["1100 BCE", "500 CE"],
+      "traffic_per_100km": 0.5,
+      "calls": [
+        "range: from the Phoenician voyages to Gadir; Massalia's and Rome's trade later"
+      ],
+      "citations": [
+        "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)",
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)",
+        "Horden, P. & Purcell, N. (2000). The Corrupting Sea: A Study of Mediterranean History. Oxford: Blackwell. (Coastal tramping between the Mediterranean's ports.)"
+      ]
+    },
+    {
+      "id": "med-west-galley",
+      "type": "medieval-galley",
+      "culture": "Byzantine, Genoese and Catalan",
+      "water": {
+        "kind": "coast",
+        "name": "Cádiz to Barcelona, Marseille, Genoa and Ostia",
+        "points": [
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75],
+          [36.35, -4.3],
+          [36.6, -2.05],
+          [37.55, -0.5],
+          [38.7, 0.45],
+          [41.3, 2.3],
+          [41.5, 2.7],
+          [41.9, 3.4],
+          [42.35, 3.45],
+          [43.2, 5.3],
+          [43.0, 6.6],
+          [44.3, 8.95],
+          [43.05, 9.6],
+          [42.55, 10.55],
+          [42.15, 11.3],
+          [41.7, 12.15]
+        ],
+        "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"
+      },
+      "era": ["500 CE", "1600 CE"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Pryor, J. H. & Jeffreys, E. M. (2006). The Age of the ΔΡΟΜΩΝ: The Byzantine Navy ca 500-1204. Leiden: Brill. (The dromon and the oared galleys after it.)",
+        "Abulafia, D. (2011). The Great Sea: A Human History of the Mediterranean. London: Allen Lane. (Genoese, Pisan and Catalan shipping in the western Mediterranean.)"
+      ]
+    },
+    {
+      "id": "med-west-steamer",
+      "type": "steamship",
+      "culture": "European",
+      "water": {
+        "kind": "coast",
+        "name": "Cádiz to Barcelona, Marseille, Genoa and Ostia",
+        "points": [
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75],
+          [36.35, -4.3],
+          [36.6, -2.05],
+          [37.55, -0.5],
+          [38.7, 0.45],
+          [41.3, 2.3],
+          [41.5, 2.7],
+          [41.9, 3.4],
+          [42.35, 3.45],
+          [43.2, 5.3],
+          [43.0, 6.6],
+          [44.3, 8.95],
+          [43.05, 9.6],
+          [42.55, 10.55],
+          [42.15, 11.3],
+          [41.7, 12.15]
+        ],
+        "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "med-west-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "coast",
+        "name": "Cádiz to Barcelona, Marseille, Genoa and Ostia",
+        "points": [
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75],
+          [36.35, -4.3],
+          [36.6, -2.05],
+          [37.55, -0.5],
+          [38.7, 0.45],
+          [41.3, 2.3],
+          [41.5, 2.7],
+          [41.9, 3.4],
+          [42.35, 3.45],
+          [43.2, 5.3],
+          [43.0, 6.6],
+          [44.3, 8.95],
+          [43.05, 9.6],
+          [42.55, 10.55],
+          [42.15, 11.3],
+          [41.7, 12.15]
+        ],
+        "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "med-south-merchantman",
+      "type": "classical-merchantman",
+      "culture": "Phoenician, Greek and Roman",
+      "water": {
+        "kind": "coast",
+        "name": "Ostia to Naples, Syracuse and Carthage",
+        "points": [
+          [41.7, 12.15],
+          [41.1, 13.05],
+          [40.75, 14.1],
+          [40.55, 14.1],
+          [38.6, 15.6],
+          [37.9, 15.45],
+          [37.05, 15.35],
+          [36.55, 15.2],
+          [36.45, 14.0],
+          [37.15, 11.2],
+          [36.9, 10.45]
+        ],
+        "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"
+      },
+      "era": ["800 BCE", "500 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)",
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)",
+        "Horden, P. & Purcell, N. (2000). The Corrupting Sea: A Study of Mediterranean History. Oxford: Blackwell. (Coastal tramping between the Mediterranean's ports.)"
+      ]
+    },
+    {
+      "id": "med-south-galley",
+      "type": "medieval-galley",
+      "culture": "Byzantine and Italian",
+      "water": {
+        "kind": "coast",
+        "name": "Ostia to Naples, Syracuse and Carthage",
+        "points": [
+          [41.7, 12.15],
+          [41.1, 13.05],
+          [40.75, 14.1],
+          [40.55, 14.1],
+          [38.6, 15.6],
+          [37.9, 15.45],
+          [37.05, 15.35],
+          [36.55, 15.2],
+          [36.45, 14.0],
+          [37.15, 11.2],
+          [36.9, 10.45]
+        ],
+        "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"
+      },
+      "era": ["500 CE", "1600 CE"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Pryor, J. H. & Jeffreys, E. M. (2006). The Age of the ΔΡΟΜΩΝ: The Byzantine Navy ca 500-1204. Leiden: Brill. (The dromon and the oared galleys after it.)",
+        "Abulafia, D. (2011). The Great Sea: A Human History of the Mediterranean. London: Allen Lane. (Genoese, Pisan and Catalan shipping in the western Mediterranean.)"
+      ]
+    },
+    {
+      "id": "med-south-steamer",
+      "type": "steamship",
+      "culture": "European",
+      "water": {
+        "kind": "coast",
+        "name": "Ostia to Naples, Syracuse and Carthage",
+        "points": [
+          [41.7, 12.15],
+          [41.1, 13.05],
+          [40.75, 14.1],
+          [40.55, 14.1],
+          [38.6, 15.6],
+          [37.9, 15.45],
+          [37.05, 15.35],
+          [36.55, 15.2],
+          [36.45, 14.0],
+          [37.15, 11.2],
+          [36.9, 10.45]
+        ],
+        "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "med-south-ferry",
+      "type": "ferry",
+      "culture": "Italian and Tunisian",
+      "water": {
+        "kind": "coast",
+        "name": "Ostia to Naples, Syracuse and Carthage",
+        "points": [
+          [41.7, 12.15],
+          [41.1, 13.05],
+          [40.75, 14.1],
+          [40.55, 14.1],
+          [38.6, 15.6],
+          [37.9, 15.45],
+          [37.05, 15.35],
+          [36.55, 15.2],
+          [36.45, 14.0],
+          [37.15, 11.2],
+          [36.9, 10.45]
+        ],
+        "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "med-east-merchantman",
+      "type": "classical-merchantman",
+      "culture": "Phoenician, Greek and Roman",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "points": [
+          [31.3, 29.85],
+          [33.3, 35.1],
+          [34.55, 33.9],
+          [34.5, 32.2],
+          [35.0, 27.7],
+          [35.35, 26.6],
+          [36.2, 25.2],
+          [36.55, 24.75],
+          [36.85, 24.62],
+          [37.2, 24.2],
+          [37.6, 24.2],
+          [37.88, 23.55]
+        ],
+        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+      },
+      "era": ["1100 BCE", "500 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)",
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)",
+        "Horden, P. & Purcell, N. (2000). The Corrupting Sea: A Study of Mediterranean History. Oxford: Blackwell. (Coastal tramping between the Mediterranean's ports.)"
+      ]
+    },
+    {
+      "id": "med-east-galley",
+      "type": "medieval-galley",
+      "culture": "Byzantine, Arab and Venetian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "points": [
+          [31.3, 29.85],
+          [33.3, 35.1],
+          [34.55, 33.9],
+          [34.5, 32.2],
+          [35.0, 27.7],
+          [35.35, 26.6],
+          [36.2, 25.2],
+          [36.55, 24.75],
+          [36.85, 24.62],
+          [37.2, 24.2],
+          [37.6, 24.2],
+          [37.88, 23.55]
+        ],
+        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+      },
+      "era": ["500 CE", "1600 CE"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Pryor, J. H. & Jeffreys, E. M. (2006). The Age of the ΔΡΟΜΩΝ: The Byzantine Navy ca 500-1204. Leiden: Brill. (The dromon and the oared galleys after it.)",
+        "Lane, F. C. (1973). Venice: A Maritime Republic. Baltimore: Johns Hopkins University Press. (The merchant galleys' voyages from Venice to Alexandria, Constantinople and the west.)"
+      ]
+    },
+    {
+      "id": "med-east-steamer",
+      "type": "steamship",
+      "culture": "European and Egyptian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "points": [
+          [31.3, 29.85],
+          [33.3, 35.1],
+          [34.55, 33.9],
+          [34.5, 32.2],
+          [35.0, 27.7],
+          [35.35, 26.6],
+          [36.2, 25.2],
+          [36.55, 24.75],
+          [36.85, 24.62],
+          [37.2, 24.2],
+          [37.6, 24.2],
+          [37.88, 23.55]
+        ],
+        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "med-east-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Alexandria to Tyre, Crete and the Piraeus",
+        "points": [
+          [31.3, 29.85],
+          [33.3, 35.1],
+          [34.55, 33.9],
+          [34.5, 32.2],
+          [35.0, 27.7],
+          [35.35, 26.6],
+          [36.2, 25.2],
+          [36.55, 24.75],
+          [36.85, 24.62],
+          [37.2, 24.2],
+          [37.6, 24.2],
+          [37.88, 23.55]
+        ],
+        "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "levant-galley",
+      "type": "bronze-age-galley",
+      "culture": "Egyptian and Levantine",
+      "water": {
+        "kind": "coast",
+        "name": "The Nile mouths to Tyre, Byblos and Ugarit",
+        "points": [
+          [31.55, 31.9],
+          [32.3, 34.4],
+          [33.3, 35.1],
+          [34.12, 35.6],
+          [34.9, 35.8],
+          [35.6, 35.65]
+        ],
+        "note": "up the Levantine coast from the Nile's mouths by Tyre and Byblos to Ugarit: the Bronze Age route for Lebanese cedar to Egypt"
+      },
+      "era": ["2000 BCE", "1100 BCE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wachsmann, S. (1998). Seagoing Ships and Seamanship in the Bronze Age Levant. College Station: Texas A&M University Press. (Minoan, Mycenaean and Levantine galleys and merchant ships.)"
+      ]
+    },
+    {
+      "id": "levant-merchant",
+      "type": "bronze-age-merchant-ship",
+      "culture": "Levantine and Cypriot",
+      "water": {
+        "kind": "coast",
+        "name": "The Nile mouths to Tyre, Byblos and Ugarit",
+        "points": [
+          [31.55, 31.9],
+          [32.3, 34.4],
+          [33.3, 35.1],
+          [34.12, 35.6],
+          [34.9, 35.8],
+          [35.6, 35.65]
+        ],
+        "note": "up the Levantine coast from the Nile's mouths by Tyre and Byblos to Ugarit: the Bronze Age route for Lebanese cedar to Egypt"
+      },
+      "era": ["1500 BCE", "1100 BCE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Wachsmann, S. (1998). Seagoing Ships and Seamanship in the Bronze Age Levant. College Station: Texas A&M University Press. (Minoan, Mycenaean and Levantine galleys and merchant ships.)",
+        "Pulak, C. (1998). The Uluburun shipwreck: an overview. International Journal of Nautical Archaeology 27(3): 188-224. (A merchant ship of about 15 m, sunk off Lycia about 1300 BCE with copper, tin and glass from the Levant and Cyprus.)"
+      ]
+    },
+    {
+      "id": "levant-merchantman",
+      "type": "classical-merchantman",
+      "culture": "Phoenician",
+      "water": {
+        "kind": "coast",
+        "name": "The Nile mouths to Tyre, Byblos and Ugarit",
+        "points": [
+          [31.55, 31.9],
+          [32.3, 34.4],
+          [33.3, 35.1],
+          [34.12, 35.6],
+          [34.9, 35.8],
+          [35.6, 35.65]
+        ],
+        "note": "up the Levantine coast from the Nile's mouths by Tyre and Byblos to Ugarit: the Bronze Age route for Lebanese cedar to Egypt"
+      },
+      "era": ["1100 BCE", "500 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Aubet, M. E. (2001). The Phoenicians and the West: Politics, Colonies and Trade. 2nd ed. Cambridge: Cambridge University Press. (Tyre's trade to Carthage and Gadir.)",
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)"
+      ]
+    },
+    {
+      "id": "marmara-merchantman",
+      "type": "classical-merchantman",
+      "culture": "Greek and Roman",
+      "water": {
+        "kind": "coast",
+        "name": "Constantinople to Gallipoli",
+        "points": [
+          [40.95, 28.98],
+          [40.75, 28.0],
+          [40.8, 27.6],
+          [40.45, 26.8]
+        ],
+        "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"
+      },
+      "era": ["660 BCE", "500 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Casson, L. (1971). Ships and Seamanship in the Ancient World. Princeton: Princeton University Press. (Greek and Roman galleys and merchantmen, and their voyages.)",
+        "Horden, P. & Purcell, N. (2000). The Corrupting Sea: A Study of Mediterranean History. Oxford: Blackwell. (Coastal tramping between the Mediterranean's ports.)"
+      ]
+    },
+    {
+      "id": "marmara-galley",
+      "type": "medieval-galley",
+      "culture": "Byzantine, Venetian and Ottoman",
+      "water": {
+        "kind": "coast",
+        "name": "Constantinople to Gallipoli",
+        "points": [
+          [40.95, 28.98],
+          [40.75, 28.0],
+          [40.8, 27.6],
+          [40.45, 26.8]
+        ],
+        "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"
+      },
+      "era": ["500 CE", "1600 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Pryor, J. H. & Jeffreys, E. M. (2006). The Age of the ΔΡΟΜΩΝ: The Byzantine Navy ca 500-1204. Leiden: Brill. (The dromon and the oared galleys after it.)",
+        "Lane, F. C. (1973). Venice: A Maritime Republic. Baltimore: Johns Hopkins University Press. (The merchant galleys' voyages from Venice to Alexandria, Constantinople and the west.)"
+      ]
+    },
+    {
+      "id": "marmara-steamer",
+      "type": "steamship",
+      "culture": "Ottoman and European",
+      "water": {
+        "kind": "coast",
+        "name": "Constantinople to Gallipoli",
+        "points": [
+          [40.95, 28.98],
+          [40.75, 28.0],
+          [40.8, 27.6],
+          [40.45, 26.8]
+        ],
+        "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "marmara-ferry",
+      "type": "ferry",
+      "culture": "Turkish",
+      "water": {
+        "kind": "coast",
+        "name": "Constantinople to Gallipoli",
+        "points": [
+          [40.95, 28.98],
+          [40.75, 28.0],
+          [40.8, 27.6],
+          [40.45, 26.8]
+        ],
+        "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "adriatic-galley",
+      "type": "medieval-galley",
+      "culture": "Venetian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Venice to Crete and Alexandria",
+        "points": [
+          [45.35, 12.5],
+          [44.5, 13.0],
+          [43.3, 14.3],
+          [42.2, 16.0],
+          [41.2, 17.0],
+          [40.85, 17.85],
+          [40.2, 18.8],
+          [39.3, 19.5],
+          [37.4, 20.6],
+          [36.6, 21.5],
+          [36.2, 22.6],
+          [35.7, 24.0],
+          [35.45, 25.15],
+          [35.45, 26.5],
+          [31.3, 29.85]
+        ],
+        "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"
+      },
+      "era": ["800 CE", "1600 CE"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Lane, F. C. (1973). Venice: A Maritime Republic. Baltimore: Johns Hopkins University Press. (The merchant galleys' voyages from Venice to Alexandria, Constantinople and the west.)",
+        "Pryor, J. H. & Jeffreys, E. M. (2006). The Age of the ΔΡΟΜΩΝ: The Byzantine Navy ca 500-1204. Leiden: Brill. (The dromon and the oared galleys after it.)"
+      ]
+    },
+    {
+      "id": "adriatic-steamer",
+      "type": "steamship",
+      "culture": "Austrian and Italian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Venice to Crete and Alexandria",
+        "points": [
+          [45.35, 12.5],
+          [44.5, 13.0],
+          [43.3, 14.3],
+          [42.2, 16.0],
+          [41.2, 17.0],
+          [40.85, 17.85],
+          [40.2, 18.8],
+          [39.3, 19.5],
+          [37.4, 20.6],
+          [36.6, 21.5],
+          [36.2, 22.6],
+          [35.7, 24.0],
+          [35.45, 25.15],
+          [35.45, 26.5],
+          [31.3, 29.85]
+        ],
+        "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "adriatic-ferry",
+      "type": "ferry",
+      "culture": "Italian and Greek",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Venice to Crete and Alexandria",
+        "points": [
+          [45.35, 12.5],
+          [44.5, 13.0],
+          [43.3, 14.3],
+          [42.2, 16.0],
+          [41.2, 17.0],
+          [40.85, 17.85],
+          [40.2, 18.8],
+          [39.3, 19.5],
+          [37.4, 20.6],
+          [36.6, 21.5],
+          [36.2, 22.6],
+          [35.7, 24.0],
+          [35.45, 25.15],
+          [35.45, 26.5],
+          [31.3, 29.85]
+        ],
+        "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "atlantic-europe-steamer",
+      "type": "steamship",
+      "culture": "British and Portuguese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Liverpool to Lisbon and Gibraltar",
+        "points": [
+          [53.47, -3.08],
+          [53.6, -3.5],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [48.5, -5.6],
+          [43.0, -10.0],
+          [40.0, -9.5],
+          [39.0, -9.6],
+          [38.6, -9.6],
+          [38.675, -9.27],
+          [38.55, -9.5],
+          [36.9, -9.3],
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75]
+        ],
+        "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "atlantic-europe-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Liverpool to Lisbon and Gibraltar",
+        "points": [
+          [53.47, -3.08],
+          [53.6, -3.5],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [48.5, -5.6],
+          [43.0, -10.0],
+          [40.0, -9.5],
+          [39.0, -9.6],
+          [38.6, -9.6],
+          [38.675, -9.27],
+          [38.55, -9.5],
+          [36.9, -9.3],
+          [36.45, -6.4],
+          [36.1, -6.15],
+          [35.95, -5.75]
+        ],
+        "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "hanse-west-longship",
+      "type": "norse-longship",
+      "culture": "Norse",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dublin through the Channel and the Sound to Lübeck",
+        "points": [
+          [53.35, -6.05],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [49.85, -5.2],
+          [50.45, -1.3],
+          [50.6, 0.3],
+          [51.0, 1.5],
+          [51.6, 2.6],
+          [52.47, 4.45],
+          [53.5, 4.6],
+          [54.0, 8.3],
+          [55.5, 7.6],
+          [56.8, 7.9],
+          [57.3, 8.5],
+          [57.8, 10.0],
+          [57.85, 10.9],
+          [57.0, 11.6],
+          [56.2, 12.3],
+          [55.75, 12.75],
+          [55.3, 12.9],
+          [54.6, 12.6],
+          [54.5, 12.1],
+          [54.25, 11.35],
+          [54.0, 10.95]
+        ],
+        "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
+      },
+      "era": ["800 CE", "1100 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "hanse-west-knarr",
+      "type": "norse-knarr",
+      "culture": "Norse and Frisian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dublin through the Channel and the Sound to Lübeck",
+        "points": [
+          [53.35, -6.05],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [49.85, -5.2],
+          [50.45, -1.3],
+          [50.6, 0.3],
+          [51.0, 1.5],
+          [51.6, 2.6],
+          [52.47, 4.45],
+          [53.5, 4.6],
+          [54.0, 8.3],
+          [55.5, 7.6],
+          [56.8, 7.9],
+          [57.3, 8.5],
+          [57.8, 10.0],
+          [57.85, 10.9],
+          [57.0, 11.6],
+          [56.2, 12.3],
+          [55.75, 12.75],
+          [55.3, 12.9],
+          [54.6, 12.6],
+          [54.5, 12.1],
+          [54.25, 11.35],
+          [54.0, 10.95]
+        ],
+        "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
+      },
+      "era": ["870 CE", "1400 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "hanse-west-ship",
+      "type": "european-sailing-ship",
+      "culture": "Hanseatic, Dutch and English",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dublin through the Channel and the Sound to Lübeck",
+        "points": [
+          [53.35, -6.05],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [49.85, -5.2],
+          [50.45, -1.3],
+          [50.6, 0.3],
+          [51.0, 1.5],
+          [51.6, 2.6],
+          [52.47, 4.45],
+          [53.5, 4.6],
+          [54.0, 8.3],
+          [55.5, 7.6],
+          [56.8, 7.9],
+          [57.3, 8.5],
+          [57.8, 10.0],
+          [57.85, 10.9],
+          [57.0, 11.6],
+          [56.2, 12.3],
+          [55.75, 12.75],
+          [55.3, 12.9],
+          [54.6, 12.6],
+          [54.5, 12.1],
+          [54.25, 11.35],
+          [54.0, 10.95]
+        ],
+        "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
+      },
+      "era": ["1500 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)",
+        "Unger, R. W. (1980). The Ship in the Medieval Economy, 600-1600. London: Croom Helm. (The carrack and the full-rigged ship.)"
+      ]
+    },
+    {
+      "id": "hanse-west-steamer",
+      "type": "steamship",
+      "culture": "European",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dublin through the Channel and the Sound to Lübeck",
+        "points": [
+          [53.35, -6.05],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [49.85, -5.2],
+          [50.45, -1.3],
+          [50.6, 0.3],
+          [51.0, 1.5],
+          [51.6, 2.6],
+          [52.47, 4.45],
+          [53.5, 4.6],
+          [54.0, 8.3],
+          [55.5, 7.6],
+          [56.8, 7.9],
+          [57.3, 8.5],
+          [57.8, 10.0],
+          [57.85, 10.9],
+          [57.0, 11.6],
+          [56.2, 12.3],
+          [55.75, 12.75],
+          [55.3, 12.9],
+          [54.6, 12.6],
+          [54.5, 12.1],
+          [54.25, 11.35],
+          [54.0, 10.95]
+        ],
+        "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "hanse-west-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Dublin through the Channel and the Sound to Lübeck",
+        "points": [
+          [53.35, -6.05],
+          [52.0, -5.8],
+          [50.0, -6.0],
+          [49.85, -5.2],
+          [50.45, -1.3],
+          [50.6, 0.3],
+          [51.0, 1.5],
+          [51.6, 2.6],
+          [52.47, 4.45],
+          [53.5, 4.6],
+          [54.0, 8.3],
+          [55.5, 7.6],
+          [56.8, 7.9],
+          [57.3, 8.5],
+          [57.8, 10.0],
+          [57.85, 10.9],
+          [57.0, 11.6],
+          [56.2, 12.3],
+          [55.75, 12.75],
+          [55.3, 12.9],
+          [54.6, 12.6],
+          [54.5, 12.1],
+          [54.25, 11.35],
+          [54.0, 10.95]
+        ],
+        "note": "from Dublin round Land's End, up the Channel, along the Dutch coast by Amsterdam's outlet, round the Skaw and through the Sound to Lübeck"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "baltic-knarr",
+      "type": "norse-knarr",
+      "culture": "Norse and Slavic",
+      "water": {
+        "kind": "coast",
+        "name": "Lübeck to Gdańsk",
+        "points": [
+          [54.0, 10.95],
+          [54.25, 11.35],
+          [54.5, 12.1],
+          [54.85, 13.6],
+          [54.8, 14.5],
+          [55.05, 16.5],
+          [54.95, 18.0],
+          [54.75, 19.0],
+          [54.5, 18.75]
+        ],
+        "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
+      },
+      "era": ["870 CE", "1400 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Crumlin-Pedersen, O. & Olsen, O. (eds.) (2002). The Skuldelev Ships I. Ships and Boats of the North 4.1. Roskilde: Viking Ship Museum. (Skuldelev 2, a longship of about 30 m by 3.8 m, and Skuldelev 1, an ocean-going cargo ship of about 16 m by 4.8 m.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "baltic-ship",
+      "type": "european-sailing-ship",
+      "culture": "Hanseatic",
+      "water": {
+        "kind": "coast",
+        "name": "Lübeck to Gdańsk",
+        "points": [
+          [54.0, 10.95],
+          [54.25, 11.35],
+          [54.5, 12.1],
+          [54.85, 13.6],
+          [54.8, 14.5],
+          [55.05, 16.5],
+          [54.95, 18.0],
+          [54.75, 19.0],
+          [54.5, 18.75]
+        ],
+        "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
+      },
+      "era": ["1500 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)"
+      ]
+    },
+    {
+      "id": "baltic-steamer",
+      "type": "steamship",
+      "culture": "German and Polish",
+      "water": {
+        "kind": "coast",
+        "name": "Lübeck to Gdańsk",
+        "points": [
+          [54.0, 10.95],
+          [54.25, 11.35],
+          [54.5, 12.1],
+          [54.85, 13.6],
+          [54.8, 14.5],
+          [55.05, 16.5],
+          [54.95, 18.0],
+          [54.75, 19.0],
+          [54.5, 18.75]
+        ],
+        "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "baltic-ferry",
+      "type": "ferry",
+      "culture": "German, Danish and Polish",
+      "water": {
+        "kind": "coast",
+        "name": "Lübeck to Gdańsk",
+        "points": [
+          [54.0, 10.95],
+          [54.25, 11.35],
+          [54.5, 12.1],
+          [54.85, 13.6],
+          [54.8, 14.5],
+          [55.05, 16.5],
+          [54.95, 18.0],
+          [54.75, 19.0],
+          [54.5, 18.75]
+        ],
+        "note": "along the south Baltic coast from Lübeck past Rügen and Bornholm, round the Hel peninsula to Gdańsk"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "bergen-ship",
+      "type": "european-sailing-ship",
+      "culture": "Hanseatic and Norwegian",
+      "water": {
+        "kind": "coast",
+        "name": "The Skaw to Bergen",
+        "points": [
+          [57.8, 10.0],
+          [57.9, 8.0],
+          [57.85, 7.0],
+          [58.6, 5.3],
+          [59.3, 4.95],
+          [60.45, 4.85]
+        ],
+        "note": "from the Skaw along Norway's south coast round Lindesnes and up the west coast to the skerries off Bergen"
+      },
+      "era": ["1500 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Dollinger, P. (1970). The German Hansa. London: Macmillan. (Trade from Lübeck through the Sound to Bergen, Bruges and London, and east to Gdańsk.)"
+      ]
+    },
+    {
+      "id": "bergen-steamer",
+      "type": "steamship",
+      "culture": "Norwegian",
+      "water": {
+        "kind": "coast",
+        "name": "The Skaw to Bergen",
+        "points": [
+          [57.8, 10.0],
+          [57.9, 8.0],
+          [57.85, 7.0],
+          [58.6, 5.3],
+          [59.3, 4.95],
+          [60.45, 4.85]
+        ],
+        "note": "from the Skaw along Norway's south coast round Lindesnes and up the west coast to the skerries off Bergen"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "bergen-ferry",
+      "type": "ferry",
+      "culture": "Norwegian and Danish",
+      "water": {
+        "kind": "coast",
+        "name": "The Skaw to Bergen",
+        "points": [
+          [57.8, 10.0],
+          [57.9, 8.0],
+          [57.85, 7.0],
+          [58.6, 5.3],
+          [59.3, 4.95],
+          [60.45, 4.85]
+        ],
+        "note": "from the Skaw along Norway's south coast round Lindesnes and up the west coast to the skerries off Bergen"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "thames-barge",
+      "type": "european-river-barge",
+      "culture": "Roman and European",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.5, -0.1],
+        "from_note": "London Bridge",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["50 CE", "1900 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "thames-motor-barge",
+      "type": "motor-barge",
+      "culture": "European",
+      "water": {
+        "kind": "river",
+        "river": "Thames",
+        "from": [51.5, -0.1],
+        "from_note": "London Bridge",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1900 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "elbe-barge",
+      "type": "european-river-barge",
+      "culture": "Roman and European",
+      "water": {
+        "kind": "river",
+        "river": "Elbe",
+        "from": [53.37, 10.56],
+        "from_note": "Lauenburg, above Hamburg",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["800 CE", "1900 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "elbe-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "European",
+      "water": {
+        "kind": "river",
+        "river": "Elbe",
+        "from": [53.37, 10.56],
+        "from_note": "Lauenburg, above Hamburg",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press.",
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)"
+      ]
+    },
+    {
+      "id": "elbe-motor-barge",
+      "type": "motor-barge",
+      "culture": "European",
+      "water": {
+        "kind": "river",
+        "river": "Elbe",
+        "from": [53.37, 10.56],
+        "from_note": "Lauenburg, above Hamburg",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1900 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "garonne-barge",
+      "type": "european-river-barge",
+      "culture": "Roman and European",
+      "water": {
+        "kind": "river",
+        "river": "Garonne",
+        "from": [44.55, -0.25],
+        "from_note": "Langon, above Bordeaux",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1 CE", "1900 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "garonne-motor-barge",
+      "type": "motor-barge",
+      "culture": "European",
+      "water": {
+        "kind": "river",
+        "river": "Garonne",
+        "from": [44.55, -0.25],
+        "from_note": "Langon, above Bordeaux",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1900 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "schelde-barge",
+      "type": "european-river-barge",
+      "culture": "Roman and European",
+      "water": {
+        "kind": "river",
+        "river": "Schelde",
+        "from": [51.03, 4.1],
+        "from_note": "Dendermonde, above Antwerp",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1 CE", "1900 CE"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Marsden, P. (1994). Ships of the Port of London: First to Eleventh Centuries AD. London: English Heritage. (The Blackfriars and County Hall barges and the river traffic of Roman London.)",
+        "McGrail, S. (1987). Ancient Boats in North-West Europe: The Archaeology of Water Transport to AD 1500. London: Longman."
+      ]
+    },
+    {
+      "id": "schelde-motor-barge",
+      "type": "motor-barge",
+      "culture": "European",
+      "water": {
+        "kind": "river",
+        "river": "Schelde",
+        "from": [51.03, 4.1],
+        "from_note": "Dendermonde, above Antwerp",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1900 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "neva-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "Russian",
+      "water": {
+        "kind": "river",
+        "river": "Neva",
+        "from": [59.95, 31.03],
+        "from_note": "Shlisselburg, where the Neva leaves Lake Ladoga",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press.",
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)"
+      ]
+    },
+    {
+      "id": "neva-cargo",
+      "type": "river-cargo-ship",
+      "culture": "Russian",
+      "water": {
+        "kind": "river",
+        "river": "Neva",
+        "from": [59.95, 31.03],
+        "from_note": "Shlisselburg, where the Neva leaves Lake Ladoga",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "red-sea-dhow",
+      "type": "dhow",
+      "culture": "Arabian and Egyptian",
+      "water": {
+        "kind": "coast",
+        "name": "Suez to Jeddah and Aden",
+        "points": [
+          [27.3, 34.1],
+          [24.0, 36.0],
+          [21.45, 39.05],
+          [18.0, 40.5],
+          [15.0, 42.0],
+          [12.6, 43.45],
+          [12.65, 45.0]
+        ],
+        "note": "down the Red Sea from the Gulf of Suez by Jeddah and through Bab-el-Mandeb to Aden"
+      },
+      "era": ["1 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Casson, L. (1989). The Periplus Maris Erythraei: Text with Introduction, Translation, and Commentary. Princeton: Princeton University Press. (1st-century CE trade from the Red Sea and the Gulf to India and down the East African coast to Rhapta, in sewn boats among others.)",
+        "Chaudhuri, K. N. (1985). Trade and Civilisation in the Indian Ocean: An Economic History from the Rise of Islam to 1750. Cambridge: Cambridge University Press. (The Red Sea, Gulf and Bay of Bengal routes and their ports.)",
+        "Agius, D. A. (2008). Classic Ships of Islam: From Mesopotamia to the Indian Ocean. Leiden: Brill. (The quffa of Baghdad and Mosul, and the dhows of the Gulf and the Indian Ocean.)"
+      ]
+    },
+    {
+      "id": "bay-of-bengal-dhow",
+      "type": "dhow",
+      "culture": "Indian, Arab and Malay",
+      "water": {
+        "kind": "coast",
+        "name": "Cochin round Ceylon and the Bay of Bengal to Malacca",
+        "points": [
+          [9.9, 76.15],
+          [9.0, 76.2],
+          [8.3, 76.8],
+          [7.75, 77.5],
+          [5.95, 80.2],
+          [5.75, 80.6],
+          [6.25, 82.0],
+          [7.6, 82.0],
+          [8.6, 81.4],
+          [13.05, 80.4],
+          [16.0, 82.4],
+          [19.8, 86.4],
+          [21.5, 88.0],
+          [21.3, 89.5],
+          [21.6, 91.3],
+          [22.2, 91.75],
+          [16.5, 94.0],
+          [13.0, 97.5],
+          [8.0, 97.8],
+          [5.8, 99.8],
+          [4.0, 100.5],
+          [3.0, 101.0],
+          [2.15, 102.15],
+          [1.25, 103.4],
+          [1.2, 103.75]
+        ],
+        "note": "from Cochin round Cape Comorin and Ceylon by Galle, up the Coromandel coast by Madras to the mouths of the Ganges and Chittagong, down the Burmese coast and through the Strait of Malacca to Malacca and Singapore"
+      },
+      "era": ["1 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "calls": [
+        "hull: the dhow's, drawn for the Bay's Indian and Malay ships too"
+      ],
+      "citations": [
+        "Chaudhuri, K. N. (1985). Trade and Civilisation in the Indian Ocean: An Economic History from the Rise of Islam to 1750. Cambridge: Cambridge University Press. (The Red Sea, Gulf and Bay of Bengal routes and their ports.)",
+        "Reid, A. (1993). Southeast Asia in the Age of Commerce, 1450-1680, vol. 2: Expansion and Crisis. New Haven: Yale University Press. (Malacca and the Bay of Bengal trade.)"
+      ]
+    },
+    {
+      "id": "suez-east-steamer",
+      "type": "steamship",
+      "culture": "British, French and Japanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Suez to Bombay, Singapore, Hong Kong, Shanghai and Yokohama",
+        "points": [
+          [29.0, 32.9],
+          [21.45, 39.05],
+          [15.0, 42.0],
+          [12.6, 43.45],
+          [12.65, 45.0],
+          [14.5, 52.0],
+          [18.9, 72.75],
+          [17.0, 72.9],
+          [15.4, 73.5],
+          [11.25, 75.5],
+          [8.0, 76.5],
+          [6.9, 79.75],
+          [6.4, 79.85],
+          [5.95, 80.15],
+          [5.75, 80.6],
+          [5.5, 82.0],
+          [6.2, 95.2],
+          [5.4, 100.2],
+          [3.0, 101.0],
+          [2.15, 102.15],
+          [1.25, 103.4],
+          [1.2, 103.85],
+          [1.25, 104.1],
+          [1.35, 104.6],
+          [10.0, 110.0],
+          [22.15, 114.25],
+          [22.0, 115.0],
+          [22.5, 116.5],
+          [24.5, 119.3],
+          [27.0, 121.3],
+          [29.8, 123.0],
+          [31.0, 122.5],
+          [31.2, 122.1],
+          [31.0, 123.0],
+          [32.72, 129.7],
+          [33.45, 129.4],
+          [33.98, 130.75],
+          [33.92, 131.1],
+          [33.75, 131.95],
+          [33.3, 131.97],
+          [32.9, 132.2],
+          [32.6, 133.0],
+          [33.15, 134.25],
+          [33.9, 134.9],
+          [33.35, 135.8],
+          [34.1, 137.0],
+          [34.4, 138.6],
+          [34.6, 139.6],
+          [35.1, 139.75],
+          [35.55, 139.85]
+        ],
+        "note": "the mail steamers' and container ships' route from Suez by Jeddah and Aden to Bombay, down the Malabar coast round Ceylon by Galle, through the Strait of Malacca to Singapore, up the China Sea to Hong Kong and Shanghai, and on by Nagasaki and the Japanese coast to Tokyo Bay"
+      },
+      "era": ["1869 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Fletcher, M. E. (1958). The Suez Canal and world shipping, 1869-1914. Journal of Economic History 18(4): 556-573.",
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "suez-east-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Suez to Bombay, Singapore, Hong Kong, Shanghai and Yokohama",
+        "points": [
+          [29.0, 32.9],
+          [21.45, 39.05],
+          [15.0, 42.0],
+          [12.6, 43.45],
+          [12.65, 45.0],
+          [14.5, 52.0],
+          [18.9, 72.75],
+          [17.0, 72.9],
+          [15.4, 73.5],
+          [11.25, 75.5],
+          [8.0, 76.5],
+          [6.9, 79.75],
+          [6.4, 79.85],
+          [5.95, 80.15],
+          [5.75, 80.6],
+          [5.5, 82.0],
+          [6.2, 95.2],
+          [5.4, 100.2],
+          [3.0, 101.0],
+          [2.15, 102.15],
+          [1.25, 103.4],
+          [1.2, 103.85],
+          [1.25, 104.1],
+          [1.35, 104.6],
+          [10.0, 110.0],
+          [22.15, 114.25],
+          [22.0, 115.0],
+          [22.5, 116.5],
+          [24.5, 119.3],
+          [27.0, 121.3],
+          [29.8, 123.0],
+          [31.0, 122.5],
+          [31.2, 122.1],
+          [31.0, 123.0],
+          [32.72, 129.7],
+          [33.45, 129.4],
+          [33.98, 130.75],
+          [33.92, 131.1],
+          [33.75, 131.95],
+          [33.3, 131.97],
+          [32.9, 132.2],
+          [32.6, 133.0],
+          [33.15, 134.25],
+          [33.9, 134.9],
+          [33.35, 135.8],
+          [34.1, 137.0],
+          [34.4, 138.6],
+          [34.6, 139.6],
+          [35.1, 139.75],
+          [35.55, 139.85]
+        ],
+        "note": "the mail steamers' and container ships' route from Suez by Jeddah and Aden to Bombay, down the Malabar coast round Ceylon by Galle, through the Strait of Malacca to Singapore, up the China Sea to Hong Kong and Shanghai, and on by Nagasaki and the Japanese coast to Tokyo Bay"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "singapore-batavia-steamer",
+      "type": "steamship",
+      "culture": "Dutch",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Singapore to Batavia",
+        "points": [
+          [1.2, 103.85],
+          [1.25, 104.1],
+          [1.35, 104.6],
+          [0.0, 105.3],
+          [-2.45, 107.15],
+          [-5.95, 106.85]
+        ],
+        "note": "from Singapore past Bintan and Lingga, through the Gaspar strait to Batavia"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "singapore-batavia-ferry",
+      "type": "ferry",
+      "culture": "Indonesian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Singapore to Batavia",
+        "points": [
+          [1.2, 103.85],
+          [1.25, 104.1],
+          [1.35, 104.6],
+          [0.0, 105.3],
+          [-2.45, 107.15],
+          [-5.95, 106.85]
+        ],
+        "note": "from Singapore past Bintan and Lingga, through the Gaspar strait to Batavia"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "cape-aden-steamer",
+      "type": "steamship",
+      "culture": "British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Cape Town to Zanzibar, Mombasa and Aden",
+        "points": [
+          [-33.85, 18.35],
+          [-34.0, 18.1],
+          [-34.5, 18.4],
+          [-35.0, 20.0],
+          [-34.15, 25.75],
+          [-34.0, 26.6],
+          [-33.4, 28.0],
+          [-32.0, 29.6],
+          [-31.0, 30.5],
+          [-29.9, 31.15],
+          [-29.3, 31.8],
+          [-28.6, 32.6],
+          [-27.0, 33.2],
+          [-25.8, 33.2],
+          [-25.3, 33.9],
+          [-25.1, 34.7],
+          [-24.6, 35.6],
+          [-23.9, 35.8],
+          [-22.0, 35.8],
+          [-21.0, 35.9],
+          [-17.2, 39.2],
+          [-16.2, 40.5],
+          [-15.0, 41.0],
+          [-11.0, 40.9],
+          [-8.3, 40.0],
+          [-7.3, 40.0],
+          [-6.6, 39.25],
+          [-6.15, 39.1],
+          [-5.5, 39.35],
+          [-4.1, 39.75],
+          [2.0, 45.4],
+          [2.0, 45.7],
+          [5.0, 49.0],
+          [8.0, 50.6],
+          [10.5, 51.8],
+          [11.9, 51.6],
+          [12.65, 45.0]
+        ],
+        "note": "from Table Bay round the Cape and up the east coast by Durban, Mozambique, Zanzibar and Mombasa, round Cape Guardafui to Aden"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "cape-aden-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Cape Town to Zanzibar, Mombasa and Aden",
+        "points": [
+          [-33.85, 18.35],
+          [-34.0, 18.1],
+          [-34.5, 18.4],
+          [-35.0, 20.0],
+          [-34.15, 25.75],
+          [-34.0, 26.6],
+          [-33.4, 28.0],
+          [-32.0, 29.6],
+          [-31.0, 30.5],
+          [-29.9, 31.15],
+          [-29.3, 31.8],
+          [-28.6, 32.6],
+          [-27.0, 33.2],
+          [-25.8, 33.2],
+          [-25.3, 33.9],
+          [-25.1, 34.7],
+          [-24.6, 35.6],
+          [-23.9, 35.8],
+          [-22.0, 35.8],
+          [-21.0, 35.9],
+          [-17.2, 39.2],
+          [-16.2, 40.5],
+          [-15.0, 41.0],
+          [-11.0, 40.9],
+          [-8.3, 40.0],
+          [-7.3, 40.0],
+          [-6.6, 39.25],
+          [-6.15, 39.1],
+          [-5.5, 39.35],
+          [-4.1, 39.75],
+          [2.0, 45.4],
+          [2.0, 45.7],
+          [5.0, 49.0],
+          [8.0, 50.6],
+          [10.5, 51.8],
+          [11.9, 51.6],
+          [12.65, 45.0]
+        ],
+        "note": "from Table Bay round the Cape and up the east coast by Durban, Mozambique, Zanzibar and Mombasa, round Cape Guardafui to Aden"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "west-africa-ship",
+      "type": "european-sailing-ship",
+      "culture": "Portuguese, Dutch and English",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon to Dakar, Elmina, Lagos, Luanda and Cape Town",
+        "points": [
+          [38.675, -9.27],
+          [38.6, -9.6],
+          [36.9, -9.3],
+          [28.5, -13.5],
+          [21.0, -17.4],
+          [14.8, -17.7],
+          [14.6, -17.45],
+          [12.5, -17.3],
+          [10.5, -16.5],
+          [7.0, -12.8],
+          [4.2, -7.6],
+          [4.55, -2.1],
+          [5.0, -1.35],
+          [6.3, 3.4],
+          [4.0, 6.0],
+          [3.0, 8.5],
+          [-1.0, 8.6],
+          [-4.0, 10.6],
+          [-5.0, 11.5],
+          [-8.75, 13.1],
+          [-18.0, 10.5],
+          [-32.5, 17.2],
+          [-33.85, 18.35]
+        ],
+        "note": "from the Tagus by the Canaries and Cape Verde down the Guinea coast to Elmina and Lagos, past the Congo's mouth to Luanda and down to Table Bay"
+      },
+      "era": ["1500 CE", "1900 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Vogt, J. (1979). Portuguese Rule on the Gold Coast, 1469-1682. Athens, GA: University of Georgia Press. (São Jorge da Mina, from 1482, and the voyages from Lisbon.)",
+        "Boxer, C. R. (1969). The Portuguese Seaborne Empire, 1415-1825. London: Hutchinson. (The Carreira da Índia from Lisbon round the Cape to Goa.)"
+      ]
+    },
+    {
+      "id": "west-africa-steamer",
+      "type": "steamship",
+      "culture": "European",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon to Dakar, Elmina, Lagos, Luanda and Cape Town",
+        "points": [
+          [38.675, -9.27],
+          [38.6, -9.6],
+          [36.9, -9.3],
+          [28.5, -13.5],
+          [21.0, -17.4],
+          [14.8, -17.7],
+          [14.6, -17.45],
+          [12.5, -17.3],
+          [10.5, -16.5],
+          [7.0, -12.8],
+          [4.2, -7.6],
+          [4.55, -2.1],
+          [5.0, -1.35],
+          [6.3, 3.4],
+          [4.0, 6.0],
+          [3.0, 8.5],
+          [-1.0, 8.6],
+          [-4.0, 10.6],
+          [-5.0, 11.5],
+          [-8.75, 13.1],
+          [-18.0, 10.5],
+          [-32.5, 17.2],
+          [-33.85, 18.35]
+        ],
+        "note": "from the Tagus by the Canaries and Cape Verde down the Guinea coast to Elmina and Lagos, past the Congo's mouth to Luanda and down to Table Bay"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "west-africa-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon to Dakar, Elmina, Lagos, Luanda and Cape Town",
+        "points": [
+          [38.675, -9.27],
+          [38.6, -9.6],
+          [36.9, -9.3],
+          [28.5, -13.5],
+          [21.0, -17.4],
+          [14.8, -17.7],
+          [14.6, -17.45],
+          [12.5, -17.3],
+          [10.5, -16.5],
+          [7.0, -12.8],
+          [4.2, -7.6],
+          [4.55, -2.1],
+          [5.0, -1.35],
+          [6.3, 3.4],
+          [4.0, 6.0],
+          [3.0, 8.5],
+          [-1.0, 8.6],
+          [-4.0, 10.6],
+          [-5.0, 11.5],
+          [-8.75, 13.1],
+          [-18.0, 10.5],
+          [-32.5, 17.2],
+          [-33.85, 18.35]
+        ],
+        "note": "from the Tagus by the Canaries and Cape Verde down the Guinea coast to Elmina and Lagos, past the Congo's mouth to Luanda and down to Table Bay"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "pearl-junk",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {
+        "kind": "river",
+        "river": "Pearl",
+        "from": [23.48, 111.28],
+        "from_note": "Wuzhou, on the West River above the delta, down past Canton to the sea",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["200 BCE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Van Dyke, P. A. (2005). The Canton Trade: Life and Enterprise on the China Coast, 1700-1845. Hong Kong: Hong Kong University Press. (Junks and foreign ships on the Pearl River between Whampoa and Canton.)",
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)"
+      ]
+    },
+    {
+      "id": "pearl-cargo",
+      "type": "river-cargo-ship",
+      "culture": "Chinese",
+      "water": {
+        "kind": "river",
+        "river": "Pearl",
+        "from": [23.48, 111.28],
+        "from_note": "Wuzhou, on the West River above the delta, down past Canton to the sea",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "hakata-osaka-junk",
+      "type": "chinese-junk",
+      "culture": "Japanese",
+      "water": {
+        "kind": "coast",
+        "name": "Hakata to Naniwa (Osaka)",
+        "points": [
+          [33.66, 130.32],
+          [33.98, 130.75],
+          [33.92, 131.1],
+          [33.75, 131.95],
+          [33.3, 131.97],
+          [32.9, 132.2],
+          [32.6, 133.0],
+          [33.15, 134.25],
+          [33.9, 134.9],
+          [34.1, 134.98],
+          [34.55, 135.3]
+        ],
+        "note": "from Hakata through the Kanmon strait into the Suō sea, down the Bungo channel and round Shikoku's Pacific capes to the Kii channel and Osaka Bay; the Inland Sea's narrows are too tight for the lattice's sea, so the lane takes the outer coast"
+      },
+      "era": ["600 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": [
+        "look: the envoy ships and later Japanese coasters, drawn with the junk kit"
+      ],
+      "citations": [
+        "Batten, B. L. (2006). Gateway to Japan: Hakata in War and Peace, 500-1300. Honolulu: University of Hawai'i Press. (Hakata as Japan's port for China and Korea, and the envoy ships' passage between Hakata and Naniwa.)",
+        "Verschuer, C. von (2006). Across the Perilous Sea: Japanese Trade with China and Korea from the Seventh to the Sixteenth Centuries. Ithaca: Cornell East Asia Series. (Chinese merchant junks between Ningbo and Hakata.)"
+      ]
+    },
+    {
+      "id": "hakata-osaka-steamer",
+      "type": "steamship",
+      "culture": "Japanese",
+      "water": {
+        "kind": "coast",
+        "name": "Hakata to Naniwa (Osaka)",
+        "points": [
+          [33.66, 130.32],
+          [33.98, 130.75],
+          [33.92, 131.1],
+          [33.75, 131.95],
+          [33.3, 131.97],
+          [32.9, 132.2],
+          [32.6, 133.0],
+          [33.15, 134.25],
+          [33.9, 134.9],
+          [34.1, 134.98],
+          [34.55, 135.3]
+        ],
+        "note": "from Hakata through the Kanmon strait into the Suō sea, down the Bungo channel and round Shikoku's Pacific capes to the Kii channel and Osaka Bay; the Inland Sea's narrows are too tight for the lattice's sea, so the lane takes the outer coast"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "hakata-osaka-ferry",
+      "type": "ferry",
+      "culture": "Japanese",
+      "water": {
+        "kind": "coast",
+        "name": "Hakata to Naniwa (Osaka)",
+        "points": [
+          [33.66, 130.32],
+          [33.98, 130.75],
+          [33.92, 131.1],
+          [33.75, 131.95],
+          [33.3, 131.97],
+          [32.9, 132.2],
+          [32.6, 133.0],
+          [33.15, 134.25],
+          [33.9, 134.9],
+          [34.1, 134.98],
+          [34.55, 135.3]
+        ],
+        "note": "from Hakata through the Kanmon strait into the Suō sea, down the Bungo channel and round Shikoku's Pacific capes to the Kii channel and Osaka Bay; the Inland Sea's narrows are too tight for the lattice's sea, so the lane takes the outer coast"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "korea-strait-junk",
+      "type": "chinese-junk",
+      "culture": "Korean and Japanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Busan to Hakata",
+        "points": [
+          [35.0, 129.15],
+          [34.4, 129.6],
+          [33.85, 130.05],
+          [33.66, 130.32]
+        ],
+        "note": "from Busan past Tsushima and Iki to Hakata Bay"
+      },
+      "era": ["1400 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": [
+        "look: Korean and Tsushima ships, drawn with the junk kit"
+      ],
+      "citations": [
+        "Kang, E. H. (1997). Diplomacy and Ideology in Japanese-Korean Relations: From the Fifteenth to the Eighteenth Century. Basingstoke: Macmillan. (Trade between Tsushima and the Japanese house at Busan.)"
+      ]
+    },
+    {
+      "id": "korea-strait-steamer",
+      "type": "steamship",
+      "culture": "Japanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Busan to Hakata",
+        "points": [
+          [35.0, 129.15],
+          [34.4, 129.6],
+          [33.85, 130.05],
+          [33.66, 130.32]
+        ],
+        "note": "from Busan past Tsushima and Iki to Hakata Bay"
+      },
+      "era": ["1905 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "korea-strait-ferry",
+      "type": "ferry",
+      "culture": "Korean and Japanese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Busan to Hakata",
+        "points": [
+          [35.0, 129.15],
+          [34.4, 129.6],
+          [33.85, 130.05],
+          [33.66, 130.32]
+        ],
+        "note": "from Busan past Tsushima and Iki to Hakata Bay"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "ningbo-shanghai-steamer",
+      "type": "steamship",
+      "culture": "Chinese and British",
+      "water": {
+        "kind": "coast",
+        "name": "Ningbo to Shanghai",
+        "points": [
+          [29.97, 121.75],
+          [29.95, 121.9],
+          [29.9, 122.4],
+          [30.6, 123.0],
+          [31.0, 122.5],
+          [31.2, 122.1]
+        ],
+        "note": "from the Yong's mouth at Zhenhai past the Zhoushan islands to the Yangtze's mouth below Shanghai"
+      },
+      "era": ["1860 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Reinhardt, A. (2018). Navigating Semi-colonialism: Shipping, Sovereignty, and Nation-Building in China, 1860-1937. Cambridge, MA: Harvard University Asia Center. (Steamers on the Yangtze from Shanghai to Hankou from the 1860s and up to Yichang and the Gorges later.)"
+      ]
+    },
+    {
+      "id": "ningbo-shanghai-ferry",
+      "type": "ferry",
+      "culture": "Chinese",
+      "water": {
+        "kind": "coast",
+        "name": "Ningbo to Shanghai",
+        "points": [
+          [29.97, 121.75],
+          [29.95, 121.9],
+          [29.9, 122.4],
+          [30.6, 123.0],
+          [31.0, 122.5],
+          [31.2, 122.1]
+        ],
+        "note": "from the Yong's mouth at Zhenhai past the Zhoushan islands to the Yangtze's mouth below Shanghai"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.5,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "bohai-junk",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Shanghai to Tianjin",
+        "points": [
+          [31.2, 122.1],
+          [33.0, 122.0],
+          [35.5, 122.8],
+          [37.4, 123.0],
+          [38.4, 121.0],
+          [38.95, 117.85]
+        ],
+        "note": "from the Yangtze's mouth up the Yellow Sea round the Shandong promontory and through the Bohai strait to Tianjin"
+      },
+      "era": ["1270 CE", "1900 CE"],
+      "traffic_per_100km": 0.3,
+      "calls": [
+        "range: from the Yuan's sea transport of grain to the north"
+      ],
+      "citations": [
+        "Needham, J. (1971). Science and Civilisation in China, vol. 4, part 3: Civil Engineering and Nautics. Cambridge: Cambridge University Press. (The junk: flat-bottomed, bulkheaded, with battened lug sails and a stern rudder.)"
+      ]
+    },
+    {
+      "id": "bohai-steamer",
+      "type": "steamship",
+      "culture": "Chinese and British",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Shanghai to Tianjin",
+        "points": [
+          [31.2, 122.1],
+          [33.0, 122.0],
+          [35.5, 122.8],
+          [37.4, 123.0],
+          [38.4, 121.0],
+          [38.95, 117.85]
+        ],
+        "note": "from the Yangtze's mouth up the Yellow Sea round the Shandong promontory and through the Bohai strait to Tianjin"
+      },
+      "era": ["1860 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Reinhardt, A. (2018). Navigating Semi-colonialism: Shipping, Sovereignty, and Nation-Building in China, 1860-1937. Cambridge, MA: Harvard University Asia Center. (Steamers on the Yangtze from Shanghai to Hankou from the 1860s and up to Yichang and the Gorges later.)"
+      ]
+    },
+    {
+      "id": "bohai-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Shanghai to Tianjin",
+        "points": [
+          [31.2, 122.1],
+          [33.0, 122.0],
+          [35.5, 122.8],
+          [37.4, 123.0],
+          [38.4, 121.0],
+          [38.95, 117.85]
+        ],
+        "note": "from the Yangtze's mouth up the Yellow Sea round the Shandong promontory and through the Bohai strait to Tianjin"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "hong-kong-manila-steamer",
+      "type": "steamship",
+      "culture": "British, Spanish and American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Hong Kong to Manila",
+        "points": [
+          [22.15, 114.25],
+          [20.0, 117.0],
+          [16.0, 119.5],
+          [14.45, 120.3],
+          [14.55, 120.85]
+        ],
+        "note": "from Hong Kong across the South China Sea and down the Luzon coast into Manila Bay"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "hong-kong-manila-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Hong Kong to Manila",
+        "points": [
+          [22.15, 114.25],
+          [20.0, 117.0],
+          [16.0, 119.5],
+          [14.45, 120.3],
+          [14.55, 120.85]
+        ],
+        "note": "from Hong Kong across the South China Sea and down the Luzon coast into Manila Bay"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "gulf-of-mexico-ship",
+      "type": "european-sailing-ship",
+      "culture": "Spanish",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Havana to Veracruz",
+        "points": [
+          [23.3, -82.4],
+          [23.5, -84.5],
+          [22.0, -86.0],
+          [22.0, -88.0],
+          [21.0, -91.0],
+          [19.25, -96.0]
+        ],
+        "note": "from Havana round western Cuba, through the Yucatán channel and across the Campeche bank to Veracruz: the New Spain fleet's last leg"
+      },
+      "era": ["1519 CE", "1900 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": [
+        "Chaunu, H. & Chaunu, P. (1955-1959). Séville et l'Atlantique (1504-1650). Paris: SEVPEN. (The Carrera de Indias between Seville or Cádiz and the Caribbean.)"
+      ]
+    },
+    {
+      "id": "gulf-of-mexico-steamer",
+      "type": "steamship",
+      "culture": "Spanish, Mexican and American",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Havana to Veracruz",
+        "points": [
+          [23.3, -82.4],
+          [23.5, -84.5],
+          [22.0, -86.0],
+          [22.0, -88.0],
+          [21.0, -91.0],
+          [19.25, -96.0]
+        ],
+        "note": "from Havana round western Cuba, through the Yucatán channel and across the Campeche bank to Veracruz: the New Spain fleet's last leg"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "gulf-of-mexico-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Havana to Veracruz",
+        "points": [
+          [23.3, -82.4],
+          [23.5, -84.5],
+          [22.0, -86.0],
+          [22.0, -88.0],
+          [21.0, -91.0],
+          [19.25, -96.0]
+        ],
+        "note": "from Havana round western Cuba, through the Yucatán channel and across the Campeche bank to Veracruz: the New Spain fleet's last leg"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "caribbean-steamer",
+      "type": "steamship",
+      "culture": "American and European",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Havana to Colón and Cartagena",
+        "points": [
+          [23.3, -82.4],
+          [23.5, -84.5],
+          [22.0, -85.3],
+          [17.0, -82.0],
+          [12.0, -80.5],
+          [9.45, -79.9],
+          [10.45, -75.6]
+        ],
+        "note": "from Havana round western Cuba, south past the Caymans to Colón at the Isthmus and along the coast to Cartagena"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "caribbean-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Havana to Colón and Cartagena",
+        "points": [
+          [23.3, -82.4],
+          [23.5, -84.5],
+          [22.0, -85.3],
+          [17.0, -82.0],
+          [12.0, -80.5],
+          [9.45, -79.9],
+          [10.45, -75.6]
+        ],
+        "note": "from Havana round western Cuba, south past the Caymans to Colón at the Isthmus and along the coast to Cartagena"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "us-east-north-steamer",
+      "type": "steamship",
+      "culture": "American",
+      "water": {
+        "kind": "coast",
+        "name": "Boston to New York",
+        "points": [
+          [42.35, -70.85],
+          [42.2, -70.15],
+          [41.7, -69.8],
+          [41.2, -69.8],
+          [40.7, -72.0],
+          [40.45, -73.85],
+          [40.55, -74.02]
+        ],
+        "note": "from Boston Harbor round Cape Cod and Nantucket, along Long Island's south shore to New York's lower bay"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "us-east-north-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "coast",
+        "name": "Boston to New York",
+        "points": [
+          [42.35, -70.85],
+          [42.2, -70.15],
+          [41.7, -69.8],
+          [41.2, -69.8],
+          [40.7, -72.0],
+          [40.45, -73.85],
+          [40.55, -74.02]
+        ],
+        "note": "from Boston Harbor round Cape Cod and Nantucket, along Long Island's south shore to New York's lower bay"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "us-east-south-steamer",
+      "type": "steamship",
+      "culture": "American",
+      "water": {
+        "kind": "coast",
+        "name": "New York to Charleston and Havana",
+        "points": [
+          [40.55, -74.02],
+          [40.4, -73.9],
+          [38.8, -74.6],
+          [36.9, -75.6],
+          [35.15, -75.3],
+          [33.75, -77.8],
+          [32.7, -79.8],
+          [30.4, -80.9],
+          [27.0, -79.9],
+          [25.3, -80.0],
+          [24.35, -81.5],
+          [23.3, -82.4]
+        ],
+        "note": "from New York down the coast past Cape Hatteras to Charleston, along Florida and the Keys to Havana"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "us-east-south-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "coast",
+        "name": "New York to Charleston and Havana",
+        "points": [
+          [40.55, -74.02],
+          [40.4, -73.9],
+          [38.8, -74.6],
+          [36.9, -75.6],
+          [35.15, -75.3],
+          [33.75, -77.8],
+          [32.7, -79.8],
+          [30.4, -80.9],
+          [27.0, -79.9],
+          [25.3, -80.0],
+          [24.35, -81.5],
+          [23.3, -82.4]
+        ],
+        "note": "from New York down the coast past Cape Hatteras to Charleston, along Florida and the Keys to Havana"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "pacific-south-steamer",
+      "type": "steamship",
+      "culture": "British and Chilean",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Panama to Callao",
+        "points": [
+          [8.85, -79.5],
+          [7.2, -80.0],
+          [1.0, -81.0],
+          [-2.0, -81.3],
+          [-5.0, -81.6],
+          [-9.0, -79.0],
+          [-12.0, -77.22]
+        ],
+        "note": "from Panama out of its gulf and down the coast of Ecuador and Peru to Callao"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "pacific-south-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Panama to Callao",
+        "points": [
+          [8.85, -79.5],
+          [7.2, -80.0],
+          [1.0, -81.0],
+          [-2.0, -81.3],
+          [-5.0, -81.6],
+          [-9.0, -79.0],
+          [-12.0, -77.22]
+        ],
+        "note": "from Panama out of its gulf and down the coast of Ecuador and Peru to Callao"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "pacific-north-steamer",
+      "type": "steamship",
+      "culture": "American and Mexican",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Panama to Acapulco, San Francisco and Seattle",
+        "points": [
+          [8.85, -79.5],
+          [7.2, -80.0],
+          [6.9, -80.5],
+          [7.0, -82.0],
+          [11.0, -88.0],
+          [16.75, -99.92],
+          [16.6, -100.5],
+          [17.3, -101.8],
+          [17.8, -102.8],
+          [18.6, -104.2],
+          [20.2, -106.0],
+          [22.7, -110.0],
+          [24.5, -112.4],
+          [27.5, -115.3],
+          [32.5, -117.4],
+          [33.68, -118.25],
+          [33.65, -118.45],
+          [34.2, -119.7],
+          [34.4, -120.65],
+          [35.6, -121.5],
+          [36.6, -122.1],
+          [37.75, -122.6],
+          [38.2, -123.2],
+          [40.4, -124.6],
+          [46.2, -124.4],
+          [48.5, -124.9],
+          [48.25, -123.5],
+          [48.15, -122.95],
+          [47.9, -122.5],
+          [47.6, -122.43]
+        ],
+        "note": "from Panama up the Pacific coast by Acapulco and round Baja California to Los Angeles, San Francisco and through the Strait of Juan de Fuca to Seattle"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "pacific-north-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Panama to Acapulco, San Francisco and Seattle",
+        "points": [
+          [8.85, -79.5],
+          [7.2, -80.0],
+          [6.9, -80.5],
+          [7.0, -82.0],
+          [11.0, -88.0],
+          [16.75, -99.92],
+          [16.6, -100.5],
+          [17.3, -101.8],
+          [17.8, -102.8],
+          [18.6, -104.2],
+          [20.2, -106.0],
+          [22.7, -110.0],
+          [24.5, -112.4],
+          [27.5, -115.3],
+          [32.5, -117.4],
+          [33.68, -118.25],
+          [33.65, -118.45],
+          [34.2, -119.7],
+          [34.4, -120.65],
+          [35.6, -121.5],
+          [36.6, -122.1],
+          [37.75, -122.6],
+          [38.2, -123.2],
+          [40.4, -124.6],
+          [46.2, -124.4],
+          [48.5, -124.9],
+          [48.25, -123.5],
+          [48.15, -122.95],
+          [47.9, -122.5],
+          [47.6, -122.43]
+        ],
+        "note": "from Panama up the Pacific coast by Acapulco and round Baja California to Los Angeles, San Francisco and through the Strait of Juan de Fuca to Seattle"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "south-atlantic-steamer",
+      "type": "steamship",
+      "culture": "European and Brazilian",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon to Salvador, Rio de Janeiro and Buenos Aires",
+        "points": [
+          [38.675, -9.27],
+          [38.6, -9.6],
+          [30.0, -15.0],
+          [13.5, -23.0],
+          [0.0, -30.0],
+          [-8.0, -34.6],
+          [-9.7, -35.45],
+          [-11.2, -36.9],
+          [-12.8, -37.95],
+          [-13.1, -38.45],
+          [-18.0, -38.2],
+          [-22.1, -40.8],
+          [-23.1, -42.0],
+          [-23.0, -43.15],
+          [-25.5, -47.0],
+          [-30.0, -49.8],
+          [-34.0, -52.5],
+          [-35.1, -55.0],
+          [-35.05, -56.5],
+          [-34.55, -58.25]
+        ],
+        "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "south-atlantic-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Lisbon to Salvador, Rio de Janeiro and Buenos Aires",
+        "points": [
+          [38.675, -9.27],
+          [38.6, -9.6],
+          [30.0, -15.0],
+          [13.5, -23.0],
+          [0.0, -30.0],
+          [-8.0, -34.6],
+          [-9.7, -35.45],
+          [-11.2, -36.9],
+          [-12.8, -37.95],
+          [-13.1, -38.45],
+          [-18.0, -38.2],
+          [-22.1, -40.8],
+          [-23.1, -42.0],
+          [-23.0, -43.15],
+          [-25.5, -47.0],
+          [-30.0, -49.8],
+          [-34.0, -52.5],
+          [-35.1, -55.0],
+          [-35.05, -56.5],
+          [-34.55, -58.25]
+        ],
+        "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "australia-steamer",
+      "type": "steamship",
+      "culture": "British, Australian and New Zealand",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Melbourne to Sydney and Auckland",
+        "points": [
+          [-38.4, 144.65],
+          [-39.3, 146.4],
+          [-37.6, 150.3],
+          [-33.85, 151.35],
+          [-34.2, 172.8],
+          [-35.6, 175.0],
+          [-36.35, 174.95],
+          [-36.8, 174.85]
+        ],
+        "note": "from Port Phillip Heads through Bass Strait and up the coast to Sydney, across the Tasman to North Cape and into the Hauraki Gulf to Auckland"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 0.3,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "australia-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {
+        "kind": "sea_lane",
+        "name": "Melbourne to Sydney and Auckland",
+        "points": [
+          [-38.4, 144.65],
+          [-39.3, 146.4],
+          [-37.6, 150.3],
+          [-33.85, 151.35],
+          [-34.2, 172.8],
+          [-35.6, 175.0],
+          [-36.35, 174.95],
+          [-36.8, 174.85]
+        ],
+        "note": "from Port Phillip Heads through Bass Strait and up the coast to Sydney, across the Tasman to North Cape and into the Hauraki Gulf to Auckland"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 0.4,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "delaware-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Delaware",
+        "from": [40.22, -74.76],
+        "from_note": "Trenton, above Philadelphia",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "delaware-motor-barge",
+      "type": "motor-barge",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Delaware",
+        "from": [40.22, -74.76],
+        "from_note": "Trenton, above Philadelphia",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "st-lawrence-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "Canadian",
+      "water": {
+        "kind": "river",
+        "river": "St. Lawrence",
+        "from": [45.5, -73.55],
+        "from_note": "Montreal",
+        "to": [46.81, -71.21],
+        "to_note": "Quebec"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "st-lawrence-cargo",
+      "type": "river-cargo-ship",
+      "culture": "Canadian",
+      "water": {
+        "kind": "river",
+        "river": "St. Lawrence",
+        "from": [45.5, -73.55],
+        "from_note": "Montreal",
+        "to": [46.81, -71.21],
+        "to_note": "Quebec"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "ganges-steamer",
+      "type": "river-paddle-steamer",
+      "culture": "Indian and British",
+      "water": {
+        "kind": "river",
+        "river": "Ganges",
+        "from": [22.57, 88.36],
+        "from_note": "Calcutta",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1850 CE", "1950 CE"],
+      "traffic_per_100km": 1.0,
+      "citations": [
+        "Gardiner, R. (ed.) (1993). The Advent of Steam: The Merchant Steamship before 1900. Conway's History of the Ship. London: Conway Maritime Press."
+      ]
+    },
+    {
+      "id": "ganges-motor-barge",
+      "type": "motor-barge",
+      "culture": "Indian and British",
+      "water": {
+        "kind": "river",
+        "river": "Ganges",
+        "from": [22.57, 88.36],
+        "from_note": "Calcutta",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Kunz, A. & Armstrong, J. (eds.) (1995). Inland Navigation and Economic Development in Nineteenth-Century Europe. Mainz: Philipp von Zabern. (Steam navigation on the Rhine from the 1820s.)",
+        "Notteboom, T., Yang, D. & Xu, H. (2020). Container barge network development in inland rivers: a comparison between the Yangtze River and the Rhine River. Transportation Research Part A 132: 587-605. (The Yangtze as the world's busiest inland waterway, its self-propelled cargo ships and barges.)"
+      ]
+    },
+    {
+      "id": "basra-cargo",
+      "type": "river-cargo-ship",
+      "culture": "Iraqi",
+      "water": {
+        "kind": "river",
+        "river": "Tigris",
+        "from": [30.5, 47.8],
+        "from_note": "Basra, on the Shatt al-Arab",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
+      ]
+    },
+    {
+      "id": "mississippi-cargo",
+      "type": "river-cargo-ship",
+      "culture": "American",
+      "water": {
+        "kind": "river",
+        "river": "Mississippi",
+        "from": [38.63, -90.18],
+        "from_note": "St. Louis",
+        "to": null,
+        "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"
+      },
+      "era": ["1950 CE", "present"],
+      "traffic_per_100km": 2.0,
+      "calls": [
+        "look: the river's tows of barges, drawn as river cargo ships"
+      ],
+      "citations": [
+        "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
       ]
     }
   ]
