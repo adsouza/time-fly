@@ -143,12 +143,14 @@ fn roof_point(mesh: &Mesh) -> Option<Vec3> {
     };
     let indices = mesh.indices()?.iter().collect::<Vec<_>>();
     indices
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .filter_map(|tri| {
             if col[tri[0]][0] != super::meshes::Part::Roof as u8 as f32 / 255. {
                 return None;
             }
-            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| Vec3::from(pos[i]));
+            let [a, b, c] = tri.map(|i| Vec3::from(pos[i]));
             let centre = (a + b + c) / 3.;
             ((b - a).cross(c - a).y > 0. && centre.y > 0.5).then_some(centre)
         })
