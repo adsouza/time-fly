@@ -7,7 +7,9 @@
 import argparse
 import hashlib
 import math
+import os
 import re
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -113,14 +115,15 @@ def bake(modern, history, out):
     print(stats, sum(index), "tiles")
 
 
-def download(path, url, *args):
+def download(path, url, *args, retries=2):
     subprocess.run(
         [
             "curl",
-            "-fsSL",
+            "-sSL",
+            "--fail-with-body",
             "--compressed",
             "--retry",
-            "2",
+            str(retries),
             "--max-time",
             "360",
             "--output",
@@ -135,13 +138,29 @@ def download(path, url, *args):
 def download_history(path):
     # Overpass can return an XML error with HTTP 200 when under load.
     # Inspect only the prefix so the worldwide response stays on disk.
-    for delay in (30, 90, None):
-        download(path, OVERPASS, "-G", "--data-urlencode", f"data={QUERY}")
-        with path.open("rb") as response:
-            prefix = response.read(2048).lstrip()
-        if prefix.startswith(b"{"):
-            return
-        message = f"Expected Overpass JSON, received {prefix!r}"
+    for attempt, delay in enumerate((30, 90, None), start=1):
+        path.unlink(missing_ok=True)
+        succeeded = False
+        try:
+            # Handle retries here so curl never overwrites an error body.
+            download(
+                path, OVERPASS, "-G", "--data-urlencode", f"data={QUERY}", retries=0
+            )
+        except subprocess.CalledProcessError as exc:
+            message = f"Overpass download failed (curl exit {exc.returncode})"
+        else:
+            succeeded = True
+            message = "Expected Overpass JSON"
+        if path.exists():
+            with path.open("rb") as response:
+                prefix = response.read(2048).lstrip()
+            if succeeded and prefix.startswith(b"{"):
+                return
+            message += f", received {prefix!r}"
+            if prefix.startswith(b"<") and (folder := os.getenv("OVERPASS_ERRORS")):
+                dest = Path(folder) / f"attempt-{attempt}.xml"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, dest)
         if delay is None:
             raise ValueError(message)
         print(f"{message}. Retrying in {delay}s", flush=True)
