@@ -21,6 +21,8 @@ pub enum Animal {
     Alligator,
     Crocodile,
     Shark,
+    Megalodon,
+    Basilosaurus,
     Whale,
     Dolphin,
     Boto,
@@ -50,9 +52,17 @@ pub struct Pose {
 // Latitude and the ice field stand in for ocean temperature.
 fn choose(age: f64, latitude: f64, depth: f64, roll: f64) -> Option<Animal> {
     let lat = latitude.abs();
-    let mut choices = [Animal::Shark; 3];
+    let mut choices = [Animal::Shark; 4];
     let mut n = 0;
     for (kind, allowed) in [
+        (
+            Animal::Megalodon,
+            (3.6e6..=20e6).contains(&age) && lat <= 40. && depth >= 50.,
+        ),
+        (
+            Animal::Basilosaurus,
+            (34e6..=40e6).contains(&age) && lat <= 35. && depth >= 40.,
+        ),
         (Animal::Shark, age <= 100e6 && lat <= 40. && depth >= 18.),
         (Animal::Whale, age <= 10e6 && lat <= 72. && depth >= 80.),
         (Animal::Dolphin, age <= 5e6 && lat <= 53. && depth >= 10.),
@@ -274,6 +284,8 @@ impl Encounter {
     pub fn pose(self, elapsed: f64) -> Pose {
         let (speed, period) = match self.animal {
             Animal::Alligator | Animal::Crocodile => (0., 6.),
+            Animal::Megalodon => (2.8, 21.),
+            Animal::Basilosaurus => (2., 27.),
             Animal::Shark => (1.6, 17.),
             Animal::Whale => (2.3, 24.),
             Animal::Boto | Animal::SouthAsianDolphin => (2.5, 9.),
@@ -297,6 +309,16 @@ impl Encounter {
             Animal::Alligator | Animal::Crocodile => {
                 pose.position = self.centre;
                 pose.height = -0.065 + 0.009 * (TAU * t / period).sin();
+            }
+            Animal::Megalodon => {
+                pose.height = -1.95 + 1.52 * (TAU * t / period).cos();
+                pose.foam = ((pose.height + 1.55) * 0.8).clamp(0., 1.);
+            }
+            Animal::Basilosaurus => {
+                let phase = TAU * t / period;
+                pose.height = -1.34 + 1.22 * phase.cos();
+                pose.pitch = -0.09 * phase.sin();
+                pose.foam = ((pose.height + 0.76) * 1.5).clamp(0., 1.);
             }
             Animal::Shark => {
                 pose.height = 0.08 - 1.05 * (0.5 + 0.5 * (TAU * t / period).cos()).powi(3);
@@ -334,6 +356,10 @@ mod tests {
     use super::*;
     #[test]
     fn wildlife_habitat_and_era_limits() {
+        assert_eq!(choose(35e6, 20., 100., 0.), Some(Animal::Basilosaurus));
+        assert_eq!(choose(5e6, 20., 100., 0.), Some(Animal::Megalodon));
+        assert_ne!(choose(3e6, 20., 100., 0.), Some(Animal::Megalodon));
+        assert_ne!(choose(35e6, 20., 12., 0.), Some(Animal::Basilosaurus));
         assert_eq!(choose(0., 0., 9., 0.), None);
         assert_eq!(choose(0., -73., 1000., 0.), None);
         assert_eq!(choose(0., 60., 120., 0.), Some(Animal::Whale));
@@ -346,6 +372,8 @@ mod tests {
     fn wildlife_motion_is_bounded_and_repeatable() {
         for animal in [
             Animal::Shark,
+            Animal::Megalodon,
+            Animal::Basilosaurus,
             Animal::Whale,
             Animal::Dolphin,
             Animal::Boto,

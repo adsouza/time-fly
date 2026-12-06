@@ -57,7 +57,17 @@ fn body(animal: Animal) -> Builder {
             [1.08, 0.04, 0.05, 0.113],
             [1.14, 0.045, 0.043, 0.078],
         ],
-        Animal::Shark => &[
+        Animal::Basilosaurus => &[
+            [-8.6, 0., 0.06, 0.11],
+            [-6., 0.13, 0.31, 0.34],
+            [-2., 0., 0.54, 0.55],
+            [2.8, 0., 0.84, 0.73],
+            [5.5, 0., 0.74, 0.66],
+            [6.4, 0.03, 0.64, 0.58],
+            [7., -0.13, 0.33, 0.35],
+            [8.5, -0.16, 0.13, 0.165],
+        ],
+        Animal::Shark | Animal::Megalodon => &[
             [-1.7, -0.45, 0.06, 0.04],
             [-0.3, -0.31, 0.27, 0.29],
             [0.7, -0.32, 0.25, 0.26],
@@ -124,7 +134,23 @@ fn body(animal: Animal) -> Builder {
     };
     match animal {
         Animal::Alligator | Animal::Crocodile => crocodilian_details(&mut b, animal),
-        Animal::Shark => {
+        Animal::Basilosaurus => {
+            for side in [-1., 1.] {
+                fin([
+                    [-7.5, 0., 0.],
+                    [-8.7, 0.14, 0.],
+                    [-8.98, 0., 1.32 * side],
+                    [-8.7, -0.14, 0.],
+                ]);
+                fin([
+                    [4.7, -0.21, 0.4 * side],
+                    [3.75, -0.1, 0.52 * side],
+                    [3., -0.52, 1.56 * side],
+                    [4., -0.43, 0.54 * side],
+                ]);
+            }
+        }
+        Animal::Shark | Animal::Megalodon => {
             fin([
                 [0.31, -0.16, 0.],
                 [-0.44, -0.16, 0.105],
@@ -259,6 +285,8 @@ fn setup(
     for (animal, colour) in [
         (Animal::Crocodile, Color::srgb(0.33, 0.30, 0.18)),
         (Animal::Alligator, Color::srgb(0.20, 0.25, 0.14)),
+        (Animal::Megalodon, Color::srgb(0.19, 0.26, 0.31)),
+        (Animal::Basilosaurus, Color::srgb(0.32, 0.37, 0.38)),
         (Animal::Shark, Color::srgb(0.17, 0.21, 0.24)),
         (Animal::Whale, Color::srgb(0.17, 0.23, 0.28)),
         (Animal::Boto, Color::srgb(0.76, 0.50, 0.49)),
@@ -317,13 +345,17 @@ fn transform(
             Some(
                 Transform::from_translation(point)
                     .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
-                    .with_scale(Vec3::splat(k)),
+                    .with_scale(Vec3::splat(if animal == Animal::Megalodon {
+                        4.2 * k
+                    } else {
+                        k
+                    })),
             )
         }
         Part::Foam if p.foam > 0.01 => {
             let size = match animal {
                 Animal::Alligator | Animal::Crocodile => return None,
-                Animal::Whale => 0.5,
+                Animal::Whale | Animal::Basilosaurus | Animal::Megalodon => 0.5,
                 Animal::Shark => 0.23,
                 Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.14,
             } * p.foam as f32;
@@ -431,7 +463,7 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        assert_eq!(q.iter(world).count(), 9 * CAP);
+        assert_eq!(q.iter(world).count(), 11 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
     }
     #[test]
@@ -459,6 +491,8 @@ mod tests {
     fn wildlife_surfaces_and_dives() {
         for animal in [
             Animal::Shark,
+            Animal::Megalodon,
+            Animal::Basilosaurus,
             Animal::Whale,
             Animal::Dolphin,
             Animal::Boto,
