@@ -460,6 +460,76 @@
         "Orlove, B. (2002). Lines in the Water: Nature and Culture at Lake Titicaca. Berkeley: University of California Press. (Totora and the lake's reed boats.)",
         "Hornell, J. (1946). Water Transport: Origins and Early Evolution. Cambridge: Cambridge University Press. (Quffas, reed boats, dugouts and bark canoes worldwide.)"
       ]
+    },
+    {
+      "id": "mail-liner",
+      "name": "Twin-funnel mail liner",
+      "era": ["1870 CE", "1914 CE"],
+      "hull": {"length_m": 165, "beam_m": 18, "draft_m": 8},
+      "speed_mps": 9,
+      "look": "Dark hull, two slender funnels and masts framing a short promenade.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["https://www.ggarchives.com/OT/PLs/Ports/Liverpool-PassengerLists.html"]
+    },
+    {
+      "id": "express-liner",
+      "name": "Four-funnel express liner",
+      "era": ["1907 CE", "1935 CE"],
+      "hull": {"length_m": 269, "beam_m": 28, "draft_m": 10.5},
+      "speed_mps": 11.5,
+      "look": "Four buff funnels with black caps above a long white promenade.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["Titanic Historical Society, Olympic crossings. https://titanichistoricalsociety.org/wp-content/uploads/2023/01/Crossing-9-March-13-20-1912-V.-2.0-1.pdf"]
+    },
+    {
+      "id": "deco-liner",
+      "name": "Art Deco ocean liner",
+      "era": ["1935 CE", "1939 CE"],
+      "hull": {"length_m": 313, "beam_m": 36, "draft_m": 11},
+      "speed_mps": 15,
+      "look": "Three broad red funnels and stepped, streamlined decks.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html"]
+    },
+    {
+      "id": "atlantic-liner",
+      "name": "Modern Atlantic liner",
+      "era": ["2004 CE", "present"],
+      "hull": {"length_m": 345, "beam_m": 41, "draft_m": 10},
+      "speed_mps": 13,
+      "look": "A dark hull below tall white terraces with a single red funnel.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["Cunard, Queen Mary 2 westbound crossing. https://www.cunard.com/en-us/find-a-cruise/M634/M634"]
+    },
+    {
+      "id": "cruise-ship",
+      "name": "Cruise ship",
+      "era": ["1990 CE", "present"],
+      "hull": {"length_m": 285, "beam_m": 36, "draft_m": 8},
+      "speed_mps": 10,
+      "look": "White hotel decks with window bands, orange boats and a pool.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["Princess Cruises, destinations and itineraries. https://www.princess.com/"]
+    },
+    {
+      "id": "oil-tanker",
+      "name": "Crude oil tanker",
+      "era": ["1970 CE", "present"],
+      "hull": {"length_m": 274, "beam_m": 48, "draft_m": 16},
+      "speed_mps": 7.5,
+      "look": "Red hull with exposed pipes and an aft bridge.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["EIA, World Oil Transit Chokepoints. https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/"]
+    },
+    {
+      "id": "bulk-carrier",
+      "name": "Ore carrier",
+      "era": ["1980 CE", "present"],
+      "hull": {"length_m": 292, "beam_m": 45, "draft_m": 18},
+      "speed_mps": 7,
+      "look": "Aft bridge behind a row of broad hatch covers.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["Material Insights, Iron ore movement. https://www.materialinsights.org/commodities/iron_ore/movement/"]
     }
   ],
   "vessels": [
@@ -1375,7 +1445,7 @@
         "note": "the Asia-Europe container route from Shanghai by Singapore and the Strait of Malacca, Sri Lanka and Bab-el-Mandeb up the Red Sea to Suez"
       },
       "era": ["1950 CE", "present"],
-      "traffic_per_100km": 1.0,
+      "traffic_per_100km": 2.7,
       "citations": [
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)",
         "Levinson, M. (2006). The Box: How the Shipping Container Made the World Smaller and the World Economy Bigger. Princeton: Princeton University Press."
@@ -1405,7 +1475,7 @@
         "note": "on from Port Said through the Mediterranean and the Strait of Gibraltar, up the Channel to Rotterdam"
       },
       "era": ["1950 CE", "present"],
-      "traffic_per_100km": 1.0,
+      "traffic_per_100km": 3.2,
       "citations": [
         "UNCTAD (2023). Review of Maritime Transport 2023. Geneva: United Nations. (The main container routes: Asia-Europe through Suez and the trans-Pacific.)"
       ]
@@ -3859,7 +3929,7 @@
         "note": "from Havana round western Cuba, south past the Caymans to Colón at the Isthmus and along the coast to Cartagena"
       },
       "era": ["1950 CE", "present"],
-      "traffic_per_100km": 0.4,
+      "traffic_per_100km": 2.4,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
       ]
@@ -4107,7 +4177,7 @@
         "note": "from Panama up the Pacific coast by Acapulco and round Baja California to Los Angeles, San Francisco and through the Strait of Juan de Fuca to Seattle"
       },
       "era": ["1950 CE", "present"],
-      "traffic_per_100km": 0.4,
+      "traffic_per_100km": 1.8,
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
       ]
@@ -4384,6 +4454,159 @@
       "citations": [
         "Stopford, M. (2009). Maritime Economics. 3rd ed. London: Routledge. (Container, bulk and ferry shipping and their routes.)"
       ]
+    },
+    {
+      "id": "ocean-mail",
+      "type": "mail-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Liverpool to New York", "points": [[53.47, -3.08], [53.6, -3.5], [52.0, -5.8], [51.2, -9.8], [45.0, -40.0], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1870 CE", "1906 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": ["https://www.ggarchives.com/OT/PLs/Ports/Liverpool-PassengerLists.html"]
+    },
+    {
+      "id": "ocean-cape",
+      "type": "mail-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to Cape Town", "points": [[50.2, -1.5], [49.5, -3.5], [48.5, -5.6], [43, -10], [30, -17], [12, -20], [0, -10], [-20, 5], [-32.5, 17.2], [-33.85, 18.35]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1880 CE", "1914 CE"],
+      "traffic_per_100km": 0.6,
+      "citations": ["https://www.ggarchives.com/OT/PLs/UCL/index.html"]
+    },
+    {
+      "id": "ocean-hamburg",
+      "type": "mail-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Hamburg to New York", "points": [[54, 8], [53.5, 5], [51.7, 2.5], [51, 1.5], [50.5, 0.5], [50, -2], [49.3, -5], [48, -14], [44, -45], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1906 CE", "1914 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": ["https://www.ggarchives.com/OT/Ships/KaiserinAugusteVictoria.html"]
+    },
+    {
+      "id": "ocean-express",
+      "type": "express-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to New York", "points": [[50.2, -1.5], [49.5, -3.5], [49, -6], [48, -15], [43, -45], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1911 CE", "1935 CE"],
+      "traffic_per_100km": 1.2,
+      "citations": ["Titanic Historical Society, Olympic crossings. https://titanichistoricalsociety.org/wp-content/uploads/2023/01/Crossing-9-March-13-20-1912-V.-2.0-1.pdf"]
+    },
+    {
+      "id": "ocean-normandie",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Le Havre to New York", "points": [[49.6, -0.1], [50, -2], [49, -5], [47, -15], [42, -45], [40, -70], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1935 CE", "1939 CE"],
+      "traffic_per_100km": 1,
+      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html"]
+    },
+    {
+      "id": "ocean-cunard",
+      "type": "atlantic-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to New York", "points": [[50.2, -1.5], [49.5, -3.5], [49, -6], [48, -15], [43, -45], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["2004 CE", "present"],
+      "traffic_per_100km": 0.25,
+      "citations": ["Cunard, Queen Mary 2 westbound crossing. https://www.cunard.com/en-us/find-a-cruise/M634/M634"]
+    },
+    {
+      "id": "ocean-japan",
+      "type": "oil-tanker",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Persian Gulf to Tokyo Bay via Malacca", "points": [[26.8, 50.5], [26.3, 54], [26.55, 56.45], [25, 57.3], [23.3, 60.3], [21, 61], [12, 70], [5.5, 80.5], [5.5, 98], [2.6, 100.9], [1.9, 102.3], [1.2, 103.3], [1.2, 103.8], [1.3, 104.6], [10, 110], [20, 120], [23, 124], [30, 134], [34.4, 139.6], [35.1, 139.75]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1970 CE", "present"],
+      "traffic_per_100km": 1.6,
+      "citations": ["EIA, World Oil Transit Chokepoints. https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/"]
+    },
+    {
+      "id": "ocean-red-sea",
+      "type": "oil-tanker",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Persian Gulf to Suez", "points": [[26.8, 50.5], [26.3, 54], [26.55, 56.45], [25, 57.3], [23.3, 60.3], [21, 61], [15, 55], [12.25, 51.4], [12.5, 46], [12.6, 43.45], [20, 38.5], [29, 32.9]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1970 CE", "present"],
+      "traffic_per_100km": 1.1,
+      "citations": ["EIA, World Oil Transit Chokepoints. https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/"]
+    },
+    {
+      "id": "ocean-europe",
+      "type": "oil-tanker",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Port Said to Rotterdam", "points": [[31.4, 32.3], [35.5, 15.0], [37.5, 11.3], [35.95, -5.75], [36.0, -6.5], [36.9, -9.3], [38.7, -9.9], [40.0, -9.5], [43.0, -10.0], [48.5, -5.6], [50.5, 0.5], [52.0, 3.9]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1970 CE", "present"],
+      "traffic_per_100km": 1.3,
+      "citations": ["EIA, World Oil Transit Chokepoints. https://www.eia.gov/international/content/analysis/special_topics/World_Oil_Transit_Chokepoints/"]
+    },
+    {
+      "id": "ocean-pilbara",
+      "type": "bulk-carrier",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Port Hedland to Shanghai via Lombok", "points": [[-19.8, 118.5], [-11, 115.8], [-8.65, 115.72], [-7.6, 116], [-5.5, 117], [0, 119], [3, 119.5], [5, 119.6], [7.5, 116.7], [11, 112], [22, 116.5], [24.5, 119.3], [27, 121.3], [29.8, 123], [31, 122.5]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1980 CE", "present"],
+      "traffic_per_100km": 1.5,
+      "citations": ["Material Insights, Iron ore movement. https://www.materialinsights.org/commodities/iron_ore/movement/"]
+    },
+    {
+      "id": "ocean-brazil",
+      "type": "bulk-carrier",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Tubarão to Shanghai around the Cape", "points": [[-20.4, -40], [-30, -25], [-36, 19], [-35, 28], [-23, 55], [5.5, 80.5], [5.5, 98], [2.6, 100.9], [1.9, 102.3], [1.2, 103.3], [1.2, 103.8], [1.3, 104.6], [10, 110], [11, 112], [22, 116.5], [24.5, 119.3], [27, 121.3], [29.8, 123], [31, 122.5]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 0.9,
+      "citations": ["Material Insights, Iron ore movement. https://www.materialinsights.org/commodities/iron_ore/movement/"]
+    },
+    {
+      "id": "ocean-alaska",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southeast Alaska to the Gulf of Alaska", "points": [[55, -133.8], [57, -136.2], [59, -140], [59.6, -146], [59.9, -149.2]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 1.6,
+      "citations": ["Princess Cruises. https://www.princess.com/en-int/blog/alaska-cruise-route"]
+    },
+    {
+      "id": "ocean-norway",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to Bergen and the Norwegian fjord approaches", "points": [[50.2, -1.5], [50, -2], [50.5, 0.5], [51, 1.5], [51.7, 2.5], [57, 3], [59.3, 4.95], [60.45, 4.85], [61.2, 4.4], [62, 4.8], [62.6, 5.8]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 1.4,
+      "citations": ["Princess Cruises, destinations and itineraries. https://www.princess.com/"]
+    },
+    {
+      "id": "ocean-caribbean",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Miami to Cozumel", "points": [[25.7, -79.95], [24.2, -80.4], [23.7, -82.5], [22, -85.3], [20.5, -86.8]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 2.2,
+      "citations": ["Princess Cruises, destinations and itineraries. https://www.princess.com/"]
+    },
+    {
+      "id": "ocean-med",
+      "type": "cruise-ship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Barcelona to Civitavecchia", "points": [[41.3, 2.3], [42, 5], [43, 8], [43.4, 9.7], [42, 10.9], [42, 11.65]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1990 CE", "present"],
+      "traffic_per_100km": 2,
+      "citations": ["Princess Cruises, destinations and itineraries. https://www.princess.com/"]
+    },
+    {
+      "id": "ocean-atlantic-cargo",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Rotterdam to New York", "points": [[52, 3.9], [51.7, 2.5], [51, 1.5], [50.5, 0.5], [50, -2], [48.5, -6], [46, -18], [41, -48], [39.8, -70], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1970 CE", "present"],
+      "traffic_per_100km": 2,
+      "citations": ["UNCTAD, Review of Maritime Transport 2023, container trade. https://unctad.org/publication/review-maritime-transport-2023"]
+    },
+    {
+      "id": "ocean-panama",
+      "type": "cargo-ship",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Los Angeles to Panama", "points": [[33.65, -118.45], [33.68, -118.25], [32.5, -117.4], [27.5, -115.3], [24.5, -112.4], [22.7, -110.0], [20.2, -106.0], [18.6, -104.2], [17.8, -102.8], [17.3, -101.8], [16.6, -100.5], [16.75, -99.92], [11.0, -88.0], [7.0, -82.0], [6.9, -80.5], [7.2, -80.0], [8.85, -79.5]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1980 CE", "present"],
+      "traffic_per_100km": 2.4,
+      "citations": ["Maersk, Panama services. https://www.maersk.com/local-information/latin-america/panama"]
     }
   ]
 }

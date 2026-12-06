@@ -217,6 +217,7 @@ impl Ships {
 /// mast's foot (local).
 #[derive(Clone)]
 pub struct KitAssets {
+    exhaust: Vec<Vec3>,
     pub body: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
     pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
 }
@@ -256,6 +257,8 @@ pub fn kit_heights() -> &'static [Option<KitHeights>] {
 /// [`shipped_vessels`], and the wake.
 #[derive(Resource, Clone)]
 pub struct ShipAssets {
+    puff: Handle<Mesh>,
+    smoke: Handle<StandardMaterial>,
     pub kits: Vec<Option<KitAssets>>,
     pub wake: Handle<Mesh>,
     pub foam: Handle<StandardMaterial>,
@@ -270,7 +273,11 @@ fn kit_material(paint: &kits::Paint, sail: bool) -> StandardMaterial {
         perceptual_roughness: paint.roughness,
         double_sided: true,
         cull_mode: None,
-        emissive: shade_floor_emissive(colour),
+        emissive: if paint.luminous {
+            LinearRgba::new(1.1, 0.62, 0.18, 0.0)
+        } else {
+            shade_floor_emissive(colour)
+        },
         // Thin cloth: lit through from the sunny side, so its shaded face isn't black.
         diffuse_transmission: if sail { SAIL_TRANSMISSION } else { 0.0 },
         ..default()
@@ -298,6 +305,7 @@ fn load_ship_assets(
             let kit = kits::kit(&v.type_id)?;
             let geometry = meshes::kit_geometry(&kit, &v.hull);
             Some(KitAssets {
+                exhaust: exhausts(&kit, v.hull.length_m as f32),
                 body: geometry
                     .body
                     .iter()
@@ -325,6 +333,13 @@ fn load_ship_assets(
         ..default()
     });
     commands.insert_resource(ShipAssets {
+        puff: meshes.add(Sphere::new(1.).mesh().uv(8, 5)),
+        smoke: materials.add(StandardMaterial {
+            base_color: Color::srgba(0.16, 0.15, 0.14, 0.26),
+            alpha_mode: AlphaMode::Blend,
+            unlit: true,
+            ..default()
+        }),
         kits,
         wake: meshes.add(wake::wake_mesh()),
         foam,
@@ -357,6 +372,7 @@ pub fn add_headless_ship_systems(app: &mut App) {
                 stream_ships,
                 harbour::moor_boats,
                 pose_ships,
+                drift_smoke,
                 harbour::pose_moored,
             )
                 .chain()
@@ -596,6 +612,41 @@ fn stream_ships(
 #[derive(Component, Copy, Clone, Debug)]
 pub struct ShipSail;
 
+// Only working steam funnels emit. The last stacks on the four- and
+// three-funnel designs represent ventilation and service spaces.
+fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
+    if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true, .. }) {
+        return vec![];
+    }
+    let caps = kit.funnels.chunks_exact(2);
+    let skip = usize::from(caps.len() > 2);
+    caps.skip(skip)
+        .map(|pair| {
+            let cap = &pair[1];
+            Vec3::new(
+                cap.at * length * 0.5,
+                kit.form.deck_m + cap.base_m + cap.height_m,
+                0.,
+            )
+        })
+        .collect()
+}
+
+#[derive(Component)]
+struct Smoke {
+    mouth: Vec3,
+    phase: f64,
+}
+
+fn drift_smoke(time: Res<Time<Virtual>>, mut smoke: Query<(&Smoke, &mut Transform)>) {
+    for (p, mut transform) in &mut smoke {
+        let t = (time.elapsed_secs_f64() / 5. + p.phase).fract() as f32;
+        let radius = (2.5 + 7. * t) * (1. - t.powi(4));
+        transform.translation = p.mouth + Vec3::new(-48. * t, 23. * t.sqrt(), 2. * t);
+        transform.scale = Vec3::new(1.65, 1., 1.) * radius;
+    }
+}
+
 /// Spawns one boat of vessel `index` (its root, with its kit's body parts and sails as
 /// children) and its wake, both hidden until posed.
 fn spawn_boat(commands: &mut Commands, assets: &ShipAssets, index: usize) -> (Entity, Entity) {
@@ -642,6 +693,22 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
                     range.clone(),
                 )
             };
+            if !furled {
+                for (stack, &mouth) in kit.iter().flat_map(|k| &k.exhaust).enumerate() {
+                    for i in 0..5 {
+                        let phase = f64::from(i) / 5. + stack as f64 * 0.13;
+                        b.spawn((
+                            Smoke { mouth, phase },
+                            part(
+                                &assets.puff,
+                                &assets.smoke,
+                                Transform::from_translation(mouth),
+                            ),
+                            NotShadowCaster,
+                        ));
+                    }
+                }
+            }
             for (mesh, material) in kit.iter().flat_map(|k| &k.body) {
                 b.spawn(part(mesh, material, Transform::IDENTITY));
             }
@@ -721,6 +788,21 @@ pub fn boat_pose(
     let t = travel(path.length_m(), ship.phase_m, elapsed_s, v.speed_mps);
     let (p, ahead) = path.at(t.along_m);
     let heading = if t.downstream { ahead } else { -ahead };
+    // Opposing ships keep to starboard on deep sea lanes. Ease into
+    // the common turnaround at each end and stay on the validated track
+    // where a shallow shelf prevents the offset.
+    let mut p = p;
+    if matches!(v.water, Water::SeaLane { .. }) {
+        let end = t.along_m.min(path.length_m() - t.along_m);
+        let side = DVec2::new(-heading.y, heading.x);
+        let candidate = p + side * (end * 0.25).min(42.);
+        if [-0.5, 0., 0.5].into_iter().all(|k| {
+            let at = candidate + heading * (k * v.hull.length_m);
+            standing_depth_at(grid, at).is_some_and(|d| d >= v.hull.draft_m + SHOAL_MARGIN_M)
+        }) {
+            p = candidate;
+        }
+    }
     let level_m = blended_water(grid, p.x, p.y).level_m;
     let s = sway(elapsed_s, ship.seed);
     BoatPose {

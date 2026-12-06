@@ -133,12 +133,14 @@ pub struct SteeringOar {
 pub struct Paint {
     pub srgb: [f32; 3],
     pub roughness: f32,
+    pub luminous: bool,
 }
 
 /// A vessel type's kit (module docs). Colours are indices into `colours`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct VesselKit {
     pub form: HullForm,
+    pub detail: DeckDetail,
     pub colours: Vec<Paint>,
     pub hull_colour: usize,
     pub spar_colour: usize,
@@ -159,6 +161,7 @@ const fn paint(r: f32, g: f32, b: f32, roughness: f32) -> Paint {
     Paint {
         srgb: [r, g, b],
         roughness,
+        luminous: false,
     }
 }
 
@@ -185,6 +188,7 @@ const BASE_FORM: HullForm = HullForm {
 fn bare(form: HullForm, hull: Paint) -> VesselKit {
     VesselKit {
         form,
+        detail: DeckDetail::Plain,
         colours: vec![hull],
         hull_colour: 0,
         spar_colour: 0,
@@ -200,9 +204,188 @@ fn bare(form: HullForm, hull: Paint) -> VesselKit {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum DeckDetail {
+    Plain,
+    Passenger { cruise: bool, steam: bool },
+    Pipes,
+    Containers,
+}
+
+// Passenger kits share a palette layout so the mesh can batch windows and boats.
+fn passenger(stacks: &[f32], tiers: usize, radius: f32, cruise: bool) -> VesselKit {
+    let steam = stacks.len() > 1;
+    let white = paint(0.94, 0.93, 0.88, 0.55);
+    let black = paint(0.055, 0.075, 0.10, 0.65);
+    let stack = if stacks.len() == 4 {
+        paint(0.88, 0.61, 0.26, 0.6)
+    } else {
+        paint(0.74, 0.13, 0.075, 0.6)
+    };
+    let mut k = bare(
+        HullForm {
+            deck_m: if steam { 9. } else { 12. },
+            prow_rise_m: 2.5,
+            stern_rise_m: 1.,
+            flat_to: 0.65,
+            chine: 0.84,
+            fineness: 6.,
+            ..BASE_FORM
+        },
+        black,
+    );
+    k.detail = DeckDetail::Passenger { cruise, steam };
+    k.colours = vec![
+        if cruise { white } else { black },
+        white,
+        stack,
+        black,
+        Paint {
+            luminous: true,
+            ..paint(1., 0.78, 0.38, 0.45)
+        },
+        paint(0.94, 0.33, 0.07, 0.6),
+        paint(0.09, 0.37, 0.48, 0.4),
+    ];
+    k.spar_colour = 3;
+    let length = if steam { 0.65 } else { 0.79 };
+    for tier in 0..tiers {
+        let y = tier as f32 * 3.4;
+        let span = length - 0.022 * tier as f32;
+        let at = if steam {
+            0.
+        } else {
+            -0.06 + 0.016 * tier as f32
+        };
+        for (base_m, height_m, colour) in
+            [(y, 2.35, 1), (y + 2.35, 1.05, if cruise { 6 } else { 3 })]
+        {
+            k.cabins.push(Cabin {
+                at,
+                length_share: span,
+                beam_share: 0.76,
+                height_m,
+                base_m,
+                colour,
+            });
+        }
+    }
+    let roof = tiers as f32 * 3.4;
+    k.cabins.push(Cabin {
+        at: if steam { 0.49 } else { 0.52 },
+        length_share: 0.075,
+        beam_share: 0.86,
+        height_m: 3.,
+        base_m: roof,
+        colour: 1,
+    });
+    if cruise {
+        k.cabins.push(Cabin {
+            at: 0.16,
+            length_share: 0.13,
+            beam_share: 0.38,
+            height_m: 0.35,
+            base_m: roof,
+            colour: 6,
+        });
+    }
+    for &at in stacks {
+        let height = if steam { 17. } else { 11. };
+        for (base_m, height_m, colour) in [(roof, height, 2), (roof + height, 3., 3)] {
+            k.funnels.push(Funnel {
+                at,
+                z_share: 0.,
+                height_m,
+                radius_m: radius,
+                base_m,
+                colour,
+            });
+        }
+    }
+    if steam {
+        k.masts = [-0.73, 0.74]
+            .map(|at| Mast {
+                at,
+                height_m: roof + 23.,
+                radius_m: 0.38,
+                rig: Rig::None,
+            })
+            .to_vec();
+    }
+    k
+}
+
+fn freighter(tanker: bool) -> VesselKit {
+    let mut k = bare(
+        HullForm {
+            deck_m: 8.,
+            prow_rise_m: 2.,
+            stern_rise_m: 1.,
+            fineness: 7.,
+            flat_to: 0.8,
+            chine: 0.93,
+            ..BASE_FORM
+        },
+        if tanker {
+            paint(0.52, 0.105, 0.065, 0.7)
+        } else {
+            paint(0.13, 0.24, 0.31, 0.7)
+        },
+    );
+    k.colours.extend([
+        paint(0.91, 0.91, 0.87, 0.65),
+        paint(0.55, 0.58, 0.58, 0.5),
+        paint(0.1, 0.12, 0.13, 0.6),
+    ]);
+    for (at, length_share, beam_share, base_m, height_m, colour) in [
+        (-0.74, 0.085, 0.60, 0., 20., 1),
+        (-0.73, 0.09, 0.87, 20., 3., 3),
+        (-0.73, 0.09, 0.87, 23., 1., 1),
+    ] {
+        k.cabins.push(Cabin {
+            at,
+            length_share,
+            beam_share,
+            height_m,
+            base_m,
+            colour,
+        });
+    }
+    k.funnels.push(Funnel {
+        at: -0.87,
+        z_share: 0.,
+        height_m: 25.,
+        radius_m: 3.,
+        base_m: 0.,
+        colour: 3,
+    });
+    if tanker {
+        k.detail = DeckDetail::Pipes;
+    } else {
+        for i in 0..7 {
+            k.cabins.push(Cabin {
+                at: -0.51 + i as f32 * 0.2,
+                length_share: 0.087,
+                beam_share: 0.73,
+                height_m: 2.1,
+                base_m: 0.,
+                colour: 2,
+            });
+        }
+    }
+    k
+}
+
 /// The kit of vessel type `type_id`, if it has one yet.
 pub fn kit(type_id: &str) -> Option<VesselKit> {
     Some(match type_id {
+        "mail-liner" => passenger(&[-0.16, 0.16], 2, 2.3, false),
+        "express-liner" => passenger(&[-0.36, -0.12, 0.12, 0.36], 3, 3.7, false),
+        "deco-liner" => passenger(&[-0.32, 0., 0.32], 5, 5.5, false),
+        "atlantic-liner" => passenger(&[-0.36], 8, 6., false),
+        "cruise-ship" => passenger(&[-0.4], 10, 5., true),
+        "oil-tanker" => freighter(true),
+        "bulk-carrier" => freighter(false),
         // The Mohenjo-daro tablet and the Lothal models: flat-bottomed, high prow and stern, a
         // cabin amidships, a mast with a square sail, a steering oar.
         "harappan-river-boat" => VesselKit {
@@ -1093,26 +1276,33 @@ pub fn kit(type_id: &str) -> Option<VesselKit> {
                 paint(0.2, 0.45, 0.25, 0.7),
                 paint(0.8, 0.45, 0.12, 0.7),
             ],
-            cabins: [-0.6f32, -0.38, -0.16, 0.06, 0.28, 0.5, 0.7]
-                .into_iter()
-                .enumerate()
-                .map(|(k, at)| Cabin {
-                    at,
-                    length_share: 0.1,
-                    beam_share: 0.9,
-                    height_m: 10.0 + 2.5 * (k % 2) as f32,
-                    base_m: 0.0,
-                    colour: 2 + k % 4,
-                })
-                .chain([Cabin {
-                    at: -0.8,
-                    length_share: 0.05,
-                    beam_share: 1.0,
-                    height_m: 22.0,
-                    base_m: 0.0,
+            detail: DeckDetail::Containers,
+            cabins: vec![
+                Cabin {
+                    at: -0.78,
+                    length_share: 0.06,
+                    beam_share: 0.58,
+                    height_m: 19.,
+                    base_m: 0.,
                     colour: 1,
-                }])
-                .collect(),
+                },
+                Cabin {
+                    at: -0.77,
+                    length_share: 0.065,
+                    beam_share: 0.84,
+                    height_m: 2.5,
+                    base_m: 19.,
+                    colour: 0,
+                },
+                Cabin {
+                    at: -0.77,
+                    length_share: 0.065,
+                    beam_share: 0.84,
+                    height_m: 0.5,
+                    base_m: 21.5,
+                    colour: 1,
+                },
+            ],
             funnels: vec![Funnel {
                 at: -0.88,
                 z_share: 0.0,

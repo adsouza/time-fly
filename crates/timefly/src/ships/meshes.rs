@@ -14,7 +14,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
 
-use super::kits::{Ends, HullForm, Rig, VesselKit};
+use super::kits::{DeckDetail, Ends, HullForm, Rig, VesselKit};
 
 /// Rings along a long hull, stern to prow.
 const HULL_RINGS: usize = 24;
@@ -466,6 +466,90 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
             size,
             Quat::IDENTITY,
         );
+    }
+    match kit.detail {
+        DeckDetail::Plain => {}
+        DeckDetail::Containers => {
+            // Three tiers of grouped stacks with alleys between the bays.
+            for bay in 0..9 {
+                for row in 0..4 {
+                    let tiers = 2 + (bay + row) % 2;
+                    for tier in 0..tiers {
+                        let colour = 2 + (bay * 3 + row + tier * 2) % 4;
+                        body[colour].cuboid(
+                            Vec3::new(
+                                (-0.61 + bay as f32 * 0.165) * half_l,
+                                deck + 2.2 + tier as f32 * 4.5,
+                                (row as f32 - 1.5) * 0.44 * half_b,
+                            ),
+                            Vec3::new(half_l * 0.15, 4.4, half_b * 0.42),
+                            Quat::IDENTITY,
+                        );
+                    }
+                }
+            }
+        }
+        DeckDetail::Pipes => {
+            for z in [-0.32, 0., 0.32] {
+                let offset = Vec3::new(0., deck + 1.2, z * half_b);
+                body[2].prism(
+                    offset - Vec3::X * half_l * 0.62,
+                    offset + Vec3::X * half_l * 0.8,
+                    0.65,
+                );
+            }
+            for i in -2..=3 {
+                let offset = Vec3::new(i as f32 * half_l * 0.22, deck + 2.3, 0.);
+                body[2].prism(
+                    offset - Vec3::Z * half_b * 0.78,
+                    offset + Vec3::Z * half_b * 0.78,
+                    0.46,
+                );
+            }
+        }
+        DeckDetail::Passenger { steam, cruise } => {
+            let roof = kit.funnels[0].base_m;
+            for side in [-1., 1.] {
+                for i in -4..=4 {
+                    let x = i as f32 * half_l * 0.12;
+                    body[5].cuboid(
+                        Vec3::new(x, deck + roof - 1.6, side * half_b * 0.86),
+                        Vec3::new(half_l * 0.089, 1.55, half_b * 0.19),
+                        Quat::IDENTITY,
+                    );
+                }
+                // Flush, double-sided panes on the promenade's dark bands.
+                for c in kit
+                    .cabins
+                    .iter()
+                    .filter(|c| c.colour == if cruise { 6 } else { 3 })
+                {
+                    let count = if steam { 24 } else { 32 };
+                    for i in 0..count {
+                        if (i * 7 + (c.base_m as usize)).is_multiple_of(5) {
+                            continue;
+                        }
+                        let u = (i as f32 + 0.5) / count as f32 * 2. - 1.;
+                        let centre = Vec3::new(
+                            (c.at + u * c.length_share) * half_l,
+                            deck + c.base_m + 0.52,
+                            side * (half_b * c.beam_share + 0.035),
+                        );
+                        let dx = Vec3::X * 0.62;
+                        let dy = Vec3::Y * 0.36;
+                        body[4].add(
+                            &[
+                                centre - dx - dy,
+                                centre + dx - dy,
+                                centre + dx + dy,
+                                centre - dx + dy,
+                            ],
+                            &[[0, 1, 2], [0, 2, 3]],
+                        );
+                    }
+                }
+            }
+        }
     }
     for f in &kit.funnels {
         let foot = Vec3::new(f.at * half_l, deck + f.base_m, f.z_share * half_b);
