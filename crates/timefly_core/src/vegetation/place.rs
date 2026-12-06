@@ -562,5 +562,24 @@ pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
 
 pub mod boulders;
 
+/// Low, gently sloping sea sand for close-up beach scatter. Require a majority
+/// coastal footprint so the scatter stays inside the terrain paint's shore band.
+pub fn beach_sand(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let h = blended_height_m(grid, x, z);
+    if !(0.015..2.0).contains(&h)
+        || blended_byte(grid, x, z, |f, i| f.surface()[i][3] & SURFACE_SHORE) < 0.251
+        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.01
+    {
+        return false;
+    }
+    let water = blended_water(grid, x, z);
+    if water.ribbon_m < RIBBON_NONE_M as f32 || water.level_m >= h {
+        return false;
+    }
+    let dx = blended_height_m(grid, x + 1., z) - blended_height_m(grid, x - 1., z);
+    let dz = blended_height_m(grid, x, z + 1.) - blended_height_m(grid, x, z - 1.);
+    dx.hypot(dz) < 0.32
+}
+
 #[cfg(test)]
 mod tests;

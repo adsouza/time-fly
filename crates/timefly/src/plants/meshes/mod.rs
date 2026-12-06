@@ -29,7 +29,7 @@
 mod build;
 mod ground;
 mod low;
-mod trees;
+pub(super) mod trees;
 mod understorey;
 
 use bevy::prelude::*;

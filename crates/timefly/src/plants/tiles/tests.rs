@@ -1677,3 +1677,76 @@ fn check_wildlife_snapshot(age: f64) {
     settle(&mut app, 400);
     assert_eq!(poses.iter(app.world()).count(), 0);
 }
+
+#[test]
+fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
+    use crate::plants::birds;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    birds::install(&mut app);
+    let today = finland(YearsBp(0.), BiomeClass::TemperateBroadleaf);
+    enter(&mut app, &today);
+    place_camera(&mut app, 1000., 2000., 5., DVec2::Y);
+    settle(&mut app, 400);
+    // Fly to an actual nest instead of assuming the starting point is wooded.
+    let tree = app
+        .world()
+        .resource::<PlantTiles>()
+        .placed()
+        .filter(|t| t.key.class == SizeClass::Tree)
+        .flat_map(|t| t.plants.iter())
+        .filter(|p| birds::Perch::new(p).is_some_and(|b| b.nest))
+        .min_by_key(|p| p.seed)
+        .expect("a tree with a nest")
+        .local_m;
+    place_camera(&mut app, tree.x, tree.z, 5., DVec2::Y);
+    settle(&mut app, 400);
+    app.update();
+    let mut q = app
+        .world_mut()
+        .query::<(&birds::Slot, &Visibility, &Transform)>();
+    assert!(q.iter(app.world()).any(|(slot, v, t)| slot.is_nest()
+        && *v == Visibility::Inherited
+        && t.translation.is_finite()));
+    let past = finland(YearsBp::from_myr(150.), BiomeClass::TemperateBroadleaf);
+    enter(&mut app, &past);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: today.spec.snapshot,
+        to: past.spec.snapshot,
+        spec: past.spec,
+    });
+    settle(&mut app, 400);
+    assert!(
+        q.iter(app.world())
+            .all(|(_, v, _)| *v == Visibility::Hidden)
+    );
+}
+
+#[test]
+fn beach_scatter_requires_open_sandy_coast() {
+    use timefly_core::{vegetation::place::beach_sand, worldgen::grid::SURFACE_SHORE};
+    let mut grid = finland(YearsBp(0.), BiomeClass::TemperateBroadleaf);
+    let g = Arc::get_mut(&mut grid).unwrap();
+    for f in [&mut g.inner, &mut g.apron] {
+        f.elevation_m_mut().fill(0.45);
+        f.water_level_m_mut().fill(0.);
+    }
+    assert!(!beach_sand(g, 0., 0.));
+    for f in [&mut g.inner, &mut g.apron] {
+        for s in f.surface_mut() {
+            s[3] = SURFACE_SHORE;
+        }
+    }
+    assert!(beach_sand(g, 0., 0.));
+    for f in [&mut g.inner, &mut g.apron] {
+        f.water_level_m_mut().fill(1.);
+    }
+    assert!(!beach_sand(g, 0., 0.));
+    for f in [&mut g.inner, &mut g.apron] {
+        f.water_level_m_mut().fill(0.);
+        for s in f.surface_mut() {
+            s[2] = 255;
+        }
+    }
+    assert!(!beach_sand(g, 0., 0.));
+}

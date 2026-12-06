@@ -95,7 +95,7 @@ fn painted(b: Builder, [r, g, b8]: [u8; 3]) -> Painted {
 }
 
 // Rounded muscle masses and joints, with the same facets as the torso.
-fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
+pub(super) fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
     let rings = std::array::from_fn::<_, 7, _>(|i| {
         let (s, c) = ((i as f32 - 3.) * 0.5).sin_cos();
         [centre.x + s * radii.x, centre.y, c * radii.y, c * radii.z]
@@ -104,7 +104,7 @@ fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
 }
 
 // Taper between successive joints, including the claws and fossil teeth.
-fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
+pub(super) fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
     let axis = (end - a).normalize();
     let u = axis.any_orthonormal_vector();
     let v = axis.cross(u);

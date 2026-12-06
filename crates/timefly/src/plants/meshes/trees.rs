@@ -953,3 +953,16 @@ pub(super) fn prototaxites(v: usize, lod: PlantLod) -> PlantVariantMeshes {
         }
     }
 }
+
+/// Centre and sway weight of a trunk ring below the leafy crown, in mesh units.
+pub(crate) fn perch_ring(kind: PlantKind, variant: usize) -> Option<(Vec3, f32)> {
+    let (ring, sway) = match kind {
+        PlantKind::BroadleafTree => {
+            let l = broadleaf_layout(variant);
+            (trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4)[2], 0.45)
+        }
+        PlantKind::ConiferTree if variant == 1 => (conifer_layout(variant).trunk_top * 0.25, 0.4),
+        _ => return None,
+    };
+    Some((ring, bark_sway(sway)(ring)))
+}
