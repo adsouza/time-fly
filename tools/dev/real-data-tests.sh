@@ -115,16 +115,31 @@ check() {
 
 # One `cargo test` per test binary (bash 3 compatible: no associative arrays).
 run() {
-  local group pkg bin
+  local group pkg bin suite=${REAL_DATA_SUITE:-all} ran=0
+  case "$suite" in
+    all|core|game) ;;
+    *) echo "unknown real-data suite: $suite" >&2; return 2 ;;
+  esac
   local -a names
   while read -r group; do
     read -r pkg bin <<<"$group"
+    # Keep the two partitions complementary as new binaries are registered.
+    if [[ $pkg == timefly_core ]]; then
+      [[ $suite != game ]] || continue
+    else
+      [[ $suite != core ]] || continue
+    fi
+    ran=1
     names=()
     while read -r _ _ fn; do names+=("$fn"); done < <(printf '%s\n' "${RUN[@]}" | grep "^$group ")
     # --workspace, not -p "$pkg": features unify as in CI's `check`, so its cache matches
     # (test binary names are unique in the workspace).
     (set -x; cargo test --locked "$@" --workspace --test "$bin" -- --ignored --exact "${names[@]}")
   done < <(printf '%s\n' "${RUN[@]}" | cut -d' ' -f1-2 | awk '!seen[$0]++')
+  if [[ $ran == 0 ]]; then
+    echo "empty real-data suite: $suite" >&2
+    return 1
+  fi
 }
 
 case "${1:-}" in

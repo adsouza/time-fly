@@ -53,4 +53,16 @@ fi
 expect_fail unignored "a listed test no longer ignored"
 
 "$script" check
+
+# Record the cargo invocations without compiling or loading a real bake.
+mkdir "$tmp/bin"
+printf '%s\n' '#!/bin/sh' 'echo "$*"' >"$tmp/bin/cargo"
+chmod +x "$tmp/bin/cargo"
+export PATH="$tmp/bin:$PATH"
+for suite in all core game; do
+  REAL_DATA_SUITE=$suite "$script" run --profile ci-test >"$tmp/$suite.args"
+  test -s "$tmp/$suite.args"
+done
+diff -u <(sort "$tmp/all.args") <(sort "$tmp/core.args" "$tmp/game.args")
+if REAL_DATA_SUITE=typo "$script" run 2>/dev/null; then exit 1; fi
 echo "test-real-data-tests: ok"
