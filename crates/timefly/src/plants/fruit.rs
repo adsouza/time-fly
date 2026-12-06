@@ -1,15 +1,9 @@
 //! Close-up fruit plants in clearings and fields. A ground tile owns at
 //! most one, using the seed and footing of a short ground-cover plant.
 mod pumpkin;
-use super::{
-    PlantTiles, PlantView, coloured_mesh,
-    dinosaurs::{oval, taper},
-    tiles::PlantTileSystems,
-};
-use crate::{
-    render_origin::RenderOriginSystems, scatter::ScatterAnchor, ships::meshes::Builder,
-    terrain::TERRAIN_LAYER,
-};
+use super::{PlantTiles, PlantView, tiles::PlantTileSystems};
+use crate::geometry::{Builder, coloured_mesh, oval, taper};
+use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
     math::DVec3,

@@ -19,11 +19,9 @@
 //! for tests that set [`tiles::PlantView`] themselves.
 
 mod beach;
-mod birds;
 mod canopy;
 mod coconuts;
 mod crops;
-mod dinosaurs;
 mod flytraps;
 mod fruit;
 pub mod material;
@@ -49,13 +47,12 @@ impl Plugin for PlantPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(PlantMaterialPlugin);
         canopy::add_systems(app);
-        birds::install(app);
         coconuts::install(app);
         flytraps::install(app);
         fruit::install(app);
         crops::install(app);
         beach::install(app);
-        dinosaurs::install(app);
+        crate::wildlife::install(app);
         tiles::add_plant_tile_systems(app);
         obstacles::add_obstacle_systems(app);
         app.add_systems(
@@ -74,19 +71,4 @@ pub fn add_headless_plant_systems(app: &mut App) {
     material::add_plant_material_systems(app);
     tiles::add_plant_tile_systems(app);
     obstacles::add_obstacle_systems(app);
-}
-
-/// Bake small multi-colour details into one draw using vertex colours.
-fn coloured_mesh<const N: usize>(parts: [(crate::ships::meshes::Builder, [u8; 3]); N]) -> Mesh {
-    let mut layers = parts.into_iter().map(|(b, [r, g, blue])| {
-        let mut m = b.mesh();
-        let value = Color::srgb_u8(r, g, blue).to_linear().to_f32_array();
-        m.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![value; m.count_vertices()]);
-        m
-    });
-    let mut mesh = layers.next().unwrap();
-    for layer in layers {
-        mesh.merge(&layer).unwrap();
-    }
-    mesh
 }

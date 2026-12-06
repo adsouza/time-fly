@@ -112,7 +112,13 @@ pub(super) fn panda() -> Model {
         oval(&mut eyes, v(0.428, 1.251, s * 0.185), Vec3::splat(0.019));
         let elbow = v(0.24, 0.601, s * 0.375);
         let paw = v(0.51, 0.821 + s * 0.089, s * 0.104);
-        taper(&mut black, v(-0.025, 0.87, s * 0.318), elbow, 0.17, 0.131);
+        taper(
+            &mut black,
+            v(-0.025, 0.87, s * (318.0 / 1000.0)),
+            elbow,
+            0.17,
+            0.131,
+        );
         taper(&mut black, elbow, paw, 0.135, 0.093);
         oval(&mut black, paw, Vec3::splat(0.105));
     }

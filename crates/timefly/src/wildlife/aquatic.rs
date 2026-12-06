@@ -1,12 +1,12 @@
 //! A fixed pool on the same water surface, clock and snapshot as ships.
 //! Wildlife is decorative. No route, vessel or moving obstacle is created.
-use super::{
-    ShipAssets, ShipSystems, Ships, dropped, load_ship_assets, meshes::Builder,
-    shade_floor_emissive, wake_placement,
-};
+use crate::geometry::{Builder, profile};
 use crate::hydro::{HydroCache, HydroStatus};
 use crate::plants::PlantView;
 use crate::render_origin::RenderOrigin;
+use crate::ships::{
+    ShipAssets, ShipSystems, Ships, dropped, load_ship_assets, shade_floor_emissive, wake_placement,
+};
 use crate::terrain::TERRAIN_LAYER;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::light::NotShadowCaster;
@@ -17,7 +17,7 @@ use std::sync::{Arc, Weak};
 use timefly_core::maritime::wildlife::{Animal, CAP, Encounter, Pose, RANGE, nearby};
 use timefly_core::worldgen::generate::RegionGrid;
 
-pub(super) fn install(app: &mut App) {
+pub(crate) fn install(app: &mut App) {
     app.add_systems(Startup, setup.after(load_ship_assets))
         .add_systems(
             PostUpdate,
@@ -91,41 +91,16 @@ fn body(animal: Animal) -> Builder {
             [1.28, -0.055, 0.035, 0.048],
         ],
     };
-    let ring = |[x, y, h, w]: [f32; 4]| {
-        let w = if animal == Animal::Crocodile {
-            w * (1. - (x - 0.64).clamp(0., 0.5) * 0.96)
-        } else {
-            w
-        };
-        std::array::from_fn::<_, 10, _>(|i| {
-            let (s, c) = (std::f32::consts::TAU * i as f32 / 10.).sin_cos();
-            let nose = if matches!(animal, Animal::Boto | Animal::SouthAsianDolphin) {
-                (x - 0.95).max(0.)
-            } else {
-                0.
-            };
-            Vec3::new(x + nose, y + h * c, w * s)
-        })
-    };
-    for pair in sections.windows(2) {
-        let (a, c) = (ring(pair[0]), ring(pair[1]));
-        for i in 0..10 {
-            let j = (i + 1) % 10;
-            b.add(&[a[i], a[j], c[j], c[i]], &[[0, 1, 2], [0, 2, 3]]);
+    // Adjust the shared body sections for the narrower snout or longer beak.
+    let mut sections = sections.to_vec();
+    for [x, _, _, width] in &mut sections {
+        match animal {
+            Animal::Crocodile => *width *= 1. - (*x - 0.64).clamp(0., 0.5) * 0.96,
+            Animal::Boto | Animal::SouthAsianDolphin => *x += (*x - 0.95).max(0.),
+            _ => {}
         }
     }
-    for (k, section) in [sections[0], sections[sections.len() - 1]]
-        .into_iter()
-        .enumerate()
-    {
-        let points = ring(section);
-        for i in 1..9 {
-            b.add(
-                &points,
-                &[if k == 0 { [0, i + 1, i] } else { [0, i, i + 1] }],
-            );
-        }
-    }
+    profile(&mut b, &sections, 0.);
     let mut fin = |p: [[f32; 3]; 4]| {
         b.add(
             &p.map(Vec3::from),
@@ -459,7 +434,7 @@ mod tests {
         app.add_plugins((MinimalPlugins, AssetPlugin::default()))
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
-            .add_plugins(super::super::ShipsPlugin);
+            .add_plugins(crate::ships::ShipsPlugin);
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();

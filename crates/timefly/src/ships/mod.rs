@@ -30,7 +30,6 @@ pub mod harbour;
 pub mod kits;
 pub mod meshes;
 pub mod wake;
-mod wildlife;
 
 #[cfg(test)]
 mod tests;
@@ -285,7 +284,7 @@ fn kit_material(paint: &kits::Paint, sail: bool) -> StandardMaterial {
     }
 }
 
-fn load_ship_assets(
+pub(crate) fn load_ship_assets(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -353,7 +352,7 @@ pub struct ShipsPlugin;
 impl Plugin for ShipsPlugin {
     fn build(&self, app: &mut App) {
         add_headless_ship_systems(app);
-        wildlife::install(app);
+        crate::wildlife::aquatic::install(app);
     }
 }
 

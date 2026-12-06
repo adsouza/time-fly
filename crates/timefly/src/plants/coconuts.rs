@@ -2,14 +2,14 @@
 //! tile keeps the fallen husk in place until the beach is unloaded.
 use super::{
     PlantTiles, PlantView,
-    dinosaurs::oval,
     material::{SWAY_AMPLITUDE, sway_offset},
     meshes::trees::coconut_socket,
     tiles::PlantTileSystems,
 };
+use crate::geometry::{Builder, oval};
 use crate::{
     render_origin::{RenderOrigin, RenderOriginSystems},
-    ships::{meshes::Builder, shade_floor_emissive},
+    ships::shade_floor_emissive,
     terrain::TERRAIN_LAYER,
 };
 use bevy::{

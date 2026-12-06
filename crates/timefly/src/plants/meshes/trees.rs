@@ -95,7 +95,9 @@ pub(crate) fn browse_leaves(kind: PlantKind, variant: usize) -> &'static [Vec3] 
             .unwrap()
             .as_float3()
             .unwrap()
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|q| (Vec3::from(q[0]) + Vec3::from(q[2])) * 0.5)
             .collect();
         leaves.sort_by(|a, b| b.xz().length_squared().total_cmp(&a.xz().length_squared()));

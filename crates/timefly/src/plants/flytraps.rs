@@ -1,14 +1,11 @@
 //! Close-up Venus flytraps. A ground tile owns its rosette and all three
 //! independently triggered traps, including across render-origin shifts.
-use super::{
-    PlantTiles, PlantView,
-    dinosaurs::{oval, taper},
-    tiles::PlantTileSystems,
-};
+use super::{PlantTiles, PlantView, tiles::PlantTileSystems};
+use crate::geometry::{Builder, coloured_mesh, oval, taper};
 use crate::{
     fly_camera::FlyState,
     render_origin::{RenderOrigin, RenderOriginSystems},
-    ships::{meshes::Builder, shade_floor_emissive},
+    ships::shade_floor_emissive,
     terrain::TERRAIN_LAYER,
 };
 use bevy::{
@@ -146,7 +143,7 @@ fn lobe() -> Mesh {
             );
         }
     }
-    super::coloured_mesh([
+    coloured_mesh([
         (b, [119, 182, 47]),
         (red, [202, 51, 54]),
         (teeth, [227, 226, 130]),

@@ -1,6 +1,8 @@
-//! Decorative wildlife encounters. Each shrub tile owns its
-//! encounter, so hiding, eviction and snapshot changes follow the vegetation.
-pub(super) mod attention;
+//! Wildlife encounters. Land animals and perched birds follow vegetation tiles.
+//! Aquatic animals follow the ship systems and share their water surface and wakes.
+pub(crate) mod aquatic;
+mod attention;
+pub(crate) mod birds;
 use attention::{Attention, Style};
 mod bamboo;
 mod cenozoic;
@@ -14,9 +16,9 @@ mod llama;
 mod mangroves;
 mod modern;
 mod snakes;
+use crate::geometry::{Builder, oval, profile, taper};
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
-use crate::ships::meshes::Builder;
 use crate::terrain::TERRAIN_LAYER;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::{DVec2, DVec3};
@@ -30,6 +32,7 @@ use timefly_core::vegetation::{
 };
 
 pub(super) fn install(app: &mut App) {
+    birds::install(app);
     desert::install(app);
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
@@ -86,63 +89,10 @@ struct Part {
     motion: Motion,
 }
 
-// Sweep elliptical sections along +X. Each section gives x, height,
-// vertical radius and half-width.
-fn profile(b: &mut Builder, sections: &[[f32; 4]], z: f32) {
-    let ring = |[x, y, h, w]: [f32; 4]| {
-        std::array::from_fn::<_, 10, _>(|i| {
-            let (s, c) = (std::f32::consts::TAU * i as f32 / 10.).sin_cos();
-            Vec3::new(x, y + h * c, z + w * s)
-        })
-    };
-    for pair in sections.windows(2) {
-        let (a, b2) = (ring(pair[0]), ring(pair[1]));
-        for i in 0..10 {
-            let j = (i + 1) % 10;
-            b.add(&[a[i], a[j], b2[j], b2[i]], &[[0, 1, 2], [0, 2, 3]]);
-        }
-    }
-    let start = ring(sections[0]);
-    let end = ring(sections[sections.len() - 1]);
-    for i in 1..9 {
-        b.add(
-            &[start[0], start[i + 1], start[i], end[0], end[i], end[i + 1]],
-            &[[0, 1, 2], [3, 4, 5]],
-        );
-    }
-}
-
 struct Painted(Mesh, Color);
 
 fn painted(b: Builder, [r, g, b8]: [u8; 3]) -> Painted {
     Painted(b.mesh(), Color::srgb_u8(r, g, b8))
-}
-
-// Rounded muscle masses and joints, with the same facets as the torso.
-pub(super) fn oval(b: &mut Builder, centre: Vec3, radii: Vec3) {
-    let rings = std::array::from_fn::<_, 7, _>(|i| {
-        let (s, c) = ((i as f32 - 3.) * 0.5).sin_cos();
-        [centre.x + s * radii.x, centre.y, c * radii.y, c * radii.z]
-    });
-    profile(b, &rings, centre.z);
-}
-
-// Taper between successive joints, including the claws and fossil teeth.
-pub(super) fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
-    let axis = (end - a).normalize();
-    let u = axis.any_orthonormal_vector();
-    let v = axis.cross(u);
-    let radial = |i: usize| {
-        let (s, c) = (std::f32::consts::TAU * i as f32 / 8.).sin_cos();
-        u * c + v * s
-    };
-    for i in 0..8 {
-        let (d, e) = (radial(i), radial((i + 1) % 8));
-        b.add(
-            &[a + r * d, a + r * e, end + tip * e, end + tip * d, a, end],
-            &[[0, 1, 2], [0, 2, 3], [4, 1, 0], [5, 3, 2]],
-        );
-    }
 }
 
 // Dark bars follow the curvature of the back and narrow down the flanks.
@@ -678,7 +628,7 @@ fn populate(
             .map(|t| {
                 use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
                 let radius = if t.kind == PlantKind::Baobab {
-                    super::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
+                    crate::plants::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
                         .unwrap()
                         .0
                         * 1.27
@@ -837,8 +787,7 @@ fn populate(
             continue;
         };
         let muzzle = match kind {
-            k if k >= cenozoic::BASE
-                && k < modern::BASE
+            k if (cenozoic::BASE..modern::BASE).contains(&k)
                 && cenozoic::ALL[k - cenozoic::BASE] == cenozoic::Species::GroundSloth =>
             {
                 1.32

@@ -1147,7 +1147,7 @@ fn approaches(
     use timefly_core::vegetation::kinds::plant_variant;
     let (reach, height) = bite(s).unwrap();
     let rotation = Quat::from_rotation_y(tree.yaw);
-    crate::plants::meshes::trees::browse_leaves(tree.kind, plant_variant(tree.seed))
+    crate::plants::meshes::browse_leaves(tree.kind, plant_variant(tree.seed))
         .iter()
         .filter_map(move |leaf| {
             let offset = rotation * *leaf * tree.height_m;
@@ -1247,7 +1247,7 @@ mod tests {
                     let mouth =
                         at + (Quat::from_rotation_y(yaw) * V::new(2.30, 4.74, 0.)).as_dvec3();
                     assert!(
-                        crate::plants::meshes::trees::browse_leaves(tree.kind, plant_variant(seed))
+                        crate::plants::meshes::browse_leaves(tree.kind, plant_variant(seed))
                             .iter()
                             .any(|leaf| (tree.local_m
                                 + (Quat::from_rotation_y(tree.yaw) * *leaf * tree.height_m)

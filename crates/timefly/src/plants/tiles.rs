@@ -539,7 +539,7 @@ pub struct PlacedTile {
 
 impl PlacedTile {
     /// Test the nearest tile edge, allowing for crowns beyond the boundary.
-    pub(super) fn nearby_tree(&self, view: &PlantView, range: f64) -> bool {
+    pub(crate) fn nearby_tree(&self, view: &PlantView, range: f64) -> bool {
         if !self.shown || self.key.class != SizeClass::Tree {
             return false;
         }

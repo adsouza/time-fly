@@ -1,11 +1,9 @@
 //! Small details on the lower sandy foreshore, visible only within eight metres.
-use super::{
-    PlantView,
-    dinosaurs::{oval, taper},
-};
+use super::PlantView;
+use crate::geometry::{Builder, oval, taper};
 use crate::{
     render_origin::{RenderOrigin, RenderOriginSystems},
-    ships::{meshes::Builder, shade_floor_emissive},
+    ships::shade_floor_emissive,
     terrain::TERRAIN_LAYER,
 };
 use bevy::{

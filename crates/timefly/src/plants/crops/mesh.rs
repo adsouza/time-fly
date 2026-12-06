@@ -4,10 +4,8 @@ use super::{
     Crop::{self, *},
     LENGTH,
 };
-use crate::{
-    plants::{PlantPart, material::plant_vertex_colour},
-    ships::meshes::Builder,
-};
+use crate::geometry::Builder;
+use crate::plants::{PlantPart, material::plant_vertex_colour};
 use bevy::prelude::*;
 
 fn stem(b: &mut Builder, a: Vec3, end: Vec3, w: f32) {

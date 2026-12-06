@@ -1,16 +1,16 @@
 //! A small pool of perched birds. Cache the eligible trunk rings on the
 //! owning tile, so a region or snapshot change also discards its perches.
-use super::dinosaurs::attention::{Response, Style};
-use super::{
+use super::attention::{Response, Style};
+use crate::geometry::{Builder, oval, taper};
+use crate::plants::{
     PlantTiles, PlantView,
-    dinosaurs::{oval, taper},
     material::{SWAY_AMPLITUDE, sway_offset},
-    meshes::trees::perch_ring,
+    meshes::perch_ring,
     tiles::PlantTileSystems,
 };
 use crate::{
     render_origin::{RenderOrigin, RenderOriginSystems},
-    ships::{meshes::Builder, shade_floor_emissive},
+    ships::shade_floor_emissive,
     terrain::TERRAIN_LAYER,
 };
 use bevy::{
@@ -26,7 +26,7 @@ const RANGE: f64 = 42.;
 const HEAD: Vec3 = Vec3::new(0.063, 0.213, 0.);
 const NEST: Vec3 = Vec3::new(-0.37, 0.049, 0.);
 
-pub(super) fn install(app: &mut App) {
+pub(crate) fn install(app: &mut App) {
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
         (
@@ -39,16 +39,16 @@ pub(super) fn install(app: &mut App) {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Perch {
+pub(crate) struct Perch {
     root: DVec3,
     yaw: f32,
     seed: u32,
     sway: f32,
-    pub(super) nest: bool,
+    pub(crate) nest: bool,
 }
 
 impl Perch {
-    pub(super) fn new(p: &Plant) -> Option<Self> {
+    pub(crate) fn new(p: &Plant) -> Option<Self> {
         if !(6.0..=26.).contains(&p.height_m) || !p.seed.is_multiple_of(7) {
             return None;
         }
@@ -95,11 +95,11 @@ enum Part {
     Nest,
 }
 #[derive(Component)]
-pub(super) struct Slot(usize, Part);
+pub(crate) struct Slot(usize, Part);
 
 #[cfg(test)]
 impl Slot {
-    pub(super) fn is_nest(&self) -> bool {
+    pub(crate) fn is_nest(&self) -> bool {
         matches!(self.1, Part::Nest)
     }
 }

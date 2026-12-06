@@ -167,7 +167,7 @@ pub(super) mod tests {
             grid::encode_river,
         },
     };
-    pub(in crate::plants::dinosaurs) fn bank(level: f32, slope: f32, river: bool) -> PlantView {
+    pub(in crate::wildlife) fn bank(level: f32, slope: f32, river: bool) -> PlantView {
         let field = |size: f64| {
             let mut f = Field::dry(257, size, vec![level; 257 * 257], vec![[0; 4]; 257 * 257]);
             for col in 0..257 {

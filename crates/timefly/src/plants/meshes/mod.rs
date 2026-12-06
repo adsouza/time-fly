@@ -30,6 +30,7 @@ mod build;
 mod ground;
 mod low;
 pub(super) mod trees;
+pub(crate) use trees::{browse_leaves, perch_ring};
 mod understorey;
 
 use bevy::prelude::*;

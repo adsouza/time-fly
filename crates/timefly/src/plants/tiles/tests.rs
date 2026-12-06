@@ -1646,10 +1646,10 @@ fn modern_moose_follow_boreal_tiles() {
 }
 
 fn check_wildlife_snapshot(age: f64) {
-    use crate::plants::dinosaurs;
+    use crate::wildlife;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
-    dinosaurs::install(&mut app);
+    wildlife::install(&mut app);
     let past = finland(
         YearsBp::from_myr(age),
         if age == 0. {
@@ -1665,7 +1665,7 @@ fn check_wildlife_snapshot(age: f64) {
     settle(&mut app, 400);
     let mut poses = app
         .world_mut()
-        .query_filtered::<&ChildOf, With<dinosaurs::Pose>>();
+        .query_filtered::<&ChildOf, With<wildlife::Pose>>();
     let parents: HashSet<_> = poses.iter(app.world()).map(ChildOf::parent).collect();
     assert!(!parents.is_empty(), "no wildlife at {age} Ma");
     let tiles = app.world().resource::<PlantTiles>();
@@ -1687,7 +1687,7 @@ fn check_wildlife_snapshot(age: f64) {
 
 #[test]
 fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
-    use crate::plants::birds;
+    use crate::wildlife::birds;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     birds::install(&mut app);

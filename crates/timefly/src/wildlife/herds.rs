@@ -65,8 +65,9 @@ impl Habitat<'_> {
             }
             let id = mix(seed.wrapping_add(i as u32));
             let free = |pos: DVec2| taken.iter().all(|p| pos.distance_squared(*p) > gap * gap);
-            if animal == Some(Giraffe) && i <= 4 {
-                if let Some((p, heading)) = modern::browse(
+            if animal == Some(Giraffe)
+                && i <= 4
+                && let Some((p, heading)) = modern::browse(
                     Giraffe,
                     self.view,
                     self.forest,
@@ -78,13 +79,13 @@ impl Habitat<'_> {
                             || pos.distance_squared(at.xz()) > 19. * 19.
                             || (self.cleared)(x, z)
                     },
-                ) {
-                    taken.push(p.xz());
-                    out.push((kind, p, heading, 1., id));
-                    continue;
-                }
-                // A companion can stand watch when there isn't a second reachable crown.
+                )
+            {
+                taken.push(p.xz());
+                out.push((kind, p, heading, 1., id));
+                continue;
             }
+            // A companion can stand watch when there isn't a second reachable crown.
             let angle = f64::from(yaw) + 2.399963 * i as f64 + f64::from(id % 100) * 0.004;
             let distance = gap * (1.08 + ((i - 1) as f64 * 0.31).sqrt() * 0.64);
             let p = at.xz() + DVec2::from_angle(angle) * distance;
