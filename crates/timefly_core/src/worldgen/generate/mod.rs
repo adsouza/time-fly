@@ -1394,7 +1394,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         } else {
             h0
         };
-        let stamp = if !below_sea && coarse.kind == KeyKind::Geographic && coarse.ice == 0. {
+        let stamp = if coarse.kind == KeyKind::Geographic && coarse.ice < 0.5 {
             super::volcano::stamp(
                 dir,
                 self.snapshot,
@@ -1411,7 +1411,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         (
             coarse,
             stamp.as_ref().map_or(h0, |s| s.height),
-            below_sea,
+            stamp.as_ref().and_then(|s| s.sea).unwrap_or(below_sea),
             stamp,
         )
     }
@@ -1506,7 +1506,11 @@ impl<F: CoarseField> Sampler<'_, F> {
             return (
                 carved,
                 Water {
-                    level_m: s.lake.unwrap_or(h0 - drop) as f32,
+                    level_m: if s.sea.is_some() {
+                        0.
+                    } else {
+                        s.lake.unwrap_or(h0 - drop) as f32
+                    },
                     river: RIVER_NONE,
                 },
             );

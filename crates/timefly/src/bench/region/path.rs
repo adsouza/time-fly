@@ -277,8 +277,10 @@ impl LowPath {
     pub(super) fn for_grid(&self, grid: &RegionGrid) -> &Self {
         static DROP: std::sync::LazyLock<LowPath> =
             std::sync::LazyLock::new(|| LowPath::plan_track(true));
-        let [x, z, r, _] = grid.crater().center_radius_rim;
-        if r > 0. && x.abs().max(z.abs()) < 1. {
+        if grid.craters().iter().any(|c| {
+            let [x, z, r, _] = c.center_radius_rim;
+            r > 0. && x.abs().max(z.abs()) < 1.
+        }) {
             &DROP
         } else {
             self

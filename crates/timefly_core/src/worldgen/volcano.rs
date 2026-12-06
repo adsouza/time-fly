@@ -15,6 +15,10 @@ enum Form {
     BreachNorth,
     Caldera,
     Plain,
+    Shield,
+    Dome,
+    Plateau,
+    Rift,
 }
 
 #[derive(Deserialize)]
@@ -26,6 +30,13 @@ struct State {
     radius_m: f64,
     depth_m: f64,
     lake_m: Option<f64>,
+    aspect: Option<f64>,
+    bearing_deg: Option<f64>,
+    extent_m: Option<f64>,
+    island_m: Option<f64>,
+    island_radius_m: Option<f64>,
+    inner_radius_m: Option<f64>,
+    inner_depth_m: Option<f64>,
 }
 
 #[derive(Deserialize)]
@@ -38,9 +49,25 @@ struct Site {
     radius_m: f64,
     base_m: f64,
     states: Vec<State>,
-    event_years_ago: f64,
-    caption: String,
+    #[serde(default)]
+    events: Vec<Eruption>,
+    coast: Option<Coast>,
     sources: Vec<String>,
+}
+
+#[derive(Deserialize, Debug, Clone, Copy, PartialEq)]
+#[serde(rename_all = "snake_case")]
+enum Coast {
+    Island,
+    Pair,
+    Isthmus,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Eruption {
+    years_ago: u32,
+    text: String,
 }
 
 struct Vent {
@@ -84,16 +111,49 @@ impl Vent {
     }
 }
 
-/// Events are eligible at the first existing stop after the eruption.
-pub(crate) fn eruption(
+// Bin by render-space Y (sine of latitude) with a conservative chord
+// margin. No longitude seam and no full catalog scan for each terrain texel.
+fn band(y: f64) -> usize {
+    ((y + 1.) * 512.).clamp(0., 1023.) as usize
+}
+static BANDS: LazyLock<Vec<Vec<&'static Vent>>> = LazyLock::new(|| {
+    let mut index = vec![Vec::new(); 1024];
+    for v in VENTS.iter() {
+        let y = v.frame.center.0.y;
+        let margin = v.chord_sq.sqrt();
+        for bucket in &mut index[band(y - margin)..=band(y + margin)] {
+            bucket.push(v);
+        }
+    }
+    index
+});
+
+fn nearby(dir: RenderDir) -> impl Iterator<Item = &'static Vent> {
+    BANDS[band(dir.0.y)]
+        .iter()
+        .copied()
+        .filter(move |v| v.contains(dir))
+}
+
+/// One stop can contain several events at the same volcano.
+pub(crate) fn eruptions(
     dir: RenderDir,
     age: YearsBp,
     older: YearsBp,
-) -> Option<(u32, &'static str)> {
-    let v = VENTS
-        .iter()
-        .find(|v| v.contains(dir) && (age.0..older.0).contains(&v.site.event_years_ago))?;
-    Some((v.site.gvp, &v.site.caption))
+) -> impl Iterator<Item = (u32, u32, String)> {
+    nearby(dir).flat_map(move |v| {
+        v.site
+            .events
+            .iter()
+            .filter(move |e| (age.0..older.0).contains(&f64::from(e.years_ago)))
+            .map(move |e| {
+                (
+                    v.site.gvp,
+                    e.years_ago,
+                    format!("{} · {}", v.site.name, e.text),
+                )
+            })
+    })
 }
 
 fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
@@ -103,6 +163,7 @@ fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
 
 pub(super) struct Stamp {
     pub height: f64,
+    pub sea: Option<bool>,
     pub lake: Option<f64>,
     pub bare: bool,
     pub small_crater: bool,
@@ -115,13 +176,42 @@ pub(super) struct Stamp {
 pub(super) fn stamp(
     dir: RenderDir,
     age: YearsBp,
+    shift_at: impl Fn(RenderDir) -> f64,
+    original: f64,
+) -> Option<Stamp> {
+    if age.0 > 631_000. {
+        return None;
+    }
+    // Apply the broader shield first in Hawaii. The edge of each
+    // subsequent footprint blends into the underlying model, so choosing
+    // a different nearest vent can never introduce a height step.
+    let mut result: Option<Stamp> = None;
+    for v in nearby(dir) {
+        let ground = result.as_ref().map_or(original, |s| s.height);
+        if let Some(mut next) = profile(v, dir, age, &shift_at, ground) {
+            if let Some(prior) = result
+                && !next.owns_water
+            {
+                next.owns_water = prior.owns_water;
+                next.lake = prior.lake;
+                next.sea = prior.sea;
+            }
+            result = Some(next);
+        }
+    }
+    result
+}
+
+fn profile(
+    v: &Vent,
+    dir: RenderDir,
+    age: YearsBp,
     shift_at: impl FnOnce(RenderDir) -> f64,
     original: f64,
 ) -> Option<Stamp> {
-    if age.0 > 100_000. || original <= 0. {
+    if original <= 0. && v.site.coast.is_none() {
         return None;
     }
-    let v = VENTS.iter().find(|v| v.contains(dir))?;
     let s = v.state(age)?;
     // Apply the same ICE-6G displacement as ETOPO. One value for the
     // whole edifice keeps a caldera lake level even across tile borders.
@@ -132,16 +222,23 @@ pub(super) fn stamp(
     if r >= base {
         return None;
     }
-    let d = if s.form == Form::Caldera {
-        x.hypot(z * 1.25)
+    let d = if let Some(aspect) = s.aspect {
+        let (sin, cos) = s.bearing_deg.unwrap_or(0.).to_radians().sin_cos();
+        (x * sin - z * cos).hypot((x * cos + z * sin) * aspect)
     } else {
         r
     };
-    let flank = ((d - s.radius_m) / (base - s.radius_m)).clamp(0., 1.);
-    let mut h = s.rim_m + (v.site.base_m - s.rim_m) * flank;
+    let extent = s.extent_m.unwrap_or(base);
+    let flank = ((d - s.radius_m) / (extent - s.radius_m)).clamp(0., 1.);
+    let gradient = match s.form {
+        Form::Shield => flank * flank,
+        Form::Dome => 1. - (1. - flank * flank).sqrt(),
+        _ => flank,
+    };
+    let mut h = s.rim_m + (v.site.base_m - s.rim_m) * gradient;
     if d < s.radius_m {
         let t = d / s.radius_m;
-        let wall = if s.form == Form::Caldera {
+        let wall = if matches!(s.form, Form::Caldera | Form::Plateau) {
             ramp(0.60, 1., t)
         } else {
             ramp(0.32, 1., t)
@@ -157,25 +254,78 @@ pub(super) fn stamp(
         let cut = ramp(0., 600., -z) * (1. - ramp(360., 970., x.abs()));
         h -= cut * (h - (s.rim_m - s.depth_m - 0.11 * (-z).max(0.))).max(0.);
     }
+    // Resurgent islands and nested cones rise from the basin floor.
+    if let (Some(radius), Some(top)) = (s.island_radius_m, s.island_m)
+        && r < radius
+    {
+        let rim = s.inner_radius_m.unwrap_or(0.);
+        let t = ((r - rim) / (radius - rim)).clamp(0., 1.);
+        h = top + (h - top) * t;
+        if r < rim {
+            h -= s.inner_depth_m.unwrap_or(0.) * (1. - ramp(0.32, 1., r / rim));
+        }
+    }
+    let mut coast = v.site.coast.is_some();
+    match v.site.coast {
+        Some(Coast::Pair) => {
+            // The two remnants flank a vent joined by the 2015 cone.
+            let radius = if age.0 <= 4. { 350. } else { 950. };
+            for side in [-1., 1.] {
+                let ridge = (x - side * 1150.).hypot(z + side * 780.);
+                h = h.max(114. - 220. * ridge / radius);
+            }
+        }
+        Some(Coast::Isthmus) => {
+            // The 1914 lava crossed the strait east of Sakurajima.
+            let neck = ramp(3100., 4100., x) * (1. - ramp(550., 1450., (z - 1050.).abs()));
+            if neck > 0. {
+                let target = if age.0 <= 112. {
+                    h.max(24.)
+                } else {
+                    h.min(-28.)
+                };
+                h += (target - h) * neck;
+            } else {
+                coast = false;
+            }
+        }
+        _ => {}
+    }
+    if !coast && original <= 0. {
+        return None;
+    }
     let blend = ramp(0.68, 1., r / base);
-    let height = (h + shift) * (1. - blend) + original * blend;
+    let target = if s.form == Form::Plateau {
+        // Keep Yellowstone's surveyed lake and resurgent relief.
+        original + (h + shift - original) * 0.18
+    } else {
+        h + shift
+    };
+    let height = target * (1. - blend) + original * blend;
+    let height = if coast || (s.lake_m.is_some() && d <= s.radius_m) {
+        height
+    } else {
+        height.max(1.)
+    };
     Some(Stamp {
         height,
+        sea: coast.then_some(height < 0.),
         lake: s.lake_m.filter(|_| d <= s.radius_m).map(|l| l + shift),
         bare: matches!(s.form, Form::Cinder | Form::BreachNorth) && r < base * 0.58,
         small_crater: s.small() && r < 900.,
-        owns_water: r <= base * 0.68,
+        owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
     })
 }
 
 impl State {
     fn small(&self) -> bool {
-        self.radius_m > 0. && self.radius_m < 400.
+        self.radius_m > 0. && self.radius_m <= 450. && self.lake_m.is_none()
     }
 }
 
-/// Fine crater parameters for the CPU and WESL ground readers. The two small
-/// cones are continents apart. At most one intersects a 300 km inner field.
+/// The catalog packing test bounds the number of small summits in a region.
+pub const MAX_CRATERS: usize = 3;
+/// Fine crater parameters for the CPU and WESL ground readers.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Crater {
     pub center_radius_rim: [f32; 4],
@@ -183,7 +333,19 @@ pub struct Crater {
 }
 
 impl Crater {
-    pub(super) fn for_region(spec: RegionSpec, floor: impl Fn(RenderDir) -> Option<f64>) -> Self {
+    pub(crate) fn near(&self, x: f64, z: f64, margin: f64) -> bool {
+        let [cx, cz, r, _] = self.center_radius_rim;
+        r > 0.
+            && (x - f64::from(cx)).abs().max((z - f64::from(cz)).abs())
+                <= f64::from(r) + 400. + margin
+    }
+
+    pub(super) fn for_region(
+        spec: RegionSpec,
+        floor: impl Fn(RenderDir) -> Option<f64>,
+    ) -> [Self; MAX_CRATERS] {
+        let mut out = [Self::default(); MAX_CRATERS];
+        let mut slots = out.iter_mut();
         let frame = RegionFrame {
             center: spec.center,
         };
@@ -200,8 +362,9 @@ impl Crater {
             let Some(bed) = floor(v.frame.center) else {
                 continue;
             };
-            let slope = (s.rim_m - v.site.base_m) / (v.site.radius_m - s.radius_m);
-            return Self {
+            let slope =
+                (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.radius_m) - s.radius_m);
+            *slots.next().expect("catalog crater packing") = Self {
                 center_radius_rim: [
                     x as f32,
                     z as f32,
@@ -211,7 +374,7 @@ impl Crater {
                 depth_slope: [s.depth_m as f32, slope as f32, 0., 0.],
             };
         }
-        Self::default()
+        out
     }
 
     /// Mirrored by crater_height in terrain_cdlod.wesl.
@@ -245,6 +408,8 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
+        assert_eq!(VENTS.len(), 51);
+        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 5);
         for (i, v) in VENTS.iter().enumerate() {
             let site = &v.site;
             assert!(VENTS[..i].iter().all(|u| u.site.gvp != site.gvp));
@@ -254,7 +419,22 @@ mod tests {
                     .windows(2)
                     .all(|p| p[0].through_years_ago < p[1].through_years_ago)
             );
+            assert!(
+                site.events
+                    .windows(2)
+                    .all(|e| e[0].years_ago > e[1].years_ago)
+            );
             for s in &site.states {
+                assert_eq!(s.island_m.is_some(), s.island_radius_m.is_some());
+                assert!(s.extent_m.unwrap_or(site.radius_m) > s.radius_m);
+                assert!(s.aspect.unwrap_or(1.) >= 1.);
+                assert!(s.inner_radius_m.unwrap_or(0.) < s.island_radius_m.unwrap_or(1.));
+                assert!(
+                    stamp(v.frame.center, YearsBp(s.through_years_ago), |_| 0., 1500.)
+                        .unwrap()
+                        .height
+                        .is_finite()
+                );
                 assert!(s.radius_m < site.radius_m * 0.68 && s.depth_m >= 0.);
                 if let Some(l) = s.lake_m {
                     assert!(s.rim_m - s.depth_m < l && l < s.rim_m);
@@ -286,10 +466,13 @@ mod tests {
     #[test]
     fn volcano_keeps_coasts_deep_time_and_the_foot_unchanged() {
         for v in VENTS.iter() {
-            assert!(stamp(v.frame.center, YearsBp(0.), |_| 0., -20.).is_none());
+            if v.site.coast.is_none() {
+                assert!(stamp(v.frame.center, YearsBp(0.), |_| 0., -20.).is_none());
+            }
             assert!(stamp(v.frame.center, YearsBp(1e6), |_| 0., 1500.).is_none());
             assert!(
-                stamp(
+                profile(
+                    v,
                     v.frame.local_to_dir(v.site.radius_m + 1., 0.),
                     YearsBp(0.),
                     |_| 0.,
@@ -297,7 +480,8 @@ mod tests {
                 )
                 .is_none()
             );
-            let foot = stamp(
+            let foot = profile(
+                v,
                 v.frame.local_to_dir(v.site.radius_m - 0.1, 0.),
                 YearsBp(0.),
                 |_| 0.,
@@ -332,7 +516,7 @@ mod tests {
             koppen: None,
         };
         let g = RegionGenerator::new(spec(vent(283030).frame.center, 0.), &ocean, None).finish();
-        assert_eq!(g.crater(), Crater::default());
+        assert_eq!(g.craters(), &[Crater::default(); MAX_CRATERS]);
         assert!(blended_surface_m(&g, 0., 0.) <= 0.);
     }
 
@@ -367,7 +551,126 @@ mod tests {
             assert!((blended_surface_m(&g, 0., 0.) - (rim - depth)).abs() < 1.);
             assert!(nearby_height_bound_m(&g, radius, 0., 10.) >= rim);
         }
-        assert_eq!(grid(341060, 100.).crater(), Crater::default());
+        assert_eq!(
+            grid(341060, 100.).craters(),
+            &[Crater::default(); MAX_CRATERS]
+        );
         assert_eq!(blended_surface_m(&grid(322160, 0.), 0., 0.), 1883.);
+    }
+
+    #[test]
+    fn volcano_coast_changes_are_dated_and_use_ocean_water() {
+        for (id, age, land) in [
+            (372010, 0., true),
+            (372010, 100., false),
+            (262000, 0., true),
+            (262000, 100., false),
+            (262000, 500., true),
+            (243040, 0., false),
+            (243040, 8., true),
+            (243040, 100., false),
+            (212040, 0., true),
+            (212040, 2500., false),
+            (212040, 4000., true),
+        ] {
+            let center = vent(id).frame.center;
+            let ocean = FnField {
+                f: |_| -130.,
+                spacing_m: 18000.,
+                koppen: None,
+            };
+            let texel = RegionGenerator::new(spec(center, age), &ocean, None)
+                .sample_texel_in(FieldKind::Inner, center);
+            assert_eq!(texel.h > 0., land, "{id} at {age}");
+            assert_eq!(texel.water_level_m, 0.);
+        }
+        assert_eq!(sample(282080, 100., 4550., 1050.).sea, Some(false));
+        assert_eq!(sample(282080, 500., 4550., 1050.).sea, Some(true));
+    }
+
+    #[test]
+    fn volcano_calderas_keep_their_islands_and_dated_lakes() {
+        let taal = sample(273070, 0., 0., 0.);
+        assert!(taal.height > taal.lake.unwrap());
+        let basin = sample(273070, 0., 3400., 0.);
+        assert!(basin.height < basin.lake.unwrap());
+        assert_eq!(sample(273083, 100., 0., 0.).lake, None);
+        assert_eq!(sample(273083, 0., 0., 0.).lake, Some(830.));
+        assert_eq!(sample(261090, 100000., 0., 0.).lake, None);
+        assert_eq!(sample(261090, 50000., 0., 0.).lake, Some(905.));
+        assert!(sample(264040, 500., 380., 0.).height > 3900.);
+        assert!(sample(264040, 100., 0., 0.).height < 1800.);
+        assert!(sample(332010, 0., 0., 0.).height < sample(332010, 100., 0., 0.).height);
+        assert!(sample(263310, 0., 350., 0.).height > sample(263310, 0., 0., 0.).height);
+    }
+
+    #[test]
+    fn volcano_crater_capacity_covers_every_region_and_both_summits_draw() {
+        // Any two craters intersecting the square must lie within its
+        // diagonal plus two margins. Count all possible neighbours.
+        let reach = (super::super::REGION_SIZE_M + 1800.) * 2_f64.sqrt() / EARTH_RADIUS_M;
+        let small: Vec<_> = VENTS
+            .iter()
+            .filter(|v| v.site.states.iter().any(State::small))
+            .collect();
+        for v in &small {
+            assert!(
+                small
+                    .iter()
+                    .filter(|u| u.frame.center.0.distance(v.frame.center.0) <= reach)
+                    .count()
+                    <= MAX_CRATERS,
+                "{}",
+                v.site.name
+            );
+        }
+        let a = vent(352050).frame.center;
+        let b = vent(352071).frame.center;
+        let frame = RegionFrame {
+            center: RenderDir((a.0 + b.0).normalize()),
+        };
+        let g = RegionGenerator::new(spec(frame.center, 0.), &terrain(), None).finish();
+        for (center, bed) in [(a, 5661.), (b, 6226.)] {
+            let (x, z) = frame.dir_to_local(center).unwrap();
+            assert!((drawn_ground_m(&g, &LodSettings::region(), x, z, 0) - bed).abs() < 3.);
+        }
+    }
+
+    #[test]
+    fn volcano_every_event_is_queued_at_exactly_one_stop() {
+        let catalog = crate::deep_time::StopCatalog::shipped();
+        for v in VENTS.iter() {
+            let seen: Vec<_> = catalog
+                .stops()
+                .iter()
+                .flat_map(|stop| eruptions(v.frame.center, stop.age, catalog.next(stop.age)))
+                .filter(|e| e.0 == v.site.gvp)
+                .collect();
+            assert_eq!(seen.len(), v.site.events.len(), "{}", v.site.name);
+            for e in &v.site.events {
+                assert_eq!(seen.iter().filter(|row| row.1 == e.years_ago).count(), 1);
+            }
+        }
+    }
+
+    #[test]
+    fn volcano_overlapping_shields_are_continuous_and_region_independent() {
+        let a = vent(332020).frame;
+        let b = vent(332030).frame;
+        let (x, z) = a.dir_to_local(b.center).unwrap();
+        let at = |t| a.local_to_dir(x * t, z * t);
+        let field = terrain();
+        let left = RegionGenerator::new(spec(a.center, 0.), &field, None);
+        let right = RegionGenerator::new(spec(b.center, 0.), &field, None);
+        let mut last: Option<f32> = None;
+        for i in 0..=1000 {
+            let dir = at(i as f64 / 1000.);
+            let h = left.sample_point(dir).0;
+            assert_eq!(h, right.sample_point(dir).0);
+            if let Some(prev) = last {
+                assert!((h - prev).abs() < 45., "{i} {h} {prev}");
+            }
+            last = Some(h);
+        }
     }
 }

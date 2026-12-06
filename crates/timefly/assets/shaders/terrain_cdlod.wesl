@@ -51,9 +51,9 @@ struct TerrainParams {
     // tells the prepass which cascade it draws (`terrain_prepass.wesl`, M4 Task 5).
     shading: vec4<f32>,
     // Summit xz, radius and rim elevation in metres. Zero radius disables it.
-    crater: vec4<f32>,
+    crater: array<vec4<f32>, 3>,
     // Depth and outer slope. See worldgen::volcano::Crater.
-    crater_shape: vec4<f32>,
+    crater_shape: array<vec4<f32>, 3>,
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
@@ -197,15 +197,20 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
 
 // Mirror Crater::height so the collision surface and the mesh agree between texels.
 fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
-    let r = params.crater.z;
-    if r == 0.0 { return h; }
-    let d = length(xz - params.crater.xy);
-    if d >= r + 400.0 { return h; }
-    let t = clamp((d / r - 0.32) / 0.68, 0.0, 1.0);
-    let profile = params.crater.w - params.crater_shape.x * (1.0 - t*t*(3.0 - 2.0*t))
-        - params.crater_shape.y * max(d - r, 0.0);
-    let a = clamp((d - r - 100.0) / 300.0, 0.0, 1.0);
-    return profile + (h - profile) * (a*a*(3.0 - 2.0*a));
+    for (var i = 0u; i < 3u; i++) {
+        let vent = params.crater[i];
+        let r = vent.z;
+        if r == 0.0 { break; }
+        let d = length(xz - vent.xy);
+        if d >= r + 400.0 { continue; }
+        let shape = params.crater_shape[i];
+        let t = clamp((d / r - 0.32) / 0.68, 0.0, 1.0);
+        let profile = vent.w - shape.x * (1.0 - t*t*(3.0 - 2.0*t))
+            - shape.y * max(d - r, 0.0);
+        let a = clamp((d - r - 100.0) / 300.0, 0.0, 1.0);
+        return profile + (h - profile) * (a*a*(3.0 - 2.0*a));
+    }
+    return h;
 }
 
 // `blended_height_m`'s blend at region-local xz, of the fields read at `inner_uv` and
@@ -675,9 +680,14 @@ fn terrain_normal(
     xz: vec2<f32>,
 ) -> vec3<f32> {
     var e = texel_step(params, xz);
-    let offset = abs(xz - params.crater.xy);
-    if params.crater.z > 0.0 && max(offset.x, offset.y) < params.crater.z + 400.0 {
-        e = 8.0;
+    for (var i = 0u; i < 3u; i++) {
+        let vent = params.crater[i];
+        if vent.z == 0.0 { break; }
+        let offset = abs(xz - vent.xy);
+        if max(offset.x, offset.y) <= vent.z + 400.0 {
+            e = 8.0;
+            break;
+        }
     }
     let west = blended_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
     let east = blended_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
