@@ -676,7 +676,7 @@ pub struct NavInputs {
 pub enum NavAction {
     /// Discard cruise and climb set during the opaque hold before placing the fly: both
     /// throttles to zero, and a throttle combo held through it steps again only once pressed
-    /// anew (`Throttles::stop`). Every ending of a hop's hold sends it.
+    /// anew (`Throttles::stop`). Only failed or cancelled hops stop.
     StopThrottles,
     /// Set the globe time (the snap to a snapshot as the dive commits).
     SnapTime(YearsBp),
@@ -1289,8 +1289,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             if opaque && outside && outward < 0.0 {
                 // Turned back out of the hold (fix rounds 3 and 4): the hop is off, so no swap
                 // can follow and a ready neighbour is dropped (I3). The fly is brought in to the
-                // edge, unseen, facing as the player has it but stopped: like every ending of
-                // the hold, it drops the cruise and climb set in the cloud, and a throttle key
+                // edge, unseen, facing as the player has it but stopped: it drops the cruise and climb set in the cloud, and a throttle key
                 // held through it steps again only once pressed anew.
                 actions.push(NavAction::CancelPreload);
                 actions.push(NavAction::StopThrottles);
@@ -1309,7 +1308,6 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                 ended(false, true)
             } else if opaque && ready {
                 // After a frame drawn opaque, on a frame that is.
-                actions.push(NavAction::StopThrottles);
                 actions.push(NavAction::SwapToNeighbour);
                 ended(true, false)
             } else {

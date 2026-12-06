@@ -313,3 +313,15 @@ fn the_globe_cruise_clamps_to_the_cap_step() {
         "lowered still; the descent stops"
     );
 }
+
+#[test]
+fn cloud_crossing_keeps_cruise_and_caps_only_fast_flight() {
+    for (speed, expected) in [(-1.0, -1.0), (0.0, 0.0), (1.5, 1.5), (3.0, 3.0), (4.0, 3.0)] {
+        let mut throttle = super::super::Throttles::default();
+        throttle.set(speed, 2.0);
+        for _ in 0..2 {
+            throttle.cross_clouds();
+            assert_eq!((throttle.cruise(), throttle.climb()), (expected, 0.0));
+        }
+    }
+}

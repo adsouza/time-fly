@@ -332,7 +332,8 @@ low-flight bench lets it adapt and reports it.
 flight models and navigation read. Keys map in `flight_input::keyboard`, touch gestures in
 `flight_input::touch`, and a double-tap or double-click target in `flight_input::target`. The keys
 set two throttles (cruise and climb, `Throttles`), which keep their speed with no key held; the
-modes that take over the controls (a dive, a hop, a swap, a destination) stop them. Input over UI
+modes that take over the controls (a dive, a globe swap, a destination) stop them. Region hops
+reset climb and carry cruise through the clouds at up to 3×. Turnbacks stop both. Input over UI
 is ignored for flight. The HUD's `Cruise` and `Climb` lines show the fly's measured speeds
 (`ui::measured_speed`), not the throttles: each frame the meter samples the fly in the world on
 screen and smooths its forward and vertical speed over `Time<Real>`, skipping any frame across a

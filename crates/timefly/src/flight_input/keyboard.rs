@@ -193,6 +193,13 @@ impl Throttles {
         }
     }
 
+    /// Keep moving through a region crossing. Cap once even if loading takes many frames.
+    pub(crate) fn cross_clouds(&mut self) {
+        let cruise = self.cruise.min(3.0);
+        self.stop();
+        self.cruise = cruise;
+    }
+
     /// Stop cruising after an impact. A held cruise key must be released to restart.
     pub(crate) fn stop_cruise(&mut self) {
         self.cruise = 0.0;

@@ -298,10 +298,12 @@ fn gather_intent(
     // The focus just left the text with a combo still held (`Shift+↑` extending a selection,
     // then `Esc` or a click away): that press was the text's, so it does not step the throttle.
     let focus_left_text = std::mem::replace(&mut state.keys_were_in_text, in_text) && !in_text;
-    // The game took the controls or the world changed: both throttles stop, before the keys
+    // The game took the controls or the world changed: reset held combos before the keys
     // step, so a combo held through it steps again only once pressed anew.
     let mut before = *throttles;
-    if handed_over {
+    if handed_over && view == FlightView::Region && matches!(phase, NavPhase::Hopping { .. }) {
+        before.cross_clouds();
+    } else if handed_over {
         before.stop();
     }
     if focus_left_text {
