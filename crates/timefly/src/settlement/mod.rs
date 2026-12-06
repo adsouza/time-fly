@@ -17,6 +17,7 @@
 //! [`add_headless_settlement_systems`] the same without the renderer, for tests.
 
 mod finishes;
+mod kites;
 pub mod kits;
 pub mod material;
 pub mod meshes;
@@ -50,7 +51,19 @@ pub struct SettlementPlugin;
 impl Plugin for SettlementPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(material::SettlementMaterialPlugin)
-            .add_systems(Startup, start_warming_settlement_tables);
+            .add_systems(
+                Startup,
+                (
+                    start_warming_settlement_tables,
+                    kites::load.after(pools::load_settlement_assets),
+                ),
+            )
+            .add_systems(
+                PostUpdate,
+                kites::fly
+                    .after(SettlementTileSystems)
+                    .before(RenderOriginSystems),
+            );
         add_settlement_systems(app);
     }
 }
