@@ -352,8 +352,6 @@ jobs:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
 
-      - uses: ./.github/actions/railways
-
       - name: Fetch raw data (pinned, verified)
         if: steps.globe.outputs.cache-hit != 'true' || steps.tiles.outputs.cache-hit != 'true'
         working-directory: tools/bake
@@ -449,6 +447,9 @@ jobs:
       - name: Real-data tests
         run: tools/dev/real-data-tests.sh run --profile ci-test
 
+      # Let the concurrent Pages build populate the railway cache while
+      # the other real-data tests run, avoiding duplicate global queries.
+      - uses: ./.github/actions/railways
       - name: Check railway coverage across continents and eras
         run: cargo test --locked --profile ci-test -p timefly --lib railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
 

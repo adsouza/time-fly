@@ -135,10 +135,10 @@ def download(path, url, *args):
 def download_history(path):
     # Overpass can return an XML error with HTTP 200 when under load.
     # Inspect only the prefix so the worldwide response stays on disk.
-    for delay in (15, 45, None):
+    for delay in (30, 90, None):
         download(path, OVERPASS, "-G", "--data-urlencode", f"data={QUERY}")
         with path.open("rb") as response:
-            prefix = response.read(512).lstrip()
+            prefix = response.read(2048).lstrip()
         if prefix.startswith(b"{"):
             return
         message = f"Expected Overpass JSON, received {prefix!r}"

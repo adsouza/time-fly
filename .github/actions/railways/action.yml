@@ -3,7 +3,7 @@ description: Restore or bake the pinned world railway snapshot and check every t
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v6
+    - uses: actions/cache/restore@v6
       id: tiles
       with:
         path: crates/timefly/assets/railways/*.rail
@@ -13,3 +13,9 @@ runs:
       run: uv run --script packaging/bake_railways.py
     - shell: bash
       run: python3 packaging/check_railways.py crates/timefly/assets/railways
+    # Share verified tiles immediately, before the rest of the build finishes.
+    - if: steps.tiles.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: crates/timefly/assets/railways/*.rail
+        key: ${{ steps.tiles.outputs.cache-primary-key }}
