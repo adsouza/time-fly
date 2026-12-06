@@ -275,11 +275,19 @@ jobs:
   # linux-package.yml, so a run normally restores what Pages saved from main (about 280 MB) and
   # fetches and bakes nothing. Save missing baked outputs on the current ref too, so repeated
   # PR runs and manual branch builds reuse them. Only main saves the larger raw archive.
-  real-data:
+  # Only split when both runners can restore all three datasets. Cold runs
+  # retain a single producer and run the complete list on that machine.
+  plan-real-data:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-22.04 # as `check`, whose Rust cache it restores
-    timeout-minutes: 60
+    timeout-minutes: 5
+    outputs:
+      globe: ${{ steps.keys.outputs.globe }}
+      tiles: ${{ steps.keys.outputs.tiles }}
+      climate: ${{ steps.keys.outputs.climate }}
+      raw: ${{ steps.keys.outputs.raw }}
+      suites: ${{ steps.globe.outputs.cache-hit == 'true' && steps.tiles.outputs.cache-hit == 'true' && steps.climate.outputs.cache-hit == 'true' && '["core","game"]' || '["all"]' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -301,26 +309,61 @@ jobs:
             echo "raw=raw-data-${{ hashFiles('data/sources.json') }}"
           } | tee -a "$GITHUB_OUTPUT"
 
+      - name: Look up baked globe
+        id: globe
+        uses: actions/cache/restore@v6
+        with:
+          lookup-only: true
+          path: crates/timefly/assets/data/globe
+          key: ${{ steps.keys.outputs.globe }}
+
+      - name: Look up baked tiles
+        id: tiles
+        uses: actions/cache/restore@v6
+        with:
+          lookup-only: true
+          path: crates/timefly/assets/data/tiles
+          key: ${{ steps.keys.outputs.tiles }}
+
+      - name: Look up baked climate
+        id: climate
+        uses: actions/cache/restore@v6
+        with:
+          lookup-only: true
+          path: crates/timefly/assets/data/climate
+          key: ${{ steps.keys.outputs.climate }}
+
+  real-data:
+    needs: plan-real-data
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.plan-real-data.outputs.suites || '["all"]') }}
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Restore baked globe
         id: globe
         uses: actions/cache/restore@v6
         with:
           path: crates/timefly/assets/data/globe
-          key: ${{ steps.keys.outputs.globe }}
+          key: ${{ needs.plan-real-data.outputs.globe }}
 
       - name: Restore baked tiles
         id: tiles
         uses: actions/cache/restore@v6
         with:
           path: crates/timefly/assets/data/tiles
-          key: ${{ steps.keys.outputs.tiles }}
+          key: ${{ needs.plan-real-data.outputs.tiles }}
 
       - name: Restore baked climate
         id: climate
         uses: actions/cache/restore@v6
         with:
           path: crates/timefly/assets/data/climate
-          key: ${{ steps.keys.outputs.climate }}
+          key: ${{ needs.plan-real-data.outputs.climate }}
 
       # The climate bake range-reads its own source; only the globe and tiles need raw data.
       - name: Restore raw data
@@ -329,7 +372,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: data/raw
-          key: ${{ steps.keys.outputs.raw }}
+          key: ${{ needs.plan-real-data.outputs.raw }}
           restore-keys: raw-data-
 
       # Some bakers glob for archives. On a partial hit, drop files no longer in the manifest
@@ -386,28 +429,28 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: crates/timefly/assets/data/globe
-          key: ${{ steps.keys.outputs.globe }}
+          key: ${{ needs.plan-real-data.outputs.globe }}
 
       - name: Save baked tiles
         if: steps.tiles.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: crates/timefly/assets/data/tiles
-          key: ${{ steps.keys.outputs.tiles }}
+          key: ${{ needs.plan-real-data.outputs.tiles }}
 
       - name: Save baked climate
         if: steps.climate.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: crates/timefly/assets/data/climate
-          key: ${{ steps.keys.outputs.climate }}
+          key: ${{ needs.plan-real-data.outputs.climate }}
 
       - name: Save raw data
         if: github.ref == 'refs/heads/main' && steps.raw.outcome == 'success' && steps.raw.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: data/raw
-          key: ${{ steps.keys.outputs.raw }}
+          key: ${{ needs.plan-real-data.outputs.raw }}
 
       # The baked data and raw downloads are no longer needed on disk beyond the tests' reads.
       - name: Free the raw downloads
@@ -445,12 +488,16 @@ jobs:
       # Same profile as `check`'s tests and --workspace feature unification (the script passes
       # it), so its cache covers this build.
       - name: Real-data tests
+        env:
+          REAL_DATA_SUITE: ${{ matrix.suite }}
         run: tools/dev/real-data-tests.sh run --profile ci-test
 
       # Let the concurrent Pages build populate the railway cache while
       # the other real-data tests run, avoiding duplicate global queries.
       - uses: ./.github/actions/railways
+        if: matrix.suite != 'core'
       - name: Check railway coverage across continents and eras
+        if: matrix.suite != 'core'
         run: cargo test --locked --profile ci-test -p timefly --lib railways::tests::shipped_network_spans_six_continents_and_both_eras -- --ignored --exact
 
   # After a push to main, once every job above has saved what it saves: keeps only the newest
@@ -493,7 +540,7 @@ jobs:
   # `changes` succeeded and each gate job succeeded, or was skipped for a docs-only PR.
   ci-passed:
     if: always()
-    needs: [changes, check, bench, real-data]
+    needs: [changes, check, bench, plan-real-data, real-data]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
