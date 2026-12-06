@@ -571,6 +571,8 @@ pub struct SettlementsReady {
 
 /// A placed tile and its entity.
 pub struct ShownTile {
+    /// Full-detail buildings with a kite launch point in unit mesh space.
+    pub kite_roofs: std::collections::BTreeMap<usize, Vec3>,
     pub layout: Arc<TileLayout>,
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,
