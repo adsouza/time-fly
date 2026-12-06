@@ -30,6 +30,7 @@ pub mod harbour;
 pub mod kits;
 pub mod meshes;
 pub mod wake;
+mod wildlife;
 
 #[cfg(test)]
 mod tests;
@@ -337,6 +338,7 @@ pub struct ShipsPlugin;
 impl Plugin for ShipsPlugin {
     fn build(&self, app: &mut App) {
         add_headless_ship_systems(app);
+        wildlife::install(app);
     }
 }
 

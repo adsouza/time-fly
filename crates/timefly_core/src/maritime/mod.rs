@@ -19,6 +19,7 @@ pub mod lanes;
 pub mod motion;
 pub mod routes;
 pub mod table;
+pub mod wildlife;
 
 #[cfg(test)]
 mod tests;
