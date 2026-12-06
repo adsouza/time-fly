@@ -2465,6 +2465,7 @@ mod water {
                 corner(i0 + 1.0, j0 + 1.0),
             ];
             let field = Field {
+                crater: Default::default(),
                 res: 2,
                 size_m: t,
                 elevation_m: corners.iter().map(|x| x.h).collect(),

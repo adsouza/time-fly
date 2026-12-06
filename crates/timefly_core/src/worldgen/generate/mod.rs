@@ -416,6 +416,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
 
     fn sampler(&self) -> Sampler<'_, F> {
         Sampler {
+            snapshot: self.spec.snapshot,
             sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
@@ -637,6 +638,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
             };
             let fit = if domain.checkable() {
                 let sampler = Sampler {
+                    snapshot: self.spec.snapshot,
                     sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
                     field: self.field,
                     spacing_m: self.spacing_m,
@@ -726,6 +728,7 @@ impl<'a, F: CoarseField> RegionPrep<'a, F> {
         let done = match fine {
             Some(mut fine) => {
                 let sampler = Sampler {
+                    snapshot: self.spec.snapshot,
                     sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
                     field: self.field,
                     spacing_m: self.spacing_m,
@@ -907,6 +910,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
 
     fn sampler(&self) -> Sampler<'_, F> {
         Sampler {
+            snapshot: self.spec.snapshot,
             sea_level_anomaly_m: self.spec.sea_level_anomaly_m,
             field: self.field,
             spacing_m: self.spacing_m,
@@ -1055,6 +1059,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             let layer = self.layers[kind.index()];
             let total = layer.res as usize * layer.res as usize;
             let mut field = Field {
+                crater: if kind == FieldKind::Inner {
+                    super::volcano::Crater::for_region(self.spec, |dir| {
+                        self.sampler().terrain(kind, dir).3.map(|s| s.height)
+                    })
+                } else {
+                    Default::default()
+                },
                 res: layer.res,
                 size_m: layer.size_m,
                 elevation_m: Vec::with_capacity(total),
@@ -1145,7 +1156,13 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
         let (carved, water) = self.sampler().texel(kind, era_dir);
         Texel {
             h: carved.h as f32,
-            surface: self.surface(carved.dir, carved.h, &carved.coarse, carved.sea),
+            surface: {
+                let mut surface = self.surface(carved.dir, carved.h, &carved.coarse, carved.sea);
+                if carved.bare {
+                    surface[0] = BiomeClass::Alpine as u8;
+                }
+                surface
+            },
             water_level_m: water.level_m,
             river: water.river,
             continent: continent_of_key(&self.field.lattice_key(carved.dir, carved.coarse.kind)),
@@ -1295,6 +1312,7 @@ fn fine_ground<'c>(
 
 /// What a texel reads, borrowed from a [`RegionPrep`] or a [`RegionGenerator`].
 struct Sampler<'s, F: CoarseField> {
+    snapshot: crate::deep_time::YearsBp,
     sea_level_anomaly_m: f64,
     field: &'s F,
     spacing_m: f64,
@@ -1309,6 +1327,7 @@ struct Sampler<'s, F: CoarseField> {
 
 /// A texel's terrain after the lakes and rivers.
 struct Carved {
+    bare: bool,
     dir: RenderDir,
     /// The stored height: M3's `h0` without a pass.
     h: f64,
@@ -1341,7 +1360,11 @@ impl<F: CoarseField> Sampler<'_, F> {
             && self.hydro.is_some_and(|h| !h.data_lakes)
     }
 
-    fn terrain(&self, kind: FieldKind, dir: RenderDir) -> (Coarse, f64, bool) {
+    fn terrain(
+        &self,
+        kind: FieldKind,
+        dir: RenderDir,
+    ) -> (Coarse, f64, bool, Option<super::volcano::Stamp>) {
         let layer = self.layers[kind.index()];
         let (coarse, c) = self.coarse_and_corners(kind, dir);
         let s = self.spacing_m;
@@ -1371,7 +1394,26 @@ impl<F: CoarseField> Sampler<'_, F> {
         } else {
             h0
         };
-        (coarse, h0, below_sea)
+        let stamp = if !below_sea && coarse.kind == KeyKind::Geographic && coarse.ice == 0. {
+            super::volcano::stamp(
+                dir,
+                self.snapshot,
+                |center| {
+                    self.field
+                        .coast_shift_m(center, self.sea_level_anomaly_m)
+                        .unwrap_or(0.)
+                },
+                h0,
+            )
+        } else {
+            None
+        };
+        (
+            coarse,
+            stamp.as_ref().map_or(h0, |s| s.height),
+            below_sea,
+            stamp,
+        )
     }
 
     /// The level lake `l` is drawn at, after the region's check ([`lakefit`]); `None` where
@@ -1413,7 +1455,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             if !coastmask::surveyed_water(q) {
                 return false;
             }
-            let (_, h0, below) = self.terrain(kind, q);
+            let (_, h0, below, _) = self.terrain(kind, q);
             if h0 <= -0.25 {
                 return false;
             }
@@ -1442,10 +1484,11 @@ impl<F: CoarseField> Sampler<'_, F> {
     fn texel(&self, kind: FieldKind, era_dir: RenderDir) -> (Carved, Water) {
         let dir = RenderDir(era_dir.0.normalize());
         let layer = self.layers[kind.index()];
-        let (coarse, h0, below_sea) = self.terrain(kind, dir);
+        let (coarse, h0, below_sea, stamp) = self.terrain(kind, dir);
         // The ground before any river's carve.
         let mut ground = h0;
         let mut carved = Carved {
+            bare: stamp.as_ref().is_some_and(|s| s.bare),
             dir,
             h: h0,
             coarse,
@@ -1453,6 +1496,21 @@ impl<F: CoarseField> Sampler<'_, F> {
             lake: None,
             hit: None,
         };
+        if let Some(s) = stamp.filter(|s| s.owns_water) {
+            // Dry samples must stay below even the sub-texel crater floor.
+            let drop = if s.small_crater {
+                500.
+            } else {
+                crate::hydrology::params::NO_WATER_DROP_M
+            };
+            return (
+                carved,
+                Water {
+                    level_m: s.lake.unwrap_or(h0 - drop) as f32,
+                    river: RIVER_NONE,
+                },
+            );
+        }
         if let Some(hydro) = self.hydro {
             let level = |l: u16| self.lake_level(hydro, l);
             carved.lake = hydro.lake_tap_at_levels(dir, level);

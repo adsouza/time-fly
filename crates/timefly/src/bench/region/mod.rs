@@ -319,10 +319,12 @@ pub const BENCH_REGIONS: [BenchRegion; 13] = [
 ///   pose and the open-sea route at creature scale, reported only. New Orleans is centred
 ///   3.95 km south of the riverfront at 29.95° N, so the skim and the weave cross the
 ///   Mississippi and its moorings.
+/// - **Fuji crater** and **Crater Lake** (today) test a vertical descent into a small
+///   summit crater and a low pass over a caldera lake.
 ///
 /// The Indus poses come from `tests/region_loading.rs`'s `indus_bench_poses`, the Ganges one from
 /// its `dense_town_poses`, on the real data.
-pub const LOW_FLIGHT_REGIONS: [BenchRegion; 11] = [
+pub const LOW_FLIGHT_REGIONS: [BenchRegion; 13] = [
     BenchRegion {
         name: "Boreal Finland",
         arg: RegionArg {
@@ -432,6 +434,26 @@ pub const LOW_FLIGHT_REGIONS: [BenchRegion; 11] = [
         },
         pan_from_previous: false,
         flight_gated: false,
+    },
+    BenchRegion {
+        name: "Fuji crater",
+        arg: RegionArg {
+            lat_deg: 35.361,
+            lon_deg: 138.728,
+            years: 0.,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
+    },
+    BenchRegion {
+        name: "Crater Lake",
+        arg: RegionArg {
+            lat_deg: 42.942,
+            lon_deg: -122.107,
+            years: 0.,
+        },
+        pan_from_previous: false,
+        flight_gated: true,
     },
 ];
 
@@ -1407,6 +1429,7 @@ fn fly(
     };
     let grid = &active.grid;
     if let Some(low) = bench.low.as_ref() {
+        let low = low.for_grid(grid);
         let settings = LodSettings::region();
         let surface = |x: f64, z: f64| flight_surface_m(grid, &settings, x, z);
         let near = game.plants.near.as_deref().map_or(&[][..], |n| &n.0);
@@ -2927,6 +2950,8 @@ mod tests {
                     false
                 ),
                 ("Strait of Dover", arg(51.0, 1.4, 0.0), false, false),
+                ("Fuji crater", arg(35.361, 138.728, 0.), true, false),
+                ("Crater Lake", arg(42.942, -122.107, 0.), true, false),
             ]
         );
         let config = RegionBenchConfig::low_flight(60, true);
@@ -2934,9 +2959,9 @@ mod tests {
         assert_eq!(bench.cycle_region(), Some(0));
         assert_eq!(bench.cycle_region_name(), "Boreal Finland");
         assert_eq!(bench.name(), "low-flight bench");
-        assert_eq!(bench.stop_count(), 11);
+        assert_eq!(bench.stop_count(), 13);
         assert!(bench.low.is_some());
-        assert_eq!(regions_line(&config), "regions: all 11 (low-flight)");
+        assert_eq!(regions_line(&config), "regions: all 13 (low-flight)");
         let single = RegionBenchConfig::low_flight_single(60, true, LOW_FLIGHT_REGIONS[2].arg);
         assert_eq!(single.path, PathKind::Low);
         assert_eq!(

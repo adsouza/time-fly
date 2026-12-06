@@ -8,6 +8,14 @@ DATA
 The globe is baked from the datasets below. The baked frames are derived works; the
 original files are not redistributed.
 
+Volcanoes
+  Smithsonian Institution, Global Volcanism Program, Volcanoes of the World.
+  https://volcano.si.edu/ (283030, 321050, 341060 and 322160).
+  NASA Earth Observatory, USGS, National Park Service, Geological Survey of Japan,
+  Tokyo Metropolitan Government and Universidad Michoacana de San Nicolas de Hidalgo.
+  Time Fly reconstructs simplified terrain from these sources. Site references
+  and model assumptions are in data/volcanoes/.
+
 Topography and plate model, 540 million years ago to the present
   Scotese, C.R. & Wright, N. (2018). PALEOMAP Paleodigital Elevation Models
   (PaleoDEMS) for the Phanerozoic. PALEOMAP Project.

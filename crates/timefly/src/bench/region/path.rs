@@ -272,9 +272,26 @@ pub struct LowPath {
 }
 
 impl LowPath {
+    /// A bench centred over a small crater drops vertically to its floor,
+    /// then flies out over the north rim. Other tracks keep their run-in.
+    pub(super) fn for_grid(&self, grid: &RegionGrid) -> &Self {
+        static DROP: std::sync::LazyLock<LowPath> =
+            std::sync::LazyLock::new(|| LowPath::plan_track(true));
+        let [x, z, r, _] = grid.crater().center_radius_rim;
+        if r > 0. && x.abs().max(z.abs()) < 1. {
+            &DROP
+        } else {
+            self
+        }
+    }
+
     /// Plans the track: from the centre along [`LowPath::heading`], at the boosted cruise for
     /// the path's height ([`low_agl_m`]), turning only in the weave ([`low_yaw_offset`]).
     pub fn plan() -> LowPath {
+        Self::plan_track(false)
+    }
+
+    fn plan_track(drop: bool) -> LowPath {
         let heading = Vec2::NEG_Y;
         let base = yaw_of(heading);
         let steps = (f64::from(SCRIPT_SECS) / LOW_TRACK_DT_S).ceil() as usize;
@@ -289,7 +306,9 @@ impl LowPath {
             let yaw = yaw_at(mid);
             // Looking along `yaw` (`yaw_of`'s inverse): forward is `(−sin, −cos)`.
             let dir = DVec2::new(-f64::from(yaw.sin()), -f64::from(yaw.cos()));
-            p += dir * speed_at(mid) * LOW_TRACK_DT_S;
+            if !drop || mid >= f64::from(SEGMENT_SECS) {
+                p += dir * speed_at(mid) * LOW_TRACK_DT_S;
+            }
             track.push((p, yaw_at((i + 1) as f64 * LOW_TRACK_DT_S)));
         }
         LowPath { heading, track }
@@ -1002,6 +1021,18 @@ mod tests {
 
     fn low_segment(t: f32) -> usize {
         Segment::at(t.min(SCRIPT_SECS)).index()
+    }
+
+    #[test]
+    fn volcano_drop_reaches_the_crater_floor_before_flying_out() {
+        let path = LowPath::plan_track(true);
+        let floor = |_: f64, z: f64| if z.abs() < 100. { 3526. } else { 3776. };
+        let bottom = path.at(SEGMENT_SECS, floor);
+        assert!(bottom.pos_m.z.abs() < 1.);
+        assert!((bottom.pos_m.y - 3526. - f64::from(SKIM_AGL_M)).abs() < 0.01);
+        // At 8 m/s the skim covers 120 m, still inside the 250 m rim.
+        assert!((path.at(2. * SEGMENT_SECS, floor).pos_m.z + 120.).abs() < 0.1);
+        assert!(path.at(4. * SEGMENT_SECS, floor).pos_m.z < -250.);
     }
 
     /// The low path over every kind of ground: in the field, finite, a sane pitch, and between

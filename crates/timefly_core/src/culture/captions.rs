@@ -72,6 +72,7 @@ pub enum Wording {
 pub enum Subject {
     Entry(EntryId),
     Epoch(usize),
+    Eruption(u32),
 }
 
 /// One caption to show: what it names, how it is worded, and the line.
@@ -87,7 +88,7 @@ impl Caption {
     pub fn entry(&self) -> Option<EntryId> {
         match self.subject {
             Subject::Entry(id) => Some(id),
-            Subject::Epoch(_) => None,
+            Subject::Epoch(_) | Subject::Eruption(_) => None,
         }
     }
 }
@@ -290,6 +291,15 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
 
     let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
     if at_stop {
+        if let Some((id, text)) =
+            crate::worldgen::volcano::eruption(crate::geo::geo_to_render(geo), age, next_older)
+        {
+            out.push(Caption {
+                subject: Subject::Eruption(id),
+                wording: Wording::Entry,
+                text: text.to_owned(),
+            });
+        }
         let arrival = culture_at(chron, regions, geo, age)
             .first()
             .map(|a| a.civilization);

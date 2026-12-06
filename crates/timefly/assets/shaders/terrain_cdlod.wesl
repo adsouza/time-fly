@@ -50,6 +50,10 @@ struct TerrainParams {
     // terrain/view.rs, see `fog_position`); w: the first shadow cascade's far bound (m), which
     // tells the prepass which cascade it draws (`terrain_prepass.wesl`, M4 Task 5).
     shading: vec4<f32>,
+    // Summit xz, radius and rim elevation in metres. Zero radius disables it.
+    crater: vec4<f32>,
+    // Depth and outer slope. See worldgen::volcano::Crater.
+    crater_shape: vec4<f32>,
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
@@ -191,6 +195,19 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
     return field_height_at(tex, field, field_uv(field, xz));
 }
 
+// Mirror Crater::height so the collision surface and the mesh agree between texels.
+fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
+    let r = params.crater.z;
+    if r == 0.0 { return h; }
+    let d = length(xz - params.crater.xy);
+    if d >= r + 400.0 { return h; }
+    let t = clamp((d / r - 0.32) / 0.68, 0.0, 1.0);
+    let profile = params.crater.w - params.crater_shape.x * (1.0 - t*t*(3.0 - 2.0*t))
+        - params.crater_shape.y * max(d - r, 0.0);
+    let a = clamp((d - r - 100.0) / 300.0, 0.0, 1.0);
+    return profile + (h - profile) * (a*a*(3.0 - 2.0*a));
+}
+
 // `blended_height_m`'s blend at region-local xz, of the fields read at `inner_uv` and
 // `apron_uv`: a smoothstep on max(|x|, |z|) between e0 and e1. Each side is skipped where its
 // weight is zero.
@@ -205,14 +222,14 @@ fn blend_fields(
     let a = max(abs(xz.x), abs(xz.y));
     let s = smoothstep(params.inner.w, params.apron.w, a);
     if s <= 0.0 {
-        return field_height_at(inner, params.inner, inner_uv);
+        return crater_height(params, xz, field_height_at(inner, params.inner, inner_uv));
     }
     let ha = field_height_at(apron, params.apron, apron_uv);
     if s >= 1.0 {
-        return ha;
+        return crater_height(params, xz, ha);
     }
     let hi = field_height_at(inner, params.inner, inner_uv);
-    return hi + (ha - hi) * s;
+    return crater_height(params, xz, hi + (ha - hi) * s);
 }
 
 // `blended_height_m`: the inner field, the apron, and the blend between them, at region-local
@@ -657,7 +674,11 @@ fn terrain_normal(
     params: TerrainParams,
     xz: vec2<f32>,
 ) -> vec3<f32> {
-    let e = texel_step(params, xz);
+    var e = texel_step(params, xz);
+    let offset = abs(xz - params.crater.xy);
+    if params.crater.z > 0.0 && max(offset.x, offset.y) < params.crater.z + 400.0 {
+        e = 8.0;
+    }
     let west = blended_height(inner, apron, params, xz - vec2<f32>(e, 0.0));
     let east = blended_height(inner, apron, params, xz + vec2<f32>(e, 0.0));
     let north = blended_height(inner, apron, params, xz - vec2<f32>(0.0, e));

@@ -5707,6 +5707,7 @@ dependencies = [
  "half",
  "proptest",
  "ruzstd",
+ "serde",
  "serde_json",
  "tracing",
 ]

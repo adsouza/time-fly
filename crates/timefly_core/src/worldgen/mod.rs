@@ -11,6 +11,7 @@ pub mod noise;
 #[cfg(test)]
 pub(crate) mod testkit;
 pub mod tiles;
+pub mod volcano;
 pub mod wind;
 
 /// Side of a region's inner field, in metres.
