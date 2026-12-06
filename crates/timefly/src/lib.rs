@@ -337,7 +337,7 @@ pub fn app(session: &Session) -> App {
         None => args.region.is_none() && resumed.is_none(),
     };
     if bench.is_none() && uses_default_opening {
-        app.insert_resource(time::GlobeTime::at(OPENING_AGE));
+        time::set_starting_age(&mut app, OPENING_AGE);
     }
     if let Some(store) = store {
         app.add_plugins(resume::ResumePlugin { store });
@@ -369,8 +369,8 @@ pub fn app(session: &Session) -> App {
                 None => {
                     if let Some(pose) = resumed {
                         // The saved era from the first frame, so the globe loads it once.
-                        app.insert_resource(time::GlobeTime::at(YearsBp(pose.era_years)))
-                            .insert_resource(ShotRestore::resume(pose));
+                        time::set_starting_age(&mut app, YearsBp(pose.era_years));
+                        app.insert_resource(ShotRestore::resume(pose));
                     } else if let Some(region) = args.region {
                         app.insert_resource(LaunchRegion(region));
                     }

@@ -1,7 +1,7 @@
 """Fast source-level guardrails for Time Fly's dependency and write boundaries.
 
 Check conventional Rust paths in production modules. Cargo enforces the crate
-graph. This check catches direct imports, not every possible alias or macro.
+graph. This check catches common aliases and grouped imports without resolving Rust scopes or macros.
 """
 from graphlib import TopologicalSorter, CycleError
 import json
@@ -16,6 +16,7 @@ APP = ROOT / "timefly"
 # Allowed production edges between contexts. Shared grid and sampling types
 # live under worldgen and are checked separately from feature dependencies.
 CONTEXTS = {
+    "culture": {"geo", "deep_time", "worldgen"},
     "geo": set(),
     "deep_time": set(),
     "surface": set(),
@@ -23,14 +24,15 @@ CONTEXTS = {
     "spatial": {"geo", "worldgen"},
     "flight": {"geo", "worldgen"},
     "hydrology": {"geo", "deep_time", "surface", "worldgen"},
-    "landuse": {"geo", "deep_time", "worldgen"},
+    "landuse": {"culture", "geo", "deep_time", "worldgen"},
     "maritime": {"geo", "deep_time", "hydrology", "worldgen"},
-    "settlement": {"geo", "deep_time", "hydrology", "landuse", "maritime", "spatial", "worldgen"},
+    "settlement": {"culture", "geo", "deep_time", "hydrology", "landuse", "maritime", "spatial", "worldgen"},
     "vegetation": {"geo", "deep_time", "hydrology", "landuse", "settlement", "spatial", "worldgen"},
     "worldgen": {"geo", "deep_time", "geodynamics", "hydrology", "landuse", "surface", "vegetation"},
 }
 # These are the existing shared worldgen APIs consulted by each feature.
 WORLD_APIS = {
+    "culture": {"volcano"},
     "spatial": {"frame", "grid", "noise"},
     "flight": {"REGION_SIZE_M", "frame"},
     "hydrology": {"biome", "coarse", "frame", "generate", "tiles", "testkit"},
@@ -51,8 +53,68 @@ WRITERS = {
 def production(path):
     # Test modules may construct arbitrary fixtures, including cross-context examples.
     source = path.read_text()
-    source = re.split(r"#\[cfg\(test\)\]\s*mod tests\s*\{", source, maxsplit=1)[0]
+    # Skip inline test modules without hiding production code that follows them.
+    for match in reversed(list(re.finditer(r"#\[cfg\(test\)\]\s*mod tests\s*\{", source))):
+        depth = 1
+        for end in range(match.end(), len(source)):
+            depth += (source[end] == "{") - (source[end] == "}")
+            if depth == 0:
+                source = source[:match.start()] + source[end + 1:]
+                break
     return re.sub(r"//[^\n]*", "", source)
+
+
+def imports(tree, prefix=""):
+    """Flatten a Rust use tree, keeping the imported name and any explicit alias."""
+    depth = start = 0
+    for i, char in enumerate(tree + ","):
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            item = tree[start:i].strip()
+            start = i + 1
+            if not item:
+                continue
+            if "{" in item:
+                head, children = item.split("{", 1)
+                yield from imports(children[:-1], prefix + head)
+            else:
+                path, _, alias = item.partition(" as ")
+                full = (prefix + path).removesuffix("::self")
+                yield full, alias or full.split("::")[-1]
+
+
+def normalized(source):
+    """Expose common use/type aliases to the path checks below."""
+    source = re.sub(r"\s*::\s*", "::", source)
+    bindings = {}
+    paths = []
+    for tree in re.findall(r"\buse\s+([\w\s:,*{}]+);", source):
+        for path, name in imports(" ".join(tree.split())):
+            paths.append(path)
+            if name not in ("_", "*") and name != path:
+                bindings[name] = path
+    bindings.update(re.findall(r"\btype\s+(\w+)\s*=\s*([\w:]+)\s*;", source))
+
+    def resolve(match):
+        name = match.group()
+        seen = set()
+        while name in bindings and name not in seen:
+            seen.add(name)
+            name = bindings[name].split("::")[-1]
+        return name
+
+    # Expand only path heads. Qualified leaves already identify the resource.
+    return re.sub(r"(?<!:)\b\w+\b", resolve, source + "\n" + "\n".join(paths))
+
+
+def writes(source, state):
+    ty = rf"(?:\w+::)*{state}\b"
+    generic = r"\b(?:ResMut|(?:get_)?resource_mut::|remove_resource::|(?:try_)?resource_scope::|insert_resource::)\s*<\s*(?:'\w+,\s*)?"
+    return (re.search(generic + ty + r"\s*[,>]", source)
+            or re.search(r"\binsert_resource\s*\(\s*" + ty, source))
 
 
 def violations(core_root=CORE, app_root=APP):
@@ -85,12 +147,12 @@ def violations(core_root=CORE, app_root=APP):
             if "tests" in relative.parts or path.stem == "tests":
                 continue
             module = relative.parts[0].removesuffix(".rs")
-            source = production(path)
+            source = normalized(production(path))
             denied = ()
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
                 if module in WORLD_APIS:
-                    for api in re.findall(r"\bcrate::worldgen::(\w+)", source):
+                    for api in sorted(set(re.findall(r"\bworldgen::(\w+|\*)", source))):
                         if api not in WORLD_APIS[module]:
                             yield f"{relative} cannot import worldgen::{api}"
             if crate == app_root and module in ("application", "resume"):
@@ -98,13 +160,13 @@ def violations(core_root=CORE, app_root=APP):
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
                 denied = ("ui", "region", "hydro", "landuse", "application")
             for target in denied:
-                if re.search(rf"\b(?:crate|super)::(?:\{{[^;}}]*?\b)?{target}\b", source):
+                if re.search(rf"\b(?:crate|super)::{target}\b", source):
                     yield f"{relative} cannot import {target}"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
                         continue
-                    if re.search(rf"\b(?:ResMut|(?:get_)?resource_mut::)\s*<\s*(?:'\w+,\s*)?(?:\w+::)*{state}\s*>", source):
+                    if writes(source, state):
                         yield f"{relative} must use the application writer for {state}"
 
 
@@ -121,7 +183,30 @@ def check_negative_examples():
         (app / "src/other.rs").write_text(
             "fn step(time: ResMut<GlobeTime>) { world.resource_mut::<FlyState>(); }"
         )
+        (core / "src/culture.rs").write_text(
+            "use crate::{geo::GeoDir, worldgen::{volcano, generate::RegionPrep}, settlement::Tier};"
+        )
+        (core / "src/spatial.rs").write_text("use crate::worldgen as wg; use wg::generate;")
+        (app / "src/alias.rs").write_text(
+            "use crate::fly_camera::{FlyState as Pilot}; type Alias = Pilot; "
+            "use bevy::prelude::ResMut as Write; fn step(state: Write<Alias>) {}"
+        )
+        (app / "src/direct.rs").write_text(
+            "#[cfg(test)] mod tests { fn test() { world.resource_mut::<FlyState>(); } } "
+            "world.insert_resource(GlobeTime::default()); world.remove_resource::<FlyPlacements>();"
+        )
+        (app / "src/scope.rs").write_text(
+            "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
+        )
+        (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
         expected = {
+            "culture.rs cannot import settlement",
+            "culture.rs cannot import worldgen::generate",
+            "spatial.rs cannot import worldgen::generate",
+            "scope.rs must use the application writer for GlobeFlightState",
+            "alias.rs must use the application writer for FlyState",
+            "direct.rs must use the application writer for GlobeTime",
+            "direct.rs must use the application writer for FlyPlacements",
             "hydrology.rs cannot import settlement",
             "flight.rs cannot import worldgen::generate",
             "application.rs cannot import ui",

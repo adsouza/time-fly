@@ -8,6 +8,55 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, thiserror::Error)]
+pub enum SessionError {
+    #[error("the session record was locked")]
+    Locked,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[error("session file operation failed: {0}")]
+    Io(#[from] std::io::Error),
+    #[error("could not access {key}: {source}")]
+    Storage {
+        key: String,
+        source: crate::storage::StorageError,
+    },
+    #[error("invalid session data for {key}: {source}")]
+    Json {
+        key: String,
+        source: serde_json::Error,
+    },
+    #[error("no record for session {0}")]
+    MissingRecord(String),
+}
+
+#[cfg(any(test, target_arch = "wasm32"))]
+fn decode_session<T: serde::de::DeserializeOwned>(
+    key: &str,
+    value: Option<String>,
+) -> Result<Option<T>, SessionError> {
+    value
+        .as_deref()
+        .map(serde_json::from_str)
+        .transpose()
+        .map_err(|source| SessionError::Json {
+            key: key.into(),
+            source,
+        })
+}
+
+#[test]
+fn session_index_distinguishes_missing_from_corrupt() {
+    let decode = |value| decode_session::<Vec<String>>("sessions", value);
+    assert_eq!(decode(None).unwrap(), None);
+    assert_eq!(
+        decode(Some(r#"["abc"]"#.into())).unwrap(),
+        Some(vec!["abc".into()])
+    );
+    assert!(
+        matches!(decode(Some("{".into())), Err(SessionError::Json {key, ..}) if key == "sessions")
+    );
+}
+
 /// The build that wrote a session, from `build.rs`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BuildInfo {
