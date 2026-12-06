@@ -10,7 +10,9 @@ original files are not redistributed.
 
 Volcanoes
   Smithsonian Institution, Global Volcanism Program, Volcanoes of the World.
-  https://volcano.si.edu/ (283030, 321050, 341060 and 322160).
+  https://volcano.si.edu/ (Holocene and Pleistocene catalogs, 51 systems).
+  Also Waikato Regional Council, GeoNet, University of Iceland and Surtsey
+  Research Society. The game uses generalized profiles and dated events.
   NASA Earth Observatory, USGS, National Park Service, Geological Survey of Japan,
   Tokyo Metropolitan Government and Universidad Michoacana de San Nicolas de Hidalgo.
   Time Fly reconstructs simplified terrain from these sources. Site references

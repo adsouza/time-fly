@@ -274,7 +274,7 @@ pub fn terrain_look(
 pub type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainExtension>;
 
 /// Bytes of [`TerrainParams`]: the patch array starts here.
-pub const TERRAIN_PARAMS_BYTES: usize = 128;
+pub const TERRAIN_PARAMS_BYTES: usize = 192;
 /// Bytes of one [`PatchInstance`] (the array stride).
 pub const PATCH_INSTANCE_BYTES: usize = 32;
 
@@ -316,8 +316,8 @@ pub struct TerrainParams {
     /// ([`ViewRanges::first_cascade_m`]): the prepass draws the detail relief into that cascade
     /// only (M4 Task 5, ruling R5-4); 0 until the ranges are set, which draws it into none.
     pub shading: [f32; 4],
-    pub crater: [f32; 4],
-    pub crater_shape: [f32; 4],
+    pub crater: [[f32; 4]; 3],
+    pub crater_shape: [[f32; 4]; 3],
 }
 
 impl TerrainParams {
@@ -360,8 +360,8 @@ impl TerrainParams {
             apron: field(&grid.apron, e1),
             origin: [0.0; 4],
             shading: [0.0, 0.0, 1.0, 0.0],
-            crater: grid.crater().center_radius_rim,
-            crater_shape: grid.crater().depth_slope,
+            crater: grid.craters().map(|c| c.center_radius_rim),
+            crater_shape: grid.craters().map(|c| c.depth_slope),
         }
         .with_origin([settings.centre_cells(); 2])
     }
@@ -1266,8 +1266,14 @@ mod tests {
         let wesl = wesl_fields("TerrainParams");
         assert_eq!(wesl.len(), header.len());
         for (i, ((offset, name), (wname, wtype))) in header.iter().zip(&wesl).enumerate() {
-            assert_eq!((*offset, *name), (16 * i, wname.as_str()));
-            assert_eq!(wtype, "vec4<f32>", "{wname}");
+            let slot = if i == 7 { 9 } else { i };
+            assert_eq!((*offset, *name), (16 * slot, wname.as_str()));
+            let expected = if i >= 6 {
+                "array<vec4<f32>, 3>"
+            } else {
+                "vec4<f32>"
+            };
+            assert_eq!(wtype, expected, "{wname}");
         }
         assert_eq!(
             wesl_fields("PatchInstance"),

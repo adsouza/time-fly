@@ -3398,3 +3398,59 @@ fn volcano_flight_floors_on_real_tiles() {
         }
     }
 }
+
+/// Check every catalog location against its actual terrain tiles. These are
+/// canonical direction queries, independent of the display lattice's phase.
+#[test]
+#[ignore = "reads the real bake and tiles"]
+fn volcano_catalog_on_real_tiles() {
+    let globe = data().join("globe");
+    let b = bake(&globe);
+    let mut grids = vec![None; b.files.len()];
+    for i in frames_needed(&b.timeline, 0.) {
+        grids[i] = Some(read_tfgrid(&fs::read(globe.join(&b.files[i])).unwrap()).unwrap());
+    }
+    let empty = TileSet::new();
+    let probe = snapshot_field(&b.timeline, &b.crust, &empty, false, 0., |i| {
+        grids[i].as_ref().unwrap()
+    })
+    .unwrap();
+    let rows: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../../data/volcanoes/volcanoes.json")).unwrap();
+    let mut failures = Vec::new();
+    for row in &rows {
+        let center = geo_to_render(latlon_to_geo(
+            row["lat"].as_f64().unwrap(),
+            row["lon"].as_f64().unwrap(),
+        ));
+        let frame = RegionFrame { center };
+        let tiles = load_probe_tiles(&data().join("tiles"), &probe.tiles_needed(&frame));
+        let field = snapshot_field(&b.timeline, &b.crust, &tiles, false, 0., |i| {
+            grids[i].as_ref().unwrap()
+        })
+        .unwrap();
+        let spec = RegionSpec {
+            inner_res: 257,
+            apron_res: 33,
+            ..RegionSpec::new(center, YearsBp(0.), 7)
+        };
+        let generator = RegionGenerator::new(spec, &field, None);
+        let state = &row["states"][0];
+        let bed = generator.sample_point(center).0;
+        let target = state["island_m"]
+            .as_f64()
+            .map(|top| top - state["inner_depth_m"].as_f64().unwrap_or(0.))
+            .unwrap_or_else(|| {
+                state["rim_m"].as_f64().unwrap() - state["depth_m"].as_f64().unwrap()
+            });
+        let ok = if state["form"] == "plateau" {
+            (1800.0..3300.).contains(&bed)
+        } else {
+            (f64::from(bed) - target).abs() < 3.
+        };
+        if !ok {
+            failures.push((row["name"].clone(), bed, target));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+}

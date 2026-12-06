@@ -3452,7 +3452,9 @@ fn a_disabled_pass_never_holds_a_region() {
 fn a_hop_neighbour_waits_for_its_eras_pass() {
     use hops::{fly_east, hop_app_with, phase};
     use timefly::region::navigate::NavPhase;
-    let step = Duration::from_millis(50);
+    // The worker runs on wall time. Advancing 50 ms per 1 ms poll can force
+    // the timeout fallback under CI load before this ordering test sees the pass.
+    let step = Duration::from_millis(5);
     let mut app = hop_app_with(None, 0.0, step, |app| add_hydro(app, true));
     let entered = hydro_seen(&app).generated();
     assert_eq!(entered.len(), 1);

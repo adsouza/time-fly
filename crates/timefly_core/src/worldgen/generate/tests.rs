@@ -2676,11 +2676,12 @@ mod water {
     /// (`ecology`, the owner's Harappan playtest); only the ecology bytes changed. And again:
     /// the zonal classes are read through `class_warp`, so their lines bend. Re-pinned on
     /// 2026-12-05: a smaller stream stops drawing where it first reaches a larger sibling
-    /// (`rivers`, Early join).
+    /// (`rivers`, Early join). The expanded volcano catalog adds Tambora, Merapi and
+    /// Bromo/Tengger to this footprint. Disabling their stamps reproduces the old hash.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x882d_282f_c3a0_70c1;
+        const GOLDEN: u64 = 0xbc7e_ce23_1d8b_26b9;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

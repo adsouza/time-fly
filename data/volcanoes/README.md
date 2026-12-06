@@ -28,7 +28,35 @@ following the event, inside the site's footprint.
   Filling is immediate at stop resolution. Wizard Island is omitted.
 
 Outer radii, base elevations away from Parícutin, flank gradients, the north
-breach taper and gullies are art parameters. The two 100 ka cutoffs bound the
-recent-terrain model. The landforms edit dry, ice-free geographic terrain and
-preserve the sea mask. The upper 68% of each radius controls local drainage.
-Regional hydrology still governs the foot. Continental routing stays unchanged.
+breach taper and gullies are art parameters. The default 26 ka cutoff covers the ICE-6G terrain window. It is a model
+limit rather than an estimate of the age of each mountain. Where the catalog
+has no reconstruction, the underlying DEM remains. The upper 68% of a radius
+controls local drainage, except at Yellowstone where the existing hydrography
+is retained. Continental routing stays unchanged.
+
+## Full catalog
+
+The 51 systems cover the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md).
+Coordinates, summit references and event years were checked against the
+[Smithsonian GVP web services](https://volcano.si.edu/database/webservices.cfm)
+using the Holocene and Pleistocene volcano layers and the Holocene eruption
+layer. The game compiles the selected records into its binary. It has no
+runtime network dependency on these services.
+
+- Sakurajima, Tarawera, Surtsey, Parícutin and Teide use the GVP identifiers
+  for Aira, Okataina, Vestmannaeyjar, Michoacán-Guanajuato and Tenerife.
+  Teide and Bromo sit inside larger depressions. Taal and Toba have schematic
+  central islands. The caldera axes and island footprints are approximations.
+- Only Sakurajima, Krakatau, Hunga Tonga–Hunga Haʻapai, Santorini and
+  Surtsey can change the sea mask. The isthmus, remnant islands and changing
+  cone footprints approximate the documented transitions. Intermediate states
+  such as Hunga's 2015 island can be sampled directly between slider stops.
+- NASA's pre-1815 Tambora estimate is 4,000 m. The current GVP records give
+  6,879 m for Ojos del Salado and 5,881 m for Kilimanjaro. The Taupō caption
+  uses the GVP eruption year of about 233 CE. The 1600 BCE Minoan date is
+  approximate. Pinatubo uses the USGS post-eruption lake survey midpoint.
+- Small summit profiles use the shared flight and shader model. Wide basins,
+  shields, domes, rifts and the St. Helens breach use the sampled grid. On
+  Hawaiʻi the smaller features blend into Mauna Loa. Ordering is significant
+  where footprints overlap. The display model omits individual lava flows,
+  changing glacier outlines, plume particles and emissive lava.
