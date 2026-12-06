@@ -470,6 +470,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   `timefly_core::settlement`, and drawn as instanced building forms generated in code with the
   culture's kit material (`settlement.wesl`, one material per kit). Far buildings collapse to one
   instanced block tier. The tiles hand the plants their reservation.
+- **Marine wildlife** uses the maritime core's seeded ocean encounters and virtual-clock
+  poses. The ship plugin supplies the active grid and draws the animals, spray and wakes
+  from a fixed pool. [Habitat rules and checks](docs/testing/m5/marine-wildlife.md).
 - **Boats** (`ships/`): once the era's continental water pass is in, each vessel sailing at that
   age gets a route; the part entering the region is traced along the drawn river, offshore along
   the drawn coast, or round a lake, and boats travel it as a function of the clock, with a wake.

@@ -33,7 +33,7 @@ pub struct Builder {
 
 impl Builder {
     /// Adds `points` and triangles indexing them (from 0).
-    fn add(&mut self, points: &[Vec3], triangles: &[[usize; 3]]) {
+    pub(super) fn add(&mut self, points: &[Vec3], triangles: &[[usize; 3]]) {
         let base = self.positions.len();
         self.positions.extend_from_slice(points);
         self.triangles

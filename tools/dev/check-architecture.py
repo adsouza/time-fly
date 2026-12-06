@@ -25,7 +25,7 @@ CONTEXTS = {
     "flight": {"geo", "worldgen"},
     "hydrology": {"geo", "deep_time", "surface", "worldgen"},
     "landuse": {"culture", "geo", "deep_time", "worldgen"},
-    "maritime": {"geo", "deep_time", "hydrology", "worldgen"},
+    "maritime": {"geo", "deep_time", "hydrology", "spatial", "worldgen"},
     "settlement": {"culture", "geo", "deep_time", "hydrology", "landuse", "maritime", "spatial", "worldgen"},
     "vegetation": {"geo", "deep_time", "hydrology", "landuse", "settlement", "spatial", "worldgen"},
     "worldgen": {"geo", "deep_time", "geodynamics", "hydrology", "landuse", "surface", "vegetation"},
