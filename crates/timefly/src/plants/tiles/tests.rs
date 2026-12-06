@@ -1640,14 +1640,21 @@ fn dinosaurs_follow_shrub_tiles_and_disappear_in_the_present() {
     }
 }
 
+#[test]
+fn modern_moose_follow_boreal_tiles() {
+    check_wildlife_snapshot(0.);
+}
+
 fn check_wildlife_snapshot(age: f64) {
-    use crate::plants::dinosaurs;
+    use crate::wildlife;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
-    dinosaurs::install(&mut app);
+    wildlife::install(&mut app);
     let past = finland(
         YearsBp::from_myr(age),
-        if age < 2. {
+        if age == 0. {
+            BiomeClass::Boreal
+        } else if age < 2. {
             BiomeClass::Steppe
         } else {
             BiomeClass::TemperateRainforest
@@ -1658,7 +1665,7 @@ fn check_wildlife_snapshot(age: f64) {
     settle(&mut app, 400);
     let mut poses = app
         .world_mut()
-        .query_filtered::<&ChildOf, With<dinosaurs::Pose>>();
+        .query_filtered::<&ChildOf, With<wildlife::Pose>>();
     let parents: HashSet<_> = poses.iter(app.world()).map(ChildOf::parent).collect();
     assert!(!parents.is_empty(), "no wildlife at {age} Ma");
     let tiles = app.world().resource::<PlantTiles>();
@@ -1680,7 +1687,7 @@ fn check_wildlife_snapshot(age: f64) {
 
 #[test]
 fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
-    use crate::plants::birds;
+    use crate::wildlife::birds;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     birds::install(&mut app);
@@ -1749,4 +1756,236 @@ fn beach_scatter_requires_open_sandy_coast() {
         }
     }
     assert!(!beach_sand(g, 0., 0.));
+}
+
+#[test]
+fn coconut_falls_once_from_the_curved_palm_and_bounces_on_sand() {
+    use crate::plants::coconuts::Coconut;
+    use timefly_core::{
+        vegetation::{kinds::PlantKind, place::Plant},
+        worldgen::grid::SURFACE_SHORE,
+    };
+    let mut grid = finland(YearsBp(0.), BiomeClass::MonsoonSavanna);
+    let g = Arc::get_mut(&mut grid).unwrap();
+    for f in [&mut g.inner, &mut g.apron] {
+        f.elevation_m_mut().fill(0.65);
+        f.water_level_m_mut().fill(0.);
+        for e in f.ecology_mut() {
+            e[3] = 0;
+        }
+    }
+    let mut v = PlantView {
+        grid,
+        settings: LodSettings::region(),
+        camera_local_m: DVec3::new(30., 2., 0.),
+        heading: DVec2::X,
+    };
+    let palm = Plant {
+        kind: PlantKind::Palm,
+        seed: 3,
+        yaw: 1.25,
+        height_m: 12.,
+        local_m: DVec3::new(0., 0.65, 0.),
+        biome: BiomeClass::MonsoonSavanna,
+        era: VegetationEra::Modern,
+    };
+    assert!(Coconut::new(&v, &palm).is_none());
+    let g = Arc::get_mut(&mut v.grid).unwrap();
+    for f in [&mut g.inner, &mut g.apron] {
+        for s in f.surface_mut() {
+            s[3] = SURFACE_SHORE;
+        }
+    }
+    for seed in [1, 4098, 8193] {
+        assert!(Coconut::new(&v, &Plant { seed, ..palm }).is_none());
+    }
+    let mut c = Coconut::new(&v, &palm).unwrap();
+    let crown = c.position(&v, 0., 0.);
+    assert!(crown.y > 9. && crown.xz().length() > 1.9);
+    assert_eq!(c.position(&v, 5., 5.).y, crown.y);
+    v.camera_local_m = DVec3::new(0., 2., 0.);
+    let release = c.position(&v, 6., 6.);
+    assert!((release.y - c.position(&v, 6.5, 6.5).y - 1.22625).abs() < 0.0001);
+    let hit = 6. + (2. * (release.y - 0.793) / 9.81).sqrt();
+    let impact = c.position(&v, hit, 8.);
+    assert!((impact.y - 0.793).abs() < 0.001);
+    assert!(c.position(&v, hit + 0.1, 8.).y > impact.y + 0.04);
+    let rest = c.position(&v, 12., 12.);
+    assert_eq!(release.xz(), rest.xz());
+    assert!((rest.y - 0.793).abs() < 0.001);
+    assert_eq!(rest, c.position(&v, 90., 90.));
+}
+
+#[test]
+fn flytraps_snap_for_the_fly_and_clear_on_time_travel() {
+    use crate::{
+        fly_camera::FlyState,
+        plants::flytraps::{self, Rosette},
+    };
+    use bevy::time::TimeUpdateStrategy;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    flytraps::install(&mut app);
+    let centre = geo_to_render(latlon_to_geo(34.23, -77.95));
+    let lowland = |age| {
+        let mut grid = region(centre, YearsBp(age), BiomeClass::TemperateBroadleaf);
+        let g = Arc::get_mut(&mut grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(12.);
+            f.water_level_m_mut().fill(0.);
+        }
+        grid
+    };
+    let today = lowland(0.);
+    enter(&mut app, &today);
+    place_camera(&mut app, 0., 0., 2., DVec2::Y);
+    settle(&mut app, 400);
+    let mut plants = app.world_mut().query::<(Entity, &Rosette)>();
+    let (id, plant) = plants.iter(app.world()).next().expect("coastal flytrap");
+    let pos_m = plant.at + DVec3::Y * 0.5;
+    assert_eq!(plant.closed, [0.; 3]);
+    app.insert_resource(FlyState { pos_m, ..default() });
+    for _ in 0..5 {
+        app.update();
+    }
+    assert_eq!(app.world().get::<Rosette>(id).unwrap().closed, [1.; 3]);
+    let past = lowland(50000.);
+    enter(&mut app, &past);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: today.spec.snapshot,
+        to: past.spec.snapshot,
+        spec: past.spec,
+    });
+    settle(&mut app, 400);
+    assert_eq!(plants.iter(app.world()).count(), 0);
+}
+
+#[test]
+fn fruit_plants_follow_tropical_ground_tiles() {
+    use crate::{
+        plants::fruit::{self, Fruit},
+        scatter::ScatterAnchor,
+    };
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    fruit::install(&mut app);
+    let centre = geo_to_render(latlon_to_geo(14., 101.));
+    let past = region(centre, YearsBp(5000.), BiomeClass::MonsoonSavanna);
+    enter(&mut app, &past);
+    place_camera(&mut app, 0., 0., 2., DVec2::Y);
+    settle(&mut app, 400);
+    let mut q = app
+        .world_mut()
+        .query::<(&Fruit, &ScatterAnchor, &Transform, &ChildOf)>();
+    let tiles = app.world().resource::<PlantTiles>();
+    let origin = app.world().resource::<RenderOrigin>();
+    let mut parents = HashSet::new();
+    for (kind, anchor, transform, parent) in q.iter(app.world()) {
+        assert_eq!(*kind, Fruit::Banana);
+        assert_eq!(transform.translation, origin.to_render(anchor.local_m));
+        assert!(parents.insert(parent.parent()));
+        assert!(
+            tiles
+                .placed()
+                .any(|t| t.entity == parent.parent() && t.key.class == SizeClass::Ground)
+        );
+    }
+    assert!(!parents.is_empty());
+    let older = region(centre, YearsBp(50000.), BiomeClass::MonsoonSavanna);
+    enter(&mut app, &older);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: past.spec.snapshot,
+        to: older.spec.snapshot,
+        spec: older.spec,
+    });
+    settle(&mut app, 400);
+    assert_eq!(q.iter(app.world()).count(), 0);
+}
+
+#[test]
+fn pumpkins_grow_on_cropland_but_not_pasture() {
+    use crate::plants::fruit::{self, Fruit};
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    fruit::install(&mut app);
+    let field = |age, crop, pasture| {
+        let mut grid = region(
+            geo_to_render(latlon_to_geo(40., -85.)),
+            YearsBp(age),
+            BiomeClass::TemperateBroadleaf,
+        );
+        let g = Arc::get_mut(&mut grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(110.);
+            f.water_level_m_mut().fill(0.);
+            f.landuse_mut().fill([crop, pasture, 0, 254]);
+        }
+        grid
+    };
+    let crops = field(0., 254, 0);
+    enter(&mut app, &crops);
+    place_camera(&mut app, 0., 0., 2., DVec2::Y);
+    settle(&mut app, 400);
+    let mut q = app.world_mut().query::<&Fruit>();
+    assert!(q.iter(app.world()).any(|fruit| *fruit == Fruit::Pumpkin));
+    let pasture = field(100., 0, 254);
+    enter(&mut app, &pasture);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: crops.spec.snapshot,
+        to: pasture.spec.snapshot,
+        spec: pasture.spec,
+    });
+    settle(&mut app, 400);
+    assert_eq!(q.iter(app.world()).count(), 0);
+}
+
+#[test]
+fn crop_rows_spawn_only_in_low_flight_over_planted_fields() {
+    use crate::plants::crops::{self, Crop};
+    let mut app = plant_app(GenMode::Parallel);
+    crops::install(&mut app);
+    let field = |age, crop, pasture| {
+        let mut grid = region(
+            geo_to_render(latlon_to_geo(40., -85.)),
+            YearsBp(age),
+            BiomeClass::TemperateBroadleaf,
+        );
+        let g = Arc::get_mut(&mut grid).unwrap();
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(110.);
+            f.water_level_m_mut().fill(0.);
+            f.landuse_mut().fill([crop, pasture, 0, 254]);
+        }
+        grid
+    };
+    let crops = field(0., 254, 0);
+    enter(&mut app, &crops);
+    let mut q = app.world_mut().query::<(
+        &Crop,
+        &bevy::mesh::MeshTag,
+        &bevy::camera::visibility::VisibilityRange,
+    )>();
+    place_camera(&mut app, 0., 0., 100., DVec2::Y);
+    settle(&mut app, 400);
+    assert_eq!(q.iter(app.world()).count(), 0);
+    place_camera(&mut app, 0., 0., 2., DVec2::Y);
+    settle(&mut app, 400);
+    let rows: Vec<_> = q.iter(app.world()).collect();
+    assert!(rows.len() > 10);
+    assert!(
+        rows.iter()
+            .all(|(_, tag, range)| *tag == rows[0].1 && range.end_margin == (12.0..18.0))
+    );
+    let pasture = field(100., 0, 254);
+    enter(&mut app, &pasture);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: crops.spec.snapshot,
+        to: pasture.spec.snapshot,
+        spec: pasture.spec,
+    });
+    settle(&mut app, 400);
+    assert_eq!(q.iter(app.world()).count(), 0);
 }

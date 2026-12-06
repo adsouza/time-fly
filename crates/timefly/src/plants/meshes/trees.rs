@@ -3,6 +3,7 @@
 //! drawn once from its seed and shared by both LODs, so the low mesh stands where the full one
 //! did.
 
+pub(super) mod regional;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
 use bevy::prelude::*;
@@ -63,6 +64,47 @@ struct Lobe {
     radius: f32,
 }
 
+fn leaf_sample(rng: &mut Rng, lobe: Lobe, size: f32) -> (Vec3, Vec3, f32, f32) {
+    let mut d = rng.direction();
+    d.y = d.y.abs() * 0.8 + d.y * 0.2;
+    let centre = lobe.centre + d * lobe.radius * rng.range(0.35, 1.0);
+    let facing = (d + rng.direction() * 0.6).normalize_or(Vec3::Y);
+    let half = lobe.radius * size * rng.range(0.8, 1.15);
+    (centre, facing, half, rng.range(0., TAU))
+}
+
+const BROADLEAF_CARDS: usize = 14;
+/// Rest positions of the full-detail leaf cards, shared by all browsers.
+pub(crate) fn browse_leaves(kind: PlantKind, variant: usize) -> &'static [Vec3] {
+    use super::PLANT_VARIANTS;
+    use std::sync::OnceLock;
+    static LEAVES: [[OnceLock<Vec<Vec3>>; PLANT_VARIANTS]; 2] =
+        [const { [const { OnceLock::new() }; PLANT_VARIANTS] }; 2];
+    let acacia = kind == PlantKind::Acacia;
+    LEAVES[usize::from(acacia)][variant].get_or_init(|| {
+        // Read the final, height-normalised cards so a browser's muzzle
+        // reaches the rendered leaf even on a very flat umbrella crown.
+        let mesh = if acacia {
+            regional::woodland(kind, variant, PlantLod::Full)
+        } else {
+            broadleaf(variant, PlantLod::Full)
+        };
+        let foliage = mesh.foliage.unwrap();
+        let mut leaves: Vec<Vec3> = foliage
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .unwrap()
+            .as_float3()
+            .unwrap()
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|q| (Vec3::from(q[0]) + Vec3::from(q[2])) * 0.5)
+            .collect();
+        leaves.sort_by(|a, b| b.xz().length_squared().total_cmp(&a.xz().length_squared()));
+        leaves
+    })
+}
+
 /// Leaf cards scattered over `lobe`: their centres inside it, facing roughly out of the
 /// crown whose envelope is `(centre, radii)`, shaded as that ellipsoid; each `size` of the
 /// lobe's radius, swaying `sway.0 + sway.1 × height`.
@@ -76,22 +118,12 @@ fn leaf_clump(
     sway: (f32, f32),
 ) {
     for _ in 0..cards {
-        let mut d = rng.direction();
-        d.y = d.y.abs() * 0.8 + d.y * 0.2;
-        let centre = lobe.centre + d * lobe.radius * rng.range(0.35, 1.0);
-        let facing = (d + rng.direction() * 0.6).normalize_or(Vec3::Y);
+        let (centre, facing, half, spin) = leaf_sample(rng, lobe, size);
         let out = (centre - crown) / extent;
         let normal = (out.normalize_or(Vec3::Y) + Vec3::Y * 0.35).normalize();
-        let half = lobe.radius * size * rng.range(0.8, 1.15);
+
         let w = sway.0 + sway.1 * centre.y.clamp(0.0, 1.0);
-        b.leaf_card(
-            centre,
-            facing,
-            rng.range(0.0, TAU),
-            Vec2::splat(half),
-            normal,
-            w,
-        );
+        b.leaf_card(centre, facing, spin, Vec2::splat(half), normal, w);
     }
 }
 
@@ -164,6 +196,14 @@ fn broadleaf_layout(v: usize) -> Broadleaf {
 }
 
 pub(super) fn broadleaf(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    broadleaf_canopy(v, lod, false)
+}
+
+pub(super) fn vine_tree(v: usize, lod: PlantLod) -> PlantVariantMeshes {
+    broadleaf_canopy(v, lod, true)
+}
+
+fn broadleaf_canopy(v: usize, lod: PlantLod, vines: bool) -> PlantVariantMeshes {
     let l = broadleaf_layout(v);
     let (crown, extent) = envelope(&l.lobes);
     match lod {
@@ -183,11 +223,14 @@ pub(super) fn broadleaf(v: usize, lod: PlantLod) -> PlantVariantMeshes {
                     &mut b,
                     &mut rng,
                     *lobe,
-                    14,
+                    BROADLEAF_CARDS,
                     (crown, extent),
                     0.72,
                     (0.1, 0.45),
                 );
+            }
+            if vines {
+                regional::vines(&mut b, &l, v);
             }
             b.finish()
         }
@@ -520,6 +563,22 @@ fn palm_layout(v: usize) -> Crowned {
         segments,
         gap: 0.5,
     }
+}
+
+/// Fruit hangs on the outside of the curved coconut palm, clear of its
+/// bowed trunk. Royal and date palms have different crowns and no coconuts.
+pub(crate) fn coconut_socket(variant: usize, height: f32) -> Option<(Vec3, f32)> {
+    if variant != 0 {
+        return None;
+    }
+    let layout = palm_layout(variant);
+    let top = layout.top();
+    let outward = Vec3::new(top.x, 0., top.z).normalize();
+    let radius = layout.radii.last().copied()? * height;
+    Some((
+        top * height + outward * (radius + 0.098) - Vec3::Y * 0.115,
+        bark_sway(0.5)(top),
+    ))
 }
 
 pub(super) fn palm(v: usize, lod: PlantLod) -> PlantVariantMeshes {
@@ -957,7 +1016,7 @@ pub(super) fn prototaxites(v: usize, lod: PlantLod) -> PlantVariantMeshes {
 /// Centre and sway weight of a trunk ring below the leafy crown, in mesh units.
 pub(crate) fn perch_ring(kind: PlantKind, variant: usize) -> Option<(Vec3, f32)> {
     let (ring, sway) = match kind {
-        PlantKind::BroadleafTree => {
+        PlantKind::BroadleafTree | PlantKind::VineTree => {
             let l = broadleaf_layout(variant);
             (trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4)[2], 0.45)
         }

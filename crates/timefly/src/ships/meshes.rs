@@ -9,8 +9,8 @@
 //! yard may reach a little past the sides, as the real ones did), and the hull reaches the
 //! draft below the water. Faces are flat-shaded, every triangle its own vertices.
 
-use bevy::asset::RenderAssetUsages;
-use bevy::mesh::{Indices, PrimitiveTopology};
+use crate::geometry::Builder;
+use bevy::mesh::Indices;
 use bevy::prelude::*;
 use timefly_core::maritime::Hull;
 
@@ -21,150 +21,6 @@ const HULL_RINGS: usize = 24;
 /// Segments round a round hull, and its rings from the keel to the rim.
 const BOWL_SIDES: usize = 16;
 const BOWL_RINGS: usize = 3;
-/// Sides of a mast, oar or funnel prism.
-const PRISM_SIDES: usize = 6;
-
-/// Triangles in flat-shaded positions, built up part by part.
-#[derive(Default, Clone)]
-pub struct Builder {
-    positions: Vec<Vec3>,
-    triangles: Vec<[usize; 3]>,
-}
-
-impl Builder {
-    /// Adds `points` and triangles indexing them (from 0).
-    pub(crate) fn add(&mut self, points: &[Vec3], triangles: &[[usize; 3]]) {
-        let base = self.positions.len();
-        self.positions.extend_from_slice(points);
-        self.triangles
-            .extend(triangles.iter().map(|t| t.map(|i| base + i)));
-    }
-
-    /// A box of `size` centred at `centre`, turned by `rotation`.
-    pub fn cuboid(&mut self, centre: Vec3, size: Vec3, rotation: Quat) {
-        let h = size / 2.0;
-        let corner =
-            |x: f32, y: f32, z: f32| centre + rotation * Vec3::new(x * h.x, y * h.y, z * h.z);
-        let p: Vec<Vec3> = [
-            (-1., -1., -1.),
-            (1., -1., -1.),
-            (1., 1., -1.),
-            (-1., 1., -1.),
-            (-1., -1., 1.),
-            (1., -1., 1.),
-            (1., 1., 1.),
-            (-1., 1., 1.),
-        ]
-        .iter()
-        .map(|&(x, y, z)| corner(x, y, z))
-        .collect();
-        self.add(
-            &p,
-            &[
-                [0, 2, 1],
-                [0, 3, 2],
-                [4, 5, 6],
-                [4, 6, 7],
-                [0, 1, 5],
-                [0, 5, 4],
-                [3, 7, 6],
-                [3, 6, 2],
-                [0, 4, 7],
-                [0, 7, 3],
-                [1, 2, 6],
-                [1, 6, 5],
-            ],
-        );
-    }
-
-    /// A closed prism of `radius` from `a` to `b` ([`PRISM_SIDES`] sides).
-    pub fn prism(&mut self, a: Vec3, b: Vec3, radius: f32) {
-        let axis = (b - a).normalize_or(Vec3::Y);
-        let side = if axis.y.abs() < 0.9 { Vec3::Y } else { Vec3::X };
-        let u = axis.cross(side).normalize() * radius;
-        let v = axis.cross(u).normalize() * radius;
-        let mut p = Vec::new();
-        for k in 0..PRISM_SIDES {
-            let t = std::f32::consts::TAU * k as f32 / PRISM_SIDES as f32;
-            let r = u * t.cos() + v * t.sin();
-            p.push(a + r);
-            p.push(b + r);
-        }
-        p.push(a);
-        p.push(b);
-        let (ca, cb) = (2 * PRISM_SIDES, 2 * PRISM_SIDES + 1);
-        let mut tris = Vec::new();
-        for k in 0..PRISM_SIDES {
-            let (i, j) = (2 * k, 2 * ((k + 1) % PRISM_SIDES));
-            tris.push([i, j, j + 1]);
-            tris.push([i, j + 1, i + 1]);
-            tris.push([ca, j, i]);
-            tris.push([cb, i + 1, j + 1]);
-        }
-        self.add(&p, &tris);
-    }
-
-    /// A quad strip grid of `rows × cols` cells over `at(s, t)` for `s, t` in `[0, 1]`.
-    fn sheet(&mut self, rows: usize, cols: usize, at: impl Fn(f32, f32) -> Vec3) {
-        let mut p = Vec::new();
-        for r in 0..=rows {
-            for c in 0..=cols {
-                p.push(at(c as f32 / cols as f32, r as f32 / rows as f32));
-            }
-        }
-        let idx = |r: usize, c: usize| r * (cols + 1) + c;
-        let mut tris = Vec::new();
-        for r in 0..rows {
-            for c in 0..cols {
-                tris.push([idx(r, c), idx(r, c + 1), idx(r + 1, c + 1)]);
-                tris.push([idx(r, c), idx(r + 1, c + 1), idx(r + 1, c)]);
-            }
-        }
-        self.add(&p, &tris);
-    }
-
-    /// Appends `other` moved by `offset`.
-    pub fn append_shifted(&mut self, other: &Builder, offset: Vec3) {
-        let moved: Vec<Vec3> = other.positions.iter().map(|p| *p + offset).collect();
-        self.add(&moved, &other.triangles);
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.triangles.is_empty()
-    }
-
-    pub fn positions(&self) -> &[Vec3] {
-        &self.positions
-    }
-
-    pub fn mesh(&self) -> Mesh {
-        flat_mesh(&self.positions, &self.triangles)
-    }
-}
-
-/// A mesh from positions and triangles, with flat normals per face (every triangle its own
-/// vertices).
-fn flat_mesh(positions: &[Vec3], triangles: &[[usize; 3]]) -> Mesh {
-    let mut p = Vec::with_capacity(triangles.len() * 3);
-    let mut n = Vec::with_capacity(triangles.len() * 3);
-    for t in triangles {
-        let [a, b, c] = t.map(|i| positions[i]);
-        let normal = (b - a).cross(c - a).normalize_or_zero();
-        for v in [a, b, c] {
-            p.push(v.to_array());
-            n.push(normal.to_array());
-        }
-    }
-    let uv = vec![[0.0, 0.0]; p.len()];
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::RENDER_WORLD,
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, p)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, n)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
-}
-
 /// The hull's half-beam at `u` (−1 stern, 1 prow) as a share of the half-beam: full amidships,
 /// drawing in toward the ends to `form.end_share`.
 pub fn half_beam_share(form: &HullForm, u: f32) -> f32 {
@@ -366,6 +222,26 @@ pub fn sail(b: &mut Builder, rig: &Rig) {
             for k in 0..=battens.max(1) {
                 let t = k as f32 / battens.max(1) as f32;
                 b.prism(corner(0.0, t), corner(1.0, t), 0.06);
+            }
+        }
+        Rig::Sloop { height_m: h } => {
+            // Sheet the boom out and give each sail a shallow belly.
+            let tack = Vec3::new(0., 0.11, 0.) * h;
+            let clew = Vec3::new(-0.32, 0.11, 0.085) * h;
+            b.prism(tack, clew, 0.004 * h);
+            for (foot, head, corner) in [
+                (tack, Vec3::Y * (0.98 * h), clew),
+                (
+                    Vec3::new(0.3, 0.035, 0.) * h,
+                    Vec3::new(0.01, 0.83, 0.) * h,
+                    Vec3::new(0.035, 0.09, 0.05) * h,
+                ),
+            ] {
+                let belly = (foot + head + corner) / 3. + Vec3::Z * (0.025 * h);
+                b.add(
+                    &[foot, head, corner, belly],
+                    &[[0, 1, 3], [1, 2, 3], [2, 0, 3]],
+                );
             }
         }
         Rig::Lateen {

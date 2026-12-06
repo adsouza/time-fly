@@ -470,6 +470,7 @@ pub(super) fn plant_samples_wgsl() -> String {
         "PART_LEAF",
         "PART_GRASS",
         "PART_FROND",
+        "PART_CROP",
         "PLANT_SAMPLES",
     ] {
         src += &format!("{}\n", wesl_const(PLANTS, c));

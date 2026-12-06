@@ -164,7 +164,7 @@ const WOOD_EDGE_SCALE_M: f32 = 30.0;
 const WOOD_MARGIN_COVER = vec2<f32>(0.1, 0.4);
 // The share of a nominal parcel within the margin's mean depth (plus its fade) of an edge
 // (`parcels::wood_margin_share` at a farmed share of 1).
-const WOOD_MARGIN_NEAR_EDGE: f32 = 0.5064;
+const WOOD_MARGIN_NEAR_EDGE: f32 = 0.2145;
 const CROP_ROW_M: f32 = 4.0;
 const TILLED_SOIL: vec3<f32> = vec3<f32>(0.21, 0.14, 0.085);
 const YOUNG_CROP: vec3<f32> = vec3<f32>(0.13, 0.21, 0.06);
@@ -483,27 +483,32 @@ fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
 // How much region-local xz lies in a settlement's clearing (0..1): 1 a few metres inside one of
 // the rects in its bucket of the window, fading out at the rect's wobbled edge, 0 elsewhere and
 // outside the window (`crate::terrain::clearings::cleared_at` mirrors it without the wobble).
-fn settlement_clearing(xz: vec2<f32>) -> f32 {
+struct SettlementLand {
+    cover: vec3<f32>, // village, field, lane
+    strip: vec3<f32>, // across-lane distance, strip width, farm key
+}
+
+fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
+    var land: SettlementLand;
     let head = terrain.patches[CLEARING_SLOT];
     if head.cells.x == 0u {
-        return 0.0;
+        return land;
     }
     let n = i32(head.morph.w);
     let b = vec2<i32>(floor((xz - head.morph.xy) / head.morph.z));
     if b.x < 0 || b.y < 0 || b.x >= n || b.y >= n {
-        return 0.0;
+        return land;
     }
     let bucket = u32(b.y * n + b.x);
     let packed = terrain.patches[CLEARING_SLOT + 1u + bucket / 4u].cells[bucket % 4u];
     let count = packed & 0xffffu;
     if count == 0u {
-        return 0.0;
+        return land;
     }
     let start = packed >> 16u;
     let refs = CLEARING_SLOT + 1u + CLEARING_BUCKET_SLOTS;
     let rects = refs + CLEARING_REF_SLOTS;
     let wobble = CLEARING_WOBBLE_M * brush(xz, CLEARING_WOBBLE_SCALE_M, 0x5e771eu);
-    var cleared = 0.0;
     for (var k = 0u; k < count; k++) {
         let r = start + k;
         let i = terrain.patches[refs + r / 4u].cells[r % 4u];
@@ -514,9 +519,24 @@ fn settlement_clearing(xz: vec2<f32>) -> f32 {
         // OrientedRect::to_local.
         let uv = vec2<f32>(d.x * c - d.y * s, d.x * s + d.y * c);
         let out = abs(uv) - rect.morph.zw;
-        cleared = max(cleared, clearing_fade(max(out.x, out.y) + wobble));
+        let dist = max(out.x, out.y);
+        if rect.cells.z == 0u {
+            land.cover.x = max(land.cover.x, clearing_fade(dist + wobble));
+        } else {
+            let lane = bitcast<f32>(rect.cells.z);
+            let strip = bitcast<f32>(rect.cells.w);
+            let field = 1.0 - smoothstep(-1.5, 0.0, dist);
+            if field > land.cover.y {
+                land.cover.y = field;
+                land.strip = vec3<f32>(uv.y, strip, floor(rect.morph.x / 10.0));
+            }
+            // YARD_M from the first strip back to the last house.
+            if uv.x >= -rect.morph.z - 34.0 && uv.x <= rect.morph.z {
+                land.cover.z = max(land.cover.z, 1.0 - smoothstep(0.35 * lane, 0.65 * lane, abs(uv.y)));
+            }
+        }
     }
-    return cleared;
+    return land;
 }
 
 // The clearing's fade by the signed distance outside a rect (m): 1 CLEARING_FADE_M inside it,
@@ -533,8 +553,8 @@ fn unit_hash(cell: vec2<i32>, seed: u32) -> f32 {
 // parcels::parcel_hash. Arithmetic shift rounds negative coordinates down too.
 fn parcel_hash(keyed: vec2<i32>) -> f32 {
     let h = unit_hash(keyed, 0x51a7e7u);
-    let group = keyed >> vec2<u32>(1u);
-    return select(unit_hash(group, 0x51a7e8u), h / 0.375, h < 0.375);
+    let group = keyed >> vec2<u32>(2u);
+    return select(unit_hash(group, 0x51a7e8u), h / 0.0625, h < 0.0625);
 }
 
 struct Fields {
@@ -561,6 +581,7 @@ fn fields_at(
     wood: f32,
     ground: vec3<f32>,
     footprint: f32,
+    strip: vec3<f32>,
 ) -> Fields {
     var out: Fields;
     out.colour = ground;
@@ -586,7 +607,11 @@ fn fields_at(
     );
     let parcel = vec2<i32>(floor(q / size));
     let h = parcel_hash(parcel + block * 4096);
-    let kind = unit_hash(parcel + block * 4096, 0x51a7e9u);
+    var key = parcel + block * 4096;
+    if strip.y > 0.0 {
+        key = vec2<i32>(i32(floor(strip.x / strip.y)), i32(strip.z));
+    }
+    let kind = unit_hash(key, 0x51a7e9u);
     // The crop: tilled soil, young or ripe, by the parcel's own hash.
     let crop_colour = select(
         select(RIPE_CROP, YOUNG_CROP, kind < 0.66),
@@ -596,14 +621,17 @@ fn fields_at(
     let tilled = select(0.0, 1.0, kind < 0.33);
     // Rows across the parcel's short side, light and dark, faded below two pixels a row.
     let rows = octave_weight(footprint, CROP_ROW_M);
-    let row = sin(q.y * (2.0 * PI / CROP_ROW_M));
+    let row = sin(select(q.y, strip.x, strip.y > 0.0) * (2.0 * PI / CROP_ROW_M));
     let rowed = crop_colour * (1.0 + 0.14 * row * rows);
     let pasture_colour = mix(ground, PASTURE, 0.7) * (0.92 + 0.16 * kind);
     // The parcel's edges: a darker bund or hedge line a couple of metres wide.
-    let edge_dist = min(
+    var edge_dist = min(
         min(q.x - f32(parcel.x) * size.x, f32(parcel.x + 1) * size.x - q.x),
         min(q.y - f32(parcel.y) * size.y, f32(parcel.y + 1) * size.y - q.y),
     );
+    if strip.y > 0.0 {
+        edge_dist = abs(fract(strip.x / strip.y + 0.5) - 0.5) * strip.y;
+    }
     let edge = (1.0 - smoothstep(0.8, 2.5, edge_dist)) * octave_weight(footprint, 3.0);
     let is_crop = select(0.0, 1.0, h < crop);
     let is_pasture = select(0.0, 1.0, h >= crop && h < crop + pasture);
@@ -611,7 +639,7 @@ fn fields_at(
         + ground * (1.0 - is_crop - is_pasture);
     var weight = (is_crop + is_pasture) * FIELD_STRENGTH;
     // Far out the parcels sparkle; blend toward their mean colour and share instead.
-    let far = 1.0 - octave_weight(footprint, size.y);
+    let far = 1.0 - octave_weight(footprint, select(size.y, strip.y, strip.y > 0.0));
     let mean_crop = (TILLED_SOIL + YOUNG_CROP + RIPE_CROP) / 3.0;
     let mean = (mean_crop * crop + mix(ground, PASTURE, 0.7) * pasture) / max(crop + pasture, 1e-3);
     colour = mix(colour, mean, far);
@@ -620,7 +648,7 @@ fn fields_at(
     // The track along the block's edge, wherever there is farming, faded below a pixel or so.
     let bf = fract(b) * PARCEL_BLOCK_M;
     let track_dist = min(min(bf.x, PARCEL_BLOCK_M - bf.x), min(bf.y, PARCEL_BLOCK_M - bf.y));
-    let track = (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
+    let track = select(1.0, 0.0, strip.y > 0.0) * (1.0 - smoothstep(0.5 * TRACK_M, TRACK_M, track_dist))
         * octave_weight(footprint, TRACK_M) * smoothstep(0.02, 0.15, crop + pasture);
     out.colour = mix(colour, TRACK, track);
     out.weight = mix(weight, FIELD_STRENGTH, track);
@@ -1082,8 +1110,10 @@ fn paint(
     surf.canopy = mix(surf.canopy, surf.lush, lush);
     // Land use (M5 Task 9): the farmed parcels take the canopy, as they take the plants, and the
     // wild ones between keep the forest.
-    let lu = landuse_at(params, xz);
-    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint);
+    let district = settlement_clearing(xz);
+    let land = district.cover;
+    let lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
+    let farm = fields_at(xz, lu.x, lu.y, lu.w, surf.flags.x, surf.ground, footprint, district.strip);
     // Off the sea's edge: no field in the strip the swash washes over (the shore flag is read
     // unwarped, so lake shores and low plains inland keep theirs). There the parcels give back
     // the canopy they took, so a removed field leaves no bare outline among its wild neighbours.
@@ -1094,7 +1124,7 @@ fn paint(
     // Give the canopy back where the slope excludes cultivation, just as on beaches.
     let field_margin = sea_margin * (1.0 - smoothstep(0.075, 0.16, slope));
     // A settlement's clearing carries neither forest nor fields: its own open ground.
-    let settled = settlement_clearing(xz);
+    let settled = land.x;
     let cover =
         surf.flags.x * mix(1.0 - clamp(lu.w, 0.0, 1.0), farm.cover, field_margin) * (1.0 - settled);
     let ice = surf.flags.y;
@@ -1211,6 +1241,7 @@ fn paint(
         c = mix(c, green, settled * FIELD_STRENGTH);
     }
 
+    c = mix(c, TRACK, land.z * octave_weight(footprint, 4.0) * sea_margin);
     // The rock on steep slopes (its weight is above).
     c = mix(c, surf.rock, rock);
 

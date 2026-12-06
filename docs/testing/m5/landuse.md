@@ -95,8 +95,9 @@ The land-use field now shows: the terrain paint lays out fields, and the trees k
   adapter allows fewer (`diagnostics/session/web.rs`).
 - **Parcels.** The ground is cut into blocks of about 700 m, each turned its own way, whose edges
   wander by up to about 100 m over 1.9 km, so they read as lanes rather than ruled lines; a 3 m
-  track runs along them. Each block cuts strips about 150 × 55 m (scaled 0.75 to 1.25 per
-  block). A strip's hash against the cropland and pasture shares makes it crop (tilled soil, a
+  track runs along them. Each block cuts strips nominally 95 × 56 m. Most strips share a draw
+  with a 4 × 4 group of neighbours. One in sixteen draws independently to break up the edges.
+  A strip's hash against the cropland and pasture shares makes it crop (tilled soil, a
   young crop or a ripe one, with rows 4 m apart), pasture, or left wild, so the shares set how
   much of the ground is farmed. Fields go only on open, gentle ground: not under the forest that
   is left, on beaches, mats or sand seas, nor on slopes steeper than about 1 in 6. Nor at the
@@ -108,6 +109,17 @@ The land-use field now shows: the terrain paint lays out fields, and the trees k
   `trees_come_back_where_the_sea_keeps_the_fields_off`), so a removed field leaves no bare outline.
   Far off, a strip's colour fades to the shares' mean, so the farmland keeps its tone without
   sparkling.
+- **Settlement fields.** Within settlement streaming range, a farming hamlet, village or town
+  can add a contiguous district on a dry side of its surviving buildings. Where the village
+  score leaves people unplaced, the lattice can draw outlying hamlets, capped by the estimated
+  cropland area and the remaining population. The placement uses
+  relief, height relative to the settlement, nearby fresh water and the local bank or contour
+  axis as proxies for suitability. It has no historical soil survey. The yard and lane connect
+  the outermost house to the fields. Crops, wild plants and the terrain read the same district.
+  This detail adds local cultivation to the coarse land-use estimates, so their area totals
+  are approximate. Farm sizes, strip widths, building types and road widths are illustrative
+  choices by settlement style and age. The modern regional town rule and a 1900 CE lower bound
+  gate the silo. Older granaries and barns use simplified timber forms.
 - **The layout is written twice.** In `terrain.wesl` (`fields_at`) and in
   `timefly_core::landuse::parcels`, with the same constants and seeds
   (`the_shader_lays_out_the_same_parcels` checks the shader's text). Trees and shrubs stand in

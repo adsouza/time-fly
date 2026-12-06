@@ -32,6 +32,8 @@ pub enum Animal {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Encounter {
     pub animal: Animal,
+    /// Zero for a solitary animal or the leader of a pod.
+    pub member: u8,
     pub centre: DVec2,
     pub seed: u32,
 }
@@ -218,6 +220,7 @@ fn scan(
         let (latitude, _) = geo_to_latlon(render_to_geo(cell.dir));
         if let Some(animal) = choose(age, latitude, depth, seed_unit(cell.seed, 3)) {
             encounters.push(Encounter {
+                member: 0,
                 animal,
                 centre,
                 seed: cell.seed,
@@ -247,6 +250,7 @@ fn scan(
                 && channel(grid, centre)
             {
                 encounters.push(Encounter {
+                    member: 0,
                     animal,
                     centre,
                     seed: cell.seed,
@@ -260,11 +264,63 @@ fn scan(
             .distance_squared(camera)
             .total_cmp(&b.centre.distance_squared(camera))
     });
-    encounters.truncate(CAP);
-    encounters
+    fill_pool(encounters)
+}
+
+// Reserve complete groups in distance order. A smaller encounter farther
+// away can use any slots that a larger pod would overflow.
+fn fill_pool(leaders: Vec<Encounter>) -> Vec<Encounter> {
+    let mut pool = Vec::with_capacity(CAP);
+    for leader in leaders {
+        let count = leader.group_size();
+        if pool.len() + usize::from(count) <= CAP {
+            pool.extend((0..count).map(|member| Encounter { member, ..leader }));
+        }
+        if pool.len() == CAP {
+            break;
+        }
+    }
+    pool
 }
 
 impl Encounter {
+    fn group_size(self) -> u8 {
+        match self.animal {
+            Animal::Dolphin => 3 + (6. * seed_unit(self.seed, 6)) as u8,
+            Animal::Boto | Animal::SouthAsianDolphin => 1 + (3. * seed_unit(self.seed, 6)) as u8,
+            _ => 1,
+        }
+    }
+
+    // Paired lanes behind the leader share its angular speed. Change the
+    // jump clock separately so synchronising never moves a swimmer sideways.
+    fn formation(self, clock: f64, period: f64) -> (f64, f64, f64) {
+        if self.member == 0 {
+            return (31., 0., 0.);
+        }
+        let ocean = self.animal == Animal::Dolphin;
+        let row = f64::from(self.member.div_ceil(2));
+        let side = if self.member.is_multiple_of(2) {
+            1.
+        } else {
+            -1.
+        };
+        let jitter = seed_unit(self.seed, 7 + u32::from(self.member));
+        let radius = 31. + side * (if ocean { 4. } else { 2.8 } + jitter);
+        let lag = (row * 5.4 + jitter) / 31.;
+        // Switch timing deep in the dive, two seconds before the next pair
+        // of leaps. Once in four cycles the whole ocean pod breaches together.
+        let cycle = ((clock + 2.) / period).floor();
+        let delay = if !ocean {
+            1.6 * f64::from(self.member) + jitter
+        } else if cycle.rem_euclid(4.) == 0. {
+            0.
+        } else {
+            0.18 * f64::from(self.member) + 0.09 * jitter
+        };
+        (radius, lag, delay)
+    }
+
     pub fn placed_pose(self, grid: &RegionGrid, elapsed: f64) -> Pose {
         let mut p = self.pose(elapsed);
         match self.animal {
@@ -291,11 +347,14 @@ impl Encounter {
             Animal::Boto | Animal::SouthAsianDolphin => (2.5, 9.),
             Animal::Dolphin => (6.5, 10.),
         };
-        let t = (elapsed + period * seed_unit(self.seed, 4)).rem_euclid(period);
-        let a = elapsed * speed / 31. + TAU * seed_unit(self.seed, 5);
+        let clock = elapsed + period * seed_unit(self.seed, 4);
+        let (radius, lag, delay) = self.formation(clock, period);
+        let t = (clock - delay).rem_euclid(period);
+        let a = elapsed * speed / 31. + TAU * seed_unit(self.seed, 5) - lag;
+        let speed = speed * radius / 31.;
         let (s, c) = a.sin_cos();
         let heading = DVec2::new(-s, c);
-        let position = self.centre + DVec2::new(c, s) * 31.;
+        let position = self.centre + DVec2::new(c, s) * radius;
         let mut pose = Pose {
             position,
             heading,
@@ -380,6 +439,7 @@ mod tests {
             Animal::SouthAsianDolphin,
         ] {
             let e = Encounter {
+                member: 0,
                 animal,
                 centre: DVec2::new(231., 429.),
                 seed: 589,
@@ -406,6 +466,74 @@ mod tests {
             if animal == Animal::Dolphin {
                 assert!(peak > 1.5 && trough < -2.);
             }
+        }
+    }
+
+    #[test]
+    fn wildlife_pods_stay_together_and_inside_clearance() {
+        use Animal::*;
+        for (animal, lo, hi) in [(Dolphin, 3, 8), (Boto, 1, 3), (SouthAsianDolphin, 1, 3)] {
+            let mut sizes = std::collections::BTreeSet::new();
+            for seed in 0..64 {
+                let leader = Encounter {
+                    animal,
+                    centre: DVec2::ZERO,
+                    seed,
+                    member: 0,
+                };
+                let group = fill_pool(vec![leader]);
+                sizes.insert(group.len());
+                for t in [0., 7.3, 22.5, 91.] {
+                    for (i, e) in group.iter().enumerate() {
+                        let p = e.pose(t);
+                        assert!(p.position.length() + 2. < CLEARANCE);
+                        assert!(p.heading.dot(leader.pose(t).heading) > 0.7);
+                        for other in &group[..i] {
+                            assert!(p.position.distance(other.pose(t).position) > 3.5);
+                        }
+                    }
+                }
+            }
+            assert_eq!(sizes, (lo..=hi).collect());
+        }
+    }
+
+    #[test]
+    fn wildlife_pod_timing_and_complete_groups() {
+        let leader = Encounter {
+            animal: Animal::Dolphin,
+            centre: DVec2::ZERO,
+            seed: 0,
+            member: 0,
+        };
+        let first = (0..200)
+            .map(|seed| Encounter { seed, ..leader })
+            .find(|e| e.group_size() == 8)
+            .unwrap();
+        let lone = Encounter {
+            animal: Animal::Whale,
+            ..leader
+        };
+        let pool = fill_pool(vec![first, first, lone]);
+        assert_eq!(pool.len(), 9);
+        assert_eq!(pool[8], lone);
+        assert_eq!(pool, fill_pool(vec![first, lone]));
+        let start = 40. - 10. * seed_unit(first.seed, 4);
+        for peak in [0.88, 3.12] {
+            for e in &pool[..8] {
+                assert!((e.pose(start + peak).height - 1.55).abs() < 1e-8);
+            }
+            let heights: Vec<_> = pool[..8]
+                .iter()
+                .map(|e| e.pose(start + 10. + peak).height)
+                .collect();
+            assert!(heights[0] > 1.5 && heights[7] < 0.);
+        }
+        for e in &pool[..8] {
+            let before = e.pose(start - 2. - 0.001);
+            let after = e.pose(start - 2. + 0.001);
+            assert!(before.position.distance(after.position) < 0.02);
+            assert_eq!(before.height, after.height);
         }
     }
 

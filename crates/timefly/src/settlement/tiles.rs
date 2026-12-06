@@ -213,7 +213,20 @@ impl PlacedBuilding {
         } else {
             [Some(([0.0, 0.0], f.half)), None, None, None]
         };
-        let building = parts.into_iter().flatten().map(part);
+        // The stockyard is open at the gate and throughout its interior.
+        let pen = Design::from_form(self.building.form) == Some(Design::Stockyard);
+        let parts = if pen {
+            [
+                Some(([0., -0.96 * hz], [hx, 0.04 * hz])),
+                Some(([0., 0.96 * hz], [hx, 0.04 * hz])),
+                Some(([0.96 * hx, 0.], [0.04 * hx, 0.94 * hz])),
+                Some(([-0.96 * hx, -0.6 * hz], [0.04 * hx, 0.34 * hz])),
+            ]
+        } else {
+            parts
+        };
+        let gate = pen.then_some(([-0.96 * hx, 0.6 * hz], [0.04 * hx, 0.34 * hz]));
+        let building = parts.into_iter().flatten().chain(gate).map(part);
         let platform = self.platform_base_m.map(|base| {
             let half_h = (self.ground_m - base) / 2.0;
             Obstacle::OrientedBox {
@@ -423,7 +436,10 @@ impl TileJob {
                 match with_inputs(source, |inputs| fit.step(inputs, BUILDINGS_PER_STEP)) {
                     Some(fitted) => {
                         if let Some(mut l) = fitted {
-                            with_inputs(source, |inputs| add_landing(inputs, &site, &mut l));
+                            with_inputs(source, |inputs| {
+                                add_landing(inputs, &site, &mut l);
+                                timefly_core::settlement::farms::fit_farm(inputs, &site, &mut l);
+                            });
                             self.sites.push((site, l));
                         }
                         Stage::Layout
@@ -731,7 +747,12 @@ pub(super) fn paint_clearings(
         .iter()
         .flat_map(|k| tiles.shown[k].field.clearings().iter().copied())
         .collect();
-    clearings.set(rects, centre);
+    let farms = signature
+        .1
+        .iter()
+        .flat_map(|k| tiles.shown[k].field.farms().iter().copied())
+        .collect();
+    clearings.set_land(rects, farms, centre);
     *last = Some(signature);
 }
 

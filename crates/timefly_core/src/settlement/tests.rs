@@ -1983,14 +1983,27 @@ fn the_score_favours_water() {
             continue;
         };
         assert!(!ga.fresh_water && !ga.coast && a.refusal.is_none(), "{a:?}");
-        // A raised site's ground slopes to the water: compare those on the flat.
+        // Isolate the water bonus even where the ground slopes toward the shore.
+        let slope_factor = |g: &Ground| 1.0 - 0.5 * f64::from(g.slope / MAX_SITE_SLOPE);
         if gb.fresh_water && b.refusal.is_none() && gb.platform_top_m(true).is_none() {
             fresh += 1;
-            assert!((b.p / a.p - 2.5).abs() < 1e-6, "{} vs {}", b.p, a.p);
+            assert!(
+                (b.village_p / a.village_p - 2.5 * slope_factor(&gb) / slope_factor(&ga)).abs()
+                    < 1e-6,
+                "{} vs {}",
+                b.village_p,
+                a.village_p
+            );
         }
         if gc.coast && c.refusal.is_none() && gc.platform_top_m(true).is_none() {
             coast += 1;
-            assert!((c.p / a.p - 2.5).abs() < 1e-6, "{} vs {}", c.p, a.p);
+            assert!(
+                (c.village_p / a.village_p - 2.5 * slope_factor(&gc) / slope_factor(&ga)).abs()
+                    < 1e-6,
+                "{} vs {}",
+                c.village_p,
+                a.village_p
+            );
         }
     }
     assert!(fresh > 0 && coast > 0, "{fresh} {coast}");
@@ -2162,9 +2175,21 @@ fn the_score_follows_slope_and_cropland() {
         };
         seen += 1;
         assert!((gc.slope - rise).abs() < 1e-3, "{gc:?}");
-        assert!((b.p / a.p - 1.0 / 0.6).abs() < 1e-6, "{} vs {}", b.p, a.p);
+        assert_eq!(a.p, a.village_p);
+        assert!(b.p > b.village_p);
+        assert!(
+            (b.village_p / a.village_p - 1.0 / 0.6).abs() < 1e-6,
+            "{} vs {}",
+            b.village_p,
+            a.village_p
+        );
         let want = 1.0 - 0.5 * f64::from(gc.slope / MAX_SITE_SLOPE);
-        assert!((c.p / a.p - want).abs() < 1e-6, "{} vs {}", c.p, a.p);
+        assert!(
+            (c.village_p / a.village_p - want).abs() < 1e-6,
+            "{} vs {}",
+            c.village_p,
+            a.village_p
+        );
     }
     assert!(seen > 0);
 }
@@ -3143,4 +3168,105 @@ fn architecture_japan_respects_era_and_tier() {
     site.tier = Tier::MarketTown;
     site.style = Style::Modern;
     assert!(designs(&site, 2026).is_empty());
+}
+
+#[test]
+fn farm_districts_follow_style_and_reserve_the_lane() {
+    use architecture::Design;
+    for (style, age, store, lane) in [
+        (Style::Grid, AGE, Design::Granary, 1.5),
+        (Style::Ring, AGE, Design::Granary, 1.4),
+        (Style::Medieval, YearsBp(700.), Design::Barn, 3.),
+        (Style::Modern, YearsBp(0.), Design::Silo, 5.),
+    ] {
+        let mut grid = plain();
+        grid.spec.snapshot = age;
+        let site = Site {
+            style,
+            ..a_site(Tier::Village, 54, 18, false)
+        };
+        let mut l = layout(&site);
+        let n = l.buildings.len();
+        farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
+        assert_eq!(l.fields.len(), 1);
+        assert_eq!(l.fields[0].lane_m, lane);
+        assert!(l.buildings[n..].iter().any(|b| b.form == store.form()));
+        assert_eq!(
+            l.buildings[n..]
+                .iter()
+                .any(|b| b.form == Design::Silo.form()),
+            age.0 == 0.
+        );
+        for (i, b) in l.buildings.iter().enumerate().skip(n) {
+            assert!(
+                !l.buildings[..i]
+                    .iter()
+                    .any(|a| overlap(&a.footprint, &b.footprint, 0.))
+            );
+            assert!(!overlap(&l.fields[0].area, &b.footprint, 0.));
+        }
+        let f = SettlementField::new(&grid.spec.frame().basis(), &[(site, l)]);
+        let p = f.farms()[0].area;
+        let [x, z] = p.centre;
+        assert!(f.cultivated(x, z) && f.reserved(x, z));
+        let (s, c) = p.yaw.sin_cos();
+        let (x, z) = (x + 12. * s, z + 12. * c);
+        assert!(f.cultivated(x, z) && !f.reserved(x, z) && !f.cleared(x, z));
+    }
+}
+
+#[test]
+fn farm_districts_skip_ice_water_steep_ground_and_foragers() {
+    for (grid, farming) in [
+        (grid_at(centre(), BiomeClass::Steppe, 0, |_| -3.), true),
+        (
+            grid_at(centre(), BiomeClass::Steppe, 0, |d| {
+                let (x, _) = RegionFrame { center: centre() }
+                    .basis()
+                    .dir_to_local(d)
+                    .unwrap();
+                500. + x as f32 * 0.5
+            }),
+            true,
+        ),
+        (
+            {
+                let mut g = plain();
+                for p in g.inner.surface_mut() {
+                    p[2] = 255;
+                }
+                g
+            },
+            true,
+        ),
+        (plain(), false),
+    ] {
+        let site = Site {
+            farming,
+            ..a_site(Tier::Village, 54, 18, false)
+        };
+        let mut l = layout(&site);
+        let n = l.buildings.len();
+        farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
+        assert_eq!(l.buildings.len(), n);
+        assert!(l.fields.is_empty());
+    }
+}
+
+#[test]
+fn farm_districts_add_hamlets_only_where_there_are_crops() {
+    let grid = plain();
+    let with_crops = farmed(36.);
+    let without_crops = |g| LandUseSample {
+        cropland: Some(0.),
+        ..with_crops(g)
+    };
+    let count = |lu: &dyn Fn(GeoDir) -> LandUseSample| {
+        sites_in(&inputs(&grid, lu, &[]), middle())
+            .into_iter()
+            .filter(|site| site.tier == Tier::Hamlet)
+            .count()
+    };
+    assert_eq!(count(&without_crops), 0);
+    assert!(count(&with_crops) > 0);
 }

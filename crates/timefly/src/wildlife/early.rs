@@ -118,7 +118,15 @@ fn quadruped(kind: usize) -> Model {
         ),
         _ => unreachable!(),
     };
-    profile(&mut skin, rings, 0.);
+    let mut head = Builder::default();
+    let mut face = Builder::default();
+    let pivot = split_neck(
+        &mut skin,
+        &mut head,
+        rings,
+        if kind == PROTERO { 5 } else { rings.len() - 3 },
+    );
+    let look = Motion::Head(pivot, Style::Grazer);
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, z * side);
         for (x, bend) in [(hip, 1.), (shoulder, -1.)] {
@@ -142,14 +150,14 @@ fn quadruped(kind: usize) -> Model {
                     0.009,
                 );
                 oval(
-                    &mut detail,
+                    &mut face,
                     at(0.97, 0.222, 0.058),
                     Vec3::new(0.056, 0.099, 0.094),
                 );
                 (at(0.734, 0.534, 0.214), 0.039)
             }
             PROTERO => {
-                detail.prism(at(0.91, 0.22, 0.159), at(1.28, 0.15, 0.098), 0.011);
+                face.prism(at(0.91, 0.22, 0.159), at(1.28, 0.15, 0.098), 0.011);
                 for i in 0..6 {
                     let root = at(
                         0.96 + i as f32 * 0.05,
@@ -172,7 +180,7 @@ fn quadruped(kind: usize) -> Model {
             }
             _ => (at(0.375, 0.18, 0.073), 0.012),
         };
-        oval(&mut detail, eye, Vec3::splat(r));
+        oval(&mut face, eye, Vec3::splat(r));
     }
     if kind == SAIL {
         // A thin, two-sided sail supported by tall neural spines.
@@ -197,9 +205,14 @@ fn quadruped(kind: usize) -> Model {
         [231, 210, 159]
     };
     vec![
+        (painted(head, colour), look),
+        (painted(face, [47, 38, 31]), look),
         (painted(skin, colour), Motion::Breathe),
         (painted(detail, [47, 38, 31]), Motion::Breathe),
-        (painted(accent, trim), Motion::Breathe),
+        (
+            painted(accent, trim),
+            if kind == SAIL { Motion::Breathe } else { look },
+        ),
     ]
 }
 

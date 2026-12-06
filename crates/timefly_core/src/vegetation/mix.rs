@@ -134,7 +134,7 @@ pub fn plant_mix(
             let entries = if american_desert(era, biome, continent) {
                 tables::AMERICAN_DESERT_TREES
             } else {
-                tables::trees(era, biome, ma)
+                tables::trees(era, biome, continent, ma)
             };
             ClassMix::of(tree_per_ha(biome) * share * thinning, entries)
         }
@@ -294,8 +294,13 @@ mod tables {
     const KRUMMHOLZ: &[MixEntry] = &[e(ConiferTree, 1.0, 2.0, 10.0)];
     const RAINFOREST_UNDERSTOREY: &[MixEntry] = &[e(Fern, 0.6, 0.5, 2.0), e(Shrub, 0.4, 1.0, 4.0)];
 
-    /// The tree table of a biome in an era, at `ma`.
-    pub(super) fn trees(era: VegetationEra, biome: BiomeClass, ma: f64) -> &'static [MixEntry] {
+    /// Tree shares subdivide the existing density by region and era.
+    pub(super) fn trees(
+        era: VegetationEra,
+        biome: BiomeClass,
+        continent: Continent,
+        ma: f64,
+    ) -> &'static [MixEntry] {
         use BiomeClass::*;
         let prototaxites = (PROTOTAXITES_MIN_MA..=PROTOTAXITES_MAX_MA).contains(&ma);
         match era {
@@ -482,7 +487,59 @@ mod tables {
             }
             VegetationEra::Modern => match biome {
                 TropicalRainforest => {
-                    const { &[e(BroadleafTree, 0.8, 20.0, 45.0), e(Palm, 0.2, 8.0, 25.0)] }
+                    const {
+                        &[
+                            e(BroadleafTree, 0.58, 20., 45.),
+                            e(VineTree, 0.22, 20., 45.),
+                            e(Palm, 0.2, 8., 25.),
+                        ]
+                    }
+                }
+                MonsoonSavanna if continent == Continent::Africa => {
+                    const {
+                        &[
+                            e(Acacia, 0.55, 4., 10.),
+                            e(Baobab, 0.07, 9., 18.),
+                            e(BroadleafTree, 0.23, 4., 14.),
+                            e(Palm, 0.15, 6., 15.),
+                        ]
+                    }
+                }
+                Steppe if continent == Continent::Africa => {
+                    const {
+                        &[
+                            e(Acacia, 0.5, 4., 9.),
+                            e(BroadleafTree, 0.2, 4., 12.),
+                            e(ConiferTree, 0.3, 4., 10.),
+                        ]
+                    }
+                }
+                MonsoonSavanna if continent == Continent::Australia => {
+                    const {
+                        &[
+                            e(Eucalyptus, 0.65, 6., 16.),
+                            e(BroadleafTree, 0.2, 4., 14.),
+                            e(Palm, 0.15, 6., 15.),
+                        ]
+                    }
+                }
+                Steppe | Mediterranean if continent == Continent::Australia => {
+                    const {
+                        &[
+                            e(Eucalyptus, 0.55, 5., 14.),
+                            e(BroadleafTree, 0.25, 4., 12.),
+                            e(ConiferTree, 0.2, 5., 14.),
+                        ]
+                    }
+                }
+                TemperateBroadleaf if continent == Continent::Australia => {
+                    const {
+                        &[
+                            e(Eucalyptus, 0.65, 14., 35.),
+                            e(BroadleafTree, 0.2, 12., 30.),
+                            e(ConiferTree, 0.15, 12., 30.),
+                        ]
+                    }
                 }
                 MonsoonSavanna => {
                     const { &[e(BroadleafTree, 0.85, 4.0, 14.0), e(Palm, 0.15, 6.0, 15.0)] }
@@ -918,6 +975,47 @@ mod tests {
         );
     }
 
+    #[test]
+    fn regional_tree_shares_respect_habitat_and_era() {
+        use BiomeClass::*;
+        use Continent::*;
+        use PlantKind::*;
+        for (kind, home, biome) in [
+            (Acacia, Africa, Steppe),
+            (Baobab, Africa, MonsoonSavanna),
+            (Eucalyptus, Australia, TemperateBroadleaf),
+            (VineTree, Americas, TropicalRainforest),
+        ] {
+            let share = |ma, c, b| share_of(&mix(ma, b, c, SizeClass::Tree), kind);
+            assert!(share(0., home, biome) > 0.);
+            assert!(share(5., home, biome) > 0.);
+            assert_eq!(share(50., home, biome), 0.);
+            assert_eq!(share(0., home, Boreal), 0.);
+            if kind != VineTree {
+                assert_eq!(share(0., Americas, biome), 0.);
+            }
+        }
+        for c in Continent::ALL {
+            for b in [
+                MonsoonSavanna,
+                Steppe,
+                Mediterranean,
+                TemperateBroadleaf,
+                TropicalRainforest,
+            ] {
+                let m = mix(0., b, c, SizeClass::Tree);
+                assert!((m.entries.iter().map(|e| e.share).sum::<f32>() - 1.).abs() < 1e-5);
+                for e in m.entries {
+                    assert!(crate::vegetation::kinds::kind_allowed(
+                        e.kind,
+                        VegetationEra::Modern,
+                        c,
+                        YearsBp(0.)
+                    ));
+                }
+            }
+        }
+    }
     #[test]
     fn deserts_grow_cacti_or_succulents_by_continent() {
         let shrubs = |c| mix(0.0, BiomeClass::HotDesert, c, SizeClass::Shrub);

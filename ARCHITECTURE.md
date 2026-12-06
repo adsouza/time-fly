@@ -464,6 +464,11 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.
+- **Geometry** (`geometry.rs`) builds flat-shaded meshes from boxes, prisms, sheets, elliptical
+  profiles, ovals and tapers. Ships, wildlife and plant details share the builder.
+- **Wildlife** (`wildlife/`) owns animal models and animation. The plant plugin registers land
+  encounters and perched birds because vegetation tiles determine their lifetime. The ship
+  plugin registers aquatic encounters, which share the boats’ water surface and wake assets.
 - **Plants** (`plants/`): every plant kind's meshes are generated in code. Tiles of plants stream
   around the fly, placed by the pure `timefly_core::vegetation::place`, with distance thinning
   and LOD crossfades. The region camera runs Bevy's depth prepass with the plants as the only

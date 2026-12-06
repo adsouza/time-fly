@@ -37,14 +37,17 @@ fn legs(body: &mut Builder, dark: &mut Builder, front_height: f32) {
     }
 }
 
-pub(super) fn horned() -> (Painted, Painted, Painted, Painted) {
+pub(super) fn horned() -> Model {
     let (mut skin, mut dark, mut ivory, mut jaw) = (
         Builder::default(),
         Builder::default(),
         Builder::default(),
         Builder::default(),
     );
-    profile(
+    let mut torso = Builder::default();
+    let mut feet = Builder::default();
+    let pivot = split_neck(
+        &mut torso,
         &mut skin,
         &[
             [-3.7, 0.87, 0.034, 0.03],
@@ -59,9 +62,9 @@ pub(super) fn horned() -> (Painted, Painted, Painted, Painted) {
             [2.87, 1., 0.33, 0.32],
             [3.23, 0.89, 0.19, 0.24],
         ],
-        0.,
+        6,
     );
-    legs(&mut skin, &mut dark, 1.55);
+    legs(&mut torso, &mut feet, 1.55);
     // A broad backwards-leaning frill, with a scalloped rim.
     for i in -8..=8 {
         let (s, c) = (i as f32 * 0.226).sin_cos();
@@ -115,12 +118,18 @@ pub(super) fn horned() -> (Painted, Painted, Painted, Painted) {
         ],
         0.,
     );
-    (
-        painted(skin, [101, 132, 142]),
-        painted(dark, [39, 43, 47]),
-        painted(ivory, [230, 207, 156]),
-        painted(jaw, [166, 165, 137]),
-    )
+    let look = Motion::Head(pivot, Style::Giant);
+    vec![
+        (painted(torso, [101, 132, 142]), Motion::Still),
+        (painted(feet, [39, 43, 47]), Motion::Still),
+        (painted(skin, [101, 132, 142]), look),
+        (painted(dark, [39, 43, 47]), look),
+        (painted(ivory, [230, 207, 156]), look),
+        (
+            painted(jaw, [166, 165, 137]),
+            Motion::Chew(Vec3::new(2.35, 0.88, 0.)),
+        ),
+    ]
 }
 
 // Diamond-shaped plates with a raised ridge on both faces.
@@ -150,7 +159,7 @@ fn plate(b: &mut Builder, base: Vec3, h: f32, side: f32) {
     );
 }
 
-pub(super) fn plated() -> (Painted, Painted, Painted, Painted) {
+pub(super) fn plated() -> Model {
     let (mut body, mut dark, mut plates, mut jaw) = (
         Builder::default(),
         Builder::default(),
@@ -171,7 +180,9 @@ pub(super) fn plated() -> (Painted, Painted, Painted, Painted) {
         [2.53, 0.83, 0.28, 0.26],
         [2.96, 0.71, 0.145, 0.18],
     ];
-    profile(&mut body, &sections, 0.);
+    let mut skull = Builder::default();
+    let mut face = Builder::default();
+    let pivot = split_neck(&mut body, &mut skull, &sections, 9);
     legs(&mut body, &mut dark, 1.21);
     for (i, pair) in sections[1..10].windows(2).enumerate() {
         let [a, b] = [pair[0], pair[1]];
@@ -193,13 +204,13 @@ pub(super) fn plated() -> (Painted, Painted, Painted, Painted) {
             );
         }
         oval(
-            &mut dark,
+            &mut face,
             Vec3::new(2.58, 0.92, side * 0.23),
             Vec3::splat(0.056),
         );
     }
     oval(
-        &mut dark,
+        &mut face,
         Vec3::new(2.96, 0.69, 0.),
         Vec3::new(0.105, 0.107, 0.178),
     );
@@ -212,10 +223,16 @@ pub(super) fn plated() -> (Painted, Painted, Painted, Painted) {
         ],
         0.,
     );
-    (
-        painted(body, [143, 147, 85]),
-        painted(dark, [60, 48, 37]),
-        painted(plates, [192, 81, 43]),
-        painted(jaw, [200, 179, 123]),
-    )
+    let look = Motion::Head(pivot, Style::Grazer);
+    vec![
+        (painted(body, [143, 147, 85]), Motion::Still),
+        (painted(dark, [60, 48, 37]), Motion::Still),
+        (painted(plates, [192, 81, 43]), Motion::Still),
+        (painted(skull, [143, 147, 85]), look),
+        (painted(face, [60, 48, 37]), look),
+        (
+            painted(jaw, [200, 179, 123]),
+            Motion::Chew(Vec3::new(2.41, 0.65, 0.)),
+        ),
+    ]
 }

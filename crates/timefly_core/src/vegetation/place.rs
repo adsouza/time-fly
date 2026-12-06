@@ -29,7 +29,8 @@
 //!    nothing, nor does a point the swash washes over at the top of its waves
 //!    ([`swash_crest_m`] above 0), but for the shore plants below. Trees leave half their height plus two metres clear of the river bank.
 //!    Microbial mats and the early stalked plants grow only within [`SHORE_REACH_M`] of
-//!    drawn water ([`near_drawn_water`]).
+//!    drawn water ([`near_drawn_water`]). Modern bulrushes replace some ground cover on
+//!    gentle riverbanks and low lake margins.
 //! 5. **Seating.** The base stands on the full-detail drawn ground (`drawn_ground_m(.., 0)`), set
 //!    [`PLANT_EMBED`] of its height into it. Up close, where it matters, the drawn ground
 //!    converges to it; further out a coarser ring drops the relief octaves it cannot resolve, so
@@ -88,6 +89,7 @@ pub const STREAM_KEEP: u32 = 2;
 pub const STREAM_KIND: u32 = 3;
 pub const STREAM_HEIGHT: u32 = 4;
 pub const STREAM_YAW: u32 = 5;
+const STREAM_BULRUSH: u32 = 6;
 /// Which field (inner or apron) the categories come from, by the blend weight...
 pub use crate::spatial::{STREAM_FIELD, STREAM_TAP};
 use crate::spatial::{blended_byte, pick_texel};
@@ -313,7 +315,7 @@ pub(crate) fn decide_cell(
         let settled = |(x, z): (f64, f64)| {
             field
                 .settlements
-                .is_some_and(|s| s.reserved(x, z) || s.urban(x, z))
+                .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
         };
         if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
             return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
@@ -326,7 +328,10 @@ pub(crate) fn decide_cell(
     let Some((x, z)) = field.basis.dir_to_local(cell.dir) else {
         return d;
     };
-    if field.settlements.is_some_and(|s| s.reserved(x, z)) {
+    if field
+        .settlements
+        .is_some_and(|s| s.reserved(x, z) || s.cultivated(x, z))
+    {
         return d;
     }
     // Trees keep off every site's clearing, and far enough beyond it that their crowns stay
@@ -417,14 +422,32 @@ pub(crate) fn decide_cell(
     // The beach the swash washes over: no tree, shrub or grass stands in its water at the top of
     // each wave (bug shots of 2026-12-03, a forest on a Lake Erie shore). The shore's own
     // plants, which grow only by the water, may.
+    // A river's signed ribbon gives the bank distance directly. At a lake, use
+    // the height above its surface and exclude the sea (level zero).
+    let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
+    let bulrush = class == SizeClass::Ground
+        && era == VegetationEra::Modern
+        && slope < 0.15
+        && water.thickness_m >= -0.35
+        && seed_unit(seed, STREAM_BULRUSH) < 0.65
+        && if standing {
+            water.level_m > 0.0 && near_drawn_water(grid, x, z)
+        } else {
+            water.ribbon_m >= -5.0 && water.thickness_m > DRAWN_WATER_M
+        };
     let shore_plant = matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk);
     // Standing water only: beside a river the blend of its texels' levels is no shore's.
-    let standing = water.ribbon_m >= RIBBON_NONE_M as f32;
-    if !shore_plant && standing && swash_crest_m(grid, x, z) > 0.0 {
+    if !shore_plant && !bulrush && standing && swash_crest_m(grid, x, z) > 0.0 {
         d.in_swash = true;
         return d;
     }
-    let [lo, hi] = variant_height_m(entry, plant_variant(seed));
+    let (kind, [lo, hi]) = if bulrush {
+        d.near_water = Some(true);
+        (PlantKind::Bulrush, [1.2, 2.2])
+    } else {
+        (entry.kind, variant_height_m(entry, plant_variant(seed)))
+    };
+    d.kind = Some(kind);
     let height_m = lo + (hi - lo) * seed_unit(seed, STREAM_HEIGHT) as f32;
     if class == SizeClass::Tree {
         let clearance_m = 2.0 + 0.5 * height_m;
@@ -436,7 +459,7 @@ pub(crate) fn decide_cell(
             return d;
         }
     }
-    if matches!(entry.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk) {
+    if shore_plant {
         let near = near_drawn_water(grid, x, z);
         d.near_water = Some(near);
         if !near {
@@ -447,7 +470,7 @@ pub(crate) fn decide_cell(
     let yaw = (std::f64::consts::TAU * seed_unit(seed, STREAM_YAW)) as f32;
     let ground = drawn_ground_m(grid, &field.settings, x, z, 0);
     d.plant = Some(Plant {
-        kind: entry.kind,
+        kind,
         local_m: DVec3::new(x, f64::from(ground) - f64::from(PLANT_EMBED * height_m), z),
         height_m,
         yaw,
@@ -456,6 +479,20 @@ pub(crate) fn decide_cell(
         era,
     });
     d
+}
+
+fn land_share(grid: &RegionGrid, x: f64, z: f64, channel: usize) -> f32 {
+    blended_byte(grid, x, z, |f, i| match f.landuse()[i][channel] {
+        LANDUSE_UNKNOWN => 0,
+        b => b,
+    }) * (255.0 / SHARE_SCALE)
+}
+
+/// The crop part of the painted fields, excluding pasture and the sea margin.
+/// Callers placing small ground details check slope and water at the plant.
+pub fn cropland(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let crop = land_share(grid, x, z, LANDUSE_CROPLAND);
+    parcels::farmed([x as f32, z as f32], crop, 0.) && field_sea_margin(grid, x, z, crop) >= 0.5
 }
 
 /// What land use leaves of a class (M5 Task 9): ground plants and boulders keep their density
@@ -475,13 +512,7 @@ pub(crate) fn clearing_factor(
 ) -> f64 {
     match class {
         SizeClass::Tree | SizeClass::Shrub => {
-            let share = |c: usize| {
-                let known = |f: &Field, i: usize| match f.landuse()[i][c] {
-                    LANDUSE_UNKNOWN => 0,
-                    b => b,
-                };
-                blended_byte(grid, x, z, known) * (255.0 / SHARE_SCALE)
-            };
+            let share = |c| land_share(grid, x, z, c);
             let (crop, pasture) = (share(LANDUSE_CROPLAND), share(LANDUSE_PASTURE));
             let clearing = share(LANDUSE_CLEARING).clamp(0.0, 1.0);
             // At the sea's edge the paint lays no field and gives the canopy back
@@ -561,6 +592,50 @@ pub fn near_drawn_water(grid: &RegionGrid, x: f64, z: f64) -> bool {
 }
 
 pub mod boulders;
+
+/// Broad biome, moisture and ground checks for desert wildlife. The renderer
+/// further restricts this to the sand-sea pattern painted by terrain.wesl.
+pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    use crate::worldgen::biome::sand_sea_weight;
+    if blended_byte(grid, x, z, |f, i| {
+        if BiomeClass::from_u8(f.surface()[i][0]).is_some_and(|b| sand_sea_weight(b) > 0.) {
+            255
+        } else {
+            0
+        }
+    }) < 0.8
+    {
+        return false;
+    }
+    let w = blended_water(grid, x, z);
+    blended_height_m(grid, x, z) > 2.
+        && (w.ribbon_m < 0. || w.thickness_m < 0.)
+        && blended_byte(grid, x, z, |f, i| f.ecology()[i][ECOLOGY_RIPARIAN]) < 0.12
+        && blended_byte(grid, x, z, |f, i| f.surface()[i][2]) < 0.01
+        && blended_byte(grid, x, z, |f, i| match f.landuse()[i][LANDUSE_CLEARING] {
+            LANDUSE_UNKNOWN => 0,
+            value => value,
+        }) < 0.2
+}
+
+/// Low coastal ground with a shallow water table and little relief.
+/// The shore flag distinguishes coastal wetlands from freshwater marshes.
+pub fn tidal_margin(grid: &RegionGrid, x: f64, z: f64) -> bool {
+    let h = blended_height_m(grid, x, z);
+    if !(-0.5..=0.3).contains(&h)
+        || blended_byte(grid, x, z, |f, i| f.surface()[i][3] & SURFACE_SHORE) < 0.1
+        || blended_byte(grid, x, z, |f, i| f.surface()[i][2]) > 0.01
+    {
+        return false;
+    }
+    let water = blended_water(grid, x, z);
+    if water.level_m.abs() > 0.25 || water.flow[0].hypot(water.flow[1]) > 0.8 {
+        return false;
+    }
+    let dx = blended_height_m(grid, x + 5., z) - blended_height_m(grid, x - 5., z);
+    let dz = blended_height_m(grid, x, z + 5.) - blended_height_m(grid, x, z - 5.);
+    dx.hypot(dz) < 0.32
+}
 
 /// Low, gently sloping sea sand for close-up beach scatter. Require a majority
 /// coastal footprint so the scatter stays inside the terrain paint's shore band.

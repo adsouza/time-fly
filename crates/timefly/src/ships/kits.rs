@@ -64,6 +64,10 @@ pub enum Rig {
         foot_m: f32,
         battens: u32,
     },
+    /// A Bermuda mainsail and fractional jib, scaled together by mast height.
+    Sloop {
+        height_m: f32,
+    },
     /// A triangular sail under a long slanting yard.
     Lateen {
         yard_m: f32,
@@ -376,9 +380,61 @@ fn freighter(tanker: bool) -> VesselKit {
     k
 }
 
+/// The cruising yacht carries a glazed cabin under the boom. The dinghy has
+/// an open cockpit and high-visibility cloth.
+fn sloop(yacht: bool) -> VesselKit {
+    let height_m = if yacht { 16.5 } else { 5.5 };
+    let white = paint(0.96, 0.97, 0.99, 0.75);
+    let hull = if yacht {
+        paint(0.06, 0.16, 0.31, 0.4)
+    } else {
+        paint(0.04, 0.48, 0.84, 0.5)
+    };
+    let mut k = bare(
+        HullForm {
+            deck_m: if yacht { 1.1 } else { 0.38 },
+            deck_drop_m: if yacht { 0.0 } else { 0.18 },
+            prow_rise_m: height_m * 0.022,
+            stern_rise_m: 0.0,
+            fineness: 2.5,
+            ..BASE_FORM
+        },
+        hull,
+    );
+    k.colours.extend([white, paint(0.13, 0.22, 0.28, 0.35)]);
+    k.spar_colour = 2;
+    k.sail_colour = if yacht {
+        1
+    } else {
+        k.colours.push(paint(1.0, 0.36, 0.04, 0.85));
+        3
+    };
+    k.masts.push(Mast {
+        at: 0.16,
+        height_m,
+        radius_m: height_m * 0.006,
+        rig: Rig::Sloop { height_m },
+    });
+    if yacht {
+        for (base_m, height_m, colour) in [(0., 0.42, 1), (0.42, 0.23, 2), (0.65, 0.1, 1)] {
+            k.cabins.push(Cabin {
+                at: -0.1,
+                length_share: 0.42,
+                beam_share: 0.65,
+                height_m,
+                base_m,
+                colour,
+            });
+        }
+    }
+    k
+}
+
 /// The kit of vessel type `type_id`, if it has one yet.
 pub fn kit(type_id: &str) -> Option<VesselKit> {
     Some(match type_id {
+        "sailing-dinghy" => sloop(false),
+        "sailing-yacht" => sloop(true),
         "mail-liner" => passenger(&[-0.16, 0.16], 2, 2.3, false),
         "express-liner" => passenger(&[-0.36, -0.12, 0.12, 0.36], 3, 3.7, false),
         "deco-liner" => passenger(&[-0.32, 0., 0.32], 5, 5.5, false),

@@ -86,7 +86,7 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        14 * 2 + 5,
+        18 * 2 + 6,
         "trees and shrubs at two LODs, ground at one"
     );
     out
@@ -302,11 +302,11 @@ fn kinds_are_built_from_their_parts() {
             continue;
         }
         let want: &[PlantPart] = match kind {
-            BroadleafTree | ConiferTree | Ginkgo | GiantClubmoss | GiantHorsetail | Shrub => {
-                &[Bark, Leaf]
-            }
+            Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Ginkgo
+            | GiantClubmoss | GiantHorsetail | Shrub => &[Bark, Leaf],
             Palm | TreeFern | Cycad | SeedFern => &[Bark, Frond],
             Fern => &[Frond],
+            Bulrush => &[Grass, Bark],
             GrassTuft | EarlyStalk => &[Grass],
             PlantKind::Moss => &[PlantPart::Moss],
             Cactus | Succulent => &[Leaf],
@@ -315,7 +315,17 @@ fn kinds_are_built_from_their_parts() {
             Boulder => unreachable!(),
         };
         // Leaf cards (the painted clumps) on the broadleaf crowns.
-        let cards = matches!(kind, BroadleafTree | Ginkgo | Shrub | GiantClubmoss);
+        let cards = matches!(
+            kind,
+            Acacia
+                | Baobab
+                | Eucalyptus
+                | VineTree
+                | BroadleafTree
+                | Ginkgo
+                | Shrub
+                | GiantClubmoss
+        );
         let variants = plant_meshes(kind, PlantLod::Full);
         assert_eq!(variants.len(), PLANT_VARIANTS, "{kind:?}");
         for (i, v) in variants.iter().enumerate() {

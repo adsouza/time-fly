@@ -54,6 +54,8 @@ struct Segment {
 /// Settlements in a region: footprints and paths, region-local, bucketed.
 #[derive(Clone, Debug, Default)]
 pub struct SettlementField {
+    farms: Vec<super::FieldPatch>,
+    farm_buckets: HashMap<(i64, i64), Vec<usize>>,
     buildings: Vec<Building>,
     segments: Vec<Segment>,
     /// Bucket → indices: buildings as `2k`, segments as `2k + 1`.
@@ -140,6 +142,33 @@ impl SettlementField {
                     ..bounds
                 });
             }
+            for p in &layout.fields {
+                if p.lane_m == 0. {
+                    continue;
+                }
+                let Some((x, z)) = to_region(p.area.centre) else {
+                    continue;
+                };
+                let r = p.area.half[0].hypot(p.area.half[1]);
+                let (i0, j0) = bucket(x - r, z - r);
+                let (i1, j1) = bucket(x + r, z + r);
+                for j in j0..=j1 {
+                    for i in i0..=i1 {
+                        f.farm_buckets
+                            .entry((i, j))
+                            .or_default()
+                            .push(f.farms.len());
+                    }
+                }
+                f.farms.push(super::FieldPatch {
+                    area: OrientedRect {
+                        centre: [x, z],
+                        yaw: p.area.yaw + turn,
+                        ..p.area
+                    },
+                    ..*p
+                });
+            }
             for b in &layout.buildings {
                 if let Some(b) = carry.building(basis, b) {
                     f.add_building(b);
@@ -161,6 +190,16 @@ impl SettlementField {
             }
         }
         f
+    }
+
+    pub fn farms(&self) -> &[super::FieldPatch] {
+        &self.farms
+    }
+
+    pub fn cultivated(&self, x: f64, z: f64) -> bool {
+        self.farm_buckets
+            .get(&bucket(x, z))
+            .is_some_and(|ids| ids.iter().any(|&i| self.farms[i].area.contains(x, z, 0.)))
     }
 
     fn cover(&mut self, lo: [f64; 2], hi: [f64; 2], id: u32) {

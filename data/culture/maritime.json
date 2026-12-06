@@ -530,6 +530,26 @@
       "look": "Aft bridge behind a row of broad hatch covers.",
       "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
       "citations": ["Material Insights, Iron ore movement. https://www.materialinsights.org/commodities/iron_ore/movement/"]
+    },
+    {
+      "id": "sailing-dinghy",
+      "name": "Recreational sailing dinghy",
+      "era": ["present", "present"],
+      "hull": { "length_m": 4.3, "beam_m": 1.7, "draft_m": 0.9 },
+      "speed_mps": 2.2,
+      "look": "A blue open hull with a bright orange mainsail and jib.",
+      "calls": ["Representative dimensions, colours and steady sailing speed. Courses and traffic are illustrative."],
+      "citations": ["RS Sailing, RS Quest mainsail and jib. https://www.rssailing.com/rs-pricing-eu/"]
+    },
+    {
+      "id": "sailing-yacht",
+      "name": "Cruising sailing yacht",
+      "era": ["present", "present"],
+      "hull": { "length_m": 12.9, "beam_m": 4.2, "draft_m": 2.1 },
+      "speed_mps": 3.4,
+      "look": "A navy hull, low white cabin with dark glazing, tall white mainsail and jib.",
+      "calls": ["Representative dimensions, colours and steady sailing speed. Courses and traffic are illustrative."],
+      "citations": ["Beneteau, Oceanis 40.1. https://www.beneteau.com/en-us/oceanis/oceanis-401"]
     }
   ],
   "vessels": [
@@ -4607,6 +4627,96 @@
       "era": ["1980 CE", "present"],
       "traffic_per_100km": 2.4,
       "citations": ["Maersk, Panama services. https://www.maersk.com/local-information/latin-america/panama"]
+    },
+    {
+      "id": "solent-dinghy",
+      "type": "sailing-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Eastern Solent", "points": [[50.783, -1.27], [50.775, -1.215]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["RYA, Lee on the Solent sailing. https://www.rya.org.uk/wheres-my-nearest/mckennas-seabreezes-water-skills/"]
+    },
+    {
+      "id": "solent-yacht",
+      "type": "sailing-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Eastern Solent", "points": [[50.776, -1.285], [50.764, -1.17]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["RYA, Lee on the Solent sailing. https://www.rya.org.uk/wheres-my-nearest/mckennas-seabreezes-water-skills/"]
+    },
+    {
+      "id": "palma-dinghy",
+      "type": "sailing-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Bay of Palma", "points": [[39.535, 2.65], [39.526, 2.705]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Palma Bay sailing. https://solaradmc.com/en/spain-activities/palma-sailing-team-regatta/"]
+    },
+    {
+      "id": "palma-yacht",
+      "type": "sailing-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Bay of Palma", "points": [[39.51, 2.59], [39.47, 2.7]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Palma Bay sailing. https://solaradmc.com/en/spain-activities/palma-sailing-team-regatta/"]
+    },
+    {
+      "id": "port-phillip-dinghy",
+      "type": "sailing-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Port Phillip, Melbourne", "points": [[-37.875, 144.92], [-37.902, 144.96]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Port Melbourne Yacht Club. https://www.pmyc.asn.au/sailing"]
+    },
+    {
+      "id": "port-phillip-yacht",
+      "type": "sailing-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Port Phillip, Melbourne", "points": [[-37.91, 144.89], [-38.015, 144.97]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Port Melbourne Yacht Club. https://www.pmyc.asn.au/sailing"]
+    },
+    {
+      "id": "annapolis-dinghy",
+      "type": "sailing-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Chesapeake Bay off Annapolis", "points": [[38.953, -76.421], [38.927, -76.432]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["SailTime Annapolis. https://sailtime.com/location/annapolis/"]
+    },
+    {
+      "id": "annapolis-yacht",
+      "type": "sailing-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Chesapeake Bay off Annapolis", "points": [[38.975, -76.395], [38.875, -76.412]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["SailTime Annapolis. https://sailtime.com/location/annapolis/"]
+    },
+    {
+      "id": "hauraki-dinghy",
+      "type": "sailing-dinghy",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Hauraki Gulf", "points": [[-36.662, 174.81], [-36.675, 174.848]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Yachting New Zealand, Weiti Boating Club. https://www.yachtingnz.org.nz/clubs/yacht-club/weiti-boating-club"]
+    },
+    {
+      "id": "hauraki-yacht",
+      "type": "sailing-yacht",
+      "culture": "Global",
+      "water": {"kind": "coast", "name": "Hauraki Gulf", "points": [[-36.67, 174.88], [-36.735, 174.935]]},
+      "era": ["present", "present"],
+      "traffic_per_100km": 12.5,
+      "citations": ["Yachting New Zealand, Weiti Boating Club. https://www.yachtingnz.org.nz/clubs/yacht-club/weiti-boating-club"]
     }
   ]
 }

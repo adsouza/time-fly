@@ -1,4 +1,4 @@
-//! The ground class's builders (one LOD each, at most 60 triangles): grass tufts, mushrooms,
+//! The ground class's builders (one LOD each, at most 60 triangles): grass tufts, bulrushes, mushrooms,
 //! moss cushions, early stalked plants and microbial mats.
 
 use std::f32::consts::TAU;
@@ -37,6 +37,53 @@ pub(super) fn grass_tuft(v: usize) -> PlantVariantMeshes {
             dir,
             width * rng.range(0.8, 1.2),
             [0.0, 0.55, 1.0],
+        );
+    }
+    b.finish()
+}
+
+/// A fan of strap leaves round one or two stems with brown cylindrical seed heads.
+pub(super) fn bulrush(v: usize) -> PlantVariantMeshes {
+    let mut rng = Rng::new(PlantKind::Bulrush, v);
+    let mut b = PlantBuilder::new(Normals::AsGiven);
+    let (stems, leaves, spread) = [(1, 6, 0.23), (2, 4, 0.32), (2, 4, 0.18)][v];
+    let turn = rng.range(0.0, TAU);
+    for i in 0..leaves {
+        let dir = heading(turn + TAU * (i as f32 + rng.range(-0.2, 0.2)) / leaves as f32);
+        let h = rng.range(0.48, 0.84);
+        let reach = dir * spread * rng.range(0.65, 1.2);
+        b.blade(
+            PlantPart::Grass,
+            [
+                dir * 0.025,
+                reach * 0.24 + Vec3::Y * h * 0.62,
+                reach + Vec3::Y * h,
+            ],
+            dir,
+            0.019,
+            [0.0, 0.26, 0.68],
+        );
+    }
+    for i in 0..stems {
+        let dir = heading(turn) * if i == 0 { 1.0 } else { -1.0 };
+        let h = if i == 0 { 1.0 } else { rng.range(0.72, 0.88) };
+        let lean = dir * rng.range(0.04, 0.13);
+        let at = |t: f32| Vec3::Y * (h * t) + lean * t;
+        let sway = |p: Vec3| p.y * 0.45;
+        b.tube(
+            PlantPart::Grass,
+            &Tube::along(vec![Vec3::ZERO, at(0.84)], vec![0.009, 0.006], 3, sway),
+            |_, _| 1.0,
+        );
+        b.tube(
+            PlantPart::Bark,
+            &Tube::along(
+                vec![at(0.79), at(0.81), at(0.98), at(1.0)],
+                vec![0.0, 0.024, 0.022, 0.0],
+                if stems == 1 { 4 } else { 3 },
+                sway,
+            ),
+            |_, _| 1.0,
         );
     }
     b.finish()

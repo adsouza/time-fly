@@ -122,6 +122,9 @@ pub struct Path {
 /// A field round a farming site.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct FieldPatch {
+    /// Zero on candidate plots. A fitted farm has a lane along its long axis.
+    pub lane_m: f64,
+    pub strip_m: f64,
     pub area: OrientedRect,
 }
 
@@ -1305,6 +1308,8 @@ pub(super) fn fields(site: &Site, inner_m: f64) -> Vec<FieldPatch> {
             let half = [40.0 + 35.0 * u(1), 30.0 + 30.0 * u(2)];
             let r = inner_m + 20.0 + half[0].max(half[1]) * std::f64::consts::SQRT_2;
             FieldPatch {
+                lane_m: 0.,
+                strip_m: 0.,
                 area: OrientedRect {
                     centre: [r * a.cos(), r * a.sin()],
                     half,

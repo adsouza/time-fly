@@ -78,6 +78,11 @@ designs!(
     Stele,
     Enclosure,
     ConicalTower,
+    Granary,
+    Barn,
+    Silo,
+    Hayrick,
+    Stockyard,
 );
 
 impl Design {

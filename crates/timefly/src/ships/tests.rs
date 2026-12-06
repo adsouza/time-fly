@@ -330,7 +330,7 @@ fn every_kit_keeps_to_its_hull() {
         };
         kitted.push(t.id.as_str());
         let (half_l, half_b) = (t.hull.length_m as f32 / 2.0, t.hull.beam_m as f32 / 2.0);
-        let mut hull = meshes::Builder::default();
+        let mut hull = crate::geometry::Builder::default();
         meshes::hull(&mut hull, &t.hull, &kit.form);
         let mut lowest = f32::MAX;
         for p in hull.positions() {
@@ -388,7 +388,7 @@ fn every_kit_keeps_to_its_hull() {
     // The Harappan prow and stern rise above its deck.
     let harappan = kits::kit("harappan-river-boat").unwrap();
     let v = &shipped_vessels()[indus()];
-    let mut hull = meshes::Builder::default();
+    let mut hull = crate::geometry::Builder::default();
     meshes::hull(&mut hull, &v.hull, &harappan.form);
     let highest = hull
         .positions()
@@ -486,6 +486,14 @@ fn vessels_sail_in_their_eras() {
         "euphrates-reed-boat",
     ] {
         assert!(sails(by_id(id), age), "{id}");
+    }
+    for id in ["solent-dinghy", "solent-yacht"] {
+        let v = by_id(id);
+        assert!(sails(v, YearsBp(0.0)));
+        assert!(!sails(v, YearsBp(100.0)));
+        let kit = kits::kit(&v.type_id).unwrap();
+        assert!(matches!(kit.masts[0].rig, kits::Rig::Sloop { .. }));
+        assert_eq!(meshes::kit_geometry(&kit, &v.hull).sails.len(), 1);
     }
     // A sea lane's.
     assert!(sails(by_id("aegean-galley"), bce_age(1340.0)));

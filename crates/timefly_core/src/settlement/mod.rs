@@ -28,6 +28,7 @@ pub mod architecture;
 pub mod city;
 pub mod coverage;
 pub mod documented;
+pub mod farms;
 pub mod field;
 pub mod layout;
 pub mod params;

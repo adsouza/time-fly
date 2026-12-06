@@ -120,7 +120,10 @@ pub fn trunk_shares(kind: PlantKind, variant: usize) -> Option<(f32, f32)> {
     use PlantKind::*;
     let v = variant.min(2);
     Some(match kind {
-        BroadleafTree => (0.04, [0.42, 0.38, 0.42][v]),
+        Acacia => (0.036, 0.39),
+        Baobab => ([0.132, 0.16, 0.122][v], 0.56),
+        Eucalyptus => (0.026, 0.63),
+        BroadleafTree | VineTree => (0.04, [0.42, 0.38, 0.42][v]),
         ConiferTree => (0.026, 0.9),
         Palm => [(0.03, 0.6), (0.034, 0.84), (0.05, 0.6)][v],
         TreeFern => (0.04, [0.72, 0.66, 0.55][v]),

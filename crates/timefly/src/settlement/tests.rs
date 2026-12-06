@@ -412,7 +412,7 @@ fn plants_wait_for_their_own_grids_settlements() {
 /// leaving the region hands it none.
 #[test]
 fn the_terrain_paints_every_sites_clearing() {
-    use crate::terrain::clearings::{TerrainClearings, cleared_at, clearing_slots};
+    use crate::terrain::clearings::{TerrainClearings, cleared_at, land_slots};
     let grid = plain();
     let mut app = app(unbounded());
     app.init_resource::<TerrainClearings>();
@@ -432,7 +432,14 @@ fn the_terrain_paints_every_sites_clearing() {
     }
     let version = clearings.version;
     assert!(version > 0);
-    let slots = clearing_slots(&clearings.rects, clearings.centre_m);
+    let slots = land_slots(&clearings.rects, &clearings.farms, clearings.centre_m);
+    assert_eq!(
+        clearings.farms.len(),
+        tiles
+            .shown()
+            .map(|(_, t)| t.field.farms().len())
+            .sum::<usize>()
+    );
     let mut seen = 0;
     for (_, t) in tiles.shown() {
         for b in t.field.buildings() {

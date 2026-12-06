@@ -21,6 +21,7 @@ pub mod data;
 pub mod diagnostics;
 pub mod flight_input;
 pub mod fly_camera;
+pub mod geometry;
 pub mod globe;
 pub mod globe_flight;
 pub mod gpu;
@@ -48,6 +49,7 @@ pub mod textures;
 pub mod time;
 pub mod ui;
 pub mod water;
+mod wildlife;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod window_memory;
 mod work;

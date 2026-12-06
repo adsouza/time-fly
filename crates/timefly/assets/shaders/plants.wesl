@@ -134,6 +134,7 @@ const PART_CAP: u32 = 3u;
 const PART_ROCK: u32 = 4u;
 const PART_FROND: u32 = 5u;
 const PART_MOSS: u32 = 6u;
+const PART_CROP: u32 = 7u;
 
 // `PaletteKind` in terrain/material.rs: a biome's three palette columns.
 const PALETTE_CANOPY: u32 = 1u;
@@ -273,6 +274,10 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
     let origin = world_from_local[3].xz - view.world_position.xz;
     out.distance = length(origin);
     out.fade = plant_fade(seed, out.distance);
+    // Keep rows intact. Their 3D visibility range handles the fade on ascent.
+    if out.part == PART_CROP {
+        out.fade = 1.0;
+    }
     if look.far.w > 0.0 {
         // Crowns share a tile mesh. Evaluate their fades at the geometry, in 3D,
         // so gaining altitude or crossing a tile boundary never reveals a whole tile.
@@ -291,7 +296,7 @@ fn vertex(in: Vertex) -> PlantVertexOutput {
 
 // Leaves, fronds and grass: masked, and faded near the camera.
 fn is_foliage(part: u32) -> bool {
-    return part == PART_LEAF || part == PART_FROND || part == PART_GRASS;
+    return part == PART_LEAF || part == PART_FROND || part == PART_GRASS || part == PART_CROP;
 }
 
 // A leaf card's painted silhouette at `uv` (the card's [0, 1]²): a soft, lobed clump, its lobes
@@ -519,6 +524,9 @@ fn fragment(in: PlantVertexOutput, @builtin(front_facing) is_front: bool) -> Pla
     let far = smoothstep(look.far.x, look.far.y, in.distance) * look.far.z;
     let near_albedo = max(turn_hue(base, hue), vec3<f32>(0.0)) * value * shade;
     var albedo = mix(near_albedo, part_colour(PART_LEAF, biome, era), far);
+    if in.part == PART_CROP {
+        albedo = vec3<f32>(in.uv, in.round) * base_shade(in.height);
+    }
     // The generated bark and leaf detail near the camera.
     var world_normal = normalize(in.world_normal);
     var roughness = -1.0;
