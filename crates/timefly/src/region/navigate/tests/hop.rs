@@ -944,8 +944,7 @@ fn hop_app(after: u32, fail: bool, x_m: f32) -> (App, std::sync::Weak<RegionGrid
     (app, weak)
 }
 
-/// The player cruising on at `cruise` once a hop's full cover has stopped the throttles: flight
-/// input sees the full cover the frame after navigation does, so one frame runs first.
+/// Change cruise after input has seen the first frame of full cover.
 fn cruise_on(app: &mut App, cruise: f32) {
     app.update();
     app.world_mut()
@@ -965,6 +964,12 @@ fn the_hop_swaps_worlds_under_the_cloud() {
     let (mut app, old) = hop_app(5, false, EDGE_M - 10_000.0);
     run_until(&mut app, 600, |a| swapped(&phase(a)));
     run_until(&mut app, 600, |a| phase(a) == NavPhase::Flying);
+    assert_eq!(
+        app.world()
+            .resource::<crate::flight_input::Throttles>()
+            .cruise(),
+        1.0
+    );
     let frames = drawn(&app);
     let swap = first(&frames, 0, swapped);
     let (before, at) = (&frames[swap - 1], &frames[swap]);
@@ -1295,7 +1300,7 @@ fn a_failed_hop_turns_the_fly_round_in_its_region() {
             }
         )
     });
-    // The full cover stopped the throttles; the player flies back in.
+    // The player flies back in.
     cruise_on(&mut app, 1.0);
     run_until(&mut app, 600, |a| phase(a) == NavPhase::Flying);
     let frames = drawn(&app);
@@ -1639,7 +1644,7 @@ fn a_failing_hop_never_lets_the_fly_out_in_clear_air() {
         if round == 2 {
             break;
         }
-        // Facing out again, at full cruise (the full cover stopped the throttles).
+        // Facing out again, at full cruise.
         app.world_mut().resource_mut::<FlyState>().yaw = -std::f32::consts::FRAC_PI_2;
         cruise_on(&mut app, 4.0);
         run_until(&mut app, 2_000, |a| !turned_back(a));
@@ -1833,9 +1838,12 @@ fn throttle_resets_are_requested_only_when_the_hold_places_the_fly() {
             turn_to(&mut i, Vec2::NEG_X * 10_000.0);
         }
         let (_, actions) = step_nav(phase, &i);
-        assert!(actions.windows(2).any(|pair| matches!(pair,
-            [NavAction::StopThrottles, NavAction::SwapToNeighbour] if ready
-        ) || matches!(pair, [NavAction::StopThrottles, NavAction::TurnBack { .. }] if failed)
+        if ready {
+            assert!(actions.contains(&NavAction::SwapToNeighbour));
+            assert!(!actions.contains(&NavAction::StopThrottles));
+            continue;
+        }
+        assert!(actions.windows(2).any(|pair| matches!(pair, [NavAction::StopThrottles, NavAction::TurnBack { .. }] if failed)
           || matches!(pair, [NavAction::StopThrottles, NavAction::PlaceInside { .. }] if inward)), "{actions:?}");
     }
     for (p, i) in [(phase, held), (NavPhase::Flying, in_alps(0.0, HOP_AGL_M))] {
@@ -1937,7 +1945,7 @@ fn angled_approaches_hop_in_the_shell() {
         run_until(&mut app, 2_000, turned_back);
         app.world_mut().resource_mut::<FakeNeighbours>().fail = false;
         app.world_mut().resource_mut::<FlyState>().yaw = yaw;
-        // The full cover stopped the throttles; the player cruises out again.
+        // The player cruises out again.
         cruise_on(&mut app, 1.0);
         run_until(&mut app, 3_000, |a| swapped(&phase(a)));
         let frames = drawn(&app);
@@ -2410,7 +2418,7 @@ fn a_moment_turned_back_in_the_hold_never_strands_the_fly_in_the_shell() {
     let east = -std::f32::consts::FRAC_PI_2;
     // Far enough out that a frame back in at full speed leaves it out.
     let out = |a: &App| a.world().resource::<FlyState>().pos_m.x > f64::from(EDGE_M + 3_000.0);
-    // The full cover stops the throttles; the player cruises on in the hold, drifting out.
+    // The player cruises on in the hold, drifting out.
     run_until(&mut app, 2_000, |a| phase(a).hop_hold_s().is_some());
     cruise_on(&mut app, 1.0);
     run_until(&mut app, 2_000, out);

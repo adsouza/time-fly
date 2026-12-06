@@ -1037,6 +1037,9 @@ fn apply_action(
                 warn!("a hop's swap with no region or no neighbour ready; ignored");
                 return;
             };
+            flies.throttles.cross_clouds();
+            flies.intent.movement.move_local.z = -flies.throttles.cruise();
+            flies.intent.movement.move_local.y = 0.0;
             let p = flies.placer.fly().pos_m;
             let (q, yaw) = carry_pose(&old.frame, &new.frame, p, flies.placer.fly().yaw);
             let ground = surface_m(&new.grid, q.x, q.z);

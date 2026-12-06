@@ -49,7 +49,7 @@ impl ThrottleLimits {
 }
 
 /// Whether the game took the controls or the world changed between two frames' flight view and
-/// navigation phase, so both throttles stop: the view changed (a swap either way, a climb-out,
+/// navigation phase, so held combos reset: the view changed (a swap either way, a climb-out,
 /// an emergence handing the controls back), a dive began, a hop reached full cloud cover (not
 /// its start, at the preload distance, which would stop the fly short of the edge), or a
 /// region's snapshot change began. A globe time change is none of these: the globe just
