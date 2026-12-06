@@ -36,42 +36,51 @@ fn scope() -> crate::storage::Scope {
         crate::storage::Scope::Local
     }
 }
-fn storage() -> Option<web_sys::Storage> {
-    scope().storage().ok()
-}
-pub fn get(key: &str) -> Option<String> {
-    scope().read(key).ok().flatten()
-}
-pub fn set(key: &str, value: &str) -> Result<(), String> {
-    scope()
-        .write(key, value)
-        .map_err(|e| format!("could not save {key}: {e}"))
-}
-
-fn remove(key: &str) {
-    if let Some(storage) = storage() {
-        let _ = storage.remove_item(key);
+fn storage_error(key: &str, source: crate::storage::StorageError) -> SessionError {
+    SessionError::Storage {
+        key: key.into(),
+        source,
     }
 }
 
-fn session_ids() -> Vec<String> {
-    get(SESSIONS_KEY)
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+pub fn get(key: &str) -> Result<Option<String>, SessionError> {
+    scope().read(key).map_err(|e| storage_error(key, e))
 }
 
-pub fn read_record(id: &str) -> Option<SessionRecord> {
-    serde_json::from_str(&get(&record_key(id))?).ok()
+pub fn set(key: &str, value: &str) -> Result<(), SessionError> {
+    scope().write(key, value).map_err(|e| storage_error(key, e))
 }
 
-pub fn save_record(record: &SessionRecord) -> Result<(), String> {
-    let json = serde_json::to_string(record).map_err(|e| e.to_string())?;
-    set(&record_key(&record.id), &json)
+fn remove(key: &str) -> Result<(), SessionError> {
+    scope()
+        .storage()
+        .and_then(|storage| {
+            storage
+                .remove_item(key)
+                .map_err(|_| crate::storage::StorageError::WriteDenied)
+        })
+        .map_err(|e| storage_error(key, e))
 }
 
-pub fn acknowledge(id: &str) -> Result<(), String> {
-    let mut record =
-        read_record(id).ok_or_else(|| format!("no readable record for session {id}"))?;
+fn save_json(key: &str, value: &impl serde::Serialize) -> Result<(), SessionError> {
+    let json = serde_json::to_string(value).map_err(|source| SessionError::Json {
+        key: key.into(),
+        source,
+    })?;
+    set(key, &json)
+}
+
+fn read_record(id: &str) -> Result<Option<SessionRecord>, SessionError> {
+    let key = record_key(id);
+    decode_session(&key, get(&key)?)
+}
+
+pub fn save_record(record: &SessionRecord) -> Result<(), SessionError> {
+    save_json(&record_key(&record.id), record)
+}
+
+pub fn acknowledge(id: &str) -> Result<(), SessionError> {
+    let mut record = read_record(id)?.ok_or_else(|| SessionError::MissingRecord(id.into()))?;
     record.acknowledged = true;
     save_record(&record)
 }
@@ -87,11 +96,28 @@ pub fn open(record: &SessionRecord, held: Option<js_sys::Array>) -> Findings {
         .filter_map(|v| v.as_string())
         .collect();
     let mut findings = Findings::default();
-    let mut ids = session_ids();
+    if let Err(e) = register(record, held.is_some(), &live, &mut findings) {
+        findings.problems.push(e.to_string());
+    }
+    if let Err(e) = save_record(record) {
+        findings.problems.push(e.to_string());
+    }
+    findings
+}
+
+// Never replace an unreadable index or prune a session with unknown crash status.
+fn register(
+    record: &SessionRecord,
+    has_locks: bool,
+    live: &std::collections::HashSet<String>,
+    findings: &mut Findings,
+) -> Result<(), SessionError> {
+    let mut ids =
+        decode_session::<Vec<String>>(SESSIONS_KEY, get(SESSIONS_KEY)?)?.unwrap_or_default();
     if let Some(previous_id) = ids.last() {
-        let previous = read_record(previous_id);
-        let has_crash_report = get(&crash_key(previous_id)).is_some();
-        let live_lock = held.as_ref().map(|_| live.contains(previous_id));
+        let previous = read_record(previous_id)?;
+        let has_crash_report = get(&crash_key(previous_id))?.is_some();
+        let live_lock = has_locks.then(|| live.contains(previous_id));
         let outcome = web_previous_outcome(previous.as_ref(), live_lock, has_crash_report);
         findings.previous = Some(PreviousSession {
             dir: PathBuf::from(previous_id),
@@ -107,6 +133,7 @@ pub fn open(record: &SessionRecord, held: Option<js_sys::Array>) -> Findings {
         .and_then(|previous| previous.record.as_ref())
         .map(|record| &record.id);
     ids.push(record.id.clone());
+    let mut expired = Vec::new();
     while ids.len() > KEEP_WEB_SESSIONS {
         let Some(index) = ids
             .iter()
@@ -114,20 +141,19 @@ pub fn open(record: &SessionRecord, held: Option<js_sys::Array>) -> Findings {
         else {
             break;
         };
-        let old = ids.remove(index);
+        expired.push(ids.remove(index));
+    }
+    // Commit the new index before removing any records it used to reference.
+    save_json(SESSIONS_KEY, &ids)?;
+    for old in expired {
         for key in [record_key(&old), log_key(&old), crash_key(&old)] {
-            remove(&key);
+            if let Err(e) = remove(&key) {
+                findings.problems.push(e.to_string());
+            }
         }
         findings.pruned.push(old);
     }
-    let saved = serde_json::to_string(&ids)
-        .map_err(|e| e.to_string())
-        .and_then(|json| set(SESSIONS_KEY, &json))
-        .and_then(|()| save_record(record));
-    if let Err(e) = saved {
-        findings.problems.push(e);
-    }
-    findings
+    Ok(())
 }
 
 /// The newest `max` bytes of `text`, cut at a line start when possible.
@@ -145,7 +171,7 @@ pub fn newest_bytes(text: &str, max: usize) -> &str {
 
 /// Saves the flight recorder (newest 1 MiB, redacted) for this session. Skips quietly when a
 /// lock is busy (the next save catches up); returns storage errors.
-pub fn save_log(shared: &Shared) -> Result<(), String> {
+pub fn save_log(shared: &Shared) -> Result<(), SessionError> {
     let Ok(recorder) = shared.recorder.try_lock() else {
         return Ok(());
     };
@@ -199,7 +225,7 @@ pub(crate) fn report_render_error(
         record.status = finish_status(record.status, &AppExit::error());
     });
     if let Err(e) = save_log(shared) {
-        shared.problem(e);
+        shared.problem(e.to_string());
     }
     let notice = {
         let record = crate::diagnostics::lock(&shared.record);
@@ -249,7 +275,7 @@ pub fn save_log_periodically(
     if timer.tick(time.delta()).just_finished()
         && let Err(e) = save_log(&handle.0)
     {
-        handle.0.problem(e);
+        handle.0.problem(e.to_string());
     }
 }
 
@@ -264,7 +290,7 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
             let hiding = event.type_() == "pagehide";
             if hiding {
                 if let Err(e) = save_log(&shared) {
-                    shared.problem(e);
+                    shared.problem(e.to_string());
                 }
             } else if !event.persisted() {
                 return;
@@ -278,17 +304,20 @@ pub fn install_page_lifecycle(shared: Arc<Shared>) {
             }
             let id = record.id.clone();
             drop(record);
-            if let Some(mut stored) = read_record(&id) {
-                let (from, to) = if hiding {
-                    (SessionStatus::Running, SessionStatus::Clean)
-                } else {
-                    (SessionStatus::Clean, SessionStatus::Running)
-                };
-                if stored.status == from {
-                    stored.status = to;
-                    if let Err(e) = save_record(&stored) {
-                        shared.problem(e);
-                    }
+            let mut stored = match read_record(&id) {
+                Ok(Some(stored)) => stored,
+                Ok(None) => return,
+                Err(e) => return shared.problem(e.to_string()),
+            };
+            let (from, to) = if hiding {
+                (SessionStatus::Running, SessionStatus::Clean)
+            } else {
+                (SessionStatus::Clean, SessionStatus::Running)
+            };
+            if stored.status == from {
+                stored.status = to;
+                if let Err(e) = save_record(&stored) {
+                    shared.problem(e.to_string());
                 }
             }
         },

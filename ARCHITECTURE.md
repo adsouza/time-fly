@@ -119,8 +119,11 @@ These come from the design spec (§19 and §20) and are followed throughout:
   how to recover or display them.
 
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
-checks core dependencies, direct module references and Bevy resource writers. Aliases,
-macros and writes through an exclusive world still need review.
+checks core dependencies, grouped imports, simple aliases and Bevy resource writers.
+It checks explicit mutable access, removal and constructor-based insertion. Resource
+types inferred from variables, cross-file re-exports and macros still need review.
+The time module owns both initial age selection and changes during play. Only the
+latter emit `TimeChanged`.
 
 ## Region outcomes and replay
 
@@ -154,7 +157,7 @@ cargo run --locked -p timefly_flow --example replay < crates/timefly_flow/exampl
 ## Generation contracts and performance
 
 The dependency table in `tools/dev/check-architecture.py` lists the allowed contexts for
-each core feature. Geodynamics owns plates, hydrology owns the continental water pass,
+each core feature. Culture owns captions and reads dated volcanic events. Geodynamics owns plates, hydrology owns the continental water pass,
 land use owns historical interpolation, and vegetation owns placement. Settlement and
 maritime own sites and water traffic respectively. Flight consumes geographic and frame
 types. The checker rejects cycles among feature rules. Shared world generation APIs are

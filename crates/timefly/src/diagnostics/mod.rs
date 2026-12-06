@@ -166,17 +166,20 @@ impl Shared {
 
     /// [`Shared::update_record`] for the panic hook: gives up rather than deadlock if the record
     /// lock is held (possibly by the panicking thread). Returns whether it saved.
-    pub fn try_update_record(&self, change: impl FnOnce(&mut SessionRecord)) -> Result<(), String> {
-        let mut record = try_lock_for(&self.record, HOOK_LOCK_WAIT)
-            .ok_or_else(|| "the session record was locked".to_string())?;
+    pub fn try_update_record(
+        &self,
+        change: impl FnOnce(&mut SessionRecord),
+    ) -> Result<(), session::SessionError> {
+        let mut record =
+            try_lock_for(&self.record, HOOK_LOCK_WAIT).ok_or(session::SessionError::Locked)?;
         change(&mut record);
         self.save_record(&record)
     }
 
-    fn save_record(&self, record: &SessionRecord) -> Result<(), String> {
+    fn save_record(&self, record: &SessionRecord) -> Result<(), session::SessionError> {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(dir) = self.session_dir() {
-            session::store::write_record(dir, record).map_err(|e| e.to_string())?;
+            session::store::write_record(dir, record)?;
         }
         #[cfg(target_arch = "wasm32")]
         session::web::save_record(record)?;
@@ -278,7 +281,7 @@ impl Session {
         #[cfg(target_arch = "wasm32")]
         {
             if let Err(e) = session::web::save_log(&self.shared) {
-                self.shared.problem(e);
+                self.shared.problem(e.to_string());
             }
             std::mem::forget(self);
         }

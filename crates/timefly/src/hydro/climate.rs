@@ -51,11 +51,25 @@ struct TableFile {
     biome_climate: std::collections::HashMap<String, (f32, f32)>,
 }
 
+#[derive(Debug, thiserror::Error)]
+pub enum ClimateTableError {
+    #[error("invalid climate table: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("no biome_climate row for {0}")]
+    MissingBiome(String),
+    #[error("{0} is not an ascending breakpoint list")]
+    Breakpoints(&'static str),
+    #[error("floodplain_width_channels must be finite and nonnegative")]
+    FloodplainWidth,
+    #[error("{0} must be finite and positive")]
+    Exponent(&'static str),
+}
+
 /// Parses a climate table: breakpoint lists of `[°C, mm/yr]`, the Turc-Pike exponent, the ice
 /// melt runoff and `biome_climate` rows of `[precipitation mm/yr, temperature °C]` keyed by the
 /// [`BIOME_ORDER`] names.
-pub fn parse_climate_table(json: &str) -> Result<ClimateTable, String> {
-    let file: TableFile = serde_json::from_str(json).map_err(|e| e.to_string())?;
+pub fn parse_climate_table(json: &str) -> Result<ClimateTable, ClimateTableError> {
+    let file: TableFile = serde_json::from_str(json)?;
     let mut biome_climate = [Climate {
         precip_mm: 0.0,
         temp_c: 0.0,
@@ -65,7 +79,7 @@ pub fn parse_climate_table(json: &str) -> Result<ClimateTable, String> {
         let &(precip_mm, temp_c) = file
             .biome_climate
             .get(&name)
-            .ok_or(format!("no biome_climate row for {name}"))?;
+            .ok_or(ClimateTableError::MissingBiome(name))?;
         biome_climate[k] = Climate { precip_mm, temp_c };
     }
     for (key, points) in [
@@ -73,15 +87,18 @@ pub fn parse_climate_table(json: &str) -> Result<ClimateTable, String> {
         ("lake_evaporation_mm", &file.lake_evaporation_mm),
     ] {
         if points.is_empty() || points.windows(2).any(|w| w[0].0 >= w[1].0) {
-            return Err(format!("{key} is not an ascending breakpoint list"));
+            return Err(ClimateTableError::Breakpoints(key));
         }
     }
     if !file.floodplain_width_channels.is_finite() || file.floodplain_width_channels < 0.0 {
-        return Err("floodplain_width_channels must be finite and nonnegative".into());
+        return Err(ClimateTableError::FloodplainWidth);
+    }
+    if !(file.turc_pike_n.is_finite() && file.turc_pike_n > 0.0) {
+        return Err(ClimateTableError::Exponent("turc_pike_n"));
     }
     let tropical_n = file.tropical_turc_pike_n.unwrap_or(file.turc_pike_n);
     if !(tropical_n.is_finite() && tropical_n > 0.0) {
-        return Err("tropical_turc_pike_n must be finite and positive".into());
+        return Err(ClimateTableError::Exponent("tropical_turc_pike_n"));
     }
     Ok(ClimateTable {
         pet_mm: file.pet_mm,
@@ -617,18 +634,32 @@ mod tests {
 
     #[test]
     fn bad_climate_tables_are_errors() {
-        assert!(parse_climate_table("{").is_err());
-        let no_alpine = CLIMATE_TABLE_JSON.replace("\"Alpine\"", "\"Alpinee\"");
+        use ClimateTableError::*;
+        assert!(matches!(parse_climate_table("{"), Err(Json(_))));
+        let mut table: serde_json::Value = serde_json::from_str(CLIMATE_TABLE_JSON).unwrap();
+        let invalid = |key: &str, value| {
+            let mut input = table.clone();
+            input[key] = value;
+            parse_climate_table(&input.to_string()).unwrap_err()
+        };
+        for key in ["pet_mm", "lake_evaporation_mm"] {
+            assert!(
+                matches!(invalid(key, serde_json::json!([[0, 1], [0, 2]])), Breakpoints(k) if k == key)
+            );
+        }
+        for key in ["turc_pike_n", "tropical_turc_pike_n"] {
+            assert!(matches!(invalid(key, 0.into()), Exponent(k) if k == key));
+        }
+        assert!(matches!(
+            invalid("floodplain_width_channels", (-1).into()),
+            FloodplainWidth
+        ));
+        table["biome_climate"]
+            .as_object_mut()
+            .unwrap()
+            .remove("Alpine");
         assert!(
-            parse_climate_table(&no_alpine)
-                .unwrap_err()
-                .contains("Alpine")
-        );
-        let unsorted = CLIMATE_TABLE_JSON.replace("[-10, 120]", "[-30, 120]");
-        assert!(
-            parse_climate_table(&unsorted)
-                .unwrap_err()
-                .contains("pet_mm")
+            matches!(parse_climate_table(&table.to_string()), Err(MissingBiome(name)) if name == "Alpine")
         );
     }
 

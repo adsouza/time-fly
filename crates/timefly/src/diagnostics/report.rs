@@ -263,11 +263,10 @@ fn record_panic(shared: &Shared, info: &PanicHookInfo<'_>) {
         use super::session::web;
         // Keep the first report.
         let key = web::crash_key(&id);
-        let saved = if web::get(&key).is_none() {
-            web::set(&key, &report)
-        } else {
-            Ok(())
-        };
+        let saved = web::get(&key).and_then(|existing| match existing {
+            None => web::set(&key, &report),
+            Some(_) => Ok(()),
+        });
         if let Err(e) = saved.and_then(|()| web::save_log(shared)) {
             shared.eprint(&format!(
                 "Time Fly crashed, and the report could not be saved: {e}"

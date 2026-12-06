@@ -26,6 +26,11 @@ impl GlobeTime {
     }
 }
 
+/// Set the first frame's age before systems run. Runtime changes go through GlobeTimeWriter.
+pub(crate) fn set_starting_age(app: &mut App, age: YearsBp) {
+    app.insert_resource(GlobeTime::at(age));
+}
+
 /// Applies a time change synchronously, together with its domain event.
 #[derive(SystemParam)]
 pub struct GlobeTimeWriter<'w> {

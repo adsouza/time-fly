@@ -106,8 +106,7 @@ impl PendingNotice {
     /// which works before the log subscriber exists (the system dialog runs then).
     pub(crate) fn acknowledge(&self, shared: &Shared) {
         #[cfg(not(target_arch = "wasm32"))]
-        let result =
-            super::session::store::acknowledge(&self.previous_dir).map_err(|e| e.to_string());
+        let result = super::session::store::acknowledge(&self.previous_dir);
         #[cfg(target_arch = "wasm32")]
         let result = super::session::web::acknowledge(&self.session_id);
         if let Err(e) = result {
@@ -427,14 +426,14 @@ mod web {
     }
 
     /// The previous session's log (and crash report), for **Download log**.
-    fn log_text(id: &str) -> String {
+    fn log_text(id: &str) -> Result<String, super::super::session::SessionError> {
         let mut text = String::new();
-        if let Some(report) = get(&crash_key(id)) {
+        if let Some(report) = get(&crash_key(id))? {
             text.push_str(&report);
             text.push_str("\n\n--- session log ---\n");
         }
-        text.push_str(&get(&log_key(id)).unwrap_or_else(|| "(no log saved)".to_string()));
-        text
+        text.push_str(&get(&log_key(id))?.unwrap_or_else(|| "(no log saved)".to_string()));
+        Ok(text)
     }
 
     fn download(document: &Document, filename: &str, text: &str) -> Option<()> {
@@ -514,7 +513,11 @@ mod web {
         let download_log = button(&document, "Download log", move || {
             p.acknowledge(&sh);
             let name = format!("timefly-{}.log", p.session_id);
-            if download(&doc, &name, &log_text(&p.session_id)).is_none() {
+            let text = match log_text(&p.session_id) {
+                Ok(text) => text,
+                Err(e) => return sh.problem(e.to_string()),
+            };
+            if download(&doc, &name, &text).is_none() {
                 sh.problem("could not download the log".to_string());
             }
         })?;
