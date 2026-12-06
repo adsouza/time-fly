@@ -8,6 +8,8 @@ use crate::worldgen::generate::RegionGrid;
 use bevy_math::DVec2;
 use std::f64::consts::TAU;
 
+mod crocodilians;
+
 const CELL: f64 = 560.;
 const SALT: u32 = 0x0cea_71fe;
 pub const RANGE: f64 = 1400.;
@@ -16,6 +18,8 @@ const CLEARANCE: f64 = 48.;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Animal {
+    Alligator,
+    Crocodile,
     Shark,
     Whale,
     Dolphin,
@@ -240,6 +244,7 @@ fn scan(
             }
         }
     }
+    crocodilians::scan(grid, camera, tile, &ocean, &mut encounters);
     encounters.sort_by(|a, b| {
         a.centre
             .distance_squared(camera)
@@ -250,10 +255,25 @@ fn scan(
 }
 
 impl Encounter {
+    pub fn placed_pose(self, grid: &RegionGrid, elapsed: f64) -> Pose {
+        let mut p = self.pose(elapsed);
+        match self.animal {
+            Animal::Alligator | Animal::Crocodile => crocodilians::place(grid, &mut p),
+            Animal::Boto | Animal::SouthAsianDolphin => {
+                p.surface = blended_water(grid, p.position.x, p.position.y)
+                    .level_m
+                    .into()
+            }
+            _ => {}
+        }
+        p
+    }
+
     /// A level swim around a broad circle, with the same horizontal velocity
     /// through takeoff and re-entry. Pitch follows the tangent of the leap.
     pub fn pose(self, elapsed: f64) -> Pose {
         let (speed, period) = match self.animal {
+            Animal::Alligator | Animal::Crocodile => (0., 6.),
             Animal::Shark => (1.6, 17.),
             Animal::Whale => (2.3, 24.),
             Animal::Boto | Animal::SouthAsianDolphin => (2.5, 9.),
@@ -274,6 +294,10 @@ impl Encounter {
             foam: 0.,
         };
         match self.animal {
+            Animal::Alligator | Animal::Crocodile => {
+                pose.position = self.centre;
+                pose.height = -0.065 + 0.009 * (TAU * t / period).sin();
+            }
             Animal::Shark => {
                 pose.height = 0.08 - 1.05 * (0.5 + 0.5 * (TAU * t / period).cos()).powi(3);
                 pose.foam = ((pose.height + 0.38) * 2.).clamp(0., 1.);
@@ -378,6 +402,64 @@ mod tests {
         grid.inner.elevation_m_mut().fill(30.);
         grid.inner.river_mut().fill(encode_river(1., 0., 0., 0.));
         assert!(river(&grid).is_empty());
+    }
+
+    fn wetland(lat: f64, lon: f64) -> RegionGrid {
+        use crate::worldgen::generate::Field;
+        let mut grid = test_grid(lat, lon);
+        // Alternating shallow pools and flat banks, 60 metres across.
+        let heights = (0..401 * 401)
+            .map(|i| if i % 401 % 12 < 6 { 9.4 } else { 10.2 })
+            .collect();
+        grid.inner = Field::dry(401, 4000., heights, vec![[0; 4]; 401 * 401]);
+        grid.spec.inner_res = 401;
+        grid.inner.water_level_m_mut().fill(10.);
+        grid.apron = grid.inner.clone();
+        grid
+    }
+
+    #[test]
+    fn wildlife_crocodiles_require_a_shore_and_regional_salinity() {
+        let mut coast = wetland(25.4, -80.5);
+        let coastal = scan(&coast, DVec2::ZERO, |_| true);
+        assert!(!coastal.is_empty());
+        assert!(coastal.iter().all(|e| e.animal == Animal::Crocodile));
+        let inland = wetland(-15., 25.);
+        let fresh = scan(&inland, DVec2::ZERO, |_| false);
+        assert!(!fresh.is_empty());
+        assert!(fresh.iter().all(|e| e.animal == Animal::Crocodile));
+        assert!(scan(&inland, DVec2::ZERO, |_| true).is_empty());
+        coast.inner.elevation_m_mut().fill(9.4);
+        coast.apron = coast.inner.clone();
+        assert!(scan(&coast, DVec2::ZERO, |_| true).is_empty());
+    }
+
+    #[test]
+    fn wildlife_yangtze_alligators_use_both_sides_of_freshwater_banks() {
+        let mut grid = wetland(30., 114.);
+        grid.spec.snapshot.0 = 129_000.;
+        let seen = scan(&grid, DVec2::ZERO, |_| false);
+        let mut wet = false;
+        let mut dry = false;
+        for e in &seen {
+            assert_eq!(e.animal, Animal::Alligator);
+            let p = e.placed_pose(&grid, 0.);
+            let later = e.placed_pose(&grid, 2.);
+            assert_eq!(p.position, later.position);
+            assert_eq!(p.heading, later.heading);
+            assert!(p.spray.is_none() && p.foam == 0.);
+            if p.surface == 10. {
+                wet = true;
+                assert!(p.height < 0. && p.height != later.height);
+            } else {
+                dry = true;
+                assert!(p.height > 0. && p.height == later.height);
+            }
+        }
+        assert!(wet && dry);
+        assert!(scan(&grid, DVec2::ZERO, |_| true).is_empty());
+        grid.inner.surface_mut().fill([0, 0, 255, 0]);
+        assert!(scan(&grid, DVec2::ZERO, |_| false).is_empty());
     }
 
     fn test_grid(lat: f64, lon: f64) -> RegionGrid {
