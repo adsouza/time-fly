@@ -1,0 +1,85 @@
+//! Shared architectural finishes. Reuse the kit texture arrays and shade the far
+//! block with the same linear mean as the corresponding full-detail roof.
+use super::kits::KitFamily;
+use super::textures::Surface;
+use timefly_core::settlement::architecture::Design;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Finish {
+    Cedar,
+    Vermilion,
+    WhiteTile,
+    Celadon,
+    Gold,
+    Marble,
+    Sandstone,
+    Earth,
+    Granite,
+    Timber,
+    Lime,
+    Brick,
+}
+
+impl Finish {
+    pub const ALL: [Self; 12] = [
+        Self::Cedar,
+        Self::Vermilion,
+        Self::WhiteTile,
+        Self::Celadon,
+        Self::Gold,
+        Self::Marble,
+        Self::Sandstone,
+        Self::Earth,
+        Self::Granite,
+        Self::Timber,
+        Self::Lime,
+        Self::Brick,
+    ];
+
+    pub fn of(d: Design) -> Self {
+        use Design::*;
+        match d {
+            Minka | Longhouse | WoodlandHouse | Stave | Turf => Self::Timber,
+            Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,
+            Palace | Pavilion | Gatehouse => Self::Gold,
+            Torii | Shrine | Pagoda | TempleHall => Self::Vermilion,
+            PalaceGate | Meru => Self::Cedar,
+            Iwan | Ottoman => Self::Celadon,
+            Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
+            Shikhara | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
+            Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
+            Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
+            Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
+            StonePagoda | SplitGate | Borobudur | Kancha | Terrace | Theatre | Arena | Gothic
+            | Romanesque | Castle | Enclosure | ConicalTower => Self::Granite,
+        }
+    }
+
+    pub fn family(self, base: &KitFamily) -> KitFamily {
+        use Surface::*;
+        let neutral = [1.; 3];
+        let slate = [0.16, 0.46, 0.98];
+        let (wall, wt, roof, rt) = match self {
+            Self::Cedar => (Timber, neutral, RoofTile, slate),
+            Self::Vermilion => (Timber, [2.15, 0.25, 0.19], RoofTile, slate),
+            Self::WhiteTile => (Whitewash, [0.89, 0.87, 0.86], RoofTile, slate),
+            Self::Celadon => (BakedBrick, [1.4, 1.38, 1.2], Stone, [0.10, 1.06, 1.65]),
+            Self::Gold => (Timber, [1.7, 0.41, 0.29], RoofTile, [1.79, 2.54, 0.43]),
+            Self::Marble => (Stone, [2.05, 2.12, 2.19], Whitewash, neutral),
+            Self::Sandstone => (Stone, [1.54, 1.24, 0.91], Stone, [1.28, 1.04, 0.77]),
+            Self::Earth => (MudPlaster, [1., 0.69, 0.51], MudPlaster, [0.86, 0.61, 0.49]),
+            Self::Granite => (Stone, neutral, Stone, [0.63, 0.67, 0.76]),
+            Self::Timber => (Timber, [0.67, 0.68, 0.7], Thatch, neutral),
+            Self::Lime => (Whitewash, neutral, RoofTile, [1.17, 0.65, 0.54]),
+            Self::Brick => (BakedBrick, neutral, RoofTile, neutral),
+        };
+        let mut family = base.clone();
+        for material in &mut family.materials {
+            material.wall = wall;
+            material.wall_tint = wt;
+            material.roof = roof;
+            material.roof_tint = rt;
+        }
+        family
+    }
+}

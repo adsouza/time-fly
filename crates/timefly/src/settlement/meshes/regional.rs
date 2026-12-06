@@ -1,0 +1,469 @@
+//! Reusable architectural components. Each solid has its own closed shell. Slight
+//! embedment keeps seams hidden without sharing coplanar edges between shells.
+use super::{Builder, Mesh, Openings, Part, Vec3};
+use Part::{Roof, Wall};
+use timefly_core::settlement::architecture::Design;
+
+impl Builder {
+    fn block(&mut self, p: [f32; 3], size: [f32; 3], part: Part) {
+        let [x, y, z] = p;
+        let [w, h, d] = size;
+        self.cuboid(
+            Vec3::new(x - w / 2., y, z - d / 2.),
+            Vec3::new(x + w / 2., y + h, z + d / 2.),
+            part,
+            Roof,
+            false,
+        );
+    }
+    fn hall(&mut self, w: f32, h: f32, d: f32) {
+        self.openings = Openings::Windows;
+        self.block([0.; 3], [w, h, d], Wall);
+        self.openings = Openings::None;
+    }
+    // A rectangular hip, battered podium or tower. The second level can
+    // contract by different amounts on the two axes to leave a long ridge.
+    fn hip(&mut self, base: [f32; 2], top: [f32; 2], y: f32, end: f32, part: Part) {
+        let ring = |[w, d]: [f32; 2], h| {
+            [[w, d], [w, -d], [-w, -d], [-w, d]].map(|[x, z]| Vec3::new(x / 2., h, z / 2.))
+        };
+        let lo = ring(base, y);
+        let hi = ring(top, end);
+        self.skin(lo, hi, part);
+    }
+    fn skin<const N: usize>(&mut self, mut lo: [Vec3; N], hi: [Vec3; N], part: Part) {
+        for i in 0..N {
+            let j = (i + 1) % N;
+            self.polygon(&[lo[i], lo[j], hi[j], hi[i]], part, false);
+        }
+        lo.reverse();
+        self.polygon(&lo, part, false);
+        self.polygon(&hi, part, false);
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn drum(&mut self, x: f32, z: f32, y: f32, end: f32, a: f32, b: f32, part: Part) {
+        let ring = |h, r: f32| {
+            std::array::from_fn::<_, 8, _>(|i| {
+                let (s, c) = (i as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
+                Vec3::new(x + c * r, h, z - s * r)
+            })
+        };
+        self.skin(ring(y, a), ring(end, b), part);
+    }
+    fn dome(&mut self, y: f32, end: f32, r: f32) {
+        let mid = y + (end - y) * 0.55;
+        self.drum(0., 0., y, mid, r, r * 0.84, Roof);
+        self.drum(0., 0., mid - 0.012, end, r * 0.85, r * 0.14, Roof);
+    }
+    fn eaves(&mut self, w: f32, y: f32, top: f32, ridge: f32) {
+        let bend = y + (top - y) * 0.32;
+        self.hip([w, w], [w * 0.59, w * 0.48], y, bend, Roof);
+        self.hip(
+            [w * 0.61, w * 0.50],
+            [ridge, 0.045],
+            bend - 0.006,
+            top,
+            Roof,
+        );
+    }
+    fn tiers(&mut self, n: usize, shrink: f32, roof: f32) {
+        let pitch = 0.9 / n as f32;
+        for i in 0..n {
+            let y = pitch * i as f32;
+            let w = 1. - shrink * i as f32;
+            self.block([0., y, 0.], [w * 0.61, pitch * 0.67, w * 0.61], Wall);
+            self.hip(
+                [w, w],
+                [roof * w, roof * w],
+                y + pitch * 0.58,
+                y + pitch * 1.025,
+                Roof,
+            );
+        }
+        self.hip([0.11; 2], [0.025; 2], 0.88, 1., Roof);
+    }
+    fn steps(&mut self, n: usize, height: f32, shrink: f32) {
+        for i in 0..n {
+            let w = 1. - i as f32 * shrink;
+            self.block(
+                [0., i as f32 * height / n as f32, 0.],
+                [w, height / n as f32, w],
+                Wall,
+            );
+        }
+    }
+    fn spire(&mut self, x: f32, z: f32, h: f32) {
+        self.block([x, 0., z], [0.115, 0.79 * h, 0.115], Wall);
+
+        let mut crown = Self::default();
+        crown.hip([0.14; 2], [0.015; 2], 0.78 * h, h, Roof);
+        self.append(crown, x, z);
+    }
+    fn append(&mut self, other: Self, x: f32, z: f32) {
+        let offset = self.positions.len() as u32;
+        self.positions.extend(
+            other
+                .positions
+                .into_iter()
+                .map(|[a, b, c]| [a + x, b, c + z]),
+        );
+        self.normals.extend(other.normals);
+        self.uvs.extend(other.uvs);
+        self.colours.extend(other.colours);
+        self.indices
+            .extend(other.indices.into_iter().map(|i| i + offset));
+    }
+    fn wings(&mut self, w: f32, h: f32) {
+        for x in [-0.5 + w / 2., 0.5 - w / 2.] {
+            self.block([x, 0., 0.], [w, h, 1.], Wall);
+        }
+    }
+}
+
+pub(super) fn mesh(design: Design) -> Mesh {
+    use Design::*;
+    let mut b = Builder::default();
+    match design {
+        Pagoda => b.tiers(5, 0.105, 0.22),
+        Pavilion => b.tiers(4, 0.066, 0.34),
+        StonePagoda => b.tiers(3, 0.18, 0.47),
+        Meru => b.tiers(6, 0.115, 0.18),
+        CastleKeep => {
+            b.hip([1.; 2], [0.83; 2], 0., 0.29, Wall);
+            for (y, w) in [(0.28, 0.96), (0.51, 0.76), (0.74, 0.56)] {
+                b.block([0., y, 0.], [w * 0.77, 0.16, w * 0.77], Wall);
+                b.eaves(w, y + 0.13, y + 0.26, w * 0.45);
+            }
+        }
+        Minka | Hanok | ChineseHouse | Shrine | TempleHall | Palace | PalaceGate | Gatehouse => {
+            let (h, ridge) = match design {
+                Minka => (0.43, 0.52),
+                Hanok => (0.57, 0.68),
+                ChineseHouse => (0.63, 0.77),
+                Shrine => (0.48, 0.62),
+                TempleHall => (0.54, 0.48),
+                Palace => (0.68, 0.56),
+                PalaceGate => (0.62, 0.43),
+                _ => (0.55, 0.7),
+            };
+            if matches!(design, Gatehouse | PalaceGate) {
+                b.wings(0.27, h);
+            } else {
+                b.hall(0.8, h, 0.74);
+            }
+            if matches!(design, Palace | TempleHall | PalaceGate) {
+                b.eaves(1., h - 0.15, h + 0.08, 0.51);
+            }
+            b.eaves(
+                if matches!(design, Palace | TempleHall | PalaceGate) {
+                    0.84
+                } else {
+                    1.
+                },
+                h - 0.01,
+                1.,
+                ridge,
+            );
+            if design == Shrine {
+                for x in [-0.37, 0.37] {
+                    b.block([x, 0., 0.435], [0.065, 0.52, 0.065], Wall);
+                }
+            }
+        }
+        Torii => {
+            for x in [-0.31, 0.31] {
+                b.block([x, 0., 0.], [0.15, 0.91, 0.29], Wall);
+            }
+            b.block([0., 0.65, 0.], [0.89, 0.075, 0.24], Wall);
+            b.hip([0.93, 0.38], [1., 0.44], 0.86, 1., Roof);
+        }
+        SplitGate => {
+            b.wings(0.33, 0.69);
+            for x in [-0.335, 0.335] {
+                for (y, w) in [(0.65, 0.32), (0.77, 0.24), (0.87, 0.15)] {
+                    b.block([x, y, 0.], [w, 0.13, w * 2.], Wall);
+                }
+            }
+        }
+        Stupa | Bagan | Borobudur => {
+            b.steps(if design == Borobudur { 5 } else { 2 }, 0.35, 0.11);
+            let y = if design == Stupa { 0.85 } else { 0.68 };
+            b.dome(0.34, y, if design == Borobudur { 0.235 } else { 0.39 });
+            b.drum(0., 0., y - 0.03, 1., 0.13, 0.013, Roof);
+        }
+        Khmer | Shikhara | Gopuram => {
+            b.steps(2, 0.24, 0.12);
+            let width = if design == Gopuram { 0.8 } else { 0.53 };
+            b.hip([width, 0.54], [width * 0.55, 0.26], 0.22, 0.89, Wall);
+            for i in 0..4 {
+                let w = 1. - i as f32 * 0.115;
+                b.block(
+                    [0., 0.32 + i as f32 * 0.16, 0.],
+                    [(width + 0.09) * w, 0.045, 0.58 * w],
+                    Roof,
+                );
+            }
+            b.hip(
+                [width * 0.65, 0.32],
+                [if design == Gopuram { 0.39 } else { 0.09 }, 0.09],
+                0.87,
+                1.,
+                Roof,
+            );
+            if design == Khmer {
+                for x in [-0.33, 0.33] {
+                    for z in [-0.33, 0.33] {
+                        b.block([x, 0.2, z], [0.18, 0.37, 0.18], Wall);
+                    }
+                }
+            }
+        }
+        Pyramid => b.hip([1.; 2], [0.012; 2], 0., 1., Wall),
+        Obelisk | Stele => {
+            b.block([0.; 3], [0.85, 0.12, 0.85], Wall);
+            b.hip([0.32; 2], [0.22; 2], 0.11, 0.92, Wall);
+            b.hip(
+                [0.23; 2],
+                [if design == Stele { 0.17 } else { 0.01 }; 2],
+                0.91,
+                1.,
+                Roof,
+            );
+        }
+        Pylon => {
+            b.wings(0.39, 1.);
+            b.block([0., 0.52, 0.], [0.4, 0.16, 0.63], Wall);
+        }
+        Maya | Aztec => {
+            b.steps(6, 0.76, 0.124);
+            if design == Maya {
+                b.block([0., 0.74, 0.], [0.31, 0.26, 0.26], Wall);
+            } else {
+                for x in [-0.1, 0.1] {
+                    b.block([x, 0.74, 0.], [0.17, 0.26, 0.23], Wall);
+                }
+            }
+            for i in 0..5 {
+                b.block(
+                    [0., 0.09 + i as f32 * 0.127, 0.435 - i as f32 * 0.064],
+                    [0.18, 0.143, 0.126],
+                    Roof,
+                );
+            }
+        }
+        BallCourt | Kancha | Enclosure => {
+            b.wings(if design == Enclosure { 0.12 } else { 0.24 }, 1.);
+            if design != BallCourt {
+                b.block([0., 0., -0.38], [0.83, 0.92, 0.24], Wall);
+            }
+        }
+        Pueblo | Terrace | Mound => {
+            b.steps(
+                if design == Terrace { 6 } else { 3 },
+                if design == Mound { 0.7 } else { 1. },
+                if design == Terrace { 0.1 } else { 0.19 },
+            );
+            if design == Mound {
+                b.block([0., 0.69, 0.], [0.37, 0.31, 0.33], Wall);
+            }
+        }
+        GreekTemple | Basilica => {
+            b.block([0.; 3], [1., 0.1, 1.], Wall);
+            b.hall(0.55, 0.73, 0.63);
+            for x in [-0.4, -0.13, 0.13, 0.4] {
+                for z in [-0.41, 0.41] {
+                    b.block([x, 0.09, z], [0.1, 0.64, 0.1], Wall);
+                }
+            }
+            b.block([0., 0.7, 0.], [0.97, 0.09, 0.97], Wall);
+            b.hip(
+                [1.; 2],
+                [if design == GreekTemple { 0.02 } else { 0.44 }, 0.995],
+                0.78,
+                1.,
+                Roof,
+            );
+        }
+        Aqueduct => {
+            for x in [-0.435, -0.145, 0.145, 0.435] {
+                b.block([x, 0., 0.], [0.13, 0.78, 0.29], Wall);
+            }
+            // Two voussoirs per span approximate the curved soffit.
+            for x in [-0.29, 0., 0.29] {
+                for (a, c, h0, h1) in [(-0.083, 0.001, 0.51, 0.69), (-0.001, 0.083, 0.69, 0.51)] {
+                    let end = |z| {
+                        [
+                            Vec3::new(x + a, h0, z),
+                            Vec3::new(x + c, h1, z),
+                            Vec3::new(x + c, 0.81, z),
+                            Vec3::new(x + a, 0.81, z),
+                        ]
+                    };
+                    b.skin(end(-0.135), end(0.135), Wall);
+                }
+            }
+            b.block([0., 0.77, 0.], [1., 0.23, 0.36], Wall);
+        }
+        Arena | Theatre => {
+            let n = if design == Arena { 12 } else { 7 };
+            for i in 0..n {
+                let angle = std::f32::consts::TAU * i as f32 / 12.;
+                let mut segment = Builder::default();
+                segment.block([0., 0., 0.367], [0.205, 1., 0.22], Wall);
+                let rotation = super::Quat::from_rotation_y(angle);
+                for p in segment.positions.iter_mut().chain(&mut segment.normals) {
+                    *p = (rotation * Vec3::from(*p)).to_array();
+                }
+                for ((p, n), uv) in segment
+                    .positions
+                    .iter()
+                    .zip(&segment.normals)
+                    .zip(&mut segment.uvs)
+                {
+                    let (a, b) = super::face_axes(Vec3::from(*n));
+                    *uv = [p[a], p[b]];
+                }
+                b.append(segment, 0., 0.);
+            }
+        }
+        Pantheon | Byzantine | Ottoman | Mughal | Iwan => {
+            b.hall(0.71, 0.5, 0.69);
+            b.dome(0.48, 1., 0.35);
+            if design == Iwan {
+                b.wings(0.19, 0.77);
+                b.block([0., 0.63, 0.39], [0.84, 0.17, 0.21], Wall);
+            }
+            if matches!(design, Ottoman | Mughal) {
+                for x in [-0.42, 0.42] {
+                    b.spire(x, 0.4, 0.99);
+                    if design == Mughal {
+                        b.block([x, 0., -0.4], [0.115, 0.86, 0.115], Wall);
+                    }
+                }
+            }
+            if design == Byzantine {
+                for x in [-0.35, 0.35] {
+                    b.drum(x, 0., 0.42, 0.72, 0.15, 0.04, Roof);
+                }
+            }
+            if design == Pantheon {
+                b.block([0., 0., 0.4], [0.62, 0.45, 0.19], Wall);
+            }
+        }
+        WindTower | SahelHouse | Banco => {
+            b.hip([1.; 2], [0.9; 2], 0., 0.58, Wall);
+            if design == WindTower {
+                b.block([0.22, 0., 0.22], [0.22, 1., 0.22], Wall);
+            } else {
+                for x in [-0.36, 0., 0.36] {
+                    b.block(
+                        [x, 0., 0.33],
+                        [0.18, if x == 0. { 1. } else { 0.78 }, 0.29],
+                        Wall,
+                    );
+                    if design == Banco {
+                        for y in [0.34, 0.49, 0.66] {
+                            b.block([x, y, 0.45], [0.045, 0.036, 0.1], Roof);
+                        }
+                    }
+                }
+            }
+        }
+        Gothic | Romanesque | Stave | TimberFrame | Turf | Longhouse | WoodlandHouse => {
+            let h = match design {
+                Gothic | Stave => 0.38,
+                Romanesque => 0.46,
+                TimberFrame => 0.64,
+                _ => 0.41,
+            };
+            b.hall(0.76, h, 0.92);
+            b.hip(
+                [0.98, 1.],
+                [0.045, 0.94],
+                h - 0.015,
+                if matches!(design, Gothic | Romanesque | Stave) {
+                    0.72
+                } else {
+                    1.
+                },
+                Roof,
+            );
+            match design {
+                Gothic => {
+                    for x in [-0.4, 0.4] {
+                        b.spire(x, 0.38, 1.);
+                        b.block([x, 0., 0.38], [0.18, 0.76, 0.2], Wall);
+                    }
+                    for x in [-0.404, 0.404] {
+                        for z in [-0.33, 0.13] {
+                            b.block([x, 0., z], [0.13, 0.39, 0.1], Wall);
+                        }
+                    }
+                }
+                Romanesque => {
+                    b.block([0., 0., 0.34], [0.36, 0.81, 0.32], Wall);
+                    let mut cap = Builder::default();
+                    cap.hip([0.4, 0.32], [0.035, 0.035], 0.8, 1., Roof);
+                    b.append(cap, 0., 0.34);
+                }
+                Stave => {
+                    b.block([0.; 3], [0.42, 0.81, 0.49], Wall);
+                    b.hip([0.63; 2], [0.05, 0.41], 0.76, 1., Roof);
+                }
+                TimberFrame => {
+                    for x in [-0.35, 0., 0.35] {
+                        b.block([x, 0., 0.46], [0.047, 0.63, 0.04], Roof);
+                    }
+                }
+                Turf => b.wings(0.15, 0.43),
+                WoodlandHouse => b.block([0., 0.55, 0.], [0.46, 0.23, 0.97], Roof),
+                _ => {}
+            }
+        }
+        Castle => {
+            b.hall(0.82, 0.64, 0.82);
+            for x in [-0.36, 0.36] {
+                for z in [-0.36, 0.36] {
+                    b.block([x, 0., z], [0.26, 0.87, 0.26], Wall);
+                    for side in [-0.09, 0.09] {
+                        b.block([x + side, 0.85, z], [0.08, 0.15, 0.25], Wall);
+                    }
+                }
+            }
+        }
+        EarthLodge | RoundChurch | ConicalTower => {
+            let h = match design {
+                RoundChurch => 0.52,
+                EarthLodge => 0.24,
+                _ => 0.83,
+            };
+            b.drum(
+                0.,
+                0.,
+                0.,
+                h,
+                0.48,
+                if design == ConicalTower { 0.24 } else { 0.43 },
+                Wall,
+            );
+            if design == EarthLodge {
+                b.dome(h - 0.01, 1., 0.46);
+            } else {
+                b.drum(
+                    0.,
+                    0.,
+                    h - 0.01,
+                    1.,
+                    if design == RoundChurch { 0.5 } else { 0.245 },
+                    0.05,
+                    Roof,
+                );
+            }
+        }
+        RockChurch => {
+            b.block([0.; 3], [1., 1., 0.38], Wall);
+            b.block([0.; 3], [0.39, 0.99, 1.], Wall);
+        }
+    }
+    b.mesh()
+}

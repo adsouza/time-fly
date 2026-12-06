@@ -24,6 +24,7 @@
 //! query, the era's hydrology and the region grid's heights, water and ice. It never reads the
 //! regional dryness raise or the apron climate.
 
+pub mod architecture;
 pub mod city;
 pub mod coverage;
 pub mod documented;

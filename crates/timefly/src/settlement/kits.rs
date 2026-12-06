@@ -58,6 +58,9 @@ impl KitFamily {
     /// The mesh a building of `form` is drawn with in `climate`.
     pub fn mesh(&self, form: FormId, climate: Climate) -> u16 {
         let c = Climate::ALL.iter().position(|&k| k == climate).unwrap_or(1);
+        if let Some(design) = timefly_core::settlement::architecture::Design::from_form(form) {
+            return super::meshes::regional_index(design);
+        }
         self.meshes[form_index(form)][c]
     }
 

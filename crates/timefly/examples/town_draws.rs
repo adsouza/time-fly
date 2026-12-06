@@ -522,6 +522,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
             .collect()
     };
     let assets = SettlementAssets {
+        finishes: Vec::new(),
         forms: forms.clone(),
         block,
         platform,

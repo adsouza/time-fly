@@ -32,6 +32,7 @@ use timefly_core::flight::obstacles::Obstacle;
 use timefly_core::settlement::layout::MATERIAL_BAKED_BRICK;
 use timefly_core::settlement::{KitId, SettlementField};
 
+use super::finishes::Finish;
 use super::material::{SettlementMaterial, building_tag, settlement_material};
 use super::meshes::{block_mesh, building_transform, form_meshes, platform_mesh};
 use super::textures::kit_texture_arrays;
@@ -44,6 +45,7 @@ use crate::plants::PlantView;
 use crate::plants::obstacles::BoxObstacles;
 use crate::scatter::ScatterAnchor;
 use crate::terrain::TERRAIN_LAYER;
+use timefly_core::settlement::architecture::Design;
 
 /// Tiles installed per frame at most (each spawns its buildings' entities).
 pub const TILES_INSTALLED_PER_FRAME: usize = 2;
@@ -65,6 +67,7 @@ pub struct SettlementAssets {
     pub platform: Handle<Mesh>,
     /// Each kit family's material, by [`KitId`].
     pub materials: Vec<Handle<SettlementMaterial>>,
+    pub finishes: Vec<Handle<SettlementMaterial>>,
 }
 
 impl SettlementAssets {
@@ -89,6 +92,13 @@ pub(super) fn load_settlement_assets(
         forms: form_meshes().into_iter().map(|m| meshes.add(m)).collect(),
         block: meshes.add(block_mesh()),
         platform: meshes.add(platform_mesh()),
+        finishes: Finish::ALL
+            .into_iter()
+            .map(|finish| {
+                let palette = finish.family(&kits.families[0]);
+                materials.add(settlement_material(&palette, &colour, &normal))
+            })
+            .collect(),
         materials: kits
             .families
             .iter()
@@ -135,7 +145,9 @@ pub fn spawn_building(
     let mut transform = building_transform(&b.building, b.ground_m);
     transform.translation -= anchor.as_vec3();
     let tag = MeshTag::new(building_tag(b.building.material.0, b.seed));
-    let material = MeshMaterial3d(assets.material(b.kit).clone());
+    let finish = Design::from_form(b.building.form)
+        .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
+    let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
     let (mesh, range) = if block {
         (assets.block.clone(), block_range)
     } else {

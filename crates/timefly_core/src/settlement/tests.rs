@@ -3068,3 +3068,79 @@ fn a_village_near_water_gets_a_landing_and_a_path_down_to_it() {
         assert_eq!(l, before, "{tier:?} at {x}");
     }
 }
+
+#[test]
+fn architecture_regional_examples() {
+    use super::architecture::{Design, Design::*, regional_layout};
+
+    let mut site = a_site(Tier::Town, 3, 80, false);
+    for (lat, lon, year, expected) in [
+        (35., 135.75, 1026, Pagoda),
+        (37.57, 126.98, 1026, StonePagoda),
+        (34.26, 108.94, 750, Pavilion),
+        (10.8, 78.7, 1526, Gopuram),
+        (13.4, 103.86, 1026, Khmer),
+        (21.17, 94.86, 1200, Bagan),
+        (-8.5, 115.2, 1526, Meru),
+        (-7.61, 110.2, 850, Borobudur),
+        (29.98, 31.14, -2260, Pyramid),
+        (19.43, -99.13, 1450, Aztec),
+        (17.22, -89.62, 750, Maya),
+        (-13.52, -71.97, 1526, Terrace),
+        (37.98, 23.72, -450, GreekTemple),
+        (41.9, 12.49, 250, Basilica),
+        (32.66, 51.68, 1526, Iwan),
+        (39.9, 32.85, 750, Byzantine),
+        (14.36, -4.3, 1526, Banco),
+        (48.86, 2.35, 1026, Romanesque),
+        (60.9, 7.8, 1200, Stave),
+        (36.06, -107.96, 1026, Pueblo),
+        (12.03, 39.04, 1250, RockChurch),
+        (-20.27, 30.93, 1300, Enclosure),
+        (38.65, -90.06, 1026, Mound),
+        (42.9, -76.5, 1526, WoodlandHouse),
+        (46.8, -100.8, 1526, EarthLodge),
+    ] {
+        site.centre = geo_to_render(latlon_to_geo(lat, lon));
+        let age = YearsBp(f64::from(2026 - year));
+        let styled = regional_layout(&site, age);
+        let actual = Design::from_form(styled.buildings[0].form);
+        assert_eq!(actual, Some(expected), "{lat},{lon}");
+        assert_eq!(styled, regional_layout(&site, age));
+        let base = layout(&site);
+        assert_eq!(base.paths, styled.paths);
+        assert_eq!(base.buildings.len(), styled.buildings.len());
+        for (a, b) in base.buildings.iter().zip(&styled.buildings) {
+            assert_eq!(a.footprint, b.footprint);
+        }
+        assert_eq!(regional_layout(&site, YearsBp(6000.)), base);
+    }
+}
+
+#[test]
+fn architecture_japan_respects_era_and_tier() {
+    use super::architecture::{Design, Design::*, regional_layout};
+    let mut site = a_site(Tier::MarketTown, 1, 220, false);
+    site.centre = geo_to_render(latlon_to_geo(35., 135.75));
+    let designs = |s: &Site, year: i32| {
+        regional_layout(s, YearsBp(f64::from(2026 - year)))
+            .buildings
+            .into_iter()
+            .filter_map(|b| Design::from_form(b.form))
+            .collect::<Vec<_>>()
+    };
+    assert!(designs(&site, 599).is_empty());
+    assert!(designs(&site, 750).starts_with(&[Pagoda, TempleHall, Minka]));
+    assert!(designs(&site, 1026).starts_with(&[Shrine, Torii, Minka]));
+    site.seed = 5;
+    assert!(designs(&site, 1526).starts_with(&[Pagoda]));
+    assert!(designs(&site, 1700).starts_with(&[CastleKeep, Gatehouse]));
+    site.tier = Tier::Hamlet;
+    site.buildings = 5;
+    assert_eq!(designs(&site, 1700), vec![Minka; 5]);
+    site.tier = Tier::Camp;
+    assert!(designs(&site, 1700).is_empty());
+    site.tier = Tier::MarketTown;
+    site.style = Style::Modern;
+    assert!(designs(&site, 2026).is_empty());
+}
