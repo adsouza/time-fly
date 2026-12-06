@@ -59,7 +59,7 @@ fn body(animal: Animal) -> Builder {
             [5.5, -0.51, 0.65, 0.84],
             [6.3, -0.6, 0.16, 0.2],
         ],
-        Animal::Dolphin => &[
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => &[
             [-1.38, 0., 0.04, 0.055],
             [-0.86, -0.04, 0.12, 0.12],
             [-0.15, 0., 0.285, 0.25],
@@ -72,7 +72,12 @@ fn body(animal: Animal) -> Builder {
     let ring = |[x, y, h, w]: [f32; 4]| {
         std::array::from_fn::<_, 10, _>(|i| {
             let (s, c) = (std::f32::consts::TAU * i as f32 / 10.).sin_cos();
-            Vec3::new(x, y + h * c, w * s)
+            let nose = if matches!(animal, Animal::Boto | Animal::SouthAsianDolphin) {
+                (x - 0.95).max(0.)
+            } else {
+                0.
+            };
+            Vec3::new(x + nose, y + h * c, w * s)
         })
     };
     for pair in sections.windows(2) {
@@ -121,11 +126,19 @@ fn body(animal: Animal) -> Builder {
             [-3.05, 0.94, 0.],
             [-3.3, 0.25, -0.16],
         ]),
-        Animal::Dolphin => {
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => {
             fin([
                 [0.03, 0.21, 0.],
                 [-0.4, 0.2, 0.065],
-                [-0.41, 0.56, 0.],
+                [
+                    -0.41,
+                    if animal == Animal::Dolphin {
+                        0.56
+                    } else {
+                        0.33
+                    },
+                    0.,
+                ],
                 [-0.4, 0.2, -0.065],
             ]);
             for z in [-1., 1.] {
@@ -196,6 +209,8 @@ fn setup(
     for (animal, colour) in [
         (Animal::Shark, Color::srgb(0.17, 0.21, 0.24)),
         (Animal::Whale, Color::srgb(0.17, 0.23, 0.28)),
+        (Animal::Boto, Color::srgb(0.76, 0.50, 0.49)),
+        (Animal::SouthAsianDolphin, Color::srgb(0.42, 0.40, 0.36)),
         (Animal::Dolphin, Color::srgb(0.34, 0.48, 0.56)),
     ] {
         let material = materials.add(StandardMaterial {
@@ -237,7 +252,12 @@ fn transform(
     origin: &RenderOrigin,
     camera: Vec3,
 ) -> Option<Transform> {
-    let at = |pos: DVec2, y| dropped(origin.to_render(DVec3::new(pos.x, y, pos.y)), camera);
+    let at = |pos: DVec2, y| {
+        dropped(
+            origin.to_render(DVec3::new(pos.x, p.surface + y, pos.y)),
+            camera,
+        )
+    };
     let yaw = Quat::from_rotation_y((-p.heading.y).atan2(p.heading.x) as f32);
     match part {
         Part::Body(kind) if kind == animal => {
@@ -252,7 +272,7 @@ fn transform(
             let size = match animal {
                 Animal::Whale => 0.5,
                 Animal::Shark => 0.23,
-                Animal::Dolphin => 0.14,
+                Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.14,
             } * p.foam as f32;
             let (point, k) = wake_placement(at(p.position, 0.035), camera, size);
             Some(
@@ -327,10 +347,17 @@ fn animate(
     }
     let elapsed = time.elapsed_secs_f64();
     let poses: [Option<_>; CAP] = std::array::from_fn(|i| {
-        school
-            .encounters
-            .get(i)
-            .map(|e| (e.animal, e.pose(elapsed)))
+        school.encounters.get(i).map(|e| {
+            let mut p = e.pose(elapsed);
+            if let Some((_, grid)) = active
+                && matches!(e.animal, Animal::Boto | Animal::SouthAsianDolphin)
+            {
+                p.surface = f64::from(
+                    timefly_core::terrain::blended_water(grid, p.position.x, p.position.y).level_m,
+                );
+            }
+            (e.animal, p)
+        })
     });
     for (slot, mut pose, mut visibility) in &mut slots {
         let target = poses[slot.index]
@@ -357,12 +384,18 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        assert_eq!(q.iter(world).count(), 5 * CAP);
+        assert_eq!(q.iter(world).count(), 7 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
     }
     #[test]
     fn wildlife_surfaces_and_dives() {
-        for animal in [Animal::Shark, Animal::Whale, Animal::Dolphin] {
+        for animal in [
+            Animal::Shark,
+            Animal::Whale,
+            Animal::Dolphin,
+            Animal::Boto,
+            Animal::SouthAsianDolphin,
+        ] {
             let mesh = body(animal);
             let e = Encounter {
                 animal,
