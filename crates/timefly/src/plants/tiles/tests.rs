@@ -1635,11 +1635,17 @@ fn evicted_pools_are_reused_only_for_their_own_key_and_material() {
 
 #[test]
 fn dinosaurs_follow_shrub_tiles_and_disappear_in_the_present() {
+    for age in [150., 250., 300.] {
+        check_wildlife_snapshot(age);
+    }
+}
+
+fn check_wildlife_snapshot(age: f64) {
     use crate::plants::dinosaurs;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     dinosaurs::install(&mut app);
-    let past = finland(YearsBp::from_myr(150.0), BiomeClass::TemperateRainforest);
+    let past = finland(YearsBp::from_myr(age), BiomeClass::TemperateRainforest);
     enter(&mut app, &past);
     place_camera(&mut app, 1000., 2000., 10., DVec2::Y);
     settle(&mut app, 400);
@@ -1647,7 +1653,7 @@ fn dinosaurs_follow_shrub_tiles_and_disappear_in_the_present() {
         .world_mut()
         .query_filtered::<&ChildOf, With<dinosaurs::Pose>>();
     let parents: HashSet<_> = poses.iter(app.world()).map(ChildOf::parent).collect();
-    assert!(!parents.is_empty());
+    assert!(!parents.is_empty(), "no wildlife at {age} Ma");
     let tiles = app.world().resource::<PlantTiles>();
     assert!(parents.iter().all(|id| {
         tiles
