@@ -8,8 +8,9 @@
 > Later the same day the owner added the giant Buddha statues, the pyramids and the Sphinx,
 > then every candidate the builder listed (2.3).
 
-**Order** (owner, 2026-12-05) runs from M5 Tasks 1–21 through **Volcanoes**, then
-M5 Task 22, underwater, the voxel tier, **M6** and M7. Volcanoes uses the stop catalog and
+**Order** (updated 2026-12-06) runs from M5 Tasks 1–21 through **Volcanoes**, then
+M5 Task 22, underwater, the voxel tier, [**Airports and local air traffic**](2026-12-06-airports.md),
+**M6** and M7. Volcanoes uses the stop catalog and
 captions from M5 Phase A. The [first four sites](../../testing/volcanoes.md) exercise the
 terrain and flight paths before expanding the catalog.
 
@@ -111,9 +112,9 @@ the shape are in the third column.
 
 ### 1.4 Rulings
 
-- **No new stops** *(owner, 2026-12-03)*: eruptions and shape changes after 1926 (Parícutin,
-  Surtsey, St. Helens, Pinatubo, Hunga Tonga) fall between the 100-year snapshot and the
-  present, so they show at the present only, and the 1926 stop shows the shape before them.
+- **Use the existing stops.** Parícutin and Surtsey are absent in 1926 and present by 1980.
+  For Mount St. Helens, use the post-eruption crater for the 1980 stop (proposed same-year
+  convention). Pinatubo’s 1991 and Hunga Tonga’s 2022 changes first appear at Present.
 - **Builder's call:** plumes and glow are drawn only near the volcano at region scale, not on
   the globe.
 
@@ -126,7 +127,7 @@ the shape are in the third column.
   path drops into Fuji's summit crater and skims Crater Lake. The ground stays a height field,
   so there is no way inside the mountain; that needs the voxel tier with carving.
 - Era states switch at the right stops: Parícutin absent in 1926 and present today; St. Helens
-  whole in 1926 and open today; Crater Lake absent before 5700 BCE.
+  whole in 1926 and open in 1980; Crater Lake absent before 5700 BCE.
 - Overlapping regions agree on a stamped volcano bit for bit.
 - The region, low-flight and journey benches hold their gates. Fuji, Etna and Kīlauea join
   the capture set for the owner's playtest.
@@ -136,6 +137,23 @@ the shape are in the third column.
 M6 becomes **chosen sites and landmarks**. A landmark is a large human-made feature in a natural
 world: it is part of the region's close-up detail, like a settlement (spec §12.1), not a street
 world. A landmark inside a chosen site is placed by that site's layout instead.
+
+### From airports to M6
+
+Airports is a separate milestone immediately before M6. Carry its dated footprints, ground
+grading, vegetation and building clearance, and modular building tools into M6. Keep aircraft
+scheduling in Airports. Use one ground height for rendering and collision. Where two features
+overlap, resolve their footprints before placing buildings, roads or vegetation.
+
+Start M6 with one chosen site. Build its culture and era kit, graded streets, simplified distant
+blocks and selected interiors visible through doors and windows. Check the flight from regional
+detail down a street and through a doorway before expanding to more sites. The first site is
+still open. A monument inside a street site shares the regional landmark’s ID and dated stage.
+Check that the transition never shows two copies or changes the monument’s position.
+
+Use Hong Kong as a shared test for dated reclamation. At 1980, Kai Tak’s runway should meet
+the harbour correctly. At Present, the active airport is at Chek Lap Kok. M6 must preserve
+the airport milestone’s shoreline and approach clearances when placing nearby structures.
 
 ### 2.1 How landmarks work
 
@@ -226,16 +244,15 @@ It is not on the list, because the owner ruled out new stops (2.4).
 
 ### 2.4 Rulings
 
-- **No new stops** *(owner, 2026-12-03)*. At region level the slider snaps to stops, and the
-  last century has only two: the present and 100 years ago (1926). So Hoover, Rushmore, the
-  High Dam, Three Gorges and most dams show only at the present, and a stage that falls wholly
-  between two stops shows at neither. The table still records every dated stage, so stops can be
-  added later without new data.
+- **Use the existing catalog** (updated 2026-12-06). The recent sequence is 1526, 1760,
+  1926, 1980 and Present. New stops require explicit owner approval. Retain dates for stages
+  that fall between stops. Show a structure under construction only where the record supports
+  that stage. Document the selected state for changes during a stop year.
 - **Every large reservoir** *(owner, 2026-12-03)*: all GRanD reservoirs above a size threshold
   of about 100 km² *(call)* appear from their filling dates, not only those behind the listed
-  dams, so the present shows the Volga cascade, Lake Volta and Kariba. With no new stops, a
-  reservoir filled after 1926 shows at the present only. The listed dams also get modelled dam
-  walls; other reservoirs get a plain generated wall.
+  dams. Check the filling date independently of the wall’s completion. Lake Volta and Kariba
+  should hold water by 1980. Three Gorges first impounds water in the game at Present.
+  Model the listed dam walls individually and generate simple walls for the others.
 - **Sculpted figures from scans** *(owner, 2026-12-03)*: the Sphinx, the Buddhas, the moai and
   the Rushmore faces use openly licensed scans (CC0 or CC BY), simplified with offline LODs and
   credited, where one exists; otherwise a figure generated in code stands in. No-derivatives
@@ -243,6 +260,19 @@ It is not on the list, because the owner ruled out new stops (2.4).
 - **Builder check, the Great Wall's path:** OpenStreetMap is the likely source (ODbL: credited,
   and the derived path file shared under the same licence). The builder confirms this fits the
   release terms.
+
+#### Recent stops to verify
+
+Fly the same locations forward and backward through these stops. Check the structures,
+surrounding terrain, water, captions and collisions together.
+
+| Stop | What to look for |
+| --- | --- |
+| 1526 | The Parthenon before the 1687 explosion. No Taj Mahal yet. |
+| 1760 | The Parthenon after the explosion and the completed Taj Mahal. Abu Simbel stands at its original elevation. Check the Sphinx’s sand cover against period evidence. |
+| 1926 | The Eiffel Tower and Statue of Liberty stand. Hoover Dam, Mount Rushmore’s carved faces and the Golden Gate Bridge are absent. |
+| 1980 | Hoover Dam and Lake Mead, Rushmore, the Golden Gate Bridge and Sydney Opera House are visible. Show Abu Simbel at its relocated site above Lake Nasser. Check each completed Dutch polder and only the Delta Works stages built by then. The Bamiyan Buddhas still stand. |
+| Present | Show the empty Bamiyan niches, restored Ahu Tongariki, Three Gorges reservoir, Palm Jumeirah and Burj Khalifa. |
 
 ### 2.5 Canals for the period
 
@@ -297,15 +327,19 @@ than a landmark entry each.
 - **Boats:** the maritime table may put craft on a canal, as it does on a river: junks on the
   Grand Canal, narrowboats on the British canals, ships through Suez and Panama.
 - **Era rule:** a canal shows only in the stage it was in at that stop. A disused canal shows
-  as a silted, reed-filled cut until it is filled in. With no new stops (2.4), the canals of the
-  last century show at 1926 or the present only.
+  as a silted, reed-filled cut until it is filled in. Date extensions and widening separately
+  so a canal’s present dimensions do not appear at its first opening.
 
 **Examples at the stops:**
 
 - **1526:** the Grand Canal, Milan's navigli, and irrigation across Mesopotamia, Egypt and the
   Punjab.
-- **1926:** adds the European canal networks, Erie, Suez, Kiel, Corinth and Panama.
-- **The present:** adds Volga–Don, the St Lawrence Seaway and Rhine–Main–Danube.
+- **1760:** the Canal du Midi is open. The Bridgewater Canal has yet to open in 1761.
+- **1926:** the British industrial network, Erie, Rideau, Göta, Suez, Corinth, Kiel and Panama
+  are open. Check Gatun Lake alongside the Panama Canal.
+- **1980:** White Sea–Baltic, Volga–Don and the St Lawrence Seaway are open. Check that the
+  full Rhine–Main–Danube link is still incomplete.
+- **Present:** the Rhine–Main–Danube link is complete.
 
 **Acceptance:**
 
