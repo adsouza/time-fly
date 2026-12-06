@@ -1635,7 +1635,7 @@ fn evicted_pools_are_reused_only_for_their_own_key_and_material() {
 
 #[test]
 fn dinosaurs_follow_shrub_tiles_and_disappear_in_the_present() {
-    for age in [150., 250., 300.] {
+    for age in [0.021, 0.05, 1., 150., 250., 300.] {
         check_wildlife_snapshot(age);
     }
 }
@@ -1645,7 +1645,14 @@ fn check_wildlife_snapshot(age: f64) {
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     dinosaurs::install(&mut app);
-    let past = finland(YearsBp::from_myr(age), BiomeClass::TemperateRainforest);
+    let past = finland(
+        YearsBp::from_myr(age),
+        if age < 2. {
+            BiomeClass::Steppe
+        } else {
+            BiomeClass::TemperateRainforest
+        },
+    );
     enter(&mut app, &past);
     place_camera(&mut app, 1000., 2000., 10., DVec2::Y);
     settle(&mut app, 400);

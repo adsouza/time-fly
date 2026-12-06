@@ -1,5 +1,6 @@
 //! Decorative prehistoric encounters. Each shrub tile owns its
 //! encounter, so hiding, eviction and snapshot changes follow the vegetation.
+mod cenozoic;
 mod early;
 mod grazers;
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
@@ -36,6 +37,9 @@ struct Surveyed;
 enum Motion {
     Still,
     Chew(Vec3),
+    Swing(Vec3),
+    Tusks(Vec3),
+    Nod(Vec3, f32),
     Breathe,
 }
 
@@ -366,8 +370,7 @@ fn skull(b: &mut Builder) {
     }
 }
 
-fn bones() -> Painted {
-    let mut b = Builder::default();
+fn rib_cage(b: &mut Builder) {
     b.prism(Vec3::new(-1.8, 0.08, 0.), Vec3::new(1., 0.12, 0.), 0.085);
     for i in 0..7 {
         let x = i as f32 * 0.22 - 0.65;
@@ -392,6 +395,11 @@ fn bones() -> Painted {
             b.prism(p - Vec3::Z * 0.11, p + Vec3::Z * 0.11, 0.11);
         }
     }
+}
+
+fn bones() -> Painted {
+    let mut b = Builder::default();
+    rib_cage(&mut b);
     skull(&mut b);
     painted(b, [218, 201, 159])
 }
@@ -448,6 +456,13 @@ fn setup(
             .map(|(mesh, motion)| part(mesh, motion))
             .collect::<Vec<_>>()
     }));
+    assert_eq!(parts.len(), cenozoic::BASE);
+    parts.extend(cenozoic::ALL.iter().map(|&s| {
+        cenozoic::model(s)
+            .into_iter()
+            .map(|(mesh, motion)| part(mesh, motion))
+            .collect::<Vec<_>>()
+    }));
     commands.insert_resource(Models { parts });
 }
 
@@ -456,10 +471,18 @@ fn setup(
 const SAUROPOD_SCALE: f32 = 2.;
 const MUZZLE: f32 = 4.48;
 
+fn footprint(kind: usize) -> (f32, f32, f32, f64) {
+    if kind >= cenozoic::BASE {
+        cenozoic::ALL[kind - cenozoic::BASE].footprint()
+    } else {
+        early::footprint(kind)
+    }
+}
+
 // Distance from a trunk to the entire animal, including the tail and muzzle.
 fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64 {
     let (tail, nose) = if kind >= early::LYSTRO {
-        let (a, b, _, _) = early::footprint(kind);
+        let (a, b, _, _) = footprint(kind);
         (a as f64, b as f64)
     } else {
         [
@@ -492,7 +515,9 @@ fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64
 }
 
 fn eligible(years: f64) -> bool {
-    (66e6..=201e6).contains(&years) || matches!(years, 250e6 | 300e6)
+    (4000.0..=50e6).contains(&years)
+        || (66e6..=201e6).contains(&years)
+        || matches!(years, 250e6 | 300e6)
 }
 
 fn populate(
@@ -500,6 +525,7 @@ fn populate(
     view: Option<Res<PlantView>>,
     tiles: Option<Res<PlantTiles>>,
     models: Res<Models>,
+    settlements: Option<Res<crate::settlement::SettlementTiles>>,
     surveyed: Query<(), With<Surveyed>>,
 ) {
     let (Some(view), Some(tiles)) = (view, tiles) else {
@@ -528,11 +554,13 @@ fn populate(
             continue;
         };
         commands.entity(tile.entity).insert(Surveyed);
-        let ancient = view.grid.spec.snapshot.0 >= 250e6;
+        let age = view.grid.spec.snapshot.0;
+        let recent = age <= 50e6;
+        let ancient = age >= 250e6;
         let mut candidates: Vec<_> = tile
             .plants
             .iter()
-            .filter(|p| ancient || (1.15..=3.5).contains(&p.height_m))
+            .filter(|p| recent || ancient || (1.15..=3.5).contains(&p.height_m))
             .collect();
         candidates.sort_unstable_by_key(|p| p.seed.wrapping_mul(2654435761));
         let Some(first) = candidates
@@ -542,11 +570,38 @@ fn populate(
         else {
             continue;
         };
-        let Some(kind) = early::encounter(first.seed, view.grid.spec.snapshot.0) else {
+        let kind = if recent {
+            use timefly_core::geo::{geo_to_latlon, render_to_geo};
+            let (lat, lon) = geo_to_latlon(render_to_geo(
+                view.grid
+                    .spec
+                    .frame()
+                    .local_to_dir(first.local_m.x, first.local_m.z),
+            ));
+            let continent = timefly_core::vegetation::continent::at_plant(&view.grid, first);
+            cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
+                .map(|s| cenozoic::BASE + s as usize)
+        } else {
+            early::encounter(first.seed, age)
+        };
+        let Some(kind) = kind else {
             continue;
         };
+        let field = if recent {
+            settlements
+                .as_ref()
+                .and_then(|tiles| tiles.field_for(tile.key.rect(), &view.grid))
+                .flatten()
+        } else {
+            None
+        };
         let muzzle = match kind {
-            k if k >= early::LYSTRO => early::footprint(k).1 + 0.75,
+            k if k >= cenozoic::BASE
+                && cenozoic::ALL[k - cenozoic::BASE] == cenozoic::Species::GroundSloth =>
+            {
+                1.32
+            }
+            k if k >= early::LYSTRO => footprint(k).1 + 0.75,
             HORNED => 3.34,
             PLATED => 3.04,
             _ => MUZZLE,
@@ -600,13 +655,14 @@ fn populate(
                 let mut at = point(0., 0.);
                 at.y = ground(at);
                 let (rear, front, width, tolerance) = match kind {
-                    k if k >= early::LYSTRO => early::footprint(k),
+                    k if k >= early::LYSTRO => footprint(k),
                     0 => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
                     HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
                     1 => (-1., 2.2, 0.7, 0.075),
                     _ => (-1.6, 2.05, 1., 0.06),
                 };
-                if near_drawn_water(&view.grid, at.x, at.z)
+                if field.as_ref().is_some_and(|f| f.cleared(at.x, at.z))
+                    || near_drawn_water(&view.grid, at.x, at.z)
                     || [rear, front].into_iter().any(|x| {
                         [-width, width]
                             .into_iter()
@@ -630,25 +686,53 @@ fn populate(
             }
         }
         let Some((p, at, yaw)) = best else { continue };
-        for part in &models.parts[kind] {
-            commands.spawn((
-                ChildOf(tile.entity),
-                Mesh3d(part.mesh.clone()),
-                MeshMaterial3d(part.paint.clone()),
-                RenderLayers::layer(TERRAIN_LAYER),
-                VisibilityRange {
-                    start_margin: 0.0..0.0,
-                    end_margin: 85.0..110.0,
-                    use_aabb: false,
-                },
-                Pose {
-                    at,
-                    yaw,
-                    scale,
-                    phase: (p.seed % 631) as f32 * 0.01,
-                    motion: part.motion,
-                },
-            ));
+        let mut herd = vec![(at, scale)];
+        if recent && cenozoic::ALL[kind - cenozoic::BASE].family() {
+            let rot = Quat::from_rotation_y(yaw);
+            let axis = (rot * Vec3::X).as_dvec3().xz();
+            for (z, size) in [(4., 0.58), (-5., 0.91)] {
+                let mut pos = at + (rot * Vec3::new(-1.4, 0., z)).as_dvec3();
+                let ground =
+                    |x: f64, z: f64| f64::from(drawn_ground_m(&view.grid, &view.settings, x, z, 0));
+                pos.y = ground(pos.x, pos.z);
+                if (pos.xz() - centre).abs().max_element() > half - 9.
+                    || clearance(pos.xz(), axis, kind, &trees) < 1.6
+                    || near_drawn_water(&view.grid, pos.x, pos.z)
+                    || field.as_ref().is_some_and(|f| f.cleared(pos.x, pos.z))
+                {
+                    continue;
+                }
+                if [-1.4, 1.2].into_iter().all(|x| {
+                    [-0.85, 0.85].into_iter().all(|w| {
+                        let v = pos + (rot * Vec3::new(x, 0., w) * size).as_dvec3();
+                        (ground(v.x, v.z) - pos.y).abs() < 0.1 * f64::from(size)
+                    })
+                }) {
+                    herd.push((pos, size));
+                }
+            }
+        }
+        for (at, scale) in herd {
+            for part in &models.parts[kind] {
+                commands.spawn((
+                    ChildOf(tile.entity),
+                    Mesh3d(part.mesh.clone()),
+                    MeshMaterial3d(part.paint.clone()),
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    VisibilityRange {
+                        start_margin: 0.0..0.0,
+                        end_margin: 85.0..110.0,
+                        use_aabb: false,
+                    },
+                    Pose {
+                        at,
+                        yaw,
+                        scale,
+                        phase: (p.seed % 631) as f32 * 0.01 + (scale - 1.) * 5.,
+                        motion: part.motion,
+                    },
+                ));
+            }
         }
     }
 }
@@ -667,6 +751,25 @@ fn animate(
         match pose.motion {
             Motion::Still => {}
             Motion::Breathe => t.scale.y += 0.036 * (clock * 1.45 + pose.phase).sin(),
+            Motion::Tusks(root) => {
+                // Short juvenile tusks stay seated at the upper jaw.
+                if pose.scale < 0.7 {
+                    let shrink = Vec3::new(0.29, 0.47, 0.75);
+                    t.translation += t.rotation * (root * (Vec3::ONE - shrink) * pose.scale);
+                    t.scale *= shrink;
+                }
+            }
+            Motion::Swing(pivot) | Motion::Nod(pivot, _) => {
+                let hinge = pivot * pose.scale;
+                let turn = match pose.motion {
+                    Motion::Nod(_, amplitude) => Quat::from_rotation_z(
+                        -amplitude * (0.5 + 0.5 * (clock * 0.82 + pose.phase).sin()),
+                    ),
+                    _ => Quat::from_rotation_x(0.16 * (clock * 1.18 + pose.phase).sin()),
+                };
+                t.translation += t.rotation * (hinge - turn * hinge);
+                t.rotation *= turn;
+            }
             Motion::Chew(pivot) => {
                 let hinge = pivot * pose.scale;
                 let turn = Quat::from_rotation_z(-0.11 * (1. + (clock * 5. + pose.phase).sin()));
