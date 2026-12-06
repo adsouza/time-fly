@@ -1,5 +1,7 @@
-//! Decorative Jurassic and Cretaceous encounters. Each shrub tile owns its
+//! Decorative prehistoric encounters. Each shrub tile owns its
 //! encounter, so hiding, eviction and snapshot changes follow the vegetation.
+mod early;
+mod grazers;
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::ships::meshes::Builder;
@@ -8,6 +10,7 @@ use bevy::camera::visibility::{RenderLayers, VisibilityRange};
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
+use grazers::{HORNED, PLATED};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{
     kinds::SizeClass,
@@ -32,7 +35,7 @@ struct Surveyed;
 #[derive(Clone, Copy)]
 enum Motion {
     Still,
-    Chew,
+    Chew(Vec3),
     Breathe,
 }
 
@@ -47,7 +50,7 @@ pub(super) struct Pose {
 
 #[derive(Resource)]
 struct Models {
-    parts: [Vec<Part>; 3],
+    parts: Vec<Vec<Part>>,
 }
 struct Part {
     mesh: Handle<Mesh>,
@@ -400,6 +403,8 @@ fn setup(
 ) {
     let (grazer, feet, jaw) = browser();
     let (resting, eyes, legs) = sleeper();
+    let (ceratops, beak, horns, lower) = grazers::horned();
+    let (stego, spikes, plates, small) = grazers::plated();
     use Motion::*;
     // Keep the dark markings distinct even in deep shade.
     let mut part = |Painted(mesh, colour), motion| Part {
@@ -412,17 +417,38 @@ fn setup(
         }),
         motion,
     };
-    commands.insert_resource(Models {
-        parts: [
-            vec![part(grazer, Still), part(feet, Still), part(jaw, Chew)],
-            vec![
-                part(resting, Breathe),
-                part(eyes, Breathe),
-                part(legs, Still),
-            ],
-            vec![part(bones(), Still)],
+    let mut parts = vec![
+        vec![
+            part(grazer, Still),
+            part(feet, Still),
+            part(jaw, Chew(Vec3::new(3.84, 1., 0.))),
         ],
-    });
+        vec![
+            part(resting, Breathe),
+            part(eyes, Breathe),
+            part(legs, Still),
+        ],
+        vec![part(bones(), Still)],
+        vec![
+            part(ceratops, Still),
+            part(beak, Still),
+            part(horns, Still),
+            part(lower, Chew(Vec3::new(2.35, 0.88, 0.))),
+        ],
+        vec![
+            part(stego, Still),
+            part(spikes, Still),
+            part(plates, Still),
+            part(small, Chew(Vec3::new(2.41, 0.65, 0.))),
+        ],
+    ];
+    parts.extend(early::models().map(|model| {
+        model
+            .into_iter()
+            .map(|(mesh, motion)| part(mesh, motion))
+            .collect::<Vec<_>>()
+    }));
+    commands.insert_resource(Models { parts });
 }
 
 // The browser is modelled at half size. Use the same multiplier for its
@@ -432,14 +458,21 @@ const MUZZLE: f32 = 4.48;
 
 // Distance from a trunk to the entire animal, including the tail and muzzle.
 fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64 {
-    let (tail, nose) = [
-        (
-            -6. * f64::from(SAUROPOD_SCALE),
-            f64::from(MUZZLE * SAUROPOD_SCALE),
-        ),
-        (-3.9, 2.25),
-        (-1.8, 2.05),
-    ][kind];
+    let (tail, nose) = if kind >= early::LYSTRO {
+        let (a, b, _, _) = early::footprint(kind);
+        (a as f64, b as f64)
+    } else {
+        [
+            (
+                -6. * f64::from(SAUROPOD_SCALE),
+                f64::from(MUZZLE * SAUROPOD_SCALE),
+            ),
+            (-3.9, 2.25),
+            (-1.8, 2.05),
+            (-3.7, 3.4),
+            (-4.8, 3.1),
+        ][kind]
+    };
     let mut gap = 6.0_f64;
     for &(centre, radius) in trees {
         let d = centre - at;
@@ -459,7 +492,7 @@ fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64
 }
 
 fn eligible(years: f64) -> bool {
-    (66e6..=201e6).contains(&years)
+    (66e6..=201e6).contains(&years) || matches!(years, 250e6 | 300e6)
 }
 
 fn populate(
@@ -495,10 +528,11 @@ fn populate(
             continue;
         };
         commands.entity(tile.entity).insert(Surveyed);
+        let ancient = view.grid.spec.snapshot.0 >= 250e6;
         let mut candidates: Vec<_> = tile
             .plants
             .iter()
-            .filter(|p| (1.15..=3.5).contains(&p.height_m))
+            .filter(|p| ancient || (1.15..=3.5).contains(&p.height_m))
             .collect();
         candidates.sort_unstable_by_key(|p| p.seed.wrapping_mul(2654435761));
         let Some(first) = candidates
@@ -508,11 +542,14 @@ fn populate(
         else {
             continue;
         };
-        let kind = match first.seed % 10 {
-            0 | 1 => 0,
-            2 => 1,
-            3 => 2,
-            _ => continue,
+        let Some(kind) = early::encounter(first.seed, view.grid.spec.snapshot.0) else {
+            continue;
+        };
+        let muzzle = match kind {
+            k if k >= early::LYSTRO => early::footprint(k).1 + 0.75,
+            HORNED => 3.34,
+            PLATED => 3.04,
+            _ => MUZZLE,
         };
         let trees: Vec<_> = forest
             .plants
@@ -523,8 +560,15 @@ fn populate(
         let mut best = None;
         let mut best_gap = 1.6;
         let scale = if kind == 0 { SAUROPOD_SCALE } else { 1. };
-        let turns = if kind == 0 { 12 } else { 1 };
+        let turns = if matches!(kind, 0 | HORNED | PLATED) {
+            12
+        } else {
+            1
+        };
         'sites: for p in candidates {
+            if matches!(kind, HORNED | PLATED) && p.height_m > 1.65 {
+                continue;
+            }
             if kind == 0 && p.height_m < 1.08 * scale {
                 continue;
             }
@@ -533,7 +577,7 @@ fn populate(
                 let rotation = Quat::from_rotation_y(yaw);
                 let axis = (rotation * Vec3::X).as_dvec3().xz();
                 let point = |x: f32, z: f32| {
-                    p.local_m + (rotation * Vec3::new(x - MUZZLE, 0., z) * scale).as_dvec3()
+                    p.local_m + (rotation * Vec3::new(x - muzzle, 0., z) * scale).as_dvec3()
                 };
                 let body = point(0., 0.).xz();
                 // Keep both ends inside the surveyed square, including a trunk buffer.
@@ -556,7 +600,9 @@ fn populate(
                 let mut at = point(0., 0.);
                 at.y = ground(at);
                 let (rear, front, width, tolerance) = match kind {
+                    k if k >= early::LYSTRO => early::footprint(k),
                     0 => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
+                    HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
                     1 => (-1., 2.2, 0.7, 0.075),
                     _ => (-1.6, 2.05, 1., 0.06),
                 };
@@ -566,6 +612,10 @@ fn populate(
                             .into_iter()
                             .any(|z| (ground(point(x, z)) - at.y).abs() > tolerance)
                     })
+                    || (matches!(kind, HORNED | PLATED)
+                        && ((ground(p.local_m) - at.y).abs() > 0.16
+                            || ground(point(if kind == PLATED { -4.8 } else { -3.7 }, 0.))
+                                > at.y + 0.64))
                     || (kind == 0
                         && ((ground(p.local_m) - at.y).abs() > 0.18
                             || ground(point(-6., 0.)) > at.y + 0.85 * f64::from(scale)))
@@ -617,8 +667,8 @@ fn animate(
         match pose.motion {
             Motion::Still => {}
             Motion::Breathe => t.scale.y += 0.036 * (clock * 1.45 + pose.phase).sin(),
-            Motion::Chew => {
-                let hinge = Vec3::new(3.84, 1., 0.) * pose.scale;
+            Motion::Chew(pivot) => {
+                let hinge = pivot * pose.scale;
                 let turn = Quat::from_rotation_z(-0.11 * (1. + (clock * 5. + pose.phase).sin()));
                 t.translation += t.rotation * (hinge - turn * hinge);
                 t.rotation *= turn;
@@ -632,11 +682,28 @@ fn animate(
 mod tests {
     use super::*;
     #[test]
+    fn low_grazers_follow_their_snapshots() {
+        for (age, kind) in [
+            (66., Some(HORNED)),
+            (100., None),
+            (150., Some(PLATED)),
+            (200., None),
+        ] {
+            assert_eq!(grazers::encounter(4, age * 1e6), kind);
+            assert_eq!(grazers::encounter(0, age * 1e6), Some(0));
+        }
+        for (body, details, ornament, jaw) in [grazers::horned(), grazers::plated()] {
+            for Painted(mesh, _) in [body, details, ornament, jaw] {
+                assert!(mesh.count_vertices() > 0);
+            }
+        }
+    }
+    #[test]
     fn dinosaur_snapshots() {
-        for age in [66., 100., 150., 200., 201.] {
+        for age in [66., 100., 150., 200., 201., 250., 300.] {
             assert!(eligible(age * 1e6));
         }
-        for age in [0., 65., 250.] {
+        for age in [0., 65., 225., 280., 400.] {
             assert!(!eligible(age * 1e6));
         }
     }
