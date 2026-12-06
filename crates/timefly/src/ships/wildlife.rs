@@ -45,6 +45,18 @@ enum Part {
 fn body(animal: Animal) -> Builder {
     let mut b = Builder::default();
     let sections: &[[f32; 4]] = match animal {
+        Animal::Alligator | Animal::Crocodile => &[
+            [-1.55, -0.125, 0.012, 0.012],
+            [-1.12, -0.075, 0.078, 0.06],
+            [-0.64, -0.025, 0.12, 0.135],
+            [-0.33, 0., 0.15, 0.21],
+            [0.15, 0., 0.155, 0.22],
+            [0.49, 0., 0.125, 0.14],
+            [0.64, 0.04, 0.11, 0.16],
+            [0.83, 0.035, 0.062, 0.136],
+            [1.08, 0.04, 0.05, 0.113],
+            [1.14, 0.045, 0.043, 0.078],
+        ],
         Animal::Shark => &[
             [-1.7, -0.45, 0.06, 0.04],
             [-0.3, -0.31, 0.27, 0.29],
@@ -70,6 +82,11 @@ fn body(animal: Animal) -> Builder {
         ],
     };
     let ring = |[x, y, h, w]: [f32; 4]| {
+        let w = if animal == Animal::Crocodile {
+            w * (1. - (x - 0.64).clamp(0., 0.5) * 0.96)
+        } else {
+            w
+        };
         std::array::from_fn::<_, 10, _>(|i| {
             let (s, c) = (std::f32::consts::TAU * i as f32 / 10.).sin_cos();
             let nose = if matches!(animal, Animal::Boto | Animal::SouthAsianDolphin) {
@@ -106,6 +123,7 @@ fn body(animal: Animal) -> Builder {
         )
     };
     match animal {
+        Animal::Alligator | Animal::Crocodile => crocodilian_details(&mut b, animal),
         Animal::Shark => {
             fin([
                 [0.31, -0.16, 0.],
@@ -160,6 +178,38 @@ fn body(animal: Animal) -> Builder {
     b
 }
 
+fn crocodilian_details(b: &mut Builder, animal: Animal) {
+    for side in [-1., 1.] {
+        let at = |x, y, z| Vec3::new(x, y, z * side);
+        // Bent, splayed legs with the feet tucked along the bank.
+        for (x, reach) in [(-0.34, -0.13), (0.36, 0.11)] {
+            let elbow = at(x + reach, -0.075, 0.30);
+            let foot = at(x + reach - 0.13, -0.126, 0.38);
+            b.prism(at(x, 0., 0.12), elbow, 0.065);
+            b.prism(elbow, foot, 0.043);
+            b.cuboid(foot, Vec3::new(0.15, 0.05, 0.075), Quat::IDENTITY);
+        }
+        // Paired eye ridges and nostrils just above the waterline.
+        b.prism(at(0.62, 0.117, 0.091), at(0.725, 0.122, 0.091), 0.047);
+        let nostril = if animal == Animal::Crocodile {
+            0.029
+        } else {
+            0.056
+        };
+        b.prism(at(1.02, 0.088, nostril), at(1.08, 0.092, nostril), 0.018);
+        for i in 0..15 {
+            let x = 0.42 - i as f32 * 0.094;
+            let taper = (-x - 0.3).max(0.);
+            let y = 0.14 - 0.18 * taper - 0.2 * x.max(0.).powi(2);
+            b.cuboid(
+                at(x, y, 0.069 - 0.059 * taper),
+                Vec3::new(0.07, 0.054, 0.043),
+                Quat::from_rotation_z(0.18),
+            );
+        }
+    }
+}
+
 /// A loose expanding plume of droplets, with a narrower stem.
 fn plume() -> Mesh {
     let mut b = Builder::default();
@@ -207,6 +257,8 @@ fn setup(
         }
     };
     for (animal, colour) in [
+        (Animal::Crocodile, Color::srgb(0.33, 0.30, 0.18)),
+        (Animal::Alligator, Color::srgb(0.20, 0.25, 0.14)),
         (Animal::Shark, Color::srgb(0.17, 0.21, 0.24)),
         (Animal::Whale, Color::srgb(0.17, 0.23, 0.28)),
         (Animal::Boto, Color::srgb(0.76, 0.50, 0.49)),
@@ -270,6 +322,7 @@ fn transform(
         }
         Part::Foam if p.foam > 0.01 => {
             let size = match animal {
+                Animal::Alligator | Animal::Crocodile => return None,
                 Animal::Whale => 0.5,
                 Animal::Shark => 0.23,
                 Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => 0.14,
@@ -348,14 +401,8 @@ fn animate(
     let elapsed = time.elapsed_secs_f64();
     let poses: [Option<_>; CAP] = std::array::from_fn(|i| {
         school.encounters.get(i).map(|e| {
-            let mut p = e.pose(elapsed);
-            if let Some((_, grid)) = active
-                && matches!(e.animal, Animal::Boto | Animal::SouthAsianDolphin)
-            {
-                p.surface = f64::from(
-                    timefly_core::terrain::blended_water(grid, p.position.x, p.position.y).level_m,
-                );
-            }
+            let p =
+                active.map_or_else(|| e.pose(elapsed), |(_, grid)| e.placed_pose(grid, elapsed));
             (e.animal, p)
         })
     });
@@ -384,8 +431,29 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        assert_eq!(q.iter(world).count(), 7 * CAP);
+        assert_eq!(q.iter(world).count(), 9 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
+    }
+    #[test]
+    fn wildlife_crocodilian_waterline_and_bank_contact() {
+        for animal in [Animal::Alligator, Animal::Crocodile] {
+            let mesh = body(animal);
+            let vertices = mesh.positions();
+            let bottom = vertices.iter().map(|v| v.y).fold(f32::INFINITY, f32::min);
+            assert!((bottom + 0.155).abs() < 0.01);
+            let e = Encounter {
+                animal,
+                seed: 1,
+                centre: DVec2::ZERO,
+            };
+            for i in 0..60 {
+                let p = e.pose(f64::from(i) / 10.);
+                let above = |v: &Vec3| v.y + p.height as f32 > 0.;
+                assert!(vertices.iter().any(|v| v.x > 1. && above(v)));
+                assert!(vertices.iter().any(|v| v.x < 0. && above(v)));
+                assert!(vertices.iter().all(|v| v.z.abs() < 0.32 || !above(v)));
+            }
+        }
     }
     #[test]
     fn wildlife_surfaces_and_dives() {

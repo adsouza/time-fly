@@ -42,10 +42,40 @@ Range references include WWF on the [boto](https://www.worldwildlife.org/species
 [Ganges dolphin](https://www.worldwildlife.org/species/ganges-river-dolphin)
 and [Indus dolphin](https://www.worldwildlife.org/species/dolphin-and-porpoise/indus-river-dolphin/).
 
+## Alligators
+
+Look along low, ice-free freshwater margins in the southeastern US from
+8 million years ago, and the middle and lower Yangtze from 129,000 years ago.
+For the last century the Chinese range narrows to eastern Anhui and nearby
+Zhejiang. These are approximate display windows for a shared silhouette.
+The [Florida Museum](https://www.floridamuseum.ufl.edu/100-years/object/american-alligator/)
+describes the American fossil record. The [Chinese fossil record](https://pmc.ncbi.nlm.nih.gov/articles/PMC5012266/)
+is less certain. The game uses the [provisional Late Pleistocene boundary](https://stratigraphy.org/gssps/upper-pleistocene)
+and the [Smithsonian's range description](https://nationalzoo.si.edu/animals/chinese-alligator).
+
+Shallow water (0.25–1.8 m) within 24 m of a bank stands in for swamp habitat.
+Check for a broad snout and ridged back bobbing gently above the waterline,
+and still animals resting on nearby flat ground. Neither pose generates spray.
+
+## Crocodiles
+
+The olive-brown crocodile shares the alligator's legs, scutes and poses.
+Look for a narrower, tapering snout. The same shallow-water and bank checks
+apply. In selected African and South Asian lowlands look inland. In the
+[Indo-Pacific](https://animaldiversity.org/accounts/Crocodylus_porosus/)
+look on freshwater and coastal margins. In the [Americas](https://myfwc.com/wildlifehabitats/profiles/reptiles/american-crocodile/)
+look on tropical coasts including southern Florida, or inland along the Orinoco.
+The ocean mask approximates coastal influence, without simulating salinity.
+
+The generic model appears from 5 million years ago in the Old World and
+3 million years ago in the Americas. These game limits interpret the
+[Crocodylus fossil record](https://pubmed.ncbi.nlm.nih.gov/21459152/).
+The lowland ranges are approximate and do not model past range shifts.
+
 ## Checks
 
 - Run focused tests matching `wildlife_` in the core and app libraries.
-- Check for empty water on lakes, narrow streams, shallow bays and ice.
+- Check that ocean animals stay off lakes, narrow streams, shallow bays and ice.
 - Check for a little foam at the surface and a splash at each re-entry.
   Pause during a leap and resume, then change era or leave the region.
 - In overlapping regions the same lattice seeds drive positions and timing.
