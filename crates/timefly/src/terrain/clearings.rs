@@ -14,7 +14,7 @@
 //! | 1 | header: `cells = [rects, refs, 0, 0]`, `morph = [window min x, window min z, bucket m, buckets a side]` |
 //! | [`CLEARING_BUCKET_SLOTS`] | the window's buckets, four `u32`s a slot (in `cells`): `first ref << 16 | ref count` |
 //! | [`CLEARING_REF_SLOTS`] | the buckets' references, four rect indices a slot (in `cells`) |
-//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, 0, 0]` as `f32` bits, `morph = [centre x, centre z, half x, half z]` |
+//! | [`MAX_CLEARINGS`] | the rects: `cells = [cos yaw, sin yaw, lane width, strip width]` as `f32` bits, `morph = [centre x, centre z, half x, half z]` |
 //!
 //! The window is [`CLEARING_BUCKETS`]² buckets of [`CLEARING_BUCKET_M`] round the camera,
 //! wider than the settlements' block range ([`crate::settlement::BUILDING_BLOCK_RANGE_M`]), so
@@ -24,12 +24,12 @@
 //! [`MAX_TERRAIN_PATCHES`]: super::MAX_TERRAIN_PATCHES
 
 use bevy::prelude::*;
-use timefly_core::settlement::layout::OrientedRect;
+use timefly_core::settlement::layout::{FieldPatch, OrientedRect};
 
 use super::material::PatchInstance;
 
 /// The most clearings the paint knows at once (the nearest the window's centre are kept).
-pub const MAX_CLEARINGS: usize = 512;
+pub const MAX_CLEARINGS: usize = 1024;
 /// Buckets along each side of the window.
 pub const CLEARING_BUCKETS: usize = 16;
 /// A bucket's side (m).
@@ -56,6 +56,7 @@ pub const CLEARING_WOBBLE_M: f32 = 2.5;
 #[derive(Resource, Debug, Default, Clone, PartialEq)]
 pub struct TerrainClearings {
     pub rects: Vec<OrientedRect>,
+    pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
     pub centre_m: [f64; 2],
     pub version: u64,
@@ -64,9 +65,18 @@ pub struct TerrainClearings {
 impl TerrainClearings {
     /// Replaces the clearings (and bumps the version) unless they and the window are unchanged.
     pub fn set(&mut self, rects: Vec<OrientedRect>, centre_m: [f64; 2]) {
-        if rects == self.rects && centre_m == self.centre_m {
+        self.set_land(rects, Vec::new(), centre_m);
+    }
+    pub fn set_land(
+        &mut self,
+        rects: Vec<OrientedRect>,
+        farms: Vec<FieldPatch>,
+        centre_m: [f64; 2],
+    ) {
+        if rects == self.rects && farms == self.farms && centre_m == self.centre_m {
             return;
         }
+        self.farms = farms;
         self.rects = rects;
         self.centre_m = centre_m;
         self.version += 1;
@@ -86,13 +96,30 @@ pub fn clearing_window_min(centre_m: [f64; 2]) -> [f32; 2] {
 /// [`MAX_CLEARINGS`] or their references overflow [`MAX_CLEARING_REFS`]; rects wholly outside
 /// the window are left out. Without a clearing the section is all zeros.
 pub fn clearing_slots(rects: &[OrientedRect], centre_m: [f64; 2]) -> Vec<PatchInstance> {
+    land_slots(rects, &[], centre_m)
+}
+
+/// Farms share the same spatial index. Positive lane width distinguishes a
+/// field from a village. The lane reaches back through the yard to the wall.
+pub fn land_slots(
+    clearings: &[OrientedRect],
+    farms: &[FieldPatch],
+    centre_m: [f64; 2],
+) -> Vec<PatchInstance> {
+    let rects: Vec<_> = clearings
+        .iter()
+        .copied()
+        .chain(farms.iter().map(|p| p.area))
+        .collect();
     let mut slots = vec![PatchInstance::default(); CLEARING_SLOTS];
     let min = clearing_window_min(centre_m);
     let n = CLEARING_BUCKETS as i64;
     let side = CLEARING_BUCKET_M;
     // Each rect's buckets: its bounding square, widened by the edge, clipped to the window.
     let reach = |r: &OrientedRect| -> Option<[i64; 4]> {
-        let radius = r.half[0].hypot(r.half[1]) as f32 + CLEARING_EDGE_M;
+        let radius = r.half[0].hypot(r.half[1]) as f32
+            + CLEARING_EDGE_M
+            + timefly_core::settlement::farms::YARD_M as f32;
         let lo = [0, 1].map(|a| ((r.centre[a] as f32 - radius - min[a]) / side).floor() as i64);
         let hi = [0, 1].map(|a| ((r.centre[a] as f32 + radius - min[a]) / side).floor() as i64);
         if hi[0] < 0 || hi[1] < 0 || lo[0] >= n || lo[1] >= n {
@@ -152,8 +179,16 @@ pub fn clearing_slots(rects: &[OrientedRect], centre_m: [f64; 2]) -> Vec<PatchIn
     for (k, &i) in kept.iter().enumerate() {
         let r = &rects[i];
         let (s, c) = r.yaw.sin_cos();
+        let (lane, strip) = i.checked_sub(clearings.len()).map_or((0., 0.), |j| {
+            (farms[j].lane_m as f32, farms[j].strip_m as f32)
+        });
         slots[rect0 + k] = PatchInstance {
-            cells: [(c as f32).to_bits(), (s as f32).to_bits(), 0, 0],
+            cells: [
+                (c as f32).to_bits(),
+                (s as f32).to_bits(),
+                lane.to_bits(),
+                strip.to_bits(),
+            ],
             morph: [
                 r.centre[0] as f32,
                 r.centre[1] as f32,
@@ -189,6 +224,9 @@ pub fn cleared_at(slots: &[PatchInstance], x: f32, z: f32) -> f32 {
     for r in start..start + count {
         let k = slots[ref0 + r / 4].cells[r % 4] as usize;
         let rect = slots[rect0 + k];
+        if rect.cells[2] != 0 {
+            continue;
+        }
         let (c, s) = (f32::from_bits(rect.cells[0]), f32::from_bits(rect.cells[1]));
         let (dx, dz) = (x - rect.morph[0], z - rect.morph[1]);
         let (u, v) = (dx * c - dz * s, dx * s + dz * c);
@@ -271,6 +309,12 @@ mod tests {
     /// buckets' edge allowance holds.
     #[test]
     fn the_shader_reads_the_same_section() {
+        assert!(
+            include_str!("../../assets/shaders/terrain.wesl").contains(&format!(
+                "rect.morph.z - {:.1}",
+                timefly_core::settlement::farms::YARD_M
+            ))
+        );
         let src = include_str!("../../assets/shaders/terrain.wesl");
         for (name, v) in [
             ("CLEARING_SLOT", super::super::MAX_TERRAIN_PATCHES),

@@ -235,6 +235,9 @@ pub struct CellDecision {
     pub keep: f64,
     /// The keep test's probability (its upper bound where decided before reading the ground).
     pub p: f64,
+    /// Probability before adding outlying agricultural hamlets.
+    #[cfg(test)]
+    pub village_p: f64,
     pub inhabited: Option<bool>,
     pub ground: Option<Ground>,
     pub refusal: Option<Refusal>,
@@ -254,6 +257,8 @@ pub fn decide_cell(
     let mut d = CellDecision {
         keep: seed_unit(cell.seed, STREAM_KEEP),
         p: 0.0,
+        #[cfg(test)]
+        village_p: 0.0,
         inhabited: None,
         ground: None,
         refusal: None,
@@ -274,9 +279,19 @@ pub fn decide_cell(
     let area_km2 = cell.area_m2(SITE_CELL_M) / 1e6;
     let chance =
         |tier: Tier| (f64::from(density) * area_km2 / f64::from(people(tier))).min(MAX_SITE_P);
-    // The best the cell can do: its tier with water near (the score is at most 1).
+    // Where the village score leaves part of the population unplaced, let
+    // farming households live in small outlying hamlets. Bound their density
+    // by cultivated area (one hamlet per square kilometre of cropland).
+    let rural = if farms {
+        chance(Tier::Hamlet)
+            .min(area_km2 * f64::from(lu.cropland.unwrap_or_default().clamp(0., 1.)))
+    } else {
+        0.
+    };
+    // A cell can draw either its usual settlement or an agricultural hamlet.
     let upper = chance(lattice_tier(&lu, density, farms, true))
-        .max(chance(lattice_tier(&lu, density, farms, false)));
+        .max(chance(lattice_tier(&lu, density, farms, false)))
+        .max(rural);
     if d.keep >= upper {
         d.p = upper;
         return d;
@@ -300,7 +315,13 @@ pub fn decide_cell(
         } else {
             1.0
         };
-    d.p = chance(tier) * score;
+    let village = chance(tier) * score;
+    #[cfg(test)]
+    {
+        d.village_p = village;
+    }
+    let tier = if d.keep < village { tier } else { Tier::Hamlet };
+    d.p = village + rural * (1. - score);
     if d.keep >= d.p {
         return d;
     }

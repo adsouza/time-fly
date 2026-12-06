@@ -39,7 +39,8 @@ impl Finish {
     pub fn of(d: Design) -> Self {
         use Design::*;
         match d {
-            Minka | Longhouse | WoodlandHouse | Stave | Turf => Self::Timber,
+            Hayrick | Barn | Granary | Stockyard | Minka | Longhouse | WoodlandHouse | Stave
+            | Turf => Self::Timber,
             Hanok | CastleKeep | ChineseHouse | TimberFrame => Self::WhiteTile,
             Palace | Pavilion | Gatehouse => Self::Gold,
             Torii | Shrine | Pagoda | TempleHall => Self::Vermilion,
@@ -48,7 +49,7 @@ impl Finish {
             Stupa | Mughal | GreekTemple | Pantheon | Stele => Self::Marble,
             Shikhara | Gopuram | Khmer | Pylon | Pyramid | Obelisk => Self::Sandstone,
             Banco | SahelHouse | Pueblo | WindTower | EarthLodge | Mound => Self::Earth,
-            Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
+            Silo | Maya | Aztec | BallCourt | RoundChurch => Self::Lime,
             Bagan | Basilica | Aqueduct | Byzantine | RockChurch => Self::Brick,
             StonePagoda | SplitGate | Borobudur | Kancha | Terrace | Theatre | Arena | Gothic
             | Romanesque | Castle | Enclosure | ConicalTower => Self::Granite,

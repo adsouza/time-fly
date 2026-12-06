@@ -17,6 +17,7 @@ use timefly_core::{
     deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
     landuse::parcels::{parcel_at, planted_row, row_angle, unit_hash},
+    settlement::FieldPatch,
     spatial::TileRect,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{kinds::SizeClass, place::cropland},
@@ -87,25 +88,69 @@ fn rows(rect: TileRect, mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool)
         blocks.push(block);
         let angle = row_angle(block);
         let axis = Vec2::from_angle(angle).as_dvec2();
-        let side = axis.perp();
-        let mid = (min + max) * 0.5;
-        let radius = rect.size_m * 0.5 * (axis.x.abs() + axis.y.abs());
-        let indices = |v: f64, step: f64| {
-            ((v - radius) / step).floor() as i32..=((v + radius) / step).ceil() as i32
-        };
-        for i in indices(mid.dot(axis), LENGTH.into()) {
-            for j in indices(mid.dot(side), SPACING.into()) {
-                let at = axis * (i as f64 * LENGTH as f64) + side * (j as f64 * SPACING as f64);
-                if !rect.contains(at.x, at.y) {
-                    continue;
-                }
-                let xz = at.as_vec2().to_array();
-                if let Some((key, ripe)) = planted_row(xz, block, LENGTH * 0.5) {
-                    visit(at, axis, angle, key, ripe);
-                }
+        runs(rect, DVec2::ZERO, axis, |at, _, _| {
+            let xz = at.as_vec2().to_array();
+            if let Some((key, ripe)) = planted_row(xz, block, LENGTH * 0.5) {
+                visit(at, axis, angle, key, ripe);
             }
+        });
+    }
+}
+
+fn runs(rect: TileRect, origin: DVec2, axis: DVec2, mut visit: impl FnMut(DVec2, f64, f64)) {
+    let min = DVec2::from_array(rect.min_m);
+    let max = min + rect.size_m;
+    let side = axis.perp();
+    let mid = (min + max) * 0.5 - origin;
+    let radius = rect.size_m * 0.5 * (axis.x.abs() + axis.y.abs());
+    let indices = |v: f64, step: f64| {
+        ((v - radius) / step).floor() as i32..=((v + radius) / step).ceil() as i32
+    };
+    for i in indices(mid.dot(axis), LENGTH.into()) {
+        for j in indices(mid.dot(side), SPACING.into()) {
+            let u = i as f64 * LENGTH as f64;
+            let v = j as f64 * SPACING as f64;
+            let at = origin + (axis * u + side * v);
+            if !rect.contains(at.x, at.y) {
+                continue;
+            }
+            visit(at, u, v);
         }
     }
+}
+
+// Match the strip coordinates and ripeness in terrain.wesl, including
+// negative strip indices on the other side of the access lane.
+fn farm_rows(
+    rect: TileRect,
+    farm: &FieldPatch,
+    mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool),
+) {
+    let area = farm.area;
+    let origin = DVec2::from_array(area.centre);
+    let angle = -area.yaw;
+    let axis = DVec2::from_angle(angle);
+    let mid = DVec2::from_array(rect.min_m) + rect.size_m * 0.5;
+    if !area.contains(mid.x, mid.y, rect.size_m) {
+        return;
+    }
+    runs(rect, origin, axis, |at, u, v| {
+        if u.abs() + f64::from(LENGTH) * 0.5 >= area.half[0]
+            || v.abs() >= area.half[1]
+            || v.abs() < farm.lane_m * 0.5 + 0.5
+        {
+            return;
+        }
+        let strip = v / farm.strip_m;
+        if (strip - strip.round()).abs() * farm.strip_m < 0.75 {
+            return;
+        }
+        let key = [strip.floor() as i32, (origin.x as f32 / 10.).floor() as i32];
+        let kind = unit_hash(key, 0x51a7e9);
+        if kind >= 0.33 {
+            visit(at, axis, angle as f32, key, kind >= 0.66);
+        }
+    });
 }
 
 fn attach(
@@ -151,13 +196,19 @@ fn attach(
         let (lat, lon) = geo_to_latlon(render_to_geo(
             g.spec.frame().local_to_dir(centre.x, centre.y),
         ));
-        rows(rect, |p, axis, angle, key, ripe| {
+        let mut plant = |p: DVec2, axis: DVec2, angle: f32, key, ripe: bool, district: bool| {
             let Some(crop) = choose(age, lat, lon, unit_hash(key, 0xa7cc91)) else {
                 return;
             };
             let foot = |q: DVec2| {
                 let (x, z) = (q.x, q.y);
-                if !cropland(g, x, z) || field.as_ref().is_some_and(|f| f.cleared(x, z)) {
+                if field
+                    .as_ref()
+                    .is_some_and(|f| f.cleared(x, z) || f.reserved(x, z))
+                    || (!district
+                        && (field.as_ref().is_some_and(|f| f.cultivated(x, z))
+                            || !cropland(g, x, z)))
+                {
                     return None;
                 }
                 let y = ground(q);
@@ -199,7 +250,13 @@ fn attach(
                     use_aabb: false,
                 },
             ));
-        });
+        };
+        rows(rect, |p, a, y, k, r| plant(p, a, y, k, r, false));
+        if let Some(f) = &field {
+            for farm in f.farms() {
+                farm_rows(rect, farm, |p, a, y, k, r| plant(p, a, y, k, r, true));
+            }
+        }
     }
 }
 
@@ -212,6 +269,38 @@ mod tests {
         assert_eq!(choose(1000., 48., 3., 0.1), Some(Wheat));
         assert_eq!(choose(0., 24., 101., 0.3), Some(Rice));
         assert_eq!(choose(15000., 35., -90., 0.1), None);
+    }
+
+    #[test]
+    fn farm_rows_follow_the_lane_and_skip_bare_strips() {
+        let farm = FieldPatch {
+            area: timefly_core::settlement::OrientedRect {
+                centre: [-12., 3.],
+                half: [80., 65.],
+                yaw: 0.72,
+            },
+            strip_m: 13.,
+            lane_m: 3.,
+        };
+        let mut count = 0;
+        farm_rows(
+            TileRect {
+                min_m: [-128.; 2],
+                size_m: 256.,
+            },
+            &farm,
+            |at, axis, _, key, ripe| {
+                let [u, v] = farm.area.to_local(at.x, at.y);
+                assert!(u.abs() + f64::from(LENGTH) / 2. < 80. && v.abs() < 65. && v.abs() > 1.5);
+                assert!(axis.dot(DVec2::from_angle(-farm.area.yaw)) > 0.999);
+                assert_eq!(key, [(v / 13.).floor() as i32, -2]);
+                let kind = unit_hash(key, 0x51a7e9);
+                assert!(kind >= 0.33);
+                assert_eq!(ripe, kind >= 0.66);
+                count += 1;
+            },
+        );
+        assert!(count > 500);
     }
 
     #[test]

@@ -987,8 +987,9 @@ fn forest_plants(landuse: [u8; 4], class: SizeClass) -> Vec<Plant> {
         f.landuse_mut().fill(landuse);
     }
     let f = field_of(&g);
-    let step = class_tile_m(class);
-    // Sample both axes so a single row of grouped holdings cannot dominate.
+    // A holding spans four parcels. Space the same sixteen samples across
+    // independent blocks, including the smaller 64 m shrub tiles.
+    let step = class_tile_m(class).max(768.);
     (0..16)
         .flat_map(|k| {
             place_tile(

@@ -315,7 +315,7 @@ pub(crate) fn decide_cell(
         let settled = |(x, z): (f64, f64)| {
             field
                 .settlements
-                .is_some_and(|s| s.reserved(x, z) || s.urban(x, z))
+                .is_some_and(|s| s.reserved(x, z) || s.urban(x, z) || s.cultivated(x, z))
         };
         if field.basis.dir_to_local(cell.dir).is_some_and(settled) {
             return Decision::undecided(seed_unit(cell.seed, STREAM_KEEP));
@@ -328,7 +328,10 @@ pub(crate) fn decide_cell(
     let Some((x, z)) = field.basis.dir_to_local(cell.dir) else {
         return d;
     };
-    if field.settlements.is_some_and(|s| s.reserved(x, z)) {
+    if field
+        .settlements
+        .is_some_and(|s| s.reserved(x, z) || s.cultivated(x, z))
+    {
         return d;
     }
     // Trees keep off every site's clearing, and far enough beyond it that their crowns stay

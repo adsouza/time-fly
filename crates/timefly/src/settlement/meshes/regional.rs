@@ -124,6 +124,37 @@ pub(super) fn mesh(design: Design) -> Mesh {
     use Design::*;
     let mut b = Builder::default();
     match design {
+        Barn => {
+            b.block([0.; 3], [0.94, 0.61, 0.92], Wall);
+            b.hip([1., 1.], [0.98, 0.035], 0.59, 1., Roof);
+            b.block([0., 0., 0.46], [0.34, 0.52, 0.045], Roof);
+        }
+        Granary => {
+            for x in [-0.32, 0.32] {
+                for z in [-0.32, 0.32] {
+                    b.block([x, 0., z], [0.12, 0.28, 0.12], Wall);
+                }
+            }
+            b.block([0., 0.26, 0.], [0.86, 0.45, 0.86], Wall);
+            b.hip([1., 1.], [0.52, 0.04], 0.69, 1., Roof);
+        }
+        Silo => {
+            b.drum(0., 0., 0., 0.88, 0.48, 0.48, Wall);
+            b.drum(0., 0., 0.87, 1., 0.5, 0.08, Roof);
+        }
+        Hayrick => {
+            b.drum(0., 0., 0., 0.56, 0.42, 0.5, Roof);
+            b.drum(0., 0., 0.55, 1., 0.5, 0.1, Roof);
+        }
+        Stockyard => {
+            for z in [-0.48, 0.48] {
+                b.block([0., 0., z], [1., 1., 0.04], Wall);
+            }
+            b.block([0.48, 0., 0.], [0.04, 1., 0.94], Wall);
+            for z in [-0.3, 0.3] {
+                b.block([-0.48, 0., z], [0.04, 1., 0.34], Wall);
+            }
+        }
         Pagoda => b.tiers(5, 0.105, 0.22),
         Pavilion => b.tiers(4, 0.066, 0.34),
         StonePagoda => b.tiers(3, 0.18, 0.47),

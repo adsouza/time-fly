@@ -172,10 +172,10 @@ fn parcel_hash(block: [i32; 2], cell: [i32; 2]) -> f32 {
     // Neighbours often share a holding. Split a uniform draw into independent
     // and grouped parcels, rescaling the independent part to retain area shares.
     let h = unit_hash(keyed, SEED_FARMED);
-    if h < 0.375 {
-        h / 0.375
+    if h < 0.0625 {
+        h / 0.0625
     } else {
-        unit_hash(keyed.map(|v| v.div_euclid(2)), SEED_GROUP)
+        unit_hash(keyed.map(|v| v.div_euclid(4)), SEED_GROUP)
     }
 }
 
@@ -188,9 +188,9 @@ pub fn wood_margin_share(share: f32) -> f32 {
     let d = 2.0 * (WOOD_EDGE_M + 1.5);
     let [l, w] = PARCEL_M;
     let near_edge = 1.0 - ((l - d) * (w - d)) / (l * w);
-    // Half the edges stay within a 2x2 holding. If both parcels take its
+    // Three quarters of edges stay within a 4x4 holding. If both parcels take its
     // shared draw, a wild parcel cannot have a farm across that edge.
-    let independent = 1.0 - 0.5 * 0.625 * 0.625;
+    let independent = 1.0 - 0.75 * 0.9375 * 0.9375;
     near_edge * independent * share.clamp(0.0, 1.0)
 }
 
@@ -272,6 +272,23 @@ mod tests {
             let got = hits as f32 / (n * n) as f32;
             assert!((got - share).abs() < 0.04, "{share}: {got}");
         }
+    }
+
+    #[test]
+    fn sparse_farms_usually_have_farmed_neighbours() {
+        let (mut isolated, mut total) = (0, 0);
+        let crop = |x, z| parcel_hash([0, 0], [x, z]) < 0.1;
+        for x in -100..100 {
+            for z in -100..100 {
+                if crop(x, z) {
+                    total += 1;
+                    if !crop(x - 1, z) && !crop(x + 1, z) && !crop(x, z - 1) && !crop(x, z + 1) {
+                        isolated += 1;
+                    }
+                }
+            }
+        }
+        assert!(total > 3000 && isolated * 10 < total, "{isolated}/{total}");
     }
 
     /// Block edges wander: along a straight line across the region, the block index changes at
