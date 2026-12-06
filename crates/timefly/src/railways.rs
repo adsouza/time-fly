@@ -232,7 +232,7 @@ impl Build {
     fn collect(&mut self, scene: &TerrainScene, center: DVec2, year: i32, cell: Cell, tile: &Tile) {
         let basis = scene.grid.spec.frame().basis();
         let data = &tile.0[HEADER + tile.offset(cell.slot)..HEADER + tile.offset(cell.slot + 1)];
-        for edge in data.chunks_exact(12) {
+        for edge in data.as_chunks::<12>().0 {
             let word = |i: usize| u16::from_le_bytes([edge[i], edge[i + 1]]);
             if !active(word(8), word(10), year) {
                 continue;
@@ -669,8 +669,9 @@ mod tests {
                     c.tile
                 );
                 let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
-                for edge in
-                    t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)].chunks_exact(12)
+                for edge in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                    .as_chunks::<12>()
+                    .0
                 {
                     let start = u16::from_le_bytes([edge[8], edge[9]]);
                     let end = u16::from_le_bytes([edge[10], edge[11]]);

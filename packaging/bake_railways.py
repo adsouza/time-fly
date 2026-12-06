@@ -11,6 +11,7 @@ import re
 import struct
 import subprocess
 import tempfile
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -131,6 +132,22 @@ def download(path, url, *args):
     )
 
 
+def download_history(path):
+    # Overpass can return an XML error with HTTP 200 when under load.
+    # Inspect only the prefix so the worldwide response stays on disk.
+    for delay in (15, 45, None):
+        download(path, OVERPASS, "-G", "--data-urlencode", f"data={QUERY}")
+        with path.open("rb") as response:
+            prefix = response.read(512).lstrip()
+        if prefix.startswith(b"{"):
+            return
+        message = f"Expected Overpass JSON, received {prefix!r}"
+        if delay is None:
+            raise ValueError(message)
+        print(f"{message}. Retrying in {delay}s", flush=True)
+        time.sleep(delay)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ASSETS)
@@ -145,7 +162,7 @@ def main():
         download(modern, MODERN)
         if hashlib.sha256(modern.read_bytes()).hexdigest() != MODERN_SHA:
             raise ValueError("unexpected RailGlobe snapshot")
-        download(history, OVERPASS, "-G", "--data-urlencode", f"data={QUERY}")
+        download_history(history)
         tiles = work / "tiles"
         bake(modern, history, tiles)
         check(tiles)
