@@ -311,6 +311,7 @@ argv and the query string into one `LaunchArgs`.
 | `SkyPlugin`, `WaterPlugin` | `sky`, `water` | The region's sky dome and fog, and its sea, lakes and rivers. |
 | `ScatterPlugin`, `BoulderPlugin`, `PlantPlugin` | `scatter`, `boulders`, `plants` | Instanced rocks and plants around the fly. |
 | `SettlementPlugin` | `settlement` | Settlement tiles streamed around the camera, drawn with each culture's kit. |
+| `RailwayPlugin` | `railways` | Streams dated track, reserves tree clearance and builds bridges over drawn water. |
 | `ShipsPlugin` | `ships` | Vessel routes for the shown era, boats sailing on the region's drawn water, and boats moored at harbours. |
 | `RegionWarmupPlugin` | `terrain::warmup` | Compiles the region pipelines while the globe loads, so the first dive doesn't stall. |
 | `GlobeFlightPlugin`, `FlyCameraPlugin` | `globe_flight`, `fly_camera` | The dragonfly's flight and chase camera over the globe and in a region. |
@@ -447,6 +448,18 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   patch selection, placement) stays in region-local f64 metres.
 - **Water** (`water.rs`, `water.wesl`, `waves.wesl`): the sea, lakes and rivers from the region's
   water textures.
+- **Railways** (`railways.rs`, `railways/bridge.rs`) load [5-degree tiles](data/README.md#railway-tracks)
+  for the current region. The tree and canopy streams share an index of active tracks.
+  The bridge builder samples the water ribbon and depth along each edge at intervals of
+  up to 10 m. It raises the deck 8 m over water and follows connected edges up to 160 m
+  inland to taper the approaches. Piers, girders and trusses are procedural scenery.
+  The dataset does not identify individual bridge designs or their construction dates.
+  On land, `railways/mountain.rs` estimates a bed elevation from terrain up to 400 m
+  along each side of a connected alignment. It stops at junctions and leaves water
+  approaches to the bridge builder. Raised sections get viaducts. Lowered sections
+  expose rock walls and transition to lined tunnels at 8 m of cover. A spatial index
+  (terrain binding 114) clips the terrain surface over the cutting while retaining
+  the hill above the bore. These visual structures do not change flight collision.
 - **Sky** (`sky.rs`): a gradient dome and distance fog, tinted by vegetation era and biome.
 - **Scatter** (`scatter.rs`): a generic instanced-drawing pool. Boulders (`boulders.rs`) and plants
   (`plants/`) use it with their own materials.

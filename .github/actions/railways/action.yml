@@ -1,0 +1,30 @@
+name: Prepare railway tiles
+description: Restore or bake the pinned world railway snapshot and check every tile.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@v6
+      id: tiles
+      with:
+        path: crates/timefly/assets/railways/*.rail
+        key: railway-tiles-${{ hashFiles('packaging/bake_railways.py', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
+    - if: steps.tiles.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        OVERPASS_ERRORS: ${{ runner.temp }}/overpass-errors
+      run: uv run --script packaging/bake_railways.py
+    - if: always() && steps.tiles.outputs.cache-hit != 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: overpass-errors-${{ github.job }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/overpass-errors/*.xml
+        if-no-files-found: ignore
+        retention-days: 7
+    - shell: bash
+      run: python3 packaging/check_railways.py crates/timefly/assets/railways
+    # Share verified tiles immediately, before the rest of the build finishes.
+    - if: steps.tiles.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: crates/timefly/assets/railways/*.rail
+        key: ${{ steps.tiles.outputs.cache-primary-key }}

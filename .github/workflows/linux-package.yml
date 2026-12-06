@@ -163,10 +163,11 @@ jobs:
           key: baked-climate-${{ hashFiles('data/sources.json', 'tools/bake/**') }}
 
       - uses: astral-sh/setup-uv@v10.3.3
-        if: steps.bake-cache.outputs.cache-hit != 'true' || steps.tiles-cache.outputs.cache-hit != 'true' || steps.climate-cache.outputs.cache-hit != 'true'
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
+
+      - uses: ./.github/actions/railways
 
       - name: Optimized build
         env:

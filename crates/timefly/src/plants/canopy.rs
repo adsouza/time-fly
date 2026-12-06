@@ -322,6 +322,9 @@ fn stream(
         state.request(centre, range, view.heading, &mut commands);
         state.active = true;
     }
+    let Some(rails) = &trees.rail_clearance else {
+        return;
+    };
     let field = PlantField::new(&view.grid, view.settings);
     let start = Instant::now();
     // Budget the sampled cells as well as tile starts on both native and web.
@@ -363,6 +366,9 @@ fn stream(
         let anchor = DVec3::new(x, 0.0, z);
         let mut groups = BTreeMap::<u32, Crowns>::new();
         for tree in work.finish() {
+            if !rails.allows(tree.local_m, tree.height_m) {
+                continue;
+            }
             groups
                 .entry(plant_tag(tree.biome, tree.era, 0))
                 .or_default()

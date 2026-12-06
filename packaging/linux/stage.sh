@@ -98,6 +98,12 @@ n_climate=$(python3 "$root/packaging/stage_climate.py" "$climate" "$lib/assets/d
 # them every region stays natural.
 n_landuse=$(python3 "$root/packaging/stage_landuse.py" "$assets/landuse" "$lib/assets/landuse")
 
+# The rail tile directory is compiled into the game. Stage its matching payloads.
+mkdir -p "$lib/assets/railways"
+cp "$assets"/railways/*.rail "$assets/railways/index.bin" "$lib/assets/railways/"
+
+python3 "$root/packaging/check_railways.py" "$lib/assets/railways"
+
 cat >"$out/bin/time-fly" <<'WRAPPER'
 #!/bin/sh
 # Runs Time Fly from its install directory, where Bevy finds assets/ beside the binary.

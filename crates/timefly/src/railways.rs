@@ -1,0 +1,685 @@
+//! Optional, streamed 5° rail tiles. Each contains a directory of 0.1° midpoint
+//! cells followed by 12-byte edges (see packaging/bake_railways.py).
+mod bridge;
+mod mountain;
+use crate::terrain::material::TerrainMaterial;
+use crate::{
+    fly_camera::FlyState,
+    scatter::ScatterAnchor,
+    terrain::{TERRAIN_LAYER, TerrainScene, TerrainSceneSystems},
+};
+use bevy::render::storage::ShaderBuffer;
+use bevy::{
+    asset::{AssetLoader, LoadContext, RenderAssetUsages, io::Reader},
+    camera::visibility::RenderLayers,
+    image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor},
+    math::{DVec2, DVec3},
+    mesh::{Indices, PrimitiveTopology},
+    prelude::*,
+    render::render_resource::{Extent3d, TextureDimension, TextureFormat},
+};
+use std::{
+    collections::{BTreeMap, HashMap},
+    io,
+    sync::{Arc, Weak},
+};
+use timefly_core::{
+    deep_time::PRESENT_YEAR_CE,
+    geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
+    terrain::{curvature_drop_m, drawn_ground_m},
+    worldgen::generate::RegionGrid,
+};
+
+pub(crate) fn empty_cuts() -> ShaderBuffer {
+    mountain::Cuts::default().buffer(DVec2::ZERO)
+}
+
+const INDEX: &[u8; 2592] = include_bytes!("../assets/railways/index.bin");
+const HEADER: usize = 2501 * 4;
+const RADIUS: f64 = 6000.;
+const MAX_HALF_WIDTH: f64 = 5.;
+// Include the canopy prefetch ring, tile diagonal, and 400 m between rebuilds.
+const RESERVE_RADIUS: f64 = 9000.;
+pub(crate) const CROWN_SHARE: f64 = 0.75;
+const BIN: f64 = 128.;
+
+#[derive(Default)]
+pub(crate) struct RailClearance {
+    bins: HashMap<(i32, i32), Vec<(DVec2, DVec2)>>,
+}
+
+impl RailClearance {
+    fn bins_for(lo: DVec2, hi: DVec2) -> impl Iterator<Item = (i32, i32)> {
+        let lo = (lo / BIN).floor().as_ivec2();
+        let hi = (hi / BIN).floor().as_ivec2();
+        (lo.y..=hi.y).flat_map(move |z| (lo.x..=hi.x).map(move |x| (x, z)))
+    }
+
+    fn add(&mut self, a: DVec2, b: DVec2) {
+        // Short spans keep a diagonal line from filling a square of bins.
+        let n = (a.distance(b) / BIN).ceil().max(1.) as usize;
+        let mut from = a;
+        for i in 1..=n {
+            let to = a.lerp(b, i as f64 / n as f64);
+            for key in Self::bins_for(from.min(to), from.max(to)) {
+                self.bins.entry(key).or_default().push((from, to));
+            }
+            from = to;
+        }
+    }
+
+    pub(crate) fn allows(&self, position: DVec3, height: f32) -> bool {
+        if self.bins.is_empty() {
+            return true;
+        }
+        let p = position.xz();
+        let radius = MAX_HALF_WIDTH + CROWN_SHARE * f64::from(height);
+        !Self::bins_for(p - radius, p + radius).any(|key| {
+            self.bins.get(&key).is_some_and(|edges| {
+                edges.iter().any(|&(a, b)| {
+                    let d = b - a;
+                    let t = ((p - a).dot(d) / d.length_squared()).clamp(0., 1.);
+                    p.distance_squared(a + t * d) <= radius * radius
+                })
+            })
+        })
+    }
+}
+
+// Published in Update before both tree streams in PostUpdate. Missing tiles
+// must resolve before trees can be cached for the lifetime of a region.
+#[derive(Resource, Default)]
+pub(crate) struct RailReservations {
+    grid: Weak<RegionGrid>,
+    ready: Option<Arc<RailClearance>>,
+}
+
+impl RailReservations {
+    pub(crate) fn for_grid(&self, grid: &Arc<RegionGrid>) -> Option<Arc<RailClearance>> {
+        if grid.spec.snapshot.0 > f64::from(PRESENT_YEAR_CE - 1500) {
+            return Some(Arc::default());
+        }
+        if !self.grid.ptr_eq(&Arc::downgrade(grid)) {
+            return None;
+        }
+        self.ready.clone()
+    }
+}
+
+pub struct RailwayPlugin;
+impl Plugin for RailwayPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<RailReservations>()
+            .init_asset::<Tile>()
+            .init_asset_loader::<Loader>()
+            .add_systems(Update, sync.after(TerrainSceneSystems));
+    }
+}
+
+#[derive(Asset, TypePath)]
+struct Tile(Vec<u8>);
+impl Tile {
+    fn offset(&self, i: usize) -> usize {
+        u32::from_le_bytes(self.0[4 * i..4 * i + 4].try_into().unwrap()) as usize
+    }
+    fn parse(bytes: Vec<u8>) -> io::Result<Self> {
+        let t = Self(bytes);
+        if t.0.len() < HEADER
+            || t.offset(0) != 0
+            || t.offset(2500) != t.0.len() - HEADER
+            || (0..2500)
+                .any(|i| t.offset(i) > t.offset(i + 1) || !t.offset(i + 1).is_multiple_of(12))
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "bad railway directory",
+            ));
+        }
+        Ok(t)
+    }
+}
+
+#[derive(Default, TypePath)]
+struct Loader;
+impl AssetLoader for Loader {
+    type Asset = Tile;
+    type Settings = ();
+    type Error = io::Error;
+    async fn load(
+        &self,
+        reader: &mut dyn Reader,
+        _: &(),
+        _: &mut LoadContext<'_>,
+    ) -> io::Result<Tile> {
+        let mut bytes = Vec::new();
+        reader.read_to_end(&mut bytes).await?;
+        Tile::parse(bytes)
+    }
+    fn extensions(&self) -> &[&str] {
+        &["rail"]
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Cell {
+    tile: usize,
+    slot: usize,
+    lon: f64,
+    lat: f64,
+}
+fn nearby(lat: f64, lon: f64) -> Vec<Cell> {
+    // No mapped railways above 85 degrees. Pad the search by half an edge.
+    if lat.abs() > 85. {
+        return vec![];
+    }
+    let dy = RESERVE_RADIUS / 110000.;
+    let dx = dy / (lat.abs() + dy).to_radians().cos();
+    let span = |p: f64, r: f64| {
+        ((p - r - 0.05) * 10.).floor() as i32..=((p + r + 0.05) * 10.).floor() as i32
+    };
+    let mut result = vec![];
+    for y in span(lat, dy) {
+        for x in span(lon, dx) {
+            let col = (x + 1800).rem_euclid(3600) as usize;
+            let row = (y + 900) as usize;
+            let tile = row / 50 * 72 + col / 50;
+            if INDEX[tile] != 0 {
+                result.push(Cell {
+                    tile,
+                    slot: row % 50 * 50 + col % 50,
+                    lon: x as f64 / 10.,
+                    lat: y as f64 / 10.,
+                });
+            }
+        }
+    }
+    result
+}
+
+fn active(start: u16, end: u16, year: i32) -> bool {
+    if year == PRESENT_YEAR_CE {
+        start == 0
+    } else {
+        start != 0 && i32::from(start) <= year && year < i32::from(end)
+    }
+}
+
+#[derive(Default)]
+struct Tracks {
+    grid: Weak<RegionGrid>,
+    center: DVec2,
+    tiles: BTreeMap<usize, Handle<Tile>>,
+    loaded: usize,
+    entity: Option<Entity>,
+    material: Option<Handle<StandardMaterial>>,
+    pending: Option<Build>,
+    bridge_material: Option<Handle<StandardMaterial>>,
+}
+
+#[derive(Default)]
+struct Build {
+    clearance: RailClearance,
+    edges: Vec<(DVec2, DVec2)>,
+    profiles: Vec<bridge::Profile>,
+    structures: bridge::Structure,
+    cuts: mountain::Cuts,
+    points: Vec<[f32; 3]>,
+    uv: Vec<[f32; 2]>,
+    indices: Vec<u32>,
+}
+
+impl Build {
+    fn collect(&mut self, scene: &TerrainScene, center: DVec2, year: i32, cell: Cell, tile: &Tile) {
+        let basis = scene.grid.spec.frame().basis();
+        let data = &tile.0[HEADER + tile.offset(cell.slot)..HEADER + tile.offset(cell.slot + 1)];
+        for edge in data.as_chunks::<12>().0 {
+            let word = |i: usize| u16::from_le_bytes([edge[i], edge[i + 1]]);
+            if !active(word(8), word(10), year) {
+                continue;
+            }
+            let point = |i| {
+                let coord = |j| f64::from(word(j) as i16) * 1e-5;
+                let dir =
+                    geo_to_render(latlon_to_geo(cell.lat + coord(i + 2), cell.lon + coord(i)));
+                basis
+                    .dir_to_local(dir)
+                    .map(|(x, z)| DVec2::new(x, z) - center)
+            };
+            let (Some(a), Some(b)) = (point(0), point(4)) else {
+                continue;
+            };
+            let delta = b - a;
+            let length = delta.length();
+            if length < 0.1 {
+                continue;
+            }
+            let unit = delta / length;
+            let along = -a.dot(unit);
+            let nearest = a + unit * along;
+            if (a + unit * along.clamp(0., length)).length_squared()
+                <= RESERVE_RADIUS * RESERVE_RADIUS
+            {
+                self.clearance.add(a + center, b + center);
+            }
+            let half = (RADIUS * RADIUS - nearest.length_squared()).sqrt();
+            if !half.is_finite() {
+                continue;
+            }
+            let lo = (along - half).max(0.);
+            let hi = (along + half).min(length);
+            if hi > lo {
+                self.edges.push((a + unit * lo, a + unit * hi))
+            }
+        }
+    }
+
+    fn strip(&mut self, scene: &TerrainScene, center: DVec2, profile: bridge::Profile) {
+        let (a, b) = (profile.a, profile.b);
+        let delta = b - a;
+        let length = delta.length();
+        let side = (delta / length).perp();
+        let base = self.points.len() as u32;
+        let panels = profile.render_panels();
+        let step = length / panels as f64;
+        let mut last: Option<(Vec3, bool, f32)> = None;
+        let mut supported = false;
+        let mut wet_before = false;
+        let mut s = 0.;
+        let mut station = 0;
+        loop {
+            let p = a + delta * (s / length);
+            let dist = p.length();
+            let lod = ((dist / scene.settings.range_m(0)).log2().ceil() as u32).min(9);
+            let deck = profile.deck(s);
+            let shift = if panels > 1 || profile.panels() == 1 {
+                profile.grade[station]
+            } else {
+                0.
+            };
+            let width = if deck.is_some() || shift != 0. {
+                2.
+            } else {
+                (2. + dist / 1800.).min(MAX_HALF_WIDTH)
+            };
+            let lift = (0.12 + dist * 0.0004 - curvature_drop_m(dist)) as f32;
+            let mut heights = [-1., 1.].map(|sign| {
+                let q = p + side * sign * width + center;
+                drawn_ground_m(&scene.grid, &scene.settings, q.x, q.y, lod)
+            });
+            let terrain = (heights[0] + heights[1]) * 0.5;
+            if shift != 0. && deck.is_none() {
+                let bed = profile.ground[station] + shift;
+                let blend = (shift.abs() / 1.5).min(1.);
+                heights = heights.map(|h| h + (bed - h) * blend);
+            }
+            let elevated = deck.is_some_and(|h| h > heights[0].min(heights[1]) + 0.15);
+            if let Some(h) = deck.filter(|_| elevated) {
+                heights = [h.max(heights[0]).max(heights[1]); 2];
+            }
+            for (k, h) in heights.into_iter().enumerate() {
+                let q = p + side * (2. * k as f64 - 1.) * width;
+                self.points.push([q.x as f32, h + lift, q.y as f32]);
+                self.uv.push([k as f32, (s / 0.65) as f32]);
+            }
+            let i = self.points.len() as u32 - 2;
+            if i > base {
+                self.indices.extend([i - 2, i - 1, i, i, i - 1, i + 1]);
+            }
+            if station <= panels && s >= step * station as f64 {
+                let here = Vec3::new(
+                    p.x as f32,
+                    (heights[0] + heights[1]) * 0.5 + lift,
+                    p.y as f32,
+                );
+                let delta = if shift == 0. || deck.is_some() {
+                    0.
+                } else {
+                    here.y - lift - terrain
+                };
+                if let Some((prev, raised, prior)) = last {
+                    let wet = profile.wet(station - 1) || profile.wet(station);
+                    let span = raised || elevated;
+                    if span {
+                        let end = station == panels || !elevated || (wet && !profile.wet(station));
+                        let pier = !supported || station % 5 == 1 || wet != wet_before;
+                        self.structures.span(
+                            prev,
+                            here,
+                            Vec3::new(side.x as f32, 0., side.y as f32),
+                            wet,
+                            pier,
+                            end,
+                        );
+                    }
+                    let across = Vec3::new(side.x as f32, 0., side.y as f32);
+                    if !span && prior.min(delta) < -0.05 {
+                        self.structures.cutting(
+                            &mut self.cuts,
+                            prev,
+                            here,
+                            across,
+                            [-prior, -delta],
+                        );
+                    } else if !span && prior.max(delta) > 0.05 {
+                        self.structures.viaduct(
+                            prev,
+                            here,
+                            across,
+                            [prior, delta],
+                            station == 1 || prior <= 0.05 || station % 4 == 1,
+                            station == panels || delta <= 0.05,
+                        );
+                    }
+                    supported = span;
+                    wet_before = wet;
+                }
+                last = Some((here, elevated, delta));
+                station += 1;
+            }
+            if station > panels {
+                break;
+            }
+            let next = step * station as f64;
+            s = if panels > 1
+                || profile.panels() == 1
+                || deck.is_some()
+                || profile.deck(next).is_some()
+            {
+                next
+            } else {
+                (s + (dist * 0.021).clamp(2., 70.)).min(next)
+            };
+        }
+    }
+
+    fn mesh(self) -> Mesh {
+        Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::RENDER_WORLD,
+        )
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_NORMAL,
+            vec![[0., 1., 0.]; self.points.len()],
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.points)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, self.uv)
+        .with_inserted_indices(Indices::U32(self.indices))
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sync(
+    mut commands: Commands,
+    scene: Option<Res<TerrainScene>>,
+    fly: Option<Res<FlyState>>,
+    server: Res<AssetServer>,
+    tiles: Res<Assets<Tile>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut images: ResMut<Assets<Image>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut state: Local<Tracks>,
+    mut reservations: ResMut<RailReservations>,
+    mut terrain: ResMut<Assets<TerrainMaterial>>,
+    mut buffers: ResMut<Assets<ShaderBuffer>>,
+) {
+    let st = &mut *state;
+    let current = scene
+        .as_ref()
+        .filter(|s| s.grid.spec.snapshot.0 <= f64::from(PRESENT_YEAR_CE - 1500));
+    if current.is_none_or(|s| !st.grid.ptr_eq(&std::sync::Arc::downgrade(&s.grid))) {
+        if let Some(id) = st.entity.take() {
+            commands.entity(id).despawn();
+        }
+        if st.material.is_some()
+            && let Some(mut mat) = scene.as_ref().and_then(|s| terrain.get_mut(&s.material))
+        {
+            mat.extension.rail_cuts = buffers.add(empty_cuts());
+        }
+        *st = Tracks::default();
+        if reservations.grid.strong_count() > 0 {
+            *reservations = RailReservations::default();
+        }
+    }
+    let (Some(scene), Some(fly)) = (current, fly) else {
+        return;
+    };
+    let eye = fly.pos_m.xz();
+    let moved = st.grid.strong_count() == 0 || eye.distance(st.center) > 400.;
+    let resolved = |h: &&Handle<Tile>| {
+        tiles.contains(h.id())
+            || matches!(server.load_state(h.id()), bevy::asset::LoadState::Failed(_))
+    };
+    let loaded = st.tiles.values().filter(resolved).count();
+    if moved || loaded != st.loaded {
+        st.grid = std::sync::Arc::downgrade(&scene.grid);
+        st.center = eye;
+        let (lat, lon) = geo_to_latlon(render_to_geo(
+            scene.grid.spec.frame().local_to_dir(eye.x, eye.y),
+        ));
+        let cells = nearby(lat, lon);
+        st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
+        let year = PRESENT_YEAR_CE - scene.grid.spec.snapshot.0.ceil() as i32;
+        let mut build = Build::default();
+        for cell in cells {
+            let handle = st
+                .tiles
+                .entry(cell.tile)
+                .or_insert_with(|| server.load(format!("railways/{}.rail", cell.tile)));
+            if let Some(tile) = tiles.get(handle.id()) {
+                build.collect(scene, eye, year, cell, tile)
+            }
+        }
+        st.loaded = st.tiles.values().filter(resolved).count();
+        reservations.grid = st.grid.clone();
+        reservations.ready =
+            (st.loaded == st.tiles.len()).then(|| Arc::new(std::mem::take(&mut build.clearance)));
+        st.pending = Some(build);
+    }
+    let Some(build) = st.pending.as_mut() else {
+        return;
+    };
+    // Bound terrain sampling per frame, including single-threaded web builds.
+    if !build.edges.is_empty() {
+        let mut sampled = 0;
+        while let Some((a, b)) = build.edges.pop() {
+            let profile = bridge::Profile::sample(&scene.grid, st.center, a, b);
+            sampled += profile.panels() + 1;
+            build.profiles.push(profile);
+            if sampled >= 8192 && !build.edges.is_empty() {
+                return;
+            }
+        }
+        bridge::connect(&mut build.profiles);
+        mountain::grade(&mut build.profiles);
+    }
+    let limit = build.points.len() + 2048;
+    while let Some(profile) = build.profiles.pop() {
+        build.strip(scene, st.center, profile);
+        if build.points.len() >= limit {
+            return;
+        }
+    }
+    let mut finished = st.pending.take().unwrap();
+    if let Some(id) = st.entity.take() {
+        commands.entity(id).despawn();
+    }
+    if let Some(mut material) = terrain.get_mut(&scene.material) {
+        material.extension.rail_cuts =
+            buffers.add(std::mem::take(&mut finished.cuts).buffer(st.center));
+    }
+    if finished.points.is_empty() {
+        return;
+    }
+    let mat = st.material.get_or_insert_with(|| {
+        materials.add(StandardMaterial {
+            base_color_texture: Some(images.add(track_texture())),
+            unlit: true,
+            cull_mode: None,
+            ..default()
+        })
+    });
+    let structure = std::mem::take(&mut finished.structures).mesh();
+    let mut track = commands.spawn((
+        Mesh3d(meshes.add(finished.mesh())),
+        MeshMaterial3d(mat.clone()),
+        ScatterAnchor {
+            local_m: DVec3::new(st.center.x, 0., st.center.y),
+        },
+        RenderLayers::layer(TERRAIN_LAYER),
+    ));
+    if let Some(mesh) = structure {
+        let material = st.bridge_material.get_or_insert_with(|| {
+            materials.add(StandardMaterial {
+                unlit: true,
+                cull_mode: None,
+                ..default()
+            })
+        });
+        track.with_child((
+            Mesh3d(meshes.add(mesh)),
+            MeshMaterial3d(material.clone()),
+            RenderLayers::layer(TERRAIN_LAYER),
+        ));
+    }
+    st.entity = Some(track.id());
+}
+
+// Four metres across, repeating once per sleeper. Average the mips so
+// distant track reads as a single corridor without flickering ties.
+fn track_texture() -> Image {
+    let mut pixels = Vec::new();
+    for y in 0..16 {
+        for x in 0i32..128 {
+            let d = (2 * x - 127).abs();
+            let rgb = if (43..=49).contains(&d) {
+                [173, 169, 159]
+            } else if d < 84 && (5..11).contains(&y) {
+                [74, 58, 44]
+            } else {
+                let v = 88 + ((x * 73 + y * 29 + x * y * 7) % 33) as u8;
+                [v, v - 5, v - 12]
+            };
+            pixels.extend(rgb);
+            pixels.push(255);
+        }
+    }
+    let mut img = Image::new(
+        Extent3d {
+            width: 128,
+            height: 16,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        pixels,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    let data = img.data.as_mut().unwrap();
+    let (mut w, mut h, mut offset) = (128usize, 16usize, 0usize);
+    while w > 1 {
+        let next = data.len();
+        for y in 0..(h / 2).max(1) {
+            for x in 0..w / 2 {
+                for c in 0..4 {
+                    let i = offset + 4 * (2 * y * w + 2 * x) + c;
+                    let j = if h > 1 { i + 4 * w } else { i };
+                    let sum = [i, i + 4, j, j + 4]
+                        .map(|k| u16::from(data[k]))
+                        .iter()
+                        .sum::<u16>();
+                    data.push((sum / 4) as u8);
+                }
+            }
+        }
+        offset = next;
+        w /= 2;
+        h = (h / 2).max(1);
+        img.texture_descriptor.mip_level_count += 1;
+    }
+    img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_v: ImageAddressMode::Repeat,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        ..default()
+    });
+    img
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn railway_clearance_covers_endpoints_crowns_and_cross_bin_diagonals() {
+        let mut field = RailClearance::default();
+        let at = |x, z| DVec3::new(x, 100., z);
+        assert!(field.allows(at(0., 0.), 20.));
+        field.add(DVec2::splat(-512.), DVec2::splat(128.));
+        assert!(!field.allows(at(-256., -256.), 10.));
+        assert!(!field.allows(at(128., 148.), 20.));
+        assert!(field.allows(at(128., 148.1), 20.));
+        assert!(!field.allows(at(0., 20.), 20.));
+        assert!(field.allows(at(0., 20.), 5.));
+    }
+
+    #[test]
+    fn dates_are_half_open_and_undated_lines_are_modern_only() {
+        assert!(!active(1880, 1962, 1879));
+        assert!(active(1880, 1962, 1880));
+        assert!(active(1880, 1962, 1961));
+        assert!(!active(1880, 1962, 1962));
+        assert!(!active(0, 0, 1900));
+        assert!(active(0, 0, PRESENT_YEAR_CE));
+        assert!(!active(1880, 9999, PRESENT_YEAR_CE));
+    }
+
+    #[test]
+    fn validates_directory_and_mip_chain() {
+        assert!(Tile::parse(vec![0; HEADER - 1]).is_err());
+        let mut bytes = vec![0; HEADER + 12];
+        bytes[HEADER - 4] = 12;
+        assert!(Tile::parse(bytes.clone()).is_ok());
+        bytes[4] = 1;
+        assert!(Tile::parse(bytes).is_err());
+        let texture = track_texture();
+        assert_eq!(texture.texture_descriptor.mip_level_count, 8);
+        assert_eq!(
+            texture.data.unwrap().len(),
+            4 * (2048 + 512 + 128 + 32 + 8 + 4 + 2 + 1)
+        );
+    }
+
+    #[test]
+    #[ignore = "requires the worldwide railway bake"]
+    fn shipped_network_spans_six_continents_and_both_eras() {
+        for (lat, lon) in [
+            (38.87, -99.32),
+            (51.53, -0.12),
+            (28.64, 77.22),
+            (-33.87, 151.2),
+            (-1.29, 36.82),
+            (-34.6, -58.4),
+        ] {
+            let mut found = [false; 2];
+            for c in nearby(lat, lon) {
+                let path = format!(
+                    "{}/assets/railways/{}.rail",
+                    env!("CARGO_MANIFEST_DIR"),
+                    c.tile
+                );
+                let t = Tile::parse(std::fs::read(path).unwrap()).unwrap();
+                for edge in t.0[HEADER + t.offset(c.slot)..HEADER + t.offset(c.slot + 1)]
+                    .as_chunks::<12>()
+                    .0
+                {
+                    let start = u16::from_le_bytes([edge[8], edge[9]]);
+                    let end = u16::from_le_bytes([edge[10], edge[11]]);
+                    found[0] |= active(start, end, PRESENT_YEAR_CE);
+                    found[1] |= active(start, end, 1950);
+                }
+            }
+            assert_eq!(found, [true, true], "{lat},{lon}");
+        }
+    }
+}

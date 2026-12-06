@@ -42,3 +42,7 @@ crates/timefly/tests/assets/data/globe/bake.log
 
 # tools/shader-check: npm packages (npm ci from the lockfile)
 tools/shader-check/node_modules/
+
+# Generated from pinned sources by packaging/bake_railways.py
+/crates/timefly/assets/railways/*.rail
+/crates/timefly/assets/railways/.bake-*/

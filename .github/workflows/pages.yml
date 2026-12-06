@@ -17,6 +17,10 @@ on:
       - 'packaging/stage_climate.py'
       - 'packaging/stage_landuse.py'
       - 'crates/timefly/assets/landuse/**'
+      - 'crates/timefly/assets/railways/**'
+      - 'packaging/check_railways.py'
+      - 'packaging/bake_railways.py'
+      - '.github/actions/railways/**'
   workflow_dispatch:
 
 permissions:
@@ -79,6 +83,8 @@ jobs:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
 
+      - uses: ./.github/actions/railways
+
       - name: No trace spans on wasm (ruling R29)
         run: tools/dev/test-check-wasm-spans.sh
 
@@ -140,6 +146,7 @@ jobs:
           test -f _site/assets/data/tiles/manifest.json
           test -f _site/assets/data/climate/manifest.json
           test -f _site/assets/landuse/manifest.json
+          python3 packaging/check_railways.py _site/assets/railways
           test ! -e _site/assets/data/climate/bake.log
 
       # GitHub Pages: at most 1 GB per site and 100 MB per file.
