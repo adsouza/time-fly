@@ -2,7 +2,7 @@
 // one of the kit's form meshes (or the block tier's box) under the kit's one material, so Bevy
 // draws each form as one instanced batch (ruling R8). The entity's MeshTag carries the building's
 // material and seed (`building_tag` in settlement/material.rs):
-//   tag = material << 24 | seed & 0xFFFFFF.
+//   tag = temperate << 31 | material << 24 | seed & 0xFFFFFF.
 //
 // Vertex: the instance's transform (render space; its tile's anchor places it, as the scatter's
 // sets are placed) scales the unit form to the building's footprint and height; then the
@@ -222,6 +222,72 @@ fn face_axis_b(n: vec3<f32>) -> vec3<f32> {
     return vec3<f32>(0.0, 1.0, 0.0);
 }
 
+// Work in coordinates relative to the curved stem. Each leaf starts on the
+// stem, with independent growth nodes on either side. Return coverage distance
+// and light, picking the most interior leaf where blades overlap.
+fn runner(dx: f32, y: f32, progress: f32, seed: u32, detail: f32) -> vec2<f32> {
+    if abs(dx) > 0.32 || progress > 1.0 {
+        return vec2<f32>(-1.0, 0.0);
+    }
+    let scale = 1.0 - 0.5 * progress;
+    let side = seed ^ select(0u, 0x9351u, dx > 0.0);
+    let row = floor(y / 0.13);
+    var edge = 0.014 * scale - abs(dx);
+    var light = 0.14;
+    for (var k = -2; k <= 1; k++) {
+        let node = pcg(side ^ u32(i32(row) + k));
+        let dy = y - (row + f32(k) + 0.08 + 0.84 * unit(node)) * 0.13;
+        let angle = mix(-0.48, 0.98, unit(node ^ 17u));
+        let axis = normalize(vec2<f32>(1.0, angle));
+        let delta = vec2<f32>(abs(dx), dy);
+        let size = mix(0.095, 0.245, unit(node ^ 31u)) * scale;
+        let along = dot(delta, axis) / size;
+        let across = abs(dot(delta, vec2<f32>(-axis.y, axis.x))) / size;
+        // Rounded shoulders, shallow side lobes and a pointed tip.
+        let blade = 0.38 * sqrt(max(0.0, 1.0 - pow(abs(along - 0.38) / 0.62, 2.0)))
+            * (1.0 - 0.67 * along) + 0.072 * smoothstep(0.0, 0.15, 0.15 - abs(along - 0.38));
+        let d = size * min(min(along + 0.04, 1.0 - along), blade - across);
+        if d > edge {
+            edge = d;
+            light = 0.22 + 0.55 * unit(node ^ 53u) + 0.16 * along - 0.45 * across;
+        }
+    }
+    let canopy = scale * 0.13 - abs(dx);
+    return vec2<f32>(min(mix(canopy, edge, detail), (1.0 - progress) * 0.8), light);
+}
+
+fn ivy(p: vec2<f32>, half: f32, height: f32, seed: u32, pixel: f32, base: vec3<f32>) -> vec3<f32> {
+    let r = unit(seed);
+    if r >= 0.18 || half < 1.2 || p.y < 0.0 {
+        return base;
+    }
+    let h = min(height, 7.0) * mix(0.48, 0.94, unit(seed ^ 71u));
+    let t = p.y / max(h, 0.01);
+    let x = half - select(p.x, -p.x, r < 0.09);
+    let width = min(half * 0.57, 1.65);
+    if x > width + 0.35 || t > 1.0 {
+        return base;
+    }
+    let detail = 1.0 - smoothstep(0.025, 0.12, pixel);
+    let phase = r * 35.0;
+    let stem = width * (0.28 + 0.055 * sin(p.y * 2.3 + phase) + 0.025 * sin(p.y * 5.0));
+    let outer = stem + width * smoothstep(0.0, 0.48, t) * (0.58 + 0.07 * sin(p.y * 3.1));
+    let inner = stem - width * smoothstep(0.12, 0.47, t) * 0.19;
+    let a = runner(x - stem, p.y, t, seed, detail);
+    let b = runner(x - outer, p.y, t / 0.76, seed ^ 103u, detail);
+    let c = runner(x - inner, p.y, t / 0.58, seed ^ 197u, detail);
+    let pair = select(a, b, b.x > a.x);
+    let vine = select(pair, c, c.x > pair.x);
+    let aa = clamp(pixel * 0.65, 0.004, 0.055);
+    if vine.x < -aa {
+        return base;
+    }
+    let cover = smoothstep(-aa, aa, vine.x);
+    let sun = value_noise(p * 3.6, seed) * 0.32 + mix(0.42, vine.y, detail) * 0.68;
+    let green = mix(vec3<f32>(0.008, 0.029, 0.012), vec3<f32>(0.12, 0.265, 0.052), sun);
+    return mix(base, green, cover);
+}
+
 @vertex
 fn vertex(in: Vertex) -> SettlementVertexOutput {
     let world_from_local = get_world_from_local(in.instance_index);
@@ -264,7 +330,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     @if(VISIBILITY_RANGE_DITHER)
     visibility_range_dither(in.position, in.visibility_range_dither);
     let tag = get_tag(in.instance_index);
-    let material = min(tag >> 24u, 3u);
+    let material = min((tag >> 24u) & 127u, 3u);
     let seed = tag & 0xFFFFFFu;
     let entry = material * 2u + min(u32(in.part.x), 1u);
     let surface = look.surfaces[entry];
@@ -291,11 +357,18 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
     let painted = max(o.x, o.y) > 0.5;
     let opening_colour = select(RECESS, TIMBER * jitter, o.y > 0.5);
     let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
-    let albedo = select(
+    var albedo = select(
         select(texel * surface.yzw * jitter * weather, opening_colour, painted),
         look.means[entry].rgb,
         block,
     );
+    let pixel = length(fwidth(in.face_m));
+    // Surface layers: baked brick, whitewash and stone.
+    let masonry = layer == 0 || layer == 2 || layer == 6;
+    if wall && !painted && masonry && (tag >> 31u) != 0u && abs(face.y) < 0.08 {
+        let side = select(1u, 2u, face.x > 0.0) + select(0u, 2u, face.z > 0.0);
+        albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
+    }
     let normal = select(bent, face, block || painted);
     let roughness = select(nr.w, 0.95, block || painted);
 

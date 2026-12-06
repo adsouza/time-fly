@@ -132,6 +132,8 @@ pub struct PlacedBuilding {
     /// Its platform is faced in stone (the kit's baked brick), not mud brick: a Tairona
     /// terrace ([`terrace_levels`]) or a Diquís house mound faced with river cobbles.
     pub stone_platform: bool,
+    /// Site climate permits climbing ivy on masonry.
+    pub temperate: bool,
 }
 
 /// A terrace's least height (m) above the highest ground under its house: the Tairona's
@@ -494,6 +496,7 @@ impl TileJob {
                         mesh,
                         platform_base_m,
                         stone_platform,
+                        temperate: seat.climate == Climate::Temperate,
                     });
                 }
                 seat.next = end;

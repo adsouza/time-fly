@@ -144,7 +144,7 @@ pub fn spawn_building(
     let (full_range, block_range) = tier_ranges();
     let mut transform = building_transform(&b.building, b.ground_m);
     transform.translation -= anchor.as_vec3();
-    let tag = MeshTag::new(building_tag(b.building.material.0, b.seed));
+    let tag = MeshTag::new(building_tag(b.building.material.0, b.seed, b.temperate));
     let finish = Design::from_form(b.building.form)
         .and_then(|d| assets.finishes.get(Finish::of(d) as usize));
     let material = MeshMaterial3d(finish.unwrap_or_else(|| assets.material(b.kit)).clone());
@@ -174,7 +174,7 @@ pub fn spawn_building(
         // A stone-faced platform is walled in the kit's baked brick (the Tairona's terraces,
         // the Diquís cobble-faced mounds).
         let tag = if b.stone_platform {
-            MeshTag::new(building_tag(MATERIAL_BAKED_BRICK.0, b.seed))
+            MeshTag::new(building_tag(MATERIAL_BAKED_BRICK.0, b.seed, false))
         } else {
             tag
         };
