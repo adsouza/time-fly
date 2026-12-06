@@ -574,6 +574,7 @@ fn kit_scene(world: &mut World) -> (usize, usize) {
                 mesh: timefly::settlement::meshes::form_index(b.form) as u16,
                 platform_base_m: raised.then_some(-0.3),
                 stone_platform: false,
+                temperate: true,
             });
         }
     }

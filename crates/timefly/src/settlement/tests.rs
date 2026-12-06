@@ -523,6 +523,7 @@ fn raised_buildings_stand_on_their_platforms() {
         mesh: 1,
         platform_base_m: Some(62.5),
         stone_platform: false,
+        temperate: true,
     };
     let world = building_transform(&building, raised.ground_m)
         * platform_transform(&raised).expect("a platform");
@@ -614,6 +615,7 @@ fn a_courtyard_houses_colliders_leave_its_courtyard_open() {
             mesh: 0,
             platform_base_m: None,
             stone_platform: false,
+            temperate: true,
         };
         let boxes: Vec<Obstacle> = placed.obstacles().collect();
         assert_eq!(boxes.len(), 4, "{boxes:?}");
@@ -727,6 +729,7 @@ fn regional_gates_leave_a_flight_path() {
             mesh: super::meshes::regional_index(design),
             platform_base_m: None,
             stone_platform: false,
+            temperate: true,
         };
         let world = super::meshes::building_transform(&b.building, b.ground_m);
         let blocked = |x, y| {
