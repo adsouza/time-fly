@@ -618,11 +618,13 @@ fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
     if !matches!(kit.detail, kits::DeckDetail::Passenger { steam: true, .. }) {
         return vec![];
     }
-    let caps = kit.funnels.chunks_exact(2);
-    let skip = usize::from(caps.len() > 2);
-    caps.skip(skip)
-        .map(|pair| {
-            let cap = &pair[1];
+    let (stacks, remainder) = kit.funnels.as_chunks::<2>();
+    debug_assert!(remainder.is_empty());
+    let skip = usize::from(stacks.len() > 2);
+    stacks
+        .iter()
+        .skip(skip)
+        .map(|[_, cap]| {
             Vec3::new(
                 cap.at * length * 0.5,
                 kit.form.deck_m + cap.base_m + cap.height_m,
