@@ -39,7 +39,8 @@ Hawaiian shields, multiple summits in one region and each event’s stop.
 
 Check the four flights visually on Metal and WebGPU. Add
 volcanic surface materials, dated activity, plumes and crater glow. Verify
-regional seams, performance and captures before Task 22.
+performance and captures before Task 22. Check regional seams at the start of
+[M5 Task 22](../superpowers/plans/2026-12-02-milestone-5.md#task-22-verification-documentation-and-close-out).
 
 ## Local terrain probe on 2026-12-05
 
