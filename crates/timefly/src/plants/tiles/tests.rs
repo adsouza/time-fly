@@ -1632,3 +1632,35 @@ fn evicted_pools_are_reused_only_for_their_own_key_and_material() {
     );
     assert_tiles_from(&app, &grid);
 }
+
+#[test]
+fn dinosaurs_follow_shrub_tiles_and_disappear_in_the_present() {
+    use crate::plants::dinosaurs;
+    let mut app = plant_app(GenMode::Parallel);
+    app.init_asset::<StandardMaterial>();
+    dinosaurs::install(&mut app);
+    let past = finland(YearsBp::from_myr(150.0), BiomeClass::TemperateRainforest);
+    enter(&mut app, &past);
+    place_camera(&mut app, 1000., 2000., 10., DVec2::Y);
+    settle(&mut app, 400);
+    let mut poses = app
+        .world_mut()
+        .query_filtered::<&ChildOf, With<dinosaurs::Pose>>();
+    let parents: HashSet<_> = poses.iter(app.world()).map(ChildOf::parent).collect();
+    assert!(!parents.is_empty());
+    let tiles = app.world().resource::<PlantTiles>();
+    assert!(parents.iter().all(|id| {
+        tiles
+            .placed()
+            .any(|tile| tile.entity == *id && tile.key.class == SizeClass::Shrub)
+    }));
+    let today = finland(YearsBp(0.), BiomeClass::TemperateRainforest);
+    enter(&mut app, &today);
+    app.world_mut().write_message(RegionSnapshotChanged {
+        from: past.spec.snapshot,
+        to: today.spec.snapshot,
+        spec: today.spec,
+    });
+    settle(&mut app, 400);
+    assert_eq!(poses.iter(app.world()).count(), 0);
+}
