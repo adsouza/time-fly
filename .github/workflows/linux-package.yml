@@ -1,9 +1,9 @@
 # Linux x86-64 test packages: a .deb and a single-file Flatpak bundle from one optimized build.
 # Manual (workflow_dispatch) or on v* tags only, to save CI minutes. No secrets.
 #
-# Jobs: `test` (ci-test profile gates) runs in parallel with `build` (optimized binary: `dist`
+# Jobs: the `test` matrix runs in parallel with `build` (optimized binary: `dist`
 # on tags, `release` otherwise; data; .deb);
-# `flatpak` needs both. Caches: Rust targets per job (rust-cache, saved on failure too, never
+# `flatpak` needs both. Caches: Rust targets (tests read CI caches, build saves even on failure, never
 # on tags: a tag's cache is visible only to that tag's runs), uv
 # downloads, the raw data (keyed on data/sources.json), the baked globe, the baked region
 # tiles and the baked past climate (each keyed on its inputs; when the globe and tiles hit,
@@ -33,6 +33,10 @@ jobs:
   test:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [main, journey_bench, region_bench]
     steps:
       - uses: actions/checkout@v7
 
@@ -46,38 +50,68 @@ jobs:
       - name: Rust toolchain (rust-toolchain.toml)
         run: rustup toolchain install && rustc --version
 
+      # Same runner, profile and workspace features as ci.yml. Only its check
+      # job writes these caches. A cold runner still builds everything it needs.
       - uses: Swatinem/rust-cache@v2
         with:
-          cache-on-failure: true
-          save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          shared-key: check
+          save-if: false
+      - uses: actions/cache/restore@v6
+        with:
+          path: target/ci-test/incremental
+          key: ci-test-incremental-${{ github.sha }}
+          restore-keys: ci-test-incremental-
+      - name: Match CI incremental builds
+        run: |
+          echo CARGO_INCREMENTAL=1 >>"$GITHUB_ENV"
+          mkdir -p ci-logs
 
       # setup-uv publishes no major-version tag, so it is pinned to a release.
       - uses: astral-sh/setup-uv@v10.3.3
+        if: matrix.suite == 'main'
         with:
           enable-cache: true
           cache-dependency-glob: tools/bake/uv.lock
 
       - name: Bake tool tests
+        if: matrix.suite == 'main'
         working-directory: tools/bake
         run: |
-          mkdir -p ../../ci-logs
           uv run --locked pytest -q 2>&1 | tee ../../ci-logs/pytest.txt
 
-      # Both test steps use the `ci-test` profile (Cargo.toml): dependencies unoptimized, so
-      # Bevy compiles far faster than at the dev profile's opt-level 3. The two steps share it.
-      - name: Core tests
-        run: cargo test --locked --profile ci-test -p timefly_core 2>&1 | tee ci-logs/cargo-test-timefly_core.txt
+      # Run the two slow integration binaries on their own runners. Derive
+      # the remaining targets from Cargo so new tests are included by default.
+      - name: Core and game tests
+        if: matrix.suite == 'main'
+        run: |
+          cargo metadata --locked --no-deps --format-version 1 > "$RUNNER_TEMP/metadata.json"
+          jq -r '
+            .workspace_members as $members
+            | .packages[] | select(.id as $id | $members | index($id))
+            | .targets[] | select(.test)
+            | select(.kind == ["test"] or .kind == ["example"])
+            | "\(.kind[0]) \(.name)"' "$RUNNER_TEMP/metadata.json" > "$RUNNER_TEMP/targets"
+          args=(--lib --bins)
+          while read -r kind name; do
+            case "$kind:$name" in
+              test:journey_bench|test:region_bench) continue ;;
+            esac
+            args+=("--$kind" "$name")
+          done < "$RUNNER_TEMP/targets"
+          tools/dev/run-test-binaries.sh --locked --profile ci-test --workspace "${args[@]}" 2>&1 | tee ci-logs/tests.txt
+          cargo test --locked --profile ci-test --workspace --doc 2>&1 | tee ci-logs/docs.txt
 
-      # CPU-only: the data loader on the tiny bake, the crash flow, `--check-data`. The GPU
-      # globe test is #[ignore].
-      - name: Game crate tests
-        run: cargo test --locked --profile ci-test -p timefly 2>&1 | tee ci-logs/cargo-test-timefly.txt
+      - name: Benchmark tests
+        if: matrix.suite != 'main'
+        env:
+          BENCH: ${{ matrix.suite }}
+        run: cargo test --locked --profile ci-test --workspace --test "$BENCH" 2>&1 | tee "ci-logs/$BENCH.txt"
 
       - name: Upload test output
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-logs
+          name: ${{ matrix.suite == 'main' && 'test-logs' || format('test-logs-{0}', matrix.suite) }}
           path: ci-logs/
           if-no-files-found: warn
           retention-days: 14
