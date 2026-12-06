@@ -18,6 +18,8 @@
 //! [`PlantPlugin`] is all of it; [`add_headless_plant_systems`] the same without the renderer,
 //! for tests that set [`tiles::PlantView`] themselves.
 
+mod beach;
+mod birds;
 mod canopy;
 mod dinosaurs;
 pub mod material;
@@ -43,6 +45,8 @@ impl Plugin for PlantPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(PlantMaterialPlugin);
         canopy::add_systems(app);
+        birds::install(app);
+        beach::install(app);
         dinosaurs::install(app);
         tiles::add_plant_tile_systems(app);
         obstacles::add_obstacle_systems(app);
