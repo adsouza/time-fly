@@ -506,3 +506,66 @@ fn distant_route_points_are_dropped_without_joining_separate_visits() {
     assert_eq!(runs[0].len(), 18);
     assert!(runs[0].iter().eq(runs[1].iter().rev()));
 }
+
+#[test]
+fn passenger_generations_have_distinct_profiles_and_working_funnels() {
+    for (id, age, stacks, working) in [
+        ("ocean-mail", 136., 2, 2),
+        ("ocean-express", 114., 4, 3),
+        ("ocean-normandie", 91., 3, 2),
+        ("ocean-cunard", 0., 1, 0),
+        ("ocean-alaska", 0., 1, 0),
+    ] {
+        let v = shipped_vessels().iter().find(|v| v.id == id).unwrap();
+        assert!(sails(v, YearsBp(age)));
+        assert_eq!(sails(v, YearsBp(0.)), age == 0.);
+        let kit = kits::kit(&v.type_id).unwrap();
+        assert_eq!(kit.funnels.len(), stacks * 2);
+        let mouths = exhausts(&kit, v.hull.length_m as f32);
+        assert_eq!(mouths.len(), working);
+        assert!(mouths.iter().all(|p| p.y > kit.form.deck_m + 15.));
+        assert!(kit.colours.iter().any(|p| p.luminous));
+    }
+}
+
+#[test]
+fn deep_sea_traffic_passes_to_starboard() {
+    let v = shipped_vessels()
+        .iter()
+        .find(|v| v.id == "ocean-cunard")
+        .unwrap();
+    let mut spec = RegionSpec::new(geo_to_render(latlon_to_geo(43., -45.)), YearsBp(0.), 7);
+    spec.inner_res = 65;
+    spec.apron_res = 65;
+    let field = |size| {
+        let mut f = Field::dry(65, size, vec![-100.; 65 * 65], vec![[0; 4]; 65 * 65]);
+        f.water_level_m_mut().fill(0.);
+        f
+    };
+    let grid = RegionGrid {
+        spec,
+        inner: field(REGION_SIZE_M),
+        apron: field(APRON_SIZE_M),
+        boulders: vec![],
+    };
+    let path = DrawnPath::new(vec![-DVec2::X * 5000., DVec2::X * 5000.], vec![1000.; 2]);
+    let at = |phase_m| {
+        boat_pose(
+            &grid,
+            &path,
+            v,
+            &Ship {
+                route: 0,
+                slot: 0,
+                seed: 1,
+                phase_m,
+                wake: Entity::PLACEHOLDER,
+            },
+            0.,
+        )
+    };
+    let (a, b) = (at(5000.), at(15000.));
+    assert_eq!(a.heading, -b.heading);
+    assert!(a.at_m.z > 0. && b.at_m.z < 0.);
+    assert!(a.at_m.z - b.at_m.z > v.hull.beam_m);
+}

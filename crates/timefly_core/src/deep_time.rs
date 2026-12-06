@@ -168,8 +168,12 @@ impl StopCatalog {
     pub fn shipped() -> &'static StopCatalog {
         static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
         CATALOG.get_or_init(|| {
-            StopCatalog::new(&STANDARD_SNAPSHOTS, &cultural_stop_grid())
-                .expect("the shipped stop catalog")
+            // Liner-era dates sit outside the evenly spaced ancient grid.
+            let mut cultural = [1935, 1912, 1890]
+                .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
+                .to_vec();
+            cultural.extend(cultural_stop_grid());
+            StopCatalog::new(&STANDARD_SNAPSHOTS, &cultural).expect("the shipped stop catalog")
         })
     }
 
@@ -358,9 +362,9 @@ mod tests {
     #[test]
     fn stop_stepping() {
         let c = catalog();
-        assert_eq!(c.next(YearsBp(0.0)).0, 100.0);
+        assert_eq!(c.next(YearsBp(0.0)).0, 91.0);
         assert_eq!(c.next(YearsBp(150.0)).0, 500.0);
-        assert_eq!(c.prev(YearsBp(150.0)).0, 100.0);
+        assert_eq!(c.prev(YearsBp(150.0)).0, 136.0);
         assert_eq!(c.prev(YearsBp(0.0)).0, 0.0);
         assert_eq!(c.next(YearsBp(540.0e6)).0, 540.0e6);
         assert_eq!(c.prev(YearsBp(540.0e6)).0, 400.0e6);
@@ -396,8 +400,9 @@ mod tests {
     }
 
     #[test]
-    fn twenty_seven_cultural_stops() {
-        assert_eq!(cultural(), APPENDIX_A);
+    fn modern_and_ancient_cultural_stops() {
+        assert_eq!(cultural()[..3], [91., 114., 136.]);
+        assert_eq!(cultural()[3..], APPENDIX_A);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }
@@ -411,7 +416,7 @@ mod tests {
             / f64::from(CULTURAL_STOP_INTERVALS);
         assert!((step - 0.00486).abs() < 1e-5, "{step}");
         let mut taken = Vec::new();
-        for &age in &cultural() {
+        for &age in &cultural()[3..] {
             let k = (years_to_slider(YearsBp(age)) - from) / step;
             assert!((k - k.round()).abs() < 0.1, "{age} is {k} steps from 1 ka");
             taken.push(k.round() as u32);
@@ -433,7 +438,7 @@ mod tests {
             round_to_calendar_decade(YearsBp(12_000.0)),
             YearsBp(11_995.0)
         );
-        for age in cultural() {
+        for age in cultural().into_iter().skip(3) {
             let year = if age <= 2025.0 {
                 2026.0 - age
             } else {
