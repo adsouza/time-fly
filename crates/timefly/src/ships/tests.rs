@@ -487,6 +487,14 @@ fn vessels_sail_in_their_eras() {
     ] {
         assert!(sails(by_id(id), age), "{id}");
     }
+    for id in ["solent-dinghy", "solent-yacht"] {
+        let v = by_id(id);
+        assert!(sails(v, YearsBp(0.0)));
+        assert!(!sails(v, YearsBp(100.0)));
+        let kit = kits::kit(&v.type_id).unwrap();
+        assert!(matches!(kit.masts[0].rig, kits::Rig::Sloop { .. }));
+        assert_eq!(meshes::kit_geometry(&kit, &v.hull).sails.len(), 1);
+    }
     // A sea lane's.
     assert!(sails(by_id("aegean-galley"), bce_age(1340.0)));
     assert!(!sails(by_id("aegean-galley"), bce_age(2975.0)));

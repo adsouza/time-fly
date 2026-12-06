@@ -483,6 +483,39 @@ fn the_water_rule_bites_at_the_shore() {
     );
 }
 
+#[test]
+fn bulrushes_follow_modern_river_and_lake_banks() {
+    let grid = modern_water_grid();
+    let field = field_of(grid);
+    for x in [-9_980.0, 12_700.0, 0.0] {
+        let tile = TileRect {
+            min_m: [x - 48.0, -48.0],
+            size_m: 96.0,
+        };
+        let plants = place_tile(&field, SizeClass::Ground, tile);
+        let rushes: Vec<_> = plants
+            .iter()
+            .filter(|p| p.kind == PlantKind::Bulrush)
+            .collect();
+        assert_eq!(!rushes.is_empty(), x != 0.0, "bank at {x}");
+        for p in rushes {
+            let (px, pz) = (p.local_m.x, p.local_m.z);
+            assert!((1.2..=2.2).contains(&p.height_m));
+            assert!(near_drawn_water(grid, px, pz));
+            assert!(!in_drawn_water(grid, px, pz));
+        }
+        let ancient = PlantField {
+            age: YearsBp::from_myr(100.0),
+            ..field_of(grid)
+        };
+        assert!(
+            place_tile(&ancient, SizeClass::Ground, tile)
+                .iter()
+                .all(|p| p.kind != PlantKind::Bulrush)
+        );
+    }
+}
+
 /// No tree, shrub or grass stands in the strip of beach the swash floods at its top (bug shots
 /// of 2026-12-03: a Lake Erie forest whose trunks and ferns stood in the swash), and the strip
 /// is there to keep them out of: cells on the lake's shore are turned down for it.
@@ -501,7 +534,10 @@ fn no_plant_stands_in_the_swash() {
                 let d = decide(&f, class, &cell);
                 swash_cells += usize::from(d.in_swash);
                 if let Some(p) = d.plant
-                    && !matches!(p.kind, PlantKind::MicrobialMat | PlantKind::EarlyStalk)
+                    && !matches!(
+                        p.kind,
+                        PlantKind::MicrobialMat | PlantKind::EarlyStalk | PlantKind::Bulrush
+                    )
                 {
                     let crest = swash_crest_m(g, p.local_m.x, p.local_m.z);
                     assert!(crest <= 0.0, "{p:?}: the swash covers it by {crest} m");

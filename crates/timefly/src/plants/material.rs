@@ -131,10 +131,12 @@ pub enum PlantPart {
     Frond = 5,
     /// A moss cushion: solid, coloured as grass, and given the moss detail near the camera.
     Moss = 6,
+    /// Row crops carry linear RGB in UV and colour alpha.
+    Crop = 7,
 }
 
 impl PlantPart {
-    pub const ALL: [PlantPart; 7] = [
+    pub const ALL: [PlantPart; 8] = [
         PlantPart::Bark,
         PlantPart::Leaf,
         PlantPart::Grass,
@@ -142,11 +144,15 @@ impl PlantPart {
         PlantPart::Rock,
         PlantPart::Frond,
         PlantPart::Moss,
+        PlantPart::Crop,
     ];
 
     /// Leaves, fronds and grass: alpha-masked, and dithered out near the camera.
     pub fn is_foliage(self) -> bool {
-        matches!(self, PlantPart::Leaf | PlantPart::Frond | PlantPart::Grass)
+        matches!(
+            self,
+            PlantPart::Leaf | PlantPart::Frond | PlantPart::Grass | PlantPart::Crop
+        )
     }
 
     /// Bark, rock, grass and moss: darkened toward their base ([`base_shade`]).

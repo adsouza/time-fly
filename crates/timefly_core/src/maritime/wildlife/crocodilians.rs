@@ -165,6 +165,7 @@ pub(super) fn scan(
                 continue;
             };
             out.push(Encounter {
+                member: 0,
                 animal,
                 centre,
                 seed: cell.seed,

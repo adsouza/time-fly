@@ -101,12 +101,43 @@ pub fn parcel_at(xz: [f32; 2]) -> Parcel {
     parcel_frame(xz).0
 }
 
+/// Long axis of the painted rows, in radians from +x toward +z.
+pub fn row_angle(block: [i32; 2]) -> f32 {
+    unit_hash(block, SEED_ANGLE) * std::f32::consts::PI
+}
+
+/// A row centre clear of the shader's tracks and hedges. Returns the parcel
+/// key and ripeness, excluding tilled soil. Callers also check cropland share.
+pub fn planted_row(xz: [f32; 2], block: [i32; 2], half_length: f32) -> Option<([i32; 2], bool)> {
+    let (parcel, q, size) = parcel_frame(xz);
+    if parcel.block != block {
+        return None;
+    }
+    let key = parcel_key(parcel.block, parcel.cell);
+    let kind = unit_hash(key, 0x51a7e9);
+    if kind < 0.33 {
+        return None;
+    }
+    let b = block_coords(xz);
+    for i in 0..2 {
+        let edge = q[i] - parcel.cell[i] as f32 * size[i];
+        let track = (b[i] - b[i].floor()) * PARCEL_BLOCK_M;
+        let extent = if i == 0 { half_length } else { 0.4 };
+        if edge.min(size[i] - edge) < 0.8 + extent
+            || track.min(PARCEL_BLOCK_M - track) < 3.0 + half_length
+        {
+            return None;
+        }
+    }
+    Some((key, kind >= 0.66))
+}
+
 /// The parcel under region-local `xz` (m), with `xz` in its block's turned frame and the
 /// block's parcel size (m): `fields_at`'s `q` and `size`.
 fn parcel_frame(xz: [f32; 2]) -> (Parcel, [f32; 2], [f32; 2]) {
     let b = block_coords(xz);
     let block = [b[0].floor() as i32, b[1].floor() as i32];
-    let angle = unit_hash(block, SEED_ANGLE) * std::f32::consts::PI;
+    let angle = row_angle(block);
     let axis = [angle.cos(), angle.sin()];
     let q = [
         xz[0] * axis[0] + xz[1] * axis[1],
@@ -128,12 +159,16 @@ fn parcel_frame(xz: [f32; 2]) -> (Parcel, [f32; 2], [f32; 2]) {
     (parcel, q, size)
 }
 
-/// A parcel's hash against the crop and pasture shares.
-fn parcel_hash(block: [i32; 2], cell: [i32; 2]) -> f32 {
-    let keyed = [
+fn parcel_key(block: [i32; 2], cell: [i32; 2]) -> [i32; 2] {
+    [
         cell[0].wrapping_add(block[0].wrapping_mul(4096)),
         cell[1].wrapping_add(block[1].wrapping_mul(4096)),
-    ];
+    ]
+}
+
+/// A parcel's hash against the crop and pasture shares.
+fn parcel_hash(block: [i32; 2], cell: [i32; 2]) -> f32 {
+    let keyed = parcel_key(block, cell);
     // Neighbours often share a holding. Split a uniform draw into independent
     // and grouped parcels, rescaling the independent part to retain area shares.
     let h = unit_hash(keyed, SEED_FARMED);

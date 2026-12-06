@@ -87,6 +87,12 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
     use PlantKind::*;
     let build: fn(usize, PlantLod) -> PlantVariantMeshes = match kind {
         BroadleafTree => trees::broadleaf,
+        VineTree => trees::vine_tree,
+        Acacia | Baobab | Eucalyptus => {
+            return (0..PLANT_VARIANTS)
+                .map(|v| trees::regional::woodland(kind, v, lod))
+                .collect();
+        }
         ConiferTree => trees::conifer,
         Palm => trees::palm,
         TreeFern => trees::tree_fern,
@@ -100,6 +106,7 @@ pub fn plant_meshes(kind: PlantKind, lod: PlantLod) -> Vec<PlantVariantMeshes> {
         Shrub => understorey::shrub,
         Cactus => understorey::cactus,
         Succulent => understorey::succulent,
+        Bulrush => |v, _| ground::bulrush(v),
         GrassTuft => |v, _| ground::grass_tuft(v),
         Mushroom => |v, _| ground::mushroom(v),
         Moss => |v, _| ground::moss(v),

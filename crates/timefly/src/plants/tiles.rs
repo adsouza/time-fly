@@ -537,6 +537,19 @@ pub struct PlacedTile {
     pub order: u64,
 }
 
+impl PlacedTile {
+    /// Test the nearest tile edge, allowing for crowns beyond the boundary.
+    pub(super) fn nearby_tree(&self, view: &PlantView, range: f64) -> bool {
+        if !self.shown || self.key.class != SizeClass::Tree {
+            return false;
+        }
+        let rect = self.key.rect();
+        let min = DVec2::from(rect.min_m);
+        let camera = view.camera_local_m.xz();
+        camera.distance_squared(camera.clamp(min, min + rect.size_m)) < (range + 6.).powi(2)
+    }
+}
+
 /// A pool's set holds every instance within this slack (m) of showing from the camera's place
 /// at its tile's last refresh, so it holds whatever shows until the camera has moved this far
 /// (less any growth of the cap distance), and an instance leaves it only far past its fade.

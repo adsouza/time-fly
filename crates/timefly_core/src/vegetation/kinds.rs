@@ -36,6 +36,11 @@ pub enum PlantKind {
     EarlyStalk,
     MicrobialMat,
     Boulder,
+    Acacia,
+    Baobab,
+    Eucalyptus,
+    VineTree,
+    Bulrush,
 }
 
 /// Mesh variants per kind (the shell's `PLANT_VARIANTS`): a plant draws variant
@@ -84,7 +89,7 @@ impl SizeClass {
 
 impl PlantKind {
     /// Every kind, in discriminant order (`ALL[i] as usize == i`).
-    pub const ALL: [PlantKind; 20] = [
+    pub const ALL: [PlantKind; 25] = [
         PlantKind::BroadleafTree,
         PlantKind::ConiferTree,
         PlantKind::Palm,
@@ -105,6 +110,11 @@ impl PlantKind {
         PlantKind::EarlyStalk,
         PlantKind::MicrobialMat,
         PlantKind::Boulder,
+        PlantKind::Acacia,
+        PlantKind::Baobab,
+        PlantKind::Eucalyptus,
+        PlantKind::VineTree,
+        PlantKind::Bulrush,
     ];
 
     /// The kind a stored byte holds (`None` past the last).
@@ -116,10 +126,10 @@ impl PlantKind {
     pub fn class(self) -> SizeClass {
         use PlantKind::*;
         match self {
-            BroadleafTree | ConiferTree | Palm | TreeFern | Ginkgo | GiantClubmoss
-            | GiantHorsetail | Prototaxites => SizeClass::Tree,
+            Acacia | Baobab | Eucalyptus | VineTree | BroadleafTree | ConiferTree | Palm
+            | TreeFern | Ginkgo | GiantClubmoss | GiantHorsetail | Prototaxites => SizeClass::Tree,
             Cycad | SeedFern | Fern | Shrub | Cactus | Succulent => SizeClass::Shrub,
-            GrassTuft | Mushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
+            GrassTuft | Bulrush | Mushroom | Moss | EarlyStalk | MicrobialMat => SizeClass::Ground,
             Boulder => SizeClass::Boulder,
         }
     }
@@ -135,7 +145,7 @@ impl PlantKind {
 /// | First forests | giant clubmosses and horsetails, tree ferns, seed ferns, ferns, moss; *Prototaxites* |
 /// | Conifer age | conifers, cycads, ginkgos, tree ferns, ferns, horsetails, moss |
 /// | Flowering plants | broadleaf, palms, conifers, ferns, shrubs, mushrooms, moss |
-/// | Modern | broadleaf, conifers, palms, shrubs, grass, cacti, succulents, mushrooms, ferns, moss |
+/// | Modern | broadleaf, conifers, palms, shrubs, grass, bulrushes, cacti, succulents, mushrooms, ferns, moss |
 ///
 /// - Boulders lie in every era.
 /// - Palms only when `age` < 80 Ma; *Prototaxites* only for 370–420 Ma, whichever era that is.
@@ -171,10 +181,13 @@ pub fn kind_allowed(
             E::FirstForests | E::ConiferAge | E::FloweringPlants | E::Modern
         ),
         ConiferTree => matches!(era, E::ConiferAge | E::FloweringPlants | E::Modern),
+        Acacia | Baobab => era == E::Modern && continent == Continent::Africa,
+        Eucalyptus => era == E::Modern && continent == Continent::Australia,
+        VineTree => era == E::Modern,
         BroadleafTree | Shrub => matches!(era, E::FloweringPlants | E::Modern),
         Palm => matches!(era, E::FloweringPlants | E::Modern) && ma < params::PALM_MAX_MA,
         Mushroom => matches!(era, E::FloweringPlants | E::Modern),
-        GrassTuft => era == E::Modern,
+        GrassTuft | Bulrush => era == E::Modern,
         Cactus => era == E::Modern && continent == Continent::Americas,
         Succulent => {
             era == E::Modern && matches!(continent, Continent::Africa | Continent::Eurasia)
@@ -200,6 +213,10 @@ mod tests {
         use PlantKind::*;
         let tree = [
             BroadleafTree,
+            Acacia,
+            Baobab,
+            Eucalyptus,
+            VineTree,
             ConiferTree,
             Palm,
             TreeFern,
@@ -209,7 +226,7 @@ mod tests {
             Prototaxites,
         ];
         let shrub = [Cycad, SeedFern, Fern, Shrub, Cactus, Succulent];
-        let ground = [GrassTuft, Mushroom, Moss, EarlyStalk, MicrobialMat];
+        let ground = [GrassTuft, Bulrush, Mushroom, Moss, EarlyStalk, MicrobialMat];
         for k in PlantKind::ALL {
             let want = if tree.contains(&k) {
                 SizeClass::Tree

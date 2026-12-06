@@ -16,6 +16,19 @@ individual sailings, wartime interruptions, seasons, or live traffic.
 | Present | Lombok Strait and south of the Cape of Good Hope | Seven hatch covers on ore carriers |
 | Present | Caribbean, western Mediterranean, Gulf of Alaska, Norwegian coast | White cruise ships with terraced decks and a pool |
 
+For recreational sailing, fly low at **Present**. Look for a blue dinghy
+with orange sails near shore and a navy cruising yacht with white sails
+and a white cabin farther out. Both carry a mainsail and jib. The following
+coordinates sit between the two courses in each area.
+
+| Sailing area | Latitude | Longitude |
+| --- | ---: | ---: |
+| Eastern Solent | 50.775 | -1.24 |
+| Bay of Palma | 39.51 | 2.66 |
+| Port Phillip, Melbourne | -37.92 | 144.93 |
+| Chesapeake Bay off Annapolis | 38.94 | -76.415 |
+| Hauraki Gulf | -36.68 | 174.865 |
+
 The three new dates use the normal cultural stop mechanism. The baked
 snapshots stay unchanged. The Gulf–Europe route uses separate Red Sea and
 Mediterranean legs. Panama traffic approaches from either ocean. Ships do

@@ -1,5 +1,6 @@
 //! A small pool of perched birds. Cache the eligible trunk rings on the
 //! owning tile, so a region or snapshot change also discards its perches.
+use super::dinosaurs::attention::{Response, Style};
 use super::{
     PlantTiles, PlantView,
     dinosaurs::{oval, taper},
@@ -18,10 +19,7 @@ use bevy::{
     prelude::*,
     transform::TransformSystems,
 };
-use timefly_core::vegetation::{
-    kinds::{SizeClass, plant_variant},
-    place::Plant,
-};
+use timefly_core::vegetation::{kinds::plant_variant, place::Plant};
 
 const CAP: usize = 16;
 const RANGE: f64 = 42.;
@@ -69,16 +67,6 @@ impl Perch {
 #[derive(Component)]
 struct Perches(Vec<Perch>);
 
-fn nearby(tile: &super::tiles::PlacedTile, view: &PlantView) -> bool {
-    if !tile.shown || tile.key.class != SizeClass::Tree {
-        return false;
-    }
-    let rect = tile.key.rect();
-    let min = bevy::math::DVec2::from(rect.min_m);
-    let camera = view.camera_local_m.xz();
-    camera.distance_squared(camera.clamp(min, min + rect.size_m)) < (RANGE + 6.).powi(2)
-}
-
 fn cache(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
@@ -91,7 +79,7 @@ fn cache(
     }
     for t in tiles
         .placed()
-        .filter(|t| nearby(t, &view) && !known.contains(t.entity))
+        .filter(|t| t.nearby_tree(&view, RANGE) && !known.contains(t.entity))
     {
         commands
             .entity(t.entity)
@@ -237,13 +225,18 @@ fn draw(
     origin: Res<RenderOrigin>,
     time: Res<Time>,
     cached: Query<&Perches>,
+    mut watching: Local<std::collections::HashMap<u32, Response>>,
     mut slots: Query<(&Slot, &mut Transform, &mut Visibility)>,
 ) {
+    let camera = view
+        .as_ref()
+        .map(|v| origin.to_render(v.camera_local_m))
+        .unwrap_or_default();
     let mut near = Vec::new();
     if let Some(view) = view
         && view.grid.spec.snapshot.0 <= 50e6
     {
-        for tile in tiles.placed().filter(|t| nearby(t, &view)) {
+        for tile in tiles.placed().filter(|t| t.nearby_tree(&view, RANGE)) {
             let Ok(perches) = cached.get(tile.entity) else {
                 continue;
             };
@@ -256,31 +249,54 @@ fn draw(
         }
         near.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.seed.cmp(&b.1.seed)));
     }
+    watching.retain(|seed, _| near.iter().take(CAP).any(|(_, p)| p.seed == *seed));
     let clock = time.elapsed_secs_wrapped();
-    for (Slot(i, part), mut transform, mut visibility) in &mut slots {
-        let Some(&(_, p)) = near
-            .get(*i)
-            .filter(|(_, p)| p.nest || !matches!(part, Part::Nest))
-        else {
-            visibility.set_if_neq(Visibility::Hidden);
-            continue;
-        };
+    // Advance each response once, even though a head has several paint layers.
+    let mut poses = [(
+        Transform::IDENTITY,
+        Transform::IDENTITY,
+        Transform::IDENTITY,
+    ); CAP];
+    for (i, &(_, p)) in near.iter().take(CAP).enumerate() {
         let bend = sway_offset(clock, p.seed, 1., SWAY_AMPLITUDE * p.sway);
         let yaw = Quat::from_rotation_y(p.yaw);
         let mut t = Transform::from_translation(
             origin.to_render(p.root) + yaw * Vec3::new(1.85 + bend.x, 0.23, bend.y),
         )
         .with_rotation(yaw);
-        if matches!(part, Part::Head | Part::Body) {
-            t.rotation *= Quat::from_rotation_y(if p.seed & 256 == 0 { 1.2 } else { -1.2 });
-        }
-        if matches!(part, Part::Head) {
-            let phase = clock * 1.85 + (p.seed % 627) as f32 * 0.01;
-            let turn = Quat::from_rotation_y(0.72 * phase.sin().powi(3))
-                * Quat::from_rotation_z(0.16 * (phase * 2.).sin());
-            t.translation += t.rotation * (HEAD - turn * HEAD);
-            t.rotation *= turn;
-        }
+        let branch = t;
+        t.rotation *= Quat::from_rotation_y(if p.seed & 256 == 0 { 1.2 } else { -1.2 });
+        let body = t;
+        let phase = clock * 1.85 + (p.seed % 627) as f32 * 0.01;
+        let idle = Quat::from_rotation_y(0.72 * phase.sin().powi(3))
+            * Quat::from_rotation_z(0.16 * (phase * 2.).sin());
+        let response = watching.entry(p.seed).or_default();
+        response.step(
+            Style::Bird,
+            t.rotation.inverse() * (camera - t.translation) - HEAD,
+            time.delta_secs(),
+        );
+        let turn = response.turn(Style::Bird)
+            * idle.slerp(Quat::IDENTITY, response.weight)
+            * Quat::from_rotation_x(0.24 * response.weight * (phase * 1.4).sin());
+        t.translation += t.rotation * (HEAD - turn * HEAD);
+        t.rotation *= turn;
+        poses[i] = (branch, body, t);
+    }
+    for (Slot(i, part), mut transform, mut visibility) in &mut slots {
+        let Some(_) = near
+            .get(*i)
+            .filter(|(_, p)| p.nest || !matches!(part, Part::Nest))
+        else {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
+        };
+        let (branch, body, head) = poses[*i];
+        let t = match part {
+            Part::Head => head,
+            Part::Body => body,
+            _ => branch,
+        };
         transform.set_if_neq(t);
         visibility.set_if_neq(Visibility::Inherited);
     }

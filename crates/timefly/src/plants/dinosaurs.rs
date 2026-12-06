@@ -1,8 +1,19 @@
-//! Decorative prehistoric encounters. Each shrub tile owns its
+//! Decorative wildlife encounters. Each shrub tile owns its
 //! encounter, so hiding, eviction and snapshot changes follow the vegetation.
+pub(super) mod attention;
+use attention::{Attention, Style};
+mod bamboo;
 mod cenozoic;
+mod desert;
+mod drinking;
 mod early;
+mod fauna;
 mod grazers;
+mod herds;
+mod llama;
+mod mangroves;
+mod modern;
+mod snakes;
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::ships::meshes::Builder;
@@ -19,10 +30,13 @@ use timefly_core::vegetation::{
 };
 
 pub(super) fn install(app: &mut App) {
+    desert::install(app);
     app.add_systems(Startup, setup).add_systems(
         PostUpdate,
         (
             populate.after(PlantTileSystems),
+            attention::update,
+            llama::animate_spit.after(RenderOriginSystems),
             animate.after(RenderOriginSystems),
         )
             .chain()
@@ -35,9 +49,18 @@ struct Surveyed;
 
 #[derive(Clone, Copy)]
 enum Motion {
+    Head(Vec3, Style),
+    Jaw(Vec3, f32),
+    Ear(Vec3),
+    Blink(f32),
+    Tongue,
+    Spit,
+    Wake(Vec3),
+    Forelimbs(Vec3),
     Still,
     Chew(Vec3),
     Swing(Vec3),
+    Drink(Vec3, f32),
     Tusks(Vec3),
     Nod(Vec3, f32),
     Breathe,
@@ -50,6 +73,7 @@ pub(super) struct Pose {
     scale: f32,
     phase: f32,
     motion: Motion,
+    attention: Option<Entity>,
 }
 
 #[derive(Resource)]
@@ -149,7 +173,17 @@ fn bars(b: &mut Builder, sections: &[[f32; 4]]) {
     }
 }
 
-fn browser() -> (Painted, Painted, Painted) {
+type Model = Vec<(Painted, Motion)>;
+// Overlap the two profile rings with a rounded joint so turning never exposes an open tube.
+fn split_neck(body: &mut Builder, head: &mut Builder, sections: &[[f32; 4]], i: usize) -> Vec3 {
+    profile(body, &sections[..=i], 0.);
+    profile(head, &sections[i..], 0.);
+    let [x, y, h, w] = sections[i];
+    let pivot = Vec3::new(x, y, 0.);
+    oval(body, pivot, Vec3::new(h.max(w), h, w) * 1.05);
+    pivot
+}
+fn browser() -> Model {
     let mut body = Builder::default();
     let mut details = Builder::default();
     let sections = [
@@ -175,7 +209,9 @@ fn browser() -> (Painted, Painted, Painted) {
         [4.42, 1.09, 0.16, 0.25],
         [4.48, 1.07, 0.11, 0.21],
     ];
-    profile(&mut body, &sections, 0.);
+    let mut skull = Builder::default();
+    let mut face = Builder::default();
+    let pivot = split_neck(&mut body, &mut skull, &sections, 14);
     bars(&mut details, &sections[2..13]);
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, z * side);
@@ -204,17 +240,17 @@ fn browser() -> (Painted, Painted, Painted) {
             }
         }
         oval(
-            &mut body,
+            &mut skull,
             at(3.96, 1.4, 0.235),
             Vec3::new(0.16, 0.075, 0.084),
         );
         oval(
-            &mut details,
+            &mut face,
             at(3.98, 1.32, 0.29),
             Vec3::new(0.077, 0.073, 0.049),
         );
         oval(
-            &mut details,
+            &mut face,
             at(4.38, 1.16, 0.208),
             Vec3::new(0.05, 0.028, 0.028),
         );
@@ -231,14 +267,20 @@ fn browser() -> (Painted, Painted, Painted) {
         ],
         0.,
     );
-    (
-        painted(body, [117, 143, 91]),
-        painted(details, [53, 65, 47]),
-        painted(jaw, [186, 177, 116]),
-    )
+    let look = Motion::Head(pivot, Style::Giant);
+    vec![
+        (painted(body, [117, 143, 91]), Motion::Still),
+        (painted(details, [53, 65, 47]), Motion::Still),
+        (painted(skull, [117, 143, 91]), look),
+        (painted(face, [53, 65, 47]), look),
+        (
+            painted(jaw, [186, 177, 116]),
+            Motion::Chew(Vec3::new(3.84, 1., 0.)),
+        ),
+    ]
 }
 
-fn sleeper() -> (Painted, Painted, Painted) {
+fn sleeper() -> Model {
     let mut body = Builder::default();
     let mut limbs = Builder::default();
     let mut marks = Builder::default();
@@ -261,7 +303,11 @@ fn sleeper() -> (Painted, Painted, Painted) {
         [2.14, 0.35, 0.26, 0.33],
         [2.25, 0.34, 0.18, 0.26],
     ];
-    profile(&mut body, &sections, 0.);
+    let mut skull = Builder::default();
+    let mut face = Builder::default();
+    let pivot = split_neck(&mut body, &mut skull, &sections, 10);
+    let mut eyes = Builder::default();
+    let mut teeth = Builder::default();
     bars(&mut marks, &sections[1..10]);
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, z * side);
@@ -299,21 +345,36 @@ fn sleeper() -> (Painted, Painted, Painted) {
                 0.009,
             );
         }
-        oval(&mut body, at(1.59, 0.67, 0.36), Vec3::new(0.19, 0.095, 0.1));
-        let lid = at(1.59, 0.545, 0.437);
-        marks.prism(at(1.48, 0.59, 0.417), lid, 0.022);
-        marks.prism(lid, at(1.71, 0.56, 0.39), 0.022);
         oval(
-            &mut marks,
+            &mut skull,
+            at(1.59, 0.67, 0.36),
+            Vec3::new(0.19, 0.095, 0.1),
+        );
+        oval(
+            &mut eyes,
+            at(1.59, 0.55, 0.435),
+            Vec3::new(0.093, 0.073, 0.046),
+        );
+        for i in 0..6 {
+            let x = 1.71 + 0.085 * i as f32;
+            let z = 0.285 - 0.014 * i as f32;
+            taper(&mut teeth, at(x, 0.284, z), at(x, 0.142, z), 0.041, 0.005);
+        }
+        let lid = at(1.59, 0.545, 0.437);
+        face.prism(at(1.48, 0.59, 0.417), lid, 0.022);
+        face.prism(lid, at(1.71, 0.56, 0.39), 0.022);
+        oval(
+            &mut face,
             at(2.107, 0.436, 0.309),
             Vec3::new(0.058, 0.034, 0.029),
         );
         let lip = at(1.87, 0.245, 0.31);
-        marks.prism(at(1.54, 0.31, 0.425), lip, 0.019);
-        marks.prism(lip, at(2.19, 0.247, 0.291), 0.019);
+        face.prism(at(1.54, 0.31, 0.425), lip, 0.019);
+        face.prism(lip, at(2.19, 0.247, 0.291), 0.019);
     }
+    let mut jaw = Builder::default();
     profile(
-        &mut body,
+        &mut jaw,
         &[
             [1.44, 0.21, 0.16, 0.3],
             [1.67, 0.155, 0.15, 0.355],
@@ -322,14 +383,25 @@ fn sleeper() -> (Painted, Painted, Painted) {
         ],
         0.,
     );
-    (
-        painted(body, [173, 96, 58]),
-        painted(marks, [74, 39, 28]),
-        painted(limbs, [143, 76, 46]),
-    )
+    let look = Motion::Head(pivot, Style::Sleeper);
+    vec![
+        (painted(body, [173, 96, 58]), Motion::Breathe),
+        (painted(marks, [74, 39, 28]), Motion::Breathe),
+        (painted(limbs, [143, 76, 46]), Motion::Still),
+        (painted(skull, [173, 96, 58]), look),
+        (painted(face, [74, 39, 28]), look),
+        (
+            painted(eyes, [241, 178, 53]),
+            Motion::Wake(Vec3::new(1.59, 0.55, 0.)),
+        ),
+        (painted(teeth, [234, 214, 169]), look),
+        (
+            painted(jaw, [159, 83, 51]),
+            Motion::Jaw(Vec3::new(1.41, 0.22, 0.), 0.78),
+        ),
+    ]
 }
 
-// Open arches leave real holes through the orbits and nasal cavity.
 fn skull(b: &mut Builder) {
     oval(b, Vec3::new(1.08, 0.32, 0.), Vec3::new(0.22, 0.27, 0.32));
     for side in [-1., 1.] {
@@ -409,10 +481,6 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let (grazer, feet, jaw) = browser();
-    let (resting, eyes, legs) = sleeper();
-    let (ceratops, beak, horns, lower) = grazers::horned();
-    let (stego, spikes, plates, small) = grazers::plated();
     use Motion::*;
     // Keep the dark markings distinct even in deep shade.
     let mut part = |Painted(mesh, colour), motion| Part {
@@ -425,31 +493,21 @@ fn setup(
         }),
         motion,
     };
-    let mut parts = vec![
-        vec![
-            part(grazer, Still),
-            part(feet, Still),
-            part(jaw, Chew(Vec3::new(3.84, 1., 0.))),
-        ],
-        vec![
-            part(resting, Breathe),
-            part(eyes, Breathe),
-            part(legs, Still),
-        ],
-        vec![part(bones(), Still)],
-        vec![
-            part(ceratops, Still),
-            part(beak, Still),
-            part(horns, Still),
-            part(lower, Chew(Vec3::new(2.35, 0.88, 0.))),
-        ],
-        vec![
-            part(stego, Still),
-            part(spikes, Still),
-            part(plates, Still),
-            part(small, Chew(Vec3::new(2.41, 0.65, 0.))),
-        ],
-    ];
+    let mut parts: Vec<Vec<Part>> = [
+        browser(),
+        sleeper(),
+        vec![(bones(), Still)],
+        grazers::horned(),
+        grazers::plated(),
+    ]
+    .into_iter()
+    .map(|model| {
+        model
+            .into_iter()
+            .map(|(m, motion)| part(m, motion))
+            .collect()
+    })
+    .collect();
     parts.extend(early::models().map(|model| {
         model
             .into_iter()
@@ -463,6 +521,53 @@ fn setup(
             .map(|(mesh, motion)| part(mesh, motion))
             .collect::<Vec<_>>()
     }));
+    assert_eq!(parts.len(), modern::BASE);
+    parts.extend(modern::ALL.iter().map(|&s| {
+        modern::model(s)
+            .into_iter()
+            .map(|(mesh, motion)| part(mesh, motion))
+            .collect::<Vec<_>>()
+    }));
+    assert_eq!(parts.len(), drinking::BASE);
+    let mut elephant = vec![part(
+        modern::drinking_trunk(drinking::TRUNK),
+        Drink(drinking::TRUNK, 0.),
+    )];
+    elephant.extend(
+        parts[modern::BASE + modern::Animal::Elephant as usize]
+            .iter()
+            .filter(|p| !matches!(p.motion, Swing(_)))
+            .map(|p| Part {
+                mesh: p.mesh.clone(),
+                paint: p.paint.clone(),
+                motion: match p.motion {
+                    Head(..) => p.motion,
+                    _ => Still,
+                },
+            }),
+    );
+    parts.push(elephant);
+    parts.push(
+        modern::drinking_zebra(drinking::NECK)
+            .into_iter()
+            .map(|(m, motion)| part(m, motion))
+            .collect(),
+    );
+    assert_eq!(parts.len(), bamboo::GROVE);
+    for model in [
+        bamboo::grove(),
+        modern::lioness(),
+        mangroves::model(),
+        desert::camel(false),
+        desert::camel(true),
+    ] {
+        parts.push(
+            model
+                .into_iter()
+                .map(|(m, motion)| part(m, motion))
+                .collect(),
+        );
+    }
     commands.insert_resource(Models { parts });
 }
 
@@ -472,7 +577,9 @@ const SAUROPOD_SCALE: f32 = 2.;
 const MUZZLE: f32 = 4.48;
 
 fn footprint(kind: usize) -> (f32, f32, f32, f64) {
-    if kind >= cenozoic::BASE {
+    if kind >= modern::BASE {
+        modern::footprint(modern::ALL[kind - modern::BASE])
+    } else if kind >= cenozoic::BASE {
         cenozoic::ALL[kind - cenozoic::BASE].footprint()
     } else {
         early::footprint(kind)
@@ -515,7 +622,7 @@ fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64
 }
 
 fn eligible(years: f64) -> bool {
-    (4000.0..=50e6).contains(&years)
+    (0.0..=50e6).contains(&years)
         || (66e6..=201e6).contains(&years)
         || matches!(years, 250e6 | 300e6)
 }
@@ -556,6 +663,120 @@ fn populate(
         commands.entity(tile.entity).insert(Surveyed);
         let age = view.grid.spec.snapshot.0;
         let recent = age <= 50e6;
+        let field = if recent {
+            settlements
+                .as_ref()
+                .and_then(|tiles| tiles.field_for(tile.key.rect(), &view.grid))
+                .flatten()
+        } else {
+            None
+        };
+        let trees: Vec<_> = forest
+            .plants
+            .iter()
+            .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
+            .map(|t| {
+                use timefly_core::vegetation::kinds::{PlantKind, plant_variant};
+                let radius = if t.kind == PlantKind::Baobab {
+                    super::obstacles::trunk_shares(t.kind, plant_variant(t.seed))
+                        .unwrap()
+                        .0
+                        * 1.27
+                } else {
+                    0.06
+                };
+                (t.local_m.xz(), f64::from(t.height_m * radius))
+            })
+            .collect();
+        let cleared = |x, z| field.as_ref().is_some_and(|f| f.cleared(x, z));
+        let habitat = herds::Habitat {
+            view: &view,
+            centre,
+            forest: &forest.plants,
+            trees: &trees,
+            cleared: &cleared,
+        };
+        let companions = |commands: &mut Commands, kind, at, yaw, seed| {
+            for (model, pos, heading, size, id) in habitat.members(kind, at, yaw, seed) {
+                spawn(
+                    commands,
+                    &models,
+                    tile.entity,
+                    model,
+                    pos,
+                    heading,
+                    size,
+                    id,
+                );
+            }
+        };
+        let grove = |commands: &mut Commands, at, yaw, seed| {
+            let clumps = habitat.bamboo(at, yaw, seed);
+            for &(pos, angle, size) in &clumps {
+                spawn(
+                    commands,
+                    &models,
+                    tile.entity,
+                    bamboo::GROVE,
+                    pos,
+                    angle,
+                    size,
+                    seed,
+                );
+            }
+            !clumps.is_empty()
+        };
+        if age <= fauna::DODO_MAX_AGE {
+            let seed = (tile.key.ix as u32).wrapping_mul(0x9e3779b9)
+                ^ (tile.key.iz as u32).wrapping_mul(0x85ebca6b);
+            if age <= 21000. {
+                for (model, at, yaw, size) in desert::caravan(&habitat, seed) {
+                    spawn(
+                        &mut commands,
+                        &models,
+                        tile.entity,
+                        model,
+                        at,
+                        yaw,
+                        size,
+                        seed.wrapping_add(yaw.to_bits()),
+                    );
+                }
+                for (at, yaw, size) in mangroves::sites(&habitat, seed) {
+                    spawn(
+                        &mut commands,
+                        &models,
+                        tile.entity,
+                        mangroves::INDEX,
+                        at,
+                        yaw,
+                        size,
+                        seed,
+                    );
+                }
+            }
+            if let Some((s, at, yaw)) = fauna::special(&habitat, seed) {
+                spawn(
+                    &mut commands,
+                    &models,
+                    tile.entity,
+                    modern::BASE + s as usize,
+                    at,
+                    yaw,
+                    1.,
+                    seed,
+                );
+                continue;
+            }
+            if age <= 21000.
+                && let Some((kind, at, yaw)) = modern::shore(&view, centre, seed)
+                && !cleared(at.x, at.z)
+            {
+                spawn(&mut commands, &models, tile.entity, kind, at, yaw, 1., seed);
+                companions(&mut commands, kind, at, yaw, seed);
+                continue;
+            }
+        }
         let ancient = age >= 250e6;
         let mut candidates: Vec<_> = tile
             .plants
@@ -567,6 +788,17 @@ fn populate(
             .iter()
             .find(|p| p.height_m <= 2.2)
             .or_else(|| candidates.first())
+            .copied()
+            .or_else(|| {
+                (age <= 21000.)
+                    .then(|| {
+                        forest
+                            .plants
+                            .iter()
+                            .find(|p| (p.local_m.xz() - centre).abs().max_element() < half)
+                    })
+                    .flatten()
+            })
         else {
             continue;
         };
@@ -579,24 +811,34 @@ fn populate(
                     .local_to_dir(first.local_m.x, first.local_m.z),
             ));
             let continent = timefly_core::vegetation::continent::at_plant(&view.grid, first);
-            cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
-                .map(|s| cenozoic::BASE + s as usize)
+            let fossil = cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
+                .map(|s| cenozoic::BASE + s as usize);
+            let living = modern::choose(
+                age,
+                continent,
+                lat,
+                lon,
+                first.biome,
+                first.local_m.y,
+                first.seed.rotate_left(13),
+            )
+            .map(|s| modern::BASE + s as usize);
+            if living != Some(modern::BASE + modern::Animal::Panda as usize)
+                && first.seed.is_multiple_of(5)
+                && bamboo::habitat(age, lat, lon, first.biome)
+            {
+                grove(&mut commands, first.local_m, first.yaw, first.seed);
+            }
+            fossil.or(living)
         } else {
             early::encounter(first.seed, age)
         };
         let Some(kind) = kind else {
             continue;
         };
-        let field = if recent {
-            settlements
-                .as_ref()
-                .and_then(|tiles| tiles.field_for(tile.key.rect(), &view.grid))
-                .flatten()
-        } else {
-            None
-        };
         let muzzle = match kind {
             k if k >= cenozoic::BASE
+                && k < modern::BASE
                 && cenozoic::ALL[k - cenozoic::BASE] == cenozoic::Species::GroundSloth =>
             {
                 1.32
@@ -606,12 +848,53 @@ fn populate(
             PLATED => 3.04,
             _ => MUZZLE,
         };
-        let trees: Vec<_> = forest
-            .plants
-            .iter()
-            .filter(|t| (t.local_m.xz() - centre).abs().max_element() <= half)
-            .map(|t| (t.local_m.xz(), f64::from(t.height_m) * 0.06))
-            .collect();
+        if kind >= modern::BASE {
+            let animal = modern::ALL[kind - modern::BASE];
+            use modern::Animal::{Elephant, Giraffe, Moose, Zebra};
+            if matches!(animal, Elephant | Zebra)
+                && first.seed & 256 == 0
+                && let Some(site) = drinking::find(&view, animal, centre, &trees, |x, z| {
+                    field.as_ref().is_some_and(|f| f.cleared(x, z))
+                })
+            {
+                spawn_parts(
+                    &mut commands,
+                    tile.entity,
+                    &models.parts[site.model],
+                    site.at,
+                    site.yaw,
+                    1.,
+                    first.seed,
+                    site.angle,
+                );
+                companions(&mut commands, kind, site.at, site.yaw, first.seed);
+                continue;
+            }
+            if matches!(animal, Giraffe | Moose) {
+                if let Some((at, yaw)) =
+                    modern::browse(animal, &view, &forest.plants, centre, &trees, |x, z| {
+                        field.as_ref().is_some_and(|f| f.cleared(x, z))
+                    })
+                {
+                    spawn(
+                        &mut commands,
+                        &models,
+                        tile.entity,
+                        kind,
+                        at,
+                        yaw,
+                        1.,
+                        first.seed,
+                    );
+                    companions(&mut commands, kind, at, yaw, first.seed);
+                    continue;
+                }
+                // Moose also browse shrubs. Never aim a giraffe at ground cover.
+                if animal == Giraffe {
+                    continue;
+                }
+            }
+        }
         let mut best = None;
         let mut best_gap = 1.6;
         let scale = if kind == 0 { SAUROPOD_SCALE } else { 1. };
@@ -686,8 +969,14 @@ fn populate(
             }
         }
         let Some((p, at, yaw)) = best else { continue };
+        if kind == modern::BASE + modern::Animal::Panda as usize
+            && !grove(&mut commands, at, yaw, p.seed)
+        {
+            continue;
+        }
+        companions(&mut commands, kind, at, yaw, p.seed);
         let mut herd = vec![(at, scale)];
-        if recent && cenozoic::ALL[kind - cenozoic::BASE].family() {
+        if recent && kind < modern::BASE && cenozoic::ALL[kind - cenozoic::BASE].family() {
             let rot = Quat::from_rotation_y(yaw);
             let axis = (rot * Vec3::X).as_dvec3().xz();
             for (z, size) in [(4., 0.58), (-5., 0.91)] {
@@ -713,33 +1002,106 @@ fn populate(
             }
         }
         for (at, scale) in herd {
-            for part in &models.parts[kind] {
-                commands.spawn((
-                    ChildOf(tile.entity),
-                    Mesh3d(part.mesh.clone()),
-                    MeshMaterial3d(part.paint.clone()),
-                    RenderLayers::layer(TERRAIN_LAYER),
-                    VisibilityRange {
-                        start_margin: 0.0..0.0,
-                        end_margin: 85.0..110.0,
-                        use_aabb: false,
-                    },
-                    Pose {
-                        at,
-                        yaw,
-                        scale,
-                        phase: (p.seed % 631) as f32 * 0.01 + (scale - 1.) * 5.,
-                        motion: part.motion,
-                    },
-                ));
-            }
+            spawn(
+                &mut commands,
+                &models,
+                tile.entity,
+                kind,
+                at,
+                yaw,
+                scale,
+                p.seed,
+            );
         }
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn spawn(
+    commands: &mut Commands,
+    models: &Models,
+    parent: Entity,
+    kind: usize,
+    at: DVec3,
+    yaw: f32,
+    scale: f32,
+    seed: u32,
+) {
+    spawn_parts(
+        commands,
+        parent,
+        &models.parts[kind],
+        at,
+        yaw,
+        scale,
+        seed,
+        0.,
+    );
+}
+#[allow(clippy::too_many_arguments)]
+fn spawn_parts(
+    commands: &mut Commands,
+    parent: Entity,
+    parts: &[Part],
+    at: DVec3,
+    yaw: f32,
+    scale: f32,
+    seed: u32,
+    dip: f32,
+) {
+    let watcher =
+        Attention::new(parts, at, yaw, scale).map(|a| commands.spawn((ChildOf(parent), a)).id());
+    for part in parts {
+        if matches!(part.motion, Motion::Spit) {
+            if let Some(id) = watcher
+                && llama::spits(seed)
+            {
+                commands.spawn((
+                    ChildOf(parent),
+                    Mesh3d(part.mesh.clone()),
+                    MeshMaterial3d(part.paint.clone()),
+                    RenderLayers::layer(TERRAIN_LAYER),
+                    Visibility::Hidden,
+                    llama::Spit::new(id, scale),
+                ));
+            }
+            continue;
+        }
+        commands.spawn((
+            ChildOf(parent),
+            Mesh3d(part.mesh.clone()),
+            MeshMaterial3d(part.paint.clone()),
+            RenderLayers::layer(TERRAIN_LAYER),
+            VisibilityRange {
+                start_margin: 0.0..0.0,
+                end_margin: 85.0..110.0,
+                use_aabb: false,
+            },
+            Pose {
+                at,
+                yaw,
+                scale,
+                phase: (seed % 631) as f32 * 0.01 + (scale - 1.) * 5.,
+                attention: if matches!(
+                    part.motion,
+                    Motion::Still | Motion::Breathe | Motion::Forelimbs(_)
+                ) {
+                    None
+                } else {
+                    watcher
+                },
+                motion: match part.motion {
+                    Motion::Drink(p, _) => Motion::Drink(p, dip),
+                    other => other,
+                },
+            },
+        ));
+    }
+}
 fn animate(
     time: Res<Time>,
     origin: Option<Res<RenderOrigin>>,
+    animals: Query<&Attention>,
     mut parts: Query<(&Pose, &mut Transform)>,
 ) {
     let origin = origin.as_deref().copied().unwrap_or_default();
@@ -748,8 +1110,27 @@ fn animate(
             .with_rotation(Quat::from_rotation_y(pose.yaw))
             .with_scale(Vec3::splat(pose.scale));
         let clock = time.elapsed_secs();
+        let watch = pose.attention.and_then(|id| animals.get(id).ok());
+        let alert = watch.map_or(0., Attention::weight);
         match pose.motion {
-            Motion::Still => {}
+            Motion::Spit
+            | Motion::Still
+            | Motion::Head(..)
+            | Motion::Jaw(..)
+            | Motion::Ear(..)
+            | Motion::Tongue
+            | Motion::Blink(_) => {}
+            Motion::Wake(eye) => {
+                // Retract into the skull without a singular model matrix.
+                let open = alert.max(0.01);
+                t.scale *= open;
+                t.translation += t.rotation * (eye * pose.scale * (1. - open));
+            }
+            Motion::Forelimbs(pivot) => {
+                let turn = Quat::from_rotation_z(-0.115 * (1. + (clock * 0.82 + pose.phase).sin()));
+                t.translation += t.rotation * (pivot - turn * pivot) * pose.scale;
+                t.rotation *= turn;
+            }
             Motion::Breathe => t.scale.y += 0.036 * (clock * 1.45 + pose.phase).sin(),
             Motion::Tusks(root) => {
                 // Short juvenile tusks stay seated at the upper jaw.
@@ -759,11 +1140,16 @@ fn animate(
                     t.scale *= shrink;
                 }
             }
-            Motion::Swing(pivot) | Motion::Nod(pivot, _) => {
+            Motion::Swing(pivot) | Motion::Nod(pivot, _) | Motion::Drink(pivot, _) => {
                 let hinge = pivot * pose.scale;
                 let turn = match pose.motion {
+                    Motion::Drink(_, angle) => {
+                        // Pause at the water, lift, then take another sip.
+                        let lift = (clock * 1.17 + pose.phase).sin().max(0.).powi(2);
+                        Quat::from_rotation_z((angle + 0.24 * lift) * (1. - alert))
+                    }
                     Motion::Nod(_, amplitude) => Quat::from_rotation_z(
-                        -amplitude * (0.5 + 0.5 * (clock * 0.82 + pose.phase).sin()),
+                        -amplitude * (1. - alert) * (0.5 + 0.5 * (clock * 0.82 + pose.phase).sin()),
                     ),
                     _ => Quat::from_rotation_x(0.16 * (clock * 1.18 + pose.phase).sin()),
                 };
@@ -772,10 +1158,15 @@ fn animate(
             }
             Motion::Chew(pivot) => {
                 let hinge = pivot * pose.scale;
-                let turn = Quat::from_rotation_z(-0.11 * (1. + (clock * 5. + pose.phase).sin()));
+                let turn = Quat::from_rotation_z(
+                    -0.11 * (1. - alert) * (1. + (clock * 5. + pose.phase).sin()),
+                );
                 t.translation += t.rotation * (hinge - turn * hinge);
                 t.rotation *= turn;
             }
+        }
+        if let Some(a) = watch {
+            a.apply(pose, &mut t, origin.to_render(pose.at));
         }
         transform.set_if_neq(t);
     }
@@ -795,8 +1186,8 @@ mod tests {
             assert_eq!(grazers::encounter(4, age * 1e6), kind);
             assert_eq!(grazers::encounter(0, age * 1e6), Some(0));
         }
-        for (body, details, ornament, jaw) in [grazers::horned(), grazers::plated()] {
-            for Painted(mesh, _) in [body, details, ornament, jaw] {
+        for model in [grazers::horned(), grazers::plated()] {
+            for (Painted(mesh, _), _) in model {
                 assert!(mesh.count_vertices() > 0);
             }
         }
@@ -806,15 +1197,18 @@ mod tests {
         for age in [66., 100., 150., 200., 201., 250., 300.] {
             assert!(eligible(age * 1e6));
         }
-        for age in [0., 65., 225., 280., 400.] {
+        assert!(eligible(0.));
+        for age in [65., 225., 280., 400.] {
             assert!(!eligible(age * 1e6));
         }
     }
     #[test]
     fn painted_geometry() {
-        let (body, feet, jaw) = browser();
-        let (rest, eyes, legs) = sleeper();
-        for Painted(mesh, colour) in [body, feet, jaw, rest, eyes, legs, bones()] {
+        for (Painted(mesh, colour), _) in browser()
+            .into_iter()
+            .chain(sleeper())
+            .chain([(bones(), Motion::Still)])
+        {
             assert!(mesh.count_vertices() > 0);
             assert!(crate::ships::shade_floor_emissive(colour).red > 0.);
         }

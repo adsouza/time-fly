@@ -368,6 +368,26 @@ pub fn sail(b: &mut Builder, rig: &Rig) {
                 b.prism(corner(0.0, t), corner(1.0, t), 0.06);
             }
         }
+        Rig::Sloop { height_m: h } => {
+            // Sheet the boom out and give each sail a shallow belly.
+            let tack = Vec3::new(0., 0.11, 0.) * h;
+            let clew = Vec3::new(-0.32, 0.11, 0.085) * h;
+            b.prism(tack, clew, 0.004 * h);
+            for (foot, head, corner) in [
+                (tack, Vec3::Y * (0.98 * h), clew),
+                (
+                    Vec3::new(0.3, 0.035, 0.) * h,
+                    Vec3::new(0.01, 0.83, 0.) * h,
+                    Vec3::new(0.035, 0.09, 0.05) * h,
+                ),
+            ] {
+                let belly = (foot + head + corner) / 3. + Vec3::Z * (0.025 * h);
+                b.add(
+                    &[foot, head, corner, belly],
+                    &[[0, 1, 3], [1, 2, 3], [2, 0, 3]],
+                );
+            }
+        }
         Rig::Lateen {
             yard_m,
             foot_m,

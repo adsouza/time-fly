@@ -173,7 +173,7 @@ impl Species {
 type Model = Vec<(Painted, Motion)>;
 const IVORY: [u8; 3] = [226, 210, 168];
 const DARK: [u8; 3] = [45, 34, 30];
-fn curve(b: &mut Builder, points: &[Vec3], radius: f32, end: f32) {
+pub(super) fn curve(b: &mut Builder, points: &[Vec3], radius: f32, end: f32) {
     let step = (end - radius) / (points.len() - 1) as f32;
     for (i, p) in points.windows(2).enumerate() {
         taper(
@@ -237,6 +237,7 @@ fn elephant(s: Species) -> Model {
         Builder::default(),
         Builder::default(),
     );
+    let mut skull = Builder::default();
     let shaggy = matches!(s, Woolly | Mastodon);
     let h = match s {
         SteppeMammoth | StraightTusk | Deinotherium => 2.68,
@@ -254,7 +255,7 @@ fn elephant(s: Species) -> Model {
         Vec3::new(0.96, 1.17, 0.97),
     );
     oval(
-        &mut hide,
+        &mut skull,
         Vec3::new(1.56, h + 0.42, 0.),
         Vec3::new(0.82, 0.98, 0.78),
     );
@@ -278,7 +279,7 @@ fn elephant(s: Species) -> Model {
             Vec3::splat(0.078),
         );
         oval(
-            &mut hide,
+            &mut skull,
             Vec3::new(1.24, h + 0.43, 0.74 * side),
             Vec3::new(0.48, if shaggy { 0.54 } else { 0.81 }, 0.21),
         );
@@ -319,9 +320,11 @@ fn elephant(s: Species) -> Model {
         Deinotherium => [107, 120, 112],
         _ => [128, 122, 115],
     };
+    let look = Motion::Head(Vec3::new(1.27, h + 0.42, 0.), Style::Elephant);
     vec![
+        (painted(skull, colour), look),
         (painted(hide, colour), Motion::Still),
-        (painted(dark, DARK), Motion::Still),
+        (painted(dark, DARK), look),
         (painted(ivory, IVORY), Motion::Tusks(socket)),
         (painted(trunk, colour), Motion::Swing(pivot)),
     ]
@@ -460,7 +463,7 @@ fn upright(s: Species) -> Model {
         (painted(trim, if bird { [203, 140, 46] } else { DARK }), nod),
     ];
     if !bird {
-        parts.push((painted(limbs, coat), Motion::Nod(pivot, 0.23)));
+        parts.push((painted(limbs, coat), Motion::Forelimbs(pivot)));
     }
     parts
 }
@@ -486,10 +489,14 @@ fn sleeper(s: Species) -> Model {
             );
         }
     }
+    let stripes = dark;
+    let mut eyes = Builder::default();
+    let mut dark = Builder::default();
+    let mut skull = Builder::default();
     let face = Vec3::new(1.04, h * 0.92, 0.);
-    oval(&mut fur, face, Vec3::new(0.4, 0.381, 0.39));
+    oval(&mut skull, face, Vec3::new(0.4, 0.381, 0.39));
     oval(
-        &mut fur,
+        &mut skull,
         face + Vec3::new(0.27, -0.1, 0.),
         Vec3::new(0.23, 0.17, 0.28),
     );
@@ -501,10 +508,11 @@ fn sleeper(s: Species) -> Model {
     for side in [-1., 1.] {
         let at = |x, y, z: f32| Vec3::new(x, y, z * side);
         oval(
-            &mut fur,
+            &mut skull,
             face + at(-0.135, 0.29, 0.23),
             Vec3::new(0.115, 0.145, 0.102),
         );
+        oval(&mut eyes, face + at(0.21, 0.06, 0.319), Vec3::splat(0.052));
         dark.prism(
             face + at(0.15, 0.068, 0.355),
             face + at(0.29, 0.035, 0.265),
@@ -544,12 +552,21 @@ fn sleeper(s: Species) -> Model {
         CaveLion => [191, 151, 91],
         _ => [185, 121, 58],
     };
+    let look = Motion::Head(face - Vec3::X * 0.19, Style::Sleeper);
     let mut parts = vec![
+        (
+            painted(eyes, [217, 156, 66]),
+            Motion::Wake(face + Vec3::new(0.21, 0.06, 0.)),
+        ),
+        (painted(skull, coat), look),
         (painted(fur, coat), Motion::Breathe),
-        (painted(dark, DARK), Motion::Breathe),
+        (painted(dark, DARK), look),
     ];
     if s == Smilodon {
-        parts.push((painted(teeth, IVORY), Motion::Breathe));
+        parts.push((painted(teeth, IVORY), look));
+    }
+    if !stripes.is_empty() {
+        parts.push((painted(stripes, DARK), Motion::Breathe));
     }
     parts
 }

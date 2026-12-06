@@ -474,6 +474,7 @@ mod tests {
             let bottom = vertices.iter().map(|v| v.y).fold(f32::INFINITY, f32::min);
             assert!((bottom + 0.155).abs() < 0.01);
             let e = Encounter {
+                member: 0,
                 animal,
                 seed: 1,
                 centre: DVec2::ZERO,
@@ -489,17 +490,21 @@ mod tests {
     }
     #[test]
     fn wildlife_surfaces_and_dives() {
-        for animal in [
-            Animal::Shark,
-            Animal::Megalodon,
-            Animal::Basilosaurus,
-            Animal::Whale,
-            Animal::Dolphin,
-            Animal::Boto,
-            Animal::SouthAsianDolphin,
+        for (animal, member) in [
+            (Animal::Shark, 0),
+            (Animal::Megalodon, 0),
+            (Animal::Basilosaurus, 0),
+            (Animal::Whale, 0),
+            (Animal::Dolphin, 0),
+            (Animal::Dolphin, 7),
+            (Animal::Boto, 0),
+            (Animal::Boto, 1),
+            (Animal::SouthAsianDolphin, 0),
+            (Animal::SouthAsianDolphin, 2),
         ] {
             let mesh = body(animal);
             let e = Encounter {
+                member,
                 animal,
                 seed: 1,
                 centre: DVec2::ZERO,
