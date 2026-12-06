@@ -98,7 +98,7 @@ pub enum RegionState {
 pub use timefly_flow::{RequestId, RequestPurpose};
 
 /// Bump when an identical spec and bake intentionally produce a different world.
-pub const GENERATOR_VERSION: u32 = 3;
+pub const GENERATOR_VERSION: u32 = 4;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct GenerationContract {

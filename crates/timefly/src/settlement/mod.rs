@@ -16,6 +16,7 @@
 //! R8), so there is no merged far mesh. [`SettlementPlugin`] is all of it;
 //! [`add_headless_settlement_systems`] the same without the renderer, for tests.
 
+mod finishes;
 pub mod kits;
 pub mod material;
 pub mod meshes;

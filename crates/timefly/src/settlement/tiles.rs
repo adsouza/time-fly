@@ -41,8 +41,8 @@ use timefly_core::settlement::city;
 use timefly_core::settlement::layout::{FORM_COURTYARD_HOUSE, FORM_MOUND, FORM_SPHERE};
 use timefly_core::settlement::{
     Building, Climate, DocumentedSite, Layout, SettlementField, Site, SiteCarry, SiteInputs,
-    SiteScan, SiteTile, Style, WaterFit, add_landing, climate_at, first_farming, layout,
-    shipped_sites,
+    SiteScan, SiteTile, Style, WaterFit, add_landing, architecture::regional_layout, climate_at,
+    first_farming, shipped_sites,
 };
 use timefly_core::terrain::{LodSettings, drawn_ground_m};
 use timefly_core::worldgen::generate::RegionGrid;
@@ -182,7 +182,22 @@ impl PlacedBuilding {
             yaw: f.yaw as f32,
         };
         let [hx, hz] = f.half;
-        let parts = if self.building.form == FORM_COURTYARD_HOUSE {
+        use timefly_core::settlement::architecture::Design;
+        // The passage is open below the lintel. Match the two wings or
+        // posts independently and keep a separate box for the roof.
+        let passage = match Design::from_form(self.building.form) {
+            Some(Design::Torii) => Some((0.62, 0.15, 0.29, 0.65)),
+            Some(Design::Gatehouse) => Some((0.73, 0.27, 1., 0.54)),
+            Some(Design::PalaceGate) => Some((0.73, 0.27, 1., 0.47)),
+            Some(Design::Pylon) => Some((0.61, 0.39, 1., 0.52)),
+            Some(Design::SplitGate) => Some((0.67, 0.33, 1., 1.)),
+            Some(Design::BallCourt) => Some((0.76, 0.24, 1., 1.)),
+            _ => None,
+        };
+        let parts = if let Some((offset, width, depth, _)) = passage {
+            let side = |x| Some(([x, 0.], [hx * width, hz * depth]));
+            [side(hx * offset), side(-hx * offset), None, None]
+        } else if self.building.form == FORM_COURTYARD_HOUSE {
             // The rooms round the open square: two wings the full width along ±z, two between
             // them along ±x ([`super::meshes::COURTYARD_SHARE`] of each side is courtyard).
             let k = f64::from(COURTYARD_SHARE);
@@ -209,7 +224,19 @@ impl PlacedBuilding {
                 yaw: f.yaw as f32,
             }
         });
-        building.chain(platform)
+        let lintel = passage.filter(|p| p.3 < 1.).map(|(_, _, _, bottom)| {
+            let half = h * (1. - bottom) / 2.;
+            Obstacle::OrientedBox {
+                centre_m: DVec3::new(
+                    f.centre[0],
+                    f64::from(self.ground_m + h - half),
+                    f.centre[1],
+                ),
+                half_m: Vec3::new(hx as f32, half, hz as f32),
+                yaw: f.yaw as f32,
+            }
+        });
+        building.chain(lintel).chain(platform)
     }
 }
 
@@ -385,7 +412,7 @@ impl TileJob {
             }
             Stage::Layout => match self.found.pop() {
                 Some(site) => {
-                    let laid = layout(&site);
+                    let laid = regional_layout(&site, source.grid.spec.snapshot);
                     Stage::Fit(site, WaterFit::new(&site, laid))
                 }
                 None => Stage::Field { next: 0 },

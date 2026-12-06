@@ -695,3 +695,70 @@ fn a_citys_citadel_buildings_stand_on_its_mound() {
     }
     assert!(on >= 10, "{on}");
 }
+
+#[test]
+fn regional_gates_leave_a_flight_path() {
+    use super::tiles::PlacedBuilding;
+    use timefly_core::settlement::{
+        Building, KitId, MaterialId, OrientedRect, architecture::Design,
+    };
+    for design in [
+        Design::Torii,
+        Design::SplitGate,
+        Design::PalaceGate,
+        Design::Gatehouse,
+        Design::Pylon,
+        Design::BallCourt,
+    ] {
+        let b = PlacedBuilding {
+            building: Building {
+                footprint: OrientedRect {
+                    centre: [7., 9.],
+                    half: [6., 3.],
+                    yaw: 0.77,
+                },
+                height_m: 8.,
+                form: design.form(),
+                material: MaterialId(3),
+            },
+            ground_m: 50.,
+            seed: 1,
+            kit: KitId(0),
+            mesh: super::meshes::regional_index(design),
+            platform_base_m: None,
+            stone_platform: false,
+        };
+        let world = super::meshes::building_transform(&b.building, b.ground_m);
+        let blocked = |x, y| {
+            b.obstacles()
+                .any(|o| o.holds(world.transform_point(Vec3::new(x, y, 0.)).as_dvec3(), 0.))
+        };
+        assert!(!blocked(0., 0.3), "{design:?}");
+        assert!(blocked(0.35, 0.3), "{design:?}");
+        assert_eq!(
+            blocked(0., 0.9),
+            !matches!(design, Design::SplitGate | Design::BallCourt),
+            "{design:?}"
+        );
+    }
+}
+
+#[test]
+fn regional_mesh_and_finish_indices_round_trip() {
+    use super::{
+        finishes::Finish,
+        meshes::{MESHES, regional_index},
+    };
+    use timefly_core::settlement::{Climate, architecture::Design};
+    let family = &super::kits::shipped_kits().families[0];
+    for &design in Design::ALL {
+        assert_eq!(Design::from_form(design.form()), Some(design));
+        let mesh = regional_index(design);
+        assert_eq!(MESHES[usize::from(mesh)], design.name());
+        for climate in Climate::ALL {
+            assert_eq!(family.mesh(design.form(), climate), mesh);
+        }
+        let finish = Finish::of(design);
+        assert_eq!(Finish::ALL[finish as usize], finish);
+    }
+}

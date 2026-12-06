@@ -32,10 +32,12 @@
 //!   [`SPHERE_LATITUDES`] up, its foot cut flat where it sits a little into the ground: the
 //!   Diquís stone spheres. One surface all over.
 
+mod regional;
 use bevy::asset::RenderAssetUsages;
 use bevy::math::{Vec2, Vec3};
 use bevy::mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy::prelude::{Quat, Transform};
+use timefly_core::settlement::architecture::Design;
 use timefly_core::settlement::layout::{
     FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_MOUND, FORM_SHELTER, FORM_SPHERE, FORM_STEPPED,
 };
@@ -80,7 +82,7 @@ pub const FORMS: [FormId; 6] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-pub const MESHES: [&str; 14] = [
+const BASE_MESHES: [&str; 14] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -96,6 +98,24 @@ pub const MESHES: [&str; 14] = [
     "yurt",
     "stilt_house",
 ];
+
+pub const MESHES: [&str; BASE_MESHES.len() + Design::ALL.len()] = {
+    let mut names = [""; BASE_MESHES.len() + Design::ALL.len()];
+    let mut i = 0;
+    while i < names.len() {
+        names[i] = if i < BASE_MESHES.len() {
+            BASE_MESHES[i]
+        } else {
+            Design::ALL[i - BASE_MESHES.len()].name()
+        };
+        i += 1;
+    }
+    names
+};
+
+pub fn regional_index(design: Design) -> u16 {
+    BASE_MESHES.len() as u16 + design as u16
+}
 
 /// The index in [`MESHES`] of the mesh named `name`.
 pub fn mesh_index(name: &str) -> Option<usize> {
@@ -906,7 +926,7 @@ pub fn sphere() -> Mesh {
 
 /// Every mesh, in [`MESHES`] order (the roles' own first, in [`FORMS`] order).
 pub fn form_meshes() -> Vec<Mesh> {
-    vec![
+    let mut shapes = vec![
         courtyard_house(),
         house(),
         shelter(),
@@ -921,7 +941,9 @@ pub fn form_meshes() -> Vec<Mesh> {
         round_house(),
         yurt(),
         stilt_house(),
-    ]
+    ];
+    shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
+    shapes
 }
 
 /// The block and far tiers' box: the unit footprint up to 1, every face the roof part, flagged

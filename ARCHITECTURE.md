@@ -468,7 +468,9 @@ web can time-slice it. A Python reference (`timefly-hydro-ref`) mirrors its rule
   parcels, cropland and grazing at HYDE's shares, matching `landuse::parcels` on the CPU.
 - **Settlements** (`settlement/`): tiles of sites stream around the camera, placed by the pure
   `timefly_core::settlement`, and drawn as instanced building forms generated in code with the
-  culture's kit material (`settlement.wesl`, one material per kit). Far buildings collapse to one
+  culture's kit material. `settlement::architecture::regional_layout` assigns dated forms
+  in site-local coordinates before water fitting. The renderer maps those forms to shared
+  meshes and finishes over the existing kit textures. Far buildings collapse to one
   instanced block tier. The tiles hand the plants their reservation.
 - **Boats** (`ships/`): once the era's continental water pass is in, each vessel sailing at that
   age gets a route; the part entering the region is traced along the drawn river, offshore along
