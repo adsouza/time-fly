@@ -1,0 +1,325 @@
+//! Procedural through trusses. Heights follow the water actually drawn in the
+//! region. A shore approach can cross several short source edges.
+use super::*;
+use std::collections::VecDeque;
+use timefly_core::terrain::blended_water;
+
+const CLEARANCE: f32 = 8.;
+const APPROACH: f32 = 160.;
+const PANEL: f64 = 10.;
+type Key = (i32, i32);
+pub(super) fn key(p: DVec2) -> Key {
+    ((p.x * 100.).round() as i32, (p.y * 100.).round() as i32)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Level {
+    water: f32,
+    distance: f32,
+}
+impl Level {
+    fn advance(self, d: f32) -> Self {
+        Self {
+            distance: self.distance + d,
+            ..self
+        }
+    }
+    fn height(self) -> f32 {
+        self.water + CLEARANCE * (1. - self.distance / APPROACH)
+    }
+}
+
+pub(super) struct Profile {
+    pub a: DVec2,
+    pub b: DVec2,
+    pub(super) samples: Vec<Option<Level>>,
+    pub(super) ground: Vec<f32>,
+    pub(super) grade: Vec<f32>,
+    pub(super) step: f32,
+}
+impl Profile {
+    pub fn sample(grid: &RegionGrid, center: DVec2, a: DVec2, b: DVec2) -> Self {
+        let n = (a.distance(b) / PANEL).ceil().max(1.) as usize;
+        let mut ground = Vec::with_capacity(n + 1);
+        let samples = (0..=n)
+            .map(|i| {
+                let p = center + a.lerp(b, i as f64 / n as f64);
+                let w = blended_water(grid, p.x, p.y);
+                ground.push(timefly_core::terrain::blended_height_m(grid, p.x, p.y));
+                (w.ribbon_m >= 0. && w.thickness_m > 0.).then_some(Level {
+                    water: w.level_m,
+                    distance: 0.,
+                })
+            })
+            .collect();
+        Self {
+            a,
+            b,
+            samples,
+            ground,
+            grade: vec![0.; n + 1],
+            step: (a.distance(b) / n as f64) as f32,
+        }
+    }
+    pub fn panels(&self) -> usize {
+        self.samples.len() - 1
+    }
+    // Dry edges keep the track renderer's distance-dependent tessellation.
+    pub fn render_panels(&self) -> usize {
+        if self.samples.iter().any(Option::is_some) || self.grade.iter().any(|g| *g != 0.) {
+            self.panels()
+        } else {
+            1
+        }
+    }
+    pub fn deck(&self, s: f64) -> Option<f32> {
+        let u = (s / self.step as f64).clamp(0., self.panels() as f64);
+        let i = (u as usize).min(self.panels() - 1);
+        let f = (u - i as f64) as f32;
+        match (self.samples[i], self.samples[i + 1]) {
+            (Some(a), Some(b)) => Some(a.height() + (b.height() - a.height()) * f),
+            (Some(a), None) => Some(a.advance(f * self.step).height()),
+            (None, Some(b)) => Some(b.advance((1. - f) * self.step).height()),
+            _ => None,
+        }
+    }
+    pub fn wet(&self, i: usize) -> bool {
+        self.samples[i].is_some_and(|l| l.distance == 0.)
+    }
+}
+
+// Two linear sweeps along each edge, then propagate across shared endpoints.
+// Stop after the approach length so a crossing cannot lift an entire valley.
+fn improve(dst: &mut Option<Level>, src: Level) -> bool {
+    if src.distance <= APPROACH && dst.is_none_or(|old| src.distance < old.distance) {
+        *dst = Some(src);
+        true
+    } else {
+        false
+    }
+}
+pub(super) fn connect(edges: &mut [Profile]) {
+    if !edges.iter().any(|e| e.samples.iter().any(Option::is_some)) {
+        return;
+    }
+    let mut ends: HashMap<Key, Vec<(usize, usize)>> = HashMap::new();
+    let mut queue = VecDeque::new();
+    for (i, e) in edges.iter().enumerate() {
+        ends.entry(key(e.a)).or_default().push((i, 0));
+        ends.entry(key(e.b)).or_default().push((i, e.panels()));
+        if e.samples.iter().any(Option::is_some) {
+            queue.push_back(i)
+        }
+    }
+    while let Some(i) = queue.pop_front() {
+        let e = &mut edges[i];
+        let n = e.panels();
+        for j in 0..n {
+            if let Some(l) = e.samples[j] {
+                improve(&mut e.samples[j + 1], l.advance(e.step));
+            }
+        }
+        for j in (1..=n).rev() {
+            if let Some(l) = e.samples[j] {
+                improve(&mut e.samples[j - 1], l.advance(e.step));
+            }
+        }
+        for (p, l) in [(e.a, e.samples[0]), (e.b, e.samples[n])] {
+            let Some(level) = l else { continue };
+            for &(other, j) in &ends[&key(p)] {
+                if improve(&mut edges[other].samples[j], level) {
+                    queue.push_back(other)
+                }
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Structure {
+    positions: Vec<[f32; 3]>,
+    colors: Vec<[f32; 4]>,
+    indices: Vec<u32>,
+}
+
+const STEEL: [f32; 3] = [0.32, 0.073, 0.037];
+const GIRDER: [f32; 3] = [0.115, 0.042, 0.027];
+const STONE: [f32; 3] = [0.35, 0.32, 0.27];
+const SLAB: [f32; 3] = [0.19, 0.17, 0.15];
+
+impl Structure {
+    // Rectangular beams, with fixed face shading like the unlit track.
+    pub(super) fn beam(
+        &mut self,
+        a: Vec3,
+        b: Vec3,
+        across: Vec3,
+        width: f32,
+        depth: f32,
+        color: [f32; 3],
+    ) {
+        let Some(axis) = (b - a).try_normalize() else {
+            return;
+        };
+        let up = axis.cross(across).normalize_or_zero();
+        let side = up.cross(axis) * width * 0.5;
+        let dy = up * depth * 0.5;
+        let corners = |p| [p - side - dy, p + side - dy, p + side + dy, p - side + dy];
+        let x = corners(a);
+        let y = corners(b);
+        let mut face = |v: [Vec3; 4]| {
+            let normal = (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero();
+            let shade = 0.64 + 0.32 * normal.y + 0.15 * normal.x;
+            let base = self.positions.len() as u32;
+            self.positions.extend(v.map(|p| p.to_array()));
+            self.colors
+                .extend([(Vec3::from_array(color) * shade).extend(1.).to_array(); 4]);
+            self.indices
+                .extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+        };
+        for i in 0..4 {
+            let j = (i + 1) % 4;
+            face([x[i], x[j], y[j], y[i]]);
+        }
+        face([x[3], x[2], x[1], x[0]]);
+        face(y);
+    }
+
+    pub fn span(&mut self, a: Vec3, b: Vec3, side: Vec3, wet: bool, pier: bool, end: bool) {
+        let y = Vec3::Y;
+        let len = a.xz().distance(b.xz());
+        if len < 0.01 {
+            return;
+        }
+        let dir = (b - a).normalize();
+        self.beam(
+            a - dir * 0.08 - y * 0.44,
+            b + dir * 0.08 - y * 0.44,
+            side,
+            6.4,
+            0.8,
+            SLAB,
+        );
+        for sign in [-1., 1.] {
+            let offset = side * (2.82 * sign);
+            let (p, q) = (a + offset, b + offset);
+            self.beam(p - y * 0.62, q - y * 0.62, side, 0.42, 1.64, GIRDER);
+            if wet {
+                let top = y * 6.;
+                self.beam(p + top, q + top, side, 0.39, 0.48, STEEL);
+                self.beam(p, p + top, side, 0.32, 0.34, STEEL);
+                let mid = (p + q) * 0.5 + top;
+                self.beam(p, mid, side, 0.24, 0.27, STEEL);
+                self.beam(mid, q, side, 0.24, 0.27, STEEL);
+                if end {
+                    self.beam(q, q + top, side, 0.32, 0.34, STEEL);
+                }
+            } else {
+                self.beam(p + y, q + y, side, 0.15, 0.15, GIRDER);
+                self.beam(p, p + y, side, 0.14, 0.14, GIRDER);
+            }
+        }
+        if wet {
+            self.beam(
+                a - side * 2.85 + y * 6.,
+                a + side * 2.85 + y * 6.,
+                dir,
+                0.35,
+                0.35,
+                STEEL,
+            );
+        }
+        let mut support = |p: Vec3| {
+            self.beam(p - y * 14., p - y * 1.45, side, 4.6, 2.15, STONE);
+            self.beam(p - y * 1.9, p - y * 0.81, side, 6.5, 2.8, STONE);
+        };
+        if pier {
+            support(a);
+        }
+        if end {
+            support(b);
+        }
+    }
+    pub fn mesh(self) -> Option<Mesh> {
+        if self.positions.is_empty() {
+            return None;
+        }
+        Some(
+            Mesh::new(
+                PrimitiveTopology::TriangleList,
+                RenderAssetUsages::RENDER_WORLD,
+            )
+            .with_inserted_attribute(
+                Mesh::ATTRIBUTE_NORMAL,
+                vec![[0., 1., 0.]; self.positions.len()],
+            )
+            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.positions)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colors)
+            .with_inserted_indices(Indices::U32(self.indices)),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn approaches_cross_reversed_edges_and_stop_on_land() {
+        let edge = |x: f64, y: f64| Profile {
+            a: DVec2::new(x, 0.),
+            b: DVec2::new(y, 0.),
+            samples: vec![None; 11],
+            ground: vec![0.; 11],
+            grade: vec![0.; 11],
+            step: 10.,
+        };
+        let mut edges = [
+            edge(0., 100.),
+            edge(200., 100.),
+            edge(200., 300.),
+            edge(0., -100.),
+        ];
+        assert_eq!(edges[0].render_panels(), 1);
+        edges[0].samples[9] = Some(Level {
+            water: 20.,
+            distance: 0.,
+        });
+        connect(&mut edges);
+        assert_eq!(edges[0].render_panels(), 10);
+        assert_eq!(edges[0].deck(90.), Some(28.));
+        assert_eq!(edges[0].deck(100.), edges[1].deck(100.));
+        assert_eq!(edges[1].deck(0.), edges[2].deck(0.));
+        assert_eq!(edges[2].deck(50.), Some(20.));
+        assert_eq!(edges[2].deck(80.), None);
+        assert!(!edges[1].wet(0));
+    }
+    #[test]
+    fn bridge_has_clear_track_and_submerged_footings() {
+        let mut mesh = Structure::default();
+        mesh.span(
+            Vec3::Y * 8.,
+            Vec3::new(10., 8., 0.),
+            Vec3::Z,
+            true,
+            true,
+            true,
+        );
+        assert!(
+            mesh.positions
+                .iter()
+                .all(|p| Vec3::from_array(*p).is_finite())
+        );
+        assert!(mesh.positions.iter().any(|p| p[1] < 0.));
+        assert!(mesh.positions.iter().any(|p| p[1] > 13.));
+        assert!(
+            mesh.positions
+                .iter()
+                .all(|p| p[2].abs() > 2. || p[1] < 8. || p[1] > 13.)
+        );
+        assert!(
+            mesh.indices
+                .iter()
+                .all(|i| (*i as usize) < mesh.positions.len())
+        );
+    }
+}

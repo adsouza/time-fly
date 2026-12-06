@@ -35,7 +35,7 @@ The game remembers where you were flying, how high and which way, the time, and 
 
 ## Run from source
 
-Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more.
+Time Fly uses Rust and Bevy. With `rustup` and `uv` installed, run these commands from the repository root to fetch the datasets (about 650 MB), bake the globe, the region tiles and the past climate, and launch the desktop app. The climate bake streams only the parts of its source file it needs, so it downloads about 40 MB more. Railway preparation uses curl to download about 130 MB of compressed source data and produces about 95 MB of local tiles.
 
 ```sh
 cd tools/bake
@@ -44,6 +44,7 @@ uv run --locked timefly-bake --raw ../../data/raw --out ../../crates/timefly/ass
 uv run --locked timefly-bake tiles --raw ../../data/raw --out ../../crates/timefly/assets/data/tiles
 uv run --locked timefly-bake climate --sources ../../data/sources.json --out ../../crates/timefly/assets/data/climate
 cd ../..
+uv run --script packaging/bake_railways.py
 cargo run --locked -p timefly
 ```
 

@@ -30,6 +30,7 @@ pub mod hydro;
 pub mod hydro_check;
 pub mod landuse;
 pub mod plants;
+mod railways;
 pub mod region;
 pub mod render_origin;
 pub mod resume;
@@ -257,6 +258,7 @@ pub fn app(session: &Session) -> App {
             water::WaterPlugin,
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
+            railways::RailwayPlugin,
             plants::PlantPlugin,
             settlement::SettlementPlugin,
             ships::ShipsPlugin,

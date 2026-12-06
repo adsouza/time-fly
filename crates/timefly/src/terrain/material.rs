@@ -17,6 +17,7 @@
 //! | 109 | read-only storage buffer with shared lattice gradients for the coarse paint octaves |
 //! | 110, 111 | the natural surfaces' generated textures, an `Rgba8Unorm` array, and their trilinear, repeating sampler ([`crate::textures::natural_texture_array`], M5 Task 12a) |
 //! | 112 | the fields' land use, `Rgba8Unorm` (`Field::landuse`: cropland, pasture, built, clearing; 255 unknown), inner and apron side by side, fragment only, `textureLoad` ([`landuse_image`], M5 Task 9) |
+//! | 114 | spatial index of exposed rail cuttings and tunnel mouths, fragment only |
 //! | 113 | the inner field's water ([`inner_water_image`], `Rgba32Uint`, the water's own texture), fragment only, `textureLoad`: the wet bank beside a river follows the river's ribbon; [`no_water_image`] while a replace swaps the water |
 //!
 //! The water textures ([`water_image`], `Rgba32Uint`) are uploaded beside these for the water's
@@ -817,6 +818,8 @@ pub struct TerrainExtension {
     /// while a replace swaps the water.
     #[texture(113, sample_type = "u_int", visibility(fragment))]
     pub inner_water: Handle<Image>,
+    #[storage(114, read_only, visibility(fragment))]
+    pub rail_cuts: Handle<ShaderBuffer>,
 }
 
 impl MaterialExtension for TerrainExtension {

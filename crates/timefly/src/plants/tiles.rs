@@ -692,6 +692,7 @@ impl PlacedPool {
 /// The streamed plant tiles (module docs).
 #[derive(Resource)]
 pub struct PlantTiles {
+    pub(super) rail_clearance: Option<Arc<crate::railways::RailClearance>>,
     pub(super) grid: Option<Arc<RegionGrid>>,
     tiles: HashMap<TileKey, PlacedTile>,
     placing: HashMap<TileKey, Placing>,
@@ -739,6 +740,7 @@ pub struct PlantTiles {
 impl Default for PlantTiles {
     fn default() -> Self {
         PlantTiles {
+            rail_clearance: Some(Arc::default()),
             grid: None,
             tiles: HashMap::new(),
             placing: HashMap::new(),
@@ -947,6 +949,7 @@ fn stream_plant_tiles(
     mut materials: ResMut<Assets<PlantMaterial>>,
     mut scatter_materials: ResMut<Assets<ScatterMaterial>>,
     settlements: Option<Res<SettlementTiles>>,
+    rails: Option<Res<crate::railways::RailReservations>>,
 ) {
     let changed_to = snapshots.read().last().map(|m| m.spec);
     let tiles = &mut *tiles;
@@ -988,6 +991,9 @@ fn stream_plant_tiles(
         }
         tiles.clear(&mut commands);
         tiles.grid = Some(view.grid.clone());
+    }
+    if let Some(rails) = rails {
+        tiles.rail_clearance = rails.for_grid(&view.grid);
     }
     tiles.frame += 1;
     let start = Instant::now();
@@ -1114,6 +1120,9 @@ fn stream_plant_tiles(
             break;
         }
         if tiles.tiles.contains_key(&t.key) || tiles.placing.contains_key(&t.key) {
+            continue;
+        }
+        if t.key.class != SizeClass::Boulder && tiles.rail_clearance.is_none() {
             continue;
         }
         // Plants keep off the settlements: a tile waits until every settlement tile that can

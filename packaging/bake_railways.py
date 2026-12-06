@@ -1,0 +1,161 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["duckdb==2.0.1", "ijson==3.6.0", "shapely==2.2.0"]
+# ///
+"""Bake the pinned global railway snapshot outside Git. See data/README.md."""
+
+import argparse
+import hashlib
+import math
+import re
+import struct
+import subprocess
+import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import duckdb
+import ijson
+import shapely
+from check_railways import check
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "crates/timefly/assets/railways"
+MODERN = "https://raw.githubusercontent.com/cartobaldrica/RailGlobe/03113874fdd15e89bf1588860d6f485b0e7a3f67/data/processing/railroads.parquet"
+MODERN_SHA = "47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34"
+OVERPASS = "https://overpass-api.openhistoricalmap.org/api/interpreter"
+QUERY = (
+    '[out:json][date:"2026-12-06T03:13:05Z"][timeout:240][maxsize:1073741824];'
+    'way[railway~"^(rail|narrow_gauge|light_rail|preserved|disused|abandoned|razed|construction)$"]'
+    "[start_date];out tags geom qt;"
+)
+
+
+def year(value):
+    match = re.fullmatch(r"(\d{4})(?:-\d\d(?:-\d\d)?)?", value)
+    return int(match[1]) if match else None
+
+
+def interval(tags):
+    if tags.get("license", "CC0") not in ("CC0", "ODbL", "public domain"):
+        return None
+    if tags["railway"] in ("construction", "razed", "abandoned"):
+        return None
+    if tags.get("tunnel", "no") != "no" or tags.get("location") == "underground":
+        return None
+    start = year(tags["start_date"])
+    end = year(tags.get("end_date", "9999"))
+    if start and end and 1500 <= start < end:
+        return start, end
+
+
+def bake(modern, history, out):
+    cells = defaultdict(bytearray)
+    stats = Counter()
+
+    def add(points, start, end):
+        # Split long edges before indexing by midpoint. Both ends lie within
+        # 0.05 degrees of the midpoint, including across the antimeridian.
+        for (x, y), (u, v) in zip(points, points[1:]):
+            dx, dy = (u - x + 180) % 360 - 180, v - y
+            n = max(1, math.ceil(max(abs(dx), abs(dy)) * 10))
+            for i in range(n):
+                a, b = x + dx * i / n, y + dy * i / n
+                c, d = x + dx * (i + 1) / n, y + dy * (i + 1) / n
+                col, row = math.floor((a + c) * 5) + 1800, math.floor((b + d) * 5) + 900
+                ox, oy = (col - 1800) / 10, (row - 900) / 10
+                coords = tuple(
+                    round(t * 100000) for t in (a - ox, b - oy, c - ox, d - oy)
+                )
+                if coords[:2] == coords[2:]:
+                    continue
+                tile = row // 50 * 72 + col % 3600 // 50
+                cells[tile, row % 50 * 50 + col % 50] += struct.pack(
+                    "<hhhhHH", *coords, start, end
+                )
+                stats["dated_edges" if start else "modern_edges"] += 1
+
+    db = duckdb.connect(config={"threads": 1})
+    rows = db.execute(
+        """select kind, geometry from read_parquet(?)
+        where kind_detai='rail' or kind in ('ng','du') order by fid""",
+        [str(modern)],
+    )
+    while batch := rows.fetchmany(2048):
+        for kind, geom in batch:
+            stats[kind] += 1
+            for line in shapely.get_parts(shapely.from_wkb(geom)):
+                add(list(line.coords), 0, 0)
+    with history.open("rb") as f:
+        for way in ijson.items(f, "elements.item", use_float=True):
+            dates = interval(way["tags"])
+            if dates:
+                stats["dated_ways"] += 1
+                add([(p["lon"], p["lat"]) for p in way["geometry"]], *dates)
+    if not stats["dated_edges"] or not stats["modern_edges"]:
+        raise ValueError("missing railway data")
+    out.mkdir(parents=True, exist_ok=True)
+    index = bytearray(72 * 36)
+    for tile in sorted({key[0] for key in cells}):
+        index[tile] = 1
+        offsets = [0]
+        body = bytearray()
+        for cell in range(2500):
+            # Overpass can return identical ways in different orders.
+            records = cells.get((tile, cell), b"")
+            body += b"".join(
+                sorted(records[i : i + 12] for i in range(0, len(records), 12))
+            )
+            offsets.append(len(body))
+        (out / f"{tile}.rail").write_bytes(struct.pack("<2501I", *offsets) + body)
+    (out / "index.bin").write_bytes(index)
+    print(stats, sum(index), "tiles")
+
+
+def download(path, url, *args):
+    subprocess.run(
+        [
+            "curl",
+            "-fsSL",
+            "--compressed",
+            "--retry",
+            "2",
+            "--max-time",
+            "360",
+            "--output",
+            str(path),
+            *args,
+            url,
+        ],
+        check=True,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ASSETS)
+    args = parser.parse_args()
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    # Validate the complete bake before touching any previously installed tile.
+    with tempfile.TemporaryDirectory(dir=out, prefix=".bake-") as tmp:
+        work = Path(tmp)
+        modern = work / "railroads.parquet"
+        history = work / "history.json"
+        download(modern, MODERN)
+        if hashlib.sha256(modern.read_bytes()).hexdigest() != MODERN_SHA:
+            raise ValueError("unexpected RailGlobe snapshot")
+        download(history, OVERPASS, "-G", "--data-urlencode", f"data={QUERY}")
+        tiles = work / "tiles"
+        bake(modern, history, tiles)
+        check(tiles)
+        if (tiles / "index.bin").read_bytes() != (ASSETS / "index.bin").read_bytes():
+            raise ValueError("generated railway index differs from the compiled index")
+        for tile in tiles.glob("*.rail"):
+            tile.replace(out / tile.name)
+        if out != ASSETS:
+            (tiles / "index.bin").replace(out / "index.bin")
+
+
+if __name__ == "__main__":
+    main()

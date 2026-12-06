@@ -70,9 +70,17 @@ impl PlantTiles {
         assets: &PlantAssets,
         settings: &PlantSettings,
         key: TileKey,
-        plants: Vec<Plant>,
+        mut plants: Vec<Plant>,
         camera: DVec3,
     ) {
+        // Filter before building either draw pools or the collision source.
+        // A task can finish during a move into a still-loading rail tile.
+        if key.class != SizeClass::Boulder {
+            let Some(field) = &self.rail_clearance else {
+                return;
+            };
+            plants.retain(|p| field.allows(p.local_m, p.height_m));
+        }
         let rect = key.rect();
         let key_class = key.class;
         let anchor = DVec3::new(rect.min_m[0], 0.0, rect.min_m[1]);

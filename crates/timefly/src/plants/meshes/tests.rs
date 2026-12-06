@@ -436,3 +436,23 @@ fn core_and_pools_agree_on_the_variant() {
         }
     }
 }
+
+#[test]
+fn railway_clearance_includes_all_tree_meshes_and_wind() {
+    for (kind, lod, variants) in every_plant_mesh() {
+        if kind.class() != SizeClass::Tree {
+            continue;
+        }
+        for v in variants {
+            for (part, _) in parts(&v) {
+                for p in part.positions {
+                    let radius = p.xz().length() + crate::plants::material::SWAY_AMPLITUDE;
+                    assert!(
+                        f64::from(radius) <= crate::railways::CROWN_SHARE,
+                        "{kind:?} {lod:?} {radius}"
+                    );
+                }
+            }
+        }
+    }
+}

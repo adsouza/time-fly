@@ -1,0 +1,15 @@
+name: Prepare railway tiles
+description: Restore or bake the pinned world railway snapshot and check every tile.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      id: tiles
+      with:
+        path: crates/timefly/assets/railways/*.rail
+        key: railway-tiles-${{ hashFiles('packaging/bake_railways.py', 'packaging/check_railways.py', 'crates/timefly/assets/railways/index.bin') }}
+    - if: steps.tiles.outputs.cache-hit != 'true'
+      shell: bash
+      run: uv run --script packaging/bake_railways.py
+    - shell: bash
+      run: python3 packaging/check_railways.py crates/timefly/assets/railways

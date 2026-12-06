@@ -124,6 +124,7 @@ var<storage, read> coarse_paint_noise: CoarsePaintNoise;
 @group(constants::MATERIAL_BIND_GROUP) @binding(112) var landuse: texture_2d<f32>;
 // The inner field's water (`inner_water_image`, the water's own binding 101), for the wet bank;
 // a 1×1 stand-in while a replace swaps the water (`wet_bank_at` then paints none).
+@group(constants::MATERIAL_BIND_GROUP) @binding(114) var<storage, read> rail_cuts: array<vec4<f32>>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;
 
 const LUMA: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
@@ -1416,6 +1417,28 @@ fn use_fog_only(fog_world: vec3<f32>) -> bool {
         && dot(scaled_ray, scaled_ray) >= 8.0;
 }
 
+// Match railways/mountain.rs. Preserve the hillside above a lined bore.
+fn in_rail_cut(xz: vec2<f32>, height: f32) -> bool {
+    let header = rail_cuts[0];
+    if header.z == 0.0 { return false; }
+    let p = xz - header.xy;
+    let cell = floor(p / header.w) + vec2<f32>(header.z * 0.5);
+    if any(cell < vec2<f32>(0.0)) || any(cell >= vec2<f32>(header.z)) { return false; }
+    let bin = rail_cuts[1u + u32(cell.y * header.z + cell.x)];
+    for (var i = 0u; i < u32(bin.y); i += 1u) {
+        let k = u32(bin.x) + 2u*i;
+        let a = rail_cuts[k];
+        let b = rail_cuts[k+1u];
+        let axis = b.xz - a.xz;
+        let t = dot(p-a.xz, axis) / max(dot(axis, axis), 0.0001);
+        if t < 0.0 || t > 1.0 { continue; }
+        let point = mix(a.xyz, b.xyz, t);
+        let d = p-point.xz;
+        if dot(d,d) < a.w*a.w && height < point.y+b.w { return true; }
+    }
+    return false;
+}
+
 @fragment
 fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     let params = terrain.params;
@@ -1541,5 +1564,6 @@ fn fragment(in: TerrainVertexOutput, @builtin(front_facing) is_front: bool) -> F
         let line = 1.0 - smoothstep(0.5, 1.5, edge_pixels(in.grid, grid_width));
         out.color = vec4<f32>(mix(out.color.rgb, vec3<f32>(0.02, 0.02, 0.03), line * 0.85), out.color.a);
     }
+    if in_rail_cut(xz, in.world_position.y) { discard; }
     return out;
 }

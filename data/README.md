@@ -699,3 +699,48 @@ Reference files:
 - `reference/draft/terrain_cdlod.wesl`: draft CDLOD terrain shader.
 - `reference/draft/voxel_surface_nets.wesl`: draft voxel surface nets shader.
 - `data/culture/civilizations.csv`: source chronology of global human civilizations, copied unchanged.
+
+## Railway tracks
+
+The separate [railway database](../crates/timefly/assets/railways) is distributed under
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The region view loads
+only nearby tiles. The source snapshots were fetched December 5, 2026 (New York).
+
+- Present day uses [RailGlobe](https://cartobaldrica.github.io/RailGlobe/) from
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Protomaps.
+  Include ordinary rail, narrow gauge and disused tracks. Geometry is generalized
+  for zoom 10. Individual sidings, parallel tracks, tunnels and precise alignments
+  are not reliably represented. No construction dates are inferred.
+- Earlier years use [OpenHistoricalMap contributors](https://www.openhistoricalmap.org/copyright),
+  snapshot 2026-12-06T03:13:05Z. Include surface rail, light rail, narrow gauge,
+  preserved and disused ways with exact year, month or day dates, under the default
+  CC0 terms or explicitly marked CC0, public domain or ODbL. Use the start year
+  inclusively and end year exclusively. Missing ends stay open until the modern
+  layer takes over. Skip uncertain dates, other licences and underground, removed
+  or construction states. Historical completeness varies across regions and years.
+
+Run from the repository root with uv and curl installed.
+
+```sh
+uv run --script packaging/bake_railways.py
+python3 packaging/check_railways.py crates/timefly/assets/railways
+```
+
+Only the 2,592-byte occupancy index is tracked. The game compiles it into
+the binary and streams individual `.rail` files from the asset directory.
+Pages, Linux packaging and real-data CI share a cache of the generated files.
+A cold build needs access to GitHub raw content and the OpenHistoricalMap
+Overpass service. The script pins the RailGlobe commit and Overpass date,
+sorts edges within each cell to normalize response ordering, and verifies the
+aggregate SHA-256 and compiled index before installing any tiles. Use
+`--out DIRECTORY` for a separate verification build. A deliberate snapshot
+update must review the new digest, index, counts and attribution together.
+
+The RailGlobe input SHA-256 was `47b8e72964d320a85e8965a959ec6abee4aeb0312aa4139be2ea40149f1f1e34`.
+The bake yielded 605 occupied 5-degree tiles, 3,145,993 modern edges and
+4,587,304 historical edges from 186,140 dated ways. Tile IDs count east from
+180 W, then north from 90 S. Each file starts with 2,501 little-endian u32
+byte offsets into its body for 50 by 50 midpoint cells in the same order.
+Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the
+cell's southwest corner in 0.00001 degrees, then two unsigned 16-bit years
+(0/0 for modern, 9999 for an unknown end).
