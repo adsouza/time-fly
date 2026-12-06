@@ -218,8 +218,8 @@ mod tests {
 
     #[test]
     fn key_step_uses_the_stop_catalog() {
-        assert_eq!(key_step(YearsBp(0.0), true, false), Some(YearsBp(91.0)));
-        assert_eq!(key_step(YearsBp(150.0), false, true), Some(YearsBp(136.0)));
+        assert_eq!(key_step(YearsBp(0.0), true, false), Some(YearsBp(46.0)));
+        assert_eq!(key_step(YearsBp(150.0), false, true), Some(YearsBp(100.0)));
         assert_eq!(key_step(YearsBp(0.0), false, true), None);
         assert_eq!(key_step(YearsBp(540.0e6), true, false), None);
         assert_eq!(key_step(YearsBp(100.0), true, true), None);
@@ -302,12 +302,12 @@ mod tests {
         assert_eq!(years(&app), 0.0);
 
         let events = tap(&mut app, OLDER_KEY);
-        assert_eq!(years(&app), 91.0);
+        assert_eq!(years(&app), 46.0);
         assert_eq!(
             events,
             vec![TimeChanged {
                 from: YearsBp(0.0),
-                to: YearsBp(91.0),
+                to: YearsBp(46.0),
                 cause: TimeChangeCause::Key,
             }]
         );
@@ -316,7 +316,7 @@ mod tests {
         assert_eq!(years(&app), 100.0);
 
         let events = tap(&mut app, YOUNGER_KEY);
-        assert_eq!(years(&app), 91.0);
+        assert_eq!(years(&app), 46.0);
         assert_eq!(events[0].from, YearsBp(100.0));
 
         tap(&mut app, YOUNGER_KEY);
@@ -333,7 +333,7 @@ mod tests {
         tap(&mut app, OLDER_KEY);
         assert_eq!(
             app.world().resource::<DiagnosticsContext>().game_age_years,
-            Some(91.0)
+            Some(46.0)
         );
     }
 }

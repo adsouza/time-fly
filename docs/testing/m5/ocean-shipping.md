@@ -7,10 +7,9 @@ individual sailings, wartime interruptions, seasons, or live traffic.
 
 | Stop | Where to fly | What to look for |
 | --- | --- | --- |
-| 1890 (136 years ago) | South of Ireland or west of the English Channel | Twin-funnel mail liners for New York and Cape Town |
-| 1912 (114 years ago) | Western Channel approaches | Four buff funnels on the Southampton express and two red funnels on the Hamburg service |
+| 1760 (266 years ago) | Strait of Gibraltar | Sailing ships on the approaches to Cádiz |
 | 1926 (100 years ago) | North Atlantic | Four-funnel express and conventional steamers |
-| 1935 (91 years ago) | West from Le Havre and Southampton | Three broad red funnels and the last four-funnel liners |
+| 1980 (46 years ago) | Strait of Hormuz | Crude tankers with aft bridges |
 | Present | Western Channel approaches | A single-funnel Atlantic liner and Rotterdam container traffic |
 | Present | Strait of Hormuz, Malacca, Red Sea | Aft bridges and exposed pipework on crude tankers |
 | Present | Lombok Strait and south of the Cape of Good Hope | Seven hatch covers on ore carriers |

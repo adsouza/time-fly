@@ -317,6 +317,13 @@ fn app_with(grid: &Arc<RegionGrid>) -> App {
     app
 }
 
+fn archived_liners() -> timefly_core::maritime::VesselTable {
+    timefly_core::maritime::table_from_json(include_str!(
+        "../../../../data/culture/archived-liners.json"
+    ))
+    .unwrap()
+}
+
 /// Every kit's hull keeps to its type's length and beam and reaches its draft; its spars,
 /// cabins, funnels and sails keep to its length; and a boat stays a handful of draws of at most
 /// a couple of thousand triangles.
@@ -324,7 +331,8 @@ fn app_with(grid: &Arc<RegionGrid>) -> App {
 fn every_kit_keeps_to_its_hull() {
     let table = timefly_core::maritime::shipped_table();
     let mut kitted = Vec::new();
-    for t in &table.types {
+    let archive = archived_liners();
+    for t in table.types.iter().chain(&archive.types) {
         let Some(kit) = kits::kit(&t.id) else {
             continue;
         };
@@ -517,14 +525,19 @@ fn distant_route_points_are_dropped_without_joining_separate_visits() {
 
 #[test]
 fn passenger_generations_have_distinct_profiles_and_working_funnels() {
+    let archive = archived_liners();
     for (id, age, stacks, working) in [
         ("ocean-mail", 136., 2, 2),
-        ("ocean-express", 114., 4, 3),
+        ("ocean-express", 100., 4, 3),
         ("ocean-normandie", 91., 3, 2),
         ("ocean-cunard", 0., 1, 0),
         ("ocean-alaska", 0., 1, 0),
     ] {
-        let v = shipped_vessels().iter().find(|v| v.id == id).unwrap();
+        let v = shipped_vessels()
+            .iter()
+            .chain(&archive.vessels)
+            .find(|v| v.id == id)
+            .unwrap();
         assert!(sails(v, YearsBp(age)));
         assert_eq!(sails(v, YearsBp(0.)), age == 0.);
         let kit = kits::kit(&v.type_id).unwrap();

@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "about": "Preserved for model tests. These service windows contain no playable stop.",
+  "types": [
+    {
+      "id": "mail-liner",
+      "name": "Twin-funnel mail liner",
+      "era": ["1870 CE", "1914 CE"],
+      "hull": {"length_m": 165, "beam_m": 18, "draft_m": 8},
+      "speed_mps": 9,
+      "look": "Dark hull, two slender funnels and masts framing a short promenade.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["https://www.ggarchives.com/OT/PLs/Ports/Liverpool-PassengerLists.html"]
+    },
+    {
+      "id": "deco-liner",
+      "name": "Art Deco ocean liner",
+      "era": ["1935 CE", "1939 CE"],
+      "hull": {"length_m": 313, "beam_m": 36, "draft_m": 11},
+      "speed_mps": 15,
+      "look": "Three broad red funnels and stepped, streamlined decks.",
+      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
+      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html"]
+    }
+  ],
+  "vessels": [
+    {
+      "id": "ocean-mail",
+      "type": "mail-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Liverpool to New York", "points": [[53.47, -3.08], [53.6, -3.5], [52.0, -5.8], [51.2, -9.8], [45.0, -40.0], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1870 CE", "1906 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": ["https://www.ggarchives.com/OT/PLs/Ports/Liverpool-PassengerLists.html"]
+    },
+    {
+      "id": "ocean-cape",
+      "type": "mail-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Southampton to Cape Town", "points": [[50.2, -1.5], [49.5, -3.5], [48.5, -5.6], [43, -10], [30, -17], [12, -20], [0, -10], [-20, 5], [-32.5, 17.2], [-33.85, 18.35]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1880 CE", "1914 CE"],
+      "traffic_per_100km": 0.6,
+      "citations": ["https://www.ggarchives.com/OT/PLs/UCL/index.html"]
+    },
+    {
+      "id": "ocean-hamburg",
+      "type": "mail-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Hamburg to New York", "points": [[54, 8], [53.5, 5], [51.7, 2.5], [51, 1.5], [50.5, 0.5], [50, -2], [49.3, -5], [48, -14], [44, -45], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1906 CE", "1914 CE"],
+      "traffic_per_100km": 0.7,
+      "citations": ["https://www.ggarchives.com/OT/Ships/KaiserinAugusteVictoria.html"]
+    },
+    {
+      "id": "ocean-normandie",
+      "type": "deco-liner",
+      "culture": "Global",
+      "water": {"kind": "sea_lane", "name": "Le Havre to New York", "points": [[49.6, -0.1], [50, -2], [49, -5], [47, -15], [42, -45], [40, -70], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
+      "era": ["1935 CE", "1939 CE"],
+      "traffic_per_100km": 1,
+      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html"]
+    }
+  ]
+}

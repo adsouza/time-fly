@@ -214,7 +214,11 @@ happened at the place below (see [People](#people-culture-land-use-settlements-a
 
 `timefly_core::deep_time` owns the game age (`YearsBp`, years before 2026 CE), the log-scaled slider
 mapping, the 24 standard snapshots, the stop catalog (`StopCatalog`: the snapshots plus 27 cultural
-stops between 1 ka and 12 ka, M5 D4) and the age labels. The shell's `time` module holds the
+stops between 1 ka and 12 ka, M5 D4, plus 1760 and 1980 CE) and the age labels.
+The recent sequence is 1526, 1760, 1926, 1980 and Present. Changes to the stop list require
+explicit owner approval.
+
+The shell's `time` module holds the
 current `GlobeTime` resource and steps through the catalog's stops with `[` and `]`. The game opens
 at 65 Ma.
 
