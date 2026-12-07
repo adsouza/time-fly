@@ -4,7 +4,7 @@ mod mesh;
 
 use super::{
     PlantSurface, PlantTiles, PlantView,
-    ranges::RANGES,
+    ranges::CROPS,
     tiles::{PlantAssets, PlantTileSystems},
 };
 use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
@@ -55,9 +55,9 @@ fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
 
 // Stylised regional mixes on land already cultivated in this snapshot. Wheat
 // stands in for the other small grains (barley, millet, sorghum). Where and
-// when each crop grew is in `data/ecology/plants.json`.
+// when each crop grew is in `data/ecology/crops.json`.
 fn choose(age: f64, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
-    let t = &*RANGES;
+    let t = &*CROPS;
     let at = |areas: &[_]| any(areas, age, lat, lon);
     if !at(&t.farming) {
         return None;
