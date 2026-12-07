@@ -210,7 +210,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
 fn farmyard(
     carry: &SiteCarry,
     basis: &crate::worldgen::frame::FrameBasis,
-    grid: &crate::worldgen::generate::RegionGrid,
+    grid: &crate::worldgen::grid::RegionGrid,
     site: &Site,
     modern: bool,
     pen: bool,
