@@ -195,7 +195,9 @@ All levels share: **painterly shading** (§9), the **world generator** (§8), Be
 
 ### 7.7 Volcanoes
 
-Present-day terrain at 60″ shaves volcano summits, loses craters and small calderas, and keeps today's shape in every recent era. A cited volcano table (about 50 well-known volcanoes) drives an edifice stamp in the region generator that restores each summit's height, form and crater, and dated era states that switch shapes at collapses and births (Mount Mazama to Crater Lake, Krakatoa in 1883, Parícutin from 1943, Mount St. Helens in 1980). Active volcanoes show plumes and lava lakes at the stops where the record has them, and major eruptions get captions. Its own milestone, after M5 and before M6 *(owner, 2026-12-03; builder's call on the placement)*; scope and list in `docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md`.
+The [volcano milestone](../plans/2026-12-07-volcanoes.md) expands the original 51 sites to 99 groups. Regional terrain restores summits and craters lost at 60″ resolution. Dated states compose nested calderas, vent chains, lava-flow footprints, sector collapses and shoreline changes. Deposit age controls ground colour and ecological recovery. Settlements, fields and farm animals avoid buried ground and deposits younger than 30 years.
+
+Caption an eruption at the first eligible stop only when its effect remains visible in the landscape there. Regional plumes and lava-lake glow require persistent activity over the decade centred on the stop, or the preceding decade at Present. Use steady effects with drift and identify schematic reconstructions for playtest review (owner rulings V1–V4, 2026-12-07).
 
 ## 8. World generator and data pipeline
 
