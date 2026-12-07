@@ -74,7 +74,7 @@ pub const PICTURES_SUBFOLDER: &str = "Time Fly";
 pub const DATA_SUBFOLDER: &str = "shots";
 /// How long the toast shows (seconds).
 const TOAST_S: f64 = 6.0;
-/// The toast's distance from the window's bottom (logical pixels): above the slider.
+/// Minimum bottom clearance before the slider has been measured (logical pixels).
 const TOAST_BOTTOM_PX: f32 = 110.0;
 /// A shot that has not resolved after this long no longer blocks the next (seconds).
 const PENDING_GIVE_UP_S: f64 = 5.0;
@@ -299,8 +299,9 @@ impl ShotToast {
 }
 
 /// Puts the toast above the key strip's laid-out top when the strip is shown, and at
-/// [`TOAST_BOTTOM_PX`] (above the slider) when it is hidden.
+/// the measured slider top plus a gap when the strip is hidden.
 fn place_toast(
+    slider: Query<&ComputedNode, With<super::slider::SliderRoot>>,
     strip: Query<(&Node, &ComputedNode), With<KeyStrip>>,
     mut toast: Query<&mut Node, (With<ToastRoot>, Without<KeyStrip>)>,
 ) {
@@ -314,7 +315,13 @@ fn place_toast(
         let height = computed.size.y * computed.inverse_scale_factor;
         (strip.display != Display::None && height > 0.0).then_some(bottom + height + STRIP_GAP_PX)
     });
-    let bottom = px(above_strip.unwrap_or(TOAST_BOTTOM_PX).max(TOAST_BOTTOM_PX));
+    let above_slider = slider.iter().next().map_or(TOAST_BOTTOM_PX, |node| {
+        super::GUTTER_PX + node.size.y * node.inverse_scale_factor + STRIP_GAP_PX
+    });
+    let bottom = px(above_strip
+        .unwrap_or_default()
+        .max(above_slider)
+        .max(TOAST_BOTTOM_PX));
     if node.bottom != bottom {
         node.bottom = bottom;
     }
