@@ -212,7 +212,11 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
         let t = clamp((d / r - 0.32) / 0.68, 0.0, 1.0);
         let profile = vent.w - shape.x * (1.0 - t*t*(3.0 - 2.0*t))
             - shape.y * max(d - r, 0.0);
-        let a = clamp((d - r - 100.0) / 300.0, 0.0, 1.0);
+        var a = clamp((d - r - 100.0) / 300.0, 0.0, 1.0);
+        if shape.z > 0.0 {
+            if d >= shape.z { continue; }
+            a = clamp((d - r) / (shape.z - r), 0.0, 1.0);
+        }
         height = profile + (height - profile) * (a*a*(3.0 - 2.0*a));
     }
     return height;

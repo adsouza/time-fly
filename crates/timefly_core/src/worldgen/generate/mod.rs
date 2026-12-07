@@ -1491,8 +1491,11 @@ impl<F: CoarseField> Sampler<'_, F> {
         let mut carved = Carved {
             volcanic: stamp
                 .as_ref()
-                .and_then(|s| s.deposit)
-                .map(|(kind, years)| kind.pack(years, matches!(coarse.koppen, Some(1 | 2)), false))
+                .and_then(|s| {
+                    s.deposit.map(|(kind, years)| {
+                        kind.pack(years, matches!(coarse.koppen, Some(1 | 2)), s.buried)
+                    })
+                })
                 .unwrap_or_default(),
             dir,
             h: h0,

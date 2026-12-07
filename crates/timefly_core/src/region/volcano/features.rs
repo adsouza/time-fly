@@ -9,6 +9,10 @@ pub(super) struct Feature {
     pub from_years_ago: f64,
     pub until_years_ago: Option<f64>,
     pub outline: String,
+    pub thickness_m: Option<f64>,
+    pub class: Option<Deposit>,
+    #[serde(default)]
+    pub buried: bool,
     pub before_m: Option<f64>,
     pub after_m: Option<f64>,
 }
@@ -17,6 +21,8 @@ pub(super) struct Feature {
 #[serde(rename_all = "snake_case")]
 pub(super) enum Kind {
     Shore,
+    Flow,
+    Deposit,
 }
 
 #[derive(Deserialize)]
@@ -54,7 +60,14 @@ static OUTLINES: LazyLock<HashMap<String, Outline>> = LazyLock::new(|| {
             }
         )*};
     }
-    load!("eldfell", "rangitoto");
+    load!(
+        "eldfell",
+        "rangitoto",
+        "laki",
+        "piton-de-la-fournaise",
+        "novarupta-katmai",
+        "batur"
+    );
     map
 });
 
@@ -103,4 +116,67 @@ pub(super) fn shore(site: &Site, dir: RenderDir, age: YearsBp, profile: f64) -> 
         }
     }
     bed
+}
+
+/// Compact schematic row, split into segments at real gaps and bends. The
+/// support of each small cone ends before the next vent's rim.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Chain {
+    pub from_years_ago: f64,
+    pub start_m: [f64; 2],
+    pub end_m: [f64; 2],
+    pub count: u16,
+    pub radius_m: f64,
+    pub height_m: f64,
+    pub depth_m: f64,
+    pub extent_m: f64,
+}
+impl Chain {
+    pub fn validate(&self, site: &Site) {
+        assert!(
+            self.count > 0
+                && self.radius_m > 0.
+                && self.extent_m > self.radius_m
+                && self.extent_m <= self.radius_m + 400.
+        );
+        assert!(self.depth_m > 0. && self.height_m >= self.depth_m);
+        for [x, z] in [self.start_m, self.end_m] {
+            assert!(x.hypot(z) + self.extent_m < site.radius_m);
+        }
+    }
+    pub fn vents(&self) -> impl Iterator<Item = [f64; 2]> + '_ {
+        (0..self.count).map(move |i| {
+            let t = f64::from(i) / f64::from((self.count - 1).max(1));
+            std::array::from_fn(|k| self.start_m[k] + t * (self.end_m[k] - self.start_m[k]))
+        })
+    }
+}
+
+/// Composite deposits over the dated edifice. For terrain-only sites use
+/// source epoch subtraction separately from the current exposed material.
+pub(super) fn deposits(site: &Site, dir: RenderDir, age: YearsBp, stamp: &mut Stamp) {
+    if site.features.is_empty() {
+        return;
+    }
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+    let mut youngest = f64::INFINITY;
+    for f in &site.features {
+        if f.kind == Kind::Shore || !f.contains(lon, lat) {
+            continue;
+        }
+        let active = age.0 <= f.from_years_ago && age.0 > f.until_years_ago.unwrap_or(-1.);
+        let thickness = f.thickness_m.unwrap_or_default();
+        if active {
+            stamp.height += thickness;
+            if f.from_years_ago <= youngest {
+                stamp.deposit = Some((f.class.unwrap_or(Deposit::Lava), f.from_years_ago - age.0));
+                youngest = f.from_years_ago;
+            }
+            stamp.buried |= f.buried;
+        }
+    }
+    if stamp.lake.is_some_and(|l| stamp.height >= l) {
+        stamp.lake = None;
+    }
 }

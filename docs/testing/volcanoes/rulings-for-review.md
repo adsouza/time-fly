@@ -56,3 +56,16 @@ per radius for larger basins. Sub-cell channels still need a field check.
 - Ngorongoro uses a shallow seasonal lake at a single representative level.
   Atitlán follows the basin authority's reported elevation. Aso uses a
   schematic central cone group and a persistent fumarole.
+
+## Fissures and deposits
+
+- Laki represents the 27 km fissure with four schematic segments and 113
+  individual cones. The Skaftá field shows a representative valley corridor.
+  No surveyed vent coordinates or complete flow perimeter are implied.
+- Batur's 1926 and 1963 flows and Piton's eastern lava fields are schematic.
+  Their thicknesses, the 1912 valley deposit and the earlier Dolomieu floor
+  are estimates. Check that the newest exposed deposit controls plant recovery.
+- Katmai's 1929 lake is an estimate at 1,030 m after the reported 1923
+  drainage, bounded by the 1917 and 1951 surveys. For 1991 interpolate to
+  approximately 1,255 m. Present uses the 2010 proxy of about 1,280 m.
+  Compare the dome and the caldera 10 km east separately.

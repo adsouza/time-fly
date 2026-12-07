@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "id": "east", "properties": {"kind": "schematic", "licence": "AGPL-3.0-only", "source": "https://volcano.si.edu/volcano.cfm?vn=233020", "from_years_ago": 50}, "geometry": {"type": "Polygon", "coordinates": [[[55.7137893, -21.2442698], [55.7485253, -21.2484966], [55.7986996, -21.2561408], [55.7977347, -21.2630656], [55.7538322, -21.2575797], [55.7162016, -21.2496657], [55.7137893, -21.2442698]]]}},
+{"type": "Feature", "id": "grand-brule", "properties": {"kind": "schematic", "licence": "AGPL-3.0-only", "source": "https://volcano.si.edu/volcano.cfm?vn=233020", "from_years_ago": 19}, "geometry": {"type": "Polygon", "coordinates": [[[55.7422536, -21.2541623], [55.7610689, -21.2526335], [55.7975417, -21.2601878], [55.7953225, -21.2706199], [55.7673407, -21.2639649], [55.7486218, -21.2592885], [55.7422536, -21.2541623]]]}}
+]}

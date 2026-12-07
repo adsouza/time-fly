@@ -22,6 +22,7 @@ enum Form {
     Dome,
     Plateau,
     Rift,
+    Terrain,
 }
 
 #[derive(Deserialize)]
@@ -62,6 +63,8 @@ struct Site {
     features: Vec<features::Feature>,
     #[serde(default)]
     landforms: Vec<basin::Landform>,
+    #[serde(default)]
+    vent_chains: Vec<features::Chain>,
     #[cfg_attr(not(test), allow(dead_code))]
     reference_bed_m: Option<f64>,
     coast: Option<Coast>,
@@ -171,6 +174,9 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
             assert!(site.landforms.len() <= 64);
             for form in &site.landforms {
                 form.validate();
+            }
+            for chain in &site.vent_chains {
+                chain.validate(&site);
             }
             for feature in &site.features {
                 feature.validate(&site);
@@ -390,6 +396,7 @@ pub(crate) struct Stamp {
     pub sea: Option<bool>,
     pub lake: Option<f64>,
     pub deposit: Option<(Deposit, f64)>,
+    pub buried: bool,
     pub small_crater: bool,
     pub owns_water: bool,
 }
@@ -557,7 +564,8 @@ fn profile(
     } else {
         height.max(1.)
     };
-    Some(Stamp {
+    let mut stamp = Stamp {
+        buried: false,
         height,
         sea: coast.then_some(height < 0.),
         lake: lake.map(|l| l + shift),
@@ -575,7 +583,13 @@ fn profile(
         },
         small_crater: s.small() && r < 900.,
         owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
-    })
+    };
+    if s.form == Form::Terrain {
+        stamp.height = original;
+        stamp.owns_water = false;
+    }
+    features::deposits(&v.site, dir, age, &mut stamp);
+    Some(stamp)
 }
 
 impl State {
@@ -608,6 +622,40 @@ impl Crater {
             center: spec.center,
         };
         for v in VENTS.iter() {
+            if v.state(spec.snapshot).is_none() {
+                continue;
+            }
+            for chain in v
+                .site
+                .vent_chains
+                .iter()
+                .filter(|c| spec.snapshot.0 <= c.from_years_ago)
+            {
+                for [u, w] in chain.vents() {
+                    let dir = v.frame.local_to_dir(u, w);
+                    let Some((x, z)) = frame.dir_to_local(dir) else {
+                        continue;
+                    };
+                    if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + chain.extent_m {
+                        continue;
+                    }
+                    let Some(bed) = floor(dir) else { continue };
+                    out.push(Self {
+                        center_radius_rim: [
+                            x as f32,
+                            z as f32,
+                            chain.radius_m as f32,
+                            (bed + chain.height_m) as f32,
+                        ],
+                        depth_slope: [
+                            chain.depth_m as f32,
+                            (chain.height_m / (chain.extent_m - chain.radius_m)) as f32,
+                            chain.extent_m as f32,
+                            0.,
+                        ],
+                    });
+                }
+            }
             let Some(s) = v.state(spec.snapshot).filter(|s| s.small()) else {
                 continue;
             };
@@ -648,7 +696,15 @@ impl Crater {
         let [depth, slope, ..] = self.depth_slope;
         let t = ((d / r - 0.32) / 0.68).clamp(0., 1.);
         let profile = rim - depth * (1. - t * t * (3. - 2. * t)) - slope * (d - r).max(0.);
-        let a = ((d - r - 100.) / 300.).clamp(0., 1.);
+        let reach = self.depth_slope[2];
+        let a = if reach > 0. {
+            if d >= reach {
+                return h;
+            }
+            ((d - r) / (reach - r)).clamp(0., 1.)
+        } else {
+            ((d - r - 100.) / 300.).clamp(0., 1.)
+        };
         profile + (h - profile) * (a * a * (3. - 2. * a))
     }
 }
@@ -747,7 +803,7 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 59);
+        assert_eq!(VENTS.len(), 62);
         assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 7);
         for v in VENTS.iter() {
             let site = &v.site;
@@ -1155,5 +1211,64 @@ mod composites {
     fn paektu_before_946() {
         assert!(at("paektu", 1500., 0., 0.).lake.is_none());
         assert_eq!(at("paektu", 1000., 0., 0.).lake, Some(2189.));
+    }
+}
+
+#[test]
+fn volcano_laki_absent_in_1776_present_in_1929() {
+    let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
+    let chain = |age| {
+        Crater::for_region(RegionSpec::new(v.frame.center, YearsBp(age), 7), |_| {
+            Some(650.)
+        })
+    };
+    let prior = chain(250.);
+    let after = chain(97.);
+    assert!(after.len() >= prior.len() + 100);
+    for vent in after.iter().filter(|c| c.depth_slope[2] > 0.) {
+        let [x, z, r, _] = vent.center_radius_rim;
+        assert!(vent.height(x + r, z, 650.) > vent.height(x, z, 650.));
+        assert_eq!(vent.height(x + vent.depth_slope[2] + 1., z, 650.), 650.);
+    }
+}
+
+#[test]
+fn volcano_younger_flows_layer_over_older() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "piton-de-la-fournaise")
+        .unwrap();
+    let p = |age| {
+        profile(
+            v,
+            v.frame.local_to_dir(5500., 1450.),
+            YearsBp(age),
+            |_| 0.,
+            800.,
+        )
+        .unwrap()
+    };
+    assert!(p(0.).height > p(35.).height);
+    assert_eq!(p(0.).deposit.unwrap().1, 19.);
+    assert!(p(97.).deposit.is_none());
+}
+
+#[test]
+fn volcano_novarupta_and_katmai_change_at_separate_places() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "novarupta-katmai")
+        .unwrap();
+    let sample =
+        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1300.).unwrap();
+    assert!(sample(0., 0., 97.).height > sample(0., 0., 250.).height);
+    assert!(sample(10500., -1000., 97.).height < sample(10500., -1000., 250.).height);
+    for (age, level) in [
+        (250., None),
+        (97., Some(1030.)),
+        (35., Some(1255.)),
+        (0., Some(1280.)),
+    ] {
+        assert_eq!(sample(10500., -1000., age).lake, level);
     }
 }

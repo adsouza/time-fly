@@ -3444,7 +3444,20 @@ fn volcano_catalog_on_real_tiles() {
                     state["rim_m"].as_f64().unwrap() - state["depth_m"].as_f64().unwrap()
                 })
         });
-        let ok = if state["form"] == "plateau" {
+        let ok = if state["form"] == "terrain" {
+            // Fissures retain the underlying Icelandic plateau. Check the dated
+            // deposit against the same generator just before emplacement.
+            let earlier = RegionGenerator::new(
+                RegionSpec {
+                    snapshot: YearsBp(250.),
+                    ..spec
+                },
+                &field,
+                None,
+            );
+            let pre = earlier.sample_point(center).0;
+            (bed - pre - 12.).abs() < 1.
+        } else if state["form"] == "plateau" {
             (1800.0..3300.).contains(&bed)
         } else {
             (f64::from(bed) - target).abs() < 3.

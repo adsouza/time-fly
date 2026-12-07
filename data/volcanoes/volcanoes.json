@@ -1130,7 +1130,23 @@
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=264010"
     ],
-    "events": []
+    "events": [],
+    "features": [
+      {
+        "outline": "batur#village",
+        "from_years_ago": 100,
+        "kind": "flow",
+        "thickness_m": 7,
+        "class": "lava"
+      },
+      {
+        "outline": "batur#southwest",
+        "from_years_ago": 63,
+        "kind": "flow",
+        "thickness_m": 10,
+        "class": "lava"
+      }
+    ]
   },
   {
     "id": "rinjani",
@@ -1511,5 +1527,277 @@
       "https://volcano.si.edu/volcano.cfm?vn=342060"
     ],
     "events": []
+  },
+  {
+    "id": "laki",
+    "name": "Laki",
+    "gvp": 373010,
+    "lat": 64.064,
+    "lon": -18.226,
+    "radius_m": 39000,
+    "base_m": 600,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "terrain",
+        "rim_m": 600,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [],
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=373010",
+      "https://visitegilsstadir.is/wp-content/uploads/2020/04/unesco-nomination-of-vatnajokull-national-park-dynamic-nature-of-fire-and-ice.pdf"
+    ],
+    "events": [
+      {
+        "id": "laki-1783",
+        "changes_land": true,
+        "years_ago": 243,
+        "text": "the 1783–84 fissures fed the Skaftá lava field"
+      }
+    ],
+    "vent_chains": [
+      {
+        "start_m": [
+          -8600,
+          9880
+        ],
+        "end_m": [
+          -4400,
+          5200
+        ],
+        "count": 28,
+        "radius_m": 42,
+        "height_m": 64,
+        "depth_m": 29,
+        "extent_m": 110,
+        "from_years_ago": 243
+      },
+      {
+        "start_m": [
+          -4200,
+          5000
+        ],
+        "end_m": [
+          -320,
+          380
+        ],
+        "count": 28,
+        "radius_m": 37,
+        "height_m": 50,
+        "depth_m": 26,
+        "extent_m": 103,
+        "from_years_ago": 243
+      },
+      {
+        "start_m": [
+          520,
+          -630
+        ],
+        "end_m": [
+          4750,
+          -5260
+        ],
+        "count": 26,
+        "radius_m": 56,
+        "height_m": 78,
+        "depth_m": 40,
+        "extent_m": 120,
+        "from_years_ago": 243
+      },
+      {
+        "start_m": [
+          4920,
+          -5490
+        ],
+        "end_m": [
+          9400,
+          -10400
+        ],
+        "count": 31,
+        "radius_m": 45,
+        "height_m": 58,
+        "depth_m": 26,
+        "extent_m": 104,
+        "from_years_ago": 243
+      }
+    ],
+    "features": [
+      {
+        "outline": "laki#skafta",
+        "from_years_ago": 243,
+        "kind": "flow",
+        "thickness_m": 12,
+        "class": "lava"
+      }
+    ]
+  },
+  {
+    "id": "piton-de-la-fournaise",
+    "name": "Piton de la Fournaise",
+    "gvp": 233020,
+    "lat": -21.244,
+    "lon": 55.708,
+    "radius_m": 9800,
+    "base_m": 110,
+    "states": [
+      {
+        "through_years_ago": 19,
+        "form": "shield",
+        "rim_m": 2632,
+        "radius_m": 500,
+        "depth_m": 340,
+        "aspect": 1.42,
+        "bearing_deg": 90
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "shield",
+        "rim_m": 2632,
+        "radius_m": 500,
+        "depth_m": 65,
+        "aspect": 1.42,
+        "bearing_deg": 90
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 2292,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=233020"
+    ],
+    "events": [
+      {
+        "id": "piton-2007",
+        "changes_land": true,
+        "years_ago": 19,
+        "text": "Dolomieu collapsed and lava reached the coast in 2007"
+      }
+    ],
+    "features": [
+      {
+        "outline": "piton-de-la-fournaise#east",
+        "from_years_ago": 50,
+        "kind": "flow",
+        "thickness_m": 5,
+        "class": "lava"
+      },
+      {
+        "outline": "piton-de-la-fournaise#grand-brule",
+        "from_years_ago": 19,
+        "kind": "flow",
+        "thickness_m": 12,
+        "class": "lava"
+      }
+    ]
+  },
+  {
+    "id": "novarupta-katmai",
+    "name": "Novarupta and Katmai",
+    "gvp": 312180,
+    "lat": 58.27,
+    "lon": -155.157,
+    "radius_m": 22600,
+    "base_m": 630,
+    "states": [
+      {
+        "through_years_ago": 114,
+        "form": "dome",
+        "rim_m": 841,
+        "radius_m": 95,
+        "depth_m": 0,
+        "extent_m": 250
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": 775,
+        "radius_m": 0,
+        "depth_m": 0,
+        "extent_m": 260
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          10500,
+          -1000
+        ],
+        "radius_m": 200,
+        "extent_m": 5200,
+        "rim_m": 2290,
+        "depth_m": 80,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          10500,
+          -1000
+        ],
+        "radius_m": 2050,
+        "extent_m": 2900,
+        "rim_m": 2047,
+        "depth_m": 1040,
+        "from_years_ago": 114,
+        "lake_m": 1030,
+        "until_years_ago": 80
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          10500,
+          -1000
+        ],
+        "radius_m": 2050,
+        "extent_m": 2900,
+        "rim_m": 2047,
+        "depth_m": 1040,
+        "from_years_ago": 80,
+        "lake_m": 1255,
+        "until_years_ago": 16
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          10500,
+          -1000
+        ],
+        "radius_m": 2050,
+        "extent_m": 2900,
+        "rim_m": 2047,
+        "depth_m": 1040,
+        "from_years_ago": 16,
+        "lake_m": 1280
+      }
+    ],
+    "reference_bed_m": 841,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=312180",
+      "https://www.usgs.gov/publications/katmai-volcanic-cluster-and-great-eruption-1912",
+      "https://volcano.si.edu/volcano.cfm?vn=312170",
+      "https://pubs.usgs.gov/pp/1791/pp1791_ebook_1024.pdf",
+      "https://dggs.alaska.gov/webpubs/dggs/gr/text/gr055.pdf",
+      "https://npshistory.com/publications/katm/nrr-2016-1314.pdf"
+    ],
+    "events": [
+      {
+        "id": "novarupta-1912",
+        "changes_land": true,
+        "years_ago": 114,
+        "text": "the 1912 eruption filled the valley and collapsed Mount Katmai to the east"
+      }
+    ],
+    "features": [
+      {
+        "outline": "novarupta-katmai#valley",
+        "from_years_ago": 114,
+        "kind": "deposit",
+        "thickness_m": 75,
+        "class": "ash"
+      }
+    ]
   }
 ]
