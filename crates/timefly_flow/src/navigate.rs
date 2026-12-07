@@ -51,8 +51,8 @@
 //! - **The slider** holds during [`NavPhase::holds_time`] phases; the shell queues the change and
 //!   applies it once the transition ends ([`hold_slider`]).
 
-use bevy::math::{DVec2, DVec3, Vec2};
-use timefly_core::deep_time::YearsBp;
+use bevy_math::{DVec2, DVec3, Vec2};
+use timefly_core::deep_time::{StopCatalog, YearsBp};
 use timefly_core::flight::altitudes::{
     CLOUD_CLEAR_S, CLOUD_GATHER_S, CLOUD_TOP_KM, DIVE_ALTITUDE_KM, EMERGE_S, HOP_ALTITUDE_M,
     LIFT_LEAD_M, NEIGHBOUR_PAST_EDGE_M, REGION_CLOUD_BASE_M, REGION_EMERGE_TO_M,
@@ -65,10 +65,42 @@ use timefly_core::flight::hop::{
 use timefly_core::geo::RenderDir;
 use timefly_core::region::frame::RegionFrame;
 
-use crate::clock::LOAD_CLOCK_MAX_DELTA_S;
-use crate::fly_camera::fly_speed;
-use crate::region::{RegionRequested, RegionState, RequestPurpose};
-use crate::time::nearest_stop;
+use timefly_core::flight::speed::fly_speed;
+
+use crate::RequestPurpose;
+
+/// The most the load clock advances in one frame (s): a long frame (a hidden tab, a paused
+/// page) counts as this much, so timeouts measure attention, not wall time.
+pub const LOAD_CLOCK_MAX_DELTA_S: f64 = 0.25;
+
+/// How long a grid load may take before it counts as failed (s, on the load clock).
+pub const LOAD_TIMEOUT_S: f64 = 20.0;
+
+/// The region plugin's state as navigation sees it: on the globe, preparing a region, or in one.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub enum RegionStage {
+    #[default]
+    Globe,
+    /// A region is being prepared; a region being replaced stays shown until the new one is
+    /// ready.
+    Generating,
+    /// A region is shown.
+    InRegion,
+}
+
+/// A region navigation asks the region plugin for: where (in the era's frame), at which stop,
+/// and why. The shell sends it as its `RegionRequested` command.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct RegionRequest {
+    pub era_dir: RenderDir,
+    pub snapshot: YearsBp,
+    pub purpose: RequestPurpose,
+}
+
+/// The stop nearest `age` in the shipped stop catalog.
+fn nearest_stop(age: YearsBp) -> YearsBp {
+    StopCatalog::shipped().nearest(age)
+}
 
 /// The fade across a snapshot change inside a region (design §6.2: about a second).
 pub const SNAPSHOT_FADE_S: f32 = 1.0;
@@ -222,7 +254,7 @@ pub enum NavPhase {
     Globe,
     /// The dive committed to the region at `target` (the ground under the fly), `snapshot`: the
     /// globe shows, inside the cloud, until the region is ready. `since_s` is on the
-    /// `LoadClock`; `started` once the region plugin has left `RegionState::Globe` for it.
+    /// `LoadClock`; `started` once the region plugin has left `RegionStage::Globe` for it.
     Diving {
         target: RenderDir,
         snapshot: YearsBp,
@@ -268,7 +300,7 @@ pub enum NavPhase {
     ///   place [`FlyControls::confined`] is off), drawn at density exactly 1.
     /// - **I2.** The white-out is bounded whatever the player and the neighbour job do: the hold
     ///   lasts at most [`HOLD_MAX_S`], and the end starts clearing once the swap's fields are
-    ///   complete (`crate::terrain::REPLACE_EXTRA_HELD_FRAMES` frames after it; at once after a
+    ///   complete (`terrain::REPLACE_EXTRA_HELD_FRAMES` frames after it; at once after a
     ///   turn back) and lasts at most [`HOP_END_MAX_S`] more, whatever the ground does to the
     ///   return.
     /// - **I3.** A swap happens on a frame drawn opaque after one drawn opaque, to the neighbour
@@ -385,7 +417,7 @@ pub const HOLD_DRIFT: f32 = 0.05;
 /// turns the fly back *(call: twice the region job's load timeout, a safety net that a stalled
 /// load reaches first; counted on the same clamped clock)*: whatever the job and the player do,
 /// the white-out ends (fix round 4).
-pub const HOLD_MAX_S: f32 = 2.0 * crate::region::LOAD_TIMEOUT_S as f32;
+pub const HOLD_MAX_S: f32 = 2.0 * LOAD_TIMEOUT_S as f32;
 /// A hop's return to the fly's height above the ground is done within this.
 const RETURNED_M: f32 = 1.0;
 /// A hop's return closes this share per second of the height it still has to lose to its
@@ -446,7 +478,7 @@ impl NavPhase {
         }
     }
 
-    /// The cloud's density ([`crate::cloud::CloudDensity`]): the largest of the altitude band
+    /// The cloud's density (the shell's `CloudDensity`): the largest of the altitude band
     /// of the world on screen and the phase's own fade.
     pub fn cloud_density(&self, i: &NavInputs) -> f32 {
         let band = if self.region_shown() {
@@ -478,13 +510,13 @@ impl NavPhase {
 
     /// Whether the cloud fully covers the view (a dive waiting in the cloud, a snapshot change
     /// held until its region is ready): a time-boxed generation may then take a larger slice of
-    /// the frame (`crate::region::gen_budget`).
+    /// the frame (`region::gen_budget`).
     pub fn covers_view(&self, i: &NavInputs) -> bool {
         self.cloud_density(i) >= 1.0 - 1e-3
     }
 
     /// Whether a region generating now may take the large web budget
-    /// (`crate::region::gen_budget`): no region is on screen to keep smooth. That is a first
+    /// (`region::gen_budget`): no region is on screen to keep smooth. That is a first
     /// entry (from the globe, where the launch region and the bench enter, or while diving, with
     /// the globe in view and nothing else heavy running) or a view the cloud covers. While a
     /// region is flown or shows through the cloud, the small budget keeps its frames smooth.
@@ -508,7 +540,7 @@ impl NavPhase {
     }
 
     /// Whether the globe's horizontal flight is damped to a drift
-    /// (`crate::globe_flight::dive_horizontal_scale`) at `altitude_km`: while a dive waits in
+    /// (`globe_flight::dive_horizontal_scale`) at `altitude_km`: while a dive waits in
     /// the opaque cloud (at or below [`DIVE_ALTITUDE_KM`]), where the swap can come, so the fly
     /// holds over the dive point (Task 7). Climbed back above it the fly flies freely, and
     /// flying off the point calls the dive off ([`DIVE_LEAVE_KM`]).
@@ -519,7 +551,7 @@ impl NavPhase {
     /// How long a hop has held at full cover waiting for its neighbour (its `elapsed_s` while
     /// lifted fully, before its end), or `None` outside a hop's hold: the shell shows
     /// "Descending..." for it as for a region generating (design §6 "Holding"), since a
-    /// neighbour's job never enters `RegionState::Generating`.
+    /// neighbour's job never enters `RegionStage::Generating`.
     pub fn hop_hold_s(&self) -> Option<f32> {
         match *self {
             NavPhase::Hopping {
@@ -553,7 +585,7 @@ impl NavPhase {
     /// down at over a frame of `dt_s`: during a hop's end, from above its return's arrival band,
     /// the return's own pace ([`return_step_m`]), so descending through a return is never
     /// slower than leaving it alone (review fix round 1). The fly's step applies it
-    /// ([`crate::fly_camera::FlyInput::min_descent_mps`]), so its floor, substeps and bounces
+    /// (the shell's `FlyInput::min_descent_mps`), so its floor, substeps and bounces
     /// still hold.
     pub fn return_descent_mps(&self, agl_m: f64, dt_s: f64) -> f64 {
         match *self {
@@ -621,7 +653,7 @@ pub struct NavInputs {
     /// The `LoadClock`: running time, which [`START_TIMEOUT_S`] is measured on.
     pub load_s: f64,
     pub dt_s: f32,
-    pub region_state: RegionState,
+    pub region_state: RegionStage,
     pub time: YearsBp,
     /// `Backspace`: climb out of the region (or out of a dive).
     pub climb_key: bool,
@@ -665,7 +697,7 @@ pub struct NavInputs {
     /// A slider change waits for the transition to end.
     pub time_queued: bool,
     /// The terrain scene's fields would still be incomplete or mixed at the end of this frame
-    /// (a staged replace's, `crate::terrain::TerrainScene::holds_cloud`): a hop's end and a
+    /// (a staged replace's, `terrain::TerrainScene::holds_cloud`): a hop's end and a
     /// snapshot change's fade-in hold the cloud at exactly 1 until they are not (the owner's
     /// ruling of 2026-11-25, one more frame in cloud).
     pub fields_settling: bool,
@@ -680,7 +712,7 @@ pub enum NavAction {
     StopThrottles,
     /// Set the globe time (the snap to a snapshot as the dive commits).
     SnapTime(YearsBp),
-    Request(RegionRequested),
+    Request(RegionRequest),
     /// Write `RegionLeaveRequested` at the swap back to the globe.
     Leave,
     /// Drop the dive's request (`RegionLeaveRequested` cancels the generation or removes the region).
@@ -790,7 +822,7 @@ fn neighbour_to_preload(i: &NavInputs) -> Option<RenderDir> {
         return None;
     };
     let (p, v) = (i.region_pos_m, i.region_vel_mps);
-    if i.region_state != RegionState::InRegion || !should_preload(p, v, v.length(), EXPECTED_GEN_S)
+    if i.region_state != RegionStage::InRegion || !should_preload(p, v, v.length(), EXPECTED_GEN_S)
     {
         return None;
     }
@@ -929,7 +961,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     world: World::Region,
                     elapsed_s: 0.0,
                 }
-            } else if i.region_state == RegionState::Globe
+            } else if i.region_state == RegionStage::Globe
                 && i.globe_altitude_km <= DIVE_ALTITUDE_KM
             {
                 let snapshot = nearest_stop(i.time);
@@ -937,7 +969,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     actions.push(NavAction::SnapTime(snapshot));
                 }
                 let target = RenderDir(i.globe_dir.0.normalize());
-                actions.push(NavAction::Request(RegionRequested {
+                actions.push(NavAction::Request(RegionRequest {
                     era_dir: target,
                     snapshot,
                     purpose: RequestPurpose::Enter,
@@ -958,9 +990,9 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             since_s,
             started,
         } => {
-            let started = started || i.region_state != RegionState::Globe;
-            let ready = i.region_state == RegionState::InRegion && region_is(i, target, snapshot);
-            let failed = (started && i.region_state == RegionState::Globe)
+            let started = started || i.region_state != RegionStage::Globe;
+            let ready = i.region_state == RegionStage::InRegion && region_is(i, target, snapshot);
+            let failed = (started && i.region_state == RegionStage::Globe)
                 || (!started && i.load_s - since_s > START_TIMEOUT_S);
             if i.climb_key {
                 actions.push(NavAction::CancelRequest);
@@ -974,7 +1006,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                     .0
                     .normalize()
                     .angle_between(target.0.normalize())
-                    * crate::globe::EARTH_RADIUS_KM
+                    * timefly_core::geo::EARTH_RADIUS_KM
                     > DIVE_LEAVE_KM
             {
                 // Flown off the dive point out of the opaque cloud: the dive is off too, so a
@@ -1016,7 +1048,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
         }
         NavPhase::Emerging { world, elapsed_s } => {
             let elapsed_s = (elapsed_s + i.dt_s.max(0.0)).min(EMERGE_S as f32);
-            if world == World::Region && i.region_state == RegionState::Globe {
+            if world == World::Region && i.region_state == RegionStage::Globe {
                 lost_region(&mut actions)
             } else if world == World::Region && i.climb_key {
                 climb(i)
@@ -1030,14 +1062,14 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             }
         }
         NavPhase::Flying => {
-            if i.region_state == RegionState::Globe {
+            if i.region_state == RegionStage::Globe {
                 lost_region(&mut actions)
             } else if i.climb_key || i.region_height_m >= CLIMB_OUT_M {
                 climb(i)
             } else if let Some(change) = i.time_change {
                 match change.carried {
                     Some(era_dir) => {
-                        actions.push(NavAction::Request(RegionRequested {
+                        actions.push(NavAction::Request(RegionRequest {
                             era_dir,
                             snapshot: change.to,
                             purpose: RequestPurpose::Snapshot,
@@ -1070,7 +1102,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             generated,
             placed,
         } => {
-            if i.region_state == RegionState::Globe {
+            if i.region_state == RegionStage::Globe {
                 // The generation failed; the region plugin removed the region.
                 return (lost_region(&mut actions), actions);
             }
@@ -1093,7 +1125,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
                         generated = i.generated.is_some_and(|(centre, snapshot)| {
                             same_region(centre, snapshot, requested, to)
                         });
-                        actions.push(NavAction::Request(RegionRequested {
+                        actions.push(NavAction::Request(RegionRequest {
                             era_dir,
                             snapshot: to,
                             purpose: RequestPurpose::Snapshot,
@@ -1136,7 +1168,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             // The swap follows a frame already drawn exactly opaque.
             let opaque = gather_density(elapsed_s) == 1.0;
             let elapsed_s = (elapsed_s + i.dt_s.max(0.0)).min(CLOUD_GATHER_S as f32);
-            if i.region_state == RegionState::Globe {
+            if i.region_state == RegionStage::Globe {
                 lost_region(&mut actions)
             } else if opaque {
                 actions.push(NavAction::Leave);
@@ -1169,7 +1201,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             failed,
             turned_back,
         } => {
-            if i.region_state == RegionState::Globe {
+            if i.region_state == RegionStage::Globe {
                 return (lost_region(&mut actions), actions);
             }
             if i.climb_key || i.region_height_m >= CLIMB_OUT_M {
@@ -1195,7 +1227,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             }
             let mut centre = centre;
             // A job taking over for an enter or snapshot change drops the neighbour.
-            let mut failed = failed || i.preload_failed || i.region_state != RegionState::InRegion;
+            let mut failed = failed || i.preload_failed || i.region_state != RegionStage::InRegion;
             let mut edge = edge;
             // Flying no longer out of the hop's edge, near another: retarget.
             if edge.out(i.region_vel_mps) <= 0.0
@@ -1264,7 +1296,7 @@ pub fn step_nav(phase: NavPhase, i: &NavInputs) -> (NavPhase, Vec<NavAction>) {
             let opaque = ease01(next_lift) == 1.0 && i.shown_density == 1.0;
             // Ready, and near enough the edge to land inside the neighbour's field (a fly held
             // out past another edge may still be short of this one).
-            let ready = i.region_state == RegionState::InRegion
+            let ready = i.region_state == RegionStage::InRegion
                 && i.neighbour.is_some_and(|(c, snapshot)| {
                     i.region_snapshot
                         .is_some_and(|shown| same_region(c, snapshot, centre, shown))
@@ -1430,8 +1462,8 @@ pub fn select_time(hold: SliderHold, shown: YearsBp, to: YearsBp) -> TimeSelecti
 /// on release) rather than setting the time as it moves, in region state `state`: everywhere
 /// but on the globe, since a region is generated for a stop. Without region states (a bare
 /// app) it never snaps.
-pub fn slider_snaps(state: Option<RegionState>) -> bool {
-    state.is_some_and(|s| s != RegionState::Globe)
+pub fn slider_snaps(state: Option<RegionStage>) -> bool {
+    state.is_some_and(|s| s != RegionStage::Globe)
 }
 
 /// The time to show and the hold after it: during a transition (`holding`) the first time seen

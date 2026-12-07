@@ -81,15 +81,13 @@ use crate::terrain::{TerrainScene, TerrainSceneSystems, TerrainSettings};
 use crate::time::{GlobeTimeWriter, TimeChangeCause};
 use timefly_core::flight::obstacles::clear_height_m;
 
-mod phase;
-
-pub use phase::{
+pub use timefly_flow::navigate::{
     CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
     HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, RETURN_MIN_MPS, RETURN_RATE_PER_S,
-    SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, TimeSelection,
-    World, emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe,
-    gather_density, gather_elapsed_for, hold_slider, region_yaw, return_step_m, same_region,
-    select_time, slider_snaps, step_nav,
+    RegionRequest, RegionStage, SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M,
+    TimeChange, TimeSelection, World, emerge_altitude_km, emerge_density, emerge_height_m,
+    fade_alpha, fly_on_globe, gather_density, gather_elapsed_for, hold_slider, region_yaw,
+    return_step_m, same_region, select_time, slider_snaps, step_nav,
 };
 
 /// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
@@ -673,7 +671,7 @@ fn navigate(
         now_s,
         load_s: clock.elapsed_s,
         dt_s,
-        region_state: state,
+        region_state: state.into(),
         time: time.years(),
         climb_key: flies.intent.leave,
         entered,
@@ -870,7 +868,7 @@ fn apply_action(
             time.set(to, TimeChangeCause::Snap);
         }
         NavAction::Request(request) => {
-            out.requests.write(request);
+            out.requests.write(request.into());
         }
         NavAction::Leave | NavAction::CancelRequest => {
             out.left.write(RegionLeaveRequested);

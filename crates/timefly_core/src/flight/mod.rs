@@ -8,3 +8,4 @@ pub mod globe;
 pub mod hop;
 pub mod obstacles;
 pub mod position;
+pub mod speed;

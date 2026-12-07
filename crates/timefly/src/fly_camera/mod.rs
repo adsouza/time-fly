@@ -86,7 +86,7 @@ pub use chase::{
 };
 pub(crate) use chase::{ChaseGlide, FlyChase, FlyFlourish, FlyTurn, apply_fly};
 pub use step::{
-    FlyWish, bounce_share, fly_speed, fly_step, fly_step_reporting, fly_wish, heads_into, sweep_fly,
+    FlyWish, bounce_share, fly_step, fly_step_reporting, fly_wish, heads_into, sweep_fly,
 };
 use timefly_core::terrain::LodSettings;
 use timefly_core::worldgen::generate::RegionGrid;
@@ -127,13 +127,7 @@ pub const CEILING_EASE_M: f32 = REGION_CLOUD_BAND_M as f32;
 pub const CEILING_MIN_EASE: f32 = 0.1;
 /// The starting pitch: looking north and down this much (M2 design §6.1).
 pub const START_PITCH_DEG: f32 = 20.0;
-/// Speed per metre of height above ground, per second *(call)*: at the 8 km start the camera
-/// crosses the 300 km inner field in about 40 s; at the clearance it skims at 120 m/s.
-pub const SPEED_PER_M_AGL: f32 = 0.8;
-/// The slowest cruise (m/s), near the ground.
-pub const MIN_SPEED_MPS: f32 = 2.0;
-/// The fastest cruise (m/s), high up.
-pub const MAX_SPEED_MPS: f32 = 10_000.0;
+pub use timefly_core::flight::speed::{MAX_SPEED_MPS, MIN_SPEED_MPS, SPEED_PER_M_AGL, fly_speed};
 /// Radians of turn per dragged pixel.
 pub const LOOK_RADIANS_PER_PX: f32 = 0.003;
 /// How fast `←` / `→` turn the camera.
@@ -166,31 +160,7 @@ pub const BOUNCE_COOLDOWN_S: f32 = 0.4;
 /// Half the inner field: a hop crosses the edge here, on either axis.
 pub use timefly_core::flight::hop::EDGE_M;
 
-/// Where the fly is and how the view looks: local metres in the region's frame (`+x` east, `−z`
-/// north, `+y` up from sea level) in f64, so it moves exactly anywhere in the field (M4 Task 1),
-/// `yaw` (the fly's heading) about `+y` from north (positive turns west, as Bevy's rotations go)
-/// and `pitch`, the view's tilt (negative looks down; the chase camera reads it through
-/// [`chase_look_pitch_deg`]). [`FlyState::transform`] is the M2 free-camera pose at that
-/// position, kept for scripted drivers and tests.
-#[derive(Resource, Copy, Clone, Debug, PartialEq)]
-pub struct FlyState {
-    pub pos_m: DVec3,
-    pub yaw: f32,
-    pub pitch: f32,
-    /// The last bounce's velocity as it started (m/s, region-local; zero once it has faded):
-    /// it adds `bounce × (1 − since_bounce_s / BOUNCE_DECAY_S)` to the player's motion
-    /// ([`bounce_share`]).
-    pub bounce: Vec3,
-    /// Seconds since the last bounce began, held at [`BOUNCE_COOLDOWN_S`] once the cooldown is
-    /// over (so a fly left alone settles to a fixed state).
-    pub since_bounce_s: f32,
-    /// The obstacle the last bounce came off and its contact normal, while the player keeps
-    /// pushing into it (ruling R11-2, one bounce per push): it cannot bounce the fly again until
-    /// the keys' wish into that normal drops under [`BOUNCE_MIN_MPS`] (released or turned
-    /// away) or the fly has slid clear of it ([`heads_into`]: a throttle held into it pushes
-    /// forever); until then a contact with it only slides or rests.
-    pub pushing: Option<(Obstacle, Vec3)>,
-}
+pub use crate::application::flight::FlyState;
 
 impl Default for FlyState {
     fn default() -> Self {

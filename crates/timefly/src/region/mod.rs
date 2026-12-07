@@ -187,6 +187,27 @@ pub struct RegionRequested {
     pub purpose: RequestPurpose,
 }
 
+impl From<timefly_flow::navigate::RegionRequest> for RegionRequested {
+    fn from(r: timefly_flow::navigate::RegionRequest) -> Self {
+        RegionRequested {
+            era_dir: r.era_dir,
+            snapshot: r.snapshot,
+            purpose: r.purpose,
+        }
+    }
+}
+
+impl From<RegionState> for timefly_flow::navigate::RegionStage {
+    fn from(state: RegionState) -> Self {
+        use timefly_flow::navigate::RegionStage;
+        match state {
+            RegionState::Globe => RegionStage::Globe,
+            RegionState::Generating => RegionStage::Generating,
+            RegionState::InRegion => RegionStage::InRegion,
+        }
+    }
+}
+
 #[cfg(test)]
 pub(crate) fn shown_fixture(id: usize, spec: RegionSpec) -> RegionOutcome {
     use timefly_flow::{Fallback, Input};

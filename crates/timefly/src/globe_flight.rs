@@ -68,23 +68,7 @@ pub const PIXELS_PER_LINE: f32 = 24.0;
 /// past the far side of the globe from the farthest eye.
 pub const GLOBE_FAR_KM: f32 = (GLOBE_MAX_CAMERA_DISTANCE_KM + 2.0 * EARTH_RADIUS_KM) as f32;
 
-/// The fly over the globe, as a resource.
-#[derive(Resource, Copy, Clone, Debug, PartialEq)]
-pub struct GlobeFlightState(pub GlobeFlight);
-
-impl Default for GlobeFlightState {
-    fn default() -> Self {
-        GlobeFlightState(GlobeFlight::start(0.0, 0.0))
-    }
-}
-
-/// The globe view's drag offset (degrees, positive looks further down), added to both the
-/// chase look and the eye's elevation; kept within `globe_look_offset_range` at the current
-/// altitude.
-#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
-pub struct GlobeLook {
-    pub offset_deg: f64,
-}
+pub use crate::application::flight::{GlobeFlightState, GlobeLook};
 
 /// Opening chase pose calibrated to a camera at two Earth radii and a centre ray through
 /// 19.2° N, 109.7° E, the present-day coordinates of Hainan Island.

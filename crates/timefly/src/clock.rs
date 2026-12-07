@@ -8,7 +8,7 @@
 use bevy::prelude::*;
 
 /// The most one frame adds to the [`LoadClock`] (Bevy's `Time<Virtual>` convention).
-pub const LOAD_CLOCK_MAX_DELTA_S: f64 = 0.25;
+pub use timefly_flow::navigate::LOAD_CLOCK_MAX_DELTA_S;
 
 /// The [`LoadClock`] after a frame whose real delta was `real_delta_s`: at most
 /// [`LOAD_CLOCK_MAX_DELTA_S`] more, never less.

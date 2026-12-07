@@ -5716,8 +5716,10 @@ dependencies = [
 name = "timefly_flow"
 version = "0.1.0"
 dependencies = [
+ "bevy_math",
  "serde",
  "serde_json",
+ "timefly_core",
 ]
 
 [[package]]

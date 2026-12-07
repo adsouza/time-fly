@@ -27,7 +27,7 @@ const HOP_AGL_M: f32 = 1_500.0;
 /// ground at [`HOP_GROUND_M`].
 fn in_alps(x_m: f32, agl_m: f32) -> NavInputs {
     NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         time: YearsBp(0.0),
         region_centre: Some(alps()),
         region_snapshot: Some(YearsBp(0.0)),

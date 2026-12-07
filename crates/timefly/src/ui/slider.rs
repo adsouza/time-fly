@@ -316,7 +316,7 @@ struct SliderDrag {
 
 /// Whether the slider snaps to stops: while a region is generating or shown.
 fn snapping(region: Option<&State<RegionState>>) -> bool {
-    slider_snaps(region.map(|s| *s.get()))
+    slider_snaps(region.map(|s| (*s.get()).into()))
 }
 
 /// Domain event: a slider drag started or ended. `TimeChanged` logs each drag frame at
