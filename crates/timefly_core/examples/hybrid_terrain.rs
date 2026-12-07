@@ -1,4 +1,4 @@
-//! Rebuild the course-dependent terrain tables before compiling the prototype.
+//! Rebuild the course-dependent terrain tables for the modern hybrid river bake.
 use std::{fs, path::Path};
 use timefly_core::{
     formats::read_tfgrid,
@@ -11,14 +11,25 @@ use timefly_core::{
 fn main() {
     let dir = std::env::args().nth(1).unwrap();
     let out = Path::new(&dir);
-    let json = fs::read_to_string(out.join("rivers_today.json")).unwrap();
+    let json = fs::read_to_string(out.join("prototype.json")).unwrap();
     let rivers = parse_today_rivers(&json).unwrap();
     let root = Path::new("crates/timefly/assets/data/tiles");
+    let manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(root.join("manifest.json")).unwrap()).unwrap();
+    let root = match manifest["version"].as_u64() {
+        Some(1) => root.to_owned(),
+        Some(2) => {
+            let id = manifest["generation"]
+                .as_str()
+                .expect("missing tile generation");
+            assert!(id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()));
+            root.join(id)
+        }
+        _ => panic!("unsupported tile manifest version"),
+    };
     let read = |file: &str| read_tfgrid(&fs::read(root.join(file)).unwrap()).unwrap();
     let mut tiles = TileSet::new();
     tiles.set_overview(read("overview.tfgrid")).unwrap();
-    let manifest: serde_json::Value =
-        serde_json::from_slice(&fs::read(root.join("manifest.json")).unwrap()).unwrap();
     for tile in manifest["tiles"].as_array().unwrap() {
         let r = tile["row"].as_u64().unwrap() as u8;
         let c = tile["col"].as_u64().unwrap() as u8;

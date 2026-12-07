@@ -11,7 +11,6 @@ from estuaries.archive_reader import river_reader
 from estuaries.overlay import bake_overlay
 import shapely as s
 from shapely.geometry import shape
-from pyproj import Geod
 
 out = Path(sys.argv[1])
 africa = "--africa" in sys.argv[2:]
@@ -26,7 +25,6 @@ island = s.union_all(
         if item.record.CONTINENT in (["Europe", "Asia"] if eurasia else [continent])
     ]
 )
-(out / "island.wkb").write_bytes(island.wkb)
 s.prepare(island)
 candidates = {}
 seeds = set()
@@ -79,42 +77,10 @@ print("restored downstream reaches", len(keep - seeds), flush=True)
 assert all(nxt not in candidates or nxt in net for nxt, _, _ in net.values())
 
 print("in region", len(net), flush=True)
-(out / "terminal_ids.json").write_text(
-    json.dumps(
-        sorted(k for k, (nxt, _, _) in net.items() if nxt == 0 and k not in closed)
-    )
-)
-(out / "reference.wkb").write_bytes(s.MultiLineString([v[2] for v in net.values()]).wkb)
-# Outlet test: sample each main stem about 50 km upstream of a true mouth.
-# Only use complete chains. A reach missing from this regional subset is not a mouth.
 # Continue the highest-flow branch through each junction. Keep junction vertices.
 main = {}
 for k in sorted(net, key=lambda k: (-net[k][1], k)):
     main.setdefault(net[k][0], k)
-checks = []
-check_ids = []
-geod = Geod(ellps="WGS84")
-for k, (nxt, q, g) in net.items():
-    if nxt != 0 or k in closed:
-        continue
-    terminal_id = k
-    mouth = g.coords[-1]
-    remaining = 50000.0
-    while remaining > 0:
-        coords = list(reversed(net[k][2].coords))
-        for p0, p1 in zip(coords, coords[1:]):
-            az, _, length = geod.inv(*p0, *p1)
-            if length >= remaining:
-                check_ids.append(terminal_id)
-                checks.append([list(geod.fwd(*p0, az, remaining)[:2]), list(mouth)])
-                remaining = 0
-                break
-            remaining -= length
-        if k not in main:
-            break
-        k = main[k]
-(out / "check_ids.json").write_text(json.dumps(check_ids))
-(out / "checks.json").write_text(json.dumps(checks))
 courses = []
 seen = set()
 for start in net.keys() - main.keys():
@@ -148,7 +114,7 @@ removed = [
     for r in original
     if island.intersects(s.LineString([(x, y) for y, x in r["points"]]))
 ]
-print("removed", len(removed), "mouths", len(checks))
+print("removed", len(removed))
 head, tail = base.rsplit("]", 1)
 head = "\n".join(
     line

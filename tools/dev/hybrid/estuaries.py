@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-source = Path(__file__).resolve().parents[1] / "south-america/estuaries"
+source = Path(__file__).resolve().parent / "estuaries"
 channels = {}
 for prefix in ("", "eurasia-"):
     with (source / (prefix + "decisions.csv")).open() as f:
