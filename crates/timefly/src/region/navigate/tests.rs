@@ -506,7 +506,7 @@ fn a_lost_region_comes_out_over_the_flys_place() {
         },
     ];
     let lost = NavInputs {
-        region_state: RegionState::Globe,
+        region_state: RegionStage::Globe,
         region_fly: Some((place, heading)),
         globe_dir: centre,
         ..inputs()
@@ -540,7 +540,7 @@ fn a_lost_region_comes_out_over_the_flys_place() {
     // A hop whose region is gone from the inputs (no centre) comes out the same way.
     let hop = phases[4];
     let gone = NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         region_centre: None,
         ..lost
     };
@@ -718,7 +718,7 @@ fn inputs() -> NavInputs {
         now_s: 10.0,
         load_s: 10.0,
         dt_s: 0.1,
-        region_state: RegionState::Globe,
+        region_state: RegionStage::Globe,
         time: YearsBp(30_000.0),
         climb_key: false,
         entered: false,
@@ -853,7 +853,7 @@ fn diving(target: RenderDir) -> NavPhase {
 /// The region at `target`, 21 ka, active.
 fn ready(target: RenderDir, i: NavInputs) -> NavInputs {
     NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         region_centre: Some(target),
         region_snapshot: Some(YearsBp(21_000.0)),
         ..i
@@ -875,7 +875,7 @@ fn reaching_the_globe_floor_commits_once() {
     i.globe_altitude_km = DIVE_ALTITUDE_KM;
     // Not while a region is still up (the climb's `RegionLeaveRequested` not yet handled).
     let up = NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         ..i
     };
     assert_eq!(step_nav(NavPhase::Globe, &up), (NavPhase::Globe, vec![]));
@@ -885,7 +885,7 @@ fn reaching_the_globe_floor_commits_once() {
         actions,
         vec![
             NavAction::SnapTime(snapshot),
-            NavAction::Request(RegionRequested {
+            NavAction::Request(RegionRequest {
                 era_dir: target,
                 snapshot,
                 purpose: RequestPurpose::Enter,
@@ -909,7 +909,7 @@ fn reaching_the_globe_floor_commits_once() {
         let (next, actions) = step_nav(
             phase,
             &NavInputs {
-                region_state: state,
+                region_state: state.into(),
                 globe_altitude_km: DIVE_ALTITUDE_KM,
                 load_s: 10.0 + 0.1 * f64::from(k),
                 ..i
@@ -945,7 +945,7 @@ fn reaching_the_globe_floor_commits_once() {
         actions,
         vec![
             NavAction::SnapTime(stop),
-            NavAction::Request(RegionRequested {
+            NavAction::Request(RegionRequest {
                 era_dir: target,
                 snapshot: stop,
                 purpose: RequestPurpose::Enter,
@@ -1005,7 +1005,7 @@ fn a_failed_dive_climbs_back_out() {
 fn a_pending_dive_returns_to_the_floor_and_holds_there() {
     let target = everest();
     let mut i = NavInputs {
-        region_state: RegionState::Generating,
+        region_state: RegionStage::Generating,
         globe_dir: target,
         globe_altitude_km: CLOUD_TOP_KM,
         ..inputs()
@@ -1159,7 +1159,7 @@ fn a_dive_damps_the_drift_only_in_the_opaque_cloud() {
         NavInputs {
             globe_altitude_km: alt,
             globe_dir: RenderDir(target.0 * a.cos() + east * a.sin()),
-            region_state: RegionState::Generating,
+            region_state: RegionStage::Generating,
             ..inputs()
         }
     };
@@ -1437,7 +1437,7 @@ fn a_climb_without_a_region_places_nothing() {
         centre: None,
     };
     let i = NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         ..inputs()
     };
     let (next, actions) = step_nav(phase, &i);
@@ -1588,7 +1588,7 @@ fn no_swap_before_the_cloud_is_opaque() {
         // the dive altitude (the cloud thinner), then descending into it again.
         let mut i = NavInputs {
             dt_s: dt,
-            region_state: RegionState::Generating,
+            region_state: RegionStage::Generating,
             globe_altitude_km: DIVE_ALTITUDE_KM,
             globe_dir: target,
             time: YearsBp(21_000.0),
@@ -1628,7 +1628,7 @@ fn no_swap_before_the_cloud_is_opaque() {
             let carried = RenderDir(DVec3::X);
             let mut i = NavInputs {
                 dt_s: dt,
-                region_state: RegionState::InRegion,
+                region_state: RegionStage::InRegion,
                 region_centre: Some(centre),
                 region_snapshot: Some(YearsBp(0.0)),
                 ..inputs()
@@ -1663,7 +1663,7 @@ fn no_swap_before_the_cloud_is_opaque() {
 fn a_fade_a_hair_short_of_its_midpoint_does_not_swap() {
     let carried = RenderDir(DVec3::X);
     let ready = NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         region_centre: Some(carried),
         region_snapshot: Some(YearsBp(100e6)),
         generated: Some((carried, YearsBp(100e6))),
@@ -1713,7 +1713,7 @@ fn a_fade_a_hair_short_of_its_midpoint_does_not_swap() {
 fn a_launch_region_starts_at_the_start_pose_and_clears() {
     let mut i = NavInputs {
         entered: true,
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         region_centre: Some(RenderDir(DVec3::Z)),
         ..inputs()
     };
@@ -1798,7 +1798,7 @@ fn slider_changes_wait_for_the_transition() {
 fn snapshot_change_holds_until_the_region_is_ready() {
     let centre = RenderDir(DVec3::Z);
     let flying = NavInputs {
-        region_state: RegionState::InRegion,
+        region_state: RegionStage::InRegion,
         region_centre: Some(centre),
         region_snapshot: Some(YearsBp(0.0)),
         time: YearsBp(100e6),
@@ -1819,14 +1819,14 @@ fn snapshot_change_holds_until_the_region_is_ready() {
     );
     assert_eq!(
         actions,
-        vec![NavAction::Request(RegionRequested {
+        vec![NavAction::Request(RegionRequest {
             era_dir: carried,
             snapshot: YearsBp(100e6),
             purpose: RequestPurpose::Snapshot,
         })]
     );
     let generating = NavInputs {
-        region_state: RegionState::Generating,
+        region_state: RegionStage::Generating,
         ..flying
     };
     for _ in 0..30 {

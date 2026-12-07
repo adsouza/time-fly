@@ -87,6 +87,32 @@ WRITERS = {
 }
 
 
+# The shell's layers (ARCHITECTURE.md "Layers in the game crate"): state and use cases, adapters,
+# presentation. Presentation may import state; state may not import presentation, except for
+# the seams below, each with its reason. The list only shrinks.
+STATE_LAYER = ("application", "time", "clock", "fly_camera", "globe_flight", "flight_input", "region")
+PRESENTATION = ("ui", "terrain", "water", "sky", "plants", "settlement", "ships", "wildlife",
+                "boulders", "cloud", "creature", "railways", "airports", "globe")
+LAYER_SEAMS = {
+    # The place shown is the scene's region, which differs from the active one during a replace.
+    "application/position.rs": {"terrain"},
+    # A bug shot's repro restores the globe and terrain cameras it captured.
+    "application/snapshot.rs": {"globe", "terrain"},
+    # Input yields to the pointer over UI, and picks its target on the drawn globe and terrain.
+    "flight_input/mod.rs": {"ui"},
+    "flight_input/target.rs": {"globe", "terrain"},
+    # The flies collide with what is drawn: the terrain surface, the plants' trunks, the
+    # creature's body, and the globe's drawn height.
+    "fly_camera/chase.rs": {"terrain"},
+    "fly_camera/mod.rs": {"creature", "plants", "terrain"},
+    "globe_flight.rs": {"creature", "globe", "terrain"},
+    # The launch flags pick a place on the loaded globe.
+    "region/launch.rs": {"globe"},
+    # Navigation holds the swap until the terrain scene and plant tiles are ready, and drives the
+    # cloud it fades through.
+    "region/navigate/mod.rs": {"cloud", "plants", "terrain"},
+}
+
 # Message types that are not domain events, so the aspect does not log them (spec §20).
 QUIET_MESSAGES = {
     # A per-frame GPU timing sample: the render-scale ladder's input, not an event.
@@ -275,8 +301,10 @@ def violations(core_root=CORE, app_root=APP):
         cwd=CORE,
     ))
     flow = next(p for p in metadata["packages"] if p["name"] == "timefly_flow")
+    # Flow holds pure application decisions: the core's domain and math, never Bevy's ECS or
+    # the shell.
     for dep in flow["dependencies"]:
-        if dep["kind"] != "dev" and dep["name"] != "serde":
+        if dep["kind"] != "dev" and dep["name"] not in ("serde", "timefly_core", "bevy_math"):
             yield f"flow decisions cannot depend on {dep['name']}"
     core = next(p for p in metadata["packages"] if p["name"] == "timefly_core")
     for dep in core["dependencies"]:
@@ -314,6 +342,12 @@ def violations(core_root=CORE, app_root=APP):
             for target in denied:
                 if re.search(rf"\b(?:crate|super)::{target}\b", source):
                     yield f"{relative} cannot import {target}"
+            if crate == app_root and module in STATE_LAYER:
+                for target in PRESENTATION:
+                    if target in denied or target in LAYER_SEAMS.get(relative.as_posix(), ()):
+                        continue
+                    if re.search(rf"\b(?:crate|super)::{target}\b", source):
+                        yield f"{relative} (state) cannot import {target} (presentation)"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
@@ -357,6 +391,7 @@ def check_negative_examples():
             "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
         )
         (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
+        (app / "src/time.rs").write_text("use crate::water::WaterScene;")
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -393,6 +428,7 @@ def check_negative_examples():
             "other.rs must use the application writer for GlobeTime",
             "other.rs must use the application writer for FlyState",
             "region.rs cannot import ui",
+            "time.rs (state) cannot import water (presentation)",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "event.rs: domain event Lost must be registered through DiagnosticsAppExt",

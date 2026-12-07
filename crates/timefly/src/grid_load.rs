@@ -13,13 +13,13 @@ use std::fmt;
 use std::sync::Arc;
 use timefly_core::formats::{FormatError, Grid, read_tfgrid};
 use timefly_core::sha256::sha256_hex;
-use tracing::instrument;
 /// A load that has not finished after this long is abandoned, so a stalled fetch (not a 404,
 /// which fails at once) never leaves "Descending..." up: a tile or the overview counts as
 /// missing, the manifest as unavailable, and a frame fails the request. Measured on the
 /// [`crate::clock::LoadClock`]: 20 s of running frames, so a paused or throttled page (a hidden tab, a laptop
 /// asleep, a host that stops `requestAnimationFrame`) does not time out its loads.
-pub const LOAD_TIMEOUT_S: f64 = 20.0;
+pub use timefly_flow::navigate::LOAD_TIMEOUT_S;
+use tracing::instrument;
 /// The slowest transfer a large file is allowed before it times out (bytes per second, about
 /// 4 Mbit/s): the 12.4 MB overview gets about 25 s, the tiles (about 100 kB) the plain
 /// [`LOAD_TIMEOUT_S`].

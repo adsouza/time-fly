@@ -1,5 +1,8 @@
-//! Pure region and restoration decisions shared by the game and headless replay.
+//! Pure application decisions shared by the game and headless replay: the region-request
+//! policy and restoration, and navigation's per-frame decision ([`navigate::step_nav`]).
 use serde::{Deserialize, Serialize};
+
+pub mod navigate;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RequestId(pub usize);

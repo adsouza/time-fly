@@ -18,8 +18,10 @@ Time Fly has four parts.
    time, plate tectonics, the paleo-surface timeline, region generation, rivers and lakes,
    vegetation, flight, and the people of the last 12,000 years: the chronology and its captions,
    land use, settlements and boats. It has no Bevy app or ECS, and no I/O, clocks or globals.
-3. **`timefly_flow`** (Rust) decides which region request wins, how loading proceeds and
-   how a saved flight returns to the world. The game and headless replay share the decisions.
+3. **`timefly_flow`** (Rust) decides which region request wins, how loading proceeds, how a
+   saved flight returns to the world, and what navigation does each frame (`navigate::step_nav`).
+   The game and headless replay share the decisions. It depends on `timefly_core` and
+   `bevy_math` only, so its decisions build and test without Bevy.
 4. **`timefly`** (Rust, Bevy 0.20) is the game: the imperative shell that loads the assets, runs
    the core's functions from Bevy systems, renders with WESL shaders, and handles input, UI and
    diagnostics. It builds natively and for the web (WebGPU on `wasm32-unknown-unknown`).
@@ -65,7 +67,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   pure function in `timefly_core` (or a pure function in the shell module), where a unit test can
   reach it. Shell systems follow *gather → decide → apply*: read components and resources, call a
   pure function, write the result. For example, navigation's decision is
-  `region::navigate::phase::step_nav`, a pure function of one frame's inputs, and
+  `timefly_flow::navigate::step_nav`, a pure function of one frame's inputs, and
   `region::navigate` is the shell around it.
   For example, an opaque hop placement requests a throttle reset. The shell applies it to
   the input resources before placing the fly. The core can cache immutable, compiled-in data:
@@ -133,6 +135,28 @@ These come from the design spec (§19 and §20) and are followed throughout:
   tab storage when locks are unavailable. Resume uses local storage across launches.
   Storage, snapshot, manifest and globe failures keep typed causes until callers decide
   how to recover or display them.
+
+### Layers in the game crate
+
+`timefly` has three layers. Presentation may import state and use cases; state and use cases
+may not import presentation.
+
+| Layer | Modules |
+|---|---|
+| State and use cases | `application` (the flight state in `application::flight`, placements, the HUD's read models), `time`, `clock`, `region` (navigation, the region job), the flight systems `fly_camera`, `globe_flight` and `flight_input` |
+| Adapters | asset loaders, `grid_load`, `asset_retry`, `storage`, `work`, `data`, `hydro`, `resume` |
+| Presentation | `ui`, `terrain`, `water`, `sky`, `plants`, `settlement`, `ships`, `wildlife`, `boulders`, `cloud`, `creature`, `railways`, `airports`, `globe` |
+
+The checker's `LAYER_SEAMS` lists the places where state still reads what is drawn, each with
+its reason: the flies collide with the drawn terrain, trunks and creature, navigation holds a swap
+until the terrain scene and plant tiles are ready, and input yields to the pointer over UI. The
+list only shrinks.
+
+Shared state has one writer each, listed in the checker's `WRITERS`. A second writer goes
+through its owner's writer `SystemParam` (`GlobeTimeWriter`, `FlyPlacer`, `ThrottleControl`) or a
+command message (`TimeSelectionRequested`: the slider picks a time, navigation decides whether it
+queues or applies). The HUD reads read models (`FlyPlace`, `FlyMotion`, `MeasuredSpeeds`,
+`NavigationNotices`), never the flight or navigation state.
 
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
 checks core dependencies, grouped imports, simple aliases, Bevy resource writers and the

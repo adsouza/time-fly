@@ -1,6 +1,5 @@
 //! Flight writes distinguish continuous movement from discontinuous placement.
-use crate::fly_camera::FlyState;
-use crate::globe_flight::GlobeFlightState;
+use crate::application::flight::{FlyState, GlobeFlightState};
 use bevy::prelude::*;
 use timefly_core::flight::globe::GlobeFlight;
 /// How many times the fly has been **placed**: put somewhere without flying there (see the

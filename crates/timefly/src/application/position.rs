@@ -1,9 +1,9 @@
 //! Shared flight position projection for the HUD, persistence and captures: the read models
 //! [`FlyPlace`] (where the fly is, as the HUD shows it) and [`FlyMotion`] (the fly as the speed
 //! meter and the minimap sample it). The HUD reads these, never the flight state itself.
+use crate::application::flight::{FlyState, GlobeFlightState, GlobeLook};
 use crate::application::placement::FlyPlacements;
-use crate::fly_camera::{FlyState, chase_look_pitch_deg};
-use crate::globe_flight::{GlobeFlightState, GlobeLook};
+use crate::fly_camera::chase_look_pitch_deg;
 use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
 use crate::terrain::TerrainScene;
 use crate::time::GlobeTime;

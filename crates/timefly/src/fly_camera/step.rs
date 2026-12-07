@@ -2,11 +2,6 @@
 
 use super::*;
 
-/// The 1x speed (m/s) at `agl_m` above the drawn surface; the input scales it.
-pub fn fly_speed(agl_m: f32) -> f32 {
-    (agl_m * SPEED_PER_M_AGL).clamp(MIN_SPEED_MPS, MAX_SPEED_MPS)
-}
-
 /// The next camera state. `surface_m(x, z)` is the drawn surface's height at local metres, the
 /// floor: the region's [`flight_surface_m`] (the drawn ground with its relief, or the water
 /// standing over it; sea level is `y = 0`). See the module docs for the rules. The position moves in f64; the
