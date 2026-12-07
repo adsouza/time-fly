@@ -26,7 +26,7 @@ use timefly_core::hydrology::ridged::{
     RidgedSteps, course_nodes, ridged_steps, shipped_table_hash,
 };
 use timefly_core::hydrology::today_rivers::shipped_today_rivers;
-use timefly_core::worldgen::tiles::{TileSet, tile_of};
+use timefly_core::region::tiles::{TileSet, tile_of};
 
 use crate::args::RidgedBake;
 use crate::diagnostics::Session;

@@ -32,7 +32,7 @@ use bevy_math::DVec3;
 
 use super::today_rivers::{TODAY_RIVERS_JSON, TodayRiver, today_river_nodes};
 use super::{CubeLattice, HydroGraph};
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// The shipped steps' bytes.
 pub const RIDGED_STEPS: &[u8] = include_bytes!("../../../../data/hydrology/ridged_steps.bin");

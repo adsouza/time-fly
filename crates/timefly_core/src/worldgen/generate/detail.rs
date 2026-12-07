@@ -3,9 +3,9 @@
 use bevy_math::DVec3;
 
 use crate::deep_time::YearsBp;
-use crate::worldgen::coarse::LatticeKey;
-use crate::worldgen::frame::EARTH_RADIUS_M;
-use crate::worldgen::noise::{fbm, hash3, ridged};
+use crate::region::coarse::LatticeKey;
+use crate::region::frame::EARTH_RADIUS_M;
+use crate::region::noise::{fbm, hash3, ridged};
 
 /// Detail relief per metre of source spacing: the first octave's amplitude on plains (scaled
 /// down on low ground and up to full at [`PLAINS_FULL_M`]) and in mountains.

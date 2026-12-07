@@ -13,11 +13,11 @@ use timefly_core::geodynamics::{CrustModel, PlateIndex};
 use timefly_core::globe::{
     DeepSampling, FrameSample, PlateRotations, RenderedSurface, plate_rotations, rendered_surface,
 };
+use timefly_core::region::coarse::{CoarseField, frames_needed, snapshot_field};
+use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::tiles::TileSet;
 use timefly_core::surface::{FrameMeta, FrameSelection, FrameSource, Timeline};
-use timefly_core::worldgen::coarse::{CoarseField, frames_needed, snapshot_field};
-use timefly_core::worldgen::frame::RegionFrame;
 use timefly_core::worldgen::generate::{RegionGenerator, RegionSpec};
-use timefly_core::worldgen::tiles::TileSet;
 
 /// The real bake: `TIMEFLY_REAL_DATA` (a worktree has none; point it at the main checkout's
 /// `crates/timefly/assets/data`), else this checkout's.
@@ -430,7 +430,7 @@ fn modern_path_case(
     lon: f64,
 ) -> (String, usize) {
     use timefly_core::globe::shell_surface_m;
-    use timefly_core::worldgen::coarse::SnapshotField;
+    use timefly_core::region::coarse::SnapshotField;
     let ModernPathAge {
         age,
         grids,
@@ -554,9 +554,9 @@ fn candidate_stats(
     years: f64,
     generate: bool,
 ) -> CandidateStats {
-    use timefly_core::worldgen::biome::snowline_m;
-    use timefly_core::worldgen::coarse::LatticeKey;
-    use timefly_core::worldgen::coarse::{SnapshotField, snapshot_sea_level_anomaly_m};
+    use timefly_core::region::biome::snowline_m;
+    use timefly_core::region::coarse::LatticeKey;
+    use timefly_core::region::coarse::{SnapshotField, snapshot_sea_level_anomaly_m};
     let age = years / 1.0e6;
     let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
     for i in frames_needed(&b.timeline, age) {
@@ -747,7 +747,7 @@ fn everest_tile_keeps_its_peak_in_f16() {
 #[test]
 #[ignore = "reads the real bake; run in release"]
 fn dry_snowline_on_the_real_bake() {
-    use timefly_core::worldgen::biome::{BiomeClass, snowline_m};
+    use timefly_core::region::biome::{BiomeClass, snowline_m};
     let globe = data().join("globe");
     let b = bake(&globe);
     let overview = read_tfgrid(&fs::read(tile_dir().join("overview.tfgrid")).unwrap()).unwrap();
@@ -1111,9 +1111,10 @@ fn climate_table() -> timefly_core::hydrology::climate::ClimateTable {
 fn todays_lakes_on_the_real_overview() {
     use timefly_core::hydrology::climate::{BeyerClimate, ZonalClimate};
     use timefly_core::hydrology::{
-        HydroPrep, LakeKind, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+        HydroPrep, LakeKind, LatticeSizes, SnapshotSource, hydro_lattice_for,
     };
     use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let globe = data().join("globe");
     let b = bake(&globe);
     let age = 0.0;
@@ -1371,8 +1372,8 @@ fn climate_grid_at(age_ka: f64) -> Grid {
 fn ice_age_central_europe_is_tundra_or_steppe() {
     use std::sync::Arc;
     use timefly_core::hydrology::climate::RegionClimate;
-    use timefly_core::worldgen::biome::BiomeClass;
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::region::biome::BiomeClass;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::RegionPrep;
     let globe = data().join("globe");
     let b = bake(&globe);
@@ -1524,11 +1525,11 @@ fn climate_region_grid(
     years: f64,
     climate: Option<&timefly_core::hydrology::climate::RegionClimate>,
 ) -> (
-    timefly_core::worldgen::grid::RegionGrid,
+    timefly_core::region::grid::RegionGrid,
     RegionFrame,
     std::time::Duration,
 ) {
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::RegionPrep;
     let globe = data().join("globe");
     let b = bake(&globe);
@@ -1574,7 +1575,7 @@ fn dry_land(f: &timefly_core::worldgen::generate::Field, i: usize) -> bool {
 #[test]
 #[ignore = "needs the real bake, tiles and climate under assets/"]
 fn ice_age_shelf_is_tundra_or_steppe() {
-    use timefly_core::worldgen::biome::BiomeClass;
+    use timefly_core::region::biome::BiomeClass;
     let (lat, lon) = (54.5, 3.0);
     let climate = baked_region_climate(21.0);
     let (today, _) = climate_region(lat, lon, 0.0, None);
@@ -1620,7 +1621,7 @@ fn ice_age_shelf_is_tundra_or_steppe() {
 #[test]
 #[ignore = "needs the real bake, tiles and climate under assets/"]
 fn sahara_at_10_ka_is_greener_where_the_grids_are_wetter() {
-    use timefly_core::worldgen::biome::BiomeClass;
+    use timefly_core::region::biome::BiomeClass;
     let (lat, lon) = (23.0, 12.0);
     let climate = baked_region_climate(10.0);
     let (now, _) = climate_region(lat, lon, 0.0, None);
@@ -1764,11 +1765,10 @@ fn climate_cost_over_the_sea() {
 #[ignore = "reads the real bake; diagnosis"]
 fn panama_sea_dashes_dump() {
     use timefly_core::hydrology::climate::ZonalClimate;
-    use timefly_core::hydrology::{
-        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
-    };
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     use timefly_core::worldgen::generate::water::decode_river as decode_river_bits;
     let globe = data().join("globe");
     let b = bake(&globe);
@@ -1876,10 +1876,11 @@ fn panama_sea_dashes_dump() {
 fn panama_divide_dump() {
     use timefly_core::hydrology::climate::ZonalClimate;
     use timefly_core::hydrology::{
-        Down, HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
+        Down, HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for,
     };
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let globe = data().join("globe");
     let b = bake(&globe);
     let age = 3.0;
@@ -2109,11 +2110,10 @@ fn shot_rivers_dump() {
     use std::io::Write;
     use timefly_core::hydrology::HydroGraph;
     use timefly_core::hydrology::climate::ZonalClimate;
-    use timefly_core::hydrology::{
-        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
-    };
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     use timefly_core::worldgen::generate::water::decode_river as decode_river_bits;
     let out = PathBuf::from(std::env::var("DUMP_OUT").unwrap_or("/tmp/rivers-dump".into()));
     fs::create_dir_all(&out).unwrap();
@@ -2273,11 +2273,10 @@ fn shot_rivers_dump() {
 fn fine_ground_bench() {
     use std::time::Instant;
     use timefly_core::hydrology::climate::ZonalClimate;
-    use timefly_core::hydrology::{
-        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
-    };
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::fine::{FineGrid, FineNode};
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let globe = data().join("globe");
     let b = bake(&globe);
     let age = 0.002;
@@ -2388,16 +2387,15 @@ fn with_real_region<R>(
     age: f64,
     f: impl FnOnce(
         &timefly_core::hydrology::EraHydrology,
-        &timefly_core::worldgen::coarse::SnapshotField<'_>,
+        &timefly_core::region::coarse::SnapshotField<'_>,
         RegionSpec,
     ) -> R,
 ) -> R {
     use timefly_core::hydrology::climate::ZonalClimate;
-    use timefly_core::hydrology::{
-        HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for, river_tile_margin_m,
-    };
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::lakefit::lake_fit_tiles;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let globe = data().join("globe");
     let b = bake(&globe);
     let mut grids: Vec<Option<Grid>> = vec![None; b.files.len()];
@@ -2547,8 +2545,8 @@ fn lake_fit_replay() {
 #[test]
 #[ignore = "reads the real bake and climate; diagnosis"]
 fn river_fit_survey() {
-    use timefly_core::worldgen::REGION_SIZE_M;
-    use timefly_core::worldgen::frame::EARTH_RADIUS_M;
+    use timefly_core::region::REGION_SIZE_M;
+    use timefly_core::region::frame::EARTH_RADIUS_M;
     use timefly_core::worldgen::generate::FieldKind;
     use timefly_core::worldgen::generate::fine::FineGrid;
     let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
@@ -2682,7 +2680,7 @@ fn river_fit_survey() {
 fn past_pass(ka: f64, anchored: bool) -> timefly_core::hydrology::EraHydrology {
     use timefly_core::hydrology::climate::{BeyerClimate, ZonalClimate, climate_bracket};
     use timefly_core::hydrology::{HydroPrep, LatticeSizes, SnapshotSource, hydro_lattice_for};
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     let globe = data().join("globe");
     let b = bake(&globe);
     let age = ka / 1000.0;
@@ -2839,7 +2837,7 @@ const HARAPPAN_RIVER_TOWNS: [(&str, f64); 5] = [
 /// The distance (m) from the inner field's centre to its nearest texel of drawn river water
 /// (a river texel inside its ribbon), `f64::INFINITY` with none.
 fn nearest_river_water_m(f: &timefly_core::worldgen::generate::Field) -> f64 {
-    use timefly_core::worldgen::grid::decode_river;
+    use timefly_core::region::grid::decode_river;
     let n = f.res() as usize;
     let mut best = f64::INFINITY;
     for i in 0..n * n {
@@ -2861,10 +2859,10 @@ fn nearest_river_water_m(f: &timefly_core::worldgen::generate::Field) -> f64 {
 #[test]
 #[ignore = "needs the real bake, tiles and climate under assets/"]
 fn harappan_towns_stand_by_their_rivers() {
-    use timefly_core::hydrology::river_tile_margin_m;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::settlement::{bce_age, shipped_sites};
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::RegionPrep;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let age = bce_age(2260.0);
     let h = past_pass(age.0 / 1000.0, true);
     let climate = baked_region_climate(4.0);
@@ -2964,10 +2962,10 @@ const RIVER_MOUTH_REGIONS: [(&str, [f64; 3]); 3] = [
 #[test]
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn rivers_stop_at_the_coast() {
-    use timefly_core::hydrology::river_tile_margin_m;
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::region::grid::{RIVER_NONE, decode_river};
     use timefly_core::worldgen::generate::RegionPrep;
-    use timefly_core::worldgen::grid::{RIVER_NONE, decode_river};
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let years = YearsBp(100.0);
     let h = past_pass(years.0 / 1000.0, true);
     let climate = baked_region_climate(0.0);
@@ -3045,9 +3043,10 @@ fn rivers_stop_at_the_coast() {
 #[ignore = "reads the real bake (frames, tiles, climate grids)"]
 fn sibling_streams_do_not_run_side_by_side() {
     use std::collections::HashMap;
-    use timefly_core::hydrology::{Down, river_tile_margin_m};
-    use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
+    use timefly_core::hydrology::Down;
+    use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
     use timefly_core::worldgen::generate::FieldKind;
+    use timefly_core::worldgen::generate::river_tile_margin_m;
     let years = YearsBp(100.0);
     let h = past_pass(years.0 / 1000.0, true);
     let globe = data().join("globe");

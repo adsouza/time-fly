@@ -454,8 +454,8 @@ mod apps {
 mod regions {
     use std::sync::Arc;
 
+    use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
     use timefly_core::worldgen::generate::{Field, RegionGrid};
-    use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
     use super::*;
     use crate::region::{ActiveRegion, RegionRequested};

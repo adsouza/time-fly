@@ -40,11 +40,12 @@ use timefly::region::{
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::{Grid, read_tfgrid};
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
-use timefly_core::hydrology::{EraHydrology, LatticeSizes, river_tile_margin_m};
+use timefly_core::hydrology::{EraHydrology, LatticeSizes};
+use timefly_core::region::biome::BiomeClass;
+use timefly_core::region::tiles::{TILE_MARGIN_M, TILE_SAMPLES, TileSet};
 use timefly_core::sha256::sha256_hex;
-use timefly_core::worldgen::biome::BiomeClass;
+use timefly_core::worldgen::generate::river_tile_margin_m;
 use timefly_core::worldgen::generate::{RegionGrid, RegionSpec};
-use timefly_core::worldgen::tiles::{TILE_MARGIN_M, TILE_SAMPLES, TileSet};
 
 /// Generation must finish within this (the brief's bound).
 const REGION_TIMEOUT: Duration = Duration::from_secs(20);
@@ -1080,7 +1081,7 @@ fn leaving_frees_the_region() {
 fn an_invalid_neighbour_field_preserves_the_cause_and_the_active_grid() {
     use std::error::Error;
     use timefly::region::generate::GenError;
-    use timefly_core::worldgen::coarse::FieldError;
+    use timefly_core::region::coarse::FieldError;
     let root = tiny_copy("neighbour-field-error");
     let mut app = region_app(&root, SMALL);
     request(&mut app, 0.0, 0.0, 0.0);
@@ -3662,10 +3663,10 @@ fn real_continental_pass_timing() {
 fn regions_at_the_cultural_stops_take_their_pass_and_agree() {
     use timefly::region::tiles::TileManifest;
     use timefly::time::GlobeTime;
-    use timefly_core::worldgen::coarse::{snapshot_field, snapshot_sea_level_anomaly_m};
-    use timefly_core::worldgen::frame::RegionFrame;
+    use timefly_core::region::coarse::{snapshot_field, snapshot_sea_level_anomaly_m};
+    use timefly_core::region::frame::RegionFrame;
+    use timefly_core::region::grid::{RIVER_NONE, SURFACE_RAISE_STEPS, SURFACE_SHORE};
     use timefly_core::worldgen::generate::{FieldKind, RegionGenerator, Texel};
-    use timefly_core::worldgen::grid::{RIVER_NONE, SURFACE_RAISE_STEPS, SURFACE_SHORE};
 
     const STOPS: [(&str, f64, f64, f64); 3] = [
         ("Mohenjo-daro, 2260 BCE", 27.33, 68.14, 4285.0),
@@ -4640,7 +4641,7 @@ fn every_vessel_is_drawn_on_water_in_its_region() {
             };
             let km = route.length_m() / 1e3;
             // The route's length inside the region's inner field, short of the trace's margin.
-            let half = timefly_core::worldgen::REGION_SIZE_M / 2.0 - timefly::ships::EDGE_MARGIN_M;
+            let half = timefly_core::region::REGION_SIZE_M / 2.0 - timefly::ships::EDGE_MARGIN_M;
             let within = |p: bevy::math::DVec2| p.x.abs().max(p.y.abs()) < half;
             let inside_km = route_in_region(&grid, &route)
                 .iter()

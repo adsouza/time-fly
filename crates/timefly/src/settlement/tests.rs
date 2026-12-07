@@ -11,12 +11,12 @@ use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use timefly_core::region::biome::{BiomeClass, vegetation_era};
+use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::settlement::bce_age;
 use timefly_core::terrain::LodSettings;
 use timefly_core::vegetation::continent::Continent;
-use timefly_core::worldgen::biome::{BiomeClass, vegetation_era};
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
-use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 use super::material::SettlementMaterial;
 use super::pools::CapState;

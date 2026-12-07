@@ -5,8 +5,8 @@ use proptest::prelude::*;
 use super::*;
 use crate::formats::{DType, Grid, GridKind};
 use crate::landuse::DEFAULT_DENSITY_SCALE;
-use crate::worldgen::REGION_SIZE_M;
-use crate::worldgen::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND};
+use crate::region::REGION_SIZE_M;
+use crate::region::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND};
 use crate::worldgen::testkit::dir;
 
 /// A 0.25° land-use grid whose cropland swings smoothly (a 10° by 7.5° pattern), pasture a tenth,

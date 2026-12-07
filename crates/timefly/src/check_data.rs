@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use bevy::asset::{AssetMetaCheck, LoadState, UntypedAssetId};
 use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
-use timefly_core::worldgen::tiles::TileSet;
+use timefly_core::region::tiles::TileSet;
 
 use crate::args::DataCheck;
 use crate::data::{

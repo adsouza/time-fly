@@ -366,7 +366,7 @@ impl RiverNodes {
                 .iter()
                 .map(|&(lat, lon)| geo_to_render(latlon_to_geo(lat, lon)).0.normalize())
                 .collect(),
-            step: 0.25 * lattice.mean_spacing_m() / crate::worldgen::frame::EARTH_RADIUS_M,
+            step: 0.25 * lattice.mean_spacing_m() / crate::region::frame::EARTH_RADIUS_M,
             seg: 0,
             samples: 0,
             k: 0,

@@ -6,9 +6,9 @@
 
 use crate::cube::{CubeFace, bilinear_taps, texel_center_dir};
 use crate::geo::RenderDir;
-use crate::worldgen::coarse::{CoarseField, CoarseSample, KeyKind};
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis};
-use crate::worldgen::tiles::SourceLevel;
+use crate::region::coarse::{CoarseField, CoarseSample, KeyKind};
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
+use crate::region::tiles::SourceLevel;
 
 /// Sample points per side when planning which nodes a region touches.
 const PLAN_POINTS: u32 = 128;

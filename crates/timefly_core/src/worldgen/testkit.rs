@@ -10,10 +10,10 @@ use crate::geodynamics::{
     CrustModel, FootprintEntry, PlateFootprints, PlateId, PlateIndex, RotationTable,
 };
 use crate::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, Lake, RiverGraph};
+use crate::region::coarse::{CoarseField, CoarseSample, LatticeKey};
+use crate::region::frame::RegionFrame;
+use crate::region::tiles::{TileSet, tests::tile_from};
 use crate::surface::{FrameMeta, FrameSource, Timeline};
-use crate::worldgen::coarse::{CoarseField, CoarseSample, LatticeKey};
-use crate::worldgen::frame::RegionFrame;
-use crate::worldgen::tiles::{TileSet, tests::tile_from};
 
 /// A synthetic coarse field: elevation from a function of the direction, geographic keys.
 pub struct FnField<G: Fn(RenderDir) -> f64 + Sync> {
@@ -269,7 +269,7 @@ pub fn flat_tiles_around(centres: &[RenderDir], elevation_m: f32, koppen: u8) ->
 
 /// One constant tile around a latitude and longitude.
 pub fn single_tile(lat: f64, lon: f64, elevation_m: f32, koppen: u8) -> TileSet {
-    let (r, c) = crate::worldgen::tiles::tile_of(lat, lon);
+    let (r, c) = crate::region::tiles::tile_of(lat, lon);
     let mut set = TileSet::new();
     set.insert(r, c, tile_from(r, c, |_, _| (elevation_m, koppen)))
         .unwrap();
@@ -292,7 +292,7 @@ pub fn frames(paleo: impl Fn(usize, RenderDir) -> (f32, bool)) -> Vec<Grid> {
 /// A constant global overview at 2 nodes per degree (the bake's is 12; the shape rule is the
 /// same and this one builds fast).
 pub fn flat_overview(elevation_m: f32, koppen: u8) -> Grid {
-    crate::worldgen::tiles::tests::overview_from(2, |_, _| (elevation_m, koppen))
+    crate::region::tiles::tests::overview_from(2, |_, _| (elevation_m, koppen))
 }
 
 /// Two plates meeting along the 0° meridian of their fixed frames on a cube-16 footprint grid

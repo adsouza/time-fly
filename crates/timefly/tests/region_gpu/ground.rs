@@ -29,7 +29,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_noise2_gradient_matches_differences() {
-    use timefly_core::worldgen::noise::gradient_noise2;
+    use timefly_core::region::noise::gradient_noise2;
     let mut rng = SplitMix(0x7F1E_0D07);
     let n = 2_048usize;
     let cells: Vec<[i32; 4]> = (0..n)
@@ -940,7 +940,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_snowline_matches_rust() {
-    use timefly_core::worldgen::biome::snowline_with_raise_m;
+    use timefly_core::region::biome::snowline_with_raise_m;
     use timefly_core::worldgen::generate::{SURFACE_SHORE, decode_snowline_raise};
     let lats = [
         -90.0f32, -63.0, -46.5, -20.0, 0.0, 10.0, 20.0, 20.5, 30.0, 46.5, 60.0, 63.0, 80.0, 85.0,
@@ -1085,7 +1085,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 #[test]
 #[ignore = "needs a GPU adapter; run with --ignored"]
 fn wesl_planet_position_matches_rust() {
-    use timefly_core::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
+    use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
     let frames: Vec<RegionFrame> = [(0.0, 0.0), (45.0, 10.0), (89.0, 0.0), (36.1, -179.9)]
         .iter()
         .map(|&(lat, lon)| RegionFrame {

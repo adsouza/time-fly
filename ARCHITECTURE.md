@@ -71,6 +71,12 @@ These come from the design spec (§19 and §20) and are followed throughout:
   the input resources before placing the fly. The core can cache immutable, compiled-in data:
   `hydrology::levels::shipped_lake_levels` parses the same shipped bytes once, independently
   of the clock, caller and order of queries.
+- **Deterministic memos.** Apart from those `OnceLock`s, the core holds no locks, cells or
+  leaked statics. A few memos may: each keeps answers that are pure functions of their key, so
+  the cache never changes a result, and each is listed with its reason in `MEMOS` in
+  `tools/dev/check-architecture.py` (the era's `EraMemo` and inlet bits, the coarse field's
+  support nodes, the settlement style and kit cells). Region generation keeps the era's fine
+  heights in the era's `EraMemo`, so hydrology holds them without importing generation.
 - **Time writes and HUD reads.** Runtime age changes go through `GlobeTimeWriter::set`,
   which updates the age and emits one `TimeChanged` in the same system call. Likewise every
   placement of the fly (a jump, not flight) goes through `FlyPlacer`, which records it in
@@ -83,7 +89,7 @@ These come from the design spec (§19 and §20) and are followed throughout:
   every texel is a pure function of its direction, the era's field and the seed.
 - **One source of truth across CPU and GPU.** Logic that both the CPU and a shader need keeps a CPU
   reference in the core, and tests compare the two. Examples: `timefly_core::globe` mirrors
-  `globe.wesl`, `worldgen::noise` mirrors `noise.wesl` (pinned by golden tables in
+  `globe.wesl`, `region::noise` mirrors `noise.wesl` (pinned by golden tables in
   `crates/timefly_core/tests/fixtures/`), and `terrain::drawn_ground` is the CPU twin of the
   terrain's vertex stage so that what the fly collides with is what is drawn.
 - **Validating aggregates.** The crust model and the timeline have validating constructors, so the
@@ -168,13 +174,17 @@ cargo run --locked -p timefly_flow --example replay < crates/timefly_flow/exampl
 
 ## Generation contracts and performance
 
-The dependency table in `tools/dev/check-architecture.py` lists the allowed contexts for
-each core feature. Culture owns captions and reads dated volcanic events. Geodynamics owns plates, hydrology owns the continental water pass,
-land use owns historical interpolation, and vegetation owns placement. Settlement and
-maritime own sites and water traffic respectively. Flight consumes geographic and frame
-types. The checker rejects cycles among feature rules. Shared world generation APIs are
-listed separately because feature modules read the same terrain types they help produce.
-The source check cannot resolve arbitrary macros or aliases.
+The dependency table in `tools/dev/check-architecture.py` (`CONTEXTS`) lists every core
+module and the modules it may import, and the checker rejects any cycle among them and any
+module missing from the table. `region` is the shared kernel of a region world: the frame, the
+grid and its byte layouts, the coarse field over the real data, the tiles, the noise, the
+biomes, the wind and the dated volcanic landforms. Feature contexts read it, and it imports none
+of them. Culture owns captions and reads dated volcanic events. Geodynamics owns plates,
+hydrology owns the continental water pass, land use owns historical interpolation, and
+vegetation owns placement. Settlement and maritime own sites and water traffic respectively.
+Flight consumes geographic and frame types. Only `worldgen`, region generation, puts the
+contexts together, and nothing imports it. The source check cannot resolve arbitrary macros or
+aliases.
 
 `RegionPrep` steps the lattice and water stages. Both execution modes then join row blocks
 and run the same `PostPass` state machine for each field. An ecology strip processes up to
@@ -439,15 +449,15 @@ region). The stage systems gather load states and clock times and apply the step
 
 In the core, generation follows "coarse truth, amplified":
 
-- `worldgen::coarse` samples the real data. That is ETOPO plus the ICE-6G change for recent eras,
+- `region::coarse` samples the real data. That is ETOPO plus the ICE-6G change for recent eras,
   or the globe's own rendered surface for deep eras, so a region always agrees with the globe.
 - `worldgen::generate` adds detail noise only below the data's resolution, and clamps the coastline
   so detail never raises land where the data says ocean.
 - `worldgen::generate::rivers` and `water` carve the era's rivers and lakes into the terrain.
-- `worldgen::generate::ecology` and `worldgen::biome` produce the biome, palette and ecology fields.
-- `worldgen::grid` holds what generation produces (`RegionGrid`, its fields and their byte
-  layouts). Readers such as `terrain` and `vegetation` depend on it, not on the generator, so
-  the generator can use `terrain`'s drawn-surface rules without a module cycle.
+- `worldgen::generate::ecology` and `region::biome` produce the biome, palette and ecology fields.
+- `region::grid` holds what generation produces (`RegionGrid`, its fields and their byte
+  layouts). Readers such as `terrain` and `vegetation` depend on the `region` kernel, not on the
+  generator, so the generator can use `terrain`'s drawn-surface rules without a module cycle.
 
 `timefly_core::hydrology` is the continental water pass: priority-flood routing on a global cube
 lattice, runoff from climate, lakes by water balance, and a river graph. It is resumable, so the

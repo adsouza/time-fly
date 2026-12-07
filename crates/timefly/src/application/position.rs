@@ -10,7 +10,7 @@ use timefly_core::flight::chase::{globe_look_offset_range, globe_look_pitch_deg}
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::position::{compass_bearing_deg, region_bearing_deg};
 use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
-use timefly_core::worldgen::frame::RegionFrame;
+use timefly_core::region::frame::RegionFrame;
 use timefly_core::worldgen::generate::RegionSpec;
 /// The fly's altitude above sea level, in the active world's units.
 #[derive(Copy, Clone, Debug, PartialEq)]

@@ -4,10 +4,10 @@ use crate::deep_time::YearsBp;
 use crate::formats::Grid;
 use crate::geodynamics::{CrustModel, PlateIndex};
 use crate::globe::{PlateRotations, plate_rotations, rendered_surface};
+use crate::region::coarse::{DeepField, RecentField, SnapshotField, snapshot_field};
+use crate::region::tiles::TileSet;
 use crate::surface::FrameSelection;
-use crate::worldgen::coarse::{DeepField, RecentField, SnapshotField, snapshot_field};
 use crate::worldgen::testkit::*;
-use crate::worldgen::tiles::TileSet;
 use bevy_math::DVec3;
 use proptest::prelude::*;
 
@@ -351,7 +351,7 @@ fn overlap_agreement() {
                     .insert(
                         r,
                         c,
-                        crate::worldgen::tiles::tests::tile_from(r, c, |lat, lon| {
+                        crate::region::tiles::tests::tile_from(r, c, |lat, lon| {
                             (
                                 (200.0 + 150.0 * (lat * 3.0).sin() * (lon * 2.0).cos()) as f32,
                                 3,
@@ -962,7 +962,7 @@ fn deep_tiles_needed_cover_every_inner_read() {
             set.insert(
                 r,
                 c,
-                crate::worldgen::tiles::tests::tile_from(r, c, |_, _| (100.0, 1)),
+                crate::region::tiles::tests::tile_from(r, c, |_, _| (100.0, 1)),
             )
             .unwrap();
         }
@@ -1007,7 +1007,8 @@ fn deep_tiles_needed_cover_every_inner_read() {
 #[test]
 fn tiles_needed_covers_every_river_read() {
     use crate::hydrology::params::{INCISION_WINDOW_M, RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M};
-    use crate::hydrology::{CubeLattice, Down, river_tile_margin_m};
+    use crate::hydrology::{CubeLattice, Down};
+    use crate::worldgen::generate::river_tile_margin_m;
     use std::sync::Mutex;
     // The 1 Ma deep field of `deep_tiles_needed_cover_every_inner_read`: plate 101's present-day
     // reads sit 0.9 degrees west of the era frame. Centred at lon -87.3, the carried inner
@@ -1050,7 +1051,7 @@ fn tiles_needed_covers_every_river_read() {
             set.insert(
                 r,
                 c,
-                crate::worldgen::tiles::tests::tile_from(r, c, |_, _| (100.0, 1)),
+                crate::region::tiles::tests::tile_from(r, c, |_, _| (100.0, 1)),
             )
             .unwrap();
         }
@@ -1182,7 +1183,7 @@ fn generation_timing() {
     ] {
         let mut tiles = flat_tiles(centre, 700.0, 26);
         tiles
-            .set_overview(crate::worldgen::tiles::tests::overview_from(12, |_, _| {
+            .set_overview(crate::region::tiles::tests::overview_from(12, |_, _| {
                 (700.0, 26)
             }))
             .unwrap();
@@ -1211,7 +1212,7 @@ fn generation_timing() {
         let mut tiles = flat_tiles(centre, 1200.0, 26);
         // The bake's 5' overview (2161 x 4321).
         tiles
-            .set_overview(crate::worldgen::tiles::tests::overview_from(12, |_, _| {
+            .set_overview(crate::region::tiles::tests::overview_from(12, |_, _| {
                 (1200.0, 26)
             }))
             .unwrap();
@@ -1328,8 +1329,8 @@ mod water {
     use crate::hydrology::{
         CubeLattice, Down, EraHydrology, HydroGraph, HydroPrep, NodeSample, NodeSource,
     };
+    use crate::region::frame::EARTH_RADIUS_M;
     use crate::terrain::blended_water;
-    use crate::worldgen::frame::EARTH_RADIUS_M;
     use crate::worldgen::generate::lakefit::LakeFit;
     use crate::worldgen::generate::rivers::{RegionRivers, chord_point};
     use crate::worldgen::generate::water::decode_river;
@@ -1444,7 +1445,7 @@ mod water {
                     .insert(
                         r,
                         c,
-                        crate::worldgen::tiles::tests::tile_from(r, c, |lat, lon| {
+                        crate::region::tiles::tests::tile_from(r, c, |lat, lon| {
                             (
                                 (200.0 + 150.0 * (lat * 3.0).sin() * (lon * 2.0).cos()) as f32,
                                 3,
@@ -2471,7 +2472,7 @@ mod water {
                 elevation_m: corners.iter().map(|x| x.h).collect(),
                 surface: vec![[0; 4]; 4],
                 ecology: vec![[0; 4]; 4],
-                landuse: vec![crate::worldgen::grid::LANDUSE_NONE; 4],
+                landuse: vec![crate::region::grid::LANDUSE_NONE; 4],
                 water_level_m: corners.iter().map(|x| x.water_level_m).collect(),
                 river: corners.iter().map(|x| x.river).collect(),
                 river_mask: Vec::new(),
@@ -4037,13 +4038,13 @@ mod water {
     }
 
     impl<F: CoarseField> CoarseField for Counting<'_, F> {
-        fn sample(&self, d: RenderDir) -> crate::worldgen::coarse::CoarseSample {
+        fn sample(&self, d: RenderDir) -> crate::region::coarse::CoarseSample {
             self.tiles
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             self.inner.sample(d)
         }
 
-        fn sample_overview(&self, d: RenderDir) -> crate::worldgen::coarse::CoarseSample {
+        fn sample_overview(&self, d: RenderDir) -> crate::region::coarse::CoarseSample {
             self.overview
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             self.inner.sample_overview(d)
@@ -4060,8 +4061,8 @@ mod water {
         fn lattice_key(
             &self,
             d: RenderDir,
-            nearest: crate::worldgen::coarse::KeyKind,
-        ) -> crate::worldgen::coarse::LatticeKey {
+            nearest: crate::region::coarse::KeyKind,
+        ) -> crate::region::coarse::LatticeKey {
             self.inner.lattice_key(d, nearest)
         }
     }
@@ -4349,7 +4350,7 @@ mod water {
         let reach = river_read_reach_m(&hydro.lattice, SUBPOINT_M);
         let nodes_of = |half: f64| {
             let mut l =
-                lattice::Lattice::new(inner.n, crate::worldgen::tiles::SourceLevel::Tiles, half);
+                lattice::Lattice::new(inner.n, crate::region::tiles::SourceLevel::Tiles, half);
             while !l.planned() {
                 l.plan(&spec.frame().basis(), u32::MAX);
             }

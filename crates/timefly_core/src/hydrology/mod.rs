@@ -33,13 +33,12 @@ pub use lakes::{Lake, LakeKind};
 pub use lattice::{CubeLattice, GridGraph, NEIGHBOUR_STEPS};
 pub use pass::{
     HydroPrep, LatticeSizes, MappedLake, NodeBlock, NodeSample, NodeSource, SnapshotSource,
-    SourceMode, hydro_lattice_for, river_tile_margin_m,
+    SourceMode, hydro_lattice_for,
 };
 pub use route::{Basin, NO_BASIN, RECEIVER_EXIT, RECEIVER_NONE, Routed, Routing, receiver_of};
 
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
-use crate::worldgen::generate::fine::FineCache;
 use lakes::LakeNode;
 
 /// A channel's `(width, depth)` in metres for a discharge in m³/s: `w = 5·Q^0.5`,
@@ -121,11 +120,54 @@ pub struct EraHydrology {
     basin_routed: Vec<u32>,
     /// Selected course edges removed to keep routing acyclic, sorted by source and target.
     course_cycle_cuts: Vec<(u32, u32)>,
-    /// The fine ground the era's regions have read, shared between them (water-fit Task 2).
-    fine: FineCache,
+    /// Memo space for the era's regions: generation keeps the fine ground they have read here,
+    /// shared between them (water-fit Task 2).
+    memo: EraMemo,
     /// Which nodes lie within [`SURVEYED_SEA_REACH_M`](params::SURVEYED_SEA_REACH_M) of an
     /// ocean node, filled as regions ask.
     inlets: InletCache,
+}
+
+/// Memo space that the era's consumers fill as they go: region generation keeps its fine
+/// heights and lake fits here ([`fine`](crate::worldgen::generate::fine)), so the era's regions
+/// share them. Like [`InletCache`], it is a deterministic memo: a clone starts empty, every memo
+/// equals every other, and it holds nothing a region could not compute. Hydrology does not know
+/// what is kept, so generation can keep it without hydrology importing generation. This and
+/// [`InletCache`] are the core's sanctioned memo slots (ARCHITECTURE.md, "Deterministic memos").
+#[derive(Default)]
+pub struct EraMemo(std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>);
+
+impl EraMemo {
+    /// The memo of type `T`, made empty on first use. One type per era (generation's).
+    pub fn get_or_default<T: std::any::Any + Send + Sync + Default>(&self) -> &T {
+        self.0
+            .get_or_init(|| Box::new(T::default()))
+            .downcast_ref::<T>()
+            .expect("an era's memo holds one type")
+    }
+
+    /// Whether anything has been kept.
+    pub fn is_empty(&self) -> bool {
+        self.0.get().is_none()
+    }
+}
+
+impl Clone for EraMemo {
+    fn clone(&self) -> EraMemo {
+        EraMemo::default()
+    }
+}
+
+impl PartialEq for EraMemo {
+    fn eq(&self, _: &EraMemo) -> bool {
+        true
+    }
+}
+
+impl std::fmt::Debug for EraMemo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "EraMemo")
+    }
 }
 
 /// Per node, two bits: whether [`EraHydrology::ocean_within_inlet_reach`] has been worked out
@@ -156,9 +198,9 @@ impl std::fmt::Debug for InletCache {
 }
 
 impl EraHydrology {
-    /// The era's fine heights, shared by its regions ([`fine`](crate::worldgen::generate::fine)).
-    pub fn fine_cache(&self) -> &FineCache {
-        &self.fine
+    /// The era's memo space ([`EraMemo`]).
+    pub fn memo(&self) -> &EraMemo {
+        &self.memo
     }
 
     pub(crate) fn has_coast_distances(&self) -> bool {
@@ -320,7 +362,7 @@ impl EraHydrology {
             anchors: Vec::new(),
             basin_routed: Vec::new(),
             course_cycle_cuts: Vec::new(),
-            fine: FineCache::default(),
+            memo: EraMemo::default(),
             inlets: InletCache::default(),
         }
     }

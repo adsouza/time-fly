@@ -32,7 +32,7 @@ use bevy_math::DVec3;
 use super::CubeLattice;
 use super::today_rivers::TodayRiver;
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// The shipped floors' bytes.
 pub const COURSE_FLOORS: &[u8] = include_bytes!("../../../../data/hydrology/course_floors.bin");

@@ -40,6 +40,11 @@ use super::{
 use crate::cube::CubeFace;
 use crate::geo::RenderDir;
 use crate::hydrology::params::BOULDER_MAX_RADIUS_M;
+use crate::region::biome::{BiomeClass, effective_biome, vegetation_era};
+use crate::region::frame::EARTH_RADIUS_M;
+use crate::region::grid::RegionGrid;
+use crate::region::grid::{ECOLOGY_CONTINENT, ECOLOGY_ROUGHNESS};
+use crate::region::noise::hash3;
 use crate::terrain::detail::{DETAIL_ROUGH_M, FINEST_QUAD_M, octave_weight};
 use crate::terrain::{LodSettings, blended_height_m, blended_surface_m, drawn_ground_m};
 use crate::vegetation::continent::Continent;
@@ -52,11 +57,6 @@ use crate::vegetation::params::{
     BOULDER_CELL_M, BOULDER_CLUSTER_SIZE, BOULDER_FIELD_EMBED, BOULDER_LARGE, BOULDER_MID,
     BOULDER_PER_HA, BOULDER_SAG_M, BOULDER_SEAT_SHARE, BOULDER_SMALL,
 };
-use crate::worldgen::biome::{BiomeClass, effective_biome, vegetation_era};
-use crate::worldgen::frame::EARTH_RADIUS_M;
-use crate::worldgen::grid::RegionGrid;
-use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_ROUGHNESS};
-use crate::worldgen::noise::hash3;
 
 use super::DRAWN_WATER_M;
 

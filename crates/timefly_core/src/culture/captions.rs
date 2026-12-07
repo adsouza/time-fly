@@ -292,7 +292,7 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
     let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
     if at_stop {
         for (id, years, text) in
-            crate::worldgen::volcano::eruptions(crate::geo::geo_to_render(geo), age, next_older)
+            crate::region::volcano::eruptions(crate::geo::geo_to_render(geo), age, next_older)
         {
             out.push(Caption {
                 subject: Subject::Eruption(id, years),

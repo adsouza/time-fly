@@ -27,11 +27,11 @@ use timefly_core::hydrology::{
     CubeLattice, EraHydrology, HydroGraph, HydroPrep, LatticeSizes, NodeSource, SnapshotSource,
     SourceMode, hydro_lattice_for,
 };
-use timefly_core::surface::Timeline;
-use timefly_core::worldgen::coarse::{
+use timefly_core::region::coarse::{
     FieldError, SnapshotField, frames_needed, snapshot_field, snapshot_sea_level_anomaly_m,
 };
-use timefly_core::worldgen::tiles::TileSet;
+use timefly_core::region::tiles::TileSet;
+use timefly_core::surface::Timeline;
 
 use super::climate::{ClimateFile, ClimateGridCache, ClimateIndex, GridFetch, climate_table};
 use super::{

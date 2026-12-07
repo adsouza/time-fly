@@ -2,7 +2,7 @@
 //! game's broad biomes, are in `data/ecology/animals.json`.
 use super::*;
 use Animal::*;
-use timefly_core::{vegetation::continent::Continent, worldgen::biome::BiomeClass};
+use timefly_core::{region::biome::BiomeClass, vegetation::continent::Continent};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 pub(super) enum Animal {
     Dragon,
@@ -1150,11 +1150,11 @@ mod tests {
     #[test]
     fn giraffe_muzzle_meets_rotated_canopy() {
         use timefly_core::{
+            region::biome::VegetationEra,
             vegetation::{
                 kinds::{PlantKind, plant_variant},
                 place::Plant,
             },
-            worldgen::biome::VegetationEra,
         };
         for kind in [PlantKind::Acacia, PlantKind::BroadleafTree] {
             for seed in [0, 4096, 8192] {

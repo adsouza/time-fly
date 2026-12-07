@@ -13,13 +13,13 @@ use crate::deep_time::YearsBp;
 use crate::geo::{RenderDir, geo_to_render, render_to_geo};
 use crate::hydrology::hydraulic_geometry;
 use crate::landuse::LandUseSample;
+use crate::region::biome::{BiomeClass, effective_biome, vegetation_era};
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use crate::region::grid::RegionGrid;
+use crate::region::noise::hash3;
 use crate::spatial::blended_byte;
 use crate::spatial::{LatticeCell, lattice_cells_salted, lattice_salt, seed_unit};
 use crate::terrain::{blended_height_m, blended_surface_m};
-use crate::worldgen::biome::{BiomeClass, effective_biome, vegetation_era};
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
-use crate::worldgen::grid::RegionGrid;
-use crate::worldgen::noise::hash3;
 
 /// The seed streams of a site's decisions ([`seed_unit`]; the jitter uses 0 and 1).
 pub const STREAM_KEEP: u32 = 2;

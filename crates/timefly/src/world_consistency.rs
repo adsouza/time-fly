@@ -29,13 +29,13 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::landuse::{DEFAULT_DENSITY_SCALE, LandUseSteps};
 use timefly_core::maritime::routes::Route;
 use timefly_core::maritime::shipped_vessels;
+use timefly_core::region::biome::{BiomeClass, vegetation_era};
+use timefly_core::region::grid::encode_river;
+use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::settlement::{Tier, bce_age};
 use timefly_core::terrain::LodSettings;
 use timefly_core::vegetation::continent::Continent;
-use timefly_core::worldgen::biome::{BiomeClass, vegetation_era};
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
-use timefly_core::worldgen::grid::encode_river;
-use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 use crate::landuse::LandUse;
 use crate::plants::PlantView;

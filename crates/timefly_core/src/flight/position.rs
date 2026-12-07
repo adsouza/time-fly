@@ -6,13 +6,13 @@
 //! undefined, "north" is toward longitude 0 (render `+Z`), as [`RegionFrame::north_east`] and
 //! the globe flight's start take it, so a bearing is always finite.
 //!
-//! [`RegionFrame::north_east`]: crate::worldgen::frame::RegionFrame::north_east
+//! [`RegionFrame::north_east`]: crate::region::frame::RegionFrame::north_east
 
 use std::fmt::Write;
 
 use bevy_math::DVec3;
 
-use crate::worldgen::frame::FrameBasis;
+use crate::region::frame::FrameBasis;
 
 /// Below this horizontal length of a direction (render X and Z) it counts as a pole.
 const POLE_EPS: f64 = 1e-12;
@@ -189,7 +189,7 @@ mod tests {
     use super::*;
     use crate::flight::globe::{GlobeFlight, GlobeInput, globe_fly_step};
     use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
-    use crate::worldgen::frame::RegionFrame;
+    use crate::region::frame::RegionFrame;
     use proptest::prelude::*;
 
     fn circular_gap(a: f64, b: f64) -> f64 {

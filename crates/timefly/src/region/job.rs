@@ -13,8 +13,8 @@ use bevy::tasks::Task;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::formats::Grid;
 use timefly_core::geo::RenderDir;
+use timefly_core::region::coarse::snapshot_sea_level_anomaly_m;
 use timefly_core::surface::Timeline;
-use timefly_core::worldgen::coarse::snapshot_sea_level_anomaly_m;
 #[cfg(not(target_arch = "wasm32"))]
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::RegionSpec;
@@ -1115,7 +1115,7 @@ pub(super) fn advance_climate(
     let (probe, fallback, hydrology) = (*probe, inputs.fallback, inputs.hydro.is_some());
     let historical_biomes = inputs.climate.is_some();
     let apron_uses_overview = inputs.tiles.has_overview()
-        && timefly_core::worldgen::coarse::apron_reads_present_terrain(
+        && timefly_core::region::coarse::apron_reads_present_terrain(
             &inputs.timeline,
             spec.snapshot.myr(),
         );

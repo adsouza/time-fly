@@ -49,12 +49,12 @@
 
 use super::Field;
 use super::detail::smoothstep;
-use crate::terrain::detail::DETAIL_WATER_MARGIN_M;
-use crate::worldgen::biome::{BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure};
-use crate::worldgen::grid::decode_river;
-pub use crate::worldgen::grid::{
+use crate::region::biome::{BiomeClass, VegetationEra, dryness, era_vegetation, rock_exposure};
+use crate::region::grid::decode_river;
+pub use crate::region::grid::{
     ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_ROUGHNESS, ECOLOGY_WATER_FADE,
 };
+use crate::terrain::detail::DETAIL_WATER_MARGIN_M;
 
 /// The riparian band is this many river widths wide (M4 Global Constraints).
 pub const RIPARIAN_BAND_PER_WIDTH: f64 = 20.0;

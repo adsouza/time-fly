@@ -7,8 +7,8 @@
 pub const HYDRO_RECENT_N: u32 = 900;
 /// Cube-face size of the lattice for deep eras: a 51 km mean spacing.
 pub const HYDRO_DEEP_N: u32 = 180;
-/// Eras younger than this (Myr) route in the present-day frame.
-pub const PRESENT_FRAME_MAX_MYR: f64 = 0.2;
+/// Eras younger than this (Myr) route in the present-day frame (owned by the coarse field).
+pub use crate::region::coarse::PRESENT_FRAME_MAX_MYR;
 
 // Routing.
 
@@ -201,8 +201,8 @@ pub const CHANNEL_MIN_TEXELS: f64 = 2.0;
 
 // Encoding.
 
-pub const NO_WATER_DROP_M: f64 = 64.0;
-pub const RIBBON_NONE_M: f64 = 1_000.0;
+// The grid's own encoding constants, owned by the shared kernel.
+pub use crate::region::grid::{NO_WATER_DROP_M, RIBBON_NONE_M};
 
 // Boulders.
 
@@ -239,8 +239,8 @@ pub const BOULDER_BREAK_M: [f64; 2] = [0.2, 0.8];
 /// deeper than about 15 m even the breakers stay under (fix round 1: was 5).
 pub const BOULDER_MAX_RADIUS_M: f64 = 8.0;
 /// A boulder in the water whose top is less than this far (m) under the level, or above it,
-/// marks a foam site (Task 11c's collars).
-pub const FOAM_SITE_DEPTH_M: f32 = 0.5;
+/// marks a foam site (Task 11c's collars). Owned by the grid that encodes foam sites.
+pub use crate::region::grid::FOAM_SITE_DEPTH_M;
 /// Rapids keep a cluster of boulders only where a hash of its `(river, k, c)` falls under this
 /// share (Task 11c fix round 1): a function of direction, so overlapping regions keep the same
 /// clusters, whole. Chosen so no bench region holds more than 75% of [`MAX_BOULDERS`] (fix

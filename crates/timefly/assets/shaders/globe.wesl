@@ -178,9 +178,9 @@ fn sun() -> vec3<f32> {
 //     fractal coasts only where the source data is uncertain.
 
 @if(PLATE_PIECES || RECENT_GLOBE || OCEAN_SHELL) {
-// timefly_core::worldgen::frame::EARTH_RADIUS_M.
+// timefly_core::region::frame::EARTH_RADIUS_M.
 const EARTH_RADIUS_M: f32 = 6371000.0;
-// timefly_core::worldgen::coarse::DEEP_SPACING_M: the PaleoDEMs' spacing.
+// timefly_core::region::coarse::DEEP_SPACING_M: the PaleoDEMs' spacing.
 const DEEP_SPACING_M: f32 = 111000.0;
 // The 5' overview's node spacing (TileSet::overview_spacing_m of the baked 2161 x 4321 grid).
 const OVERVIEW_SPACING_M: f32 = 9266.244;
@@ -195,7 +195,7 @@ const SLOPE_START: f32 = 0.01;
 const SLOPE_FULL: f32 = 0.03;
 const RIDGED_MEAN: f32 = 0.678;
 const RIDGE_SALT: u32 = 0xC2B2AE35u;
-// timefly_core::worldgen::noise::octave_seed's step.
+// timefly_core::region::noise::octave_seed's step.
 const OCTAVE_SEED_STEP: u32 = 0x9E3779B9u;
 // The finest detail octave: past 10 below 111 km (about 110 m) nothing on the globe resolves it.
 const DETAIL_MAX_OCTAVES: u32 = 11u;

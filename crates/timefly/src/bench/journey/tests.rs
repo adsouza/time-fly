@@ -1086,8 +1086,8 @@ fn route_checks_judge_the_hop_they_name() {
 
 /// A grid whose inner field's heights follow `f(x, z)` in local metres.
 fn shaped_grid(f: impl Fn(f64, f64) -> f32) -> (RegionGrid, RegionFrame) {
+    use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
     use timefly_core::worldgen::generate::{Field, RegionSpec};
-    use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
     let field = |res: u32, size_m: f64| {
         let step = size_m / f64::from(res - 1);
         let elevation_m = (0..res)

@@ -1,7 +1,7 @@
 //! Dated landing areas and stateless movement windows. All distances are metres.
 use crate::{
     geo::{geo_to_render, latlon_to_geo},
-    worldgen::grid::{RegionGrid, RegionSpec},
+    region::grid::{RegionGrid, RegionSpec},
 };
 use bevy_math::{DVec2, DVec3};
 use std::sync::OnceLock;
@@ -150,7 +150,7 @@ pub fn grade(grid: &mut RegionGrid) {
                         f.water_level_m_mut()[i] = 0.;
                         f.ecology_mut()[i][3] = 0;
                         f.landuse_mut()[i] = [0; 4];
-                        f.surface_mut()[i][3] |= crate::worldgen::grid::SURFACE_SHORE;
+                        f.surface_mut()[i][3] |= crate::region::grid::SURFACE_SHORE;
                         continue;
                     }
                 }
@@ -437,7 +437,7 @@ mod tests {
     }
     #[test]
     fn ground_is_graded_only_in_the_active_era() {
-        use crate::worldgen::grid::Field;
+        use crate::region::grid::Field;
         for (age, expected) in [(0., 25.), (250., 38.)] {
             let field = || Field::dry(65, 16384., vec![38.; 65 * 65], vec![[0; 4]; 65 * 65]);
             let mut g = RegionGrid {
@@ -496,7 +496,7 @@ mod tests {
     }
     #[test]
     fn kai_tak_harbour_flanks_the_1991_runway() {
-        use crate::worldgen::grid::Field;
+        use crate::region::grid::Field;
         let field = || Field::dry(129, 16384., vec![16.; 129 * 129], vec![[0; 4]; 129 * 129]);
         let mut g = RegionGrid {
             spec: RegionSpec::new(

@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use super::layout::{Building, Layout, OrientedRect};
 use super::params::{CLEARING_MARGIN_M, CROWN_CLEARANCE_M, RESERVE_MARGIN_M, URBAN_MARGIN_M};
 use super::{Site, Tier};
-use crate::worldgen::frame::{FrameBasis, RegionFrame};
+use crate::region::frame::{FrameBasis, RegionFrame};
 
 /// A town's or a city's built-up ground in its own frame: the bounds of its buildings'
 /// corners, widened by [`URBAN_MARGIN_M`]; `None` for smaller sites or an empty layout.

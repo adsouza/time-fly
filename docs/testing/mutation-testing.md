@@ -24,7 +24,7 @@ Module properties live next to the code, in a `proptest!` block of its tests. Am
   deep eras, seeds and terrain (`worldgen::generate::tests`). The fixed fixtures keep their
   hazard-specific assertions.
 - **Camera and climate rules:** the chase distance, pose, drag range and terrain lift
-  (`flight::chase`), and the snowline and era biome (`worldgen::biome`).
+  (`flight::chase`), and the snowline and era biome (`region::biome`).
 - **Shell policy:** the region job's tile, climate and finish steps over random frames
   (`region::job`), the launch arguments (`args`) and the speed meter (`ui::measured_speed`).
 
@@ -81,9 +81,9 @@ cargo mutants -p timefly_core --profile mutants -j 3 \
   -F 'in (chase_distance_m|chase_pose_at|globe_look_offset_range|lift_above_ground|fly_scale|region_fly_scale|globe_chase_pose)\b' \
   -- --lib flight::
 cargo mutants -p timefly_core --profile mutants -j 3 \
-  -f crates/timefly_core/src/worldgen/biome.rs \
+  -f crates/timefly_core/src/region/biome.rs \
   -F 'in (snowline_with_raise_m|snowline_raise_m|era_biome)\b' \
-  -- --lib worldgen::biome
+  -- --lib region::biome
 ```
 
 | Run (2026-12-02, 4-core cloud machine) | Caught | Missed | Excluded as equivalent | Score |

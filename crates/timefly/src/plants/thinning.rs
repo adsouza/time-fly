@@ -25,9 +25,9 @@
 //!   the way at the class's range, so thinning forest melts into the paint without a colour step.
 
 use bevy::math::Vec4;
+use timefly_core::region::biome::{BiomeClass, dryness};
 use timefly_core::vegetation::kinds::SizeClass;
 use timefly_core::vegetation::params::{RIPARIAN_GAIN, shrub_per_ha, tree_per_ha};
-use timefly_core::worldgen::biome::{BiomeClass, dryness};
 
 use crate::plants::material::pcg;
 use crate::plants::meshes::PlantLod;

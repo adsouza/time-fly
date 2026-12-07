@@ -1,6 +1,6 @@
 //! Settlement constants (M5 plan D7; the tiers' numbers are calls, tuned in Tasks 10 and 17).
 
-/// The settlement lattice's salt seed ([`hash3`](crate::worldgen::noise::hash3)), apart from the
+/// The settlement lattice's salt seed ([`hash3`](crate::region::noise::hash3)), apart from the
 /// plants' (`VEGETATION_SEED`).
 pub const SETTLEMENT_SEED: u32 = 0x5E77_1E00;
 /// The candidate-site lattice's cell (m at a cube face's centre): one candidate per 0.36 km².

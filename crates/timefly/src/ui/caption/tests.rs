@@ -3,7 +3,7 @@ use std::time::Duration;
 use bevy::time::TimeUpdateStrategy;
 use timefly_core::culture::CAPTION_TOTAL_S;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
-use timefly_core::worldgen::grid::RegionSpec;
+use timefly_core::region::grid::RegionSpec;
 
 use super::*;
 use crate::ui::position::Place;

@@ -25,8 +25,8 @@ use super::Water;
 use super::drawn::{DrawnPath, DrawnWater, drawn_water_at, resample_smoothed};
 use super::routes::{Route, RouteError, arc_m};
 use crate::geo::{RenderDir, geo_to_render};
+use crate::region::grid::RegionGrid;
 use crate::terrain::blended_water;
-use crate::worldgen::generate::RegionGrid;
 
 /// A lane's route has a point this often (m).
 pub const LANE_STEP_M: f64 = 5_000.0;

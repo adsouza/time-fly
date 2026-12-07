@@ -17,11 +17,11 @@
 
 use crate::cube::{CubeFace, coords_on_face, face_coords_dir};
 use crate::geo::RenderDir;
+use crate::region::grid::{Field, RegionGrid};
 use crate::terrain::{blend_weight, taps};
-use crate::worldgen::grid::{Field, RegionGrid};
 pub const LATTICE_SEED: u32 = 0x7E6E_7A71;
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis};
-use crate::worldgen::noise::hash3;
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
+use crate::region::noise::hash3;
 
 /// A square tile of region-local ground: `x` in `[min_m[0], min_m[0] + size_m)` and `z` in
 /// `[min_m[1], min_m[1] + size_m)` (half-open, so tiles sharing an edge share no point).
@@ -246,8 +246,8 @@ pub(crate) fn blended_byte(
 mod tests {
     use super::*;
     use crate::geo::{geo_to_render, latlon_to_geo};
+    use crate::region::frame::RegionFrame;
     use crate::vegetation::kinds::SizeClass;
-    use crate::worldgen::frame::RegionFrame;
     use bevy_math::DVec3;
     use proptest::prelude::*;
     use std::collections::{HashMap, HashSet};

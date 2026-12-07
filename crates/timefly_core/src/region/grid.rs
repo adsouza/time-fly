@@ -11,9 +11,8 @@ use half::f16;
 
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
-use crate::hydrology::params::{FOAM_SITE_DEPTH_M, NO_WATER_DROP_M, RIBBON_NONE_M};
-use crate::worldgen::frame::RegionFrame;
-use crate::worldgen::{APRON_RES, REGION_RES};
+use crate::region::frame::RegionFrame;
+use crate::region::{APRON_RES, REGION_RES};
 
 /// Surface byte 3's top bit: the texel is in the shoreline band (Task 8 tints Barren-era shores
 /// with it).
@@ -54,27 +53,31 @@ pub const LANDUSE_BUILT: usize = 2;
 /// Cropland, pasture and built-up together, at most the full scale.
 pub const LANDUSE_CLEARING: usize = 3;
 /// A land-use texel with nothing known: everything natural.
-pub const LANDUSE_NONE: [u8; 4] = [crate::landuse::LANDUSE_UNKNOWN; 4];
+pub const LANDUSE_NONE: [u8; 4] = [LANDUSE_UNKNOWN; 4];
+/// A land-use byte that is unknown (the land-use grids' own encoding, [`crate::landuse`]).
+pub const LANDUSE_UNKNOWN: u8 = 255;
+/// A land-use share byte's full scale.
+pub const SHARE_SCALE: f32 = 254.0;
 
-/// A land-use texel's bytes for a sample: each share and the clearing scaled to 254, 255 where
-/// unknown.
-pub fn encode_landuse(s: &crate::landuse::LandUseSample) -> [u8; 4] {
-    let byte = |v: Option<f32>| match v {
-        Some(v) if v.is_finite() => (v.clamp(0.0, 1.0) * crate::landuse::SHARE_SCALE).round() as u8,
-        _ => crate::landuse::LANDUSE_UNKNOWN,
-    };
-    [
-        byte(s.cropland),
-        byte(s.pasture),
-        byte(s.built),
-        byte(crate::landuse::clearing(s)),
-    ]
+/// A share as a land-use byte: scaled to [`SHARE_SCALE`], [`LANDUSE_UNKNOWN`] where unknown.
+pub fn encode_landuse_share(v: Option<f32>) -> u8 {
+    match v {
+        Some(v) if v.is_finite() => (v.clamp(0.0, 1.0) * SHARE_SCALE).round() as u8,
+        _ => LANDUSE_UNKNOWN,
+    }
 }
 
 /// A land-use byte as a share: `None` where unknown.
 pub fn decode_landuse_share(byte: u8) -> Option<f32> {
-    (byte != crate::landuse::LANDUSE_UNKNOWN).then(|| f32::from(byte) / crate::landuse::SHARE_SCALE)
+    (byte != LANDUSE_UNKNOWN).then(|| f32::from(byte) / SHARE_SCALE)
 }
+
+/// Water levels where a field has no water lie this far below the ground (m).
+pub const NO_WATER_DROP_M: f64 = 64.0;
+/// A river texel's ribbon distance where there is no river (m).
+pub const RIBBON_NONE_M: f64 = 1_000.0;
+/// A boulder foams when its top is within this of the water's level (m).
+pub const FOAM_SITE_DEPTH_M: f32 = 0.5;
 
 /// The river texel of water that is not a river: `[RIBBON_NONE_M, 0, 0, 0]` as f16 bits.
 pub const RIVER_NONE: [u16; 4] = [f16::from_f32_const(RIBBON_NONE_M as f32).to_bits(), 0, 0, 0];
@@ -182,7 +185,7 @@ pub struct RegionSpec {
     pub inner_res: u32,
     pub apron_res: u32,
     /// The snapshot's sea-level anomaly (m; negative when the sea stood lower):
-    /// [`snapshot_sea_level_anomaly_m`](crate::worldgen::coarse::snapshot_sea_level_anomaly_m),
+    /// [`snapshot_sea_level_anomaly_m`](crate::region::coarse::snapshot_sea_level_anomaly_m),
     /// weighted to the bridge endpoint's share in deep brackets that read it, 0 in older ones.
     /// It lowers the snowline in glacial eras (ruling R18, [`snowline_m`](super::biome::snowline_m)); the heights already
     /// carry the sea level through the coarse field.
@@ -217,33 +220,33 @@ impl RegionSpec {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
     pub(crate) crater: [super::volcano::Crater; super::volcano::MAX_CRATERS],
-    pub(in crate::worldgen) res: u32,
+    pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
-    pub(in crate::worldgen) elevation_m: Vec<f32>,
+    pub(crate) elevation_m: Vec<f32>,
     /// `[biome class, vegetation era, ice × 255, shore flag]`.
-    pub(in crate::worldgen) surface: Vec<[u8; 4]>,
+    pub(crate) surface: Vec<[u8; 4]>,
     /// `[riparian, continent, roughness, water fade]` ([`ecology`]): the continent from texel
     /// time, the rest from the ecology post-pass (zero until it runs).
-    pub(in crate::worldgen) ecology: Vec<[u8; 4]>,
-    /// `[cropland, pasture, built, clearing]` (M5 Task 9; [`encode_landuse`]): [`LANDUSE_NONE`]
+    pub(crate) ecology: Vec<[u8; 4]>,
+    /// `[cropland, pasture, built, clearing]` (M5 Task 9; [`encode_landuse`](crate::worldgen::generate::landuse::encode_landuse)): [`LANDUSE_NONE`]
     /// until a [`LandUsePass`](crate::worldgen::generate::landuse::LandUsePass) writes what is
     /// known.
-    pub(in crate::worldgen) landuse: Vec<[u8; 4]>,
+    pub(crate) landuse: Vec<[u8; 4]>,
     /// The water surface (m): sea level 0, a lake's level or a river's surface; where there is
     /// no water, [`NO_WATER_DROP_M`] below the ground ([`water`]'s rule).
-    pub(in crate::worldgen) water_level_m: Vec<f32>,
+    pub(crate) water_level_m: Vec<f32>,
     /// f16 bits of `[ribbon_m, flow_east_mps, flow_north_mps, offset_m]` where the water is a
     /// river, [`RIVER_NONE`] elsewhere ([`water`]'s encoding).
-    pub(in crate::worldgen) river: Vec<[u16; 4]>,
+    pub(crate) river: Vec<[u16; 4]>,
     /// One bit per texel, set on a river texel: kept by [`free_rivers`](Self::free_rivers)
     /// when it drops `river`, so readers still tell rivers from standing water
     /// ([`is_river`](Self::is_river)). Empty until then.
-    pub(in crate::worldgen) river_mask: Vec<u64>,
+    pub(crate) river_mask: Vec<u64>,
     /// First packed river in each mask word.
-    pub(in crate::worldgen) river_starts: Vec<u32>,
+    pub(crate) river_starts: Vec<u32>,
     /// Ribbon and offset bits for the set bits of the mask, in texel order.
-    pub(in crate::worldgen) river_geometry: Vec<[u16; 2]>,
+    pub(crate) river_geometry: Vec<[u16; 2]>,
 }
 
 impl Field {
@@ -317,7 +320,7 @@ impl Field {
 
     // Dense terrain layers always contain res² texels. After upload only the dense
     // river layer is released. Its mask then indexes packed geometry through prefix counts.
-    pub(in crate::worldgen) fn validate_shape(&self) -> Result<(), &'static str> {
+    pub(crate) fn validate_shape(&self) -> Result<(), &'static str> {
         let n = (self.res as usize)
             .checked_mul(self.res as usize)
             .ok_or("field size overflow")?;
@@ -458,7 +461,7 @@ impl Field {
     }
 }
 
-pub(in crate::worldgen) fn local_of(res: u32, size_m: f64, row: u32, col: u32) -> (f64, f64) {
+pub(crate) fn local_of(res: u32, size_m: f64, row: u32, col: u32) -> (f64, f64) {
     let step = size_m / f64::from(res - 1);
     (
         -size_m / 2.0 + f64::from(col) * step,
@@ -507,7 +510,7 @@ pub enum FieldKind {
 }
 
 impl FieldKind {
-    pub(in crate::worldgen) fn index(self) -> usize {
+    pub(crate) fn index(self) -> usize {
         match self {
             FieldKind::Inner => 0,
             FieldKind::Apron => 1,

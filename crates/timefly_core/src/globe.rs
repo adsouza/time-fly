@@ -31,8 +31,8 @@ use crate::geodynamics::{
 };
 use crate::surface::{DeepBracket, FrameSource, Timeline, effective_elevation_m};
 
-/// Mean Earth radius; 1 world unit = 1 km.
-pub const EARTH_RADIUS_KM: f64 = 6371.0;
+/// Mean Earth radius; 1 world unit = 1 km (the shared kernel's, [`crate::geo`]).
+pub use crate::geo::EARTH_RADIUS_KM;
 /// Vertical exaggeration of displaced terrain *(call)*.
 pub const ELEVATION_EXAGGERATION: f64 = 20.0;
 /// Ocean-shell depth used where a source grid has land that no plate piece covers (a coverage

@@ -3,7 +3,7 @@
 use bevy::asset::{RenderAssetUsages, uuid_handle};
 use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
-use timefly_core::worldgen::{APRON_SIZE_M, noise::hash3};
+use timefly_core::region::{APRON_SIZE_M, noise::hash3};
 
 // The two 3 km climate warp octaves and the 2.5 km canopy/brush octave, in byte order.
 // Each byte holds the two original gradient indices at Z = 0 and Z = 1, in that order.

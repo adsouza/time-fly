@@ -10,9 +10,9 @@ use super::*;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::hydrology::params::{DEPTH_COEFF, DEPTH_EXP, HYDRO_RECENT_N, WIDTH_COEFF, WIDTH_EXP};
 use crate::hydrology::{CubeLattice, Down, HydroGraph, RiverGraph};
+use crate::region::grid::encode_river;
+use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
 use crate::worldgen::generate::{Field, RegionGrid, RegionSpec};
-use crate::worldgen::grid::encode_river;
-use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 fn indus_boat() -> &'static Vessel {
     shipped_vessels()

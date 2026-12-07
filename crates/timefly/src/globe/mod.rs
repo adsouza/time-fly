@@ -33,8 +33,8 @@ use bevy::shader::ShaderCacheError;
 use timefly_core::flight::altitudes::GLOBE_MAX_CAMERA_DISTANCE_KM;
 use timefly_core::flight::chase::globe_chase_pose;
 use timefly_core::globe::{DeepSampling, source_id_ranks};
+use timefly_core::region::coarse::is_present_endpoint;
 use timefly_core::surface::{FrameSelection, Timeline};
-use timefly_core::worldgen::coarse::is_present_endpoint;
 use tracing::instrument;
 
 use crate::clock::{LoadClock, add_load_clock};

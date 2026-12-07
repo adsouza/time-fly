@@ -63,7 +63,7 @@ use timefly_core::flight::hop::{
     EDGE_M, carry_pose, into_field, neighbour_centre, preload_distance_m, should_preload,
 };
 use timefly_core::geo::RenderDir;
-use timefly_core::worldgen::frame::RegionFrame;
+use timefly_core::region::frame::RegionFrame;
 
 use crate::clock::LOAD_CLOCK_MAX_DELTA_S;
 use crate::fly_camera::fly_speed;

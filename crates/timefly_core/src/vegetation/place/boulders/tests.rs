@@ -3,17 +3,17 @@ use bevy_math::DVec3;
 use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
+use crate::region::biome::BiomeClass;
+use crate::region::frame::RegionFrame;
+use crate::region::grid::RegionGrid;
+use crate::region::grid::{Boulder, encode_river};
 use crate::terrain::select_patches;
 use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::SizeClass;
 use crate::vegetation::lattice::{TileRect, lattice_cells};
 use crate::vegetation::place::tests::{field_of, grid_with, in_drawn_water, tile};
 use crate::vegetation::place::{Plant, PlantField, place_tile};
-use crate::worldgen::biome::BiomeClass;
-use crate::worldgen::frame::RegionFrame;
 use crate::worldgen::generate::ecology::ecology_pass;
-use crate::worldgen::grid::RegionGrid;
-use crate::worldgen::grid::{Boulder, encode_river};
 use crate::worldgen::testkit::dir;
 
 const B: SizeClass = SizeClass::Boulder;
@@ -615,8 +615,8 @@ fn field_boulders_never_overlap_rapids_boulders() {
 /// mix gives its ceiling.
 #[test]
 fn boulder_density_is_forty_times_roughness_squared() {
+    use crate::region::biome::VegetationEra;
     use crate::vegetation::mix::{boulder_per_ha, plant_mix};
-    use crate::worldgen::biome::VegetationEra;
     assert_eq!(boulder_per_ha(1.0), 40.0);
     assert_eq!(boulder_per_ha(0.5), 10.0);
     assert_eq!(boulder_per_ha(0.0), 0.0);

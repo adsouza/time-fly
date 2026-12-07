@@ -5,12 +5,12 @@ use bevy::asset::AssetPlugin;
 use bevy::render::storage::ShaderBuffer;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use timefly_core::region::biome::{BiomeClass, VegetationEra, vegetation_era};
+use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::vegetation::continent::Continent;
 use timefly_core::vegetation::place::place_tile;
-use timefly_core::worldgen::biome::{BiomeClass, VegetationEra, vegetation_era};
-use timefly_core::worldgen::frame::RegionFrame;
 use timefly_core::worldgen::generate::{Field, RegionSpec};
-use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 use super::*;
 use crate::globe::GlobeCamera;
@@ -1754,7 +1754,7 @@ fn perched_birds_follow_the_forest_and_clear_on_time_travel() {
 
 #[test]
 fn beach_scatter_requires_open_sandy_coast() {
-    use timefly_core::{vegetation::place::beach_sand, worldgen::grid::SURFACE_SHORE};
+    use timefly_core::{region::grid::SURFACE_SHORE, vegetation::place::beach_sand};
     let mut grid = finland(YearsBp(0.), BiomeClass::TemperateBroadleaf);
     let g = Arc::get_mut(&mut grid).unwrap();
     for f in [&mut g.inner, &mut g.apron] {
@@ -1785,8 +1785,8 @@ fn beach_scatter_requires_open_sandy_coast() {
 fn coconut_falls_once_from_the_curved_palm_and_bounces_on_sand() {
     use crate::plants::coconuts::Coconut;
     use timefly_core::{
+        region::grid::SURFACE_SHORE,
         vegetation::{kinds::PlantKind, place::Plant},
-        worldgen::grid::SURFACE_SHORE,
     };
     let mut grid = finland(YearsBp(0.), BiomeClass::MonsoonSavanna);
     let g = Arc::get_mut(&mut grid).unwrap();

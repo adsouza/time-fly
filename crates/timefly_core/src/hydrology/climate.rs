@@ -15,8 +15,8 @@ use super::params::CLIMATE_MAX_KA;
 use crate::deep_time::YearsBp;
 use crate::formats::{Grid, GridKind};
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use crate::region::biome::{BiomeClass, zonal_biome};
 use crate::surface::bracket;
-use crate::worldgen::biome::{BiomeClass, zonal_biome};
 
 /// Seconds in a Julian year: converts mm/yr over an area to m³/s.
 pub const SECONDS_PER_YEAR: f64 = 365.25 * 86_400.0;
@@ -39,8 +39,8 @@ pub const BIOME_ORDER: [BiomeClass; 12] = [
 ];
 
 /// Annual precipitation and mean temperature. Defined beside the biome rules that classify it,
-/// so that `worldgen::biome` does not depend on this module.
-pub use crate::worldgen::biome::Climate;
+/// so that `region::biome` does not depend on this module.
+pub use crate::region::biome::Climate;
 
 /// The owner's tuning table. Breakpoint lists are `(°C, mm/yr)`, ascending in temperature,
 /// linear between breakpoints and clamped at the ends.
@@ -391,7 +391,7 @@ impl RegionClimate {
     /// [`TODAY_LAND_RING_CELLS`] cells out (ruling R4-2), so a shelf compares like the coast
     /// beside it. `None` past that ring, and for the era wherever the era's grid has no value
     /// (its sea). Under the era's sea, today's climate is not looked up at all (`None`):
-    /// [`era_biome`](crate::worldgen::biome::era_biome) keeps today's biome there anyway. Unlike [`BeyerClimate`], no zonal fallback: a made-up climate would repaint
+    /// [`era_biome`](crate::region::biome::era_biome) keeps today's biome there anyway. Unlike [`BeyerClimate`], no zonal fallback: a made-up climate would repaint
     /// coasts that the real grids do not.
     pub fn climates(&self, dir: RenderDir) -> (Option<Climate>, Option<Climate>) {
         let (lat, lon) = geo_to_latlon(render_to_geo(dir));

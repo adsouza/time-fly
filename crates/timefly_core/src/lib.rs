@@ -13,6 +13,7 @@ pub mod hydrology;
 pub mod landuse;
 pub mod maritime;
 pub mod ranges;
+pub mod region;
 pub mod render_scale;
 pub mod settlement;
 pub mod sha256;

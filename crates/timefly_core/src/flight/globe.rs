@@ -138,7 +138,7 @@ pub fn region_yaw_to_heading(yaw: f32, north: DVec3, east: DVec3) -> DVec3 {
 mod tests {
     use super::*;
     use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
-    use crate::worldgen::frame::RegionFrame;
+    use crate::region::frame::RegionFrame;
     use proptest::prelude::*;
 
     const DT: f64 = 1.0 / 60.0;

@@ -2,7 +2,7 @@
 
 use crate::formats::Grid;
 use crate::geo::RenderDir;
-use crate::worldgen::tiles::{SourceLevel, TILE_SPACING_M, TileSet};
+use crate::region::tiles::{SourceLevel, TILE_SPACING_M, TileSet};
 
 use super::{
     CoarseField, CoarseSample, FieldError, LatticeKey, check_cube, cube_bilinear, cube_spacing_m,
@@ -167,7 +167,7 @@ mod tests {
     fn missing_inner_tile_falls_back_to_the_overview() {
         let mut tiles = TileSet::new();
         tiles
-            .set_overview(crate::worldgen::tiles::tests::overview_from(2, |_, _| {
+            .set_overview(crate::region::tiles::tests::overview_from(2, |_, _| {
                 (300.0, 8)
             }))
             .unwrap();
@@ -186,7 +186,7 @@ mod tests {
             .insert(
                 9,
                 38,
-                crate::worldgen::tiles::tests::tile_from(9, 38, |_, _| (10.0, 15)),
+                crate::region::tiles::tests::tile_from(9, 38, |_, _| (10.0, 15)),
             )
             .unwrap(); // 40..45 N, 10..15 E
         let f = RecentField::new(&tiles, [&era, &era], 0.0, &present, false).unwrap();

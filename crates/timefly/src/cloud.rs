@@ -41,7 +41,7 @@ use bevy::shader::ShaderRef;
 use bevy::transform::TransformSystems;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::fly_scale;
-use timefly_core::worldgen::biome::{BiomeClass, vegetation_era};
+use timefly_core::region::biome::{BiomeClass, vegetation_era};
 
 use crate::creature::FlyPose;
 use crate::globe::{GlobeCamera, GlobeRenderStatus, GlobeSun, SUN_DIRECTION};

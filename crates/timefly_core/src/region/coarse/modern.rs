@@ -39,9 +39,9 @@ use crate::globe::{
     OCEAN_GAP_FALLBACK_M, RenderedSurface, blend_endpoints_m, endpoint_available, endpoint_weights,
     relative_rotation, rendered_surface, shell_surface_m,
 };
-use crate::worldgen::REGION_SIZE_M;
-use crate::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
-use crate::worldgen::tiles::{SourceLevel, TileSet};
+use crate::region::REGION_SIZE_M;
+use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
+use crate::region::tiles::{SourceLevel, TileSet};
 
 use super::{
     CoarseSample, DEEP_SPACING_M, DeepField, KeyKind, cube_bilinear, koppen_code, lat_lon,

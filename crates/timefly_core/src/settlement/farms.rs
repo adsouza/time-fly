@@ -252,8 +252,8 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
 #[allow(clippy::too_many_arguments)]
 fn farmyard(
     carry: &SiteCarry,
-    basis: &crate::worldgen::frame::FrameBasis,
-    grid: &crate::worldgen::grid::RegionGrid,
+    basis: &crate::region::frame::FrameBasis,
+    grid: &crate::region::grid::RegionGrid,
     site: &Site,
     modern: bool,
     pen: bool,

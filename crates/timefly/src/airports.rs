@@ -13,8 +13,8 @@ use std::{
 use timefly_core::{
     aviation::{self, Flight, Model, Strip},
     flight::obstacles::Obstacle,
+    region::grid::RegionGrid,
     terrain::curvature_drop_m,
-    worldgen::grid::RegionGrid,
 };
 
 #[derive(Resource, Default)]
@@ -579,9 +579,9 @@ fn sync(
                 }
             }
             let center = r.point(r.length * 0.5, 0.);
-            let slope = (center - eye).dot(r.dir) / timefly_core::worldgen::frame::EARTH_RADIUS_M;
+            let slope = (center - eye).dot(r.dir) / timefly_core::region::frame::EARTH_RADIUS_M;
             let cross =
-                (center - eye).dot(r.dir.perp()) / timefly_core::worldgen::frame::EARTH_RADIUS_M;
+                (center - eye).dot(r.dir.perp()) / timefly_core::region::frame::EARTH_RADIUS_M;
             let height =
                 r.height + 0.09 - curvature_drop_m(center.distance(eye)) + r.length * 0.5 * slope;
             commands.entity(e).insert((
@@ -719,7 +719,7 @@ mod tests {
         use timefly_core::{
             deep_time::YearsBp,
             geo::{geo_to_render, latlon_to_geo},
-            worldgen::grid::RegionSpec,
+            region::grid::RegionSpec,
         };
         assert_eq!(heathrow_blocks(1991).count(), 4);
         assert_eq!(heathrow_blocks(2026).count(), 7);

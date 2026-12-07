@@ -108,8 +108,8 @@ pub(crate) fn surveyed_coast(dir: RenderDir, reach_m: f64) -> Option<SurveyedCoa
     if f.abs() > 6.0 * reach_m {
         return None;
     }
-    let (north, east) = crate::worldgen::frame::RegionFrame { center: dir }.north_east();
-    let step = MARGIN_STEP_M / crate::worldgen::frame::EARTH_RADIUS_M;
+    let (north, east) = crate::region::frame::RegionFrame { center: dir }.north_east();
+    let step = MARGIN_STEP_M / crate::region::frame::EARTH_RADIUS_M;
     let at = |t: DVec3| land_m((p + t * step).normalize());
     let gradient = DVec2::new(at(east) - f, at(north) - f) / MARGIN_STEP_M;
     let g = gradient.length();

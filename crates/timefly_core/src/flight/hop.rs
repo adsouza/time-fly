@@ -8,8 +8,8 @@ use bevy_math::{DVec3, Vec2};
 
 use super::altitudes::{NEIGHBOUR_PAST_EDGE_M, PRELOAD_MIN_M};
 use crate::geo::RenderDir;
-use crate::worldgen::REGION_SIZE_M;
-use crate::worldgen::frame::RegionFrame;
+use crate::region::REGION_SIZE_M;
+use crate::region::frame::RegionFrame;
 
 /// Half the inner field: the edge a hop crosses, on either axis.
 pub const EDGE_M: f32 = (REGION_SIZE_M / 2.0) as f32;

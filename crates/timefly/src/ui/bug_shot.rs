@@ -953,8 +953,8 @@ mod tests {
         use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll};
         use bevy::time::TimeUpdateStrategy;
         use timefly_core::flight::globe::{GlobeInput, globe_fly_step};
+        use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
         use timefly_core::worldgen::generate::{Field, RegionGrid};
-        use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
         use super::*;
         use crate::diagnostics::DiagnosticsContext;

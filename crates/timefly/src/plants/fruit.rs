@@ -13,13 +13,13 @@ use std::f32::consts::{PI, TAU};
 use timefly_core::{
     deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
+    region::biome::BiomeClass,
     spatial::seed_unit,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
         kinds::{PlantKind, SizeClass},
         place::{Plant, class_tile_m, cropland},
     },
-    worldgen::biome::BiomeClass,
 };
 
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

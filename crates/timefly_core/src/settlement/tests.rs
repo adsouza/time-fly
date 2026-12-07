@@ -7,16 +7,16 @@ use super::sites::{
 };
 use super::*;
 use crate::geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::region::biome::{BiomeClass, vegetation_era};
+use crate::region::frame::RegionFrame;
+use crate::region::grid::{Field, RegionSpec};
+use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
 use crate::terrain::LodSettings;
 use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::SizeClass;
 use crate::vegetation::lattice::lattice_cells_salted;
 use crate::vegetation::place::{Plant, PlantField, class_tile_m, place_tile};
-use crate::worldgen::biome::{BiomeClass, vegetation_era};
-use crate::worldgen::frame::RegionFrame;
-use crate::worldgen::grid::{Field, RegionSpec};
 use crate::worldgen::testkit::dir;
-use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 /// The Indus plain near Mohenjo-daro, 2260 BCE.
 fn centre() -> RenderDir {
@@ -1572,7 +1572,7 @@ fn fields_ring_a_farming_settlement() {
 /// point by point, and `buildings_near` finds exactly the buildings whose centres are in reach.
 #[test]
 fn the_settlement_field_matches_its_layouts() {
-    use crate::worldgen::frame::RegionFrame;
+    use crate::region::frame::RegionFrame;
     let g = plain();
     let basis = g.spec.frame().basis();
     let sites: Vec<(Site, Layout)> = [
@@ -2917,7 +2917,7 @@ fn colonial_and_modern_towns() {
 #[test]
 fn a_climate_follows_its_biome() {
     use super::Climate;
-    use crate::worldgen::biome::BiomeClass;
+    use crate::region::biome::BiomeClass;
     assert_eq!(Climate::of(Some(BiomeClass::Tundra)), Climate::Cold);
     assert_eq!(Climate::of(Some(BiomeClass::Steppe)), Climate::Cold);
     assert_eq!(

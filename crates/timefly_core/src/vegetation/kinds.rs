@@ -2,9 +2,9 @@
 //! when and where each kind may grow ([`kind_allowed`]).
 
 use crate::deep_time::YearsBp;
+use crate::region::biome::VegetationEra;
 use crate::vegetation::continent::Continent;
 use crate::vegetation::params;
-use crate::worldgen::biome::VegetationEra;
 
 /// A kind of plant (or boulder) Task 8 builds a mesh for. `as u8` is stable: the plant tag and
 /// the scatter instances store it.
