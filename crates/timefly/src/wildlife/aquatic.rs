@@ -37,14 +37,99 @@ struct Slot {
 #[derive(Copy, Clone)]
 enum Part {
     Body(Animal),
+    /// The tail behind its joint, swinging ([`tail`]).
+    Tail(Animal),
     Spray,
     Foam,
 }
 
+/// How a sea animal's tail swings: up and down (a whale's or dolphin's flukes) or side to
+/// side (a shark's or crocodile's), about a joint across the body at `x`.
+#[derive(Copy, Clone, Debug, PartialEq)]
+enum Swing {
+    Flukes,
+    Sweep,
+}
+
+/// Where an animal's tail bends (x, m from the body's centre, forward +X), how it swings, its
+/// swing either way (radians) and one beat's period (s): a dolphin beats its flukes about
+/// once a second, a great whale every few seconds (Fish 1993; Videler 1993), a shark sweeps
+/// its tail twice as slowly as a dolphin beats, a crocodile only idles.
+fn tail(animal: Animal) -> (f32, Swing, f32, f32) {
+    match animal {
+        Animal::Alligator | Animal::Crocodile => (-0.7, Swing::Sweep, 0.12, 3.2),
+        Animal::Shark | Animal::Megalodon => (-0.75, Swing::Sweep, 0.2, 1.7),
+        Animal::Basilosaurus => (-3.0, Swing::Flukes, 0.1, 3.4),
+        Animal::Whale => (-3.0, Swing::Flukes, 0.13, 4.0),
+        Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => {
+            (-0.5, Swing::Flukes, 0.2, 1.1)
+        }
+    }
+}
+
+/// The tail's turn at time `t` (s) for the animal in pool slot `index` (so a school beats out
+/// of step), about its joint.
+fn tail_turn(animal: Animal, index: usize, t: f64) -> Quat {
+    let (_, swing, amplitude, period) = tail(animal);
+    let phase = std::f64::consts::TAU * t / f64::from(period) + 1.7 * index as f64;
+    let angle = amplitude * phase.sin() as f32;
+    match swing {
+        Swing::Flukes => Quat::from_rotation_z(angle),
+        Swing::Sweep => Quat::from_rotation_y(angle),
+    }
+}
+
+/// A body being built in two pieces split at the tail's joint: what lies ahead of it and the
+/// tail behind, which overlap a little so the joint stays closed as the tail swings.
+struct Split {
+    joint: f32,
+    front: Builder,
+    tail: Builder,
+}
+
+impl Split {
+    /// The piece a part at `x` belongs to.
+    fn at(&mut self, x: f32) -> &mut Builder {
+        if x < self.joint {
+            &mut self.tail
+        } else {
+            &mut self.front
+        }
+    }
+
+    /// A tetrahedral fin, in the piece its centre lies in.
+    fn fin(&mut self, p: [[f32; 3]; 4]) {
+        let x = p.iter().map(|q| q[0]).sum::<f32>() / 4.;
+        self.at(x).add(
+            &p.map(Vec3::from),
+            &[[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]],
+        );
+    }
+}
+
+/// The section of a profile at `x`, between its neighbours.
+fn section_at(sections: &[[f32; 4]], x: f32) -> [f32; 4] {
+    let k = sections
+        .windows(2)
+        .position(|w| x <= w[1][0])
+        .unwrap_or(sections.len() - 2);
+    let (a, b) = (sections[k], sections[k + 1]);
+    let t = ((x - a[0]) / (b[0] - a[0])).clamp(0., 1.);
+    std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
+}
+
+/// The whole body in one piece (both of [`body_parts`]).
+#[cfg(test)]
+fn body(animal: Animal) -> Builder {
+    let [mut front, tail] = body_parts(animal);
+    front.append_shifted(&tail, Vec3::ZERO);
+    front
+}
+
 // Profiles from tail to nose, in metres. The forward axis is +X.
 // Each section gives x, vertical centre, vertical radius and half beam.
-fn body(animal: Animal) -> Builder {
-    let mut b = Builder::default();
+/// An animal's body ahead of its tail's joint, and its tail ([`tail`]).
+fn body_parts(animal: Animal) -> [Builder; 2] {
     let sections: &[[f32; 4]] = match animal {
         Animal::Alligator | Animal::Crocodile => &[
             [-1.55, -0.125, 0.012, 0.012],
@@ -101,24 +186,36 @@ fn body(animal: Animal) -> Builder {
             _ => {}
         }
     }
-    profile(&mut b, &sections, 0.);
-    let mut fin = |p: [[f32; 3]; 4]| {
-        b.add(
-            &p.map(Vec3::from),
-            &[[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]],
-        )
+    let joint = tail(animal).0;
+    let at = section_at(&sections, joint);
+    let overlap = 0.6 * at[2].max(at[3]);
+    let mut b = Split {
+        joint,
+        front: Builder::default(),
+        tail: Builder::default(),
     };
+    let ahead: Vec<_> = std::iter::once(section_at(&sections, joint - overlap))
+        .chain(sections.iter().copied().filter(|q| q[0] > joint - overlap))
+        .collect();
+    let behind: Vec<_> = sections
+        .iter()
+        .copied()
+        .filter(|q| q[0] < joint + overlap)
+        .chain(std::iter::once(section_at(&sections, joint + overlap)))
+        .collect();
+    profile(&mut b.front, &ahead, 0.);
+    profile(&mut b.tail, &behind, 0.);
     match animal {
         Animal::Alligator | Animal::Crocodile => crocodilian_details(&mut b, animal),
         Animal::Basilosaurus => {
             for side in [-1., 1.] {
-                fin([
+                b.fin([
                     [-7.5, 0., 0.],
                     [-8.7, 0.14, 0.],
                     [-8.98, 0., 1.32 * side],
                     [-8.7, -0.14, 0.],
                 ]);
-                fin([
+                b.fin([
                     [4.7, -0.21, 0.4 * side],
                     [3.75, -0.1, 0.52 * side],
                     [3., -0.52, 1.56 * side],
@@ -127,27 +224,38 @@ fn body(animal: Animal) -> Builder {
             }
         }
         Animal::Shark | Animal::Megalodon => {
-            fin([
+            b.fin([
                 [0.31, -0.16, 0.],
                 [-0.44, -0.16, 0.105],
                 [-0.34, 0.62, 0.],
                 [-0.44, -0.16, -0.105],
             ]);
-            fin([
+            b.fin([
                 [-1.32, -0.36, 0.],
                 [-1.68, -0.45, 0.05],
                 [-2., 0.18, 0.],
                 [-1.68, -0.45, -0.05],
             ]);
         }
-        Animal::Whale => fin([
-            [-2., 0.5, 0.],
-            [-3.3, 0.25, 0.16],
-            [-3.05, 0.94, 0.],
-            [-3.3, 0.25, -0.16],
-        ]),
+        Animal::Whale => {
+            b.fin([
+                [-2., 0.5, 0.],
+                [-3.3, 0.25, 0.16],
+                [-3.05, 0.94, 0.],
+                [-3.3, 0.25, -0.16],
+            ]);
+            // The flukes, spread flat either side of the tail stock.
+            for z in [-1., 1.] {
+                b.fin([
+                    [-5.3, -0.82, 0.],
+                    [-6.1, -0.78, 0.],
+                    [-6.7, -0.92, 1.75 * z],
+                    [-6.1, -1.0, 0.],
+                ]);
+            }
+        }
         Animal::Dolphin | Animal::Boto | Animal::SouthAsianDolphin => {
-            fin([
+            b.fin([
                 [0.03, 0.21, 0.],
                 [-0.4, 0.2, 0.065],
                 [
@@ -162,13 +270,13 @@ fn body(animal: Animal) -> Builder {
                 [-0.4, 0.2, -0.065],
             ]);
             for z in [-1., 1.] {
-                fin([
+                b.fin([
                     [-1.12, 0., 0.],
                     [-1.41, 0.04, 0.],
                     [-1.56, 0., 0.42 * z],
                     [-1.41, -0.04, 0.],
                 ]);
-                fin([
+                b.fin([
                     [0.51, -0.1, 0.12 * z],
                     [0.22, -0.07, 0.16 * z],
                     [-0.04, -0.33, 0.47 * z],
@@ -177,11 +285,12 @@ fn body(animal: Animal) -> Builder {
             }
         }
     }
-    b
+    [b.front, b.tail]
 }
 
-fn crocodilian_details(b: &mut Builder, animal: Animal) {
-    for side in [-1., 1.] {
+fn crocodilian_details(split: &mut Split, animal: Animal) {
+    let b = &mut split.front;
+    for side in [-1f32, 1.] {
         let at = |x, y, z| Vec3::new(x, y, z * side);
         // Bent, splayed legs with the feet tucked along the bank.
         for (x, reach) in [(-0.34, -0.13), (0.36, 0.11)] {
@@ -199,11 +308,15 @@ fn crocodilian_details(b: &mut Builder, animal: Animal) {
             0.056
         };
         b.prism(at(1.02, 0.088, nostril), at(1.08, 0.092, nostril), 0.018);
+    }
+    // Two rows of scutes down the back and tail.
+    for side in [-1., 1.] {
+        let at = |x, y, z| Vec3::new(x, y, z * side);
         for i in 0..15 {
             let x = 0.42 - i as f32 * 0.094;
             let taper = (-x - 0.3).max(0.);
             let y = 0.14 - 0.18 * taper - 0.2 * x.max(0.).powi(2);
-            b.cuboid(
+            split.at(x).cuboid(
                 at(x, y, 0.069 - 0.059 * taper),
                 Vec3::new(0.07, 0.054, 0.043),
                 Quat::from_rotation_z(0.18),
@@ -312,9 +425,15 @@ fn setup(
             cull_mode: None,
             ..default()
         });
+        let [front, rear] = body_parts(animal);
         spawn(
             Part::Body(animal),
-            meshes.add(countershaded(&body(animal), colour, belly(animal))),
+            meshes.add(countershaded(&front, colour, belly(animal))),
+            material.clone(),
+        );
+        spawn(
+            Part::Tail(animal),
+            meshes.add(countershaded(&rear, colour, belly(animal))),
             material,
         );
     }
@@ -336,12 +455,14 @@ struct School {
     encounters: Vec<Encounter>,
 }
 
+/// Where slot `index`'s `part` stands for an `animal` posed `p` at time `t` (s), if it shows.
 fn transform(
     part: Part,
     animal: Animal,
     p: Pose,
     origin: &RenderOrigin,
     camera: Vec3,
+    (index, t): (usize, f64),
 ) -> Option<Transform> {
     let at = |pos: DVec2, y| {
         dropped(
@@ -351,17 +472,24 @@ fn transform(
     };
     let yaw = Quat::from_rotation_y((-p.heading.y).atan2(p.heading.x) as f32);
     match part {
-        Part::Body(kind) if kind == animal => {
+        Part::Body(kind) | Part::Tail(kind) if kind == animal => {
             let (point, k) = wake_placement(at(p.position, p.height), camera, 0.2);
-            Some(
-                Transform::from_translation(point)
-                    .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
-                    .with_scale(Vec3::splat(if animal == Animal::Megalodon {
-                        4.2 * k
-                    } else {
-                        k
-                    })),
-            )
+            let body = Transform::from_translation(point)
+                .with_rotation(yaw * Quat::from_rotation_z(p.pitch as f32))
+                .with_scale(Vec3::splat(if animal == Animal::Megalodon {
+                    4.2 * k
+                } else {
+                    k
+                }));
+            if matches!(part, Part::Body(_)) {
+                return Some(body);
+            }
+            // The tail turns about its joint, in the body's own frame.
+            let joint = Vec3::X * tail(animal).0;
+            let swing = Transform::from_translation(joint)
+                * Transform::from_rotation(tail_turn(animal, index, t))
+                * Transform::from_translation(-joint);
+            Some(body * swing)
         }
         Part::Foam if p.foam > 0.01 => {
             let size = match animal {
@@ -450,8 +578,9 @@ fn animate(
         })
     });
     for (slot, mut pose, mut visibility) in &mut slots {
-        let target = poses[slot.index]
-            .and_then(|(animal, p)| transform(slot.part, animal, p, &origin, camera));
+        let target = poses[slot.index].and_then(|(animal, p)| {
+            transform(slot.part, animal, p, &origin, camera, (slot.index, elapsed))
+        });
         if let Some(t) = target {
             *pose = t;
             visibility.set_if_neq(Visibility::Inherited);
@@ -474,9 +603,66 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut q = world.query_filtered::<&Visibility, With<Slot>>();
-        assert_eq!(q.iter(world).count(), 11 * CAP);
+        assert_eq!(q.iter(world).count(), 20 * CAP);
         assert!(q.iter(world).all(|v| *v == Visibility::Hidden));
     }
+    /// Every animal's tail is its own piece behind the joint, overlapping the body so the
+    /// joint stays closed, and it beats: flukes up and down, a shark's or crocodile's tail side
+    /// to side, each school member out of step.
+    #[test]
+    fn tails_bend_at_their_joint() {
+        for animal in [
+            Animal::Alligator,
+            Animal::Crocodile,
+            Animal::Shark,
+            Animal::Megalodon,
+            Animal::Basilosaurus,
+            Animal::Whale,
+            Animal::Dolphin,
+            Animal::Boto,
+            Animal::SouthAsianDolphin,
+        ] {
+            let [front, rear] = body_parts(animal);
+            let (joint, swing, amplitude, period) = tail(animal);
+            let front_back = front
+                .positions()
+                .iter()
+                .map(|v| v.x)
+                .fold(f32::MAX, f32::min);
+            let rear_front = rear
+                .positions()
+                .iter()
+                .map(|v| v.x)
+                .fold(f32::MIN, f32::max);
+            assert!(front_back < joint && rear_front > joint, "{animal:?}");
+            assert!(
+                rear.positions().iter().all(|v| v.x < joint + 1.),
+                "{animal:?}"
+            );
+            let quarter = f64::from(period) / 4.;
+            let turn = tail_turn(animal, 0, quarter);
+            let axis = match swing {
+                Swing::Flukes => Vec3::Z,
+                Swing::Sweep => Vec3::Y,
+            };
+            let (a, angle) = turn.to_axis_angle();
+            assert!(
+                a.abs().abs_diff_eq(axis, 1e-4) || angle.abs() < 1e-6,
+                "{animal:?}"
+            );
+            assert!(angle.abs() <= amplitude + 1e-5);
+            let beat: Vec<f32> = (0..8)
+                .map(|k| {
+                    tail_turn(animal, 0, f64::from(period) * k as f64 / 8.)
+                        .to_axis_angle()
+                        .1
+                })
+                .collect();
+            assert!(beat.iter().any(|&a| a > 0.5 * amplitude), "{animal:?}");
+            assert_ne!(tail_turn(animal, 0, 0.3), tail_turn(animal, 1, 0.3));
+        }
+    }
+
     #[test]
     fn wildlife_crocodilian_waterline_and_bank_contact() {
         for animal in [Animal::Alligator, Animal::Crocodile] {
@@ -530,6 +716,7 @@ mod tests {
                     p,
                     &RenderOrigin::default(),
                     Vec3::Y * 5.,
+                    (0, 0.),
                 )
                 .unwrap();
                 let high = mesh
@@ -546,7 +733,8 @@ mod tests {
                             animal,
                             p,
                             &RenderOrigin::default(),
-                            Vec3::Y * 5.
+                            Vec3::Y * 5.,
+                            (0, 0.),
                         )
                         .is_none()
                     );
