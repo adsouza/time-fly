@@ -1,5 +1,7 @@
 //! Dated, region-scale volcanic landforms. Positions and dimensions are in the
 //! era frame, metres above modern sea level. Only the recent terrain is edited.
+mod features;
+mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
 use super::grid::RegionSpec;
 use crate::deep_time::YearsBp;
@@ -55,6 +57,8 @@ struct Site {
     events: Vec<Eruption>,
     #[serde(default)]
     activity: Vec<Activity>,
+    #[serde(default)]
+    features: Vec<features::Feature>,
     coast: Option<Coast>,
     sources: Vec<String>,
 }
@@ -65,6 +69,7 @@ enum Coast {
     Island,
     Pair,
     Isthmus,
+    Mapped,
 }
 
 #[derive(Deserialize)]
@@ -158,6 +163,9 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
                 "missing provenance or states for {}",
                 site.name
             );
+            for feature in &site.features {
+                feature.validate(&site);
+            }
             for interval in &site.activity {
                 assert!(
                     interval.from <= interval.to
@@ -484,6 +492,13 @@ fn profile(
     }
     let mut coast = v.site.coast.is_some();
     match v.site.coast {
+        Some(Coast::Mapped) => {
+            if let Some(bed) = features::shore(&v.site, dir, age, h) {
+                h = bed;
+            } else {
+                return None;
+            }
+        }
         Some(Coast::Pair) => {
             // The two remnants flank a vent joined by the 2015 cone.
             let radius = if age.0 <= 4. { 350. } else { 950. };
@@ -518,7 +533,12 @@ fn profile(
     } else {
         h + shift
     };
-    let height = target * (1. - blend) + original * blend;
+    let height = if v.site.coast == Some(Coast::Mapped) {
+        // These coastal reconstructions supply an absolute local reference bed.
+        relief::reconstruct(original, original, target, 1.)
+    } else {
+        target * (1. - blend) + original * blend
+    };
     let height = if coast || (s.lake_m.is_some() && d <= s.radius_m) {
         height
     } else {
@@ -714,8 +734,8 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 51);
-        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 5);
+        assert_eq!(VENTS.len(), 53);
+        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 7);
         for v in VENTS.iter() {
             let site = &v.site;
             assert!(site.sources.iter().all(|url| url.starts_with("https://")));
@@ -785,6 +805,19 @@ mod tests {
                 )
                 .is_none()
             );
+            if v.site.coast == Some(Coast::Mapped) {
+                assert!(
+                    profile(
+                        v,
+                        v.frame.local_to_dir(v.site.radius_m - 0.1, 0.),
+                        YearsBp(0.),
+                        |_| 0.,
+                        1500.
+                    )
+                    .is_none()
+                );
+                continue;
+            }
             let foot = profile(
                 v,
                 v.frame.local_to_dir(v.site.radius_m - 0.1, 0.),
@@ -1054,4 +1087,18 @@ fn volcano_activity_requires_a_full_decade_inside_the_region() {
     assert!(!has("nyiragongo", 0., ActivityKind::LavaLake));
     let remote = RegionSpec::new(geo_to_render(latlon_to_geo(0., 0.)), YearsBp(0.), 7);
     assert!(activity(remote).is_empty());
+}
+
+#[test]
+fn volcano_only_authorized_shores_change_and_restore() {
+    let v = VENTS.iter().find(|v| v.site.id == "eldfell").unwrap();
+    let probe = |x, z, years| profile(v, v.frame.local_to_dir(x, z), YearsBp(years), |_| 0., -60.);
+    assert!(probe(-1200., 0., 0.).is_none());
+    let harbour = |age| {
+        let h = probe(525., -850., age).unwrap();
+        (h.height, h.sea)
+    };
+    assert_eq!(harbour(97.), (-18., Some(true)));
+    assert_eq!(harbour(35.), (36., Some(false)));
+    assert_eq!(harbour(97.), (-18., Some(true)));
 }

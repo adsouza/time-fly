@@ -3453,3 +3453,36 @@ fn volcano_catalog_on_real_tiles() {
     }
     assert!(failures.is_empty(), "{failures:?}");
 }
+
+#[test]
+#[ignore = "reads the real bake and tiles"]
+fn volcano_island_reconstructions_on_real_tiles() {
+    use timefly_core::terrain::{LodSettings, blended_water, drawn_ground_m};
+    for (name, lat, lon, before, after, rim, peak) in [
+        ("Eldfell", 63.4346, -20.2507, 97., 35., 105., 200.),
+        ("Rangitoto", -36.789, 174.86, 1000., 500., 125., 260.),
+    ] {
+        for age in [before, after, 0.] {
+            let (g, _, _) = climate_region_grid(lat, lon, age, None);
+            let bed = |x| drawn_ground_m(&g, &LodSettings::region(), x, 0., 0);
+            let transect = [-rim, 0., rim].map(bed);
+            eprintln!("{name} at {age} BP: {transect:?}");
+            if age == before {
+                if name == "Rangitoto" {
+                    assert!(blended_water(&g, 0., 0.).thickness_m > 0.);
+                    assert!(transect.iter().all(|h| (-40.0..0.).contains(h)));
+                } else {
+                    assert!(transect.iter().all(|h| (0.0..60.).contains(h)));
+                }
+            } else {
+                for h in [transect[0], transect[2]] {
+                    assert!(
+                        (h - peak).abs() < if age == 0. { 3. } else { 25. },
+                        "{name} {age} {h}"
+                    );
+                }
+                assert!(transect[1] < transect[0]);
+            }
+        }
+    }
+}

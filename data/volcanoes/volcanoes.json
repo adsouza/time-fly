@@ -965,5 +965,103 @@
     "events": [
       {"id": "erebus-54bp", "changes_land": false, "years_ago": 54, "text": "a persistent lava lake has been documented since 1972"}
     ]
+  },
+  {
+    "id": "eldfell",
+    "name": "Eldfell",
+    "gvp": 372010,
+    "lat": 63.4346,
+    "lon": -20.2507,
+    "radius_m": 2500,
+    "base_m": 32,
+    "coast": "mapped",
+    "states": [
+      {
+        "through_years_ago": 53,
+        "form": "cinder",
+        "rim_m": 200,
+        "radius_m": 105,
+        "depth_m": 48,
+        "extent_m": 530
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": 32,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "sources": [
+      "https://pubs.usgs.gov/gip/heimaey/heimaey.pdf",
+      "https://www.heimdall.is/encyclopedia/eldfell",
+      "https://www.icdp-online.org/fileadmin/icdp/projects/doc/surtsey/Program_Abstracts_Surtsey_2014.pdf"
+    ],
+    "events": [
+      {
+        "id": "eldfell-1973",
+        "changes_land": true,
+        "years_ago": 53,
+        "text": "the 1973 lava field narrowed the harbour entrance"
+      }
+    ],
+    "features": [
+      {
+        "kind": "shore",
+        "from_years_ago": 26000,
+        "outline": "eldfell#cone"
+      },
+      {
+        "kind": "shore",
+        "from_years_ago": 53,
+        "outline": "eldfell#harbour",
+        "before_m": -18,
+        "after_m": 36
+      }
+    ]
+  },
+  {
+    "id": "rangitoto",
+    "name": "Rangitoto",
+    "lat": -36.789,
+    "lon": 174.86,
+    "radius_m": 4200,
+    "base_m": -14,
+    "coast": "mapped",
+    "states": [
+      {
+        "through_years_ago": 576,
+        "form": "cone",
+        "rim_m": 260,
+        "radius_m": 125,
+        "depth_m": 55,
+        "extent_m": 2900
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": -14,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "sources": [
+      "https://www.gns.cri.nz/assets/Our-Science/Subfiles/Natural-Hazards-and-Risks/Subfiles/Volcanoes/Volcano-Fact-Sheet-Rangitoto.pdf"
+    ],
+    "events": [
+      {
+        "id": "rangitoto-1450",
+        "changes_land": true,
+        "years_ago": 576,
+        "text": "lava built an island in the Hauraki Gulf"
+      }
+    ],
+    "features": [
+      {
+        "kind": "shore",
+        "from_years_ago": 26000,
+        "outline": "rangitoto#island"
+      }
+    ]
   }
 ]
