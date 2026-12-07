@@ -247,6 +247,90 @@ chosen city instead; either way they're in M6.
 **Left out, too short-lived to show** at the current stops: the Colossus of Rhodes (about 280–226 BCE).
 It is not on the list, because the owner ruled out new stops (2.4).
 
+### 2.3.1 Additional landmarks in priority order (owner, 2026-12-06)
+
+All three groups are in M6. Work down the list within each group. This order applies to
+the additions and leaves the earlier commitments in place. Apply the same sourcing and
+dated-stage rules to every entry. The notes below identify details to verify during research.
+
+#### P1 — First 15
+
+These combine recognizable silhouettes, distinctive terrain and visible changes between stops.
+
+1. Brooklyn Bridge, New York — stone towers and cable fans across the East River.
+2. Tower Bridge, London — paired towers and high walkways.
+3. Sydney Harbour Bridge — frame the harbour with the Opera House where both stand.
+4. Mont-Saint-Michel, France — model the abbey, fortified village, tidal flats and changing mainland access together.
+5. World Trade Center, New York — compare the earlier street grid in 1929, Twin Towers in 1991 and One World Trade Center with the two memorial pools at Present.
+6. Empire State Building, New York — check the 1929 site before placing the later skyscraper.
+7. St. Peter’s Basilica and Square, Vatican City — date the basilica and colonnades separately.
+8. Sagrada Família, Barcelona — distinguish the construction stages in 1929, 1991 and Present.
+9. Bagan, Myanmar — preserve the distribution of temples across the plain.
+10. Sigiriya, Sri Lanka — align the summit ruins, gardens and approach with the rock.
+11. Daisen Kofun, Japan — preserve the keyhole outline and surrounding moats.
+12. Palmanova, Italy — trace the nine-pointed fortifications and radial streets.
+13. Pyramids of Meroë, Sudan — retain the clusters and steep profiles.
+14. Potala Palace, Lhasa — fit the stepped complex to the ridge.
+15. Pont du Gard, France — show the stacked arches crossing the Gardon.
+
+#### P2 — Large footprints and changes across stops
+
+Prioritize features visible on approach and places where revisiting reveals a different layout.
+
+16. Palace and gardens of Versailles, France
+17. Round City of Baghdad, Iraq — check which walls and streets survive at each supported stop.
+18. Banaue rice terraces, Philippines — coordinate with the M5 farmland layer.
+19. Brasília, Brazil — Monumental Axis and surrounding planned street pattern.
+20. Fort Bourtange, Netherlands — distinguish the historic fort from its reconstruction.
+21. Arecibo Observatory, Puerto Rico — intact dish and platform in 1991, post-collapse site at Present.
+22. National Mall, Washington, D.C. — include the Capitol and Washington Monument.
+23. Great Mosque of Mecca and the Kaaba, Saudi Arabia
+24. Kremlin and St. Basil’s Cathedral, Moscow
+25. Temple of Heaven, Beijing
+26. Alhambra, Granada, Spain
+27. Great Pyramid of Cholula, Mexico — include the later hilltop church where dated.
+28. Rock-hewn churches of Lalibela, Ethiopia — cut the courtyards into the terrain.
+29. Atacama Giant, Chile
+30. The World Islands, Dubai — use the documented shoreline at Present.
+31. Kansai International Airport, Japan — reuse the Airports milestone’s island geometry and fill any missing reclamation stages.
+32. Mir mine, Russia
+33. Garzweiler mine, Germany — match the pit boundary and surrounding settlements to each stop.
+34. Forth Bridge, Scotland
+35. Millau Viaduct, France
+36. Arc de Triomphe and radial avenues, Paris
+37. Palace of Westminster and Elizabeth Tower (Big Ben), London
+38. Himeji Castle, Japan
+39. Shwedagon Pagoda, Yangon, Myanmar
+40. FAST radio telescope, China
+
+#### P3 — Remaining skyline, architectural and infrastructure details
+
+Finish with distinctive local silhouettes and smaller features that reward a close flyover.
+
+41. Dome of the Rock, Jerusalem
+42. Blue Mosque, Istanbul
+43. Notre-Dame de Paris
+44. Golden Temple, Amritsar, India
+45. Great Mosque of Djenné, Mali
+46. Prambanan, Indonesia
+47. Sacsayhuamán, Peru
+48. Aqueduct of Segovia, Spain
+49. Ponte Vecchio, Florence
+50. Neuschwanstein Castle, Germany
+51. Château de Chambord, France
+52. Gateway Arch, St. Louis
+53. Chrysler Building, New York — verify the construction stage in 1929.
+54. Petronas Towers, Kuala Lumpur
+55. Marina Bay Sands, Singapore
+56. Tokyo Tower and Tokyo Skytree, Japan — date each tower independently.
+57. Taipei 101, Taiwan
+58. Oriental Pearl Tower, Shanghai
+59. CN Tower, Toronto
+60. Space Needle, Seattle
+61. Burj Al Arab, Dubai
+62. London Eye, London
+63. Channel Tunnel terminals — include both Folkestone and Coquelles and their surface rail approaches.
+
 ### 2.4 Rulings
 
 - **Use the existing catalog** (updated 2026-12-06). The recent sequence is 1526, 1776,
