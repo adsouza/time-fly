@@ -5,6 +5,12 @@ Earth through deep time, from 540 million years ago to the present.
 
 DATA
 
+Floating ice in ancient climates uses PhanDA by Judd et al. (2024).
+A 485-million-year history of Earth's surface temperature.
+https://github.com/EJJudd/PhanDA (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Stage median global temperatures rounded and interpolated for the game.
+
 The globe is baked from the datasets below. The baked frames are derived works; the
 original files are not redistributed.
 

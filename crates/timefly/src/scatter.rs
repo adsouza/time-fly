@@ -119,6 +119,7 @@ impl ScatterInstance {
 /// The kinds of scatter.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Reflect)]
 pub enum ScatterKind {
+    Ice,
     Boulders,
     /// The white water around rocks at the surface (Task 11c, `crate::boulders`): flat rings at
     /// the water level with a wake downstream, alpha-masked.
@@ -435,7 +436,7 @@ pub type ScatterMaterial = ExtendedMaterial<StandardMaterial, ScatterExtension>;
 #[derive(ShaderType, Copy, Clone, Debug, PartialEq, Reflect)]
 pub struct ScatterLook {
     /// `xy`: the palette texel holding the kind's colour; `z`: the shading mode
-    /// (`SCATTER_MODE_*`); `w`: unused.
+    /// (`SCATTER_MODE_*`); `w`: 1 for floating ice.
     pub texel: UVec4,
     /// Solid: `x`: the hue jitter (± radians about the grey axis); `y`: the value jitter (±
     /// share); `z`: how much a wet surface darkens (share); `w`: the wet band above the
