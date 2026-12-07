@@ -790,6 +790,13 @@ fn overlapping_regions_agree(dx: f64, dz: f64, phase: f64) {
     assert!(shared > 10, "{shared}");
 }
 
+// A tiny change in sampled slope used to switch cell (6326, 4767) between
+// a ten-building hamlet and a 39-building village.
+#[test]
+fn overlapping_regions_keep_the_same_tier_at_the_hamlet_boundary() {
+    overlapping_regions_agree(-54_806.897_164_457_71, 63_639.619_885_919_536, 0.0);
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(6))]
 
