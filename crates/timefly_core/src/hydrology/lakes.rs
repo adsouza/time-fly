@@ -2185,6 +2185,7 @@ mod tests {
                 placed.iter().map(|&(b, _)| r.basins[b as usize].exit).collect();
             let mut own = 0.0;
             let mut out = 0.0;
+            let exit_in_lake = |l: &Lake| acc.lake_nodes.iter().any(|n| n.node == l.exit);
             for i in 0..g.len() {
                 let iu = i as usize;
                 if r.ocean[iu] {
@@ -2193,8 +2194,13 @@ mod tests {
                 own += 1.0 + f64::from(i % 3);
                 let sink = r.basin_of[iu] != NO_BASIN && r.receiver[iu] == RECEIVER_NONE;
                 // At the present day a lake's nodes gather at its exit, which passes only its
-                // outflow (added below).
-                let in_lake = present && acc.lake_nodes.iter().any(|n| n.node == i);
+                // outflow (added below). In other eras, so does an exit inside its own lake: it
+                // keeps the lake's inflow and passes the outflow on.
+                let in_lake = if present {
+                    acc.lake_nodes.iter().any(|n| n.node == i)
+                } else {
+                    acc.lakes.iter().any(|l| l.exit == i && exit_in_lake(l))
+                };
                 match receiver_of(&g, &r, i) {
                     _ if in_lake => {}
                     Some(j) if r.ocean[j as usize] => out += f64::from(acc.q[iu]),
@@ -2215,15 +2221,13 @@ mod tests {
                     prop_assert!(acc.q[j as usize] >= acc.q[iu], "{} -> {}", i, j);
                 }
             }
-            if present {
-                for l in &acc.lakes {
-                    let sink = r.basin_of[l.exit as usize] != NO_BASIN
-                        && r.receiver[l.exit as usize] == RECEIVER_NONE;
-                    match receiver_of(&g, &r, l.exit) {
-                        Some(j) if r.ocean[j as usize] => out += l.outflow_m3s,
-                        None if !sink => out += l.outflow_m3s,
-                        _ => {}
-                    }
+            for l in acc.lakes.iter().filter(|l| present || exit_in_lake(l)) {
+                let sink = r.basin_of[l.exit as usize] != NO_BASIN
+                    && r.receiver[l.exit as usize] == RECEIVER_NONE;
+                match receiver_of(&g, &r, l.exit) {
+                    Some(j) if r.ocean[j as usize] => out += l.outflow_m3s,
+                    None if !sink => out += l.outflow_m3s,
+                    _ => {}
                 }
             }
             let balance = out + acc.evaporated_m3s;
@@ -2236,7 +2240,11 @@ mod tests {
                 // present day the walk's lakes, the table's, come first, and one that bed
                 // fragments joined has its exit at their outlet (Task 11f).
                 let table = table_exits.contains(&lake.exit) || (present && k < placed.len());
-                if !table {
+                // So does a perched lake, at its mapped surface (module docs, Perched lakes).
+                let perched = !present
+                    && lake.kind == LakeKind::Data
+                    && mapped.iter().any(|&(_, s)| s == lake.level_m);
+                if !table && !perched {
                     prop_assert!(lake.level_m <= lake.spill_m);
                 }
             }
