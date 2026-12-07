@@ -86,8 +86,8 @@ fn every_plant_mesh() -> Vec<(PlantKind, PlantLod, Vec<PlantVariantMeshes>)> {
     }
     assert_eq!(
         out.len(),
-        18 * 2 + 6,
-        "trees and shrubs at two LODs, ground at one"
+        12 * 3 + 6 * 2 + 6,
+        "trees at three LODs, shrubs at two, ground at one"
     );
     out
 }
@@ -97,7 +97,9 @@ fn every_kind_has_three_variants_within_budget() {
     // The brief's budgets: trees 600 / 24, shrubs 300 / 12, ground 60 (one LOD), and boulders
     // none (they keep the scatter material and their own meshes).
     assert_eq!(triangle_budget(SizeClass::Tree, PlantLod::Full), Some(600));
+    assert_eq!(triangle_budget(SizeClass::Tree, PlantLod::Mid), Some(290));
     assert_eq!(triangle_budget(SizeClass::Tree, PlantLod::Low), Some(24));
+    assert_eq!(triangle_budget(SizeClass::Shrub, PlantLod::Mid), None);
     assert_eq!(triangle_budget(SizeClass::Shrub, PlantLod::Full), Some(300));
     assert_eq!(triangle_budget(SizeClass::Shrub, PlantLod::Low), Some(12));
     assert_eq!(triangle_budget(SizeClass::Ground, PlantLod::Full), Some(60));
@@ -107,12 +109,13 @@ fn every_kind_has_three_variants_within_budget() {
     for kind in PlantKind::ALL {
         let lods = plant_lods(kind);
         let want: &[PlantLod] = match kind.class() {
-            SizeClass::Tree | SizeClass::Shrub => &[PlantLod::Full, PlantLod::Low],
+            SizeClass::Tree => &[PlantLod::Full, PlantLod::Mid, PlantLod::Low],
+            SizeClass::Shrub => &[PlantLod::Full, PlantLod::Low],
             SizeClass::Ground => &[PlantLod::Full],
             SizeClass::Boulder => &[],
         };
         assert_eq!(lods, want, "{kind:?}");
-        for lod in [PlantLod::Full, PlantLod::Low] {
+        for lod in [PlantLod::Full, PlantLod::Mid, PlantLod::Low] {
             let variants = plant_meshes(kind, lod);
             if !lods.contains(&lod) {
                 assert!(variants.is_empty(), "{kind:?} has no {lod:?} LOD");

@@ -207,8 +207,8 @@ fn broadleaf_canopy(v: usize, lod: PlantLod, vines: bool) -> PlantVariantMeshes 
     let l = broadleaf_layout(v);
     let (crown, extent) = envelope(&l.lobes);
     match lod {
-        PlantLod::Full => {
-            let mut b = PlantBuilder::new(Normals::AsGiven);
+        PlantLod::Full | PlantLod::Mid => {
+            let mut b = PlantBuilder::detailed(lod);
             let mut rng = Rng::new(PlantKind::BroadleafTree, v + 16);
             let spine = trunk_spine(l.trunk_top, l.bow, l.bow_dir, 4);
             let radii = trunk_radii(l.base_r, l.base_r * 0.55, 0.35, 4);
@@ -229,7 +229,8 @@ fn broadleaf_canopy(v: usize, lod: PlantLod, vines: bool) -> PlantVariantMeshes 
                     (0.1, 0.45),
                 );
             }
-            if vines {
+            // Lianas are too fine to see past the full mesh's range.
+            if vines && lod == PlantLod::Full {
                 regional::vines(&mut b, &l, v);
             }
             b.finish()
@@ -331,8 +332,8 @@ pub(super) fn conifer(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     // Foliage sways a little more than the trunk beside it, but never at the ground.
     let foliage_sway = |p: Vec3| (0.08 + 0.42 * p.y.clamp(0.0, 1.0)) * (p.y / 0.05).clamp(0.0, 1.0);
     match lod {
-        PlantLod::Full => {
-            let mut b = PlantBuilder::new(Normals::AsGiven);
+        PlantLod::Full | PlantLod::Mid => {
+            let mut b = PlantBuilder::detailed(lod);
             let mut rng = Rng::new(PlantKind::ConiferTree, v + 16);
             let spine = trunk_spine(l.trunk_top, 0.0, Vec3::X, 4);
             let radii = trunk_radii(l.base_r, 0.006, 0.3, 4);
@@ -459,11 +460,12 @@ impl Crowned {
     /// The full mesh: the trunk (ringed or shaggy by `shape`) and every frond.
     fn full(
         &self,
+        lod: PlantLod,
         bark_top: f32,
         sway: (f32, f32),
         shape: impl Fn(usize, usize) -> f32,
     ) -> PlantVariantMeshes {
-        let mut b = PlantBuilder::new(Normals::AsGiven);
+        let mut b = PlantBuilder::detailed(lod);
         b.tube(
             PlantPart::Bark,
             &Tube::along(
@@ -585,11 +587,9 @@ pub(super) fn palm(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = palm_layout(v);
     match lod {
         // A ringed trunk: every other ring a little proud.
-        PlantLod::Full => l.full(
-            0.5,
-            (0.4, 0.75),
-            |ring, _| if ring % 2 == 1 { 1.08 } else { 1.0 },
-        ),
+        PlantLod::Full | PlantLod::Mid => l.full(lod, 0.5, (0.4, 0.75), |ring, _| {
+            if ring % 2 == 1 { 1.08 } else { 1.0 }
+        }),
         PlantLod::Low => l.low(8, 0.5, (0.4, 0.75)),
     }
 }
@@ -631,10 +631,12 @@ pub(super) fn tree_fern(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = tree_fern_layout(v);
     match lod {
         // A shaggy trunk of old frond bases.
-        PlantLod::Full => {
+        PlantLod::Full | PlantLod::Mid => {
             let mut rng = Rng::new(PlantKind::TreeFern, v + 16);
             let shag: Vec<f32> = (0..64).map(|_| rng.range(0.9, 1.15)).collect();
-            l.full(0.35, (0.35, 0.8), |ring, side| shag[(ring * 7 + side) % 64])
+            l.full(lod, 0.35, (0.35, 0.8), |ring, side| {
+                shag[(ring * 7 + side) % 64]
+            })
         }
         PlantLod::Low => l.low(8, 0.35, (0.35, 0.8)),
     }
@@ -653,8 +655,15 @@ struct Branched {
 }
 
 impl Branched {
-    fn full(&self, kind: PlantKind, v: usize, cards: usize, size: f32) -> PlantVariantMeshes {
-        let mut b = PlantBuilder::new(Normals::AsGiven);
+    fn full(
+        &self,
+        lod: PlantLod,
+        kind: PlantKind,
+        v: usize,
+        cards: usize,
+        size: f32,
+    ) -> PlantVariantMeshes {
+        let mut b = PlantBuilder::detailed(lod);
         let mut rng = Rng::new(kind, v + 16);
         let spine = trunk_spine(self.trunk_top, 0.02, heading(1.0 + v as f32), 5);
         let radii = trunk_radii(self.base_r, self.base_r * 0.45, self.flare, 5);
@@ -738,7 +747,7 @@ fn ginkgo_layout(v: usize) -> Branched {
 pub(super) fn ginkgo(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = ginkgo_layout(v);
     match lod {
-        PlantLod::Full => l.full(PlantKind::Ginkgo, v, 9, 0.75),
+        PlantLod::Full | PlantLod::Mid => l.full(lod, PlantKind::Ginkgo, v, 9, 0.75),
         PlantLod::Low => l.low(true),
     }
 }
@@ -784,9 +793,9 @@ fn clubmoss_layout(v: usize) -> Branched {
 pub(super) fn giant_clubmoss(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = clubmoss_layout(v);
     match lod {
-        PlantLod::Full => {
+        PlantLod::Full | PlantLod::Mid => {
             let cards = if v == 0 { 16 } else { 6 };
-            l.full(PlantKind::GiantClubmoss, v, cards, 0.85)
+            l.full(lod, PlantKind::GiantClubmoss, v, cards, 0.85)
         }
         PlantLod::Low => l.low(v != 0),
     }
@@ -853,8 +862,8 @@ pub(super) fn giant_horsetail(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = horsetail_layout(v);
     let leaf_sway = |y: f32| 0.1 + 0.45 * y;
     match lod {
-        PlantLod::Full => {
-            let mut b = PlantBuilder::new(Normals::AsGiven);
+        PlantLod::Full | PlantLod::Mid => {
+            let mut b = PlantBuilder::detailed(lod);
             let mut rng = Rng::new(PlantKind::GiantHorsetail, v + 16);
             for (spine, r) in &l.stems {
                 let n = spine.len();
@@ -868,8 +877,15 @@ pub(super) fn giant_horsetail(v: usize, lod: PlantLod) -> PlantVariantMeshes {
                     |ring, _| if ring % 2 == 0 { 1.12 } else { 1.0 },
                 );
             }
+            // The middle mesh: half the leaves in a whorl, wider.
+            let (share, wide) = if lod == PlantLod::Mid {
+                (2, 1.7)
+            } else {
+                (1, 1.0)
+            };
             for &(node, length, count) in &l.whorls {
                 let turn = rng.range(0.0, TAU);
+                let count = count.div_ceil(share);
                 for k in 0..count {
                     let dir = heading(turn + TAU * k as f32 / count as f32);
                     let spine = arc(
@@ -883,7 +899,7 @@ pub(super) fn giant_horsetail(v: usize, lod: PlantLod) -> PlantVariantMeshes {
                     let sway = (leaf_sway(node.y), leaf_sway(node.y) + 0.15);
                     b.ribbon(
                         PlantPart::Leaf,
-                        &frond(spine, |_, t| 0.026 * (1.0 - 0.7 * t), sway, 0.0),
+                        &frond(spine, |_, t| wide * 0.026 * (1.0 - 0.7 * t), sway, 0.0),
                     );
                 }
             }
@@ -977,8 +993,8 @@ pub(super) fn prototaxites(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = prototaxites_layout(v);
     let sway = |p: Vec3| 0.2 * p.y.clamp(0.0, 1.0).powf(1.5);
     match lod {
-        PlantLod::Full => {
-            let mut b = PlantBuilder::new(Normals::AsGiven);
+        PlantLod::Full | PlantLod::Mid => {
+            let mut b = PlantBuilder::detailed(lod);
             let mut rng = Rng::new(PlantKind::Prototaxites, v + 16);
             let lumps: Vec<f32> = (0..128).map(|_| rng.range(0.94, 1.06)).collect();
             b.tube(

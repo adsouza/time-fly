@@ -1,5 +1,5 @@
 //! Plant meshes generated in code (M4 design §5.3): every kind but boulders, in
-//! [`PLANT_VARIANTS`] variants, at one or two LODs ([`plant_lods`]), each variant split by
+//! [`PLANT_VARIANTS`] variants, at one to three LODs ([`plant_lods`]), each variant split by
 //! material ([`PlantVariantMeshes`]).
 //!
 //! - **Layout.** Every mesh has the plants' vertex layout (`POSITION`, `NORMAL`, `UV_0`,
@@ -16,11 +16,17 @@
 //!   moss, forked stalks for the early plants, a wrinkled film for microbial mats and a pale
 //!   column for *Prototaxites*. Normals are soft: crowns shade as their ellipsoid, skirts and
 //!   domes as lathes. Each variant's layout comes from a seed (`build::Rng`) shared by both LODs.
+//! - **Middle LOD** (trees only, drawn between the full and low ranges; see
+//!   [`super::tier::mid_mesh_range_m`]): the full builder with thinning (`build::Thin`): a
+//!   quarter of the leaf cards, each wider so the crown keeps its cover and outline, three-sided
+//!   bark (five for barrel trunks), thinned tubes widened to the same mean width, fronds with
+//!   every other station, and no vines. Same seed and layout, so a tree keeps its shape as it
+//!   swaps.
 //! - **Low LOD** (`low`): crossed two-sided cards (painted clumps for leafy crowns, outlines for
 //!   conifers and horsetails), fronds as bent diamonds, three-sided trunks and spires, every
 //!   normal facing out of the plant's axis and up, so the cards shade like the volume they stand
 //!   for. As wide as the full mesh, with the same foliage; shrubs drop their stems.
-//! - **Budgets** ([`triangle_budget`]): trees 600 full and 24 low, shrubs 300 and 12, ground
+//! - **Budgets** ([`triangle_budget`]): trees 600 full, 290 middle and 24 low, shrubs 300 and 12, ground
 //!   kinds 60 (one LOD).
 //! - **Boulders** keep the scatter material and their centred origin: their meshes are
 //!   [`crate::boulders::boulder_meshes`] (Low) and [`crate::boulders::boulder_meshes_fine`]
@@ -40,11 +46,15 @@ use timefly_core::vegetation::kinds::{PlantKind, SizeClass};
 /// the variant core's placement knows as `plant_variant(seed)` (a barrel cactus's height).
 pub const PLANT_VARIANTS: usize = timefly_core::vegetation::kinds::PLANT_VARIANTS;
 
-/// A plant's level of detail: the full mesh near the fly, the low one (cards) further out.
+/// A plant's level of detail: the full mesh near the fly, the low one (cards) further out,
+/// and for trees the middle one between them: the full tree thinned (a third of its leaf
+/// cards, larger; square bark), so its outline holds where the cards would change it.
+/// (`Mid` is last so `Full` and `Low` keep their indices, which the boulders' meshes use.)
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub enum PlantLod {
     Full,
     Low,
+    Mid,
 }
 
 /// One variant of a kind at one LOD, split by material: `opaque` for
@@ -57,11 +67,12 @@ pub struct PlantVariantMeshes {
     pub foliage: Option<Mesh>,
 }
 
-/// The LODs a kind has: trees and shrubs two, ground kinds one (they are drawn only near the
+/// The LODs a kind has: trees three, shrubs two, ground kinds one (they are drawn only near the
 /// fly), boulders none here (see the module docs).
 pub fn plant_lods(kind: PlantKind) -> &'static [PlantLod] {
     match kind.class() {
-        SizeClass::Tree | SizeClass::Shrub => &[PlantLod::Full, PlantLod::Low],
+        SizeClass::Tree => &[PlantLod::Full, PlantLod::Mid, PlantLod::Low],
+        SizeClass::Shrub => &[PlantLod::Full, PlantLod::Low],
         SizeClass::Ground => &[PlantLod::Full],
         SizeClass::Boulder => &[],
     }
@@ -71,6 +82,7 @@ pub fn plant_lods(kind: PlantKind) -> &'static [PlantLod] {
 pub fn triangle_budget(class: SizeClass, lod: PlantLod) -> Option<usize> {
     match (class, lod) {
         (SizeClass::Tree, PlantLod::Full) => Some(600),
+        (SizeClass::Tree, PlantLod::Mid) => Some(290),
         (SizeClass::Tree, PlantLod::Low) => Some(24),
         (SizeClass::Shrub, PlantLod::Full) => Some(300),
         (SizeClass::Shrub, PlantLod::Low) => Some(12),

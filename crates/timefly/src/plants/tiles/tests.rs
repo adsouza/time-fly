@@ -590,9 +590,10 @@ fn needed_tiles_are_nearest_first_and_favour_the_heading() {
 fn plant_ranges_share_their_crossfade_bands() {
     for tier in [PlantTier::Native, PlantTier::Web] {
         for class in STREAMED_CLASSES {
-            let lods: Vec<PlantLod> = match full_mesh_range_m(class) {
-                Some(_) => vec![PlantLod::Full, PlantLod::Low],
-                None => vec![PlantLod::Full],
+            let lods: Vec<PlantLod> = match (full_mesh_range_m(class), class) {
+                (Some(_), SizeClass::Tree) => vec![PlantLod::Full, PlantLod::Mid, PlantLod::Low],
+                (Some(_), _) => vec![PlantLod::Full, PlantLod::Low],
+                (None, _) => vec![PlantLod::Full],
             };
             let ranges: Vec<_> = lods
                 .iter()

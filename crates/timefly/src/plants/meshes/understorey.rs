@@ -183,7 +183,9 @@ pub(super) fn cycad(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = cycad_layout(v);
     match lod {
         // The pineapple trunk: a diamond pattern of leaf bases.
-        PlantLod::Full => l.full(|ring, side| if (ring + side) % 2 == 0 { 1.1 } else { 0.95 }),
+        PlantLod::Full | PlantLod::Mid => {
+            l.full(|ring, side| if (ring + side) % 2 == 0 { 1.1 } else { 0.95 })
+        }
         PlantLod::Low => l.low(4),
     }
 }
@@ -220,7 +222,7 @@ fn seed_fern_layout(v: usize) -> Fronded {
 pub(super) fn seed_fern(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = seed_fern_layout(v);
     match lod {
-        PlantLod::Full => l.full(|_, _| 1.0),
+        PlantLod::Full | PlantLod::Mid => l.full(|_, _| 1.0),
         PlantLod::Low => l.low(4),
     }
 }
@@ -249,7 +251,7 @@ fn fern_layout(v: usize) -> Fronded {
 pub(super) fn fern(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let l = fern_layout(v);
     match lod {
-        PlantLod::Full => l.full(|_, _| 1.0),
+        PlantLod::Full | PlantLod::Mid => l.full(|_, _| 1.0),
         PlantLod::Low => l.low(6),
     }
 }
@@ -298,7 +300,7 @@ pub(super) fn shrub(v: usize, lod: PlantLod) -> PlantVariantMeshes {
         .fold(Vec3::MIN, Vec3::max);
     let (crown, extent) = ((lo + hi) / 2.0, (hi - lo) / 2.0);
     match lod {
-        PlantLod::Full => {
+        PlantLod::Full | PlantLod::Mid => {
             let mut b = PlantBuilder::new(Normals::AsGiven);
             let mut rng = Rng::new(PlantKind::Shrub, v + 16);
             for &(c, r) in &l.lobes {
@@ -444,7 +446,7 @@ pub(super) fn cactus(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let stems = cactus_layout(v);
     let sway = rising(0.25);
     match lod {
-        PlantLod::Full => {
+        PlantLod::Full | PlantLod::Mid => {
             let mut b = PlantBuilder::new(Normals::AsGiven);
             for s in &stems {
                 s.build(&mut b, sway);
@@ -544,7 +546,7 @@ pub(super) fn succulent(v: usize, lod: PlantLod) -> PlantVariantMeshes {
     let sway = rising(0.25);
     let mut rng = Rng::new(PlantKind::Succulent, v + 16);
     match (v, lod) {
-        (0, PlantLod::Full) => {
+        (0, PlantLod::Full | PlantLod::Mid) => {
             let mut b = PlantBuilder::new(Normals::AsGiven);
             for f in aloe(&mut rng) {
                 let spine = f.spine(3);
@@ -564,7 +566,7 @@ pub(super) fn succulent(v: usize, lod: PlantLod) -> PlantVariantMeshes {
             }
             b.finish()
         }
-        (_, PlantLod::Full) => {
+        (_, PlantLod::Full | PlantLod::Mid) => {
             let mut b = PlantBuilder::new(Normals::AsGiven);
             for s in succulent_layout(v) {
                 s.build(&mut b, sway);
