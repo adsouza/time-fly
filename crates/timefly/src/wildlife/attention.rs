@@ -185,7 +185,7 @@ impl Attention {
                 t.translation += t.rotation * Vec3::Y * (height * shrink);
                 return;
             }
-            Motion::Jaw(p, angle) => (p, -angle * state.gape()),
+            Motion::Jaw(p, angle) | Motion::Munch(p, angle) => (p, -angle * state.gape()),
             Motion::Ear(p) => (p, -0.43 * state.weight),
             Motion::Swing(p) if self.style == Style::Elephant => (p, 0.38 * state.weight),
             Motion::Drink(p, _) if self.style == Style::Elephant => (p, 0.48 * state.weight),

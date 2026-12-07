@@ -69,6 +69,10 @@ enum Motion {
     Tusks(Vec3),
     Nod(Vec3, f32),
     Breathe,
+    /// An ape's feeding arm, lifting leaves to the mouth once a round (`modern::feed_pose`).
+    Feed(modern::Arm),
+    /// A jaw that chews what the arm brought, and gapes like `Jaw` when the animal is alert.
+    Munch(Vec3, f32),
 }
 
 #[derive(Component)]
@@ -488,10 +492,20 @@ fn named_models() -> Vec<(String, Model)> {
 }
 
 /// Every land model by name with its parts' meshes and coat materials, at rest (the
-/// `animal_sheet` example).
+/// `animal_sheet` example). An ape also shows as `<name>_feeding`: the hand at its mouth and
+/// the jaw open on the leaves.
 pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
-    named_models()
-        .into_iter()
+    let mut all = named_models();
+    let feeding: Vec<_> = all
+        .iter()
+        .filter(|(_, m)| {
+            m.iter()
+                .any(|(_, motion)| matches!(motion, Motion::Feed(_)))
+        })
+        .map(|(name, model)| (format!("{name}_feeding"), feeding_pose(model)))
+        .collect();
+    all.extend(feeding);
+    all.into_iter()
         .map(|(name, model)| {
             let height = if name.starts_with("x_") {
                 0.
@@ -505,6 +519,30 @@ pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
                 })
                 .collect();
             (name, parts)
+        })
+        .collect()
+}
+
+/// An ape's model posed at the top of its feeding round (for the sheet).
+fn feeding_pose(model: &Model) -> Model {
+    model
+        .iter()
+        .map(|(Painted(mesh, colour, coat), motion)| {
+            let pose = match *motion {
+                Motion::Feed(arm) => {
+                    let (turn, shift) = modern::feed_pose(arm, 1.);
+                    Transform::from_translation(shift).with_rotation(turn)
+                }
+                Motion::Munch(hinge, _) => {
+                    let turn = Quat::from_rotation_z(-0.12);
+                    Transform::from_translation(hinge - turn * hinge).with_rotation(turn)
+                }
+                _ => Transform::IDENTITY,
+            };
+            (
+                Painted(mesh.clone().transformed_by(pose), *colour, *coat),
+                *motion,
+            )
         })
         .collect()
 }
@@ -1246,6 +1284,21 @@ fn animate(
                     ),
                     _ => Quat::from_rotation_x(0.16 * (clock * 1.18 + pose.phase).sin()),
                 };
+                t.translation += t.rotation * (hinge - turn * hinge);
+                t.rotation *= turn;
+            }
+            Motion::Feed(arm) => {
+                let reach = modern::feed_reach(modern::feed_cycle(clock, pose.phase));
+                let (turn, shift) = modern::feed_pose(arm, reach * (1. - alert));
+                t.translation += t.rotation * shift * pose.scale;
+                t.rotation *= turn;
+            }
+            Motion::Munch(pivot, _) => {
+                let chew = modern::feed_chew(modern::feed_cycle(clock, pose.phase));
+                let hinge = pivot * pose.scale;
+                let turn = Quat::from_rotation_z(
+                    -0.08 * chew * (1. - alert) * (1. + (clock * 6. + pose.phase).sin()),
+                );
                 t.translation += t.rotation * (hinge - turn * hinge);
                 t.rotation *= turn;
             }
