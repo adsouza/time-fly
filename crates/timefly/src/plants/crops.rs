@@ -52,25 +52,53 @@ fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
     ));
 }
 
-// Stylised regional mixes on land already cultivated in this snapshot.
-// Keep maize in the Americas before exchange and favour rice in monsoon Asia.
+// Where native maize farming had reached by `age`, in the Americas: Mexico and
+// Central America from about 9 ka, the Andes and lowland South America from
+// 7 ka, the US Southwest from 4.1 ka and eastern North America from 2.1 ka.
+fn native_maize(age: f64, lat: f64, lon: f64) -> bool {
+    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
+    age <= 9000. && inside(7., 26., -118., -77.)
+        || age <= 7000. && (-40.0..7.).contains(&lat)
+        || age <= 4100. && inside(26., 40., -118., -100.)
+        || age <= 2100. && inside(26., 50., -100., -60.)
+}
+
+// Where paddy rice had reached by `age`: the Yangtze and South China from
+// 9 ka, the Ganges plain and Southeast Asia from 4.5 ka, southern India from
+// 3.5 ka and Korea and Japan from 3 ka. The Indus, the Yellow River and the
+// Deccan's dry farms grew wheat, barley and millet.
+fn paddy(age: f64, lat: f64, lon: f64) -> bool {
+    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
+    age <= 9000. && inside(18., 33., 97., 123.)
+        || age <= 4500. && (inside(20., 30., 78., 92.5) || inside(-10., 22., 92.5, 126.))
+        || age <= 3500. && inside(8., 20., 76., 87.)
+        || age <= 3000. && inside(31., 42., 124., 142.)
+}
+
+// Stylised regional mixes on land already cultivated in this snapshot. Wheat
+// stands in for the other small grains (barley, millet, sorghum).
 fn choose(age: f64, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
     let year = f64::from(PRESENT_YEAR_CE) - age;
     let america = (-169.0..=-34.).contains(&lon);
-    let asia = (-12.0..=42.).contains(&lat) && (70.0..=145.).contains(&lon);
     if age > 11000. || lat.abs() > 65. {
         return None;
     }
-    if america && year < 1500. {
-        return (age <= 9000. && (-40.0..=50.).contains(&lat)).then_some(Corn);
+    if america {
+        // European wheat joins maize only once colonial farming spread.
+        let colonial = year >= 1550.;
+        if colonial && lat.abs() >= 18. && roll >= 0.65 {
+            return Some(Wheat);
+        }
+        return (native_maize(age, lat, lon) || colonial && (-40.0..=50.).contains(&lat))
+            .then_some(Corn);
     }
     if lat < -12. && lon > 110. && year < 1788. {
         return None;
     }
-    if asia && age <= 9000. && (roll < 0.72 || lat.abs() < 24.) {
+    if paddy(age, lat, lon) && (roll < 0.72 || lat.abs() < 24.) {
         return Some(Rice);
     }
-    if year >= 1550. && lat.abs() < 52. && roll < if america { 0.65 } else { 0.3 } {
+    if year >= 1550. && lat.abs() < 52. && roll < 0.3 {
         return Some(Corn);
     }
     (lat.abs() >= 18. || (20.0..=55.).contains(&lon)).then_some(Wheat)
@@ -269,6 +297,39 @@ mod tests {
         assert_eq!(choose(1000., 48., 3., 0.1), Some(Wheat));
         assert_eq!(choose(0., 24., 101., 0.3), Some(Rice));
         assert_eq!(choose(15000., 35., -90., 0.1), None);
+    }
+
+    #[test]
+    fn maize_and_rice_follow_their_spread() {
+        let all = |age, lat, lon| [0.1, 0.5, 0.9].map(|r| choose(age, lat, lon, r));
+        // The 1526 stop, before colonial wheat: Tenochtitlan, Cahokia, Cusco.
+        for (lat, lon) in [(19.4, -99.1), (38.6, -90.1), (-13.5, -72.)] {
+            assert_eq!(all(500., lat, lon), [Some(Corn); 3], "({lat}, {lon})");
+        }
+        // Mexico at 9 ka, but not yet the Ohio valley or the Andes.
+        assert_eq!(choose(9000., 19.4, -99.1, 0.5), Some(Corn));
+        assert_eq!(choose(5000., 40., -83., 0.5), None);
+        assert_eq!(choose(8000., -13.5, -72., 0.5), None);
+        assert_eq!(choose(1000., 40., -83., 0.5), Some(Corn));
+        // Colonial wheat after 1550 in temperate America.
+        assert_eq!(choose(97., 40., -95., 0.9), Some(Wheat));
+        // Harappan, Yellow River and Jomon fields are not paddies.
+        for (age, lat, lon) in [
+            (4500., 23.9, 70.2),
+            (4500., 30.6, 72.9),
+            (6000., 34.8, 111.2),
+            (5000., 35.7, 139.7),
+        ] {
+            assert!(!all(age, lat, lon).contains(&Some(Rice)), "({lat}, {lon})");
+        }
+        // The Yangtze at 8 ka, the Ganges at 3 ka and Japan at 1 ka are.
+        for (age, lat, lon) in [
+            (8000., 30.5, 114.3),
+            (3000., 25.6, 85.1),
+            (1000., 35., 135.8),
+        ] {
+            assert_eq!(choose(age, lat, lon, 0.1), Some(Rice), "({lat}, {lon})");
+        }
     }
 
     #[test]

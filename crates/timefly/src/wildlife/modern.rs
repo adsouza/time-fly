@@ -118,9 +118,12 @@ pub(super) fn choose(
                 Elephant,
                 savanna || b == TropicalRainforest && within(-5., 5., 10., 28.),
             );
+            // Barbary lions held the Maghreb into the 1920s.
             allow(
                 Lion,
-                savanna || age >= 2000. && open && within(6., 16., -16., 37.),
+                savanna
+                    || age >= 2000. && open && within(6., 16., -16., 37.)
+                    || age >= 100. && (open || b == Mediterranean) && within(29., 37., -10., 11.),
             );
             allow(Leopard, (forest || open) && within(-33., 14., -16., 42.));
             allow(
@@ -137,13 +140,30 @@ pub(super) fn choose(
                     && age <= 10000.,
             );
             allow(Peacock, india && (forest || open));
+            // South China tigers were common until the 1950s and Javan and
+            // Balinese tigers lasted into the mid-century. Caspian tigers
+            // kept to reedbeds and riverine forest on the steppe until about 1970.
             allow(
                 Tiger,
                 (forest || b == MonsoonSavanna)
                     && (india
                         || within(4., 19., 98., 102.)
+                        || within(-6., 6., 95., 106.)
                         || within(42., 50., 130., 139.)
-                        || age >= 500. && within(21., 39., 105., 120.)),
+                        || age >= 50. && within(21., 39., 105., 120.)
+                        || age >= 60. && within(-9., -6., 105., 115.7))
+                    || age >= 60.
+                        && matches!(b, Steppe | TemperateBroadleaf)
+                        && within(35., 45., 45., 75.),
+            );
+            // Asiatic lions: Gir today, northern and central India until the
+            // 1870s, and Mesopotamia and Persia into the 1920s and 1940s.
+            allow(
+                Lion,
+                (open || forest || b == Mediterranean)
+                    && (within(20.4, 21.8, 69.8, 71.5)
+                        || age >= 150. && within(20., 30., 68., 82.)
+                        || age >= 85. && within(25., 37., 38., 60.)),
             );
             allow(Leopard, (forest || open) && india);
             allow(
@@ -1213,6 +1233,39 @@ mod tests {
     use super::*;
     use BiomeClass::*;
     use Continent::*;
+    fn seen(age: f64, c: Continent, lat: f64, lon: f64, b: BiomeClass) -> Vec<Animal> {
+        let mut all: Vec<_> = (0..300)
+            .filter_map(|s| choose(age, c, lat, lon, b, 200., s))
+            .collect();
+        all.dedup();
+        all.sort_by_key(|a| *a as usize);
+        all.dedup();
+        all
+    }
+    #[test]
+    fn big_cats_keep_their_historical_ranges() {
+        let has = |v: Vec<Animal>, a| v.contains(&a);
+        // South China tigers at 1929 but not today; Sumatra's tigers today.
+        assert!(has(
+            seen(97., Eurasia, 26., 113., TemperateBroadleaf),
+            Tiger
+        ));
+        assert!(!has(
+            seen(0., Eurasia, 26., 113., TemperateBroadleaf),
+            Tiger
+        ));
+        assert!(has(seen(0., Eurasia, -1., 102., TropicalRainforest), Tiger));
+        // Caspian tigers before 1970 only.
+        assert!(has(seen(97., Eurasia, 40., 62., Steppe), Tiger));
+        assert!(!has(seen(0., Eurasia, 40., 62., Steppe), Tiger));
+        // Asiatic lions in Gir today, in Mesopotamia only before the 1940s.
+        assert!(has(seen(0., Eurasia, 21.1, 70.8, MonsoonSavanna), Lion));
+        assert!(has(seen(500., Eurasia, 33., 44., Steppe), Lion));
+        assert!(!has(seen(0., Eurasia, 33., 44., Steppe), Lion));
+        // Barbary lions before the 1920s.
+        assert!(has(seen(500., Africa, 34., 3., Mediterranean), Lion));
+        assert!(!has(seen(0., Africa, 34., 3., Mediterranean), Lion));
+    }
     #[test]
     fn giraffe_muzzle_meets_rotated_canopy() {
         use timefly_core::{

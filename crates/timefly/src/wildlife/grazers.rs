@@ -4,12 +4,15 @@ use super::*;
 pub(super) const HORNED: usize = 3;
 pub(super) const PLATED: usize = 4;
 
-pub(super) fn encounter(seed: u32, years: f64) -> Option<usize> {
+/// `north_america` is crust of the Americas north of 20° in the era frame.
+/// Big horned ceratopsids lived only there (Laramidia) at the end of the
+/// Cretaceous. Sauropods of this size came after the earliest Jurassic.
+pub(super) fn encounter(seed: u32, years: f64, north_america: bool) -> Option<usize> {
     match seed % 10 {
-        0 | 1 => Some(0),
+        0 | 1 if years < 195e6 => Some(0),
         2 => Some(1),
         3 => Some(2),
-        4 | 5 if (66e6..=68e6).contains(&years) => Some(HORNED),
+        4 | 5 if (66e6..=68e6).contains(&years) && north_america => Some(HORNED),
         4 | 5 if (145e6..=155e6).contains(&years) => Some(PLATED),
         _ => None,
     }

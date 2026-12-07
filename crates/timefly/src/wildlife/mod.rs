@@ -752,15 +752,16 @@ fn populate(
         else {
             continue;
         };
+        use timefly_core::geo::{geo_to_latlon, render_to_geo};
+        use timefly_core::vegetation::continent::{Continent, at_plant};
+        let (lat, lon) = geo_to_latlon(render_to_geo(
+            view.grid
+                .spec
+                .frame()
+                .local_to_dir(first.local_m.x, first.local_m.z),
+        ));
+        let continent = at_plant(&view.grid, first);
         let kind = if recent {
-            use timefly_core::geo::{geo_to_latlon, render_to_geo};
-            let (lat, lon) = geo_to_latlon(render_to_geo(
-                view.grid
-                    .spec
-                    .frame()
-                    .local_to_dir(first.local_m.x, first.local_m.z),
-            ));
-            let continent = timefly_core::vegetation::continent::at_plant(&view.grid, first);
             let fossil = cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
                 .map(|s| cenozoic::BASE + s as usize);
             let living = modern::choose(
@@ -781,7 +782,13 @@ fn populate(
             }
             fossil.or(living)
         } else {
-            early::encounter(first.seed, age)
+            // The era frame's latitude splits the Americas' crust at the
+            // Cretaceous stops; the Western Interior Seaway is not modelled.
+            early::encounter(
+                first.seed,
+                age,
+                continent == Continent::Americas && lat >= 20.,
+            )
         };
         let Some(kind) = kind else {
             continue;
@@ -1132,9 +1139,13 @@ mod tests {
             (150., Some(PLATED)),
             (200., None),
         ] {
-            assert_eq!(grazers::encounter(4, age * 1e6), kind);
-            assert_eq!(grazers::encounter(0, age * 1e6), Some(0));
+            assert_eq!(grazers::encounter(4, age * 1e6, true), kind);
+            let browser = (age < 195.).then_some(0);
+            assert_eq!(grazers::encounter(0, age * 1e6, true), browser);
         }
+        // Horned grazers stay in North America; plated ones roam wider.
+        assert_eq!(grazers::encounter(4, 66e6, false), None);
+        assert_eq!(grazers::encounter(4, 150e6, false), Some(PLATED));
         for model in [grazers::horned(), grazers::plated()] {
             for (Painted(mesh, _), _) in model {
                 assert!(mesh.count_vertices() > 0);

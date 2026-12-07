@@ -9,7 +9,7 @@ pub(super) const ARTHRO: usize = 8;
 pub(super) const MEGANEURA: usize = 9;
 pub(super) const SAIL: usize = 10;
 
-pub(super) fn encounter(seed: u32, years: f64) -> Option<usize> {
+pub(super) fn encounter(seed: u32, years: f64, north_america: bool) -> Option<usize> {
     let roll = seed % 10;
     match years {
         250e6 => match roll {
@@ -24,7 +24,7 @@ pub(super) fn encounter(seed: u32, years: f64) -> Option<usize> {
             4..=5 => Some(SAIL),
             _ => None,
         },
-        _ => grazers::encounter(seed, years),
+        _ => grazers::encounter(seed, years, north_america),
     }
 }
 
@@ -313,7 +313,7 @@ mod tests {
             (250e6, vec![LYSTRO, PROTERO, PROCOLOPHONID]),
             (300e6, vec![ARTHRO, MEGANEURA, SAIL]),
         ] {
-            let mut kinds: Vec<_> = (0..10).filter_map(|s| encounter(s, age)).collect();
+            let mut kinds: Vec<_> = (0..10).filter_map(|s| encounter(s, age, false)).collect();
             kinds.dedup();
             assert_eq!(kinds, expected);
         }

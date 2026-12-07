@@ -22,6 +22,8 @@ use bevy::{
 use timefly_core::vegetation::{kinds::plant_variant, place::Plant};
 
 const CAP: usize = 16;
+/// Songbirds were rare outside Australia until the Oligocene radiation.
+const SONGBIRDS_FROM: f64 = 35e6;
 const RANGE: f64 = 42.;
 const HEAD: Vec3 = Vec3::new(0.063, 0.213, 0.);
 const NEST: Vec3 = Vec3::new(-0.37, 0.049, 0.);
@@ -74,7 +76,7 @@ fn cache(
     known: Query<(), With<Perches>>,
 ) {
     let Some(view) = view else { return };
-    if view.grid.spec.snapshot.0 > 50e6 {
+    if view.grid.spec.snapshot.0 > SONGBIRDS_FROM {
         return;
     }
     for t in tiles
@@ -234,7 +236,7 @@ fn draw(
         .unwrap_or_default();
     let mut near = Vec::new();
     if let Some(view) = view
-        && view.grid.spec.snapshot.0 <= 50e6
+        && view.grid.spec.snapshot.0 <= SONGBIRDS_FROM
     {
         for tile in tiles.placed().filter(|t| t.nearby_tree(&view, RANGE)) {
             let Ok(perches) = cached.get(tile.entity) else {
