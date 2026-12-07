@@ -800,9 +800,164 @@ fn beast(s: Species) -> Model {
     parts
 }
 
+/// A skeleton's trunk lying on its back: the spine from the tail tip to the neck, rib pairs
+/// arching up from it between `back` and `front`, deepest just ahead of the middle, and (for a
+/// mammal) two limb bones beside it, `limbs` times the base size.
+struct Cage {
+    tail: f32,
+    back: f32,
+    front: f32,
+    neck: f32,
+    pairs: usize,
+    depth: f32,
+    rib: f32,
+    spine: f32,
+    limbs: f32,
+}
+
+impl Cage {
+    /// Where rib `i` of the pair on `side` is after `j` of its five segments.
+    fn rib_point(&self, i: usize, j: usize, side: f32) -> Vec3 {
+        let u = i as f32 / (self.pairs - 1) as f32;
+        let x = self.back + (self.front - self.back) * u;
+        let r = self.depth * (1. - 0.36 * (2. * u - 1.2).powi(2));
+        let (s, c) = (j as f32 * 0.51).sin_cos();
+        Vec3::new(
+            x - 0.14 * self.depth * s,
+            0.1 + r * (1. - c) * 0.6,
+            side * r * s,
+        )
+    }
+
+    fn build(&self, b: &mut Builder) {
+        let y = 0.04 + self.spine;
+        b.prism(
+            Vec3::new(self.tail, y * 0.8, 0.),
+            Vec3::new(self.neck, y, 0.),
+            self.spine,
+        );
+        for i in 0..self.pairs {
+            for side in [-1., 1.] {
+                for j in 1..=5 {
+                    b.prism(
+                        self.rib_point(i, j - 1, side),
+                        self.rib_point(i, j, side),
+                        self.rib,
+                    );
+                }
+            }
+        }
+        if self.limbs <= 0. {
+            return;
+        }
+        for (a, c) in [
+            ([-1.3, 0.07, 0.6], [-0.4, 0.07, 1.1]),
+            ([0.4, 0.07, -0.9], [1.6, 0.07, -0.56]),
+        ] {
+            let (a, c) = (Vec3::from(a) * self.limbs, Vec3::from(c) * self.limbs);
+            let (a, c) = (a.with_y(0.07 * self.limbs), c.with_y(0.07 * self.limbs));
+            b.prism(a, c, 0.065 * self.limbs);
+            for p in [a, c] {
+                b.prism(
+                    p - Vec3::Z * 0.11 * self.limbs,
+                    p + Vec3::Z * 0.11 * self.limbs,
+                    0.11 * self.limbs,
+                );
+            }
+        }
+    }
+}
+
+/// Each skeleton's trunk: a mammoth's deep barrel, a cow's, a cat's long slim chest of many
+/// ribs, and a bird's short cage of six thin pairs (no tail, no limb bones: [`bird_bones`]).
+fn cage(s: Species) -> Cage {
+    let (back, front, pairs, depth, rib, spine, limbs) = match s {
+        MammothBones => (-1.35, 0.5, 10, 1.0, 0.062, 0.13, 1.15),
+        HornedBones => (-0.95, 0.55, 9, 0.62, 0.04, 0.085, 1.0),
+        CatBones => (-0.9, 0.5, 11, 0.44, 0.027, 0.06, 0.85),
+        _ => (-0.42, 0.3, 6, 0.38, 0.024, 0.05, 0.),
+    };
+    Cage {
+        tail: if s == BirdBones { -0.95 } else { -1.85 },
+        back,
+        front,
+        neck: if s == BirdBones { 0.36 } else { front + 0.4 },
+        pairs,
+        depth,
+        rib,
+        spine,
+        limbs,
+    }
+}
+
+/// What makes a big bird's bones a bird's (Gastornis, the terror birds): a hook (uncinate
+/// process) from each rib back over the next, the keeled breastbone the ribs meet, the
+/// wishbone and coracoids at the shoulder, the fused hip plate (synsacrum) behind, a long
+/// neck of vertebrae up to the skull at `skull`, and the long legs folded beside it.
+fn bird_bones(b: &mut Builder, c: &Cage, skull: Vec3) {
+    for i in 0..c.pairs - 1 {
+        for side in [-1., 1.] {
+            let p = c.rib_point(i, 2, side);
+            let q = c.rib_point(i + 1, 2, side);
+            b.prism(p, p.lerp(q, 0.8) + Vec3::Y * 0.02, c.rib * 0.8);
+        }
+    }
+    let top = c.rib_point(c.pairs / 2, 5, 1.).y;
+    let mid = (c.back + c.front) / 2. + 0.06;
+    oval(
+        b,
+        Vec3::new(mid, top + 0.03, 0.),
+        Vec3::new(0.42, 0.03, 0.24),
+    );
+    oval(
+        b,
+        Vec3::new(mid + 0.04, top + 0.15, 0.),
+        Vec3::new(0.36, 0.14, 0.022),
+    );
+    for side in [-1., 1.] {
+        let shoulder = Vec3::new(c.front + 0.02, 0.16, side * 0.2);
+        b.prism(shoulder, Vec3::new(c.front + 0.1, 0.5, side * 0.03), 0.026);
+        b.prism(shoulder, Vec3::new(mid + 0.38, top, side * 0.1), 0.03);
+    }
+    oval(b, Vec3::new(-0.72, 0.12, 0.), Vec3::new(0.34, 0.06, 0.2));
+    // Neck: a vertebra at each of eight steps along a curve to the skull.
+    let neck = [
+        Vec3::new(c.neck, 0.12, 0.),
+        Vec3::new(0.62, 0.22, 0.),
+        Vec3::new(0.86, 0.38, 0.),
+        skull - Vec3::new(0.3, 0.02, 0.),
+    ];
+    curve(b, &neck, 0.035, 0.032);
+    for k in 0..8 {
+        let t = (k as f32 + 0.5) / 8. * 3.;
+        let (i, f) = ((t as usize).min(2), t.fract());
+        let p = neck[i].lerp(neck[i + 1], f);
+        let d = (neck[i + 1] - neck[i]).normalize() * 0.035;
+        b.prism(p - d, p + d, 0.06);
+    }
+    // Legs folded forward beside the body: thigh, shank (tibiotarsus), foot bone and toes.
+    for side in [-1., 1.] {
+        let at = |x, z: f32| Vec3::new(x, 0.06, side * z);
+        let (hip, knee, ankle, foot) = (
+            at(-0.7, 0.24),
+            at(-0.3, 0.62),
+            at(0.55, 0.78),
+            at(1.05, 0.6),
+        );
+        b.prism(hip, knee, 0.06);
+        b.prism(knee, ankle, 0.045);
+        b.prism(ankle, foot, 0.035);
+        for toe in [-0.25f32, 0., 0.25] {
+            let dir = Vec3::new(toe.cos(), 0., side * toe.sin());
+            taper(b, foot, foot + dir * 0.26, 0.026, 0.01);
+        }
+    }
+}
+
 fn remains(s: Species) -> Model {
     let mut b = Builder::default();
-    rib_cage(&mut b);
+    let trunk = cage(s);
+    trunk.build(&mut b);
     let root = Vec3::new(1.29, if s == MammothBones { 0.83 } else { 0.36 }, 0.);
     let size = if s == MammothBones { 0.69 } else { 0.332 };
     oval(&mut b, root, Vec3::splat(size));
@@ -827,7 +982,10 @@ fn remains(s: Species) -> Model {
     match s {
         MammothBones => tusks(&mut b, Woolly, root + Vec3::X * 0.32),
         HornedBones => horns(&mut b, Aurochs, root + Vec3::Y * 0.18),
-        BirdBones => taper(&mut b, root, root + Vec3::new(0.91, -0.25, 0.), 0.24, 0.022),
+        BirdBones => {
+            taper(&mut b, root, root + Vec3::new(0.91, -0.25, 0.), 0.24, 0.022);
+            bird_bones(&mut b, &trunk, root);
+        }
         _ => {}
     }
     vec![(painted(b, IVORY), Motion::Still)]
