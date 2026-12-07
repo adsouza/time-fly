@@ -29,7 +29,7 @@
     "radius_m": 7500,
     "base_m": 1050,
     "states": [
-      {"through_years_ago": 46, "form": "breach_north", "rim_m": 2549, "radius_m": 970, "depth_m": 635},
+      {"through_years_ago": 46, "form": "collapse", "collapse": {"bearing_deg": 0, "half_width_m": 970, "runout_m": 7500, "floor_m": 1914, "grade": 0.11}, "rim_m": 2549, "radius_m": 970, "depth_m": 635},
       {"through_years_ago": 12000, "form": "cone", "rim_m": 2950, "radius_m": 0, "depth_m": 0}
     ],
     "sources": [
@@ -1797,6 +1797,213 @@
         "kind": "deposit",
         "thickness_m": 75,
         "class": "ash"
+      }
+    ]
+  },
+  {
+    "id": "bandai",
+    "name": "Bandai",
+    "gvp": 283160,
+    "lat": 37.601,
+    "lon": 140.072,
+    "radius_m": 16100,
+    "base_m": 785,
+    "states": [
+      {
+        "through_years_ago": 138,
+        "form": "collapse",
+        "rim_m": 1816,
+        "radius_m": 510,
+        "depth_m": 210,
+        "extent_m": 4700,
+        "collapse": {
+          "bearing_deg": 0,
+          "half_width_m": 1100,
+          "runout_m": 4000,
+          "floor_m": 1120,
+          "grade": 0.11
+        }
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1816,
+        "radius_m": 95,
+        "depth_m": 14,
+        "extent_m": 4700
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          -1800,
+          -8700
+        ],
+        "radius_m": 3400,
+        "extent_m": 3800,
+        "rim_m": 840,
+        "depth_m": 50,
+        "from_years_ago": 138,
+        "lake_m": 822,
+        "aspect": 2.3
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          1900,
+          -7900
+        ],
+        "radius_m": 1850,
+        "extent_m": 2060,
+        "rim_m": 815,
+        "depth_m": 46,
+        "from_years_ago": 138,
+        "lake_m": 797,
+        "aspect": 2.4,
+        "bearing_deg": 48
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          5300,
+          -5700
+        ],
+        "radius_m": 2400,
+        "extent_m": 2830,
+        "rim_m": 760,
+        "depth_m": 53,
+        "from_years_ago": 138,
+        "lake_m": 736,
+        "aspect": 2.3,
+        "bearing_deg": 95
+      }
+    ],
+    "reference_bed_m": 1606,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=283160",
+      "https://www.data.jma.go.jp/vois/data/filing/souran_eng/volcanoes/036_bandaisan.pdf"
+    ],
+    "events": [
+      {
+        "id": "bandai-1888",
+        "changes_land": true,
+        "years_ago": 138,
+        "text": "the 1888 collapse dammed three lakes north of the mountain"
+      }
+    ],
+    "features": [
+      {
+        "outline": "bandai#avalanche",
+        "from_years_ago": 138,
+        "kind": "deposit",
+        "thickness_m": 28,
+        "class": "avalanche"
+      }
+    ]
+  },
+  {
+    "id": "deception-island",
+    "name": "Deception Island",
+    "gvp": 390030,
+    "lat": -63.001,
+    "lon": -60.652,
+    "radius_m": 8600,
+    "base_m": -130,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 455,
+        "radius_m": 4900,
+        "depth_m": 615,
+        "extent_m": 7150
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": -160,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=390030"
+    ],
+    "events": [
+      {
+        "id": "deception-1967",
+        "changes_land": true,
+        "years_ago": 59,
+        "text": "the 1967–70 eruptions changed Telefon Bay"
+      }
+    ],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "deception-island#caldera",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      },
+      {
+        "outline": "deception-island#bellows",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": -32,
+        "before_m": -32
+      },
+      {
+        "outline": "deception-island#telefon",
+        "from_years_ago": 59,
+        "kind": "shore",
+        "after_m": 32,
+        "before_m": -48
+      }
+    ]
+  },
+  {
+    "id": "yasur",
+    "name": "Yasur",
+    "gvp": 257100,
+    "lat": -19.532,
+    "lon": 169.447,
+    "radius_m": 2300,
+    "base_m": 65,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cinder",
+        "rim_m": 361,
+        "radius_m": 200,
+        "depth_m": 92
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 269,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=257100",
+      "https://content.vmgd.gov.vu/wp-content/uploads/2024/09/Volcano-Fact-Sheet-English.pdf"
+    ],
+    "events": [],
+    "activity": [
+      {
+        "kind": "plume",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=257100",
+        "from": 1774,
+        "to": 2026
+      }
+    ],
+    "vent_chains": [
+      {
+        "start_m": [
+          -88,
+          -25
+        ],
+        "end_m": [
+          90,
+          40
+        ],
+        "count": 3,
+        "radius_m": 22,
+        "height_m": 14,
+        "depth_m": 13,
+        "extent_m": 44,
+        "from_years_ago": 26000
       }
     ]
   }

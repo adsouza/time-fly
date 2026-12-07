@@ -15,7 +15,9 @@ use std::sync::LazyLock;
 enum Form {
     Cone,
     Cinder,
+    #[cfg(test)]
     BreachNorth,
+    Collapse,
     Caldera,
     Plain,
     Shield,
@@ -27,7 +29,29 @@ enum Form {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct Collapse {
+    bearing_deg: f64,
+    half_width_m: f64,
+    runout_m: f64,
+    floor_m: f64,
+    grade: f64,
+}
+impl Collapse {
+    fn cut(&self, x: f64, z: f64, h: f64) -> f64 {
+        let (sin, cos) = self.bearing_deg.to_radians().sin_cos();
+        let along = x * sin - z * cos;
+        let across = (x * cos + z * sin).abs();
+        let cut = ramp(0., 600., along)
+            * (1. - ramp(self.half_width_m * (360. / 970.), self.half_width_m, across));
+        let run = 1. - ramp(self.runout_m, self.runout_m + 400., along);
+        h - cut * (h - (self.floor_m - self.grade * along.max(0.))).max(0.) * run
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct State {
+    collapse: Option<Collapse>,
     through_years_ago: f64,
     form: Form,
     rim_m: f64,
@@ -491,6 +515,11 @@ fn profile(
         let groove = (17. * angle + 0.65 * (7. * angle).sin()).sin();
         h -= 55. * groove.powi(4) * 4. * flank * (1. - flank);
     }
+    if let Some(scar) = &s.collapse {
+        h = scar.cut(x, z, h);
+    }
+    // Retain the legacy calculation solely for the immutable 51-site fixture.
+    #[cfg(test)]
     if s.form == Form::BreachNorth {
         let cut = ramp(0., 600., -z) * (1. - ramp(360., 970., x.abs()));
         h -= cut * (h - (s.rim_m - s.depth_m - 0.11 * (-z).max(0.))).max(0.);
@@ -575,7 +604,7 @@ fn profile(
             let years = s.through_years_ago - age.0;
             match s.form {
                 Form::Cinder => Some((Deposit::Ash, years)),
-                Form::BreachNorth if z < 0. => Some((Deposit::Avalanche, years)),
+                Form::Collapse if z < 0. => Some((Deposit::Avalanche, years)),
                 _ => None,
             }
         } else {
@@ -803,8 +832,8 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 62);
-        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 7);
+        assert_eq!(VENTS.len(), 65);
+        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 8);
         for v in VENTS.iter() {
             let site = &v.site;
             if let Some(target) = site.reference_bed_m {
@@ -825,6 +854,7 @@ mod tests {
                     .all(|e| e[0].years_ago > e[1].years_ago)
             );
             for s in &site.states {
+                assert_eq!(s.form == Form::Collapse, s.collapse.is_some());
                 assert_eq!(s.island_m.is_some(), s.island_radius_m.is_some());
                 assert!(s.extent_m.unwrap_or(site.radius_m) > s.radius_m);
                 assert!(s.aspect.unwrap_or(1.) >= 1.);
@@ -1271,4 +1301,46 @@ fn volcano_novarupta_and_katmai_change_at_separate_places() {
     ] {
         assert_eq!(sample(10500., -1000., age).lake, level);
     }
+}
+
+#[test]
+fn volcano_bandai_loses_its_north_flank_and_gains_lakes() {
+    let v = VENTS.iter().find(|v| v.site.id == "bandai").unwrap();
+    let p =
+        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1400.).unwrap();
+    assert!(p(0., -1080., 97.).height + 200. < p(0., -1080., 250.).height);
+    for (x, z) in [(-1800., -8700.), (1900., -7900.), (5300., -5700.)] {
+        assert!(p(x, z, 250.).lake.is_none());
+        assert!(p(x, z, 97.).lake.is_some());
+    }
+}
+
+#[test]
+fn volcano_deception_is_open_to_the_sea_through_its_entrance() {
+    let v = VENTS
+        .iter()
+        .find(|v| v.site.id == "deception-island")
+        .unwrap();
+    let p =
+        |x, z, age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., -160.).unwrap();
+    for k in 0..=60 {
+        let d = 100. * f64::from(k);
+        assert_eq!(p(0.6 * d, 0.8 * d, 0.).sea, Some(true));
+    }
+    assert_eq!(p(-3200., -2400., 97.).sea, Some(true));
+    assert_eq!(p(-3200., -2400., 35.).sea, Some(false));
+}
+
+#[test]
+fn volcano_a_collapse_facing_east_differs_from_west() {
+    let scar = |bearing_deg| Collapse {
+        bearing_deg,
+        half_width_m: 1000.,
+        runout_m: 2600.,
+        floor_m: 1400.,
+        grade: 0.1,
+    };
+    assert_eq!(scar(90.).cut(900., 0., 2100.), 1310.);
+    assert_eq!(scar(270.).cut(900., 0., 2100.), 2100.);
+    assert_eq!(scar(90.).cut(3200., 0., 2100.), 2100.);
 }

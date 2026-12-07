@@ -1,0 +1,3 @@
+{"type":"FeatureCollection","features":[
+{"type": "Feature", "id": "avalanche", "properties": {"kind": "schematic", "licence": "AGPL-3.0-only", "source": "https://volcano.si.edu/volcano.cfm?vn=283160", "from_years_ago": 138}, "geometry": {"type": "Polygon", "coordinates": [[[140.0672326, 37.6162885], [140.0436223, 37.6342749], [140.0322713, 37.6563082], [140.0873239, 37.6536103], [140.115134, 37.639401], [140.077562, 37.6153891], [140.0672326, 37.6162885]]]}}
+]}

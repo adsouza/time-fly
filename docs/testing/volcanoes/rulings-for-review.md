@@ -69,3 +69,14 @@ per radius for larger basins. Sub-cell channels still need a field check.
   drainage, bounded by the 1917 and 1951 surveys. For 1991 interpolate to
   approximately 1,255 m. Present uses the 2010 proxy of about 1,280 m.
   Compare the dome and the caldera 10 km east separately.
+
+## Collapse and coastal checks
+
+- The original St. Helens expression runs only in the frozen fixture. The
+  oriented collapse matches its entire probe grid exactly on the Mac.
+- Bandai's width comes from JMA. The three dammed lakes are schematic
+  basins with estimated beds and stages. Check the dam and outlet positions.
+- Deception's entry and Telefon Bay have schematic depths and margins.
+  The 1967 and 1970 changes share the 1991 stop.
+- Yasur uses the VMGD summit dimensions and historical activity interval.
+  The three vent sizes and spacing are schematic.
