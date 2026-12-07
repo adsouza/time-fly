@@ -138,7 +138,7 @@ mod tests {
 
     use bevy::asset::AssetPlugin;
     use bevy::text::{FontCx, TextPlugin};
-    use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years};
+    use timefly_core::deep_time::{YearsBp, slider_to_years};
     use timefly_core::flight::position::write_heading_label;
     use ttf_parser::Face;
 
@@ -156,7 +156,7 @@ mod tests {
         fps_label, noise_label, polygons_label, render_scale_label, window_size_label,
     };
     use crate::ui::position::{Place, ShotWorld, THEN_LABEL, write_readout};
-    use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION};
+    use crate::ui::slider::{OLDEST_CAPTION, PRESENT_CAPTION, slider_labels};
     use crate::ui::status::{
         BUILDING_PLATES_TEXT, LOADING_TEXT, loading_progress_text, status_message,
     };
@@ -178,6 +178,9 @@ mod tests {
                 1.0,
                 1.4,
                 1.5,
+                35.0,
+                97.0,
+                250.0,
                 999.0,
                 9_999.4,
                 9_999.5,
@@ -235,7 +238,9 @@ mod tests {
 
         // slider.rs: the era title over the whole slider, and the end captions.
         for age in ages() {
-            add(Narrative, "slider era title", format_years_bp(age));
+            let (title, year) = slider_labels(age);
+            add(Narrative, "slider era title", title);
+            add(Ui, "slider calendar year", year);
         }
         add(Ui, "slider caption", OLDEST_CAPTION.to_string());
         add(Ui, "slider caption", PRESENT_CAPTION.to_string());

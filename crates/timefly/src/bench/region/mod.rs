@@ -156,7 +156,7 @@ pub fn pan_globe(from: (f64, f64), to: (f64, f64), altitude_km: f64, t_s: f64) -
 ///   the Harappan settlements, Mohenjo-daro's 7,200 buildings at the centre. Flight-gated.
 /// - **Harappa on the Ravi, Mature Harappan** (2260 BCE): the second city and its river,
 ///   reported only (the plan gates the Mohenjo-daro region alone).
-/// - **New Orleans harbour, 1926** (M5 Task 21, ruling R47): the harbour pose, the Mississippi's
+/// - **New Orleans harbour, 1929** (M5 Task 21, ruling R47): the harbour pose, the Mississippi's
 ///   steamboats on 364 km of drawn river and 88 boats moored at 34 tiles' villages and towns.
 ///   Reported only.
 /// - **Strait of Dover** (today, M5 Task 21): the open-sea route, the container ships, the
@@ -273,11 +273,11 @@ pub const BENCH_REGIONS: [BenchRegion; 13] = [
         flight_gated: false,
     },
     BenchRegion {
-        name: "New Orleans harbour, 1926",
+        name: "New Orleans harbour, 1929",
         arg: RegionArg {
             lat_deg: 29.95,
             lon_deg: -90.07,
-            years: 100.0,
+            years: 97.0,
         },
         pan_from_previous: false,
         flight_gated: false,
@@ -315,7 +315,7 @@ pub const BENCH_REGIONS: [BenchRegion; 13] = [
 ///   5,080 buildings within 2 km (the Ganges plain, Dhaka, the Nile delta, Kanto, Java, the
 ///   Netherlands, Sichuan, Henan and Kerala compared). The region is centred 3.95 km south of
 ///   it, as Mohenjo-daro's is.
-/// - **New Orleans harbour, 1926** and **Strait of Dover** (M5 Task 21, ruling R47): the harbour
+/// - **New Orleans harbour, 1929** and **Strait of Dover** (M5 Task 21, ruling R47): the harbour
 ///   pose and the open-sea route at creature scale, reported only. New Orleans is centred
 ///   3.95 km south of the riverfront at 29.95° N, so the skim and the weave cross the
 ///   Mississippi and its moorings.
@@ -416,11 +416,11 @@ pub const LOW_FLIGHT_REGIONS: [BenchRegion; 13] = [
         flight_gated: true,
     },
     BenchRegion {
-        name: "New Orleans harbour, 1926",
+        name: "New Orleans harbour, 1929",
         arg: RegionArg {
             lat_deg: 29.91442,
             lon_deg: -90.07,
-            years: 100.0,
+            years: 97.0,
         },
         pan_from_previous: false,
         flight_gated: false,
@@ -2563,7 +2563,7 @@ mod tests {
                 "Panama",
                 "Indus at Mohenjo-daro, Mature Harappan",
                 "Harappa on the Ravi, Mature Harappan",
-                "New Orleans harbour, 1926",
+                "New Orleans harbour, 1929",
                 "Strait of Dover",
             ]
         );
@@ -2594,7 +2594,7 @@ mod tests {
                 arg(27.33, 68.14, 4_285.0),
                 arg(30.63, 72.86, 4_285.0),
                 // M5 Task 21: the harbour pose and the open-sea route.
-                arg(29.95, -90.07, 100.0),
+                arg(29.95, -90.07, 97.0),
                 arg(51.0, 1.4, 0.0),
             ]
         );
@@ -2691,7 +2691,7 @@ mod tests {
                 ("Indus at Mohenjo-daro, Mature Harappan", true),
                 ("Harappa on the Ravi, Mature Harappan", false),
                 // M5 Task 21 (R47): the harbour and open-sea poses are reported only.
-                ("New Orleans harbour, 1926", false),
+                ("New Orleans harbour, 1929", false),
                 ("Strait of Dover", false),
             ]
         );
@@ -2767,7 +2767,7 @@ mod tests {
         );
         assert_eq!(
             skipped,
-            "stops skipped: 5: Panama, Indus at Mohenjo-daro, Mature Harappan, Harappa on the Ravi, Mature Harappan, New Orleans harbour, 1926, Strait of Dover; and the 10 memory cycles"
+            "stops skipped: 5: Panama, Indus at Mohenjo-daro, Mature Harappan, Harappa on the Ravi, Mature Harappan, New Orleans harbour, 1929, Strait of Dover; and the 10 memory cycles"
         );
         // The last stop: nothing skipped.
         let last = EarlyStop {
@@ -2944,8 +2944,8 @@ mod tests {
                 ),
                 // M5 Task 21 (R47): the harbour pose and the open-sea route, reported only.
                 (
-                    "New Orleans harbour, 1926",
-                    arg(29.91442, -90.07, 100.0),
+                    "New Orleans harbour, 1929",
+                    arg(29.91442, -90.07, 97.0),
                     false,
                     false
                 ),

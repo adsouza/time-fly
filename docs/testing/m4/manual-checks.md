@@ -21,9 +21,10 @@ TIMEFLY_LOG_DIR=/tmp/timefly-m4-checks target/release/timefly --region=LAT,LON,A
 throttle keys: `Shift` + `↑` / `↓` steps the cruise, `Option` (Mac) or `Ctrl` (Windows and Linux)
 + `↑` / `↓` steps the climb, `Space` stops both, `←` / `→` turn (`Shift` strafes); the checklist
 below has the full set. Press `F12` for a bug shot (a PNG and a JSON sidecar in
-`~/Pictures/Time Fly/`; `--from-shot <sidecar.json>` restarts at that pose). The renders below are
-in `renders/`, all at 1280 × 720 unless noted; the tour commands that made them are in the task
-reports. Tick a box when it passes; if one fails, note what you saw and attach a bug shot.
+`~/Pictures/Time Fly/`; `--from-shot <sidecar.json>` restarts at that pose). The filenames below refer to
+the [archived M4 renders](https://github.com/adsouza/time-fly/tree/9321263beb9ca77dafd0c1b428daf1d3bd772b22/docs/testing/m4/renders). Most are 1280 × 720.
+The task reports include the tour commands. Tick a box when it passes. If a check fails,
+note what you saw and attach a bug shot.
 
 ## Places to fly to
 

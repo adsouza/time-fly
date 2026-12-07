@@ -1,5 +1,7 @@
 # Milestone 4 performance notes
 
+Find the comparison images named below in the [M4 render archive](https://github.com/adsouza/time-fly/tree/9321263beb9ca77dafd0c1b428daf1d3bd772b22/docs/testing/m4/renders).
+
 Measurements for M4 (close-up ground and vegetation), task by task. Reported, not gated, unless a
 section says otherwise.
 
@@ -662,9 +664,9 @@ brackets):
   - boxy low-LOD card crowns from about 60 m out;
   - a bare horizon where the as-built canopy is closed.
 
-  The renders: `renders/t13-amazon-60m-before.png` (as built) and
-  `renders/t13-amazon-60m-after-rejected.png` (the best combination, the last row).
-- **The 20 m renders are not informative.** `renders/t13-amazon-20m-*` place the static camera
+  The renders: `t13-amazon-60m-before.png` (as built) and
+  `t13-amazon-60m-after-rejected.png` (the best combination, the last row).
+- **The 20 m renders are not informative.** `t13-amazon-20m-*` place the static camera
   inside a crown: both are a screen of near cards and the view-capsule tunnel.
 - **Nothing is committed for R13-1.** The best measured combination misses the gate at 40 m and
   shows a visible loss at 60 m, so ruling R13-1's "no visible loss" rules it out. Caps and ranges
@@ -790,7 +792,7 @@ medians drift by up to 1.4 ms between sessions on the same binary** (ice-age 20 
   dunes.
 - **Memory:** Bevy keeps that copy of the depth: one more 4× MSAA `Depth32Float` texture at the
   window's size (59 MB at 2560 × 1440).
-- **Renders** (`renders/t13c-{amazon-20m,amazon-60m,boreal-2m}-{before,after}.png`, 1280 × 720,
+- **Renders** (`t13c-{amazon-20m,amazon-60m,boreal-2m}-{before,after}.png`, 1280 × 720,
   `shaded`): no holes or halos. Pixel differences are the size of the old build's run-to-run
   differences (sway and frame timing): at 60 m 1.08% of pixels differ by more than 8 levels
   against 0.61% between two old-build runs; at 20 m 1.69% against 8.52%; boreal 2 m 0.07%
@@ -950,10 +952,10 @@ camera or extra pass exists.
 
 ### Renders at the settled scale
 
-`renders/t13d-amazon-20m-{full,s075}-crop.png` and `renders/t13d-amazon-60m-{full,s080}-crop.png`:
+`t13d-amazon-20m-{full,s075}-crop.png` and `t13d-amazon-60m-{full,s080}-crop.png`:
 the centre 1280 × 720 of 2560 × 1440 shaded renders (`--noise=full`, `--render-scale=1` against
 0.75 at 20 m and 0.80 at 60 m), at 1:1 pixels so the softness shows as a player sees it.
-`renders/t13d-amazon-20m-s075-frame.png`: the whole 0.75 frame, downscaled, with the HUD (sharp,
+`t13d-amazon-20m-s075-frame.png`: the whole 0.75 frame, downscaled, with the HUD (sharp,
 `Render scale 75% (pinned)` under the noise row, `2560 x 1440, 3D 1920 x 1080`). The bilinear
 stretch softens the leaf edges and **magnifies the plants' dithered fade (the screen-door
 pattern) into a coarser dot pattern** at 60 m; no sharpening was added (the brief allows one only

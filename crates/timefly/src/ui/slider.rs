@@ -20,7 +20,9 @@ use bevy::ui_widgets::{
     Slider, SliderDragState, SliderRange, SliderStep, SliderThumb, SliderValue, TrackClick,
     ValueChange,
 };
-use timefly_core::deep_time::{YearsBp, format_years_bp, slider_to_years, years_to_slider};
+use timefly_core::deep_time::{
+    PRESENT_YEAR_CE, YearsBp, format_years_bp, slider_to_years, years_to_slider,
+};
 
 use super::credits::CreditsOpen;
 use super::fonts::FontRole;
@@ -86,6 +88,39 @@ pub struct TimeSlider;
 /// The age label above the slider.
 #[derive(Component)]
 pub struct AgeLabel;
+
+#[derive(Component)]
+struct CalendarLabel;
+
+type Labels<'w, 's> = Query<
+    'w,
+    's,
+    (&'static mut Text, Has<CalendarLabel>),
+    Or<(With<AgeLabel>, With<CalendarLabel>)>,
+>;
+
+pub(super) fn slider_labels(age: YearsBp) -> (String, String) {
+    let mut title = format_years_bp(age);
+    if let Some(initial) = title.get_mut(..1) {
+        initial.make_ascii_uppercase();
+    }
+    let year = if age.0.round() <= 1000. {
+        format!("{} CE", PRESENT_YEAR_CE - age.0.round() as i32)
+    } else {
+        String::new()
+    };
+    (title, year)
+}
+
+fn update_labels(labels: &mut Labels, age: YearsBp) {
+    let (title, year) = slider_labels(age);
+    for (mut text, calendar) in labels {
+        let value = if calendar { &year } else { &title };
+        if &text.0 != value {
+            text.0.clone_from(value);
+        }
+    }
+}
 
 /// The node that moves along the track.
 #[derive(Component)]
@@ -177,6 +212,8 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
             .with_children(|row| {
                 row.spawn((
                     Node {
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::Center,
                         padding: UiRect::axes(px(12), px(4)),
                         border_radius: BorderRadius::all(px(6)),
                         ..default()
@@ -185,10 +222,18 @@ fn spawn_slider(mut commands: Commands, time: Option<Res<GlobeTime>>) {
                     faded(PANEL_COLOR),
                 ))
                 .with_children(|panel| {
+                    let (title, year) = slider_labels(years);
                     panel.spawn((
                         AgeLabel,
-                        Text::new(format_years_bp(years)),
+                        Text::new(title),
                         FontRole::Narrative.text_font(20.0),
+                        TextColor(TEXT_COLOR),
+                        faded_text(TEXT_COLOR),
+                    ));
+                    panel.spawn((
+                        CalendarLabel,
+                        Text::new(year),
+                        FontRole::Ui.text_font(14.0),
                         TextColor(TEXT_COLOR),
                         faded_text(TEXT_COLOR),
                     ));
@@ -329,7 +374,7 @@ fn on_slider_change(
     sliders: Query<&SliderDragState, With<TimeSlider>>,
     mut drag: ResMut<SliderDrag>,
     region: Option<Res<State<RegionState>>>,
-    mut labels: Query<&mut Text, With<AgeLabel>>,
+    mut labels: Labels,
     mut commands: Commands,
     mut time: GlobeTimeWriter,
     nav: Option<ResMut<Navigation>>,
@@ -341,12 +386,7 @@ fn on_slider_change(
     commands.entity(change.source).insert(SliderValue(value));
     if snapping(region.as_deref()) {
         drag.pending = Some(value);
-        let preview = format_years_bp(nearest_stop(years_for(f64::from(value))));
-        for mut text in &mut labels {
-            if text.0 != preview {
-                text.0.clone_from(&preview);
-            }
-        }
+        update_labels(&mut labels, nearest_stop(years_for(f64::from(value))));
         return;
     }
     let from = time.years();
@@ -381,7 +421,7 @@ fn apply_snapped_slider(
     region: Option<Res<State<RegionState>>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     sliders: Query<(Entity, &SliderDragState), With<TimeSlider>>,
-    mut labels: Query<&mut Text, With<AgeLabel>>,
+    mut labels: Labels,
     mut commands: Commands,
     mut time: GlobeTimeWriter,
     nav: Option<ResMut<Navigation>>,
@@ -415,12 +455,7 @@ fn apply_snapped_slider(
     for (entity, _) in &sliders {
         commands.entity(entity).insert(SliderValue(value));
     }
-    let label = format_years_bp(from);
-    for mut text in &mut labels {
-        if text.0 != label {
-            text.0.clone_from(&label);
-        }
-    }
+    update_labels(&mut labels, from);
 }
 
 /// Moves the thumb and the label when the time changes from elsewhere (keys, the bench).
@@ -428,7 +463,7 @@ fn sync_slider_to_time(
     time: Res<GlobeTime>,
     mut commands: Commands,
     sliders: Query<(Entity, &SliderValue), With<TimeSlider>>,
-    mut labels: Query<&mut Text, With<AgeLabel>>,
+    mut labels: Labels,
 ) {
     if !time.is_changed() {
         return;
@@ -440,12 +475,7 @@ fn sync_slider_to_time(
             commands.entity(entity).insert(SliderValue(value));
         }
     }
-    let label = format_years_bp(time.years());
-    for mut text in &mut labels {
-        if text.0 != label {
-            text.0.clone_from(&label);
-        }
-    }
+    update_labels(&mut labels, time.years());
 }
 
 fn position_thumb(
@@ -600,6 +630,39 @@ mod tests {
             font_of(&mut app, OLDEST_CAPTION),
             FontSource::Handle(FontRole::Ui.handle())
         );
+    }
+
+    #[test]
+    fn recent_labels_follow_the_actual_slider_position() {
+        let mut app = app();
+        for (age, title, year) in [
+            (35., "A few decades ago", "1991 CE"),
+            (97., "About a century ago", "1929 CE"),
+            (250., "250 years ago", "1776 CE"),
+            (500., "500 years ago", "1526 CE"),
+            (1000., "1,000 years ago", "1026 CE"),
+            (21000., "21 thousand years ago", ""),
+            (0., "Present", "2026 CE"),
+        ] {
+            drag_to(&mut app, widget_value_for(YearsBp(age)) as f32);
+            let world = app.world_mut();
+            assert_eq!(
+                world
+                    .query_filtered::<&Text, With<AgeLabel>>()
+                    .single(world)
+                    .unwrap()
+                    .0,
+                title
+            );
+            assert_eq!(
+                world
+                    .query_filtered::<&Text, With<CalendarLabel>>()
+                    .single(world)
+                    .unwrap()
+                    .0,
+                year
+            );
+        }
     }
 
     #[test]

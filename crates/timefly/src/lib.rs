@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use bevy::window::{PresentMode, WindowResolution};
 use timefly_core::deep_time::YearsBp;
 
+mod airports;
 pub mod application;
 pub mod args;
 pub mod art;
@@ -261,6 +262,7 @@ pub fn app(session: &Session) -> App {
             scatter::ScatterPlugin,
             boulders::BoulderPlugin,
             railways::RailwayPlugin,
+            airports::AirportsPlugin,
             plants::PlantPlugin,
             settlement::SettlementPlugin,
             ships::ShipsPlugin,

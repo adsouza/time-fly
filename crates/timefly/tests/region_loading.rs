@@ -25,8 +25,8 @@ use bevy::time::TimeUpdateStrategy;
 use timefly::data::{GlobeData, GlobeDataPlugin, GlobeLoadState};
 use timefly::hydro::climate::{ClimateGate, ClimateWait};
 use timefly::hydro::{
-    HYDRO_WAIT_MAX_S, HydroCache, HydroPassFailed, HydroPassFinished, HydroPlugin, HydroPurpose,
-    HydroRequested, HydroSettings, HydroStatus,
+    HydroCache, HydroPassFailed, HydroPassFinished, HydroPlugin, HydroPurpose, HydroRequested,
+    HydroSettings, HydroStatus,
 };
 use timefly::region::frames::{CpuGrid, FRAME_CACHE_SLOTS, FrameCache};
 use timefly::region::generate::{BudgetedRun, GenInputs, generate_parallel, tiles_needed};
@@ -353,6 +353,41 @@ impl AssetReader for StallingReader {
     }
 }
 
+/// Run on the test thread so libtest includes the timeline in failures. Sample once per
+/// update, printing only transitions and a heartbeat for stages that stop making progress.
+fn loading_timeline() -> impl FnMut(&mut World) {
+    use timefly::hydro::job::HydroJob;
+    use timefly::region::region_job_progress;
+
+    let start = Instant::now();
+    let mut last_update = start;
+    let mut last_log = start;
+    let mut longest_gap = Duration::ZERO;
+    let mut previous = None;
+    let mut updates = 0_u64;
+    move |world| {
+        let now = Instant::now();
+        longest_gap = longest_gap.max(now - last_update);
+        last_update = now;
+        updates += 1;
+        let globe = world.resource::<State<GlobeLoadState>>().get();
+        let region = world.resource::<State<RegionState>>().get();
+        let job = region_job_progress(world);
+        let hydro = world.get_resource::<HydroJob>().map(HydroJob::progress);
+        let progress = (*globe, *region, job, hydro);
+        if previous != Some(progress) || now - last_log >= Duration::from_secs(5) {
+            let load = world.resource::<LoadClock>().elapsed_s;
+            eprintln!(
+                "[loading] wall={:.3}s load={load:.3}s updates={updates} max_gap={longest_gap:.3?} globe={globe:?} region={region:?} job={job:?} hydro={hydro:?}",
+                (now - start).as_secs_f64()
+            );
+            previous = Some(progress);
+            last_log = now;
+            longest_gap = Duration::ZERO;
+        }
+    }
+}
+
 /// A headless app with the globe data and regions, the globe data loaded.
 fn region_app(asset_root: &Path, settings: RegionSettings) -> App {
     region_app_with(asset_root, settings, None, |_| {})
@@ -400,7 +435,7 @@ fn region_app_with(
     ))
     .insert_resource(settings)
     .init_resource::<Seen>()
-    .add_systems(Last, record);
+    .add_systems(Last, (record, loading_timeline()).chain());
     more(&mut app);
     let deadline = Instant::now() + REGION_TIMEOUT;
     loop {
@@ -421,6 +456,7 @@ fn request(app: &mut App, lat: f64, lon: f64, years: f64) {
 }
 
 fn request_for(app: &mut App, purpose: RequestPurpose, lat: f64, lon: f64, years: f64) {
+    eprintln!("[request] {purpose:?} lat={lat} lon={lon} years_bp={years}");
     app.world_mut().write_message(RegionRequested {
         era_dir: dir(lat, lon),
         snapshot: YearsBp(years),
@@ -479,7 +515,12 @@ fn state(app: &App) -> RegionState {
 /// frame's poll), so the state goes straight to `target` and `Generating` is never applied.
 /// Returns the number of updates spent generating.
 fn run_until(app: &mut App, target: RegionState) -> u32 {
-    let deadline = Instant::now() + REGION_TIMEOUT;
+    run_until_with_timeout(app, target, REGION_TIMEOUT)
+}
+
+fn run_until_with_timeout(app: &mut App, target: RegionState, timeout: Duration) -> u32 {
+    let start = Instant::now();
+    let deadline = start + timeout;
     let generated_before = app.world().resource::<Seen>().generated.len();
     let mut updates = 0;
     loop {
@@ -493,8 +534,9 @@ fn run_until(app: &mut App, target: RegionState) -> u32 {
         }
         assert!(
             Instant::now() < deadline,
-            "still {:?} after {REGION_TIMEOUT:?} (states {:?})",
+            "waiting for {target:?}, still {:?} after {:.3?} ({timeout:?} limit, {updates} updates, states {:?})",
             state(app),
+            start.elapsed(),
             seen.states
         );
         std::thread::sleep(Duration::from_millis(1));
@@ -2635,23 +2677,22 @@ fn a_dive_waits_for_its_eras_pass() {
     );
 }
 
-/// Review Focus 1: without the climate data (an older bake, a failed fetch) the pass falls back
-/// to the zonal rule with one `warn`, finishes, and the region still gets its hydrology without
-/// waiting for any timeout. The warning names the missing file rather than a timed-out load, and
-/// the wait stays under the region's own pass timeout. The pass itself has no wall-clock bound
-/// here: in the unoptimized `ci-test` build on a shared runner it took 5.8 s.
+/// A missing manifest triggers zonal rainfall for both eras, with one warning per session.
+/// Freeze the load clock so neither pass can succeed by waiting out a timeout. The worker
+/// still runs on wall time, so give it a separate hang guard on busy CI runners.
 #[test]
 fn missing_climate_falls_back_to_the_zonal_rule() {
+    const HANG_GUARD: Duration = Duration::from_secs(120);
     let root = tiny_copy("no-climate");
     fs::remove_dir_all(root.join("data/climate")).unwrap();
-    let mut app = hydro_app(&root, None, |_| {});
+    let mut app = hydro_app(&root, None, frozen_load_clock);
     request(&mut app, 0.0, 0.0, 21.0e3);
-    run_until(&mut app, RegionState::InRegion);
+    run_until_with_timeout(&mut app, RegionState::InRegion, HANG_GUARD);
     // Another era, so a second pass also meets the missing climate.
     app.world_mut().write_message(RegionLeaveRequested);
     request(&mut app, 0.0, 0.0, 10.0e3);
     app.world_mut().resource_mut::<Seen>().states.clear();
-    run_until(&mut app, RegionState::InRegion);
+    run_until_with_timeout(&mut app, RegionState::InRegion, HANG_GUARD);
     // Tests run in parallel and the log is global: another test fails a grid, not the manifest.
     let warnings: Vec<String> = warnings_naming("climate data unavailable")
         .into_iter()
@@ -2664,12 +2705,10 @@ fn missing_climate_falls_back_to_the_zonal_rule() {
         ages.contains(&ka(21.0)) && ages.contains(&ka(10.0)),
         "{ages:?}"
     );
-    for region in seen.generated() {
+    let regions = seen.generated();
+    assert_eq!(regions.len(), 2, "{regions:?}");
+    for region in regions {
         assert!(region.hydrology, "{region:?}");
-        assert!(
-            f64::from(region.hydro_wait_ms) < HYDRO_WAIT_MAX_S * 1e3,
-            "{region:?}"
-        );
     }
     assert!(seen.finished().iter().all(|event| !event.beyer_rainfall));
 }

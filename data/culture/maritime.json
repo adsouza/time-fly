@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
+  "about": "The vessel table (M5 plan D8, Tasks 13 and 19). The 1776 entries represent a single snapshot. Corridors reuse later waypoints and densities are estimates. Edo coastal traders use the junk model and Bengali boats use the river barge as visual approximations. Each type gives a vessel's hull, speed, look and the span it was in use; each vessel entry puts a type on one water (a river reach, a lake, a coast or a sea lane) for an era inside the type's span. Eras are years like \"2600 BCE\", \"1950 CE\" or \"present\", both ends included. Sizes the evidence doesn't give are calls, listed with their entry. Coasts and sea lanes are polylines of waypoints at sea; Task 20 validates the whole lane against the era's ocean and depth.",
   "types": [
     {
       "id": "harappan-river-boat",
@@ -462,16 +462,6 @@
       ]
     },
     {
-      "id": "mail-liner",
-      "name": "Twin-funnel mail liner",
-      "era": ["1870 CE", "1914 CE"],
-      "hull": {"length_m": 165, "beam_m": 18, "draft_m": 8},
-      "speed_mps": 9,
-      "look": "Dark hull, two slender funnels and masts framing a short promenade.",
-      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
-      "citations": ["https://www.ggarchives.com/OT/PLs/Ports/Liverpool-PassengerLists.html"]
-    },
-    {
       "id": "express-liner",
       "name": "Four-funnel express liner",
       "era": ["1907 CE", "1935 CE"],
@@ -480,16 +470,6 @@
       "look": "Four buff funnels with black caps above a long white promenade.",
       "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
       "citations": ["Titanic Historical Society, Olympic crossings. https://titanichistoricalsociety.org/wp-content/uploads/2023/01/Crossing-9-March-13-20-1912-V.-2.0-1.pdf"]
-    },
-    {
-      "id": "deco-liner",
-      "name": "Art Deco ocean liner",
-      "era": ["1935 CE", "1939 CE"],
-      "hull": {"length_m": 313, "beam_m": 36, "draft_m": 11},
-      "speed_mps": 15,
-      "look": "Three broad red funnels and stepped, streamlined decks.",
-      "calls": ["Representative dimensions, speeds, traffic densities and service windows for a class of ship."],
-      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html"]
     },
     {
       "id": "atlantic-liner",
@@ -4476,31 +4456,184 @@
       ]
     },
     {
-      "id": "ocean-mail",
-      "type": "mail-liner",
-      "culture": "Global",
-      "water": {"kind": "sea_lane", "name": "Liverpool to New York", "points": [[53.47, -3.08], [53.6, -3.5], [52.0, -5.8], [51.2, -9.8], [45.0, -40.0], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
-      "era": ["1870 CE", "1906 CE"],
-      "traffic_per_100km": 0.7,
-      "citations": ["https://www.ggarchives.com/OT/PLs/Ports/Liverpool-PassengerLists.html"]
+      "id": "med-west-1776",
+      "type": "european-sailing-ship",
+      "culture": "Mediterranean",
+      "water": {"kind": "coast", "name": "Cádiz to Barcelona, Marseille, Genoa and Ostia", "points": [[36.45, -6.4], [36.1, -6.15], [35.95, -5.75], [36.35, -4.3], [36.6, -2.05], [37.55, -0.5], [38.7, 0.45], [41.3, 2.3], [41.5, 2.7], [41.9, 3.4], [42.35, 3.45], [43.2, 5.3], [43.0, 6.6], [44.3, 8.95], [43.05, 9.6], [42.55, 10.55], [42.15, 11.3], [41.7, 12.15]], "note": "from Cádiz through the Strait of Gibraltar along the Spanish coast to Barcelona, across the Gulf of Lion to Marseille, on to Genoa and down past Corsica and Elba to Ostia"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "ocean-cape",
-      "type": "mail-liner",
-      "culture": "Global",
-      "water": {"kind": "sea_lane", "name": "Southampton to Cape Town", "points": [[50.2, -1.5], [49.5, -3.5], [48.5, -5.6], [43, -10], [30, -17], [12, -20], [0, -10], [-20, 5], [-32.5, 17.2], [-33.85, 18.35]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
-      "era": ["1880 CE", "1914 CE"],
-      "traffic_per_100km": 0.6,
-      "citations": ["https://www.ggarchives.com/OT/PLs/UCL/index.html"]
+      "id": "med-south-1776",
+      "type": "european-sailing-ship",
+      "culture": "Mediterranean",
+      "water": {"kind": "coast", "name": "Ostia to Naples, Syracuse and Carthage", "points": [[41.7, 12.15], [41.1, 13.05], [40.75, 14.1], [40.55, 14.1], [38.6, 15.6], [37.9, 15.45], [37.05, 15.35], [36.55, 15.2], [36.45, 14.0], [37.15, 11.2], [36.9, 10.45]], "note": "from Ostia down the coast to the Bay of Naples, through the Strait of Messina to Syracuse, round Cape Passero and across the Sicilian channel to Carthage"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
     },
     {
-      "id": "ocean-hamburg",
-      "type": "mail-liner",
-      "culture": "Global",
-      "water": {"kind": "sea_lane", "name": "Hamburg to New York", "points": [[54, 8], [53.5, 5], [51.7, 2.5], [51, 1.5], [50.5, 0.5], [50, -2], [49.3, -5], [48, -14], [44, -45], [40.4, -69.5], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
-      "era": ["1906 CE", "1914 CE"],
-      "traffic_per_100km": 0.7,
-      "citations": ["https://www.ggarchives.com/OT/Ships/KaiserinAugusteVictoria.html"]
+      "id": "med-east-1776",
+      "type": "european-sailing-ship",
+      "culture": "Mediterranean",
+      "water": {"kind": "sea_lane", "name": "Alexandria to Tyre, Crete and the Piraeus", "points": [[31.3, 29.85], [33.3, 35.1], [34.55, 33.9], [34.5, 32.2], [35.0, 27.7], [35.35, 26.6], [36.2, 25.2], [36.55, 24.75], [36.85, 24.62], [37.2, 24.2], [37.6, 24.2], [37.88, 23.55]], "note": "from Alexandria up to Tyre, west past Cyprus, through the Kasos strait north of Crete and up through the Cyclades to the Piraeus"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
+    },
+    {
+      "id": "marmara-1776",
+      "type": "european-sailing-ship",
+      "culture": "Mediterranean",
+      "water": {"kind": "coast", "name": "Constantinople to Gallipoli", "points": [[40.95, 28.98], [40.75, 28.0], [40.8, 27.6], [40.45, 26.8]], "note": "across the Sea of Marmara from the Golden Horn to Gallipoli at the head of the Dardanelles; the straits themselves are too narrow for the lattice's sea"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
+    },
+    {
+      "id": "adriatic-1776",
+      "type": "european-sailing-ship",
+      "culture": "Mediterranean",
+      "water": {"kind": "sea_lane", "name": "Venice to Crete and Alexandria", "points": [[45.35, 12.5], [44.5, 13.0], [43.3, 14.3], [42.2, 16.0], [41.2, 17.0], [40.85, 17.85], [40.2, 18.8], [39.3, 19.5], [37.4, 20.6], [36.6, 21.5], [36.2, 22.6], [35.7, 24.0], [35.45, 25.15], [35.45, 26.5], [31.3, 29.85]], "note": "the Venetian galleys' route down the Adriatic, past Corfu and round the Peloponnese to Crete and across to Alexandria"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Navigocorpus, eighteenth-century Mediterranean shipping. https://navigocorpus.huma-num.fr/"]
+    },
+    {
+      "id": "atlantic-europe-1776",
+      "type": "european-sailing-ship",
+      "culture": "British and Portuguese",
+      "water": {"kind": "sea_lane", "name": "Liverpool to Lisbon and Gibraltar", "points": [[53.47, -3.08], [53.6, -3.5], [52.0, -5.8], [50.0, -6.0], [48.5, -5.6], [43.0, -10.0], [40.0, -9.5], [39.0, -9.6], [38.6, -9.6], [38.675, -9.27], [38.55, -9.5], [36.9, -9.3], [36.45, -6.4], [36.1, -6.15], [35.95, -5.75]], "note": "from the Mersey down St George's Channel, across the Bay of Biscay past Finisterre to the Tagus, and on by Cape St Vincent and Cádiz to Gibraltar"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
+    },
+    {
+      "id": "us-east-north-1776",
+      "type": "european-sailing-ship",
+      "culture": "British American",
+      "water": {"kind": "coast", "name": "Boston to New York", "points": [[42.35, -70.85], [42.2, -70.15], [41.7, -69.8], [41.2, -69.8], [40.7, -72.0], [40.45, -73.85], [40.55, -74.02]], "note": "from Boston Harbor round Cape Cod and Nantucket, along Long Island's south shore to New York's lower bay"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
+    },
+    {
+      "id": "us-east-south-1776",
+      "type": "european-sailing-ship",
+      "culture": "British American",
+      "water": {"kind": "coast", "name": "New York to Charleston and Havana", "points": [[40.55, -74.02], [40.4, -73.9], [38.8, -74.6], [36.9, -75.6], [35.15, -75.3], [33.75, -77.8], [32.7, -79.8], [30.4, -80.9], [27.0, -79.9], [25.3, -80.0], [24.35, -81.5], [23.3, -82.4]], "note": "from New York down the coast past Cape Hatteras to Charleston, along Florida and the Keys to Havana"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
+    },
+    {
+      "id": "south-atlantic-1776",
+      "type": "european-sailing-ship",
+      "culture": "Portuguese and Spanish",
+      "water": {"kind": "sea_lane", "name": "Lisbon to Salvador, Rio de Janeiro and Buenos Aires", "points": [[38.675, -9.27], [38.6, -9.6], [30.0, -15.0], [13.5, -23.0], [0.0, -30.0], [-8.0, -34.6], [-9.7, -35.45], [-11.2, -36.9], [-12.8, -37.95], [-13.1, -38.45], [-18.0, -38.2], [-22.1, -40.8], [-23.1, -42.0], [-23.0, -43.15], [-25.5, -47.0], [-30.0, -49.8], [-34.0, -52.5], [-35.1, -55.0], [-35.05, -56.5], [-34.55, -58.25]], "note": "from the Tagus by the Cape Verdes across the Atlantic to Recife and Salvador, down the Brazilian coast by Rio de Janeiro to the Río de la Plata and Buenos Aires"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
+    },
+    {
+      "id": "caribbean-1776",
+      "type": "european-sailing-ship",
+      "culture": "Spanish",
+      "water": {"kind": "sea_lane", "name": "Havana to Cartagena via the Isthmus", "points": [[23.3, -82.4], [23.5, -84.5], [22.0, -85.3], [17.0, -82.0], [12.0, -80.5], [9.45, -79.9], [10.45, -75.6]], "note": "Representative sailing corridor for Havana to Cartagena via the Isthmus."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["CLIWOC, 1750–1850. https://www.guntherkonnen.com/documents/143/2006_CLIWOC_EU-book.pdf"]
+    },
+    {
+      "id": "pacific-north-1776",
+      "type": "european-sailing-ship",
+      "culture": "Spanish",
+      "water": {"kind": "sea_lane", "name": "Panama to Acapulco", "points": [[8.85, -79.5], [7.2, -80.0], [6.9, -80.5], [7.0, -82.0], [11.0, -88.0], [16.75, -99.92]], "note": "Representative sailing corridor for Panama to Acapulco."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Spanish Pacific trade and ports. https://repositorio.colmex.mx/downloads/7d278v543?locale=es#page=39"]
+    },
+    {
+      "id": "pacific-south-1776",
+      "type": "european-sailing-ship",
+      "culture": "Spanish",
+      "water": {"kind": "sea_lane", "name": "Panama to Callao", "points": [[8.85, -79.5], [7.2, -80.0], [1.0, -81.0], [-2.0, -81.3], [-5.0, -81.6], [-9.0, -79.0], [-12.0, -77.22]], "note": "Representative sailing corridor for Panama to Callao."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Spanish Pacific trade and ports. https://repositorio.colmex.mx/downloads/7d278v543?locale=es#page=39"]
+    },
+    {
+      "id": "singapore-batavia-1776",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {"kind": "sea_lane", "name": "Strait of Singapore to Batavia", "points": [[1.2, 103.85], [1.25, 104.1], [1.35, 104.6], [0.0, 105.3], [-2.45, 107.15], [-5.95, 106.85]], "note": "Representative sailing corridor for Strait of Singapore to Batavia."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
+    },
+    {
+      "id": "hong-kong-manila-1776",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {"kind": "sea_lane", "name": "Pearl River approaches to Manila", "points": [[22.15, 114.25], [20.0, 117.0], [16.0, 119.5], [14.45, 120.3], [14.55, 120.85]], "note": "Representative sailing corridor for Pearl River approaches to Manila."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
+    },
+    {
+      "id": "nagasaki-1776",
+      "type": "chinese-junk",
+      "culture": "Chinese",
+      "water": {"kind": "sea_lane", "name": "Yangtze estuary to Nagasaki", "points": [[31.0, 122.5], [31.2, 122.1], [31.0, 123.0], [32.72, 129.7]], "note": "Representative sailing corridor for Yangtze estuary to Nagasaki."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Mio Kishimoto, Confrontation and Coexistence in 16th- to 18th-Century Asia, in Nature and Human Communities (2011)."]
+    },
+    {
+      "id": "edo-1776",
+      "type": "chinese-junk",
+      "culture": "Japanese",
+      "water": {"kind": "sea_lane", "name": "Kii Channel to Edo Bay", "points": [[33.9, 134.9], [33.35, 135.8], [34.1, 137.0], [34.4, 138.6], [34.6, 139.6], [35.1, 139.75], [35.55, 139.85]], "note": "Representative sailing corridor for Kii Channel to Edo Bay."},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.2,
+      "citations": ["Japan Search, Higaki and Taru Cargo Ships. https://jpsearch.go.jp/en/gallery/ndl-pE1m3p8lllcEYP"]
+    },
+    {
+      "id": "neva-1776",
+      "type": "european-river-barge",
+      "culture": "Russian",
+      "water": {"kind": "river", "river": "Neva", "from": [59.95, 31.03], "from_note": "Shlisselburg, where the Neva leaves Lake Ladoga", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": ["Robert E. Jones, Bread upon the Waters: The St. Petersburg Grain Trade and the Russian Economy, 1703–1811."]
+    },
+    {
+      "id": "delaware-1776",
+      "type": "european-river-barge",
+      "culture": "British American",
+      "water": {"kind": "river", "river": "Delaware", "from": [40.22, -74.76], "from_note": "Trenton, above Philadelphia", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": ["Arthur L. Jensen, The Maritime Commerce of Colonial Philadelphia."]
+    },
+    {
+      "id": "ganges-1776",
+      "type": "european-river-barge",
+      "culture": "Bengali",
+      "water": {"kind": "river", "river": "Ganges", "from": [22.57, 88.36], "from_note": "Calcutta", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": ["Contract, Work, and Resistance: Boatmen in Early Colonial Eastern India, 1760s–1850s. https://www.cambridge.org/core/journals/international-review-of-social-history/article/contract-work-and-resistance-boatmen-in-early-colonial-eastern-india-1760s1850s/F839EA9C4FFBB04A9DC2F6A9145CD0E8"]
+    },
+    {
+      "id": "louisiana-pirogue-1776",
+      "type": "dugout-canoe",
+      "culture": "Louisiana",
+      "water": {"kind": "river", "river": "Mississippi", "from": [38.63, -90.18], "from_note": "Mississippi near the Missouri confluence", "to": null, "to_note": "the mouth: the route runs on down the river to the sea, wherever that era's coast stands"},
+      "era": ["1776 CE", "1776 CE"],
+      "traffic_per_100km": 0.5,
+      "citations": ["N. M. Miller Surrey, The Commerce of Louisiana During the French Régime, 1699–1763, p. 63."]
     },
     {
       "id": "ocean-express",
@@ -4510,15 +4643,6 @@
       "era": ["1911 CE", "1935 CE"],
       "traffic_per_100km": 1.2,
       "citations": ["Titanic Historical Society, Olympic crossings. https://titanichistoricalsociety.org/wp-content/uploads/2023/01/Crossing-9-March-13-20-1912-V.-2.0-1.pdf"]
-    },
-    {
-      "id": "ocean-normandie",
-      "type": "deco-liner",
-      "culture": "Global",
-      "water": {"kind": "sea_lane", "name": "Le Havre to New York", "points": [[49.6, -0.1], [50, -2], [49, -5], [47, -15], [42, -45], [40, -70], [40.45, -73.85]], "note": "Approximate offshore corridor between port approaches. Canal transits are omitted."},
-      "era": ["1935 CE", "1939 CE"],
-      "traffic_per_100km": 1,
-      "citations": ["https://www.ggarchives.com/OT/Ships/Normandie.html"]
     },
     {
       "id": "ocean-cunard",

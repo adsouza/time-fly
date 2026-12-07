@@ -222,7 +222,7 @@
 - [ ] **Step 2: Run them to check they fail.** Run `cargo test -p timefly_core ecology continent` and `cargo test -p timefly --test region_loading`.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the tests to check they pass.**
-- [ ] **Step 5: Render the Nile at Luxor and the Indus near Sukkur from 20 km** with `region_tour`, before and after. Pass: a green ribbon along each river, none on the wet-biome Ganges. Save the renders under `docs/testing/m4/renders/` for the owner's check (design §8 A5).
+- [ ] **Step 5: Render the Nile at Luxor and the Indus near Sukkur from 20 km** with `region_tour`, before and after. Pass: a green ribbon along each river, none on the wet-biome Ganges. See the [archived renders][m4-renders] for the owner's check (design §8 A5).
 - [ ] **Step 6: Run the gate and commit** `feat: the ecology field and green river banks in dry land`.
 
 ### Task 4: Ice-age climate for plants and paint
@@ -436,7 +436,7 @@
 - [ ] **Step 2: Run them to check they fail.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the tests to check they pass.**
-- [ ] **Step 5: Render a kind sheet** with an `examples/plant_sheet.rs` that draws every kind and variant on flat ground in the region look. Save it under `docs/testing/m4/renders/` for the owner.
+- [ ] **Step 5: Render a kind sheet** with an `examples/plant_sheet.rs` that draws every kind and variant on flat ground in the region look. See the [archived plant sheet][m4-renders] (`t8-plant-sheet.png`).
 - [ ] **Step 6: Run the gate and commit** `feat: painterly plant meshes generated in code`.
 
 ### Task 9: Placing and streaming plant tiles around the fly
@@ -681,7 +681,7 @@ Owner decision (2026-11-30): "add it to this milestone after the current tasks."
 **Gate:**
 - The Amazon at 20, 40, 60 and 100 m AGL, 2560 × 1440 offscreen (`region_tour … skimtime <AGL> --offscreen`, dynamic scale): frame median ≤ 16.67 ms; report the scale each settles on.
 - Boreal, Alps, Carboniferous and ice-age Europe at 2 m and 20 m and Panama at 300 m: the scale stays at 1.0 and the times match Task 13c's.
-- Renders at the settled scale (Amazon 20 m and 60 m) for the owner's look: `docs/testing/m4/renders/t13d-*.png`, next to the full-scale ones.
+- Renders at the settled scale (Amazon 20 m and 60 m) for the owner's look: [`t13d-*.png` in the archive][m4-renders], next to the full-scale ones.
 
 **Commit:** `perf: a dynamic render scale for the 3D scene`. Record the numbers in `docs/testing/m4/performance.md`.
 
@@ -1000,3 +1000,5 @@ Planning rulings (2026-11-27):
 - Task 13e: minor (deferred): runtime text (OS errors, paths, non-Latin names) can still miss glyphs; no system-font fallback (as before). ttf-parser dev-dependency unverified against the lockfile by the reviewer.
 - F2: minor (deferred): web_quality()'s doc comment belongs to play_web_paced; chrome-bench.md noise paragraph has one unwrapped long line.
 - Final: minor (deferred): some new comment lines exceed 100 columns (render_scale.rs:14, fly_camera.rs:9, chrome-bench.md).
+
+[m4-renders]: https://github.com/adsouza/time-fly/tree/9321263beb9ca77dafd0c1b428daf1d3bd772b22/docs/testing/m4/renders

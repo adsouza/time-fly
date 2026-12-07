@@ -58,6 +58,7 @@ use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::grid_load::LOAD_TIMEOUT_S;
 pub(crate) use crate::grid_load::load_timed_out;
 use frames::{CpuGrid, CpuGridLoader, FrameCache};
+pub use job::region_job_progress;
 pub(crate) use job::{RegionJob, TileIndex};
 use job::{
     advance_climate, advance_frames, advance_tiles, cancel_preload, leave_region, poll_generation,

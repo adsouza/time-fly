@@ -242,6 +242,13 @@ pub(crate) struct RegionJob {
     stage: Stage,
 }
 
+/// Snapshot and stage of the in-flight request for diagnostics, without exposing its handles.
+pub fn region_job_progress(world: &World) -> Option<(YearsBp, &'static str)> {
+    world
+        .get_resource::<RegionJob>()
+        .map(|job| (job.spec.snapshot, job.describe()))
+}
+
 impl RegionJob {
     fn cancel(&self, commands: &mut Commands) {
         commands.write_message(RegionOutcome {

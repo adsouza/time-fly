@@ -1,0 +1,56 @@
+{
+  "airports": "cf0931a63cfc64146c6bc736897b62f52e71c60dfbb354d9f97bff884a07341f",
+  "runways": "f4f8e63eb332c5c3438875639005459392a99341c513f826a85b1b75e651928d",
+  "us1991_reported_departures": 10,
+  "us1929_reported_landings": 3,
+  "us1929_estimated": 75,
+  "uk1991_measured": 50,
+  "europe2025_measured": 475,
+  "unmatched_uk": [
+    "EGET",
+    "EGHD",
+    "EGHJ",
+    "EGMH",
+    "EGPM"
+  ],
+  "1929": {
+    "sites": 108,
+    "strips": 108,
+    "countries": 17,
+    "by_continent": {
+      "AF": 2,
+      "AS": 3,
+      "EU": 19,
+      "NA": 80,
+      "OC": 3,
+      "SA": 1
+    }
+  },
+  "1991": {
+    "sites": 1504,
+    "strips": 1545,
+    "countries": 174,
+    "by_continent": {
+      "AF": 65,
+      "AS": 262,
+      "EU": 424,
+      "NA": 605,
+      "OC": 83,
+      "SA": 65
+    }
+  },
+  "2026": {
+    "sites": 4711,
+    "strips": 6640,
+    "countries": 232,
+    "by_continent": {
+      "AF": 475,
+      "AS": 1065,
+      "EU": 898,
+      "NA": 1531,
+      "OC": 359,
+      "SA": 383
+    }
+  },
+  "modern_candidates": 6146
+}

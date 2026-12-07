@@ -55,7 +55,7 @@ pub fn years_to_slider(y: YearsBp) -> f64 {
 
 /// Ages (years BP, ascending) at which baked snapshots exist.
 pub const STANDARD_SNAPSHOTS: [f64; 24] = [
-    0.0, 100.0, 500.0, 1e3, 2e3, 5e3, 1e4, 2.1e4, 5e4, 1e5, 1e6, 5e6, 1e7, 2e7, 3.5e7, 5e7, 6.6e7,
+    0.0, 97.0, 500.0, 1e3, 2e3, 5e3, 1e4, 2.1e4, 5e4, 1e5, 1e6, 5e6, 1e7, 2e7, 3.5e7, 5e7, 6.6e7,
     1e8, 1.5e8, 2e8, 2.5e8, 3e8, 4e8, 5.4e8,
 ];
 
@@ -168,8 +168,8 @@ impl StopCatalog {
     pub fn shipped() -> &'static StopCatalog {
         static CATALOG: OnceLock<StopCatalog> = OnceLock::new();
         CATALOG.get_or_init(|| {
-            // Liner-era dates sit outside the evenly spaced ancient grid.
-            let mut cultural = [1935, 1912, 1890]
+            // The two modern dates sit outside the evenly spaced ancient grid.
+            let mut cultural = [1991, 1776]
                 .map(|year| YearsBp(f64::from(PRESENT_YEAR_CE - year)))
                 .to_vec();
             cultural.extend(cultural_stop_grid());
@@ -263,6 +263,13 @@ pub fn format_years_bp(y: YearsBp) -> String {
         return "Present".to_string();
     }
     let years = v.round() as u64;
+    // Keep these lowercase for the reconstruction sentence.
+    if years == 35 {
+        return "a few decades ago".into();
+    }
+    if years == 97 {
+        return "about a century ago".into();
+    }
     if years == 1 {
         return "1 year ago".to_string();
     }
@@ -362,9 +369,13 @@ mod tests {
     #[test]
     fn stop_stepping() {
         let c = catalog();
-        assert_eq!(c.next(YearsBp(0.0)).0, 91.0);
-        assert_eq!(c.next(YearsBp(150.0)).0, 500.0);
-        assert_eq!(c.prev(YearsBp(150.0)).0, 136.0);
+        let recent = [0., 35., 97., 250., 500., 1000.];
+        for pair in recent.windows(2) {
+            assert_eq!(c.next(YearsBp(pair[0])).0, pair[1]);
+            assert_eq!(c.prev(YearsBp(pair[1])).0, pair[0]);
+        }
+        assert_eq!(c.next(YearsBp(150.0)).0, 250.0);
+        assert_eq!(c.prev(YearsBp(150.0)).0, 97.0);
         assert_eq!(c.prev(YearsBp(0.0)).0, 0.0);
         assert_eq!(c.next(YearsBp(540.0e6)).0, 540.0e6);
         assert_eq!(c.prev(YearsBp(540.0e6)).0, 400.0e6);
@@ -401,8 +412,8 @@ mod tests {
 
     #[test]
     fn modern_and_ancient_cultural_stops() {
-        assert_eq!(cultural()[..3], [91., 114., 136.]);
-        assert_eq!(cultural()[3..], APPENDIX_A);
+        assert_eq!(cultural()[..2], [35., 250.]);
+        assert_eq!(cultural()[2..], APPENDIX_A);
         assert_eq!(cultural_stop_grid().len(), 27);
         assert!(cultural().len() <= MAX_CULTURAL_STOPS);
     }
@@ -416,7 +427,7 @@ mod tests {
             / f64::from(CULTURAL_STOP_INTERVALS);
         assert!((step - 0.00486).abs() < 1e-5, "{step}");
         let mut taken = Vec::new();
-        for &age in &cultural()[3..] {
+        for &age in &cultural()[2..] {
             let k = (years_to_slider(YearsBp(age)) - from) / step;
             assert!((k - k.round()).abs() < 0.1, "{age} is {k} steps from 1 ka");
             taken.push(k.round() as u32);
@@ -429,7 +440,7 @@ mod tests {
     }
 
     #[test]
-    fn stops_round_to_calendar_decades() {
+    fn generated_cultural_stops_round_to_calendar_decades() {
         assert_eq!(round_to_calendar_decade(YearsBp(4635.4)), YearsBp(4635.0)); // 2610 BCE
         assert_eq!(round_to_calendar_decade(YearsBp(1085.99)), YearsBp(1086.0)); // 940 CE
         assert_eq!(round_to_calendar_decade(YearsBp(2257.06)), YearsBp(2255.0)); // 230 BCE
@@ -438,7 +449,7 @@ mod tests {
             round_to_calendar_decade(YearsBp(12_000.0)),
             YearsBp(11_995.0)
         );
-        for age in cultural().into_iter().skip(3) {
+        for YearsBp(age) in cultural_stop_grid() {
             let year = if age <= 2025.0 {
                 2026.0 - age
             } else {

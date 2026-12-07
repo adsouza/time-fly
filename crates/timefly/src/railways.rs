@@ -45,6 +45,7 @@ const BIN: f64 = 128.;
 
 #[derive(Default)]
 pub(crate) struct RailClearance {
+    airfields: Vec<timefly_core::aviation::Strip>,
     bins: HashMap<(i32, i32), Vec<(DVec2, DVec2)>>,
 }
 
@@ -69,6 +70,9 @@ impl RailClearance {
     }
 
     pub(crate) fn allows(&self, position: DVec3, height: f32) -> bool {
+        if self.airfields.iter().any(|r| r.reserve(position.xz())) {
+            return false;
+        }
         if self.bins.is_empty() {
             return true;
         }
@@ -268,7 +272,33 @@ impl Build {
             let lo = (along - half).max(0.);
             let hi = (along + half).min(length);
             if hi > lo {
-                self.edges.push((a + unit * lo, a + unit * hi))
+                // Surface tracks stop at the airfield boundary. Check long
+                // spans in pieces so rail tunnels never paint over a runway.
+                if self.clearance.airfields.is_empty() {
+                    self.edges.push((a + unit * lo, a + unit * hi));
+                    continue;
+                }
+                let mut start = None;
+                let parts = ((hi - lo) / 40.).ceil() as usize;
+                for i in 0..parts {
+                    let x = lo + (hi - lo) * i as f64 / parts as f64;
+                    let y = lo + (hi - lo) * (i + 1) as f64 / parts as f64;
+                    if self
+                        .clearance
+                        .airfields
+                        .iter()
+                        .any(|r| r.reserve(center + a + unit * ((x + y) * 0.5)))
+                    {
+                        if let Some(begin) = start.take() {
+                            self.edges.push((begin, a + unit * x));
+                        }
+                    } else {
+                        start.get_or_insert(a + unit * x);
+                    }
+                }
+                if let Some(begin) = start {
+                    self.edges.push((begin, a + unit * hi));
+                }
             }
         }
     }
@@ -460,6 +490,10 @@ fn sync(
         st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
         let year = PRESENT_YEAR_CE - scene.grid.spec.snapshot.0.ceil() as i32;
         let mut build = Build::default();
+        build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
+            .into_iter()
+            .filter(|r| r.distance(eye) < RESERVE_RADIUS + 500.)
+            .collect();
         for cell in cells {
             let handle = st
                 .tiles

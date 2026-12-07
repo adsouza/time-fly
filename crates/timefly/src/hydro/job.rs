@@ -662,6 +662,23 @@ pub struct HydroJob {
     missing: MissingInputs,
 }
 
+impl HydroJob {
+    /// Snapshot and stage of the continental pass for diagnostics.
+    pub fn progress(&self) -> (YearsBp, &'static str) {
+        let stage = match &self.stage {
+            Stage::Loading { ready: None, .. } => "loading frames",
+            Stage::Loading { climate, .. } if !matches!(**climate, ClimateLoads::Ready(..)) => {
+                "loading climate"
+            }
+            Stage::Loading { .. } => "waiting for overview or previous task",
+            Stage::Running(_) => "running",
+            #[cfg(not(target_arch = "wasm32"))]
+            Stage::Replaced => "replaced",
+        };
+        (self.age, stage)
+    }
+}
+
 /// Applies this frame's [`HydroRequested`] messages in order ([`admit`]) and starts the
 /// admitted pass's loads.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
