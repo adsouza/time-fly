@@ -7,6 +7,10 @@
 > Rushmore, etc. ... We should also make sure we add well-known volcanoes before we do M6."
 > Later the same day the owner added the giant Buddha statues, the pyramids and the Sphinx,
 > then every candidate the builder listed (2.3).
+>
+> **Volcanoes now have a full plan:** [2026-12-07-volcanoes.md](2026-12-07-volcanoes.md), with
+> the task order, design, checks and the owner decisions V1–V4. Part 1 below stays the
+> catalog and rulings it is built from.
 
 **Order** (updated 2026-12-06) runs from M5 Tasks 1–21 through **Volcanoes**, then
 M5 Task 22, underwater, the voxel tier, [**Airports and local air traffic**](2026-12-06-airports.md),
