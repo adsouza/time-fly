@@ -18,6 +18,7 @@ RUN=(
   "timefly_core real_bake_region everest_tile_keeps_its_peak_in_f16"
   "timefly_core real_bake_region volcano_flight_floors_on_real_tiles"
   "timefly_core real_bake_region volcano_catalog_on_real_tiles"
+  "timefly_core real_bake_region volcano_island_reconstructions_on_real_tiles"
   "timefly_core real_bake_region dry_snowline_on_the_real_bake"
   "timefly_core real_bake_region grand_canyon_relief"
   "timefly_core real_bake_region desert_band_share"
