@@ -744,3 +744,24 @@ byte offsets into its body for 50 by 50 midpoint cells in the same order.
 Each edge stores two longitude/latitude pairs as signed 16-bit offsets from the
 cell's southwest corner in 0.00001 degrees, then two unsigned 16-bit years
 (0/0 for modern, 9999 for an unknown end).
+
+## Floating ice in ancient climates
+
+Flight uses the [PhanDA reconstruction by Judd et al. (2024)](https://github.com/EJJudd/PhanDA/blob/064798b7d81de99cbe8c899898e3b6aefeef9a42/5_Outputs/PhanDA_GMSTandCO2_percentiles.csv)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`crates/timefly/src/boulders/ice/phanda.rs` keeps the CSV's AverageAge in Ma
+and GMST_50 in °C rounded to two decimals, in file order. The game interpolates
+between stage midpoints. The recent sea-level model takes precedence through 798 ka.
+
+The older model uses broad windows for the [Cenozoic Antarctic ice sheet](https://www.nature.com/articles/s41467-022-33310-z),
+[intensification of northern glaciation](https://www.nature.com/articles/s43247-021-00232-5),
+[Late Paleozoic Ice Age](https://www.nature.com/articles/s41561-024-01610-2)
+and [Hirnantian glaciation](https://doi.org/10.1016/j.gr.2020.09.008).
+The windows allow episodic ice across these intervals. They cannot resolve
+individual advances. Polar sea ice depends on reconstructed latitude and global
+temperature. Bergs require land within roughly 360 km of the sampled patch,
+weighted by elevation, latitude and distance. Warming toward the present
+raises the chance of bergs, with additional retreat near the end of the
+Permian icehouse and the Hirnantian event. These probabilities and the
+temperature-to-latitude conversion are artistic estimates. PhanDA supplies
+global temperature, with no local sea ice, calving or drift data in this input.

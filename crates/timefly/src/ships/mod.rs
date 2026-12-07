@@ -27,6 +27,7 @@
 //! the renderer's material plugin, for tests.
 
 pub mod harbour;
+mod ice;
 pub mod kits;
 pub mod meshes;
 pub mod wake;
@@ -457,6 +458,7 @@ pub fn route_in_region(grid: &RegionGrid, route: &Route) -> Vec<Vec<DVec2>> {
 pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute> {
     let vessels = shipped_vessels();
     let age = grid.spec.snapshot;
+    let chart = ice::Chart::new(grid);
     routes
         .routes
         .iter()
@@ -467,7 +469,19 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
             }
             let route = r.as_ref().ok()?;
             let need_m = v.hull.draft_m + SHOAL_MARGIN_M;
-            let depth = |p| standing_depth_at(grid, p);
+            let side = if matches!(v.water, Water::SeaLane { .. }) {
+                ice::PASS_M
+            } else {
+                0.
+            };
+            let chart = &chart;
+            let depth = |p| {
+                let d = standing_depth_at(grid, p)?;
+                // Reserve half a resampled segment plus smoothing tolerance.
+                chart
+                    .clear(p, v.hull, side + timefly_core::maritime::drawn::RESAMPLE_M)
+                    .then_some(d)
+            };
             let paths = match &v.water {
                 Water::River { .. } => {
                     // The drawn river's channel, then, where the hull fits it somewhere, the
@@ -503,10 +517,15 @@ pub fn trace_routes(grid: &RegionGrid, routes: &VesselRoutes) -> Vec<ShownRoute>
                     vec![lake_path(depth, DVec2::new(x, z), inside, need_m)?]
                 }
             };
-            Some(paths.into_iter().map(|path| ShownRoute {
-                vessel: *k,
-                path: Arc::new(path),
-            }))
+            Some(
+                paths
+                    .into_iter()
+                    .filter(move |path| chart.safe(path, v.hull, side))
+                    .map(move |path| ShownRoute {
+                        vessel: *k,
+                        path: Arc::new(path),
+                    }),
+            )
         })
         .flatten()
         .collect()
@@ -798,7 +817,7 @@ pub fn boat_pose(
     if matches!(v.water, Water::SeaLane { .. }) {
         let end = t.along_m.min(path.length_m() - t.along_m);
         let side = DVec2::new(-heading.y, heading.x);
-        let candidate = p + side * (end * 0.25).min(42.);
+        let candidate = p + side * (end * 0.25).min(ice::PASS_M);
         if [-0.5, 0., 0.5].into_iter().all(|k| {
             let at = candidate + heading * (k * v.hull.length_m);
             standing_depth_at(grid, at).is_some_and(|d| d >= v.hull.draft_m + SHOAL_MARGIN_M)

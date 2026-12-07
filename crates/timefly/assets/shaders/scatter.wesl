@@ -69,7 +69,7 @@ const WATER_NEAR_PULL: f32 = 0.02;
 
 // `ScatterLook` in scatter.rs.
 struct ScatterLook {
-    // xy: the palette texel of the kind's colour; z: the mode (SCATTER_MODE_*); w: unused.
+    // xy: the palette texel of the kind's colour; z: the mode (SCATTER_MODE_*); w: 1 for floating ice.
     texel: vec4<u32>,
     // Solid: x: hue jitter (± radians); y: value jitter (± share); z: wet darkening (share); w:
     // the wet band above the waterline (share of the height). Foam: rgb: its colour (linear);
@@ -208,7 +208,7 @@ fn vertex(in: Vertex) -> ScatterVertexOutput {
     let tag = get_tag(in.instance_index);
     let field = look.texel.z == SCATTER_MODE_FIELD;
     // A field boulder's top byte is its biome and era, never wet.
-    let wet = select(f32(tag >> 24u) / 255.0, 0.0, field);
+    let wet = select(select(f32(tag >> 24u) / 255.0, 0.0, field), 0.5, look.texel.w == 1u);
     let height = (in.position.y + 1.0) * 0.5;
     // Above the waterline of a wet instance: the water's pull, so its depth matches the water's.
     // A foam collar, at the water's level, takes it everywhere, plus look.pull.w.
@@ -445,7 +445,7 @@ fn pixel_footprint(distance: f32) -> f32 {
 fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
     let tag = get_tag(in.instance_index);
     let field = look.texel.z == SCATTER_MODE_FIELD;
-    let wet = select(f32(tag >> 24u) / 255.0, 0.0, field);
+    let wet = select(select(f32(tag >> 24u) / 255.0, 0.0, field), 0.5, look.texel.w == 1u);
     let seed = tag & 0xFFFFFFu;
     // `plant_tag`'s biome and era, clamped as plants.wesl clamps them.
     let biome = min(tag >> 27u, 11u);
@@ -455,7 +455,10 @@ fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
         vec2<i32>(i32(biome * 3u + look.texel.x), i32(era)),
         field,
     );
-    let base = textureLoad(palette, texel, 0).rgb;
+    let ice = look.texel.w == 1u;
+    let base = select(textureLoad(palette, texel, 0).rgb,
+        mix(vec3<f32>(0.29, 0.66, 0.82), vec3<f32>(0.89, 0.96, 1.0),
+            smoothstep(0.0, 0.85, in.world_normal.y)), ice);
     let hue = signed_unit(seed) * look.colour.x;
     let value = 1.0 + signed_unit(seed ^ 0x9E3779u) * look.colour.y;
     // Wet: dark under the waterline, fading out over the band above it; a dry instance not at all.
@@ -467,7 +470,7 @@ fn solid_fragment(in: ScatterVertexOutput, is_front: bool) -> FragmentOutput {
     var roughness = -1.0;
     let footprint = pixel_footprint(length(in.world_position.xyz - view.world_position));
     let strength = 1.0 - smoothstep(NATURAL_RANGE_M.x, NATURAL_RANGE_M.y, footprint);
-    if strength > 0.0 {
+    if strength > 0.0 && !ice {
         let n = normalize(in.object_normal);
         let shift = vec3<f32>(
             f32(seed & 255u), f32((seed >> 8u) & 255u), f32((seed >> 16u) & 255u),

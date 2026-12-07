@@ -57,6 +57,8 @@
 //!   no water (the material binds the region's water, [`ScatterWater`]). It takes the water's
 //!   own depth pull plus [`FOAM_COLLAR_PULL_M`], so the water at its level never hides it.
 
+pub(crate) mod ice;
+
 use std::sync::Arc;
 
 use bevy::asset::RenderAssetUsages;
@@ -799,6 +801,7 @@ impl Plugin for BoulderPlugin {
 /// The systems (the scatter's material plugin comes from `ScatterPlugin`), for headless tests.
 pub(crate) fn add_boulder_systems(app: &mut App) {
     app.add_systems(Startup, spawn_boulder_set)
+        .add_systems(Update, ice::sync.after(TerrainSceneSystems))
         .add_systems(Update, sync_boulders.after(TerrainSceneSystems));
 }
 
@@ -816,6 +819,7 @@ fn spawn_boulder_set(
     // The look is a stand-in until the first region's.
     let look = ScatterLook::ZERO;
     let material = materials.add(scatter_material(&palette, look, &water));
+    ice::spawn(&mut commands, &mut meshes, &mut materials, &palette, &water);
     let shapes = boulder_meshes().map(|m| meshes.add(m)).to_vec();
     let set = commands
         .spawn((
@@ -1159,6 +1163,61 @@ mod tests {
             apron: field(17, APRON_SIZE_M),
             boulders,
         }
+    }
+
+    #[test]
+    fn polar_ice_meshes_and_placement() {
+        for k in 0..8 {
+            assert_closed_outward_flat(&ice::shape(k), k as usize);
+        }
+        let mut g = plane_grid(0., vec![]);
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(-500.);
+            f.water_level_m_mut().fill(0.);
+        }
+        for (lat, lon, berg) in [(70., -25., 6), (-67., 30., 4)] {
+            g.spec.center = geo_to_render(latlon_to_geo(lat, lon));
+            let ice = ice::field(&g, IVec2::ZERO, 0.);
+            assert!(ice.iter().any(|i| i.shape(8) < 4));
+            assert!(ice.iter().any(|i| i.shape(8) == berg));
+            assert_eq!(ice, ice::field(&g, IVec2::ZERO, 0.));
+        }
+        for f in [&mut g.inner, &mut g.apron] {
+            f.water_level_m_mut().fill(100.);
+        }
+        assert!(ice::field(&g, IVec2::ZERO, 0.).is_empty());
+    }
+
+    #[test]
+    fn polar_ice_ancient_bergs_require_reconstructed_land() {
+        let mut g = plane_grid(0., vec![]);
+        g.spec.snapshot = YearsBp(300e6);
+        g.spec.center = geo_to_render(latlon_to_geo(-78., 135.));
+        for f in [&mut g.inner, &mut g.apron] {
+            f.elevation_m_mut().fill(-500.);
+            f.water_level_m_mut().fill(0.);
+        }
+        let count = |g: &RegionGrid| {
+            let field = ice::field(g, IVec2::ZERO, 0.);
+            (
+                field.len(),
+                field.iter().filter(|i| i.shape(8) >= 4).count(),
+            )
+        };
+        let ocean = count(&g);
+        assert!(ocean.0 > 0);
+        assert_eq!(ocean.1, 0);
+        // Move a reconstructed coast east of the flight patch.
+        for f in [&mut g.inner, &mut g.apron] {
+            let n = f.res() as usize;
+            let coast = n / 2 + (100_000. / f.spacing_m()).ceil() as usize;
+            for row in f.elevation_m_mut().chunks_mut(n) {
+                row[coast..].fill(500.);
+            }
+        }
+        assert!(count(&g).1 > 0);
+        g.spec.snapshot = YearsBp(100e6);
+        assert_eq!(count(&g), (0, 0));
     }
 
     fn boulder_at(
@@ -2238,7 +2297,15 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let boulders = app.world().resource::<RegionBoulders>().material.clone();
         assert_ne!(material, boulders);
         let materials = app.world().resource::<Assets<ScatterMaterial>>();
-        assert_eq!(materials.len(), 2, "the boulders' and the collars'");
+        assert_eq!(materials.len(), 3, "boulders, foam collars and ice");
+        assert_eq!(
+            materials
+                .iter()
+                .filter(|(_, m)| m.extension.look.texel.w == 1)
+                .count(),
+            1,
+            "only the ice material uses the fixed waterline"
+        );
         let m = materials.get(&material).unwrap();
         assert_eq!(m.base.alpha_mode, AlphaMode::Mask(0.5));
         assert_eq!(m.extension.look, foam_collar_look());

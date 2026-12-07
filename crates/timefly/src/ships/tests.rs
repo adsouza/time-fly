@@ -593,3 +593,80 @@ fn deep_sea_traffic_passes_to_starboard() {
     assert!(a.at_m.z > 0. && b.at_m.z < 0.);
     assert!(a.at_m.z - b.at_m.z > v.hull.beam_m);
 }
+
+#[test]
+fn polar_ice_detour_rejoins_lane_and_dense_pack_closes_it() {
+    let (k, v) = shipped_vessels()
+        .iter()
+        .enumerate()
+        .find(|(_, v)| matches!(v.water, Water::SeaLane { .. }) && v.in_era(YearsBp(0.)))
+        .unwrap();
+    let mut spec = RegionSpec::new(geo_to_render(latlon_to_geo(69., -45.)), YearsBp(0.), 7);
+    spec.inner_res = 65;
+    spec.apron_res = 65;
+    let field = |size| {
+        let mut f = Field::dry(65, size, vec![-500.; 65 * 65], vec![[0; 4]; 65 * 65]);
+        f.water_level_m_mut().fill(0.);
+        f
+    };
+    let mut grid = RegionGrid {
+        spec,
+        inner: field(REGION_SIZE_M),
+        apron: field(APRON_SIZE_M),
+        boulders: vec![],
+    };
+    let rendered = crate::boulders::ice::field(&grid, IVec2::ZERO, 0.);
+    let berg = rendered
+        .iter()
+        .filter(|i| i.shape(8) >= 4)
+        .min_by_key(|i| i.translation.length() as i32)
+        .unwrap();
+    let p = berg.translation.xz().as_dvec2();
+    let chart = ice::Chart::new(&grid);
+    assert!(!chart.clear(p, v.hull, 0.), "no berth inside the iceberg");
+    let run = |g: &RegionGrid| {
+        let basis = g.spec.frame().basis();
+        let points = [-4000., 0., 4000.].map(|x| basis.local_to_dir(p.x + x, p.y).0);
+        trace_routes(
+            g,
+            &VesselRoutes {
+                age: Some(g.spec.snapshot),
+                routes: vec![(k, Ok(Route::new(points.to_vec(), true)))],
+            },
+        )
+    };
+    let shown = run(&grid);
+    assert_eq!(shown.len(), 1);
+    let path = &shown[0].path;
+    assert!(path.length_m() > 7800.);
+    assert!(
+        path.points()
+            .iter()
+            .any(|q| q.x > p.x + 1000. && (q.y - p.y).abs() < 1.)
+    );
+    for phase in 0..=(2. * path.length_m() / 10.) as usize {
+        let pose = boat_pose(
+            &grid,
+            path,
+            v,
+            &Ship {
+                route: 0,
+                slot: 0,
+                seed: 1,
+                phase_m: phase as f64 * 10.,
+                wake: Entity::PLACEHOLDER,
+            },
+            0.,
+        );
+        let at = pose.at_m.xz();
+        assert!(chart.clear(at, v.hull, 0.));
+        for i in rendered.iter().filter(|i| i.shape(8) >= 4) {
+            assert!(
+                at.distance(i.translation.xz().as_dvec2())
+                    > f64::from(i.scale) + 0.5 * v.hull.length_m.hypot(v.hull.beam_m)
+            );
+        }
+    }
+    grid.spec.center = geo_to_render(latlon_to_geo(81., -45.));
+    assert!(run(&grid).is_empty());
+}

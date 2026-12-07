@@ -160,6 +160,7 @@ pub fn moor_boats(
     };
     let vessels = shipped_vessels();
     let basis = grid.spec.frame().basis();
+    let chart = super::ice::Chart::new(&grid);
     harbours
         .by_tile
         .retain(|key, boats| match tiles.shown().any(|(k, _)| k == key) {
@@ -206,6 +207,9 @@ pub fn moor_boats(
             };
             let v = &vessels[vessel];
             for (k, berth) in found.into_iter().enumerate() {
+                if !chart.clear(berth.at_m, v.hull, 0.) {
+                    continue;
+                }
                 let root = spawn_hull(&mut commands, &assets, vessel, true);
                 commands.entity(root).insert(Moored {
                     vessel,
