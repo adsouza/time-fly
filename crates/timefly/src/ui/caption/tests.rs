@@ -163,3 +163,11 @@ fn the_alpha_follows_the_d5_timings() {
     assert_eq!(caption_alpha(CAPTION_TOTAL_S), 0.0);
     assert_eq!(caption_alpha(CAPTION_TOTAL_S + 5.0), 0.0);
 }
+
+#[test]
+fn eruption_caption_clears_wrapped_controls() {
+    let top = caption_top(500., 122., 54., 28.);
+    assert!(top + 28. + 8. <= 500. - 122. - 54.);
+    assert_eq!(caption_top(1080., 122., 24., 28.), 756.);
+    assert!(caption_top(500., 122., 54., 54.) < top);
+}
