@@ -326,7 +326,9 @@ fn volcanic_bins_keep_dense_chains_and_seam_neighbours() {
             let [start, end, ..] = rows[1 + volcanic_bin(z) * 64 + volcanic_bin(x)];
             assert!(
                 rows[start as usize..end as usize]
-                    .chunks_exact(2)
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
                     .any(|r| r[0] == vent.center_radius_rim)
             );
         }
