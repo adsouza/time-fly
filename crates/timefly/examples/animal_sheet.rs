@@ -1,5 +1,6 @@
-//! Renders every land animal model at rest with its coat material, headless to a PNG (the
-//! 2026-12-07 model review's check on the painted coats and smooth shading).
+//! Renders every land animal model at rest with its coat material, then every farm animal in
+//! each coat and pose with the stockyards' material, headless to a PNG (the 2026-12-07 model
+//! review's check on the painted coats, smooth shading and livestock).
 //!
 //! `cargo run -p timefly --example animal_sheet -- <out.png> [width height]`
 //!
@@ -29,11 +30,18 @@ use bevy::render::renderer::RenderDevice;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
+use timefly::settlement::livestock_sheet;
 use timefly::terrain::view::{
     REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
     REGION_SUN_LUX,
 };
 use timefly::{CoatMaterial, animal_sheet_models, register_coat_material};
+
+/// A model's material: a wild animal's coat, or the stockyards' vertex-coloured hide.
+enum Paint {
+    Coat(Box<CoatMaterial>),
+    Hide,
+}
 
 /// Cells a row (`ANIMAL_SHEET_COLUMNS` overrides it).
 const COLUMNS: usize = 8;
@@ -83,8 +91,18 @@ fn main() -> Result<(), String> {
         .and_then(|s| s.parse::<usize>().ok())
         .unwrap_or(COLUMNS)
         .max(1);
-    let models: Vec<(String, Vec<(Mesh, CoatMaterial)>)> = animal_sheet_models()
+    let wild = animal_sheet_models().into_iter().map(|(name, parts)| {
+        let parts: Vec<(Mesh, Paint)> = parts
+            .into_iter()
+            .map(|(mesh, coat)| (mesh, Paint::Coat(Box::new(coat))))
+            .collect();
+        (name, parts)
+    });
+    let farm = livestock_sheet()
         .into_iter()
+        .map(|(name, mesh)| (name, vec![(mesh, Paint::Hide)]));
+    let models: Vec<(String, Vec<(Mesh, Paint)>)> = wild
+        .chain(farm)
         .filter(|(name, _)| {
             only.as_deref()
                 .is_none_or(|o| o.split(',').any(|n| name.contains(n.trim())))
@@ -122,6 +140,14 @@ fn main() -> Result<(), String> {
     target.asset_usage = RenderAssetUsages::RENDER_WORLD;
     let target = world.resource_mut::<Assets<Image>>().add(target);
     let turn = Quat::from_rotation_y(yaw);
+    // As the stockyards' animals are drawn (settlement/livestock.rs).
+    let hide = world
+        .resource_mut::<Assets<StandardMaterial>>()
+        .add(StandardMaterial {
+            perceptual_roughness: 0.9,
+            emissive: timefly::ships::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
+            ..default()
+        });
     let mut labels = Vec::new();
     for (i, (name, parts)) in models.into_iter().enumerate() {
         let meshes: Vec<&Mesh> = parts.iter().map(|(m, _)| m).collect();
@@ -137,10 +163,18 @@ fn main() -> Result<(), String> {
         let transform = Transform::from_translation(origin - turn * mid * scale)
             .with_rotation(turn)
             .with_scale(Vec3::splat(scale));
-        for (mesh, material) in parts {
+        for (mesh, paint) in parts {
             let mesh = world.resource_mut::<Assets<Mesh>>().add(mesh);
-            let material = world.resource_mut::<Assets<CoatMaterial>>().add(material);
-            world.spawn((Mesh3d(mesh), MeshMaterial3d(material), transform));
+            match paint {
+                Paint::Coat(coat) => {
+                    let material = world.resource_mut::<Assets<CoatMaterial>>().add(*coat);
+                    world.spawn((Mesh3d(mesh), MeshMaterial3d(material), transform));
+                }
+                Paint::Hide => {
+                    let material = hide.clone();
+                    world.spawn((Mesh3d(mesh), MeshMaterial3d(material), transform));
+                }
+            }
         }
         labels.push((name, origin + Vec3::new(-CELL / 2. + 0.04, 0., STRIP / 2.)));
     }

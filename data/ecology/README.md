@@ -10,7 +10,7 @@ crop turns up, rarity, and where on a tile it stands.
 | `animals.json` | `crates/timefly/src/wildlife/ranges.rs` | Recent and Ice Age animals, deep-time Cenozoic mammals, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
 | `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
 | `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
-| `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, sheep and llamas in farm stockyards |
+| `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, zebu, water buffalo, sheep, goats, pigs, chickens, horses and llamas in farm stockyards |
 
 ## Boxes
 
@@ -49,7 +49,8 @@ A spot is in a range when any of its boxes holds it.
   wheat), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,
-  otherwise none.
+  otherwise none, so herds are listed newest first. Each pen keeps one of the herd's
+  animals, picked by the farm's seed: repeat an animal to make it commoner.
 
 Unknown keys, unknown animal or biome names, and malformed boxes fail the tests
 (`cargo test -p timefly --lib ranges` and `cargo test -p timefly_core --lib farms`).

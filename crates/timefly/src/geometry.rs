@@ -1,4 +1,5 @@
 //! Procedural primitives shared by ships, wildlife and plant details, flat or smooth shaded.
+use bevy::color::{Luminance, Mix};
 use bevy::{asset::RenderAssetUsages, mesh::PrimitiveTopology, prelude::*};
 
 /// Sides of a regular prism.
@@ -106,6 +107,12 @@ impl Builder {
     /// Appends `other` moved by `offset`.
     pub fn append_shifted(&mut self, other: &Builder, offset: Vec3) {
         let moved: Vec<Vec3> = other.positions.iter().map(|p| *p + offset).collect();
+        self.add(&moved, &other.triangles);
+    }
+
+    /// Appends `other` with every point moved by `f` (a turn about a joint, say).
+    pub fn append_with(&mut self, other: &Builder, f: impl Fn(Vec3) -> Vec3) {
+        let moved: Vec<Vec3> = other.positions.iter().map(|p| f(*p)).collect();
         self.add(&moved, &other.triangles);
     }
 
@@ -263,6 +270,56 @@ pub(crate) fn taper(b: &mut Builder, a: Vec3, end: Vec3, r: f32, tip: f32) {
             &[[0, 1, 2], [0, 2, 3], [4, 1, 0], [5, 3, 2]],
         );
     }
+}
+
+/// Small animals in one draw: the layers smooth shaded, their colours in the vertices with soft
+/// gradients baked in (darker toward the feet and along the back, a paler belly on any layer
+/// that isn't near-black), over a model `height` tall standing on y = 0.
+pub(crate) fn shaded_mesh(layers: &[(Builder, [u8; 3])]) -> Mesh {
+    let height = layers
+        .iter()
+        .flat_map(|(b, _)| b.positions.iter().map(|p| p.y))
+        .fold(0.0f32, f32::max)
+        .max(1e-3);
+    let smooth = |e0: f32, e1: f32, x: f32| {
+        let t = ((x - e0) / (e1 - e0)).clamp(0., 1.);
+        t * t * (3. - 2. * t)
+    };
+    let mut meshes = layers
+        .iter()
+        .filter(|(b, _)| !b.is_empty())
+        .map(|(b, [r, g, bl])| {
+            let base = Color::srgb_u8(*r, *g, *bl).to_linear();
+            let pale = base.mix(&Color::srgb_u8(236, 226, 200).to_linear(), 0.4);
+            let belly = if base.luminance() < 0.06 { 0. } else { 0.5 };
+            let (p, n) = smooth_corners(&b.positions, &b.triangles, SMOOTH_CREASE_DEG);
+            let colours: Vec<[f32; 4]> = p
+                .iter()
+                .zip(&n)
+                .map(|(p, n)| {
+                    let (y, up) = (p[1], n[1]);
+                    let under = smooth(0.15, -0.65, up) * smooth(0.03 * height, 0.2 * height, y);
+                    let back = smooth(0.35, 0.95, up) * smooth(0.45 * height, 0.8 * height, y);
+                    let shade = (1. - 0.14 * back) * (0.72 + 0.28 * smooth(0., 0.3 * height, y));
+                    let c = base.mix(&pale, under * belly) * shade;
+                    [c.red, c.green, c.blue, 1.]
+                })
+                .collect();
+            let uv = vec![[0.0f32, 0.0]; p.len()];
+            Mesh::new(
+                PrimitiveTopology::TriangleList,
+                RenderAssetUsages::RENDER_WORLD,
+            )
+            .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, p)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, n)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
+            .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
+        });
+    let mut mesh = meshes.next().expect("an animal has at least one layer");
+    for m in meshes {
+        mesh.merge(&m).expect("layers share attributes");
+    }
+    mesh
 }
 
 /// Bake small multi-colour details into one draw using vertex colours.

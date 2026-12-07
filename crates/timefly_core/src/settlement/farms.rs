@@ -15,9 +15,33 @@ pub const YARD_M: f64 = 34.;
 /// Animals a farm keeps in its stockyard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 pub enum Livestock {
+    /// Humpless (taurine) cattle.
     Cattle,
     Sheep,
     Llama,
+    /// Humped cattle of South Asia, and crossed into Africa's herds.
+    Zebu,
+    Goat,
+    Pig,
+    Chicken,
+    /// Water buffalo.
+    Buffalo,
+    Horse,
+}
+
+impl Livestock {
+    /// Every kind, in declaration order (the shell's meshes index by it).
+    pub const ALL: [Livestock; 9] = [
+        Livestock::Cattle,
+        Livestock::Sheep,
+        Livestock::Llama,
+        Livestock::Zebu,
+        Livestock::Goat,
+        Livestock::Pig,
+        Livestock::Chicken,
+        Livestock::Buffalo,
+        Livestock::Horse,
+    ];
 }
 
 /// The stockyard table in `data/ecology/livestock.json`.
@@ -321,18 +345,53 @@ mod tests {
     #[test]
     fn livestock_spread_from_the_near_east() {
         // Anatolia at 9.5 ka, but not yet Europe, China or the Cape.
-        assert_eq!(herded(38., 33., 9500.), [Cattle, Sheep]);
+        assert_eq!(herded(38., 33., 9500.), [Sheep, Goat, Cattle, Pig]);
         assert!(herded(48., 2., 9500.).is_empty());
-        assert_eq!(herded(48., 2., 6000.), [Cattle, Sheep]);
-        assert!(herded(35., 110., 6000.).is_empty());
+        assert!(herded(48., 2., 6000.).contains(&Pig));
+        assert!(herded(35., 110., 6000.).contains(&Pig));
+        assert!(herded(35., 110., 9500.).is_empty());
         assert!(herded(-33., 25., 3000.).is_empty());
-        assert_eq!(herded(-33., 25., 1000.), [Cattle, Sheep]);
-        // Llamas in the Andes before contact; cattle and sheep after it.
+        assert!(herded(-33., 25., 1000.).contains(&Cattle));
+        // Llamas in the Andes before contact; cattle, sheep and horses after it.
         assert_eq!(herded(-13.5, -72., 1000.), [Llama]);
         assert!(herded(40., -90., 1000.).is_empty());
-        assert_eq!(herded(40., -90., 97.), [Cattle, Sheep]);
+        let ranch = herded(40., -90., 97.);
+        assert!(ranch.contains(&Cattle) && ranch.contains(&Horse));
+        assert!(herded(-13.5, -72., 97.).contains(&Llama));
         // Australia from 1800.
         assert!(herded(-33., 150., 500.).is_empty());
         assert!(herded(-33., 150., 97.).contains(&Sheep));
+    }
+
+    #[test]
+    fn later_animals_arrive_on_their_dates() {
+        // Horses from about 2200 BCE, chickens from the early Iron Age, in Europe.
+        assert!(!herded(48., 2., 4500.).contains(&Horse));
+        assert!(herded(48., 2., 3500.).contains(&Horse));
+        assert!(!herded(48., 2., 3500.).contains(&Chicken));
+        assert!(herded(48., 2., 1000.).contains(&Chicken));
+        // Zebu and buffalo in South Asia, not humpless cattle.
+        let india = herded(25., 80., 1000.);
+        assert!(india.contains(&Zebu) && india.contains(&Buffalo) && !india.contains(&Cattle));
+        assert!(!herded(25., 80., 6000.).contains(&Buffalo));
+        // Pigs leave the Near East after the Islamic conquests.
+        assert!(herded(33., 44., 2000.).contains(&Pig));
+        assert!(!herded(33., 44., 500.).contains(&Pig));
+        // Every kind is kept somewhere today.
+        let places = [
+            (48., 2.),
+            (25., 80.),
+            (30., 110.),
+            (-13.5, -72.),
+            (10., 10.),
+        ];
+        for kind in super::Livestock::ALL {
+            assert!(
+                places
+                    .iter()
+                    .any(|&(lat, lon)| herded(lat, lon, 50.).contains(&kind)),
+                "{kind:?}"
+            );
+        }
     }
 }
