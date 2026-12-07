@@ -1400,6 +1400,40 @@ pub struct SliderHold {
     pub queued: Option<YearsBp>,
 }
 
+/// What a time the player picks on the slider does (design §9).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum TimeSelection {
+    /// A transition holds the slider: the pick replaces the change waiting for its end (none
+    /// when it is the held time), and the shown time stays.
+    Queue(SliderHold),
+    /// No transition: the time becomes the pick.
+    Set(YearsBp),
+    /// No transition, and the pick is the time shown: nothing changes, but a preview of the
+    /// pick is put back.
+    Same,
+}
+
+/// What picking `to` does while the slider's hold is `hold` and `shown` is the time shown.
+/// A pick during a transition replaces the pending one, even a pick of the displayed era.
+pub fn select_time(hold: SliderHold, shown: YearsBp, to: YearsBp) -> TimeSelection {
+    match hold.held {
+        Some(held) => TimeSelection::Queue(SliderHold {
+            held: Some(held),
+            queued: (to != held).then_some(to),
+        }),
+        None if to != shown => TimeSelection::Set(to),
+        None => TimeSelection::Same,
+    }
+}
+
+/// Whether the slider snaps to the stops (previewing while it moves, picking the nearest stop
+/// on release) rather than setting the time as it moves, in region state `state`: everywhere
+/// but on the globe, since a region is generated for a stop. Without region states (a bare
+/// app) it never snaps.
+pub fn slider_snaps(state: Option<RegionState>) -> bool {
+    state.is_some_and(|s| s != RegionState::Globe)
+}
+
 /// The time to show and the hold after it: during a transition (`holding`) the first time seen
 /// is held, and a time that moves off it is queued and put back; once the transition ends, a
 /// queued time is applied, once.

@@ -86,9 +86,10 @@ mod phase;
 pub use phase::{
     CLIMB_OUT_M, DIVE_LEAVE_KM, EXPECTED_GEN_S, Fade, FlyControls, HOLD_DRIFT, HOLD_MAX_S,
     HOP_END_MAX_S, HopEdge, NavAction, NavInputs, NavPhase, RETURN_MIN_MPS, RETURN_RATE_PER_S,
-    SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, World,
-    emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe, gather_density,
-    gather_elapsed_for, hold_slider, region_yaw, return_step_m, same_region, step_nav,
+    SNAPSHOT_FADE_S, START_TIMEOUT_S, SliderHold, TURN_BACK_INSIDE_M, TimeChange, TimeSelection,
+    World, emerge_altitude_km, emerge_density, emerge_height_m, fade_alpha, fly_on_globe,
+    gather_density, gather_elapsed_for, hold_slider, region_yaw, return_step_m, same_region,
+    select_time, slider_snaps, step_nav,
 };
 
 /// Navigation's floor (m above the drawn surface) for the placements made in a hop's hold, high
@@ -331,6 +332,60 @@ impl Default for Navigation {
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct NavigationSystems;
 
+/// Command: the player picked a time on the slider (a drag frame, a click, a key on the focused
+/// slider, or the stop a snapping slider settles on). Navigation decides what it does
+/// ([`select_time`]): queued while a transition holds the slider, set otherwise. The resulting
+/// `TimeChanged` is the logged event.
+#[derive(Message, Copy, Clone, Debug, PartialEq)]
+pub struct TimeSelectionRequested {
+    pub to: YearsBp,
+    pub cause: TimeChangeCause,
+}
+
+/// The system that applies [`TimeSelectionRequested`]: before navigation, so a pick lands in
+/// the frame it is made. The slider's systems that send picks order themselves before it.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct TimeSelectionSystems;
+
+/// The time-selection command and its handler. [`RegionNavigationPlugin`] adds it; an app
+/// with the slider but no navigation (a UI test) adds it alone.
+pub struct TimeSelectionPlugin;
+
+impl Plugin for TimeSelectionPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<TimeSelectionRequested>().add_systems(
+            Update,
+            select_times
+                .in_set(TimeSelectionSystems)
+                .before(NavigationSystems),
+        );
+    }
+}
+
+/// Applies the player's time picks in order: [`select_time`] against the slider's hold.
+/// Without navigation there is no hold, so a pick sets the time.
+fn select_times(
+    mut picks: MessageReader<TimeSelectionRequested>,
+    mut nav: Option<ResMut<Navigation>>,
+    mut time: GlobeTimeWriter,
+) {
+    for pick in picks.read() {
+        let hold = nav.as_ref().map_or_else(SliderHold::default, |n| n.slider);
+        match select_time(hold, time.years(), pick.to) {
+            TimeSelection::Queue(hold) => {
+                if let Some(nav) = nav.as_mut() {
+                    nav.slider = hold;
+                }
+                // Put the held thumb and label back in PostUpdate.
+                time.refresh_display();
+            }
+            TimeSelection::Set(to) => time.set(to, pick.cause),
+            // Put a snapping slider's preview back.
+            TimeSelection::Same => time.refresh_display(),
+        }
+    }
+}
+
 /// `Backspace` climbs out of a region (or out of a dive).
 pub const LEAVE_KEY: KeyCode = KeyCode::Backspace;
 
@@ -342,7 +397,8 @@ impl Plugin for RegionNavigationPlugin {
         crate::clock::add_load_clock(app);
         add_cloud_density(app);
         add_placement_clearance(app);
-        app.init_resource::<Navigation>()
+        app.add_plugins(TimeSelectionPlugin)
+            .init_resource::<Navigation>()
             .init_resource::<NavigationNotices>()
             .init_resource::<HopRequest>()
             .add_domain_event::<NavPhaseChanged>()
@@ -489,7 +545,7 @@ fn gather_time_change(
 #[derive(SystemParam)]
 struct Flies<'w> {
     intent: ResMut<'w, FlightIntent>,
-    throttles: ResMut<'w, crate::flight_input::Throttles>,
+    throttles: crate::flight_input::ThrottleControl<'w>,
     /// Both flies; each placement goes through it, so the HUD's speed meter skips the jump.
     placer: FlyPlacer<'w>,
     look: ResMut<'w, GlobeLook>,
@@ -768,6 +824,7 @@ fn navigate(
         caption: show_caption,
         notice: show_notice,
         age: building.filter(|_| show_reconstruct),
+        clouded: nav.density > 0.0,
     });
 }
 
@@ -781,6 +838,8 @@ pub struct NavigationNotices {
     pub notice: bool,
     /// The age the reconstruction line names ([`reconstruct_text`]), while it shows.
     pub age: Option<YearsBp>,
+    /// Whether navigation's cloud covers any of the view (its density is above zero).
+    pub clouded: bool,
 }
 
 /// Frame time and the ground below the region fly for [`NavAction::EaseFly`].

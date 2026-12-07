@@ -55,11 +55,35 @@ MEMOS = {
 }
 IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
 
+# Shared shell state and the files allowed to write it (spec §19, "time writes and HUD reads").
+# Anything else that writes one goes through its owner's writer `SystemParam` or a command
+# message. Where two files are listed, each writes a part the other never touches.
 WRITERS = {
     "FlyPlacements": {"application/placement.rs"},
     "GlobeTime": {"time.rs"},
     "FlyState": {"application/placement.rs", "fly_camera/mod.rs"},
     "GlobeFlightState": {"application/placement.rs", "globe_flight.rs"},
+    # Navigation owns its state; the slider sends `TimeSelectionRequested`.
+    "Navigation": {"region/navigate/mod.rs"},
+    "NavigationNotices": {"region/navigate/mod.rs"},
+    # The keys step the throttles; navigation and the fly use `ThrottleControl`.
+    "Throttles": {"flight_input/mod.rs"},
+    # The region's chase camera recentres the origin on the eye; the terrain resets it to the
+    # region's centre when it builds a new region.
+    "RenderOrigin": {"fly_camera/chase.rs", "terrain/mod.rs"},
+    # Each world writes the fly's pose and altitude while it shows the fly: the region's chase
+    # camera, or the globe flight.
+    "FlyPose": {"fly_camera/chase.rs", "globe_flight.rs"},
+    "FlyAltitude": {"fly_camera/chase.rs", "globe_flight.rs"},
+    # The read models the HUD reads.
+    "FlyPlace": {"application/position.rs"},
+    "FlyMotion": {"application/position.rs"},
+    "MeasuredSpeeds": {"ui/measured_speed.rs"},
+    # The two jobs that load tiles share the cache: the region job (relief tiles, the
+    # overview) and the hydro job (river tiles).
+    "TileCache": {"region/job.rs", "hydro/job.rs"},
+    # Region state moves only through the region job's outcomes.
+    "NextState<RegionState>": {"region/job.rs"},
 }
 
 
@@ -69,6 +93,9 @@ QUIET_MESSAGES = {
     "GpuFrameMeasured",
     # The HUD's request for a bug shot: the shot logs where it writes its file.
     "ShotRequested",
+    # The slider's time pick, as often as every frame of a drag: the `TimeChanged` it leads
+    # to is the logged event.
+    "TimeSelectionRequested",
 }
 # Modules that write files themselves: the storage seam, diagnostics (which records its own
 # failures) and the headless tools, which report on stdout.
@@ -134,6 +161,46 @@ def aspect_violations(app_root):
                 yield f"{relative}: domain event {name} must be registered through DiagnosticsAppExt"
 
 
+def block_end(source, start):
+    """The index of the `}` closing the block opened just before `start`, or `None`. Braces in
+    comments, strings and character literals don't count."""
+    depth, i, n = 1, start, len(source)
+    while i < n:
+        char = source[i]
+        if source.startswith("//", i):
+            i = source.find("\n", i)
+            i = n if i < 0 else i
+            continue
+        if source.startswith("/*", i):
+            j = source.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        raw = None
+        if char in "rb" and (i == 0 or not (source[i - 1].isalnum() or source[i - 1] == "_")):
+            raw = re.match(r'b?r(#*)"', source[i:i + 12])
+        if raw:
+            close = '"' + raw.group(1)
+            j = source.find(close, i + raw.end())
+            i = n if j < 0 else j + len(close)
+            continue
+        if char == '"':
+            i += 1
+            while i < n and source[i] != '"':
+                i += 2 if source[i] == "\\" else 1
+            i += 1
+            continue
+        if char == "'":
+            literal = re.match(r"'(?:\\[^']{1,8}|[^\\'])'", source[i:i + 12])
+            if literal:
+                i += literal.end()
+                continue
+        depth += (char == "{") - (char == "}")
+        if depth == 0:
+            return i
+        i += 1
+    return None
+
+
 def production(path):
     # Test modules may construct arbitrary fixtures, including cross-context examples.
     source = path.read_text()
@@ -141,12 +208,9 @@ def production(path):
     for match in reversed(list(re.finditer(
         r"#\[cfg\(test\)\]\s*(?:pub(?:\([\w:]+\))?\s+)?mod\s+\w+\s*\{", source
     ))):
-        depth = 1
-        for end in range(match.end(), len(source)):
-            depth += (source[end] == "{") - (source[end] == "}")
-            if depth == 0:
-                source = source[:match.start()] + source[end + 1:]
-                break
+        end = block_end(source, match.end())
+        if end is not None:
+            source = source[:match.start()] + source[end + 1:]
     return re.sub(r"//[^\n]*", "", source)
 
 
@@ -197,7 +261,9 @@ def normalized(source):
 
 
 def writes(source, state):
-    ty = rf"(?:\w+::)*{state}\b"
+    # A generic state (`NextState<RegionState>`) may be spaced or path-qualified inside.
+    name = re.escape(state).replace("<", r"\s*<\s*(?:\w+::)*").replace(">", r"\s*>")
+    ty = rf"(?:\w+::)*{name}(?!\w)"
     generic = r"\b(?:ResMut|(?:get_)?resource_mut::|remove_resource::|(?:try_)?resource_scope::|insert_resource::)\s*<\s*(?:'\w+,\s*)?"
     return (re.search(generic + ty + r"\s*[,>]", source)
             or re.search(r"\binsert_resource\s*\(\s*" + ty, source))
@@ -291,6 +357,10 @@ def check_negative_examples():
             "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
         )
         (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
+        (app / "src/braces.rs").write_text(
+            "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
+            "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
+        )
         (app / "src/region.rs").write_text("use crate::ui::TEXT_COLOR;")
         (app / "src/loader.rs").write_text(
             "impl AssetLoader for Bare { async fn load(&self) -> R { parse(b) } }"
@@ -316,6 +386,7 @@ def check_negative_examples():
             "alias.rs must use the application writer for FlyState",
             "direct.rs must use the application writer for GlobeTime",
             "direct.rs must use the application writer for FlyPlacements",
+            "braces.rs must use the application writer for NextState<RegionState>",
             "hydrology.rs cannot import settlement",
             "flight.rs cannot import worldgen",
             "application.rs cannot import ui",

@@ -145,13 +145,13 @@ fn the_caption_fades_in_holds_and_fades_out() {
 #[test]
 fn captions_wait_while_the_cloud_is_up() {
     let mut app = app();
-    app.insert_resource(Navigation {
-        density: 1.0,
+    app.insert_resource(NavigationNotices {
+        clouded: true,
         ..default()
     });
     app.insert_resource(place_in_region(ECUADOR_COAST, CE_850));
     assert!(frames(&mut app, 3.0).iter().all(Option::is_none));
-    app.world_mut().resource_mut::<Navigation>().density = 0.0;
+    app.world_mut().resource_mut::<NavigationNotices>().clouded = false;
     assert!(frames(&mut app, 1.0).iter().any(Option::is_some));
 }
 

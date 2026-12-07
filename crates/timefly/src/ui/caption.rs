@@ -8,7 +8,7 @@
 //! - **The stay count**, which goes up on every `RegionEntered` (a dive's arrival and a hop's
 //!   swap) and `RegionLeft`.
 //! - **The centred line**: while "Descending…" or the reconstruction line shows, or the cloud is
-//!   up, captions wait ([`Navigation`]).
+//!   up, captions wait ([`NavigationNotices`]).
 //!
 //! It then fades the text node: in over [`CAPTION_FADE_IN_S`], held for [`CAPTION_HOLD_S`], out
 //! over [`CAPTION_FADE_OUT_S`] ([`caption_alpha`]), on the [`LoadClock`].
@@ -26,7 +26,7 @@ use super::fonts::FontRole;
 use super::notices::{DescendingCaption, ReconstructLine};
 use super::position::{FlyPlace, ShotWorld};
 use crate::clock::{LoadClock, add_load_clock};
-use crate::region::navigate::Navigation;
+use crate::region::navigate::NavigationNotices;
 use crate::region::{RegionEntered, RegionLeft};
 
 /// The caption's font size (px): a little under the dive line's 24.
@@ -114,7 +114,7 @@ type BusyLine = (
 fn update_caption(
     place: Res<FlyPlace>,
     clock: Res<LoadClock>,
-    nav: Option<Res<Navigation>>,
+    notices: Option<Res<NavigationNotices>>,
     mut entered: MessageReader<RegionEntered>,
     mut left: MessageReader<RegionLeft>,
     lines: Query<&Node, BusyLine>,
@@ -128,8 +128,8 @@ fn update_caption(
 
     if let Some(place) = place.0 {
         let age = YearsBp(place.era_years);
-        let busy = nav.is_some_and(|n| n.density > 0.0)
-            || lines.iter().any(|n| n.display != Display::None);
+        let busy =
+            notices.is_some_and(|n| n.clouded) || lines.iter().any(|n| n.display != Display::None);
         let stay = captions.stay;
         let state = captions
             .state

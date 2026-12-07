@@ -3,8 +3,8 @@
 //! whatever moves it (the throttles, the scroll wheel, a bench's script, a dive, a hop, an
 //! emergence, a climb out), never the numbers the keys command.
 //!
-//! Each frame [`measure_speeds`] samples the fly in the world [`FlyPlace`] shows it in
-//! ([`FlySample`]: the region's [`FlyState`] or the globe's [`GlobeFlightState`]) and
+//! Each frame [`measure_speeds`] takes the fly's sample in the world the HUD shows it in from
+//! the [`FlyMotion`] read model ([`FlySample`]: the region's fly or the globe's) and
 //! [`step_speeds`] turns two samples into [`MeasuredSpeeds`]: **Cruise** is the speed along the
 //! heading, horizontally (signed, backward negative; strafing moves neither line), **Climb** the
 //! vertical speed (signed), over `Time<Real>`, smoothed with the time constant
@@ -26,19 +26,16 @@
 //!   travel can exceed that speed when several wheel events arrive in one frame;
 //! - the frame took no time.
 //!
-//! The render origin's recentring does not touch the sampled position (`FlyState::pos_m` is
+//! The render origin's recentring does not touch the sampled position (the region's sample is
 //! region-local; only the drawn transforms are recentred), so it needs no guard. Nor does the
 //! hover bob, which is drawn only.
 
-use bevy::math::DVec3;
 use bevy::prelude::*;
-use timefly_core::flight::globe::GlobeFlight;
 
-use super::position::{FlyPlace, ShotWorld, update_fly_place};
+pub use super::position::FlySample;
+use super::position::{FlyMotion, ShotWorld, update_fly_place};
 pub use crate::application::placement::{FlyPlacements, FlyPlacer};
-use crate::fly_camera::{FlyState, MAX_STEP_S};
-use crate::globe::EARTH_RADIUS_KM;
-use crate::globe_flight::GlobeFlightState;
+use crate::fly_camera::MAX_STEP_S;
 
 /// The smoothing's time constant (s): readable numbers, still following a change within a
 /// second.
@@ -60,54 +57,6 @@ pub const MAX_PLAUSIBLE_MPS: f64 = 1.0e8;
 pub struct MeasuredSpeeds {
     pub cruise_mps: f64,
     pub climb_mps: f64,
-}
-
-/// The fly as the meter samples it in one frame.
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct FlySample {
-    /// The world the position is in.
-    pub world: ShotWorld,
-    /// [`FlyPlacements`] when sampled: a change between two samples is a placement.
-    pub placements: u32,
-    /// Where the fly is (m): region-local (y up), or on the globe from its centre in the render
-    /// frame (the direction times the radius plus the altitude).
-    pub pos_m: DVec3,
-    /// The horizontal heading: a unit vector perpendicular to `up`.
-    pub heading: DVec3,
-    /// Up at the fly: a unit vector.
-    pub up: DVec3,
-}
-
-impl FlySample {
-    /// The region's fly: its local position, facing `−z` turned by its yaw, up `+y`.
-    pub fn region(fly: &FlyState, placements: FlyPlacements) -> FlySample {
-        let yaw = f64::from(fly.yaw);
-        FlySample {
-            world: ShotWorld::Region,
-            placements: placements.count(),
-            pos_m: fly.pos_m,
-            heading: DVec3::new(-yaw.sin(), 0.0, -yaw.cos()),
-            up: DVec3::Y,
-        }
-    }
-
-    /// The globe's fly: its point on the sphere at its altitude, its tangent heading, up along
-    /// its direction.
-    pub fn globe(flight: &GlobeFlight, placements: FlyPlacements) -> FlySample {
-        let up = flight.dir.normalize();
-        FlySample {
-            world: ShotWorld::Globe,
-            placements: placements.count(),
-            pos_m: up * (EARTH_RADIUS_KM + flight.altitude_km) * 1000.0,
-            heading: horizontal(flight.heading, up).unwrap_or(DVec3::ZERO),
-            up,
-        }
-    }
-}
-
-/// `v` with its part along the unit `up` removed, as a unit vector (`None` when nothing is left).
-fn horizontal(v: DVec3, up: DVec3) -> Option<DVec3> {
-    (v - up * v.dot(up)).try_normalize()
 }
 
 /// The smoothed speeds after a frame of `dt_s` seconds (`Time<Real>`) from `prev` to `now`
@@ -221,22 +170,15 @@ impl SpeedMeter {
     }
 }
 
-/// Samples the fly in the world the HUD shows it in and steps [`MeasuredSpeeds`] through the
+/// Steps the fly's sample in the world the HUD shows it in ([`FlyMotion`]) and steps [`MeasuredSpeeds`] through the
 /// [`SpeedMeter`].
 fn measure_speeds(
-    place: Res<FlyPlace>,
-    fly: Res<FlyState>,
-    flight: Res<GlobeFlightState>,
-    placements: Res<FlyPlacements>,
+    motion: Res<FlyMotion>,
     time: Res<Time<Real>>,
     mut meter: Local<SpeedMeter>,
     mut speeds: ResMut<MeasuredSpeeds>,
 ) {
-    let now = place.0.map(|p| match p.world {
-        ShotWorld::Region => FlySample::region(&fly, *placements),
-        ShotWorld::Globe => FlySample::globe(&flight.0, *placements),
-    });
-    let next = meter.step(now, time.delta_secs_f64(), *speeds);
+    let next = meter.step(motion.0, time.delta_secs_f64(), *speeds);
     if *speeds != next {
         *speeds = next;
     }
@@ -257,9 +199,13 @@ impl Plugin for MeasuredSpeedPlugin {
 mod tests {
     use super::*;
     use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE};
+    use crate::fly_camera::FlyState;
     use crate::region::navigate::PLACEMENT_MPS;
+    use bevy::math::DVec3;
     use timefly_core::flight::altitudes::GLOBE_MAX_ALTITUDE_KM;
+    use timefly_core::flight::globe::GlobeFlight;
     use timefly_core::flight::globe::globe_speed_km_s;
+    use timefly_core::geo::EARTH_RADIUS_KM;
 
     /// A region sample at `pos` facing `heading` (unit, horizontal).
     fn region(pos: DVec3, heading: DVec3, placements: u32) -> FlySample {
@@ -699,7 +645,10 @@ mod tests {
 #[cfg(test)]
 mod properties {
     use super::*;
+    use crate::fly_camera::FlyState;
+    use bevy::math::DVec3;
     use proptest::prelude::*;
+    use timefly_core::flight::globe::GlobeFlight;
 
     /// A region sample anywhere in the field, heading anywhere.
     fn region(placements: u32) -> impl Strategy<Value = FlySample> {
