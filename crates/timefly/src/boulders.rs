@@ -2297,7 +2297,15 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         let boulders = app.world().resource::<RegionBoulders>().material.clone();
         assert_ne!(material, boulders);
         let materials = app.world().resource::<Assets<ScatterMaterial>>();
-        assert_eq!(materials.len(), 2, "the boulders' and the collars'");
+        assert_eq!(materials.len(), 3, "boulders, foam collars and ice");
+        assert_eq!(
+            materials
+                .iter()
+                .filter(|(_, m)| m.extension.look.texel.w == 1)
+                .count(),
+            1,
+            "only the ice material uses the fixed waterline"
+        );
         let m = materials.get(&material).unwrap();
         assert_eq!(m.base.alpha_mode, AlphaMode::Mask(0.5));
         assert_eq!(m.extension.look, foam_collar_look());

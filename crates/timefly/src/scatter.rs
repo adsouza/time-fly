@@ -1465,9 +1465,10 @@ mod tests {
         assert_eq!(tag(0.0), 5);
         // The shader reads it the same way.
         // (A field boulder's top byte is its biome and era instead: never wet.)
+        // Ice uses an exact half-height waterline in both shader stages.
         assert_eq!(
             SCATTER_WESL
-                .matches("let wet = select(f32(tag >> 24u) / 255.0, 0.0, field);")
+                .matches("let wet = select(select(f32(tag >> 24u) / 255.0, 0.0, field), 0.5, look.texel.w == 1u);")
                 .count(),
             2
         );
