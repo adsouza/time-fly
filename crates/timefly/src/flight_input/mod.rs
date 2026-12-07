@@ -33,6 +33,37 @@ pub(crate) use self::throttle_rules::ThrottleLimits;
 use self::throttle_rules::{apply_limits, controls_handed_over};
 use self::touch::Gestures;
 
+/// The writer of [`Throttles`] for everything but the keys (which this module steps itself):
+/// navigation stops them for a placement and caps them through a crossing, and the region fly
+/// stops cruising after an impact. Every write goes through here, as time's do through
+/// `GlobeTimeWriter`, so the throttles have one owner.
+#[derive(SystemParam)]
+pub struct ThrottleControl<'w> {
+    throttles: ResMut<'w, Throttles>,
+}
+
+impl ThrottleControl<'_> {
+    /// The cruise multiple: forward above zero, backward below.
+    pub fn cruise(&self) -> f32 {
+        self.throttles.cruise()
+    }
+
+    /// Both throttles to zero ([`Throttles::stop`]).
+    pub fn stop(&mut self) {
+        self.throttles.stop();
+    }
+
+    /// Stops cruising after an impact ([`Throttles::stop_cruise`]).
+    pub(crate) fn stop_cruise(&mut self) {
+        self.throttles.stop_cruise();
+    }
+
+    /// Caps the cruise through a crossing ([`Throttles::cross_clouds`]).
+    pub(crate) fn cross_clouds(&mut self) {
+        self.throttles.cross_clouds();
+    }
+}
+
 /// Time constant for the part of a scroll gesture that continues after the event.
 const SCROLL_COAST_S: f64 = 0.12;
 const MAX_SCROLL_COAST_LINES: f64 = 4.0;

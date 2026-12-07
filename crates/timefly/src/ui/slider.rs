@@ -29,8 +29,8 @@ use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::RegionState;
-use crate::region::navigate::{Navigation, NavigationSystems};
-use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, nearest_stop};
+use crate::region::navigate::{TimeSelectionRequested, TimeSelectionSystems, slider_snaps};
+use crate::time::{GlobeTime, TimeChangeCause, nearest_stop};
 
 /// Opacity of the idle UI.
 pub const IDLE_OPACITY: f32 = 0.3;
@@ -148,6 +148,8 @@ impl Plugin for SliderUiPlugin {
             .init_resource::<UiOpacity>()
             .init_resource::<SliderDrag>()
             .add_domain_event::<SliderDragged>()
+            // Navigation handles the picks; the slider only sends them.
+            .add_message::<TimeSelectionRequested>()
             .add_systems(Startup, spawn_slider)
             .add_observer(on_slider_change)
             .add_systems(
@@ -157,7 +159,7 @@ impl Plugin for SliderUiPlugin {
                     hide_under_credits,
                     (
                         track_slider_drags,
-                        apply_snapped_slider.before(NavigationSystems),
+                        apply_snapped_slider.before(TimeSelectionSystems),
                     )
                         .chain(),
                 ),
@@ -314,7 +316,7 @@ struct SliderDrag {
 
 /// Whether the slider snaps to stops: while a region is generating or shown.
 fn snapping(region: Option<&State<RegionState>>) -> bool {
-    region.is_some_and(|s| *s.get() != RegionState::Globe)
+    slider_snaps(region.map(|s| *s.get()))
 }
 
 /// Domain event: a slider drag started or ended. `TimeChanged` logs each drag frame at
@@ -355,18 +357,8 @@ fn track_slider_drags(
     }
 }
 
-/// A selection during a transition replaces the pending choice, even if the player
-/// selects the displayed era. Idle frames never call this.
-fn queue_selection(nav: Option<ResMut<Navigation>>, to: YearsBp) -> bool {
-    let Some(mut nav) = nav else { return false };
-    let Some(held) = nav.slider.held else {
-        return false;
-    };
-    nav.slider.queued = (to != held).then_some(to);
-    true
-}
-
-/// Dragging (or clicking) the slider sets the globe time; while it snaps, it only previews.
+/// Dragging (or clicking) the slider picks a time for navigation to apply
+/// ([`TimeSelectionRequested`]); while it snaps, it only previews.
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 fn on_slider_change(
     change: On<ValueChange<f32>>,
@@ -375,8 +367,8 @@ fn on_slider_change(
     region: Option<Res<State<RegionState>>>,
     mut labels: Labels,
     mut commands: Commands,
-    mut time: GlobeTimeWriter,
-    nav: Option<ResMut<Navigation>>,
+    time: Res<GlobeTime>,
+    mut picks: MessageWriter<TimeSelectionRequested>,
 ) {
     let Ok(state) = sliders.get(change.source) else {
         return;
@@ -396,36 +388,26 @@ fn on_slider_change(
     } else {
         years_for(f64::from(value))
     };
-    if queue_selection(nav, to) {
-        time.refresh_display(); // Restore the held thumb and label in PostUpdate.
-        return;
-    }
-    if to != from {
-        // A click on the track or a key on the focused slider is one change, logged at `info`
-        // by its cause. (A drag's final value arrives after the widget clears `dragging`, while
-        // the drag is still recorded as in progress.)
-        let cause = if !state.dragging && drag.started.is_none() {
-            TimeChangeCause::SliderClick
-        } else {
-            TimeChangeCause::Slider
-        };
-        time.set(to, cause);
-    }
+    // A click on the track or a key on the focused slider is one change, logged at `info`
+    // by its cause. (A drag's final value arrives after the widget clears `dragging`, while
+    // the drag is still recorded as in progress.)
+    let cause = if !state.dragging && drag.started.is_none() {
+        TimeChangeCause::SliderClick
+    } else {
+        TimeChangeCause::Slider
+    };
+    picks.write(TimeSelectionRequested { to, cause });
 }
 
-/// While the slider snaps: once the pointer is released (no drag, no button held), sets the
-/// time to the stop nearest the pending value, or puts the thumb and label back if that is
-/// the stop already shown.
-#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+/// While the slider snaps: once the pointer is released (no drag, no button held), picks the
+/// stop nearest the pending value. If that is the stop already shown, navigation puts the
+/// thumb and label back.
 fn apply_snapped_slider(
     mut drag: ResMut<SliderDrag>,
     region: Option<Res<State<RegionState>>>,
     mouse: Option<Res<ButtonInput<MouseButton>>>,
-    sliders: Query<(Entity, &SliderDragState), With<TimeSlider>>,
-    mut labels: Labels,
-    mut commands: Commands,
-    mut time: GlobeTimeWriter,
-    nav: Option<ResMut<Navigation>>,
+    sliders: Query<&SliderDragState, With<TimeSlider>>,
+    mut picks: MessageWriter<TimeSelectionRequested>,
 ) {
     let Some(value) = drag.pending else {
         return;
@@ -434,28 +416,16 @@ fn apply_snapped_slider(
         drag.pending = None;
         return;
     }
-    let held = sliders.iter().any(|(_, d)| d.dragging)
-        || mouse.is_some_and(|m| m.pressed(MouseButton::Left));
+    let held =
+        sliders.iter().any(|d| d.dragging) || mouse.is_some_and(|m| m.pressed(MouseButton::Left));
     if held {
         return;
     }
     drag.pending = None;
-    let from = time.years();
-    let to = nearest_stop(years_for(f64::from(value)));
-    if queue_selection(nav, to) {
-        time.refresh_display();
-        return;
-    }
-    if to != from {
-        time.set(to, TimeChangeCause::SliderSnap);
-        return;
-    }
-    // The same stop: the time does not change, so put the preview back by hand.
-    let value = widget_value_for(from) as f32;
-    for (entity, _) in &sliders {
-        commands.entity(entity).insert(SliderValue(value));
-    }
-    update_labels(&mut labels, from);
+    picks.write(TimeSelectionRequested {
+        to: nearest_stop(years_for(f64::from(value))),
+        cause: TimeChangeCause::SliderSnap,
+    });
 }
 
 /// Moves the thumb and the label when the time changes from elsewhere (keys, the bench).
@@ -574,13 +544,14 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
 
     use super::*;
+    use crate::region::navigate::{Navigation, TimeSelectionPlugin};
     use crate::time::{TimePlugin, nearest_stop};
 
     fn app() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<ButtonInput<KeyCode>>()
-            .add_plugins((TimePlugin, SliderUiPlugin));
+            .add_plugins((TimePlugin, SliderUiPlugin, TimeSelectionPlugin));
         app.update();
         app
     }
@@ -732,7 +703,7 @@ mod tests {
             .init_state::<RegionState>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Seen>()
-            .add_plugins((TimePlugin, SliderUiPlugin))
+            .add_plugins((TimePlugin, SliderUiPlugin, TimeSelectionPlugin))
             .add_systems(
                 Last,
                 |mut seen: ResMut<Seen>, mut r: MessageReader<TimeChanged>| {

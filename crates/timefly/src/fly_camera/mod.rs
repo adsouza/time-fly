@@ -105,7 +105,7 @@ use crate::application::position::{Altitude, FlyAltitude};
 use crate::creature::{FlyPose, HOVER_EASE_S, bank_step, hover_offset, pitch_step};
 use crate::diagnostics::aspects::DiagnosticsAppExt;
 pub use crate::flight_input::{CLIMB_RANGE, CRUISE_RANGE, FlightAxes as KeyInput, clamp_axes};
-use crate::flight_input::{FlightIntent, ThrottleLimits, Throttles, add_flight_input};
+use crate::flight_input::{FlightIntent, ThrottleControl, ThrottleLimits, add_flight_input};
 use crate::plants::obstacles::NearObstacles;
 use crate::region::navigate::{NavPhase, Navigation, NavigationSystems};
 use crate::region::{ActiveRegion, CAMERA_START_ALTITUDE_M};
@@ -317,7 +317,7 @@ fn step_fly(
     mut fly: ResMut<FlyState>,
     near: Option<Res<NearObstacles>>,
     mut bumps: MessageWriter<FlyBumped>,
-    mut throttles: ResMut<Throttles>,
+    mut throttles: ThrottleControl,
     mut limits: ResMut<ThrottleLimits>,
 ) {
     // Around a hop's lift, navigation owns height and slows the fly in the cloud.

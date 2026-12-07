@@ -1652,6 +1652,8 @@ fn critically_damped_smoothing_settles_without_overshoot() {
 mod chase {
     use std::sync::Arc;
 
+    use crate::flight_input::Throttles;
+
     use bevy::asset::AssetPlugin;
     use bevy::render::storage::ShaderBuffer;
     use bevy::time::TimeUpdateStrategy;

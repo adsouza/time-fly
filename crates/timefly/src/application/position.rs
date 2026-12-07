@@ -1,15 +1,19 @@
-//! Shared flight position projection for the HUD, persistence and captures.
+//! Shared flight position projection for the HUD, persistence and captures: the read models
+//! [`FlyPlace`] (where the fly is, as the HUD shows it) and [`FlyMotion`] (the fly as the speed
+//! meter and the minimap sample it). The HUD reads these, never the flight state itself.
+use crate::application::placement::FlyPlacements;
 use crate::fly_camera::{FlyState, chase_look_pitch_deg};
 use crate::globe_flight::{GlobeFlightState, GlobeLook};
 use crate::region::navigate::GEOGRAPHIC_FRAME_MAX_YEARS;
 use crate::terrain::TerrainScene;
 use crate::time::GlobeTime;
+use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::chase::{globe_look_offset_range, globe_look_pitch_deg};
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::flight::position::{compass_bearing_deg, region_bearing_deg};
-use timefly_core::geo::{RenderDir, geo_to_latlon, render_to_geo};
+use timefly_core::geo::{EARTH_RADIUS_KM, RenderDir, geo_to_latlon, render_to_geo};
 use timefly_core::region::frame::RegionFrame;
 use timefly_core::worldgen::generate::RegionSpec;
 /// The fly's altitude above sea level, in the active world's units.
@@ -63,6 +67,65 @@ impl Place {
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
 pub struct FlyPlace(pub Option<Place>);
 
+/// The fly as the speed meter and the minimap sample it in one frame.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct FlySample {
+    /// The world the position is in.
+    pub world: ShotWorld,
+    /// [`FlyPlacements`] when sampled: a change between two samples is a placement.
+    pub placements: u32,
+    /// Where the fly is (m): region-local (y up), or on the globe from its centre in the render
+    /// frame (the direction times the radius plus the altitude).
+    pub pos_m: DVec3,
+    /// The horizontal heading: a unit vector perpendicular to `up`.
+    pub heading: DVec3,
+    /// Up at the fly: a unit vector.
+    pub up: DVec3,
+}
+
+impl FlySample {
+    /// The region's fly: its local position, facing `−z` turned by its yaw, up `+y`.
+    pub fn region(fly: &FlyState, placements: FlyPlacements) -> FlySample {
+        let yaw = f64::from(fly.yaw);
+        FlySample {
+            world: ShotWorld::Region,
+            placements: placements.count(),
+            pos_m: fly.pos_m,
+            heading: DVec3::new(-yaw.sin(), 0.0, -yaw.cos()),
+            up: DVec3::Y,
+        }
+    }
+
+    /// The globe's fly: its point on the sphere at its altitude, its tangent heading, up along
+    /// its direction.
+    pub fn globe(flight: &GlobeFlight, placements: FlyPlacements) -> FlySample {
+        let up = flight.dir.normalize();
+        FlySample {
+            world: ShotWorld::Globe,
+            placements: placements.count(),
+            pos_m: up * (EARTH_RADIUS_KM + flight.altitude_km) * 1000.0,
+            heading: horizontal(flight.heading, up).unwrap_or(DVec3::ZERO),
+            up,
+        }
+    }
+
+    /// A region sample's yaw (radians): the turn from `−z` to its heading, as the region's fly
+    /// keeps it.
+    pub fn yaw(&self) -> f32 {
+        (-self.heading.x).atan2(-self.heading.z) as f32
+    }
+}
+
+/// `v` with its part along the unit `up` removed, as a unit vector (`None` when nothing is left).
+fn horizontal(v: DVec3, up: DVec3) -> Option<DVec3> {
+    (v - up * v.dot(up)).try_normalize()
+}
+
+/// The fly's sample this frame, in the world that shows it ([`FlyPlace`]'s), or `None` when
+/// no world shows the fly. Written with [`FlyPlace`].
+#[derive(Resource, Copy, Clone, Debug, Default, PartialEq)]
+pub struct FlyMotion(pub Option<FlySample>);
+
 /// The fly's place over the globe.
 pub fn globe_place(flight: &GlobeFlight, look_offset_deg: f64, era: YearsBp) -> Place {
     let (lat_deg, lon_deg) = geo_to_latlon(render_to_geo(RenderDir(flight.dir)));
@@ -97,7 +160,8 @@ pub fn region_place(fly: &FlyState, spec: &RegionSpec) -> Place {
     }
 }
 
-/// Writes [`FlyPlace`] from whichever world shows the fly.
+/// Writes [`FlyPlace`] and [`FlyMotion`] from whichever world shows the fly.
+#[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn update_fly_place(
     altitude: Res<FlyAltitude>,
     fly: Res<FlyState>,
@@ -105,8 +169,10 @@ pub(crate) fn update_fly_place(
     flight: Res<GlobeFlightState>,
     look: Res<GlobeLook>,
     time: Option<Res<GlobeTime>>,
-    mut place: ResMut<FlyPlace>,
+    placements: Option<Res<FlyPlacements>>,
+    (mut place, mut motion): (ResMut<FlyPlace>, ResMut<FlyMotion>),
 ) {
+    let placements = placements.map_or_else(FlyPlacements::default, |p| *p);
     let next = match altitude.0 {
         Some(Altitude::Metres(_)) => scene.map(|s| region_place(&fly, &s.grid.spec)),
         Some(Altitude::Kilometres(_)) => Some(globe_place(
@@ -116,8 +182,15 @@ pub(crate) fn update_fly_place(
         )),
         None => None,
     };
+    let sample = next.map(|p| match p.world {
+        ShotWorld::Region => FlySample::region(&fly, placements),
+        ShotWorld::Globe => FlySample::globe(&flight.0, placements),
+    });
     if place.0 != next {
         place.0 = next;
+    }
+    if motion.0 != sample {
+        motion.0 = sample;
     }
 }
 
@@ -132,6 +205,7 @@ impl Plugin for PositionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<FlyPlace>()
             .init_resource::<FlyAltitude>()
+            .init_resource::<FlyMotion>()
             .add_systems(
                 Update,
                 update_fly_place

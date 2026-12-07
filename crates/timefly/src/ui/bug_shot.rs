@@ -986,12 +986,14 @@ mod tests {
                     BugShotPlugin,
                 ));
             } else {
-                app.init_resource::<FlyPlace>().add_systems(
-                    Update,
-                    crate::ui::position::update_fly_place
-                        .after(FlySystems::Apply)
-                        .after(GlobeFlightSystems::Apply),
-                );
+                app.init_resource::<FlyPlace>()
+                    .init_resource::<crate::ui::position::FlyMotion>()
+                    .add_systems(
+                        Update,
+                        crate::ui::position::update_fly_place
+                            .after(FlySystems::Apply)
+                            .after(GlobeFlightSystems::Apply),
+                    );
             }
             let camera = app
                 .world_mut()

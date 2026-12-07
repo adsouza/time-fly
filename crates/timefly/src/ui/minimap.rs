@@ -28,8 +28,7 @@ use timefly_core::region::grid::{Field, RegionGrid};
 
 use super::TEXT_COLOR;
 use super::altitude::HudColumn;
-use super::position::{FlyPlace, ShotWorld, spawn_position};
-use crate::fly_camera::FlyState;
+use super::position::{FlyMotion, ShotWorld, spawn_position};
 use crate::terrain::TerrainScene;
 
 /// The key that shows and hides the map: the `?` character, whichever keys type it on the
@@ -244,21 +243,16 @@ fn toggle_minimap(keys: Option<Res<ButtonInput<Key>>>, mut shown: ResMut<Minimap
 /// when the region changes, and turns it and places the dot every frame they move.
 #[allow(clippy::type_complexity)]
 fn update_minimap(
-    (shown, place, scene, fly): (
-        Res<MinimapShown>,
-        Res<FlyPlace>,
-        Option<Res<TerrainScene>>,
-        Res<FlyState>,
-    ),
+    (shown, motion, scene): (Res<MinimapShown>, Res<FlyMotion>, Option<Res<TerrainScene>>),
     mut images: ResMut<Assets<Image>>,
     mut drawn: Local<Option<Arc<RegionGrid>>>,
     mut map: Single<&mut Node, (With<Minimap>, Without<MinimapDot>)>,
     mut block: Single<(&mut ImageNode, &mut UiTransform), With<MinimapBlock>>,
     mut dot: Single<&mut Node, (With<MinimapDot>, Without<Minimap>)>,
 ) {
-    let in_region = place.0.is_some_and(|p| p.world == ShotWorld::Region);
+    let fly = motion.0.filter(|m| m.world == ShotWorld::Region);
     let grid = scene
-        .filter(|_| shown.0 && in_region)
+        .filter(|_| shown.0 && fly.is_some())
         .map(|s| s.grid.clone());
     let display = if grid.is_some() {
         Display::Flex
@@ -268,7 +262,7 @@ fn update_minimap(
     if map.display != display {
         map.display = display;
     }
-    let Some(grid) = grid else {
+    let (Some(grid), Some(fly)) = (grid, fly) else {
         return;
     };
     let (image, transform) = &mut *block;
@@ -286,11 +280,12 @@ fn update_minimap(
         ));
         *drawn = Some(grid);
     }
-    let turn = map_turn(fly.yaw);
+    let yaw = fly.yaw();
+    let turn = map_turn(yaw);
     if transform.rotation != turn {
         transform.rotation = turn;
     }
-    let offset = marker_offset(fly.pos_m.x, fly.pos_m.z, fly.yaw);
+    let offset = marker_offset(fly.pos_m.x, fly.pos_m.z, yaw);
     let (left, top) = (
         px((CANVAS_PX - DOT_PX) / 2.0 + offset.x),
         px((CANVAS_PX - DOT_PX) / 2.0 + offset.y),
@@ -420,7 +415,7 @@ mod tests {
             super::super::position::PositionOverlayPlugin,
             MinimapPlugin,
         ))
-        .init_resource::<FlyState>()
+        .init_resource::<crate::fly_camera::FlyState>()
         .init_resource::<crate::globe_flight::GlobeFlightState>()
         .init_resource::<crate::globe_flight::GlobeLook>()
         .init_resource::<crate::time::GlobeTime>()
