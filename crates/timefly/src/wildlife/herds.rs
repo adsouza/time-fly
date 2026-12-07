@@ -234,7 +234,7 @@ mod tests {
             mangroves::model(),
             modern::lioness(),
         ] {
-            for (Painted(mesh, _), _) in m {
+            for (Painted(mesh, ..), _) in m {
                 assert!(mesh.count_vertices() > 0);
             }
         }

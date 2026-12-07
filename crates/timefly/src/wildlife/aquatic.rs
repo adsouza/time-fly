@@ -9,6 +9,7 @@ use crate::ships::{
 };
 use crate::terrain::TERRAIN_LAYER;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::color::Mix;
 use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
@@ -233,6 +234,40 @@ fn plume() -> Mesh {
     b.mesh()
 }
 
+/// How pale an animal's belly is: 0 keeps the back's colour, 1 turns it fully pale.
+fn belly(animal: Animal) -> f32 {
+    match animal {
+        Animal::Crocodile | Animal::Alligator => 0.5,
+        Animal::Boto => 0.3,
+        Animal::SouthAsianDolphin => 0.45,
+        _ => 0.7,
+    }
+}
+
+/// The body smooth shaded and countershaded, as sea animals are: a darker back fading to a
+/// pale belly (`belly` of the way to cream), with the colour in the vertices.
+fn countershaded(b: &Builder, colour: Color, belly: f32) -> Mesh {
+    let mut mesh = b.smooth_mesh();
+    let base = colour.to_linear();
+    let pale = Color::srgb(0.86, 0.85, 0.8).to_linear();
+    let colours: Vec<[f32; 4]> = match mesh.attribute(Mesh::ATTRIBUTE_NORMAL) {
+        Some(bevy::mesh::VertexAttributeValues::Float32x3(normals)) => normals
+            .iter()
+            .map(|n| {
+                let up = n[1];
+                let under = ((0.1 - up) / 0.8).clamp(0., 1.);
+                let under = under * under * (3. - 2. * under) * belly;
+                let back = 1. - 0.18 * ((up - 0.3) / 0.6).clamp(0., 1.);
+                let c = base.mix(&pale, under) * back;
+                [c.red, c.green, c.blue, 1.]
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    mesh
+}
+
 fn setup(
     mut commands: Commands,
     ships: Res<ShipAssets>,
@@ -268,8 +303,9 @@ fn setup(
         (Animal::SouthAsianDolphin, Color::srgb(0.42, 0.40, 0.36)),
         (Animal::Dolphin, Color::srgb(0.34, 0.48, 0.56)),
     ] {
+        // The colour rides in the vertices (countershaded); the material keeps the shade floor.
         let material = materials.add(StandardMaterial {
-            base_color: colour,
+            base_color: Color::WHITE,
             emissive: shade_floor_emissive(colour),
             perceptual_roughness: 0.31,
             double_sided: true,
@@ -278,7 +314,7 @@ fn setup(
         });
         spawn(
             Part::Body(animal),
-            meshes.add(body(animal).mesh()),
+            meshes.add(countershaded(&body(animal), colour, belly(animal))),
             material,
         );
     }

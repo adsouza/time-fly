@@ -6,6 +6,7 @@ pub(crate) mod birds;
 use attention::{Attention, Style};
 mod bamboo;
 mod cenozoic;
+pub(crate) mod coat;
 mod desert;
 mod drinking;
 mod early;
@@ -86,7 +87,7 @@ struct Models {
 }
 struct Part {
     mesh: Handle<Mesh>,
-    paint: Handle<StandardMaterial>,
+    paint: Handle<coat::CoatMaterial>,
     motion: Motion,
     /// The whole model's size, shared by all its parts.
     size: Size,
@@ -114,10 +115,15 @@ impl Size {
     }
 }
 
-struct Painted(Mesh, Color);
+/// A part's smooth-shaded mesh, its colour and the coat painted over it.
+struct Painted(Mesh, Color, coat::Coat);
 
 fn painted(b: Builder, [r, g, b8]: [u8; 3]) -> Painted {
-    Painted(b.mesh(), Color::srgb_u8(r, g, b8))
+    Painted(
+        b.smooth_mesh(),
+        Color::srgb_u8(r, g, b8),
+        coat::Coat::default(),
+    )
 }
 
 // Dark bars follow the curvature of the back and narrow down the flanks.
@@ -451,23 +457,87 @@ fn bones() -> Painted {
     painted(b, [218, 201, 159])
 }
 
+/// Every land model by name (groves and mangroves start `x_`), as `setup` draws them.
+fn named_models() -> Vec<(String, Model)> {
+    let mut all: Vec<(String, Model)> = vec![
+        ("dino_sauropod".into(), browser()),
+        ("dino_sleeping_carnivore".into(), sleeper()),
+        ("dino_skeleton".into(), vec![(bones(), Motion::Still)]),
+        ("dino_horned".into(), grazers::horned()),
+        ("dino_plated".into(), grazers::plated()),
+    ];
+    for (i, m) in early::models().into_iter().enumerate() {
+        all.push((format!("early_{i}"), m));
+    }
+    for &s in cenozoic::ALL {
+        all.push((format!("cenozoic_{s:?}"), cenozoic::model(s)));
+    }
+    for &s in modern::ALL {
+        all.push((format!("modern_{s:?}"), modern::model(s)));
+    }
+    all.push(("modern_Lioness".into(), modern::lioness()));
+    all.push((
+        "modern_drinking_Zebra".into(),
+        modern::drinking_zebra(drinking::NECK),
+    ));
+    all.push(("desert_Dromedary".into(), desert::camel(false)));
+    all.push(("desert_Bactrian".into(), desert::camel(true)));
+    all.push(("x_bamboo_panda_grove".into(), bamboo::grove()));
+    all.push(("x_mangrove".into(), mangroves::model()));
+    all
+}
+
+/// Every land model by name with its parts' meshes and coat materials, at rest (the
+/// `animal_sheet` example).
+pub fn sheet() -> Vec<(String, Vec<(Mesh, coat::CoatMaterial)>)> {
+    named_models()
+        .into_iter()
+        .map(|(name, model)| {
+            let height = if name.starts_with("x_") {
+                0.
+            } else {
+                model_height(&model)
+            };
+            let parts = model
+                .into_iter()
+                .map(|(Painted(mesh, colour, coat), _)| {
+                    (mesh, coat::material(colour, coat, height))
+                })
+                .collect();
+            (name, parts)
+        })
+        .collect()
+}
+
+/// A model's height in model metres: the top of its tallest part.
+fn model_height(model: &Model) -> f32 {
+    model
+        .iter()
+        .filter_map(|(Painted(mesh, ..), _)| mesh.attribute(Mesh::ATTRIBUTE_POSITION)?.as_float3())
+        .flatten()
+        .map(|v| v[1])
+        .fold(0., f32::max)
+}
+
 fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut materials: ResMut<Assets<coat::CoatMaterial>>,
 ) {
     use Motion::*;
-    // Keep the dark markings distinct even in deep shade.
-    let mut part = |Painted(mesh, colour), motion| Part {
-        size: Size::Body(0.),
-        mesh: meshes.add(mesh),
-        paint: materials.add(StandardMaterial {
-            base_color: colour,
-            emissive: crate::ships::shade_floor_emissive(colour),
-            perceptual_roughness: 0.9,
-            ..default()
-        }),
-        motion,
+    // The coat's gradients follow the whole model's height (by default its own; 0: the
+    // groves, which take none).
+    let mut build = |model: Model, height: Option<f32>| -> Vec<Part> {
+        let height = height.unwrap_or_else(|| model_height(&model));
+        model
+            .into_iter()
+            .map(|(Painted(mesh, colour, coat), motion)| Part {
+                size: Size::Body(0.),
+                mesh: meshes.add(mesh),
+                paint: materials.add(coat::material(colour, coat, height)),
+                motion,
+            })
+            .collect()
     };
     let mut parts: Vec<Vec<Part>> = [
         browser(),
@@ -477,40 +547,28 @@ fn setup(
         grazers::plated(),
     ]
     .into_iter()
-    .map(|model| {
-        model
-            .into_iter()
-            .map(|(m, motion)| part(m, motion))
-            .collect()
-    })
+    .map(|m| build(m, None))
     .collect();
     assert_eq!(parts.len(), PLATED + 1);
     assert_eq!(parts.len(), early::LYSTRO);
-    parts.extend(early::models().map(|model| {
-        model
-            .into_iter()
-            .map(|(mesh, motion)| part(mesh, motion))
-            .collect::<Vec<_>>()
-    }));
+    parts.extend(early::models().map(|m| build(m, None)));
     assert_eq!(parts.len(), cenozoic::BASE);
-    parts.extend(cenozoic::ALL.iter().map(|&s| {
-        cenozoic::model(s)
-            .into_iter()
-            .map(|(mesh, motion)| part(mesh, motion))
-            .collect::<Vec<_>>()
-    }));
+    parts.extend(
+        cenozoic::ALL
+            .iter()
+            .map(|&s| build(cenozoic::model(s), None)),
+    );
     assert_eq!(parts.len(), modern::BASE);
-    parts.extend(modern::ALL.iter().map(|&s| {
-        modern::model(s)
-            .into_iter()
-            .map(|(mesh, motion)| part(mesh, motion))
-            .collect::<Vec<_>>()
-    }));
+    parts.extend(modern::ALL.iter().map(|&s| build(modern::model(s), None)));
     assert_eq!(parts.len(), drinking::BASE);
-    let mut elephant = vec![part(
-        modern::drinking_trunk(drinking::TRUNK),
-        Drink(drinking::TRUNK, 0.),
-    )];
+    let standing = modern::model(modern::Animal::Elephant);
+    let mut elephant = build(
+        vec![(
+            modern::drinking_trunk(drinking::TRUNK),
+            Drink(drinking::TRUNK, 0.),
+        )],
+        Some(model_height(&standing)),
+    );
     elephant.extend(
         parts[modern::BASE + modern::Animal::Elephant as usize]
             .iter()
@@ -526,27 +584,14 @@ fn setup(
             }),
     );
     parts.push(elephant);
-    parts.push(
-        modern::drinking_zebra(drinking::NECK)
-            .into_iter()
-            .map(|(m, motion)| part(m, motion))
-            .collect(),
-    );
+    let zebra = model_height(&modern::model(modern::Animal::Zebra));
+    parts.push(build(modern::drinking_zebra(drinking::NECK), Some(zebra)));
     assert_eq!(parts.len(), bamboo::GROVE);
-    for model in [
-        bamboo::grove(),
-        modern::lioness(),
-        mangroves::model(),
-        desert::camel(false),
-        desert::camel(true),
-    ] {
-        parts.push(
-            model
-                .into_iter()
-                .map(|(m, motion)| part(m, motion))
-                .collect(),
-        );
-    }
+    parts.push(build(bamboo::grove(), Some(0.)));
+    parts.push(build(modern::lioness(), None));
+    parts.push(build(mangroves::model(), Some(0.)));
+    parts.push(build(desert::camel(false), None));
+    parts.push(build(desert::camel(true), None));
     for (kind, model) in parts.iter_mut().enumerate() {
         let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
             Size::Plant
@@ -1244,7 +1289,7 @@ mod tests {
         assert_eq!(encounter(4, 66e6, false), None);
         assert_eq!(encounter(4, 150e6, false), Some(PLATED));
         for model in [grazers::horned(), grazers::plated()] {
-            for (Painted(mesh, _), _) in model {
+            for (Painted(mesh, ..), _) in model {
                 assert!(mesh.count_vertices() > 0);
             }
         }
@@ -1262,7 +1307,7 @@ mod tests {
     }
     #[test]
     fn painted_geometry() {
-        for (Painted(mesh, colour), _) in browser()
+        for (Painted(mesh, colour, _), _) in browser()
             .into_iter()
             .chain(sleeper())
             .chain([(bones(), Motion::Still)])

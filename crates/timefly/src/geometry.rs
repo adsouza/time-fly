@@ -1,4 +1,4 @@
-//! Flat-shaded procedural primitives shared by ships, wildlife and plant details.
+//! Procedural primitives shared by ships, wildlife and plant details, flat or smooth shaded.
 use bevy::{asset::RenderAssetUsages, mesh::PrimitiveTopology, prelude::*};
 
 /// Sides of a regular prism.
@@ -120,6 +120,73 @@ impl Builder {
     pub fn mesh(&self) -> Mesh {
         flat_mesh(&self.positions, &self.triangles)
     }
+
+    /// The same triangles smooth shaded: each corner's normal averages, by area, the faces
+    /// meeting at its position that turn less than [`SMOOTH_CREASE_DEG`] from its own, so a
+    /// faceted body shades round while a cap or a box edge stays crisp. The model-space
+    /// position rides in the UVs (UV_0 = x, y; UV_1 = z, 0) for patterns painted in the shader.
+    pub fn smooth_mesh(&self) -> Mesh {
+        let (p, n) = smooth_corners(&self.positions, &self.triangles, SMOOTH_CREASE_DEG);
+        let uv: Vec<[f32; 2]> = p.iter().map(|q| [q[0], q[1]]).collect();
+        let uv_b: Vec<[f32; 2]> = p.iter().map(|q| [q[2], 0.0]).collect();
+        Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::RENDER_WORLD,
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, p)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, n)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, uv_b)
+    }
+}
+
+/// Faces meeting at a sharper angle than this keep a hard edge in [`Builder::smooth_mesh`]: wide
+/// enough to round the six-sided prisms and the eight-sided tapers, narrow enough to keep their
+/// square end caps and boxes crisp.
+pub const SMOOTH_CREASE_DEG: f32 = 70.0;
+
+/// Positions and smoothed normals, three corners per triangle (see [`Builder::smooth_mesh`]).
+fn smooth_corners(
+    positions: &[Vec3],
+    triangles: &[[usize; 3]],
+    crease_deg: f32,
+) -> (Vec<[f32; 3]>, Vec<[f32; 3]>) {
+    use std::collections::HashMap;
+    // Weld by position: builders add each part's corners afresh, so shared seams repeat them.
+    let key = |v: Vec3| (v * 1.0e4).round().as_ivec3();
+    let faces: Vec<Vec3> = triangles
+        .iter()
+        .map(|t| {
+            let [a, b, c] = t.map(|i| positions[i]);
+            (b - a).cross(c - a)
+        })
+        .collect();
+    let mut at: HashMap<IVec3, Vec<usize>> = HashMap::new();
+    for (f, t) in triangles.iter().enumerate() {
+        for &i in t {
+            let list = at.entry(key(positions[i])).or_default();
+            if !list.contains(&f) {
+                list.push(f);
+            }
+        }
+    }
+    let cos_crease = crease_deg.to_radians().cos();
+    let mut p = Vec::with_capacity(triangles.len() * 3);
+    let mut n = Vec::with_capacity(triangles.len() * 3);
+    for (f, t) in triangles.iter().enumerate() {
+        let own = faces[f].normalize_or_zero();
+        for &i in t {
+            let v = positions[i];
+            let sum: Vec3 = at[&key(v)]
+                .iter()
+                .map(|&g| faces[g])
+                .filter(|g| g.normalize_or_zero().dot(own) >= cos_crease)
+                .sum();
+            p.push(v.to_array());
+            n.push(sum.try_normalize().unwrap_or(own).to_array());
+        }
+    }
+    (p, n)
 }
 
 /// A mesh from positions and triangles, with flat normals per face (every triangle its own
@@ -211,4 +278,51 @@ pub(crate) fn coloured_mesh<const N: usize>(parts: [(Builder, [u8; 3]); N]) -> M
         mesh.merge(&layer).unwrap();
     }
     mesh
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn corners(mesh: &Mesh) -> (Vec<Vec3>, Vec<Vec3>, Vec<[f32; 2]>) {
+        let get = |a| match mesh.attribute(a) {
+            Some(bevy::mesh::VertexAttributeValues::Float32x3(v)) => {
+                v.iter().map(|&p| Vec3::from(p)).collect()
+            }
+            _ => panic!("missing attribute"),
+        };
+        let uv_b = match mesh.attribute(Mesh::ATTRIBUTE_UV_1) {
+            Some(bevy::mesh::VertexAttributeValues::Float32x2(v)) => v.clone(),
+            _ => panic!("missing UV_1"),
+        };
+        (
+            get(Mesh::ATTRIBUTE_POSITION),
+            get(Mesh::ATTRIBUTE_NORMAL),
+            uv_b,
+        )
+    }
+
+    #[test]
+    fn smooth_mesh_rounds_bodies_and_keeps_box_edges() {
+        let mut b = Builder::default();
+        let centre = Vec3::new(1., 2., 0.);
+        oval(&mut b, centre, Vec3::new(1., 0.5, 0.4));
+        let (p, n, uv_b) = corners(&b.smooth_mesh());
+        for ((p, n), uv) in p.iter().zip(&n).zip(&uv_b) {
+            assert!(n.dot(*p - centre) > 0.);
+            assert_eq!(uv[0], p.z);
+        }
+        // Corners at one place on the curved side share one normal.
+        for (i, a) in p.iter().enumerate() {
+            for (j, b) in p.iter().enumerate() {
+                if a.distance(*b) < 1e-5 && a.x.abs() < 0.9 {
+                    assert!(n[i].dot(n[j]) > 0.999, "{a} {i} {j}");
+                }
+            }
+        }
+        let mut cube = Builder::default();
+        cube.cuboid(Vec3::ZERO, Vec3::ONE, Quat::IDENTITY);
+        let (_, n, _) = corners(&cube.smooth_mesh());
+        assert!(n.iter().all(|n| n.abs().max_element() > 0.999));
+    }
 }

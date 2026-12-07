@@ -1671,7 +1671,8 @@ fn modern_moose_follow_boreal_tiles() {
 fn check_wildlife_snapshot(age: f64) {
     use crate::wildlife;
     let mut app = plant_app(GenMode::Parallel);
-    app.init_asset::<StandardMaterial>();
+    app.init_asset::<StandardMaterial>()
+        .init_asset::<wildlife::coat::CoatMaterial>();
     wildlife::install(&mut app);
     let past = finland(
         YearsBp::from_myr(age),

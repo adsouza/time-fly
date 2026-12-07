@@ -755,7 +755,7 @@ mod tests {
         for (i, &s) in ALL.iter().enumerate() {
             assert_eq!(i, s as usize);
             assert!(seen[i], "{s:?}");
-            for (Painted(mesh, _), _) in model(s) {
+            for (Painted(mesh, ..), _) in model(s) {
                 let vertices = mesh
                     .attribute(Mesh::ATTRIBUTE_POSITION)
                     .unwrap()
