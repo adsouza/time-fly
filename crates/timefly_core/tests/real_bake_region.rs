@@ -3436,12 +3436,14 @@ fn volcano_catalog_on_real_tiles() {
         let generator = RegionGenerator::new(spec, &field, None);
         let state = &row["states"][0];
         let bed = generator.sample_point(center).0;
-        let target = state["island_m"]
-            .as_f64()
-            .map(|top| top - state["inner_depth_m"].as_f64().unwrap_or(0.))
-            .unwrap_or_else(|| {
-                state["rim_m"].as_f64().unwrap() - state["depth_m"].as_f64().unwrap()
-            });
+        let target = row["reference_bed_m"].as_f64().unwrap_or_else(|| {
+            state["island_m"]
+                .as_f64()
+                .map(|top| top - state["inner_depth_m"].as_f64().unwrap_or(0.))
+                .unwrap_or_else(|| {
+                    state["rim_m"].as_f64().unwrap() - state["depth_m"].as_f64().unwrap()
+                })
+        });
         let ok = if state["form"] == "plateau" {
             (1800.0..3300.).contains(&bed)
         } else {

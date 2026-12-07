@@ -38,3 +38,21 @@ the authored summit by at most 0.38 m at Eldfell (1991 and Present) and
 0.24 m at Rangitoto (1526 and Present). The earlier centre heights were
 31.95 m and −14.36 m respectively. These measure reproduction of the authored
 model. Shoreline accuracy still needs a comparison with historical charts.
+
+## Composite basins
+
+The catalog uses ordered local landforms for the inner walls and cones. Offsets,
+slopes, wall profiles and depths without a survey are schematic. The water
+mask uses four neighbours with a midpoint bed check on each crossing. Sampling
+is at most 25 m apart for basins up to 9.6 km in radius, with 384 intervals
+per radius for larger basins. Sub-cell channels still need a field check.
+
+- Batur uses the 1,717 m rim and 686 m lake-to-summit difference. Compare
+  the two rims and fly south-east to the water.
+- Rinjani places the origin in the basin, west of the modern high point.
+  The 1944 Rombongan dome and the two later lake margins use schematic lobes.
+- Paektu keeps a smaller depression before 946. The earlier lake level is
+  unknown. The current reconstruction leaves that depression dry.
+- Ngorongoro uses a shallow seasonal lake at a single representative level.
+  Atitlán follows the basin authority's reported elevation. Aso uses a
+  schematic central cone group and a persistent fumarole.

@@ -1,5 +1,6 @@
 //! Dated, region-scale volcanic landforms. Positions and dimensions are in the
 //! era frame, metres above modern sea level. Only the recent terrain is edited.
+mod basin;
 mod features;
 mod relief;
 use super::frame::{EARTH_RADIUS_M, RegionFrame};
@@ -59,6 +60,10 @@ struct Site {
     activity: Vec<Activity>,
     #[serde(default)]
     features: Vec<features::Feature>,
+    #[serde(default)]
+    landforms: Vec<basin::Landform>,
+    #[cfg_attr(not(test), allow(dead_code))]
+    reference_bed_m: Option<f64>,
     coast: Option<Coast>,
     sources: Vec<String>,
 }
@@ -163,6 +168,10 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
                 "missing provenance or states for {}",
                 site.name
             );
+            assert!(site.landforms.len() <= 64);
+            for form in &site.landforms {
+                form.validate();
+            }
             for feature in &site.features {
                 feature.validate(&site);
             }
@@ -490,6 +499,10 @@ fn profile(
             h -= s.inner_depth_m.unwrap_or(0.) * (1. - ramp(0.32, 1., r / rim));
         }
     }
+    let mut lake = s.lake_m.filter(|_| d <= s.radius_m);
+    if !v.site.landforms.is_empty() {
+        (h, lake) = basin::apply(&v.site.landforms, age, x, z, h);
+    }
     let mut coast = v.site.coast.is_some();
     match v.site.coast {
         Some(Coast::Mapped) => {
@@ -547,7 +560,7 @@ fn profile(
     Some(Stamp {
         height,
         sea: coast.then_some(height < 0.),
-        lake: s.lake_m.filter(|_| d <= s.radius_m).map(|l| l + shift),
+        lake: lake.map(|l| l + shift),
         deposit: if v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age) {
             Some((Deposit::Ice, 0.))
         } else if r < extent * 0.58 && height > 0. {
@@ -734,10 +747,16 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 53);
+        assert_eq!(VENTS.len(), 59);
         assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 7);
         for v in VENTS.iter() {
             let site = &v.site;
+            if let Some(target) = site.reference_bed_m {
+                let h = profile(v, v.frame.center, YearsBp(0.), |_| 0., 1500.)
+                    .unwrap()
+                    .height;
+                assert!((h - target).abs() < 3., "{} {h} vs {target}", site.id);
+            }
             assert!(site.sources.iter().all(|url| url.starts_with("https://")));
             assert!(
                 site.states
@@ -1101,4 +1120,40 @@ fn volcano_only_authorized_shores_change_and_restore() {
     assert_eq!(harbour(97.), (-18., Some(true)));
     assert_eq!(harbour(35.), (36., Some(false)));
     assert_eq!(harbour(97.), (-18., Some(true)));
+}
+
+#[cfg(test)]
+mod composites {
+    use super::*;
+    fn at(id: &str, bp: f64, x: f64, z: f64) -> Stamp {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        profile(v, v.frame.local_to_dir(x, z), YearsBp(bp), |_| 0., 1300.).unwrap()
+    }
+
+    #[test]
+    fn batur_has_two_rims_a_lake_and_a_dry_cone() {
+        let b = |x, z| at("batur", 0., x, z);
+        assert!(b(220., 0.).height > 1700.);
+        assert!((b(0., 0.).height - 1622.).abs() < 0.01);
+        assert!(b(0., 0.).lake.is_none());
+        assert!(b(0., 6800.).height > b(0., 5450.).height);
+        assert!(b(0., 4250.).height > b(0., 3100.).height);
+        let floor = b(2200., 1000.);
+        assert_eq!(floor.lake, Some(1031.));
+        assert!(floor.height < 1031.);
+    }
+
+    #[test]
+    fn rinjani_before_1257_is_a_peak() {
+        assert!(at("rinjani", 1000., 0., 0.).height > 3900.);
+        assert_eq!(at("rinjani", 500., 0., 0.).lake, Some(2008.));
+        assert!(at("rinjani", 35., 1200., -650.).height > at("rinjani", 97., 1200., -650.).height);
+        assert!(at("rinjani", 0., 1800., -450.).height > at("rinjani", 35., 1800., -450.).height);
+    }
+
+    #[test]
+    fn paektu_before_946() {
+        assert!(at("paektu", 1500., 0., 0.).lake.is_none());
+        assert_eq!(at("paektu", 1000., 0., 0.).lake, Some(2189.));
+    }
 }

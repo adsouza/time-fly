@@ -1063,5 +1063,453 @@
         "outline": "rangitoto#island"
       }
     ]
+  },
+  {
+    "id": "batur",
+    "name": "Batur",
+    "gvp": 264010,
+    "lat": -8.242,
+    "lon": 115.375,
+    "radius_m": 11000,
+    "base_m": 420,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 1510,
+        "radius_m": 6800,
+        "depth_m": 380
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 4250,
+        "extent_m": 5150,
+        "rim_m": 1340,
+        "depth_m": 250,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          1900,
+          1150
+        ],
+        "radius_m": 3850,
+        "extent_m": 4090,
+        "rim_m": 1110,
+        "depth_m": 145,
+        "from_years_ago": 26000,
+        "lake_m": 1031,
+        "aspect": 2.1,
+        "bearing_deg": 30,
+        "seed_m": [
+          2200,
+          1000
+        ]
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 220,
+        "extent_m": 1920,
+        "rim_m": 1717,
+        "depth_m": 95,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 1622,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=264010"
+    ],
+    "events": []
+  },
+  {
+    "id": "rinjani",
+    "name": "Rinjani",
+    "gvp": 264030,
+    "lat": -8.41,
+    "lon": 116.4,
+    "radius_m": 12000,
+    "base_m": 780,
+    "states": [
+      {
+        "through_years_ago": 769,
+        "form": "caldera",
+        "rim_m": 2810,
+        "radius_m": 4050,
+        "depth_m": 930
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 4200,
+        "radius_m": 160,
+        "depth_m": 100
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 4050,
+        "extent_m": 4650,
+        "rim_m": 2810,
+        "depth_m": 1032,
+        "from_years_ago": 769,
+        "lake_m": 2008,
+        "aspect": 1.25,
+        "bearing_deg": 90,
+        "seed_m": [
+          -1250,
+          0
+        ]
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          7600,
+          1150
+        ],
+        "radius_m": 180,
+        "extent_m": 4150,
+        "rim_m": 3726,
+        "depth_m": 80,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          1200,
+          520
+        ],
+        "radius_m": 135,
+        "extent_m": 1290,
+        "rim_m": 2376,
+        "depth_m": 85,
+        "from_years_ago": 769
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          1200,
+          -650
+        ],
+        "radius_m": 35,
+        "extent_m": 440,
+        "rim_m": 2110,
+        "depth_m": 0,
+        "from_years_ago": 82
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          1870,
+          350
+        ],
+        "radius_m": 100,
+        "extent_m": 550,
+        "rim_m": 2050,
+        "depth_m": 0,
+        "from_years_ago": 60
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          1800,
+          -450
+        ],
+        "radius_m": 90,
+        "extent_m": 520,
+        "rim_m": 2045,
+        "depth_m": 0,
+        "from_years_ago": 32
+      }
+    ],
+    "reference_bed_m": 1778,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=264030",
+      "https://doi.org/10.1073/pnas.1307520110"
+    ],
+    "events": [
+      {
+        "id": "rinjani-1257",
+        "changes_land": true,
+        "years_ago": 769,
+        "text": "Samalas collapsed in 1257, leaving the Segara Anak basin"
+      },
+      {
+        "id": "rinjani-1944",
+        "changes_land": true,
+        "years_ago": 82,
+        "text": "the 1944 eruption built the Rombongan dome"
+      },
+      {
+        "id": "rinjani-1966",
+        "changes_land": true,
+        "years_ago": 60,
+        "text": "Barujari lava extended into the lake in 1966"
+      },
+      {
+        "id": "rinjani-1994",
+        "changes_land": true,
+        "years_ago": 32,
+        "text": "the 1994 lava changed the lake margin"
+      }
+    ]
+  },
+  {
+    "id": "paektu",
+    "name": "Paektu",
+    "gvp": 305060,
+    "lat": 41.98,
+    "lon": 128.08,
+    "radius_m": 8500,
+    "base_m": 1450,
+    "states": [
+      {
+        "through_years_ago": 1080,
+        "form": "caldera",
+        "rim_m": 2744,
+        "radius_m": 2350,
+        "depth_m": 928
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2780,
+        "radius_m": 1450,
+        "depth_m": 390
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 2350,
+        "extent_m": 2750,
+        "rim_m": 2744,
+        "depth_m": 928,
+        "from_years_ago": 1080,
+        "lake_m": 2189,
+        "aspect": 1.2
+      }
+    ],
+    "reference_bed_m": 1816,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=305060",
+      "https://doi.org/10.1029/2024WR037085"
+    ],
+    "events": [
+      {
+        "id": "paektu-946",
+        "changes_land": true,
+        "years_ago": 1080,
+        "text": "the 946 eruption reshaped the summit basin"
+      }
+    ]
+  },
+  {
+    "id": "ngorongoro",
+    "name": "Ngorongoro",
+    "lat": -3.17,
+    "lon": 35.58,
+    "radius_m": 17500,
+    "base_m": 1550,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2400,
+        "radius_m": 10500,
+        "depth_m": 600,
+        "aspect": 1.12
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          -3200,
+          2100
+        ],
+        "radius_m": 3100,
+        "extent_m": 3450,
+        "rim_m": 1802,
+        "depth_m": 5,
+        "from_years_ago": 26000,
+        "lake_m": 1800,
+        "aspect": 1.65,
+        "bearing_deg": 65
+      }
+    ],
+    "reference_bed_m": 1800,
+    "sources": [
+      "https://whc.unesco.org/en/list/39/",
+      "https://rhinoresourcecenter.com/wp-content/uploads/2012/04/1334728220.pdf"
+    ],
+    "events": []
+  },
+  {
+    "id": "aso",
+    "name": "Mount Aso",
+    "gvp": 282110,
+    "lat": 32.884,
+    "lon": 131.104,
+    "radius_m": 20500,
+    "base_m": 360,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 1010,
+        "radius_m": 12500,
+        "depth_m": 530,
+        "aspect": 1.39
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 340,
+        "extent_m": 3620,
+        "rim_m": 1506,
+        "depth_m": 155,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          1300,
+          -600
+        ],
+        "radius_m": 90,
+        "extent_m": 1230,
+        "rim_m": 1592,
+        "depth_m": 15,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          -3600,
+          300
+        ],
+        "radius_m": 300,
+        "extent_m": 1800,
+        "rim_m": 1337,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 1351,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=282110",
+      "https://www.env.go.jp/en/park/aso/data/mtasovc/explore-mt-aso.html"
+    ],
+    "events": [],
+    "activity": [
+      {
+        "kind": "fumarole",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=282110",
+        "from": 1980,
+        "to": 2026
+      }
+    ]
+  },
+  {
+    "id": "atitlan",
+    "name": "Lake Atitlán",
+    "lat": 14.69,
+    "lon": -91.2,
+    "radius_m": 20300,
+    "base_m": 1800,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2280,
+        "radius_m": 9300,
+        "depth_m": 1058
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 9600,
+        "extent_m": 11000,
+        "rim_m": 2230,
+        "depth_m": 1008,
+        "from_years_ago": 26000,
+        "lake_m": 1562,
+        "aspect": 1.35,
+        "bearing_deg": 75
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          -7300,
+          4000
+        ],
+        "radius_m": 230,
+        "extent_m": 4600,
+        "rim_m": 3020,
+        "depth_m": 110,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          1200,
+          8700
+        ],
+        "radius_m": 160,
+        "extent_m": 4300,
+        "rim_m": 3158,
+        "depth_m": 80,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          1400,
+          11900
+        ],
+        "radius_m": 140,
+        "extent_m": 3400,
+        "rim_m": 3535,
+        "depth_m": 75,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 1222,
+    "sources": [
+      "https://www.amsclae.gob.gt/wp-content/uploads/2026/01/CONSERVACION-Y-MANEJO-DE-LAS-ZONAS-LITORALES-DEL-LAGO-ATITLAN.pdf",
+      "https://volcano.si.edu/volcano.cfm?vn=342070",
+      "https://volcano.si.edu/volcano.cfm?vn=342060"
+    ],
+    "events": []
   }
 ]
