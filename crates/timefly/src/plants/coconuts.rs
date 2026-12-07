@@ -19,7 +19,6 @@ use bevy::{
     transform::TransformSystems,
 };
 use timefly_core::{
-    deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
     terrain::{drawn_ground_m, swash::swash_crest_m},
     vegetation::{
@@ -82,14 +81,9 @@ pub(super) struct Coconut {
 }
 /// Coconut palms grow within about 26° of the equator. Before the Portuguese
 /// and Spanish carried them west (about 1550) they lined only the Indian Ocean
-/// and the Pacific, including the Pacific coast of Panama, Colombia and Ecuador.
+/// and the Pacific; the boxes are in `data/ecology/plants.json`.
 fn coconut_coast(age: f64, lat: f64, lon: f64) -> bool {
-    let pacific_america = lon <= -79. && (-20.0..=15.).contains(&lat);
-    lat.abs() <= 26.
-        && (f64::from(PRESENT_YEAR_CE) - age >= 1550.
-            || lon >= 30.
-            || lon <= -100.
-            || pacific_america)
+    timefly_core::ranges::any(&super::ranges::RANGES.coconut, age, lat, lon)
 }
 
 #[derive(Clone, Copy)]

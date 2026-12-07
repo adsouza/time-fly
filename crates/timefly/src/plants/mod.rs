@@ -27,6 +27,7 @@ mod fruit;
 pub mod material;
 pub mod meshes;
 pub mod obstacles;
+mod ranges;
 pub mod thinning;
 pub mod tier;
 pub mod tiles;

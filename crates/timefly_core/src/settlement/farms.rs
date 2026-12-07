@@ -3,61 +3,104 @@
 use super::{architecture::Design, layout::*, *};
 use crate::{
     deep_time::PRESENT_YEAR_CE,
+    ranges::{self, Area},
     spatial::blended_byte,
     terrain::{blended_height_m, blended_surface_m},
 };
 
+use std::sync::LazyLock;
+
 pub const YARD_M: f64 = 34.;
 
 /// Animals a farm keeps in its stockyard.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 pub enum Livestock {
     Cattle,
     Sheep,
     Llama,
 }
 
+/// The stockyard table in `data/ecology/livestock.json`.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Herding {
+    #[serde(rename = "about")]
+    _about: String,
+    regions: Vec<HerdRegion>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HerdRegion {
+    /// Names the region in table errors.
+    region: String,
+    areas: Vec<Area>,
+    herds: Vec<Herd>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Herd {
+    animals: Vec<Livestock>,
+    #[serde(default)]
+    since: Option<f64>,
+    #[serde(default)]
+    until: Option<f64>,
+    #[serde(default)]
+    since_ce: Option<f64>,
+    #[serde(default)]
+    until_ce: Option<f64>,
+    /// Limits the herd to part of its region.
+    #[serde(default)]
+    areas: Vec<Area>,
+    #[serde(default, rename = "note")]
+    _note: Option<String>,
+}
+
+impl Herd {
+    fn kept(&self, age: f64, lat: f64, lon: f64) -> bool {
+        let dates = Area {
+            lat: [-90., 90.],
+            lon: [-180., 180.],
+            since: self.since,
+            until: self.until,
+            since_ce: self.since_ce,
+            until_ce: self.until_ce,
+            ..Area::default()
+        };
+        dates.dated(age) && (self.areas.is_empty() || ranges::any(&self.areas, age, lat, lon))
+    }
+}
+
+static HERDING: LazyLock<Herding> = LazyLock::new(|| {
+    let table: Herding =
+        serde_json::from_str(include_str!("../../../../data/ecology/livestock.json"))
+            .unwrap_or_else(|e| panic!("data/ecology/livestock.json: {e}"));
+    for r in &table.regions {
+        let herds = r.herds.iter().flat_map(|h| &h.areas);
+        if let Some(e) = r.areas.iter().chain(herds).find_map(|a| a.check().err()) {
+            panic!("data/ecology/livestock.json, {}: {e}", r.region);
+        }
+    }
+    table
+});
+
 /// The livestock farms kept at a present-day `lat`, `lon` (degrees) and
-/// `age` (years before present); empty where none were herded yet. Cattle
-/// and sheep spread from the Near East from about 10 ka, reached Europe and
-/// South Asia by 8 ka, northern Africa by 7 ka, East Asia by 5 ka and southern
-/// Africa by 2 ka. The Americas herded only Andean llamas before about 1550,
-/// and Australia nothing before 1800.
+/// `age` (years before present); empty where none were herded yet. The
+/// regions and dates are in `data/ecology/livestock.json`.
 pub fn herded(lat: f64, lon: f64, age: f64) -> &'static [Livestock] {
-    use Livestock::*;
-    let year = PRESENT_YEAR_CE as f64 - age;
-    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    if lat < -60. || lat.abs() > 72. {
+    let Some(region) = HERDING
+        .regions
+        .iter()
+        .find(|r| r.areas.iter().any(|a| a.covers(lat, lon)))
+    else {
         return &[];
-    }
-    if (-170.0..=-30.).contains(&lon) {
-        return if year >= 1550. {
-            &[Cattle, Sheep]
-        } else if age <= 6000. && inside(-25., -5., -80., -63.) {
-            &[Llama]
-        } else {
-            &[]
-        };
-    }
-    if lat < -10. && lon > 110. {
-        return if year >= 1800. {
-            &[Sheep, Sheep, Cattle]
-        } else {
-            &[]
-        };
-    }
-    let spread = if inside(25., 42., 25., 60.) {
-        10_000.
-    } else if lon > 95. {
-        5_000.
-    } else if (-36.0..-5.).contains(&lat) && lon < 52. {
-        2_000.
-    } else if lat < 25. && lon < 52. {
-        7_000.
-    } else {
-        8_000.
     };
-    if age <= spread { &[Cattle, Sheep] } else { &[] }
+    region
+        .herds
+        .iter()
+        .find(|h| h.kept(age, lat, lon))
+        .map_or(&[], |h| h.animals.as_slice())
 }
 
 pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
@@ -269,6 +312,12 @@ fn farmyard(
 #[cfg(test)]
 mod tests {
     use super::{Livestock::*, herded};
+    #[test]
+    fn livestock_table_is_well_formed() {
+        let last = super::HERDING.regions.last().unwrap();
+        assert!(last.areas[0].covers(-89., -179.) && last.areas[0].covers(89., 179.));
+    }
+
     #[test]
     fn livestock_spread_from_the_near_east() {
         // Anatolia at 9.5 ka, but not yet Europe, China or the Cape.

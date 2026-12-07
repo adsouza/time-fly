@@ -1,0 +1,483 @@
+{
+  "about": "Where and when animals appear, in present-day latitude and longitude. See data/ecology/README.md for the box format and how each table is read.",
+  "regions": {
+    "african_savanna": [
+      {"lat": [-25, 5], "lon": [22, 40], "note": "East African savannas"},
+      {"lat": [-23, -16], "lon": [14, 22], "note": "Namibia and Botswana"}
+    ],
+    "india": [{"lat": [8, 29], "lon": [72, 93], "note": "the Indian subcontinent"}]
+  },
+  "modern": [
+    {
+      "animals": ["Dragon"],
+      "biomes": ["MonsoonSavanna", "Steppe", "TropicalRainforest"],
+      "areas": [{"lat": [-8.95, -8.3], "lon": [119.35, 120.55], "note": "Komodo, Rinca and western Flores"}]
+    },
+    {
+      "animals": ["Orangutan"],
+      "biomes": ["TropicalRainforest"],
+      "areas": [
+        {"lat": [-3.9, 7], "lon": [109, 119], "note": "Borneo"},
+        {"lat": [0.5, 5.8], "lon": [95, 100], "note": "northern Sumatra"}
+      ]
+    },
+    {
+      "animals": ["Ostrich"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "areas": [
+        {"lat": [-34, -15], "lon": [14, 34]},
+        {"lat": [-5, 12], "lon": [29, 46]},
+        {"lat": [11, 18], "lon": [-15, 29]}
+      ]
+    },
+    {
+      "animals": ["Giraffe"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "regions": ["african_savanna"]
+    },
+    {
+      "animals": ["Zebra"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "regions": ["african_savanna"]
+    },
+    {
+      "animals": ["Rhino"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "areas": [
+        {"lat": [-25, -15], "lon": [22, 40]},
+        {"lat": [-23, -16], "lon": [14, 22]},
+        {"lat": [-4, 1], "lon": [34, 38], "note": "Kenya and northern Tanzania"}
+      ]
+    },
+    {
+      "animals": ["Elephant"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "regions": ["african_savanna"]
+    },
+    {
+      "animals": ["Elephant"],
+      "continents": ["Africa"],
+      "biomes": ["TropicalRainforest"],
+      "areas": [{"lat": [-5, 5], "lon": [10, 28], "note": "Congo basin forest elephants"}]
+    },
+    {
+      "animals": ["Lion"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe"],
+      "regions": ["african_savanna"],
+      "areas": [{"lat": [6, 16], "lon": [-16, 37], "until": 2000, "note": "the Sahel"}]
+    },
+    {
+      "animals": ["Lion"],
+      "continents": ["Africa"],
+      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean"],
+      "areas": [
+        {
+          "lat": [29, 37],
+          "lon": [-10, 11],
+          "until": 100,
+          "note": "Barbary lions held the Maghreb into the 1920s"
+        }
+      ]
+    },
+    {
+      "animals": ["Leopard"],
+      "continents": ["Africa"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna", "Steppe"],
+      "areas": [{"lat": [-33, 14], "lon": [-16, 42]}]
+    },
+    {
+      "animals": ["Gorilla"],
+      "continents": ["Africa"],
+      "biomes": ["TropicalRainforest"],
+      "areas": [
+        {"lat": [-4, 4], "lon": [9, 18], "note": "western gorillas"},
+        {"lat": [-4, 1], "lon": [27, 30], "note": "eastern gorillas"}
+      ]
+    },
+    {
+      "animals": ["Panda"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf"],
+      "areas": [{"lat": [28, 34.6], "lon": [102, 108.5], "note": "Sichuan, Shaanxi and Gansu mountains"}]
+    },
+    {
+      "animals": ["Moose"],
+      "continents": ["Eurasia"],
+      "biomes": ["Boreal", "TemperateBroadleaf"],
+      "areas": [{"lat": [51, 68], "lon": [5, 155], "since": 10000}]
+    },
+    {
+      "animals": ["Peacock"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna", "Steppe"],
+      "regions": ["india"]
+    },
+    {
+      "animals": ["Tiger"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
+      "regions": ["india"],
+      "areas": [
+        {"lat": [4, 19], "lon": [98, 102], "note": "Indochina and the Malay peninsula"},
+        {"lat": [-6, 6], "lon": [95, 106], "note": "Sumatra"},
+        {"lat": [42, 50], "lon": [130, 139], "note": "Amur and Ussuri"},
+        {
+          "lat": [21, 39],
+          "lon": [105, 120],
+          "until": 50,
+          "note": "South China tigers were common until the 1950s"
+        },
+        {
+          "lat": [-9, -6],
+          "lon": [105, 115.7],
+          "until": 60,
+          "note": "Javan and Balinese tigers lasted into the mid-century"
+        }
+      ]
+    },
+    {
+      "animals": ["Tiger"],
+      "continents": ["Eurasia"],
+      "biomes": ["Steppe", "TemperateBroadleaf"],
+      "areas": [
+        {
+          "lat": [35, 45],
+          "lon": [45, 75],
+          "until": 60,
+          "note": "Caspian tigers kept to reedbeds and riverine forest until about 1970"
+        }
+      ]
+    },
+    {
+      "animals": ["Lion"],
+      "continents": ["Eurasia"],
+      "biomes": [
+        "MonsoonSavanna",
+        "Steppe",
+        "TropicalRainforest",
+        "TemperateRainforest",
+        "TemperateBroadleaf",
+        "Mediterranean"
+      ],
+      "areas": [
+        {"lat": [20.4, 21.8], "lon": [69.8, 71.5], "note": "Gir forest"},
+        {"lat": [20, 30], "lon": [68, 82], "until": 150, "note": "northern and central India until the 1870s"},
+        {
+          "lat": [25, 37],
+          "lon": [38, 60],
+          "until": 85,
+          "note": "Mesopotamia and Persia into the 1920s and 1940s"
+        }
+      ]
+    },
+    {
+      "animals": ["Leopard"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna", "Steppe"],
+      "regions": ["india"]
+    },
+    {
+      "animals": ["Elephant"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf", "MonsoonSavanna"],
+      "areas": [
+        {"lat": [8, 13], "lon": [75, 79], "note": "Western Ghats"},
+        {"lat": [24, 28], "lon": [88, 96], "note": "Assam"},
+        {"lat": [7, 21], "lon": [97, 104], "note": "Burma, Thailand and Indochina"}
+      ]
+    },
+    {
+      "animals": ["Llama"],
+      "continents": ["Americas"],
+      "biomes": ["Alpine", "Steppe", "Tundra", "MonsoonSavanna"],
+      "elevation_m": [2400, 4900],
+      "areas": [
+        {"lat": [-16, -5], "lon": [-79, -69], "since": 6000},
+        {"lat": [-26, -14], "lon": [-73, -64], "since": 6000}
+      ],
+      "note": "Herded in the high Andes"
+    },
+    {
+      "animals": ["Armadillo"],
+      "continents": ["Americas"],
+      "biomes": ["MonsoonSavanna", "Steppe", "TropicalRainforest", "TemperateRainforest", "TemperateBroadleaf"],
+      "areas": [
+        {"lat": [-33, 9], "lon": [-72, -36]},
+        {"lat": [8, 26], "lon": [-106, -77]},
+        {"lat": [26, 34], "lon": [-100, -82], "since": 177, "note": "spread into the US South from the 1850s"}
+      ]
+    },
+    {
+      "animals": ["Tapir"],
+      "continents": ["Americas"],
+      "biomes": ["TropicalRainforest"],
+      "areas": [{"lat": [-23, 16], "lon": [-91, -46]}]
+    },
+    {
+      "animals": ["Moose"],
+      "continents": ["Americas"],
+      "biomes": ["Boreal", "TemperateBroadleaf"],
+      "areas": [{"lat": [45, 68], "lon": [-168, -55], "since": 10000}]
+    },
+    {
+      "animals": ["Grizzly"],
+      "continents": ["Americas"],
+      "biomes": ["Boreal", "TemperateRainforest", "TemperateBroadleaf", "Tundra", "Alpine", "Steppe"],
+      "areas": [
+        {"lat": [49, 69], "lon": [-168, -113]},
+        {"lat": [43, 49], "lon": [-116, -109]},
+        {
+          "lat": [31, 51],
+          "lon": [-125, -98],
+          "until": 200,
+          "note": "the plains and California before the 1820s"
+        }
+      ]
+    },
+    {
+      "animals": ["Roo"],
+      "continents": ["Australia"],
+      "biomes": ["MonsoonSavanna", "Steppe", "Mediterranean", "TemperateBroadleaf"],
+      "areas": [{"lat": [-39, -12], "lon": [113, 154]}]
+    },
+    {
+      "animals": ["Boa"],
+      "continents": ["Americas"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [0, 1500],
+      "areas": [
+        {"lat": [-23, 8], "lon": [-79, -36]},
+        {"lat": [7, 17], "lon": [-94, -77]},
+        {"lat": [15, 21], "lon": [-104, -87]}
+      ]
+    },
+    {
+      "animals": ["Python"],
+      "continents": ["Africa"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [0, 1500],
+      "areas": [{"lat": [-21, 12], "lon": [-17, 42]}]
+    },
+    {
+      "animals": ["Python"],
+      "continents": ["Eurasia"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [0, 1500],
+      "areas": [
+        {"lat": [6, 27], "lon": [72, 105]},
+        {"lat": [-9, 20], "lon": [95, 126]},
+        {"lat": [-9, 0], "lon": [130, 151]}
+      ]
+    },
+    {
+      "animals": ["Python"],
+      "continents": ["Australia"],
+      "biomes": ["TropicalRainforest", "MonsoonSavanna"],
+      "elevation_m": [0, 1500],
+      "areas": [{"lat": [-21, -10], "lon": [122, 147]}]
+    }
+  ],
+  "cenozoic": [
+    {
+      "animals": ["Woolly"],
+      "areas": [
+        {"lat": [70.75, 71.65], "lon": [178.5, 180], "since": 10000, "until": 4000},
+        {"lat": [70.75, 71.65], "lon": [-180, -177.3], "since": 10000, "until": 4000}
+      ],
+      "note": "Wrangel Island's last mammoths"
+    },
+    {
+      "animals": ["Bison"],
+      "continents": ["Americas"],
+      "biomes": ["Steppe", "MonsoonSavanna", "TemperateBroadleaf"],
+      "areas": [
+        {
+          "lat": [30, 55],
+          "lon": [-110, -90],
+          "since": 10000,
+          "until": 140,
+          "note": "plains bison until the slaughter of the 1870s"
+        },
+        {"lat": [44.1, 45.1], "lon": [-111.2, -109.8], "since": 10000, "note": "then only Yellowstone's herd"}
+      ]
+    },
+    {
+      "animals": ["Gastornis"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 50000000, "until": 50000000}]
+    },
+    {
+      "animals": ["Gastornis"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [35, 90], "lon": [-180, 45], "since": 50000000, "until": 50000000}]
+    },
+    {
+      "animals": ["Megacerops"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 35000000, "until": 35000000}]
+    },
+    {
+      "animals": ["Daeodon", "Moropus"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [9, 90], "lon": [-180, 180], "since": 20000000, "until": 20000000}]
+    },
+    {
+      "animals": ["EarlyMammoth", "Deinotherium"],
+      "continents": ["Africa"],
+      "areas": [{"lat": [-90, 10], "lon": [-180, 180], "since": 5000000, "until": 5000000}]
+    },
+    {
+      "animals": ["Deinotherium"],
+      "continents": ["Africa", "Eurasia"],
+      "areas": [{"lat": [-90, 56], "lon": [-180, 180], "since": 10000000, "until": 5000000}]
+    },
+    {
+      "animals": ["GroundSloth", "TerrorBird"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 5000000, "until": 3000000}]
+    },
+    {
+      "animals": ["TerrorBird", "GroundSloth"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 35], "lon": [-180, 180], "since": 5000000, "until": 3000000}]
+    },
+    {
+      "animals": ["SteppeMammoth"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [35, 90], "lon": [-180, 180], "since": 1000000, "until": 500000}]
+    },
+    {
+      "animals": ["StraightTusk", "GiantDeer"],
+      "continents": ["Eurasia"],
+      "except_biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [36, 90], "lon": [-180, 45], "since": 500000, "until": 100000}]
+    },
+    {
+      "animals": ["CaveBear", "GiantDeer", "CaveLion", "Aurochs"],
+      "continents": ["Eurasia"],
+      "except_biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [38, 90], "lon": [-180, 45], "since": 100000, "until": 50000}]
+    },
+    {
+      "animals": ["Woolly", "Rhino", "CaveLion", "Woolly"],
+      "continents": ["Eurasia"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [38, 90], "lon": [-180, 180], "since": 100000, "until": 21000}]
+    },
+    {
+      "animals": ["Woolly"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [68, 90], "lon": [80, 180], "since": 10000, "until": 10000}]
+    },
+    {
+      "animals": ["GiantDeer", "Aurochs"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [42, 90], "lon": [35, 95], "since": 10000, "until": 10000}]
+    },
+    {
+      "animals": ["Aurochs", "Bison"],
+      "continents": ["Eurasia"],
+      "areas": [{"lat": [38, 61], "lon": [-180, 45], "since": 21000, "until": 5000}]
+    },
+    {
+      "animals": ["Woolly", "CaveLion"],
+      "continents": ["Americas"],
+      "biomes": ["Tundra", "ColdDesert", "Boreal", "Steppe"],
+      "areas": [{"lat": [57, 90], "lon": [-180, 180], "since": 100000, "until": 21000}]
+    },
+    {
+      "animals": ["GroundSloth", "Glyptodont", "Smilodon"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 9], "lon": [-180, 180], "since": 1000000, "until": 21000}]
+    },
+    {
+      "animals": ["Columbian", "Mastodon", "GroundSloth", "Smilodon"],
+      "continents": ["Americas"],
+      "areas": [{"lat": [-90, 57], "lon": [-180, 180], "since": 1000000, "until": 21000}]
+    },
+    {
+      "animals": ["Diprotodon", "Kangaroo", "MarsupialLion"],
+      "continents": ["Australia"],
+      "areas": [{"lat": [-90, -11], "lon": [-180, 180], "since": 500000, "until": 50000}]
+    },
+    {
+      "animals": ["Buffalo"],
+      "continents": ["Africa"],
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180], "since": 100000, "until": 21000}]
+    }
+  ],
+  "penguin": [{"lat": [-90, -65], "lon": [-180, 180]}],
+  "polar_bear": [
+    {"lat": [74, 90], "lon": [-180, 180]},
+    {"lat": [65, 90], "lon": [-180, -40]},
+    {"lat": [65, 90], "lon": [45, 180]},
+    {"lat": [57, 90], "lon": [-95, -78], "note": "Hudson Bay"}
+  ],
+  "walrus": [
+    {"lat": [-90, 90], "lon": [158, 180], "note": "Bering and Chukchi seas"},
+    {"lat": [-90, 90], "lon": [-180, -158]},
+    {"lat": [71, 90], "lon": [-85, 65], "note": "Canadian Arctic to the Barents Sea"}
+  ],
+  "bactrian_camel": [{"lat": [36, 48], "lon": [54, 110], "since": 21000, "note": "Central Asia and Mongolia"}],
+  "dromedary": [
+    {"lat": [12, 32], "lon": [35, 59], "since": 21000, "note": "Arabia"},
+    {"lat": [10, 34], "lon": [-18, 35], "since": 2500, "note": "the Sahara, after camels crossed into Africa"},
+    {"lat": [22, 35], "lon": [59, 76], "since": 3000, "note": "Iran to the Thar"},
+    {"lat": [-3, 12], "lon": [35, 52], "since": 3000, "note": "the Horn of Africa"},
+    {"lat": [-34, -17], "lon": [113, 147], "since_ce": 1840, "note": "Australia's imported camels"}
+  ],
+  "bamboo": [
+    {"lat": [21, 35], "lon": [98, 121], "note": "southern and central China"},
+    {"lat": [15, 28], "lon": [90, 105], "note": "the eastern Himalaya and Burma"},
+    {"lat": [30, 36], "lon": [129, 140], "note": "southern Japan"}
+  ],
+  "galapagos": [{"lat": [-1.45, 1.72], "lon": [-92.07, -89.2]}],
+  "galapagos_tortoise": [
+    {
+      "lat": [-1.09, 0.19],
+      "lon": [-91.69, -90.73],
+      "note": "Isabela",
+      "except": [
+        {"lat": [-0.51, -0.23], "lon": [-91.73, -91.39], "note": "Fernandina"},
+        {"lat": [-0.45, -0.12], "lon": [-90.95, -90.73]}
+      ]
+    },
+    {"lat": [-0.81, -0.47], "lon": [-90.56, -90.15], "note": "Santa Cruz"},
+    {"lat": [-0.44, -0.12], "lon": [-90.95, -90.53], "note": "Santiago"},
+    {"lat": [-1, -0.65], "lon": [-89.67, -89.2], "note": "San Cristóbal"},
+    {"lat": [-1.42, -1.32], "lon": [-89.77, -89.6], "note": "Española"},
+    {"lat": [-0.65, -0.58], "lon": [-90.7, -90.63], "note": "Pinzón"}
+  ],
+  "galapagos_land_iguana": [
+    {
+      "lat": [-1.09, 0.19],
+      "lon": [-91.69, -90.73],
+      "note": "Isabela",
+      "except": [
+        {"lat": [-0.51, -0.23], "lon": [-91.73, -91.39], "note": "Fernandina"},
+        {"lat": [-0.45, -0.12], "lon": [-90.95, -90.73]}
+      ]
+    },
+    {"lat": [-0.81, -0.47], "lon": [-90.56, -90.15], "note": "Santa Cruz"},
+    {"lat": [-0.44, -0.12], "lon": [-90.95, -90.53], "note": "Santiago"},
+    {"lat": [-0.51, -0.23], "lon": [-91.73, -91.39], "note": "Fernandina"},
+    {"lat": [-0.86, -0.78], "lon": [-90.12, -90], "note": "Santa Fe"}
+  ],
+  "sea_turtle_nesting": [
+    {"lat": [27, 46], "lon": [-98, -75]},
+    {"lat": [-18, 6], "lon": [-76, -49]},
+    {"lat": [38, 47], "lon": [-8, 39]},
+    {"lat": [-26, 15], "lon": [12, 39]},
+    {"lat": [8, 28], "lon": [73, 105]},
+    {"lat": [20, 36], "lon": [105, 121]},
+    {"lat": [-36, -16], "lon": [142, 153]}
+  ],
+  "dodo": [{"lat": [-20.54, -19.97], "lon": [57.29, 57.81], "until_ce": 1699, "note": "Mauritius, until about 1700"}]
+}

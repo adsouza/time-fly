@@ -10,9 +10,7 @@ pub(super) fn habitat(age: f64, lat: f64, lon: f64, b: BiomeClass) -> bool {
             b,
             TemperateBroadleaf | TemperateRainforest | TropicalRainforest
         )
-        && ((21.0..=35.).contains(&lat) && (98.0..=121.).contains(&lon)
-            || (15.0..=28.).contains(&lat) && (90.0..=105.).contains(&lon)
-            || (30.0..=36.).contains(&lat) && (129.0..=140.).contains(&lon))
+        && timefly_core::ranges::any(&ranges::RANGES.bamboo, age, lat, lon)
 }
 fn leaf(b: &mut Builder, p: Vec3, d: Vec3) {
     let side = Vec3::Y.cross(d).normalize_or_zero() * d.length() * 0.105;

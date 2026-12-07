@@ -188,8 +188,9 @@ fn banana() -> Mesh {
     ])
 }
 
-// Broad historical windows for the game's snapshots. Before overseas
-// cultivation, favour the tropical American and Asian source regions.
+// Broad historical windows for the game's snapshots, from
+// `data/ecology/plants.json`. Before overseas cultivation, favour the
+// tropical American and Asian source regions.
 fn choose(
     age: f64,
     lat: f64,
@@ -207,17 +208,9 @@ fn choose(
     {
         return None;
     }
-    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    let asia = inside(-10., 24., 72., 126.) || inside(-11., 0., 130., 153.);
-    let america = inside(-23., 10., -79., -35.) || inside(7., 22., -101., -60.);
-    let africa = inside(-15., 12., -16., 42.) || inside(-24., -12., 43., 51.);
-    let hawaii = inside(18., 23., -161., -154.);
-    let ce = f64::from(PRESENT_YEAR_CE) - age;
-    let pine = inside(-23., 7., -74., -39.)
-        || age <= 4000. && america
-        || ce >= 1600. && (asia || africa)
-        || ce >= 1850. && hawaii;
-    let banana = asia || age <= 1500. && africa || ce >= 1520. && america || ce >= 1200. && hawaii;
+    let t = &*super::ranges::RANGES;
+    let pine = timefly_core::ranges::any(&t.pineapple, age, lat, lon);
+    let banana = timefly_core::ranges::any(&t.banana, age, lat, lon);
     match (pine, banana) {
         (true, true) if seed & 1 != 0 => Some(Banana),
         (true, _) => Some(Pineapple),

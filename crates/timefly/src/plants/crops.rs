@@ -4,6 +4,7 @@ mod mesh;
 
 use super::{
     PlantSurface, PlantTiles, PlantView,
+    ranges::RANGES,
     tiles::{PlantAssets, PlantTileSystems},
 };
 use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
@@ -14,9 +15,9 @@ use bevy::{
     prelude::*,
 };
 use timefly_core::{
-    deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
     landuse::parcels::{parcel_at, planted_row, row_angle, unit_hash},
+    ranges::any,
     settlement::FieldPatch,
     spatial::TileRect,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
@@ -52,56 +53,32 @@ fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
     ));
 }
 
-// Where native maize farming had reached by `age`, in the Americas: Mexico and
-// Central America from about 9 ka, the Andes and lowland South America from
-// 7 ka, the US Southwest from 4.1 ka and eastern North America from 2.1 ka.
-fn native_maize(age: f64, lat: f64, lon: f64) -> bool {
-    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    age <= 9000. && inside(7., 26., -118., -77.)
-        || age <= 7000. && (-40.0..7.).contains(&lat)
-        || age <= 4100. && inside(26., 40., -118., -100.)
-        || age <= 2100. && inside(26., 50., -100., -60.)
-}
-
-// Where paddy rice had reached by `age`: the Yangtze and South China from
-// 9 ka, the Ganges plain and Southeast Asia from 4.5 ka, southern India from
-// 3.5 ka and Korea and Japan from 3 ka. The Indus, the Yellow River and the
-// Deccan's dry farms grew wheat, barley and millet.
-fn paddy(age: f64, lat: f64, lon: f64) -> bool {
-    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    age <= 9000. && inside(18., 33., 97., 123.)
-        || age <= 4500. && (inside(20., 30., 78., 92.5) || inside(-10., 22., 92.5, 126.))
-        || age <= 3500. && inside(8., 20., 76., 87.)
-        || age <= 3000. && inside(31., 42., 124., 142.)
-}
-
 // Stylised regional mixes on land already cultivated in this snapshot. Wheat
-// stands in for the other small grains (barley, millet, sorghum).
+// stands in for the other small grains (barley, millet, sorghum). Where and
+// when each crop grew is in `data/ecology/plants.json`.
 fn choose(age: f64, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
-    let year = f64::from(PRESENT_YEAR_CE) - age;
-    let america = (-169.0..=-34.).contains(&lon);
-    if age > 11000. || lat.abs() > 65. {
+    let t = &*RANGES;
+    let at = |areas: &[_]| any(areas, age, lat, lon);
+    if !at(&t.farming) {
         return None;
     }
-    if america {
+    if at(&t.americas) {
         // European wheat joins maize only once colonial farming spread.
-        let colonial = year >= 1550.;
-        if colonial && lat.abs() >= 18. && roll >= 0.65 {
+        if at(&t.colonial_wheat) && roll >= 0.65 {
             return Some(Wheat);
         }
-        return (native_maize(age, lat, lon) || colonial && (-40.0..=50.).contains(&lat))
-            .then_some(Corn);
+        return (at(&t.native_maize) || at(&t.colonial_maize)).then_some(Corn);
     }
-    if lat < -12. && lon > 110. && year < 1788. {
+    if at(&t.no_farming_yet) {
         return None;
     }
-    if paddy(age, lat, lon) && (roll < 0.72 || lat.abs() < 24.) {
+    if at(&t.paddy) && (roll < 0.72 || lat.abs() < 24.) {
         return Some(Rice);
     }
-    if year >= 1550. && lat.abs() < 52. && roll < 0.3 {
+    if at(&t.old_world_maize) && roll < 0.3 {
         return Some(Corn);
     }
-    (lat.abs() >= 18. || (20.0..=55.).contains(&lon)).then_some(Wheat)
+    at(&t.wheat).then_some(Wheat)
 }
 
 fn rows(rect: TileRect, mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool)) {
