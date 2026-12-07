@@ -126,6 +126,7 @@ fn setup(
                 Mesh3d(mesh.clone()),
                 MeshMaterial3d(paint.clone()),
                 Visibility::Hidden,
+                bevy::light::NotShadowCaster,
                 RenderLayers::layer(TERRAIN_LAYER),
                 VisibilityRange {
                     start_margin: 0.0..0.0,

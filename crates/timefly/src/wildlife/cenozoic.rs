@@ -142,6 +142,11 @@ pub(super) fn choose(
         _ => return None,
     };
     let animal = choices[(seed as usize / 10) % choices.len()];
+    if matches!(animal, CaveLion | Smilodon | MarsupialLion | CaveBear)
+        && !modern::sparse_roll(seed)
+    {
+        return None;
+    }
     if !(seed / 100).is_multiple_of(9) {
         return Some(animal);
     }

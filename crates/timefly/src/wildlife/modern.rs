@@ -238,9 +238,36 @@ pub(super) fn choose(
             },
         );
     }
-    choices
+    let pick = choices
         .get((seed as usize / 10) % choices.len().max(1))
-        .copied()
+        .copied()?;
+    (!pick.sparse() || sparse_roll(seed)).then_some(pick)
+}
+
+/// Predators and the biggest animals turn up a third as often as the
+/// grazers around them.
+pub(super) fn sparse_roll(seed: u32) -> bool {
+    (seed / 1000).is_multiple_of(3)
+}
+
+impl Animal {
+    fn sparse(self) -> bool {
+        matches!(
+            self,
+            Tiger
+                | Lion
+                | Leopard
+                | Grizzly
+                | Polar
+                | Python
+                | Boa
+                | Dragon
+                | Gorilla
+                | Orangutan
+                | Panda
+                | Rhino
+        )
+    }
 }
 
 fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
@@ -258,7 +285,7 @@ fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
         if (lon.abs() > 158. || lat > 71. && (-85. ..=65.).contains(&lon)) && seed & 16 != 0 {
             return Some(Walrus);
         }
-        return Some(Polar);
+        return sparse_roll(seed).then_some(Polar);
     }
     None
 }

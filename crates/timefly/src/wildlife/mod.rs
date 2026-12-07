@@ -21,6 +21,7 @@ use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::terrain::TERRAIN_LAYER;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
@@ -87,6 +88,30 @@ struct Part {
     mesh: Handle<Mesh>,
     paint: Handle<StandardMaterial>,
     motion: Motion,
+    /// The whole model's size, shared by all its parts.
+    size: Size,
+}
+#[derive(Clone, Copy)]
+enum Size {
+    /// An animal's longest extent in model metres.
+    Body(f32),
+    /// Groves and mangroves draw out as far as the plants around them.
+    Plant,
+}
+impl Size {
+    /// Fade out (start, end) in metres. Big animals stay drawn farther, out
+    /// toward the shrub tiles' range, so they don't pop in among the plants.
+    fn fade(self, scale: f32) -> (f32, f32) {
+        let end = match self {
+            Size::Body(m) => (110. + 6. * (m * scale - 4.)).clamp(110., 240.),
+            Size::Plant => 220.,
+        };
+        (end - 25., end)
+    }
+    /// Small animals and props skip the shadow passes, as ground scatter does.
+    fn casts_shadow(self, scale: f32) -> bool {
+        matches!(self, Size::Body(m) if m * scale >= 1.2)
+    }
 }
 
 struct Painted(Mesh, Color);
@@ -434,6 +459,7 @@ fn setup(
     use Motion::*;
     // Keep the dark markings distinct even in deep shade.
     let mut part = |Painted(mesh, colour), motion| Part {
+        size: Size::Body(0.),
         mesh: meshes.add(mesh),
         paint: materials.add(StandardMaterial {
             base_color: colour,
@@ -488,6 +514,7 @@ fn setup(
             .iter()
             .filter(|p| !matches!(p.motion, Swing(_)))
             .map(|p| Part {
+                size: p.size,
                 mesh: p.mesh.clone(),
                 paint: p.paint.clone(),
                 motion: match p.motion {
@@ -518,12 +545,32 @@ fn setup(
                 .collect(),
         );
     }
+    for (kind, model) in parts.iter_mut().enumerate() {
+        let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
+            Size::Plant
+        } else {
+            let (lo, hi) = model
+                .iter()
+                .filter_map(|p| meshes.get(&p.mesh)?.attribute(Mesh::ATTRIBUTE_POSITION))
+                .filter_map(|a| a.as_float3())
+                .flatten()
+                .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &v| {
+                    (lo.min(v.into()), hi.max(v.into()))
+                });
+            Size::Body((hi - lo).max_element().max(0.))
+        };
+        for p in model {
+            p.size = size;
+        }
+    }
     commands.insert_resource(Models { parts });
 }
 
 // The browser is modelled at half size. Use the same multiplier for its
 // mesh, jaw pivot, feeding reach, terrain samples and trunk clearance.
 const SAUROPOD_SCALE: f32 = 2.;
+/// Shrub tiles surveyed for encounters in one frame, nearest first.
+const SURVEYS_PER_FRAME: usize = 2;
 const MUZZLE: f32 = 4.48;
 
 fn footprint(kind: usize) -> (f32, f32, f32, f64) {
@@ -595,10 +642,19 @@ fn populate(
     {
         return;
     }
-    for tile in tiles
+    // Survey the nearest new tiles first, a few per frame: a dive or a date
+    // change shows dozens at once, and each survey samples the ground
+    // thousands of times.
+    let mut waiting: Vec<_> = tiles
         .placed()
         .filter(|t| t.shown && t.key.class == SizeClass::Shrub && !surveyed.contains(t.entity))
-    {
+        .collect();
+    waiting.sort_unstable_by(|a, b| a.distance_m.total_cmp(&b.distance_m));
+    let mut budget = SURVEYS_PER_FRAME;
+    for tile in waiting {
+        if budget == 0 {
+            break;
+        }
         // A shrub tile fits within one tree tile. Wait for its actual trunks
         // and keep the whole encounter inside the shrub tile with a buffer.
         let centre = tile.key.centre();
@@ -610,17 +666,22 @@ fn populate(
         }) else {
             continue;
         };
-        commands.entity(tile.entity).insert(Surveyed);
         let age = view.grid.spec.snapshot.0;
         let recent = age <= 50e6;
-        let field = if recent {
-            settlements
-                .as_ref()
-                .and_then(|tiles| tiles.field_for(tile.key.rect(), &view.grid))
-                .flatten()
-        } else {
-            None
+        // Like the plants, wait while a settlement tile that reaches this one
+        // is not placed: an answer of "none" now would let an animal stand in
+        // a village for good.
+        let field = match settlements
+            .as_ref()
+            .filter(|_| recent)
+            .map(|s| s.field_for(tile.key.rect(), &view.grid))
+        {
+            None => None,
+            Some(Some(field)) => field,
+            Some(None) => continue,
         };
+        commands.entity(tile.entity).insert(Surveyed);
+        budget -= 1;
         let trees: Vec<_> = forest
             .plants
             .iter()
@@ -1007,6 +1068,8 @@ fn spawn_parts(
 ) {
     let watcher =
         Attention::new(parts, at, yaw, scale).map(|a| commands.spawn((ChildOf(parent), a)).id());
+    let size = parts.first().map_or(Size::Body(0.), |p| p.size);
+    let (fade, end) = size.fade(scale);
     for part in parts {
         if matches!(part.motion, Motion::Spit) {
             if let Some(id) = watcher
@@ -1018,19 +1081,20 @@ fn spawn_parts(
                     MeshMaterial3d(part.paint.clone()),
                     RenderLayers::layer(TERRAIN_LAYER),
                     Visibility::Hidden,
+                    NotShadowCaster,
                     llama::Spit::new(id, scale),
                 ));
             }
             continue;
         }
-        commands.spawn((
+        let mut entity = commands.spawn((
             ChildOf(parent),
             Mesh3d(part.mesh.clone()),
             MeshMaterial3d(part.paint.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
             VisibilityRange {
                 start_margin: 0.0..0.0,
-                end_margin: 85.0..110.0,
+                end_margin: fade..end,
                 use_aabb: false,
             },
             Pose {
@@ -1052,6 +1116,9 @@ fn spawn_parts(
                 },
             },
         ));
+        if !size.casts_shadow(scale) {
+            entity.insert(NotShadowCaster);
+        }
     }
 }
 fn animate(
@@ -1151,6 +1218,17 @@ mod tests {
                 assert!(mesh.count_vertices() > 0);
             }
         }
+    }
+    #[test]
+    fn big_animals_draw_farther_and_small_ones_cast_no_shadow() {
+        assert_eq!(Size::Body(2.).fade(1.), (85., 110.));
+        assert_eq!(Size::Body(10.5).fade(SAUROPOD_SCALE), (187., 212.));
+        assert_eq!(Size::Body(40.).fade(1.).1, 240.);
+        assert_eq!(Size::Plant.fade(0.7).1, 220.);
+        assert!(Size::Body(6.).fade(1.).1 > 110.);
+        assert!(!Size::Body(0.5).casts_shadow(1.));
+        assert!(Size::Body(3.).casts_shadow(1.));
+        assert!(!Size::Plant.casts_shadow(1.));
     }
     #[test]
     fn dinosaur_snapshots() {

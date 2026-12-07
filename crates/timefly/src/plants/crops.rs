@@ -216,10 +216,12 @@ fn attach(
         if (f64::from(ground(centre)) - v.camera_local_m.y).abs() > 32. {
             continue;
         }
-        let field = settlements
-            .as_ref()
-            .and_then(|s| s.field_for(rect, g))
-            .flatten();
+        // Wait while a settlement tile that reaches this one is not placed.
+        let field = match settlements.as_ref().map(|s| s.field_for(rect, g)) {
+            None => None,
+            Some(Some(field)) => field,
+            Some(None) => continue,
+        };
         commands.entity(tile.entity).insert(Checked);
         let (lat, lon) = geo_to_latlon(render_to_geo(
             g.spec.frame().local_to_dir(centre.x, centre.y),
@@ -270,6 +272,8 @@ fn attach(
                         .clone(),
                 ),
                 MeshTag::new(WIND),
+                // Ground scale, like the scatter: thousands of rows near the fly.
+                bevy::light::NotShadowCaster,
                 Transform::from_rotation(rotation).with_scale(Vec3::new(slope.hypot(1.), 1., 1.)),
                 RenderLayers::layer(TERRAIN_LAYER),
                 VisibilityRange {
