@@ -44,8 +44,8 @@ use timefly::terrain::view::{
     REGION_AMBIENT, REGION_EV100, REGION_SKY, REGION_SUN_COLOR, REGION_SUN_DIRECTION,
     REGION_SUN_LUX,
 };
+use timefly_core::region::biome::{self, BiomeClass, VegetationEra};
 use timefly_core::vegetation::kinds::PlantKind;
-use timefly_core::worldgen::biome::{self, BiomeClass, VegetationEra};
 
 /// Blocks a row.
 const COLUMNS: usize = 2;

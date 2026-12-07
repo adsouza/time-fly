@@ -1,5 +1,5 @@
 // The planet-fixed position of a region-local point, mirrored by
-// radius_m * timefly_core::worldgen::frame::FrameBasis::local_to_dir.
+// radius_m * timefly_core::region::frame::FrameBasis::local_to_dir.
 // Plain WGSL with no imports, so terrain.wesl imports it as `package::planet` and the GPU parity
 // test (tests/region_gpu.rs) compiles it on its own.
 //

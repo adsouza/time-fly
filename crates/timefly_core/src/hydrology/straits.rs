@@ -125,7 +125,7 @@ pub fn strait_levels(lattice: &CubeLattice, strait: &Strait) -> Vec<(u32, f32)> 
         .iter()
         .map(|&(lat, lon)| geo_to_render(latlon_to_geo(lat, lon)).0.normalize())
         .collect();
-    let step = 0.25 * lattice.mean_spacing_m() / crate::worldgen::frame::EARTH_RADIUS_M;
+    let step = 0.25 * lattice.mean_spacing_m() / crate::region::frame::EARTH_RADIUS_M;
     let mut out: Vec<(u32, f32)> = Vec::new();
     for (w, pair) in dirs.windows(2).enumerate() {
         let n = (pair[0].angle_between(pair[1]) / step).ceil().max(1.0) as u32;

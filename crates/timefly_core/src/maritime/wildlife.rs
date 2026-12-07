@@ -2,9 +2,9 @@
 //! the camera, the region centre and the number of frames since entering flight.
 use crate::geo::{geo_to_latlon, render_to_geo};
 use crate::hydrology::EraHydrology;
+use crate::region::grid::RegionGrid;
 use crate::spatial::{TileRect, blended_byte, lattice_cells_salted, seed_unit};
 use crate::terrain::blended_water;
-use crate::worldgen::generate::RegionGrid;
 use bevy_math::DVec2;
 use std::f64::consts::TAU;
 
@@ -539,7 +539,7 @@ mod tests {
 
     #[test]
     fn wildlife_river_ranges_and_banks() {
-        use crate::worldgen::grid::encode_river;
+        use crate::region::grid::encode_river;
         assert_eq!(river_kind(0., 8.15, -63.55), Some(Animal::Boto));
         for (lat, lon) in [(25.65, 85.15), (24.4, 89.75), (27.7, 68.85)] {
             assert_eq!(river_kind(0., lat, lon), Some(Animal::SouthAsianDolphin));
@@ -561,7 +561,7 @@ mod tests {
     }
 
     fn wetland(lat: f64, lon: f64) -> RegionGrid {
-        use crate::worldgen::generate::Field;
+        use crate::region::grid::Field;
         let mut grid = test_grid(lat, lon);
         // Alternating shallow pools and flat banks, 60 metres across.
         let heights = (0..401 * 401)
@@ -621,8 +621,8 @@ mod tests {
     fn test_grid(lat: f64, lon: f64) -> RegionGrid {
         use crate::deep_time::YearsBp;
         use crate::geo::{geo_to_render, latlon_to_geo};
-        use crate::worldgen::generate::{Field, RegionSpec};
-        use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
+        use crate::region::grid::{Field, RegionSpec};
+        use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
         let mut spec = RegionSpec::new(geo_to_render(latlon_to_geo(lat, lon)), YearsBp(0.), 7);
         spec.inner_res = 65;
         spec.apron_res = 65;

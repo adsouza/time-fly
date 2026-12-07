@@ -47,7 +47,7 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderDefVal;
 use bevy::shader::ShaderRef;
-use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+use timefly_core::region::biome::{BiomeClass, VegetationEra};
 
 use crate::scatter::add_scatter_pool_systems;
 use crate::terrain::view::full_sun_illumination;

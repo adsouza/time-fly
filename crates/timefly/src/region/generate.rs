@@ -25,18 +25,19 @@ use timefly_core::hydrology::climate::RegionClimate;
 #[cfg(doc)]
 use timefly_core::hydrology::params::CLIMATE_MAX_KA;
 use timefly_core::hydrology::params::MAX_BOULDERS;
-use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for, river_tile_margin_m};
+use timefly_core::hydrology::{EraHydrology, LatticeSizes, hydro_lattice_for};
 use timefly_core::landuse::LandUseSteps;
-use timefly_core::surface::Timeline;
-use timefly_core::worldgen::coarse::{
+use timefly_core::region::coarse::{
     CoarseField, FieldError, SnapshotField, frames_needed, snapshot_field,
 };
+use timefly_core::region::tiles::{TILE_MARGIN_M, TileSet};
+use timefly_core::surface::Timeline;
 use timefly_core::worldgen::generate::ecology::EcologyPass;
 use timefly_core::worldgen::generate::landuse::LandUsePass;
+use timefly_core::worldgen::generate::river_tile_margin_m;
 use timefly_core::worldgen::generate::{
     FieldKind, FieldRows, PrepStage, RegionGenerator, RegionGrid, RegionPrep, RegionSpec,
 };
-use timefly_core::worldgen::tiles::{TILE_MARGIN_M, TileSet};
 use tracing::{info, instrument, warn};
 
 /// Rows per parallel task on native: small enough to balance the pool's threads.

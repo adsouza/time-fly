@@ -27,9 +27,9 @@ use std::sync::{Arc, Mutex};
 use crate::cube::{CubeFace, bilinear_taps, dir_to_texel, texel_beyond, texel_center_dir};
 use crate::geo::RenderDir;
 use crate::hydrology::params::SUBPOINT_M;
-use crate::worldgen::REGION_SIZE_M;
-use crate::worldgen::coarse::CoarseField;
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis};
+use crate::region::REGION_SIZE_M;
+use crate::region::coarse::CoarseField;
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis};
 
 use super::lakefit::LakeFit;
 use super::rivers::river_read_reach_m;
@@ -233,6 +233,14 @@ impl FineCache {
     /// Blocks held.
     pub fn blocks(&self) -> usize {
         self.lock().blocks.len()
+    }
+}
+
+impl crate::hydrology::EraHydrology {
+    /// The era's fine heights, shared by its regions: generation's memo in the era
+    /// ([`EraMemo`](crate::hydrology::EraMemo)).
+    pub fn fine_cache(&self) -> &FineCache {
+        self.memo().get_or_default::<FineCache>()
     }
 }
 

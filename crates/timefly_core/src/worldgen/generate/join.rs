@@ -38,7 +38,7 @@ use bevy_math::DVec3;
 use super::rivers::{across, chord_point, offset_point};
 use crate::geo::RenderDir;
 use crate::hydrology::params::JOIN_PATH_CLIMB_WEIGHT;
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// A search lattice holds about this many points at most: its spacing grows past the sub-point
 /// spacing to keep within it. The recent lattice's links (at most 2 spacings, 20.5 km, with a

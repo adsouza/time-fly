@@ -79,7 +79,7 @@
 use bevy_math::{DVec2, DVec3};
 
 use super::{MORPH_END, MORPH_START, PATCH_QUADS};
-use crate::worldgen::APRON_SIZE_M;
+use crate::region::APRON_SIZE_M;
 
 /// LOD levels in a region: the coarsest patch covers the whole apron, the finest is
 /// 4.57763671875 m (0.286102294921875 m quads; M4 Task 2 and ruling R2-3, was 10 levels of 32

@@ -255,8 +255,8 @@ use timefly::water::RegionWater;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::{CLOUD_TOP_KM, GLOBE_MAX_ALTITUDE_KM};
 use timefly_core::flight::globe::{GLOBE_MIN_ALTITUDE_KM, GlobeFlight};
+use timefly_core::region::frame::RegionFrame;
 use timefly_core::vegetation::kinds::SizeClass;
-use timefly_core::worldgen::frame::RegionFrame;
 
 /// Seconds after the region appears before the first shot, so its pipelines compile and the
 /// shadow cascades settle.

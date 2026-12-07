@@ -36,7 +36,7 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 use timefly_core::deep_time::YearsBp;
-use timefly_core::worldgen::biome::{BiomeClass, VegetationEra, vegetation_era};
+use timefly_core::region::biome::{BiomeClass, VegetationEra, vegetation_era};
 use timefly_core::worldgen::generate::RegionGrid;
 use tracing::instrument;
 

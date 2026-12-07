@@ -4,8 +4,8 @@
 //! Local axes: `+x` is east, `-z` is north (`+y` is up, not used here). Distances from the centre
 //! are exact; the inverse is exact too.
 
+use crate::geo::EARTH_RADIUS_KM;
 use crate::geo::RenderDir;
-use crate::globe::EARTH_RADIUS_KM;
 use bevy_math::DVec3;
 
 /// Earth's radius in metres: the sphere the frame projects onto.
@@ -121,7 +121,7 @@ impl FrameBasis {
 mod tests {
     use super::*;
     use crate::geo::{geo_to_render, latlon_to_geo};
-    use crate::worldgen::APRON_SIZE_M;
+    use crate::region::APRON_SIZE_M;
     use bevy_math::DVec3;
     use proptest::prelude::*;
 

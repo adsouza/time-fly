@@ -174,9 +174,7 @@ pub(super) fn animate_spit(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::{
-        vegetation::continent::Continent::Americas, worldgen::biome::BiomeClass::*,
-    };
+    use timefly_core::{region::biome::BiomeClass::*, vegetation::continent::Continent::Americas};
     #[test]
     fn llama_range() {
         let llama = Some(modern::Animal::Llama);

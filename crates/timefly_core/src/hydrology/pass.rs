@@ -19,7 +19,7 @@ use super::lakes::{Accumulation, Flats, place_levels};
 use super::levels::{LakeLevel, shipped_lake_levels};
 use super::params::{
     HYDRO_DEEP_N, HYDRO_RECENT_N, ICE_NODE_FRACTION, PRESENT_FRAME_MAX_MYR,
-    RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M, TODAY_RIVER_ANCHOR_MAX_SPACINGS, UNANCHORED_LAKES,
+    RIVER_MIN_DISCHARGE_M3S, TODAY_RIVER_ANCHOR_MAX_SPACINGS, UNANCHORED_LAKES,
 };
 use super::ridged::shipped_ridged_steps;
 use super::straits::{Strait, shipped_straits, strait_levels};
@@ -29,9 +29,9 @@ use super::today_rivers::{BurntNodes, TodayBurn, TodayTable, table_surfaces};
 use super::{CubeLattice, EraHydrology, HydroGraph, NO_BASIN, Routed, Routing, receiver_of};
 use crate::deep_time::{PRESENT_YEAR_CE, YearsBp};
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
+use crate::region::coarse::{CoarseField, SnapshotField, snapshot_sea_level_anomaly_m};
+use crate::region::tiles::TileSet;
 use crate::surface::{FrameSelection, Timeline};
-use crate::worldgen::coarse::{CoarseField, SnapshotField, snapshot_sea_level_anomaly_m};
-use crate::worldgen::tiles::{TILE_MARGIN_M, TileSet};
 
 /// What the pass reads at one lattice node.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -113,7 +113,7 @@ pub enum SourceMode {
     PresentFrame,
     /// Older deep eras: the globe's reference surface ([`DeepField::reference_sample`]).
     ///
-    /// [`DeepField::reference_sample`]: crate::worldgen::coarse::DeepField::reference_sample
+    /// [`DeepField::reference_sample`]: crate::region::coarse::DeepField::reference_sample
     Reference,
 }
 
@@ -289,15 +289,6 @@ impl NodeSource for SnapshotSource<'_> {
 /// (Farakka) divert. Every other era, however recent, is past (M5 Task 5).
 pub(crate) fn is_present_day(age: YearsBp) -> bool {
     age.0 <= 0.0
-}
-
-/// How far beyond a region's inner field its river refinement reads the terrain (m), for
-/// [`CoarseField::tiles_needed_with_margin`]: the farthest read
-/// ([`river_read_reach_m`](crate::worldgen::generate::rivers::river_read_reach_m) at
-/// [`SUBPOINT_M`]) plus [`TILE_MARGIN_M`] for the coarse lattice's taps around it. About 163 km
-/// on the recent lattice.
-pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
-    TILE_MARGIN_M + crate::worldgen::generate::rivers::river_read_reach_m(lattice, SUBPOINT_M)
 }
 
 /// Samples of consecutive nodes from `start`, for [`HydroPrep::add_samples`].
@@ -792,7 +783,7 @@ impl HydroPrep {
                                 let c = lattice.dir(i).0;
                                 let reach = TODAY_RIVER_ANCHOR_MAX_SPACINGS
                                     * lattice.mean_spacing_m()
-                                    / crate::worldgen::frame::EARTH_RADIUS_M;
+                                    / crate::region::frame::EARTH_RADIUS_M;
                                 self.anchors.push((i, held_within(c, a, reach).to_array()));
                             }
                         }
@@ -1167,7 +1158,7 @@ impl HydroPrep {
             anchors: Vec::new(),
             basin_routed: acc.basin_routed,
             course_cycle_cuts: self.beds.take_cycle_cuts(),
-            fine: Default::default(),
+            memo: Default::default(),
             inlets: Default::default(),
         }
     }
@@ -1366,11 +1357,11 @@ mod tests {
         ICE_NODE_FRACTION, LARGE_LAKE_KM2, RIVER_MIN_DISCHARGE_M3S, TODAY_RIVER_BURN_M,
     };
     use crate::hydrology::{Down, HydroGraph, LakeKind, RiverGraph};
-    use crate::worldgen::biome::BiomeClass;
-    use crate::worldgen::coarse::{CoarseField, snapshot_field, snapshot_sea_level_anomaly_m};
-    use crate::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
+    use crate::region::biome::BiomeClass;
+    use crate::region::coarse::{CoarseField, snapshot_field, snapshot_sea_level_anomaly_m};
+    use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
+    use crate::region::tiles::tests::overview_from;
     use crate::worldgen::testkit::{dir, frames, ice_frame, latlon, rift, timeline};
-    use crate::worldgen::tiles::tests::overview_from;
     use bevy_math::DVec3;
     use std::sync::OnceLock;
 
@@ -3750,7 +3741,7 @@ mod tests {
 
     #[test]
     fn a_burnt_course_is_refined_in_its_own_canyon() {
-        use crate::worldgen::REGION_SIZE_M;
+        use crate::region::REGION_SIZE_M;
         use crate::worldgen::generate::rivers::RiverBuilder;
         let canyon = CanyonPlateau::new();
         let table = shipped_table();
@@ -3784,7 +3775,7 @@ mod tests {
             &h,
             &RegionFrame { center: l.dir(mid) },
             REGION_SIZE_M / 2.0,
-            SUBPOINT_M,
+            crate::hydrology::params::SUBPOINT_M,
             RIVER_MIN_DISCHARGE_M3S as f32,
         );
         while !b.step(&floor, &key, 997) {}
@@ -4589,7 +4580,7 @@ mod tests {
         assert_eq!(hydro_lattice_for(&s, 100.0, small).0, CubeLattice { n: 24 });
         assert_eq!(hydro_lattice_for(&s, 0.0, small).0, CubeLattice { n: 45 });
         // The margin: at least the fine floor's window plus two lattice steps and the corridor.
-        let m = river_tile_margin_m(&CubeLattice { n: 900 });
+        let m = crate::worldgen::generate::river_tile_margin_m(&CubeLattice { n: 900 });
         let spacing = CubeLattice { n: 900 }.mean_spacing_m();
         let outside_window = m - crate::hydrology::params::FINE_FLOOR_WINDOW_M;
         assert!(

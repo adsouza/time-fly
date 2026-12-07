@@ -52,7 +52,7 @@ struct TerrainParams {
     shading: vec4<f32>,
     // Summit xz, radius and rim elevation in metres. Zero radius disables it.
     crater: array<vec4<f32>, 3>,
-    // Depth and outer slope. See worldgen::volcano::Crater.
+    // Depth and outer slope. See region::volcano::Crater.
     crater_shape: array<vec4<f32>, 3>,
 }
 

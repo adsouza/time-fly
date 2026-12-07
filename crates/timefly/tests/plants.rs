@@ -19,12 +19,12 @@ use timefly::region::GenMode;
 use timefly::scatter::{ScatterMaterial, ScatterSet};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::region::biome::{BiomeClass, VegetationEra};
+use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::terrain::LodSettings;
 use timefly_core::vegetation::continent::Continent;
 use timefly_core::vegetation::kinds::SizeClass;
-use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
-use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 /// Flat rainforest 300 m up: inner 257 texels, apron 129.
 fn rainforest() -> Arc<RegionGrid> {

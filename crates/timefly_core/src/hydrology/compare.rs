@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use super::{Down, EraHydrology, HydroGraph};
 use crate::geo::{RenderDir, geo_to_render, latlon_to_geo};
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// The reference is resampled every this many kilometres (at most).
 pub const RESAMPLE_KM: f64 = 1.0;

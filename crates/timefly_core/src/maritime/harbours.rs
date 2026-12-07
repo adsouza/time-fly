@@ -15,8 +15,8 @@ use bevy_math::DVec2;
 use super::Hull;
 use super::drawn::{DrawnWater, drawn_water_at};
 
+use crate::region::grid::RegionGrid;
 use crate::terrain::blended_water;
-use crate::worldgen::generate::RegionGrid;
 
 /// The shore search's rays, its step (m) and its reach (m) past the layout's radius.
 pub const SHORE_RAYS: usize = 32;

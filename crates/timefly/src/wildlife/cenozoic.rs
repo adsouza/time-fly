@@ -2,8 +2,8 @@
 //! the crust. Coordinates subdivide it into broad ranges, not fossil localities.
 use super::*;
 use Species::*;
+use timefly_core::region::biome::BiomeClass;
 use timefly_core::vegetation::continent::Continent;
-use timefly_core::worldgen::biome::BiomeClass;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 pub(super) enum Species {

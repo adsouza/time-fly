@@ -12,10 +12,10 @@ use bevy::asset::LoadState;
 use bevy::prelude::*;
 
 use timefly_core::formats::Grid;
+use timefly_core::region::coarse::frames_needed;
 #[cfg(test)]
 use timefly_core::sha256::sha256_hex;
 use timefly_core::surface::Timeline;
-use timefly_core::worldgen::coarse::frames_needed;
 
 use crate::data::{GlobeData, describe_load_error};
 pub(crate) use crate::grid_load::take_grid;

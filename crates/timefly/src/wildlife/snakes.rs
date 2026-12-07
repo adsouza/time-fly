@@ -130,7 +130,7 @@ pub(super) fn model(boa: bool) -> Model {
 mod tests {
     use super::*;
     use modern::Animal::{Boa, Python};
-    use timefly_core::{vegetation::continent::Continent::*, worldgen::biome::BiomeClass::*};
+    use timefly_core::{region::biome::BiomeClass::*, vegetation::continent::Continent::*};
     #[test]
     fn tropical_constrictor_ranges() {
         let find = |age, c, lat, lon, b, h| {

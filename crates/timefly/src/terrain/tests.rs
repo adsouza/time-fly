@@ -3,10 +3,10 @@ use std::collections::BTreeSet;
 use bevy::asset::AssetPlugin;
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::terrain::{curvature_drop_m, morph_vertex, select_patches};
-use timefly_core::worldgen::frame::RegionFrame;
 use timefly_core::worldgen::generate::{Field, RegionSpec};
-use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 use super::*;
 use crate::globe::GlobeCamera;
@@ -743,7 +743,7 @@ fn the_water_texture_rebuilds_blended_water() {
 /// and the land use (M5 Task 9), both fields side by side: 1,538 × 1,025 texels of 4 B, 6.0 MiB.
 #[test]
 fn the_field_textures_cost_28_bytes_a_texel() {
-    use timefly_core::worldgen::{APRON_RES, REGION_RES};
+    use timefly_core::region::{APRON_RES, REGION_RES};
     let grid = grid();
     let mut images = Assets::<Image>::default();
     let fields = upload_fields(&grid, &mut images);
@@ -891,7 +891,7 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
     let words: &[u32] = bytemuck::cast_slice(image.data.as_deref().unwrap());
     assert_eq!(
         words[2] & 0xFFFF,
-        u32::from(timefly_core::worldgen::grid::RIVER_NONE[0])
+        u32::from(timefly_core::region::grid::RIVER_NONE[0])
     );
 }
 
@@ -1456,10 +1456,7 @@ fn sky_and_water_follow_the_scene() {
         let drawn = water.drawn.as_ref().unwrap();
         assert_eq!(sky.dome, dome);
         assert_ne!(drawn.entity, sea);
-        assert_eq!(
-            sky.era,
-            timefly_core::worldgen::biome::VegetationEra::Barren
-        );
+        assert_eq!(sky.era, timefly_core::region::biome::VegetationEra::Barren);
         assert!(Arc::ptr_eq(&water.grid, &deep));
         let m = world
             .resource::<Assets<WaterMaterial>>()
@@ -1504,7 +1501,7 @@ use crate::fly_camera::{CAMERA_CEILING_M, FLY_CLEARANCE_M, FlyState, region_chas
 use timefly_core::flight::altitudes::REGION_CLOUD_BASE_M;
 use view::{FOG_END_M, M2_CEILING_M, REGION_FAR_M, SHADOW_DISTANCE_M, ViewRanges, view_ranges};
 
-const R_M: f64 = timefly_core::worldgen::frame::EARTH_RADIUS_M;
+const R_M: f64 = timefly_core::region::frame::EARTH_RADIUS_M;
 
 /// The chase camera's eye for a fly at `(x, h, z)` heading `yaw` over sea-level ground.
 fn chase_eye(x: f32, h: f32, z: f32, yaw: f32) -> DVec3 {

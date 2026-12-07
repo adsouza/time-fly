@@ -15,10 +15,10 @@ use timefly_core::geo::{geo_to_render, latlon_to_geo};
 use timefly_core::geodynamics::{
     Candidate, FootprintEntry, PlateFootprints, PlateId, PlateIndex, RotationTable,
 };
+use timefly_core::region::frame::RegionFrame;
+use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
 use timefly_core::surface::{FrameMeta, FrameSource, Timeline};
-use timefly_core::worldgen::frame::RegionFrame;
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
-use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 use super::*;
 use crate::cloud::CloudDensity;
@@ -3200,8 +3200,8 @@ mod hop;
 /// Flat boreal forest at 300 m in Finland (62 N, 27 E), the present.
 fn boreal() -> Arc<RegionGrid> {
     use timefly_core::deep_time::YearsBp;
+    use timefly_core::region::biome::{BiomeClass, VegetationEra};
     use timefly_core::vegetation::continent::Continent;
-    use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
     let field = |res: u32, size_m: f64| {
         let n = (res * res) as usize;
         let mut f = Field::dry(

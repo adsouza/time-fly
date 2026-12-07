@@ -174,7 +174,7 @@ impl Habitat<'_> {
 mod tests {
     use super::*;
     use drinking::tests::bank;
-    use timefly_core::worldgen::{biome::BiomeClass::*, grid::SURFACE_SHORE};
+    use timefly_core::region::{biome::BiomeClass::*, grid::SURFACE_SHORE};
     fn fixture(v: &PlantView) -> Habitat<'_> {
         Habitat {
             view: v,

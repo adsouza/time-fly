@@ -6,7 +6,7 @@ use timefly_core::{
     hydrology::{
         CubeLattice, course_floor::*, params::*, ridged::*, today_rivers::parse_today_rivers,
     },
-    worldgen::tiles::TileSet,
+    region::tiles::TileSet,
 };
 fn main() {
     let dir = std::env::args().nth(1).unwrap();

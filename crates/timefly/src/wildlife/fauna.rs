@@ -655,7 +655,7 @@ pub(super) fn sampled_animals() -> [Animal; 6] {
 mod tests {
     use super::*;
     use timefly_core::deep_time::PRESENT_YEAR_CE;
-    use timefly_core::{vegetation::continent::Continent::*, worldgen::biome::BiomeClass::*};
+    use timefly_core::{region::biome::BiomeClass::*, vegetation::continent::Continent::*};
     #[test]
     fn dodos_only_on_mauritius_before_1700() {
         let cutoff = f64::from(PRESENT_YEAR_CE - 1700);

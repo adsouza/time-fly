@@ -28,9 +28,13 @@ use crate::cube::bilinear_taps;
 use crate::formats::{Grid, GridKind};
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
 use crate::geodynamics::{CrustModel, PlateId};
+use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use crate::surface::{DeepBracket, FrameSelection, FrameSource, Timeline};
-use crate::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
-use crate::worldgen::tiles::{TILE_MARGIN_M, TileSet};
+
+/// Eras younger than this (Myr) route in the present-day frame: the coarse field reads them
+/// geographically, and the continental pass routes them there.
+pub const PRESENT_FRAME_MAX_MYR: f64 = 0.2;
+use crate::region::tiles::{TILE_MARGIN_M, TileSet};
 
 /// Source spacing of the deep (PaleoDEM) frames: about 1°.
 pub const DEEP_SPACING_M: f64 = 111_000.0;

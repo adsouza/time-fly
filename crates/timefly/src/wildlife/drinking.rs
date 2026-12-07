@@ -160,12 +160,9 @@ pub(super) mod tests {
     use timefly_core::{
         deep_time::YearsBp,
         geo::{geo_to_render, latlon_to_geo},
+        region::{APRON_SIZE_M, REGION_SIZE_M, grid::encode_river},
         terrain::LodSettings,
-        worldgen::{
-            APRON_SIZE_M, REGION_SIZE_M,
-            generate::{Field, RegionGrid, RegionSpec},
-            grid::encode_river,
-        },
+        worldgen::generate::{Field, RegionGrid, RegionSpec},
     };
     pub(in crate::wildlife) fn bank(level: f32, slope: f32, river: bool) -> PlantView {
         let field = |size: f64| {

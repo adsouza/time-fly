@@ -184,8 +184,8 @@ use crate::hydrology::params::{
     WOBBLE_WAVELENGTHS_M, WOBBLE_WEIGHTS,
 };
 use crate::hydrology::{CubeLattice, Down, EraHydrology, HydroGraph, RiverNode};
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
-use crate::worldgen::noise::fbm;
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use crate::region::noise::fbm;
 
 /// Half the slope's baseline along the coarse path (m).
 pub const SLOPE_HALF_M: f64 = 500.0;
@@ -279,6 +279,17 @@ pub fn river_read_reach_m(lattice: &CubeLattice, subpoint_m: f64) -> f64 {
         gather_reach_m(w, w, relax, subpoint_m) * LOCAL_SLACK + 0.5 * GATHER_SAMPLE_M + 1.0;
     let step = MAX_STEP_SPACINGS * lattice.mean_spacing_m();
     LOCAL_SLACK * (gather + 2.0 * step + FINE_FLOOR_WINDOW_M + 2.0 * SLOPE_HALF_M + relax)
+}
+
+/// How far beyond a region's inner field its river refinement reads the terrain (m), for
+/// [`CoarseField::tiles_needed_with_margin`](crate::region::coarse::CoarseField::tiles_needed_with_margin):
+/// the farthest read ([`river_read_reach_m`] at
+/// [`SUBPOINT_M`](crate::hydrology::params::SUBPOINT_M)) plus
+/// [`TILE_MARGIN_M`](crate::region::tiles::TILE_MARGIN_M) for the coarse lattice's taps around
+/// it. About 163 km on the recent lattice. Generation owns it: the reach is its rivers'.
+pub fn river_tile_margin_m(lattice: &CubeLattice) -> f64 {
+    crate::region::tiles::TILE_MARGIN_M
+        + river_read_reach_m(lattice, crate::hydrology::params::SUBPOINT_M)
 }
 
 /// How far beyond its region's square (m, local) a relaxed sub-point can lie and still shape
@@ -2610,7 +2621,7 @@ mod tests {
     use crate::hydrology::climate::tests::shipped_table;
     use crate::hydrology::params::{RIVER_MIN_DISCHARGE_M3S, SUBPOINT_M};
     use crate::hydrology::{HydroPrep, NodeSample, NodeSource};
-    use crate::worldgen::REGION_SIZE_M;
+    use crate::region::REGION_SIZE_M;
     use crate::worldgen::testkit::{RiverChain, lattice_walk, river_hydro};
     use proptest::prelude::*;
     use std::collections::BTreeMap;

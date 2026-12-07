@@ -6,7 +6,7 @@
 
 use super::{blended_height_m, blended_water};
 use crate::hydrology::params::RIBBON_NONE_M;
-use crate::worldgen::grid::RegionGrid;
+use crate::region::grid::RegionGrid;
 
 /// How far up and down the beach the swash's edge travels (m), whatever the slope, while the
 /// beach is gentle enough for [`SWASH_MAX_AMPLITUDE_M`].

@@ -13,37 +13,47 @@ import sys
 ROOT = Path(__file__).resolve().parents[2] / "crates"
 CORE = ROOT / "timefly_core"
 APP = ROOT / "timefly"
-# Allowed production edges between contexts. Shared grid and sampling types
-# live under worldgen and are checked separately from feature dependencies.
+# Allowed production edges between the core's top-level modules. Every module is listed, and
+# the rules must stay acyclic. `region` is the shared kernel of a region world (frame, grid,
+# coarse field, tiles, noise, biome); only `worldgen`, region generation, may put the feature
+# contexts together, and nothing imports `worldgen`.
+SHARED = {"geo", "cube", "deep_time"}
 CONTEXTS = {
-    "aviation": {"geo", "worldgen", "deep_time"},
-    "culture": {"geo", "deep_time", "worldgen"},
     "geo": set(),
+    "cube": {"geo"},
     "deep_time": set(),
+    "sha256": set(),
+    "render_scale": set(),
     "surface": set(),
-    "geodynamics": {"geo"},
-    "spatial": {"geo", "worldgen"},
-    "flight": {"geo", "worldgen"},
-    "hydrology": {"geo", "deep_time", "surface", "worldgen"},
-    "landuse": {"culture", "geo", "deep_time", "worldgen"},
-    "maritime": {"geo", "deep_time", "hydrology", "spatial", "worldgen"},
+    "geodynamics": {"geo", "cube"},
+    "formats": {"geodynamics"},
+    "globe": {"cube", "formats", "geo", "geodynamics", "surface"},
+    "region": SHARED | {"formats", "geodynamics", "globe", "surface"},
+    "aviation": SHARED | {"region"},
+    "culture": SHARED | {"globe", "region"},
+    "flight": SHARED | {"globe", "region"},
+    "hydrology": SHARED | {"formats", "region", "surface"},
+    "terrain": SHARED | {"hydrology", "region"},
+    "spatial": SHARED | {"region", "terrain"},
+    "landuse": SHARED | {"culture", "formats", "region"},
+    "maritime": SHARED | {"hydrology", "region", "spatial", "terrain"},
     "ranges": {"deep_time"},
-    "settlement": {"culture", "geo", "deep_time", "hydrology", "landuse", "maritime", "ranges", "spatial", "worldgen"},
-    "vegetation": {"geo", "deep_time", "hydrology", "landuse", "ranges", "settlement", "spatial", "worldgen"},
-    "worldgen": {"geo", "deep_time", "geodynamics", "hydrology", "landuse", "surface", "vegetation"},
+    "settlement": SHARED | {"culture", "hydrology", "landuse", "maritime", "ranges", "region", "spatial",
+                            "terrain"},
+    "vegetation": SHARED | {"hydrology", "landuse", "ranges", "region", "settlement", "spatial", "terrain"},
+    "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landuse", "region",
+                          "surface", "terrain", "vegetation"},
 }
-# These are the existing shared worldgen APIs consulted by each feature.
-WORLD_APIS = {
-    "aviation": {"grid"},
-    "culture": {"volcano"},
-    "spatial": {"frame", "grid", "noise"},
-    "flight": {"REGION_SIZE_M", "frame"},
-    "hydrology": {"biome", "coarse", "frame", "generate", "tiles", "testkit"},
-    "landuse": {"noise"},
-    "maritime": {"frame", "generate"},
-    "settlement": {"biome", "frame", "grid", "noise"},
-    "vegetation": {"biome", "coarse", "frame", "grid", "noise"},
+# Core files allowed a deterministic memo (interior mutability over pure results, ARCHITECTURE.md
+# "Deterministic memos"). Anything else in the core holds no locks, cells or leaked statics.
+MEMOS = {
+    "hydrology/mod.rs": "EraMemo and InletCache: an era's lazily filled answers",
+    "region/coarse/modern.rs": "SupportCache: support nodes, pure functions of their index",
+    "settlement/styles.rs": "style per site cell, capped at 4,096",
+    "settlement/coverage.rs": "kit family per site cell, capped at 4,096",
+    "worldgen/generate/fine.rs": "the era's fine heights, kept in its EraMemo",
 }
+IMPURE = re.compile(r"\b(?:Mutex|RwLock|RefCell|Cell<|thread_local!|Box::leak|static\s+mut|Atomic[A-Z]\w*)")
 
 WRITERS = {
     "FlyPlacements": {"application/placement.rs"},
@@ -128,7 +138,9 @@ def production(path):
     # Test modules may construct arbitrary fixtures, including cross-context examples.
     source = path.read_text()
     # Skip inline test modules without hiding production code that follows them.
-    for match in reversed(list(re.finditer(r"#\[cfg\(test\)\]\s*mod tests\s*\{", source))):
+    for match in reversed(list(re.finditer(
+        r"#\[cfg\(test\)\]\s*(?:pub(?:\([\w:]+\))?\s+)?mod\s+\w+\s*\{", source
+    ))):
         depth = 1
         for end in range(match.end(), len(source)):
             depth += (source[end] == "{") - (source[end] == "}")
@@ -210,11 +222,12 @@ def violations(core_root=CORE, app_root=APP):
         ):
             yield f"core cannot depend on {package}"
     try:
-        tuple(TopologicalSorter({
-            owner: allowed - {"worldgen"} for owner, allowed in CONTEXTS.items()
-        }).static_order())
+        tuple(TopologicalSorter(CONTEXTS).static_order())
     except CycleError as error:
         yield f"cyclic context rules: {error.args[1]}"
+    modules = {p.stem if p.is_file() else p.name for p in (core_root / "src").iterdir()} - {"lib"}
+    for module in sorted(modules - CONTEXTS.keys()):
+        yield f"core module {module} needs a CONTEXTS entry"
     for crate in (core_root, app_root):
         for path in sorted((crate / "src").rglob("*.rs")):
             relative = path.relative_to(crate / "src")
@@ -225,10 +238,9 @@ def violations(core_root=CORE, app_root=APP):
             denied = ()
             if crate == core_root and module in CONTEXTS:
                 denied = sorted(CONTEXTS.keys() - CONTEXTS[module] - {module})
-                if module in WORLD_APIS:
-                    for api in sorted(set(re.findall(r"\bworldgen::(\w+|\*)", source))):
-                        if api not in WORLD_APIS[module]:
-                            yield f"{relative} cannot import worldgen::{api}"
+            if crate == core_root and relative.as_posix() not in MEMOS:
+                for found in sorted(set(IMPURE.findall(source))):
+                    yield f"{relative} holds mutable state ({found}); pure core code keeps none"
             if crate == app_root and module in ("application", "resume", "region"):
                 denied = ("ui",)
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
@@ -263,6 +275,10 @@ def check_negative_examples():
             "use crate::{geo::GeoDir, worldgen::{volcano, generate::RegionPrep}, settlement::Tier};"
         )
         (core / "src/spatial.rs").write_text("use crate::worldgen as wg; use wg::generate;")
+        (core / "src/aviation.rs").write_text(
+            "static CACHE: Mutex<Vec<u8>> = Mutex::new(Vec::new()); "
+            "#[cfg(test)] pub(crate) mod tests { static T: Mutex<u8> = Mutex::new(0); }"
+        )
         (app / "src/alias.rs").write_text(
             "use crate::fly_camera::{FlyState as Pilot}; type Alias = Pilot; "
             "use bevy::prelude::ResMut as Write; fn step(state: Write<Alias>) {}"
@@ -293,14 +309,15 @@ def check_negative_examples():
         )
         expected = {
             "culture.rs cannot import settlement",
-            "culture.rs cannot import worldgen::generate",
-            "spatial.rs cannot import worldgen::generate",
+            "culture.rs cannot import worldgen",
+            "spatial.rs cannot import worldgen",
+            "aviation.rs holds mutable state (Mutex); pure core code keeps none",
             "scope.rs must use the application writer for GlobeFlightState",
             "alias.rs must use the application writer for FlyState",
             "direct.rs must use the application writer for GlobeTime",
             "direct.rs must use the application writer for FlyPlacements",
             "hydrology.rs cannot import settlement",
-            "flight.rs cannot import worldgen::generate",
+            "flight.rs cannot import worldgen",
             "application.rs cannot import ui",
             "other.rs must use the application writer for GlobeTime",
             "other.rs must use the application writer for FlyState",

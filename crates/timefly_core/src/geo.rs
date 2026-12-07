@@ -7,6 +7,9 @@
 
 use bevy_math::{DQuat, DVec3};
 
+/// Mean Earth radius; 1 globe world unit = 1 km.
+pub const EARTH_RADIUS_KM: f64 = 6371.0;
+
 /// A direction in the geographic frame.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct GeoDir(pub DVec3);

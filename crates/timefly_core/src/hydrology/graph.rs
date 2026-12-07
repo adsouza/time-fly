@@ -25,7 +25,7 @@ use bevy_math::DVec3;
 use super::params::{FINE_FLOOR_WINDOW_M, FLAT_DROP_MAX_M};
 use super::{CubeLattice, HydroGraph, Lake};
 use crate::geo::RenderDir;
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// The side of [`RiverGraph::near`]'s buckets, in lattice texels.
 pub const NEAR_BUCKET_TEXELS: u32 = 32;

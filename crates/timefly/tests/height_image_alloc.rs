@@ -16,7 +16,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use timefly::terrain::material::height_image;
-use timefly_core::worldgen::REGION_SIZE_M;
+use timefly_core::region::REGION_SIZE_M;
 use timefly_core::worldgen::generate::Field;
 
 struct Counting;

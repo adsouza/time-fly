@@ -7,16 +7,16 @@ use proptest::prelude::*;
 use super::*;
 use crate::geo::RenderDir;
 use crate::hydrology::{CubeLattice, Down};
+use crate::region::frame::RegionFrame;
+use crate::region::grid::encode_river;
+use crate::region::{APRON_SIZE_M, REGION_SIZE_M};
 use crate::terrain::detail::{DETAIL_ROUGH_M, DETAIL_SOFT_M, FINEST_QUAD_M, octave_weight};
 use crate::vegetation::kinds::PlantKind;
 use crate::vegetation::lattice::{TileRect, lattice_cells};
 use crate::vegetation::params::tree_per_ha;
-use crate::worldgen::frame::RegionFrame;
 use crate::worldgen::generate::ecology::ecology_pass;
 use crate::worldgen::generate::{RegionGenerator, RegionSpec};
-use crate::worldgen::grid::encode_river;
 use crate::worldgen::testkit::{FnField, RiverChain, dir, river_hydro};
-use crate::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
 const PLANT_CLASSES: [SizeClass; 3] = [SizeClass::Tree, SizeClass::Shrub, SizeClass::Ground];
 
@@ -347,7 +347,7 @@ fn trees_leave_height_dependent_clearance_at_both_river_banks() {
     let wet = field_of(modern_water_grid());
     let mut dry_grid = water_grid(YearsBp(0.0));
     for f in [&mut dry_grid.inner, &mut dry_grid.apron] {
-        f.river_mut().fill(crate::worldgen::grid::RIVER_NONE);
+        f.river_mut().fill(crate::region::grid::RIVER_NONE);
         f.water_level_m_mut().fill(0.0);
     }
     let dry = field_of(&dry_grid);
@@ -754,7 +754,7 @@ fn overlapping_regions_grow_the_same_plants() {
         .expect("the river crosses x = 50 km");
     // At this latitude the projected texel centres differ. Compare the location
     // of the dry bank's half-height transition to within one 293 m inner texel.
-    let edge = |grid: &RegionGrid, basis: &crate::worldgen::frame::FrameBasis| {
+    let edge = |grid: &RegionGrid, basis: &crate::region::frame::FrameBasis| {
         let read = |z: f64| {
             let (x, z) = basis
                 .dir_to_local(fa.basis.local_to_dir(50_128.0, z))
@@ -1092,7 +1092,7 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
     for f in [&mut g.inner, &mut g.apron] {
         f.landuse_mut().fill(lu);
         for t in f.surface_mut().iter_mut() {
-            t[3] |= crate::worldgen::grid::SURFACE_SHORE;
+            t[3] |= crate::region::grid::SURFACE_SHORE;
         }
     }
     let share = (100.0 + 60.0) / 254.0;
@@ -1123,7 +1123,7 @@ fn trees_come_back_where_the_sea_keeps_the_fields_off() {
 fn unknown_land_use_changes_nothing() {
     for class in PLANT_CLASSES {
         assert_eq!(
-            forest_plants(crate::worldgen::grid::LANDUSE_NONE, class),
+            forest_plants(crate::region::grid::LANDUSE_NONE, class),
             forest_plants([0; 4], class),
             "{class:?}"
         );

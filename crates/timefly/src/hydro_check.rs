@@ -70,12 +70,12 @@ use timefly_core::hydrology::{
     CubeLattice, Down, EraHydrology, HydroGraph, LakeKind, LatticeSizes, SnapshotSource,
     hydro_lattice_for,
 };
-use timefly_core::worldgen::coarse::{
+use timefly_core::region::coarse::{
     CoarseField, frames_needed, snapshot_field, snapshot_sea_level_anomaly_m,
 };
-use timefly_core::worldgen::frame::EARTH_RADIUS_M;
+use timefly_core::region::frame::EARTH_RADIUS_M;
+use timefly_core::region::tiles::{TileSet, tile_of};
 use timefly_core::worldgen::generate::rivers::relaxed_centreline;
-use timefly_core::worldgen::tiles::{TileSet, tile_of};
 
 use crate::args::HydroCheck;
 use crate::check_data::{CHECK_TIMEOUT, data_check_app, settle};

@@ -66,8 +66,8 @@ use bevy::mesh::PrimitiveTopology;
 use bevy::platform::time::Instant;
 use bevy::prelude::*;
 use timefly_core::geo::RenderDir;
+use timefly_core::region::frame::FrameBasis;
 use timefly_core::terrain::{LodSettings, blended_height_m, blended_surface_m, drawn_ground_m};
-use timefly_core::worldgen::frame::FrameBasis;
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::worldgen::generate::water::Boulder;
 
@@ -565,7 +565,7 @@ pub fn collar_pulses(t: f32, seed: u32) -> Vec3 {
 fn foam_noise(q: Vec2, z: f32, seed: u32) -> f32 {
     let c = q.floor();
     let zc = z.floor();
-    timefly_core::worldgen::noise::gradient_noise3(
+    timefly_core::region::noise::gradient_noise3(
         [c.x as i32, c.y as i32, zc as i32],
         [q.x - c.x, q.y - c.y, z - zc],
         seed,
@@ -957,9 +957,9 @@ mod tests {
     use bevy::render::storage::ShaderBuffer;
     use timefly_core::deep_time::YearsBp;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
-    use timefly_core::worldgen::frame::RegionFrame;
+    use timefly_core::region::frame::RegionFrame;
+    use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
     use timefly_core::worldgen::generate::{Field, RegionSpec};
-    use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
     use super::*;
     use crate::globe::GlobeCamera;
@@ -1778,7 +1778,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
             let n = (res * res) as usize;
             Field::dry(res, size_m, vec![0.0; n], vec![[6, 0, 0, 0]; n])
         };
-        use timefly_core::worldgen::{APRON_RES, REGION_RES};
+        use timefly_core::region::{APRON_RES, REGION_RES};
         let (inner_res, apron_res) = (REGION_RES, APRON_RES);
         checker.spec.inner_res = inner_res;
         checker.spec.apron_res = apron_res;
@@ -2210,7 +2210,7 @@ fn collar_coverage(shape: f32, foam: f32) -> f32 {
         }
         assert_eq!(SCATTER_MODE_FIELD, 2);
         // The plants' tag layout, as the shader decodes it.
-        use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+        use timefly_core::region::biome::{BiomeClass, VegetationEra};
         let tag = crate::plants::plant_tag(BiomeClass::Alpine, VegetationEra::Modern, 0xABC_DEF1);
         assert_eq!(tag >> 27, BiomeClass::Alpine as u32);
         assert_eq!((tag >> 24) & 7, VegetationEra::Modern as u32);

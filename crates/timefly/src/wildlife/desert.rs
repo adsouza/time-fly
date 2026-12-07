@@ -6,9 +6,9 @@ use std::sync::{Arc, Weak};
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
+    region::{frame::EARTH_RADIUS_M, noise::gradient_noise3},
     terrain::blended_height_m,
     vegetation::place::desert_floor,
-    worldgen::{frame::EARTH_RADIUS_M, noise::gradient_noise3},
 };
 
 pub(super) const BASE: usize = mangroves::INDEX + 1;
@@ -376,7 +376,7 @@ mod tests {
     use super::*;
     use timefly_core::{
         geo::{geo_to_render, latlon_to_geo},
-        worldgen::biome::BiomeClass,
+        region::biome::BiomeClass,
     };
     #[test]
     fn camel_ranges_and_desert_meshes() {

@@ -90,8 +90,8 @@ use timefly_core::deep_time::YearsBp;
 use timefly_core::flight::altitudes::HOP_ALTITUDE_M;
 use timefly_core::flight::globe::GlobeFlight;
 use timefly_core::geo::{RenderDir, geo_to_render, latlon_to_geo};
+use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
 use timefly_core::terrain::{blended_height_m, blended_surface_m};
-use timefly_core::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
 use timefly_core::worldgen::generate::RegionGrid;
 
 use super::region::{

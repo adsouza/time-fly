@@ -161,7 +161,7 @@ fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
     t * t * (3. - 2. * t)
 }
 
-pub(super) struct Stamp {
+pub(crate) struct Stamp {
     pub height: f64,
     pub sea: Option<bool>,
     pub lake: Option<f64>,
@@ -173,7 +173,7 @@ pub(super) struct Stamp {
 /// Use the vent's own tangent plane, never the region's grid or centre.
 /// Retain normal drainage at the foot. Inside the rim and upper slopes the
 /// selected state owns the bed and water, even with no continental pass.
-pub(super) fn stamp(
+pub(crate) fn stamp(
     dir: RenderDir,
     age: YearsBp,
     shift_at: impl Fn(RenderDir) -> f64,
@@ -340,7 +340,7 @@ impl Crater {
                 <= f64::from(r) + 400. + margin
     }
 
-    pub(super) fn for_region(
+    pub(crate) fn for_region(
         spec: RegionSpec,
         floor: impl Fn(RenderDir) -> Option<f64>,
     ) -> [Self; MAX_CRATERS] {

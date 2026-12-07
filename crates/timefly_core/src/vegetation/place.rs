@@ -58,6 +58,13 @@ use bevy_math::DVec3;
 use crate::deep_time::YearsBp;
 use crate::hydrology::params::RIBBON_NONE_M;
 use crate::landuse::{LANDUSE_UNKNOWN, SHARE_SCALE, parcels};
+use crate::region::biome::{
+    BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
+};
+use crate::region::frame::FrameBasis;
+use crate::region::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
+use crate::region::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
+use crate::region::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
 use crate::terrain::swash::swash_crest_m;
 use crate::terrain::{
     LodSettings, blend_weight, blended_height_m, blended_surface_m, blended_water, drawn_ground_m,
@@ -69,13 +76,6 @@ use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::lattice::{LatticeCell, TileRect, lattice_cells, seed_unit};
 use crate::vegetation::mix::{ground_factor, oasis_trees, plant_mix, variant_height_m};
 use crate::vegetation::params::{OASIS_RIPARIAN, RIPARIAN_GAIN};
-use crate::worldgen::biome::{
-    BiomeClass, VegetationEra, effective_biome, snowline_with_raise_m, vegetation_era,
-};
-use crate::worldgen::frame::FrameBasis;
-use crate::worldgen::grid::{ECOLOGY_CONTINENT, ECOLOGY_RIPARIAN, ECOLOGY_WATER_FADE};
-use crate::worldgen::grid::{Field, RegionGrid, SURFACE_SHORE, decode_snowline_raise};
-use crate::worldgen::grid::{LANDUSE_CLEARING, LANDUSE_CROPLAND, LANDUSE_PASTURE};
 
 /// A plant's base is set this share of its height into the drawn ground.
 pub const PLANT_EMBED: f32 = 0.03;
@@ -596,7 +596,7 @@ pub mod boulders;
 /// Broad biome, moisture and ground checks for desert wildlife. The renderer
 /// further restricts this to the sand-sea pattern painted by terrain.wesl.
 pub fn desert_floor(grid: &RegionGrid, x: f64, z: f64) -> bool {
-    use crate::worldgen::biome::sand_sea_weight;
+    use crate::region::biome::sand_sea_weight;
     if blended_byte(grid, x, z, |f, i| {
         if BiomeClass::from_u8(f.surface()[i][0]).is_some_and(|b| sand_sea_weight(b) > 0.) {
             255

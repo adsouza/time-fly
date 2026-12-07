@@ -22,14 +22,14 @@
 //! sharp bends).
 
 use std::collections::HashMap;
-use std::sync::{Mutex, OnceLock};
+use std::sync::OnceLock;
 
 use bevy_math::DVec3;
 
 use super::today_rivers::{TodayRiver, era_courses, shipped_past_rivers, shipped_today_rivers};
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// A point this close (m) to a course's polyline lies on it: anchors are computed on it, so
 /// only rounding separates them.
@@ -198,24 +198,57 @@ pub fn shipped_course_lines() -> &'static CourseLines {
 /// The lines of the courses burnt at `age` ([module docs](self)): the hybrid through 250 years BP, the curated baseline where no past
 /// course runs, else built once per set of running past courses.
 pub fn course_lines_at(age: YearsBp) -> &'static CourseLines {
-    let running: Vec<usize> = shipped_past_rivers()
+    if super::today_rivers::uses_hybrid(age) {
+        return shipped_course_lines();
+    }
+    let running = running_at(age);
+    let eras = era_lines();
+    let (_, lines) = eras
+        .iter()
+        .find(|(k, _)| *k == running)
+        .expect("every set of running past courses has its slot");
+    lines.get_or_init(|| CourseLines::new(&era_courses(age)))
+}
+
+/// The past courses running at `age`, by index in the shipped table.
+fn running_at(age: YearsBp) -> Vec<usize> {
+    shipped_past_rivers()
         .iter()
         .enumerate()
         .filter(|(_, p)| p.runs_at(age))
         .map(|(k, _)| k)
-        .collect();
-    if super::today_rivers::uses_hybrid(age) {
-        return shipped_course_lines();
-    }
-    type Eras = Vec<(Vec<usize>, &'static CourseLines)>;
-    static ERAS: Mutex<Eras> = Mutex::new(Vec::new());
-    let mut eras = ERAS.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((_, lines)) = eras.iter().find(|(k, _)| *k == running) {
-        return lines;
-    }
-    let lines: &'static CourseLines = Box::leak(Box::new(CourseLines::new(&era_courses(age))));
-    eras.push((running, lines));
-    lines
+        .collect()
+}
+
+/// One slot per distinct set of running past courses, each built on first use. The sets are
+/// fixed by the shipped spans (a handful), so the table is bounded and needs no lock: a pure
+/// memo over compiled-in data, like [`shipped_course_lines`].
+fn era_lines() -> &'static [(Vec<usize>, OnceLock<CourseLines>)] {
+    static ERAS: OnceLock<Vec<(Vec<usize>, OnceLock<CourseLines>)>> = OnceLock::new();
+    ERAS.get_or_init(|| {
+        let mut edges: Vec<f64> = shipped_past_rivers()
+            .iter()
+            .flat_map(|p| [p.span.0.0, p.span.1.0])
+            .collect();
+        edges.sort_by(f64::total_cmp);
+        // Each span's ends, the gaps between them and both sides: every set an age can see.
+        let mut probes = edges.clone();
+        probes.extend(edges.windows(2).map(|w| 0.5 * (w[0] + w[1])));
+        if let (Some(&lo), Some(&hi)) = (edges.first(), edges.last()) {
+            probes.extend([lo - 1.0, hi + 1.0]);
+        }
+        let mut eras: Vec<(Vec<usize>, OnceLock<CourseLines>)> = Vec::new();
+        for age in probes {
+            let set = running_at(YearsBp(age));
+            if !eras.iter().any(|(k, _)| *k == set) {
+                eras.push((set, OnceLock::new()));
+            }
+        }
+        if !eras.iter().any(|(k, _)| k.is_empty()) {
+            eras.push((Vec::new(), OnceLock::new()));
+        }
+        eras
+    })
 }
 
 #[cfg(test)]

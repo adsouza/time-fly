@@ -41,7 +41,7 @@
 //! about two quads wide at range, deep enough for the water to show along its whole length.
 
 use super::cdlod::LodSettings;
-use crate::worldgen::grid::Field;
+use crate::region::grid::Field;
 
 /// A cell with no wet river texel: `min(h, RIVER_FLOOR_NONE) = h`, and finite, so a blend
 /// between two lowered heights stays finite.
@@ -246,7 +246,7 @@ fn river_min_levels(field: &Field, values: &[f32]) -> Vec<Vec<f32>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::worldgen::grid::encode_river;
+    use crate::region::grid::encode_river;
 
     /// A 33-texel field at 1,000 m with wet river texels at `wet` (200 m ground, 210 m water)
     /// and a dry river texel (water under its ground) at `dry`.
@@ -254,7 +254,7 @@ mod tests {
         let res = 33usize;
         let mut f = Field::dry(
             res as u32,
-            crate::worldgen::REGION_SIZE_M,
+            crate::region::REGION_SIZE_M,
             vec![1_000.0; res * res],
             vec![[0; 4]; res * res],
         );

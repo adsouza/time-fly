@@ -356,7 +356,7 @@ pub fn add_obstacle_systems(app: &mut App) {
 #[cfg(test)]
 mod tests {
     use bevy::math::DVec3;
-    use timefly_core::worldgen::biome::{BiomeClass, VegetationEra};
+    use timefly_core::region::biome::{BiomeClass, VegetationEra};
 
     use super::*;
     use crate::plants::tiles::TileKey;

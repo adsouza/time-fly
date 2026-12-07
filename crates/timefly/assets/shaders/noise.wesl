@@ -1,4 +1,4 @@
-// Lattice gradient noise, mirrored one-to-one by timefly_core::worldgen::noise (spec §8.3).
+// Lattice gradient noise, mirrored one-to-one by timefly_core::region::noise (spec §8.3).
 // Plain WGSL with no imports, so Bevy shaders can `import` it as a module and the golden test
 // (tests/region_gpu.rs) can compile it on its own. Keep the table, hash and fade identical to
 // the Rust copy; tests/fixtures/noise_golden.json holds them together.

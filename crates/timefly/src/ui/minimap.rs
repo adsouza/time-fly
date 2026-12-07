@@ -23,8 +23,8 @@ use bevy::asset::RenderAssetUsages;
 use bevy::input::keyboard::Key;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use timefly_core::worldgen::REGION_SIZE_M;
-use timefly_core::worldgen::grid::{Field, RegionGrid};
+use timefly_core::region::REGION_SIZE_M;
+use timefly_core::region::grid::{Field, RegionGrid};
 
 use super::TEXT_COLOR;
 use super::altitude::HudColumn;
@@ -42,7 +42,7 @@ pub const REGIONS: u32 = 7;
 /// The block's side (m): 2,100 km, inside the apron's 2,400 km.
 pub const BLOCK_M: f64 = REGIONS as f64 * REGION_SIZE_M;
 // The block lies inside the apron, the data it is drawn from.
-const _: () = assert!(BLOCK_M <= timefly_core::worldgen::APRON_SIZE_M);
+const _: () = assert!(BLOCK_M <= timefly_core::region::APRON_SIZE_M);
 /// The block's side on screen (logical pixels): 24 px a region.
 pub const BLOCK_PX: f32 = 168.0;
 /// The map's box: the block's diagonal, so the turned block always fits and the layout never

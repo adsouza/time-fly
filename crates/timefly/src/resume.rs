@@ -29,7 +29,7 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use timefly_core::worldgen::REGION_SIZE_M;
+use timefly_core::region::REGION_SIZE_M;
 use timefly_core::{deep_time::YearsBp, geo::Coordinates};
 
 use crate::application::position::{FlyPlace, Place, ShotWorld};

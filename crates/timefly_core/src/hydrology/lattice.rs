@@ -3,7 +3,7 @@
 use super::HydroGraph;
 use crate::cube::{CubeFace, bilinear_taps, dir_to_texel, texel_beyond, texel_center_dir};
 use crate::geo::RenderDir;
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// Neighbour steps as `(column, row)` offsets, in the order E, NE, N, NW, W, SW, S, SE. Row 0 is
 /// north: the top of a cube face, or the first row of a grid.
@@ -190,7 +190,7 @@ mod tests {
     use crate::cube::{CubeFace, bilinear_taps, texel_center_dir};
     use crate::hydrology::HydroGraph;
     use crate::hydrology::params::{HYDRO_DEEP_N, HYDRO_RECENT_N};
-    use crate::worldgen::frame::EARTH_RADIUS_M;
+    use crate::region::frame::EARTH_RADIUS_M;
     use std::collections::HashSet;
 
     /// The length of neighbour step `k` in texels: 1 for E, N, W, S and √2 for the diagonals.

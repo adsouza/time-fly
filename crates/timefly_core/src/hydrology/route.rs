@@ -1695,7 +1695,7 @@ mod tests {
     fn ridge_fixture(saddle: Option<u32>) -> RidgeFixture {
         use crate::hydrology::params::JOIN_RIDGE_M;
         use crate::hydrology::ridged::ridged_steps;
-        use crate::worldgen::frame::EARTH_RADIUS_M;
+        use crate::region::frame::EARTH_RADIUS_M;
         let lattice = CubeLattice { n: 101 };
         let at = |col: u32, row: u32| lattice.node(CubeFace::PosX, col, row);
         let east = |d: DVec3| (-d.z).atan2(d.x) * EARTH_RADIUS_M;

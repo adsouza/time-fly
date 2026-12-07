@@ -21,7 +21,7 @@
 //! for points within float rounding of a parcel or block edge (the GPU's sine and cosine differ
 //! from Rust's in the last bits).
 
-use crate::worldgen::noise::{gradient_noise3, hash3};
+use crate::region::noise::{gradient_noise3, hash3};
 
 /// A parcel's nominal length and width (m).
 pub const PARCEL_M: [f32; 2] = [95.0, 56.0];

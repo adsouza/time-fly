@@ -11,7 +11,7 @@
 //! (a Pangaean interior at 250 Ma) still takes its present-day box.
 
 use crate::geo::{RenderDir, geo_to_latlon, render_to_geo};
-use crate::worldgen::coarse::LatticeKey;
+use crate::region::coarse::LatticeKey;
 
 /// A continent, as the ecology field's byte 1 stores it (`Continent as u8`).
 #[repr(u8)]
@@ -79,9 +79,9 @@ pub fn continent_of_key(key: &LatticeKey) -> Continent {
 }
 
 /// Plate-aware continent at the same texel used to place the anchor plant.
-pub fn at_plant(grid: &crate::worldgen::grid::RegionGrid, p: &super::place::Plant) -> Continent {
+pub fn at_plant(grid: &crate::region::grid::RegionGrid, p: &super::place::Plant) -> Continent {
     let (field, i) = crate::spatial::pick_texel(grid, p.local_m.x, p.local_m.z, p.seed);
-    Continent::from_u8(field.ecology()[i][crate::worldgen::grid::ECOLOGY_CONTINENT])
+    Continent::from_u8(field.ecology()[i][crate::region::grid::ECOLOGY_CONTINENT])
         .unwrap_or(Continent::Unknown)
 }
 

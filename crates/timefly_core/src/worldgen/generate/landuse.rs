@@ -14,8 +14,8 @@ use super::Field;
 use crate::deep_time::YearsBp;
 use crate::geo::render_to_geo;
 use crate::landuse::{LandUseSteps, values};
-use crate::worldgen::frame::FrameBasis;
-use crate::worldgen::grid::{LANDUSE_NONE, RegionSpec, encode_landuse, local_of};
+use crate::region::frame::FrameBasis;
+use crate::region::grid::{LANDUSE_NONE, RegionSpec, encode_landuse_share, local_of};
 
 /// The land-use pass over one field, in row strips. The result does not depend on the strip
 /// sizes.
@@ -66,6 +66,17 @@ impl LandUsePass {
 pub fn landuse_pass(field: &mut Field, spec: &RegionSpec, steps: &LandUseSteps) {
     let mut pass = LandUsePass::new(spec, steps);
     while !pass.step(field, steps, u32::MAX) {}
+}
+
+/// A land-use texel's bytes for a sample: each share and the clearing scaled to 254, 255 where
+/// unknown ([`encode_landuse_share`]).
+pub fn encode_landuse(s: &crate::landuse::LandUseSample) -> [u8; 4] {
+    [
+        encode_landuse_share(s.cropland),
+        encode_landuse_share(s.pasture),
+        encode_landuse_share(s.built),
+        encode_landuse_share(crate::landuse::clearing(s)),
+    ]
 }
 
 #[cfg(test)]

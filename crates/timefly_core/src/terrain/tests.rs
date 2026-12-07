@@ -2,8 +2,8 @@ use super::*;
 use crate::deep_time::YearsBp;
 use crate::geo::RenderDir;
 use crate::hydrology::params::NO_WATER_DROP_M;
-use crate::worldgen::grid::RegionSpec;
-use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
+use crate::region::grid::RegionSpec;
+use crate::region::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
 use bevy_math::DVec3;
 use proptest::prelude::*;
 
@@ -660,7 +660,7 @@ fn texels_of<T>(like: &Field, f: impl Fn(f64, f64) -> T) -> Vec<T> {
 
 #[test]
 fn blended_water_mirrors_blended_height() {
-    use crate::worldgen::grid::{decode_river, encode_river};
+    use crate::region::grid::{decode_river, encode_river};
     let mut grid = test_grid();
     // Water levels, flows and a sub-texel river (22 m wide, along x = 1,234.5 m in the inner
     // field: its texels hold the signed offset and ribbon, the apron's none).
@@ -762,7 +762,7 @@ fn blended_water_mirrors_blended_height() {
 /// river keeps its true width.
 #[test]
 fn converging_rivers_leave_no_ribbon_between_them() {
-    use crate::worldgen::grid::encode_river;
+    use crate::region::grid::encode_river;
     let mut grid = test_grid();
     let (west, east) = (1_234.5, 2_734.5);
     let divide = (west + east) / 2.0;
@@ -1089,7 +1089,7 @@ fn a_flat_shore_reads_the_grounds_slope() {
 /// fly's floor alike, before and after the river texels are freed.
 #[test]
 fn a_river_beside_dry_banks_blends_as_before() {
-    use crate::worldgen::grid::encode_river;
+    use crate::region::grid::encode_river;
     let mut grid = test_grid();
     let x0 = 1_234.5;
     let texel = grid.inner.spacing_m();
@@ -1113,7 +1113,7 @@ fn a_river_beside_dry_banks_blends_as_before() {
             if channel[i] {
                 encode_river(half - offsets[i].abs(), 1.0, 0.0, offsets[i])
             } else {
-                crate::worldgen::grid::RIVER_NONE
+                crate::region::grid::RIVER_NONE
             }
         })
         .collect();
@@ -1166,12 +1166,12 @@ fn a_river_beside_dry_banks_blends_as_before() {
 /// A perched river (the Verde north of Phoenix, bug shot 2026-11-27 16:28:29): the river's
 /// footprint, the texels within its valley half-width, holds its level 80 m above their ground
 /// (the lattice level stands above the fine valley floor), and the dry texels beyond store
-/// `h − NO_WATER_DROP_M` and [`RIVER_NONE`](crate::worldgen::grid::RIVER_NONE). A
+/// `h − NO_WATER_DROP_M` and [`RIVER_NONE`](crate::region::grid::RIVER_NONE). A
 /// dry texel is outside the water: where a footprint texel meets one, no ribbon may appear, so
 /// no water strip runs along the footprint's edge parallel to the river.
 #[test]
 fn a_perched_river_draws_no_water_at_its_footprints_edge() {
-    use crate::worldgen::grid::{RIVER_NONE, encode_river};
+    use crate::region::grid::{RIVER_NONE, encode_river};
     let mut grid = test_grid();
     let x0 = 1_234.5;
     let texel = grid.inner.spacing_m();
@@ -1238,7 +1238,7 @@ fn a_perched_river_draws_no_water_at_its_footprints_edge() {
 
 #[test]
 fn flight_floor_follows_the_drawn_perched_river_before_and_after_upload() {
-    use crate::worldgen::grid::encode_river;
+    use crate::region::grid::encode_river;
     let mut grid = test_grid();
     let field = &mut grid.inner;
     let water_level_m: Vec<_> = field.elevation_m().iter().map(|h| h + 80.0).collect();
@@ -1264,7 +1264,7 @@ fn flight_floor_follows_the_drawn_perched_river_before_and_after_upload() {
 #[test]
 fn the_crossing_guard_keeps_dry_taps_dry() {
     use crate::hydrology::params::RIBBON_NONE_M;
-    use crate::worldgen::grid::{RIVER_NONE, encode_river};
+    use crate::region::grid::{RIVER_NONE, encode_river};
     let spacing = 293.0;
     let river = |o: f32| TapTexel::new(0.0, 80.0, encode_river(11.0 - o.abs(), 1.0, 0.0, o));
     let dry = TapTexel::new(0.0, -(NO_WATER_DROP_M as f32), RIVER_NONE);
@@ -1287,7 +1287,7 @@ fn the_crossing_guard_keeps_dry_taps_dry() {
 /// floor and water geometry survive, while the CPU flow vectors are released.
 #[test]
 fn a_grid_without_its_rivers_keeps_its_levels() {
-    use crate::worldgen::grid::encode_river;
+    use crate::region::grid::encode_river;
     let mut grid = test_grid();
     for f in [&mut grid.inner, &mut grid.apron] {
         let n = f.river().len();

@@ -29,7 +29,7 @@
 //!   origins through `to_local`.
 //! - `wesl_snowline_matches_rust` runs `snowline.wesl` (with ruling R18's glacial lowering and
 //!   ruling R27's dryness raise decoded from the surface byte) against
-//!   `timefly_core::worldgen::biome::snowline_with_raise_m`.
+//!   `timefly_core::region::biome::snowline_with_raise_m`.
 //! - `wesl_planet_position_matches_rust` runs `planet.wesl`'s `planet_position_m` against
 //!   `EARTH_RADIUS_M * FrameBasis::local_to_dir`.
 //! - `wesl_water_matches_rust` runs `terrain_cdlod.wesl`'s `blended_water` (the water shader's
@@ -61,12 +61,12 @@ use timefly::render_origin::RenderOrigin;
 use timefly::terrain::material::{TerrainParams, patch_instances, terrain_buffer_bytes};
 use timefly_core::deep_time::YearsBp;
 use timefly_core::geo::{geo_to_render, latlon_to_geo};
+use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
 use timefly_core::terrain::{
     LodSettings, Patch, blended_height_m, curvature_drop_m, morph_factor, morph_vertex,
     select_patches, surface_normal,
 };
 use timefly_core::worldgen::generate::{Field, RegionGrid, RegionSpec};
-use timefly_core::worldgen::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
 use wgpu::util::DeviceExt;
 
 /// SplitMix64: a small deterministic generator, so the test needs no extra crate.

@@ -6,8 +6,8 @@ use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
 use timefly_core::{
     ranges::{self, Area},
+    region::biome::BiomeClass,
     vegetation::continent::Continent,
-    worldgen::biome::BiomeClass,
 };
 
 /// One row of an encounter table: the animals, and the continents, biomes,

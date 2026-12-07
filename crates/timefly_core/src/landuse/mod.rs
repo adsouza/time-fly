@@ -29,9 +29,9 @@ use crate::formats::{DType, Grid, GridKind};
 use crate::geo::{GeoDir, geo_to_latlon};
 
 /// The byte meaning "unknown" in a land-use grid.
-pub const LANDUSE_UNKNOWN: u8 = 255;
-/// A share byte's full scale.
-pub const SHARE_SCALE: f32 = 254.0;
+pub use crate::region::grid::LANDUSE_UNKNOWN;
+/// A share byte's full scale (the grid's encoding, shared with the baked steps).
+pub use crate::region::grid::SHARE_SCALE;
 /// The bake's density scale (`density_scale` in the manifest).
 pub const DEFAULT_DENSITY_SCALE: f32 = 40.0;
 /// The channels, in order.

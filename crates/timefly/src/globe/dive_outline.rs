@@ -21,8 +21,8 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::math::DVec3;
 use bevy::prelude::*;
 use timefly_core::geo::RenderDir;
-use timefly_core::worldgen::REGION_SIZE_M;
-use timefly_core::worldgen::frame::RegionFrame;
+use timefly_core::region::REGION_SIZE_M;
+use timefly_core::region::frame::RegionFrame;
 
 use crate::cloud::{CloudDensity, CloudSystems};
 use crate::creature::FLY_LAYER;

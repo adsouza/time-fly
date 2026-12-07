@@ -255,7 +255,7 @@ impl GlobeParams {
 
     /// The continuous detail's inputs: whether the overview is bound, and which deep endpoints
     /// read present-day ETOPO (bit 0 younger, bit 1 older; see
-    /// [`timefly_core::worldgen::coarse::is_present_endpoint`]).
+    /// [`timefly_core::region::coarse::is_present_endpoint`]).
     pub fn with_detail(mut self, overview: bool, etopo_endpoints: u32) -> GlobeParams {
         self.detail = Vec4::new(
             if overview { 1.0 } else { 0.0 },
@@ -820,8 +820,8 @@ mod tests {
 
     #[test]
     fn the_shader_detail_mirrors_the_region_detail() {
-        use timefly_core::worldgen::coarse::DEEP_SPACING_M;
-        use timefly_core::worldgen::frame::EARTH_RADIUS_M;
+        use timefly_core::region::coarse::DEEP_SPACING_M;
+        use timefly_core::region::frame::EARTH_RADIUS_M;
         use timefly_core::worldgen::generate::detail_mirror as d;
         let close = |name: &str, want: f64| {
             let got = wesl_const(name);

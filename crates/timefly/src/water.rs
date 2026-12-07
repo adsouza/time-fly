@@ -72,12 +72,12 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::render::storage::ShaderBuffer;
 use bevy::shader::ShaderRef;
+use timefly_core::region::wind::wind_axis;
 pub use timefly_core::terrain::swash::{
     SWASH_DEPTH_M, SWASH_MAX_AMPLITUDE_M, SWASH_PROBE_M, SWASH_REACH_M, swash_amplitude_m,
     swash_reach_factor,
 };
 use timefly_core::worldgen::generate::RegionGrid;
-use timefly_core::worldgen::wind::wind_axis;
 
 use crate::sky::{region_look, sky_tint};
 use crate::terrain::{
@@ -217,7 +217,7 @@ fn brush(xz: Vec2, scale_m: f32, z: f32, seed: u32) -> f32 {
     let q = xz / scale_m;
     let c = q.floor();
     let zc = z.floor();
-    timefly_core::worldgen::noise::gradient_noise3(
+    timefly_core::region::noise::gradient_noise3(
         [c.x as i32, c.y as i32, zc as i32],
         [q.x - c.x, q.y - c.y, z - zc],
         seed,
@@ -238,7 +238,7 @@ pub fn standing_waves(xz: Vec2, dir: Vec2, lambda: f32, warp: f32) -> Vec2 {
         for i in 0..2 {
             let cell = c + Vec2::new(i as f32, j as f32);
             let point = (cell + 0.5) * STANDING_WAVE_CELL_M;
-            let h = timefly_core::worldgen::noise::hash3([cell.x as i32, cell.y as i32, 0], 229);
+            let h = timefly_core::region::noise::hash3([cell.x as i32, cell.y as i32, 0], 229);
             let offset = (h >> 8) as f32 / 16_777_216.0;
             let phase = (xz - point).dot(dir) / lambda + offset + warp;
             let a = std::f32::consts::TAU * (phase - phase.floor());
@@ -1167,7 +1167,7 @@ mod tests {
 
     #[test]
     fn water_look_matches_its_wesl_mirror() {
-        use timefly_core::worldgen::wind::wind_axis;
+        use timefly_core::region::wind::wind_axis;
         let grid = look_grid();
         let look = water_look(&grid);
         let wind = wind_axis(&grid.spec.frame()).0.as_vec2();
@@ -1562,7 +1562,7 @@ mod tests {
         for i in 0..n {
             for j in 0..n {
                 let xz = origin + Vec2::new(i as f32, j as f32) * step_m;
-                let h = timefly_core::worldgen::noise::hash3([i as i32, j as i32, 7], 31);
+                let h = timefly_core::region::noise::hash3([i as i32, j as i32, 7], 31);
                 let u = ((h >> 8) as f32 + 0.5) / 16_777_216.0;
                 let streak = 0.25 * STREAK_CONTRAST * (u / (1.0 - u)).ln() / 1.702;
                 let crest = standing_waves(xz, dir, lambda, crest_warp(xz)).x;

@@ -163,7 +163,7 @@ pub fn zonal_biome(
 
 /// Region surfaces must classify ice caps with the same quantized raise as
 /// the snow ramp. Other callers can use the continuous raise in zonal_biome.
-pub(super) fn zonal_biome_with_raise(
+pub(crate) fn zonal_biome_with_raise(
     paleolat_deg: f64,
     elevation_m: f64,
     coast_distance_km: f64,

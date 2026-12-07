@@ -40,7 +40,7 @@ impl Climate {
             let d = DVec2::from_angle(i as f64 * std::f64::consts::TAU / 48.);
             for j in 1..=24 {
                 let p = at + d * (j as f64 * 15_000.);
-                if p.abs().max_element() > timefly_core::worldgen::APRON_SIZE_M / 2. {
+                if p.abs().max_element() > timefly_core::region::APRON_SIZE_M / 2. {
                     break;
                 }
                 let h = blended_height_m(g, p.x, p.y);

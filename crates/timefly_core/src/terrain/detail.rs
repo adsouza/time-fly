@@ -43,7 +43,7 @@
 //! term is linear in the noise, whose mean over a texel is about zero, so the texel's mean colour
 //! is kept (within 1%); the canopy floor's shade in forest is the one deliberate darkening.
 
-use crate::worldgen::noise::gradient_noise2;
+use crate::region::noise::gradient_noise2;
 
 /// How far from drawn water (m) detail relief fades in: the ecology field's water-fade byte is
 /// `smoothstep(0, DETAIL_WATER_MARGIN_M, d)` of the distance `d` to the nearest water.

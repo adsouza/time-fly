@@ -12,9 +12,9 @@ use crate::globe::{
     DeepSampling, FrameSample, OCEAN_GAP_FALLBACK_M, PlateRotations, RenderedSurface,
     plate_rotations, rendered_surface, shell_surface_m,
 };
+use crate::region::frame::RegionFrame;
+use crate::region::tiles::{SourceLevel, TILE_SPACING_M, TileSet};
 use crate::surface::{DeepBracket, Timeline};
-use crate::worldgen::frame::RegionFrame;
-use crate::worldgen::tiles::{SourceLevel, TILE_SPACING_M, TileSet};
 
 use super::modern::{PresentRead, SupportCache, support_cube_size};
 
@@ -307,7 +307,7 @@ impl<'a> DeepField<'a> {
         let near_plate_land = SLIVER_RING_M.iter().any(|&r| {
             (0..SLIVER_BEARINGS).any(|k| {
                 let t = f64::from(k) * std::f64::consts::TAU / f64::from(SLIVER_BEARINGS);
-                let angle = r / crate::worldgen::frame::EARTH_RADIUS_M;
+                let angle = r / crate::region::frame::EARTH_RADIUS_M;
                 let tangent = north * t.cos() + east * t.sin();
                 let d = RenderDir((era.0 * angle.cos() + tangent * angle.sin()).normalize());
                 matches!(
@@ -377,7 +377,7 @@ impl<'a> DeepField<'a> {
 
 impl CoarseField for DeepField<'_> {
     fn coast_shift_m(&self, dir: RenderDir, anomaly_m: f64) -> Option<f64> {
-        if self.sampling.age_myr > crate::hydrology::params::PRESENT_FRAME_MAX_MYR {
+        if self.sampling.age_myr > super::PRESENT_FRAME_MAX_MYR {
             return None;
         }
         let (lat, lon) = super::lat_lon(dir);
@@ -587,13 +587,10 @@ mod tests {
         });
         let mut tiles = TileSet::new();
         tiles
-            .set_overview(crate::worldgen::tiles::tests::overview_from(
-                2,
-                |lat, lon| {
-                    let e = 600.0 * (lat * 0.11).sin() * (lon * 0.07).cos() + 150.0;
-                    (e as f32, 26)
-                },
-            ))
+            .set_overview(crate::region::tiles::tests::overview_from(2, |lat, lon| {
+                let e = 600.0 * (lat * 0.11).sin() * (lon * 0.07).cos() + 150.0;
+                (e as f32, 26)
+            }))
             .unwrap();
         (crust, fr, tiles)
     }

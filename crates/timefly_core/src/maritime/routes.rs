@@ -18,7 +18,7 @@ use bevy_math::DVec3;
 use super::{Hull, Water};
 use crate::geo::{RenderDir, geo_to_render};
 use crate::hydrology::{CubeLattice, Down, HydroGraph, RiverGraph, hydraulic_geometry};
-use crate::worldgen::frame::EARTH_RADIUS_M;
+use crate::region::frame::EARTH_RADIUS_M;
 
 /// A channel must be at least this many beams wide.
 pub const MIN_BEAMS: f64 = 3.0;

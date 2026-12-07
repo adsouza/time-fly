@@ -1,7 +1,7 @@
 //! Vegetation constants (plan Global Constraints and Task 6 brief): lattice cells, densities and
 //! the ground rules' thresholds.
 
-use crate::worldgen::biome::BiomeClass;
+use crate::region::biome::BiomeClass;
 
 /// Lattice spacing at a cube-face centre (m), per size class. The tree cell is 4.5 m (not 6.0)
 /// so that 400 trees per hectare (one per 25 m²) fits one tree per cell (20.25 m²).

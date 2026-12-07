@@ -1486,8 +1486,8 @@ fn at_the_start_pitch_the_fly_sits_a_little_below_centre() {
             timefly_core::deep_time::YearsBp(0.0),
             1,
         ),
-        inner: flat_field(timefly_core::worldgen::REGION_SIZE_M),
-        apron: flat_field(timefly_core::worldgen::APRON_SIZE_M),
+        inner: flat_field(timefly_core::region::REGION_SIZE_M),
+        apron: flat_field(timefly_core::region::APRON_SIZE_M),
         boulders: Vec::new(),
     });
     let look = chase_look_pitch_deg(s.pitch);
@@ -1661,9 +1661,9 @@ mod chase {
     };
     use timefly_core::flight::chase::fly_scale;
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
-    use timefly_core::worldgen::frame::RegionFrame;
+    use timefly_core::region::frame::RegionFrame;
+    use timefly_core::region::{APRON_SIZE_M, REGION_SIZE_M};
     use timefly_core::worldgen::generate::{Field, RegionSpec};
-    use timefly_core::worldgen::{APRON_SIZE_M, REGION_SIZE_M};
 
     use super::super::*;
     use crate::application::position::{Altitude, FlyAltitude};

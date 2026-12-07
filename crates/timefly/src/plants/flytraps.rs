@@ -16,12 +16,12 @@ use bevy::{
 };
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
+    region::biome::BiomeClass,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
         kinds::{PlantKind, SizeClass},
         place::Plant,
     },
-    worldgen::biome::BiomeClass,
 };
 
 const RANGE: f32 = 12.;

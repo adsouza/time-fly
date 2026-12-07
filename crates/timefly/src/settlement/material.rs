@@ -71,7 +71,7 @@ impl SettlementLook {
             params: Vec4::new(
                 KIT_TEXTURE_M,
                 shade_floor,
-                timefly_core::worldgen::frame::EARTH_RADIUS_M as f32,
+                timefly_core::region::frame::EARTH_RADIUS_M as f32,
                 0.06,
             ),
             ..default()

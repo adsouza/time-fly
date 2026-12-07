@@ -20,8 +20,8 @@ use crate::formats::{Grid, GridKind};
 use bevy_math::DQuat;
 
 use crate::geo::{RenderDir, geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo};
-use crate::worldgen::REGION_SIZE_M;
-use crate::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
+use crate::region::REGION_SIZE_M;
+use crate::region::frame::{EARTH_RADIUS_M, RegionFrame};
 
 /// Degrees per tile side.
 pub const TILE_DEG: f64 = 5.0;
@@ -193,7 +193,7 @@ impl TileSet {
     }
 
     /// The tiles of `needed` that are not loaded. `needed` is what the field will read,
-    /// [`CoarseField::tiles_needed`](crate::worldgen::coarse::CoarseField::tiles_needed); a
+    /// [`CoarseField::tiles_needed`](crate::region::coarse::CoarseField::tiles_needed); a
     /// non-empty result means the region falls back (`fallback = true`).
     pub fn missing(&self, needed: &[(u8, u8)]) -> Vec<(u8, u8)> {
         needed
@@ -207,7 +207,7 @@ impl TileSet {
     /// read in the era frame itself (the recent eras), widened by [`TILE_MARGIN_M`] on every
     /// side, sorted. At most one row of 72 tiles when the field contains a pole, and fewer
     /// elsewhere. Callers ask the field instead
-    /// ([`CoarseField::tiles_needed`](crate::worldgen::coarse::CoarseField::tiles_needed)),
+    /// ([`CoarseField::tiles_needed`](crate::region::coarse::CoarseField::tiles_needed)),
     /// which also covers reads moved by plate rotations.
     pub fn needed_for(frame: &RegionFrame) -> Vec<(u8, u8)> {
         Self::needed_for_margin(frame, TILE_MARGIN_M)
@@ -470,13 +470,10 @@ pub(crate) mod tests {
         for (lat, lon) in cases {
             // The inner field through `needed_for`; the apron-sized square through the same
             // covering rule (the apron itself reads only the overview).
-            for size in [
-                crate::worldgen::REGION_SIZE_M,
-                crate::worldgen::APRON_SIZE_M,
-            ] {
+            for size in [crate::region::REGION_SIZE_M, crate::region::APRON_SIZE_M] {
                 let frame = frame_at(lat, lon);
                 let needed = TileSet::covering(&frame, size, TILE_MARGIN_M, DQuat::IDENTITY);
-                if size == crate::worldgen::REGION_SIZE_M {
+                if size == crate::region::REGION_SIZE_M {
                     assert_eq!(needed, TileSet::needed_for(&frame));
                 }
                 let half = size / 2.0 + TILE_MARGIN_M * 0.99;

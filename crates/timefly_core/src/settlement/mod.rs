@@ -43,9 +43,9 @@ use crate::deep_time::YearsBp;
 use crate::geo::{GeoDir, RenderDir};
 use crate::hydrology::EraHydrology;
 use crate::landuse::LandUseSample;
+use crate::region::biome::BiomeClass;
+use crate::region::grid::RegionGrid;
 use crate::spatial::{LatticeCell, TileRect};
-use crate::worldgen::biome::BiomeClass;
-use crate::worldgen::grid::RegionGrid;
 
 pub use crate::deep_time::bce_age;
 pub use documented::{DocumentedSite, SitesError, shipped_sites, sites_from_json};

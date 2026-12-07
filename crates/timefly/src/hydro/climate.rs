@@ -605,7 +605,7 @@ impl ClimateGate<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use timefly_core::worldgen::biome::BiomeClass;
+    use timefly_core::region::biome::BiomeClass;
 
     #[test]
     fn a_grid_gets_two_delayed_retries_and_permanent_errors_stop_immediately() {

@@ -15,7 +15,7 @@ use bevy::asset::{AssetLoader, LoadContext};
 use bevy::prelude::*;
 use serde::Deserialize;
 use timefly_core::formats::Grid;
-use timefly_core::worldgen::tiles::{TILE_COLS, TILE_DEG, TILE_ROWS, TILE_SAMPLES, TileSet};
+use timefly_core::region::tiles::{TILE_COLS, TILE_DEG, TILE_ROWS, TILE_SAMPLES, TileSet};
 use tracing::instrument;
 
 use super::frames::CpuGridSettings;
@@ -255,7 +255,7 @@ impl TileCache {
     pub fn set_overview(
         &mut self,
         grid: Arc<Grid>,
-    ) -> Result<(), timefly_core::worldgen::tiles::TileError> {
+    ) -> Result<(), timefly_core::region::tiles::TileError> {
         TileSet::new().set_overview(grid.clone())?;
         self.overview = Some(grid);
         Ok(())
@@ -269,7 +269,7 @@ impl TileCache {
         key: (u8, u8),
         grid: Arc<Grid>,
         needed: &[(u8, u8)],
-    ) -> Result<(), timefly_core::worldgen::tiles::TileError> {
+    ) -> Result<(), timefly_core::region::tiles::TileError> {
         TileSet::new().insert(key.0, key.1, grid.clone())?;
         self.clock += 1;
         self.tiles.insert(
@@ -326,7 +326,7 @@ impl TileCache {
 mod tests {
     use timefly_core::formats::{DType, GridKind};
     use timefly_core::geo::{geo_to_render, latlon_to_geo};
-    use timefly_core::worldgen::frame::RegionFrame;
+    use timefly_core::region::frame::RegionFrame;
 
     use super::*;
 

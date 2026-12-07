@@ -25,8 +25,8 @@
 use bevy_math::DVec2;
 
 use crate::hydrology::params::RIBBON_NONE_M;
+use crate::region::grid::RegionGrid;
 use crate::terrain::blended_water;
-use crate::worldgen::generate::RegionGrid;
 
 /// The seed search's reach (m) about the route's first point in the region, and its step (m).
 pub const SEED_REACH_M: f64 = 15_000.0;

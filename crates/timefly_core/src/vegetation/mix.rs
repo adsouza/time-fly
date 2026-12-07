@@ -65,6 +65,7 @@
 //! - **Barren** (> 470 Ma): microbial mats and boulders only.
 
 use crate::deep_time::YearsBp;
+use crate::region::biome::{BiomeClass, VegetationEra, dryness, effective_biome, era_vegetation};
 use crate::vegetation::continent::Continent;
 use crate::vegetation::kinds::{PlantKind, SizeClass};
 use crate::vegetation::params::{
@@ -73,7 +74,6 @@ use crate::vegetation::params::{
     SHRUB_SLOPE_FADE, SHRUB_SNOW_FADE_M, TREE_SLOPE_FADE, TREELINE_FADE_M,
     ground_per_ha_before_grass, ground_per_ha_modern, shrub_per_ha, tree_per_ha,
 };
-use crate::worldgen::biome::{BiomeClass, VegetationEra, dryness, effective_biome, era_vegetation};
 
 /// One kind in a class's mix: its share of the class's plants and its height range (m; a
 /// boulder's radius).
@@ -263,9 +263,9 @@ pub fn ground_factor(
 /// savanna arms share the Mediterranean's and temperate broadleaf's tables.
 mod tables {
     use super::{MixEntry, PALM_MAX_MA, PROTOTAXITES_MAX_MA, PROTOTAXITES_MIN_MA};
+    use crate::region::biome::{BiomeClass, VegetationEra};
     use crate::vegetation::continent::Continent;
     use crate::vegetation::kinds::PlantKind::{self, *};
-    use crate::worldgen::biome::{BiomeClass, VegetationEra};
 
     const fn e(kind: PlantKind, share: f32, lo: f32, hi: f32) -> MixEntry {
         MixEntry {
@@ -779,7 +779,7 @@ mod tables {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::worldgen::biome::vegetation_era;
+    use crate::region::biome::vegetation_era;
 
     fn at_ma(ma: f64) -> (VegetationEra, YearsBp) {
         let age = YearsBp::from_myr(ma);

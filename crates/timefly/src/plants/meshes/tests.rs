@@ -420,8 +420,8 @@ fn core_and_pools_agree_on_the_variant() {
             scale: 1.0,
             yaw: 0.0,
             tag: crate::plants::plant_tag(
-                timefly_core::worldgen::biome::BiomeClass::HotDesert,
-                timefly_core::worldgen::biome::VegetationEra::Modern,
+                timefly_core::region::biome::BiomeClass::HotDesert,
+                timefly_core::region::biome::VegetationEra::Modern,
                 seed,
             ),
         };

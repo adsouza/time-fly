@@ -125,7 +125,7 @@ pub fn add_render_origin(app: &mut App) {
 
 #[cfg(test)]
 mod tests {
-    use timefly_core::worldgen::APRON_SIZE_M;
+    use timefly_core::region::APRON_SIZE_M;
 
     use super::*;
 

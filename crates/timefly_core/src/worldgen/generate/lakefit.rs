@@ -21,10 +21,10 @@ use super::water::{lake_spread_m, reach_distances};
 use crate::geo::RenderDir;
 use crate::hydrology::params::{MIN_LAKE_DEPTH_M, SUBPOINT_M};
 use crate::hydrology::{EraHydrology, LakeKind};
-use crate::worldgen::REGION_SIZE_M;
-use crate::worldgen::coarse::CoarseField;
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
-use crate::worldgen::tiles::TILE_MARGIN_M;
+use crate::region::REGION_SIZE_M;
+use crate::region::coarse::CoarseField;
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use crate::region::tiles::TILE_MARGIN_M;
 
 /// The most fine nodes one lake's flood visits before the check gives up and keeps the lake as
 /// planned: about 360,000 km² of ground at 300 m.

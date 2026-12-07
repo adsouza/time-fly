@@ -813,12 +813,12 @@ proptest! {
 mod vegetation {
     use proptest::prelude::*;
     use timefly_core::deep_time::YearsBp;
+    use timefly_core::region::biome::{
+        BiomeClass, VegetationEra, dryness, effective_biome, vegetation_era,
+    };
     use timefly_core::vegetation::continent::Continent;
     use timefly_core::vegetation::kinds::{PlantKind, SizeClass, kind_allowed};
     use timefly_core::vegetation::mix::{ClassMix, plant_mix};
-    use timefly_core::worldgen::biome::{
-        BiomeClass, VegetationEra, dryness, effective_biome, vegetation_era,
-    };
 
     /// An age (Ma) that often sits on an era or kind boundary.
     fn age_ma() -> impl Strategy<Value = f64> {

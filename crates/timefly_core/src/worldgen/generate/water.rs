@@ -57,11 +57,11 @@ use crate::hydrology::params::{
     NO_WATER_DROP_M, OCEAN_STRAIT_M,
 };
 use crate::hydrology::{EraHydrology, HydroGraph, LakeKind, LakeTap};
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use crate::region::noise::hash3;
 use crate::terrain::{TapTexel, WaterSample, water_from_taps};
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
-use crate::worldgen::noise::hash3;
 
-pub use crate::worldgen::grid::{
+pub use crate::region::grid::{
     Boulder, FoamSite, RIVER_NONE, decode_river, encode_river, foam_sites,
 };
 

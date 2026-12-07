@@ -52,14 +52,14 @@ use bevy::shader::ShaderRef;
 use bytemuck::{Pod, Zeroable};
 use timefly_core::geo::RenderDir;
 use timefly_core::globe::EARTH_RADIUS_KM;
-use timefly_core::terrain::river_floor::river_floor_levels;
-use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
-use timefly_core::worldgen::biome::{
+use timefly_core::region::biome::{
     BiomeClass, VegetationEra, palette, rock_exposure, sand_sea_weight,
 };
-use timefly_core::worldgen::frame::{EARTH_RADIUS_M, RegionFrame};
+use timefly_core::region::frame::{EARTH_RADIUS_M, RegionFrame};
+use timefly_core::region::wind::wind_axis;
+use timefly_core::terrain::river_floor::river_floor_levels;
+use timefly_core::terrain::{BLEND_APRON_TEXELS, LodSettings, Patch};
 use timefly_core::worldgen::generate::{Field, RegionGrid};
-use timefly_core::worldgen::wind::wind_axis;
 
 use super::view::ViewRanges;
 
@@ -256,7 +256,7 @@ pub fn terrain_look(
             } else {
                 (DUNE_SMALL_SPACING_M, 0.35)
             };
-            Vec4::from_array(timefly_core::worldgen::wind::dune_wave(
+            Vec4::from_array(timefly_core::region::wind::dune_wave(
                 frame,
                 i / 2,
                 f64::from(spacing),
@@ -612,7 +612,7 @@ pub fn inner_water_image(field: &Field) -> Image {
 /// [`NO_WATER_DROP_M`]: timefly_core::hydrology::params::NO_WATER_DROP_M
 pub fn no_water_image() -> Image {
     let level = -(timefly_core::hydrology::params::NO_WATER_DROP_M as f32);
-    let [ribbon, east, north, offset] = timefly_core::worldgen::grid::RIVER_NONE;
+    let [ribbon, east, north, offset] = timefly_core::region::grid::RIVER_NONE;
     let words = [
         level.to_bits(),
         level.to_bits(),
@@ -901,8 +901,8 @@ mod tests {
     use crate::art::wesl_struct_fields;
     use bevy::math::DVec3;
     use core::mem::{align_of, offset_of, size_of};
+    use timefly_core::region::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
     use timefly_core::terrain::select_patches;
-    use timefly_core::worldgen::{APRON_RES, APRON_SIZE_M, REGION_RES, REGION_SIZE_M};
 
     #[test]
     fn look_carries_snow_shade() {

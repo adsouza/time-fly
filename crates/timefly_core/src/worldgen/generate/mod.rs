@@ -3,7 +3,7 @@
 //! Terrain combines three inputs:
 //! - `coarse` is the coarse field upsampled bilinearly from a lattice of coarse nodes;
 //! - `D` is detail noise seeded by the texel's canonical crust-space position (its
-//!   [`LatticeKey`](crate::worldgen::coarse::LatticeKey)), with only the octaves finer than the source data;
+//!   [`LatticeKey`](crate::region::coarse::LatticeKey)), with only the octaves finer than the source data;
 //! - `corners` are the coarse field at `(±spacing/2, ±spacing/2)` along the texel's own east and
 //!   north. Where all four agree on land or sea, `h` keeps their side of sea level
 //!   ([`coastline_clamp`]), so detail draws fractal coastlines only inside the data's own
@@ -61,15 +61,15 @@ use crate::hydrology::params::{
     SUBPOINT_M,
 };
 use crate::hydrology::{EraHydrology, LakeTap};
-use crate::vegetation::continent::{Continent, continent_of_key};
-use crate::worldgen::biome::{
+use crate::region::biome::{
     BiomeClass, VegetationEra, biome_from_koppen, effective_biome, era_biome, snowline_raise_m,
     snowline_with_raise_m, vegetation_era, zonal_biome_with_raise,
 };
-use crate::worldgen::coarse::{CoarseField, KeyKind};
-use crate::worldgen::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
-use crate::worldgen::tiles::SourceLevel;
-use crate::worldgen::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
+use crate::region::coarse::{CoarseField, KeyKind};
+use crate::region::frame::{EARTH_RADIUS_M, FrameBasis, RegionFrame};
+use crate::region::tiles::SourceLevel;
+use crate::region::{APRON_RES, APRON_SIZE_M, REGION_SIZE_M};
+use crate::vegetation::continent::{Continent, continent_of_key};
 
 mod detail;
 pub mod ecology;
@@ -81,13 +81,14 @@ mod lattice;
 pub mod rivers;
 pub mod water;
 
-pub use crate::worldgen::grid::{
+pub use crate::region::grid::{
     Boulder, Field, FieldKind, FieldRows, FoamSite, MAX_SNOWLINE_RAISE_M, RIVER_NONE, RegionGrid,
     RegionSpec, SURFACE_RAISE_STEPS, SURFACE_SHORE, decode_snowline_raise, encode_snowline_raise,
     foam_sites,
 };
-use crate::worldgen::grid::{LANDUSE_NONE, local_of};
+use crate::region::grid::{LANDUSE_NONE, local_of};
 pub use detail::coastline_clamp;
+pub use rivers::river_tile_margin_m;
 
 /// What the globe's continuous detail (`globe.wesl`, `detail_m`) mirrors of the region's
 /// detail noise, so the relief seen from the globe is the relief a dive arrives in.
@@ -1060,7 +1061,7 @@ impl<'a, F: CoarseField> RegionGenerator<'a, F> {
             let total = layer.res as usize * layer.res as usize;
             let mut field = Field {
                 crater: if kind == FieldKind::Inner {
-                    super::volcano::Crater::for_region(self.spec, |dir| {
+                    crate::region::volcano::Crater::for_region(self.spec, |dir| {
                         self.sampler().terrain(kind, dir).3.map(|s| s.height)
                     })
                 } else {
@@ -1270,7 +1271,7 @@ const CLASS_WARP_SEED: u32 = 0x5EED_C1A5;
 /// them anyway. A function of the direction alone, so overlapping regions agree. Today's Köppen
 /// class, the snowline and the ice stay at the texel.
 fn class_warp(dir: RenderDir) -> RenderDir {
-    use crate::worldgen::noise::{gradient_noise3, lattice_split};
+    use crate::region::noise::{gradient_noise3, lattice_split};
     let p = dir.0.normalize() * EARTH_RADIUS_M;
     let mut d = bevy_math::DVec3::ZERO;
     for (k, &(cell_m, amp_m)) in CLASS_WARP.iter().enumerate() {
@@ -1356,7 +1357,7 @@ impl<F: CoarseField> Sampler<'_, F> {
     }
 
     fn paleo_coast(&self) -> bool {
-        self.spacing_m == crate::worldgen::coarse::DEEP_SPACING_M
+        self.spacing_m == crate::region::coarse::DEEP_SPACING_M
             && self.hydro.is_some_and(|h| !h.data_lakes)
     }
 
@@ -1364,7 +1365,7 @@ impl<F: CoarseField> Sampler<'_, F> {
         &self,
         kind: FieldKind,
         dir: RenderDir,
-    ) -> (Coarse, f64, bool, Option<super::volcano::Stamp>) {
+    ) -> (Coarse, f64, bool, Option<crate::region::volcano::Stamp>) {
         let layer = self.layers[kind.index()];
         let (coarse, c) = self.coarse_and_corners(kind, dir);
         let s = self.spacing_m;
@@ -1395,7 +1396,7 @@ impl<F: CoarseField> Sampler<'_, F> {
             h0
         };
         let stamp = if coarse.kind == KeyKind::Geographic && coarse.ice < 0.5 {
-            super::volcano::stamp(
+            crate::region::volcano::stamp(
                 dir,
                 self.snapshot,
                 |center| {
