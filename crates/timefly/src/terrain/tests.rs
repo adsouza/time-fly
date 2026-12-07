@@ -923,16 +923,24 @@ fn the_landuse_texture_packs_both_fields_and_binds() {
         assert_eq!(m.extension.landuse, s.landuse);
         let image = world.resource::<Assets<Image>>().get(&s.landuse).unwrap();
         let (ri, ra) = (grid.inner.res(), grid.apron.res());
-        assert_eq!((image.width(), image.height()), (ri + ra, ri.max(ra)));
+        let shares = ri + ra;
+        let width = shares + shares.div_ceil(4);
+        assert_eq!((image.width(), image.height()), (width, ri.max(ra)));
         let data = image.data.as_deref().unwrap();
         let texel = |x: u32, y: u32| {
-            let at = ((y * (ri + ra) + x) * 4) as usize;
+            let at = ((y * width + x) * 4) as usize;
             [data[at], data[at + 1], data[at + 2], data[at + 3]]
         };
         for (field, x0) in [(&grid.inner, 0), (&grid.apron, ri)] {
             let res = field.res();
             for (y, x) in [(0, 0), (res - 1, res - 1), (res / 2, 3)] {
-                assert_eq!(texel(x0 + x, y), field.landuse()[(y * res + x) as usize]);
+                let i = (y * res + x) as usize;
+                assert_eq!(texel(x0 + x, y), field.landuse()[i]);
+                let byte = x0 + x;
+                assert_eq!(
+                    texel(shares + byte / 4, y)[(byte % 4) as usize],
+                    field.volcanic()[i].0
+                );
             }
         }
         // Below the apron's rows, its columns are zero.
