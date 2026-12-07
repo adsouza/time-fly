@@ -3505,7 +3505,7 @@ fn volcano_island_reconstructions_on_real_tiles() {
 /// Keep this probe identical on both sides of the volcano change. The
 /// returned duration measures RegionPrep and grid generation without tile I/O.
 #[test]
-#[ignore = "timing probe, needs the real terrain bake"]
+#[ignore = "timing probe, needs the real bake"]
 fn volcanic_region_prep_times() {
     for (name, lat, lon) in [
         ("Auvergne", 45.775, 2.97),

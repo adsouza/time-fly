@@ -41,6 +41,7 @@ RUN=(
 
 # Not run in CI: they print for a person to read (no assertion on the data), or time a stage.
 MANUAL=(
+  "timefly_core real_bake_region volcanic_region_prep_times"
   "timefly_core real_bake_region ten_ma_channels"
   "timefly_core real_bake_region covered_land_fallback_survey"
   "timefly_core real_bake_region bench_region_candidates"
