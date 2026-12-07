@@ -51,6 +51,31 @@ fn tusks(b: &mut Builder, s: Species, root: Vec3) {
                 p(1.36, -0.25, 0.57),
                 p(1.78, 0.11, 0.55),
             ],
+            // The southern mammoth's tusks sweep up without the later species' twist.
+            EarlyMammoth => vec![
+                p(0., 0., 0.35),
+                p(0.8, -0.5, 0.6),
+                p(1.6, -0.45, 0.82),
+                p(2.2, 0.02, 0.86),
+            ],
+            // The steppe mammoth's are long and open.
+            SteppeMammoth => vec![
+                p(0., 0., 0.35),
+                p(0.6, -0.55, 0.72),
+                p(1.4, -0.78, 1.02),
+                p(2.2, -0.6, 1.1),
+                p(2.75, -0.08, 0.92),
+                p(2.95, 0.5, 0.66),
+            ],
+            // The Columbian's spiral in until the tips cross.
+            Columbian => vec![
+                p(0., 0., 0.35),
+                p(0.55, -0.51, 0.7),
+                p(1.21, -0.72, 0.96),
+                p(1.92, -0.55, 0.92),
+                p(2.3, -0.05, 0.5),
+                p(2.32, 0.5, -0.12),
+            ],
             _ => vec![
                 p(0., 0., 0.35),
                 p(0.55, -0.51, 0.68),
@@ -108,6 +133,20 @@ fn elephant(s: Species) -> Model {
         Vec3::new(1.56, h + 0.42, 0.),
         Vec3::new(0.82, 0.98, 0.78),
     );
+    if matches!(s, Woolly | SteppeMammoth | Columbian | EarlyMammoth) {
+        // A mammoth's high domed skull and the hump over its shoulders, its back sloping
+        // down to the hips.
+        oval(
+            &mut skull,
+            Vec3::new(1.42, h + 1.22, 0.),
+            Vec3::new(0.52, 0.5, 0.46),
+        );
+        oval(
+            &mut hide,
+            Vec3::new(0.42, h + 1.18, 0.),
+            Vec3::new(0.78, 0.52, 0.72),
+        );
+    }
     for x in [-1.24, 0.98] {
         legs(&mut hide, x, h, 0.63, 0.43);
     }
@@ -132,6 +171,19 @@ fn elephant(s: Species) -> Model {
             Vec3::new(1.24, h + 0.43, 0.74 * side),
             Vec3::new(0.48, if shaggy { 0.54 } else { 0.81 }, 0.21),
         );
+        if s == SteppeMammoth {
+            // A short fringe along the flanks: less hair than the woolly mammoth's.
+            for i in 0..10 {
+                let x = i as f32 * 0.26 - 1.4;
+                taper(
+                    &mut hide,
+                    Vec3::new(x, h - 0.5, side * 0.8),
+                    Vec3::new(x - 0.1, h - 0.95, side * 0.78),
+                    0.2,
+                    0.07,
+                );
+            }
+        }
         if shaggy {
             for i in 0..14 {
                 let x = i as f32 * 0.19 - 1.48;
@@ -195,17 +247,49 @@ fn upright(s: Species) -> Model {
     } else {
         1.16
     };
-    let w = if tall { 0.79 } else { 0.41 };
+    // A phorusrhacid was a lean, long-legged runner with a tall, narrow, hooked beak, where
+    // Gastornis was a heavy, round-bodied browser.
+    let runner = s == TerrorBird;
+    let w = if tall {
+        0.79
+    } else if runner {
+        0.29
+    } else {
+        0.41
+    };
     oval(
         &mut body,
         Vec3::new(-0.18, h, 0.),
-        Vec3::new(w + 0.28, h * 0.62, w),
+        if runner {
+            Vec3::new(0.66, h * 0.36, w)
+        } else {
+            Vec3::new(w + 0.28, h * 0.62, w)
+        },
     );
-    let pivot = Vec3::new(0.18, h + 0.27, 0.);
-    let skull = Vec3::new(0.65, h * 1.68, 0.);
+    let pivot = Vec3::new(if runner { 0.32 } else { 0.18 }, h + 0.2, 0.);
+    let skull = if runner {
+        Vec3::new(0.8, h * 1.62, 0.)
+    } else {
+        Vec3::new(0.65, h * 1.68, 0.)
+    };
     taper(&mut head, pivot, skull, w * 0.76, w * 0.49);
     oval(&mut head, skull, Vec3::new(w * 0.67, w * 0.64, w * 0.59));
-    if bird {
+    if runner {
+        let beak = skull + Vec3::X * 0.12;
+        // Deep and flattened side to side, the tip hooked down.
+        oval(
+            &mut trim,
+            beak + Vec3::new(0.2, -0.03, 0.),
+            Vec3::new(0.26, 0.15, 0.075),
+        );
+        taper(
+            &mut trim,
+            beak + Vec3::new(0.38, 0.06, 0.),
+            beak + Vec3::new(0.47, -0.17, 0.),
+            0.07,
+            0.008,
+        );
+    } else if bird {
         let beak = skull + Vec3::X * 0.17;
         taper(
             &mut trim,
@@ -245,17 +329,36 @@ fn upright(s: Species) -> Model {
         );
         let foot = at(-0.2, 0.086, w * 0.74);
         let knee = at(if tall { 0.23 } else { -0.46 }, h * 0.43, w * 0.72);
-        let r = if tall { 0.31 } else { 0.089 };
+        let r = if tall {
+            0.31
+        } else if runner {
+            0.06
+        } else {
+            0.089
+        };
         oval(
             &mut body,
             at(-0.16, h * 0.77, w * 0.64),
-            Vec3::new(w * 0.85, h * 0.49, w * 0.55),
+            if runner {
+                Vec3::new(w * 0.8, h * 0.3, w * 0.45)
+            } else {
+                Vec3::new(w * 0.85, h * 0.49, w * 0.55)
+            },
         );
         taper(&mut body, at(-0.02, h, w * 0.65), knee, r * 1.53, r);
         taper(&mut body, knee, foot, r, r * 0.79);
         oval(&mut body, foot + Vec3::X * 0.17, Vec3::new(0.37, 0.135, r));
         if bird {
-            oval(&mut body, at(-0.21, h, 0.36), Vec3::new(0.39, 0.31, 0.13));
+            // Small wings: a runner's were vestigial.
+            if runner {
+                oval(
+                    &mut body,
+                    at(-0.1, h + 0.04, 0.26),
+                    Vec3::new(0.24, 0.15, 0.08),
+                );
+            } else {
+                oval(&mut body, at(-0.21, h, 0.36), Vec3::new(0.39, 0.31, 0.13));
+            }
             for z in [-0.12, 0., 0.12] {
                 taper(&mut body, foot, foot + at(0.57, -0.072, z), 0.05, 0.009);
             }
@@ -423,22 +526,30 @@ fn sleeper(s: Species) -> Model {
 fn horns(b: &mut Builder, s: Species, root: Vec3) {
     for side in [-1., 1.] {
         let p = |x, y, z: f32| root + Vec3::new(x, y, z * side);
-        let span = match s {
-            Buffalo => 1.62,
-            Aurochs => 0.92,
-            _ => 0.59,
-        };
-        curve(
-            b,
-            &[
+        let path = match s {
+            // The giant buffalo's (Pelorovis): out wide, then down and forward.
+            Buffalo => [
                 p(0., 0., 0.19),
-                p(-0.08, 0.11, span * 0.67),
-                p(0.09, 0.24, span),
-                p(0.32, 0.61, span * 0.93),
+                p(-0.06, 0.08, 0.8),
+                p(0.05, -0.22, 1.45),
+                p(0.38, -0.5, 1.4),
             ],
-            0.118,
-            0.018,
-        );
+            // The aurochs's lyre: out, forward and up.
+            Aurochs => [
+                p(0., 0., 0.19),
+                p(0.08, 0.06, 0.6),
+                p(0.42, 0.3, 0.78),
+                p(0.55, 0.72, 0.58),
+            ],
+            // The bison's: short, out and up.
+            _ => [
+                p(0., 0., 0.19),
+                p(-0.08, 0.11, 0.4),
+                p(0.09, 0.24, 0.59),
+                p(0.32, 0.61, 0.55),
+            ],
+        };
+        curve(b, &path, 0.118, 0.018);
     }
 }
 fn beast(s: Species) -> Model {
@@ -458,7 +569,8 @@ fn beast(s: Species) -> Model {
         Glyptodont => (0.74, 0.85, [140, 109, 79]),
         Bison => (1.36, 0.65, [81, 57, 38]),
         Buffalo => (1.47, 0.69, [84, 70, 58]),
-        Aurochs => (1.33, 0.59, [71, 53, 44]),
+        // A bull: tall and leggy, nearly black.
+        Aurochs => (1.5, 0.53, [46, 36, 31]),
         _ => unreachable!(),
     };
     let shell = s == Glyptodont;
@@ -512,6 +624,9 @@ fn beast(s: Species) -> Model {
             h + 0.71
         } else if shell {
             0.46
+        } else if s == Bison {
+            // Carried low under the hump.
+            h - 0.4
         } else {
             h - 0.13
         },
@@ -617,6 +732,41 @@ fn beast(s: Species) -> Model {
     if matches!(s, Bison | Buffalo | Aurochs) {
         horns(&mut trim, s, face + Vec3::Y * 0.24);
     }
+    // Hair and pale patches on the body (still) and on the head (nodding with it).
+    let (mut wool, mut wool_head) = (Builder::default(), Builder::default());
+    let (mut pale, mut pale_head) = (Builder::default(), Builder::default());
+    if s == Bison {
+        // Shaggy forequarters, a woolly cap and the beard.
+        oval(
+            &mut wool,
+            Vec3::new(0.55, h + 0.1, 0.),
+            Vec3::new(0.85, w * 1.32, w * 1.16),
+        );
+        oval(
+            &mut wool_head,
+            face + Vec3::new(-0.08, 0.2, 0.),
+            Vec3::splat(0.4),
+        );
+        oval(
+            &mut wool_head,
+            face + Vec3::new(0.25, -0.48, 0.),
+            Vec3::new(0.22, 0.3, 0.16),
+        );
+    }
+    if s == Aurochs {
+        // The pale muzzle ring and the eel stripe down the back.
+        oval(
+            &mut pale_head,
+            nose + Vec3::X * 0.02,
+            Vec3::new(0.14, size * 0.6, size * 0.7),
+        );
+        // Along the top of the body's oval, just under its surface.
+        let back = |x: f32| {
+            let t = ((x + 0.16) / 1.41).clamp(-1., 1.);
+            Vec3::new(x, h + w * 1.11 * (1. - t * t).sqrt() - 0.015, 0.)
+        };
+        curve(&mut pale, &[back(0.6), back(-0.16), back(-1.0)], 0.05, 0.04);
+    }
     let nod = Motion::Nod(
         pivot,
         if s == GiantDeer {
@@ -636,6 +786,16 @@ fn beast(s: Species) -> Model {
     ];
     if !trim.is_empty() {
         parts.push((painted(trim, IVORY), nod));
+    }
+    for (b, colour, motion) in [
+        (wool, [58, 40, 27], Motion::Still),
+        (wool_head, [58, 40, 27], nod),
+        (pale, [196, 172, 132], Motion::Still),
+        (pale_head, [196, 172, 132], nod),
+    ] {
+        if !b.is_empty() {
+            parts.push((painted(b, colour), motion));
+        }
     }
     parts
 }
