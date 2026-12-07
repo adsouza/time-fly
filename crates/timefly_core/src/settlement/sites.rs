@@ -308,23 +308,29 @@ pub fn decide_cell(
     }
     let water_near = ground.fresh_water || ground.coast;
     let tier = lattice_tier(&lu, density, farms, water_near);
-    let score = if water_near { 1.0 } else { 0.4 }
-        * (1.0 - 0.5 * f64::from(ground.slope / MAX_SITE_SLOPE))
+    let flat_score = if water_near { 1.0 } else { 0.4 }
         * if farms {
             0.6 + 0.4 * f64::from(lu.cropland.unwrap_or(0.5).clamp(0.0, 1.0))
         } else {
             1.0
         };
+    let score = flat_score * (1.0 - 0.5 * f64::from(ground.slope / MAX_SITE_SLOPE));
     let village = chance(tier) * score;
     #[cfg(test)]
     {
         d.village_p = village;
     }
-    let tier = if d.keep < village { tier } else { Tier::Hamlet };
     d.p = village + rural * (1. - score);
     if d.keep >= d.p {
         return d;
     }
+    // Overlapping grids sample slightly different slopes. Let that affect whether
+    // a site survives, but use the flat-ground cutoff to size a shared site.
+    let tier = if d.keep < chance(tier) * flat_score {
+        tier
+    } else {
+        Tier::Hamlet
+    };
     let here = cell.dir.0.normalize();
     if placed
         .iter()
