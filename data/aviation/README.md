@@ -1,7 +1,7 @@
 # Airport data and limits
 
 The baked table is offline and covers three snapshots. Each row is
-`[year, site ID, movements per operating day, strips]`. A strip gives latitude
+`[year, site ID, movements per operating day, strips]`. US land fields in 1929 also have a fifth column with estimated Ford Trimotor and Ryan M-1 shares. A strip gives latitude
 and longitude at both ends, width and elevation in metres, then a surface code
 (0 paved, 1 unpaved, 2 water). One takeoff or one landing counts as one
 movement. The game shows a representative 18-hour operating day. It does not
@@ -38,8 +38,8 @@ the same airports.csv and these inputs.
 
 ## What is known
 
-* **1926.** [early.json](early.json) has point locations and feature references
-  from [OpenHistoricalMap](https://www.openhistoricalmap.org/). The coordinates
+* **1929.** [early.json](early.json) has point locations and feature references
+  from the 1926 survey of [OpenHistoricalMap](https://www.openhistoricalmap.org/). The coordinates
   identify the field, not runway ends. Widths, directions, elevation and two
   movements per day are approximations. [history.json](history.json) adds
   hand-positioned landing areas including Croydon, Le Bourget, Kai Tak,
@@ -47,22 +47,35 @@ the same airports.csv and these inputs.
   Anfa and Cap Juby use the OurAirports locations MA-0012 and EH-0024 as
   approximate fields on the [Latécoère mail line](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0938.pdf#page=4).
   [Croydon](https://www.historiccroydonairport.org.uk/history/building-britains-first-airport-terminal/)
-  predates its 1928 terminal. [Kai Tak](https://www.cad.gov.hk/english/kaitak.html)
-  had early activity before scheduled services. US mail rates use the schedules below. No 1926 count is measured.
-* **1980.** [UK CAA Table 4.2](https://www.caa.co.uk/Documents/Download/3087/b5915a2f-2783-45e8-8068-8d11bf408c5f/5853#page=15)
-  supplies air transport movements in thousands on pages 15–16 of the PDF.
-  [uk1980.json](uk1980.json) converts these to movements. Hong Kong’s
-  [Monthly Digest Table 7.1](https://www.censtatd.gov.hk/en/data/stat_report/product/B1010002/att/B10100021985MM01E0100.pdf#page=42)
-  gives 54,569 movements at Kai Tak. Divide annual counts by 366.
-  The closed Coventry, Tegel and Kai Tak strips use OurAirports geometry.
+  had its new terminal by this stop. [Kai Tak](https://www.cad.gov.hk/english/kaitak.html)
+  had early activity before scheduled services. Non-US rates and continued
+  operation at sites carried over from 1926 are estimates.
+* **1991.** [UK CAA Table 6](https://www.caa.co.uk/Documents/Download/3087/6f7a65cc-848e-48bd-b5d6-b4daa56a3f9d/5917#page=21)
+  gives annual air transport movements on PDF pages 21–22. [uk1991.json](uk1991.json)
+  records 55 fixed-wing sites. Five lack usable runway geometry in this bake.
+  The [Hong Kong Annual Digest, table 12.1](https://www.censtatd.gov.hk/en/data/stat_report/product/B1010003/att/B10100031992AN92E0100.pdf#page=171)
+  reports 54,863 arrivals and 54,855 departures at Kai Tak.
+  [US Statistical Abstract, table 1060](https://www2.census.gov/library/publications/1993/compendia/statab/113ed/1993-06.pdf#page=44)
+  gives departures in thousands by scheduled carriers at the ten leading US
+  airports by passengers. Double these for estimated movements. Divide all
+  annual totals by 365. A null daily rate in history.json requires an annual total.
+  The original UK 1980 table is retained for reference.
+
+  [Changi](https://www.changiairport.com/en/corporate/our-media-hub/publications/changi-journeys/2021/building-changi-from-ground-up-commemorating-changis-40th-anniversary.html)
+  took over from Paya Lebar in 1981. Keep [Munich-Riem](https://www.munich-airport.com/history-of-munich-airport-453566)
+  until the 1992 move and [Stapleton](https://www.flydenver.com/app/uploads/2024/06/greathall_AfterActionReport-2.pdf#page=18)
+  until 1995. KDEN's 1989 inception predates operations. Use approximate
+  strips centred on OurAirports DE-0901 and US-12484 for these closed fields.
+  Heathrow has [Terminal 4](https://www.heathrow.com/company/about-heathrow/our-history/terminals-and-airfield)
+  in 1991. Terminal 5 and its satellites only appear at Present.
+
   An integer in history.json selects that many longest modern strips as
-  approximations. Remaining sites match an opening or activation by 1980
-  to a currently scheduled airport by code and position within 4 km.
-  [openings.json](openings.json) records year and source ID. This method
-  misses closed and moved fields and cannot confirm uninterrupted operation,
-  commercial service, runway layout or fleet at the stop. It estimates one
-  strip and 90 or 10 daily movements by size. Other hand-entered rates are
-  illustrative. Do not treat the coverage count as confirmed commercial service.
+  proxies. Remaining sites match an opening or activation by 1991 to a
+  currently scheduled airport by code and position within 4 km.
+  [openings.json](openings.json) records year and source ID. This misses
+  closed and relocated sites and cannot confirm continuous service or the
+  historical runway layout. Use one strip and 90 or 10 daily movements by
+  size for these estimates. Other hand-entered rates are illustrative.
 * **Present.** In addition to Eurostat, use [Heathrow’s 2025 count](https://www.heathrow.com/company/local-community/noise/data/operational-data)
   and [2025 top ten movement totals](https://github.com/fchstats/world-busiest-airports-dataset/blob/main/data/aircraft_movements_2025.csv).
   The latter include more than scheduled traffic. Remaining rates are
@@ -75,40 +88,36 @@ aprons and taxiways are procedural. Historical runway proxies can include
 later extensions. See the [airport plan](../../docs/superpowers/plans/2026-12-06-airports.md)
 for the remaining research and visual checks.
 
-## US mail in 1926
+## US airports in 1929
 
-[us-mail1926.json](us-mail1926.json) records approximate field centres as
-latitude, longitude and metres above sea level. Cleveland, Oklahoma City,
-Fort Worth and Candler reuse the other tables. Dinner Key remains separate
-from Miami's land-based mail service. The 53 mail fields bring the US total
-to 54. Emergency landing strips and most non-mail flying are outside this sample.
+[us1929.json](us1929.json) selects individual fields. For sites still in use,
+the bake reads positions from [us-mail1926.json](us-mail1926.json) and
+early.json. The earlier service patterns and aircraft shares stay archived.
+Coordinates are latitude, longitude and elevation in metres. Candler uses
+its strip in history.json. Dinner Key is separate from Miami’s land field.
 
-Each service gives weekly flights outbound, weekly flights back and an ordered
-list of stops. Each leg contributes one takeoff and one landing. The bake sums
-all services at each field and divides by seven. The asymmetric transcontinental
-stops follow the [1926 Boston postal tables](https://upload.wikimedia.org/wikipedia/commons/6/6a/Assessed_values_of_real_estate_in_Boston_%28IA_assessedvaluesof1926bost%29.pdf#page=103).
-The overnight service and contract routes 1–10 and 12 draw on the
-[1927 Aircraft Year Book](https://www.aahs-online.org/resources/e-library/AYB/1927_Aircraft_Year_Book.pdf),
-printed pages 23–46 and 317–320. We use the listed Elko connection for CAM 5.
-The later Salt Lake City connection, brief Philadelphia service and changes
-of operator or airfield within a city generally aren't represented.
+The [1930 Aircraft Year Book](https://www.aviation-history.com/acyb/1930/ACYB1930.pdf#page=223)
+reports 85,000 landings at Oakland, 45,340 at Chicago Municipal and 28,000 at
+Newark during 1929 (printed pages 206, 211 and 216). Double these counts
+to include departures, then divide by 365. They include local flying and
+instruction. For other fields, the weekly estimates draw on the
+[December 31 timetables](https://www.aviation-history.com/acyb/1930/ACYB1930.pdf#page=525)
+(pages 509–514), [Stout passenger service](https://www.thehenryford.org/collections/explore/artifact/351635)
+and [Transcontinental Air Transport](https://www.aahs-online.org/resources/e-library/TAT/TAT_Plane_Talk_1929_v1_n2.pdf#page=2).
+Count a takeoff or landing at a terminus and both at an intermediate stop.
+For example, two daily round trips through Toledo give 56 weekly movements.
+These are representative schedules with partial coverage and occasional
+proxies for frequency and field position. They exclude train segments,
+cancellations and seasonal adjustments. The game simulates each field locally.
 
-This combines representative weeks of operation, including routes that
-opened partway through the year. Assume daily return service where no
-exceptions are given and six days for Boston and the Pacific coast. Ignore
-holidays, weather, cancelled flights and rail substitutions. Split the western
-terminal's two movements across the May 26 move from [Crissy to Diablo](https://www.nps.gov/goga/learn/historyculture/upload/Last-Word-in-Airfields-Crissy-Field-vr2.pdf#page=56).
-[Pacific Air Transport](https://www.ruaea.org/newsletter/A7T262FDE85A8C7/June_2006_NewsletterS.pdf#page=4)
-also used Crissy, Pearson across the river from Portland, and a separate
-Los Angeles field from Western Air Express.
-
-The optional fifth baked column gives the shares of Stout 2-AT and Ryan M-1
-movements. Use the [Stout](https://en.wikipedia.org/wiki/Stout_2-AT_Pullman)
-for Ford service and approximate the [Ryan](https://www.museumofflight.org/Exhibits-and-Events/Aircraft/ryan-m-1)
-and Stout shares on mixed routes from the yearbook equipment lists.
-The remaining share uses a generic mail biplane, including for DH-4 and
-Carrier Pigeon services. Aircraft dimensions and silhouettes are approximate.
-Routes only inform the bake. The game still generates each turnaround locally.
+CAM 1 lists Newark and CAM 17 still lists Hadley. Chicago Municipal replaces
+Maywood. The transcontinental service reaches Oakland while the Pacific
+coast service still calls at Crissy. The two flying sections of TAT use the
+[Ford Trimotor](https://airandspace.si.edu/air-and-space-quarterly/issue-17/ford_trimotor_centennial).
+Use a mix of Ryan M-1s and generic biplanes on the Pacific coast. Model shares
+are illustrative. Early landing areas use approximate grass strips, including
+where some runway paving already existed. The aircraft models, terminal
+footprints and operating rates remain simplified.
 
 Additional evidence for the approximate positions includes
 [Maywood](https://www.govinfo.gov/content/pkg/GOVPUB-I29-PURL-gpo189178/pdf/GOVPUB-I29-PURL-gpo189178.pdf#page=272),

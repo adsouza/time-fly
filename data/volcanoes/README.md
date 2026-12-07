@@ -55,6 +55,11 @@ runtime network dependency on these services.
   6,879 m for Ojos del Salado and 5,881 m for Kilimanjaro. The Taupō caption
   uses the GVP eruption year of about 233 CE. The 1600 BCE Minoan date is
   approximate. Pinatubo uses the USGS post-eruption lake survey midpoint.
+  The late 1991 floor gives 15 m of water at the centre as a proxy for the
+  [USGS estimate of 10–20 m average depth](https://pubs.usgs.gov/pinatubo/campita/).
+  At Anak Krakatau the [1929 island](https://doi.org/10.1007/s00445-026-01974-w)
+  had disappeared by July. Use open water at the end of 1929 and approximate
+  the permanent island from 1930 with the pre-collapse profile.
 - Small summit profiles use the shared flight and shader model. Wide basins,
   shields, domes, rifts and the St. Helens breach use the sampled grid. On
   Hawaiʻi the smaller features blend into Mauna Loa. Ordering is significant

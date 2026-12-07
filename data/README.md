@@ -576,9 +576,9 @@ never in the repository. `packaging/stage_landuse.py` copies the committed steps
 the Linux packages and fails a build without all of them.
 
 **Steps.** 27 of D6's 33: 10,000 BCE to 0 by 1,000 years, 100 to 1100 CE by 100, then 1500, 1600,
-1900, 1950 and 2023 CE. 1200–1400, 1700, 1800 and 2000 CE were left out because no stop reads them
-(the stops after 1000 CE are 1026, 1526, 1926 and today); the core blends between whichever steps
-the manifest lists.
+1900, 1950 and 2023 CE. The original bake omitted 1200–1400, 1700, 1800 and 2000 CE.
+The core interpolates 1776 between 1600 and 1900, 1929 between 1900 and 1950, and
+1991 between 1950 and 2023.
 
 **Grids.** Each step is one `.tfgrid`: lat-lon, 0.25° (1440 × 720), four `u8` channels: population
 density as `round(log10(1 + inhabitants/km²) × 40)`, then the cropland, grazing (pasture and

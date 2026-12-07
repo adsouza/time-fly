@@ -37,7 +37,12 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
     let mut metal = Builder::default();
     let prop = matches!(
         model,
-        Model::Biplane | Model::RyanM1 | Model::Stout2At | Model::W10 | Model::Prop | Model::Float
+        Model::Biplane
+            | Model::RyanM1
+            | Model::FordTrimotor
+            | Model::W10
+            | Model::Prop
+            | Model::Float
     );
     let radius = l * if model == Model::Concorde {
         0.024
@@ -169,7 +174,7 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
                 );
             }
         }
-        if matches!(model, Model::Biplane | Model::RyanM1 | Model::Stout2At) {
+        if matches!(model, Model::Biplane | Model::RyanM1) {
             continue;
         }
         for index in 0..if matches!(model, Model::Jumbo | Model::Concorde) {
@@ -233,7 +238,7 @@ fn aircraft(model: Model, gear: bool) -> Mesh {
 fn buildings(r: &Strip) -> (f32, f32, f32) {
     let l = r.length as f32;
     let w = r.width as f32;
-    let old = r.year == 1926;
+    let old = r.year == 1929;
     let len = if old { 38. } else { (l * 0.08).min(210.) };
     let height = if old { 7. } else { 15. };
     let z = if old { (w / 2. + 26.).max(94.) } else { 143. };
@@ -250,10 +255,11 @@ fn heathrow_blocks(year: i32) -> impl Iterator<Item = (f32, f32, f32, f32)> {
         (560., 735., 150., 640.),
         (865., 745., 60., 570.),
         (1370., 745., 55., 460.),
-        (2760., 1760., 285., 90.),
     ];
     central
         .into_iter()
+        // Terminal 4 opened in 1986. Terminal 5 and its satellites came later.
+        .chain([(2760., 1760., 285., 90.)])
         .chain(later.into_iter().filter(move |_| year == 2026))
 }
 fn pavement(r: &Strip) -> Mesh {
@@ -341,7 +347,7 @@ fn pavement(r: &Strip) -> Mesh {
         }
     }
     if r.primary {
-        let old = r.year == 1926;
+        let old = r.year == 1929;
         let (len, height, z) = buildings(r);
         rect(&mut base, l / 2., 0., z - 30., len * 2., 90.);
         for i in -1..=1 {
@@ -440,8 +446,8 @@ fn stands(r: &Strip) -> Vec<Flight> {
                 let side = if (n as i32 + j) % 2 == 0 { 1. } else { -1. };
                 let wide = d > 390. && j % 2 == 0;
                 let model = match (r.year, wide) {
-                    (1980, true) => Model::Jumbo,
-                    (1980, false) => Model::Classic,
+                    (1991, true) => Model::Jumbo,
+                    (1991, false) => Model::Classic,
                     (_, true) => Model::Wide,
                     _ => Model::Jet,
                 };
@@ -453,7 +459,7 @@ fn stands(r: &Strip) -> Vec<Flight> {
                 );
             }
         }
-    } else if r.year == 1926 {
+    } else if r.year == 1929 {
         park(
             r.length as f32 / 2. - 33.,
             buildings(r).2 - 29.,
@@ -463,7 +469,7 @@ fn stands(r: &Strip) -> Vec<Flight> {
     } else if r.daily > 12. {
         let model = if r.length < 1750. || r.surface == 1 {
             Model::Prop
-        } else if r.year == 1980 {
+        } else if r.year == 1991 {
             Model::Classic
         } else {
             Model::Jet
@@ -570,7 +576,7 @@ fn sync(
                         28.,
                     );
                 }
-                if r.year != 1926 {
+                if r.year != 1929 {
                     block(r.length as f32 * 0.5 + len * 1.12, z, 9., 36., 9.);
                 }
             }
@@ -630,7 +636,7 @@ fn sync(
                         f.model,
                         Model::Biplane
                             | Model::RyanM1
-                            | Model::Stout2At
+                            | Model::FordTrimotor
                             | Model::Float
                             | Model::W10
                             | Model::Prop
@@ -639,17 +645,20 @@ fn sync(
                     let rotor = s.rotor.get_or_insert_with(|| meshes.add(propeller()));
                     let (l, w) = f.model.size();
                     let (l, w) = (l as f32, w as f32);
-                    let single =
-                        matches!(f.model, Model::Biplane | Model::RyanM1 | Model::Stout2At);
+                    let engines: &[f32] = match f.model {
+                        Model::Biplane | Model::RyanM1 => &[0.],
+                        Model::FordTrimotor => &[-1., 0., 1.],
+                        _ => &[-1., 1.],
+                    };
                     plane.with_children(|parent| {
-                        for side in if single { &[0.][..] } else { &[-1., 1.][..] } {
+                        for &side in engines {
                             parent.spawn((
                                 Propeller,
                                 Mesh3d(rotor.clone()),
                                 MeshMaterial3d(mat.clone()),
                                 RenderLayers::layer(TERRAIN_LAYER),
                                 Transform::from_xyz(
-                                    if single { 0.51 * l } else { 0.187 * l },
+                                    if side == 0. { 0.51 * l } else { 0.187 * l },
                                     0.064 * l * 1.91,
                                     side * w * 0.18,
                                 ),
@@ -684,7 +693,7 @@ mod tests {
     fn built_meshes_are_finite() {
         for m in [
             Model::Biplane,
-            Model::Stout2At,
+            Model::FordTrimotor,
             Model::RyanM1,
             Model::W10,
             Model::Concorde,
@@ -714,7 +723,9 @@ mod tests {
             geo::{geo_to_render, latlon_to_geo},
             worldgen::grid::RegionSpec,
         };
-        for age in [100., 46., 0.] {
+        assert_eq!(heathrow_blocks(1991).count(), 4);
+        assert_eq!(heathrow_blocks(2026).count(), 7);
+        for age in [97., 35., 0.] {
             let r = aviation::strips(&RegionSpec::new(
                 geo_to_render(latlon_to_geo(51.47, -0.46)),
                 YearsBp(age),

@@ -7,9 +7,9 @@ individual sailings, wartime interruptions, seasons, or live traffic.
 
 | Stop | Where to fly | What to look for |
 | --- | --- | --- |
-| 1760 (266 years ago) | Strait of Gibraltar | Sailing ships on the approaches to Cádiz |
-| 1926 (100 years ago) | North Atlantic | Four-funnel express and conventional steamers |
-| 1980 (46 years ago) | Strait of Hormuz | Crude tankers with aft bridges |
+| 1776 (250 years ago) | Strait of Gibraltar | Sailing ships on the approaches to Cádiz |
+| 1929 (about a century ago) | North Atlantic | Four-funnel express and conventional steamers |
+| 1991 (a few decades ago) | Strait of Hormuz | Crude tankers with aft bridges |
 | Present | Western Channel approaches | A single-funnel Atlantic liner and Rotterdam container traffic |
 | Present | Strait of Hormuz, Malacca, Red Sea | Aft bridges and exposed pipework on crude tankers |
 | Present | Lombok Strait and south of the Cape of Good Hope | Seven hatch covers on ore carriers |

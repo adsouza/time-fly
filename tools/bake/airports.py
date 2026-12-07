@@ -65,7 +65,7 @@ for r in rows("runways"):
 # Reported annual counts override estimates. Historical sites with only
 # opening evidence use a single modern strip as a layout proxy.
 europe = json.loads((root / "europe2025.json").read_text())
-uk = json.loads((root / "uk1980.json").read_text())
+uk = json.loads((root / "uk1991.json").read_text())
 hubs = {
     "KORD": 857392,
     "KATL": 807625,
@@ -100,53 +100,70 @@ for key in sorted(runways):
     if key == "EGLL":
         daily = 477894 / 365
     out.append([2026, key, daily, strips])
+# US Statistical Abstract 1993, table 1060. Scheduled carriers' departures
+# in thousands. Estimate arrivals at parity, as for the 1929 landing counts.
+departures = {
+    "KATL": 206,
+    "KORD": 329,
+    "KDFW": 269,
+    "STAPLETON": 151,
+    "KDTW": 132,
+    "KLAX": 199,
+    "KEWR": 128,
+    "KPHX": 145,
+    "KSFO": 168,
+    "KSTL": 160,
+}
+annual = {
+    **uk,
+    **{key: value * 2000 for key, value in departures.items()},
+    "KAI": 54863 + 54855,
+}
 for year, key, daily, strips in json.loads((root / "history.json").read_text()):
     if isinstance(strips, int):
         strips = [x[1] for x in sorted(runways[key].values(), reverse=True)[:strips]]
     out.append(
-        [year, key, uk[key] / 366 if year == 1980 and key in uk else daily, strips]
+        [
+            year,
+            key,
+            annual[key] / 365 if year == 1991 and key in annual else daily,
+            strips,
+        ]
     )
-known = {key for year, key, _, _ in out if year == 1980}
+known = {key for year, key, _, _ in out if year == 1991}
+assert departures.keys() <= known
+report["us1991_reported_departures"] = len(departures)
 openings = json.loads((root / "openings.json").read_text())
-for key in sorted(((set(openings) | set(uk)) & set(runways)) - known):
+# Wikidata's 1989 inception for Denver International predates its 1995 opening.
+for key in sorted(((set(openings) | set(uk)) & set(runways)) - known - {"KDEN"}):
     strip = max(runways[key].values())[1]
     daily = (
-        uk[key] / 366
+        uk[key] / 365
         if key in uk
         else (90 if sites[key]["type"] == "large_airport" else 10)
     )
-    out.append([1980, key, daily, [strip]])
-# One landing and one departure at each intermediate stop. The two
-# directions can have different frequencies and even different stops.
-mail = json.loads((root / "us-mail1926.json").read_text())
-weekly = Counter()
-stout, ryan = Counter(), Counter()
-for route, (forward, reverse, stops) in mail["services"].items():
-    a, b = mail["monoplane_shares"].get(route, (0, 0))
-    assert 0 <= a and 0 <= b and a + b <= 1
-    for origin, destination in zip(stops, stops[1:]):
-        for stop in (origin, destination):
-            weekly[stop] += forward + reverse
-            stout[stop] += (forward + reverse) * a
-            ryan[stop] += (forward + reverse) * b
-# The Bay Area terminal moved during the year. Keep the same total traffic.
-new, old, days = mail["terminal_transfer"]
-transfer = weekly[new] * days / 365
-weekly[old] += transfer
-weekly[new] -= transfer
+    out.append([1991, key, daily, [strip]])
+# Keep earlier location evidence separate from the December 1929 field list.
+us = json.loads((root / "us1929.json").read_text())
+weekly = us["movements_per_week"]
+landings = us["annual_landings"]
+points = json.loads((root / "us-mail1926.json").read_text())["fields"]
+points.update(us["fields"])
 early = json.loads((root / "early.json").read_text())
-for key, point in mail["fields"].items():
-    assert key not in early
-    early[key] = [*point, "US", "us-mail1926"]
-existing = {row[1] for row in out if row[0] == 1926}
-assert set(weekly) - existing == {key for key, row in early.items() if row[3] == "US"}
-report["us1926_mail_fields"] = len(weekly)
+for key in sorted(weekly.keys() - {"CANDLER"}):
+    if key not in early:
+        early[key] = [*points[key], "US", "us1929"]
+assert set(weekly) == {k for k, row in early.items() if row[3] == "US"} | {"CANDLER"}
+assert landings.keys() <= weekly.keys()
+assert (us["trimotor_shares"].keys() | us["ryan_shares"].keys()) <= weekly.keys()
+report["us1929_reported_landings"] = len(landings)
+report["us1929_estimated"] = len(weekly) - len(landings)
 # Undated grass landing directions are estimates centred on the recorded field.
 for key, (lat, lon, height, country, ref) in early.items():
     dx = 0.004 / math.cos(math.radians(lat))
     out.append(
         [
-            1926,
+            1929,
             key,
             2,
             [[lat, round(lon - dx, 6), lat, round(lon + dx, 6), 140, height, 1]],
@@ -154,19 +171,22 @@ for key, (lat, lon, height, country, ref) in early.items():
     )
 for row in out:
     year, key = row[:2]
-    if year == 1926 and key in weekly:
-        row[2] = round(weekly[key] / 7, 4)
-        row.append([round(counts[key] / weekly[key], 5) for counts in (stout, ryan)])
-report["uk1980_measured"] = len(set(uk) & (known | set(runways)))
+    if year == 1929 and key in weekly:
+        row[2] = 2 * landings[key] / 365 if key in landings else weekly[key] / 7
+        mix = [us[name].get(key, 0) for name in ("trimotor_shares", "ryan_shares")]
+        assert min(mix) >= 0 and sum(mix) <= 1
+        row.append(mix)
+report["uk1991_measured"] = len(set(uk) & (known | set(runways)))
 report["europe2025_measured"] = len((set(europe) - set(hubs)) & set(runways))
 report["unmatched_uk"] = sorted(set(uk) - set(runways) - known)
-for year in (1926, 1980, 2026):
+for year in (1929, 1991, 2026):
     group = [x for x in out if x[0] == year]
+    assert all(x[2] >= 0 for x in group)
     assert len(group) == len({x[1] for x in group})
     countries = {sites[x[1]]["iso_country"] for x in group if x[1] in sites}
-    if year == 1980:
+    if year == 1991:
         countries.update(["HK", "DE", "GB"])
-    if year == 1926:
+    if year == 1929:
         countries.update(["GB", "HK", "FR", "DE", "BE", "AU", "US", "MX", "MA"])
         countries.update(x[3] for x in early.values())
     continents = {key: site["continent"] for key, site in sites.items()}
@@ -175,6 +195,8 @@ for year in (1926, 1980, 2026):
             "KAI": "AS",
             "EGBE": "EU",
             "TEGEL": "EU",
+            "STAPLETON": "NA",
+            "RIEM": "EU",
             "CROYDON": "EU",
             "ANFA": "AF",
             "CAP-JUBY": "AF",

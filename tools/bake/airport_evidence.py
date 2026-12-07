@@ -17,7 +17,7 @@ evidence = {}
 
 
 def record(key, lat, lon, date, source):
-    if key not in sites or not date[:4].isdigit() or not 1900 <= int(date[:4]) <= 1980:
+    if key not in sites or not date[:4].isdigit() or not 1900 <= int(date[:4]) <= 1991:
         return
     site = sites[key]
     km = 111.195 * math.hypot(
@@ -30,7 +30,7 @@ def record(key, lat, lon, date, source):
 
 for prop in ("P571", "P1619"):
     for row in json.loads((raw / (prop + ".json")).read_text())["results"]["bindings"]:
-        if "end" in row and row["end"]["value"][:4] <= "1980":
+        if "end" in row and row["end"]["value"][:4] <= "1991":
             continue
         lon, lat = map(float, row["loc"]["value"].split("(")[1].rstrip(")").split())
         record(

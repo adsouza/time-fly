@@ -694,7 +694,7 @@ fn low_flight_bench_reports_all_regions() {
     );
     for line in [
         "\nregions: all 13 (low-flight)\n",
-        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS, Village near Mohenjo-daro PASS, Mohenjo-daro town PASS, Ganges town near Patna PASS, New Orleans harbour, 1926 PASS (flight PASS, reported only), Strait of Dover PASS (flight PASS, reported only), Fuji crater PASS, Crater Lake PASS\n",
+        "\nregions (R14 frame rate): Boreal Finland PASS, Amazon PASS, Sonoran PASS, Alps scree PASS, Carboniferous swamp PASS, Ice-age Europe PASS, Village near Mohenjo-daro PASS, Mohenjo-daro town PASS, Ganges town near Patna PASS, New Orleans harbour, 1929 PASS (flight PASS, reported only), Strait of Dover PASS (flight PASS, reported only), Fuji crater PASS, Crater Lake PASS\n",
         "\nwarm generation (2 re-entries of Boreal Finland",
         "\nmemory cycles",
         "\ncontinental pass (0 ka): ",

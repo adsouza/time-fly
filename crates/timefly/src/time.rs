@@ -179,7 +179,7 @@ mod tests {
         use bevy::log::Level;
         let change = |cause| TimeChanged {
             from: YearsBp(0.0),
-            to: YearsBp(100.0),
+            to: YearsBp(97.0),
             cause,
         };
         // A key press is one step: info.
@@ -218,12 +218,12 @@ mod tests {
 
     #[test]
     fn key_step_uses_the_stop_catalog() {
-        assert_eq!(key_step(YearsBp(0.0), true, false), Some(YearsBp(46.0)));
-        assert_eq!(key_step(YearsBp(150.0), false, true), Some(YearsBp(100.0)));
+        assert_eq!(key_step(YearsBp(0.0), true, false), Some(YearsBp(35.0)));
+        assert_eq!(key_step(YearsBp(150.0), false, true), Some(YearsBp(97.0)));
         assert_eq!(key_step(YearsBp(0.0), false, true), None);
         assert_eq!(key_step(YearsBp(540.0e6), true, false), None);
-        assert_eq!(key_step(YearsBp(100.0), true, true), None);
-        assert_eq!(key_step(YearsBp(100.0), false, false), None);
+        assert_eq!(key_step(YearsBp(97.0), true, true), None);
+        assert_eq!(key_step(YearsBp(97.0), false, false), None);
         // 1 ka steps to 940 CE, then 850 CE.
         assert_eq!(key_step(YearsBp(1e3), true, false), Some(YearsBp(1086.0)));
         assert_eq!(
@@ -269,9 +269,9 @@ mod tests {
             .get_cursor_current();
         app.world_mut()
             .run_system_cached(|mut time: GlobeTimeWriter| {
-                time.set(YearsBp(100.0), TimeChangeCause::Launch);
-                assert_eq!(time.years(), YearsBp(100.0));
-                time.set(YearsBp(100.0), TimeChangeCause::Restore);
+                time.set(YearsBp(97.0), TimeChangeCause::Launch);
+                assert_eq!(time.years(), YearsBp(97.0));
+                time.set(YearsBp(97.0), TimeChangeCause::Restore);
                 time.set(YearsBp(500.0), TimeChangeCause::Capture);
             })
             .unwrap();
@@ -284,11 +284,11 @@ mod tests {
             [
                 TimeChanged {
                     from: YearsBp(0.0),
-                    to: YearsBp(100.0),
+                    to: YearsBp(97.0),
                     cause: TimeChangeCause::Launch
                 },
                 TimeChanged {
-                    from: YearsBp(100.0),
+                    from: YearsBp(97.0),
                     to: YearsBp(500.0),
                     cause: TimeChangeCause::Capture
                 },
@@ -302,22 +302,22 @@ mod tests {
         assert_eq!(years(&app), 0.0);
 
         let events = tap(&mut app, OLDER_KEY);
-        assert_eq!(years(&app), 46.0);
+        assert_eq!(years(&app), 35.0);
         assert_eq!(
             events,
             vec![TimeChanged {
                 from: YearsBp(0.0),
-                to: YearsBp(46.0),
+                to: YearsBp(35.0),
                 cause: TimeChangeCause::Key,
             }]
         );
 
         tap(&mut app, OLDER_KEY);
-        assert_eq!(years(&app), 100.0);
+        assert_eq!(years(&app), 97.0);
 
         let events = tap(&mut app, YOUNGER_KEY);
-        assert_eq!(years(&app), 46.0);
-        assert_eq!(events[0].from, YearsBp(100.0));
+        assert_eq!(years(&app), 35.0);
+        assert_eq!(events[0].from, YearsBp(97.0));
 
         tap(&mut app, YOUNGER_KEY);
         assert_eq!(years(&app), 0.0);
@@ -333,7 +333,7 @@ mod tests {
         tap(&mut app, OLDER_KEY);
         assert_eq!(
             app.world().resource::<DiagnosticsContext>().game_age_years,
-            Some(46.0)
+            Some(35.0)
         );
     }
 }

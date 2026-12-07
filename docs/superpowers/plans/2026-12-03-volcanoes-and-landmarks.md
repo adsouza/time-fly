@@ -28,7 +28,7 @@ as Fuji is a broad bump: its summit is shaved by hundreds of metres, its crater 
 the region's detail noise gives it mountain ridges instead of a cone's radial gullies. Calderas
 and crater lakes smaller than a few kilometres vanish. And the terrain is the same in every
 recent era, so a volcano born in 1943 stands in 1026, and Mount St. Helens keeps its 1980
-crater in 1926.
+crater in 1929.
 
 ### 1.2 What the milestone adds
 
@@ -112,9 +112,12 @@ the shape are in the third column.
 
 ### 1.4 Rulings
 
-- **Use the existing stops.** Parícutin and Surtsey are absent in 1926 and present by 1980.
-  For Mount St. Helens, use the post-eruption crater for the 1980 stop (proposed same-year
-  convention). Pinatubo’s 1991 and Hunga Tonga’s 2022 changes first appear at Present.
+- **Use the existing stops.** Parícutin and Surtsey are absent in 1929 and present by 1991.
+  Use the post-1980 breach at Mount St. Helens in 1991. Show Pinatubo's new caldera
+  and shallow lake in late 1991. The [USGS survey](https://pubs.usgs.gov/pinatubo/campita/)
+  dates the first lake to September. Hunga Tonga’s 2022 change first appears at Present.
+  Use late 1929 for Anak Krakatau. The [temporary island](https://doi.org/10.1007/s00445-026-01974-w)
+  washed away in July and the permanent island emerged in August 1930.
 - **Builder's call:** plumes and glow are drawn only near the volcano at region scale, not on
   the globe.
 
@@ -126,8 +129,10 @@ the shape are in the third column.
   a crater or caldera and down to its floor or lake, with no invisible lid. A low-flight bench
   path drops into Fuji's summit crater and skims Crater Lake. The ground stays a height field,
   so there is no way inside the mountain; that needs the voxel tier with carving.
-- Era states switch at the right stops: Parícutin absent in 1926 and present today; St. Helens
-  whole in 1926 and open in 1980; Crater Lake absent before 5700 BCE.
+- Era states switch at the right stops: Parícutin absent in 1929 and present today; St. Helens
+  whole in 1929 and open in 1991. Check that Anak Krakatau is submerged in late 1929
+  and above water in 1991. Pinatubo has no summit lake in 1929 and a shallow one in
+  1991. Crater Lake is absent before 5700 BCE.
 - Overlapping regions agree on a stamped volcano bit for bit.
 - The region, low-flight and journey benches hold their gates. Fuji, Etna and Kīlauea join
   the capture set for the owner's playtest.
@@ -151,7 +156,7 @@ detail down a street and through a doorway before expanding to more sites. The f
 still open. A monument inside a street site shares the regional landmark’s ID and dated stage.
 Check that the transition never shows two copies or changes the monument’s position.
 
-Use Hong Kong as a shared test for dated reclamation. At 1980, Kai Tak’s runway should meet
+Use Hong Kong as a shared test for dated reclamation. In 1991, Kai Tak’s runway should meet
 the harbour correctly. At Present, the active airport is at Chek Lap Kok. M6 must preserve
 the airport milestone’s shoreline and approach clearances when placing nearby structures.
 
@@ -189,7 +194,7 @@ the airport milestone’s shoreline and approach clearances when placing nearby 
 | Great Sphinx of Giza | About 2500 BCE, under Khafre. Buried to the shoulders in sand at many stops; dug out in 1817 and fully in 1925–1936 *(to cite)* |
 | Great Wall of China | Early walls from the 7th century BCE; Qin walls 221–206 BCE; Han extensions; the Ming wall 1368–1644, in brick from the 16th century. Rammed earth before the Ming, masonry with watchtowers after |
 | Stonehenge | Ditch and bank about 3000 BCE; sarsen circle about 2500 BCE; bluestone rearrangements to about 1600 BCE; ruined later; some stones re-erected 1901–1964 |
-| Easter Island moai | Carved about 1250–1500 CE *(to cite)*; standing on their ahu at the 1526 stop; all toppled by about 1868, so fallen in 1926; partly re-erected from 1960 (Ahu Tongariki 1992–1996) |
+| Easter Island moai | Carved about 1250–1500 CE *(to cite)*; standing on their ahu at the 1526 stop; all toppled by about 1868, so fallen in 1929; partly re-erected from 1960 (Ahu Tongariki 1992–1996) |
 | Mount Rushmore | Carved 1927–1941 |
 | Leshan Giant Buddha | Carved 713–803 CE, 71 m |
 | Buddhas of Bamiyan | About 570 and 618 CE *(to cite)*; destroyed in March 2001, so only the empty niches show today |
@@ -244,14 +249,17 @@ It is not on the list, because the owner ruled out new stops (2.4).
 
 ### 2.4 Rulings
 
-- **Use the existing catalog** (updated 2026-12-06). The recent sequence is 1526, 1760,
-  1926, 1980 and Present. New stops require explicit owner approval. Retain dates for stages
+- **Use the existing catalog** (updated 2026-12-06). The recent sequence is 1526, 1776,
+  1929, 1991 and Present. New stops require explicit owner approval. Retain dates for stages
   that fall between stops. Show a structure under construction only where the record supports
   that stage. Document the selected state for changes during a stop year.
+  Use calendar years for construction and destruction dates. The slider pairs “A few
+  decades ago” with 1991 CE and “About a century ago” with 1929 CE. For captures
+  and tests the ages before 2026 are 500, 250, 97, 35 and 0 respectively.
 - **Every large reservoir** *(owner, 2026-12-03)*: all GRanD reservoirs above a size threshold
   of about 100 km² *(call)* appear from their filling dates, not only those behind the listed
   dams. Check the filling date independently of the wall’s completion. Lake Volta and Kariba
-  should hold water by 1980. Three Gorges first impounds water in the game at Present.
+  should hold water by 1991. Three Gorges first impounds water in the game at Present.
   Model the listed dam walls individually and generate simple walls for the others.
 - **Sculpted figures from scans** *(owner, 2026-12-03)*: the Sphinx, the Buddhas, the moai and
   the Rushmore faces use openly licensed scans (CC0 or CC BY), simplified with offline LODs and
@@ -269,9 +277,9 @@ surrounding terrain, water, captions and collisions together.
 | Stop | What to look for |
 | --- | --- |
 | 1526 | The Parthenon before the 1687 explosion. No Taj Mahal yet. |
-| 1760 | The Parthenon after the explosion and the completed Taj Mahal. Abu Simbel stands at its original elevation. Check the Sphinx’s sand cover against period evidence. |
-| 1926 | The Eiffel Tower and Statue of Liberty stand. Hoover Dam, Mount Rushmore’s carved faces and the Golden Gate Bridge are absent. |
-| 1980 | Hoover Dam and Lake Mead, Rushmore, the Golden Gate Bridge and Sydney Opera House are visible. Show Abu Simbel at its relocated site above Lake Nasser. Check each completed Dutch polder and only the Delta Works stages built by then. The Bamiyan Buddhas still stand. |
+| 1776 | The Parthenon after the explosion and the completed Taj Mahal. Abu Simbel stands at its original elevation. Check the Sphinx’s sand cover against period evidence. |
+| 1929 | The Eiffel Tower and Statue of Liberty stand. Hoover Dam and the Golden Gate Bridge are absent. Use [Rushmore’s construction chronology](https://www.nps.gov/moru/learn/historyculture/timeline.htm) to show work on Washington before the first dedication in 1930. No completed faces. Check the Sphinx excavation against its 1929 stage. |
+| 1991 | Hoover Dam and Lake Mead, Rushmore, the Golden Gate Bridge and Sydney Opera House are visible. Show Abu Simbel at its relocated site above Lake Nasser. Check each completed Dutch polder and only the Delta Works stages built by then. The Bamiyan Buddhas still stand. Ahu Tongariki awaits its 1992–1996 restoration. Three Gorges has no dam or reservoir yet. |
 | Present | Show the empty Bamiyan niches, restored Ahu Tongariki, Three Gorges reservoir, Palm Jumeirah and Burj Khalifa. |
 
 ### 2.5 Canals for the period
@@ -334,10 +342,12 @@ than a landmark entry each.
 
 - **1526:** the Grand Canal, Milan's navigli, and irrigation across Mesopotamia, Egypt and the
   Punjab.
-- **1760:** the Canal du Midi is open. The Bridgewater Canal has yet to open in 1761.
-- **1926:** the British industrial network, Erie, Rideau, Göta, Suez, Corinth, Kiel and Panama
+- **1776:** the Canal du Midi is open. Show the [Bridgewater Canal](https://bridgewatercanal.co.uk/about-us/)
+  through to Runcorn, including the extension completed in spring 1776. Check that the
+  later British canal network has yet to appear.
+- **1929:** the British industrial network, Erie, Rideau, Göta, Suez, Corinth, Kiel and Panama
   are open. Check Gatun Lake alongside the Panama Canal.
-- **1980:** White Sea–Baltic, Volga–Don and the St Lawrence Seaway are open. Check that the
+- **1991:** White Sea–Baltic, Volga–Don and the St Lawrence Seaway are open. Check that the
   full Rhine–Main–Danube link is still incomplete.
 - **Present:** the Rhine–Main–Danube link is complete.
 

@@ -122,12 +122,14 @@
     "radius_m": 8500,
     "base_m": 510,
     "states": [
-      {"through_years_ago": 35, "form": "caldera", "rim_m": 1486, "radius_m": 1250, "depth_m": 800, "lake_m": 830},
+      {"through_years_ago": 34, "form": "caldera", "rim_m": 1486, "radius_m": 1250, "depth_m": 800, "lake_m": 830},
+      {"through_years_ago": 35, "form": "caldera", "rim_m": 1486, "radius_m": 1250, "depth_m": 671, "lake_m": 830},
       {"through_years_ago": 26000, "form": "cone", "rim_m": 1745, "radius_m": 180, "depth_m": 60}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=273083",
-      "https://pubs.usgs.gov/pinatubo/jones/"
+      "https://pubs.usgs.gov/pinatubo/jones/",
+      "https://pubs.usgs.gov/pinatubo/campita/"
     ],
     "events": [
       {"years_ago": 35, "text": "the 1991 eruption formed a new summit caldera"}
@@ -159,7 +161,7 @@
     "base_m": -120,
     "states": [
       {"through_years_ago": 8, "form": "cinder", "rim_m": 285, "radius_m": 230, "depth_m": 100, "extent_m": 1400},
-      {"through_years_ago": 99, "form": "cinder", "rim_m": 338, "radius_m": 130, "depth_m": 70, "extent_m": 1450},
+      {"through_years_ago": 96, "form": "cinder", "rim_m": 338, "radius_m": 130, "depth_m": 70, "extent_m": 1450},
       {"through_years_ago": 143, "form": "plain", "rim_m": -90, "radius_m": 0, "depth_m": 0},
       {"through_years_ago": 1500, "form": "cone", "rim_m": 790, "radius_m": 320, "depth_m": 110}
     ],
@@ -170,7 +172,8 @@
       {"years_ago": 8, "text": "a flank collapse triggered a tsunami in 2018"}
     ],
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=262000"
+      "https://volcano.si.edu/volcano.cfm?vn=262000",
+      "https://doi.org/10.1007/s00445-026-01974-w"
     ]
   },
   {

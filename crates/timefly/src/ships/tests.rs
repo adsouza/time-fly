@@ -503,6 +503,9 @@ fn vessels_sail_in_their_eras() {
         assert!(matches!(kit.masts[0].rig, kits::Rig::Sloop { .. }));
         assert_eq!(meshes::kit_geometry(&kit, &v.hull).sails.len(), 1);
     }
+    let cadiz = by_id("med-west-1776");
+    assert!(sails(cadiz, YearsBp(250.)));
+    assert!(!sails(cadiz, YearsBp(266.)));
     // A sea lane's.
     assert!(sails(by_id("aegean-galley"), bce_age(1340.0)));
     assert!(!sails(by_id("aegean-galley"), bce_age(2975.0)));
@@ -528,7 +531,7 @@ fn passenger_generations_have_distinct_profiles_and_working_funnels() {
     let archive = archived_liners();
     for (id, age, stacks, working) in [
         ("ocean-mail", 136., 2, 2),
-        ("ocean-express", 100., 4, 3),
+        ("ocean-express", 97., 4, 3),
         ("ocean-normandie", 91., 3, 2),
         ("ocean-cunard", 0., 1, 0),
         ("ocean-alaska", 0., 1, 0),

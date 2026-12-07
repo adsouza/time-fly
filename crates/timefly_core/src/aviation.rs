@@ -32,7 +32,7 @@ pub struct Strip {
 }
 pub fn strips(spec: &RegionSpec) -> Vec<Strip> {
     let year = 2026 - spec.snapshot.0.round() as i32;
-    if !matches!(year, 1926 | 1980 | 2026) {
+    if !matches!(year, 1929 | 1991 | 2026) {
         return Vec::new();
     }
     let basis = spec.frame().basis();
@@ -140,7 +140,7 @@ pub fn grade(grid: &mut RegionGrid) {
                 // The region DEM cannot resolve the water on both sides of
                 // its narrow embankment. Keep a graded strip plus a shoulder
                 // of one texel, then restore the harbour along its outer end.
-                if r.key == "KAI" && r.year == 1980 {
+                if r.key == "KAI" && r.year == 1991 {
                     let local = DVec2::new(x, z) - r.a;
                     let along = local.dot(r.dir);
                     let across = local.dot(r.dir.perp());
@@ -174,7 +174,7 @@ pub fn grade(grid: &mut RegionGrid) {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Model {
     Biplane,
-    Stout2At,
+    FordTrimotor,
     RyanM1,
     W10,
     Concorde,
@@ -191,7 +191,7 @@ impl Model {
             Self::W10 => (15.2, 22.9),
             Self::Concorde => (61.66, 25.6),
             Self::RyanM1 => (7.32, 10.97),
-            Self::Stout2At => (13.92, 17.78),
+            Self::FordTrimotor => (15.2, 23.7),
             Self::Biplane => (10., 14.),
             Self::Float => (11., 16.),
             Self::Prop => (15., 21.),
@@ -228,11 +228,11 @@ impl Strip {
     }
     // A deterministic sample per turnaround keeps arrivals and departures paired.
     pub fn mail_model(&self, cycle: i64) -> Model {
-        let [stout, ryan] = self.mail_mix;
+        let [trimotor, ryan] = self.mail_mix;
         let sample = (cycle.rem_euclid(1000) * 617 % 1000) as f64 / 1000.;
-        if sample < stout {
-            Model::Stout2At
-        } else if sample < stout + ryan {
+        if sample < trimotor {
+            Model::FordTrimotor
+        } else if sample < trimotor + ryan {
             Model::RyanM1
         } else {
             Model::Biplane
@@ -246,11 +246,11 @@ impl Strip {
             && (cycle.wrapping_mul(37) + (self.phase * 100.) as i64).rem_euclid(10) < 3;
         let model = match self.year {
             _ if self.surface == 2 => Model::Float,
-            1926 if matches!(self.key, "CROYDON" | "BOURGET") && cycle.rem_euclid(3) == 0 => {
+            1929 if matches!(self.key, "CROYDON" | "BOURGET") && cycle.rem_euclid(3) == 0 => {
                 Model::W10
             }
-            1926 => self.mail_model(cycle),
-            1980 if self.primary
+            1929 => self.mail_model(cycle),
+            1991 if self.primary
                 && matches!(self.key, "EGLL" | "LFPG" | "KJFK")
                 && self.length >= 3000.
                 && cycle.rem_euclid(80) == 0 =>
@@ -258,14 +258,14 @@ impl Strip {
                 Model::Concorde
             }
             _ if self.length < 1750. || self.surface == 1 || self.daily <= 8. => Model::Prop,
-            1980 if wide => Model::Jumbo,
-            1980 => Model::Classic,
+            1991 if wide => Model::Jumbo,
+            1991 => Model::Classic,
             _ if wide => Model::Wide,
             _ => Model::Jet,
         };
         let speed = match model {
-            Model::Float | Model::Biplane | Model::Stout2At | Model::RyanM1 => 27.,
-            Model::W10 => 32.,
+            Model::Float | Model::Biplane | Model::RyanM1 => 27.,
+            Model::W10 | Model::FordTrimotor => 32.,
             Model::Concorde => 87.,
             Model::Prop => 43.,
             _ => 72.,
@@ -296,7 +296,7 @@ impl Strip {
             } else {
                 0.12
             };
-            if self.key == "KAI" && self.year == 1980 && arrival {
+            if self.key == "KAI" && self.year == 1991 && arrival {
                 let bend = ((d - 1100.) / 1800.).clamp(0., 1.);
                 z = 0.8 * bend * ((d - 1100.).max(0.) - 900. * bend);
                 turn = -(0.8 * bend).atan();
@@ -312,7 +312,7 @@ impl Strip {
             // The plane turns onto the apron and holds until its departure.
             let s = q * q * (3. - 2. * q);
             let angle = s * std::f64::consts::PI;
-            let radius = if self.year == 1926 { 22. } else { 43. };
+            let radius = if self.year == 1929 { 22. } else { 43. };
             x = self.length / 2. + radius * angle.sin();
             z = radius * (1. - angle.cos());
             turn = angle;
@@ -350,56 +350,53 @@ mod tests {
     }
     #[test]
     fn eras() {
-        assert!(local(1760, 51., 0.).is_empty());
+        assert!(local(1776, 51., 0.).is_empty());
         for (year, yes, no) in [
-            (1926, "CROYDON", "EGLL"),
-            (1980, "EGLL", "CROYDON"),
+            (1929, "CROYDON", "EGLL"),
+            (1991, "EGLL", "CROYDON"),
             (2026, "EGLL", "CROYDON"),
         ] {
             let s = local(year, 51.47, -0.46);
             assert!(s.iter().any(|r| r.key == yes));
             assert!(s.iter().all(|r| r.key != no));
         }
-        for (year, key) in [(1926, "KAI"), (1980, "KAI"), (2026, "VHHH")] {
+        for (year, key) in [(1929, "KAI"), (1991, "KAI"), (2026, "VHHH")] {
             assert!(local(year, 22.3, 114.).iter().any(|r| r.key == key));
         }
     }
     #[test]
     fn us_airmail_network() {
         let field = |lat, lon, key| {
-            local(1926, lat, lon)
+            local(1929, lat, lon)
                 .into_iter()
                 .find(|r| r.key == key)
                 .unwrap()
         };
-        let chicago = field(41.86, -87.84, "MAYWOOD");
-        let cleveland = field(41.41, -81.85, "CLEVELAND");
-        let ford = field(42.30, -83.22, "FORD-DEARBORN");
-        assert_eq!(chicago.daily, 13.);
-        assert!(chicago.daily > cleveland.daily && cleveland.daily > ford.daily);
-        for r in [&chicago, &cleveland, &ford] {
-            assert_eq!(r.pose(0, 0.).unwrap().model, Model::Stout2At);
-            assert_eq!(r.pose(1, 0.).unwrap().model, Model::Stout2At);
+        for (lat, lon, key, landings) in [
+            (41.786, -87.752, "CHICAGO-MUNICIPAL", 45340.),
+            (40.702, -74.167, "NEWARK", 28000.),
+            (37.73, -122.219, "OAKLAND", 85000.),
+        ] {
+            let r = field(lat, lon, key);
+            assert!((r.daily * 365. - 2. * landings).abs() < 0.01);
         }
+        let ford = field(42.30, -83.22, "FORD-DEARBORN");
+        for slot in [0, 1] {
+            assert_eq!(ford.pose(slot, 0.).unwrap().model, Model::FordTrimotor);
+        }
+        let chicago = field(41.786, -87.752, "CHICAGO-MUNICIPAL");
         assert_eq!(chicago.pose(2, 0.).unwrap().model, Model::Biplane);
         assert_eq!(field(41.64, -91.55, "IOWA-CITY").daily, 4.);
-        assert_eq!(field(41.48, -84.55, "BRYAN").daily, 2.);
-        let sf = field(37.80, -122.46, "CRISSY");
-        let concord = field(37.97, -122., "DIABLO");
-        // CAM 8 also used Crissy after the transcontinental move.
-        assert!((sf.daily + concord.daily - (2. + 24. / 7.)).abs() < 0.001);
-        assert_eq!(sf.pose(0, 0.).unwrap().model, Model::RyanM1);
-        assert_eq!(concord.pose(0, 0.).unwrap().model, Model::Biplane);
-        assert_eq!(
-            (0..1000)
-                .filter(|&i| chicago.mail_model(i) == Model::Stout2At)
-                .count(),
-            132
+        assert_eq!(field(37.80, -122.46, "CRISSY").mail_model(0), Model::RyanM1);
+        assert!(
+            local(1929, 41.86, -87.84)
+                .iter()
+                .all(|r| !matches!(r.key, "MAYWOOD" | "KORD"))
         );
         assert!(
-            local(1980, 41.86, -87.84)
+            local(1929, 40.7, -74.)
                 .iter()
-                .all(|r| r.key != "MAYWOOD")
+                .all(|r| !matches!(r.key, "KLGA" | "KJFK"))
         );
     }
     #[test]
@@ -425,8 +422,8 @@ mod tests {
     #[test]
     fn representative_fleets_follow_service_windows() {
         for (year, key, expected) in [
-            (1926, "CROYDON", Model::W10),
-            (1980, "EGLL", Model::Concorde),
+            (1929, "CROYDON", Model::W10),
+            (1991, "EGLL", Model::Concorde),
             (2026, "EGLL", Model::Jet),
         ] {
             let r = local(year, 51.47, -0.46)
@@ -435,13 +432,13 @@ mod tests {
                 .unwrap();
             let fleet: Vec<_> = (0..160).map(|k| r.pose(k, 0.).unwrap().model).collect();
             assert!(fleet.contains(&expected));
-            assert_eq!(fleet.contains(&Model::Concorde), year == 1980);
+            assert_eq!(fleet.contains(&Model::Concorde), year == 1991);
         }
     }
     #[test]
     fn ground_is_graded_only_in_the_active_era() {
         use crate::worldgen::grid::Field;
-        for (age, expected) in [(0., 25.), (266., 38.)] {
+        for (age, expected) in [(0., 25.), (250., 38.)] {
             let field = || Field::dry(65, 16384., vec![38.; 65 * 65], vec![[0; 4]; 65 * 65]);
             let mut g = RegionGrid {
                 spec: RegionSpec::new(
@@ -462,27 +459,49 @@ mod tests {
     fn historical_coverage() {
         let sites: std::collections::HashSet<_> = catalog()
             .iter()
-            .filter(|r| r.0 == 1980)
+            .filter(|r| r.0 == 1991)
             .map(|r| r.1.as_str())
             .collect();
-        assert!(sites.len() > 1300);
+        assert!(sites.len() >= 1500);
+        for (lat, lon, key, movements) in [
+            (41.97, -87.91, "KORD", 658000.),
+            (22.31, 114.2, "KAI", 109718.),
+        ] {
+            let daily: f64 = local(1991, lat, lon)
+                .iter()
+                .filter(|r| r.key == key)
+                .map(|r| r.daily)
+                .sum();
+            assert!((daily * 365. - movements).abs() < 1.);
+        }
         for key in [
-            "KAI", "TEGEL", "WSAP", "EGLL", "RJTT", "SBGL", "FAOR", "YSSY", "KJFK",
+            "KAI",
+            "TEGEL",
+            "WSSS",
+            "STAPLETON",
+            "RIEM",
+            "EGLC",
+            "EGLL",
+            "RJTT",
+            "SBGL",
+            "FAOR",
+            "YSSY",
+            "KJFK",
         ] {
             assert!(sites.contains(key), "{key}");
         }
-        for key in ["VHHH", "KDEN", "WSSS", "RJGG", "LTFM"] {
+        for key in ["VHHH", "KDEN", "WSAP", "EDDM", "RJGG", "LTFM"] {
             assert!(!sites.contains(key), "{key}");
         }
     }
     #[test]
-    fn kai_tak_harbour_flanks_the_1980_runway() {
+    fn kai_tak_harbour_flanks_the_1991_runway() {
         use crate::worldgen::grid::Field;
         let field = || Field::dry(129, 16384., vec![16.; 129 * 129], vec![[0; 4]; 129 * 129]);
         let mut g = RegionGrid {
             spec: RegionSpec::new(
                 geo_to_render(latlon_to_geo(22.31355, 114.2055)),
-                YearsBp(46.),
+                YearsBp(35.),
                 7,
             ),
             inner: field(),
@@ -506,7 +525,7 @@ mod tests {
     }
     #[test]
     fn counts_and_contact() {
-        for (year, days, count) in [(1980, 366., 276700.), (2026, 365., 477894.)] {
+        for (year, days, count) in [(1991, 365., 362032.), (2026, 365., 477894.)] {
             let s = local(year, 51.47, -0.46);
             let strips: Vec<_> = s.iter().filter(|r| r.key == "EGLL").collect();
             assert!((strips.iter().map(|r| r.daily).sum::<f64>() * days - count).abs() < 1.);

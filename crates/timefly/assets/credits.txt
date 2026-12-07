@@ -165,7 +165,8 @@ Airfields and aircraft movements
   FAA / BTS National Transportation Atlas Database, UK Civil Aviation
   Authority, Hong Kong Census and Statistics Department, Heathrow Airport,
   Eurostat (avia_tf_apal, 2025) and fchstats (2025 airport rankings).
-  US airmail schedules from the 1926 Boston postal tables and 1927 Aircraft Year Book.
+  US airport totals and schedules from the 1930 Aircraft Year Book (1929 operations)
+  and the US Census Bureau Statistical Abstract (1993 edition, Table 1060).
   Locations, layouts and movement rates include historical approximations.
   Sources and transformations: data/aviation/README.md
 

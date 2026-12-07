@@ -450,9 +450,9 @@ mod tests {
 
     #[test]
     fn volcano_birth_breach_and_collapse_follow_existing_stops() {
-        assert_eq!(sample(341060, 100., 200., 0.).height, 2385.);
+        assert_eq!(sample(341060, 97., 200., 0.).height, 2385.);
         assert!((sample(341060, 0., 200., 0.).height - 2809.).abs() < 0.01);
-        assert_eq!(sample(321050, 100., 0., 0.).height, 2950.);
+        assert_eq!(sample(321050, 97., 0., 0.).height, 2950.);
         let north = sample(321050, 0., 0., -970.);
         let south = sample(321050, 0., 0., 970.);
         assert!(north.height < 1900. && (south.height - 2549.).abs() < 0.01);
@@ -564,7 +564,8 @@ mod tests {
             (372010, 0., true),
             (372010, 100., false),
             (262000, 0., true),
-            (262000, 100., false),
+            (262000, 97., false),
+            (262000, 35., true),
             (262000, 500., true),
             (243040, 0., false),
             (243040, 8., true),
@@ -594,7 +595,9 @@ mod tests {
         assert!(taal.height > taal.lake.unwrap());
         let basin = sample(273070, 0., 3400., 0.);
         assert!(basin.height < basin.lake.unwrap());
-        assert_eq!(sample(273083, 100., 0., 0.).lake, None);
+        assert_eq!(sample(273083, 97., 0., 0.).lake, None);
+        let first_lake = sample(273083, 35., 0., 0.);
+        assert_eq!(first_lake.lake.unwrap() - first_lake.height, 15.);
         assert_eq!(sample(273083, 0., 0., 0.).lake, Some(830.));
         assert_eq!(sample(261090, 100000., 0., 0.).lake, None);
         assert_eq!(sample(261090, 50000., 0., 0.).lake, Some(905.));
