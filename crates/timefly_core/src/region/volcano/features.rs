@@ -97,7 +97,7 @@ impl Feature {
         assert_eq!(self.before_m.is_some(), self.after_m.is_some());
     }
 
-    fn contains(&self, lon: f64, lat: f64) -> bool {
+    pub(super) fn contains(&self, lon: f64, lat: f64) -> bool {
         let mut inside = false;
         for edge in OUTLINES[&self.outline]
             .geometry
@@ -194,4 +194,19 @@ pub(super) fn deposits(site: &Site, dir: RenderDir, age: YearsBp, stamp: &mut St
     if stamp.lake.is_some_and(|l| stamp.height >= l) {
         stamp.lake = None;
     }
+}
+
+/// Net deposit thickness at the survey date, before any target-age filtering.
+pub(super) fn survey_delta(site: &Site, dir: RenderDir, age: f64) -> f64 {
+    let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+    site.features
+        .iter()
+        .filter(|f| {
+            f.kind != Kind::Shore
+                && age <= f.from_years_ago
+                && age > f.until_years_ago.unwrap_or(-1.)
+                && f.contains(lon, lat)
+        })
+        .filter_map(|f| f.thickness_m)
+        .sum()
 }

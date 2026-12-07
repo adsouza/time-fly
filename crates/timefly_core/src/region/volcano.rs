@@ -91,6 +91,7 @@ struct Site {
     vent_chains: Vec<features::Chain>,
     #[cfg_attr(not(test), allow(dead_code))]
     reference_bed_m: Option<f64>,
+    survey_year: Option<u16>,
     coast: Option<Coast>,
     sources: Vec<String>,
 }
@@ -214,6 +215,7 @@ struct Vent {
     site: Site,
     frame: RegionFrame,
     chord_sq: f64,
+    survey: std::sync::OnceLock<relief::Survey>,
 }
 
 static VENTS: LazyLock<Vec<Vent>> = LazyLock::new(|| {
@@ -255,6 +257,7 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
                 site,
                 frame: RegionFrame { center },
                 chord_sq,
+                survey: Default::default(),
             }
         })
         .collect()
@@ -585,11 +588,7 @@ fn profile(
     let mut coast = v.site.coast.is_some();
     match v.site.coast {
         Some(Coast::Mapped) => {
-            if let Some(bed) = features::shore(&v.site, dir, age, h) {
-                h = bed;
-            } else {
-                return None;
-            }
+            h = features::shore(&v.site, dir, age, h)?;
         }
         Some(Coast::Pair) => {
             // The two remnants flank a vent joined by the 2015 cone.
@@ -692,7 +691,17 @@ fn profile(
         }
     }
     if s.form == Form::Terrain {
-        stamp.height = original;
+        let survey_age =
+            2026. - f64::from(v.site.survey_year.expect("terrain deposit source epoch"));
+        let grid = v.survey.get_or_init(|| {
+            relief::Survey::new(v.site.lat, v.site.radius_m, |u, w| {
+                features::survey_delta(&v.site, v.frame.local_to_dir(u, w), survey_age)
+            })
+        });
+        // Leave the correction active even at stops before the eruption.
+        // The ordinary feature pass below adds the requested signed layers once.
+        stamp.height =
+            relief::reconstruct(original, grid.at(x, z), 0., 1. - ramp(0.95, 1., r / base)).max(1.);
         stamp.owns_water = false;
     }
     features::deposits(&v.site, dir, age, &mut stamp);
@@ -1586,4 +1595,24 @@ fn volcano_colours_follow_the_dated_lakes() {
     assert_ne!(palette(0.)[1], palette(0.)[3]);
     assert_ne!(palette(0.)[3], palette(0.)[5]);
     assert_eq!(palette(97.), [[0.; 4]; 8]);
+}
+
+#[test]
+fn volcano_laki_subtracts_the_survey_once_at_both_stops() {
+    let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
+    let at = |age| {
+        profile(
+            v,
+            v.frame.local_to_dir(-11100., 21300.),
+            YearsBp(age),
+            |_| 0.,
+            612.,
+        )
+        .unwrap()
+    };
+    let before = at(250.);
+    let after = at(97.);
+    assert!((before.height - 600.).abs() < 0.5, "{}", before.height);
+    assert!((after.height - before.height - 12.).abs() < 0.001);
+    assert!(before.deposit.is_none());
 }

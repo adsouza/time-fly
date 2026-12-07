@@ -21,8 +21,9 @@ the temporary 1927 Krakatau island had washed away by late 1929, and Hunga’s
 
 The Heimaey bake without stamps put the 1991 Eldfell rim at 41 m west and
 33 m east, with the centre at 37 m. The published cone rises to about 200 m.
-Use the mapped local bed fallback from D3 at Eldfell and Rangitoto. The Gaussian
-tests check the signed correction on synthetic surveys only. Neither site's
+Use the mapped local bed fallback from D3 at Eldfell and Rangitoto. Laki uses the signed Gaussian correction on the local DEM, with the
+2022 dataset edition as a proxy for survey time. Its regression test checks
+that the correction is applied once before adding the dated vents. Neither site's
 earlier bed has an independently surveyed vertical error bound yet.
 
 - Eldfell uses a schematic 32 m pre-eruption terrace, a 105 m crater radius,
