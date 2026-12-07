@@ -60,7 +60,14 @@ run_all() {
     log="$work/$(echo "$id" | tr ':/' '__').log"
     start=$(date +%s)
     status=0
-    (cd "$dir" && CARGO_MANIFEST_DIR="$dir" "$exe") >"$log" 2>&1 </dev/null || status=$?
+    # Bash's time includes all worker threads. Compare CPU with elapsed time even on
+    # passing runs, where libtest suppresses the individual tests' captured output.
+    (
+      cd "$dir" || exit 1
+      export CARGO_MANIFEST_DIR="$dir"
+      TIMEFORMAT="[$id] wall=%3Rs user=%3Us sys=%3Ss cpu=%P%%"
+      time "$exe"
+    ) >"$log" 2>&1 </dev/null || status=$?
     end=$(date +%s)
     # One lock-guarded block, so the two lanes' outputs don't interleave.
     {
