@@ -3,8 +3,8 @@ use super::*;
 use Vec3 as V;
 use modern::Animal::{self, *};
 use timefly_core::{
-    deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
+    ranges::any,
     terrain::{blended_water, swash::swash_crest_m},
 };
 const DARK: [u8; 3] = [33, 29, 24];
@@ -482,38 +482,21 @@ pub(super) fn dodo() -> Model {
 // Include the late Pleistocene stops, stopping before the million-year jump.
 pub(super) const DODO_MAX_AGE: f64 = 100_000.;
 fn mauritius(age: f64, lat: f64, lon: f64) -> bool {
-    age > f64::from(PRESENT_YEAR_CE - 1700)
-        && age <= DODO_MAX_AGE
-        && (-20.54..=-19.97).contains(&lat)
-        && (57.29..=57.81).contains(&lon)
+    age <= DODO_MAX_AGE && any(&ranges::RANGES.dodo, age, lat, lon)
 }
 
-// Island envelopes in the present-day frame. Ground and coast tests below
-// clip them to the actual shoreline of each snapshot.
+// Island boxes in the present-day frame. Ground and coast tests below clip
+// them to the actual shoreline of each snapshot.
 fn islands(lat: f64, lon: f64, h: f32, sea: bool, seed: u32) -> Option<Animal> {
-    let within = |a: f64, b: f64, c: f64, d: f64| (a..=b).contains(&lat) && (c..=d).contains(&lon);
-    if !within(-1.45, 1.72, -92.07, -89.2) || h <= 0. {
+    let t = &*ranges::RANGES;
+    if !any(&t.galapagos, 0., lat, lon) || h <= 0. {
         return None;
     }
     if sea && h < 14. {
         return Some(MarineIguana);
     }
-    let isabela = within(-1.09, 0.19, -91.69, -90.73)
-        && !within(-0.51, -0.23, -91.73, -91.39)
-        && !within(-0.45, -0.12, -90.95, -90.73);
-    let santa_cruz = within(-0.81, -0.47, -90.56, -90.15);
-    let santiago = within(-0.44, -0.12, -90.95, -90.53);
-    let tortoise = isabela
-        || santa_cruz
-        || santiago
-        || within(-1., -0.65, -89.67, -89.2)
-        || within(-1.42, -1.32, -89.77, -89.6)
-        || within(-0.65, -0.58, -90.7, -90.63);
-    let iguana = isabela
-        || santa_cruz
-        || santiago
-        || within(-0.51, -0.23, -91.73, -91.39)
-        || within(-0.86, -0.78, -90.12, -90.);
+    let tortoise = any(&t.galapagos_tortoise, 0., lat, lon);
+    let iguana = any(&t.galapagos_land_iguana, 0., lat, lon);
     if iguana && h < 350. && (!tortoise || seed & 16 != 0) {
         Some(LandIguana)
     } else if tortoise && (3.0..=850.).contains(&h) {
@@ -524,14 +507,7 @@ fn islands(lat: f64, lon: f64, h: f32, sea: bool, seed: u32) -> Option<Animal> {
 }
 
 fn turtle_region(lat: f64, lon: f64) -> bool {
-    let within = |a: f64, b: f64, c: f64, d: f64| (a..=b).contains(&lat) && (c..=d).contains(&lon);
-    within(27., 46., -98., -75.)
-        || within(-18., 6., -76., -49.)
-        || within(38., 47., -8., 39.)
-        || within(-26., 15., 12., 39.)
-        || within(8., 28., 73., 105.)
-        || within(20., 36., 105., 121.)
-        || within(-36., -16., 142., 153.)
+    any(&ranges::RANGES.sea_turtle_nesting, 0., lat, lon)
 }
 
 pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec3, f32)> {
@@ -542,7 +518,7 @@ pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec
         return None;
     }
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(c.x, c.y)));
-    let gal = (-1.45..=1.72).contains(&lat) && (-92.07..=-89.2).contains(&lon);
+    let gal = any(&ranges::RANGES.galapagos, 0., lat, lon);
     let dodo = mauritius(g.spec.snapshot.0, lat, lon);
     if !dodo && (g.spec.snapshot.0 > 21000. || (!gal && !turtle_region(lat, lon))) {
         return None;
@@ -641,7 +617,7 @@ pub(super) fn sampled_animals() -> [Animal; 6] {
             let mut view = drinking::tests::bank(level, slope, river);
             let spec = &mut std::sync::Arc::get_mut(&mut view.grid).unwrap().spec;
             if expected == Dodo {
-                spec.snapshot.0 = f64::from(PRESENT_YEAR_CE - 1699);
+                spec.snapshot.0 = f64::from(timefly_core::deep_time::PRESENT_YEAR_CE - 1699);
             }
             spec.center = geo_to_render(latlon_to_geo(lat, lon));
             let habitat = herds::Habitat {
@@ -678,6 +654,7 @@ pub(super) fn sampled_animals() -> [Animal; 6] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::deep_time::PRESENT_YEAR_CE;
     use timefly_core::{vegetation::continent::Continent::*, worldgen::biome::BiomeClass::*};
     #[test]
     fn dodos_only_on_mauritius_before_1700() {

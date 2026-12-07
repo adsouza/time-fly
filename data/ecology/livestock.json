@@ -1,0 +1,56 @@
+{
+  "about": "Which animals farms keep in their stockyards, by place and date. Regions are tried in order and the first whose areas hold the farm decides; within it, the first herd whose dates (and areas, if given) match is kept, otherwise none. See data/ecology/README.md for the box format.",
+  "regions": [
+    {
+      "region": "Polar and Antarctic: no farms",
+      "areas": [
+        {"lat": [-90, -60], "lon": [-180, 180]},
+        {"lat": [72, 90], "lon": [-180, 180]}
+      ],
+      "herds": []
+    },
+    {
+      "region": "The Americas",
+      "areas": [{"lat": [-90, 90], "lon": [-170, -30]}],
+      "herds": [
+        {"animals": ["Cattle", "Sheep"], "since_ce": 1550, "note": "Spanish and Portuguese colonial ranching"},
+        {
+          "animals": ["Llama"],
+          "since": 6000,
+          "areas": [{"lat": [-25, -5], "lon": [-80, -63], "note": "Central Andes"}],
+          "note": "Llamas and alpacas herded in the Andes from about 6 ka"
+        }
+      ]
+    },
+    {
+      "region": "Australia",
+      "areas": [{"lat": [-90, -10], "lon": [110, 180]}],
+      "herds": [{"animals": ["Sheep", "Sheep", "Cattle"], "since_ce": 1800, "note": "Colonial sheep runs"}]
+    },
+    {
+      "region": "Near East",
+      "areas": [{"lat": [25, 42], "lon": [25, 60]}],
+      "herds": [{"animals": ["Cattle", "Sheep"], "since": 10000, "note": "Domestication in the Fertile Crescent and Anatolia"}]
+    },
+    {
+      "region": "East Asia",
+      "areas": [{"lat": [-90, 90], "lon": [95, 180]}],
+      "herds": [{"animals": ["Cattle", "Sheep"], "since": 5000}]
+    },
+    {
+      "region": "Southern Africa",
+      "areas": [{"lat": [-36, -5], "lon": [-180, 52]}],
+      "herds": [{"animals": ["Cattle", "Sheep"], "since": 2000}]
+    },
+    {
+      "region": "Northern and tropical Africa, Arabia",
+      "areas": [{"lat": [-90, 25], "lon": [-180, 52]}],
+      "herds": [{"animals": ["Cattle", "Sheep"], "since": 7000}]
+    },
+    {
+      "region": "Europe, South and Central Asia",
+      "areas": [{"lat": [-90, 90], "lon": [-180, 180]}],
+      "herds": [{"animals": ["Cattle", "Sheep"], "since": 8000}]
+    }
+  ]
+}

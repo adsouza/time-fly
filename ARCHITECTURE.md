@@ -101,6 +101,9 @@ These come from the design spec (§19 and §20) and are followed throughout:
 - In the core, `spatial` owns deterministic lattice sampling and `deep_time` owns calendar
   conversion. Vegetation and settlements use the same spatial rules. Maritime owns shore
   geometry and hulls. Settlement decides how many berths a settlement supports.
+- `ranges` owns the hand-kept lat/lon boxes with dates that the tables in
+  `data/ecology` are made of. The tables say where and when an animal, crop or herd lived;
+  the code that reads them decides how often it turns up and where it stands.
 - In the game, `application::placement` owns discontinuous moves and their counter.
   `application::position` projects the active flight for consumers including the HUD and
   resume saver. `application::snapshot` owns the sidecar format and restoration. The UI

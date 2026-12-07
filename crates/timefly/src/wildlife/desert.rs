@@ -5,7 +5,6 @@ use crate::terrain::material::{DUNE_SLOPE, SAND_SEA_SCALE_M};
 use std::sync::{Arc, Weak};
 use timefly_core::worldgen::generate::RegionGrid;
 use timefly_core::{
-    deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
     terrain::blended_height_m,
     vegetation::place::desert_floor,
@@ -19,18 +18,15 @@ enum Camel {
     Bactrian,
 }
 fn range(age: f64, lat: f64, lon: f64) -> Option<Camel> {
-    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    if age <= 21000. && inside(36., 48., 54., 110.) {
-        return Some(Camel::Bactrian);
+    use timefly_core::ranges::any;
+    let t = &*ranges::RANGES;
+    if any(&t.bactrian_camel, age, lat, lon) {
+        Some(Camel::Bactrian)
+    } else if any(&t.dromedary, age, lat, lon) {
+        Some(Camel::Dromedary)
+    } else {
+        None
     }
-    if age <= 21000. && inside(12., 32., 35., 59.)
-        || age <= 2500. && inside(10., 34., -18., 35.)
-        || age <= 3000. && (inside(22., 35., 59., 76.) || inside(-3., 12., 35., 52.))
-        || age <= f64::from(PRESENT_YEAR_CE - 1840) && inside(-34., -17., 113., 147.)
-    {
-        return Some(Camel::Dromedary);
-    }
-    None
 }
 
 fn sand(g: &RegionGrid, p: DVec2) -> bool {

@@ -27,8 +27,9 @@ CONTEXTS = {
     "hydrology": {"geo", "deep_time", "surface", "worldgen"},
     "landuse": {"culture", "geo", "deep_time", "worldgen"},
     "maritime": {"geo", "deep_time", "hydrology", "spatial", "worldgen"},
-    "settlement": {"culture", "geo", "deep_time", "hydrology", "landuse", "maritime", "spatial", "worldgen"},
-    "vegetation": {"geo", "deep_time", "hydrology", "landuse", "settlement", "spatial", "worldgen"},
+    "ranges": {"deep_time"},
+    "settlement": {"culture", "geo", "deep_time", "hydrology", "landuse", "maritime", "ranges", "spatial", "worldgen"},
+    "vegetation": {"geo", "deep_time", "hydrology", "landuse", "ranges", "settlement", "spatial", "worldgen"},
     "worldgen": {"geo", "deep_time", "geodynamics", "hydrology", "landuse", "surface", "vegetation"},
 }
 # These are the existing shared worldgen APIs consulted by each feature.

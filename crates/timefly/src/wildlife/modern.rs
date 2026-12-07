@@ -1,9 +1,9 @@
-//! Representative native ranges for recent snapshots. Boxes subdivide the
-//! game's broad biomes. Historical expansions are deliberately approximate.
+//! Animals of recent snapshots. Their native ranges, which subdivide the
+//! game's broad biomes, are in `data/ecology/animals.json`.
 use super::*;
 use Animal::*;
 use timefly_core::{vegetation::continent::Continent, worldgen::biome::BiomeClass};
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
 pub(super) enum Animal {
     Dragon,
     Panda,
@@ -76,167 +76,24 @@ pub(super) fn choose(
     elevation: f64,
     seed: u32,
 ) -> Option<Animal> {
-    use BiomeClass::*;
-    use Continent::*;
     if !(0.0..=21000.).contains(&age) || seed % 10 >= 3 {
         return None;
     }
-    let within = |a: f64, z: f64, w: f64, e: f64| (a..=z).contains(&lat) && (w..=e).contains(&lon);
-    let forest = matches!(
-        b,
-        TropicalRainforest | TemperateRainforest | TemperateBroadleaf
-    );
-    let open = matches!(b, MonsoonSavanna | Steppe);
-    let india = within(8., 29., 72., 93.);
-    let mut choices = Vec::new();
-    let mut allow = |s, ok| {
-        if ok {
-            choices.push(s)
-        }
+    let spot = ranges::Spot {
+        age,
+        continent: c,
+        lat,
+        lon,
+        biome: b,
+        elevation,
     };
-    allow(
-        Dragon,
-        (open || b == TropicalRainforest) && within(-8.95, -8.3, 119.35, 120.55),
-    );
-    allow(
-        Orangutan,
-        b == TropicalRainforest && (within(-3.9, 7., 109., 119.) || within(0.5, 5.8, 95., 100.)),
-    );
-    match c {
-        Africa => {
-            let savanna = open && (within(-25., 5., 22., 40.) || within(-23., -16., 14., 22.));
-            allow(
-                Ostrich,
-                open && (within(-34., -15., 14., 34.)
-                    || within(-5., 12., 29., 46.)
-                    || within(11., 18., -15., 29.)),
-            );
-            allow(Giraffe, savanna);
-            allow(Zebra, savanna);
-            allow(Rhino, savanna && (lat < -15. || within(-4., 1., 34., 38.)));
-            allow(
-                Elephant,
-                savanna || b == TropicalRainforest && within(-5., 5., 10., 28.),
-            );
-            // Barbary lions held the Maghreb into the 1920s.
-            allow(
-                Lion,
-                savanna
-                    || age >= 2000. && open && within(6., 16., -16., 37.)
-                    || age >= 100. && (open || b == Mediterranean) && within(29., 37., -10., 11.),
-            );
-            allow(Leopard, (forest || open) && within(-33., 14., -16., 42.));
-            allow(
-                Gorilla,
-                b == TropicalRainforest && (within(-4., 4., 9., 18.) || within(-4., 1., 27., 30.)),
-            );
+    let mut choices = Vec::new();
+    for rule in ranges::RANGES.modern.iter().filter(|r| r.holds(spot)) {
+        for &animal in &rule.animals {
+            if !choices.contains(&animal) {
+                choices.push(animal);
+            }
         }
-        Eurasia => {
-            allow(Panda, forest && within(28., 34.6, 102., 108.5));
-            allow(
-                Moose,
-                matches!(b, Boreal | TemperateBroadleaf)
-                    && within(51., 68., 5., 155.)
-                    && age <= 10000.,
-            );
-            allow(Peacock, india && (forest || open));
-            // South China tigers were common until the 1950s and Javan and
-            // Balinese tigers lasted into the mid-century. Caspian tigers
-            // kept to reedbeds and riverine forest on the steppe until about 1970.
-            allow(
-                Tiger,
-                (forest || b == MonsoonSavanna)
-                    && (india
-                        || within(4., 19., 98., 102.)
-                        || within(-6., 6., 95., 106.)
-                        || within(42., 50., 130., 139.)
-                        || age >= 50. && within(21., 39., 105., 120.)
-                        || age >= 60. && within(-9., -6., 105., 115.7))
-                    || age >= 60.
-                        && matches!(b, Steppe | TemperateBroadleaf)
-                        && within(35., 45., 45., 75.),
-            );
-            // Asiatic lions: Gir today, northern and central India until the
-            // 1870s, and Mesopotamia and Persia into the 1920s and 1940s.
-            allow(
-                Lion,
-                (open || forest || b == Mediterranean)
-                    && (within(20.4, 21.8, 69.8, 71.5)
-                        || age >= 150. && within(20., 30., 68., 82.)
-                        || age >= 85. && within(25., 37., 38., 60.)),
-            );
-            allow(Leopard, (forest || open) && india);
-            allow(
-                Elephant,
-                (forest || b == MonsoonSavanna)
-                    && (within(8., 13., 75., 79.)
-                        || within(24., 28., 88., 96.)
-                        || within(7., 21., 97., 104.)),
-            );
-        }
-        Americas => {
-            allow(
-                Llama,
-                age <= 6000.
-                    && matches!(b, Alpine | Steppe | Tundra | MonsoonSavanna)
-                    && (2400. ..=4900.).contains(&elevation)
-                    && (within(-16., -5., -79., -69.) || within(-26., -14., -73., -64.)),
-            );
-            allow(
-                Armadillo,
-                (open || forest)
-                    && (within(-33., 9., -72., -36.)
-                        || within(8., 26., -106., -77.)
-                        || age <= 177. && within(26., 34., -100., -82.)),
-            );
-            allow(
-                Tapir,
-                b == TropicalRainforest && within(-23., 16., -91., -46.),
-            );
-            allow(
-                Moose,
-                age <= 10000.
-                    && matches!(b, Boreal | TemperateBroadleaf)
-                    && within(45., 68., -168., -55.),
-            );
-            allow(
-                Grizzly,
-                matches!(
-                    b,
-                    Boreal | TemperateRainforest | TemperateBroadleaf | Tundra | Alpine | Steppe
-                ) && (within(49., 69., -168., -113.)
-                    || within(43., 49., -116., -109.)
-                    || age >= 200. && within(31., 51., -125., -98.)),
-            );
-        }
-        Australia => allow(
-            Roo,
-            (open || matches!(b, Mediterranean | TemperateBroadleaf))
-                && within(-39., -12., 113., 154.),
-        ),
-        _ => {}
-    }
-    if (0. ..=1500.).contains(&elevation) && matches!(b, TropicalRainforest | MonsoonSavanna) {
-        allow(
-            Boa,
-            c == Americas
-                && (within(-23., 8., -79., -36.)
-                    || within(7., 17., -94., -77.)
-                    || within(15., 21., -104., -87.)),
-        );
-        allow(
-            Python,
-            match c {
-                Africa => within(-21., 12., -17., 42.),
-                Eurasia => {
-                    within(6., 27., 72., 105.)
-                        || within(-9., 20., 95., 126.)
-                        || within(-9., 0., 130., 151.)
-                }
-                Australia => within(-21., -10., 122., 147.),
-                _ => false,
-            },
-        );
     }
     let pick = choices
         .get((seed as usize / 10) % choices.len().max(1))
@@ -274,15 +131,12 @@ fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
     if age > 21000. || seed % 10 >= 3 {
         return None;
     }
-    if lat < -65. {
+    let t = &*ranges::RANGES;
+    if timefly_core::ranges::any(&t.penguin, age, lat, lon) {
         return Some(Penguin);
     }
-    // Keep the Norwegian mainland, Iceland and Baltic outside the Arctic range.
-    if lat >= 74.
-        || lat >= 65. && (lon <= -40. || lon >= 45.)
-        || lat >= 57. && (-95. ..=-78.).contains(&lon)
-    {
-        if (lon.abs() > 158. || lat > 71. && (-85. ..=65.).contains(&lon)) && seed & 16 != 0 {
+    if timefly_core::ranges::any(&t.polar_bear, age, lat, lon) {
+        if timefly_core::ranges::any(&t.walrus, age, lat, lon) && seed & 16 != 0 {
             return Some(Walrus);
         }
         return sparse_roll(seed).then_some(Polar);

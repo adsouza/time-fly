@@ -5,7 +5,7 @@ use Species::*;
 use timefly_core::vegetation::continent::Continent;
 use timefly_core::worldgen::biome::BiomeClass;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 pub(super) enum Species {
     Gastornis,
     Megacerops,
@@ -79,68 +79,22 @@ pub(super) fn choose(
     seed: u32,
 ) -> Option<Species> {
     use BiomeClass::*;
-    use Continent::*;
     if matches!(biome, IceCap | HotDesert | Alpine) || seed % 10 >= 4 {
         return None;
     }
-    let cold = matches!(biome, Tundra | ColdDesert | Boreal | Steppe);
-    let west = lon < 45.;
-    let north = lat >= 9.;
-    let ka = age / 1000.;
-    // Wrangel straddles the antimeridian. Water and ice are filtered separately.
-    let wrangel = (70.75..=71.65).contains(&lat) && (lon >= 178.5 || lon <= -177.3);
-    // Plains bison until the slaughter of the 1870s, then only Yellowstone's herd.
-    let plains = (30.0..=55.).contains(&lat) && (-110.0..=-90.).contains(&lon);
-    let yellowstone = (44.1..=45.1).contains(&lat) && (-111.2..=-109.8).contains(&lon);
-    let choices: &[Species] = match continent {
-        _ if wrangel && (4.0..=10.).contains(&ka) => &[Woolly],
-        Americas
-            if ka <= 10.
-                && matches!(biome, Steppe | MonsoonSavanna | TemperateBroadleaf)
-                && (plains && age >= 140. || yellowstone) =>
-        {
-            &[Bison]
-        }
-        Americas | Eurasia
-            if age == 50e6
-                && (continent == Americas && north
-                    || continent == Eurasia && west && lat >= 35.) =>
-        {
-            &[Gastornis]
-        }
-        Americas if age == 35e6 && north => &[Megacerops],
-        Americas if age == 20e6 && north => &[Daeodon, Moropus],
-        Africa if age == 5e6 && lat < 10. => &[EarlyMammoth, Deinotherium],
-        Africa | Eurasia if (5e6..=10e6).contains(&age) && lat < 56. => &[Deinotherium],
-        Americas if (3e6..=5e6).contains(&age) && !north => &[GroundSloth, TerrorBird],
-        Americas if (3e6..=5e6).contains(&age) && lat < 35. => &[TerrorBird, GroundSloth],
-
-        Eurasia if (500.0..=1000.).contains(&ka) && lat >= 35. && cold => &[SteppeMammoth],
-        Eurasia if (100.0..=500.).contains(&ka) && west && lat >= 36. && !cold => {
-            &[StraightTusk, GiantDeer]
-        }
-        Eurasia if (50.0..=100.).contains(&ka) && west && lat >= 38. && !cold => {
-            &[CaveBear, GiantDeer, CaveLion, Aurochs]
-        }
-        Eurasia if (21.0..=100.).contains(&ka) && lat >= 38. && cold => {
-            &[Woolly, Rhino, CaveLion, Woolly]
-        }
-        Eurasia if ka == 10. && lat >= 68. && lon > 80. => &[Woolly],
-        Eurasia if ka == 10. && lat >= 42. && (35.0..=95.).contains(&lon) => &[GiantDeer, Aurochs],
-        Eurasia if (5.0..=21.).contains(&ka) && west && (38.0..=61.).contains(&lat) => {
-            &[Aurochs, Bison]
-        }
-        Americas if (21.0..=100.).contains(&ka) && lat >= 57. && cold => &[Woolly, CaveLion],
-        Americas if (21.0..=1000.).contains(&ka) && !north => &[GroundSloth, Glyptodont, Smilodon],
-        Americas if (21.0..=1000.).contains(&ka) && lat < 57. => {
-            &[Columbian, Mastodon, GroundSloth, Smilodon]
-        }
-        Australia if (50.0..=500.).contains(&ka) && lat < -11. => {
-            &[Diprotodon, Kangaroo, MarsupialLion]
-        }
-        Africa if (21.0..=100.).contains(&ka) => &[Buffalo],
-        _ => return None,
+    let spot = ranges::Spot {
+        age,
+        continent,
+        lat,
+        lon,
+        biome,
+        elevation: 0.,
     };
+    let choices = &ranges::RANGES
+        .cenozoic
+        .iter()
+        .find(|r| r.holds(spot))?
+        .animals;
     let animal = choices[(seed as usize / 10) % choices.len()];
     if matches!(animal, CaveLion | Smilodon | MarsupialLion | CaveBear)
         && !modern::sparse_roll(seed)

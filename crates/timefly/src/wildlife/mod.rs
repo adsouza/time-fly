@@ -15,6 +15,7 @@ mod herds;
 mod llama;
 mod mangroves;
 mod modern;
+mod ranges;
 mod snakes;
 use crate::geometry::{Builder, oval, profile, taper};
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};

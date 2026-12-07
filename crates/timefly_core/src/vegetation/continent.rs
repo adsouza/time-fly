@@ -15,7 +15,7 @@ use crate::worldgen::coarse::LatticeKey;
 
 /// A continent, as the ecology field's byte 1 stores it (`Continent as u8`).
 #[repr(u8)]
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
 pub enum Continent {
     Unknown,
     Americas,
