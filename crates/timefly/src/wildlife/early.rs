@@ -307,7 +307,7 @@ mod tests {
         }
         for (i, parts) in models().into_iter().enumerate() {
             let (rear, front, width, _) = footprint(LYSTRO + i);
-            for (Painted(mesh, _), _) in parts {
+            for (Painted(mesh, ..), _) in parts {
                 let positions = mesh
                     .attribute(Mesh::ATTRIBUTE_POSITION)
                     .unwrap()

@@ -238,7 +238,7 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    for (i, Painted(mesh, color)) in scorpion().into_iter().enumerate() {
+    for (i, Painted(mesh, color, _)) in scorpion().into_iter().enumerate() {
         let m = meshes.add(mesh);
         let paint = materials.add(StandardMaterial {
             base_color: color,

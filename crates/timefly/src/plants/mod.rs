@@ -52,6 +52,7 @@ impl Plugin for PlantPlugin {
         fruit::install(app);
         crops::install(app);
         beach::install(app);
+        crate::wildlife::coat::register(app);
         crate::wildlife::install(app);
         tiles::add_plant_tile_systems(app);
         obstacles::add_obstacle_systems(app);

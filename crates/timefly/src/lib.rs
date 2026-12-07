@@ -51,6 +51,9 @@ pub mod time;
 pub mod ui;
 pub mod water;
 mod wildlife;
+/// Every land animal model with its coat material (the `animal_sheet` example).
+pub use wildlife::coat::{CoatMaterial, register as register_coat_material};
+pub use wildlife::sheet as animal_sheet_models;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod window_memory;
 mod work;

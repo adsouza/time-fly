@@ -1,5 +1,6 @@
 //! Animals of recent snapshots. Their native ranges, which subdivide the
 //! game's broad biomes, are in `data/ecology/animals.json`.
+use super::coat::{Coat, Pattern};
 use super::*;
 use Animal::*;
 pub(super) use timefly_core::fauna::modern::{ALL, Animal, coastal};
@@ -693,7 +694,29 @@ fn quadruped(s: Animal, mane: bool) -> Model {
             }
         }
     }
+    paint_coat(&mut parts, s, coat, h - r);
     parts
+}
+
+/// The markings painted over a species' coat.
+fn pattern(s: Animal) -> Pattern {
+    match s {
+        Zebra => Pattern::Zebra,
+        Tiger => Pattern::Tiger,
+        Leopard => Pattern::Leopard,
+        Giraffe => Pattern::Giraffe,
+        _ => Pattern::Plain,
+    }
+}
+
+/// Paints `s`'s markings on every part in its coat colour, legs starting at `belly_m`.
+fn paint_coat(parts: &mut Model, s: Animal, [r, g, b]: [u8; 3], belly_m: f32) {
+    let fur = Color::srgb_u8(r, g, b);
+    for (Painted(_, colour, coat), _) in parts {
+        if *colour == fur {
+            *coat = Coat::new(pattern(s), belly_m);
+        }
+    }
 }
 fn elephant_details(body: &mut Builder, trim: &mut Builder) {
     for d in [-1., 1.] {
@@ -715,7 +738,7 @@ fn finish(
     s: Animal,
     [mut body, ink, mut trim]: [Builder; 3],
     colors: [[u8; 3]; 3],
-    [l, h, r, w, x, y, q, leg]: [f32; 8],
+    [l, h, _, w, _, _, _, leg]: [f32; 8],
 ) -> Model {
     for d in [-1., 1.] {
         for sign in [-1., 1.] {
@@ -731,79 +754,20 @@ fn finish(
             line(fur, knee, foot, leg, leg * 0.782);
             blob(fur, foot, [leg * 1.24, leg * 0.597, leg]);
         }
-        match s {
-            Giraffe => {
-                for i in 0..7 {
-                    let f = (i as f32 + 0.5) / 7.;
-                    blob(
-                        &mut trim,
-                        [
-                            l * 0.576 + (x - l * 0.576) * f,
-                            h + (y - h) * f,
-                            d * (r * 0.83 * (1. - f) + q * 0.82 * f) * 0.91,
-                        ],
-                        [0.159, 0.126, 0.081],
-                    );
-                }
-            }
-            Dragon => {
-                for i in 0..8 {
-                    blob(
-                        &mut trim,
-                        [-0.35 + i as f32 * 0.1, 0.297, d * 0.143],
-                        [0.029; 3],
-                    );
-                }
-            }
-            _ => {}
-        }
-    }
-    // Place markings on the ellipsoid, following the narrowing flanks.
-    if matches!(s, Zebra | Tiger | Giraffe | Leopard) {
-        let stripes = matches!(s, Zebra | Tiger);
-        let count = if stripes {
-            13
-        } else if s == Giraffe {
-            7
-        } else {
-            12
-        };
-        for i in 0..count {
-            let u = (i as f32 + 0.5) * 1.86 / count as f32 - 0.93;
-            let radius = (1. - u * u).sqrt();
-            let n = if stripes {
-                24
-            } else if s == Giraffe {
-                14
-            } else {
-                22
-            };
-            for j in 0..n {
-                let a = (j as f32 + 0.5 * (i % 2) as f32) * std::f32::consts::TAU / n as f32;
-                let at = V::new(l * u, h + r * radius * a.cos(), w * radius * a.sin());
-                if stripes {
-                    let b = a + std::f32::consts::TAU / n as f32;
-                    taper(
-                        &mut trim,
-                        at,
-                        V::new(l * u, h + r * radius * b.cos(), w * radius * b.sin()),
-                        l * 0.034,
-                        l * 0.034,
-                    );
-                } else {
-                    oval(
-                        &mut trim,
-                        at,
-                        V::splat(if s == Giraffe { 0.119 } else { 0.034 }),
-                    );
-                }
+        if s == Dragon {
+            for i in 0..8 {
+                blob(
+                    &mut trim,
+                    [-0.35 + i as f32 * 0.1, 0.297, d * 0.143],
+                    [0.029; 3],
+                );
             }
         }
     }
     model_parts([body, ink, trim].into_iter().zip(colors))
 }
 
-// Use the same planted legs, flank markings and proportions as the grazing zebra.
+// Use the same planted legs, painted stripes and proportions as the grazing zebra.
 pub(super) fn drinking_zebra(pivot: V) -> Model {
     let (mut body, mut hooves, mut hide, mut ink) = (
         Builder::default(),
@@ -854,22 +818,11 @@ pub(super) fn drinking_zebra(pivot: V) -> Model {
             0.073,
             0.022,
         );
-        for i in 0..5 {
-            let t = (i as f32 + 1.) / 6.;
-            let p = pivot.lerp(head, t);
-            let z = d * (0.38 - 0.179 * t);
-            taper(
-                &mut ink,
-                p + V::new(0., 0., z),
-                p + V::new(z.abs() * 0.66, z.abs() * 0.74, 0.),
-                0.035,
-                0.025,
-            );
-        }
     }
     for (mesh, color) in [(hide, WHITE), (ink, BLACK)] {
         parts.push((painted(mesh, color), Motion::Drink(pivot, 0.)));
     }
+    paint_coat(&mut parts, Zebra, WHITE, 1.1 - 0.485);
     parts
 }
 
@@ -1097,7 +1050,7 @@ mod tests {
         for (i, &s) in ALL.iter().enumerate() {
             assert_eq!(i, s as usize);
             assert!(seen[i], "{s:?}");
-            for (Painted(mesh, _), _) in model(s) {
+            for (Painted(mesh, ..), _) in model(s) {
                 let v = mesh
                     .attribute(Mesh::ATTRIBUTE_POSITION)
                     .unwrap()
