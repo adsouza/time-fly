@@ -77,15 +77,6 @@ enum Land {
 }
 
 impl Land {
-    const ALL: [Land; 6] = [
-        Land::Uninhabited,
-        Land::Camps,
-        Land::Floodplain,
-        Land::Farmland,
-        Land::NarrowChannel,
-        Land::DisconnectedWater,
-    ];
-
     /// The region's centre: Mohenjo-daro, but for the uninhabited land, Lima.
     fn centre(self) -> (f64, f64) {
         match self {
@@ -415,30 +406,57 @@ fn tiers(app: &App) -> Vec<Tier> {
 /// same grid generated again: another `Arc`) shows the same buildings and boats; a request
 /// superseded mid-generation leaves nothing of its own; and a hop to another date and back
 /// shows the same layout with the boats where the clock puts them.
-#[test]
-fn every_land_shows_the_same_world_whatever_the_job_did() {
-    for land in Land::ALL {
-        let grid = region(land, land.age());
-        let mut app = app(land.landuse());
-        show(&mut app, &grid);
-        let first = settle(&mut app, 0, 400);
-        check_land(land, &first, &tiers(&app));
+fn check_world_consistency(land: Land) {
+    let grid = region(land, land.age());
+    let mut app = app(land.landuse());
+    show(&mut app, &grid);
+    let first = settle(&mut app, 0, 400);
+    check_land(land, &first, &tiers(&app));
 
-        // A reload at the same pose: the region generated again.
-        show(&mut app, &region(land, land.age()));
-        assert_eq!(settle(&mut app, 0, 400), first, "{land:?}: reload");
-        assert_eq!(fresh(land), first, "{land:?}: a fresh app");
+    // A reload at the same pose: the region generated again.
+    show(&mut app, &region(land, land.age()));
+    assert_eq!(settle(&mut app, 0, 400), first, "{land:?}: reload");
+    assert_eq!(fresh(land), first, "{land:?}: a fresh app");
 
-        // A hop to another date, left mid-generation, and back: the same world.
-        let other = region(land, bce_age(1340.0));
-        change_date(&mut app, &grid, &other);
-        for _ in 0..3 {
-            app.update();
-        }
-        let back = region(land, land.age());
-        change_date(&mut app, &other, &back);
-        assert_eq!(settle(&mut app, 2, 400), first, "{land:?}: hop and return");
+    // A hop to another date, left mid-generation, and back: the same world.
+    let other = region(land, bce_age(1340.0));
+    change_date(&mut app, &grid, &other);
+    for _ in 0..3 {
+        app.update();
     }
+    let back = region(land, land.age());
+    change_date(&mut app, &other, &back);
+    assert_eq!(settle(&mut app, 2, 400), first, "{land:?}: hop and return");
+}
+
+#[test]
+fn consistent_world_uninhabited() {
+    check_world_consistency(Land::Uninhabited);
+}
+
+#[test]
+fn consistent_world_camps() {
+    check_world_consistency(Land::Camps);
+}
+
+#[test]
+fn consistent_world_floodplain() {
+    check_world_consistency(Land::Floodplain);
+}
+
+#[test]
+fn consistent_world_farmland() {
+    check_world_consistency(Land::Farmland);
+}
+
+#[test]
+fn consistent_world_narrow_channel() {
+    check_world_consistency(Land::NarrowChannel);
+}
+
+#[test]
+fn consistent_world_disconnected_water() {
+    check_world_consistency(Land::DisconnectedWater);
 }
 
 /// The plan's case: the region entered at 2610 BCE is still generating its settlements when the
