@@ -199,6 +199,10 @@ pub fn full_sun_illumination() -> f32 {
 
 /// The camera that views a region. Spawned with the terrain scene, inactive until the view
 /// switches to it.
+///
+/// Its `Projection` has two writers, each owning one plane: the chase camera
+/// (`fly_camera::chase`) sets the near plane from the eye's distance to the fly, and
+/// `apply_view_ranges` sets the far plane from the fly's height. Nothing else writes it.
 #[derive(Component, Copy, Clone, Debug, Default)]
 pub struct RegionCamera;
 

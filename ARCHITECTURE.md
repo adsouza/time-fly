@@ -206,9 +206,11 @@ biomes, the wind and the dated volcanic landforms. Feature contexts read it, and
 of them. Culture owns captions and reads dated volcanic events. Geodynamics owns plates,
 hydrology owns the continental water pass, land use owns historical interpolation, and
 vegetation owns placement. Settlement and maritime own sites and water traffic respectively.
-Flight consumes geographic and frame types. Only `worldgen`, region generation, puts the
-contexts together, and nothing imports it. The source check cannot resolve arbitrary macros or
-aliases.
+Flight consumes geographic and frame types. Fauna decides which land animal turns up where.
+Only `worldgen`, region generation, puts the contexts together, and nothing imports it. The
+source check cannot resolve arbitrary macros or aliases. The checker's `OWNS` gives each context
+a line, and the bounded-context table in spec §19 is generated from the two
+(`--write-context-table`); the check fails when the spec's copy drifts.
 
 `RegionPrep` steps the lattice and water stages. Both execution modes then join row blocks
 and run the same `PostPass` state machine for each field. An ecology strip processes up to
