@@ -210,7 +210,7 @@ fn submitted(app: &mut App, class: SizeClass) -> Vec<((PlantLod, PlantSurface), 
     }
     sums.into_iter()
         .map(|((l, s), n)| {
-            let lod = [PlantLod::Full, PlantLod::Low][usize::from(l)];
+            let lod = [PlantLod::Full, PlantLod::Low, PlantLod::Mid][usize::from(l)];
             let surface = [PlantSurface::Solid, PlantSurface::Foliage][usize::from(s)];
             ((lod, surface), n)
         })

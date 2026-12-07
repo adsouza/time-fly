@@ -7,7 +7,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use timefly_core::vegetation::kinds::PlantKind;
 
-use super::PlantVariantMeshes;
+use super::{PlantLod, PlantVariantMeshes};
 use crate::plants::material::{PlantPart, pcg, plant_part_of, plant_vertex_colour};
 
 /// A seeded random source: PCG over a counter, so a kind's variant is the same every run.
@@ -121,7 +121,38 @@ pub(super) struct PlantBuilder {
     opaque: Buffers,
     foliage: Buffers,
     normals: Normals,
+    /// The middle LOD's thinning ([`PlantBuilder::detailed`]), `None` at full detail.
+    thin: Option<Thin>,
+    /// Leaf cards offered so far (the middle LOD keeps one in [`Thin::cards`]).
+    cards: usize,
 }
+
+/// How the middle LOD thins the full mesh: it keeps one leaf card in `cards`, each `grow` times
+/// as wide so the crown's cover and outline stay; bark tubes round with at most `bark_sides`
+/// sides, other tubes (skirts, columns) with about half theirs (at least `min_sides`), and
+/// fronds with every other station.
+#[derive(Copy, Clone, Debug)]
+struct Thin {
+    cards: usize,
+    grow: f32,
+    bark_sides: usize,
+    min_sides: usize,
+}
+
+/// The middle LOD's thinning: a quarter of the leaf cards, 1.8 times as wide (their area
+/// covers a little less than the four they stand for, so the crown stays as open), and
+/// three-sided bark.
+const MID_THIN: Thin = Thin {
+    cards: 4,
+    grow: 1.8,
+    bark_sides: 3,
+    min_sides: 4,
+};
+
+/// A bark tube this wide somewhere (its radius, in tree heights) is a trunk that carries the
+/// silhouette, such as a baobab's barrel: thinned, it keeps [`THICK_TRUNK_SIDES`] sides.
+const THICK_TRUNK: f32 = 0.08;
+const THICK_TRUNK_SIDES: usize = 5;
 
 /// A vertex in a builder: which mesh it is in, and its index there.
 #[derive(Copy, Clone, Debug)]
@@ -136,6 +167,17 @@ impl PlantBuilder {
             opaque: Buffers::default(),
             foliage: Buffers::default(),
             normals,
+            thin: None,
+            cards: 0,
+        }
+    }
+
+    /// A builder for a tree's full or middle mesh: the full shapes with their own normals, the
+    /// middle one thinned ([`Thin`]) so the same calls give the same tree, lighter.
+    pub fn detailed(lod: PlantLod) -> PlantBuilder {
+        PlantBuilder {
+            thin: (lod == PlantLod::Mid).then_some(MID_THIN),
+            ..PlantBuilder::new(Normals::AsGiven)
         }
     }
 
@@ -266,6 +308,40 @@ impl PlantBuilder {
     /// without wrapping back inside a face; other parts' UVs are shares of the way round and
     /// along.
     pub fn tube(&mut self, part: PlantPart, t: &Tube, shape: impl Fn(usize, usize) -> f32) {
+        if let Some(thin) = self.thin {
+            let thick = t.radius.iter().copied().fold(0.0f32, f32::max) >= THICK_TRUNK;
+            let sides = if part == PlantPart::Bark {
+                t.sides.min(if thick {
+                    THICK_TRUNK_SIDES
+                } else {
+                    thin.bark_sides
+                })
+            } else {
+                t.sides.div_ceil(2).max(thin.min_sides).min(t.sides)
+            };
+            if sides < t.sides {
+                // The rings' sides spread over the whole turn, each taking the shape of the
+                // full tube's side at its angle, and grow so the tube looks as wide on
+                // average: a regular polygon's mean width is its perimeter over π.
+                let full = t.sides;
+                let width = |n: usize| n as f32 * (std::f32::consts::PI / n as f32).sin();
+                let grow = width(full) / width(sides);
+                let thinned = Tube {
+                    sides,
+                    radius: t.radius.iter().map(|r| r * grow).collect(),
+                    ..t.clone()
+                };
+                self.tube_rings(part, &thinned, &|ring, side| {
+                    shape(ring, side * full / sides)
+                });
+                return;
+            }
+        }
+        self.tube_rings(part, t, &shape);
+    }
+
+    /// [`PlantBuilder::tube`] as given, whatever the thinning.
+    fn tube_rings(&mut self, part: PlantPart, t: &Tube, shape: &dyn Fn(usize, usize) -> f32) {
         let n = t.spine.len();
         assert!(n >= 2 && t.radius.len() == n && t.sway.len() == n && t.sides >= 3);
         let bark = part == PlantPart::Bark;
@@ -391,6 +467,16 @@ impl PlantBuilder {
         normal: Vec3,
         sway: f32,
     ) {
+        let half = match self.thin {
+            Some(thin) => {
+                self.cards += 1;
+                if !(self.cards - 1).is_multiple_of(thin.cards) {
+                    return;
+                }
+                half * thin.grow
+            }
+            None => half,
+        };
         let f = facing.normalize_or(Vec3::Z);
         let helper = if f.y.abs() > 0.9 { Vec3::X } else { Vec3::Y };
         let right = Quat::from_axis_angle(f, spin) * helper.cross(f).normalize();
@@ -417,6 +503,24 @@ impl PlantBuilder {
     /// dropped `r.fold × half-width` along `−r.normal` (a V-folded frond; 0 folds nothing and
     /// skips the midrib's vertices). Normals are `r.normal`'s, tilted out across the strip.
     pub fn ribbon(&mut self, part: PlantPart, r: &Ribbon) {
+        if self.thin.is_some() && r.spine.len() > 3 {
+            // Every other station, and always the last (the frond's tip).
+            let last = r.spine.len() - 1;
+            let keep: Vec<usize> = (0..=last).filter(|i| i % 2 == 0 || *i == last).collect();
+            let pick = |v: &Vec<Vec3>| keep.iter().map(|&i| v[i]).collect::<Vec<_>>();
+            let thinned = Ribbon {
+                spine: pick(&r.spine),
+                half_width: keep.iter().map(|&i| r.half_width[i]).collect(),
+                side: pick(&r.side),
+                normal: pick(&r.normal),
+                sway: keep.iter().map(|&i| r.sway[i]).collect(),
+                fold: r.fold,
+            };
+            let saved = self.thin.take();
+            self.ribbon(part, &thinned);
+            self.thin = saved;
+            return;
+        }
         let n = r.spine.len();
         assert!(n >= 2 && r.half_width.len() == n && r.side.len() == n);
         assert!(r.normal.len() == n && r.sway.len() == n);
@@ -572,6 +676,7 @@ impl PlantBuilder {
 pub(super) const CARD_SIDE_GAP: f32 = 0.01;
 
 /// A [`PlantBuilder::tube`]'s path and profile.
+#[derive(Clone)]
 pub(super) struct Tube {
     pub spine: Vec<Vec3>,
     pub radius: Vec<f32>,

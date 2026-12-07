@@ -37,7 +37,7 @@ pub(in crate::plants::meshes) fn woodland(
         low::dome_crown(&mut b, crown, extent, |y| 0.1 + 0.45 * y);
         return b.finish();
     }
-    let mut b = PlantBuilder::new(Normals::AsGiven);
+    let mut b = PlantBuilder::detailed(lod);
     let top = Vec3::Y * fork;
     let (spine, radii) = if kind == Baobab {
         // Flared roots, a swollen barrel and a short shoulder below the forks.

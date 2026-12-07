@@ -52,8 +52,8 @@ const COLUMNS: usize = 2;
 /// A plant's cell (m): its width, and the depth between rows.
 const CELL: f32 = 1.15;
 const ROW: f32 = 2.2;
-/// Cells a block spans: three full, a gap, three low, a gap.
-const BLOCK_CELLS: f32 = 7.6;
+/// Cells a block spans: three full, a gap, three mid, a gap, three low, a gap.
+const BLOCK_CELLS: f32 = 11.0;
 const PITCH_DEG: f32 = 30.0;
 const SETTLE_FRAMES: u32 = 20;
 
@@ -99,6 +99,7 @@ fn reach_and_triangles(mesh: &Mesh) -> (f32, usize) {
 fn lods_note(kind: PlantKind) -> &'static str {
     match kind {
         PlantKind::Boulder => "fine x3 | coarse x3",
+        k if plant_lods(k).contains(&PlantLod::Mid) => "full x3 | mid x3 | low x3",
         k if plant_lods(k).contains(&PlantLod::Low) => "full x3 | low x3",
         _ => "full x3 (one LOD)",
     }
@@ -127,10 +128,7 @@ fn main() -> Result<(), String> {
     // The sheet's plants, and a table of triangle counts.
     let mut placed = Vec::new();
     let mut blocks = Vec::new();
-    println!(
-        "{:<14} {:>5} {:>5} {:>5}   {:>5} {:>5} {:>5}",
-        "kind", "full", "", "", "low", "", ""
-    );
+    println!("{:<14} triangles a variant, finest LOD first", "kind");
     let only = std::env::var("PLANT_SHEET_KINDS").ok();
     let kinds: Vec<PlantKind> = PlantKind::ALL
         .iter()
@@ -153,10 +151,14 @@ fn main() -> Result<(), String> {
         let era = era_of(kind);
         blocks.push((kind, origin, era));
         let mut counts = Vec::new();
-        for (l, lod) in [PlantLod::Full, PlantLod::Low].into_iter().enumerate() {
+        for (l, lod) in [PlantLod::Full, PlantLod::Mid, PlantLod::Low]
+            .into_iter()
+            .enumerate()
+        {
             let variants: Vec<(PlantVariantMeshes, bool)> = if kind == PlantKind::Boulder {
                 let shapes: Vec<Mesh> = match lod {
                     PlantLod::Full => boulder_meshes_fine().into_iter().collect(),
+                    PlantLod::Mid => Vec::new(),
                     PlantLod::Low => boulder_meshes().into_iter().collect(),
                 };
                 shapes
@@ -205,17 +207,8 @@ fn main() -> Result<(), String> {
                 });
             }
         }
-        let cell = |i: usize| counts.get(i).map_or(String::from("-"), |c| c.to_string());
-        println!(
-            "{:<14} {:>5} {:>5} {:>5}   {:>5} {:>5} {:>5}",
-            format!("{kind:?}"),
-            cell(0),
-            cell(1),
-            cell(2),
-            cell(3),
-            cell(4),
-            cell(5)
-        );
+        let counts: Vec<String> = counts.iter().map(|c| format!("{c:>5}")).collect();
+        println!("{:<14} {}", format!("{kind:?}"), counts.join(" "));
     }
 
     let mut app = App::new();

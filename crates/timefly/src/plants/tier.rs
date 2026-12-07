@@ -69,13 +69,25 @@ pub fn full_mesh_range_m(class: SizeClass) -> Option<f32> {
     }
 }
 
+/// How far a class's middle meshes draw (m) before its low LOD takes over in `tier`; `None`
+/// for a class without one (only trees have it). About three times the full range: the band
+/// where the low cards' different outline showed most of a forest's trees.
+pub fn mid_mesh_range_m(tier: PlantTier, class: SizeClass) -> Option<f32> {
+    match class {
+        SizeClass::Tree if tier == PlantTier::Web => Some(320.0),
+        SizeClass::Tree => Some(450.0),
+        _ => None,
+    }
+}
+
 /// A pool's crossfade margins are this share of the class's full-mesh range (its range for a
 /// one-LOD class), at both ends of a LOD's range, so adjacent LODs share one band.
 pub const PLANT_FADE_SHARE: f32 = 0.2;
 
 /// The dithered range a class's `lod` draws over in `tier`: the full mesh from the camera to the
-/// full-mesh range, the low LOD from there to the class's range, sharing one crossfade band;
-/// a one-LOD class from the camera to its range.
+/// full-mesh range, a tree's middle mesh from there to its middle range, the low LOD from
+/// there to the class's range, each pair sharing one crossfade band; a one-LOD class from the
+/// camera to its range.
 pub fn plant_range(tier: PlantTier, class: SizeClass, lod: PlantLod) -> ScatterRange {
     let end = tier.range_m(class);
     match (full_mesh_range_m(class), lod) {
@@ -89,8 +101,13 @@ pub fn plant_range(tier: PlantTier, class: SizeClass, lod: PlantLod) -> ScatterR
             end_m: full,
             margin_m: PLANT_FADE_SHARE * full,
         },
-        (Some(full), PlantLod::Low) => ScatterRange::Dithered {
+        (Some(full), PlantLod::Mid) => ScatterRange::Dithered {
             start_m: full,
+            end_m: mid_mesh_range_m(tier, class).unwrap_or(full),
+            margin_m: PLANT_FADE_SHARE * full,
+        },
+        (Some(full), PlantLod::Low) => ScatterRange::Dithered {
+            start_m: mid_mesh_range_m(tier, class).unwrap_or(full),
             end_m: end,
             margin_m: PLANT_FADE_SHARE * full,
         },
