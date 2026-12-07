@@ -4,6 +4,12 @@ use super::{Builder, Mesh, Openings, Part, Vec3};
 use Part::{Roof, Wall};
 use timefly_core::settlement::architecture::Design;
 
+/// A dome's facets round, and the latitudes (degrees) of its rings from the base to the crown.
+const DOME_SIDES: usize = 12;
+const DOME_LATITUDES: [f32; 4] = [0., 32., 62., 84.];
+/// An onion dome's rings: (radius as a share of its neck's, height as a share of its rise).
+const ONION_PROFILE: [(f32, f32); 4] = [(1., 0.), (1.22, 0.3), (0.72, 0.7), (0., 1.)];
+
 impl Builder {
     fn block(&mut self, p: [f32; 3], size: [f32; 3], part: Part) {
         let [x, y, z] = p;
@@ -50,10 +56,51 @@ impl Builder {
         };
         self.skin(ring(y, a), ring(end, b), part);
     }
+    /// A round dome from `y` to `end` on a base of radius `r`: a half ellipsoid of
+    /// [`DOME_SIDES`] facets, closed by a small flat crown where a lantern or finial sits.
     fn dome(&mut self, y: f32, end: f32, r: f32) {
-        let mid = y + (end - y) * 0.55;
-        self.drum(0., 0., y, mid, r, r * 0.84, Roof);
-        self.drum(0., 0., mid - 0.012, end, r * 0.85, r * 0.14, Roof);
+        self.dome_of::<DOME_SIDES>(y, end, r);
+    }
+    /// [`Self::dome`] of `N` facets, for a small dome on a busy form.
+    fn dome_of<const N: usize>(&mut self, y: f32, end: f32, r: f32) {
+        let rings = DOME_LATITUDES.map(|lat: f32| {
+            let (s, c) = lat.to_radians().sin_cos();
+            (r * c, y + (end - y) * s)
+        });
+        self.revolve::<N, 4>(rings, Roof);
+    }
+    /// A Mughal onion dome from `y` to `end` on a neck of radius `r`: it swells past its neck,
+    /// then draws in to a point.
+    fn onion(&mut self, y: f32, end: f32, r: f32) {
+        let rings = ONION_PROFILE.map(|(k, h)| (r * k, y + (end - y) * h));
+        self.revolve::<DOME_SIDES, 4>(rings, Roof);
+    }
+    /// A closed solid of revolution round the y axis: `N` facets, rings of (radius, height)
+    /// from the base up, a flat base and a flat top (or a point where the last radius is 0).
+    fn revolve<const N: usize, const R: usize>(&mut self, rings: [(f32, f32); R], part: Part) {
+        let ring = |(r, h): (f32, f32)| {
+            std::array::from_fn::<_, N, _>(|i| {
+                let (s, c) = (i as f32 * std::f32::consts::TAU / N as f32).sin_cos();
+                Vec3::new(c * r, h, -s * r)
+            })
+        };
+        let mut base = ring(rings[0]);
+        for k in 0..R - 1 {
+            let (lo, hi) = (ring(rings[k]), ring(rings[k + 1]));
+            for i in 0..N {
+                let j = (i + 1) % N;
+                if rings[k + 1].0 == 0. {
+                    self.polygon(&[lo[i], lo[j], hi[i]], part, false);
+                } else {
+                    self.polygon(&[lo[i], lo[j], hi[j], hi[i]], part, false);
+                }
+            }
+        }
+        base.reverse();
+        self.polygon(&base, part, false);
+        if rings[R - 1].0 > 0. {
+            self.polygon(&ring(rings[R - 1]), part, false);
+        }
     }
     fn eaves(&mut self, w: f32, y: f32, top: f32, ridge: f32) {
         let bend = y + (top - y) * 0.32;
@@ -125,9 +172,9 @@ pub(super) fn mesh(design: Design) -> Mesh {
     let mut b = Builder::default();
     match design {
         Barn => {
-            b.block([0.; 3], [0.94, 0.61, 0.92], Wall);
+            b.block([0.; 3], [0.86, 0.61, 0.84], Wall);
             b.hip([1., 1.], [0.98, 0.035], 0.59, 1., Roof);
-            b.block([0., 0., 0.46], [0.34, 0.52, 0.045], Roof);
+            b.block([0., 0., 0.43], [0.34, 0.52, 0.045], Roof);
         }
         Granary => {
             for x in [-0.32, 0.32] {
@@ -219,7 +266,11 @@ pub(super) fn mesh(design: Design) -> Mesh {
         Stupa | Bagan | Borobudur => {
             b.steps(if design == Borobudur { 5 } else { 2 }, 0.35, 0.11);
             let y = if design == Stupa { 0.85 } else { 0.68 };
-            b.dome(0.34, y, if design == Borobudur { 0.235 } else { 0.39 });
+            if design == Borobudur {
+                b.dome_of::<8>(0.34, y, 0.235);
+            } else {
+                b.dome(0.34, y, 0.39);
+            }
             b.drum(0., 0., y - 0.03, 1., 0.13, 0.013, Roof);
         }
         Khmer | Shikhara | Gopuram => {
@@ -359,7 +410,11 @@ pub(super) fn mesh(design: Design) -> Mesh {
         }
         Pantheon | Byzantine | Ottoman | Mughal | Iwan => {
             b.hall(0.71, 0.5, 0.69);
-            b.dome(0.48, 1., 0.35);
+            if design == Mughal {
+                b.onion(0.48, 1., 0.27);
+            } else {
+                b.dome(0.48, 1., 0.35);
+            }
             if design == Iwan {
                 b.wings(0.19, 0.77);
                 b.block([0., 0.63, 0.39], [0.84, 0.17, 0.21], Wall);
@@ -445,6 +500,9 @@ pub(super) fn mesh(design: Design) -> Mesh {
                     for x in [-0.35, 0., 0.35] {
                         b.block([x, 0., 0.46], [0.047, 0.63, 0.04], Roof);
                     }
+                    // A brick chimney stack through the roof beside the ridge: the hearth
+                    // moved from the open hall to a chimney in the 1500s and 1600s.
+                    b.block([0.24, 0.5, -0.1], [0.1, 0.5, 0.11], Wall);
                 }
                 Turf => b.wings(0.15, 0.43),
                 WoodlandHouse => b.block([0., 0.55, 0.], [0.46, 0.23, 0.97], Roof),
