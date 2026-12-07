@@ -35,6 +35,7 @@ struct Effect {
     entity: Entity,
     material: Handle<StandardMaterial>,
     light: Option<Entity>,
+    night_only: bool,
     point: DVec3,
 }
 
@@ -105,7 +106,8 @@ fn sync(
         let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
         let mut plumes = 0;
         for v in activity(scene.grid.spec) {
-            let lake = v.kind == ActivityKind::LavaLake;
+            let sulfur = v.kind == ActivityKind::Sulfur;
+            let lake = v.kind == ActivityKind::LavaLake || sulfur;
             if !lake {
                 if plumes == 8 {
                     continue;
@@ -115,17 +117,21 @@ fn sync(
             let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
             let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
             let mesh = if lake {
-                meshes.add(Cylinder::new(v.radius, 1.))
+                meshes.add(Cylinder::new(if sulfur { 10. } else { v.radius }, 1.))
             } else {
                 meshes.add(plume(wind))
             };
             let material = materials.add(StandardMaterial {
-                base_color: if lake {
+                base_color: if sulfur {
+                    Color::srgb(0.07, 0.18, 1.)
+                } else if lake {
                     Color::srgb(1., 0.18, 0.01)
                 } else {
                     Color::srgb(0.75, 0.74, 0.72)
                 },
-                emissive: if lake {
+                emissive: if sulfur {
+                    LinearRgba::rgb(0.18, 0.6, 14.)
+                } else if lake {
                     LinearRgba::rgb(25., 2., 0.05)
                 } else {
                     LinearRgba::BLACK
@@ -148,7 +154,11 @@ fn sync(
                 commands
                     .spawn((
                         PointLight {
-                            color: Color::srgb(1., 0.19, 0.025),
+                            color: if sulfur {
+                                Color::srgb(0.08, 0.2, 1.)
+                            } else {
+                                Color::srgb(1., 0.19, 0.025)
+                            },
                             intensity: 2_000_000.,
                             range: v.radius * 4.,
                             ..default()
@@ -163,6 +173,7 @@ fn sync(
                 material,
                 point,
                 light,
+                night_only: sulfur,
             });
         }
     }
@@ -177,7 +188,7 @@ fn sync(
         let local_m = v.point - DVec3::Y * curvature_drop_m(distance);
         commands.entity(v.entity).insert((
             ScatterAnchor { local_m },
-            if alpha > 0. {
+            if alpha > 0. && (!v.night_only || dusk) {
                 Visibility::Inherited
             } else {
                 Visibility::Hidden

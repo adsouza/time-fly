@@ -98,6 +98,7 @@ struct WaterLook {
     // Three displaced swell components, then three normal-only bands: (dir.x, dir.z,
     // wavelength m, period s), as `wave_phase` takes them.
     waves: array<vec4<f32>, 6>,
+    basins: array<vec4<f32>, 8>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> terrain: TerrainBuffer;
@@ -675,7 +676,15 @@ fn fragment(in: WaterVertexOutput, @builtin(front_facing) is_front: bool) -> Fra
     var pbr_input = pbr_input_from_standard_material(mesh, is_front);
     // A silt plume over tidal water retains the sea's waves and foam.
     let plume = 0.72 * w.estuary * (1.0 - river_w);
-    let tidal = mix(water_tint(water), look.river_silty.rgb, plume);
+    var tidal = mix(water_tint(water), look.river_silty.rgb, plume);
+    for (var k = 0u; k < 8u; k += 2u) {
+        let basin = look.basins[k];
+        if basin.w == 0.0 { break; }
+        if distance(xz, basin.xy) < basin.z {
+            tidal = look.basins[k + 1u].rgb;
+            break;
+        }
+    }
     let own = mix(tidal, river_tint(water, length(w.flow)), river_w);
     let foam_colour = mix(vec3<f32>(0.85, 0.88, 0.86), WHITE_WATER, river_w);
     let albedo = mix(own, foam_colour, foam);

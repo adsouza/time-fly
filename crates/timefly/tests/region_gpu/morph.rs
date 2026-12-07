@@ -835,9 +835,14 @@ fn volcanic_feature_height_matches_collision() {
             let radius = 35. + rng.unit() * 120.;
             vents.push(Crater {
                 center_radius_rim: [x, z, radius, 1400.],
-                depth_slope: [80., 0.15, if i % 2 == 0 { radius + 58. } else { 0. }, 0.],
+                depth_slope: match i % 4 {
+                    0 => [80., 0.15, radius + 58., 0.],
+                    1 => [80., 0.15, 0., 0.],
+                    2 => [1200., 0., radius + 65., -1.],
+                    _ => [0., 1., 45., -2.],
+                },
             });
-            for offset in [0., radius, 490., rng.unit() * 500.] {
+            for offset in [0., 19., radius, radius + 28., 490., rng.unit() * 500.] {
                 for dz in [-0.03125, 0., 0.03125] {
                     probes.push([x + offset, z + dz, 1200., 0.]);
                 }

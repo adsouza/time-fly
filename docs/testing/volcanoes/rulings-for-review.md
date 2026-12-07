@@ -94,3 +94,18 @@ per radius for larger basins. Sub-cell channels still need a field check.
   cap uses a circular approximation with the summit crater excluded, sized
   to IDEAM's 2024 area. Earlier margins and Baker's ice are schematic.
   Check the Lagunilla corridor and the placement exclusion at Armero.
+
+## Plugs, necks and crater lakes
+
+- The column and dike approximations sharpen Devils Tower, Shiprock and
+  Salisbury Crags below the spacing of the height grid. Inspect steep faces
+  and the ends of the walls at low altitude.
+- The three Kelimutu palettes use representative colours. The November 1989
+  GVP account guides 1991. NASA's 2016 imagery illustrates variability for
+  the modern proxy. The RGB values are artistic estimates. Earlier stops use
+  ordinary lake water. The acid lake at Ijen has a steady turquoise tint.
+  The blue sulfur glow is visible after dusk.
+- Maug's three island outlines approximate a flooded rim. Check the passages,
+  and compare Cleveland's eastern coast against the connecting land.
+- The Fogo eruption footprint and the smaller buried area are schematic.
+  Inspect the two former village locations north-west of the cone.

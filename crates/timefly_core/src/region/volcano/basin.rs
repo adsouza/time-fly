@@ -24,9 +24,17 @@ pub(super) struct Landform {
     #[serde(default)]
     pub bearing_deg: f64,
     pub lake_m: Option<f64>,
+    #[serde(default)]
+    pub water_colours: Vec<WaterColour>,
     pub seed_m: Option<[f64; 2]>,
     #[serde(skip)]
     masks: Mutex<HashMap<u64, Mask>>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct WaterColour {
+    pub through_years_ago: f64,
+    pub linear_rgb: [f32; 3],
 }
 
 #[derive(Deserialize, PartialEq)]

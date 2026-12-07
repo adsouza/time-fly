@@ -38,7 +38,7 @@ is retained. Continental routing stays unchanged.
 
 ## Full catalog
 
-The 51 systems cover the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md).
+The 51 original systems form the migration fixture. The 48 additions complete the [planned list](../../docs/superpowers/plans/2026-12-03-volcanoes-and-landmarks.md).
 Coordinates, summit references and event years were checked against the
 [Smithsonian GVP web services](https://volcano.si.edu/database/webservices.cfm)
 using the Holocene and Pleistocene volcano layers and the Holocene eruption
@@ -65,8 +65,35 @@ runtime network dependency on these services.
 - Small summit profiles use the shared flight and shader model. Wide basins,
   shields, domes, rifts and the St. Helens breach use the sampled grid. On
   Hawaiʻi the smaller features blend into Mauna Loa. Ordering is significant
-  where footprints overlap. The display model omits individual lava flows,
-  changing glacier outlines, plume particles and emissive lava.
+  where footprints overlap. The [flight list](../../docs/testing/volcanoes/playtest.md) covers 99 groups.
+
+## Composite relief
+
+The site frame uses metres east and south. The outer state is resolved first.
+Ordered `landforms` contain nested calderas, cones, domes, columns and dikes.
+A `collapse` uses a clockwise bearing from north, half-width, runout, floor
+and downhill grade. Each `vent_chains` segment includes both endpoints.
+The terrain and collision shaders share a spatial index of small craters,
+columns and dikes. Ordered `features` refer to WGS84 polygons by file stem
+and feature ID. Deposits stack in metres and the youngest exposed material
+governs recovery. Burial survives later deposits. At mapped coastal sites
+a polygon authorizes land and seabed changes. Outside the polygons the
+original bed and sea mask stand. The five original coast profiles retain
+their legacy boundaries.
+
+Coordinates, documented dates and summit references come from the linked
+site sources. The new polygons marked schematic, local offsets, depths,
+thicknesses, grades, extents and profile radii are modeling estimates unless
+the notes identify a measurement. `reference_bed_m` is the expected model
+height at the group origin for regression testing. See the
+[reconstruction notes](../../docs/testing/volcanoes/rulings-for-review.md)
+for survey gaps. Every GeoJSON file is embedded at build time.
+
+A feature is active at ages up to and including `from_years_ago` and ends
+when the next state takes over. In years before 2026 the predicate is
+`until_years_ago < age <= from_years_ago`, with a missing lower bound
+including Present. Activity intervals are calendar years. The rendering
+rule requires coverage of the whole ten-year window.
 
 ## Kilimanjaro ice
 

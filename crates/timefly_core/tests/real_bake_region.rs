@@ -3501,3 +3501,21 @@ fn volcano_island_reconstructions_on_real_tiles() {
         }
     }
 }
+
+/// Keep this probe identical on both sides of the volcano change. The
+/// returned duration measures RegionPrep and grid generation without tile I/O.
+#[test]
+#[ignore = "timing probe, needs the real terrain bake"]
+fn volcanic_region_prep_times() {
+    for (name, lat, lon) in [
+        ("Auvergne", 45.775, 2.97),
+        ("Kamchatka", 56.056, 160.642),
+        ("Java", -7.54, 110.446),
+        ("Etna", 37.748, 14.999),
+        ("Fuji", 35.361, 138.728),
+    ] {
+        let (grid, _, duration) = climate_region_grid(lat, lon, 0., None);
+        std::hint::black_box(&grid);
+        eprintln!("prep {name} {} us", duration.as_micros());
+    }
+}

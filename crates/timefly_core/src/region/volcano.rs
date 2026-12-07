@@ -119,6 +119,7 @@ pub enum ActivityKind {
     Plume,
     LavaLake,
     Fumarole,
+    Sulfur,
 }
 
 #[derive(Deserialize)]
@@ -171,6 +172,42 @@ pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
         }
     }
     active
+}
+
+/// Paired region-local footprints and linear water colours, in catalog order.
+/// The shader applies each tint to standing water within its basin only.
+pub fn lake_colours(spec: RegionSpec) -> [[f32; 4]; 8] {
+    let frame = spec.frame();
+    let mut rows = [[0.; 4]; 8];
+    let mut pairs = rows.as_chunks_mut::<2>().0.iter_mut();
+    for vent in VENTS.iter() {
+        if vent.state(spec.snapshot).is_none() {
+            continue;
+        }
+        for f in &vent.site.landforms {
+            if !f.active(spec.snapshot) {
+                continue;
+            }
+            let Some(c) = f
+                .water_colours
+                .iter()
+                .find(|c| spec.snapshot.0 <= c.through_years_ago)
+            else {
+                continue;
+            };
+            let [x, z] = f.center_m;
+            let Some((u, w)) = frame.dir_to_local(vent.frame.local_to_dir(x, z)) else {
+                continue;
+            };
+            if u.abs().max(w.abs()) > super::REGION_SIZE_M / 2. + f.radius_m {
+                continue;
+            }
+            let [r, g, b] = c.linear_rgb;
+            *pairs.next().expect("coloured basin capacity") =
+                [[u as f32, w as f32, f.radius_m as f32, 1.], [r, g, b, 1.]];
+        }
+    }
+    rows
 }
 
 struct Vent {
@@ -606,6 +643,7 @@ fn profile(
         lake: lake.map(|l| l + shift),
         deposit: if (v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age))
             || (v.site.id == "mount-kenya" && r < 2000. && KENYA_ICE.contains(dir, age))
+            || (v.site.id == "redoubt" && r < 3000. && (x.abs() > 690. || z > 0.))
             || (v.site.id == "mount-baker" && r < 2300. && (x - 260.).hypot(z - 810.) > 380.)
             || (v.site.id == "nevado-del-ruiz"
                 && age.0 <= 97.
@@ -694,6 +732,47 @@ impl Crater {
             if v.state(spec.snapshot).is_none() {
                 continue;
             }
+            // A negative fourth component marks a plug (-1) or dike (-2).
+            // Cache the line direction in the receiving region's tangent frame.
+            for form in v.site.landforms.iter().filter(|f| {
+                f.active(spec.snapshot)
+                    && matches!(f.kind, basin::Shape::Dike | basin::Shape::Column)
+            }) {
+                let [u, w] = form.center_m;
+                let dir = v.frame.local_to_dir(u, w);
+                let Some((x, z)) = frame.dir_to_local(dir) else {
+                    continue;
+                };
+                if x.abs().max(z.abs()) > super::REGION_SIZE_M / 2. + form.extent_m + 400. {
+                    continue;
+                }
+                let Some(bed) = floor(dir) else { continue };
+                if form.kind == basin::Shape::Column {
+                    let base =
+                        floor(v.frame.local_to_dir(u + form.extent_m, w)).unwrap_or(v.site.base_m);
+                    out.push(Self {
+                        center_radius_rim: [x as f32, z as f32, form.radius_m as f32, bed as f32],
+                        depth_slope: [base as f32, 0., form.extent_m as f32, -1.],
+                    });
+                } else {
+                    let (sin, cos) = form.bearing_deg.to_radians().sin_cos();
+                    let Some((a, b)) =
+                        frame.dir_to_local(v.frame.local_to_dir(u + sin * 100., w - cos * 100.))
+                    else {
+                        continue;
+                    };
+                    let length = (a - x).hypot(b - z);
+                    out.push(Self {
+                        center_radius_rim: [x as f32, z as f32, form.extent_m as f32, bed as f32],
+                        depth_slope: [
+                            ((a - x) / length) as f32,
+                            ((b - z) / length) as f32,
+                            form.radius_m as f32,
+                            -2.,
+                        ],
+                    });
+                }
+            }
             for chain in v
                 .site
                 .vent_chains
@@ -762,7 +841,24 @@ impl Crater {
         if d >= r + 400. {
             return h;
         }
-        let [depth, slope, ..] = self.depth_slope;
+        let [depth, slope, edge, kind] = self.depth_slope;
+        if kind == -2. {
+            let dx = x - cx;
+            let dz = z - cz;
+            let along = (dx * depth + dz * slope).clamp(-r, r);
+            let distance = ((dx - depth * along).powi(2) + (dz - slope * along).powi(2)).sqrt();
+            if distance >= edge {
+                return h;
+            }
+            let t = distance / edge;
+            return rim + (h - rim) * (t * t * (3. - 2. * t));
+        }
+        if kind == -1. {
+            let t = ((d - r) / (edge - r)).clamp(0., 1.);
+            let wall = rim + (depth - rim) * (t * t * (3. - 2. * t));
+            let fade = ((d - edge) / 260.).clamp(0., 1.);
+            return wall + (h - wall) * (fade * fade * (3. - 2. * fade));
+        }
         let t = ((d / r - 0.32) / 0.68).clamp(0., 1.);
         let profile = rim - depth * (1. - t * t * (3. - 2. * t)) - slope * (d - r).max(0.);
         let reach = self.depth_slope[2];
@@ -903,8 +999,8 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 81);
-        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 11);
+        assert_eq!(VENTS.len(), 99);
+        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 15);
         for v in VENTS.iter() {
             let site = &v.site;
             if let Some(target) = site.reference_bed_m {
@@ -1437,4 +1533,57 @@ fn volcano_second_tier_changes_at_the_documented_stops() {
             assert!(!p(older).buried && p(younger).buried);
         }
     }
+}
+
+#[test]
+fn volcano_third_tier_stop_pairs() {
+    let sample = |id: &str, age, x, z| {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1650.).unwrap()
+    };
+    assert_eq!(sample("quilotoa", 1000., 0., 0.).lake, None);
+    assert_eq!(sample("quilotoa", 500., 0., 0.).lake, Some(3500.));
+    assert!(!sample("fogo", 35., -2100., -2650.).buried);
+    assert!(sample("fogo", 0., -2100., -2650.).buried);
+    assert!(sample("pico", 250., -1300., -2700.).deposit.is_some());
+    assert!(sample("pico", 500., -1300., -2700.).deposit.is_none());
+    assert_eq!(sample("maug", 0., 0., 0.).sea, Some(true));
+    assert_eq!(sample("maug", 0., 1100., 0.).sea, Some(false));
+    for x in [-570., 0., 470.] {
+        assert!(sample("kelimutu", 0., x, 0.).lake.is_some());
+    }
+}
+
+#[test]
+fn volcano_plugs_and_dikes_retain_subgrid_relief() {
+    for (id, expected) in [("devils-tower", 1558.), ("shiprock", 2188.)] {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        let shapes = Crater::for_region(RegionSpec::new(v.frame.center, YearsBp(0.), 7), |dir| {
+            profile(v, dir, YearsBp(0.), |_| 0., 1500.).map(|s| s.height)
+        });
+        let read = |x, z| shapes.iter().fold(1500., |h, s| s.height(x, z, h));
+        assert!((read(0., 0.) - expected).abs() < 0.5);
+        if id == "shiprock" {
+            assert!(read(0., 2700.) > read(85., 2700.) + 20.);
+            assert_eq!(read(0., 5000.), 1500.);
+        } else {
+            assert_eq!(read(70., 0.), expected);
+            assert!(read(140., 0.) < 1310.);
+        }
+    }
+}
+
+#[test]
+fn volcano_colours_follow_the_dated_lakes() {
+    let center = VENTS
+        .iter()
+        .find(|v| v.site.id == "kelimutu")
+        .unwrap()
+        .frame
+        .center;
+    let palette = |age| lake_colours(RegionSpec::new(center, YearsBp(age), 7));
+    assert_ne!(palette(0.)[1], palette(35.)[1]);
+    assert_ne!(palette(0.)[1], palette(0.)[3]);
+    assert_ne!(palette(0.)[3], palette(0.)[5]);
+    assert_eq!(palette(97.), [[0.; 4]; 8]);
 }

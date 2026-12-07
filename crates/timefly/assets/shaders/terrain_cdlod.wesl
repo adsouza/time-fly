@@ -209,6 +209,23 @@ fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
         let d = length(xz - vent.xy);
         if d >= r + 400.0 { continue; }
         let shape = volcanic_features[i + 1u];
+        if shape.w == -2.0 {
+            let delta = xz - vent.xy;
+            let along = clamp(dot(delta, shape.xy), -r, r);
+            let dist = length(delta - shape.xy * along);
+            if dist < shape.z {
+                let t = dist / shape.z;
+                height = vent.w + (height - vent.w) * (t*t*(3.0 - 2.0*t));
+            }
+            continue;
+        }
+        if shape.w == -1.0 {
+            let t = clamp((d - r) / (shape.z - r), 0.0, 1.0);
+            let wall = vent.w + (shape.x - vent.w) * (t*t*(3.0 - 2.0*t));
+            let f = clamp((d - shape.z) / 260.0, 0.0, 1.0);
+            height = wall + (height - wall) * (f*f*(3.0 - 2.0*f));
+            continue;
+        }
         let t = clamp((d / r - 0.32) / 0.68, 0.0, 1.0);
         let profile = vent.w - shape.x * (1.0 - t*t*(3.0 - 2.0*t))
             - shape.y * max(d - r, 0.0);

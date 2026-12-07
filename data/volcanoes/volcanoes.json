@@ -2980,5 +2980,989 @@
       "https://volcano.si.edu/volcano.cfm?vn=222100"
     ],
     "events": []
+  },
+  {
+    "id": "devils-tower",
+    "name": "Devils Tower",
+    "lat": 44.5902,
+    "lon": -104.7146,
+    "radius_m": 1070,
+    "base_m": 1280,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": 1294,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "column",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 74,
+        "extent_m": 137,
+        "rim_m": 1558,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 1558,
+    "sources": [
+      "https://www.nps.gov/deto/faqs.htm"
+    ],
+    "events": []
+  },
+  {
+    "id": "shiprock",
+    "name": "Shiprock",
+    "lat": 36.6874,
+    "lon": -108.8365,
+    "radius_m": 6200,
+    "base_m": 1650,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": 1680,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "dike",
+        "center_m": [
+          0,
+          2390
+        ],
+        "radius_m": 28,
+        "extent_m": 2360,
+        "rim_m": 31,
+        "depth_m": 0,
+        "from_years_ago": 26000,
+        "bearing_deg": 0
+      },
+      {
+        "kind": "dike",
+        "center_m": [
+          1550,
+          -930
+        ],
+        "radius_m": 32,
+        "extent_m": 1710,
+        "rim_m": 41,
+        "depth_m": 0,
+        "from_years_ago": 26000,
+        "bearing_deg": 59
+      },
+      {
+        "kind": "dike",
+        "center_m": [
+          -1730,
+          -770
+        ],
+        "radius_m": 39,
+        "extent_m": 1760,
+        "rim_m": 35,
+        "depth_m": 0,
+        "from_years_ago": 26000,
+        "bearing_deg": 246
+      },
+      {
+        "kind": "column",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 112,
+        "extent_m": 412,
+        "rim_m": 2188,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 2188,
+    "sources": [
+      "https://geoinfo.nmt.edu/tour/landmarks/shiprock/"
+    ],
+    "events": []
+  },
+  {
+    "id": "arthurs-seat",
+    "name": "Arthur’s Seat",
+    "lat": 55.944,
+    "lon": -3.161,
+    "radius_m": 1270,
+    "base_m": 48,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 251,
+        "radius_m": 25,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "dike",
+        "center_m": [
+          -490,
+          30
+        ],
+        "radius_m": 68,
+        "extent_m": 416,
+        "rim_m": 46,
+        "depth_m": 0,
+        "from_years_ago": 26000,
+        "bearing_deg": 22
+      }
+    ],
+    "reference_bed_m": 251,
+    "sources": [
+      "https://www.bgs.ac.uk/discovering-geology/maps-and-resources/office-geology/geology-of-arthurs-seat/"
+    ],
+    "events": []
+  },
+  {
+    "id": "puy-de-dome",
+    "name": "Puy de Dôme and Chaîne des Puys",
+    "gvp": 210020,
+    "lat": 45.775,
+    "lon": 2.97,
+    "radius_m": 21700,
+    "base_m": 915,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "dome",
+        "rim_m": 1464,
+        "radius_m": 125,
+        "depth_m": 0,
+        "extent_m": 1090
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 1464,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=210020"
+    ],
+    "events": [],
+    "vent_chains": [
+      {
+        "start_m": [
+          490,
+          -1340
+        ],
+        "end_m": [
+          2050,
+          -10300
+        ],
+        "count": 11,
+        "radius_m": 150,
+        "height_m": 172,
+        "depth_m": 76,
+        "extent_m": 401,
+        "from_years_ago": 26000
+      },
+      {
+        "start_m": [
+          1980,
+          -11250
+        ],
+        "end_m": [
+          560,
+          -16450
+        ],
+        "count": 7,
+        "radius_m": 129,
+        "height_m": 145,
+        "depth_m": 63,
+        "extent_m": 365,
+        "from_years_ago": 26000
+      },
+      {
+        "start_m": [
+          -610,
+          1380
+        ],
+        "end_m": [
+          -2810,
+          13700
+        ],
+        "count": 14,
+        "radius_m": 144,
+        "height_m": 160,
+        "depth_m": 61,
+        "extent_m": 410,
+        "from_years_ago": 26000
+      }
+    ]
+  },
+  {
+    "id": "sete-cidades",
+    "name": "Sete Cidades",
+    "gvp": 382080,
+    "lat": 37.87,
+    "lon": -25.78,
+    "radius_m": 5700,
+    "base_m": 80,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 856,
+        "radius_m": 2600,
+        "depth_m": 570
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          -490
+        ],
+        "radius_m": 1480,
+        "extent_m": 1720,
+        "rim_m": 337,
+        "depth_m": 105,
+        "from_years_ago": 26000,
+        "lake_m": 259,
+        "aspect": 1.32
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          170,
+          1320
+        ],
+        "radius_m": 710,
+        "extent_m": 910,
+        "rim_m": 320,
+        "depth_m": 84,
+        "from_years_ago": 26000,
+        "lake_m": 259
+      }
+    ],
+    "reference_bed_m": 232,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=382080"
+    ],
+    "events": []
+  },
+  {
+    "id": "kelimutu",
+    "name": "Kelimutu",
+    "gvp": 264140,
+    "lat": -8.77,
+    "lon": 121.82,
+    "radius_m": 2430,
+    "base_m": 1050,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 1639,
+        "radius_m": 780,
+        "depth_m": 42
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          -570,
+          0
+        ],
+        "radius_m": 192,
+        "extent_m": 240,
+        "rim_m": 1610,
+        "depth_m": 115,
+        "from_years_ago": 26000,
+        "lake_m": 1560,
+        "water_colours": [
+          {
+            "through_years_ago": 10,
+            "linear_rgb": [
+              0.025,
+              0.09,
+              0.14
+            ]
+          },
+          {
+            "through_years_ago": 37,
+            "linear_rgb": [
+              0.035,
+              0.22,
+              0.115
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 245,
+        "extent_m": 278,
+        "rim_m": 1622,
+        "depth_m": 170,
+        "from_years_ago": 26000,
+        "lake_m": 1540,
+        "water_colours": [
+          {
+            "through_years_ago": 10,
+            "linear_rgb": [
+              0.025,
+              0.5,
+              0.44
+            ]
+          },
+          {
+            "through_years_ago": 37,
+            "linear_rgb": [
+              0.04,
+              0.29,
+              0.13
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          470,
+          0
+        ],
+        "radius_m": 178,
+        "extent_m": 212,
+        "rim_m": 1612,
+        "depth_m": 106,
+        "from_years_ago": 26000,
+        "lake_m": 1550,
+        "water_colours": [
+          {
+            "through_years_ago": 10,
+            "linear_rgb": [
+              0.31,
+              0.06,
+              0.035
+            ]
+          },
+          {
+            "through_years_ago": 37,
+            "linear_rgb": [
+              0.34,
+              0.08,
+              0.035
+            ]
+          }
+        ]
+      }
+    ],
+    "reference_bed_m": 1452,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=264140",
+      "https://science.nasa.gov/earth/earth-observatory/volcanic-mood-rings-92377/",
+      "https://volcano.si.edu/showreport.cfm?doi=10.5479%2Fsi.GVP.SEAN198911-264140"
+    ],
+    "events": []
+  },
+  {
+    "id": "ijen",
+    "name": "Ijen",
+    "gvp": 263350,
+    "lat": -8.058,
+    "lon": 114.242,
+    "radius_m": 6600,
+    "base_m": 1500,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2400,
+        "radius_m": 530,
+        "depth_m": 435
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 545,
+        "extent_m": 790,
+        "rim_m": 2400,
+        "depth_m": 435,
+        "from_years_ago": 26000,
+        "lake_m": 2148,
+        "aspect": 1.33,
+        "bearing_deg": 90,
+        "water_colours": [
+          {
+            "through_years_ago": 26000,
+            "linear_rgb": [
+              0.04,
+              0.47,
+              0.41
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          2110,
+          1730
+        ],
+        "radius_m": 120,
+        "extent_m": 1900,
+        "rim_m": 2769,
+        "depth_m": 65,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 1965,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=263350"
+    ],
+    "events": [],
+    "activity": [
+      {
+        "kind": "sulfur",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=263350",
+        "from": 2000,
+        "to": 2026,
+        "lat": -8.0609,
+        "lon": 114.2447
+      }
+    ]
+  },
+  {
+    "id": "quilotoa",
+    "name": "Quilotoa",
+    "gvp": 352060,
+    "lat": -0.858,
+    "lon": -78.903,
+    "radius_m": 5150,
+    "base_m": 3120,
+    "states": [
+      {
+        "through_years_ago": 746,
+        "form": "caldera",
+        "rim_m": 3900,
+        "radius_m": 1500,
+        "depth_m": 640,
+        "lake_m": 3500
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 4100,
+        "radius_m": 190,
+        "depth_m": 65
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 3260,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=352060"
+    ],
+    "events": [
+      {
+        "id": "quilotoa-1280",
+        "changes_land": true,
+        "years_ago": 746,
+        "text": "the eruption around 1280 left a lake-filled caldera"
+      }
+    ]
+  },
+  {
+    "id": "suswa",
+    "name": "Suswa",
+    "gvp": 222110,
+    "lat": -1.151,
+    "lon": 36.357,
+    "radius_m": 9870,
+    "base_m": 1660,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 2356,
+        "radius_m": 6000,
+        "depth_m": 430
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          -1050,
+          1450
+        ],
+        "radius_m": 2750,
+        "extent_m": 3350,
+        "rim_m": 2160,
+        "depth_m": 321,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          -1100,
+          1450
+        ],
+        "radius_m": 700,
+        "extent_m": 1740,
+        "rim_m": 2030,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 1853,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=222110"
+    ],
+    "events": []
+  },
+  {
+    "id": "tongariro",
+    "name": "Ngauruhoe and Tongariro",
+    "gvp": 241080,
+    "lat": -39.1567,
+    "lon": 175.632,
+    "radius_m": 8900,
+    "base_m": 1140,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2291,
+        "radius_m": 230,
+        "depth_m": 145,
+        "extent_m": 2340
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          100,
+          -3100
+        ],
+        "radius_m": 315,
+        "extent_m": 2170,
+        "rim_m": 1978,
+        "depth_m": 120,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          2050,
+          -4700
+        ],
+        "radius_m": 310,
+        "extent_m": 550,
+        "rim_m": 1780,
+        "depth_m": 86,
+        "from_years_ago": 26000,
+        "lake_m": 1724
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          1170,
+          -5450
+        ],
+        "radius_m": 170,
+        "extent_m": 360,
+        "rim_m": 1650,
+        "depth_m": 103,
+        "from_years_ago": 14
+      }
+    ],
+    "reference_bed_m": 2146,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=241080"
+    ],
+    "events": [
+      {
+        "id": "tongariro-2012",
+        "changes_land": true,
+        "years_ago": 14,
+        "text": "the 2012 eruptions opened new pits at Te Maari"
+      }
+    ]
+  },
+  {
+    "id": "whakaari",
+    "name": "Whakaari / White Island",
+    "gvp": 241040,
+    "lat": -37.52,
+    "lon": 177.18,
+    "radius_m": 1730,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 294,
+        "radius_m": 440,
+        "depth_m": 266,
+        "extent_m": 1401.3000000000002
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 28,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=241040"
+    ],
+    "events": [],
+    "coast": "mapped",
+    "activity": [
+      {
+        "kind": "fumarole",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=241040",
+        "from": 1976,
+        "to": 2026
+      }
+    ],
+    "features": [
+      {
+        "outline": "whakaari#island",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      }
+    ]
+  },
+  {
+    "id": "maug",
+    "name": "Maug Islands",
+    "gvp": 284143,
+    "lat": 20.02,
+    "lon": 145.22,
+    "radius_m": 2650,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": -118,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": -118,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=284143"
+    ],
+    "events": [],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "maug#basin",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      },
+      {
+        "outline": "maug#east",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": 203,
+        "before_m": 203
+      },
+      {
+        "outline": "maug#west",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": 227,
+        "before_m": 227
+      },
+      {
+        "outline": "maug#north",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": 216,
+        "before_m": 216
+      }
+    ]
+  },
+  {
+    "id": "cleveland",
+    "name": "Cleveland",
+    "gvp": 311240,
+    "lat": 52.825,
+    "lon": -169.944,
+    "radius_m": 5900,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1730,
+        "radius_m": 115,
+        "depth_m": 85,
+        "extent_m": 4779.0
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 1645,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=311240"
+    ],
+    "events": [],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "cleveland#island",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      }
+    ]
+  },
+  {
+    "id": "sarychev",
+    "name": "Sarychev Peak",
+    "gvp": 290240,
+    "lat": 48.092,
+    "lon": 153.2,
+    "radius_m": 4630,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1496,
+        "radius_m": 150,
+        "depth_m": 105,
+        "extent_m": 3750.3
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 1391,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=290240"
+    ],
+    "events": [],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "sarychev#island",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      }
+    ]
+  },
+  {
+    "id": "pico",
+    "name": "Pico",
+    "gvp": 382020,
+    "lat": 38.47,
+    "lon": -28.4,
+    "radius_m": 8390,
+    "base_m": 65,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2351,
+        "radius_m": 65,
+        "depth_m": 20
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 2331,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=382020"
+    ],
+    "events": [
+      {
+        "id": "pico-1718",
+        "changes_land": true,
+        "years_ago": 308,
+        "text": "lava descended toward both coasts in 1718"
+      },
+      {
+        "id": "pico-1720",
+        "changes_land": true,
+        "years_ago": 306,
+        "text": "another flow reached the southeast coast in 1720"
+      }
+    ],
+    "features": [
+      {
+        "outline": "pico#north",
+        "from_years_ago": 308,
+        "kind": "flow",
+        "thickness_m": 12,
+        "class": "lava"
+      },
+      {
+        "outline": "pico#southeast",
+        "from_years_ago": 306,
+        "kind": "flow",
+        "thickness_m": 9,
+        "class": "lava"
+      }
+    ]
+  },
+  {
+    "id": "fogo",
+    "name": "Fogo",
+    "gvp": 384010,
+    "lat": 14.95,
+    "lon": -24.35,
+    "radius_m": 9750,
+    "base_m": 220,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "collapse",
+        "rim_m": 2640,
+        "radius_m": 4340,
+        "depth_m": 940,
+        "collapse": {
+          "bearing_deg": 90,
+          "half_width_m": 2700,
+          "runout_m": 7100,
+          "floor_m": 1620,
+          "grade": 0.11
+        }
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 240,
+        "extent_m": 2330,
+        "rim_m": 2829,
+        "depth_m": 150,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 2679,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=384010"
+    ],
+    "events": [
+      {
+        "id": "fogo-2014",
+        "changes_land": true,
+        "years_ago": 12,
+        "text": "the 2014–15 flows buried Portela and Bangaeira"
+      }
+    ],
+    "features": [
+      {
+        "outline": "fogo#cha",
+        "from_years_ago": 12,
+        "kind": "flow",
+        "thickness_m": 13,
+        "class": "lava"
+      },
+      {
+        "outline": "fogo#villages",
+        "from_years_ago": 12,
+        "kind": "flow",
+        "thickness_m": 6,
+        "class": "lava",
+        "buried": true
+      }
+    ]
+  },
+  {
+    "id": "nyamuragira",
+    "name": "Nyamuragira",
+    "gvp": 223020,
+    "lat": -1.408,
+    "lon": 29.2,
+    "radius_m": 7950,
+    "base_m": 1650,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "shield",
+        "rim_m": 3058,
+        "radius_m": 1080,
+        "depth_m": 315
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 2743,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=223020"
+    ],
+    "events": [
+      {
+        "id": "nyamuragira-2011",
+        "changes_land": true,
+        "years_ago": 15,
+        "text": "the 2011–12 eruption spread lava over the eastern flank"
+      }
+    ],
+    "features": [
+      {
+        "outline": "nyamuragira#east",
+        "from_years_ago": 15,
+        "kind": "flow",
+        "thickness_m": 15,
+        "class": "lava"
+      },
+      {
+        "outline": "nyamuragira#south",
+        "from_years_ago": 88,
+        "kind": "flow",
+        "thickness_m": 8,
+        "class": "lava"
+      }
+    ]
+  },
+  {
+    "id": "redoubt",
+    "name": "Redoubt",
+    "gvp": 313030,
+    "lat": 60.485,
+    "lon": -152.743,
+    "radius_m": 8630,
+    "base_m": 710,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "collapse",
+        "rim_m": 3108,
+        "radius_m": 840,
+        "depth_m": 420,
+        "collapse": {
+          "bearing_deg": 5,
+          "half_width_m": 830,
+          "runout_m": 3450,
+          "floor_m": 2490,
+          "grade": 0.11
+        }
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 2688,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=313030"
+    ],
+    "events": []
   }
 ]
