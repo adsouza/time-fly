@@ -9,6 +9,57 @@ use crate::{
 
 pub const YARD_M: f64 = 34.;
 
+/// Animals a farm keeps in its stockyard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Livestock {
+    Cattle,
+    Sheep,
+    Llama,
+}
+
+/// The livestock farms kept at a present-day `lat`, `lon` (degrees) and
+/// `age` (years before present); empty where none were herded yet. Cattle
+/// and sheep spread from the Near East from about 10 ka, reached Europe and
+/// South Asia by 8 ka, northern Africa by 7 ka, East Asia by 5 ka and southern
+/// Africa by 2 ka. The Americas herded only Andean llamas before about 1550,
+/// and Australia nothing before 1800.
+pub fn herded(lat: f64, lon: f64, age: f64) -> &'static [Livestock] {
+    use Livestock::*;
+    let year = PRESENT_YEAR_CE as f64 - age;
+    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
+    if lat < -60. || lat.abs() > 72. {
+        return &[];
+    }
+    if (-170.0..=-30.).contains(&lon) {
+        return if year >= 1550. {
+            &[Cattle, Sheep]
+        } else if age <= 6000. && inside(-25., -5., -80., -63.) {
+            &[Llama]
+        } else {
+            &[]
+        };
+    }
+    if lat < -10. && lon > 110. {
+        return if year >= 1800. {
+            &[Sheep, Sheep, Cattle]
+        } else {
+            &[]
+        };
+    }
+    let spread = if inside(25., 42., 25., 60.) {
+        10_000.
+    } else if lon > 95. {
+        5_000.
+    } else if (-36.0..-5.).contains(&lat) && lon < 52. {
+        2_000.
+    } else if lat < 25. && lon < 52. {
+        7_000.
+    } else {
+        8_000.
+    };
+    if age <= spread { &[Cattle, Sheep] } else { &[] }
+}
+
 pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     let candidates = std::mem::take(&mut layout.fields);
     if !site.farming || site.city || site.tier == Tier::Camp || candidates.is_empty() {
@@ -48,7 +99,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
         return;
     };
     let village_height = blended_height_m(grid, x, z);
-    let mut best = None;
+    let mut options = Vec::with_capacity(4);
     let mut tried = [false; 4];
     'sector: for patch in candidates {
         let [x, z] = patch.area.centre;
@@ -122,11 +173,50 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
         let rise = ((heights[0] + heights[1]) * 0.5 - village_height).clamp(-10., 10.);
         let tie = sites::seed_unit_at(site.seed, 72, side as u64) as f32;
         let score = relief + 0.3 * rise + tie - if water { 6. } else { 0. } - alignment as f32 * 2.;
-        if best.is_none_or(|(old, _, _)| score < old) {
-            best = Some((score, edge, yaw));
+        options.push((score, edge, yaw));
+    }
+    // The best side first; if its farmyard would stand in water, the next.
+    options.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let geo = crate::geo::render_to_geo(site.centre);
+    let (lat, lon) = crate::geo::geo_to_latlon(geo);
+    let pen = (inputs.landuse)(geo).pasture.unwrap_or_default() > 0.02
+        && !herded(lat, lon, inputs.age().0).is_empty();
+    for (_, edge, yaw) in options {
+        if let Some(buildings) = farmyard(&carry, &basis, grid, site, modern, pen, edge, yaw) {
+            let (s, c) = yaw.sin_cos();
+            let at = |u: f64, v: f64| [edge[0] + c * u + s * v, edge[1] - s * u + c * v];
+            layout.buildings.extend(buildings);
+            layout.paths.push(Path {
+                points: vec![edge, at(YARD_M + length, 0.)],
+                width_m: lane,
+            });
+            layout.fields.push(FieldPatch {
+                area: OrientedRect {
+                    centre: at(YARD_M + length / 2., 0.),
+                    half: [length / 2., width / 2.],
+                    yaw,
+                },
+                lane_m: lane,
+                strip_m: strip,
+            });
+            return;
         }
     }
-    let Some((_, edge, yaw)) = best else { return };
+}
+
+/// The farm buildings beside `edge`, facing `yaw`, or `None` if any of them
+/// would stand in water.
+#[allow(clippy::too_many_arguments)]
+fn farmyard(
+    carry: &SiteCarry,
+    basis: &crate::worldgen::frame::FrameBasis,
+    grid: &crate::worldgen::grid::RegionGrid,
+    site: &Site,
+    modern: bool,
+    pen: bool,
+    edge: [f64; 2],
+    yaw: f64,
+) -> Option<Vec<Building>> {
     let (s, c) = yaw.sin_cos();
     let at = |u: f64, v: f64| [edge[0] + c * u + s * v, edge[1] - s * u + c * v];
     let mut buildings = Vec::with_capacity(3);
@@ -157,11 +247,7 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     } else if !matches!(site.style, Style::Ring | Style::Spheres | Style::Terraces) {
         add(Design::Hayrick, 23., -9., [2.5; 2], 4.);
     }
-    if (inputs.landuse)(crate::geo::render_to_geo(site.centre))
-        .pasture
-        .unwrap_or_default()
-        > 0.02
-    {
+    if pen {
         add(Design::Stockyard, 14., 12., [9., 7.], 1.6);
     }
     for b in &buildings {
@@ -171,26 +257,33 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
             .into_iter()
             .chain([b.footprint.centre])
         {
-            let Some((x, z)) = carry.point(&basis, p) else {
-                return;
-            };
+            let (x, z) = carry.point(basis, p)?;
             if blended_surface_m(grid, x, z) > blended_height_m(grid, x, z) + 0.05 {
-                return;
+                return None;
             }
         }
     }
-    layout.buildings.extend(buildings);
-    layout.paths.push(Path {
-        points: vec![edge, at(YARD_M + length, 0.)],
-        width_m: lane,
-    });
-    layout.fields.push(FieldPatch {
-        area: OrientedRect {
-            centre: at(YARD_M + length / 2., 0.),
-            half: [length / 2., width / 2.],
-            yaw,
-        },
-        lane_m: lane,
-        strip_m: strip,
-    });
+    Some(buildings)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Livestock::*, herded};
+    #[test]
+    fn livestock_spread_from_the_near_east() {
+        // Anatolia at 9.5 ka, but not yet Europe, China or the Cape.
+        assert_eq!(herded(38., 33., 9500.), [Cattle, Sheep]);
+        assert!(herded(48., 2., 9500.).is_empty());
+        assert_eq!(herded(48., 2., 6000.), [Cattle, Sheep]);
+        assert!(herded(35., 110., 6000.).is_empty());
+        assert!(herded(-33., 25., 3000.).is_empty());
+        assert_eq!(herded(-33., 25., 1000.), [Cattle, Sheep]);
+        // Llamas in the Andes before contact; cattle and sheep after it.
+        assert_eq!(herded(-13.5, -72., 1000.), [Llama]);
+        assert!(herded(40., -90., 1000.).is_empty());
+        assert_eq!(herded(40., -90., 97.), [Cattle, Sheep]);
+        // Australia from 1800.
+        assert!(herded(-33., 150., 500.).is_empty());
+        assert!(herded(-33., 150., 97.).contains(&Sheep));
+    }
 }

@@ -1822,6 +1822,18 @@ fn coconut_falls_once_from_the_curved_palm_and_bounces_on_sand() {
     for seed in [1, 4098, 8193] {
         assert!(Coconut::new(&v, &Plant { seed, ..palm }).is_none());
     }
+    // Finland has no coconut palms; Fiji always did, Puerto Rico only after 1550.
+    assert!(Coconut::new(&v, &palm).is_none());
+    let place = |v: &mut PlantView, lat: f64, lon: f64, age: f64| {
+        let g = Arc::get_mut(&mut v.grid).unwrap();
+        g.spec.center = geo_to_render(latlon_to_geo(lat, lon));
+        g.spec.snapshot = YearsBp(age);
+    };
+    place(&mut v, 18.2, -66.5, 500.);
+    assert!(Coconut::new(&v, &palm).is_none());
+    place(&mut v, 18.2, -66.5, 0.);
+    assert!(Coconut::new(&v, &palm).is_some());
+    place(&mut v, -17.7, 177.4, 500.);
     let mut c = Coconut::new(&v, &palm).unwrap();
     let crown = c.position(&v, 0., 0.);
     assert!(crown.y > 9. && crown.xz().length() > 1.9);

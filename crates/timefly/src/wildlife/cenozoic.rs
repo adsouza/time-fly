@@ -89,8 +89,18 @@ pub(super) fn choose(
     let ka = age / 1000.;
     // Wrangel straddles the antimeridian. Water and ice are filtered separately.
     let wrangel = (70.75..=71.65).contains(&lat) && (lon >= 178.5 || lon <= -177.3);
+    // Plains bison until the slaughter of the 1870s, then only Yellowstone's herd.
+    let plains = (30.0..=55.).contains(&lat) && (-110.0..=-90.).contains(&lon);
+    let yellowstone = (44.1..=45.1).contains(&lat) && (-111.2..=-109.8).contains(&lon);
     let choices: &[Species] = match continent {
         _ if wrangel && (4.0..=10.).contains(&ka) => &[Woolly],
+        Americas
+            if ka <= 10.
+                && matches!(biome, Steppe | MonsoonSavanna | TemperateBroadleaf)
+                && (plains && age >= 140. || yellowstone) =>
+        {
+            &[Bison]
+        }
         Americas | Eurasia
             if age == 50e6
                 && (continent == Americas && north
@@ -132,6 +142,11 @@ pub(super) fn choose(
         _ => return None,
     };
     let animal = choices[(seed as usize / 10) % choices.len()];
+    if matches!(animal, CaveLion | Smilodon | MarsupialLion | CaveBear)
+        && !modern::sparse_roll(seed)
+    {
+        return None;
+    }
     if !(seed / 100).is_multiple_of(9) {
         return Some(animal);
     }
@@ -839,6 +854,17 @@ mod tests {
     use super::*;
     use BiomeClass::*;
     use Continent::*;
+    #[test]
+    fn plains_bison_until_the_1870s_then_yellowstone() {
+        let bison = |age, lat, lon| {
+            (0..400).any(|s| choose(age, Americas, lat, lon, Steppe, s) == Some(Bison))
+        };
+        assert!(bison(500., 40., -100.));
+        assert!(bison(10000., 40., -100.));
+        assert!(!bison(97., 40., -100.));
+        assert!(bison(0., 44.6, -110.5));
+        assert!(!bison(21000., 40., -100.));
+    }
     #[test]
     fn geographic_and_temporal_limits() {
         for lon in [-179., 179.5] {

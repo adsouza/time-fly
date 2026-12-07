@@ -598,6 +598,8 @@ pub struct SettlementsReady {
 pub struct ShownTile {
     /// Full-detail buildings with a kite launch point in unit mesh space.
     pub kite_roofs: std::collections::BTreeMap<usize, Vec3>,
+    /// Stockyards and the livestock each keeps.
+    pub pens: std::collections::BTreeMap<usize, timefly_core::settlement::farms::Livestock>,
     pub layout: Arc<TileLayout>,
     /// Its reservation field (its sites' footprints and paths).
     pub field: Arc<SettlementField>,

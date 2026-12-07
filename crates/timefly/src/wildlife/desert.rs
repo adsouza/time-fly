@@ -270,6 +270,7 @@ fn setup(
                 Mesh3d(m.clone()),
                 MeshMaterial3d(paint.clone()),
                 Visibility::Hidden,
+                bevy::light::NotShadowCaster,
                 RenderLayers::layer(TERRAIN_LAYER),
                 VisibilityRange {
                     start_margin: 0.0..0.0,
@@ -315,12 +316,11 @@ impl Patch {
                     min_m: [p.x - 0.2, p.y - 0.2],
                     size_m: 0.4,
                 };
-                if settlements
-                    .and_then(|t| t.field_for(rect, &v.grid))
-                    .flatten()
-                    .is_some_and(|f| f.cleared(p.x, p.y))
-                {
-                    continue;
+                // Leave the spot empty while its settlements are not placed.
+                match settlements.map(|t| t.field_for(rect, &v.grid)) {
+                    Some(None) => continue,
+                    Some(Some(Some(f))) if f.cleared(p.x, p.y) => continue,
+                    _ => {}
                 }
                 let dx = DVec2::X * 0.1;
                 let dz = DVec2::Y * 0.1;

@@ -21,10 +21,11 @@ use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
 use crate::render_origin::{RenderOrigin, RenderOriginSystems};
 use crate::terrain::TERRAIN_LAYER;
 use bevy::camera::visibility::{RenderLayers, VisibilityRange};
+use bevy::light::NotShadowCaster;
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
 use bevy::transform::TransformSystems;
-use grazers::{HORNED, PLATED};
+use grazers::{BONES, BROWSER, HORNED, PLATED, SLEEPER};
 use timefly_core::terrain::drawn_ground_m;
 use timefly_core::vegetation::{
     kinds::SizeClass,
@@ -87,6 +88,30 @@ struct Part {
     mesh: Handle<Mesh>,
     paint: Handle<StandardMaterial>,
     motion: Motion,
+    /// The whole model's size, shared by all its parts.
+    size: Size,
+}
+#[derive(Clone, Copy)]
+enum Size {
+    /// An animal's longest extent in model metres.
+    Body(f32),
+    /// Groves and mangroves draw out as far as the plants around them.
+    Plant,
+}
+impl Size {
+    /// Fade out (start, end) in metres. Big animals stay drawn farther, out
+    /// toward the shrub tiles' range, so they don't pop in among the plants.
+    fn fade(self, scale: f32) -> (f32, f32) {
+        let end = match self {
+            Size::Body(m) => (110. + 6. * (m * scale - 4.)).clamp(110., 240.),
+            Size::Plant => 220.,
+        };
+        (end - 25., end)
+    }
+    /// Small animals and props skip the shadow passes, as ground scatter does.
+    fn casts_shadow(self, scale: f32) -> bool {
+        matches!(self, Size::Body(m) if m * scale >= 1.2)
+    }
 }
 
 struct Painted(Mesh, Color);
@@ -434,6 +459,7 @@ fn setup(
     use Motion::*;
     // Keep the dark markings distinct even in deep shade.
     let mut part = |Painted(mesh, colour), motion| Part {
+        size: Size::Body(0.),
         mesh: meshes.add(mesh),
         paint: materials.add(StandardMaterial {
             base_color: colour,
@@ -458,6 +484,8 @@ fn setup(
             .collect()
     })
     .collect();
+    assert_eq!(parts.len(), PLATED + 1);
+    assert_eq!(parts.len(), early::LYSTRO);
     parts.extend(early::models().map(|model| {
         model
             .into_iter()
@@ -488,6 +516,7 @@ fn setup(
             .iter()
             .filter(|p| !matches!(p.motion, Swing(_)))
             .map(|p| Part {
+                size: p.size,
                 mesh: p.mesh.clone(),
                 paint: p.paint.clone(),
                 motion: match p.motion {
@@ -518,12 +547,32 @@ fn setup(
                 .collect(),
         );
     }
+    for (kind, model) in parts.iter_mut().enumerate() {
+        let size = if matches!(kind, bamboo::GROVE | mangroves::INDEX) {
+            Size::Plant
+        } else {
+            let (lo, hi) = model
+                .iter()
+                .filter_map(|p| meshes.get(&p.mesh)?.attribute(Mesh::ATTRIBUTE_POSITION))
+                .filter_map(|a| a.as_float3())
+                .flatten()
+                .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), &v| {
+                    (lo.min(v.into()), hi.max(v.into()))
+                });
+            Size::Body((hi - lo).max_element().max(0.))
+        };
+        for p in model {
+            p.size = size;
+        }
+    }
     commands.insert_resource(Models { parts });
 }
 
 // The browser is modelled at half size. Use the same multiplier for its
 // mesh, jaw pivot, feeding reach, terrain samples and trunk clearance.
 const SAUROPOD_SCALE: f32 = 2.;
+/// Shrub tiles surveyed for encounters in one frame, nearest first.
+const SURVEYS_PER_FRAME: usize = 2;
 const MUZZLE: f32 = 4.48;
 
 fn footprint(kind: usize) -> (f32, f32, f32, f64) {
@@ -538,27 +587,26 @@ fn footprint(kind: usize) -> (f32, f32, f32, f64) {
 
 // Distance from a trunk to the entire animal, including the tail and muzzle.
 fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64 {
-    let (tail, nose) = if kind >= early::LYSTRO {
-        let (a, b, _, _) = footprint(kind);
-        (a as f64, b as f64)
-    } else {
-        [
-            (
-                -6. * f64::from(SAUROPOD_SCALE),
-                f64::from(MUZZLE * SAUROPOD_SCALE),
-            ),
-            (-3.9, 2.25),
-            (-1.8, 2.05),
-            (-3.7, 3.4),
-            (-4.8, 3.1),
-        ][kind]
+    let (tail, nose) = match kind {
+        BROWSER => (
+            -6. * f64::from(SAUROPOD_SCALE),
+            f64::from(MUZZLE * SAUROPOD_SCALE),
+        ),
+        SLEEPER => (-3.9, 2.25),
+        BONES => (-1.8, 2.05),
+        HORNED => (-3.7, 3.4),
+        PLATED => (-4.8, 3.1),
+        _ => {
+            let (a, b, _, _) = footprint(kind);
+            (a as f64, b as f64)
+        }
     };
     let mut gap = 6.0_f64;
     for &(centre, radius) in trees {
         let d = centre - at;
         let along = d.dot(axis).clamp(tail, nose);
         // The shoulder and hip are wider than the long neck and tail.
-        let extra = if kind == 0 {
+        let extra = if kind == BROWSER {
             (1.0 - (along.abs() - 3.).max(0.) * 0.5).max(0.)
         } else {
             0.
@@ -595,10 +643,19 @@ fn populate(
     {
         return;
     }
-    for tile in tiles
+    // Survey the nearest new tiles first, a few per frame: a dive or a date
+    // change shows dozens at once, and each survey samples the ground
+    // thousands of times.
+    let mut waiting: Vec<_> = tiles
         .placed()
         .filter(|t| t.shown && t.key.class == SizeClass::Shrub && !surveyed.contains(t.entity))
-    {
+        .collect();
+    waiting.sort_unstable_by(|a, b| a.distance_m.total_cmp(&b.distance_m));
+    let mut budget = SURVEYS_PER_FRAME;
+    for tile in waiting {
+        if budget == 0 {
+            break;
+        }
         // A shrub tile fits within one tree tile. Wait for its actual trunks
         // and keep the whole encounter inside the shrub tile with a buffer.
         let centre = tile.key.centre();
@@ -610,17 +667,22 @@ fn populate(
         }) else {
             continue;
         };
-        commands.entity(tile.entity).insert(Surveyed);
         let age = view.grid.spec.snapshot.0;
         let recent = age <= 50e6;
-        let field = if recent {
-            settlements
-                .as_ref()
-                .and_then(|tiles| tiles.field_for(tile.key.rect(), &view.grid))
-                .flatten()
-        } else {
-            None
+        // Like the plants, wait while a settlement tile that reaches this one
+        // is not placed: an answer of "none" now would let an animal stand in
+        // a village for good.
+        let field = match settlements
+            .as_ref()
+            .filter(|_| recent)
+            .map(|s| s.field_for(tile.key.rect(), &view.grid))
+        {
+            None => None,
+            Some(Some(field)) => field,
+            Some(None) => continue,
         };
+        commands.entity(tile.entity).insert(Surveyed);
+        budget -= 1;
         let trees: Vec<_> = forest
             .plants
             .iter()
@@ -752,50 +814,12 @@ fn populate(
         else {
             continue;
         };
-        let kind = if recent {
-            use timefly_core::geo::{geo_to_latlon, render_to_geo};
-            let (lat, lon) = geo_to_latlon(render_to_geo(
-                view.grid
-                    .spec
-                    .frame()
-                    .local_to_dir(first.local_m.x, first.local_m.z),
-            ));
-            let continent = timefly_core::vegetation::continent::at_plant(&view.grid, first);
-            let fossil = cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
-                .map(|s| cenozoic::BASE + s as usize);
-            let living = modern::choose(
-                age,
-                continent,
-                lat,
-                lon,
-                first.biome,
-                first.local_m.y,
-                first.seed.rotate_left(13),
-            )
-            .map(|s| modern::BASE + s as usize);
-            if living != Some(modern::BASE + modern::Animal::Panda as usize)
-                && first.seed.is_multiple_of(5)
-                && bamboo::habitat(age, lat, lon, first.biome)
-            {
-                grove(&mut commands, first.local_m, first.yaw, first.seed);
-            }
-            fossil.or(living)
-        } else {
-            early::encounter(first.seed, age)
-        };
+        let (kind, bamboo) = encounter(&view, first);
+        if bamboo {
+            grove(&mut commands, first.local_m, first.yaw, first.seed);
+        }
         let Some(kind) = kind else {
             continue;
-        };
-        let muzzle = match kind {
-            k if (cenozoic::BASE..modern::BASE).contains(&k)
-                && cenozoic::ALL[k - cenozoic::BASE] == cenozoic::Species::GroundSloth =>
-            {
-                1.32
-            }
-            k if k >= early::LYSTRO => footprint(k).1 + 0.75,
-            HORNED => 3.34,
-            PLATED => 3.04,
-            _ => MUZZLE,
         };
         if kind >= modern::BASE {
             let animal = modern::ALL[kind - modern::BASE];
@@ -844,80 +868,18 @@ fn populate(
                 }
             }
         }
-        let mut best = None;
-        let mut best_gap = 1.6;
-        let scale = if kind == 0 { SAUROPOD_SCALE } else { 1. };
-        let turns = if matches!(kind, 0 | HORNED | PLATED) {
-            12
-        } else {
-            1
+        let scale = if kind == BROWSER { SAUROPOD_SCALE } else { 1. };
+        let Some((p, at, yaw)) = feeding_site(
+            &view,
+            field.as_deref(),
+            centre,
+            half,
+            kind,
+            candidates,
+            &trees,
+        ) else {
+            continue;
         };
-        'sites: for p in candidates {
-            if matches!(kind, HORNED | PLATED) && p.height_m > 1.65 {
-                continue;
-            }
-            if kind == 0 && p.height_m < 1.08 * scale {
-                continue;
-            }
-            for turn in 0..turns {
-                let yaw = p.yaw + std::f32::consts::TAU * turn as f32 / turns as f32;
-                let rotation = Quat::from_rotation_y(yaw);
-                let axis = (rotation * Vec3::X).as_dvec3().xz();
-                let point = |x: f32, z: f32| {
-                    p.local_m + (rotation * Vec3::new(x - muzzle, 0., z) * scale).as_dvec3()
-                };
-                let body = point(0., 0.).xz();
-                // Keep both ends inside the surveyed square, including a trunk buffer.
-                if kind == 0 {
-                    if [point(-6., 0.), p.local_m]
-                        .iter()
-                        .any(|end| (end.xz() - centre).abs().max_element() > half - 5.)
-                    {
-                        continue;
-                    }
-                } else if (body - centre).abs().max_element() > half - 11. {
-                    continue;
-                }
-                let gap = clearance(body, axis, kind, &trees);
-                if gap <= best_gap {
-                    continue;
-                }
-                let ground =
-                    |v: DVec3| drawn_ground_m(&view.grid, &view.settings, v.x, v.z, 0) as f64;
-                let mut at = point(0., 0.);
-                at.y = ground(at);
-                let (rear, front, width, tolerance) = match kind {
-                    k if k >= early::LYSTRO => footprint(k),
-                    0 => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
-                    HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
-                    1 => (-1., 2.2, 0.7, 0.075),
-                    _ => (-1.6, 2.05, 1., 0.06),
-                };
-                if field.as_ref().is_some_and(|f| f.cleared(at.x, at.z))
-                    || near_drawn_water(&view.grid, at.x, at.z)
-                    || [rear, front].into_iter().any(|x| {
-                        [-width, width]
-                            .into_iter()
-                            .any(|z| (ground(point(x, z)) - at.y).abs() > tolerance)
-                    })
-                    || (matches!(kind, HORNED | PLATED)
-                        && ((ground(p.local_m) - at.y).abs() > 0.16
-                            || ground(point(if kind == PLATED { -4.8 } else { -3.7 }, 0.))
-                                > at.y + 0.64))
-                    || (kind == 0
-                        && ((ground(p.local_m) - at.y).abs() > 0.18
-                            || ground(point(-6., 0.)) > at.y + 0.85 * f64::from(scale)))
-                {
-                    continue;
-                }
-                best_gap = gap;
-                best = Some((p, at, yaw));
-                if gap >= 5. {
-                    break 'sites;
-                }
-            }
-        }
-        let Some((p, at, yaw)) = best else { continue };
         if kind == modern::BASE + modern::Animal::Panda as usize
             && !grove(&mut commands, at, yaw, p.seed)
         {
@@ -965,6 +927,152 @@ fn populate(
     }
 }
 
+/// The model an encounter anchored at plant `first` shows, if any, and
+/// whether a bamboo grove grows beside it. The table depends on the stop:
+/// fossil and living animals from 50 Ma, dinosaurs and the Palaeozoic stops
+/// before that.
+fn encounter(
+    view: &PlantView,
+    first: &timefly_core::vegetation::place::Plant,
+) -> (Option<usize>, bool) {
+    use timefly_core::geo::{geo_to_latlon, render_to_geo};
+    use timefly_core::vegetation::continent::{Continent, at_plant};
+    let age = view.grid.spec.snapshot.0;
+    let (lat, lon) = geo_to_latlon(render_to_geo(
+        view.grid
+            .spec
+            .frame()
+            .local_to_dir(first.local_m.x, first.local_m.z),
+    ));
+    let continent = at_plant(&view.grid, first);
+    if age > 50e6 {
+        // The era frame's latitude splits the Americas' crust at the
+        // Cretaceous stops; the Western Interior Seaway is not modelled.
+        let north_america = continent == Continent::Americas && lat >= 20.;
+        return (early::encounter(first.seed, age, north_america), false);
+    }
+    let fossil = cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
+        .map(|s| cenozoic::BASE + s as usize);
+    let living = modern::choose(
+        age,
+        continent,
+        lat,
+        lon,
+        first.biome,
+        first.local_m.y,
+        first.seed.rotate_left(13),
+    )
+    .map(|s| modern::BASE + s as usize);
+    let bamboo = living != Some(modern::BASE + modern::Animal::Panda as usize)
+        && first.seed.is_multiple_of(5)
+        && bamboo::habitat(age, lat, lon, first.biome);
+    (fossil.or(living), bamboo)
+}
+
+/// How far ahead of the body's origin the mouth sits (model metres), so a
+/// feeding animal stands with its mouth at the plant.
+fn muzzle(kind: usize) -> f32 {
+    match kind {
+        k if (cenozoic::BASE..modern::BASE).contains(&k)
+            && cenozoic::ALL[k - cenozoic::BASE] == cenozoic::Species::GroundSloth =>
+        {
+            1.32
+        }
+        k if k >= early::LYSTRO => footprint(k).1 + 0.75,
+        HORNED => 3.34,
+        PLATED => 3.04,
+        _ => MUZZLE,
+    }
+}
+
+/// The plant among `candidates` an animal of `kind` feeds at, where it stands
+/// and its heading: the clearest fit between trunks, wholly inside the
+/// surveyed square (centre, half-size), on level dry ground off any field.
+fn feeding_site<'a>(
+    view: &PlantView,
+    field: Option<&timefly_core::settlement::SettlementField>,
+    centre: DVec2,
+    half: f64,
+    kind: usize,
+    candidates: Vec<&'a timefly_core::vegetation::place::Plant>,
+    trees: &[(DVec2, f64)],
+) -> Option<(&'a timefly_core::vegetation::place::Plant, DVec3, f32)> {
+    let mut best = None;
+    let mut best_gap = 1.6;
+    let scale = if kind == BROWSER { SAUROPOD_SCALE } else { 1. };
+    let muzzle = muzzle(kind);
+    let turns = if matches!(kind, BROWSER | HORNED | PLATED) {
+        12
+    } else {
+        1
+    };
+    'sites: for p in candidates {
+        if matches!(kind, HORNED | PLATED) && p.height_m > 1.65 {
+            continue;
+        }
+        if kind == BROWSER && p.height_m < 1.08 * scale {
+            continue;
+        }
+        for turn in 0..turns {
+            let yaw = p.yaw + std::f32::consts::TAU * turn as f32 / turns as f32;
+            let rotation = Quat::from_rotation_y(yaw);
+            let axis = (rotation * Vec3::X).as_dvec3().xz();
+            let point = |x: f32, z: f32| {
+                p.local_m + (rotation * Vec3::new(x - muzzle, 0., z) * scale).as_dvec3()
+            };
+            let body = point(0., 0.).xz();
+            // Keep both ends inside the surveyed square, including a trunk buffer.
+            if kind == BROWSER {
+                if [point(-6., 0.), p.local_m]
+                    .iter()
+                    .any(|end| (end.xz() - centre).abs().max_element() > half - 5.)
+                {
+                    continue;
+                }
+            } else if (body - centre).abs().max_element() > half - 11. {
+                continue;
+            }
+            let gap = clearance(body, axis, kind, trees);
+            if gap <= best_gap {
+                continue;
+            }
+            let ground = |v: DVec3| drawn_ground_m(&view.grid, &view.settings, v.x, v.z, 0) as f64;
+            let mut at = point(0., 0.);
+            at.y = ground(at);
+            let (rear, front, width, tolerance) = match kind {
+                k if k >= early::LYSTRO => footprint(k),
+                BROWSER => (-1.3, 1.2, 0.85, 0.13 * f64::from(scale)),
+                HORNED | PLATED => (-1.3, 1.3, 0.88, 0.12),
+                SLEEPER => (-1., 2.2, 0.7, 0.075),
+                _ => (-1.6, 2.05, 1., 0.06),
+            };
+            if field.is_some_and(|f| f.cleared(at.x, at.z))
+                || near_drawn_water(&view.grid, at.x, at.z)
+                || [rear, front].into_iter().any(|x| {
+                    [-width, width]
+                        .into_iter()
+                        .any(|z| (ground(point(x, z)) - at.y).abs() > tolerance)
+                })
+                || (matches!(kind, HORNED | PLATED)
+                    && ((ground(p.local_m) - at.y).abs() > 0.16
+                        || ground(point(if kind == PLATED { -4.8 } else { -3.7 }, 0.))
+                            > at.y + 0.64))
+                || (kind == BROWSER
+                    && ((ground(p.local_m) - at.y).abs() > 0.18
+                        || ground(point(-6., 0.)) > at.y + 0.85 * f64::from(scale)))
+            {
+                continue;
+            }
+            best_gap = gap;
+            best = Some((p, at, yaw));
+            if gap >= 5. {
+                break 'sites;
+            }
+        }
+    }
+    best
+}
+
 #[allow(clippy::too_many_arguments)]
 fn spawn(
     commands: &mut Commands,
@@ -1000,6 +1108,8 @@ fn spawn_parts(
 ) {
     let watcher =
         Attention::new(parts, at, yaw, scale).map(|a| commands.spawn((ChildOf(parent), a)).id());
+    let size = parts.first().map_or(Size::Body(0.), |p| p.size);
+    let (fade, end) = size.fade(scale);
     for part in parts {
         if matches!(part.motion, Motion::Spit) {
             if let Some(id) = watcher
@@ -1011,19 +1121,20 @@ fn spawn_parts(
                     MeshMaterial3d(part.paint.clone()),
                     RenderLayers::layer(TERRAIN_LAYER),
                     Visibility::Hidden,
+                    NotShadowCaster,
                     llama::Spit::new(id, scale),
                 ));
             }
             continue;
         }
-        commands.spawn((
+        let mut entity = commands.spawn((
             ChildOf(parent),
             Mesh3d(part.mesh.clone()),
             MeshMaterial3d(part.paint.clone()),
             RenderLayers::layer(TERRAIN_LAYER),
             VisibilityRange {
                 start_margin: 0.0..0.0,
-                end_margin: 85.0..110.0,
+                end_margin: fade..end,
                 use_aabb: false,
             },
             Pose {
@@ -1045,6 +1156,9 @@ fn spawn_parts(
                 },
             },
         ));
+        if !size.casts_shadow(scale) {
+            entity.insert(NotShadowCaster);
+        }
     }
 }
 fn animate(
@@ -1132,14 +1246,29 @@ mod tests {
             (150., Some(PLATED)),
             (200., None),
         ] {
-            assert_eq!(grazers::encounter(4, age * 1e6), kind);
-            assert_eq!(grazers::encounter(0, age * 1e6), Some(0));
+            assert_eq!(grazers::encounter(4, age * 1e6, true), kind);
+            let browser = (age < 195.).then_some(BROWSER);
+            assert_eq!(grazers::encounter(0, age * 1e6, true), browser);
         }
+        // Horned grazers stay in North America; plated ones roam wider.
+        assert_eq!(grazers::encounter(4, 66e6, false), None);
+        assert_eq!(grazers::encounter(4, 150e6, false), Some(PLATED));
         for model in [grazers::horned(), grazers::plated()] {
             for (Painted(mesh, _), _) in model {
                 assert!(mesh.count_vertices() > 0);
             }
         }
+    }
+    #[test]
+    fn big_animals_draw_farther_and_small_ones_cast_no_shadow() {
+        assert_eq!(Size::Body(2.).fade(1.), (85., 110.));
+        assert_eq!(Size::Body(10.5).fade(SAUROPOD_SCALE), (187., 212.));
+        assert_eq!(Size::Body(40.).fade(1.).1, 240.);
+        assert_eq!(Size::Plant.fade(0.7).1, 220.);
+        assert!(Size::Body(6.).fade(1.).1 > 110.);
+        assert!(!Size::Body(0.5).casts_shadow(1.));
+        assert!(Size::Body(3.).casts_shadow(1.));
+        assert!(!Size::Plant.casts_shadow(1.));
     }
     #[test]
     fn dinosaur_snapshots() {
@@ -1184,8 +1313,8 @@ mod tests {
     #[test]
     fn clearance_includes_tail_neck_and_trunk_width() {
         for y in [-12., -6., 0., 4.48, 8.96] {
-            assert!(clearance(DVec2::ZERO, DVec2::Y, 0, &[(DVec2::new(2., y), 0.8)]) < 1.6);
+            assert!(clearance(DVec2::ZERO, DVec2::Y, BROWSER, &[(DVec2::new(2., y), 0.8)]) < 1.6);
         }
-        assert!(clearance(DVec2::ZERO, DVec2::Y, 0, &[(DVec2::new(5., 0.), 0.8)]) > 3.);
+        assert!(clearance(DVec2::ZERO, DVec2::Y, BROWSER, &[(DVec2::new(5., 0.), 0.8)]) > 3.);
     }
 }

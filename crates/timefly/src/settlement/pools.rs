@@ -278,6 +278,11 @@ pub(super) fn install_settlement_tiles(
             .zip(tiles.grid.as_deref())
             .map(|(assets, grid)| super::kites::roofs(assets, grid, anchor, &layout))
             .unwrap_or_default();
+        let pens = tiles
+            .grid
+            .as_deref()
+            .map(|grid| super::livestock::pens(grid, &layout.buildings))
+            .unwrap_or_default();
         let n = layout.buildings.len();
         let field = match &tiles.grid {
             Some(grid) => SettlementField::new(&grid.spec.frame().basis(), &layout.sites),
@@ -287,6 +292,7 @@ pub(super) fn install_settlement_tiles(
             key,
             ShownTile {
                 kite_roofs,
+                pens,
                 layout: Arc::new(layout),
                 field: Arc::new(field),
                 entity,
@@ -342,6 +348,7 @@ pub(super) struct CapState {
 #[expect(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(super) fn apply_caps(
     kites: Option<Res<super::kites::KiteAssets>>,
+    livestock: Option<Res<super::livestock::LivestockAssets>>,
     mut commands: Commands,
     view: Option<Res<PlantView>>,
     settings: Res<SettlementSettings>,
@@ -472,6 +479,9 @@ pub(super) fn apply_caps(
             t.full[k] = Some(entity);
             if let (Some(assets), Some(&roof)) = (kites.as_deref(), t.kite_roofs.get(&k)) {
                 super::kites::launch(&mut commands, assets, entity, b, roof);
+            }
+            if let (Some(assets), Some(&kind)) = (livestock.as_deref(), t.pens.get(&k)) {
+                super::livestock::stock(&mut commands, assets, entity, b, kind);
             }
         }
     }

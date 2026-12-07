@@ -19,6 +19,8 @@ use bevy::{
     transform::TransformSystems,
 };
 use timefly_core::{
+    deep_time::PRESENT_YEAR_CE,
+    geo::{geo_to_latlon, render_to_geo},
     terrain::{drawn_ground_m, swash::swash_crest_m},
     vegetation::{
         kinds::{PlantKind, plant_variant},
@@ -78,6 +80,18 @@ pub(super) struct Coconut {
     sway: f32,
     phase: Phase,
 }
+/// Coconut palms grow within about 26° of the equator. Before the Portuguese
+/// and Spanish carried them west (about 1550) they lined only the Indian Ocean
+/// and the Pacific, including the Pacific coast of Panama, Colombia and Ecuador.
+fn coconut_coast(age: f64, lat: f64, lon: f64) -> bool {
+    let pacific_america = lon <= -79. && (-20.0..=15.).contains(&lat);
+    lat.abs() <= 26.
+        && (f64::from(PRESENT_YEAR_CE) - age >= 1550.
+            || lon >= 30.
+            || lon <= -100.
+            || pacific_america)
+}
+
 #[derive(Clone, Copy)]
 enum Phase {
     Attached,
@@ -100,6 +114,15 @@ impl Coconut {
             || !p.seed.is_multiple_of(3)
             || view.grid.spec.snapshot.0 > 21000.
         {
+            return None;
+        }
+        let (lat, lon) = geo_to_latlon(render_to_geo(
+            view.grid
+                .spec
+                .frame()
+                .local_to_dir(p.local_m.x, p.local_m.z),
+        ));
+        if !coconut_coast(view.grid.spec.snapshot.0, lat, lon) {
             return None;
         }
         let (offset, weight) = coconut_socket(plant_variant(p.seed), p.height_m)?;
