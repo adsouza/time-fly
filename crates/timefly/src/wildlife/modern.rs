@@ -594,28 +594,74 @@ fn quadruped(s: Animal, mane: bool) -> Model {
         _ => Style::Grazer,
     };
     let pivot = V::new(x - q * 0.36, y, 0.);
-    blob(&mut body, [x, y, 0.], [q * 1.08, q, q]);
-    let snout = if neck || s == Rhino {
-        1.41
+    let bear = matches!(s, Grizzly | Polar);
+    // Heads by family: a cat's round skull over a short, broad muzzle with its eyes to the
+    // front; a bear's long, narrow muzzle; a horse's long face sloping down to the nose.
+    blob(
+        &mut body,
+        [x, y, 0.],
+        if cat {
+            [q * 0.95, q * 0.92, q]
+        } else {
+            [q * 1.08, q, q]
+        },
+    );
+    let (snout, drop, muzzle) = if s == Zebra {
+        (1.72, 0.62, [q * 0.62, q * 0.5, q * 0.5])
+    } else if neck || s == Rhino {
+        (1.41, 0.34, [q * 0.78, q * 0.56, q * 0.66])
     } else if cat {
-        0.78
+        (0.6, 0.34, [q * 0.46, q * 0.42, q * 0.58])
+    } else if bear {
+        (1.22, 0.3, [q * 0.72, q * 0.48, q * 0.5])
     } else {
-        1.09
+        (1.09, 0.34, [q * 0.78, q * 0.56, q * 0.66])
     };
-    let nose = [x + snout * q, y - q * 0.34, 0.];
+    let nose = [x + snout * q, y - q * drop, 0.];
+    let mut pale = Builder::default();
     if s != Elephant {
-        blob(&mut body, nose, [q * 0.78, q * 0.56, q * 0.66]);
+        // A grizzly's muzzle is paler than its coat.
+        blob(
+            if s == Grizzly { &mut trim } else { &mut body },
+            nose,
+            muzzle,
+        );
+        if matches!(s, Zebra | Giraffe | Moose) {
+            // The long face between the skull and the muzzle.
+            line(&mut body, [x, y, 0.], nose, q * 0.8, q * 0.56);
+        }
         blob(
             &mut ink,
-            [nose[0] + q * 0.672, nose[1] + 0.033, 0.],
-            [q * 0.164, q * 0.16, q * 0.29],
+            [nose[0] + muzzle[0] * 0.86, nose[1] + 0.033, 0.],
+            [q * 0.164, q * 0.16, muzzle[2] * 0.44],
         );
     }
-    let eye_y = y + q * 0.149;
+    if cat {
+        // Whisker pads either side of the nose, and a tiger's white cheek ruffs.
+        for d in [-1., 1.] {
+            blob(
+                &mut pale,
+                [nose[0] + q * 0.12, nose[1] - q * 0.08, q * 0.2 * d],
+                [q * 0.3, q * 0.26, q * 0.26],
+            );
+            if s == Tiger {
+                blob(
+                    &mut pale,
+                    [x + q * 0.42, y - q * 0.42, q * 0.6 * d],
+                    [q * 0.3, q * 0.3, q * 0.2],
+                );
+            }
+        }
+    }
+    let eye_y = y + q * if cat { 0.2 } else { 0.149 };
     let mut eyes = Builder::default();
     let blink = matches!(s, Elephant | Rhino | Giraffe | Moose | Zebra | Tapir);
     for d in [-1., 1.] {
-        let eye = [x + q * 0.705, eye_y, q * 0.694 * d];
+        let eye = if cat {
+            [x + q * 0.76, eye_y, q * 0.5 * d]
+        } else {
+            [x + q * 0.705, eye_y, q * 0.694 * d]
+        };
         blob(
             if blink { &mut eyes } else { &mut ink },
             eye,
@@ -629,20 +675,44 @@ fn quadruped(s: Animal, mane: bool) -> Model {
             } else {
                 &mut body
             };
-            blob(
-                ear,
-                [x - q * 0.28, y + q * 0.768, q * 0.642 * d],
-                [
-                    q * 0.257,
-                    q * if matches!(s, Zebra | Moose | Giraffe) {
-                        0.657
-                    } else {
-                        0.334
-                    },
-                    q * 0.246,
-                ],
-            );
+            let (at, size) = if cat {
+                // Small, upright and set wide on top of the skull.
+                (
+                    [x - q * 0.12, y + q * 0.8, q * 0.6 * d],
+                    [q * 0.2, q * 0.27, q * 0.19],
+                )
+            } else if bear {
+                // Small and round.
+                (
+                    [x - q * 0.3, y + q * 0.8, q * 0.6 * d],
+                    [q * 0.22, q * 0.24, q * 0.2],
+                )
+            } else {
+                (
+                    [x - q * 0.28, y + q * 0.768, q * 0.642 * d],
+                    [
+                        q * 0.257,
+                        q * if matches!(s, Zebra | Moose | Giraffe) {
+                            0.657
+                        } else {
+                            0.334
+                        },
+                        q * 0.246,
+                    ],
+                )
+            };
+            blob(ear, at, size);
         }
+    }
+    if s == Zebra {
+        // The upright mane along the top of the neck, striped with the coat.
+        line(
+            &mut body,
+            [l * 0.5, h + r * 0.9, 0.],
+            [x - q * 0.45, y + q * 0.75, 0.],
+            0.075,
+            0.06,
+        );
     }
     if s == Lion && mane {
         blob(&mut trim, [x - 0.159, y - 0.015, 0.], [0.362, 0.458, 0.426]);
@@ -699,7 +769,16 @@ fn quadruped(s: Animal, mane: bool) -> Model {
     if s == Elephant {
         elephant_details(&mut body, &mut trim);
     }
-    let mut face = head_parts([(body, coat), (ink, BLACK), (trim, mark)], pivot, style);
+    let mut face = head_parts(
+        [
+            (body, coat),
+            (ink, BLACK),
+            (trim, mark),
+            (pale, [236, 226, 206]),
+        ],
+        pivot,
+        style,
+    );
     if blink {
         face.push((painted(eyes, BLACK), Motion::Blink(eye_y)));
     }
@@ -709,13 +788,21 @@ fn quadruped(s: Animal, mane: bool) -> Model {
             Motion::Ear(V::new(x - q * 0.28, y + q * 0.48, 0.)),
         ));
     }
-    if cat || matches!(s, Grizzly | Polar) {
+    if cat {
         jaws(
             &mut face,
-            V::new(nose[0] - q * 0.41, y - q * 0.74, 0.),
+            V::new(nose[0] - q * 0.35, y - q * 0.7, 0.),
+            q * 0.82,
+            coat,
+            0.87,
+        );
+    } else if bear {
+        jaws(
+            &mut face,
+            V::new(nose[0] - q * 0.41, y - q * 0.7, 0.),
             q,
             coat,
-            if cat { 0.87 } else { 1.02 },
+            1.02,
         );
     }
     let mut body = torso;
