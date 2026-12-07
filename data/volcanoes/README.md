@@ -67,3 +67,19 @@ runtime network dependency on these services.
   Hawaiʻi the smaller features blend into Mauna Loa. Ordering is significant
   where footprints overlap. The display model omits individual lava flows,
   changing glacier outlines, plume particles and emissive lava.
+
+## Kilimanjaro ice
+
+The [outlines](outlines/kilimanjaro.geojson) adapt the central estimate in
+Hinzmann, Mölg, Braun, Cullen, Hardy, Kaser and Prinz (2024),
+[Manual detection of glacier extents on Kilimanjaro, Mount Kenya, and in the
+Rwenzori Range in 2021/2022](https://doi.org/10.1594/PANGAEA.963210),
+PANGAEA, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Present uses their 2021–22 observation as a proxy. Dissolve the Kili_Glacier_Extents
+polygons, simplify at 10 m and round to six decimal degrees.
+
+The 1929 and 1991 shapes are schematic. Buffer the dissolved geometry in local
+metres until it covers the [USGS historical areas](https://eros.usgs.gov/earthshots/the-glaciers-of-kilimanjaro)
+of 12.1 km² (1912) and 3.3 km² (1989) before simplification. Uniform buffering
+cannot recover individual vanished glaciers or the actual position of the ice front.
+Earlier stops use climate snow. Small fragments can fall between regional samples.

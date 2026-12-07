@@ -786,7 +786,9 @@
       {"through_years_ago": 26000, "form": "cone", "rim_m": 5881, "radius_m": 1250, "depth_m": 320, "aspect": 1.5, "bearing_deg": 90}
     ],
     "sources": [
-      "https://volcano.si.edu/volcano.cfm?vn=222150"
+      "https://volcano.si.edu/volcano.cfm?vn=222150",
+      "https://doi.org/10.1594/PANGAEA.963210",
+      "https://eros.usgs.gov/earthshots/the-glaciers-of-kilimanjaro"
     ]
   },
   {

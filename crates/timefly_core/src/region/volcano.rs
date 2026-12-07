@@ -174,11 +174,136 @@ fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
     t * t * (3. - 2. * t)
 }
 
+#[derive(Deserialize)]
+struct IceCollection {
+    features: Vec<IceOutline>,
+}
+
+#[derive(Deserialize)]
+struct IceOutline {
+    properties: IceMetadata,
+    geometry: MultiPolygon,
+}
+
+#[derive(Deserialize)]
+struct IceMetadata {
+    through_years_ago: f64,
+    source: String,
+    licence: String,
+    kind: String,
+    observation: String,
+}
+
+#[derive(Deserialize)]
+struct MultiPolygon {
+    coordinates: Vec<Vec<Vec<[f64; 2]>>>,
+}
+
+impl IceCollection {
+    fn contains(&self, dir: RenderDir, age: YearsBp) -> bool {
+        let Some(outline) = self
+            .features
+            .iter()
+            .find(|o| age.0 <= o.properties.through_years_ago)
+        else {
+            return false;
+        };
+        let (lat, lon) = crate::geo::geo_to_latlon(crate::geo::render_to_geo(dir));
+        // Even-odd crossing includes holes independently of ring orientation.
+        outline.geometry.coordinates.iter().any(|polygon| {
+            let mut inside = false;
+            for edge in polygon.iter().flat_map(|ring| ring.windows(2)) {
+                let [ax, ay] = edge[0];
+                let [bx, by] = edge[1];
+                if (ay > lat) != (by > lat) && lon < ax + (lat - ay) * (bx - ax) / (by - ay) {
+                    inside = !inside;
+                }
+            }
+            inside
+        })
+    }
+}
+
+static KILIMANJARO_ICE: LazyLock<IceCollection> = LazyLock::new(|| {
+    let ice: IceCollection = serde_json::from_str(include_str!(
+        "../../../../data/volcanoes/outlines/kilimanjaro.geojson"
+    ))
+    .expect("compiled glacier outlines");
+    for outline in &ice.features {
+        let meta = &outline.properties;
+        assert!(
+            meta.source.starts_with("https://")
+                && !meta.licence.is_empty()
+                && !meta.observation.is_empty()
+        );
+        assert!(matches!(meta.kind.as_str(), "surveyed" | "schematic"));
+    }
+    assert!(
+        ice.features
+            .windows(2)
+            .all(|w| w[0].properties.through_years_ago < w[1].properties.through_years_ago)
+    );
+    ice
+});
+
+/// Low three bits of the surface byte shared with terrain.wesl.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[repr(u8)]
+pub enum Deposit {
+    Lava = 1,
+    Ash,
+    Avalanche,
+    Lahar,
+    Carbonatite,
+    Sulfur,
+    Ice,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(transparent)]
+pub struct VolcanicSurface(pub u8);
+
+impl Deposit {
+    pub(crate) fn pack(self, years: f64, wet: bool, buried: bool) -> VolcanicSurface {
+        let recovery = if wet { years * 2. } else { years };
+        let stage = if recovery < 50. {
+            0
+        } else if recovery < 500. {
+            1
+        } else {
+            2
+        };
+        let excluded = buried || years < 30. || matches!(self, Self::Ice);
+        VolcanicSurface(self as u8 | stage << 3 | u8::from(excluded) << 5 | u8::from(buried) << 6)
+    }
+}
+
+impl VolcanicSurface {
+    pub fn excluded(self) -> bool {
+        self.0 & 32 != 0
+    }
+
+    pub fn plant_factor(self) -> f64 {
+        if self.0 == 0 {
+            return 1.;
+        }
+        if self.0 & 7 == Deposit::Ice as u8 {
+            return 0.;
+        }
+        match (self.0 >> 3) & 3 {
+            0 => 0.,
+            1 => 0.2,
+            _ => 1.,
+        }
+    }
+}
+
 pub(crate) struct Stamp {
     pub height: f64,
     pub sea: Option<bool>,
     pub lake: Option<f64>,
-    pub bare: bool,
+    pub deposit: Option<(Deposit, f64)>,
     pub small_crater: bool,
     pub owns_water: bool,
 }
@@ -334,7 +459,18 @@ fn profile(
         height,
         sea: coast.then_some(height < 0.),
         lake: s.lake_m.filter(|_| d <= s.radius_m).map(|l| l + shift),
-        bare: matches!(s.form, Form::Cinder | Form::BreachNorth) && r < base * 0.58,
+        deposit: if v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age) {
+            Some((Deposit::Ice, 0.))
+        } else if r < extent * 0.58 && height > 0. {
+            let years = s.through_years_ago - age.0;
+            match s.form {
+                Form::Cinder => Some((Deposit::Ash, years)),
+                Form::BreachNorth if z < 0. => Some((Deposit::Avalanche, years)),
+                _ => None,
+            }
+        } else {
+            None
+        },
         small_crater: s.small() && r < 900.,
         owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
     })
@@ -786,4 +922,43 @@ mod tests {
             last = Some(h);
         }
     }
+}
+
+#[test]
+fn volcano_surface_age_separates_placement_from_plant_recovery() {
+    for age in [0, 24, 25, 29, 30, 49, 50, 249, 250, 499, 500] {
+        for wet in [false, true] {
+            let material = Deposit::Lava.pack(age as f64, wet, false);
+            assert_eq!(material.excluded(), age < 30);
+            let effective = if wet { age * 2 } else { age };
+            assert_eq!(
+                material.plant_factor(),
+                if effective < 50 {
+                    0.
+                } else if effective < 500 {
+                    0.2
+                } else {
+                    1.
+                }
+            );
+            assert!(Deposit::Ash.pack(age as f64, wet, true).excluded());
+        }
+    }
+}
+
+#[test]
+fn volcano_kilimanjaro_ice_retreats_at_surveyed_stops() {
+    let ice = |lon, lat, age| {
+        let dir = geo_to_render(latlon_to_geo(lat, lon));
+        matches!(
+            stamp(dir, YearsBp(age), |_| 0., 4800.).unwrap().deposit,
+            Some((Deposit::Ice, _))
+        )
+    };
+    assert!(ice(37.349638, -3.057952, 0.));
+    assert!(ice(37.339433, -3.061081, 35.));
+    assert!(!ice(37.339433, -3.061081, 0.));
+    assert!(ice(37.348244, -3.069212, 97.));
+    assert!(!ice(37.348244, -3.069212, 35.));
+    assert!(!ice(37.348244, -3.069212, 250.));
 }

@@ -740,7 +740,7 @@ fn the_water_texture_rebuilds_blended_water() {
 /// (and the scene logs at `debug`). At the standard resolutions that is 28 B a texel over
 /// 1,025² + 513² texels, 35.1 MiB, of which the water is 20.0 MiB and the ecology (M4 Task 3)
 /// 5.0 MiB (M3: 10.0 MiB in all), plus the heights' river-floor mips: 436,906 texels, 1.7 MiB,
-/// and the land use (M5 Task 9), both fields side by side: 1,538 × 1,025 texels of 4 B, 6.0 MiB.
+/// and the land use (M5 Task 9), both fields side by side: 1,538 share columns plus 385 packed deposit columns.
 #[test]
 fn the_field_textures_cost_28_bytes_a_texel() {
     use timefly_core::region::{APRON_RES, REGION_RES};
@@ -768,11 +768,11 @@ fn the_field_textures_cost_28_bytes_a_texel() {
         (33 * 33 + 17 * 17) * 28
             + (341 + 85) * 4
             + 341 * material::WATER_TEXEL_BYTES
-            + (33 + 17) * 33 * 4
+            + (33 + 17 + 13) * 33 * 4
     );
     assert_eq!(
-        ((REGION_RES + APRON_RES) * REGION_RES * 4) as usize,
-        6_305_800
+        ((REGION_RES + APRON_RES + 385) * REGION_RES * 4) as usize,
+        7_884_300
     );
     let texels = (REGION_RES as usize).pow(2) + (APRON_RES as usize).pow(2);
     assert_eq!(texels, 1_313_794);

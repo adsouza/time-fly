@@ -597,7 +597,9 @@ pub fn ecology_image(field: &Field) -> Image {
 /// textures per stage.
 pub fn landuse_image(grid: &RegionGrid) -> Image {
     let (inner, apron) = (&grid.inner, &grid.apron);
-    let width = inner.res() + apron.res();
+    // Pack four volcanic surface bytes per RGBA texel after the two land-use fields.
+    let shares = inner.res() + apron.res();
+    let width = shares + shares.div_ceil(4);
     let height = inner.res().max(apron.res());
     let mut bytes = vec![0u8; (width * height * 4) as usize];
     for (field, x0) in [(inner, 0), (apron, inner.res())] {
@@ -605,6 +607,13 @@ pub fn landuse_image(grid: &RegionGrid) -> Image {
         for (row, texels) in field.landuse().chunks(res).enumerate() {
             let at = (row * width as usize + x0 as usize) * 4;
             bytes[at..at + res * 4].copy_from_slice(texels.as_flattened());
+            let start = (row * width as usize + shares as usize) * 4 + x0 as usize;
+            for (target, value) in bytes[start..start + res]
+                .iter_mut()
+                .zip(&field.volcanic()[row * res..(row + 1) * res])
+            {
+                *target = value.0;
+            }
         }
     }
     Image::new(
