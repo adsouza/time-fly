@@ -1634,10 +1634,33 @@ fn evicted_pools_are_reused_only_for_their_own_key_and_material() {
 }
 
 #[test]
-fn dinosaurs_follow_shrub_tiles_and_disappear_in_the_present() {
-    for age in [0.021, 0.05, 1., 150., 250., 300.] {
-        check_wildlife_snapshot(age);
-    }
+fn wildlife_snapshot_21ka() {
+    check_wildlife_snapshot(0.021);
+}
+
+#[test]
+fn wildlife_snapshot_50ka() {
+    check_wildlife_snapshot(0.05);
+}
+
+#[test]
+fn wildlife_snapshot_1ma() {
+    check_wildlife_snapshot(1.);
+}
+
+#[test]
+fn wildlife_snapshot_150ma() {
+    check_wildlife_snapshot(150.);
+}
+
+#[test]
+fn wildlife_snapshot_250ma() {
+    check_wildlife_snapshot(250.);
+}
+
+#[test]
+fn wildlife_snapshot_300ma() {
+    check_wildlife_snapshot(300.);
 }
 
 #[test]
