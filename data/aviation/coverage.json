@@ -1,0 +1,48 @@
+{
+  "airports": "cf0931a63cfc64146c6bc736897b62f52e71c60dfbb354d9f97bff884a07341f",
+  "runways": "f4f8e63eb332c5c3438875639005459392a99341c513f826a85b1b75e651928d",
+  "us1926_mail_fields": 53,
+  "uk1980_measured": 43,
+  "europe2025_measured": 475,
+  "unmatched_uk": [],
+  "1926": {
+    "sites": 83,
+    "strips": 83,
+    "countries": 17,
+    "by_continent": {
+      "AF": 2,
+      "AS": 3,
+      "EU": 19,
+      "NA": 55,
+      "OC": 3,
+      "SA": 1
+    }
+  },
+  "1980": {
+    "sites": 1401,
+    "strips": 1427,
+    "countries": 171,
+    "by_continent": {
+      "AF": 63,
+      "AS": 222,
+      "EU": 396,
+      "NA": 589,
+      "OC": 78,
+      "SA": 53
+    }
+  },
+  "2026": {
+    "sites": 4711,
+    "strips": 6640,
+    "countries": 232,
+    "by_continent": {
+      "AF": 475,
+      "AS": 1065,
+      "EU": 898,
+      "NA": 1531,
+      "OC": 359,
+      "SA": 383
+    }
+  },
+  "modern_candidates": 6146
+}

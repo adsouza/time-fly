@@ -275,6 +275,7 @@ fn update_near_obstacles(
     rocks: Option<Res<RegionBoulders>>,
     boxes: Option<Res<BoxObstacles>>,
     moving: Option<Res<MovingObstacles>>,
+    aviation: Option<Res<crate::airports::AirportObstacles>>,
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {
@@ -299,6 +300,14 @@ fn update_near_obstacles(
         p.xz(),
     );
     let moving_set: &[Obstacle] = moving.as_deref().map_or(&[], |m| &m.0);
+    let mut combined;
+    let moving_set = if let Some(air) = aviation.filter(|a| !a.0.is_empty()) {
+        combined = moving_set.to_vec();
+        combined.extend_from_slice(&air.0);
+        &combined[..]
+    } else {
+        moving_set
+    };
     let moved = build
         .at
         .is_none_or(|at| (p - at).length() > OBSTACLE_REBUILD_M);

@@ -1,5 +1,6 @@
 //! Functional core for Time Fly: pure Rust, no Bevy App/ECS, no runtime I/O or clocks. Immutable shipped tables may be cached.
 
+pub mod aviation;
 pub mod cube;
 pub mod culture;
 pub mod deep_time;

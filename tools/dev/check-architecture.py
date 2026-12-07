@@ -16,6 +16,7 @@ APP = ROOT / "timefly"
 # Allowed production edges between contexts. Shared grid and sampling types
 # live under worldgen and are checked separately from feature dependencies.
 CONTEXTS = {
+    "aviation": {"geo", "worldgen", "deep_time"},
     "culture": {"geo", "deep_time", "worldgen"},
     "geo": set(),
     "deep_time": set(),
@@ -32,6 +33,7 @@ CONTEXTS = {
 }
 # These are the existing shared worldgen APIs consulted by each feature.
 WORLD_APIS = {
+    "aviation": {"grid"},
     "culture": {"volcano"},
     "spatial": {"frame", "grid", "noise"},
     "flight": {"REGION_SIZE_M", "frame"},

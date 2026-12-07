@@ -160,6 +160,16 @@ Data notes
   Mountain glaciers smaller than ICE-6G's 1-degree grid are approximated by a lowered
   snowline in glacial eras.
 
+Airfields and aircraft movements
+  OurAirports (public domain), Wikidata and OpenHistoricalMap (CC0),
+  FAA / BTS National Transportation Atlas Database, UK Civil Aviation
+  Authority, Hong Kong Census and Statistics Department, Heathrow Airport,
+  Eurostat (avia_tf_apal, 2025) and fchstats (2025 airport rankings).
+  US airmail schedules from the 1926 Boston postal tables and 1927 Aircraft Year Book.
+  Locations, layouts and movement rates include historical approximations.
+  Sources and transformations: data/aviation/README.md
+
+
 FONTS
 
 The interface is set in three typefaces, subset to the Latin letters, accents and

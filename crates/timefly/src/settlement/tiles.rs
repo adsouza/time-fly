@@ -267,6 +267,7 @@ pub struct TileLayout {
 /// reads (HYDE's population density; empty where nothing is known).
 #[derive(Clone)]
 pub struct SettlementSource {
+    airfields: Arc<[timefly_core::aviation::Strip]>,
     pub grid: Arc<RegionGrid>,
     pub settings: LodSettings,
     pub kits: &'static KitTable,
@@ -285,6 +286,7 @@ impl SettlementSource {
     ) -> SettlementSource {
         let centre = render_to_geo(grid.spec.center);
         SettlementSource {
+            airfields: timefly_core::aviation::strips(&grid.spec).into(),
             landuse,
             first_farming: first_farming(Chronology::shipped(), Regions::shipped(), centre),
             grid,
@@ -478,6 +480,13 @@ impl TileJob {
                     .iter()
                     .filter_map(|b| seat.carry.building(&basis, b))
                 {
+                    if source
+                        .airfields
+                        .iter()
+                        .any(|r| r.reserve(DVec2::from_array(b.footprint.centre)))
+                    {
+                        continue;
+                    }
                     let ground_at =
                         |[x, z]: [f64; 2]| drawn_ground_m(&source.grid, &source.settings, x, z, 0);
                     let ground = std::iter::once(b.footprint.centre)
