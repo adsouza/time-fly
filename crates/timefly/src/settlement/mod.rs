@@ -19,6 +19,7 @@
 mod finishes;
 mod kites;
 pub mod kits;
+mod livestock;
 pub mod material;
 pub mod meshes;
 pub mod pools;
@@ -56,6 +57,7 @@ impl Plugin for SettlementPlugin {
                 (
                     start_warming_settlement_tables,
                     kites::load.after(pools::load_settlement_assets),
+                    livestock::load,
                 ),
             )
             .add_systems(
