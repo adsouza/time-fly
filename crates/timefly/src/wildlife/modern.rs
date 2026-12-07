@@ -223,10 +223,83 @@ fn walrus() -> Model {
     ));
     parts
 }
+/// The side of an ape's feeding arm: its upper arm turns at the shoulder, its forearm (with
+/// the hand and the leaves in it) follows at the elbow.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Arm {
+    Upper,
+    Fore,
+}
+/// The feeding (right) arm's joints at rest, the knuckles on the ground, and where the hand
+/// brings the leaves: just in front of the mouth.
+const SHOULDER: V = V::new(0.05, 1.12, 0.4);
+const ELBOW: V = V::new(0.27, 0.63, 0.57);
+const HAND: V = V::new(0.61, 0.09, 0.48);
+const MOUTH: V = V::new(0.7, 1.17, 0.1);
+/// One feeding round: lift a handful of leaves, hold it at the mouth, lower the arm, chew.
+const FEED_PERIOD_S: f32 = 7.;
+
+fn smooth(e0: f32, e1: f32, x: f32) -> f32 {
+    let t = ((x - e0) / (e1 - e0)).clamp(0., 1.);
+    t * t * (3. - 2. * t)
+}
+/// Where an ape is in its feeding round, 0 to 1.
+pub(super) fn feed_cycle(clock: f32, phase: f32) -> f32 {
+    ((clock + phase * 2.3) / FEED_PERIOD_S).fract()
+}
+/// How far the arm has lifted toward the mouth, 0 (on the ground) to 1 (at the mouth).
+pub(super) fn feed_reach(cycle: f32) -> f32 {
+    smooth(0., 0.14, cycle) * (1. - smooth(0.26, 0.4, cycle))
+}
+/// How hard the jaw chews: from just before the hand leaves the mouth until late in the round.
+pub(super) fn feed_chew(cycle: f32) -> f32 {
+    smooth(0.18, 0.24, cycle) * (1. - smooth(0.8, 0.9, cycle))
+}
+
+/// The arm at the mouth: the shoulder's and the elbow's turns (absolute, in model space) that
+/// put the hand at [`MOUTH`], the elbow swung down and out (two-bone IK).
+fn arm_at_mouth() -> (Quat, Quat) {
+    let (upper, fore) = (ELBOW - SHOULDER, HAND - ELBOW);
+    let (a, b) = (upper.length(), fore.length());
+    let to = MOUTH - SHOULDER;
+    let d = to.length().clamp((a - b).abs() + 1e-3, a + b - 1e-3);
+    let n = to.normalize();
+    let along = (a * a - b * b + d * d) / (2. * d);
+    let pole = V::new(0., -0.6, 1.);
+    let side = (pole - n * pole.dot(n)).normalize();
+    let elbow = SHOULDER + n * along + side * (a * a - along * along).max(0.).sqrt();
+    (
+        Quat::from_rotation_arc(upper.normalize(), (elbow - SHOULDER).normalize()),
+        Quat::from_rotation_arc(fore.normalize(), (MOUTH - elbow).normalize()),
+    )
+}
+
+/// The part's turn and the model-space shift that goes with it (p -> turn * p + shift) with
+/// the arm `reach` of the way to the mouth.
+pub(super) fn feed_pose(arm: Arm, reach: f32) -> (Quat, V) {
+    let (shoulder, elbow) = arm_at_mouth();
+    let upper = Quat::IDENTITY.slerp(shoulder, reach);
+    match arm {
+        Arm::Upper => (upper, SHOULDER - upper * SHOULDER),
+        Arm::Fore => {
+            let fore = Quat::IDENTITY.slerp(elbow, reach);
+            let at = SHOULDER + upper * (ELBOW - SHOULDER);
+            (fore, at - fore * ELBOW)
+        }
+    }
+}
+
 fn ape(s: Animal) -> Model {
     let (mut fur, mut skin, mut trim) =
         (Builder::default(), Builder::default(), Builder::default());
+    let (mut upper, mut fore, mut palm, mut leaves) = (
+        Builder::default(),
+        Builder::default(),
+        Builder::default(),
+        Builder::default(),
+    );
     let gor = s == Gorilla;
+    let coat = if gor { [47, 45, 43] } else { [170, 70, 24] };
     blob(&mut fur, [-0.08, 0.76, 0.], [0.46, 0.54, 0.415]);
     blob(&mut fur, [0.12, 1.06, 0.], [0.37, 0.39, 0.55]);
     let (mut skull, mut face, mut eyes) =
@@ -238,6 +311,8 @@ fn ape(s: Animal) -> Model {
         blob(&mut trim, [-0.29, 0.913, 0.], [0.285, 0.357, 0.392]);
     }
     for d in [-1., 1.] {
+        // The right arm (+z) feeds; the left stays on its knuckles.
+        let feeding = d > 0.;
         if !gor {
             blob(&mut face, [0.49, 1.33, 0.203 * d], [0.1, 0.19, 0.134]);
         }
@@ -250,14 +325,14 @@ fn ape(s: Animal) -> Model {
             0.12,
         );
         line(
-            &mut fur,
+            if feeding { &mut upper } else { &mut fur },
             [0.05, 1.12, 0.4 * d],
             [0.27, 0.63, 0.57 * d],
             0.209,
             0.154,
         );
         line(
-            &mut fur,
+            if feeding { &mut fore } else { &mut fur },
             [0.27, 0.63, 0.57 * d],
             [0.61, 0.09, 0.48 * d],
             0.159,
@@ -265,34 +340,54 @@ fn ape(s: Animal) -> Model {
         );
         for x in [-0.34, 0.65] {
             blob(
-                &mut skin,
+                if feeding && x > 0. {
+                    &mut palm
+                } else {
+                    &mut skin
+                },
                 [x, 0.075, if x < 0. { 0.29 * d } else { 0.48 * d }],
                 [0.16, 0.093, 0.112],
             );
         }
     }
-    let mut parts = model_parts([
-        (fur, if gor { [47, 45, 43] } else { [170, 70, 24] }),
-        (skin, [39, 31, 30]),
-        (trim, [149, 141, 124]),
-    ]);
+    // A handful of leaves held in the feeding hand.
+    for (dx, dy, dz, r) in [
+        (0.06, 0.1, 0.02, 0.09),
+        (0.12, 0.16, -0.05, 0.065),
+        (0.0, 0.18, 0.07, 0.06),
+    ] {
+        blob(
+            &mut leaves,
+            [HAND.x + dx, HAND.y + dy, HAND.z + dz],
+            [r, r * 0.55, r * 0.9],
+        );
+    }
+    let mut parts = model_parts([(fur, coat), (skin, [39, 31, 30]), (trim, [149, 141, 124])]);
+    for (b, c, arm) in [
+        (upper, coat, Arm::Upper),
+        (fore, coat, Arm::Fore),
+        (palm, [39, 31, 30], Arm::Fore),
+        (leaves, [74, 116, 46], Arm::Fore),
+    ] {
+        parts.push((painted(b, c), Motion::Feed(arm)));
+    }
     parts.extend(head_parts(
-        [
-            (skull, if gor { [47, 45, 43] } else { [170, 70, 24] }),
-            (face, [39, 31, 30]),
-            (eyes, [170, 157, 128]),
-        ],
+        [(skull, coat), (face, [39, 31, 30]), (eyes, [170, 157, 128])],
         V::new(0.26, 1.29, 0.),
         Style::Ape,
     ));
-    if gor {
-        jaws(
-            &mut parts,
-            V::new(0.497, 1.14, 0.),
-            0.211,
-            [39, 31, 30],
-            0.79,
-        );
+    jaws(
+        &mut parts,
+        V::new(0.497, 1.14, 0.),
+        if gor { 0.211 } else { 0.18 },
+        [39, 31, 30],
+        0.79,
+    );
+    // The jaw chews what the hand brought, and still gapes at an intruder.
+    for (_, motion) in &mut parts {
+        if let Motion::Jaw(hinge, angle) = *motion {
+            *motion = Motion::Munch(hinge, angle);
+        }
     }
     parts
 }
@@ -948,6 +1043,39 @@ pub(super) mod years {
 mod tests {
     use super::years::{choose, coastal};
     use super::*;
+    #[test]
+    fn feeding_hand_reaches_the_mouth_and_rests_on_the_ground() {
+        let hand = |reach: f32| {
+            let (turn, shift) = feed_pose(Arm::Fore, reach);
+            turn * HAND + shift
+        };
+        assert!(
+            hand(0.).distance(HAND) < 1e-5,
+            "rest moves the hand: {}",
+            hand(0.)
+        );
+        assert!(
+            hand(1.).distance(MOUTH) < 1e-3,
+            "hand misses the mouth: {}",
+            hand(1.)
+        );
+        // The forearm stays joined to the upper arm all the way up.
+        for reach in [0., 0.3, 0.7, 1.] {
+            let (u, us) = feed_pose(Arm::Upper, reach);
+            let (f, fs) = feed_pose(Arm::Fore, reach);
+            let gap = (u * ELBOW + us).distance(f * ELBOW + fs);
+            assert!(gap < 1e-4, "elbow splits by {gap} m at reach {reach}");
+        }
+    }
+    #[test]
+    fn feeding_round_lifts_then_chews() {
+        assert_eq!(feed_reach(0.), 0.);
+        assert_eq!(feed_reach(0.2), 1.);
+        assert_eq!(feed_reach(0.5), 0.);
+        assert_eq!(feed_chew(0.1), 0.);
+        assert_eq!(feed_chew(0.5), 1.);
+        assert_eq!(feed_chew(0.95), 0.);
+    }
     use timefly_core::region::biome::BiomeClass::*;
     use timefly_core::vegetation::continent::Continent::*;
     #[test]
