@@ -62,15 +62,15 @@ From the scope doc and project rulings:
 
 ## Owner decisions (2026-12-07)
 
-Four choices change what the player sees, so they are the owner's. Each has a recommended
-default. Until the owner answers, the builder works to the default, which can be reversed.
+Four choices change what the player sees, so they were put to the owner, who took the
+recommended option on all four on 2026-12-07.
 
 | ID | Question | Default | Ruling |
 |---|---|---|---|
-| V1 | Eruption captions, given the 2026-12-04 ruling that events never caption | Caption an eruption only when it visibly changed the land at that stop | *(pending)* |
-| V2 | How often volcanoes show plumes and glow | Persistent activity in the decade around each stop | *(pending)* |
-| V3 | Outlines with no openly licensed map | Schematic shapes from published sizes, marked schematic and listed for the playtest | *(pending)* |
-| V4 | Moving eruptions | Steady plumes and glowing lava lakes only, nothing animated beyond drift | *(pending)* |
+| V1 | Eruption captions, given the 2026-12-04 ruling that events never caption | Caption an eruption only when it visibly changed the land at that stop | Default (2026-12-07) |
+| V2 | How often volcanoes show plumes and glow | Persistent activity in the decade around each stop | Default (2026-12-07) |
+| V3 | Outlines with no openly licensed map | Schematic shapes from published sizes, marked schematic and listed for the playtest | Default (2026-12-07) |
+| V4 | Moving eruptions | Steady plumes and glowing lava lakes only, nothing animated beyond drift | Default (2026-12-07) |
 
 **V1 detail.** The 2026-12-04 caption ruling dropped events and inventions from captions.
 Eruption captions came later (#179) and still show. The default keeps the captions tied to
@@ -120,8 +120,8 @@ Recorded here so the work doesn't stop on them. Each is reversible.
 - **B7. Dated ice** for the volcanoes whose shrinking ice is part of their story and well
   recorded: Kilimanjaro, Mount Kenya, Nevado del Ruiz. RGI 7.0 gives Present; published
   outlines give the past stops. Other peaks keep the climate snow rules.
-- **B8. Kelimutu's** lake colours come from a dated table. Ijen's blue flame is night-only and
-  falls under V4.
+- **B8. Kelimutu's** lake colours come from a dated table. Ijen's blue flame is a steady glow
+  at night (V4).
 - **B9. Settlements, fields and farm animals** skip ground younger than 30 years, and
   surfaces whose feature says `buried` (Plymouth after 1997, Armero after 1985).
 - **B10. Reservoirs** inside volcano footprints (Lake Arenal from 1979) are M6's GRanD work.
@@ -255,7 +255,7 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
 
 - Spec §7.7: 99 site groups, the five features, surface age, the activity rule (V2), the
   caption rule (V1).
-- Scope doc: link this plan; mark V1–V4 when the owner rules.
+- Scope doc: link this plan and its rulings V1–V4.
 - Create `docs/testing/volcanoes/rulings-for-review.md` for overnight rulings.
 
 ### Phase A: Finish the original milestone
@@ -311,7 +311,7 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
   Ambrym (lakes until 2018); `plumes_only_inside_the_region`; `at_most_eight_plumes`.
 - [ ] Fill `activity` for the 51 sites from GVP eruption records and cited lava-lake
   histories.
-- [ ] Draw plumes and glow (D5). V4 decides whether bursts are added.
+- [ ] Draw plumes and glow (D5). No bursts (V4).
 - [ ] Commit `feat(volcano): plumes and lava lakes at the stops where they were active`.
 
 ### Task 5: Checkpoint A
