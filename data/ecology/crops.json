@@ -1,0 +1,37 @@
+{
+  "about": "Where and when farm fields grow wheat, maize and rice, in present-day latitude and longitude. Wheat stands in for the other small grains. See data/ecology/README.md for the box format and how the lists are combined.",
+  "farming": [
+    {
+      "lat": [-65, 65],
+      "lon": [-180, 180],
+      "since": 11000,
+      "note": "crop rows appear only within 65 degrees of the equator, from 11 ka"
+    }
+  ],
+  "americas": [{"lat": [-90, 90], "lon": [-169, -34], "note": "the Americas, for the maize-or-colonial rule"}],
+  "native_maize": [
+    {"lat": [7, 26], "lon": [-118, -77], "since": 9000, "note": "Mexico and Central America"},
+    {"lat": [-40, 7], "lon": [-169, -34], "since": 7000, "note": "the Andes and lowland South America"},
+    {"lat": [26, 40], "lon": [-118, -100], "since": 4100, "note": "the US Southwest"},
+    {"lat": [26, 50], "lon": [-100, -60], "since": 2100, "note": "eastern North America"}
+  ],
+  "colonial_maize": [{"lat": [-40, 50], "lon": [-169, -34], "since_ce": 1550}],
+  "colonial_wheat": [
+    {"lat": [18, 90], "lon": [-169, -34], "since_ce": 1550},
+    {"lat": [-90, -18], "lon": [-169, -34], "since_ce": 1550}
+  ],
+  "no_farming_yet": [{"lat": [-90, -12], "lon": [110, 180], "until_ce": 1787, "note": "Australia before the First Fleet"}],
+  "paddy": [
+    {"lat": [18, 33], "lon": [97, 123], "since": 9000, "note": "the Yangtze and South China"},
+    {"lat": [20, 30], "lon": [78, 92.5], "since": 4500, "note": "the Ganges plain"},
+    {"lat": [-10, 22], "lon": [92.5, 126], "since": 4500, "note": "Southeast Asia"},
+    {"lat": [8, 20], "lon": [76, 87], "since": 3500, "note": "southern India"},
+    {"lat": [31, 42], "lon": [124, 142], "since": 3000, "note": "Korea and Japan"}
+  ],
+  "old_world_maize": [{"lat": [-52, 52], "lon": [-180, 180], "since_ce": 1550, "note": "maize after the Columbian exchange"}],
+  "wheat": [
+    {"lat": [18, 90], "lon": [-180, 180]},
+    {"lat": [-90, -18], "lon": [-180, 180]},
+    {"lat": [-90, 90], "lon": [20, 55], "note": "the Near East and Ethiopian highlands"}
+  ]
+}

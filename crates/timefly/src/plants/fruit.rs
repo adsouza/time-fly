@@ -208,7 +208,7 @@ fn choose(
     {
         return None;
     }
-    let t = &*super::ranges::RANGES;
+    let t = &*super::ranges::PLANTS;
     let pine = timefly_core::ranges::any(&t.pineapple, age, lat, lon);
     let banana = timefly_core::ranges::any(&t.banana, age, lat, lon);
     match (pine, banana) {

@@ -1,6 +1,6 @@
 # Ecology ranges
 
-Hand-kept tables of where and when animals, crops and livestock appear. They are the
+Hand-kept tables of where and when wild animals and plants, farm crops and livestock appear. They are the
 project's own approximations, compiled into the game with `include_str!`, so an edit
 here takes effect on the next build. The code keeps the rest: how often each animal or
 crop turns up, rarity, and where on a tile it stands.
@@ -8,7 +8,8 @@ crop turns up, rarity, and where on a tile it stands.
 | File | Read by | What it holds |
 |---|---|---|
 | `animals.json` | `crates/timefly/src/wildlife/ranges.rs` | Recent and Ice Age animals, deep-time Cenozoic mammals, the polar coast, camels, bamboo, Galápagos, sea turtles, dodos |
-| `plants.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice; coconut palms; bananas and pineapples; Venus flytraps |
+| `crops.json` | `crates/timefly/src/plants/ranges.rs` | Wheat, maize and rice in farm fields |
+| `plants.json` | `crates/timefly/src/plants/ranges.rs` | Coconut palms, bananas, pineapples and Venus flytraps |
 | `livestock.json` | `crates/timefly_core/src/settlement/farms.rs` | Cattle, sheep and llamas in farm stockyards |
 
 ## Boxes
@@ -43,8 +44,8 @@ A spot is in a range when any of its boxes holds it.
   the player, as the game already did.
 - `animals.json`, `regions`: named box lists that `modern` and `cenozoic` rows name in
   their `regions` list instead of repeating the boxes.
-- The other lists in `animals.json` and `plants.json` are plain ranges. The code combines
-  them: for example, crops first check `farming`, then `americas` (maize, then colonial
+- The other lists in `animals.json`, `crops.json` and `plants.json` are plain ranges. The
+  code combines them: for example, crops first check `farming`, then `americas` (maize, then colonial
   wheat), then `no_farming_yet`, `paddy`, `old_world_maize` and `wheat`.
 - `livestock.json`: regions are tried in order and the first whose `areas` hold the farm
   decides. Within it, the first herd whose dates (and `areas`, if given) match is kept,

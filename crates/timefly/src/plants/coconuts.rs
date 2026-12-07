@@ -83,7 +83,7 @@ pub(super) struct Coconut {
 /// and Spanish carried them west (about 1550) they lined only the Indian Ocean
 /// and the Pacific; the boxes are in `data/ecology/plants.json`.
 fn coconut_coast(age: f64, lat: f64, lon: f64) -> bool {
-    timefly_core::ranges::any(&super::ranges::RANGES.coconut, age, lat, lon)
+    timefly_core::ranges::any(&super::ranges::PLANTS.coconut, age, lat, lon)
 }
 
 #[derive(Clone, Copy)]

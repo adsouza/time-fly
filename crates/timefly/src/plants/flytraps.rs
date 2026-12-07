@@ -223,7 +223,7 @@ fn attach(
     let (lat, lon) = geo_to_latlon(render_to_geo(
         frame.local_to_dir(v.camera_local_m.x, v.camera_local_m.z),
     ));
-    if !timefly_core::ranges::any(&super::ranges::RANGES.venus_flytrap, 0., lat, lon) {
+    if !timefly_core::ranges::any(&super::ranges::PLANTS.venus_flytrap, 0., lat, lon) {
         return;
     }
     let visibility = || VisibilityRange {

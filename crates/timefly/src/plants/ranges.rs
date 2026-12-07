@@ -1,14 +1,14 @@
-//! The plant range table in `data/ecology/plants.json`: where and when each
-//! crop, fruit tree, coconut palm and the Venus flytrap grows. The code keeps
-//! the regional mixes (how often each crop wins); the table keeps the places
-//! and dates.
+//! The plant range tables: `data/ecology/crops.json` for farm fields and
+//! `data/ecology/plants.json` for coconut palms, fruit trees and the Venus
+//! flytrap. The code keeps the regional mixes (how often each crop wins); the
+//! tables keep the places and dates.
 use serde::Deserialize;
 use std::sync::LazyLock;
 use timefly_core::ranges::Area;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Tables {
+pub(super) struct Crops {
     #[serde(rename = "about")]
     _about: String,
     pub farming: Vec<Area>,
@@ -20,6 +20,13 @@ pub(super) struct Tables {
     pub paddy: Vec<Area>,
     pub old_world_maize: Vec<Area>,
     pub wheat: Vec<Area>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Plants {
+    #[serde(rename = "about")]
+    _about: String,
     pub coconut: Vec<Area>,
     pub pineapple: Vec<Area>,
     pub venus_flytrap: Vec<Area>,
@@ -27,8 +34,8 @@ pub(super) struct Tables {
 }
 
 #[cfg(test)]
-impl Tables {
-    fn lists(&self) -> [(&'static str, &[Area]); 13] {
+impl Crops {
+    fn lists(&self) -> [(&'static str, &[Area]); 9] {
         [
             ("farming", &self.farming),
             ("americas", &self.americas),
@@ -39,6 +46,14 @@ impl Tables {
             ("paddy", &self.paddy),
             ("old_world_maize", &self.old_world_maize),
             ("wheat", &self.wheat),
+        ]
+    }
+}
+
+#[cfg(test)]
+impl Plants {
+    fn lists(&self) -> [(&'static str, &[Area]); 4] {
+        [
             ("coconut", &self.coconut),
             ("pineapple", &self.pineapple),
             ("venus_flytrap", &self.venus_flytrap),
@@ -47,7 +62,12 @@ impl Tables {
     }
 }
 
-pub(super) static RANGES: LazyLock<Tables> = LazyLock::new(|| {
+pub(super) static CROPS: LazyLock<Crops> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../../data/ecology/crops.json"))
+        .unwrap_or_else(|e| panic!("data/ecology/crops.json: {e}"))
+});
+
+pub(super) static PLANTS: LazyLock<Plants> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../../data/ecology/plants.json"))
         .unwrap_or_else(|e| panic!("data/ecology/plants.json: {e}"))
 });
@@ -58,7 +78,7 @@ mod tests {
 
     #[test]
     fn plant_tables_are_well_formed() {
-        for (name, areas) in RANGES.lists() {
+        for (name, areas) in CROPS.lists().into_iter().chain(PLANTS.lists()) {
             assert!(!areas.is_empty(), "{name} is empty");
             timefly_core::ranges::check_all(name, areas).unwrap();
         }
