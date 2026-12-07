@@ -72,7 +72,7 @@ pub enum Wording {
 pub enum Subject {
     Entry(EntryId),
     Epoch(usize),
-    Eruption(u32, u32),
+    Eruption(&'static str, &'static str),
 }
 
 /// One caption to show: what it names, how it is worded, and the line.
@@ -291,11 +291,11 @@ fn queue(input: &CaptionInput, changed_from: YearsBp) -> Vec<Caption> {
 
     let at_stop = input.in_region && stops.stops().iter().any(|s| same_age(s.age, age));
     if at_stop {
-        for (id, years, text) in
+        for (id, event, text) in
             crate::region::volcano::eruptions(crate::geo::geo_to_render(geo), age, next_older)
         {
             out.push(Caption {
-                subject: Subject::Eruption(id, years),
+                subject: Subject::Eruption(id, event),
                 wording: Wording::Entry,
                 text,
             });

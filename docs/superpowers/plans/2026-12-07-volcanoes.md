@@ -105,21 +105,23 @@ Recorded here so the work doesn't stop on them. Each is reversible.
   has one.
 - **B2. One catalog.** Keep one JSON file. Schema v2 adds a string `id` per site, makes `gvp`
   optional, adds a `features` list, and keys events by site. The 51 entries migrate
-  mechanically, and a golden test holds their heights unchanged.
+  mechanically. Freeze the original 51 as a migration fixture (Task 1). Verify later
+  terrain changes independently against the live catalog.
 - **B3. Outlines** live in `data/volcanoes/outlines/<site>.geojson`, in WGS84, simplified to
   20 m, each feature with `source`, `licence`, `kind` (surveyed or schematic) and its dates.
 - **B4. Analytic features** replace the three crater slots: a per-region list, binned by
-  terrain patch, evaluated identically in WGSL and Rust. Cap 256 per region.
-- **B5. Pre-event relief.** Today's 60″ DEM already holds the blurred part of any landform
-  bigger than about 2 km, and none of anything smaller. A feature therefore adds only what
-  the DEM is missing in its modern state, and removes only what the DEM holds in its earlier
-  state (D3).
-- **B6. Surface age** drives colour and plants. Fresh lava (under 50 years) is black and bare.
-  Young lava (50–500 years) is dark, with lichen and sparse plants. Older ground follows
+  terrain patch, evaluated identically in WGSL and Rust. Size for the densest
+  supported region and age, including overlapping sites and patch margins (D2).
+- **B5. Pre-event relief.** Estimate how much modern relief survives in the baked DEM.
+  Calibrate the estimate against real tiles before applying historical changes (D3).
+- **B6. Surface age** drives colour and plants. Fresh lava (under 50 recovery years) is black and bare.
+  Young lava (50 to under 500 recovery years) is dark, with lichen and sparse plants. Older ground follows
   normal ecology. Recovery runs twice as fast in the wet tropics as in cold or dry climates.
 - **B7. Dated ice** for the volcanoes whose shrinking ice is part of their story and well
-  recorded: Kilimanjaro, Mount Kenya, Nevado del Ruiz. RGI 7.0 gives Present; published
-  outlines give the past stops. Other peaks keep the climate snow rules.
+  recorded: Kilimanjaro, Mount Kenya, Nevado del Ruiz. [RGI 7.0](https://nsidc.org/data/nsidc-0770/versions/7)
+  targets circa 2000. Store each outline's observation date and source. Use the latest
+  verified imagery or survey for Present and dated publications for earlier stops. Flag
+  any older proxy with its acquisition year and uncertainty in the playtest list. Other peaks keep the climate snow rules.
 - **B8. Kelimutu's** lake colours come from a dated table. Ijen's blue flame is a steady glow
   at night (V4).
 - **B9. Settlements, fields and farm animals** skip ground younger than 30 years, and
@@ -174,32 +176,43 @@ of `Feature` records (kind, centre, axes, heights, dates resolved to the region'
 a per-patch index so a vertex reads only the features near it. The Rust mirror evaluates the
 same functions for collision, plant placement and water. Rules:
 
-- The same height function in both, checked by a mirror test over random points per kind,
-  within 1 mm. The current `Crater::height` mirror is the model.
-- No vent is ever dropped. Over the cap, the region build fails in tests, not at runtime;
-  dense chains fold their smallest vents into the grid stamp.
+- Compare actual GPU readback from the production terrain height function with Rust
+  collision heights at identical coordinates and LOD on Metal and WebGPU. Require maximum
+  absolute error ≤ 1 mm per kind, including composites. Probe seeded random points, rims,
+  both sides of patch seams, LOD transitions and far region corners. Report the worst
+  point and backend. Use feature-relative coordinates to preserve precision.
+- Bound peak simultaneous records and patch references over all supported ages and
+  region placements. Include features touching multiple patches and overlapping sites.
+  Allocate from resolved counts and validate against device limits as the catalog grows.
+  Split oversized batches while preserving evaluation order. Only use grid stamps where
+  sampling preserves the vent's profile. Every sub-grid vent retains analytic detail.
 - Features older than the region's age resolve on the CPU, so the shader sees only the
   current shape.
 
 ### D3. Pre-event relief without double counting
 
-For a feature with modern relief `f(x)`, let `L(f)` be `f` low-passed at the DEM's own
-spacing (60″, a Gaussian of about 1.85 km). Then:
+Let F(t) be the signed relief of all overlapping features composed in dated order over
+a common pre-event surface. Estimate the contribution B already present in the baked
+DEM using the features visible at the source survey dates. Reconstruct each stop as
+`DEM − B + F(t)`. Subtract B once per overlapping group. Keep it available even when
+a feature is absent at the requested stop. Account for relief already supplied by a
+state profile before adding the same feature. A collapse contributes negative relief.
 
-- Modern state: `ground = DEM + (f − L(f))`. The DEM already holds `L(f)`.
-- Before the feature formed: `ground = DEM − L(f)`.
-
-So Eldfell (about 1 km wide) adds almost all its relief today and removes almost nothing
-before 1973. Rangitoto (5.5 km) removes its blurred bulk before about 1450 and sharpens its
-cone today. `L(f)` is computed once per feature at load time on a small local raster.
-A sector collapse uses the same rule with negative relief (the scar), so the earlier state
-refills what the DEM lost.
+Use the bake's actual sampling and interpolation where known. A Gaussian is an initial
+approximation. Convert the 60″ spacing to local metres independently on each axis
+(east–west spacing scales with cosine of latitude). Include filter margins and taper
+the correction within the authorized blend band. Compare predicted relief with baked
+transects and independent pre-event contours or bathymetry. Record source dates,
+residuals and uncertainty. Where the estimate fails Task 6, use a cited local
+reconstruction and mark schematic portions under V3.
 
 ### D4. Lakes and the sea
 
-- A caldera's lake fills only ground below its level that connects to the feature's lake
-  seed (a flood fill on the region grid, then feature-level within the finest patches).
-  Emergent cones stay dry.
+- Resolve lake connectivity once per site and dated terrain state in a fixed site-local
+  frame. Include the full basin, spillways and intersecting features. Flood from each
+  seed below its lake level, refining narrow channels and barriers against analytic
+  terrain before assigning connectivity. Share the resulting mask across regions and
+  LODs. Clip water to the final bed so emergent cones stay dry.
 - A `shore` feature replaces the sea mask inside its outline at its dates, and nowhere else.
   It records the earlier and later shore, so restoring a stop restores both land and
   seabed. Channels (Deception's Neptune's Bellows) are part of the outline. The coastline
@@ -208,8 +221,12 @@ refills what the DEM lost.
 ### D5. Surface classes and activity
 
 - The region grid gains a surface byte per texel: class (lava, ash, avalanche, lahar,
-  carbonatite, sulfur, ice, none) and an age bucket. The existing `bare` flag becomes a
-  derived value.
+  carbonatite, sulfur, ice, none) and an age bucket. Derive separate bits for B9 exclusion
+  (actual age under 30 or buried) and B6 recovery from the dated deposit before packing.
+  Use three bits for class, two for recovery stage, one for exclusion and one for burial.
+  Derive bare ground from class and stage. Apply the wet-tropical multiplier only to
+  ecological recovery age. Fresh, young and mature stages begin at 0, 50 and 500
+  recovery years respectively. Placement always uses chronological age.
 - Terrain shading reads the class for colour and roughness and generated textures (O16).
 - Plants read the age through B6's recovery curve.
 - Plumes: a column of camera-facing noise puffs from the vent, bent by the region wind
@@ -238,7 +255,7 @@ refills what the DEM lost.
 | Phase | Tasks | Checkpoint |
 |---|---|---|
 | A. Finish the original milestone | 0–5 | The four flights and Fuji, Etna and Kīlauea pass visual checks on Metal and WebGPU, with plumes and materials |
-| B. Five features with the P1 sites | 6–12 | All 11 P1 sites and Bandai pass their stop pairs; the 51 originals unchanged |
+| B. Five features with the P1 sites | 6–12 | All 11 P1 sites and Bandai pass their stop pairs; the frozen 51 pass and live changes meet their site tolerances |
 | C. P2 sites | 13–16 | All 18 P2 groups pass their stop pairs |
 | D. P3 sites | 17–20 | All 19 P3 groups pass; 99 groups in the catalog |
 | E. Verification and close-out | 21 | Benches, captures and the owner's playtest list |
@@ -271,7 +288,11 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
   on a 41 × 41 probe grid round each site at every state boundary and every stop younger
   than 26 ka, recorded before the change.
 - [ ] Migrate the 51 entries (`id` from the name, `gvp` kept, events given ids and
-  `changes_land`).
+  `changes_land`). Run the migrated fixture in isolation against the pre-migration
+  hashes. Keep the fixture and hashes fixed. For live data, require exact agreement
+  outside declared change areas and dates, with per-site expectations inside them
+  (for example Task 10's 1 m St. Helens tolerance). Retain a frozen reference for
+  the old breach when Task 21 removes its alias.
 - [ ] Captions key on `(site id, event id)`. Apply V1's default.
 - [ ] Commit `feat(volcano): catalog v2 with site ids and features`.
 
@@ -280,9 +301,12 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
 **Files:** `region/volcano.rs`, `region/grid.rs`, `terrain/drawn_ground.rs`,
 `crates/timefly/assets/shaders/terrain_cdlod.wesl`, `crates/timefly/src/terrain/material.rs`.
 
-- [ ] Tests: `feature_mirror_matches_shader_math` per kind (1 mm); `no_vent_is_dropped` on a
-  synthetic 200-vent chain across four regions; `three_crater_regions_still_match` (Fuji,
-  St. Helens, Parícutin unchanged within 1 mm); `features_over_cap_fail_the_build_test`.
+- [ ] Run D2 GPU readback for every kind as it lands. Compare the original crater
+  profiles within 1 mm and exercise three simultaneous craters in one region.
+- [ ] Test a 200-vent chain across four regions, a chain exceeding 256 vents and the
+  densest catalog placement. Force a batch split. Probe each active vent's centre,
+  rim and intervening saddle against an unbatched reference on CPU and GPU. Require
+  distinct relief for each exposed vent and identical results across patch boundaries.
 - [ ] Replace `MAX_CRATERS` and the uniform with the storage buffer and patch index (D2).
 - [ ] Check WebGPU limits (storage buffers in the vertex stage) on the Mac.
 - [ ] Commit `feat(terrain): analytic volcanic features in a per-region buffer`.
@@ -292,10 +316,13 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
 **Files:** `region/grid.rs`, `worldgen/generate/mod.rs`, `terrain/material.rs`,
 `terrain_cdlod.wesl`, vegetation and settlement placement.
 
-- [ ] Tests: `fresh_lava_has_no_plants` (Parícutin's cone at Present),
-  `recovery_is_faster_in_the_wet_tropics`, `settlements_skip_fresh_lava` (B9),
-  `ice_follows_its_dated_outline` (B7, with Kilimanjaro's Present outline from RGI 7.0
-  and one past outline).
+- [ ] Check lava at ages 29, 30, 49, 50, 499 and 500. In normal recovery conditions
+  age 30 clears B9 while lava stays bare through 49. Sparse plants begin at 50 and
+  ordinary ecology at 500. Test wet-tropical recovery at 24/25 and 249/250 with the
+  same 30-year placement boundary. Buried ground stays excluded at every age.
+  Verify packed values through shading, plants, settlements, fields and farm animals.
+- [ ] Test Kilimanjaro with dated historical and latest available outlines, checking
+  acquisition dates and points on both sides of the retreating ice margin (B7).
 - [ ] Add the surface byte (D5), shading per class with generated textures, B6's recovery
   curve, and B9's placement rule.
 - [ ] Cone flanks keep their radial gullies; shields get smoother, lobed relief.
@@ -328,8 +355,14 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
 - [ ] Tests: `small_feature_leaves_no_pit_before_it_formed` (a 1 km cone),
   `large_feature_does_not_double_today` (a 5.5 km cone on a DEM that already holds its
   blurred bulk), `low_pass_matches_a_reference_gaussian`.
-- [ ] Implement `L(f)` per feature at load time and apply it to `cone`, `dome`, `flow`,
-  `deposit` and `collapse`.
+- [ ] Calibrate D3 for cones, domes, flows, deposits and collapses. Test overlapping
+  deposits, source surveys predating a flow and equal-sized features at two latitudes.
+- [ ] Gate Task 6 on real baked tiles using small Eldfell and large Rangitoto fixtures
+  ahead of Tasks 13 and 19. Compare 1929/1991 and 1026/1526 respectively. Set numerical
+  height and shoreline tolerances from independent source accuracy before fitting.
+  Reserve transects for validation. Record maximum errors, require the earlier surface
+  to lack artificial pits or residual cones, and check for double relief at Present.
+  Probe shoreline changes only inside authorized outlines. Repeat with final site data.
 - [ ] Commit `feat(volcano): earlier states remove only what the DEM holds`.
 
 ### Task 7: Nested calderas and connected lakes
@@ -338,11 +371,16 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
 
 - [ ] Tests: `batur_has_two_rims_a_lake_and_a_dry_cone`, `lake_water_stays_connected`,
   `rinjani_before_1257_is_a_peak` and `paektu_before_946`.
+- [ ] Compare water masks and levels bit for bit at common world points across shifted
+  regions and LODs, including a seed outside one region, a narrow connecting channel,
+  a closed sill and a dry island. Repeat after changing the sill at a dated stop.
 - [ ] Build `caldera` features (D1, D4).
 - [ ] Data, each cited:
   - Rinjani: Samalas's 1257 eruption formed the Segara Anak caldera *(to cite; Lavigne et
     al. 2013)*. 1026 shows the pre-collapse Samalas peak, 1526 the caldera and lake.
-    Barujari's cone grows from 1944.
+    Model the 1944 Rombongan dome separately from Barujari. Check 1929, 1991 and
+    Present against the [Smithsonian record](https://volcano.si.edu/volcano.cfm?vn=264030),
+    distinguishing the 1944 dome, 1966 Barujari flows and 1994 lava margins.
   - Paektu: the 946 eruption *(to cite; how much of the caldera it made is contested)*.
   - Batur: the outer and inner rims, the lake on the south-east, and dated flows from 1926
     on.
@@ -400,7 +438,7 @@ for checkpoints are made on the Mac Mini (GPU), not in the cloud.
 
 - [ ] Yasur: low cone, summit vents, activity at every recent stop.
 - [ ] Probe both Batur rims, the lake and the dry cone. Fly through Deception's entrance.
-  Run the 51-site golden test, the real-bake probes and the benches.
+  Run the frozen 51-site migration test, live change checks, the real-bake probes and the benches.
 - [ ] Mac renders of Rinjani at 1026 and 1526, Laki at 1776 and 1929, Bandai at 1776 and 1929.
 
 ### Phase C: P2 sites
@@ -514,7 +552,7 @@ All dates in this table are research targets to verify before they ship.
 
 ## Review focus
 
-- Does D3 remove exactly what the DEM holds? Check the largest and smallest features.
+- Do D3 residuals meet the predeclared bounds on held-out real-bake transects?
 - Do the shader and the CPU agree for every feature kind, including at patch edges?
 - Does any sea mask change outside an authorized outline?
 - Are surveyed and schematic outlines labelled, with licences?

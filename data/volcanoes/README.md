@@ -10,7 +10,9 @@ The game measures age back from 2026. Select the first state whose inclusive
 upper age covers the requested age. Past the last state the underlying DEM
 stands. These cutoffs bound the reconstruction and are approximate. The game
 doesn't add stops. An eruption caption appears at the first eligible stop
-following the event, inside the site's footprint.
+following the event, inside the site's footprint, when `changes_land` marks a
+visible change that survives at that stop. Keep site and event IDs stable across
+renames and date corrections. The optional GVP number can cover several sites.
 
 - Fuji uses NASA's 500 m summit crater diameter and 250 m depth. The 17 ka
   cutoff approximates the start of the major lava effusions. Older Fuji
