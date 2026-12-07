@@ -1901,9 +1901,10 @@ fn flytraps_snap_for_the_fly_and_clear_on_time_travel() {
 #[test]
 fn fruit_plants_follow_tropical_ground_tiles() {
     use crate::{
-        plants::fruit::{self, Fruit},
+        plants::fruit::{self, FruitPlant},
         scatter::ScatterAnchor,
     };
+    use timefly_core::vegetation::cultivated::Fruit;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     fruit::install(&mut app);
@@ -1914,12 +1915,12 @@ fn fruit_plants_follow_tropical_ground_tiles() {
     settle(&mut app, 400);
     let mut q = app
         .world_mut()
-        .query::<(&Fruit, &ScatterAnchor, &Transform, &ChildOf)>();
+        .query::<(&FruitPlant, &ScatterAnchor, &Transform, &ChildOf)>();
     let tiles = app.world().resource::<PlantTiles>();
     let origin = app.world().resource::<RenderOrigin>();
     let mut parents = HashSet::new();
     for (kind, anchor, transform, parent) in q.iter(app.world()) {
-        assert_eq!(*kind, Fruit::Banana);
+        assert_eq!(kind.0, Fruit::Banana);
         assert_eq!(transform.translation, origin.to_render(anchor.local_m));
         assert!(parents.insert(parent.parent()));
         assert!(
@@ -1942,7 +1943,8 @@ fn fruit_plants_follow_tropical_ground_tiles() {
 
 #[test]
 fn pumpkins_grow_on_cropland_but_not_pasture() {
-    use crate::plants::fruit::{self, Fruit};
+    use crate::plants::fruit::{self, FruitPlant};
+    use timefly_core::vegetation::cultivated::Fruit;
     let mut app = plant_app(GenMode::Parallel);
     app.init_asset::<StandardMaterial>();
     fruit::install(&mut app);
@@ -1964,8 +1966,8 @@ fn pumpkins_grow_on_cropland_but_not_pasture() {
     enter(&mut app, &crops);
     place_camera(&mut app, 0., 0., 2., DVec2::Y);
     settle(&mut app, 400);
-    let mut q = app.world_mut().query::<&Fruit>();
-    assert!(q.iter(app.world()).any(|fruit| *fruit == Fruit::Pumpkin));
+    let mut q = app.world_mut().query::<&FruitPlant>();
+    assert!(q.iter(app.world()).any(|fruit| fruit.0 == Fruit::Pumpkin));
     let pasture = field(100., 0, 254);
     enter(&mut app, &pasture);
     app.world_mut().write_message(RegionSnapshotChanged {
@@ -1979,7 +1981,7 @@ fn pumpkins_grow_on_cropland_but_not_pasture() {
 
 #[test]
 fn crop_rows_spawn_only_in_low_flight_over_planted_fields() {
-    use crate::plants::crops::{self, Crop};
+    use crate::plants::crops::{self, CropRow};
     let mut app = plant_app(GenMode::Parallel);
     crops::install(&mut app);
     let field = |age, crop, pasture| {
@@ -1999,7 +2001,7 @@ fn crop_rows_spawn_only_in_low_flight_over_planted_fields() {
     let crops = field(0., 254, 0);
     enter(&mut app, &crops);
     let mut q = app.world_mut().query::<(
-        &Crop,
+        &CropRow,
         &bevy::mesh::MeshTag,
         &bevy::camera::visibility::VisibilityRange,
     )>();

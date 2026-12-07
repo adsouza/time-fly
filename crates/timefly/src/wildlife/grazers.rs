@@ -1,28 +1,15 @@
 //! Low browsers, in metres. Both face +X with their beaks at the feeding plant.
 use super::*;
+use timefly_core::fauna::ancient::Ancient;
 
 /// The dinosaur stops' models, by index in [`super::Models`]: the long-necked
 /// browser (drawn at [`super::SAUROPOD_SCALE`]), a sleeping carnivore, a
 /// fossil skeleton and the two low grazers.
-pub(super) const BROWSER: usize = 0;
-pub(super) const SLEEPER: usize = 1;
-pub(super) const BONES: usize = 2;
-pub(super) const HORNED: usize = 3;
-pub(super) const PLATED: usize = 4;
-
-/// `north_america` is crust of the Americas north of 20° in the era frame.
-/// Big horned ceratopsids lived only there (Laramidia) at the end of the
-/// Cretaceous. Sauropods of this size came after the earliest Jurassic.
-pub(super) fn encounter(seed: u32, years: f64, north_america: bool) -> Option<usize> {
-    match seed % 10 {
-        0 | 1 if years < 195e6 => Some(BROWSER),
-        2 => Some(SLEEPER),
-        3 => Some(BONES),
-        4 | 5 if (66e6..=68e6).contains(&years) && north_america => Some(HORNED),
-        4 | 5 if (145e6..=155e6).contains(&years) => Some(PLATED),
-        _ => None,
-    }
-}
+pub(super) const BROWSER: usize = Ancient::Browser as usize;
+pub(super) const SLEEPER: usize = Ancient::Sleeper as usize;
+pub(super) const BONES: usize = Ancient::Bones as usize;
+pub(super) const HORNED: usize = Ancient::Horned as usize;
+pub(super) const PLATED: usize = Ancient::Plated as usize;
 
 fn legs(body: &mut Builder, dark: &mut Builder, front_height: f32) {
     for side in [-1., 1.] {

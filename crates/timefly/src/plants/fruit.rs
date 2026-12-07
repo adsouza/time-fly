@@ -11,23 +11,20 @@ use bevy::{
 };
 use std::f32::consts::{PI, TAU};
 use timefly_core::{
-    deep_time::PRESENT_YEAR_CE,
     geo::{geo_to_latlon, render_to_geo},
     region::biome::BiomeClass,
     spatial::seed_unit,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
     vegetation::{
+        cultivated::{Fruit, pumpkin_range, tree_fruit},
         kinds::{PlantKind, SizeClass},
         place::{Plant, class_tile_m, cropland},
     },
 };
 
+/// A drawn fruit plant and the fruit it shows ([`tree_fruit`] and [`pumpkin_range`] decide it).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Fruit {
-    Pineapple,
-    Banana,
-    Pumpkin,
-}
+pub(crate) struct FruitPlant(pub Fruit);
 use Fruit::*;
 
 #[derive(Resource)]
@@ -188,45 +185,14 @@ fn banana() -> Mesh {
     ])
 }
 
-// Broad historical windows for the game's snapshots, from
-// `data/ecology/plants.json`. Before overseas cultivation, favour the
-// tropical American and Asian source regions.
-fn choose(
-    age: f64,
-    lat: f64,
-    lon: f64,
-    biome: BiomeClass,
-    height: f64,
-    seed: u32,
-) -> Option<Fruit> {
-    if !(0. ..=21000.).contains(&age)
-        || !(0.6..=1350.).contains(&height)
-        || !matches!(
-            biome,
-            BiomeClass::TropicalRainforest | BiomeClass::MonsoonSavanna
-        )
-    {
-        return None;
-    }
-    let t = &*super::ranges::PLANTS;
-    let pine = timefly_core::ranges::any(&t.pineapple, age, lat, lon);
-    let banana = timefly_core::ranges::any(&t.banana, age, lat, lon);
-    match (pine, banana) {
-        (true, true) if seed & 1 != 0 => Some(Banana),
-        (true, _) => Some(Pineapple),
-        (_, true) => Some(Banana),
-        _ => None,
-    }
-}
-
 fn site(view: &PlantView, p: &Plant) -> Option<(Fruit, DVec3)> {
     let (x, z) = (p.local_m.x, p.local_m.z);
     let g = &view.grid;
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(x, z)));
-    let kind = if pumpkin::in_range(g.spec.snapshot.0, lat, lon, p.biome) && cropland(g, x, z) {
+    let kind = if pumpkin_range(g.spec.snapshot, lat, lon, p.biome) && cropland(g, x, z) {
         Pumpkin
     } else {
-        choose(g.spec.snapshot.0, lat, lon, p.biome, p.local_m.y, p.seed)?
+        tree_fruit(g.spec.snapshot, lat, lon, p.biome, p.local_m.y, p.seed)?
     };
     let y = drawn_ground_m(g, &view.settings, x, z, 0);
     let w = blended_water(g, x, z);
@@ -334,7 +300,7 @@ fn attach(
         };
         commands.spawn((
             ChildOf(tile.entity),
-            kind,
+            FruitPlant(kind),
             ScatterAnchor { local_m: at },
             Mesh3d(mesh.clone()),
             MeshMaterial3d(art.material.clone()),
@@ -353,19 +319,6 @@ fn attach(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use BiomeClass::*;
-    #[test]
-    fn fruit_regions_and_trade() {
-        let pick = |age, lat, lon, seed| choose(age, lat, lon, TropicalRainforest, 120., seed);
-        assert_eq!(pick(5000., -5., -60., 1), Some(Pineapple));
-        assert_eq!(pick(5000., -6., 106., 0), Some(Banana));
-        assert_eq!(pick(0., -5., -60., 1), Some(Banana));
-        assert_eq!(pick(0., -6., 106., 0), Some(Pineapple));
-        assert_eq!(pick(5000., 0., 30., 0), None);
-        assert_eq!(pick(50000., -5., -60., 0), None);
-        assert_eq!(choose(0., -5., -60., Boreal, 10., 0), None);
-        assert_eq!(choose(0., -5., -60., MonsoonSavanna, 2800., 0), None);
-    }
     #[test]
     fn fruit_meshes_have_colours_and_finite_geometry() {
         for mesh in [pineapple(), banana()] {

@@ -1,32 +1,14 @@
 //! Representative Early Triassic and late Carboniferous fauna. Dimensions
 //! are in metres. The older stops do not share the dinosaur encounter table.
 use super::*;
+use timefly_core::fauna::ancient::Ancient;
 
-pub(super) const LYSTRO: usize = 5;
-pub(super) const PROTERO: usize = 6;
-pub(super) const PROCOLOPHONID: usize = 7;
-pub(super) const ARTHRO: usize = 8;
-pub(super) const MEGANEURA: usize = 9;
-pub(super) const SAIL: usize = 10;
-
-pub(super) fn encounter(seed: u32, years: f64, north_america: bool) -> Option<usize> {
-    let roll = seed % 10;
-    match years {
-        250e6 => match roll {
-            0..=2 => Some(LYSTRO),
-            3 => Some(PROTERO),
-            4..=5 => Some(PROCOLOPHONID),
-            _ => None,
-        },
-        300e6 => match roll {
-            0..=1 => Some(ARTHRO),
-            2..=3 => Some(MEGANEURA),
-            4..=5 => Some(SAIL),
-            _ => None,
-        },
-        _ => grazers::encounter(seed, years, north_america),
-    }
-}
+pub(super) const LYSTRO: usize = Ancient::Lystrosaurus as usize;
+pub(super) const PROTERO: usize = Ancient::Proterosuchus as usize;
+pub(super) const PROCOLOPHONID: usize = Ancient::Procolophonid as usize;
+pub(super) const ARTHRO: usize = Ancient::Arthropleura as usize;
+pub(super) const MEGANEURA: usize = Ancient::Meganeura as usize;
+pub(super) const SAIL: usize = Ancient::Sail as usize;
 
 // Tail, nose, half-width and acceptable difference in ground height.
 pub(super) fn footprint(kind: usize) -> (f32, f32, f32, f64) {
@@ -307,13 +289,19 @@ pub(super) fn models() -> [Model; 6] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::deep_time::YearsBp;
     #[test]
     fn ancient_stops_have_disjoint_faunas() {
         for (age, expected) in [
             (250e6, vec![LYSTRO, PROTERO, PROCOLOPHONID]),
             (300e6, vec![ARTHRO, MEGANEURA, SAIL]),
         ] {
-            let mut kinds: Vec<_> = (0..10).filter_map(|s| encounter(s, age, false)).collect();
+            let mut kinds: Vec<_> = (0..10)
+                .filter_map(|s| {
+                    timefly_core::fauna::ancient::encounter(s, YearsBp(age), false)
+                        .map(|a| a as usize)
+                })
+                .collect();
             kinds.dedup();
             assert_eq!(kinds, expected);
         }

@@ -15,7 +15,6 @@ mod herds;
 mod llama;
 mod mangroves;
 mod modern;
-mod ranges;
 mod snakes;
 use crate::geometry::{Builder, oval, profile, taper};
 use crate::plants::{PlantTiles, PlantView, tiles::PlantTileSystems};
@@ -580,7 +579,7 @@ fn footprint(kind: usize) -> (f32, f32, f32, f64) {
     if kind >= modern::BASE {
         modern::footprint(modern::ALL[kind - modern::BASE])
     } else if kind >= cenozoic::BASE {
-        cenozoic::ALL[kind - cenozoic::BASE].footprint()
+        cenozoic::footprint(cenozoic::ALL[kind - cenozoic::BASE])
     } else {
         early::footprint(kind)
     }
@@ -620,12 +619,6 @@ fn clearance(at: DVec2, axis: DVec2, kind: usize, trees: &[(DVec2, f64)]) -> f64
     gap
 }
 
-fn eligible(years: f64) -> bool {
-    (0.0..=50e6).contains(&years)
-        || (66e6..=201e6).contains(&years)
-        || matches!(years, 250e6 | 300e6)
-}
-
 fn populate(
     mut commands: Commands,
     view: Option<Res<PlantView>>,
@@ -637,7 +630,7 @@ fn populate(
     let (Some(view), Some(tiles)) = (view, tiles) else {
         return;
     };
-    if !eligible(view.grid.spec.snapshot.0)
+    if !timefly_core::fauna::has_land_fauna(view.grid.spec.snapshot)
         || !tiles
             .grid()
             .is_some_and(|g| std::sync::Arc::ptr_eq(g, &view.grid))
@@ -739,7 +732,7 @@ fn populate(
             }
             !clumps.is_empty()
         };
-        if age <= fauna::DODO_MAX_AGE {
+        if age <= timefly_core::fauna::DODO_MAX_YEARS {
             let seed = (tile.key.ix as u32).wrapping_mul(0x9e3779b9)
                 ^ (tile.key.iz as u32).wrapping_mul(0x85ebca6b);
             if age <= 21000. {
@@ -928,46 +921,37 @@ fn populate(
     }
 }
 
-/// The model an encounter anchored at plant `first` shows, if any, and
-/// whether a bamboo grove grows beside it. The table depends on the stop:
-/// fossil and living animals from 50 Ma, dinosaurs and the Palaeozoic stops
-/// before that.
+/// The model an encounter anchored at plant `first` shows, if any, and whether a bamboo grove
+/// grows beside it: [`timefly_core::fauna::encounter`] decides, and this maps its animal to the
+/// model index.
 fn encounter(
     view: &PlantView,
     first: &timefly_core::vegetation::place::Plant,
 ) -> (Option<usize>, bool) {
+    use timefly_core::fauna::{Creature, Site};
     use timefly_core::geo::{geo_to_latlon, render_to_geo};
-    use timefly_core::vegetation::continent::{Continent, at_plant};
-    let age = view.grid.spec.snapshot.0;
+    use timefly_core::vegetation::continent::at_plant;
     let (lat, lon) = geo_to_latlon(render_to_geo(
         view.grid
             .spec
             .frame()
             .local_to_dir(first.local_m.x, first.local_m.z),
     ));
-    let continent = at_plant(&view.grid, first);
-    if age > 50e6 {
-        // The era frame's latitude splits the Americas' crust at the
-        // Cretaceous stops; the Western Interior Seaway is not modelled.
-        let north_america = continent == Continent::Americas && lat >= 20.;
-        return (early::encounter(first.seed, age, north_america), false);
-    }
-    let fossil = cenozoic::choose(age, continent, lat, lon, first.biome, first.seed)
-        .map(|s| cenozoic::BASE + s as usize);
-    let living = modern::choose(
-        age,
-        continent,
+    let e = timefly_core::fauna::encounter(Site {
+        age: view.grid.spec.snapshot,
+        continent: at_plant(&view.grid, first),
         lat,
         lon,
-        first.biome,
-        first.local_m.y,
-        first.seed.rotate_left(13),
-    )
-    .map(|s| modern::BASE + s as usize);
-    let bamboo = living != Some(modern::BASE + modern::Animal::Panda as usize)
-        && first.seed.is_multiple_of(5)
-        && bamboo::habitat(age, lat, lon, first.biome);
-    (fossil.or(living), bamboo)
+        biome: first.biome,
+        elevation_m: first.local_m.y,
+        seed: first.seed,
+    });
+    let kind = e.creature.map(|c| match c {
+        Creature::Ancient(a) => a as usize,
+        Creature::Fossil(s) => cenozoic::BASE + s as usize,
+        Creature::Living(a) => modern::BASE + a as usize,
+    });
+    (kind, e.bamboo)
 }
 
 /// How far ahead of the body's origin the mouth sits (model metres), so a
@@ -1239,21 +1223,26 @@ fn animate(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use timefly_core::deep_time::YearsBp;
     #[test]
     fn low_grazers_follow_their_snapshots() {
+        let encounter = |seed, years: f64, north_america| {
+            timefly_core::fauna::ancient::encounter(seed, YearsBp(years), north_america)
+                .map(|a| a as usize)
+        };
         for (age, kind) in [
             (66., Some(HORNED)),
             (100., None),
             (150., Some(PLATED)),
             (200., None),
         ] {
-            assert_eq!(grazers::encounter(4, age * 1e6, true), kind);
+            assert_eq!(encounter(4, age * 1e6, true), kind);
             let browser = (age < 195.).then_some(BROWSER);
-            assert_eq!(grazers::encounter(0, age * 1e6, true), browser);
+            assert_eq!(encounter(0, age * 1e6, true), browser);
         }
         // Horned grazers stay in North America; plated ones roam wider.
-        assert_eq!(grazers::encounter(4, 66e6, false), None);
-        assert_eq!(grazers::encounter(4, 150e6, false), Some(PLATED));
+        assert_eq!(encounter(4, 66e6, false), None);
+        assert_eq!(encounter(4, 150e6, false), Some(PLATED));
         for model in [grazers::horned(), grazers::plated()] {
             for (Painted(mesh, _), _) in model {
                 assert!(mesh.count_vertices() > 0);
@@ -1270,16 +1259,6 @@ mod tests {
         assert!(!Size::Body(0.5).casts_shadow(1.));
         assert!(Size::Body(3.).casts_shadow(1.));
         assert!(!Size::Plant.casts_shadow(1.));
-    }
-    #[test]
-    fn dinosaur_snapshots() {
-        for age in [66., 100., 150., 200., 201., 250., 300.] {
-            assert!(eligible(age * 1e6));
-        }
-        assert!(eligible(0.));
-        for age in [65., 225., 280., 400.] {
-            assert!(!eligible(age * 1e6));
-        }
     }
     #[test]
     fn painted_geometry() {

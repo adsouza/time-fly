@@ -18,6 +18,7 @@ pub mod harbours;
 pub mod lanes;
 pub mod motion;
 pub mod routes;
+pub mod sea_ice;
 pub mod table;
 pub mod wildlife;
 

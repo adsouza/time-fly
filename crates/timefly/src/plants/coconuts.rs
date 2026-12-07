@@ -79,13 +79,6 @@ pub(super) struct Coconut {
     sway: f32,
     phase: Phase,
 }
-/// Coconut palms grow within about 26° of the equator. Before the Portuguese
-/// and Spanish carried them west (about 1550) they lined only the Indian Ocean
-/// and the Pacific; the boxes are in `data/ecology/plants.json`.
-fn coconut_coast(age: f64, lat: f64, lon: f64) -> bool {
-    timefly_core::ranges::any(&super::ranges::PLANTS.coconut, age, lat, lon)
-}
-
 #[derive(Clone, Copy)]
 enum Phase {
     Attached,
@@ -116,7 +109,7 @@ impl Coconut {
                 .frame()
                 .local_to_dir(p.local_m.x, p.local_m.z),
         ));
-        if !coconut_coast(view.grid.spec.snapshot.0, lat, lon) {
+        if !timefly_core::vegetation::cultivated::coconut_coast(view.grid.spec.snapshot, lat, lon) {
             return None;
         }
         let (offset, weight) = coconut_socket(plant_variant(p.seed), p.height_m)?;

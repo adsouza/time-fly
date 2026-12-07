@@ -1,17 +1,7 @@
 //! Understorey clumps and a sitting giant panda. The held shoot stays in
 //! the paws when the animal stops chewing to look around.
 use super::*;
-use timefly_core::region::biome::BiomeClass;
 pub(super) const GROVE: usize = drinking::BASE + 2;
-pub(super) fn habitat(age: f64, lat: f64, lon: f64, b: BiomeClass) -> bool {
-    use BiomeClass::*;
-    (0.0..=21000.).contains(&age)
-        && matches!(
-            b,
-            TemperateBroadleaf | TemperateRainforest | TropicalRainforest
-        )
-        && timefly_core::ranges::any(&ranges::RANGES.bamboo, age, lat, lon)
-}
 fn leaf(b: &mut Builder, p: Vec3, d: Vec3) {
     let side = Vec3::Y.cross(d).normalize_or_zero() * d.length() * 0.105;
     let mid = p + d * 0.42 + Vec3::Y * d.length() * 0.16;

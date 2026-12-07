@@ -2,149 +2,8 @@
 //! game's broad biomes, are in `data/ecology/animals.json`.
 use super::*;
 use Animal::*;
-use timefly_core::{region::biome::BiomeClass, vegetation::continent::Continent};
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize)]
-pub(super) enum Animal {
-    Dragon,
-    Panda,
-    Elephant,
-    Giraffe,
-    Rhino,
-    Zebra,
-    Moose,
-    Roo,
-    Tapir,
-    Peacock,
-    Grizzly,
-    Polar,
-    Penguin,
-    Gorilla,
-    Orangutan,
-    Walrus,
-    Tiger,
-    Lion,
-    Leopard,
-    Tortoise,
-    LandIguana,
-    MarineIguana,
-    Turtle,
-    Armadillo,
-    Ostrich,
-    Llama,
-    Dodo,
-    Python,
-    Boa,
-}
-pub(super) const ALL: &[Animal] = &[
-    Dragon,
-    Panda,
-    Elephant,
-    Giraffe,
-    Rhino,
-    Zebra,
-    Moose,
-    Roo,
-    Tapir,
-    Peacock,
-    Grizzly,
-    Polar,
-    Penguin,
-    Gorilla,
-    Orangutan,
-    Walrus,
-    Tiger,
-    Lion,
-    Leopard,
-    Tortoise,
-    LandIguana,
-    MarineIguana,
-    Turtle,
-    Armadillo,
-    Ostrich,
-    Llama,
-    Dodo,
-    Python,
-    Boa,
-];
+pub(super) use timefly_core::fauna::modern::{ALL, Animal, coastal};
 pub(super) const BASE: usize = cenozoic::BASE + cenozoic::ALL.len();
-pub(super) fn choose(
-    age: f64,
-    c: Continent,
-    lat: f64,
-    lon: f64,
-    b: BiomeClass,
-    elevation: f64,
-    seed: u32,
-) -> Option<Animal> {
-    if !(0.0..=21000.).contains(&age) || seed % 10 >= 3 {
-        return None;
-    }
-    let spot = ranges::Spot {
-        age,
-        continent: c,
-        lat,
-        lon,
-        biome: b,
-        elevation,
-    };
-    let mut choices = Vec::new();
-    for rule in ranges::RANGES.modern.iter().filter(|r| r.holds(spot)) {
-        for &animal in &rule.animals {
-            if !choices.contains(&animal) {
-                choices.push(animal);
-            }
-        }
-    }
-    let pick = choices
-        .get((seed as usize / 10) % choices.len().max(1))
-        .copied()?;
-    (!pick.sparse() || sparse_roll(seed)).then_some(pick)
-}
-
-/// Predators and the biggest animals turn up a third as often as the
-/// grazers around them.
-pub(super) fn sparse_roll(seed: u32) -> bool {
-    (seed / 1000).is_multiple_of(3)
-}
-
-impl Animal {
-    fn sparse(self) -> bool {
-        matches!(
-            self,
-            Tiger
-                | Lion
-                | Leopard
-                | Grizzly
-                | Polar
-                | Python
-                | Boa
-                | Dragon
-                | Gorilla
-                | Orangutan
-                | Panda
-                | Rhino
-        )
-    }
-}
-
-fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
-    if age > 21000. || seed % 10 >= 3 {
-        return None;
-    }
-    let t = &*ranges::RANGES;
-    if timefly_core::ranges::any(&t.penguin, age, lat, lon) {
-        return Some(Penguin);
-    }
-    if timefly_core::ranges::any(&t.polar_bear, age, lat, lon) {
-        if timefly_core::ranges::any(&t.walrus, age, lat, lon) && seed & 16 != 0 {
-            return Some(Walrus);
-        }
-        return sparse_roll(seed).then_some(Polar);
-    }
-    None
-}
-
-// Bare coastal tiles have no shrubs. Probe for actual sea water nearby.
 pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, DVec3, f32)> {
     use timefly_core::{
         geo::{geo_to_latlon, render_to_geo},
@@ -152,7 +11,7 @@ pub(super) fn shore(v: &PlantView, centre: DVec2, seed: u32) -> Option<(usize, D
     };
     let (x, z) = (centre.x, centre.y);
     let (lat, lon) = geo_to_latlon(render_to_geo(v.grid.spec.frame().local_to_dir(x, z)));
-    let s = coastal(v.grid.spec.snapshot.0, lat, lon, seed)?;
+    let s = coastal(v.grid.spec.snapshot, lat, lon, seed)?;
     let ground = |p: DVec2| drawn_ground_m(&v.grid, &v.settings, p.x, p.y, 0);
     let h = ground(centre);
     if !(0.03..12.).contains(&h) || blended_water(&v.grid, x, z).level_m >= h {
@@ -1109,44 +968,35 @@ pub(super) fn browse(
     None
 }
 
+/// The range rules take a [`YearsBp`](timefly_core::deep_time::YearsBp); the shell's tests
+/// give ages in years.
+#[cfg(test)]
+pub(super) mod years {
+    use super::Animal;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::{region::biome::BiomeClass, vegetation::continent::Continent};
+    pub(in crate::wildlife) fn choose(
+        age: f64,
+        c: Continent,
+        lat: f64,
+        lon: f64,
+        b: BiomeClass,
+        elevation: f64,
+        seed: u32,
+    ) -> Option<Animal> {
+        timefly_core::fauna::modern::choose(YearsBp(age), c, lat, lon, b, elevation, seed)
+    }
+    pub(in crate::wildlife) fn coastal(age: f64, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
+        super::coastal(YearsBp(age), lat, lon, seed)
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use super::years::{choose, coastal};
     use super::*;
-    use BiomeClass::*;
-    use Continent::*;
-    fn seen(age: f64, c: Continent, lat: f64, lon: f64, b: BiomeClass) -> Vec<Animal> {
-        let mut all: Vec<_> = (0..300)
-            .filter_map(|s| choose(age, c, lat, lon, b, 200., s))
-            .collect();
-        all.dedup();
-        all.sort_by_key(|a| *a as usize);
-        all.dedup();
-        all
-    }
-    #[test]
-    fn big_cats_keep_their_historical_ranges() {
-        let has = |v: Vec<Animal>, a| v.contains(&a);
-        // South China tigers at 1929 but not today; Sumatra's tigers today.
-        assert!(has(
-            seen(97., Eurasia, 26., 113., TemperateBroadleaf),
-            Tiger
-        ));
-        assert!(!has(
-            seen(0., Eurasia, 26., 113., TemperateBroadleaf),
-            Tiger
-        ));
-        assert!(has(seen(0., Eurasia, -1., 102., TropicalRainforest), Tiger));
-        // Caspian tigers before 1970 only.
-        assert!(has(seen(97., Eurasia, 40., 62., Steppe), Tiger));
-        assert!(!has(seen(0., Eurasia, 40., 62., Steppe), Tiger));
-        // Asiatic lions in Gir today, in Mesopotamia only before the 1940s.
-        assert!(has(seen(0., Eurasia, 21.1, 70.8, MonsoonSavanna), Lion));
-        assert!(has(seen(500., Eurasia, 33., 44., Steppe), Lion));
-        assert!(!has(seen(0., Eurasia, 33., 44., Steppe), Lion));
-        // Barbary lions before the 1920s.
-        assert!(has(seen(500., Africa, 34., 3., Mediterranean), Lion));
-        assert!(!has(seen(0., Africa, 34., 3., Mediterranean), Lion));
-    }
+    use timefly_core::region::biome::BiomeClass::*;
+    use timefly_core::vegetation::continent::Continent::*;
     #[test]
     fn giraffe_muzzle_meets_rotated_canopy() {
         use timefly_core::{

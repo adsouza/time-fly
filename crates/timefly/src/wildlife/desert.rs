@@ -12,22 +12,7 @@ use timefly_core::{
 };
 
 pub(super) const BASE: usize = mangroves::INDEX + 1;
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Camel {
-    Dromedary,
-    Bactrian,
-}
-fn range(age: f64, lat: f64, lon: f64) -> Option<Camel> {
-    use timefly_core::ranges::any;
-    let t = &*ranges::RANGES;
-    if any(&t.bactrian_camel, age, lat, lon) {
-        Some(Camel::Bactrian)
-    } else if any(&t.dromedary, age, lat, lon) {
-        Some(Camel::Dromedary)
-    } else {
-        None
-    }
-}
+use timefly_core::fauna::camel_range;
 
 fn sand(g: &RegionGrid, p: DVec2) -> bool {
     let (x, z) = (p.x, p.y);
@@ -58,7 +43,7 @@ pub(super) fn caravan(h: &herds::Habitat<'_>, seed: u32) -> Vec<(usize, DVec3, f
     let g = &h.view.grid;
     let c = h.centre;
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(c.x, c.y)));
-    let Some(kind) = range(g.spec.snapshot.0, lat, lon) else {
+    let Some(kind) = camel_range(g.spec.snapshot, lat, lon) else {
         return out;
     };
     if !sand(g, c) {
@@ -375,17 +360,19 @@ fn draw(
 mod tests {
     use super::*;
     use timefly_core::{
+        deep_time::YearsBp,
+        fauna::Camel,
         geo::{geo_to_render, latlon_to_geo},
         region::biome::BiomeClass,
     };
     #[test]
     fn camel_ranges_and_desert_meshes() {
-        assert_eq!(range(0., 24., 14.), Some(Camel::Dromedary));
-        assert_eq!(range(0., 43., 101.), Some(Camel::Bactrian));
-        assert_eq!(range(0., -25., 135.), Some(Camel::Dromedary));
-        assert_eq!(range(200., -25., 135.), None);
-        assert_eq!(range(0., 33., -114.), None);
-        assert_eq!(range(21000., 23., 14.), None);
+        assert_eq!(camel_range(YearsBp(0.), 24., 14.), Some(Camel::Dromedary));
+        assert_eq!(camel_range(YearsBp(0.), 43., 101.), Some(Camel::Bactrian));
+        assert_eq!(camel_range(YearsBp(0.), -25., 135.), Some(Camel::Dromedary));
+        assert_eq!(camel_range(YearsBp(200.), -25., 135.), None);
+        assert_eq!(camel_range(YearsBp(0.), 33., -114.), None);
+        assert_eq!(camel_range(YearsBp(21000.), 23., 14.), None);
         for two in [false, true] {
             let model = camel(two);
             assert!(model.iter().any(|(_, m)| matches!(m, Motion::Head(..))));

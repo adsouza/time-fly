@@ -2,140 +2,20 @@
 //! the crust. Coordinates subdivide it into broad ranges, not fossil localities.
 use super::*;
 use Species::*;
-use timefly_core::region::biome::BiomeClass;
-use timefly_core::vegetation::continent::Continent;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
-pub(super) enum Species {
-    Gastornis,
-    Megacerops,
-    Daeodon,
-    Moropus,
-    Deinotherium,
-    GroundSloth,
-    TerrorBird,
-    EarlyMammoth,
-    SteppeMammoth,
-    StraightTusk,
-    GiantDeer,
-    Woolly,
-    Rhino,
-    CaveLion,
-    Diprotodon,
-    Kangaroo,
-    Smilodon,
-    Glyptodont,
-    Aurochs,
-    Bison,
-    Mastodon,
-    Columbian,
-    CaveBear,
-    Buffalo,
-    MarsupialLion,
-    MammothBones,
-    HornedBones,
-    BirdBones,
-    CatBones,
-}
-pub(super) const ALL: &[Species] = &[
-    Gastornis,
-    Megacerops,
-    Daeodon,
-    Moropus,
-    Deinotherium,
-    GroundSloth,
-    TerrorBird,
-    EarlyMammoth,
-    SteppeMammoth,
-    StraightTusk,
-    GiantDeer,
-    Woolly,
-    Rhino,
-    CaveLion,
-    Diprotodon,
-    Kangaroo,
-    Smilodon,
-    Glyptodont,
-    Aurochs,
-    Bison,
-    Mastodon,
-    Columbian,
-    CaveBear,
-    Buffalo,
-    MarsupialLion,
-    MammothBones,
-    HornedBones,
-    BirdBones,
-    CatBones,
-];
+pub(super) use timefly_core::fauna::cenozoic::{ALL, Species};
 pub(super) const BASE: usize = early::SAIL + 1;
 
-pub(super) fn choose(
-    age: f64,
-    continent: Continent,
-    lat: f64,
-    lon: f64,
-    biome: BiomeClass,
-    seed: u32,
-) -> Option<Species> {
-    use BiomeClass::*;
-    if matches!(biome, IceCap | HotDesert | Alpine) || seed % 10 >= 4 {
-        return None;
-    }
-    let spot = ranges::Spot {
-        age,
-        continent,
-        lat,
-        lon,
-        biome,
-        elevation: 0.,
-    };
-    let choices = &ranges::RANGES
-        .cenozoic
-        .iter()
-        .find(|r| r.holds(spot))?
-        .animals;
-    let animal = choices[(seed as usize / 10) % choices.len()];
-    if matches!(animal, CaveLion | Smilodon | MarsupialLion | CaveBear)
-        && !modern::sparse_roll(seed)
-    {
-        return None;
-    }
-    if !(seed / 100).is_multiple_of(9) {
-        return Some(animal);
-    }
-    Some(match animal {
-        Woolly | SteppeMammoth | Columbian | EarlyMammoth | Mastodon => MammothBones,
-        Gastornis | TerrorBird => BirdBones,
-        Buffalo | Aurochs | Bison => HornedBones,
-        Smilodon => CatBones,
-        _ => animal,
-    })
-}
-
-impl Species {
-    pub(super) fn family(self) -> bool {
-        matches!(
-            self,
-            Woolly
-                | SteppeMammoth
-                | Columbian
-                | EarlyMammoth
-                | Mastodon
-                | StraightTusk
-                | Deinotherium
-        )
-    }
-    pub(super) fn footprint(self) -> (f32, f32, f32, f64) {
-        match self {
-            MammothBones => (-1.9, 4.25, 1.35, 0.08),
-            HornedBones | BirdBones | CatBones => (-1.9, 2.3, 1.1, 0.075),
-            GroundSloth => (-2.3, 1.55, 0.9, 0.14),
-            Gastornis | TerrorBird | Kangaroo => (-1.85, 1.4, 0.55, 0.09),
-            Smilodon | CaveLion | MarsupialLion => (-2.1, 1.62, 0.84, 0.09),
-            s if s.family() => (-2.55, 4.8, 1.3, 0.16),
-            _ => (-2.3, 2.85, 1.25, 0.13),
-        }
+/// Tail, nose, half-width and acceptable difference in ground height.
+pub(super) fn footprint(s: Species) -> (f32, f32, f32, f64) {
+    match s {
+        MammothBones => (-1.9, 4.25, 1.35, 0.08),
+        HornedBones | BirdBones | CatBones => (-1.9, 2.3, 1.1, 0.075),
+        GroundSloth => (-2.3, 1.55, 0.9, 0.14),
+        Gastornis | TerrorBird | Kangaroo => (-1.85, 1.4, 0.55, 0.09),
+        Smilodon | CaveLion | MarsupialLion => (-2.1, 1.62, 0.84, 0.09),
+        s if s.family() => (-2.55, 4.8, 1.3, 0.16),
+        _ => (-2.3, 2.85, 1.25, 0.13),
     }
 }
 
@@ -806,8 +686,20 @@ pub(super) fn model(s: Species) -> Model {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use BiomeClass::*;
-    use Continent::*;
+    use timefly_core::deep_time::YearsBp;
+    use timefly_core::region::biome::BiomeClass::{self, *};
+    use timefly_core::vegetation::continent::Continent::{self, *};
+    /// The range rule takes a [`YearsBp`]; these tests give ages in years.
+    fn choose(
+        age: f64,
+        c: Continent,
+        lat: f64,
+        lon: f64,
+        b: BiomeClass,
+        seed: u32,
+    ) -> Option<Species> {
+        timefly_core::fauna::cenozoic::choose(YearsBp(age), c, lat, lon, b, seed)
+    }
     #[test]
     fn plains_bison_until_the_1870s_then_yellowstone() {
         let bison = |age, lat, lon| {
