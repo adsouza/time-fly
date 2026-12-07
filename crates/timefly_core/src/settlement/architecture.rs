@@ -111,7 +111,7 @@ fn tradition(site: &Site, age: YearsBp) -> Option<Tradition> {
     use Design::*;
     if site.tier == Tier::Camp
         || site.city
-        || matches!(site.style, Style::Modern | Style::Colonial)
+        || matches!(site.style, Style::Modern | Style::Metro | Style::Colonial)
         || !(76.0..=4800.0).contains(&age.0)
     {
         return None;

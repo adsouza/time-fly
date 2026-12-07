@@ -175,6 +175,7 @@ pub const KIT_FAMILIES: &[(&str, &str)] = &[
     ("northern-arctic", "Northern and Arctic forms"),
     ("modern", "Modern towns"),
     ("chibchan", "Chibchan stone, cane and thatch"),
+    ("metro", "Present-day towns"),
 ];
 
 /// Where and when people lived in a region: the oldest arrival over its ground, and its first
@@ -302,7 +303,7 @@ pub fn shipped_profiles() -> &'static [RegionProfile] {
 }
 
 /// The kit family a site of `tier` and `style` at `geo` and `age` builds with: camps for a
-/// camp, unless its row names one of the [`CAMP_FAMILIES`]; the modern family for a market town or town in modern blocks from 1500 CE; else the
+/// camp, unless its row names one of the [`CAMP_FAMILIES`]; the modern family for a market town or town in modern blocks from 1500 CE (the present-day family for one in [`Style::Metro`]); else the
 /// coverage row of the smallest region holding the centre of the site's
 /// [`STYLE_CELL_DEG`](super::styles::STYLE_CELL_DEG) cell (or, off a simplified shore, its
 /// coarser cell's: `styles::style_regions`) that has one for its band; camps where no region
@@ -316,11 +317,15 @@ pub fn family_at(geo: GeoDir, age: YearsBp, tier: Tier, style: Style) -> &'stati
             "camps"
         };
     }
-    if style == Style::Modern
+    if matches!(style, Style::Modern | Style::Metro)
         && matches!(tier, Tier::MarketTown | Tier::Town)
         && EraBand::at(age, None) == EraBand::Ce1500
     {
-        return "modern";
+        return if style == Style::Metro {
+            "metro"
+        } else {
+            "modern"
+        };
     }
     row_family(geo, age)
 }
@@ -2487,6 +2492,7 @@ mod tests {
         );
         // A modern town builds modern blocks; its villages keep the band's family.
         assert_eq!(at(51.5, -0.1, -1950.0, Tier::Town, Style::Modern), "modern");
+        assert_eq!(at(51.5, -0.1, -2000.0, Tier::Town, Style::Metro), "metro");
         assert_eq!(
             at(51.5, -0.1, -1950.0, Tier::Village, Style::Grid),
             "european-timber"

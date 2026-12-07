@@ -651,6 +651,27 @@ mod tests {
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
     }
 
+    #[test]
+    fn present_day_towns_build_glass_towers_flats_and_houses() {
+        use timefly_core::settlement::layout::{
+            FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_STEPPED, MATERIAL_MONUMENT,
+        };
+        let t = shipped_kits();
+        let mo = t.family(t.kits.for_family("metro"));
+        assert_eq!(mo.id, "metro");
+        let mesh = |form| {
+            crate::settlement::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))]
+        };
+        assert_eq!(mesh(FORM_STEPPED), "tower");
+        assert_eq!(mesh(FORM_COURTYARD_HOUSE), "flats");
+        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        let concrete = mo.material(MATERIAL_MONUMENT);
+        assert_eq!(
+            (concrete.wall, concrete.roof),
+            (Surface::Whitewash, Surface::Stone)
+        );
+    }
+
     /// Every family the coverage table names is built (Task 17 complete).
     #[test]
     fn every_coverage_family_is_built() {

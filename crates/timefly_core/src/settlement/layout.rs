@@ -64,8 +64,9 @@ pub const FORM_SPHERE: FormId = FormId(5);
 pub const MATERIAL_BAKED_BRICK: MaterialId = MaterialId(0);
 pub const MATERIAL_MUD_BRICK: MaterialId = MaterialId(1);
 pub const MATERIAL_REED: MaterialId = MaterialId(2);
-/// A carved stone monument's stone (the Diquís spheres' granodiorite); a kit without one draws
-/// it as its baked brick.
+/// A carved stone monument's stone (the Diquís spheres' granodiorite), or a present-day town's
+/// concrete and glass ([`Style::Metro`]'s towers and flats); a kit without one draws it as its
+/// baked brick.
 pub const MATERIAL_MONUMENT: MaterialId = MaterialId(3);
 
 /// A rectangle turned `yaw` radians (counter-clockwise seen from above, from `+x` towards
@@ -474,6 +475,19 @@ fn grid_for(site: &Site) -> Grid {
             material: MATERIAL_BAKED_BRICK,
             ..town_grid()
         },
+        // The present-day town on wide lots: its zones (towers, flats, suburbs) are worked out
+        // plot by plot ([`metro_zone`]); these are its suburbs'.
+        Style::Metro if town => Grid {
+            plot_m: [12.0, 20.0],
+            street_m: 12.0,
+            max_yaw: 10f64.to_radians(),
+            fill: [0.55, 0.7],
+            fill_v: [0.38, 0.48],
+            height_m: [6.0, 8.5],
+            form: FORM_HOUSE,
+            material: MATERIAL_BAKED_BRICK,
+            ..town_grid()
+        },
         // Round houses in rows along the slope, each on its terrace (the shell walls it), on
         // stone paths; a town only has more rows (Ciudad Perdida's 169 terraces).
         Style::Terraces => Grid {
@@ -490,6 +504,56 @@ fn grid_for(site: &Site) -> Grid {
         },
         _ if town => town_grid(),
         _ => village_grid(),
+    }
+}
+
+/// A present-day town's share of its plots, nearest the centre first, in towers and then in
+/// blocks of flats; the rest are suburbs ([`metro_zone`]).
+pub const METRO_TOWERS: f64 = 0.06;
+pub const METRO_FLATS: f64 = 0.3;
+/// The towers' height (m): from the low end in a small town to the high end in a town of
+/// [`METRO_TALL_AT`] buildings or more.
+pub const METRO_TOWER_M: [f32; 2] = [30.0, 140.0];
+const METRO_TALL_AT: f32 = 400.0;
+
+/// How a plot's building is drawn: its fill along and across the plot, height range (m), form
+/// and material.
+#[derive(Copy, Clone, Debug, PartialEq)]
+struct Zone {
+    fill: [f64; 2],
+    fill_v: [f64; 2],
+    height_m: [f32; 2],
+    form: FormId,
+    material: MaterialId,
+}
+
+/// A present-day town's plot `share` of the way out (0 at the centre) in a town of
+/// `buildings`: towers that take most of their lot, taller in a larger town, then blocks of
+/// flats filling theirs round a yard, both of concrete and glass (the kit's
+/// [`MATERIAL_MONUMENT`]); `None` in the suburbs, a detached house in its garden (the grid's
+/// own).
+fn metro_zone(share: f64, buildings: usize) -> Option<Zone> {
+    if share < METRO_TOWERS {
+        let size = (buildings as f32 / METRO_TALL_AT).min(1.0);
+        let [lo, hi] = METRO_TOWER_M;
+        let top = lo + (hi - lo) * size;
+        Some(Zone {
+            fill: [0.8, 0.95],
+            fill_v: [0.6, 0.8],
+            height_m: [lo.max(0.45 * top), top],
+            form: FORM_STEPPED,
+            material: MATERIAL_MONUMENT,
+        })
+    } else if share < METRO_FLATS {
+        Some(Zone {
+            fill: [0.92, 1.0],
+            fill_v: [0.85, 0.95],
+            height_m: [12.0, 26.0],
+            form: FORM_COURTYARD_HOUSE,
+            material: MATERIAL_MONUMENT,
+        })
+    } else {
+        None
     }
 }
 
@@ -838,11 +902,31 @@ pub fn layout(site: &Site) -> Layout {
         });
         extent = extent.max((m.u.abs() + m.w / 2.0).max(m.v.abs() + m.d / 2.0));
     }
+    let metro = site.style == Style::Metro && matches!(site.tier, Tier::Town | Tier::MarketTown);
+    let plot_count = plots.len().max(1);
     for (k, &(_, bj, bi, pj, _, [u, v])) in plots.iter().enumerate() {
+        let zone = if metro {
+            metro_zone(k as f64 / plot_count as f64, n)
+        } else {
+            None
+        };
+        let Zone {
+            fill,
+            fill_v,
+            height_m,
+            form,
+            material,
+        } = zone.unwrap_or(Zone {
+            fill: g.fill,
+            fill_v: g.fill_v,
+            height_m: g.height_m,
+            form: g.form,
+            material: g.material,
+        });
         let k = k as u64;
         let pick = |i: u64| unit(STREAM_PLOT, 4 * k + i);
-        let side = pu * (g.fill[0] + (g.fill[1] - g.fill[0]) * pick(0));
-        let depth = pv * (g.fill_v[0] + (g.fill_v[1] - g.fill_v[0]) * pick(1));
+        let side = pu * (fill[0] + (fill[1] - fill[0]) * pick(0));
+        let depth = pv * (fill_v[0] + (fill_v[1] - fill_v[0]) * pick(1));
         let block_yaw = if g.block_turn > 0.0 {
             (2.0 * unit(STREAM_BLOCK, block_key(bi, bj)) - 1.0) * g.block_turn
         } else {
@@ -861,7 +945,7 @@ pub fn layout(site: &Site) -> Layout {
         let cv = v + street_side * ((pv - depth) / 2.0 - turned).max(0.0) * 0.8;
         let centre = rot(u, cv);
         extent = extent.max((u.abs() + half_pu).max(v.abs() + half_pv));
-        let height = g.height_m[0] + (g.height_m[1] - g.height_m[0]) * pick(2) as f32;
+        let height = height_m[0] + (height_m[1] - height_m[0]) * pick(2) as f32;
         out.buildings.push(Building {
             footprint: OrientedRect {
                 centre,
@@ -869,8 +953,8 @@ pub fn layout(site: &Site) -> Layout {
                 yaw: yaw + block_yaw,
             },
             height_m: height,
-            form: g.form,
-            material: g.material,
+            form,
+            material,
         });
         // A spur from the door to the street line on that side.
         let street_v = v + street_side * pv / 2.0 + street_side * g.street_m / 2.0;

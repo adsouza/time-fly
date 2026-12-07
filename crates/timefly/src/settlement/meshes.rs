@@ -60,6 +60,11 @@ pub enum Openings {
     Courtyard = 3,
     /// A shelter's doorway, lower, under its eaves; reed walls have no windows.
     ShelterDoor = 4,
+    /// A present-day tower's curtain wall: a band of glass on every floor between concrete
+    /// spandrels and slim mullions, the ground floor's glass taller (its lobby and shops).
+    Curtain = 5,
+    /// A present-day block of flats: a glazed window to each room on every floor.
+    Flats = 6,
 }
 
 /// A face's part, for its surface.
@@ -82,7 +87,7 @@ pub const FORMS: [FormId; 6] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-const BASE_MESHES: [&str; 14] = [
+const BASE_MESHES: [&str; 16] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -97,6 +102,8 @@ const BASE_MESHES: [&str; 14] = [
     "round_house",
     "yurt",
     "stilt_house",
+    "tower",
+    "flats",
 ];
 
 pub const MESHES: [&str; BASE_MESHES.len() + Design::ALL.len()] = {
@@ -323,12 +330,14 @@ impl Builder {
 }
 
 /// A square annulus prism: the square of side 1 less the centred square of side `inner`, from
-/// `y0` to `y1`, outer walls facing out and inner walls facing the hole.
-fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part) {
-    let (o, i) = (0.5, inner / 2.0);
+/// 0 to 1, outer walls facing out and inner walls facing the hole, with its `openings` on the
+/// outer walls, the outer +z (front) wall and the inner walls.
+fn annulus(b: &mut Builder, inner: f32, openings: [Openings; 3], (wall, top): (Part, Part)) {
+    let [outer, front, court] = openings;
+    let (o, i, y0, y1) = (0.5, inner / 2.0, 0.0, 1.0);
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
     // Outer walls: the door on the +z side, high windows on the rest.
-    b.openings = Openings::Windows;
+    b.openings = outer;
     b.polygon(
         &[v(o, y0, o), v(o, y0, -o), v(o, y1, -o), v(o, y1, o)],
         wall,
@@ -339,20 +348,20 @@ fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part)
         wall,
         false,
     );
-    b.openings = Openings::Door;
+    b.openings = front;
     b.polygon(
         &[v(-o, y0, o), v(o, y0, o), v(o, y1, o), v(-o, y1, o)],
         wall,
         false,
     );
-    b.openings = Openings::Windows;
+    b.openings = outer;
     b.polygon(
         &[v(o, y0, -o), v(-o, y0, -o), v(-o, y1, -o), v(o, y1, -o)],
         wall,
         false,
     );
     // Inner walls, facing the courtyard.
-    b.openings = Openings::Courtyard;
+    b.openings = court;
     b.polygon(
         &[v(i, y0, -i), v(i, y0, i), v(i, y1, i), v(i, y1, -i)],
         wall,
@@ -394,7 +403,12 @@ fn annulus(b: &mut Builder, inner: f32, y0: f32, y1: f32, wall: Part, top: Part)
 /// The courtyard house: an annulus of rooms under a flat roof.
 fn courtyard_house() -> Mesh {
     let mut b = Builder::default();
-    annulus(&mut b, COURTYARD_SHARE, 0.0, 1.0, Part::Wall, Part::Roof);
+    annulus(
+        &mut b,
+        COURTYARD_SHARE,
+        [Openings::Windows, Openings::Door, Openings::Courtyard],
+        (Part::Wall, Part::Roof),
+    );
     b.mesh()
 }
 
@@ -609,6 +623,80 @@ fn gabled_into(b: &mut Builder, y0: f32, e: f32, front: Openings, rest: Openings
         Part::Wall,
         false,
     );
+}
+
+/// A present-day tower's plant floor (its share of the height) and its inset from the shaft's
+/// walls (its share of the footprint), above the roof of the glazed shaft.
+const TOWER_CROWN: f32 = 0.05;
+const TOWER_CROWN_INSET: f32 = 0.12;
+
+/// The present-day tower, one closed solid: a shaft of curtain walls, the roof round its plant
+/// floor (the roof part), the plant floor's plain walls, its top and the floor.
+fn tower() -> Mesh {
+    let mut b = Builder::default();
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    let shaft = 1.0 - TOWER_CROWN;
+    let crown = 0.5 - TOWER_CROWN_INSET;
+    for (h, y0, y1, openings) in [
+        (0.5, 0.0, shaft, Openings::Curtain),
+        (crown, shaft, 1.0, Openings::None),
+    ] {
+        b.openings = openings;
+        b.polygon(
+            &[v(h, y0, h), v(h, y0, -h), v(h, y1, -h), v(h, y1, h)],
+            Part::Wall,
+            false,
+        );
+        b.polygon(
+            &[v(-h, y0, -h), v(-h, y0, h), v(-h, y1, h), v(-h, y1, -h)],
+            Part::Wall,
+            false,
+        );
+        b.polygon(
+            &[v(-h, y0, h), v(h, y0, h), v(h, y1, h), v(-h, y1, h)],
+            Part::Wall,
+            false,
+        );
+        b.polygon(
+            &[v(h, y0, -h), v(-h, y0, -h), v(-h, y1, -h), v(h, y1, -h)],
+            Part::Wall,
+            false,
+        );
+    }
+    b.openings = Openings::None;
+    let (o, i, y) = (0.5, crown, shaft);
+    for q in [
+        [v(-o, y, -o), v(-o, y, o), v(-i, y, i), v(-i, y, -i)],
+        [v(-o, y, o), v(o, y, o), v(i, y, i), v(-i, y, i)],
+        [v(o, y, o), v(o, y, -o), v(i, y, -i), v(i, y, i)],
+        [v(o, y, -o), v(-o, y, -o), v(-i, y, -i), v(i, y, -i)],
+    ] {
+        b.polygon(&q, Part::Roof, false);
+    }
+    b.polygon(
+        &[v(-i, 1.0, -i), v(-i, 1.0, i), v(i, 1.0, i), v(i, 1.0, -i)],
+        Part::Roof,
+        false,
+    );
+    b.polygon(
+        &[v(-o, 0.0, -o), v(o, 0.0, -o), v(o, 0.0, o), v(-o, 0.0, o)],
+        Part::Wall,
+        false,
+    );
+    b.mesh()
+}
+
+/// The present-day block of flats round its yard: the courtyard house's annulus under a flat
+/// roof, a glazed window to every room on each floor, inside and out.
+fn flats() -> Mesh {
+    let mut b = Builder::default();
+    annulus(
+        &mut b,
+        COURTYARD_SHARE,
+        [Openings::Flats; 3],
+        (Part::Wall, Part::Roof),
+    );
+    b.mesh()
 }
 
 /// The stepped platform, one closed solid: each tier's walls, the terrace round the next tier
@@ -941,6 +1029,8 @@ pub fn form_meshes() -> Vec<Mesh> {
         round_house(),
         yurt(),
         stilt_house(),
+        tower(),
+        flats(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
     shapes
@@ -1160,6 +1250,28 @@ mod tests {
             assert_eq!(code, expected as u8, "shelter: {n:?}");
         }
         assert!(faces(&block_mesh()).iter().all(|f| f.2 == 0));
+        // The tower's shaft is glazed on every side, its plant floor and roofs plain; the flats
+        // have windows on every wall, inside and out.
+        let all = form_meshes();
+        let mesh = |name| &all[mesh_index(name).unwrap()];
+        for (n, r, code, _) in faces(mesh("tower")) {
+            let shaft = r > 0.499 && n.y.abs() < 0.5;
+            let expected = if shaft {
+                Openings::Curtain
+            } else {
+                Openings::None
+            };
+            assert_eq!(code, expected as u8, "tower: {n:?} at {r}");
+        }
+        for (n, _, code, _) in faces(mesh("flats")) {
+            let wall = n.y.abs() < 0.5;
+            let expected = if wall {
+                Openings::Flats
+            } else {
+                Openings::None
+            };
+            assert_eq!(code, expected as u8, "flats: {n:?}");
+        }
     }
 
     #[test]
