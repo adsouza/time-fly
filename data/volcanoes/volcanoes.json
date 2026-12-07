@@ -95,6 +95,9 @@
       {"through_years_ago": 13000, "form": "cone", "rim_m": 1117, "radius_m": 280, "depth_m": 125}
     ],
     "coast": "isthmus",
+    "activity": [
+      {"kind": "plume", "from": 1955, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=282080"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=282080"
     ],
@@ -308,6 +311,9 @@
       {"through_years_ago": 8, "form": "shield", "rim_m": 1222, "radius_m": 1550, "depth_m": 330, "aspect": 1.33, "bearing_deg": 28},
       {"through_years_ago": 1500, "form": "shield", "rim_m": 1247, "radius_m": 1250, "depth_m": 120},
       {"through_years_ago": 26000, "form": "shield", "rim_m": 1270, "radius_m": 380, "depth_m": 80}
+    ],
+    "activity": [
+      {"kind": "plume", "from": 1983, "to": 2018, "source": "https://www.usgs.gov/volcanoes/kilauea", "lat": 19.387, "lon": -155.105}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=332010",
@@ -649,6 +655,9 @@
       {"through_years_ago": 5, "form": "cone", "rim_m": 3357, "radius_m": 430, "depth_m": 210},
       {"through_years_ago": 26000, "form": "cone", "rim_m": 3300, "radius_m": 380, "depth_m": 185}
     ],
+    "activity": [
+      {"kind": "plume", "from": 1980, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=211060"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=211060",
       "https://volcano.si.edu/showreport.cfm?doi=10.5479%2Fsi.GVP.BGVN202203-211060"
@@ -667,6 +676,9 @@
     "base_m": 15,
     "states": [
       {"through_years_ago": 26000, "form": "cone", "rim_m": 924, "radius_m": 170, "depth_m": 120}
+    ],
+    "activity": [
+      {"kind": "plume", "from": 100, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=211040"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=211040"
@@ -820,6 +832,9 @@
     "states": [
       {"through_years_ago": 26000, "form": "cone", "rim_m": 3470, "radius_m": 650, "depth_m": 470}
     ],
+    "activity": [
+      {"kind": "lava_lake", "from": 2002, "to": 2021, "source": "https://volcano.si.edu/volcano.cfm?vn=223030"}
+    ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=223030"
     ],
@@ -837,6 +852,9 @@
     "base_m": 90,
     "states": [
       {"through_years_ago": 26000, "form": "shield", "rim_m": 585, "radius_m": 510, "depth_m": 125}
+    ],
+    "activity": [
+      {"kind": "lava_lake", "from": 1967, "to": 2016, "source": "https://volcano.si.edu/volcano.cfm?vn=221080"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=221080"
@@ -936,6 +954,10 @@
     "base_m": 460,
     "states": [
       {"through_years_ago": 26000, "form": "cone", "rim_m": 3794, "radius_m": 325, "depth_m": 230}
+    ],
+    "activity": [
+      {"kind": "lava_lake", "from": 1972, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=390020"},
+      {"kind": "plume", "from": 1972, "to": 2026, "source": "https://volcano.si.edu/volcano.cfm?vn=390020"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=390020"

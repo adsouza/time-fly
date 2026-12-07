@@ -49,6 +49,7 @@ pub mod terrain;
 pub mod textures;
 pub mod time;
 pub mod ui;
+mod volcano;
 pub mod water;
 mod wildlife;
 /// Every land animal model with its coat material (the `animal_sheet` example).
@@ -266,6 +267,7 @@ pub fn app(session: &Session) -> App {
             boulders::BoulderPlugin,
             railways::RailwayPlugin,
             airports::AirportsPlugin,
+            volcano::VolcanoPlugin,
             plants::PlantPlugin,
             settlement::SettlementPlugin,
             ships::ShipsPlugin,

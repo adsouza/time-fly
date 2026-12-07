@@ -53,6 +53,8 @@ struct Site {
     states: Vec<State>,
     #[serde(default)]
     events: Vec<Eruption>,
+    #[serde(default)]
+    activity: Vec<Activity>,
     coast: Option<Coast>,
     sources: Vec<String>,
 }
@@ -72,6 +74,66 @@ struct Eruption {
     changes_land: bool,
     years_ago: u32,
     text: String,
+}
+
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum ActivityKind {
+    Plume,
+    LavaLake,
+    Fumarole,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Activity {
+    kind: ActivityKind,
+    from: i32,
+    to: i32,
+    source: String,
+    lat: Option<f64>,
+    lon: Option<f64>,
+}
+
+pub struct ActiveVent {
+    pub id: &'static str,
+    pub kind: ActivityKind,
+    pub x: f64,
+    pub z: f64,
+    pub radius: f32,
+}
+
+/// Require coverage of the entire decade. Present looks back ten years.
+pub fn activity(spec: RegionSpec) -> Vec<ActiveVent> {
+    let end = (2026. - spec.snapshot.0 + 5.).min(2026.);
+    let frame = spec.frame();
+    let mut active = Vec::new();
+    for vent in VENTS.iter() {
+        let Some(state) = vent.state(spec.snapshot) else {
+            continue;
+        };
+        for interval in &vent.site.activity {
+            if interval.from as f64 > end - 10. || (interval.to as f64) < end {
+                continue;
+            }
+            let dir = match (interval.lat, interval.lon) {
+                (Some(lat), Some(lon)) => geo_to_render(latlon_to_geo(lat, lon)),
+                _ => vent.frame.center,
+            };
+            if let Some((x, z)) = frame.dir_to_local(dir)
+                && x.abs().max(z.abs()) < super::REGION_SIZE_M * 0.5
+            {
+                active.push(ActiveVent {
+                    id: &vent.site.id,
+                    kind: interval.kind,
+                    x,
+                    z,
+                    radius: (state.radius_m as f32 * 0.18).clamp(15., 90.),
+                });
+            }
+        }
+    }
+    active
 }
 
 struct Vent {
@@ -96,6 +158,13 @@ fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
                 "missing provenance or states for {}",
                 site.name
             );
+            for interval in &site.activity {
+                assert!(
+                    interval.from <= interval.to
+                        && interval.source.starts_with("https://")
+                        && interval.lat.is_some() == interval.lon.is_some()
+                );
+            }
             let center = geo_to_render(latlon_to_geo(site.lat, site.lon));
             let chord_sq = (site.radius_m / EARTH_RADIUS_M).powi(2);
             Vent {
@@ -961,4 +1030,21 @@ fn volcano_kilimanjaro_ice_retreats_at_surveyed_stops() {
     assert!(ice(37.348244, -3.069212, 97.));
     assert!(!ice(37.348244, -3.069212, 35.));
     assert!(!ice(37.348244, -3.069212, 250.));
+}
+
+#[test]
+fn volcano_activity_requires_a_full_decade_inside_the_region() {
+    let has = |id: &str, age, kind| {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        activity(RegionSpec::new(v.frame.center, YearsBp(age), 7))
+            .iter()
+            .any(|a| a.id == id && a.kind == kind)
+    };
+    assert!(has("stromboli", 97., ActivityKind::Plume));
+    assert!(!has("kilauea", 97., ActivityKind::LavaLake));
+    assert!(has("erebus", 35., ActivityKind::LavaLake));
+    assert!(!has("erebus", 97., ActivityKind::LavaLake));
+    assert!(!has("nyiragongo", 0., ActivityKind::LavaLake));
+    let remote = RegionSpec::new(geo_to_render(latlon_to_geo(0., 0.)), YearsBp(0.), 7);
+    assert!(activity(remote).is_empty());
 }
