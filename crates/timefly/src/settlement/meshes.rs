@@ -173,7 +173,7 @@ pub fn height_scale(mesh: u16) -> f32 {
 }
 const STILT_EAVES: f32 = 0.6;
 const STILT_POST: f32 = 0.08;
-const STILT_POST_INSET: f32 = 0.04;
+const STILT_POST_INSET: f32 = ROOF_OVERHANG;
 /// A stepped platform's tiers, and how far each steps in from the one below on every side
 /// (share of the footprint's side).
 pub const STEPS: usize = 4;
@@ -473,14 +473,19 @@ fn house() -> Mesh {
 
 /// The shelter: low walls under a gable roof whose ridge runs along x.
 fn shelter() -> Mesh {
-    gabled(SHELTER_EAVES, Openings::ShelterDoor, Openings::None)
+    gabled(
+        SHELTER_EAVES,
+        THATCH_THICK,
+        Openings::ShelterDoor,
+        Openings::None,
+    )
 }
 
 /// The gabled house: walls of stone, brick or timber up to [`GABLED_EAVES`] under a gable
 /// roof of tile or thatch whose ridge runs along x, the doorway on its +z side and windows on
 /// the others (Greek and Roman village houses, Europe's and China's, the modern town's).
 fn gabled_house() -> Mesh {
-    gabled(GABLED_EAVES, Openings::Door, Openings::Windows)
+    gabled(GABLED_EAVES, TILE_THICK, Openings::Door, Openings::Windows)
 }
 
 /// The thatched house: low walls of wattle and daub or timber up to [`THATCH_EAVES`] under a
@@ -488,7 +493,12 @@ fn gabled_house() -> Mesh {
 /// high in the gables (the Linear Pottery longhouse drawn on a long plot, the medieval
 /// cottage and longhouse, the Mapuche ruka).
 fn thatched_house() -> Mesh {
-    gabled(THATCH_EAVES, Openings::Door, Openings::Windows)
+    gabled(
+        THATCH_EAVES,
+        THATCH_THICK,
+        Openings::Door,
+        Openings::Windows,
+    )
 }
 
 /// A stilt house: a house of bamboo or planks raised on four corner posts to
@@ -501,6 +511,7 @@ fn stilt_house() -> Mesh {
         &mut b,
         STILT_FLOOR,
         STILT_EAVES,
+        THATCH_THICK,
         Openings::None,
         Openings::Windows,
     );
@@ -520,95 +531,153 @@ fn stilt_house() -> Mesh {
     b.mesh()
 }
 
-/// Walls up to `e` under a gable roof whose ridge runs along x at 1: the +z wall carrying
-/// `front`, the others `rest`, one closed solid.
-fn gabled(e: f32, front: Openings, rest: Openings) -> Mesh {
+/// How far a gable roof overhangs its walls on every side (share of the footprint's side):
+/// eaves along the long walls and verges over the gable ends, about 0.4 m on a 6 m house.
+const ROOF_OVERHANG: f32 = 0.06;
+/// A gable roof's thickness, as a share of the house's height: tiles or boards on rafters,
+/// and thatch about a third of a metre thick.
+const TILE_THICK: f32 = 0.035;
+const THATCH_THICK: f32 = 0.08;
+/// How far a house's walls reach up into its roof, so no seam shows under the eaves.
+const ROOF_EMBED: f32 = 0.01;
+
+/// Walls under a gable roof whose ridge runs along x at 1 and whose eaves (the roof's lower
+/// edge) are at `e`: the +z wall carrying `front`, the others `rest`. The roof is its own
+/// closed slab `thick` deep that overhangs the walls by [`ROOF_OVERHANG`] all round.
+fn gabled(e: f32, thick: f32, front: Openings, rest: Openings) -> Mesh {
     let mut b = Builder::default();
-    gabled_into(&mut b, 0.0, e, front, rest);
+    gabled_into(&mut b, 0.0, e, thick, front, rest);
     b.mesh()
 }
 
 /// [`gabled`] into `b`, its floor raised to `y0`.
-fn gabled_into(b: &mut Builder, y0: f32, e: f32, front: Openings, rest: Openings) {
+fn gabled_into(b: &mut Builder, y0: f32, e: f32, thick: f32, front: Openings, rest: Openings) {
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
-    // Long walls (±z) up to the eaves.
+    let w = 0.5 - ROOF_OVERHANG;
+    // The roof's fall per unit across, and where its underside meets the walls and the ridge.
+    let fall = (1.0 - e) / 0.5;
+    let (top, apex) = (
+        e - thick + fall * ROOF_OVERHANG + ROOF_EMBED,
+        1.0 - thick + ROOF_EMBED,
+    );
+    // Long walls (±z) up into the roof.
     b.openings = front;
     b.polygon(
-        &[
-            v(-0.5, y0, 0.5),
-            v(0.5, y0, 0.5),
-            v(0.5, e, 0.5),
-            v(-0.5, e, 0.5),
-        ],
+        &[v(-w, y0, w), v(w, y0, w), v(w, top, w), v(-w, top, w)],
         Part::Wall,
         false,
     );
     b.openings = rest;
     b.polygon(
-        &[
-            v(0.5, y0, -0.5),
-            v(-0.5, y0, -0.5),
-            v(-0.5, e, -0.5),
-            v(0.5, e, -0.5),
-        ],
+        &[v(w, y0, -w), v(-w, y0, -w), v(-w, top, -w), v(w, top, -w)],
         Part::Wall,
         false,
     );
-    // Gable ends (±x): pentagons up to the ridge.
+    // Gable ends (±x): pentagons up under the ridge.
     b.polygon(
         &[
-            v(0.5, y0, 0.5),
-            v(0.5, y0, -0.5),
-            v(0.5, e, -0.5),
-            v(0.5, 1.0, 0.0),
-            v(0.5, e, 0.5),
+            v(w, y0, w),
+            v(w, y0, -w),
+            v(w, top, -w),
+            v(w, apex, 0.0),
+            v(w, top, w),
         ],
         Part::Wall,
         false,
     );
     b.polygon(
         &[
-            v(-0.5, y0, -0.5),
-            v(-0.5, y0, 0.5),
-            v(-0.5, e, 0.5),
-            v(-0.5, 1.0, 0.0),
-            v(-0.5, e, -0.5),
+            v(-w, y0, -w),
+            v(-w, y0, w),
+            v(-w, top, w),
+            v(-w, apex, 0.0),
+            v(-w, top, -w),
         ],
         Part::Wall,
         false,
     );
-    // Roof slopes and the floor: plain.
+    // The walls' own top, hidden in the roof, and the floor: plain.
     b.openings = Openings::None;
     b.polygon(
         &[
-            v(-0.5, e, 0.5),
-            v(0.5, e, 0.5),
-            v(0.5, 1.0, 0.0),
-            v(-0.5, 1.0, 0.0),
+            v(-w, top, w),
+            v(w, top, w),
+            v(w, apex, 0.0),
+            v(-w, apex, 0.0),
         ],
         Part::Roof,
         false,
     );
     b.polygon(
         &[
-            v(0.5, e, -0.5),
-            v(-0.5, e, -0.5),
-            v(-0.5, 1.0, 0.0),
-            v(0.5, 1.0, 0.0),
+            v(w, top, -w),
+            v(-w, top, -w),
+            v(-w, apex, 0.0),
+            v(w, apex, 0.0),
         ],
         Part::Roof,
         false,
     );
     b.polygon(
-        &[
-            v(-0.5, y0, -0.5),
-            v(0.5, y0, -0.5),
-            v(0.5, y0, 0.5),
-            v(-0.5, y0, 0.5),
-        ],
+        &[v(-w, y0, -w), v(w, y0, -w), v(w, y0, w), v(-w, y0, w)],
         Part::Wall,
         false,
     );
+    roof_slab(b, e, thick);
+}
+
+/// A gable roof over the whole footprint as one closed slab: its slopes from the ridge (along
+/// x at 1) down to the eaves at `e` on ±z, `thick` deep, with a fascia along each eave and the
+/// slab's ends over the gables.
+fn roof_slab(b: &mut Builder, e: f32, thick: f32) {
+    let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    let o = 0.5;
+    let (ridge, under) = (1.0, 1.0 - thick);
+    let (eave, soffit) = (e, e - thick);
+    for d in [1.0f32, -1.0] {
+        // The slope on the side d (±z), its underside, and its fascia, wound to face out.
+        let mut slope = [
+            v(-o, eave, o * d),
+            v(o, eave, o * d),
+            v(o, ridge, 0.0),
+            v(-o, ridge, 0.0),
+        ];
+        let mut below = [
+            v(-o, soffit, o * d),
+            v(-o, under, 0.0),
+            v(o, under, 0.0),
+            v(o, soffit, o * d),
+        ];
+        let mut fascia = [
+            v(-o, soffit, o * d),
+            v(o, soffit, o * d),
+            v(o, eave, o * d),
+            v(-o, eave, o * d),
+        ];
+        if d < 0.0 {
+            for q in [&mut slope, &mut below, &mut fascia] {
+                q.reverse();
+                q.rotate_right(1);
+            }
+        }
+        b.polygon(&slope, Part::Roof, false);
+        b.polygon(&below, Part::Roof, false);
+        b.polygon(&fascia, Part::Roof, false);
+        // The slab's ends over the gables (±x), one quad each side of the ridge.
+        for x in [o, -o] {
+            let mut end = [
+                v(x, soffit, o * d),
+                v(x, under, 0.0),
+                v(x, ridge, 0.0),
+                v(x, eave, o * d),
+            ];
+            // Outward: +x seen from +x runs counter-clockwise from the +z side.
+            if (x > 0.0) != (d > 0.0) {
+                end.reverse();
+            }
+            b.polygon(&end, Part::Roof, false);
+        }
+    }
 }
 
 /// The stepped platform, one closed solid: each tier's walls, the terrace round the next tier
@@ -1150,8 +1219,9 @@ mod tests {
                 }
             }
         }
-        for (n, _, code, _) in faces(shelter) {
-            let door = n.z > 0.99;
+        for (n, r, code, _) in faces(shelter) {
+            // The door wall, inside the roof's overhang (its fascia faces +z too).
+            let door = n.z > 0.99 && r < 0.5 - ROOF_OVERHANG + 1e-6;
             let expected = if door {
                 Openings::ShelterDoor
             } else {
@@ -1216,7 +1286,8 @@ mod tests {
     }
 
     /// The gabled house: its doorway on the +z wall, windows on the other walls, the roof
-    /// slopes the roof part, and its eaves at [`GABLED_EAVES`].
+    /// the roof part with nothing painted on it, and its eaves at [`GABLED_EAVES`] out at the
+    /// footprint's edge.
     #[test]
     fn the_gabled_house_has_its_door_windows_and_tile_roof() {
         let mesh = &form_meshes()[mesh_index("gabled_house").unwrap()];
@@ -1233,7 +1304,12 @@ mod tests {
             let up = n[k].y;
             if up > 0.1 {
                 assert_eq!(part, Part::Roof as u8, "{:?}", n[k]);
-                roof_low = roof_low.min(p[k].y);
+                if p[k].z.abs() > 0.5 - 1e-6 {
+                    roof_low = roof_low.min(p[k].y);
+                }
+            } else if part == Part::Roof as u8 {
+                // The roof's underside, fascias and ends.
+                assert_eq!(code, Openings::None as u8);
             } else if up < -0.5 {
                 assert_eq!(code, Openings::None as u8);
             } else if n[k].z > 0.5 {
@@ -1253,7 +1329,7 @@ mod tests {
         let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
         let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
         let roof_low = (0..p.len())
-            .filter(|&k| n[k].y > 0.1)
+            .filter(|&k| n[k].y > 0.1 && p[k].z.abs() > 0.5 - 1e-6)
             .map(|k| p[k].y)
             .fold(f32::MAX, f32::min);
         assert!((roof_low - THATCH_EAVES).abs() < 1e-6);
