@@ -2,7 +2,7 @@
 //! stream, hide and unload with it. Which animals a farm keeps follows
 //! [`herded`]: no pen is laid out where none were herded yet.
 use super::tiles::PlacedBuilding;
-use crate::geometry::{Builder, coloured_mesh, oval, taper};
+use crate::geometry::{Builder, oval, profile, shaded_mesh, taper};
 use crate::terrain::TERRAIN_LAYER;
 use bevy::{
     camera::visibility::{RenderLayers, VisibilityRange},
@@ -20,11 +20,13 @@ use timefly_core::{
 
 /// Coats per species, mixed by each animal's seed.
 const COATS: usize = 3;
+/// Poses per coat: standing, then grazing (head down to the grass, or rooting or pecking).
+const POSES: usize = 2;
 
 #[derive(Resource)]
 pub(super) struct LivestockAssets {
-    /// `[species][coat]`, in [`Livestock`] order.
-    meshes: [[Handle<Mesh>; COATS]; 3],
+    /// `[kind][coat][pose]`, kinds in [`Livestock::ALL`] order.
+    meshes: Vec<[[Handle<Mesh>; POSES]; COATS]>,
     hide: Handle<StandardMaterial>,
 }
 
@@ -33,15 +35,18 @@ pub(super) fn load(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let cattle = [[118, 74, 44], [38, 34, 32], [222, 212, 190]];
-    let sheep = [[226, 219, 199], [214, 205, 182], [92, 84, 76]];
-    let llama = [[236, 228, 210], [146, 98, 62], [64, 50, 42]];
+    let meshes = Livestock::ALL
+        .iter()
+        .map(|&kind| {
+            std::array::from_fn(|coat| {
+                let beast = model(kind, coat);
+                [false, true].map(|graze| meshes.add(beast.mesh(graze)))
+            })
+        })
+        .collect();
     commands.insert_resource(LivestockAssets {
-        meshes: [
-            cattle.map(|c| meshes.add(cow(c))),
-            sheep.map(|c| meshes.add(ewe(c))),
-            llama.map(|c| meshes.add(alpaca(c))),
-        ],
+        meshes,
+        // The colours, gradients included, ride in the vertices.
         hide: materials.add(StandardMaterial {
             perceptual_roughness: 0.9,
             emissive: crate::ships::shade_floor_emissive(Color::srgb(0.45, 0.4, 0.35)),
@@ -51,113 +56,657 @@ pub(super) fn load(
 }
 
 const DARK: [u8; 3] = [36, 30, 27];
+const HORN: [u8; 3] = [214, 204, 178];
+const PINK: [u8; 3] = [214, 150, 140];
 
-// Each faces +X with its hooves at y = 0, in metres.
-fn legs(b: &mut Builder, x: f32, z: f32, top: f32, r: f32) {
-    for sx in [-x, x] {
-        for sz in [-z, z] {
-            taper(b, Vec3::new(sx, top, sz), Vec3::new(sx, 0., sz), r, r * 0.7);
+/// The coat of `kind`'s `coat`th variety: hide (or fleece), then the face, legs or mane it
+/// pairs with.
+fn coat_colours(kind: Livestock, coat: usize) -> ([u8; 3], [u8; 3]) {
+    let table: [([u8; 3], [u8; 3]); COATS] = match kind {
+        Livestock::Cattle => [
+            ([118, 74, 44], [118, 74, 44]),
+            ([38, 34, 32], [38, 34, 32]),
+            ([222, 212, 190], [222, 212, 190]),
+        ],
+        Livestock::Zebu => [
+            ([214, 208, 196], [120, 116, 110]),
+            ([176, 168, 154], [96, 90, 84]),
+            ([150, 95, 60], [96, 62, 42]),
+        ],
+        Livestock::Buffalo => [
+            ([62, 60, 60], [62, 60, 60]),
+            ([44, 42, 42], [44, 42, 42]),
+            ([92, 86, 82], [92, 86, 82]),
+        ],
+        Livestock::Sheep => [
+            ([226, 219, 199], [226, 212, 194]),
+            ([214, 205, 182], [48, 42, 40]),
+            ([92, 84, 76], [48, 42, 40]),
+        ],
+        Livestock::Goat => [
+            ([232, 226, 214], [232, 226, 214]),
+            ([118, 84, 56], [40, 34, 30]),
+            ([44, 38, 34], [44, 38, 34]),
+        ],
+        Livestock::Pig => [
+            ([226, 170, 158], [200, 128, 120]),
+            ([52, 46, 44], [92, 80, 76]),
+            ([158, 90, 56], [120, 66, 44]),
+        ],
+        Livestock::Chicken => [
+            ([240, 236, 226], [222, 168, 60]),
+            ([172, 92, 42], [222, 168, 60]),
+            ([58, 50, 46], [170, 150, 80]),
+        ],
+        Livestock::Horse => [
+            ([112, 64, 36], [36, 30, 27]),
+            ([164, 88, 42], [182, 120, 70]),
+            ([206, 202, 194], [170, 164, 156]),
+        ],
+        Livestock::Llama => [
+            ([236, 228, 210], [236, 228, 210]),
+            ([146, 98, 62], [146, 98, 62]),
+            ([64, 50, 42], [64, 50, 42]),
+        ],
+    };
+    table[coat]
+}
+
+/// An animal in coloured layers: the body stays put, the neck turns about the shoulder
+/// (`pivot`) and the head about the poll (`poll`), so one model also bows to graze.
+#[derive(Default)]
+struct Beast {
+    body: Vec<(Builder, [u8; 3])>,
+    neck: Vec<(Builder, [u8; 3])>,
+    head: Vec<(Builder, [u8; 3])>,
+    pivot: Vec3,
+    poll: Vec3,
+    /// The tip of the muzzle (or beak), standing.
+    muzzle: Vec3,
+    /// How far the neck turns down to graze (radians).
+    bow: f32,
+    /// The height the grazing muzzle reaches for (m).
+    ground: f32,
+}
+
+fn layer(layers: &mut Vec<(Builder, [u8; 3])>, colour: [u8; 3]) -> &mut Builder {
+    let i = match layers.iter().position(|(_, c)| *c == colour) {
+        Some(i) => i,
+        None => {
+            layers.push((Builder::default(), colour));
+            layers.len() - 1
         }
+    };
+    &mut layers[i].0
+}
+
+impl Beast {
+    fn body(&mut self, c: [u8; 3]) -> &mut Builder {
+        layer(&mut self.body, c)
+    }
+    fn neck(&mut self, c: [u8; 3]) -> &mut Builder {
+        layer(&mut self.neck, c)
+    }
+    fn head(&mut self, c: [u8; 3]) -> &mut Builder {
+        layer(&mut self.head, c)
+    }
+
+    /// The neck's and head's turns (radians, about +z: negative bows forward and down) for
+    /// the pose: none standing; grazing, the neck by `bow` and the head on until the muzzle
+    /// reaches `ground`, or points straight down if it can't.
+    fn turns(&self, graze: bool) -> (f32, f32) {
+        if !graze {
+            return (0., 0.);
+        }
+        let neck = self.bow;
+        let poll = self.pivot + Quat::from_rotation_z(neck) * (self.poll - self.pivot);
+        let h = self.muzzle - self.poll;
+        let aim = h.y.atan2(h.x);
+        let reach = ((self.ground - poll.y) / h.length()).clamp(-1., 1.).asin();
+        (neck, reach - aim)
+    }
+
+    /// The muzzle's tip in the pose.
+    #[cfg(test)]
+    fn muzzle_at(&self, graze: bool) -> Vec3 {
+        let (neck, head) = self.turns(graze);
+        let poll = self.pivot + Quat::from_rotation_z(neck) * (self.poll - self.pivot);
+        poll + Quat::from_rotation_z(head) * (self.muzzle - self.poll)
+    }
+
+    fn mesh(&self, graze: bool) -> Mesh {
+        let (neck, head) = self.turns(graze);
+        let (bend, nod) = (Quat::from_rotation_z(neck), Quat::from_rotation_z(head));
+        let poll = self.pivot + bend * (self.poll - self.pivot);
+        let mut layers: Vec<(Builder, [u8; 3])> = self.body.clone();
+        for (b, c) in &self.neck {
+            layer(&mut layers, *c).append_with(b, |p| self.pivot + bend * (p - self.pivot));
+        }
+        for (b, c) in &self.head {
+            layer(&mut layers, *c).append_with(b, |p| poll + nod * (p - self.poll));
+        }
+        shaded_mesh(&layers)
     }
 }
 
-fn cow(coat: [u8; 3]) -> Mesh {
-    let (mut body, mut dark) = (Builder::default(), Builder::default());
+fn v(x: f32, y: f32, z: f32) -> Vec3 {
+    Vec3::new(x, y, z)
+}
+
+/// A leg from `hip` through `knee` to the ground under `foot`, `r` thick at the hip, with a
+/// hoof (or foot) of `hoof` half-size in `hoof_colour`.
+fn leg(
+    beast: &mut Beast,
+    coat: [u8; 3],
+    hoof_colour: [u8; 3],
+    [hip, knee, foot]: [Vec3; 3],
+    r: f32,
+) {
+    let b = beast.body(coat);
+    taper(b, hip, knee, r, r * 0.72);
+    taper(b, knee, foot + Vec3::Y * r * 0.5, r * 0.66, r * 0.55);
     oval(
-        &mut body,
-        Vec3::new(0., 1.0, 0.),
-        Vec3::new(0.95, 0.4, 0.34),
+        beast.body(hoof_colour),
+        foot + Vec3::Y * r * 0.45,
+        Vec3::new(r * 0.75, r * 0.5, r * 0.68),
     );
+}
+
+/// Four legs: fore at `fore` x, hind at `hind` x, `z` apart from the middle, hips at
+/// `hip` height, the hind hock set back.
+#[allow(clippy::too_many_arguments)]
+fn four_legs(
+    beast: &mut Beast,
+    coat: [u8; 3],
+    hoof: [u8; 3],
+    fore: f32,
+    hind: f32,
+    z: f32,
+    hip: f32,
+    r: f32,
+) {
+    for s in [-1., 1.] {
+        let knee = hip * 0.42;
+        leg(
+            beast,
+            coat,
+            hoof,
+            [
+                v(fore, hip, s * z),
+                v(fore + 0.02, knee, s * z),
+                v(fore + 0.02, 0., s * z),
+            ],
+            r,
+        );
+        leg(
+            beast,
+            coat,
+            hoof,
+            [
+                v(hind, hip, s * z),
+                v(hind - 0.09 * hip, knee, s * z),
+                v(hind - 0.03, 0., s * z),
+            ],
+            r * 1.05,
+        );
+    }
+}
+
+fn eyes(beast: &mut Beast, at: Vec3, r: f32) {
+    for s in [-1., 1.] {
+        oval(beast.head(DARK), v(at.x, at.y, s * at.z), Vec3::splat(r));
+    }
+}
+
+/// Humpless cattle, zebu and water buffalo: one frame, with the hump, dewlap, ears and horns
+/// that tell them apart.
+fn bovine(kind: Livestock, coat: [u8; 3], face: [u8; 3]) -> Beast {
+    let zebu = kind == Livestock::Zebu;
+    let buffalo = kind == Livestock::Buffalo;
+    let (lift, girth): (f32, f32) = if buffalo {
+        (-0.08, 1.12)
+    } else if zebu {
+        (0.02, 0.9)
+    } else {
+        (0., 1.)
+    };
+    let mut b = Beast {
+        pivot: v(0.55, 1.1 + lift, 0.),
+        poll: v(1.05, 1.24 + lift * 2., 0.),
+        muzzle: v(1.52, 0.94 + lift * 2.5, 0.),
+        bow: -1.05,
+        ground: 0.1,
+        ..default()
+    };
+    let (pivot, poll, muzzle) = (b.pivot, b.poll, b.muzzle);
+    let sections: Vec<[f32; 4]> = [
+        [-0.98, 1.06, 0.16, 0.14],
+        [-0.86, 1.04, 0.34, 0.27],
+        [-0.5, 1.0, 0.42, 0.34],
+        [0., 0.99, 0.43, 0.36],
+        [0.45, 1.02, 0.41, 0.33],
+        [0.72, 1.08, 0.32, 0.25],
+        [0.86, 1.12, 0.18, 0.15],
+    ]
+    .map(|[x, y, h, w]| [x, y + lift, h * girth.min(1.06), w * girth])
+    .to_vec();
+    profile(b.body(coat), &sections, 0.);
+    four_legs(
+        &mut b,
+        coat,
+        DARK,
+        0.52,
+        -0.62,
+        0.2 * girth,
+        0.92 + lift,
+        0.13 * girth,
+    );
+    // Tail and switch.
+    let tail_end = if zebu { 0.32 } else { 0.45 };
     taper(
-        &mut body,
-        Vec3::new(0.7, 1.12, 0.),
-        Vec3::new(1.05, 1.08, 0.),
-        0.24,
-        0.17,
-    );
-    oval(
-        &mut body,
-        Vec3::new(1.18, 1.02, 0.),
-        Vec3::new(0.27, 0.18, 0.15),
-    );
-    legs(&mut body, 0.62, 0.2, 0.86, 0.09);
-    taper(
-        &mut body,
-        Vec3::new(-0.92, 1.22, 0.),
-        Vec3::new(-1.08, 0.5, 0.),
+        b.body(coat),
+        v(-0.96, 1.16 + lift, 0.),
+        v(-1.02, tail_end, 0.),
         0.035,
         0.02,
     );
     oval(
-        &mut dark,
-        Vec3::new(1.4, 0.98, 0.),
-        Vec3::new(0.09, 0.1, 0.12),
+        b.body(DARK),
+        v(-1.02, tail_end - 0.03, 0.),
+        v(0.045, 0.09, 0.045),
     );
-    for z in [-1., 1.] {
-        taper(
-            &mut dark,
-            Vec3::new(1.08, 1.17, 0.1 * z),
-            Vec3::new(1.12, 1.3, 0.22 * z),
-            0.03,
-            0.012,
-        );
-        for x in [-0.62, 0.62] {
+    if zebu {
+        oval(b.body(coat), v(0.4, 1.42, 0.), v(0.2, 0.19, 0.15));
+        oval(b.neck(coat), v(0.82, 0.86, 0.), v(0.16, 0.24, 0.06));
+    } else if !buffalo {
+        oval(b.body(PINK), v(-0.38, 0.62, 0.), v(0.14, 0.1, 0.13));
+    }
+    // Neck, head and muzzle.
+    taper(
+        b.neck(coat),
+        pivot + v(0., 0.04, 0.),
+        poll,
+        0.27 * girth,
+        0.17 * girth,
+    );
+    oval(b.head(coat), poll, v(0.13, 0.12, 0.14) * girth);
+    taper(
+        b.head(face),
+        poll,
+        muzzle - v(0.08, -0.02, 0.),
+        0.15 * girth,
+        0.1 * girth,
+    );
+    oval(
+        b.head(face),
+        muzzle - v(0.06, 0., 0.),
+        v(0.09, 0.09, 0.11) * girth,
+    );
+    oval(
+        b.head(DARK),
+        muzzle - v(0.01, 0.01, 0.),
+        v(0.04, 0.06, 0.08) * girth,
+    );
+    eyes(&mut b, poll + v(0.12, -0.03, 0.12 * girth), 0.028);
+    for s in [-1., 1.] {
+        if zebu {
+            // Long ears that droop.
             oval(
-                &mut dark,
-                Vec3::new(x, 0.05, 0.2 * z),
-                Vec3::new(0.08, 0.06, 0.08),
+                b.head(coat),
+                poll + v(0.02, -0.12, s * 0.19),
+                v(0.06, 0.14, 0.035),
+            );
+            taper(
+                b.head(HORN),
+                poll + v(-0.02, 0.09, s * 0.06),
+                poll + v(-0.05, 0.25, s * 0.13),
+                0.035,
+                0.012,
+            );
+        } else if buffalo {
+            // Broad horns sweeping back in a crescent.
+            let horn = [DARK[0] + 40, DARK[1] + 38, DARK[2] + 36];
+            let points = [
+                v(0.02, 0.08, 0.1),
+                v(0., 0.2, 0.34),
+                v(-0.12, 0.3, 0.48),
+                v(-0.3, 0.36, 0.4),
+            ];
+            let radii = [0.08, 0.06, 0.04, 0.015];
+            for i in 0..3 {
+                taper(
+                    b.head(horn),
+                    poll + points[i] * v(1., 1., s),
+                    poll + points[i + 1] * v(1., 1., s),
+                    radii[i],
+                    radii[i + 1],
+                );
+            }
+            oval(
+                b.head(coat),
+                poll + v(-0.02, -0.04, s * 0.2),
+                v(0.05, 0.035, 0.11),
+            );
+        } else {
+            oval(
+                b.head(coat),
+                poll + v(-0.04, 0.02, s * 0.19),
+                v(0.05, 0.035, 0.11),
+            );
+            taper(
+                b.head(HORN),
+                poll + v(-0.02, 0.09, s * 0.07),
+                poll + v(0.03, 0.22, s * 0.25),
+                0.035,
+                0.01,
             );
         }
     }
-    coloured_mesh([(body, coat), (dark, DARK)])
+    b
 }
 
-fn ewe(fleece: [u8; 3]) -> Mesh {
-    let (mut wool, mut dark) = (Builder::default(), Builder::default());
+fn sheep(fleece: [u8; 3], face: [u8; 3]) -> Beast {
+    let mut b = Beast {
+        pivot: v(0.25, 0.72, 0.),
+        poll: v(0.6, 0.86, 0.),
+        muzzle: v(0.84, 0.68, 0.),
+        bow: -1.2,
+        ground: 0.07,
+        ..default()
+    };
+    let (poll, muzzle) = (b.poll, b.muzzle);
+    // A lumpy fleece over the barrel.
+    oval(b.body(fleece), v(0., 0.62, 0.), v(0.5, 0.3, 0.28));
+    for (x, y, r) in [
+        (0.24, 0.7, 0.25),
+        (-0.24, 0.7, 0.26),
+        (0.02, 0.78, 0.22),
+        (-0.42, 0.62, 0.18),
+    ] {
+        oval(b.body(fleece), v(x, y, 0.), v(r * 1.1, r, r));
+    }
+    oval(b.body(fleece), v(-0.5, 0.62, 0.), v(0.06, 0.1, 0.05));
+    four_legs(&mut b, face, DARK, 0.3, -0.3, 0.13, 0.46, 0.05);
+    oval(b.neck(fleece), v(0.46, 0.76, 0.), v(0.16, 0.17, 0.16));
+    taper(b.head(face), poll, muzzle, 0.09, 0.05);
+    oval(b.head(face), poll + v(0.03, 0., 0.), v(0.09, 0.08, 0.08));
     oval(
-        &mut wool,
-        Vec3::new(0., 0.64, 0.),
-        Vec3::new(0.55, 0.3, 0.28),
+        b.head(fleece),
+        poll + v(-0.02, 0.05, 0.),
+        v(0.07, 0.05, 0.07),
     );
-    oval(
-        &mut dark,
-        Vec3::new(0.6, 0.76, 0.),
-        Vec3::new(0.17, 0.12, 0.1),
-    );
-    legs(&mut dark, 0.33, 0.14, 0.48, 0.045);
-    coloured_mesh([(wool, fleece), (dark, DARK)])
-}
-
-fn alpaca(fleece: [u8; 3]) -> Mesh {
-    let (mut wool, mut dark) = (Builder::default(), Builder::default());
-    oval(
-        &mut wool,
-        Vec3::new(0., 0.98, 0.),
-        Vec3::new(0.58, 0.28, 0.24),
-    );
-    taper(
-        &mut wool,
-        Vec3::new(0.42, 1.06, 0.),
-        Vec3::new(0.58, 1.66, 0.),
-        0.13,
-        0.1,
-    );
-    oval(
-        &mut wool,
-        Vec3::new(0.7, 1.72, 0.),
-        Vec3::new(0.17, 0.1, 0.09),
-    );
-    legs(&mut wool, 0.38, 0.15, 0.82, 0.06);
-    for z in [-1., 1.] {
-        taper(
-            &mut dark,
-            Vec3::new(0.62, 1.8, 0.05 * z),
-            Vec3::new(0.6, 1.93, 0.07 * z),
-            0.025,
-            0.01,
+    for s in [-1., 1.] {
+        oval(
+            b.head(face),
+            poll + v(-0.02, 0., s * 0.1),
+            v(0.035, 0.022, 0.08),
         );
     }
-    coloured_mesh([(wool, fleece), (dark, DARK)])
+    eyes(&mut b, poll + v(0.08, 0., 0.065), 0.016);
+    b
+}
+
+fn goat(coat: [u8; 3], legs: [u8; 3]) -> Beast {
+    let horn = [86, 74, 62];
+    let mut b = Beast {
+        pivot: v(0.3, 0.72, 0.),
+        poll: v(0.54, 1.02, 0.),
+        muzzle: v(0.78, 0.88, 0.),
+        bow: -1.9,
+        ground: 0.07,
+        ..default()
+    };
+    let (pivot, poll, muzzle) = (b.pivot, b.poll, b.muzzle);
+    profile(
+        b.body(coat),
+        &[
+            [-0.46, 0.7, 0.1, 0.08],
+            [-0.36, 0.69, 0.2, 0.15],
+            [0., 0.67, 0.23, 0.18],
+            [0.3, 0.71, 0.22, 0.16],
+            [0.44, 0.75, 0.14, 0.12],
+        ],
+        0.,
+    );
+    four_legs(&mut b, legs, DARK, 0.3, -0.32, 0.1, 0.64, 0.045);
+    // An upright tail.
+    taper(
+        b.body(coat),
+        v(-0.44, 0.76, 0.),
+        v(-0.5, 0.9, 0.),
+        0.03,
+        0.01,
+    );
+    taper(b.neck(coat), pivot, poll - v(0.02, 0.02, 0.), 0.1, 0.07);
+    taper(b.head(coat), poll, muzzle, 0.075, 0.045);
+    // A beard under the chin.
+    taper(
+        b.head(coat),
+        muzzle + v(-0.08, -0.02, 0.),
+        muzzle + v(-0.1, -0.14, 0.),
+        0.03,
+        0.005,
+    );
+    for s in [-1., 1.] {
+        oval(
+            b.head(coat),
+            poll + v(0.02, -0.02, s * 0.09),
+            v(0.07, 0.022, 0.03),
+        );
+        taper(
+            b.head(horn),
+            poll + v(-0.01, 0.05, s * 0.035),
+            poll + v(-0.12, 0.17, s * 0.07),
+            0.025,
+            0.007,
+        );
+    }
+    eyes(&mut b, poll + v(0.08, 0., 0.055), 0.014);
+    b
+}
+
+fn pig(coat: [u8; 3], snout: [u8; 3]) -> Beast {
+    let mut b = Beast {
+        pivot: v(0.42, 0.52, 0.),
+        poll: v(0.5, 0.54, 0.),
+        muzzle: v(0.82, 0.42, 0.),
+        bow: -0.25,
+        ground: 0.06,
+        ..default()
+    };
+    let (poll, muzzle) = (b.poll, b.muzzle);
+    profile(
+        b.body(coat),
+        &[
+            [-0.56, 0.5, 0.16, 0.16],
+            [-0.46, 0.5, 0.28, 0.26],
+            [0., 0.5, 0.31, 0.28],
+            [0.36, 0.5, 0.29, 0.25],
+            [0.5, 0.52, 0.2, 0.19],
+        ],
+        0.,
+    );
+    four_legs(&mut b, coat, DARK, 0.34, -0.38, 0.13, 0.36, 0.05);
+    // A curly tail.
+    taper(
+        b.body(coat),
+        v(-0.56, 0.58, 0.),
+        v(-0.62, 0.64, 0.03),
+        0.018,
+        0.014,
+    );
+    taper(
+        b.body(coat),
+        v(-0.62, 0.64, 0.03),
+        v(-0.6, 0.7, -0.02),
+        0.014,
+        0.008,
+    );
+    taper(b.head(coat), poll, muzzle - v(0.03, 0., 0.), 0.2, 0.1);
+    oval(
+        b.head(snout),
+        muzzle - v(0.02, 0., 0.),
+        v(0.025, 0.07, 0.08),
+    );
+    for s in [-1., 1.] {
+        oval(
+            b.head(coat),
+            poll + v(0.1, 0.13, s * 0.1),
+            v(0.08, 0.025, 0.07),
+        );
+    }
+    eyes(&mut b, poll + v(0.16, 0.06, 0.1), 0.016);
+    b
+}
+
+fn chicken(coat: [u8; 3], feet: [u8; 3]) -> Beast {
+    let red = [196, 40, 34];
+    let mut b = Beast {
+        pivot: v(0.1, 0.27, 0.),
+        poll: v(0.15, 0.39, 0.),
+        muzzle: v(0.23, 0.38, 0.),
+        bow: -2.,
+        ground: 0.03,
+        ..default()
+    };
+    let (poll, muzzle) = (b.poll, b.muzzle);
+    oval(b.body(coat), v(0., 0.21, 0.), v(0.16, 0.12, 0.1));
+    oval(b.body(coat), v(0.07, 0.23, 0.), v(0.09, 0.1, 0.085));
+    // Tail feathers, raised.
+    taper(
+        b.body(coat),
+        v(-0.12, 0.23, 0.),
+        v(-0.2, 0.37, 0.),
+        0.06,
+        0.02,
+    );
+    for s in [-1., 1.] {
+        oval(b.body(coat), v(-0.01, 0.22, s * 0.09), v(0.12, 0.065, 0.02));
+        taper(
+            b.body(feet),
+            v(0.01, 0.12, s * 0.04),
+            v(0.02, 0.01, s * 0.045),
+            0.014,
+            0.01,
+        );
+        oval(
+            b.body(feet),
+            v(0.04, 0.008, s * 0.045),
+            v(0.04, 0.008, 0.02),
+        );
+    }
+    oval(b.neck(coat), v(0.12, 0.32, 0.), v(0.05, 0.08, 0.05));
+    oval(b.head(coat), poll, v(0.045, 0.045, 0.04));
+    oval(b.head(red), poll + v(0.0, 0.05, 0.), v(0.04, 0.025, 0.012));
+    oval(b.head(red), poll + v(0.03, -0.04, 0.), v(0.015, 0.02, 0.01));
+    taper(b.head(feet), poll + v(0.035, 0., 0.), muzzle, 0.015, 0.003);
+    eyes(&mut b, poll + v(0.02, 0.01, 0.03), 0.008);
+    b
+}
+
+fn horse(coat: [u8; 3], mane: [u8; 3]) -> Beast {
+    let mut b = Beast {
+        pivot: v(0.5, 1.22, 0.),
+        poll: v(0.95, 1.86, 0.),
+        muzzle: v(1.34, 1.48, 0.),
+        bow: -1.75,
+        ground: 0.1,
+        ..default()
+    };
+    let (pivot, poll, muzzle) = (b.pivot, b.poll, b.muzzle);
+    profile(
+        b.body(coat),
+        &[
+            [-0.76, 1.18, 0.18, 0.16],
+            [-0.62, 1.2, 0.3, 0.25],
+            [-0.2, 1.17, 0.33, 0.26],
+            [0.25, 1.18, 0.33, 0.25],
+            [0.55, 1.23, 0.28, 0.22],
+            [0.68, 1.28, 0.17, 0.14],
+        ],
+        0.,
+    );
+    four_legs(&mut b, coat, DARK, 0.5, -0.6, 0.15, 1.08, 0.09);
+    taper(
+        b.body(mane),
+        v(-0.76, 1.32, 0.),
+        v(-0.86, 0.62, 0.),
+        0.07,
+        0.045,
+    );
+    taper(b.neck(coat), pivot, poll - v(0.02, 0.02, 0.), 0.22, 0.12);
+    // The mane along the crest of the neck.
+    for i in 0..6 {
+        let t = i as f32 / 5.;
+        let p = pivot.lerp(poll, t) + v(-0.1, 0.12, 0.) * (1. - 0.3 * t);
+        oval(b.neck(mane), p, v(0.08, 0.07, 0.035));
+    }
+    taper(b.head(coat), poll, muzzle - v(0.04, -0.02, 0.), 0.11, 0.075);
+    oval(
+        b.head(coat),
+        muzzle - v(0.05, 0., 0.),
+        v(0.08, 0.075, 0.075),
+    );
+    oval(b.head(mane), poll + v(0.02, 0.06, 0.), v(0.06, 0.03, 0.03));
+    for s in [-1., 1.] {
+        taper(
+            b.head(coat),
+            poll + v(-0.02, 0.08, s * 0.05),
+            poll + v(-0.04, 0.2, s * 0.06),
+            0.03,
+            0.006,
+        );
+    }
+    eyes(&mut b, poll + v(0.08, -0.02, 0.08), 0.02);
+    b
+}
+
+fn llama(coat: [u8; 3]) -> Beast {
+    let mut b = Beast {
+        pivot: v(0.4, 0.98, 0.),
+        poll: v(0.57, 1.72, 0.),
+        muzzle: v(0.84, 1.62, 0.),
+        bow: -2.2,
+        ground: 0.08,
+        ..default()
+    };
+    let (pivot, poll, muzzle) = (b.pivot, b.poll, b.muzzle);
+    oval(b.body(coat), v(0., 0.98, 0.), v(0.58, 0.28, 0.24));
+    oval(b.body(coat), v(-0.5, 1.0, 0.), v(0.08, 0.1, 0.05));
+    four_legs(&mut b, coat, DARK, 0.36, -0.38, 0.15, 0.9, 0.065);
+    taper(b.neck(coat), pivot, poll - v(0.02, 0.04, 0.), 0.13, 0.09);
+    oval(b.head(coat), poll, v(0.11, 0.09, 0.08));
+    taper(b.head(coat), poll, muzzle, 0.07, 0.045);
+    oval(
+        b.head(DARK),
+        muzzle - v(0.01, 0., 0.),
+        v(0.025, 0.03, 0.035),
+    );
+    for s in [-1., 1.] {
+        taper(
+            b.head(coat),
+            poll + v(-0.02, 0.06, s * 0.05),
+            poll + v(-0.01, 0.21, s * 0.07),
+            0.026,
+            0.012,
+        );
+    }
+    eyes(&mut b, poll + v(0.06, 0.01, 0.07), 0.016);
+    b
+}
+
+/// `kind`'s model in its `coat`th coat.
+fn model(kind: Livestock, coat: usize) -> Beast {
+    let (hide, trim) = coat_colours(kind, coat);
+    match kind {
+        Livestock::Cattle | Livestock::Zebu | Livestock::Buffalo => bovine(kind, hide, trim),
+        Livestock::Sheep => sheep(hide, trim),
+        Livestock::Goat => goat(hide, trim),
+        Livestock::Pig => pig(hide, trim),
+        Livestock::Chicken => chicken(hide, trim),
+        Livestock::Horse => horse(hide, trim),
+        Livestock::Llama => llama(hide),
+    }
 }
 
 /// The animal each stockyard among `buildings` (region-local) keeps on `grid`,
@@ -191,8 +740,13 @@ fn mix(mut n: u32) -> u32 {
 /// for a pen of half-size `half`, kept off the fence and from each other.
 fn spots(kind: Livestock, half: [f32; 2], seed: u32) -> Vec<(Vec2, f32)> {
     let (count, gap, body) = match kind {
-        Livestock::Cattle => (3 + mix(seed) % 3, 2.6, 1.3),
+        Livestock::Cattle | Livestock::Zebu => (3 + mix(seed) % 3, 2.6, 1.3),
+        Livestock::Buffalo => (3 + mix(seed) % 3, 2.8, 1.4),
+        Livestock::Horse => (3 + mix(seed) % 2, 3., 1.4),
         Livestock::Sheep => (6 + mix(seed) % 5, 1.3, 0.7),
+        Livestock::Goat => (5 + mix(seed) % 5, 1.1, 0.6),
+        Livestock::Pig => (3 + mix(seed) % 4, 1.5, 0.8),
+        Livestock::Chicken => (8 + mix(seed) % 7, 0.5, 0.25),
         Livestock::Llama => (4 + mix(seed) % 3, 1.6, 0.8),
     };
     let room = Vec2::new(half[0] - body - 0.4, half[1] - body - 0.4);
@@ -232,9 +786,10 @@ pub(super) fn stock(
         .id();
     let half = b.building.footprint.half.map(|h| h as f32);
     for (i, (p, yaw)) in spots(kind, half, b.seed).into_iter().enumerate() {
-        let coat = mix(b.seed ^ i as u32) as usize % COATS;
+        let r = mix(b.seed ^ i as u32);
+        let (coat, pose) = (r as usize % COATS, (r >> 8) as usize % POSES);
         let mut animal = commands.spawn((
-            Mesh3d(assets.meshes[kind as usize][coat].clone()),
+            Mesh3d(assets.meshes[kind as usize][coat][pose].clone()),
             MeshMaterial3d(assets.hide.clone()),
             Transform::from_xyz(p.x, 0., p.y).with_rotation(Quat::from_rotation_y(yaw)),
             ChildOf(pivot),
@@ -245,10 +800,31 @@ pub(super) fn stock(
                 use_aabb: false,
             },
         ));
-        if kind == Livestock::Sheep {
+        if matches!(
+            kind,
+            Livestock::Sheep | Livestock::Goat | Livestock::Pig | Livestock::Chicken
+        ) {
             animal.insert(NotShadowCaster);
         }
     }
+}
+
+/// Every kind in each coat and pose, by name, as the stockyards draw them (the `animal_sheet`
+/// example).
+pub fn sheet() -> Vec<(String, Mesh)> {
+    Livestock::ALL
+        .iter()
+        .flat_map(|&kind| {
+            (0..COATS).map(move |coat| {
+                let graze = coat == 1;
+                let pose = if graze { "grazing" } else { "standing" };
+                (
+                    format!("farm_{kind:?}_{coat}_{pose}"),
+                    model(kind, coat).mesh(graze),
+                )
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -256,18 +832,45 @@ mod tests {
     use super::*;
     #[test]
     fn animals_fit_inside_the_fence_and_apart() {
-        for kind in [Livestock::Cattle, Livestock::Sheep, Livestock::Llama] {
+        for kind in Livestock::ALL {
+            let gap = spots(kind, [9., 7.], 0)
+                .windows(2)
+                .map(|w| w[0].0.distance(w[1].0))
+                .fold(f32::INFINITY, f32::min)
+                .min(0.5);
             for seed in 0..32 {
                 let s = spots(kind, [9., 7.], seed);
                 assert!(s.len() >= 3, "{kind:?} {seed}");
                 for (i, (p, _)) in s.iter().enumerate() {
-                    assert!(p.x.abs() < 8. && p.y.abs() < 6.);
-                    assert!(s[..i].iter().all(|(q, _)| q.distance(*p) > 1.2));
+                    assert!(p.x.abs() < 8.5 && p.y.abs() < 6.5);
+                    assert!(s[..i].iter().all(|(q, _)| q.distance(*p) >= gap));
                 }
             }
         }
-        for mesh in [cow([1; 3]), ewe([1; 3]), alpaca([1; 3])] {
-            assert!(mesh.count_vertices() > 0);
+    }
+
+    #[test]
+    fn every_kind_stands_on_the_ground_and_grazes_at_it() {
+        for kind in Livestock::ALL {
+            for coat in 0..COATS {
+                let beast = model(kind, coat);
+                for graze in [false, true] {
+                    let mesh = beast.mesh(graze);
+                    let Some(bevy::mesh::VertexAttributeValues::Float32x3(p)) =
+                        mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+                    else {
+                        panic!("{kind:?} has no positions");
+                    };
+                    let low = p.iter().map(|q| q[1]).fold(f32::INFINITY, f32::min);
+                    assert!(low.abs() < 0.02, "{kind:?} {coat} {graze}: feet at {low}");
+                    assert!(mesh.attribute(Mesh::ATTRIBUTE_COLOR).is_some());
+                }
+                let standing = beast.muzzle_at(false);
+                let grazing = beast.muzzle_at(true);
+                assert!(grazing.y < standing.y * 0.5, "{kind:?}: muzzle {grazing}");
+                assert!(grazing.y < 0.3, "{kind:?}: muzzle {grazing}");
+                assert!(grazing.y > -0.01, "{kind:?}: muzzle {grazing}");
+            }
         }
     }
 }

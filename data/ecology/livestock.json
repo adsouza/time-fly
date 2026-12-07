@@ -1,5 +1,5 @@
 {
-  "about": "Which animals farms keep in their stockyards, by place and date. Regions are tried in order and the first whose areas hold the farm decides; within it, the first herd whose dates (and areas, if given) match is kept, otherwise none. See data/ecology/README.md for the box format.",
+  "about": "Which animals farms keep in their stockyards, by place and date. Regions are tried in order and the first whose areas hold the farm decides; within it, the first herd whose dates (and areas, if given) match is kept, otherwise none. Each pen keeps one of the herd's animals, picked by the farm's seed: repeat an animal to make it commoner. Herds are listed newest first. See data/ecology/README.md for the box format.",
   "regions": [
     {
       "region": "Polar and Antarctic: no farms",
@@ -13,7 +13,17 @@
       "region": "The Americas",
       "areas": [{"lat": [-90, 90], "lon": [-170, -30]}],
       "herds": [
-        {"animals": ["Cattle", "Sheep"], "since_ce": 1550, "note": "Spanish and Portuguese colonial ranching"},
+        {
+          "animals": ["Llama", "Llama", "Sheep", "Cattle", "Horse", "Chicken"],
+          "since_ce": 1550,
+          "areas": [{"lat": [-25, -5], "lon": [-80, -63], "note": "Central Andes"}],
+          "note": "Andean herders kept their llamas and alpacas beside the Spanish animals"
+        },
+        {
+          "animals": ["Cattle", "Cattle", "Sheep", "Horse", "Pig", "Goat", "Chicken"],
+          "since_ce": 1550,
+          "note": "Spanish and Portuguese colonial ranching; horses, pigs, goats and chickens came with the cattle and sheep"
+        },
         {
           "animals": ["Llama"],
           "since": 6000,
@@ -25,32 +35,117 @@
     {
       "region": "Australia",
       "areas": [{"lat": [-90, -10], "lon": [110, 180]}],
-      "herds": [{"animals": ["Sheep", "Sheep", "Cattle"], "since_ce": 1800, "note": "Colonial sheep runs"}]
+      "herds": [{"animals": ["Sheep", "Sheep", "Cattle", "Horse"], "since_ce": 1800, "note": "Colonial sheep runs and stock horses"}]
     },
     {
       "region": "Near East",
       "areas": [{"lat": [25, 42], "lon": [25, 60]}],
-      "herds": [{"animals": ["Cattle", "Sheep"], "since": 10000, "note": "Domestication in the Fertile Crescent and Anatolia"}]
+      "herds": [
+        {
+          "animals": ["Sheep", "Goat", "Cattle", "Horse", "Chicken"],
+          "since_ce": 650,
+          "note": "Pigs fade from the Islamic Near East"
+        },
+        {
+          "animals": ["Sheep", "Goat", "Cattle", "Pig", "Horse", "Chicken"],
+          "since": 2800,
+          "note": "Chickens reach the Near East and the Mediterranean in the early first millennium BCE"
+        },
+        {
+          "animals": ["Sheep", "Goat", "Cattle", "Pig", "Horse"],
+          "since": 4000,
+          "note": "Domestic horses from the western steppe spread across Eurasia by about 2000 BCE (Librado et al. 2021)"
+        },
+        {
+          "animals": ["Sheep", "Goat", "Cattle", "Pig"],
+          "since": 10000,
+          "note": "Domestication of sheep, goats, cattle and pigs in the Fertile Crescent and Anatolia"
+        }
+      ]
     },
     {
-      "region": "East Asia",
+      "region": "South Asia",
+      "areas": [{"lat": [5, 36], "lon": [60, 95]}],
+      "herds": [
+        {
+          "animals": ["Zebu", "Zebu", "Buffalo", "Goat", "Sheep", "Chicken", "Horse"],
+          "since": 3200,
+          "note": "Horses in the second millennium BCE, chickens from Southeast Asia by about 1000 BCE"
+        },
+        {
+          "animals": ["Zebu", "Zebu", "Buffalo", "Goat", "Sheep"],
+          "since": 5000,
+          "note": "River buffalo domesticated in the Indus region by about 5 ka"
+        },
+        {
+          "animals": ["Zebu", "Goat", "Sheep"],
+          "since": 8000,
+          "note": "Humped zebu cattle domesticated in the Indus borderlands (Mehrgarh)"
+        }
+      ]
+    },
+    {
+      "region": "East and Southeast Asia",
       "areas": [{"lat": [-90, 90], "lon": [95, 180]}],
-      "herds": [{"animals": ["Cattle", "Sheep"], "since": 5000}]
+      "herds": [
+        {
+          "animals": ["Pig", "Pig", "Cattle", "Buffalo", "Chicken", "Sheep", "Horse"],
+          "since": 3300,
+          "note": "Chickens from central Thailand (about 1650 to 1250 BCE, Peters et al. 2022) and horses in Shang China by about 1300 BCE"
+        },
+        {
+          "animals": ["Pig", "Pig", "Cattle", "Buffalo", "Sheep"],
+          "since": 4000,
+          "note": "Swamp buffalo in southern China and Southeast Asia"
+        },
+        {
+          "animals": ["Pig", "Cattle", "Sheep"],
+          "since": 5000
+        },
+        {
+          "animals": ["Pig"],
+          "since": 9000,
+          "areas": [{"lat": [22, 42], "lon": [100, 122], "note": "Yellow and Yangtze river basins"}],
+          "note": "Pigs domesticated in China by about 9 ka"
+        }
+      ]
     },
     {
       "region": "Southern Africa",
       "areas": [{"lat": [-36, -5], "lon": [-180, 52]}],
-      "herds": [{"animals": ["Cattle", "Sheep"], "since": 2000}]
+      "herds": [
+        {"animals": ["Cattle", "Cattle", "Sheep", "Goat", "Chicken"], "since": 1200, "note": "Chickens with Iron Age farmers in the first millennium CE"},
+        {"animals": ["Cattle", "Sheep", "Goat"], "since": 2000}
+      ]
     },
     {
       "region": "Northern and tropical Africa, Arabia",
       "areas": [{"lat": [-90, 25], "lon": [-180, 52]}],
-      "herds": [{"animals": ["Cattle", "Sheep"], "since": 7000}]
+      "herds": [
+        {
+          "animals": ["Cattle", "Zebu", "Goat", "Goat", "Sheep", "Chicken", "Horse"],
+          "since": 1300,
+          "note": "Zebu crosses spread through East Africa and the Sahel; chickens and horses in the first millennium CE"
+        },
+        {"animals": ["Cattle", "Goat", "Sheep"], "since": 7000}
+      ]
     },
     {
-      "region": "Europe, South and Central Asia",
+      "region": "Europe, Central and North Asia",
       "areas": [{"lat": [-90, 90], "lon": [-180, 180]}],
-      "herds": [{"animals": ["Cattle", "Sheep"], "since": 8000}]
+      "herds": [
+        {
+          "animals": ["Cattle", "Cattle", "Sheep", "Sheep", "Pig", "Goat", "Horse", "Chicken"],
+          "since": 2800,
+          "note": "Chickens reach Europe in the early Iron Age"
+        },
+        {
+          "animals": ["Cattle", "Cattle", "Sheep", "Sheep", "Pig", "Goat", "Horse"],
+          "since": 4000,
+          "note": "Domestic horses from the Volga-Don steppe from about 2200 BCE"
+        },
+        {"animals": ["Cattle", "Sheep", "Pig", "Goat"], "since": 8000}
+      ]
     }
   ]
 }
