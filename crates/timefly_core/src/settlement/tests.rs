@@ -1,6 +1,6 @@
 use proptest::prelude::*;
 
-use super::layout::{FORM_COURTYARD_HOUSE, FORM_SHELTER};
+use super::layout::{FORM_COURTYARD_HOUSE, FORM_HOUSE, FORM_SHELTER, FORM_STEPPED};
 use super::sites::{
     Ground, Refusal, decide_cell, ground_at, lattice_tier, place_documented, seed_unit_at,
     site_salt,
@@ -433,6 +433,7 @@ fn styles() -> impl Strategy<Value = Style> {
         Just(Style::Medina),
         Just(Style::Colonial),
         Just(Style::Modern),
+        Just(Style::Metro),
         Just(Style::Spheres),
         Just(Style::Terraces),
     ]
@@ -2275,6 +2276,7 @@ fn lattice_layouts_stay_within_the_max_radius() {
                 (most, Style::Medina),
                 (most, Style::Colonial),
                 (most, Style::Modern),
+                (most, Style::Metro),
             ] {
                 let site = Site {
                     setting,
@@ -2591,6 +2593,12 @@ fn cultures_pick_their_styles() {
     // Europe's villages stay medieval while its towns grow dense.
     assert_eq!(at(48.85, 2.35, -1900.0), Style::Medieval);
     assert_eq!(town_at(48.85, 2.35, -1900.0), Style::Modern);
+    // Present-day towns take towers and suburbs from 1970; their villages don't.
+    assert_eq!(town_at(48.85, 2.35, -1960.0), Style::Modern);
+    assert_eq!(town_at(48.85, 2.35, -2000.0), Style::Metro);
+    assert_eq!(town_at(40.75, -73.9, -2000.0), Style::Metro);
+    assert_eq!(town_at(35.68, 139.69, -2000.0), Style::Metro);
+    assert_ne!(at(48.85, 2.35, -2000.0), Style::Metro);
     for (id, _, _, _) in styles::REGION_ERA_STYLES {
         assert!(
             crate::culture::Regions::shipped().id(id).is_some(),
@@ -2911,6 +2919,53 @@ fn colonial_and_modern_towns() {
         for b in &l.buildings {
             assert!(b.height_m >= 10.0 && b.footprint.half[0] >= 0.96 * 5.0 - 1e-9);
         }
+    }
+}
+
+/// A present-day town has towers at its centre, blocks of flats round them and detached
+/// houses at its edge, the towers taller in a larger town.
+#[test]
+fn metro_towns_have_towers_flats_and_suburbs() {
+    use super::layout::{MATERIAL_MONUMENT, METRO_TOWER_M};
+    let tallest = |n: u32, seed: u32| {
+        let l = layout(&Site {
+            style: Style::Metro,
+            ..a_site(Tier::Town, seed, n, false)
+        });
+        assert_eq!(l.buildings.len(), n as usize);
+        let towers: Vec<_> = l
+            .buildings
+            .iter()
+            .filter(|b| b.form == FORM_STEPPED)
+            .collect();
+        let flats = l
+            .buildings
+            .iter()
+            .filter(|b| b.form == FORM_COURTYARD_HOUSE)
+            .count();
+        let houses: Vec<_> = l
+            .buildings
+            .iter()
+            .filter(|b| b.form == FORM_HOUSE)
+            .collect();
+        assert!(!towers.is_empty() && flats > towers.len(), "{n}");
+        assert!(houses.len() > flats, "{n}");
+        assert!(towers.iter().all(|b| b.material == MATERIAL_MONUMENT));
+        assert!(houses.iter().all(|b| b.height_m <= 8.5));
+        // The towers stand nearer the centre than the suburbs, on average.
+        let mean = |bs: &[&super::Building]| {
+            bs.iter()
+                .map(|b| b.footprint.centre[0].hypot(b.footprint.centre[1]))
+                .sum::<f64>()
+                / bs.len() as f64
+        };
+        assert!(mean(&towers) < mean(&houses), "{n}");
+        towers.iter().map(|b| b.height_m).fold(0.0, f32::max)
+    };
+    for seed in 0..5 {
+        let (small, large) = (tallest(120, seed), tallest(600, seed));
+        assert!(small >= METRO_TOWER_M[0] && large <= METRO_TOWER_M[1]);
+        assert!(large > small + 20.0, "{small} {large}");
     }
 }
 

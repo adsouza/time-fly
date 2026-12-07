@@ -182,12 +182,19 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
     ("Mississippian", Style::Plaza),
 ];
 
+/// When towns where the style rules make modern take [`Style::Metro`] (years before present):
+/// 1970, when towers and car suburbs had spread from North America to most of the world's
+/// towns (Jackson 1985; Gottmann 1961).
+pub const METRO_FROM: f64 = 56.0;
+
 /// Regions whose later eras build in one style, whatever culture the chronology gives (it
 /// leaves most of these spans closed, or open under an ancient name): from the age given
 /// (years before present) onward, a site in the region takes the style, or only a market
 /// town or town where the rule says so. The smallest containing region with a rule for the
 /// age and tier wins, and the first such rule in the table, latest first:
 ///
+/// - **Metro** towns from 1970: towers at the centre, blocks of flats round them, suburbs at
+///   the edge, wherever towns were modern by then.
 /// - **Modern** towns of dense blocks: Europe from 1850, North America and Australia from
 ///   1880, Latin America, the Near East, China, Japan and Korea, India, East, Central,
 ///   Southern and Great Lakes Africa, and Russia east of the Urals from 1950.
@@ -199,6 +206,39 @@ pub const CULTURE_STYLES: &[(&str, Style)] = &[
 /// - **Medinas** from the Islamic conquests: Arabia 632, the Levant 636, Mesopotamia 637,
 ///   Egypt 641, Persia 651, Kairouan 670, Transoxiana 712, Anatolia after Manzikert 1071.
 pub const REGION_ERA_STYLES: &[(&str, f64, bool, Style)] = &[
+    ("frangistan", METRO_FROM, true, Style::Metro),
+    ("north-america", METRO_FROM, true, Style::Metro),
+    ("mississippi", METRO_FROM, true, Style::Metro),
+    ("ohio-valley", METRO_FROM, true, Style::Metro),
+    ("southwest-us", METRO_FROM, true, Style::Metro),
+    ("pacific-northwest", METRO_FROM, true, Style::Metro),
+    ("australia", METRO_FROM, true, Style::Metro),
+    ("mesoamerica", METRO_FROM, true, Style::Metro),
+    ("central-mexico", METRO_FROM, true, Style::Metro),
+    ("andes", METRO_FROM, true, Style::Metro),
+    ("arabia", METRO_FROM, true, Style::Metro),
+    ("levant", METRO_FROM, true, Style::Metro),
+    ("mesopotamia", METRO_FROM, true, Style::Metro),
+    ("upper-mesopotamia", METRO_FROM, true, Style::Metro),
+    ("egypt", METRO_FROM, true, Style::Metro),
+    ("persia", METRO_FROM, true, Style::Metro),
+    ("maghreb", METRO_FROM, true, Style::Metro),
+    ("central-asia", METRO_FROM, true, Style::Metro),
+    ("anatolia", METRO_FROM, true, Style::Metro),
+    ("china", METRO_FROM, true, Style::Metro),
+    ("japan-and-korea", METRO_FROM, true, Style::Metro),
+    ("korea", METRO_FROM, true, Style::Metro),
+    ("east-africa", METRO_FROM, true, Style::Metro),
+    ("swahili-coast", METRO_FROM, true, Style::Metro),
+    ("southern-africa", METRO_FROM, true, Style::Metro),
+    ("great-lakes", METRO_FROM, true, Style::Metro),
+    ("ethiopian-highlands", METRO_FROM, true, Style::Metro),
+    ("central-africa", METRO_FROM, true, Style::Metro),
+    ("southern-cone", METRO_FROM, true, Style::Metro),
+    ("isthmus", METRO_FROM, true, Style::Metro),
+    ("sierra-nevada", METRO_FROM, true, Style::Metro),
+    ("northern-eurasia", METRO_FROM, true, Style::Metro),
+    ("india", METRO_FROM, true, Style::Metro),
     ("frangistan", 176.0, true, Style::Modern),
     ("north-america", 146.0, true, Style::Modern),
     ("mississippi", 146.0, true, Style::Modern),

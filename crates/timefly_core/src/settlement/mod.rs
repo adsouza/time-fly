@@ -236,6 +236,9 @@ pub enum Style {
     Colonial,
     /// The modern town: dense blocks of three to six storeys wall to wall along the streets.
     Modern,
+    /// The present-day town: towers of glass and concrete at the centre, blocks of flats round
+    /// them and suburbs of detached houses with gardens at the edge.
+    Metro,
     /// Round houses in rings round an open plaza, as [`Style::Ring`], with stone spheres set in
     /// a line across the plaza (the Diquís chiefdoms of southern Costa Rica, Finca 6).
     Spheres,

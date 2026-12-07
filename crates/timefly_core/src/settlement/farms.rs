@@ -136,12 +136,15 @@ pub fn fit_farm(inputs: &SiteInputs, site: &Site, layout: &mut Layout) {
     // The modern architecture rule applies only to towns. Nearby villages
     // share that regional transition to mechanised farming.
     let modern = year >= 1900.
-        && (site.style == Style::Modern
-            || style_at(
-                crate::geo::render_to_geo(site.centre),
-                inputs.age(),
-                Tier::Town,
-            ) == Style::Modern);
+        && (matches!(site.style, Style::Modern | Style::Metro)
+            || matches!(
+                style_at(
+                    crate::geo::render_to_geo(site.centre),
+                    inputs.age(),
+                    Tier::Town,
+                ),
+                Style::Modern | Style::Metro
+            ));
     let (length, width, strip, lane) = match site.style {
         _ if modern => (380., 270., 135., 5.),
         Style::Medieval => (310., 195., 13., 3.),

@@ -96,17 +96,45 @@ const TIMBER: vec3<f32> = vec3<f32>(0.30, 0.20, 0.12);
 const WINDOW_FRAME: f32 = 0.05;
 const LATTICE_PITCH: f32 = 0.12;
 const LATTICE_BAR: f32 = 0.45;
+// Present-day glass: a tower's floors and its taller ground floor (m), the spandrel below each
+// floor's glass band and the slab above it, the mullions' spacing and width; a block of flats'
+// floors, its windows' size, sill, spacing and frame (m); the glass's colour (linear), how much
+// it varies pane to pane, and its roughness.
+const CURTAIN_FLOOR_M: f32 = 3.6;
+const CURTAIN_LOBBY_M: f32 = 4.5;
+const CURTAIN_SPANDREL: f32 = 0.85;
+const CURTAIN_SLAB: f32 = 0.2;
+const MULLION_PITCH: f32 = 1.5;
+const MULLION: f32 = 0.08;
+const FLATS_FLOOR_M: f32 = 3.0;
+const FLATS_WINDOW: vec2<f32> = vec2<f32>(1.3, 1.5);
+const FLATS_SILL: f32 = 0.9;
+const FLATS_PITCH: f32 = 3.0;
+const FLATS_FRAME: f32 = 0.06;
+const GLASS: vec3<f32> = vec3<f32>(0.05, 0.075, 0.1);
+const GLASS_VARY: f32 = 0.35;
+const GLASS_ROUGHNESS: f32 = 0.12;
+// The value of `opening`'s x on glass.
+const GLASS_CODE: f32 = 2.0;
+
 // Weathering on walls: the tone wanders by up to this share over a few metres, and the foot of
 // a wall, up to this height (m), is darkened and dulled by splashed mud and damp.
 const WEATHER_TONE: f32 = 0.12;
 const WEATHER_FOOT_M: f32 = 0.8;
 
 // Whether `p` (metres on a wall face: across from its centre, up from the ground) is in an
-// opening (x = 1) or on timber, a lintel or a lattice bar (y = 1), for a face of openings `code`
-// (`Openings`), half width `half` and wall height `height`, on the building of `seed`.
+// opening (x = 1), on glass (x = GLASS_CODE) or on timber, a lintel or a lattice bar (y = 1), for
+// a face of openings `code` (`Openings`), half width `half` and wall height `height`, on the
+// building of `seed`.
 fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f32> {
     if code == 0u {
         return vec2<f32>(0.0);
+    }
+    if code == 5u {
+        return curtain(p, half, height);
+    }
+    if code == 6u {
+        return flats(p, half, height);
     }
     // The doorway: off centre by the seed, within the face.
     let has_door = code == 1u || code == 4u;
@@ -165,6 +193,59 @@ fn opening(code: u32, p: vec2<f32>, half: f32, height: f32, seed: u32) -> vec2<f
 }
 
 // A 32-bit integer hash (PCG's output permutation), for the seed's jitter.
+// A tower's curtain wall at `p` (as `opening`): glass (x = GLASS_CODE) in a band on every
+// floor between the spandrels, cut by mullions, the ground floor glazed nearly to the ground.
+fn curtain(p: vec2<f32>, half: f32, height: f32) -> vec2<f32> {
+    let across = p.x + half;
+    let m = across - MULLION_PITCH * round(across / MULLION_PITCH);
+    if abs(m) < 0.5 * MULLION || abs(p.x) > half - MULLION || p.y > height - 0.3 {
+        return vec2<f32>(0.0);
+    }
+    if p.y < CURTAIN_LOBBY_M {
+        let glazed = p.y > 0.15 && p.y < CURTAIN_LOBBY_M - 0.5;
+        return select(vec2<f32>(0.0), vec2<f32>(GLASS_CODE, 0.0), glazed);
+    }
+    let up = fract((p.y - CURTAIN_LOBBY_M) / CURTAIN_FLOOR_M) * CURTAIN_FLOOR_M;
+    let glazed = up > CURTAIN_SPANDREL && up < CURTAIN_FLOOR_M - CURTAIN_SLAB;
+    return select(vec2<f32>(0.0), vec2<f32>(GLASS_CODE, 0.0), glazed);
+}
+
+// A block of flats' wall at `p` (as `opening`): a glazed window, in a thin frame, to each room
+// on every floor, centred on the face; none in the parapet.
+fn flats(p: vec2<f32>, half: f32, height: f32) -> vec2<f32> {
+    let cells = floor(2.0 * half / FLATS_PITCH);
+    let x0 = -0.5 * cells * FLATS_PITCH;
+    let k = floor((p.x - x0) / FLATS_PITCH);
+    let floor_y = floor(p.y / FLATS_FLOOR_M) * FLATS_FLOOR_M;
+    let q = vec2<f32>(p.x - (x0 + (k + 0.5) * FLATS_PITCH), p.y - floor_y - FLATS_SILL);
+    let inside = cells >= 1.0
+        && k >= 0.0
+        && k < cells
+        && abs(q.x) < 0.5 * FLATS_WINDOW.x
+        && q.y > 0.0
+        && q.y < FLATS_WINDOW.y
+        && floor_y + FLATS_SILL + FLATS_WINDOW.y < height - 0.4;
+    if !inside {
+        return vec2<f32>(0.0);
+    }
+    let frame = abs(q.x) > 0.5 * FLATS_WINDOW.x - FLATS_FRAME
+        || q.y < FLATS_FRAME
+        || q.y > FLATS_WINDOW.y - FLATS_FRAME
+        || abs(q.x) < 0.5 * FLATS_FRAME;
+    return select(vec2<f32>(GLASS_CODE, 0.0), vec2<f32>(0.0), frame);
+}
+
+// A pane's glass at `p` on the building of `seed`: dark, a little bluer or more bronze by the
+// building, each pane (a mullion bay and a floor) a little lighter or darker (blinds, lights).
+fn glass(p: vec2<f32>, seed: u32) -> vec3<f32> {
+    let bay = u32(floor(p.x / MULLION_PITCH + 1000.0));
+    let storey = u32(floor(p.y / FLATS_FLOOR_M));
+    let pane = unit(seed ^ (bay * 0x85ebca6bu) ^ (storey * 0xc2b2ae35u));
+    let hue = unit(seed ^ 0x165667b1u);
+    let tint = mix(vec3<f32>(0.85, 1.0, 1.15), vec3<f32>(1.2, 1.0, 0.8), hue);
+    return GLASS * tint * (1.0 + (pane * 2.0 - 1.0) * GLASS_VARY);
+}
+
 fn pcg(v: u32) -> u32 {
     let state = v * 747796405u + 2891336453u;
     let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
@@ -355,7 +436,12 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         wall,
     );
     let painted = max(o.x, o.y) > 0.5;
-    let opening_colour = select(RECESS, TIMBER * jitter, o.y > 0.5);
+    let glazed = o.x > 1.5;
+    let opening_colour = select(
+        select(RECESS, TIMBER * jitter, o.y > 0.5),
+        glass(in.face_m, seed),
+        glazed,
+    );
     let weather = select(vec3<f32>(1.0), weathering(in.face_m, seed), wall);
     var albedo = select(
         select(texel * surface.yzw * jitter * weather, opening_colour, painted),
@@ -370,7 +456,7 @@ fn fragment(in: SettlementVertexOutput, @builtin(front_facing) is_front: bool) -
         albedo = ivy(in.face_m, in.openings.y, in.openings.z, seed ^ (side * 7919u), pixel, albedo);
     }
     let normal = select(bent, face, block || painted);
-    let roughness = select(nr.w, 0.95, block || painted);
+    let roughness = select(select(nr.w, 0.95, block || painted), GLASS_ROUGHNESS, glazed);
 
     var mesh: VertexOutput;
     mesh.position = in.position;

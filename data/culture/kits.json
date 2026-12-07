@@ -799,6 +799,66 @@
         "Reichel-Dolmatoff, G. (1951). Datos histórico-culturales sobre las tribus de la antigua Gobernación de Santa Marta. Instituto Etnológico del Magdalena.",
         "Giraldo, S. (2010). Lords of the Snowy Ranges: Politics, Place, and Landscape Transformation in Two Tairona Towns in the Sierra Nevada de Santa Marta, Colombia. PhD dissertation, University of Chicago."
       ]
+    },
+    {
+      "id": "metro",
+      "name": "Present-day towns",
+      "cultures": [],
+      "era_bce": [
+        -1970,
+        -2025
+      ],
+      "region": "Worldwide: towns the style rules make present-day, from 1970 CE (Style::Metro)",
+      "climate": "every climate",
+      "materials": {
+        "baked_brick": {
+          "wall": "baked_brick",
+          "roof": "stone",
+          "wall_tint": [1.04, 1.0, 0.96],
+          "roof_tint": [0.62, 0.62, 0.66],
+          "note": "Suburban houses of brick or rendered block under asphalt shingle or slate, drawn as dark grey coursed stone."
+        },
+        "mud_brick": {
+          "wall": "whitewash",
+          "roof": "roof_tile",
+          "wall_tint": [0.96, 0.95, 0.92],
+          "roof_tint": [0.8, 0.78, 0.78],
+          "note": "Rendered houses under tile."
+        },
+        "reed": {
+          "wall": "timber",
+          "roof": "stone",
+          "wall_tint": [0.94, 0.92, 0.9],
+          "roof_tint": [0.86, 0.88, 0.92],
+          "note": "Sheds and garages of boards under sheet roofing, drawn as grey coursed stone."
+        },
+        "monument": {
+          "wall": "whitewash",
+          "roof": "stone",
+          "wall_tint": [0.78, 0.78, 0.8],
+          "roof_tint": [0.7, 0.7, 0.72],
+          "note": "Towers and blocks of flats: grey concrete and glass, flat roofs of gravel and membrane."
+        }
+      },
+      "forms": {
+        "courtyard_house": "A block of flats round a yard, a glazed window to every room on each floor.",
+        "house": "A detached suburban house under a gable roof, in its garden, the door to the street.",
+        "shelter": "A shed, garage or workshop.",
+        "stepped": "An office or apartment tower at the centre: glass curtain walls on every floor, a plant floor set back on its flat roof."
+      },
+      "meshes": {
+        "house": "gabled_house",
+        "courtyard_house": "flats",
+        "stepped": "tower"
+      },
+      "streets": "A street grid on wide lots: towers at the centre, blocks of flats round them, detached houses in gardens at the edge; the continuous city fabric, motorways and car parks left to Milestone 6.",
+      "not_yet_drawn": "Balconies, shops' signs, street trees, street furniture, cars, motorways, car parks, malls and the towers' own shapes (setbacks, spires, curved glass); every tower is a glazed box.",
+      "references": [
+        "Jackson, K. T. (1985). Crabgrass Frontier: The Suburbanization of the United States. Oxford University Press.",
+        "Gottmann, J. (1961). Megalopolis: The Urbanized Northeastern Seaboard of the United States. Twentieth Century Fund.",
+        "Willis, C. (1995). Form Follows Finance: Skyscrapers and Skylines in New York and Chicago. Princeton Architectural Press.",
+        "Urban, F. (2012). Tower and Slab: Histories of Global Mass Housing. Routledge."
+      ]
     }
   ]
 }
