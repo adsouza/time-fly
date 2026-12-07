@@ -686,7 +686,7 @@ fn sync_terrain_scene(
     let options = options.map_or_else(TerrainOptions::default, |o| *o);
     // A staged replace's next step comes first, whatever this frame brings.
     if let Some(scene) = scene.as_mut().filter(|s| s.fields_pending()) {
-        advance_replace(scene, &mut images, &mut materials, options);
+        advance_replace(scene, &mut images, &mut buffers, &mut materials, options);
     }
     let action = match scene_action(
         region.as_ref().map(|r| &r.grid),
@@ -878,6 +878,7 @@ fn begin_replace(
 fn advance_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
+    buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
     options: TerrainOptions,
 ) {
@@ -891,7 +892,7 @@ fn advance_replace(
             debug!("terrain water replaced; the heights follow in two frames");
         }
         Staged::Drain => scene.staged = Staged::Heights,
-        Staged::Heights => finish_replace(scene, images, materials, options),
+        Staged::Heights => finish_replace(scene, images, buffers, materials, options),
     }
 }
 
@@ -908,6 +909,7 @@ fn release(images: &mut Assets<Image>, handle: &mut Handle<Image>) {
 fn finish_replace(
     scene: &mut TerrainScene,
     images: &mut Assets<Image>,
+    buffers: &mut Assets<ShaderBuffer>,
     materials: &mut Assets<TerrainMaterial>,
     options: TerrainOptions,
 ) {
@@ -939,6 +941,10 @@ fn finish_replace(
         m.extension.apron_surface = apron_surface.clone();
         m.extension.inner_ecology = inner_ecology.clone();
         m.extension.apron_ecology = apron_ecology.clone();
+        m.extension.volcanic_features = buffers.add(ShaderBuffer::new(
+            material::volcanic_rows(grid.craters()),
+            RenderAssetUsages::RENDER_WORLD,
+        ));
         m.extension.landuse = landuse.clone();
         m.extension.inner_water = scene.inner_water.clone();
         m.extension.look = look_for(&grid, options);
