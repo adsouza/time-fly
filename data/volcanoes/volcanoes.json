@@ -1,5 +1,6 @@
 [
   {
+    "id": "fuji",
     "name": "Fuji",
     "gvp": 283030,
     "lat": 35.361,
@@ -16,10 +17,11 @@
       "https://www.fujisan-kouhai.metro.tokyo.lg.jp/en/fuji-eruption_en/"
     ],
     "events": [
-      {"years_ago": 319, "text": "the Hōei eruption spread ash to Edo in 1707"}
+      {"id": "fuji-319bp", "changes_land": false, "years_ago": 319, "text": "the Hōei eruption spread ash to Edo in 1707"}
     ]
   },
   {
+    "id": "mount-st-helens",
     "name": "Mount St. Helens",
     "gvp": 321050,
     "lat": 46.2,
@@ -36,10 +38,11 @@
       "https://pubs.usgs.gov/of/2002/of02-468/"
     ],
     "events": [
-      {"years_ago": 46, "text": "the north flank collapsed in 1980"}
+      {"id": "mount-st-helens-46bp", "changes_land": true, "years_ago": 46, "text": "the north flank collapsed in 1980"}
     ]
   },
   {
+    "id": "paricutin",
     "name": "Parícutin",
     "gvp": 341060,
     "lat": 19.49306,
@@ -56,10 +59,11 @@
       "https://pubs.usgs.gov/bul/965/report.pdf"
     ],
     "events": [
-      {"years_ago": 83, "text": "a new volcano rose in a cornfield in 1943"}
+      {"id": "paricutin-83bp", "changes_land": true, "years_ago": 83, "text": "a new volcano rose in a cornfield in 1943"}
     ]
   },
   {
+    "id": "crater-lake",
     "name": "Crater Lake (Mount Mazama)",
     "gvp": 322160,
     "lat": 42.942,
@@ -76,10 +80,11 @@
       "https://www.nps.gov/crla/learn/nature/crater-lake.htm"
     ],
     "events": [
-      {"years_ago": 7725, "text": "Mount Mazama collapsed around 5700 BCE"}
+      {"id": "crater-lake-7725bp", "changes_land": true, "years_ago": 7725, "text": "Mount Mazama collapsed around 5700 BCE"}
     ]
   },
   {
+    "id": "sakurajima",
     "name": "Sakurajima",
     "gvp": 282080,
     "lat": 31.5772,
@@ -94,10 +99,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=282080"
     ],
     "events": [
-      {"years_ago": 112, "text": "lava joined the island to the Ōsumi Peninsula in 1914"}
+      {"id": "sakurajima-112bp", "changes_land": true, "years_ago": 112, "text": "lava joined the island to the Ōsumi Peninsula in 1914"}
     ]
   },
   {
+    "id": "mayon",
     "name": "Mayon",
     "gvp": 273030,
     "lat": 13.257,
@@ -111,10 +117,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=273030"
     ],
     "events": [
-      {"years_ago": 212, "text": "the 1814 eruption buried Cagsawa"}
+      {"id": "mayon-212bp", "changes_land": false, "years_ago": 212, "text": "the 1814 eruption buried Cagsawa"}
     ]
   },
   {
+    "id": "pinatubo",
     "name": "Pinatubo",
     "gvp": 273083,
     "lat": 15.13,
@@ -132,10 +139,11 @@
       "https://pubs.usgs.gov/pinatubo/campita/"
     ],
     "events": [
-      {"years_ago": 35, "text": "the 1991 eruption formed a new summit caldera"}
+      {"id": "pinatubo-35bp", "changes_land": true, "years_ago": 35, "text": "the 1991 eruption formed a new summit caldera"}
     ]
   },
   {
+    "id": "taal",
     "name": "Taal",
     "gvp": 273070,
     "lat": 14.0106,
@@ -149,10 +157,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=273070"
     ],
     "events": [
-      {"years_ago": 6, "text": "the 2020 eruption rose from Volcano Island"}
+      {"id": "taal-6bp", "changes_land": false, "years_ago": 6, "text": "the 2020 eruption rose from Volcano Island"}
     ]
   },
   {
+    "id": "krakatau",
     "name": "Krakatau (Anak Krakatau)",
     "gvp": 262000,
     "lat": -6.1009,
@@ -167,9 +176,9 @@
     ],
     "coast": "island",
     "events": [
-      {"years_ago": 143, "text": "the 1883 eruption destroyed much of the island"},
-      {"years_ago": 99, "text": "Anak Krakatau began to rise in 1927"},
-      {"years_ago": 8, "text": "a flank collapse triggered a tsunami in 2018"}
+      {"id": "krakatau-143bp", "changes_land": true, "years_ago": 143, "text": "the 1883 eruption destroyed much of the island"},
+      {"id": "krakatau-99bp", "changes_land": false, "years_ago": 99, "text": "Anak Krakatau began to rise in 1927"},
+      {"id": "krakatau-8bp", "changes_land": true, "years_ago": 8, "text": "a flank collapse triggered a tsunami in 2018"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=262000",
@@ -177,6 +186,7 @@
     ]
   },
   {
+    "id": "tambora",
     "name": "Tambora",
     "gvp": 264040,
     "lat": -8.25,
@@ -192,10 +202,11 @@
       "https://eol.jsc.nasa.gov/Collections/EarthFromSpace/printinfo.pl?PHOTO=STS049-97-54"
     ],
     "events": [
-      {"years_ago": 211, "text": "the 1815 eruption preceded the Year Without a Summer"}
+      {"id": "tambora-211bp", "changes_land": true, "years_ago": 211, "text": "the 1815 eruption preceded the Year Without a Summer"}
     ]
   },
   {
+    "id": "merapi",
     "name": "Merapi",
     "gvp": 263250,
     "lat": -7.54,
@@ -209,10 +220,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=263250"
     ],
     "events": [
-      {"years_ago": 16, "text": "the summit dome collapsed during the 2010 eruption"}
+      {"id": "merapi-16bp", "changes_land": false, "years_ago": 16, "text": "the summit dome collapsed during the 2010 eruption"}
     ]
   },
   {
+    "id": "bromo-and-tengger",
     "name": "Bromo and Tengger",
     "gvp": 263310,
     "lat": -7.942,
@@ -226,10 +238,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=263310"
     ],
     "events": [
-      {"years_ago": 16, "text": "Bromo erupted inside the Tengger caldera in 2010"}
+      {"id": "bromo-and-tengger-16bp", "changes_land": false, "years_ago": 16, "text": "Bromo erupted inside the Tengger caldera in 2010"}
     ]
   },
   {
+    "id": "toba",
     "name": "Toba",
     "gvp": 261090,
     "lat": 2.6083,
@@ -244,10 +257,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=261090"
     ],
     "events": [
-      {"years_ago": 74000, "text": "a vast eruption reshaped the basin about 74,000 years ago"}
+      {"id": "toba-74000bp", "changes_land": true, "years_ago": 74000, "text": "a vast eruption reshaped the basin about 74,000 years ago"}
     ]
   },
   {
+    "id": "mauna-loa",
     "name": "Mauna Loa",
     "gvp": 332020,
     "lat": 19.475,
@@ -261,10 +275,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=332020"
     ],
     "events": [
-      {"years_ago": 4, "text": "lava descended the northeast rift in 2022"}
+      {"id": "mauna-loa-4bp", "changes_land": false, "years_ago": 4, "text": "lava descended the northeast rift in 2022"}
     ]
   },
   {
+    "id": "mauna-kea",
     "name": "Mauna Kea",
     "gvp": 332030,
     "lat": 19.82,
@@ -278,10 +293,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=332030"
     ],
     "events": [
-      {"years_ago": 4485, "text": "the most recent eruptions were about 4,500 years ago"}
+      {"id": "mauna-kea-4485bp", "changes_land": false, "years_ago": 4485, "text": "the most recent eruptions were about 4,500 years ago"}
     ]
   },
   {
+    "id": "kilauea",
     "name": "Kīlauea",
     "gvp": 332010,
     "lat": 19.421,
@@ -298,10 +314,11 @@
       "https://www.usgs.gov/observatories/hvo/frequently-asked-questions-about-kilaueas-summit-eruptions"
     ],
     "events": [
-      {"years_ago": 8, "text": "the summit collapsed during the 2018 eruption"}
+      {"id": "kilauea-8bp", "changes_land": true, "years_ago": 8, "text": "the summit collapsed during the 2018 eruption"}
     ]
   },
   {
+    "id": "taupo",
     "name": "Taupō",
     "gvp": 241070,
     "lat": -38.7811,
@@ -318,10 +335,11 @@
       "https://www.geonet.org.nz/volcano/taupo"
     ],
     "events": [
-      {"years_ago": 1793, "text": "the Hatepe eruption spread ash across North Island around 233 CE"}
+      {"id": "taupo-1793bp", "changes_land": false, "years_ago": 1793, "text": "the Hatepe eruption spread ash across North Island around 233 CE"}
     ]
   },
   {
+    "id": "ruapehu",
     "name": "Ruapehu",
     "gvp": 241100,
     "lat": -39.28,
@@ -335,10 +353,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=241100"
     ],
     "events": [
-      {"years_ago": 19, "text": "an eruption broke through the crater lake in 2007"}
+      {"id": "ruapehu-19bp", "changes_land": false, "years_ago": 19, "text": "an eruption broke through the crater lake in 2007"}
     ]
   },
   {
+    "id": "taranaki",
     "name": "Taranaki",
     "gvp": 241030,
     "lat": -39.3,
@@ -352,10 +371,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=241030"
     ],
     "events": [
-      {"years_ago": 226, "text": "the last known eruption was around 1800"}
+      {"id": "taranaki-226bp", "changes_land": false, "years_ago": 226, "text": "the last known eruption was around 1800"}
     ]
   },
   {
+    "id": "tarawera",
     "name": "Tarawera",
     "gvp": 241050,
     "lat": -38.2269,
@@ -371,10 +391,11 @@
       "https://en.wikipedia.org/wiki/Mount_Tarawera"
     ],
     "events": [
-      {"years_ago": 140, "text": "the 1886 eruption destroyed the Pink and White Terraces"}
+      {"id": "tarawera-140bp", "changes_land": true, "years_ago": 140, "text": "the 1886 eruption destroyed the Pink and White Terraces"}
     ]
   },
   {
+    "id": "hunga-tongahunga-haapai",
     "name": "Hunga Tonga–Hunga Haʻapai",
     "gvp": 243040,
     "lat": -20.5532,
@@ -388,14 +409,15 @@
     ],
     "coast": "pair",
     "events": [
-      {"years_ago": 11, "text": "an eruption joined two islands in 2015"},
-      {"years_ago": 4, "text": "the 2022 eruption removed most of the joined island"}
+      {"id": "hunga-tongahunga-haapai-11bp", "changes_land": false, "years_ago": 11, "text": "an eruption joined two islands in 2015"},
+      {"id": "hunga-tongahunga-haapai-4bp", "changes_land": true, "years_ago": 4, "text": "the 2022 eruption removed most of the joined island"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=243040"
     ]
   },
   {
+    "id": "mount-rainier",
     "name": "Mount Rainier",
     "gvp": 321030,
     "lat": 46.853,
@@ -410,6 +432,7 @@
     ]
   },
   {
+    "id": "mount-shasta",
     "name": "Mount Shasta",
     "gvp": 323010,
     "lat": 41.409,
@@ -424,6 +447,7 @@
     ]
   },
   {
+    "id": "mount-hood",
     "name": "Mount Hood",
     "gvp": 322010,
     "lat": 45.374,
@@ -438,6 +462,7 @@
     ]
   },
   {
+    "id": "yellowstone",
     "name": "Yellowstone",
     "gvp": 325010,
     "lat": 44.43,
@@ -452,10 +477,11 @@
       "https://www.usgs.gov/volcanoes/yellowstone/questions-about-yellowstone-volcanic-history"
     ],
     "events": [
-      {"years_ago": 631000, "text": "the Lava Creek eruption formed the caldera about 631,000 years ago"}
+      {"id": "yellowstone-631000bp", "changes_land": true, "years_ago": 631000, "text": "the Lava Creek eruption formed the caldera about 631,000 years ago"}
     ]
   },
   {
+    "id": "popocatepetl",
     "name": "Popocatépetl",
     "gvp": 341090,
     "lat": 19.023,
@@ -469,10 +495,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=341090"
     ],
     "events": [
-      {"years_ago": 32, "text": "renewed eruptions began in 1994"}
+      {"id": "popocatepetl-32bp", "changes_land": false, "years_ago": 32, "text": "renewed eruptions began in 1994"}
     ]
   },
   {
+    "id": "pico-de-orizaba",
     "name": "Pico de Orizaba",
     "gvp": 341100,
     "lat": 19.03,
@@ -486,10 +513,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=341100"
     ],
     "events": [
-      {"years_ago": 180, "text": "an eruption was recorded in 1846"}
+      {"id": "pico-de-orizaba-180bp", "changes_land": false, "years_ago": 180, "text": "an eruption was recorded in 1846"}
     ]
   },
   {
+    "id": "cotopaxi",
     "name": "Cotopaxi",
     "gvp": 352050,
     "lat": -0.677,
@@ -503,10 +531,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=352050"
     ],
     "events": [
-      {"years_ago": 149, "text": "the 1877 eruption sent mudflows more than 100 km"}
+      {"id": "cotopaxi-149bp", "changes_land": false, "years_ago": 149, "text": "the 1877 eruption sent mudflows more than 100 km"}
     ]
   },
   {
+    "id": "chimborazo",
     "name": "Chimborazo",
     "gvp": 352071,
     "lat": -1.469,
@@ -521,6 +550,7 @@
     ]
   },
   {
+    "id": "ojos-del-salado",
     "name": "Ojos del Salado",
     "gvp": 355130,
     "lat": -27.109,
@@ -535,6 +565,7 @@
     ]
   },
   {
+    "id": "villarrica",
     "name": "Villarrica",
     "gvp": 357120,
     "lat": -39.42,
@@ -548,10 +579,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=357120"
     ],
     "events": [
-      {"years_ago": 11, "text": "lava fountains rose above the crater in 2015"}
+      {"id": "villarrica-11bp", "changes_land": false, "years_ago": 11, "text": "lava fountains rose above the crater in 2015"}
     ]
   },
   {
+    "id": "mount-pelee",
     "name": "Mount Pelée",
     "gvp": 360120,
     "lat": 14.809,
@@ -565,10 +597,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=360120"
     ],
     "events": [
-      {"years_ago": 124, "text": "the 1902 eruption destroyed Saint-Pierre"}
+      {"id": "mount-pelee-124bp", "changes_land": false, "years_ago": 124, "text": "the 1902 eruption destroyed Saint-Pierre"}
     ]
   },
   {
+    "id": "soufriere-hills",
     "name": "Soufrière Hills",
     "gvp": 360050,
     "lat": 16.72,
@@ -583,10 +616,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=360050"
     ],
     "events": [
-      {"years_ago": 31, "text": "the eruption that began in 1995 forced Plymouth’s evacuation"}
+      {"id": "soufriere-hills-31bp", "changes_land": true, "years_ago": 31, "text": "the eruption that began in 1995 forced Plymouth’s evacuation"}
     ]
   },
   {
+    "id": "vesuvius",
     "name": "Vesuvius",
     "gvp": 211020,
     "lat": 40.821,
@@ -600,10 +634,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=211020"
     ],
     "events": [
-      {"years_ago": 1947, "text": "the eruption of 79 CE buried Pompeii and Herculaneum"}
+      {"id": "vesuvius-1947bp", "changes_land": false, "years_ago": 1947, "text": "the eruption of 79 CE buried Pompeii and Herculaneum"}
     ]
   },
   {
+    "id": "etna",
     "name": "Etna",
     "gvp": 211060,
     "lat": 37.748,
@@ -619,10 +654,11 @@
       "https://volcano.si.edu/showreport.cfm?doi=10.5479%2Fsi.GVP.BGVN202203-211060"
     ],
     "events": [
-      {"years_ago": 357, "text": "the 1669 lava flows reached Catania"}
+      {"id": "etna-357bp", "changes_land": false, "years_ago": 357, "text": "the 1669 lava flows reached Catania"}
     ]
   },
   {
+    "id": "stromboli",
     "name": "Stromboli",
     "gvp": 211040,
     "lat": 38.789,
@@ -636,10 +672,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=211040"
     ],
     "events": [
-      {"years_ago": 7, "text": "major explosions struck the summit in 2019"}
+      {"id": "stromboli-7bp", "changes_land": false, "years_ago": 7, "text": "major explosions struck the summit in 2019"}
     ]
   },
   {
+    "id": "santorini",
     "name": "Santorini (Thera)",
     "gvp": 212040,
     "lat": 36.404,
@@ -654,14 +691,15 @@
     ],
     "coast": "island",
     "events": [
-      {"years_ago": 3625, "text": "the Minoan eruption reshaped the caldera around 1600 BCE"},
-      {"years_ago": 2222, "text": "the Kameni islands began growing around 197 BCE"}
+      {"id": "santorini-3625bp", "changes_land": true, "years_ago": 3625, "text": "the Minoan eruption reshaped the caldera around 1600 BCE"},
+      {"id": "santorini-2222bp", "changes_land": true, "years_ago": 2222, "text": "the Kameni islands began growing around 197 BCE"}
     ],
     "sources": [
       "https://volcano.si.edu/volcano.cfm?vn=212040"
     ]
   },
   {
+    "id": "hekla",
     "name": "Hekla",
     "gvp": 372070,
     "lat": 63.983,
@@ -675,10 +713,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=372070"
     ],
     "events": [
-      {"years_ago": 922, "text": "the 1104 eruption blanketed southern Iceland in ash"}
+      {"id": "hekla-922bp", "changes_land": false, "years_ago": 922, "text": "the 1104 eruption blanketed southern Iceland in ash"}
     ]
   },
   {
+    "id": "eyjafjallajokull",
     "name": "Eyjafjallajökull",
     "gvp": 372020,
     "lat": 63.633,
@@ -692,10 +731,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=372020"
     ],
     "events": [
-      {"years_ago": 16, "text": "the 2010 ash cloud disrupted air travel across Europe"}
+      {"id": "eyjafjallajokull-16bp", "changes_land": false, "years_ago": 16, "text": "the 2010 ash cloud disrupted air travel across Europe"}
     ]
   },
   {
+    "id": "surtsey",
     "name": "Surtsey",
     "gvp": 372010,
     "lat": 63.303,
@@ -713,10 +753,11 @@
       "https://jardvis.hi.is/sites/jardvis.hi.is/files/2024-06/NVI_Report_9403_low_text.pdf"
     ],
     "events": [
-      {"years_ago": 63, "text": "the island emerged from the sea in 1963"}
+      {"id": "surtsey-63bp", "changes_land": true, "years_ago": 63, "text": "the island emerged from the sea in 1963"}
     ]
   },
   {
+    "id": "teide-and-las-canadas",
     "name": "Teide and Las Cañadas",
     "gvp": 383030,
     "lat": 28.271,
@@ -730,10 +771,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=383030"
     ],
     "events": [
-      {"years_ago": 117, "text": "the Chinyero vent erupted on Tenerife in 1909"}
+      {"id": "teide-and-las-canadas-117bp", "changes_land": false, "years_ago": 117, "text": "the Chinyero vent erupted on Tenerife in 1909"}
     ]
   },
   {
+    "id": "kilimanjaro",
     "name": "Kilimanjaro",
     "gvp": 222150,
     "lat": -3.07,
@@ -748,6 +790,7 @@
     ]
   },
   {
+    "id": "ol-doinyo-lengai",
     "name": "Ol Doinyo Lengai",
     "gvp": 222120,
     "lat": -2.764,
@@ -761,10 +804,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=222120"
     ],
     "events": [
-      {"years_ago": 19, "text": "an explosive phase began in 2007"}
+      {"id": "ol-doinyo-lengai-19bp", "changes_land": false, "years_ago": 19, "text": "an explosive phase began in 2007"}
     ]
   },
   {
+    "id": "nyiragongo",
     "name": "Nyiragongo",
     "gvp": 223030,
     "lat": -1.52,
@@ -778,10 +822,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=223030"
     ],
     "events": [
-      {"years_ago": 24, "text": "lava reached Goma in 2002"}
+      {"id": "nyiragongo-24bp", "changes_land": false, "years_ago": 24, "text": "lava reached Goma in 2002"}
     ]
   },
   {
+    "id": "erta-ale",
     "name": "Erta Ale",
     "gvp": 221080,
     "lat": 13.601,
@@ -795,10 +840,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=221080"
     ],
     "events": [
-      {"years_ago": 59, "text": "a lava lake has been documented since at least 1967"}
+      {"id": "erta-ale-59bp", "changes_land": false, "years_ago": 59, "text": "a lava lake has been documented since at least 1967"}
     ]
   },
   {
+    "id": "mount-cameroon",
     "name": "Mount Cameroon",
     "gvp": 224010,
     "lat": 4.203,
@@ -812,10 +858,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=224010"
     ],
     "events": [
-      {"years_ago": 27, "text": "a lava flow approached the ocean in 1999"}
+      {"id": "mount-cameroon-27bp", "changes_land": false, "years_ago": 27, "text": "a lava flow approached the ocean in 1999"}
     ]
   },
   {
+    "id": "ararat",
     "name": "Ararat",
     "gvp": 213040,
     "lat": 39.7,
@@ -829,10 +876,11 @@
       "https://volcano.si.edu/volcano.cfm?vn=213040"
     ],
     "events": [
-      {"years_ago": 186, "text": "a landslide accompanied the 1840 earthquake"}
+      {"id": "ararat-186bp", "changes_land": false, "years_ago": 186, "text": "a landslide accompanied the 1840 earthquake"}
     ]
   },
   {
+    "id": "damavand",
     "name": "Damavand",
     "gvp": 232010,
     "lat": 35.951,
@@ -847,6 +895,7 @@
     ]
   },
   {
+    "id": "elbrus",
     "name": "Elbrus",
     "gvp": 214010,
     "lat": 43.351,
@@ -861,6 +910,7 @@
     ]
   },
   {
+    "id": "klyuchevskaya-sopka",
     "name": "Klyuchevskaya Sopka",
     "gvp": 300260,
     "lat": 56.056,
@@ -875,6 +925,7 @@
     ]
   },
   {
+    "id": "erebus",
     "name": "Erebus",
     "gvp": 390020,
     "lat": -77.53,
@@ -888,7 +939,7 @@
       "https://volcano.si.edu/volcano.cfm?vn=390020"
     ],
     "events": [
-      {"years_ago": 54, "text": "a persistent lava lake has been documented since 1972"}
+      {"id": "erebus-54bp", "changes_land": false, "years_ago": 54, "text": "a persistent lava lake has been documented since 1972"}
     ]
   }
 ]

@@ -42,8 +42,10 @@ struct State {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Site {
+    id: String,
     name: String,
-    gvp: u32,
+    #[cfg_attr(not(test), allow(dead_code))]
+    gvp: Option<u32>,
     lat: f64,
     lon: f64,
     radius_m: f64,
@@ -66,6 +68,8 @@ enum Coast {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Eruption {
+    id: String,
+    changes_land: bool,
     years_ago: u32,
     text: String,
 }
@@ -80,6 +84,10 @@ static VENTS: LazyLock<Vec<Vent>> = LazyLock::new(|| {
     let sites: Vec<Site> =
         serde_json::from_str(include_str!("../../../../data/volcanoes/volcanoes.json"))
             .expect("compiled volcano catalog");
+    build_vents(sites)
+});
+
+fn build_vents(sites: Vec<Site>) -> Vec<Vent> {
     sites
         .into_iter()
         .map(|site| {
@@ -97,7 +105,7 @@ static VENTS: LazyLock<Vec<Vent>> = LazyLock::new(|| {
             }
         })
         .collect()
-});
+}
 
 impl Vent {
     fn state(&self, age: YearsBp) -> Option<&State> {
@@ -140,20 +148,25 @@ pub(crate) fn eruptions(
     dir: RenderDir,
     age: YearsBp,
     older: YearsBp,
-) -> impl Iterator<Item = (u32, u32, String)> {
-    nearby(dir).flat_map(move |v| {
-        v.site
-            .events
-            .iter()
-            .filter(move |e| (age.0..older.0).contains(&f64::from(e.years_ago)))
-            .map(move |e| {
-                (
-                    v.site.gvp,
-                    e.years_ago,
-                    format!("{} · {}", v.site.name, e.text),
-                )
-            })
-    })
+) -> impl Iterator<Item = (&'static str, &'static str, String)> {
+    nearby(dir).flat_map(move |v| visible_events(&v.site, age, older))
+}
+
+fn visible_events(
+    site: &Site,
+    age: YearsBp,
+    older: YearsBp,
+) -> impl Iterator<Item = (&str, &str, String)> {
+    site.events
+        .iter()
+        .filter(move |e| e.changes_land && (age.0..older.0).contains(&f64::from(e.years_ago)))
+        .map(move |e| {
+            (
+                site.id.as_str(),
+                e.id.as_str(),
+                format!("{} · {}", site.name, e.text),
+            )
+        })
 }
 
 fn ramp(lo: f64, hi: f64, x: f64) -> f64 {
@@ -179,6 +192,16 @@ pub(crate) fn stamp(
     shift_at: impl Fn(RenderDir) -> f64,
     original: f64,
 ) -> Option<Stamp> {
+    stamp_vents(nearby(dir), dir, age, shift_at, original)
+}
+
+fn stamp_vents<'a>(
+    vents: impl Iterator<Item = &'a Vent>,
+    dir: RenderDir,
+    age: YearsBp,
+    shift_at: impl Fn(RenderDir) -> f64,
+    original: f64,
+) -> Option<Stamp> {
     if age.0 > 631_000. {
         return None;
     }
@@ -186,7 +209,7 @@ pub(crate) fn stamp(
     // subsequent footprint blends into the underlying model, so choosing
     // a different nearest vent can never introduce a height step.
     let mut result: Option<Stamp> = None;
-    for v in nearby(dir) {
+    for v in vents {
         let ground = result.as_ref().map_or(original, |s| s.height);
         if let Some(mut next) = profile(v, dir, age, &shift_at, ground) {
             if let Some(prior) = result
@@ -403,16 +426,89 @@ mod tests {
     use crate::worldgen::testkit::FnField;
 
     fn vent(id: u32) -> &'static Vent {
-        VENTS.iter().find(|v| v.site.gvp == id).unwrap()
+        VENTS.iter().find(|v| v.site.gvp == Some(id)).unwrap()
+    }
+
+    #[test]
+    fn volcano_the_51_sites_are_unchanged() {
+        let stops = crate::deep_time::StopCatalog::shipped();
+        let fixture = build_vents(
+            serde_json::from_str(include_str!("../../tests/fixtures/volcanoes-51.json")).unwrap(),
+        );
+        let mut hash = 0xcbf29ce484222325u64;
+        for v in &fixture {
+            let ages = v.site.states.iter().map(|s| s.through_years_ago).chain(
+                stops
+                    .stops()
+                    .iter()
+                    .map(|s| s.age.0)
+                    .filter(|&age| age < 26000.),
+            );
+            for age in ages {
+                let step = v.site.radius_m / 20.;
+                for x in -20..=20 {
+                    for z in -20..=20 {
+                        let dir = v
+                            .frame
+                            .local_to_dir(f64::from(x) * step, f64::from(z) * step);
+                        let sample = stamp_vents(
+                            fixture.iter().filter(|v| v.contains(dir)),
+                            dir,
+                            YearsBp(age),
+                            |_| 0.,
+                            1500.,
+                        );
+                        let surface = |s: Stamp| (s.height, s.sea, s.lake);
+                        let live = stamp(dir, YearsBp(age), |_| 0., 1500.);
+                        assert_eq!(
+                            live.map(surface),
+                            sample.as_ref().map(|s| (s.height, s.sea, s.lake)),
+                            "{} at {age} BP, probe ({x}, {z})",
+                            v.site.id
+                        );
+                        // Quantize at millimetres to tolerate platform libm differences.
+                        let mm = |m: f64| (m * 1000.).round() as i64;
+                        let values = sample.map_or([i64::MIN; 3], |s| {
+                            [
+                                mm(s.height),
+                                s.sea.map_or(-1, i64::from),
+                                s.lake.map_or(i64::MIN, mm),
+                            ]
+                        });
+                        for value in values {
+                            hash = (hash ^ value as u64).wrapping_mul(0x100000001b3);
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(hash, 12295483681661007741);
+    }
+
+    #[test]
+    fn volcano_catalog_v2_validates() {
+        let mut ids = std::collections::HashSet::new();
+        for vent in VENTS.iter() {
+            let site = &vent.site;
+            for id in std::iter::once(&site.id).chain(site.events.iter().map(|e| &e.id)) {
+                assert!(
+                    !id.is_empty() && ids.insert(id),
+                    "invalid or duplicate id {id}"
+                );
+                assert!(
+                    id.bytes()
+                        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+                );
+            }
+        }
     }
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
         assert_eq!(VENTS.len(), 51);
         assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 5);
-        for (i, v) in VENTS.iter().enumerate() {
+        for v in VENTS.iter() {
             let site = &v.site;
-            assert!(VENTS[..i].iter().all(|u| u.site.gvp != site.gvp));
             assert!(site.sources.iter().all(|url| url.starts_with("https://")));
             assert!(
                 site.states
@@ -640,18 +736,56 @@ mod tests {
     }
 
     #[test]
-    fn volcano_every_event_is_queued_at_exactly_one_stop() {
+    fn volcano_shared_gvp_numbers_keep_both_sites_captions() {
+        let mut sites: Vec<Site> =
+            serde_json::from_str(include_str!("../../../../data/volcanoes/volcanoes.json"))
+                .unwrap();
+        let surtsey = sites.iter_mut().find(|s| s.id == "surtsey").unwrap();
+        let mut eldfell: Site = serde_json::from_value(serde_json::json!({
+            "id":"eldfell","name":"Eldfell","gvp":372010,"lat":63.43,"lon":-20.25,
+            "radius_m":1000,"base_m":0,"states":[],"sources":[]
+        }))
+        .unwrap();
+        eldfell.events.push(Eruption {
+            id: "eldfell-1973".into(),
+            years_ago: 53,
+            changes_land: true,
+            text: "formed".into(),
+        });
+        assert_eq!(surtsey.gvp, eldfell.gvp);
+        let ids: Vec<_> = [&*surtsey, &eldfell]
+            .into_iter()
+            .flat_map(|s| visible_events(s, YearsBp(35.), YearsBp(97.)))
+            .map(|e| e.0)
+            .collect();
+        assert_eq!(ids, ["surtsey", "eldfell"]);
+        assert_eq!(
+            eruptions(vent(283030).frame.center, YearsBp(250.), YearsBp(500.)).count(),
+            0
+        );
+    }
+
+    #[test]
+    fn volcano_visible_events_are_queued_at_exactly_one_stop() {
         let catalog = crate::deep_time::StopCatalog::shipped();
         for v in VENTS.iter() {
             let seen: Vec<_> = catalog
                 .stops()
                 .iter()
                 .flat_map(|stop| eruptions(v.frame.center, stop.age, catalog.next(stop.age)))
-                .filter(|e| e.0 == v.site.gvp)
+                .filter(|e| e.0 == v.site.id)
                 .collect();
-            assert_eq!(seen.len(), v.site.events.len(), "{}", v.site.name);
+            assert_eq!(
+                seen.len(),
+                v.site.events.iter().filter(|e| e.changes_land).count(),
+                "{}",
+                v.site.name
+            );
             for e in &v.site.events {
-                assert_eq!(seen.iter().filter(|row| row.1 == e.years_ago).count(), 1);
+                assert_eq!(
+                    seen.iter().filter(|row| row.1 == e.id).count(),
+                    usize::from(e.changes_land)
+                );
             }
         }
     }
