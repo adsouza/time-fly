@@ -87,7 +87,7 @@ pub const FORMS: [FormId; 6] = [
 
 /// Every mesh a kit family can draw a role with, by its `kits.json` name, in mesh order: the
 /// roles' own ([`FORMS`]) first, then the families' (Task 17).
-const BASE_MESHES: [&str; 16] = [
+const BASE_MESHES: [&str; 17] = [
     "courtyard_house",
     "house",
     "shelter",
@@ -104,6 +104,7 @@ const BASE_MESHES: [&str; 16] = [
     "stilt_house",
     "tower",
     "flats",
+    "porch_house",
 ];
 
 pub const MESHES: [&str; BASE_MESHES.len() + Design::ALL.len()] = {
@@ -528,6 +529,7 @@ fn stilt_house() -> Mesh {
         THATCH_THICK,
         Openings::None,
         Openings::Windows,
+        0.0,
     );
     b.openings = Openings::None;
     let (lo, hi) = (0.5 - STILT_POST_INSET - STILT_POST, 0.5 - STILT_POST_INSET);
@@ -560,24 +562,38 @@ const ROOF_EMBED: f32 = 0.01;
 /// closed slab `thick` deep that overhangs the walls by [`ROOF_OVERHANG`] all round.
 fn gabled(e: f32, thick: f32, front: Openings, rest: Openings) -> Mesh {
     let mut b = Builder::default();
-    gabled_into(&mut b, 0.0, e, thick, front, rest);
+    gabled_into(&mut b, 0.0, e, thick, front, rest, 0.0);
     b.mesh()
 }
 
-/// [`gabled`] into `b`, its floor raised to `y0`.
-fn gabled_into(b: &mut Builder, y0: f32, e: f32, thick: f32, front: Openings, rest: Openings) {
+/// [`gabled`] into `b`, its floor raised to `y0`, its +z wall set back `porch` under the roof
+/// behind a porch (none at 0): a deck along that side and [`PORCH_POSTS`] posts holding the
+/// eaves.
+fn gabled_into(
+    b: &mut Builder,
+    y0: f32,
+    e: f32,
+    thick: f32,
+    front: Openings,
+    rest: Openings,
+    porch: f32,
+) {
     let v = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
     let w = 0.5 - ROOF_OVERHANG;
+    let wf = w - porch;
     // The roof's fall per unit across, and where its underside meets the walls and the ridge.
     let fall = (1.0 - e) / 0.5;
-    let (top, apex) = (
-        e - thick + fall * ROOF_OVERHANG + ROOF_EMBED,
-        1.0 - thick + ROOF_EMBED,
-    );
+    let under = |z: f32| 1.0 - thick - fall * z + ROOF_EMBED;
+    let (top, top_f, apex) = (under(w), under(wf), 1.0 - thick + ROOF_EMBED);
     // Long walls (±z) up into the roof.
     b.openings = front;
     b.polygon(
-        &[v(-w, y0, w), v(w, y0, w), v(w, top, w), v(-w, top, w)],
+        &[
+            v(-w, y0, wf),
+            v(w, y0, wf),
+            v(w, top_f, wf),
+            v(-w, top_f, wf),
+        ],
         Part::Wall,
         false,
     );
@@ -590,11 +606,11 @@ fn gabled_into(b: &mut Builder, y0: f32, e: f32, thick: f32, front: Openings, re
     // Gable ends (±x): pentagons up under the ridge.
     b.polygon(
         &[
-            v(w, y0, w),
+            v(w, y0, wf),
             v(w, y0, -w),
             v(w, top, -w),
             v(w, apex, 0.0),
-            v(w, top, w),
+            v(w, top_f, wf),
         ],
         Part::Wall,
         false,
@@ -602,8 +618,8 @@ fn gabled_into(b: &mut Builder, y0: f32, e: f32, thick: f32, front: Openings, re
     b.polygon(
         &[
             v(-w, y0, -w),
-            v(-w, y0, w),
-            v(-w, top, w),
+            v(-w, y0, wf),
+            v(-w, top_f, wf),
             v(-w, apex, 0.0),
             v(-w, top, -w),
         ],
@@ -614,8 +630,8 @@ fn gabled_into(b: &mut Builder, y0: f32, e: f32, thick: f32, front: Openings, re
     b.openings = Openings::None;
     b.polygon(
         &[
-            v(-w, top, w),
-            v(w, top, w),
+            v(-w, top_f, wf),
+            v(w, top_f, wf),
             v(w, apex, 0.0),
             v(-w, apex, 0.0),
         ],
@@ -633,11 +649,61 @@ fn gabled_into(b: &mut Builder, y0: f32, e: f32, thick: f32, front: Openings, re
         false,
     );
     b.polygon(
-        &[v(-w, y0, -w), v(w, y0, -w), v(w, y0, w), v(-w, y0, w)],
+        &[v(-w, y0, -w), v(w, y0, -w), v(w, y0, wf), v(-w, y0, wf)],
         Part::Wall,
         false,
     );
     roof_slab(b, e, thick);
+    if porch <= 0.0 {
+        return;
+    }
+    // The porch: its deck from the wall to the eaves' line, and its posts up into the roof.
+    let edge = 0.5 - PORCH_POST;
+    // (It starts a little inside the wall, so its edges are its own.)
+    b.cuboid(
+        Vec3::new(-w, y0, wf - ROOF_EMBED),
+        Vec3::new(w, y0 + PORCH_DECK, edge),
+        Part::Wall,
+        Part::Wall,
+        false,
+    );
+    let h = PORCH_POST / 2.0;
+    for k in 0..PORCH_POSTS {
+        let x = -w + h + (2.0 * (w - h)) * k as f32 / (PORCH_POSTS - 1) as f32;
+        let z = edge - 1.5 * h;
+        b.cuboid(
+            Vec3::new(x - h, y0 + PORCH_DECK, z - h),
+            Vec3::new(x + h, under(z - h), z + h),
+            Part::Wall,
+            Part::Wall,
+            false,
+        );
+    }
+}
+
+/// A porch's depth under the roof (share of the footprint), its deck's height and its posts'
+/// side (share of the height and footprint) and number: a veranda about 1.3 m deep along a
+/// house's front, on four posts.
+const PORCH_DEPTH: f32 = 0.2;
+const PORCH_DECK: f32 = 0.03;
+const PORCH_POST: f32 = 0.035;
+const PORCH_POSTS: usize = 4;
+
+/// The porch house: the gabled house with its front wall set back [`PORCH_DEPTH`] behind a
+/// veranda under the eaves, on posts (a present-day suburb's front porch; a Chinese hall's
+/// front gallery of columns under the eaves).
+fn porch_house() -> Mesh {
+    let mut b = Builder::default();
+    gabled_into(
+        &mut b,
+        0.0,
+        GABLED_EAVES,
+        TILE_THICK,
+        Openings::Door,
+        Openings::Windows,
+        PORCH_DEPTH,
+    );
+    b.mesh()
 }
 
 /// A gable roof over the whole footprint as one closed slab: its slopes from the ridge (along
@@ -1100,6 +1166,7 @@ pub fn form_meshes() -> Vec<Mesh> {
         stilt_house(),
         tower(),
         flats(),
+        porch_house(),
     ];
     shapes.extend(Design::ALL.iter().copied().map(regional::mesh));
     shapes
@@ -1400,6 +1467,33 @@ mod tests {
     /// The gabled house: its doorway on the +z wall, windows on the other walls, the roof
     /// the roof part with nothing painted on it, and its eaves at [`GABLED_EAVES`] out at the
     /// footprint's edge.
+    /// The porch house's door wall stands back under the roof behind a deck and posts that
+    /// reach up into the eaves, all inside its plot.
+    #[test]
+    fn the_porch_house_has_a_deck_and_posts_under_its_eaves() {
+        let mesh = &form_meshes()[mesh_index("porch_house").unwrap()];
+        let n = attribute3(mesh, Mesh::ATTRIBUTE_NORMAL);
+        let p = attribute3(mesh, Mesh::ATTRIBUTE_POSITION);
+        let Some(VertexAttributeValues::Float32x4(c)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("no colours")
+        };
+        let front = 0.5 - ROOF_OVERHANG - PORCH_DEPTH;
+        let door: Vec<_> = (0..p.len())
+            .filter(|&k| (c[k][2] * 255.0).round() as u8 == Openings::Door as u8)
+            .collect();
+        assert!(!door.is_empty());
+        assert!(
+            door.iter()
+                .all(|&k| (p[k].z - front).abs() < 1e-6 && n[k].z > 0.99)
+        );
+        // Posts: wall faces near the eaves' line that rise above the deck.
+        let posts = (0..p.len())
+            .filter(|&k| p[k].z > 0.44 && p[k].y > 0.5 && n[k].y.abs() < 0.5)
+            .count();
+        assert!(posts >= 4 * PORCH_POSTS, "{posts}");
+    }
+
     #[test]
     fn the_gabled_house_has_its_door_windows_and_tile_roof() {
         let mesh = &form_meshes()[mesh_index("gabled_house").unwrap()];

@@ -647,7 +647,7 @@ mod tests {
         let mesh = |form| {
             crate::settlement::meshes::MESHES[usize::from(mo.mesh(form, Climate::Temperate))]
         };
-        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_HOUSE), "porch_house");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "courtyard_house");
     }
 
@@ -664,7 +664,7 @@ mod tests {
         };
         assert_eq!(mesh(FORM_STEPPED), "tower");
         assert_eq!(mesh(FORM_COURTYARD_HOUSE), "flats");
-        assert_eq!(mesh(FORM_HOUSE), "gabled_house");
+        assert_eq!(mesh(FORM_HOUSE), "porch_house");
         let concrete = mo.material(MATERIAL_MONUMENT);
         assert_eq!(
             (concrete.wall, concrete.roof),

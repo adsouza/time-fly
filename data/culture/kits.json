@@ -727,12 +727,12 @@
       },
       "forms": {
         "courtyard_house": "A city block of flats round a yard, its walls rendered and windowed.",
-        "house": "A detached or terraced house under a gable roof, the door to the street and windows on every side.",
+        "house": "A detached or terraced house under a gable roof behind a front porch on posts, the door to the street and windows on every side.",
         "shelter": "A shed, garage or workshop.",
         "stepped": "A modern block's stepped setbacks, drawn as tiers."
       },
       "meshes": {
-        "house": "gabled_house"
+        "house": "porch_house"
       },
       "streets": "A street grid with sidewalks and plots of the same size, the continuous city fabric left to Milestone 6.",
       "not_yet_drawn": "Glass, balconies, flat-roofed apartment towers, street furniture, cars; window glass is drawn as the kit's lattice screens.",
@@ -842,12 +842,12 @@
       },
       "forms": {
         "courtyard_house": "A block of flats round a yard, a glazed window to every room on each floor.",
-        "house": "A detached suburban house under a gable roof, in its garden, the door to the street.",
+        "house": "A detached suburban house under a gable roof, in its garden, a porch on posts along its front and the door to the street.",
         "shelter": "A shed, garage or workshop.",
         "stepped": "An office or apartment tower at the centre: glass curtain walls on every floor, a plant floor set back on its flat roof."
       },
       "meshes": {
-        "house": "gabled_house",
+        "house": "porch_house",
         "courtyard_house": "flats",
         "stepped": "tower"
       },
