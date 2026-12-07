@@ -51,7 +51,7 @@ pub const GPU_FRESH_SECS: f64 = 0.5;
 pub const SCALED_FORMAT: TextureFormat = TextureFormat::Rgba8UnormSrgb;
 
 /// The frame budget both rungs of the ladder key on (ms): 1000 / the target frame rate (60
-/// natively, the web's `bench::WEB_TARGET_FPS`, or `--target-fps`).
+/// natively, the web's `timefly_core::render_scale::WEB_TARGET_FPS`, or `--target-fps`).
 #[derive(Resource, Copy, Clone, Debug, PartialEq)]
 pub struct FrameBudget {
     pub ms: f32,
@@ -67,7 +67,7 @@ impl FrameBudget {
 
 impl Default for FrameBudget {
     fn default() -> Self {
-        FrameBudget::for_fps(crate::bench::NATIVE_TARGET_FPS)
+        FrameBudget::for_fps(timefly_core::render_scale::NATIVE_TARGET_FPS)
     }
 }
 

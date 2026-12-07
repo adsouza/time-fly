@@ -455,10 +455,9 @@ pub(super) fn start_region_request(
             purpose,
             result: RegionResult::Rejected(reason.clone()),
         });
+        // The outcome's logger reports a foreground rejection (spec §20).
         if preload {
             failed.write(RegionPreloadFailed { reason });
-        } else {
-            warn!(request_id = id.0, ?purpose, error = %reason, "region request rejected");
         }
         return;
     };

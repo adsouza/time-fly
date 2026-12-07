@@ -16,6 +16,7 @@ pub mod fps;
 pub mod key_strip;
 pub mod measured_speed;
 pub mod minimap;
+pub mod notices;
 mod polygons;
 pub mod position;
 pub mod slider;
@@ -97,6 +98,7 @@ impl Plugin for GameUiPlugins {
             key_strip::KeyStripPlugin,
             bug_shot::BugShotPlugin,
             CaptionUiPlugin,
+            notices::NavNoticeUiPlugin,
         ))
         .init_resource::<PointerOverUi>()
         .add_systems(PreUpdate, track_pointer_over_ui);

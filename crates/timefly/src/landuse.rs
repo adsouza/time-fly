@@ -179,11 +179,12 @@ impl AssetLoader for LandUseManifestLoader {
     type Settings = ();
     type Error = LandUseManifestLoadError;
 
+    #[tracing::instrument(level = "debug", skip_all, fields(path = %load_context.path()), err)]
     async fn load(
         &self,
         reader: &mut dyn Reader,
         _settings: &(),
-        _load_context: &mut LoadContext<'_>,
+        load_context: &mut LoadContext<'_>,
     ) -> Result<LandUseManifest, LandUseManifestLoadError> {
         let mut bytes = Vec::new();
         reader

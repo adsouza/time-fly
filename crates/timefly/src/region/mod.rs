@@ -123,6 +123,32 @@ pub struct RegionOutcome {
     pub result: RegionResult,
 }
 
+impl RegionOutcome {
+    /// The outcome's logger (spec §20, registered with the event). One line per command: a
+    /// rejected foreground request is a `warn`; a neighbour's rejection is logged by
+    /// [`RegionPreloadFailed`] and a failure by [`RegionGenerationFailed`], so those, and the
+    /// routine outcomes, are `debug`. Never the provenance's debug form, which is long.
+    pub(crate) fn log(&self) {
+        let event = std::any::type_name::<Self>();
+        let (id, purpose) = (self.id.0, self.purpose);
+        match &self.result {
+            RegionResult::Rejected(reason) if purpose != RequestPurpose::Neighbour => {
+                warn!(event, request_id = id, ?purpose, error = %reason, "region request rejected");
+            }
+            RegionResult::Rejected(reason) | RegionResult::Failed(reason) => {
+                debug!(event, request_id = id, ?purpose, error = %reason, "region request ended");
+            }
+            RegionResult::Shown(_) => debug!(event, request_id = id, ?purpose, "region shown"),
+            RegionResult::Preloaded(_) => {
+                debug!(event, request_id = id, ?purpose, "region preloaded")
+            }
+            RegionResult::Cancelled => {
+                debug!(event, request_id = id, ?purpose, "region request cancelled")
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum RegionResult {
     Shown(RegionProvenance),
@@ -460,7 +486,7 @@ impl Plugin for RegionPlugin {
             .init_resource::<PendingRegion>()
             .init_resource::<ShownBiomes>()
             .add_logged_state::<RegionState>()
-            .add_message::<RegionOutcome>()
+            .add_structured_domain_event(RegionOutcome::log)
             .add_domain_event::<RegionRequested>()
             .add_domain_event::<RegionGenerated>()
             .add_domain_event::<RegionEntered>()

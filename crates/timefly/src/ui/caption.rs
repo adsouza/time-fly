@@ -23,9 +23,10 @@ use timefly_core::geo::latlon_to_geo;
 
 use super::TEXT_COLOR;
 use super::fonts::FontRole;
+use super::notices::{DescendingCaption, ReconstructLine};
 use super::position::{FlyPlace, ShotWorld};
 use crate::clock::{LoadClock, add_load_clock};
-use crate::region::navigate::{DescendingCaption, Navigation, ReconstructLine};
+use crate::region::navigate::Navigation;
 use crate::region::{RegionEntered, RegionLeft};
 
 /// The caption's font size (px): a little under the dive line's 24.

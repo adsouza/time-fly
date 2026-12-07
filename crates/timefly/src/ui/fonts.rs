@@ -574,7 +574,6 @@ mod tests {
             [
                 "bench/banner.rs",
                 "diagnostics/notice.rs",
-                "region/navigate/mod.rs",
                 "ui/altitude.rs",
                 "ui/bug_shot.rs",
                 "ui/caption.rs",
@@ -582,6 +581,7 @@ mod tests {
                 "ui/credits.rs",
                 "ui/fps.rs",
                 "ui/key_strip/mod.rs",
+                "ui/notices.rs",
                 "ui/position.rs",
                 "ui/slider.rs",
                 "ui/status.rs",

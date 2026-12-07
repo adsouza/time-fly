@@ -53,6 +53,77 @@ WRITERS = {
 }
 
 
+# Message types that are not domain events, so the aspect does not log them (spec §20).
+QUIET_MESSAGES = {
+    # A per-frame GPU timing sample: the render-scale ladder's input, not an event.
+    "GpuFrameMeasured",
+    # The HUD's request for a bug shot: the shot logs where it writes its file.
+    "ShotRequested",
+}
+# Modules that write files themselves: the storage seam, diagnostics (which records its own
+# failures) and the headless tools, which report on stdout.
+FILE_WRITERS = ("storage.rs", "diagnostics/", "bench/", "hydro_check.rs", "ridged_bake.rs")
+FILE_WRITE = re.compile(
+    r"\b(?:std::)?fs::(?:write|create_dir_all|rename|remove_file|File::create(?:_new)?|OpenOptions)\b"
+)
+
+
+def enclosing_fn_is_instrumented(source, offset):
+    """Whether the fn whose body holds `offset` carries an `#[instrument]` attribute."""
+    fns = list(re.finditer(r"\bfn\s+\w+", source[:offset]))
+    if not fns:
+        return False
+    start = fns[-1].start()
+    # The attributes directly above the fn: the lines before it that are attributes,
+    # visibility or qualifiers.
+    head = source[:start]
+    attrs = re.search(r"((?:\s*#\[[^\]]*(?:\[[^\]]*\][^\]]*)*\])*)\s*(?:pub(?:\([\w:]+\))?\s+)?(?:async\s+)?$", head)
+    return bool(attrs and "instrument" in attrs.group(1))
+
+
+def aspect_violations(app_root):
+    """Spec §20 in the shell: loaders and file writes are instrumented at their seam, and
+    every domain event is registered through `DiagnosticsAppExt`, which registers its logger."""
+    sources = {}
+    for path in sorted((app_root / "src").rglob("*.rs")):
+        relative = path.relative_to(app_root / "src")
+        if "tests" in relative.parts or path.stem == "tests":
+            continue
+        sources[relative] = production(path)
+    everything = "\n".join(sources.values())
+    for relative, source in sources.items():
+        for loader in re.finditer(r"impl\s+AssetLoader\s+for\s+(\w+)", source):
+            body = source[loader.end():]
+            load = re.search(r"\bfn\s+load\b", body)
+            if not load:
+                continue
+            offset = loader.end() + load.end()
+            if enclosing_fn_is_instrumented(source, offset):
+                continue
+            # Or the load delegates to an instrumented function in the same file.
+            block = body[load.end():load.end() + 1500]
+            callees = set(re.findall(r"\b(\w+)\s*\(", block))
+            if not any(
+                re.search(rf"#\[(?:tracing::)?instrument[^\n]*\]\s*(?:pub(?:\([\w:]+\))?\s+)?(?:async\s+)?fn\s+{name}\b", source)
+                for name in callees
+            ):
+                yield f"{relative}: {loader.group(1)}::load needs #[instrument] (spec §20)"
+        if not relative.as_posix().startswith(FILE_WRITERS):
+            for write in FILE_WRITE.finditer(source):
+                if not enclosing_fn_is_instrumented(source, write.start()):
+                    yield f"{relative}: {write.group()} outside storage needs an #[instrument]ed fn"
+        for message in re.finditer(r"#\[derive\([^)]*\bMessage\b[^)]*\)\]\s*(?:#\[[^\]]*\]\s*)*pub(?:\([\w:]+\))?\s+(?:struct|enum)\s+(\w+)", source):
+            name = message.group(1)
+            if name in QUIET_MESSAGES:
+                continue
+            registered = re.search(
+                rf"add_(?:leveled_)?domain_event::<\s*(?:\w+::)*{name}\s*>|add_structured_domain_event\(\s*(?:\w+::)*{name}::",
+                everything,
+            )
+            if not registered:
+                yield f"{relative}: domain event {name} must be registered through DiagnosticsAppExt"
+
+
 def production(path):
     # Test modules may construct arbitrary fixtures, including cross-context examples.
     source = path.read_text()
@@ -158,7 +229,7 @@ def violations(core_root=CORE, app_root=APP):
                     for api in sorted(set(re.findall(r"\bworldgen::(\w+|\*)", source))):
                         if api not in WORLD_APIS[module]:
                             yield f"{relative} cannot import worldgen::{api}"
-            if crate == app_root and module in ("application", "resume"):
+            if crate == app_root and module in ("application", "resume", "region"):
                 denied = ("ui",)
             if crate == app_root and module in ("asset_retry", "grid_load", "work", "storage"):
                 denied = ("ui", "region", "hydro", "landuse", "application")
@@ -171,6 +242,8 @@ def violations(core_root=CORE, app_root=APP):
                         continue
                     if writes(source, state):
                         yield f"{relative} must use the application writer for {state}"
+    if app_root.exists():
+        yield from aspect_violations(app_root)
 
 
 def check_negative_examples():
@@ -202,6 +275,22 @@ def check_negative_examples():
             "world.resource_scope::<crate::globe_flight::GlobeFlightState, _>(update);"
         )
         (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
+        (app / "src/region.rs").write_text("use crate::ui::TEXT_COLOR;")
+        (app / "src/loader.rs").write_text(
+            "impl AssetLoader for Bare { async fn load(&self) -> R { parse(b) } }"
+        )
+        (app / "src/traced.rs").write_text(
+            "impl AssetLoader for Traced { #[instrument(err)] async fn load(&self) -> R { x } }"
+        )
+        (app / "src/write.rs").write_text(
+            "fn save() { std::fs::write(p, b); } "
+            "#[tracing::instrument(err)] fn kept() { std::fs::write(p, b); }"
+        )
+        (app / "src/event.rs").write_text(
+            "#[derive(Message, Debug)] pub struct Lost; "
+            "#[derive(Message, Debug)] pub struct Logged; "
+            "fn build(app: &mut App) { app.add_domain_event::<Logged>(); }"
+        )
         expected = {
             "culture.rs cannot import settlement",
             "culture.rs cannot import worldgen::generate",
@@ -215,6 +304,10 @@ def check_negative_examples():
             "application.rs cannot import ui",
             "other.rs must use the application writer for GlobeTime",
             "other.rs must use the application writer for FlyState",
+            "region.rs cannot import ui",
+            "loader.rs: Bare::load needs #[instrument] (spec §20)",
+            "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
+            "event.rs: domain event Lost must be registered through DiagnosticsAppExt",
         }
         actual = set(violations(core, app))
         if actual != expected:

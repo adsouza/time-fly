@@ -284,9 +284,9 @@ pub fn app(session: &Session) -> App {
         app.add_plugins(window_memory::WindowMemoryPlugin { path });
     }
     let default_fps = if cfg!(target_arch = "wasm32") {
-        bench::WEB_TARGET_FPS
+        timefly_core::render_scale::WEB_TARGET_FPS
     } else {
-        bench::NATIVE_TARGET_FPS
+        timefly_core::render_scale::NATIVE_TARGET_FPS
     };
     let target_fps = args.target_fps.unwrap_or(default_fps);
     let exit_when_done = !cfg!(target_arch = "wasm32");

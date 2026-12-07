@@ -59,9 +59,8 @@ pub const SCRUB_SECS: f64 = 20.0;
 const SCRUB_STOPS: [&str; 2] = ["older (present -> 540 Ma)", "younger (540 Ma -> present)"];
 /// Seconds between the first interactive frame and the start of the scrub.
 pub const SETTLE_SECS: f64 = 1.0;
-/// Default frame-rate targets (spec): 60 fps on desktop, 30 fps in the browser.
-pub const NATIVE_TARGET_FPS: u32 = 60;
-pub const WEB_TARGET_FPS: u32 = 30;
+/// Default frame-rate targets (spec), owned by the quality ladder's policy.
+pub use timefly_core::render_scale::{NATIVE_TARGET_FPS, WEB_TARGET_FPS};
 /// The bridge window, years BP (26-30 ka), reported separately.
 pub const BRIDGE_YEARS: (f64, f64) = (26.0e3, 30.0e3);
 /// A frame longer than this many target budgets counts as a stall.

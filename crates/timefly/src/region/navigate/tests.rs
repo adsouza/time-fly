@@ -28,6 +28,7 @@ use crate::fly_camera::{CAMERA_CEILING_M, CLIMB_RANGE, Obstacle, fly_speed};
 use crate::globe::EARTH_RADIUS_KM;
 use crate::region::{RegionGenerated, RegionPlugin, RegionSnapshotChanged, RequestPurpose};
 use crate::time::{GlobeTime, TimePlugin};
+use crate::ui::notices::{DescendingCaption, FallbackNotice, ReconstructLine, ReconstructLineText};
 use timefly_core::terrain::blended_surface_m;
 
 // ---------------------------------------------------------------------------------------------
@@ -2062,6 +2063,7 @@ fn nav_app(region_plugin: bool) -> App {
     }
     app.init_resource::<ButtonInput<KeyCode>>()
         .add_plugins((TimePlugin, RegionNavigationPlugin))
+        .add_plugins(crate::ui::notices::NavNoticeUiPlugin)
         .insert_resource(TimeUpdateStrategy::ManualDuration(STEP))
         .insert_resource(globe_data())
         .init_resource::<Seen>()
