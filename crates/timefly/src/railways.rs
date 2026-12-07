@@ -24,7 +24,7 @@ use std::{
     sync::{Arc, Weak},
 };
 use timefly_core::{
-    deep_time::PRESENT_YEAR_CE,
+    deep_time::{PRESENT_YEAR_CE, YearsBp},
     geo::{geo_to_latlon, geo_to_render, latlon_to_geo, render_to_geo},
     terrain::{curvature_drop_m, drawn_ground_m},
     worldgen::generate::RegionGrid,
@@ -100,7 +100,7 @@ pub(crate) struct RailReservations {
 
 impl RailReservations {
     pub(crate) fn for_grid(&self, grid: &Arc<RegionGrid>) -> Option<Arc<RailClearance>> {
-        if grid.spec.snapshot.0 > f64::from(PRESENT_YEAR_CE - 1500) {
+        if grid.spec.snapshot > YearsBp::of_year(1500) {
             return Some(Arc::default());
         }
         if !self.grid.ptr_eq(&Arc::downgrade(grid)) {
@@ -456,7 +456,7 @@ fn sync(
     let st = &mut *state;
     let current = scene
         .as_ref()
-        .filter(|s| s.grid.spec.snapshot.0 <= f64::from(PRESENT_YEAR_CE - 1500));
+        .filter(|s| s.grid.spec.snapshot <= YearsBp::of_year(1500));
     if current.is_none_or(|s| !st.grid.ptr_eq(&std::sync::Arc::downgrade(&s.grid))) {
         if let Some(id) = st.entity.take() {
             commands.entity(id).despawn();
@@ -489,7 +489,7 @@ fn sync(
         ));
         let cells = nearby(lat, lon);
         st.tiles.retain(|id, _| cells.iter().any(|c| c.tile == *id));
-        let year = PRESENT_YEAR_CE - scene.grid.spec.snapshot.0.ceil() as i32;
+        let year = scene.grid.spec.snapshot.calendar_year().floor() as i32;
         let mut build = Build::default();
         build.clearance.airfields = timefly_core::aviation::strips(&scene.grid.spec)
             .into_iter()

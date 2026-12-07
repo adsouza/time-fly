@@ -4,7 +4,6 @@ use Vec3 as V;
 use modern::Animal::{self, *};
 use timefly_core::{
     geo::{geo_to_latlon, render_to_geo},
-    ranges::any,
     terrain::{blended_water, swash::swash_crest_m},
 };
 const DARK: [u8; 3] = [33, 29, 24];
@@ -479,36 +478,7 @@ pub(super) fn dodo() -> Model {
     ])
 }
 
-// Include the late Pleistocene stops, stopping before the million-year jump.
-pub(super) const DODO_MAX_AGE: f64 = 100_000.;
-fn mauritius(age: f64, lat: f64, lon: f64) -> bool {
-    age <= DODO_MAX_AGE && any(&ranges::RANGES.dodo, age, lat, lon)
-}
-
-// Island boxes in the present-day frame. Ground and coast tests below clip
-// them to the actual shoreline of each snapshot.
-fn islands(lat: f64, lon: f64, h: f32, sea: bool, seed: u32) -> Option<Animal> {
-    let t = &*ranges::RANGES;
-    if !any(&t.galapagos, 0., lat, lon) || h <= 0. {
-        return None;
-    }
-    if sea && h < 14. {
-        return Some(MarineIguana);
-    }
-    let tortoise = any(&t.galapagos_tortoise, 0., lat, lon);
-    let iguana = any(&t.galapagos_land_iguana, 0., lat, lon);
-    if iguana && h < 350. && (!tortoise || seed & 16 != 0) {
-        Some(LandIguana)
-    } else if tortoise && (3.0..=850.).contains(&h) {
-        Some(Tortoise)
-    } else {
-        None
-    }
-}
-
-fn turtle_region(lat: f64, lon: f64) -> bool {
-    any(&ranges::RANGES.sea_turtle_nesting, 0., lat, lon)
-}
+use timefly_core::fauna::{dodo_range, galapagos, galapagos_animal, turtle_nesting};
 
 pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec3, f32)> {
     let g = &h.view.grid;
@@ -518,9 +488,9 @@ pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec
         return None;
     }
     let (lat, lon) = geo_to_latlon(render_to_geo(g.spec.frame().local_to_dir(c.x, c.y)));
-    let gal = any(&ranges::RANGES.galapagos, 0., lat, lon);
-    let dodo = mauritius(g.spec.snapshot.0, lat, lon);
-    if !dodo && (g.spec.snapshot.0 > 21000. || (!gal && !turtle_region(lat, lon))) {
+    let gal = galapagos(lat, lon);
+    let dodo = dodo_range(g.spec.snapshot, lat, lon);
+    if !dodo && (g.spec.snapshot.0 > 21000. || (!gal && !turtle_nesting(lat, lon))) {
         return None;
     }
     let ground = |p: DVec2| drawn_ground_m(g, &h.view.settings, p.x, p.y, 0);
@@ -544,7 +514,7 @@ pub(super) fn special(h: &herds::Habitat<'_>, seed: u32) -> Option<(Animal, DVec
                 let w = blended_water(g, p.x, p.y);
                 w.level_m.abs() < 0.05 && w.thickness_m > 0.
             });
-        islands(lat, lon, y, coast, id)?
+        galapagos_animal(lat, lon, y, coast, id)?
     } else {
         // Straddle the bank, then move just far enough inland for the entire shell.
         let wet = |p: DVec2| {
@@ -617,7 +587,7 @@ pub(super) fn sampled_animals() -> [Animal; 6] {
             let mut view = drinking::tests::bank(level, slope, river);
             let spec = &mut std::sync::Arc::get_mut(&mut view.grid).unwrap().spec;
             if expected == Dodo {
-                spec.snapshot.0 = f64::from(timefly_core::deep_time::PRESENT_YEAR_CE - 1699);
+                spec.snapshot = timefly_core::deep_time::YearsBp::of_year(1699);
             }
             spec.center = geo_to_render(latlon_to_geo(lat, lon));
             let habitat = herds::Habitat {
@@ -649,47 +619,4 @@ pub(super) fn sampled_animals() -> [Animal; 6] {
         encounter(32., -86., 125., 0.025, -4., false, Turtle),
         encounter(32., -86., 125., 0.025, -4., true, Turtle),
     ]
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use timefly_core::deep_time::PRESENT_YEAR_CE;
-    use timefly_core::{region::biome::BiomeClass::*, vegetation::continent::Continent::*};
-    #[test]
-    fn dodos_only_on_mauritius_before_1700() {
-        let cutoff = f64::from(PRESENT_YEAR_CE - 1700);
-        for age in [0., cutoff - 1., cutoff, 1e6] {
-            assert!(!mauritius(age, -20.24, 57.55));
-        }
-        for age in [cutoff + 1., 500., 21000., 100000.] {
-            assert!(mauritius(age, -20.24, 57.55));
-            assert!(!mauritius(age, -21.13, 55.53)); // Réunion
-            assert!(!mauritius(age, -19.72, 63.42)); // Rodrigues
-        }
-    }
-    #[test]
-    fn island_and_mainland_boundaries() {
-        assert_eq!(islands(-0.37, -91.55, 120., false, 0), Some(LandIguana));
-        assert_eq!(islands(-0.82, -89.44, 80., false, 16), Some(Tortoise));
-        assert_eq!(islands(-0.63, -90.35, -1., true, 0), None);
-        assert_eq!(islands(-0.63, -80., 3., true, 0), None);
-        assert!(!turtle_region(-0.63, -90.35));
-        assert_eq!(
-            modern::choose(0., Americas, 31., -95., TemperateBroadleaf, 300., 0),
-            Some(Armadillo)
-        );
-        assert_eq!(
-            modern::choose(500., Americas, 31., -95., TemperateBroadleaf, 300., 0),
-            None
-        );
-        assert_eq!(
-            modern::choose(0., Africa, -24., 21., Steppe, 300., 0),
-            Some(Ostrich)
-        );
-        assert_eq!(
-            modern::choose(0., Africa, -24., 21., TropicalRainforest, 300., 0),
-            Some(Leopard)
-        );
-    }
 }

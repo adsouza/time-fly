@@ -25,6 +25,17 @@ impl YearsBp {
         self.0 / 1.0e6
     }
 
+    /// The calendar year (CE; astronomical, so 0 is 1 BCE) at this age: the game's present
+    /// minus the age. Call sites compare dates through this rather than doing calendar maths.
+    pub fn calendar_year(self) -> f64 {
+        f64::from(PRESENT_YEAR_CE) - self.0
+    }
+
+    /// The age of calendar year `year` CE.
+    pub fn of_year(year: i32) -> YearsBp {
+        YearsBp(f64::from(PRESENT_YEAR_CE - year))
+    }
+
     /// Converts a conventional BP age (counted from 1950 CE) to years before the game's present.
     pub fn from_1950_bp(years: f64) -> YearsBp {
         YearsBp(years + (PRESENT_YEAR_CE - BP_REFERENCE_YEAR_CE) as f64)
@@ -311,6 +322,14 @@ fn group_thousands(n: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn calendar_years_round_trip() {
+        assert_eq!(YearsBp(0.0).calendar_year(), f64::from(PRESENT_YEAR_CE));
+        assert_eq!(YearsBp::of_year(1526), YearsBp(500.0));
+        assert_eq!(YearsBp::of_year(1600).calendar_year(), 1600.0);
+        assert_eq!(bce_age(1.0).calendar_year(), 0.0);
+    }
     fn close(a: f64, b: f64, rel: f64) -> bool {
         (a - b).abs() <= rel * b.abs().max(1.0)
     }

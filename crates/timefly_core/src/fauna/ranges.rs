@@ -2,19 +2,20 @@
 //! how often and where on a tile an animal turns up; the table says where on
 //! Earth and when it lived.
 use super::{cenozoic::Species, modern::Animal};
-use serde::Deserialize;
-use std::{collections::BTreeMap, sync::LazyLock};
-use timefly_core::{
+use crate::{
+    deep_time::YearsBp,
     ranges::{self, Area},
     region::biome::BiomeClass,
     vegetation::continent::Continent,
 };
+use serde::Deserialize;
+use std::{collections::BTreeMap, sync::LazyLock};
 
 /// One row of an encounter table: the animals, and the continents, biomes,
 /// heights and boxes they need. Empty lists allow anything.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Rule<K> {
+pub struct Rule<K> {
     pub animals: Vec<K>,
     #[serde(default)]
     continents: Vec<Continent>,
@@ -34,9 +35,9 @@ pub(super) struct Rule<K> {
 }
 
 /// Where an encounter is being chosen.
-#[derive(Clone, Copy)]
-pub(super) struct Spot {
-    pub age: f64,
+#[derive(Clone, Copy, Debug)]
+pub struct Spot {
+    pub age: YearsBp,
     pub continent: Continent,
     pub lat: f64,
     pub lon: f64,
@@ -52,13 +53,13 @@ impl<K> Rule<K> {
             && self
                 .elevation_m
                 .is_none_or(|[low, high]| (low..=high).contains(&s.elevation))
-            && ranges::any(&self.areas, s.age, s.lat, s.lon)
+            && ranges::any(&self.areas, s.age.0, s.lat, s.lon)
     }
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(super) struct Tables {
+pub struct Tables {
     #[serde(rename = "about")]
     _about: String,
     regions: BTreeMap<String, Vec<Area>>,
@@ -79,7 +80,7 @@ pub(super) struct Tables {
     pub dodo: Vec<Area>,
 }
 
-fn load(json: &str) -> Result<Tables, String> {
+pub fn load(json: &str) -> Result<Tables, String> {
     let mut t: Tables = serde_json::from_str(json).map_err(|e| e.to_string())?;
     let regions = std::mem::take(&mut t.regions);
     let resolve = |name: &str, areas: &mut Vec<Area>, wanted: &mut Vec<String>| {
@@ -100,7 +101,7 @@ fn load(json: &str) -> Result<Tables, String> {
     Ok(t)
 }
 
-pub(super) static RANGES: LazyLock<Tables> = LazyLock::new(|| {
+pub static RANGES: LazyLock<Tables> = LazyLock::new(|| {
     load(include_str!("../../../../data/ecology/animals.json"))
         .unwrap_or_else(|e| panic!("data/ecology/animals.json: {e}"))
 });

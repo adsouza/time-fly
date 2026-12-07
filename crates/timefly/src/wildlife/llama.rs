@@ -178,7 +178,7 @@ mod tests {
     #[test]
     fn llama_range() {
         let llama = Some(modern::Animal::Llama);
-        let pick = |age, lon, b, h| modern::choose(age, Americas, -15., lon, b, h, 0);
+        let pick = |age, lon, b, h| modern::years::choose(age, Americas, -15., lon, b, h, 0);
         assert_eq!(pick(6000., -70., Steppe, 3800.), llama);
         assert_ne!(pick(7000., -70., Steppe, 3800.), llama);
         assert_ne!(pick(0., -70., Steppe, 350.), llama);

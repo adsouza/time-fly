@@ -1,10 +1,10 @@
 //! Stationary hazards sampled from the same cells as the flight renderer.
 //! The lane planner can look beyond the camera and rejoin the original track.
 use super::*;
-use crate::boulders::ice::{STEP, historical_cell};
 use std::{cell::RefCell, collections::HashMap};
 use timefly_core::geo::geo_to_latlon;
 use timefly_core::maritime::Hull;
+use timefly_core::maritime::sea_ice::{STEP, historical_cell};
 
 pub(super) const PASS_M: f64 = 42.;
 const DENSE: f64 = 0.80;
@@ -29,18 +29,19 @@ impl<'a> Chart<'a> {
     }
 
     fn hazard(&self, key: IVec2) -> Option<Hazard> {
-        let (i, pack) = historical_cell(self.grid, key.x, key.y)?;
+        let floe = historical_cell(self.grid, key.x, key.y)?;
         // An occupied cell of dense pack closes the entire cell. Isolated
         // low floes remain navigable. Berg outlines fit inside their scale.
-        if pack >= DENSE {
+        if floe.pack >= DENSE {
             Some(Hazard {
                 centre: (key.as_dvec2() + DVec2::splat(0.5)) * STEP,
                 radius: STEP * std::f64::consts::FRAC_1_SQRT_2,
             })
-        } else if i.shape(8) >= 4 {
+        } else if floe.variant >= 4 {
+            // As drawn: the scatter instance holds the position and scale in f32.
             Some(Hazard {
-                centre: i.translation.xz().as_dvec2(),
-                radius: f64::from(i.scale),
+                centre: floe.at.as_vec2().as_dvec2(),
+                radius: f64::from(floe.radius as f32),
             })
         } else {
             None

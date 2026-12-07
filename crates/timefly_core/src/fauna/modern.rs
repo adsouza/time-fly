@@ -1,0 +1,192 @@
+//! Animals of recent snapshots (the last 21,000 years). Their native ranges, which subdivide the
+//! game's broad biomes, are in `data/ecology/animals.json` ([`super::ranges`]).
+use super::ranges;
+use crate::deep_time::YearsBp;
+use crate::ranges::any;
+use crate::{region::biome::BiomeClass, vegetation::continent::Continent};
+use Animal::*;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+pub enum Animal {
+    Dragon,
+    Panda,
+    Elephant,
+    Giraffe,
+    Rhino,
+    Zebra,
+    Moose,
+    Roo,
+    Tapir,
+    Peacock,
+    Grizzly,
+    Polar,
+    Penguin,
+    Gorilla,
+    Orangutan,
+    Walrus,
+    Tiger,
+    Lion,
+    Leopard,
+    Tortoise,
+    LandIguana,
+    MarineIguana,
+    Turtle,
+    Armadillo,
+    Ostrich,
+    Llama,
+    Dodo,
+    Python,
+    Boa,
+}
+pub const ALL: &[Animal] = &[
+    Dragon,
+    Panda,
+    Elephant,
+    Giraffe,
+    Rhino,
+    Zebra,
+    Moose,
+    Roo,
+    Tapir,
+    Peacock,
+    Grizzly,
+    Polar,
+    Penguin,
+    Gorilla,
+    Orangutan,
+    Walrus,
+    Tiger,
+    Lion,
+    Leopard,
+    Tortoise,
+    LandIguana,
+    MarineIguana,
+    Turtle,
+    Armadillo,
+    Ostrich,
+    Llama,
+    Dodo,
+    Python,
+    Boa,
+];
+
+/// A living animal on land at `age`, or `None`; `seed` rolls the encounter, the pick among the
+/// animals the table allows there, and the sparse animals' extra roll.
+pub fn choose(
+    age: YearsBp,
+    c: Continent,
+    lat: f64,
+    lon: f64,
+    b: BiomeClass,
+    elevation: f64,
+    seed: u32,
+) -> Option<Animal> {
+    if !(0.0..=21000.).contains(&age.0) || seed % 10 >= 3 {
+        return None;
+    }
+    let spot = ranges::Spot {
+        age,
+        continent: c,
+        lat,
+        lon,
+        biome: b,
+        elevation,
+    };
+    let mut choices = Vec::new();
+    for rule in ranges::RANGES.modern.iter().filter(|r| r.holds(spot)) {
+        for &animal in &rule.animals {
+            if !choices.contains(&animal) {
+                choices.push(animal);
+            }
+        }
+    }
+    let pick = choices
+        .get((seed as usize / 10) % choices.len().max(1))
+        .copied()?;
+    (!pick.sparse() || sparse_roll(seed)).then_some(pick)
+}
+
+/// Predators and the biggest animals turn up a third as often as the
+/// grazers around them.
+pub fn sparse_roll(seed: u32) -> bool {
+    (seed / 1000).is_multiple_of(3)
+}
+
+impl Animal {
+    pub fn sparse(self) -> bool {
+        matches!(
+            self,
+            Tiger
+                | Lion
+                | Leopard
+                | Grizzly
+                | Polar
+                | Python
+                | Boa
+                | Dragon
+                | Gorilla
+                | Orangutan
+                | Panda
+                | Rhino
+        )
+    }
+}
+
+pub fn coastal(age: YearsBp, lat: f64, lon: f64, seed: u32) -> Option<Animal> {
+    if age.0 > 21000. || seed % 10 >= 3 {
+        return None;
+    }
+    let t = &*ranges::RANGES;
+    if any(&t.penguin, age.0, lat, lon) {
+        return Some(Penguin);
+    }
+    if any(&t.polar_bear, age.0, lat, lon) {
+        if any(&t.walrus, age.0, lat, lon) && seed & 16 != 0 {
+            return Some(Walrus);
+        }
+        return sparse_roll(seed).then_some(Polar);
+    }
+    None
+}
+
+// Bare coastal tiles have no shrubs. Probe for actual sea water nearby.
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use BiomeClass::*;
+    use Continent::*;
+    fn seen(age: f64, c: Continent, lat: f64, lon: f64, b: BiomeClass) -> Vec<Animal> {
+        let mut all: Vec<_> = (0..300)
+            .filter_map(|s| choose(YearsBp(age), c, lat, lon, b, 200., s))
+            .collect();
+        all.dedup();
+        all.sort_by_key(|a| *a as usize);
+        all.dedup();
+        all
+    }
+    #[test]
+    fn big_cats_keep_their_historical_ranges() {
+        let has = |v: Vec<Animal>, a| v.contains(&a);
+        // South China tigers at 1929 but not today; Sumatra's tigers today.
+        assert!(has(
+            seen(97., Eurasia, 26., 113., TemperateBroadleaf),
+            Tiger
+        ));
+        assert!(!has(
+            seen(0., Eurasia, 26., 113., TemperateBroadleaf),
+            Tiger
+        ));
+        assert!(has(seen(0., Eurasia, -1., 102., TropicalRainforest), Tiger));
+        // Caspian tigers before 1970 only.
+        assert!(has(seen(97., Eurasia, 40., 62., Steppe), Tiger));
+        assert!(!has(seen(0., Eurasia, 40., 62., Steppe), Tiger));
+        // Asiatic lions in Gir today, in Mesopotamia only before the 1940s.
+        assert!(has(seen(0., Eurasia, 21.1, 70.8, MonsoonSavanna), Lion));
+        assert!(has(seen(500., Eurasia, 33., 44., Steppe), Lion));
+        assert!(!has(seen(0., Eurasia, 33., 44., Steppe), Lion));
+        // Barbary lions before the 1920s.
+        assert!(has(seen(500., Africa, 34., 3., Mediterranean), Lion));
+        assert!(!has(seen(0., Africa, 34., 3., Mediterranean), Lion));
+    }
+}

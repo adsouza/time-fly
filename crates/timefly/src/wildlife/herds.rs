@@ -174,7 +174,7 @@ impl Habitat<'_> {
 mod tests {
     use super::*;
     use drinking::tests::bank;
-    use timefly_core::region::{biome::BiomeClass::*, grid::SURFACE_SHORE};
+    use timefly_core::region::grid::SURFACE_SHORE;
     fn fixture(v: &PlantView) -> Habitat<'_> {
         Habitat {
             view: v,
@@ -228,10 +228,6 @@ mod tests {
     }
     #[test]
     fn bamboo_and_coastal_groves() {
-        assert!(bamboo::habitat(0., 31., 104., TemperateBroadleaf));
-        assert!(!bamboo::habitat(0., 31., 104., HotDesert));
-        assert!(!bamboo::habitat(0., 31., -104., TemperateBroadleaf));
-        assert!(!bamboo::habitat(1e6, 31., 104., TemperateBroadleaf));
         for m in [
             bamboo::grove(),
             bamboo::panda(),

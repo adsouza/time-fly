@@ -2,22 +2,6 @@
 //! domesticated pumpkins and related squashes across the historical stops.
 use super::*;
 
-pub(super) fn in_range(age: f64, lat: f64, lon: f64, biome: BiomeClass) -> bool {
-    use BiomeClass::*;
-    if !matches!(
-        biome,
-        TemperateBroadleaf | Mediterranean | Steppe | MonsoonSavanna
-    ) || !(0. ..=10000.).contains(&age)
-    {
-        return false;
-    }
-    let inside = |s: f64, n: f64, w: f64, e: f64| (s..=n).contains(&lat) && (w..=e).contains(&lon);
-    inside(14., 24., -107., -88.)
-        || age <= 5000. && inside(25., 45., -98., -72.)
-        || age <= 3000. && inside(-35., 44., -119., -40.)
-        || age <= f64::from(PRESENT_YEAR_CE - 1600) && (-45. ..=55.).contains(&lat)
-}
-
 // A fluted surface with a depressed stem socket and a flattened base.
 fn squash(skin: &mut Builder, grooves: &mut Builder, stem: &mut Builder, at: Vec3, r: f32) {
     let profile = [
@@ -154,16 +138,6 @@ pub(super) fn mesh() -> Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn pumpkin_windows_and_biomes() {
-        use BiomeClass::*;
-        assert!(in_range(10000., 18., -97., MonsoonSavanna));
-        assert!(!in_range(21000., 18., -97., MonsoonSavanna));
-        assert!(in_range(3000., 40., -85., TemperateBroadleaf));
-        assert!(!in_range(1000., 46., 3., TemperateBroadleaf));
-        assert!(in_range(0., 46., 3., TemperateBroadleaf));
-        assert!(!in_range(0., 46., 3., IceCap));
-    }
     #[test]
     fn pumpkin_patch_is_low_and_coloured() {
         let m = mesh();

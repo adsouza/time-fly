@@ -4,7 +4,6 @@ mod mesh;
 
 use super::{
     PlantSurface, PlantTiles, PlantView,
-    ranges::CROPS,
     tiles::{PlantAssets, PlantTileSystems},
 };
 use crate::{render_origin::RenderOriginSystems, scatter::ScatterAnchor, terrain::TERRAIN_LAYER};
@@ -15,9 +14,10 @@ use bevy::{
     prelude::*,
 };
 use timefly_core::{
+    deep_time::YearsBp,
     geo::{geo_to_latlon, render_to_geo},
+    landuse::crops::{Crop, choose},
     landuse::parcels::{parcel_at, planted_row, row_angle, unit_hash},
-    ranges::any,
     settlement::FieldPatch,
     spatial::TileRect,
     terrain::{blended_water, drawn_ground_m, swash::swash_crest_m},
@@ -28,12 +28,9 @@ const LENGTH: f32 = 3.2;
 const SPACING: f32 = 0.8; // Five rows per four-metre band in fields_at.
 const WIND: u32 = 0x65ac71;
 
+/// A drawn run of crop rows and the crop it shows ([`choose`] decides it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Component)]
-pub(super) enum Crop {
-    Wheat,
-    Corn,
-    Rice,
-}
+pub(super) struct CropRow(pub Crop);
 use Crop::*;
 
 #[derive(Resource)]
@@ -51,34 +48,6 @@ fn setup(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>) {
     commands.insert_resource(Models(
         [Wheat, Corn, Rice].map(|crop| [false, true].map(|ripe| meshes.add(mesh::row(crop, ripe)))),
     ));
-}
-
-// Stylised regional mixes on land already cultivated in this snapshot. Wheat
-// stands in for the other small grains (barley, millet, sorghum). Where and
-// when each crop grew is in `data/ecology/crops.json`.
-fn choose(age: f64, lat: f64, lon: f64, roll: f32) -> Option<Crop> {
-    let t = &*CROPS;
-    let at = |areas: &[_]| any(areas, age, lat, lon);
-    if !at(&t.farming) {
-        return None;
-    }
-    if at(&t.americas) {
-        // European wheat joins maize only once colonial farming spread.
-        if at(&t.colonial_wheat) && roll >= 0.65 {
-            return Some(Wheat);
-        }
-        return (at(&t.native_maize) || at(&t.colonial_maize)).then_some(Corn);
-    }
-    if at(&t.no_farming_yet) {
-        return None;
-    }
-    if at(&t.paddy) && (roll < 0.72 || lat.abs() < 24.) {
-        return Some(Rice);
-    }
-    if at(&t.old_world_maize) && roll < 0.3 {
-        return Some(Corn);
-    }
-    at(&t.wheat).then_some(Wheat)
 }
 
 fn rows(rect: TileRect, mut visit: impl FnMut(DVec2, DVec2, f32, [i32; 2], bool)) {
@@ -204,7 +173,7 @@ fn attach(
             g.spec.frame().local_to_dir(centre.x, centre.y),
         ));
         let mut plant = |p: DVec2, axis: DVec2, angle: f32, key, ripe: bool, district: bool| {
-            let Some(crop) = choose(age, lat, lon, unit_hash(key, 0xa7cc91)) else {
+            let Some(crop) = choose(YearsBp(age), lat, lon, unit_hash(key, 0xa7cc91)) else {
                 return;
             };
             let foot = |q: DVec2| {
@@ -239,7 +208,7 @@ fn attach(
             let rotation = Quat::from_rotation_y(-angle) * Quat::from_rotation_z(slope.atan());
             commands.spawn((
                 ChildOf(tile.entity),
-                crop,
+                CropRow(crop),
                 ScatterAnchor {
                     local_m: DVec3::new(p.x, f64::from(y) - 0.035, p.y),
                 },
@@ -272,47 +241,6 @@ fn attach(
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn regional_crops_follow_the_snapshot() {
-        assert_eq!(choose(1000., 35., -90., 0.9), Some(Corn));
-        assert_eq!(choose(1000., 48., 3., 0.1), Some(Wheat));
-        assert_eq!(choose(0., 24., 101., 0.3), Some(Rice));
-        assert_eq!(choose(15000., 35., -90., 0.1), None);
-    }
-
-    #[test]
-    fn maize_and_rice_follow_their_spread() {
-        let all = |age, lat, lon| [0.1, 0.5, 0.9].map(|r| choose(age, lat, lon, r));
-        // The 1526 stop, before colonial wheat: Tenochtitlan, Cahokia, Cusco.
-        for (lat, lon) in [(19.4, -99.1), (38.6, -90.1), (-13.5, -72.)] {
-            assert_eq!(all(500., lat, lon), [Some(Corn); 3], "({lat}, {lon})");
-        }
-        // Mexico at 9 ka, but not yet the Ohio valley or the Andes.
-        assert_eq!(choose(9000., 19.4, -99.1, 0.5), Some(Corn));
-        assert_eq!(choose(5000., 40., -83., 0.5), None);
-        assert_eq!(choose(8000., -13.5, -72., 0.5), None);
-        assert_eq!(choose(1000., 40., -83., 0.5), Some(Corn));
-        // Colonial wheat after 1550 in temperate America.
-        assert_eq!(choose(97., 40., -95., 0.9), Some(Wheat));
-        // Harappan, Yellow River and Jomon fields are not paddies.
-        for (age, lat, lon) in [
-            (4500., 23.9, 70.2),
-            (4500., 30.6, 72.9),
-            (6000., 34.8, 111.2),
-            (5000., 35.7, 139.7),
-        ] {
-            assert!(!all(age, lat, lon).contains(&Some(Rice)), "({lat}, {lon})");
-        }
-        // The Yangtze at 8 ka, the Ganges at 3 ka and Japan at 1 ka are.
-        for (age, lat, lon) in [
-            (8000., 30.5, 114.3),
-            (3000., 25.6, 85.1),
-            (1000., 35., 135.8),
-        ] {
-            assert_eq!(choose(age, lat, lon, 0.1), Some(Rice), "({lat}, {lon})");
-        }
-    }
-
     #[test]
     fn farm_rows_follow_the_lane_and_skip_bare_strips() {
         let farm = FieldPatch {

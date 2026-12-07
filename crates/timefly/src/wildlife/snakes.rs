@@ -135,7 +135,7 @@ mod tests {
     fn tropical_constrictor_ranges() {
         let find = |age, c, lat, lon, b, h| {
             (0..120)
-                .filter_map(|seed| modern::choose(age, c, lat, lon, b, h, seed))
+                .filter_map(|seed| modern::years::choose(age, c, lat, lon, b, h, seed))
                 .find(|s| matches!(s, Boa | Python))
         };
         for (c, lat, lon, s) in [

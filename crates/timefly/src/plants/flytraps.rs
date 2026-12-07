@@ -172,11 +172,6 @@ fn setup(
     });
 }
 
-fn in_range(lat: f64, lon: f64) -> bool {
-    // Approximate the Carolina coastal plain around Wilmington.
-    ((lat - 34.23) / 1.08).powi(2) + ((lon + 77.95) / 1.38).powi(2) <= 1.
-}
-
 fn site(view: &PlantView, p: &Plant) -> Option<DVec3> {
     // Short moss cover and flat low ground proxy damp, open patches.
     if p.kind != PlantKind::Moss
@@ -223,7 +218,7 @@ fn attach(
     let (lat, lon) = geo_to_latlon(render_to_geo(
         frame.local_to_dir(v.camera_local_m.x, v.camera_local_m.z),
     ));
-    if !timefly_core::ranges::any(&super::ranges::PLANTS.venus_flytrap, 0., lat, lon) {
+    if !timefly_core::vegetation::cultivated::flytrap_region(lat, lon) {
         return;
     }
     let visibility = || VisibilityRange {
@@ -240,7 +235,7 @@ fn attach(
         commands.entity(tile.entity).insert(Checked);
         let centre = tile.key.centre();
         let (lat, lon) = geo_to_latlon(render_to_geo(frame.local_to_dir(centre.x, centre.y)));
-        if !in_range(lat, lon) {
+        if !timefly_core::vegetation::cultivated::flytrap_range(lat, lon) {
             continue;
         }
         let Some((p, at)) = tile
@@ -346,8 +341,6 @@ mod tests {
     }
     #[test]
     fn coastal_range_and_coloured_lobes() {
-        assert!(in_range(34.23, -77.95) && in_range(33.9, -78.7));
-        assert!(!in_range(32.78, -79.93) && !in_range(27., -81.));
         let mesh = lobe();
         assert!(mesh.count_vertices() > 200);
         assert_eq!(

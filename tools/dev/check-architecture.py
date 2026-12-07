@@ -35,7 +35,8 @@ CONTEXTS = {
     "hydrology": SHARED | {"formats", "region", "surface"},
     "terrain": SHARED | {"hydrology", "region"},
     "spatial": SHARED | {"region", "terrain"},
-    "landuse": SHARED | {"culture", "formats", "region"},
+    "landuse": SHARED | {"culture", "formats", "ranges", "region"},
+    "fauna": SHARED | {"ranges", "region", "vegetation"},
     "maritime": SHARED | {"hydrology", "region", "spatial", "terrain"},
     "ranges": {"deep_time"},
     "settlement": SHARED | {"culture", "hydrology", "landuse", "maritime", "ranges", "region", "spatial",
@@ -112,6 +113,12 @@ LAYER_SEAMS = {
     # cloud it fades through.
     "region/navigate/mod.rs": {"cloud", "plants", "terrain"},
 }
+
+# The shell speaks the ubiquitous language: a game age is a `YearsBp`, and dates go through
+# `YearsBp::calendar_year` / `YearsBp::of_year`, not calendar maths (review §1.1, §3.1). The UI
+# formats ages and the launch flags parse raw input, so they may use bare numbers.
+RAW_AGES = re.compile(r"\b(?:age|years)\s*:\s*f64\b|\bPRESENT_YEAR_CE\s*-")
+RAW_AGE_FILES = ("ui/", "args.rs")
 
 # Message types that are not domain events, so the aspect does not log them (spec §20).
 QUIET_MESSAGES = {
@@ -348,6 +355,9 @@ def violations(core_root=CORE, app_root=APP):
                         continue
                     if re.search(rf"\b(?:crate|super)::{target}\b", source):
                         yield f"{relative} (state) cannot import {target} (presentation)"
+            if crate == app_root and not relative.as_posix().startswith(RAW_AGE_FILES):
+                for raw in RAW_AGES.finditer(source):
+                    yield f"{relative}: `{raw.group()}` should be a YearsBp (or calendar_year)"
             if crate == app_root:
                 for state, allowed in WRITERS.items():
                     if relative.as_posix() in allowed:
@@ -392,6 +402,7 @@ def check_negative_examples():
         )
         (app / "src/read.rs").write_text("fn step(state: Res<FlyState>) {}")
         (app / "src/time.rs").write_text("use crate::water::WaterScene;")
+        (app / "src/dates.rs").write_text("fn shown(age: f64) -> f64 { f64::from(PRESENT_YEAR_CE - 1500) }")
         (app / "src/braces.rs").write_text(
             "#[cfg(test)] mod tests { fn t() { let open = \"{\"; let c = '{'; /* { */ } } "
             "fn go(next: ResMut<NextState< crate::region::RegionState >>) {}"
@@ -429,6 +440,8 @@ def check_negative_examples():
             "other.rs must use the application writer for FlyState",
             "region.rs cannot import ui",
             "time.rs (state) cannot import water (presentation)",
+            "dates.rs: `age: f64` should be a YearsBp (or calendar_year)",
+            "dates.rs: `PRESENT_YEAR_CE -` should be a YearsBp (or calendar_year)",
             "loader.rs: Bare::load needs #[instrument] (spec §20)",
             "write.rs: std::fs::write outside storage needs an #[instrument]ed fn",
             "event.rs: domain event Lost must be registered through DiagnosticsAppExt",

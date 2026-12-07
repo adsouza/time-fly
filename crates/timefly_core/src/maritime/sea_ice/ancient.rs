@@ -1,14 +1,18 @@
 //! Broad icehouse envelopes, not local ice-sheet reconstructions. The boundaries
 //! and rendering weights are approximate. See data/README.md for sources.
-use super::*;
+use super::phanda;
+use crate::geo::{geo_to_latlon, render_to_geo};
+use crate::region::grid::RegionGrid;
+use crate::terrain::blended_height_m;
+use bevy_math::DVec2;
 
-pub(super) struct Climate {
+pub struct Climate {
     edge: f64,
     retreat: f64,
     north: bool,
 }
 
-pub(super) fn climate(ma: f64) -> Option<Climate> {
+pub fn climate(ma: f64) -> Option<Climate> {
     // Width of the temperature comparison and an unresolved terminal retreat.
     // The short Hirnantian event falls inside a single PhanDA stage.
     let (width, terminal) = match ma {
@@ -33,14 +37,14 @@ impl Climate {
 
     // Trace outward across the reconstructed ocean. Only the first land on a
     // bearing can supply bergs. Sample once per streamed patch, not per floe.
-    pub(super) fn source(&self, g: &RegionGrid, at: DVec2) -> f64 {
+    pub fn source(&self, g: &RegionGrid, at: DVec2) -> f64 {
         let basis = g.spec.frame().basis();
         let mut best = 0_f64;
         for i in 0..48 {
             let d = DVec2::from_angle(i as f64 * std::f64::consts::TAU / 48.);
             for j in 1..=24 {
                 let p = at + d * (j as f64 * 15_000.);
-                if p.abs().max_element() > timefly_core::region::APRON_SIZE_M / 2. {
+                if p.abs().max_element() > crate::region::APRON_SIZE_M / 2. {
                     break;
                 }
                 let h = blended_height_m(g, p.x, p.y);
@@ -58,7 +62,7 @@ impl Climate {
         best
     }
 
-    pub(super) fn coverage(&self, lat: f64, source: f64) -> (f64, f64) {
+    pub fn coverage(&self, lat: f64, source: f64) -> (f64, f64) {
         let margin = self.polar(lat) - self.edge;
         let pack = (margin / 12.).clamp(0., 0.94);
         let bergs = source * ((margin + 10.) / 10.).clamp(0., 1.) * (0.025 + 0.06 * self.retreat);
@@ -66,6 +70,7 @@ impl Climate {
     }
 }
 
+#[cfg(test)]
 #[test]
 fn polar_ice_ancient_climate() {
     for ma in [50., 100., 200., 400., 520.] {
