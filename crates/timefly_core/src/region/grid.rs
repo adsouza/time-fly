@@ -219,7 +219,7 @@ impl RegionSpec {
 /// layer is empty. Its footprint and geometry remain available through [`Self::sampled_river`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
-    pub(crate) crater: [super::volcano::Crater; super::volcano::MAX_CRATERS],
+    pub(crate) crater: Vec<super::volcano::Crater>,
     pub(crate) res: u32,
     pub size_m: f64,
     /// Effective elevation (m): sea level is 0. Carved by the rivers where there are any.
@@ -480,7 +480,7 @@ pub struct RegionGrid {
 }
 
 impl RegionGrid {
-    pub fn craters(&self) -> &[super::volcano::Crater; super::volcano::MAX_CRATERS] {
+    pub fn craters(&self) -> &[super::volcano::Crater] {
         &self.inner.crater
     }
     /// The bytes its fields and boulders hold, by capacity.
@@ -488,7 +488,8 @@ impl RegionGrid {
         [&self.inner, &self.apron]
             .iter()
             .map(|f| {
-                f.elevation_m.capacity() * 4
+                f.crater.capacity() * std::mem::size_of::<super::volcano::Crater>()
+                    + f.elevation_m.capacity() * 4
                     + f.surface.capacity() * 4
                     + f.ecology.capacity() * 4
                     + f.landuse.capacity() * 4

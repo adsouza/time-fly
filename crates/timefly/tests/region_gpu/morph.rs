@@ -16,7 +16,13 @@ pub(super) fn cdlod_wgsl() -> String {
         1,
         "terrain_cdlod.wesl's noise import"
     );
-    format!("{NOISE}\n{}", CDLOD.replace(import, ""))
+    format!(
+        "{NOISE}\n{}",
+        CDLOD.replace(import, "").replace(
+            "@group(constants::MATERIAL_BIND_GROUP) @binding(115)",
+            "@group(0) @binding(7)"
+        )
+    )
 }
 /// The floor of the xz tolerance (ruling R13). Positions are in render space (M4 Task 1), so
 /// near the camera they are small and round to a fraction of a millimetre.
@@ -207,6 +213,7 @@ pub(super) struct MorphRig {
     device: wgpu::Device,
     queue: wgpu::Queue,
     pipeline: wgpu::ComputePipeline,
+    volcanic: Vec<[f32; 4]>,
     inner: wgpu::TextureView,
     apron: wgpu::TextureView,
     inner_ecology: wgpu::TextureView,
@@ -243,6 +250,7 @@ impl MorphRig {
         let inner_ecology = ecology_texture(&device, &queue, &grid.inner);
         let apron_ecology = ecology_texture(&device, &queue, &grid.apron);
         MorphRig {
+            volcanic: timefly::terrain::material::volcanic_rows(grid.craters()),
             device,
             queue,
             pipeline,
@@ -289,6 +297,7 @@ impl MorphRig {
                 usage: wgpu::BufferUsages::STORAGE,
             })
         };
+        let volcanic = storage("volcanic", bytemuck::cast_slice(&self.volcanic));
         let terrain_buf = storage("terrain", buffer_bytes);
         let query_buf = storage("queries", bytemuck::cast_slice(queries));
         let bytes = (queries.len() * 32) as u64;
@@ -308,6 +317,10 @@ impl MorphRig {
             label: None,
             layout: &self.pipeline.get_bind_group_layout(0),
             entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 7,
+                    resource: volcanic.as_entire_binding(),
+                },
                 wgpu::BindGroupEntry {
                     binding: 0,
                     resource: terrain_buf.as_entire_binding(),
@@ -806,4 +819,53 @@ fn wesl_shared_edges_agree_on_the_gpu() {
         "only {partial} partly morphed edge vertices"
     );
     assert!(finest > 0, "no LOD 0 patch selected");
+}
+
+#[test]
+#[ignore = "needs a GPU adapter"]
+fn volcanic_feature_height_matches_collision() {
+    use timefly_core::region::volcano::Crater;
+    let mut rng = SplitMix(20261207);
+    for count in [200, 300] {
+        let mut vents = Vec::new();
+        let mut probes = Vec::new();
+        for i in 0..count {
+            let x = (i as f32 - count as f32 / 2.) * 980.;
+            let z = 17. * 8192.;
+            let radius = 35. + rng.unit() * 120.;
+            vents.push(Crater {
+                center_radius_rim: [x, z, radius, 1400.],
+                depth_slope: [80., 0.15, 0., 0.],
+            });
+            for offset in [0., radius, 490., rng.unit() * 500.] {
+                for dz in [-0.03125, 0., 0.03125] {
+                    probes.push([x + offset, z + dz, 1200., 0.]);
+                }
+            }
+        }
+        let mut rows = timefly::terrain::material::volcanic_rows(&vents);
+        let start = rows.len();
+        rows.extend_from_slice(&probes);
+        let entry = r#"
+@group(0) @binding(1) var<storage, read_write> result: array<vec4<f32>>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    if id.x >= arrayLength(&result) { return; }
+    let q = volcanic_features[arrayLength(&volcanic_features) - arrayLength(&result) + id.x];
+    result[id.x] = vec4<f32>(crater_height(TerrainParams(), q.xy, q.z), 0., 0., 0.);
+}
+"#;
+        let shader = cdlod_wgsl().replace("@binding(7)", "@binding(0)");
+        let out = super::plants::run_compute(format!("{shader}\n{entry}"), &rows, probes.len());
+        let mut worst = (0., 0);
+        for (i, [x, z, h, _]) in rows[start..].iter().copied().enumerate() {
+            let collision = vents.iter().fold(h, |bed, vent| vent.height(x, z, bed));
+            let error = (collision - out[i][0]).abs();
+            assert!(error.is_finite());
+            if error > worst.0 {
+                worst = (error, i);
+            }
+        }
+        assert!(worst.0 <= 0.001, "{} m at {:?}", worst.0, probes[worst.1]);
+    }
 }

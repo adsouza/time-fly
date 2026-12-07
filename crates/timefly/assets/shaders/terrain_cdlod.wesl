@@ -1,6 +1,6 @@
 // CDLOD vertex math for the region terrain (M2 design §6.3), shared by terrain.wesl (the main
 // pass) and terrain_prepass.wesl (depth, normal and shadow passes), so every pass displaces a
-// vertex identically. Plain WGSL with no bindings and one import, the shared noise (for the
+// vertex identically. WGSL with a volcanic feature buffer and one import, the shared noise (for the
 // detail relief): the GPU parity test (tests/region_gpu.rs) compiles it on its own, with
 // noise.wesl in place of the import, and a compute entry point.
 //
@@ -50,10 +50,14 @@ struct TerrainParams {
     // terrain/view.rs, see `fog_position`); w: the first shadow cascade's far bound (m), which
     // tells the prepass which cascade it draws (`terrain_prepass.wesl`, M4 Task 5).
     shading: vec4<f32>,
-    // Summit xz, radius and rim elevation in metres. Zero radius disables it.
-    crater: array<vec4<f32>, 3>,
-    // Depth and outer slope. See region::volcano::Crater.
-    crater_shape: array<vec4<f32>, 3>,
+}
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(115) var<storage, read> volcanic_features: array<vec4<f32>>;
+
+fn volcanic_range(xz: vec2<f32>) -> vec2<u32> {
+    if volcanic_features[0].x == 0.0 { return vec2<u32>(0u); }
+    let bin = vec2<u32>(clamp(floor(xz / 8192.0 + vec2<f32>(32.0)), vec2<f32>(0.0), vec2<f32>(63.0)));
+    return vec2<u32>(volcanic_features[1u + bin.y * 64u + bin.x].xy);
 }
 
 // One selected patch (`PatchInstance` in terrain/material.rs), indexed by the entity's MeshTag.
@@ -197,20 +201,21 @@ fn field_height(tex: texture_2d<f32>, field: vec4<f32>, xz: vec2<f32>) -> f32 {
 
 // Mirror Crater::height so the collision surface and the mesh agree between texels.
 fn crater_height(params: TerrainParams, xz: vec2<f32>, h: f32) -> f32 {
-    for (var i = 0u; i < 3u; i++) {
-        let vent = params.crater[i];
+    var height = h;
+    let span = volcanic_range(xz);
+    for (var i = span.x; i < span.y; i += 2u) {
+        let vent = volcanic_features[i];
         let r = vent.z;
-        if r == 0.0 { break; }
         let d = length(xz - vent.xy);
         if d >= r + 400.0 { continue; }
-        let shape = params.crater_shape[i];
+        let shape = volcanic_features[i + 1u];
         let t = clamp((d / r - 0.32) / 0.68, 0.0, 1.0);
         let profile = vent.w - shape.x * (1.0 - t*t*(3.0 - 2.0*t))
             - shape.y * max(d - r, 0.0);
         let a = clamp((d - r - 100.0) / 300.0, 0.0, 1.0);
-        return profile + (h - profile) * (a*a*(3.0 - 2.0*a));
+        height = profile + (height - profile) * (a*a*(3.0 - 2.0*a));
     }
-    return h;
+    return height;
 }
 
 // `blended_height_m`'s blend at region-local xz, of the fields read at `inner_uv` and
@@ -680,9 +685,9 @@ fn terrain_normal(
     xz: vec2<f32>,
 ) -> vec3<f32> {
     var e = texel_step(params, xz);
-    for (var i = 0u; i < 3u; i++) {
-        let vent = params.crater[i];
-        if vent.z == 0.0 { break; }
+    let span = volcanic_range(xz);
+    for (var i = span.x; i < span.y; i += 2u) {
+        let vent = volcanic_features[i];
         let offset = abs(xz - vent.xy);
         if max(offset.x, offset.y) <= vent.z + 400.0 {
             e = 8.0;

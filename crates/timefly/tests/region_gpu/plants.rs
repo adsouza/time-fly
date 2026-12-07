@@ -140,7 +140,7 @@ fn wesl_sway_matches_rust() {
 
 /// Runs a compute shader `src` (its entry `main` reading `queries` at binding 0 and writing one
 /// `vec4<f32>` per output to `out` at binding 1) over `queries`, `outputs` results.
-fn run_compute(src: String, queries: &[[f32; 4]], outputs: usize) -> Vec<[f32; 4]> {
+pub(super) fn run_compute(src: String, queries: &[[f32; 4]], outputs: usize) -> Vec<[f32; 4]> {
     let (device, queue) = gpu();
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("parity"),

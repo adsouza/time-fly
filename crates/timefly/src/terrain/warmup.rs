@@ -324,6 +324,10 @@ fn spawn_warmup(commands: &mut Commands, assets: &mut WarmupAssets) -> RegionWar
         &palette,
         &buffer,
         buffers.add(crate::railways::empty_cuts()),
+        buffers.add(ShaderBuffer::new(
+            super::material::volcanic_rows(grid.craters()),
+            RenderAssetUsages::RENDER_WORLD,
+        )),
         // A uniform value doesn't change a pipeline, so the default options warm every one.
         look_for(&grid, TerrainOptions::default()),
     ));

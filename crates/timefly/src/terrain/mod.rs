@@ -752,6 +752,10 @@ fn build_scene(
         &palette,
         &buffer,
         buffers.add(crate::railways::empty_cuts()),
+        buffers.add(ShaderBuffer::new(
+            material::volcanic_rows(grid.craters()),
+            RenderAssetUsages::RENDER_WORLD,
+        )),
         look_for(grid, options),
     ));
     let (camera, sun) = spawn_region_view(commands, grid);
@@ -807,6 +811,7 @@ fn terrain_material(
     palette: &Handle<Image>,
     buffer: &Handle<ShaderBuffer>,
     rail_cuts: Handle<ShaderBuffer>,
+    volcanic_features: Handle<ShaderBuffer>,
     look: TerrainLook,
 ) -> TerrainMaterial {
     TerrainMaterial {
@@ -819,6 +824,7 @@ fn terrain_material(
         extension: TerrainExtension {
             patches: buffer.clone(),
             rail_cuts,
+            volcanic_features,
             inner_height: fields.inner_height.clone(),
             apron_height: fields.apron_height.clone(),
             inner_surface: fields.inner_surface.clone(),

@@ -346,8 +346,6 @@ impl State {
     }
 }
 
-/// The catalog packing test bounds the number of small summits in a region.
-pub const MAX_CRATERS: usize = 3;
 /// Fine crater parameters for the CPU and WESL ground readers.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Crater {
@@ -366,9 +364,8 @@ impl Crater {
     pub(crate) fn for_region(
         spec: RegionSpec,
         floor: impl Fn(RenderDir) -> Option<f64>,
-    ) -> [Self; MAX_CRATERS] {
-        let mut out = [Self::default(); MAX_CRATERS];
-        let mut slots = out.iter_mut();
+    ) -> Vec<Self> {
+        let mut out = Vec::new();
         let frame = RegionFrame {
             center: spec.center,
         };
@@ -387,7 +384,7 @@ impl Crater {
             };
             let slope =
                 (s.rim_m - v.site.base_m) / (s.extent_m.unwrap_or(v.site.radius_m) - s.radius_m);
-            *slots.next().expect("catalog crater packing") = Self {
+            out.push(Self {
                 center_radius_rim: [
                     x as f32,
                     z as f32,
@@ -395,13 +392,13 @@ impl Crater {
                     (bed + s.depth_m) as f32,
                 ],
                 depth_slope: [s.depth_m as f32, slope as f32, 0., 0.],
-            };
+            });
         }
         out
     }
 
     /// Mirrored by crater_height in terrain_cdlod.wesl.
-    pub(crate) fn height(self, x: f32, z: f32, h: f32) -> f32 {
+    pub fn height(self, x: f32, z: f32, h: f32) -> f32 {
         let [cx, cz, r, rim] = self.center_radius_rim;
         if r == 0. {
             return h;
@@ -612,7 +609,7 @@ mod tests {
             koppen: None,
         };
         let g = RegionGenerator::new(spec(vent(283030).frame.center, 0.), &ocean, None).finish();
-        assert_eq!(g.craters(), &[Crater::default(); MAX_CRATERS]);
+        assert_eq!(g.craters(), &[]);
         assert!(blended_surface_m(&g, 0., 0.) <= 0.);
     }
 
@@ -647,10 +644,7 @@ mod tests {
             assert!((blended_surface_m(&g, 0., 0.) - (rim - depth)).abs() < 1.);
             assert!(nearby_height_bound_m(&g, radius, 0., 10.) >= rim);
         }
-        assert_eq!(
-            grid(341060, 100.).craters(),
-            &[Crater::default(); MAX_CRATERS]
-        );
+        assert_eq!(grid(341060, 100.).craters(), &[]);
         assert_eq!(blended_surface_m(&grid(322160, 0.), 0., 0.), 1883.);
     }
 
@@ -704,25 +698,7 @@ mod tests {
     }
 
     #[test]
-    fn volcano_crater_capacity_covers_every_region_and_both_summits_draw() {
-        // Any two craters intersecting the square must lie within its
-        // diagonal plus two margins. Count all possible neighbours.
-        let reach = (super::super::REGION_SIZE_M + 1800.) * 2_f64.sqrt() / EARTH_RADIUS_M;
-        let small: Vec<_> = VENTS
-            .iter()
-            .filter(|v| v.site.states.iter().any(State::small))
-            .collect();
-        for v in &small {
-            assert!(
-                small
-                    .iter()
-                    .filter(|u| u.frame.center.0.distance(v.frame.center.0) <= reach)
-                    .count()
-                    <= MAX_CRATERS,
-                "{}",
-                v.site.name
-            );
-        }
+    fn volcano_both_nearby_summits_draw() {
         let a = vent(352050).frame.center;
         let b = vent(352071).frame.center;
         let frame = RegionFrame {
