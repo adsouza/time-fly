@@ -147,6 +147,32 @@ impl Builder {
     }
 }
 
+impl Builder {
+    /// [`Self::smooth_mesh`] with a vertex-colour gradient for a hull: darker toward the keel
+    /// at `low` (m), full colour from `high` up, and a little lighter where a face looks up.
+    pub fn graded_mesh(&self, low: f32, high: f32) -> Mesh {
+        let mesh = self.smooth_mesh();
+        let p = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|a| a.as_float3())
+            .unwrap_or_default();
+        let n = mesh
+            .attribute(Mesh::ATTRIBUTE_NORMAL)
+            .and_then(|a| a.as_float3())
+            .unwrap_or_default();
+        let colours: Vec<[f32; 4]> = p
+            .iter()
+            .zip(n)
+            .map(|(p, n)| {
+                let t = ((p[1] - low) / (high - low).max(1e-3)).clamp(0., 1.);
+                let shade = (0.6 + 0.4 * t * t * (3. - 2. * t)) * (1. + 0.08 * n[1].max(0.));
+                [shade, shade, shade, 1.]
+            })
+            .collect();
+        mesh.with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
+    }
+}
+
 /// Faces meeting at a sharper angle than this keep a hard edge in [`Builder::smooth_mesh`]: wide
 /// enough to round the six-sided prisms and the eight-sided tapers, narrow enough to keep their
 /// square end caps and boxes crisp.

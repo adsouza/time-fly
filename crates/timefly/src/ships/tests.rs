@@ -368,12 +368,24 @@ fn every_kit_keeps_to_its_hull() {
                 assert!((*p + *foot).x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
             }
         }
-        assert!(
-            g.body.len() + g.sails.len() <= 8,
-            "{}: {} draws",
-            t.id,
-            g.body.len() + g.sails.len()
-        );
+        // Every oar shares one mesh and material (one instanced draw), as does the wheel.
+        if let Some((oar, pins)) = &g.oars {
+            triangles += meshes::triangle_count(&oar.mesh()) * pins.len();
+            for (thole, _) in pins {
+                assert!(thole.x.abs() <= half_l + 1e-3, "{}: {thole:?}", t.id);
+            }
+        }
+        if let Some((wheel, _, axle)) = &g.wheel {
+            triangles += meshes::triangle_count(&wheel.mesh());
+            for p in wheel.positions() {
+                assert!((*p + *axle).x.abs() <= half_l + 1e-3, "{}: {p:?}", t.id);
+            }
+        }
+        let draws = g.body.len()
+            + g.sails.len()
+            + usize::from(g.oars.is_some())
+            + usize::from(g.wheel.is_some());
+        assert!(draws <= 8, "{}: {draws} draws", t.id);
         assert!(triangles < 2_000, "{}: {triangles}", t.id);
     }
     // The river types sail first.
@@ -404,6 +416,52 @@ fn every_kit_keeps_to_its_hull() {
         .map(|p| p.y)
         .fold(f32::MIN, f32::max);
     assert!(highest > harappan.form.deck_m + 1.5, "{highest}");
+}
+
+/// Oars sweep aft through the water and come out of it to swing forward; the stern wheel's
+/// paddles move aft along the bottom; a mast that carries sail is rigged.
+#[test]
+fn oars_row_wheels_turn_and_masts_are_rigged() {
+    let quarter = super::OAR_STROKE_S / 4.0;
+    for side in [-1.0f32, 1.0] {
+        let tip = |t: f32| {
+            let stroke = super::ShipStroke::Oar {
+                thole: Vec3::ZERO,
+                side,
+            };
+            stroke
+                .pose(t)
+                .transform_point(Vec3::new(0.0, -0.55, 0.8).normalize() * 4.0)
+        };
+        // At the catch the blade is forward, at the finish aft; it is out over the
+        // water only on the way forward, and always on its own side.
+        assert!(tip(0.0).x > 1.0 && tip(2.0 * quarter).x < -1.0, "{side}");
+        assert!(tip(quarter).y < tip(3.0 * quarter).y, "{side}");
+        for k in 0..8 {
+            assert!(tip(k as f32 * quarter / 2.0).z * side > 2.0, "{side} {k}");
+        }
+    }
+    let wheel = super::ShipStroke::Wheel { axle: Vec3::ZERO };
+    let paddle = |t: f32| wheel.pose(t).transform_point(Vec3::new(0.0, -1.0, 0.0));
+    assert!(paddle(0.1).x < paddle(0.0).x, "the bottom paddle moves aft");
+    let kit = kits::kit("european-sailing-ship").unwrap();
+    let v = shipped_vessels()
+        .iter()
+        .find(|v| v.type_id == "european-sailing-ship")
+        .unwrap();
+    let rigged = meshes::kit_geometry(&kit, &v.hull);
+    let mut bare = kit.clone();
+    for m in &mut bare.masts {
+        m.rig = kits::Rig::None;
+    }
+    let unrigged = meshes::kit_geometry(&bare, &v.hull);
+    let ropes = |g: &meshes::KitGeometry| {
+        g.body
+            .iter()
+            .find(|(c, _)| *c == kit.spar_colour)
+            .map_or(0, |(_, b)| b.positions().len())
+    };
+    assert!(ropes(&rigged) > ropes(&unrigged));
 }
 
 /// The boat renders of 2026-12-04: a boat 8 km off floated 5 m over the curved water, and the
