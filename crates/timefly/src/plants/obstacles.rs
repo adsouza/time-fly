@@ -274,8 +274,10 @@ fn update_near_obstacles(
     tiles: Option<Res<PlantTiles>>,
     rocks: Option<Res<RegionBoulders>>,
     boxes: Option<Res<BoxObstacles>>,
-    moving: Option<Res<MovingObstacles>>,
-    aviation: Option<Res<crate::airports::AirportObstacles>>,
+    (moving, aviation): (
+        Option<Res<MovingObstacles>>,
+        Option<Res<crate::airports::AirportObstacles>>,
+    ),
     mut build: ResMut<ObstacleBuild>,
     (mut near, mut tops): (ResMut<NearObstacles>, ResMut<NearTreeTops>),
 ) {

@@ -488,11 +488,9 @@ fn stands(r: &Strip) -> Vec<Flight> {
 
 fn sync(
     mut commands: Commands,
-    scene: Option<Res<TerrainScene>>,
-    fly: Option<Res<FlyState>>,
+    (scene, fly): (Option<Res<TerrainScene>>, Option<Res<FlyState>>),
     time: Res<Time<Virtual>>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut state: Local<Scene>,
     mut obstacles: ResMut<AirportObstacles>,
     mut props: Query<&mut Transform, With<Propeller>>,
