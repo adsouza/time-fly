@@ -340,6 +340,12 @@ impl IceCollection {
     }
 }
 
+static KENYA_ICE: LazyLock<IceCollection> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(
+        "../../../../data/volcanoes/outlines/mount-kenya.geojson"
+    ))
+    .expect("Mount Kenya survey")
+});
 static KILIMANJARO_ICE: LazyLock<IceCollection> = LazyLock::new(|| {
     let ice: IceCollection = serde_json::from_str(include_str!(
         "../../../../data/volcanoes/outlines/kilimanjaro.geojson"
@@ -598,7 +604,19 @@ fn profile(
         height,
         sea: coast.then_some(height < 0.),
         lake: lake.map(|l| l + shift),
-        deposit: if v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age) {
+        deposit: if (v.site.id == "kilimanjaro" && r < 6000. && KILIMANJARO_ICE.contains(dir, age))
+            || (v.site.id == "mount-kenya" && r < 2000. && KENYA_ICE.contains(dir, age))
+            || (v.site.id == "mount-baker" && r < 2300. && (x - 260.).hypot(z - 810.) > 380.)
+            || (v.site.id == "nevado-del-ruiz"
+                && age.0 <= 97.
+                && r > 460.
+                && r < if age.0 <= 2. {
+                    1579.
+                } else if age.0 <= 41. {
+                    1940.
+                } else {
+                    2380.
+                }) {
             Some((Deposit::Ice, 0.))
         } else if r < extent * 0.58 && height > 0. {
             let years = s.through_years_ago - age.0;
@@ -613,6 +631,28 @@ fn profile(
         small_crater: s.small() && r < 900.,
         owns_water: coast || (r <= base * 0.68 && s.form != Form::Plateau),
     };
+    // A long runout envelope must not replace the surrounding valley with the
+    // edifice base. Preserve existing sites' legacy blend width.
+    if v.site.id == "nevado-del-ruiz"
+        || v.site.id == "tolbachik"
+        || v.site.id == "bandai"
+        || v.site.id == "novarupta-katmai"
+    {
+        let outer = extent.max(
+            v.site
+                .landforms
+                .iter()
+                .filter(|f| f.active(age))
+                .map(|f| f.center_m[0].hypot(f.center_m[1]) + f.extent_m)
+                .fold(0., f64::max),
+        );
+        let weight = 1. - ramp(outer, outer + 400., r);
+        stamp.height = original + (stamp.height - original) * weight;
+        stamp.owns_water &= weight > 0.;
+        if weight == 0. {
+            stamp.lake = None;
+        }
+    }
     if s.form == Form::Terrain {
         stamp.height = original;
         stamp.owns_water = false;
@@ -780,6 +820,37 @@ mod tests {
                         );
                         let surface = |s: Stamp| (s.height, s.sea, s.lake);
                         let live = stamp(dir, YearsBp(age), |_| 0., 1500.);
+                        let added = nearby(dir)
+                            .filter(|n| {
+                                matches!(
+                                    n.site.id.as_str(),
+                                    "bezymianny" | "tolbachik" | "nyamuragira" | "tongariro"
+                                )
+                            })
+                            .collect::<Vec<_>>();
+                        // Only a named overlapping edifice can change this probe.
+                        // Check the migrated sources and then the ordered composite.
+                        let live = if added.is_empty() {
+                            live
+                        } else {
+                            let original = stamp_vents(
+                                nearby(dir).filter(|n| !added.iter().any(|a| std::ptr::eq(*a, *n))),
+                                dir,
+                                YearsBp(age),
+                                |_| 0.,
+                                1500.,
+                            );
+                            let mut expected = original.as_ref().map_or(1500., |s| s.height);
+                            for extra in added {
+                                if let Some(layer) =
+                                    profile(extra, dir, YearsBp(age), |_| 0., expected)
+                                {
+                                    expected = layer.height;
+                                }
+                            }
+                            assert_eq!(live.as_ref().map_or(1500., |s| s.height), expected);
+                            original
+                        };
                         assert_eq!(
                             live.map(surface),
                             sample.as_ref().map(|s| (s.height, s.sea, s.lake)),
@@ -832,8 +903,8 @@ mod tests {
 
     #[test]
     fn volcano_catalog_is_ordered_and_cited() {
-        assert_eq!(VENTS.len(), 65);
-        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 8);
+        assert_eq!(VENTS.len(), 81);
+        assert_eq!(VENTS.iter().filter(|v| v.site.coast.is_some()).count(), 11);
         for v in VENTS.iter() {
             let site = &v.site;
             if let Some(target) = site.reference_bed_m {
@@ -1343,4 +1414,27 @@ fn volcano_a_collapse_facing_east_differs_from_west() {
     assert_eq!(scar(90.).cut(900., 0., 2100.), 1310.);
     assert_eq!(scar(270.).cut(900., 0., 2100.), 2100.);
     assert_eq!(scar(90.).cut(3200., 0., 2100.), 2100.);
+}
+
+#[test]
+fn volcano_second_tier_changes_at_the_documented_stops() {
+    for (id, x, z, older, younger) in [
+        ("capelinhos", 0., 0., 97., 35.),
+        ("nishinoshima", 650., 0., 35., 0.),
+        ("rabaul", -2900., 1300., 250., 97.),
+        ("unzen", 0., 0., 35., 0.),
+        ("bezymianny", 0., 0., 35., 0.),
+        ("santa-maria", -1700., 1900., 250., 97.),
+        ("anak-ranakah", 0., 0., 97., 35.),
+        ("tolbachik", 2200., 6700., 35., 0.),
+        ("arenal", -1600., 0., 97., 35.),
+        ("nevado-del-ruiz", 48000., -7400., 97., 35.),
+    ] {
+        let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+        let p = |age| profile(v, v.frame.local_to_dir(x, z), YearsBp(age), |_| 0., 1300.).unwrap();
+        assert!((p(older).height - p(younger).height).abs() > 1., "{id}");
+        if id == "nevado-del-ruiz" {
+            assert!(!p(older).buried && p(younger).buried);
+        }
+    }
 }

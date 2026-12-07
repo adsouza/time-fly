@@ -68,7 +68,13 @@ static OUTLINES: LazyLock<HashMap<String, Outline>> = LazyLock::new(|| {
         "novarupta-katmai",
         "batur",
         "bandai",
-        "deception-island"
+        "deception-island",
+        "rabaul",
+        "capelinhos",
+        "nishinoshima",
+        "arenal",
+        "tolbachik",
+        "nevado-del-ruiz"
     );
     map
 });

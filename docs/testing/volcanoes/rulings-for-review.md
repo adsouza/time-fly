@@ -80,3 +80,17 @@ per radius for larger basins. Sub-cell channels still need a field check.
   The 1967 and 1970 changes share the 1991 stop.
 - Yasur uses the VMGD summit dimensions and historical activity interval.
   The three vent sizes and spacing are schematic.
+
+## Regional sites
+
+- Capelinhos and Rabaul use schematic historical margins. Nishinoshima uses
+  a schematic interpretation of the GSI survey summary. No GSI map geometry
+  is redistributed. Check the surviving islet and the post-2013 shoreline.
+- Dome and lava margins are approximate. Unzen's partial dome is visible at
+  1991. The western flank of Arenal retains the separate reservoir work.
+- The full-decade filter hides Masaya's 2015–24 and Ambrym's 2000s–2018
+  lava lakes at Present. Short-lived eruptions have no additional stops.
+- The last measured Mount Kenya margin is the 2021–22 proxy. The Ruiz ice
+  cap uses a circular approximation with the summit crater excluded, sized
+  to IDEAM's 2024 area. Earlier margins and Baker's ice are schematic.
+  Check the Lagunilla corridor and the placement exclusion at Armero.

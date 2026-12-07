@@ -83,3 +83,14 @@ metres until it covers the [USGS historical areas](https://eros.usgs.gov/earthsh
 of 12.1 km² (1912) and 3.3 km² (1989) before simplification. Uniform buffering
 cannot recover individual vanished glaciers or the actual position of the ice front.
 Earlier stops use climate snow. Small fragments can fall between regional samples.
+
+## Mount Kenya ice
+
+[Mount Kenya](outlines/mount-kenya.geojson) uses the same Hinzmann et al.
+(2024) [PANGAEA dataset](https://doi.org/10.1594/PANGAEA.963210) and CC BY
+4.0 terms as Kilimanjaro. The central estimate comes from
+`Mount_Kenia_Glaciers.shp` (MD5 `8e126b39930f21e973a9fa41946da68e`).
+Dissolve and simplify as above. The schematic earlier buffers target the
+approximate [historical areas plotted by Kaser et al.](https://web-static-aws.seas.harvard.edu/climate/eli/Courses/global-change-debates/Sources/Mountain-glaciers/more/Older-debate-Kilimanjaro/Kaser-etal-2004-Kilimanjaro.pdf)
+of 1.6 km² around 1900 and 0.42 km² around 1993. These are proxies for 1929
+and 1991. Only the 2021–22 perimeter is survey-derived.

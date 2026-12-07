@@ -2006,5 +2006,979 @@
         "from_years_ago": 26000
       }
     ]
+  },
+  {
+    "id": "capelinhos",
+    "name": "Capelinhos",
+    "gvp": 382010,
+    "lat": 38.603,
+    "lon": -28.832,
+    "radius_m": 1550,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 35,
+        "form": "cinder",
+        "rim_m": 145,
+        "radius_m": 96,
+        "depth_m": 39,
+        "extent_m": 635
+      },
+      {
+        "through_years_ago": 69,
+        "form": "cinder",
+        "rim_m": 160,
+        "radius_m": 115,
+        "depth_m": 40,
+        "extent_m": 910
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": -45,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 106,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=382010"
+    ],
+    "events": [
+      {
+        "id": "capelinhos-1957",
+        "changes_land": true,
+        "years_ago": 69,
+        "text": "the 1957–58 eruption extended the western tip of Faial"
+      }
+    ],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "capelinhos#headland",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      },
+      {
+        "outline": "capelinhos#join",
+        "from_years_ago": 69,
+        "kind": "shore",
+        "after_m": 41,
+        "before_m": -16
+      }
+    ]
+  },
+  {
+    "id": "nishinoshima",
+    "name": "Nishinoshima",
+    "gvp": 284096,
+    "lat": 27.247,
+    "lon": 140.874,
+    "radius_m": 2050,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 13,
+        "form": "cinder",
+        "rim_m": 250,
+        "radius_m": 165,
+        "depth_m": 75,
+        "extent_m": 1350
+      },
+      {
+        "through_years_ago": 53,
+        "form": "cinder",
+        "rim_m": 52,
+        "radius_m": 64,
+        "depth_m": 17,
+        "extent_m": 565
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": -45,
+        "radius_m": 0,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 175,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=284096",
+      "https://www.gsi.go.jp/kokusaikoryu/kokusaikoryu-e30077.html"
+    ],
+    "events": [
+      {
+        "id": "nishinoshima-1973",
+        "changes_land": true,
+        "years_ago": 53,
+        "text": "new islets joined the old island in 1973–74"
+      },
+      {
+        "id": "nishinoshima-2013",
+        "changes_land": true,
+        "years_ago": 13,
+        "text": "lava enlarged the island from 2013"
+      }
+    ],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "nishinoshima#island",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      },
+      {
+        "outline": "nishinoshima#old-islet",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": 18,
+        "before_m": 18
+      }
+    ]
+  },
+  {
+    "id": "rabaul",
+    "name": "Rabaul",
+    "gvp": 252140,
+    "lat": -4.271,
+    "lon": 152.203,
+    "radius_m": 7900,
+    "base_m": -45,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 455,
+        "radius_m": 4600,
+        "depth_m": 610,
+        "extent_m": 6500
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": -155,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=252140"
+    ],
+    "events": [
+      {
+        "id": "rabaul-1878",
+        "changes_land": true,
+        "years_ago": 148,
+        "text": "Vulcan emerged in 1878"
+      },
+      {
+        "id": "rabaul-1937",
+        "changes_land": true,
+        "years_ago": 89,
+        "text": "the 1937 eruption connected Vulcan to the shore"
+      },
+      {
+        "id": "rabaul-1994",
+        "changes_land": true,
+        "years_ago": 32,
+        "text": "the 1994 eruption buried part of the town"
+      }
+    ],
+    "coast": "mapped",
+    "features": [
+      {
+        "outline": "rabaul#harbour",
+        "from_years_ago": 26000,
+        "kind": "shore"
+      },
+      {
+        "outline": "rabaul#outlet",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": -66,
+        "before_m": -66
+      },
+      {
+        "outline": "rabaul#vulcan",
+        "from_years_ago": 148,
+        "kind": "shore",
+        "after_m": 74,
+        "before_m": -36
+      },
+      {
+        "outline": "rabaul#neck",
+        "from_years_ago": 89,
+        "kind": "shore",
+        "after_m": 30,
+        "before_m": -19
+      },
+      {
+        "outline": "rabaul#tavurvur",
+        "from_years_ago": 26000,
+        "kind": "shore",
+        "after_m": 198,
+        "before_m": 198
+      },
+      {
+        "outline": "rabaul#ash",
+        "from_years_ago": 32,
+        "kind": "deposit",
+        "thickness_m": 9,
+        "class": "ash"
+      }
+    ]
+  },
+  {
+    "id": "unzen",
+    "name": "Unzen",
+    "gvp": 282100,
+    "lat": 32.761,
+    "lon": 130.299,
+    "radius_m": 8900,
+    "base_m": 80,
+    "states": [
+      {
+        "through_years_ago": 31,
+        "form": "dome",
+        "rim_m": 1483,
+        "radius_m": 85,
+        "depth_m": 0,
+        "extent_m": 4300
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1359,
+        "radius_m": 80,
+        "depth_m": 0,
+        "extent_m": 4300
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "dome",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 70,
+        "extent_m": 510,
+        "rim_m": 1400,
+        "depth_m": 0,
+        "from_years_ago": 36,
+        "until_years_ago": 31
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          4400,
+          0
+        ],
+        "radius_m": 180,
+        "extent_m": 1700,
+        "rim_m": 819,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          4950,
+          60
+        ],
+        "radius_m": 730,
+        "extent_m": 1100,
+        "rim_m": 660,
+        "depth_m": 370,
+        "from_years_ago": 234,
+        "aspect": 1.5,
+        "bearing_deg": 90
+      }
+    ],
+    "reference_bed_m": 1483,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=282100"
+    ],
+    "events": [
+      {
+        "id": "unzen-1792",
+        "changes_land": true,
+        "years_ago": 234,
+        "text": "the 1792 collapse scarred Mayuyama"
+      },
+      {
+        "id": "unzen-1990",
+        "changes_land": true,
+        "years_ago": 36,
+        "text": "a new dome rose above the summit in 1990–95"
+      }
+    ]
+  },
+  {
+    "id": "bezymianny",
+    "name": "Bezymianny",
+    "gvp": 300250,
+    "lat": 55.972,
+    "lon": 160.595,
+    "radius_m": 4750,
+    "base_m": 1330,
+    "states": [
+      {
+        "through_years_ago": 70,
+        "form": "collapse",
+        "rim_m": 2640,
+        "radius_m": 760,
+        "depth_m": 520,
+        "collapse": {
+          "bearing_deg": 110,
+          "half_width_m": 845,
+          "runout_m": 2850,
+          "floor_m": 1970,
+          "grade": 0.11
+        }
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3085,
+        "radius_m": 125,
+        "depth_m": 55
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "dome",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 115,
+        "extent_m": 720,
+        "rim_m": 2740,
+        "depth_m": 0,
+        "from_years_ago": 70,
+        "until_years_ago": 34
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          0,
+          0
+        ],
+        "radius_m": 115,
+        "extent_m": 860,
+        "rim_m": 2882,
+        "depth_m": 0,
+        "from_years_ago": 34
+      }
+    ],
+    "reference_bed_m": 2882,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=300250"
+    ],
+    "events": [
+      {
+        "id": "bezymianny-1956",
+        "changes_land": true,
+        "years_ago": 70,
+        "text": "the 1956 collapse opened the eastern flank around a new dome"
+      }
+    ]
+  },
+  {
+    "id": "santa-maria",
+    "name": "Santa María and Santiaguito",
+    "gvp": 342030,
+    "lat": 14.757,
+    "lon": -91.552,
+    "radius_m": 6900,
+    "base_m": 1170,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3745,
+        "radius_m": 80,
+        "depth_m": 25
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          -1400,
+          1470
+        ],
+        "radius_m": 870,
+        "extent_m": 1250,
+        "rim_m": 2890,
+        "depth_m": 650,
+        "from_years_ago": 124
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          -1700,
+          1900
+        ],
+        "radius_m": 110,
+        "extent_m": 790,
+        "rim_m": 2520,
+        "depth_m": 0,
+        "from_years_ago": 104
+      },
+      {
+        "kind": "dome",
+        "center_m": [
+          -2420,
+          1940
+        ],
+        "radius_m": 95,
+        "extent_m": 530,
+        "rim_m": 2410,
+        "depth_m": 0,
+        "from_years_ago": 85
+      }
+    ],
+    "reference_bed_m": 3720,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=342030"
+    ],
+    "events": [
+      {
+        "id": "santa-maria-1902",
+        "changes_land": true,
+        "years_ago": 124,
+        "text": "the 1902 eruption excavated the southwest flank"
+      },
+      {
+        "id": "santa-maria-1922",
+        "changes_land": true,
+        "years_ago": 104,
+        "text": "Santiaguito began growing in 1922"
+      }
+    ]
+  },
+  {
+    "id": "anak-ranakah",
+    "name": "Anak Ranakah",
+    "gvp": 264071,
+    "lat": -8.637,
+    "lon": 120.5302,
+    "radius_m": 3200,
+    "base_m": 1400,
+    "states": [
+      {
+        "through_years_ago": 39,
+        "form": "dome",
+        "rim_m": 2100,
+        "radius_m": 42,
+        "depth_m": 0,
+        "extent_m": 490
+      },
+      {
+        "through_years_ago": 26000,
+        "form": "plain",
+        "rim_m": 1940,
+        "radius_m": 0,
+        "depth_m": 0,
+        "extent_m": 490
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "dome",
+        "center_m": [
+          -1250,
+          -750
+        ],
+        "radius_m": 155,
+        "extent_m": 1170,
+        "rim_m": 2350,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 2100,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=264071"
+    ],
+    "events": [
+      {
+        "id": "anak-ranakah-1987",
+        "changes_land": true,
+        "years_ago": 39,
+        "text": "a new dome rose in 1987"
+      }
+    ]
+  },
+  {
+    "id": "tolbachik",
+    "name": "Tolbachik",
+    "gvp": 300240,
+    "lat": 55.832,
+    "lon": 160.326,
+    "radius_m": 26500,
+    "base_m": 960,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3611,
+        "radius_m": 395,
+        "depth_m": 215,
+        "extent_m": 7700
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 3396,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=300240"
+    ],
+    "events": [
+      {
+        "id": "tolbachik-1975",
+        "changes_land": true,
+        "years_ago": 51,
+        "text": "the 1975–76 fissures built a row of cones"
+      },
+      {
+        "id": "tolbachik-2012",
+        "changes_land": true,
+        "years_ago": 14,
+        "text": "new lava fields spread in 2012–13"
+      }
+    ],
+    "vent_chains": [
+      {
+        "start_m": [
+          -3900,
+          9100
+        ],
+        "end_m": [
+          -6200,
+          16800
+        ],
+        "count": 14,
+        "radius_m": 146,
+        "height_m": 195,
+        "depth_m": 95,
+        "extent_m": 390,
+        "from_years_ago": 51
+      },
+      {
+        "start_m": [
+          850,
+          3100
+        ],
+        "end_m": [
+          2300,
+          5900
+        ],
+        "count": 7,
+        "radius_m": 110,
+        "height_m": 125,
+        "depth_m": 68,
+        "extent_m": 220,
+        "from_years_ago": 14
+      }
+    ],
+    "features": [
+      {
+        "outline": "tolbachik#southern",
+        "from_years_ago": 51,
+        "kind": "flow",
+        "thickness_m": 15,
+        "class": "lava"
+      },
+      {
+        "outline": "tolbachik#eastern",
+        "from_years_ago": 14,
+        "kind": "flow",
+        "thickness_m": 18,
+        "class": "lava"
+      }
+    ]
+  },
+  {
+    "id": "arenal",
+    "name": "Arenal",
+    "gvp": 345033,
+    "lat": 10.463,
+    "lon": -84.703,
+    "radius_m": 4120,
+    "base_m": 550,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 1670,
+        "radius_m": 100,
+        "depth_m": 55
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 1615,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=345033"
+    ],
+    "events": [
+      {
+        "id": "arenal-1968",
+        "changes_land": true,
+        "years_ago": 58,
+        "text": "lava spread down the western flank from 1968"
+      }
+    ],
+    "features": [
+      {
+        "outline": "arenal#west",
+        "from_years_ago": 58,
+        "kind": "flow",
+        "thickness_m": 10,
+        "class": "lava"
+      },
+      {
+        "outline": "arenal#northwest",
+        "from_years_ago": 26,
+        "kind": "flow",
+        "thickness_m": 8,
+        "class": "lava"
+      }
+    ]
+  },
+  {
+    "id": "fuego-acatenango",
+    "name": "Fuego and Acatenango",
+    "gvp": 342090,
+    "lat": 14.473,
+    "lon": -90.88,
+    "radius_m": 7200,
+    "base_m": 1420,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3763,
+        "radius_m": 145,
+        "depth_m": 72
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          430,
+          -3100
+        ],
+        "radius_m": 160,
+        "extent_m": 2640,
+        "rim_m": 3976,
+        "depth_m": 93,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 3691,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=342090",
+      "https://volcano.si.edu/volcano.cfm?vn=342080"
+    ],
+    "events": [],
+    "activity": [
+      {
+        "kind": "plume",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=342090",
+        "from": 2002,
+        "to": 2026
+      }
+    ]
+  },
+  {
+    "id": "masaya",
+    "name": "Masaya",
+    "gvp": 344100,
+    "lat": 11.985,
+    "lon": -86.165,
+    "radius_m": 4570,
+    "base_m": 230,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 594,
+        "radius_m": 320,
+        "depth_m": 200
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          -780,
+          60
+        ],
+        "radius_m": 315,
+        "extent_m": 460,
+        "rim_m": 577,
+        "depth_m": 140,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "caldera",
+        "center_m": [
+          850,
+          -260
+        ],
+        "radius_m": 360,
+        "extent_m": 475,
+        "rim_m": 540,
+        "depth_m": 185,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 394,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=344100"
+    ],
+    "events": [],
+    "activity": [
+      {
+        "kind": "lava_lake",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=344100",
+        "from": 2015,
+        "to": 2024
+      },
+      {
+        "kind": "fumarole",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=344100",
+        "from": 1986,
+        "to": 2026
+      }
+    ]
+  },
+  {
+    "id": "ambrym",
+    "name": "Ambrym",
+    "gvp": 257040,
+    "lat": -16.25,
+    "lon": 168.12,
+    "radius_m": 10400,
+    "base_m": 340,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "caldera",
+        "rim_m": 1334,
+        "radius_m": 5500,
+        "depth_m": 495
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          -1940,
+          0
+        ],
+        "radius_m": 355,
+        "extent_m": 1440,
+        "rim_m": 1270,
+        "depth_m": 250,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          1350,
+          -650
+        ],
+        "radius_m": 315,
+        "extent_m": 1450,
+        "rim_m": 1180,
+        "depth_m": 210,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 839,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=257040"
+    ],
+    "events": [],
+    "activity": [
+      {
+        "kind": "lava_lake",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=257040",
+        "from": 2002,
+        "to": 2018,
+        "lat": -16.25,
+        "lon": 168.1018
+      },
+      {
+        "kind": "lava_lake",
+        "source": "https://volcano.si.edu/volcano.cfm?vn=257040",
+        "from": 2004,
+        "to": 2018,
+        "lat": -16.2442,
+        "lon": 168.1326
+      }
+    ]
+  },
+  {
+    "id": "nevado-del-ruiz",
+    "name": "Nevado del Ruiz",
+    "gvp": 351020,
+    "lat": 4.892,
+    "lon": -75.324,
+    "radius_m": 53500,
+    "base_m": 2890,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5279,
+        "radius_m": 460,
+        "depth_m": 250,
+        "extent_m": 9550
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 5029,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=351020",
+      "https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/glaciares/nevado-del-ruiz",
+      "https://www.usgs.gov/publications/perturbation-and-melting-snow-and-ice-13-november-1985-eruption-nevado-del-ruiz"
+    ],
+    "events": [
+      {
+        "id": "ruiz-1985",
+        "changes_land": true,
+        "years_ago": 41,
+        "text": "the 1985 lahars buried Armero"
+      }
+    ],
+    "features": [
+      {
+        "outline": "nevado-del-ruiz#lagunilla",
+        "from_years_ago": 41,
+        "kind": "deposit",
+        "thickness_m": 4,
+        "class": "lahar"
+      },
+      {
+        "outline": "nevado-del-ruiz#armero",
+        "from_years_ago": 41,
+        "kind": "deposit",
+        "thickness_m": 3,
+        "class": "lahar",
+        "buried": true
+      }
+    ]
+  },
+  {
+    "id": "mount-kenya",
+    "name": "Mount Kenya",
+    "lat": -0.152,
+    "lon": 37.308,
+    "radius_m": 8100,
+    "base_m": 3300,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 5199,
+        "radius_m": 62,
+        "depth_m": 0
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "cone",
+        "center_m": [
+          315,
+          260
+        ],
+        "radius_m": 38,
+        "extent_m": 275,
+        "rim_m": 5188,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      },
+      {
+        "kind": "cone",
+        "center_m": [
+          1230,
+          540
+        ],
+        "radius_m": 50,
+        "extent_m": 545,
+        "rim_m": 4985,
+        "depth_m": 0,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 5199,
+    "sources": [
+      "https://whc.unesco.org/en/list/800/",
+      "https://doi.org/10.1594/PANGAEA.963210"
+    ],
+    "events": []
+  },
+  {
+    "id": "mount-baker",
+    "name": "Mount Baker",
+    "gvp": 321010,
+    "lat": 48.777,
+    "lon": -121.813,
+    "radius_m": 8600,
+    "base_m": 1370,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 3285,
+        "radius_m": 95,
+        "depth_m": 10
+      }
+    ],
+    "landforms": [
+      {
+        "kind": "caldera",
+        "center_m": [
+          260,
+          810
+        ],
+        "radius_m": 375,
+        "extent_m": 620,
+        "rim_m": 3090,
+        "depth_m": 155,
+        "from_years_ago": 26000
+      }
+    ],
+    "reference_bed_m": 3275,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=321010"
+    ],
+    "events": []
+  },
+  {
+    "id": "longonot",
+    "name": "Longonot",
+    "gvp": 222100,
+    "lat": -0.914,
+    "lon": 36.456,
+    "radius_m": 4950,
+    "base_m": 1920,
+    "states": [
+      {
+        "through_years_ago": 26000,
+        "form": "cone",
+        "rim_m": 2776,
+        "radius_m": 900,
+        "depth_m": 315
+      }
+    ],
+    "landforms": [],
+    "reference_bed_m": 2461,
+    "sources": [
+      "https://volcano.si.edu/volcano.cfm?vn=222100"
+    ],
+    "events": []
   }
 ]
