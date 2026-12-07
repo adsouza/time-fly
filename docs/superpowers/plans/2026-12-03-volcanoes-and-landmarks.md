@@ -33,7 +33,7 @@ crater in 1929.
 ### 1.2 What the milestone adds
 
 - **A volcano table** (`data/volcanoes/volcanoes.json`), hand-authored and cited. Each entry
-  holds a Smithsonian Global Volcanism Program (GVP) volcano number, summit position and
+  holds a site ID, a Smithsonian Global Volcanism Program (GVP) number where available, position and
   elevation, form (stratovolcano, shield, caldera, cinder cone, lava dome), base and crater or
   caldera dimensions, the age the edifice formed, dated **era states** (below), activity, and
   dated eruptions for captions. Source: GVP *Volcanoes of the World* (free use with citation;
@@ -60,7 +60,7 @@ crater in 1929.
   lakes in every modern-terrain era, so a lake whose caldera is younger than a stop (Crater Lake,
   Pinatubo's lake) is suppressed at that stop.
 
-### 1.3 The volcano list
+### 1.3 Original 51 sites
 
 Included unless the owner strikes them *(builder's list, 2026-12-03)*. Era states that change
 the shape are in the third column.
@@ -136,6 +136,128 @@ the shape are in the third column.
 - Overlapping regions agree on a stamped volcano bit for bit.
 - The region, low-flight and journey benches hold their gates. Fuji, Etna and Kīlauea join
   the capture set for the owner's playtest.
+
+### 1.6 Expansion scope (2026-12-07)
+
+Keep the [51 existing sites](../../data/volcanoes/volcanoes.json) and add 48 groups for
+a target of **99 volcanic and related geological sites**. Count each group once even if
+it needs several vents or source records. All three priorities are in scope. The notes
+below are research targets. Verify each date, dimension and outline before modeling it.
+
+#### P1 — Establish the five terrain capabilities (11)
+
+| Site | Where | Reconstruction target |
+|---|---|---|
+| [Ngorongoro](https://whc.unesco.org/en/list/39/) | Tanzania | Continuous rim, vegetated floor and shallow lake |
+| [Rinjani](https://volcano.si.edu/volcano.cfm?vn=264030) | Indonesia | Segara Anak lake, offset Barujari cone and successive lava margins |
+| [Novarupta and Katmai](https://volcano.si.edu/volcano.cfm?vn=312180) | Alaska | Separate the 1912 vent and valley deposits from the collapse 10 km east and subsequent lake |
+| Paektu (Changbaishan) | China and North Korea | Summit lake and caldera before and after the 946 eruption |
+| [Laki](https://volcano.si.edu/volcano.cfm?vn=373010) | Iceland | 1783–84 fissures, crater rows and valley-following flows |
+| Mount Aso | Japan | Inhabited basin around central cones |
+| Deception Island | Antarctica | Flooded caldera open to the sea |
+| Piton de la Fournaise | Réunion | Open enclosure and dated flows to the coast |
+| Yasur | Vanuatu | Low cone, summit vents and dated activity |
+| [Batur](https://volcano.si.edu/volcano.cfm?vn=264010) | Indonesia | Nested rims, inner cone and lake |
+| Lake Atitlán | Guatemala | Basin framed by Atitlán, Tolimán and San Pedro |
+
+#### P2 — Historical transformations and regional relief (18)
+
+| Site | Where | Reconstruction target |
+|---|---|---|
+| [Eldfell](https://volcano.si.edu/volcano.cfm?vn=372010) | Iceland | Heimaey before 1973, then cone, lava field and changed harbour |
+| [Capelinhos](https://volcano.si.edu/volcano.cfm?vn=382010) | Azores | 1957–58 emergence, connection to Faial and erosion |
+| Nishinoshima | Japan | Original island, 1973–74 growth and post-2013 expansion |
+| Anak Ranakah | Indonesia | Dome growth from 1987 |
+| Unzen | Japan | 1792 flank failure and later dome growth through 1991 and beyond |
+| [Bandai](https://volcano.si.edu/volcano.cfm?vn=283160) | Japan | 1888 northward collapse, avalanche deposit and impounded lakes |
+| Bezymianny | Kamchatka | 1956 breach and progressive dome regrowth |
+| [Tolbachik](https://volcano.si.edu/volcano.cfm?vn=300240) | Kamchatka | Separate 1975–76 and 2012–13 fissures and flows |
+| Nevado del Ruiz | Colombia | Glaciated summit and 1985 lahar paths |
+| Santa María and Santiaguito | Guatemala | 1902 scar and younger dome complex |
+| Arenal | Costa Rica | Cone and successive lava fields from 1968 |
+| Fuego and Acatenango | Guatemala | Adjacent summits with independent activity histories |
+| Masaya | Nicaragua | Multiple craters and dated lava lakes |
+| Ambrym | Vanuatu | Multiple vents on a broad caldera floor |
+| Rabaul | Papua New Guinea | Flooded harbour, rim vents and 1994 deposits |
+| Longonot | Kenya | Forested crater and steep rim |
+| Mount Kenya | Kenya | Eroded spires and documented ice margins |
+| Mount Baker | Washington, USA | Summit ice and offset Sherman Crater |
+
+#### P3 — Distinctive landforms and geographic coverage (19)
+
+| Site | Where | Reconstruction target |
+|---|---|---|
+| [Devils Tower](https://www.nps.gov/deto/faqs.htm) | Wyoming, USA | Steep-sided igneous intrusion without a crater or eruption timeline |
+| [Shiprock](https://geoinfo.nmt.edu/tour/landmarks/shiprock/home.html) | New Mexico, USA | Volcanic neck and radiating dikes |
+| Puy de Dôme and Chaîne des Puys | France | Dome among aligned cones and craters |
+| Arthur’s Seat | Scotland | Eroded volcanic rock and adjacent crags |
+| Sete Cidades | Azores | Twin lakes within the caldera |
+| Pico | Azores | Summit cone on the island high point |
+| Fogo | Cabo Verde | Collapse amphitheatre and younger cone |
+| Nyamuragira | DR Congo | Shield and lava fields distinct from Nyiragongo |
+| Suswa | Kenya | Nested depressions and intervening ridge |
+| Ngauruhoe and Tongariro | New Zealand | Contrasting cones, craters and lakes |
+| Rangitoto | New Zealand | Auckland Harbour before and after island formation |
+| Whakaari / White Island | New Zealand | Coastal crater and hydrothermal basin |
+| Maug Islands | Northern Mariana Islands | Remnant rim islands around a submerged basin |
+| Cleveland | Alaska | Steep island cone |
+| Redoubt | Alaska | Glaciated summit and breached crater |
+| Sarychev Peak | Kuril Islands | Island cone and coastal deposits |
+| Kelimutu | Indonesia | Three lake basins with independently documented colours |
+| Ijen | Indonesia | Acidic crater lake and enclosing rim |
+| Quilotoa | Ecuador | Steep-sided lake caldera |
+
+The earlier Olympus line was a placeholder. Exclude Ol Doinyo Orok near Namanga, described
+as a [gneiss and crystalline limestone hill](https://fileserver-az.core.ac.uk/download/pdf/17191369.pdf#page=133).
+
+### 1.7 Composable terrain features
+
+Extend the regional stamp with ordered, independently dated features in the site's
+tangent plane. Preserve single-profile behavior for entries without features. Separate
+site identity from optional GVP identifiers. Eldfell and Surtsey share the Vestmannaeyjar
+number, while Novarupta and Katmai have separate numbers. Key captions by site and event.
+Record dates, sources, uncertainty and whether each outline is surveyed or schematic.
+Check reuse terms before importing geometry.
+
+1. **Nested calderas.** Allow offset, oriented basins with independent rims, floors and
+   water levels. Cut depressions before adding younger cones. Restrict lake water to
+   connected low ground so emergent cones stay dry.
+2. **Vent chains.** Place individually sized vents along mapped fissures. Preserve gaps
+   and dates. Index the entire chain and sample dense rows into the terrain grid. Reserve
+   fine detail for small summits. Test the three-crater limit per region and keep CPU
+   and shader selection consistent without dropping vents.
+3. **Dated lava-flow footprints.** Map lobes with emplacement dates, thickness estimates
+   and surface age. Layer younger deposits over older relief without double counting
+   modern terrain. Use age for bare rock and vegetation recovery. Distinguish ash,
+   avalanche and lahar deposits from lava.
+4. **Sector collapses.** Generalize the north-facing breach to an oriented scar with
+   variable width, runout and floor. Include displaced material and blocked drainage
+   where documented. Allow dome regrowth without restoring the missing flank.
+5. **Volcanic coastline changes.** Restrict sea-mask edits to authorized dated outlines.
+   Restore earlier shores and seabeds. Handle growth, joining, erosion and submergence.
+   Preserve channels, sea-level corrections and the distinction between sea and lake.
+
+Use the same dated surface for rendering, water, vegetation and flight collision. Blend
+at boundaries and preserve terrain outside the affected area. Reconstruct pre-event
+relief explicitly where disabling a feature would expose today's landform.
+
+### 1.8 Expansion checks
+
+Use existing stops. Compare each pair with terrain probes and flight captures.
+
+| Stops | Expected change |
+|---|---|
+| 1776 → 1929 | Laki gains crater rows and flows. Bandai loses its north flank and gains lakes. Novarupta and Katmai change at separate locations. |
+| 1929 → 1991 | Eldfell appears, Capelinhos joins Faial and Bezymianny gains a breach with a younger dome. |
+| 1991 → Present | Nishinoshima expands. Tolbachik gains the later flow field while retaining earlier deposits. |
+
+- Probe both Batur rims, the lake and dry cone. Fly through Deception Island’s entrance
+  and check sea continuity. Compare opposite sides of a non-north-facing collapse.
+- Sample either side of event dates. Check unchanged terrain outside footprints,
+  identical results across region overlaps and collision along flow edges.
+- Validate group coverage, sources, event ordering and unique site IDs. Exercise dense
+  chains across tile boundaries. Check that shared GVP numbers retain both sites’ captions.
+  Recheck the original 51 sites, coastal exceptions and §1.5 flight gates.
 
 ## Part 2. Landmarks in M6
 
