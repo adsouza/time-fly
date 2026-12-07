@@ -396,25 +396,50 @@ A shell system follows *gather → decide → apply*: read components and resour
 
 This stops where it stops paying. Render pipelines, mesh upload and per-frame GPU plumbing are shell code by nature; don't wrap them in domain abstractions.
 
-**Bounded contexts** *(call)*:
+**Bounded contexts** *(call)*. Each top-level module of the core is a context. "May use" is the rule `tools/dev/check-architecture.py` enforces on production imports; "shared" is the shared kernel (`geo`, `cube`, `deep_time`), and `region` is the shared kernel of a region world. Rows are in dependency order. The table is generated from the checker's `CONTEXTS` and `OWNS` (`--write-context-table`), and CI fails when the two drift.
+
+<!-- contexts: generated from tools/dev/check-architecture.py, do not edit by hand -->
+| Context | Owns | May use |
+|---|---|---|
+| `deep_time` | game age (`YearsBp`), slider scale, snapshots, reference year, labels | – |
+| `geo` | geographic and render frames | – |
+| `render_scale` | the region view's dynamic render scale controller | – |
+| `sha256` | naming a bake revision | – |
+| `surface` | the timeline of frames, the bridge, sea level, frame selection | – |
+| `cube` | the cube-map convention | geo |
+| `ranges` | hand-kept geographic ranges from `data/ecology` | deep_time |
+| `geodynamics` | plates, rotations, footprints, crust positions, the resolver | cube, geo |
+| `formats` | readers for the bake's binary formats | geodynamics |
+| `globe` | globe sampling: rotations, endpoints, the visible surface | cube, formats, geo, geodynamics, surface |
+| `region` | the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome | shared, formats, geodynamics, globe, surface |
+| `aviation` | dated landing areas and movement windows | shared, region |
+| `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, region |
+| `flight` | altitudes, cloud density, the chase camera, fly speed, position and compass | shared, globe, region |
+| `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
+| `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, ranges, region |
+| `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |
+| `spatial` | the shared settlement and plant lattice | shared, region, terrain |
+| `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain |
+| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landuse, maritime, ranges, region, spatial, terrain |
+| `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain |
+| `fauna` | which land animal turns up at a place and date | shared, ranges, region, vegetation |
+| `worldgen` | region generation, the one place that puts the contexts together | shared, formats, geodynamics, globe, hydrology, landuse, region, surface, terrain, vegetation |
+<!-- /contexts -->
+
+Outside the core:
 
 | Context | Owns | Lives in |
 |---|---|---|
-| Deep time | game age, slider scale, snapshots, reference year, labels | core `deep_time` |
-| Geodynamics | plates, rotations, footprints, crust positions, the resolver | core `geodynamics` |
-| Paleo-surface | the timeline of frames, the bridge, sea level, frame selection | core `surface` |
-| Shared kernel | geographic and render frames, the cube-map convention | core `geo`, `cube` |
+| Application decisions | navigation phases and holds, region request replay | `timefly_flow` |
 | Data ingestion | translating external datasets into the game's terms | bake tool |
-| Presentation | globe meshes, materials, UI, camera | game crate (shell) |
+| Presentation | meshes, materials, UI, cameras, input; the shell's layers are in ARCHITECTURE.md | game crate (shell) |
 | Diagnostics | logging, tracing, crash reports | game crate (generic subdomain, §20) |
-
-Later milestones add world tree, terrain generation, culture, settlements, maritime and ambience contexts.
 
 The bake tool is the **anti-corruption layer**. Source quirks (PALEOMAP plate numbering, netCDF axis order, ICE-6G_C percentages, the 1950 BP convention) never leak past it. The one source fact the domain keeps is a PaleoDEM's source reconstruction age, because rendering needs it.
 
 **Value objects.** Use a newtype wherever two quantities share a representation but must never mix: stable plate ID vs dense plate index, geographic vs render-frame direction. Elsewhere use unit suffixes (`_myr`, `_m`, `_km`).
 
-**Aggregates** have validating constructors, so the shell only ever holds valid ones: the crust model (rotations and footprints with consistent indices) and the timeline (ordered frames, a bridge, a sea-level curve). A failed validation is a load error, never a panic.
+**Aggregates** have validating constructors, so the shell only ever holds valid ones: the crust model (rotations and footprints with consistent indices) and the timeline (ordered frames, a bridge, a sea-level curve). A failed validation is a load error, never a panic. Compiled-in tables (data the binary embeds with `include_str!` and parses once, in a `LazyLock`) are the exception: they are part of the build, not input, so a malformed one panics on first use. Each has a test that parses it, so a bad table fails CI, never a player's session.
 
 **Domain events** (time changed, load state changed, frame selection changed, and later dives and world swaps) are Bevy messages. Registering one also registers its logger (§20).
 

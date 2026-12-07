@@ -294,6 +294,9 @@ pub fn next_render_status(
 pub struct GlobeDebugView(pub bool);
 
 /// Marks the camera that shows the globe. Globe flight (`crate::globe_flight`) drives it.
+///
+/// Its `Projection` has one owner: `globe_flight::fit_globe_projection` sets the field of view
+/// and the far plane. [`GlobeCameraSync`] only copies it to the bridge cameras.
 #[derive(Component)]
 pub struct GlobeCamera;
 

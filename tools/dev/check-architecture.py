@@ -45,6 +45,34 @@ CONTEXTS = {
     "worldgen": SHARED | {"formats", "geodynamics", "globe", "hydrology", "landuse", "region",
                           "surface", "terrain", "vegetation"},
 }
+# What each core context owns, for the bounded-context table in spec §19. The table between the
+# spec's `contexts` markers is generated from this and CONTEXTS (`--context-table` prints it,
+# `--write-context-table` rewrites it), and the check fails when the two drift.
+OWNS = {
+    "geo": "geographic and render frames",
+    "cube": "the cube-map convention",
+    "deep_time": "game age (`YearsBp`), slider scale, snapshots, reference year, labels",
+    "sha256": "naming a bake revision",
+    "render_scale": "the region view's dynamic render scale controller",
+    "surface": "the timeline of frames, the bridge, sea level, frame selection",
+    "geodynamics": "plates, rotations, footprints, crust positions, the resolver",
+    "formats": "readers for the bake's binary formats",
+    "globe": "globe sampling: rotations, endpoints, the visible surface",
+    "region": "the shared kernel of a region world: frame, grid, coarse field, tiles, noise, biome",
+    "aviation": "dated landing areas and movement windows",
+    "culture": "the chronology, the regions it captions and the captions' wording",
+    "flight": "altitudes, cloud density, the chase camera, fly speed, position and compass",
+    "hydrology": "the continental water pass: routing, rivers, lakes",
+    "terrain": "region terrain geometry, detail relief and the drawn ground",
+    "spatial": "the shared settlement and plant lattice",
+    "landuse": "population, cropland, grazing and built-up shares; arrival; field crops",
+    "fauna": "which land animal turns up at a place and date",
+    "maritime": "watercraft, their routes, sea life and sea ice",
+    "ranges": "hand-kept geographic ranges from `data/ecology`",
+    "settlement": "where people lived at an age and what they built",
+    "vegetation": "what grows where and when, cultivated plants included",
+    "worldgen": "region generation, the one place that puts the contexts together",
+}
 # Core files allowed a deterministic memo (interior mutability over pure results, ARCHITECTURE.md
 # "Deterministic memos"). Anything else in the core holds no locks, cells or leaked statics.
 MEMOS = {
@@ -119,6 +147,10 @@ LAYER_SEAMS = {
 # formats ages and the launch flags parse raw input, so they may use bare numbers.
 RAW_AGES = re.compile(r"\b(?:age|years)\s*:\s*f64\b|\bPRESENT_YEAR_CE\s*-")
 RAW_AGE_FILES = ("ui/", "args.rs")
+
+SPEC = ROOT.parent / "docs" / "superpowers" / "specs" / "2026-11-21-time-fly-design.md"
+TABLE_BEGIN = "<!-- contexts: generated from tools/dev/check-architecture.py, do not edit by hand -->"
+TABLE_END = "<!-- /contexts -->"
 
 # Message types that are not domain events, so the aspect does not log them (spec §20).
 QUIET_MESSAGES = {
@@ -368,6 +400,55 @@ def violations(core_root=CORE, app_root=APP):
         yield from aspect_violations(app_root)
 
 
+def context_table(contexts=CONTEXTS, owns=OWNS):
+    """The §19 table of core contexts, in dependency order (a context's rules come first)."""
+    depth = {}
+
+    def level(name):
+        if name not in depth:
+            depth[name] = 1 + max((level(d) for d in contexts[name]), default=-1)
+        return depth[name]
+
+    rows = ["| Context | Owns | May use |", "|---|---|---|"]
+    for name in sorted(contexts, key=lambda n: (level(n), n)):
+        uses = sorted(contexts[name])
+        if SHARED <= contexts[name] and SHARED != contexts[name]:
+            uses = ["shared"] + sorted(contexts[name] - SHARED)
+        rows.append(f"| `{name}` | {owns[name]} | {', '.join(uses) or '–'} |")
+    return "\n".join(rows)
+
+
+def spec_table(text):
+    """The text between the spec's table markers, or None if they are missing."""
+    try:
+        start = text.index(TABLE_BEGIN) + len(TABLE_BEGIN)
+        return text[start:text.index(TABLE_END, start)].strip("\n")
+    except ValueError:
+        return None
+
+
+def spec_violations(spec=SPEC, contexts=CONTEXTS, owns=OWNS):
+    for name in sorted(contexts.keys() - owns.keys()):
+        yield f"context {name} has no OWNS entry for the spec §19 table"
+    for name in sorted(owns.keys() - contexts.keys()):
+        yield f"OWNS lists {name}, which is not a context"
+    if contexts.keys() != owns.keys():
+        return
+    table = spec_table(spec.read_text())
+    if table is None:
+        yield f"{spec.name}: the §19 context table markers are missing"
+    elif table != context_table(contexts, owns):
+        yield (f"{spec.name}: the §19 context table is out of date; run "
+               "tools/dev/check-architecture.py --write-context-table")
+
+
+def write_context_table(spec=SPEC):
+    text = spec.read_text()
+    start = text.index(TABLE_BEGIN) + len(TABLE_BEGIN)
+    end = text.index(TABLE_END, start)
+    spec.write_text(text[:start] + "\n" + context_table() + "\n" + text[end:])
+
+
 def check_negative_examples():
     """Exercise the scanner against tiny fixtures, independent of the real source tree."""
     from tempfile import TemporaryDirectory
@@ -449,10 +530,29 @@ def check_negative_examples():
         actual = set(violations(core, app))
         if actual != expected:
             sys.exit(f"Architecture check fixture mismatch: {actual ^ expected}")
+        spec = Path(temp) / "spec.md"
+        small, owns = {"geo": set(), "region": {"geo"}}, {"geo": "frames", "region": "kernel"}
+        spec.write_text(f"x\n{TABLE_BEGIN}\n| stale |\n{TABLE_END}\n")
+        stale = ["spec.md: the §19 context table is out of date; run "
+                 "tools/dev/check-architecture.py --write-context-table"]
+        if list(spec_violations(spec, small, owns)) != stale:
+            sys.exit("Architecture check fixture mismatch: a stale spec table passed")
+        spec.write_text(f"x\n{TABLE_BEGIN}\n{context_table(small, owns)}\n{TABLE_END}\n")
+        if list(spec_violations(spec, small, owns)):
+            sys.exit("Architecture check fixture mismatch: a current spec table failed")
+        if list(spec_violations(spec, small, {"geo": "frames"})) != [
+            "context region has no OWNS entry for the spec §19 table"
+        ]:
+            sys.exit("Architecture check fixture mismatch: a context without OWNS passed")
 
 
 if __name__ == "__main__":
-    errors = list(violations())
+    if "--context-table" in sys.argv:
+        print(context_table())
+        sys.exit()
+    if "--write-context-table" in sys.argv:
+        write_context_table()
+    errors = list(violations()) + list(spec_violations())
     if errors:
         sys.exit("\n".join(errors))
     check_negative_examples()
