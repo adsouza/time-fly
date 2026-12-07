@@ -3,8 +3,8 @@
 use super::{YearsBp, ramp};
 use serde::Deserialize;
 use std::{
-    collections::{HashMap, VecDeque},
-    sync::Mutex,
+    collections::{BTreeMap, VecDeque},
+    sync::OnceLock,
 };
 
 #[derive(Deserialize)]
@@ -28,7 +28,7 @@ pub(super) struct Landform {
     pub water_colours: Vec<WaterColour>,
     pub seed_m: Option<[f64; 2]>,
     #[serde(skip)]
-    masks: Mutex<HashMap<u64, Mask>>,
+    masks: OnceLock<BTreeMap<u64, OnceLock<Mask>>>,
 }
 
 #[derive(Deserialize)]
@@ -190,8 +190,24 @@ pub(super) fn apply(
     let Some(level) = f.lake_m.filter(|l| bed < *l) else {
         return (bed, None);
     };
-    let mut masks = f.masks.lock().unwrap();
-    let mask = masks.entry(key).or_insert_with(|| {
+    // At each inclusive birth or exclusive end, the younger interval takes
+    // effect. Enumerate those finite states once, then build each mask lazily.
+    let masks = f.masks.get_or_init(|| {
+        forms
+            .iter()
+            .flat_map(|g| [g.from_years_ago, g.until_years_ago.unwrap_or(0.)])
+            .filter(|&t| f.active(YearsBp(t)))
+            .map(|t| {
+                let bits = forms
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, g)| g.active(YearsBp(t)))
+                    .fold(0_u64, |bits, (j, _)| bits | (1 << j));
+                (bits, OnceLock::new())
+            })
+            .collect()
+    });
+    let mask = masks[&key].get_or_init(|| {
         Mask::flood(
             f.center_m,
             f.radius_m,

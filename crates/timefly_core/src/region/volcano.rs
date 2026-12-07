@@ -1155,6 +1155,53 @@ mod tests {
         assert!(cone.water_level_m < cone.h);
     }
 
+    #[test]
+    fn volcano_ten_sites_agree_across_shifted_regions() {
+        let field = terrain();
+        for id in [
+            "batur",
+            "rinjani",
+            "paektu",
+            "bandai",
+            "laki",
+            "deception-island",
+            "rangitoto",
+            "eldfell",
+            "kelimutu",
+            "novarupta-katmai",
+        ] {
+            let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+            for age in [0., 250.] {
+                let a = RegionGenerator::new(
+                    spec(v.frame.local_to_dir(-25000., 0.), age),
+                    &field,
+                    None,
+                );
+                let b =
+                    RegionGenerator::new(spec(v.frame.local_to_dir(25000., 0.), age), &field, None);
+                let compare = |x, z| {
+                    let dir = v.frame.local_to_dir(x, z);
+                    let left = a.sample_texel_in(FieldKind::Inner, dir);
+                    let right = b.sample_texel_in(FieldKind::Inner, dir);
+                    assert_eq!(left, right, "{id} age {age} at {x},{z}");
+                    assert_eq!(left.h.to_bits(), right.h.to_bits());
+                    assert_eq!(left.water_level_m.to_bits(), right.water_level_m.to_bits());
+                };
+                for i in -40..=40 {
+                    let d = f64::from(i) * 125.;
+                    compare(d, 0.);
+                    compare(0., d);
+                }
+                for chain in &v.site.vent_chains {
+                    for [x, z] in chain.vents() {
+                        compare(x, z);
+                        compare(x + chain.radius_m, z);
+                    }
+                }
+            }
+        }
+    }
+
     fn grid(id: u32, age: f64) -> RegionGrid {
         RegionGenerator::new(spec(vent(id).frame.center, age), &terrain(), None).finish()
     }
