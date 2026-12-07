@@ -214,6 +214,9 @@ impl Ships {
     }
 }
 
+/// A kit's oar mesh and material, and its tholes with their sides (−1 port, 1 starboard).
+pub type OarAssets = (Handle<Mesh>, Handle<StandardMaterial>, Vec<(Vec3, f32)>);
+
 /// One vessel's drawn parts: its body meshes with their materials, and each sail with its
 /// mast's foot (local).
 #[derive(Clone)]
@@ -221,6 +224,10 @@ pub struct KitAssets {
     exhaust: Vec<Vec3>,
     pub body: Vec<(Handle<Mesh>, Handle<StandardMaterial>)>,
     pub sails: Vec<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
+    /// The oar every thole carries, and the tholes with their sides (−1 port, 1 starboard).
+    pub oars: Option<OarAssets>,
+    /// The stern wheel and its axle's centre.
+    pub wheel: Option<(Handle<Mesh>, Handle<StandardMaterial>, Vec3)>,
 }
 
 /// A kitted vessel's heights, for its colliders.
@@ -310,14 +317,36 @@ pub(crate) fn load_ship_assets(
                 body: geometry
                     .body
                     .iter()
-                    .map(|(c, b)| (meshes.add(b.mesh()), material(&kit.colours[*c], false)))
+                    .map(|(c, b)| {
+                        // Hulls shade round and darken toward the keel; the rest shades round.
+                        let mesh = if *c == kit.hull_colour {
+                            b.graded_mesh(-(v.hull.draft_m as f32), kit.form.deck_m)
+                        } else {
+                            b.smooth_mesh()
+                        };
+                        (meshes.add(mesh), material(&kit.colours[*c], false))
+                    })
                     .collect(),
+                oars: geometry.oars.as_ref().map(|(b, pins)| {
+                    (
+                        meshes.add(b.smooth_mesh()),
+                        material(&kit.colours[kit.spar_colour], false),
+                        pins.clone(),
+                    )
+                }),
+                wheel: geometry.wheel.as_ref().map(|(b, c, centre)| {
+                    (
+                        meshes.add(b.smooth_mesh()),
+                        material(&kit.colours[*c], false),
+                        *centre,
+                    )
+                }),
                 sails: geometry
                     .sails
                     .iter()
                     .map(|(b, foot)| {
                         (
-                            meshes.add(b.mesh()),
+                            meshes.add(b.smooth_mesh()),
                             material(&kit.colours[kit.sail_colour], true),
                             *foot,
                         )
@@ -632,6 +661,49 @@ fn stream_ships(
 #[derive(Component, Copy, Clone, Debug)]
 pub struct ShipSail;
 
+/// A part that moves while its boat is under way, a child of its boat: an oar at its thole
+/// (on its side, −1 port or 1 starboard) or the stern wheel at its axle.
+#[derive(Component, Copy, Clone, Debug)]
+pub enum ShipStroke {
+    Oar { thole: Vec3, side: f32 },
+    Wheel { axle: Vec3 },
+}
+
+/// One stroke of the oars (s): about 26 a minute, a cruising galley's rate.
+pub const OAR_STROKE_S: f32 = 2.3;
+/// How far an oar sweeps either side of square to the hull, and how far its blade lifts out
+/// of the water on the way forward (radians).
+const OAR_SWEEP: f32 = 0.38;
+const OAR_LIFT: f32 = 0.16;
+/// A stern wheel's turn rate (radians a second): about 20 turns a minute.
+const WHEEL_RATE: f32 = 2.1;
+
+impl ShipStroke {
+    /// Its pose `t` seconds into the voyage: an oar sweeps aft through the water, lifts and
+    /// swings forward again; the wheel turns its paddles aft along the bottom.
+    pub fn pose(self, t: f32) -> Transform {
+        match self {
+            Self::Oar { thole, side } => {
+                let phase = std::f32::consts::TAU * (t / OAR_STROKE_S).fract();
+                // Forward of square (a > 0) at the catch, aft at the finish; the blade comes
+                // out of the water for the swing forward.
+                let a = OAR_SWEEP * phase.cos();
+                let lift = OAR_LIFT * (-phase.sin()).max(0.0);
+                let face = if side > 0.0 {
+                    Quat::IDENTITY
+                } else {
+                    Quat::from_rotation_y(std::f32::consts::PI)
+                };
+                Transform::from_translation(thole).with_rotation(
+                    face * Quat::from_rotation_y(a * side) * Quat::from_rotation_x(-lift),
+                )
+            }
+            Self::Wheel { axle } => Transform::from_translation(axle)
+                .with_rotation(Quat::from_rotation_z(-WHEEL_RATE * t)),
+        }
+    }
+}
+
 // Only working steam funnels emit. The last stacks on the four- and
 // three-funnel designs represent ventilation and service spaces.
 fn exhausts(kit: &kits::VesselKit, length: f32) -> Vec<Vec3> {
@@ -733,6 +805,20 @@ fn spawn_hull(commands: &mut Commands, assets: &ShipAssets, index: usize, furled
             }
             for (mesh, material) in kit.iter().flat_map(|k| &k.body) {
                 b.spawn(part(mesh, material, Transform::IDENTITY));
+            }
+            for (mesh, material, pins) in kit.iter().flat_map(|k| &k.oars) {
+                for &(thole, side) in pins {
+                    let stroke = ShipStroke::Oar { thole, side };
+                    b.spawn((
+                        stroke,
+                        part(mesh, material, stroke.pose(0.0)),
+                        NotShadowCaster,
+                    ));
+                }
+            }
+            for (mesh, material, axle) in kit.iter().flat_map(|k| &k.wheel) {
+                let stroke = ShipStroke::Wheel { axle: *axle };
+                b.spawn((stroke, part(mesh, material, stroke.pose(0.0))));
             }
             for (mesh, material, foot) in kit.iter().flat_map(|k| &k.sails) {
                 let mut sail = part(mesh, material, Transform::from_translation(*foot));
@@ -850,11 +936,18 @@ type BoatQuery<'w, 's> = Query<
     Without<ShipSail>,
 >;
 /// The wakes: every posed entity that is neither a boat nor a sail.
+type StrokeQuery<'w, 's> = Query<
+    'w,
+    's,
+    (&'static ShipStroke, &'static mut Transform),
+    (Without<Ship>, Without<ShipSail>),
+>;
+
 type WakeQuery<'w, 's> = Query<
     'w,
     's,
     (&'static mut Transform, &'static mut Visibility),
-    (Without<Ship>, Without<ShipSail>),
+    (Without<Ship>, Without<ShipSail>, Without<ShipStroke>),
 >;
 
 /// Poses every boat for this frame and rewrites [`MovingObstacles`] (module docs).
@@ -866,6 +959,7 @@ pub fn pose_ships(
     fly: Option<Res<FlyState>>,
     mut boats: BoatQuery,
     mut sails: Query<&mut Transform, With<ShipSail>>,
+    mut strokes: StrokeQuery,
     mut wakes: WakeQuery,
     mut moving: ResMut<MovingObstacles>,
     cameras: Query<&GlobalTransform, With<RegionCamera>>,
@@ -897,6 +991,9 @@ pub fn pose_ships(
         for child in children.iter() {
             if let Ok(mut sail) = sails.get_mut(child) {
                 sail.rotation = Quat::from_rotation_y(pose.sail);
+            } else if let Ok((stroke, mut t)) = strokes.get_mut(child) {
+                // Each boat rows (or turns its wheel) on its own beat.
+                *t = stroke.pose(elapsed as f32 + ship.route as f32 * 0.37);
             }
         }
         if let Ok((mut wake, mut wake_visibility)) = wakes.get_mut(ship.wake) {

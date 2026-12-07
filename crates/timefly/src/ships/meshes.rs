@@ -265,6 +265,57 @@ pub fn sail(b: &mut Builder, rig: &Rig) {
 pub struct KitGeometry {
     pub body: Vec<(usize, Builder)>,
     pub sails: Vec<(Builder, Vec3)>,
+    /// One oar (from its thole at the origin out along `+z` and down into the water) and where
+    /// each one is pinned, with its side (−1 port, 1 starboard): drawn one by one so they row.
+    pub oars: Option<(Builder, Vec<(Vec3, f32)>)>,
+    /// The stern wheel about its axle (along `z` at the origin), its colour and its centre: it
+    /// turns.
+    pub wheel: Option<(Builder, usize, Vec3)>,
+}
+
+/// Paddles round a stern wheel.
+const WHEEL_PADDLES: usize = 8;
+/// A rope's radius in the rigging (m).
+const ROPE_M: f32 = 0.04;
+
+/// An oar of `length_m` from its thole (the origin) out to starboard and down into the water.
+pub fn oar(length_m: f32) -> Builder {
+    let mut b = Builder::default();
+    let dir = Vec3::new(0.0, -0.55, 0.8).normalize();
+    let along = Quat::from_rotation_arc(Vec3::Z, dir);
+    // The loom (square, as cheap as a prism is not) and the blade, a board on its outer part.
+    b.cuboid(
+        dir * (length_m * 0.4),
+        Vec3::new(0.09, 0.09, length_m * 0.8),
+        along,
+    );
+    b.cuboid(
+        dir * (length_m * 0.85),
+        Vec3::new(0.04, 0.3, length_m * 0.3),
+        along,
+    );
+    b
+}
+
+/// A stern wheel of `radius_m` and `width_m` about its axle (along `z` at the origin): its
+/// hub, a rim each side and [`WHEEL_PADDLES`] paddle boards.
+pub fn wheel(radius_m: f32, width_m: f32) -> Builder {
+    let mut b = Builder::default();
+    let half = Vec3::Z * (width_m / 2.0);
+    b.prism(-half, half, radius_m * 0.2);
+    for side in [-1.0, 1.0] {
+        let at = half * side * 0.96;
+        b.prism(at - Vec3::Z * 0.1, at + Vec3::Z * 0.1, radius_m);
+    }
+    for k in 0..WHEEL_PADDLES {
+        let turn = Quat::from_rotation_z(std::f32::consts::TAU * k as f32 / WHEEL_PADDLES as f32);
+        b.cuboid(
+            turn * Vec3::new(0.0, radius_m * 0.62, 0.0),
+            Vec3::new(0.12, radius_m * 0.76, width_m * 0.92),
+            turn,
+        );
+    }
+    b
 }
 
 /// The kit's geometry for `hull` (module docs).
@@ -296,20 +347,18 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
     } else {
         hull(&mut body[kit.hull_colour], h, &kit.form);
     }
-    if let Some(oars) = &kit.oars {
-        // Banks of oars along the middle of the hull, out from the gunwale and down into the
-        // water.
+    // Banks of oars along the middle of the hull, pinned at the gunwale.
+    let oars = kit.oars.as_ref().map(|oars| {
+        let mut pins = Vec::new();
         for k in 0..oars.per_side {
             let u = -0.55 + 1.1 * (k as f32 + 0.5) / oars.per_side as f32;
             let w = half_b * half_beam_share(&kit.form, u);
             for side in [-1.0f32, 1.0] {
-                let inboard = Vec3::new(u * half_l, sheer_m(&kit.form, u), side * w);
-                let blade =
-                    inboard + Vec3::new(-0.15, -0.55, side * 0.8).normalize() * oars.length_m;
-                body[kit.spar_colour].prism(inboard, blade, 0.05);
+                pins.push((Vec3::new(u * half_l, sheer_m(&kit.form, u), side * w), side));
             }
         }
-    }
+        (oar(oars.length_m), pins)
+    });
     // An outrigger's float on booms to starboard.
     if let Some(float_colour) = kit.outrigger {
         let float_len = 0.6 * h.length_m as f32;
@@ -431,24 +480,33 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
         let foot = Vec3::new(f.at * half_l, deck + f.base_m, f.z_share * half_b);
         body[f.colour].prism(foot, foot + Vec3::Y * f.height_m, f.radius_m);
     }
-    if let Some(w) = &kit.paddle_wheel {
-        // A drum of paddles across the stern.
-        let x = -half_l + w.radius_m;
-        let centre = Vec3::new(x, w.radius_m * 0.55, 0.0);
-        body[w.colour].prism(
-            centre - Vec3::Z * (w.width_share * half_b),
-            centre + Vec3::Z * (w.width_share * half_b),
-            w.radius_m,
-        );
-    }
+    // A wheel of paddles across the stern.
+    let wheel = kit.paddle_wheel.as_ref().map(|w| {
+        let centre = Vec3::new(-half_l + w.radius_m, w.radius_m * 0.55, 0.0);
+        (
+            wheel(w.radius_m, 2.0 * w.width_share * half_b),
+            w.colour,
+            centre,
+        )
+    });
     let mut sails = Vec::new();
+    let rigged: Vec<_> = kit
+        .masts
+        .iter()
+        .filter(|m| m.rig != Rig::None)
+        .map(|m| m.at)
+        .collect();
     for m in &kit.masts {
         let foot = Vec3::new(m.at * half_l, deck, 0.0);
-        body[kit.spar_colour].prism(foot, foot + Vec3::Y * m.height_m, m.radius_m);
+        let head = foot + Vec3::Y * m.height_m;
+        body[kit.spar_colour].prism(foot, head, m.radius_m);
         let mut s = Builder::default();
         sail(&mut s, &m.rig);
         if !s.is_empty() {
             sails.push((s, foot));
+        }
+        if m.rig != Rig::None {
+            rigging(&mut body[kit.spar_colour], kit, h, m, &rigged);
         }
     }
     if let Some(oar) = &kit.steering_oar {
@@ -466,6 +524,48 @@ pub fn kit_geometry(kit: &VesselKit, h: &Hull) -> KitGeometry {
             .filter(|(_, b)| !b.is_empty())
             .collect(),
         sails,
+        oars,
+        wheel,
+    }
+}
+
+/// A sailing mast's standing rigging into `b`: a shroud each side from near its head down to
+/// the gunwale a little aft, a forestay to the prow (or to the deck short of the next mast
+/// forward) and, on the aftmost mast, a backstay to the stern. `rigged` is every sailing
+/// mast's place along the hull.
+fn rigging(b: &mut Builder, kit: &VesselKit, h: &Hull, m: &super::kits::Mast, rigged: &[f32]) {
+    let (half_l, half_b) = (h.length_m as f32 / 2.0, h.beam_m as f32 / 2.0);
+    let form = &kit.form;
+    let gunwale = |u: f32, side: f32| {
+        let u = u.clamp(-0.95, 0.95);
+        let w = if kit.twin || kit.outrigger.is_some() {
+            half_b * 0.3
+        } else {
+            half_b * half_beam_share(form, u)
+        };
+        Vec3::new(u * half_l, sheer_m(form, u), side * w * 0.95)
+    };
+    let foot = Vec3::new(m.at * half_l, form.deck_m, 0.0);
+    let head = foot + Vec3::Y * (m.height_m * 0.97);
+    let hounds = foot + Vec3::Y * (m.height_m * 0.85);
+    let aft = (m.at - 0.06).max(-0.95);
+    for side in [-1.0, 1.0] {
+        b.prism(hounds, gunwale(aft, side), ROPE_M);
+    }
+    let ahead = rigged
+        .iter()
+        .copied()
+        .filter(|&a| a > m.at + 1e-3)
+        .fold(f32::MAX, f32::min);
+    let stay = if ahead == f32::MAX {
+        gunwale(0.95, 0.0)
+    } else {
+        let u = m.at + 0.75 * (ahead - m.at);
+        Vec3::new(u * half_l, sheer_m(form, u), 0.0)
+    };
+    b.prism(head, stay, ROPE_M);
+    if rigged.iter().all(|&a| a >= m.at - 1e-3) {
+        b.prism(head, gunwale(-0.92, 0.0), ROPE_M);
     }
 }
 
