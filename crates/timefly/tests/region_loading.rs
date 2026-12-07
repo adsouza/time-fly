@@ -884,8 +884,9 @@ fn a_stalled_frame_times_out_back_to_the_globe() {
 #[test]
 fn the_fallback_notice_shows_only_when_a_tile_is_missing() {
     use timefly::fly_camera::FlyCameraPlugin;
-    use timefly::region::navigate::{FALLBACK_NOTICE_S, FallbackNotice, RegionNavigationPlugin};
+    use timefly::region::navigate::{FALLBACK_NOTICE_S, RegionNavigationPlugin};
     use timefly::time::TimePlugin;
+    use timefly::ui::notices::{FallbackNotice, NavNoticeUiPlugin};
 
     for missing in [true, false] {
         let root = tiny_copy(if missing {
@@ -900,6 +901,7 @@ fn the_fallback_notice_shows_only_when_a_tile_is_missing() {
             app.init_resource::<ButtonInput<KeyCode>>().add_plugins((
                 TimePlugin,
                 RegionNavigationPlugin,
+                NavNoticeUiPlugin,
                 FlyCameraPlugin,
             ));
         });

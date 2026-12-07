@@ -149,11 +149,12 @@ impl AssetLoader for Loader {
     type Asset = Tile;
     type Settings = ();
     type Error = io::Error;
+    #[tracing::instrument(level = "debug", skip_all, fields(path = %load_context.path()), err)]
     async fn load(
         &self,
         reader: &mut dyn Reader,
         _: &(),
-        _: &mut LoadContext<'_>,
+        load_context: &mut LoadContext<'_>,
     ) -> io::Result<Tile> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;

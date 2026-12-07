@@ -13,6 +13,8 @@ pub enum StorageError {
     #[error("browser storage refused the write")]
     WriteDenied,
 }
+/// Every native write goes through here, so its failure logs once at this seam (spec §20).
+#[tracing::instrument(level = "debug", skip(bytes), fields(len = bytes.len()), err(level = "warn"))]
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;

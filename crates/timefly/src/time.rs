@@ -72,7 +72,12 @@ impl Default for GlobeTime {
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub enum TimeChangeCause {
     Key,
+    /// A slider drag: one change per frame.
     Slider,
+    /// One discrete slider change: a click on the track or a key on the focused slider.
+    SliderClick,
+    /// The snapping slider (in a region) released onto a stop.
+    SliderSnap,
     Bench,
     Launch,
     Restore,
@@ -93,15 +98,17 @@ pub struct TimeChanged {
 }
 
 impl DomainEventLevel for TimeChanged {
-    /// A key step logs at `info`. A slider drag sends one per frame: `debug` (the slider logs
-    /// the drag's start and end at `info`). The scrub bench's scripted scrub sends one per frame
+    /// A key step logs at `info`, as does a slider click or snap. A slider drag sends one per
+    /// frame: `debug` (its start and end are the `SliderDragged` domain event, at `info`). The scrub bench's scripted scrub sends one per frame
     /// for 40 s: `trace`, below even the flight recorder (its phases and result log at `info`).
     fn log_level(&self) -> bevy::log::Level {
         match self.cause {
             TimeChangeCause::Key
             | TimeChangeCause::Snap
             | TimeChangeCause::Launch
-            | TimeChangeCause::Restore => bevy::log::Level::INFO,
+            | TimeChangeCause::Restore
+            | TimeChangeCause::SliderClick
+            | TimeChangeCause::SliderSnap => bevy::log::Level::INFO,
             TimeChangeCause::Slider | TimeChangeCause::Held => bevy::log::Level::DEBUG,
             TimeChangeCause::Bench | TimeChangeCause::Capture => bevy::log::Level::TRACE,
         }

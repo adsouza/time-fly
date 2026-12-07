@@ -27,6 +27,7 @@ use timefly_core::deep_time::{
 use super::credits::CreditsOpen;
 use super::fonts::FontRole;
 use super::{BlocksCamera, GUTTER_PX, PANEL_COLOR, TEXT_COLOR};
+use crate::diagnostics::aspects::DiagnosticsAppExt;
 use crate::region::RegionState;
 use crate::region::navigate::{Navigation, NavigationSystems};
 use crate::time::{GlobeTime, GlobeTimeWriter, TimeChangeCause, nearest_stop};
@@ -146,6 +147,7 @@ impl Plugin for SliderUiPlugin {
         app.init_resource::<UiIdle>()
             .init_resource::<UiOpacity>()
             .init_resource::<SliderDrag>()
+            .add_domain_event::<SliderDragged>()
             .add_systems(Startup, spawn_slider)
             .add_observer(on_slider_change)
             .add_systems(
@@ -154,7 +156,7 @@ impl Plugin for SliderUiPlugin {
                     track_idle,
                     hide_under_credits,
                     (
-                        log_slider_drags,
+                        track_slider_drags,
                         apply_snapped_slider.before(NavigationSystems),
                     )
                         .chain(),
@@ -315,10 +317,10 @@ fn snapping(region: Option<&State<RegionState>>) -> bool {
     region.is_some_and(|s| *s.get() != RegionState::Globe)
 }
 
-/// A drag log line: `TimeChanged` logs each drag frame at `debug`, so the drag's ends log at
-/// `info`.
-#[derive(Copy, Clone, Debug, PartialEq)]
-enum DragLog {
+/// Domain event: a slider drag started or ended. `TimeChanged` logs each drag frame at
+/// `debug`, so the drag's ends are their own event, logged at `info` by its registration.
+#[derive(Message, Copy, Clone, Debug, PartialEq)]
+pub enum SliderDragged {
     Started { from: YearsBp },
     Ended { from: YearsBp, to: YearsBp },
 }
@@ -329,30 +331,27 @@ fn drag_transition(
     started: Option<YearsBp>,
     dragging: bool,
     now: YearsBp,
-) -> (Option<YearsBp>, Option<DragLog>) {
+) -> (Option<YearsBp>, Option<SliderDragged>) {
     match (started, dragging) {
-        (None, true) => (Some(now), Some(DragLog::Started { from: now })),
-        (Some(from), false) => (None, Some(DragLog::Ended { from, to: now })),
+        (None, true) => (Some(now), Some(SliderDragged::Started { from: now })),
+        (Some(from), false) => (None, Some(SliderDragged::Ended { from, to: now })),
         (started, _) => (started, None),
     }
 }
 
-fn log_slider_drags(
+fn track_slider_drags(
     sliders: Query<&SliderDragState, With<TimeSlider>>,
     time: Res<GlobeTime>,
     mut drag: ResMut<SliderDrag>,
+    mut drags: MessageWriter<SliderDragged>,
 ) {
     let dragging = sliders.iter().any(|d| d.dragging);
     let (started, log) = drag_transition(drag.started, dragging, time.years());
     if drag.started != started {
         drag.started = started;
     }
-    match log {
-        Some(DragLog::Started { from }) => info!(from_years = from.0, "slider drag started"),
-        Some(DragLog::Ended { from, to }) => {
-            info!(from_years = from.0, to_years = to.0, "slider drag ended")
-        }
-        None => {}
+    if let Some(event) = log {
+        drags.write(event);
     }
 }
 
@@ -402,13 +401,15 @@ fn on_slider_change(
         return;
     }
     if to != from {
-        // A click on the track or a key on the focused slider is one change: `info`. (A
-        // drag's final value arrives after the widget clears `dragging`, while the drag is
-        // still recorded as in progress.)
-        if !state.dragging && drag.started.is_none() {
-            info!(from_years = from.0, to_years = to.0, "slider set");
-        }
-        time.set(to, TimeChangeCause::Slider);
+        // A click on the track or a key on the focused slider is one change, logged at `info`
+        // by its cause. (A drag's final value arrives after the widget clears `dragging`, while
+        // the drag is still recorded as in progress.)
+        let cause = if !state.dragging && drag.started.is_none() {
+            TimeChangeCause::SliderClick
+        } else {
+            TimeChangeCause::Slider
+        };
+        time.set(to, cause);
     }
 }
 
@@ -446,8 +447,7 @@ fn apply_snapped_slider(
         return;
     }
     if to != from {
-        info!(from_years = from.0, to_years = to.0, "slider snapped");
-        time.set(to, TimeChangeCause::Slider);
+        time.set(to, TimeChangeCause::SliderSnap);
         return;
     }
     // The same stop: the time does not change, so put the preview back by hand.
@@ -673,14 +673,14 @@ mod tests {
         // The drag starts: remember where from.
         assert_eq!(
             drag_transition(None, true, a),
-            (Some(a), Some(DragLog::Started { from: a }))
+            (Some(a), Some(SliderDragged::Started { from: a }))
         );
         // Mid-drag frames: nothing new.
         assert_eq!(drag_transition(Some(a), true, b), (Some(a), None));
         // The drag ends: one line with both ends.
         assert_eq!(
             drag_transition(Some(a), false, b),
-            (None, Some(DragLog::Ended { from: a, to: b }))
+            (None, Some(SliderDragged::Ended { from: a, to: b }))
         );
     }
 
@@ -708,7 +708,8 @@ mod tests {
             .copied()
             .collect();
         assert_eq!(events.len(), 1);
-        assert_eq!(events[0].cause, TimeChangeCause::Slider);
+        // No drag recorded: one discrete change.
+        assert_eq!(events[0].cause, TimeChangeCause::SliderClick);
         assert_eq!(widget_value(&mut app), 0.5);
 
         drag_to(&mut app, 1.0);
@@ -780,7 +781,7 @@ mod tests {
             vec![TimeChanged {
                 from: YearsBp(0.0),
                 to: YearsBp(100e3),
-                cause: TimeChangeCause::Slider,
+                cause: TimeChangeCause::SliderSnap,
             }]
         );
         app.update();

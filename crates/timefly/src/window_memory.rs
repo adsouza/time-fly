@@ -294,9 +294,8 @@ fn save_when_settled(
     let Some(geometry) = current_geometry(window) else {
         return;
     };
-    if let Err(e) = save_geometry(&memory.path, &geometry) {
-        warn!(error = %e, "could not save the window geometry");
-    }
+    // A failed write logs at `storage::replace`.
+    let _ = save_geometry(&memory.path, &geometry);
 }
 
 #[cfg(test)]

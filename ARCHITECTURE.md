@@ -94,7 +94,14 @@ These come from the design spec (§19 and §20) and are followed throughout:
   (for example `YearsBp`, plate ID versus plate index). Elsewhere names carry unit suffixes
   (`_m`, `_km`, `_myr`, `_s`). The globe world uses kilometres; region worlds use metres.
 - **Diagnostics as an aspect.** Registering a domain event or state also registers its logger
-  (`diagnostics::aspects`), so call sites don't log by hand.
+  (`diagnostics::aspects`), so call sites don't log by hand. Navigation phase changes
+  (`NavPhaseChanged`), region outcomes, slider drags (`SliderDragged`) and time changes (with
+  their `TimeChangeCause`) all log this way. Asset loaders and file writes carry
+  `#[instrument(err)]` at their seam (`storage::replace` for every native write). The
+  architecture check enforces all three: every `Message` type registers through
+  `DiagnosticsAppExt` unless `QUIET_MESSAGES` names it, every `AssetLoader::load` is
+  instrumented, and file writes outside `storage`, diagnostics and the headless tools sit in an
+  instrumented function.
 
 ## Ownership and dependency checks
 
@@ -119,7 +126,9 @@ These come from the design spec (§19 and §20) and are followed throughout:
   how to recover or display them.
 
 Run `python3 tools/dev/check-architecture.py` to reproduce the CI boundary check. It
-checks core dependencies, grouped imports, simple aliases and Bevy resource writers.
+checks core dependencies, grouped imports, simple aliases, Bevy resource writers and the
+diagnostics aspect (above). Navigation draws nothing: it publishes `NavigationNotices`, and
+`ui::notices` draws them, so `region` may not import `ui`.
 It checks explicit mutable access, removal and constructor-based insertion. Resource
 types inferred from variables, cross-file re-exports and macros still need review.
 The time module owns both initial age selection and changes during play. Only the

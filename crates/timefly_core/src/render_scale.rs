@@ -44,6 +44,11 @@
 //! [`MIN_CHANGE_SECS`] apart, and every sustain restarts after a change (the window that saw the
 //! change is not evidence for the next one).
 
+/// Default frame-rate targets (spec): 60 fps on desktop, 30 fps in the browser. The quality
+/// ladder's frame budget and the benches both key on these.
+pub const NATIVE_TARGET_FPS: u32 = 60;
+pub const WEB_TARGET_FPS: u32 = 30;
+
 /// The lowest scale the controller chooses: a quarter of the pixels. The Amazon canopy at
 /// 2560 × 1440 needs about 0.75 on an Apple M4 (5.3 ms fixed plus 16 ms per full frame of
 /// pixels); the floor leaves room for slower GPUs without going soft enough to blur the HUD's

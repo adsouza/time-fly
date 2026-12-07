@@ -391,7 +391,6 @@ fn take_shot(
         }
     };
     if let Err(e) = write_sidecar(&png, &json) {
-        warn!(file = pose.file, error = %e, "bug shot: the sidecar was not saved");
         toast.show(shot_not_saved_text(&e), now);
         return;
     }
@@ -443,6 +442,8 @@ pub(crate) fn shot_not_saved_text(detail: &str) -> String {
 }
 
 /// Writes the sidecar beside `png` (native: into its folder, made if missing; web: a download).
+/// A failure logs here, at the file seam (spec §20).
+#[tracing::instrument(level = "debug", skip(json), err(level = "warn"))]
 fn write_sidecar(png: &Path, json: &str) -> Result<(), String> {
     let name = sidecar_name(&png.file_name().unwrap_or_default().to_string_lossy());
     #[cfg(not(target_arch = "wasm32"))]
