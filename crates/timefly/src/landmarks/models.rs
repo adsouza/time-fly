@@ -69,7 +69,7 @@ impl Model {
 
     /// A part shaded smooth across its facets (a carved or drifted surface), keeping creases
     /// sharper than 70°.
-    fn smooth_part(&mut self, colour: [u8; 3]) -> &mut Builder {
+    pub(super) fn smooth_part(&mut self, colour: [u8; 3]) -> &mut Builder {
         self.parts.push((Builder::default(), colour, true));
         &mut self.parts.last_mut().expect("just pushed").0
     }
@@ -80,7 +80,7 @@ impl Model {
         self.colliders.extend(other.colliders);
     }
 
-    fn collide(&mut self, centre: Vec3, size: Vec3) {
+    pub(super) fn collide(&mut self, centre: Vec3, size: Vec3) {
         self.colliders.push(Collider {
             centre,
             half: size / 2.0,
@@ -164,11 +164,11 @@ fn cap(b: &mut Builder, y: f32, s: Vec2, up: bool) {
     }
 }
 
-fn num(params: &Map<String, Value>, key: &str) -> Option<f32> {
+pub(super) fn num(params: &Map<String, Value>, key: &str) -> Option<f32> {
     params.get(key).and_then(Value::as_f64).map(|v| v as f32)
 }
 
-fn text<'a>(params: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
+pub(super) fn text<'a>(params: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
     params.get(key).and_then(Value::as_str)
 }
 
@@ -177,7 +177,7 @@ fn flag(params: &Map<String, Value>, key: &str) -> bool {
 }
 
 /// A colour jittered by up to ±`amount` per channel, from `seed`.
-fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
+pub(super) fn jitter([r, g, b]: [u8; 3], seed: u32, amount: i32) -> [u8; 3] {
     let h = seed.wrapping_mul(0x9E37_79B9).rotate_left(13) ^ 0x85EB_CA6B;
     let d = (h % (2 * amount as u32 + 1)) as i32 - amount;
     [r, g, b].map(|c| (i32::from(c) + d).clamp(0, 255) as u8)
@@ -204,6 +204,7 @@ pub fn build(model: &str, params: &Map<String, Value>, lod: Lod) -> Option<Model
     match model {
         "pyramid" => pyramid(params, lod),
         "sphinx" => sphinx(params, lod),
+        "stone_circle" => super::stones::stone_circle(params, lod),
         _ => None,
     }
 }
