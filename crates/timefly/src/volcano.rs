@@ -80,6 +80,54 @@ fn plume(wind: Vec2) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
 }
 
+// One unlit, vertex-coloured surface. A stationary pattern of bright seams
+// separates dark crust plates. The outer ring fades into the crater floor.
+fn lava_surface(radius: f32) -> Mesh {
+    const SECTORS: u32 = 128;
+    const RINGS: u32 = 48;
+    let mut positions = vec![[0., 0., 0.]];
+    let mut colors = vec![[0.09, 0.009, 0.002, 1.]];
+    let mut indices = Vec::new();
+    for ring in 1..=RINGS {
+        let t = ring as f32 / RINGS as f32;
+        for j in 0..SECTORS {
+            let a = std::f32::consts::TAU * j as f32 / SECTORS as f32;
+            let edge =
+                0.87 + 0.065 * (3. * a).sin() + 0.04 * (7. * a).cos() + 0.022 * (13. * a).sin();
+            let (sn, cs) = a.sin_cos();
+            let (x, z) = (cs * t * edge, sn * t * edge);
+            positions.push([radius * x, 0., radius * z]);
+            let u = x * 15. + (z * 7.).sin() + 0.5 * (x * 27. + z * 16.).sin();
+            let v = z * 18. + (x * 9.).cos() + 0.4 * (x * 22. - z * 13.).sin();
+            let seam = (u.sin() + v.cos() + 0.55 * (u + v).sin()).abs();
+            let heat = (1. - seam * 2.4).max(0.).powi(2);
+            colors.push([
+                0.08 + 4. * heat,
+                0.005 + 0.44 * heat * heat,
+                0.002 + 0.014 * heat,
+                ((1. - t) * 14.).min(1.),
+            ]);
+            let k = 1 + (ring - 1) * SECTORS;
+            let b = k + j;
+            let c = k + (j + 1) % SECTORS;
+            if ring == 1 {
+                indices.extend([0, c, b]);
+            } else {
+                indices.extend([b - SECTORS, c, b, b - SECTORS, c - SECTORS, c]);
+            }
+        }
+    }
+    let normals = vec![[0., 1., 0.]; positions.len()];
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::RENDER_WORLD,
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
+    .with_inserted_indices(bevy::mesh::Indices::U32(indices))
+}
+
 fn sync(
     mut commands: Commands,
     scene: Option<Res<TerrainScene>>,
@@ -116,8 +164,10 @@ fn sync(
             }
             let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
             let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
-            let mesh = if lake {
-                meshes.add(Cylinder::new(if sulfur { 10. } else { v.radius }, 1.))
+            let mesh = if sulfur {
+                meshes.add(Cylinder::new(10., 1.))
+            } else if lake {
+                meshes.add(lava_surface(v.radius))
             } else {
                 meshes.add(plume(wind))
             };
@@ -125,18 +175,16 @@ fn sync(
                 base_color: if sulfur {
                     Color::srgb(0.07, 0.18, 1.)
                 } else if lake {
-                    Color::srgb(1., 0.18, 0.01)
+                    Color::WHITE
                 } else {
                     Color::srgb(0.75, 0.74, 0.72)
                 },
                 emissive: if sulfur {
                     LinearRgba::rgb(0.18, 0.6, 14.)
-                } else if lake {
-                    LinearRgba::rgb(25., 2., 0.05)
                 } else {
                     LinearRgba::BLACK
                 },
-                unlit: !lake,
+                unlit: !sulfur,
                 alpha_mode: AlphaMode::Blend,
                 cull_mode: None,
                 ..default()
@@ -224,4 +272,29 @@ fn volcano_plume_follows_wind() {
     };
     assert!(vertices.iter().all(|p| p.iter().all(|v| v.is_finite())));
     assert!(vertices.iter().any(|p| p[1] > 650. && p[0] > 400.));
+}
+
+#[test]
+fn volcano_lava_has_a_bounded_irregular_edge_and_cool_crust() {
+    use bevy::mesh::VertexAttributeValues;
+    let mesh = lava_surface(50.);
+    let Some(VertexAttributeValues::Float32x3(points)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+    else {
+        panic!("lava positions")
+    };
+    let Some(VertexAttributeValues::Float32x4(colors)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+    else {
+        panic!("lava heat")
+    };
+    assert_eq!(points.len(), colors.len());
+    assert!(points.iter().all(|p| p[0].hypot(p[2]) <= 50.01));
+    let edge = points
+        .iter()
+        .zip(colors)
+        .filter(|(_, c)| c[3] == 0.)
+        .map(|(p, _)| p[0].hypot(p[2]));
+    let (min, max) = edge.fold((50_f32, 0_f32), |(lo, hi), r| (lo.min(r), hi.max(r)));
+    assert!(max - min > 4. && min > 35.);
+    assert!(colors.iter().any(|c| c[0] > 2. && c[3] == 1.));
+    assert!(colors.iter().any(|c| c[0] < 0.15 && c[3] == 1.));
 }
