@@ -867,9 +867,10 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
         "@group(constants::MATERIAL_BIND_GROUP) @binding(113) var inner_water: texture_2d<u32>;",
         "const WET_BANK_REACH_M = vec2<f32>(20.0, 250.0);",
         "if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {",
-        "let w = field_water(inner_water, params.inner, xz).a;",
+        "let water = field_water(inner_water, params.inner, xz);",
         "let ribbon = w.z - abs(w.w);",
-        "let bank = 1.0 - smoothstep(WET_BANK_REACH_M.x, WET_BANK_REACH_M.y, -ribbon);",
+        "let reach = mix(WET_BANK_REACH_M, CANAL_BANK_REACH_M, water.canal);",
+        "let bank = 1.0 - smoothstep(reach.x, reach.y, -ribbon);",
         "let wet_bank = wet_bank_at(params, xz)",
         "* (1.0 - smoothstep(WET_BANK_SLOPE.x, WET_BANK_SLOPE.y, slope)) * (1.0 - painted.snow);",
         "albedo *= 1.0 - WET_BANK_DARKEN * wet_bank;",
@@ -885,6 +886,18 @@ fn the_bank_beside_a_river_is_painted_wet_along_its_ribbon() {
     );
     let water = include_str!("../../assets/shaders/water.wesl");
     assert!(water.contains("w.ribbon + 0.5 * bank_pixel_m < 0.0"));
+    // A canal's tap is known by its speed (2026-12-08: the river's 250 m wet bank laid a dark
+    // band along the Grand Canal): a band round `CANAL_FLOW_MPS` that no river's speed reaches.
+    let cdlod = include_str!("../../assets/shaders/terrain_cdlod.wesl");
+    let band = cdlod
+        .lines()
+        .find_map(|l| l.strip_prefix("const CANAL_TAP_SPEED_MPS: vec2<f32> = vec2<f32>("))
+        .and_then(|l| l.strip_suffix(");"))
+        .expect("terrain_cdlod.wesl's CANAL_TAP_SPEED_MPS");
+    let [lo, hi] = [0, 1].map(|k| band.split(", ").nth(k).unwrap().parse::<f64>().unwrap());
+    let canal = timefly_core::landmarks::canals::CANAL_FLOW_MPS;
+    assert!(lo < canal && canal < hi, "{lo}..{hi} misses {canal}");
+    assert!(hi < timefly_core::hydrology::params::LOWLAND_SPEED_MS[0]);
     // The stand-in is smaller than any field, so the shader paints no wet bank with it.
     let image = material::no_water_image();
     assert_eq!((image.width(), image.height()), (1, 1));

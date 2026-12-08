@@ -232,6 +232,9 @@ const WET_BANK_REACH_M = vec2<f32>(20.0, 250.0);
 const WET_BANK_SLOPE = vec2<f32>(0.3, 0.6);
 // Ribbons this far over 0 are standing water's (`TAP_RIBBON_NONE_M`), not a river's.
 const WET_BANK_STANDING = vec2<f32>(0.3, 0.6);
+// A canal's wet bank (`canal_tap`): a damp verge a few metres wide, where a river's covers its
+// deep dish (2026-12-08: the river reach laid a 250 m dark band along the Grand Canal).
+const CANAL_BANK_REACH_M = vec2<f32>(2.0, 12.0);
 const WET_BANK_DARKEN: f32 = 0.45;
 const WET_BANK_ROUGHNESS: f32 = 0.35;
 
@@ -445,9 +448,12 @@ fn wet_bank_at(params: TerrainParams, xz: vec2<f32>) -> f32 {
     if inner <= 0.0 || textureDimensions(inner_water).x != u32(params.inner.z) {
         return 0.0;
     }
-    let w = field_water(inner_water, params.inner, xz).a;
+    let water = field_water(inner_water, params.inner, xz);
+    let w = water.a;
     let ribbon = w.z - abs(w.w);
-    let bank = 1.0 - smoothstep(WET_BANK_REACH_M.x, WET_BANK_REACH_M.y, -ribbon);
+    // A canal's dish is shallow (`CARVE_M` under its level), so its bank is only damp.
+    let reach = mix(WET_BANK_REACH_M, CANAL_BANK_REACH_M, water.canal);
+    let bank = 1.0 - smoothstep(reach.x, reach.y, -ribbon);
     let river = 1.0 - smoothstep(
         WET_BANK_STANDING.x * TAP_RIBBON_NONE_M, WET_BANK_STANDING.y * TAP_RIBBON_NONE_M, ribbon,
     );

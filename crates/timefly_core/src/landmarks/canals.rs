@@ -19,7 +19,7 @@
 use crate::deep_time::YearsBp;
 use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::REGION_SIZE_M;
-use crate::region::grid::{Field, RegionGrid, RegionSpec, encode_river};
+use crate::region::grid::{Field, RegionGrid, RegionSpec, decode_river, encode_river};
 use bevy_math::DVec2;
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -347,6 +347,8 @@ struct Claim {
     offset: f64,
     half: f64,
     level: f64,
+    /// The course's direction there (unit, region-local).
+    along: DVec2,
 }
 
 /// Write the region's canals holding water into its inner field ([module docs](self)).
@@ -364,9 +366,22 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
     let n = f.res() as usize;
     let half_size = f.size_m / 2.0;
     let texel_of = |v: f64| (v + half_size) / step;
-    // Which texels held water before any canal: never written.
-    let wet: Vec<bool> = (0..n * n)
-        .map(|i| f.is_river(i) || f.water_level_m()[i] > f.elevation_m()[i])
+    // What each texel held before any canal: a river's water or a lake is never written; a
+    // texel beside a river (outside its width) goes to the canal only where the canal's course
+    // is nearer than the river's centreline, so each texel describes its nearer channel.
+    let held: Vec<Option<f64>> = (0..n * n)
+        .map(|i| {
+            if f.is_river(i) {
+                match f.river().get(i).map(|&r| decode_river(r)) {
+                    Some([ribbon, _, _, offset]) if ribbon < 0.0 => Some(f64::from(offset.abs())),
+                    _ => Some(-1.0),
+                }
+            } else if f.water_level_m()[i] > f.elevation_m()[i] {
+                Some(-1.0)
+            } else {
+                None
+            }
+        })
         .collect();
     let mut claims: Vec<Option<Claim>> = vec![None; n * n];
     for piece in pieces.iter().filter(|p| p.look.state == State::Water) {
@@ -415,7 +430,7 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
             for r in span(lo.y, hi.y) {
                 for c in span(lo.x, hi.x) {
                     let i = r * n + c;
-                    if wet[i] {
+                    if held[i].is_some_and(|river| river < 0.0) {
                         continue;
                     }
                     let (x, z) = f.local_of(r as u32, c as u32);
@@ -423,7 +438,7 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
                     let t = ((p - a).dot(d) / len2).clamp(0.0, 1.0);
                     let foot = a + d * t;
                     let dist = p.distance(foot);
-                    if dist > reach {
+                    if dist > reach || held[i].is_some_and(|river| river <= dist) {
                         continue;
                     }
                     // Left of the course, looking along it (`-z` is north): `perp` of `d`
@@ -435,6 +450,7 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
                             offset,
                             half,
                             level: pound,
+                            along: d / len2.sqrt(),
                         });
                     }
                 }
@@ -448,11 +464,19 @@ pub fn grade_pieces(f: &mut Field, pieces: &[Piece]) {
         let level = c.level as f32;
         let ribbon = (c.half - c.offset.abs()) as f32;
         f.water_level_m_mut()[i] = level;
-        f.river_mut()[i] = encode_river(ribbon, 0.0, 0.0, c.offset as f32);
+        // Region-local `+x` is east and `-z` north.
+        let flow = c.along * CANAL_FLOW_MPS;
+        f.river_mut()[i] = encode_river(ribbon, flow.x as f32, -flow.y as f32, c.offset as f32);
         let h = &mut f.elevation_m_mut()[i];
         *h = h.min(level - CARVE_M);
     }
 }
+
+/// The speed (m/s) a canal's texels flow at along the course: slow enough to read as a canal's
+/// silty water, and a speed no river texel has (rivers run at `LOWLAND_SPEED_MS`'s 0.3 m/s or
+/// more, standing water at none), so the terrain's paint knows a canal's tap by it
+/// (`terrain_cdlod.wesl`'s `CANAL_TAP_SPEED_MPS`) and keeps its bank only damp.
+pub const CANAL_FLOW_MPS: f64 = 0.2;
 
 /// How far (m) from a canal its caption shows.
 pub const CAPTION_RADIUS_M: f64 = 600.0;

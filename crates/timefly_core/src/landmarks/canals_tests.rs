@@ -152,6 +152,11 @@ fn a_canal_writes_still_water_at_its_true_width() {
     let river_at = 50 * n + 80;
     f.river_mut()[river_at] = encode_river(5.0, 1.0, 0.0, 0.0);
     f.water_level_m_mut()[river_at] = 9.5;
+    // Two texels on a river's bank, outside its water, a texel north of the canal: one far from
+    // the river's centreline (the canal is nearer), one close to it (the river is nearer).
+    let (far_bank, near_bank) = (49 * n + 30, 49 * n + 32);
+    f.river_mut()[far_bank] = encode_river(-580.0, 0.5, 0.0, 600.0);
+    f.river_mut()[near_bank] = encode_river(-80.0, 0.5, 0.0, -100.0);
     // East along z = 0 (row 50), 60 m wide.
     let piece = Piece {
         reach: "li".into(),
@@ -168,7 +173,9 @@ fn a_canal_writes_still_water_at_its_true_width() {
     assert_eq!(f.water_level_m()[on], 9.0);
     assert_eq!(f.elevation_m()[on], 9.0 - CARVE_M);
     let [ribbon, east, north, offset] = decode_river(f.river()[on]);
-    assert_eq!((east, north, offset), (0.0, 0.0, 0.0));
+    // It flows slowly along the course (east), at the speed that marks a canal's texels.
+    assert!((east - CANAL_FLOW_MPS as f32).abs() < 1e-3, "{east}");
+    assert_eq!((north, offset), (0.0, 0.0));
     assert_eq!(ribbon, 30.0);
     // One texel north (row 49, z = -293): the left bank looking east, outside the water.
     let [ribbon, _, _, offset] = decode_river(f.river()[49 * n + 50]);
@@ -179,6 +186,9 @@ fn a_canal_writes_still_water_at_its_true_width() {
     assert_eq!(f.river()[48 * n + 50], RIVER_NONE);
     assert_eq!(f.elevation_m()[48 * n + 50], 10.0);
     assert_eq!(f.river()[50 * n + 10], RIVER_NONE);
+    // On a river's bank, the nearer channel holds the texel.
+    assert!((decode_river(f.river()[far_bank])[3] - 293.0).abs() < 0.5);
+    assert_eq!(decode_river(f.river()[near_bank])[3], -100.0);
     // The river keeps its own water.
     assert_eq!(f.water_level_m()[river_at], 9.5);
     assert_eq!(decode_river(f.river()[river_at])[1], 1.0);

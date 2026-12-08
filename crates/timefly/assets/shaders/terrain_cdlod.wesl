@@ -595,6 +595,23 @@ struct FieldWater {
     a: vec4<f32>,
     flow: vec2<f32>,
     estuary: f32,
+    // The share of the taps that are a canal's (`canal_tap`).
+    canal: f32,
+}
+
+// `CANAL_FLOW_MPS` in timefly_core::landmarks::canals: a canal's texels flow at 0.2 m/s, a
+// speed no river texel has (rivers run at 0.3 m/s or more, standing water at none), so a tap
+// whose speed lies in this band is a canal's.
+const CANAL_TAP_SPEED_MPS: vec2<f32> = vec2<f32>(0.15, 0.25);
+
+// 1 where a water texel is a canal's (`CANAL_TAP_SPEED_MPS`), else 0.
+fn canal_tap(w: vec4<u32>) -> f32 {
+    let speed = length(unpack2x16float(w.w));
+    return select(
+        0.0,
+        1.0,
+        w.z != RIVER_NONE_WORD && speed >= CANAL_TAP_SPEED_MPS.x && speed <= CANAL_TAP_SPEED_MPS.y,
+    );
 }
 
 // `CROSSING_REACH_TEXELS` in timefly_core::terrain: taps whose centreline offsets differ in sign
@@ -708,7 +725,9 @@ fn field_water(tex: texture_2d<u32>, field: vec4<f32>, xz: vec2<f32>) -> FieldWa
         let r_bottom = r01 + (r11 - r01) * f.x;
         a = vec4<f32>(a.x, a.y, r_top + (r_bottom - r_top) * f.y, 0.0);
     }
-    return FieldWater(a, flow.xy, flow.z);
+    let c_top = canal_tap(w00) + (canal_tap(w10) - canal_tap(w00)) * f.x;
+    let c_bottom = canal_tap(w01) + (canal_tap(w11) - canal_tap(w01)) * f.x;
+    return FieldWater(a, flow.xy, flow.z, c_top + (c_bottom - c_top) * f.y);
 }
 
 // `blended_water`: each field's water, mixed quantity by quantity with `blended_height`'s
@@ -731,7 +750,12 @@ fn blended_water(
     } else {
         let wi = field_water(inner, params.inner, xz);
         let wa = field_water(apron, params.apron, xz);
-        w = FieldWater(wi.a + (wa.a - wi.a) * s, wi.flow + (wa.flow - wi.flow) * s, mix(wi.estuary, wa.estuary, s));
+        w = FieldWater(
+            wi.a + (wa.a - wi.a) * s,
+            wi.flow + (wa.flow - wi.flow) * s,
+            mix(wi.estuary, wa.estuary, s),
+            mix(wi.canal, wa.canal, s),
+        );
     }
     return WaterSample(w.a.x, w.a.y, w.a.z - abs(w.a.w), w.flow, w.estuary);
 }
