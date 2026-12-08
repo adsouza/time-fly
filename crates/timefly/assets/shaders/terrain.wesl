@@ -543,7 +543,7 @@ fn landuse_at(params: TerrainParams, xz: vec2<f32>) -> vec4<f32> {
 struct SettlementLand {
     cover: vec3<f32>, // village, field, lane
     strip: vec3<f32>, // across-lane distance, strip width, farm key
-    // A wall's verge (cells.w 2): no field or pasture, the land's own cover kept.
+    // A wall's verge (cells.w 2): crop parcels there turn to grass.
     verge: f32,
 }
 
@@ -1191,9 +1191,11 @@ fn paint(
     let district = settlement_clearing(xz);
     let land = district.cover;
     var lu = mix(landuse_at(params, xz), vec4<f32>(1.0, 0.0, 0.0, 1.0), land.y);
-    // Along a wall's verge the paint lays no field or pasture, and the land keeps its own cover
-    // (a cleared village's grass or bare ground read as a pale halo beside the Han wall).
-    lu = vec4<f32>(lu.xy * (1.0 - district.verge), lu.zw);
+    // Along a wall's verge a crop parcel turns to grass, as a headland would: the parcels keep
+    // their outlines and the wild ground between them stays as it was (zeroing the farmed shares
+    // instead bared the land's own ground: sand in Ningxia, forest floor at Badaling).
+    let verge = district.verge;
+    lu = vec4<f32>(lu.x * (1.0 - verge), lu.y + lu.x * verge, lu.zw);
     if (volcanic_at(params, xz) & 32u) != 0u {
         lu = vec4<f32>(0.0);
     }

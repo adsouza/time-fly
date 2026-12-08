@@ -67,7 +67,7 @@ pub struct TerrainClearings {
     /// wander; a village's edge stays near its houses.
     pub wandering: usize,
     /// How many rects after the wandering ones are a wall's verge: no field or pasture there,
-    /// the land's own cover kept (`terrain.wesl`'s `verge`).
+    /// crop parcels there turned to grass (`terrain.wesl`'s `verge`).
     pub verges: usize,
     pub farms: Vec<FieldPatch>,
     /// The window's centre (region-local x, z; m).
@@ -137,7 +137,7 @@ pub fn land_slots(
 }
 
 /// [`land_slots`] with the `verges` clearings after the wandering ones marked as a wall's verge
-/// (`cells.w` 2): the paint drops fields and pasture there and keeps the land's own cover.
+/// (`cells.w` 2): the paint turns crop parcels there to grass, as a headland.
 pub fn land_slots_with(
     clearings: &[OrientedRect],
     wandering: usize,
