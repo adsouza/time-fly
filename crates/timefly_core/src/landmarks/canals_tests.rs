@@ -1,0 +1,196 @@
+use super::*;
+use crate::region::grid::{RIVER_NONE, decode_river};
+
+fn spec(lat: f64, lon: f64, year: i32) -> RegionSpec {
+    RegionSpec::new(
+        geo_to_render(latlon_to_geo(lat, lon)),
+        YearsBp::of_year(year),
+        7,
+    )
+}
+
+/// A course for each of `ids`, running north from Huai'an in steps of 0.01°.
+fn courses(ids: &[&str]) -> Courses {
+    Courses::new(
+        ids.iter()
+            .enumerate()
+            .map(|(k, id)| Course {
+                id: (*id).to_string(),
+                points: (0..20)
+                    .map(|i| [33.55 + 0.01 * f64::from(i), 119.08 + 0.02 * k as f64])
+                    .collect(),
+            })
+            .collect(),
+    )
+}
+
+#[test]
+fn the_shipped_table_dates_every_reach() {
+    let t = table();
+    let ids: Vec<_> = t.reaches().map(|r| r.id.as_str()).collect();
+    for id in [
+        "li",
+        "jiangnan",
+        "zhong",
+        "lu-summit",
+        "nan",
+        "tonghui",
+        "tongji",
+    ] {
+        assert!(ids.contains(&id), "{id}");
+    }
+    assert_eq!(t.reach("li").unwrap().0.name, "Grand Canal");
+}
+
+#[test]
+fn reaches_stand_wear_and_go_by_their_stages() {
+    let reach = |id| table().reach(id).unwrap().1;
+    // The Hangou, 486 BCE, narrow then; nothing before.
+    assert!(look_at(reach("li"), -500).is_none());
+    let l = look_at(reach("li"), 26).unwrap();
+    assert_eq!((l.state, l.width_m), (State::Water, 20.0));
+    // The summit: cut by the Yellow River in 1855, dry by 1901, navigable again later.
+    assert_eq!(
+        look_at(reach("lu-summit"), 1776).unwrap().state,
+        State::Water
+    );
+    assert_eq!(look_at(reach("lu-summit"), 1929).unwrap().state, State::Dry);
+    assert_eq!(
+        look_at(reach("lu-summit"), 2026).unwrap().state,
+        State::Water
+    );
+    // The Sui's Tongji Canal: water in 1026, gone by 1526.
+    assert_eq!(look_at(reach("tongji"), 1026).unwrap().state, State::Water);
+    assert!(look_at(reach("tongji"), 1526).is_none());
+    // Today's width once no stage gives one.
+    assert_eq!(look_at(reach("jiangnan"), 2026).unwrap().width_m, 70.0);
+}
+
+#[test]
+fn the_table_refuses_bad_entries() {
+    let ok = r#"{"version":1,"canals":[{"id":"c","name":"C","reaches":[
+        {"id":"a","name":"A","width_m":30,"depth_m":2,"stages":[
+            {"from":100,"state":"water","caption":"x","sources":["s"]}]}]}]}"#;
+    assert!(Table::parse(ok).is_ok());
+    let unordered = ok.replace(
+        r#"{"from":100,"state":"water","caption":"x","sources":["s"]}"#,
+        r#"{"from":100,"state":"water","caption":"x","sources":["s"]},{"from":50,"state":"dry","caption":"y","sources":["s"]}"#,
+    );
+    assert_eq!(
+        Table::parse(&unordered),
+        Err(TableError::StagesOutOfOrder("a".into()))
+    );
+    let unsourced = ok.replace(r#""sources":["s"]"#, r#""sources":[]"#);
+    assert_eq!(
+        Table::parse(&unsourced),
+        Err(TableError::NoSources("a".into(), 100))
+    );
+    let wide = ok.replace(r#""width_m":30"#, r#""width_m":3000"#);
+    assert_eq!(Table::parse(&wide), Err(TableError::BadSize("a".into())));
+}
+
+#[test]
+fn the_baked_layout_round_trips_and_refuses_damage() {
+    // Points are stored in millionths of a degree, so a parsed layout
+    // writes back the same bytes.
+    let bytes = courses(&["li", "zhong"]).to_bytes();
+    let parsed = Courses::parse(&bytes).expect("layout parses");
+    assert_eq!(parsed.to_bytes(), bytes);
+    assert_eq!(parsed.courses().len(), 2);
+    assert_eq!(parsed.get("zhong").map(|c| c.points.len()), Some(20));
+    assert_eq!(
+        Courses::parse(&bytes[..bytes.len() - 1]),
+        Err(ParseError::Truncated)
+    );
+    assert_eq!(Courses::parse(b"TFL1\0\0\0\0"), Err(ParseError::Magic));
+}
+
+#[test]
+fn pieces_follow_the_reaches_standing_at_the_regions_age() {
+    let c = courses(&["li", "zhong", "tongji"]);
+    let at = |year| {
+        let mut ids: Vec<_> = for_region(&c, &spec(33.6, 119.1, year))
+            .into_iter()
+            .map(|p| p.reach)
+            .collect();
+        ids.dedup();
+        ids
+    };
+    assert_eq!(at(1026), ["li", "tongji"]);
+    assert_eq!(at(1776), ["li", "zhong"]);
+    assert!(at(-600).is_empty());
+    // Far away, nothing.
+    assert!(for_region(&c, &spec(40.0, 100.0, 1776)).is_empty());
+}
+
+#[test]
+fn locks_step_the_pounds_with_the_ground() {
+    // Flat, then a rise of 6 m, then a fall below the pound.
+    let ground = [10.0, 10.2, 10.1, 13.0, 16.0, 16.1, 15.5, 9.0];
+    let l = levels(&ground);
+    assert_eq!(l[..4], [9.0; 4]);
+    assert_eq!(l[4], 15.0, "a lock up where the cut passes 4 m");
+    assert_eq!(l[6], 15.0);
+    assert_eq!(l[7], 8.0, "a lock down where the ground falls to the water");
+    for (g, l) in ground.iter().zip(&l) {
+        assert!(g - l >= MIN_CUT_M && g - l <= MAX_CUT_M);
+    }
+    assert!(levels(&[]).is_empty());
+}
+
+#[test]
+fn a_canal_writes_still_water_at_its_true_width() {
+    // A flat field at 10 m, 293 m texels, with a river texel to leave alone.
+    let res = 101;
+    let mut f = Field::dry(
+        res,
+        29_300.0,
+        vec![10.0; (res * res) as usize],
+        vec![[0; 4]; (res * res) as usize],
+    );
+    let n = res as usize;
+    let river_at = 50 * n + 80;
+    f.river_mut()[river_at] = encode_river(5.0, 1.0, 0.0, 0.0);
+    f.water_level_m_mut()[river_at] = 9.5;
+    // East along z = 0 (row 50), 60 m wide.
+    let piece = Piece {
+        reach: "li".into(),
+        look: Look {
+            state: State::Water,
+            width_m: 60.0,
+            depth_m: 3.0,
+            caption: String::new(),
+        },
+        points: vec![DVec2::new(-10_000.0, 0.0), DVec2::new(12_000.0, 0.0)],
+    };
+    grade_pieces(&mut f, std::slice::from_ref(&piece));
+    let on = 50 * n + 50;
+    assert_eq!(f.water_level_m()[on], 9.0);
+    assert_eq!(f.elevation_m()[on], 9.0 - CARVE_M);
+    let [ribbon, east, north, offset] = decode_river(f.river()[on]);
+    assert_eq!((east, north, offset), (0.0, 0.0, 0.0));
+    assert_eq!(ribbon, 30.0);
+    // One texel north (row 49, z = -293): the left bank looking east, outside the water.
+    let [ribbon, _, _, offset] = decode_river(f.river()[49 * n + 50]);
+    assert!((offset - 293.0).abs() < 0.5, "{offset}");
+    assert!((ribbon + 263.0).abs() < 0.5, "{ribbon}");
+    assert_eq!(f.elevation_m()[49 * n + 50], 9.0 - CARVE_M);
+    // Two texels off, and past the ends: untouched.
+    assert_eq!(f.river()[48 * n + 50], RIVER_NONE);
+    assert_eq!(f.elevation_m()[48 * n + 50], 10.0);
+    assert_eq!(f.river()[50 * n + 10], RIVER_NONE);
+    // The river keeps its own water.
+    assert_eq!(f.water_level_m()[river_at], 9.5);
+    assert_eq!(decode_river(f.river()[river_at])[1], 1.0);
+    // Dry reaches write nothing.
+    let mut g = Field::dry(res, 29_300.0, vec![10.0; n * n], vec![[0; 4]; n * n]);
+    let dry = Piece {
+        look: Look {
+            state: State::Dry,
+            ..piece.look.clone()
+        },
+        ..piece
+    };
+    grade_pieces(&mut g, &[dry]);
+    assert!((0..n * n).all(|i| g.river()[i] == RIVER_NONE));
+}

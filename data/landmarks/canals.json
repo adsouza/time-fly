@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "canals": [
+    {
+      "id": "grand-canal",
+      "name": "Grand Canal",
+      "rank": 4,
+      "reaches": [
+        {
+          "id": "li",
+          "name": "Hangou (Li Canal)",
+          "width_m": 60.0,
+          "depth_m": 3.0,
+          "stages": [
+            {
+              "from": -486,
+              "state": "water",
+              "width_m": 20.0,
+              "caption": "Hangou, dug from 486 BCE",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Han Canal, begun 486 BCE from south of Yangzhou to north of Huai'an, linked the Yangtze and the Huai within three years)",
+                "builder's estimate (to cite): 20 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 605,
+              "state": "water",
+              "width_m": 40.0,
+              "caption": "rebuilt by the Sui from 605",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Sui canals were completed 604-609)"
+              ]
+            },
+            {
+              "from": 1958,
+              "state": "water",
+              "caption": "rebuilt by the Sui from 605",
+              "sources": [
+                "builder's estimate (to cite): the modern barge channel's width, from the 1958 Jiangsu and Shandong canal works"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jiangnan",
+          "name": "Jiangnan Canal",
+          "width_m": 70.0,
+          "depth_m": 3.0,
+          "stages": [
+            {
+              "from": 610,
+              "state": "water",
+              "width_m": 40.0,
+              "caption": "dug by the Sui in 610",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Jiangnan Canal ran from the Yangtze opposite Yangzhou to Suzhou and Hangzhou, completed under the Sui by 610)",
+                "builder's estimate (to cite): 40 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 1958,
+              "state": "water",
+              "caption": "dug by the Sui in 610",
+              "sources": [
+                "builder's estimate (to cite): the modern barge channel's width, from the 1958 Jiangsu and Shandong canal works"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zhong",
+          "name": "Middle Canal",
+          "width_m": 70.0,
+          "depth_m": 3.0,
+          "stages": [
+            {
+              "from": 1293,
+              "state": "water",
+              "width_m": 40.0,
+              "caption": "the Yuan route of 1293",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Yuan's canal of 1293 ran from Hangzhou to Dadu)",
+                "builder's estimate (to cite): north from Huai'an along this corridor; the present Middle Canal was cut in the 1680s"
+              ]
+            },
+            {
+              "from": 1958,
+              "state": "water",
+              "caption": "the Yuan route of 1293",
+              "sources": [
+                "builder's estimate (to cite): the modern barge channel's width, from the 1958 Jiangsu and Shandong canal works"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lu-south",
+          "name": "South Shandong Canal",
+          "width_m": 50.0,
+          "depth_m": 3.0,
+          "stages": [
+            {
+              "from": 1283,
+              "state": "water",
+              "width_m": 30.0,
+              "caption": "the Yuan route of 1283",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Jizhou section was dug in the 1280s; the Nanyang New Canal moved the route east of Weishan Lake in 1566)",
+                "builder's estimate (to cite): 30 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 1958,
+              "state": "water",
+              "caption": "the Yuan route of 1283",
+              "sources": [
+                "builder's estimate (to cite): the modern barge channel's width, from the 1958 Jiangsu and Shandong canal works"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lu-summit",
+          "name": "Jizhou summit canal",
+          "width_m": 40.0,
+          "depth_m": 2.5,
+          "stages": [
+            {
+              "from": 1283,
+              "state": "water",
+              "width_m": 25.0,
+              "caption": "over the summit from 1283",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Jizhou summit section, dug in the 1280s; Song Li rebuilt the Nanwang summit with the Wen River dam and reservoirs in 1411)",
+                "builder's estimate (to cite): 25 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 1901,
+              "state": "dry",
+              "caption": "cut by the Yellow River in 1855",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (in 1855 the Yellow River changed course and severed the canal in Shandong; the grain fleets ended in 1901 and the northern and southern parts stayed separate for decades)"
+              ]
+            },
+            {
+              "from": 1960,
+              "state": "water",
+              "caption": "navigable again to Liangshan",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (only the section from Hangzhou to Liangshan County is navigable today)",
+                "builder's estimate (to cite): through the Liangji Canal, from about 1960"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lu-north",
+          "name": "Huitong Canal",
+          "width_m": 30.0,
+          "depth_m": 2.5,
+          "stages": [
+            {
+              "from": 1289,
+              "state": "water",
+              "width_m": 20.0,
+              "caption": "the Huitong Canal of 1289",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Huitong Canal, surveyed in 1289 and built in a year by Ma Zhizhen, from the summit to Linqing on the Wei)",
+                "builder's estimate (to cite): 20 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 1901,
+              "state": "dry",
+              "caption": "cut by the Yellow River in 1855",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (severed by the Yellow River in 1855; grain transport ended in 1901)"
+              ]
+            },
+            {
+              "from": 2013,
+              "state": "water",
+              "caption": "carrying the Yangtze's water north since 2013",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the South-North Water Transfer pumps Yangtze water up to Nanwang, then by gravity, past the Yellow River through 7.9 km tunnels)",
+                "builder's estimate (to cite): in service from 2013"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nan",
+          "name": "Southern Canal",
+          "width_m": 30.0,
+          "depth_m": 2.5,
+          "stages": [
+            {
+              "from": 608,
+              "state": "water",
+              "width_m": 25.0,
+              "caption": "the Sui Yongji Canal of 608",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Yongji Canal, 608, ran from the Luoyang region north-east toward the Goguryeo front past present Tianjin)",
+                "builder's estimate (to cite): 25 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 1980,
+              "state": "dry",
+              "caption": "dry since the 1970s",
+              "sources": [
+                "builder's estimate (to cite): dry from about 1980; https://news.cgtn.com/news/2022-05-24/Ancient-Chinese-waterway-seeing-full-flow-of-water-again-1aitH3nwXAc/share_amp.html (the whole canal saw a full flow of water again in 2022)"
+              ]
+            },
+            {
+              "from": 2022,
+              "state": "water",
+              "caption": "flowing its whole length again since 2022",
+              "sources": [
+                "https://news.cgtn.com/news/2022-06-29/Beijing-Hangzhou-Grand-Canal-fully-connected-with-water-replenishment-1bfTGqDJ3d6/index.html (water replenishment connected the whole Beijing-Hangzhou Grand Canal in 2022, the first time in about a century)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bei",
+          "name": "Northern Canal",
+          "width_m": 50.0,
+          "depth_m": 2.5,
+          "stages": [
+            {
+              "from": 1293,
+              "state": "water",
+              "width_m": 30.0,
+              "caption": "the Yuan route of 1293",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Yuan linked Tianjin with Tongzhou and, by the Tonghui River, Tongzhou with the Houhai wharf in Dadu)",
+                "builder's estimate (to cite): 30 m wide before the modern works"
+              ]
+            },
+            {
+              "from": 2022,
+              "state": "water",
+              "caption": "open to boats from Beijing to Hebei since 2022",
+              "sources": [
+                "https://govt.chinadaily.com.cn/s/202207/04/WS62c2e597498ea2749279c5ac/beijing-hebei-travel-via-canal-begins.html (Beijing-Hebei travel via the canal began in 2022)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tonghui",
+          "name": "Tonghui River",
+          "width_m": 25.0,
+          "depth_m": 2.0,
+          "stages": [
+            {
+              "from": 1293,
+              "state": "water",
+              "width_m": 15.0,
+              "caption": "Tonghui River, dug in 1293",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Tonghui River, a Yuan canal of 1293 linking Tongzhou with the Houhai wharf; today a wide, concrete-lined storm channel and drain)",
+                "builder's estimate (to cite): 15 m wide before the modern works"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "zhedong",
+          "name": "Eastern Zhejiang Canal",
+          "width_m": 40.0,
+          "depth_m": 2.5,
+          "stages": [
+            {
+              "from": 300,
+              "state": "water",
+              "width_m": 20.0,
+              "caption": "Eastern Zhejiang Canal, dug around 300",
+              "sources": [
+                "https://whc.unesco.org/en/list/1443 (the Eastern Zhejiang Canal is part of the World Heritage Grand Canal)",
+                "builder's estimate (to cite): the Xixing section dug under the Western Jin, around 300"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tongji",
+          "name": "Tongji Canal",
+          "width_m": 40.0,
+          "depth_m": 2.5,
+          "stages": [
+            {
+              "from": 605,
+              "state": "water",
+              "caption": "the Sui Tongji Canal of 605",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (the Tongji Canal, 605, ran from the Yellow River near Luoyang past Kaifeng to the Huai; the Bian Canal finished in 605)"
+              ]
+            },
+            {
+              "from": 1128,
+              "state": "dry",
+              "caption": "the Bian Canal, silting since 1128",
+              "sources": [
+                "https://en.wikipedia.org/wiki/Grand_Canal_(China) (in 1128 the Song opened the Yellow River's dikes)",
+                "builder's estimate (to cite): the river's silt closed the Bian Canal"
+              ]
+            },
+            {
+              "from": 1500,
+              "state": "gone",
+              "caption": "",
+              "sources": [
+                "builder's estimate (to cite): no water by 1500; the Yuan route left the old Tongji course"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

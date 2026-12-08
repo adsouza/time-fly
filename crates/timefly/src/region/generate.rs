@@ -480,6 +480,7 @@ pub(super) fn generate_until_cancelled(
         }
     }
     timefly_core::works::grade(&mut grid);
+    timefly_core::landmarks::canals::grade(&mut grid, crate::region::canals::courses());
     times.grid_bytes = grid.bytes();
     trace_generation("assembled: grid", || grid.bytes());
     drop(owned);
@@ -544,6 +545,7 @@ async fn run_budgeted(
     }
     slice.record();
     timefly_core::works::grade(&mut grid);
+    timefly_core::landmarks::canals::grade(&mut grid, crate::region::canals::courses());
     stages.grid_bytes = grid.bytes();
     stages.slice_overruns = slice.overruns;
     *times
