@@ -67,7 +67,7 @@ OWNS = {
     "landmarks": "large human-made features, their dated stages and footprints",
     "works": "the ground built works take in a region: airport strips and landmarks",
     "culture": "the chronology, the regions it captions and the captions' wording",
-    "flight": "altitudes, cloud density, the chase camera, fly speed, position and compass",
+    "flight": "altitudes, cloud density, the chase camera, fly speed, the landing mark, position and compass",
     "hydrology": "the continental water pass: routing, rivers, lakes",
     "terrain": "region terrain geometry, detail relief and the drawn ground",
     "spatial": "the shared settlement and plant lattice",

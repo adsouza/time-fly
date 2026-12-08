@@ -264,7 +264,7 @@ pub fn app(session: &Session) -> App {
         (GlobePlugin, globe::dive_outline::DiveOutlinePlugin),
         // The pass and land use share the region plugin's tile index, frame cache and grid loader.
         (RegionPlugin, HydroPlugin, landuse::LandUsePlugin),
-        TerrainCdlodPlugin,
+        (TerrainCdlodPlugin, terrain::landing_mark::LandingMarkPlugin),
         sky::SkyPlugin,
         (
             water::WaterPlugin,
