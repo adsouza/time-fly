@@ -476,16 +476,16 @@ Checkpoint B flies the scope doc's "Recent stops to verify" table forward and ba
 
 | Task | Ranks | Adds |
 |---|---|---|
-| 28 | 42, 43, 44, 45, 46 | Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Meroë, Potala Palace (ridge-fitted complex), Pont du Gard (aqueduct tiers) |
-| 29 | 47, 48, 49 | Göbekli Tepe, Parthenon (1687), Monks Mound |
-| 30 | 50, 51, 52, 72 | Round City of Baghdad, Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
-| 31 | 53, 54, 55, 56 | Banaue terraces (with the farmland layer), Brasília, Hadrian's Wall (line), Fort Bourtange |
-| 32 | 57, 58, 59, 60, 61 | Arecibo (collapse stage), Burj Khalifa, National Mall, Mecca, Karnak |
-| 33 | 62, 63, 64, 65, 66, 67, 68 | Kremlin and St. Basil's, Borobudur, Temple of Heaven, Tikal, Alhambra, Djoser, Cholula |
-| 34 | 69, 70, 71 | Lalibela (`cut`), Serpent Mound, Atacama Giant |
-| 35 | 73, 74, 75, 76, 77 | The World, Kansai (airport island), Bingham, Mir, Garzweiler (`pit`) |
-| 36 | 78, 79, 80, 81, 82, 83 | Glen Canyon, Forth Bridge, Akosombo, Millau, Great Zimbabwe, Arc de Triomphe |
-| 37 | 84–91 | Petra, Westminster, Ur, Himeji, Itaipu, Shwedagon, Statue of Unity, FAST |
+| 28 | 42, 43, 44, 45, 46 | Meroë, Potala Palace (ridge-fitted complex), Göbekli Tepe, Parthenon (1687), Monks Mound |
+| 29 | 47, 48, 49, 50, 51 | Round City of Baghdad, Hadrian's Wall (line), Palm Jumeirah (thin reclaimed fronds), Palmanova (star fort), Pont du Gard (aqueduct tiers) |
+| 30 | 52, 53, 54, 55, 56 | Burj Khalifa, Mecca, Kremlin and St. Basil's, Temple of Heaven, Alhambra |
+| 31 | 57, 58, 59, 60, 61 | Tikal, Cholula, Lalibela (`cut`), Djoser, Himeji |
+| 32 | 62, 63, 73 | Afsluitdijk, Flevoland, Delta Works (polders as dated reclamation) |
+| 33 | 64, 65, 66, 67 | Karnak, Borobudur, Serpent Mound, Banaue terraces (with the farmland layer) |
+| 34 | 68, 69, 70, 71, 72 | Brasília, Fort Bourtange, Arecibo (collapse stage), National Mall, Atacama Giant |
+| 35 | 74, 75, 76, 83, 91 | Kansai (airport island), Bingham, Mir, Garzweiler (`pit`), The World |
+| 36 | 77, 78, 79, 80, 81, 82 | Great Zimbabwe, Arc de Triomphe, Petra, Ur, Shwedagon, Westminster |
+| 37 | 84–90 | Glen Canyon, Forth Bridge, Millau, Statue of Unity, FAST, Akosombo, Itaipu |
 
 ### Phase D: P3, ranks 92–127
 
