@@ -1364,6 +1364,83 @@ mod tests {
         }
     }
 
+    // Fold every analytic record over the bed, as the shader and the CPU
+    // ground reader do.
+    fn analytic(craters: &[Crater], x: f64, z: f64, bed: f32) -> f32 {
+        craters
+            .iter()
+            .fold(bed, |h, c| c.height(x as f32, z as f32, h))
+    }
+
+    #[test]
+    fn volcano_chain_across_a_region_boundary_agrees() {
+        // One region holds Laki's fissure near its east edge, another at its
+        // centre. Every cone's centre, rim and the saddle to its neighbour
+        // reads the same from both.
+        let v = VENTS.iter().find(|v| v.site.id == "laki").unwrap();
+        let bed = |_| Some(650.);
+        let near_edge = spec(v.frame.local_to_dir(-140_000., 0.), 97.);
+        let centred = spec(v.frame.center, 97.);
+        let (a, b) = (
+            Crater::for_region(near_edge, bed),
+            Crater::for_region(centred, bed),
+        );
+        assert_eq!(a.len(), b.len());
+        let mut worst = 0_f32;
+        for chain in &v.site.vent_chains {
+            let vents: Vec<_> = chain.vents().collect();
+            for (i, [x, z]) in vents.iter().copied().enumerate() {
+                let next = vents.get(i + 1).copied().unwrap_or([x, z]);
+                for [u, w] in [
+                    [x, z],
+                    [x + chain.radius_m, z],
+                    [(x + next[0]) / 2., (z + next[1]) / 2.],
+                ] {
+                    let dir = v.frame.local_to_dir(u, w);
+                    let (ax, az) = near_edge.frame().dir_to_local(dir).unwrap();
+                    let (bx, bz) = centred.frame().dir_to_local(dir).unwrap();
+                    assert!(ax.abs().max(az.abs()) > 120_000.);
+                    let d = (analytic(&a, ax, az, 650.) - analytic(&b, bx, bz, 650.)).abs();
+                    worst = worst.max(d);
+                }
+            }
+        }
+        // f32 region coordinates near the edge resolve about 8 mm.
+        assert!(worst < 0.05, "worst disagreement {worst} m");
+    }
+
+    #[test]
+    fn volcano_crater_rows_keep_their_gaps() {
+        // Each cone in a row keeps its own rim: the ground between two
+        // neighbours dips below both, and each crater floor below its rim.
+        for id in ["laki", "tolbachik", "puy-de-dome"] {
+            let v = VENTS.iter().find(|v| v.site.id == id).unwrap();
+            let craters = Crater::for_region(spec(v.frame.center, 0.), |_| Some(650.));
+            for chain in &v.site.vent_chains {
+                let vents: Vec<_> = chain.vents().collect();
+                let at = |[x, z]: [f64; 2]| analytic(&craters, x, z, 650.);
+                for pair in vents.windows(2) {
+                    let rim = |[x, z]: [f64; 2]| {
+                        let (dx, dz) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
+                        let len = dx.hypot(dz);
+                        // The rim on the far side, away from the neighbour.
+                        at([x - dx / len * chain.radius_m, z - dz / len * chain.radius_m])
+                    };
+                    let saddle = at([
+                        (pair[0][0] + pair[1][0]) / 2.,
+                        (pair[0][1] + pair[1][1]) / 2.,
+                    ]);
+                    assert!(at(pair[0]) < rim(pair[0]), "{id} floor");
+                    assert!(
+                        saddle < rim(pair[0]).min(at(pair[1]) + chain.depth_m as f32),
+                        "{id}: saddle {saddle} m between cones at {:?}",
+                        pair
+                    );
+                }
+            }
+        }
+    }
+
     fn grid(id: u32, age: f64) -> RegionGrid {
         RegionGenerator::new(spec(vent(id).frame.center, age), &terrain(), None).finish()
     }
