@@ -133,3 +133,19 @@ globe, historical stops and default afternoon unchanged.
   deposit only. The deposit adds no height: today's DEM already holds it.
 - Eruption lines that share a stop at one site join, oldest first, under the
   oldest event's id.
+
+## Checks added after the review (2026-12-08)
+
+- Laki's cones read the same from a region with the fissure 120–150 km from
+  its centre and from one centred on it, to within 5 cm (f32 region
+  coordinates near an edge resolve about 8 mm). Cones in the Laki,
+  Tolbachik and Chaîne des Puys rows each keep a crater floor below the rim
+  and a saddle below their neighbour's rim.
+- D3 accuracy limits stay open. Eldfell and Rangitoto use authored local
+  beds, and no openly licensed pre-1973 Heimaey chart or pre-1400 Hauraki
+  Gulf survey was found to set a vertical or shoreline bound against.
+- Iceland's open 1:600,000 geological map (Náttúrufræðistofnun) was checked
+  for Laki and Eldfell. It is accurate to 500 m and merges Laki's 1783 lava
+  with Eldgjá's tenth-century lava under one "historic" class, so it can't
+  replace the schematic outlines. GSI (Nishinoshima) and USGS (Katmai) data
+  remain to be fetched from a machine whose network reaches them.
