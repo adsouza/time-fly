@@ -12,7 +12,7 @@ use std::sync::{Arc, Weak};
 use timefly_core::{
     region::{
         grid::RegionGrid,
-        volcano::{ActivityKind, activity},
+        volcano::{ActiveVent, ActivityKind, activity},
         wind::wind_axis,
     },
     terrain::{curvature_drop_m, drawn_ground_m},
@@ -37,19 +37,50 @@ struct Effect {
     light: Option<Entity>,
     night_only: bool,
     point: DVec3,
+    /// Radians per second of the lava crust's slow churn (V4); zero otherwise.
+    churn: f32,
+}
+
+/// At most eight plumes per region (D5), nearest the region centre first.
+/// Lakes and sulfur glow are not plumes and always draw.
+const MAX_PLUMES: usize = 8;
+
+fn drawn(vents: &[ActiveVent]) -> Vec<usize> {
+    let lake = |v: &ActiveVent| matches!(v.kind, ActivityKind::LavaLake | ActivityKind::Sulfur);
+    let mut plumes: Vec<usize> = (0..vents.len()).filter(|&i| !lake(&vents[i])).collect();
+    plumes.sort_by(|&a, &b| {
+        let d = |i: usize| vents[i].x.hypot(vents[i].z);
+        d(a).total_cmp(&d(b)).then(a.cmp(&b))
+    });
+    plumes.truncate(MAX_PLUMES);
+    let mut out: Vec<usize> = (0..vents.len())
+        .filter(|&i| lake(&vents[i]) || plumes.contains(&i))
+        .collect();
+    out.sort_unstable();
+    out
+}
+
+/// Height and width of a column: fumaroles are low steam, not eruption plumes.
+fn plume_size(kind: ActivityKind) -> (f32, f32) {
+    if kind == ActivityKind::Fumarole {
+        (260., 0.45)
+    } else {
+        (720., 1.)
+    }
 }
 
 // A single mesh of softly fading radial fans. Distribute the fans around the
 // plume axis in world space so their silhouette survives every approach.
-fn plume(wind: Vec2) -> Mesh {
+fn plume(wind: Vec2, height: f32, width: f32) -> Mesh {
     let mut positions = Vec::new();
     let mut colors = Vec::new();
+    let scale = height / 720.;
     for i in 0..24 {
         let t = i as f32 / 24.;
         let phase = 2.4 * i as f32;
-        let drift = wind * (460. * t * t) + wind.perp() * (phase.sin() * 32. * t);
-        let center = Vec3::new(drift.x, 720. * t, drift.y);
-        let radius = 30. + t * (155. + 34. * phase.cos());
+        let drift = (wind * (460. * t * t) + wind.perp() * (phase.sin() * 32. * t)) * scale;
+        let center = Vec3::new(drift.x, height * t, drift.y);
+        let radius = width * (30. + t * (155. + 34. * phase.cos()));
         for turn in [0., 1.57] {
             let axis = Vec3::new((phase + turn).cos(), 0., (phase + turn).sin());
             let edge = |k: usize| {
@@ -134,7 +165,7 @@ fn sync(
     fly: Option<Res<FlyState>>,
     mut effects: Local<Effects>,
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
-    sun: Query<&DirectionalLight>,
+    (sun, mut transforms, time): (Query<&DirectionalLight>, Query<&mut Transform>, Res<Time>),
 ) {
     if scene
         .as_ref()
@@ -152,16 +183,10 @@ fn sync(
         };
         effects.grid = Arc::downgrade(&scene.grid);
         let wind = wind_axis(&scene.grid.spec.frame()).0.as_vec2();
-        let mut plumes = 0;
-        for v in activity(scene.grid.spec) {
+        let active = activity(scene.grid.spec);
+        for v in drawn(&active).into_iter().map(|i| &active[i]) {
             let sulfur = v.kind == ActivityKind::Sulfur;
             let lake = v.kind == ActivityKind::LavaLake || sulfur;
-            if !lake {
-                if plumes == 8 {
-                    continue;
-                }
-                plumes += 1;
-            }
             let bed = drawn_ground_m(&scene.grid, &scene.settings, v.x, v.z, 0);
             let point = DVec3::new(v.x, f64::from(bed) + 0.5, v.z);
             let mesh = if sulfur {
@@ -169,15 +194,18 @@ fn sync(
             } else if lake {
                 meshes.add(lava_surface(v.radius))
             } else {
-                meshes.add(plume(wind))
+                let (height, width) = plume_size(v.kind);
+                meshes.add(plume(wind, height, width))
             };
             let material = materials.add(StandardMaterial {
                 base_color: if sulfur {
                     Color::srgb(0.07, 0.18, 1.)
                 } else if lake {
                     Color::WHITE
+                } else if v.ash {
+                    Color::srgb(0.52, 0.5, 0.48)
                 } else {
-                    Color::srgb(0.75, 0.74, 0.72)
+                    Color::srgb(0.93, 0.93, 0.92)
                 },
                 emissive: if sulfur {
                     LinearRgba::rgb(0.18, 0.6, 14.)
@@ -222,6 +250,8 @@ fn sync(
                 point,
                 light,
                 night_only: sulfur,
+                // About one turn in 25 minutes: the crust drifts without spinning.
+                churn: if lake && !sulfur { 0.004 } else { 0. },
             });
         }
     }
@@ -231,6 +261,12 @@ fn sync(
     let dusk = sun.get(scene.sun).is_ok_and(|s| s.illuminance < 3000.);
     let eye = fly.as_ref().map_or(DVec3::ZERO, |f| f.pos_m);
     for v in &effects.vents {
+        if v.churn != 0.
+            && let Ok(mut transform) = transforms.get_mut(v.entity)
+        {
+            let turn = (f64::from(v.churn) * time.elapsed_secs_f64()) % std::f64::consts::TAU;
+            transform.rotation = Quat::from_rotation_y(turn as f32);
+        }
         let distance = eye.xz().distance(v.point.xz());
         let alpha = ((45_000. - distance) / 15_000.).clamp(0., 1.) as f32;
         let local_m = v.point - DVec3::Y * curvature_drop_m(distance);
@@ -264,7 +300,7 @@ fn sync(
 
 #[test]
 fn volcano_plume_follows_wind() {
-    let mesh = plume(Vec2::X);
+    let mesh = plume(Vec2::X, 720., 1.);
     let Some(bevy::mesh::VertexAttributeValues::Float32x3(vertices)) =
         mesh.attribute(Mesh::ATTRIBUTE_POSITION)
     else {
@@ -297,4 +333,28 @@ fn volcano_lava_has_a_bounded_irregular_edge_and_cool_crust() {
     assert!(max - min > 4. && min > 35.);
     assert!(colors.iter().any(|c| c[0] > 2. && c[3] == 1.));
     assert!(colors.iter().any(|c| c[0] < 0.15 && c[3] == 1.));
+}
+
+#[test]
+fn volcano_fumaroles_stay_low_and_plumes_are_capped_nearest_first() {
+    let (fumarole, _) = plume_size(ActivityKind::Fumarole);
+    let (eruption, _) = plume_size(ActivityKind::Plume);
+    assert!(fumarole < eruption * 0.5);
+    let vent = |kind, x: f64| ActiveVent {
+        id: "test",
+        kind,
+        ash: false,
+        x,
+        z: 0.,
+        radius: 30.,
+    };
+    let mut vents: Vec<_> = (0..12)
+        .map(|i| vent(ActivityKind::Plume, 1000. * (12 - i) as f64))
+        .collect();
+    vents.push(vent(ActivityKind::LavaLake, 140_000.));
+    let shown = drawn(&vents);
+    assert_eq!(shown.len(), MAX_PLUMES + 1);
+    // The four farthest plumes drop; the lake always draws.
+    assert!(shown.iter().all(|&i| i >= 4));
+    assert!(shown.contains(&12));
 }
