@@ -117,3 +117,12 @@ The standard regional sun stays at 7,000 lux. Use an opt-in `--night` view
 to inspect the crater lights under a fixed cool 550 lux key light, a darkened
 sky and matching fog. This is an artistic lighting preset. It leaves the
 globe, historical stops and default afternoon unchanged.
+
+## Review fixes (2026-12-08)
+
+- Plymouth's burial is a schematic 1.3 × 0.9 km ellipse over the town, from
+  1997 (29 years before 2026). It sits past Soufrière Hills' edifice, so the
+  site keeps its 3.8 km edifice (`edifice_m`) and reaches 5.2 km for the
+  deposit only. The deposit adds no height: today's DEM already holds it.
+- Eruption lines that share a stop at one site join, oldest first, under the
+  oldest event's id.
