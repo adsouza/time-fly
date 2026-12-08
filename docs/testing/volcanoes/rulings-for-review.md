@@ -112,8 +112,11 @@ per radius for larger basins. Sub-cell channels still need a field check.
   The blue sulfur glow is visible after dusk.
 - Maug's three island outlines approximate a flooded rim. Check the passages,
   and compare Cleveland's eastern coast against the connecting land.
-- The Fogo eruption footprint and the smaller buried area are schematic.
-  Inspect the two former village locations north-west of the cone.
+- Fogo's 2014–15 lava is Copernicus EMS's mapped extent of 28 December 2014
+  (EMSR111 MONIT14, COSMO-SkyMed), simplified to 20 m. The buried area is
+  EMS's pre-eruption built-up area of Chã das Caldeiras inside that lava.
+  Both are surveyed. The eruption went on to February 2015, so the last
+  weeks' margins are missing.
 
 ## Regional night lighting
 
