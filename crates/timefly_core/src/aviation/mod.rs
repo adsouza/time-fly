@@ -23,7 +23,7 @@ fn catalog() -> &'static [Record] {
 }
 /// Half the region's width, beyond which a strip is not drawn or graded.
 const REGION_HALF: f64 = 157000.;
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Strip {
     pub key: &'static str,
     pub year: i32,
@@ -155,7 +155,8 @@ impl Strip {
     pub fn reserve(&self, p: DVec2) -> bool {
         self.surface != 2 && self.distance(p) < self.clearance()
     }
-    fn clearance(&self) -> f64 {
+    /// The half-width (m) of the ground the strip reserves round its centre line.
+    pub fn clearance(&self) -> f64 {
         if self.key == "EGLL" {
             800.
         } else {

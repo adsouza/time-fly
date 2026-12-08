@@ -1,0 +1,216 @@
+//! The landmark table (`data/landmarks/landmarks.json`, plan D1): one entry per landmark, each
+//! with dated stages and the sources behind them. Compiled in and parsed once; a malformed table
+//! fails its test, never a player's session (spec §19, compiled-in tables).
+
+use serde::Deserialize;
+use std::collections::HashSet;
+use std::sync::LazyLock;
+
+/// The highest rank in the catalog (scope doc §2.3).
+pub const MAX_RANK: u32 = 127;
+/// The oldest calendar year a stage may start in: positions stay in modern coordinates, which
+/// hold within the cultural stops (12 ka).
+pub const OLDEST_YEAR: i32 = -9974;
+
+/// What happened to a landmark at the start of a stage.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum State {
+    Begun,
+    Built,
+    Altered,
+    Ruined,
+    Destroyed,
+    Moved,
+    Restored,
+}
+
+/// How sure the shape is: traced from a survey or plan, or made from published sizes (B2).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Kind {
+    Surveyed,
+    Schematic,
+}
+
+/// The ground a landmark's footprint takes (plan D4). Task 1 knows pads only.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum GroundKind {
+    Pad,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Ground {
+    pub kind: GroundKind,
+    /// The feather band (m) outside the footprint over which the grade blends into the land.
+    pub shoulder_m: f64,
+    /// The pad's height (m above modern sea level), where a survey gives it; otherwise the
+    /// ground under the footprint decides.
+    pub height_m: Option<f64>,
+}
+
+/// A footprint centred on the anchor: a rectangle `[length, width]` (m), its length along the
+/// entry's yaw.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Footprint {
+    pub rect: [f64; 2],
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Stage {
+    /// The calendar year it starts (CE; negative BCE, no year zero, as the chronology).
+    pub from: i32,
+    pub state: State,
+    /// The shell's generator for this stage (plan B4).
+    pub model: String,
+    /// The generator's parameters, cited in `sources`.
+    pub params: serde_json::Map<String, serde_json::Value>,
+    /// The caption's stage phrase (ruling L3), after the name.
+    pub caption: String,
+    pub sources: Vec<String>,
+}
+
+impl Stage {
+    /// The astronomical year it starts (1 BCE is 0), comparable with
+    /// [`crate::deep_time::YearsBp::calendar_year`].
+    pub fn start_year(&self) -> f64 {
+        astronomical(self.from)
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Entry {
+    pub id: String,
+    pub rank: u32,
+    /// The scene group it is built with (plan B12).
+    pub group: String,
+    pub name: String,
+    pub category: String,
+    /// `[lat, lon]` degrees of the footprint's centre.
+    pub anchor: [f64; 2],
+    /// The footprint's length axis, degrees clockwise from north.
+    pub yaw_deg: f64,
+    pub footprint: Footprint,
+    pub ground: Ground,
+    /// The detail tier by rank (ruling L1): 1 for ranks 1–41, 2 for the rest.
+    pub tier: u8,
+    pub kind: Kind,
+    /// In date order.
+    pub stages: Vec<Stage>,
+}
+
+impl Entry {
+    /// The radius (m) of the circle round the anchor that holds the footprint and its shoulder.
+    pub fn reach_m(&self) -> f64 {
+        let [l, w] = self.footprint.rect;
+        0.5 * l.hypot(w) + self.ground.shoulder_m
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Table {
+    pub version: u32,
+    pub entries: Vec<Entry>,
+}
+
+/// Why a table was refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum TableError {
+    Malformed(String),
+    Entry(String, &'static str),
+}
+
+/// The astronomical year of a chronology year (negative BCE, no year zero).
+pub fn astronomical(year: i32) -> f64 {
+    if year < 0 {
+        f64::from(year + 1)
+    } else {
+        f64::from(year)
+    }
+}
+
+impl Table {
+    /// Parses and validates a table (D1's rules).
+    pub fn parse(text: &str) -> Result<Table, TableError> {
+        let table: Table =
+            serde_json::from_str(text).map_err(|e| TableError::Malformed(e.to_string()))?;
+        table.validate()?;
+        Ok(table)
+    }
+
+    fn validate(&self) -> Result<(), TableError> {
+        let mut ids = HashSet::new();
+        for e in &self.entries {
+            let bad = |why| Err(TableError::Entry(e.id.clone(), why));
+            if e.id.is_empty()
+                || !e
+                    .id
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            {
+                return bad("id must be lowercase letters, digits and hyphens");
+            }
+            if !ids.insert(e.id.as_str()) {
+                return bad("duplicate id");
+            }
+            if !(1..=MAX_RANK).contains(&e.rank) {
+                return bad("rank out of 1..=127");
+            }
+            let expected_tier = if e.rank <= 41 { 1 } else { 2 };
+            if e.tier != expected_tier {
+                return bad("tier must be 1 for ranks 1-41 and 2 otherwise (ruling L1)");
+            }
+            let [lat, lon] = e.anchor;
+            if !(lat.abs() <= 90.0 && lon.abs() <= 180.0) {
+                return bad("anchor out of range");
+            }
+            let [l, w] = e.footprint.rect;
+            if !(l > 0.0 && w > 0.0 && l.is_finite() && w.is_finite()) {
+                return bad("footprint must have positive sizes");
+            }
+            if !(e.ground.shoulder_m >= 0.0 && e.ground.shoulder_m.is_finite()) {
+                return bad("shoulder must be finite and not negative");
+            }
+            if e.stages.is_empty() {
+                return bad("no stages");
+            }
+            for (i, s) in e.stages.iter().enumerate() {
+                if s.from == 0 {
+                    return bad("there is no year zero");
+                }
+                if s.from < OLDEST_YEAR {
+                    return bad("a stage starts before 12 ka");
+                }
+                if s.from > crate::deep_time::PRESENT_YEAR_CE {
+                    return bad("a stage starts after the present");
+                }
+                if i > 0 && s.from <= e.stages[i - 1].from {
+                    return bad("stages out of date order");
+                }
+                if s.sources.iter().all(|src| src.trim().is_empty()) {
+                    return bad("a stage cites no source");
+                }
+                if s.model.is_empty() || s.caption.is_empty() {
+                    return bad("a stage needs a model and a caption");
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+static SHIPPED: LazyLock<Table> = LazyLock::new(|| {
+    Table::parse(include_str!("../../../../data/landmarks/landmarks.json"))
+        .expect("the shipped landmark table validates")
+});
+
+/// The shipped table, parsed once. Its tests guarantee it parses.
+pub fn shipped() -> &'static Table {
+    &SHIPPED
+}

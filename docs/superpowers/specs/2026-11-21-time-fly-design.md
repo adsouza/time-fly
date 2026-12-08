@@ -412,11 +412,13 @@ This stops where it stops paying. Render pipelines, mesh upload and per-frame GP
 | `aviation` | dated landing areas and movement windows | shared, region |
 | `culture` | the chronology, the regions it captions and the captions' wording | shared, globe, region |
 | `hydrology` | the continental water pass: routing, rivers, lakes | shared, formats, region, surface |
+| `landmarks` | large human-made features, their dated stages and footprints | shared, region |
 | `landuse` | population, cropland, grazing and built-up shares; arrival; field crops | shared, culture, formats, ranges, region |
 | `terrain` | region terrain geometry, detail relief and the drawn ground | shared, hydrology, region |
+| `works` | the ground built works take in a region: airport strips and landmarks | shared, aviation, landmarks, region |
 | `spatial` | the shared settlement and plant lattice | shared, region, terrain |
 | `maritime` | watercraft, their routes, sea life and sea ice | shared, hydrology, region, spatial, terrain |
-| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landuse, maritime, ranges, region, spatial, terrain |
+| `settlement` | where people lived at an age and what they built | shared, culture, hydrology, landuse, maritime, ranges, region, spatial, terrain, works |
 | `voxel` | the voxel tier's rock features: where they stand, their shapes and meshes | shared, hydrology, region, settlement, spatial, terrain |
 | `flight` | altitudes, cloud density, the chase camera, fly speed, position and compass | shared, globe, region, voxel |
 | `vegetation` | what grows where and when, cultivated plants included | shared, hydrology, landuse, ranges, region, settlement, spatial, terrain, voxel |
