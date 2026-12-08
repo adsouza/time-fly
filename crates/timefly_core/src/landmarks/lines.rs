@@ -22,6 +22,7 @@ use crate::geo::{geo_to_render, latlon_to_geo};
 use crate::region::REGION_SIZE_M;
 use crate::region::grid::RegionSpec;
 use bevy_math::DVec2;
+use std::collections::HashMap;
 
 /// The dynasty that built a section.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -272,12 +273,79 @@ fn surface_m(a: [f64; 2], b: [f64; 2]) -> f64 {
     cos.acos() * crate::geo::EARTH_RADIUS_KM * 1_000.0
 }
 
+/// A section's end: (section, which end, the node, the point next to it along the section).
+type End = (usize, usize, [f64; 2], [f64; 2]);
+
+/// Pairs the section ends that share a node (the same baked point), straightest continuation
+/// first, so each end carries on into at most one other: `[start, end]` per section, the
+/// neighbour's point next to the shared node.
+fn links(sections: &[Section]) -> Vec<[Option<[f64; 2]>; 2]> {
+    let mut ends: HashMap<[i64; 2], Vec<End>> = HashMap::new();
+    for (i, s) in sections.iter().enumerate() {
+        let n = s.points.len();
+        if n < 2 {
+            continue;
+        }
+        for (e, (node, next)) in [
+            (s.points[0], s.points[1]),
+            (s.points[n - 1], s.points[n - 2]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let key = [
+                (node[0] * 1e6).round() as i64,
+                (node[1] * 1e6).round() as i64,
+            ];
+            ends.entry(key).or_default().push((i, e, node, next));
+        }
+    }
+    let mut out = vec![[None, None]; sections.len()];
+    let mut groups: Vec<_> = ends.into_iter().collect();
+    groups.sort_by_key(|g| g.0);
+    for (_, group) in groups {
+        if group.len() < 2 {
+            continue;
+        }
+        // The outward direction of each end, in a flat frame at the node.
+        let k = group[0].2[0].to_radians().cos();
+        let out_dir = |(_, _, node, next): &End| {
+            DVec2::new((node[1] - next[1]) * k, node[0] - next[0]).normalize_or_zero()
+        };
+        let mut pairs = Vec::new();
+        for a in 0..group.len() {
+            for b in a + 1..group.len() {
+                // Straight on: one end leaves the node the way the other arrives.
+                let straight = -out_dir(&group[a]).dot(out_dir(&group[b]));
+                pairs.push((straight, a, b));
+            }
+        }
+        pairs.sort_by(|x, y| y.0.total_cmp(&x.0).then((x.1, x.2).cmp(&(y.1, y.2))));
+        let mut used = vec![false; group.len()];
+        for (_, a, b) in pairs {
+            if used[a] || used[b] {
+                continue;
+            }
+            used[a] = true;
+            used[b] = true;
+            let (ga, gb) = (group[a], group[b]);
+            out[ga.0][ga.1] = Some(gb.3);
+            out[gb.0][gb.1] = Some(ga.3);
+        }
+    }
+    out
+}
+
 /// Sections parsed from a baked file, with each one's `[lat, lon]` box (min, max) kept, so
 /// [`near`] and [`for_region`] skip the far ones without reading their points.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sections {
     sections: Vec<Section>,
     bounds: Vec<([f64; 2], [f64; 2])>,
+    /// Per section, the point the wall carries on to past its first and its last point, where
+    /// another section (or its own other end) continues it from the same node: so a joint is
+    /// mitred, not a wedge gap ([`Sections::links`]).
+    links: Vec<[Option<[f64; 2]>; 2]>,
 }
 
 /// Why a baked line file was refused.
@@ -309,7 +377,17 @@ impl Sections {
                 )
             })
             .collect();
-        Sections { sections, bounds }
+        let links = links(&sections);
+        Sections {
+            sections,
+            bounds,
+            links,
+        }
+    }
+
+    /// The point past each end of section `index` that the wall carries on to, if any.
+    pub fn links(&self, index: usize) -> [Option<[f64; 2]>; 2] {
+        self.links.get(index).copied().unwrap_or([None, None])
     }
 
     pub fn sections(&self) -> &[Section] {
@@ -446,6 +524,10 @@ pub struct Piece {
     /// Metres along the section from its first point to this piece's first point, so towers
     /// keep their spacing across pieces.
     pub start_m: f64,
+    /// The course's point before the first and after the last, where the wall carries on
+    /// (into the next piece or a section meeting it), so the ends are mitred to meet it.
+    pub before: Option<DVec2>,
+    pub after: Option<DVec2>,
 }
 
 impl Piece {
@@ -494,57 +576,107 @@ pub fn for_region(sections: &Sections, spec: &RegionSpec) -> Vec<Piece> {
         if year < section.built {
             continue;
         }
+        let local = |[lat, lon]: [f64; 2]| {
+            basis
+                .dir_to_local(geo_to_render(latlon_to_geo(lat, lon)))
+                .map(|(x, z)| DVec2::new(x, z))
+        };
+        let first = out.len();
         let mut along = 0.0;
         let mut current: Option<Piece> = None;
-        let mut prev: Option<DVec2> = None;
-        for &[lat, lon] in &section.points {
-            let Some((x, z)) = basis.dir_to_local(geo_to_render(latlon_to_geo(lat, lon))) else {
+        let mut prev: Option<(DVec2, [f64; 2])> = None;
+        for (k, &ll) in section.points.iter().enumerate() {
+            let Some(p) = local(ll) else {
                 prev = None;
                 continue;
             };
-            let p = DVec2::new(x, z);
-            if let Some(q) = prev {
-                along += q.distance(p);
+            // Long straight runs are cut into pieces no longer than [`PIECE_M`], so every
+            // piece is near its own origin and tiers by its own distance.
+            let mut course = Vec::new();
+            if let Some((q, qll)) = prev {
+                let n = (q.distance(p) / PIECE_M).ceil().max(1.0) as usize;
+                for i in 1..n {
+                    let f = i as f64 / n as f64;
+                    course.push((
+                        q.lerp(p, f),
+                        [qll[0] + (ll[0] - qll[0]) * f, qll[1] + (ll[1] - qll[1]) * f],
+                    ));
+                }
             }
-            prev = Some(p);
-            if p.abs().max_element() > limit {
-                out.extend(current.take().filter(|c| c.points.len() >= 2));
-                continue;
-            }
-            let Some(look) = look_at(section, year, [lat, lon]) else {
-                continue;
-            };
-            let full = current
-                .as_ref()
-                .is_some_and(|c| c.look != look || c.length() >= PIECE_M);
-            if full {
-                let done = current.take().expect("checked");
-                let last = *done.points.last().expect("pieces have points");
-                let start = along - p.distance(last);
-                out.push(done);
-                // The next piece starts where the last ended, so the wall has no gap.
-                current = Some(Piece {
-                    section: index,
-                    era: section.era,
-                    build: section.build,
-                    look: look.clone(),
-                    points: vec![last],
-                    start_m: start,
+            course.push((p, ll));
+            for (p, ll) in course {
+                if let Some((q, _)) = prev {
+                    along += q.distance(p);
+                }
+                prev = Some((p, ll));
+                if p.abs().max_element() > limit {
+                    out.extend(current.take().filter(|c| c.points.len() >= 2));
+                    continue;
+                }
+                let Some(look) = look_at(section, year, ll) else {
+                    continue;
+                };
+                // Cut before a point that would take the piece past [`PIECE_M`].
+                let full = current.as_ref().is_some_and(|c| {
+                    let last = *c.points.last().expect("pieces have points");
+                    c.look != look
+                        || (c.points.len() >= 2 && c.length() + last.distance(p) > PIECE_M)
                 });
+                if full {
+                    let done = current.take().expect("checked");
+                    let last = *done.points.last().expect("pieces have points");
+                    let start = along - p.distance(last);
+                    out.push(done);
+                    // The next piece starts where the last ended, so the wall has no gap.
+                    current = Some(Piece {
+                        section: index,
+                        era: section.era,
+                        build: section.build,
+                        look: look.clone(),
+                        points: vec![last],
+                        start_m: start,
+                        before: None,
+                        after: None,
+                    });
+                }
+                current
+                    .get_or_insert_with(|| Piece {
+                        section: index,
+                        era: section.era,
+                        build: section.build,
+                        look,
+                        points: Vec::new(),
+                        start_m: along,
+                        // A piece opening on the section's first point carries on from the
+                        // section that meets it there.
+                        before: if k == 0 {
+                            sections.links(index)[0].and_then(local)
+                        } else {
+                            None
+                        },
+                        after: None,
+                    })
+                    .points
+                    .push(p);
             }
-            current
-                .get_or_insert_with(|| Piece {
-                    section: index,
-                    era: section.era,
-                    build: section.build,
-                    look,
-                    points: Vec::new(),
-                    start_m: along,
-                })
-                .points
-                .push(p);
         }
-        out.extend(current.take().filter(|c| c.points.len() >= 2));
+        if let Some(mut c) = current.take().filter(|c| c.points.len() >= 2) {
+            // Only a piece closing on the section's last point carries on past it.
+            let end = section.points.last().copied().and_then(local);
+            if end.is_some() && c.points.last().copied() == end {
+                c.after = sections.links(index)[1].and_then(local);
+            }
+            out.push(c);
+        }
+        // Pieces of the section that meet end to end carry on into each other.
+        for i in first + 1..out.len() {
+            let (head, tail) = out.split_at_mut(i);
+            let (a, b) = (&mut head[i - 1], &mut tail[0]);
+            if a.points.last() == b.points.first() {
+                a.after = b.points.get(1).copied();
+                b.before = a.points.iter().rev().nth(1).copied();
+            }
+        }
     }
     out
 }

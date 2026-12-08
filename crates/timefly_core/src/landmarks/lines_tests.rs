@@ -120,7 +120,7 @@ fn pieces_are_short_joined_and_split_where_the_look_changes() {
         assert!(w[1].start_m > w[0].start_m);
     }
     for p in &pieces {
-        assert!(p.length() <= PIECE_M + 120.0, "{}", p.length());
+        assert!(p.length() <= PIECE_M + 1e-6, "{}", p.length());
     }
     // Badaling's restored stretch and the ruin beyond it are separate pieces.
     let restored = pieces
@@ -172,4 +172,65 @@ fn captions_name_the_wall_and_its_stage() {
         look.code(),
         look_at(&s, 1610, [40.5, 117.0]).unwrap().code()
     );
+}
+
+#[test]
+fn sections_meeting_at_a_node_carry_on_into_the_straightest() {
+    let section = |points: Vec<[f64; 2]>| Section {
+        era: Era::Ming,
+        build: Build::Earth,
+        built: 1474,
+        points,
+    };
+    let node = [38.0, 106.0];
+    let sections = Sections::new(vec![
+        // Arrives at the node from the west.
+        section(vec![[38.0, 105.99], node]),
+        // Leaves east: straight on from the first.
+        section(vec![node, [38.0, 106.01]]),
+        // A branch north from the same node.
+        section(vec![node, [38.01, 106.0]]),
+        // A closed ring elsewhere.
+        section(vec![
+            [39.0, 106.0],
+            [39.0, 106.01],
+            [39.01, 106.0],
+            [39.0, 106.0],
+        ]),
+    ]);
+    assert_eq!(sections.links(0), [None, Some([38.0, 106.01])]);
+    assert_eq!(sections.links(1), [Some([38.0, 105.99]), None]);
+    assert_eq!(
+        sections.links(2),
+        [None, None],
+        "the branch keeps its own end"
+    );
+    assert_eq!(
+        sections.links(3),
+        [Some([39.01, 106.0]), Some([39.0, 106.01])],
+        "a ring's ends carry on into each other"
+    );
+}
+
+#[test]
+fn long_runs_are_cut_short_and_pieces_mitre_into_their_neighbours() {
+    // One straight 3 km run and a bend: long segments still make pieces of at most 200 m.
+    let s = Section {
+        era: Era::Jin,
+        build: Build::Trench,
+        built: 1123,
+        points: vec![[40.35, 115.98], [40.35, 116.015], [40.36, 116.02]],
+    };
+    let pieces = for_region(&Sections::new(vec![s]), &spec(1929));
+    assert!(pieces.len() > 15);
+    for p in &pieces {
+        assert!(p.length() <= PIECE_M + 1.0, "{}", p.length());
+    }
+    assert_eq!(pieces[0].before, None, "the section's free end");
+    assert_eq!(pieces.last().unwrap().after, None);
+    for w in pieces.windows(2) {
+        assert_eq!(w[0].points.last(), w[1].points.first());
+        assert_eq!(w[0].after, Some(w[1].points[1]));
+        assert_eq!(w[1].before, Some(w[0].points[w[0].points.len() - 2]));
+    }
 }

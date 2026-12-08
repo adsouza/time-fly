@@ -456,6 +456,8 @@ mod tests {
                 .map(|i| DVec2::new(x0 + 20.0 * f64::from(i), 0.0))
                 .collect(),
             start_m: x0,
+            before: None,
+            after: None,
         };
         let (a, b) = (piece(0.0), piece(200.0));
         let flat = |_: DVec2| 10.0;

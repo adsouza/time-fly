@@ -14,6 +14,8 @@ fn piece(build: Build, condition: Condition, towers: bool) -> Piece {
         // East along x for 200 m, from x = 100: the outer side faces north (-z).
         points: vec![DVec2::new(100.0, 0.0), DVec2::new(300.0, 0.0)],
         start_m: 100.0,
+        before: None,
+        after: None,
     }
 }
 
@@ -171,4 +173,120 @@ fn ruins_are_lower_and_broken() {
     let m1 = triangles(&piece_model(&ruin, Lod::Full, origin, &flat).0);
     let m2 = triangles(&piece_model(&ruin, Lod::Full, origin, &flat).0);
     assert_eq!(m1, m2);
+}
+
+/// The vertex positions of `m`'s meshes in `colour`.
+fn positions(m: &Model, colour: [u8; 3]) -> Vec<Vec3> {
+    use bevy::mesh::VertexAttributeValues;
+    m.meshes()
+        .iter()
+        .filter(|(c, _)| *c == colour)
+        .flat_map(|(_, mesh)| match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
+            Some(VertexAttributeValues::Float32x3(v)) => v.iter().map(|p| Vec3::from(*p)).collect(),
+            _ => Vec::new(),
+        })
+        .collect()
+}
+
+#[test]
+fn hollow_towers_open_onto_the_walkway_even_worn() {
+    let origin = DVec3::new(100.0, 50.0, 0.0);
+    for (condition, walk) in [(Condition::Standing, 7.0), (Condition::Worn, 6.4)] {
+        let p = piece(Build::Masonry, condition, true);
+        let (m, _) = piece_model(&p, Lod::Full, origin, &flat);
+        let open = positions(&m, OPENING);
+        // The tower at 160 m along (x = 60 in mesh space), half-size 5: a doorway's sill on
+        // each face the walkway runs into, at the walkway's height.
+        for face in [55.0, 65.0] {
+            assert!(
+                open.iter()
+                    .any(|v| (v.x - face).abs() < 0.1 && (v.y - walk).abs() < 0.01),
+                "{condition:?} door at x {face}"
+            );
+        }
+        // And windows beside them, worn or not.
+        assert!(
+            open.iter().any(|v| v.y > walk + 2.0),
+            "{condition:?} windows"
+        );
+    }
+}
+
+#[test]
+fn solid_platforms_have_steps_up_from_the_walkway() {
+    let p = piece(Build::Masonry, Condition::Standing, false);
+    let origin = DVec3::new(100.0, 50.0, 0.0);
+    let (m, _) = piece_model(&p, Lod::Full, origin, &flat);
+    // Over the walkway's middle (the parapets stand at |z| > 2.2) and outside the platform's
+    // 4 m half-size, only steps rise above the walkway.
+    let steps: Vec<_> = triangles(&m)
+        .into_iter()
+        .flatten()
+        .filter(|v| v.z.abs() < 1.0 && v.y > 7.1 && (v.x - 60.0).abs() > 4.05)
+        .collect();
+    assert!(!steps.is_empty());
+    assert!(
+        steps
+            .iter()
+            .all(|v| (v.x - 60.0).abs() < 4.0 + 0.7 * 4.0 + 0.01)
+    );
+    let mid = piece_model(&p, Lod::Mid, origin, &flat).0;
+    assert!(
+        triangles(&mid)
+            .into_iter()
+            .flatten()
+            .all(|v| !(v.z.abs() < 1.0 && v.y > 7.1 && (v.x - 60.0).abs() > 4.05))
+    );
+}
+
+#[test]
+fn the_ditch_slopes_from_the_crest_to_the_ground_beyond() {
+    let origin = DVec3::new(100.0, 50.0, 0.0);
+    for (lod, lift) in [(Lod::Full, 0.05), (Lod::Mid, 0.3), (Lod::Far, 1.0)] {
+        let p = piece(Build::Trench, Condition::Ruin, false);
+        let (m, _) = piece_model(&p, lod, origin, &flat);
+        let ditch = positions(&m, DITCH);
+        assert!(!ditch.is_empty(), "{lod:?}");
+        // On the outer (north) side only, out to 6 m past the bank's 4 m half-foot.
+        assert!(ditch.iter().all(|v| v.z < 0.0), "{lod:?}");
+        let far = ditch.iter().map(|v| -v.z).fold(0.0, f32::max);
+        assert!((far - 10.0).abs() < 0.01, "{lod:?} {far}");
+        // Its far edge just over the ground; its near edge on the 0.9 m crest.
+        assert!(
+            ditch
+                .iter()
+                .any(|v| (v.z + 10.0).abs() < 0.01 && (f64::from(v.y) - lift).abs() < 1e-3),
+            "{lod:?}"
+        );
+        assert!(ditch.iter().any(|v| (v.y - 0.9).abs() < 1e-3), "{lod:?}");
+    }
+}
+
+#[test]
+fn pieces_meeting_at_a_bend_share_a_mitred_cross_section() {
+    let corner = DVec2::new(300.0, 0.0);
+    let a = Piece {
+        after: Some(DVec2::new(400.0, 100.0)),
+        ..piece(Build::Earth, Condition::Standing, false)
+    };
+    let b = Piece {
+        points: vec![corner, DVec2::new(400.0, 100.0)],
+        start_m: 300.0,
+        before: Some(DVec2::new(100.0, 0.0)),
+        after: None,
+        ..piece(Build::Earth, Condition::Standing, false)
+    };
+    let prof = profile(Build::Earth, Condition::Standing);
+    let (sa, sb) = (
+        samples(&a, &prof, 4.0, SINK_M, &flat),
+        samples(&b, &prof, 4.0, SINK_M, &flat),
+    );
+    let (end, start) = (sa.last().unwrap(), sb.first().unwrap());
+    assert_eq!(end.p, start.p);
+    assert!(end.n.distance(start.n) < 1e-12, "{} {}", end.n, start.n);
+    // Turned 45°: the normal bisects the bend, lengthened so both faces keep their width.
+    let want = 1.0 / (std::f64::consts::PI / 8.0).cos();
+    assert!((end.n.length() - want).abs() < 1e-9, "{}", end.n.length());
+    // A free end stays square.
+    assert!((sa[0].n.length() - 1.0).abs() < 1e-12);
 }

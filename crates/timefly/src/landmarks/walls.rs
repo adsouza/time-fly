@@ -7,11 +7,13 @@
 //!
 //! - **Masonry** (the Ming wall in the hills): a battered body 7 m high, 6.5 m wide at the foot
 //!   and 5.5 m at the walkway, a crenellated parapet on the outer (northern) side and a low one
-//!   on the inner; towers every [`TOWER_SPACING_M`]. Hollow towers (two storeys, windows, a
-//!   crenellated roof) once [`Look::towers`]; solid platforms before. Worn: parapets broken in
-//!   places, towers unroofed. Ruin: a ragged line 2–5 m high with breaches, tower stumps.
+//!   on the inner; towers every [`TOWER_SPACING_M`]. Hollow towers (arched windows and
+//!   doorways onto the walkway, a crenellated roof) once [`Look::towers`]; solid platforms with
+//!   steps up from the walkway before. Worn: parapets and tower merlons broken in places. Ruin:
+//!   a ragged line 2–5 m high with breaches, tower stumps.
 //! - **Earth** (rammed earth): a steep trapezoid 6 m high, rounded and lowered as it wears.
-//! - **Trench**: a bank with the dark strip of its ditch on the outer side.
+//! - **Trench**: a bank with its ditch on the outer side, a dark slope from the crest down to
+//!   the ground beyond.
 
 use bevy::math::{DVec2, DVec3};
 use bevy::prelude::*;
@@ -145,7 +147,8 @@ fn ragged_factor(along: f64, section: usize) -> f64 {
 #[derive(Clone, Copy, Debug)]
 struct Sample {
     p: DVec2,
-    /// Unit normal to the course: its `perp`, so faces wind the same way on every course.
+    /// Normal to the course: its `perp`, so faces wind the same way on every course; longer
+    /// than a unit at a bend, so an offset along it is mitred.
     n: DVec2,
     along: f64,
     ground: f64,
@@ -191,10 +194,27 @@ fn samples(
     (0..k)
         .map(|i| {
             let (p, along) = course[i];
-            let prev = course[i.saturating_sub(1)].0;
-            let next = course[(i + 1).min(k - 1)].0;
-            let t = (next - prev).normalize_or(DVec2::X);
-            let n = t.perp();
+            // The ends look past themselves to where the wall carries on, so a joint between
+            // pieces (or sections) shares one mitred cross-section and leaves no gap.
+            let prev = if i == 0 {
+                piece.before.unwrap_or(p)
+            } else {
+                course[i - 1].0
+            };
+            let next = if i + 1 == k {
+                piece.after.unwrap_or(p)
+            } else {
+                course[i + 1].0
+            };
+            // The bisector of the two legs, whatever their lengths, so both sides of a joint
+            // agree on it; widened at a bend so the faces keep their width (at most twice).
+            let (back, ahead) = (
+                (p - prev).normalize_or_zero(),
+                (next - p).normalize_or_zero(),
+            );
+            let t = (back + ahead).normalize_or(ahead.normalize_or(back.normalize_or(DVec2::X)));
+            let leg = if ahead == DVec2::ZERO { back } else { ahead };
+            let n = t.perp() / t.dot(leg).abs().max(0.5);
             let g = ground(p);
             let lo = g
                 .min(ground(p + n * prof.base_half))
@@ -358,8 +378,23 @@ fn orient(q: [Vec3; 4], sign: f64) -> [Vec3; 4] {
     }
 }
 
+/// How a tower is drawn, besides its footprint.
+#[derive(Clone, Copy, Debug)]
+struct TowerLook {
+    /// Hollow (windows, doorways onto the walkway, a crenellated roof) or a solid platform
+    /// (steps up from the walkway).
+    hollow: bool,
+    /// Openings, merlons and steps are drawn (the Full tier).
+    full: bool,
+    /// The walkway's height where it meets the tower (absolute, m).
+    walk: f64,
+    /// The share of roof merlons still standing (worn towers lose some).
+    merlons: f64,
+    seed: u64,
+}
+
 /// A square tower of half-size `half` and `height` over `base`, centred on `p`, its sides along
-/// `t` and `n`; with windows and a crenellated roof where `hollow` and `full`.
+/// `t` and `n`, as `look` has it.
 #[allow(clippy::too_many_arguments)]
 fn tower(
     p: DVec2,
@@ -367,12 +402,18 @@ fn tower(
     base: f64,
     height: f64,
     half: f64,
-    hollow: bool,
-    full: bool,
+    look: TowerLook,
     colour: [u8; 3],
     origin: DVec3,
     model: &mut Model,
 ) {
+    let TowerLook {
+        hollow,
+        full,
+        walk,
+        merlons,
+        seed,
+    } = look;
     let n = t.perp();
     let c = |u: f64, v: f64, y: f64| at(p + t * u + n * v, y, origin);
     let top = base + height;
@@ -404,14 +445,20 @@ fn tower(
         );
     }
     if hollow && full {
-        // Three arched windows a face on the upper storey: dark recesses just proud of it.
+        // Three arched windows a face (two beside a doorway): dark recesses just proud of it.
         let b = model.part(OPENING);
-        let (y0, y1) = (top - 3.4, top - 1.8);
+        // The storey is the walkway's own level, as in the Ming towers.
+        let (y0, y1) = (walk + 1.0, (walk + 2.6).min(top - 0.4));
         for k in 0..4 {
             let (u0, v0) = ring[k];
             let (u1, v1) = ring[(k + 1) % 4];
             let out = DVec2::new(u0 + u1, v0 + v1).normalize() * 0.04;
+            // Faces 1 and 3 (`±t`) take the doorway in the middle.
+            let middle = k % 2 == 0;
             for w in [-1.0, 0.0, 1.0] {
+                if w == 0.0 && !middle {
+                    continue;
+                }
                 let mid = |s: f64| {
                     let f = 0.5 + w * 0.3 + s;
                     (u0 + (u1 - u0) * f + out.x, v0 + (v1 - v0) * f + out.y)
@@ -423,12 +470,31 @@ fn tower(
                 );
             }
         }
-        // Merlons round the roof.
+        // An arched doorway onto the walkway in each face the walkway runs into (`±t`).
+        for u in [half + 0.04, -half - 0.04] {
+            let (y0, y1) = (walk, (walk + 2.2).min(top - 0.6));
+            let arch = (y1 + 0.35).min(top - 0.3);
+            let (v0, v1) = if u > 0.0 { (0.7, -0.7) } else { (-0.7, 0.7) };
+            b.add(
+                &[
+                    c(u, v0, y0),
+                    c(u, v1, y0),
+                    c(u, v1, y1),
+                    c(u, 0.0, arch),
+                    c(u, v0, y1),
+                ],
+                &[[0, 1, 2], [0, 2, 3], [0, 3, 4]],
+            );
+        }
+        // Merlons round the roof; a worn tower has lost some.
         let b = model.part(colour);
         for k in 0..4 {
             let (u0, v0) = ring[k];
             let (u1, v1) = ring[(k + 1) % 4];
             for m in 0..4 {
+                if merlons < 1.0 && hash01(seed ^ (k * 4 + m) as u64) >= merlons {
+                    continue;
+                }
                 let f0 = 0.05 + m as f64 * 0.25;
                 let f1 = f0 + 0.14;
                 let pt = |f: f64, inset: f64| {
@@ -468,6 +534,33 @@ fn tower(
             }
         }
     }
+    if !hollow && full && top - walk > 0.6 {
+        // Steps up from the walkway onto a solid platform, on both sides it runs into.
+        let b = model.part(colour);
+        let n_steps = ((top - walk) / 0.5).ceil() as usize;
+        let rise = (top - walk) / n_steps as f64;
+        for dir in [1.0, -1.0] {
+            for i in 1..n_steps {
+                let y = walk + rise * i as f64;
+                let (u0, u1) = (half * dir, (half + 0.7 * (n_steps - i) as f64) * dir);
+                let (v0, v1) = (-0.8 * dir, 0.8 * dir);
+                // Tread, riser and the two sides, wound for the `+t` side and mirrored.
+                quad(b, [c(u0, v0, y), c(u0, v1, y), c(u1, v1, y), c(u1, v0, y)]);
+                quad(
+                    b,
+                    [c(u1, v0, walk), c(u1, v0, y), c(u1, v1, y), c(u1, v1, walk)],
+                );
+                quad(
+                    b,
+                    [c(u0, v0, walk), c(u0, v0, y), c(u1, v0, y), c(u1, v0, walk)],
+                );
+                quad(
+                    b,
+                    [c(u1, v1, walk), c(u1, v1, y), c(u0, v1, y), c(u0, v1, walk)],
+                );
+            }
+        }
+    }
 }
 
 /// The towers of a masonry piece: `(along, position, direction)` at every multiple of
@@ -488,6 +581,44 @@ fn tower_sites(s: &[Sample]) -> Vec<(f64, DVec2, DVec2, f64, f64)> {
         }
     }
     out
+}
+
+/// How wide (m) a trench's ditch runs beyond its bank's foot.
+const DITCH_M: f64 = 6.0;
+
+/// A trench's ditch on side `sign`: a dark slope from the bank's crest down to the ground
+/// [`DITCH_M`] past its foot, then a skirt to the bank's base. Laid over the ground rather than
+/// on it, so the coarser ground drawn at range never covers it in patches; the far edge sits
+/// higher over the ground at coarser `lod`s, where that ground strays further.
+fn ditch(
+    s: &[Sample],
+    prof: &Profile,
+    sign: f64,
+    lod: Lod,
+    origin: DVec3,
+    ground: &dyn Fn(DVec2) -> f64,
+    b: &mut crate::geometry::Builder,
+) {
+    let lift = match lod {
+        Lod::Full => 0.05,
+        Lod::Mid => 0.3,
+        Lod::Far => 1.0,
+    };
+    let edge = |x: &Sample| {
+        let crest = x.p + x.n * sign * prof.top_half;
+        let out = x.p + x.n * sign * (prof.base_half + DITCH_M);
+        let g = ground(out) + lift;
+        (
+            at(crest, x.top, origin),
+            at(out, g, origin),
+            at(out, x.base, origin),
+        )
+    };
+    for w in s.windows(2) {
+        let ((c0, o0, f0), (c1, o1, f1)) = (edge(&w[0]), edge(&w[1]));
+        quad(b, orient([c0, c1, o1, o0], -sign));
+        quad(b, orient([o0, o1, f1, f0], -sign));
+    }
 }
 
 /// The model of `piece` at `lod`, in mesh space less `origin`, with the boxes the fly bounces
@@ -547,25 +678,9 @@ pub fn piece_model(
             );
             *model.part(prof.body) = par;
         }
-        if piece.build == Build::Trench {
-            // The ditch: a dark strip 6 m wide just outside the bank's foot.
-            let b = model.part(DITCH);
-            for w in s.windows(2) {
-                let strip = |x: &Sample, off: f64| {
-                    let q = x.p + x.n * side * off;
-                    at(q, ground(q) + 0.12, origin)
-                };
-                let (a, c) = (&w[0], &w[1]);
-                let (o0, o1) = (prof.base_half + 0.5, prof.base_half + 6.5);
-                quad(
-                    b,
-                    orient(
-                        [strip(a, o1), strip(c, o1), strip(c, o0), strip(a, o0)],
-                        side,
-                    ),
-                );
-            }
-        }
+    }
+    if piece.build == Build::Trench {
+        ditch(&s, &prof, side, lod, origin, ground, model.part(DITCH));
     }
     let mut boxes = Vec::new();
     if piece.build == Build::Masonry {
@@ -577,17 +692,19 @@ pub fn piece_model(
                 Condition::Ruin => (false, 4.5, 3.0 + 5.0 * hash01(along as u64 ^ 0x70)),
             };
             let height = height + (g - base);
+            let look = TowerLook {
+                hollow: hollow && piece.look.condition != Condition::Ruin,
+                full: lod == Lod::Full && piece.look.condition != Condition::Ruin,
+                walk: g + prof.height,
+                merlons: if piece.look.condition == Condition::Worn {
+                    0.6
+                } else {
+                    1.0
+                },
+                seed: along as u64 ^ (piece.section as u64 * 0x9E37),
+            };
             tower(
-                p,
-                t,
-                base,
-                height,
-                half,
-                hollow && piece.look.condition != Condition::Ruin,
-                lod == Lod::Full && piece.look.condition != Condition::Worn,
-                prof.body,
-                origin,
-                &mut model,
+                p, t, base, height, half, look, prof.body, origin, &mut model,
             );
             boxes.push(Obstacle::OrientedBox {
                 centre_m: DVec3::new(p.x, base + height / 2.0, p.y),
