@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "giza-khufu",
+      "rank": 1,
+      "group": "giza",
+      "name": "Great Pyramid of Khufu",
+      "category": "ancient",
+      "anchor": [
+        29.97917,
+        31.13417
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          230.3,
+          230.3
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -2560,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 230.3,
+            "height_m": 146.6,
+            "casing": "smooth"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "Lehner, M. (1997) The Complete Pyramids, Thames & Hudson, pp. 108-119",
+            "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza (base 230.3 m, height 146.6 m, now 138.5 m)"
+          ]
+        },
+        {
+          "from": 1356,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 230.3,
+            "height_m": 138.5,
+            "casing": "stripped"
+          },
+          "caption": "built around 2560 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza (casing stripped after the 14th-century earthquakes, carted to Cairo by Sultan an-Nasir Hasan in 1356)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giza-khafre",
+      "rank": 1,
+      "group": "giza",
+      "name": "Pyramid of Khafre",
+      "category": "ancient",
+      "anchor": [
+        29.97611,
+        31.13083
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          215.3,
+          215.3
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 40.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -2530,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 215.3,
+            "height_m": 143.5,
+            "casing": "smooth"
+          },
+          "caption": "built around 2530 BCE",
+          "sources": [
+            "Lehner, M. (1997) The Complete Pyramids, Thames & Hudson, pp. 122-125",
+            "https://en.wikipedia.org/wiki/Pyramid_of_Khafre (base 215.3 m, height 143.5 m, now 136.4 m)"
+          ]
+        },
+        {
+          "from": 1356,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 215.3,
+            "height_m": 136.4,
+            "casing": "cap"
+          },
+          "caption": "built around 2530 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_Khafre (casing survives only near the apex)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giza-menkaure",
+      "rank": 1,
+      "group": "giza",
+      "name": "Pyramid of Menkaure",
+      "category": "ancient",
+      "anchor": [
+        29.9725,
+        31.12839
+      ],
+      "yaw_deg": 0.0,
+      "footprint": {
+        "rect": [
+          104.6,
+          102.2
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 30.0
+      },
+      "tier": 1,
+      "kind": "surveyed",
+      "stages": [
+        {
+          "from": -2510,
+          "state": "built",
+          "model": "pyramid",
+          "params": {
+            "base_m": 103.4,
+            "height_m": 65.5,
+            "casing": "granite_base"
+          },
+          "caption": "built around 2510 BCE",
+          "sources": [
+            "Lehner, M. (1997) The Complete Pyramids, Thames & Hudson, pp. 134-137",
+            "https://en.wikipedia.org/wiki/Pyramid_of_Menkaure (base 102.2 by 104.6 m, height 65.5 m, now 61 m; lower courses in granite)"
+          ]
+        },
+        {
+          "from": 1196,
+          "state": "altered",
+          "model": "pyramid",
+          "params": {
+            "base_m": 103.4,
+            "height_m": 61.0,
+            "casing": "granite_base",
+            "gash": "north"
+          },
+          "caption": "built around 2510 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Pyramid_of_Menkaure (Sultan al-Aziz Uthman's attempt to demolish it in 1196 left the gash in the north face)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "giza-sphinx",
+      "rank": 2,
+      "group": "giza",
+      "name": "Great Sphinx of Giza",
+      "category": "statue",
+      "anchor": [
+        29.97526,
+        31.13758
+      ],
+      "yaw_deg": 90.0,
+      "footprint": {
+        "rect": [
+          90.0,
+          45.0
+        ]
+      },
+      "ground": {
+        "kind": "pad",
+        "shoulder_m": 20.0
+      },
+      "tier": 1,
+      "kind": "schematic",
+      "stages": [
+        {
+          "from": -2500,
+          "state": "built",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "clear",
+            "nose": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (73 m long, 20 m high, 19 m wide; carved under Khafre, 26th century BCE)",
+            "Hawass, Z. (1998) The Secrets of the Sphinx, AUC Press"
+          ]
+        },
+        {
+          "from": -2100,
+          "state": "altered",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "shoulders",
+            "nose": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (buried to its shoulders by drifting sand after the First Intermediate Period)"
+          ]
+        },
+        {
+          "from": -1400,
+          "state": "restored",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "front",
+            "nose": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (Thutmose IV dug out the front paws, c. 1400 BCE, and set up the Dream Stele)"
+          ]
+        },
+        {
+          "from": -1070,
+          "state": "altered",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "shoulders",
+            "nose": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "Schematic: the return of the sand after the New Kingdom is undated; the end of the New Kingdom (c. 1070 BCE) stands in"
+          ]
+        },
+        {
+          "from": 60,
+          "state": "restored",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "clear",
+            "nose": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (cleared under Nero and Balbilus in the 1st century CE; retaining walls restored 166 CE; last imperial works c. 200 CE)"
+          ]
+        },
+        {
+          "from": 250,
+          "state": "altered",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "shoulders",
+            "nose": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "Schematic: sand covered it again after the Severan works (c. 200 CE); 250 CE stands in"
+          ]
+        },
+        {
+          "from": 1378,
+          "state": "altered",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "shoulders",
+            "nose": false
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (al-Maqrizi attributes the defacement to Muhammad Sa'im al-Dahr in 1378)"
+          ]
+        },
+        {
+          "from": 1926,
+          "state": "restored",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "clear",
+            "nose": false,
+            "roman_stair": true
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (Baraize cleared the sand in 1925-1926; the Roman stairway stood until his 1931-1932 excavations)"
+          ]
+        },
+        {
+          "from": 1932,
+          "state": "restored",
+          "model": "sphinx",
+          "params": {
+            "length_m": 73.0,
+            "height_m": 20.0,
+            "width_m": 19.0,
+            "sand": "clear",
+            "nose": false
+          },
+          "caption": "carved around 2500 BCE",
+          "sources": [
+            "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza (Baraize dismantled the Roman stairway in 1931-1932)"
+          ]
+        }
+      ]
+    }
+  ]
+}

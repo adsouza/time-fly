@@ -543,8 +543,8 @@ fn a_failed_globe_ends_the_region_bench() {
     assert_eq!(exits(&mut app), vec![bench_exit(false)]);
 }
 
-/// The low-flight bench's app: [`bench_app`] with the plants' headless systems, their view at
-/// the fly as the terrain scene's camera would put it (M4 Task 13).
+/// The low-flight bench's app: [`bench_app`] with the plants' and the rock's headless systems,
+/// their view at the fly as the terrain scene's camera would put it (M4 Task 13).
 fn low_bench_app(config: RegionBenchConfig) -> App {
     use timefly::plants::tiles::PlantTileSystems;
     use timefly::plants::{PlantMaterial, add_headless_plant_systems};
@@ -554,6 +554,8 @@ fn low_bench_app(config: RegionBenchConfig) -> App {
         .init_asset::<PlantMaterial>()
         .init_asset::<ScatterMaterial>();
     add_headless_plant_systems(&mut app);
+    // The rock on top streams from the same view (voxel tier Task 5).
+    timefly::voxel::add_rock_systems(&mut app);
     app.add_systems(PostUpdate, plant_view_at_the_fly.before(PlantTileSystems))
         .init_resource::<PlantHold>()
         .add_systems(Last, hold_the_clock_for_plants);
@@ -662,6 +664,7 @@ fn low_flight_bench_reports_all_regions() {
             "\n  treetop: frames ",
             "\n  climb: frames ",
             "\nplants (native tier",
+            "\nrock (window 256 m): ",
             "\nresult: ",
         ] {
             assert!(report.contains(line), "missing {line:?} in\n{report}");
