@@ -2681,11 +2681,11 @@ mod water {
     /// (`rivers`, Early join). The expanded volcano catalog adds Tambora, Merapi and
     /// Bromo/Tengger to this footprint. Disabling their stamps reproduces the old hash.
     /// Re-pinned on 2026-12-08: a river's water never stands below the water it ends in
-    /// (`rivers`, Sea floor; the New Orleans shot).
+    /// (`rivers`, Sea floor; the New Orleans shot), and a reach held so flows slowly.
     #[test]
     fn a_region_at_the_2260_bce_stop_is_pinned() {
         const AGE: YearsBp = YearsBp(4285.0);
-        const GOLDEN: u64 = 0x4e52_d17e_8444_41c2;
+        const GOLDEN: u64 = 0x8ff4_cb2c_58b3_055f;
         let c0 = DVec3::X;
         let f = move |d: RenderDir| continent(c0, d);
         let table = shipped_table();

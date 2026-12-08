@@ -132,7 +132,10 @@
 //!   lake's fitted level, −∞ for a dropped lake's basin), so no level stands below it; the bed
 //!   (and so the slope) is left as it is. The fine floor finds a delta's
 //!   channel below the sea in the ground (the Mississippi at New Orleans), and the river stood
-//!   8 m below the sea in a trench through the banks.
+//!   8 m below the sea in a trench through the banks. Where the level is held so, the surface
+//!   is flat (the backwater of the sea or lake): the speed reads a slope of 0, the slowest
+//!   lowland speed, so the reach is silty. The bed's local steps had made the lower Mississippi
+//!   run at 3 m/s, clear and deep, drawn near black.
 //!   level = max(bed − LEVEL_BELOW_BED × d(Q at the sub-point, Head taper), end).
 //!   slope = (bed(x ⊖ 500 m) − bed(x ⊕ 500 m)) / span of the bed without the fine floor (the
 //!   valley's gradient, not the steps the fine ground's pits leave), along the main branch
@@ -1985,9 +1988,16 @@ impl<'a> RiverBuilder<'a> {
         let (w, d) = hydraulic_geometry(seg.q_head + (seg.q - seg.q_head) * t);
         let bed = self.bed_at(s, m, true);
         // The water never stands below the water it ends in (module docs, Sea floor).
-        let level =
-            (bed - LEVEL_BELOW_BED * f64::from(d)).max(f64::from(self.path.end_level(seg.river)));
-        let (speed, rapid) = river_speed_mps(d, self.slope_at(s, m) as f32);
+        let end = f64::from(self.path.end_level(seg.river));
+        let level = (bed - LEVEL_BELOW_BED * f64::from(d)).max(end);
+        // Held at the water it ends in, the river is in that water's backwater: its surface is
+        // flat, so it flows slowly whatever the bed's steps (module docs, Sea floor).
+        let slope = if level > bed - LEVEL_BELOW_BED * f64::from(d) {
+            0.0
+        } else {
+            self.slope_at(s, m) as f32
+        };
+        let (speed, rapid) = river_speed_mps(d, slope);
         let dir = if seg.role == Role::Reach || k == 0 {
             self.meander(s, k, key_at)
         } else {
@@ -3668,6 +3678,10 @@ mod tests {
         );
         for sp in &points {
             assert!(sp.level_m >= 0.0, "{sp:?}");
+            // Held at the sea, it flows at the slowest lowland speed (silty, not clear).
+            if f64::from(sp.bed_m) - LEVEL_BELOW_BED * f64::from(sp.depth_m) < -1e-3 {
+                assert_eq!(sp.speed_mps, LOWLAND_SPEED_MS[0] as f32, "{sp:?}");
+            }
         }
     }
 
