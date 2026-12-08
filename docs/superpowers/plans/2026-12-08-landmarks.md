@@ -491,11 +491,11 @@ Checkpoint B flies the scope doc's "Recent stops to verify" table forward and ba
 
 | Task | Ranks | Notes |
 |---|---|---|
-| 38 | 92–97 | Pantheon, Dome of the Rock, Blue Mosque, Notre-Dame (2019 fire, 2024 reopening), Qin mound, Golden Temple |
-| 39 | 98–104 | Carnac, Djenné, Prambanan, Newgrange, Sacsayhuamán, Uffington, Segovia |
-| 40 | 105–111 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Tarbela, Chambord, GERD |
-| 41 | 112–119 | Gateway Arch, Chrysler (1929 stage), Kamakura, Petronas, Marina Bay Sands, Nara, Tokyo towers, Taipei 101 |
-| 42 | 120–126 | Spring Temple Buddha, Oriental Pearl, CN Tower, Silbury, Space Needle, Burj Al Arab, London Eye (B11) |
+| 38 | 92–97 | Pantheon, Blue Mosque, Notre-Dame (2019 fire, 2024 reopening), Qin mound, Golden Temple, Djenné |
+| 39 | 98–104 | Prambanan, Dome of the Rock, Sacsayhuamán, Carnac, Newgrange, Uffington, Segovia |
+| 40 | 105–111 | Tarbela, GERD, Chrysler (1929 stage), Kamakura, Petronas, Nara, CN Tower |
+| 41 | 112–119 | Grand Coulee, Ponte Vecchio, Kariba, Neuschwanstein, Marina Bay Sands, London Eye (B11), Tokyo towers, Taipei 101 |
+| 42 | 120–126 | Oriental Pearl, Chambord, Gateway Arch, Spring Temple Buddha, Space Needle, Burj Al Arab, Silbury |
 | 43 | 127 | Channel Tunnel terminals and rail approaches; **checkpoint D** |
 
 ### Phase E: Verification
