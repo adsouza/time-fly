@@ -3347,14 +3347,11 @@ fn track_end(f: &FieldPatch) -> [f64; 2] {
 fn farms_send_tracks_out_into_the_fields() {
     let grid = plain();
     let mut counts = std::collections::BTreeSet::new();
-    for (tier, seed, n) in [
-        (Tier::Hamlet, 11u32, 8u32),
-        (Tier::Village, 54, 18),
-        (Tier::Village, 55, 18),
-        (Tier::Village, 56, 18),
-        (Tier::Village, 57, 18),
-        (Tier::MarketTown, 58, 60),
-    ] {
+    let villages = (54..84).map(|seed| (Tier::Village, seed, 18));
+    for (tier, seed, n) in [(Tier::Hamlet, 11u32, 8u32), (Tier::MarketTown, 58, 60)]
+        .into_iter()
+        .chain(villages)
+    {
         let site = a_site(tier, seed, n, false);
         let mut l = layout(&site);
         farms::fit_farm(&inputs(&grid, &farmed(36.), &[]), &site, &mut l);
@@ -3385,6 +3382,8 @@ fn farms_send_tracks_out_into_the_fields() {
                 .sin()
                 .atan2((t.area.yaw - farm.area.yaw).cos());
             assert!(off.abs() > 0.2 * spread, "{off}");
+            // Clear of the farm's own field, verges and all.
+            assert!(!overlap(&t.area, &farm.area, -2.), "{seed} {t:?}");
             // It starts at the outermost wall (a house's or the farmyard's).
             let (s, c) = t.area.yaw.sin_cos();
             let along = |[x, z]: [f64; 2]| x * c - z * s;

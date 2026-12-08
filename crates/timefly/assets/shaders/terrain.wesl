@@ -156,6 +156,8 @@ const PARCEL_BLOCK_M: f32 = 700.0;
 const BLOCK_WARP_M: f32 = 110.0;
 const BLOCK_WARP_SCALE_M: f32 = 1900.0;
 const TRACK_M: f32 = 3.0;
+// How far past a village's field track's verges the painted fields fade back in (m).
+const TRACK_VERGE_FADE_M: f32 = 2.0;
 // A wood's grassy margin beside a field: its mean depth (m), and how far along the edge its
 // line wanders before it turns back (m).
 const WOOD_EDGE_M: f32 = 12.0;
@@ -597,6 +599,12 @@ fn settlement_clearing(xz: vec2<f32>) -> SettlementLand {
             // YARD_M from the first strip back to the last house.
             if uv.x >= -rect.morph.z - 34.0 && uv.x <= rect.morph.z {
                 land.cover.z = max(land.cover.z, 1.0 - smoothstep(0.35 * lane, 0.65 * lane, abs(uv.y)));
+                // The fields stop at a track's grass verges (its rect's width, where the crops
+                // and trees keep off), so it runs between them, not over them.
+                if strip <= 0.0 {
+                    let verge = 1.0 - smoothstep(rect.morph.w, rect.morph.w + TRACK_VERGE_FADE_M, abs(uv.y));
+                    land.cover.x = max(land.cover.x, verge);
+                }
             }
         }
     }
